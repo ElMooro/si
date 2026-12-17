@@ -67,7 +67,7 @@ function fakePage() {
       set innerHTML(v) { this._html = v; (String(v).match(/id="([^"]+)"/g) || []).forEach((m) => { const i = m.slice(4, -1); const c = el(i, /canvas/.test(i) || /^fh-(dc|mix|mat|stress|pc)$/.test(i) ? 'canvas' : 'div'); c.parentNode = { clientWidth: 900 }; els[i] = c; }); },
       get innerHTML() { return this._html; },
       setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] == null ? null : this.attrs[k]; },
-      addEventListener() {}, appendChild(c) { this.children.push(c); c.parentNode = this; },
+      addEventListener(t, f) { (this._ls = this._ls || {})[t] = f; }, appendChild(c) { this.children.push(c); c.parentNode = this; },
       insertBefore(c, ref) { this.children = this.children.filter((x) => x !== c); const i = this.children.indexOf(ref); if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); c.parentNode = this; },
       querySelector(q) { return els[q.replace(/^#/, '')] || null; }, querySelectorAll() { return []; },
       getBoundingClientRect() { return { left: 0, top: 0 }; }, getContext() { return ctx2d; }, scrollIntoView() {},
@@ -118,6 +118,45 @@ for (const [kind, DOC, first, n] of [['soma', SOMA, 'WSHOSHO', SOMA.rows.length]
     } else {
       assert.match(els['fh-pairs'].innerHTML, /High yield over investment grade/);
       assert.match(grid, /Rank, all/);
+    }
+  });
+}
+
+// 2026-12-17, Khalid: "Add percent change from a year ago to all charts in my system including the visuals in the Fed
+// securities held outright". Every canvas on both desks gets a Level / year-ago switch.
+test('change from the same month a year earlier: percent over a base above zero, points otherwise', () => {
+  const m = ['2020-01', '2020-02', '2021-01', '2021-02'];
+  assert.deepEqual(X.ago(m, [100, 0, 120, 5], 'pct'), [null, null, 20, null]);
+  assert.deepEqual(X.ago(m, [2.5, -1, 4, 1.5], 'pts'), [null, null, 1.5, 2.5]);
+});
+
+for (const [kind, DOC, views] of [['soma', SOMA, { dc: ['fh-dvb', 'yoy'], mix: ['fh-mixb', 'yoy'], mat: ['fh-matb', 'yoy'] }],
+  ['bofa', BOFA, { dc: ['fh-dvb', 'bp', 'pct'], st: ['fh-svb', 'yoy'], pc: ['fh-pvb', 'bp', 'pct'] }]]) {
+  test(kind + ': every chart has a year-ago view and each one draws', async () => {
+    const { els, document } = fakePage();
+    const ctx = { document, devicePixelRatio: 1, setTimeout, clearTimeout, console, Date, Math, JSON,
+      fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(DOC))) }), addEventListener() {}, location: { hash: '' } };
+    ctx.window = ctx; ctx.globalThis = ctx; vm.createContext(ctx); vm.runInContext(JS, ctx);
+    const host = ctx.JHFredHeat.mount(ctx, kind);
+    await new Promise((r) => setTimeout(r, 20));
+    const click = host._ls && host._ls.click;
+    assert.ok(click, 'one click handler on the section');
+    for (const [k, list] of Object.entries(views)) {
+      const [bar, ...modes] = list;
+      assert.match(els[bar].innerHTML, new RegExp('data-vw="' + k + ':lvl|data-vw="' + k + ':rank'), bar);
+      for (const md of modes) {
+        assert.match(els[bar].innerHTML, new RegExp('data-vw="' + k + ':' + md + '"'), bar + ' ' + md);
+        const btn = { getAttribute: () => k + ':' + md };
+        click({ target: { closest: (q) => (q === 'button[data-vw]' ? btn : null) } });
+        assert.match(els[bar].innerHTML, new RegExp('data-vw="' + k + ':' + md + '" class="on"'), bar + ' now on ' + md);
+      }
+    }
+    if (kind === 'soma') {
+      assert.match(els['fh-dh'].textContent, /percent change from a year ago/);
+      assert.match(els['fh-mixk'].innerHTML, /pts/);
+    } else {
+      assert.match(els['fh-sh'].textContent, /same month a year earlier/);
+      assert.match(els['fh-phv'].textContent, /percent change from a year ago/);
     }
   });
 }

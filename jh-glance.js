@@ -178,7 +178,7 @@
         for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) o2[k] = o[k];
         o2.series = (o.series || []).map(function (se, i) { var s2 = {}, j; for (j in se) if (Object.prototype.hasOwnProperty.call(se, j)) s2[j] = se[j]; s2.y = ys[i]; return s2; });
         if (o.bars) o2.bars = ys[ys.length - 1];
-        if (m !== 'v') { o2.lines = []; o2.min = null; o2.max = null; o2.barBase = 0; o2.fmt = f.pct; o2.hint = o.hint === ' ' ? ' ' : (m === 'yoy' ? 'Change from the same date a year earlier.' : 'Change from the point before.'); }
+        if (m !== 'v') { o2.lines = []; o2.min = null; o2.max = null; o2.barBase = 0; o2.fmt = f.pct; o2.hint = o.hint === ' ' ? ' ' : (m === 'yoy' ? 'Change from the same date a year earlier.' : m === 'yoyd' ? 'Change from the same date a year earlier, in its own units.' : 'Change from the point before.'); }
         var t = document.createElement('div'); t.innerHTML = chart(o2);
         var nb = t.firstChild;
         if (nb && nb.getAttribute && nb.getAttribute('data-chart')) { box.setAttribute('data-chart', nb.getAttribute('data-chart')); box.innerHTML = nb.innerHTML; }

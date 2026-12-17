@@ -246,9 +246,9 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
     EXTRA = {"dollar": ('<script src="/jh-dollar-map.js?v=20261129e"></script>\n',
                         "\n    try { if (window.JHDollarMap) JHDollarMap.mount(window); } catch (e) {}"),
              # 2026-12-16: heat maps of every line on the Fed holdings and ICE BofA desks (jh-fred-heat.js, engine justhodl-fred-desk-heat)
-             "soma": ('<script src="/jh-fred-heat.js?v=20261216b"></script>\n',
+             "soma": ('<script src="/jh-fred-heat.js?v=20261217"></script>\n',
                       "\n    try { if (window.JHFredHeat) JHFredHeat.mount(window, 'soma'); } catch (e) {}"),
-             "bofa": ('<script src="/jh-fred-heat.js?v=20261216b"></script>\n',
+             "bofa": ('<script src="/jh-fred-heat.js?v=20261217"></script>\n',
                       "\n    try { if (window.JHFredHeat) JHFredHeat.mount(window, 'bofa'); } catch (e) {}")}
 
     def page(which, title, crumb, markup, open_class):

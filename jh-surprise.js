@@ -220,6 +220,14 @@
     function chart() {
       var el = $('si-chart'); if (!el) return;
       el.innerHTML = lineSvg(D, { country: st.country, from: st.from, inflation: st.inflation, width: wide(el) });
+      // 2026-12-17 (Khalid: "Add percent change from a year ago to all charts in my system"): the site-wide switch adds
+      // Value / YoY chg here; the index crosses zero, so its year-ago view is the change in index points
+      try {
+        var hd = (D.history || {}).days || [], ss = seriesFor(D, st.country), from = st.from || '0000', ki = [];
+        hd.forEach(function (d, i) { if (d >= from) ki.push(i); });
+        var svg = el.querySelector('svg');
+        if (svg && ki.length >= 8) (win.__jhcmQ = win.__jhcmQ || []).push([el, { svg: svg, x: ki.map(function (i) { return hd[i]; }), series: [ki.map(function (i) { return isNum(ss.g[i]) ? ss.g[i] : null; })], names: ['Growth surprise'], label: nameOf(D, st.country) + ' growth surprise' }]);
+      } catch (e) {}
       $('si-chart-title').textContent = nameOf(D, st.country) + ': growth surprise' + (st.inflation && seriesFor(D, st.country).i.some(isNum) ? ' and inflation surprise' : '');
       doc.querySelectorAll('[data-si-pick]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-si-pick') === st.country ? 'true' : 'false'); });
     }

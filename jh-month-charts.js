@@ -7,6 +7,8 @@
  * finger is on it. The page supplies its own rows ({m: "YYYY-MM", field: number, ...}, oldest first), its chart
  * specs and its source line; this module only draws. It sends nothing anywhere.
  *
+ * Every chart carries a Level / YoY switch (2026-12-17).
+ *
  * Used by taiwan-revenue.html (jh-taiwan-revenue.js) and global-cycle.html (jh-global-cycle-charts.js).
  */
 (function (root, factory) {
@@ -54,6 +56,55 @@
     return { keys: part.map(function (r) { return r.m; }), spec: spec, digits: spec.digits,
       series: spec.series.map(function (s, k) { return { field: s[0], name: s[1], ink: INK[k % INK.length], values: part.map(function (r) { return isNum(r[s[0]]) ? r[s[0]] : null; }) }; }) };
   }
+  // 2026-12-17 (Khalid: "Add percent change from a year ago to all charts in my system"): every chart this kit draws
+  // gets its own Level / YoY switch. YoY % where a series is a level that stays above zero; where it is already a rate,
+  // a share or a change, or crosses zero, the change from the same month a year earlier in its own units (points).
+  var VIEWS = {}, LAST = {}, LASTSPAN = {};
+  function monthIndex(m) { return Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)) - 1; }
+  function alreadyYearly(spec) {
+    if (spec.noYoy) return true;
+    var words = [spec.title].concat(spec.series.map(function (s) { return s[1]; })).join(" ");
+    return /year[- ]over[- ]year|from a year|on a year|y\/y|\byoy\b|12[- ]month change|annual change|vs\.? a year/i.test(words);
+  }
+  function yoyKind(rows, spec) {
+    if (alreadyYearly(spec)) return "";
+    if (spec.unit === "%" || spec.unit === "pc") return "pts";
+    var pos = true;
+    (rows || []).forEach(function (r) { spec.series.forEach(function (s) { if (isNum(r[s[0]]) && r[s[0]] <= 0) pos = false; }); });
+    return pos ? "pct" : "pts";
+  }
+  function yoyRows(rows, spec, kind) {
+    var at = {};
+    (rows || []).forEach(function (r) { if (r && /^\d{4}-\d{2}$/.test(r.m)) at[monthIndex(r.m)] = r; });
+    return (rows || []).filter(function (r) { return r && /^\d{4}-\d{2}$/.test(r.m); }).map(function (r) {
+      var was = at[monthIndex(r.m) - 12], o = { m: r.m };
+      spec.series.forEach(function (s) {
+        var v = r[s[0]], b = was ? was[s[0]] : null;
+        o[s[0]] = isNum(v) && isNum(b) ? (kind === "pct" ? (b > 0 ? (v / b - 1) * 100 : null) : v - b) : null;
+      });
+      return o;
+    });
+  }
+  function yoySpec(spec, kind) {
+    var unitWord = spec.unit === "%" || spec.unit === "pc" ? " pts" : "";
+    var o = {}; Object.keys(spec).forEach(function (k) { o[k] = spec[k]; });
+    o.title = spec.title + (kind === "pct" ? ", percent change from a year ago" : ", change from a year ago");
+    o.zero = true; o.ref = null; o.value = null; o.axis = null; o.thin = spec.thin;
+    if (kind === "pct") o.unit = "%";
+    else {
+      o.unit = "chg";
+      o.value = function (v, digits) { return isNum(v) ? sign(v) + fix(v, digits == null ? 1 : digits) + unitWord : "–"; };
+      o.axis = function (v) { return isNum(v) ? sign(v) + fix(v, Math.abs(v) < 10 && v % 1 ? 1 : 0) : "–"; };
+    }
+    return o;
+  }
+  function viewHtml(id, kind, on) {
+    var label = kind === "pct" ? "YoY %" : "YoY chg";
+    var tip = kind === "pct" ? "Percent change from the same month a year earlier" : "Change from the same month a year earlier, in the chart's own units";
+    return '<div class="mc-views" role="group" aria-label="Level or change from a year ago">' +
+      '<button type="button" class="mc-vbtn" data-mc-view="' + esc(id) + ':lvl" aria-pressed="' + (on === "yoy" ? "false" : "true") + '" title="The figures as published">Level</button>' +
+      '<button type="button" class="mc-vbtn" data-mc-view="' + esc(id) + ':yoy" aria-pressed="' + (on === "yoy" ? "true" : "false") + '" title="' + esc(tip) + '">' + label + "</button></div>";
+  }
   function scale(values, zero, ref) {
     var lo = Infinity, hi = -Infinity;
     values.forEach(function (v) { if (isNum(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
@@ -73,8 +124,12 @@
   // the drawing is as wide, in its own units, as the box it sits in: a figure is the same size on a desk and on a phone
   // bands: [{start: "YYYY-MM", end: "YYYY-MM"}] stretches to shade (a downturn, a contraction)
   function lineSvg(id, rows, spec, span, width, bands) {
+    var kind = spec ? yoyKind(rows, spec) : "", view = kind && VIEWS[id] === "yoy" ? "yoy" : "lvl", switcher = kind ? viewHtml(id, kind, view) : "";
+    LASTSPAN[id] = span;
+    if (view === "yoy") { rows = yoyRows(rows, spec, kind); spec = yoySpec(spec, kind); }
     var cd = chartData(rows, spec, span);
-    if (!cd) return "";
+    LAST[id] = cd;
+    if (!cd) return view === "yoy" ? switcher + '<div class="mc-note">Under a year of history in this span, so no change from a year ago yet.</div>' : "";
     var all = [].concat.apply([], cd.series.map(function (s) { return s.values; })), sc = scale(all, spec.zero, spec.ref);
     if (!sc) return "";
     var w = Math.max(300, Math.min(1100, Math.round(width || 640))), narrow = w < 480, h = narrow ? 230 : 260, l = narrow ? 50 : 62, r = narrow ? 78 : 132, t = 14, b = 28, n = cd.keys.length, lo = sc[0], hi = sc[1];
@@ -127,7 +182,7 @@
     });
     out.push('<line class="mc-cross" x1="0" x2="0" y1="' + t + '" y2="' + (h - b) + '" stroke="#8a836f" stroke-width="1" visibility="hidden"/>');
     var legend = cd.series.length > 1 ? '<div class="mc-legend">' + cd.series.map(function (s) { return '<span><i style="background:' + s.ink + '"></i>' + esc(s.name) + "</span>"; }).join("") + "</div>" : "";
-    return legend + out.join("") + "</svg>" + '<div class="mc-tip" data-mc-tip="' + esc(id) + '">Move over the chart, or touch it, for one month\'s figures.</div>';
+    return switcher + legend + out.join("") + "</svg>" + '<div class="mc-tip" data-mc-tip="' + esc(id) + '">Move over the chart, or touch it, for one month\'s figures.</div>';
   }
   function tipText(cd, i) {
     if (!cd || i < 0 || i >= cd.keys.length) return "";
@@ -164,7 +219,10 @@
     ".mc-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}" +
     ".mc-btn{background:var(--mc-panel,#12110C);color:var(--mc-txt,#e8e2d4);border:1px solid var(--mc-line,#3A3628);border-radius:6px;padding:5px 11px;font-family:" + MONO + ";font-size:11px;cursor:pointer}" +
     ".mc-btn:hover,.mc-btn[aria-pressed=true]{border-color:var(--mc-acc,#F0B429);color:var(--mc-acc,#F0B429)}" +
-    ".mc-note{color:var(--mc-mute,#b5ad99);font-size:12px;margin:0 0 8px}";
+    ".mc-note{color:var(--mc-mute,#b5ad99);font-size:12px;margin:0 0 8px}" +
+    ".mc-views{display:flex;gap:4px;justify-content:flex-end;margin:0 0 4px}" +
+    ".mc-vbtn{background:transparent;color:var(--mc-dim,#8a836f);border:1px solid var(--mc-line,#3A3628);border-radius:5px;padding:2px 8px;font-family:" + MONO + ";font-size:10.5px;cursor:pointer}" +
+    ".mc-vbtn:hover,.mc-vbtn[aria-pressed=true]{border-color:var(--mc-acc,#F0B429);color:var(--mc-acc,#F0B429)}";
   function style(doc) {
     if (!doc || !doc.head || doc.getElementById("jh-mc-style")) return;
     var el = doc.createElement("style");
@@ -181,7 +239,7 @@
       var svg = ev.target && ev.target.closest ? ev.target.closest("svg[data-mc-chart]") : null;
       if (!svg) return;
       var id = svg.getAttribute("data-mc-chart"), box = svg.getBoundingClientRect(), holder = svg.parentNode;
-      var cd = dataFor(id), tip = holder.querySelector('[data-mc-tip="' + id + '"]'), cross = svg.querySelector(".mc-cross");
+      var cd = LAST[id] || dataFor(id), tip = holder.querySelector('[data-mc-tip="' + id + '"]'), cross = svg.querySelector(".mc-cross");
       if (!cd || !tip || !box.width) return;
       var l = Number(svg.getAttribute("data-l")), r = Number(svg.getAttribute("data-r")), n = cd.keys.length;
       var w = Number(svg.getAttribute("data-w")), x = (ev.clientX - box.left) / box.width * w, i = Math.max(0, Math.min(n - 1, Math.round((x - l) / (w - l - r) * (n - 1))));
@@ -192,6 +250,13 @@
     doc.addEventListener("mousemove", hover);
     doc.addEventListener("touchstart", function (ev) { if (ev.touches && ev.touches[0]) hover({ target: ev.target, clientX: ev.touches[0].clientX }); }, { passive: true });
     doc.addEventListener("click", function (ev) {
+      var vb = ev.target && ev.target.closest ? ev.target.closest("[data-mc-view]") : null;
+      if (vb) {
+        var pv = vb.getAttribute("data-mc-view"), cut2 = pv.lastIndexOf(":"), vid = pv.slice(0, cut2);
+        VIEWS[vid] = pv.slice(cut2 + 1);
+        if (onSpan) onSpan(LASTSPAN[vid]);
+        return;
+      }
       var b = ev.target && ev.target.closest ? ev.target.closest("[data-mc-span]") : null;
       if (!b) return;
       var span = b.getAttribute("data-mc-span");
@@ -201,5 +266,5 @@
   }
 
   return { INK: INK, SPANS: SPANS, CSS: CSS, esc: esc, isNum: isNum, pct: pct, share: share, plain: plain, monthName: monthName, monthShort: monthShort,
-    cut: cut, chartData: chartData, scale: scale, ticks: ticks, lineSvg: lineSvg, tipText: tipText, spansHtml: spansHtml, style: style, wire: wire };
+    cut: cut, chartData: chartData, scale: scale, ticks: ticks, lineSvg: lineSvg, yoyKind: yoyKind, yoyRows: yoyRows, views: VIEWS, tipText: tipText, spansHtml: spansHtml, style: style, wire: wire };
 });

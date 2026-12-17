@@ -6889,11 +6889,11 @@ class MacroData {
     dxy: { chart: "/chart.html?s=DXY", k: 50.14348112, legs: [["FRED:DEXUSEU", -0.576], ["FRED:DEXJPUS", 0.136], ["FRED:DEXUSUK", -0.119], ["FRED:DEXCAUS", 0.091], ["FRED:DEXSDUS", 0.042], ["FRED:DEXSZUS", 0.036]] },
   };
   static DESKS = {
-    macro: { key: "jh_macro_workspace_v2", catalog: "CATALOG", title: "📈 Macro & Economic Data", reset: "Restore the original curated macro catalog?" },
-    flows: { key: "jh_flows_workspace_v1", catalog: "FLOWS_CATALOG", title: "⇄ Inflows & outflows", reset: "Restore the original inflows & outflows catalog?" },
-    dollar: { key: "jh_dollar_workspace_v1", catalog: "DOLLAR_CATALOG", title: "💵 Dollar indexes", reset: "Restore the original dollar index catalog?" },
+    macro: { key: "jh_macro_workspace_v2", catalog: "CATALOG", title: "📈 Macro & Economic Data", reset: "Restore the original curated macro catalog?", yoy: true },
+    flows: { key: "jh_flows_workspace_v1", catalog: "FLOWS_CATALOG", title: "⇄ Inflows & outflows", reset: "Restore the original inflows & outflows catalog?", yoy: true },
+    dollar: { key: "jh_dollar_workspace_v1", catalog: "DOLLAR_CATALOG", title: "💵 Dollar indexes", reset: "Restore the original dollar index catalog?", yoy: true },
     soma: { key: "jh_soma_workspace_v1", catalog: "SOMA_CATALOG", title: "🏛 Fed securities held outright", reset: "Restore the original securities held outright catalog?", yoy: true },
-    bofa: { key: "jh_bofa_workspace_v1", catalog: "BOFA_CATALOG", title: "📉 ICE BofA indices", reset: "Restore the original ICE BofA catalog?" },
+    bofa: { key: "jh_bofa_workspace_v1", catalog: "BOFA_CATALOG", title: "📉 ICE BofA indices", reset: "Restore the original ICE BofA catalog?", yoy: true },
   };
   static desk = "macro";
   static configure(which) {
@@ -8076,9 +8076,32 @@ class MacroData {
     if (item && this.isChangeSeries(item.symbol)) return { ok: false, code: 'change', why: 'this line is itself a change, so a percentage of it would mislead' };
     const y = this.yoyHistory(hist);
     if (!y) return { ok: false, code: 'none', why: 'there are no prints on this strip' };
-    if (y.crosses) return { ok: false, code: 'crosses', why: 'this line crosses zero, so a percentage of it would mislead' };
+    // 2026-12-17 (Khalid: "Add percent change from a year ago to all charts in my system"): a line across zero shows its
+    // change from a year ago in its own units instead, since a percentage of it would mislead
+    if (y.crosses) { const d = this.yoyPoints(hist); return d.t.length < 2 ? { ok: false, code: 'crosses', why: 'this line crosses zero, so a percentage of it would mislead' } : { ok: true, code: 'pts', why: 'this line crosses zero, so it shows its change from a year ago in its own units, not a percentage', y: d }; }
     if (y.t.length < 2) return { ok: false, code: 'short', why: 'no print has a year-ago print other than zero yet' };
     return { ok: true, code: y.below ? 'below' : 'ok', why: y.below ? 'this line is below zero: by FRED\'s formula a plus means it grew in size' : '', y };
+  }
+
+  static yoyPoints(hist) {
+    // the year-ago print found as yoyHistory finds it, kept as the difference: level less the year-ago print
+    if (hist.yoyPts) return hist.yoyPts;
+    const n = hist.t.length, gaps = [];
+    for (let i = Math.max(1, n - 60); i < n; i++) gaps.push(hist.t[i] - hist.t[i - 1]);
+    gaps.sort((a, b) => a - b);
+    const gap = gaps.length ? gaps[gaps.length >> 1] : 0, byMonth = gap >= 20;
+    const key = byMonth ? day => { const d = new Date(day * 86400000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); } : day => day;
+    const back = byMonth ? 12 : this.YOY_BACK, at = new Map();
+    (hist.lead || []).forEach(row => at.set(key(row[0]), row));
+    for (let i = 0; i < n; i++) at.set(key(hist.t[i]), [hist.t[i], hist.v[i]]);
+    const t = [], v = [], level = [], base = [], baseDay = [];
+    for (let i = 0; i < n; i++) {
+      const was = at.get(key(hist.t[i]) - back);
+      if (!was || !Number.isFinite(was[1]) || !Number.isFinite(hist.v[i])) continue;
+      t.push(hist.t[i]); v.push(hist.v[i] - was[1]); level.push(hist.v[i]); base.push(was[1]); baseDay.push(was[0]);
+    }
+    hist.yoyPts = { t: Int32Array.from(t), v: Float64Array.from(v), level, base, baseDay, gap, pts: true };
+    return hist.yoyPts;
   }
 
   static yoyScale(y) {
@@ -8098,7 +8121,7 @@ class MacroData {
       }
     }
     lo = Math.min(lo, 0, last); hi = Math.max(hi, 0, last);
-    return { lo, hi, min, max, minDay: y.t[iMin], maxDay: y.t[iMax], cutLo: min < lo, cutHi: max > hi };
+    return { lo, hi, min, max, minDay: y.t[iMin], maxDay: y.t[iMax], cutLo: min < lo, cutHi: max > hi, pts: !!y.pts };
   }
 
   static yoyAt(y, day) {
@@ -8107,8 +8130,9 @@ class MacroData {
     return hit && day - hit.day <= Math.max(10, y.gap * 1.5) ? hit : null;
   }
 
-  static fmtYoy(value) {
+  static fmtYoy(value, pts) {
     if (!Number.isFinite(value)) return '—';
+    if (pts) { const a = Math.abs(value), t = a >= 1000 ? Math.round(a).toLocaleString('en-US') : a.toFixed(a >= 100 ? 0 : 2); return (Number(t.replace(/,/g, '')) === 0 ? '' : value > 0 ? '+' : '−') + t; }
     const abs = Math.abs(value), s = abs >= 1000 ? Math.round(abs).toLocaleString('en-US') : abs.toFixed(1);
     return (/^0\.0$/.test(s) ? '' : value > 0 ? '+' : '−') + s + '%';
   }
@@ -8120,17 +8144,17 @@ class MacroData {
     if (!st || want !== 'yoy') return '';
     if (!st.ok) return 'Drawn as it is: ' + UI.esc(st.why) + '.';
     const y = st.y, k = y.t.length - 1;
-    return '<b>' + this.fmtYoy(y.v[k]) + '</b> from a year ago · ' + this.isoOf(y.t[k]) + ': ' + this.fmtExact(y.level[k]) + ' against ' + this.fmtExact(y.base[k]) + ' on ' + this.isoOf(y.baseDay[k]) +
-      (scale && scale.cutHi ? ' · off the scale: high ' + this.fmtYoy(scale.max) + ' in ' + this.isoOf(scale.maxDay).slice(0, 7) : '') +
-      (scale && scale.cutLo ? ' · off the scale: low ' + this.fmtYoy(scale.min) + ' in ' + this.isoOf(scale.minDay).slice(0, 7) : '') +
-      (st.code === 'below' ? ' · ' + UI.esc(st.why) : '');
+    return '<b>' + this.fmtYoy(y.v[k], y.pts) + '</b> from a year ago · ' + this.isoOf(y.t[k]) + ': ' + this.fmtExact(y.level[k]) + ' against ' + this.fmtExact(y.base[k]) + ' on ' + this.isoOf(y.baseDay[k]) +
+      (scale && scale.cutHi ? ' · off the scale: high ' + this.fmtYoy(scale.max, y.pts) + ' in ' + this.isoOf(scale.maxDay).slice(0, 7) : '') +
+      (scale && scale.cutLo ? ' · off the scale: low ' + this.fmtYoy(scale.min, y.pts) + ' in ' + this.isoOf(scale.minDay).slice(0, 7) : '') +
+      (st.code === 'below' || st.code === 'pts' ? ' · ' + UI.esc(st.why) : '');
   }
 
   static viewButtons(drawn, st, attr) {
     const off = st && !st.ok;
     const b = (k, text, title, dim) => '<button type="button" class="macro-view-btn' + (drawn === k ? ' on' : '') + (dim ? ' off' : '') + '" data-' + attr + '="' + k + '" aria-pressed="' + (drawn === k) + '"' + (dim ? ' aria-disabled="true"' : '') + ' title="' + UI.esc(title) + '">' + text + '</button>';
     return '<span class="macro-view" role="group" aria-label="How this chart is drawn">' + b('level', 'Level', 'The line as it is printed') +
-      b('yoy', 'YoY %', off ? 'Not drawn as a percentage: ' + st.why : 'Percent change from a year ago, FRED\'s formula: against the print 52 weeks earlier', off) + '</span>';
+      b('yoy', 'YoY %', off ? 'Not drawn as a percentage: ' + st.why : st && st.code === 'pts' ? 'Change from a year ago in its own units: this line crosses zero' : 'Percent change from a year ago, FRED\'s formula: against the print 52 weeks earlier', off) + '</span>';
   }
 
   static viewBar() {
@@ -8138,7 +8162,7 @@ class MacroData {
     const b = (k, text, title) => '<button type="button" class="macro-view-btn' + (v === k ? ' on' : '') + '" data-allview="' + k + '" aria-pressed="' + (v === k) + '" title="' + title + '">' + text + '</button>';
     return '<div class="macro-viewbar" id="macro-viewbar"><span class="macro-viewbar-k">ALL CHARTS</span><span class="macro-view" role="group" aria-label="How every chart on this desk is drawn">' +
       b('level', 'Level', 'Every chart as its line is printed') + b('yoy', '% change from a year ago', 'Every chart as percent change from a year ago') + '</span>' +
-      '<span class="macro-viewbar-note">Percent change from a year ago is FRED\'s formula: this week against the same week a year earlier, 52 weeks back. Every chart also has its own Level / YoY % buttons. ' +
+      '<span class="macro-viewbar-note">Percent change from a year ago is FRED\'s formula: this week against the same week a year earlier, 52 weeks back (a monthly line: the same month a year earlier). A line that crosses zero shows its change from a year ago in its own units. Every chart also has its own Level / YoY % buttons. ' +
       'The Y box on a card counts from the same calendar date instead, which for a weekly line is 53 weeks back, so the two can differ a little.<span id="macro-viewbar-own"></span></span></div>';
   }
 
@@ -8274,14 +8298,14 @@ class MacroData {
   static historySvg(hist, turns, opts) {
     // opts: {w, h, units, big, spx, yoy}.  With opts.yoy (the scale from yoyScale) `hist` is the percent change from a year ago.
     const w = opts.w, h = opts.h, big = !!opts.big, yoy = opts.yoy || null;
-    const F = yoy ? value => this.fmtYoy(value) : value => this.fmtHist(value, opts.units);
+    const F = yoy ? value => this.fmtYoy(value, yoy.pts) : value => this.fmtHist(value, opts.units);
     const AT = yoy ? day => this.yoyAt(hist, day) : day => this.historyAt(hist, day);
     const x0 = big ? 58 : 8, x1 = w - (big ? 16 : 8), y0 = big ? 64 : 10, y1 = h - (big ? 46 : 20);
     const t0 = this.dayOf(this.HISTORY_FROM);
     const today = Math.floor(Date.now() / 86400000);
     const t1 = Math.max(hist && hist.t.length ? hist.t[hist.t.length - 1] : today, today - 30);
     const X = day => x0 + (day - t0) / (t1 - t0) * (x1 - x0);
-    const parts = ['<svg class="macro-hist-chart' + (big ? ' big' : '') + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + (yoy ? 'percent change from a year ago since 1996' : 'history since 1996') + '"' + (yoy ? ' data-yoy="' + hist.t.length + '" data-lo="' + yoy.lo + '" data-hi="' + yoy.hi + '" data-cut="' + (yoy.cutLo ? 'lo' : '') + (yoy.cutHi ? 'hi' : '') + '"' : '') + '>'];
+    const parts = ['<svg class="macro-hist-chart' + (big ? ' big' : '') + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="' + (yoy ? (yoy.pts ? 'change from a year ago in its own units since 1996' : 'percent change from a year ago since 1996') : 'history since 1996') + '"' + (yoy ? ' data-yoy="' + hist.t.length + '" data-lo="' + yoy.lo + '" data-hi="' + yoy.hi + '" data-cut="' + (yoy.cutLo ? 'lo' : '') + (yoy.cutHi ? 'hi' : '') + '"' : '') + '>'];
     if (!hist || hist.t.length < 2) {
       parts.push('<text x="' + (w / 2) + '" y="' + (h / 2) + '" class="macro-hist-empty" text-anchor="middle">' + (opts.ended ? 'ended ' + UI.esc(opts.ended) + ' · before this strip begins' : 'no history before today') + '</text></svg>');
       return parts.join('');
@@ -8376,14 +8400,14 @@ class MacroData {
       if (day < t0 || day > t1) continue;
       parts.push('<text x="' + X(day).toFixed(1) + '" y="' + (h - (big ? 26 : 6)) + '" class="macro-hist-year" text-anchor="' + (yr === firstYear ? 'start' : 'middle') + '">' + yr + '</text>');
     }
-    if (big) parts.push('<text x="' + x0 + '" y="' + (h - 8) + '" class="macro-hist-legend">' + (yoy ? 'percent change from a year ago · ' : '') + 'dotted grey = S&amp;P 500 (log, reference) · green = market top · red = market bottom · tint = the bear market · dots = this series on those days</text>');
+    if (big) parts.push('<text x="' + x0 + '" y="' + (h - 8) + '" class="macro-hist-legend">' + (yoy ? (yoy.pts ? 'change from a year ago, in its own units (it crosses zero) · ' : 'percent change from a year ago · ') : '') + 'dotted grey = S&amp;P 500 (log, reference) · green = market top · red = market bottom · tint = the bear market · dots = this series on those days</text>');
     parts.push('</svg>');
     return parts.join('');
   }
 
   static turnsCaption(hist, turns, units, yoy) {
     if (!hist || !turns || !turns.length) return '';
-    const at = yoy ? day => this.yoyAt(hist, day) : day => this.historyAt(hist, day), f = yoy ? value => this.fmtYoy(value) : value => this.fmtHist(value, units);
+    const at = yoy ? day => this.yoyAt(hist, day) : day => this.historyAt(hist, day), f = yoy ? value => this.fmtYoy(value, hist.pts) : value => this.fmtHist(value, units);
     return turns.map(ep => {
       const vt = at(this.dayOf(ep.top.date)), vb = ep.bottom ? at(this.dayOf(ep.bottom.date)) : null;
       const short = { 'Dotcom': 'Dotcom', '2008 financial crisis': '2008', 'COVID': 'COVID', '2022 bear': '2022' }[ep.name] || ep.name;

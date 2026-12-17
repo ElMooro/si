@@ -92,7 +92,7 @@ function tapePublication(packet, now = Date.now()) {
 
   function renderLine(body, pts, view){
     // view: '' on the page's own draw; 'v' / 'pch' / 'yoy' when the chart view switch (jh-chart-modes.js) redraws it
-    var F = view && view !== 'v' ? function(v){ var a=Math.abs(v); return (v>0?'+':'')+v.toFixed(a>=100?0:a>=10?1:2)+'%'; } : fmt;
+    var F = view && view !== 'v' ? function(v){ var a=Math.abs(v); return (v>0?'+':'')+v.toFixed(a>=100?0:a>=10?1:2)+(view==='yoyd'?'':'%'); } : fmt;
     // pts: [[date,val]] ascending
     var W=1320,H=420,PL=70,PR=22,PT=24,PB=40,w=W-PL-PR,h=H-PT-PB;
     var vs=pts.map(function(p){return p[1];}); var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs); if(mn===mx){mn-=1;mx+=1;} var rg=mx-mn,n=pts.length;

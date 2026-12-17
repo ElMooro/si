@@ -1,21 +1,24 @@
 /* JustHodl chart views on every page (2026-12-11, Khalid: "add the functions percent change, yearly percentage
  * change to every chart on my system").
- * Puts a small "Value · % chg · YoY %" switch on each chart that plots values over dates, whatever library draws it:
+ * Puts a small "Value · % chg · YoY % · YoY chg" switch on each chart that plots values over dates, whatever library draws it:
  * Chart.js, ECharts, Plotly and lightweight-charts. chart.html has its own change views and is left alone.
  *   % chg  = change from the previous point, in percent
  *   YoY %  = change from the same date a year earlier (calendar-correct, from jh-chart-transforms.js)
+ *   YoY chg = change from the same date a year earlier in the chart's own units (2026-12-17, Khalid: "Add percent
+ *            change from a year ago to all charts"): for rates, spreads and series that cross zero, where a percent
+ *            of a percent misleads. YoY % on a series with a value at or below zero switches itself to YoY chg.
  * A point with no honest base (the first point, or no value a year earlier) is left out, never filled in.
  * Charts that don't plot over dates (sectors, pies, scatter of two measures) get no switch. Values come from the
  * chart itself; nothing is fetched. */
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhChartModes) return;
-  window.__jhChartModes = { version: "1.1.2", charts: [] };
+  window.__jhChartModes = { version: "1.2.0", charts: [] };
   var W = window, D = document, REG = W.__jhChartModes;
   var path = (location.pathname || "").toLowerCase();
   if (/(^|\/)chart\.html$/.test(path) || W.__jhNoChartModes) return;
 
-  var MODES = [["v", "Value", "The values as the page shows them"], ["pch", "% chg", "Percent change from the previous point"], ["yoy", "YoY %", "Percent change from the same date a year earlier"]];
+  var MODES = [["v", "Value", "The values as the page shows them"], ["pch", "% chg", "Percent change from the previous point"], ["yoy", "YoY %", "Percent change from the same date a year earlier"], ["yoyd", "YoY chg", "Change from the same date a year earlier, in the chart's own units (rates, spreads, values that cross zero)"]];
   var T = W.JHChartTransforms || null;
   function needT(cb) {
     if (T) return cb();
@@ -66,6 +69,7 @@
 
   // ---------- the maths ----------
   var KEPT = 0;   // most points one series kept in the last redraw
+  var ZX = false;   // set when YoY % met a value at or below zero in the last redraw
   var MIN_KEPT = 6;   // fewer than this (e.g. YoY on a one-year window) reads as a dot, not a line: show the values
   function num(v) { return v === null || v === undefined || v === "" ? NaN : +v; }
   // values aligned to times -> transformed values aligned the same way (null where there's no base)
@@ -73,6 +77,7 @@
     var out = new Array(vals.length).fill(null), pts = [], byT = {}, i;
     for (i = 0; i < vals.length; i++) { var v = num(vals[i]); if (times[i] !== null && isFinite(v)) pts.push({ time: times[i], value: v, i: i }); }
     pts.sort(function (a, b) { return a.time - b.time; });
+    if (mode === "yoy") pts.forEach(function (p) { if (p.value <= 0) ZX = true; });   // a percent of a base at or below zero means nothing
     T.change(pts, mode).forEach(function (p) { byT[p.time] = p; });
     var k = 0; pts.forEach(function (p) { var c = byT[p.time]; if (c) { out[p.i] = c.value; k++; } });
     if (k > KEPT) KEPT = k;
@@ -90,6 +95,16 @@
   function pct(v, b) { return isFinite(v) && isFinite(b) && b !== 0 ? (v - b) / Math.abs(b) * 100 : null; }
   function fmtPct(v) { if (v === null || v === undefined || !isFinite(v)) return "–"; var a = Math.abs(v); return (v > 0 ? "+" : "") + v.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2) + "%"; }
   function axisPct(v) { v = +v; if (!isFinite(v)) return ""; var a = Math.abs(v); return v.toFixed(a >= 100 || a === 0 ? 0 : a >= 10 ? 1 : 2).replace(/\.0+$/, "") + "%"; }
+  function chgNum(v, axis) {
+    var a = Math.abs(v), u = "", d;
+    if (a >= 1e12) { v /= 1e12; u = "T"; } else if (a >= 1e9) { v /= 1e9; u = "B"; } else if (a >= 1e6) { v /= 1e6; u = "M"; } else if (a >= 1e4) { v /= 1e3; u = "K"; }
+    a = Math.abs(v); d = a >= 100 || (axis && a === 0) ? 0 : a >= 10 ? 1 : 2;
+    var t = v.toFixed(d); if (axis && t.indexOf(".") >= 0) t = t.replace(/0+$/, "").replace(/\.$/, ""); return t + u;
+  }
+  function fmtChg(v) { if (v === null || v === undefined || !isFinite(v)) return "–"; return (v > 0 ? "+" : "") + chgNum(+v, false); }
+  function axisChg(v) { v = +v; return isFinite(v) ? chgNum(v, true) : ""; }
+  // formats for a view: percent for % chg and YoY %, the chart's own units for YoY chg
+  function FM(m) { return m === "yoyd" ? { pct: fmtChg, axis: axisChg, unit: "", label: "YoY chg" } : { pct: fmtPct, axis: axisPct, unit: "%", label: m === "yoy" ? "YoY %" : "% chg" }; }
   function plainNum(v) { v = +v; return isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : ""; }
 
   // ---------- the switch ----------
@@ -131,15 +146,17 @@
     var self = this;
     needT(function () {
       try {
-        KEPT = 0;
-        var note = self.api.apply(m) || "";
+        KEPT = 0; ZX = false;
+        var note = self.api.apply(m) || "", zx = "";
+        if (m === "yoy" && ZX) { KEPT = 0; note = self.api.apply("yoyd") || ""; m = "yoyd"; zx = "Has values at or below zero: change in its own units"; }
         if (m !== "v" && KEPT < MIN_KEPT) {   // e.g. YoY on a chart with less than a year of history: show the values again
           self.api.apply("v"); self.mode = "v";
-          self.note = m === "yoy" ? "Under a year of history" : "Not enough points";
+          self.note = m === "yoy" || m === "yoyd" ? "Under a year of history" : "Not enough points";
           self.paint(); var me = self; clearTimeout(self._nt); self._nt = setTimeout(function () { me.note = ""; me.paint(); }, 4000);
           return;
         }
-        self.note = ""; self.mode = m; void note;
+        self.note = zx; self.mode = m; void note;
+        if (zx) { var me2 = self; clearTimeout(self._nt); self._nt = setTimeout(function () { me2.note = ""; me2.paint(); }, 5000); }
       } catch (e) { self.note = ""; self.mode = "v"; try { self.api.apply("v"); } catch (e2) {} }
       self.paint();
     });
@@ -193,8 +210,9 @@
             var pl = o.plugins = o.plugins || {}, tp = pl.tooltip = pl.tooltip || {}, cb = tp.callbacks = tp.callbacks || {};
             st.fmt = { ys: ys.map(function (a) { a.ticks = a.ticks || {}; return [a, a.ticks.callback]; }), cb: cb, tip: cb.label };
           }
-          st.fmt.ys.forEach(function (p) { p[0].ticks.callback = function (v) { return axisPct(v); }; });
-          st.fmt.cb.label = function (ctx) { return (ctx.dataset.label ? ctx.dataset.label + ": " : "") + fmtPct(ctx.parsed && ctx.parsed.y); };
+          var fm = FM(m);
+          st.fmt.ys.forEach(function (p) { p[0].ticks.callback = function (v) { return fm.axis(v); }; });
+          st.fmt.cb.label = function (ctx) { return (ctx.dataset.label ? ctx.dataset.label + ": " : "") + fm.pct(ctx.parsed && ctx.parsed.y); };
         } else if (st.fmt) {
           st.fmt.ys.forEach(function (p) { if (p[1]) p[0].ticks.callback = p[1]; else delete p[0].ticks.callback; });
           if (st.fmt.tip) st.fmt.cb.label = st.fmt.tip; else delete st.fmt.cb.label;
@@ -254,8 +272,8 @@
         var opt = { series: series };
         if (m !== "v") {
           if (!st.fmt) st.fmt = { y: ys.map(function (a) { return a.axisLabel ? a.axisLabel.formatter : undefined; }), t: tt ? tt.valueFormatter : undefined };
-          opt.yAxis = ys.map(function (a) { return a.type === "category" ? {} : { axisLabel: { formatter: axisPct } }; });
-          if (tt) opt.tooltip = { valueFormatter: fmtPct };
+          opt.yAxis = ys.map(function (a) { return a.type === "category" ? {} : { axisLabel: { formatter: FM(m).axis } }; });
+          if (tt) opt.tooltip = { valueFormatter: FM(m).pct };
         } else if (st.fmt) {
           opt.yAxis = ys.map(function (a, i) { return a.type === "category" ? {} : { axisLabel: { formatter: st.fmt.y[i] || plainNum } }; });
           if (tt) opt.tooltip = { valueFormatter: st.fmt.t || plainNum };
@@ -310,7 +328,7 @@
         var rl = {};
         if (m !== "v") {
           if (!st.fmt) { st.fmt = {}; axes.forEach(function (k) { st.fmt[k] = lay[k] ? lay[k].ticksuffix || "" : ""; }); }
-          axes.forEach(function (k) { rl[k + ".ticksuffix"] = "%"; });
+          axes.forEach(function (k) { rl[k + ".ticksuffix"] = FM(m).unit; });
         } else if (st.fmt) { axes.forEach(function (k) { rl[k + ".ticksuffix"] = st.fmt[k] || ""; }); st.fmt = null; }
         P.relayout(gd, rl);
         return m !== "v" && dropped ? dropped + " left out" : "";
@@ -390,7 +408,7 @@
           if (r.kind === "ohlc") {
             var b = bases(times, d.map(function (x) { return x.close; }), m);
             nd = [];
-            d.forEach(function (x, i) { if (b[i] === undefined) { if (isFinite(num(x.close))) dropped++; return; } nd.push({ time: x.time, open: pct(x.open, b[i]), high: pct(x.high, b[i]), low: pct(x.low, b[i]), close: pct(x.close, b[i]) }); });
+            d.forEach(function (x, i) { if (b[i] === undefined) { if (isFinite(num(x.close))) dropped++; return; } var dv = m === "yoyd" ? function (v, q) { return isFinite(v) && isFinite(q) ? v - q : null; } : pct; nd.push({ time: x.time, open: dv(x.open, b[i]), high: dv(x.high, b[i]), low: dv(x.low, b[i]), close: dv(x.close, b[i]) }); });
             nd = nd.filter(function (x) { return x.close !== null && x.open !== null && x.high !== null && x.low !== null; });
           } else {
             var vals = d.map(function (x) { return x.value; }), nv = changed(times, vals, m);
@@ -398,7 +416,7 @@
             d.forEach(function (x, i) { if (nv[i] === null) { if (isFinite(num(x.value))) dropped++; return; } var q = Object.assign({}, x); q.value = nv[i]; nd.push(q); });
           }
           if (r.fmt === undefined) { try { r.fmt = r.s.options().priceFormat; } catch (e) { r.fmt = { type: "price" }; } }
-          r.s.applyOptions({ priceFormat: { type: "custom", formatter: axisPct, minMove: 0.01 } });
+          r.s.applyOptions({ priceFormat: { type: "custom", formatter: FM(m).axis, minMove: 0.01 } });
           r.set(nd); r.ours = nd;
         });
         return m !== "v" && dropped ? dropped + " left out" : "";
@@ -426,7 +444,7 @@
         });
         el.__jhcmDrawing = true;
         try {
-          if (typeof sp.draw === "function") sp.draw(ys, m, { pct: fmtPct, axis: axisPct });
+          if (typeof sp.draw === "function") sp.draw(ys, m, FM(m));
           else ownDraw(el, sp, times, ys, m);
         } finally { el.__jhcmDrawing = false; }
         return m !== "v" && dropped ? dropped + " left out" : "";
@@ -440,6 +458,7 @@
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function iso(t) { return new Date(t * 1000).toISOString().slice(0, 10); }
   function ownDraw(el, sp, times, ys, m) {
+    var fm = FM(m), fmtPct = fm.pct, axisPct = fm.axis;
     var tgt = sp.svg && sp.svg.isConnected ? sp.svg : null, old = el.querySelector(":scope > .jhcm-own");
     if (!tgt) { var c = el.querySelectorAll("svg"); for (var k = 0; k < c.length; k++) if (!c[k].closest(".jhcm-own") && !c[k].closest(".jhcm")) { tgt = c[k]; break; } }
     if (old) old.remove();
@@ -475,7 +494,7 @@
       g.push('<circle cx="' + X(times[last]).toFixed(1) + '" cy="' + Y(y[last]).toFixed(1) + '" r="' + (small ? 2.2 : 3) + '" fill="' + col + '"/>');
       lastTxt.push('<tspan fill="' + col + '">' + esc((names[si] ? names[si] + " " : "") + fmtPct(y[last])) + "</tspan>");
     });
-    var label = (m === "yoy" ? "YoY %" : "% chg") + (sp.label ? " · " + sp.label : "");
+    var label = fm.label + (sp.label ? " · " + sp.label : "");
     g.push('<text x="' + pl + '" y="' + (fs * 1.2).toFixed(1) + '" ' + tx + '>' + esc(label) + "  " + lastTxt.join("  ") + "</text>");
     g.push('<line class="jhcm-cx" y1="' + pt + '" y2="' + (pt + ph) + '" stroke="rgba(226,232,240,.35)" style="display:none"/><rect class="jhcm-ov" x="' + pl + '" y="' + pt + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>');
     var box = D.createElement("div");

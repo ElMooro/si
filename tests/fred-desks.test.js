@@ -175,7 +175,7 @@ test('three buttons beside 13F open the three desks', () => {
 // percentage change. add it to every single chart".  Real weekly histories and the runner's own Python figures (ops 6928).
 const zlib = require('node:zlib');
 const yfx = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'tests/fixtures/held-outright-yoy.json.gz'))).toString('utf8'));
-const YOY_MEMBERS = ['dayOf(', 'isoOf(', 'packHistory(', 'historyAt(', 'fmtHist(', 'yoyDesk(', 'viewOf(', 'yoyHistory(', 'yoyState(', 'yoyScale(', 'yoyAt(', 'fmtYoy(', 'fmtExact(', 'yoyLine(',
+const YOY_MEMBERS = ['dayOf(', 'isoOf(', 'packHistory(', 'historyAt(', 'fmtHist(', 'yoyDesk(', 'viewOf(', 'yoyHistory(', 'yoyPoints(', 'yoyState(', 'yoyScale(', 'yoyAt(', 'fmtYoy(', 'fmtExact(', 'yoyLine(',
   'viewButtons(', 'historySvg(', 'turnsCaption(', 'histSlot('];
 function yoyEngine(from) {
   const tags = new Set(catalog('SOMA_CATALOG').flatMap(c => c.items.filter(i => i[3] === 'C').map(i => 'FRED:' + i[0])));
@@ -188,9 +188,9 @@ const histOf = (M, id) => M.packHistory(obsOf(yfx.series[id]));
 const TURNS = [{ name: '2008 financial crisis', top: { date: '2007-10-09', value: 1, move: -0.57, until: '2009-03-09' }, bottom: { date: '2009-03-09', value: 1, move: 4, until: '2020-02-19' } },
   { name: 'COVID', top: { date: '2020-02-19', value: 1, move: -0.34, until: '2020-03-23' }, bottom: { date: '2020-03-23', value: 1, move: 1.1, until: '2022-01-03' } }];
 
-test('year over year: only the held outright desk offers it, and a chart opens as Level', () => {
+test('year over year: every desk offers it (Khalid, 2026-12-17: "Add percent change from a year ago to all charts"), and a chart opens as Level', () => {
   const desks = Function('return ' + block(html, '  static DESKS = ').replace('  static DESKS = ', ''))();
-  assert.deepEqual(Object.keys(desks).filter(k => desks[k].yoy), ['soma']);
+  assert.deepEqual(Object.keys(desks).filter(k => desks[k].yoy), Object.keys(desks));
   const M = yoyEngine();
   assert.equal(M.viewOf({}), 'level', 'nothing chosen');
   M.state.chartView = 'yoy';
@@ -199,8 +199,12 @@ test('year over year: only the held outright desk offers it, and a chart opens a
   M.state.chartView = undefined;
   assert.equal(M.viewOf({ view: 'yoy' }), 'yoy', 'a chart on its own');
   M.desk = 'macro';
+  // 2026-12-17: every desk now offers the year-ago view (Khalid: "Add percent change from a year ago to all charts in my system")
+  assert.equal(M.viewOf({ view: 'yoy' }), 'yoy', 'the macro desk draws it too');
+  const macroSlot = M.histSlot({});
+  assert.ok(/data-view="level" aria-pressed="true"/.test(macroSlot) && /data-view="yoy"/.test(macroSlot), 'the macro strip carries both buttons');
+  M.desk = 'nosuchdesk';
   assert.equal(M.viewOf({ view: 'yoy' }), 'level', 'a desk without the option never draws it');
-  assert.equal(M.histSlot({}), '<div class="macro-hist" title="Click for the full-screen history"><div class="macro-hist-head"><span>1996 → today</span><span class="macro-hist-lg"><i class="t"></i>top<i class="b"></i>bottom</span></div><div class="macro-hist-svg"><span class="macro-hist-wait">history…</span></div><div class="macro-hist-cap"></div></div>', 'the other desks keep their strip as it was');
   M.desk = 'soma';
   const slot = M.histSlot({});
   assert.ok(/data-view="level" aria-pressed="true"/.test(slot) && /data-view="yoy" aria-pressed="false"/.test(slot) && slot.includes('macro-hist-yoy'), 'both buttons on the strip, Level on');
@@ -248,13 +252,19 @@ test('year over year: the year is the Federal Reserve\'s own', () => {
   assert.equal(weeks, 1197);
 });
 
-test('year over year: a change, a line across zero or one that ended before 1996 is not made a percentage; a line below zero says what a plus means', () => {
+test('year over year: a change or one that ended before 1996 is not made a percentage, a line across zero shows its change in its own units; a line below zero says what a plus means', () => {
   const M = yoyEngine();
   const change = M.yoyState({ symbol: 'FRED:RESPPALGXCH52NWW' }, histOf(M, 'FRED:RESPPALGXCH52NWW'));
   assert.deepEqual([change.ok, change.code], [false, 'change']);
   const weekly = histOf(M, 'FRED:RESPPALGXCH1NWW');
   const crosses = M.yoyState({ symbol: 'FRED:NOT_TAGGED' }, weekly);
-  assert.deepEqual([crosses.ok, crosses.code], [false, 'crosses'], 'the same prints without the tag are caught by their sign');
+  assert.deepEqual([crosses.ok, crosses.code], [true, 'pts'], 'the same prints without the tag are caught by their sign');
+  const kc = crosses.y.t.length - 1;
+  assert.ok(crosses.y.pts && Math.abs(crosses.y.v[kc] - (crosses.y.level[kc] - crosses.y.base[kc])) < 1e-9, 'level less the year-ago print');
+  assert.equal(M.yoyScale(crosses.y).pts, true);
+  assert.doesNotMatch(M.fmtYoy(crosses.y.v[kc], true), /%/);
+  assert.match(M.yoyLine(crosses, 'yoy', M.yoyScale(crosses.y)), /crosses zero, so it shows its change from a year ago in its own units/);
+  assert.match(M.historySvg(crosses.y, TURNS, { w: 360, h: 132, units: '%', yoy: M.yoyScale(crosses.y) }), /change from a year ago in its own units/);
   const ended = M.yoyState({ symbol: 'FRED:RAGSOCID' }, histOf(M, 'FRED:RAGSOCID'));
   assert.deepEqual([ended.ok, ended.code], [false, 'none']);
   const below = M.yoyState({ symbol: 'FRED:WUDSHO' }, histOf(M, 'FRED:WUDSHO')), k = below.y.t.length - 1;

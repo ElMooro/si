@@ -52,6 +52,16 @@
       return [h[0], num(h[1]) && num(p) && p > 0 ? Math.round((h[1] / p - 1) * 1000) / 10 : null];
     });
   }
+  // values aligned to YYYY-MM months -> change from the same month a year earlier: 'pct' (only over a base above zero) or 'pts' (difference)
+  function ago(months, vals, kind) {
+    var at = {}; months.forEach(function (m, i) { at[m] = vals[i]; });
+    return months.map(function (m, i) {
+      var b = at[(+m.slice(0, 4) - 1) + m.slice(4)], v = vals[i];
+      if (!num(v) || !num(b)) return null;
+      if (kind === 'pct') return b > 0 ? 100 * (v - b) / b : null;
+      return Math.round((v - b) * 100) / 100;
+    });
+  }
   function yearMatrix(doc, kind, mode) {
     // soma modes: lvl, pct, chg ($bn), acc (this year's % change minus last year's: the turn)
     // bofa modes: tr, oas, oas_chg, acc (this year's spread change minus last year's), ey
@@ -128,7 +138,7 @@
     if (n < 2) return;
     function rng(arrs) { var lo = Infinity, hi = -Infinity; arrs.forEach(function (a) { a.forEach(function (v) { if (num(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }); }); if (lo === Infinity) return [0, 1]; if (lo === hi) { lo -= 1; hi += 1; } var p = (hi - lo) * 0.06; return [lo - p, hi + p]; }
     var X = function (i) { return L + (w - L - R) * i / (n - 1); };
-    var ly = rng(lines.map(function (l) { return l.v; })), Y = function (v) { return T + (h - T - B) * (1 - (v - ly[0]) / (ly[1] - ly[0])); };
+    var ly = rng(lines.map(function (l) { return l.v; }).concat(opt.zero ? [[0]] : [])), Y = function (v) { return T + (h - T - B) * (1 - (v - ly[0]) / (ly[1] - ly[0])); };
     ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fillStyle = '#6f7889'; ctx.strokeStyle = '#151a23'; ctx.lineWidth = 1;
     for (var g = 0; g <= 4; g++) { var gv = ly[0] + (ly[1] - ly[0]) * g / 4, gy = Y(gv); ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(w - R, gy); ctx.stroke(); ctx.fillText(opt.fmt ? opt.fmt(gv) : gv.toFixed(0), 2, gy + 3); }
     var step = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((w - L - R) / 60))));
@@ -139,6 +149,7 @@
       bars.v.forEach(function (v, k) { if (!num(v)) return; ctx.fillStyle = v >= 0 ? 'rgba(57,217,138,.45)' : 'rgba(255,92,108,.45)'; var y0 = YB(0), y1 = YB(v); ctx.fillRect(X(k) - bw / 2, Math.min(y0, y1), bw, Math.max(1, Math.abs(y1 - y0))); });
       ctx.fillStyle = '#6f7889'; [by[0], 0, by[1]].forEach(function (v) { ctx.fillText(sg(v, 0, bars.unit || '%'), w - R + 4, YB(v) + 3); });
     }
+    if (opt.zero && ly[0] < 0 && ly[1] > 0) { ctx.save(); ctx.strokeStyle = 'rgba(170,179,194,.55)'; ctx.setLineDash && ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(w - R, Y(0)); ctx.stroke(); ctx.restore(); }
     lines.forEach(function (l) {
       ctx.strokeStyle = l.c; ctx.lineWidth = l.wd || 1.6; ctx.beginPath(); var on = false;
       l.v.forEach(function (v, k) { if (!num(v)) { on = false; return; } if (!on) { ctx.moveTo(X(k), Y(v)); on = true; } else ctx.lineTo(X(k), Y(v)); });
@@ -153,21 +164,24 @@
       out.innerHTML = fmt(i);
     };
   }
+  // one Level / change-on-a-year switch per chart (2026-12-17, Khalid: "Add percent change from a year ago to all charts
+  // in my system including the visuals in the Fed securities held outright")
+  function vbar(k, cur, list) { return '<div class="fh-chips fh-vw">' + list.map(function (o) { return '<button type="button" data-vw="' + k + ':' + o[0] + '"' + (o[0] === cur ? ' class="on"' : '') + ' title="' + esc(o[2] || '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
   function monthName(m) { return MON[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); }
 
   /* ------------------------------------------------------------------ the two views */
   function Soma(host, D) {
-    var S = { unit: 'p', sort: null, dir: -1, ymode: 'pct', sel: 'WSHOSHO' };
+    var S = { unit: 'p', sort: null, dir: -1, ymode: 'pct', sel: 'WSHOSHO', v: { dc: 'lvl', mix: 'lvl', mat: 'lvl' } };
     var by = {}; D.rows.forEach(function (r) { by[r.id] = r; });
     var T = by.WSHOSHO || D.rows[0];
     var WIN = D.windows || ['w1', 'w4', 'w13', 'w26', 'w52', 'w156', 'w260', 'ytd'];
     host.innerHTML = '<h2>Fed holdings heat map: every security the Fed holds outright</h2><div class="fh-mut">Wednesday levels from the Fed\'s weekly balance sheet (H.4.1), as of ' + esc(D.as_of) + '. Totals first, then every type and every maturity bucket.</div>' +
       '<div class="fh-read">' + esc(D.read || '') + '</div><div class="fh-tiles" id="fh-tiles"></div>' +
       '<h2>Every line, every window</h2><div class="fh-bar" id="fh-gbar"></div><div class="fh-wrap" id="fh-grid"></div>' +
-      '<h2 id="fh-dh"></h2><div class="fh-hover" id="fh-dhv"></div><canvas id="fh-dc"></canvas><div class="fh-key"><span><i style="background:#4fa3ff"></i>Level, month-ends</span><span><i style="background:rgba(57,217,138,.6)"></i>Change on a year (right axis)</span><span><i style="background:rgba(79,163,255,.12)"></i>Fed buying</span><span><i style="background:rgba(255,92,108,.12)"></i>Fed shrinking</span></div>' +
+      '<h2 id="fh-dh"></h2><div class="fh-bar" id="fh-dvb"></div><div class="fh-hover" id="fh-dhv"></div><canvas id="fh-dc"></canvas><div class="fh-key" id="fh-dk"></div>' +
       '<h2>The last 26 weeks, week by week ($bn)</h2><div class="fh-wrap" id="fh-wk"></div>' +
       '<h2>Year by year since 1996</h2><div class="fh-bar" id="fh-ybar"></div><div class="fh-wrap" id="fh-yr"></div>' +
-      '<div class="fh-two"><div><h2>What the Fed holds, share of the total</h2><canvas id="fh-mix"></canvas><div class="fh-key" id="fh-mixk"></div></div><div><h2>Treasuries by time left to maturity, share</h2><canvas id="fh-mat"></canvas><div class="fh-key" id="fh-matk"></div></div></div>' +
+      '<div class="fh-two"><div><h2>What the Fed holds, share of the total</h2><div class="fh-bar" id="fh-mixb"></div><canvas id="fh-mix"></canvas><div class="fh-key" id="fh-mixk"></div></div><div><h2>Treasuries by time left to maturity, share</h2><div class="fh-bar" id="fh-matb"></div><canvas id="fh-mat"></canvas><div class="fh-key" id="fh-matk"></div></div></div>' +
       '<h2>Buying and shrinking, run by run</h2><div class="fh-wrap" id="fh-ep"></div>' +
       '<div class="fh-foot">' + esc(D.source || '') + '. Lines the Fed stopped printing are left out; a line\'s long record is joined only where the two agree. Rank = where the change stands among every change of that length in the line\'s own record (100 = biggest rise).</div>';
     var q = function (id) { return host.querySelector('#' + id); };
@@ -234,14 +248,26 @@
     }
     function detail() {
       var r = by[S.sel] || T, h = r.hist || [], months = h.map(function (x) { return x[0]; }), lv = h.map(function (x) { return x[1]; }), yy = yoy(h).map(function (x) { return x[1]; });
-      q('fh-dh').textContent = r.n + ': level since ' + (months[0] ? monthName(months[0]) : '—') + ', with its change on a year';
-      chart(q('fh-dc'), months, [{ v: lv, c: '#4fa3ff', wd: 2 }], { v: yy, unit: '%' }, { h: 250, fmt: function (v) { return bn(v); }, bands: bands() });
+      var yv = S.v.dc === 'yoy';
+      q('fh-dh').textContent = r.n + (yv ? ': percent change from a year ago, since ' : ': level since ') + (months[0] ? monthName(months[0]) : '—') + (yv ? '' : ', with its change on a year');
+      q('fh-dvb').innerHTML = vbar('dc', S.v.dc, [['lvl', 'Level', 'Level with its change on a year as bars'], ['yoy', 'YoY %', 'Percent change from the same month a year earlier']]);
+      q('fh-dk').innerHTML = (yv ? '<span><i style="background:#39d98a"></i>Percent change from a year ago</span>' : '<span><i style="background:#4fa3ff"></i>Level, month-ends</span><span><i style="background:rgba(57,217,138,.6)"></i>Change on a year (right axis)</span>') + '<span><i style="background:rgba(79,163,255,.12)"></i>Fed buying</span><span><i style="background:rgba(255,92,108,.12)"></i>Fed shrinking</span>';
+      if (yv) chart(q('fh-dc'), months, [{ v: yy, c: '#39d98a', wd: 2 }], null, { h: 250, zero: true, fmt: function (v) { return sg(v, 0, '%'); }, bands: bands() });
+      else chart(q('fh-dc'), months, [{ v: lv, c: '#4fa3ff', wd: 2 }], { v: yy, unit: '%' }, { h: 250, fmt: function (v) { return bn(v); }, bands: bands() });
       var out = q('fh-dhv'); out.textContent = r.s + ' ' + bn(r.lvl) + ' on ' + r.date + ', ' + sg(r.p.w52, 1, '%') + ' on a year. Move over the chart for any month.';
       hover(q('fh-dc'), out, function (i) { return monthName(months[i]) + ': <b>' + bn(lv[i]) + '</b>, ' + sg(yy[i], 1, '%') + ' on a year'; });
     }
     function stack(id, keyId, parts, colors) {
       var ss = shareSeries(D, parts.map(function (p) { return p[0]; })), cv = q(id), m = ss.months;
       if (m.length < 2) { cv.style.display = 'none'; return; }
+      var vk = id.slice(3), bar = q(id + 'b');
+      if (bar) bar.innerHTML = vbar(vk, S.v[vk], [['lvl', 'Share', 'Share of the total, stacked'], ['yoy', 'YoY chg, pts', 'Change in each share from the same month a year earlier, in percentage points (a share is already a percent)']]);
+      if (S.v[vk] === 'yoy') {
+        var ch = {}; parts.forEach(function (p) { ch[p[0]] = ago(m, ss.share[p[0]], 'pts'); });
+        chart(cv, m, parts.map(function (p, j) { return { v: ch[p[0]], c: colors[j], wd: 1.6 }; }), null, { h: 200, zero: true, fmt: function (v) { return sg(v, 0, ''); } });
+        q(keyId).innerHTML = parts.map(function (p, j) { var v = ch[p[0]][m.length - 1]; return '<span><i style="background:' + colors[j] + '"></i>' + esc(p[1]) + ' ' + sg(v, 1, ' pts') + '</span>'; }).join('') + '<span class="fh-mut">on a year, percentage points of the total</span>';
+        return;
+      }
       var w = cv.parentNode.clientWidth || 400, h = 200, ctx = root.JHDesign && root.JHDesign.crisp ? root.JHDesign.crisp(cv, w, h) : (cv.width = w, cv.height = h, cv.getContext('2d'));
       var L = 30, R = 6, Tt = 6, B = 18, n = m.length, X = function (i) { return L + (w - L - R) * i / (n - 1); }, Y = function (v) { return Tt + (h - Tt - B) * (1 - v / 100); };
       var base = m.map(function () { return 0; });
@@ -269,6 +295,7 @@
     }
     host.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-unit]'); if (b) { S.unit = b.getAttribute('data-unit'); grid(); return; }
+      b = ev.target.closest('button[data-vw]'); if (b) { var kv = b.getAttribute('data-vw').split(':'); S.v[kv[0]] = kv[1]; if (kv[0] === 'dc') detail(); else all(); return; }
       b = ev.target.closest('button[data-ym]'); if (b) { S.ymode = b.getAttribute('data-ym'); years(); return; }
       var th = ev.target.closest('th[data-sort]'); if (th) { var k = th.getAttribute('data-sort'); S.dir = S.sort === k ? -S.dir : -1; S.sort = k; grid(); return; }
       var tr = ev.target.closest('tr[data-k]'); if (tr && by[tr.getAttribute('data-k')]) { S.sel = tr.getAttribute('data-k'); grid(); detail(); if (tr.closest('#fh-grid') === null) q('fh-dh').scrollIntoView({ block: 'nearest' }); }
@@ -278,17 +305,17 @@
   }
 
   function Bofa(host, D) {
-    var S = { m: 'oas', sort: null, dir: -1, ymode: 'tr', sel: 'BAMLC0A0CM', pair: 'hy_ig' };
+    var S = { m: 'oas', sort: null, dir: -1, ymode: 'tr', sel: 'BAMLC0A0CM', pair: 'hy_ig', v: { dc: 'lvl', st: 'rank', pc: 'lvl' } };
     var by = {}; D.rows.forEach(function (r) { r.id = r.ids.oas; by[r.id] = r; });
     var IG = by.BAMLC0A0CM || D.rows[0], HY = by.BAMLH0A0HYM2 || {}, CCC = by.BAMLH0A3HYC || {};
     var pairs = D.pairs || [];
     host.innerHTML = '<h2>ICE BofA heat map: credit spreads, yields and returns, every index</h2><div class="fh-mut">Daily closes, as of ' + esc(D.as_of) + '. US Corporate first, then by rating, maturity, emerging markets by rating, region and issuer.</div>' +
       '<div class="fh-read">' + esc(D.read || '') + '</div><div class="fh-tiles" id="fh-tiles"></div>' +
       '<h2>Every index, every window</h2><div class="fh-bar" id="fh-gbar"></div><div class="fh-wrap" id="fh-grid"></div>' +
-      '<h2 id="fh-dh"></h2><div class="fh-hover" id="fh-dhv"></div><canvas id="fh-dc"></canvas><div class="fh-key"><span><i style="background:#ff9f43"></i>Spread, bp (left)</span><span><i style="background:#4fa3ff"></i>Effective yield ×100 (left)</span><span><i style="background:rgba(57,217,138,.6)"></i>Total return on a year (right)</span></div>' +
-      '<h2>Stress map: each month\'s spread against its own record up to then</h2><div class="fh-mut">0 = tightest it had ever been, 100 = widest. Red is stress. Move over it for the month.</div><div class="fh-hover" id="fh-shv"></div><div class="fh-wrap"><canvas id="fh-stress"></canvas></div>' +
+      '<h2 id="fh-dh"></h2><div class="fh-bar" id="fh-dvb"></div><div class="fh-hover" id="fh-dhv"></div><canvas id="fh-dc"></canvas><div class="fh-key" id="fh-dk"></div>' +
+      '<h2 id="fh-sh"></h2><div class="fh-bar" id="fh-svb"></div><div class="fh-mut" id="fh-sm"></div><div class="fh-hover" id="fh-shv"></div><div class="fh-wrap"><canvas id="fh-stress"></canvas></div>' +
       '<h2>Year by year</h2><div class="fh-bar" id="fh-ybar"></div><div class="fh-wrap" id="fh-yr"></div>' +
-      '<h2>Spread gaps between ratings and markets</h2><div class="fh-wrap" id="fh-pairs"></div><div class="fh-hover" id="fh-phv"></div><canvas id="fh-pc"></canvas>' +
+      '<h2>Spread gaps between ratings and markets</h2><div class="fh-wrap" id="fh-pairs"></div><div class="fh-bar" id="fh-pvb"></div><div class="fh-hover" id="fh-phv"></div><canvas id="fh-pc"></canvas>' +
       '<div class="fh-foot">' + esc(D.source || '') + '. Spreads are option-adjusted, in basis points. Rank = where today\'s spread stands in its own record (100 = widest). States: stress 90+, wide 75+, tight 25 or less, very tight 10 or less; widening or tightening when it moved 15 bp or more in a month.</div>';
     var q = function (id) { return host.querySelector('#' + id); };
     function chipsHtml(name, list, cur) { return '<div class="fh-chips">' + list.map(function (k) { return '<button type="button" data-' + name + '="' + k[0] + '"' + (k[0] === cur ? ' class="on"' : '') + '>' + k[1] + '</button>'; }).join('') + '</div>'; }
@@ -332,15 +359,25 @@
       var eyAt = {}; (h.ey || []).forEach(function (x) { eyAt[x[0]] = x[1]; });
       var oas = (h.oas || []).map(function (x) { return x[1]; }), ey = months.map(function (m) { return num(eyAt[m]) ? eyAt[m] * 100 : null; });
       var tAt = {}; yoy(h.tr || []).forEach(function (x) { tAt[x[0]] = x[1]; }); var ty = months.map(function (m) { return tAt[m]; });
-      q('fh-dh').textContent = r.n + ': spread and yield since ' + (months[0] ? monthName(months[0]) : '—') + ', with its return on a year';
-      chart(q('fh-dc'), months, [{ v: oas, c: '#ff9f43', wd: 2 }, { v: ey, c: '#4fa3ff', wd: 1.4 }], { v: ty, unit: '%' }, { h: 250 });
+      var yv = S.v.dc, oy = ago(months, oas, yv === 'pct' ? 'pct' : 'pts'), eyy = ago(months, ey, yv === 'pct' ? 'pct' : 'pts');
+      q('fh-dvb').innerHTML = vbar('dc', yv, [['lvl', 'Level', 'Spread and yield, with total return on a year as bars'], ['bp', 'YoY chg, bp', 'Change in spread and yield from the same month a year earlier, in basis points'], ['pct', 'YoY %', 'Percent change in spread and yield from the same month a year earlier']]);
+      q('fh-dh').textContent = r.n + (yv === 'lvl' ? ': spread and yield since ' : yv === 'bp' ? ': change from a year ago in basis points, since ' : ': percent change from a year ago, since ') + (months[0] ? monthName(months[0]) : '—') + ', with its return on a year';
+      var u = yv === 'pct' ? '%' : ' bp', w = yv === 'lvl' ? '' : ' change on a year';
+      q('fh-dk').innerHTML = '<span><i style="background:#ff9f43"></i>Spread' + (yv === 'lvl' ? ', bp' : w + (yv === 'pct' ? ', %' : ', bp')) + ' (left)</span><span><i style="background:#4fa3ff"></i>' + (yv === 'lvl' ? 'Effective yield ×100' : 'Effective yield' + w + (yv === 'pct' ? ', %' : ', bp')) + ' (left)</span><span><i style="background:rgba(57,217,138,.6)"></i>Total return on a year (right)</span>';
+      if (yv === 'lvl') chart(q('fh-dc'), months, [{ v: oas, c: '#ff9f43', wd: 2 }, { v: ey, c: '#4fa3ff', wd: 1.4 }], { v: ty, unit: '%' }, { h: 250 });
+      else chart(q('fh-dc'), months, [{ v: oy, c: '#ff9f43', wd: 2 }, { v: eyy, c: '#4fa3ff', wd: 1.4 }], { v: ty, unit: '%' }, { h: 250, zero: true, fmt: function (v) { return sg(v, 0, yv === 'pct' ? '%' : ''); } });
       var out = q('fh-dhv'); out.textContent = r.n + ': ' + (r.oas ? r.oas.lvl + ' bp spread, rank ' + (r.rec || {}).pct_all + ' of 100 in its record' : '') + (r.ey ? ', yield ' + r.ey.lvl.toFixed(2) + '%' : '') + '. Move over the chart for any month.';
-      hover(q('fh-dc'), out, function (i) { return monthName(months[i]) + ': spread <b>' + (num(oas[i]) ? oas[i] + ' bp' : '—') + '</b>, yield ' + (num(ey[i]) ? (ey[i] / 100).toFixed(2) + '%' : '—') + ', return on a year ' + sg(ty[i], 1, '%'); });
+      hover(q('fh-dc'), out, function (i) { return monthName(months[i]) + ': spread <b>' + (num(oas[i]) ? oas[i] + ' bp' : '—') + '</b>' + (yv === 'lvl' ? '' : ' (' + sg(oy[i], yv === 'pct' ? 1 : 0, u) + ' on a year)') + ', yield ' + (num(ey[i]) ? (ey[i] / 100).toFixed(2) + '%' : '—') + (yv === 'lvl' ? '' : ' (' + sg(eyy[i], yv === 'pct' ? 1 : 0, u) + ')') + ', return on a year ' + sg(ty[i], 1, '%'); });
     }
     function stress() {
       var rows = grouped(D).filter(function (r) { return !r.head && r.hist && (r.hist.rank || []).length; });
       var months = {}; rows.forEach(function (r) { r.hist.rank.forEach(function (x) { months[x[0]] = 1; }); }); months = Object.keys(months).sort();
       var cv = q('fh-stress'); if (!months.length) { cv.style.display = 'none'; return; }
+      var sv = S.v.st === 'yoy', chg = {};
+      q('fh-sh').textContent = sv ? 'Spread change map: each month\'s spread against the same month a year earlier' : 'Stress map: each month\'s spread against its own record up to then';
+      q('fh-svb').innerHTML = vbar('st', S.v.st, [['rank', 'Rank in record', 'Where each month stood in its own record up to then'], ['yoy', 'YoY %', 'Percent change in the spread from the same month a year earlier']]);
+      q('fh-sm').textContent = sv ? 'Red = spread wider than a year before, green = tighter, full colour at 50% or more. Move over it for the month.' : '0 = tightest it had ever been, 100 = widest. Red is stress. Move over it for the month.';
+      if (sv) rows.forEach(function (r) { var ms = (r.hist.oas || []).map(function (x) { return x[0]; }), ch = ago(ms, (r.hist.oas || []).map(function (x) { return x[1]; }), 'pct'), o = {}; ms.forEach(function (m, i) { o[m] = ch[i]; }); chg[r.id] = o; });
       var LW = 170, cw = Math.max(2, Math.min(6, Math.floor(((host.clientWidth || 900) - LW - 20) / months.length))), rh = 13, w = LW + months.length * cw + 4, h = rows.length * rh + 18;
       var ctx = root.JHDesign && root.JHDesign.crisp ? root.JHDesign.crisp(cv, w, h) : (cv.width = w, cv.height = h, cv.getContext('2d'));
       cv.style.width = w + 'px'; cv.style.minWidth = w + 'px';
@@ -348,6 +385,7 @@
       var idx = {}; months.forEach(function (m, i) { idx[m] = i; });
       rows.forEach(function (r, j) {
         ctx.fillStyle = r.id === 'BAMLC0A0CM' ? '#fff' : '#aab3c2'; ctx.fillText(r.n.length > 30 ? r.n.slice(0, 29) + '…' : r.n, 3, j * rh + 10);
+        if (sv) { Object.keys(chg[r.id]).forEach(function (m) { var v = chg[r.id][m]; if (!num(v) || idx[m] === undefined) return; ctx.fillStyle = heat(-v, 50); ctx.fillRect(LW + idx[m] * cw, j * rh + 1, cw, rh - 2); }); return; }
         r.hist.rank.forEach(function (x) { if (!num(x[1])) return; ctx.fillStyle = heat(50 - x[1], 50); ctx.fillRect(LW + idx[x[0]] * cw, j * rh + 1, cw, rh - 2); });
       });
       ctx.fillStyle = '#6f7889'; months.forEach(function (m, i) { if (m.slice(5) === '01' && +m.slice(0, 4) % (cw >= 4 ? 2 : 4) === 0) ctx.fillText(m.slice(0, 4), LW + i * cw, h - 4); });
@@ -355,7 +393,7 @@
         var b = cv.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top, i = Math.floor((x - LW) / cw), j = Math.floor(y / rh);
         if (i < 0 || i >= months.length || j < 0 || j >= rows.length) return;
         var rr = rows[j], rk = null, sp = null; rr.hist.rank.forEach(function (z) { if (z[0] === months[i]) rk = z[1]; }); rr.hist.oas.forEach(function (z) { if (z[0] === months[i]) sp = z[1]; });
-        q('fh-shv').innerHTML = esc(rr.n) + ', ' + monthName(months[i]) + ': spread <b>' + (num(sp) ? sp + ' bp' : '—') + '</b>, rank ' + (num(rk) ? rk.toFixed(0) : '—') + ' of 100';
+        q('fh-shv').innerHTML = esc(rr.n) + ', ' + monthName(months[i]) + ': spread <b>' + (num(sp) ? sp + ' bp' : '—') + '</b>, rank ' + (num(rk) ? rk.toFixed(0) : '—') + ' of 100' + (sv ? ', ' + sg((chg[rr.id] || {})[months[i]], 1, '%') + ' on a year' : '');
       };
     }
     function years() {
@@ -383,12 +421,16 @@
           ['m1', 'm3', 'y1', 'y3'].map(function (k) { return '<td style="' + cell(num(c[k]) ? -c[k] : null, BSPAN[k]) + '">' + sg(c[k], 0) + '</td>'; }).join('') +
           '<td style="' + rankCell(rc.pct_all, true) + '">' + (num(rc.pct_all) ? rc.pct_all.toFixed(0) : '—') + '</td><td style="' + rankCell(rc.pct_5y, true) + '">' + (num(rc.pct_5y) ? rc.pct_5y.toFixed(0) : '—') + '</td><td class="fh-mut">' + (rc.hi ? rc.hi[1] + ' (' + rc.hi[0].slice(0, 7) + ')' : '') + '</td><td class="fh-mut">' + (rc.lo ? rc.lo[1] + ' (' + rc.lo[0].slice(0, 7) + ')' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
       var p = pairs.filter(function (x) { return x.k === S.pair; })[0] || pairs[0], months = p.hist.map(function (x) { return x[0]; }), v = p.hist.map(function (x) { return x[1]; });
-      chart(q('fh-pc'), months, [{ v: v, c: '#ffc247', wd: 1.8 }], null, { h: 200 });
-      var out = q('fh-phv'); out.textContent = p.n + ', month-ends. Click a gap to chart it.';
-      hover(q('fh-pc'), out, function (i) { return esc(p.n) + ', ' + monthName(months[i]) + ': <b>' + (num(v[i]) ? v[i] + ' bp' : '—') + '</b>'; });
+      var pv = S.v.pc, pch = ago(months, v, pv === 'pct' ? 'pct' : 'pts');
+      q('fh-pvb').innerHTML = vbar('pc', pv, [['lvl', 'Level, bp', 'The gap in basis points'], ['bp', 'YoY chg, bp', 'Change in the gap from the same month a year earlier, in basis points'], ['pct', 'YoY %', 'Percent change in the gap from the same month a year earlier (only while the gap is above zero)']]);
+      if (pv === 'lvl') chart(q('fh-pc'), months, [{ v: v, c: '#ffc247', wd: 1.8 }], null, { h: 200 });
+      else chart(q('fh-pc'), months, [{ v: pch, c: '#ffc247', wd: 1.8 }], null, { h: 200, zero: true, fmt: function (x) { return sg(x, 0, pv === 'pct' ? '%' : ''); } });
+      var out = q('fh-phv'); out.textContent = p.n + (pv === 'lvl' ? ', month-ends' : pv === 'bp' ? ', change from a year ago in bp' : ', percent change from a year ago') + '. Click a gap to chart it.';
+      hover(q('fh-pc'), out, function (i) { return esc(p.n) + ', ' + monthName(months[i]) + ': <b>' + (num(v[i]) ? v[i] + ' bp' : '—') + '</b>' + (pv === 'lvl' ? '' : ', ' + sg(pch[i], pv === 'pct' ? 1 : 0, pv === 'pct' ? '%' : ' bp') + ' on a year'); });
     }
     host.addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-m]'); if (b) { S.m = b.getAttribute('data-m'); S.sort = null; grid(); return; }
+      b = ev.target.closest('button[data-vw]'); if (b) { var kv = b.getAttribute('data-vw').split(':'); S.v[kv[0]] = kv[1]; if (kv[0] === 'dc') detail(); else if (kv[0] === 'st') stress(); else pairsView(); return; }
       b = ev.target.closest('button[data-ym]'); if (b) { S.ymode = b.getAttribute('data-ym'); years(); return; }
       var th = ev.target.closest('th[data-sort]'); if (th) { var k = th.getAttribute('data-sort'); S.dir = S.sort === k ? -S.dir : -1; S.sort = k; grid(); return; }
       var pr = ev.target.closest('tr[data-p]'); if (pr) { S.pair = pr.getAttribute('data-p'); pairsView(); return; }
@@ -428,7 +470,7 @@
     return host;
   }
 
-  var api = { mount: mount, grouped: grouped, yoy: yoy, yearMatrix: yearMatrix, weekMatrix: weekMatrix, shareSeries: shareSeries, VERSION: '1.0.1' };
+  var api = { mount: mount, grouped: grouped, yoy: yoy, ago: ago, yearMatrix: yearMatrix, weekMatrix: weekMatrix, shareSeries: shareSeries, VERSION: '1.1.0' };
   root.JHFredHeat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
