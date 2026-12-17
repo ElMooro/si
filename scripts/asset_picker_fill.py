@@ -17,9 +17,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-minutes", type=float, default=320)
     ap.add_argument("--threads", type=int, default=12)
+    ap.add_argument("--publish-partial", default="false",
+                    help="true: one daily run that publishes even if a few banks are short")
     a = ap.parse_args()
     lam = boto3.client("lambda", region_name="us-east-1",
                        config=Config(read_timeout=960, connect_timeout=20, retries={"max_attempts": 0}))
+    if a.publish_partial.lower() == "true":
+        t1 = time.time()
+        resp = lam.invoke(FunctionName=FN, InvocationType="RequestResponse",
+                          Payload=json.dumps({"publish_partial": True, "threads": a.threads}).encode())
+        out = json.loads(resp["Payload"].read() or b"{}")
+        print("daily run %.0fs error=%s %s" % (time.time() - t1, bool(resp.get("FunctionError")),
+                                             json.dumps({k: v for k, v in out.items() if k != "log"})[:800]))
+        for line in (out.get("log") or [])[:80]:
+            print("LOG " + str(line)[:300])
+        return 1 if resp.get("FunctionError") or not out.get("ok") else 0
     t0, errs, seen, same = time.time(), 0, None, 0
     for i in range(200):
         if time.time() - t0 > a.max_minutes * 60 - 16 * 60:

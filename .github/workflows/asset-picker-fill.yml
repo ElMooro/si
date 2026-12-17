@@ -9,6 +9,10 @@ on:
         description: 'Most minutes to spend'
         required: true
         default: '320'
+      publish_partial:
+        description: 'true = one daily run that publishes even if a few banks are short'
+        required: false
+        default: 'false'
 permissions:
   contents: read
 concurrency:
@@ -31,4 +35,4 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Fill
-        run: python3 scripts/asset_picker_fill.py --max-minutes "${{ github.event.inputs.minutes }}"
+        run: python3 scripts/asset_picker_fill.py --max-minutes "${{ github.event.inputs.minutes }}" --publish-partial "${{ github.event.inputs.publish_partial }}"
