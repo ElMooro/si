@@ -337,7 +337,10 @@
       $('rb-sources').innerHTML = h;
     }
 
-    function draw() { pillars(); readings(); history(); analogs(); groupTabs(); table(); scatter(); test(); desks(); sources(); }
+    function draw() {
+      pillars(); readings(); history(); analogs(); groupTabs(); table(); scatter(); test(); desks(); sources();
+      if (doc.documentElement) doc.documentElement.setAttribute('data-rb-ready', String((S.runs = (S.runs || 0) + 1)));
+    }
     $('rb-lvl').onclick = function () { S.yoy = false; history(); };
     $('rb-yoy').onclick = function () { S.yoy = true; history(); };
     Promise.all([gj('data/regime-board.json'), gj('data/regime-board/history.json')]).then(function (x) {
