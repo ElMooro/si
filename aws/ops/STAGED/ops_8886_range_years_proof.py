@@ -53,7 +53,7 @@ with report(NAME) as r:
     r.section("0. the site serves the new range row")
     live = False
     for i in range(50):
-        if '["10y","10Y"' in p8040.get("/jh-chart-engine.js") and 'VERSION: "1.2.0"' in p8040.get("/jh-chart-quickbar.js"):
+        if 'function fitBarFloor(cnt)' in p8040.get("/jh-chart-engine.js") and 'VERSION: "1.2.0"' in p8040.get("/jh-chart-quickbar.js"):
             live = True
             break
         time.sleep(30)

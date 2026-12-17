@@ -4904,6 +4904,12 @@ else if(o.id==="rvol"){
     try{ target.timeScale().setVisibleLogicalRange({ from:n-count, to:(n-1)+rightPad }); }
     catch(e3){ try{ target.timeScale().fitContent(); }catch(e4){} }
   }
+  /* 2026-12-17 (10Y / 20Y / 30Y, ops 8886): lightweight-charts keeps every bar at least minBarSpacing (0.5 px) wide, so a
+     daily chart could only show ~2,700 bars (about 11 years on a 1,372 px chart, 2 on a phone) and 20Y / 30Y / All stopped there.
+     The floor now drops to what the range needs, so the bars thin out and the whole span fits. */
+  function fitBarFloor(cnt){
+    try{ var tsF=chart.timeScale(), need=plotWidthPx()/Math.max(1,cnt), cur=tsF.options().minBarSpacing; if(need<cur) tsF.applyOptions({ minBarSpacing:Math.max(0.001,need*0.9) }); }catch(eF){}
+  }
   function applyRangeYears(years){
     var bars=lastBars||[];
     var n=bars.length;
@@ -4915,6 +4921,7 @@ else if(o.id==="rvol"){
       for(i=0;i<n;i++){ ts=barTimeSec(bars[i]); if(ts!=null && ts>=cut){ from=i; break; } }
     } else from=Math.max(0, n-Math.round(years*252));
     if(n-from<8) from=Math.max(0, n-8);
+    fitBarFloor(n-from+8);
     var padY=rightPadBars(plotWidthPx()/Math.max(8,n-from));
     try{ chart.timeScale().applyOptions({ rightOffset:padY, lockVisibleTimeRangeOnResize:true }); }catch(e){}
     try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+padY }); }
@@ -4922,6 +4929,7 @@ else if(o.id==="rvol"){
   }
   function applyAllHistory(){
     var nA=(lastBars||[]).length||1;
+    fitBarFloor(nA+8);
     try{ chart.timeScale().applyOptions({ rightOffset:rightPadBars(plotWidthPx()/nA), lockVisibleTimeRangeOnResize:true }); }catch(e){}
     try{ chart.timeScale().fitContent(); }catch(e2){}
   }

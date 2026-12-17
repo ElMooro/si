@@ -56,7 +56,7 @@ test('the YTD range starts on January 1 and 1D counts one session', () => {
   for (let d = 0; d < 400; d++) bars.push({ time: Date.UTC(2025, 0, 1) / 1000 + d * day });
   const box = { lastBars: bars, chart: { timeScale: () => ({ applyOptions() {}, setVisibleLogicalRange(r) { box.r = r; }, fitContent() {} }) },
     barTimeSec: (b) => b.time, rightPadBars: () => 0, plotWidthPx: () => 800, applyScreenFit() {} };
-  vm.runInNewContext(fn('applyRangeYears') + fn('applyRangeYtd') + fn('applyRangeSessions') + ';applyRangeYtd();', box);
+  vm.runInNewContext(fn('fitBarFloor') + fn('applyRangeYears') + fn('applyRangeYtd') + fn('applyRangeSessions') + ';applyRangeYtd();', box);
   assert.equal(new Date(bars[Math.ceil(box.r.from)].time * 1000).toISOString().slice(0, 10), '2026-01-01');
   vm.runInNewContext('applyRangeSessions(1);', box);
   assert.equal(box.r.from, 399);

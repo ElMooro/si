@@ -20,6 +20,10 @@ test('the range row has 10Y, 20Y and 30Y between 5Y and All, each a years range 
   // applyRangeYears starts at the first bar inside the window, or at bar 0 when history is shorter
   const fn = ENGINE.slice(ENGINE.indexOf('function applyRangeYears(years){'), ENGINE.indexOf('function applyRangeYtd'));
   assert.match(fn, /from=0|from = 0|var from/);
+  // the bar width floor drops so 20Y, 30Y and All fit a long daily record (ops 8886 found them stopping at ~11 years)
+  assert.match(ENGINE, /function fitBarFloor\(cnt\)\{/);
+  assert.match(fn, /fitBarFloor\(n-from\+8\);/);
+  assert.match(ENGINE, /var nA=\(lastBars\|\|\[\]\)\.length\|\|1;\n    fitBarFloor\(nA\+8\);/);
 });
 
 test('the bar count moves to the All button once the status line is hidden', () => {

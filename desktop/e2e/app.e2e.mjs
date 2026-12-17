@@ -236,7 +236,7 @@ try {
       await chartJs("(function(){var b=document.querySelector(\"#rngbar [data-view='" + v + "']\");if(b)b.click();return 1})()");
       await sleep(1500);
       spans[v] = await chartJs("(function(){var c=window.jhDeskChart,b=window.lastBars||[];if(!c||!b.length)return null;var r=c.timeScale().getVisibleLogicalRange();if(!r)return null;var i=Math.max(0,Math.ceil(r.from)),t=function(x){return typeof x==='number'?x:Date.UTC(x.year,x.month-1,x.day)/1000};var on=document.querySelector('#rngbar .on');return {years:Math.round((t(b[b.length-1].time)-t(b[i].time))/3155760)/10,first:i,on:on?on.textContent:''}})()");
-      if (v === '20y') await windowShot('01f-range-years');
+      if (v === '20y') { await chartJs("(function(){var s=document.getElementById('jh-ah-bot');if(s)s.classList.add('show');return 1})()"); await sleep(600); await windowShot('01f-range-years'); }
     }
     const okSpan = (v, n) => spans[v] && spans[v].on === v.toUpperCase() && (Math.abs(spans[v].years - n) < 0.6 || (spans[v].first === 0 && spans[v].years < n));
     check('10Y, 20Y and 30Y each show that many years, or all of it when the record is shorter', okSpan('10y', 10) && okSpan('20y', 20) && okSpan('30y', 30), spans);

@@ -1,9 +1,21 @@
 {
  "$comment": "Khalid, Dec 17 21:27 UTC: 10Y, 20Y and 30Y between 5Y and All; the status line under the chart is hidden (bar count moves to the All button's hover text); chart.html &rgy=20261217",
  "jh-chart-engine.js": {
-  "after": "163a1516c5c2f835158282f1e1f786e0d439fa467a8a252e83f6895db24a8370",
+  "after": "e386a0fabe1760749a00a9ea240cf6e7fb8171d43948161b996d82296ec3c1b4",
   "before": "cebbdf89559600ed9da37d518b7506ca5663b9891106d2d7a1bc7f6b4ab4f970",
   "pairs": [
+   [
+    "  /* 2026-12-17 (10Y / 20Y / 30Y, ops 8886): lightweight-charts keeps every bar at least minBarSpacing (0.5 px) wide, so a\n     daily chart could only show ~2,700 bars (about 11 years on a 1,372 px chart, 2 on a phone) and 20Y / 30Y / All stopped there.\n     The floor now drops to what the range needs, so the bars thin out and the whole span fits. */\n  function fitBarFloor(cnt){\n    try{ var tsF=chart.timeScale(), need=plotWidthPx()/Math.max(1,cnt), cur=tsF.options().minBarSpacing; if(need<cur) tsF.applyOptions({ minBarSpacing:Math.max(0.001,need*0.9) }); }catch(eF){}\n  }\n  function applyRangeYears(years){\n",
+    "  function applyRangeYears(years){\n"
+   ],
+   [
+    "    fitBarFloor(n-from+8);\n    var padY=rightPadBars(plotWidthPx()/Math.max(8,n-from));\n",
+    "    var padY=rightPadBars(plotWidthPx()/Math.max(8,n-from));\n"
+   ],
+   [
+    "    var nA=(lastBars||[]).length||1;\n    fitBarFloor(nA+8);\n",
+    "    var nA=(lastBars||[]).length||1;\n"
+   ],
    [
     "    if(viewMode===\"5y\") return applyRangeYears(5);\n    if(viewMode===\"10y\") return applyRangeYears(10);\n    if(viewMode===\"20y\") return applyRangeYears(20);\n    if(viewMode===\"30y\") return applyRangeYears(30);\n",
     "    if(viewMode===\"5y\") return applyRangeYears(5);\n"
