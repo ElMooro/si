@@ -1,7 +1,8 @@
 """Options payoff maps for the risk versus reward meter (pure: no network, no AWS).
 
 For one symbol and one listed expiry (about 45 days out) it prices nine plain structures from the real option quotes
-(bid/ask midpoint; the quote's own implied volatility through Black-Scholes when there is no live bid), draws each
+(bid/ask midpoint; else the last trade; else the quote's own implied volatility through Black-Scholes, never a
+no-market placeholder, and only volatilities that fit the stock's own recent swings), draws each
 one's profit and loss at expiry and gives two sets of odds:
   history - every overlapping stretch of the same number of trading days since 1996 (the symbol's own real moves),
   market  - the option market's own lognormal at the at-the-money implied volatility (no drift).
@@ -70,34 +71,90 @@ def pick_expiry(exps, now_ts, target=45, lo=25, hi=80):
     return min(pool, key=lambda x: abs(x[1] - target))[0]
 
 
-def price(c, S, T, r):
-    """(price, how) of one contract: midpoint of a live two-sided quote, else Black-Scholes at its own implied vol."""
+def placeholder_iv(v, bid):
+    """Yahoo fills a quote with no live market with a round power-of-two volatility (0.03125, 0.046875, 0.0625,
+    0.125, 0.25, 0.5 ...) or 1e-5; with no bid that number says nothing about the option's price."""
+    if bid > 0 or not v:
+        return False
+    if v < 0.0001:
+        return True
+    return abs(v * 128 - round(v * 128)) < 1e-3
+
+
+def implied_vol(p, S, K, T, r, call):
+    """Volatility that makes Black-Scholes give price p (bisection); None when p sits outside what any volatility
+    between 0.5% and 500% gives (a stale trade below what the option is worth today, say)."""
+    if not p or p <= 0 or T <= 0:
+        return None
+    lo, hi = 0.005, 5.0
+    if p <= bs(S, K, T, r, lo, call) or p >= bs(S, K, T, r, hi, call):
+        return None
+    for _ in range(80):
+        mid = 0.5 * (lo + hi)
+        if bs(S, K, T, r, mid, call) < p:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def sane_iv(v, hv):
+    """A volatility worth pricing with: 4% to 300% a year, and (when the stock's own recent volatility is known)
+    between a third of it and five times it."""
+    if not v or not (0.04 <= v <= 3.0):
+        return False
+    if hv and hv > 0 and not (hv / 3.0 <= v <= hv * 5.0):
+        return False
+    return True
+
+
+def price(c, S, T, r, hv=None):
+    """(price, how, spread) of one contract: midpoint of a live two-sided quote; else its last trade when that trade
+    implies a sane volatility; else Black-Scholes at the quote's own implied volatility when that is a real number
+    (not a no-market placeholder) and sane. Otherwise it cannot be priced."""
     bid, ask = c.get("bid") or 0.0, c.get("ask") or 0.0
     if bid > 0 and ask >= bid and (ask - bid) <= max(0.25, 0.6 * ask):
-        return 0.5 * (bid + ask), "mid", ask - bid
+        mid = 0.5 * (bid + ask)
+        if sane_iv(implied_vol(mid, S, c["K"], T, r, c["call"]), hv):
+            return mid, "mid", ask - bid
+    last = c.get("last") or 0.0
+    if last > 0 and sane_iv(implied_vol(last, S, c["K"], T, r, c["call"]), hv):
+        return last, "last", None
     v = c.get("yiv") or 0.0
-    if 0.03 < v < 3.0:
+    if not placeholder_iv(v, bid) and sane_iv(v, hv):
         return bs(S, c["K"], T, r, v, c["call"]), "model", None
     return None, None, None
 
 
-def atm_iv(rows, S):
-    near = sorted((c for c in rows if 0.03 < (c.get("yiv") or 0) < 3.0 and (c.get("bid") or 0) > 0),
-                  key=lambda c: abs(c["K"] - S))[:4]
-    if not near:
-        near = sorted((c for c in rows if 0.03 < (c.get("yiv") or 0) < 3.0), key=lambda c: abs(c["K"] - S))[:4]
-    if not near:
+def atm_iv(rows, S, T=None, r=0.0, hv=None):
+    """At-the-money implied volatility: the median of what the four strikes nearest the price imply from their own
+    prices (live midpoint or last trade); else the median of their quoted volatilities when those are real."""
+    near = sorted(rows, key=lambda c: abs(c["K"] - S))[:8]
+    got = []
+    if T:
+        for c in near:
+            p, how, _ = price(c, S, T, r, hv)
+            if p and how in ("mid", "last"):
+                v = implied_vol(p, S, c["K"], T, r, c["call"])
+                if sane_iv(v, hv):
+                    got.append(v)
+    if not got:
+        got = [c["yiv"] for c in near if not placeholder_iv(c.get("yiv") or 0, c.get("bid") or 0)
+               and sane_iv(c.get("yiv"), hv)]
+    if not got:
         return None
-    return sum(c["yiv"] for c in near) / len(near)
+    got = sorted(got)[:4] if len(got) > 4 else sorted(got)
+    n = len(got)
+    return got[n // 2] if n % 2 else 0.5 * (got[n // 2 - 1] + got[n // 2])
 
 
-def choose(rows, call, K_target, S, T, r, used=None):
+def choose(rows, call, K_target, S, T, r, used=None, hv=None):
     """Listed strike closest to K_target that can be priced (and is not already a leg of the same kind)."""
     best = None
     for c in rows:
         if c["call"] != call or (used and c["K"] in used):
             continue
-        p, how, spr = price(c, S, T, r)
+        p, how, spr = price(c, S, T, r, hv)
         if p is None or p <= 0:
             continue
         dist = abs(c["K"] - K_target)
@@ -118,20 +175,20 @@ def pnl_at(legs, S0, ST):
     return v
 
 
-def build_strategy(spec, rows, S, T, r):
+def build_strategy(spec, rows, S, T, r, hv=None):
     key, name, view, legs = spec
     out_legs, used, spread, model = [], {"C": set(), "P": set()}, 0.0, False
     for kind, qty, m in legs:
         if kind == "S":
             out_legs.append(("S", qty, None, 0.0))
             continue
-        ch = choose(rows, kind == "C", S * m, S, T, r, used[kind])
+        ch = choose(rows, kind == "C", S * m, S, T, r, used[kind], hv)
         if ch is None:
             return None
         _, c, p, how, spr = ch
         used[kind].add(c["K"])
         out_legs.append((kind, qty, c["K"], p))
-        model = model or how == "model"
+        model = model or how != "mid"
         spread += abs(qty) * 0.5 * (spr or 0.0)
     # spreads must keep their shape (the short leg beyond the long leg)
     opt = [l for l in out_legs if l[0] != "S"]
@@ -149,7 +206,8 @@ def build_strategy(spec, rows, S, T, r):
         capital = opt[0][2]
     else:
         capital = net
-    if capital <= 0:
+    # a debit that is a sliver of the price means a quote went wrong: no map is better than a false one
+    if capital <= 0 or (not has_stock and key != "sell_put" and capital < 0.002 * S):
         return None
     return {"key": key, "name": name, "view": view, "legs": out_legs, "net": net, "capital": capital,
             "spread_cost": spread, "model": model}
@@ -236,6 +294,16 @@ def histogram(ends, S, lo=0.6, hi=1.4, n=40):
     return [round(c / tot, 4) for c in h]
 
 
+def recent_vol(lr, per_year=252, days=63, scale=100000.0):
+    """The stock's own volatility over its last quarter, yearly (None with too little history)."""
+    xs = [x / scale for x in lr[-days:]]
+    if len(xs) < 20:
+        return None
+    m = sum(xs) / len(xs)
+    var = sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
+    return math.sqrt(var * per_year) or None
+
+
 def payoff_map(sym, chain, lr, now_ts, r, trading_days_per_year=252):
     """chain: {"spot", "expiries": [(expiry_ts, [contract dicts K/call/bid/ask/yiv])]}. Returns the map or None."""
     S = chain.get("spot")
@@ -249,12 +317,13 @@ def payoff_map(sym, chain, lr, now_ts, r, trading_days_per_year=252):
     cal_days = (e - now_ts) / 86400.0
     T = max(1.0, cal_days) / 365.0
     tdays = max(1, int(round(cal_days * trading_days_per_year / 365.0)))
-    iv = atm_iv(rows, S)
+    hv = recent_vol(lr or [], trading_days_per_year)
+    iv = atm_iv(rows, S, T, r, hv)
     hist = history_ends(lr or [], S, tdays)
     mkt = market_ends(S, iv, T)
     strats = []
     for spec in STRATS:
-        st = build_strategy(spec, rows, S, T, r)
+        st = build_strategy(spec, rows, S, T, r, hv)
         if not st:
             continue
         mx, mn, bes = shape(st, S)
@@ -277,6 +346,6 @@ def payoff_map(sym, chain, lr, now_ts, r, trading_days_per_year=252):
     if not strats:
         return None
     return {"s": sym, "spot": round(S, 4), "expiry": e, "cal_days": round(cal_days, 1), "trading_days": tdays,
-            "iv": None if iv is None else round(iv, 4), "rate": round(r, 5), "hist_n": len(hist),
+            "iv": None if iv is None else round(iv, 4), "hv": None if hv is None else round(hv, 4), "rate": round(r, 5), "hist_n": len(hist),
             "views": VIEW, "strategies": strats, "hist_hist": histogram(hist, S), "mkt_hist": histogram(mkt, S),
             "grid": [0.6, 1.4, 40]}

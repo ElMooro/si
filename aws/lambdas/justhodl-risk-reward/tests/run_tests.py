@@ -253,6 +253,42 @@ def test_options_no_quotes_uses_own_vol_or_skips():
           m2 is not None and [x["key"] for x in m2["strategies"]] == ["stock"])
 
 
+def test_options_closed_market_placeholders():
+    """The market is shut: no bids, Yahoo's power-of-two placeholder vols (and one wild 160%), real last trades."""
+    import random as _r
+    _r.seed(3)
+    S, iv, days, now, r = 100.0, 0.20, 43, 1_800_000_000, 0.04
+    T = days / 365.0
+    rows = []
+    for k in range(60, 145, 5):
+        for call in (True, False):
+            last = O.bs(S, float(k), T, r, iv * (1 + _r.uniform(-0.04, 0.04)), call)
+            junk = 1.6 if k == 100 else (0.03125 if k % 10 else 0.046875)
+            rows.append({"K": float(k), "call": call, "bid": 0.0, "ask": 0.0, "yiv": junk,
+                         "last": round(last, 2) if last >= 0.05 else 0.0})
+    ch = {"spot": S, "expiries": [(now + days * 86400, rows)]}
+    lr = [int(round(0.0125 * (1 if i % 2 else -1) * 100000)) for i in range(7000)]   # ~20% a year
+    m = O.payoff_map("TEST", ch, lr, now, r)
+    by = {x["key"]: x for x in m["strategies"]} if m else {}
+    check("closed market: placeholders are ignored and the vol comes from last trades",
+          m and 0.17 < m["iv"] < 0.23 and 0.15 < m["hv"] < 0.25)
+    c = by.get("call")
+    check("closed market: a bought call costs what its last trade says, not nothing",
+          c and 2.5 < c["capital"] < 3.5 and abs(c["max_loss"] + 100) < 1e-6)
+    sane = all(abs(x["hist"]["ev"]) < 400 and abs(x["mkt"]["ev"]) < 400 for x in m["strategies"])
+    check("closed market: no structure shows an absurd expected return", sane)
+    for c2 in rows:
+        c2["last"] = 0.0
+    m2 = O.payoff_map("TEST", ch, lr, now, r)
+    check("closed market: with only placeholders nothing but the stock is priced",
+          m2 is not None and [x["key"] for x in m2["strategies"]] == ["stock"] and m2["iv"] is None)
+    check("placeholder vols are spotted only when there is no bid",
+          O.placeholder_iv(0.03125, 0) and O.placeholder_iv(0.04688, 0) and not O.placeholder_iv(0.03125, 1.2)
+          and not O.placeholder_iv(0.2137, 0))
+    v = O.implied_vol(O.bs(100, 105, 0.2, 0.04, 0.31, True), 100, 105, 0.2, 0.04, True)
+    check("implied vol inverts Black-Scholes", v and abs(v - 0.31) < 1e-4)
+
+
 def test_options_inverse_normal():
     check("inverse normal matches the normal curve", all(abs(O.ncdf(O.ninv(p)) - p) < 1e-7
                                                           for p in (0.001, 0.02, 0.3, 0.5, 0.77, 0.999)))
@@ -277,13 +313,14 @@ def test_chain_bank_shape():
         def get_object(self, Bucket, Key):
             self.asked.append(Key)
             if Key.endswith("/SPY.json.gz") and "2026-12-16" in Key:
-                d = {"spot": 680.0, "expiries": [[1800000000, [[680.0, 1, 10, 9.5, 9.9, 0.18, 0]]]]}
+                d = {"spot": 680.0, "expiries": [[1800000000, [[680.0, 1, 10, 9.5, 9.9, 0.18, 0, 9.7]]]]}
                 return {"Body": Body(_gz.compress(_js.dumps(d).encode()))}
             raise KeyError(Key)
     cl = Client()
     ch = C.bank_chain(cl, "b", "SPY", _dt(2026, 12, 17, 23, 50, tzinfo=_tz.utc))
     check("chain bank: yesterday's banked chain is read and unpacked",
           ch and ch["spot"] == 680.0 and ch["expiries"][0][1][0]["call"] is True and ch["expiries"][0][1][0]["bid"] == 9.5
+          and ch["expiries"][0][1][0]["last"] == 9.7
           and cl.asked[0].startswith("gamma-vol-bank/chains/2026-12-17/"))
 
 

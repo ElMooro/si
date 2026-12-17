@@ -337,7 +337,7 @@
     return '<span class="rr-mini ' + r.v.c + '" title="' + esc(r.v.t) + '">' + bar(lv.up, lv.down) + '<b>' + f2(lv.rr, 1) + ':1</b> · ' + pct(r.pt) + ' target first · EV ' + spct(r.ev) + '</span>';
   }
 
-  var CSS = '.rr-meter{background:var(--panel,#12110C);border:1px solid var(--line,#2B2820);border-radius:8px;padding:12px 14px;font-size:12.5px}' +
+  var CSS = '.ps-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}' + '.rr-meter{background:var(--panel,#12110C);border:1px solid var(--line,#2B2820);border-radius:8px;padding:12px 14px;font-size:12.5px}' +
     '.rr-head{font-family:var(--mono,monospace);margin-bottom:6px}.rr-big{font-family:var(--mono,monospace);font-size:13px;margin:4px 0 6px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}' +
     '.rr-ratio{font-size:24px;font-weight:600;color:var(--acc,#F0B429)}.rr-v{font-size:12px;padding:1px 8px;border:1px solid currentColor;border-radius:10px}' +
     '.rr-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#1b1912;margin:2px 0}.rr-bar i{display:block;height:10px}.rr-up{background:#5cc8a8}.rr-dn{background:#e07a6a}' +
@@ -424,7 +424,7 @@
   function holdingsTable(b, syms) {
     var seen = {}, list = [];
     syms.map(norm).forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; list.push(x); } });
-    if (!list.length) return '<p class="ps-note">No holdings to read.</p>';
+    if (!list.length) return '<p class="ps-note">No holdings yet. Type them in the box above or pick a ready-made portfolio, and each one\'s risk versus reward shows here.</p>';
     list = ['SPY'].concat(list.filter(function (x) { return x !== 'SPY'; }));
     var h = '<table class="ps-t rr-hold"><thead><tr><th class="l">Holding</th><th title="standard plan: one 3-month volatility move down">Stop</th><th title="two moves up: 2 to 1 reward to risk">Target</th>' +
       '<th title="odds the target comes before the stop within 3 months, volatility now">Target 1st</th><th>Stop 1st</th><th>Plan EV</th><th title="the same plan entered every week since 1996">Won since 96</th>' +
@@ -541,7 +541,7 @@
       grp.forEach(function (x) {
         var hs = x.hist || {}, mk = x.mkt || {};
         h += '<tr data-opt="' + esc(x.key) + '"' + (x === st ? ' aria-selected="true" class="rr-opt-on"' : '') + ' style="cursor:pointer">' +
-          '<td><b>' + esc(x.name) + '</b>' + (x.model ? ' <span class="ps-dim" title="No live bid on a leg; priced from its own implied volatility">*</span>' : '') + '<div class="ps-ts">' + esc(legText(m, x)) + '</div></td>' +
+          '<td><b>' + esc(x.name) + '</b>' + (x.model ? ' <span class="ps-dim" title="No live bid on a leg; priced from its last trade or its own implied volatility">*</span>' : '') + '<div class="ps-ts">' + esc(legText(m, x)) + '</div></td>' +
           '<td>' + esc(price(x.capital)) + '</td><td class="ps-bad">' + optPct(x.max_loss) + '</td><td class="ps-good">' + (x.max_gain == null ? 'no cap' : optPct(x.max_gain)) + '</td>' +
           '<td>' + (x.be && x.be.length ? x.be.map(function (b) { return esc(price(b)) + ' (' + spct(b / m.spot - 1) + ')'; }).join('<br>') : '—') + '</td>' +
           '<td>' + pct(hs.pop) + '</td><td>' + pct(mk.pop) + '</td><td class="' + cls(hs.ev) + '">' + optPct(hs.ev) + '</td>' +

@@ -42,7 +42,8 @@ def bank_chain(client, bucket, sym, now):
         exps = []
         for e, rows in d.get("expiries") or []:
             exps.append((int(e), [{"K": float(r[0]), "call": bool(r[1]), "bid": float(r[3] or 0),
-                                   "ask": float(r[4] or 0), "yiv": float(r[5] or 0)} for r in rows]))
+                                   "ask": float(r[4] or 0), "yiv": float(r[5] or 0),
+                                   "last": float(r[7] or 0) if len(r) > 7 else 0.0} for r in rows]))
         if d.get("spot") and exps:
             return {"spot": float(d["spot"]), "expiries": exps, "from": "bank", "day": day}
     return None
@@ -118,7 +119,8 @@ class Yahoo:
             for o in lst or []:
                 if o.get("strike"):
                     rows.append({"K": float(o["strike"]), "call": kind == "C", "bid": float(o.get("bid") or 0),
-                                 "ask": float(o.get("ask") or 0), "yiv": float(o.get("impliedVolatility") or 0)})
+                                 "ask": float(o.get("ask") or 0), "yiv": float(o.get("impliedVolatility") or 0),
+                                 "last": float(o.get("lastPrice") or 0)})
         if not rows:
             return None
         return {"spot": float(spot), "expiries": [(e, rows)], "from": "yahoo"}
