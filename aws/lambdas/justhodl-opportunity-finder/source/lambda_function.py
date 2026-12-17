@@ -36,7 +36,7 @@ from botocore.config import Config
 import of_build as B
 
 ENGINE = "justhodl-opportunity-finder"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/opportunity-finder.json"
 SIGNALS = "data/opportunity-finder/signals.json"
@@ -80,6 +80,8 @@ EQUITY_FUND_HINT = ("stock", "equity", "s&p", "nasdaq", "russell", "dow", "growt
                     "homebuild", "aerospace", "oil and gas", "world", "emerging", "developed", "500", "total market")
 
 _S3 = None
+YAHOO = {"fails": 0, "off": False, "budget_end": None}   # one run's Yahoo state: stop after 8 straight failures
+YAHOO_TRIP = 8
 
 
 def s3():
@@ -135,12 +137,28 @@ def is_daily(pts):
 
 
 def yahoo_daily(sym, adjusted=True):
+    if YAHOO["off"]:
+        raise RuntimeError("yahoo skipped this run (%d straight failures)" % YAHOO_TRIP)
+    if YAHOO["budget_end"] and time.time() > YAHOO["budget_end"]:
+        raise RuntimeError("yahoo skipped: time budget for downloads used")
+    try:
+        out = _yahoo_daily(sym, adjusted)
+    except Exception:
+        YAHOO["fails"] += 1
+        if YAHOO["fails"] >= YAHOO_TRIP:
+            YAHOO["off"] = True
+        raise
+    YAHOO["fails"] = 0
+    return out
+
+
+def _yahoo_daily(sym, adjusted=True):
     u = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=0&period2=%d&interval=1d&events=history"
          % (urllib.parse.quote(sym), int(time.time()) + 86400))
     last = None
     for host in ("query1", "query2"):
         try:
-            j = json.loads(_http(u.replace("query1", host), timeout=60))
+            j = json.loads(_http(u.replace("query1", host), timeout=20))
             r0 = (j.get("chart", {}).get("result") or [{}])[0]
             ts = r0.get("timestamp") or []
             ind = r0.get("indicators") or {}
@@ -539,22 +557,43 @@ def _erp_points(doc):
 
 
 # ---------------------------------------------------------------------------------------------------- build
-def build(event=None, log=print):
+def build(event=None, log=print, deadline=None):
+    """deadline: epoch seconds by which the documents must be ready to write (the handler leaves ~90 s to write)."""
     event = event or {}
     t0 = time.time()
+    deadline = deadline or (t0 + 780)
+    YAHOO.update({"fails": 0, "off": False, "budget_end": t0 + float(event.get("download_budget") or 330)})
+    tick = [t0]
+
+    def lap(what):
+        now = time.time()
+        log("[time] %s %.1fs (run %.0fs)" % (what, now - tick[0], now - t0))
+        tick[0] = now
     cache = get_json(CACHE) or {}
     assets = universe(log)
     if event.get("limit"):
         assets = assets[: int(event["limit"])]
     prices = read_prices(assets, cache, log)
+    lap("prices")
     for a in assets:
         a["rows"], a["src"] = prices.get(a["sym"], ([], "none"))
     side = {"ivx": read_vol_indexes(cache, log), "cot": read_cot(cache, log), "carry": read_carry(assets, cache, log),
             "mood": read_mood(assets, log), "val": read_value(assets, log)}
+    lap("side series")
+    if YAHOO["off"] or YAHOO["fails"]:
+        log("[yahoo] %s" % ("turned off after %d straight failures" % YAHOO_TRIP if YAHOO["off"] else "%d failures" % YAHOO["fails"]))
+    if not event.get("dry_run") and event.get("save_early", True):
+        try:                                   # downloads kept even if a later step runs out of time
+            put_json(CACHE, cache, cache="no-store", gz=True)
+            lap("cache saved")
+        except Exception as e:  # noqa: BLE001
+            log("[of] early cache save: %s" % str(e)[:80])
     spx = next((a for a in assets if a["sym"] == B.SPX), None)
     as_of = (spx["rows"][-1][0] if spx and spx["rows"] else date.today().isoformat())
     ml_cache = cache.setdefault("ml", {})
-    doc, signals, hist, detail = B.assemble([a for a in assets if a["rows"]], side, as_of, ml_cache=ml_cache, log=log)
+    doc, signals, hist, detail = B.assemble([a for a in assets if a["rows"]], side, as_of, ml_cache=ml_cache, log=log,
+                                            deadline=deadline)
+    lap("assemble")
     gen = now_iso()
     srcs = {}
     for a in assets:
@@ -596,7 +635,10 @@ def _groups(assets):
 
 def lambda_handler(event=None, context=None):
     event = event or {}
-    doc, signals, hdoc, detail, names, cache = build(event)
+    deadline = None
+    if context is not None and hasattr(context, "get_remaining_time_in_millis"):
+        deadline = time.time() + context.get_remaining_time_in_millis() / 1000.0 - 120
+    doc, signals, hdoc, detail, names, cache = build(event, deadline=deadline)
     dry = bool(event.get("dry_run"))
     sizes = {}
     if not dry or event.get("save_cache"):

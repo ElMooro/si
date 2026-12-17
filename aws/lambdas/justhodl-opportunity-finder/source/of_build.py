@@ -8,7 +8,10 @@ Every method is judged by the same trade, so their odds can be compared:
 Ranks are taken only against an asset's own earlier month-ends (never later data). A neighbour or a training row is
 used only once its own outcome window had closed. Thresholds are picked on 1996-2010 and checked on 2011 on.
 """
+import heapq
 import math
+import operator
+import time
 
 H = 63                       # trading days held
 STOP_K = 0.75                # stop distance in three-month standard deviations
@@ -271,6 +274,51 @@ def analog(rows, k):
             "dates": [r["d"] for r in near[:8]]}
 
 
+def analog_all(rows, start=START):
+    """analog() for every row dated start or later, in one pass: the pool of closed earlier rows only grows, so its
+    feature spreads are running sums and each row only measures distances. Same answers as analog(rows, k)."""
+    nf = len(ANALOG_FEATS)
+    vec = [tuple(float(r[f]) for f in ANALOG_FEATS) for r in rows]
+    order = sorted((r["out"]["end"], i) for i, r in enumerate(rows) if r["out"])
+    pool, ptr = [], 0
+    s1, s2 = [0.0] * nf, [0.0] * nf
+    res = {}
+    for k, me in enumerate(rows):
+        while ptr < len(order) and order[ptr][0] < me["d"]:
+            i = order[ptr][1]
+            pool.append(i)
+            for j, v in enumerate(vec[i]):
+                s1[j] += v
+                s2[j] += v * v
+            ptr += 1
+        if me["d"] < start or len(pool) < KNN_MIN:
+            continue
+        m = float(len(pool))
+        w = []
+        for j in range(nf):
+            mu = s1[j] / m
+            var = s2[j] / m - mu * mu
+            sc = math.sqrt(var) if var > 1e-18 else 0.0
+            sc = sc or 1.0
+            w.append(1.0 / (sc * sc))
+        a = vec[k]
+        if nf == 7:
+            a0, a1, a2, a3, a4, a5, a6 = a
+            w0, w1, w2, w3, w4, w5, w6 = w
+            cand = ((w0 * (a0 - b[0]) ** 2 + w1 * (a1 - b[1]) ** 2 + w2 * (a2 - b[2]) ** 2 + w3 * (a3 - b[3]) ** 2
+                     + w4 * (a4 - b[4]) ** 2 + w5 * (a5 - b[5]) ** 2 + w6 * (a6 - b[6]) ** 2, i)
+                    for i, b in ((i, vec[i]) for i in pool))
+        else:
+            cand = ((sum(wj * (x - y) ** 2 for wj, x, y in zip(w, a, vec[i])), i) for i in pool)
+        near = [rows[i] for _, i in heapq.nsmallest(KNN, cand)]
+        hit = sum(1 for r in near if r["out"]["hit"] == "target")
+        stop = sum(1 for r in near if r["out"]["hit"] == "stop")
+        ev = sum(r["out"]["r"] for r in near) / len(near)
+        res[k] = {"p": hit / len(near), "p_stop": stop / len(near), "ev": ev, "n": len(near), "pool": len(pool),
+                  "dates": [r["d"] for r in near[:8]]}
+    return res
+
+
 RULES = {
     # name: (label, method, test(row) -> bool)
     "analog": ("History of similar setups says up", "analog", None),           # filled by threshold
@@ -444,19 +492,23 @@ def _norm(train, feats):
 
 
 def fit_logistic(X, y, l2=1.0, iters=120, lr=0.5):
+    """full-batch gradient descent on log loss with a light L2 pull; column-wise sums for speed (pure Python)."""
     n, p = len(X), len(X[0])
+    cols = [[xi[j] for xi in X] for j in range(p)]
     w = [0.0] * (p + 1)
+    exp = math.exp
     for _ in range(iters):
-        g = [0.0] * (p + 1)
-        for xi, yi in zip(X, y):
-            z = w[p] + sum(a * b for a, b in zip(w, xi))
-            e = 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, z)))) - yi
-            for j in range(p):
-                g[j] += e * xi[j]
-            g[p] += e
+        z = [w[p]] * n
+        for j in range(p):
+            wj = w[j]
+            if wj:
+                z = [a + wj * b for a, b in zip(z, cols[j])]
+        e = [1.0 / (1.0 + exp(-(30.0 if v > 30.0 else (-30.0 if v < -30.0 else v)))) - yi for v, yi in zip(z, y)]
+        g = [sum(map(operator.mul, e, cols[j])) for j in range(p)]
+        gb = sum(e)
         for j in range(p):
             w[j] -= lr * (g[j] / n + l2 * w[j] / n)
-        w[p] -= lr * g[p] / n
+        w[p] -= lr * gb / n
     return w
 
 
@@ -467,19 +519,23 @@ def pred_logistic(w, x):
 
 
 def fit_stumps(X, y, rounds=30, bins=12, shrink=0.3):
-    """gradient-boosted one-split trees on log loss, features cut at training quantiles."""
+    """gradient-boosted one-split trees on log loss, features cut at training quantiles. Each value is binned once
+    (bin(v) <= b exactly when v <= cuts[b]), so a round only adds up gradients per bin."""
     n, p = len(X), len(X[0])
-    cuts = []
+    cuts, B = [], []
     for j in range(p):
         col = sorted(x[j] for x in X)
-        cuts.append(sorted({col[int(n * q / bins)] for q in range(1, bins)}))
+        cj = sorted({col[int(n * q / bins)] for q in range(1, bins)})
+        cuts.append(cj)
+        B.append([_bin(x[j], cj) for x in X])
     base = sum(y) / n
     base = min(max(base, 1e-3), 1 - 1e-3)
     f0 = math.log(base / (1 - base))
     F = [f0] * n
     model = []
+    exp = math.exp
     for _ in range(rounds):
-        P = [1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, v)))) for v in F]
+        P = [1.0 / (1.0 + exp(-(30.0 if v > 30.0 else (-30.0 if v < -30.0 else v)))) for v in F]
         G = [yi - pi for yi, pi in zip(y, P)]            # negative gradient
         Hs = [pi * (1 - pi) for pi in P]
         best = None
@@ -490,8 +546,7 @@ def fit_stumps(X, y, rounds=30, bins=12, shrink=0.3):
                 continue
             gs = [0.0] * (len(cj) + 1)
             hs = [0.0] * (len(cj) + 1)
-            for xi, gi, hi in zip(X, G, Hs):
-                b = _bin(xi[j], cj)
+            for b, gi, hi in zip(B[j], G, Hs):
                 gs[b] += gi
                 hs[b] += hi
             gl = hl = 0.0
@@ -503,14 +558,13 @@ def fit_stumps(X, y, rounds=30, bins=12, shrink=0.3):
                     continue
                 gain = gl * gl / hl + gr * gr / hr
                 if best is None or gain > best[0]:
-                    best = (gain, j, cj[b], gl / hl, gr / hr)
+                    best = (gain, j, b, gl / hl, gr / hr)
         if not best:
             break
-        _, j, c, vl, vr = best
+        _, j, bcut, vl, vr = best
         vl, vr = shrink * vl, shrink * vr
-        model.append((j, c, vl, vr))
-        for k, xi in enumerate(X):
-            F[k] += vl if xi[j] <= c else vr
+        model.append((j, cuts[j][bcut], vl, vr))
+        F = [f + (vl if b <= bcut else vr) for f, b in zip(F, B[j])]
     return {"f0": f0, "trees": model}
 
 
@@ -549,7 +603,7 @@ def auc(scores, labels):
     return round((rank_sum - pos * (pos + 1) / 2.0) / (pos * neg), 3)
 
 
-def walk_forward_ml(rows_all, first_year=2003, max_train=8000, feats=ML_FEATS, cache=None, max_new=30):
+def walk_forward_ml(rows_all, first_year=2003, max_train=8000, feats=ML_FEATS, cache=None, max_new=30, deadline=None):
     """refit every January on rows whose outcome had closed before 1 January, predict that year's rows.
     Sets r['ml'] (probability the target comes first, average of the two models) on every row from first_year,
     live rows with the newest fit. Returns (per-year record, latest model description). cache: {year: model}
@@ -565,8 +619,8 @@ def walk_forward_ml(rows_all, first_year=2003, max_train=8000, feats=ML_FEATS, c
         if key in cache and cache[key].get("v") == 2:
             model = cache[key]
         else:
-            if new >= max_new:          # the rest is fitted on the next runs (the cache keeps each year's model)
-                model = None
+            if new >= max_new or (deadline and time.time() > deadline):
+                model = None            # the rest is fitted on the next runs (the cache keeps each year's model)
                 continue
             train = [r for r in rows_all if r["out"] and r["out"]["end"] < cut and r["d"] >= "1990-01-01"]
             if len(train) < 500:
@@ -682,7 +736,7 @@ def flags_of(r, rules):
     return [k for k in METHOD_ORDER if k in rules and rules[k](r)]
 
 
-def assemble(assets, side, as_of, ml_cache=None, log=print):
+def assemble(assets, side, as_of, ml_cache=None, log=print, deadline=None):
     """assets: [{sym, name, group, group_name, kind, rows}]; side: {ivx:{sym:pts}, cot:{sym:pts}, mood:{sym:pts},
     carry:{sym:pts}}; returns (doc, signals, history, per_asset)."""
     ml_cache = ml_cache if ml_cache is not None else {}
@@ -698,18 +752,17 @@ def assemble(assets, side, as_of, ml_cache=None, log=print):
     log("[of] %d assets with rows, %d rows" % (len(per), sum(len(v) for v in per.values())))
     # analog odds on every row from 1996 on (needs 40 closed earlier rows of the same asset)
     for s, rs in per.items():
-        for k, r in enumerate(rs):
-            if r["d"] < START:
-                continue
-            an = analog(rs, k)
-            if an:
-                r["an"] = an
-                r["an_ev"] = an["ev"]
-                r["an_p"] = an["p"]
+        for k, an in analog_all(rs).items():
+            r = rs[k]
+            r["an"] = an
+            r["an_ev"] = an["ev"]
+            r["an_p"] = an["p"]
     allr = [r for rs in per.values() for r in rs]
     thr = pick_threshold(allr, "an_ev", [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8])
     log("[of] analog line picked on 1996-2010: %s" % thr)
-    per_year, _ = walk_forward_ml(allr, cache=ml_cache)
+    ml_deadline = (deadline - 150) if deadline else None     # leave time for the records and today's rows
+    per_year, _ = walk_forward_ml(allr, cache=ml_cache, deadline=ml_deadline)
+    log("[of] ML years fitted or cached: %d, cache holds %d" % (len(per_year), sum(1 for k in ml_cache if k[:1].isdigit())))
     month = as_of[:7]
     now_model = refit_now(allr, month, ml_cache)
     ml_flag_cut(allr)
