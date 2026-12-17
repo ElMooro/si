@@ -6434,6 +6434,13 @@
    "sha256": "f97952ee10000d7c240659b7f18251bc82a5aab420bdea0aad62f4eb7f5957fd",
    "status": "success"
   },
+  "aws/ops/pending/ops_9044_short_interest_newest_source.py": {
+   "commit": "a0a60c172ca71ac07bcf82492a679d6d4dfc9f9b",
+   "recorded_at": "2026-12-17T08:54:50Z",
+   "run_id": "50012730746",
+   "sha256": "6353855c366e9e5b0724846d6c09f4a58e1dd4752a577cf252ae6b53a3868c86",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9105_event_desk_split_off_rerun.py": {
    "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
    "recorded_at": "2026-12-17T08:42:52Z",
