@@ -45,8 +45,9 @@ def main():
             r.log("%s | in %s | out %s | base_out %s | edge in %s out %s | passed %s | on now %d %s" % (
                 m["id"], json.dumps(rec.get("in")), json.dumps(rec.get("out")), json.dumps(rec.get("base_out")),
                 rec.get("edge_in"), rec.get("edge_out"), rec.get("passed"), len(m["now"]), m["now"][:12]))
-            yrs = m.get("years") or []
-            r.log("   years %d: %s" % (len(yrs), json.dumps(yrs[-4:])[:400]))
+            yrs = m.get("years") or {}
+            last = sorted(yrs.items())[-4:] if isinstance(yrs, dict) else list(yrs)[-4:]
+            r.log("   years %d: %s" % (len(yrs), json.dumps(last)[:400]))
         r.section("ML")
         ml = doc.get("ml") or {}
         yrs = ml.get("years") or {}
