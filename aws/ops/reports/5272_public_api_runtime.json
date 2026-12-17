@@ -3,8 +3,8 @@
   "read_only": true,
   "aws_sdk_calls": 0,
   "scope": "PUBLIC_HTTP_RESPONSE_AND_BROWSER_CORS_ONLY",
-  "source_sha": "e174532914bd9db6af80b34db8479f1812e81112",
-  "observed_at": "2026-12-17T06:44:27.013933+00:00",
+  "source_sha": "1616587f67366bec78e34f15c2ba2d1e22e328b3",
+  "observed_at": "2026-12-17T06:49:42.874791+00:00",
   "requests": [
     {
       "path": "/health",
