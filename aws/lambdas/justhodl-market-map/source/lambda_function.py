@@ -39,9 +39,20 @@ STATE_KEY = "data/_map/state.json"
 UP_STATE = "data/_upside/state.json.gz"
 TODAY_KEY = "data/warm/polygon-full/today.json.gz"   # justhodl-polygon-today: today's forming bar for every US name
 NY = ZoneInfo("America/New_York")
+
+
+def live_note(stamp):
+    """Say what the forming-bar prices are: still trading, or the close."""
+    try:
+        t = datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).astimezone(NY)
+    except Exception:
+        return "today's session prices"
+    if (t.hour, t.minute) >= (16, 0):
+        return "closing prices of the session"
+    return "today's session still trading: prices about 15 minutes delayed"
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 DIAG = []
 SECTOR_ETFS = [("XLK", "Technology"), ("XLF", "Financials"), ("XLV", "Health Care"),
                 ("XLY", "Consumer Discretionary"), ("XLC", "Communication Services"),
@@ -398,7 +409,7 @@ def lambda_handler(event=None, context=None):
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "as_of_session": as_of, "size_mode": size_mode,
                 "live": ({"session": live_session, "as_of": live_stamp, "n": n_live,
-                          "note": "today's session still trading: prices about 15 minutes delayed"}
+                          "note": live_note(live_stamp)}
                          if live_session else None),
                 "size_source": ("FMP quote market cap (whole company, every share class), "
                                  "Polygon reference cap where FMP has none") if n_fmp_mc else "Polygon reference cap",

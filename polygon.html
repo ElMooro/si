@@ -43,9 +43,10 @@ const SRC={
   tape:{k:"data/market-tape.json",name:"Market tape",page:"/"},
   sm:{k:"data/smart-money-footprints/stocks.json",name:"Smart money footprints",page:"/smart-money-footprints.html"},
   news:{k:"data/finviz-news.json",name:"Finviz news",page:"/news.html"},
-  dg:{k:"data/dealer-gamma.json",name:"Dealer gamma",page:"/dealer-gamma.html"}
+  dg:{k:"data/dealer-gamma.json",name:"Dealer gamma",page:"/dealer-gamma.html"},
+  sx:{k:"data/sector-exposure.json",name:"Sector exposure",page:"/sector-tilt.html"}
 };
-const TABS={"ETF flows":["eu"],"ETF holdings":[],"ETF profiles":["funds"],"Snapshot":["mm","tape"],"Short interest":["sm","mm"],"News":["news"],"Options":["dg"]};
+const TABS={"ETF flows":["eu"],"ETF holdings":[],"ETF profiles":["funds"],"Snapshot":["mm","tape","sx"],"Short interest":["sm","mm"],"News":["news"],"Options":["dg"]};
 const D={}, P={}; const st={tab:"ETF flows",win:"w5",hold:"SPY",cls:"All",q:"",si:"cap",nt:"",dg:0};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct=(v,d)=>v==null||isNaN(+v)?"—":((+v>0?"+":"")+(+v).toFixed(d==null?2:d)+"%");
@@ -116,16 +117,17 @@ function vProf(){
   h+="<div class='card'><div class='note'>"+num(rows.length,0)+" funds, SPY first, then largest by assets. Data as of "+esc(F.as_of)+".</div>"+tbl(rows,[{h:"Fund",k:"t",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Name",k:"name",l:1,f:v=>esc(String(v||"").slice(0,34))},{h:"Issuer",k:"issuer",l:1},{h:"Class",k:"cls",l:1},{h:"Category",k:"cat",l:1},{h:"Assets",k:"aum",f:usd},{h:"Fee",k:"fee",f:v=>v==null?"—":v+"%"},{h:"Flow 5d",k:"w5",f:usd,c:cls},{h:"Flow 20d",k:"w20",f:usd,c:cls},{h:"Holdings",k:"n_hold",f:v=>num(v,0)}],{max:200})+"</div>";
   return h;
 }
-function spRow(){const t=D.tape;if(!t)return null;const it=(t.items||[]).find(x=>x.provider_symbol==="^GSPC"||x.definition==="S&P 500");return it?{_sp:1,t:"S&P 500",s:"Index",px:it.value,c:it.chg_pct}:null}
+function spRow(){const t=D.tape;if(!t)return null;const it=(t.items||[]).find(x=>x.provider_symbol==="^GSPC"||x.definition==="S&P 500");if(!it)return null;const x=((D.sx&&D.sx.rows)||[]).find(r=>r.s==="SPY")||{},r=x.r||{};return {_sp:1,t:"S&P 500",s:"Index",px:it.value,c:it.chg_pct,w:r.w,m1:r.m,m3:r.q,m6:r.h,y1:r.y,hi:x.hi52}}
+function liveNote(l){if(!l||!l.as_of)return "";const t=new Date(l.as_of);if(isNaN(t))return "";const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"numeric",hourCycle:"h23",weekday:"short"}).formatToParts(t);const g=k=>(p.find(x=>x.type===k)||{}).value||"0";const mn=+g("hour")*60+ +g("minute");const closed=mn<570||mn>=960||/Sat|Sun/.test(g("weekday"))||(Date.now()-t)>6*3600e3;return " · "+(closed?"closing prices":"session still trading, prices about 15 minutes delayed");}
 function vSnap(){
   const m=D.mm;if(!m)return "<div class='note'>Market map did not load.</div>";
   const sec=Object.keys(m.sector_agg||{}).map(k=>Object.assign({name:k},m.sector_agg[k])).sort((a,b)=>b.chg_mcap_weighted-a.chg_mcap_weighted);
   const b=m.breadth||{};const sp=spRow();
-  let h="<div class='card'><div class='say'>"+(sp?"S&P 500 <b>"+num(sp.px,2)+"</b> <span class='"+cls(sp.c)+"'>"+pct(sp.c)+"</span> · ":"")+"members "+num(b.advancers,0)+" up, "+num(b.decliners,0)+" down · session "+esc(m.as_of_session)+(m.live&&m.live.note?" · "+esc(m.live.note):"")+"</div>";
+  let h="<div class='card'><div class='say'>"+(sp?"S&P 500 <b>"+num(sp.px,2)+"</b> <span class='"+cls(sp.c)+"'>"+pct(sp.c)+"</span> · ":"")+"members "+num(b.advancers,0)+" up, "+num(b.decliners,0)+" down · session "+esc(m.as_of_session)+liveNote(m.live)+"</div>";
   h+="<div class='note'>"+sec.map(s=>"<span style='margin-right:12px;white-space:nowrap'>"+esc(s.name)+" <b class='"+cls(s.chg_mcap_weighted)+"'>"+pct(s.chg_mcap_weighted)+"</b></span>").join("")+"</div></div>";
   const rows=(m.tiles||[]).slice().sort((a,b)=>(b.mc||0)-(a.mc||0));if(sp)rows.unshift(sp);
-  h+="<div class='card'>"+tbl(rows,[{h:"Ticker",k:"t",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Sector",k:"s",l:1},{h:"Last",k:"px",f:v=>num(v,2)},{h:"Day",k:"c",f:v=>pct(v),c:cls},{h:"1M",k:"m1",f:v=>pct(v,1),c:cls},{h:"3M",k:"m3",f:v=>pct(v,1),c:cls},{h:"1Y",k:"y1",f:v=>pct(v,1),c:cls},{h:"From high",k:"hi",f:v=>pct(v,1),c:cls},{h:"Mkt cap",k:"mc",f:usd}],{max:501})+"</div>";
-  h+="<div class='note'>S&P 500 members, largest first. Full picture on the <a href='/universe-heatmap.html'>heat map</a>.</div>";
+  h+="<div class='card'>"+tbl(rows,[{h:"Ticker",k:"t",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Sector",k:"s",l:1},{h:"Day",k:"c",f:v=>pct(v),c:cls},{h:"1W",k:"w",f:v=>pct(v,1),c:cls},{h:"1M",k:"m1",f:v=>pct(v,1),c:cls},{h:"3M",k:"m3",f:v=>pct(v,1),c:cls},{h:"6M",k:"m6",f:v=>pct(v,1),c:cls},{h:"1Y",k:"y1",f:v=>pct(v,1),c:cls},{h:"From high",k:"hi",f:v=>pct(v,1),c:cls},{h:"Mkt cap",k:"mc",f:usd}],{max:501})+"</div>";
+  h+="<div class='note'>S&P 500 members, largest first. The S&P 500 row's 1W to from-high figures are SPY's price changes. Full picture on the <a href='/universe-heatmap.html'>heat map</a>.</div>";
   return h;
 }
 function vShort(){
