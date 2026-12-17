@@ -333,7 +333,7 @@ try {
   {
     await chartJs("(function(){var u=window.jhFredUnits;if(u&&u.reset)u.reset();if(window.jhSetKind)window.jhSetKind('candles');var t=window.jhDeskChart.timeScale(),n=(window.lastBars||[]).length;if(n>200)t.setVisibleLogicalRange({from:n-160,to:n+4});return 1})()");
     await sleep(1500);
-    const a0 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),r=t.getVisibleLogicalRange();var q=document.querySelector(\"#legend [data-q='unit:pc1']\");if(q)q.click();return JSON.stringify({from:r?Math.round(r.from):null,to:r?Math.round(r.to):null,r:!!document.querySelector(\"#legend [data-q='x:reset'].jhfu-r\")})})()");
+    const a0 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),r=t.getVisibleLogicalRange();var q=document.querySelector(\"#legend [data-q='unit:pc1']\");if(q)q.click();return JSON.stringify({from:r?Math.round(r.from):null,to:r?Math.round(r.to):null,r:(function(){var b=document.querySelector(\"#legend [data-q='x:reset']\");return !!b&&b.textContent==='R'})()})})()");
     await sleep(3000);
     const a1 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),v=t.getVisibleRange(),b=window.lastBars||[];function d(x){return typeof x==='number'?new Date(x*1000).toISOString().slice(0,10):(x&&x.year?x.year+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0'):String(x))}return JSON.stringify({mode:window.jhGetView().mode,first:b.length?d(b[0].time):null,shown:v?d(v.from):null})})()");
     await windowShot('01f5-yoy-whole-record');
