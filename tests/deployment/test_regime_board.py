@@ -71,3 +71,18 @@ def test_sp500_first_and_honest_settings():
     assert C.TEST_FROM >= '2001-01' and C.FEATURE_FROM <= '1990-01' and C.SHRINK > 0 and C.GAP >= 1
     src = text('aws', 'lambdas', 'justhodl-regime-board', 'source', 'lambda_function.py')
     assert 'survivorship' in src
+
+
+def test_page_reaches_go_and_the_desktop():
+    go = text('jh-chart-bbgo.js')
+    for cid, href in (('RGM', '/regime-board.html'), ('RGMT', '/regime-board.html#s-test')):
+        assert re.search(r'id: "%s"[^\n]*href: "%s"' % (cid, re.escape(href)), go), cid
+    assert 'page:/regime-board.html|' in text('desktop', 'registry.json')
+    page = text('regime-board.html')
+    assert '/jh-regime-board.js' in page and '/sidebar.js' in page and '/jh-nav-drawer.js' in page
+    for el in ('rb-pillars', 'rb-readings', 'rb-hchart', 'rb-analogs', 'rb-table', 'rb-scatter', 'rb-curve', 'rb-ic', 'rb-eras', 'rb-verdict', 'rb-sources'):
+        assert 'id="%s"' % el in page, el
+    js = text('jh-regime-board.js')
+    for el in re.findall(r"\$\('(rb-[a-z0-9-]+)'\)", js):
+        assert 'id="%s"' % el in page, el
+    assert 'href="/regime-board.html"' in text('risk-engine.html') and 'href="/regime-board.html"' in text('return-outlook.html')

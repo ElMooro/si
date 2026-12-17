@@ -62,6 +62,8 @@
     { id: "RISK", n: "Portfolio risk engine · value at risk, expected shortfall, crisis replays, risk by holding", g: "Market", href: "/risk-engine.html" },
     { id: "VAR", n: "Value at risk · one-day and ten-day VaR and expected shortfall six ways, back tested", g: "Market", href: "/risk-engine.html#s-var" },
     { id: "CRSH", n: "Crisis replays · your holdings through 2008, 2020, 2022 and 14 more since 1997", g: "Market", href: "/risk-engine.html#s-crisis" },
+    { id: "RGM", n: "Regime board · rates, inflation, liquidity, risk, carry and growth; best assets, sectors, ETFs and S&P 500 stocks for today, with hold time, tested since 2001", g: "Market", href: "/regime-board.html" },
+    { id: "RGMT", n: "Regime board test · how the top picks did month by month since 2001", g: "Market", href: "/regime-board.html#s-test" },
     { id: "TOP", n: "Top news · today's headlines, busiest names", g: "Market", href: "/news-tape.html" },
     { id: "N", n: "News tape", g: "Market", href: "/news-tape.html" },
     { id: "NL", n: "News line", g: "Market", href: "/news-tape.html" },

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regime Board · What to Hold for Today's Rates, Inflation, Liquidity, Risk and Carry · JustHodl.AI</title>
+<meta name="description" content="Reads today's rates, inflation, liquidity, risk, carry and growth regime against every month since 1985, finds the past months that looked most like it, and ranks asset classes, US sectors, industries, ETFs and S&P 500 stocks by what they did next: expected return over Treasury bills, chance of beating bills, the bad case, the deepest fall during the hold and how long to hold. The same rule is tested month by month since 2001 on what was known at the time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧭</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215b">
+<style>
+  .rb-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+  .rb-pillars .ps-tile{border-top:3px solid var(--line2)}
+  .rb-zbar{position:relative;height:8px;background:#1b1912;border-radius:4px;margin:8px 0 6px}
+  .rb-zbar b{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+  .rb-zbar i{position:absolute;top:0;height:8px;border-radius:4px}
+  .rb-pct{position:relative;display:inline-block;width:110px;height:8px;background:#1b1912;border-radius:4px;vertical-align:middle}
+  .rb-pct i{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1px;border-radius:1px;background:var(--acc)}
+  .rb-pct em{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line2)}
+  table.ps-t tr.rb-avoid td{color:var(--dim)}
+  table.ps-t tr.rb-avoid td.l b{color:var(--mute);font-weight:500}
+  .rb-hold{display:inline-block;min-width:44px;padding:1px 6px;border-radius:9px;font-size:10.5px;border:1px solid currentColor}
+  .rb-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .rb-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;height:26px;margin:6px 0 2px}
+  .rb-strip i{display:block;background:#1b1912}
+  .rb-strip i.on{background:var(--acc)}
+  .rb-strip i.now{background:var(--good)}
+  .rb-desks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+  .rb-scatter{cursor:crosshair}
+  .rb-why{font-size:11.5px;color:var(--mute);line-height:1.6;max-width:1100px}
+  @media (max-width:700px){.rb-hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Regime board</h1>
+    <p class="subtitle">What to hold for today's rates, inflation, liquidity, risk, carry and growth. Seventeen readings describe every month since 1985; the board finds the past months that looked most like now and shows what every asset class, US sector, industry, large ETF and S&amp;P 500 stock did next: how much it made over Treasury bills, how often it beat them, the bad case, the deepest fall while you held it and how long to hold. The same rule has run month by month since 2001 on what was known at the time, and its record is shown below as it came out, including where it did poorly.</p>
+    <nav class="crumbs">
+      <a href="/return-outlook.html">S&amp;P 500 return outlook</a>
+      <a href="/risk-engine.html">portfolio risk engine</a>
+      <a href="/regime-map.html">risk map</a>
+      <a href="/global-cycle.html">global business cycle</a>
+      <a href="/plumbing.html">plumbing</a>
+      <a href="/canaries.html">canaries</a>
+    </nav>
+    <div class="ps-status" id="rb-status" data-jh-chrome="1">Reading the regime board…</div>
+  </header>
+
+  <section id="s-now" data-jh-sec="1">
+    <h2>Today's regime <span class="sub" id="rb-asof"></span></h2>
+    <div class="rb-pillars" id="rb-pillars" data-jh-chrome="1"></div>
+    <p class="ps-fine">Each pillar is the average of its readings measured against their own past since 1985 (0 = usual, +1 = about one standard deviation above usual). The words come from the readings themselves.</p>
+  </section>
+
+  <section id="s-readings" data-jh-sec="2">
+    <h2>The readings <span class="sub">now, a year ago and where now sits in its history since 1985</span></h2>
+    <div class="ps-scroll" id="rb-readings" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-history" data-jh-sec="3">
+    <h2>The regime since 1990 <span class="sub">shaded: the past months most like now</span></h2>
+    <div class="ps-row" id="rb-hbtns" data-jh-chrome="1"></div>
+    <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" id="rb-lvl" aria-pressed="true">Level</button><button type="button" class="ps-btn" id="rb-yoy" aria-pressed="false">Change on a year</button></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="rb-hlegend"></div><div id="rb-hchart"></div><div class="ps-tip" id="rb-htip" data-hint="Point at the chart for each month."></div></div>
+  </section>
+
+  <section id="s-analogs" data-jh-sec="4">
+    <h2>Past months most like now <span class="sub">closest first · what the S&amp;P 500 did next</span></h2>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">Where they fall, 1990 to now</div><div id="rb-strip"></div></div>
+    <div class="ps-scroll" id="rb-analogs" data-jh-chrome="1" style="margin-top:10px"></div>
+  </section>
+
+  <section id="s-rank" data-jh-sec="5">
+    <h2>What to hold, ranked <span class="sub">S&amp;P 500 first, then the best return for the risk · grey rows: nothing beat bills in look-alike months</span></h2>
+    <div class="rb-tabs" id="rb-groups" data-jh-chrome="1"></div>
+    <div class="ps-row" id="rb-hz" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4" id="rb-sct-h">Return against risk</div><div id="rb-scatter"></div><div class="ps-tip" id="rb-sct-tip" data-hint="Point at a dot for the asset."></div></div>
+    <div class="ps-scroll" id="rb-table" data-jh-chrome="1" style="margin-top:10px;max-height:760px"></div>
+    <p class="ps-fine" id="rb-table-note"></p>
+  </section>
+
+  <section id="s-test" data-jh-sec="6">
+    <h2>Tested since 2001 <span class="sub">the same rule each month on what was known then, scored on what came next</span></h2>
+    <div class="ps-tiles" id="rb-test-tiles" data-jh-chrome="1"></div>
+    <div class="ps-two">
+      <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">Top picks each month vs the group and the S&amp;P 500 (growth of $1, log scale)</div><div id="rb-curve-legend"></div><div id="rb-curve"></div><div class="ps-tip" id="rb-curve-tip" data-hint="Point at the chart for each month."></div></div>
+      <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">Each year: top picks against the S&amp;P 500</div><div id="rb-years"></div></div>
+    </div>
+    <div class="ps-two" style="margin-top:14px">
+      <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">Does a higher score mean a higher return? (rank correlation by hold)</div><div id="rb-ic"></div></div>
+      <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">The picks' record by era</div><div id="rb-eras"></div></div>
+    </div>
+    <div class="ps-chartwrap" data-jh-chrome="1" style="margin-top:14px"><div class="ps-h4">The last twelve months' top picks</div><div id="rb-recent"></div></div>
+    <p class="rb-why" id="rb-verdict"></p>
+  </section>
+
+  <section id="s-desks" data-jh-sec="7">
+    <h2>What other JustHodl desks say now <span class="sub">shown beside the board, not used in the ranking</span></h2>
+    <div class="rb-desks" id="rb-desks" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="8">
+    <h2>Method and sources</h2>
+    <div id="rb-sources"></div>
+  </section>
+</div>
+<script src="/jh-regime-board.js?v=20261217a"></script>
+<script>
+  if (window.JHRegimeBoard) window.JHRegimeBoard.mount(window);
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
