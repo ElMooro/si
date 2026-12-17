@@ -748,7 +748,11 @@
         $('re-sources').innerHTML = '<p class="ps-note">' + (shelf.method || []).map(esc).join(' ') + '</p><p class="ps-note">Value at risk (VaR) is the loss a day (or ten days) should exceed only 1 time in 20 (95%) or 1 in 100 (99%). Expected shortfall is the average loss on the days past that line. Historical figures sort the portfolio\'s actual daily results at today\'s weights; normal figures assume a bell curve; EWMA weights recent days more (each day 6% of the weight, RiskMetrics); Cornish-Fisher bends the bell curve for skew and fat tails; the stressed figure uses ' + esc((shelf.stress || {}).name || '') + ' only, as banks must. Crisis replays hold today\'s dollars from the first close of the window to the last, without trading.</p>' +
           '<p class="ps-credit">Prices: <a href="' + esc((shelf.source || {}).url) + '" target="_blank" rel="noopener">Financial Modeling Prep</a> (dividend-adjusted daily closes) · factors: <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a> · engine ' + esc(shelf.engine) + ' ' + esc(shelf.version) + ' · page ' + VERSION + '</p>';
         run();
-      }).catch(function (e) { status('<span class="ps-warn">The risk shelf could not be read (' + esc(e && e.message) + '). Try again in a minute.</span>'); });
+      }).catch(function (e) {
+        status('<span class="ps-warn">The risk shelf could not be read (' + esc(e && e.message) + '). Try again in a minute.</span>');
+        var secs = doc.querySelectorAll ? doc.querySelectorAll('section') : [];
+        for (var k = 0; k < secs.length; k++) if (secs[k].id !== 's-input') secs[k].hidden = true;
+      });
     }
     start();
   }
