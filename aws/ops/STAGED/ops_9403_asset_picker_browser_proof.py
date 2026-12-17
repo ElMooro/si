@@ -43,6 +43,9 @@ LOOK = """() => { const A = window.jhAssetPicker; const d = A && A.doc;
     provenCol: [...document.querySelectorAll('#ap-ideas th')].some(t => /Method proven/.test(t.textContent)),
     heldCol: [...document.querySelectorAll('#ap-assets th')].some(t => /Held now/.test(t.textContent)),
     assetBlank: rows('ap-assets').filter(r => (r.children[2] || {}).textContent.trim() === '—').length,
+    over: [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.right > innerWidth + 1 && b.width > 0 && !e.closest('.ap-scroll'); })
+      .filter((e, i, a) => !a.some(o => o !== e && e.contains(o))).slice(0, 8)
+      .map(e => e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 40) + ' w' + Math.round(e.getBoundingClientRect().width) + ' r' + Math.round(e.getBoundingClientRect().right) + ' ' + (e.textContent || '').trim().slice(0, 60)),
     ideasNote: ((document.getElementById('ap-ideas-note') || {}).textContent || '').slice(0, 400) }; }"""
 
 
@@ -132,7 +135,7 @@ def main():
                 check((x.get("edge") or 0) >= 3 and x.get("provenCol") and x.get("heldCol"), "%s: proven / not proven read (%s lines), Method proven and Held now columns" % (label, x.get("edge")))
                 check((x.get("assetBlank") or 0) * 2 <= (x.get("assets") or 0), "%s: asset estimates filled (%s of %s blank)" % (label, x.get("assetBlank"), x.get("assets")))
                 check("earlier months like today" in (x.get("ideasNote") or ""), "%s: ideas note names the thin-history rule" % label)
-                check((x.get("wide") or 0) <= 0, "%s: nothing off the side (%s px)" % (label, x.get("wide")))
+                check((x.get("wide") or 0) <= 0, "%s: nothing off the side (%s px%s)" % (label, x.get("wide"), "; " + " | ".join(x.get("over") or []) if x.get("wide") else ""))
                 check(not errs, "%s: no script error%s" % (label, (": " + "; ".join(errs[:3])) if errs else ""))
                 for sec in SECTIONS:
                     page.evaluate("id => { const e = document.getElementById(id); if (e) e.scrollIntoView({ block: 'start' }); }", sec)
