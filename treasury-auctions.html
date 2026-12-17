@@ -1740,6 +1740,7 @@
 <script>/* Auction calendar + latest results from data/auction-desk.json (fresh daily; TreasuryDirect + FiscalData). Old mirror data/treasury-auctions.json kept as fallback. */
 document.addEventListener('DOMContentLoaded',function(){
   if(window.loadAllRealData) window.loadAllRealData=async function(){};
+  if(window.checkAPIConnection) window.checkAPIConnection=async function(){return true;};
   var P='https://justhodl-data-proxy.raafouis.workers.dev/data/';
   function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function bn(v){v=+v;return isFinite(v)&&v>0?'$'+(v/1e9).toFixed(v>=1e10?0:1)+'B':'—';}
@@ -1751,8 +1752,10 @@ document.addEventListener('DOMContentLoaded',function(){
   function tbl(cols,rows){return '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font:13px JetBrains Mono,monospace;color:#e5e7eb"><tr>'+cols.map(function(c){return '<th style="'+TH+'">'+c+'</th>';}).join('')+'</tr>'+rows.join('')+'</table></div>';}
   function paint(h){var el=document.getElementById('auctionResultsContent')||document.body;el.innerHTML='<div style="padding:14px">'+h+'</div>';
     var st=document.getElementById('statusText'); if(st) st.textContent='LIVE · auction desk';
-    var sd=document.getElementById('apiStatus'); if(sd) sd.style.background='#34d399';}
+    var sd=document.getElementById('apiStatus'); if(sd) sd.style.background='#34d399';
+    setTimeout(function(){var t=document.getElementById('statusText');if(t)t.textContent='LIVE · auction desk';var l=document.getElementById('lastUpdate');if(l&&window.__adDate)l.textContent='Desk: '+window.__adDate;},1500);}
   function fromDesk(d){
+    window.__adDate=String(d.generated_at||'').slice(0,16).replace('T',' ')+' UTC';
     var today=new Date().toISOString().slice(0,10);
     var cal=((d.calendar||{}).auctions||[]).filter(function(x){return (x.auction_date||'')>=today;}).sort(function(a,b){return a.auction_date<b.auction_date?-1:1;});
     var h=head('Upcoming auctions',cal.length+' on the calendar · desk updated '+esc(String(d.generated_at||'').slice(0,10)));
@@ -1760,7 +1763,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var res=(d.auctions||[]).filter(function(x){return x.instrument_kind!=='BILL';}).sort(function(a,b){return a.auction_date<b.auction_date?1:-1;}).slice(0,15);
     if(res.length){
       h+='<div style="height:18px"></div>'+head('Latest note and bond results','grade A-F = demand against the same term\u2019s past auctions');
-      h+=tbl(['Date','Term','High yield','Bid-to-cover','Indirect','Dealers','Grade'],res.map(function(x){return '<tr><td style="'+TD+'">'+esc(x.auction_date)+'</td><td style="'+TD+'">'+esc(x.term)+(x.tips?' TIPS':'')+'</td><td style="'+TD+'">'+f(x.high_yield,3,'%')+'</td><td style="'+TD+'">'+f(x.btc,2)+'</td><td style="'+TD+'">'+f(x.indirect_pct,1,'%')+'</td><td style="'+TD+'">'+f(x.pd_pct,1,'%')+'</td><td style="'+TD+';color:'+gc(x.grade)+';font-weight:700">'+esc(x.grade||'—')+'</td></tr>';}));
+      h+=tbl(['Date','Term','High yield','Bid-to-cover','Indirect','Dealers','Grade'],res.map(function(x){return '<tr><td style="'+TD+'">'+esc(x.auction_date)+'</td><td style="'+TD+'">'+esc(x.term)+(x.tips?' TIPS':'')+'</td><td style="'+TD+'">'+(x.high_yield==null&&x.high_discount_margin!=null?'FRN +'+f(x.high_discount_margin,3,'%'):f(x.high_yield,3,'%'))+'</td><td style="'+TD+'">'+f(x.btc,2)+'</td><td style="'+TD+'">'+f(x.indirect_pct,1,'%')+'</td><td style="'+TD+'">'+f(x.pd_pct,1,'%')+'</td><td style="'+TD+';color:'+gc(x.grade)+';font-weight:700">'+esc(x.grade||'—')+'</td></tr>';}));
     }
     var v=((d.today||{}).verdict||{}).headline;
     if(v) h+='<div style="color:#e5e7eb;font:13px Inter;margin-top:12px">Latest day ('+esc((d.today||{}).date)+'): '+esc(v)+'</div>';
