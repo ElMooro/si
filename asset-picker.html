@@ -1,0 +1,146 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asset Picker — stocks, funds and every asset class ranked by return for the risk — JustHodl AI</title>
+<meta name="description" content="One ranked list across S&P 500 stocks, ETFs, bonds, commodities, currencies and crypto, ranked by expected return for the risk. Every signal is tested month by month since 1996 with no look-ahead, and each pick shows how often it worked, its average gain and its worst loss.">
+<meta name="jh-primary-engine" content="justhodl-asset-picker">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🎯</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#ffb000;--up:#39ff14;--dn:#ff1744;--oos:rgba(64,140,255,.10);--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.ap-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1050px;line-height:1.5}
+h2{font-size:16px;margin:28px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+h3{font-size:13px;margin:16px 0 6px;color:var(--tx2)}
+a{color:var(--acc)}.mut{color:var(--tx3)}
+#ap-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 8px}
+#ap-read{font-size:13.5px;color:var(--tx);margin:4px 0 10px;line-height:1.55;max-width:1150px}
+#ap-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
+.ap-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono)}
+.ap-tile h3{margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2)}
+.ap-tile b{font-size:20px;display:block}.ap-tile div{font-size:11px;color:var(--tx3);margin-top:2px;line-height:1.4}
+.ap-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.ap-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.ap-chips{display:flex;flex-wrap:wrap;gap:4px}
+.ap-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.ap-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.ap-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.ap-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.ap-t th,.ap-t td{padding:6px 8px;text-align:right;white-space:nowrap}
+.ap-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000;position:sticky;top:0;text-align:right}
+.ap-t th.ap-h{cursor:pointer}.ap-t th.ap-h.on{color:var(--acc)}
+.ap-t th.ap-n,.ap-t thead th.ap-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;min-width:150px;max-width:230px}
+.ap-t th.ap-n b{display:block;font-size:12.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis}.ap-t th.ap-n span{display:block;font-size:10px;color:var(--tx3);font-weight:400;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0}
+.ap-t td.ap-c{border-radius:4px;font-weight:700;min-width:62px}
+.ap-t td.ap-l{text-align:left;color:var(--tx2);font-size:11px}
+.ap-t tr.bench th.ap-n b{color:var(--acc)}.ap-t tr.bench td,.ap-t tr.bench th{box-shadow:0 2px 0 rgba(255,176,0,.5)}
+.ap-t tbody tr[data-s]{cursor:pointer}.ap-t tbody tr[data-s]:hover th.ap-n b{color:var(--acc)}
+.ap-flag{display:inline-block;font-size:9.5px;padding:1px 5px;border-radius:4px;background:rgba(255,23,68,.25);color:#ff8a9a;margin-left:4px}
+.ap-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5;max-width:1150px}
+.ap-warn{font-size:12.5px;color:#ffd27a;background:rgba(255,176,0,.08);border:1px solid rgba(255,176,0,.3);border-radius:10px;padding:8px 12px;margin:8px 0;line-height:1.5;max-width:1150px}
+.ap-svg{width:100%;height:320px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px}
+.ap-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.ap-svg .g{stroke:#1a1d24;stroke-width:1}
+.ap-svg.sm{height:200px}
+.ap-legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:11px;color:var(--tx2);margin:4px 0}
+.ap-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.ap-recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin:6px 0}
+.ap-rec{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:11.5px}
+.ap-rec h4{margin:0 0 6px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2)}
+.ap-rec dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:0}.ap-rec dt{color:var(--tx3)}.ap-rec dd{margin:0;text-align:right;font-weight:700}
+.ap-strip{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.ap-strip i{flex:1;min-width:0}
+.ap-keys{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:11px;color:var(--tx2);margin:6px 0}
+.ap-keys i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#ap-tip{position:fixed;pointer-events:none;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx2);z-index:99;display:none;max-width:320px;line-height:1.5}
+#ap-tip b{color:var(--tx)}
+#ap-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1150px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.ap-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#ap-tiles{grid-template-columns:repeat(2,1fr)}.ap-tile b{font-size:16px}.ap-svg{height:240px}
+  .ap-t th.ap-n,.ap-t thead th.ap-n{min-width:100px;max-width:130px}.ap-t td.ap-c{min-width:52px}}
+</style></head><body>
+<header class="ap-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/asset-picker.html" class="on">Asset picker</a><a href="/leaders.html">Leaders</a><a href="/smart-money-footprints.html">Smart money</a><a href="/chart.html">Chart</a></nav></header>
+<div class="wrap" id="ap" data-jh-own-order="1">
+<h1>Asset Picker</h1>
+<p class="sub">One list across S&amp;P 500 stocks, funds, bonds, commodities, currencies and crypto, ranked by the return each is expected to earn for the risk it carries. Every signal is tested month by month since 1996 using only what was known at the time: reports from the day they were filed, index members as they were then, and the economic reading as first published. Beside each pick is how often that kind of pick worked, its average gain and its bad case. The S&amp;P 500 is the first row of every list.</p>
+<div id="ap-status">Reading the document…</div>
+<div id="ap-read"></div>
+<div id="ap-tiles"></div>
+
+<section id="s-ideas" data-jh-sec="1">
+  <h2>Best ideas now <span>every class in one list · ranked by expected 12-month return divided by volatility</span></h2>
+  <div class="ap-bar"><label>Show</label><div class="ap-chips" id="ap-ideas-f"></div></div>
+  <div class="ap-scroll" id="ap-ideas"></div>
+  <p class="ap-note" id="ap-ideas-note"></p>
+</section>
+
+<section id="s-stocks" data-jh-sec="2">
+  <h2>Stock picks <span>top two tenths of the blended score, no accounting red flag · S&amp;P 500 members</span></h2>
+  <div id="ap-stock-warn"></div>
+  <div class="ap-recs" id="ap-blend-recs"></div>
+  <div class="ap-legend" id="ap-blend-leg"></div>
+  <svg class="ap-svg" id="ap-blend-curve" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Stock picks against all members"></svg>
+  <p class="ap-note">Blue shading = 2011 onward, the clean test after the method was set. Log scale; $1 grows to the value on the right.</p>
+  <h3>Picks today</h3>
+  <div class="ap-bar"><label>List</label><div class="ap-chips" id="ap-stock-v"></div></div>
+  <div class="ap-scroll" id="ap-picks"></div>
+  <p class="ap-note" id="ap-picks-note"></p>
+  <h3>Every year since 1996 <span class="mut">picks against all members, change on a year to spot turns</span></h3>
+  <div class="ap-scroll" id="ap-blend-years"></div>
+  <h3>Score tenths <span class="mut">average next-12-month return of each tenth, 1 = best score</span></h3>
+  <svg class="ap-svg sm" id="ap-deciles" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Return by score tenth"></svg>
+  <h3>Each signal's own record</h3>
+  <div class="ap-scroll" id="ap-signals"></div>
+  <h3>Accounting red flags <span class="mut">a flagged company never becomes a pick</span></h3>
+  <div class="ap-scroll" id="ap-vetoes"></div>
+  <h3>How complete the stock record is</h3>
+  <svg class="ap-svg sm" id="ap-cov" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Members with prices by year"></svg>
+  <p class="ap-note" id="ap-cov-note"></p>
+</section>
+
+<section id="s-assets" data-jh-sec="3">
+  <h2>Every asset class <span>stocks, bonds, commodities, real estate, currencies, crypto · S&amp;P 500 first</span></h2>
+  <div class="ap-recs" id="ap-asset-recs"></div>
+  <div class="ap-legend" id="ap-asset-leg"></div>
+  <svg class="ap-svg" id="ap-asset-curve" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Cross-asset picks against an equal basket"></svg>
+  <div class="ap-bar"><label>Class</label><div class="ap-chips" id="ap-asset-f"></div></div>
+  <div class="ap-scroll" id="ap-assets"></div>
+  <p class="ap-note" id="ap-assets-note"></p>
+  <h3>Every year since 1997 <span class="mut">picks against an equal basket of every asset</span></h3>
+  <div class="ap-scroll" id="ap-asset-years"></div>
+</section>
+
+<section id="s-regime" data-jh-sec="4">
+  <h2>Economic regime and rotation <span>growth and inflation, each up or down over three months</span></h2>
+  <div id="ap-regime-now"></div>
+  <div class="ap-strip" id="ap-regime-strip"></div>
+  <div class="ap-keys" id="ap-regime-keys"></div>
+  <h3>Average monthly return in each regime since 1996</h3>
+  <div class="ap-scroll" id="ap-regime-table"></div>
+  <h3>Sector rotation by regime</h3>
+  <div class="ap-recs" id="ap-rot-recs"></div>
+  <div class="ap-scroll" id="ap-rot-now"></div>
+  <div class="ap-scroll" id="ap-rot-years" style="margin-top:8px"></div>
+</section>
+
+<section id="s-funds" data-jh-sec="5">
+  <h2>ETF scorecard <span>cost, tracking, liquidity, flows, overlap with the S&amp;P 500 · leveraged and inverse funds left out</span></h2>
+  <div class="ap-recs" id="ap-fund-recs"></div>
+  <div class="ap-bar"><label>Class</label><div class="ap-chips" id="ap-fund-f"></div></div>
+  <div class="ap-scroll" id="ap-funds"></div>
+  <p class="ap-note" id="ap-funds-note"></p>
+  <h3>Every year <span class="mut">top-scored funds against all scored funds</span></h3>
+  <div class="ap-scroll" id="ap-fund-years"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Honest record, method and sources</h2>
+  <div id="ap-method"></div>
+</section>
+</div>
+<div id="ap-tip"></div>
+<script src="/jh-asset-picker.js?v=20261217a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

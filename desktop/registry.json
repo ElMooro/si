@@ -88,6 +88,7 @@
       "icon": "candles",
       "items": [
         "page:/opportunity-finder.html|Opportunity finder: big upside, small downside, tested odds",
+        "page:/asset-picker.html|Asset picker: stocks, funds and every asset class ranked by return for the risk",
         "page:/stat-arb.html|Pairs and baskets scanner: cointegrated spreads, z-score, half-life", "desk:sc", "desk:capit", "desk:bc", "desk:spread", "desk:spring", "desk:accum",
         "desk:bottom", "desk:pump", "desk:dist", "desk:reversal", "desk:breadth", "desk:sniper|Khalid sniper",
         "page:/bottom.html|Bottom desk",
