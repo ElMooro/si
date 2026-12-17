@@ -1,41 +1,22 @@
-executing-against: 802d3b94aa1c9658bf54f04fbb8fefaaca7292b0
+executing-against: 0f1db037f4ad63ddf41e8df194f7b30995a8fb9c
 ── 1. site deploy ──
-[22:16:39] my-heatmap 1.2.0 live after 1 checks
-[22:16:40] FRED via proxy: DGS10 {"time": 1797379200, "value": 4.9, "date": "2026-12-16"}, DGS2 {"time": 1797379200, "value": 4.71, "date": "2026-12-16"}
-[22:16:40] installing playwright
+[22:40:08] my-heatmap 1.2.0 live after 32 checks
+[22:40:08] installing playwright
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: pip install --upgrade pip
-── 2. desktop 1440x900: Treasury yields group ──
-[22:16:57] start: by perf, chips ['My order', 'Performance*', 'Money flow'], status Reading flows… 54 picks + S&P 500 · strongest 1M first · read 10:16 PM
-[22:17:03] msg: Added 11 from Treasury yields.
-[22:17:03] treasury picks: ['US1M', 'US3M', 'US6M', 'US1Y', 'US2Y', 'US3Y', 'US5Y', 'US7Y', 'US10Y', 'US20Y', 'US30Y']
-[22:17:03]   us10 {"price": 4.970999717712402, "asOf": "2026-12-17", "ch": {"1w": 4.099971771240263, "1m": -12.90002822875973, "1q": 2.3999691009521484, "6m": 50.79998970031738, "1y": 81.99996948242188}, "pc": {"1w": 0.8316372761136392, "1m": -2.5294172997568087, "1q": 0.4851362619764821, "6m": 11.382476303179544, "1y": 19.754268617268743}, "y": 1, "flow1m": null, "kind": null}
-[22:17:03]   us2 {"price": 4.71, "asOf": "2026-12-16", "ch": {"1w": -7.000000000000028, "1m": -12.00000000000001, "1q": -3.000000000000025, "6m": 66.00000000000001, "1y": 123}, "pc": {"1w": -1.4644351464435212, "1m": -2.4844720496894457, "1q": -0.6329113924050667, "6m": 16.296296296296298, "1y": 35.3448275862069}, "y": 1, "flow1m": null, "kind": null}
-[22:17:03]   us30 {"price": 5.363999843597412, "asOf": "2026-12-17", "ch": {"1w": 5.999984359741184, "1m": -9.600015640258786, "1q": 6.799983978271484, "6m": 43.79997253417969, "1y": 53.59997749328613}, "pc": {"1w": 1.1312187706902677, "1m": -1.7582446227580206, "1q": 1.2839848892321593, "6m": 8.891589825964118, "1y": 11.10190073135442}, "y": 1, "flow1m": null, "kind": null}
-[22:17:03]   us3m {"price": 4.39, "asOf": "2026-12-16", "ch": {"1w": 0.9999999999999787, "1m": 4.999999999999982, "1q": 25, "6m": 59.999999999999964, "1y": 74.99999999999996}, "pc": {"1w": 0.22831050228309113, "1m": 1.1520737327188835, "1q": 6.038647342995174, "6m": 15.8311345646438, "1y": 20.6043956043956}, "y": 1, "flow1m": null, "kind": null}
-[22:17:03] US10Y tile: US 10Y #34 ✎ 10-year Treasury note yield 4.97% +8bp 1W +4bp … 1M −13bp … 1Q +2bp … 6M +51bp … 1Y +82bp … | href /chart.html#s=US10Y&tf=1d
-[22:17:03] US2Y tile: US 2Y #33 ✎ 2-year Treasury note yield 4.71% +4bp 1W −7bp … 1M −12bp … 1Q −3bp … 6M +66bp … 1Y +123bp …
-[22:17:08] typing '10 year' suggests: ['US10Y 10-year Treasury note yield Treasury yield', 'US7Y 7-year Treasury note yield Treasury yield', 'US20Y 20-year Treasury bond yield Treasury yield', 'US5Y 5-year Treasury note yield Treasury yield', 'US30Y 30-year Treasury bond yield Treasury yield']
-── 3. sort by money flow and by performance ──
-[22:17:09] flow: by flow, first ['^GSPC', 'TLT', 'IWM', 'IEF', 'DIA', 'EFA', 'XLK', 'QQQ'], 47 with flow, ordered True, status 65 picks + S&P 500 · most institutional money in over 1M first · read 10:16 PM
-[22:17:09] flow values (1M, first 8): [3636122364, 3215697523, 2580281515, 1954832086, 1810178967, 1727706064, 1595904831, 1473884149]
-[22:17:10] flow 1Y: first ['^GSPC', 'QQQ', 'AAPL', 'MSFT', 'NVDA', 'AMZN'] ordered True n 46
-[22:17:11] performance 1M: first ['^GSPC', 'PLTR', 'AVGO', 'META', 'XLC', 'US1M', 'ORCL', 'US6M'] ordered True n 65
-── 4. drag with the mouse, then reload ──
-[22:17:11] drag ORCL ([959.328125, 173, 155.546875, 144]) onto the left half of PLTR ([166.546875, 173, 155.5625, 144])
-[22:17:12] mid drag: {'ghost': True, 'dragging': True}
-[22:17:13] after drag: by mine, shown ['^GSPC', 'ORCL', 'PLTR', 'AVGO', 'META', 'XLC', 'US1M', 'US6M'], url /my-heatmap.html, msg Moved ORCL. Your order is saved and stays this way.
-[22:17:14] after moving the S&P 500: pinAt 3, shown ['ORCL', 'PLTR', 'AVGO', '^GSPC', 'META', 'XLC', 'US1M', 'US6M']
-[22:17:17] after reload: by mine pinAt 3 same order True
-[22:17:20] plain click opened: https://justhodl.ai/chart.html#s=XLC&tf=1d&k=candles&m=price&th=d
-[22:17:20] desktop page errors: []
-── 5. phone 390x844: press and hold, then drag ──
-[22:17:27] quick swipe: by perf, order same True
-[22:17:30] phone drag ORCL -> spot 1: by mine, shown ['^GSPC', 'ORCL', 'PLTR', 'AVGO', 'META', 'XLC'], url /my-heatmap.html
-[22:17:32] phone after reload: same order True
-[22:17:32] phone page errors: []
-[22:17:32] problems: ['10Y flow kind None']
-[22:17:32] ✅ proof recorded, 1 problems
+── 2. add the Treasury yields group, then sort by money flow ──
+[22:40:30] US1M {"kind": "tsy", "n": 4, "m1": 11311605961, "y1": 71724196007}
+[22:40:30] US3M {"kind": "tsy", "n": 4, "m1": 11311605961, "y1": 71724196007}
+[22:40:30] US2Y {"kind": "tsy", "n": 3, "m1": -104983932, "y1": 5094336073}
+[22:40:30] US5Y {"kind": "tsy", "n": 3, "m1": 928756305, "y1": 4396069963}
+[22:40:30] US10Y {"kind": "tsy", "n": 2, "m1": 2580281515, "y1": 3247979565}
+[22:40:30] US30Y {"kind": "tsy", "n": 3, "m1": 3620993490, "y1": 10749863244}
+[22:40:31] money flow 1M: 58 with flow, ordered True, first 12 ['^GSPC', 'US1M', 'US3M', 'US6M', 'TLT', 'US20Y', 'US30Y', 'IWM', 'IEF', 'US7Y', 'US10Y', 'DIA']
+[22:40:31] Treasury spots: {'US1M': 1, 'US2Y': 38, 'US10Y': 10, 'US30Y': 6}
+[22:40:31] 10Y flow tooltip: yield +0.8% in 1W · 1 week: institutions adding, net +$736M (1.58% of what they hold) · Treasury funds of about this maturity, creations minus redemptions (IEF, UTEN)
+[22:40:32] page errors: []
+[22:40:32] problems: []
+[22:40:32] ✅ recheck recorded, 0 problems
 
-→ Report written to aws/ops/reports/latest/ops_10045_my_heatmap_drag_sort_treasuries_proof.md
+→ Report written to aws/ops/reports/latest/ops_10046_my_heatmap_treasury_flow_recheck.md
