@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opportunity Finder — big upside, small downside, tested odds since 1996 — JustHodl AI</title>
+<meta name="description" content="Bets with big upside and small downside across stocks, funds, bonds, commodities, currencies and crypto: cheap options, history of similar setups, extremes, trend with calm volatility, carry, margin of safety and a machine-learning ensemble. Every method tested since 1996, out of sample from 2011, misses shown.">
+<meta name="jh-primary-engine" content="justhodl-opportunity-finder">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🎯</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#ffb020;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.of-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1060px;line-height:1.5}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}
+#of-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 8px}
+#of-read{font-size:13.5px;color:var(--tx);margin:4px 0 10px;line-height:1.5;max-width:1100px}
+.of-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.of-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.of-chips{display:flex;flex-wrap:wrap;gap:4px}
+.of-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.of-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+#of-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
+.of-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono)}
+.of-tile h3{margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2)}
+.of-tile b{font-size:20px;display:block}.of-tile div{font-size:11px;color:var(--tx3);margin-top:2px}
+.of-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.of-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.of-t th,.of-t td{padding:6px 8px;text-align:center;white-space:nowrap}
+.of-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000;position:sticky;top:0}
+.of-t th.of-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;min-width:150px;max-width:240px}
+.of-t th.of-n b{display:block;font-size:12.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis}.of-t th.of-n span{display:block;font-size:10px;color:var(--tx3);font-weight:400;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0}
+.of-t td.of-c{border-radius:4px;font-weight:700;min-width:58px}
+.of-t td.of-l{text-align:left;font-size:10.5px;color:var(--tx2);white-space:normal;min-width:180px}
+.of-t tr.bench th.of-n b{color:var(--acc)}.of-t tr.bench td{box-shadow:0 2px 0 rgba(255,176,32,.5)}
+.of-t tbody tr[data-s]{cursor:pointer}.of-t tbody tr[data-s]:hover th.of-n b{color:var(--acc)}
+.of-t.sm{font-size:10.5px}.of-t.sm td.of-c{min-width:44px;padding:5px 4px;font-weight:600}
+.of-m{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin:1px 2px;font-size:10px;color:var(--tx3)}
+.of-m.p{border-color:var(--acc);color:var(--acc);font-weight:700}
+.of-ok{color:var(--up);font-weight:800}.of-no{color:var(--dn);font-weight:800}
+.of-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}
+.of-svg{width:100%;height:300px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px}
+.of-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.of-svg .g{stroke:#1a1d24;stroke-width:1}.of-svg .z{stroke:#5d6472;stroke-width:1.2}
+#of-misses{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.of-col{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.of-col h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx2);margin:0 0 6px}
+.of-row{display:grid;grid-template-columns:70px minmax(0,1fr) 84px 60px 50px;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.of-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx3)}.of-row i{font-style:normal;text-align:right;border-radius:5px;padding:3px 5px;font-weight:700}
+#of-asset-sel{background:var(--bg1);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:var(--mono);font-size:12px;max-width:100%}
+#of-tip{position:fixed;pointer-events:none;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx2);z-index:99;display:none;max-width:320px;line-height:1.5}
+#of-tip b{color:var(--tx)}
+#of-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.of-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#of-tiles{grid-template-columns:repeat(2,1fr)}.of-tile b{font-size:16px}.of-svg{height:230px}
+  .of-t th.of-n{min-width:100px;max-width:130px}.of-t td.of-c{min-width:48px}.of-row{grid-template-columns:62px minmax(0,1fr) 74px 50px}.of-row u{display:none}}
+</style></head><body>
+<header class="of-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/opportunity-finder.html" class="on">Opportunity finder</a><a href="/asset-performance.html">Asset performance</a><a href="/carry-trade.html">Carry trade</a><a href="/cot-extremes.html">COT</a><a href="/chart.html">Chart</a></nav></header>
+<div class="wrap">
+<h1>Opportunity Finder</h1>
+<p class="sub">Bets with big upside and small downside across stocks, funds, bonds, commodities, currencies and crypto. Every opportunity carries the same plan: a stop below the price sized to how much the asset moves, and a target twice as far above. Each method was picked on 1996 to 2010 and then checked on 2011 to now, which it never saw. Only methods that beat simply holding the same assets in both periods count as proven. Misses are listed beside the hits. The S&amp;P 500 is the first row of every list.</p>
+<div id="of-status">Reading the document…</div>
+<div id="of-read"></div>
+<div id="of-tiles"></div>
+
+<section id="s-now" data-jh-sec="1">
+  <h2>Today's opportunities <span>stop, target and tested odds of reaching the target first · click a row for its record since 1996</span></h2>
+  <div class="of-bar"><label>Show</label><div class="of-chips" id="of-filter"></div><label style="margin-left:10px">Assets</label><div class="of-chips" id="of-group"></div></div>
+  <div class="of-scroll" id="of-now"></div>
+  <p class="of-note" id="of-now-note"></p>
+</section>
+
+<section id="s-methods" data-jh-sec="2">
+  <h2>How each method did <span>average result per bet in units of risk (R), beside holding the same assets · 1996-2010 picked, 2011 on checked</span></h2>
+  <svg class="of-svg" id="of-edge" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Edge of each method in and out of sample"></svg>
+  <div class="of-scroll" id="of-methods" style="margin-top:8px"></div>
+  <p class="of-note" id="of-methods-note"></p>
+</section>
+
+<section id="s-years" data-jh-sec="3">
+  <h2>Every year since 1996 <span>average R per bet opened that year · change on a year spots turns</span></h2>
+  <div class="of-bar"><label>Show</label><div class="of-chips" id="of-ymode"></div></div>
+  <div class="of-scroll" id="of-years"></div>
+</section>
+
+<section id="s-misses" data-jh-sec="4">
+  <h2>Latest closed bets, misses included <span>the 30 newest finished bets of a method</span></h2>
+  <div class="of-bar"><label>Method</label><div class="of-chips" id="of-mpick"></div></div>
+  <div id="of-misses"></div>
+</section>
+
+<section id="s-breadth" data-jh-sec="5">
+  <h2>How many assets had a proven setup, month by month <span>share of assets with at least one proven method on, since 1996</span></h2>
+  <div class="of-bar"><label>View</label><div class="of-chips" id="of-bview"></div></div>
+  <svg class="of-svg" id="of-breadth" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Share of assets with a proven setup"></svg>
+  <p class="of-note" id="of-breadth-note"></p>
+</section>
+
+<section id="s-ml" data-jh-sec="6">
+  <h2>Machine-learning ensemble, tested walk-forward <span>refit every January on outcomes already known, then scored on that year</span></h2>
+  <div class="of-scroll" id="of-cal"></div>
+  <div class="of-scroll" id="of-ml" style="margin-top:8px"></div>
+  <p class="of-note" id="of-ml-note"></p>
+</section>
+
+<section id="s-options" data-jh-sec="7">
+  <h2>Cheap options <span>a one-month at-the-money call or straddle bought at the volatility index, cheap months against all months</span></h2>
+  <div class="of-scroll" id="of-options"></div>
+  <p class="of-note" id="of-options-note"></p>
+</section>
+
+<section id="s-asset" data-jh-sec="8">
+  <h2>One asset's record <span>month-end setups since 1996: green reached the target, red hit the stop, grey ran out of time</span></h2>
+  <div class="of-bar"><label>Asset</label><select id="of-asset-sel" aria-label="Asset"></select></div>
+  <svg class="of-svg" id="of-asset" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Asset price and setups"></svg>
+  <p class="of-note" id="of-asset-note"></p>
+  <div class="of-scroll" id="of-asset-years"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Method and sources</h2>
+  <div id="of-method"></div>
+</section>
+</div>
+<div id="of-tip"></div>
+<script src="/jh-opportunity-finder.js?v=20261217a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

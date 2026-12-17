@@ -31,7 +31,8 @@ def _walk(seed, n=7000, start="1993-01-04", drift=0.0003, vol=0.012):
     return out
 
 
-def test_engine_local(monkeypatch):
+def run_local(monkeypatch):
+    """runs the engine on fake inputs; returns {key: document written}."""
     import lambda_function as L
     store = {}
     groups = [{"id": "key", "name": "Key assets", "rows": [["^GSPC", "S&P 500", "index"], ["GCUSD", "Gold", "metal"],
@@ -50,6 +51,11 @@ def test_engine_local(monkeypatch):
     monkeypatch.setattr(L, "fred_key", lambda: "")
     monkeypatch.setattr(L, "read_cot", lambda cache, log: {})
     out = L.lambda_handler({})
+    return L, out, puts
+
+
+def test_engine_local(monkeypatch):
+    L, out, puts = run_local(monkeypatch)
     assert out["ok"] and out["scored"] == 4
     doc = puts[L.DOCUMENT]
     assert doc["rows"][0]["s"] == "^GSPC"
