@@ -69,7 +69,8 @@ def test_percentiles_exclude_current_and_stale_or_incomplete_inputs_cannot_signa
     assert data.percentile_rank([1, 1, 1], 1) == 50
     for changed in (dict(doc, refresh_status='FAILED'), dict(doc, history=doc['history'][:10])):
         assert data.summarize('ES', info, changed, today)['percentile'] is None
-    assert data.summarize('ES', info, doc, today+timedelta(days=11))['status'] == 'stale_report'
+    # one day past the report's own current window (longer around federal holidays, see cot_calendar)
+    assert data.summarize('ES', info, doc, today+timedelta(days=row['current_for_days']-row['report_age_days']+1))['status'] == 'stale_report'
     doc['history'][0]['status'] = 'INVALID_POSITION_OR_OPEN_INTEREST'
     assert data.summarize('ES', info, doc, today)['status'] == 'invalid_history'
 
