@@ -6469,6 +6469,13 @@
    "sha256": "5fc1e7b3cbbc04d5c22c60ad8ae43c1205496231d442be7ed92c84f2da41ecfb",
    "status": "success"
   },
+  "aws/ops/pending/ops_9049_short_list_slim_rows.py": {
+   "commit": "86598c57e8e8f07d11f8b17e853463b3c888df4f",
+   "recorded_at": "2026-12-17T09:45:48Z",
+   "run_id": "50022993189",
+   "sha256": "aff444f5e7d3d74c8f99a839fce3459617eb95c460275b6fa36d80dea05dad82",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9105_event_desk_split_off_rerun.py": {
    "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
    "recorded_at": "2026-12-17T08:42:52Z",
