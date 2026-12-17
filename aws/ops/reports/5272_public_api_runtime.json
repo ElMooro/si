@@ -3,8 +3,8 @@
   "read_only": true,
   "aws_sdk_calls": 0,
   "scope": "PUBLIC_HTTP_RESPONSE_AND_BROWSER_CORS_ONLY",
-  "source_sha": "a15b539d3e772edd19ca3cb24d53575425893f24",
-  "observed_at": "2026-12-17T21:08:45.599838+00:00",
+  "source_sha": "acaef44780dbac1638cbfd2bcdda8027f1b0d91e",
+  "observed_at": "2026-12-17T21:10:39.076596+00:00",
   "requests": [
     {
       "path": "/health",
@@ -21,7 +21,7 @@
       "quote_count": null,
       "sector_count": null,
       "provider_status": "HANDLER_READY",
-      "elapsed_s": 0.45
+      "elapsed_s": 0.24
     },
     {
       "path": "/",
@@ -31,14 +31,14 @@
         "https://justhodl.ai"
       ],
       "cors_valid": true,
-      "bytes": 34800,
+      "bytes": 34801,
       "agent_matches": true,
       "handler_error_present": false,
       "trace_field_present": false,
       "quote_count": 24,
       "sector_count": 11,
       "provider_status": "READY",
-      "elapsed_s": 2.03
+      "elapsed_s": 0.85
     }
   ],
   "raw_response_bodies_reported": 0,
