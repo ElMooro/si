@@ -597,7 +597,10 @@
     var added = list.filter(function (x) { var s = cleanSym(x.s); if (!s || isPin(s) || have[s]) return false; have[s] = 1; return true; });
     if (!added.length) return 0;
     if (S.shared) { S.list = S.shared.concat(added); S.shared = null; } else S.list = cur.concat(added);
-    save(); render(); pool(added, 6, compute).then(render);
+    save(); render();
+    /* prices first, then the new picks' money flow, so Sort by money flow places them without a reload */
+    pool(added, 6, compute).then(function () { render(); fbusy++; return pool(added, 6, function (it) { return loadFlow(it); }); })
+      .then(function () { fbusy--; render(); }, function () { fbusy = Math.max(0, fbusy - 1); render(); });
     return added.length;
   }
   function remove(sym) {
