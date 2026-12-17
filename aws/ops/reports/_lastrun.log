@@ -1,8 +1,11 @@
-executing-against: bb016e63220a837dbc6ab880c6e419a6d998d093
+executing-against: de03056efca4875bf6d4dc002080022e124723af
 ── 0. wait for the deploy ──
-[19:03:17] installing playwright
+[19:27:05] installing playwright
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
 ── 1. desktop ──
 ── 2. phone ──
-[19:04:27] ✅ Drawing tools placed by click and tap, bright lines, select, drag, delete on desktop and phone
+[19:27:48] ✅ Undo / redo cover drags and style edits on desktop (Ctrl+Z / Ctrl+Y) and phone (bar buttons)
 
-→ Report written to aws/ops/reports/latest/ops_9054_chart_draw_pro_live_proof.md
+→ Report written to aws/ops/reports/latest/ops_9055_chart_draw_undo_live_proof.md
