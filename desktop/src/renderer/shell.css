@@ -108,6 +108,9 @@ body.side-collapsed.q-open #stage { left: calc(var(--side-c) + 340px); }
 #qpanel .qp-b::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 #qpanel .sec { margin-top: 0; }
 #qpanel .sec-h { display: none; }
+#qpanel .qp-b.multi .sec-h { display: flex; pointer-events: none; margin-top: 10px; color: var(--tx); font-weight: 700; }
+#qpanel .qp-b.multi .sec:first-child .sec-h { margin-top: 0; }
+#qpanel .qp-b.multi .sec-h .chev { display: none; }
 #qpanel .sec.closed .sec-b { display: block; }
 #qpanel .qp-empty { padding: 14px 6px; color: var(--tx3); line-height: 1.5; }
 .sec { margin-top: 6px; }

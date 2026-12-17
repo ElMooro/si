@@ -930,7 +930,7 @@ function qNewsHtml() {
 // Stock scanner: the S&P 500 screens from Watch, the smart money boards, then every scanner page and desk.
 function qScannerHtml() {
   const spx = spxScreensHtml();
-  const scr = spx ? sectionHtml('_qscan-spx', 'S&P 500 screens', 'scan', [], { keepEmpty: true, open: true, count: (S.watch.spx.lists || []).length, top: spx }) : '';
+  const scr = spx ? `<div class="sec qsx" data-sec="_qscan-spx"><div class="sec-b">${spx}</div></div>` : '';
   const links = qLinks('_qscan-links', 'Scanners', 'search', [
     ['page', '/movers.html', 'Market movers: gainers, losers, unusual volume'], ['page', '/index-movers.html', 'Index movers: who moved the S&P 500'],
     ['desk', 'leaders', 'Leaders vs the S&P 500'], ['desk', 'strong', 'Strength vs the S&P 500'],
@@ -946,6 +946,9 @@ function qAnalysisHtml() {
   const b = S.brief, sym = b && b.symbol && /^[A-Z][A-Z0-9.\-^=]{0,14}$/.test(b.symbol) ? b.symbol : '';
   const read = briefSectionHtml() || '<div class="wsub quiet qpad">Open a stock\'s chart and its read shows here.</div>';
   const on = sym ? ' on ' + sym : '';
+  const quick = sym ? `<div class="wfoot qan-top"><button data-href="/why.html?ticker=${encodeURIComponent(sym)}" class="evl" title="Research desk on ${esc(sym)}">Research desk</button>` +
+    `<button data-href="/compare.html?tickers=${encodeURIComponent(sym + ',SPY')}" class="evl" title="${esc(sym)} against the S&P 500">Against S&amp;P 500</button>` +
+    `<button data-href="/ticker.html?s=${encodeURIComponent(sym)}" class="evl" title="Ticker page on ${esc(sym)}">Ticker page</button></div>` : '';
   const links = qLinks('_qan-links', 'Research' + on, 'analysis', [
     ['page', sym ? '/why.html?ticker=' + encodeURIComponent(sym) : '/why.html', 'Research desk' + on],
     ['page', sym ? '/ticker.html?s=' + encodeURIComponent(sym) : '/ticker.html', 'Ticker page' + on],
@@ -954,7 +957,7 @@ function qAnalysisHtml() {
     ['page', '/statement-research.html', 'Financial statements'], ['desk', 'insiders', 'Insiders desk'],
     ['page', '/insider-research.html', 'Insider filings'], ['page', '/short-interest-research.html', 'Short interest'],
     ['page', '/analyst-actions.html', 'Analyst actions'], ['desk', 'eva', 'Economic value added'], ['desk', 'research', 'Research desk on the chart']]);
-  return read + links;
+  return quick + read + links;
 }
 function quickPanelBody(q) {
   const ix = S.index;
@@ -970,6 +973,8 @@ function quickPanelBody(q) {
   if (q === '_fav') return favSectionHtml();
   return '';
 }
+// These panels hold several sections, so their section titles show as headings (they do not fold).
+const QMULTI = new Set(['calendar', 'news', 'scanner', 'analysis']);
 function renderQuickPanel() {
   let p = document.getElementById('qpanel');
   document.querySelectorAll('#quick-items [data-quick]').forEach(b => b.classList.toggle('on', b.dataset.quick === S.qpanel));
@@ -982,7 +987,7 @@ function renderQuickPanel() {
   const x = QUICK.find(k => k.q === S.qpanel);
   const empty = { _fav: 'No favourites yet. Click the star beside any page in the menu or the search box to add one.', _watch: 'Watch is still loading its first readings.', heatmaps: 'The heat maps list is still loading.' };
   const body = quickPanelBody(S.qpanel) || `<div class="qp-empty">${esc(empty[S.qpanel] || '')}</div>`;
-  const html = `<div class="qp-h q-${esc(S.qpanel.replace(/^_/, ''))}">${JHIcon(x.icon)}<span>${esc(x.label)}</span><button class="qp-x" data-qclose="1" title="Close (Esc)">${X_ICON}</button></div><div class="qp-b">${body}</div>`;
+  const html = `<div class="qp-h q-${esc(S.qpanel.replace(/^_/, ''))}">${JHIcon(x.icon)}<span>${esc(x.label)}</span><button class="qp-x" data-qclose="1" title="Close (Esc)">${X_ICON}</button></div><div class="qp-b${QMULTI.has(S.qpanel) ? ' multi' : ''}">${body}</div>`;
   if (!p) {
     p = document.createElement('div');
     p.id = 'qpanel';
