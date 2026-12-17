@@ -6560,6 +6560,13 @@
    "sha256": "60ae1c5941dce1057c9ae2212e0e9ea4ba365b938bc7e2e762678659a2c16607",
    "status": "failure"
   },
+  "aws/ops/pending/ops_9507_portfolio_builder_views_momentum_proof.py": {
+   "commit": "c3a37e6cd4692dec0fb4636e4defd6ea3aac47cb",
+   "recorded_at": "2026-12-17T09:55:28Z",
+   "run_id": "50023311455",
+   "sha256": "3b4f8d392282512cc95d00b81e313bac026c0f56ee7288c868c8adff7027cf71",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
