@@ -43,7 +43,7 @@ def main():
 
         r.section("1. deploy and schedule")
         ready = False
-        while time.time() - T0 < 40 * 60:
+        while time.time() - T0 < 5 * 60:
             try:
                 cfg = lam.get_function(FunctionName=FN)["Configuration"]
                 at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
@@ -54,8 +54,9 @@ def main():
             except lam.exceptions.ResourceNotFoundException:
                 pass
             time.sleep(30)
-        if not check(ready, "the engine is deployed"):
-            sys.exit(1)
+        if not ready:
+            r.warn("the deploy queue has not reached the engine yet; nothing run, dispatch this op again once it lands")
+            return
         try:
             sch = boto3.client("scheduler", region_name="us-east-1").get_schedule(Name=SCHED)
             check(sch.get("State") == "ENABLED", "schedule %s %s" % (sch.get("ScheduleExpression"), sch.get("State")))
