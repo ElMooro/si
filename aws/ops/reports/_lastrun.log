@@ -1,53 +1,25 @@
-executing-against: d3b60b3a227f2738c3ac337af689136b379f5d2d
-── 1. the site serves the page and today's document ──
-[09:31:48] ✅ the site serves portfolio-builder.html, its script and data/portfolio-builder.json
-[09:31:48] document 2026-12-17T09:24:17+00:00, as of 2026-11, picker True
-[09:31:48] installing playwright
+executing-against: 9e50604ff9c10d011beb97122cb2c23500a07397
+── 1. head ──
+[09:36:25] contract short-interest-original-research.v1, settlement 2026-11-30, generated 2026-12-17T07:16:52.784876+00:00, counts {"change_pct_statuses": {"matches_rounded_formula": 88013, "undefined_previous_zero": 2176}, "dtc_statuses": {"matches_reconstructed_rounded_ratio": 40674, "provider_999_99_convention_unconfirmed": 33, shards 256
+[09:36:25] permissions {'calls_eligible': False, 'sizing_eligible': False, 'execution_eligible': False, 'forecast_qualified': False}
+── 2. run the layer with the Lambda client settings ──
+[09:37:06] ✗ ValueError: Reviewed protected context artifact required
+[09:37:06]   at ops_9048_short_list_run_layer.py:72 main | meta = L._publish_tickers_layer(ev, BUCKET, result, remaining_seconds=500)
+[09:37:06]   at lambda_function.py:111 _publish_tickers_layer | meta=tickers.publish_tickers_artifact(raw_client,bucket,shards,packet.get('settlement_date'),
+[09:37:06]   at short_interest_tickers.py:435 publish_tickers_artifact | artifact, _ = publisher.publish(project)
+[09:37:06]   at context_evidence_store.py:138 publish | packet['acquisition_started_at']=started_at;body=encode(packet);ref=self.retain(body,'outputs')
+[09:37:06]   at context_evidence_store.py:102 retain | ref=identity(raw,self.prefix,kind)
+[09:37:06]   at context_evidence_store.py:61 identity | or not isinstance(raw,bytes) or len(raw)>MAX_BYTES):raise ValueError('Reviewed protected context artifact required')
+[09:37:07] data/short-interest-tickers.json: ClientError
+── 3. triggers and recent logs ──
+[09:37:07] rule justhodl-short-interest-6h cron(20 12 * * ? *) ENABLED
+[09:37:07] rule justhodl-short-interest-sched cron(15 21 ? * MON,WED *) DISABLED
+[09:37:08] 12-12 12:20 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+[09:37:08] 12-12 12:20 START RequestId: 0cd31008-3e6b-493e-a488-c8823f1d28c2 Version: $LATEST
+[09:37:08] 12-12 12:23 [tickers-layer] skipped: ValueError
+[09:37:08] 12-12 12:23 END RequestId: 0cd31008-3e6b-493e-a488-c8823f1d28c2
+[09:37:08] 12-12 12:23 REPORT RequestId: 0cd31008-3e6b-493e-a488-c8823f1d28c2	Duration: 179657.56 ms	Billed Duration: 180021 ms	Memory Size: 1024 MB	Max Memory Used: 382 MB	Init Duration: 363.02 ms	
+XRAY TraceId: 1-6b1d3bfa-7698fb662d8baa330c0da08c	SegmentId: 19223817c0e68d6a	Sampled: true
+[09:37:08] 12-12 12:24 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 2. desktop ──
-[09:32:09] status: Set at the end of Nov 2026 from data up to then · tested month by month from Jan 1996 to Nov 2026 · best return for the risk: Black-Litterman, growth, 10.1% a year with a worst fall of -25.7% (S&P 500 10.2%, -50.8%).
-[09:32:09] tiles: EXPECTED RETURN, A YEAR 7.1% blended from market weights and the views · cash pays 4.0% VOLATILITY, A YEAR 10.0% from five years of months, shrunk · S&P 500 15.5% RETURN PER UNIT OF RISK 0.31 expected return above cash ÷ volatility BETA TO THE S&P 500 0.60 limit 1.00 SINCE 1996: YEARLY RETURN 8.6% S&P 500 10.2% · tested month by month, no look-ahead WORST FALL -25.0% S&P 500 -50.8% · Sharpe 0.68 vs 0.57
-[09:32:09] allocation first row: SPYWatchS&P 500 stocks 18.7% $18,660 26% 8.7% 50% | mix: MONEY BY ASSET CLASS · RED LINE: THE LIMIT Stocks 56.6% Corporate credit 3.7% Gold and commodities 15.0% Crypto 1.6% Cash 23.1%
-[09:32:09] compare: S&P 500 10.2% 15.2% -50.8% 0.57 0.84 0.20 -36.8% 33.5% $202,045 6.7% 13.7% 2% 0.00%
-[09:32:09] compare: 60/40 (S&P 500 + Treasuries 7-10y) 8.1% 9.2% -29.5% 0.64 0.97 0.27 -18.0% 24.0% $110,613 6.9% 9.2% 12% 0.03%
-[09:32:09] compare: Black-Litterman, growth 10.1% 11.0% -25.7% 0.72 1.12 0.39 -23.5% 36.1% $197,698 9.8% 10.5% 85% 0.18%
-[09:32:09] compare: Black-Litterman growth + index hedge 9.4% 10.0% -21.8% 0.72 1.12 0.43 -21.8% 36.1% $159,952 9.9% 8.9% 104% 0.21%
-[09:32:09] compare: Equal weight 9.7% 10.8% -31.2% 0.70 1.18 0.31 -18.9% 52.2% $174,614 7.7% 11.6% 24% 0.06%
-[09:32:09] compare: Black-Litterman, balanced 8.6% 9.4% -25.0% 0.68 1.03 0.34 -20.5% 29.7% $127,266 9.0% 8.2% 80% 0.17%
-[09:32:09] compare: Black-Litterman, cautious 6.5% 6.4% -16.1% 0.64 1.00 0.40 -13.4% 19.0% $69,125 7.3% 5.6% 62% 0.13%
-[09:32:09] compare: Inverse volatility 6.8% 7.4% -19.3% 0.61 0.92 0.35 -15.7% 17.6% $76,877 7.7% 6.0% 19% 0.04%
-[09:32:09] compare: Hierarchical risk parity 5.8% 6.4% -17.4% 0.55 0.82 0.33 -14.7% 14.6% $57,346 7.2% 4.5% 33% 0.07%
-[09:32:09] compare: Market weights (no views) 7.4% 10.1% -41.7% 0.53 0.75 0.18 -30.9% 28.1% $89,779 6.5% 8.2% 19% 0.04%
-[09:32:09] rebalancing first: Every month best Sharpe 8.58% 9.4% -25.0% 0.68 12.0 80% 0.17%
-[09:32:09] risk budget: SENSITIVITY TO EACH FACTOR · S&P 500 FUND BESIDE IT FACTOR (ONE MONTH) THIS MIX S&P 500 -1 · 0 · +1 S&P 500 0.60 1.00 10-year yield (per 1 pt) -0.05 -0.08 High yield spread (per 1 pt) -0.06 -0.10 Dollar index -1.16 -1.47 Oil 0.03 -0.02 Gold 0.19 0.16 Read: a 1% move in the factor moves the mix by this many percent (for the 10-year yield and the high yield spread, a 1 point rise). From five years o
-[09:32:09] hedge: S&P 500 AGAINST ITS 10-MONTH AVERAGE Above the hedged version holds no hedge now · month end Nov 2026 BETA OF THE MIX 0.60 before any hedge INVERSE S&P 500 FUND TO BUY $18,664 18.7% of $100,000, paid for by trimming every holding in proportion · beta to 0.3 Sized as (beta − target) ÷ (beta + 1), because money moved into a −1 beta fund also leaves the holdings it came from. A 1x inverse fund resets
-[09:32:09] views: WHERE THE VIEWS COME FROM Trend rule + picker 12-1 month momentum and the 10-month trend, plus the asset picker's 12-month estimates at 25% of the trust (its methods have not beaten their plain baskets since 2011), all blended with market weights RULE'S RECORD, OUT OF SAMPLE 54% of 3,894 monthly calls had the right sign · rank IC 0.09 (t 3.32) TOP THIRD MINUS BOTTOM THIRD +11.9% a year, funds the rule liked most against least, next month TRUST IN THE VIEWS TODAY 1.16 from the rule's own t-statis
-[09:32:09] ✅ no NaN / undefined on the page ([])
-[09:32:09] ✅ 10 methods tested
-[09:32:09] ✅ S&P 500 first in the comparison: S&P 500 10.2% 15.2% -50.8% 0.57 0.84 0.20 -36.8% 33.5% $202,045 6.7% 13.7% 2% 0.00%
-[09:32:09] ✅ allocation table: 10 rows
-[09:32:09] ✅ growth chart: 6 lines
-[09:32:09] ✅ each-year grid: 31 years, oldest 1996 22.4% 13.2% 10.4% 10.4% 9.3% 10.4% 
-[09:32:09] ✅ worst falls 7, weights 6 bands, rebalancing 5 rules
-[09:32:09] ✗ views tile names the picker at 25% of the trust: EXPECTED RETURN, A YEAR 7.1% blended from market weights and the views · cash pays 4.0% VOLATILITY, A YEAR 10.0% from five years of months, shrunk · S&P 500 15.5% RETURN PER UNIT OF RISK 0.31 expected return above cash ÷ volatility BETA TO THE S&P 500 0.60 limit 1.00 SINCE 1996: YEARLY RETURN 8.6% S&P 500 10.2% · tested month by month, no look-ahead WORST FALL -25.0% S&P 500 -50.8% · Sharpe 0.68 v
-[09:32:09] ✅ views 14 rows, funds 15 rows
-[09:32:11] ✅ Growth pick redraws the allocation
-[09:32:13] ✅ year-over-year view redraws the chart
-[09:32:15] ✅ a method button takes its line off
-[09:32:16] ✅ years against the S&P 500 redraw the grid
-[09:32:18] ✅ risk parity weights redraw
-[09:32:19] ✅ what made money redraws for risk parity
-[09:32:23] ✅ your limits solve in the browser: Solved. Expected return 5.8%, volatility 6.0%, beta 0.34. Shown at the top as “Your limits”.
-[09:32:24] ✅ a typed sample list gives drift and trades: 8 rows (Time to rebalance: at least one fund is more than 5 points or a quarter away from its target. Planned on the $90,000 held in the builder's funds and cash. FUND HELD TARGET DRIFT TRADE BAND SPYWatchS&P)
-[09:32:25] ✅ still no NaN / undefined after the clicks ([])
-[09:32:25] ✅ nothing off the side (0 px), no sign-in gate
-[09:32:25] ✅ no script error on the page
-── 3. a phone's width ──
-[09:32:26] ✅ phone: S&P 500 first
-[09:32:26] ✅ on a phone nothing runs off the side (0 px)
-[09:32:28] ✅ no script error on the phone
-
-→ Report written to aws/ops/reports/latest/ops_9505_portfolio_builder_102_browser_proof.md
-❌ OPS-FAIL: aws/ops/pending/ops_9505_portfolio_builder_102_browser_proof.py
+→ Report written to aws/ops/reports/latest/ops_9048_short_list_run_layer.md
