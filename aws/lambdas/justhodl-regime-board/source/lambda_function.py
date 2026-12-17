@@ -44,7 +44,7 @@ import rb_universe as U
 import rb_signals as S
 
 ENGINE = "justhodl-regime-board"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 METHOD = "1.1"          # ranking rule shown in the tables ("1.0" look-alike averages, "1.1" regime-weighted signal blend)
 BLEND_FROM = "1996-01"  # months whose look-alike reads feed the blend's record of each signal's skill
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -468,6 +468,7 @@ def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, b
             else:
                 cash = (bill or {}).get(h) or 0.0
                 e.update({"x": r4(b["exp_excess"]), "z": r4(b["z"], 3), "sd": r4(b["sd"]), "sc": r4(b["score"], 3),
+                          "rr": r4(b.get("ratio"), 3),
                           "tot": r4(b["exp_excess"] + cash), "p10": r4(b["exp_excess"] + cash - 1.2816 * b["sd"]),
                           "p90": r4(b["exp_excess"] + cash + 1.2816 * b["sd"]),
                           "hit": r4(phi(b["exp_excess"] / b["sd"]), 3) if b["sd"] > 0 else None,
@@ -792,8 +793,9 @@ def run(event=None, context=None):
             "the blend's past skill x the usual spread of results across the group x the asset's blended score. Risk = the "
             "asset's usual spread of results over the hold. Chance of beating bills and the bad case (1 in 10) come from "
             "that expected return and spread; the worst fall is the deepest drop seen after the look-alike months.",
-            "Score = expected return over bills / risk, on a yearly scale. The hold is the horizon with the best score "
-            "whose expected return beats bills; none = avoid.",
+            "Score = expected return over bills per year. Risk (spread, bad case, worst fall) is shown beside it, not inside it: "
+            "dividing by risk floated cash-like funds to the top and lost to simply holding the group in the monthly test. "
+            "The hold is the horizon with the best yearly expected return that beats bills; none = avoid.",
             "Method 1.0 (the first version, still tested beside it): each asset's own average after the %d look-alike "
             "months, pulled toward its usual result. Its test showed no reliable ranking power, so it no longer sets the "
             "tables; both records are shown." % C.K,
@@ -817,7 +819,7 @@ def run(event=None, context=None):
     feed = {"engine": ENGINE, "as_of": t, "generated_at": generated, "regime": {p["p"]: {"z": p["z"], "words": p["words"]} for p in pillars},
             "contract": "one row per asset: s symbol (FF:<code> is a Kenneth French industry), g group, hold months (null = avoid), "
                         "x expected return over bills for that hold (fraction), tot expected total return, p10 bad case (1 in 10), hit chance of "
-                        "beating bills, wdd worst fall during the hold after the look-alike months, score (return for risk, yearly scale), "
+                        "beating bills, wdd worst fall during the hold after the look-alike months, score (method 1.1: expected return over bills per year, fraction), "
                         "rec the rule's own record on this asset since 2001, edge whether the ranking in this group held up in the "
                         "monthly test since 2001 (tested: rank power t of 2 or more at a 1 to 6 month hold and its top picks beat the "
                         "group's equal weight; weak: t of 1 or more and beat the group; none: no reliable ranking power, use as context only)",

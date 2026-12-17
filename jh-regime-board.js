@@ -15,7 +15,7 @@
   else root.JHRegimeBoard = api;
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
-  var VERSION = '1.1.1';
+  var VERSION = '1.1.2';
   var PX = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var GROUPS = [['assets', 'Asset classes'], ['sectors', 'US sectors'], ['industries', 'US industries since 1926'], ['etfs', 'Largest ETFs'], ['stocks', 'S&P 500 stocks']];
   var HZ = [['best', 'Best hold'], ['1', '1 month'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']];
@@ -197,7 +197,7 @@
     function blendOn() { return D && D.method_used === '1.1'; }
     function colName(c) {
       if (!blendOn()) return c[1];
-      return { tot: 'Expected total', p10: 'Bad case (1 in 10)', p90: 'Good case (1 in 10)', dd: 'Average fall after look-alikes', wdd: 'Worst fall after look-alikes', nn: 'Look-alikes said (over bills)' }[c[0]] || c[1];
+      return { tot: 'Expected total', p10: 'Bad case (1 in 10)', p90: 'Good case (1 in 10)', dd: 'Average fall after look-alikes', wdd: 'Worst fall after look-alikes', nn: 'Look-alikes said (over bills)', score: 'Score (over bills a year)' }[c[0]] || c[1];
     }
     function val(row, key) {
       var pr = pickRead(row, S.hz), r = pr ? pr.r : {};
@@ -229,7 +229,7 @@
           '<td class="' + cls(r.x) + '">' + spct(r.x) + '</td><td class="' + cls(pr && annual(r.x, pr.h)) + '">' + spct(pr ? annual(r.x, pr.h) : null) + '</td>' +
           '<td class="' + cls(r.tot) + '">' + spct(r.tot) + '</td><td class="' + cls(r.p10) + '">' + spct(r.p10) + '</td><td class="' + cls(r.p90) + '">' + spct(r.p90) + '</td>' +
           '<td>' + pct(r.hit, 0) + '</td><td class="ps-bad">' + pct(r.dd) + '</td><td class="ps-bad">' + pct(r.wdd) + '</td>' +
-          '<td>' + num(S.hz === 'best' ? row.score : r.sc, 2) + '</td><td class="ps-dim">' + (blendOn() ? spct(r.la) : (r.n || '–')) + '</td><td>' + rec + '</td></tr>';
+          '<td>' + (blendOn() ? spct(S.hz === 'best' ? row.score : r.sc) : num(S.hz === 'best' ? row.score : r.sc, 2)) + '</td><td class="ps-dim">' + (blendOn() ? spct(r.la) : (r.n || '–')) + '</td><td>' + rec + '</td></tr>';
       });
       $('rb-table').innerHTML = h + '</tbody></table>';
       var ed = (D.edge || {})[S.g], eb = $('rb-edge');
@@ -238,7 +238,7 @@
       var t = D.test[S.g];
       $('rb-table-note').innerHTML = (blendOn() ?
         'Expected over bills: the group\'s average in look-alike months plus what the signal blend adds for this asset (its past skill x the usual spread across the group x the asset\'s blended score). ' +
-        'Bad and good case: 1 in 10 either way given that expected return and the asset\'s usual spread over the hold. Falls: the deepest drops after the look-alike months. Score: expected over bills / the asset\'s usual spread, on a yearly scale. ' +
+        'Bad and good case: 1 in 10 either way given that expected return and the asset\'s usual spread over the hold. Falls: the deepest drops after the look-alike months. Score: expected over bills per year, the order of the table; risk sits beside it rather than inside it, because dividing by risk floated cash-like funds to the top and lost to the group in the monthly test. ' +
         'Hold: the horizon with the best score whose expected return beats bills. "Look-alikes said": the first method\'s read (the asset\'s own average after the look-alikes), shown for comparison.' :
         'Expected over bills: what the asset made over Treasury bills after the ' + D.settings.analogs + ' look-alike months, pulled toward its usual result so one lucky stretch cannot dominate. ' +
         'Bad and good case: the 1-in-10 worst and best total returns in those months. Falls are the deepest drop from a high while held. Score: expected return over bills divided by how widely outcomes spread, on a yearly scale. ' +

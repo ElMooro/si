@@ -18,7 +18,7 @@ read but uses it where it is strong, choosing WHICH well-known price signals to 
 
   Expected return over bills for an asset = the group's regime-conditional average + the blend's past skill (IC)
   x the usual spread of results across the group x the asset's blended score. Risk = the asset's usual spread of
-  h-month results; score = expected / risk on a yearly scale (biggest gains for the smallest risk).
+  h-month results; score = expected return over bills per year (1.1.2); risk is shown beside it, not divided into it.
 """
 from __future__ import annotations
 
@@ -237,13 +237,15 @@ class Blend:
 
 
 def rows_from(rd):
-    """B.read(...) -> rows in read_month's shape: {sym: {"score", "best", "reads": {h: {...}}}}. The hold is the
-    horizon with the best yearly score whose expected return beats bills; none = avoid."""
+    """B.read(...) -> rows in read_month's shape: {sym: {"score", "best", "reads": {h: {...}}}}.
+    Score = expected return over bills per year (1.1.2). Dividing by risk (1.1.0-1.1.1) floated cash-like funds to the
+    top and lost to the group in the live test, so risk is shown beside the score ("ratio", "sd") and not inside it.
+    The hold is the horizon with the best yearly expected return that beats bills; none = avoid."""
     out = {}
     for h, x in rd.items():
         for s, (z, exp, sd, sc) in x["rows"].items():
             r = out.setdefault(s, {"reads": {}})
-            r["reads"][h] = {"h": h, "z": z, "exp_excess": exp, "sd": sd, "score": sc}
+            r["reads"][h] = {"h": h, "z": z, "exp_excess": exp, "sd": sd, "ratio": sc, "score": exp * 12.0 / h}
     for s, r in out.items():
         ok = [v for v in r["reads"].values() if v["exp_excess"] > 0]
         best = max(ok, key=lambda v: (v["score"], -v["h"])) if ok else None

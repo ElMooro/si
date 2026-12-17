@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""ops 9805 - regime board 1.1.1 in a real browser: the per-group edge banner, both ranking rules side by side, the blend's weights.
+"""ops 9805 - regime board 1.1.2 in a real browser: the per-group edge banner, both ranking rules side by side, the blend's weights.
 
 Khalid, 2026-12-17 05:34 UTC: "in current interest rates what would be best assets, best stocks best etfs to hold and how
 much should you expect from them ... ranks by risk and how much to expect from that position and how long it expect you
 to hold it for. It shoudl run against history before presenting it".
 
-  1. reads the live documents (data/regime-board.json, picks.json): version 1.1.1, method 1.1, an edge for every group
-  2. waits for the site to serve page 1.1.1, then desktop: every tab has S&P 500 first, its edge banner, and the
+  1. reads the live documents (data/regime-board.json, picks.json): version 1.1.2, method 1.1, an edge for every group
+  2. waits for the site to serve page 1.1.2, then desktop: every tab has S&P 500 first, its edge banner, and the
      comparison and weights panels; no script error, no NaN
   3. a phone's width: nothing off the side
 
@@ -71,7 +71,7 @@ def main():
                 fails.append(text)
             return ok
 
-        r.heading("ops 9805 - regime board 1.1.1 in a real browser")
+        r.heading("ops 9805 - regime board 1.1.2 in a real browser")
         r.section("1. the live documents")
 
         def gj(key):
@@ -85,7 +85,11 @@ def main():
         d = gj("data/regime-board.json")
         f = gj("data/regime-board/picks.json")
         r.log("engine %s, generated %s, as of %s, coverage %s, method %s" % (d.get("version"), d.get("generated_at"), d.get("as_of"), d.get("coverage"), d.get("method_used")))
-        check(d.get("version") == "1.1.1" and d.get("method_used") == "1.1", "engine 1.1.1 with the blend in use")
+        if not check(d.get("version") == "1.1.2" and d.get("method_used") == "1.1", "engine 1.1.2 with the blend in use"):
+            sys.exit(1)
+        cashy = {"SGOV", "BIL", "BILS", "USFR", "TFLO", "JPST", "MINT", "SHV", "ICSH", "GBIL", "FLOT", "NEAR", "PULS"}
+        etf_top = [x["s"] for x in d["tables"].get("etfs", []) if not (x.get("bench") or x["s"] == "SPY")][:5]
+        check(len([s_ for s_ in etf_top if s_ in cashy]) <= 1, "ETF top 5 is not cash-like funds: %s" % etf_top)
         edge = d.get("edge") or {}
         for g in ("assets", "sectors", "industries", "etfs", "stocks"):
             check(g in edge, "edge for %s: %s" % (g, json.dumps(edge.get(g))))
@@ -100,13 +104,13 @@ def main():
         page_ok = False
         for _ in range(80):
             try:
-                if "rb-edge" in fetch(BASE + "/regime-board.html?t=%d" % (time.time() * 1000)) and "VERSION = '1.1.1'" in fetch(BASE + "/jh-regime-board.js?t=%d" % (time.time() * 1000)):
+                if "rb-edge" in fetch(BASE + "/regime-board.html?t=%d" % (time.time() * 1000)) and "VERSION = '1.1.2'" in fetch(BASE + "/jh-regime-board.js?t=%d" % (time.time() * 1000)):
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
                 pass
             time.sleep(15)
-        if not check(page_ok, "the site serves page 1.1.1"):
+        if not check(page_ok, "the site serves page 1.1.2"):
             sys.exit(1)
         A = load("ops_6846")
         ref = (re.search(r"https://([a-z0-9]+)\.supabase\.co", fetch(BASE + "/auth-config.js?t=%d" % (time.time() * 1000))) or [None, "none"])[1]
@@ -195,7 +199,7 @@ def main():
         r.kv(problems=len(fails), screenshots=len(shots))
         if fails:
             sys.exit(1)
-        r.ok("regime board 1.1.1 works on the live site: %s/regime-board.html" % BASE)
+        r.ok("regime board 1.1.2 works on the live site: %s/regime-board.html" % BASE)
 
 
 if __name__ == "__main__":
