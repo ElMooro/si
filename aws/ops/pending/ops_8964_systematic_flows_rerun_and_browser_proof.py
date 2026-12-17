@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 8963 - justhodl-systematic-flows 1.1.0 run, then the live page in a real browser (desktop and a phone's width).
+"""ops 8964 - justhodl-systematic-flows 1.1.0 run, then the live page in a real browser (desktop and a phone's width).
 
 Khalid, 2026-12-17: "I like these build all of them" (items 2, 3 and 5 here: CTA trend positioning with trigger levels,
 vol-control and risk-parity exposure with forced selling if volatility jumps, and a systematic flow calendar with dollar
@@ -24,7 +24,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-NAME = "ops_8963_systematic_flows_rerun_and_browser_proof"
+NAME = "ops_8964_systematic_flows_rerun_and_browser_proof"
 BUCKET = "justhodl-dashboard-live"
 FN = "justhodl-systematic-flows"
 DOC = "data/systematic-flows.json"
@@ -37,7 +37,7 @@ LOOK = """() => { const t = id => { const e = document.getElementById(id); retur
   return { ready: h && h.getAttribute('data-sf-ready'), status: t('sf-status'), lead: (t('sf-lead') || '').slice(0, 1500),
     board: n('#sf-board tr[data-mk]'), board0: (document.querySelector('#sf-board tr[data-mk]') || {getAttribute: () => null}).getAttribute('data-mk'),
     boardRow0: (rows('#sf-board tr[data-mk]')[0] || ''), classes: (t('sf-classes') || '').slice(0, 600), ladder: n('#sf-ladder tbody tr'),
-    hm: n('#sf-hm tbody tr'), hmText: (t('sf-hm') || '').slice(0, 300), hm0: (rows('#sf-hm tbody tr')[0] || '').slice(0, 60),
+    hm: n('#sf-hm tbody tr'), hmText: (() => { const e = document.querySelector('#sf-hm tbody'); if (!e) return ''; const h = e.innerHTML; let k = 0; for (let i = 0; i < h.length; i++) k = (k * 31 + h.charCodeAt(i)) | 0; return h.length + ':' + k; })(), hm0: (rows('#sf-hm tbody tr')[0] || '').slice(0, 60),
     grid: n('#sf-grid tbody tr'), gridLast: (rows('#sf-grid tbody tr').slice(-1)[0] || '').slice(0, 80), grid0: (rows('#sf-grid tbody tr')[0] || '').slice(0, 120),
     charts: n('#sf-host svg.ct-svg'), chartN: (document.querySelector('#sf-ch-cta svg') || {getAttribute: () => null}).getAttribute('data-n'),
     vc: (t('sf-vc-tiles') || '').slice(0, 500), vcRows: n('#sf-vc tbody tr'), rp: (t('sf-rp') || '').slice(0, 500), rpRows: n('#sf-rp tbody tr'),
@@ -75,7 +75,7 @@ def main():
                 fails.append(text)
             return ok
 
-        r.heading("ops 8963 - systematic flows 1.1.0: live run and the page in a real browser")
+        r.heading("ops 8964 - systematic flows 1.1.0: live run and the page in a real browser")
         r.section("1. the engine")
         ready = False
         while time.time() - T0 < 100 * 60:
@@ -167,7 +167,7 @@ def main():
             try:
                 html = fetch(BASE + "/systematic-flows.html?t=%d" % (time.time() * 1000))
                 js = fetch(BASE + "/jh-systematic-flows.js?t=%d" % (time.time() * 1000))
-                if 'id="sf-board"' in html and "srcSay" in js:
+                if 'id="sf-board"' in html and "newest weeks in view" in js and "#sf-rp-check" in html:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001

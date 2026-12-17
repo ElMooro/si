@@ -372,6 +372,7 @@
       seg($("sf-hm-cls"), "Show", CLS, hmCls, "hc");
       seg($("sf-hm-mode"), "View", [["level", "Position"], ["yoy", "Change on a year"]], hmMode, "hm");
       $("sf-hm").innerHTML = nowStripHtml(D, H, hmCls, hmMode);
+      $("sf-hm").scrollLeft = $("sf-hm").scrollWidth;      // newest weeks in view
       seg($("sf-grid-pick"), "Market", ((D.cta || {}).markets || []).map(function (m) { return [m.id, m.name]; }).concat(CLS.slice(1).map(function (c) { return ["cls:" + c[0], c[1] + " (all)"]; })), gridId, "gm");
       seg($("sf-grid-mode"), "View", [["level", "Position"], ["yoy", "Change on a year"]], gridMode, "gv");
       $("sf-grid").innerHTML = H ? yearsGridHtml(D, H, gridId, gridMode) : "<p class='ct-fine'>Reading the history…</p>";
