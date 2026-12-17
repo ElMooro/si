@@ -1,28 +1,37 @@
-executing-against: acaef44780dbac1638cbfd2bcdda8027f1b0d91e
-[21:12:30] function last modified 2026-12-17T20:40:04.000+0000, code size 1407506
-[21:12:30] reserved concurrency: None
-[21:12:31] log lines in the last hour: 5
-[21:12:31]   INIT_START Runtime Version: python:3.12.mainlinev2.v88	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:c559a5e0257dabe85f1b7074e33b24bd98079da6b7f49a199748340fcba88509
-[21:12:31]   START RequestId: ead3b8cd-f455-4371-b7a2-61f445c5abd1 Version: $LATEST
-[21:12:31]   {"ok": true, "dry_run": false, "as_of": "2026-12-16", "funds": 6016, "stocks": 6873, "sources": {"funds": {"copy": 3419, "etfg": 1274, "issuer": 1254, "fmp": 69}, "aum_usd": {"copy": 2914942743297, "issuer": 7450421671841, "fmp": 7682900599}, "holdings": {"FMP holdings file": 3989, "none": 133, "Dir
-[21:12:31]   END RequestId: ead3b8cd-f455-4371-b7a2-61f445c5abd1
-[21:12:31]   REPORT RequestId: ead3b8cd-f455-4371-b7a2-61f445c5abd1	Duration: 157002.75 ms	Billed Duration: 157343 ms	Memory Size: 3008 MB	Max Memory Used: 2755 MB	Init Duration: 339.37 ms	
-XRAY TraceId: 1-6b244896-00ffb01d61b0577e561a7ffe	SegmentId: 0fba65843d9497d3	Sampled: true
-[21:15:41] run took 190s, function error None
-[21:15:41] result keys: ['as_of', 'bytes_changed', 'documents', 'documents_changed', 'dry_run', 'funds', 'notes', 'ok', 'seconds', 'sources', 'stocks', 'totals']
-[21:15:41] ok: true
-[21:15:41] funds: 6016
-[21:15:41] stocks: 6873
-[21:15:46] SPY generated 2026-12-17T21:12:31+00:00: w5 -13339468346 w20 -21528146801 w60 -82943843 w126 6678347074 w252 -11157999533
-[21:15:47] IVV generated 2026-12-17T21:12:31+00:00: w5 -10129547131 w20 -22522586679 w60 7894505950 w126 20016671724 w252 95563703141
-[21:15:47] VOO generated 2026-12-17T21:12:31+00:00: w5 17182615195 w20 51278894228 w60 None w126 None w252 None
-[21:15:47] GLD generated 2026-12-17T21:12:31+00:00: w5 -673317704 w20 -2349687917 w60 -3220000629 w126 3061884239 w252 -2393486643
-[21:15:47] IBIT generated 2026-12-17T21:12:31+00:00: w5 -263468429 w20 -4528965422 w60 -4741298324 w126 -2387301412 w252 -2827884229
-[21:15:47] QQQ generated 2026-12-17T21:12:31+00:00: w5 -657331360 w20 1595904831 w60 22513627636 w126 19450723625 w252 29208581052
-[21:15:48] TLT generated 2026-12-17T21:12:31+00:00: w5 1243292843 w20 3636122364 w60 5502272266 w126 12516771004 w252 6559944728
-[21:15:48] AAPL stock: ['1d', '1w', '1m', '1q', '6m', '1y'] [898585011, -282590237, -295616629, 9614588812, 12358071524, 23120537311]
-[21:15:48] NVDA stock: ['1d', '1w', '1m', '1q', '6m', '1y'] [615524360, 304482116, 251654171, 6550111679, 7848464811, 15289382760]
-[21:15:48] MSFT stock: ['1d', '1w', '1m', '1q', '6m', '1y'] [633552297, -93438255, -82647434, 6427106422, 8095204095, 15613727889]
-[21:15:48] ✅ engine run recorded
+executing-against: a57a15505bcc601af5b3d94bde8340da859196c2
+── 1. site deploy ──
+[21:25:54] my-heatmap 1.1.0 live after 8 checks
+[21:25:54] installing playwright
+── 2. desktop 1440x900 ──
+[21:26:16] ready True flows True: {"n": 55, "h1": 0, "h1text": "", "pens": 54, "legend": "Institutions: \u25b2 adding \u25bc dumping \u2022 steady", "status": "54 picks + S&P 500 \u00b7 strongest 1M first \u00b7 read 9:26 PM", "lastBottom": 1184, "vh": 900, "sw": 1440}
+[21:26:16]   tile {"s": "^GSPC", "v": "-1.961", "box": [8, 158, 156, 144], "pen": false, "fl": ["dumping:\u25bc\u2212$11B", "dumping:\u25bc\u2212$33B", "adding:\u25b2+$34B", "adding:\u25b2+$72B", "adding:\u25b2+$166B"], "text": "S&P 500 \u2605 Index \u00b7 always first 7196.60 +3.2% 1W +2.1% \u25bc\u2212$11B 1M \u22122.0% \u25bc\u2212$33B 1Q \u22125.8% \u25b2+$34B 6M \u22123.0% \u25b2+$72B 1Y +7.1% \u25b2+$166B"}
+[21:26:16]   tile {"s": "PLTR", "v": "24.425", "box": [167, 158, 156, 144], "pen": true, "fl": ["steady:\u2022\u2212$19M", "adding:\u25b2+$75M", "adding:\u25b2+$9.8B", "adding:\u25b2+$1.3B", "adding:\u25b2+$3.3B"], "text": "PLTR #1 \u270e Palantir Technologies Inc 194.80 +6.5% 1W +7.7% \u2022\u2212$19M 1M +24.4% \u25b2+$75M 1Q +10.5% \u25b2+$9.8B 6M +49.1% \u25b2+$1.3B 1Y +9.9% \u25b2+$3.3B"}
+[21:26:16]   tile {"s": "AVGO", "v": "13.891", "box": [325, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$358M", "adding:\u25b2+$604M", "steady:\u2022+$685M", "adding:\u25b2+$4.8B", "adding:\u25b2+$11B"], "text": "AVGO #2 \u270e Broadcom Inc 389.05 +7.9% 1W +20.6% \u25b2+$358M 1M +13.9% \u25b2+$604M 1Q +12.0% \u2022+$685M 6M \u22121.0% \u25b2+$4.8B 1Y +19.3% \u25b2+$11B"}
+[21:26:16]   tile {"s": "META", "v": "13.723", "box": [484, 158, 156, 144], "pen": true, "fl": ["steady:\u2022\u2212$6.4M", "dumping:\u25bc\u2212$128M", "adding:\u25b2+$25B", "adding:\u25b2+$4.4B", "adding:\u25b2+$6.9B"], "text": "META #3 \u270e Meta Platforms Inc 703.80 +3.8% 1W +8.4% \u2022\u2212$6.4M 1M +13.7% \u25bc\u2212$128M 1Q +3.1% \u25b2+$25B 6M +24.0% \u25b2+$4.4B 1Y +8.4% \u25b2+$6.9B"}
+[21:26:16]   tile {"s": "XLC", "v": "5.567", "box": [642, 158, 156, 144], "pen": true, "fl": ["dumping:\u25bc\u2212$276M", "dumping:\u25bc\u2212$230M", "dumping:\u25bc\u2212$161M", "dumping:\u25bc\u2212$1.0B", "dumping:\u25bc\u2212$3.0B"], "text": "XLC #4 \u270e Communication 111.12 +2.1% 1W +1.5% \u25bc\u2212$276M 1M +5.6% \u25bc\u2212$230M 1Q \u22121.1% \u25bc\u2212$161M 6M +1.8% \u25bc\u2212$1.0B 1Y \u22124.0% \u25bc\u2212$3.0B"}
+[21:26:16]   tile {"s": "ORCL", "v": "4.417", "box": [801, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$26M", "dumping:\u25bc\u2212$31M", "adding:\u25b2+$8.7B", "adding:\u25b2+$124M", "adding:\u25b2+$1.1B"], "text": "ORCL #5 \u270e Oracle Corp 120.08 +9.3% 1W +24.1% \u25b2+$26M 1M +4.4% \u25bc\u2212$31M 1Q \u221220.3% \u25b2+$8.7B 6M \u221234.6% \u25b2+$124M 1Y \u221232.7% \u25b2+$1.1B"}
+[21:26:16]   tile {"s": "INDA", "v": "2.139", "box": [959, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$172M", "adding:\u25b2+$642M", "adding:\u25b2+$982M", "adding:\u25b2+$396M", "dumping:\u25bc\u2212$1.4B"], "text": "INDA #6 \u270e 53.01 +0.4% 1W +1.1% \u25b2+$172M 1M +2.1% \u25b2+$642M 1Q +10.4% \u25b2+$982M 6M +8.1% \u25b2+$396M 1Y +0.1% \u25bc\u2212$1.4B"}
+[21:26:16]   tile {"s": "SMH", "v": "1.778", "box": [1118, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$2.0B", "na:no data", "na:no data", "na:no data", "na:no data"], "text": "SMH #7 \u270e Semiconductors 468.28 +8.3% 1W +13.3% \u25b2+$2.0B 1M +1.8% no data 1Q \u221216.5% no data 6M \u221225.0% no data 1Y +38.0% no data"}
+[21:26:16]   tile {"s": "V", "v": "1.648", "box": [1276, 158, 156, 144], "pen": true, "fl": ["steady:\u2022\u2212$25M", "dumping:\u25bc\u2212$80M", "adding:\u25b2+$4.6B", "adding:\u25b2+$1.5B", "adding:\u25b2+$2.5B"], "text": "V #8 \u270e Visa Inc 423.64 +1.1% 1W \u22121.6% \u2022\u2212$25M 1M +1.6% \u25bc\u2212$80M 1Q +14.5% \u25b2+$4.6B 6M +28.2% \u25b2+$1.5B 1Y +23.0% \u25b2+$2.5B"}
+[21:26:16]   tile {"s": "QQQ", "v": "1.595", "box": [8, 305, 156, 144], "pen": true, "fl": ["dumping:\u25bc\u2212$657M", "adding:\u25b2+$1.6B", "adding:\u25b2+$23B", "adding:\u25b2+$19B", "adding:\u25b2+$29B"], "text": "QQQ #9 \u270e Nasdaq 100 fund 667.43 +4.5% 1W +5.5% \u25bc\u2212$657M 1M +1.6% \u25b2+$1.6B 1Q \u22126.9% \u25b2+$23B 6M \u22127.6% \u25b2+$19B 1Y +11.2% \u25b2+$29B"}
+[21:26:16]   tile {"s": "XLK", "v": "1.360", "box": [167, 305, 156, 144], "pen": true, "fl": ["dumping:\u25bc\u2212$540M", "adding:\u25b2+$1.7B", "adding:\u25b2+$5.9B", "dumping:\u25bc\u2212$3.9B", "adding:\u25b2+$5.9B"], "text": "XLK #10 \u270e Technology 165.48 +5.7% 1W +7.3% \u25bc\u2212$540M 1M +1.4% \u25b2+$1.7B 1Q \u221212.0% \u25b2+$5.9B 6M \u221210.9% \u25bc\u2212$3.9B 1Y +18.7% \u25b2+$5.9B"}
+[21:26:16]   tile {"s": "NFLX", "v": "1.340", "box": [325, 305, 156, 144], "pen": true, "fl": ["adding:\u25b2+$24M", "adding:\u25b2+$44M", "dumping:\u25bc\u2212$6.4B", "adding:\u25b2+$955M", "adding:\u25b2+$1.6B"], "text": "NFLX #11 \u270e Netflix Inc 60.48 \u22122.3% 1W +0.8% \u25b2+$24M 1M +1.3% \u25b2+$44M 1Q \u221219.7% \u25bc\u2212$6.4B 6M \u221221.4% \u25b2+$955M 1Y \u221236.2% \u25b2+$1.6B"}
+[21:26:16] tiles with all five flow figures: 47 ['^GSPC', 'PLTR', 'AVGO', 'META', 'XLC', 'ORCL', 'INDA', 'V', 'QQQ', 'XLK', 'NFLX', 'TLT', 'IEF', 'AMD', 'LQD', 'AMZN', 'MA', 'GOOGL', 'EWJ', 'HYG']
+[21:26:16] tiles with at least one flow figure: 54 of 55
+[21:26:16] flow cell tooltip: 1 week: institutions dumping, net −$11B (-0.66% of what they hold) · the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions
+── 3. pen swap ──
+[21:26:16] swapping PLTR
+[21:26:17] swap box: block 340
+[21:26:22] suggestions: ['SNOW Snowflake Inc cs', 'ISNR Snow Rothschild Acquisition Corp cs']
+[21:26:31] after swap: SNOW in True, PLTR gone True, count 54 -> 54
+[21:26:33] desktop page errors: []
+── 4. phone 390x844 ──
+[21:26:40] phone: 55 tiles, 3 per row, widths [126], scroll width 390, h1 0
+[21:26:40]   tile {"s": "^GSPC", "v": "-1.961", "box": [4, 382, 126, 135], "pen": false, "fl": ["dumping:\u25bc\u2212$11B", "dumping:\u25bc\u2212$33B", "adding:\u25b2+$34B", "adding:\u25b2+$72B", "adding:\u25b2+$166B"], "text": "S&P 500 \u2605 Index \u00b7 always first 7196.60 +3.2% 1W +2.1% \u25bc\u2212$11B 1M \u22122.0% \u25bc\u2212$33B 1Q \u22125.8% \u25b2+$34B 6M \u22123.0% \u25b2+$72B 1Y +7.1% \u25b2+$166B"}
+[21:26:40]   tile {"s": "PLTR", "v": "24.425", "box": [132, 382, 126, 135], "pen": true, "fl": ["steady:\u2022\u2212$19M", "adding:\u25b2+$75M", "adding:\u25b2+$9.8B", "adding:\u25b2+$1.3B", "adding:\u25b2+$3.3B"], "text": "PLTR #1 \u270e Palantir Technologies Inc 194.80 +6.5% 1W +7.7% \u2022\u2212$19M 1M +24.4% \u25b2+$75M 1Q +10.5% \u25b2+$9.8B 6M +49.1% \u25b2+$1.3B 1Y +9.9% \u25b2+$3.3B"}
+[21:26:40]   tile {"s": "AVGO", "v": "13.891", "box": [260, 382, 126, 135], "pen": true, "fl": ["adding:\u25b2+$358M", "adding:\u25b2+$604M", "steady:\u2022+$685M", "adding:\u25b2+$4.8B", "adding:\u25b2+$11B"], "text": "AVGO #2 \u270e Broadcom Inc 389.05 +7.9% 1W +20.6% \u25b2+$358M 1M +13.9% \u25b2+$604M 1Q +12.0% \u2022+$685M 6M \u22121.0% \u25b2+$4.8B 1Y +19.3% \u25b2+$11B"}
+[21:26:40] phone page errors: []
+[21:26:40] problems: []
+[21:26:40] ✅ proof recorded, 0 problems
 
-→ Report written to aws/ops/reports/latest/ops_10043_etf_universe_windows_run.md
+→ Report written to aws/ops/reports/latest/ops_10044_my_heatmap_flows_recheck.md
