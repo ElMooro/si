@@ -14,6 +14,7 @@ const DOCS = {
 const EIGHTK_DOC = 'data/8k-by-ticker.json';
 const ASSETS_DOC = 'data/smart-money-footprints/assets.json';
 const NEWS_DOC = 'data/finviz-news.json';
+const RR_DOC = 'data/risk-reward.json';
 const CACHE_MS = 15 * 60 * 1000;
 const SMFP = '/smart-money-footprints.html';
 
@@ -338,11 +339,41 @@ function buildMarketBrief(sym, m, assets) {
   return { symbol: sym, kind: 'market', name: str(m.name), sector: CLASS_NAME[m.cls] || sentence(str(m.cls)), rows, asOf: str(assets && assets.as_of) };
 }
 
+// Risk versus reward: the meter's standard plan for this symbol from the board (one document for every symbol).
+function rrBoardRow(doc, t) {
+  if (!doc || !Array.isArray(doc.columns) || !Array.isArray(doc.rows)) return null;
+  const want = [t, t.replace('-', '.'), t.replace('.', '-')];
+  const i = doc.columns.indexOf('s');
+  const r = doc.rows.find(x => want.indexOf(x[i]) >= 0);
+  if (!r) return null;
+  const o = {};
+  doc.columns.forEach((c, k) => { o[c] = r[k]; });
+  return o;
+}
+function rrRow(row, t) {
+  if (!row) return null;
+  const pc = (v, d = 0) => (num(v) == null ? '' : `${(v * 100).toFixed(d)}%`);
+  const sp = (v) => (num(v) == null ? '' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%`);
+  const tg = num(row.mtg), st = num(row.mst), ev = num(row.mev);
+  if (tg == null && st == null && num(row.sh1) == null) return null;
+  const tone = ev == null ? '' : ev >= 0.1 ? 'good' : ev < 0 ? 'bad' : 'warn';
+  const value = tg != null && st != null ? `Target first ${pc(tg)}, stop first ${pc(st)}` : (num(row.sh1) != null ? `Sharpe ${row.sh1.toFixed(2)}` : '');
+  const sub = [num(row.pdn) != null && num(row.pup) != null ? `stop ${sp(-Math.abs(row.pdn))}, target ${sp(row.pup)} in 3 months` : '',
+    ev != null ? `${ev > 0 ? '+' : ''}${ev.toFixed(2)}R expected` : '',
+    num(row.sh1) != null ? `Sharpe 1y ${row.sh1.toFixed(2)}` : '',
+    num(row.dn5) != null ? `down capture 5y ${pc(row.dn5)}` : ''].filter(Boolean).join(' · ');
+  return {
+    id: 'riskreward', title: 'Risk vs reward', tone, value, sub,
+    tip: 'Plan: stop one 3-month volatility move down, target two up (2 to 1). Odds from a Monte Carlo of its own days since 1996.',
+    href: `/risk-reward.html#t=${encodeURIComponent(row.s || t)}`, asOf: str(row.d),
+  };
+}
+
 function buildBrief(t, docs, cal, now) {
   const isEtf = !!(docs.smart && docs.smart.kind === 'etf');
   const rows = isEtf
-    ? [smartRow(docs.smart, t), fundFlowRow(docs.smart, t), memberRow(marketOfEtf(docs.assets, t)), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t)]
-    : [smartRow(docs.smart, t), tapeRow(docs.smart, t), insiderRow(docs.insiders, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t), congressRow(docs.smart, t), eightKRow(docs.eightk, t), earningsRow(cal, t, now)];
+    ? [smartRow(docs.smart, t), rrRow(rrBoardRow(docs.rr, t), t), fundFlowRow(docs.smart, t), memberRow(marketOfEtf(docs.assets, t)), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t)]
+    : [smartRow(docs.smart, t), rrRow(rrBoardRow(docs.rr, t), t), tapeRow(docs.smart, t), insiderRow(docs.insiders, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t), congressRow(docs.smart, t), eightKRow(docs.eightk, t), earningsRow(cal, t, now)];
   const src = docs.smart || docs.inst || docs.funds || {};
   const name = str(src.n || src.name) || (docs.funds && docs.funds.summary && str(docs.funds.summary.n)) || '';
   let sector = str(src.ind || src.industry || src.sec || src.sector);
@@ -364,6 +395,7 @@ class SymbolBrief {
     this.assets = null;       // { at, doc } the market list, shared by every symbol
     this.newsDoc = null;      // { at, doc } the news engine's lists, shared by every symbol
     this.eightkDoc = null;    // { at, doc } the week's 8-K filings by ticker, shared by every symbol
+    this.rrDoc = null;        // { at, doc } the risk versus reward board, shared by every symbol
     this.current = null;      // the brief shown
     this.want = '';
   }
@@ -386,6 +418,12 @@ class SymbolBrief {
     if (doc || !this.eightkDoc) this.eightkDoc = { at: this.now(), doc };
     return this.eightkDoc.doc;
   }
+  async rrList(force) {
+    if (!force && this.rrDoc && this.now() - this.rrDoc.at < CACHE_MS) return this.rrDoc.doc;
+    const doc = await this.fetchDoc(RR_DOC);
+    if (doc || !this.rrDoc) this.rrDoc = { at: this.now(), doc };
+    return this.rrDoc.doc;
+  }
   set(b) { this.current = b; this.onChange(b); return b; }
   async show(sym) {
     const raw = String(sym || '').trim().toUpperCase();
@@ -407,6 +445,7 @@ class SymbolBrief {
       await Promise.all(Object.keys(DOCS).map(async k => { docs[k] = await this.fetchDoc(DOCS[k](t)); }));
       if (docs.smart && docs.smart.kind === 'etf') docs.assets = await this.marketList();
       docs.news = await this.newsList();
+      docs.rr = await this.rrList();
       if (!(docs.smart && docs.smart.kind === 'etf')) docs.eightk = await this.eightkList();
       hit = { at: this.now(), docs };
       this.cache.set(t, hit);
@@ -430,8 +469,9 @@ class SymbolBrief {
     this.assets = null;
     this.newsDoc = null;
     this.eightkDoc = null;
+    this.rrDoc = null;
     return this.show(sym);
   }
 }
 
-module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, insiderRow, eightKRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, headlinesFor, DOCS, ASSETS_DOC, NEWS_DOC, EIGHTK_DOC };
+module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, insiderRow, eightKRow, rrRow, rrBoardRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, headlinesFor, DOCS, ASSETS_DOC, NEWS_DOC, EIGHTK_DOC, RR_DOC };

@@ -93,11 +93,12 @@ test('the brief fetches once per symbol, follows the newest symbol and rebuilds 
   const sb = new B.SymbolBrief({ fetchDoc: async (p) => { asked.push(p); await new Promise(r => setTimeout(r, 5)); return docs[p] || null; }, calendar: () => cal, onChange: (b) => shown.push(b), now: () => NOW });
   const b = await sb.show('NVDA');
   assert.strictEqual(b.rows.length, 6);
-  assert.deepStrictEqual(asked.filter(p => p !== B.NEWS_DOC && p !== B.EIGHTK_DOC).length, 4);
+  assert.deepStrictEqual(asked.filter(p => p !== B.NEWS_DOC && p !== B.EIGHTK_DOC && p !== B.RR_DOC).length, 4);
+  assert.strictEqual(asked.filter(p => p === B.RR_DOC).length, 1, 'risk versus reward board read once');
   assert.strictEqual(asked.filter(p => p === B.NEWS_DOC).length, 1, 'news list read once');
   assert.strictEqual(asked.filter(p => p === B.EIGHTK_DOC).length, 1, '8-K list read once');
   await sb.show('NVDA');
-  assert.strictEqual(asked.length, 6, 'cached');
+  assert.strictEqual(asked.length, 7, 'cached');
   // The user moves on before the first symbol has loaded: only the newest one is shown.
   const p1 = sb.show('AAPL'), p2 = sb.show('MU');
   assert.strictEqual(await p1, null);
@@ -228,4 +229,19 @@ test('insider and 8-K rows read the insider history and the week of 8-Ks', () =>
   assert.ok(ek && ek.value === '1 filing' && /5\.02 Officer change/.test(ek.sub) && ek.tone === 'warn', JSON.stringify(ek));
   assert.strictEqual(B.insiderRow({ last_12_months: { buy_usd: 0, sell_usd: 0 } }, 'X'), null);
   assert.strictEqual(B.eightKRow({ by_ticker: {} }, 'X'), null);
+});
+
+test('risk versus reward row from the meter board', () => {
+  const doc = { columns: ['s', 'd', 'pdn', 'pup', 'mtg', 'mst', 'mev', 'sh1', 'dn5'], rows: [['SPY', '2026-12-16', 0.06, 0.12, 0.41, 0.38, 0.12, 1.1, 1], ['BRK.B', '2026-12-16', 0.05, 0.1, 0.3, 0.5, -0.2, 0.4, 0.7]] };
+  const r = B.rrRow(B.rrBoardRow(doc, 'SPY'), 'SPY');
+  assert.strictEqual(r.value, 'Target first 41%, stop first 38%');
+  assert.strictEqual(r.tone, 'good');
+  assert.ok(r.sub.indexOf('stop -6.0%, target +12.0% in 3 months') === 0, r.sub);
+  assert.strictEqual(r.href, '/risk-reward.html#t=SPY');
+  const b = B.rrRow(B.rrBoardRow(doc, 'BRK-B'), 'BRK-B');
+  assert.strictEqual(b.tone, 'bad');
+  assert.strictEqual(b.href, '/risk-reward.html#t=BRK.B');
+  assert.strictEqual(B.rrRow(B.rrBoardRow(doc, 'ZZZ'), 'ZZZ'), null);
+  const brief = B.buildBrief('NVDA', { smart: SMART, inst: INST, funds: FUNDS, rr: { columns: doc.columns, rows: [['NVDA', '2026-12-16', 0.15, 0.3, 0.35, 0.45, -0.05, 0.9, 1.6]] } }, CAL, NOW);
+  assert.strictEqual(brief.rows[1].id, 'riskreward');
 });
