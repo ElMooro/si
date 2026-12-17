@@ -6483,6 +6483,13 @@
    "sha256": "298b467573fdcbc2f8531032cfcabd2a7ee9008c4ae290644d13a1659821e083",
    "status": "success"
   },
+  "aws/ops/pending/ops_9051_auction_crisis_treasurydirect.py": {
+   "commit": "89ac7a981277747bbce320f84ffbef6842bc65ad",
+   "recorded_at": "2026-12-17T17:19:17Z",
+   "run_id": "50111369720",
+   "sha256": "3e15c4ec701f933112e65c3d0bdd06cf7008cedd83b68b1b99bfb011e47f8a0a",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9105_event_desk_split_off_rerun.py": {
    "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
    "recorded_at": "2026-12-17T08:42:52Z",
