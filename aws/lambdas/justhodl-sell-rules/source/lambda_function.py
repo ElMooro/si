@@ -46,6 +46,7 @@ DOC = "data/sell-rules.json"
 SIG = "data/sell-signals.json"
 STATE = "data/sell-rules/_state.json"
 BANK = "sell-rules-bank/v1/"
+PICKER_ID = "asset-picker-bank/id/"
 RISK_BANK = "risk-engine-bank/v1/"
 CHANGES = BANK + "_sp500_changes.json.gz"
 MARKET_MAP = "data/market-map.json"
@@ -266,6 +267,21 @@ def sp500_changes(client, key, today):
         put_json(client, CHANGES, {"at": today, "rows": keep})
         return keep
     return (held or {}).get("rows") or []
+
+
+def reused_tickers(client, tickers):
+    """Former S&P 500 tickers that now belong to another company, by the asset picker's name check.
+
+    The asset picker compares each removed ticker's index names with today's company name once and keeps the answer
+    in its private bank; a ticker it found reused is left out here, since its price history may be the new company's.
+    """
+    def one(t):
+        d = get_json(client, PICKER_ID + urllib.parse.quote(t, safe="") + ".json.gz")
+        return t if isinstance(d, dict) and d.get("same") is False else None
+    if not tickers:
+        return []
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        return sorted(t for t in pool.map(one, tickers) if t)
 
 
 def membership(now, changes):
@@ -733,6 +749,9 @@ def run(event=None, context=None):
             cover_m += len(mem)
             cover_h += sum(1 for t in mem if t in series and series[t].o[0] <= od <= series[t].o[-1] + 5)
     removed = sorted(ever - set(now_mc))
+    reused = reused_tickers(client, [t for t in removed if t in series])
+    for t in reused:
+        series.pop(t, None)
     removed_found = sum(1 for t in removed if t in series)
 
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -751,7 +770,7 @@ def run(event=None, context=None):
             book, tested, months = backtest(series, cash, close_on, regime, member_at, last_day, end_by - 120.0)
             rec, counts = summarize(book)
             doc = build_doc(rec, counts, tested, months, book, generated, spy, cover_h, cover_m, removed,
-                            removed_found, m1996, changes)
+                            removed_found, m1996, changes, len(reused))
             put_json(client, DOC, doc, max_age=3600)
             tested_now = True
         except TimeoutError as e:
@@ -798,7 +817,7 @@ def run(event=None, context=None):
 
 
 def build_doc(rec, counts, tested, months, book, generated, spy, cover_h, cover_m, removed, removed_found, m1996,
-              changes):
+              changes, reused_n=0):
     ranked = sorted(R.RULE_IDS, key=lambda r: -(edge(rec[r]["all"]["picks"]) or -9))
     tally = {}
     for r in R.RULE_IDS:
@@ -819,13 +838,14 @@ def build_doc(rec, counts, tested, months, book, generated, spy, cover_h, cover_
         "trades": held_years(book),
         "survivorship": {
             "members_1996": len(m1996), "removed_since_1996": len(removed), "removed_with_prices": removed_found,
+            "reused_tickers_left_out": reused_n,
             "member_quarters": cover_m, "member_quarters_with_prices": cover_h,
             "coverage": round(cover_h / cover_m, 4) if cover_m else None, "changes_from": first_change,
             "pick_months": len(months),
             "note": "S&P 500 membership is rebuilt for each month end from the list of changes, so stocks later removed "
                     "are tested while they were members. Removed stocks whose prices the source does not keep are "
-                    "missing: coverage says how much of the membership was priced. A ticker later reused by another "
-                    "company may carry that company's prices."},
+                    "missing: coverage says how much of the membership was priced. A removed ticker that the asset "
+                    "picker's name check found reused by another company is left out."},
         "method": [
             "Each buy is made at a month-end close and judged over the next %d sessions (%d days for coins)." % (R.H, R.H_CRYPTO),
             "A rule decides on a close using only what was known that day and sells at the next close; the money then "

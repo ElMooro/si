@@ -297,7 +297,7 @@
       if (R) {
         var sv = R.survivorship || {};
         h += '<ul class="ps-note">' + (R.method || []).map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
-        h += '<p class="ps-note"><b>Survivorship.</b> ' + esc(sv.note || '') + ' S&amp;P 500 members on ' + '1996-01-31: ' + (sv.members_1996 || '—') + '; members removed since 1996: ' + (sv.removed_since_1996 || 0) + ', of which ' + (sv.removed_with_prices || 0) + ' have prices; member-quarters priced: ' + pct(sv.coverage, 0) + ' (' + (sv.member_quarters_with_prices || 0).toLocaleString('en-US') + ' of ' + (sv.member_quarters || 0).toLocaleString('en-US') + '). Membership changes listed from ' + esc(sv.changes_from || '—') + '.</p>';
+        h += '<p class="ps-note"><b>Survivorship.</b> ' + esc(sv.note || '') + ' S&amp;P 500 members on ' + '1996-01-31: ' + (sv.members_1996 || '—') + '; members removed since 1996: ' + (sv.removed_since_1996 || 0) + ', of which ' + (sv.removed_with_prices || 0) + ' have prices' + (sv.reused_tickers_left_out ? ' (' + sv.reused_tickers_left_out + ' reused tickers left out)' : '') + '; member-quarters priced: ' + pct(sv.coverage, 0) + ' (' + (sv.member_quarters_with_prices || 0).toLocaleString('en-US') + ' of ' + (sv.member_quarters || 0).toLocaleString('en-US') + '). Membership changes listed from ' + esc(sv.changes_from || '—') + '.</p>';
         h += '<p class="ps-note">' + (R.trades ? R.trades.trades.toLocaleString('en-US') + ' buys tested, ' + R.trades.first_year + ' to ' + R.trades.last_year + '. ' : '') + 'Sources: ' + esc(Object.keys(R.source || {}).map(function (k) { return R.source[k]; }).join('; ')) + '. Rules re-tested weekly, signals daily after the close.</p>';
       }
       $('sr-sources').innerHTML = h;
