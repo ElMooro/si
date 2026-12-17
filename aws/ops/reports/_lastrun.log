@@ -1,127 +1,24 @@
-executing-against: 6b171692571a4244027dc507583c6d0274d77f97
-── 1. the site serves the page and today's document ──
-[07:45:46] ✅ the site serves portfolio-builder.html, its script and data/portfolio-builder.json
-[07:45:46] document 2026-12-17T07:40:24+00:00, as of 2026-10, picker False
-[07:45:47] installing playwright
+executing-against: 16b8c988a59c035e08bf82c6ca3d36ca3b45d3dd
+── 1. code ──
+[07:50:25] ✅ justhodl-hyperliquid-perps code 1313622 bytes, timeout 120 s, modified 2026-12-17T07:50:20.000+0000
+── 2. run ──
+[07:50:29] answer {"statusCode": 200, "body": "{\"total_oi_usd\": 5904071396, \"leverage_regime\": \"NEUTRAL\", \"btc_funding_ann\": 10.95, \"funding_file\": {\"status\": \"OK\", \"coins\": 16, \"regime\": \"BALANCED\", \"with_history\": 16, \"with_venues\": 15}}"}
+[07:50:29] ✅ run status 200 None
+── 3. data/crypto-funding.json ──
+[07:50:29] ✅ fresh 2026-12-17T07:50:29.275254+00:00 from Hyperliquid api.hyperliquid.xyz/info (metaAndAssetCtxs + fundingHistory + predictedFundings), version 2.0.0
+[07:50:29] ✅ 16 coins: BTC, HYPE, ETH, SOL, ZEC, LIT, NEAR, XRP, VVV, LINK, BNB, ADA, DOGE, SUI, LTC, AVAX
+[07:50:29] ✅ 16 coins with a 20-day z-score
+[07:50:29] coins with Binance or Bybit rates: 15 (left out for unknown interval: 22)
+[07:50:29] BTC ann 10.95% z 0.64 oi $2.15B regime BALANCED venues {'Binance': 7.81, 'Hyperliquid': 10.95, 'Bybit': 8.44} days 19
+[07:50:29] HYPE ann 10.95% z 0.23 oi $1.22B regime BALANCED venues {'Hyperliquid': 10.95} days 19
+[07:50:29] ETH ann 10.95% z 0.68 oi $1.17B regime BALANCED venues {'Binance': 8.75, 'Hyperliquid': 10.95, 'Bybit': 8.76} days 19
+[07:50:29] SOL ann 10.95% z 0.87 oi $0.27B regime BALANCED venues {'Binance': 9.45, 'Hyperliquid': 10.95, 'Bybit': 5.45} days 19
+[07:50:29] ZEC ann 10.95% z 0.45 oi $0.18B regime BALANCED venues {'Binance': 10.95, 'Hyperliquid': 10.95, 'Bybit': 10.95} days 19
+[07:50:29] LIT ann -38.22% z -1.53 oi $0.07B regime HIGHLY_BEARISH_LEVERAGE venues {'Binance': 10.95, 'Hyperliquid': -38.54, 'Bybit': 10.95} days 19
+[07:50:29] NEAR ann 10.95% z 0.46 oi $0.06B regime BALANCED venues {'Binance': 10.95, 'Hyperliquid': 10.95, 'Bybit': 7.59} days 19
+[07:50:29] XRP ann 10.95% z 1.28 oi $0.06B regime BALANCED venues {'Binance': 5.84, 'Hyperliquid': 10.95, 'Bybit': -1.56} days 19
+[07:50:29] squeeze: [{"coin": "AVAX", "regime": "BALANCED", "z_score": 1.63, "annualized_pct": 10.95, "oi_usd_b": 0.01, "spot": 5.8795, "change_24h_pct": 4.27}, {"coin": "LIT", "regime": "HIGHLY_BEARISH_LEVERAGE", "z_score": -1.53, "annualized_pct": -38.22, "oi_usd_b": 0.07, "spot": 2.4562, "change_24h_pct": 12.21}, {"coin": "DOGE", "regime": "BALANCED", "z_score": 1.49, "annualized_pct": 10.95, "oi_usd_b": 0.02, "spot": 0.045524, "change_24h_pct": 2.34}, {"coin": "XRP", "regime": "BALANCED", "z_score": 1.28, "annualized_pct": 10.95, "oi_usd_b": 0.06, "spot": 0.7568, "change_24h_pct": 1.64}, {"coin": "LTC", "regi
+── 4. data/hyperliquid-perps.json ──
+[07:50:29] ✅ version 1.1, funding_file {'status': 'OK', 'coins': 16, 'regime': 'BALANCED', 'with_history': 16, 'with_venues': 15}
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 2. desktop ──
-[07:45:58] status: Set at the end of Oct 2026 from data up to then · tested month by month from Jan 1996 to Nov 2026 · best return for the risk: Black-Litterman, growth, 10.1% a year with a worst fall of -25.7% (S&P 500 10.2%, -50.8%).
-[07:45:58] tiles: EXPECTED RETURN, A YEAR 9.1% blended from market weights and the views · cash pays 4.0% VOLATILITY, A YEAR 10.0% from five years of months, shrunk · S&P 500 15.4% RETURN PER UNIT OF RISK 0.51 expected return above cash ÷ volatility BETA TO THE S&P 500 0.59 limit 1.00 SINCE 1996: YEARLY RETURN 8.6% S&P 500 10.2% · tested month by month, no look-ahead WORST FALL -25.0% S&P 500 -50.8% · Sharpe 0.68 vs 0.57
-[07:45:58] allocation first row: SPYS&P 500 stocks 14.8% $14,820 20% 10.8% 50% | mix: MONEY BY ASSET CLASS · RED LINE: THE LIMIT Stocks 49.7% Corporate credit 4.3% Gold and commodities 15.0% Crypto 5.0% Cash 26.0%
-[07:45:58] compare: S&P 500 10.2% 15.2% -50.8% 0.57 0.84 0.20 -36.8% 33.5% $202,045 6.7% 13.7% 2% 0.00%
-[07:45:58] compare: 60/40 (S&P 500 + Treasuries 7-10y) 8.1% 9.2% -29.5% 0.64 0.97 0.27 -18.0% 24.0% $110,613 6.9% 9.2% 12% 0.03%
-[07:45:58] compare: Black-Litterman, growth 10.1% 11.0% -25.7% 0.72 1.12 0.39 -23.5% 36.1% $197,698 9.8% 10.5% 85% 0.18%
-[07:45:58] compare: Black-Litterman growth + index hedge 9.4% 10.0% -21.8% 0.72 1.12 0.43 -21.8% 36.1% $159,952 9.9% 8.9% 104% 0.21%
-[07:45:58] compare: Equal weight 9.7% 10.8% -31.2% 0.70 1.18 0.31 -18.9% 52.2% $174,614 7.7% 11.6% 24% 0.06%
-[07:45:58] compare: Black-Litterman, balanced 8.6% 9.4% -25.0% 0.68 1.03 0.34 -20.5% 29.7% $127,266 9.0% 8.2% 80% 0.17%
-[07:45:58] compare: Black-Litterman, cautious 6.5% 6.4% -16.1% 0.64 1.00 0.40 -13.4% 19.0% $69,125 7.3% 5.6% 62% 0.13%
-[07:45:58] compare: Inverse volatility 6.8% 7.4% -19.3% 0.61 0.92 0.35 -15.7% 17.6% $76,877 7.7% 6.0% 19% 0.04%
-[07:45:58] compare: Hierarchical risk parity 5.8% 6.4% -17.4% 0.55 0.82 0.33 -14.7% 14.6% $57,346 7.2% 4.5% 33% 0.07%
-[07:45:58] compare: Market weights (no views) 7.4% 10.1% -41.7% 0.53 0.75 0.18 -30.9% 28.1% $89,779 6.5% 8.2% 19% 0.04%
-[07:45:58] rebalancing first: Every month best Sharpe 8.58% 9.4% -25.0% 0.68 12.0 80% 0.17%
-[07:45:58] risk budget: SENSITIVITY TO EACH FACTOR · S&P 500 FUND BESIDE IT FACTOR (ONE MONTH) THIS MIX S&P 500 -1 · 0 · +1 S&P 500 0.59 1.00 10-year yield (per 1 pt) -0.05 -0.08 High yield spread (per 1 pt) -0.06 -0.10 Dollar index -1.11 -1.45 Oil 0.03 -0.03 Gold 0.19 0.15 Read: a 1% move in the factor moves the mix by this many percent (for the 10-year yield and the high yield spread, a 1 point rise). From five years o
-[07:45:58] hedge: S&P 500 AGAINST ITS 10-MONTH AVERAGE Above the hedged version holds no hedge now · month end Oct 2026 BETA OF THE MIX 0.59 before any hedge INVERSE S&P 500 FUND TO BUY $18,038 18.0% of $100,000, paid for by trimming every holding in proportion · beta to 0.3 Sized as (beta − target) ÷ (beta + 1), because money moved into a −1 beta fund also leaves the holdings it came from. A 1x inverse fund resets
-[07:45:58] views: WHERE THE VIEWS COME FROM Trend rule 12-1 month momentum and the 10-month trend, fitted only on earlier months RULE'S RECORD, OUT OF SAMPLE 54% of 3,894 monthly calls had the right sign · rank IC 0.09 (t 3.32) TOP THIRD MINUS BOTTOM THIRD +11.9% a year, funds the rule liked most against least, next month TRUST IN THE VIEWS TODAY 1.15 from the rule's own t-statistics (0.25 weak to 1.5 strong) · covariance shrunk 18% towards equal correlations FUND MARKET WEIGHTS IMPLY TREND RULE VIEW BLENDED 12-1
-[07:45:58] ✅ no NaN / undefined on the page ([])
-[07:45:58] ✅ 10 methods tested
-[07:45:58] ✅ S&P 500 first in the comparison: S&P 500 10.2% 15.2% -50.8% 0.57 0.84 0.20 -36.8% 33.5% $202,045 6.7% 13.7% 2% 0.00%
-[07:45:58] ✅ allocation table: 10 rows
-[07:45:58] ✅ growth chart: 6 lines
-[07:45:58] ✅ each-year grid: 31 years, oldest 1996 22.4% 13.2% 10.4% 10.4% 9.3% 10.4% 
-[07:45:58] ✅ worst falls 7, weights 6 bands, rebalancing 5 rules
-[07:45:58] ✅ views 14 rows, funds 15 rows
-[07:46:00] ✅ Growth pick redraws the allocation
-[07:46:02] ✅ year-over-year view redraws the chart
-[07:46:04] ✅ a method button takes its line off
-[07:46:05] ✅ years against the S&P 500 redraw the grid
-[07:46:07] ✅ risk parity weights redraw
-[07:46:08] ✅ what made money redraws for risk parity
-[07:46:10] ✅ your limits solve in the browser: Solved. Expected return 6.9%, volatility 6.0%, beta 0.33. Shown at the top as “Your limits”.
-[07:46:11] ✅ a typed sample list gives drift and trades: 10 rows (Time to rebalance: at least one fund is more than 5 points or a quarter away from its target. Planned on the $90,000 held in the builder's funds and cash. FUND HELD TARGET DRIFT TRADE BAND SPYS&P 500 )
-[07:46:11] ✅ still no NaN / undefined after the clicks ([])
-[07:46:11] ✅ nothing off the side (0 px), no sign-in gate
-[07:46:11] ✅ no script error on the page
-── 3. a phone's width ──
-[07:46:13] ✅ phone: S&P 500 first
-[07:46:13] ✅ on a phone nothing runs off the side (0 px)
-[07:46:14] ✅ no script error on the phone
-[07:46:14] ✅ portfolio builder page works on the live site: https://justhodl.ai/portfolio-builder.html
-
-→ Report written to aws/ops/reports/latest/ops_9502_portfolio_builder_browser_proof.md
-State and Local Government Employee Defined Benefit Pension Funds Corporate Equities
-[07:46:15] BOGZ1FA223064163Q | State and Local Government Employee Defined Benefit Pension Funds; Foreign Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FR223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FU223064163Q | State and Local Government Employee Defined Benefit Pension Funds; Foreign Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1LM223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:15] BOGZ1FL223064143Q | State and Local Government Employee Defined Benefit Pension Funds; Domestic Corporate Equities; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:15] BOGZ1FA223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FU223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FR223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FA223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FU223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FA223064143Q | State and Local Government Employee Defined Benefit Pension Funds; Domestic Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FU223064143Q | State and Local Government Employee Defined Benefit Pension Funds; Domestic Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:15] BOGZ1FL223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-State and Local Government Employee Defined Benefit Pension Funds Mutual Fund Shares
-[07:46:16] BOGZ1FR223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FA223034043Q | State and Local Government Employee Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FU223034043Q | State and Local Government Employee Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FA223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FU223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1LM223064243Q | State and Local Government Employee Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FA223064243Q | State and Local Government Employee Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FU223064243Q | State and Local Government Employee Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FR223034043Q | State and Local Government Employee Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FL223034043Q | State and Local Government Employee Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FL223064243Q | State and Local Government Employee Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FL223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FR223064243Q | State and Local Government Employee Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-State and Local Government Employee Pension Funds Corporate Equities
-[07:46:16] BOGZ1LM223064213Q | State and Local Government Employee Pension Funds; Corporate Equities Held Indirectly Through Mutual Funds; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FA223064163Q | State and Local Government Employee Defined Benefit Pension Funds; Foreign Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FR223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FU223064163Q | State and Local Government Employee Defined Benefit Pension Funds; Foreign Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FL223064005Q | State and Local Government Employee Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1LM223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FL223064143Q | State and Local Government Employee Defined Benefit Pension Funds; Domestic Corporate Equities; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:16] BOGZ1FA223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FU223064145Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FR223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FA223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FU223064045Q | State and Local Government Employee Defined Benefit Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:16] BOGZ1FR223064005Q | State and Local Government Employee Pension Funds; Corporate Equities and Non-MMF Investment Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-Private Defined Benefit Pension Funds Corporate Equities
-[07:46:17] BOGZ1FL573064143Q | Private Defined Benefit Pension Funds; Corporate Equities; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FA573064143Q | Private Defined Benefit Pension Funds; Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FU573064143Q | Private Defined Benefit Pension Funds; Corporate Equities; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1LM573064143Q | Private Defined Benefit Pension Funds; Corporate Equities; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FR573064143Q | Private Defined Benefit Pension Funds; Corporate Equities; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-Private Defined Benefit Pension Funds Mutual Fund Shares
-[07:46:17] BOGZ1FL573034043Q | Private Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FU573064243Q | Private Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FA573064243Q | Private Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FA573034043Q | Private Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FU573034043Q | Private Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1LM573064243Q | Private Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FL573064243Q | Private Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FR573034043Q | Private Defined Benefit Pension Funds; Money Market Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FR573064243Q | Private Defined Benefit Pension Funds; Mutual Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-Pension Funds Mutual Fund Shares Asset
-[07:46:17] BOGZ1FL583064005Q | Insurance Companies and Pension Funds; Corporate Equities and Mutual Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FU583081205Q | Insurance Companies and Pension Funds; Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FA583081205Q | Insurance Companies and Pension Funds; Investment Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FA913034005Q | Other Financial Corporations and Insurance Companies and Pension Funds; Money Market Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1951-10-01..2026-07-01
-[07:46:17] BOGZ1FR573064205Q | Private Pension Funds; Mutual Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FR913034005Q | Other Financial Corporations and Insurance Companies and Pension Funds; Money Market Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FL573064263Q | Private Defined Contribution Pension Funds; Mutual Fund Shares Held by 403(B) Plans, Excluding Variable Annuity Mutual Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1FR573034005Q | Private Pension Funds; Money Market Fund Shares; Asset, Revaluation | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FU913034005Q | Other Financial Corporations and Insurance Companies and Pension Funds; Money Market Fund Shares; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FA573064363Q | Private Defined Contribution Pension Funds; Variable Annuity Mutual Fund Shares Held by 403(B) Plans; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FU573064363Q | Private Defined Contribution Pension Funds; Variable Annuity Mutual Fund Shares Held by 403(B) Plans; Asset, Transactions | Millions of U.S. Dollars | 1946-10-01..2026-07-01
-[07:46:17] BOGZ1FL223064253Q | State and Local Government Employee Defined Contribution Pension Funds; Mutual Fund Shares, Excluding Variable Annuity Mutual Fund Shares; Asset, Level | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] BOGZ1LM593064205Q | Pension Funds; Mutual Fund Shares; Asset, Market Value Levels | Millions of U.S. Dollars | 1945-10-01..2026-07-01
-[07:46:17] ✅ searched
-
-→ Report written to aws/ops/reports/latest/ops_8962_pension_z1_search.md
+→ Report written to aws/ops/reports/latest/ops_9042_crypto_funding_from_hyperliquid.md

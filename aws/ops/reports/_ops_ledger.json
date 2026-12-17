@@ -6413,6 +6413,13 @@
    "sha256": "7bb34c809d7304f41c2deeb5e5141e4f820847f0c8987aa8825ab705d976cbb1",
    "status": "failure"
   },
+  "aws/ops/pending/ops_9042_crypto_funding_from_hyperliquid.py": {
+   "commit": "16b8c988a59c035e08bf82c6ca3d36ca3b45d3dd",
+   "recorded_at": "2026-12-17T07:50:29Z",
+   "run_id": "50003771671",
+   "sha256": "83b12acb0d0e0f2d59de44b24de2cc1526d0d25b01f62714db856e0210a00ce8",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9500_portfolio_builder_first_run.py": {
    "commit": "d5f8ebe2bc5dbd2212de5cbb88d1ca86aefd00d5",
    "recorded_at": "2026-12-17T06:43:45Z",
