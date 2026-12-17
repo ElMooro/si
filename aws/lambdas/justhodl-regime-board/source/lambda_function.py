@@ -52,6 +52,7 @@ STATE = "data/regime-board/_state.json"
 OWN_BANK = "regime-board-bank/v1/"
 RISK_BANK = "risk-engine-bank/v1/"
 RISK_DOC = "data/risk-engine.json"
+PICKER_BANK = "asset-picker-bank/"      # the asset picker's private monthly closes, former S&P 500 members included
 UA = "JustHodl-RegimeBoard/1.0"
 FRED_START = "1980-01-01"
 FMP_WINDOWS = [("1980-01-01", "1993-12-31"), ("1994-01-01", "2007-12-31"), ("2008-01-01", "2021-12-31"), ("2022-01-01", None)]
@@ -267,6 +268,66 @@ def french(client, today):
     return {k: U.french_index(v) for k, v in rets.items()}
 
 
+def fmp_json(key, path):
+    try:
+        d = json.loads(http("https://financialmodelingprep.com/stable/%s?apikey=%s" % (path, urllib.parse.quote(key))))
+        return d if isinstance(d, list) else []
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def norm_ticker(t):
+    return (t or "").strip().upper().replace(".", "-")
+
+
+def sp500_history(key):
+    """(current members, function(month) -> members at that month's end, {ticker: date removed}), walking FMP's change
+    list back from today (the same way the asset picker does)."""
+    cons = fmp_json(key, "sp500-constituent")
+    changes = fmp_json(key, "historical-sp500-constituent")
+    now = {norm_ticker(c.get("symbol")) for c in cons if isinstance(c, dict) and c.get("symbol")}
+    rows, removed_on = [], {}
+    for c in changes:
+        if not isinstance(c, dict):
+            continue
+        ds = (c.get("date") or "")[:10]
+        if len(ds) == 10:
+            add, rem = norm_ticker(c.get("addedTicker")), norm_ticker(c.get("removedTicker"))
+            rows.append((ds, add, rem))
+            if rem:
+                removed_on[rem] = max(removed_on.get(rem, ""), ds)
+    rows.sort(reverse=True)
+    cache = {}
+
+    def at(month):
+        if month in cache:
+            return cache[month]
+        day = month + "-31"
+        out = set(now)
+        for cd, add, rem in rows:
+            if cd <= day:
+                break
+            if add:
+                out.discard(add)
+            if rem:
+                out.add(rem)
+        out.discard("")
+        cache[month] = out
+        return out
+    return now, (at if now and rows else None), removed_on
+
+
+def picker_bank(client, t):
+    """{month: close} of a company from the asset picker's bank, without months when the ticker was another company."""
+    pm = get_json(client, PICKER_BANK + "pm/" + qkey(t) + ".json.gz") or {}
+    px = {}
+    for r in pm.get("m") or []:
+        if r and len(r) >= 2 and isinstance(r[0], str) and C.is_num(r[1]) and r[1] > 0:
+            px[r[0][:7]] = float(r[1])
+    ident = get_json(client, PICKER_BANK + "id/" + qkey(t) + ".json.gz") or {}
+    return t, px, ident.get("same")
+
+
 def desk_reads(client):
     """Short current reads of other JustHodl desks (shown beside the board; not used in the ranking)."""
     def one(item):
@@ -347,6 +408,7 @@ def run(event=None, context=None):
     risk = get_json(client, RISK_DOC) or {}
     uni = risk.get("universe") or []
     stocks = [(u["s"], u.get("n") or u["s"], u.get("sec")) for u in uni if u.get("k") == "stock" and u.get("sp")]
+    # (current members come from the risk engine's daily bank; former members from the asset picker's monthly bank)
     funds = [(u["s"], u.get("n") or u["s"]) for u in uni if u.get("k") == "fund"]
     risk_syms = {u["s"] for u in uni}
     if event.get("only_stocks") is not None:
@@ -366,6 +428,23 @@ def run(event=None, context=None):
                 monthly[sym] = px
             else:
                 notes[sym] = "no prices in the risk engine's bank"
+    # S&P 500 members month by month: companies that later left are read from the asset picker's bank
+    current, member_at, removed_on = sp500_history(key)
+    former = set()
+    if member_at:
+        for m in C.month_range(C.TEST_FROM, this_month):
+            former |= member_at(m)
+        former -= current
+    gone_px, gone_missing = {}, 0
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        for t, px, same in pool.map(lambda x: picker_bank(client, x), sorted(former)):
+            if same is False and removed_on.get(t):
+                cut = removed_on[t][:7]
+                px = {m: v for m, v in px.items() if m <= cut}    # the later company on this ticker is a different one
+            if len(px) >= 12:
+                gone_px[t] = px
+            else:
+                gone_missing += 1
     ind = french(client, today)
     if not ind:
         notes["french"] = "Kenneth French's industry file not read"
@@ -405,6 +484,25 @@ def run(event=None, context=None):
             assets[sym] = monthly[sym]
             names[sym] = name
             stock_sec[sym] = sec
+    last_full = C.add_months(this_month, -1)
+    for t, px in gone_px.items():
+        if t in assets:
+            continue
+        # a company whose prices stop (taken over, failed) counts at its last close afterwards, as cash would
+        lastm = max(px)
+        filled = dict(px)
+        if lastm < last_full:
+            for m in C.month_range(C.add_months(lastm, 1), last_full):
+                filled[m] = px[lastm]
+        assets[t] = filled
+        names.setdefault(t, t)
+        stock_sec[t] = "Former member"
+    priced = {}
+    if member_at:
+        for y in range(int(C.TEST_FROM[:4]), int(this_month[:4]) + 1):
+            mem = member_at("%d-06" % y)
+            if mem:
+                priced[str(y)] = round(sum(1 for t in mem if t in assets) / len(mem), 3)
     if "SPY" not in assets:
         raise RuntimeError("no S&P 500 prices")
 
@@ -438,6 +536,8 @@ def run(event=None, context=None):
     def table(g, cls_of):
         rows = []
         for s in groups[g]:
+            if g == "stocks" and current and s not in current:
+                continue
             row = rd["rows"].get(s)
             rows.append(read_row(s, names.get(s, s), g, cls_of(s), row, last_px.get(s), splice_notes.get(s)))
         rows.sort(key=lambda r: (r["avoid"], -(r["score"] if r["score"] is not None else -99)))
@@ -480,7 +580,7 @@ def run(event=None, context=None):
     bt, timeline = {}, []
     if not event.get("skip_test"):
         bt, timeline = C.walk_forward(zb, paths, usual, groups, test_from=C.TEST_FROM, test_to=C.add_months(this_month, -1),
-                                      top_n=C.TOP_N, bench="SPY")
+                                      top_n=C.TOP_N, bench="SPY", members={"stocks": member_at} if member_at else None)
     test = {}
     curves = {}
     for g, r in bt.items():
@@ -511,6 +611,8 @@ def run(event=None, context=None):
         "settings": {"horizons": list(C.HORIZONS), "analogs": C.K, "gap_months": C.GAP, "shrink": C.SHRINK,
                      "min_analogs": C.MIN_ANALOGS, "test_from": C.TEST_FROM, "top_n": C.TOP_N, "readings_from": C.FEATURE_FROM},
         "coverage": {g: len(v) for g, v in groups.items()},
+        "sp500_history": {"point_in_time": bool(member_at), "former_members_priced": len(gone_px),
+                          "former_members_without_prices": gone_missing, "share_of_members_priced_by_year": priced},
         "sources": {"fred_used": fred_used, "splices": splice_notes, **SOURCE},
         "notes": notes,
         "method": [
@@ -525,9 +627,11 @@ def run(event=None, context=None):
             "score that also beat bills at least half the time; no such horizon = avoid.",
             "The same rule ran every month since %s using only what was known then; its record is shown as it came out, "
             "good or bad." % C.TEST_FROM,
-            "Asset classes are real funds: long-lived index mutual funds before the ETF listed (see each row's sources). "
-            "Stocks are today's S&P 500 members, so the stock test leaves out companies that dropped out of the index "
-            "(survivorship bias makes that test look better than it was).",
+            "Asset classes are real funds: long-lived index mutual funds before the ETF listed (see each row's sources).",
+            "Stocks are tested on the companies in the S&P 500 at each month end, former members included; a company "
+            "whose prices stop counts at its last close. Where former members' prices are missing the test leans "
+            "toward survivors (survivorship bias) and reads better than it was; each year's share of members with "
+            "prices is shown.",
         ],
     }
     doc["elapsed_seconds"] = round(time.time() - t0, 1)
@@ -554,6 +658,7 @@ def run(event=None, context=None):
 
     if event.get("dry"):
         return {"dry": True, "as_of": t, "coverage": doc["coverage"], "notes": notes, "elapsed": doc["elapsed_seconds"],
+                "sp500_history": doc["sp500_history"], "analogs": an, "desks": doc["desks"],
                 "pillars": pillars, "top": {g: [(r["s"], r["hold"], r["score"]) for r in rows[:8]] for g, rows in tables.items()},
                 "test": {g: {"ic": x["ic"], "record": x["record"] and {k: v for k, v in x["record"].items() if k != "eras"},
                              "portfolio": x["portfolio"]} for g, x in test.items()}}

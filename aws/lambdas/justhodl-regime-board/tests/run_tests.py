@@ -188,6 +188,17 @@ def t_walk_forward_finds_a_planted_link():
     assert time.time() - t0 < 120
 
 
+def t_members_limit_the_test():
+    grid, raw, px = synth(seed=5)
+    feats, zb, paths, usual = build(grid, raw, px)
+    syms = sorted(px)
+    keep = set(syms[:3])
+    out, tl = C.walk_forward(zb, paths, usual, {"g": syms}, test_from="2020-01", test_to="2021-12", top_n=2,
+                             members={"g": lambda m: keep})
+    assert all(set(x["top"]["g"]) <= keep for x in tl)
+    assert all(p["s"] in keep for p in out["g"]["recent_picks"])
+
+
 def t_describe():
     grid, raw, px = synth()
     feats = C.build_features(raw)
