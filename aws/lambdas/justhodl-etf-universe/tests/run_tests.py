@@ -346,6 +346,14 @@ def test_every_line_is_kept_for_the_holdings_desk_largest_weight_first():
     assert out[1][1] == "Roche (RO)" and out[1][5] == "Foreign stocks" and out[1][6] == 0 and out[1][7] == "RO"
     assert len(B.all_rows(rows, cap=2)) == 2 and B.all_rows(rows, cap=2)[0][0] == "BBB"
 
+
+def test_a_change_under_a_creation_unit_is_no_flow():
+    rows = [["2026-12-15", 89.19, 1990400001.0, 0], ["2026-12-14", 90.84, 1990400000.86, 0], ["2026-12-11", 91.75, 1990400000.0, 0],
+            ["2026-12-10", 91.75, 1990350000.0, 0]]
+    s = B.series_issuer(rows)
+    assert s["2026-12-15"][0] == 0 and s["2026-12-14"][0] == 0                   # iShares' fractions of a share since Dec 14
+    assert abs(s["2026-12-11"][0] - 50000 * 91.75) < 1                          # a creation unit is still a flow
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

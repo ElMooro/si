@@ -26,9 +26,11 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
+SHARE_NOISE = 100            # shares: since 2026-12-14 iShares' file gives shares outstanding to fractions of a share
+                             # (113400000.12, then .86); real moves are creation units of 5,000 shares and more
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
 KEEP_DAYS = 130              # days of a fund's series published
 TOP_HOLDINGS, TOP_FUNDS = 100, 60
@@ -117,7 +119,10 @@ def series_issuer(rows):
         d0, sh0 = rows[i + 1][0], rows[i + 1][2]
         if not (nav and sh and sh0) or days_between(d0, d) > GAP_DAYS or days_between(d0, d) <= 0:
             continue
-        out[d] = [(sh - sh0) * nav, sh, nav]
+        moved = sh - sh0
+        if abs(moved) < SHARE_NOISE:       # under a creation unit's smallest step: the file's rounding, not shares made or redeemed
+            moved = 0.0
+        out[d] = [moved * nav, sh, nav]
     return out
 
 
