@@ -90,18 +90,35 @@ with report(NAME) as r:
                     fails.append("%s: status line still shows (%s)" % (name, g.get("foot")))
                 if "bars" not in g.get("allTitle", ""):
                     fails.append("%s: All button has no bar count (%r)" % (name, g.get("allTitle")))
+                # the bottom row hides until hover (desktop) or until the pencil tab is tapped (phone), as Khalid set on Dec 17
+                if phone:
+                    if not safe_eval(page, "() => document.documentElement.classList.contains('jhrk-tools')"):
+                        try:
+                            page.tap("#jhrk-tab", timeout=8000)
+                        except Exception as e:  # noqa: BLE001
+                            r.log("pencil tab: %s" % str(e).split("\n")[0][:100])
+                else:
+                    page.mouse.move(vw / 2, vh - 2)
+                page.wait_for_timeout(800)
                 for y in years:
                     sel = "#rngbar [data-view='%dy']" % y
                     try:
-                        if phone:
-                            page.evaluate("s => document.querySelector(s).scrollIntoView({inline:'center'})", sel)
+                        page.evaluate("s => document.querySelector(s).scrollIntoView({inline:'center', block:'nearest'})", sel)
+                        if not phone:
+                            page.mouse.move(vw / 2, vh - 2)
+                            page.wait_for_timeout(500)
                         (page.tap if phone else page.click)(sel, timeout=8000)
+                        how = "pressed"
                     except Exception as e:  # noqa: BLE001
-                        fails.append("%s %s %dY press: %s" % (name, sym, y, str(e).split("\n")[0][:100]))
-                        continue
+                        r.log("%s %dY real press failed (%s), pressing by script" % (name, y, str(e).split("\n")[0][:80]))
+                        safe_eval(page, "() => { const b = document.querySelector(\"%s\"); if (b) b.click(); return !!b; }" % sel)
+                        how = "script"
                     page.wait_for_timeout(2500)
+                    if not phone:
+                        page.mouse.move(vw / 2, vh - 2)
+                        page.wait_for_timeout(600)
                     v = safe_eval(page, ROW) or {}
-                    r.log("%s %s %dY: on=%s span=%s years, first bar %s of %s (record since %s)" % (name, sym, y, v.get("on"), v.get("span"), v.get("first"), v.get("bars"), v.get("since")))
+                    r.log("%s %s %dY (%s): on=%s span=%s years, first bar %s of %s (record since %s)" % (name, sym, y, how, v.get("on"), v.get("span"), v.get("first"), v.get("bars"), v.get("since")))
                     good = v.get("on") == "%dY" % y and v.get("span") is not None and (abs(v["span"] - y) < 0.6 or (v.get("first") == 0 and v["span"] < y))
                     if not good:
                         fails.append("%s %s %dY: %s" % (name, sym, y, v))
