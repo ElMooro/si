@@ -86,13 +86,13 @@ test('the bar has undo and redo, and the engine hands them over', () => {
   assert.match(dp, /data-a="redo" title="Redo \(Ctrl\+Y\)"/);
   assert.match(dp, /if \(a === "undo" \|\| a === "redo"\)/);
   assert.match(read('chart.html'), /<script src="\/jh-chart-drawpro\.js\?v=20261217b"><\/script>/);
-  assert.match(read('chart.html'), /&tq=20261217&dund=20261217&fit=/);
+  assert.match(read('chart.html'), /&tq=20261217&dund=20261217&(rgy=20261217&)?fit=/);
 });
 
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-draw-undo/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelRangeYears(read(f), f)), L[f].after, f);   // Dec 17 range years layer sits on top (tests/chart-range-years.test.js)
     assert.equal(sha(ledger.peelDrawUndo(read(f), f)), L[f].before, f);
   }
 });

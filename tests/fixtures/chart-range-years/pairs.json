@@ -1,0 +1,39 @@
+{
+ "$comment": "Khalid, Dec 17 21:27 UTC: 10Y, 20Y and 30Y between 5Y and All; the status line under the chart is hidden (bar count moves to the All button's hover text); chart.html &rgy=20261217",
+ "jh-chart-engine.js": {
+  "after": "163a1516c5c2f835158282f1e1f786e0d439fa467a8a252e83f6895db24a8370",
+  "before": "cebbdf89559600ed9da37d518b7506ca5663b9891106d2d7a1bc7f6b4ab4f970",
+  "pairs": [
+   [
+    "    if(viewMode===\"5y\") return applyRangeYears(5);\n    if(viewMode===\"10y\") return applyRangeYears(10);\n    if(viewMode===\"20y\") return applyRangeYears(20);\n    if(viewMode===\"30y\") return applyRangeYears(30);\n",
+    "    if(viewMode===\"5y\") return applyRangeYears(5);\n"
+   ],
+   [
+    "[\"5y\",\"5Y\",\"Five years\"],[\"10y\",\"10Y\",\"Ten years, or all history when shorter\"],[\"20y\",\"20Y\",\"Twenty years, or all history when shorter\"],[\"30y\",\"30Y\",\"Thirty years, or all history when shorter\"],[\"all\",\"All\",allTitle()]];",
+    "[\"5y\",\"5Y\",\"Five years\"],[\"all\",\"All\",\"All history, log when every close is positive. Shift+0\"]];"
+   ],
+   [
+    "  /* 2026-12-17 (Khalid: the status line under the chart is gone): the bar count moves to the All button's hover text */\n  function allTitle(){ var n=(lastBars&&lastBars.length)||0; return \"All history\"+(n?\" (\"+n.toLocaleString(\"en-US\")+\" bars)\":\"\")+\", log when every close is positive. Shift+0\"; }\n  function viewChipHtml(){\n",
+    "  function viewChipHtml(){\n"
+   ],
+   [
+    "if(st) st.textContent=\"v12.41 · \"+d.length+\" bars · Vol \"+fmtVol(stVol)+\" · \"+tape.prints.length+\" prints · \"+lastSource;\n    var rngB=document.getElementById(\"rngbar\"), allB=rngB&&rngB.querySelector?rngB.querySelector(\"[data-view=all]\"):null; if(allB) allB.title=allTitle();\n",
+    "if(st) st.textContent=\"v12.41 · \"+d.length+\" bars · Vol \"+fmtVol(stVol)+\" · \"+tape.prints.length+\" prints · \"+lastSource;\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "830e295a0ee8643a45ca4de4e75aef124ddb7551973596d96a1b343fb04708bf",
+  "before": "1e151a8596cbf7e22d8a68b380fd4951a48beeb046c361e2623cb06e8c4ce91a",
+  "pairs": [
+   [
+    ".foot a,.foot button{color:var(--acc)}\n.foot{display:none!important}\n",
+    ".foot a,.foot button{color:var(--acc)}\n"
+   ],
+   [
+    "&dund=20261217&rgy=20261217&",
+    "&dund=20261217&"
+   ]
+  ]
+ }
+}

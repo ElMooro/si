@@ -227,9 +227,20 @@ try {
   // ---- chart tool bars, chart menu, search (Khalid, 2026-12-16): bottom bar with go to date + quick tools + clock on the main chart;
   //      "Main chart / Second chart" menu; the second chart window has the left tool bar and bottom bar; search tabs in colour ----
   {
-    const qb = await until(() => chartJs("(function(){var q=document.getElementById('jhqb'),s=document.getElementById('jhcs');return q&&s?JSON.stringify({quick:q.querySelectorAll('[data-qt]').length,clock:(q.querySelector('.clk')||{}).textContent||'',menu:s.innerText}):''})()"), 120000, 1000);
+    // Khalid, Dec 17 21:27 UTC: 10Y 20Y 30Y between 5Y and All; no tools and no time line in the lower band (jh-chart-quickbar 1.2.0, .foot hidden)
+    const qb = await until(() => chartJs("(function(){var s=document.getElementById('jhcs'),r=document.getElementById('rngbar');if(!s||!r||!r.querySelector('[data-view]'))return '';var f=document.querySelector('.foot');return JSON.stringify({row:[].map.call(r.querySelectorAll('[data-view]'),function(b){return b.textContent}).join(' '),qb:!!document.getElementById('jhqb'),foot:f?getComputedStyle(f).display:'none',menu:s.innerText,allTitle:(r.querySelector('[data-view=all]')||{}).title||''})})()"), 120000, 1000);
     const qv = qb ? JSON.parse(qb) : null;
-    check('main chart has the bottom quick tools, clock and the chart menu', !!qv && qv.quick >= 10 && /UTC/.test(qv.clock) && /Main chart/.test(qv.menu), qv);
+    check('range row reads ... 5Y 10Y 20Y 30Y All, no tools or clock in it, no time line, chart menu there', !!qv && /5Y 10Y 20Y 30Y All$/.test(qv.row) && !qv.qb && qv.foot === 'none' && /bars/.test(qv.allTitle) && /Main chart/.test(qv.menu), qv);
+    const spans = {};
+    for (const v of ['10y', '20y', '30y']) {
+      await chartJs("(function(){var b=document.querySelector(\"#rngbar [data-view='" + v + "']\");if(b)b.click();return 1})()");
+      await sleep(1500);
+      spans[v] = await chartJs("(function(){var c=window.jhDeskChart,b=window.lastBars||[];if(!c||!b.length)return null;var r=c.timeScale().getVisibleLogicalRange();if(!r)return null;var i=Math.max(0,Math.ceil(r.from)),t=function(x){return typeof x==='number'?x:Date.UTC(x.year,x.month-1,x.day)/1000};var on=document.querySelector('#rngbar .on');return {years:Math.round((t(b[b.length-1].time)-t(b[i].time))/3155760)/10,first:i,on:on?on.textContent:''}})()");
+      if (v === '20y') await windowShot('01f-range-years');
+    }
+    const okSpan = (v, n) => spans[v] && spans[v].on === v.toUpperCase() && (Math.abs(spans[v].years - n) < 0.6 || (spans[v].first === 0 && spans[v].years < n));
+    check('10Y, 20Y and 30Y each show that many years, or all of it when the record is shorter', okSpan('10y', 10) && okSpan('20y', 20) && okSpan('30y', 30), spans);
+    await chartJs("(function(){var b=document.querySelector(\"#rngbar [data-view='screen']\");if(b)b.click();return 1})()");
     await chartJs("(function(){var b=document.querySelector('#jhcs > button');if(b)b.click();var g=document.querySelector('#jhcs-m [data-go=pro]');if(g)g.click();return 1})()");
     const tb = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}if(!d)return '';var r=d.getElementById('jhdk-rail'),b=d.getElementById('jhdk-bar'),s=d.getElementById('jhcs');return r&&b&&s?JSON.stringify({src:f.getAttribute('src'),rail:r.querySelectorAll('button').length,bar:b.querySelectorAll('[data-tool]').length,menu:s.innerText}):''})()"), 120000, 1000);
     const tv = tb ? JSON.parse(tb) : null;

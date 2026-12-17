@@ -3806,6 +3806,7 @@
     var st=document.getElementById("stat");
     var stVol=d.length?reportedVolume(d[d.length-1].volume):null;
     var cd=document.getElementById("cd"); if(cd) cd.textContent="v12.41"; if(st) st.textContent="v12.41 · "+d.length+" bars · Vol "+fmtVol(stVol)+" · "+tape.prints.length+" prints · "+lastSource;
+    var rngB=document.getElementById("rngbar"), allB=rngB&&rngB.querySelector?rngB.querySelector("[data-view=all]"):null; if(allB) allB.title=allTitle();
   }
   function closeLocationVolume(bar){
     if(!bar||reportedVolume(bar.volume)===null)return null;
@@ -4948,6 +4949,9 @@ else if(o.id==="rvol"){
     if(viewMode==="6m") return applyRangeYears(0.5);
     if(viewMode==="1y") return applyRangeYears(1);
     if(viewMode==="5y") return applyRangeYears(5);
+    if(viewMode==="10y") return applyRangeYears(10);
+    if(viewMode==="20y") return applyRangeYears(20);
+    if(viewMode==="30y") return applyRangeYears(30);
     if(viewMode==="all"){
       if(scaleMode===1 && !allScaleOk(lastBars||[])){
         scaleMode=scaleBeforeAll!=null?scaleBeforeAll:0;
@@ -4985,8 +4989,10 @@ else if(o.id==="rvol"){
     paintRng();
     try{ requestAnimationFrame(function(){ refreshHiLoVP(); try{ barReadout(null); }catch(eBr){} }); }catch(e2){}
   }
+  /* 2026-12-17 (Khalid: the status line under the chart is gone): the bar count moves to the All button's hover text */
+  function allTitle(){ var n=(lastBars&&lastBars.length)||0; return "All history"+(n?" ("+n.toLocaleString("en-US")+" bars)":"")+", log when every close is positive. Shift+0"; }
   function viewChipHtml(){
-    var views=[["screen","Screen","Readable window, about 7px per bar. Key 0"],["1d","1D","Last session, 5-minute bars"],["5d","5D","Last five sessions, 15-minute bars"],["1m","1M","One month"],["3m","3M","Three months"],["6m","6M","Six months"],["ytd","YTD","Since January 1"],["1y","1Y","One year"],["5y","5Y","Five years"],["all","All","All history, log when every close is positive. Shift+0"]];
+    var views=[["screen","Screen","Readable window, about 7px per bar. Key 0"],["1d","1D","Last session, 5-minute bars"],["5d","5D","Last five sessions, 15-minute bars"],["1m","1M","One month"],["3m","3M","Three months"],["6m","6M","Six months"],["ytd","YTD","Since January 1"],["1y","1Y","One year"],["5y","5Y","Five years"],["10y","10Y","Ten years, or all history when shorter"],["20y","20Y","Twenty years, or all history when shorter"],["30y","30Y","Thirty years, or all history when shorter"],["all","All",allTitle()]];
     return views.map(function(v){
       return "<button class='"+(viewMode===v[0]?"on":"")+"' data-view='"+v[0]+"' title='"+v[2]+"'>"+v[1]+"</button>";
     }).join("")+"<span class=sep></span>";

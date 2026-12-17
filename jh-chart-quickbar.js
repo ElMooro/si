@@ -1,5 +1,10 @@
 /* jh-reskin-skip */
-/* jh-chart-quickbar.js 1.0.0 -- the main chart's bottom bar: go to date, your quick drawing tools, local time.
+/* jh-chart-quickbar.js 1.2.0 -- the main chart's bottom bar: go to date, your quick drawing tools, local time.
+ *
+ * 1.2.0 (Khalid, Dec 17 2026 21:27 UTC, photo of the range row): "remove the chart tools and the time from that lower band".
+ * The strip is no longer put in the range row (#dtabs) on the main chart, and any copy left there is removed.
+ * Go to date stays in the top bar (the calendar box, #goto); every drawing tool stays on the left rail (#rail).
+ * The tools list and pick / goToDate stay for other pages and tests.
  *
  * Khalid (Dec 16 2026, 15:40 UTC, with photos of a bottom bar: ranges, a go-to-date button, a row of drawing tools and
  * the time with its UTC offset): "add all tools and bottom and left to my chart and chart pro".
@@ -169,6 +174,8 @@
   }
   function boot() {
     if (!/\/chart(\.html)?$/i.test(String(root.location.pathname || ""))) return;
+    var gone = doc.getElementById("jhqb"); if (gone && gone.remove) gone.remove();
+    return;   // 1.2.0: the range row stays plain (no tools, no clock)
     var n = 0;
     (function wait() {
       if (place()) {
@@ -186,6 +193,6 @@
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape") { closePick(); if (cur) { cur = ""; paintTools(); } } });
   }
 
-  root.JHChartQuickbar = { VERSION: "1.1.0", TOOLS: TOOLS, DEF: DEF, favs: favs, setFavs: setFavs, pick: pick, goToDate: goToDate, clockText: clockText, place: place, sync: sync, repaint: function () { paintTools(); } };
+  root.JHChartQuickbar = { VERSION: "1.2.0", TOOLS: TOOLS, DEF: DEF, favs: favs, setFavs: setFavs, pick: pick, goToDate: goToDate, clockText: clockText, place: place, sync: sync, repaint: function () { paintTools(); } };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);
