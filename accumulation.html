@@ -161,7 +161,7 @@ function block(book,kind){
   return h||'<div class="grp" style="color:var(--fg3)">none flagged today</div>';
 }
 (async function(){
-  const [sfw,fow]=await Promise.all([gj('data/share-flows.json').then(d=>window.JHCapitalStructureContext ? window.JHCapitalStructureContext.decisionView(d) : {}),gj('data/forensic-screen.json').then(d=>window.JHStatementContext.decisionView(d))]);window.__sf=(sfw&&sfw.tickers)||{};window.FOMAP={};if(fow&&fow.all_results)fow.all_results.forEach(x=>{if(x.symbol)window.FOMAP[x.symbol]=x});
+  const [sfw,fow]=await Promise.all([Promise.resolve(window.JHCapitalStructureContext ? window.JHCapitalStructureContext.decisionView({}) : {}),gj('data/forensic-screen.json').then(d=>window.JHStatementContext.decisionView(d))]);window.__sf=(sfw&&sfw.tickers)||{};window.FOMAP={};if(fow&&fow.all_results)fow.all_results.forEach(x=>{if(x.symbol)window.FOMAP[x.symbol]=x});
   const d=await gj('data/accumulation-radar.json');const w=document.getElementById('w');
   window.__d=d;if(!d||!d.tops){w.innerHTML='<div class="hd"><h1>Accumulation / Distribution Radar</h1></div><div class="loading">No data yet — runs daily after close.</div>';return;}
   let h=`<div class="hd"><h1>🔄 Accumulation / Distribution Radar</h1><div class="sub">Wyckoff cycle across stocks, ETFs &amp; countries — who's being accumulated vs distributed, and what's most likely at a top or a bottom.</div><div class="meta">${(d.generated_at||'').slice(0,16).replace('T',' ')}Z · ${d.n_scored} names scored · ${d.buffer_days}d history · v${esc(d.version||'')}</div></div>`;
