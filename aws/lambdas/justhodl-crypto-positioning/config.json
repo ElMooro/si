@@ -1,0 +1,19 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Crypto futures positioning since 2020 (Binance public archive: open interest, long/short, taker flow, perp premium, funding) + Korea and Coinbase premium history; point-in-time crowding",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "CPOS_BUDGET_S": "780"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-crypto-positioning-daily",
+  "cron": "cron(15 14 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Crypto positioning, daily 14:15 UTC after Binance posts the previous day's archive files"
+ }
+}
