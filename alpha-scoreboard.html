@@ -279,7 +279,9 @@ tr.drawer-row>td{background:#0d0d0d;border-bottom:2px solid var(--accent);paddin
 const FEEDS = {
   compound:    'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/compound-signals.json',
   theme_tiers: 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/theme-tiers.json',
-  asymmetric:  'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/asymmetric-scorer.json',
+  // asymmetric-scorer.json stopped in Aug 2026 (engine deleted); sector and market value now come from live docs
+  order:       'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/stock-order.json',
+  mmap:        'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/market-map.json',
   eps_velocity:'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/eps-revision-velocity.json',
   insider:     'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/insider-clusters.json',
   smart_money: 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/smart-money-clusters.json',
@@ -349,9 +351,14 @@ function buildLookups() {
   });
 
   // Asymmetric setups
+  // Sector + market value: S&P 500 map tiles (live), then the leaders engine's market values
   const asymMap = new Map();
-  (DATA.asymmetric?.top_setups || []).forEach(r =>
-    asymMap.set(r.symbol, r));
+  (DATA.mmap?.tiles || []).forEach(t =>
+    t && t.t && asymMap.set(t.t, { sector: t.s, marketCap: t.mc }));
+  const caps = DATA.order?.caps_musd || {};
+  Object.keys(caps).forEach(sym => {
+    if (!asymMap.has(sym) && Number(caps[sym]) > 0) asymMap.set(sym, { marketCap: Number(caps[sym]) * 1e6 });
+  });
 
   // EPS revision velocity
   const epsMap = new Map();
@@ -401,7 +408,7 @@ function buildRows() {
       theme_tier: theme?.tier,
       theme_asymmetry: theme?.asymmetry_score,
       // Asymmetric
-      asym_score: c.scores?.nobrainers || asym?.score,
+      asym_score: c.scores?.nobrainers,
       asym_sector: asym?.sector,
       asym_mcap: asym?.marketCap,
       // EPS
@@ -418,9 +425,9 @@ function buildRows() {
       // Value
       value_score: c.scores?.deep_value || value?.score,
       // Sector (best guess)
-      sector: asym?.sector || smart?.sector || theme?.sector || '—',
+      sector: asym?.sector || smart?.sector || theme?.sector || c.details?.deep_value?.sector || '—',
       // Composite name (any source)
-      name: asym?.name || theme?.name || smart?.name || eps?.company || value?.company,
+      name: theme?.name || smart?.name || eps?.company || value?.company || Object.values(c.details || {}).map(d => d && d.company).find(Boolean),
     };
   });
 }
