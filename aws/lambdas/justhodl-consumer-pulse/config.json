@@ -9,7 +9,7 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Consumer & Labour Pulse \u2014 consumer-health composite (sentiment, real spending/income, retail, delinquency) plus alt-data labour lead (Indeed job postings, temp-help, business applications) into a 0-100 pulse with regime + divergence. Output data/consumer-pulse.json.",
+  "description": "Consumer & Labour Pulse: consumer health (sentiment, real spending/income, retail, delinquency) plus labour leads (Indeed postings, temp help, business applications) as a 0-100 pulse with regime and divergence. Output data/consumer-pulse.json.",
   "environment": {},
   "schedule": {
     "rule_name": "consumer-pulse-daily",

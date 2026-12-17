@@ -9,7 +9,7 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Historical Episode Benchmark Engine. For 16 key FRED indicators (curve slopes, VIX, credit OAS, yields, real yields, breakeven, dollar, stress indices), computes value at 13 canonical market tops/bottoms/crises + current value + full-history percentile + nearest-episode analog. Shared 'you are here vs history' layer. Daily 10:00 UTC.",
+  "description": "Historical episode benchmark: 16 FRED indicators (curves, VIX, credit OAS, yields, breakevens, dollar, stress) at 13 market tops, bottoms and crises, with current value, percentile and nearest episode. Daily 10:00 UTC.",
   "env": {},
   "schedule": {
     "rule_name": "episode-reference-daily",
