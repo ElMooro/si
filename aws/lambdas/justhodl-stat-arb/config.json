@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Pairs and baskets scanner (data/stat-arb.json): S&P 500 sector leaders against each other, their sector fund and a basket; cointegration, z-score, half-life, walk-forward record since 1996",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-stat-arb-daily",
+  "cron": "cron(20 22 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Pairs and baskets scanner, daily 22:20 UTC after the US close"
+ }
+}
