@@ -1,0 +1,34 @@
+# Fill the asset picker's banks (justhodl-asset-picker) in ten-minute rounds until every bank is read. The first fill
+# takes longer than the ops lane's hour; the engine keeps its place, so a rerun continues. The daily run keeps the banks
+# current after this.
+name: Asset picker fill
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Most minutes to spend'
+        required: true
+        default: '320'
+permissions:
+  contents: read
+concurrency:
+  group: asset-picker-fill
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Fill
+        run: python3 scripts/asset_picker_fill.py --max-minutes "${{ github.event.inputs.minutes }}"

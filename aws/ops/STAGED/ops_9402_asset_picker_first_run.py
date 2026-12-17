@@ -91,7 +91,7 @@ def main():
         r.section("2. fill the banks")
         done, errs = False, 0
         for i in range(30):
-            if time.time() - T0 > 4.5 * 3600:
+            if time.time() - T0 > 38 * 60:
                 break
             out, secs = run({"mode": "fill", "fill_seconds": 600, "threads": 12})
             r.log("fill %d: %.0fs read=%s of=%s calls=%s stats=%s" % (i + 1, secs, out.get("read"), out.get("of"),
@@ -108,7 +108,10 @@ def main():
             if out.get("mode") != "fill":           # every bank was read, so the run went on and published
                 done = True
                 break
-        check(done, "every company and fund bank read")
+        if not done:
+            r.warn("the banks are still filling (the Asset picker fill workflow carries on); run this op again once it ends")
+            return
+        r.ok("every company and fund bank read")
 
         r.section("3. daily run")
         out, secs = run({})
