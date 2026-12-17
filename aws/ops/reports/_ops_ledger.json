@@ -6504,6 +6504,13 @@
    "sha256": "64938aa5ffee5a636695c6291e6b78c84ce800849e8ed09f1b4fe86d26f41ec7",
    "status": "failure"
   },
+  "aws/ops/pending/ops_9054_chart_draw_pro_live_proof.py": {
+   "commit": "bb016e63220a837dbc6ab880c6e419a6d998d093",
+   "recorded_at": "2026-12-17T19:04:27Z",
+   "run_id": "50130622330",
+   "sha256": "677a2246f4a302417a7f5c266458d00c60b1acb7849d56428bb9399480974d6a",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9105_event_desk_split_off_rerun.py": {
    "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
    "recorded_at": "2026-12-17T08:42:52Z",

@@ -1,26 +1,8 @@
-executing-against: 19f0e493815787429bcd5f67c6cfc5ad4f09fbdb
-── 0. deploy ──
-[18:54:56] chart.html carries tq=20261217 after 14 checks
-[18:54:56] proxy /quotes: {"tickers": {"IWM": {"price": 264.565, "change": 6.024999999999977, "changePct": 2.330393749516507, "volume": 17413152.38937, "high": 264.75, "low": 260.26, "open": 260.53, "prevClose": 258.54, "dayClose": 264.565, "lastTradeTs": 1797533694000, "updatedTs": 1797533694000}, "QQQ": {"price": 665.19, "change": 26.25, "changePct": 4.108366982815288, "volume": 32760573, "high": 665.6, "low": 650.19, "open": 650.732, "prevClose": 638.94, "dayClose": 665.19, "lastTradeTs": 1797533695000, "updatedTs": 1797533695000}, "SPY": {"price": 717.09, "change": 20.940000000000055, "changePct": 3.0079724197371336, "volume": 41790163, "high": 717.85, "low": 704.87, "open": 704.91, "prevClose": 696.15, "dayClose": 717.09, "lastTradeTs": 1797533696000, "updatedTs": 1797533696000}}, "ts": 1797533696977}
-[18:54:57] installing playwright
+executing-against: bb016e63220a837dbc6ab880c6e419a6d998d093
+── 0. wait for the deploy ──
+[19:03:17] installing playwright
+── 1. desktop ──
+── 2. phone ──
+[19:04:27] ✅ Drawing tools placed by click and tap, bright lines, select, drag, delete on desktop and phone
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 1. desktop 1440x900 ──
-[18:55:16] loaded: {"tabbar": [0, -50, 1440, 48], "strip": [0, -50, 3779, 48], "fs": "jh-ah", "tabs": [{"id": "SPY", "text": "SPY 717.04 +3.00% 1M -5.0% YTD +5.1%\u00d7", "box": [0, -50, 304, 48]}, {"id": "QQQ", "text": "QQQ 665.04 +4.08% 1M -2.2% YTD +8.3%\u00d7", "box": [304, -50, 304, 48]}, {"id": "IWM", "text": "IWM 264.46 +2.29% 1M -4.7% YTD +7.4%\u00d7", "box": [607, -50, 304, 48]}, {"id": "AAPL", "text": "AAPL 329.05 +0.76% 1M -7.8% YTD +20.9%\u00d7", "box": [911, -50, 317, 48]}, {"id": "MSFT", "text": "MSFT 440.33 +4.27% 1M -15.9% YTD -8.9%\u00d7", "box": [1228, -50, 317, 48]}, {"id": "NVDA", "text": "NVDA 137.49 +11.53% 1M -15.5% YTD -26.2%\u00d7", "box": [1546, -50, 331, 48]}, {"id": "AMZN", "text": "AMZN 259.15 +3.54% 1M -2.8% YTD +12.3%\u00d7", "box": [1877, -50, 317, 48]}, {"id": "META", "text": "META 708.58 +4.52% 1M +10.5% YTD +7.5%\u00d7", "box": [2194, -50, 317, 48]}, {"id": "TSLA", "text": "TSLA 376.95 +3.68% 1M -3.4% YTD -16.2%\u00d7", "box": [2512, -50, 317, 48]}, {"id": "XLE", "text": "XLE 58.50 +2.28% 1M -10.0% YTD +30.8%\u00d7", "box": [2829, -50, 308, 48]}, {"id": "TLT", "text": "TLT 80.68 -1.18% 1M +1.6% YTD -7.4%\u00d7", "box": [3137, -50, 296, 48]}, {"id": "GLD", "text": "GLD 339.54 +1.33% 1M -4.5% YTD -14.3%\u00d7", "box": [3433, -50, 310, 48]}], "q": {"passes": 1, "changed": 12, "last": 1797533713177, "every_ms": 30000, "tabs": [{"s": "SPY", "last": 717.04, "chg": 0.03000790059613587, "src": "snapshot"}, {"s": "QQQ", "last": 665.04, "chg": 0.04084890600056329, "src": "snapshot"}, {"s": "IWM", "last": 264.4602, "chg": 0.022898584358319662, "src": "snapshot"}, {"s": "AAPL", "last": 329.05, "chg": 0.007594083963621944, "src": "snapshot"}, {"s": "MSFT", "last": 440.325, "chg": 0.04270761798763875, "src": "snapshot"}, {"s": "NVDA", "last": 137.49, "chg": 0.11526606099935113, "src": "snapshot"}, {"s": "AMZN", "last": 259.14647, "chg": 0.035384833593032204, "src": "snapshot"}, {"s": "META", "last": 708.579, "chg": 0.045240518652918504, "src": "snapshot"}, {"s": "
-[18:55:16] flash watcher: {"seen": 12}
-── 2. auto refresh off ──
-[18:56:24] auto refresh button class ''; tab price reads 1 -> 3 over 65 s
-── 3. Full mode ──
-[18:56:28] full rest: {"cls": "jh-ah jh-fs", "display": "flex", "top": -182}
-[18:56:28] full hover: {"cls": "jh-ah jh-fs jh-fs-chrome", "display": "flex", "top": 0, "h": 48, "text": "SPY 717.21 +3.03% 1M -5.0% YTD +5.1%\u00d7QQQ 665.11 +4.10% 1M -2.2% YTD +8.3%\u00d7IWM 264.66 +2.37% 1M -4.7% YTD +7.4%\u00d7AAPL 328.98 +0.74% 1M -7.8% YTD +20.9%\u00d7MSFT 440.58 +4.33% 1M -15.9% YTD -8.9%\u00d7NVDA 137.49 +11.53% 1M -15.5% YTD -26.2%\u00d7AMZN 259.21 +3.56% 1M -2.8% YTD +12.3%\u00d7META 708.54 +4.52% 1M +10.5% YTD +7.5%\u00d7TSLA 377.03 +3.71% 1M -3.4% YTD -16.2%\u00d7XLE 58.53 +2.35% 1M -10.0% YTD +30.8%\u00d7TLT 80.69 -1.16% 1M +1.6% YTD -7.4%\u00d7GLD 339.60 +1.34% 1M -4.5% YTD -14.3%\u00d7+"}
-[18:56:28] flash watcher end: {"seen": 12}
-[18:56:28] desktop page errors: []
-── 4. phone 390x844 ──
-[18:56:38] phone: {"tabbar": [0, 197, 390, 48], "strip": [0, 197, 2149, 48], "fs": "", "tabs": [{"id": "SPY", "text": "SPY 717.21 +3.03% 1M -4.9% YTD +5.2%\u00d7", "box": [0, 197, 174, 48]}, {"id": "QQQ", "text": "QQQ 665.11 +4.10% 1M -2.2% YTD +8.3%\u00d7", "box": [174, 197, 174, 48]}, {"id": "IWM", "text": "IWM 264.66 +2.37% 1M -4.7% YTD +7.5%\u00d7", "box": [347, 197, 174, 48]}, {"id": "AAPL", "text": "AAPL 328.98 +0.74% 1M -7.6% YTD +21.1%\u00d7", "box": [521, 197, 181, 48]}, {"id": "MSFT", "text": "MSFT 440.58 +4.33% 1M -16.0% YTD -9.0%\u00d7", "box": [702, 197, 181, 48]}, {"id": "NVDA", "text": "NVDA 137.49 +11.53% 1M -15.5% YTD -26.2%\u00d7", "box": [884, 197, 189, 48]}, {"id": "AMZN", "text": "AMZN 259.21 +3.56% 1M -2.8% YTD +12.3%\u00d7", "box": [1073, 197, 181, 48]}, {"id": "META", "text": "META 708.54 +4.52% 1M +10.5% YTD +7.4%\u00d7", "box": [1254, 197, 181, 48]}, {"id": "TSLA", "text": "TSLA 377.03 +3.71% 1M -3.4% YTD -16.2%\u00d7", "box": [1436, 197, 181, 48]}, {"id": "XLE", "text": "XLE 58.53 +2.35% 1M -10.0% YTD +30.8%\u00d7", "box": [1617, 197, 166, 48]}, {"id": "TLT", "text": "TLT 80.69 -1.16% 1M +1.6% YTD -7.4%\u00d7", "box": [1783, 197, 166, 48]}, {"id": "GLD", "text": "GLD 339.60 +1.34% 1M -4.5% YTD -14.3%\u00d7", "box": [1949, 197, 174, 48]}], "q": {"passes": 1, "changed": 11, "last": 1797533794102, "every_ms": 30000, "tabs": [{"s": "SPY", "last": 717.21, "chg": 0.03025210084033622, "src": "snapshot"}, {"s": "QQQ", "last": 665.11, "chg": 0.04095846245343844, "src": "snapshot"}, {"s": "IWM", "last": 264.66, "chg": 0.023671385472267364, "src": "snapshot"}, {"s": "AAPL", "last": 328.9799, "chg": 0.0073794286064243295, "src": "snapshot"}, {"s": "MSFT", "last": 440.58, "chg": 0.043311468422174246, "src": "snapshot"}, {"s": "NVDA", "last": 137.49001, "chg": 0.11526614211550949, "src": "snapshot"}, {"s": "AMZN", "last": 259.21, "chg": 0.03563865915537971, "src": "snapshot"}, {"s": "META", "last": 708.54, "chg": 0.045182988892330835, "src": "snapshot"}, {"s": "TSLA", "l
-[18:56:38] tabs fully on a 390 px screen: 2 ([174, 174, 174, 181, 181, 189, 181, 181, 181, 166, 166, 174])
-[18:56:38] phone page errors: []
-[18:56:38] problems: []
-[18:56:38] ✅ proof recorded, 0 problems
-
-→ Report written to aws/ops/reports/latest/ops_9981_chart_tab_live_proof.md
+→ Report written to aws/ops/reports/latest/ops_9054_chart_draw_pro_live_proof.md
