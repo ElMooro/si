@@ -78,6 +78,7 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
 .q-item svg { color: rgb(var(--qc)); }
 .q-item .qn { margin-left: auto; font-weight: 500; font-size: 11.5px; color: var(--tx3); }
 .q-heatmaps { --qc: 239,68,68; }
+.q-strategies { --qc: 217,70,239; }
 .q-watch { --qc: 56,189,248; }
 .q-fav { --qc: 250,204,21; }
 .q-desks { --qc: 167,139,250; }

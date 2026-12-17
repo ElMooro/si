@@ -9,7 +9,7 @@ header.mh-top{display:flex;justify-content:space-between;align-items:center;gap:
 .brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
 header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
 .wrap{padding:8px 8px 30px}
-h1{font-size:19px;margin:2px 4px 0;display:inline-block}.mut{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
+.mut{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
 .mh-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 4px 6px;position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);padding:6px 0}
 .mh-bar .k{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase}
 #mh-sort{display:flex;gap:3px}
@@ -33,20 +33,33 @@ h1{font-size:19px;margin:2px 4px 0;display:inline-block}.mut{color:var(--tx3)}.u
 .mh-n{font-family:Inter,system-ui,sans-serif;font-size:10.5px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
 .mh-p{font-size:15px;font-weight:700;white-space:nowrap}.mh-p small{font-size:10.5px;font-weight:600}
 .mh-t .up{color:#b6ffa6}.mh-t .dn{color:#ffb3c0}.mh-t .mut{color:rgba(255,255,255,.55)}
-.mh-c{display:grid;grid-template-columns:1fr 1fr;gap:1px 6px;margin-top:3px;font-size:11px}
-.mh-c span{display:flex;justify-content:space-between;white-space:nowrap}.mh-c em{font-style:normal;color:rgba(255,255,255,.6);margin-right:4px}
-.mh-c span.on{font-weight:800}.mh-c span.on em{color:#fff;text-decoration:underline}
-.mh-c span:last-child{grid-column:1 / span 2}
-.mh-x{display:none;position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:#000;color:#fff;font-size:15px;line-height:20px;cursor:pointer}
+.mh-t{container-type:inline-size}
+.mh-c{display:grid;grid-template-columns:1fr;gap:1px;margin-top:3px;font-size:11px}
+.mh-c span{display:grid;grid-template-columns:22px minmax(44px,auto) 1fr auto;gap:0 4px;align-items:baseline;white-space:nowrap}
+.mh-c em{font-style:normal;color:rgba(255,255,255,.6)}.mh-c b{font-weight:600}
+.mh-c span.on b{font-weight:800}.mh-c span.on em{color:#fff;text-decoration:underline}
+.mh-c s{text-decoration:none;font-size:10px;text-align:right;overflow:hidden;text-overflow:ellipsis}.mh-c u{text-decoration:none;font-size:9.5px;display:none;min-width:42px;text-align:right}
+@container (min-width:178px){.mh-c u{display:inline}}
+.mh-t .adding,.mh-leg .adding{color:#7dff5a}.mh-t .dumping,.mh-leg .dumping{color:#ff7a92}.mh-t .steady,.mh-leg .steady{color:rgba(255,255,255,.6)}.mh-c s.na{color:rgba(255,255,255,.4);font-size:9.5px}
+.mh-leg{font-family:var(--mono);font-size:11px;color:var(--tx3)}.mh-leg b{font-weight:600;margin-left:4px}
+.mh-pen{border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:5px;width:20px;height:18px;font-size:12px;line-height:16px;padding:0;cursor:pointer;margin-left:4px;flex:none}
+.mh-pen:hover{background:var(--acc);color:#000}.mh-h i{margin-left:auto}
+#mh-swap{display:none;position:fixed;z-index:60;background:#0a0b0e;border:1px solid var(--acc);border-radius:10px;padding:8px;box-shadow:0 8px 30px rgba(0,0,0,.8)}
+.mh-sw-h{font-family:var(--mono);font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px;margin-bottom:6px}.mh-sw-h b{color:var(--acc)}
+.mh-sw-x{margin-left:auto;background:none;border:0;color:var(--tx2);font-size:18px;cursor:pointer}
+#mh-sq{width:100%;background:#000;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:13px}
+#mh-ssug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx2);font-size:12.5px;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mh-ssug button:hover,#mh-ssug button.hi{background:var(--bg2)}#mh-ssug b{color:var(--tx);font-family:var(--mono);margin-right:6px}#mh-ssug i{color:var(--tx3);font-style:normal;font-size:11px}
+.mh-sw-f{margin-top:6px;display:flex;justify-content:flex-end}
+.mh-x{display:none;position:absolute;top:3px;right:26px;width:22px;height:22px;border-radius:50%;border:0;background:#000;color:#fff;font-size:15px;line-height:20px;cursor:pointer}
 #mh.editing .mh-x{display:block}#mh.editing .mh-t{cursor:default}#mh.editing .mh-h i{visibility:hidden}
 @media (max-width:700px){header.mh-top{flex-wrap:wrap;padding:8px 10px}header nav a{margin-left:10px}.wrap{padding:6px 4px 24px}
-  #mh{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:2px}.mh-t{padding:5px 5px;min-height:90px}.mh-h b{font-size:13px}.mh-p{font-size:13.5px}.mh-c{font-size:10px;gap:1px 4px}
+  #mh{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:2px}.mh-t{padding:5px 5px;min-height:90px}.mh-h b{font-size:13px}.mh-p{font-size:13.5px}.mh-c{font-size:10px}.mh-c span{grid-template-columns:18px minmax(38px,auto) 1fr}
   #mh-q{width:150px}.mh-bar{position:static}}
 </style></head><body>
 <header class="mh-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
 <nav><a href="/">Desk</a><a href="/my-heatmap.html" class="on">My heat map</a><a href="/asset-performance.html">Asset performance</a><a href="/market-map.html">S&amp;P 500 map</a><a href="/chart.html">Chart</a></nav></header>
 <div class="wrap" data-jh-own-order="1">
-  <h1>My heat map</h1> <span id="mh-status" class="mut"></span>
   <div class="mh-bar">
     <span class="k">Sort by</span><div id="mh-sort"></div>
     <form id="mh-add" autocomplete="off"><input id="mh-q" placeholder="Add a stock, fund, coin…" aria-label="Add a symbol"><div id="mh-sug"></div></form>
@@ -56,14 +69,20 @@ h1{font-size:19px;margin:2px 4px 0;display:inline-block}.mut{color:var(--tx3)}.u
     <button class="mh-btn" id="mh-share" type="button">Share link</button>
     <button class="mh-btn" id="mh-reload" type="button">Refresh prices</button>
     <button class="mh-btn" id="mh-reset" type="button">Starter list</button>
+    <span class="mh-leg" title="Net institutional flow beside each time frame: money in minus money out">Institutions: <b class="adding">▲ adding</b> <b class="dumping">▼ dumping</b> <b class="steady">• steady</b></span>
+    <span id="mh-status" class="mut"></span>
     <span id="mh-msg"></span>
   </div>
+  <div id="mh-swap" role="dialog" aria-label="Change this pick"><form id="mh-swap-f" autocomplete="off"><div class="mh-sw-h">Change <b id="mh-swap-s"></b> to <button type="button" id="mh-swap-x" class="mh-sw-x" title="Close">×</button></div>
+    <input id="mh-sq" placeholder="Any stock, fund, coin, index…" aria-label="New symbol"><div id="mh-ssug"></div>
+    <div class="mh-sw-f"><button type="button" class="mh-btn" id="mh-swap-rm">Remove it</button></div></form></div>
   <div id="mh-shared" style="display:none">You opened a shared list of <b id="mh-shared-n"></b> picks. <button class="mh-btn" id="mh-keep" type="button">Make it my list</button> <button class="mh-btn" id="mh-mine" type="button">Back to my list</button></div>
   <div id="mh" aria-live="polite"></div>
   <p id="mh-sync"></p>
-  <p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Change is the price now against the last close on or before the same day 1 week, 1, 3, 6 and 12 months ago. Price only, dividends not added. US stocks and funds use the live price while the market trades; others use the latest daily close. Click a tile to open its chart.</p>
+  <p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Beside each time frame is the net institutional flow, money in minus money out, and whether institutions are adding or dumping (steady when the net is under 0.05% of what they hold, 0.1% for a 13F quarter). Funds: creations minus redemptions. S&amp;P 500: its index funds SPY, IVV, VOO and SPYM. Coins: their US spot funds (bitcoin, ether, solana, XRP, dogecoin, litecoin; other coins have none). Stocks: 1W, 1M, 6M and 1Y are the holding funds' creations passed through to the stock (fund flow times its weight in each fund); 1Q is the net shares bought or sold by 13F managers that filed both of the last two quarters, at today's price. "no data" means no such record exists for that asset or time frame. Hover a line for its source. Press ✎ on a tile to change it to any asset.</p>
+<p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Change is the price now against the last close on or before the same day 1 week, 1, 3, 6 and 12 months ago. Price only, dividends not added. US stocks and funds use the live price while the market trades; others use the latest daily close. Click a tile to open its chart.</p>
 </div>
-<script src="/jh-my-heatmap.js?v=20261217b"></script>
+<script src="/jh-my-heatmap.js?v=20261217c"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>

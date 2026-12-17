@@ -27,7 +27,7 @@ import re
 
 SCHEMA = "etf-universe.v1"
 VERSION = "1.3.1"
-WINDOWS = (1, 5, 20, 60)
+WINDOWS = (1, 5, 20, 60, 126, 252)    # sessions: a day, a week, a month, a quarter, half a year, a year (2026-12-17: 126 and 252 for the heat map)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 SHARE_NOISE = 100            # shares: since 2026-12-14 iShares' file gives shares outstanding to fractions of a share
                              # (113400000.12, then .86); real moves are creation units of 5,000 shares and more
@@ -396,7 +396,7 @@ def estimate(rows, market_day):
     px, sh = rows[0][1], rows[0][2]
     out = {"as_of": rows[0][0], "shares": sh, "nav": px, "aum": px * sh, "source": "fmp", "days": len(rows), "current": days_between(rows[0][0], market_day) <= 12,
            "w1": None, "run": 0, "sources": {"fmp": len(rows)}}
-    for key, span in (("w5", 7), ("w20", 30), ("w60", 90)):
+    for key, span in (("w5", 7), ("w20", 30), ("w60", 90), ("w126", 182), ("w252", 365)):
         back = next((r for r in rows if days_between(r[0], market_day) >= span), None)
         out[key] = (sh - back[2]) * px if back and len(rows) > 1 else None
     return out
@@ -465,7 +465,7 @@ class Holders:
         self.n = 0
         self.shares = 0.0
         self.mv = 0.0
-        self.lt = [0.0, 0.0, 0.0]          # the fund's 1 / 5 / 20-day flow x its weight in this security
+        self.lt = [0.0] * 6                # the fund's 1 / 5 / 20 / 60 / 126 / 252-session flow x its weight in this security
         self.top = []
 
     def add(self, fund, shares, weight, mv, flows, name=None):

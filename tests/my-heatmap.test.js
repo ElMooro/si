@@ -93,3 +93,65 @@ test('the page wires the module, GO and the app menu reach it, and the drawer sy
   assert.match(dr, /ext: getExtras\(\)/);
   assert.match(dr, /window\.__jhUserSync/);
 });
+
+/* 1.1.0: bigger starter, swap, net institutional flow (his Dec 17 ask) */
+test('the old 24-pick starter upgrades to the 54-pick one; an edited list stays as it is', () => {
+  assert.equal(H.STARTER.length, 54);
+  assert.equal(new Set(H.STARTER).size, 54);
+  const up = H.normState({ list: H.OLD_STARTER.slice().reverse(), sort: '1y' });
+  assert.equal(up.list.length, 54); assert.equal(up.sort, '1y');
+  const mine = H.normState({ list: H.OLD_STARTER.slice(0, 23).concat(['ZS']) });
+  assert.equal(mine.list.length, 24); assert.equal(mine.list[23].s, 'ZS');
+});
+test('swap puts the new pick in the old one\'s place and never duplicates', () => {
+  const l = [{ s: 'AAPL' }, { s: 'MSFT' }, { s: 'GLD' }];
+  assert.deepEqual(H.swap(l, 'MSFT', 'NVDA').map(x => x.s), ['AAPL', 'NVDA', 'GLD']);
+  assert.deepEqual(H.swap(l, 'MSFT', 'GLD').map(x => x.s), ['AAPL', 'GLD']);
+  assert.deepEqual(H.swap(l, 'MSFT', '^GSPC').map(x => x.s), ['AAPL', 'MSFT', 'GLD']);
+  assert.deepEqual(H.swap(l, 'MSFT', { s: 'btc/usd', n: 'Bitcoin' }).map(x => x.s), ['AAPL', 'BTCUSD', 'GLD']);
+});
+test('flow plan: index -> its funds, coins -> spot funds, BRK.B -> BRK-B documents', () => {
+  assert.deepEqual(H.flowPlan({ s: '^GSPC' }).funds, ['SPY', 'IVV', 'VOO', 'SPYM']);
+  assert.equal(H.flowPlan({ s: 'BTCUSD' }).funds[0], 'IBIT');
+  assert.equal(H.flowPlan({ s: 'ADAUSD' }).funds.length, 0);
+  assert.equal(H.flowPlan({ s: 'NVDA' }).kind, 'fund-or-stock');
+  assert.equal(H.flowPlan({ s: 'EURUSD=X' }).kind, 'none');
+  assert.equal(H.docName('brk.b'), 'BRK-B');
+});
+test('fund windows: engine fields first, else the daily series when long enough', () => {
+  const ser = []; for (let i = 0; i < 130; i++) ser.push(['d' + i, i < 125 ? 0 : 100, 1, 1, 'issuer']);
+  const w = H.fundWins({ aum: 1e6, w5: -500, w20: null, w60: null, series: ser });
+  assert.equal(w['1w'].v, -500); assert.equal(w['1m'].v, 500); assert.equal(w['1q'].v, 500); assert.equal(w['6m'].v, 500); assert.equal(w['1y'], null);
+  const w2 = H.fundWins({ aum: 1e6, w5: 1, w20: 2, w60: 3, w126: 4, w252: 5, series: [] });
+  assert.deepEqual(['1w', '1m', '1q', '6m', '1y'].map(k => w2[k].v), [1, 2, 3, 4, 5]);
+});
+test('several funds as one: a period counts only when 60% of assets have it', () => {
+  const s = H.sumWins([{ aum: 80, w5: 10, w20: 20, w60: 30, w126: null, w252: null, series: [] }, { aum: 20, w5: 5, w20: null, series: [] }, { aum: 50, current: false, w5: 999 }]);
+  assert.equal(s['1w'].v, 15); assert.equal(s['1w'].base, 100); assert.equal(s['1m'].v, 20); assert.equal(s['6m'], null); assert.equal(s.n, 2);
+});
+test('stock windows: ETF pass-through for 1W, 1M, 6M, 1Y; 13F like-for-like managers for 1Q', () => {
+  const sdoc = { etf_value_usd: 1e9, flows_usd: [1, 2e6, -3e6, 4e6, 5e6, -6e6] };
+  const idoc = { period: '2026-09-30', summary: { net_sh: -8480918, shares_before: 9685815330, price: 333.02, split: null } };
+  const w = H.stockWins(sdoc, idoc, 272);
+  assert.equal(w['1w'].v, 2e6); assert.equal(w['1m'].v, -3e6); assert.equal(w['6m'].v, 5e6); assert.equal(w['1y'].v, -6e6);
+  assert.equal(Math.round(w['1q'].v / 1e6), -2307); assert.equal(w['1q'].src, '13f'); assert.equal(w['1q'].q, '2026-09-30');
+  assert.equal(H.stockWins(sdoc, { summary: { net_sh: 5, shares_before: 9, split: '10:1' } }, 10)['1q'].src, 'etf');
+  const old = H.stockWins({ etf_value_usd: 1e9, columns: ['fund', 'name', 'issuer', 'shares', 'weight_pct', 'value_usd', 'fund_flow_5d_usd', 'fund_aum_usd'], funds: [['VOO', '', '', 0, 7.7, 0, 1e9, 0], ['IVV', '', '', 0, 8, 0, -5e8, 0]] }, null, 10);
+  assert.equal(Math.round(old['1w'].v), 37000000); assert.equal(old['1m'], null); assert.equal(old['1q'], null);
+});
+test('adding / dumping / steady and money format', () => {
+  assert.equal(H.flowState({ v: 1e6, base: 1e9 }), 'adding');
+  assert.equal(H.flowState({ v: -1e6, base: 1e8 }), 'dumping');
+  assert.equal(H.flowState({ v: 1e5, base: 1e9 }), 'steady');
+  assert.equal(H.flowState({ v: -5e5, base: 1e9, src: '13f' }), 'steady');
+  assert.equal(H.flowState(null), null);
+  assert.equal(H.usd(-2.8e9), '−$2.8B'); assert.equal(H.usd(13.3e9), '+$13B'); assert.equal(H.usd(4.2e6), '+$4.2M'); assert.equal(H.usd(null), '—');
+});
+test('page: no title line, pen and swap box, flows legend, script address', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'my-heatmap.html'), 'utf8');
+  assert.ok(!/<h1>/.test(html));
+  for (const id of ['mh-swap', 'mh-sq', 'mh-ssug', 'mh-swap-rm', 'mh-status']) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.ok(/Institutions: <b class="adding">/.test(html));
+  const js = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
+  assert.ok(js.includes('data-pen=') && js.includes('data/institutions/t/') && js.includes('data/etf-universe/f/') && js.includes('data/etf-universe/s/'));
+});

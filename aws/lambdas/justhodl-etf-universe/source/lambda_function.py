@@ -307,7 +307,7 @@ def build(event, log, generated):
             first = next((ledgers[src][t]["rows"][0] for src in ISSUERS if t in ledgers[src] and ledgers[src][t].get("rows")), None)
             if first:                                                   # the issuer's first day on file: assets known, no flow yet
                 rd = {"as_of": first[0], "shares": first[2], "nav": first[1], "aum": first[3], "source": "issuer", "days": 1, "current": B.days_between(first[0], market_day) <= B.STALE_DAYS,
-                      "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"issuer": 1}}
+                      "w1": None, "w5": None, "w20": None, "w60": None, "w126": None, "w252": None, "run": 0, "sources": {"issuer": 1}}
             elif m and not m.get("trading"):
                 # only FMP's file knows it, and FMP says it does not trade: a matured note, a closed fund, a ticker that was changed.
                 # Its market value there is not a fund's assets (a note of a bank can carry the bank's).
@@ -316,17 +316,17 @@ def build(event, log, generated):
             elif copies.get(t):                                         # the issuer's net assets at FMP, one day of them: assets known, no flow yet
                 c = copies[t][0]
                 rd = {"as_of": c[0], "shares": c[2], "nav": c[1], "aum": c[3], "source": "copy", "days": 1, "current": B.days_between(c[0], market_day) <= B.STALE_DAYS,
-                      "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"copy": 1}}
+                      "w1": None, "w5": None, "w20": None, "w60": None, "w126": None, "w252": None, "run": 0, "sources": {"copy": 1}}
             else:
                 rd = B.estimate((ledgers["fmp"].get(t) or {}).get("rows") or [], market_day)
         if rd is None:
             if not (m.get("cap") and m.get("price")):
                 continue
             rd = {"as_of": fmp_day, "shares": m["cap"] / m["price"], "nav": m["price"], "aum": m["cap"], "source": "fmp", "days": 1, "current": True,
-                  "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"fmp": 1}}
+                  "w1": None, "w5": None, "w20": None, "w60": None, "w126": None, "w252": None, "run": 0, "sources": {"fmp": 1}}
         aum = rd.get("aum")
         row = {"t": t, **tg, "aum": r0(aum), "nav": rd.get("nav"), "shares": r0(rd.get("shares")), "as_of": rd.get("as_of"), "src": rd.get("source"), "current": bool(rd.get("current")),
-               "w1": r0(rd.get("w1")), "w5": r0(rd.get("w5")), "w20": r0(rd.get("w20")), "w60": r0(rd.get("w60")), "run": rd.get("run") or 0, "days": rd.get("days"),
+               "w1": r0(rd.get("w1")), "w5": r0(rd.get("w5")), "w20": r0(rd.get("w20")), "w60": r0(rd.get("w60")), "w126": r0(rd.get("w126")), "w252": r0(rd.get("w252")), "run": rd.get("run") or 0, "days": rd.get("days"),
                "p5": B.share_of(rd.get("w5"), aum), "p20": B.share_of(rd.get("w20"), aum), "note": B.brief(notes.get(t), market_day)}
         funds.append(row)
         by_source[row["src"]] += 1
@@ -395,11 +395,11 @@ def build(event, log, generated):
         worth = B.held_assets(f["aum"], rows) if f["src"] == "fmp" else None
         if worth:
             # an estimated fund whose whole holdings are worth a fraction of FMP's market value for it: the holdings are the fund
-            f.update({"aum": r0(worth), "shares": r0(worth / f["nav"]) if f.get("nav") else None, "w5": None, "w20": None, "w60": None, "p5": None, "p20": None,
+            f.update({"aum": r0(worth), "shares": r0(worth / f["nav"]) if f.get("nav") else None, "w5": None, "w20": None, "w60": None, "w126": None, "w252": None, "p5": None, "p20": None,
                       "note": "assets are what its holdings are worth; FMP's market value for it is not its own"})
             from_holdings += 1
         look = not f["lev"] and f["current"]
-        flows = (f["w1"], f["w5"], f["w20"]) if look else None
+        flows = (f["w1"], f["w5"], f["w20"], f.get("w60"), f.get("w126"), f.get("w252")) if look else None
         mix = B.class_dollars(rows, f["aum"])
         whole = sum(v for v in mix.values() if v > 0)
         shares_by_class = sorted(((c, round(100.0 * v / whole, 2)) for c, v in mix.items() if whole and v / whole >= 0.0005), key=lambda kv: -kv[1])
@@ -442,6 +442,7 @@ def build(event, log, generated):
         top = sorted(h.top, reverse=True)
         blobs["%s/s/%s.json" % (OUT, safe(a))] = pack({"schema": "etf-universe-stock.v1", "generated_at": generated, "ticker": a, "name": m["name"], "n_funds": h.n,
             "etf_shares": r0(h.shares), "etf_value_usd": r0(h.mv), "pct_of_shares_out": pct,
+            "flow_columns": ["1d", "1w", "1m", "1q", "6m", "1y"], "flows_usd": [r0(v) for v in h.lt],     # the holding funds' net creations x their weight here
             "columns": ["fund", "name", "issuer", "shares", "weight_pct", "value_usd", "fund_flow_5d_usd", "fund_aum_usd"],
             "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))

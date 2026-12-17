@@ -32,6 +32,8 @@
     news: '<rect x="3" y="5" width="15" height="14" rx="1.5"/><path d="M18 9h3v8.5a1.5 1.5 0 0 1-3 0M6 9h9M6 12h9M6 15h5"/>',
     scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="11" cy="11" r="3.5"/><path d="M13.5 13.5l3 3"/>',
     analysis: '<path d="M4 20V4M4 20h16"/><path d="M7 15l3.5-4 3 2.5L19 7"/><circle cx="19" cy="7" r="1.3"/>',
+    // Strategies button (Khalid 2026-12-17): a rising tent with a cross bar and a peak dot.
+    strategy: '<path d="M5 19l7-14 7 14"/><path d="M8.5 13h7"/><circle cx="12" cy="5" r="1.2"/><path d="M4 19h16"/>',
     tools: '<path d="M4 20l6-6M14 4a5 5 0 0 0 5 7l-3-3 2-2 3 3a5 5 0 0 0-7-5zM9 9l6 6"/>',
   };
   root.JHIcon = (name, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || P.page}</svg>`;

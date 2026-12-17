@@ -99,9 +99,10 @@ try {
   check('GO is first, then Chart, then the coloured buttons, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'quick-items' && order[3] === 'heatmaps' && order[4] === '_watch' && heatN >= 12, { order: order.slice(0, 6), heatN });
   const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, h: b.offsetHeight })));
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
-  check('ten coloured buttons under Chart: Heatmaps, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, each its own colour',
-    quick.map(x => x.q).join() === 'heatmaps,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Engines/.test(quick[9].label)
-      && new Set(quick.map(x => x.icon)).size === 10 && new Set(quick.map(x => x.border)).size === 10 && quick.every(x => x.h >= 30), quick);
+  // Khalid 2026-12-17: a Strategies button right below Heatmaps.
+  check('eleven coloured buttons under Chart: Heatmaps, Strategies right below it, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, each its own colour',
+    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label)
+      && new Set(quick.map(x => x.icon)).size === 11 && new Set(quick.map(x => x.border)).size === 11 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -126,6 +127,7 @@ try {
     ['news', /News/, '00f-news-panel', (r) => r.bn >= 10 && r.links >= 5, 'market headlines and the news pages'],
     ['scanner', /Stock scanner/, '00g-scanner-panel', (r) => r.sx >= 1 && r.links >= 10, 'S&P 500 screens, smart money boards and every scanner'],
     ['analysis', /Stock analysis/, '00h-analysis-panel', (r) => r.links >= 8 && r.brief >= 0, 'the read on the chart symbol and the research pages'],
+    ['strategies', /Strategies/, '00i-strategies-panel', (r) => r.links >= 20 && r.sell >= 1 && r.picker >= 1, 'every strategy page, the asset picker and when to sell among them'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();
@@ -133,6 +135,7 @@ try {
       const p = document.getElementById('qpanel'); if (!p || !p.querySelector('.qp-h.q-' + q)) return null;
       return { title: p.querySelector('.qp-h').textContent.trim(), ev: p.querySelectorAll('.ev').length, er: p.querySelectorAll('.qer').length, bn: p.querySelectorAll('.bn').length,
         sx: p.querySelectorAll('.sxw, .sxt').length, brief: p.querySelectorAll('.sec[data-sec="_brief"]').length, links: p.querySelectorAll('.it').length,
+        sell: [...p.querySelectorAll('.it')].filter(e => /When to sell/.test(e.textContent)).length, picker: [...p.querySelectorAll('.it')].filter(e => /Asset picker/.test(e.textContent)).length,
         watchInside: p.querySelectorAll('.sec[data-sec="_watch"]').length, sideFolded: document.body.classList.contains('side-collapsed'),
         on: !!document.querySelector(`#quick-items [data-quick="${q}"].on`) };
     }, q).then(x => (x && ok(x) ? x : null)), 45000, 500)

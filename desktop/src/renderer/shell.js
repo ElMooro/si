@@ -839,6 +839,8 @@ function workspacesSectionHtml() {
 // Desks, Pages and Engines open the full list of each (the same lists as "All chart desks" and so on).
 const QUICK = [
   { q: 'heatmaps', label: 'Heatmaps', icon: 'heat', tip: 'Every heat map' },
+  // Khalid 2026-12-17: "add an icon for all the strategies right below the heatmap icon for easy pulling".
+  { q: 'strategies', label: 'Strategies', icon: 'strategy', tip: 'Every strategy: what to buy, when to sell, backtests and portfolios' },
   { q: '_watch', label: 'Watch', icon: 'gauge', tip: 'The Watch list' },
   { q: '_fav', label: 'Favorites', icon: 'star', tip: 'Your favourites' },
   // Khalid 2026-12-16 23:31 UTC: one button each for Economic calendar, News, Stock Scanner and Stock Analysis.
@@ -959,12 +961,38 @@ function qAnalysisHtml() {
     ['page', '/analyst-actions.html', 'Analyst actions'], ['desk', 'eva', 'Economic value added'], ['desk', 'research', 'Research desk on the chart']]);
   return quick + read + links;
 }
+// Strategies: every strategy page in one list, picks first, then when to sell, backtests, portfolios and the specialist desks.
+const STRATEGY_PAGES = [
+  ['page', '/asset-picker.html', 'Asset picker: every asset ranked by return for the risk'],
+  ['page', '/opportunity-finder.html', 'Opportunity finder: big upside, small downside'],
+  ['page', '/risk-reward.html', 'Risk versus reward meter'],
+  ['page', '/sell.html', 'When to sell: 19 sell rules tested since 1996'],
+  ['page', '/katlin.html', 'Katlin buy desk'], ['page', '/fortress.html', 'Fortress coil: holds up in a dump'],
+  ['desk', 'bottom', 'Bottom desk'], ['page', '/trend-turns.html', 'Trend turns'],
+  ['page', '/strategy-backtest.html', 'Strategy backtest: test a rule on any symbol'],
+  ['page', '/strategy-portfolio.html', 'Strategy portfolio: proven strategies combined'],
+  ['page', '/proven-portfolio.html', 'Proven-edge portfolio'],
+  ['page', '/portfolio-builder.html', 'Portfolio builder: risk parity, risk budgets'],
+  ['page', '/factor-model.html', 'Factor model: value, momentum, quality'],
+  ['page', '/hf-crowding.html', 'Hedge fund crowding'],
+  ['page', '/systematic-flows.html', 'Systematic flows: trend funds, vol control'],
+  ['page', '/dealer-gamma.html', 'Dealer gamma: flip, call and put walls'],
+  ['page', '/stat-arb.html', 'Pairs and baskets scanner'], ['page', '/pairs-arb.html', 'Pairs desk'],
+  ['page', '/event-desk.html', 'Event-driven: mergers, index adds, spin-offs'],
+  ['page', '/pead-signals.html', 'After-earnings drift signals'],
+  ['page', '/carry-trade.html', 'Carry trade and unwind risk'],
+  ['page', '/rotation-radar.html', 'Rotation radar'], ['page', '/top-signals.html', 'Top signals'],
+  ['page', '/signal-scorecard.html', 'Signal scorecard: how each signal did'],
+  ['page', '/strategist.html', 'The strategist: whole-fleet read'],
+];
+function qStrategiesHtml() { return qLinks('_qstrat-links', 'Strategies', 'strategy', STRATEGY_PAGES); }
 function quickPanelBody(q) {
   const ix = S.index;
   if (q === 'calendar') return qCalendarHtml();
   if (q === 'news') return qNewsHtml();
   if (q === 'scanner') return qScannerHtml();
   if (q === 'analysis') return qAnalysisHtml();
+  if (q === 'strategies') return qStrategiesHtml();
   if (q === 'heatmaps') {
     const heat = ix && ix.sections.find(s => s.id === 'heatmaps');
     return heat ? sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items) : '';
@@ -985,7 +1013,7 @@ function renderQuickPanel() {
     return;
   }
   const x = QUICK.find(k => k.q === S.qpanel);
-  const empty = { _fav: 'No favourites yet. Click the star beside any page in the menu or the search box to add one.', _watch: 'Watch is still loading its first readings.', heatmaps: 'The heat maps list is still loading.' };
+  const empty = { _fav: 'No favourites yet. Click the star beside any page in the menu or the search box to add one.', _watch: 'Watch is still loading its first readings.', heatmaps: 'The heat maps list is still loading.', strategies: 'The strategies list is still loading.' };
   const body = quickPanelBody(S.qpanel) || `<div class="qp-empty">${esc(empty[S.qpanel] || '')}</div>`;
   const html = `<div class="qp-h q-${esc(S.qpanel.replace(/^_/, ''))}">${JHIcon(x.icon)}<span>${esc(x.label)}</span><button class="qp-x" data-qclose="1" title="Close (Esc)">${X_ICON}</button></div><div class="qp-b${QMULTI.has(S.qpanel) ? ' multi' : ''}">${body}</div>`;
   if (!p) {

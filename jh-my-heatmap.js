@@ -1,8 +1,12 @@
-/* jh-my-heatmap.js 1.0.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
+/* jh-my-heatmap.js 1.1.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
  * edge to edge, price + 1W / 1M / 1Q / 6M / 1Y change, strongest first by the period he picks, S&P 500 always pinned first (his standing rule).
  * Prices: the site's data proxy (/yf-ohlc warehouse first then Yahoo, /ohlc warehouse, /quotes live snapshot). Real data only, nothing made up.
  * The list is saved in this browser (localStorage jh_myheat) and, when signed in, to his account through the nav drawer's /userdata sync
- * (window.__jhUserSync, key "myheat"), so it follows him to every device and the Windows app. Share link ?s=SPY,QQQ carries a list anywhere. */
+ * (window.__jhUserSync, key "myheat"), so it follows him to every device and the Windows app. Share link ?s=SPY,QQQ carries a list anywhere.
+ * 1.1.0 (his Dec 17 ask): 54 picks to fill the page, no title line, a pen on each tile to swap it for any asset, and beside each time frame the
+ * net institutional flow (money in minus money out) with adding / dumping: funds = creations minus redemptions (justhodl-etf-universe), the
+ * S&P 500 = its four big index funds, coins = their US spot funds, stocks = ETF creations passed through to the stock (1W, 1M, 6M, 1Y) and
+ * 13F managers' net buying in the latest filed quarter (1Q; justhodl-institutions). Where none of these exists the cell says so. */
 (function (root) {
   'use strict';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
@@ -11,7 +15,15 @@
   var PERIODS = [['1w', '1W', 7, 'd', 8], ['1m', '1M', 1, 'm', 15], ['1q', '1Q', 3, 'm', 25], ['6m', '6M', 6, 'm', 40], ['1y', '1Y', 12, 'm', 60]];
   var PIN = { s: '^GSPC', n: 'S&P 500', m: 'index' };
   var CRYPTO = /^(BTC|ETH|SOL|XRP|BNB|DOGE|ADA|AVAX|LINK|DOT|LTC|BCH|TRX|TON|SHIB|XLM|ATOM|NEAR|UNI|AAVE|SUI|APT|ARB|OP|HBAR|ICP|FIL|ETC|XMR|PEPE|RNDR|RENDER|INJ|TAO|HYPE|ONDO|SEI|TIA|MKR|ALGO|VET|POL|MATIC|KAS|STX|IMX|GRT|LDO|JUP|WIF|BONK|FET|CRO|OKB|LEO|XTZ|EOS|SAND|MANA|AXS|FLOW|CHZ|EGLD|QNT|THETA|RUNE|ENA|PENDLE|PYTH|ZEC|DASH)$/;
-  var STARTER = ['QQQ', 'DIA', 'IWM', 'NVDA', 'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'AVGO', 'TSLA', 'JPM', 'XLK', 'XLF', 'XLE', 'XLV', 'GLD', 'SLV', 'TLT', 'HYG', 'EEM', 'BTCUSD', 'ETHUSD', 'SOLUSD'];
+  var OLD_STARTER = ['QQQ', 'DIA', 'IWM', 'NVDA', 'AAPL', 'MSFT', 'AMZN', 'GOOGL', 'META', 'AVGO', 'TSLA', 'JPM', 'XLK', 'XLF', 'XLE', 'XLV', 'GLD', 'SLV', 'TLT', 'HYG', 'EEM', 'BTCUSD', 'ETHUSD', 'SOLUSD'];
+  var STARTER = OLD_STARTER.concat(['LLY', 'V', 'MA', 'WMT', 'COST', 'ORCL', 'NFLX', 'AMD', 'PLTR', 'BRK.B', 'UNH', 'XOM', 'XLC', 'XLY', 'XLI', 'XLU', 'XLP', 'SMH', 'GDX', 'USO', 'CPER',
+    'EFA', 'EWJ', 'FXI', 'INDA', 'IEF', 'LQD', 'XRPUSD', 'BNBUSD', 'DOGEUSD']);
+  /* where net institutional flow is read for what is not a fund or a stock: the S&P 500's big index funds, each coin's US spot funds */
+  var FLOW_FUNDS = { '^GSPC': ['SPY', 'IVV', 'VOO', 'SPYM'], BTC: ['IBIT', 'FBTC', 'GBTC', 'BTC', 'ARKB', 'BITB', 'HODL', 'BRRR', 'EZBC', 'BTCO', 'BTCW'],
+    ETH: ['ETHA', 'FETH', 'ETHE', 'ETH', 'ETHW', 'CETH', 'QETH', 'EZET'], SOL: ['BSOL', 'GSOL', 'FSOL', 'VSOL', 'SOEZ'], XRP: ['XRPC', 'GXRP', 'XRPZ', 'XRP', 'TOXR'],
+    DOGE: ['GDOG', 'BWOW'], LTC: ['LTCC'] };
+  /* period -> sessions of fund flow */
+  var FLOW_N = { '1w': 5, '1m': 20, '1q': 60, '6m': 126, '1y': 252 };
   var PACKS = [
     ['Mega caps', ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'AVGO', 'TSLA', 'BRK.B', 'JPM', 'LLY', 'V', 'WMT', 'ORCL', 'NFLX']],
     ['Sector funds', ['XLK', 'XLC', 'XLY', 'XLF', 'XLV', 'XLI', 'XLE', 'XLB', 'XLU', 'XLRE', 'XLP', 'SMH']],
@@ -120,12 +132,96 @@
       list.push({ s: s, n: it.n ? String(it.n).slice(0, 80) : undefined, m: it.m ? String(it.m).slice(0, 20) : undefined });
     });
     var sort = PERIODS.some(function (p) { return p[0] === st.sort; }) ? st.sort : '1m';
+    /* the first starter list, never changed by him: it becomes the bigger one that fills the page */
+    if (list.length === OLD_STARTER.length && OLD_STARTER.every(function (x, i) { return list.some(function (y) { return y.s === x; }); })) list = STARTER.map(function (x) { return { s: x }; });
     return { v: 1, list: list.slice(0, 400), sort: sort, ts: +st.ts || 0 };
+  }
+  /* swap the pick `from` for `to` in place (same spot in his list) */
+  function swap(list, from, to) {
+    from = cleanSym(from); var t = typeof to === 'string' ? { s: to } : to, s = cleanSym(t && t.s);
+    if (!s || isPin(s) || s === from) return list;
+    var out = [], placed = false;
+    list.forEach(function (x) {
+      var k = cleanSym(x.s);
+      if (k === from) { out.push({ s: s, n: t.n || undefined, m: t.m || undefined }); placed = true; }
+      else if (k !== s) out.push(x);
+    });
+    if (!placed) out.push({ s: s, n: t.n || undefined, m: t.m || undefined });
+    return out;
+  }
+
+  /* ---------------- net institutional flow ---------------- */
+  function docName(s) { return cleanSym(s).replace(/\./g, '-'); }
+  /* what to read for a pick: {kind, funds:[...]} for funds, the index and coins, {kind:'stock'} for the rest */
+  function flowPlan(it) {
+    var s = cleanSym(it.s);
+    if (isPin(s)) return { kind: 'index', funds: FLOW_FUNDS['^GSPC'] };
+    if (isCrypto(it)) { var c = s.replace(/USDT?$/, ''); return FLOW_FUNDS[c] ? { kind: 'coin', funds: FLOW_FUNDS[c] } : { kind: 'coin', funds: [] }; }
+    if (/[\^=]/.test(s) || /-USD$/.test(s) || /^(fx|forex|currenc|index|futures?)/i.test(it.m || '')) return { kind: 'none' };
+    return { kind: 'fund-or-stock', funds: [s] };
+  }
+  /* a fund's net creations over each period from justhodl-etf-universe's f/<T>.json: the engine's window when it has one, else the
+     sum of its published daily series when it is long enough */
+  function fundWins(doc) {
+    var out = {}; if (!doc) return out;
+    var ser = Array.isArray(doc.series) ? doc.series : [], key = { '1w': 'w5', '1m': 'w20', '1q': 'w60', '6m': 'w126', '1y': 'w252' };
+    PERIODS.forEach(function (p) {
+      var v = doc[key[p[0]]], n = FLOW_N[p[0]];
+      if ((v == null || !isFinite(v)) && ser.length >= n + 1) { v = 0; ser.slice(-n).forEach(function (r) { v += Number(r[1]) || 0; }); }
+      out[p[0]] = v != null && isFinite(v) ? { v: +v, base: +doc.aum || null } : null;
+    });
+    return out;
+  }
+  /* several funds as one (the S&P 500, a coin): a period counts when the funds that have it hold at least 60% of the group's assets */
+  function sumWins(list) {
+    var docs = list.filter(function (d) { return d && d.current !== false && d.aum > 0; }), tot = 0, out = {};
+    docs.forEach(function (d) { tot += d.aum; });
+    PERIODS.forEach(function (p) {
+      var v = 0, cov = 0;
+      docs.forEach(function (d) { var w = fundWins(d)[p[0]]; if (w) { v += w.v; cov += d.aum; } });
+      out[p[0]] = tot && cov / tot >= 0.6 ? { v: v, base: tot, cov: cov / tot } : null;
+    });
+    out.n = docs.length;
+    return out;
+  }
+  /* a stock: 1W, 1M, 6M, 1Y = the funds that hold it, their creations x its weight in each (etf-universe s/<T>.json); 1Q = 13F managers that
+     filed both of the last two quarters, their net shares bought or sold at today's price (institutions t/<T>.json summary). Totals across all
+     filers are not used: managers that start or stop filing move them by far more than any buying (AAPL Sep 2026: -$63B vs -$2.8B like for like). */
+  function stockWins(sdoc, idoc, price) {
+    var out = { '1w': null, '1m': null, '1q': null, '6m': null, '1y': null };
+    if (sdoc) {
+      var base = +sdoc.etf_value_usd || null, f = sdoc.flows_usd;
+      if (Array.isArray(f) && f.length >= 6) [['1w', 1], ['1m', 2], ['1q', 3], ['6m', 4], ['1y', 5]].forEach(function (k) { if (f[k[1]] != null && isFinite(f[k[1]])) out[k[0]] = { v: +f[k[1]], base: base, src: 'etf' }; });
+      else if (Array.isArray(sdoc.funds) && sdoc.funds.length) {
+        var c = sdoc.columns || [], iw = c.indexOf('weight_pct'), ifl = c.indexOf('fund_flow_5d_usd'), v = 0, any = false;
+        if (iw >= 0 && ifl >= 0) sdoc.funds.forEach(function (r) { var fl = Number(r[ifl]), w = Number(r[iw]); if (r[ifl] != null && isFinite(fl) && isFinite(w)) { v += fl * w / 100; any = true; } });
+        if (any) out['1w'] = { v: v, base: base, src: 'etf', part: 1 };
+      }
+    }
+    var sm = idoc && idoc.summary;
+    if (sm && !sm.split && sm.net_sh != null && isFinite(sm.net_sh) && sm.shares_before > 0) {
+      var px = price > 0 ? price : +sm.price;
+      if (px > 0) out['1q'] = { v: sm.net_sh * px, base: sm.shares_before * px, src: '13f', q: idoc.period || null };
+    }
+    return out;
+  }
+  /* adding / dumping / steady: steady when the net is under 0.05% of what is held (0.1% for a 13F quarter) */
+  function flowState(w) {
+    if (!w || w.v == null || !isFinite(w.v)) return null;
+    var p = w.base ? 100 * w.v / w.base : null, cut = w.src === '13f' ? 0.1 : 0.05;
+    if (p != null && Math.abs(p) < cut) return 'steady';
+    return w.v > 0 ? 'adding' : w.v < 0 ? 'dumping' : 'steady';
+  }
+  function usd(v) {
+    if (v == null || !isFinite(v)) return '—';
+    var a = Math.abs(v), sg = v > 0 ? '+' : v < 0 ? '−' : '';
+    return sg + '$' + (a >= 1e12 ? (a / 1e12).toFixed(1) + 'T' : a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e3 ? Math.round(a / 1e3) + 'K' : Math.round(a));
   }
   function starter() { return normState({ list: STARTER, sort: '1m', ts: 0 }); }
 
-  var API = { version: '1.0.0', PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, STARTER: STARTER, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
-    toBars: toBars, better: better, shift: shift, calc: calc, order: order, parseList: parseList, normState: normState, starter: starter, trim: trim };
+  var API = { version: '1.1.0', PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, STARTER: STARTER, OLD_STARTER: OLD_STARTER, FLOW_FUNDS: FLOW_FUNDS, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
+    toBars: toBars, better: better, shift: shift, calc: calc, order: order, parseList: parseList, normState: normState, starter: starter, trim: trim, swap: swap,
+    docName: docName, flowPlan: flowPlan, fundWins: fundWins, sumWins: sumWins, stockWins: stockWins, flowState: flowState, usd: usd };
   root.JHMyHeat = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (typeof document === 'undefined' || !document.getElementById || !document.getElementById('mh')) return;
@@ -142,7 +238,7 @@
     return 'background:rgba(' + (v >= 0 ? '22,150,40,' : '200,20,50,') + (0.16 + 0.62 * a).toFixed(2) + ')';
   }
 
-  var S = load(), data = {}, names = {}, live = {}, busy = 0, loaded = false, edit = false, INSTR = null, timer = null;
+  var S = load(), data = {}, names = {}, live = {}, flows = {}, busy = 0, fbusy = 0, loaded = false, floaded = false, edit = false, INSTR = null, timer = null, swapOf = null;
   function load() {
     var q = new URLSearchParams(location.search).get('s');
     var st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
@@ -200,6 +296,48 @@
       });
     }));
   }
+  /* ---- net institutional flow ---- */
+  var FKEY = 'jh_myheat_flow_v1', FLOW_TTL = 6 * 60 * 60 * 1000;
+  var DATA = /(^|\.)justhodl\.ai$/.test(location.hostname) ? '/' : 'https://justhodl.ai/';
+  function dataJSON(path) { return getJSON(DATA + path); }
+  function readFCache() { try { return JSON.parse(localStorage.getItem(FKEY) || '{}') || {}; } catch (e) { return {}; } }
+  function writeFCache(sym, f) {
+    var c = readFCache(); c[sym] = { t: Date.now(), f: f };
+    var ks = Object.keys(c); if (ks.length > 450) { ks.sort(function (a, b) { return c[a].t - c[b].t; }); ks.slice(0, ks.length - 450).forEach(function (k) { delete c[k]; }); }
+    try { localStorage.setItem(FKEY, JSON.stringify(c)); } catch (e) { }
+  }
+  function fundDoc(t) { return dataJSON('data/etf-universe/f/' + encodeURIComponent(docName(t)) + '.json'); }
+  function loadFlow(it, force) {
+    var sym = cleanSym(it.s), plan = flowPlan(it);
+    if (!force) { var c = readFCache()[sym]; if (c && Date.now() - c.t < FLOW_TTL && c.f) { flows[sym] = c.f; return Promise.resolve(c.f); } }
+    var done = function (f) { flows[sym] = f; if (f && f.kind !== 'none') writeFCache(sym, f); return f; };
+    if (plan.kind === 'none') return Promise.resolve(done({ kind: 'none' }));
+    if (plan.kind === 'index' || plan.kind === 'coin') {
+      if (!plan.funds.length) return Promise.resolve(done({ kind: 'none', why: 'no US fund holds this coin' }));
+      return Promise.all(plan.funds.map(fundDoc)).then(function (docs) { var w = sumWins(docs); return done({ kind: plan.kind, w: w, n: w.n, funds: plan.funds }); });
+    }
+    return fundDoc(sym).then(function (fd) {
+      if (fd && fd.t && fd.kind !== 'stock') return done({ kind: 'fund', w: fundWins(fd), as_of: fd.as_of });
+      var nm = encodeURIComponent(docName(sym));
+      return Promise.all([dataJSON('data/etf-universe/s/' + nm + '.json'), dataJSON('data/institutions/t/' + nm + '.json')]).then(function (r) {
+        if (!r[0] && !r[1]) return done({ kind: 'none' });
+        var d = data[sym];
+        return done({ kind: 'stock', w: stockWins(r[0], r[1], d && d.price), q: r[1] && r[1].period || null });
+      });
+    });
+  }
+  function flowsAll(force) {
+    fbusy++; var n = 0;
+    return pool(all(), 6, function (it) { return loadFlow(it, force).then(function () { if (++n % 6 === 0) render(); }); })
+      .then(function () { fbusy--; floaded = true; render(); }, function () { fbusy--; floaded = true; render(); });
+  }
+  var KIND_SRC = { fund: 'fund creations minus redemptions', index: 'the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions', coin: 'its US spot funds, creations minus redemptions' };
+  function flowTip(kind, p, w, st, f) {
+    var lab = { '1w': '1 week', '1m': '1 month', '1q': '1 quarter', '6m': '6 months', '1y': '1 year' }[p];
+    if (!w) return lab + ': no institutional flow data' + (kind === 'none' ? ' for this kind of asset' : ' for this time frame');
+    var src = kind === 'stock' ? (w.src === '13f' ? '13F managers that filed both quarters, net shares bought or sold in the quarter ended ' + (f.q || 'latest') + ', at today\'s price' : 'ETF creations passed through to the stock (fund flow x its weight)' + (w.part ? ', largest holders only' : '')) : KIND_SRC[kind];
+    return lab + ': institutions ' + st + ', net ' + usd(w.v) + (w.base ? ' (' + (100 * w.v / w.base).toFixed(2) + '% of what they hold)' : '') + ' · ' + src;
+  }
   function dayNY(ms) { try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return dayOf(ms); } }
   function all() { return [PIN].concat(S.shared || S.list); }
   function compute(it) { var sym = cleanSym(it.s); return bars(it).then(function (b) { data[sym] = b && b.length ? calc(b, live[sym]) : { err: 1 }; }); }
@@ -210,7 +348,7 @@
     return quotes().catch(function () { }).then(function () {
       var done = 0;
       return pool(items, 6, function (it) { if (force) { var s = cleanSym(it.s); mem[s] = null; } return compute(it).then(function () { if (++done % 6 === 0) render(); }); });
-    }).then(function () { busy--; loaded = true; S.updated = new Date(); render(); }, function () { busy--; loaded = true; render(); });
+    }).then(function () { busy--; loaded = true; S.updated = new Date(); render(); flowsAll(force); }, function () { busy--; loaded = true; render(); flowsAll(force); });
   }
   function relive() {
     if (document.hidden) return;
@@ -251,17 +389,24 @@
   function status() {
     var sp = PERIODS.filter(function (p) { return p[0] === S.sort; })[0];
     var n = (S.shared || S.list).length, t = S.updated ? S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-    $('mh-status').textContent = (busy ? 'Reading prices… ' : '') + n + ' picks plus the S&P 500, strongest ' + sp[1] + ' change first' + (t ? ' · prices read ' + t : '');
+    $('mh-status').textContent = (busy ? 'Reading prices… ' : fbusy ? 'Reading flows… ' : '') + n + ' picks + S&P 500 · strongest ' + sp[1] + ' first' + (t ? ' · read ' + t : '');
   }
   function tile(it, rank) {
     var s = cleanSym(it.s), d = data[s], pin = isPin(s), sp = PERIODS.filter(function (p) { return p[0] === S.sort; })[0];
     var label = pin ? 'S&P 500' : s.replace(/USD$/, isCrypto(it) ? '' : 'USD');
     var nm = pin ? 'Index · always first' : nameOf(it);
     var v = d && d.ch ? d.ch[S.sort] : null;
-    var cells = PERIODS.map(function (p) { var x = d && d.ch ? d.ch[p[0]] : null; return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '"><em>' + p[1] + '</em>' + (d ? pct(x) : '…') + '</span>'; }).join('');
+    var f = flows[s], fk = f ? f.kind : null;
+    var cells = PERIODS.map(function (p) {
+      var x = d && d.ch ? d.ch[p[0]] : null, w = f && f.w ? f.w[p[0]] : null, st = flowState(w), fl;
+      if (!f) fl = '<s class="fl">…</s><u></u>';
+      else if (!w) fl = '<s class="fl na">no data</s><u></u>';
+      else fl = '<s class="fl ' + st + '">' + (st === 'adding' ? '▲' : st === 'dumping' ? '▼' : '•') + usd(w.v) + '</s><u class="' + st + '">' + (st === 'adding' ? 'adding' : st === 'dumping' ? 'dumping' : 'steady') + '</u>';
+      return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '" title="' + esc(f ? flowTip(fk, p[0], w, st, f) : '') + '"><em>' + p[1] + '</em><b>' + (d ? pct(x) : '…') + '</b>' + fl + '</span>';
+    }).join('');
     var href = '/chart.html#s=' + encodeURIComponent(isCrypto(it) ? s : s) + '&tf=1d';
     return '<a class="mh-t' + (pin ? ' pin' : '') + '" data-s="' + esc(s) + '" data-v="' + (v == null ? '' : v.toFixed(3)) + '" href="' + esc(href) + '" style="' + tint(v, sp[4]) + '" title="' + esc((nm ? nm + ' · ' : '') + (d && d.asOf ? 'last ' + d.asOf : '')) + '">' +
-      '<div class="mh-h"><b>' + esc(label) + '</b><i>' + (pin ? '★' : '#' + rank) + '</i></div>' +
+      '<div class="mh-h"><b>' + esc(label) + '</b><i>' + (pin ? '★' : '#' + rank) + '</i>' + (pin ? '' : '<button class="mh-pen" type="button" data-pen="' + esc(s) + '" title="Change ' + esc(s) + ' to another asset" aria-label="Change ' + esc(s) + '">✎</button>') + '</div>' +
       '<div class="mh-n">' + esc(nm || ' ') + '</div>' +
       '<div class="mh-p">' + (d && d.price ? money(d.price) : d && d.err ? '<span class="mut">no prices</span>' : '…') + (d && d.day != null ? ' <small class="' + cls(d.day) + '">' + pct(d.day) + '</small>' : '') + '</div>' +
       '<div class="mh-c">' + cells + '</div>' +
@@ -277,6 +422,7 @@
     if (S.shared) $('mh-shared-n').textContent = S.shared.length;
     status();
     $('mh').setAttribute('data-mh-ready', loaded && !busy ? '1' : '0');
+    $('mh').setAttribute('data-mh-flows', floaded && !fbusy ? '1' : '0');
   }
 
   /* ---- actions ---- */
@@ -290,6 +436,32 @@
   }
   function remove(sym) {
     var base = S.shared || S.list; S.list = base.filter(function (x) { return cleanSym(x.s) !== sym; }); S.shared = null; save(); render();
+  }
+  function openSwap(sym, el) {
+    swapOf = sym; var box = $('mh-swap'), r = el.getBoundingClientRect();
+    $('mh-swap-s').textContent = sym; $('mh-sq').value = ''; $('mh-ssug').innerHTML = '';
+    box.style.display = 'block';
+    var w = Math.min(340, innerWidth - 16), left = Math.max(8, Math.min(r.left, innerWidth - w - 8));
+    box.style.left = left + 'px'; box.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - 240)) + 'px'; box.style.width = w + 'px';
+    instruments(); setTimeout(function () { $('mh-sq').focus(); }, 0);
+  }
+  function closeSwap() { swapOf = null; $('mh-swap').style.display = 'none'; }
+  function doSwap(to) {
+    var from = swapOf; if (!from) return; var s = cleanSym(to.s); closeSwap();
+    if (!s || s === from) return;
+    S.list = swap(S.shared || S.list, from, to); S.shared = null; delete flows[from]; save(); render();
+    var it = S.list.filter(function (x) { return cleanSym(x.s) === s; })[0];
+    $('mh-msg').textContent = 'Changed ' + from + ' to ' + s + '.';
+    if (it) compute(it).then(function () { render(); return loadFlow(it); }).then(render);
+  }
+  function showSwapSug() {
+    var q = $('mh-sq').value; if (!q.trim()) { $('mh-ssug').innerHTML = ''; return; }
+    instruments().then(function () {
+      var rows = suggest(q), raw = cleanSym(q);
+      var html = rows.map(function (r, i) { return '<button type="button" data-to="' + esc(r.s) + '" data-n="' + esc(r.n) + '" data-m="' + esc(r.m) + '"' + (i === 0 ? ' class="hi"' : '') + '><b>' + esc(r.s) + '</b> ' + esc(r.n) + ' <i>' + esc(r.t || r.m) + '</i></button>'; }).join('');
+      if (raw && !rows.some(function (r) { return r.U === raw; })) html += '<button type="button" data-to="' + esc(raw) + '"><b>' + esc(raw) + '</b> use as typed</button>';
+      $('mh-ssug').innerHTML = html;
+    });
   }
   function setSort(k) { S.sort = k; save(); render(); }
   function closeSug() { $('mh-sug').innerHTML = ''; $('mh-sug').style.display = 'none'; }
@@ -311,6 +483,11 @@
     document.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : e.target.parentNode;
       var x = t.closest('[data-x]'); if (x) { e.preventDefault(); e.stopPropagation(); remove(x.getAttribute('data-x')); return; }
+      var pen = t.closest('[data-pen]'); if (pen) { e.preventDefault(); e.stopPropagation(); openSwap(pen.getAttribute('data-pen'), pen.closest('.mh-t') || pen); return; }
+      var to = t.closest('[data-to]'); if (to) { e.preventDefault(); doSwap({ s: to.getAttribute('data-to'), n: to.getAttribute('data-n') || undefined, m: to.getAttribute('data-m') || undefined }); return; }
+      if (t.closest('#mh-swap-rm')) { var rs = swapOf; closeSwap(); if (rs) { remove(rs); $('mh-msg').textContent = 'Removed ' + rs + '.'; } return; }
+      if (t.closest('#mh-swap-x')) { closeSwap(); return; }
+      if (swapOf && !t.closest('#mh-swap')) closeSwap();
       var tl = t.closest('.mh-t'); if (tl && edit) { e.preventDefault(); return; }
       var so = t.closest('[data-sort]'); if (so) { setSort(so.getAttribute('data-sort')); return; }
       var ad = t.closest('[data-add]'); if (ad) { var n = add([{ s: ad.getAttribute('data-add'), n: ad.getAttribute('data-n') || undefined, m: ad.getAttribute('data-m') || undefined }]); $('mh-q').value = ''; closeSug(); $('mh-msg').textContent = n ? 'Added ' + ad.getAttribute('data-add') + '.' : 'Already on your map.'; return; }
@@ -318,6 +495,9 @@
       if (!t.closest('#mh-add')) closeSug();
     });
     $('mh-q').addEventListener('input', showSug);
+    $('mh-sq').addEventListener('input', showSwapSug);
+    $('mh-swap-f').addEventListener('submit', function (e) { e.preventDefault(); var h = $('mh-ssug').querySelector('button.hi') || $('mh-ssug').querySelector('button'); if (h) h.click(); else if ($('mh-sq').value.trim()) doSwap({ s: $('mh-sq').value }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && swapOf) closeSwap(); });
     $('mh-q').addEventListener('focus', function () { instruments(); });
     $('mh-add').addEventListener('submit', function (e) { e.preventDefault(); var h = $('mh-sug').querySelector('button.hi') || $('mh-sug').querySelector('button'); if (h) h.click(); else if ($('mh-q').value.trim()) { add(parseList($('mh-q').value)); $('mh-q').value = ''; } });
     $('mh-edit').addEventListener('click', function () { edit = !edit; render(); });
@@ -334,7 +514,9 @@
       try { var st = normState(JSON.parse(localStorage.getItem(KEY) || 'null')); S.list = st.list; S.sort = st.sort; S.ts = st.ts; render(); refresh(); } catch (er) { }
     });
   }
-  root.jhMyHeat = { state: function () { return { loaded: loaded, list: (S.shared || S.list).map(function (x) { return cleanSym(x.s); }), sort: S.sort, busy: busy, data: data, live: live }; }, add: function (s) { return add(parseList(s)); }, remove: function (s) { remove(cleanSym(s)); }, sort: setSort, refresh: refresh };
+  root.jhMyHeat = { state: function () { return { loaded: loaded, flowsLoaded: floaded && !fbusy, list: (S.shared || S.list).map(function (x) { return cleanSym(x.s); }), sort: S.sort, busy: busy, data: data, live: live, flows: flows }; },
+    add: function (s) { return add(parseList(s)); }, remove: function (s) { remove(cleanSym(s)); }, sort: setSort, refresh: refresh,
+    swap: function (from, to) { swapOf = cleanSym(from); doSwap({ s: to }); }, openSwap: function (s) { var el = document.querySelector('.mh-t[data-s="' + cleanSym(s) + '"]'); if (el) openSwap(cleanSym(s), el); } };
   wire(); render(); syncNote(); instruments();
   refresh();
   timer = setInterval(relive, 60000);
