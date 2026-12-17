@@ -310,6 +310,7 @@
       if (!R && !S) { $('sr-status').innerHTML = '<span class="ps-warn">The sell rules have not been written yet.</span>'; return; }
       $('sr-status').innerHTML = (S ? '<b>Signals of ' + esc(S.as_of) + '</b> on ' + (S.rows || []).length + ' symbols. ' : '') + (R ? 'Rules tested on <b>' + (R.trades ? R.trades.trades.toLocaleString('en-US') : '—') + '</b> buys since ' + esc(R.window.from.slice(0, 4)) + ' (test of ' + esc(R.generated_at.slice(0, 10)) + ').' : 'The test of the rules has not run yet.');
       all();
+      document.documentElement.setAttribute('data-sr-ready', '1');
     });
   }
 
