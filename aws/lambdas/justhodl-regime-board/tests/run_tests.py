@@ -227,6 +227,18 @@ def t_universe():
     assert U.splice_note([("A", "1990-01", a), ("B", "2000-03", b)]).startswith("A from 2000-01")
 
 
+def t_edge_levels():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
+    import lambda_function as L
+    test = {"a": {"ic": {"1": {"t": 2.4}, "3": {"t": 1.1}}, "portfolio": {"top": {"cagr": 0.14}, "group": {"cagr": 0.08}}},
+            "b": {"ic": {"3": {"t": 1.3}}, "portfolio": {"top": {"cagr": 0.10}, "group": {"cagr": 0.09}}},
+            "c": {"ic": {"1": {"t": 2.5}}, "portfolio": {"top": {"cagr": 0.07}, "group": {"cagr": 0.10}}},
+            "d": {"ic": {"12": {"t": 3.0}}, "portfolio": None}}
+    e = L.edge_of(test, {"a": "A"})
+    assert [e[g]["level"] for g in "abcd"] == ["tested", "weak", "none", "none"], e
+    assert e["a"]["h"] == 1 and "14.0% a year" in e["a"]["words"] and e["d"]["t"] is None
+
+
 for name, fn in list(globals().items()):
     if name.startswith("t_") and callable(fn):
         check(name, fn)

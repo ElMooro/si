@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 9804 - put justhodl-regime-board 1.1.0 in place directly, then run ops 9803 (inputs copy and the real run).
+"""ops 9804 - put justhodl-regime-board 1.1.x in place directly, then run ops 9803 (inputs copy and the real run).
 
 Every Deploy Lambdas run since 06:38 UTC on 2026-12-17 has been waiting behind one dispatched deploy that only got a
 runner at 08:07, so the regime board's code (pushed 07:47 and 08:02) has not reached AWS. This op zips the engine's
@@ -29,8 +29,8 @@ def main():
         r.heading("ops 9804 - regime board code in place, then ops 9803")
         lam = boto3.client("lambda", region_name="us-east-1")
         src = (ROOT / "aws" / "lambdas" / FN / "source" / "lambda_function.py").read_text()
-        if 'VERSION = "1.1.0"' not in src:
-            r.fail("main does not carry 1.1.0")
+        if 'VERSION = "1.1.1"' not in src:
+            r.fail("main does not carry 1.1.1")
             sys.exit(1)
         t = subprocess.run([sys.executable, str(ROOT / "aws" / "lambdas" / FN / "tests" / "run_tests.py")],
                            cwd=str(ROOT), capture_output=True, text=True)

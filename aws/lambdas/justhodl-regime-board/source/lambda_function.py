@@ -44,7 +44,7 @@ import rb_universe as U
 import rb_signals as S
 
 ENGINE = "justhodl-regime-board"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 METHOD = "1.1"          # ranking rule shown in the tables ("1.0" look-alike averages, "1.1" regime-weighted signal blend)
 BLEND_FROM = "1996-01"  # months whose look-alike reads feed the blend's record of each signal's skill
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -393,6 +393,52 @@ def phi(x):
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
 
+GROUP_WORDS = {"assets": "asset classes", "sectors": "sectors", "industries": "industries", "etfs": "ETFs", "stocks": "S&P 500 stocks"}
+
+
+def names_of_groups():
+    return GROUP_WORDS
+
+
+def edge_of(test, words):
+    """How far each group's ranking can be trusted, from its own walk-forward test since 2001.
+
+    tested: rank power (Spearman IC) t of 2 or more at a 1, 3 or 6 month hold, and the monthly top picks grew faster than
+    the group's equal weight. weak: t of 1 or more and beat the group. none: anything else."""
+    out = {}
+    for g, tst in (test or {}).items():
+        best_h, best_t = None, None
+        for h in ("1", "3", "6"):
+            x = (tst.get("ic") or {}).get(h)
+            if x and C.is_num(x.get("t")) and (best_t is None or x["t"] > best_t):
+                best_h, best_t = int(h), x["t"]
+        port = tst.get("portfolio") or {}
+        top_c = (port.get("top") or {}).get("cagr")
+        grp_c = (port.get("group") or {}).get("cagr")
+        beat = C.is_num(top_c) and C.is_num(grp_c) and top_c > grp_c
+        if best_t is not None and best_t >= 2.0 and beat:
+            level = "tested"
+        elif best_t is not None and best_t >= 1.0 and beat:
+            level = "weak"
+        else:
+            level = "none"
+        name = words.get(g, g)
+        if level == "tested":
+            text = ("The ranking of %s held up in the monthly test since 2001: rank power t %.1f at a %d-month hold, and the top picks "
+                    "grew %.1f%% a year against %.1f%% for the whole group." % (name, best_t, best_h, 100 * top_c, 100 * grp_c))
+        elif level == "weak":
+            text = ("The ranking of %s helped a little in the monthly test since 2001 (rank power t %.1f at a %d-month hold; top picks "
+                    "%.1f%% a year against %.1f%% for the group), not enough to lean on alone." % (name, best_t, best_h, 100 * top_c, 100 * grp_c))
+        else:
+            text = ("No tested edge for %s: since 2001 this ranking did not reliably put the better ones on top%s. "
+                    "Read the table as what history in similar months looked like, not as a pick list."
+                    % (name, (" (top picks %.1f%% a year against %.1f%% for simply holding the whole group)" % (100 * top_c, 100 * grp_c))
+                           if C.is_num(top_c) and C.is_num(grp_c) else ""))
+        out[g] = {"level": level, "t": r4(best_t, 2) if best_t is not None else None, "h": best_h,
+                  "top_cagr": r4(top_c), "group_cagr": r4(grp_c), "words": text}
+    return out
+
+
 def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, bill=None):
     """One ranked row for the page and the feed. row: the look-alike read (1.0); blend: the signal blend's read
     (1.1), which then sets the score, the hold and the expected return; the look-alikes still give the worst fall.
@@ -709,13 +755,18 @@ def run(event=None, context=None):
             elif not row.get("bench"):
                 row["rec"] = {"picked": 0}
 
+    edge = edge_of(test, names_of_groups())
+    for g, rows in tables.items():
+        for row in rows:
+            row["edge"] = (edge.get(g) or {}).get("level")
+
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     words = C.describe(feats, t)
     pillars = [{"p": p, "name": n, "z": r4(rd["pillars"].get(p), 2), "words": words.get(p)} for p, n in C.PILLARS]
     doc = {
         "engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": t, "prices_to": last_px.get("SPY"),
         "pillars": pillars, "readings": readings, "analogs": an, "tables": tables, "test": test,
-        "method_used": method, "compare": compare, "blend": blend_now, "signals": [[k, n] for k, n in S.SIGNALS],
+        "method_used": method, "edge": edge, "compare": compare, "blend": blend_now, "signals": [[k, n] for k, n in S.SIGNALS],
         "desks": desk_reads(client),
         "settings": {"horizons": list(C.HORIZONS), "analogs": C.K, "gap_months": C.GAP, "shrink": C.SHRINK,
                      "min_analogs": C.MIN_ANALOGS, "test_from": C.TEST_FROM, "top_n": C.TOP_N, "readings_from": C.FEATURE_FROM},
@@ -767,7 +818,9 @@ def run(event=None, context=None):
             "contract": "one row per asset: s symbol (FF:<code> is a Kenneth French industry), g group, hold months (null = avoid), "
                         "x expected return over bills for that hold (fraction), tot expected total return, p10 bad case (1 in 10), hit chance of "
                         "beating bills, wdd worst fall during the hold after the look-alike months, score (return for risk, yearly scale), "
-                        "rec the rule's own record on this asset since 2001",
+                        "rec the rule's own record on this asset since 2001, edge whether the ranking in this group held up in the "
+                        "monthly test since 2001 (tested: rank power t of 2 or more at a 1 to 6 month hold and its top picks beat the "
+                        "group's equal weight; weak: t of 1 or more and beat the group; none: no reliable ranking power, use as context only)",
             "method": method,
             "rows": []}
     for g, rows in tables.items():
@@ -777,7 +830,7 @@ def run(event=None, context=None):
             h = r["h"].get(str(r["hold"])) if r["hold"] else None
             feed["rows"].append({"s": r["s"], "n": r["n"], "g": g, "hold": r["hold"], "score": r["score"],
                                  "x": h and h.get("x"), "tot": h and h.get("tot"), "p10": h and h.get("p10"), "hit": h and h.get("hit"),
-                                 "wdd": h and h.get("wdd"), "rec": r.get("rec")})
+                                 "wdd": h and h.get("wdd"), "rec": r.get("rec"), "edge": r.get("edge")})
 
     if event.get("dry"):
         return {"dry": True, "as_of": t, "coverage": doc["coverage"], "notes": notes, "elapsed": doc["elapsed_seconds"],

@@ -15,7 +15,7 @@
   else root.JHRegimeBoard = api;
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.1.1';
   var PX = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var GROUPS = [['assets', 'Asset classes'], ['sectors', 'US sectors'], ['industries', 'US industries since 1926'], ['etfs', 'Largest ETFs'], ['stocks', 'S&P 500 stocks']];
   var HZ = [['best', 'Best hold'], ['1', '1 month'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']];
@@ -232,6 +232,8 @@
           '<td>' + num(S.hz === 'best' ? row.score : r.sc, 2) + '</td><td class="ps-dim">' + (blendOn() ? spct(r.la) : (r.n || '–')) + '</td><td>' + rec + '</td></tr>';
       });
       $('rb-table').innerHTML = h + '</tbody></table>';
+      var ed = (D.edge || {})[S.g], eb = $('rb-edge');
+      if (eb) { eb.className = 'rb-edge' + (ed ? ' e-' + ed.level : ''); eb.innerHTML = ed ? '<b>' + ({ tested: 'Tested edge. ', weak: 'Weak edge. ', none: 'No tested edge. ' }[ed.level] || '') + '</b>' + esc(ed.words.replace(/^No tested edge for [^:]+: /, '')) : ''; eb.style.display = ed ? '' : 'none'; }
       Array.prototype.forEach.call($('rb-table').querySelectorAll('th.ps-sort'), function (th) { th.onclick = function () { var key = th.getAttribute('data-k'); if (S.sort === key) S.dir = -S.dir; else { S.sort = key; S.dir = (key === 'n' || key === 'c') ? 1 : -1; } table(); }; });
       var t = D.test[S.g];
       $('rb-table-note').innerHTML = (blendOn() ?
