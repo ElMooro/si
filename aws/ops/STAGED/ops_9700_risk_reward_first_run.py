@@ -23,7 +23,7 @@ NAME = "ops_9700_risk_reward_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-risk-reward", "justhodl-risk-reward-daily"
 DOC, STATE = "data/risk-reward.json", "data/risk-reward/_state.json"
-PUSHED = datetime(2026, 12, 17, 5, 50, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 17, 5, 47, 0, tzinfo=timezone.utc)
 T0 = time.time()
 
 
