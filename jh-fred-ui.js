@@ -10,12 +10,16 @@
  *     JHFredUnits.compute, then calls window.jhSetMode. The engine draws them like its other change views.
  *   - second chart (chart-pro.html): wraps NativeChart.createChart, keeps each pane's main series and its data, and while a unit or
  *     frequency other than Levels/native is picked, hides the price series and draws the transformed line on the same axis.
+ * Khalid, 2026-12-17: "On the main chart next to the ticker next value add icons for change from a year ago, % change from a year ago,
+ * and in frequency: add W: for Weekly ending Monday, B : for Biweekly ending Monday, M: for Monthly, Q: Quarterly, S: Semiannual,
+ * A : Annual . Also keep both drop menu". So the main chart's ticker line also carries one-click icons (QUICK_UNITS, QUICK_FREQS)
+ * beside the Units menu; a second click on a lit icon goes back to Levels / the native frequency. Both menus stay as they were.
  * FRED's order: the frequency is rolled up first (Average by default, Sum or End of Period), then the unit is applied.
  */
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.0.0";
+  window.__jhFredUi = "1.1.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -23,6 +27,11 @@
   var sel = { unit: "lin", freq: "", method: "avg", indexDay: null }, baseDay = null;
   var PCT = { pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1 }, SIGNED = { chg: 1, ch1: 1, pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1 };
   var ENGINE_LABEL = { price: "Value", dod: "DoD %", wow: "WoW %", mom: "MoM %", qoq: "QoQ %", yoy: "YoY %", yoyd: "Chg from yr ago", pch: "% Chg", chg: "Change", ytd: "YTD %", fromhigh: "From high", fromlow: "From low", vsspy: "vs SPX" };
+
+  /* one-click icons on the main chart's ticker line (2026-12-17) */
+  var QUICK_UNITS = [["ch1", "\u0394YoY", "Change from a year ago"], ["pc1", "%YoY", "Percent change from a year ago"]];
+  var QUICK_FREQS = [["wem", "W", "Weekly, ending Monday"], ["bwem", "B", "Biweekly, ending Monday"], ["m", "M", "Monthly"], ["q", "Q", "Quarterly"],
+    ["sa", "S", "Semiannual"], ["a", "A", "Annual"]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }
@@ -57,6 +66,10 @@
       ".jhfu-b{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:inline-flex!important;align-items:center;gap:3px;font:600 11px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#e8e8e8;background:#0c0c0c;border:1px solid #2c2c2c;border-radius:4px;padding:0 6px!important;white-space:nowrap}" +
       ".jhfu-b:hover,.jhfu-b.open{border-color:#22d3ee;color:#fff}.jhfu-b.on{color:#22d3ee;border-color:#0e7490}" +
       ".jhfu-b i{font-style:normal;opacity:.6;font-size:9px}" +
+      ".jhfu-q{display:inline-flex;align-items:center;gap:2px;margin-left:4px;flex-wrap:wrap;pointer-events:auto}" +
+      ".jhfu-q .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
+      ".jhfu-q .jhfu-sep{width:1px;height:12px;background:#2c2c2c;margin:0 3px}" +
+      ".jhfu-q .jhfu-b.off{opacity:.3;cursor:default}.jhfu-q .jhfu-b.off:hover{border-color:#2c2c2c;color:#e8e8e8}" +
       ".jhfu-f{display:flex;align-items:center;gap:6px;margin-top:3px;font:500 10.5px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#8a8a8a;pointer-events:auto;flex-wrap:wrap}" +
       ".jhfu-f .jhfu-b{font-weight:500;font-size:10.5px}.jhfu-v{color:#cfcfcf;font-weight:600}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
@@ -107,6 +120,12 @@
     U().METHODS.forEach(function (m) { h += "<button data-k=method data-v='" + m[0] + "' class='" + (m[0] === sel.method ? "on" : "") + "'>" + esc(m[1]) + "</button>"; });
     return h;
   }
+  /* a quick frequency icon only rolls up: it is live when FRED would list it for this series */
+  function freqOk(id, native) {
+    var fu = U(); if (!fu || !native) return false;
+    var ch = fu.choices(native); for (var i = 0; i < ch.length; i++) if (ch[i].id === id) return true;
+    return false;
+  }
   function pick(k, v, points) {
     if (k === "unit") {
       sel.unit = v;
@@ -123,10 +142,23 @@
   function set(el, html) { if (el.__h !== html) { el.__h = html; el.innerHTML = html; } }
   function cls(el, c, on) { if (el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); }
   /* builds the two controls; get() returns {points, native, last, engineMode} for the series on screen */
-  function controls(get, apply) {
+  function controls(get, apply, quick) {
     var wrap = D.createElement("span"); wrap.className = "jhfu-u"; wrap.setAttribute("data-jhfu", "1");
     var ub = D.createElement("button"); ub.type = "button"; ub.className = "jhfu-b"; ub.title = "Units (FRED): Levels, Change, Percent Change, from Year Ago, annual rates, Index";
     wrap.appendChild(ub);
+    var qs = null, qb = [];
+    if (quick) {
+      qs = D.createElement("span"); qs.className = "jhfu-q"; qs.setAttribute("data-jhfu", "1");
+      var mk = function (kind, q) {
+        var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];
+        b.setAttribute("data-q", kind + ":" + q[0]); b.__q = { kind: kind, id: q[0] };
+        qs.appendChild(b); qb.push(b); return b;
+      };
+      QUICK_UNITS.forEach(function (q) { mk("unit", q); });
+      var sep = D.createElement("span"); sep.className = "jhfu-sep"; qs.appendChild(sep);
+      QUICK_FREQS.forEach(function (q) { mk("freq", q); });
+      wrap.appendChild(qs);
+    }
     var row = D.createElement("div"); row.className = "jhfu-f"; row.setAttribute("data-jhfu", "1");
     row.innerHTML = "<span>Frequency</span>";
     var fb = D.createElement("button"); fb.type = "button"; fb.className = "jhfu-b"; fb.title = "Modify frequency (FRED): roll the series up to a lower frequency";
@@ -134,7 +166,22 @@
     var vv = D.createElement("span"); vv.className = "jhfu-v";
     row.appendChild(fb); row.appendChild(mb); row.appendChild(vv);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
-    ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (ev) { [ub, fb, mb].forEach(function (b) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); }); });
+    ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (ev) { [ub, fb, mb].concat(qb).forEach(function (b) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); }); });
+    qb.forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        stop(e); closeMenu();
+        var q = b.__q, g = get();
+        if (q.kind === "unit") {
+          /* a lit icon goes back to Levels; from an engine change view (YoY %, DoD...) it switches to the FRED unit */
+          var eng = g.engineMode && g.engineMode !== "price" && !/^fu_/.test(g.engineMode);
+          pick("unit", !eng && sel.unit === q.id ? "lin" : q.id, g.points);
+        } else {
+          if (!freqOk(q.id, g.native)) return;
+          pick("freq", sel.freq === q.id ? "" : q.id, g.points);
+        }
+        apply();
+      });
+    });
     ub.addEventListener("click", function (e) { stop(e); if (menuBtn === ub) return closeMenu(); var g = get(); openMenu(ub, unitsMenu(), function (k, v) { pick(k, v, g.points); apply(); }); });
     fb.addEventListener("click", function (e) { stop(e); if (menuBtn === fb) return closeMenu(); var g = get(); openMenu(fb, freqMenu(g.native), function (k, v) { pick(k, v, g.points); apply(); }); });
     mb.addEventListener("click", function (e) { stop(e); if (menuBtn === mb) return closeMenu(); var g = get(); openMenu(mb, methodMenu(), function (k, v) { pick(k, v, g.points); apply(); }); });
@@ -150,8 +197,17 @@
       set(mb, esc(methodLabel(sel.method)) + " <i>&#9662;</i>");
       var vt = !eng && !isDefault() && g.last != null ? fmtNum(g.last, sel.unit) : "";
       if (vv.textContent !== vt) vv.textContent = vt;
+      qb.forEach(function (b) {
+        var q = b.__q;
+        if (q.kind === "unit") { cls(b, "on", !eng && sel.unit === q.id); return; }
+        var ok = freqOk(q.id, nat);
+        cls(b, "off", !ok); cls(b, "on", ok && f === q.id);
+        var t = q.id && fu.FREQS[q.id] ? fu.FREQS[q.id][0] : "";
+        var tt = ok ? t.replace(", Ending", ", ending") : t + " (not available: " + (nat && nat.intraday ? "pick a daily or longer time frame" : "this series is already " + (nat ? nat.label.toLowerCase() : "at this frequency") + " or lower") + ")";
+        if (b.title !== tt) b.title = tt;
+      });
     }
-    return { unit: wrap, row: row, paint: paint };
+    return { unit: wrap, row: row, paint: paint, quick: qs };
   }
 
   /* ================= main chart (chart.html) ================= */
@@ -190,7 +246,7 @@
       else { TX.DEF["fu_" + sel.unit].label = label(); W.jhSetMode("fu_" + sel.unit); }
       setTimeout(ensure, 0);
     }
-    var C = controls(get, apply);
+    var C = controls(get, apply, true);
     function ensure() {
       var host = D.getElementById("legend"); if (!host) return;
       var sym = host.querySelector(".leg-sym");
@@ -209,7 +265,8 @@
     function watch() { var host = D.getElementById("legend"); if (host) { mo.observe(host, { childList: true, characterData: true, subtree: true }); ensure(); return true; } return false; }
     if (!watch()) { var tries = 0, iv = setInterval(function () { if (watch() || ++tries > 60) clearInterval(iv); }, 500); }
     setInterval(function () { if (!menuEl) ensure(); }, 2000); /* time frame or symbol switches that leave the legend text alone */
-    W.jhFredUnits = { get: function () { return JSON.parse(JSON.stringify(sel)); }, set: function (s) { Object.assign(sel, s || {}); apply(); }, last: function () { return lastRes; } };
+    W.jhFredUnits = { get: function () { return JSON.parse(JSON.stringify(sel)); }, set: function (s) { Object.assign(sel, s || {}); apply(); }, last: function () { return lastRes; },
+      quick: function () { return C.quick ? Array.prototype.map.call(C.quick.querySelectorAll(".jhfu-b"), function (b) { return { q: b.getAttribute("data-q"), on: b.classList.contains("on"), off: b.classList.contains("off") }; }) : []; } };
     return true;
   }
 

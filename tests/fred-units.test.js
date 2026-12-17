@@ -190,6 +190,47 @@ test('main chart: Units sits on the ticker line, Frequency under it, and a pick 
   assert.equal(calls.pop(), 'price');
 });
 
+test('main chart: one-click icons beside Units set change from a year ago, % from a year ago and W/B/M/Q/S/A, and a second click undoes', () => {
+  const calls = [];
+  const TX = { DEF: {}, change: (p, m) => 'engine:' + m };
+  const ctx = page({ JHChartTransforms: TX, jhSetMode: (m) => { calls.push(m); return true; }, jhGetView: () => ({ mode: calls[calls.length - 1] || 'price' }) });
+  const bars = [];
+  for (let i = 0; i < 900; i++) { const t = Date.UTC(2023, 0, 2) / 1000 + i * 86400; bars.push({ time: t, close: 100 + i }); }
+  ctx.lastBars = bars;
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  const sym = legend.appendChild(new El('div')); sym.className = 'leg-sym';
+  vm.runInNewContext(read('jh-fred-ui.js'), ctx);
+  const unit = sym.querySelector('.jhfu-u');
+  const strip = unit.querySelector('.jhfu-q'); assert.ok(strip, 'icons sit on the ticker line beside Units');
+  const icons = strip.children.filter((c) => c.attrs && c.attrs['data-q']);
+  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'W', 'B', 'M', 'Q', 'S', 'A']);
+  // both drop menus are still there
+  assert.ok(unit.children[0].title.startsWith('Units'), 'Units menu kept');
+  assert.ok(legend.children[1].classList.contains('jhfu-f'), 'Frequency menu row kept');
+  const by = (q) => icons.find((b) => b.attrs['data-q'] === q);
+  by('unit:pc1').dispatch('click');
+  assert.equal(calls.pop(), 'fu_pc1'); assert.equal(ctx.jhFredUnits.get().unit, 'pc1');
+  by('unit:ch1').dispatch('click');
+  assert.equal(calls.pop(), 'fu_ch1');
+  by('freq:wem').dispatch('click');
+  assert.equal(ctx.jhFredUnits.get().freq, 'wem'); assert.equal(TX.DEF.fu_ch1.label, 'Chg yr ago · Weekly, Ending Monday');
+  const wk = TX.change(bars.map((b) => ({ time: b.time, value: b.close })), 'fu_ch1');
+  assert.equal(new Date(wk[wk.length - 1].time * 1000).getUTCDay(), 1, 'weekly periods end on a Monday');
+  by('freq:bwem').dispatch('click'); assert.equal(ctx.jhFredUnits.get().freq, 'bwem');
+  for (const f of ['m', 'q', 'sa', 'a']) { by('freq:' + f).dispatch('click'); assert.equal(ctx.jhFredUnits.get().freq, f); }
+  by('freq:a').dispatch('click'); assert.equal(ctx.jhFredUnits.get().freq, '', 'second click goes back to the native frequency');
+  by('unit:ch1').dispatch('click'); assert.equal(ctx.jhFredUnits.get().unit, 'lin');
+  assert.equal(calls.pop(), 'price', 'Levels at the native frequency is the plain price view');
+  // a weekly series cannot be rolled to another weekly: W stays dim and does nothing, B..A stay live
+  const wkBars = []; for (let i = 0; i < 300; i++) wkBars.push({ time: Date.UTC(2020, 0, 1) / 1000 + i * 7 * 86400, close: 50 + i });
+  ctx.lastBars = wkBars; ctx.flush();
+  sym.children.length; // ensure() repaints on the next sweep
+  const st = () => Object.fromEntries(ctx.jhFredUnits.quick().map((x) => [x.q, x]));
+  by('freq:wem').dispatch('click'); assert.equal(ctx.jhFredUnits.get().freq, '', 'W on weekly data changes nothing');
+  assert.equal(st()['freq:wem'].off, true); assert.equal(st()['freq:bwem'].off, false);
+});
+
 test('second chart: hides the price series and draws the transformed line on the same axis, and puts it back for Levels', () => {
   const made = [];
   function chart() {
