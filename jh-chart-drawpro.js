@@ -907,15 +907,16 @@
   var lastBarKey = "";
   function layoutBar() {
     var d = selected();
-    if (!d || !chartEl || opts().hide) { if (bar) bar.style.display = "none"; palOpen = false; lastBarKey = ""; return; }
+    // 2026-12-17: no bar while a new drawing is being placed (taps near the top of the chart went to the bar on a phone)
+    if (!d || !chartEl || opts().hide || place || isOwnTool()) { if (bar) bar.style.display = "none"; palOpen = false; lastBarKey = ""; return; }
     ensureBar();
     var key = d.id + "|" + colOf(d) + "|" + wOf(d) + "|" + (d.style || "") + "|" + (d.ext || "") + "|" + !!d.lock + "|" + !!d.xalert + "|" + palOpen;
     if (key !== lastBarKey) { bar.innerHTML = barHtml(d); lastBarKey = key; }
-    var g = geo[d.id], r = chartEl.getBoundingClientRect(), top = Infinity, xs = [];
+    var g = geo[d.id], r = chartEl.getBoundingClientRect(), top = Infinity, bot = -Infinity, xs = [];
     if (!OWN[d.kind]) g = { hp: (d.points || []).map(P).filter(Boolean), boxes: [] };
     if (g) {
-      g.hp.forEach(function (p) { top = Math.min(top, p.y); xs.push(p.x); });
-      g.boxes.forEach(function (b) { top = Math.min(top, b[1]); xs.push(b[0], b[0] + b[2]); });
+      g.hp.forEach(function (p) { top = Math.min(top, p.y); bot = Math.max(bot, p.y); xs.push(p.x); });
+      g.boxes.forEach(function (b) { top = Math.min(top, b[1]); bot = Math.max(bot, b[1] + b[3]); xs.push(b[0], b[0] + b[2]); });
     }
     if (!isFinite(top)) top = 40;
     bar.style.display = "flex";
@@ -923,7 +924,11 @@
     var cx = xs.length ? (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2 : r.width / 2;
     var left = Math.max(r.left + 4, Math.min(r.left + plotW(r.width) - bw - 4, r.left + cx - bw / 2));
     var y = r.top + top - bh - 14;
-    if (y < r.top + 4) y = r.top + 4;
+    if (y < r.top + 4) {
+      // no room above the drawing: sit under it, so the bar never covers the drawing it edits
+      y = isFinite(bot) ? r.top + bot + 14 : r.top + 4;
+      if (y + bh > r.top + r.height - 30) y = r.top + 4;
+    }
     bar.style.left = Math.round(left) + "px"; bar.style.top = Math.round(y) + "px";
   }
   function onBarClick(e) {
@@ -1012,6 +1017,7 @@
       chartEl.classList.toggle("jhdp-tool", !!OWN[t]);
       if (place && place.kind !== t) { place = null; press = null; }
       if (!OWN[t]) { snapDot = null; redraw(); }
+      try { layoutBar(); } catch (e) {}
     }
   }
   function boot() {
