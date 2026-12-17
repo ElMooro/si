@@ -36,7 +36,7 @@ from botocore.config import Config
 import of_build as B
 
 ENGINE = "justhodl-opportunity-finder"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/opportunity-finder.json"
 SIGNALS = "data/opportunity-finder/signals.json"

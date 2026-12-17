@@ -97,7 +97,9 @@
     $('of-now').innerHTML = h + '</tbody></table>';
     $('of-now').querySelectorAll('tr[data-s]').forEach(function (tr) { tr.onclick = function () { pickAsset(tr.getAttribute('data-s'), true); }; });
     $('of-now-note').innerHTML = rows.length + ' assets. Target first = how often bets in the same band of the ensemble\'s odds reached the target before the stop, 2011 on. ' +
-      'Avg R = their average result in units of the stop distance (+2 target, -1 stop). Similar setups = the 20 closest past setups of the same asset. ★ = top fifth of the ensemble this month.';
+      'Avg R = their average result in units of the stop distance (+2 target, -1 stop). Similar setups = the 20 closest past setups of the same asset. ★ = top fifth of the ensemble this month.' +
+      ((D.cash_like || []).length ? ' Not scored (cash and very short bonds, too calm for the 1% smallest stop): ' +
+        D.cash_like.map(function (c) { return esc(c.s) + ' (' + c.vol.toFixed(1) + '% a year)'; }).join(', ') + '.' : '');
   }
 
   // ---------------------------------------------------------------------------------------------- methods

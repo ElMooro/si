@@ -87,6 +87,8 @@ def t_assemble():
     for i in range(12):
         sym = "^GSPC" if i == 0 else "A%d" % i
         assets.append({"sym": sym, "name": sym, "group": "us", "kind": "index", "rows": walk(10 + i, drift=0.0002 * (i % 3))})
+    assets.append({"sym": "BILL", "name": "T-bill fund", "group": "bonds", "kind": "fund",
+                   "rows": walk(77, drift=0.00015, vol=0.0004)})      # cash: listed, not scored
     mood = [(d, 50 + 40 * math.sin(k / 30.0)) for k, (d, _) in enumerate(walk(99)) if k % 5 == 0]
     side = {"ivx": {"^GSPC": [(d, 15 + 5 * math.sin(k / 50.0)) for k, (d, _) in enumerate(walk(98))]},
             "mood": {a["sym"]: mood for a in assets}, "cot": {}, "carry": {}}
@@ -96,6 +98,7 @@ def t_assemble():
     took = time.time() - t0
     assert doc["rows"][0]["s"] == "^GSPC"
     assert len(doc["rows"]) == 12 and len(sig["rows"]) == 12
+    assert [c["s"] for c in doc["cash_like"]] == ["BILL"] and "BILL" not in det
     ids = [m["id"] for m in doc["methods"]]
     assert ids == B.METHOD_ORDER
     for m in doc["methods"]:

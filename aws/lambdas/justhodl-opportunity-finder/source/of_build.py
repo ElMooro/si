@@ -16,6 +16,8 @@ import time
 H = 63                       # trading days held
 STOP_K = 0.75                # stop distance in three-month standard deviations
 REWARD = 2.0                 # target distance in stops
+CASH_VOL = 0.01 / (STOP_K * math.sqrt(H / 252.0))   # ~2.7% a year: below it the 1% stop floor binds every month,
+#                              so cash and very short bonds would score as sure wins; they are listed, not scored
 SPLIT = "2011-01-01"         # tuned before, checked from here on
 START = "1996-01-01"
 RANK_WIN = 60                # month-ends in an own-history rank
@@ -749,6 +751,14 @@ def assemble(assets, side, as_of, ml_cache=None, log=print, deadline=None):
                         val=(side.get("val") or {}).get(s))
         if rs:
             per[s] = rs
+    cash_like = []                         # T-bill and money-market funds: a 1% stop on a 4% yield is no bet
+    for s in list(per):
+        vols = sorted(r["vol"] for r in per[s] if r.get("vol"))
+        if vols and vols[len(vols) // 2] < CASH_VOL:
+            cash_like.append({"s": s, "n": meta[s].get("name") or s, "vol": round(100 * vols[len(vols) // 2], 2)})
+            del per[s]
+    if cash_like:
+        log("[of] cash-like, left out: %s" % ", ".join(c["s"] for c in cash_like))
     log("[of] %d assets with rows, %d rows" % (len(per), sum(len(v) for v in per.values())))
     # analog odds on every row from 1996 on (needs 40 closed earlier rows of the same asset)
     for s, rs in per.items():
@@ -850,7 +860,7 @@ def assemble(assets, side, as_of, ml_cache=None, log=print, deadline=None):
                       "o": ([r["out"]["hit"][0], _r(r["out"]["r"], 2), r["out"]["days"]] if r["out"] else None)}
                      for r in rs if r["d"] >= START]
     doc = {"as_of": as_of, "horizon_days": H, "stop_k": STOP_K, "reward": REWARD, "split": SPLIT, "start": START,
-           "analog_line": thr, "options": opt, "rows": rows, "methods": methods, "passed": sorted(passed),
+           "analog_line": thr, "options": opt, "rows": rows, "cash_like": cash_like, "methods": methods, "passed": sorted(passed),
            "ml": {"years": per_year, "now": now_model, "calibration": cal, "features": list(ML_FEATS)},
            "base": {"in": summarize([r["out"] for r in allr if r["out"] and START <= r["d"] < SPLIT]),
                     "out": summarize([r["out"] for r in allr if r["out"] and r["d"] >= SPLIT])}}
