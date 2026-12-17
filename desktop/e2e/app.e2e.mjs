@@ -304,7 +304,7 @@ try {
   }
   // ---- Year-ago and frequency icons beside the ticker (Khalid, 2026-12-17): change and % change from a year ago, W B M Q S A; both menus kept ----
   {
-    const ic = await until(() => chartJs("(function(){var q=document.querySelector('#legend .jhfu-q');if(!q||!window.jhFredUnits||!window.jhFredUnits.quick)return '';var b=[].slice.call(q.querySelectorAll('[data-q]'));if(b.length<8)return '';var p=q.querySelector(\"[data-q='unit:pc1']\");p.click();var m=q.querySelector(\"[data-q='freq:m']\");if(!m.classList.contains('off'))m.click();return JSON.stringify({icons:b.map(function(x){return x.textContent}),units:!!document.querySelector('#legend .jhfu-u > .jhfu-b'),freqMenu:!!document.querySelector('#legend .jhfu-f')})})()"), 120000, 1500);
+    const ic = await until(() => chartJs("(function(){var q=document.querySelector('#legend .jhfu-q');if(!q||!window.jhFredUnits||!window.jhFredUnits.quick)return '';var b=[].slice.call(q.querySelectorAll('[data-q]'));if(b.length<8)return '';var units=!!document.querySelector('#legend .jhfu-u > .jhfu-b'),freqMenu=!!document.querySelector('#legend .jhfu-f');var p=q.querySelector(\"[data-q='unit:pc1']\");p.click();var m=q.querySelector(\"[data-q='freq:m']\");if(!m.classList.contains('off'))m.click();return JSON.stringify({icons:b.map(function(x){return x.textContent}),units:units,freqMenu:freqMenu})})()"), 120000, 1500);
     const iv = ic ? JSON.parse(ic) : null;
     await sleep(3000);
     const st = await chartJs("(function(){var v=window.jhGetView?window.jhGetView():{};var s=window.jhFredUnits?window.jhFredUnits.get():{};var r=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return JSON.stringify({mode:v.mode,unit:s.unit,freq:s.freq,points:r?r.points.length:0})})()");
