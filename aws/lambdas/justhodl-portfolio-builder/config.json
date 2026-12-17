@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Portfolio builder (data/portfolio-builder.json): Black-Litterman and risk parity portfolios across stocks, bonds, credit, gold, commodities, bitcoin and cash with caps, beta limit, index hedge, rebalancing and attribution, backtested since 1996.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-portfolio-builder-daily",
+  "cron": "cron(45 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Portfolio builder, daily 23:45 UTC after the risk engine's returns are written"
+ }
+}
