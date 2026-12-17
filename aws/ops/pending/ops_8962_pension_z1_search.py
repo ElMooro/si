@@ -21,6 +21,9 @@ Q = ["State and Local Government Employee Defined Benefit Pension Funds Corporat
 with report("ops_8962_pension_z1_search") as r:
     from managed_secret import managed_secret
     key = managed_secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
+    if not key:
+        r.fail("no FRED key")
+        sys.exit(1)
     for q in Q:
         r.heading(q)
         try:
