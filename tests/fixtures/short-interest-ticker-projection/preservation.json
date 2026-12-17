@@ -73,6 +73,10 @@
         [
           "key=lambda r: si_of(r) * dtc_of(r), reverse=True,",
           "key=lambda r: _exact_crowding_product(si_of(r), dtc_of(r)), reverse=True,"
+        ],
+        [
+          "        \"latest_flag_status\": \"reported_boolean\" if type(latest_settlement_present) is bool else \"invalid_or_missing\",\n        \"source\": SOURCE,\n    }\n",
+          "        \"latest_flag_status\": \"reported_boolean\" if type(latest_settlement_present) is bool else \"invalid_or_missing\",\n    }\n"
         ]
       ]
     },

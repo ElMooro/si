@@ -18,9 +18,11 @@ class NumericBounds(unittest.TestCase):
   self.assertEqual([r['ticker'] for r in old['build_ranked_lists'](rows)['top_squeeze_risk']],['LOW','HIGH'])
   text=raw.decode('utf-8')
   for before,after in manifest['edits']:self.assertEqual(text.count(before),1);text=text.replace(before,after)
+  slim=json.loads((R/'tests/fixtures/short-interest-slim-rows/edits.json').read_bytes())
+  for before,after in slim['edits']:self.assertEqual(text.count(before),1);text=text.replace(before,after)
   self.assertEqual(text,Path(t.__file__).read_text(encoding='utf-8'))
   previous=json.loads((R/'tests/fixtures/short-interest-numeric-bounds/previous-preservation.json').read_bytes())
-  previous['files'][manifest['target']]['edits'].extend(manifest['edits'])
+  previous['files'][manifest['target']]['edits'].extend(manifest['edits']+slim['edits'])
   self.assertEqual(previous,json.loads((R/'tests/fixtures/short-interest-ticker-projection/preservation.json').read_bytes()))
  def test_small_exponent_tokens_cannot_expand_unbounded_display(self):
   for value in ['1e1000000000','1e40000','1e-40000','0e40000','-0e-40000',Decimal('1e40000')]:

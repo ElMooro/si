@@ -152,7 +152,6 @@ def _ticker_entry(symbol, identity, point, latest_settlement_present):
         "prior_matched": point.get("matches_reported_previous_quantity"),
         "latest": latest_settlement_present if type(latest_settlement_present) is bool else None,
         "latest_flag_status": "reported_boolean" if type(latest_settlement_present) is bool else "invalid_or_missing",
-        "source": SOURCE,
     }
 
 
