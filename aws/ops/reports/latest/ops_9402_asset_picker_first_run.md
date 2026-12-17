@@ -1,116 +1,93 @@
 ## 1. deploy and schedule
 
-**Status:** failure  
-**Duration:** 461.9s  
-**Finished:** 2026-12-17T07:39:37+00:00  
-
-## Error
-
-```
-SystemExit: 1
-```
+**Status:** success  
+**Duration:** 95.0s  
+**Finished:** 2026-12-17T08:47:33+00:00  
 
 ## Log
-- `07:31:56` deployed 2026-12-17T07:12:19.000+0000, 3008 MB, 900 s
-- `07:31:56` ✅ the engine is deployed
-- `07:31:56` ✅ schedule cron(35 0 * * ? *) ENABLED
-- `07:31:56` ✅ bucket schedule manifest: added justhodl-asset-picker-daily (backup in the private bucket)
-## 2. fill the banks
-
-- `07:32:12` fill 1: 16s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:32:12`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:32:12`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:32:27` fill 2: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:32:27`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:32:27`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:32:41` fill 3: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:32:41`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:32:41`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:32:55` fill 4: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:32:55`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:32:55`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:33:10` fill 5: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:33:10`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:33:10`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:33:25` fill 6: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:33:25`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:33:25`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:33:40` fill 7: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:33:40`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:33:40`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:33:54` fill 8: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:33:54`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:33:54`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:34:08` fill 9: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:34:08`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:34:08`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:34:22` fill 10: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:34:22`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:34:22`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:34:37` fill 11: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:34:37`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:34:37`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:34:51` fill 12: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:34:51`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:34:51`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:35:05` fill 13: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:35:05`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:35:05`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:35:20` fill 14: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:35:20`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:35:20`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:35:34` fill 15: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:35:34`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:35:34`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:35:48` fill 16: 14s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:35:48`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:35:48`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:36:03` fill 17: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:36:03`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:36:03`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:36:18` fill 18: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:36:18`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:36:18`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:36:32` fill 19: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:36:32`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:36:32`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:36:47` fill 20: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:36:47`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:36:47`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:37:02` fill 21: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:37:02`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:37:02`    banks: 2029 of 2033 companies read in 14s, FMP calls 2
-- `07:37:18` fill 22: 16s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:37:18`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:37:18`    banks: 2029 of 2033 companies read in 16s, FMP calls 2
-- `07:37:34` fill 23: 16s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:37:34`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:37:34`    banks: 2029 of 2033 companies read in 16s, FMP calls 2
-- `07:37:49` fill 24: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:37:49`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:37:49`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:38:05` fill 25: 16s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:38:05`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:38:05`    banks: 2029 of 2033 companies read in 16s, FMP calls 2
-- `07:38:20` fill 26: 16s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:38:20`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:38:20`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:38:36` fill 27: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:38:36`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:38:36`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:38:50` fill 28: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:38:50`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:38:50`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:39:05` fill 29: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:39:05`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:39:05`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:39:20` fill 30: 15s read=2029 of=2033 calls=2 stats={"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}
-- `07:39:20`    funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:39:20`    banks: 2029 of 2033 companies read in 15s, FMP calls 2
-- `07:39:20` ✗ every company and fund bank read
+- `08:45:58` deployed 2026-12-17T08:37:08.000+0000, 3008 MB, 900 s
+- `08:45:58` ✅ schedule cron(35 0 * * ? *) ENABLED
+- `08:45:59` ✅ bucket schedule manifest already lists justhodl-asset-picker-daily
 ## 3. daily run
 
-- `07:39:37` daily run 17s: {"ok": true, "mode": "fill", "read": 2029, "of": 2033, "calls": 2, "stats": {"pm": {"bank": 2033}, "mc": {"bank": 964, "no prices": 220, "fund": 849}, "fs": {"bank": 964, "no prices": 220, "fund": 849}, "id": 0}}
-- `07:39:37` LOG funds: 853 of 6015 pass the scorecard's size and history bar
-- `07:39:37` LOG banks: 2029 of 2033 companies read in 16s, FMP calls 2
-- `07:39:37` ✗ read data/asset-picker.json: NoSuchKey
+- `08:47:33` daily run 94s: {"ok": true, "picks": 40, "assets": 64, "funds": 848, "regime": "Boom", "calls": 2, "seconds": 93.7}
+- `08:47:33` LOG funds: 853 of 6015 pass the scorecard's size and history bar
+- `08:47:33` LOG banks: 2029 of 2029 companies read in 15s, FMP calls 2
+- `08:47:33` LOG panel: 371 months, 498 with prices on the last month; 172 former tickers dropped (now another company)
+- `08:47:33` LOG regime inputs: activity index 502 months (first release from 2011-05, revised before), prices 502 months (not seasonally adjusted, rarely revised)
+- `08:47:33` ✅ data/asset-picker.json written by this run (2026-12-17T08:45:59+00:00)
+- `08:47:33` regime now Boom, basis first release from 2011-05, revised before
+- `08:47:33` blend all: months=334 hit=0.5 avg_excess_m=-0.0006 worst_month=-0.1879 worst_12m=-0.3962 cagr picks/all=0.1107/0.1155 ir=-0.096 ic=-0.0024
+- `08:47:33` blend early: months=144 hit=0.5 avg_excess_m=-0.0014 worst_month=-0.1879 worst_12m=-0.3962 cagr picks/all=0.0909/0.1038 ir=-0.171 ic=-0.0051
+- `08:47:33` blend late: months=190 hit=0.5 avg_excess_m=0.0 worst_month=-0.1188 worst_12m=-0.138 cagr picks/all=0.1259/0.1245 ir=0.001 ic=-0.0004
+- `08:47:33` signal mom: since 2011 months=190 hit=0.5158 avg_excess_m=0.00043 ic=0.0061
+- `08:47:33` signal lowvol: since 2011 months=190 hit=0.5158 avg_excess_m=-0.00059 ic=0.003
+- `08:47:33` signal ey: since 2011 months=190 hit=0.5053 avg_excess_m=0.00025 ic=0.0117
+- `08:47:33` signal bp: since 2011 months=190 hit=0.5 avg_excess_m=0.00098 ic=-0.0043
+- `08:47:33` signal gpa: since 2011 months=190 hit=0.5158 avg_excess_m=0.00017 ic=0.0103
+- `08:47:33` signal roa: since 2011 months=190 hit=0.5053 avg_excess_m=0.00032 ic=0.0056
+- `08:47:33` signal accr: since 2011 months=190 hit=0.5474 avg_excess_m=0.00152 ic=-0.0027
+- `08:47:33` signal fscore: since 2011 months=190 hit=0.5526 avg_excess_m=0.00067 ic=0.0049
+- `08:47:33` signal drift: since 2011 months=190 hit=0.5105 avg_excess_m=0.00094 ic=0.0097
+- `08:47:33` signal insider: since 2011 months=190 hit=0.4421 avg_excess_m=0.00029 ic=-0.0032
+- `08:47:33` coverage note: Prices are missing for some companies that later left the S&P 500 (often failures and takeovers), so the record before 2016 leaves out part of the losers and reads better than it was. Each year's share of members with prices is shown.
+- `08:47:33` share priced by year: {"1996": 0.411, "1997": 0.4274, "1998": 0.4634, "1999": 0.4909, "2000": 0.5152, "2001": 0.5383, "2002": 0.5495, "2003": 0.5737, "2004": 0.6431, "2005": 0.6499, "2006": 0.6794, "2007": 0.6994, "2008": 0.7375, "2009": 0.772, "2010": 0.786, "2011": 0.802, "2012": 0.828, "2013": 0.85, "2014": 0.862, "2015": 0.8743, "2016": 0.9087, "2017": 0.9406, "2018": 0.9505, "2019": 0.9683, "2020": 0.9822, "2021": 0.9861, "2022": 0.9881, "2023": 0.9921, "2024": 0.9921, "2025": 0.994, "2026": 0.9901}
+- `08:47:33` dropped reused tickers: 172
+- `08:47:33` ✅ stock picks: 40
+- `08:47:33` PICK CB Financial Services exp_12m=0.1225 vol=0.1955 ret_risk=0.4112 tenth=1 win=0.6521
+- `08:47:33` PICK UDR Real Estate exp_12m=0.1225 vol=0.1996 ret_risk=0.4028 tenth=1 win=0.6521
+- `08:47:33` PICK HIG Financial Services exp_12m=0.1225 vol=0.2001 ret_risk=0.4019 tenth=1 win=0.6521
+- `08:47:33` PICK CINF Financial Services exp_12m=0.1225 vol=0.2082 ret_risk=0.3862 tenth=1 win=0.6521
+- `08:47:33` PICK MTB Financial Services exp_12m=0.1225 vol=0.2105 ret_risk=0.3819 tenth=1 win=0.6521
+- `08:47:33` PICK TRV Financial Services exp_12m=0.1225 vol=0.2117 ret_risk=0.3798 tenth=1 win=0.6521
+- `08:47:33` PICK ACGL Financial Services exp_12m=0.1225 vol=0.2126 ret_risk=0.3782 tenth=1 win=0.6521
+- `08:47:33` PICK PNC Financial Services exp_12m=0.1225 vol=0.215 ret_risk=0.374 tenth=1 win=0.6521
+- `08:47:33` PICK INVH Real Estate exp_12m=0.1183 vol=0.2048 ret_risk=0.3721 tenth=2 win=0.6536
+- `08:47:33` PICK GL Financial Services exp_12m=0.1225 vol=0.2188 ret_risk=0.3674 tenth=1 win=0.6521
+- `08:47:33` PICK PFE Healthcare exp_12m=0.1183 vol=0.2139 ret_risk=0.3563 tenth=2 win=0.6536
+- `08:47:33` PICK AIZ Financial Services exp_12m=0.1225 vol=0.2257 ret_risk=0.3562 tenth=1 win=0.6521
+- `08:47:33` PICK BNY Financial Services exp_12m=0.1225 vol=0.2287 ret_risk=0.3516 tenth=1 win=0.6521
+- `08:47:33` PICK KEY Financial Services exp_12m=0.1225 vol=0.2289 ret_risk=0.3512 tenth=1 win=0.6521
+- `08:47:33` PICK AIG Financial Services exp_12m=0.1225 vol=0.2321 ret_risk=0.3464 tenth=1 win=0.6521
+- `08:47:33` asset method trend, record {"months": 359, "from": "1997-01-31", "to": "2026-11-30", "cagr": 0.0771, "vol": 0.1252, "sharpe": 0.477, "sortino": 0.805, "max_drawdown": -0.2884, "worst_month": -0.1256, "best_month": 0.158, "worst_12m": -0.1914, "hit_rate": 0.5766}
+- `08:47:33` ✅ asset board starts with the S&P 500 (SPY)
+- `08:47:33` ASSET SPY US stocks S&P 500 exp_12m=0.0893 vol=0.1183 score=0.7547 picked_hit=0.625
+- `08:47:33` ASSET BIL Bonds Treasury bills (cash) exp_12m=-0.0013 vol=0.0021 score=-0.6361 picked_hit=0.9485
+- `08:47:33` ASSET XLV US sectors Health care exp_12m=0.057 vol=0.1462 score=0.3895 picked_hit=0.58
+- `08:47:33` ASSET UUP Currencies US dollar (fund) exp_12m=-0.0087 vol=0.0673 score=-0.1289 picked_hit=0.5231
+- `08:47:33` ASSET KRW Currencies South Korean won vs the dollar exp_12m=-0.03 vol=0.0918 score=-0.3269 picked_hit=0.625
+- `08:47:33` ASSET CNY Currencies Chinese yuan vs the dollar exp_12m=-0.0171 vol=0.027 score=-0.6344 picked_hit=0.7465
+- `08:47:33` ASSET XLP US sectors Consumer staples exp_12m=0.0568 vol=0.1311 score=0.433 picked_hit=0.3846
+- `08:47:33` ASSET INR Currencies Indian rupee vs the dollar exp_12m=-0.0416 vol=0.037 score=-1.1235 picked_hit=0.4667
+- `08:47:33` ASSET IWD Style and factors Russell 1000 value exp_12m=0.0733 vol=0.1168 score=0.6273 picked_hit=0.6667
+- `08:47:33` ASSET USMV Style and factors Minimum volatility exp_12m=0.0957 vol=0.0942 score=1.0157 picked_hit=0.5455
+- `08:47:33` ASSET XLF US sectors Financials exp_12m=0.0512 vol=0.1395 score=0.3667 picked_hit=0.3529
+- `08:47:33` ASSET SHY Bonds Treasuries 1-3 years exp_12m=0.0081 vol=0.0159 score=0.5127 picked_hit=0.8462
+- `08:47:33` ASSET RSP US stocks S&P 500 equal weight exp_12m=0.0905 vol=0.1181 score=0.7665 picked_hit=0.8
+- `08:47:33` ASSET XLY US sectors Consumer discretionary exp_12m=0.0832 vol=0.168 score=0.4953 picked_hit=0.575
+- `08:47:33` ASSET QUAL Style and factors Quality factor exp_12m=0.1144 vol=0.1078 score=1.0611 picked_hit=0.6
+- `08:47:33` funds: count=848 with_holdings=607 record={"all": {"months": 239, "from": "2007-01-31", "to": "2026-11-30", "cagr": 0.0442, "vol": 0.1328, "sharpe": 0.276, "sortino": 0.378, "max_drawdown": -0.5192, "worst_month": -0.2391, "best_month": 0.1064, "worst_12m": -0.4628, "hit_rate": 0.6318}, "basket": {"months": 239, "from": "2007-01-31", "to": "2026-11-30", "cagr": 0.0819, "vol": 0.137, "sharpe": 0.53, "sortino": 0.769, "max_drawdown": -0.4838, "worst_month": -0.1802, "best_month": 0.1155, "worst_12m": -0.4088, "hit_rate": 0.6527}, "curve": [["2007-01-31", 1.0195], ["2007-02-28", 1.0229], ["2007-03-31", 1.0409], ["2007-04-30", 1.0862], ["
+- `08:47:33` FUND SPY SPDR S&P 500 ETF Trust fee=0.09 score=0.7456 ret_risk=0.7456 overlap=1.0
+- `08:47:33` FUND CLOI VanEck CLO ETF fee=0.36 score=2.6492 ret_risk=2.6492 overlap=None
+- `08:47:33` FUND SECT Main Sector Rotation ETF fee=0.69 score=2.5516 ret_risk=2.5516 overlap=0.0
+- `08:47:33` FUND UYLD Angel Oak UltraShort Income ETF fee=0.35 score=1.4898 ret_risk=1.4898 overlap=None
+- `08:47:33` FUND CGDV Capital Group Dividend Value ETF fee=0.33 score=1.4548 ret_risk=1.4548 overlap=0.8513
+- `08:47:33` FUND IDVO Amplify CWP International Enhanced Dividend Income ETF fee=0.65 score=1.4422 ret_risk=1.4422 overlap=0.0154
+- `08:47:33` FUND SEIV SEI Enhanced U.S. Large Cap Value Factor ETF fee=0.15 score=1.4227 ret_risk=1.4227 overlap=0.7212
+- `08:47:33` FUND BUFQ FT Vest Laddered Nasdaq Buffer ETF fee=1.0 score=1.3889 ret_risk=1.3889 overlap=None
+- `08:47:33` FUND JEPQ JPMorgan Nasdaq Equity Premium Income ETF fee=0.35 score=1.3426 ret_risk=1.3426 overlap=0.9487
+- `08:47:33` FUND SNPE Xtrackers S&P 500 Scored & Screened ETF fee=0.1 score=1.3361 ret_risk=1.3361 overlap=0.971
+- `08:47:33` ✅ ideas file for the portfolio builder: 64 ideas
+- `08:47:33` IDEA SPY US stocks exp_12m=0.1314 vol=0.1183 score=0.7549
+- `08:47:33` IDEA QUAL Style and factors exp_12m=0.1565 vol=0.1078 score=1.0612
+- `08:47:33` IDEA USMV Style and factors exp_12m=0.1378 vol=0.0942 score=1.0159
+- `08:47:33` IDEA RSP US stocks exp_12m=0.1326 vol=0.1181 score=0.7663
+- `08:47:33` IDEA DIA US stocks exp_12m=0.1258 vol=0.1133 score=0.7387
+- `08:47:33` IDEA IWD Style and factors exp_12m=0.1154 vol=0.1168 score=0.6276
+- `08:47:33` IDEA XLE US sectors exp_12m=0.169 vol=0.2253 score=0.5632
+- `08:47:33` IDEA XLY US sectors exp_12m=0.1253 vol=0.168 score=0.4952
+- `08:47:33` IDEA VNQ Real estate exp_12m=0.1123 vol=0.152 score=0.4618
+- `08:47:33` IDEA VLUE Style and factors exp_12m=0.1293 vol=0.1973 score=0.442
+- `08:47:33` IDEA XLP US sectors exp_12m=0.0989 vol=0.1311 score=0.4333
+- `08:47:33` IDEA CB US stock exp_12m=0.1225 vol=0.1955 score=0.4112
+- `08:47:33` doc bytes 720017
