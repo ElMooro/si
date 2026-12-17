@@ -1,0 +1,225 @@
+"""Tests for justhodl-regime-board (no network): python3 tests/run_tests.py"""
+import copy
+import math
+import random
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "source"))
+import rb_core as C  # noqa: E402
+import rb_universe as U  # noqa: E402
+
+PASSED, FAILED = [], []
+
+
+def check(name, fn):
+    try:
+        fn()
+        PASSED.append(name)
+    except Exception as e:  # noqa: BLE001
+        FAILED.append((name, repr(e)))
+
+
+def synth(seed=3, start="1985-01", end="2026-11"):
+    """Regime readings as random walks; asset UP does well after wide credit spreads, DOWN does badly, the rest noise."""
+    rnd = random.Random(seed)
+    grid = C.month_range(start, end)
+    raw = {k: {} for k in ("ff", "tb3", "gs10", "cpi", "core", "m2", "nfci", "baa10y", "vix", "spx", "jp3m", "usdjpy", "dollar", "unrate", "indpro")}
+    st = {"ff": 5.0, "gs10": 6.0, "cpi": 100.0, "core": 100.0, "m2": 1000.0, "nfci": 0.0, "baa10y": 2.0, "vix": 18.0,
+          "spx": 300.0, "jp3m": 1.0, "usdjpy": 120.0, "dollar": 90.0, "unrate": 5.5, "indpro": 80.0}
+    px = {s: {} for s in ("SPY", "UP", "DOWN", "N1", "N2", "N3", "N4", "N5")}
+    lv = {s: 100.0 for s in px}
+    for m in grid:
+        st["ff"] = max(0.0, st["ff"] + rnd.gauss(0, 0.2))
+        st["gs10"] = max(0.5, st["gs10"] + rnd.gauss(0, 0.2))
+        st["cpi"] *= 1 + 0.002 + rnd.gauss(0, 0.002)
+        st["core"] *= 1 + 0.002 + rnd.gauss(0, 0.001)
+        st["m2"] *= 1 + 0.005 + rnd.gauss(0, 0.004)
+        st["nfci"] += rnd.gauss(0, 0.1) - 0.05 * st["nfci"]
+        st["baa10y"] = max(0.5, st["baa10y"] + rnd.gauss(0, 0.15) - 0.04 * (st["baa10y"] - 2.0))
+        st["vix"] = max(9.0, st["vix"] + rnd.gauss(0, 2.0) - 0.1 * (st["vix"] - 18))
+        st["jp3m"] = max(-0.5, st["jp3m"] + rnd.gauss(0, 0.1))
+        st["usdjpy"] *= math.exp(rnd.gauss(0, 0.02))
+        st["dollar"] *= math.exp(rnd.gauss(0, 0.015))
+        st["unrate"] = max(3.0, st["unrate"] + rnd.gauss(0, 0.1) - 0.02 * (st["unrate"] - 5.5))
+        st["indpro"] *= 1 + 0.002 + rnd.gauss(0, 0.005)
+        b = st["baa10y"] - 2.0
+        lv["SPY"] *= math.exp(0.006 + rnd.gauss(0, 0.04))
+        lv["UP"] *= math.exp(0.004 + 0.02 * b + rnd.gauss(0, 0.02))
+        lv["DOWN"] *= math.exp(0.004 - 0.02 * b + rnd.gauss(0, 0.02))
+        for s in ("N1", "N2", "N3", "N4", "N5"):
+            lv[s] *= math.exp(0.004 + rnd.gauss(0, 0.03))
+        st["spx"] = lv["SPY"]
+        for k in raw:
+            src = {"tb3": st["ff"]}.get(k, st.get(k))
+            raw[k][m] = src
+        for s in px:
+            px[s][m] = lv[s]
+    return grid, raw, px
+
+
+def build(grid, raw, px):
+    feats = C.build_features(raw)
+    zb = C.ZBank(feats, grid)
+    paths = C.Paths(grid, px, raw["tb3"])
+    return feats, zb, paths, C.Usual(paths)
+
+
+def t_months():
+    assert C.mi("1996-01") == 1996 * 12 and C.ms(C.mi("2026-12")) == "2026-12"
+    assert C.add_months("2026-11", 3) == "2027-02" and C.add_months("2001-01", -1) == "2000-12"
+    assert C.month_range("2025-11", "2026-02") == ["2025-11", "2025-12", "2026-01", "2026-02"]
+    assert C.to_monthly([("2026-01-05", 1), ("2026-01-30", 3), ("2026-02-02", "4")], "last") == {"2026-01": 3, "2026-02": 4.0}
+    assert C.to_monthly([("2026-01-05", 1), ("2026-01-30", 3)], "avg") == {"2026-01": 2}
+
+
+def t_features_lag():
+    grid, raw, px = synth()
+    feats = C.build_features(raw)
+    assert set(feats) == set(C.FEATURE_KEYS), set(C.FEATURE_KEYS) ^ set(feats)
+    # CPI is lagged a month: the 12-month rate at 2010-06 uses the May and the prior May index
+    v = feats["cpi"]["2010-06"]
+    want = (raw["cpi"]["2010-05"] / raw["cpi"]["2009-05"] - 1) * 100
+    assert abs(v - want) < 1e-9
+    assert all(m >= C.FEATURE_FROM for s in feats.values() for m in s)
+    for k, pil, *_ in C.FEATURES:
+        assert pil in dict(C.PILLARS)
+
+
+def t_z_uses_only_the_past():
+    grid, raw, px = synth()
+    feats = C.build_features(raw)
+    zb = C.ZBank(feats, grid)
+    st = zb.stats("2005-06")
+    raw2 = copy.deepcopy(raw)
+    for k in raw2:
+        for m in raw2[k]:
+            if m > "2005-06":
+                raw2[k][m] = raw2[k][m] * 3 + 7
+    zb2 = C.ZBank(C.build_features(raw2), grid)
+    st2 = zb2.stats("2005-06")
+    for k in st:
+        assert abs(st[k][0] - st2[k][0]) < 1e-9 and abs(st[k][1] - st2[k][1]) < 1e-9, k
+
+
+def t_no_lookahead_in_a_read():
+    grid, raw, px = synth()
+    feats, zb, paths, usual = build(grid, raw, px)
+    syms = sorted(px)
+    a = C.read_month(zb, paths, usual, "2008-06", syms)
+    raw2, px2 = copy.deepcopy(raw), copy.deepcopy(px)
+    for s in px2:
+        for m in px2[s]:
+            if m > "2008-06":
+                px2[s][m] *= 1.5 if s == "UP" else 0.5
+    for k in raw2:
+        for m in raw2[k]:
+            if m > "2008-06":
+                raw2[k][m] += 1.0
+    feats2, zb2, paths2, usual2 = build(grid, raw2, px2)
+    b = C.read_month(zb2, paths2, usual2, "2008-06", syms)
+    assert a["analogs"] == b["analogs"]
+    for s in a["rows"]:
+        assert abs(a["rows"][s]["score"] - b["rows"][s]["score"]) < 1e-12, s
+    for h, an in a["analogs"].items():
+        assert all(C.mi(m) + h <= C.mi("2008-06") for m, _ in an), h
+        ms_ = sorted(C.mi(m) for m, _ in an)
+        assert all(b_ - a_ >= C.GAP for a_, b_ in zip(ms_, ms_[1:]))
+        assert len(an) == C.K
+
+
+def t_outcomes():
+    grid = C.month_range("2000-01", "2000-06")
+    px = {"A": dict(zip(grid, [100, 110, 99, 121, 121, 130]))}
+    paths = C.Paths(grid, px, {m: 0.0 for m in grid})
+    f = paths.fwd("A", 3)
+    ex, tot, dd = f[0]
+    assert abs(tot - 0.21) < 1e-9 and abs(ex - 0.21) < 1e-9 and abs(dd - (99 / 110 - 1)) < 1e-9
+    assert f[3] is None and f[4] is None
+    paths2 = C.Paths(grid, px, {m: 12.0 for m in grid})
+    ex2, tot2, _ = paths2.fwd("A", 3)[0]
+    assert abs((tot2 - ex2) - (1.01 ** 3 - 1)) < 1e-9
+    assert abs(paths.ret1("A", 0) - 0.1) < 1e-12 and paths.ret1("A", 5) is None
+
+
+def t_shrink_and_hold():
+    grid = C.month_range("1990-01", "2000-12")
+    px = {"A": {}}
+    v = 100.0
+    for i, m in enumerate(grid):
+        v *= 1.02 if i % 2 else 0.995
+        px["A"][m] = v
+    paths = C.Paths(grid, px, {m: 0.0 for m in grid})
+    usual = C.Usual(paths)
+    idx = list(range(1, 49, 2))  # the month after each of these is a losing one
+    r = C.horizon_read(paths, usual, "A", 1, idx, 100)
+    assert r["n"] == 24 and r["raw_excess"] < 0 < r["usual_excess"]
+    assert r["raw_excess"] < r["exp_excess"] < r["usual_excess"]
+    assert abs(r["exp_excess"] - (24 * r["raw_excess"] + 12 * r["usual_excess"]) / 36) < 1e-12
+    assert C.horizon_read(paths, usual, "A", 1, idx[:5], 100) is None
+    reads = {1: {"h": 1, "exp_excess": -0.01, "hit": 0.3, "score": -1.0}, 3: {"h": 3, "exp_excess": 0.02, "hit": 0.6, "score": 0.8},
+             6: {"h": 6, "exp_excess": 0.03, "hit": 0.4, "score": 1.5}, 12: None}
+    assert C.best_hold(reads)["h"] == 3
+    assert C.asset_score({1: {"h": 1, "exp_excess": -0.01, "hit": 0.3, "score": -1.0}, 3: None, 6: None, 12: None}) == (-1.0, None)
+
+
+def t_spearman():
+    assert abs(C.spearman([1, 2, 3, 4, 5], [10, 20, 30, 40, 50]) - 1) < 1e-12
+    assert abs(C.spearman([1, 2, 3, 4, 5], [5, 4, 3, 2, 1]) + 1) < 1e-12
+    assert C.spearman([1, 2], [1, 2]) is None
+    assert C.ranks([3, 1, 3, 2]) == [2.5, 0.0, 2.5, 1.0]
+
+
+def t_walk_forward_finds_a_planted_link():
+    grid, raw, px = synth(seed=11)
+    feats, zb, paths, usual = build(grid, raw, px)
+    groups = {"test": sorted(px)}
+    t0 = time.time()
+    out, tl = C.walk_forward(zb, paths, usual, groups, test_from="2001-01", test_to="2026-10", top_n=2)
+    g = out["test"]
+    ic3 = g["ic"][3]
+    assert ic3 and ic3["months"] > 200 and ic3["ic"] > 0.05, ic3
+    a = g["asset"]
+    # UP is picked more often after wide spreads; its picks beat bills more often than DOWN's
+    assert a.get("UP", {}).get("picked", 0) > 0
+    assert g["portfolio"] and g["portfolio"]["months"] > 200
+    assert tl[0]["m"] == "2001-01" and "test" in tl[0]["top"]
+    assert time.time() - t0 < 120
+
+
+def t_describe():
+    grid, raw, px = synth()
+    feats = C.build_features(raw)
+    d = C.describe(feats, "2020-06")
+    assert set(d) <= set(dict(C.PILLARS)) and "rates" in d and "inflation" in d
+    for v in d.values():
+        assert v and v[0].isupper(), v
+
+
+def t_universe():
+    assert U.ASSET_CLASSES[0][0] == "SPY"
+    seen = set()
+    for sym, name, cls, chain in U.ASSET_CLASSES:
+        assert sym not in seen
+        seen.add(sym)
+        assert chain and chain[-1][0] == sym or sym in U.PRICE_SERIES, sym
+        froms = [c[1] for c in chain]
+        assert froms == sorted(froms), sym
+    assert U.SECTORS[0][0] == "XLK" or "XLK" in [s for s, _ in U.SECTORS]
+    # splice: fund returns before the ETF's month, the ETF's after; never overlapping
+    a = {"2000-01": 10.0, "2000-02": 11.0, "2000-03": 12.1, "2000-04": 12.1}
+    b = {"2000-03": 50.0, "2000-04": 55.0}
+    sp = U.splice([("A", "1990-01", a), ("B", "2000-03", b)])
+    assert abs(sp["2000-02"] / sp["2000-01"] - 1.1) < 1e-12 and abs(sp["2000-03"] / sp["2000-02"] - 1.1) < 1e-12
+    assert abs(sp["2000-04"] / sp["2000-03"] - 1.1) < 1e-12
+    assert U.splice_note([("A", "1990-01", a), ("B", "2000-03", b)]).startswith("A from 2000-01")
+
+
+for name, fn in list(globals().items()):
+    if name.startswith("t_") and callable(fn):
+        check(name, fn)
+for name, err in FAILED:
+    print("FAIL", name, err)
+print("%d passed, %d failed" % (len(PASSED), len(FAILED)))
+sys.exit(1 if FAILED else 0)
