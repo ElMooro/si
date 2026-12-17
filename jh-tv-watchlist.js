@@ -559,7 +559,19 @@
     if (typeof root.jhWatchlistRoute === "function") QR[id] = ok ? rt : "";
     return ok ? rt : "";
   }
-  function requestQuotes(ids) {
+  // SEEN: rows the reader has had on screen (or opened). A prefetched row only asks the warehouse /quote (batched, 20 a
+  // call); the slower chart-bar lookup for a row the warehouse cannot price starts once the row is seen.
+  var SEEN = {}, PREF = {};
+  function requestQuotes(ids, pre) {
+    if (pre) {
+      ids.forEach(function (id) { if (needQuote(id) && queue.indexOf(id) < 0) queue.push(id); });
+      if (!EMAP && ids.some(function (id) { return /^ECONOMICS:/i.test(id); })) { econMap().then(pump); return; }
+      pump(); return;
+    }
+    ids.forEach(function (id) {
+      SEEN[id] = 1;
+      var q = Q[id]; if (q && !q.ok && !q.pending && !inflight[id] && !BQN[id]) barQuote(id, q);
+    });
     if (ids.length && (colsOn().some(function (c) { return SCAN_COLS[c[0]]; }) || aCfg().on)) needScan(ids);
     ids.forEach(function (id) { if (needQuote(id) && queue.indexOf(id) < 0) queue.push(id); });
     if (!EMAP && ids.some(function (id) { return /^ECONOMICS:/i.test(id); })) { econMap().then(pump); return; }
@@ -588,7 +600,7 @@
             var q = qs[qid]; if (!q) { var k = Object.keys(qs).filter(function (x) { return sameId(x, qid); })[0]; q = k ? qs[k] : null; }
             if (mm && q) q = mappedQuote(q, mm);
             Q[id] = q || { ok: false, error: "no quote" }; QT[id] = Date.now(); delete inflight[id];
-            if (!Q[id].ok) barQuote(id, Q[id]);
+            if (!Q[id].ok && SEEN[id]) barQuote(id, Q[id]);
           });
           b.forEach(applyLive);
           running--; paintQuotes(b); pump();
@@ -802,6 +814,10 @@
       "#jhwl .wl-body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;min-height:60px;outline:none;scrollbar-width:thin}",
       "#jhwl .wl-row{display:grid;align-items:center;height:30px;padding:0 8px 0 10px;cursor:pointer;position:relative;border-left:2px solid transparent}",
       "#jhwl .wl-row.desc{height:40px}",
+      "#jhwl .wl-row.miss{opacity:.62}",
+      "#jhwl .wl-row.miss:hover,#jhwl .wl-row.miss.act,#jhwl .wl-row.miss.sel{opacity:1}",
+      "#jhwl .wl-row.miss1{margin-top:22px;overflow:visible}",
+      "#jhwl .wl-row.miss1::before{content:attr(data-miss);position:absolute;left:0;right:0;top:-20px;height:18px;line-height:18px;padding-left:10px;font-size:10.5px;letter-spacing:.02em;color:var(--mut);border-top:1px dashed var(--bd);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       "#jhwl .wl-row:hover{background:var(--hov)}",
       "#jhwl .wl-row.act{background:var(--act);border-left-color:var(--blue)}",
       "#jhwl .wl-row.sel{background:var(--sel)}",
@@ -1106,9 +1122,29 @@
           return (A < B ? -1 : A > B ? 1 : 0) * dir;
         });
       }
-      rows.forEach(function (r) { view.push(r); });
+      // Khalid, 2026-12-17: symbols with data on top (the S&P 500 first), symbols still loading next, and the ones
+      // we could not find yet at the bottom. Stable: inside each tier the list's own (or the chosen sort's) order stays.
+      rows.forEach(function (r, i) { r.t = rowTier(r.id); r.o = i; });
+      rows.sort(function (a, b) { return a.t - b.t || a.o - b.o; });
+      var miss = 0, nMiss = rows.filter(function (r) { return r.t === 3; }).length;
+      rows.forEach(function (r) { r.miss1 = r.t === 3 && !miss++ ? nMiss : 0; view.push(r); });
     });
     return view;
+  }
+  // 0 = S&P 500 with data, 1 = has data, 2 = not asked yet / loading, 3 = no data found yet (still retried)
+  var SPX_RE = /^(SPX|SPY|\^GSPC|\^SPX|SP500|SPX500|US500|SPXUSD|S&P ?500)$/i;
+  function isSpxId(id) { var s = short(id); return SPX_RE.test(s) || SPX_RE.test(String(id)); }
+  function rowTier(id) {
+    var q = Q[id];
+    if (q && q.ok) return isSpxId(id) ? 0 : 1;
+    if (!q || (q.pending && !q.error) || inflight[id]) return 2;
+    return 3;
+  }
+  // a row whose tier changed since the list was drawn moves to its place (one redraw for a burst of quotes)
+  function tierMoved(ids) {
+    if (!view.length) return false;
+    var at = {}; view.forEach(function (r) { if (!r.sec) at[r.id] = r.t; });
+    return ids.some(function (id) { return Object.prototype.hasOwnProperty.call(at, id) && at[id] !== rowTier(id); });
   }
   function sortVal(id, c) {
     if (c === "sym") return disp(id).toUpperCase();
@@ -1195,8 +1231,8 @@
     }
     var id = r.id, fl = D.flags[id], q = Q[id], s = short(id), al = aliasOf(id);
     var name = q && q.name ? q.name : ((root.JH_WL_NAMES || {})[id] || [])[0] || "";
-    var cls = "wl-row" + (D.desc ? " desc" : "") + (sel[r.idx] ? " sel" : "") + (sameId(id, activeSym) || sameId(short(id), activeSym) ? " act" : "") + (vi === focusIdx ? " foc" : "");
-    return '<div class="' + cls + '" data-vi="' + vi + '" data-id="' + esc(id) + '" role="option" aria-selected="' + (!!sel[r.idx]) + '" draggable="' + (!(D.sort.col && D.sort.dir)) + '" title="' + esc((al ? al + " · " : "") + id + (name ? " — " + name : "") + "\nDouble-click to rename or colour-tag") + '" style="grid-template-columns:' + gridTpl() + '">' +
+    var cls = "wl-row" + (D.desc ? " desc" : "") + (sel[r.idx] ? " sel" : "") + (sameId(id, activeSym) || sameId(short(id), activeSym) ? " act" : "") + (vi === focusIdx ? " foc" : "") + (r.t === 3 ? " miss" : "") + (r.miss1 ? " miss1" : "");
+    return '<div class="' + cls + '" data-vi="' + vi + '" data-id="' + esc(id) + '"' + (r.miss1 ? ' data-miss="No data found yet \u00b7 ' + r.miss1 + '"' : "") + ' role="option" aria-selected="' + (!!sel[r.idx]) + '" draggable="' + (!(D.sort.col && D.sort.dir)) + '" title="' + esc((al ? al + " · " : "") + id + (name ? " — " + name : "") + "\nDouble-click to rename or colour-tag") + '" style="grid-template-columns:' + gridTpl() + '">' +
       '<span class="wl-sym"><i class="wl-flag" data-a="flag"' + (fl ? ' data-c="' + fl + '" style="background:' + FLAG_HEX[fl] + '"' : "") + ' title="Flag"></i>' +
       '<i class="wl-logo" style="background:' + hashC(s) + '">' + esc(s.replace(/^[^A-Za-z0-9]+/, "").charAt(0).toUpperCase() || "?") + (infoTarget(id) ? '<img alt="" loading="lazy" src="https://images.financialmodelingprep.com/symbol/' + encodeURIComponent(infoTarget(id)) + '.png" onerror="this.remove()">' : "") + "</i>" +
       '<span class="wl-tk">' + (al ? '<b class="al"><span class="t">' + esc(al) + '</span><i class="wl-ed" title="Your name for ' + esc(id) + '">' + EDIT_SVG + "</i>" + delayTag(id) + noteTag(id) + erTag(id) + "</b>" + (D.desc ? "<small>" + esc(s + (name ? " · " + name : "")) + "</small>" : "") : '<b><span class="t">' + esc(s) + "</span>" + delayTag(id) + noteTag(id) + erTag(id) + "</b>" + (D.desc ? "<small>" + esc(name || id) + "</small>" : "")) + "</span></span>" +
@@ -1241,7 +1277,14 @@
       if (sameId(id, detId())) renderDetails();
     });
     clearTimeout(paintSum._t); paintSum._t = setTimeout(paintSum, 150);
-    if (D.sort.col && D.sort.dir && D.sort.col !== "sym") { clearTimeout(paintQuotes._t); paintQuotes._t = setTimeout(render, 400); }
+    if ((D.sort.col && D.sort.dir && D.sort.col !== "sym") || tierMoved(ids)) { clearTimeout(paintQuotes._t); paintQuotes._t = setTimeout(reflow, 400); }
+  }
+  // redraw for a new order, but not while the reader is dragging a row or has a menu open
+  var dragging = false;
+  function reflow() {
+    if (!panel) return;
+    if (dragging || menuEl) { clearTimeout(paintQuotes._t); paintQuotes._t = setTimeout(reflow, 800); return; }
+    render();
   }
   function cssEsc(s) { return root.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, "\\$&"); }
   var io = null;
@@ -1254,6 +1297,9 @@
       if (ids.length) requestQuotes(ids);
     }, { root: body, rootMargin: "200px 0px" });
     body.querySelectorAll(".wl-row").forEach(function (r) { io.observe(r); });
+    // the whole list (up to 600 rows) is asked once, so found and not-found rows take their places without scrolling
+    var L = cur();
+    if (L && !L.flag && !(PREF[L.id] > Date.now() - 300000)) PREF[L.id] = Date.now(), setTimeout(function () { requestQuotes(L.items.filter(function (s) { return !isSec(s); }).slice(0, 600), true); }, 250);
   }
   function detId() {
     var L = cur(); if (!L) return activeSym;
@@ -1714,7 +1760,7 @@
       var r = view[+row.getAttribute("data-vi")]; if (!r) return;
       if (r.sec) { var L = cur(); dragIdx = [r.idx]; var j = r.idx + 1; while (j < L.items.length && !isSec(L.items[j])) dragIdx.push(j++); }
       else dragIdx = sel[r.idx] ? selectedIdx() : [r.idx];
-      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.effectAllowed = "move"; dragging = true;
       try { e.dataTransfer.setData("text/plain", dragIdx.map(function (i) { return cur().items[i]; }).join(",")); } catch (x) {}
     });
     body.addEventListener("dragover", function (e) {
@@ -1734,11 +1780,11 @@
         if (r.sec && after) to = r.idx + 1;
       }
       body.querySelectorAll(".drop-a,.drop-b").forEach(function (x) { x.classList.remove("drop-a", "drop-b"); });
-      var d = dragIdx; dragIdx = null;
+      var d = dragIdx; dragIdx = null; dragging = false;
       if (d.indexOf(to) >= 0 && d.length === 1) return;
       moveIdx(d, to);
     });
-    body.addEventListener("dragend", function () { dragIdx = null; body.querySelectorAll(".drop-a,.drop-b").forEach(function (x) { x.classList.remove("drop-a", "drop-b"); }); });
+    body.addEventListener("dragend", function () { dragIdx = null; dragging = false; body.querySelectorAll(".drop-a,.drop-b").forEach(function (x) { x.classList.remove("drop-a", "drop-b"); }); });
     // details splitter
     var sp = panel.querySelector(".wl-split");
     sp.addEventListener("pointerdown", function (e) {
