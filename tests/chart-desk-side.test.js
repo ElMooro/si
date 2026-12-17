@@ -107,7 +107,7 @@ test('search and chart icons share one line, the tabs sit on their own line unde
   assert.ok(SIDE.includes('t.id = "jh-tabs-tog"') && SIDE.includes('"jh-tabs-line"') && SIDE.includes('html.jh-notabs body #tabbar'));
   assert.ok(SIDE.includes('["chart-data-sources", "jh-imp-btn", "jh-ds-pro"]'), 'Data and File slots in the Pages group');
   assert.ok(SIDE.includes('place(file, "jh-imp-btn")'), 'the File button is moved, keeping its handler');
-  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=7'), 'the loader address is bumped');
+  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=8'), 'the loader address is bumped');
 });
 
 // Khalid, 2026-12-14 00:04 UTC: "Put all the different hear maps under TOP tab".
@@ -127,3 +127,26 @@ test('the TOP panel charts the ready-made spreads and ratios through the engine'
   assert.ok(SIDE.includes('new CustomEvent("jh-chart-open", { detail: { symbol: p[0] } })'));
 });
 
+
+// Dec 17: in full page the tool bar lives in #jh-ah-top, which can sit after the panel in <body>. The engine then binds the
+// previous copy of a desk button (found first by getElementById) and the fresh copy that replaces it had no handler, so the
+// Plumbing button did nothing after a time frame or view change. The handler now moves with the button.
+test('a desk button redrawn in full page keeps its click handler, and the panel stays after the tool bar', () => {
+  const grab = (name) => { const i = SIDE.indexOf('  function ' + name + '('); const j = SIDE.indexOf('\n  }\n', i); return SIDE.slice(i, j + 4); };
+  const mkNode = (id) => ({ id, parentNode: null, onclick: null });
+  const slot = { kids: [], get firstChild() { return this.kids[0] || null; },
+    removeChild(n) { this.kids.splice(this.kids.indexOf(n), 1); n.parentNode = null; }, appendChild(n) { this.kids.push(n); n.parentNode = this; } };
+  const ctx = { slotFor: () => slot, panel: null, el: () => null, doc: { body: { appendChild() {} } } };
+  vm.runInNewContext(grab('place') + grab('keepAfterBar') + 'this.place = place; this.keepAfterBar = keepAfterBar;', ctx);
+  const old = mkNode('btn-plumb'); ctx.place(old, 'btn-plumb');
+  let opened = 0; old.onclick = () => { opened++; };   // the engine bound the copy it found first: the old one in the panel
+  const fresh = mkNode('btn-plumb'); ctx.place(fresh, 'btn-plumb');
+  assert.equal(slot.kids.length, 1); assert.equal(slot.kids[0], fresh);
+  assert.equal(typeof fresh.onclick, 'function', 'the fresh copy carries the handler'); fresh.onclick(); assert.equal(opened, 1);
+  const own = () => 'own'; const next = mkNode('btn-plumb'); next.onclick = own; ctx.place(next, 'btn-plumb');
+  assert.equal(next.onclick, own, 'a handler the engine bound to the fresh copy is kept');
+  let moved = 0; const bar = {}; ctx.panel = { parentNode: {}, compareDocumentPosition: (b) => (b === bar ? 4 : 0) };
+  ctx.el = (id) => (id === 'tfbar' ? bar : null); ctx.doc.body.appendChild = (n) => { if (n === ctx.panel) moved++; };
+  ctx.keepAfterBar(); assert.equal(moved, 1, 'the panel moves after a tool bar that comes later in the page');
+  assert.ok(/function sweep\(\) \{\n    if \(!build\(\)\) return;\n    keepAfterBar\(\);/.test(SIDE));
+});

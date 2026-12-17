@@ -232,17 +232,29 @@
     return s;
   }
 
+  // Dec 17: in full page (html.jh-ah) the tool bar sits in #jh-ah-top, which jh-chart-autohide.js may add to <body> after this
+  // panel. Then, when the engine redraws #tfbar and binds each desk button with getElementById, it finds the previous copy here
+  // (earlier in the page) and binds that one, and the fresh copy that replaces it had no click handler: the desk button did
+  // nothing until the next redraw. So the handler is carried over to the fresh copy, and the panel is kept after the tool bar.
   function place(node, id) {
     if (!node || !id) return false;
     var slot = slotFor(id);
     if (node.parentNode === slot) return false;
+    var prev = slot.firstChild;
+    if (prev && prev.id === node.id && typeof prev.onclick === "function" && typeof node.onclick !== "function") node.onclick = prev.onclick;
     while (slot.firstChild) slot.removeChild(slot.firstChild);   // the copy from the previous render
     slot.appendChild(node);
     return true;
   }
+  function keepAfterBar() {
+    var bar = el("tfbar");
+    if (!panel || !bar || !panel.parentNode || typeof panel.compareDocumentPosition !== "function") return;
+    if (panel.compareDocumentPosition(bar) & 4) doc.body.appendChild(panel);   // 4: the bar comes after the panel
+  }
 
   function sweep() {
     if (!build()) return;
+    keepAfterBar();
     var moved = false;
     var bar = el("tfbar");
     if (bar) {
