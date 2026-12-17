@@ -10,11 +10,13 @@ const bankRows=(from,to)=>{const r=[];for(let d=from;d<=to;d++)r.push([day(d),px
 const yahoo=(days,scale=1)=>({chart:{result:[{timestamp:days.map(day),indicators:{quote:[{open:days.map(d=>px(d)*scale),high:days.map(d=>px(d)*scale*1.01),low:days.map(d=>px(d)*scale*.99),close:days.map(d=>px(d)*scale),volume:days.map(()=>50)}]}}]}});
 const coinbase=(days,scale=1)=>days.slice().reverse().map(d=>[day(d),px(d)*scale*.99,px(d)*scale*1.01,px(d)*scale,px(d)*scale,77]);                       // [time, low, high, open, close, volume], newest first
 const binance=(days,scale=1)=>days.map(d=>[day(d)*1000,String(px(d)*scale),String(px(d)*scale*1.01),String(px(d)*scale*.99),String(px(d)*scale),'500',day(d)*1000+DAY*1000-1,'50000',9,'1','1','0']);
+const S3='justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 async function ohlc(ticker,{bank,answers}){
  const calls=[],original=global.fetch,savedCaches=global.caches,savedNow=Date.now;Date.now=()=>NOW;global.caches={default:{match:async()=>null,put:async()=>{}}};
  global.fetch=async(input,init)=>{const u=new URL(typeof input==='string'?input:input.url);calls.push(u.href);
   if(u.hostname==='bank.example')return Response.json({warehouse_empty:false,warehouse_key:'data/warm/katlin/crypto-bars/'+ticker.split('-')[0]+'.json.gz',last_modified:'2026-11-21T03:48:00Z',bars:bank,source_span:'day',source_mult:1});
+  if(u.hostname===S3&&answers[S3]===undefined)return new Response('missing',{status:404});   // 2026-12-17: the crypto deep file (none here)
   const a=answers[u.hostname];if(a===undefined)throw new Error('unexpected host '+u.hostname);
   if(u.hostname==='api.exchange.coinbase.com'){assert.match(u.pathname,/^\/products\/[A-Z0-9]+-USD\/candles$/);assert.equal(u.searchParams.get('granularity'),'86400');assert.ok(init&&init.headers&&init.headers['User-Agent'],'Coinbase refuses a request with no User-Agent');}
   if(typeof a==='number')return Response.json({msg:'refused'},{status:a});
@@ -27,7 +29,7 @@ const closes=doc=>Object.fromEntries(doc.bars.map(b=>[(b.time-TODAY)/DAY,b.close
 
 test('the same coin: older history joins, and today comes from the bank\'s own venue',async()=>{
  const r=await ohlc('BTC-USD',{bank:bankRows(-60,-1),answers:{'query1.finance.yahoo.com':yahoo(range(-400,0),1.004),'api.exchange.coinbase.com':coinbase(range(-299,0))}});
- assert.equal(r.status,200);assert.deepEqual(r.hosts,['bank.example','query1.finance.yahoo.com','api.exchange.coinbase.com']);
+ assert.equal(r.status,200);assert.deepEqual(r.hosts,['bank.example','query1.finance.yahoo.com',S3,'api.exchange.coinbase.com']);
  assert.equal(r.doc.source,'warehouse+yahoo+coinbase');assert.equal(r.header,r.doc.source);assert.equal(r.doc.history_source,'yahoo');assert.equal(r.doc.forming_source,'coinbase');assert.equal(r.doc.forming_n,1);
  assert.equal(r.doc.count,401);assert.equal(r.doc.bars.length,401);const c=closes(r.doc);
  assert.equal(c[-400],px(-400)*1.004);                                   // older than the bank: the outside history
@@ -38,7 +40,7 @@ test('the same coin: older history joins, and today comes from the bank\'s own v
 });
 test('another coin under the same letters is refused whole: no history, no bar for today',async()=>{
  const r=await ohlc('ARB-USD',{bank:bankRows(-60,-1),answers:{'query1.finance.yahoo.com':yahoo(range(-400,0),0.0039),'api.binance.com':451,'data-api.binance.vision':[],'api.exchange.coinbase.com':coinbase(range(-299,0))}});
- assert.equal(r.status,200);assert.deepEqual(r.hosts,['bank.example','query1.finance.yahoo.com','api.binance.com','data-api.binance.vision','api.exchange.coinbase.com']);
+ assert.equal(r.status,200);assert.deepEqual(r.hosts,['bank.example','query1.finance.yahoo.com','api.binance.com','data-api.binance.vision',S3,'api.exchange.coinbase.com']);
  assert.equal(r.doc.source,'warehouse+coinbase');assert.equal(r.doc.history_source,undefined);assert.equal(r.doc.count,61);
  const c=closes(r.doc);for(let d=-60;d<=0;d++)assert.equal(c[d],px(d));assert.equal(Object.keys(c).length,61);
  assert.equal(r.doc.outside_refused.length,1);assert.equal(r.doc.outside_refused[0].source,'yahoo');assert.equal(r.doc.outside_refused[0].shared_days,30);assert.ok(Math.abs(r.doc.outside_refused[0].median_distance-0.9961)<1e-9);
@@ -75,9 +77,9 @@ test('a bank that stopped weeks ago is carried on to today when the venue\'s can
 });
 test('a bank that is already through today, or stopped long ago, is not extended',async()=>{
  let r=await ohlc('BTC-USD',{bank:bankRows(-60,0),answers:{'query1.finance.yahoo.com':yahoo(range(-400,0),1.004)}});
- assert.deepEqual(r.hosts,['bank.example','query1.finance.yahoo.com']);assert.equal(r.doc.source,'warehouse+yahoo');assert.equal(closes(r.doc)[0],px(0));
+ assert.deepEqual(r.hosts,['bank.example','query1.finance.yahoo.com',S3]);assert.equal(r.doc.source,'warehouse+yahoo');assert.equal(closes(r.doc)[0],px(0));
  r=await ohlc('MATIC-USD',{bank:bankRows(-460,-403),answers:{'query1.finance.yahoo.com':{chart:{result:[]}},'api.binance.com':451,'data-api.binance.vision':[]}});
- assert.deepEqual([...new Set(r.hosts)],['bank.example','query1.finance.yahoo.com','api.binance.com','data-api.binance.vision']);assert.equal(r.doc.source,'warehouse');assert.equal(r.doc.bars.at(-1).time,day(-403));
+ assert.deepEqual([...new Set(r.hosts)],['bank.example','query1.finance.yahoo.com','api.binance.com','data-api.binance.vision',S3]);assert.equal(r.doc.source,'warehouse');assert.equal(r.doc.bars.at(-1).time,day(-403));
 });
 test('the rule itself, bar by bar',async()=>{
  const m=await import(tapeURL),bar=(d,close)=>({time:day(d),open:close,high:close,low:close,close,value:1}),bank=range(-60,-1).map(d=>bar(d,px(d)));

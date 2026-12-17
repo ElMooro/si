@@ -1,0 +1,20 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-17 (Khalid: \"Why does eth history only goes back to 2017? It should go farther than that.\"): Yahoo, the only older history joined under a coin's bank, starts every older coin on 2017-11-09 (bitcoin and litecoin on 2014-09-17; ops 10200). The days before now come from data/crypto-deep/<SYM>.json (justhodl-crypto-deep-history: FMP, Bitfinex, Coin Metrics), read and checked in src/crypto-deep.js. Three hunks: the import, the join in joinCryptoHistory, and the fields of its answer; nothing else in the Worker changes.",
+ "before_sha256": "9ef77cc0926ed3bf6851c920fc1464c3add0523dce700de994471fcb8bfe66ea",
+ "after_sha256": "380ce8aa257af2a3412e41cac96f3860cdf40857b125f964c7b53b7b22afb33e",
+ "replacements": [
+  {
+   "before": "import {staleTail} from './stale-tail.js';\n",
+   "after": "import {staleTail} from './stale-tail.js';\nimport {deepCryptoHistory} from './crypto-deep.js';\n"
+  },
+  {
+   "before": "  if (hist.length < 2) return warm;\n  const merged = mergeBarsPrefer(hist, warm.bars);",
+   "after": "  /* 2026-12-17 (Khalid: \"Why does eth history only goes back to 2017?\"): Yahoo starts the older coins on 2017-11-09; the days before\n     come from data/crypto-deep (src/crypto-deep.js), under Yahoo and the bank. */\n  let deep = null;\n  try { deep = await deepCryptoHistory(BUCKET_BASE, warm, hist, sameCoin); } catch (eD) { deep = null; }\n  if (hist.length < 2 && !deep) return warm;\n  if (hist.length < 2) historySource = \"deep\";\n  const merged = mergeBarsPrefer(deep ? mergeBarsPrefer(deep.bars, hist) : hist, warm.bars);"
+  },
+  {
+   "before": "    source: \"warehouse+\" + historySource,\n    history_source: historySource,",
+   "after": "    source: \"warehouse+\" + historySource + (deep && historySource !== \"deep\" ? \"+deep\" : \"\"),\n    history_source: historySource,\n    ...(deep ? deep.fields : {}),"
+  }
+ ]
+}

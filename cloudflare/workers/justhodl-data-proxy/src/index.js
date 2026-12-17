@@ -9,6 +9,7 @@ import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, merg
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
 import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace, olderCoinRows} from './massive-standin.js';
 import {staleTail} from './stale-tail.js';
+import {deepCryptoHistory} from './crypto-deep.js';
 /**
  * justhodl-data-proxy v2.1.0
  *
@@ -279,8 +280,13 @@ async function joinCryptoHistory(ticker, warm, sameCoin) {
     historySource = "binance";
     try { hist = sameCoin("binance", await fetchBinanceDaily(ticker)); } catch (eB) { hist = []; }
   }
-  if (hist.length < 2) return warm;
-  const merged = mergeBarsPrefer(hist, warm.bars);
+  /* 2026-12-17 (Khalid: "Why does eth history only goes back to 2017?"): Yahoo starts the older coins on 2017-11-09; the days before
+     come from data/crypto-deep (src/crypto-deep.js), under Yahoo and the bank. */
+  let deep = null;
+  try { deep = await deepCryptoHistory(BUCKET_BASE, warm, hist, sameCoin); } catch (eD) { deep = null; }
+  if (hist.length < 2 && !deep) return warm;
+  if (hist.length < 2) historySource = "deep";
+  const merged = mergeBarsPrefer(deep ? mergeBarsPrefer(deep.bars, hist) : hist, warm.bars);
   const older = new Map();
   function dayKey(t) {
     t = Number(t) || 0;
@@ -307,8 +313,9 @@ async function joinCryptoHistory(ticker, warm, sameCoin) {
   if (merged.length <= warm.bars.length) return warm;
   return Object.assign({}, warm, {
     bars: merged,
-    source: "warehouse+" + historySource,
+    source: "warehouse+" + historySource + (deep && historySource !== "deep" ? "+deep" : ""),
     history_source: historySource,
+    ...(deep ? deep.fields : {}),
     history_n: hist.length,
     history_added_n: merged.length - warm.bars.length,
     history_join_policy: "Warehouse price wins on overlapping UTC dates. Volume stays on the warehouse row when it is the same unit as the supplementary row (within 20x). A larger disagreement keeps the supplementary volume so a coin count cannot overwrite a dollar tape. Equities are not joined here. Units and price adjustments remain unverified.",

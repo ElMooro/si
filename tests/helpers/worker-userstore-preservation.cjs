@@ -49,7 +49,17 @@ function peelMassiveStandin(raw,file){
 // taken off first, inside peelStaleTail.
 // 2026-12-16: peel a coin's older FMP intraday rows (hunks and hashes in fixtures/worker-coin-history); the newest layer,
 // taken off first, inside peelDeepIntraday.
+// 2026-12-17: peel a coin's days before Yahoo, read from data/crypto-deep (hunks and hashes in fixtures/worker-crypto-deep); the newest
+// layer, taken off first, inside peelCoinHistory.
+function peelCryptoDeep(raw,file){
+ const t=require('../fixtures/worker-crypto-deep/transition.json');
+ if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'crypto deep hunk');raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelCoinHistory(raw,file){
+ raw=peelCryptoDeep(raw,file);
  const t=require('../fixtures/worker-coin-history/transition.json');
  if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'coin history hunk');raw=raw.replace(e.after,()=>e.before);}
@@ -74,4 +84,4 @@ function peelStaleTail(raw,file){
  return raw;
 }
 function normalize(raw,file){raw=peelStaleTail(raw,file);raw=peelMassiveStandin(raw,file);raw=peelCryptoTape(raw,file);raw=peelCrawlerGate(raw,file);raw=peelEdgeRevalidate(raw,file);raw=peelHeatRange(raw,file);const t=manifest.entries[file];if(!t)return raw;assert.equal(hash(raw),t.after_sha256,file);for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file);raw=raw.replace(e.after,e.before);}assert.equal(hash(raw),t.before_sha256,file);assert.equal(raw,fs.readFileSync(path.join(R,t.before_path),'utf8'),file);return raw;}
-module.exports={normalize,manifest,peelDeepIntraday,peelCoinHistory};
+module.exports={normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep};

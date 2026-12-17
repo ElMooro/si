@@ -86,7 +86,7 @@ test('the coin change is two ledgered hunks on top of the deep intraday layer', 
   const hash = s => crypto.createHash('sha256').update(s).digest('hex');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-coin-history/transition.json'), 'utf8'));
   const below = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-deep-intraday/transition.json'), 'utf8'));
-  const raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
+  const raw = require('./helpers/worker-userstore-preservation.cjs').peelCryptoDeep(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path);   // 2026-12-17: the crypto deep layer sits on top
   assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 2);
   const peeled = require('./helpers/worker-userstore-preservation.cjs').peelCoinHistory(raw, t.path);
   assert.equal(hash(peeled), t.before_sha256); assert.equal(t.before_sha256, below.after_sha256);
