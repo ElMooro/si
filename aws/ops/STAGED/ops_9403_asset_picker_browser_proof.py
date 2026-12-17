@@ -43,7 +43,7 @@ LOOK = """() => { const A = window.jhAssetPicker; const d = A && A.doc;
     provenCol: [...document.querySelectorAll('#ap-ideas th')].some(t => /Method proven/.test(t.textContent)),
     heldCol: [...document.querySelectorAll('#ap-assets th')].some(t => /Held now/.test(t.textContent)),
     assetBlank: rows('ap-assets').filter(r => (r.children[2] || {}).textContent.trim() === '—').length,
-    over: [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); return b.right > innerWidth + 1 && b.width > 0 && !e.closest('.ap-scroll'); })
+    over: [...document.querySelectorAll('body *')].filter(e => { const b = e.getBoundingClientRect(); if (!(b.right > innerWidth + 1 && b.width > 0)) return false; for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'hidden' || o === 'auto' || o === 'scroll' || o === 'clip') return false; } return true; })
       .filter((e, i, a) => !a.some(o => o !== e && e.contains(o))).slice(0, 8)
       .map(e => e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 40) + ' w' + Math.round(e.getBoundingClientRect().width) + ' r' + Math.round(e.getBoundingClientRect().right) + ' ' + (e.textContent || '').trim().slice(0, 60)),
     ideasNote: ((document.getElementById('ap-ideas-note') || {}).textContent || '').slice(0, 400) }; }"""
