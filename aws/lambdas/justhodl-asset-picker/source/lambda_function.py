@@ -44,7 +44,7 @@ import pk_signals as S
 import pk_universe as U
 
 ENGINE = "justhodl-asset-picker"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-picker.json"
 RECORD = "data/asset-picker/record.json"
@@ -517,6 +517,44 @@ def build_assets(client, fred, log, until):
     return out, notes
 
 
+def edge_verdicts(blend, a_rows, chosen, fund_record):
+    """Does each method beat its own plain basket out of sample (2011 onward)? Plain words for the page."""
+    out = {}
+    late = (blend or {}).get("late") or {}
+    al = (blend or {}).get("all") or {}
+    ex, ir = late.get("avg_excess_m"), late.get("info_ratio")
+    ok = ex is not None and ir is not None and ex > 0 and ir >= 0.2 and (al.get("avg_excess_m") or 0) > 0
+    out["stocks"] = {"backed": bool(ok), "excess_m_late": ex, "info_ratio_late": ir,
+                     "cagr_picks": al.get("cagr_picks"), "cagr_all": al.get("cagr_all"), "from": al.get("from"),
+                     "text": ("The stock score beat the average S&P 500 member out of sample." if ok else
+                              "The stock score has not beaten the average S&P 500 member out of sample (%s a year against %s since %s), "
+                              "so the stock list is a screen to study, not a forecast."
+                              % (pct(al.get("cagr_picks")), pct(al.get("cagr_all")), (al.get("from") or "")[:4]))}
+    rows = (a_rows.get(chosen) or [[]])[0]
+    p, b = A.record(rows, since="2011-01-01") or {}, A.record(rows, key="ew", since="2011-01-01") or {}
+    ok = (p.get("sharpe") or -9) > (b.get("sharpe") or 9) and (p.get("months") or 0) >= 60
+    out["assets"] = {"backed": bool(ok), "method": chosen, "sharpe_late": p.get("sharpe"), "basket_sharpe_late": b.get("sharpe"),
+                     "cagr_late": p.get("cagr"), "basket_cagr_late": b.get("cagr"),
+                     "max_dd_late": p.get("max_drawdown"), "basket_max_dd_late": b.get("max_drawdown"),
+                     "text": ("The %s rule across asset classes beat holding all of them equally since 2011 on return for the risk "
+                              "(Sharpe %s against %s)." if ok else
+                              "The %s rule across asset classes did not beat holding all of them equally since 2011 "
+                              "(Sharpe %s against %s).") % (chosen, p.get("sharpe"), b.get("sharpe"))}
+    fr = fund_record or {}
+    fa, fb = fr.get("all") or {}, fr.get("basket") or {}
+    ok = (fa.get("sharpe") or -9) > (fb.get("sharpe") or 9)
+    out["funds"] = {"backed": bool(ok), "sharpe": fa.get("sharpe"), "basket_sharpe": fb.get("sharpe"),
+                    "cagr": fa.get("cagr"), "basket_cagr": fb.get("cagr"),
+                    "text": ("The fund score beat holding every big fund equally (Sharpe %s against %s), on funds alive today only."
+                             if ok else "The fund score did not beat holding every big fund equally (Sharpe %s against %s).")
+                            % (fa.get("sharpe"), fb.get("sharpe"))}
+    return out
+
+
+def pct(x):
+    return "n/a" if x is None else "%.1f%%" % (100 * x)
+
+
 # ------------------------------------------------------------------------------------------------ the run
 def run(event=None):
     event = event or {}
@@ -765,6 +803,7 @@ def run(event=None):
             continue
         s = A.score(a, regimes, cash, day) if day in regimes else None
         per = a_rows[chosen][1].get(a.sym) or []
+        mv = A.method_value(a, regimes, cash, day, chosen)
         hold = A.trend_rule(a, cash)
         asset_board.append({"sym": a.sym, "name": a.name, "class": a.group, "basis": a.basis, "carried_to": a.carried,
                             "exp_12m": r4(s["exp"]) if s else None, "vol": r4(s["vol"]) if s else None,
@@ -772,12 +811,19 @@ def run(event=None):
                             "win": r4(s["win"]) if s and s.get("win") is not None else None,
                             "p10": r4(s.get("p10")) if s else None, "p90": r4(s.get("p90")) if s else None,
                             "same_months": s["same_n"] if s else None, "trend_up": s["trend_up"] if s else None,
-                            "mom12": r4(a.mom12(day)), "picked_months": len(per),
+                            "mom12": r4(a.mom12(day)), "method_score": r4(mv), "picked_months": len(per),
                             "picked_hit": r4(sum(1 for x in per if x > 0) / len(per)) if per else None,
                             "picked_avg": r4(sum(per) / len(per)) if per else None, "picked_worst": r4(min(per)) if per else None,
                             "trend_rule": strip_curve(A.record(hold)), "hold": strip_curve(A.record(hold, key="hold"))})
     spx = [x for x in asset_board if x["sym"] == "SPY"]
-    rest = sorted([x for x in asset_board if x["sym"] != "SPY"], key=lambda x: -(x["score"] if x["score"] is not None else -9))
+    # ranked by the method chosen on 1996-2010 (the one with a clean record since 2011); the top TOP_N with a value
+    # above zero are what that method holds now
+    rest = sorted([x for x in asset_board if x["sym"] != "SPY"],
+                  key=lambda x: -(x["method_score"] if x["method_score"] is not None else -9))
+    held = sorted([x for x in asset_board if x["method_score"] is not None], key=lambda x: -x["method_score"])[:A.TOP_N]
+    held = {x["sym"] for x in held if x["method_score"] > 0}
+    for x in asset_board:
+        x["held_now"] = x["sym"] in held
     asset_board = spx + rest
     regime_now = regimes.get(cur_day)
     rot_assets = [a for a in assets if a.sym in U.SECTORS]
@@ -836,25 +882,33 @@ def run(event=None):
         etf["error"] = type(e).__name__
         log.append("fund scorecard: %s %s" % (type(e).__name__, str(e)[:120]))
 
+    # ---- which methods have a record that earns a place: each one against its own plain basket, 2011 onward
+    edge = edge_verdicts(blend, a_rows, chosen, etf.get("record"))
+
     # ---- one list across every class (estimates of the next 12 months over cash, divided by volatility)
     ideas = []
     for x in picks[:25]:
         ideas.append({"sym": x["sym"], "name": x["name"], "class": "US stock", "exp_12m": x["exp_12m"], "vol": x["vol"],
                       "score": x["ret_risk"], "win": x["win"], "p10": x["p10"], "p90": x["p90"],
+                      "backed": edge["stocks"]["backed"],
                       "how": "blended stock score, tenth %d: average next 12 months of that tenth since %s" % (x["tenth"], START[:4])})
     for x in asset_board:
         if x["score"] is not None and x["exp_12m"] is not None:
             ideas.append({"sym": x["sym"], "name": x["name"], "class": x["class"], "exp_12m": r4((x["exp_12m"] or 0) + cash_now),
                           "vol": x["vol"], "score": x["score"], "win": x["win"], "p10": x["p10"], "p90": x["p90"],
-                          "how": "same regime and trend in earlier months (%d months)" % (x["same_months"] or 0)})
+                          "backed": bool(edge["assets"]["backed"] and x.get("held_now")),
+                          "how": "same regime and trend in earlier months (%d months)%s"
+                                 % (x["same_months"] or 0, "; held now by the %s rule" % chosen if x.get("held_now") else "")})
     on_board = {x["sym"] for x in asset_board}
     for x in (etf.get("rows") or [])[:25]:
         if x.get("score") is not None and x["sym"] not in on_board:
             ideas.append({"sym": x["sym"], "name": x.get("name"), "class": "Fund", "exp_12m": x.get("exp_12m"), "vol": x.get("vol"),
-                          "score": x.get("ret_risk"), "win": None, "p10": None, "p90": None, "how": "fund scorecard"})
+                          "score": x.get("ret_risk"), "win": None, "p10": None, "p90": None, "backed": edge["funds"]["backed"],
+                          "how": "fund scorecard"})
     seen = set()
     uniq = []
-    for x in sorted(ideas, key=lambda x: -(x["score"] if x["score"] is not None else -9)):
+    # ideas whose method beat its own basket since 2011 come first, then the rest, each by return for the risk
+    for x in sorted(ideas, key=lambda x: (not x.get("backed"), -(x["score"] if x["score"] is not None else -9))):
         if x["sym"] in seen:
             continue
         seen.add(x["sym"])
@@ -866,7 +920,7 @@ def run(event=None):
     live = get_json(client, LIVE) or {"days": []}
     live["days"] = [x for x in live.get("days") or [] if x.get("day") != today][-500:]
     live["days"].append({"day": today, "stocks": [x["sym"] for x in picks[:20]],
-                         "assets": [x["sym"] for x in rest[:5] if x["score"] and x["score"] > 0]})
+                         "assets": [x["sym"] for x in asset_board if x.get("held_now")]})
 
     rec_doc = {
         "engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"),
@@ -892,6 +946,7 @@ def run(event=None):
                    "history": [[d, r] for d, r in sorted(regimes.items()) if "1995-12-31" <= d <= cur_day],
                    "assets": reg_table, "factors": fac_regime, "notes": A.REGIME_NOTE},
         "cash_rate": cash_now,
+        "edge": edge,
         "ideas": uniq[:60],
         "stocks": {"picks": picks, "count": len(stocks), "top": stocks[:120], "weights": weights,
                    "deciles": deciles, "signals": {k: {"name": v[0], "what": v[1], "record": strip_curve(tests[k])} for k, v in STOCK_SIGNALS.items()},
@@ -926,7 +981,9 @@ def run(event=None):
                              "cash_rate": cash_now, "regime": regime_now,
                              "columns_note": "exp_12m = estimated return over the next 12 months (cash included); vol = yearly volatility; "
                                              "score = (exp_12m - cash) / vol for stocks and funds, expected return over cash / vol for assets",
-                             "ideas": uniq, "stocks": picks, "assets": asset_board}, max_age=600)
+                             "backed_note": "backed = the method behind the idea beat its own plain basket from 2011 on (out of sample); "
+                                            "ideas that are not backed are shown for reference only",
+                             "edge": edge, "ideas": uniq, "stocks": picks, "assets": asset_board}, max_age=600)
     put_json(client, LIVE, live, max_age=3600)
     state.update({"engine": ENGINE, "version": VERSION, "at": now.isoformat(timespec="seconds"), "calls": api.calls,
                   "seconds": round(time.time() - t0, 1), "stats": stats, "log": log})

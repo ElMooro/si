@@ -230,6 +230,12 @@ def main():
     assert all(x["tenth"] <= 2 and not x["flags"] for x in st["picks"])
     assert rec["blend"]["all"]["months"] > 200, rec["blend"]["all"].get("months")
     json.dumps(doc, allow_nan=False)
+    assert set(doc["edge"]) == {"stocks", "assets", "funds"} and all("text" in v for v in doc["edge"].values())
+    board = doc["assets"]["board"]
+    assert sum(1 for x in board if x["exp_12m"] is not None) >= len(board) // 2, "asset estimates blank"
+    assert all("held_now" in x and "method_score" in x for x in board)
+    assert all("backed" in x for x in ideas["ideas"])
+    print("edge:", {k: v["backed"] for k, v in doc["edge"].items()}, "held:", [x["sym"] for x in board if x["held_now"]])
     print("SIM OK")
 
 

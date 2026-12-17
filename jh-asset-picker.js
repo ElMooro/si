@@ -163,7 +163,11 @@
     if (num(late.hit_rate)) parts.push('Since 2011, the clean test, the stock picks beat all S&amp;P 500 members in ' + pl(late.hit_rate, 0) + ' of months, by ' + pc(late.avg_excess_m, 2) + ' a month on average; their worst month was ' + pc(late.worst_month) + '.');
     if (idea) parts.push('After the S&amp;P 500, the best idea for the risk is <b>' + esc(idea.name || idea.sym) + '</b> (' + esc(idea['class']) + '), expected ' + pc(idea.exp_12m) + ' over 12 months with ' + pl(idea.vol, 0) + ' volatility.');
     parts.push('These are estimates from history, not promises.');
-    $('ap-read').innerHTML = parts.join(' ');
+    var ed = D.edge || {};
+    var ev = ['stocks', 'assets', 'funds'].filter(function (k) { return ed[k] && ed[k].text; }).map(function (k) {
+      return '<li><b style="color:' + (ed[k].backed ? 'var(--up)' : 'var(--dn)') + '">' + (ed[k].backed ? 'Proven' : 'Not proven') + '</b> ' + esc(ed[k].text) + '</li>';
+    });
+    $('ap-read').innerHTML = parts.join(' ') + (ev.length ? '<ul class="ap-edge">' + ev.join('') + '</ul>' : '');
     var a = D.assets || {}, f = D.funds || {};
     var tiles = [
       ['Regime', reg.now || '—', esc(reg.meaning || '') + (reg.basis ? '<br>' + esc(reg.basis) : '')],
@@ -184,12 +188,12 @@
     var items = [['all', 'All']].concat(Object.keys(classes).sort().map(function (c) { return [c, c]; }));
     chips($('ap-ideas-f'), items, S.ideas, function (k) { S.ideas = k; drawIdeas(); });
     var show = rows.filter(function (x, i) { return S.ideas === 'all' || x['class'] === S.ideas || x.sym === 'SPY'; });
-    $('ap-ideas').innerHTML = '<table class="ap-t"><thead><tr><th class="ap-n">Idea</th><th>Class</th><th>Expected 12 months</th><th>Volatility</th><th>Return for the risk</th><th>Times it worked</th><th>Bad case (1 in 10)</th><th>Good case (1 in 10)</th><th class="ap-l">Based on</th></tr></thead><tbody>' +
+    $('ap-ideas').innerHTML = '<table class="ap-t"><thead><tr><th class="ap-n">Idea</th><th>Class</th><th>Expected 12 months</th><th>Volatility</th><th>Return for the risk</th><th>Times it worked</th><th>Bad case (1 in 10)</th><th>Good case (1 in 10)</th><th>Method proven</th><th class="ap-l">Based on</th></tr></thead><tbody>' +
       show.map(function (x) {
-        return '<tr data-s="' + esc(x.sym) + '"' + (x.sym === 'SPY' ? ' class="bench"' : '') + '><th class="ap-n"><b>' + esc(x.sym) + '</b><span>' + esc(x.name || '') + '</span></th><td class="ap-l">' + esc(x['class']) + '</td><td' + cs(x.exp_12m, 0.3) + '>' + pc(x.exp_12m) + '</td><td>' + pl(x.vol, 0) + '</td><td' + cs(x.score, 1) + '>' + fx(x.score) + '</td><td>' + pl(x.win, 0) + '</td><td' + cs(x.p10, 0.4) + '>' + pc(x.p10, 0) + '</td><td' + cs(x.p90, 0.6) + '>' + pc(x.p90, 0) + '</td><td class="ap-l">' + esc(x.how || '') + '</td></tr>';
+        return '<tr data-s="' + esc(x.sym) + '"' + (x.sym === 'SPY' ? ' class="bench"' : '') + '><th class="ap-n"><b>' + esc(x.sym) + '</b><span>' + esc(x.name || '') + '</span></th><td class="ap-l">' + esc(x['class']) + '</td><td' + cs(x.exp_12m, 0.3) + '>' + pc(x.exp_12m) + '</td><td>' + pl(x.vol, 0) + '</td><td' + cs(x.score, 1) + '>' + fx(x.score) + '</td><td>' + pl(x.win, 0) + '</td><td' + cs(x.p10, 0.4) + '>' + pc(x.p10, 0) + '</td><td' + cs(x.p90, 0.6) + '>' + pc(x.p90, 0) + '</td><td style="color:' + (x.backed ? 'var(--up)' : 'var(--tx3)') + '">' + (x.sym === 'SPY' ? '—' : x.backed ? 'yes' : 'no') + '</td><td class="ap-l">' + esc(x.how || '') + '</td></tr>';
       }).join('') + '</tbody></table>';
     rowClicks($('ap-ideas'));
-    $('ap-ideas-note').textContent = 'Expected return is the average next-12-month return in comparable past months, using only months already finished at the time. Times it worked = share of those months with a gain. Click a row for its chart.';
+    $('ap-ideas-note').textContent = 'Expected return is the average next-12-month return in comparable past months, using only months already finished at the time. Times it worked = share of those months with a gain. Method proven = the method behind the idea beat its own plain basket from 2011 on, a test it never saw while it was built; proven ideas come first. Click a row for its chart.';
   }
 
   /* ------------------------------------------------------------------ stocks */
@@ -294,16 +298,16 @@
     rows.forEach(function (x) { classes[x['class']] = 1; });
     chips($('ap-asset-f'), [['all', 'All']].concat(Object.keys(classes).sort().map(function (k) { return [k, k]; })), S.aclass, function (k) { S.aclass = k; drawAssets(); });
     var show = rows.filter(function (x) { return S.aclass === 'all' || x['class'] === S.aclass || x.sym === 'SPY'; });
-    $('ap-assets').innerHTML = '<table class="ap-t"><thead><tr><th class="ap-n">Asset</th><th class="ap-l">Class</th><th>Expected 12 months over cash</th><th>Volatility</th><th>Return for the risk</th><th>Times it worked</th><th>Bad case</th><th>Trend</th><th>Months picked</th><th>Picked: months up</th><th>Picked: avg month</th><th>Picked: worst month</th><th>Trend rule: yearly</th><th>Hold: yearly</th><th>Trend rule: deepest fall</th><th>Hold: deepest fall</th></tr></thead><tbody>' +
+    $('ap-assets').innerHTML = '<table class="ap-t"><thead><tr><th class="ap-n">Asset</th><th class="ap-l">Class</th><th>Expected 12 months over cash</th><th>Volatility</th><th>Return for the risk</th><th>Times it worked</th><th>Bad case</th><th>Trend</th><th>Held now</th><th>Months picked</th><th>Picked: months up</th><th>Picked: avg month</th><th>Picked: worst month</th><th>Trend rule: yearly</th><th>Hold: yearly</th><th>Trend rule: deepest fall</th><th>Hold: deepest fall</th></tr></thead><tbody>' +
       show.map(function (x) {
         var tr = x.trend_rule || {}, ho = x.hold || {};
         return '<tr data-s="' + esc(x.sym) + '"' + (x.sym === 'SPY' ? ' class="bench"' : '') + '><th class="ap-n"><b>' + esc(x.sym) + '</b><span>' + esc(x.name || '') + (x.basis && x.basis !== 'total return' ? ' · ' + esc(x.basis) : '') + '</span></th><td class="ap-l">' + esc(x['class']) + '</td>' +
           '<td' + cs(x.exp_12m, 0.2) + '>' + pc(x.exp_12m) + '</td><td>' + pl(x.vol, 0) + '</td><td' + cs(x.score, 1) + '>' + fx(x.score) + '</td><td>' + pl(x.win, 0) + '</td><td' + cs(x.p10, 0.4) + '>' + pc(x.p10, 0) + '</td>' +
-          '<td style="color:' + (x.trend_up ? 'var(--up)' : 'var(--dn)') + '">' + (x.trend_up ? 'up' : 'down') + '</td><td>' + (x.picked_months || 0) + '</td><td>' + pl(x.picked_hit, 0) + '</td><td' + cs(x.picked_avg, 0.03) + '>' + pc(x.picked_avg) + '</td><td' + cs(x.picked_worst, 0.2) + '>' + pc(x.picked_worst) + '</td>' +
+          '<td style="color:' + (x.trend_up ? 'var(--up)' : 'var(--dn)') + '">' + (x.trend_up ? 'up' : 'down') + '</td><td style="color:' + (x.held_now ? 'var(--up)' : 'var(--tx3)') + '">' + (x.held_now ? 'yes' : 'no') + '</td><td>' + (x.picked_months || 0) + '</td><td>' + pl(x.picked_hit, 0) + '</td><td' + cs(x.picked_avg, 0.03) + '>' + pc(x.picked_avg) + '</td><td' + cs(x.picked_worst, 0.2) + '>' + pc(x.picked_worst) + '</td>' +
           '<td' + cs(tr.cagr, 0.2) + '>' + pc(tr.cagr) + '</td><td' + cs(ho.cagr, 0.2) + '>' + pc(ho.cagr) + '</td><td' + cs(tr.max_drawdown, 0.6) + '>' + pc(tr.max_drawdown, 0) + '</td><td' + cs(ho.max_drawdown, 0.6) + '>' + pc(ho.max_drawdown, 0) + '</td></tr>';
       }).join('') + '</tbody></table>';
     rowClicks($('ap-assets'));
-    $('ap-assets-note').textContent = 'The cross-asset method (' + (mname[m] || m || '—') + ') was chosen on 1996-2010 only; 2011 onward is a clean test. Picked columns are the months the method held that asset and what it earned in them. Trend rule holds the asset only while its 10-month trend is up, cash otherwise.' + ((a.notes || []).length ? ' ' + a.notes.join(' ') : '');
+    $('ap-assets-note').textContent = 'The cross-asset method (' + (mname[m] || m || '—') + ') was chosen on 1996-2010 only; 2011 onward is a clean test. The list is ordered by that method today and Held now marks the ' + 5 + ' it would hold. Picked columns are the months the method held that asset and what it earned in them. Trend rule holds the asset only while its 10-month trend is up, cash otherwise.' + ((a.notes || []).length ? ' ' + a.notes.join(' ') : '');
     $('ap-asset-years').innerHTML = yearsTable(a.years, 'Picks', 'Basket');
   }
 

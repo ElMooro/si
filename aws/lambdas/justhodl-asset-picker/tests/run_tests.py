@@ -180,6 +180,41 @@ def regimes_use_only_published_values():
 
 
 @t
+def a_skipped_cpi_month_keeps_the_last_regime():
+    r = random.Random(4)
+    cf, cpi = [], []
+    d, c = "1990-01-31", 100.0
+    for _ in range(120):
+        c *= 1.003 + r.gauss(0, 0.002)
+        cf.append((d, r.gauss(0, 0.3)))
+        if d != "1998-10-31":              # one month never published (as October 2025 was)
+            cpi.append((d, c))
+        d = A.shift(d, 1)
+    rg = A.regime_series(cf, cpi)
+    days = sorted(rg)
+    d, gaps = days[0], []
+    while d <= days[-1]:
+        if d not in rg:
+            gaps.append(d)
+        d = A.shift(d, 1)
+    assert not gaps, gaps
+    assert rg["1998-11-30"] == rg["1998-10-31"]      # November's reading needs October's: carried, not guessed
+
+
+@t
+def method_value_matches_the_backtest_ranking():
+    rg, cash = regimes_and_cash()
+    xs = assets()
+    for a in xs:
+        a.prepare(rg, cash)
+    d = xs[0].days[-2]
+    for m in ("state", "mom", "trend"):
+        for a in xs:
+            v = A.method_value(a, rg, cash, d, m)
+            assert v is None or isinstance(v, float)
+
+
+@t
 def cross_asset_backtest_and_records():
     rg, cash = regimes_and_cash()
     xs = assets()

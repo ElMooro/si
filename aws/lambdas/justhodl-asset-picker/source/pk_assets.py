@@ -149,6 +149,16 @@ def regime_series(cfnai_ma3, cpi_index, growth_lag=2, infl_lag=1):
             continue
         up_g, up_i = g1 > g0, i1 > i0
         out[d] = "Boom" if up_g and up_i else "Goldilocks" if up_g else "Stagflation" if up_i else "Slowdown"
+    # a month whose reading was never published (CPI for October 2025 was skipped in the shutdown) keeps the
+    # last regime that was known, so the months after it are not left without one
+    if out:
+        d, last, prev = min(out), max(out), None
+        while d <= last:
+            if d in out:
+                prev = out[d]
+            elif prev is not None:
+                out[d] = prev
+            d = shift(d, 1)
     return out
 
 
@@ -286,6 +296,19 @@ def score(asset, regimes, cash, d):
 
 
 # ------------------------------------------------------------------------------------------------ the record
+def method_value(a, regimes, cash, d, method):
+    """The ranking value one method gives an asset at month end d (above zero = worth holding over cash)."""
+    if method == "state":
+        s = score(a, regimes, cash, d)
+        return None if s is None else s["score"]
+    if method == "mom":
+        m, cc = a.mom12(d), cash_fwd(cash, shift(d, -12), 12)
+        v = a.vol(d)
+        return None if m is None or cc is None or not v else (m - cc) / v
+    t, v = a.trend(d), a.vol(d)
+    return None if t is None or not v else t / v
+
+
 def backtest(assets, regimes, cash, start="1996-12-31", method="state", top_n=TOP_N):
     """Each month end hold the top_n assets by score (equal weight) for one month; any slot whose score is
     not above zero sits in cash. method: "state" (this module's estimate), "mom" (12-month return over cash),
@@ -301,16 +324,7 @@ def backtest(assets, regimes, cash, start="1996-12-31", method="state", top_n=TO
         for a in assets:
             if d not in a.v or a.r.get(nxt) is None:
                 continue
-            if method == "state":
-                s = score(a, regimes, cash, d)
-                x = None if s is None else s["score"]
-            elif method == "mom":
-                m, cc = a.mom12(d), cash_fwd(cash, shift(d, -12), 12)
-                v = a.vol(d)
-                x = None if m is None or cc is None or not v else (m - cc) / v
-            else:
-                t, v = a.trend(d), a.vol(d)
-                x = None if t is None or not v else t / v
+            x = method_value(a, regimes, cash, d, method)
             if x is not None:
                 cands.append((x, a))
         if len(cands) < top_n + 3:
