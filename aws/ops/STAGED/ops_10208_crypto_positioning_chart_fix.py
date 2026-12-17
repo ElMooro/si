@@ -68,8 +68,9 @@ def main():
         served = False
         while time.time() - T0 < 40 * 60:
             try:
-                html = get_text("%s/crypto-positioning.html?nocache=%d" % (BASE, time.time() * 1000))
-                if "jh-crypto-positioning.js?v=20261217c" in html:
+                # Pages stamps ?v= with a content hash, so wait on the script's own text
+                html = get_text("%s/jh-crypto-positioning.js?nocache=%d" % (BASE, time.time() * 1000))
+                if "jh-crypto-positioning.js 1.0.2" in html and "function flat(h)" in html:
                     served = True
                     break
             except Exception:  # noqa: BLE001
