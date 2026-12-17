@@ -32,7 +32,7 @@ import urllib.request
 import ed_build as B
 
 ENGINE = "justhodl-event-desk"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 PARSE_V = 2          # bump when ed_build.parse_terms changes so cached filings are read again
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/event-desk.json"
@@ -535,6 +535,14 @@ def build_deals(c, key, deals, arb, by_cik, titles, ticker_cik, sp500, today, bu
         if not close:
             close, cbasis = default_close(w["filings"], tender, ff), "estimate"
         aq_p = (q.get(w["acquirer"]) or {}).get("price") if w.get("acquirer") else None
+        aq_mc = (q.get(w["acquirer"]) or {}).get("marketCap") if w.get("acquirer") else None
+        if tr.get("ratio") and not tr.get("cash") and aq_mc and tq.get("marketCap") and aq_mc < 0.25 * tq["marketCap"]:
+            # an all-share swap into a company a quarter its size reads as a split-off or exchange offer, not a takeover
+            skipped.append({"target": w["target"], "target_name": w["target_name"], "first_filed": ff,
+                            "forms": sorted({f[1] for f in w["filings"]}),
+                            "why": "share exchange into a much smaller company (%s): looks like a split-off, not a takeover" % w["acquirer"],
+                            "sp500": w["target"] in sp500, "mcap": tq.get("marketCap")})
+            continue
         spx_then = B.close_on(spy, ua[0])[1] if ua and B.close_on(spy, ua[0]) else None
         pr = B.price_deal(tq["price"], tr.get("cash"), tr.get("ratio"), aq_p, ua[1] if ua else None, spx_then, spy_q, close, today)
         if pr.get("suspect"):
