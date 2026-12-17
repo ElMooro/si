@@ -340,12 +340,12 @@ try {
     await sleep(3000);
     const a1 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),v=t.getVisibleRange(),b=window.lastBars||[];function d(x){return typeof x==='number'?new Date(x*1000).toISOString().slice(0,10):(x&&x.year?x.year+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0'):String(x))}return JSON.stringify({mode:window.jhGetView().mode,first:b.length?d(b[0].time):null,shown:v?d(v.from):null})})()");
     await windowShot('01f5-yoy-whole-record');
-    await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
+    const rr = await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");var ok=!!r&&r.textContent==='R';if(r)r.click();return ok?'R':'none'})()");
     await sleep(2500);
     const a2 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),r=t.getVisibleLogicalRange(),v=window.jhGetView();return JSON.stringify({mode:v.mode,kind:v.kind,from:r?Math.round(r.from):null,to:r?Math.round(r.to):null})})()");
     const b0 = a0 ? JSON.parse(a0) : null, b1 = a1 ? JSON.parse(a1) : null, b2 = a2 ? JSON.parse(a2) : null;
     const yr = (x) => x ? +String(x).slice(0, 4) : 0;
-    check('%YoY shows the whole record and the red R puts the candles back exactly as they were', !!b0 && b0.r && !!b1 && b1.mode === 'fu_pc1' && yr(b1.shown) - yr(b1.first) <= 2 && !!b2 && b2.mode === 'price' && b2.kind === 'candles' && Math.abs(b2.from - b0.from) <= 1 && Math.abs(b2.to - b0.to) <= 1, { b0, b1, b2 });
+    check('%YoY shows the whole record and the red R puts the candles back exactly as they were', !!b0 && rr === 'R' && !!b1 && b1.mode === 'fu_pc1' && yr(b1.shown) - yr(b1.first) <= 2 && !!b2 && b2.mode === 'price' && b2.kind === 'candles' && Math.abs(b2.from - b0.from) <= 1 && Math.abs(b2.to - b0.to) <= 1, { b0, b1, b2, rr });
     await windowShot('01f5-reset-candles');
   }
   // ---- Drawing tools like TradingView (Khalid, 2026-12-17): white lines, two clicks to place, drag, edit bar, undo / redo cover moves and style edits ----
