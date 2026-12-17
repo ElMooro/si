@@ -96,3 +96,7 @@ test('#t= opens a stock and an empty answer says so', async () => {
   const none = await render('', { 'factor-model.json': null });
   assert.match(none.els['fm-status'].textContent, /not published/);
 });
+
+test('the page keeps its own order: S&P 500 members then the rest, not the site-wide leaders bar', () => {
+  assert.match(PAGE, /<div class="wrap" data-jh-own-order="1">/);
+});

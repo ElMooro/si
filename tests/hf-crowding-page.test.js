@@ -100,3 +100,7 @@ test('#t= opens a stock and an empty answer says so', async () => {
   const none = await render('', { 'crowding-board.json': null });
   assert.match(none.els['hc-status'].textContent, /not published/);
 });
+
+test('the page keeps its own order: the site-wide leaders bar must not re-sort the risk boards', () => {
+  assert.match(PAGE, /<div class="wrap" data-jh-own-order="1">/);
+});
