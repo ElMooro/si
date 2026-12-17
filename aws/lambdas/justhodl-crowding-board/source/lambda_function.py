@@ -45,7 +45,7 @@ import cb_funds as F
 import cb_sec as S
 
 ENGINE = "justhodl-crowding-board"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/crowding-board.json"
 HISTORY = "data/crowding-board/history.json"
@@ -173,7 +173,7 @@ def bank_windows():
 
 
 def sec_site_windows(have):
-    """Older quarterly files on sec.gov that the bank does not hold (2013 Q2 onward)."""
+    """Files on sec.gov that the bank does not hold: quarterly from 2013 Q2, then the dated windows from 2024."""
     try:
         page = http_get(SEC_PAGE, ua=sec_ua()).decode("utf-8", "replace")
     except Exception as exc:  # noqa: BLE001
@@ -186,7 +186,10 @@ def sec_site_windows(have):
             continue
         name = url.rsplit("/", 1)[-1]
         end = window_end(name.lower())
-        if not end or name in have or not re.match(r"\d{4}q[1-4]_form13f\.zip$", name.lower()):
+        # 2013 Q2 to 2023 Q4 come as 2024q1_form13f.zip; from 2024 the SEC names a file by the dates it covers
+        # (01mar2024-31may2024_form13f.zip)
+        if not end or name in have or name.lower() in have or not re.match(
+                r"(\d{4}q[1-4]|\d{2}[a-z]{3}\d{4}-\d{2}[a-z]{3}\d{4})_form13f\.zip$", name.lower()):
             continue
         out.append({"name": name, "url": url, "end": end, "mark": "sec.gov"})
     return out
