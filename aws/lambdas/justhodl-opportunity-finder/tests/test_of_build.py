@@ -41,8 +41,17 @@ def run_local(monkeypatch):
     store[L.AP_DOC] = {"groups": groups, "assets": []}
     for i, s in enumerate(["^GSPC", "GCUSD", "TLT", "USDJPY"]):
         store[L.AP_BANK % L.urllib.parse.quote(s, safe="")] = {"sym": s, "rows": _walk(i + 1), "src": "fmp"}
-    store["data/smart-money-reads/history.json"] = {"weeks": [{"date": d, "mood": 50 + 30 * math.sin(k / 20.0)}
-                                                              for k, (d, _) in enumerate(_walk(9)[::5])]}
+    wk = _walk(9)[::5]                               # the real reads history is columnar (weeks + cols)
+    store["data/smart-money-reads/history.json"] = {"weeks": [d for d, _ in wk],
+                                                    "cols": {"mood": [50 + 30 * math.sin(k / 20.0) for k in range(len(wk))]}}
+    store["data/equity-risk-premium.json"] = {      # justhodl-damodaran's shape: yearly FCFE premium + monthly sheet
+        "annual": {"cols": [{"key": "year", "label": "Year"}, {"key": "t_bond_rate", "label": "T.Bond Rate"},
+                            {"key": "implied_premium_fcfe", "label": "Implied Premium (FCFE)"}],
+                   "rows": [[y, 0.05, 0.03 + 0.01 * math.sin(y)] for y in range(1960, 2008)]},
+        "monthly": {"cols": [{"key": "date"}, {"key": "s_and_p_500"}, {"key": "erp_t12m"}],
+                    "measure_columns": {"cash_yield": "erp_t12m"},
+                    "rows": [["%04d-%02d-01" % (2008 + (m + 8) // 12, (m + 8) % 12 + 1), 1000 + m, 0.045 + 0.005 * math.cos(m / 7.0)]
+                             for m in range(0, 220)]}}
     monkeypatch.setattr(L, "get_json", lambda k, default=None: store.get(k, default))
     puts = {}
     monkeypatch.setattr(L, "put_json", lambda k, doc, cache=None, gz=False: puts.setdefault(k, doc) and len(json.dumps(doc)))
@@ -66,5 +75,7 @@ def test_engine_local(monkeypatch):
     json.dumps(puts[L.CACHE])                       # the private cache (with fitted models) stores as JSON
     assert doc["coverage"]["side"]["mood"] >= 1      # equity assets read the mood history
     assert doc["coverage"]["side"]["carry"] >= 1     # TLT and the yen get carry
+    assert doc["coverage"]["side"]["val"] >= 1     # the S&P 500 reads the premium history
+    assert doc["rows"][0]["f"]["val_rk"] is not None       # ...and ranks it
     hist = puts[L.HISTORY]["months"]
     assert hist[0]["m"] >= "1996-01"

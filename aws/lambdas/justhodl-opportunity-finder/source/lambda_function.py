@@ -236,7 +236,7 @@ def universe(log):
             names[a["s"]] = (a.get("n") or a.get("name"), a.get("k") or a.get("kind"))
     for g in doc.get("groups") or []:
         gid, gname = g.get("id"), g.get("name")
-        items = g.get("rows") or g.get("assets") or g.get("members") or []
+        items = g.get("syms") or g.get("rows") or g.get("assets") or g.get("members") or []
         for it in items:
             if isinstance(it, dict):
                 s = it.get("s") or it.get("sym")
@@ -252,17 +252,23 @@ def universe(log):
             seen.add(s)
             nn, kk = names.get(s, (None, None))
             out.append({"sym": s, "name": n or nn or s, "group": gid, "group_name": gname, "kind": k or kk or "fund"})
+    gname_of = {g.get("id"): g.get("name") for g in doc.get("groups") or [] if isinstance(g, dict)}
+    for a in doc.get("assets") or []:              # the S&P 500 (and anything a group leaves out) is in assets only
+        if isinstance(a, dict) and a.get("s") and a["s"] not in seen:
+            seen.add(a["s"])
+            out.append({"sym": a["s"], "name": a.get("n") or a["s"], "group": a.get("g"), "group_name": gname_of.get(a.get("g")),
+                        "kind": a.get("k") or "fund"})
     log("[of] universe %d symbols from %s" % (len(out), AP_DOC))
     out.sort(key=lambda a: a["sym"] != B.SPX)
     return out
 
 
 def equity_like(a):
+    if a["group"] in ("bonds", "metals", "commod", "crypto", "fx") or a["sym"] == "DX-Y.NYB":
+        return False
     if a["kind"] in EQUITY_KINDS:
         return True
     if a["kind"] != "fund":
-        return False
-    if a["group"] in ("bonds", "metals", "commod", "crypto", "fx"):
         return False
     n = (a.get("name") or "").lower()
     if any(w in n for w in ("bond", "treasur", "gold", "silver", "commodit", "bitcoin", "ether", "municipal", "corporate")):
@@ -455,9 +461,13 @@ def read_mood(assets, log):
 
 
 def _mood_points(doc):
-    """tolerant reader: a list of {date|d|week, mood|score|value} or [date, value] anywhere one level down."""
+    """the smart money reads history is columnar: {"weeks": [Friday dates], "cols": {"mood": [...]}}; older shapes
+    (a list of {date, mood} or [date, value]) are still read."""
     if not doc:
         return []
+    if isinstance(doc, dict) and isinstance(doc.get("weeks"), list) and isinstance((doc.get("cols") or {}).get("mood"), list):
+        return [(str(d)[:10], float(v)) for d, v in zip(doc["weeks"], doc["cols"]["mood"])
+                if isinstance(d, str) and len(d) >= 10 and isinstance(v, (int, float))]
     cands = [doc] if isinstance(doc, list) else [v for v in (doc.values() if isinstance(doc, dict) else []) if isinstance(v, list)]
     best = []
     for lst in cands:
@@ -481,56 +491,51 @@ def _mood_points(doc):
     return best
 
 
+VALUE_ASSETS = ("^GSPC", "SPY", "IVV", "VOO", "RSP", "^DJI", "^NDX", "QQQ")
+
+
 def read_value(assets, log):
     """margin of safety for the S&P 500 and US stock funds: Damodaran's implied equity risk premium (higher =
-    cheaper), from his monthly / yearly sheet in the bank."""
-    out = {}
-    for key in ("data/equity-risk-premium.json", "data/damodaran/erp.json", "data/damodaran.json"):
-        doc = get_json(key)
-        pts = _erp_points(doc)
-        if len(pts) > 60:
-            pts = shift(sorted(pts), 5)
-            for a in assets:
-                if a["sym"] in ("^GSPC", "SPY", "IVV", "VOO", "RSP", "^DJI", "^NDX", "QQQ"):
-                    out[a["sym"]] = pts
-            log("[value] %d premium points from %s (%s)" % (len(pts), pts[0][0], key))
-            return out
-    log("[value] no premium history read")
+    cheaper). Year ends from his yearly sheet (1960 on, FCFE premium), then his start-of-month sheet (September 2008
+    on, the same trailing cash measure where his file has it)."""
+    doc = get_json("data/equity-risk-premium.json")
+    pts = _erp_points(doc)
+    if len(pts) < 30:
+        log("[value] no premium history read (%d points)" % len(pts))
+        return {}
+    out = {a["sym"]: pts for a in assets if a["sym"] in VALUE_ASSETS}
+    log("[value] %d premium points from %s to %s, %d assets" % (len(pts), pts[0][0], pts[-1][0], len(out)))
     return out
 
 
 def _erp_points(doc):
-    if not doc:
+    """[(date known, premium in percent)] from data/equity-risk-premium.json (justhodl-damodaran)."""
+    if not isinstance(doc, dict):
         return []
-    found = []
-
-    def walk(o, depth=0):
-        if depth > 3:
-            return
-        if isinstance(o, list) and o:
-            pts = []
-            for it in o:
-                if isinstance(it, dict):
-                    d = it.get("date") or it.get("d") or it.get("month") or (str(it.get("year")) + "-12-31" if it.get("year") else None)
-                    v = None
-                    for k in ("erp", "implied_erp", "premium", "value", "fcfe_erp", "v"):
-                        if isinstance(it.get(k), (int, float)):
-                            v = it[k]
-                            break
-                elif isinstance(it, (list, tuple)) and len(it) >= 2:
-                    d, v = it[0], it[1]
-                else:
-                    continue
-                if isinstance(d, str) and len(d) >= 7 and isinstance(v, (int, float)):
-                    dd = d[:10] if len(d) >= 10 else d[:7] + "-28"
-                    pts.append((dd, float(v) * (100.0 if abs(v) < 1 else 1.0)))
-            if len(pts) > len(found):
-                found[:] = pts
-        elif isinstance(o, dict):
-            for v in o.values():
-                walk(v, depth + 1)
-    walk(doc)
-    return found
+    pts = {}
+    ann = doc.get("annual") or {}
+    cols = [str(c.get("label") or c.get("key") or "").lower() for c in ann.get("cols") or []]
+    j = None
+    for pat in ("implied premium (fcfe)", "implied premium (fcfe", "fcfe", "implied premium"):
+        hit = [i for i, lab in enumerate(cols) if pat in lab and "sustain" not in lab]
+        if hit:
+            j = hit[0]
+            break
+    if j is not None:
+        for r in ann.get("rows") or []:
+            if isinstance(r, list) and len(r) > j and isinstance(r[0], int) and isinstance(r[j], (int, float)):
+                pts["%04d-01-10" % (r[0] + 1)] = r[j] * 100.0          # a year's premium is out early the next January
+    mon = doc.get("monthly") or {}
+    keys = [c.get("key") for c in mon.get("cols") or []]
+    mc = mon.get("measure_columns") or {}
+    col = mc.get("cash_yield") or mc.get("sustainable_payout")
+    if col in keys:
+        k = keys.index(col)
+        for r in mon.get("rows") or []:
+            if isinstance(r, list) and len(r) > k and isinstance(r[0], str) and isinstance(r[k], (int, float)):
+                d = r[0][:10]
+                pts[(date.fromisoformat(d) + timedelta(days=5)).isoformat() if len(d) == 10 else d] = r[k] * 100.0
+    return sorted(pts.items())
 
 
 # ---------------------------------------------------------------------------------------------------- build
