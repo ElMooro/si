@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.3.1";
+  window.__jhFredUi = "1.3.2";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -77,6 +77,7 @@
       ".jhfu-b:hover,.jhfu-b.open{border-color:#22d3ee;color:#fff}.jhfu-b.on{color:#22d3ee;border-color:#0e7490}" +
       ".jhfu-b i{font-style:normal;opacity:.6;font-size:9px}" +
       ".jhfu-q{display:inline-flex;align-items:center;gap:2px;margin-left:4px;flex-wrap:wrap;pointer-events:auto}" +
+      ".jhfu-q.jhfu-ql{display:flex;margin:3px 0 2px;width:max-content}" +
       ".jhfu-q .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
       ".jhfu-q .jhfu-sep{width:1px;height:12px;background:#2c2c2c;margin:0 3px}" +
       ".jhfu-q .jhfu-b.off{opacity:.3;cursor:default}.jhfu-q .jhfu-b.off:hover{border-color:#2c2c2c;color:#e8e8e8}" +
@@ -439,16 +440,35 @@
       reset: { run: reset },
       before: before
     });
+    function chartBox() {
+      var ch = W.jhDeskChart, el = null; try { el = ch && ch.chartElement && ch.chartElement(); } catch (e) {}
+      if (!el) el = D.getElementById("chart");
+      return el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    }
+    /* phone (2026-12-17): on a narrow chart the year-ago / frequency icons get a line of their own under the ticker,
+       starting at the legend's left edge, so they end before the price axis and its high/low labels */
+    function isNarrow() { var b = chartBox(); return !!b && b.width > 0 && b.width < 700; }
     function ensure() {
       var host = D.getElementById("legend"); if (!host) return;
-      var sym = host.querySelector(".leg-sym");
+      var sym = host.querySelector(".leg-sym"), nar = isNarrow(), q = C.quick;
+      if (q) {
+        if (nar && !q.classList.contains("jhfu-ql")) q.classList.add("jhfu-ql");
+        if (!nar && q.classList.contains("jhfu-ql")) q.classList.remove("jhfu-ql");
+        if (!nar && q.parentNode !== C.unit) { C.unit.appendChild(q); q.style.maxWidth = ""; }
+      }
       if (sym) {
         if (C.unit.parentNode !== sym) sym.appendChild(C.unit);
-        if (C.row.parentNode !== host || C.row.previousSibling !== sym) sym.parentNode.insertBefore(C.row, sym.nextSibling);
+        if (nar && q) {
+          if (q.parentNode !== host || q.previousSibling !== sym) sym.parentNode.insertBefore(q, sym.nextSibling);
+          if (C.row.parentNode !== host || C.row.previousSibling !== q) host.insertBefore(C.row, q.nextSibling);
+        } else if (C.row.parentNode !== host || C.row.previousSibling !== sym) sym.parentNode.insertBefore(C.row, sym.nextSibling);
       } else {
         /* plain-text legend (FRED and other observation series): the text is the ticker line */
         if (C.unit.parentNode !== host) host.appendChild(C.unit);
-        if (C.row.parentNode !== host || C.row.previousSibling !== C.unit) host.insertBefore(C.row, C.unit.nextSibling);
+        if (nar && q) {
+          if (q.parentNode !== host || q.previousSibling !== C.unit) host.insertBefore(q, C.unit.nextSibling);
+          if (C.row.parentNode !== host || C.row.previousSibling !== q) host.insertBefore(C.row, q.nextSibling);
+        } else if (C.row.parentNode !== host || C.row.previousSibling !== C.unit) host.insertBefore(C.row, C.unit.nextSibling);
       }
       C.paint();
       keepOffAxis(host);
@@ -458,16 +478,16 @@
     /* phone (2026-12-17): the icon rows stop short of the price axis and the high/low labels that hang
        about 70 px left of it, and wrap onto a second line instead of running under them */
     function keepOffAxis(host) {
-      var box = host.parentNode; if (!box || !box.getBoundingClientRect) return;
+      var b = chartBox(); if (!b || !(b.width > 0)) return;
       var axis = 60; try { var ch = W.jhDeskChart; if (ch) axis = ch.priceScale("right").width() || 60; } catch (e) {}
-      var limit = box.getBoundingClientRect().right - axis - 72;
+      var limit = b.right - axis - 72;
       [C.quick, C.row && C.row.querySelector(".jhfu-p")].forEach(function (el) {
         if (!el || !el.getBoundingClientRect) return;
-        var left = el.getBoundingClientRect().left, mw = Math.max(110, Math.floor(limit - left)) + "px";
+        var left = el.getBoundingClientRect().left, mw = Math.max(150, Math.floor(limit - left)) + "px";
         if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
       });
     }
-    if (W.addEventListener) W.addEventListener("resize", function () { var h = D.getElementById("legend"); if (h) keepOffAxis(h); });
+    if (W.addEventListener) W.addEventListener("resize", function () { if (D.getElementById("legend")) ensure(); });
     var busy = false;
     var mo = new MutationObserver(function () { if (busy) return; busy = true; try { ensure(); } finally { busy = false; } });
     function watch() { var host = D.getElementById("legend"); if (host) { mo.observe(host, { childList: true, characterData: true, subtree: true }); ensure(); return true; } return false; }

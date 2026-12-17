@@ -1,6 +1,6 @@
 """ops 8885 - live proof: on a phone the main chart's icon row stops short of the price axis and its high/low labels.
 
-Waits for jh-fred-ui.js 1.3.1, then on chart.html (phones 390 and 360 wide, desktop 1440) checks the red R ends at least
+Waits for jh-fred-ui.js 1.3.2, then on chart.html (phones 390 and 360 wide, desktop 1440) checks the red R ends at least
 72 px left of the price axis, that the icons wrap to a second line on a phone, and that R still resets. Read-only.
 """
 
@@ -42,7 +42,7 @@ RBOX = """() => { const b = document.querySelector("#legend [data-q='x:reset']")
 
 GEO = """() => { const q = s => document.querySelector("#legend [data-q='" + s + "']"); const r = q('x:reset'), d = q('unit:ch1');
   if (!r || !d) return null; const c = window.jhDeskChart; let axis = null; try { axis = c.priceScale('right').width(); } catch (e) {}
-  const box = document.getElementById('legend').parentNode.getBoundingClientRect(), rb = r.getBoundingClientRect(), db = d.getBoundingClientRect();
+  const box = c.chartElement().getBoundingClientRect(), rb = r.getBoundingClientRect(), sy = document.querySelector('#legend .leg-sym'), db = (sy || d).getBoundingClientRect();
   return {r: [Math.round(rb.left), Math.round(rb.top), Math.round(rb.right), Math.round(rb.bottom)], dTop: Math.round(db.top),
     axisLeft: Math.round(box.right - (axis || 0)), axis: axis, gap: Math.round(box.right - (axis || 0) - rb.right), vw: innerWidth}; }"""
 
@@ -59,16 +59,16 @@ def wait(page, url):
 
 with report(NAME) as r:
     shots, fails = {}, []
-    r.section("0. the site serves jh-fred-ui.js 1.3.1")
+    r.section("0. the site serves jh-fred-ui.js 1.3.2")
     live = False
     for i in range(50):
-        if 'window.__jhFredUi = "1.3.1"' in p8040.get("/jh-fred-ui.js"):
+        if 'window.__jhFredUi = "1.3.2"' in p8040.get("/jh-fred-ui.js"):
             live = True
             break
         time.sleep(30)
     r.kv(live=live)
     if not live:
-        r.fail("justhodl.ai does not serve jh-fred-ui.js 1.3.1 yet")
+        r.fail("justhodl.ai does not serve jh-fred-ui.js 1.3.2 yet")
         sys.exit(1)
     sp = p8040.ensure_playwright(r.log)
     with sp() as pw:
@@ -85,7 +85,7 @@ with report(NAME) as r:
             ok = False
             for _ in range(4):
                 ok = wait(page, "%s/chart.html?s=SPY&nocache=%d" % (BASE, time.time() * 1000))
-                if ok and safe_eval(page, "() => window.__jhFredUi") == "1.3.1":
+                if ok and safe_eval(page, "() => window.__jhFredUi") == "1.3.2":
                     break
                 page.wait_for_timeout(20000)
             safe_eval(page, "() => { if (window.jhFredUnits) window.jhFredUnits.reset(); const n=(window.lastBars||[]).length; window.jhDeskChart.timeScale().setVisibleLogicalRange({from:n-160,to:n+4}); return 1; }")
