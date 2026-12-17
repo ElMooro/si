@@ -48,6 +48,8 @@ def summary():
     for x in (d.get("ideas") or [])[:20]:
         print("IDEA", json.dumps(x)[:300])
     print("EDGE", json.dumps(d.get("edge"))[:1500])
+    print("IDEAS_RULE", json.dumps(d.get("ideas_rule"))[:600])
+    print("REGIME_LAST", json.dumps(((d.get("regime") or {}).get("history") or [])[-8:]))
     print("HONESTY", json.dumps(d.get("honesty"))[:1500])
 
 

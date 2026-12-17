@@ -174,6 +174,11 @@ def regime_detail(cfnai_ma3, cpi_index, day):
     def yoy(d):
         a = p.get(shift(d, -12))
         return None if not a or d not in p else p[d] / a - 1
+    # a month whose year-ago reading was never published (October 2025 CPI) has no yearly change: show the last
+    # month that has one with its comparison three months earlier, the reading the carried regime rests on
+    k = 0
+    while k < 6 and (yoy(id_) is None or yoy(shift(id_, -3)) is None):
+        id_, k = shift(id_, -1), k + 1
     return {"growth_month": gd[:7], "cfnai_3m": g.get(gd), "cfnai_3m_before": g.get(shift(gd, -3)),
             "inflation_month": id_[:7], "cpi_yoy": yoy(id_), "cpi_yoy_before": yoy(shift(id_, -3))}
 

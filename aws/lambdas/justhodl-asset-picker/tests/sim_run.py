@@ -235,6 +235,12 @@ def main():
     assert sum(1 for x in board if x["exp_12m"] is not None) >= len(board) // 2, "asset estimates blank"
     assert all("held_now" in x and "method_score" in x for x in board)
     assert all("backed" in x for x in ideas["ideas"])
+    # no asset or fund ranked from fewer than MIN_SAME months like today; volatility floored when ranking
+    rule = doc["ideas_rule"]
+    thin = {x["sym"] for x in board if (x.get("same_months") or 0) < rule["min_same_months"]}
+    assert not thin & {x["sym"] for x in ideas["ideas"] if x["class"] not in ("US stock", "Fund")}, thin
+    assert set(rule["left_out"]) >= thin & {x["sym"] for x in board if x.get("score") is not None}
+    assert "left_out" in ideas
     print("edge:", {k: v["backed"] for k, v in doc["edge"].items()}, "held:", [x["sym"] for x in board if x["held_now"]])
     print("SIM OK")
 

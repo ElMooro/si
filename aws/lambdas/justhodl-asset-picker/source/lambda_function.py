@@ -44,11 +44,13 @@ import pk_signals as S
 import pk_universe as U
 
 ENGINE = "justhodl-asset-picker"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-picker.json"
 RECORD = "data/asset-picker/record.json"
 IDEAS = "data/asset-picker/ideas.json"
+MIN_SAME = 24      # months like today an asset or fund needs before it is ranked among the ideas
+VOL_FLOOR = 0.05   # yearly volatility below this counts as this when ranking ideas
 LIVE = "data/asset-picker/live.json"
 STATE = "data/asset-picker/_state.json"
 BANK = "asset-picker-bank/"
@@ -892,19 +894,31 @@ def run(event=None):
                       "score": x["ret_risk"], "win": x["win"], "p10": x["p10"], "p90": x["p90"],
                       "backed": edge["stocks"]["backed"],
                       "how": "blended stock score, tenth %d: average next 12 months of that tenth since %s" % (x["tenth"], START[:4])})
+    # an estimate from fewer than MIN_SAME months like today (overlapping 12-month windows, so two years of months is
+    # about two real outcomes) stays on its own board but is not ranked here, and volatility under VOL_FLOOR counts as
+    # VOL_FLOOR, so a cash-like fund or a new coin cannot top the list on a tiny sample or tiny swings
+    short = []
     for x in asset_board:
         if x["score"] is not None and x["exp_12m"] is not None:
+            if (x["same_months"] or 0) < MIN_SAME:
+                short.append(x["sym"])
+                continue
             ideas.append({"sym": x["sym"], "name": x["name"], "class": x["class"], "exp_12m": r4((x["exp_12m"] or 0) + cash_now),
-                          "vol": x["vol"], "score": x["score"], "win": x["win"], "p10": x["p10"], "p90": x["p90"],
+                          "vol": x["vol"], "score": r4(x["exp_12m"] / max(x["vol"] or 0, VOL_FLOOR)),
+                          "win": x["win"], "p10": x["p10"], "p90": x["p90"],
                           "backed": bool(edge["assets"]["backed"] and x.get("held_now")),
                           "how": "same regime and trend in earlier months (%d months)%s"
                                  % (x["same_months"] or 0, "; held now by the %s rule" % chosen if x.get("held_now") else "")})
     on_board = {x["sym"] for x in asset_board}
     for x in (etf.get("rows") or [])[:25]:
-        if x.get("score") is not None and x["sym"] not in on_board:
+        if x.get("score") is not None and x["sym"] not in on_board and x.get("exp_12m") is not None:
+            if (x.get("same_months") or 0) < MIN_SAME:
+                short.append(x["sym"])
+                continue
+            fs = (x["exp_12m"] - cash_now - (x.get("fee") or 0) / 100.0) / max(x.get("vol") or 0, VOL_FLOOR)
             ideas.append({"sym": x["sym"], "name": x.get("name"), "class": "Fund", "exp_12m": x.get("exp_12m"), "vol": x.get("vol"),
-                          "score": x.get("ret_risk"), "win": None, "p10": None, "p90": None, "backed": edge["funds"]["backed"],
-                          "how": "fund scorecard"})
+                          "score": r4(fs), "win": x.get("win"), "p10": None, "p90": None, "backed": edge["funds"]["backed"],
+                          "how": "fund scorecard, after its fee (%d months like today)" % x["same_months"]})
     seen = set()
     uniq = []
     # ideas whose method beat its own basket since 2011 come first, then the rest, each by return for the risk
@@ -948,6 +962,9 @@ def run(event=None):
         "cash_rate": cash_now,
         "edge": edge,
         "ideas": uniq[:60],
+        "ideas_rule": {"min_same_months": MIN_SAME, "vol_floor": VOL_FLOOR, "left_out": short,
+                       "text": "Assets and funds with fewer than %d earlier months like today are left off this list (they stay on "
+                               "their own boards), and volatility under %d%% counts as %d%% here." % (MIN_SAME, VOL_FLOOR * 100, VOL_FLOOR * 100)},
         "stocks": {"picks": picks, "count": len(stocks), "top": stocks[:120], "weights": weights,
                    "deciles": deciles, "signals": {k: {"name": v[0], "what": v[1], "record": strip_curve(tests[k])} for k, v in STOCK_SIGNALS.items()},
                    "blend": strip_curve(blend), "blend_curve": (blend.get("all") or {}).get("curve"),
@@ -980,7 +997,10 @@ def run(event=None):
     put_json(client, IDEAS, {"engine": ENGINE, "version": VERSION, "generated_at": doc["generated_at"], "as_of": today,
                              "cash_rate": cash_now, "regime": regime_now,
                              "columns_note": "exp_12m = estimated return over the next 12 months (cash included); vol = yearly volatility; "
-                                             "score = (exp_12m - cash) / vol for stocks and funds, expected return over cash / vol for assets",
+                                             "score = (exp_12m - cash) / vol for stocks, (exp_12m - cash - fee) / max(vol, 5%) for funds, "
+                                             "expected return over cash / max(vol, 5%) for assets; assets and funds with fewer than 24 earlier "
+                                             "months like today are not listed (see left_out)",
+                             "left_out": short,
                              "backed_note": "backed = the method behind the idea beat its own plain basket from 2011 on (out of sample); "
                                             "ideas that are not backed are shown for reference only",
                              "edge": edge, "ideas": uniq, "stocks": picks, "assets": asset_board}, max_age=600)
