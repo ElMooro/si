@@ -13,11 +13,11 @@ h1{font-size:22px;margin:8px 0 4px}h2{font-size:12px;letter-spacing:.08em;text-t
 .card{background:var(--panel);border:1px solid var(--bd);border-radius:8px;overflow:hidden;margin-bottom:12px}
 .scroll{max-height:420px;overflow:auto}table{width:100%;border-collapse:collapse}
 th,td{padding:6px 10px;font-family:var(--mono);font-size:11px;text-align:right;border-bottom:1px solid rgba(28,35,48,.55)}
-th.l,td.l{text-align:left}.pos{color:var(--pos)}.neg{color:var(--neg)}
+th.l,td.l{text-align:left}td:not(.l){white-space:nowrap}.pos{color:var(--pos)}.neg{color:var(--neg)}
 .tabs button{background:var(--panel);color:var(--dim);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;margin:0 6px 10px 0;cursor:pointer;font-family:var(--mono);font-size:11px}
 .chips button{background:var(--panel);color:var(--dim);border:1px solid var(--bd);border-radius:12px;padding:3px 9px;margin:0 5px 6px 0;cursor:pointer;font-family:var(--mono);font-size:10.5px}
 .chips button.on{background:#123;color:var(--info);border-color:var(--info)}
-.bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.bar{display:inline-block;white-space:nowrap;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.row2{grid-template-columns:1fr}.scroll{max-height:520px}}
 .say{padding:10px 12px;color:var(--tx);font-size:12.5px;border-bottom:1px solid var(--bd)}.say b{color:var(--info)}
 .note{padding:8px 12px;color:var(--dim);font-size:11.5px}input.q{background:#0d1219;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:6px 9px;font-family:var(--mono);font-size:11.5px;margin:0 6px 8px 0;width:200px}
@@ -32,7 +32,7 @@ tr.sp td{background:rgba(34,211,238,.08);font-weight:700}tr.pick td{background:r
   <p class="sub">This was the Polygon / Massive page. Those feeds stopped on Sep 11-12, 2026, so every tab now reads the live JustHodl engines that replaced them: ETF universe (issuer files), market map, smart money footprints, Finviz news and dealer gamma.</p>
   <div class="meta" id="meta">loading…</div>
   <div class="tabs" id="tabs"></div>
-  <div id="view"></div>
+  <div id="view" data-jh-own-order="1"></div>
 </div>
 <script>
 const S3="https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
