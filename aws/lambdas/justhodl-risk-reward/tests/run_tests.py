@@ -287,6 +287,34 @@ def test_chain_bank_shape():
           and cl.asked[0].startswith("gamma-vol-bank/chains/2026-12-17/"))
 
 
+def test_fallback_universe_without_the_risk_engine_list():
+    import json as _js
+    import lambda_function as LF
+    seen = []
+
+    def fake_http(url, timeout=60, tries=3):
+        seen.append(url.split("?")[0])
+        if "sp500-constituent" in url:
+            return _js.dumps([{"symbol": "BRK.B", "name": "Berkshire", "sector": "Financial Services"},
+                              {"symbol": "NVDA", "name": "NVIDIA", "sector": "Technology"}]).encode()
+        if "batch-quote" in url:
+            return _js.dumps([{"symbol": "NVDA", "name": "NVIDIA Corp", "marketCap": 4.0e12},
+                              {"symbol": "SPY", "name": "SPDR S&P 500", "marketCap": 6.0e11}]).encode()
+        raise RuntimeError(url)
+    old = LF.http
+    LF.http = fake_http
+    try:
+        uni = LF.fallback_universe("k")
+        none = LF.fallback_universe("")
+    finally:
+        LF.http = old
+    check("fallback list: S&P 500 fund, key markets, funds and today's members",
+          "SPY" in uni and "BTCUSD" in uni and "XLK" in uni and uni["NVDA"]["sp"] and uni["NVDA"]["k"] == "stock"
+          and uni["BRK-B"]["sec"] == "Financial Services" and uni["NVDA"]["mc"] == 4.0e12 and uni["BTCUSD"]["k"] == "coin"
+          and uni["SPY"]["k"] == "fund" and uni["SPY"]["n"] == "SPDR S&P 500")
+    check("fallback list without a key still has the S&P 500 fund and key markets", "SPY" in none and "NVDA" not in none)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

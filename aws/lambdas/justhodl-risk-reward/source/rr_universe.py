@@ -31,6 +31,12 @@ CAL_EVERY_DAYS = 7         # the honesty check is redone once a week
 # Key markets: shown first after the S&P 500 and used for the honesty check of the Monte Carlo bands.
 KEY = ["SPY", "QQQ", "IWM", "DIA", "RSP", "TLT", "IEF", "HYG", "LQD", "GLD", "SLV", "USO", "EFA", "EEM", "VNQ",
        "BTCUSD", "ETHUSD"]
+# While the portfolio risk engine's list is not readable (its first run still to come), the meter covers the key markets,
+# these funds and today's S&P 500 members (FMP's list), with prices from its own bank.
+FALLBACK_FUNDS = ["VOO", "IVV", "VTI", "XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLB", "XLRE", "XLC",
+                  "SMH", "SOXX", "XBI", "KRE", "ITB", "GDX", "VEA", "VWO", "EWJ", "FXI", "INDA", "EWZ", "SHY", "TIP",
+                  "AGG", "BND", "JNK", "EMB", "SCHD", "VIG", "MTUM", "USMV", "QUAL", "VLUE", "IBIT", "DBC", "CPER", "UNG"]
+
 CAL_KEY = ["SPY", "QQQ", "IWM", "TLT", "GLD", "HYG", "EEM", "BTCUSD"]
 
 # Where the site's pickers publish their picks. Each is read when it exists; rows are matched loosely (see rr_build.

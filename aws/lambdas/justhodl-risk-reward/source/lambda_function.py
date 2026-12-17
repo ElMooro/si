@@ -251,6 +251,28 @@ def names(key, syms):
     return out
 
 
+def fallback_universe(key):
+    """The key markets, a set of large funds and today's S&P 500 members (FMP's list), for runs before the portfolio
+    risk engine's list can be read. Prices then come from this engine's own bank."""
+    uni = {}
+    for s in list(U.KEY) + list(U.FALLBACK_FUNDS):
+        uni[s] = {"s": s, "k": "coin" if s.endswith("USD") and len(s) <= 8 else "fund"}
+    if key:
+        try:
+            data = json.loads(http("https://financialmodelingprep.com/stable/sp500-constituent?apikey=" + urllib.parse.quote(key)))
+        except Exception:  # noqa: BLE001
+            data = []
+        for c in data if isinstance(data, list) else []:
+            if isinstance(c, dict) and c.get("symbol"):
+                sym = norm(str(c["symbol"]).replace(".", "-"))
+                uni[sym] = {"s": sym, "n": c.get("name"), "sec": c.get("sector"), "k": "stock", "sp": True}
+        q = names(key, [s for s in uni if not s.endswith("USD")])
+        for s, m in uni.items():
+            m["n"] = m.get("n") or (q.get(s) or {}).get("name")
+            m["mc"] = (q.get(s) or {}).get("cap")
+    return uni
+
+
 def norm(sym):
     s = str(sym or "").strip().upper()
     return ALIAS.get(s, s)
@@ -365,8 +387,11 @@ def run(event=None, context=None):
 
     re_doc = get_json(client, RE_DOC) or {}
     uni = {m["s"]: m for m in re_doc.get("universe") or [] if isinstance(m, dict) and m.get("s")}
+    uni_from = "risk-engine"
     if U.BENCH not in uni:
-        raise RuntimeError("risk engine list has no S&P 500 fund")
+        uni, uni_from = fallback_universe(key), "fallback"
+    if U.BENCH not in uni:
+        raise RuntimeError("no symbol list: the risk engine's list is not readable and FMP's S&P 500 list was not read")
     picks, found = read_picks(client)
     order = [U.BENCH] + [s for s in U.KEY if s in uni and s != U.BENCH]
     rest = sorted((s for s in uni if s not in order), key=lambda s: -(uni[s].get("mc") or 0))
@@ -388,6 +413,8 @@ def run(event=None, context=None):
     loop_deadline = deadline - (0 if event.get("no_options") else OPT_SECONDS - 30)  # room for the payoff maps
     def load(sym):
         rows, bank = rows_for(client, key, sym, today, loop_deadline - 240)
+        if not rows and time.time() > loop_deadline - 240:
+            return sym, None, bank   # out of time before its first download: next run
         return sym, rows, bank
 
     rows_out, details, notes, behind, own_n = [], {}, {}, [], 0
@@ -454,7 +481,7 @@ def run(event=None, context=None):
            "head_plan": U.HEAD_PLAN, "paths": {"all": U.MC_PATHS, "key": U.MC_PATHS_KEY}, "key": U.KEY,
            "columns": BOARD_COLS, "rows": [[M.rnd(r.get(c)) for c in BOARD_COLS] for r in rows_out],
            "spx": M.rnd(spy), "picks_found": found,
-           "coverage": {"symbols": len(todo), "read": len(rows_out), "behind": behind, "notes": notes,
+           "coverage": {"symbols": len(todo), "read": len(rows_out), "behind": behind, "notes": notes, "list": uni_from,
                         "own_bank": own_n, "picks_outside_risk_engine": len(extra)},
            "source": SOURCE,
            "method": [
