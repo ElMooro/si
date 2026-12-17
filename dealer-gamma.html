@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dealer Gamma · Flip, Call Wall, Put Wall, Vanna and Charm · JustHodl.AI</title>
+<meta name="description" content="Estimated options-dealer gamma, vanna and charm for the S&amp;P 500, SPY, QQQ, the Nasdaq 100, small caps, big stocks, gold, bonds, oil, bitcoin and ether: where dealers must buy or sell as price and time move, the zero-gamma flip, call wall, put wall and max pain.">
+<meta name="jh-primary-engine" content="justhodl-gamma-vol">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧲</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+
+.dg-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.dg-status b{color:var(--txt)}
+.dg-alarm{border:1px solid var(--line2);border-radius:10px;padding:16px 18px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.dg-alarm.hi{border-color:#7f1d1d;background:linear-gradient(180deg,#1a0505,#000)}
+.dg-alarm.lo{border-color:#14532d;background:linear-gradient(180deg,#03140a,#000)}
+.dg-big{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.15;margin:4px 0}
+.dg-lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+.dg-say{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.6}
+.dg-lv{width:100%;border-collapse:collapse;font-size:12.5px}
+.dg-lv td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.dg-lv td.n{color:var(--mute);white-space:nowrap}.dg-lv td.v{font-family:var(--mono);color:var(--txt);text-align:right;white-space:nowrap}.dg-lv td.t{color:var(--dim);font-size:11px}
+.dg-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:0 0 12px}
+.dg-tile{border:1px solid;border-radius:6px;padding:6px 8px;color:#fff;font-family:var(--mono);font-size:10.5px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.dg-tile b{font-size:12.5px}.dg-tile.sel{outline:2px solid var(--acc)}
+.dg-tag{font-size:10px;letter-spacing:.5px;border-radius:3px;padding:1px 5px;border:1px solid;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.dg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.dg-row small{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-right:4px}
+.dg-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.dg-btn:hover{border-color:var(--acc);color:var(--acc)}
+.dg-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:#1a1405}
+.dg-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table.dg-t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.dg-t th,table.dg-t td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.dg-t th{color:var(--dim);font-weight:600;font-size:10.5px;background:#0e0e0e;position:sticky;top:0;cursor:pointer}
+table.dg-t .l{text-align:left}
+table.dg-t td.c{color:#fff;text-align:center}
+table.dg-t tbody tr{cursor:pointer}
+table.dg-t tbody tr:hover{background:var(--panel2)}
+table.dg-t tr.pin td{background:#121008}
+table.dg-t tr.sel td{box-shadow:inset 0 1px 0 var(--acc),inset 0 -1px 0 var(--acc)}
+.dg-bar{display:inline-block;height:9px;border-radius:2px;vertical-align:middle;min-width:1px}
+.dg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:14px}
+.dg-two3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.dg-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.dg-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.dg-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.dg-ax{fill:#8c8c8c;font-family:var(--mono);font-size:10px}
+.dg-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px}
+.dg-tip b{color:var(--txt)}
+.dg-dh{margin:0 0 12px}.dg-dh b{font-size:15px}
+.dg-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mute);margin:8px 0 0;align-items:center}
+.dg-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.dg-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1150px}
+.dg-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1150px}
+.dg-rules b{color:var(--txt)}
+@media (max-width:760px){
+  .container{padding:16px 12px 48px}
+  .dg-alarm{grid-template-columns:1fr}
+  .dg-big{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="container" id="dg-host" data-jh-own-order="1">
+  <header>
+    <h1>Dealer Gamma</h1>
+    <p class="subtitle">Options dealers hedge what they sell. When they hold more options than they owe (long gamma) they buy falls and sell rises, which calms the market; when they are short gamma they must sell into falls and buy into rises, which makes moves bigger. This page estimates, from the open interest on every strike and expiry, how much dealers would buy or sell for each 1% move, where that flips sign, the strikes that tend to act as ceilings and floors, and how vol changes (vanna) and the passing of time (charm) push their hedges. The S&amp;P 500 comes first, then the other indexes, big stocks, metals, bonds, oil and crypto.</p>
+    <nav class="crumbs">
+      <a href="/vol-desk.html">volatility desk</a>
+      <a href="/options.html">options desk</a>
+      <a href="/options-analytics.html">options analytics</a>
+      <a href="/crisis-score.html">crisis score</a>
+      <a href="/alarm-board.html">alarm board</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="dg-status" id="dg-status" data-jh-chrome="1">Reading the option chains…</div>
+  </header>
+
+  <section id="s-lead" data-jh-sec="1" hidden>
+    <h2>S&amp;P 500 dealers today <span class="sub">estimate · dealers taken as long the calls and short the puts the public holds</span></h2>
+    <div id="dg-lead" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-board" data-jh-sec="2" hidden>
+    <h2>Levels for every market <span class="sub">click a row to see its profile · click a heading to sort · the S&amp;P 500 stays on top</span></h2>
+    <div class="dg-scroll" id="dg-board" data-jh-chrome="1"></div>
+    <div class="dg-legend" data-jh-chrome="1"><span><i style="background:#15803d"></i>long gamma, damped moves</span><span><i style="background:#b91c1c"></i>short gamma, bigger moves</span><span>Gamma vs cap: net gamma as a share of all gamma (+100% all long, −100% all short)</span></div>
+  </section>
+
+  <section id="s-detail" data-jh-sec="3" hidden>
+    <h2>One market up close <span class="sub">tiles are coloured by the flip's distance: green when price sits well above it, red below</span></h2>
+    <div class="dg-tiles" id="dg-tiles" data-jh-chrome="1"></div>
+    <div id="dg-dhead" data-jh-chrome="1"></div>
+    <div class="dg-two">
+      <div class="dg-card"><h3 class="dg-h4">Dealer gamma if the market moved there</h3><div id="dg-profile"></div><div class="dg-tip" data-tip="profile" data-jh-chrome="1">Hover the chart to read the gamma at any price.</div></div>
+      <div class="dg-card"><h3 class="dg-h4">By strike</h3>
+        <div class="dg-row" data-jh-chrome="1"><small>Show</small><button class="dg-btn" data-view="gex" aria-pressed="true">Gamma $</button><button class="dg-btn" data-view="oi" aria-pressed="false">Open interest</button></div>
+        <div id="dg-strikes"></div><div class="dg-tip" data-tip="strikes" data-jh-chrome="1">Green: calls. Red: puts. Dots: the net.</div></div>
+    </div>
+    <h2>By expiry <span class="sub">how much of the gamma sits on each date · big shares roll off and can free the market</span></h2>
+    <div class="dg-scroll" id="dg-expiries" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-hist" data-jh-sec="4" hidden>
+    <h2>Day by day <span class="sub">kept from the first run on December 17, 2026 · free chains have no older history</span></h2>
+    <div id="dg-hist" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-rules" data-jh-sec="5">
+    <h2>How it is read, sources, and paid data not used</h2>
+    <div id="dg-rules" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-dealer-gamma.js?v=20261217a"></script>
+<script>
+  (function () { if (window.JHDealerGamma) window.JHDealerGamma.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

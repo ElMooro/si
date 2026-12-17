@@ -52,7 +52,7 @@
         "page:/money-flow-map.html|Money flow map", "page:/stat-arb.html|Pairs heat map: S&P 500 leaders against their sector fund or basket",
         "page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling",
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
-        "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk",
+        "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk", "page:/dealer-gamma.html|Dealer gamma map: long or short gamma, every market", "page:/vol-desk.html|Volatility surface heat map: implied vol by strike and expiry",
         "page:/systematic-flows.html|Systematic flows heat map: trend fund positions in 30 markets since 1996",
         "page:/buybacks.html|Buyback heat map: who shrinks or dilutes their share count, since 1996",
         "page:/earnings-season.html|Earnings beats and misses heat map: who beats or misses, runs in a row, since 1996",
@@ -96,7 +96,7 @@
       "id": "options",
       "title": "Options & volatility",
       "icon": "gauge",
-      "items": ["desk:optx|Dealer gamma & squeezes", "desk:opt|Options chain", "desk:vix"]
+      "items": ["page:/dealer-gamma.html|Dealer gamma levels: flip, call wall, put wall, vanna, charm", "page:/vol-desk.html|Volatility desk: VIX curve, surfaces, skew, premium since 1990", "desk:optx|Dealer gamma & squeezes", "desk:opt|Options chain", "desk:vix"]
     },
     {
       "id": "rates",

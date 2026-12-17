@@ -540,6 +540,23 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- dealer gamma and the volatility desk (Khalid, Dec 17 "build all of them", items 4 + 7): menu entries open the pages drawn, S&P 500 first ----
+  for (const [href, js, shot, label] of [
+    ['/dealer-gamma.html', "(function(){var h=document.getElementById('dg-host');if(!h||h.getAttribute('data-dg-ready')!=='1')return '';var r=document.querySelector('#dg-board tbody tr');return JSON.stringify({first:r&&r.getAttribute('data-k'),rows:document.querySelectorAll('#dg-board tbody tr').length,profile:document.querySelectorAll('#dg-profile path').length,bars:document.querySelectorAll('#dg-strikes rect').length})})()", '19n-dealer-gamma', 'Dealer gamma'],
+    ['/vol-desk.html', "(function(){var h=document.getElementById('vd-host');if(!h||h.getAttribute('data-vd-ready')!=='1')return '';var r=document.querySelector('#vd-indexes tbody tr b');return JSON.stringify({first:r&&r.textContent,surf:document.querySelectorAll('#vd-surface td.c').length,years:document.querySelectorAll('#vd-years tbody tr').length,hist:document.querySelectorAll('#vd-ch-vix path').length})})()", '19o-vol-desk', 'Volatility desk']]) {
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check(label + ' is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    const ok = !!v && (href === '/dealer-gamma.html' ? v.first === 'SP500' && v.rows >= 5 && v.profile >= 2 && v.bars >= 20 : v.first === 'VIX' && v.surf >= 20 && v.years >= 30 && v.hist >= 2);
+    check(label + ' draws in the app with the S&P 500 / VIX first', ok, v || (st && st.title));
+    await sleep(2000);
+    await windowShot(shot);
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- earnings beats, misses and runs in a row (Khalid, Dec 16): heat map entry opens the season page with the section drawn, largest company first ----
   { const href = '/earnings-season.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

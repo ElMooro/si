@@ -32,7 +32,8 @@ const NAMED = {
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
   WSCL: '/wyckoff-desk.html?tab=sc', RTAT: '/retail-flow.html', RTMAP: '/retail-flow.html#s-heat', RTCAP: '/retail-flow.html#s-capitulation', CARRY: '/carry-trade.html', SYSFL: '/systematic-flows.html', CTAPOS: '/systematic-flows.html#s-cta', VOLCTL: '/systematic-flows.html#s-vc', RISKPAR: '/systematic-flows.html#s-rp', FLOWCAL: '/systematic-flows.html#s-cal', CTAMAP: '/systematic-flows.html#s-heat', CYMAP: '/carry-trade.html#s-heat', SOMAHM: '/securities-held-outright.html#fh', BOFAHM: '/ice-bofa-indices.html#fh', CPRS: '/crypto-pressure.html', CPMAP: '/crypto-pressure.html#s-map', CFLO: '/crypto-pressure.html#s-boards', UNWND: '/carry-trade.html#s-unwind', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
-  SARB: '/stat-arb.html', ZMAP: '/stat-arb.html#s-heat', EVDK: '/event-desk.html', MRGO: '/event-desk.html#s-deals', IDXA: '/event-desk.html#s-index'
+  SARB: '/stat-arb.html', ZMAP: '/stat-arb.html#s-heat', EVDK: '/event-desk.html', MRGO: '/event-desk.html#s-deals', IDXA: '/event-desk.html#s-index',
+  GEX: '/dealer-gamma.html', GEXL: '/dealer-gamma.html#s-board', VOLS: '/vol-desk.html', VIXT: '/vol-desk.html#s-curve', VSRF: '/vol-desk.html#s-surface', SKEW: '/vol-desk.html#s-skew', VRP: '/vol-desk.html#s-years'
 };
 
 test('his named engines are GO commands that open their pages', () => {
