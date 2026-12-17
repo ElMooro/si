@@ -181,6 +181,7 @@ function stubPage(shelf, cal, files, store) {
       const p = url.replace(/^https?:\/\/[^/]+\//, '').replace(/\?.*$/, '');
       if (p === 'data/risk-engine.json') return reply(shelf);
       if (p === 'data/risk-engine/calendar.json') return reply({ dates: cal });
+      if (p === 'data/factor-model/exposures.json') return reply(shelf._expo || null);
       const m = p.match(/^data\/risk-engine\/s\/(.+)\.json$/);
       if (m) return reply(files[decodeURIComponent(m[1])] || null);
       if (/yf-ohlc/.test(url)) return reply({ bars: [] });
@@ -188,6 +189,11 @@ function stubPage(shelf, cal, files, store) {
     } };
   return { win, el, els, seen, ls };
 }
+const EXPO = { as_of: '2026-12-16', factors: ['market', 'sec:IT', 'sec:Fin', 'value', 'momentum'], factor_names: ['Market', 'IT', 'Fin', 'Value', 'Momentum'],
+  sectors: ['Information Technology', 'Financials'], styles: ['value', 'momentum'],
+  cov_annual: [[0.03, 0.005, 0, 0, 0], [0.005, 0.01, 0, 0, 0], [0, 0, 0.01, 0, 0], [0, 0, 0, 0.002, -0.001], [0, 0, 0, -0.001, 0.004]],
+  stocks: { AAPL: [0, 3800, 0.2, -0.5, 0.8], NVDA: [0, 4400, 0.35, -1.2, 1.5], 'BRK.B': [1, 1000, 0.15, 0.9, -0.2] } };
+
 function synthShelf() {
   const n = 7800, cal = [];
   let t = Date.parse('1995-12-29T00:00:00Z');
@@ -210,7 +216,7 @@ function synthShelf() {
     scenarios: [{ id: 'spx10', f: 'spx', shock: -0.1, name: 'S&P 500 falls 10%' }, { id: 'ratesup', f: 'rates', shock: 1, name: '10-year yield up 1 point' }],
     factor_weeks: { from: cal[n - 780], to: cal[n - 1], weeks: 156 },
     reference: [{ id: 'spx', name: 'S&P 500', h: [['SPY', 1]] }, { id: 'sixty40', name: '60 / 40', h: [['SPY', 0.6], ['IEF', 0.4]] }],
-    spx_sectors: { 'Information Technology': 0.33, Financials: 0.13 }, coverage: {}, source: { url: 'https://site.financialmodelingprep.com/' }, method: ['Test method line.'] };
+    spx_sectors: { 'Information Technology': 0.33, Financials: 0.13 }, _expo: EXPO, coverage: {}, source: { url: 'https://site.financialmodelingprep.com/' }, method: ['Test method line.'] };
   return { shelf, cal, files };
 }
 async function settle(P, runs) {
@@ -226,7 +232,7 @@ test('page draws every section from a shelf shaped like the engine output', asyn
   // with no saved holdings and no watchlist it starts on the labelled example of the largest S&P 500 companies
   assert.match(P.el('re-input').value, /^NVDA [\d.]+%\nAAPL [\d.]+%$/);
   assert.match(P.el('re-status').innerHTML, /an example/);
-  const ids = ['re-tiles', 're-methods', 're-dist', 're-bt', 're-core', 're-crises', 're-cheat', 're-scen', 're-contrib', 're-corr', 're-conc', 're-time', 're-years', 're-refs', 're-sources'];
+  const ids = ['re-factor', 're-tiles', 're-methods', 're-dist', 're-bt', 're-core', 're-crises', 're-cheat', 're-scen', 're-contrib', 're-corr', 're-conc', 're-time', 're-years', 're-refs', 're-sources'];
   ids.forEach(id => {
     const h = P.el(id).innerHTML;
     assert.ok(h.length > 80, id + ' draws');
@@ -264,4 +270,17 @@ test('page starts on the watchlist when it holds three or more shelf symbols', a
   assert.ok(await settle(P, 1));
   assert.equal(P.el('re-input').value, 'AAPL\nNVDA\nSPY');
   assert.match(P.el('re-status').innerHTML, /your watchlist/);
+});
+
+test('factor split: exposures add up by weight, parts add to the variance, uncovered holdings sit outside', () => {
+  const F = E.factorRisk(EXPO, [{ s: 'AAPL', w: 0.5 }, { s: 'BRK-B', w: 0.25 }, { s: 'TLT', w: 0.25 }]);
+  assert.equal(F.inside, 0.75);
+  assert.deepEqual(F.used, ['AAPL', 'BRK-B']);
+  assert.ok(close(F.x[0], 0.75, 1e-12) && close(F.x[1], 0.5, 1e-12) && close(F.x[2], 0.25, 1e-12));
+  assert.ok(close(F.x[3], 0.5 * -0.5 + 0.25 * 0.9, 1e-12));
+  assert.ok(close(F.specVar, 0.25 * 0.04 + 0.0625 * 0.0225, 1e-12));
+  const parts = F.group.market + F.group.sectors + F.group.styles + F.group.specific;
+  assert.ok(close(parts, F.total, 1e-12) && close(F.vol, Math.sqrt(F.total), 1e-12));
+  assert.equal(E.factorRisk(EXPO, [{ s: 'TLT', w: 1 }]).inside, 0);
+  assert.equal(E.factorRisk(null, []), null);
 });

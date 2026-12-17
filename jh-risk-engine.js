@@ -259,6 +259,31 @@
     return { top: s[0] || 0, top5: s.slice(0, 5).reduce(function (a, x) { return a + x; }, 0), effN: hh ? 1 / hh : 0, hhi: hh };
   }
 
+  /* factor model split (justhodl-factor-model's exposures.json): holdings [{s, w}] with w a share of the whole portfolio.
+     Stocks the model does not cover are left out of this split and reported as `outside`. */
+  function factorRisk(expo, holdings) {
+    if (!expo || !expo.stocks || !expo.cov_annual) return null;
+    var F = expo.factors, C = expo.cov_annual, nS = expo.sectors.length, st = expo.styles, x = F.map(function () { return 0; });
+    var spec = 0, inside = 0, used = [];
+    holdings.forEach(function (h) {
+      var row = expo.stocks[h.s] || expo.stocks[h.s.replace(/-/g, '.')];
+      if (!row) return;
+      inside += h.w; used.push(h.s);
+      x[0] += h.w; x[1 + row[0]] += h.w;
+      for (var k = 0; k < st.length; k++) x[1 + nS + k] += h.w * (row[3 + k] || 0);
+      spec += h.w * h.w * (row[2] || 0) * (row[2] || 0);
+    });
+    if (!inside) return { inside: 0, used: [] };
+    var Cx = x.map(function (_, i) { var t = 0; for (var j = 0; j < x.length; j++) t += C[i][j] * x[j]; return t; });
+    var part = x.map(function (v, i) { return v * Cx[i]; }), fvar = part.reduce(function (a, v) { return a + v; }, 0), tot = fvar + spec;
+    var grp = { market: part[0], sectors: 0, styles: 0, specific: spec };
+    for (var i = 1; i <= nS; i++) grp.sectors += part[i];
+    for (i = 1 + nS; i < x.length; i++) grp.styles += part[i];
+    return { inside: inside, used: used, x: x, part: part, factorVar: fvar, specVar: spec, vol: Math.sqrt(Math.max(tot, 0)), group: grp, total: tot,
+             styles: st.map(function (id, k) { return { id: id, name: (expo.factor_names || [])[1 + nS + k] || id, x: x[1 + nS + k], share: tot ? part[1 + nS + k] / tot : 0 }; }),
+             sectors: expo.sectors.map(function (n, k) { return { name: n, x: x[1 + k], share: tot ? part[1 + k] / tot : 0 }; }) };
+  }
+
   /* everything the page shows about one portfolio */
   function analyse(input) {
     var cal = input.cal, n = cal.length, R = input.R, w = input.w, spy = input.spy;
@@ -363,6 +388,7 @@
   function mount(win) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); };
     var shelf = null, cal = null, files = {}, extra = {}, metaBy = {}, ix = {};
+    var expoP = null;
     var S = { years: 0 };
     function gj(p) {
       function one(base) { return win.fetch(base + '/' + p + (p.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 6e5)).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
@@ -463,6 +489,7 @@
         var ctx = { H: H, rows: rows, R: R, A: A, B: B, refs: refs, tot: tot, miss: miss, useProxy: useProxy, got: got };
         S.last = ctx;
         paint(ctx);
+        paintFactor(ctx);
         var proxied = rows.filter(function (r) { var m = metaBy[r.s]; return useProxy && m && m.p0 != null && m.i0 > A.start; }).map(function (r) { return r.s; });
         status('<b>' + usd(tot) + '</b> in ' + rows.length + ' holding' + (rows.length > 1 ? 's' : '') + (S.src ? ' (' + esc(S.src) + ')' : '') +
           ' · measured on ' + (cal.length - A.start).toLocaleString('en-US') + ' trading days from ' + cal[A.start] + ' to ' + cal[cal.length - 1] +
@@ -666,6 +693,39 @@
       $('re-yoy').setAttribute('aria-pressed', String(!!yoy));
     }
 
+    function paintFactor(c) {
+      var el = $('re-factor'); if (!el) return;
+      if (!expoP) expoP = gj('data/factor-model/exposures.json').catch(function () { return null; });
+      expoP.then(function (expo) {
+        if (S.last !== c) return;
+        if (!expo || !expo.stocks) { el.innerHTML = '<p class="ps-note">The factor model has not published its first stock exposures yet; this section fills in once it does.</p>'; return; }
+        var mine = factorRisk(expo, c.rows.map(function (r) { return { s: r.s, w: r.w }; }));
+        var spx = shelf.universe.filter(function (u) { return u.sp && u.mc; }), tm = spx.reduce(function (a, u) { return a + u.mc; }, 0);
+        var bench = factorRisk(expo, spx.map(function (u) { return { s: u.s, w: u.mc / tm }; }));
+        if (!mine || !mine.inside) { el.innerHTML = '<p class="ps-note">None of these holdings is a US stock the factor model covers (it covers ' + Object.keys(expo.stocks).length.toLocaleString('en-US') + ' US stocks; funds, bonds and coins are outside it).</p>'; return; }
+        var sh = function (X, k) { return X && X.total ? X.group[k] / X.total : null; };
+        var groups = [['market', 'Market'], ['sectors', 'Sectors'], ['styles', 'Styles'], ['specific', 'Each company on its own']];
+        var mx = Math.max.apply(null, mine.styles.map(function (s) { return Math.abs(s.x); }).concat(bench ? bench.styles.map(function (s) { return Math.abs(s.x); }) : []).concat([0.25]));
+        el.innerHTML = '<div class="ps-tiles">' +
+          '<div class="ps-tile"><div class="ps-tl">Volatility by the factor model</div><div class="ps-tv">' + pct(mine.vol / mine.inside, 1) + '</div><div class="ps-ts">of the ' + pct(mine.inside, 0) + ' in covered US stocks · S&amp;P 500 ' + pct(bench && bench.vol / bench.inside, 1) + '</div></div>' +
+          groups.map(function (g) { return '<div class="ps-tile"><div class="ps-tl">' + g[1] + '</div><div class="ps-tv">' + pct(sh(mine, g[0]), 0) + '</div><div class="ps-ts">of the risk · S&amp;P 500 ' + pct(sh(bench, g[0]), 0) + '</div></div>'; }).join('') + '</div>' +
+          '<div class="ps-two"><div><div class="ps-h4">Style exposures (scaled to the covered stocks)</div><div class="ps-bars">' +
+          mine.styles.map(function (s, k) {
+            var v = s.x / mine.inside, b = bench ? bench.styles[k].x / bench.inside : 0, wv = Math.abs(v) / mx * 50, wb = Math.abs(b) / mx * 50;
+            return '<span class="ps-bn">' + esc(s.name) + '</span><span class="ps-track"><b></b><i style="left:' + (v < 0 ? 50 - wv : 50) + '%;width:' + wv + '%;background:' + (v < 0 ? '#e07a6a' : '#5cc8a8') + '"></i>' +
+              '<i style="left:' + (b < 0 ? 50 - wb : 50) + '%;width:' + wb + '%;top:10px;height:3px;background:#F0B429"></i></span><span class="ps-bv">' + v.toFixed(2) + ' <span class="ps-dim">' + b.toFixed(2) + '</span></span>';
+          }).join('') + '</div>' + legend([{ name: 'Your stocks', color: '#5cc8a8' }, { name: 'S&P 500', color: '#F0B429' }]) + '</div>' +
+          '<div><div class="ps-h4">Share of the factor model risk</div><div class="ps-scroll"><table class="ps-t"><thead><tr><th class="l">Source</th><th>S&amp;P 500</th><th>Your stocks</th></tr></thead><tbody>' +
+          groups.map(function (g) { return '<tr><td class="l">' + g[1] + '</td><td class="ps-dim">' + pct(sh(bench, g[0]), 1) + '</td><td>' + pct(sh(mine, g[0]), 1) + '</td></tr>'; }).join('') +
+          mine.styles.map(function (s, k) { return '<tr><td class="l ps-dim">' + esc(s.name) + '</td><td class="ps-dim">' + pct(bench && bench.styles[k].share, 1) + '</td><td>' + pct(s.share, 1) + '</td></tr>'; }).join('') +
+          mine.sectors.filter(function (q) { return Math.abs(q.share) > 0.005; }).sort(function (a, b) { return b.share - a.share; }).map(function (q) { var bq = bench && bench.sectors.filter(function (z) { return z.name === q.name; })[0]; return '<tr><td class="l ps-dim">' + esc(q.name) + '</td><td class="ps-dim">' + pct(bq && bq.share, 1) + '</td><td>' + pct(q.share, 1) + '</td></tr>'; }).join('') +
+          '</tbody></table></div></div></div>' +
+          '<p class="ps-fine">From the factor model of ' + esc(expo.as_of || '') + ' (' + Object.keys(expo.stocks).length.toLocaleString('en-US') + ' US stocks; exposures in standard deviations across stocks, covariance per year). ' +
+          (mine.inside < 0.999 ? pct(1 - mine.inside, 0) + ' of the portfolio (funds, bonds, coins and stocks it does not cover) is outside this split; the sections above cover the whole portfolio. ' : '') +
+          'Shares can be negative when a part offsets the rest.</p>';
+      });
+    }
+
     function start() {
       Promise.all([gj('data/risk-engine.json'), gj('data/risk-engine/calendar.json')]).then(function (x) {
         shelf = x[0]; cal = x[1].dates;
@@ -698,6 +758,6 @@
     histVaR: histVaR, histES: histES, normVaR: normVaR, normES: normES, ewmaSd: ewmaSd, cornishFisherVaR: cornishFisherVaR,
     zq: zq, horizon: horizon, backtest: backtest, cov: cov, corrOf: corrOf, components: components, esSplit: esSplit,
     replay: replay, drawdowns: drawdowns, rolling: rolling, years: years, scenario: scenario, concentration: concentration,
-    analyse: analyse, mount: mount
+    analyse: analyse, factorRisk: factorRisk, mount: mount
   };
 });
