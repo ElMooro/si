@@ -313,6 +313,18 @@ try {
     await windowShot('01f3-yoy-freq-icons');
     await chartJs("(function(){if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:''});return 1})()");
   }
+  // ---- Pro views on the frequency row (Khalid, 2026-12-17 "popular chart features ... hedge funds and institutions use"): 3M 6M Z %ile DD, Log, Rec ----
+  {
+    const pr = await until(() => chartJs("(function(){var p=document.querySelector('#legend .jhfu-p');if(!p||!window.jhFredUnits||!window.jhFredUnits.rec)return '';var b=[].slice.call(p.querySelectorAll('[data-q]'));if(b.length<7)return '';p.querySelector(\"[data-q='unit:ddh']\").click();window.jhFredUnits.rec(true);return JSON.stringify({icons:b.map(function(x){return x.textContent})})})()"), 120000, 1500);
+    const pv = pr ? JSON.parse(pr) : null;
+    await sleep(4000);
+    const ps = await chartJs("(function(){try{window.jhDeskChart.timeScale().fitContent()}catch(e){}var v=window.jhGetView?window.jhGetView():{};var r=window.jhFredUnits.last();var rc=window.jhFredUnits.rec();return JSON.stringify({mode:v.mode,points:r?r.points.length:0,rec:rc.on,bands:rc.bands})})()");
+    await sleep(1500);
+    const pz = ps ? JSON.parse(ps) : null;
+    check('pro views sit on the frequency row (3M 6M Z %ile DD Log Rec); drawdown draws with recession bands', !!pv && pv.icons.join(' ') === '3M 6M Z %ile DD Log Rec' && !!pz && pz.mode === 'fu_ddh' && pz.points > 100 && pz.rec, { pv, pz });
+    await windowShot('01f4-pro-views');
+    await chartJs("(function(){if(window.jhFredUnits){window.jhFredUnits.rec(false);window.jhFredUnits.set({unit:'lin',freq:''});}return 1})()");
+  }
   // ---- Chart opens full page (Khalid, 2026-12-16): tool rows and chart tabs hidden until the mouse reaches the top; the top band and the app's bottom ticker stay ----
   {
     const fp = await until(() => chartJs("(function(){var h=document.documentElement,top=document.getElementById('jh-ah-top'),tf=document.getElementById('tfbar'),tb=document.getElementById('tabbar'),band=document.getElementById('jh-topband');if(!h.classList.contains('jh-ah')||!top||!tf||!band)return '';var r=top.getBoundingClientRect(),br=band.getBoundingClientRect();return JSON.stringify({full:true,inSheet:top.contains(tf)&&(!tb||top.contains(tb)),hidden:r.bottom<=2,bandTop:Math.round(br.top),bandH:Math.round(br.height)})})()"), 30000, 1000);
