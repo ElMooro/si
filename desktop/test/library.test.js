@@ -92,3 +92,16 @@ test('series ids keep their case and open on the chart', () => {
   assert.equal(seriesUrl('fred:UNRATE', '1D'), 'https://justhodl.ai/chart.html#s=fred%3AUNRATE&tf=1D');
   assert.equal(seriesUrl('lib:dol/ar539.AK.iur'), 'https://justhodl.ai/chart.html#s=lib%3Adol%2Far539.AK.iur');
 });
+
+test('a lookup whose file never finishes downloading still answers, with an error the search box retries on (2026-12-17)', async () => {
+  const seen = [];
+  const ok = fakeFetch(seen);
+  // the term file stalls forever; everything else answers
+  const fetch = (url) => (/\/t\/une\.json/.test(url) ? new Promise(() => {}) : ok(url));
+  const lib = new SeriesLibrary({ files: [LIB], fetch, wait: 300 });
+  const t0 = Date.now();
+  const r = await lib.search('unemployment rate');
+  assert.ok(Date.now() - t0 < 3000);
+  assert.deepEqual(r.rows, []);
+  assert.match(r.error, /could not be read/);
+});

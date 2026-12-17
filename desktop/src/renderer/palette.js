@@ -2,7 +2,7 @@
 /* global jh, JHIcon, JHSearch */
 // Ctrl+K search over every data series JustHodl holds (the search library: stocks, funds, futures, forex, crypto,
 // indices, bonds, economy, options, datasets), every chart desk, page, engine, open tab and app action.
-const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] }, syms: [], symVer: 0, symMap: new Map(), lib: null, libSeq: 0, libTimer: 0, libInfo: null, libWait: false };
+const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] }, syms: [], symVer: 0, symMap: new Map(), lib: null, libSeq: 0, libTimer: 0, libGuard: 0, libInfo: null, libWait: false };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MODES = [['all', 'All'], ['stocks', 'Stocks'], ['funds', 'Funds'], ['futures', 'Futures'], ['forex', 'Forex'], ['crypto', 'Crypto'],
@@ -85,6 +85,9 @@ function askLibrary(q, cat, attempt) {
     P.lib = { q, cat, res };
     run(undefined, true);
   };
+  // No answer after 30 s (the app's own limit is 25 s): count it as a failed read, so it is asked again.
+  clearTimeout(P.libGuard);
+  P.libGuard = setTimeout(() => { if (seq === P.libSeq && P.libWait) fail({ rows: [], total: 0, counts: {}, error: 'The series search could not be read just now.' }); }, 30000);
   P.libTimer = setTimeout(() => {
     jh.librarySearch(q, { cat, limit: cat ? 80 : 30 }).then((r) => {
       if (seq !== P.libSeq) return;

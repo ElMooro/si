@@ -802,9 +802,15 @@ app.whenReady().then(() => {
   marketPulse.start();
   // Each file read gives up after 12 s, so one stuck request can't leave the search box on "Searching..." for good;
   // the lookup code then tries the data proxy.
-  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: (url, opts) => {
-    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 12000);
-    return net.fetch(url, Object.assign({}, opts, { signal: ac.signal })).finally(() => clearTimeout(t));
+  // The time limit covers the whole file, not only its first bytes: a download that stalls part way used to leave the
+  // search waiting for minutes, because the search code shares one download per file among every lookup (2026-12-17).
+  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: async (url, opts) => {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 20000);
+    try {
+      const r = await net.fetch(url, Object.assign({}, opts, { signal: ac.signal }));
+      const body = [101, 204, 205, 304].includes(r.status) ? null : await r.arrayBuffer();
+      return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+    } finally { clearTimeout(t); }
   }, log });
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();

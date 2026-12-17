@@ -11,7 +11,7 @@ const vm = require('vm');
 const CATS = [['s', 'Stocks'], ['f', 'Funds'], ['u', 'Futures'], ['x', 'Forex'], ['c', 'Crypto'], ['i', 'Indices'],
   ['b', 'Bonds'], ['e', 'Economy'], ['o', 'Options'], ['d', 'Datasets']];
 const CAT_OK = new Set(CATS.map(c => c[0]));
-const MAX_Q = 120, MAX_LIMIT = 100;
+const MAX_Q = 120, MAX_LIMIT = 100, SEARCH_WAIT = 25000;
 
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n || 400) : v == null ? '' : String(v).slice(0, n || 400));
 
@@ -30,10 +30,11 @@ function datasetHref(id) {
 }
 
 class SeriesLibrary {
-  constructor({ files, fetch, log }) {
+  constructor({ files, fetch, log, wait }) {
     this.files = files || [];
     this.fetch = fetch;
     this.log = log || (() => {});
+    this.wait = Number(wait) > 0 ? Number(wait) : SEARCH_WAIT;
     this.lib = null;
     this.file = '';
     this.version = '';
@@ -68,7 +69,11 @@ class SeriesLibrary {
     q = str(q, MAX_Q).trim();
     if (!lib) return { rows: [], total: 0, counts: {}, error: 'The series search is not in this build.' };
     try {
-      const r = await lib.search(q, { cat, limit });
+      // A lookup always answers: after this.wait ms (25 s) it says it could not read the series, and the search box asks again.
+      let timer;
+      const r = await Promise.race([lib.search(q, { cat, limit }),
+        new Promise((_, no) => { timer = setTimeout(() => no(new Error('no answer in ' + this.wait / 1000 + ' s')), this.wait); })])
+        .finally(() => clearTimeout(timer));
       const rows = ((r && r.rows) || []).map(cleanRow).filter(Boolean).slice(0, limit);
       const counts = {};
       for (const [k, v] of Object.entries((r && r.counts) || {})) if (CAT_OK.has(k) && Number.isFinite(v)) counts[k] = v;

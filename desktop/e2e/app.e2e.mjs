@@ -42,6 +42,10 @@ const launch = process.env.JH_APP
   : { args: [appDir, ...args], env, timeout: 90000 };
 
 const app = await electron.launch(launch);
+// The app's own log lines (desk opens, series search), kept so a failed check can say what the app did.
+const appLog = [];
+try { app.process().stdout.on('data', (b) => { for (const l of String(b).split('\n')) if (l.trim()) { appLog.push(l.slice(0, 300)); if (appLog.length > 400) appLog.shift(); } }); } catch (e) { /* ignore */ }
+const appLogSince = (t0, re) => appLog.filter(l => { const m = /^\[([^\]]+)\]/.exec(l); return (!m || Date.parse(m[1]) >= t0 - 1000) && (!re || re.test(l)); }).slice(-12);
 // Watchdog: a call that never returns must fail the test with its log kept, not hang the build.
 const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 20);
 setTimeout(() => {
@@ -395,6 +399,12 @@ try {
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
 
   const overlay = () => chartJs("(function(){var o=document.getElementById('ws-overlay');var f=o&&o.querySelector('iframe');return o&&o.classList.contains('on')&&f?f.getAttribute('src')||f.src:''})()");
+  // A record of every open and close of the chart's desk window (who set it, from where), so a desk that stays shut
+  // says why (2026-12-17: Plumbing, Liquidity and Enter on a found desk stayed shut on some Windows runs).
+  const watchOverlay = () => chartJs("(function(){var L=window.__jhOvLog=window.__jhOvLog||[];var o=document.getElementById('ws-overlay');if(!o)return 'no overlay';if(o.__jhWatched)return 'kept';o.__jhWatched=1;var d=Object.getOwnPropertyDescriptor(Element.prototype,'className');Object.defineProperty(o,'className',{configurable:true,get:function(){return d.get.call(this)},set:function(v){L.push({t:Date.now(),set:String(v).slice(0,30),from:(new Error().stack||'').split('\\n').slice(2,5).map(function(x){return x.trim().slice(0,90)}).join(' < ')});if(L.length>40)L.shift();d.set.call(this,v)}});new MutationObserver(function(){var f=o.querySelector('iframe');L.push({t:Date.now(),cls:d.get.call(o),src:f?(f.getAttribute('src')||'').slice(0,60):''});if(L.length>40)L.shift()}).observe(o,{attributes:true,childList:true});return 'watching'})()");
+  const deskWhy = async (t0) => ({ overlayLog: JSON.parse(await chartJs("JSON.stringify((window.__jhOvLog||[]).filter(function(x){return x.t>=" + (t0 - 1000) + "}).slice(-12))").catch(() => '[]') || '[]'),
+    page: await chartJs("(function(){var o=document.getElementById('ws-overlay');var h=document.documentElement;return JSON.stringify({url:location.pathname+location.hash.slice(0,40),cls:o?o.className:'none',full:h.classList.contains('jh-ah'),ws:typeof window.jhOpenWorkspace,ready:document.readyState})})()").catch(e => 'no chart: ' + e.message),
+    app: appLogSince(t0, /desk|tab|open|load/i) });
   const closeDesk = () => chartJs("(function(){var x=document.getElementById('wsx');if(x)x.click();return 1})()");
 
   // The menu redraws when live data lands; retry a click whose row was swapped out mid-way.
@@ -422,10 +432,12 @@ try {
   const noButton = indexFull.desks.find(d => !d.button);
   for (const d of [withButton, noButton]) {
     const sel = `#side-scroll .it[data-id="desk:${d.key}"]`;
+    const t0 = Date.now();
+    await watchOverlay().catch(() => '');
     await sideClick(shell.locator(sel).first());
     const src = await until(overlay, 30000);
     const file = d.href.split('?')[0];
-    check(`menu opens chart desk "${d.title}" inside the chart`, !!src && src.includes(file), { src, want: file, via: d.button ? 'chart button' : 'workspace' });
+    check(`menu opens chart desk "${d.title}" inside the chart`, !!src && src.includes(file), src && src.includes(file) ? { src, via: d.button ? 'chart button' : 'workspace' } : { src, want: file, via: d.button ? 'chart button' : 'workspace', why: await deskWhy(t0) });
     await sleep(3500);
     await windowShot(`02-desk-${d.key}`);
     await closeDesk();
@@ -442,9 +454,12 @@ try {
   const first = await pal.locator('.row').first().innerText().catch(() => '');
   check(`search "${target.title}" puts that desk first`, first.includes(target.title), first);
   await windowShot('03-search');
+  const t2 = Date.now();
+  await watchOverlay().catch(() => '');
   await pal.keyboard.press('Enter');
   const src2 = await until(overlay, 30000);
-  check('Enter opens the found desk inside the chart', !!src2 && src2.includes(target.href.split('?')[0]), src2);
+  const ok2 = !!src2 && src2.includes(target.href.split('?')[0]);
+  check('Enter opens the found desk inside the chart', ok2, ok2 ? src2 : { src: src2, why: await deskWhy(t2) });
   // Liquidity desk (Khalid 2026-12-16: "implement visuals for easy data processing and analysis"): the new read, heat map
   // and charts at the top of liquidity.html draw inside the app too.
   if (target === desks.get('liquidity')) {
@@ -1160,7 +1175,7 @@ try {
       libWait: typeof P !== 'undefined' ? P.libWait : 'n/a', lib: typeof P !== 'undefined' && P.lib ? { q: P.lib.q, cat: P.lib.cat, rows: (P.lib.res.rows || []).length, error: P.lib.res.error || '' } : null,
       ask: typeof P !== 'undefined' && P.libAsk ? { q: P.libAsk.q, ageMs: Date.now() - P.libAsk.at } : null, libInfo: typeof P !== 'undefined' ? !!P.libInfo : 'n/a' }; } catch (e) { return String(e); } }).catch(e => 'no palette: ' + e.message) : 'no palette page';
     const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 90000, 500);
-    report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), palette: await palState() };
+    report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), palette: await palState(), app: appLogSince(Date.now() - 120000, /library/i) };
     check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
     // A filter button that can't be clicked fails its own check below instead of stopping the whole run.
     const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { console.log(`palette click ${sel}: ${String(e.message).split('\n')[0]}`, JSON.stringify(await palState())); return false; } };
