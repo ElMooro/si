@@ -62,24 +62,39 @@ function libRow(r) {
     subtitle: [r.src, r.info].filter(Boolean).join(' · '), series: r.id, cat: r.cat, head: !!r.head, badge: CAT_NAME[r.cat] || 'Series' };
 }
 // One lookup per typing pause; an answer for an older query or filter is dropped.
+// A lookup already on its way for the same words and filter is not asked again: a redraw for another reason (the
+// stock list arriving, a tab changing) would otherwise drop its answer and start over, again and again on a busy machine.
 function libWant(q, cat) {
-  const l = P.lib;
+  const l = P.lib, a = P.libAsk;
+  if (P.libWait && a && a.q === q && a.cat === cat && Date.now() - a.at < 30000) return false;
   return !(l && l.q === q && l.cat === cat);
 }
-function askLibrary(q, cat) {
+// A lookup that fails (a slow file read, a dropped connection) is tried again twice, a few seconds apart, so the
+// series list fills in by itself instead of waiting for the next key press.
+function askLibrary(q, cat, attempt) {
   if (!jh.librarySearch) return;
+  attempt = attempt || 0;
   clearTimeout(P.libTimer);
   const seq = ++P.libSeq;
   P.libWait = true;
+  P.libAsk = { q, cat, at: Date.now() };
+  const fail = (res) => {
+    if (seq !== P.libSeq) return;
+    if (attempt < 2) { P.libTimer = setTimeout(() => { if (seq === P.libSeq) askLibrary(q, cat, attempt + 1); }, 2500); return; }
+    P.libWait = false;
+    P.lib = { q, cat, res };
+    run(undefined, true);
+  };
   P.libTimer = setTimeout(() => {
     jh.librarySearch(q, { cat, limit: cat ? 80 : 30 }).then((r) => {
       if (seq !== P.libSeq) return;
+      if (!r || r.error) { fail(r && r.error ? r : { rows: [], total: 0, counts: {}, error: 'The series search could not be read just now.' }); return; }
       P.libWait = false;
-      P.lib = { q, cat, res: r || { rows: [], total: 0, counts: {} } };
+      P.lib = { q, cat, res: r };
       const sel = P.results[P.sel];
       run(sel ? sel.id : undefined, true);
-    }).catch(() => { if (seq === P.libSeq) { P.libWait = false; P.lib = { q, cat, res: { rows: [], total: 0, counts: {}, error: 'The series search could not be read just now.' } }; run(undefined, true); } });
-  }, q ? 140 : 0);
+    }).catch(() => fail({ rows: [], total: 0, counts: {}, error: 'The series search could not be read just now.' }));
+  }, q && !attempt ? 140 : 0);
 }
 function libRows(q, cat) {
   const l = P.lib;

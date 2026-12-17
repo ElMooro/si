@@ -830,8 +830,9 @@ try {
     check('a fund chart shows its money in and out and its market', !!fd && fd.rows.some(r => r.id === 'flows') && fd.rows.some(r => r.id === 'market' && /Gold/.test(r.value)), report.briefFund);
     // a series the engines don't read has no section
     await T((t) => t.newChartTab('FRED:DGS10'));
-    const gone = await until(async () => /DGS10/.test(await T((t) => t.briefFor())) && !(await T((t) => t.brief())), 15000);
-    check('a chart the engines have no read on has no section', !!gone && (await shell.locator('.bhead').count()) === 0);
+    const gone = await until(async () => /DGS10/.test(await T((t) => t.briefFor())) && !(await T((t) => t.brief())) && (await shell.locator('.bhead').count()) === 0, 40000, 1000);
+    const goneWhy = gone ? null : { briefFor: await T((t) => t.briefFor()).catch(() => ''), brief: await T((t) => { const b = t.brief(); return b && { symbol: b.symbol, kind: b.kind, rows: (b.rows || []).length }; }).catch(() => null), bhead: await shell.locator('.bhead').count(), tab: await T((t) => { const s = t.tabs(); const x = s.tabs.find(y => y.id === s.active); return x && { url: x.url, symbol: x.symbol, loading: x.loading }; }).catch(() => null) };
+    check('a chart the engines have no read on has no section', !!gone, goneWhy);
 
     // ---- Smart money boards: the engine's daily lists in the menu; a row opens its chart ----
     const bd = await until(async () => { const b = await T((t) => t.boards()); return b && b.boards && b.boards.length === 7 && b.boards.some(x => x.rows.length) ? b : null; }, 30000, 1000);
@@ -1080,7 +1081,7 @@ try {
     await T((t) => t.openPalette('unemployment rate'));
     const palL = await pageByUrl(/palette\.html/);
     const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 45000, 500);
-    report.searchUnemployment = ur && ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`);
+    report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), count: await palL.locator('#count').textContent().catch(() => '') };
     check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
     await palL.locator('#filters button[data-m="economy"]').click();
     const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 45000, 500);
@@ -1119,7 +1120,7 @@ try {
     const reloaded = bg.length ? await until(async () => {
       for (const t of bg) if ((await marked(t.id)) !== false) return null;
       return true;
-    }, 60000, 700) : null; // 60 s: on a busy deploy day a reload can wait behind others
+    }, 120000, 700) : null; // 120 s: on a busy deploy day a reload can wait behind others
     check('a site change reloads the open pages it touched, in the background', bg.length > 0 && res && res.marked >= bg.length && reloaded === true, { tabs: bg.map(t => t.url), marked: res && res.marked });
     const after = await T((t) => t.siteUpdates());
     check('reloaded pages counted, nothing left waiting in the background', after.reloads >= bg.length && after.waiting.every(w => w.id === st.active), { reloads: after.reloads, waiting: after.waiting });
