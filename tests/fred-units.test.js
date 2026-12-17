@@ -207,8 +207,8 @@ test('main chart: one-click icons beside Units set change from a year ago, % fro
   const unit = sym.querySelector('.jhfu-u');
   const strip = unit.querySelector('.jhfu-q'); assert.ok(strip, 'icons sit on the ticker line beside Units');
   const icons = strip.children.filter((c) => c.attrs && c.attrs['data-q']);
-  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a']);
-  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'W', 'B', 'M', 'Q', 'S', 'A']);
+  assert.deepEqual(icons.map((b) => b.attrs['data-q']), ['unit:ch1', 'unit:pc1', 'freq:wem', 'freq:bwem', 'freq:m', 'freq:q', 'freq:sa', 'freq:a', 'x:reset']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['\u0394YoY', '%YoY', 'W', 'B', 'M', 'Q', 'S', 'A', 'R']);
   // both drop menus are still there
   assert.ok(unit.children[0].title.startsWith('Units'), 'Units menu kept');
   assert.ok(legend.children[1].classList.contains('jhfu-f'), 'Frequency menu row kept');
@@ -291,6 +291,55 @@ test('main chart: pro icons on the frequency row (3M 6M Z %ile DD | Log Rec), Un
   assert.ok(menu && /Pro views/.test(menu.innerHTML));
   assert.equal((menu.innerHTML.match(/data-k=unit data-v=/g) || []).length, 9);
   assert.equal((menu.innerHTML.match(/data-pro=1/g) || []).length, 5);
+});
+
+test('main chart: the icon views show the whole record, and a red R puts the candles back exactly as they were (2026-12-17)', () => {
+  const calls = [];
+  let scale = 0, kind = 'candles', mode = 'price';
+  const opts = { minBarSpacing: 0.5 }; let range = { from: 8367, to: 8532 }; const fits = [], ranges = [];
+  const TS = { options: () => Object.assign({}, opts), applyOptions: (o) => Object.assign(opts, o), fitContent: () => { fits.push(opts.minBarSpacing); range = { from: -2, to: 8532 }; },
+    getVisibleLogicalRange: () => Object.assign({}, range), setVisibleLogicalRange: (r) => { range = Object.assign({}, r); ranges.push(r); } };
+  const TX = { DEF: {}, change: (p, m) => 'engine:' + m };
+  const ctx = page({ JHChartTransforms: TX, jhSetMode: (m) => { calls.push(m); mode = m; return true; }, jhSetScale: (s) => { scale = s; }, jhSetKind: (k) => { kind = k; },
+    jhGetView: () => ({ symbol: 'SPY', tf: '1d', kind, mode, scale }), jhDeskChart: { timeScale: () => TS },
+    fetch: () => new Promise(() => {}) });
+  const bars = []; for (let i = 0; i < 900; i++) bars.push({ time: Date.UTC(2023, 0, 2) / 1000 + i * 86400, close: 100 + i });
+  ctx.lastBars = bars;
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  const sym = legend.appendChild(new El('div')); sym.className = 'leg-sym';
+  vm.runInNewContext(read('jh-fred-ui.js'), ctx);
+  const q = (k) => { const all = []; const walk = (n) => n.children.forEach((c) => { if (c.attrs && c.attrs['data-q'] === k) all.push(c); walk(c); }); walk(legend); return all[0]; };
+  const R = q('x:reset'); assert.ok(R && R.classList.contains('jhfu-r'), 'R sits after A and is red');
+  assert.equal(R.textContent, 'R'); assert.ok(/Reset/.test(R.title));
+  // he zoomed into the last bars and drew candles; then clicks %YoY, Log, Rec and a frequency
+  q('unit:pc1').dispatch('click'); ctx.flush();
+  assert.equal(mode, 'fu_pc1');
+  assert.ok(opts.minBarSpacing < 0.01, 'the floor drops so every bar fits');
+  assert.ok(fits.length >= 1 && fits.every((m) => m < 0.01), 'the whole record is fitted');
+  assert.deepEqual(range, { from: -2, to: 8532 });
+  const snap = ctx.jhFredUnits.snapshot();
+  assert.deepEqual(snap.range, { from: 8367, to: 8532 }, 'the view before the first icon is kept');
+  assert.equal(snap.kind, 'candles'); assert.equal(snap.mode, 'price'); assert.equal(snap.minBar, 0.5);
+  q('x:log').dispatch('click'); assert.equal(scale, 1);
+  q('x:rec').dispatch('click'); assert.equal(ctx.jhFredUnits.rec().on, true);
+  q('freq:m').dispatch('click'); ctx.flush(); assert.equal(ctx.jhFredUnits.get().freq, 'm');
+  kind = 'line';
+  assert.deepEqual(ctx.jhFredUnits.snapshot().range, { from: 8367, to: 8532 }, 'later clicks keep the first snapshot');
+  // R
+  R.dispatch('click'); ctx.flush();
+  assert.equal(mode, 'price'); assert.equal(kind, 'candles'); assert.equal(scale, 0);
+  assert.equal(ctx.jhFredUnits.rec().on, false);
+  assert.equal(opts.minBarSpacing, 0.5, 'the normal floor is back');
+  assert.deepEqual(range, { from: 8367, to: 8532 }, 'the same bars are on screen as before');
+  assert.deepEqual(ctx.jhFredUnits.get(), { unit: 'lin', freq: '', method: 'avg', indexDay: null });
+  assert.equal(ctx.jhFredUnits.snapshot(), null);
+  // a second round snapshots afresh; turning the last icon off by hand puts the normal floor back
+  range = { from: 100, to: 200 };
+  q('unit:ch1').dispatch('click'); ctx.flush(); assert.ok(opts.minBarSpacing < 0.01);
+  q('unit:ch1').dispatch('click'); ctx.flush(); assert.equal(mode, 'price'); assert.equal(opts.minBarSpacing, 0.5);
+  R.dispatch('click'); ctx.flush(); assert.deepEqual(range, { from: 100, to: 200 });
+  // R with nothing clicked leaves the chart alone
+  const before = calls.length; R.dispatch('click'); ctx.flush(); assert.equal(mode, 'price'); assert.ok(calls.length >= before);
 });
 
 test('second chart: hides the price series and draws the transformed line on the same axis, and puts it back for Levels', () => {

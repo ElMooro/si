@@ -313,7 +313,7 @@ try {
     await sleep(3000);
     const st = await chartJs("(function(){var v=window.jhGetView?window.jhGetView():{};var s=window.jhFredUnits?window.jhFredUnits.get():{};var r=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return JSON.stringify({mode:v.mode,unit:s.unit,freq:s.freq,points:r?r.points.length:0})})()");
     const sv = st ? JSON.parse(st) : null;
-    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY W B M Q S A' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
+    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY W B M Q S A R' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
     await windowShot('01f3-yoy-freq-icons');
     await chartJs("(function(){if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:''});return 1})()");
   }
@@ -328,6 +328,22 @@ try {
     check('pro views sit on the frequency row (3M 6M Z %ile DD Log Rec); drawdown draws with recession bands', !!pv && pv.icons.join(' ') === '3M 6M Z %ile DD Log Rec' && !!pz && pz.mode === 'fu_ddh' && pz.points > 100 && pz.rec, { pv, pz });
     await windowShot('01f4-pro-views');
     await chartJs("(function(){if(window.jhFredUnits){window.jhFredUnits.rec(false);window.jhFredUnits.set({unit:'lin',freq:''});}return 1})()");
+  }
+  // ---- Red R and the whole record (Khalid, 2026-12-17): icon views reach the first bar; R puts the candles back as they were ----
+  {
+    await chartJs("(function(){var u=window.jhFredUnits;if(u&&u.reset)u.reset();if(window.jhSetKind)window.jhSetKind('candles');var t=window.jhDeskChart.timeScale(),n=(window.lastBars||[]).length;if(n>200)t.setVisibleLogicalRange({from:n-160,to:n+4});return 1})()");
+    await sleep(1500);
+    const a0 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),r=t.getVisibleLogicalRange();var q=document.querySelector(\"#legend [data-q='unit:pc1']\");if(q)q.click();return JSON.stringify({from:r?Math.round(r.from):null,to:r?Math.round(r.to):null,r:!!document.querySelector(\"#legend [data-q='x:reset'].jhfu-r\")})})()");
+    await sleep(3000);
+    const a1 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),v=t.getVisibleRange(),b=window.lastBars||[];function d(x){return typeof x==='number'?new Date(x*1000).toISOString().slice(0,10):(x&&x.year?x.year+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0'):String(x))}return JSON.stringify({mode:window.jhGetView().mode,first:b.length?d(b[0].time):null,shown:v?d(v.from):null})})()");
+    await windowShot('01f5-yoy-whole-record');
+    await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
+    await sleep(2500);
+    const a2 = await chartJs("(function(){var t=window.jhDeskChart.timeScale(),r=t.getVisibleLogicalRange(),v=window.jhGetView();return JSON.stringify({mode:v.mode,kind:v.kind,from:r?Math.round(r.from):null,to:r?Math.round(r.to):null})})()");
+    const b0 = a0 ? JSON.parse(a0) : null, b1 = a1 ? JSON.parse(a1) : null, b2 = a2 ? JSON.parse(a2) : null;
+    const yr = (x) => x ? +String(x).slice(0, 4) : 0;
+    check('%YoY shows the whole record and the red R puts the candles back exactly as they were', !!b0 && b0.r && !!b1 && b1.mode === 'fu_pc1' && yr(b1.shown) - yr(b1.first) <= 2 && !!b2 && b2.mode === 'price' && b2.kind === 'candles' && Math.abs(b2.from - b0.from) <= 1 && Math.abs(b2.to - b0.to) <= 1, { b0, b1, b2 });
+    await windowShot('01f5-reset-candles');
   }
   // ---- Drawing tools like TradingView (Khalid, 2026-12-17): white lines, two clicks to place, drag, edit bar, undo / redo cover moves and style edits ----
   {

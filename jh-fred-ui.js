@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.2.0";
+  window.__jhFredUi = "1.3.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -80,6 +80,7 @@
       ".jhfu-q .jhfu-b{padding:0 4px!important;min-width:18px;justify-content:center;font-weight:600;font-size:10.5px}" +
       ".jhfu-q .jhfu-sep{width:1px;height:12px;background:#2c2c2c;margin:0 3px}" +
       ".jhfu-q .jhfu-b.off{opacity:.3;cursor:default}.jhfu-q .jhfu-b.off:hover{border-color:#2c2c2c;color:#e8e8e8}" +
+      ".jhfu-q .jhfu-b.jhfu-r{color:#ff1744;border-color:#7f1d1d;font-weight:700;margin-left:3px}.jhfu-q .jhfu-b.jhfu-r:hover{color:#ff5c7a;border-color:#ff1744}" +
       ".jhfu-f{display:flex;align-items:center;gap:6px;margin-top:3px;font:500 10.5px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#8a8a8a;pointer-events:auto;flex-wrap:wrap}" +
       ".jhfu-f .jhfu-b{font-weight:500;font-size:10.5px}.jhfu-v{color:#cfcfcf;font-weight:600}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
@@ -172,6 +173,10 @@
       QUICK_UNITS.forEach(function (q) { mk("unit", q); });
       var sep = D.createElement("span"); sep.className = "jhfu-sep"; qs.appendChild(sep);
       QUICK_FREQS.forEach(function (q) { mk("freq", q); });
+      if (xtra && xtra.reset) {
+        /* red R (2026-12-17): back to the chart exactly as it was before the first icon was clicked */
+        var rb = mk("x", ["reset", "R", "Reset: back to the candles exactly as they were before the icons"]); rb.classList.add("jhfu-r");
+      }
       wrap.appendChild(qs);
     }
     var row = D.createElement("div"); row.className = "jhfu-f"; row.setAttribute("data-jhfu", "1");
@@ -198,6 +203,8 @@
       b.addEventListener("click", function (e) {
         stop(e); closeMenu();
         var q = b.__q, g = get();
+        if (q.kind === "x" && q.id === "reset") { xtra.reset.run(); setTimeout(paint, 0); return; }
+        if (xtra && xtra.before) xtra.before();
         if (q.kind === "unit") {
           /* a lit icon goes back to Levels; from an engine change view (YoY %, DoD...) it switches to the FRED unit */
           var eng = g.engineMode && g.engineMode !== "price" && !/^fu_/.test(g.engineMode);
@@ -211,9 +218,9 @@
         apply();
       });
     });
-    ub.addEventListener("click", function (e) { stop(e); if (menuBtn === ub) return closeMenu(); var g = get(); openMenu(ub, unitsMenu(!!quick), function (k, v) { pick(k, v, g.points); apply(); }); });
-    fb.addEventListener("click", function (e) { stop(e); if (menuBtn === fb) return closeMenu(); var g = get(); openMenu(fb, freqMenu(g.native), function (k, v) { pick(k, v, g.points); apply(); }); });
-    mb.addEventListener("click", function (e) { stop(e); if (menuBtn === mb) return closeMenu(); var g = get(); openMenu(mb, methodMenu(), function (k, v) { pick(k, v, g.points); apply(); }); });
+    ub.addEventListener("click", function (e) { stop(e); if (menuBtn === ub) return closeMenu(); var g = get(); openMenu(ub, unitsMenu(!!quick), function (k, v) { if (xtra && xtra.before) xtra.before(); pick(k, v, g.points); apply(); }); });
+    fb.addEventListener("click", function (e) { stop(e); if (menuBtn === fb) return closeMenu(); var g = get(); openMenu(fb, freqMenu(g.native), function (k, v) { if (xtra && xtra.before) xtra.before(); pick(k, v, g.points); apply(); }); });
+    mb.addEventListener("click", function (e) { stop(e); if (menuBtn === mb) return closeMenu(); var g = get(); openMenu(mb, methodMenu(), function (k, v) { if (xtra && xtra.before) xtra.before(); pick(k, v, g.points); apply(); }); });
     function paint() {
       var g = get(), fu = U(); if (!fu) return;
       var eng = g.engineMode && g.engineMode !== "price" && !/^fu_/.test(g.engineMode);
@@ -229,7 +236,7 @@
       qb.forEach(function (b) {
         var q = b.__q;
         if (q.kind === "unit") { cls(b, "on", !eng && sel.unit === q.id); return; }
-        if (q.kind === "x") { cls(b, "on", !!xtra[q.id].on()); return; }
+        if (q.kind === "x") { if (q.id !== "reset") cls(b, "on", !!xtra[q.id].on()); return; }
         var ok = freqOk(q.id, nat);
         cls(b, "off", !ok); cls(b, "on", ok && f === q.id);
         var t = q.id && fu.FREQS[q.id] ? fu.FREQS[q.id][0] : "";
@@ -372,21 +379,65 @@
       if (sel.freq && fu.FREQS[sel.freq]) lab += " · " + fu.FREQS[sel.freq][0] + (sel.method !== "avg" ? " (" + methodLabel(sel.method) + ")" : "");
       return lab;
     }
-    var shownFreq = "";
+    /* whole record in the icon views (2026-12-17, his "it should cover the entire history"): lightweight-charts keeps every
+       bar at least minBarSpacing (0.5 px) wide, so a daily series only zoomed out ~2,700 bars (2016 on a 1,372 px chart,
+       March 2018 on a narrower one; ops 8883). While an icon view is on the floor drops so the whole record fits. */
+    function ts() { try { return W.jhDeskChart ? W.jhDeskChart.timeScale() : null; } catch (e) { return null; } }
+    var origMin = null, wide = false;
+    function widen() {
+      var t = ts(); if (!t) return;
+      if (!wide) { try { origMin = t.options().minBarSpacing; } catch (e) { origMin = 0.5; } wide = true; }
+      t.applyOptions({ minBarSpacing: 0.001 });
+    }
+    function narrow() { var t = ts(); if (!t || !wide) return; wide = false; t.applyOptions({ minBarSpacing: origMin != null ? origMin : 0.5 }); }
+    function fitAll() { var t = ts(); if (!t) return; widen(); t.fitContent(); }
+    function refit() { [350, 900].forEach(function (ms) { setTimeout(function () { if (!isDefault()) fitAll(); }, ms); }); }
+    var shownKey = "", shownView = "";
     function apply() {
-      if (isDefault()) { W.jhSetMode("price"); }
-      else { TX.DEF["fu_" + sel.unit].label = label(); W.jhSetMode("fu_" + sel.unit); }
-      /* a roll-up to weeks, months or years shows the whole record, as FRED does (ops 8881: Quarterly kept the daily window, 3 points) */
-      if ((sel.freq || "") !== shownFreq) {
-        shownFreq = sel.freq || "";
-        if (shownFreq) setTimeout(function () { try { if (W.jhDeskChart) W.jhDeskChart.timeScale().fitContent(); } catch (e) {} }, 350);
+      if (isDefault()) { W.jhSetMode("price"); narrow(); shownKey = ""; }
+      else {
+        TX.DEF["fu_" + sel.unit].label = label(); W.jhSetMode("fu_" + sel.unit);
+        var key = sel.unit + "|" + (sel.freq || "") + "|" + sel.method;
+        if (key !== shownKey) { shownKey = key; widen(); refit(); }
+      }
+      setTimeout(ensure, 0);
+    }
+    /* snapshot taken on the first icon or menu click; R puts all of it back */
+    var snap = null;
+    function before() {
+      if (snap) return;
+      var v = view(), t = ts(), lr = null, mn = null;
+      try { lr = t ? t.getVisibleLogicalRange() : null; } catch (e) { lr = null; }
+      try { mn = t ? t.options().minBarSpacing : null; } catch (e) { mn = null; }
+      snap = { symbol: v.symbol, tf: v.tf, kind: v.kind, mode: v.mode || "price", scale: v.scale, rec: REC.on, range: lr ? { from: lr.from, to: lr.to } : null,
+        minBar: mn, sel: JSON.parse(JSON.stringify(sel)) };
+    }
+    function reset() {
+      var s = snap; snap = null;
+      sel.unit = "lin"; sel.freq = ""; sel.method = "avg"; sel.indexDay = null;
+      if (s && s.sel) Object.assign(sel, s.sel);
+      shownKey = "";
+      var mode = s && s.mode && !/^fu_/.test(s.mode) ? s.mode : "price";
+      if (!isDefault()) { TX.DEF["fu_" + sel.unit].label = label(); mode = "fu_" + sel.unit; }
+      if (!W.jhSetMode(mode)) W.jhSetMode("price");
+      var t = ts();
+      if (t) { wide = false; t.applyOptions({ minBarSpacing: s && s.minBar != null ? s.minBar : (origMin != null ? origMin : 0.5) }); }
+      var v = view();
+      if (s && s.kind && v.kind !== s.kind && typeof W.jhSetKind === "function") W.jhSetKind(s.kind);
+      if (s && s.scale != null && +v.scale !== +s.scale && typeof W.jhSetScale === "function") W.jhSetScale(+s.scale);
+      if (s && REC.on !== !!s.rec) REC.set(!!s.rec);
+      if (s && s.range && s.symbol === v.symbol && s.tf === v.tf) {
+        var put = function () { var t2 = ts(); if (t2) try { t2.setVisibleLogicalRange({ from: s.range.from, to: s.range.to }); } catch (e) {} };
+        put(); setTimeout(put, 350); setTimeout(put, 900);
       }
       setTimeout(ensure, 0);
     }
     var REC = recessionBands(view);
     var C = controls(get, apply, true, {
       log: { on: function () { return +view().scale === 1; }, toggle: function () { if (typeof W.jhSetScale === "function") W.jhSetScale(+view().scale === 1 ? 0 : 1); } },
-      rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } }
+      rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } },
+      reset: { run: reset },
+      before: before
     });
     function ensure() {
       var host = D.getElementById("legend"); if (!host) return;
@@ -400,6 +451,8 @@
         if (C.row.parentNode !== host || C.row.previousSibling !== C.unit) host.insertBefore(C.row, C.unit.nextSibling);
       }
       C.paint();
+      var v = view(), vk = (v.symbol || "") + "|" + (v.tf || "");
+      if (vk !== shownView) { var had = shownView; shownView = vk; if (had && !isDefault()) refit(); }
     }
     var busy = false;
     var mo = new MutationObserver(function () { if (busy) return; busy = true; try { ensure(); } finally { busy = false; } });
@@ -408,6 +461,7 @@
     setInterval(function () { if (!menuEl) ensure(); }, 2000); /* time frame or symbol switches that leave the legend text alone */
     W.jhFredUnits = { get: function () { return JSON.parse(JSON.stringify(sel)); }, set: function (s) { Object.assign(sel, s || {}); apply(); }, last: function () { return lastRes; },
       rec: function (on) { if (on != null) REC.set(on); return REC.state(); },
+      reset: reset, snapshot: function () { return snap ? JSON.parse(JSON.stringify(snap)) : null; },
       quick: function () { return C.quick ? Array.prototype.map.call(C.quick.querySelectorAll(".jhfu-b"), function (b) { return { q: b.getAttribute("data-q"), on: b.classList.contains("on"), off: b.classList.contains("off") }; }) : []; } };
     return true;
   }
