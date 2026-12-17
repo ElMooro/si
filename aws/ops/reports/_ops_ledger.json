@@ -1513,6 +1513,13 @@
    "sha256": "2e6d861dad18d375ecce4ab2a6529aaddef0cb302a9aebc7b6142f2458bc3af1",
    "status": "success"
   },
+  "aws/ops/pending/ops_10201_crypto_deep_history_first_run.py": {
+   "commit": "2a5ae1f01301b47049f8760b9bf2d7c5a529b234",
+   "recorded_at": "2026-12-17T21:09:29Z",
+   "run_id": "50151480054",
+   "sha256": "d85435ffec59fc27c149cf4eb5f66974d8737e236a3eb2f9122d7e6fda84e475",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
