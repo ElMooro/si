@@ -1737,23 +1737,43 @@
     </script>
   <script src="/jh-page-ai.js" defer></script>
 <script src="/jh-nav-drawer.js" defer></script>
-<script>/* OPS3438: real auctions from data/treasury-auctions.json (TreasuryDirect via sovereign-fiscal) */
+<script>/* Auction calendar + latest results from data/auction-desk.json (fresh daily; TreasuryDirect + FiscalData). Old mirror data/treasury-auctions.json kept as fallback. */
 document.addEventListener('DOMContentLoaded',function(){
   if(window.loadAllRealData) window.loadAllRealData=async function(){};
-  fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/treasury-auctions.json?ts='+Date.now()).then(function(r){return r.json();}).then(function(d){
-    var rows=d.upcoming||d.auctions||d.rows||[]; if(!rows.length&&d.latest) rows=[d.latest];
-    var el=document.getElementById('auctionResultsContent')||document.body;
-    var h='<div style="padding:14px"><div style="color:#fbbf24;font:700 12px Inter;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px">Upcoming auctions — live TreasuryDirect feed'+(d.generated_at?' · '+String(d.generated_at).slice(0,10):'')+'</div>';
-    h+='<table style="width:100%;border-collapse:collapse;font:13px JetBrains Mono,monospace;color:#e5e7eb"><tr style="color:#6b7280;text-align:left"><th style="padding:6px 8px">Date</th><th>Term</th><th>Type</th><th>Offering</th><th>Reopen</th><th>CUSIP</th></tr>';
-    rows.slice(0,20).forEach(function(x){
-      var off=x.offering; var offs=(off==null?'—':(isFinite(+String(off).replace(/[^0-9.]/g,''))&&+String(off).replace(/[^0-9.]/g,'')>1e6?(+String(off).replace(/[^0-9.]/g,'')/1e9).toFixed(0)+'B':String(off)));
-      h+='<tr style="border-top:1px solid #1f2937"><td style="padding:6px 8px">'+(x.date||'—')+'</td><td>'+(x.term||'—')+'</td><td>'+(x.type||'—')+'</td><td>'+offs+'</td><td>'+(x.reopening?'Y':'')+'</td><td style="color:#6b7280">'+(x.cusip||'')+'</td></tr>';
-    });
-    h+='</table><div style="color:#6b7280;font:12px Inter;margin-top:10px">Legacy analytics tiles above are retired (dead gateway, synthetic variation) — grades &amp; crisis reads live in data/auction-grades.json + auction desks.</div></div>';
-    el.innerHTML=h;
-    var st=document.getElementById('statusText'); if(st) st.textContent='LIVE · S3 feed';
-    var sd=document.getElementById('apiStatus'); if(sd) sd.style.background='#34d399';
-  }).catch(function(e){ var el=document.getElementById('auctionResultsContent'); if(el) el.innerHTML='<div style="background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:22px;margin:14px;color:#9ca3af;font:14px Inter,system-ui;line-height:1.55">Feed unavailable: '+e.message+'</div>'; });
+  var P='https://justhodl-data-proxy.raafouis.workers.dev/data/';
+  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function bn(v){v=+v;return isFinite(v)&&v>0?'$'+(v/1e9).toFixed(v>=1e10?0:1)+'B':'—';}
+  function f(v,d,suf){if(v==null||v==='')return '—';v=+v;return isFinite(v)?v.toFixed(d)+(suf||''):'—';}
+  function gc(g){return {A:'#34d399',B:'#86efac',C:'#fbbf24',D:'#fb923c',F:'#f87171'}[String(g||'').charAt(0)]||'#9ca3af';}
+  var TH='color:#6b7280;text-align:left;font-weight:600;padding:6px 8px';
+  var TD='padding:6px 8px;border-top:1px solid #1f2937';
+  function head(t,sub){return '<div style="color:#fbbf24;font:700 12px Inter;letter-spacing:.1em;text-transform:uppercase;margin:4px 0 8px">'+t+(sub?' <span style="color:#6b7280;font-weight:500;letter-spacing:0;text-transform:none">· '+sub+'</span>':'')+'</div>';}
+  function tbl(cols,rows){return '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font:13px JetBrains Mono,monospace;color:#e5e7eb"><tr>'+cols.map(function(c){return '<th style="'+TH+'">'+c+'</th>';}).join('')+'</tr>'+rows.join('')+'</table></div>';}
+  function paint(h){var el=document.getElementById('auctionResultsContent')||document.body;el.innerHTML='<div style="padding:14px">'+h+'</div>';
+    var st=document.getElementById('statusText'); if(st) st.textContent='LIVE · auction desk';
+    var sd=document.getElementById('apiStatus'); if(sd) sd.style.background='#34d399';}
+  function fromDesk(d){
+    var today=new Date().toISOString().slice(0,10);
+    var cal=((d.calendar||{}).auctions||[]).filter(function(x){return (x.auction_date||'')>=today;}).sort(function(a,b){return a.auction_date<b.auction_date?-1:1;});
+    var h=head('Upcoming auctions',cal.length+' on the calendar · desk updated '+esc(String(d.generated_at||'').slice(0,10)));
+    h+=cal.length?tbl(['Date','Term','Type','Offering','Reopening'],cal.slice(0,20).map(function(x){return '<tr><td style="'+TD+'">'+esc(x.auction_date)+'</td><td style="'+TD+'">'+esc(x.term)+'</td><td style="'+TD+'">'+esc(x.type)+'</td><td style="'+TD+'">'+bn(x.offering)+'</td><td style="'+TD+'">'+(x.reopening?'Yes':'')+'</td></tr>';})):'<div style="color:#9ca3af;font:13px Inter">No auctions announced past today yet.</div>';
+    var res=(d.auctions||[]).filter(function(x){return x.instrument_kind!=='BILL';}).sort(function(a,b){return a.auction_date<b.auction_date?1:-1;}).slice(0,15);
+    if(res.length){
+      h+='<div style="height:18px"></div>'+head('Latest note and bond results','grade A-F = demand against the same term\u2019s past auctions');
+      h+=tbl(['Date','Term','High yield','Bid-to-cover','Indirect','Dealers','Grade'],res.map(function(x){return '<tr><td style="'+TD+'">'+esc(x.auction_date)+'</td><td style="'+TD+'">'+esc(x.term)+(x.tips?' TIPS':'')+'</td><td style="'+TD+'">'+f(x.high_yield,3,'%')+'</td><td style="'+TD+'">'+f(x.btc,2)+'</td><td style="'+TD+'">'+f(x.indirect_pct,1,'%')+'</td><td style="'+TD+'">'+f(x.pd_pct,1,'%')+'</td><td style="'+TD+';color:'+gc(x.grade)+';font-weight:700">'+esc(x.grade||'—')+'</td></tr>';}));
+    }
+    var v=((d.today||{}).verdict||{}).headline;
+    if(v) h+='<div style="color:#e5e7eb;font:13px Inter;margin-top:12px">Latest day ('+esc((d.today||{}).date)+'): '+esc(v)+'</div>';
+    h+='<div style="color:#6b7280;font:12px Inter;margin-top:10px">Sources: TreasuryDirect and FiscalData, via the auction desk engine. Full desk with buybacks, crisis reads and history: <a href="/auctions.html" style="color:#60a5fa">auctions.html</a>.</div>';
+    paint(h);
+  }
+  function fromMirror(d){
+    var rows=d.upcoming||[];
+    paint(head('Upcoming auctions','TreasuryDirect mirror · '+esc(String(d.generated||'').slice(0,10)))+tbl(['Date','Term','Type','Offering','Reopening'],rows.slice(0,20).map(function(x){return '<tr><td style="'+TD+'">'+esc(x.date)+'</td><td style="'+TD+'">'+esc(x.term)+'</td><td style="'+TD+'">'+esc(x.type)+'</td><td style="'+TD+'">'+bn(x.offering)+'</td><td style="'+TD+'">'+(x.reopening?'Yes':'')+'</td></tr>';})));
+  }
+  fetch(P+'auction-desk.json?ts='+Date.now()).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(fromDesk).catch(function(){
+    return fetch(P+'treasury-auctions.json?ts='+Date.now()).then(function(r){return r.json();}).then(fromMirror);
+  }).catch(function(e){ var el=document.getElementById('auctionResultsContent'); if(el) el.innerHTML='<div style="background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:22px;margin:14px;color:#9ca3af;font:14px Inter,system-ui;line-height:1.55">Auction data unavailable: '+esc(e.message)+'</div>'; });
 });</script>
 <script src="/sidebar.js" defer></script>
 <script src="/jh-library-link.js" data-p="treasury" data-name="Treasury" defer></script>

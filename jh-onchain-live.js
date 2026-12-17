@@ -1,4 +1,4 @@
-/* jh-onchain-live.js 1.0.0 - live on-chain desk from Coin Metrics' free community data (already banked daily by
+/* jh-onchain-live.js 1.0.1 - live on-chain desk from Coin Metrics' free community data (already banked daily by
    justhodl-coinmetrics under data/warm/coinmetrics/a/<coin>.json.gz, history from 2009/2010).
    Draws: today's read (MVRV and its rank in its own record, realized price, active addresses, transactions,
    hash rate, coins on exchanges, net exchange flow), price vs realized price since 2010 with any measure under it
@@ -49,7 +49,7 @@
       (m[k] || []).forEach(function (r) { var v = +r[1]; if (r && r[0] && r[1] != null && fin(v)) a[at[String(r[0]).slice(0, 10)]] = v; });
       col[k] = a;
     });
-    return { dates: dates, col: col };
+    return { dates: dates, col: col, asset: String((bank && bank.asset) || '').toLowerCase() };
   }
   function avg(a, i, n) {
     if (!fin(a[i])) return null;
@@ -63,9 +63,12 @@
     for (var j = Math.max(0, i - n + 1); j <= i; j++) if (fin(a[j])) { s += a[j]; c++; }
     return c >= Math.ceil(n * 0.6) ? s * n / c : null;
   }
+  var POW = ['btc', 'ltc', 'doge', 'bch', 'bsv', 'zec', 'etc', 'xmr', 'dash', 'kas', 'rvn', 'dgb'];
   // derived daily series used everywhere
   function derive(al) {
     var c = al.col, n = al.dates.length, out = { dates: al.dates, price: [], mvrv: [], real: [], pvr: [], adr: [], tx: [], hash: [], exsh: [], flow: [], fees: [], supply: [] };
+    // hash rate only means something for coins still secured by mining (Ethereum left mining in Sep 2022)
+    var powCoin = !al.asset || POW.indexOf(al.asset) >= 0;
     var px = c.PriceUSD || [], mv = c.CapMVRVCur || [], sup = c.SplyCur || [], exs = c.SplyExNtv || [],
       fin_ = c.FlowInExNtv || [], fout = c.FlowOutExNtv || [], net = [];
     for (var i = 0; i < n; i++) net.push(fin(fin_[i]) && fin(fout[i]) ? fin_[i] - fout[i] : null);
@@ -78,7 +81,7 @@
       out.pvr.push(r ? (p / r - 1) * 100 : null);
       out.adr.push(c.AdrActCnt ? avg(c.AdrActCnt, i, 30) : null);
       out.tx.push(c.TxCnt ? avg(c.TxCnt, i, 30) : null);
-      out.hash.push(c.HashRate ? avg(c.HashRate, i, 30) : null);
+      out.hash.push(c.HashRate && powCoin ? avg(c.HashRate, i, 30) : null);
       out.exsh.push(fin(exs[i]) && fin(sup[i]) && sup[i] > 0 ? exs[i] / sup[i] * 100 : null);
       out.flow.push(c.FlowInExNtv ? sum(net, i, 30) : null);
       out.fees.push(c.FeeTotNtv ? avg(c.FeeTotNtv, i, 30) : null);
@@ -447,7 +450,7 @@
         if (lv < lo || lv > hi) return;
         var yv = y1(v);
         g.beginPath(); g.moveTo(L, yv); g.lineTo(w - R, yv); g.stroke();
-        g.fillText('$' + fmtN(v, v < 1 ? 2 : 0), w - R + 4, yv + 3);
+        g.fillText('$' + (v >= 1 ? fmtN(v, 0) : String(+v.toPrecision(1))), w - R + 4, yv + 3);
       });
     }
     function line(arr, yf, col, wdt, dash) {
@@ -465,7 +468,10 @@
     var lv2 = lp.map(function (p) { return p[1]; });
     var lines = (ST.mode === 'level' && low.m && low.m.lines) || [0];
     if (lv2.length) {
-      var lo2 = Math.min.apply(null, lv2.concat(lines)), hi2 = Math.max.apply(null, lv2.concat(lines));
+      // robust scale: a few extreme early days (e.g. MVRV 150 in 2010) would flatten the rest
+      var srt = lv2.slice().sort(function (a, b) { return a - b; }), qn = srt.length;
+      var qlo = qn > 60 ? srt[Math.floor(qn * 0.01)] : srt[0], qhi = qn > 60 ? srt[Math.ceil(qn * 0.99) - 1] : srt[qn - 1];
+      var lo2 = Math.min.apply(null, [qlo].concat(lines)), hi2 = Math.max.apply(null, [qhi].concat(lines));
       if (hi2 === lo2) { hi2 += 1; lo2 -= 1; }
       var pad = (hi2 - lo2) * 0.06; lo2 -= pad; hi2 += pad;
       var y2 = function (v) { return B2 - (v - lo2) / (hi2 - lo2) * (B2 - T2); };
@@ -474,7 +480,9 @@
       g.setLineDash([]);
       g.fillStyle = '#5c6b82'; g.fillText(fmtN(hi2, 1), w - R + 4, T2 + 8); g.fillText(fmtN(lo2, 1), w - R + 4, B2);
       // fill MVRV zones colour under the line: green below 1, red above 3.5
+      g.save(); g.beginPath(); g.rect(L, T2 - 2, w - L - R, B2 - T2 + 4); g.clip();
       line(lp, y2, '#39ff14', 1.3);
+      g.restore();
       g.fillStyle = '#9aa9bf';
       g.fillText((low.m ? low.m.name : '') + (ST.mode === 'yoy' ? (low.m && low.m.pct ? ', % change on a year' : ', change on a year') : ''), L + 4, T2 - 6);
       ST._y2 = y2;
