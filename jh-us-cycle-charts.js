@@ -1,4 +1,4 @@
-/* jh-us-cycle-charts.js 1.0.1 - US macro cycle page: data health strip + every pillar's history since 1996
+/* jh-us-cycle-charts.js 1.0.2 - US macro cycle page: data health strip + every pillar's history since 1996
    (or its whole record), level or change on a year, recession bands, thresholds, hover read.
    Reads data/us-cycle.json (justhodl-us-cycle >= 1.1.0 sends one point a month, oldest first). */
 (function () {
@@ -94,10 +94,10 @@
       '#ucx .ucx-health{font:12px var(--mono,monospace);padding:9px 12px;border-radius:10px;border:1px solid var(--border,#1d2636);background:var(--bg1,#10151f);line-height:1.7}' +
       '#ucx .ucx-health b.bad{color:var(--red,#ff5577)}#ucx .ucx-health b.ok{color:var(--green,#34d399)}' +
       '#ucx .ucx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}' +
-      '@media(max-width:560px){#ucx .ucx-grid{grid-template-columns:1fr}}' +
+      '@media(max-width:560px){#ucx .ucx-grid{grid-template-columns:1fr}#ucx .ucx-c .ucx-h span{flex-basis:100%}}' +
       '#ucx .ucx-c{background:var(--bg1,#10151f);border:1px solid var(--border,#1d2636);border-radius:12px;padding:10px 12px;position:relative}' +
-      '#ucx .ucx-c h4{margin:0;font-size:13px;display:flex;justify-content:space-between;gap:8px}' +
-      '#ucx .ucx-c h4 span{font:10px var(--mono,monospace);color:var(--fg3,#5d6b82);font-weight:400}' +
+      '#ucx .ucx-c .ucx-h{margin:0;font-size:13px;font-weight:600;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}' +
+      '#ucx .ucx-c .ucx-h span{font:10px var(--mono,monospace);color:var(--fg3,#5d6b82);font-weight:400}' +
       '#ucx .ucx-c .ucx-last{font:12px var(--mono,monospace);color:var(--fg2,#a8b3c7);margin:3px 0 4px}' +
       '#ucx svg{width:100%;height:170px;display:block}#ucx .ucx-tip{position:absolute;pointer-events:none;font:11px var(--mono,monospace);background:#000;border:1px solid var(--border,#1d2636);border-radius:6px;padding:3px 7px;display:none;white-space:nowrap}' +
       '#ucx .sigb{font:9.5px var(--mono,monospace);padding:1px 6px;border-radius:5px;margin-left:6px}' +
@@ -171,15 +171,15 @@
       '<span class="ucx-chip' + (ST.view === 'yoy' ? ' on' : '') + '" data-v="yoy">Change on a year</span>' +
       '<span style="width:12px"></span>' +
       '<span class="ucx-chip' + (ST.from ? ' on' : '') + '" data-f="1996-01-01">Since 1996</span>' +
-      '<span class="ucx-chip' + (!ST.from ? ' on' : '') + '" data-f="">Whole record</span></div><div class="ucx-grid">';
+      '<span class="ucx-chip' + (!ST.from ? ' on' : '') + '" data-f="">Whole record</span></div><div class="ucx-grid" data-jh-chrome>';
     var built = [];
     keys.forEach(function (k) {
       var c = C[k], r = chartSvg(k, c, P), raw = pts(c), last = raw[raw.length - 1] || [];
       var sig = (P[k] || {}).signal, st = (P[k] || {}).stale;
       var yl = yoy(raw, !!PCT[k]), ly = yl[yl.length - 1];
       built.push([k, r, c]);
-      h += '<div class="ucx-c" data-k="' + esc(k) + '"><h4>' + esc(NAMES[k] || c.label || k) + (sig ? '<b class="sigb ' + esc(sig) + '">' + esc(sig) + '</b>' : '') +
-        '<span>' + esc(c.label || '') + '</span></h4><div class="ucx-last">' +
+      h += '<div class="ucx-c" data-k="' + esc(k) + '"><div class="ucx-h">' + esc(NAMES[k] || c.label || k) + (sig ? '<b class="sigb ' + esc(sig) + '">' + esc(sig) + '</b>' : '') +
+        '<span>' + esc(c.label || '') + '</span></div><div class="ucx-last">' +
         esc(fmt(last[1], c.unit)) + ' ' + esc(c.unit && c.unit !== 'ratio' ? c.unit : '') + ' on ' + esc(String(last[0] || '').slice(0, 10)) +
         (ly ? ' · ' + (ly[1] >= 0 ? '+' : '') + esc(fmt(ly[1], '')) + (PCT[k] ? '%' : ' pts') + ' on a year' : '') +
         (c.pctile != null ? ' · ' + esc(c.pctile) + 'th pct of record' : '') +
