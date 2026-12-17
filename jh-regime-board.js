@@ -15,7 +15,7 @@
   else root.JHRegimeBoard = api;
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
-  var VERSION = '1.1.2';
+  var VERSION = '1.1.3';
   var PX = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var GROUPS = [['assets', 'Asset classes'], ['sectors', 'US sectors'], ['industries', 'US industries since 1926'], ['etfs', 'Largest ETFs'], ['stocks', 'S&P 500 stocks']];
   var HZ = [['best', 'Best hold'], ['1', '1 month'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']];
@@ -233,12 +233,12 @@
       });
       $('rb-table').innerHTML = h + '</tbody></table>';
       var ed = (D.edge || {})[S.g], eb = $('rb-edge');
-      if (eb) { eb.className = 'rb-edge' + (ed ? ' e-' + ed.level : ''); eb.innerHTML = ed ? '<b>' + ({ tested: 'Tested edge. ', weak: 'Weak edge. ', none: 'No tested edge. ' }[ed.level] || '') + '</b>' + esc(ed.words.replace(/^No tested edge for [^:]+: /, '')) : ''; eb.style.display = ed ? '' : 'none'; }
+      if (eb) { eb.className = 'rb-edge' + (ed ? ' e-' + ed.level : ''); eb.innerHTML = ed ? '<b>' + ({ tested: 'Tested edge. ', weak: 'Weak edge. ', none: 'No tested edge. ' }[ed.level] || '') + '</b>' + esc(ed.words.replace(/^No tested edge for [^:]+: (.)/, function (m, c) { return c.toUpperCase(); })) : ''; eb.style.display = ed ? '' : 'none'; }
       Array.prototype.forEach.call($('rb-table').querySelectorAll('th.ps-sort'), function (th) { th.onclick = function () { var key = th.getAttribute('data-k'); if (S.sort === key) S.dir = -S.dir; else { S.sort = key; S.dir = (key === 'n' || key === 'c') ? 1 : -1; } table(); }; });
       var t = D.test[S.g];
       $('rb-table-note').innerHTML = (blendOn() ?
         'Expected over bills: the group\'s average in look-alike months plus what the signal blend adds for this asset (its past skill x the usual spread across the group x the asset\'s blended score). ' +
-        'Bad and good case: 1 in 10 either way given that expected return and the asset\'s usual spread over the hold. Falls: the deepest drops after the look-alike months. Score: expected over bills per year, the order of the table; risk sits beside it rather than inside it, because dividing by risk floated cash-like funds to the top and lost to the group in the monthly test. ' +
+        'Bad and good case: 1 in 10 either way given that expected return and the asset\'s usual spread over the hold. Falls: the deepest drops after the look-alike months. Score: expected over bills per year, the order of the table (equal scores: less risk first); risk sits beside it rather than inside it, because dividing by risk floated cash-like funds to the top and lost to the group in the monthly test. ' +
         'Hold: the horizon with the best score whose expected return beats bills. "Look-alikes said": the first method\'s read (the asset\'s own average after the look-alikes), shown for comparison.' :
         'Expected over bills: what the asset made over Treasury bills after the ' + D.settings.analogs + ' look-alike months, pulled toward its usual result so one lucky stretch cannot dominate. ' +
         'Bad and good case: the 1-in-10 worst and best total returns in those months. Falls are the deepest drop from a high while held. Score: expected return over bills divided by how widely outcomes spread, on a yearly scale. ' +
@@ -246,6 +246,7 @@
         (S.g === 'stocks' && D.sp500_history ? ' Stocks: today\'s members are ranked; the test used the members at each month end, ' + (D.sp500_history.former_members_priced || 0) + ' former members included' + (D.sp500_history.former_members_without_prices ? ', ' + D.sp500_history.former_members_without_prices + ' former members had no prices (the test leans toward survivors)' : '') + '.' : '') +
         (S.g === 'industries' ? ' Industries are Kenneth French\'s 12 US industry portfolios (all listed US stocks, value weighted, dividends in); each row names the sector fund that holds it today.' : '') +
         (S.g === 'assets' ? ' Asset classes are real funds; before an ETF listed, its row uses a long-lived index mutual fund of the same kind (point at a row for its sources).' : '') +
+        (D.tables_as_of && D.tables_as_of[S.g] && D.tables_as_of[S.g] !== D.as_of ? ' This table is read as of ' + D.tables_as_of[S.g] + ', the latest month its data covers.' : '') +
         (t ? '' : ' This group has no test record yet.');
     }
 

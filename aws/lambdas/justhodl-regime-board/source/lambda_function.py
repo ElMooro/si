@@ -44,7 +44,7 @@ import rb_universe as U
 import rb_signals as S
 
 ENGINE = "justhodl-regime-board"
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 METHOD = "1.1"          # ranking rule shown in the tables ("1.0" look-alike averages, "1.1" regime-weighted signal blend)
 BLEND_FROM = "1996-01"  # months whose look-alike reads feed the blend's record of each signal's skill
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -448,7 +448,8 @@ def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, b
     reads = (row or {}).get("reads") or {}
     breads = (blend or {}).get("reads") or {}
     out = {"s": sym, "n": name, "g": group, "c": cls, "score": r4((lead or {}).get("score"), 3),
-           "hold": best["h"] if best else None, "avoid": best is None, "last": last_px_month}
+           "hold": best["h"] if best else None, "avoid": best is None, "last": last_px_month,
+           "rr": r4(best.get("ratio"), 3) if best and best.get("ratio") is not None else None}
     if note:
         out["note"] = note
     hz = {}
@@ -669,16 +670,31 @@ def run(event=None, context=None):
     bill = {h: (1 + tb / 100.0 / 12.0) ** h - 1 for h in C.HORIZONS}
     spy_blend = (per.get(t, {}).get("assets") or ({}, {}))[0].get("SPY")
 
+    tables_as_of = {}
+
+    def blend_rows(g):
+        """The blend's rows for group g at t, or at the latest month where most of the group had prices (Kenneth
+        French's industry files run a month or two behind, so at t they would all read as avoid)."""
+        need = max(1, len(groups[g]) // 2)
+        for m in sorted(per, reverse=True):
+            got = (per[m].get(g) or ({}, {}))[0]
+            if len([s for s in groups[g] if (got.get(s) or {}).get("reads")]) >= need:
+                tables_as_of[g] = m
+                return got
+        tables_as_of[g] = t
+        return {}
+
     def table(g, cls_of):
         rows = []
-        brows = (per.get(t, {}).get(g) or ({}, {}))[0] if method == "1.1" else None
+        brows = blend_rows(g) if method == "1.1" else None
         for s in groups[g]:
             if g == "stocks" and current and s not in current:
                 continue
             row = rd["rows"].get(s)
             rows.append(read_row(s, names.get(s, s), g, cls_of(s), row, last_px.get(s), splice_notes.get(s),
                                  blend=(brows.get(s) or {}) if brows is not None else None, bill=bill))
-        rows.sort(key=lambda r: (r["avoid"], -(r["score"] if r["score"] is not None else -99)))
+        # same expected return: less risk first (ties are common where the blend has no skill, e.g. sectors)
+        rows.sort(key=lambda r: (r["avoid"], -(r["score"] if r["score"] is not None else -99), -(r.get("rr") if r.get("rr") is not None else -99)))
         spy = read_row("SPY", "S&P 500", g, "Benchmark", rd["rows"].get("SPY"), last_px.get("SPY"), splice_notes.get("SPY"),
                        blend=(spy_blend or {}) if method == "1.1" else None, bill=bill)
         spy["bench"] = True
@@ -767,7 +783,7 @@ def run(event=None, context=None):
     doc = {
         "engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": t, "prices_to": last_px.get("SPY"),
         "pillars": pillars, "readings": readings, "analogs": an, "tables": tables, "test": test,
-        "method_used": method, "edge": edge, "compare": compare, "blend": blend_now, "signals": [[k, n] for k, n in S.SIGNALS],
+        "method_used": method, "tables_as_of": tables_as_of, "edge": edge, "compare": compare, "blend": blend_now, "signals": [[k, n] for k, n in S.SIGNALS],
         "desks": desk_reads(client),
         "settings": {"horizons": list(C.HORIZONS), "analogs": C.K, "gap_months": C.GAP, "shrink": C.SHRINK,
                      "min_analogs": C.MIN_ANALOGS, "test_from": C.TEST_FROM, "top_n": C.TOP_N, "readings_from": C.FEATURE_FROM},
@@ -823,7 +839,7 @@ def run(event=None, context=None):
                         "rec the rule's own record on this asset since 2001, edge whether the ranking in this group held up in the "
                         "monthly test since 2001 (tested: rank power t of 2 or more at a 1 to 6 month hold and its top picks beat the "
                         "group's equal weight; weak: t of 1 or more and beat the group; none: no reliable ranking power, use as context only)",
-            "method": method,
+            "method": method, "tables_as_of": tables_as_of,
             "rows": []}
     for g, rows in tables.items():
         for r in rows:

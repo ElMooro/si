@@ -29,8 +29,8 @@ def main():
         r.heading("ops 9804 - regime board code in place, then ops 9803")
         lam = boto3.client("lambda", region_name="us-east-1")
         src = (ROOT / "aws" / "lambdas" / FN / "source" / "lambda_function.py").read_text()
-        if 'VERSION = "1.1.2"' not in src:
-            r.fail("main does not carry 1.1.2")
+        if 'VERSION = "1.1.3"' not in src:
+            r.fail("main does not carry 1.1.3")
             sys.exit(1)
         t = subprocess.run([sys.executable, str(ROOT / "aws" / "lambdas" / FN / "tests" / "run_tests.py")],
                            cwd=str(ROOT), capture_output=True, text=True)

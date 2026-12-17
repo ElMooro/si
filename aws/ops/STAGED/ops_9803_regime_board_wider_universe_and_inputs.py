@@ -61,8 +61,8 @@ def main():
                     with urllib.request.urlopen(fn["Code"]["Location"], timeout=60) as resp:
                         z = zipfile.ZipFile(io.BytesIO(resp.read()))
                     src = z.read("lambda_function.py").decode("utf-8", "replace")
-                    if 'VERSION = "1.1.2"' in src:
-                        r.log("deployed %s (%s)" % (cfg["LastModified"], "1.1.2"))
+                    if 'VERSION = "1.1.3"' in src:
+                        r.log("deployed %s (%s)" % (cfg["LastModified"], "1.1.3"))
                         ready = True
                         break
             except Exception:  # noqa: BLE001
