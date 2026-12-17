@@ -18,20 +18,29 @@
   if (!doc || root.JHChartQuickbar) return;
   var KEY = "jh-qb-favs";
   // [engine tool id, name, icon id in JHDrawKit.ICONS] -- ids are the engine's (jh-chart-engine.js GROUPS)
+  // every tool the main chart's engine has, in its groups' order (2026-12-17: the full set, as on the second chart)
   var TOOLS = [
-    ["cross", "Crosshair", "cross"], ["cursor", "Cursor", "arrowc"], ["eraser", "Eraser", "eraser"], ["zoom", "Zoom", "zoomt"],
+    ["cursor", "Cursor", "arrowc"], ["cross", "Crosshair", "cross"], ["dot", "Dot", "dot"], ["eraser", "Eraser", "eraser"], ["zoom", "Zoom", "zoomt"],
     ["trend", "Trend line", "trend"], ["ray", "Ray", "ray"], ["infoline", "Info line", "info"], ["extended", "Extended line", "ext"],
-    ["arrow", "Arrow", "arrow"], ["hline", "Horizontal line", "hline"], ["hray", "Horizontal ray", "hray"], ["vline", "Vertical line", "vline"],
-    ["crossline", "Cross line", "crossl"], ["channel", "Parallel channel", "chan"], ["regtrend", "Regression trend", "reg"],
-    ["pitchfork", "Pitchfork", "fork"], ["schiff", "Schiff pitchfork", "schiff"], ["fib", "Fib retracement", "fib"],
-    ["fibext", "Fib extension", "fibx"], ["fibfan", "Fib fan", "ffan"], ["fibtz", "Fib time zones", "ftz"], ["gannbox", "Gann box", "gbox"],
-    ["rect", "Rectangle", "rect"], ["ellipse", "Ellipse", "ell"], ["circle", "Circle", "circ"], ["triangle", "Triangle", "tri"],
-    ["polyline", "Polyline", "path"], ["rtop", "Rounding top", "rtop"], ["rbot", "Rounding bottom", "rbot"], ["resz", "Resistance area", "resz"], ["supz", "Support area", "supz"], ["text", "Text", "text"], ["note", "Note", "note"], ["pricelbl", "Price label", "plabel"],
-    ["flag", "Flag", "flag"], ["callout", "Callout", "callout"], ["xabcd", "XABCD pattern", "xabcd"], ["abcd", "ABCD pattern", "abcd"],
-    ["hs", "Head and shoulders", "hs"], ["elliott", "Elliott impulse", "ell5"], ["longpos", "Long position", "longp"],
-    ["shortpos", "Short position", "shortp"], ["prange", "Price range", "prange"], ["drange", "Date range", "drange"],
-    ["measure", "Measure", "measure"], ["brush", "Brush", "brush"], ["highlight", "Highlighter", "hl"]
+    ["hline", "Horizontal line", "hline"], ["hray", "Horizontal ray", "hray"], ["vline", "Vertical line", "vline"],
+    ["crossline", "Cross line", "crossl"], ["angle", "Trend angle", "angle"],
+    ["channel", "Parallel channel", "chan"], ["disjoint", "Disjoint channel", "disj"], ["flattop", "Flat top/bottom", "flat"], ["regtrend", "Regression trend", "reg"],
+    ["pitchfork", "Pitchfork", "fork"], ["schiff", "Schiff pitchfork", "schiff"],
+    ["fib", "Fib retracement", "fib"], ["fibext", "Fib extension", "fibx"], ["fibfan", "Fib fan", "ffan"], ["fibtz", "Fib time zones", "ftz"],
+    ["fibarc", "Fib arcs", "farc"], ["fibch", "Fib channel", "fch"], ["gannfan", "Gann fan", "gfan"], ["gannbox", "Gann box", "gbox"],
+    ["rect", "Rectangle", "rect"], ["rrect", "Rotated rectangle", "rrect"], ["ellipse", "Ellipse", "ell"], ["circle", "Circle", "circ"],
+    ["triangle", "Triangle", "tri"], ["polyline", "Polyline", "path"], ["arc", "Arc", "arc"],
+    ["rtop", "Rounding top", "rtop"], ["rbot", "Rounding bottom", "rbot"], ["resz", "Resistance area", "resz"], ["supz", "Support area", "supz"],
+    ["text", "Text", "text"], ["callout", "Callout", "callout"], ["pricelbl", "Price label", "plabel"], ["note", "Note", "note"],
+    ["flag", "Flag", "flag"], ["arrow", "Arrow", "arrow"], ["arrowmark", "Arrow marker", "amark"], ["sticker", "Smile sticker", "sticker"],
+    ["measure", "Measure", "measure"], ["prange", "Price range", "prange"], ["drange", "Date range", "drange"], ["dprange", "Date and price range", "dprange"],
+    ["longpos", "Long position", "longp"], ["shortpos", "Short position", "shortp"], ["frvp", "Fixed range volume profile", "frvp"],
+    ["brush", "Brush", "brush"], ["highlight", "Highlighter", "hl"],
+    ["xabcd", "XABCD pattern", "xabcd"], ["hs", "Head and shoulders", "hs"], ["elliott", "Elliott impulse", "ell5"], ["gartley", "Gartley", "gart"], ["abcd", "ABCD pattern", "abcd"],
+    ["avwap", "Anchored VWAP", "avwap"], ["cyclic", "Cyclic lines", "cyc"], ["path", "Path", "path"], ["curve", "Curve", "curve"],
+    ["buy", "Buy mark", "buy"], ["sell", "Sell mark", "sell"], ["fibwedge", "Fib wedge", "fwedge"]
   ];
+
   var DEF = ["longpos", "shortpos", "prange", "drange", "fib", "fibext", "measure", "cross", "channel", "rect", "vline", "hline",
     "trend", "ray", "pitchfork", "xabcd", "brush", "text"];
   var BY = {}; TOOLS.forEach(function (t) { BY[t[0]] = t; });
@@ -82,9 +91,15 @@
   function pick(id) {
     if (typeof root.jhSetTool !== "function") return false;
     var ok = root.jhSetTool(id);
-    cur = ok ? (id === "cross" || id === "cursor" ? "" : id) : cur;
+    cur = ok ? (id === "cross" || id === "cursor" || id === "dot" ? "" : id) : cur;
     paintTools();
     return ok;
+  }
+  // the engine's own tool (picked on the left bar or a key) lights the same quick button
+  function sync() {
+    var t = typeof root.jhGetTool === "function" ? root.jhGetTool() : cur;
+    t = (t === "cross" || t === "cursor" || t === "dot") ? "" : (t || "");
+    if (t !== cur) { cur = t; paintTools(); }
   }
   function goToDate(iso) {
     var g = doc.getElementById("goto");
@@ -171,6 +186,6 @@
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape") { closePick(); if (cur) { cur = ""; paintTools(); } } });
   }
 
-  root.JHChartQuickbar = { VERSION: "1.0.0", TOOLS: TOOLS, DEF: DEF, favs: favs, setFavs: setFavs, pick: pick, goToDate: goToDate, clockText: clockText, place: place };
+  root.JHChartQuickbar = { VERSION: "1.1.0", TOOLS: TOOLS, DEF: DEF, favs: favs, setFavs: setFavs, pick: pick, goToDate: goToDate, clockText: clockText, place: place, sync: sync, repaint: function () { paintTools(); } };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);

@@ -69,6 +69,20 @@
     trash: ic('<path d="M3 5h12M7 5V3h4v2M5 5l1 11h6l1-11"/>'), star: ic('<path d="M9 2l2.1 4.5 4.9.5-3.7 3.3 1.1 4.8L9 12.6 4.6 15.1l1.1-4.8L2 7l4.9-.5z"/>'),
     cal: ic('<rect x="2" y="3" width="14" height="13" rx="1"/><path d="M2 7h14M6 1v4M12 1v4"/>'), dots: ic('<circle cx="4" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="14" cy="9" r="1" fill="currentColor"/>')
   };
+  /* 2026-12-17 icons for the main chart's own tools that this kit does not draw (main chart icon rail, jh-chart-railkit.js) */
+  var I2 = {
+    angle: '<path d="M2 15h14M2 15L14 4"/><path d="M8 15a6 6 0 00-1.8-4.3"/>', disj: '<path d="M2 13L12 4M5 16l11-7"/>',
+    flat: '<path d="M2 4h14M2 15L16 8"/>', farc: '<path d="M3 15a12 12 0 0112-12M6 15a9 9 0 019-9M9 15a6 6 0 016-6"/><circle cx="15" cy="15" r="1"/>',
+    fch: '<path d="M2 12L12 2M5 15L15 5M8 16L16 8" stroke-dasharray="3 2"/>', gfan: '<path d="M2 16L16 2M2 16L16 9M2 16L9 2M2 16h14"/>',
+    rrect: '<path d="M6 2l10 5-4 9-10-5z"/>', arc: '<path d="M2 14A7 7 0 0116 14"/>', amark: '<path d="M2 9h10M9 5l5 4-5 4z" fill="currentColor"/>',
+    frvp: '<path d="M2 3v12M2 4h6M2 7h10M2 10h13M2 13h7"/>', gart: '<path d="M2 14l3-10 4 7 3-5 4 8"/><path d="M2 14L9 11 16 14" stroke-dasharray="2 2"/>',
+    avwap: '<path d="M2 13c3-1 4-6 7-6s4 4 7 2"/><circle cx="2" cy="13" r="1.4" fill="currentColor"/>', cyc: '<path d="M3 3v12M8 3v12M13 3v12"/><path d="M3 15a2.5 2.5 0 015 0 2.5 2.5 0 015 0"/>',
+    curve: '<path d="M2 14C5 2 13 16 16 4"/>', buy: '<path d="M9 15V4M5 8l4-4 4 4"/>', sell: '<path d="M9 3v11M5 10l4 4 4-4"/>',
+    fwedge: '<path d="M2 15L16 3M2 15L16 9M2 15h14"/><path d="M12 6a8 8 0 011.5 6"/>', tree: '<path d="M3 3h5M3 3v12M3 8h5M3 13h5M10 3h5M10 8h5M10 13h5"/>',
+    vp: '<path d="M16 3v12M16 4h-5M16 7h-9M16 10h-12M16 13h-6"/>', csv: '<path d="M4 2h7l4 4v10H4z M11 2v4h4"/><path d="M7 10v4M5 12l2 2 2-2"/>',
+    mplus: '<path d="M3 3v6a5 5 0 0010 0V3h-3v6a2 2 0 01-4 0V3z"/><path d="M15 12v4M13 14h4"/>'
+  };
+  Object.keys(I2).forEach(function (k) { I[k] = ic(I2[k]); });
 
   /* ------------------------------------------------------------------ tools: id, name, icon, points (0 = freehand, -1 = many) */
   var TOOLS = {

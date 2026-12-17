@@ -2,9 +2,10 @@
  * The chart fills the page. Move the mouse to an edge to reveal what lives there; it stays while the mouse is over it,
  * while one of its menus/inputs is in use, and hides shortly after the mouse leaves.
  *   top edge    → symbol/tabs bar, interval + tool bars, quote readouts
- *   left edge   → drawing tools
  *   right edge  → watchlist + panel rail
- *   bottom edge → bottom panels + status bar
+ *   bottom edge → status bar
+ * The drawing tools on the left and the bottom row (ranges, quick tools, clock, panel tabs) stay on screen, as on the
+ * second chart (Khalid 2026-12-17: "You added all chart tools to.the second chart but you havent add them to.the main chart").
  * Pin (📌 button on the top sheet, or Shift+H) turns auto-hide off and restores the classic layout for THIS tab only
  * (sessionStorage "jh-autohide-session"); every fresh load starts full-page again, also in the Windows app (2026-12-16). (Until 2026-10-21 the pin lived in
  * localStorage, so one accidental Shift+H kept the bars on for ever - Khalid: "they are supposed to disappear".)
@@ -91,11 +92,10 @@
   function build() {
     css();
     var app = el("app"), row = app && app.querySelector(":scope>.row"); if (!app || !row) return false;
-    sheets.top = sheet("jh-ah-top"); sheets.bot = sheet("jh-ah-bot"); sheets.left = sheet("jh-ah-left"); sheets.right = sheet("jh-ah-right");
+    sheets.top = sheet("jh-ah-top"); sheets.bot = sheet("jh-ah-bot"); sheets.right = sheet("jh-ah-right");
     TOP_IDS.forEach(function (id) { park(el(id), sheets.top); });
-    park(el("rail"), sheets.left);
     park(el("watch"), sheets.right); park(el("rrail"), sheets.right);
-    park(el("dock"), sheets.bot); park(app.querySelector(":scope>.foot"), sheets.bot);
+    park(app.querySelector(":scope>.foot"), sheets.bot);
     var pin = el("jh-ah-pin");
     if (!pin) { pin = doc.createElement("button"); pin.id = "jh-ah-pin"; pin.type = "button"; pin.title = "Pin toolbars and panels (Shift+H)"; pin.textContent = "📌 Pin"; pin.onclick = function () { set(false); }; }
     sheets.top.appendChild(pin);

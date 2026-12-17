@@ -49,14 +49,14 @@
   var TZS = [["UTC",0],["New York",-4],["London",1],["Tokyo",9],["Hong Kong",8]];
   var COLORS = ["#2962ff","#089981","#f23645","#ff6d00","#ab47bc","#26c6da","#e91e63","#7e57c2","#131722","#f0b429"];
   var GROUPS = [
-    {id:"cur",n:"Cursors",g:"+",tools:[["cursor","+","Cursor"],["cross","✚","Crosshair"],["eraser","⌫","Eraser"],["zoom","▣","Zoom"]]},
+    {id:"cur",n:"Cursors",g:"+",tools:[["cursor","+","Cursor"],["cross","✚","Crosshair"],["dot","•","Dot"],["eraser","⌫","Eraser"],["zoom","▣","Zoom"]]},
     {id:"tr",n:"Trend",g:"/",tools:[["trend","/","Trend Alt+T"],["ray","↗","Ray"],["infoline","ℹ","Info line"],["extended","↔","Extended"],["hline","—","Horiz Alt+H"],["hray","→","Horiz ray"],["vline","|","Vert Alt+V"],["crossline","+","Cross line"],["angle","∠","Trend angle"]]},
     {id:"ch",n:"Channels",g:"//",tools:[["channel","//","Parallel"],["disjoint","⫽","Disjoint"],["flattop","⊏","Flat top/bottom"],["regtrend","R","Regression trend"]]},
     {id:"fk",n:"Pitchfork",g:"Ψ",tools:[["pitchfork","Ψ","Andrews"],["schiff","⋔","Schiff"]]},
     {id:"fib",n:"Fib / Gann",g:"Fib",tools:[["fib","Fib","Retracement Alt+F"],["fibext","Ext","Extension"],["fibfan","Fan","Fan"],["fibtz","TZ","Time zones"],["fibarc","Arc","Arcs"],["fibch","Ch","Channel"],["gannfan","G","Gann fan"],["gannbox","□","Gann box"]]},
     {id:"geo",n:"Shapes",g:"▢",tools:[["rect","▢","Rect"],["rrect","▭","Rotated rect"],["ellipse","◯","Ellipse"],["circle","○","Circle"],["triangle","△","Triangle"],["polyline","⌇","Polyline"],["arc","⌒","Arc"],["rtop","◠","Rounding top"],["rbot","◡","Rounding bottom"],["resz","▤","Resistance area"],["supz","▥","Support area"]]},
-    {id:"ann",n:"Annotate",g:"T",tools:[["text","T","Text"],["callout","💬","Callout"],["pricelbl","P","Price label"],["note","N","Note"],["flag","⚑","Flag"],["arrow","→","Arrow"],["arrowmark","➤","Arrow marker"]]},
-    {id:"ms",n:"Measure",g:"Δ",tools:[["measure","Δ","Measure"],["prange","↕","Price range"],["drange","↔","Date range"],["longpos","L","Long position"],["shortpos","S","Short position"],["frvp","VP","Fixed range volume profile"]]},
+    {id:"ann",n:"Annotate",g:"T",tools:[["text","T","Text"],["callout","💬","Callout"],["pricelbl","P","Price label"],["note","N","Note"],["flag","⚑","Flag"],["arrow","→","Arrow"],["arrowmark","➤","Arrow marker"],["sticker","☺","Smile sticker"]]},
+    {id:"ms",n:"Measure",g:"Δ",tools:[["measure","Δ","Measure"],["prange","↕","Price range"],["drange","↔","Date range"],["dprange","⇲","Date and price range"],["longpos","L","Long position"],["shortpos","S","Short position"],["frvp","VP","Fixed range volume profile"]]},
     {id:"br",n:"Brush",g:"~",tools:[["brush","~","Brush"],["highlight","H","Highlighter"]]},
     {id:"pt",n:"Patterns",g:"X",tools:[["xabcd","X","XABCD"],["hs","HS","Head & Shoulders"],["elliott","E","Elliott impulse"],["gartley","Gart","Gartley"],["abcd","AB","ABCD"]]},
     {id:"ex",n:"Extras",g:"★",tools:[["avwap","VW","Anchored VWAP"],["cyclic","⊙","Cyclic lines"],["path","~","Path"],["curve","∽","Curve"],["buy","B","Buy"],["sell","S","Sell"],["fibwedge","W","Fib wedge"]]}
@@ -906,11 +906,11 @@
   function allTools(){ var a=[]; GROUPS.forEach(function(g){ a=a.concat(g.tools); }); return a; }
   function toolName(k){ var t=allTools().filter(function(x){return x[0]===k;})[0]; return t?t[2]:k; }
   function needPts(k){
-    if(/^(hline|vline|hray|text|pricelbl|note|flag|arrowmark|buy|sell|avwap)$/.test(k)) return 1;
+    if(/^(hline|vline|hray|text|pricelbl|note|flag|arrowmark|sticker|buy|sell|avwap)$/.test(k)) return 1;
     if(/^(channel|disjoint|flattop|pitchfork|schiff|triangle|rtop|rbot)$/.test(k)) return 3;
     if(k==="xabcd"||k==="gartley") return 5; if(k==="elliott") return 6; if(k==="abcd") return 4; if(k==="hs") return 7;
     if(k==="polyline"||k==="brush"||k==="highlight"||k==="path"||k==="curve") return 99;
-    if(k==="cursor"||k==="cross"||k==="eraser") return 0;
+    if(k==="cursor"||k==="cross"||k==="dot"||k==="eraser") return 0;
     return 2;
   }
 
@@ -2211,8 +2211,8 @@
     var p=pal();
     return {
       mode: crossMode,
-      vertLine:{ color:p.hair, width:1, style:2, labelBackgroundColor:p.xlab, visible:true },
-      horzLine:{ color:p.hair, width:1, style:2, labelBackgroundColor:p.xlab, visible:true }
+      vertLine:{ color:p.hair, width:1, style:2, labelBackgroundColor:p.xlab, visible:tool!=="dot", labelVisible:true },
+      horzLine:{ color:p.hair, width:1, style:2, labelBackgroundColor:p.xlab, visible:tool!=="dot", labelVisible:true }
     };
   }
   function chartLook(){
@@ -6059,6 +6059,19 @@ else if(o.id==="rvol"){
         ratios.forEach(function(r){ var e=ext(pts[0],{x:pts[1].x, y:pts[0].y+(pts[1].y-pts[0].y)*r}, w); parts.push(ln(pts[0].x,pts[0].y,e.x,e.y,c,1,"3 3")); });
       }
       else if(k==="gannbox" && pts.length>=2){ var x=Math.min(pts[0].x,pts[1].x), y=Math.min(pts[0].y,pts[1].y), bw=Math.abs(pts[1].x-pts[0].x), bh=Math.abs(pts[1].y-pts[0].y); parts.push('<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" fill="none" stroke="'+c+'"/>'); parts.push(ln(x,y,x+bw,y+bh,c,1,"3 3")); parts.push(ln(x+bw,y,x,y+bh,c,1,"3 3")); }
+      else if(k==="sticker" && pts[0]){ parts.push('<text x="'+pts[0].x+'" y="'+pts[0].y+'" fill="'+c+'" font-size="26" text-anchor="middle" dominant-baseline="central">'+(d.label||"☺")+'</text>'); }
+      else if(k==="dprange" && pts.length>=2 && d.points && d.points.length>=2){ /* 2026-12-17 date and price range, as on the second chart */
+        var dx0=Math.min(pts[0].x,pts[1].x), dy0=Math.min(pts[0].y,pts[1].y), dbw=Math.abs(pts[1].x-pts[0].x), dbh=Math.abs(pts[1].y-pts[0].y);
+        var dp0=d.points[0].price, dp1=d.points[1].price, dch=dp1-dp0, dpc=dp0?dch/Math.abs(dp0)*100:0, dupc=dch>=0?"#39ff14":"#ff1744";
+        var dta=Math.min(d.points[0].time,d.points[1].time), dtb=Math.max(d.points[0].time,d.points[1].time), dnb=0;
+        lastBars.forEach(function(b){ if(b.time>dta && b.time<=dtb) dnb++; });
+        parts.push('<rect x="'+dx0+'" y="'+dy0+'" width="'+dbw+'" height="'+dbh+'" fill="'+dupc+'1f" stroke="'+dupc+'" stroke-width="1"/>');
+        parts.push(ln(pts[0].x,pts[0].y,pts[1].x,pts[1].y,dupc,1,"4 3"));
+        var dlab=(dch>=0?"+":"")+fmt(dch)+" ("+(dch>=0?"+":"")+dpc.toFixed(2)+"%) · "+dnb+" bars, "+Math.round((dtb-dta)/86400)+"d";
+        var dly=pts[1].y>=pts[0].y?dy0+dbh+16:dy0-6;
+        parts.push('<rect x="'+(dx0+dbw/2-dlab.length*3.4-6)+'" y="'+(dly-13)+'" width="'+(dlab.length*6.8+12)+'" height="18" rx="3" fill="#000" stroke="'+dupc+'"/>');
+        parts.push('<text x="'+(dx0+dbw/2)+'" y="'+(dly)+'" fill="'+dupc+'" font-size="11" font-family="IBM Plex Mono" text-anchor="middle">'+dlab+'</text>');
+      }
       else if((k==="text"||k==="note"||k==="pricelbl"||k==="flag"||k==="arrowmark"||k==="callout") && pts[0]){
         var lab=d.label|| (k==="pricelbl"?fmt(d.points[0].price):k==="flag"?"⚑":k==="arrowmark"?"➤":"note");
         if(k==="callout" && pts.length>=2){ parts.push(ln(pts[0].x,pts[0].y,pts[1].x,pts[1].y,c,1)); parts.push('<rect x="'+(pts[1].x)+'" y="'+(pts[1].y-16)+'" width="'+(lab.length*7+10)+'" height="20" rx="3" fill="#fff" stroke="'+c+'"/>'); parts.push(tx(pts[1].x+6,pts[1].y-2,c,lab)); }
@@ -6191,7 +6204,7 @@ else if(o.id==="rvol"){
       try{ tLine=chart.timeScale().coordinateToTime(x); }catch(eLn){}
       if(tLine!=null){ placeSyncedVLine(tLine); if(tool==="vline" && !stayTool) finishTool(); try{ ensureVolMark(); }catch(eVm2){} return; }
     }
-    if(tool==="cursor"||tool==="cross"){
+    if(tool==="cursor"||tool==="cross"||tool==="dot"){
       if(ev.shiftKey){
         var t0=chart.timeScale().coordinateToTime(x); var p0=mainSeries && mainSeries.coordinateToPrice(y);
         if(t0!=null && p0!=null){
@@ -6666,6 +6679,7 @@ else if(o.id==="rvol"){
     fly.querySelectorAll("[data-t]").forEach(function(b){ b.onclick=function(){ tool=b.dataset.t; pending=null; closeFly(); renderRail(); }; });
   }
   function renderRail(){
+    try{ if(chart) chart.applyOptions({crosshair:xhairOpts()}); }catch(eXh){} /* 2026-12-17 the dot cursor hides the crosshair lines */
     var html=GROUPS.map(function(g){ var on=g.tools.some(function(t){return t[0]===tool;}); return "<button class='gbtn "+(on?"on":"")+"' data-g='"+g.id+"' title='"+g.n+"'>"+g.g+"</button>"; }).join("")+
       "<div class=sep></div>"+
       "<button class='gbtn "+(magnetMode?"on":"")+"' id=mag title='Magnet (cycle)'>"+(magnetMode===2?"M+":magnetMode===1?"M":"M")+"</button>"+
@@ -8889,6 +8903,8 @@ else if(o.id==="rvol"){
   window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };
   window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };
   window.jhSetKind=function(k){ if(!k) return; kind=k; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };
+  window.jhGetTool=function(){ return tool; }; /* 2026-12-17 the main chart's icon rail (jh-chart-railkit.js) reads the tool */
+  window.jhChartTools=function(){ return GROUPS.map(function(g){ return {id:g.id,n:g.n,tools:g.tools.map(function(t){ return [t[0],t[2]]; })}; }); };
   window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };
   window.jhSetMode=function(m){ if(m==="_rev"||(!CHG.some(function(t){return t[0]===m;})&&!(typeof fredDef==="function"&&fredDef(m)))) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
   window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode}; };

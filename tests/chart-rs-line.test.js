@@ -81,7 +81,8 @@ test('Khalid, Dec 16: no "RS Line top" / "RS rolling" words on the indicator; ma
   assert.ok(!ENGINE.includes('" · TOP WARNING"') && !ENGINE.includes('" · RS rolling"'), 'readout carries no words');
   const OFF = require('./fixtures/chart-rs-labels-off/pairs.json');
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    assert.equal(sha(read(f)), OFF[f].after, f);
+    const under = ledger.peelMainTools(read(f), f);   // Dec 17 main chart tools layer sits on top (tests/chart-main-tools.test.js)
+    assert.equal(sha(under), OFF[f].after, f);
     assert.equal(sha(ledger.peelRsLabelsOff(read(f), f)), OFF[f].before, f);
   }
 });
