@@ -3,14 +3,16 @@
   "region": "us-east-1",
   "runtime": "python3.12",
   "handler": "lambda_function.lambda_handler",
-  "memory": 256,
-  "timeout": 150,
+  "memory": 512,
+  "timeout": 300,
   "architectures": [
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Spot BTC & ETH ETF net creation/redemption flows (full US roster) via Polygon fund-flows \u2014 the marginal buyer/seller of crypto. Daily/5d/30d aggregates, percentile, price-context + point-in-time event study.",
-  "environment": {},
+  "description": "Spot BTC and ETH fund flows, every US fund every day since launch (Farside Investors tables; FMP market value x price as check and fallback): daily/5d/30d/YTD/since launch, per fund, year-ago 30 days, event study",
+  "environment": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
   "schedule": {
     "name": "justhodl-crypto-etf-flows-sched",
     "expression": "cron(50 21 * * ? *)",
