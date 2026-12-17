@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Risk Engine · Value at Risk, Expected Shortfall, 2008 / 2020 / 2022 Crisis Replays, Risk Contribution · JustHodl.AI</title>
+<meta name="description" content="Type your holdings in dollars or percent and see the one-day and ten-day value at risk and expected shortfall six ways, a back test of the VaR, your holdings run through the 2008, 2020 and 2022 crises and 14 other stress windows since 1997, factor shock scenarios, each holding's share of the risk, correlations, concentration, liquidity, risk over time since 1996 and each year against the S&P 500. Holdings stay in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🛡</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215b">
+<style>
+  #re-input{width:100%;min-height:96px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:12px;resize:vertical}
+  #re-value{width:130px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-family:var(--mono);font-size:12px}
+  .re-three{grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+  .re-big{font-family:var(--mono);font-size:22px;margin:2px 0 8px}
+  .re-big .re-usd{font-size:14px;color:var(--mute);margin:0 6px}
+  .re-big .ps-dim{font-size:11px}
+  .re-heat td,.re-heat th{font-size:10.5px;padding:3px 5px;white-space:nowrap}
+  .re-corr td,.re-corr th{font-size:10.5px;padding:3px 5px;text-align:center}
+  .re-in{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+  @media (max-width:900px){.re-in{grid-template-columns:minmax(0,1fr)}.re-big{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Portfolio risk engine</h1>
+    <p class="subtitle">Type what you hold and how much. The engine works out how much you could lose in a day or two weeks (value at risk) and how bad the bad days are on average (expected shortfall), checks that figure against the last year, runs your holdings through the 2008, 2020 and 2022 crises and 14 other stress windows since 1997, shocks the market, rates, credit, the dollar, oil, gold and the VIX, and shows which holdings carry the risk. Everything is worked out in your browser; your holdings are not sent anywhere.</p>
+    <nav class="crumbs">
+      <a href="/portfolio-lab.html">portfolio optimizer</a>
+      <a href="/portfolio.html">portfolio</a>
+      <a href="/risk-sizer.html">risk sizer</a>
+      <a href="/correlation.html">correlation</a>
+      <a href="/strategy-backtest.html">strategy backtest</a>
+    </nav>
+    <div class="ps-status" id="re-status" data-jh-chrome="1">Reading the risk shelf…</div>
+  </header>
+
+  <section id="s-input" data-jh-sec="1">
+    <h2>Holdings <span class="sub">one per line: ticker and dollars (25000, $25k, 1.2m) or a percent of the portfolio value (25%) · a ticker alone shares what is left · crypto as BTC, ETH, SOL</span></h2>
+    <div class="ps-row" id="re-presets" data-jh-chrome="1"></div>
+    <div class="re-in">
+      <textarea id="re-input" spellcheck="false" aria-label="holdings"></textarea>
+      <div>
+        <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Portfolio value (for percents and tickers alone)</span><input id="re-value" value="1,000,000" inputmode="decimal" aria-label="portfolio value"></div>
+        <div class="ps-row" data-jh-chrome="1"><label class="ps-lbl"><input type="checkbox" id="re-proxy" checked> Stand-ins before a holding traded (from the S&amp;P 500, the 10-year yield and its sector fund)</label></div>
+        <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" id="re-run" aria-pressed="true">Run</button><span class="ps-fine">Ctrl+Enter runs too</span></div>
+        <p class="ps-fine" id="re-asof"></p>
+      </div>
+    </div>
+    <datalist id="re-symlist"></datalist>
+  </section>
+
+  <section id="s-now" data-jh-sec="2">
+    <h2>How much you could lose <span class="sub">your portfolio, with the S&amp;P 500 beside it</span></h2>
+    <div class="ps-tiles" id="re-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-var" data-jh-sec="3">
+    <h2>Value at risk and expected shortfall, six ways <span class="sub">one trading day · dollars at today's holdings · S&amp;P 500 in grey</span></h2>
+    <div id="re-methods" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" data-jh-chrome="1" style="margin-top:10px"><div class="ps-h4">Every day of the last three years, at today's weights</div><div id="re-dist"></div></div>
+  </section>
+
+  <section id="s-backtest" data-jh-sec="4">
+    <h2>Does the VaR hold? <span class="sub">the last 250 days against the 99% VaR set each day before</span></h2>
+    <p class="ps-note" id="re-bt-sum"></p>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="re-bt"></div><div class="ps-tip" id="re-bt-tip" data-hint="Point at the chart for each day."></div></div>
+  </section>
+
+  <section id="s-crisis" data-jh-sec="5">
+    <h2>Crisis replays: 2008, 2020, 2022 <span class="sub">today's dollars held from the first close of the crisis to the bottom</span></h2>
+    <div id="re-core" data-jh-chrome="1"></div>
+    <h3 class="ps-h4" style="margin-top:16px">Every stress window since 1997</h3>
+    <div id="re-crises" data-jh-chrome="1"></div>
+    <h3 class="ps-h4" style="margin-top:16px">Each holding through each crisis</h3>
+    <div id="re-cheat" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-scen" data-jh-sec="6">
+    <h2>Shock scenarios <span class="sub">from each holding's sensitivity to the factor over the last three years of weeks</span></h2>
+    <div class="ps-chartwrap" id="re-scen" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-contrib" data-jh-sec="7">
+    <h2>Where the risk comes from <span class="sub">weight against share of the 99% VaR · largest risk first</span></h2>
+    <div class="ps-chartwrap" id="re-contrib" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-corr" data-jh-sec="8">
+    <h2>How the holdings move together</h2>
+    <div id="re-corr" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-conc" data-jh-sec="9">
+    <h2>Concentration, sectors and liquidity</h2>
+    <div class="ps-chartwrap" id="re-conc" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-time" data-jh-sec="10">
+    <h2>Risk over time <span class="sub">one-year window at each month end since the holdings' shared start · shaded: 2008, 2020, 2022</span></h2>
+    <div class="ps-row" id="re-time-btns" data-jh-chrome="1"><button type="button" class="ps-btn" data-k="var99" aria-pressed="true">One-day VaR 99%</button><button type="button" class="ps-btn" data-k="vol" aria-pressed="false">Volatility</button><button type="button" class="ps-btn" id="re-yoy" aria-pressed="false">Change on a year</button></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="re-time"></div><div class="ps-tip" id="re-time-tip" data-hint="Point at the chart for each month."></div></div>
+  </section>
+
+  <section id="s-years" data-jh-sec="11">
+    <h2>Each year against the S&amp;P 500 <span class="sub">newest first · held at today's weights</span></h2>
+    <div id="re-years" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-refs" data-jh-sec="12">
+    <h2>Against standard portfolios <span class="sub">S&amp;P 500 first</span></h2>
+    <div id="re-refs" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="13">
+    <h2>Method and sources</h2>
+    <div id="re-sources"></div>
+  </section>
+</div>
+<script src="/jh-risk-engine.js?v=20261217a"></script>
+<script>
+  if (window.JHRiskEngine) window.JHRiskEngine.mount(window);
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

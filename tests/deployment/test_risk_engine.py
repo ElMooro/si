@@ -67,3 +67,14 @@ def test_crises_and_sp500_first():
     assert [c['id'] for c in U.CRISES if c.get('core')] == ['gfc08', 'covid20', 'rates22']
     assert U.CAL_FROM <= '1996-01-02' and U.FIXED[0][0] == 'SPY' and U.REFERENCE[0]['name'] == 'S&P 500'
     assert all(c['from'] < c['to'] for c in U.CRISES)
+
+
+def test_page_reaches_go_and_the_desktop():
+    go = text('jh-chart-bbgo.js')
+    for cid, href in (('RISK', '/risk-engine.html'), ('VAR', '/risk-engine.html#s-var'), ('CRSH', '/risk-engine.html#s-crisis')):
+        assert re.search(r'id: "%s"[^\n]*href: "%s"' % (cid, re.escape(href)), go), cid
+    reg = text('desktop', 'registry.json')
+    assert 'page:/risk-engine.html|' in reg
+    page = text('risk-engine.html')
+    assert '/jh-risk-engine.js' in page and '/sidebar.js' in page and '/jh-nav-drawer.js' in page
+    assert 'href="/risk-engine.html"' in text('portfolio-lab.html')
