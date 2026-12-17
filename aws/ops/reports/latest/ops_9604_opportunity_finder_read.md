@@ -1,29 +1,78 @@
 # Opportunity finder document
 
-**Status:** failure  
+**Status:** success  
 **Duration:** 0.7s  
-**Finished:** 2026-12-17T09:59:02+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 110, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/staged/ops_9604_opportunity_finder_read.py", line 49, in main
-    r.log("   years %d: %s" % (len(yrs), json.dumps(yrs[-4:])[:400]))
-                                                    ~~~^^^^^
-KeyError: slice(-4, None, None)
-
-```
+**Finished:** 2026-12-17T10:02:36+00:00  
 
 ## Log
-- `09:59:02` as_of 2026-12-16, version 1.0.0, run 339.1s, generated 2026-12-17T09:35:48+00:00
-- `09:59:02` coverage {"assets": 177, "scored": 177, "price_sources": {"fmp": 103, "yahoo adjusted + fmp": 74}, "side": {"ivx": 23, "cot": 39, "carry": 16, "mood": 124, "val": 8}}
-- `09:59:02` left out []
-- `09:59:02` passed ['analog', 'cheap_opt', 'ml', 'trend'], analog line 0.5
-- `09:59:02` base in {"n": 18751, "hit": 15.3, "stop": 31.3, "time": 53.4, "ev": 0.27, "win": 54.9}
-- `09:59:02` base out {"n": 31430, "hit": 15.4, "stop": 32.5, "time": 52.1, "ev": 0.269, "win": 55.5}
+- `10:02:36` as_of 2026-12-16, version 1.0.0, run 339.1s, generated 2026-12-17T09:35:48+00:00
+- `10:02:36` coverage {"assets": 177, "scored": 177, "price_sources": {"fmp": 103, "yahoo adjusted + fmp": 74}, "side": {"ivx": 23, "cot": 39, "carry": 16, "mood": 124, "val": 8}}
+- `10:02:36` left out []
+- `10:02:36` passed ['analog', 'cheap_opt', 'ml', 'trend'], analog line 0.5
+- `10:02:36` base in {"n": 18751, "hit": 15.3, "stop": 31.3, "time": 53.4, "ev": 0.27, "win": 54.9}
+- `10:02:36` base out {"n": 31430, "hit": 15.4, "stop": 32.5, "time": 52.1, "ev": 0.269, "win": 55.5}
 ## Methods
 
-- `09:59:02` cheap_opt | in {"n": 48, "hit": 18.8, "stop": 35.4, "time": 45.8, "ev": 0.336, "win": 58.3} | out {"n": 257, "hit": 14.8, "stop": 23.7, "time": 61.5, "ev": 0.442, "win": 61.5} | base_out {"n": 3376, "hit": 16.4, "stop": 32.5, "time": 51.1, "ev": 0.323, "win": 57.1} | edge in 0.019 out 0.119 | passed True | on now 1 ['TLT']
+- `10:02:36` cheap_opt | in {"n": 48, "hit": 18.8, "stop": 35.4, "time": 45.8, "ev": 0.336, "win": 58.3} | out {"n": 257, "hit": 14.8, "stop": 23.7, "time": 61.5, "ev": 0.442, "win": 61.5} | base_out {"n": 3376, "hit": 16.4, "stop": 32.5, "time": 51.1, "ev": 0.323, "win": 57.1} | edge in 0.019 out 0.119 | passed True | on now 1 ['TLT']
+- `10:02:36`    years 22: [["2023", {"n": 19, "hit": 21.1, "stop": 26.3, "time": 52.6, "ev": 0.541, "win": 57.9}], ["2024", {"n": 46, "hit": 21.7, "stop": 10.9, "time": 67.4, "ev": 0.779, "win": 71.7}], ["2025", {"n": 4, "hit": 50.0, "stop": 25.0, "time": 25.0, "ev": 0.795, "win": 75.0}], ["2026", {"n": 2, "hit": 0.0, "stop": 0.0, "time": 100.0, "ev": -0.21, "win": 0.0}]]
+- `10:02:36` analog | in {"n": 3771, "hit": 17.2, "stop": 32.1, "time": 50.6, "ev": 0.3, "win": 55.6} | out {"n": 7294, "hit": 17.0, "stop": 34.0, "time": 49.0, "ev": 0.291, "win": 56.1} | base_out {"n": 31315, "hit": 15.4, "stop": 32.5, "time": 52.1, "ev": 0.27, "win": 55.6} | edge in 0.03 out 0.021 | passed True | on now 21 ['^DJI', 'GCUSD', 'AAPL', 'BRK-B', 'JPM', 'XOM', 'MA', 'CSCO', 'PLTR', 'KO', 'CVX', 'ORCL']
+- `10:02:36`    years 31: [["2023", {"n": 538, "hit": 21.6, "stop": 28.8, "time": 49.6, "ev": 0.411, "win": 56.3}], ["2024", {"n": 541, "hit": 21.4, "stop": 32.2, "time": 46.4, "ev": 0.395, "win": 58.0}], ["2025", {"n": 515, "hit": 20.8, "stop": 28.3, "time": 50.9, "ev": 0.47, "win": 63.9}], ["2026", {"n": 339, "hit": 13.0, "stop": 44.8, "time": 42.2, "ev": 0.018, "win": 44.5}]]
+- `10:02:36` washout | in {"n": 464, "hit": 15.7, "stop": 40.3, "time": 44.0, "ev": 0.195, "win": 50.6} | out {"n": 683, "hit": 21.8, "stop": 37.5, "time": 40.7, "ev": 0.249, "win": 50.7} | base_out {"n": 30961, "hit": 15.5, "stop": 32.8, "time": 51.8, "ev": 0.267, "win": 55.4} | edge in -0.076 out -0.018 | passed False | on now 15 ['^DJI', 'HGUSD', 'NVDA', 'BAC', 'XRPUSD', 'DOGEUSD', 'KEUSX', 'DBC', 'KRE', 'XOP', 'EURUSD', 'GBPUSD']
+- `10:02:36`    years 31: [["2023", {"n": 35, "hit": 34.3, "stop": 17.1, "time": 48.6, "ev": 0.68, "win": 60.0}], ["2024", {"n": 18, "hit": 11.1, "stop": 33.3, "time": 55.6, "ev": 0.241, "win": 61.1}], ["2025", {"n": 21, "hit": 33.3, "stop": 42.9, "time": 23.8, "ev": 0.301, "win": 52.4}], ["2026", {"n": 31, "hit": 25.8, "stop": 25.8, "time": 48.4, "ev": 0.37, "win": 51.6}]]
+- `10:02:36` drawdown | in {"n": 1775, "hit": 12.3, "stop": 36.6, "time": 51.1, "ev": 0.195, "win": 52.3} | out {"n": 2437, "hit": 18.8, "stop": 35.4, "time": 45.9, "ev": 0.307, "win": 54.5} | base_out {"n": 31248, "hit": 15.4, "stop": 32.6, "time": 52.1, "ev": 0.268, "win": 55.5} | edge in -0.075 out 0.039 | passed False | on now 16 ['GCUSD', 'SIUSD', 'XOM', 'BAC', 'MS', 'GLD', 'PLUSD', 'PAUSD', 'LEUSX', 'XLE', 'KRE', 'XOP']
+- `10:02:36`    years 31: [["2023", {"n": 127, "hit": 31.5, "stop": 21.3, "time": 47.2, "ev": 0.641, "win": 66.1}], ["2024", {"n": 60, "hit": 25.0, "stop": 28.3, "time": 46.7, "ev": 0.382, "win": 55.0}], ["2025", {"n": 63, "hit": 19.0, "stop": 47.6, "time": 33.3, "ev": 0.066, "win": 41.3}], ["2026", {"n": 82, "hit": 26.8, "stop": 37.8, "time": 35.4, "ev": 0.273, "win": 51.2}]]
+- `10:02:36` cot_short | in {"n": 549, "hit": 15.1, "stop": 37.5, "time": 47.4, "ev": 0.095, "win": 45.7} | out {"n": 985, "hit": 12.1, "stop": 33.2, "time": 54.7, "ev": 0.138, "win": 51.9} | base_out {"n": 6773, "hit": 13.9, "stop": 35.2, "time": 51.0, "ev": 0.149, "win": 50.0} | edge in -0.129 out -0.011 | passed False | on now 7 ['SIUSD', 'CLUSD', 'PLUSD', 'NGUSD', 'KCUSX', 'LEUSX', 'USDMXN']
+- `10:02:36`    years 31: [["2023", {"n": 90, "hit": 7.8, "stop": 31.1, "time": 61.1, "ev": 0.207, "win": 53.3}], ["2024", {"n": 67, "hit": 13.4, "stop": 44.8, "time": 41.8, "ev": -0.014, "win": 44.8}], ["2025", {"n": 65, "hit": 16.9, "stop": 32.3, "time": 50.8, "ev": 0.097, "win": 46.2}], ["2026", {"n": 27, "hit": 18.5, "stop": 40.7, "time": 40.7, "ev": 0.077, "win": 59.3}]]
+- `10:02:36` fear | in {"n": 2287, "hit": 15.4, "stop": 35.0, "time": 49.6, "ev": 0.192, "win": 52.3} | out {"n": 2326, "hit": 8.3, "stop": 34.1, "time": 57.7, "ev": 0.208, "win": 56.6} | base_out {"n": 22177, "hit": 15.7, "stop": 31.7, "time": 52.5, "ev": 0.328, "win": 58.6} | edge in -0.1 out -0.12 | passed False | on now 0 []
+- `10:02:36`    years 16: [["2016", {"n": 337, "hit": 7.1, "stop": 8.9, "time": 84.0, "ev": 0.745, "win": 84.3}], ["2018", {"n": 478, "hit": 9.2, "stop": 41.6, "time": 49.2, "ev": 0.181, "win": 50.6}], ["2020", {"n": 241, "hit": 2.5, "stop": 0.0, "time": 97.5, "ev": 0.726, "win": 93.8}], ["2022", {"n": 362, "hit": 18.2, "stop": 34.0, "time": 47.8, "ev": 0.081, "win": 40.9}]]
+- `10:02:36` vol_spike | in {"n": 179, "hit": 9.5, "stop": 39.1, "time": 51.4, "ev": 0.084, "win": 47.5} | out {"n": 320, "hit": 17.5, "stop": 25.6, "time": 56.9, "ev": 0.493, "win": 65.9} | base_out {"n": 3376, "hit": 16.4, "stop": 32.5, "time": 51.1, "ev": 0.323, "win": 57.1} | edge in -0.233 out 0.17 | passed False | on now 9 ['^GSPC', '^NDX', '^DJI', 'GOOGL', 'VOO', 'IVV', 'SPY', 'QQQ', 'RSP']
+- `10:02:36`    years 24: [["2023", {"n": 1, "hit": 0.0, "stop": 0.0, "time": 100.0, "ev": 0.029, "win": 100.0}], ["2024", {"n": 6, "hit": 16.7, "stop": 33.3, "time": 50.0, "ev": -0.187, "win": 16.7}], ["2025", {"n": 26, "hit": 61.5, "stop": 7.7, "time": 30.8, "ev": 1.392, "win": 80.8}], ["2026", {"n": 46, "hit": 30.4, "stop": 28.3, "time": 41.3, "ev": 0.332, "win": 50.0}]]
+- `10:02:36` trend | in {"n": 7968, "hit": 18.4, "stop": 32.2, "time": 49.3, "ev": 0.329, "win": 56.4} | out {"n": 15333, "hit": 18.2, "stop": 32.9, "time": 48.9, "ev": 0.34, "win": 57.6} | base_out {"n": 31430, "hit": 15.4, "stop": 32.5, "time": 52.1, "ev": 0.269, "win": 55.5} | edge in 0.059 out 0.071 | passed True | on now 31 ['DX-Y.NYB', 'AAPL', 'AMZN', 'LLY', 'BRK-B', 'WMT', 'V', 'JNJ', 'MA', 'ABBV', 'COST', 'KO']
+- `10:02:36`    years 31: [["2023", {"n": 867, "hit": 21.2, "stop": 34.8, "time": 43.9, "ev": 0.295, "win": 49.9}], ["2024", {"n": 1274, "hit": 19.3, "stop": 32.6, "time": 48.1, "ev": 0.345, "win": 56.6}], ["2025", {"n": 1219, "hit": 19.1, "stop": 29.9, "time": 50.9, "ev": 0.406, "win": 62.4}], ["2026", {"n": 721, "hit": 10.1, "stop": 45.1, "time": 44.8, "ev": -0.045, "win": 43.3}]]
+- `10:02:36` carry | in {"n": 331, "hit": 17.5, "stop": 25.4, "time": 57.1, "ev": 0.301, "win": 56.8} | out {"n": 251, "hit": 5.2, "stop": 37.5, "time": 57.4, "ev": -0.013, "win": 49.4} | base_out {"n": 2828, "hit": 12.2, "stop": 36.1, "time": 51.8, "ev": 0.118, "win": 50.3} | edge in 0.103 out -0.131 | passed False | on now 3 ['AGG', 'SHY', 'IEF']
+- `10:02:36`    years 26: [["2023", {"n": 12, "hit": 0.0, "stop": 41.7, "time": 58.3, "ev": 0.167, "win": 58.3}], ["2024", {"n": 5, "hit": 0.0, "stop": 60.0, "time": 40.0, "ev": -0.426, "win": 40.0}], ["2025", {"n": 7, "hit": 0.0, "stop": 28.6, "time": 71.4, "ev": 0.096, "win": 71.4}], ["2026", {"n": 49, "hit": 0.0, "stop": 46.9, "time": 53.1, "ev": -0.399, "win": 32.7}]]
+- `10:02:36` value | in {"n": 567, "hit": 9.7, "stop": 30.7, "time": 59.6, "ev": 0.342, "win": 58.0} | out {"n": 255, "hit": 4.3, "stop": 36.9, "time": 58.8, "ev": 0.124, "win": 58.8} | base_out {"n": 1496, "hit": 14.6, "stop": 29.9, "time": 55.4, "ev": 0.431, "win": 64.4} | edge in 0.053 out -0.307 | passed False | on now 0 []
+- `10:02:36`    years 16: [["2016", {"n": 22, "hit": 0.0, "stop": 0.0, "time": 100.0, "ev": 0.63, "win": 90.9}], ["2020", {"n": 7, "hit": 0.0, "stop": 0.0, "time": 100.0, "ev": 0.579, "win": 100.0}], ["2022", {"n": 16, "hit": 0.0, "stop": 50.0, "time": 50.0, "ev": -0.119, "win": 50.0}], ["2023", {"n": 8, "hit": 0.0, "stop": 25.0, "time": 75.0, "ev": 0.033, "win": 75.0}]]
+- `10:02:36` ml | in {"n": 2416, "hit": 22.4, "stop": 34.5, "time": 43.0, "ev": 0.342, "win": 54.9} | out {"n": 6383, "hit": 21.9, "stop": 35.5, "time": 42.6, "ev": 0.331, "win": 54.8} | base_out {"n": 31430, "hit": 15.4, "stop": 32.5, "time": 52.1, "ev": 0.269, "win": 55.5} | edge in 0.072 out 0.062 | passed True | on now 36 ['DX-Y.NYB', 'HYG', 'AAPL', 'LLY', 'BRK-B', 'V', 'XOM', 'MA', 'ABBV', 'COST', 'KO', 'CVX']
+- `10:02:36`    years 24: [["2023", {"n": 432, "hit": 25.9, "stop": 33.6, "time": 40.5, "ev": 0.44, "win": 56.9}], ["2024", {"n": 433, "hit": 19.4, "stop": 39.5, "time": 41.1, "ev": 0.254, "win": 50.8}], ["2025", {"n": 432, "hit": 24.1, "stop": 26.9, "time": 49.1, "ev": 0.516, "win": 66.2}], ["2026", {"n": 294, "hit": 12.9, "stop": 48.3, "time": 38.8, "ev": -0.067, "win": 40.5}]]
+## ML
+
+- `10:02:36` years 24: {"2003": [0.548, 1236, 24.5], "2004": [0.533, 1283, 13.1], "2005": [0.641, 1387, 19.7], "2006": [0.548, 1416, 14.8], "2007": [0.511, 1516, 19.5], "2008": [0.722, 1611, 5.8], "2009": [0.541, 1693, 10.0], "2010": [0.617, 1719, 21.6], "2011": [0.667, 1784, 8.1], "2012": [0.652, 1818, 12.9], "2013": [0.694, 1857, 19.0], "2014": [0.57, 1923, 10.6], "2015": [0.645, 1951, 5.2], "2016": [0.678, 1968, 16.1], "2017": [0.637, 1984, 31.3], "2018": [0.541, 2023, 8.1], "2019": [0.713, 2047, 17.0], "2020": [0.645, 2053, 19.1], "2021": [0.608, 2085, 16.1], "2022": [0.718, 2123, 9.1], "2023": [0.641, 2124, 20.0], "2024": [0.514, 2124, 19.6], "2025": [0.594, 2124, 17.8], "2026": [0.5, 1442, 14.6]}
+- `10:02:36` calibration [{"n": 6292, "hit": 7.1, "stop": 22.5, "time": 70.4, "ev": 0.267, "win": 60.8, "lo": 0.0322, "hi": 0.0961, "pred": 7.7}, {"n": 6292, "hit": 12.1, "stop": 30.6, "time": 57.3, "ev": 0.234, "win": 55.6, "lo": 0.0961, "hi": 0.1263, "pred": 11.1}, {"n": 6275, "hit": 14.7, "stop": 33.6, "time": 51.7, "ev": 0.233, "win": 54.3, "lo": 0.1263, "hi": 0.1594, "pred": 14.2}, {"n": 6290, "hit": 18.6, "stop": 35.7, "time": 45.7, "ev": 0.28, "win": 53.4, "lo": 0.1594, "hi": 0.2027, "pred": 18.0}, {"n": 6281, "hit": 24.4, "stop": 40.1, "time": 35.5, "ev": 0.331, "win": 53.6, "lo": 0.2027, "hi": 0.5058, "pred": 25.1}]
+- `10:02:36` now model trained_on 8000 base 16.0 weights {"m1": 0.072, "m3": 0.05, "m6": 0.064, "m12": 0.08, "stretch": 0.014, "dd": -0.134, "volr": -0.155, "rsi": -0.159, "stretch_rk": 0.137, "dd_rk": -0.149, "vol_rk": -0.316, "mom_rk": 0.17, "ivrv": -0.018, "iv_rk": -0.008, "cot_rk": 0.011, "mood_rk": -0.162, "carry_rk": 0.019, "val_rk": -0.071}
+## Options
+
+- `10:02:36` {"cheap_in": {"n": 48, "call": -0.023, "straddle": -0.073, "call_win": 39.6, "straddle_win": 41.7}, "cheap_out": {"n": 257, "call": 0.114, "straddle": -0.065, "call_win": 40.9, "straddle_win": 40.5}, "all_in": {"n": 1052, "call": -0.047, "straddle": -0.19, "call_win": 40.9, "straddle_win": 32.5}, "all_out": {"n": 3154, "call": 0.121, "straddle": -0.117, "call_win": 42.6, "straddle_win": 37.4}}
+- `10:02:36` assets ['AAPL', 'AMZN', 'CLUSD', 'GCUSD', 'GDX', 'GLD', 'GOOGL', 'IBM', 'IVV', 'QQQ', 'RSP', 'SIUSD', 'SPY', 'TLT', 'VOO', '^DJI', '^GSPC', '^NDX']
+## Today
+
+- `10:02:36` ^GSPC key px 6972.68 stop 6422.067304 (-7.9%) target 8073.905392 (15.8%) ml 0.1018 p 12.1 ev 0.234 proven [] on ['vol_spike'] an 0.22
+- `10:02:36` BIL bonds px 91.540001 stop 90.624601 (-1.0%) target 93.370801 (2.0%) ml 0.2849 p 24.4 ev 0.331 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 1.12
+- `10:02:36` AAPL stocks px 326.57 stop 300.360953 (-8.0%) target 378.988093 (16.1%) ml 0.2765 p 24.4 ev 0.331 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 0.81
+- `10:02:36` SGOV etfs px 100.580002 stop 99.574202 (-1.0%) target 102.591602 (2.0%) ml 0.2639 p 24.4 ev 0.331 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 1.14
+- `10:02:36` KO stocks px 93.14 stop 86.792959 (-6.8%) target 105.834082 (13.6%) ml 0.2268 p 24.4 ev 0.331 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 0.75
+- `10:02:36` BRK-B stocks px 558.17 stop 525.840401 (-5.8%) target 622.829197 (11.6%) ml 0.204 p 24.4 ev 0.331 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 0.79
+- `10:02:36` MRK stocks px 134.27 stop 119.527959 (-11.0%) target 163.754083 (22.0%) ml 0.1894 p 18.6 ev 0.28 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 0.73
+- `10:02:36` MA stocks px 642.64 stop 586.603459 (-8.7%) target 754.713082 (17.4%) ml 0.1886 p 18.6 ev 0.28 proven ['analog', 'trend', 'ml'] on ['analog', 'trend', 'ml'] an 1.11
+- `10:02:36` USDCNY fx px 0.14902 stop 0.14753 (-1.0%) target 0.152001 (2.0%) ml 0.3165 p 24.4 ev 0.331 proven ['trend', 'ml'] on ['trend', 'ml'] an -0.07
+- `10:02:36` ABBV stocks px 284.64 stop 262.048836 (-7.9%) target 329.822329 (15.9%) ml 0.2486 p 24.4 ev 0.331 proven ['trend', 'ml'] on ['trend', 'ml'] an -0.1
+- `10:02:36` ZSUSX commod px 1242.0 stop 1178.686537 (-5.1%) target 1368.626927 (10.2%) ml 0.2441 p 24.4 ev 0.331 proven ['trend', 'ml'] on ['trend', 'ml'] an -0.23
+- `10:02:36` USDKRW fx px 0.000738 stop 0.000715 (-3.1%) target 0.000785 (6.3%) ml 0.2399 p 24.4 ev 0.331 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.04
+- `10:02:36` COST stocks px 1013.51 stop 940.031308 (-7.2%) target 1160.467383 (14.5%) ml 0.2294 p 24.4 ev 0.331 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.16
+- `10:02:36` ^SSMI world px 14643.62 stop 13984.732663 (-4.5%) target 15961.394674 (9.0%) ml 0.2267 p 24.4 ev 0.331 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.01
+- `10:02:36` XOM stocks px 146.9 stop 131.768955 (-10.3%) target 177.16209 (20.6%) ml 0.1944 p 18.6 ev 0.28 proven ['analog', 'ml'] on ['analog', 'drawdown', 'ml'] an 0.95
+- `10:02:36` LLY stocks px 1331.11 stop 1180.564905 (-11.3%) target 1632.20019 (22.6%) ml 0.1921 p 18.6 ev 0.28 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.38
+- `10:02:36` CVX stocks px 192.81 stop 173.768648 (-9.9%) target 230.892705 (19.8%) ml 0.1912 p 18.6 ev 0.28 proven ['analog', 'ml'] on ['analog', 'ml'] an 0.64
+- `10:02:36` AMGN stocks px 466.91 stop 416.115652 (-10.9%) target 568.498696 (21.8%) ml 0.1881 p 18.6 ev 0.28 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.3
+- `10:02:36` DX-Y.NYB key px 106.554 stop 104.389252 (-2.0%) target 110.883496 (4.1%) ml 0.186 p 18.6 ev 0.28 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.02
+- `10:02:36` BNDX etfs px 48.049999 stop 47.460986 (-1.2%) target 49.228025 (2.5%) ml 0.1812 p 18.6 ev 0.28 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.25
+- `10:02:36` V stocks px 418.96 stop 382.743116 (-8.6%) target 491.393768 (17.3%) ml 0.1779 p 18.6 ev 0.28 proven ['trend', 'ml'] on ['trend', 'ml'] an 0.5
+- `10:02:36` BAC stocks px 44.78 stop 40.923702 (-8.6%) target 52.492596 (17.2%) ml 0.1722 p 18.6 ev 0.28 proven ['analog', 'ml'] on ['analog', 'washout', 'drawdown', 'ml'] an 0.87
+- `10:02:36` CTUSX commod px 89.42 stop 79.77541 (-10.8%) target 108.70918 (21.6%) ml 0.142 p 14.7 ev 0.233 proven ['analog', 'trend'] on ['analog', 'trend'] an 0.69
+- `10:02:36` XLP sectors px 87.720001 stop 81.725024 (-6.8%) target 99.709955 (13.7%) ml 0.1376 p 14.7 ev 0.233 proven ['analog', 'trend'] on ['analog', 'trend'] an 0.8
+- `10:02:36` XBI sectors px 156.5 stop 135.22142 (-13.6%) target 199.057159 (27.2%) ml 0.1253 p 12.1 ev 0.234 proven ['analog', 'trend'] on ['analog', 'trend'] an 0.64
+- `10:02:36` rows 177, with a proven method 58, stale 0
+## Feed and history
+
+- `10:02:36` signals rows 177, first {"s": "^GSPC", "g": "key", "px": 6972.68, "stop": 6422.067304, "target": 8073.905392, "p_target": 12.1, "ev_r": 0.234, "ml": 0.1018, "methods": [], "all_methods": ["vol_spike"]}
+- `10:02:36` history months 371 from 1996-01 to 2026-11, last {"m": "2026-11", "n": 177, "on": 68, "by": {"analog": 28, "ml": 36, "trend": 27, "cheap_opt": 1}}
