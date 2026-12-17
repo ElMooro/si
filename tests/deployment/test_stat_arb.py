@@ -2,6 +2,7 @@
 with merger arbitrage odds, index addition candidates, spin-offs, activist stakes; pairs and baskets scanner).
 Starts nothing and logs no signal."""
 import json
+from pathlib import Path
 import os
 import re
 import subprocess
@@ -40,3 +41,16 @@ def test_schedule_matches_the_manifest():
     rows = [x for x in man['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-stat-arb')
+
+
+def test_page_go_and_desktop_entries():
+    root = Path(__file__).resolve().parents[2]
+    html = (root / "stat-arb.html").read_text()
+    js = (root / "jh-stat-arb.js").read_text()
+    assert 'data-jh-own-order="1"' in html and "/jh-stat-arb.js" in html
+    assert "data/stat-arb.json" in js and "data/stat-arb/p/" in js and "data-sa-ready" in js
+    go = (root / "jh-chart-bbgo.js").read_text()
+    assert 'id: "SARB"' in go and 'href: "/stat-arb.html"' in go and 'id: "ZMAP"' in go
+    reg = (root / "desktop" / "registry.json").read_text()
+    assert reg.count("page:/stat-arb.html|") == 2
+    assert "19i-stat-arb" in (root / "desktop" / "e2e" / "app.e2e.mjs").read_text()

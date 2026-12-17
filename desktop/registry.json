@@ -27,7 +27,7 @@
         "desk:research", "desk:insiders", "page:/fund-filings.html|Fund filings: money funds, fund portfolios", "page:/private-markets.html|Private markets: private raises, private credit marks", "page:/filing-activity.html|Filing activity: SEC filings by kind since 1994", "desk:value", "desk:eva", "desk:costofcapital",
         "desk:leaders", "page:/movers.html|Market movers", "page:/index-movers.html|Index movers", "page:/asset-returns.html|Cross-asset returns", "page:/portfolio-lab.html|Portfolio optimizer and risk lab", "page:/risk-engine.html|Portfolio risk engine, VaR and crisis replays", "page:/earnings-season.html|Earnings season scorecard", "page:/earnings.html|Earnings calls, listen live", "page:/corp-calendar.html|Dividends, splits, IPOs calendar", "page:/market-scatter.html|Market scatter", "page:/drawdowns.html|Drawdowns and risk", "page:/commodity-monitor.html|Commodity monitor", "page:/econ-forecasts.html|Economic forecasts", "page:/central-banks.html|Central bank monitor", "page:/news-tape.html|News tape", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
         "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
-        "desk:ma", "desk:spin", "desk:act", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",
+        "desk:ma", "desk:spin", "desk:act", "page:/event-desk.html|Event-driven desk: merger arb odds, index adds, spin-offs, activists", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",
         "page:/fundamentals-history.html|Fundamentals history",
         "page:/share-flows-desk.html|Share flows",
         "page:/buybacks.html|Buyback accounting research"
@@ -49,7 +49,7 @@
         "page:/sector-tilt.html|Sector exposure heat maps: weights, leaders, rotation, years since 1996",
         "page:/industry-leaders-map.html|Industry leaders map",
         "page:/momentum-map.html|Momentum map",
-        "page:/money-flow-map.html|Money flow map",
+        "page:/money-flow-map.html|Money flow map", "page:/stat-arb.html|Pairs heat map: S&P 500 leaders against their sector fund or basket",
         "page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling",
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
         "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk",
@@ -84,7 +84,7 @@
       "title": "Wyckoff & setups",
       "icon": "candles",
       "items": [
-        "desk:sc", "desk:capit", "desk:bc", "desk:spread", "desk:spring", "desk:accum",
+        "page:/stat-arb.html|Pairs and baskets scanner: cointegrated spreads, z-score, half-life", "desk:sc", "desk:capit", "desk:bc", "desk:spread", "desk:spring", "desk:accum",
         "desk:bottom", "desk:pump", "desk:dist", "desk:reversal", "desk:breadth", "desk:sniper|Khalid sniper",
         "page:/bottom.html|Bottom desk",
         "page:/fortress.html|Fortress coil",
