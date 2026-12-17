@@ -67,7 +67,7 @@
   }
   function board() {
     var rows = D.board || [];
-    var h = '<table class="sa-t"><thead><tr><th class="sa-n">Spread</th><th>z</th><th>z 5d chg</th><th>Half-life d</th><th>ADF t</th><th>State</th><th style="text-align:left">Trade it points to</th><th>Reverted</th><th>Signals</th><th>Avg days</th><th>Since</th></tr></thead><tbody>';
+    var h = '<table class="sa-t"><thead><tr><th class="sa-n">Spread</th><th>z</th><th>z 5d ago</th><th>Half-life d</th><th>ADF t</th><th>State</th><th style="text-align:left">Trade it points to</th><th>Reverted</th><th>Signals</th><th>Avg days</th><th>Since</th></tr></thead><tbody>';
     h += rows.map(function (r) { return rowHtml(r); }).join('') + '</tbody></table>';
     $('sa-board').innerHTML = rows.length ? h : '<p class="sa-note">No spread is two sigma out today.</p>';
     bindRows($('sa-board'));
@@ -156,7 +156,7 @@
     var d = DET[S.id]; if (!d) return;
     var r = d.row, rec = r.record || {};
     $('sa-detail-head').innerHTML = '<b>' + esc(r.a_name || r.a) + '</b> against <b>' + esc(r.b_name || r.b) + '</b> · ' + esc(kindName(r.kind)) + ' · ' + esc(r.sector) +
-      '<br>z <b>' + sgn(r.z) + '</b> (5 days ago ' + sgn(r.z_5d != null && r.z != null ? r.z - r.z_5d : null) + ') · ' + stTag(r.state) + ' · hedge ratio ' + num(r.beta, 3) + ' · half-life ' + num(r.half_life, 1) + ' days · ADF t ' + num(r.adf_t) +
+      '<br>z <b>' + sgn(r.z) + '</b> (5 days ago ' + sgn(r.z_5d) + ', 20 days ago ' + sgn(r.z_20d) + ') · ' + stTag(r.state) + ' · hedge ratio ' + num(r.beta, 3) + ' · half-life ' + num(r.half_life, 1) + ' days · ADF t ' + num(r.adf_t) +
       (r.coint_1pct ? ' (1% level)' : r.coint ? ' (5% level)' : ' (not cointegrated)') + ' · correlation ' + num(r.corr) +
       (r.legs ? '<br>Trade it points to: ' + (r.legs.sell ? 'sell <b>' + esc(r.legs.sell) + '</b>' : '') + (r.legs.buy ? ', buy <b>' + esc(r.legs.buy) + '</b>' : '') + ' with ' + r.legs.ratio + ' of B per unit of A' : '') +
       '<br>Record since ' + esc(rec.first || r.since) + ': ' + (rec.reverted || 0) + ' of ' + (rec.n || 0) + ' signals reverted (' + (rec.rate != null ? rec.rate + '%' : '–') + '), average ' + num(rec.avg_days, 0) + ' days, ' + sgn(rec.avg_pnl) + '% a signal';
@@ -215,7 +215,7 @@
     svg.innerHTML = g;
   }
 
-  var COLS = [['label', 'Spread'], ['z', 'z'], ['z_5d', 'z 5d chg'], ['half_life', 'Half-life'], ['adf_t', 'ADF t'], ['state', 'State'], ['rate', 'Reverted'], ['n', 'Signals'], ['corr', 'Corr'], ['mcap', 'Size']];
+  var COLS = [['label', 'Spread'], ['z', 'z'], ['z_5d', 'z 5d ago'], ['half_life', 'Half-life'], ['adf_t', 'ADF t'], ['state', 'State'], ['rate', 'Reverted'], ['n', 'Signals'], ['corr', 'Corr'], ['mcap', 'Size']];
   function all() {
     var kinds = [['all', 'All']].concat([['index', 'Index'], ['pair', 'Pairs'], ['fund', 'vs fund'], ['basket', 'vs basket']]);
     var kf = function (v) { S.kind = v; chips($('sa-kind'), kinds, S.kind, kf); table(); }; kf(S.kind);
