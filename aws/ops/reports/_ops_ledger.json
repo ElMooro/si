@@ -6434,6 +6434,27 @@
    "sha256": "f97952ee10000d7c240659b7f18251bc82a5aab420bdea0aad62f4eb7f5957fd",
    "status": "success"
   },
+  "aws/ops/pending/ops_9105_event_desk_split_off_rerun.py": {
+   "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
+   "recorded_at": "2026-12-17T08:42:52Z",
+   "run_id": "50012037403",
+   "sha256": "3d14593462385a0eb510cee72a620637e4a9b2bd4fbcd9acd8372990b22fade0",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_9106_event_desk_stat_arb_browser_recheck.py": {
+   "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
+   "recorded_at": "2026-12-17T08:43:23Z",
+   "run_id": "50012037403",
+   "sha256": "fb2a0b330fc6468bd3feae37d9e166d5258ac453f35ef1129b31c2dfdd85467a",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_9201_risk_engine_browser_proof.py": {
+   "commit": "4279811f52aaed2c88b60f0d765fd5e257de8dc9",
+   "recorded_at": "2026-12-17T08:43:41Z",
+   "run_id": "50012037403",
+   "sha256": "17769847ca29f7c29fb1f4c48c81761438caa298f5bc679ce98399f37022eeb0",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9500_portfolio_builder_first_run.py": {
    "commit": "d5f8ebe2bc5dbd2212de5cbb88d1ca86aefd00d5",
    "recorded_at": "2026-12-17T06:43:45Z",
