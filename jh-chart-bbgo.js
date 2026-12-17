@@ -57,6 +57,7 @@
     { id: "ETF", n: "ETF desk / holdings", g: "Market", ws: "etf" },
     { id: "PORT", n: "Portfolio", g: "Market", ws: "port" },
     { id: "POPT", n: "Portfolio optimizer · efficient frontier, risk share, VaR, stress since 1996", g: "Market", href: "/portfolio-lab.html" },
+    { id: "BTST", n: "Strategy backtest · test a rule on any symbol since 1996 against buy and hold and the S&P 500", g: "Market", href: "/strategy-backtest.html" },
     { id: "PSTR", n: "Portfolio stress replay · every S&P 500 slump since 1996", g: "Market", href: "/portfolio-lab.html#s-stress" },
     { id: "TOP", n: "Top news · today's headlines, busiest names", g: "Market", href: "/news-tape.html" },
     { id: "N", n: "News tape", g: "Market", href: "/news-tape.html" },
