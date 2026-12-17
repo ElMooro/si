@@ -72,6 +72,8 @@
     { id: "RRPK", n: "Picks with stop and target · reward to risk, Monte Carlo odds, tested since 1996", g: "Market", href: "/risk-reward.html#s-picks" },
     { id: "RRBD", n: "Best return for the risk · every market, fund, stock and coin, S&P 500 first", g: "Market", href: "/risk-reward.html#s-board" },
     { id: "RRMC", n: "Monte Carlo ranges and plan tests for one symbol · your own target and stop", g: "Market", href: "/risk-reward.html#s-one" },
+    { id: "SELL", n: "When to sell · Sell / Watch / Hold today on every S&P 500 stock, fund, bond, commodity, currency and coin", g: "Market", href: "/sell.html" },
+    { id: "EXIT", n: "Sell rules tested since 1996 · stops, trend breaks, momentum, take profit, time stop vs holding", g: "Market", href: "/sell.html#s-board" },
     { id: "TOP", n: "Top news · today's headlines, busiest names", g: "Market", href: "/news-tape.html" },
     { id: "N", n: "News tape", g: "Market", href: "/news-tape.html" },
     { id: "NL", n: "News line", g: "Market", href: "/news-tape.html" },
