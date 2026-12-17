@@ -16,6 +16,10 @@ on:
         description: 'First put the engine from this commit live with ops 8904 (true/false), for when the deploy queue is long'
         required: false
         default: 'false'
+      proof:
+        description: 'Only run the browser proof of both pages (ops 8903), for when the ops queue is long (true/false)'
+        required: false
+        default: 'false'
 permissions:
   contents: read
 concurrency:
@@ -40,7 +44,22 @@ jobs:
       - name: Bridge deploy (ops 8904)
         if: ${{ github.event.inputs.deploy == 'true' }}
         run: python3 aws/ops/STAGED/ops_8904_gamma_vol_bridge_deploy.py
+      - name: Browser proof (ops 8903)
+        if: ${{ github.event.inputs.proof == 'true' }}
+        run: |
+          pip install -q requests
+          rc=0; python3 aws/ops/STAGED/ops_8903_gamma_vol_run_and_browser_proof.py || rc=$?
+          f=aws/ops/reports/latest/ops_8903_gamma_vol_run_and_browser_proof.md
+          [ -f "$f" ] && awk '/<!-- SHOT/{s=1} !s{print} /SHOT-END -->/{s=0}' "$f"
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event.inputs.proof == 'true' }}
+        with:
+          name: gamma-vol-proof
+          path: aws/ops/reports/latest/ops_8903_gamma_vol_run_and_browser_proof.md
+          retention-days: 7
       - name: Fill the chain bank
+        if: ${{ github.event.inputs.proof != 'true' }}
         env:
           INVOKE: ${{ github.event.inputs.invoke }}
         run: |
