@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-17T07:02:29.388615+00:00",
+  "observed_at": "2026-12-17T07:04:13.722067+00:00",
   "runs": [
     {
       "id": 49997050236,
@@ -35,10 +35,10 @@
       "id": 49996063063,
       "path": ".github/workflows/deploy-lambdas.yml",
       "head_sha": "124a036f45d8bc3f50910f712adbcf6dbefaddee",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-17T06:55:08Z",
-      "updated_at": "2026-12-17T06:55:09Z",
+      "updated_at": "2026-12-17T07:02:33Z",
       "jobs": []
     },
     {
@@ -1762,16 +1762,6 @@
       "conclusion": "cancelled",
       "created_at": "2026-12-17T06:26:50Z",
       "updated_at": "2026-12-17T06:27:34Z",
-      "jobs": []
-    },
-    {
-      "id": 49990847894,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "c901d8c2dfbdec71e51bcc1e6c04987c4b1e18e6",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2026-12-17T06:18:37Z",
-      "updated_at": "2026-12-17T06:18:38Z",
       "jobs": []
     },
     {
