@@ -40,7 +40,7 @@ NAMES = {
 
 # Documents of the buy side whose symbols also get a sell signal (read tolerantly: any list of rows with a ticker).
 PICK_DOCS = ["data/asset-picker.json", "data/opportunity-finder.json", "data/portfolio-builder.json",
-             "data/risk-reward.json"]
+             "data/risk-reward.json", "data/regime-board/picks.json"]
 MAX_EXTRA = 300
 
 # How institutions decide when to sell. tested: the rule ids that stand for it here; empty when it is not testable
