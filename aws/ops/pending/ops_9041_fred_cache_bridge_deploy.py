@@ -27,6 +27,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 NAME = "ops_9041_fred_cache_bridge_deploy"
 NEW = "justhodl-fred-cache"
 CODE_ONLY = ["justhodl-us-cycle", "fedliquidityapi", "justhodl-morning-intelligence", "justhodl-repo-market"]
+# 36f74731: engines moved off stopped FRED series (queued in deploy-lambdas since 06:54 UTC Dec 17).
+STOPPED_SERIES = ["justhodl-macro-surprise", "justhodl-canary-macro", "justhodl-financial-secretary",
+                  "justhodl-macro-regime", "justhodl-options-flow"]
 
 
 def wait_ready(lam, fn):
@@ -92,6 +95,26 @@ def main():
         for line in (p.stdout + p.stderr).splitlines()[-80:]:
             r.log(line[:400])
         check(p.returncode == 0, "ops 9040 exit %s" % p.returncode)
+
+        r.section("4. code only for engines moved off stopped FRED series")
+        for fn in STOPPED_SERIES:
+            try:
+                z = H.build_zip(ROOT / "aws" / "lambdas" / fn / "source")
+                wait_ready(lam, fn)
+                lam.update_function_code(FunctionName=fn, ZipFile=z)
+                c = wait_ready(lam, fn)
+                check(c.get("LastUpdateStatus") in (None, "Successful"), "%s code updated (%d bytes)" % (fn, len(z)))
+            except Exception as e:  # noqa: BLE001
+                check(False, "%s not updated: %s" % (fn, str(e)[:200]))
+        try:
+            out = lam.invoke(FunctionName="justhodl-macro-surprise", InvocationType="RequestResponse", Payload=b"{}")
+            r.log("macro-surprise invoke status %s" % out.get("StatusCode"))
+            s3 = boto3.client("s3", region_name="us-east-1")
+            d = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/macro-surprise.json")["Body"].read())
+            check(str(d.get("version")) == "1.1.0", "macro-surprise version %s, generated %s, stale %s" % (
+                d.get("version"), d.get("generated_at"), len(d.get("stale_indicators") or [])))
+        except Exception as e:  # noqa: BLE001
+            check(False, "macro-surprise run: %s" % str(e)[:200])
     if fails:
         sys.exit(1)
 
