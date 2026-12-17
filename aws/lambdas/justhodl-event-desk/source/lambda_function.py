@@ -32,7 +32,7 @@ import urllib.request
 import ed_build as B
 
 ENGINE = "justhodl-event-desk"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 PARSE_V = 2          # bump when ed_build.parse_terms changes so cached filings are read again
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/event-desk.json"

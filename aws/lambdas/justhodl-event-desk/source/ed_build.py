@@ -237,7 +237,7 @@ def price_deal(price, cash, ratio, acq_price, unaffected, spx_then, spx_now, clo
     out["offer_value"] = round(val, 4)
     sp = val / price - 1
     out["spread_pct"] = round(100 * sp, 2)
-    if not 0.6 <= val / price <= 1.6:
+    if not 0.8 <= val / price <= 1.6:
         out["suspect"] = True
     td = date.fromisoformat(today_iso)
     days = None

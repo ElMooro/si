@@ -87,6 +87,7 @@ class T(unittest.TestCase):
         self.assertEqual(r["annualized_pct"], round(3.0 * 365 / 30, 1))   # 3 days to close still annualised over 30
         self.assertTrue(B.price_deal(134.27, 53.0, None, None, 100, 1, 1, None, "2026-12-17").get("suspect"))
         self.assertFalse(B.price_deal(46.0, 50.0, None, None, 30.0, 1, 1, None, "2026-12-17").get("suspect"))
+        self.assertTrue(B.price_deal(1.06, 0.65, None, None, 0.5, 1, 1, None, "2026-12-17").get("suspect"))
 
     def test_subject_ciks(self):
         sg = ("<SUBMISSION>\n<SUBJECT-COMPANY>\n<COMPANY-DATA>\n<CONFORMED-NAME>Target Co\n<CIK>0001657312\n</COMPANY-DATA>\n"
