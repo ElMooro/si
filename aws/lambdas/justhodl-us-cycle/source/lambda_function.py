@@ -42,7 +42,7 @@ BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/us-cycle.json"
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 
 
 def fred(sid, start="1990-01-01"):
@@ -91,6 +91,29 @@ def down(pts, cap=240):
     return o
 
 
+def monthly(pts):
+    """Last observation of each month, oldest first (charts keep one point a month)."""
+    by = {}
+    for d_, v_ in sorted(pts):
+        by[d_[:7]] = (d_, v_)
+    return [by[k] for k in sorted(by)]
+
+
+def mchart(label, pts, thresholds=None, unit=""):
+    """Chart block: one point a month, oldest first, from the full record."""
+    pts = sorted(pts)
+    m = monthly(pts)
+    return {"label": label, "points": [(d_, round(v_, 4)) for d_, v_ in m], "unit": unit,
+            "pctile": pctile([x for _, x in pts]), "thresholds": thresholds or {},
+            "start": pts[0][0] if pts else None}
+
+
+# days a pillar's latest point may age before it counts as stale (release cadence + lag)
+MAX_AGE_DAYS = {"sahm": 75, "sloos": 200, "claims": 21, "quits": 100, "copper_gold": 7,
+                "term_premium": 21, "real_10y": 10, "infl_5y5y": 10, "buffett": 300,
+                "margin_debt": 300, "semis_leadership": 7}
+
+
 def poly_closes(t, days=420):
     end = datetime.now(timezone.utc).date().isoformat()
     start = (datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat()
@@ -116,9 +139,7 @@ def lambda_handler(event=None, context=None):
         P["sahm"] = {"value": v, "as_of": sh[-1][0],
                      "signal": "CRITICAL" if v >= 0.5 else "WATCH" if v >= 0.3 else "NORMAL",
                      "spec": "≥0.5 = recession started (never false since 1970)"}
-        charts["sahm"] = {"label": "Sahm rule (pp above 12m-low unemployment)",
-                           "points": down(sh), "pctile": pctile([x for _, x in sh]),
-                           "thresholds": {"trigger": 0.5}}
+        charts["sahm"] = mchart("Sahm rule (pp above 12m-low unemployment)", sh, {"trigger": 0.5}, "pp")
         if v >= 0.5:
             alerts.append(f"SAHM TRIGGERED at {v} — recession signature")
 
@@ -133,12 +154,10 @@ def lambda_handler(event=None, context=None):
                       "as_of": sl[-1][0],
                       "signal": "CRITICAL" if v >= 30 else "WATCH" if v >= 10 else "NORMAL",
                       "spec": ">+20 net tightening preceded 1990/2001/2008/2020 recessions"}
-        charts["sloos"] = {"label": "SLOOS: net % banks tightening C&I (large)",
-                            "points": down(sl), "pctile": pctile([x for _, x in sl]),
-                            "thresholds": {"watch": 10, "critical": 30}}
+        charts["sloos"] = mchart("SLOOS: net % banks tightening C&I (large)", sl, {"watch": 10, "critical": 30}, "% net")
 
     # 3) Claims 4wk
-    ic = fred("ICSA", "2015-01-01")
+    ic = fred("ICSA", "1990-01-01")
     if len(ic) > 60:
         vals = [v for _, v in ic]
         a4 = [mean(vals[i - 4:i]) for i in range(4, len(vals))]
@@ -148,15 +167,18 @@ def lambda_handler(event=None, context=None):
                        "z_2y": zlast(a4, 104), "as_of": ic[-1][0],
                        "signal": "WATCH" if (yo or 0) >= 15 else "NORMAL",
                        "spec": "4wk avg +15% YoY = labor crack confirmed"}
+        charts["claims"] = mchart("Initial jobless claims, 4-week average (thousands)",
+                                  [(ic[j + 3][0], a4[j] / 1000.0) for j in range(len(a4))], {}, "k")
 
     # 4) JOLTS quits
-    jq = fred("JTSQUR", "2010-01-01")
+    jq = fred("JTSQUR", "2000-01-01")
     if jq:
         v = jq[-1][1]
         ch6 = round(v - jq[-7][1], 2) if len(jq) > 7 else None
         P["quits"] = {"quits_rate_pct": v, "chg_6m_pp": ch6, "as_of": jq[-1][0],
                       "signal": "WATCH" if (ch6 or 0) <= -0.3 else "NORMAL",
                       "spec": "quits fall before layoffs rise — workers smell it first"}
+        charts["quits"] = mchart("JOLTS quits rate (% of employment)", jq, {}, "%")
 
     # 5) Copper/gold ("sniper exit") — FRED LBMA gold discontinued → FMP commodities
     def fmp_eod(sym, days=1900):
@@ -172,8 +194,9 @@ def lambda_handler(event=None, context=None):
         except Exception as e:
             print(f"[fmp_eod] {sym}: {str(e)[:50]}")
             return []
-    cu_d = dict(fmp_eod("HGUSD"))
-    au_d = dict(fmp_eod("GCUSD"))
+    cg_days = (datetime.now(timezone.utc).date() - datetime(1996, 1, 1).date()).days
+    cu_d = dict(fmp_eod("HGUSD", cg_days))
+    au_d = dict(fmp_eod("GCUSD", cg_days))
     cg = [(d_, cu_d[d_] / au_d[d_]) for d_ in sorted(set(cu_d) & set(au_d)) if au_d[d_]]
     if len(cg) < 40:   # fallback to FRED copper / any live gold
         cu = dict(fred("PCOPPUSDM", "2000-01-01"))
@@ -189,35 +212,33 @@ def lambda_handler(event=None, context=None):
                             "slope_6m": round(sl6, 4), "as_of": cg[-1][0],
                             "signal": "WATCH" if (z or 0) <= -1.2 and sl6 < 0 else "NORMAL",
                             "spec": "brain: flattening/rolling copper-gold = sniper exit on cycle"}
-        charts["copper_gold"] = {"label": "Copper/Gold ratio (growth vs fear)",
-                                  "points": down([(d_, round(v_, 4)) for d_, v_ in cg]),
-                                  "pctile": pctile(vals), "thresholds": {}}
+        charts["copper_gold"] = mchart("Copper/Gold ratio (growth vs fear)", cg, {}, "ratio")
 
     # 6) Term premium (ACM via FRED)
-    sid, tp = probe(["THREEFYTP10", "ACMTP10"], "2000-01-01")
+    sid, tp = probe(["THREEFYTP10", "ACMTP10"], "1990-01-01")
     if tp:
         vals = [v for _, v in tp]
         P["term_premium"] = {"series": sid, "tp10_pct": round(vals[-1], 2),
                              "z_5y": zlast(vals, 1260), "as_of": tp[-1][0],
                              "signal": "WATCH" if zlast(vals, 1260) and zlast(vals, 1260) >= 2 else "NORMAL",
                              "spec": "brain: back-end = term premium; spike = supply/inflation risk repricing"}
-        charts["term_premium"] = {"label": "10y term premium (ACM, %)",
-                                   "points": down(tp), "pctile": pctile(vals),
-                                   "thresholds": {}}
+        charts["term_premium"] = mchart("10y term premium (ACM, %)", tp, {}, "%")
 
     # 7) Real 10y + 5y5y
-    r10 = fred("DFII10", "2010-01-01")
-    f55 = fred("T5YIFR", "2010-01-01")
+    r10 = fred("DFII10", "2003-01-01")
+    f55 = fred("T5YIFR", "2003-01-01")
     if r10:
         vals = [v for _, v in r10]
         P["real_10y"] = {"pct": vals[-1], "z_3y": zlast(vals, 756), "as_of": r10[-1][0],
                          "signal": "WATCH" if vals[-1] >= 2.3 else "NORMAL",
                          "spec": "real 10y ≥2.3% historically breaks something"}
+        charts["real_10y"] = mchart("Real 10-year yield (TIPS, %)", r10, {"watch": 2.3}, "%")
     if f55:
         v = f55[-1][1]
         P["infl_5y5y"] = {"pct": v, "as_of": f55[-1][0],
                           "signal": "NORMAL" if 2.0 <= v <= 2.6 else "WATCH",
                           "spec": "outside 2.0–2.6 = expectations slipping"}
+        charts["infl_5y5y"] = mchart("5y5y forward inflation expectation (%)", f55, {"low": 2.0, "high": 2.6}, "%")
 
     # 8) Buffett indicator (Z.1 equities / GDP)
     eq_sid, eq = probe(["NCBEILQ027S", "BOGZ1LM893064105Q"], "1990-01-01", 20)
@@ -235,9 +256,7 @@ def lambda_handler(event=None, context=None):
                             "series": eq_sid, "as_of": ratio[-1][0],
                             "signal": "WATCH" if pctile(vals) >= 90 else "NORMAL",
                             "spec": "brain: mcap/GDP percentile — valuation altitude, not timing"}
-            charts["buffett"] = {"label": "Buffett indicator (corp equities / GDP, %)",
-                                  "points": down(ratio), "pctile": pctile(vals),
-                                  "thresholds": {}}
+            charts["buffett"] = mchart("Buffett indicator (corp equities / GDP, %)", ratio, {}, "% of GDP")
 
     # 9) Margin-debt proxy (Z.1 security credit; FINRA file = KHALID_ACTIONS)
     md_sid, md = probe(["BOGZ1FL663067003Q", "BOGZ1FL663067005Q"], "1995-01-01", 20)
@@ -249,6 +268,8 @@ def lambda_handler(event=None, context=None):
                             "pctile": pctile(vals), "as_of": md[-1][0],
                             "signal": "WATCH" if (yo or 0) >= 25 else "NORMAL",
                             "spec": "brain: elevated margin debt appears ahead of corrections"}
+        charts["margin_debt"] = mchart("Margin debt proxy (Fed Z.1 security credit, $bn)",
+                                       [(d_, v_ / 1000.0) for d_, v_ in md], {}, "$bn")
 
     # 10) Semis leadership (SMH/SPY 60d relative slope z)
     smh = dict(poly_closes("SMH")); spy = dict(poly_closes("SPY"))
@@ -260,6 +281,22 @@ def lambda_handler(event=None, context=None):
                                  "z": zlast(sl, 252), "as_of": rel[-1][0],
                                  "signal": "WATCH" if sl[-1] <= -8 else "NORMAL",
                                  "spec": "semis roll first; −8% 60d relative = cycle tip cracking"}
+
+    # data health: every pillar says how old its latest point is
+    today = datetime.now(timezone.utc).date()
+    stale = []
+    for k_, p_ in P.items():
+        try:
+            age = (today - datetime.strptime(str(p_.get("as_of"))[:10], "%Y-%m-%d").date()).days
+        except ValueError:
+            age = None
+        p_["age_days"] = age
+        p_["stale"] = age is None or age > MAX_AGE_DAYS.get(k_, 45)
+        if p_["stale"]:
+            stale.append(k_)
+    health = {"pillars": len(P), "fresh": len(P) - len(stale), "stale": stale}
+    if stale:
+        print(f"[us-cycle] stale pillars: {stale}")
 
     # composite (recession-direction z blend, coverage-honest)
     comp = []
@@ -311,7 +348,7 @@ def lambda_handler(event=None, context=None):
     out = {"engine": "us-cycle", "version": VERSION,
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "duration_s": round(time.time() - t0, 1),
-           "pillars": P, "charts": charts, "alerts": alerts,
+           "pillars": P, "charts": charts, "alerts": alerts, "data_health": health,
            "cycle_score": {"score_0_100": score, "level": level,
                             "components": comp, "coverage_pillars": len(comp)},
            "signals_logged": n_logged, "brain_audit_source": "ops-1580",
