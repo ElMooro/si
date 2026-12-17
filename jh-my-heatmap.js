@@ -297,7 +297,7 @@
     }));
   }
   /* ---- net institutional flow ---- */
-  var FKEY = 'jh_myheat_flow_v1', FLOW_TTL = 6 * 60 * 60 * 1000;
+  var FKEY = 'jh_myheat_flow_v2', FLOW_TTL = 6 * 60 * 60 * 1000; // v2 2026-12-17 21:20 UTC: the engine's 6M / 1Y windows went live, so older saved reads are dropped
   var DATA = /(^|\.)justhodl\.ai$/.test(location.hostname) ? '/' : 'https://justhodl.ai/';
   function dataJSON(path) { return getJSON(DATA + path); }
   function readFCache() { try { return JSON.parse(localStorage.getItem(FKEY) || '{}') || {}; } catch (e) { return {}; } }
