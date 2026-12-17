@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 9500 - first run of justhodl-portfolio-builder 1.0.0 (Khalid, 2026-12-17 05:20 UTC: "I like the picking stocks
+"""ops 9501 - first run (9500 was cancelled in the serial lane before it ran) of justhodl-portfolio-builder 1.0.0 (Khalid, 2026-12-17 05:20 UTC: "I like the picking stocks
 and etfs and building portfolio ones so build them ... biggest gains smallest risk in all asset classes").
 
   1. waits for the deploy, reads the new daily schedule, adds it to the bucket copy of config/schedule-manifest.json
@@ -20,11 +20,11 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 
-NAME = "ops_9500_portfolio_builder_first_run"
+NAME = "ops_9501_portfolio_builder_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-portfolio-builder", "justhodl-portfolio-builder-daily"
 DOC, STATE = "data/portfolio-builder.json", "data/portfolio-builder/_state.json"
-PUSHED = "2026-12-17T05:45:00Z"
+PUSHED = datetime(2026, 12, 17, 6, 1, tzinfo=timezone.utc)
 T0 = time.time()
 
 
@@ -52,7 +52,7 @@ def main():
 
         r.section("1. deploy and schedule")
         ready = False
-        while time.time() - T0 < 25 * 60:
+        while time.time() - T0 < 45 * 60:
             try:
                 cfg = lam.get_function(FunctionName=FN)["Configuration"]
                 at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
