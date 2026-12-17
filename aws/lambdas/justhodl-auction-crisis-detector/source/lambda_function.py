@@ -60,6 +60,7 @@ from auction_fred_store import retain as retain_fred_originals
 from auction_calendar import unavailable as calendar_unavailable
 from auction_originals import assert_native as verify_auction_measurements
 from pd_fails_context import load as load_pd_fails
+from td_supplement import supplement as supplement_from_treasurydirect
 import math
 import os
 import time
@@ -472,6 +473,9 @@ def lambda_handler(event, context):
     verify_auction_measurements(raw, compute_record_metrics)
     auction_originals = retain_auction_originals(s3, S3_BUCKET, original_pages, start.isoformat(), end.isoformat())
     print(f"[auction-crisis] fetched {len(raw)} auction records")
+    # fiscaldata stopped after 2026-10-22; newer results come from TreasuryDirect (td_supplement.py)
+    raw, td_info = supplement_from_treasurydirect(raw, end.isoformat())
+    print(f"[auction-crisis] treasurydirect supplement {td_info}")
 
     issuance_ledger = IssuanceLedger(raw, end.isoformat(), [{'start': start.isoformat(), 'end': end.isoformat()}])
 
@@ -718,6 +722,7 @@ def lambda_handler(event, context):
             "data_window_start": start.strftime("%Y-%m-%d"),
             "data_window_end": end.strftime("%Y-%m-%d"),
             "fetched_via": "https://api.fiscaldata.treasury.gov (no-cache headers, format=json)",
+            "treasurydirect_supplement": td_info,
         },
 
         # Last 10 auctions with scores
