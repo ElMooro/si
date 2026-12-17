@@ -6588,6 +6588,13 @@
    "sha256": "3b4f8d392282512cc95d00b81e313bac026c0f56ee7288c868c8adff7027cf71",
    "status": "failure"
   },
+  "aws/ops/pending/ops_9980_chart_tab_quotes_probe.py": {
+   "commit": "d8ff420bbed46cc215b6b0e806ca4ae6fa44eb30",
+   "recorded_at": "2026-12-17T18:24:50Z",
+   "run_id": "50124333296",
+   "sha256": "405eb6320183739b59c155765b81d3b5826f4e00439a028b578ba1e7cb555011",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
