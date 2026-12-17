@@ -29,6 +29,7 @@ import csv
 import gzip
 import io
 import json
+import re
 import math
 import os
 import time
@@ -305,6 +306,12 @@ def membership(now, changes):
     return at
 
 
+# A ticker as the buy-side documents write it (AAPL, BRK-B, BRK.B, ^GSPC, BTCUSD, EURUSD); FRED series ids such as
+# DGS10 or BAMLH0A0HYM2 that some documents list beside tickers are left out (letters and digits run together).
+TICKER = re.compile(r"^\^?[A-Z]{1,6}([.-][A-Z]{1,3})?$")
+SERIES_ID = re.compile(r"^(DGS|DTB|DTWEX|DCOIL|BAML|T10Y|VIXCLS|SP500$|NASDAQCOM$|WALCL|RRP)")
+
+
 def pick_symbols(client):
     """Symbols the buy-side documents list (any row with a ticker), so each pick gets a sell signal."""
     out = []
@@ -313,9 +320,9 @@ def pick_symbols(client):
         if depth > 5 or len(out) > 5000:
             return
         if isinstance(x, dict):
-            for k in ("t", "ticker", "symbol", "sym"):
+            for k in ("t", "ticker", "symbol", "sym", "s"):
                 v = x.get(k)
-                if isinstance(v, str) and 0 < len(v) <= 12 and v.replace("-", "").replace(".", "").replace("^", "").isalnum():
+                if isinstance(v, str) and TICKER.match(v) and not SERIES_ID.match(v):
                     out.append(fmp_sym(v))
                     break
             for v in x.values():
@@ -811,7 +818,8 @@ def run(event=None, context=None):
            "seconds": round(time.time() - t0, 1), "symbols": len(syms), "series": len(series),
            "behind": len(behind), "signals": len(rows), "tested": tested_now,
            "test_at": generated if tested_now else state.get("test_at"), "test_note": test_note,
-           "notes": dict(list(notes.items())[:60]), "notes_count": len(notes)}
+           "notes": dict(list(notes.items())[:60]), "notes_count": len(notes),
+           "fred": {"DTB3": len(dtb3 or []), "DGS10": len(dgs10 or [])}, "pick_docs": pick_found}
     put_json(client, STATE, out, gz=False)
     return out
 
