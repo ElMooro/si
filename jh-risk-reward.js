@@ -560,7 +560,7 @@
   function attachOptions(el, win, sym) {
     if (!el) return;
     el.innerHTML = '<p class="ps-note">Reading option quotes for ' + esc(sym) + '…</p>';
-    optDoc(win, sym).then(function (m) {
+    return optDoc(win, sym).then(function (m) {
       if (!m) {
         optIndex(win).then(function (ix) {
           var list = ((ix && ix.symbols) || []).slice(0, 60);
@@ -758,13 +758,13 @@
       if (o) { $('rr-tg').value = o.target || ''; $('rr-st').value = o.stop || ''; $('rr-h').value = o.horizon || ''; }
       if (!quiet) $('s-one').scrollIntoView({ behavior: 'smooth', block: 'start' });
       $('rr-one').innerHTML = '<p class="ps-note">Reading ' + esc(sym) + '…</p>';
-      detail(win, sym).then(function (d) {
+      return detail(win, sym).then(function (d) {
         if (!d) { $('rr-one').innerHTML = '<p class="ps-note">No daily history found for ' + esc(sym) + '.</p>'; $('rr-deep').innerHTML = ''; return; }
         if (B && B.by[d.s]) d.n = d.n || B.by[d.s].n;
         var lv = { sym: sym, target: +$('rr-tg').value || null, stop: +$('rr-st').value || null, horizon: +$('rr-h').value || null };
         $('rr-one').innerHTML = meterHtml(d, lv);
         drawDeep(d);
-        if ($('rr-opt')) attachOptions($('rr-opt'), win, d.s || sym);
+        if ($('rr-opt')) return attachOptions($('rr-opt'), win, d.s || sym);
       });
     }
     function drawDeep(d) {
@@ -903,10 +903,16 @@
       return o;
     }
 
+    function toSec(sec, pr) {
+      /* GO opens a symbol on a section (#t=NVDA&sec=s-opt): scroll there once the symbol has drawn */
+      if (!sec || !/^s-[a-z0-9-]+$/.test(sec)) return;
+      Promise.resolve(pr).then(function () { var el = doc.getElementById(sec); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); }, function () {});
+    }
+
     bind();
     win.addEventListener('hashchange', function () {
       var hs = fromHash();
-      if (hs.t && norm(hs.t) !== S.sel) open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null });
+      if (hs.t && norm(hs.t) !== S.sel) toSec(hs.sec, open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null }));
       else if (hs.t && hs.tg) open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null });
     });
     board(win).then(function (b) {
@@ -916,7 +922,7 @@
       var dl = $('rr-symlist');
       if (dl) dl.innerHTML = b.list.map(function (r) { return '<option value="' + esc(r.s) + '">' + esc(r.n || '') + '</option>'; }).join('');
       drawTiles(); drawBoard(); drawScatter(); drawPicks(); drawCal(); drawSources();
-      detail(win, 'SPY').then(function (d) { cache.spxDetail = d; var hs = fromHash(); if (hs.t) open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null }); else open('SPY', null, true); });
+      detail(win, 'SPY').then(function (d) { cache.spxDetail = d; var hs = fromHash(); if (hs.t) { var pr = open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null }); toSec(hs.sec, pr); } else open('SPY', null, true); });
     }).catch(function (e) { status('<span class="ps-warn">The risk versus reward file is not ready yet (' + esc(e && e.message) + '). It is written each evening after the US close.</span>'); });
   }
 

@@ -106,3 +106,21 @@ test("workspace overlay maps SPLC CF MA PORT MEMB and GO", () => {
   assert.doesNotMatch(desk, /\[object Object\]/);
   assert.doesNotMatch(desk, /undefined%/);
 });
+
+test("risk versus reward GO commands open on the typed or charted symbol and its section", () => {
+  const ctx = { window: {}, document: { readyState: "complete", addEventListener() {}, getElementById() { return null; } }, location: { search: "", href: "" }, URLSearchParams, jhActive: "X:NVDA" };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(goSrc, ctx);
+  const g = ctx.jhBbGo;
+  g.run("RROP", null, { page: true });
+  assert.equal(ctx.location.href, "/risk-reward.html#t=NVDA&sec=s-opt");
+  g.run("RISKR", "aapl", { page: true });
+  assert.equal(ctx.location.href, "/risk-reward.html#t=AAPL");
+  g.run("RRBD", "aapl", { page: true });
+  assert.equal(ctx.location.href, "/risk-reward.html#s-board");
+  ctx.jhActive = "";
+  ctx.active = "";
+  g.run("RRMC", null, { page: true });
+  assert.equal(ctx.location.href, "/risk-reward.html#s-one");
+});

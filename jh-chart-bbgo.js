@@ -68,11 +68,11 @@
     { id: "REBL", n: "Rebalancing bands and what made or lost money each year", g: "Market", href: "/portfolio-builder.html#s-rebal" },
     { id: "RGM", n: "Regime board · rates, inflation, liquidity, risk, carry and growth; best assets, sectors, ETFs and S&P 500 stocks for today, with hold time, tested since 2001", g: "Market", href: "/regime-board.html" },
     { id: "RGMT", n: "Regime board test · how the top picks did month by month since 2001", g: "Market", href: "/regime-board.html#s-test" },
-    { id: "RISKR", n: "Risk versus reward meter · reward to risk, odds of target before stop, expected value, Sharpe, Sortino, Calmar, capture vs S&P 500", g: "Market", href: "/risk-reward.html" },
+    { id: "RISKR", n: "Risk versus reward meter · reward to risk, odds of target before stop, expected value, Sharpe, Sortino, Calmar, capture vs S&P 500", g: "Market", symHash: true, href: "/risk-reward.html" },
     { id: "RRPK", n: "Picks with stop and target · reward to risk, Monte Carlo odds, tested since 1996", g: "Market", href: "/risk-reward.html#s-picks" },
     { id: "RRBD", n: "Best return for the risk · every market, fund, stock and coin, S&P 500 first", g: "Market", href: "/risk-reward.html#s-board" },
-    { id: "RRMC", n: "Monte Carlo ranges and plan tests for one symbol · your own target and stop", g: "Market", href: "/risk-reward.html#s-one" },
-    { id: "RROP", n: "Options payoff map · calls, puts, spreads, collars with odds from 30 years of history", g: "Market", href: "/risk-reward.html#s-opt" },
+    { id: "RRMC", n: "Monte Carlo ranges and plan tests for one symbol · your own target and stop", g: "Market", symHash: true, href: "/risk-reward.html#s-one" },
+    { id: "RROP", n: "Options payoff map · calls, puts, spreads, collars with odds from 30 years of history", g: "Market", symHash: true, href: "/risk-reward.html#s-opt" },
     { id: "SELL", n: "When to sell · Sell / Watch / Hold today on every S&P 500 stock, fund, bond, commodity, currency and coin", g: "Market", href: "/sell.html" },
     { id: "EXIT", n: "Sell rules tested since 1996 · stops, trend breaks, momentum, take profit, time stop vs holding", g: "Market", href: "/sell.html#s-board" },
     { id: "TOP", n: "Top news · today's headlines, busiest names", g: "Market", href: "/news-tape.html" },
@@ -661,6 +661,14 @@
     if (spec.ws && ctx.jhOpenWorkspace) {
       ctx.jhOpenWorkspace(spec.ws);
       return { ok: true, fn: fn, sym: sym || activeSym() };
+    }
+    if (spec.href && spec.symHash) {
+      /* risk versus reward pages open on the symbol being typed or charted: #t=SYM, and the section after it */
+      var hs = String(sym || (ctx.jhActive || ctx.active ? String(ctx.jhActive || ctx.active).split(":").pop() : "") || "").toUpperCase();
+      if (/^[A-Z0-9][A-Z0-9.\-^=]{0,14}$/.test(hs)) {
+        var parts = spec.href.split("#");
+        spec = Object.assign({}, spec, { href: parts[0] + "#t=" + encodeURIComponent(hs) + (parts[1] ? "&sec=" + encodeURIComponent(parts[1]) : "") });
+      }
     }
     if (spec.href) {
       /* inside GO's window on the chart (an iframe), open the page in the chart's window, not over the whole chart page */
