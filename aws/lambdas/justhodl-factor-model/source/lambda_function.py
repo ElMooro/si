@@ -43,7 +43,7 @@ import fm_build as B
 import fm_math as M
 
 ENGINE = "justhodl-factor-model"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/factor-model.json"
 EXPOSURES = "data/factor-model/exposures.json"
@@ -483,8 +483,8 @@ def lambda_handler(event, context):
         lines.append("Most crowded style: %s, score %.0f of 100 (%s)." % (top_crowd["name"], top_crowd["score"], top_crowd["level"].lower()))
     if spx and spx.get("exposure"):
         big = max(spx["exposure"].items(), key=lambda kv: abs(kv[1] or 0))
-        lines.append("The S&P 500 leans %s on %s (%+.2f standard deviations against the whole market)." % (
-            "toward" if (big[1] or 0) > 0 else "away from", dict(B.STYLES)[big[0]].lower(), big[1] or 0))
+        lines.append("The S&P 500's biggest style tilt is %s: %+.2f standard deviations against the whole market (%s)." % (
+            dict(B.STYLES)[big[0]], big[1] or 0, B.STYLE_NOTE.get(big[0], "")))
     long_out = {k: {kk: vv for kk, vv in v.items() if not kk.startswith("_")} for k, v in long_rec.items()}
     for st in long_out:
         long_out[st]["what"] = B.KF_NOTE.get(st)
