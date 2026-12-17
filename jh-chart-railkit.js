@@ -3,7 +3,7 @@
  * The main chart already draws every tool (jh-chart-engine.js GROUPS), but its left bar used text marks and hid at the
  * screen edge. This module gives the engine's own #rail the second chart's look: black, 44 px, our line icons
  * (JHDrawKit.ICONS), each group showing its last used tool, a click picks that tool, hover or right click lists the rest,
- * and Zoom in / Zoom out under the toggles. The flyout lists each tool with its icon and a star that puts it on the
+ * and Zoom in / Zoom out under the toggles. The flyout lists each tool with its icon and a pin that puts it on the
  * bottom row's quick tools (jh-chart-quickbar.js, same favourites). On a phone the rail and the bottom row show too.
  * The engine rewrites #rail and #fly on every tool change, so an observer decorates them again; no engine handler is
  * replaced, every button still runs the engine's own code. */
@@ -37,10 +37,12 @@
   function lastMap() { try { var o = JSON.parse(root.localStorage.getItem(LKEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }
   function remember(gid, t) { var o = lastMap(); o[gid] = t; try { root.localStorage.setItem(LKEY, JSON.stringify(o)); } catch (e) {} }
   // the tool a group button shows: the one in use, else the last one used in that group, else its first
+  // the bottom-row pin is a small bar, not a star: the star beside it is the Khalid menu's (jh-chart-khalid.js)
+  var PIN = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="10.5" width="12" height="3" rx="1" fill="currentColor"/><path d="M8 2.5v6M5.5 6 8 8.5 10.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function shownTool(g) {
     if (!g || !g.tools.length) return "";
     var cur = current(), has = function (t) { return g.tools.some(function (x) { return x[0] === t; }); };
-    if (cur && has(cur)) return cur;
+    if (cur && has(cur)) { if (lastMap()[g.id] !== cur) remember(g.id, cur); return cur; }
     var l = lastMap()[g.id]; if (l && has(l)) return l;
     return g.tools[0][0];
   }
@@ -140,7 +142,7 @@
       b.setAttribute("data-rk", t);
       b.setAttribute("data-rk-g", g.id);
       b.innerHTML = '<span class="i">' + (svg || "") + "</span><span>" + nm + "</span>" +
-        (Q ? '<span class="st' + (favs.indexOf(t) >= 0 ? " on" : "") + '" data-star="' + t + '" title="Quick tool on the bottom row" role="button" aria-label="Quick tool">★</span>' : "");
+        (Q ? '<span class="st' + (favs.indexOf(t) >= 0 ? " on" : "") + '" data-star="' + t + '" title="Pin to the bottom row" role="button" aria-label="Pin to the bottom row">' + PIN + "</span>" : "");
     });
   }
 
@@ -194,6 +196,6 @@
     })();
   }
 
-  root.JHChartRailkit = { VERSION: "1.0.0", decorate: decorateRail, decorateFly: decorateFly, shownTool: shownTool, iconFor: iconFor, BOTTOM: BOTTOM };
+  root.JHChartRailkit = { VERSION: "1.0.1", decorate: decorateRail, decorateFly: decorateFly, shownTool: shownTool, iconFor: iconFor, BOTTOM: BOTTOM };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);
