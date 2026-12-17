@@ -6532,6 +6532,13 @@
    "sha256": "085ebd95e7931ac51f646d7fe8b7a04ac18ba151ca34eff14b51efa9ced1f8a5",
    "status": "success"
   },
+  "aws/ops/pending/ops_9505_portfolio_builder_102_browser_proof.py": {
+   "commit": "d3b60b3a227f2738c3ac337af689136b379f5d2d",
+   "recorded_at": "2026-12-17T09:32:28Z",
+   "run_id": "50020334424",
+   "sha256": "faff9377f2f082325113f873fa9b3b1d3fb0766d4446e2641ae598376c0db85e",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
