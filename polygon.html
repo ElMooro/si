@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Polygon · JustHodl.AI</title>
+<title>Market data desk (Polygon) · JustHodl.AI</title>
 <style>
 :root{--bg:#0a0e14;--panel:#10151d;--bd:#1c2330;--tx:#e8edf4;--dim:#8b96a8;--pos:#00e676;--neg:#ff3d5a;--info:#22d3ee;--mono:ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 -apple-system,Segoe UI,sans-serif}
@@ -15,95 +15,177 @@ h1{font-size:22px;margin:8px 0 4px}h2{font-size:12px;letter-spacing:.08em;text-t
 th,td{padding:6px 10px;font-family:var(--mono);font-size:11px;text-align:right;border-bottom:1px solid rgba(28,35,48,.55)}
 th.l,td.l{text-align:left}.pos{color:var(--pos)}.neg{color:var(--neg)}
 .tabs button{background:var(--panel);color:var(--dim);border:1px solid var(--bd);border-radius:5px;padding:6px 10px;margin:0 6px 10px 0;cursor:pointer;font-family:var(--mono);font-size:11px}
+.chips button{background:var(--panel);color:var(--dim);border:1px solid var(--bd);border-radius:12px;padding:3px 9px;margin:0 5px 6px 0;cursor:pointer;font-family:var(--mono);font-size:10.5px}
+.chips button.on{background:#123;color:var(--info);border-color:var(--info)}
+.bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.row2{grid-template-columns:1fr}.scroll{max-height:520px}}
+.say{padding:10px 12px;color:var(--tx);font-size:12.5px;border-bottom:1px solid var(--bd)}.say b{color:var(--info)}
+.note{padding:8px 12px;color:var(--dim);font-size:11.5px}input.q{background:#0d1219;color:var(--tx);border:1px solid var(--bd);border-radius:5px;padding:6px 9px;font-family:var(--mono);font-size:11.5px;margin:0 6px 8px 0;width:200px}
+tr.sp td{background:rgba(34,211,238,.08);font-weight:700}tr.pick td{background:rgba(34,211,238,.14)}tbody tr{cursor:default}
 .tabs button.on{background:var(--info);color:#0a0e14;border-color:var(--info);font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
   <a href="/">← JustHodl.AI</a> · <a href="/finviz.html">finviz</a> · <a href="/data.html">data</a>
-  <h1>Polygon / Massive</h1>
-  <p class="sub">Stocks Starter + Options snippet + paid ETF Global (flows, constituents, profiles). 5418 LIVE 8/8 × 3 endpoints.</p>
+  <h1>Market data desk</h1>
+  <p class="sub">This was the Polygon / Massive page. Those feeds stopped on Sep 11-12, 2026, so every tab now reads the live JustHodl engines that replaced them: ETF universe (issuer files), market map, smart money footprints, Finviz news and dealer gamma.</p>
   <div class="meta" id="meta">loading…</div>
   <div class="tabs" id="tabs"></div>
   <div id="view"></div>
 </div>
 <script>
 const S3="https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
-const FEEDS=[
-  ["snap","data/polygon-snapshot.json"],
-  ["si","data/polygon-short-interest.json"],
-  ["news","data/polygon-news.json"],
-  ["opt","data/polygon-options.json"],
-  ["fin","data/polygon-ratios.json"],
-  ["rel","data/polygon-related-graph.json"],
-  ["etf","data/etf-global.json"],
-  ["flows","data/etf-global-flows.json"],
-  ["cons","data/etf-global-constituents.json"],
-  ["prof","data/etf-global-profiles.json"]
-];
-let D={}, tab="ETF flows";
-const pct=v=>v==null?"—":((Number(v)>0?"+":"")+Number(v).toFixed(2)+"%");
-const cls=v=>v==null||isNaN(+v)?"":(+v>0?"pos":"neg");
-function load(k){return fetch(S3+"/"+k+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)}
-function tbl(rows, cols){
-  if(!rows||!rows.length) return "<div style='padding:14px;color:var(--dim)'>empty</div>";
+const SRC={
+  eu:{k:"data/etf-universe.json",name:"ETF universe",page:"/flows.html"},
+  funds:{k:"data/etf-universe/funds.json",name:"ETF universe funds",page:"/etf-census.html"},
+  mm:{k:"data/market-map.json",name:"Market map",page:"/universe-heatmap.html"},
+  tape:{k:"data/market-tape.json",name:"Market tape",page:"/"},
+  sm:{k:"data/smart-money-footprints/stocks.json",name:"Smart money footprints",page:"/smart-money-footprints.html"},
+  news:{k:"data/finviz-news.json",name:"Finviz news",page:"/news.html"},
+  dg:{k:"data/dealer-gamma.json",name:"Dealer gamma",page:"/dealer-gamma.html"}
+};
+const TABS={"ETF flows":["eu"],"ETF holdings":[],"ETF profiles":["funds"],"Snapshot":["mm","tape"],"Short interest":["sm","mm"],"News":["news"],"Options":["dg"]};
+const D={}, P={}; const st={tab:"ETF flows",win:"w5",hold:"SPY",cls:"All",q:"",si:"cap",nt:"",dg:0};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(v,d)=>v==null||isNaN(+v)?"—":((+v>0?"+":"")+(+v).toFixed(d==null?2:d)+"%");
+const cls=v=>v==null||isNaN(+v)?"":(+v>0?"pos":(+v<0?"neg":""));
+function usd(v){if(v==null||isNaN(+v))return"—";const a=Math.abs(+v),s=+v<0?"-":"";if(a>=1e12)return s+"$"+(a/1e12).toFixed(2)+"T";if(a>=1e9)return s+"$"+(a/1e9).toFixed(a>=1e11?0:1)+"B";if(a>=1e6)return s+"$"+(a/1e6).toFixed(a>=1e8?0:1)+"M";if(a>=1e3)return s+"$"+(a/1e3).toFixed(0)+"K";return s+"$"+a.toFixed(0)}
+const num=(v,d)=>v==null||isNaN(+v)?"—":(+v).toLocaleString(undefined,{maximumFractionDigits:d==null?2:d});
+function load(id){if(P[id])return P[id];const k=SRC[id].k;P[id]=fetch(S3+"/"+k+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>(D[id]=j));return P[id]}
+function stamp(j){if(!j)return null;return j.generated_at||j.generated||null}
+function age(ts){if(!ts)return null;return (Date.now()-Date.parse(ts))/864e5}
+function tbl(rows,cols,opt){
+  opt=opt||{};
+  if(!rows||!rows.length)return "<div class='note'>Nothing to show yet.</div>";
   const head="<tr>"+cols.map(c=>"<th class='"+(c.l?"l":"")+"'>"+c.h+"</th>").join("")+"</tr>";
-  const body=rows.slice(0,80).map(r=>"<tr>"+cols.map(c=>{
-    const v=r[c.k]; const show=c.fmt?c.fmt(v):(v==null?"—":v);
-    return "<td class='"+(c.l?"l ":"")+(c.cls?c.cls(v):"")+"'>"+show+"</td>";
-  }).join("")+"</tr>").join("");
+  const body=rows.slice(0,opt.max||150).map((r,i)=>"<tr"+(r._sp?" class='sp'":(opt.pick!=null&&opt.pick===i?" class='pick'":""))+(opt.click?" data-i='"+i+"' style='cursor:pointer'":"")+">"+cols.map(c=>{
+    const v=c.v?c.v(r):r[c.k];const show=c.f?c.f(v,r):(v==null?"—":esc(v));
+    return "<td class='"+(c.l?"l ":"")+(c.c?c.c(v,r):"")+"'>"+show+"</td>";}).join("")+"</tr>").join("");
   return "<div class='scroll'><table><thead>"+head+"</thead><tbody>"+body+"</tbody></table></div>";
 }
-function flatProd(doc){
-  const out=[];
-  const by=doc&&doc.by_ticker||{};
-  Object.keys(by).forEach(tk=>(by[tk].results||[]).forEach(r=>out.push(Object.assign({etf:tk},r))));
-  return out;
+function flowBar(v,max){if(v==null||!max)return"";const w=Math.max(2,Math.round(70*Math.abs(v)/max));return "<span class='bar' style='width:"+w+"px;background:"+(v>=0?"var(--pos)":"var(--neg)")+"'></span>"}
+function chips(name,vals,cur,lab){return "<div class='chips'>"+vals.map(v=>"<button data-"+name+"='"+esc(v)+"' class='"+(v===cur?"on":"")+"'>"+esc(lab?lab(v):v)+"</button>").join("")+"</div>"}
+function meta(){
+  const ids=TABS[st.tab].slice(); if(st.tab==="ETF holdings")ids.push("hold");
+  const parts=ids.map(id=>{const j=id==="hold"?D.hold:D[id];const name=id==="hold"?(st.hold+" holdings"):SRC[id].name;const ts=stamp(j);
+    if(!j)return name+": <span class='neg'>not loaded</span>";const a=age(ts);const day=ts?ts.slice(0,10):"?";
+    const asof=j.as_of||j.as_of_session||(j.holdings&&j.holdings.as_of)||"";
+    return name+" <b class='"+(a!=null&&a>3?"neg":"")+"'>"+day+"</b>"+(asof&&asof!==day?" (data "+esc(asof)+")":"")+(id!=="hold"?" · <a href='"+SRC[id].page+"'>desk</a>":"")});
+  document.getElementById("meta").innerHTML=parts.join(" &nbsp;|&nbsp; ");
+}
+function vFlows(){
+  const e=D.eu;if(!e)return "<div class='note'>ETF universe did not load.</div>";
+  const w=st.win, n={w1:"1 day",w5:"5 days",w20:"20 days"}[w];
+  const key=w.slice(1);const ins=(e.boards["in"+key]||[]).slice(0,15),outs=(e.boards["out"+key]||[]).slice(0,15);
+  const max=Math.max(...ins.concat(outs).map(r=>Math.abs(r[w]||0)),1);
+  const cols=[{h:"Fund",k:"t",l:1,f:(v)=>"<b>"+esc(v)+"</b>"},{h:"Name",k:"name",l:1,f:v=>esc(String(v||"").slice(0,34))},{h:"Flow "+n,k:w,f:v=>"<span class='"+cls(v)+"'>"+usd(v)+"</span>"+flowBar(v,max)},{h:"% of fund",v:r=>w==="w20"?r.p20:(w==="w5"?r.p5:null),f:v=>pct(v,1),c:cls},{h:"Assets",k:"aum",f:usd}];
+  const t=e.totals;
+  let h=chips("win",["w1","w5","w20"],w,v=>({w1:"1 day",w5:"5 days",w20:"20 days"})[v]);
+  h+="<div class='card'><div class='say'>Across <b>"+num(t.current,0)+"</b> current funds holding <b>"+usd(t.aum)+"</b>, net money in over "+n+" was <b class='"+cls(t[w])+"'>"+usd(t[w])+"</b>. "+num(t.in5,0)+" funds took money in over 5 days and "+num(t.out5,0)+" lost money.</div></div>";
+  h+="<div class='row2'><div class='card'><h2 style='margin:10px 12px'>Most money in</h2>"+tbl(ins,cols)+"</div><div class='card'><h2 style='margin:10px 12px'>Most money out</h2>"+tbl(outs,cols)+"</div></div>";
+  const ac=(e.by.asset_class||[]).slice().sort((a,b)=>(b.aum||0)-(a.aum||0));const amax=Math.max(...ac.map(r=>Math.abs(r[w]||0)),1);
+  h+="<h2>By asset class</h2><div class='card'>"+tbl(ac,[{h:"Class",k:"name",l:1},{h:"Funds",k:"n",f:v=>num(v,0)},{h:"Assets",k:"aum",f:usd},{h:"Flow "+n,k:w,f:v=>"<span class='"+cls(v)+"'>"+usd(v)+"</span>"+flowBar(v,amax)},{h:"Biggest in",k:"top_in",l:1,f:v=>esc((v||[]).slice(0,3).join(" "))},{h:"Biggest out",k:"top_out",l:1,f:v=>esc((v||[]).slice(0,3).join(" "))}])+"</div>";
+  const iss=(e.by.issuer||[]).slice().sort((a,b)=>(b.aum||0)-(a.aum||0)).slice(0,20);const imax=Math.max(...iss.map(r=>Math.abs(r[w]||0)),1);
+  h+="<h2>By issuer (largest first)</h2><div class='card'>"+tbl(iss,[{h:"Issuer",k:"name",l:1},{h:"Funds",k:"n",f:v=>num(v,0)},{h:"Assets",k:"aum",f:usd},{h:"Flow "+n,k:w,f:v=>"<span class='"+cls(v)+"'>"+usd(v)+"</span>"+flowBar(v,imax)},{h:"Biggest in",k:"top_in",l:1,f:v=>esc((v||[]).slice(0,3).join(" "))}])+"</div>";
+  h+="<div class='note'>A fund's flow is the shares it created or redeemed times its NAV, from the issuer's own daily files where it publishes them. More on the <a href='/flows.html'>ETF fund flows</a> and <a href='/etf-holdings-desk.html'>ETF holdings</a> desks.</div>";
+  return h;
+}
+function vHold(){
+  let h="<input class='q' id='holdq' placeholder='Fund ticker, e.g. QQQ' value='"+esc(st.hold)+"'>"+chips("hold",["SPY","QQQ","IWM","DIA","SMH","XLF","GLD","TLT"],st.hold);
+  const f=D.hold;
+  if(f===undefined)return h+"<div class='note'>Loading "+esc(st.hold)+"…</div>";
+  if(!f)return h+"<div class='note'>No holdings file for "+esc(st.hold)+" in the ETF universe.</div>";
+  const H=f.holdings||{};const c=H.columns||[];const rows=(H.rows||[]).map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);return o});
+  const max=Math.max(...rows.slice(0,150).map(r=>r.weight_pct||0),1);
+  h+="<div class='card'><div class='say'><b>"+esc(f.t)+"</b> "+esc(f.name)+" · "+esc(f.issuer)+" · assets "+usd(f.aum)+" · fee "+(f.fee==null?"—":f.fee+"%")+" · flow 5 days <span class='"+cls(f.w5)+"'>"+usd(f.w5)+"</span>, 20 days <span class='"+cls(f.w20)+"'>"+usd(f.w20)+"</span></div>";
+  h+="<div class='note'>"+num(H.n||rows.length,0)+" holdings as of "+esc(H.as_of||"?")+" from "+esc(H.source||"the issuer")+". Largest weights first.</div>";
+  h+=tbl(rows,[{h:"#",v:r=>rows.indexOf(r)+1},{h:"Holding",k:"ticker",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Name",k:"name",l:1,f:v=>esc(String(v||"").slice(0,36))},{h:"Weight",k:"weight_pct",f:v=>(v==null?"—":(+v).toFixed(2)+"%")+"<span class='bar' style='width:"+Math.max(2,Math.round(70*(v||0)/max))+"px;background:var(--info)'></span>"},{h:"Shares",k:"shares",f:v=>num(v,0)},{h:"Value",k:"value_usd",f:usd}])+"</div>";
+  return h;
+}
+function vProf(){
+  const F=D.funds;if(!F)return "<div class='note'>ETF universe funds did not load.</div>";
+  const c=F.columns;let rows=F.rows.map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);return o});
+  const classes=["All"].concat([...new Set(rows.map(r=>r.cls).filter(Boolean))].sort());
+  if(st.cls!=="All")rows=rows.filter(r=>r.cls===st.cls);
+  const q=st.q.trim().toUpperCase();if(q)rows=rows.filter(r=>(r.t||"").toUpperCase().includes(q)||(r.name||"").toUpperCase().includes(q)||(r.issuer||"").toUpperCase().includes(q));
+  rows.sort((a,b)=>(b.aum||0)-(a.aum||0));
+  const spy=rows.findIndex(r=>r.t==="SPY");if(spy>0){const s=rows.splice(spy,1)[0];rows.unshift(s)}
+  if(rows[0]&&rows[0].t==="SPY")rows[0]._sp=1;
+  let h="<input class='q' id='profq' placeholder='Search fund, name or issuer' value='"+esc(st.q)+"'>"+chips("cls",classes,st.cls);
+  h+="<div class='card'><div class='note'>"+num(rows.length,0)+" funds, SPY first, then largest by assets. Data as of "+esc(F.as_of)+".</div>"+tbl(rows,[{h:"Fund",k:"t",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Name",k:"name",l:1,f:v=>esc(String(v||"").slice(0,34))},{h:"Issuer",k:"issuer",l:1},{h:"Class",k:"cls",l:1},{h:"Category",k:"cat",l:1},{h:"Assets",k:"aum",f:usd},{h:"Fee",k:"fee",f:v=>v==null?"—":v+"%"},{h:"Flow 5d",k:"w5",f:usd,c:cls},{h:"Flow 20d",k:"w20",f:usd,c:cls},{h:"Holdings",k:"n_hold",f:v=>num(v,0)}],{max:200})+"</div>";
+  return h;
+}
+function spRow(){const t=D.tape;if(!t)return null;const it=(t.items||[]).find(x=>x.provider_symbol==="^GSPC"||x.definition==="S&P 500");return it?{_sp:1,t:"S&P 500",s:"Index",px:it.value,c:it.chg_pct}:null}
+function vSnap(){
+  const m=D.mm;if(!m)return "<div class='note'>Market map did not load.</div>";
+  const sec=Object.keys(m.sector_agg||{}).map(k=>Object.assign({name:k},m.sector_agg[k])).sort((a,b)=>b.chg_mcap_weighted-a.chg_mcap_weighted);
+  const b=m.breadth||{};const sp=spRow();
+  let h="<div class='card'><div class='say'>"+(sp?"S&P 500 <b>"+num(sp.px,2)+"</b> <span class='"+cls(sp.c)+"'>"+pct(sp.c)+"</span> · ":"")+"members "+num(b.advancers,0)+" up, "+num(b.decliners,0)+" down · session "+esc(m.as_of_session)+(m.live&&m.live.note?" · "+esc(m.live.note):"")+"</div>";
+  h+="<div class='note'>"+sec.map(s=>"<span style='margin-right:12px;white-space:nowrap'>"+esc(s.name)+" <b class='"+cls(s.chg_mcap_weighted)+"'>"+pct(s.chg_mcap_weighted)+"</b></span>").join("")+"</div></div>";
+  const rows=(m.tiles||[]).slice().sort((a,b)=>(b.mc||0)-(a.mc||0));if(sp)rows.unshift(sp);
+  h+="<div class='card'>"+tbl(rows,[{h:"Ticker",k:"t",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Sector",k:"s",l:1},{h:"Last",k:"px",f:v=>num(v,2)},{h:"Day",k:"c",f:v=>pct(v),c:cls},{h:"1M",k:"m1",f:v=>pct(v,1),c:cls},{h:"3M",k:"m3",f:v=>pct(v,1),c:cls},{h:"1Y",k:"y1",f:v=>pct(v,1),c:cls},{h:"From high",k:"hi",f:v=>pct(v,1),c:cls},{h:"Mkt cap",k:"mc",f:usd}],{max:501})+"</div>";
+  h+="<div class='note'>S&P 500 members, largest first. Full picture on the <a href='/universe-heatmap.html'>heat map</a>.</div>";
+  return h;
+}
+function vShort(){
+  const s=D.sm;if(!s)return "<div class='note'>Smart money footprints did not load.</div>";
+  const c=s.columns;let rows=s.rows.map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);return o}).map(r=>{if(r.spf!=null&&(r.spf<0||r.spf>100))r.spf=null;return r}).filter(r=>r.spf!=null||r.dtc!=null);
+  const spx=new Set(((D.mm&&D.mm.tiles)||[]).map(t=>t.t));
+  let wsum=0,a=0,b=0,f=0,bw=0,fw=0;rows.forEach(r=>{if(spx.has(r.t)&&r.mcap){wsum+=r.mcap;if(r.spf!=null)a+=r.mcap*r.spf;if(r.dtc!=null){b+=r.mcap*r.dtc;bw+=r.mcap}if(r.fee!=null){f+=r.mcap*r.fee;fw+=r.mcap}}});
+  const sp=wsum?{_sp:1,t:"S&P 500",n:"Members, weighted by market value",sec:"Index",mcap:wsum,spf:a/wsum,dtc:bw?b/bw:null,fee:fw?f/fw:null}:null;
+  const v=st.si;
+  if(v==="cap")rows.sort((x,y)=>(y.mcap||0)-(x.mcap||0));
+  else{const big=rows.filter(r=>(r.mcap||0)>=1e9);rows=big.sort((x,y)=>(y[v]||0)-(x[v]||0))}
+  if(sp)rows.unshift(sp);
+  let h=chips("si",["cap","spf","dtc","fee"],v,x=>({cap:"Largest first",spf:"Most shorted",dtc:"Most days to cover",fee:"Highest borrow fee"})[x]);
+  h+="<div class='card'><div class='note'>Short interest is published twice a month; the borrow fee is today's cost to borrow the shares. The three rankings only list companies worth $1B or more. Data as of "+esc(s.as_of)+".</div>"+tbl(rows,[{h:"Ticker",k:"t",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Name",k:"n",l:1,f:v=>esc(String(v||"").slice(0,30))},{h:"Sector",k:"sec",l:1},{h:"Short % float",k:"spf",f:v=>v==null?"—":(+v).toFixed(2)+"%"},{h:"Days to cover",k:"dtc",f:v=>num(v,1)},{h:"Borrow fee",k:"fee",f:v=>v==null?"—":(+v).toFixed(2)+"%"},{h:"Smart money",k:"verdict",l:1,c:(x)=>/BUY/.test(x||"")?"pos":(/SELL/.test(x||"")?"neg":"")},{h:"Mkt cap",k:"mcap",f:usd}],{max:200})+"</div>";
+  h+="<div class='note'>More on the <a href='/borrow-cost.html'>borrow cost</a> and <a href='/squeeze.html'>squeeze</a> desks.</div>";
+  return h;
+}
+function ct(s){if(!s)return"";const d=new Date(String(s).replace(" ","T")+"Z");if(isNaN(d))return esc(s);d.setUTCHours(d.getUTCHours()-1);return d.toLocaleString("en-US",{timeZone:"UTC",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function vNews(){
+  const n=D.news;if(!n)return "<div class='note'>Finviz news did not load.</div>";
+  let items=(n.news||[]).map(x=>Object.assign({kind:"News"},x)).concat((n.blogs||[]).map(x=>Object.assign({kind:"Blog"},x)));
+  items.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const top=(n.top_tickers||[]).slice(0,14).map(x=>x.ticker);
+  if(st.nt)items=items.filter(x=>String(x.ticker||"").split(",").includes(st.nt));
+  let h=chips("nt",[""].concat(top),st.nt,v=>v||"All");
+  h+="<div class='card'>"+tbl(items,[{h:"Time (CT)",k:"date",l:1,f:ct},{h:"Ticker",k:"ticker",l:1,f:v=>"<b>"+esc(String(v||"").replace(/,/g,", "))+"</b>"},{h:"Headline",k:"title",l:1,f:(v,r)=>/^https:\/\//.test(r.url||"")?"<a href='"+esc(r.url)+"' target='_blank' rel='noopener noreferrer'>"+esc(v)+"</a>":esc(v)},{h:"Source",k:"source",l:1}],{max:200})+"</div>";
+  h+="<div class='note'>Finviz stamps New York time; shown here in Chicago time. Headlines, newest first. More on the <a href='/news.html'>news</a> desk.</div>";
+  return h;
+}
+function vOpt(){
+  const g=D.dg;if(!g)return "<div class='note'>Dealer gamma did not load.</div>";
+  const U=g.underlyings||[];const pick=U[st.dg]||U[0];
+  let h="<div class='card'><div class='say'><b>"+esc(pick.name)+"</b>: "+esc(pick.says||"")+"</div><div class='note'>Click a row to read it. Chains from "+esc((g.sources||{}).chains||"")+". As of "+esc(g.as_of)+".</div>";
+  h+=tbl(U,[{h:"Market",k:"name",l:1,f:v=>"<b>"+esc(v)+"</b>"},{h:"Spot",k:"spot",f:v=>num(v,2)},{h:"Dealers",v:r=>r.gex&&r.gex.regime,l:1,c:v=>v==="POSITIVE"?"pos":(v==="NEGATIVE"?"neg":""),f:v=>v==="POSITIVE"?"long gamma":(v==="NEGATIVE"?"short gamma":esc(v||"—"))},{h:"Net gamma $/1%",v:r=>r.gex&&r.gex.net,f:usd,c:cls},{h:"Flip",v:r=>r.gex&&r.gex.flip,f:(v,r)=>v==null?"—":num(v,2)+" <span style='color:var(--dim)'>"+pct((v/r.spot-1)*100,1)+"</span>"},{h:"Call wall",v:r=>r.gex&&r.gex.call_wall,f:v=>num(v,2)},{h:"Put wall",v:r=>r.gex&&r.gex.put_wall,f:v=>num(v,2)},{h:"Day move",v:r=>r.move_day&&r.spot?100*r.move_day/r.spot:null,f:v=>v==null?"—":"±"+(+v).toFixed(2)+"%"},{h:"Put/call OI",k:"pc_oi",f:v=>num(v,2)},{h:"IV − RV",k:"vrp",f:v=>v==null?"—":(+v>0?"+":"")+(+v).toFixed(1),c:v=>v==null?"":(+v<0?"neg":"pos")}],{max:60,click:1,pick:st.dg})+"</div>";
+  h+="<div class='note'>Short gamma means dealers sell into falls and buy into rises, which makes moves bigger. IV − RV below zero means options are priced for less movement than the market has shown lately. Full desk: <a href='/dealer-gamma.html'>dealer gamma and volatility surface</a>.</div>";
+  return h;
+}
+const VIEW={"ETF flows":vFlows,"ETF holdings":vHold,"ETF profiles":vProf,"Snapshot":vSnap,"Short interest":vShort,"News":vNews,"Options":vOpt};
+function loadHold(){const t=st.hold;D.hold=undefined;fetch(S3+"/data/etf-universe/f/"+encodeURIComponent(t)+".json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{if(st.hold===t){D.hold=j;draw()}})}
+function draw(){
+  document.getElementById("view").innerHTML=VIEW[st.tab]();meta();
+  const v=document.getElementById("view");
+  v.querySelectorAll("[data-win]").forEach(b=>b.onclick=()=>{st.win=b.dataset.win;draw()});
+  v.querySelectorAll("[data-hold]").forEach(b=>b.onclick=()=>{st.hold=b.dataset.hold;loadHold();draw()});
+  v.querySelectorAll("[data-cls]").forEach(b=>b.onclick=()=>{st.cls=b.dataset.cls;draw()});
+  v.querySelectorAll("[data-si]").forEach(b=>b.onclick=()=>{st.si=b.dataset.si;draw()});
+  v.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{st.nt=b.dataset.nt;draw()});
+  if(st.tab==="Options")v.querySelectorAll("tr[data-i]").forEach(r=>r.onclick=()=>{st.dg=+r.dataset.i;draw()});
+  const hq=document.getElementById("holdq");if(hq)hq.onkeydown=e=>{if(e.key==="Enter"){const t=hq.value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"");if(t){st.hold=t;loadHold();draw()}}};
+  const pq=document.getElementById("profq");if(pq){pq.oninput=()=>{st.q=pq.value;clearTimeout(pq._t);pq._t=setTimeout(()=>{draw();const n=document.getElementById("profq");n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)}}
 }
 function render(){
-  const names=["ETF flows","ETF holdings","ETF profiles","Snapshot","Short interest","News","Options"];
-  document.getElementById("tabs").innerHTML=names.map(n=>"<button class='"+(n===tab?"on":"")+"' data-t='"+n+"'>"+n+"</button>").join("");
-  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
-  let html="";
-  if(tab==="ETF flows"){
-    html+="<div class='card'>"+tbl(flatProd(D.flows),[
-      {h:"ETF",k:"etf",l:1},{h:"Date",k:"effective_date",l:1},{h:"Flow $",k:"fund_flow",fmt:v=>v==null?"—":Number(v).toLocaleString()},
-      {h:"NAV",k:"nav"},{h:"Shares",k:"shares_outstanding",fmt:v=>v==null?"—":Number(v).toLocaleString()}
-    ])+"</div>";
-  } else if(tab==="ETF holdings"){
-    html+="<div class='card'>"+tbl(flatProd(D.cons),[
-      {h:"ETF",k:"etf",l:1},{h:"Holding",k:"constituent_ticker",l:1},{h:"Name",k:"constituent_name",l:1},
-      {h:"Weight",k:"weight"},{h:"MV",k:"market_value"},{h:"Rank",k:"constituent_rank"}
-    ])+"</div>";
-  } else if(tab==="ETF profiles"){
-    html+="<div class='card'>"+tbl(flatProd(D.prof),[
-      {h:"ETF",k:"composite_ticker",l:1},{h:"AUM",k:"aum"},{h:"Asset",k:"asset_class",l:1},
-      {h:"Category",k:"category",l:1},{h:"Issuer",k:"issuer",l:1}
-    ])+"</div>";
-  } else if(tab==="Snapshot"){
-    html+="<div class='card'>"+tbl((D.snap&&D.snap.tickers)||[],[
-      {h:"Ticker",k:"ticker",l:1},{h:"Last",k:"day_c"},{h:"Chg %",k:"todaysChangePerc",fmt:pct,cls:cls},{h:"Vol",k:"day_v"}
-    ])+"</div>";
-  } else if(tab==="Short interest"){
-    const rows=(D.si&&(D.si.rows||D.si.results||D.si.items))||[];
-    const cols=rows[0]?Object.keys(rows[0]).slice(0,7).map((k,i)=>({h:k,k:k,l:i===0})):[{h:"—",k:"x"}];
-    html+="<div class='card'>"+tbl(rows,cols)+"</div>";
-  } else if(tab==="News"){
-    const out=[]; const t=D.news&&D.news.tickers||{};
-    Object.keys(t).forEach(sym=>(t[sym].items||[]).forEach(it=>out.push({ticker:sym,title:it.title,publisher:it.publisher,published_utc:it.published_utc})));
-    html+="<div class='card'>"+tbl(out,[{h:"Ticker",k:"ticker",l:1},{h:"Title",k:"title",l:1},{h:"Pub",k:"publisher",l:1},{h:"UTC",k:"published_utc",l:1}])+"</div>";
-  } else {
-    const rows=(D.opt&&(D.opt.contracts||D.opt.results||D.opt.items))||[];
-    const cols=rows[0]?Object.keys(rows[0]).slice(0,7).map((k,i)=>({h:k,k:k,l:!i})):[{h:"—",k:"x"}];
-    html+="<div class='card'>"+tbl(rows,cols)+"</div>";
-  }
-  document.getElementById("view").innerHTML=html;
+  const names=Object.keys(TABS);
+  document.getElementById("tabs").innerHTML=names.map(n=>"<button class='"+(n===st.tab?"on":"")+"' data-t='"+n+"'>"+n+"</button>").join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{st.tab=b.dataset.t;history.replaceState(null,"","#"+encodeURIComponent(st.tab));render()});
+  document.getElementById("view").innerHTML="<div class='note'>Loading…</div>";
+  if(st.tab==="ETF holdings"&&D.hold===undefined&&!P.hold){P.hold=1;loadHold()}
+  const t=st.tab;Promise.all(TABS[t].map(load)).then(()=>{if(st.tab===t)draw()});
 }
-Promise.all(FEEDS.map(p=>load(p[1]).then(j=>(D[p[0]]=j)))).then(()=>{
-  const e=D.etf||{};
-  document.getElementById("meta").innerHTML="<b>"+(e.status||"")+"</b> flows "+((e.n_ok||{}).flows||0)+" · cons "+((e.n_ok||{}).constituents||0)+" · prof "+((e.n_ok||{}).profiles||0);
-  render();
-});
+(function(){const h=decodeURIComponent(location.hash.slice(1));if(TABS[h])st.tab=h;render()})();
 </script>
 <script src="/jh-engine-pages.js?v=20261211a" defer></script>
 </body>
