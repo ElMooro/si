@@ -24,7 +24,7 @@ and the inputs cache data/systematic-flows/_cache.json.gz. Logs one graded signa
 a maximum long with selling triggers close. Asks no paid provider and no AI.
 """
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import csv
 import gzip
 import io
@@ -42,7 +42,7 @@ from botocore.config import Config
 import sf_build as B
 
 ENGINE = "justhodl-systematic-flows"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/systematic-flows.json"
 HISTORY = "data/systematic-flows/history.json"
@@ -68,10 +68,10 @@ FUND_NAMES = {"DBMF": "iMGP DBi Managed Futures ETF (copies the trend-following 
 COMMODITY_INDEX = ("^SPGSCI", "GSG")
 CBOE_URL = "https://cdn.cboe.com/api/global/delayed_quotes/options/{symbol}.json"
 CHAINS = {"SPX": "_SPX", "SPY": "SPY", "QQQ": "QQQ", "IWM": "IWM"}
-# Fed Z.1 (millions of dollars, quarterly): defined-benefit pension plans, private and state and local, first that answers
-PENSION_TOTAL = [("private_db", ("BOGZ1FL574090005Q",)), ("state_local_db", ("BOGZ1FL224090005Q",))]
-PENSION_EQUITY = [("private_db", ("BOGZ1LM573064105Q", "BOGZ1FL573064105Q")),
-                  ("state_local_db", ("BOGZ1LM223064105Q", "BOGZ1FL223064105Q"))]
+# Fed Z.1: defined-benefit plan assets (private + state and local), and the stock share of all pension funds'
+# holdings (corporate equities over total assets; the Fed does not split stocks out for DB plans alone).
+PENSION_DB = [("private DB", "BOGZ1FL574090045Q"), ("state and local DB", "BOGZ1FL224090045Q")]
+PENSION_SHARE = ("BOGZ1LM593064105Q", "BOGZ1FL594090005Q")
 PENSION_FALLBACK = {"assets_bn": 9000.0, "eq_share": 0.45}
 
 _S3 = None
@@ -274,7 +274,7 @@ def read_inputs(cache, log):
     for name, sym in FUNDS.items():
         jobs["fund:" + name] = ("yahoo", sym)
     jobs["cmdx"] = ("yahoo_any", COMMODITY_INDEX)
-    for _, ids in PENSION_TOTAL + PENSION_EQUITY:
+    for ids in [(sid,) for _, sid in PENSION_DB] + [PENSION_SHARE]:
         for sid in ids:
             jobs["z1:" + sid] = ("fred", sid)
 
@@ -327,27 +327,113 @@ def read_inputs(cache, log):
     return got, how
 
 
-def read_chains(log):
-    """{underlying: [(expiry, 'C'|'P', open interest, delta)]}, {underlying: spot}."""
-    chains, spots = {}, {}
+GV_BANK = "gamma-vol-bank/chains/"           # the dealer gamma engine's private chain bank (same bucket, read only)
+YAHOO_SYM = {"SPX": "^SPX", "SPY": "SPY", "QQQ": "QQQ", "IWM": "IWM"}
+
+
+def _cboe_chain(sym, pat):
+    j = json.loads(_http(CBOE_URL.format(symbol=sym), timeout=60, ua="JustHodl.ai research"))
+    data = j.get("data") or {}
+    rows = []
+    for o in data.get("options") or []:
+        m = pat.match(o.get("option") or "")
+        if not m:
+            continue
+        ymd = m.group(2)
+        exp = "20%s-%s-%s" % (ymd[:2], ymd[2:4], ymd[4:])
+        oi = o.get("open_interest") or 0
+        if oi:
+            rows.append((exp, m.group(3), float(oi), o.get("delta")))
+    return rows, data.get("current_price") or data.get("close")
+
+
+def _bank_chain(und, today):
+    """Newest chain the dealer gamma engine banked in the last 5 days."""
+    for back in range(0, 6):
+        day = (today - timedelta(days=back)).isoformat()
+        try:
+            raw = s3().get_object(Bucket=S3_BUCKET, Key=GV_BANK + "%s/%s.json.gz" % (day, und))["Body"].read()
+            d = json.loads(gzip.decompress(raw))
+        except Exception:  # noqa: BLE001
+            continue
+        spot = d.get("spot")
+        rows = B.chain_rows(d.get("expiries"), spot, today)
+        if rows and spot:
+            return rows, float(spot), day
+    return [], None, None
+
+
+class _Yahoo:
+    """Cookie + crumb session for Yahoo's option chains (the same free route the dealer gamma engine uses)."""
+
+    def __init__(self):
+        import http.cookiejar
+        self.jar = http.cookiejar.CookieJar()
+        self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+        self.crumb = None
+
+    def _get(self, u, timeout=30):
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                                                 "(KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Accept": "*/*"})
+        with self.op.open(req, timeout=timeout) as r:
+            return r.read()
+
+    def start(self):
+        for u in ("https://fc.yahoo.com/", "https://finance.yahoo.com/"):
+            try:
+                self._get(u, 20)
+            except Exception:  # noqa: BLE001
+                pass
+            if any(True for _ in self.jar):
+                break
+        for host in ("query2", "query1"):
+            try:
+                c = self._get("https://%s.finance.yahoo.com/v1/test/getcrumb" % host, 20).decode().strip()
+                if c and len(c) < 40 and "<" not in c:
+                    self.crumb = c
+                    return True
+            except Exception:  # noqa: BLE001
+                continue
+        return False
+
+    def chain(self, sym, today, horizon_days=100):
+        base = "https://query2.finance.yahoo.com/v7/finance/options/%s?crumb=%s" % (
+            urllib.parse.quote(sym), urllib.parse.quote(self.crumb or ""))
+        res = ((json.loads(self._get(base)).get("optionChain") or {}).get("result") or [None])[0] or {}
+        spot = (res.get("quote") or {}).get("regularMarketPrice")
+        end = time.time() + horizon_days * 86400
+        # Fridays only (weekly, monthly and quarterly expiries carry the open interest; SPX lists one every day)
+        exps = [int(e) for e in res.get("expirationDates") or []
+                if int(e) <= end and datetime.fromtimestamp(int(e), tz=timezone.utc).weekday() == 4]
+        got = {int(b.get("expirationDate")): b for b in res.get("options") or []}
+        expiries = []
+        for e in exps:
+            blk = got.get(e)
+            if blk is None:
+                time.sleep(0.1)
+                rr = ((json.loads(self._get(base + "&date=%d" % e)).get("optionChain") or {}).get("result") or [None])[0] or {}
+                blk = (rr.get("options") or [None])[0] or {}
+            rows = [{"K": o.get("strike"), "call": kind == "C", "oi": o.get("openInterest") or 0,
+                     "yiv": o.get("impliedVolatility") or 0}
+                    for kind, key in (("C", "calls"), ("P", "puts")) for o in blk.get(key) or [] if o.get("strike")]
+            if rows:
+                expiries.append((e, rows))
+        return B.chain_rows(expiries, spot, today), spot
+
+
+def read_chains(log, today=None):
+    """{underlying: [(expiry, 'C'|'P', open interest, delta)]}, {underlying: spot}, {underlying: source}.
+    Cboe's delayed chains first; when Cboe turns the request away, the dealer gamma engine's banked chain;
+    then Yahoo's chain."""
+    today = today or datetime.now(timezone.utc).date()
+    chains, spots, srcs = {}, {}, {}
     pat = re.compile(r"^([A-Z]+)(\d{6})([CP])")
 
     def one(item):
         und, sym = item
         try:
-            j = json.loads(_http(CBOE_URL.format(symbol=sym), timeout=60, ua="JustHodl.ai research"))
-            data = j.get("data") or {}
-            rows = []
-            for o in data.get("options") or []:
-                m = pat.match(o.get("option") or "")
-                if not m:
-                    continue
-                ymd = m.group(2)
-                exp = "20%s-%s-%s" % (ymd[:2], ymd[2:4], ymd[4:])
-                oi = o.get("open_interest") or 0
-                if oi:
-                    rows.append((exp, m.group(3), float(oi), o.get("delta")))
-            return und, rows, data.get("current_price") or data.get("close"), None
+            rows, spot = _cboe_chain(sym, pat)
+            return und, rows, spot, None
         except Exception as e:  # noqa: BLE001
             return und, [], None, str(e)[:80]
 
@@ -356,8 +442,27 @@ def read_chains(log):
             if err:
                 log("[cboe] %s: %s" % (und, err))
             if rows and spot:
-                chains[und], spots[und] = rows, float(spot)
-    return chains, spots
+                chains[und], spots[und], srcs[und] = rows, float(spot), "Cboe delayed quotes"
+    for und in CHAINS:
+        if und in chains:
+            continue
+        rows, spot, day = _bank_chain(und, today)
+        if rows:
+            chains[und], spots[und], srcs[und] = rows, spot, "dealer gamma engine's chain of %s (Yahoo)" % day
+    left = [u for u in CHAINS if u not in chains]
+    if left:
+        y = _Yahoo()
+        if y.start():
+            for und in left:
+                try:
+                    rows, spot = y.chain(YAHOO_SYM[und], today)
+                    if rows and spot:
+                        chains[und], spots[und], srcs[und] = rows, float(spot), "Yahoo option chain"
+                except Exception as e:  # noqa: BLE001
+                    log("[yahoo] %s: %s" % (und, str(e)[:80]))
+        else:
+            log("[yahoo] no session")
+    return chains, spots, srcs
 
 
 def read_cot():
@@ -397,19 +502,20 @@ def read_buyback_companies():
 
 
 def pension_inputs(got):
-    """Assets and stock share of US defined-benefit pension plans from Fed Z.1; a stated fallback when it cannot be read."""
-    tot, eq, used = 0.0, 0.0, []
-    last = None
-    for (name, tids), (_, eids) in zip(PENSION_TOTAL, PENSION_EQUITY):
-        t = next((got["z1:" + s] for s in tids if got.get("z1:" + s)), None)
-        e = next((got["z1:" + s] for s in eids if got.get("z1:" + s)), None)
-        if t and e:
+    """Assets of US defined-benefit pension plans and their stock share from Fed Z.1; a stated fallback when it
+    cannot be read."""
+    tot, used, last = 0.0, [], None
+    for name, sid in PENSION_DB:
+        t = got.get("z1:" + sid)
+        if t:
             tot += t[-1][1] / 1000.0
-            eq += e[-1][1] / 1000.0
             used.append(name)
             last = max(last or "", t[-1][0])
-    if tot > 1000 and 0.15 < eq / tot < 0.85:
-        return tot, eq / tot, {"source": "Fed Z.1 (%s)" % ", ".join(used), "as_of": last, "assumed": False}
+    eq, al = got.get("z1:" + PENSION_SHARE[0]), got.get("z1:" + PENSION_SHARE[1])
+    share = (eq[-1][1] / al[-1][1]) if eq and al and al[-1][1] else None
+    if len(used) == len(PENSION_DB) and share and 0.15 < share < 0.85:
+        return tot, share, {"source": "Fed Z.1 (%s plan assets; stock share of all pension funds)" % " + ".join(used),
+                            "as_of": last, "assumed": False}
     return PENSION_FALLBACK["assets_bn"], PENSION_FALLBACK["eq_share"], {
         "source": "assumed (Fed Z.1 could not be read this run)", "as_of": None, "assumed": True}
 
@@ -446,7 +552,7 @@ def build(log=print, today=None):
         fi = ex.submit(read_inputs, cache, log)
         fc = ex.submit(read_chains, log)
         got, how = fi.result()
-        chains, spots = fc.result()
+        chains, spots, osrc = fc.result()
     cot, cot_date = read_cot()
     prices, px_how = assemble_prices(got)
     if "SPX" not in prices or len(prices["SPX"]) < 2000:
@@ -512,12 +618,12 @@ def build(log=print, today=None):
         "fund_names": FUND_NAMES,
         "cot_report": cot_date,
         "sources": {"prices": px_how, "inputs": how,
-                    "options": {u: {"contracts": len(chains[u]), "spot": spots.get(u)} for u in chains}},
+                    "options": {u: {"contracts": len(chains[u]), "spot": spots.get(u), "source": osrc.get(u)} for u in chains}},
         "method": {
             "cta": "Each market's position is the average of four trend signals (one, three, six and twelve months): the move over the window divided by its expected size (daily volatility times the square root of the days), capped at two, so +100%% = fully long. Dollars = an assumed $%.0fbn of trend-following money run at %.0f%% volatility, split 30%% stocks, 30%% bonds, 20%% currencies, 20%% commodities and sized by each market's own volatility. Trigger levels are the prices where the position changes sign tomorrow; the flow table re-runs the model at today's price moved by each step." % (B.CTA_AUM_BN, 100 * B.CTA_TARGET_VOL),
             "vol_control": "A volatility-control fund holds stocks equal to %.0f%% divided by the larger of one- and three-month realized S&P 500 volatility, at most %.0f%%. Dollars at an assumed $%.0fbn." % (100 * B.VC_TARGET_VOL, 100 * B.VC_CAP, B.VC_CAPITAL_BN),
             "risk_parity": "Three assets (S&P 500, 10-year Treasuries, a broad commodity index) each sized by the inverse of its three-month volatility, then the whole mix levered to %.0f%% volatility, at most %.0fx. Dollars at an assumed $%.0fbn. Checked against RPAR and ALLW." % (100 * B.RP_TARGET_VOL, B.RP_MAX_LEV, B.RP_CAPITAL_BN),
-            "calendar": "Options expiry = open interest at today's prices for the S&P 500 index, SPY, QQQ and IWM (Cboe). Index changes = scheduled dates by each index family's rule and the ETF money tracking it. Pension rebalancing = the stock share a fixed-mix fund would sell or buy back after stocks beat or lag Treasuries since the last month- or quarter-end (an upper bound). Buyback blackout = 35 days before each S&P 500 company's report to 2 days after (the usual rule; each company's own window is not public).",
+            "calendar": "Options expiry = open interest at today's prices for the S&P 500 index, SPY, QQQ and IWM (Cboe's delayed chains, or Yahoo's chain when Cboe can't be reached). Index changes = scheduled dates by each index family's rule and the ETF money tracking it. Pension rebalancing = the stock share a fixed-mix fund would sell or buy back after stocks beat or lag Treasuries since the last month- or quarter-end (an upper bound). Buyback blackout = 35 days before each S&P 500 company's report to 2 days after (the usual rule; each company's own window is not public).",
             "note": "These are model estimates of what rule-based funds hold and must trade, not reported positions."},
         "run_seconds": None,
     }

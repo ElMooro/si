@@ -22,7 +22,7 @@
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var KIND_COL = { opex: "#a78bfa", index: "#38bdf8", pension: "#F0B429", buyback: "#f472b6" };
   var KIND_SAY = { opex: "Options expiry", index: "Index change", pension: "Pension rebalance", buyback: "Buybacks" };
-  var UND_SAY = { _SPX: "S&P 500 index (SPX)", SPY: "SPY", QQQ: "QQQ", IWM: "IWM" };
+  var UND_SAY = { SPX: "S&P 500 index (SPX)", _SPX: "S&P 500 index (SPX)", SPY: "SPY", QQQ: "QQQ", IWM: "IWM" };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function isNum(v) { return typeof v === "number" && isFinite(v); }
@@ -75,7 +75,7 @@
       "Stocks " + num((rp.exposure_pct || {}).stocks, 0) + "%, Treasuries " + num((rp.exposure_pct || {}).bonds, 0) + "%, commodities " + num((rp.exposure_pct || {}).commodities, 0) + "% of capital. Stocks and bonds move together at " + num(rp.stock_bond_corr, 2) + "."));
     t.push(tile("Buyback blackout now · estimate", num(L.buyback_blackout_pct, 0) + "%", L.buyback_blackout_pct >= 50 ? "down" : "",
       "Share of S&amp;P 500 buyback dollars out of the market today; about " + bn((bb.now || {}).bn_per_day, 1) + " a day still buying."));
-    if (ne) t.push(tile("Next flow event", esc(ne.date), "", "<b>" + esc(ne.title) + "</b>" + (isNum(ne.size_bn) ? ", " + (ne.kind === "pension" ? sbn(ne.size_bn, 0) : bn(ne.size_bn, 0)) + (ne.est ? " (estimate)" : "") : "") + "."));
+    if (ne) t.push(tile("Next flow event", esc(ne.date), "", "<b>" + esc(ne.title) + "</b>" + (isNum(ne.size_bn) ? ", " + (ne.aum ? "index funds tracking " : "") + (ne.kind === "pension" ? sbn(ne.size_bn, 0) : bn(ne.size_bn, 0)) + (ne.est ? " (estimate)" : "") : "") + "."));
     return t.join("");
   }
 
@@ -260,11 +260,11 @@
   function eventsHtml(D, kind) {
     var E = ((D.calendar || {}).events || []).filter(function (e) { return kind === "all" || e.kind === kind; });
     if (!E.length) return "<p class='ct-fine'>Nothing scheduled in this group.</p>";
-    var mx = 0; E.forEach(function (e) { if (isNum(e.size_bn) && e.kind !== "buyback") mx = Math.max(mx, Math.abs(e.size_bn)); });
+    var mx = 0; E.forEach(function (e) { if (isNum(e.size_bn) && e.kind !== "buyback" && !e.aum) mx = Math.max(mx, Math.abs(e.size_bn)); });
     return "<table class='ct-t'><thead><tr><th class='l'>Date</th><th class='l'>What</th><th class='l'>Kind</th><th>Size</th><th class='l'></th><th class='l'>How it is sized</th></tr></thead><tbody>" +
       E.map(function (e) {
-        var w = isNum(e.size_bn) && mx && e.kind !== "buyback" ? Math.abs(e.size_bn) / mx * 100 : 0;
-        var size = !isNum(e.size_bn) ? "–" : e.kind === "pension" ? sbn(e.size_bn, 0) : e.kind === "buyback" ? bn(e.size_bn, 1) + "/day" : bn(e.size_bn, 0);
+        var w = isNum(e.size_bn) && mx && e.kind !== "buyback" && !e.aum ? Math.min(Math.abs(e.size_bn) / mx * 100, 100) : 0;
+        var size = !isNum(e.size_bn) ? "–" : e.aum ? "<span class='dim'>tracking " + bn(e.size_bn, 0) + "</span>" : e.kind === "pension" ? sbn(e.size_bn, 0) : e.kind === "buyback" ? bn(e.size_bn, 1) + "/day" : bn(e.size_bn, 0);
         return "<tr><td class='l'><b>" + esc(e.date) + "</b></td><td class='l'>" + esc(e.title) + "</td><td class='l'><span class='sf-kind' style='border-color:" + (KIND_COL[e.kind] || "#555") + ";color:" + (KIND_COL[e.kind] || "#aaa") + "'>" + esc(KIND_SAY[e.kind] || e.kind) + "</span></td>" +
           "<td class='" + (e.kind === "pension" ? tone(e.size_bn) : "") + "'>" + size + (e.est ? " <span class='dim'>est.</span>" : "") + "</td><td class='l'><span class='sf-ebar'><i style='width:" + w.toFixed(1) + "%;background:" + (KIND_COL[e.kind] || "#666") + "'></i></span></td>" +
           "<td class='l dim sf-note'>" + esc(e.note || "") + (isNum(e.delta_bn) ? " · delta-weighted " + bn(e.delta_bn, 0) : "") + "</td></tr>";
@@ -279,8 +279,15 @@
       }).join("") + "</tbody></table><p class='ct-fine'>" + esc(b.companies) + " S&amp;P 500 companies, " + bn(b.total_bn, 0) + " of buybacks over the last 12 months (through " + esc((D.calendar || {}).buyback_through || "–") +
       "). A date marked guess is the last report plus 91 days because the company has not set one. Blackout is the usual " + esc((b.rule || {}).before_days) + " days before to " + esc((b.rule || {}).after_days) + " days after a report; each company's own window is not public.</p>";
   }
+  function srcSay(D) {
+    var S = ((D.sources || {}).options) || {}, seen = {};
+    Object.keys(S).forEach(function (u) { if (S[u] && S[u].source) seen[S[u].source] = 1; });
+    var k = Object.keys(seen);
+    return k.length ? "(" + k.join("; ") + ")" : "(Cboe, 15 minutes delayed)";
+  }
+
   function optionsHtml(D) {
-    var O = (D.calendar || {}).options || {}, und = ["_SPX", "SPY", "QQQ", "IWM"].filter(function (u) { return O[u]; });
+    var O = (D.calendar || {}).options || {}, und = ["SPX", "_SPX", "SPY", "QQQ", "IWM"].filter(function (u) { return O[u]; });
     if (!und.length) return "<p class='ct-fine'>Option chains not available today.</p>";
     var dates = {};
     und.forEach(function (u) { Object.keys(O[u]).forEach(function (d) { dates[d] = 1; }); });
@@ -293,7 +300,7 @@
         var c = und.reduce(function (s, u) { return s + (((O[u] || {})[d] || {}).calls_bn || 0); }, 0), p = und.reduce(function (s, u) { return s + (((O[u] || {})[d] || {}).puts_bn || 0); }, 0);
         return "<tr><td class='l'><b>" + esc(d) + "</b></td>" + und.map(function (u) { var x = (O[u] || {})[d]; return "<td>" + (x ? bn(x.total_bn, 0) : "–") + "</td>"; }).join("") +
           "<td><b>" + bn(tot[d], 0) + "</b></td><td class='l'><span class='sf-ebar'><i style='width:" + (tot[d] / mx * 100).toFixed(1) + "%;background:#a78bfa'></i></span></td><td class='dim'>" + bn(c, 0) + " / " + bn(p, 0) + "</td></tr>";
-      }).join("") + "</tbody></table><p class='ct-fine'>Open interest times 100 times today's price (Cboe, 15 minutes delayed). Expiries under 4% of the biggest are left out.</p>";
+      }).join("") + "</tbody></table><p class='ct-fine'>Open interest times 100 times today's price " + esc(srcSay(D)) + ". Expiries under 4% of the biggest are left out.</p>";
   }
   function indexFundsHtml(D) {
     var I = (D.calendar || {}).index_funds || {}, order = ["sp500", "ndx", "russell", "msci"];
@@ -302,6 +309,12 @@
       return "<div class='sf-tile'><div class='sf-lbl'>ETF money tracking " + esc(x.label) + "</div><div class='sf-tv'>" + bn(x.aum_bn, 0) + "</div><div class='sf-ts'>" + esc(x.funds) + " funds. Largest: " + (x.top || []).map(function (f) { return esc(f.t) + " " + bn(f.aum_bn, 0); }).join(", ") + ".</div></div>";
     }).join("") + "</div>";
   }
+  function penSrc(x) {
+    if (!x) return "Fed financial accounts";
+    if (typeof x !== "object") return String(x);
+    return (x.source || "") + (x.as_of ? ", " + x.as_of : "") + (x.assumed ? ", assumed" : "");
+  }
+
   function pensionTiles(D) {
     var p = (D.calendar || {}).pension;
     if (!p) return "";
@@ -311,7 +324,7 @@
       return "<div class='sf-tile'><div class='sf-lbl'>Coming " + esc(c.kind) + "-end · " + esc(c.date) + " · estimate</div><div class='sf-tv " + tone(c.flow_bn) + "'>" + sbn(c.flow_bn, 0) + " <span style='font-size:12px'>of stocks</span></div><div class='sf-ts'>Stocks " + pc(c.stocks_pct) + " vs Treasuries " + pc(c.bonds_pct) + " since the last " + esc(c.kind) + "-end, through " + esc(c.through) + ".</div></div>";
     }
     return card(p.coming_quarter) + card(p.coming_month) +
-      "<div class='sf-tile'><div class='sf-lbl'>Money sized</div><div class='sf-tv'>" + bn(p.assets_bn / 1000, 1).replace("bn", "tn") + "</div><div class='sf-ts'>US private and state and local defined-benefit pension plans, " + num(p.eq_share_pct, 0) + "% in stocks (" + esc(a.pension_source || "Fed financial accounts") + ").</div></div>";
+      "<div class='sf-tile'><div class='sf-lbl'>Money sized</div><div class='sf-tv'>" + bn(p.assets_bn / 1000, 1).replace("bn", "tn") + "</div><div class='sf-ts'>US private and state and local defined-benefit pension plans, " + num(p.eq_share_pct, 0) + "% in stocks (" + esc(penSrc(a.pension_source)) + "). The sizes assume every plan goes all the way back to its mix; many rebalance only part of the gap, so read them as the most that could trade.</div></div>";
   }
 
   function methodHtml(D) {
@@ -320,10 +333,10 @@
     [["cta", "Trend funds (CTAs)"], ["vol_control", "Volatility control"], ["risk_parity", "Risk parity"], ["calendar", "Flow calendar"]].forEach(function (k) { if (m[k[0]]) out += "<li><b>" + k[1] + "</b>: " + esc(m[k[0]]) + "</li>"; });
     out += "<li><b>Read this as an estimate</b>: " + esc(m.note || "") + " The dollar sizes rest on assumed amounts of money (below); the direction and the trigger levels come from prices alone.</li></ul>";
     out += "<p class='ct-fine'><b>Assumptions</b>: trend money " + bn(a.cta_aum_bn, 0) + " at " + num(a.cta_target_vol_pct, 0) + "% volatility; volatility-control money " + bn(a.vc_capital_bn, 0) + " (target " + num(a.vc_target_vol_pct, 0) + "%, at most " + num(a.vc_cap_pct, 0) + "% in stocks); risk-parity money " + bn(a.rp_capital_bn, 0) +
-      " (target " + num(a.rp_target_vol_pct, 0) + "%, at most " + esc(a.rp_max_leverage) + "×); pensions " + bn(a.pension_assets_bn, 0) + ", " + num(a.pension_eq_share_pct, 0) + "% stocks" + (a.pension_source ? " (" + esc(typeof a.pension_source === "object" ? (a.pension_source.source || "") + (a.pension_source.as_of ? ", " + a.pension_source.as_of : "") + (a.pension_source.assumed ? ", assumed" : "") : a.pension_source) + ")" : "") + ".</p>";
+      " (target " + num(a.rp_target_vol_pct, 0) + "%, at most " + esc(a.rp_max_leverage) + "×); pensions " + bn(a.pension_assets_bn, 0) + ", " + num(a.pension_eq_share_pct, 0) + "% stocks" + (a.pension_source ? " (" + esc(penSrc(a.pension_source)) + ")" : "") + ".</p>";
     var P = src.prices || {};
     out += "<p class='ct-fine'><b>Sources</b> (free): " + Object.keys(P).map(function (k) { var p = P[k] || {}; return esc(marketName(D, k)) + " " + (typeof p === "object" ? "from " + esc(p.first || "–") + (p.src ? " (" + esc(p.src) + ")" : "") : esc(p)); }).join("; ") +
-      ". Hedge-fund positions: CFTC Commitments of Traders (report of " + esc(D.cot_report || "–") + "). Buybacks: company filings via the buyback desk; report dates: earnings calendars. Option open interest: Cboe. Pensions: Federal Reserve financial accounts (Z.1).</p>";
+      ". Hedge-fund positions: CFTC Commitments of Traders (report of " + esc(D.cot_report || "–") + "). Buybacks: company filings via the buyback desk; report dates: earnings calendars. Option open interest: Cboe's delayed chains, or Yahoo's chain when Cboe can't be reached. Pensions: Federal Reserve financial accounts (Z.1).</p>";
     return out;
   }
 

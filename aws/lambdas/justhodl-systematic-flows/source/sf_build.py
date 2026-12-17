@@ -7,7 +7,7 @@ out. The dollar amounts need an assumption about how much money follows each rul
 estimate and is labelled as one. The positions (as a share of the most a rule would hold) need no such assumption.
 """
 import math
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 LOOKBACKS = (21, 63, 126, 252)          # one, three, six and twelve months of trading days
 VOL_WIN = 63                             # three months of daily moves for each market's volatility
@@ -919,6 +919,46 @@ def flow_of(assets_bn, w, re_, rb):
     a2 = assets_bn * (w * (1 + re_) + (1 - w) * (1 + rb))
     w2 = w * (1 + re_) / (w * (1 + re_) + (1 - w) * (1 + rb))
     return -(w2 - w) * a2
+
+
+def bs_delta(S, K, T, iv, call, r=0.04):
+    """Black-Scholes delta (no dividend). None when the inputs can't give one."""
+    try:
+        if not (S and K and T and iv) or S <= 0 or K <= 0 or T <= 0 or iv <= 0:
+            return None
+        d1 = (math.log(S / K) + (r + 0.5 * iv * iv) * T) / (iv * math.sqrt(T))
+        n = 0.5 * (1 + math.erf(d1 / math.sqrt(2)))
+        return round(n if call else n - 1, 4)
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return None
+
+
+def expiry_iso(e):
+    """An expiry as ISO date from an epoch (seconds) or an ISO string."""
+    if isinstance(e, (int, float)):
+        return datetime.fromtimestamp(int(e), tz=timezone.utc).date().isoformat()
+    return str(e)[:10]
+
+
+def chain_rows(expiries, spot, today):
+    """[(expiry, [{K, call, oi, yiv}])] -> [(expiry iso, 'C'|'P', open interest, delta)]. Delta from each
+    contract's implied volatility; years to expiry counted to the expiry's close."""
+    out = []
+    for e, rows in expiries or []:
+        iso = expiry_iso(e)
+        try:
+            T = max((date.fromisoformat(iso) - today).days + 0.7, 0.3) / 365.0
+        except ValueError:
+            continue
+        for c in rows or []:
+            if isinstance(c, (list, tuple)):          # gamma-vol bank compact row [K, call, oi, bid, ask, yiv, mark]
+                c = {"K": c[0], "call": bool(c[1]), "oi": c[2], "yiv": c[5] if len(c) > 5 else 0}
+            oi = float(c.get("oi") or 0)
+            if oi <= 0:
+                continue
+            call = bool(c.get("call"))
+            out.append((iso, "C" if call else "P", oi, bs_delta(spot, float(c.get("K") or 0), T, float(c.get("yiv") or 0), call)))
+    return out
 
 
 def options_expiry(chains, spots, today, horizon_days=100):

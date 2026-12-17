@@ -4,7 +4,7 @@ import json
 import math
 import os
 import random
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("sf_build", os.path.join(HERE, "..", "source", "sf_build.py"))
@@ -154,6 +154,22 @@ def test_calendar():
     check(ev == sorted(ev, key=lambda x: (x["date"], -(abs(x.get("size_bn") or 0)))), "events sorted")
     check(any(x["kind"] == "pension" and x["est"] for x in ev), "pension event marked estimate")
     json.dumps(ev, allow_nan=False)
+
+
+def test_chain_rows():
+    today = date(2026, 12, 17)
+    check(abs(B.bs_delta(100, 100, 0.25, 0.2, True) - 0.5596) < 0.002, "at-the-money call delta")
+    check(B.bs_delta(100, 100, 0.25, 0.2, False) < 0, "put delta negative")
+    check(B.bs_delta(100, 100, 0.25, 0, True) is None, "no volatility -> no delta")
+    e = int(datetime(2026, 12, 18, tzinfo=timezone.utc).timestamp())
+    rows = B.chain_rows([(e, [[600.0, 1, 100000, 1, 1.1, 0.18, 0], [580.0, 0, 200000, 1, 1.1, 0.22, 0], [590.0, 0, 0, 1, 1.1, 0.2, 0]])],
+                        600.0, today)
+    check(len(rows) == 2 and rows[0][0] == "2026-12-18", "bank rows to (expiry, kind, oi, delta), zero oi dropped")
+    check(rows[0][1] == "C" and 0.4 < rows[0][3] < 0.6, "near-money call delta about a half")
+    rows2 = B.chain_rows([("2026-12-18", [{"K": 600.0, "call": False, "oi": 10, "yiv": 0.2}])], 600.0, today)
+    check(rows2[0][1] == "P" and rows2[0][3] < 0, "dict rows and ISO expiries")
+    oe = B.options_expiry({"SPX": rows}, {"SPX": 600.0}, today)
+    check(oe["SPX"]["2026-12-18"]["delta_bn"] > 0, "delta-weighted notional from computed deltas")
 
 
 def test_cftc_row():

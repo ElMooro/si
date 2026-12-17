@@ -72,7 +72,10 @@ test('the flow calendar lists dated events with dollar sizes, and every kind fil
   for (let i = 1; i < ev.length; i++) assert.ok(ev[i - 1].date <= ev[i].date, 'events in date order');
   for (const k of ['all', 'opex', 'index', 'pension', 'buyback']) clean(M.eventsHtml(DOC, k), 'events ' + k);
   clean(M.buybackTopHtml(DOC), 'buybacks');
-  clean(M.optionsHtml(DOC), 'options');
+  const o = clean(M.optionsHtml(DOC), 'options');
+  assert.ok(/S&amp;P 500 index \(SPX\)|S&P 500 index \(SPX\)/.test(o), 'the index chain (key SPX) shows');
+  assert.ok(/Yahoo option chain/.test(o), 'the chain source is named');
+  assert.ok(/tracking \$/.test(M.eventsHtml(DOC, 'index')), 'index changes show tracking money, not a flow size');
   clean(M.indexFundsHtml(DOC), 'index funds');
   clean(M.pensionTiles(DOC), 'pension');
   clean(M.methodHtml(DOC), 'method');

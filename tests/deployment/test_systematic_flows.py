@@ -30,7 +30,9 @@ def test_free_sources_only_and_starts_nothing():
     pure = text('aws', 'lambdas', 'justhodl-systematic-flows', 'source', 'sf_build.py')
     hosts = set(re.findall(r'https?://([^/"\'%]+)', src))
     assert hosts <= {'api.stlouisfed.org', 'fred.stlouisfed.org', 'query1.finance.yahoo.com', 'justhodl-data-proxy.raafouis.workers.dev',
-                     'data-api.ecb.europa.eu', 'cdn.cboe.com'}, hosts
+                     'data-api.ecb.europa.eu', 'cdn.cboe.com',
+                     # Yahoo's free option chains (cookie + crumb) when Cboe's delayed chains turn Lambda away
+                     'fc.yahoo.com', 'finance.yahoo.com', '%s.finance.yahoo.com', 'query2.finance.yahoo.com'}, hosts
     for word in ('urllib', 'boto3', 'os.environ', 'requests'):
         assert word not in pure, word
     for word in ('anthropic', 'openai', 'lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'wsts'):
