@@ -6392,6 +6392,20 @@
    "sha256": "8aeaafc0db1a1538c18aaa8565908771f57558933dbed038a490ec27f572a596",
    "status": "failure"
   },
+  "aws/ops/pending/ops_8961_systematic_flows_run_and_browser_proof.py": {
+   "commit": "d5f8ebe2bc5dbd2212de5cbb88d1ca86aefd00d5",
+   "recorded_at": "2026-12-17T06:31:12Z",
+   "run_id": "49987310792",
+   "sha256": "29717deced8c758ec89d13f20383b34bf16c26e57a02c241d9cc4de86dd2df3e",
+   "status": "failure"
+  },
+  "aws/ops/pending/ops_9500_portfolio_builder_first_run.py": {
+   "commit": "d5f8ebe2bc5dbd2212de5cbb88d1ca86aefd00d5",
+   "recorded_at": "2026-12-17T06:43:45Z",
+   "run_id": "49987310792",
+   "sha256": "4a42a7afcf13816b2d749bd7dd0912b018222e9a3f55400400e908dc610e5740",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
