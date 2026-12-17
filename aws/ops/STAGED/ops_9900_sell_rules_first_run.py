@@ -2,7 +2,8 @@
 """ops 9900 - first runs of justhodl-sell-rules 1.0.0 (Khalid, 2026-12-17 05:31 UTC: "And also we should add stratgies
 about when to sell not only when to buy").
 
-  1. waits for the deploy, checks the daily schedule, adds it to the bucket copy of config/schedule-manifest.json
+  1. deploys the engine from this commit with the deploy pipeline's own helpers (the deploy-lambdas queue is long;
+     the queued deploys later find the same code), writes its daily schedule, adds it to the bucket copy of config/schedule-manifest.json
      (backed up to the private bucket first; nothing else changes)
   2. runs the engine again and again (each run fills part of its private price bank, up to about 9 minutes of
      downloads) until the test of the rules since 1996 has run, then reads back what it wrote
@@ -18,12 +19,12 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 NAME = "ops_9900_sell_rules_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-sell-rules", "justhodl-sell-rules-daily"
 DOC, SIG, STATE = "data/sell-rules.json", "data/sell-signals.json", "data/sell-rules/_state.json"
-PUSHED = datetime(2026, 12, 17, 6, 4, 0, tzinfo=timezone.utc)
 T0 = time.time()
 
 
@@ -46,26 +47,31 @@ def main():
             raw = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
             return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
 
-        r.section("1. deploy and schedule")
-        ready = False
-        while time.time() - T0 < 20 * 60:
-            try:
-                cfg = lam.get_function(FunctionName=FN)["Configuration"]
-                at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-                if at > PUSHED and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") in (None, "Successful"):
-                    r.log("deployed %s, %s MB, %s s" % (cfg["LastModified"], cfg.get("MemorySize"), cfg.get("Timeout")))
-                    ready = True
-                    break
-            except lam.exceptions.ResourceNotFoundException:
-                pass
-            time.sleep(30)
-        if not check(ready, "the engine is deployed"):
+        r.section("1. deploy (bridge, the deploy queue is long) and schedule")
+        import _lambda_deploy_helpers as H
+        import apply_direct_scheduler as S
+        src = ROOT / "aws" / "lambdas" / FN
+        cfg = json.loads((src / "config.json").read_text())
+        if not check(H.ROLE_ARN == cfg["role_arn"], "role matches config.json"):
             sys.exit(1)
-        try:
-            sch = boto3.client("scheduler", region_name="us-east-1").get_schedule(Name=SCHED)
-            r.ok("schedule %s %s" % (sch.get("ScheduleExpression"), sch.get("State")))
-        except Exception as e:  # noqa: BLE001
-            r.warn("schedule not read: %s" % str(e)[:100])
+        z = H.build_zip(src / "source")
+        r.log("zip %d bytes" % len(z))
+        H.create_or_update_lambda(report=r, function_name=FN, zip_bytes=z, env_vars=cfg["env"], timeout=cfg["timeout"],
+                                  memory=cfg["memory"], description=cfg["description"][:256], reserved_concurrency=None,
+                                  create_function_url=False, ephemeral_storage=None)
+        c = {}
+        for _ in range(40):
+            c = lam.get_function_configuration(FunctionName=FN)
+            if c.get("State") == "Active" and c.get("LastUpdateStatus") in (None, "Successful"):
+                break
+            time.sleep(5)
+        if not check(c.get("State") == "Active", "%s %s, %s MB, %s s, modified %s" % (FN, c.get("State"), c.get("MemorySize"), c.get("Timeout"), c.get("LastModified"))):
+            sys.exit(1)
+        sc = boto3.client("scheduler", region_name="us-east-1")
+        out = S.apply(sc, cfg, c["FunctionArn"])
+        r.log("scheduler %s" % json.dumps(out)[:300])
+        sch = sc.get_schedule(Name=SCHED)
+        check(sch.get("State") == "ENABLED", "schedule %s %s %s" % (sch.get("Name"), sch.get("ScheduleExpression"), sch.get("State")))
         try:
             raw = s3.get_object(Bucket=BUCKET, Key="config/schedule-manifest.json")["Body"].read()
             m = json.loads(raw)
