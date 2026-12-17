@@ -25,7 +25,7 @@ NAME = "ops_10207_crypto_positioning_page_proof"
 BUCKET = "justhodl-dashboard-live"
 BASE = "https://justhodl.ai"
 FN, FN_PUSHED = "justhodl-crypto-positioning", datetime(2026, 12, 17, 21, 30, 0, tzinfo=timezone.utc)
-OCR, OCR_PUSHED = "justhodl-onchain-ratios", datetime(2026, 12, 17, 21, 25, 0, tzinfo=timezone.utc)
+OCR, OCR_PUSHED = "justhodl-onchain-ratios", datetime(2026, 12, 17, 21, 22, 0, tzinfo=timezone.utc)
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
 
