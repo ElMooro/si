@@ -372,9 +372,15 @@
       if (sel.freq && fu.FREQS[sel.freq]) lab += " · " + fu.FREQS[sel.freq][0] + (sel.method !== "avg" ? " (" + methodLabel(sel.method) + ")" : "");
       return lab;
     }
+    var shownFreq = "";
     function apply() {
       if (isDefault()) { W.jhSetMode("price"); }
       else { TX.DEF["fu_" + sel.unit].label = label(); W.jhSetMode("fu_" + sel.unit); }
+      /* a roll-up to weeks, months or years shows the whole record, as FRED does (ops 8881: Quarterly kept the daily window, 3 points) */
+      if ((sel.freq || "") !== shownFreq) {
+        shownFreq = sel.freq || "";
+        if (shownFreq) setTimeout(function () { try { if (W.jhDeskChart) W.jhDeskChart.timeScale().fitContent(); } catch (e) {} }, 350);
+      }
       setTimeout(ensure, 0);
     }
     var REC = recessionBands(view);
