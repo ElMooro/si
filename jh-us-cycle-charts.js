@@ -1,4 +1,4 @@
-/* jh-us-cycle-charts.js 1.0.0 - US macro cycle page: data health strip + every pillar's history since 1996
+/* jh-us-cycle-charts.js 1.0.1 - US macro cycle page: data health strip + every pillar's history since 1996
    (or its whole record), level or change on a year, recession bands, thresholds, hover read.
    Reads data/us-cycle.json (justhodl-us-cycle >= 1.1.0 sends one point a month, oldest first). */
 (function () {
@@ -70,6 +70,7 @@
     else if (a >= 1000) s = Math.round(v).toLocaleString('en-US');
     else if (a >= 100) s = v.toFixed(0);
     else if (a >= 10) s = v.toFixed(1);
+    else if (a > 0 && a < 0.01) s = v.toPrecision(3);
     else s = v.toFixed(2);
     return s;
   }

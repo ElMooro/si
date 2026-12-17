@@ -55,3 +55,10 @@ test('the page loads the module and shades NBER recessions since 1969', () => {
   assert.ok(M.RECESSIONS.some(r => r[0] === '2007-12' && r[1] === '2009-06'));
   assert.ok(M.RECESSIONS.some(r => r[0] === '2020-02'));
 });
+
+test('small ratios keep their digits when the engine gives no unit', () => {
+  const U = load();
+  assert.equal(U.fmt(0.00142), '0.00142');
+  assert.equal(U.fmt(-0.03), '-0.03');
+  assert.equal(U.fmt(2.1), '2.10');
+});
