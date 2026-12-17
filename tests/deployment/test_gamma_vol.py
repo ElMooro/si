@@ -66,3 +66,19 @@ def test_writes_no_other_engines_documents():
     src = text('aws', 'lambdas', 'justhodl-gamma-vol', 'source', 'lambda_function.py')
     for other in ('data/vol-surface.json', 'data/dealer-gex.json', 'data/crypto-gex.json', 'data/vix-curve.json', 'data/gex.json'):
         assert other not in src, other
+
+
+def test_yahoo_session_builds():
+    # 1.0.0 imported http.cookiejar and then defined a helper named http(), so Yahoo() raised on every run
+    import importlib.util
+    import sys as _sys
+    src = __import__('pathlib').Path(__file__).resolve().parents[2] / 'aws' / 'lambdas' / 'justhodl-gamma-vol' / 'source'
+    _sys.path.insert(0, str(src))
+    try:
+        spec = importlib.util.spec_from_file_location('gamma_vol_lambda_function', src / 'lambda_function.py')
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        y = mod.Yahoo(lambda m: None)
+        assert y.jar is not None and y.crumb is None
+    finally:
+        _sys.path.remove(str(src))

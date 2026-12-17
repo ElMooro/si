@@ -23,7 +23,7 @@ provider and no AI, starts nothing.
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import gzip
-import http.cookiejar
+from http.cookiejar import CookieJar
 import json
 import math
 import os
@@ -38,7 +38,7 @@ from botocore.config import Config
 import gv_build as B
 
 ENGINE = "justhodl-gamma-vol"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 GAMMA_DOC = "data/dealer-gamma.json"
 GAMMA_HIST = "data/dealer-gamma/history.json"
@@ -134,7 +134,7 @@ def http(url, timeout=40, opener=None, headers=None):
 class Yahoo:
     def __init__(self, log):
         self.log = log
-        self.jar = http.cookiejar.CookieJar()
+        self.jar = CookieJar()  # the module-level http() helper shadows the http package name
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
         self.crumb = None
 
