@@ -1,0 +1,37 @@
+# Option chain lane for justhodl-gamma-vol (Khalid, 2026-12-17 "build all of them", dealer gamma + volatility surface).
+# Fetches the free Yahoo option chains from a GitHub runner into the engine's private bank
+# (gamma-vol-bank/chains/<day>/), for days when Yahoo refuses AWS. The engine reads the bank when its own fetch fails.
+name: Gamma vol chains
+on:
+  workflow_dispatch:
+    inputs:
+      invoke:
+        description: 'Run the engine after filling the bank (true/false)'
+        required: false
+        default: 'true'
+permissions:
+  contents: read
+concurrency:
+  group: gamma-vol-chains
+  cancel-in-progress: false
+jobs:
+  chains:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Fill the chain bank
+        env:
+          INVOKE: ${{ github.event.inputs.invoke }}
+        run: |
+          if [ "$INVOKE" = "true" ]; then python3 scripts/gamma_vol_chain_lane.py --invoke --doc; else python3 scripts/gamma_vol_chain_lane.py; fi
