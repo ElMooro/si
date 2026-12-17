@@ -1,0 +1,570 @@
+"""justhodl-regime-board -- what to hold in today's rates, inflation, liquidity, risk, carry and growth regime.
+
+Khalid, 2026-12-17 05:34 UTC: "in current interest rates what would be best assets, best stocks best etfs to hold and
+how much should you expect from them. In this inflation regime also, basically my system would scan and analysis the
+entire regime from inflation to liquidity to risk to carry trade and give me best opportunities they it ranks by risk
+and how much to expect from that position and how long it expect you to hold it for. It shoudl run against history
+before presenting it".
+
+Every day after the close this engine:
+  * reads the regime from seventeen readings in six pillars (rates, inflation, liquidity, risk, carry, growth), each
+    measured against its own past since 1985 (FRED, plus the S&P 500 and the dollar index from FMP);
+  * finds the 24 past months that looked most like now (only months whose outcome was already known);
+  * ranks asset classes, US sectors, US industries (Kenneth French's 12, dividends in), the largest ETFs and S&P 500
+    stocks by what they did next over 1, 3, 6 and 12 months: return over Treasury bills, chance of beating bills,
+    bad case, deepest fall during the hold, and the hold with the best return for its risk;
+  * runs that same rule month by month since 2001 using only what was known each month, and publishes how it did.
+
+Prices are real and dividends reinvested: the risk engine's private bank of FMP dividend-adjusted closes, and this
+engine's own private bank for long-lived index mutual funds (the years before an ETF listed), metals, oil, the dollar
+index and coins. No stand-in prices.
+
+Writes data/regime-board.json (today's board), data/regime-board/history.json (readings and pillars since 1985, the
+monthly top picks since 2001, top-pick portfolios), data/regime-board/picks.json (the feed for the asset picker,
+portfolio builder and sell rules) and data/regime-board/_state.json. Descriptive: logs no signal, starts nothing.
+"""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+import csv
+import gzip
+import io
+import json
+import math
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+
+import rb_core as C
+import rb_universe as U
+
+ENGINE = "justhodl-regime-board"
+VERSION = "1.0.0"
+BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
+DOC = "data/regime-board.json"
+HIST = "data/regime-board/history.json"
+PICKS = "data/regime-board/picks.json"
+STATE = "data/regime-board/_state.json"
+OWN_BANK = "regime-board-bank/v1/"
+RISK_BANK = "risk-engine-bank/v1/"
+RISK_DOC = "data/risk-engine.json"
+UA = "JustHodl-RegimeBoard/1.0"
+FRED_START = "1980-01-01"
+FMP_WINDOWS = [("1980-01-01", "1993-12-31"), ("1994-01-01", "2007-12-31"), ("2008-01-01", "2021-12-31"), ("2022-01-01", None)]
+FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/12_Industry_Portfolios_CSV.zip"
+FRENCH_PAGE = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+
+# name in the core -> FRED series, how a month is summarised. Daily series where they exist, so the month in progress
+# has a reading; the engine falls back to the monthly series for months the daily one does not reach.
+FRED = {
+    "ff": [("DFF", "last"), ("FEDFUNDS", "last")],
+    "tb3": [("DTB3", "last"), ("TB3MS", "last")],
+    "gs10": [("DGS10", "last"), ("GS10", "last")],
+    "cpi": [("CPIAUCSL", "last")],
+    "core": [("CPILFESL", "last")],
+    "m2": [("M2SL", "last")],
+    "nfci": [("NFCI", "last")],
+    "baa10y": [("BAA10Y", "last"), ("BAA10YM", "last")],
+    "vix": [("VIXCLS", "mean"), ("VXOCLS", "mean")],
+    "jp3m": [("IR3TIB01JPM156N", "last")],
+    "usdjpy": [("DEXJPUS", "last"), ("EXJPUS", "last")],
+    "dollar_fred": [("DTWEXBGS", "last"), ("TWEXMMTH", "last")],
+    "unrate": [("UNRATE", "last")],
+    "indpro": [("INDPRO", "last")],
+}
+SOURCE = {"fred": "https://fred.stlouisfed.org/", "fmp": "https://site.financialmodelingprep.com/",
+          "french": FRENCH_PAGE}
+
+# Other JustHodl desks whose current read is shown beside the board (read only, never used in the ranking).
+DESKS = [
+    ("data/macro-regime.json", "Macro regime"), ("data/global-business-cycle.json", "Global business cycle"),
+    ("data/plumbing-gauges.json", "Plumbing gauges"), ("data/regime-map.json", "Risk map"),
+    ("data/canary-warroom.json", "Canary war room"), ("data/global-liquidity.json", "Global liquidity"),
+    ("data/risk-regime.json", "Risk regime"), ("data/yen-carry.json", "Yen carry"), ("data/carry-trade.json", "Carry trade"),
+    ("data/dollar-desk.json", "Dollar desk"), ("data/bond-warroom.json", "Bond war room"),
+    ("data/equity-risk-premium.json", "Equity risk premium"), ("data/return-outlook.json", "S&P 500 return outlook"),
+]
+DESK_FIELDS = ("regime", "label", "verdict", "headline", "stance", "phase", "state", "summary", "read", "posture", "quadrant")
+
+
+# ---------------------------------------------------------------- input and output
+
+def secret(names, params):
+    try:
+        from managed_secret import managed_secret
+        return managed_secret(names, params) or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def s3():
+    import boto3
+    return boto3.client("s3")
+
+
+def http(url, timeout=60, tries=3, accept="application/json"):
+    last = None
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 401, 403, 404):
+                break
+            time.sleep(2 * (k + 1))
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.5 * (k + 1))
+    raise last
+
+
+def get_json(client, key):
+    try:
+        raw = client.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+    except Exception:  # noqa: BLE001
+        return None
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return None
+
+
+def put_json(client, key, obj, gz=True, max_age=900):
+    body = json.dumps(obj, separators=(",", ":"), allow_nan=False).encode()
+    extra = {"ContentType": "application/json", "CacheControl": "max-age=%d" % max_age}
+    if gz:
+        body = gzip.compress(body, 6)
+        extra["ContentEncoding"] = "gzip"
+    client.put_object(Bucket=BUCKET, Key=key, Body=body, **extra)
+
+
+def qkey(sym):
+    return urllib.parse.quote(sym, safe="")
+
+
+def fred_series(sid, key):
+    pts = []
+    if key:
+        try:
+            d = json.loads(http("https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(
+                {"series_id": sid, "api_key": key, "file_type": "json", "observation_start": FRED_START})))
+            for o in d.get("observations", []):
+                try:
+                    pts.append((o["date"], float(o["value"])))
+                except (TypeError, ValueError, KeyError):
+                    pass
+        except Exception:  # noqa: BLE001
+            pts = []
+    if not pts:
+        try:
+            raw = http("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s" % (sid, FRED_START), accept="text/csv")
+            for r in list(csv.reader(io.StringIO(raw.decode("utf-8", "replace"))))[1:]:
+                try:
+                    pts.append((r[0], float(r[1])))
+                except (IndexError, ValueError):
+                    pass
+        except Exception:  # noqa: BLE001
+            pass
+    return pts
+
+
+def fred_monthly(name, key):
+    """One monthly series from the first source, gaps filled by the next ones (each month from one source only)."""
+    out, used = {}, []
+    for sid, how in FRED[name]:
+        m = C.to_monthly(fred_series(sid, key), how)
+        added = 0
+        for k, v in m.items():
+            if k not in out:
+                out[k] = v
+                added += 1
+        if added:
+            used.append(sid)
+    return out, used
+
+
+def fmp_month_end(key, sym):
+    """{month: last dividend-adjusted close} (plain close where FMP has no adjusted series)."""
+    rows = {}
+    for a, b in FMP_WINDOWS:   # FMP answers at most 5,000 rows a call
+        q = "symbol=%s&from=%s%s&apikey=%s" % (urllib.parse.quote(sym), a, ("&to=" + b) if b else "", urllib.parse.quote(key))
+        got = []
+        for ep, field in (("dividend-adjusted", "adjClose"), ("light", "price")):
+            try:
+                data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/%s?%s" % (ep, q)))
+            except Exception:  # noqa: BLE001
+                data = []
+            for x in data if isinstance(data, list) else []:
+                if isinstance(x, dict):
+                    v = x.get(field, x.get("close"))
+                    if isinstance(x.get("date"), str) and C.is_num(v) and v > 0:
+                        got.append((x["date"][:10], float(v)))
+            if got:
+                break
+        for d, v in got:
+            rows[d] = v
+    return C.to_monthly(sorted(rows.items()), "last")
+
+
+def own_bank(client, key, sym, today):
+    """Monthly closes for a symbol this engine keeps itself: read whole from FMP every run (a handful of calls), the
+    bank kept as the fallback when FMP does not answer."""
+    held = get_json(client, OWN_BANK + qkey(sym) + ".json.gz") or {}
+    try:
+        px = fmp_month_end(key, sym) if key else {}
+    except Exception:  # noqa: BLE001
+        px = {}
+    if len(px) >= max(12, len(held.get("px") or {}) - 3):
+        put_json(client, OWN_BANK + qkey(sym) + ".json.gz", {"sym": sym, "px": px, "at": today}, max_age=86400)
+        return sym, px, "ok"
+    return sym, held.get("px") or {}, "kept the bank" if held.get("px") else "not served"
+
+
+def risk_bank(client, sym):
+    doc = get_json(client, RISK_BANK + qkey(sym) + ".json.gz") or {}
+    rows = doc.get("rows") or []
+    return sym, C.to_monthly([(r[0], r[1]) for r in rows if r and len(r) >= 2], "last")
+
+
+def french(client, today):
+    """{industry: {month: index}} from Kenneth French's 12 industries (value weighted, dividends in)."""
+    rets = {}
+    try:
+        z = zipfile.ZipFile(io.BytesIO(http(FRENCH_URL, timeout=90, accept="application/zip")))
+        text = z.read(z.namelist()[0]).decode("latin-1")
+        lines = text.splitlines()
+        cols = None
+        for ln in lines:
+            cells = [c.strip() for c in ln.split(",")]
+            if cols is None:
+                if len(cells) > 5 and cells[1] == "NoDur":
+                    cols = cells
+                continue
+            if not cells[0].isdigit() or len(cells[0]) != 6:
+                if rets:
+                    break      # the first table (value weighted monthly) ends at the first non-month line
+                continue
+            m = cells[0][:4] + "-" + cells[0][4:]
+            for c, v in zip(cols[1:], cells[1:]):
+                try:
+                    rets.setdefault(c, {})[m] = float(v)
+                except ValueError:
+                    pass
+        if rets:
+            put_json(client, OWN_BANK + "french12.json.gz", {"rets": rets, "at": today}, max_age=86400)
+    except Exception:  # noqa: BLE001
+        rets = {}
+    if not rets:
+        rets = (get_json(client, OWN_BANK + "french12.json.gz") or {}).get("rets") or {}
+    return {k: U.french_index(v) for k, v in rets.items()}
+
+
+def desk_reads(client):
+    """Short current reads of other JustHodl desks (shown beside the board; not used in the ranking)."""
+    def one(item):
+        key, name = item
+        d = get_json(client, key)
+        if not isinstance(d, dict):
+            return None
+        found = {}
+
+        def look(obj, depth):
+            if depth > 2 or not isinstance(obj, dict):
+                return
+            for f in DESK_FIELDS:
+                v = obj.get(f)
+                if isinstance(v, str) and 2 <= len(v) <= 160 and f not in found:
+                    found[f] = v
+                elif isinstance(v, dict):
+                    for g in ("label", "name", "regime", "state"):
+                        if isinstance(v.get(g), str) and f not in found:
+                            found[f] = v[g]
+            for k in ("current", "now", "latest", "today", "summary", "verdict", "headline"):
+                if isinstance(obj.get(k), dict):
+                    look(obj[k], depth + 1)
+        look(d, 0)
+        if not found:
+            return None
+        when = d.get("generated_at") or d.get("as_of") or d.get("updated_at") or d.get("generated")
+        return {"desk": name, "doc": key, "as_of": when if isinstance(when, str) else None,
+                "read": [[k, v] for k, v in found.items()][:3]}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return [x for x in pool.map(one, DESKS) if x]
+
+
+# ---------------------------------------------------------------- building the board
+
+def r4(v, n=4):
+    return round(v, n) if C.is_num(v) else None
+
+
+def read_row(sym, name, group, cls, row, last_px_month, note=None):
+    """One ranked row for the page and the feed."""
+    best = row.get("best") if row else None
+    reads = (row or {}).get("reads") or {}
+    out = {"s": sym, "n": name, "g": group, "c": cls, "score": r4((row or {}).get("score"), 3),
+           "hold": best["h"] if best else None, "avoid": best is None, "last": last_px_month}
+    if note:
+        out["note"] = note
+    hz = {}
+    for h, r in reads.items():
+        if not r:
+            continue
+        hz[str(h)] = {"n": r["n"], "x": r4(r["exp_excess"]), "raw": r4(r["raw_excess"]), "usual": r4(r["usual_excess"]),
+                      "tot": r4(r["exp_total"]), "med": r4(r["median_total"]), "p10": r4(r["p10"]), "p90": r4(r["p90"]),
+                      "hit": r4(r["hit"], 3), "dd": r4(r["avg_dd"]), "wdd": r4(r["worst_dd"]), "sc": r4(r["score"], 3)}
+    out["h"] = hz
+    return out
+
+
+def run(event=None, context=None):
+    event = event or {}
+    t0 = time.time()
+    client = s3()
+    fkey = secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
+    key = secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
+    if not key:
+        raise RuntimeError("no FMP key")
+    today = date.today().isoformat()
+    this_month = today[:7]
+    notes = {}
+
+    # ---- readings
+    raw, fred_used = {}, {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for name, (series, used) in zip(FRED, pool.map(lambda n: fred_monthly(n, fkey), list(FRED))):
+            raw[name], fred_used[name] = series, used
+
+    # ---- prices
+    risk = get_json(client, RISK_DOC) or {}
+    uni = risk.get("universe") or []
+    stocks = [(u["s"], u.get("n") or u["s"], u.get("sec")) for u in uni if u.get("k") == "stock" and u.get("sp")]
+    funds = [(u["s"], u.get("n") or u["s"]) for u in uni if u.get("k") == "fund"]
+    risk_syms = {u["s"] for u in uni}
+    if event.get("only_stocks") is not None:
+        stocks = stocks[: int(event["only_stocks"])]
+    chain_syms = sorted({s for _, _, _, ch in U.ASSET_CLASSES for s, _ in ch} | {s for s, _ in U.SECTORS} | {"^GSPC", "DX-Y.NYB"})
+    own = [s for s in chain_syms if s not in risk_syms or s in U.PRICE_SERIES or s in U.FUNDS_BEFORE_ETFS]
+    from_risk = sorted({s for s in chain_syms if s not in own} | {s for s, _, _ in stocks} | {s for s, _ in funds})
+    monthly = {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for sym, px, note in pool.map(lambda s: own_bank(client, key, s, today), own):
+            monthly[sym] = px
+            if note != "ok":
+                notes[sym] = note
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        for sym, px in pool.map(lambda s: risk_bank(client, s), from_risk):
+            if px:
+                monthly[sym] = px
+            else:
+                notes[sym] = "no prices in the risk engine's bank"
+    ind = french(client, today)
+    if not ind:
+        notes["french"] = "Kenneth French's industry file not read"
+
+    raw["spx"] = monthly.get("^GSPC") or {}
+    raw["dollar"] = monthly.get("DX-Y.NYB") or raw.get("dollar_fred") or {}
+    feats = C.build_features(raw)
+
+    grid = C.month_range(C.FEATURE_FROM, this_month)
+    assets, splice_notes, names = {}, {}, {}
+    ac_rows = []
+    for sym, name, cls, chain in U.ASSET_CLASSES:
+        ch = [(s, frm, monthly.get(s) or {}) for s, frm in chain]
+        ch = [c for c in ch if c[2]]
+        if not ch:
+            notes[sym] = "no prices"
+            continue
+        assets[sym] = U.splice(ch)
+        splice_notes[sym] = U.splice_note(ch)
+        names[sym] = name
+        ac_rows.append((sym, name, cls))
+    for sym, name in U.SECTORS:
+        if monthly.get(sym):
+            assets[sym] = monthly[sym]
+            names[sym] = name
+    for code, name, etf in U.FRENCH:
+        if ind.get(code):
+            assets["FF:" + code] = ind[code]
+            names["FF:" + code] = name
+    for sym, name in funds:
+        if sym not in assets and monthly.get(sym):
+            assets[sym] = monthly[sym]
+        names.setdefault(sym, name)
+    stock_sec = {}
+    for sym, name, sec in stocks:
+        if monthly.get(sym) and len(monthly[sym]) >= U.STOCK_MIN_MONTHS:
+            assets[sym] = monthly[sym]
+            names[sym] = name
+            stock_sec[sym] = sec
+    if "SPY" not in assets:
+        raise RuntimeError("no S&P 500 prices")
+
+    cash = dict(raw.get("tb3") or {})
+    paths = C.Paths(grid, assets, cash)
+    usual = C.Usual(paths)
+    zb = C.ZBank(feats, grid)
+
+    groups = {
+        "assets": [s for s, _, _ in ac_rows],
+        "sectors": [s for s, _ in U.SECTORS if s in assets],
+        "industries": ["FF:" + c for c, _, _ in U.FRENCH if "FF:" + c in assets],
+        "etfs": [s for s, _ in funds if s in assets],
+        "stocks": sorted(stock_sec),
+    }
+    groups = {g: v for g, v in groups.items() if v}
+
+    # ---- today: the latest month whose readings cover every pillar
+    t = None
+    for m in reversed(grid):
+        zt = zb.z(m, zb.stats(m))
+        if zt and len(C.pillar_reads(zt)) == len(C.PILLARS):
+            t = m
+            break
+    if t is None:
+        raise RuntimeError("no month with readings in every pillar")
+    allsyms = sorted({s for g in groups.values() for s in g} | {"SPY"})
+    rd = C.read_month(zb, paths, usual, t, allsyms)
+    last_px = {s: max(m for m in assets[s]) for s in allsyms if assets.get(s)}
+
+    def table(g, cls_of):
+        rows = []
+        for s in groups[g]:
+            row = rd["rows"].get(s)
+            rows.append(read_row(s, names.get(s, s), g, cls_of(s), row, last_px.get(s), splice_notes.get(s)))
+        rows.sort(key=lambda r: (r["avoid"], -(r["score"] if r["score"] is not None else -99)))
+        spy = read_row("SPY", "S&P 500", g, "Benchmark", rd["rows"].get("SPY"), last_px.get("SPY"), splice_notes.get("SPY"))
+        spy["bench"] = True
+        rows = [spy] + [r for r in rows if r["s"] != "SPY"]
+        return rows
+
+    cls_ac = {s: c for s, _, c in ac_rows}
+    tables = {
+        "assets": table("assets", lambda s: cls_ac.get(s)) if "assets" in groups else [],
+        "sectors": table("sectors", lambda s: "US sector") if "sectors" in groups else [],
+        "industries": table("industries", lambda s: "US industry") if "industries" in groups else [],
+        "etfs": table("etfs", lambda s: "ETF") if "etfs" in groups else [],
+        "stocks": table("stocks", lambda s: stock_sec.get(s) or "Stock") if "stocks" in groups else [],
+    }
+
+    # ---- the past months that looked like now, and what the S&P 500 did next
+    an = []
+    for m, d in rd["analogs"].get(3) or []:
+        i = paths.pos[m]
+        x3 = paths.fwd("SPY", 3)[i]
+        x12 = paths.fwd("SPY", 12)[i] if i + 12 < paths.n else None
+        an.append({"m": m, "d": r4(d, 3), "pillars": {k: r4(v, 2) for k, v in C.pillar_reads(zb.z(m, zb.stats(t))).items()},
+                   "spy3": r4(x3[1]) if x3 else None, "spy12": r4(x12[1]) if x12 else None})
+
+    # ---- the readings now, a year ago and against their past
+    st = zb.stats(t)
+    readings = []
+    for k, pil, label, unit, high in C.FEATURES:
+        s = feats.get(k) or {}
+        v = s.get(t)
+        y = s.get(C.add_months(t, -12))
+        z = rd["z"].get(k)
+        readings.append({"k": k, "p": pil, "label": label, "unit": unit, "high_means": high, "v": r4(v, 3),
+                         "yago": r4(y, 3), "z": r4(z, 2), "pct": r4(0.5 * (1 + math.erf(z / math.sqrt(2))), 3) if C.is_num(z) else None,
+                         "mean": r4(st[k][0], 3) if k in st else None})
+
+    # ---- the test since 2001 (only what was known each month)
+    bt, timeline = {}, []
+    if not event.get("skip_test"):
+        bt, timeline = C.walk_forward(zb, paths, usual, groups, test_from=C.TEST_FROM, test_to=C.add_months(this_month, -1),
+                                      top_n=C.TOP_N, bench="SPY")
+    test = {}
+    curves = {}
+    for g, r in bt.items():
+        port = dict(r["portfolio"] or {})
+        curves[g] = port.pop("series", None)
+        best_assets = sorted(r["asset"].items(), key=lambda kv: -kv[1]["picked"])[:40]
+        test[g] = {"ic": {str(h): ({k: r4(v, 3) for k, v in x.items()} if x else None) for h, x in r["ic"].items()},
+                   "record": r["record"] and {k: (r4(v) if not isinstance(v, list) else [{kk: (r4(vv) if C.is_num(vv) else vv) for kk, vv in e.items()} for e in v])
+                                              for k, v in r["record"].items()},
+                   "portfolio": {k: ({kk: r4(vv) for kk, vv in v.items()} if isinstance(v, dict) else v) for k, v in port.items()} or None,
+                   "most_picked": [{"s": s, "n": names.get(s, s), "picked": a["picked"], "beat_bills": r4(a["beat_bills"], 3),
+                                    "avg_excess": r4(a["avg_excess"]), "beat_group": r4(a["beat_group"], 3)} for s, a in best_assets]}
+        for row in tables.get(g, []):
+            a = r["asset"].get(row["s"])
+            if a:
+                row["rec"] = {"picked": a["picked"], "beat_bills": r4(a["beat_bills"], 3), "avg_excess": r4(a["avg_excess"]),
+                              "beat_group": r4(a["beat_group"], 3)}
+            elif not row.get("bench"):
+                row["rec"] = {"picked": 0}
+
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    words = C.describe(feats, t)
+    pillars = [{"p": p, "name": n, "z": r4(rd["pillars"].get(p), 2), "words": words.get(p)} for p, n in C.PILLARS]
+    doc = {
+        "engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": t, "prices_to": last_px.get("SPY"),
+        "pillars": pillars, "readings": readings, "analogs": an, "tables": tables, "test": test,
+        "desks": desk_reads(client),
+        "settings": {"horizons": list(C.HORIZONS), "analogs": C.K, "gap_months": C.GAP, "shrink": C.SHRINK,
+                     "min_analogs": C.MIN_ANALOGS, "test_from": C.TEST_FROM, "top_n": C.TOP_N, "readings_from": C.FEATURE_FROM},
+        "coverage": {g: len(v) for g, v in groups.items()},
+        "sources": {"fred_used": fred_used, "splices": splice_notes, **SOURCE},
+        "notes": notes,
+        "method": [
+            "Seventeen readings in six pillars describe each month since 1985. Each reading is compared only with its own "
+            "past (a z-score up to that month). Monthly releases (CPI, M2, unemployment, industrial production, Japan's "
+            "rate) are used one month late, when they were actually out.",
+            "The %d past months closest to now, at least %d months apart, are the look-alikes; for a hold of h months only "
+            "months whose h-month outcome was already known count." % (C.K, C.GAP),
+            "Expected return over Treasury bills is the look-alikes' average pulled toward the asset's usual result "
+            "(the look-alikes count %d, the usual result counts %d), because history never repeats exactly." % (C.K, C.SHRINK),
+            "Score = expected return over bills / spread of outcomes, on a yearly scale. The hold is the horizon with the best "
+            "score that also beat bills at least half the time; no such horizon = avoid.",
+            "The same rule ran every month since %s using only what was known then; its record is shown as it came out, "
+            "good or bad." % C.TEST_FROM,
+            "Asset classes are real funds: long-lived index mutual funds before the ETF listed (see each row's sources). "
+            "Stocks are today's S&P 500 members, so the stock test leaves out companies that dropped out of the index "
+            "(survivorship bias makes that test look better than it was).",
+        ],
+    }
+    doc["elapsed_seconds"] = round(time.time() - t0, 1)
+
+    hist = {"engine": ENGINE, "as_of": t, "generated_at": generated,
+            "readings": {k: {m: r4(v, 3) for m, v in sorted((feats.get(k) or {}).items())} for k in C.FEATURE_KEYS},
+            "labels": {k: {"p": p, "label": l, "unit": u} for k, p, l, u, _ in C.FEATURES},
+            "pillars": {m: {k: r4(v, 2) for k, v in C.pillar_reads(zb.z(m, zb.stats(m))).items()} for m in grid if m >= "1990-01"},
+            "top": [{"m": x["m"], "top": x["top"]} for x in timeline], "curves": curves, "names": names}
+
+    feed = {"engine": ENGINE, "as_of": t, "generated_at": generated, "regime": {p["p"]: {"z": p["z"], "words": p["words"]} for p in pillars},
+            "contract": "one row per asset: s symbol (FF:<code> is a Kenneth French industry), g group, hold months (null = avoid), "
+                        "x expected return over bills for that hold (fraction), tot average total return, p10 bad case, hit chance of "
+                        "beating bills, wdd worst fall during the hold in the look-alikes, score (return for risk, yearly scale)",
+            "rows": []}
+    for g, rows in tables.items():
+        for r in rows:
+            if r.get("bench") and g != "assets":
+                continue
+            h = r["h"].get(str(r["hold"])) if r["hold"] else None
+            feed["rows"].append({"s": r["s"], "n": r["n"], "g": g, "hold": r["hold"], "score": r["score"],
+                                 "x": h and h["x"], "tot": h and h["tot"], "p10": h and h["p10"], "hit": h and h["hit"],
+                                 "wdd": h and h["wdd"], "rec": r.get("rec")})
+
+    if event.get("dry"):
+        return {"dry": True, "as_of": t, "coverage": doc["coverage"], "notes": notes, "elapsed": doc["elapsed_seconds"],
+                "pillars": pillars, "top": {g: [(r["s"], r["hold"], r["score"]) for r in rows[:8]] for g, rows in tables.items()},
+                "test": {g: {"ic": x["ic"], "record": x["record"] and {k: v for k, v in x["record"].items() if k != "eras"},
+                             "portfolio": x["portfolio"]} for g, x in test.items()}}
+    put_json(client, HIST, hist, max_age=3600)
+    put_json(client, PICKS, feed)
+    put_json(client, DOC, doc)
+    state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": t, "coverage": doc["coverage"],
+             "notes": len(notes), "elapsed_seconds": round(time.time() - t0, 1)}
+    put_json(client, STATE, state, gz=False)
+    return dict(state, ok=True)
+
+
+def lambda_handler(event, context):
+    return run(event, context)
