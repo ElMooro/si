@@ -117,7 +117,12 @@
     "#tfbar #tv-symwrap #jh-ah-unpin::before{content:\"\\2922\";font-size:15px}" + /* icon only, so the bar fits one line on a 1440 px screen; its tooltip still says Full page */
     "#tfbar #tv-symwrap #jh-tabs-tog{height:30px;padding:0 9px;font-size:12px;border:1px solid var(--line,#2a2e39);border-radius:4px;color:var(--mut,#787b86);background:none;cursor:pointer;flex:none}" +
     "#tfbar #tv-symwrap #jh-tabs-tog.on{color:var(--fg,#d1d4dc);border-color:" + ORANGE + "}" +
-    "html.jh-notabs body #tabbar,html.jh-fs body #tabbar{display:none!important}";
+    "html.jh-notabs body #tabbar{display:none!important}" +
+    /* Dec 17 (Khalid 18:04 UTC: the top tabs should show the live price and the % change): full screen no longer hides the tab line (it slides
+       in with the tool bar at the top edge), a phone drops the 1M / YTD extras so two or three tabs fit, and a price that moves flashes. */
+    "@media (max-width:759px){#tabs .tab em.tperf{display:none!important}#tabs .tab{padding-left:10px!important;padding-right:8px!important}}" +
+    "#tabs .tab span.up,#tabs .tab span.dn{font-variant-numeric:tabular-nums;font-weight:600;border-radius:3px;padding:1px 3px;transition:background-color .6s ease}" +
+    "#tabs .tab span.jh-tq-flash-up{background:rgba(57,255,20,.28)}#tabs .tab span.jh-tq-flash-dn{background:rgba(255,23,68,.30)}";
 
   var OFF_TOP = ["goyell", "btn-go", "btn-cmp", "btn-rep", "btn-demand2", "btn-supply2", "btn-al", "btn-shot", "btn-cmd", "goto"];
 
@@ -270,6 +275,36 @@
     }
     tidy();
     if (moved) filter();
+  }
+
+  // A tab whose price or day change moves flashes green or red for a moment, so a live price is seen to be live.
+  var tqLast = {};
+  function tqNum(t) { var m = String(t || "").match(/^([0-9][0-9,]*\.?[0-9]*)/); return m ? parseFloat(m[1].replace(/,/g, "")) : NaN; }
+  function tabFlash() {
+    var strip = el("tabs");
+    if (!strip) return;
+    var tabs = strip.querySelectorAll(".tab[data-id]");
+    for (var i = 0; i < tabs.length; i++) {
+      var id = tabs[i].getAttribute("data-id"), sp = tabs[i].querySelector("span.up,span.dn");
+      if (!sp) continue;
+      var txt = sp.textContent, was = tqLast[id];
+      tqLast[id] = txt;
+      if (was == null || was === txt) continue;
+      var a = tqNum(was), b = tqNum(txt), up = isFinite(a) && isFinite(b) ? b >= a : sp.classList.contains("up");
+      (function (node, c) {
+        node.classList.remove("jh-tq-flash-up", "jh-tq-flash-dn");
+        node.classList.add(c);
+        setTimeout(function () { node.classList.remove(c); }, 900);
+      })(sp, up ? "jh-tq-flash-up" : "jh-tq-flash-dn");
+    }
+  }
+  root.jhTabFlash = function () { return { seen: Object.keys(tqLast).length }; };
+  function watchFlash() {
+    var n = el("tabs");
+    if (!n || observed.flash === n || typeof MutationObserver !== "function") return;
+    observed.flash = n;
+    tabFlash();
+    new MutationObserver(function () { tabFlash(); }).observe(n, { childList: true, subtree: true, characterData: true });
   }
 
   function tabsOn() {
@@ -482,6 +517,7 @@
     watchRail();
     watch("tabs");
     watch("tabbar");
+    watchFlash();
     watchMenu();
     sweep();
     return !!el("tfbar");

@@ -1,0 +1,23 @@
+{
+ "$comment": "Dec 17 chart tab quotes (Khalid 18:04 UTC: 'the tops tabs in my chart should reflect live price and the percentage change'): the 30-second tab price refresh no longer stops when chart auto refresh is off; chart.html engine address &tq=20261217.",
+ "jh-chart-engine.js": {
+  "after": "7baf2366aa292a82abbca7e26dc3073a2febd87827b92c5ca72b6be696d3f0e8",
+  "before": "8982459a1e78a6c3f587dd10d33d1cac139a756b6998784c7e69959f45a10f43",
+  "pairs": [
+   [
+    "    if(tabQ.busy || replay.on || document.hidden) return; /* 2026-12-17 Khalid: tabs show the live price and day change even with chart auto refresh off */\n",
+    "    if(tabQ.busy || !liveOn || replay.on || document.hidden) return;\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "a50cbdea1e1f59556813cb85ab1353fd7b6cd18737c0b6e012a38de3fd6fe44a",
+  "before": "016ff8f47ed168628ec5669778c737064ee38b7ef2bf940d6a79cbb7925bc230",
+  "pairs": [
+   [
+    "&dpro=20261217&tq=20261217&fit=",
+    "&dpro=20261217&fit="
+   ]
+  ]
+ }
+}

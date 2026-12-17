@@ -13,7 +13,7 @@ const ledger = require('./helpers/chart-macro-line-preservation.cjs');
 test('chart.html loads the drawing layer after the rail and the engine carries its hooks', () => {
   const html = read('chart.html'), eng = read('jh-chart-engine.js');
   assert.match(html, /<script src="\/jh-chart-railkit\.js\?v=20261217"><\/script>\n<script src="\/jh-chart-drawpro\.js\?v=20261217"><\/script>/);
-  assert.match(html, /&rk=20261217&dpro=20261217&fit=/);
+  assert.match(html, /&rk=20261217&dpro=20261217&(?:tq=20261217&)?fit=/);   // Dec 17 tab quotes key follows (tests/chart-tab-live.test.js)
   assert.match(eng, /window\.jhDrawPaint\(d,\{w:w,h:h,sel:selDraw===d\.id\}\)/);
   assert.match(eng, /if\(hk!=null\)\{ parts\.push\(hk\); continue; \}/);
   assert.match(eng, /window\.jhDrawOverlay\(w,h\)/);
@@ -24,7 +24,8 @@ test('chart.html loads the drawing layer after the rail and the engine carries i
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-draw-pro/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    const under = ledger.peelTabLive(read(f), f);   // Dec 17 tab quotes layer sits on top (tests/chart-tab-live.test.js)
+    assert.equal(sha(under), L[f].after, f);
     assert.equal(sha(ledger.peelDrawPro(read(f), f)), L[f].before, f);
   }
 });

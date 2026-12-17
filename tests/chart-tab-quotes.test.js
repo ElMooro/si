@@ -5,7 +5,12 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const engine = fs.readFileSync(path.join(root, 'jh-chart-engine.js'), 'utf8');
-const BLOCK = fs.readFileSync(path.join(__dirname, 'fixtures/chart-macro-line/engine-tab-quotes.block.txt'), 'utf8');
+const BLOCK0 = fs.readFileSync(path.join(__dirname, 'fixtures/chart-macro-line/engine-tab-quotes.block.txt'), 'utf8');
+// Dec 17 (Khalid: "the tops tabs in my chart should reflect live price and the percentage change"): the refresh no longer stops
+// when chart auto refresh is off (tests/fixtures/chart-tab-live/pairs.json holds that one-line change).
+const LIVE = require('./fixtures/chart-tab-live/pairs.json')['jh-chart-engine.js'].pairs[0];
+const BLOCK = BLOCK0.replace(LIVE[1], () => LIVE[0]);
+assert.notEqual(BLOCK, BLOCK0);
 
 function world(opts) {
   opts = opts || {};
@@ -113,10 +118,12 @@ test('a tab opened later gets its figures on the next 5-second check, and one th
   assert.equal(w.calls.fetch.length + w.calls.lastPx.length, 0, 'the unpriceable tab is not hammered');
 });
 
-test('nothing is read while auto refresh is off, in replay, or with the page off screen', async () => {
+test('tab prices still refresh with auto refresh off (Dec 17); nothing is read in replay or with the page off screen', async () => {
+  const w0 = world({ snapshot: snap({ SPY: [700, 690] }), tabs: ['SPY'], painted: ['SPY'] });
+  vm.runInContext('liveOn=false', w0.ctx); await w0.ctx.refreshTabQuotes(false);
+  assert.equal(w0.calls.fetch.length, 1); assert.equal(w0.ctx.jhTabQuotes().passes, 1);
   const w = world({ snapshot: snap({ SPY: [700, 690] }), tabs: ['SPY'], painted: ['SPY'] });
-  vm.runInContext('liveOn=false', w.ctx); await w.ctx.refreshTabQuotes(false);
-  vm.runInContext('liveOn=true; replay.on=true', w.ctx); await w.ctx.refreshTabQuotes(false);
+  vm.runInContext('replay.on=true', w.ctx); await w.ctx.refreshTabQuotes(false);
   vm.runInContext('replay.on=false; document.hidden=true', w.ctx); await w.ctx.refreshTabQuotes(false);
   assert.equal(w.calls.fetch.length, 0); assert.equal(w.ctx.jhTabQuotes().passes, 0);
   vm.runInContext('document.hidden=false', w.ctx);

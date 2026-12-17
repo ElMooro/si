@@ -8977,7 +8977,7 @@ else if(o.id==="rvol"){
     tabQ.src[s]=src;
   }
   async function refreshTabQuotes(onlyMissing){
-    if(tabQ.busy || !liveOn || replay.on || document.hidden) return;
+    if(tabQ.busy || replay.on || document.hidden) return; /* 2026-12-17 Khalid: tabs show the live price and day change even with chart auto refresh off */
     tabQ.busy=true;
     try{
       var now=Date.now(), list=TABS.slice().filter(function(s){ return !onlyMissing || !quotes[s]; });
