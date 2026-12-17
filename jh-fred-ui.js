@@ -14,24 +14,34 @@
  * and in frequency: add W: for Weekly ending Monday, B : for Biweekly ending Monday, M: for Monthly, Q: Quarterly, S: Semiannual,
  * A : Annual . Also keep both drop menu". So the main chart's ticker line also carries one-click icons (QUICK_UNITS, QUICK_FREQS)
  * beside the Units menu; a second click on a lit icon goes back to Levels / the native frequency. Both menus stay as they were.
+ * Khalid, 2026-12-17: "Also add any popular char features like this that hedge funds and institutions use to my chart". The main chart's
+ * frequency row now also carries one-click pro views that the chart did not have (PRO_QUICK): 3M / 6M annualized rate, Z-score and
+ * percentile in the series' own history, drawdown from the record high (math in jh-fred-units.js, PRO_UNITS), plus Log scale and grey
+ * US recession bands (NBER, from FRED USREC; Rec is off until clicked and remembered in localStorage jh-main-rec). The same views are in
+ * the Units menu under "Pro views". The engine's own change menu already had YTD, From high/low (52 weeks), 20-bar stretch z-score,
+ * vs 50/200-bar average and vs SPX, so those are not repeated.
  * FRED's order: the frequency is rolled up first (Average by default, Sum or End of Period), then the unit is applied.
  */
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.1.0";
+  window.__jhFredUi = "1.2.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
   /* shared choice for this page: unit, frequency ("" = native), roll-up method, index date (day number) */
   var sel = { unit: "lin", freq: "", method: "avg", indexDay: null }, baseDay = null;
-  var PCT = { pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1 }, SIGNED = { chg: 1, ch1: 1, pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1 };
+  var PCT = { pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1, c3a: 1, c6a: 1, pct: 1, ddh: 1 }, SIGNED = { chg: 1, ch1: 1, pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1, c3a: 1, c6a: 1, zsc: 1, ddh: 1 };
   var ENGINE_LABEL = { price: "Value", dod: "DoD %", wow: "WoW %", mom: "MoM %", qoq: "QoQ %", yoy: "YoY %", yoyd: "Chg from yr ago", pch: "% Chg", chg: "Change", ytd: "YTD %", fromhigh: "From high", fromlow: "From low", vsspy: "vs SPX" };
 
   /* one-click icons on the main chart's ticker line (2026-12-17) */
   var QUICK_UNITS = [["ch1", "\u0394YoY", "Change from a year ago"], ["pc1", "%YoY", "Percent change from a year ago"]];
   var QUICK_FREQS = [["wem", "W", "Weekly, ending Monday"], ["bwem", "B", "Biweekly, ending Monday"], ["m", "M", "Monthly"], ["q", "Q", "Quarterly"],
     ["sa", "S", "Semiannual"], ["a", "A", "Annual"]];
+  /* one-click pro views on the main chart's frequency row (2026-12-17) */
+  var PRO_QUICK = [["unit", "c3a", "3M", "3-month annualized rate of change"], ["unit", "c6a", "6M", "6-month annualized rate of change"],
+    ["unit", "zsc", "Z", "Z-score: how many standard deviations from the series' own average"], ["unit", "pct", "%ile", "Percentile in the series' own history up to each date"],
+    ["unit", "ddh", "DD", "Drawdown from the record high"], ["sep"], ["x", "log", "Log", "Log price scale"], ["x", "rec", "Rec", "Grey bands for US recessions (NBER, FRED USREC)"]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }
@@ -102,9 +112,13 @@
   D.addEventListener("mousedown", function (e) { if (menuEl && !menuEl.contains(e.target) && !(menuBtn && menuBtn.contains(e.target))) closeMenu(); }, true);
   D.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
 
-  function unitsMenu() {
+  function unitsMenu(pro) {
     var fu = U(), h = "<div class=h>Units</div>";
     fu.UNITS.forEach(function (u) { h += "<button data-k=unit data-v='" + u[0] + "' class='" + (u[0] === sel.unit ? "on" : "") + "'>" + esc(u[1]) + "</button>"; });
+    if (pro && fu.PRO_UNITS) {
+      h += "<div class=h>Pro views</div>";
+      fu.PRO_UNITS.forEach(function (u) { h += "<button data-k=unit data-pro=1 data-v='" + u[0] + "' class='" + (u[0] === sel.unit ? "on" : "") + "'>" + esc(u[1]) + "</button>"; });
+    }
     if (sel.unit === "idx") h += "<div class=note>Index date <input type=date data-k=indexDate value='" + (sel.indexDay != null ? fu.iso(sel.indexDay) : "") + "'></div>";
     return h;
   }
@@ -142,7 +156,8 @@
   function set(el, html) { if (el.__h !== html) { el.__h = html; el.innerHTML = html; } }
   function cls(el, c, on) { if (el.classList.contains(c) !== !!on) el.classList.toggle(c, !!on); }
   /* builds the two controls; get() returns {points, native, last, engineMode} for the series on screen */
-  function controls(get, apply, quick) {
+  /* quick: true for the main chart's icons; xtra: {log:{on,toggle}, rec:{on,toggle}} for its Log and Rec icons */
+  function controls(get, apply, quick, xtra) {
     var wrap = D.createElement("span"); wrap.className = "jhfu-u"; wrap.setAttribute("data-jhfu", "1");
     var ub = D.createElement("button"); ub.type = "button"; ub.className = "jhfu-b"; ub.title = "Units (FRED): Levels, Change, Percent Change, from Year Ago, annual rates, Index";
     wrap.appendChild(ub);
@@ -164,7 +179,19 @@
     var fb = D.createElement("button"); fb.type = "button"; fb.className = "jhfu-b"; fb.title = "Modify frequency (FRED): roll the series up to a lower frequency";
     var mb = D.createElement("button"); mb.type = "button"; mb.className = "jhfu-b"; mb.title = "Aggregation method";
     var vv = D.createElement("span"); vv.className = "jhfu-v";
-    row.appendChild(fb); row.appendChild(mb); row.appendChild(vv);
+    row.appendChild(fb); row.appendChild(mb);
+    if (quick) {
+      var ps = D.createElement("span"); ps.className = "jhfu-q jhfu-p"; ps.setAttribute("data-jhfu", "1");
+      PRO_QUICK.forEach(function (q) {
+        if (q[0] === "sep") { var sp = D.createElement("span"); sp.className = "jhfu-sep"; ps.appendChild(sp); return; }
+        if (q[0] === "x" && !(xtra && xtra[q[1]])) return;
+        var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[3]; b.textContent = q[2];
+        b.setAttribute("data-q", q[0] + ":" + q[1]); b.__q = { kind: q[0], id: q[1] };
+        ps.appendChild(b); qb.push(b);
+      });
+      row.appendChild(ps);
+    }
+    row.appendChild(vv);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
     ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (ev) { [ub, fb, mb].concat(qb).forEach(function (b) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); }); });
     qb.forEach(function (b) {
@@ -175,6 +202,8 @@
           /* a lit icon goes back to Levels; from an engine change view (YoY %, DoD...) it switches to the FRED unit */
           var eng = g.engineMode && g.engineMode !== "price" && !/^fu_/.test(g.engineMode);
           pick("unit", !eng && sel.unit === q.id ? "lin" : q.id, g.points);
+        } else if (q.kind === "x") {
+          xtra[q.id].toggle(); setTimeout(paint, 0); return;
         } else {
           if (!freqOk(q.id, g.native)) return;
           pick("freq", sel.freq === q.id ? "" : q.id, g.points);
@@ -182,7 +211,7 @@
         apply();
       });
     });
-    ub.addEventListener("click", function (e) { stop(e); if (menuBtn === ub) return closeMenu(); var g = get(); openMenu(ub, unitsMenu(), function (k, v) { pick(k, v, g.points); apply(); }); });
+    ub.addEventListener("click", function (e) { stop(e); if (menuBtn === ub) return closeMenu(); var g = get(); openMenu(ub, unitsMenu(!!quick), function (k, v) { pick(k, v, g.points); apply(); }); });
     fb.addEventListener("click", function (e) { stop(e); if (menuBtn === fb) return closeMenu(); var g = get(); openMenu(fb, freqMenu(g.native), function (k, v) { pick(k, v, g.points); apply(); }); });
     mb.addEventListener("click", function (e) { stop(e); if (menuBtn === mb) return closeMenu(); var g = get(); openMenu(mb, methodMenu(), function (k, v) { pick(k, v, g.points); apply(); }); });
     function paint() {
@@ -200,6 +229,7 @@
       qb.forEach(function (b) {
         var q = b.__q;
         if (q.kind === "unit") { cls(b, "on", !eng && sel.unit === q.id); return; }
+        if (q.kind === "x") { cls(b, "on", !!xtra[q.id].on()); return; }
         var ok = freqOk(q.id, nat);
         cls(b, "off", !ok); cls(b, "on", ok && f === q.id);
         var t = q.id && fu.FREQS[q.id] ? fu.FREQS[q.id][0] : "";
@@ -210,12 +240,113 @@
     return { unit: wrap, row: row, paint: paint, quick: qs };
   }
 
+  /* ================= grey US recession bands on the main chart (2026-12-17) ================= */
+  /* NBER peaks and troughs since 1948 (month after the peak .. trough month), used until FRED USREC answers */
+  var NBER = [["1948-12", "1949-10"], ["1953-08", "1954-05"], ["1957-09", "1958-04"], ["1960-05", "1961-02"], ["1970-01", "1970-11"],
+    ["1973-12", "1975-03"], ["1980-02", "1980-07"], ["1981-08", "1982-11"], ["1990-08", "1991-03"], ["2001-04", "2001-11"],
+    ["2008-01", "2009-06"], ["2020-03", "2020-04"]];
+  function monthSec(ym, add) { var p = String(ym).split("-"); return Date.UTC(+p[0], (+p[1] || 1) - 1 + (add || 0), 1) / 1000; }
+  /* USREC observations -> [start, end) periods in seconds, one per run of months valued 1 */
+  function recPeriods(obs) {
+    var out = [], cur = null;
+    (obs || []).forEach(function (o) {
+      var d = Array.isArray(o) ? o[0] : o && (o.date || o.d), v = Array.isArray(o) ? o[1] : o && (o.value != null ? o.value : o.v);
+      if (!d) return;
+      var ym = String(d).slice(0, 7), on = +v >= 0.5;
+      if (on && !cur) cur = [monthSec(ym), monthSec(ym, 1)];
+      else if (on && cur) cur[1] = monthSec(ym, 1);
+      else if (!on && cur) { out.push(cur); cur = null; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function tSec(t) {
+    if (typeof t === "number") return t > 1e12 ? t / 1000 : t;
+    if (typeof t === "string") { var ms = Date.parse(t.length <= 10 ? t + "T00:00:00Z" : t); return isNaN(ms) ? null : ms / 1000; }
+    if (t && typeof t === "object" && t.year) return Date.UTC(t.year, (t.month || 1) - 1, t.day || 1) / 1000;
+    return null;
+  }
+  function recessionBands(view) {
+    var KEY = "jh-main-rec", R = { on: false, periods: NBER.map(function (x) { return [monthSec(x[0]), monthSec(x[1], 1)]; }), source: "NBER list" };
+    try { R.on = localStorage.getItem(KEY) === "1"; } catch (e) {}
+    var layer = null, chartRef = null, loaded = false, raf = 0;
+    function load() {
+      if (loaded) return; loaded = true;
+      fetch("https://justhodl-data-proxy.raafouis.workers.dev/series?id=FRED%3AUSREC").then(function (r) { return r.json(); }).then(function (d) {
+        var per = recPeriods(d && (d.obs || d.observations || d.data));
+        if (per.length >= 5) { R.periods = per; R.source = "FRED USREC"; draw(); }
+      }).catch(function () {});
+    }
+    /* the times now plotted: the FRED view's points when one is on, else the bars */
+    function times() {
+      var v = view(), res = W.jhFredUnits && W.jhFredUnits.last ? W.jhFredUnits.last() : null;
+      var src = /^fu_/.test(v.mode || "") && res && res.points && res.points.length ? res.points : W.lastBars || [];
+      return src.map(function (b) { return tSec(b.time); });
+    }
+    function lowerIdx(a, v) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
+    function draw() {
+      raf = 0;
+      var ch = W.jhDeskChart;
+      if (!ch || typeof ch.chartElement !== "function") { if (layer) layer.innerHTML = ""; return; }
+      var host = ch.chartElement().parentNode; if (!host) return;
+      if (chartRef !== ch) {
+        chartRef = ch;
+        try { ch.timeScale().subscribeVisibleLogicalRangeChange(function () { if (R.on && !raf) raf = requestAnimationFrame(draw); }); } catch (e) {}
+      }
+      if (!layer || layer.parentNode !== host) {
+        if (layer) layer.remove();
+        layer = D.createElement("div"); layer.className = "jh-rec-layer"; layer.setAttribute("data-jhfu", "1");
+        layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:hidden";
+        if (W.getComputedStyle(host).position === "static") host.style.position = "relative";
+        host.appendChild(layer);
+      }
+      var v = view(), ts = times(), n = ts.length, html = "";
+      if (!R.on || n < 2 || ts[n - 1] - ts[0] < 200 * 86400 || /^\d+[smh]$/.test(String(v.tf || ""))) { layer.innerHTML = ""; layer.removeAttribute("data-bands"); return; }
+      var tsc = ch.timeScale(), el = ch.chartElement(), pw = 0, th = 0;
+      try { pw = ch.priceScale("right").width(); } catch (e) {}
+      try { th = tsc.height(); } catch (e) {}
+      var W0 = el.clientWidth - pw, H0 = el.clientHeight - th;
+      layer.style.width = Math.max(0, W0) + "px"; layer.style.height = Math.max(0, H0) + "px";
+      layer.style.left = (el.offsetLeft || 0) + "px"; layer.style.top = (el.offsetTop || 0) + "px";
+      var count = 0;
+      function xAt(i, dir) { for (var k = 0; k < 40 && i >= 0 && i < n; k++, i += dir) { var x = tsc.timeToCoordinate(ts[i]); if (x != null && isFinite(x)) return x; } return null; }
+      var spacing = 6; try { spacing = Math.max(1, tsc.options().barSpacing || 6); } catch (e) {}
+      R.periods.forEach(function (per) {
+        if (per[1] <= ts[0] || per[0] > ts[n - 1]) return;
+        var a = lowerIdx(ts, per[0]), z = lowerIdx(ts, per[1]) - 1;
+        if (z < a) return;
+        var x0 = xAt(a, 1), x1 = xAt(z, -1);
+        if (x0 == null || x1 == null) return;
+        x0 = Math.max(0, x0 - spacing / 2); x1 = Math.min(W0, x1 + spacing / 2);
+        if (x1 - x0 < 1) return;
+        count++;
+        html += '<i data-from="' + new Date(per[0] * 1000).toISOString().slice(0, 7) + '" data-to="' + new Date((per[1] - 86400) * 1000).toISOString().slice(0, 7) +
+          '" style="position:absolute;top:0;bottom:0;left:' + x0.toFixed(1) + "px;width:" + (x1 - x0).toFixed(1) + 'px;background:rgba(160,160,160,.16)"></i>';
+      });
+      if (layer.__h !== html) { layer.__h = html; layer.innerHTML = html; }
+      layer.setAttribute("data-bands", String(count));
+      layer.title = "US recessions (" + R.source + ")";
+    }
+    R.set = function (on) { R.on = !!on; try { localStorage.setItem(KEY, R.on ? "1" : "0"); } catch (e) {} if (R.on) load(); draw(); };
+    R.draw = draw;
+    R.state = function () { return { on: R.on, source: R.source, periods: R.periods.length, bands: layer ? +(layer.getAttribute("data-bands") || 0) : 0, list: layer ? Array.prototype.map.call(layer.querySelectorAll("i"), function (i) { return i.getAttribute("data-from") + ".." + i.getAttribute("data-to"); }) : [] }; };
+    if (R.on) load();
+    var sig = "";
+    setInterval(function () {
+      if (!R.on) { if (layer && layer.innerHTML) draw(); return; }
+      var ts = times(), v = view(), s2 = ts.length + ":" + ts[ts.length - 1] + ":" + v.mode + ":" + v.tf + ":" + (W.jhDeskChart ? 1 : 0) + ":" + W.innerWidth;
+      if (s2 !== sig) { sig = s2; draw(); }
+    }, 700);
+    if (W.addEventListener) W.addEventListener("resize", function () { if (R.on) draw(); });
+    return R;
+  }
+
   /* ================= main chart (chart.html) ================= */
   function mainChart() {
     var TX = W.JHChartTransforms, fu = U();
     if (!TX || !TX.DEF || !fu || typeof W.jhSetMode !== "function") return false;
-    fu.UNITS.forEach(function (u) {
-      TX.DEF["fu_" + u[0]] = { fred: true, pct: !!PCT[u[0]], signed: !!SIGNED[u[0]], zero: u[0] === "idx" ? 100 : u[0] === "lin" ? null : 0, compare: u[0] === "idx", label: u[2] };
+    fu.UNITS.concat(fu.PRO_UNITS || []).forEach(function (u) {
+      TX.DEF["fu_" + u[0]] = { fred: true, pct: !!PCT[u[0]], signed: !!SIGNED[u[0]], zero: u[0] === "idx" ? 100 : u[0] === "lin" ? null : u[0] === "pct" ? 50 : 0, compare: u[0] === "idx", label: u[2] };
     });
     var change = TX.change, lastRes = null;
     TX.change = function (points, mode) {
@@ -246,7 +377,11 @@
       else { TX.DEF["fu_" + sel.unit].label = label(); W.jhSetMode("fu_" + sel.unit); }
       setTimeout(ensure, 0);
     }
-    var C = controls(get, apply, true);
+    var REC = recessionBands(view);
+    var C = controls(get, apply, true, {
+      log: { on: function () { return +view().scale === 1; }, toggle: function () { if (typeof W.jhSetScale === "function") W.jhSetScale(+view().scale === 1 ? 0 : 1); } },
+      rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } }
+    });
     function ensure() {
       var host = D.getElementById("legend"); if (!host) return;
       var sym = host.querySelector(".leg-sym");
@@ -266,6 +401,7 @@
     if (!watch()) { var tries = 0, iv = setInterval(function () { if (watch() || ++tries > 60) clearInterval(iv); }, 500); }
     setInterval(function () { if (!menuEl) ensure(); }, 2000); /* time frame or symbol switches that leave the legend text alone */
     W.jhFredUnits = { get: function () { return JSON.parse(JSON.stringify(sel)); }, set: function (s) { Object.assign(sel, s || {}); apply(); }, last: function () { return lastRes; },
+      rec: function (on) { if (on != null) REC.set(on); return REC.state(); },
       quick: function () { return C.quick ? Array.prototype.map.call(C.quick.querySelectorAll(".jhfu-b"), function (b) { return { q: b.getAttribute("data-q"), on: b.classList.contains("on"), off: b.classList.contains("off") }; }) : []; } };
     return true;
   }

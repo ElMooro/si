@@ -83,6 +83,10 @@ test('a first or last period still filling is kept or left out as FRED does (ops
   const cpi = []; for (let y = 2020; y <= 2026; y++) for (let m = 1; m <= 12; m++) if (!(y === 2026 && m === 12)) cpi.push({ time: y + '-' + String(m).padStart(2, '0') + '-01', value: 1 });
   assert.deepEqual(['q', 'sa', 'a'].map((f) => lastOf(cpi, f)), ['2026-07-01', '2026-01-01', '2025-01-01']);
   assert.equal(F.compute(btc, { freq: 'm', partial: 'keep' }).points.slice(-1)[0].time, '2026-12-01');
+  // ops 8881: FRED keeps a biweekly period still filling (DGS10 through Dec 15, WALCL through Dec 10: both end on Dec 21)
+  assert.equal(lastOf(biz('2025-01-01', '2026-12-15', hol), 'bwem'), '2026-12-21');
+  const w2 = w.concat([{ time: '2026-12-16', value: 1 }]).filter((x) => x.time <= '2026-12-10');
+  assert.equal(lastOf(w2, 'bwem'), '2026-12-21');
 });
 
 test('Index to 100 after a roll-up rests on the period that holds the chosen date', () => {
@@ -229,6 +233,64 @@ test('main chart: one-click icons beside Units set change from a year ago, % fro
   const st = () => Object.fromEntries(ctx.jhFredUnits.quick().map((x) => [x.q, x]));
   by('freq:wem').dispatch('click'); assert.equal(ctx.jhFredUnits.get().freq, '', 'W on weekly data changes nothing');
   assert.equal(st()['freq:wem'].off, true); assert.equal(st()['freq:bwem'].off, false);
+});
+
+test('pro views: 3M/6M annualized, z-score, percentile to date and drawdown from the record high (2026-12-17)', () => {
+  const m = [];
+  let v = 100;
+  for (let i = 0; i < 60; i++) { v *= i === 40 ? 0.8 : 1.01; m.push([new Date(Date.UTC(2020, i, 1)).toISOString().slice(0, 10), v]); }
+  const P = pts(m);
+  const c3 = F.compute(P, { unit: 'c3a' }).points; const last = m[m.length - 1][1], base3 = m[m.length - 4][1], base6 = m[m.length - 7][1];
+  assert.ok(near(c3[c3.length - 1].value, (Math.pow(last / base3, 4) - 1) * 100, 9));
+  assert.equal(c3[0].time, m[3][0], 'starts once three months exist');
+  const c6 = F.compute(P, { unit: 'c6a' }).points; assert.ok(near(c6[c6.length - 1].value, (Math.pow(last / base6, 2) - 1) * 100, 9));
+  const z = F.compute(P, { unit: 'zsc' }).points.map((p) => p.value);
+  const mean = z.reduce((a, b) => a + b, 0) / z.length; assert.ok(Math.abs(mean) < 1e-9, 'z-scores average zero');
+  const pc = F.compute(P, { unit: 'pct' }).points; assert.equal(pc.length, 41, 'from the 20th point');
+  assert.equal(pc[0].value, 100, 'a rising series sits at the top of its own past');
+  const dd = F.compute(P, { unit: 'ddh' }).points; assert.equal(dd[39].value, 0); assert.ok(near(dd[40].value, -20, 9), 'the 20% fall shows as -20%');
+  // monthly roll-up first, then the view, like the FRED units
+  const d = []; for (let i = 0; i < 800; i++) d.push({ time: Date.UTC(2023, 0, 2) / 1000 + i * 86400, value: 100 + i });
+  const r = F.compute(d, { unit: 'c3a', freq: 'm' }); assert.equal(r.freq, 'm'); assert.ok(r.points.length > 20);
+  const rd = F.compute(d, { unit: 'c3a' }).points; const lastD = rd[rd.length - 1];
+  assert.ok(lastD.value > 0 && lastD.base_time === d[d.length - 92].time, 'daily data compares with 91 days back');
+  assert.equal(F.UNITS.length, 9, 'FRED\'s own nine units stay as they were');
+  assert.deepEqual(F.PRO_UNITS.map((u) => u[0]), ['c3a', 'c6a', 'zsc', 'pct', 'ddh']);
+});
+
+test('main chart: pro icons on the frequency row (3M 6M Z %ile DD | Log Rec), Units menu lists them, nothing on the second chart', () => {
+  const calls = [], scales = [];
+  let scale = 0;
+  const TX = { DEF: {}, change: (p, m) => 'engine:' + m };
+  const ctx = page({ JHChartTransforms: TX, jhSetMode: (m) => { calls.push(m); return true; }, jhSetScale: (s) => { scale = s; scales.push(s); },
+    jhGetView: () => ({ mode: calls[calls.length - 1] || 'price', scale, tf: '1d' }) });
+  const bars = []; for (let i = 0; i < 900; i++) bars.push({ time: Date.UTC(2023, 0, 2) / 1000 + i * 86400, close: 100 + i });
+  ctx.lastBars = bars;
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  const sym = legend.appendChild(new El('div')); sym.className = 'leg-sym';
+  vm.runInNewContext(read('jh-fred-ui.js'), ctx);
+  const row = legend.children[1]; assert.ok(row.classList.contains('jhfu-f'));
+  const pro = row.children.find((c) => c.classList && c.classList.contains('jhfu-p')); assert.ok(pro, 'pro strip on the frequency row');
+  const icons = pro.children.filter((c) => c.attrs && c.attrs['data-q']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['3M', '6M', 'Z', '%ile', 'DD', 'Log', 'Rec']);
+  const by = (q) => icons.find((b) => b.attrs['data-q'] === q);
+  for (const u of ['c3a', 'c6a', 'zsc', 'pct', 'ddh']) {
+    by('unit:' + u).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
+    const out = TX.change(bars.map((b) => ({ time: b.time, value: b.close })), 'fu_' + u);
+    assert.ok(Array.isArray(out) && out.length > 100, u + ' draws');
+  }
+  assert.equal(TX.DEF.fu_pct.zero, 50); assert.equal(TX.DEF.fu_zsc.zero, 0); assert.equal(TX.DEF.fu_ddh.pct, true);
+  by('unit:ddh').dispatch('click'); assert.equal(calls.pop(), 'price', 'a second click goes back to the price');
+  by('x:log').dispatch('click'); assert.equal(scale, 1); by('x:log').dispatch('click'); assert.equal(scale, 0);
+  assert.equal(ctx.jhFredUnits.rec().on, false, 'recession bands start off');
+  assert.equal(ctx.jhFredUnits.rec().periods, 12, 'NBER list until FRED USREC answers');
+  // the Units menu keeps FRED's nine and adds the pro views under their own heading
+  let menu = null; const body = DOC.body, add = body.appendChild.bind(body);
+  body.appendChild = (c) => { if (c.className === 'jhfu-m') menu = c; return add(c); };
+  sym.querySelector('.jhfu-u').children[0].dispatch('click');
+  assert.ok(menu && /Pro views/.test(menu.innerHTML));
+  assert.equal((menu.innerHTML.match(/data-k=unit data-v=/g) || []).length, 9);
+  assert.equal((menu.innerHTML.match(/data-pro=1/g) || []).length, 5);
 });
 
 test('second chart: hides the price series and draws the transformed line on the same axis, and puts it back for Levels', () => {

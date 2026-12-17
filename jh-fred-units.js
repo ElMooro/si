@@ -18,7 +18,17 @@
  *   Period dates are FRED's: weekly and biweekly periods are dated on their ending day, months/quarters/halves/years on their first day.
  *   "A year ago" is the same period a year earlier on the calendar (for business-daily data 260 observations = 52 weeks), so a missing
  *   observation never shifts the comparison onto the wrong date: if that period has no value, the point is left out, as FRED does.
- * Checked against FRED's own output by ops 8114 (DGS10, CBBTCUSD, WALCL, RESPPALGUONNWW, ICSA, CPIAUCSL, GDP). */
+ * Checked against FRED's own output by ops 8114 (DGS10, CBBTCUSD, WALCL, RESPPALGUONNWW, ICSA, CPIAUCSL, GDP).
+ *
+ * Pro views (2026-12-17, Khalid: "Also add any popular char features like this that hedge funds and institutions use to my chart").
+ * Not FRED units, so they sit in PRO_UNITS beside UNITS (UNITS stays FRED's nine). Same order: frequency first, then the view:
+ *        c3a  3-month annualized rate     ((x(t)/x(t-3 months)) ^ 4 - 1) * 100      (the macro desks' "3m ann." read of inflation, payrolls, M2)
+ *        c6a  6-month annualized rate     ((x(t)/x(t-6 months)) ^ 2 - 1) * 100
+ *        zsc  Z-score vs own history      (x(t) - mean) / standard deviation, over every point on the chart
+ *        pct  Percentile in own history   share of points up to t at or below x(t), * 100 (only the past, so no look-ahead; from the 20th point)
+ *        ddh  Drawdown from record high   (x(t) / highest x up to t - 1) * 100
+ *   "3 months earlier" is the same day 3 months back on the calendar for monthly and quarterly series; for daily and weekly series it is
+ *   the last observation on or before 91 (182) days back, within a week, annualized by 365.25 / days between. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.JHFredUnits = factory();
@@ -35,6 +45,13 @@
     ["cch", "Continuously Compounded Rate of Change", "Cont. chg"],
     ["cca", "Continuously Compounded Annual Rate of Change", "Cont. ann."],
     ["idx", "Index (Scale value to 100 for chosen date)", "Index =100"]
+  ];
+  var PRO_UNITS = [
+    ["c3a", "3-Month Annualized Rate of Change", "3M ann."],
+    ["c6a", "6-Month Annualized Rate of Change", "6M ann."],
+    ["zsc", "Z-Score vs Own History", "Z-score"],
+    ["pct", "Percentile in Own History (to date)", "Percentile"],
+    ["ddh", "Drawdown from Record High", "Drawdown"]
   ];
   var WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   // id -> [label, rank (lower = more frequent), n per year]
@@ -163,6 +180,9 @@
     var start = periodStart(g.lab, freq), end = periodEnd(g.lab, freq);
     var full = which === "last" ? g.lastDay >= nativeFloor(end, nat, firstDay) : g.firstDay <= start || (nat && /^(m|q|sa|a)$/.test(nat.id) && g.firstDay === start);
     if (full) return true;
+    /* ops 8881 (Dec 17 2026, against FRED's own output): a biweekly period still filling is kept at the end, even when thin
+       (DGS10 with 6 business days of Dec 8-21, WALCL with 1 of its 2 weeks) */
+    if (which === "last" && FREQS[freq][1] === 4 && g.n > 0) return true;
     if (!nat || /^(m|q|sa|a)$/.test(nat.id)) return false;
     var step = nat.id === "w" ? 7 : nat.id === "bw" ? 14 : 1;
     return g.days * step / (end - start + 1) >= KEEP_COVER;
@@ -235,10 +255,66 @@
     a = ymd(d);
     return dayFromYmd(a.y, a.m - (nat.id === "m" ? 1 : nat.id === "q" ? 3 : nat.id === "sa" ? 6 : 12), a.d);
   }
+  function lowerBound(a, v) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
+  function upperBound(a, v) { var lo = 0, hi = a.length; while (lo < hi) { var m = (lo + hi) >> 1; if (a[m] <= v) lo = m + 1; else hi = m; } return lo; }
+  function proTransform(pts, unit, opts) {
+    var out = [], i, n = pts.length;
+    if (unit === "zsc") {
+      if (n < 3) return out;
+      var sum = 0, sq = 0;
+      for (i = 0; i < n; i++) sum += pts[i].value;
+      var mean = sum / n;
+      for (i = 0; i < n; i++) sq += (pts[i].value - mean) * (pts[i].value - mean);
+      var sd = Math.sqrt(sq / (n - 1));
+      if (!(sd > 0)) return out;
+      for (i = 0; i < n; i++) out.push({ time: pts[i].time, value: (pts[i].value - mean) / sd });
+      return out;
+    }
+    if (unit === "pct") {
+      var sorted = [];
+      for (i = 0; i < n; i++) {
+        var v = pts[i].value;
+        sorted.splice(upperBound(sorted, v), 0, v);
+        if (sorted.length >= 20) out.push({ time: pts[i].time, value: upperBound(sorted, v) / sorted.length * 100 });
+      }
+      return out;
+    }
+    if (unit === "ddh") {
+      var hi = -Infinity;
+      for (i = 0; i < n; i++) {
+        if (pts[i].value > hi) hi = pts[i].value;
+        if (hi > 0 && pts[i].value > 0) out.push({ time: pts[i].time, value: (pts[i].value / hi - 1) * 100 });
+      }
+      return out;
+    }
+    /* c3a / c6a */
+    var months = unit === "c6a" ? 6 : 3, f = opts.freq && FREQS[opts.freq], nat = opts.native || nativeOf(pts);
+    var monthly = f ? f[1] >= 5 : /^(m|q|sa|a)$/.test(nat.id);
+    var days = pts.map(function (p) { return dayOf(p.time); }), byDay = {};
+    for (i = 0; i < n; i++) byDay[days[i]] = i;
+    for (i = 0; i < n; i++) {
+      var j = null, pw;
+      if (monthly) { var a = ymd(days[i]); j = byDay[dayFromYmd(a.y, a.m - months, a.d)]; pw = 12 / months; }
+      else {
+        if (nat.intraday) return out;
+        var target = days[i] - (months === 6 ? 182 : 91), k = lowerBound(days, target + 1) - 1;
+        if (k >= 0 && target - days[k] <= 7) j = k;
+        if (j != null) pw = 365.25 / (days[i] - days[j]);
+      }
+      if (j == null || j >= i) continue;
+      var x = pts[i].value, b = pts[j].value;
+      if (!(b > 0) || !(x > 0)) continue;
+      var r = (Math.pow(x / b, pw) - 1) * 100;
+      if (isFinite(r)) out.push({ time: pts[i].time, value: r, base_time: pts[j].time });
+    }
+    return out;
+  }
+  function isPro(u) { for (var i = 0; i < PRO_UNITS.length; i++) if (PRO_UNITS[i][0] === u) return true; return false; }
   function transform(points, unit, opts) {
     opts = opts || {};
     var pts = clean(points), n = opts.n || 1, out = [], i;
     if (!pts.length) return out;
+    if (isPro(unit)) return proTransform(pts, unit, opts);
     if (unit === "lin" || !unit) return pts.map(function (p) { return { time: p.time, value: p.value }; });
     if (unit === "idx") {
       var bi = 0;
@@ -284,12 +360,13 @@
     var res = transform(agg.points, unit, { n: n, indexTime: ixT, native: nat, freq: freq });
     return { points: res, native: nat, freq: freq, freqLabel: freq ? FREQS[freq][0] : nat.label, n: n, unit: unit, unitLabel: unitLabel(unit), dropped: agg.dropped };
   }
-  function unitLabel(u) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i][0] === u) return UNITS[i][1]; return "Levels"; }
-  function shortLabel(u) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i][0] === u) return UNITS[i][2]; return "Value"; }
+  var ALL = UNITS.concat(PRO_UNITS);
+  function unitLabel(u) { for (var i = 0; i < ALL.length; i++) if (ALL[i][0] === u) return ALL[i][1]; return "Levels"; }
+  function shortLabel(u) { for (var i = 0; i < ALL.length; i++) if (ALL[i][0] === u) return ALL[i][2]; return "Value"; }
   function isAbs(u) { return u === "chg" || u === "ch1"; }
 
   return {
-    UNITS: UNITS, FREQS: FREQS, FREQ_ORDER: FREQ_ORDER, METHODS: METHODS, BW_ANCHOR: BW_ANCHOR,
+    UNITS: UNITS, PRO_UNITS: PRO_UNITS, isPro: isPro, FREQS: FREQS, FREQ_ORDER: FREQ_ORDER, METHODS: METHODS, BW_ANCHOR: BW_ANCHOR,
     nativeOf: nativeOf, choices: choices, aggregate: aggregate, transform: transform, compute: compute,
     unitLabel: unitLabel, shortLabel: shortLabel, isAbs: isAbs, dayOf: dayOf, iso: iso, periodOf: periodOf
   };
