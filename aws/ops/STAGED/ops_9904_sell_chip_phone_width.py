@@ -74,9 +74,13 @@ def main():
                 page.goto("%s/asset-picker.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
                 for _ in range(40):
                     page.wait_for_timeout(500)
-                    if page.evaluate("() => document.querySelectorAll('tr[data-s]').length") > 50:
-                        break
+                    try:
+                        if page.evaluate("() => document.querySelectorAll('tr[data-s]').length") > 50:
+                            break
+                    except Exception:  # noqa: BLE001
+                        pass
                 page.wait_for_timeout(4000)
+                r.log("%s: page address %s" % (label, page.url))
                 w = page.evaluate(WIDE)
                 r.log("%s: off the side %s px, chips %s" % (label, w, page.evaluate("() => document.querySelectorAll('.jh-sell-chip').length")))
                 for line in page.evaluate(WHO):
