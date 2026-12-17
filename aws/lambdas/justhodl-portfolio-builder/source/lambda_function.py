@@ -26,7 +26,7 @@ import pb_math as M
 import pb_universe as U
 
 ENGINE = "justhodl-portfolio-builder"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/portfolio-builder.json"
 STATE = "data/portfolio-builder/_state.json"

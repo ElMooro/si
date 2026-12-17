@@ -638,7 +638,7 @@ def backtest(rets, cash, months, start_decision="1995-12", rebal_on="bl_balanced
                 if sig:
                     vm.add(sig, rets[s][k] - cash.get(k, 0.0))
         vm.refit()
-        if k < start_decision or t + 1 >= len(months):
+        if k < start_decision:      # the last month is decided too: that is today's portfolio (simulate stops before it)
             continue
         prev = {mid: tg[max(tg)] for mid, tg in targets.items() if tg}
         rb = rebalance(rets, cash, months, t, vm, prev=prev, kappa=kappa)
