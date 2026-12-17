@@ -92,3 +92,41 @@ test('year chart draws a line per rule and handles nothing', () => {
   assert.match(svg, /1996/);
   assert.match(S.yearChart([{ color: '#fff', pts: [] }]), /No years/);
 });
+
+test('auto mode puts a short chip after the ticker in each listed row, once', async () => {
+  const S = require('../jh-sell-rules.js');
+  function el(tag, attrs, kids) {
+    const e = { tag, attrs: attrs || {}, kids: kids || [], html: [], textContent: '' };
+    e.getAttribute = (k) => (k in e.attrs ? e.attrs[k] : null);
+    e.querySelector = (q) => {
+      if (q === 'th, td') return e.kids.find((k) => k.tag === 'th' || k.tag === 'td') || null;
+      if (q === 'b') return e.kids.find((k) => k.tag === 'b') || null;
+      if (q === '.jh-sell-chip') return e.chip || null;
+      return null;
+    };
+    e.insertAdjacentHTML = (where, h) => { e.html.push([where, h]); const owner = e.parent || e; owner.chip = { getAttribute: () => /data-for="([^"]+)"/.exec(h)[1], remove: () => { owner.chip = null; } }; };
+    e.kids.forEach((k) => { k.parent = e; });
+    return e;
+  }
+  const b1 = el('b'); b1.textContent = 'AAPL';
+  const r1 = el('tr', { 'data-s': 'SPY' }, [el('th', {}, [el('b')])]);
+  const r2 = el('tr', {}, [el('td', {}, [b1])]);
+  const r3 = el('tr', { 'data-s': 'ZZZZ' }, [el('th')]);
+  const doc = { body: {}, querySelectorAll: () => [r1, r2, r3] };
+  const data = { rules: [{ id: 'ma200', name: '200-day average' }], rows: [
+    { t: 'SPY', v: 'Hold', fire: [] }, { t: 'AAPL', v: 'Sell', why: 'trend broke', fire: ['ma200'] }] };
+  const win = { document: doc, location: { hostname: 'justhodl.ai' }, fetch: async () => ({ ok: true, json: async () => data }) };
+  const c = S.client(win);
+  await c.auto('tr');
+  const spyCell = r1.kids[0], aaplCell = r2.kids[0];
+  assert.equal(spyCell.kids[0].html.length, 1);
+  assert.match(spyCell.kids[0].html[0][1], />Hold</);
+  assert.equal(b1.html.length, 1);
+  assert.match(b1.html[0][1], />Sell</);
+  assert.doesNotMatch(b1.html[0][1], /trend broke</);
+  assert.match(b1.html[0][1], /title="Sell \(trend broke\): 200-day average"/);
+  assert.equal(r3.kids[0].html.length, 0);
+  await c.auto('tr');
+  assert.equal(b1.html.length, 1, 'no second chip when nothing changed');
+  void aaplCell;
+});

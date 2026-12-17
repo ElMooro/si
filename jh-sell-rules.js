@@ -12,7 +12,14 @@
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else { root.JHSellRules = api; root.JHSell = api.client(root); }
+  else {
+    root.JHSellRules = api; root.JHSell = api.client(root);
+    var me = root.document && root.document.currentScript, auto = me && me.getAttribute('data-sell-auto');
+    if (auto != null) {
+      var go = function () { root.JHSell.auto(auto || 'tr[data-s]'); };
+      if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', go); else go();
+    }
+  }
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
   var VERSION = '1.0.0';
@@ -87,10 +94,10 @@
     });
     return out;
   }
-  function chipHtml(row, names) {
+  function chipHtml(row, names, brief) {
     if (!row || !row.v) return '';
     var tip = row.v + (row.why ? ' (' + row.why + ')' : '') + ((row.fire || []).length ? ': ' + row.fire.map(function (id) { return (names && names[id]) || id; }).join(', ') : ': no rule fires');
-    return '<span class="jh-sell-chip" title="' + esc(tip) + '" style="display:inline-block;font:600 10px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:0 6px;border-radius:9px;border:1px solid ' + VCOLOR[row.v] + ';color:' + VCOLOR[row.v] + ';margin-left:6px;white-space:nowrap">' + esc(row.v === 'Hold' ? 'Hold' : row.v + (row.why ? ' · ' + row.why : '')) + '</span>';
+    return '<span class="jh-sell-chip" title="' + esc(tip) + '" style="display:inline-block;font:600 10px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:0 6px;border-radius:9px;border:1px solid ' + VCOLOR[row.v] + ';color:' + VCOLOR[row.v] + ';margin-left:6px;white-space:nowrap">' + esc(row.v === 'Hold' || brief ? row.v : row.v + (row.why ? ' · ' + row.why : '')) + '</span>';
   }
 
   // ------------------------------------------------------------------ for other pages: window.JHSell
@@ -121,6 +128,47 @@
             if (r) el.insertAdjacentHTML('beforeend', chipHtml(r, names));
           });
           return els.length;
+        });
+      },
+      // Pages that list picks load this script with data-sell-auto="<rows selector>": every matching row gets a chip
+      // after the ticker in its first cell (the row's data-s, else the bold text of that cell), and again whenever
+      // the page redraws. Rows whose ticker has no signal are left alone.
+      auto: function (sel) {
+        sel = sel || 'tr';
+        var doc = win.document, busy = false, timer = null;
+        function tickerOf(tr) {
+          var t = tr.getAttribute('data-sell-t') || tr.getAttribute('data-s');
+          var cell = tr.querySelector('th, td');
+          if (!t && cell) { var b = cell.querySelector('b'); t = b ? b.textContent : ''; }
+          return { t: t, cell: cell };
+        }
+        function run() {
+          if (!rows) return;
+          busy = true;
+          var n = 0;
+          Array.prototype.forEach.call(doc.querySelectorAll(sel), function (tr) {
+            var x = tickerOf(tr);
+            if (!x.cell || !x.t) return;
+            var r = rows[key(x.t)], old = x.cell.querySelector('.jh-sell-chip');
+            if (old && old.getAttribute('data-for') === (r ? r.t + r.v : '')) return;
+            if (old) old.remove();
+            if (!r) return;
+            var at = x.cell.querySelector('b') || x.cell;
+            at.insertAdjacentHTML(at === x.cell ? 'beforeend' : 'afterend', chipHtml(r, names, true).replace('<span ', '<span data-for="' + esc(r.t + r.v) + '" '));
+            n++;
+          });
+          busy = false;
+          return n;
+        }
+        return load().then(function () {
+          run();
+          if (win.MutationObserver) {
+            new win.MutationObserver(function () {
+              if (busy) return;
+              clearTimeout(timer); timer = setTimeout(run, 250);
+            }).observe(doc.body, { childList: true, subtree: true });
+          }
+          return true;
         });
       }
     };
