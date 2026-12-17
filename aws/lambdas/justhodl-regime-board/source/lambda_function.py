@@ -619,6 +619,8 @@ def run(event=None, context=None):
             "Seventeen readings in six pillars describe each month since 1985. Each reading is compared only with its own "
             "past (a z-score up to that month). Monthly releases (CPI, M2, unemployment, industrial production, Japan's "
             "rate) are used one month late, when they were actually out.",
+            "The readings are today's versions of the data. Some series (CPI, M2, industrial production, unemployment) were "
+            "later revised, so the test saw slightly cleaner numbers than investors had at the time.",
             "The %d past months closest to now, at least %d months apart, are the look-alikes; for a hold of h months only "
             "months whose h-month outcome was already known count." % (C.K, C.GAP),
             "Expected return over Treasury bills is the look-alikes' average pulled toward the asset's usual result "
