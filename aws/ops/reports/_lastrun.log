@@ -1,62 +1,43 @@
-executing-against: ad4cf78f0ce0d91025a2185ab48debd979f4b4e9
-Crypto history probe (ETH starts 2017?)
-[20:08:03] BTC proxy 0 first None src polygon (warehouse empty) | yahoo first 2014-09-17
-[20:08:05] ETH proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
-[20:08:07] XRP proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
-[20:08:10] SOL proxy 0 first None src polygon (warehouse empty) | yahoo first 2020-04-10
-[20:08:12] BNB proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
-[20:08:16] DOGE proxy 3488 first 2017-05-31 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:20] ADA proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:25] TRX proxy 3384 first 2017-09-12 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:28] LINK proxy 3377 first 2017-09-19 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:31] AVAX proxy 2278 first 2020-09-22 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-07-13
-[20:08:34] XLM proxy 4519 first 2014-08-04 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:38] LTC proxy 4755 first 2013-11-04 src polygon stand-in: fmp (warehouse empty) | yahoo first 2014-09-17
-[20:08:41] BCH proxy 3436 first 2017-07-22 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:44] DOT proxy 2012 first 2021-06-15 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-20
-[20:08:48] XMR proxy 4595 first 2014-05-20 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:52] ETC proxy 3800 first 2016-07-23 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:08:55] ATOM proxy 2836 first 2019-03-14 src polygon stand-in: fmp (warehouse empty) | yahoo first 2019-03-14
-[20:09:00] UNI proxy 2284 first 2020-09-16 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:09:10] NEAR proxy 0 first None src polygon (warehouse empty) | yahoo first 2020-10-14
-[20:09:12] HBAR proxy 0 first None src polygon (warehouse empty) | yahoo first 2019-09-17
-[20:09:14] FIL proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-12-13
-[20:09:16] AAVE proxy 0 first None src polygon (warehouse empty) | yahoo first 2020-10-02
-[20:09:19] ALGO proxy 2738 first 2019-06-20 src polygon stand-in: fmp (warehouse empty) | yahoo first 2019-06-21
-[20:09:22] XTZ proxy 3456 first 2017-07-02 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:09:29] EOS proxy 3461 first 2017-06-27 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:09:32] ZEC proxy 3639 first 2016-12-31 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:09:35] DASH proxy 3538 first 2017-04-11 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:09:39] MKR proxy 3335 first 2017-01-28 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-20
-[20:09:42] SHIB proxy 2072 first 2021-04-16 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-01
-[20:09:45] TON proxy 2302 first 2020-08-29 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-29
-[20:09:48] SUI proxy 1325 first 2023-05-03 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:09:51] APT proxy 1522 first 2022-10-18 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:09:55] ARB proxy 1367 first 2023-03-22 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:09:58] OP proxy 1661 first 2022-06-01 src polygon stand-in: fmp (warehouse empty) | yahoo first 2022-03-14
-[20:10:01] PEPE proxy 1339 first 2023-04-19 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:10:03] ICP proxy 0 first None src polygon (warehouse empty) | yahoo first 2021-05-10
-[20:10:05] VET proxy 0 first None src polygon (warehouse empty) | yahoo first 2018-08-03
-[20:10:07] BSV proxy 0 first None src polygon (warehouse empty) | yahoo first 2018-11-09
-[20:10:11] NEO proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
-[20:10:14] IOTA proxy 3195 first 2018-03-20 src polygon stand-in: fmp (warehouse empty) | yahoo first 2023-09-30
-[20:10:18] XEM proxy 3488 first 2017-05-31 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:10:21] WAVES proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:10:25] QTUM proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:10:28] BAT proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:10:32] MANA proxy 3442 first 2017-07-16 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
-[20:10:34] SAND proxy 2317 first 2020-08-14 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-14
-[20:10:38] COMP proxy 2377 first 2020-06-15 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:10:41] CRV proxy 2317 first 2020-08-14 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-14
-[20:10:44] GRT proxy 2193 first 2020-12-16 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:10:47] LDO proxy 2173 first 2021-01-05 src polygon stand-in: fmp (warehouse empty) | yahoo first 2021-01-05
-[20:10:50] INJ proxy 2249 first 2020-10-21 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-10-21
-[20:10:53] RNDR proxy 1779 first 2022-02-03 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:10:57] STX proxy 2607 first 2019-10-29 src polygon stand-in: fmp (warehouse empty) | yahoo first None
-[20:10:59] KAS proxy 1661 first 2022-06-01 src polygon stand-in: fmp (warehouse empty) | yahoo first 2022-06-01
-[20:11:05] crypto docs under data/: 58
-[20:11:07] coinmetrics status 400; PriceUSD assets 1161
-[20:11:22] cryptocompare ETH {'status': 401, 'n': 0, 'first': None, 'msg': None, 'has_vol': False}
-[20:12:12] ✅ done in 251s
+executing-against: 66b91c67b84a2f7769edb2f9ede60970fb271855
+── 0. engine: 6-month and 1-year flow windows ──
+[20:39:50] new engine code deployed after 8 checks
+[20:39:50] engine run started (async)
+[20:57:58] AAPL stock doc: flow_columns None flows_usd None
+[20:57:58] IBIT: w5 -263468429 w20 -4528965422 w60 -4741298324 w126 None w252 None
+[20:57:59] GLD: w5 -673317704 w20 -2349687917 w60 -3220000629 w126 None w252 None
+[20:57:59] QQQ: w5 -657331360 w20 1595904831 w60 22513627636 w126 None w252 None
+── 1. site deploy ──
+[20:57:59] my-heatmap 1.1.0 live after 1 checks
+[20:57:59] installing playwright
+── 2. desktop 1440x900 ──
+[20:58:32] ready True flows True: {"n": 55, "h1": 0, "h1text": "", "pens": 54, "legend": "Institutions: \u25b2 adding \u25bc dumping \u2022 steady", "status": "54 picks + S&P 500 \u00b7 strongest 1M first \u00b7 read 8:58 PM", "lastBottom": 1184, "vh": 900, "sw": 1440}
+[20:58:32]   tile {"s": "^GSPC", "v": "-2.025", "box": [8, 158, 156, 144], "pen": false, "fl": ["dumping:\u25bc\u2212$11B", "dumping:\u25bc\u2212$33B", "adding:\u25b2+$34B", "adding:\u25b2+$72B", "na:no data"], "text": "S&P 500 \u2605 Index \u00b7 always first 7191.86 +3.1% 1W +2.0% \u25bc\u2212$11B 1M \u22122.0% \u25bc\u2212$33B 1Q \u22125.8% \u25b2+$34B 6M \u22123.1% \u25b2+$72B 1Y +7.0% no data"}
+[20:58:32]   tile {"s": "PLTR", "v": "24.256", "box": [167, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$118M", "na:no data", "adding:\u25b2+$9.8B", "na:no data", "na:no data"], "text": "PLTR #1 \u270e Palantir Technologies Inc 194.53 +6.3% 1W +7.6% \u25b2+$118M 1M +24.3% no data 1Q +10.4% \u25b2+$9.8B 6M +48.9% no data 1Y +9.7% no data"}
+[20:58:32]   tile {"s": "AVGO", "v": "13.981", "box": [325, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$804M", "na:no data", "steady:\u2022+$686M", "na:no data", "na:no data"], "text": "AVGO #2 \u270e Broadcom Inc 389.36 +8.0% 1W +20.7% \u25b2+$804M 1M +14.0% no data 1Q +12.1% \u2022+$686M 6M \u22120.9% no data 1Y +19.4% no data"}
+[20:58:32]   tile {"s": "META", "v": "13.612", "box": [484, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$361M", "na:no data", "adding:\u25b2+$25B", "na:no data", "na:no data"], "text": "META #3 \u270e Meta Platforms Inc 703.11 +3.7% 1W +8.3% \u25b2+$361M 1M +13.6% no data 1Q +3.0% \u25b2+$25B 6M +23.9% no data 1Y +8.3% no data"}
+[20:58:32]   tile {"s": "XLC", "v": "5.515", "box": [642, 158, 156, 144], "pen": true, "fl": ["dumping:\u25bc\u2212$276M", "dumping:\u25bc\u2212$230M", "dumping:\u25bc\u2212$161M", "dumping:\u25bc\u2212$1.0B", "na:no data"], "text": "XLC #4 \u270e Communication 111.06 +2.1% 1W +1.4% \u25bc\u2212$276M 1M +5.5% \u25bc\u2212$230M 1Q \u22121.1% \u25bc\u2212$161M 6M +1.7% \u25bc\u2212$1.0B 1Y \u22124.1% no data"}
+[20:58:32]   tile {"s": "ORCL", "v": "4.522", "box": [801, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$107M", "na:no data", "adding:\u25b2+$8.7B", "na:no data", "na:no data"], "text": "ORCL #5 \u270e Oracle Corp 120.20 +9.4% 1W +24.2% \u25b2+$107M 1M +4.5% no data 1Q \u221220.2% \u25b2+$8.7B 6M \u221234.5% no data 1Y \u221232.6% no data"}
+[20:58:32]   tile {"s": "INDA", "v": "2.168", "box": [959, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$172M", "adding:\u25b2+$642M", "adding:\u25b2+$982M", "adding:\u25b2+$396M", "na:no data"], "text": "INDA #6 \u270e 53.02 +0.4% 1W +1.1% \u25b2+$172M 1M +2.2% \u25b2+$642M 1Q +10.4% \u25b2+$982M 6M +8.1% \u25b2+$396M 1Y +0.1% no data"}
+[20:58:32]   tile {"s": "SMH", "v": "1.858", "box": [1118, 158, 156, 144], "pen": true, "fl": ["adding:\u25b2+$2.0B", "na:no data", "na:no data", "na:no data", "na:no data"], "text": "SMH #7 \u270e Semiconductors 468.65 +8.4% 1W +13.3% \u25b2+$2.0B 1M +1.9% no data 1Q \u221216.4% no data 6M \u221224.9% no data 1Y +38.1% no data"}
+[20:58:32]   tile {"s": "QQQ", "v": "1.562", "box": [1276, 158, 156, 144], "pen": true, "fl": ["dumping:\u25bc\u2212$657M", "adding:\u25b2+$1.6B", "adding:\u25b2+$23B", "adding:\u25b2+$19B", "na:no data"], "text": "QQQ #8 \u270e Nasdaq 100 fund 667.21 +4.4% 1W +5.5% \u25bc\u2212$657M 1M +1.6% \u25b2+$1.6B 1Q \u22126.9% \u25b2+$23B 6M \u22127.7% \u25b2+$19B 1Y +11.1% no data"}
+[20:58:32]   tile {"s": "V", "v": "1.528", "box": [8, 305, 156, 144], "pen": true, "fl": ["adding:\u25b2+$192M", "na:no data", "adding:\u25b2+$4.6B", "na:no data", "na:no data"], "text": "V #9 \u270e Visa Inc 423.14 +1.0% 1W \u22121.7% \u25b2+$192M 1M +1.5% no data 1Q +14.4% \u25b2+$4.6B 6M +28.1% no data 1Y +22.9% no data"}
+[20:58:32]   tile {"s": "TLT", "v": "1.351", "box": [167, 305, 156, 144], "pen": true, "fl": ["adding:\u25b2+$1.2B", "adding:\u25b2+$3.6B", "adding:\u25b2+$5.5B", "adding:\u25b2+$13B", "na:no data"], "text": "TLT #10 \u270e 20+ year Treasuries 80.63 \u22121.2% 1W \u22121.1% \u25b2+$1.2B 1M +1.4% \u25b2+$3.6B 1Q \u22121.4% \u25b2+$5.5B 6M \u22126.6% \u25b2+$13B 1Y \u22128.2% no data"}
+[20:58:32]   tile {"s": "XLK", "v": "1.335", "box": [325, 305, 156, 144], "pen": true, "fl": ["dumping:\u25bc\u2212$540M", "adding:\u25b2+$1.7B", "adding:\u25b2+$5.9B", "dumping:\u25bc\u2212$3.9B", "na:no data"], "text": "XLK #11 \u270e Technology 165.44 +5.7% 1W +7.3% \u25bc\u2212$540M 1M +1.3% \u25b2+$1.7B 1Q \u221212.0% \u25b2+$5.9B 6M \u221211.0% \u25bc\u2212$3.9B 1Y +18.7% no data"}
+[20:58:32] tiles with at least one flow figure: 54 of 55
+[20:58:33] flow cell tooltip: 1 week: institutions dumping, net −$11B (-0.66% of what they hold) · the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions
+── 3. pen swap ──
+[20:58:33] swapping PLTR
+[20:58:33] swap box: block 340
+[20:58:38] suggestions: ['SNOW Snowflake Inc cs', 'ISNR Snow Rothschild Acquisition Corp cs']
+[20:58:47] after swap: SNOW in True, PLTR gone True, count 54 -> 54
+[20:58:49] desktop page errors: []
+── 4. phone 390x844 ──
+[20:58:54] phone: 55 tiles, 3 per row, widths [126], scroll width 390, h1 0
+[20:58:54]   tile {"s": "^GSPC", "v": "-2.025", "box": [4, 382, 126, 135], "pen": false, "fl": ["dumping:\u25bc\u2212$11B", "dumping:\u25bc\u2212$33B", "adding:\u25b2+$34B", "adding:\u25b2+$72B", "na:no data"], "text": "S&P 500 \u2605 Index \u00b7 always first 7191.86 +3.1% 1W +2.0% \u25bc\u2212$11B 1M \u22122.0% \u25bc\u2212$33B 1Q \u22125.8% \u25b2+$34B 6M \u22123.1% \u25b2+$72B 1Y +7.0% no data"}
+[20:58:54]   tile {"s": "PLTR", "v": "24.380", "box": [132, 382, 126, 135], "pen": true, "fl": ["adding:\u25b2+$118M", "na:no data", "adding:\u25b2+$9.8B", "na:no data", "na:no data"], "text": "PLTR #1 \u270e Palantir Technologies Inc 194.73 +6.4% 1W +7.7% \u25b2+$118M 1M +24.4% no data 1Q +10.5% \u25b2+$9.8B 6M +49.1% no data 1Y +9.8% no data"}
+[20:58:54]   tile {"s": "AVGO", "v": "13.817", "box": [260, 382, 126, 135], "pen": true, "fl": ["adding:\u25b2+$804M", "na:no data", "steady:\u2022+$685M", "na:no data", "na:no data"], "text": "AVGO #2 \u270e Broadcom Inc 388.80 +7.8% 1W +20.5% \u25b2+$804M 1M +13.8% no data 1Q +11.9% \u2022+$685M 6M \u22121.0% no data 1Y +19.3% no data"}
+[20:58:54] phone page errors: []
+[20:58:54] problems: ['engine run did not write w126 in 18 min', 'AAPL stock doc has no flows_usd']
+[20:58:54] ✅ proof recorded, 2 problems
 
-→ Report written to aws/ops/reports/latest/ops_10200_crypto_history_probe.md
+→ Report written to aws/ops/reports/latest/ops_10042_my_heatmap_flows_proof.md
