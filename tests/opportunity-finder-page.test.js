@@ -97,6 +97,6 @@ test('the misses list holds losing bets of the picked method', async () => {
 
 test('#a= opens that asset and asks for its record', async () => {
   const { asked, els } = await render('#a=%5EGSPC');
-  assert.ok(asked.some((u) => /opportunity-finder\/a\/%5EGSPC\.json/.test(u)));
+  assert.ok(asked.some((u) => /opportunity-finder\/a\/_GSPC\.json/.test(u)));
   assert.match(els['of-asset-note'].innerHTML, /month-ends since/);
 });

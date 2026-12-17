@@ -257,7 +257,7 @@
   function loadAsset() {
     var s = S.asset;
     if (A[s]) { drawAsset(); return; }
-    gj('data/opportunity-finder/a/' + encodeURIComponent(s) + '.json').then(function (d) { A[s] = d || { rows: [] }; drawAsset(); });
+    gj('data/opportunity-finder/a/' + String(s).replace(/[^A-Za-z0-9.-]/g, '_') + '.json').then(function (d) { A[s] = d || { rows: [] }; drawAsset(); });
   }
   function drawAsset() {
     var d = A[S.asset] || { rows: [] }, rows = d.rows || [];

@@ -25,6 +25,7 @@ import gzip
 import io
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -36,13 +37,19 @@ from botocore.config import Config
 import of_build as B
 
 ENGINE = "justhodl-opportunity-finder"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/opportunity-finder.json"
 SIGNALS = "data/opportunity-finder/signals.json"
 HISTORY = "data/opportunity-finder/history.json"
 DETAIL = "data/opportunity-finder/a/%s.json"
 STATE = "data/opportunity-finder/_state.json"
+
+
+def file_name(sym):
+    """Plain file name for one asset: letters, digits, dot, dash; anything else becomes _ (^GSPC -> _GSPC).
+    The site refuses an address with %5E, so ^ and = never go in a key."""
+    return re.sub(r"[^A-Za-z0-9.-]", "_", sym)
 CACHE = "opportunity-finder-bank/cache.json.gz"
 AP_DOC = "data/asset-performance.json"
 AP_BANK = "asset-performance-bank/v2/%s.json.gz"
@@ -649,7 +656,7 @@ def lambda_handler(event=None, context=None):
         sizes["history"] = put_json(HISTORY, hdoc, cache="max-age=3600")
         n = 0
         for s, rs in detail.items():
-            put_json(DETAIL % urllib.parse.quote(s, safe=""), {"s": s, "n": names.get(s, s), "as_of": doc["as_of"],
+            put_json(DETAIL % file_name(s), {"s": s, "n": names.get(s, s), "as_of": doc["as_of"],
                                                                "rows": rs}, cache="max-age=3600")
             n += 1
         sizes["detail_docs"] = n

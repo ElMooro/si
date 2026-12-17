@@ -79,3 +79,10 @@ def test_engine_local(monkeypatch):
     assert doc["rows"][0]["f"]["val_rk"] is not None       # ...and ranks it
     hist = puts[L.HISTORY]["months"]
     assert hist[0]["m"] >= "1996-01"
+
+
+def test_file_name_is_plain():
+    import lambda_function as L
+    assert L.file_name("^GSPC") == "_GSPC"
+    assert L.file_name("BRK-B") == "BRK-B"
+    assert L.file_name("EURUSD=X") == "EURUSD_X"

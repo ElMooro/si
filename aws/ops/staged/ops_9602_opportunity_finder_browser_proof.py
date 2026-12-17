@@ -74,7 +74,7 @@ def main():
             sys.exit(1)
         r.kv(as_of=doc.get("as_of"), rows=len(doc.get("rows") or []), passed=",".join(doc.get("passed") or []) or "none",
              version=doc.get("version"))
-        for key in ("data/opportunity-finder/signals.json", "data/opportunity-finder/history.json", "data/opportunity-finder/a/%5EGSPC.json"):
+        for key in ("data/opportunity-finder/signals.json", "data/opportunity-finder/history.json", "data/opportunity-finder/a/_GSPC.json"):
             try:
                 d = json.loads(fetch(BASE + "/" + key + "?t=%d" % (time.time() * 1000)))
                 check(bool(d), "%s served (%d keys)" % (key, len(d)))
