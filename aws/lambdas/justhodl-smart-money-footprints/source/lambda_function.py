@@ -41,7 +41,7 @@ from signals_emit import log_signal
 import fp_assets as A
 import fp_build as B
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 ENGINE = "justhodl-smart-money-footprints"
 CONTRACT = "smart-money-footprints.v1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -93,7 +93,8 @@ SOURCES = {
 }
 COT_MARKETS = ("ES", "NQ", "RTY", "YM")
 COT_GROUPS = (("am", "Asset managers"), ("lf", "Hedge funds"), ("dl", "Dealers"))
-FACTOR_FIELDS = ["mcap", "dollar_vol_20d", "short_interest", "prev_short_interest", "si_settlement_date", "short_pct_float", "days_to_cover"]
+FACTOR_FIELDS = ["mcap", "dollar_vol_20d", "short_interest", "prev_short_interest", "si_settlement_date", "short_pct_float", "days_to_cover",
+                 "si_shares", "si_prev_shares", "si_settle_ymd", "finra_days_to_cover"]
 STOCK_COLS = ["t", "n", "sec", "ind", "mcap", "score", "verdict", "n_legs", "n_buy", "n_sell"] + ["s_" + k for k in B.LEGS] + \
              ["tape", "d21", "inst_net", "inst_h", "inst_dh", "fund_net", "ins_b", "ins_s", "ins_net", "stakes_new", "etf20", "si_chg", "sh_yoy",
               "marks", "dp_pct", "dp_chg", "ftd_usd", "fee", "spf", "dtc", "cong", "px", "prev_score"]
@@ -246,15 +247,20 @@ def build_rows(docs, book, borrow):
     universe = universe_of(book, tape)
     rows = []
     for t, f in universe.items():
+        si_now = B.num(f.get("si_shares")) if f.get("si_shares") is not None else B.num(f.get("short_interest"))
+        si_before = B.num(f.get("si_prev_shares")) if f.get("si_shares") is not None else B.num(f.get("prev_short_interest"))
+        ymd = B.num(f.get("si_settle_ymd"))
+        si_date = ("%08d" % int(ymd)) if ymd else f.get("si_settlement_date")
+        si_date = ("%s-%s-%s" % (si_date[:4], si_date[4:6], si_date[6:8])) if si_date and len(str(si_date)) == 8 and str(si_date).isdigit() else si_date
         x = {"tape": tape.get(t), "inst13f": inst.get(t), "funds": funds.get(t), "etf": etf.get(t), "own": own.get(t), "marks": marks.get(t),
              "flows": flows.get(t), "mcap": f.get("mcap"),
-             "short": {"si": f.get("short_interest"), "si_prev": f.get("prev_short_interest"), "spf": f.get("short_pct_float"), "date": f.get("si_settlement_date")}}
+             "short": {"si": si_now, "si_prev": si_before, "spf": f.get("short_pct_float"), "date": si_date}}
         fp = B.footprint(x)
         if fp["score"] is None:
             continue
         i, fu, e, o, d, fl, tp = (x["inst13f"] or {}), (x["funds"] or {}), (x["etf"] or {}), (x["own"] or {}), (dp.get(t) or {}), (x["flows"] or {}), (x["tape"] or {})
         br = borrow_read.look(borrow, t) if borrow and borrow.get("ok") else None
-        si, sip = B.num(f.get("short_interest")), B.num(f.get("prev_short_interest"))
+        si, sip = si_now, si_before
         h, hb = B.num(i.get("h")), B.num(i.get("hb"))
         row = {"t": t, "n": f.get("name"), "sec": f.get("sector"), "ind": f.get("industry"), "mcap": f.get("mcap"), "score": fp["score"], "verdict": fp["verdict"],
                "n_legs": fp["n_legs"], "n_buy": len(fp["buying"]), "n_sell": len(fp["selling"]),
@@ -263,12 +269,12 @@ def build_rows(docs, book, borrow):
                "etf20": e.get("lt20"), "si_chg": None if not si or not sip else round(100 * (si / sip - 1), 1), "sh_yoy": fl.get("sh_yoy_pct"),
                "marks": ",".join("%s:%s" % (m.get("mark"), m.get("status")) for m in (x["marks"] or [])) or None,
                "dp_pct": d.get("ats_pct"), "dp_chg": d.get("ats_pct_chg"), "ftd_usd": (ftd.get(t) or {}).get("usd"), "fee": (br or {}).get("fee"),
-               "spf": f.get("short_pct_float"), "dtc": f.get("days_to_cover"), "cong": len(cong.get(t) or []) or None, "px": tp.get("px")}
+               "spf": f.get("short_pct_float"), "dtc": f.get("finra_days_to_cover") if f.get("finra_days_to_cover") is not None else f.get("days_to_cover"), "cong": len(cong.get(t) or []) or None, "px": tp.get("px")}
         for k in B.LEGS:
             row["s_" + k] = (fp["legs"].get(k) or {}).get("s")
         detail = {"legs": {k: dict(v, label=B.LEG_LABELS[k], weight=B.WEIGHTS[k]) for k, v in fp["legs"].items()}, "buying": fp["buying"], "selling": fp["selling"],
                   "congress": cong.get(t) or [], "ftd": ftd.get(t), "borrow": br, "dark_pool": {k: d.get(k) for k in ("wk", "ats_pct", "ats_pct_4w", "ats_pct_chg", "off_pct", "ats", "ats_chg")} if d else None,
-                  "short": {"shares": si, "before": sip, "settlement": f.get("si_settlement_date"), "pct_float": f.get("short_pct_float"), "days_to_cover": f.get("days_to_cover")},
+                  "short": {"shares": si, "before": sip, "settlement": si_date, "pct_float": f.get("short_pct_float"), "days_to_cover": f.get("finra_days_to_cover") if f.get("finra_days_to_cover") is not None else f.get("days_to_cover")},
                   "tape_detail": {k: tp.get(k) for k in ("score", "grade", "label", "cmf21", "cmf63", "ud50", "obv63", "acc_days", "dist_days", "delta_21", "date")} if tp else None}
         rows.append((row, detail))
     return rows

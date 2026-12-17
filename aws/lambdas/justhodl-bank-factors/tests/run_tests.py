@@ -205,6 +205,13 @@ def test_join_writes_one_doc_per_us_symbol_with_derived_fields_ranks_and_a_matri
     tiny = json.loads(gzip.decompress(s3.store[lf.ROOT + "symbols/TINY.json.gz"]))
     assert tiny["short"]["settlement_date"] == "2026-10-15" and tiny["short"]["short_interest"] == 1000000 and tiny["short"]["prev_short_interest"] == 400000
     assert abs(tiny["derived"]["short_pct_float"] - 25.0) < 1e-9 and tiny["derived"]["short_volume_ratio"] == 0.6, tiny["derived"]
+    # v1.0.10 newest-source short read: TINY polygon 1.0M vs 0.4M before; JPM FINRA only 20M vs 25M; ties keep Polygon
+    td = tiny["derived"]
+    assert td["si_shares"] == 1000000 and td["si_prev_shares"] == 400000 and abs(td["si_change_pct"] - 150.0) < 1e-9 and td["si_settle_ymd"] == 20261015, td
+    jd = json.loads(gzip.decompress(s3.store[lf.ROOT + "symbols/JPM.json.gz"]))["derived"]
+    assert jd["si_shares"] == 20000000 and jd["si_prev_shares"] == 25000000 and abs(jd["si_change_pct"] - (-20.0)) < 1e-9 and jd["short_source"] == "finra", jd
+    assert d["si_shares"] == 10000000 and d["si_prev_shares"] is None and d["si_change_pct"] is None and d["short_source"] == "polygon", d
+    assert all(f in man["fields"] for f in ("si_shares", "si_prev_shares", "si_change_pct", "si_settle_ymd")), man["fields"]
     # ranks: XOM is the cheapest positive-PE name among the 6 common stocks (12 vs 30/35/11?) -> JPM 11 is cheapest; TINY's -5 is excluded as not cheap
     jpm = json.loads(gzip.decompress(s3.store[lf.ROOT + "symbols/JPM.json.gz"]))
     assert jpm["ranks"]["pct_pe"] == 100.0, jpm["ranks"]
@@ -475,7 +482,23 @@ def test_a_second_issue_of_an_issuer_is_not_its_common_stock():
     assert all(uni[s]["is_common"] is True and not uni[s]["is_preferred"] and not uni[s]["is_debt_or_structured"] for s, v in rows.items() if v[6] is None)
     assert oi.find(list(uni.values()), dv, ref) == {}                                  # a second pass finds nothing left
     lf, _ = boot()
-    assert lf.VERSION == "1.0.9" and callable(lf.load_polygon_names) and lf.other_issues is not None
+    assert lf.VERSION == "1.0.10" and callable(lf.load_polygon_names) and lf.other_issues is not None
+
+
+
+def test_finra_newer_than_polygon_wins_the_short_read():
+    """v1.0.10: Polygon's short-interest bank stopped at an older settlement; FINRA's newer one is read instead."""
+    lf, s3 = boot()
+    seed(lf, s3, date(2026, 10, 26))
+    doc = json.loads(s3.store["data/short-interest-tickers.json"])
+    for row in doc["by_ticker"].values():
+        row["settlement_date"] = "2026-10-31"
+    doc["settlement_date"] = "2026-10-31"
+    s3.store["data/short-interest-tickers.json"] = json.dumps(doc).encode()
+    assert lf.lambda_handler({}, None)["ok"]
+    d = json.loads(gzip.decompress(s3.store[lf.ROOT + "symbols/AAPL.json.gz"]))["derived"]
+    assert d["short_source"] == "finra" and d["si_shares"] == 11000000 and d["si_prev_shares"] == 10000000 and abs(d["si_change_pct"] - 10.0) < 1e-9, d
+    assert d["si_settlement_date"] == "2026-10-31" and d["si_settle_ymd"] == 20261031 and abs(d["short_pct_float"] - 1.1) < 1e-9, d
 
 
 if __name__ == "__main__":

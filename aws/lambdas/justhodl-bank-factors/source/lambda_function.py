@@ -70,7 +70,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fmp_bank  # noqa: E402  (aws/shared, bundled)
 import other_issues  # noqa: E402  (this engine: a second security of an issuer is not its common stock)
 
-VERSION = "1.0.9"
+VERSION = "1.0.10"
 SCHEMA = "factor-book/1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/factor-book/"
@@ -260,6 +260,9 @@ FIELDS = [
     # has no file for the ticker (short_source says which), and finra_vs_polygon_si_pct shows the two disagreeing
     ("finra_short_interest", "derived", "finra_short_interest"), ("finra_days_to_cover", "derived", "finra_days_to_cover"),
     ("finra_si_change_pct", "derived", "finra_si_change_pct"), ("finra_vs_polygon_si_pct", "derived", "finra_vs_polygon_si_pct"),
+    # v1.0.10: the newest of the two sources (see the derived block): shares short, the settlement before, change, date
+    ("si_shares", "derived", "si_shares"), ("si_prev_shares", "derived", "si_prev_shares"), ("si_change_pct", "derived", "si_change_pct"),
+    ("si_settle_ymd", "derived", "si_settle_ymd"),
     ("etf_holder_count", "derived", "etf_holder_count"), ("etf_weight_sum", "derived", "etf_weight_sum"), ("n_peers", "derived", "n_peers"),
     ("close", "returns", ("close",)), ("ret_1d", "returns", ("ret_1d",)), ("ret_5d", "returns", ("ret_5d",)), ("ret_21d", "returns", ("ret_21d",)),
     ("ret_63d", "returns", ("ret_63d",)), ("ret_126d", "returns", ("ret_126d",)), ("ret_252d", "returns", ("ret_252d",)),
@@ -926,6 +929,25 @@ def assemble(sym, ident, src: Sources, floats, shorts, shortvol, cal_earn, cal_d
             d["short_pct_float"] = round(fsi / flt * 100.0, 4) if flt else None
             d["si_settlement_date"] = fs.get("settlement_date")
             d["short_source"] = "finra"
+    # v1.0.10: one short-interest read from whichever source holds the newer settlement (Polygon's bank stopped at
+    # Nov 13 while FINRA's own file carries Nov 30): shares now, shares at the settlement before, the change and the
+    # date as YYYYMMDD (the matrix is numeric).  short_pct_float follows the same source.
+    pick_src = None
+    if sh and num(sh.get("short_interest")) is not None:
+        pick_src = ("polygon", sh)
+    if fs and num(fs.get("short_interest")) is not None and (pick_src is None or str(fs.get("settlement_date") or "") > str(sh.get("settlement_date") or "")):
+        pick_src = ("finra", fs)
+    if pick_src:
+        name, r = pick_src
+        cur, prev = num(r.get("short_interest")), num(r.get("prev_short_interest"))
+        d["si_shares"], d["si_prev_shares"] = cur, prev
+        d["si_change_pct"] = round((cur / prev - 1) * 100.0, 4) if cur is not None and prev else None
+        d["si_settlement_date"] = r.get("settlement_date")
+        sd = str(r.get("settlement_date") or "").replace("-", "")[:8]
+        d["si_settle_ymd"] = int(sd) if sd.isdigit() and len(sd) == 8 else None
+        d["short_source"] = name
+        if name == "finra":
+            d["short_pct_float"] = round(cur / flt * 100.0, 4) if flt and cur is not None else None
     if sv:
         d["short_volume_ratio"] = sv.get("ratio")
     d["etf_holder_count"] = doc["etf_holders"]["count"] if doc["etf_holders"] else None

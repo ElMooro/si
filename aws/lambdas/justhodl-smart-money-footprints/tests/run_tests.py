@@ -128,6 +128,8 @@ def world(n=40, tape_age=0.3, funds_age=60):
         BOOK.append({"symbol": t, "name": t + " Inc", "sector": "Technology" if i < 20 else "Energy", "industry": "X", "is_common": True, "is_etf": False, "is_fund": False,
                      "is_otc": False, "mcap": 5e9 if i < 30 else 3e8, "dollar_vol_20d": 1e7, "short_interest": 10e6 * (1 - 0.2 * sign), "prev_short_interest": 10e6,
                      "short_pct_float": 5.0, "days_to_cover": 2.0, "si_settlement_date": "2026-11-28"})
+        if i == 2:                                        # v1.1.1: the factor book's newest-source read wins over Polygon's older one
+            BOOK[-1].update({"si_shares": 9e6, "si_prev_shares": 10e6, "si_settle_ymd": 20261130, "finra_days_to_cover": 3.5})
         tape.append([t, "stock", "Technology", 5e9, 70.0 * sign, "A" if sign > 0 else "E", "x", 0.2, 0.1, 1.5, 0.1, 5, 1, 10.0, 50.0 + i, "2026-12-11"])
         inst.append({"t": t, "h": 1000 + 50 * sign, "hb": 1000, "net": 3e8 * sign, "val": 1e10})
         own.append({"t": t, "buyers": 2 if sign > 0 else 0, "sellers": 0 if sign > 0 else 8, "bought": 1e6, "sold": 1e7, "stake_filings": 0, "new_stakes": 0, "raised": 0, "cut": 0, "activist": 0})
@@ -267,6 +269,7 @@ def test_build_scores_and_boards():
     ok("stale crypto funding is listed as not used", used["funding"]["used"] is False and "older than 7 days" in used["funding"]["why_not"])
     ok("campaign marks reach their stocks", rows["S00"]["s_marks"] == 0.8 and rows["S01"]["s_marks"] == -0.8 and rows["S00"]["marks"] == "ACCUM:ABOVE")
     ok("short interest change is shown", rows["S00"]["si_chg"] == -20.0 and rows["S01"]["si_chg"] == 20.0)
+    ok("the newest short read wins", rows["S02"]["si_chg"] == -10.0 and rows["S02"]["dtc"] == 3.5, json.dumps(rows["S02"]))
     ok("Congress is shown, never scored", rows["S00"]["cong"] == 1 and "congress" not in B.WEIGHTS)
     big = doc["boards"]["buying"]
     ok("main boards hold companies of $1B or more", big and all(b["mcap"] >= 1e9 for b in big) and big[0]["score"] >= big[-1]["score"]
