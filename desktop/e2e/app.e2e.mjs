@@ -302,6 +302,17 @@ try {
     check('Top market band runs above the chart in the app (S&P 500 first, KBW banks in it)', !!bv && bv.first === 'spx' && bv.bkx && bv.above && bv.moving && bv.h >= 16 && bv.h <= 30, bv);
     await windowShot('01f-top-band');
   }
+  // ---- Year-ago and frequency icons beside the ticker (Khalid, 2026-12-17): change and % change from a year ago, W B M Q S A; both menus kept ----
+  {
+    const ic = await until(() => chartJs("(function(){var q=document.querySelector('#legend .jhfu-q');if(!q||!window.jhFredUnits||!window.jhFredUnits.quick)return '';var b=[].slice.call(q.querySelectorAll('[data-q]'));if(b.length<8)return '';var p=q.querySelector(\"[data-q='unit:pc1']\");p.click();var m=q.querySelector(\"[data-q='freq:m']\");if(!m.classList.contains('off'))m.click();return JSON.stringify({icons:b.map(function(x){return x.textContent}),units:!!document.querySelector('#legend .jhfu-u > .jhfu-b'),freqMenu:!!document.querySelector('#legend .jhfu-f')})})()"), 120000, 1500);
+    const iv = ic ? JSON.parse(ic) : null;
+    await sleep(3000);
+    const st = await chartJs("(function(){var v=window.jhGetView?window.jhGetView():{};var s=window.jhFredUnits?window.jhFredUnits.get():{};var r=window.jhFredUnits&&window.jhFredUnits.last?window.jhFredUnits.last():null;return JSON.stringify({mode:v.mode,unit:s.unit,freq:s.freq,points:r?r.points.length:0})})()");
+    const sv = st ? JSON.parse(st) : null;
+    check('year-ago and W/B/M/Q/S/A icons sit beside the ticker and redraw the chart (both menus kept)', !!iv && iv.icons.join(' ') === '\u0394YoY %YoY W B M Q S A' && iv.units && iv.freqMenu && !!sv && sv.mode === 'fu_pc1' && sv.points > 12, { iv, sv });
+    await windowShot('01f3-yoy-freq-icons');
+    await chartJs("(function(){if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:''});return 1})()");
+  }
   // ---- Chart opens full page (Khalid, 2026-12-16): tool rows and chart tabs hidden until the mouse reaches the top; the top band and the app's bottom ticker stay ----
   {
     const fp = await until(() => chartJs("(function(){var h=document.documentElement,top=document.getElementById('jh-ah-top'),tf=document.getElementById('tfbar'),tb=document.getElementById('tabbar'),band=document.getElementById('jh-topband');if(!h.classList.contains('jh-ah')||!top||!tf||!band)return '';var r=top.getBoundingClientRect(),br=band.getBoundingClientRect();return JSON.stringify({full:true,inSheet:top.contains(tf)&&(!tb||top.contains(tb)),hidden:r.bottom<=2,bandTop:Math.round(br.top),bandH:Math.round(br.height)})})()"), 30000, 1000);
