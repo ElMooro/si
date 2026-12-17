@@ -283,11 +283,13 @@ function renderFilters() {
   const qt = $('#q').value.trim();
   const lc = P.lib && P.lib.q === qt && qt ? P.lib.res.counts || {} : null;
   const libN = (m) => { const c = LIB_CAT[m]; const n = lc ? lc[c] || 0 : P.libInfo && P.libInfo.counts ? P.libInfo.counts[c] : null; return n == null ? (m in SYM_MODES ? symsOf(m).length : '') : fmtN(Math.max(n, lc ? 0 : m in SYM_MODES ? symsOf(m).length : 0)); };
-  $('#filters').innerHTML = MODES.map(([m, label]) => {
+  const html = MODES.map(([m, label]) => {
     const v = m === 'all' ? '' : m in LIB_CAT ? libN(m) : counts[KIND_OF_MODE[m]] || 0;
     const n = v === '' ? '' : `<span class="n">${v}</span>`;
     return `<button data-m="${m}" class="${m === on ? 'on' : ''}">${label}${n}</button>`;
   }).join('');
+  // Redraw only when a chip or count changed, so a chip under the pointer is not swapped out while it is being clicked.
+  if (html !== P.filtersHtml) { P.filtersHtml = html; $('#filters').innerHTML = html; }
 }
 
 function choose(i, newTab) {

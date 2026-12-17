@@ -1214,7 +1214,7 @@ try {
     report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), palette: await palState(), app: appLogSince(Date.now() - 120000, /library/i) };
     check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
     // A filter button that can't be clicked fails its own check below instead of stopping the whole run.
-    const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { console.log(`palette click ${sel}: ${String(e.message).split('\n')[0]}`, JSON.stringify(await palState())); return false; } };
+    const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { const lines = String(e.message).split('\n'); console.log(`palette click ${sel}: ${lines[0]} | ${lines.filter(l => /intercepts|detached|stable|visible|enabled|retrying/i.test(l)).slice(-4).join(' | ')}`, JSON.stringify(await palState())); return false; } };
     await palClick('#filters button[data-m="economy"]');
     const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 45000, 500);
     const ueCount = await palL.locator('#count').textContent().catch(() => '');
