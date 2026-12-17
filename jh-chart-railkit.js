@@ -179,6 +179,22 @@
     return true;
   }
 
+  // a tool picked from anywhere (rail, quick row, flyout, code) becomes its group's shown tool
+  function rememberTool(t) {
+    try {
+      (root.jhChartTools() || []).forEach(function (g) {
+        if ((g.tools || []).some(function (x) { return x[0] === t; })) remember(g.id, t);
+      });
+    } catch (e) {}
+  }
+  function wrapSet() {
+    var f = root.jhSetTool;
+    if (typeof f !== "function" || f.__jhrk) return;
+    var w = function (t) { var r = f.apply(this, arguments); if (typeof t === "string") rememberTool(t); return r; };
+    w.__jhrk = 1;
+    root.jhSetTool = w;
+  }
+
   function boot() {
     if (!/\/chart(\.html)?$/i.test(String(root.location.pathname || ""))) return;
     css();
@@ -186,7 +202,7 @@
     (function wait() {
       var rail = doc.getElementById("rail");
       if (rail && rail.querySelector("[data-g]") && icons() && typeof root.jhChartTools === "function") {
-        if (!rail.__jhrk) { rail.__jhrk = 1; bind(); }
+        if (!rail.__jhrk) { rail.__jhrk = 1; bind(); wrapSet(); }
         decorateRail();
         // the chart sizes itself to the room the rail and the bottom row leave
         try { root.dispatchEvent(new Event("resize")); } catch (e) {}
@@ -196,6 +212,6 @@
     })();
   }
 
-  root.JHChartRailkit = { VERSION: "1.0.1", decorate: decorateRail, decorateFly: decorateFly, shownTool: shownTool, iconFor: iconFor, BOTTOM: BOTTOM };
+  root.JHChartRailkit = { VERSION: "1.0.2", decorate: decorateRail, rememberTool: rememberTool, decorateFly: decorateFly, shownTool: shownTool, iconFor: iconFor, BOTTOM: BOTTOM };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);
