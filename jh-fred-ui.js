@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.3.0";
+  window.__jhFredUi = "1.3.1";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -451,9 +451,23 @@
         if (C.row.parentNode !== host || C.row.previousSibling !== C.unit) host.insertBefore(C.row, C.unit.nextSibling);
       }
       C.paint();
+      keepOffAxis(host);
       var v = view(), vk = (v.symbol || "") + "|" + (v.tf || "");
       if (vk !== shownView) { var had = shownView; shownView = vk; if (had && !isDefault()) refit(); }
     }
+    /* phone (2026-12-17): the icon rows stop short of the price axis and the high/low labels that hang
+       about 70 px left of it, and wrap onto a second line instead of running under them */
+    function keepOffAxis(host) {
+      var box = host.parentNode; if (!box || !box.getBoundingClientRect) return;
+      var axis = 60; try { var ch = W.jhDeskChart; if (ch) axis = ch.priceScale("right").width() || 60; } catch (e) {}
+      var limit = box.getBoundingClientRect().right - axis - 72;
+      [C.quick, C.row && C.row.querySelector(".jhfu-p")].forEach(function (el) {
+        if (!el || !el.getBoundingClientRect) return;
+        var left = el.getBoundingClientRect().left, mw = Math.max(110, Math.floor(limit - left)) + "px";
+        if (el.style.maxWidth !== mw) el.style.maxWidth = mw;
+      });
+    }
+    if (W.addEventListener) W.addEventListener("resize", function () { var h = D.getElementById("legend"); if (h) keepOffAxis(h); });
     var busy = false;
     var mo = new MutationObserver(function () { if (busy) return; busy = true; try { ensure(); } finally { busy = false; } });
     function watch() { var host = D.getElementById("legend"); if (host) { mo.observe(host, { childList: true, characterData: true, subtree: true }); ensure(); return true; } return false; }
