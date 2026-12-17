@@ -32,7 +32,7 @@ import urllib.request
 import sa_build as B
 
 ENGINE = "justhodl-stat-arb"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/stat-arb.json"
 DETAIL = "data/stat-arb/p/%s.json"

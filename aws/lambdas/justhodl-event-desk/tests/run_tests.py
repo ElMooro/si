@@ -76,6 +76,26 @@ class T(unittest.TestCase):
         self.assertEqual(r["implied_odds_pct"], 100.0)
         self.assertTrue(any("above" in f for f in r["flags"]))
 
+    def test_cash_plus_one_share(self):
+        t = ("each share of Norfolk Southern common stock will be converted into the right to receive $88.82 in cash, without "
+             "interest, and one share of Union Pacific common stock, par value $2.50")
+        r = B.parse_terms(t)
+        self.assertEqual((r["kind"], r["cash"], r["ratio"], r["acquirer_name"]), ("cash and stock", 88.82, 1.0, "Union Pacific"))
+
+    def test_simple_carry_and_suspect_terms(self):
+        r = B.price_deal(100.0, 103.0, None, None, 80.0, 1, 1, "2026-12-20", "2026-12-17")
+        self.assertEqual(r["annualized_pct"], round(3.0 * 365 / 30, 1))   # 3 days to close still annualised over 30
+        self.assertTrue(B.price_deal(134.27, 53.0, None, None, 100, 1, 1, None, "2026-12-17").get("suspect"))
+        self.assertFalse(B.price_deal(46.0, 50.0, None, None, 30.0, 1, 1, None, "2026-12-17").get("suspect"))
+
+    def test_subject_ciks(self):
+        sg = ("<SUBMISSION>\n<SUBJECT-COMPANY>\n<COMPANY-DATA>\n<CONFORMED-NAME>Target Co\n<CIK>0001657312\n</COMPANY-DATA>\n"
+              "<FILED-BY>\n<COMPANY-DATA>\n<CONFORMED-NAME>Merck\n<CIK>0000310158\n")
+        self.assertEqual(B.subject_ciks(sg), {"1657312"})
+        txt = "SUBJECT COMPANY: COMPANY DATA: CENTRAL INDEX KEY: 0000012345 FILED BY: COMPANY DATA: CENTRAL INDEX KEY: 0000099999"
+        self.assertEqual(B.subject_ciks(txt), {"12345"})
+        self.assertEqual(B.subject_ciks("<FILER>\n<CIK>0000000001\n"), set())
+
     def test_jump_day_and_close_on(self):
         rows = [["2026-01-0%d" % i, p] for i, p in enumerate([10, 10.1, 10.0, 13.5, 13.6, 13.6], start=1)]
         self.assertEqual(B.jump_day(rows, "2026-01-06"), ("2026-01-03", 10.0))

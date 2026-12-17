@@ -32,7 +32,8 @@ import urllib.request
 import ed_build as B
 
 ENGINE = "justhodl-event-desk"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
+PARSE_V = 2          # bump when ed_build.parse_terms changes so cached filings are read again
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/event-desk.json"
 HIST = "data/event-desk/history.json"
@@ -281,7 +282,7 @@ def read_filing(cik, path, form, cache):
     _, acc = B.accession_of(path)
     if not acc:
         return None
-    if acc in cache and not cache[acc].get("err"):
+    if acc in cache and not cache[acc].get("err") and cache[acc].get("pv") == PARSE_V:
         return cache[acc]
     base = "Archives/edgar/data/%s/%s/" % (int(cik), acc.replace("-", ""))
     out = {"form": form, "doc": None, "terms": None, "unaffected": None, "close_text": "", "err": None}
@@ -296,12 +297,13 @@ def read_filing(cik, path, form, cache):
     except Exception as e:  # noqa: BLE001
         out["err"] = type(e).__name__
     out["read"] = date.today().isoformat()
+    out["pv"] = PARSE_V
     cache[acc] = out
     return out
 
 
 def read_url(url, form, cache):
-    if url in cache and not cache[url].get("err"):
+    if url in cache and not cache[url].get("err") and cache[url].get("pv") == PARSE_V:
         return cache[url]
     out = {"form": form, "doc": url, "terms": None, "unaffected": None, "close_text": "", "err": None}
     try:
@@ -311,8 +313,26 @@ def read_url(url, form, cache):
     except Exception as e:  # noqa: BLE001
         out["err"] = type(e).__name__
     out["read"] = date.today().isoformat()
+    out["pv"] = PARSE_V
     cache[url] = out
     return out
+
+
+def subject_of(cik, path, cache):
+    """CIKs the filing's EDGAR header names as subject company (empty set when it cannot be read)."""
+    _, acc = B.accession_of(path)
+    if not acc:
+        return set()
+    k = "hdr:" + acc
+    if k in cache and isinstance(cache[k], dict) and "subjects" in cache[k]:
+        return set(cache[k]["subjects"])
+    try:
+        raw = sec_get("Archives/edgar/data/%s/%s/%s.hdr.sgml" % (int(cik), acc.replace("-", ""), acc), limit=60000)
+        subj = B.subject_ciks(raw)
+    except Exception:  # noqa: BLE001
+        return set()
+    cache[k] = {"subjects": sorted(subj), "read": date.today().isoformat()}
+    return subj
 
 
 # ─────────────────────────── prices ───────────────────────────
@@ -410,10 +430,20 @@ def build_deals(c, key, deals, arb, by_cik, titles, ticker_cik, sp500, today, bu
         elif ticker_cik.get(t):
             work.append({"cik": ticker_cik[t], "target": t, "target_name": r.get("target_name") or t,
                          "filings": [(r.get("announced") or today, "S-4", "", r.get("acquirer_name") or "")], "ambiguous": False,
-                         "hint": hint, "extra_doc": None})
+                         "hint": hint, "extra_doc": None, "hint_only": True})
+    # tender / going-private filings are listed under the bidder too: keep a company only when the filing's header
+    # names it as the subject company
+    for w in work:
+        tend = sorted([f for f in w["filings"] if f[2] and f[1] in ("SC TO-T", "SC TO-T/A", "SC 13E3", "SC 13E3/A")],
+                      key=lambda f: f[0], reverse=True)
+        if not tend or time.time() > budget_end:
+            continue
+        subj = subject_of(w["cik"], tend[0][2], cache)
+        if subj and w["cik"] not in subj:
+            w["buyer"] = True
     # read terms: newest filing first in TERMS_ORDER until one parses
     for w in work:
-        if time.time() > budget_end:
+        if time.time() > budget_end or w.get("buyer"):
             w["read"] = None
             continue
         got = None
@@ -466,10 +496,14 @@ def build_deals(c, key, deals, arb, by_cik, titles, ticker_cik, sp500, today, bu
         tq = q.get(w["target"])
         rd = w.get("read")
         why = None
-        if not tq:
+        if w.get("buyer"):
+            why = "the filer is the buyer in this deal"
+        elif not tq:
             why = "no quote today (closed, delisted or not traded)"
         elif not rd:
             why = "terms not read from the filing yet"
+        if why and w.get("hint_only"):
+            continue                     # named only by the older merger-arb list, no deal filing of its own here
         if why:
             skipped.append({"target": w["target"], "target_name": w["target_name"], "first_filed": first_filing(w["filings"]),
                             "forms": sorted({f[1] for f in w["filings"]}), "why": why,
@@ -503,6 +537,14 @@ def build_deals(c, key, deals, arb, by_cik, titles, ticker_cik, sp500, today, bu
         aq_p = (q.get(w["acquirer"]) or {}).get("price") if w.get("acquirer") else None
         spx_then = B.close_on(spy, ua[0])[1] if ua and B.close_on(spy, ua[0]) else None
         pr = B.price_deal(tq["price"], tr.get("cash"), tr.get("ratio"), aq_p, ua[1] if ua else None, spx_then, spy_q, close, today)
+        if pr.get("suspect"):
+            skipped.append({"target": w["target"], "target_name": w["target_name"], "first_filed": ff,
+                            "forms": sorted({f[1] for f in w["filings"]}),
+                            "why": "terms read (%s) are far from today's price, so they are left out until a filing reads cleanly"
+                                   % " + ".join(x for x in ("$%g cash" % tr["cash"] if tr.get("cash") else "",
+                                                            "%g shares" % tr["ratio"] if tr.get("ratio") else "") if x),
+                            "sp500": w["target"] in sp500, "mcap": tq.get("marketCap")})
+            continue
         rows.append({
             "target": w["target"], "target_name": w["target_name"], "cik": w["cik"],
             "acquirer": w.get("acquirer"), "acquirer_name": w.get("acquirer_name"),

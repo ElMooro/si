@@ -28,6 +28,9 @@ RATIO_NAME = [
     r"shares? of (?:the )?([A-Z][A-Za-z0-9&.' -]{1,50}?) (?:Class [A-C] )?(?:[Cc]ommon [Ss]tock|[Cc]ommon [Ss]hares|[Oo]rdinary [Ss]hares|American [Dd]epositary)",
     r"of (?:a|one) share of (?:[Cc]lass [A-C] )?(?:[Cc]ommon [Ss]tock|[Oo]rdinary [Ss]hares?)[^.;]{0,80}? of ([A-Z][A-Za-z0-9&.' -]{1,40}?)\s*(?:\(|,|;|\.)",
 ]
+WORD_N = {"one": 1.0, "two": 2.0, "three": 3.0}
+COMBO = (r"\$" + NUM + r"(?: per share)?,? in cash(?:,? without interest)?,?(?: \([^)]{0,80}\))?,? (?:and|plus) (?:\(ii\) )?(one|two|three|\d{0,2}\.\d{1,6}|\d)"
+         r"(?: \(\d\))? (?:validly issued,? )?(?:fully[ -]paid[^.;$]{0,60}? )?(?=shares?\b)")
 CLOSE_Q = {"first": 3, "1st": 3, "second": 6, "2nd": 6, "third": 9, "3rd": 9, "fourth": 12, "4th": 12}
 MONTHS = {m: i + 1 for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                           "september", "october", "november", "december"])}
@@ -89,6 +92,26 @@ def parse_terms(text):
         ratios.append((r, name))
         if snip is None:
             snip = t[max(0, m.start() - 160):m.end() + 200]
+    combo = []
+    for m in re.finditer(COMBO, t):
+        cv = money(m.group(1))
+        rv = WORD_N.get(m.group(2)) or float(m.group(2))
+        w = t[m.end():m.end() + 220]
+        nm = None
+        for p in RATIO_NAME[1:]:
+            x = re.search(p, w)
+            if x:
+                nm = x.group(1).strip(" ,.")
+                break
+        if nm and 0.01 <= cv <= 5000 and 0.001 <= rv <= 50 and not nm.lower().startswith(("such", "our", "its", "their", "the company", "company", "each")):
+            combo.append((cv, rv, nm, t[max(0, m.start() - 160):m.end() + 200]))
+    if combo:
+        cv, _ = mode([x[0] for x in combo])
+        rv, _ = mode([x[1] for x in combo if x[0] == cv])
+        hit = next(x for x in combo if x[0] == cv and x[1] == rv)
+        cvr = bool(re.search(r"contingent value right", t[:600000], re.I))
+        return {"cash": cv, "ratio": rv, "acquirer_name": hit[2], "kind": "cash and stock", "election": False, "cvr": cvr,
+                "snippet": re.sub(r"\s+", " ", hit[3])[:420]}
     c, cn = mode(cash) if cash else (None, 0)
     r, an = None, None
     if ratios:
@@ -214,6 +237,8 @@ def price_deal(price, cash, ratio, acq_price, unaffected, spx_then, spx_now, clo
     out["offer_value"] = round(val, 4)
     sp = val / price - 1
     out["spread_pct"] = round(100 * sp, 2)
+    if not 0.6 <= val / price <= 1.6:
+        out["suspect"] = True
     td = date.fromisoformat(today_iso)
     days = None
     if close_iso:
@@ -221,11 +246,9 @@ def price_deal(price, cash, ratio, acq_price, unaffected, spx_then, spx_now, clo
     if days is None or days < min_days:
         days = max(min_days, days or 0) if days is not None else None
     out["days_to_close"] = days
-    if days and sp > -0.9:
-        try:
-            out["annualized_pct"] = round(100 * ((1 + sp) ** (365.0 / days) - 1), 1)
-        except OverflowError:
-            out["annualized_pct"] = None
+    if days:
+        # simple (not compounded) annual rate; at least 30 days so a deal closing this week does not read as thousands of %
+        out["annualized_pct"] = round(100 * sp * 365.0 / max(days, 30), 1)
     if unaffected and unaffected > 0:
         out["premium_pct"] = round(100 * (val / unaffected - 1), 1)
         d = unaffected * (spx_now / spx_then) if spx_then and spx_now else unaffected
@@ -293,7 +316,7 @@ def year_table(monthly, columns, keys, first="1996"):
         r = {"year": y}
         r.update(by[y])
         prev = str(int(y) - 1)
-        if prev in by:
+        if prev in by and y != first:      # the year before the first is not comparable (EDGAR filing was phased in to May 1996)
             if y == last and len(months_in[y]) < 12:
                 same = months_in[y]
                 base = {k: 0 for k in ix}
@@ -394,3 +417,16 @@ def pick_main_doc(items, form):
                 return n
     ex = [n for n in htm if not re.search(r"ex\d|ex-|exhibit", n, re.I)]
     return (ex or htm or [None])[0]
+
+
+def subject_ciks(hdr):
+    """CIKs of the SUBJECT-COMPANY blocks of an EDGAR .hdr.sgml (or the text header's SUBJECT COMPANY: blocks)."""
+    t = hdr.decode("latin-1", "replace") if isinstance(hdr, (bytes, bytearray)) else str(hdr or "")
+    out = set()
+    for m in re.finditer(r"<SUBJECT-COMPANY>|SUBJECT COMPANY:", t):
+        rest = t[m.end():]
+        stop = re.search(r"<FILED-BY>|FILED BY:|<SUBJECT-COMPANY>|SUBJECT COMPANY:", rest)
+        seg = rest[:stop.start()] if stop else rest[:3000]
+        for c in re.findall(r"(?:<CIK>|CENTRAL INDEX KEY:)\s*0*(\d+)", seg):
+            out.add(c)
+    return out

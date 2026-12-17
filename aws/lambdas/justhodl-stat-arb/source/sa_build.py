@@ -221,7 +221,7 @@ def summarize(trades):
     rev = [x for x in done if x["out"] == "reverted"]
     return {"n": len(done), "reverted": len(rev), "rate": round(100 * len(rev) / len(done), 1),
             "avg_days": round(sum(x["days"] for x in rev) / len(rev), 1) if rev else None,
-            "avg_pnl": round(sum(x["pnl"] for x in done) / len(done), 2), "first": done[0]["d"], "last": done[-1]["d"]}
+            "avg_pnl": round(sum(x["pnl"] for x in done) / len(done), 2), "first": min(x["d"] for x in done), "last": max(x["d"] for x in done)}
 
 
 def years(all_trades):
