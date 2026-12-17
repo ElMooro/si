@@ -4,9 +4,6 @@ Reads Farside Investors' all-data tables of US spot bitcoin and ether fund flows
 negatives in brackets) and turns them into the engine's document: daily, 5-day, 30-day, year-to-date and
 since-launch net flows, a per-fund board (biggest funds first), the 30-day flow against a year earlier, the run of
 inflow or outflow days, and the old point-in-time test of whether heavy inflow weeks led the coin's price.
-
-A second, independent read (shares outstanding x price from FMP's daily market value history) is kept as a check and a
-fallback when Farside cannot be read; it is labelled as an estimate wherever it is used.
 """
 import html as _html
 import re
@@ -123,19 +120,6 @@ def complete_rows(rows, funds_major):
     return rows, partial
 
 
-def fmp_flows(mcap, px):
-    """{date: US$} creations less redemptions estimated from FMP market value and close: change in shares x close."""
-    days = sorted(d for d in mcap if d in px and px[d] and mcap[d])
-    out = {}
-    prev = None
-    for d in days:
-        sh = mcap[d] / px[d]
-        if prev is not None:
-            out[d] = (sh - prev) * px[d]
-        prev = sh
-    return out
-
-
 def _pctile(v, arr):
     return round(100 * sum(1 for x in arr if x <= v) / len(arr)) if arr else None
 
@@ -144,30 +128,8 @@ def _sum_since(dates, vals, first):
     return sum(v for d, v in zip(dates, vals) if d >= first)
 
 
-def _corr(a, b):
-    n = len(a)
-    if n < 10:
-        return None
-    ma, mb = sum(a) / n, sum(b) / n
-    va = sum((x - ma) ** 2 for x in a)
-    vb = sum((y - mb) ** 2 for y in b)
-    if not va or not vb:
-        return None
-    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (va * vb) ** 0.5
-
-
-def compare(farside_daily, fmp_daily):
-    common = sorted(set(farside_daily) & set(fmp_daily))[-250:]
-    a = [farside_daily[d] for d in common]
-    b = [fmp_daily[d] for d in common]
-    c = _corr(a, b)
-    sa, sb = sum(a), sum(b)
-    return {"days": len(common), "corr": round(c, 3) if c is not None else None,
-            "farside_sum_usd": round(sa), "fmp_sum_usd": round(sb)}
-
-
 def build_leg(table, price, label, majors, today_iso, names=None, source="farside"):
-    """The engine's per-coin block. table = parse_farside() output (or the FMP fallback in the same shape)."""
+    """The engine's per-coin block. table = parse_farside() output."""
     rows, partial = complete_rows(table["rows"], majors)
     daily = [(r["date"], day_total(r)) for r in rows]
     daily = [(d, v) for d, v in daily if v is not None]

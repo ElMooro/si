@@ -80,18 +80,6 @@ class T(unittest.TestCase):
         for k in ("flow_today_usd", "cum_5d_usd", "cum_30d_pctile", "regime", "n_etfs", "top_inflow", "top_outflow", "last_date"):
             self.assertIn(k, leg)
 
-    def test_fmp_estimate(self):
-        mc = {"2024-01-11": 100.0 * 10, "2024-01-12": 110.0 * 11}
-        px = {"2024-01-11": 10.0, "2024-01-12": 11.0}
-        f = B.fmp_flows(mc, px)
-        self.assertAlmostEqual(f["2024-01-12"], 10 * 11.0)
-
-    def test_compare(self):
-        a = {str(i): float(i % 5) for i in range(40)}
-        c = B.compare(a, dict(a))
-        self.assertEqual(c["days"], 40)
-        self.assertAlmostEqual(c["corr"], 1.0)
-
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

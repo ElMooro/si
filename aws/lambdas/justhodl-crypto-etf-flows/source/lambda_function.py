@@ -2,8 +2,10 @@
 
 1.0 read Polygon's /etf-global/v1/fund-flows, which stopped answering ("no flow data" on both legs), so the document
 went blank for every engine that reads it. 2.0 reads Farside Investors' public all-data tables (daily net flow per
-fund since the January 2024 bitcoin and July 2024 ether launches, US$ millions) and keeps FMP's daily market value
-history (already paid for) as a cross-check and a labelled fallback. Coin closes come from FMP.
+fund since the January 2024 bitcoin and July 2024 ether launches, US$ millions) and FMP's fund
+info (already paid for) give fund names and assets; coin closes come from FMP. An estimate from FMP's shares x price was
+tried and dropped (Dec 17 check: correlation 0.23 with IBIT's real flows, shares counts lag days), so when Farside cannot be
+read the last good coin block is kept and marked stale instead of filling it with a weaker number.
 
 Writes (same fields as 1.0 so readers keep working, plus new ones):
   data/crypto-etf-flows.json          headline per coin + per-fund board, YTD, since launch, year-ago 30 days, run of days
@@ -65,13 +67,6 @@ def closes(sym, key, start="2023-11-01"):
     return out
 
 
-def fmp_fund_flows(etf, key):
-    mc = fmp("historical-market-capitalization?symbol=%s&from=2023-12-01&limit=5000" % etf, key) or []
-    mcap = {r["date"][:10]: float(r["marketCap"]) for r in mc if isinstance(r, dict) and r.get("marketCap")}
-    px = closes(etf, key, "2023-12-01")
-    return B.fmp_flows(mcap, px)
-
-
 def fund_info(etfs, key):
     names, aum = {}, {}
     for e in etfs:
@@ -83,14 +78,6 @@ def fund_info(etfs, key):
                 aum[e] = float(r["assetsUnderManagement"])
         time.sleep(0.15)
     return names, aum
-
-
-def fallback_table(coin, key, funds):
-    """Same shape as parse_farside, from FMP market value x shares (estimate)."""
-    per = {e: fmp_fund_flows(e, key) for e in funds}
-    days = sorted({d for v in per.values() for d in v})
-    rows = [{"date": d, "f": {e: (per[e][d] / 1e6 if d in per[e] else None) for e in funds}, "total": None} for d in days]
-    return {"funds": [e for e in funds if per[e]], "rows": rows, "checked": 0, "mismatch": 0}
 
 
 def lambda_handler(event, context):
@@ -107,7 +94,11 @@ def lambda_handler(event, context):
     px = {"BTC": closes("BTCUSD", key) if key else {}, "ETH": closes("ETHUSD", key) if key else {}}
     funds_doc = {"generated_at": out["generated_at"], "credit": CREDIT, "units": "US$ millions a day", "coins": {}}
     legs = {}
-    checks = {}
+    hold = {}
+    try:
+        prev = json.loads(s3.get_object(Bucket=BUCKET, Key=OUT_KEY)["Body"].read())
+    except Exception:  # noqa: BLE001
+        prev = {}
     for coin in ("BTC", "ETH"):
         table, source = None, "farside"
         try:
@@ -117,21 +108,14 @@ def lambda_handler(event, context):
                 table = None
         except Exception as e:  # noqa: BLE001
             diag.append("%s farside: %s" % (coin, str(e)[:80]))
-        if key:
-            try:
-                m = MAJORS[coin][0]
-                est = fmp_fund_flows(m, key)
-                if table and est:
-                    fs = {r["date"]: r["f"][m] * 1e6 for r in table["rows"] if r["f"].get(m) is not None}
-                    checks[coin] = dict(B.compare(fs, est), fund=m)
-            except Exception as e:  # noqa: BLE001
-                diag.append("%s fmp check: %s" % (coin, str(e)[:60]))
-        if table is None and key:
-            known = {"BTC": ["IBIT", "FBTC", "GBTC", "BITB", "ARKB", "BTCO", "EZBC", "BRRR", "HODL", "BTCW", "BTC"],
-                     "ETH": ["ETHA", "FETH", "ETHE", "ETH", "ETHW", "CETH", "ETHV", "EZET", "QETH"]}[coin]
-            table, source = fallback_table(coin, key, known), "fmp-estimate"
         if not table:
-            legs[coin] = {"_err": "no flow data"}
+            old = (prev.get(coin.lower() + "_etf") or {}) if prev else {}
+            if old.get("regime"):
+                old = dict(old, stale=True, stale_note="Farside not read this run; block from %s" % prev.get("generated_at"))
+                legs[coin] = old
+                hold[coin] = True
+            else:
+                legs[coin] = {"_err": "no flow data"}
             continue
         names, aum = fund_info(table["funds"], key) if key else ({}, {})
         leg = B.build_leg(table, px[coin], coin, MAJORS[coin], today, names, source)
@@ -153,7 +137,6 @@ def lambda_handler(event, context):
         out["interpretation"] = ("Spot BTC funds %s ($%.1fB over 30 trading days, $%.1fB since launch); ETH funds %s ($%.1fB/30d)."
                                  % (b.get("regime"), (b.get("cum_30d_usd") or 0) / 1e9, (b.get("cum_since_launch_usd") or 0) / 1e9,
                                     e.get("regime"), (e.get("cum_30d_usd") or 0) / 1e9))
-    out["fmp_check"] = checks
     # every trading day since launch, both coins on one date line
     ser = {}
     for h, p in ((bh, "btc"), (eh, "eth")):
@@ -161,7 +144,7 @@ def lambda_handler(event, context):
             x = ser.setdefault(r["date"], {"date": r["date"]})
             x[p + "_today"], x[p + "_30d"], x[p + "_cum"], x[p + "_px"] = r["flow_usd"], r["cum_30d_usd"], r["cum_usd"], r["px"]
     series = [ser[d] for d in sorted(ser)]
-    if series:
+    if series and not hold:
         s3.put_object(Bucket=BUCKET, Key=HIST_KEY, Body=json.dumps({"generated_at": out["generated_at"], "credit": CREDIT,
                                                                    "series": series}, separators=(",", ":")).encode(),
                       ContentType="application/json", CacheControl="public, max-age=3600")
@@ -170,7 +153,7 @@ def lambda_handler(event, context):
     out["history_n"] = len(series)
     out["duration_s"] = round(time.time() - t0, 1)
     out["sources"] = ["Farside Investors all-data fund flow tables (daily, per fund, since launch)",
-                      "FMP daily market value (shares x price check, fallback) and coin closes"]
+                      "FMP fund info (names, assets) and coin closes"]
     if diag:
         out["_diag"] = diag
     s3.put_object(Bucket=BUCKET, Key=OUT_KEY, Body=json.dumps(out, default=str).encode(),

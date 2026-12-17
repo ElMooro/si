@@ -9,7 +9,7 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Spot BTC and ETH fund flows, every US fund every day since launch (Farside Investors tables; FMP market value x price as check and fallback): daily/5d/30d/YTD/since launch, per fund, year-ago 30 days, event study",
+  "description": "Spot BTC and ETH fund flows, every US fund every day since launch (Farside Investors tables; FMP names, assets, coin closes): daily/5d/30d/YTD/since launch, per fund, year-ago 30 days, event study",
   "environment": {
     "S3_BUCKET": "justhodl-dashboard-live"
   },
