@@ -6413,6 +6413,13 @@
    "sha256": "7bb34c809d7304f41c2deeb5e5141e4f820847f0c8987aa8825ab705d976cbb1",
    "status": "failure"
   },
+  "aws/ops/pending/ops_9041_fred_cache_bridge_deploy.py": {
+   "commit": "b60e7d9f97d36318a3b080e0a9a5ccbbf8b89d01",
+   "recorded_at": "2026-12-17T08:02:02Z",
+   "run_id": "50004004889",
+   "sha256": "f8526a25e87346d1cebbf1f57b1c3d31870e18aaa20a2cdda5ef40781e38a5de",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9042_crypto_funding_from_hyperliquid.py": {
    "commit": "16b8c988a59c035e08bf82c6ca3d36ca3b45d3dd",
    "recorded_at": "2026-12-17T07:50:29Z",
@@ -6439,6 +6446,13 @@
    "recorded_at": "2026-12-17T07:46:14Z",
    "run_id": "50003069617",
    "sha256": "ae7378cbf48351cfc5dcb84b3edf4b283c72520019eff44984bdec16f850fc45",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_9503_portfolio_builder_101_rerun.py": {
+   "commit": "b60e7d9f97d36318a3b080e0a9a5ccbbf8b89d01",
+   "recorded_at": "2026-12-17T07:56:40Z",
+   "run_id": "50004004889",
+   "sha256": "4bedab609635b7b95fa76aed54d37e65b0215ae27ece265b047436ceed962f90",
    "status": "success"
   },
   "aws/ops/pending/ops_additional_safeguards.py": {
