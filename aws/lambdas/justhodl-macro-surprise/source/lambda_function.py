@@ -77,12 +77,52 @@ INDICATORS = {
     "PI":              {"name": "Personal Income",               "category": "CONSUMER",   "higher_is_better": True},
     "PCE":             {"name": "Personal Consumption Expenditures", "category": "CONSUMER", "higher_is_better": True},
     # LEADING
-    "USSLIND":         {"name": "Leading Index for the US",      "category": "LEADING",    "higher_is_better": True},
+    # USSLIND (Philadelphia Fed) stopped in February 2020; the OECD leading
+    # indicator for the US comes from the system's own oecd-cli engine.
+    "OECD_CLI_US":     {"name": "OECD Leading Indicator, US",    "category": "LEADING",    "higher_is_better": True, "source": "oecd-cli"},
     "MICH":            {"name": "Michigan Inflation Expectations", "category": "INFLATION", "higher_is_better": False},
     # EXTERNAL
     "BOPGSTB":         {"name": "Trade Balance: Goods & Services", "category": "EXTERNAL", "higher_is_better": True},
     "EXPGS":           {"name": "Exports of Goods & Services",   "category": "EXTERNAL",   "higher_is_better": True},
 }
+
+
+# Oldest latest print still scored. A series past this has stopped or
+# fallen far behind; it is listed under stale_indicators and left out.
+MAX_AGE_DAYS = {"ICSA": 35, "GDPC1": 200, "default": 150}
+
+
+def max_age_days(series_id):
+    return MAX_AGE_DAYS.get(series_id, MAX_AGE_DAYS["default"])
+
+
+def is_stale(latest_date, series_id, today=None):
+    today = today or datetime.now(timezone.utc).date()
+    try:
+        d = datetime.strptime(str(latest_date)[:10], "%Y-%m-%d").date()
+    except Exception:
+        return True
+    return (today - d).days > max_age_days(series_id)
+
+
+def oecd_cli_obs(doc, country="USA"):
+    """Monthly OECD leading indicator points from data/oecd-cli.json."""
+    row = ((doc or {}).get("by_country") or {}).get(country) or {}
+    out = []
+    for h in row.get("history_24m") or []:
+        p, v = h.get("p"), h.get("v")
+        if p and isinstance(v, (int, float)):
+            out.append({"date": f"{p}-01", "value": float(v)})
+    out.sort(key=lambda o: o["date"])
+    return out
+
+
+def load_oecd_cli():
+    try:
+        return json.loads(S3.get_object(Bucket=BUCKET, Key="data/oecd-cli.json")["Body"].read())
+    except Exception as e:
+        print(f"[macro-surprise] oecd-cli read fail: {e}")
+        return None
 
 
 def http_get(url, timeout=15):
@@ -188,15 +228,29 @@ def lambda_handler(event=None, context=None):
     print(f"[macro-surprise] start — {len(INDICATORS)} indicators")
 
     by_indicator = {}
+    stale_indicators = {}
+    oecd_doc = load_oecd_cli()
 
     def task(series_id, meta):
-        obs = fetch_fred_series(series_id, n=24)
+        if meta.get("source") == "oecd-cli":
+            obs = oecd_cli_obs(oecd_doc)
+        else:
+            obs = fetch_fred_series(series_id, n=24)
         if not obs:
+            return None
+        if is_stale(obs[-1]["date"], series_id):
+            stale_indicators[series_id] = {
+                "series_id": series_id, "name": meta["name"],
+                "latest_date": obs[-1]["date"],
+                "max_age_days": max_age_days(series_id),
+                "note": "Latest print too old to score; left out of the index",
+            }
             return None
         s = compute_surprise(obs, meta["higher_is_better"])
         if s is None:
             return None
         return {
+            "source": meta.get("source", "fred"),
             "series_id": series_id,
             "name": meta["name"],
             "category": meta["category"],
@@ -262,7 +316,7 @@ def lambda_handler(event=None, context=None):
     top_misses = sorted(by_indicator.values(), key=lambda x: x["z_score"])[:5]
 
     out = {
-        "version": "1.0",
+        "version": "1.1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "n_indicators_tracked": len(INDICATORS),
         "n_indicators_computed": len(by_indicator),
@@ -272,12 +326,14 @@ def lambda_handler(event=None, context=None):
         "regime": regime,
         "regime_description": regime_desc,
         "by_indicator": by_indicator,
+        "stale_indicators": stale_indicators,
         "by_category": by_category,
         "top_beats": top_beats,
         "top_misses": top_misses,
         "duration_s": round(time.time() - started, 2),
         "data_sources": {
             "indicators": "FRED API (free)",
+            "OECD_CLI_US": "OECD composite leading indicator via data/oecd-cli.json",
         },
         "methodology": "Z-score of (actual − trailing 6m avg) normalized by historical surprise stdev",
         "regime_definitions": {

@@ -1,0 +1,27 @@
+{
+ "why": "2026-12-17: St. Louis Fed stress index STLFSI2 stopped in January 2022; its successor STLFSI4 replaces it so the secretary's risk score stops using a 2022 value. Edits recorded and reversed exactly before older gates.",
+ "sources": {
+  "aws/lambdas/justhodl-financial-secretary/source/lambda_function.py": {
+   "before_sha256": "2f6ddcbd96a42a49b3579b814e50daf59b36b2d3f4406b9ac890ce9dad4d0846",
+   "after_sha256": "e27b0b823c3280886f7002fadec883e578a1b0c9a1ce484472a5b08cba4689d8",
+   "edits": [
+    [
+     "\"VIXCLS\":\"VIX\",\"STLFSI2\":\"St Louis Stress\"",
+     "\"VIXCLS\":\"VIX\",\"STLFSI4\":\"St Louis Stress\""
+    ],
+    [
+     "            \"stress_index\": (fred.get(\"STLFSI2\") or {}).get(\"value\"),\n",
+     "            \"stress_index\": (fred.get(\"STLFSI4\") or {}).get(\"value\"),\n"
+    ],
+    [
+     "        \"stress_index\": (fred.get(\"STLFSI2\") or {}).get(\"value\", 0),",
+     "        \"stress_index\": (fred.get(\"STLFSI4\") or {}).get(\"value\", 0),"
+    ],
+    [
+     "    stress = fred.get(\"STLFSI2\", {}).get(\"value\", 0)",
+     "    stress = fred.get(\"STLFSI4\", {}).get(\"value\", 0)"
+    ]
+   ]
+  }
+ }
+}

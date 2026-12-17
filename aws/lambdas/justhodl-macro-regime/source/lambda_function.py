@@ -275,7 +275,7 @@ FRED_SERIES_USED = [
     "FEDFUNDS", "UNRATE",                     # policy / labor
     "WALCL", "RRPONTSYD",                     # liquidity
     "BAMLH0A0HYM2",                           # credit
-    "STLFSI2", "NFCI",                        # stress (informational)
+    "STLFSI4", "NFCI",                        # stress (informational; STLFSI2 stopped Jan 2022)
     "NAPM",                                   # ISM PMI (informational)
 ]
 

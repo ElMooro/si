@@ -298,7 +298,7 @@ return`<div class="card" style="--accent:${data.score>65?'#22c55e':data.score<35
 </div>
 <div class="pct-bar" style="margin-top:8px;height:8px"><div class="pct-fill" style="width:${data.score}%;background:${data.score>65?'#22c55e':data.score<35?'#ef4444':'#f59e0b'}"></div></div>
 ${data.vix?`<div class="sublabel" style="margin-top:4px">VIX: ${data.vix}</div>`:''}
-${data.ted_spread?`<div class="sublabel" style="margin-top:4px">TED: ${data.ted_spread}%</div>`:''}
+${data.ted_spread?`<div class="sublabel" style="margin-top:4px">Funding (CP − bill): ${data.ted_spread}%</div>`:''}
 ${data.spread!=null?`<div class="sublabel" style="margin-top:4px">Spread: ${data.spread}${data.spread<1?'%':''}</div>`:''}
 ${data.rsi?`<div class="sublabel" style="margin-top:4px">RSI(14): ${fmt(data.rsi,1)}</div>`:''}
 </div>`}).join('')}
@@ -353,7 +353,7 @@ function renderInternals(d){
 const m=d.market_internals||{};
 const rows=[
 ['Fed Funds Rate','fed_funds_rate','%'],['10Y Treasury','treasury_10y','%'],['2Y Treasury','treasury_2y','%'],
-['TED Spread','ted_spread','%'],['HY Spread','hy_spread','%'],['IG Spread','ig_spread','%'],
+['Funding: CP − T-bill (TED stand-in)','ted_spread','%'],['HY Spread','hy_spread','%'],['IG Spread','ig_spread','%'],
 ['10Y-2Y Curve','yield_curve_10y2y','%'],['10Y-3M Curve','yield_curve_10y3m','%'],
 ['5Y Breakeven','breakeven_5y','%'],['10Y Breakeven','breakeven_10y','%']
 ];

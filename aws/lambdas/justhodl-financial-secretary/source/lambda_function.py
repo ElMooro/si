@@ -167,7 +167,7 @@ FRED_SERIES = {
     "DGS30":"30Y Treasury","T10Y2Y":"2s10s Spread","T10Y3M":"3m10Y Spread",
     "T5YIE":"5Y Breakeven","T10YIE":"10Y Breakeven",
     "BAMLH0A0HYM2":"HY Spread","BAMLC0A0CM":"IG Spread","BAMLC0A4CBBB":"BBB Spread",
-    "VIXCLS":"VIX","STLFSI2":"St Louis Stress","NFCI":"Chicago FinCond",
+    "VIXCLS":"VIX","STLFSI4":"St Louis Stress","NFCI":"Chicago FinCond",
     "UNRATE":"Unemployment","CPIAUCSL":"CPI","CPILFESL":"Core CPI","GDPC1":"Real GDP",
     "DTWEXBGS":"Dollar Index","DCOILWTICO":"WTI Crude",
     "NAPM":"ISM Manufacturing PMI",  # ACTUAL PMI, not employment count
@@ -637,7 +637,7 @@ def calc_liquidity(fred):
             "net_liquidity": None, "net_liq_change_1m": None, "regime": "UNKNOWN",
             "fed_balance_sheet": None, "rrp": None, "tga": None, "reserves": None,
             "sofr": (fred.get("SOFR") or {}).get("value"),
-            "stress_index": (fred.get("STLFSI2") or {}).get("value"),
+            "stress_index": (fred.get("STLFSI4") or {}).get("value"),
             "nfci": (fred.get("NFCI") or {}).get("value"),
             "error": "FRED data unavailable — likely rate-limit (429). Showing last-known regime would be misleading.",
             "components": {},
@@ -671,7 +671,7 @@ def calc_liquidity(fred):
         "tga": round(tga_v / 1000, 1),
         "reserves": round(reserves_v / 1000, 1),
         "sofr": (fred.get("SOFR") or {}).get("value", 0),
-        "stress_index": (fred.get("STLFSI2") or {}).get("value", 0),
+        "stress_index": (fred.get("STLFSI4") or {}).get("value", 0),
         "nfci": (fred.get("NFCI") or {}).get("value", 0),
         "components": {
             "fed_bs_trend": "expanding" if fed_bs_chg > 0 else "contracting",
@@ -687,7 +687,7 @@ def calc_risk(fred, stocks):
     hy = fred.get("BAMLH0A0HYM2", {}).get("value", 4)
     ig = fred.get("BAMLC0A0CM", {}).get("value", 1)
     s2s10 = fred.get("T10Y2Y", {}).get("value", 0)
-    stress = fred.get("STLFSI2", {}).get("value", 0)
+    stress = fred.get("STLFSI4", {}).get("value", 0)
     unemp = fred.get("UNRATE", {}).get("value", 4)
     vs = min(100, max(0, (vix - 12) / 40 * 100))
     cs = min(100, max(0, (hy - 2.5) / 8 * 100))

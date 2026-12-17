@@ -56,11 +56,13 @@ def _fetch(u, headers=None, timeout=120, data=None):
 
 PANELS = {
     "labor_claims": ["ICSA", "IC4WSA", "CCSA", "CC4WSA", "IURSA"],
-    "leading": ["USSLIND", "USPHCI", "T10Y3M", "T10Y2Y", "T10YFF",
+    # USSLIND (Philadelphia Fed, stopped Feb 2020) and USARECDM (OECD-based,
+    # stopped Sep 2022) dropped Dec 17: both were years-old values shown as current.
+    "leading": ["USPHCI", "T10Y3M", "T10Y2Y", "T10YFF",
                 "T5YFF", "AWHMAN", "NEWORDER", "ACOGNO", "PERMIT",
                 "UMCSENT"],
     "recession_prob": ["SAHMREALTIME", "SAHMCURRENT", "RECPROUSM156N",
-                       "USREC", "JHDUSRGDPBR", "USARECDM", "ANFCI"],
+                       "USREC", "JHDUSRGDPBR", "ANFCI"],
     "consumer_housing": ["MICH", "T5YIE", "T10YIE", "HOUST",
                          "MORTGAGE30US", "MSACSR", "HSN1F",
                          "EXHOSLUSM495S"],

@@ -691,7 +691,7 @@ def get_all_fred():
 
 
 
-              'TEDRATE':5,'BAMLH0A0HYM2':5,'BAMLC0A0CM':5,'T10Y2Y':5,'T10Y3M':5,'T5YIE':5,'T10YIE':5}
+              'DCPF3M':10,'DTB3':10,'BAMLH0A0HYM2':5,'BAMLC0A0CM':5,'T10Y2Y':5,'T10Y3M':5,'T5YIE':5,'T10YIE':5}
 
 
 
@@ -792,16 +792,18 @@ def get_all_fred():
 
 
         result[sid] = vals
-
-
-
-
-
-
-
-
-
+    # FRED stopped the TED spread (TEDRATE) in January 2022. Its stand-in is
+    # the 3-month AA financial commercial paper rate minus the 3-month
+    # T-bill rate, the same bank-funding-vs-Treasury gap, still published daily.
+    result['TEDRATE'] = cp_bill_spread(result.get('DCPF3M', []), result.get('DTB3', []))
     return result
+
+
+def cp_bill_spread(cp, tb):
+    """Newest-first [{'date','value'}] of CP minus T-bill on shared dates."""
+    tbm = {o['date']: o['value'] for o in tb}
+    return [{'date': o['date'], 'value': round(o['value'] - tbm[o['date']], 3)}
+            for o in cp if o['date'] in tbm]
 
 
 
