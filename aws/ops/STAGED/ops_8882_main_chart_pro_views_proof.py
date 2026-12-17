@@ -298,9 +298,17 @@ with report(NAME) as r:
         rec = ps.get("rec") or {}
         r.log("Rec: %s" % json.dumps(rec))
         lst = rec.get("list") or []
-        if not rec.get("on") or not any(x.startswith("2008-01") for x in lst) or not any(x.startswith("2020-0") for x in lst):
-            fails.append("recession bands on SPY")
         shots["spy-drawdown-recessions"] = page.screenshot(type="jpeg", quality=60)
+        # daily SPY keeps a minimum bar width, so the whole record does not fit on one screen:
+        # bands are drawn for the dates on screen; move the window to 2006-2012 for the 2008 band
+        safe_eval(page, "() => { try { window.jhDeskChart.timeScale().setVisibleRange({from: Date.UTC(2006,0,3)/1000, to: Date.UTC(2012,0,3)/1000}); } catch (e) {} return true; }")
+        page.wait_for_timeout(1500)
+        rec2 = (safe_eval(page, PREAD) or {}).get("rec") or {}
+        r.log("Rec with 2006-2012 on screen: %s" % json.dumps(rec2))
+        lst2 = rec2.get("list") or []
+        shots["spy-drawdown-2008-recession"] = page.screenshot(type="jpeg", quality=60)
+        if not rec.get("on") or not any(x.startswith("2020-0") for x in lst) or not any(x.startswith("2008-01") for x in lst2):
+            fails.append("recession bands on SPY")
         pro(page, "unit:ddh")
         pro(page, "x:log")
         v1 = (safe_eval(page, PREAD) or {}).get("view") or {}
