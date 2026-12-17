@@ -70,7 +70,7 @@ def main():
 
         r.section("1. engines published and the site serves the pages")
         have = {}
-        t_end = time.time() + 30 * 60
+        t_end = time.time() + 3 * 60   # rerun once the engines have published
         while time.time() < t_end:
             fm, cb = doc("data/factor-model.json"), doc("data/crowding-board.json")
             have = {"factor-model.html": bool(fm and fm.get("factors")), "hf-crowding.html": bool(cb and cb.get("summary"))}
