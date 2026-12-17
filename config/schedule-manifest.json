@@ -15497,6 +15497,21 @@
    ]
   },
   {
+   "expr": "cron(45 12 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-gamma-vol-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-gamma-vol",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(40 0 * * ? *)",
    "group": "default",
    "kind": "scheduler",

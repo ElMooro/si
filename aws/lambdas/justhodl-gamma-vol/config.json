@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 2048,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Dealer gamma, vanna and charm with flip and call/put walls (S&P 500, Nasdaq, Russell, big stocks, funds, bitcoin, ether) and the volatility surface, skew, term structure, VRP and VIX curve since 1990. Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-gamma-vol-daily",
+    "cron": "cron(45 12 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Dealer gamma and volatility desk, daily 12:45 UTC (before the US open, after open interest updates)"
+  }
+}
