@@ -43,7 +43,7 @@ OUT_KEY = "data/upside-radar.json"
 STATE_KEY = "data/_upside/state.json.gz"
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 RING = 256
 DV_FLOOR = 3_000_000  # $ 20d avg dollar-volume
 TIME_BUDGET = 420
@@ -182,6 +182,85 @@ def fmp_anatomy(t):
         return None
 
 
+SPLITS_BANK = "data/warm/fmp/splits-calendar/"
+
+
+def _bank_month(m):
+    try:
+        raw = S3.get_object(Bucket=BUCKET, Key=SPLITS_BANK + m + ".json.gz")["Body"].read()
+        try:
+            raw = gzip.decompress(raw)
+        except OSError:
+            pass
+        doc = json.loads(raw)
+        return doc if isinstance(doc, list) else (doc.get("rows") or doc.get("data") or [])
+    except Exception:  # noqa: BLE001 - a missing month is a month with no splits read
+        return None
+
+
+def _fmp_splits(t):
+    try:
+        u = f"https://financialmodelingprep.com/stable/splits?symbol={t}&apikey={FMP_KEY}"
+        j = json.loads(urllib.request.urlopen(u, timeout=20).read())
+        return t, (j if isinstance(j, list) else [])
+    except Exception:  # noqa: BLE001
+        return t, None
+
+
+def split_pass(st, t0, budget=60, max_calls=400):
+    """1.0.2: rebase the close rings for recorded splits (FMP splits calendar bank first, FMP per ticker for rings
+    that still show a one-day jump). Each split is applied once (st["splits_applied"])."""
+    import ring_splits as RS
+    last = st.get("last_date")
+    rings = st.get("rings") or {}
+    if not last or not rings:
+        return {"ran": False}
+    y, mo = int(last[:4]), int(last[5:7])
+    months = []
+    for _ in range(14):
+        months.append("%04d-%02d" % (y, mo))
+        y, mo = (y - 1, 12) if mo == 1 else (y, mo - 1)
+    events, n_months = {}, 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for rows in pool.map(_bank_month, months):
+            if rows is None:
+                continue
+            n_months += 1
+            for t, evs in RS.us_rows(rows).items():
+                if t in rings:
+                    events.setdefault(t, []).extend(evs)
+    first_iso = months[-1] + "-01"
+    jumped = RS.jumps(rings)
+    checked = st.setdefault("split_checked", {})
+    cutoff = (datetime.fromisoformat(last) - timedelta(days=20)).date().isoformat()
+    ask = [t for t in sorted(jumped) if not any(e[0] >= first_iso for e in events.get(t, []))
+           and checked.get(t, "") < cutoff][:max_calls]
+    n_asked = n_answered = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = [pool.submit(_fmp_splits, t) for t in ask]
+        for fu in as_completed(futs):
+            t, rows = fu.result()
+            n_asked += 1
+            if rows is None:
+                continue
+            n_answered += 1
+            checked[t] = last
+            for _, evs in RS.us_rows([dict(r, symbol=t) for r in rows if isinstance(r, dict)]).items():
+                events.setdefault(t, []).extend(e for e in evs if e[0] >= first_iso)
+            if time.time() - t0 > TIME_BUDGET + budget:
+                break
+    for t in events:
+        events[t] = sorted(set((str(d)[:10], n, dn) for d, n, dn in events[t]))
+    done = RS.repair(rings, events, last, st.setdefault("splits_applied", {}))
+    rebased = [d for d in done if "at" in d]
+    print(f"[splits] bank months {n_months}, jumps {len(jumped)}, asked FMP {n_asked} ({n_answered} answered), "
+          f"rebased {len(rebased)}: {[(d['t'], d['date'], d['factor']) for d in rebased][:40]}")
+    still = RS.jumps(rings)
+    return {"ran": True, "bank_months": n_months, "tickers_with_jumps": len(jumped), "asked_fmp": n_asked,
+            "fmp_answered": n_answered, "rebased": rebased, "skipped": len(done) - len(rebased),
+            "jumps_left": len(still)}
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     st = load_state()
@@ -193,6 +272,11 @@ def lambda_handler(event=None, context=None):
             st["etf_asof"] = datetime.now(timezone.utc).date().isoformat()
             print(f"[etfset] {len(es)} non-CS cached")
     fetched = ingest(st, t0)
+    try:
+        splits = split_pass(st, t0)
+    except Exception as e:  # noqa: BLE001 - the repair never blocks the radar
+        splits = {"ran": False, "error": str(e)[:120]}
+        print(f"[splits] failed: {str(e)[:120]}")
     save_state(st)
     rings = st["rings"]
     warm = st["days_seen"]
@@ -200,7 +284,7 @@ def lambda_handler(event=None, context=None):
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "state": {"sessions_seen": warm, "rings": len(rings),
                       "fetched_this_run": fetched, "warm": warm >= 250,
-                      "as_of": st["last_date"]},
+                      "as_of": st["last_date"], "splits": splits},
            "scans": {}}
 
     if rings:
