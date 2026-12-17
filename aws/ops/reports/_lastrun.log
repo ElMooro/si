@@ -1,53 +1,33 @@
-executing-against: c3a37e6cd4692dec0fb4636e4defd6ea3aac47cb
-── 1. the site serves the page and today's document ──
-[09:55:02] ✅ the site serves portfolio-builder.html, its script and data/portfolio-builder.json
-[09:55:02] document 2026-12-17T09:24:17+00:00, as of 2026-11, picker True
-[09:55:02] installing playwright
+executing-against: 379d5e468bcb792f8c861fb5421500f596608485
+── fiscaldata newest rows ──
+[17:11:21] status 200 total-count 11154
+[17:11:21] {"auction_date": "2026-10-22", "security_term": "5-Year", "cusip": "91282CRR4", "high_yield": "null", "high_investment_rate": "null", "bid_to_cover_ratio": "null", "record_date": "2026-10-30"}
+[17:11:21] {"auction_date": "2026-10-21", "security_term": "19-Year 10-Month", "cusip": "912810UX4", "high_yield": "null", "high_investment_rate": "null", "bid_to_cover_ratio": "null", "record_date": "2026-10-23"}
+[17:11:21] {"auction_date": "2026-10-20", "security_term": "6-Week", "cusip": "912797VA2", "high_yield": "null", "high_investment_rate": "null", "bid_to_cover_ratio": "null", "record_date": "2026-10-22"}
+[17:11:21] {"auction_date": "2026-10-19", "security_term": "13-Week", "cusip": "912797TM9", "high_yield": "null", "high_investment_rate": "null", "bid_to_cover_ratio": "null", "record_date": "2026-10-22"}
+[17:11:21] {"auction_date": "2026-10-19", "security_term": "26-Week", "cusip": "912797WV5", "high_yield": "null", "high_investment_rate": "null", "bid_to_cover_ratio": "null", "record_date": "2026-10-22"}
+[17:11:21] {"auction_date": "2026-10-15", "security_term": "8-Week", "cusip": "912797WF0", "high_yield": "null", "high_investment_rate": "4.132000", "bid_to_cover_ratio": "2.260000", "record_date": "2026-10-20"}
+[17:11:21] {"auction_date": "2026-10-15", "security_term": "4-Week", "cusip": "912797VX2", "high_yield": "null", "high_investment_rate": "4.068000", "bid_to_cover_ratio": "2.560000", "record_date": "2026-10-20"}
+[17:11:21] {"auction_date": "2026-10-14", "security_term": "17-Week", "cusip": "912797WZ6", "high_yield": "null", "high_investment_rate": "4.313000", "bid_to_cover_ratio": "2.790000", "record_date": "2026-10-20"}
+[17:11:21] after Oct 22: total-count 0
+[17:11:21] oct22 {"auction_date": "2026-10-22", "security_term": "5-Year", "cusip": "91282CRR4", "high_yield": "null", "bid_to_cover_ratio": "null", "primary_dealer_accepted": "null"}
+[17:11:21] ✅ fiscaldata read
+── TreasuryDirect last 60 days ──
+[17:11:22] status 200 rows 67 first [''] last ['']
+[17:11:22] keys accruedInterest,accruedInterestPerAmount,adjustedAccruedInterest,adjustedCurrentlyOutstanding,adjustedPrice,allottedAtHighDiscountMarginPercentage,allottedAtHighPercentageDecimals,allottedAtHighRatePercentage,allottedAtHighYieldPercentage,announcedAsCorpusCusip,announcedAsCusip,announcedAsOriginalDatedDate,announcedAsOriginalIssueDate,announcedAsReopening,announcedAsSecurityDescription,announcedAsSecurityType,announcementDate,approximateAmountRemainingForCompetitiveBids,averageDiscountMargin,averageInvestmentRate,averagePrice,averageRate,averageYield,bidToCoverRatio,callable,calledDate,cashManagementBill,competitiveAuctionCloseDate,competitiveAuctionCloseDateYear,competitiveAuctionCloseTime,competitiveBidDecimals,competitiveBidExpression,competitiveDiscountMarginBidIncrements,competitiveRateBidIncrements,competitiveYieldBidIncrements,corpusCusip,cpiBaseReferencePeriod,currentlyOutstanding,cusip,datedDate,datedDateDifferentFromIssueDate,daysIssueToMaturity,directBiddersCompetitiveParAwarded,directBiddersCompetitiveParRecognized,directBiddersNoncompetitiveParAwarded,directBiddersNoncompetitiveParRecognized,directParticipantBidsAccepted,directParticipantsInsideOfOfferingAmount,eligibleToCallDate,fimaCompetitiveBidsAccepted,fimaCompetitiveInsideOfOfferingAmount,fimaNoncompetitiveBidsAccepted,fimaNoncompetitiveInsideOfOfferingAmount,fimaNoncompetitiveParAwarded,fimaNoncompetitiveParRecognized,firstInterestPaymentLength,floatingRate,frequencyOfInterestPayments,grandTotalParAwarded,
+[17:11:22] ✅ treasurydirect read
+── crisis engine log ──
+[17:11:23] INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+[17:11:23] START RequestId: 56e276ae-9b6f-40fa-8baa-b53329fb563d Version: $LATEST
+[17:11:23] [auction-crisis] start 2026-12-16T19:50:31.120012+00:00
+[17:11:23] [auction-crisis] fetched 411 auction records
+[17:11:23] [auction-crisis] Fed funds rate: 4.14
+[17:11:23] [auction-crisis] v2: building expansion layers…
+[17:11:23] [auction-crisis] v2 elapsed: 6.69s
+[17:11:23] [auction-crisis] done: {'status': 'ok', 'elapsed_sec': 12.62, 'regime': 'UNAVAILABLE', 'composite_score': None, 'n_recent': 0, 'issuance_anomaly_pct': None, 'latest_auction_date': '2026-10-22', 'latest_cusip': '91282CRR4', 'hours_since_latest_auction': 1339.8, 'is_new_auction_this_run': False}
+[17:11:23] END RequestId: 56e276ae-9b6f-40fa-8baa-b53329fb563d
+[17:11:23] REPORT RequestId: 56e276ae-9b6f-40fa-8baa-b53329fb563d	Duration: 16671.85 ms	Billed Duration: 17246 ms	Memory Size: 1024 MB	Max Memory Used: 133 MB	Init Duration: 573.60 ms	
+XRAY TraceId: 1-6b22eb86-04791e141b6255fc6df17da6	SegmentId: 4cea3f01239809a3	Sampled: true
+[17:11:23] ✅ log read
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 2. desktop ──
-[09:55:12] status: Set at the end of Nov 2026 from data up to then · tested month by month from Jan 1996 to Nov 2026 · best return for the risk: Black-Litterman, growth, 10.1% a year with a worst fall of -25.7% (S&P 500 10.2%, -50.8%).
-[09:55:12] tiles: EXPECTED RETURN, A YEAR 7.1% blended from market weights and the views · cash pays 4.0% VOLATILITY, A YEAR 10.0% from five years of months, shrunk · S&P 500 15.5% RETURN PER UNIT OF RISK 0.31 expected return above cash ÷ volatility BETA TO THE S&P 500 0.60 limit 1.00 SINCE 1996: YEARLY RETURN 8.6% S&P 500 10.2% · tested month by month, no look-ahead WORST FALL -25.0% S&P 500 -50.8% · Sharpe 0.68 vs 0.57
-[09:55:12] allocation first row: SPYWatchS&P 500 stocks 18.7% $18,660 26% 8.7% 50% | mix: MONEY BY ASSET CLASS · RED LINE: THE LIMIT Stocks 56.6% Corporate credit 3.7% Gold and commodities 15.0% Crypto 1.6% Cash 23.1%
-[09:55:12] compare: S&P 500 10.2% 15.2% -50.8% 0.57 0.84 0.20 -36.8% 33.5% $202,045 6.7% 13.7% 2% 0.00%
-[09:55:12] compare: 60/40 (S&P 500 + Treasuries 7-10y) 8.1% 9.2% -29.5% 0.64 0.97 0.27 -18.0% 24.0% $110,613 6.9% 9.2% 12% 0.03%
-[09:55:12] compare: Black-Litterman, growth 10.1% 11.0% -25.7% 0.72 1.12 0.39 -23.5% 36.1% $197,698 9.8% 10.5% 85% 0.18%
-[09:55:12] compare: Black-Litterman growth + index hedge 9.4% 10.0% -21.8% 0.72 1.12 0.43 -21.8% 36.1% $159,952 9.9% 8.9% 104% 0.21%
-[09:55:12] compare: Equal weight 9.7% 10.8% -31.2% 0.70 1.18 0.31 -18.9% 52.2% $174,614 7.7% 11.6% 24% 0.06%
-[09:55:12] compare: Black-Litterman, balanced 8.6% 9.4% -25.0% 0.68 1.03 0.34 -20.5% 29.7% $127,266 9.0% 8.2% 80% 0.17%
-[09:55:12] compare: Black-Litterman, cautious 6.5% 6.4% -16.1% 0.64 1.00 0.40 -13.4% 19.0% $69,125 7.3% 5.6% 62% 0.13%
-[09:55:12] compare: Inverse volatility 6.8% 7.4% -19.3% 0.61 0.92 0.35 -15.7% 17.6% $76,877 7.7% 6.0% 19% 0.04%
-[09:55:12] compare: Hierarchical risk parity 5.8% 6.4% -17.4% 0.55 0.82 0.33 -14.7% 14.6% $57,346 7.2% 4.5% 33% 0.07%
-[09:55:12] compare: Market weights (no views) 7.4% 10.1% -41.7% 0.53 0.75 0.18 -30.9% 28.1% $89,779 6.5% 8.2% 19% 0.04%
-[09:55:12] rebalancing first: Every month best Sharpe 8.58% 9.4% -25.0% 0.68 12.0 80% 0.17%
-[09:55:12] risk budget: SENSITIVITY TO EACH FACTOR · S&P 500 FUND BESIDE IT FACTOR (ONE MONTH) THIS MIX S&P 500 -1 · 0 · +1 S&P 500 0.60 1.00 10-year yield (per 1 pt) -0.05 -0.08 High yield spread (per 1 pt) -0.06 -0.10 Dollar index -1.16 -1.47 Oil 0.03 -0.02 Gold 0.19 0.16 Read: a 1% move in the factor moves the mix by this many percent (for the 10-year yield and the high yield spread, a 1 point rise). From five years o
-[09:55:12] hedge: S&P 500 AGAINST ITS 10-MONTH AVERAGE Above the hedged version holds no hedge now · month end Nov 2026 BETA OF THE MIX 0.60 before any hedge INVERSE S&P 500 FUND TO BUY $18,664 18.7% of $100,000, paid for by trimming every holding in proportion · beta to 0.3 Sized as (beta − target) ÷ (beta + 1), because money moved into a −1 beta fund also leaves the holdings it came from. A 1x inverse fund resets
-[09:55:12] views: WHERE THE VIEWS COME FROM Trend rule + picker 12-1 month momentum and the 10-month trend, plus the asset picker's 12-month estimates at 25% of the trust (its methods have not beaten their plain baskets since 2011), all blended with market weights RULE'S RECORD, OUT OF SAMPLE 54% of 3,894 monthly calls had the right sign · rank IC 0.09 (t 3.32) TOP THIRD MINUS BOTTOM THIRD +11.9% a year, funds the rule liked most against least, next month TRUST IN THE VIEWS TODAY 1.16 from the rule's own t-statis
-[09:55:12] ✅ no NaN / undefined on the page ([])
-[09:55:12] ✅ 10 methods tested
-[09:55:12] ✅ S&P 500 first in the comparison: S&P 500 10.2% 15.2% -50.8% 0.57 0.84 0.20 -36.8% 33.5% $202,045 6.7% 13.7% 2% 0.00%
-[09:55:12] ✅ allocation table: 10 rows
-[09:55:12] ✅ growth chart: 6 lines
-[09:55:12] ✅ each-year grid: 31 years, oldest 1996 22.4% 13.2% 10.4% 10.4% 9.3% 10.4% 
-[09:55:12] ✅ worst falls 7, weights 6 bands, rebalancing 5 rules
-[09:55:12] ✗ views section: picker at 25% of the trust, Picker estimate column with like months, momentum in volatilities: where the views come from trend rule + picker 12-1 month momentum and the 10-month trend, plus the asset picker's 12-month estimates at 25% of the trust (its methods have not beaten their plain baskets since 2011), all blended with market weights rule's record, out of sample 54% of 3,894 monthly calls had the right sign · rank ic 0.09 (t 3.32) top third minus bottom third +11.9% a year, funds the rule liked most against least, next month trust in the views today 1.16 from the rule's own t-statis
-[09:55:12] ✅ views 14 rows, funds 15 rows
-[09:55:14] ✅ Growth pick redraws the allocation
-[09:55:16] ✅ year-over-year view redraws the chart
-[09:55:18] ✅ a method button takes its line off
-[09:55:19] ✅ years against the S&P 500 redraw the grid
-[09:55:20] ✅ risk parity weights redraw
-[09:55:22] ✅ what made money redraws for risk parity
-[09:55:23] ✅ your limits solve in the browser: Solved. Expected return 5.8%, volatility 6.0%, beta 0.34. Shown at the top as “Your limits”.
-[09:55:25] ✅ a typed sample list gives drift and trades: 8 rows (Time to rebalance: at least one fund is more than 5 points or a quarter away from its target. Planned on the $90,000 held in the builder's funds and cash. FUND HELD TARGET DRIFT TRADE BAND SPYWatchS&P)
-[09:55:25] ✅ still no NaN / undefined after the clicks ([])
-[09:55:25] ✅ nothing off the side (0 px), no sign-in gate
-[09:55:25] ✅ no script error on the page
-── 3. a phone's width ──
-[09:55:26] ✅ phone: S&P 500 first
-[09:55:26] ✅ on a phone nothing runs off the side (0 px)
-[09:55:27] ✅ no script error on the phone
-
-→ Report written to aws/ops/reports/latest/ops_9507_portfolio_builder_views_momentum_proof.md
-❌ OPS-FAIL: aws/ops/pending/ops_9507_portfolio_builder_views_momentum_proof.py
+→ Report written to aws/ops/reports/latest/ops_9050_auction_source_probe.md
