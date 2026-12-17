@@ -198,9 +198,10 @@ def beta(ret, mkt, days=252):
     return cov / var if var > 0 else None
 
 
-def adv(rows_vol, days=U.ADV_DAYS):
-    """average dollars traded a day over the last sessions, from (date, close, volume) rows."""
-    xs = [c * v for _, c, v in rows_vol[-days:] if c and v]
+def adv(rows_vol, days=U.ADV_DAYS, in_dollars=False):
+    """average dollars traded a day over the last sessions, from (date, close, volume) rows.
+    in_dollars: the volume column is already dollars (FMP's coin pairs report volume in US dollars)."""
+    xs = [(v if in_dollars else c * v) for _, c, v in rows_vol[-days:] if c and v]
     return sum(xs) / len(xs) if len(xs) >= days // 2 else None
 
 

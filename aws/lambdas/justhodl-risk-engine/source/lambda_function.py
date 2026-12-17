@@ -36,7 +36,7 @@ import re_build as B
 import re_universe as U
 
 ENGINE = "justhodl-risk-engine"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/risk-engine.json"
 CAL = "data/risk-engine/calendar.json"
@@ -325,7 +325,7 @@ def run(event=None, context=None):
                 "sec": sec, "mc": (members.get(s) or {}).get("mc") or all_funds.get(s) or (q.get(s) or {}).get("cap"),
                 "sp": s in members, "i0": first[s], "p0": proxy["from"] if proxy else None,
                 "last": cal[last_i], "px": round(rows[-1][1], 4) if rows else None,
-                "adv": round(B.adv(rows) or 0) or None, "vol": None, "beta": None, "fb": fb}
+                "adv": round(B.adv(rows, in_dollars=(kind == "coin")) or 0) or None, "vol": None, "beta": None, "fb": fb}
         v, b = B.ann_vol(own), B.beta(own, spy)
         meta["vol"] = round(v, 4) if v is not None else None
         meta["beta"] = round(b, 3) if b is not None else None

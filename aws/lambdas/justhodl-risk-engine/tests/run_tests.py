@@ -87,6 +87,7 @@ def test_misc():
     check("S&P 500 reference first", U.REFERENCE[0]["h"] == [["SPY", 1.0]] and U.FIXED[0][0] == "SPY")
     check("reference weights add to one", all(abs(sum(w for _, w in r["h"]) - 1) < 1e-9 for r in U.REFERENCE))
     check("adv", B.adv([("d", 10.0, 100.0)] * 20) == 1000.0)
+    check("adv in dollars", B.adv([("d", 10.0, 100.0)] * 20, in_dollars=True) == 100.0)
 
 
 for t in (test_align, test_ols_and_stand_in, test_weeks_and_factors, test_misc):
