@@ -1,4 +1,4 @@
-/* jh-my-heatmap.js 1.1.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
+/* jh-my-heatmap.js 1.2.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
  * edge to edge, price + 1W / 1M / 1Q / 6M / 1Y change, strongest first by the period he picks, S&P 500 always pinned first (his standing rule).
  * Prices: the site's data proxy (/yf-ohlc warehouse first then Yahoo, /ohlc warehouse, /quotes live snapshot). Real data only, nothing made up.
  * The list is saved in this browser (localStorage jh_myheat) and, when signed in, to his account through the nav drawer's /userdata sync
@@ -6,7 +6,11 @@
  * 1.1.0 (his Dec 17 ask): 54 picks to fill the page, no title line, a pen on each tile to swap it for any asset, and beside each time frame the
  * net institutional flow (money in minus money out) with adding / dumping: funds = creations minus redemptions (justhodl-etf-universe), the
  * S&P 500 = its four big index funds, coins = their US spot funds, stocks = ETF creations passed through to the stock (1W, 1M, 6M, 1Y) and
- * 13F managers' net buying in the latest filed quarter (1Q; justhodl-institutions). Where none of these exists the cell says so. */
+ * 13F managers' net buying in the latest filed quarter (1Q; justhodl-institutions). Where none of these exists the cell says so.
+ * 1.2.0 (his Dec 17 21:55 UTC ask): drag a tile to move it (mouse, or press and hold on a phone) and it stays where he put it (saved to his
+ * account as "My order", the S&P 500's spot included); sort by My order, Performance or Money flow (net institutional dollars in the chosen
+ * period); Treasury yields as tiles (US1M .. US30Y: FRED constant maturity DGS*, with the CBOE yield indexes ^FVX ^TNX ^TYX when newer),
+ * shown as the yield with changes in basis points and money flow from the Treasury funds of the same maturity. */
 (function (root) {
   'use strict';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
@@ -30,8 +34,27 @@
     ['Crypto', ['BTCUSD', 'ETHUSD', 'SOLUSD', 'XRPUSD', 'BNBUSD', 'DOGEUSD', 'ADAUSD', 'AVAXUSD', 'LINKUSD', 'LTCUSD']],
     ['Metals and commodities', ['GLD', 'SLV', 'PPLT', 'CPER', 'GDX', 'USO', 'UNG', 'DBA', 'URA']],
     ['World stock markets', ['EFA', 'EEM', 'VGK', 'EWJ', 'FXI', 'INDA', 'EWZ', 'EWG', 'EWU', 'EWY', 'EWT', 'EWW']],
-    ['Bonds', ['SHY', 'IEF', 'TLT', 'TIP', 'AGG', 'LQD', 'HYG', 'EMB']]
+    ['Bonds', ['SHY', 'IEF', 'TLT', 'TIP', 'AGG', 'LQD', 'HYG', 'EMB']],
+    ['Treasury yields', ['US1M', 'US3M', 'US6M', 'US1Y', 'US2Y', 'US3Y', 'US5Y', 'US7Y', 'US10Y', 'US20Y', 'US30Y']]
   ];
+  /* Treasury yields: symbol -> [FRED constant maturity series, name, fund group]; ^FVX ^TNX ^TYX are the CBOE yield indexes for 5Y, 10Y, 30Y */
+  var TSY = { US1M: ['DGS1MO', '1-month Treasury bill', 'bills'], US3M: ['DGS3MO', '3-month Treasury bill', 'bills'], US6M: ['DGS6MO', '6-month Treasury bill', 'bills'],
+    US1Y: ['DGS1', '1-year Treasury', 'short'], US2Y: ['DGS2', '2-year Treasury note', 'short'], US3Y: ['DGS3', '3-year Treasury note', 'mid'], US5Y: ['DGS5', '5-year Treasury note', 'mid'],
+    US7Y: ['DGS7', '7-year Treasury note', 'ten'], US10Y: ['DGS10', '10-year Treasury note', 'ten'], US20Y: ['DGS20', '20-year Treasury bond', 'long'], US30Y: ['DGS30', '30-year Treasury bond', 'long'] };
+  var TSY_ORDER = ['US1M', 'US3M', 'US6M', 'US1Y', 'US2Y', 'US3Y', 'US5Y', 'US7Y', 'US10Y', 'US20Y', 'US30Y'];
+  var TSY_YH = { US5Y: '^FVX', US10Y: '^TNX', US30Y: '^TYX' };
+  /* the chart page knows these names (live CBOE / Treasury curve); the others open their FRED series */
+  var TSY_CHART = { US2Y: 'US02Y', US5Y: 'US05Y', US10Y: 'US10Y', US20Y: 'US20Y', US30Y: 'US30Y' };
+  /* Treasury funds of about the same maturity, for the money flow beside a yield */
+  var TSY_FUNDS = { bills: ['SGOV', 'BIL', 'SHV', 'TBIL'], short: ['SHY', 'VGSH', 'SCHO', 'SPTS'], mid: ['IEI', 'SCHR', 'VGIT', 'SPTI'], ten: ['IEF', 'UTEN'], long: ['TLT', 'VGLT', 'SPTL', 'EDV', 'TLH', 'ZROZ'] };
+  var TSY_ALIAS = (function () {
+    var a = { '^TNX': 'US10Y', TNX: 'US10Y', '^FVX': 'US5Y', FVX: 'US5Y', '^TYX': 'US30Y', TYX: 'US30Y', UST10Y: 'US10Y', UST2Y: 'US2Y', UST30Y: 'US30Y' };
+    TSY_ORDER.forEach(function (k) { var m = k.match(/^US(\d+)([MY])$/); a[TSY[k][0]] = k; a['US0' + m[1] + m[2]] = k; a['UST' + m[1] + m[2]] = k; if (m[2] === 'Y') a[m[1] + 'Y'] = k; });
+    return a;
+  })();
+  /* colour span for a yield change, in basis points */
+  var YSPAN = { '1w': 25, '1m': 50, '1q': 75, '6m': 100, '1y': 150 };
+  var BY = [['mine', 'My order'], ['perf', 'Performance'], ['flow', 'Money flow']];
   var NAMES = { '^GSPC': 'S&P 500', QQQ: 'Nasdaq 100 fund', DIA: 'Dow 30 fund', IWM: 'Russell 2000 fund', BTCUSD: 'Bitcoin', ETHUSD: 'Ethereum', SOLUSD: 'Solana', XRPUSD: 'XRP', BNBUSD: 'BNB', DOGEUSD: 'Dogecoin', ADAUSD: 'Cardano', AVAXUSD: 'Avalanche', LINKUSD: 'Chainlink', LTCUSD: 'Litecoin',
     GLD: 'Gold fund', SLV: 'Silver fund', TLT: '20+ year Treasuries', HYG: 'High yield bonds', EEM: 'Emerging markets', XLK: 'Technology', XLF: 'Financials', XLE: 'Energy', XLV: 'Health care', XLC: 'Communication', XLY: 'Consumer discretionary', XLI: 'Industrials', XLB: 'Materials', XLU: 'Utilities', XLRE: 'Real estate', XLP: 'Consumer staples', SMH: 'Semiconductors' };
 
@@ -40,13 +63,16 @@
     s = String(s == null ? '' : s).trim().toUpperCase().replace(/^(X:|C:|I:|CRYPTO:|NASDAQ:|NYSE:|AMEX:|ARCA:|BATS:)/, '').replace(/\s+/g, '');
     s = s.replace(/[^A-Z0-9.^=\-\/]/g, '');
     var m = s.match(/^([A-Z0-9]{2,10})[\/\-](USDT?|USD)$/); if (m) s = m[1] + 'USD';
-    return s.slice(0, 20);
+    s = s.slice(0, 20);
+    return TSY_ALIAS[s] || s;
   }
+  function isTsy(s) { return !!TSY[cleanSym(s && s.s != null ? s.s : s)]; }
   function isPin(s) { s = cleanSym(s); return s === '^GSPC' || s === 'SPX' || s === '^SPX' || s === 'S&P500'; }
   function isCrypto(it) { var s = cleanSym(it.s); if (/crypto/i.test(it.m || '')) return true; var m = s.match(/^([A-Z0-9]{2,10})USDT?$/); return !!(m && CRYPTO.test(m[1])); }
   function sources(it) {
     var s = cleanSym(it.s), out = [], yf = function (x) { return PROXY + '/yf-ohlc?symbol=' + encodeURIComponent(x) + '&range=2y&interval=1d'; },
       oh = function (x) { return PROXY + '/ohlc?ticker=' + encodeURIComponent(x) + '&span=day&mult=1&days=430'; };
+    if (TSY[s]) { var fr = [PROXY + '/fred?series=' + TSY[s][0] + '&obs=320']; if (TSY_YH[s]) fr.push(yf(TSY_YH[s])); return fr; }
     if (/[\^=]/.test(s) || /-USD$/.test(s)) return [yf(s)];
     if (isCrypto(it)) { var base = s.replace(/USDT?$/, ''); return [oh(base + 'USD'), yf(base + '-USD')]; }
     if (/^(fx|forex|currenc)/i.test(it.m || '') && /^[A-Z]{6}$/.test(s)) return [yf(s + '=X')];
@@ -108,15 +134,62 @@
     });
     return out;
   }
+  /* the CBOE yield indexes were once quoted x10 (41.5 for 4.15%); a yield record is in percent */
+  function fixYield(bars) { if (!bars || !bars.length) return bars || []; var big = bars[bars.length - 1].c > 20; return big ? bars.map(function (b) { return { d: b.d, c: b.c / 10 }; }) : bars; }
+  /* a yield: price = the yield in %, ch = change in basis points, pc = % change of the yield itself (for sorting by performance), day in bp */
+  function calcYield(bars) {
+    if (!bars || !bars.length) return null;
+    var last = bars[bars.length - 1], prev = bars.length > 1 ? bars[bars.length - 2].c : null;
+    var out = { price: last.c, asOf: last.d, day: prev != null ? (last.c - prev) * 100 : null, ch: {}, pc: {}, y: 1 };
+    PERIODS.forEach(function (p) {
+      var i = closeOnOrBefore(bars, shift(last.d, p[2], p[3]));
+      out.ch[p[0]] = i < 0 ? null : (last.c - bars[i].c) * 100;
+      out.pc[p[0]] = i < 0 || !(bars[i].c > 0) ? null : (last.c / bars[i].c - 1) * 100;
+    });
+    return out;
+  }
   function trim(bars, asOf) { var cut = shift(asOf || bars[bars.length - 1].d, 13, 'm'), i = closeOnOrBefore(bars, cut); return i > 0 ? bars.slice(i) : bars; }
-  /* S&P 500 first, then strongest by the chosen period; blanks last */
-  function order(items, data, sortBy) {
+  /* the number a pick is sorted by: perf = % change (a yield: % change of the yield), flow = net institutional dollars in the period */
+  function sortVal(sym, data, flows, sortBy, by) {
+    var x;
+    if (by === 'flow') { x = flows && flows[sym]; x = x && x.w && x.w[sortBy]; return x && x.v != null && isFinite(x.v) ? +x.v : null; }
+    x = data[sym]; if (!x || !x.ch) return null;
+    var v = x.y ? (x.pc && x.pc[sortBy]) : x.ch[sortBy];
+    return v != null && isFinite(v) ? v : null;
+  }
+  /* opts.by: 'perf' (default) or 'flow' = S&P 500 first, then the largest number for the period, blanks last;
+     'mine' = his own order, the S&P 500 at the spot he dragged it to (opts.pinAt, 0 = first) */
+  function order(items, data, sortBy, opts) {
+    opts = opts || {}; var by = opts.by === 'flow' || opts.by === 'mine' ? opts.by : 'perf';
     var pin = null, rest = [];
     items.forEach(function (it) { if (isPin(it.s)) pin = it; else rest.push(it); });
-    var v = function (it) { var x = data[cleanSym(it.s)]; return x && x.ch && x.ch[sortBy] != null && isFinite(x.ch[sortBy]) ? x.ch[sortBy] : null; };
-    rest = rest.map(function (it, i) { return { it: it, v: v(it), i: i }; });
+    pin = pin || PIN;
+    if (by === 'mine') { var at = Math.max(0, Math.min(rest.length, +opts.pinAt || 0)); var o = rest.slice(); o.splice(at, 0, pin); return o; }
+    rest = rest.map(function (it, i) { return { it: it, v: sortVal(cleanSym(it.s), data || {}, opts.flows, sortBy, by), i: i }; });
     rest.sort(function (a, b) { if (a.v == null && b.v == null) return a.i - b.i; if (a.v == null) return 1; if (b.v == null) return -1; return b.v - a.v || a.i - b.i; });
-    return [pin || PIN].concat(rest.map(function (x) { return x.it; }));
+    return [pin].concat(rest.map(function (x) { return x.it; }));
+  }
+  /* after a drag: his list in the order shown (syms, the S&P 500 included) and the S&P 500's spot; picks not shown keep their order at the end */
+  function applyOrder(list, syms) {
+    var by = {}, out = [], pinAt = 0, n = 0;
+    list.forEach(function (x) { by[cleanSym(x.s)] = x; });
+    (syms || []).forEach(function (s) { s = cleanSym(s); if (isPin(s)) { pinAt = n; return; } if (by[s]) { out.push(by[s]); delete by[s]; n++; } });
+    list.forEach(function (x) { if (by[cleanSym(x.s)]) out.push(x); });
+    return { list: out, pinAt: pinAt };
+  }
+  /* Treasury rows for the add and change boxes: "10 year", "treasury", "yield", "US10Y", "TNX" */
+  function tsySuggest(q) {
+    q = String(q || '').trim().toUpperCase(); if (!q) return [];
+    var row = function (k) { return { s: k, n: TSY[k][1] + ' yield', t: 'Treasury yield', m: 'treasury', U: k, N: (TSY[k][1] + ' yield').toUpperCase(), p: 0 }; };
+    var al = TSY_ALIAS[cleanSym(q)] || (TSY[cleanSym(q)] ? cleanSym(q) : null);
+    var m = q.match(/(\d{1,2})\s*-?\s*(Y|YR|YRS|YEAR|YEARS|M|MO|MOS|MONTH|MONTHS)\b/), gen = /TREAS|YIELD|T-?BILL|T-?NOTE|T-?BOND|\bBOND|CURVE|\bRATES?\b/.test(q);
+    var pick = al;
+    if (!pick && m) { var k = 'US' + (+m[1]) + (m[2][0] === 'Y' ? 'Y' : 'M'); if (TSY[k]) pick = k; }
+    if (!pick && !gen) return [];
+    var out = pick ? [row(pick)] : [];
+    if (gen) TSY_ORDER.forEach(function (k) { if (k !== pick) out.push(row(k)); });
+    else { var i = TSY_ORDER.indexOf(pick); [i - 1, i + 1, i - 2, i + 2].forEach(function (j) { if (j >= 0 && j < TSY_ORDER.length) out.push(row(TSY_ORDER[j])); }); }
+    return out.slice(0, gen ? 11 : 5);
   }
   function parseList(text) {
     var seen = {}, out = [];
@@ -132,9 +205,11 @@
       list.push({ s: s, n: it.n ? String(it.n).slice(0, 80) : undefined, m: it.m ? String(it.m).slice(0, 20) : undefined });
     });
     var sort = PERIODS.some(function (p) { return p[0] === st.sort; }) ? st.sort : '1m';
+    var by = st.by === 'mine' || st.by === 'flow' ? st.by : 'perf', pinAt = Math.max(0, Math.min(list.length, Math.round(+st.pinAt) || 0));
     /* the first starter list, never changed by him: it becomes the bigger one that fills the page */
     if (list.length === OLD_STARTER.length && OLD_STARTER.every(function (x, i) { return list.some(function (y) { return y.s === x; }); })) list = STARTER.map(function (x) { return { s: x }; });
-    return { v: 1, list: list.slice(0, 400), sort: sort, ts: +st.ts || 0 };
+    list = list.slice(0, 400);
+    return { v: 1, list: list, sort: sort, by: by, pinAt: Math.min(pinAt, list.length), ts: +st.ts || 0 };
   }
   /* swap the pick `from` for `to` in place (same spot in his list) */
   function swap(list, from, to) {
@@ -156,6 +231,7 @@
   function flowPlan(it) {
     var s = cleanSym(it.s);
     if (isPin(s)) return { kind: 'index', funds: FLOW_FUNDS['^GSPC'] };
+    if (TSY[s]) return { kind: 'tsy', funds: TSY_FUNDS[TSY[s][2]] };
     if (isCrypto(it)) { var c = s.replace(/USDT?$/, ''); return FLOW_FUNDS[c] ? { kind: 'coin', funds: FLOW_FUNDS[c] } : { kind: 'coin', funds: [] }; }
     if (/[\^=]/.test(s) || /-USD$/.test(s) || /^(fx|forex|currenc|index|futures?)/i.test(it.m || '')) return { kind: 'none' };
     return { kind: 'fund-or-stock', funds: [s] };
@@ -217,9 +293,11 @@
     var a = Math.abs(v), sg = v > 0 ? '+' : v < 0 ? '−' : '';
     return sg + '$' + (a >= 1e12 ? (a / 1e12).toFixed(1) + 'T' : a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e3 ? Math.round(a / 1e3) + 'K' : Math.round(a));
   }
-  function starter() { return normState({ list: STARTER, sort: '1m', ts: 0 }); }
+  function starter() { return normState({ list: STARTER, sort: '1m', by: 'perf', ts: 0 }); }
+  function chartHref(it) { var s = cleanSym(it.s); return '/chart.html#s=' + encodeURIComponent(TSY[s] ? (TSY_CHART[s] || TSY[s][0]) : s) + '&tf=1d'; }
 
-  var API = { version: '1.1.0', PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, STARTER: STARTER, OLD_STARTER: OLD_STARTER, FLOW_FUNDS: FLOW_FUNDS, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
+  var API = { version: '1.2.0', PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
+    applyOrder: applyOrder, tsySuggest: tsySuggest, chartHref: chartHref, STARTER: STARTER, OLD_STARTER: OLD_STARTER, FLOW_FUNDS: FLOW_FUNDS, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
     toBars: toBars, better: better, shift: shift, calc: calc, order: order, parseList: parseList, normState: normState, starter: starter, trim: trim, swap: swap,
     docName: docName, flowPlan: flowPlan, fundWins: fundWins, sumWins: sumWins, stockWins: stockWins, flowState: flowState, usd: usd };
   root.JHMyHeat = API;
@@ -231,6 +309,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
   function pct(v) { if (v == null || !isFinite(v)) return '—'; var a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + (a >= 100 ? a.toFixed(0) : a.toFixed(1)) + '%'; }
   function money(v) { if (v == null || !isFinite(v)) return '—'; var a = Math.abs(v); return a >= 1e4 ? Math.round(v).toLocaleString('en-US') : a >= 100 ? v.toFixed(2) : a >= 1 ? v.toFixed(2) : a >= 0.01 ? v.toFixed(4) : v.toPrecision(3); }
+  function bp(v) { if (v == null || !isFinite(v)) return '—'; var r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + 'bp'; }
   function cls(v) { return v == null || !isFinite(v) ? 'mut' : v > 0 ? 'up' : v < 0 ? 'dn' : ''; }
   function tint(v, span) {
     if (v == null || !isFinite(v)) return 'background:#0b0c0f';
@@ -248,7 +327,7 @@
   }
   function save(sync) {
     S.ts = Date.now();
-    var out = { v: 1, list: S.list, sort: S.sort, ts: S.ts };
+    var out = { v: 1, list: S.list, sort: S.sort, by: S.by, pinAt: S.pinAt, ts: S.ts };
     try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) { }
     if (sync !== false && root.__jhUserSync && typeof root.__jhUserSync.push === 'function') { try { root.__jhUserSync.push(); } catch (e) { } }
     syncNote();
@@ -271,7 +350,8 @@
     var sym = cleanSym(it.s);
     if (!force && mem[sym]) return mem[sym];
     if (!force) { var c = readCache()[sym]; if (c && Date.now() - c.t < BARS_TTL && c.b && c.b.length) { var b0 = c.b.map(function (x) { return { d: x[0], c: x[1] }; }); mem[sym] = Promise.resolve(b0); return mem[sym]; } }
-    mem[sym] = Promise.all(sources(it).map(function (u) { return getJSON(u).then(toBars); })).then(function (all) {
+    var ty = isTsy(sym);
+    mem[sym] = Promise.all(sources(it).map(function (u) { return getJSON(u).then(toBars).then(function (b) { return ty ? fixYield(b) : b; }); })).then(function (all) {
       var best = all.reduce(better, []);
       if (best.length) { best = trim(best); writeCache(sym, best); }
       return best;
@@ -312,7 +392,7 @@
     if (!force) { var c = readFCache()[sym]; if (c && Date.now() - c.t < FLOW_TTL && c.f) { flows[sym] = c.f; return Promise.resolve(c.f); } }
     var done = function (f) { flows[sym] = f; if (f && f.kind !== 'none') writeFCache(sym, f); return f; };
     if (plan.kind === 'none') return Promise.resolve(done({ kind: 'none' }));
-    if (plan.kind === 'index' || plan.kind === 'coin') {
+    if (plan.kind === 'index' || plan.kind === 'coin' || plan.kind === 'tsy') {
       if (!plan.funds.length) return Promise.resolve(done({ kind: 'none', why: 'no US fund holds this coin' }));
       return Promise.all(plan.funds.map(fundDoc)).then(function (docs) { var w = sumWins(docs); return done({ kind: plan.kind, w: w, n: w.n, funds: plan.funds }); });
     }
@@ -331,16 +411,16 @@
     return pool(all(), 6, function (it) { return loadFlow(it, force).then(function () { if (++n % 6 === 0) render(); }); })
       .then(function () { fbusy--; floaded = true; render(); }, function () { fbusy--; floaded = true; render(); });
   }
-  var KIND_SRC = { fund: 'fund creations minus redemptions', index: 'the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions', coin: 'its US spot funds, creations minus redemptions' };
+  var KIND_SRC = { fund: 'fund creations minus redemptions', index: 'the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions', coin: 'its US spot funds, creations minus redemptions', tsy: 'Treasury funds of about this maturity, creations minus redemptions' };
   function flowTip(kind, p, w, st, f) {
     var lab = { '1w': '1 week', '1m': '1 month', '1q': '1 quarter', '6m': '6 months', '1y': '1 year' }[p];
     if (!w) return lab + ': no institutional flow data' + (kind === 'none' ? ' for this kind of asset' : ' for this time frame');
-    var src = kind === 'stock' ? (w.src === '13f' ? '13F managers that filed both quarters, net shares bought or sold in the quarter ended ' + (f.q || 'latest') + ', at today\'s price' : 'ETF creations passed through to the stock (fund flow x its weight)' + (w.part ? ', largest holders only' : '')) : KIND_SRC[kind];
+    var src = kind === 'tsy' ? KIND_SRC.tsy + ' (' + (f.funds || []).join(', ') + ')' : kind === 'stock' ? (w.src === '13f' ? '13F managers that filed both quarters, net shares bought or sold in the quarter ended ' + (f.q || 'latest') + ', at today\'s price' : 'ETF creations passed through to the stock (fund flow x its weight)' + (w.part ? ', largest holders only' : '')) : KIND_SRC[kind];
     return lab + ': institutions ' + st + ', net ' + usd(w.v) + (w.base ? ' (' + (100 * w.v / w.base).toFixed(2) + '% of what they hold)' : '') + ' · ' + src;
   }
   function dayNY(ms) { try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return dayOf(ms); } }
   function all() { return [PIN].concat(S.shared || S.list); }
-  function compute(it) { var sym = cleanSym(it.s); return bars(it).then(function (b) { data[sym] = b && b.length ? calc(b, live[sym]) : { err: 1 }; }); }
+  function compute(it) { var sym = cleanSym(it.s); return bars(it).then(function (b) { data[sym] = b && b.length ? (isTsy(sym) ? calcYield(b) : calc(b, live[sym])) : { err: 1 }; }); }
   function refresh(force) {
     if (force) { mem = {}; }
     busy++; status();
@@ -373,7 +453,7 @@
   }
   function suggest(q) {
     q = String(q || '').trim().toUpperCase(); if (!q || !INSTR) return [];
-    var bare = cleanSym(q), out = [];
+    var bare = cleanSym(q), out = [], ts = tsySuggest(q);
     for (var i = 0; i < INSTR.length; i++) {
       var r = INSTR[i], sc = 0;
       if (r.U === bare) sc = 1000; else if (r.U.indexOf(bare) === 0) sc = 500 - (r.U.length - bare.length) * 3;
@@ -382,40 +462,44 @@
       out.push({ sc: sc, r: r });
     }
     out.sort(function (a, b) { return b.sc - a.sc; });
-    return out.slice(0, 8).map(function (x) { return x.r; });
+    return ts.concat(out.filter(function (x) { return !TSY[x.r.U]; }).slice(0, Math.max(3, 8 - ts.length)).map(function (x) { return x.r; }));
   }
 
   /* ---- render ---- */
   function status() {
     var sp = PERIODS.filter(function (p) { return p[0] === S.sort; })[0];
     var n = (S.shared || S.list).length, t = S.updated ? S.updated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-    $('mh-status').textContent = (busy ? 'Reading prices… ' : fbusy ? 'Reading flows… ' : '') + n + ' picks + S&P 500 · strongest ' + sp[1] + ' first' + (t ? ' · read ' + t : '');
+    var how = S.by === 'mine' ? 'your order (drag a tile to move it)' : S.by === 'flow' ? 'most institutional money in over ' + sp[1] + ' first' : 'strongest ' + sp[1] + ' first';
+    $('mh-status').textContent = (busy ? 'Reading prices… ' : fbusy ? 'Reading flows… ' : '') + n + ' picks + S&P 500 · ' + how + (t ? ' · read ' + t : '');
   }
   function tile(it, rank) {
     var s = cleanSym(it.s), d = data[s], pin = isPin(s), sp = PERIODS.filter(function (p) { return p[0] === S.sort; })[0];
-    var label = pin ? 'S&P 500' : s.replace(/USD$/, isCrypto(it) ? '' : 'USD');
-    var nm = pin ? 'Index · always first' : nameOf(it);
-    var v = d && d.ch ? d.ch[S.sort] : null;
+    var ty = TSY[s], label = pin ? 'S&P 500' : ty ? s.replace(/^US/, 'US ') : s.replace(/USD$/, isCrypto(it) ? '' : 'USD');
+    var nm = pin ? (S.by === 'mine' && S.pinAt ? 'Index' : 'Index · first') : ty ? ty[1] + ' yield' : nameOf(it);
+    var v = d && d.ch ? d.ch[S.sort] : null, span = ty ? YSPAN[S.sort] : sp[4], fmt = ty ? bp : pct;
     var f = flows[s], fk = f ? f.kind : null;
     var cells = PERIODS.map(function (p) {
       var x = d && d.ch ? d.ch[p[0]] : null, w = f && f.w ? f.w[p[0]] : null, st = flowState(w), fl;
       if (!f) fl = '<s class="fl">…</s><u></u>';
       else if (!w) fl = '<s class="fl na">no data</s><u></u>';
       else fl = '<s class="fl ' + st + '">' + (st === 'adding' ? '▲' : st === 'dumping' ? '▼' : '•') + usd(w.v) + '</s><u class="' + st + '">' + (st === 'adding' ? 'adding' : st === 'dumping' ? 'dumping' : 'steady') + '</u>';
-      return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '" title="' + esc(f ? flowTip(fk, p[0], w, st, f) : '') + '"><em>' + p[1] + '</em><b>' + (d ? pct(x) : '…') + '</b>' + fl + '</span>';
+      return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '" title="' + esc((ty && d && d.pc && d.pc[p[0]] != null ? 'yield ' + pct(d.pc[p[0]]) + ' in ' + p[1] + ' · ' : '') + (f ? flowTip(fk, p[0], w, st, f) : '')) + '"><em>' + p[1] + '</em><b>' + (d ? fmt(x) : '…') + '</b>' + fl + '</span>';
     }).join('');
-    var href = '/chart.html#s=' + encodeURIComponent(isCrypto(it) ? s : s) + '&tf=1d';
-    return '<a class="mh-t' + (pin ? ' pin' : '') + '" data-s="' + esc(s) + '" data-v="' + (v == null ? '' : v.toFixed(3)) + '" href="' + esc(href) + '" style="' + tint(v, sp[4]) + '" title="' + esc((nm ? nm + ' · ' : '') + (d && d.asOf ? 'last ' + d.asOf : '')) + '">' +
+    var href = chartHref(it);
+    return '<a class="mh-t' + (pin ? ' pin' : '') + (ty ? ' tsy' : '') + '" draggable="false" data-s="' + esc(s) + '" data-v="' + (v == null ? '' : v.toFixed(3)) + '" href="' + esc(href) + '" style="' + tint(v, span) + '" title="' + esc((nm ? nm + ' · ' : '') + (d && d.asOf ? 'last ' + d.asOf : '')) + '">' +
       '<div class="mh-h"><b>' + esc(label) + '</b><i>' + (pin ? '★' : '#' + rank) + '</i>' + (pin ? '' : '<button class="mh-pen" type="button" data-pen="' + esc(s) + '" title="Change ' + esc(s) + ' to another asset" aria-label="Change ' + esc(s) + '">✎</button>') + '</div>' +
       '<div class="mh-n">' + esc(nm || ' ') + '</div>' +
-      '<div class="mh-p">' + (d && d.price ? money(d.price) : d && d.err ? '<span class="mut">no prices</span>' : '…') + (d && d.day != null ? ' <small class="' + cls(d.day) + '">' + pct(d.day) + '</small>' : '') + '</div>' +
+      '<div class="mh-p">' + (d && d.price ? (ty ? d.price.toFixed(2) + '%' : money(d.price)) : d && d.err ? '<span class="mut">no prices</span>' : '…') + (d && d.day != null ? ' <small class="' + cls(d.day) + '">' + fmt(d.day) + '</small>' : '') + '</div>' +
       '<div class="mh-c">' + cells + '</div>' +
       (pin ? '' : '<button class="mh-x" data-x="' + esc(s) + '" title="Remove ' + esc(s) + '">×</button>') + '</a>';
   }
   function render() {
-    var items = order(all(), data, S.sort);
+    if (drag) { pending = true; return; }
+    pending = false;
+    var items = order(all(), data, S.sort, { by: S.by, pinAt: S.pinAt, flows: flows });
     $('mh').innerHTML = items.map(function (it, i) { return tile(it, i); }).join('');
     $('mh').classList.toggle('editing', edit);
+    $('mh-by').innerHTML = BY.map(function (b) { return '<button class="mh-chip' + (b[0] === S.by ? ' on' : '') + '" data-by="' + b[0] + '">' + b[1] + '</button>'; }).join('');
     $('mh-sort').innerHTML = PERIODS.map(function (p) { return '<button class="mh-chip' + (p[0] === S.sort ? ' on' : '') + '" data-sort="' + p[0] + '">' + p[1] + '</button>'; }).join('');
     $('mh-edit').classList.toggle('on', edit); $('mh-edit').textContent = edit ? 'Done' : 'Edit';
     $('mh-shared').style.display = S.shared ? '' : 'none';
@@ -423,7 +507,89 @@
     status();
     $('mh').setAttribute('data-mh-ready', loaded && !busy ? '1' : '0');
     $('mh').setAttribute('data-mh-flows', floaded && !fbusy ? '1' : '0');
+    $('mh').setAttribute('data-mh-by', S.by);
   }
+
+  /* ---- drag a tile to move it: mouse or pen moves at once, a finger presses and holds (350 ms) first so the page still scrolls ---- */
+  var drag = null, pending = false, noClick = 0, scrollRaf = 0;
+  function shown() { return Array.prototype.map.call($('mh').querySelectorAll('.mh-t'), function (e) { return e.getAttribute('data-s'); }); }
+  function dragBegin() {
+    var d = drag, r = d.el.getBoundingClientRect(); d.on = true; d.before = shown();
+    d.dx = d.x - r.left; d.dy = d.y - r.top;
+    var g = d.el.cloneNode(true); g.className += ' mh-ghost'; g.removeAttribute('href');
+    g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+    document.body.appendChild(g); d.g = g; d.el.classList.add('drag'); document.body.classList.add('mh-dragging');
+    if (d.touch && navigator.vibrate) { try { navigator.vibrate(15); } catch (e) { } }
+  }
+  function dragHit() {
+    var d = drag; if (!d || !d.on) return;
+    d.g.style.left = (d.x - d.dx) + 'px'; d.g.style.top = (d.y - d.dy) + 'px';
+    var el = document.elementFromPoint(d.x, d.y), grid = $('mh'); if (!el) return;
+    var tl = el.closest && el.closest('.mh-t');
+    if (tl && tl !== d.el && tl.parentNode === grid) {
+      var r = tl.getBoundingClientRect(), after = d.x > r.left + r.width / 2;
+      if (after) { if (tl.nextSibling !== d.el) grid.insertBefore(d.el, tl.nextSibling); }
+      else if (tl.previousSibling !== d.el) grid.insertBefore(d.el, tl);
+    } else if (el === grid) {
+      var last = grid.lastElementChild; if (last && last !== d.el) { var lr = last.getBoundingClientRect(); if (d.y > lr.bottom || (d.y > lr.top && d.x > lr.right)) grid.appendChild(d.el); }
+    }
+  }
+  function autoScroll() {
+    scrollRaf = 0; var d = drag; if (!d || !d.on) return;
+    var edge = 70, v = d.y < edge ? -(edge - d.y) / 3 : d.y > innerHeight - edge ? (d.y - (innerHeight - edge)) / 3 : 0;
+    if (v) { scrollBy(0, Math.max(-28, Math.min(28, v))); dragHit(); scrollRaf = requestAnimationFrame(autoScroll); }
+  }
+  function dragMove(x, y) { var d = drag; d.x = x; d.y = y; dragHit(); if (!scrollRaf) scrollRaf = requestAnimationFrame(autoScroll); }
+  function dragEnd(cancel) {
+    var d = drag; if (!d) return; drag = null; clearTimeout(d.timer);
+    if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
+    if (!d.on) { if (pending) render(); return; }
+    noClick = Date.now();
+    if (d.g && d.g.parentNode) d.g.parentNode.removeChild(d.g);
+    d.el.classList.remove('drag'); document.body.classList.remove('mh-dragging');
+    var now = shown();
+    if (!cancel && now.join(',') !== d.before.join(',')) {
+      var r = applyOrder(S.shared || S.list, now); S.list = r.list; S.pinAt = r.pinAt; S.shared = null; S.by = 'mine'; save();
+      $('mh-msg').textContent = 'Moved ' + (isPin(d.s) ? 'the S&P 500' : d.s) + '. Your order is saved and stays this way.';
+    }
+    render();
+  }
+  function startOn(t) { if (!t || !t.closest || t.closest('button')) return null; var el = t.closest('.mh-t'); return el && el.parentNode === $('mh') ? el : null; }
+  function wireDrag() {
+    var grid = $('mh');
+    grid.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    grid.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button !== 0 || drag) return;
+      var el = startOn(e.target); if (!el) return;
+      drag = { el: el, s: el.getAttribute('data-s'), x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, on: false };
+    });
+    document.addEventListener('pointermove', function (e) {
+      var d = drag; if (!d || d.touch || e.pointerType === 'touch') return;
+      if (!d.on) { if (Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0) < 6) return; d.x = e.clientX; d.y = e.clientY; dragBegin(); }
+      e.preventDefault(); dragMove(e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerup', function (e) { if (drag && !drag.touch && e.pointerType !== 'touch') dragEnd(false); });
+    document.addEventListener('pointercancel', function (e) { if (drag && !drag.touch && e.pointerType !== 'touch') dragEnd(true); });
+    grid.addEventListener('touchstart', function (e) {
+      if (drag || e.touches.length !== 1) { if (drag && drag.touch && !drag.on) dragEnd(true); return; }
+      var el = startOn(e.target); if (!el) return; var p = e.touches[0];
+      drag = { el: el, s: el.getAttribute('data-s'), x0: p.clientX, y0: p.clientY, x: p.clientX, y: p.clientY, on: false, touch: true };
+      drag.timer = setTimeout(function () { if (drag && drag.touch && !drag.on) dragBegin(); }, 350);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      var d = drag; if (!d || !d.touch) return; var p = e.touches[0]; if (!p) return;
+      if (!d.on) { if (Math.abs(p.clientX - d.x0) + Math.abs(p.clientY - d.y0) > 10) dragEnd(true); return; }
+      e.preventDefault(); dragMove(p.clientX, p.clientY);
+    }, { passive: false });
+    document.addEventListener('touchend', function () { if (drag && drag.touch) dragEnd(false); });
+    document.addEventListener('touchcancel', function () { if (drag && drag.touch) dragEnd(true); });
+    grid.addEventListener('contextmenu', function (e) { if (drag || Date.now() - noClick < 800) e.preventDefault(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !drag || !drag.on) return;
+      var d = drag; d.before.forEach(function (s) { var el = $('mh').querySelector('.mh-t[data-s="' + s.replace(/["\\]/g, '') + '"]'); if (el) $('mh').appendChild(el); }); dragEnd(true);
+    });
+  }
+
 
   /* ---- actions ---- */
   function add(list) {
@@ -464,6 +630,7 @@
     });
   }
   function setSort(k) { S.sort = k; save(); render(); }
+  function setBy(k) { if (!BY.some(function (b) { return b[0] === k; })) return; S.by = k; save(); render(); $('mh-msg').textContent = k === 'mine' ? 'Your own order. Drag a tile to move it; it stays where you put it.' : k === 'flow' ? 'Most institutional money in first, for the period you pick.' : 'Strongest first, for the period you pick.'; }
   function closeSug() { $('mh-sug').innerHTML = ''; $('mh-sug').style.display = 'none'; }
   function showSug() {
     var q = $('mh-q').value; if (!q.trim()) return closeSug();
@@ -488,7 +655,8 @@
       if (t.closest('#mh-swap-rm')) { var rs = swapOf; closeSwap(); if (rs) { remove(rs); $('mh-msg').textContent = 'Removed ' + rs + '.'; } return; }
       if (t.closest('#mh-swap-x')) { closeSwap(); return; }
       if (swapOf && !t.closest('#mh-swap')) closeSwap();
-      var tl = t.closest('.mh-t'); if (tl && edit) { e.preventDefault(); return; }
+      var tl = t.closest('.mh-t'); if (tl && (edit || Date.now() - noClick < 600)) { e.preventDefault(); return; }
+      var bb = t.closest('[data-by]'); if (bb) { setBy(bb.getAttribute('data-by')); return; }
       var so = t.closest('[data-sort]'); if (so) { setSort(so.getAttribute('data-sort')); return; }
       var ad = t.closest('[data-add]'); if (ad) { var n = add([{ s: ad.getAttribute('data-add'), n: ad.getAttribute('data-n') || undefined, m: ad.getAttribute('data-m') || undefined }]); $('mh-q').value = ''; closeSug(); $('mh-msg').textContent = n ? 'Added ' + ad.getAttribute('data-add') + '.' : 'Already on your map.'; return; }
       var pk = t.closest('[data-pack]'); if (pk) { var p = PACKS[+pk.getAttribute('data-pack')]; var k = add(p[1].map(function (s) { return { s: s }; })); $('mh-msg').textContent = k ? 'Added ' + k + ' from ' + p[0] + '.' : 'All of ' + p[0] + ' is already on your map.'; $('mh-packs').open = false; return; }
@@ -511,13 +679,13 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) relive(); });
     root.addEventListener('jh-usersync', function (e) {
       if (!e.detail || e.detail.key !== 'myheat') return;
-      try { var st = normState(JSON.parse(localStorage.getItem(KEY) || 'null')); S.list = st.list; S.sort = st.sort; S.ts = st.ts; render(); refresh(); } catch (er) { }
+      try { var st = normState(JSON.parse(localStorage.getItem(KEY) || 'null')); S.list = st.list; S.sort = st.sort; S.by = st.by; S.pinAt = st.pinAt; S.ts = st.ts; render(); refresh(); } catch (er) { }
     });
   }
-  root.jhMyHeat = { state: function () { return { loaded: loaded, flowsLoaded: floaded && !fbusy, list: (S.shared || S.list).map(function (x) { return cleanSym(x.s); }), sort: S.sort, busy: busy, data: data, live: live, flows: flows }; },
-    add: function (s) { return add(parseList(s)); }, remove: function (s) { remove(cleanSym(s)); }, sort: setSort, refresh: refresh,
+  root.jhMyHeat = { state: function () { return { loaded: loaded, flowsLoaded: floaded && !fbusy, list: (S.shared || S.list).map(function (x) { return cleanSym(x.s); }), sort: S.sort, by: S.by, pinAt: S.pinAt, shown: shown(), busy: busy, data: data, live: live, flows: flows }; },
+    add: function (s) { return add(parseList(s)); }, by: setBy, remove: function (s) { remove(cleanSym(s)); }, sort: setSort, refresh: refresh,
     swap: function (from, to) { swapOf = cleanSym(from); doSwap({ s: to }); }, openSwap: function (s) { var el = document.querySelector('.mh-t[data-s="' + cleanSym(s) + '"]'); if (el) openSwap(cleanSym(s), el); } };
-  wire(); render(); syncNote(); instruments();
+  wire(); wireDrag(); render(); syncNote(); instruments();
   refresh();
   timer = setInterval(relive, 60000);
   setTimeout(syncNote, 3000);

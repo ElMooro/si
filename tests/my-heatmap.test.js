@@ -155,3 +155,77 @@ test('page: no title line, pen and swap box, flows legend, script address', () =
   const js = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
   assert.ok(js.includes('data-pen=') && js.includes('data/institutions/t/') && js.includes('data/etf-universe/f/') && js.includes('data/etf-universe/s/'));
 });
+
+// ---- 1.2.0 (his Dec 17 21:55 UTC ask): drag to move and keep the order, sort by performance or money flow, Treasury yields ----
+test('sort modes: performance, money flow (net dollars in the period), and his own order with the S&P 500 where he put it', () => {
+  const items = [{ s: 'AAA' }, { s: 'BBB' }, { s: 'CCC' }, { s: 'US10Y' }];
+  const data = { AAA: { ch: { '1m': 2 } }, BBB: { ch: { '1m': 9 } }, CCC: { ch: { '1m': -1 } }, US10Y: { y: 1, ch: { '1m': 40 }, pc: { '1m': 10 } } };
+  const flows = { AAA: { w: { '1m': { v: 5e9 } } }, BBB: { w: { '1m': { v: -2e9 } } }, US10Y: { w: { '1m': null } } };
+  // a yield sorts by its own % change (10%), not its basis points (40)
+  assert.deepEqual(H.order(items, data, '1m').map((x) => x.s), ['^GSPC', 'US10Y', 'BBB', 'AAA', 'CCC']);
+  assert.deepEqual(H.order(items, data, '1m', { by: 'perf' }).map((x) => x.s), ['^GSPC', 'US10Y', 'BBB', 'AAA', 'CCC']);
+  assert.deepEqual(H.order(items, data, '1m', { by: 'flow', flows }).map((x) => x.s), ['^GSPC', 'AAA', 'BBB', 'CCC', 'US10Y']);
+  assert.deepEqual(H.order(items, data, '1m', { by: 'mine', pinAt: 2 }).map((x) => x.s), ['AAA', 'BBB', '^GSPC', 'CCC', 'US10Y']);
+  assert.deepEqual(H.order(items, data, '1m', { by: 'mine' })[0].s, '^GSPC');
+  assert.deepEqual(H.order(items, data, '1m', { by: 'mine', pinAt: 99 }).map((x) => x.s).pop(), '^GSPC');
+});
+
+test('a drag saves the order shown and the S&P 500 spot; picks not shown keep their place at the end', () => {
+  const list = [{ s: 'AAA', n: 'A' }, { s: 'BBB' }, { s: 'CCC' }, { s: 'DDD' }];
+  const r = H.applyOrder(list, ['CCC', '^GSPC', 'AAA', 'BBB']);
+  assert.deepEqual(r.list.map((x) => x.s), ['CCC', 'AAA', 'BBB', 'DDD']);
+  assert.equal(r.pinAt, 1);
+  assert.equal(r.list[1].n, 'A');
+  assert.equal(H.applyOrder(list, ['^GSPC', 'DDD']).pinAt, 0);
+  const st = H.normState({ list: ['AAA', 'BBB', 'CCC'], by: 'mine', pinAt: 2, sort: '1y' });
+  assert.equal(st.by, 'mine'); assert.equal(st.pinAt, 2);
+  const old = H.normState({ list: ['AAA'], sort: '1m' });
+  assert.equal(old.by, 'perf'); assert.equal(old.pinAt, 0);
+  assert.equal(H.normState({ list: ['AAA'], by: 'bogus', pinAt: 50 }).pinAt, 1);
+  assert.equal(H.normState({ list: ['AAA'], by: 'bogus' }).by, 'perf');
+});
+
+test('Treasury yields: names, FRED + CBOE sources, chart link, maturity-matched funds for money flow', () => {
+  assert.equal(H.cleanSym('^TNX'), 'US10Y'); assert.equal(H.cleanSym('dgs2'), 'US2Y'); assert.equal(H.cleanSym('US02Y'), 'US2Y'); assert.equal(H.cleanSym('30y'), 'US30Y');
+  assert.deepEqual(H.parseList('US10Y, ^TNX, DGS10, us3m').map((x) => x.s), ['US10Y', 'US3M']);
+  const src = H.sources({ s: 'US10Y' });
+  assert.ok(src[0].includes('/fred?series=DGS10&obs=') && src[1].includes('symbol=%5ETNX'));
+  assert.equal(H.sources({ s: 'US3M' }).length, 1); assert.ok(H.sources({ s: 'US3M' })[0].includes('series=DGS3MO'));
+  assert.equal(H.liveable({ s: 'US10Y' }), false); assert.equal(H.isCrypto({ s: 'US10Y' }), false);
+  assert.equal(H.chartHref({ s: 'US10Y' }), '/chart.html#s=US10Y&tf=1d');
+  assert.equal(H.chartHref({ s: 'US2Y' }), '/chart.html#s=US02Y&tf=1d');
+  assert.equal(H.chartHref({ s: 'US3M' }), '/chart.html#s=DGS3MO&tf=1d');
+  assert.deepEqual(H.flowPlan({ s: 'US10Y' }), { kind: 'tsy', funds: ['IEF', 'UTEN'] });
+  assert.equal(H.flowPlan({ s: 'US30Y' }).funds[0], 'TLT');
+  assert.equal(H.flowPlan({ s: 'US1M' }).funds[0], 'SGOV');
+  const pack = H.PACKS.find((p) => p[0] === 'Treasury yields');
+  assert.ok(pack && pack[1].includes('US10Y') && pack[1].includes('US2Y') && pack[1].length === 11);
+  assert.deepEqual(H.tsySuggest('10 year').map((x) => x.s).slice(0, 3), ['US10Y', 'US7Y', 'US20Y']);
+  assert.equal(H.tsySuggest('treasury').length, 11);
+  assert.equal(H.tsySuggest('TNX')[0].s, 'US10Y');
+  assert.deepEqual(H.tsySuggest('NVDA'), []);
+});
+
+test('a yield: level in %, changes in basis points, % change of the yield for sorting; CBOE x10 quotes scaled', () => {
+  const b = series('2025-12-01', 382, (i) => 4 + i / 1000); // last 2026-12-17 = 4.381
+  const r = H.calcYield(b);
+  assert.ok(Math.abs(r.price - 4.381) < 1e-9);
+  assert.ok(Math.abs(r.ch['1w'] - 0.7) < 1e-6); // 7 days x 0.001 = 0.007 pts = 0.7bp
+  assert.ok(Math.abs(r.day - 0.1) < 1e-6);
+  assert.ok(Math.abs(r.pc['1w'] - (4.381 / 4.374 - 1) * 100) < 1e-9);
+  assert.equal(r.y, 1);
+  assert.equal(H.calcYield(series('2026-11-01', 47, () => 4)).ch['1y'], null);
+  assert.deepEqual(H.fixYield([{ d: '2026-12-17', c: 41.5 }]), [{ d: '2026-12-17', c: 4.15 }]);
+  assert.deepEqual(H.fixYield([{ d: '2026-12-17', c: 4.15 }]), [{ d: '2026-12-17', c: 4.15 }]);
+});
+
+test('page: sort-by chips, drag code, Treasury note, script address 20261217e', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'my-heatmap.html'), 'utf8');
+  assert.ok(html.includes('id="mh-by"') && html.includes('id="mh-sort"'));
+  assert.ok(/\/jh-my-heatmap\.js\?v=20261217e/.test(html));
+  assert.ok(/Drag a tile to move it/.test(html) && /basis points/.test(html));
+  const js = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
+  assert.ok(js.includes("addEventListener('touchmove'") && js.includes('passive: false') && js.includes('applyOrder(S.shared || S.list'));
+  assert.equal(H.version, '1.2.0');
+  assert.deepEqual(H.BY.map((b) => b[0]), ['mine', 'perf', 'flow']);
+});
