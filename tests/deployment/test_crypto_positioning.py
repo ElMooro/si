@@ -45,3 +45,16 @@ def test_schedule_matches_the_manifest():
     rows = [x for x in man['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-crypto-positioning')
+
+
+def test_page_go_and_desktop_menu():
+    import json as _j
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    html = open(os.path.join(root, 'crypto-positioning.html'), encoding='utf-8').read()
+    assert 'jh-crypto-positioning.js?v=' in html and 'data-jh-no-design' in html
+    js = open(os.path.join(root, 'jh-crypto-positioning.js'), encoding='utf-8').read()
+    assert '/data/crypto-positioning.json' in js and 'Bitcoin first' in js
+    reg = _j.load(open(os.path.join(root, 'desktop', 'registry.json'), encoding='utf-8'))
+    found = [i for sec in reg.get('sections', []) for i in sec.get('items', []) if i.startswith('page:/crypto-positioning.html|')]
+    assert found
+    assert '/crypto-positioning.html' in open(os.path.join(root, 'jh-chart-bbgo.js'), encoding='utf-8').read()

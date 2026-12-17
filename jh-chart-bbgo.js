@@ -405,6 +405,8 @@
     { id: "CRYP", n: "Crypto intelligence", g: "Crypto", href: "/crypto/" },
     { id: "CPRS", n: "Crypto buy/sell pressure · altcoin spot imbalance, bought most, sold most", g: "Crypto", href: "/crypto-pressure.html" },
     { id: "CFLO", n: "Crypto volume flowing in and out · most bought, most sold", g: "Crypto", href: "/crypto-pressure.html#s-boards" },
+    { id: "CPOS", n: "Crypto leverage and positioning · open interest, funding, crowding score, Korea and Coinbase premium", g: "Crypto", href: "/crypto-positioning.html" },
+    { id: "CLEV", n: "Crypto leverage history since 2020 · crowding, open interest to market value, year over year", g: "Crypto", href: "/crypto-positioning.html#s-hist" },
     { id: "BTCB", n: "Bitcoin cycle bands", g: "Crypto", href: "/btc-cycle.html" },
     { id: "ONCH", n: "On-chain desk", g: "Crypto", href: "/onchain.html" },
     { id: "CLIQ", n: "Crypto liquidity · dry powder", g: "Crypto", href: "/crypto-liquidity.html" },

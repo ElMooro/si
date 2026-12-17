@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Leverage and Positioning — open interest, funding, crowding, Korea and Coinbase premium — JustHodl AI</title>
+<meta name="description" content="Crypto futures positioning since 2020: open interest against market value, top traders' long/short, funding, perpetual premium, a crowding score from 0 to 100, Korea and Coinbase premiums, Bitcoin first.">
+<meta name="jh-primary-engine" content="justhodl-crypto-positioning">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🎚️</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#f7931a;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.cx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1000px;line-height:1.5}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}
+#cx-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 8px}
+#cx-read{font-size:13.5px;margin:4px 0 10px;line-height:1.5;max-width:1100px}
+#cx-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:6px 0}
+.cx-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);cursor:pointer}
+.cx-tile.bench{border-color:rgba(247,147,26,.6)}
+.cx-tile h3{margin:0 0 4px;font-size:12px;letter-spacing:1px;color:var(--tx2)}.cx-tile b{font-size:22px}.cx-tile em{font-style:normal;font-size:11px;margin-left:6px}
+.cx-tile div{font-size:11px;color:var(--tx3);margin-top:3px}.cx-g{height:7px;border-radius:4px;background:linear-gradient(90deg,#1565c0,#3d4350 40%,#3d4350 60%,#ff1744);position:relative;margin:6px 0 2px}
+.cx-g i{position:absolute;top:-3px;width:3px;height:13px;background:#fff;border-radius:2px}
+.cx-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.cx-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.cx-chips{display:flex;flex-wrap:wrap;gap:4px}
+.cx-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.cx-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.cx-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.cx-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.cx-t th,.cx-t td{padding:6px 8px;text-align:center;white-space:nowrap}
+.cx-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000}
+.cx-t th.cx-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx)}
+.cx-t tr.bench th.cx-n{color:var(--acc)}.cx-t td.cx-c{border-radius:4px;font-weight:700}.cx-t td.cx-s{text-align:left;color:var(--tx2);font-size:11px}
+.cx-t tbody tr{cursor:pointer}
+.cx-svg{width:100%;height:320px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px}
+.cx-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.cx-svg .g{stroke:#1a1d24;stroke-width:1}.cx-svg .z{stroke:#5d6472;stroke-width:1.2}
+.cx-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}
+#cx-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.cx-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#cx-tiles{grid-template-columns:1fr 1fr}.cx-tile b{font-size:17px}.cx-svg{height:240px}}
+</style></head><body>
+<header class="cx-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/crypto-positioning.html" class="on">Crypto leverage</a><a href="/crypto-pressure.html">Crypto buy/sell pressure</a><a href="/crypto/">Crypto intelligence</a><a href="/chart-pro.html?t=BTCUSD">Second chart</a></nav></header>
+<div class="wrap">
+<h1>Crypto Leverage and Positioning</h1>
+<p class="sub">How much borrowed money sits behind each big coin, and which way it leans. Open interest is the dollar value of futures contracts still open; set against the coin's market value it shows how much of the market is leveraged. The crowding score (0 to 100) averages where open interest, top traders' long/short, funding and the futures premium sit against their own history. High readings have come before shakeouts, low ones near bottoms. Bitcoin first.</p>
+<div id="cx-status">Reading the document…</div>
+<div id="cx-read"></div>
+<div id="cx-tiles"></div>
+
+<section id="s-now" data-jh-sec="1">
+  <h2>Every coin today <span>latest day · percentiles against each coin's own record since its futures data starts</span></h2>
+  <div class="cx-scroll" id="cx-now"></div>
+</section>
+
+<section id="s-hist" data-jh-sec="2">
+  <h2>History <span>daily since 2020 · year-over-year view spots turns</span></h2>
+  <div class="cx-bar"><label>Coin</label><div class="cx-chips" id="cx-coin"></div></div>
+  <div class="cx-bar"><label>Show</label><div class="cx-chips" id="cx-metric"></div></div>
+  <div class="cx-bar"><label>Range</label><div class="cx-chips" id="cx-range"></div><label style="margin-left:10px">View</label><div class="cx-chips" id="cx-view"></div></div>
+  <svg class="cx-svg" id="cx-chart" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Positioning history"></svg>
+  <p class="cx-note" id="cx-chart-note"></p>
+</section>
+
+<section id="s-test" data-jh-sec="3">
+  <h2>What came next <span>average price move over the following 30 days after each crowding band, counted day by day</span></h2>
+  <div class="cx-scroll" id="cx-test"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Method and sources</h2>
+  <div id="cx-method"></div>
+</section>
+</div>
+<script src="/jh-crypto-positioning.js?v=20261217a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

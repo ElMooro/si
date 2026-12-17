@@ -128,7 +128,7 @@
       "id": "crypto",
       "title": "Crypto",
       "icon": "coin",
-      "items": ["desk:crypto", "page:/onchain.html|On-chain desk", "page:/crypto/|Crypto intelligence", "page:/crypto-pressure.html|Crypto buy/sell pressure", "page:/crypto-liquidity.html", "page:/crypto-risk.html", "page:/crypto-opportunities.html", "page:/crypto-narratives.html"]
+      "items": ["desk:crypto", "page:/onchain.html|On-chain desk", "page:/crypto/|Crypto intelligence", "page:/crypto-pressure.html|Crypto buy/sell pressure", "page:/crypto-positioning.html|Crypto leverage and positioning", "page:/crypto-liquidity.html", "page:/crypto-risk.html", "page:/crypto-opportunities.html", "page:/crypto-narratives.html"]
     },
     {
       "id": "system",
