@@ -1,7 +1,8 @@
 """What the regime board ranks, where each price comes from, and how the years before an ETF listed are covered.
 
-Every row is a real, investable price series: an ETF, or before it listed, a long-lived index mutual fund holding the
-same kind of asset (dividends reinvested), switched over at the first month the ETF has a whole month's return. No
+Every row is a real, investable price series: an ETF, or before it listed, a long-lived mutual fund holding the
+same kind of asset (dividends reinvested; an index fund where FMP still serves one, else the oldest broad fund of
+that kind), switched over at the first month the ETF has a whole month's return. No
 row is carried back with a fitted stand-in. Rows with no fund before the ETF simply start when the ETF started.
 """
 from __future__ import annotations
@@ -15,9 +16,9 @@ ASSET_CLASSES = [
     ("IWM", "US small caps", "US stocks", [("NAESX", "1990-01"), ("IWM", "2000-06")]),
     ("IJH", "US mid caps", "US stocks", [("IJH", "2000-06")]),
     ("EFA", "Developed markets outside the US", "World stocks", [("VTMGX", "1999-09"), ("EFA", "2001-09")]),
-    ("VGK", "Europe", "World stocks", [("VEURX", "1990-07"), ("VGK", "2005-04")]),
+    ("VGK", "Europe", "World stocks", [("FIEUX", "1987-01"), ("VEURX", "1990-07"), ("VGK", "2005-04")]),
     ("EWJ", "Japan", "World stocks", [("EWJ", "1996-04")]),
-    ("EEM", "Emerging markets", "World stocks", [("VEIEX", "1994-06"), ("EEM", "2003-05")]),
+    ("EEM", "Emerging markets", "World stocks", [("FEMKX", "1991-01"), ("VEIEX", "1994-06"), ("EEM", "2003-05")]),
     ("FXI", "China large caps", "World stocks", [("FXI", "2004-11")]),
     ("SHY", "Treasuries 1-3 years", "Bonds", [("VFISX", "1991-11"), ("SHY", "2002-08")]),
     ("IEF", "Treasuries 7-10 years", "Bonds", [("VFITX", "1991-11"), ("IEF", "2002-08")]),
@@ -31,7 +32,7 @@ ASSET_CLASSES = [
     ("HGUSD", "Copper", "Commodities", [("HGUSD", "1990-01")]),
     ("CLUSD", "Crude oil", "Commodities", [("CLUSD", "1990-01")]),
     ("DBC", "Commodity basket", "Commodities", [("PCRIX", "2002-08"), ("DBC", "2006-03")]),
-    ("VNQ", "US real estate (REITs)", "Real estate", [("VGSIX", "1996-06"), ("VNQ", "2004-10")]),
+    ("VNQ", "US real estate (REITs)", "Real estate", [("FRESX", "1987-01"), ("VGSIX", "1996-06"), ("VNQ", "2004-10")]),
     ("DX-Y.NYB", "US dollar index", "Currencies", [("DX-Y.NYB", "1990-01")]),
     ("BTCUSD", "Bitcoin", "Crypto", [("BTCUSD", "2014-01")]),
     ("ETHUSD", "Ether", "Crypto", [("ETHUSD", "2017-01")]),

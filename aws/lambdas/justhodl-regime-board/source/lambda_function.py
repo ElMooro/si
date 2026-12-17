@@ -43,7 +43,7 @@ import rb_core as C
 import rb_universe as U
 
 ENGINE = "justhodl-regime-board"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/regime-board.json"
 HIST = "data/regime-board/history.json"
@@ -53,6 +53,10 @@ OWN_BANK = "regime-board-bank/v1/"
 RISK_BANK = "risk-engine-bank/v1/"
 RISK_DOC = "data/risk-engine.json"
 PICKER_BANK = "asset-picker-bank/"      # the asset picker's private monthly closes, former S&P 500 members included
+FUNDS_LIST = "data/etf-universe/funds.json"   # every US fund (the ETF universe engine)
+ETF_TOP = 150                            # the largest funds ranked in the ETF table
+ETF_MIN_AUM = 1e9
+DUMP = OWN_BANK + "inputs.json.gz"        # every input of a run, for offline study of the method
 UA = "JustHodl-RegimeBoard/1.0"
 FRED_START = "1980-01-01"
 FMP_WINDOWS = [("1980-01-01", "1993-12-31"), ("1994-01-01", "2007-12-31"), ("2008-01-01", "2021-12-31"), ("2022-01-01", None)]
@@ -237,9 +241,9 @@ def risk_bank(client, sym):
 
 def french(client, today):
     """{industry: {month: index}} from Kenneth French's 12 industries (value weighted, dividends in)."""
-    rets = {}
+    rets, err = {}, None
     try:
-        z = zipfile.ZipFile(io.BytesIO(http(FRENCH_URL, timeout=90, accept="application/zip")))
+        z = zipfile.ZipFile(io.BytesIO(http(FRENCH_URL, timeout=90, accept="*/*")))
         text = z.read(z.namelist()[0]).decode("latin-1")
         lines = text.splitlines()
         cols = None
@@ -261,11 +265,11 @@ def french(client, today):
                     pass
         if rets:
             put_json(client, OWN_BANK + "french12.json.gz", {"rets": rets, "at": today}, max_age=86400)
-    except Exception:  # noqa: BLE001
-        rets = {}
+    except Exception as e:  # noqa: BLE001
+        rets, err = {}, "%s: %s" % (type(e).__name__, str(e)[:160])
     if not rets:
         rets = (get_json(client, OWN_BANK + "french12.json.gz") or {}).get("rets") or {}
-    return {k: U.french_index(v) for k, v in rets.items()}
+    return {k: U.french_index(v) for k, v in rets.items()}, err
 
 
 def fmp_json(key, path):
@@ -281,11 +285,13 @@ def norm_ticker(t):
 
 
 def sp500_history(key):
-    """(current members, function(month) -> members at that month's end, {ticker: date removed}), walking FMP's change
-    list back from today (the same way the asset picker does)."""
+    """(current members, function(month) -> members at that month's end, {ticker: date removed}, {ticker: (name,
+    sector)}), walking FMP's change list back from today (the same way the asset picker does)."""
     cons = fmp_json(key, "sp500-constituent")
     changes = fmp_json(key, "historical-sp500-constituent")
     now = {norm_ticker(c.get("symbol")) for c in cons if isinstance(c, dict) and c.get("symbol")}
+    meta = {norm_ticker(c.get("symbol")): (c.get("name") or norm_ticker(c.get("symbol")), c.get("sector"))
+            for c in cons if isinstance(c, dict) and c.get("symbol")}
     rows, removed_on = [], {}
     for c in changes:
         if not isinstance(c, dict):
@@ -314,7 +320,7 @@ def sp500_history(key):
         out.discard("")
         cache[month] = out
         return out
-    return now, (at if now and rows else None), removed_on
+    return now, (at if now and rows else None), removed_on, meta
 
 
 def picker_bank(client, t):
@@ -326,6 +332,19 @@ def picker_bank(client, t):
             px[r[0][:7]] = float(r[1])
     ident = get_json(client, PICKER_BANK + "id/" + qkey(t) + ".json.gz") or {}
     return t, px, ident.get("same")
+
+
+def fund_list(client, today):
+    """[(ticker, name)] of the largest plain funds in the ETF universe: listed now, not leveraged, at least three years
+    of prices, largest first."""
+    fj = get_json(client, FUNDS_LIST) or {}
+    cols = fj.get("columns") or []
+    rows = [dict(zip(cols, r)) for r in fj.get("rows") or []]
+    cut = "%04d%s" % (int(today[:4]) - 3, today[4:])
+    ok = [f for f in rows if f.get("t") and f.get("current") and f.get("lev") not in (True, "True")
+          and (f.get("aum") or 0) >= ETF_MIN_AUM and (f.get("inception") or "9999") <= cut]
+    ok.sort(key=lambda f: -(f.get("aum") or 0))
+    return [(norm_ticker(f["t"]), f.get("name") or f["t"]) for f in ok[:ETF_TOP]]
 
 
 def desk_reads(client):
@@ -407,15 +426,23 @@ def run(event=None, context=None):
     # ---- prices
     risk = get_json(client, RISK_DOC) or {}
     uni = risk.get("universe") or []
+    current, member_at, removed_on, sp_meta = sp500_history(key)
     stocks = [(u["s"], u.get("n") or u["s"], u.get("sec")) for u in uni if u.get("k") == "stock" and u.get("sp")]
-    # (current members come from the risk engine's daily bank; former members from the asset picker's monthly bank)
+    if not stocks:
+        # the risk engine has not run: today's members from FMP's list, prices from the asset picker's bank
+        stocks = [(t, sp_meta.get(t, (t, None))[0], sp_meta.get(t, (t, None))[1]) for t in sorted(current)]
+        notes["stocks"] = "today's S&P 500 members read from the asset picker's bank (the risk engine's bank is empty)"
     funds = [(u["s"], u.get("n") or u["s"]) for u in uni if u.get("k") == "fund"]
+    if not funds:
+        funds = fund_list(client, today)
     risk_syms = {u["s"] for u in uni}
     if event.get("only_stocks") is not None:
         stocks = stocks[: int(event["only_stocks"])]
     chain_syms = sorted({s for _, _, _, ch in U.ASSET_CLASSES for s, _ in ch} | {s for s, _ in U.SECTORS} | {"^GSPC", "DX-Y.NYB"})
     own = [s for s in chain_syms if s not in risk_syms or s in U.PRICE_SERIES or s in U.FUNDS_BEFORE_ETFS]
-    from_risk = sorted({s for s in chain_syms if s not in own} | {s for s, _, _ in stocks} | {s for s, _ in funds})
+    from_risk = sorted({s for s in chain_syms if s not in own} | {s for s, _, _ in stocks if s in risk_syms}
+                       | {s for s, _ in funds if s in risk_syms})
+    from_picker = sorted(({s for s, _, _ in stocks} | {s for s, _ in funds}) - set(from_risk) - set(own))
     monthly = {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for sym, px, note in pool.map(lambda s: own_bank(client, key, s, today), own):
@@ -428,8 +455,16 @@ def run(event=None, context=None):
                 monthly[sym] = px
             else:
                 notes[sym] = "no prices in the risk engine's bank"
+    unpriced = []
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        for sym, px, _same in pool.map(lambda x: picker_bank(client, x), from_picker):
+            if len(px) >= 12:
+                monthly[sym] = px
+            else:
+                unpriced.append(sym)
+    if unpriced:
+        notes["unpriced"] = "no prices in the asset picker's bank: " + ", ".join(unpriced[:60])
     # S&P 500 members month by month: companies that later left are read from the asset picker's bank
-    current, member_at, removed_on = sp500_history(key)
     former = set()
     if member_at:
         for m in C.month_range(C.TEST_FROM, this_month):
@@ -445,9 +480,9 @@ def run(event=None, context=None):
                 gone_px[t] = px
             else:
                 gone_missing += 1
-    ind = french(client, today)
-    if not ind:
-        notes["french"] = "Kenneth French's industry file not read"
+    ind, ferr = french(client, today)
+    if ferr:
+        notes["french"] = "Kenneth French's industry file not read (%s)%s" % (ferr, "; last copy used" if ind else "")
 
     raw["spx"] = monthly.get("^GSPC") or {}
     raw["dollar"] = monthly.get("DX-Y.NYB") or raw.get("dollar_fred") or {}
@@ -519,6 +554,21 @@ def run(event=None, context=None):
         "stocks": sorted(stock_sec),
     }
     groups = {g: v for g, v in groups.items() if v}
+    if event.get("dump"):
+        # every input of the run, in one private file, so the method can be studied offline on the real data
+        mem = {}
+        if member_at:
+            for m in C.month_range(C.TEST_FROM, this_month):
+                mem[m] = sorted(member_at(m))
+        def g6(series):
+            return {m: float("%.6g" % v) for m, v in series.items() if C.is_num(v)}
+        put_json(client, DUMP, {"at": today, "this_month": this_month, "raw": {k: g6(v) for k, v in raw.items()},
+                                "assets": {k: g6(v) for k, v in assets.items()}, "names": names,
+                                "groups": groups, "stock_sec": stock_sec, "cash": g6(cash), "members": mem,
+                                "current": sorted(current), "notes": notes, "splices": splice_notes,
+                                "classes": {s: c for s, _, c in ac_rows}}, max_age=60)
+        return {"ok": True, "dump": DUMP, "coverage": {g: len(v) for g, v in groups.items()}, "notes": notes,
+                "priced_share_by_year": priced, "elapsed": round(time.time() - t0, 1)}
 
     # ---- today: the latest month whose readings cover every pillar
     t = None
