@@ -462,6 +462,16 @@ def read_month(zb, paths, usual, t, syms, feats_grid_from=None):
     return {"z": zt, "pillars": pillar_reads(zt), "analogs": analogs, "rows": rows}
 
 
+def slim(rd):
+    """A read_month result cut to what the test and the blend use later (keeps memory small over 30 years)."""
+    rows = {}
+    for s, r in rd["rows"].items():
+        b = r["best"]
+        rows[s] = {"score": r["score"], "best": {"h": b["h"], "exp_excess": b["exp_excess"]} if b else None,
+                   "reads": {h: ({"score": x["score"], "exp_excess": x["exp_excess"]} if x else None) for h, x in r["reads"].items()}}
+    return {"pillars": rd["pillars"], "analogs": rd["analogs"], "rows": rows}
+
+
 # ---------------------------------------------------------------- scoring the rule against what came next
 
 def ranks(xs):
@@ -505,7 +515,8 @@ def summarize_ic(ics, h):
     return {"months": len(xs), "ic": m, "positive": sum(1 for x in xs if x > 0) / len(xs), "t": t}
 
 
-def walk_forward(zb, paths, usual, groups, test_from=TEST_FROM, test_to=None, top_n=TOP_N, bench="SPY", members=None):
+def walk_forward(zb, paths, usual, groups, test_from=TEST_FROM, test_to=None, top_n=TOP_N, bench="SPY", members=None,
+                 reads=None, rows_fn=None):
     """Run the rule month by month and score it.
 
     groups: {group: [syms]}. Returns per group: IC per horizon, the pick record (each top pick's realised excess
@@ -514,7 +525,10 @@ def walk_forward(zb, paths, usual, groups, test_from=TEST_FROM, test_to=None, to
     and the regime pillars (for the history file).
 
     members: optional {group: function(month) -> set of symbols in the group that month}, so a group such as the
-    S&P 500 is tested on the companies that were in it at the time, not on today's survivors."""
+    S&P 500 is tested on the companies that were in it at the time, not on today's survivors.
+
+    reads: optional {month: read_month(...)} already made; rows_fn: optional function(month, group) -> rows in
+    read_month's shape ({sym: {"score", "best", "reads": {h: {"score", ...}}}}) to test another ranking rule."""
     grid = paths.grid
     months = [m for m in grid if m >= test_from and (test_to is None or m <= test_to)]
     allsyms = sorted({s for g in groups.values() for s in g})
@@ -522,10 +536,12 @@ def walk_forward(zb, paths, usual, groups, test_from=TEST_FROM, test_to=None, to
     timeline = []
     for t in months:
         ti = paths.pos[t]
-        rd = read_month(zb, paths, usual, t, allsyms)
+        rd = reads[t] if reads and t in reads else read_month(zb, paths, usual, t, allsyms)
         rows = rd["rows"]
         tl = {"m": t, "pillars": {k: round(v, 3) for k, v in rd["pillars"].items()}, "top": {}}
         for g, syms in groups.items():
+            if rows_fn:
+                rows = rows_fn(t, g)
             mem = members.get(g)(t) if members and members.get(g) else None
             have = [s for s in syms if s in rows and (mem is None or s in mem)]
             # IC per horizon: score at h vs realised excess over h

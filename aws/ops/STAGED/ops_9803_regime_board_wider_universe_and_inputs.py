@@ -61,8 +61,8 @@ def main():
                     with urllib.request.urlopen(fn["Code"]["Location"], timeout=60) as resp:
                         z = zipfile.ZipFile(io.BytesIO(resp.read()))
                     src = z.read("lambda_function.py").decode("utf-8", "replace")
-                    if 'VERSION = "1.0.1"' in src:
-                        r.log("deployed %s (1.0.1)" % cfg["LastModified"])
+                    if 'VERSION = "1.0.1"' in src or 'VERSION = "1.1.0"' in src:
+                        r.log("deployed %s (%s)" % (cfg["LastModified"], "1.1.0" if "1.1.0" in src else "1.0.1"))
                         ready = True
                         break
             except Exception:  # noqa: BLE001
@@ -127,6 +127,12 @@ def main():
                 r.log("%s: %s" % (g, [(x["s"], x.get("hold"), x.get("score")) for x in rows[:8]]))
             for g, tst in (doc.get("test") or {}).items():
                 r.log("test %s: ic %s | record %s | portfolio %s" % (g, json.dumps(tst.get("ic")), json.dumps({k: v for k, v in (tst.get("record") or {}).items() if k != "eras"}), json.dumps(tst.get("portfolio"))))
+            r.log("method used: %s" % doc.get("method_used"))
+            for g, c in (doc.get("compare") or {}).items():
+                for name, x in c.items():
+                    r.log("compare %s %s: ic %s | record %s | portfolio %s" % (g, name, json.dumps(x.get("ic")), json.dumps(x.get("record")), json.dumps(x.get("portfolio"))))
+            r.log("blend weights today %s" % json.dumps(doc.get("blend"))[:3000])
+            r.log("elapsed %s s" % doc.get("elapsed_seconds"))
         if fails:
             sys.exit(1)
 
