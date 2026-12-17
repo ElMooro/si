@@ -344,6 +344,7 @@
     '.rr-lv{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono,monospace);font-size:11px;margin:2px 0 8px;flex-wrap:wrap}' +
     '.rr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px;margin:6px 0}' +
     '.rr-c{background:var(--panel2,#17150E);border:1px solid var(--line,#2B2820);border-radius:6px;padding:7px 9px}.rr-cv{font-family:var(--mono,monospace);font-size:16px;font-weight:600}' +
+    '.rr-opt-g td{background:#0d0c08;color:var(--acc,#F0B429);font-size:11px;letter-spacing:.04em;text-transform:uppercase}.rr-opt-on td{background:#1f1c12}.rr-opt-t td .ps-ts{max-width:320px}' +
     '.rr-mini{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono,monospace);font-size:11px;cursor:pointer}.rr-mini .rr-bar{width:46px;height:7px}';
   function style(doc) {
     if (doc.getElementById('rr-css')) return;
@@ -476,6 +477,107 @@
   }
 
   // ------------------------------------------------------------------ charts
+  // ------------------------------------------------------------------ options payoff maps
+  function optIndex(win) {
+    if (!cache.optIndex) cache.optIndex = getJson(win, 'data/risk-reward/options.json').catch(function () { return null; });
+    return cache.optIndex;
+  }
+  function optDoc(win, sym) {
+    sym = norm(sym);
+    if (!cache['o:' + sym]) cache['o:' + sym] = getJson(win, 'data/risk-reward/o/' + encodeURIComponent(sym) + '.json').catch(function () { return null; });
+    return cache['o:' + sym];
+  }
+  function legText(m, st) {
+    return st.legs.map(function (l) {
+      if (l.k === 'S') return (l.q > 0 ? 'own' : 'short') + ' the shares';
+      return (l.q > 0 ? 'buy' : 'sell') + ' ' + Math.abs(l.q) + ' ' + (l.k === 'C' ? 'call' : 'put') + ' ' + price(l.K) + ' at ' + f2(l.p);
+    }).join(', ');
+  }
+  function optPct(v) { return ok(v) ? (v > 0 ? '+' : '') + (+v).toFixed(1) + '%' : '—'; }
+  function payoffSvg(m, st) {
+    var W = 1100, H = 300, L = 54, R = 12, T = 12, Bm = 28, lo = m.grid[0], hi = m.grid[1], nb = m.grid[2];
+    var stock = null;
+    (m.strategies || []).forEach(function (x) { if (x.key === 'stock') stock = x; });
+    var ys = [];
+    st.curve.forEach(function (p) { ys.push(p[1]); });
+    if (stock) stock.curve.forEach(function (p) { ys.push(p[1]); });
+    var y0 = Math.max(-110, Math.min.apply(null, ys.concat([0]))), y1 = Math.min(400, Math.max.apply(null, ys.concat([0])));
+    if (y1 - y0 < 10) { y1 += 5; y0 -= 5; }
+    var X = function (r) { return L + (r - lo) / (hi - lo) * (W - L - R); }, Y = function (v) { return T + (y1 - Math.max(y0, Math.min(y1, v))) / (y1 - y0) * (H - T - Bm); };
+    var g = '', i;
+    var hh = m.hist_hist || [], mh = m.mkt_hist || [], top = Math.max.apply(null, hh.concat(mh).concat([0.0001])), bw = (W - L - R) / nb;
+    for (i = 0; i < nb; i++) {
+      var hgt = (hh[i] || 0) / top * (H - T - Bm) * 0.45;
+      if (hgt > 0) g += '<rect x="' + (L + i * bw + 1).toFixed(1) + '" y="' + (H - Bm - hgt).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + hgt.toFixed(1) + '" fill="#5cc8a8" fill-opacity=".22"/>';
+    }
+    var md = '';
+    for (i = 0; i < nb; i++) { var yy = H - Bm - (mh[i] || 0) / top * (H - T - Bm) * 0.45; md += (i ? 'L' : 'M') + (L + i * bw).toFixed(1) + ',' + yy.toFixed(1) + 'L' + (L + (i + 1) * bw).toFixed(1) + ',' + yy.toFixed(1); }
+    if (mh.length) g += '<path d="' + md + '" fill="none" stroke="#8fb3ff" stroke-width="1.2" stroke-opacity=".8"/>';
+    for (i = 0; i <= 4; i++) { var v = y0 + (y1 - y0) * i / 4; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="#2B2820"/><text class="ps-ax" x="' + (L - 6) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + Math.round(v) + '%</text>'; }
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#6a6455"/>';
+    for (i = 0; i <= 8; i++) { var r = lo + (hi - lo) * i / 8; g += '<text class="ps-ax" x="' + X(r).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(price(m.spot * r)) + (Math.abs(r - 1) < 1e-9 ? ' now' : '') + '</text>'; }
+    g += '<line x1="' + X(1).toFixed(1) + '" x2="' + X(1).toFixed(1) + '" y1="' + T + '" y2="' + (H - Bm) + '" stroke="#8a836f" stroke-dasharray="2 3"/>';
+    function path(c) { return c.map(function (p, j) { return (j ? 'L' : 'M') + X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1); }).join(''); }
+    if (stock && st.key !== 'stock') g += '<path d="' + path(stock.curve) + '" fill="none" stroke="#8a836f" stroke-width="1.2" stroke-dasharray="4 3"/>';
+    g += '<path d="' + path(st.curve) + '" fill="none" stroke="#F0B429" stroke-width="2.4"/>';
+    (st.be || []).forEach(function (b) { var r = b / m.spot; if (r > lo && r < hi) g += '<circle cx="' + X(r).toFixed(1) + '" cy="' + Y(0).toFixed(1) + '" r="4" fill="#000" stroke="#F0B429" stroke-width="1.6"/>'; });
+    return '<svg class="ps-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profit and loss at expiry for ' + esc(st.name) + '">' + g + '</svg>';
+  }
+  function optHtml(m, sel) {
+    var sts = m.strategies || [], st = null;
+    sts.forEach(function (x) { if (x.key === sel) st = x; });
+    if (!st) { st = sts.slice().filter(function (x) { return x.hist; }).sort(function (a, b) { return b.hist.ev - a.hist.ev; })[0] || sts[0]; }
+    var exp = new Date(m.expiry * 1000).toISOString().slice(0, 10), h = '';
+    h += '<p class="ps-note"><b>' + esc(m.n || m.s) + '</b> at ' + esc(price(m.spot)) + ' · options expiring <b>' + esc(exp) + '</b> (' + Math.round(m.cal_days) + ' days, ' + m.trading_days + ' trading days)' +
+      (ok(m.iv) ? ' · the market prices a yearly swing of <b>' + pct(m.iv) + '</b>' : '') + ' · tap a row to draw it.</p>';
+    var views = [['up', 'For a rise'], ['flat', 'For a flat or slow market'], ['down', 'For a fall or a hedge']];
+    h += '<div class="ps-tablewrap"><table class="ps-table rr-opt-t"><thead><tr><th>Structure</th><th>Put up</th><th>Worst</th><th>Best</th><th>Break-even</th>' +
+      '<th title="Share of every stretch of the same length since 1996 that ended in profit">Wins, history</th><th title="The option market\'s own odds at its implied volatility">Wins, market</th>' +
+      '<th title="Average result over every stretch since 1996">Average, history</th><th>Bad 1 in 10</th><th>Good 1 in 10</th><th>Best : worst</th></tr></thead><tbody>';
+    views.forEach(function (v) {
+      var grp = sts.filter(function (x) { return x.view === v[0]; });
+      if (!grp.length) return;
+      h += '<tr class="rr-opt-g"><td colspan="11">' + esc(v[1]) + '</td></tr>';
+      grp.forEach(function (x) {
+        var hs = x.hist || {}, mk = x.mkt || {};
+        h += '<tr data-opt="' + esc(x.key) + '"' + (x === st ? ' aria-selected="true" class="rr-opt-on"' : '') + ' style="cursor:pointer">' +
+          '<td><b>' + esc(x.name) + '</b>' + (x.model ? ' <span class="ps-dim" title="No live bid on a leg; priced from its own implied volatility">*</span>' : '') + '<div class="ps-ts">' + esc(legText(m, x)) + '</div></td>' +
+          '<td>' + esc(price(x.capital)) + '</td><td class="ps-bad">' + optPct(x.max_loss) + '</td><td class="ps-good">' + (x.max_gain == null ? 'no cap' : optPct(x.max_gain)) + '</td>' +
+          '<td>' + (x.be && x.be.length ? x.be.map(function (b) { return esc(price(b)) + ' (' + spct(b / m.spot - 1) + ')'; }).join('<br>') : '—') + '</td>' +
+          '<td>' + pct(hs.pop) + '</td><td>' + pct(mk.pop) + '</td><td class="' + cls(hs.ev) + '">' + optPct(hs.ev) + '</td>' +
+          '<td class="ps-bad">' + optPct(hs.p10) + '</td><td class="ps-good">' + optPct(hs.p90) + '</td><td>' + (ok(x.rr) ? f2(x.rr, 1) + ' : 1' : '—') + '</td></tr>';
+      });
+    });
+    h += '</tbody></table></div>';
+    h += '<div class="ps-chartwrap" id="rr-opt-chart">' + payoffSvg(m, st) + '</div>';
+    var hs2 = st.hist || {};
+    h += '<p class="ps-note"><b style="color:#F0B429">' + esc(st.name) + '</b>: ' + esc(legText(m, st)) + '. Money put up ' + esc(price(st.capital)) + ' a share. ' +
+      (ok(hs2.pop) ? 'In every ' + m.trading_days + '-day stretch since 1996 it would have made money ' + pct(hs2.pop) + ' of the time, ' + optPct(hs2.ev) + ' on average; ' + pct(hs2.big_loss) + ' of stretches lost half or more. ' : '') +
+      (ok(st.spread_cost) && st.spread_cost > 0 ? 'Crossing the bid/ask spread costs about ' + f2(st.spread_cost, 1) + '% more. ' : '') + '</p>';
+    h += '<p class="ps-note">Gold line: profit or loss at expiry as a share of the money put up. Dashed grey: just owning the shares. Green bars: where the price ended over every stretch of the same length since 1996. Blue steps: where the option market expects it to end. Circles mark break-even prices. Results are at expiry only; dividends, early exercise and commissions are left out.</p>';
+    return h;
+  }
+  function attachOptions(el, win, sym) {
+    if (!el) return;
+    el.innerHTML = '<p class="ps-note">Reading option quotes for ' + esc(sym) + '…</p>';
+    optDoc(win, sym).then(function (m) {
+      if (!m) {
+        optIndex(win).then(function (ix) {
+          var list = ((ix && ix.symbols) || []).slice(0, 60);
+          el.innerHTML = '<p class="ps-note">No payoff map for ' + esc(sym) + ' today. Maps are made each evening from real option quotes for the S&amp;P 500 fund, the key markets and the picks with the best odds' +
+            (list.length ? ': ' + list.map(function (r) { return '<button class="ps-btn" data-optsym="' + esc(r.s) + '">' + esc(r.s) + '</button>'; }).join(' ') : '.') + '</p>';
+        });
+        return;
+      }
+      var sel = null;
+      function draw() { el.innerHTML = optHtml(m, sel); }
+      draw();
+      el.onclick = function (ev) {
+        var tr = ev.target.closest('tr[data-opt]');
+        if (tr) { sel = tr.getAttribute('data-opt'); draw(); }
+      };
+    });
+  }
   function lineChart(series, xs, o) {
     o = o || {};
     var W = o.w || 1100, H = o.h || 240, L = 54, R = 12, T = 10, Bm = 24, ys = [];
@@ -662,6 +764,7 @@
         var lv = { sym: sym, target: +$('rr-tg').value || null, stop: +$('rr-st').value || null, horizon: +$('rr-h').value || null };
         $('rr-one').innerHTML = meterHtml(d, lv);
         drawDeep(d);
+        if ($('rr-opt')) attachOptions($('rr-opt'), win, d.s || sym);
       });
     }
     function drawDeep(d) {
@@ -784,6 +887,7 @@
         else if (b) open(b.getAttribute('data-open'));
       });
       $('rr-picks').addEventListener('click', function (ev) { var b = ev.target.closest('[data-open]'); if (b) open(b.getAttribute('data-open')); });
+      if ($('rr-opt')) $('rr-opt').addEventListener('click', function (ev) { var b = ev.target.closest('[data-optsym]'); if (b) open(b.getAttribute('data-optsym')); });
       Array.prototype.forEach.call(doc.querySelectorAll('#rr-kinds [data-kind]'), function (b) {
         b.onclick = function () { S.kind = b.getAttribute('data-kind'); Array.prototype.forEach.call(doc.querySelectorAll('#rr-kinds [data-kind]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); }); drawBoard(); };
       });
@@ -817,7 +921,7 @@
   }
 
   var api = { VERSION: VERSION, mulberry32: mulberry32, fnv1a: fnv1a, pctl: pctl, blocks: blocks, mc: mc, planTest: planTest,
-    levelPlan: levelPlan, custom: custom, read: read, meter: meter, attach: attach, attachLists: attachLists, picksTable: picksTable, holdingsTable: holdingsTable, holdingSyms: holdingSyms, attachHoldings: attachHoldings, mount: mount, meterHtml: meterHtml, compactHtml: compactHtml };
+    levelPlan: levelPlan, custom: custom, read: read, meter: meter, attach: attach, attachLists: attachLists, picksTable: picksTable, holdingsTable: holdingsTable, holdingSyms: holdingSyms, attachHoldings: attachHoldings, optHtml: optHtml, attachOptions: attachOptions, mount: mount, meterHtml: meterHtml, compactHtml: compactHtml };
   root.JHRiskReward = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root.document && root.document.addEventListener) {

@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "source"))
 import rr_build as B   # noqa: E402
 import rr_math as M    # noqa: E402
 import rr_universe as U   # noqa: E402
+import rr_options as O   # noqa: E402
+import rr_chains as C    # noqa: E402
 
 FAILS = []
 PASSES = []
@@ -194,6 +196,95 @@ def test_range_pick_becomes_levels():
     det, row = B.build_symbol("TEST", stock, spy, rf, picks=d0, paths=300)
     p = det["picks"][0]
     check("the range becomes a 2 to 1 plan over a year", p.get("from_range") and abs(p["lv"]["rr"] - 2) < 1e-9 and p["h"] >= 250)
+
+
+def fake_chain(S=100.0, iv=0.25, days_out=45, now=1_800_000_000, r=0.04):
+    e = now + days_out * 86400
+    T = days_out / 365.0
+    rows = []
+    for k in range(60, 145, 5):
+        for call in (True, False):
+            p = O.bs(S, float(k), T, r, iv, call)
+            rows.append({"K": float(k), "call": call, "bid": max(0.0, round(p - 0.05, 2)), "ask": round(p + 0.05, 2),
+                         "yiv": iv})
+    far = now + 400 * 86400
+    return {"spot": S, "expiries": [(now + 3 * 86400, rows), (e, rows), (far, rows)]}, now
+
+
+def test_options_payoff_map():
+    ch, now = fake_chain()
+    lr = [int(round(x * 100000)) for x in [0.0003 + 0.012 * math.sin(i * 1.7) for i in range(7000)]]
+    m = O.payoff_map("TEST", ch, lr, now, 0.04)
+    check("payoff map: the expiry near 45 days is used", m and abs(m["cal_days"] - 45) < 0.5)
+    by = {x["key"]: x for x in m["strategies"]}
+    check("payoff map: all nine structures priced", len(by) == 9)
+    check("payoff map: buying stock can lose all and gain without limit",
+          abs(by["stock"]["max_loss"] + 100) < 0.6 and by["stock"]["max_gain"] is None)
+    check("payoff map: a call can lose only what it cost", abs(by["call"]["max_loss"] + 100) < 1e-6)
+    cs = by["call_spread"]
+    check("payoff map: the call spread's gain is capped", cs["max_gain"] is not None and cs["rr"] and cs["rr"] > 0)
+    pr = by["protect"]
+    check("payoff map: a put limits the stock's loss to about 5% plus its cost", -12 < pr["max_loss"] < -5)
+    sp = by["sell_put"]
+    check("payoff map: a cash-secured put ties up the strike", abs(sp["capital"] - 95) < 1e-9 and sp["net"] < 0)
+    check("payoff map: one break-even for a bought call", len(by["call"]["be"]) == 1 and by["call"]["be"][0] > 100)
+    ok = all(0 <= x["hist"]["pop"] <= 1 and 0 <= x["mkt"]["pop"] <= 1 for x in m["strategies"])
+    check("payoff map: odds from history and from the market", ok and m["hist_n"] > 6000)
+    check("payoff map: market odds of a stock gain near a coin flip", 0.4 < by["stock"]["mkt"]["pop"] < 0.55)
+    check("payoff map: a bought put wins when a call loses (market view)", by["put"]["mkt"]["pop"] < 0.5)
+    check("payoff map: curve and histograms drawn", len(by["call"]["curve"]) == 41 and len(m["mkt_hist"]) == 40
+          and abs(sum(m["mkt_hist"]) - 1) < 0.02)
+
+
+def test_options_no_quotes_uses_own_vol_or_skips():
+    ch, now = fake_chain()
+    for e, rows in ch["expiries"]:
+        for c in rows:
+            c["bid"] = 0.0
+            c["ask"] = 0.0
+    m = O.payoff_map("TEST", ch, [], now, 0.04)
+    check("payoff map: with no live bids the quote's own vol prices it and says so",
+          m and all(x["model"] for x in m["strategies"] if x["key"] != "stock") and m["hist_n"] == 0)
+    for e, rows in ch["expiries"]:
+        for c in rows:
+            c["yiv"] = 0.0
+    m2 = O.payoff_map("TEST", ch, [], now, 0.04)
+    check("payoff map: with nothing to price, only the stock line is left",
+          m2 is not None and [x["key"] for x in m2["strategies"]] == ["stock"])
+
+
+def test_options_inverse_normal():
+    check("inverse normal matches the normal curve", all(abs(O.ncdf(O.ninv(p)) - p) < 1e-7
+                                                          for p in (0.001, 0.02, 0.3, 0.5, 0.77, 0.999)))
+
+
+def test_chain_bank_shape():
+    import gzip as _gz
+    import json as _js
+    from datetime import datetime as _dt, timezone as _tz
+
+    class Body:
+        def __init__(self, b):
+            self.b = b
+
+        def read(self):
+            return self.b
+
+    class Client:
+        def __init__(self):
+            self.asked = []
+
+        def get_object(self, Bucket, Key):
+            self.asked.append(Key)
+            if Key.endswith("/SPY.json.gz") and "2026-12-16" in Key:
+                d = {"spot": 680.0, "expiries": [[1800000000, [[680.0, 1, 10, 9.5, 9.9, 0.18, 0]]]]}
+                return {"Body": Body(_gz.compress(_js.dumps(d).encode()))}
+            raise KeyError(Key)
+    cl = Client()
+    ch = C.bank_chain(cl, "b", "SPY", _dt(2026, 12, 17, 23, 50, tzinfo=_tz.utc))
+    check("chain bank: yesterday's banked chain is read and unpacked",
+          ch and ch["spot"] == 680.0 and ch["expiries"][0][1][0]["call"] is True and ch["expiries"][0][1][0]["bid"] == 9.5
+          and cl.asked[0].startswith("gamma-vol-bank/chains/2026-12-17/"))
 
 
 if __name__ == "__main__":

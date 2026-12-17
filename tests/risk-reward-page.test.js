@@ -73,7 +73,7 @@ test('meter text: verdict, ratio, both sides of the bar, no unsafe text', () => 
 
 test('page: S&P 500 first, picks and leaders, the meter is on the chart helpers list', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'risk-reward.html'), 'utf8');
-  ['rr-status', 'rr-tiles', 'rr-board', 'rr-picks', 'rr-scatter', 'rr-one', 'rr-deep', 'rr-cal', 'rr-sources', 'rr-sym', 'rr-tg', 'rr-st', 'rr-h', 'rr-go'].forEach(id =>
+  ['rr-status', 'rr-tiles', 'rr-board', 'rr-picks', 'rr-scatter', 'rr-one', 'rr-deep', 'rr-opt', 'rr-cal', 'rr-sources', 'rr-sym', 'rr-tg', 'rr-st', 'rr-h', 'rr-go'].forEach(id =>
     assert.ok(html.indexOf('id="' + id + '"') > 0, id));
   assert.match(html, /jh-risk-reward\.js/);
   assert.match(html, /JHRiskReward\.mount\(window\)/);
@@ -108,4 +108,20 @@ test('holdings: S&P 500 first, each holding once, a name off the list still gets
   assert.match(h, /not on the daily list/);
   const fakeDoc = { querySelector: () => ({ value: 'AAPL 25000\nNASDAQ:MSFT $25k\nbrk.b 10%\n???\nBTC 0.05m' }) };
   assert.deepEqual(R.holdingSyms(fakeDoc, '#re-input'), ['AAPL', 'MSFT', 'brk.b', 'BTC']);
+});
+
+test('options payoff map: groups, default pick, chart and escaping', () => {
+  const curve = r => [[0.6, r(0.6)], [1, r(1)], [1.4, r(1.4)]];
+  const st = (key, name, view, ev, extra) => Object.assign({ key, name, view, legs: [{ k: 'C', q: 1, K: 100, p: 3 }], capital: 3, net: 3, max_loss: -100, max_gain: null, rr: null, be: [103], spread_cost: 1.2, model: false,
+    hist: { pop: 0.4, ev, p10: -100, p50: -20, p90: 150, avg_win: 80, avg_loss: 90, big_loss: 0.4 }, mkt: { pop: 0.35, ev: -3 }, curve: curve(x => (x - 1) * 100) }, extra || {});
+  const m = { s: 'SPY', n: 'S&P <500>', spot: 100, expiry: 1800000000, cal_days: 45, trading_days: 31, iv: 0.2, grid: [0.6, 1.4, 4],
+    hist_hist: [0.1, 0.4, 0.4, 0.1], mkt_hist: [0.05, 0.45, 0.45, 0.05],
+    strategies: [st('stock', 'Buy the stock', 'up', 1.0, { legs: [{ k: 'S', q: 1, K: null, p: 0 }], capital: 100 }), st('call', 'Buy a call', 'up', 4.0), st('put', 'Buy a put', 'down', -8.0), st('covered', 'Covered call', 'flat', 2.0)] };
+  const h = R.optHtml(m, null);
+  assert.ok(h.indexOf('S&amp;P &lt;500&gt;') >= 0, 'name escaped');
+  const order = ['For a rise', 'For a flat or slow market', 'For a fall or a hedge'].map(x => h.indexOf(x));
+  assert.ok(order[0] < order[1] && order[1] < order[2], 'groups in order');
+  assert.ok(/data-opt="call" aria-selected="true"/.test(h), 'best average result picked first');
+  assert.ok(h.indexOf('<svg') >= 0 && h.indexOf('no cap') >= 0);
+  assert.ok(/data-opt="put" aria-selected="true"/.test(R.optHtml(m, 'put')), 'chosen row drawn');
 });

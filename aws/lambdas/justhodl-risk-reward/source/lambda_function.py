@@ -38,6 +38,8 @@ import urllib.parse
 import urllib.request
 
 import rr_build as RB
+import rr_chains as RC
+import rr_options as O
 import rr_math as M
 import rr_universe as U
 
@@ -49,6 +51,10 @@ SYM = "data/risk-reward/s/%s.json"
 PICKS = "data/risk-reward/picks.json"
 CALIB = "data/risk-reward/calibration.json"
 STATE = "data/risk-reward/_state.json"
+OPT = "data/risk-reward/o/%s.json"
+OPT_DOC = "data/risk-reward/options.json"
+OPT_MAX = 90                              # symbols with a payoff map: S&P 500, key markets, then the best picks
+OPT_SECONDS = 150
 RE_DOC = "data/risk-engine.json"
 RE_BANK = "risk-engine-bank/v1/"          # the portfolio risk engine's private bank, read only
 BANK = "risk-reward-bank/v1/"             # this engine's own private bank, for picks the risk engine does not keep
@@ -304,6 +310,49 @@ def calibration(client, key, today, force, deadline):
     return out, True
 
 
+def options(client, opt_in, rf, deadline, dry=False):
+    """Payoff maps from real option quotes: S&P 500 first, key markets, then picks with the best odds of a win."""
+    keys = [s for s in [U.BENCH] + list(U.KEY) if s in opt_in]
+    rest = sorted((s for s in opt_in if s not in keys), key=lambda s: -(opt_in[s].get("pw") or 0))
+    want = (keys + rest)[:OPT_MAX]
+    if not want or time.time() > deadline - 60:
+        return None
+    stop = min(deadline - 30, time.time() + OPT_SECONDS)
+    got, missed = RC.chains(client, BUCKET, want, stop)
+    r = (rf[-1][1] / 100.0) if rf else 0.04
+    now_ts = int(time.time())
+    made, rows, src = [], [], {"bank": 0, "yahoo": 0}
+    for s in want:
+        ch = got.get(s)
+        if not ch:
+            continue
+        try:
+            m = O.payoff_map(s, ch, opt_in[s]["lr"], now_ts, r, opt_in[s]["A"])
+        except Exception:  # noqa: BLE001
+            m = None
+        if not m:
+            continue
+        src[ch.get("from", "yahoo")] = src.get(ch.get("from", "yahoo"), 0) + 1
+        m.update({"n": opt_in[s]["n"], "d": opt_in[s]["d"], "close": opt_in[s]["px"], "from": ch.get("from"),
+                  "engine": ENGINE, "version": VERSION,
+                  "source": "Option quotes: Yahoo Finance option chains (free, delayed; the dealer gamma engine's "
+                            "banked copy when it has one). Odds: the symbol's own daily moves since 1996 (FMP) and "
+                            "the option market's at-the-money implied volatility."})
+        made.append(m)
+        best = max((x for x in m["strategies"] if x.get("hist")), key=lambda x: x["hist"]["ev"], default=None)
+        rows.append({"s": s, "n": m["n"], "exp": m["expiry"], "days": m["cal_days"], "iv": m["iv"],
+                     "best": best and {"key": best["key"], "name": best["name"], "pop": best["hist"]["pop"],
+                                       "ev": best["hist"]["ev"]}})
+        if not dry:
+            put_json(client, OPT % qsym(s), m, True, 3600)
+    idx = {"engine": ENGINE, "version": VERSION, "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "count": len(made), "missed": len([s for s in want if s not in {m["s"] for m in made}]), "from": src,
+           "symbols": rows, "strategies": [{"key": k, "name": n, "view": v} for k, n, v, _ in O.STRATS]}
+    if not dry and made:
+        put_json(client, OPT_DOC, idx)
+    return idx
+
+
 def run(event=None, context=None):
     event = event or {}
     t0 = time.time()
@@ -336,11 +385,14 @@ def run(event=None, context=None):
         raise RuntimeError("S&P 500 fund history too short")
     q = names(key, extra) if key and extra else {}
 
+    loop_deadline = deadline - (0 if event.get("no_options") else OPT_SECONDS - 30)  # room for the payoff maps
     def load(sym):
-        rows, bank = rows_for(client, key, sym, today, deadline - 240)
+        rows, bank = rows_for(client, key, sym, today, loop_deadline - 240)
         return sym, rows, bank
 
     rows_out, details, notes, behind, own_n = [], {}, {}, [], 0
+    opt_want = set([U.BENCH] + list(U.KEY) + list(picks))
+    opt_in = {}
     writes = ThreadPoolExecutor(max_workers=16)
     pending = []
     todo = order + extra
@@ -348,7 +400,7 @@ def run(event=None, context=None):
         """Banks read 24 at a time, so only a few symbols' histories sit in memory at once."""
         with ThreadPoolExecutor(max_workers=8) as pool:
             for i in range(0, len(todo), 24):
-                if time.time() > deadline:
+                if time.time() > loop_deadline:
                     for s in todo[i:]:
                         yield s, None, None
                     return
@@ -358,7 +410,7 @@ def run(event=None, context=None):
         if rows is None:
             behind.append(sym)
             continue
-        if time.time() > deadline:
+        if time.time() > loop_deadline:
             behind.append(sym)
             continue
         try:
@@ -385,6 +437,9 @@ def run(event=None, context=None):
             pk_odds = [dict(p, odds=mcp.get("pick%d" % i)) for i, p in enumerate(det["picks"])]
             details[sym] = {"s": sym, "n": name, "px": det["px"], "d": det["as_of"], "picks": pk_odds,
                             "pw": row.get("pw"), "p_up3": row.get("p_up3"), "omega3": row.get("omega3")}
+        if sym in opt_want:
+            opt_in[sym] = {"lr": det["lr"]["v"], "A": det.get("per_year") or 252, "n": name, "px": det["px"],
+                           "d": det["as_of"], "pw": row.get("pw")}
         if not event.get("dry"):
             pending.append(writes.submit(put_json, client, SYM % qsym(sym), M.rnd(det), True, 3600))
     for f in pending:
@@ -417,12 +472,16 @@ def run(event=None, context=None):
                "volatility of the last 63 days. Ranges are history's ranges, not a forecast."]}
     pk_doc = {"engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": as_of, "sources": found,
               "symbols": sorted(details.values(), key=lambda x: x["s"])}
+    opt_index = None
+    if not event.get("no_options"):
+        opt_index = options(client, opt_in, rf, deadline, bool(event.get("dry")))
+        doc["options"] = {k: opt_index[k] for k in ("as_of", "count", "missed", "from")} if opt_index else None
     cal, fresh = calibration(client, key, today, bool(event.get("cal")), deadline)
     doc["calibration"] = [{"s": c["s"], "n": c["n"], "inside": c["inside"], "below": c["below"], "above": c["above"]}
                           for c in (cal or {}).get("markets") or []]
     doc["elapsed_seconds"] = round(time.time() - t0, 1)
     if event.get("dry"):
-        return {"dry": True, "as_of": as_of, "read": len(rows_out), "behind": len(behind), "notes": notes,
+        return {"dry": True, "as_of": as_of, "read": len(rows_out), "options": doc.get("options"), "behind": len(behind), "notes": notes,
                 "picks": found, "calibration": doc["calibration"], "elapsed_seconds": doc["elapsed_seconds"]}
     put_json(client, PICKS, M.rnd(pk_doc))
     if fresh and cal:
@@ -430,6 +489,7 @@ def run(event=None, context=None):
     put_json(client, DOC, doc)
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": as_of, "read": len(rows_out),
              "behind": len(behind), "notes": len(notes), "picks": sum(f["rows"] for f in found),
+             "options": (opt_index or {}).get("count"),
              "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False)
     return dict(state, ok=True)
