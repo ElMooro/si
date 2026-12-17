@@ -57,6 +57,7 @@ jobs:
           python3 aws/ops/STAGED/ops_9403_asset_picker_browser_proof.py || echo "PROOF FAILED"
           f=aws/ops/reports/latest/ops_9403_asset_picker_browser_proof.md
           grep -v -E '^[A-Za-z0-9+/=]{200,}$' "$f" || true
+          python3 -c "import re,sys; s=open('$f').read(); [print('SHOTB64', m.group(1), m.group(2).replace(chr(10), '')) for m in re.finditer(r'<!-- SHOT (\S+) \d+ bytes\n(.*?)\nSHOT-END -->', s, re.S) if re.search(r's-(ideas|assets)', m.group(1))]"
       - name: Keep the proof report
         if: github.event.inputs.proof == 'true'
         uses: actions/upload-artifact@v4
