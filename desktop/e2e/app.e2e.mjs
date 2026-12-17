@@ -1167,10 +1167,12 @@ try {
     const charted = ((upw && upw.upcoming) || []).filter(e => e.chart);
     report.upcomingCharts = ((upw && upw.upcoming) || []).map(e => `${e.title} -> ${e.chart || 'none'}`);
     check('each Coming up release knows what to chart', charted.length >= 1 && charted.length === ((upw && upw.upcoming) || []).length, report.upcomingCharts);
-    const evBtn = shell.locator('.sec[data-sec="_upcoming"] .ev[data-chart]').first();
-    if (await evBtn.count()) {
-      const want = await evBtn.getAttribute('data-chart');
-      await sideClick(evBtn);
+    // The Watch list redraws when live readings land, so read the release and click it by its own chart id (2026-12-17:
+    // a row read a moment earlier was swapped out and the read waited 30 s, then stopped the run).
+    const want = await shell.evaluate(() => { const e = document.querySelector('.sec[data-sec="_upcoming"] .ev[data-chart]'); return e ? e.getAttribute('data-chart') : null; }).catch(() => null);
+    if (want) {
+      const evBtn = shell.locator(`.sec[data-sec="_upcoming"] .ev[data-chart="${String(want).replace(/["\\]/g, '')}"]`).first();
+      await sideClick(evBtn).catch((e) => console.log('Coming up click: ' + String(e.message).split('\n')[0]));
       const evTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && decodeURIComponent(a.url).includes('s=' + want) ? a : null; }, 20000);
       check('clicking a Coming up release opens it on the chart', !!evTab, { want, url: evTab && evTab.url });
     }
