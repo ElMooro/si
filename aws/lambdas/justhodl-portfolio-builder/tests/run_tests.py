@@ -266,6 +266,27 @@ def test_years_and_drawdowns():
     check("year return compounds months", abs(y["2000"] - (1.1 * 0.8 * 0.9 * 1.05 * 1.3 * 1.01 - 1)) < 1e-12)
 
 
+def test_picker_views():
+    import types
+    sys.modules.setdefault("chain_guard", types.ModuleType("chain_guard"))
+    import lambda_function as L
+    doc = {"as_of": "2026-12-17", "assets": {"board": [
+        {"sym": "SPY", "exp_12m": 0.09, "same_months": 67, "backed": False},
+        {"sym": "BTCUSD", "exp_12m": 1.35, "same_months": 9, "backed": False},
+        {"sym": "TLT", "exp_12m": 0.03, "same_months": 39, "backed": True}]},
+        "ideas": [{"sym": "BTCUSD", "exp_12m": 1.4, "same_months": 9}, {"sym": "GLD", "exp_12m": 0.07}]}
+    old = L.get_json
+    L.get_json = lambda c, k: doc if k == L.PICKER_DOCS[0] else None
+    try:
+        pv = L.picker_views(None)
+    finally:
+        L.get_json = old
+    v = pv["views"]
+    check("picker board rows are excess, ideas rows total", v["SPY"]["basis"] == "excess" and v["GLD"]["basis"] == "total")
+    check("picker rows on too few like months give no view", "BTCUSD" not in v)
+    check("picker backed flag kept", v["TLT"]["backed"] and not v["SPY"]["backed"])
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

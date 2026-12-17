@@ -26,7 +26,7 @@ import pb_math as M
 import pb_universe as U
 
 ENGINE = "justhodl-portfolio-builder"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/portfolio-builder.json"
 STATE = "data/portfolio-builder/_state.json"
@@ -191,34 +191,49 @@ def fred(sid, key):
         return []
 
 
+PICKER_MIN_MONTHS = 24        # the picker's own rule for a view it stands behind (its "ideas_rule")
+PICKER_LOW_CONF = 4.0         # picker views carry a quarter of the trust the prior gets while no method of the picker
+                              # has beaten its plain basket out of sample ("backed" false); full trust once backed
+
+
 def picker_views(client):
-    """expected yearly returns the asset picker publishes for funds in this universe, if it publishes them."""
+    """yearly EXCESS returns (over bills) the asset picker publishes for funds in this universe, if it publishes them.
+
+    The picker's board rows give exp_12m already over cash, with same_months = how many earlier months looked like
+    today; rows under PICKER_MIN_MONTHS are left out, as the picker leaves them off its own ideas list. Its ideas
+    rows give exp_12m as a TOTAL return, so cash comes off those. Returns {doc, as_of, views:{sym:{q, n, backed,
+    basis}}} or None."""
     for k in PICKER_DOCS:
         doc = get_json(client, k)
         if not doc:
             continue
-        rows = doc.get("rows") or doc.get("ranked") or []
+        rows = []
         assets = doc.get("assets")
         if isinstance(assets, dict) and isinstance(assets.get("board"), list):
-            rows = list(assets["board"]) + list(doc.get("ideas") or [])
+            rows += [("excess", r) for r in assets["board"]]
         elif isinstance(assets, list):
-            rows = assets
-        elif not rows and isinstance(doc.get("ideas"), list):
-            rows = doc["ideas"]
+            rows += [("excess", r) for r in assets]
+        rows += [("total", r) for r in (doc.get("ideas") or doc.get("rows") or doc.get("ranked") or [])]
         out = {}
-        for r in rows if isinstance(rows, list) else []:
+        for basis, r in rows:
             if not isinstance(r, dict):
                 continue
             s = str(r.get("s") or r.get("sym") or r.get("symbol") or r.get("t") or "").upper()
-            if s in out:
+            if s in out or s not in U.BY:
                 continue
             er = None
-            for f in ("exp_return", "expected_return", "exp_12m", "er", "mu"):
+            for f in ("exp_12m", "exp_return", "expected_return", "er", "mu"):
                 if isinstance(r.get(f), (int, float)):
                     er = float(r[f])
                     break
-            if s in U.BY and er is not None and -1 < er < 3:
-                out[s] = er
+            n = r.get("same_months")
+            if basis == "excess" and isinstance(n, (int, float)) and n < PICKER_MIN_MONTHS:
+                out[s] = None                      # on the board but too few look-alike months: no view
+                continue
+            if er is None or not -1 < er < 3:
+                continue
+            out[s] = {"q": er, "n": n, "backed": bool(r.get("backed")), "basis": basis}
+        out = {s: v for s, v in out.items() if v}
         if out:
             return {"doc": k, "as_of": doc.get("as_of"), "views": out}
     return None
@@ -307,14 +322,23 @@ def run(event=None, context=None):
     pv = picker_views(client)
     today_info = info
     if pv:
-        views = []
-        for i, s in enumerate(syms):
-            if s in pv["views"]:
-                q = pv["views"][s] - cash.get(months[t_last], 0.0) * 12
-                views.append((i, q, U.TAU * info["sigma"][i][i]))
-        if views:
+        rf_now = cash.get(months[t_last], 0.0) * 12
+        idx = {s: i for i, s in enumerate(syms)}
+        # the model's own trend and momentum views stay; the picker's are added beside them at lower trust
+        views = [(idx[v["s"]], v["q"], v["omega"]) for v in info.get("views") or [] if v["s"] in idx]
+        used = {}
+        for s, v in pv["views"].items():
+            if s not in idx:
+                continue
+            q = v["q"] - (rf_now if v["basis"] == "total" else 0.0)
+            i = idx[s]
+            omega = U.TAU * info["sigma"][i][i] * (1.0 if v["backed"] else PICKER_LOW_CONF)
+            views.append((i, q, omega))
+            used[s] = {"q": B.r4(q), "n": v["n"], "trust": 1.0 if v["backed"] else round(1 / PICKER_LOW_CONF, 2)}
+        if used:
             mu, _ = M.bl_posterior(info["sigma"], info["pi"], views, U.TAU)
             today_info = dict(info, mu=mu, picker=True)
+        pv = dict(pv, views=used) if used else None
 
     rf_y = cash.get(months[t_last], 0.0) * 12
     cons = B.constraint_rows(syms, info["betas"], info["caps"])
