@@ -572,6 +572,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- portfolio builder (Khalid, Dec 17 "building portfolio ones so build them", items 17-20): menu entry opens the page drawn, S&P 500 first ----
+  { const href = '/portfolio-builder.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Portfolio builder is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var A=window.jhPortfolioBuilder;if(!A||!A.state().loaded)return '';var a=document.querySelector('#pb-compare tbody tr');return JSON.stringify({methods:A.state().methods,spFirst:!!(a&&a.className==='ps-pin'),alloc:document.querySelectorAll('#pb-alloc tbody tr').length,growth:document.querySelectorAll('#pb-chart path').length,years:document.querySelectorAll('#pb-years tbody tr').length,area:document.querySelectorAll('#pb-weights path').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the portfolio builder draws in the app, S&P 500 first, tested since 1996', !!v && v.methods >= 8 && v.spFirst && v.alloc >= 3 && v.growth >= 4 && v.years >= 25 && v.area >= 3, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19z-portfolio-builder');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- factor risk model and hedge fund crowding (Khalid, Dec 17 "build all of them", items 1 + 6): menu entries open the pages drawn, market / S&P 500 first ----
   for (const [href, js, shot, label] of [
     ['/factor-model.html', "(function(){var A=window.jhFactorModel;if(!A||!A.state().loaded||!A.state().stocks)return '';var r=document.querySelector('#fm-ret tbody tr[data-f]');var s=document.querySelector('#fm-stocks tbody tr[data-t]');return JSON.stringify({first:r&&r.getAttribute('data-f'),styles:document.querySelectorAll('#fm-ret tr[data-f]').length,crowd:document.querySelectorAll('#fm-crowd svg').length,cum:document.querySelectorAll('#fm-cum path').length,spFirst:!!(s&&s.querySelector('.fm-badge')),years:document.querySelectorAll('#fm-years tbody tr').length})})()", '19p-factor-model', 'Factor risk model'],

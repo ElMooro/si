@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Builder · Black-Litterman, Risk Parity, Risk Budgets, Index Hedge, Rebalancing Bands, Tested Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Portfolios across stocks, Treasuries, inflation bonds, corporate and high-yield bonds, gold, commodities, bitcoin and cash, built three ways (Black-Litterman at three risk levels, hierarchical risk parity, inverse volatility) under caps per fund and asset class and a beta limit, with an index hedge when the S&P 500 is below its 10-month average. Every method tested month by month since 1996 against the S&P 500 and 60/40: return, worst fall, Sharpe, each year, rebalancing rules and what made or lost money. Re-run the optimizer under your own limits and check your holdings against the mix.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧱</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215b">
+<style>
+  #pb-hold{width:100%;min-height:96px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:12px;resize:vertical}
+  .pb-in{width:120px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-family:var(--mono);font-size:12px}
+  .pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px 18px;margin:6px 0 10px}
+  .pb-grid label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+  .pb-grid input[type=range]{flex:1;accent-color:#F0B429}
+  .pb-grid output{min-width:44px;text-align:right;color:var(--txt)}
+  .pb-exl{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11.5px;color:var(--mute);margin:0 12px 6px 0}
+  .pb-mbtn{font-size:10.5px;padding:4px 8px}
+  #pb-mix{margin-top:12px}
+  .pb-in2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+  @media (max-width:900px){.pb-in2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Portfolio builder</h1>
+    <p class="subtitle">Biggest gain for the smallest risk across every asset class. Each evening the builder sets portfolios over 15 funds and bitcoin: Black-Litterman at three risk levels (market weights blended with trend and momentum views), hierarchical risk parity, inverse volatility and equal weight, all under caps per fund and asset class and a beta limit, with an S&amp;P 500 hedge when the index is below its 10-month average. Every method is tested month by month since 1996 using only what was known at the time, against the S&amp;P 500 and 60/40.</p>
+    <nav class="crumbs">
+      <a href="/risk-engine.html">risk engine</a>
+      <a href="/portfolio-lab.html">portfolio optimizer</a>
+      <a href="/portfolio.html">portfolio</a>
+      <a href="/risk-sizer.html">risk sizer</a>
+      <a href="/correlation.html">correlation</a>
+    </nav>
+    <div class="ps-status" id="pb-status" data-jh-chrome="1">Reading the portfolio builder…</div>
+  </header>
+
+  <section id="s-pick" data-jh-sec="1">
+    <h2>Today's portfolio <span class="sub">pick a method · dollars for the amount you type · S&amp;P 500 fund first, then largest</span></h2>
+    <div class="ps-row" id="pb-picks" data-jh-chrome="1"></div>
+    <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Amount to invest</span><input id="pb-value" class="pb-in" value="100,000" inputmode="decimal" aria-label="amount to invest"></div>
+    <div class="ps-tiles" id="pb-tiles" data-jh-chrome="1"></div>
+    <div id="pb-alloc" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" id="pb-mix" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-limits" data-jh-sec="2">
+    <h2>Your limits <span class="sub">the same optimizer, re-run in your browser on today's returns and risks</span></h2>
+    <div class="pb-grid" data-jh-chrome="1">
+      <label>Volatility a year <input type="range" id="pb-l-vol" min="3" max="25" step="1" value="10"><output id="pb-l-vol-v"></output></label>
+      <label>Most in one fund <input type="range" id="pb-l-cap" min="5" max="50" step="1" value="30"><output id="pb-l-cap-v"></output></label>
+      <label>Most in stocks <input type="range" id="pb-l-stocks" min="0" max="100" step="5" value="85"><output id="pb-l-stocks-v"></output></label>
+      <label>Most in bitcoin <input type="range" id="pb-l-crypto" min="0" max="10" step="1" value="5"><output id="pb-l-crypto-v"></output></label>
+      <label>Most in cash <input type="range" id="pb-l-cash" min="0" max="60" step="5" value="30"><output id="pb-l-cash-v"></output></label>
+      <label>Highest beta <input type="range" id="pb-l-beta" min="0.2" max="1.5" step="0.05" value="1.0"><output id="pb-l-beta-v"></output></label>
+    </div>
+    <div class="ps-h4">Funds it may use</div>
+    <div id="pb-ex" data-jh-chrome="1"></div>
+    <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" id="pb-l-run" aria-pressed="true">Build with my limits</button></div>
+    <div id="pb-l-out" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-budget" data-jh-sec="3">
+    <h2>Risk budget <span class="sub">factor sensitivities and where the risk sits</span></h2>
+    <div id="pb-budget" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-hedge" data-jh-sec="4">
+    <h2>Index hedge <span class="sub">a 1x inverse S&amp;P 500 fund sized to cut beta</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Portfolio value</span><input id="pb-hval" class="pb-in" value="100,000" inputmode="decimal" aria-label="portfolio value for the hedge"><span class="ps-lbl">Beta after the hedge</span><select id="pb-htarget" class="pb-in" aria-label="beta after the hedge"><option value="0.5">0.5</option><option value="0.3" selected>0.3</option><option value="0">0 (no market risk)</option></select></div>
+    <div id="pb-hedge" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-holdings" data-jh-sec="5">
+    <h2>Your holdings against the mix <span class="sub">drift bands of 5 points or a quarter of the target · kept in this browser only</span></h2>
+    <div class="pb-in2">
+      <textarea id="pb-hold" spellcheck="false" aria-label="your holdings" placeholder="SPY 40000&#10;IEF 25000&#10;GLD 10%&#10;BTC 3000&#10;CASH 12000"></textarea>
+      <div>
+        <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Portfolio value (for percents)</span><input id="pb-hval2" class="pb-in" value="100,000" inputmode="decimal" aria-label="portfolio value for percents"></div>
+        <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" id="pb-load">Use the risk engine's holdings</button></div>
+        <p class="ps-fine">One per line: ticker and dollars (25000, $25k) or a percent. VOO, IVV, IAU, IBIT, SGOV and other close twins count as the builder's fund.</p>
+      </div>
+    </div>
+    <div id="pb-hold-out" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-test" data-jh-sec="6">
+    <h2>Tested since 1996 <span class="sub">month by month, each decision from data known at the time, after trading costs · S&amp;P 500 first, then best return for the risk</span></h2>
+    <div id="pb-compare" data-jh-chrome="1"></div>
+    <div class="ps-row" style="margin-top:12px" data-jh-chrome="1"><button type="button" class="ps-btn" data-chart="growth" aria-pressed="true">Growth of $10,000</button><button type="button" class="ps-btn" data-chart="yoy" aria-pressed="false">Change on a year</button><button type="button" class="ps-btn" data-chart="dd" aria-pressed="false">Fall from the high</button></div>
+    <div class="ps-row" id="pb-legend" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="pb-chart"></div><div class="ps-tip" id="pb-chart-tip" data-hint="Point at the chart for each month."></div></div>
+  </section>
+
+  <section id="s-years" data-jh-sec="7">
+    <h2>Each year <span class="sub">newest first</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" data-yr="ret" aria-pressed="true">Return</button><button type="button" class="ps-btn" data-yr="vs" aria-pressed="false">Against the S&amp;P 500</button><button type="button" class="ps-btn" data-yr="yoy" aria-pressed="false">Change from the year before</button></div>
+    <div id="pb-years" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-dd" data-jh-sec="8">
+    <h2>Worst falls <span class="sub">peak, bottom and recovery</span></h2>
+    <div id="pb-dd" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-weights" data-jh-sec="9">
+    <h2>What the portfolio held <span class="sub">asset class weights set at each month end</span></h2>
+    <div class="ps-row" id="pb-wbtns" data-jh-chrome="1"></div>
+    <div class="ps-legend" id="pb-wlegend"></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="pb-weights"></div><div class="ps-tip" id="pb-weights-tip" data-hint="Point at the chart for each month's funds."></div></div>
+  </section>
+
+  <section id="s-rebal" data-jh-sec="10">
+    <h2>How often to rebalance <span class="sub">the balanced mix under five rules</span></h2>
+    <div id="pb-rebal" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-attr" data-jh-sec="11">
+    <h2>What made or lost money <span class="sub">each year's return split by asset class</span></h2>
+    <div class="ps-row" id="pb-abtns" data-jh-chrome="1"></div>
+    <div id="pb-attr" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-views" data-jh-sec="12">
+    <h2>Returns the optimizer expects <span class="sub">market weights, the views and the blend · S&amp;P 500 fund first, then highest blended return</span></h2>
+    <div id="pb-views" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-assets" data-jh-sec="13">
+    <h2>Funds and history <span class="sub">how each fund is carried back to 1996</span></h2>
+    <div id="pb-assets" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="14">
+    <h2>Method and sources</h2>
+    <div id="pb-method"></div>
+  </section>
+</div>
+<script src="/jh-portfolio-builder.js?v=20261217a"></script>
+<script>
+  if (window.JHPortfolioBuilder) window.JHPortfolioBuilder.mount(window);
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

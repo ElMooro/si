@@ -197,14 +197,23 @@ def picker_views(client):
         doc = get_json(client, k)
         if not doc:
             continue
-        rows = doc.get("rows") or doc.get("assets") or doc.get("ranked") or []
+        rows = doc.get("rows") or doc.get("ranked") or []
+        assets = doc.get("assets")
+        if isinstance(assets, dict) and isinstance(assets.get("board"), list):
+            rows = list(assets["board"]) + list(doc.get("ideas") or [])
+        elif isinstance(assets, list):
+            rows = assets
+        elif not rows and isinstance(doc.get("ideas"), list):
+            rows = doc["ideas"]
         out = {}
         for r in rows if isinstance(rows, list) else []:
             if not isinstance(r, dict):
                 continue
-            s = str(r.get("s") or r.get("symbol") or r.get("t") or "").upper()
+            s = str(r.get("s") or r.get("sym") or r.get("symbol") or r.get("t") or "").upper()
+            if s in out:
+                continue
             er = None
-            for f in ("exp_return", "expected_return", "er", "mu"):
+            for f in ("exp_return", "expected_return", "exp_12m", "er", "mu"):
                 if isinstance(r.get(f), (int, float)):
                     er = float(r[f])
                     break
