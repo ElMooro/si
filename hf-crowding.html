@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hedge Fund Crowding — the stocks most owned by hedge funds at once, ranked by forced-exit risk — JustHodl AI</title>
+<meta name="description" content="Which stocks the hedge funds all own at once, from their SEC 13F reports since 2013, with short interest and borrow cost, ranked by the risk of a forced exit. The crowded basket against the S&P 500, the year-by-year record, sector weights and every followed fund.">
+<meta name="jh-primary-engine" content="justhodl-crowding-board">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🐑</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#ff9f1c;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.hc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1050px;line-height:1.5}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}
+#hc-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 8px}
+#hc-read{font-size:13.5px;line-height:1.55;max-width:1100px;margin:4px 0 10px}#hc-read p{margin:2px 0}
+.hc-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.hc-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.hc-chips{display:flex;flex-wrap:wrap;gap:4px}
+.hc-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.hc-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+#hc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
+.hc-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono)}
+.hc-tile h3{margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2)}
+.hc-tile b{font-size:20px;display:block}.hc-tile div{font-size:11px;color:var(--tx3);margin-top:2px}
+.hc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:760px;overflow-y:auto}
+table.hc-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.hc-t th,.hc-t td{padding:6px 8px;text-align:center;white-space:nowrap}
+.hc-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000;position:sticky;top:0;z-index:3}
+.hc-t th.hc-h{cursor:pointer}.hc-t th.hc-h.on{color:var(--acc)}
+.hc-t th.hc-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;min-width:150px;max-width:230px}
+.hc-t th.hc-n b{display:block;font-size:12.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis}.hc-t th.hc-n span{display:block;font-size:10px;color:var(--tx3);font-weight:400;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0}
+.hc-t td.hc-c{border-radius:4px;font-weight:700;min-width:56px}
+.hc-t tr.bench th.hc-n b{color:var(--acc)}.hc-t tr.bench td{box-shadow:0 2px 0 rgba(255,159,28,.5)}
+.hc-t tbody tr[data-t]{cursor:pointer}.hc-t tbody tr[data-t]:hover th.hc-n b{color:var(--acc)}
+.hc-t.sm{font-size:10.5px}.hc-t.sm td.hc-c{min-width:44px;padding:5px 4px;font-weight:600}
+.hc-badge{font-size:9px;border:1px solid #4da3ff;color:#4da3ff;border-radius:4px;padding:0 3px;margin-left:4px;vertical-align:1px}
+.hc-badge.ld{border-color:#f7c948;color:#f7c948}
+.hc-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}
+.hc-svg{width:100%;height:320px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px}
+.hc-svg.short{height:200px}
+.hc-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.hc-svg .g{stroke:#1a1d24;stroke-width:1}.hc-svg .z{stroke:#5d6472;stroke-width:1.2}
+#hc-sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hc-box{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:12px}
+.hc-box h3{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2);margin:0 0 6px}
+.hc-box .big{font-size:22px;font-weight:800}
+.hc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.hc-tags a{font-size:11px;padding:3px 7px;border-radius:6px;background:#15171c;color:var(--tx);text-decoration:none;cursor:pointer}
+#hc-funds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.hc-fund{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:11.5px}
+.hc-fund h3{margin:0;font-size:12.5px;display:flex;justify-content:space-between;gap:6px}.hc-fund h3 em{font-style:normal;font-size:10px;color:var(--tx3);text-transform:uppercase}
+.hc-fund .mut{font-size:10.5px}
+#hc-stock{display:none;margin-top:10px}
+#hc-tip{position:fixed;pointer-events:none;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx2);z-index:99;display:none;max-width:320px;line-height:1.5}
+#hc-tip b{color:var(--tx)}
+#hc-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.hc-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#hc-tiles{grid-template-columns:repeat(2,1fr)}.hc-tile b{font-size:16px}.hc-svg{height:240px}
+  .hc-t th.hc-n{min-width:96px;max-width:126px}.hc-t td.hc-c{min-width:48px}}
+</style></head><body>
+<header class="hc-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/hf-crowding.html" class="on">Hedge fund crowding</a><a href="/factor-model.html">Factor model</a><a href="/institutional-money.html">Institutional money</a><a href="/borrow-cost.html">Borrow cost</a></nav></header>
+<div class="wrap">
+<h1>Hedge Fund Crowding</h1>
+<p class="sub">The stocks the hedge funds all own at the same time, read from each fund's own SEC 13F report every quarter since 2013, together with short interest and the cost to borrow the shares. When many funds hold the same stock as a top position, one forced seller can push the others out: the score ranks that risk. Shorts get their own board for the opposite squeeze. The S&amp;P 500 comes first, then the board.</p>
+<div id="hc-status">Reading the board…</div>
+<div id="hc-read"></div>
+<div id="hc-tiles"></div>
+
+<section id="s-sp" data-jh-sec="1">
+  <h2>S&amp;P 500 <span>how much of the funds' money sits in index members, and the members most at risk</span></h2>
+  <div id="hc-sp"></div>
+</section>
+
+<section id="s-long" data-jh-sec="2">
+  <h2>Most crowded longs, by forced-exit risk <span>score 0-100 · 80+ very high, 65+ high, 50+ elevated · click a column to sort, a stock for its quarters</span></h2>
+  <div class="hc-bar"><label>Show</label><div class="hc-chips" id="hc-lset"></div></div>
+  <div id="hc-stock"></div>
+  <div class="hc-scroll" id="hc-longs"></div>
+  <p class="hc-note" id="hc-longs-note"></p>
+</section>
+
+<section id="s-short" data-jh-sec="3">
+  <h2>Most crowded shorts, by squeeze risk <span>short interest, days to cover, borrow fee and a rising price</span></h2>
+  <div class="hc-bar"><label>Show</label><div class="hc-chips" id="hc-sset"></div></div>
+  <div class="hc-scroll" id="hc-shorts"></div>
+</section>
+
+<section id="s-basket" data-jh-sec="4">
+  <h2>The crowded basket against the S&amp;P 500 <span>the 20 stocks most often in stock pickers' top ten, equal weight, since 2013</span></h2>
+  <div class="hc-bar"><label>View</label><div class="hc-chips" id="hc-bv"></div></div>
+  <svg class="hc-svg" id="hc-basket" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Crowded basket against the S&P 500"></svg>
+  <p class="hc-note" id="hc-basket-note"></p>
+  <div class="hc-tags" id="hc-bnow"></div>
+</section>
+
+<section id="s-years" data-jh-sec="5">
+  <h2>Year by year <span>basket, S&amp;P 500 and the gap · change on a year spots turns</span></h2>
+  <div class="hc-bar"><label>Show</label><div class="hc-chips" id="hc-yv"></div></div>
+  <div class="hc-scroll" id="hc-years"></div>
+</section>
+
+<section id="s-crowd" data-jh-sec="6">
+  <h2>How crowded the funds are, quarter by quarter <span>overlap of stock pickers' top tens and the top 20 stocks' share of their money · year-over-year change</span></h2>
+  <div class="hc-bar"><label>Measure</label><div class="hc-chips" id="hc-qv"></div></div>
+  <svg class="hc-svg short" id="hc-quarters" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Crowding by quarter"></svg>
+  <div class="hc-scroll" id="hc-qtable" style="margin-top:8px"></div>
+</section>
+
+<section id="s-sectors" data-jh-sec="7">
+  <h2>Where the funds' money sits by sector <span>share of the average fund's book each quarter, newest on the right</span></h2>
+  <div class="hc-bar"><label>Show</label><div class="hc-chips" id="hc-secv"></div></div>
+  <div class="hc-scroll" id="hc-sectors"></div>
+</section>
+
+<section id="s-funds" data-jh-sec="8">
+  <h2>The funds followed <span>largest first · top ten positions, biggest moves since the quarter before</span></h2>
+  <div class="hc-bar"><label>Style</label><div class="hc-chips" id="hc-fstyle"></div></div>
+  <div id="hc-funds"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Method and sources</h2>
+  <div id="hc-method"></div>
+</section>
+</div>
+<div id="hc-tip"></div>
+<script src="/jh-hf-crowding.js?v=20261217a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

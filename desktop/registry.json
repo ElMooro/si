@@ -25,7 +25,7 @@
       "icon": "search",
       "items": [
         "desk:research", "desk:insiders", "page:/fund-filings.html|Fund filings: money funds, fund portfolios", "page:/private-markets.html|Private markets: private raises, private credit marks", "page:/filing-activity.html|Filing activity: SEC filings by kind since 1994", "desk:value", "desk:eva", "desk:costofcapital",
-        "desk:leaders", "page:/movers.html|Market movers", "page:/index-movers.html|Index movers", "page:/asset-returns.html|Cross-asset returns", "page:/portfolio-lab.html|Portfolio optimizer and risk lab", "page:/risk-engine.html|Portfolio risk engine, VaR and crisis replays", "page:/earnings-season.html|Earnings season scorecard", "page:/earnings.html|Earnings calls, listen live", "page:/corp-calendar.html|Dividends, splits, IPOs calendar", "page:/market-scatter.html|Market scatter", "page:/drawdowns.html|Drawdowns and risk", "page:/commodity-monitor.html|Commodity monitor", "page:/econ-forecasts.html|Economic forecasts", "page:/central-banks.html|Central bank monitor", "page:/news-tape.html|News tape", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
+        "desk:leaders", "page:/movers.html|Market movers", "page:/index-movers.html|Index movers", "page:/asset-returns.html|Cross-asset returns", "page:/portfolio-lab.html|Portfolio optimizer and risk lab", "page:/risk-engine.html|Portfolio risk engine, VaR and crisis replays", "page:/factor-model.html|Factor risk model: value, momentum, size, quality, low vol, sectors, crowding", "page:/earnings-season.html|Earnings season scorecard", "page:/earnings.html|Earnings calls, listen live", "page:/corp-calendar.html|Dividends, splits, IPOs calendar", "page:/market-scatter.html|Market scatter", "page:/drawdowns.html|Drawdowns and risk", "page:/commodity-monitor.html|Commodity monitor", "page:/econ-forecasts.html|Economic forecasts", "page:/central-banks.html|Central bank monitor", "page:/news-tape.html|News tape", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
         "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
         "desk:ma", "desk:spin", "desk:act", "page:/event-desk.html|Event-driven desk: merger arb odds, index adds, spin-offs, activists", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",
         "page:/fundamentals-history.html|Fundamentals history",
@@ -64,6 +64,8 @@
         "desk:corr|Correlation heatmap",
         "page:/cross-asset.html|Cross-asset heatmap",
         "page:/signal-orthogonality.html|Signal correlation heatmap",
+        "page:/hf-crowding.html|Hedge fund heat maps: crowding by stock and sector since 2013",
+        "page:/factor-model.html|Factor heat maps: style and sector returns, crowding, correlation",
         "desk:gcycle|Business cycle world map",
         "desk:worlddata|World data map",
         "desk:globalmkts|Global markets world map",
@@ -76,7 +78,7 @@
       "title": "Institutions & flows",
       "icon": "flow",
       "items": [
-        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning", "page:/systematic-flows.html|Systematic flows: CTAs, vol control, risk parity, flow calendar",
+        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning", "page:/systematic-flows.html|Systematic flows: CTAs, vol control, risk parity, flow calendar", "page:/hf-crowding.html|Hedge fund crowding: most-owned stocks, shorts, forced-exit risk",
         "desk:ftd", "desk:borrow", "desk:dark", "desk:cot"
       ]
     },

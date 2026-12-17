@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factor Risk Model — value, momentum, size, quality, low volatility and sectors behind every US stock — JustHodl AI</title>
+<meta name="description" content="A Barra-style factor risk model of US stocks: daily factor returns for value, momentum, size, quality, low volatility, beta and 11 sectors, exposures and risk for every stock, factor crowding, the S&P 500's tilt, and each style's long record since 1996 with the change on a year.">
+<meta name="jh-primary-engine" content="justhodl-factor-model">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧮</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#4da3ff;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.fm-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1050px;line-height:1.5}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}
+#fm-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 8px}
+#fm-read{font-size:13.5px;line-height:1.55;max-width:1100px;margin:4px 0 10px}#fm-read p{margin:2px 0}
+.fm-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.fm-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.fm-chips{display:flex;flex-wrap:wrap;gap:4px}
+.fm-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.fm-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.fm-chip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#fm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
+.fm-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono)}
+.fm-tile h3{margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2)}
+.fm-tile b{font-size:20px;display:block}.fm-tile div{font-size:11px;color:var(--tx3);margin-top:2px}
+.fm-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.fm-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.fm-t th,.fm-t td{padding:6px 8px;text-align:center;white-space:nowrap}
+.fm-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000;position:sticky;top:0}
+.fm-t th.fm-h{cursor:pointer}.fm-t th.fm-h.on{color:var(--acc)}
+.fm-t th.fm-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;min-width:150px;max-width:230px}
+.fm-t th.fm-n b{display:block;font-size:12.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis}.fm-t th.fm-n span{display:block;font-size:10px;color:var(--tx3);font-weight:400;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0}
+.fm-t td.fm-c{border-radius:4px;font-weight:700;min-width:62px}
+.fm-t tr.bench th.fm-n b{color:var(--acc)}.fm-t tr.bench td{box-shadow:0 2px 0 rgba(77,163,255,.5)}
+.fm-t tr.grp th{font-size:10px;color:var(--acc);text-align:left;letter-spacing:1px;text-transform:uppercase;background:#000;padding-top:10px}
+.fm-t tbody tr[data-t]{cursor:pointer}.fm-t tbody tr[data-t]:hover th.fm-n b{color:var(--acc)}
+.fm-t.sm{font-size:10.5px}.fm-t.sm td.fm-c{min-width:46px;padding:5px 4px;font-weight:600}
+.fm-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}
+.fm-svg{width:100%;height:320px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px}
+.fm-svg.short{height:190px}
+.fm-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.fm-svg .g{stroke:#1a1d24;stroke-width:1}.fm-svg .z{stroke:#5d6472;stroke-width:1.2}
+#fm-crowd{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.fm-card{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);font-size:11.5px}
+.fm-card h3{margin:0;font-size:13px;display:flex;justify-content:space-between;align-items:baseline}.fm-card h3 em{font-style:normal;font-size:11px;border-radius:6px;padding:2px 7px;color:#000;font-weight:800}
+.fm-gauge{display:block;width:100%;height:92px}
+.fm-part{display:grid;grid-template-columns:92px 1fr 34px;gap:6px;align-items:center;margin:3px 0;color:var(--tx2)}
+.fm-part div{height:7px;background:#15171c;border-radius:4px;overflow:hidden}.fm-part div i{display:block;height:100%;border-radius:4px}
+.fm-part b{text-align:right;color:var(--tx)}
+.fm-spark{width:100%;height:42px;display:block;margin-top:4px}
+#fm-sp{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.fm-box{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fm-box h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx2);margin:0 0 6px}
+.fm-hb{display:grid;grid-template-columns:120px 1fr 56px;gap:8px;align-items:center;font-family:var(--mono);font-size:11.5px;margin:4px 0}
+.fm-hb .tr{position:relative;height:12px;background:#111318;border-radius:3px}.fm-hb .tr i{position:absolute;top:0;bottom:0;border-radius:3px}.fm-hb .tr u{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid #5d6472}
+.fm-hb b{text-align:right}
+#fm-search{background:var(--bg1);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:12px;width:220px;max-width:100%}
+#fm-stock{display:none;margin-top:10px}
+.fm-badge{font-size:9px;border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:0 3px;margin-left:4px;vertical-align:1px}
+.fm-badge.ld{border-color:#f7c948;color:#f7c948}
+#fm-tip{position:fixed;pointer-events:none;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx2);z-index:99;display:none;max-width:320px;line-height:1.5}
+#fm-tip b{color:var(--tx)}
+#fm-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.fm-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#fm-tiles{grid-template-columns:repeat(2,1fr)}.fm-tile b{font-size:16px}.fm-svg{height:240px}
+  .fm-t th.fm-n{min-width:100px;max-width:130px}.fm-t td.fm-c{min-width:52px}.fm-hb{grid-template-columns:90px 1fr 48px}}
+</style></head><body>
+<header class="fm-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/factor-model.html" class="on">Factor model</a><a href="/hf-crowding.html">Hedge fund crowding</a><a href="/institutional-money.html">Institutional money</a><a href="/chart-pro.html?t=SPY">Second chart</a></nav></header>
+<div class="wrap">
+<h1>Factor Risk Model</h1>
+<p class="sub">Every US stock's moves split into the market, its sector and six styles: value, momentum, size, quality, low volatility and beta. Each session the model asks how much each style paid (long the stocks most exposed, short the least), which stock carries which style, how much of a stock's risk comes from styles rather than its own news, and which styles have become crowded. The S&amp;P 500 comes first everywhere, then the industry leaders.</p>
+<div id="fm-status">Reading the model…</div>
+<div id="fm-read"></div>
+<div id="fm-tiles"></div>
+
+<section id="s-ret" data-jh-sec="1">
+  <h2>What each factor paid <span>long minus short, compounded · each column has its own colour scale · click a column to sort</span></h2>
+  <div class="fm-bar"><label>Show</label><div class="fm-chips" id="fm-retset"></div></div>
+  <div class="fm-scroll" id="fm-ret"></div>
+  <p class="fm-note" id="fm-ret-note"></p>
+</section>
+
+<section id="s-cum" data-jh-sec="2">
+  <h2>Growth of $1 in each style <span>daily factor returns from the model, the market for scale</span></h2>
+  <div class="fm-bar"><label>Lines</label><div class="fm-chips" id="fm-cumf"></div><label style="margin-left:10px">Range</label><div class="fm-chips" id="fm-cumr"></div></div>
+  <svg class="fm-svg" id="fm-cum" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Growth of one dollar in each style"></svg>
+</section>
+
+<section id="s-crowd" data-jh-sec="3">
+  <h2>Factor crowding <span>0-100 · 70+ crowded, 58-70 getting crowded, under 30 uncrowded · line = the score each month</span></h2>
+  <div id="fm-crowd"></div>
+  <p class="fm-note" id="fm-crowd-note"></p>
+</section>
+
+<section id="s-sp" data-jh-sec="4">
+  <h2>The S&amp;P 500's factor tilt <span>standard deviations against the whole market · where its risk comes from</span></h2>
+  <div id="fm-sp"></div>
+  <div class="fm-bar"><label>Tilt over time</label><div class="fm-chips" id="fm-spf"></div></div>
+  <svg class="fm-svg short" id="fm-sptilt" viewBox="0 0 1000 190" preserveAspectRatio="none" role="img" aria-label="S&P 500 tilt each month"></svg>
+</section>
+
+<section id="s-long" data-jh-sec="5">
+  <h2>Each style since 1996 <span>Kenneth French's US factor library · growth, drawdown, the 12-month return every month</span></h2>
+  <div class="fm-bar"><label>Style</label><div class="fm-chips" id="fm-longf"></div><label style="margin-left:10px">View</label><div class="fm-chips" id="fm-longv"></div></div>
+  <svg class="fm-svg" id="fm-long" viewBox="0 0 1000 320" preserveAspectRatio="none" role="img" aria-label="Style long record"></svg>
+  <p class="fm-note" id="fm-long-note"></p>
+  <div class="fm-bar"><label>Years</label><div class="fm-chips" id="fm-yearsv"></div></div>
+  <div class="fm-scroll" id="fm-years"></div>
+</section>
+
+<section id="s-corr" data-jh-sec="6">
+  <h2>How the factors move together <span>correlation of daily factor returns, recent sessions weighted more</span></h2>
+  <div class="fm-scroll" id="fm-corr"></div>
+</section>
+
+<section id="s-stocks" data-jh-sec="7">
+  <h2>Every stock's exposures and risk <span>S&amp;P 500 first, then leaders, largest first · click a stock for what moved it</span></h2>
+  <div class="fm-bar"><input id="fm-search" type="search" placeholder="Ticker or name" aria-label="Find a stock"><label style="margin-left:10px">Show</label><div class="fm-chips" id="fm-set"></div></div>
+  <div id="fm-stock"></div>
+  <div class="fm-scroll" id="fm-stocks"></div>
+  <p class="fm-note" id="fm-stocks-note"></p>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Method and sources</h2>
+  <div id="fm-method"></div>
+</section>
+</div>
+<div id="fm-tip"></div>
+<script src="/jh-factor-model.js?v=20261217a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

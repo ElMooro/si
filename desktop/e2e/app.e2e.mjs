@@ -572,6 +572,23 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- factor risk model and hedge fund crowding (Khalid, Dec 17 "build all of them", items 1 + 6): menu entries open the pages drawn, market / S&P 500 first ----
+  for (const [href, js, shot, label] of [
+    ['/factor-model.html', "(function(){var A=window.jhFactorModel;if(!A||!A.state().loaded||!A.state().stocks)return '';var r=document.querySelector('#fm-ret tbody tr[data-f]');var s=document.querySelector('#fm-stocks tbody tr[data-t]');return JSON.stringify({first:r&&r.getAttribute('data-f'),styles:document.querySelectorAll('#fm-ret tr[data-f]').length,crowd:document.querySelectorAll('#fm-crowd svg').length,cum:document.querySelectorAll('#fm-cum path').length,spFirst:!!(s&&s.querySelector('.fm-badge')),years:document.querySelectorAll('#fm-years tbody tr').length})})()", '19p-factor-model', 'Factor risk model'],
+    ['/hf-crowding.html', "(function(){var A=window.jhHfCrowding;if(!A||!A.state().loaded||!A.state().history)return '';return JSON.stringify({longs:document.querySelectorAll('#hc-longs tbody tr').length,shorts:document.querySelectorAll('#hc-shorts tbody tr').length,sp:document.querySelectorAll('#hc-sp .hc-box').length,basket:document.querySelectorAll('#hc-basket path').length,funds:document.querySelectorAll('#hc-funds .hc-fund').length,years:document.querySelectorAll('#hc-years tbody tr').length})})()", '19q-hf-crowding', 'Hedge fund crowding']]) {
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check(label + ' is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    const ok = !!v && (href === '/factor-model.html' ? v.first === 'market' && v.styles >= 15 && v.crowd >= 4 && v.cum >= 2 && v.spFirst : v.longs >= 50 && v.shorts >= 20 && v.sp >= 3 && v.basket >= 2 && v.funds >= 20);
+    check(label + ' draws in the app with the market / S&P 500 first', ok, v || (st && st.title));
+    await sleep(2000);
+    await windowShot(shot);
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- earnings beats, misses and runs in a row (Khalid, Dec 16): heat map entry opens the season page with the section drawn, largest company first ----
   { const href = '/earnings-season.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
