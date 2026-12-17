@@ -17,6 +17,10 @@ STOP_KEYS = ("stop", "stop_price", "stopPrice", "stop_loss", "stopLoss", "sl", "
 ENTRY_KEYS = ("entry", "entry_price", "entryPrice", "price", "px", "last", "close")
 HORIZON_KEYS = ("horizon_days", "horizon", "hold_days", "holding_days", "days", "h")
 NAME_KEYS = ("name", "n", "title")
+# a picker that gives a range of outcomes instead of levels (the asset picker's 10th and 90th percentile of the next
+# 12 months): its own range becomes the stop and the target
+LOW_KEYS = ("p10", "lo", "low")
+HIGH_KEYS = ("p90", "hi", "high")
 
 
 LR_SCALE = 100000
@@ -73,7 +77,8 @@ def pick_rows(doc, source, limit=U.MAX_PICKS):
         seen.add(key)
         out.append({"s": s, "src": source, "list": path, "entry": ent, "target": tgt, "stop": stp,
                     "h": int(hz) if hz and 1 <= hz <= 1000 else None,
-                    "n": _first(d, NAME_KEYS, conv=lambda v: v if isinstance(v, str) else None)})
+                    "n": _first(d, NAME_KEYS, conv=lambda v: v if isinstance(v, str) else None),
+                    "lo": _first(d, LOW_KEYS), "hi": _first(d, HIGH_KEYS)})
         return True
 
     def walk(x, path, depth):
@@ -200,9 +205,18 @@ def build_symbol(sym, rows, spy_rows, rf_points, picks=None, paths=U.MC_PATHS, s
                       "test": t, "now": now})
     pk_out, shorts = [], set()
     for k, pk in enumerate(picks or []):
+        pk = dict(pk)
+        lo, hi = pk.get("lo"), pk.get("hi")
+        if not (pk.get("target") and pk.get("stop")) and isinstance(lo, (int, float)) and isinstance(hi, (int, float)) \
+                and -0.95 < lo < 0 < hi < 10:
+            pk["target"], pk["stop"] = px * (1.0 + hi), px * (1.0 + lo)
+            pk["h"] = pk.get("h") or B * 12
+            pk["range"] = True
         lp = level_plan(px, pk.get("target"), pk.get("stop"), pk.get("entry"))
         item = {"src": pk.get("src"), "list": pk.get("list"), "entry": pk.get("entry"), "target": pk.get("target"),
                 "stop": pk.get("stop"), "h": pk.get("h"), "lv": lp}
+        if pk.get("range"):
+            item["from_range"] = True
         if lp.get("ok"):
             H = int(pk.get("h") or B * U.HEAD_MONTHS)
             a, b = -lp["down"], lp["up"]

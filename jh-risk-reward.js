@@ -375,6 +375,106 @@
     });
   }
 
+  // ------------------------------------------------------------------ picks lists (this page and any page with [data-jh-rr-list])
+  var SRC_NAME = { 'asset-picker': 'Asset picker', 'opportunity-finder': 'Opportunity finder', 'portfolio-builder': 'Portfolio builder', 'sell-strategies': 'Sell strategies' };
+  function picksDoc(win) {
+    if (!cache.picks) cache.picks = getJson(win, 'data/risk-reward/picks.json');
+    return cache.picks;
+  }
+  // One row per pick: its levels, reward to risk, the odds of target before stop and its expected value (Monte Carlo,
+  // volatility now), and how the same distances did since 1996. Best reward to risk first; picks without levels last.
+  function picksTable(pk, src, limit) {
+    var items = [];
+    (pk.symbols || []).forEach(function (s) { (s.picks || []).forEach(function (p) { if (!src || p.src === src) items.push({ s: s, p: p }); }); });
+    if (!items.length) return '<p class="ps-note">No picks from ' + esc(SRC_NAME[src] || src || 'the pickers') + ' in today\'s risk versus reward file yet.</p>';
+    var spx = items.filter(function (it) { return it.s.s === 'SPY'; });
+    items = spx.concat(items.filter(function (it) { return it.s.s !== 'SPY'; }).sort(function (a, b) {
+      var x = a.p.lv && a.p.lv.ok ? a.p.lv.rr : -1, y = b.p.lv && b.p.lv.ok ? b.p.lv.rr : -1; return y - x;
+    }));
+    var h = '<table class="ps-t rr-picks"><thead><tr><th class="l">Pick</th>' + (src ? '' : '<th class="l">From</th>') + '<th>Price</th><th>Stop</th><th>Target</th><th>Reward : risk</th>' +
+      '<th title="odds the target comes before the stop at the pick\'s horizon, Monte Carlo of its own real months scaled to volatility now">Target 1st</th><th>Stop 1st</th><th title="average result of the plan across the paths">EV</th>' +
+      '<th title="the same distances tried every week since 1996, levels from the price at each entry">Won since 96</th><th>EV in R</th><th class="l">Read</th></tr></thead><tbody>';
+    items.slice(0, limit || 400).forEach(function (it) {
+      var p = it.p, lv = p.lv || {}, t = p.test || {}, o = p.odds || {}, v = verdict(lv.rr, o.target, o.stop, o.ev);
+      var q = '/risk-reward.html#t=' + encodeURIComponent(it.s.s) + (lv.ok ? '&tg=' + (+p.target).toPrecision(6) + '&st=' + (+p.stop).toPrecision(6) + (p.h ? '&h=' + p.h : '') : '');
+      h += '<tr data-s="' + esc(it.s.s) + '"><td class="l"><a class="ps-name" href="' + q + '">' + esc(it.s.n || it.s.s) + '</a> <span class="ps-sym">' + esc(it.s.s) + '</span></td>' +
+        (src ? '' : '<td class="l">' + esc(SRC_NAME[p.src] || p.src) + '</td>') + '<td>' + price(it.s.px) + '</td>';
+      if (!lv.ok) { h += '<td colspan="8" class="l ps-dim">' + esc(lv.why || 'no stop or target given: the standard plan is on its page') + '</td><td class="l"></td></tr>'; return; }
+      h += '<td class="ps-bad">' + price(p.stop) + '</td><td class="ps-good">' + price(p.target) + '</td><td><b>' + f2(lv.rr, 1) + ':1</b>' + (lv.side === 'short' ? ' <span class="ps-chip">sell</span>' : '') + (p.from_range ? ' <span class="ps-chip" title="from the picker\'s 10% and 90% range for the next 12 months">range</span>' : '') + '</td>' +
+        '<td>' + pct(o.target) + '</td><td>' + pct(o.stop) + '</td><td class="' + cls(o.ev) + '">' + spct(o.ev) + '</td><td>' + (t.n ? pct(t.win) : '—') + '</td><td class="' + cls(t.ev_r) + '">' + sr(t.ev_r) + '</td><td class="l ' + v.c + '">' + esc(v.t) + '</td></tr>';
+    });
+    return '<div class="ps-scroll">' + h + '</tbody></table></div><p class="ps-fine">Odds and ranges are history\'s, built from each one\'s own months since 1996; not a forecast. As of ' + esc(pk.as_of || '') + '.</p>';
+  }
+  function attachLists(rootEl) {
+    var doc = rootEl.ownerDocument || rootEl, win = doc.defaultView || root;
+    var els = rootEl.querySelectorAll('[data-jh-rr-list]:not([data-rr-done])');
+    if (!els.length) return;
+    style(doc);
+    Array.prototype.forEach.call(els, function (el) {
+      el.setAttribute('data-rr-done', '1');
+      el.innerHTML = '<p class="ps-note">Reading risk versus reward…</p>';
+      picksDoc(win).then(function (pk) { el.innerHTML = picksTable(pk, el.getAttribute('data-jh-rr-list') || null, +el.getAttribute('data-limit') || 60); })
+        .catch(function () { el.innerHTML = '<p class="ps-note">The risk versus reward file is not ready yet.</p>'; });
+    });
+  }
+
+  // Holdings: the standard plan for each (stop one 3-month volatility move down, target two up, so 2 to 1) with its
+  // odds, record since 1996 and its return for the risk, from the daily board. S&P 500 first, then as listed.
+  function holdingsTable(b, syms) {
+    var seen = {}, list = [];
+    syms.map(norm).forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; list.push(x); } });
+    if (!list.length) return '<p class="ps-note">No holdings to read.</p>';
+    list = ['SPY'].concat(list.filter(function (x) { return x !== 'SPY'; }));
+    var h = '<table class="ps-t rr-hold"><thead><tr><th class="l">Holding</th><th title="standard plan: one 3-month volatility move down">Stop</th><th title="two moves up: 2 to 1 reward to risk">Target</th>' +
+      '<th title="odds the target comes before the stop within 3 months, volatility now">Target 1st</th><th>Stop 1st</th><th>Plan EV</th><th title="the same plan entered every week since 1996">Won since 96</th>' +
+      '<th title="5% and 95% of 3-month paths">3m range</th><th>Sharpe 1y</th><th title="Sharpe now minus a year ago">Chg on yr</th><th>Sortino 3y</th><th>Calmar 5y</th><th title="share of the S&P 500\'s up / down months taken, 5 years">Capture up / down</th><th class="l">Read</th></tr></thead><tbody>';
+    list.forEach(function (x, i) {
+      var r = b.by[x], link = '/risk-reward.html#t=' + encodeURIComponent(x);
+      if (!r) { h += '<tr data-s="' + esc(x) + '"><td class="l"><a class="ps-name" href="' + link + '">' + esc(x) + '</a></td><td colspan="13" class="l ps-dim">not on the daily list: open it to work it out from its own history</td></tr>'; return; }
+      var c = ok(r.sh1) && ok(r.sh1p) ? r.sh1 - r.sh1p : null, v = verdict(2, r.mtg, r.mst, r.mev);
+      h += '<tr data-s="' + esc(x) + '"' + (i === 0 ? ' class="ps-pin"' : '') + '><td class="l"><a class="ps-name" href="' + link + '">' + esc(r.n || x) + '</a> <span class="ps-sym">' + esc(x) + '</span></td>' +
+        '<td class="ps-bad">' + spct(r.pdn, 0) + '</td><td class="ps-good">' + spct(r.pup, 0) + '</td><td>' + pct(r.mtg) + '</td><td>' + pct(r.mst) + '</td><td class="' + cls(r.mev) + '">' + spct(r.mev) + '</td>' +
+        '<td>' + pct(r.pw) + '</td><td>' + (r.m3 ? spct(r.m3[0], 0) + ' / ' + spct(r.m3[2], 0) : '—') + '</td><td>' + f2(r.sh1) + '</td><td class="' + cls(c) + '">' + (ok(c) ? (c > 0 ? '+' : '') + c.toFixed(2) : '—') + '</td>' +
+        '<td>' + f2(r.so3) + '</td><td>' + f2(r.ca5) + '</td><td>' + pct(r.up5) + ' / ' + pct(r.dn5) + '</td><td class="l ' + v.c + '">' + esc(v.t) + '</td></tr>';
+    });
+    return '<div class="ps-scroll">' + h + '</tbody></table></div><p class="ps-fine">Standard plan for every holding: stop one 3-month volatility move below today\'s close, target two moves above (2 to 1). Odds from thousands of paths of each one\'s own months since 1996; as of ' + esc(b.as_of) + '. Open a name to try your own levels.</p>';
+  }
+  function holdingSyms(doc, spec) {
+    if (spec.charAt(0) === '#') {   // a holdings box: the first word of each line, as the portfolio risk engine reads it
+      var el = doc.querySelector(spec);
+      return String(el && el.value || '').split(/[\n,;]+/).map(function (l) { return (l.trim().split(/\s+/)[0] || '').replace(/^[A-Z]+:/i, ''); })
+        .filter(function (t) { return /^[A-Za-z][A-Za-z0-9.\-^=]{0,14}$/.test(t); });
+    }
+    return spec.split(/[\s,]+/).filter(Boolean);
+  }
+  function attachHoldings(rootEl) {
+    var doc = rootEl.ownerDocument || rootEl, win = doc.defaultView || root;
+    var els = rootEl.querySelectorAll('[data-jh-rr-holdings]:not([data-rr-done])');
+    if (!els.length) return;
+    style(doc);
+    Array.prototype.forEach.call(els, function (el) {
+      el.setAttribute('data-rr-done', '1');
+      var spec = el.getAttribute('data-jh-rr-holdings') || '';
+      function draw() {
+        board(win).then(function (b) {
+          if (spec.charAt(0) === '#' || spec.indexOf(',') >= 0 || /^[A-Z]/.test(spec)) { el.innerHTML = holdingsTable(b, holdingSyms(doc, spec)); return; }
+          return picksDoc(win).then(function (pk) {   // a picker's name: its symbols
+            var syms = [];
+            (pk.symbols || []).forEach(function (s) { if ((s.picks || []).some(function (p) { return p.src === spec; })) syms.push(s.s); });
+            el.innerHTML = syms.length ? holdingsTable(b, syms) : '<p class="ps-note">No holdings from ' + esc(SRC_NAME[spec] || spec) + ' in today\'s risk versus reward file yet.</p>';
+          });
+        }).catch(function () { el.innerHTML = '<p class="ps-note">The risk versus reward file is not ready yet.</p>'; });
+      }
+      el.innerHTML = '<p class="ps-note">Reading risk versus reward…</p>';
+      draw();
+      if (spec.charAt(0) === '#') {
+        var box = doc.querySelector(spec), t = null;
+        if (box) box.addEventListener('input', function () { win.clearTimeout(t); t = win.setTimeout(draw, 900); });
+        Array.prototype.forEach.call(doc.querySelectorAll(el.getAttribute('data-redraw-on') || '#re-run,#re-presets'), function (b) { b.addEventListener('click', function () { win.setTimeout(draw, 300); }); });
+      }
+    });
+  }
+
   // ------------------------------------------------------------------ charts
   function lineChart(series, xs, o) {
     o = o || {};
@@ -544,37 +644,9 @@
           '<p class="ps-fine">Read: ' + esc((B.picks_found || []).map(function (f) { return f.name + ' (' + f.rows + ')'; }).join(', ') || 'none found') + '</p>';
         return;
       }
-      getJson(win, 'data/risk-reward/picks.json').then(function (pk) {
-        var h = '<table class="ps-t"><thead><tr><th class="l">Pick</th><th class="l">From</th><th>Price</th><th>Stop</th><th>Target</th><th>Reward : risk</th><th>Target 1st</th><th>Stop 1st</th><th>EV</th><th>Won since 96</th><th>EV in R</th><th class="l">Reads</th></tr></thead><tbody>';
-        var items = [];
-        pk.symbols.forEach(function (s) { (s.picks || []).forEach(function (p, i) { items.push({ s: s, p: p, i: i }); }); });
-        items.sort(function (a, b) { return (b.p.lv && b.p.lv.rr || -1) - (a.p.lv && a.p.lv.rr || -1); });
-        items.forEach(function (it) {
-          var p = it.p, lv = p.lv || {}, t = p.test || {};
-          detailOdds(it.s.s, it.i, function (o) {
-            var cellEl = doc.querySelector('[data-pk="' + it.s.s + '|' + it.i + '"]');
-            if (!cellEl || !o) return;
-            var v = verdict(lv.rr, o.target, o.stop, o.ev);
-            cellEl.innerHTML = '<td>' + pct(o.target) + '</td><td>' + pct(o.stop) + '</td><td class="' + cls(o.ev) + '">' + spct(o.ev) + '</td><td>' + (t.n ? pct(t.win) : '—') + '</td><td>' + sr(t.ev_r) + '</td><td class="l ' + v.c + '">' + esc(v.t) + '</td>';
-          });
-          h += '<tr><td class="l"><button type="button" class="ps-name" data-open="' + esc(it.s.s) + '">' + esc(it.s.n || it.s.s) + '</button><span class="ps-sym">' + esc(it.s.s) + '</span></td><td class="l">' + esc(p.src) + '</td><td>' + price(it.s.px) + '</td><td>' + price(p.stop) + '</td><td>' + price(p.target) + '</td><td><b>' + (lv.ok ? f2(lv.rr, 1) + ':1' : esc(lv.why || '—')) + '</b></td>' +
-            '<td colspan="6" class="l" data-pk="' + esc(it.s.s + '|' + it.i) + '"><span class="ps-dim">…</span></td></tr>';
-        });
-        $('rr-picks').innerHTML = '<div class="ps-scroll">' + h + '</tbody></table></div>';
-        // replace the placeholder cell with the six cells once the odds arrive
-        Array.prototype.forEach.call(doc.querySelectorAll('[data-pk]'), function (td) {
-          var obs = new win.MutationObserver(function () { if (td.firstElementChild && td.firstElementChild.tagName === 'TD') { var tr = td.parentNode; tr.insertAdjacentHTML('beforeend', td.innerHTML); tr.removeChild(td); obs.disconnect(); } });
-          obs.observe(td, { childList: true });
-        });
-      }).catch(function () { $('rr-picks').innerHTML = '<p class="ps-note">Picks file not read.</p>'; });
+      picksDoc(win).then(function (pk) { $('rr-picks').innerHTML = picksTable(pk, null, 200); })
+        .catch(function () { $('rr-picks').innerHTML = '<p class="ps-note">Picks file not read.</p>'; });
     }
-    function detailOdds(sym, i, cb) {
-      detail(win, sym).then(function (d) {
-        var m = d && d.mc && (d.mc.now || d.mc.hist);
-        cb(m && m.plans && m.plans['pick' + i]);
-      });
-    }
-
     // one symbol in full
     function open(sym, o, quiet) {
       sym = norm(sym);
@@ -728,6 +800,11 @@
     }
 
     bind();
+    win.addEventListener('hashchange', function () {
+      var hs = fromHash();
+      if (hs.t && norm(hs.t) !== S.sel) open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null });
+      else if (hs.t && hs.tg) open(hs.t, { target: +hs.tg || null, stop: +hs.st || null, horizon: +hs.h || null });
+    });
     board(win).then(function (b) {
       B = b;
       var c = b.coverage || {};
@@ -740,11 +817,11 @@
   }
 
   var api = { VERSION: VERSION, mulberry32: mulberry32, fnv1a: fnv1a, pctl: pctl, blocks: blocks, mc: mc, planTest: planTest,
-    levelPlan: levelPlan, custom: custom, read: read, meter: meter, attach: attach, mount: mount, meterHtml: meterHtml, compactHtml: compactHtml };
+    levelPlan: levelPlan, custom: custom, read: read, meter: meter, attach: attach, attachLists: attachLists, picksTable: picksTable, holdingsTable: holdingsTable, holdingSyms: holdingSyms, attachHoldings: attachHoldings, mount: mount, meterHtml: meterHtml, compactHtml: compactHtml };
   root.JHRiskReward = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root.document && root.document.addEventListener) {
-    var go = function () { if (root.document.querySelector('[data-jh-rr]')) attach(root.document); };
+    var go = function () { if (root.document.querySelector('[data-jh-rr]')) attach(root.document); if (root.document.querySelector('[data-jh-rr-list]')) attachLists(root.document); if (root.document.querySelector('[data-jh-rr-holdings]')) attachHoldings(root.document); };
     if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', go); else go();
   }
 })(typeof window !== 'undefined' ? window : this);

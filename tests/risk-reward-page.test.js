@@ -81,3 +81,31 @@ test('page: S&P 500 first, picks and leaders, the meter is on the chart helpers 
   const js = fs.readFileSync(path.join(__dirname, '..', 'jh-risk-reward.js'), 'utf8');
   assert.match(js, /if \(spx\) h \+= rowHtml\(spx, true\)/);   // S&P 500 pinned on top of the board
 });
+
+test('picks list: S&P 500 first, best reward to risk next, sells and ranges marked, other sources left out', () => {
+  const pk = { as_of: '2026-12-16', symbols: [
+    { s: 'AAA', n: 'Aaa', px: 10, picks: [{ src: 'opportunity-finder', target: 12, stop: 9, h: 63, lv: R.levelPlan(10, 12, 9), odds: { target: 0.4, stop: 0.3, ev: 0.01 }, test: { n: 300, win: 0.5, ev_r: 0.1 } }] },
+    { s: 'BBB', n: 'Bbb', px: 10, picks: [{ src: 'opportunity-finder', target: 14, stop: 9, h: 63, lv: R.levelPlan(10, 14, 9), odds: { target: 0.3, stop: 0.5, ev: -0.01 } }] },
+    { s: 'CCC', n: 'Ccc', px: 10, picks: [{ src: 'asset-picker', target: 7, stop: 11, lv: R.levelPlan(10, 7, 11), from_range: true }] },
+    { s: 'SPY', n: 'S&P 500', px: 600, picks: [{ src: 'opportunity-finder', lv: R.levelPlan(600, null, null) }] }] };
+  const all = R.picksTable(pk, null, 50);
+  const order = [...all.matchAll(/<tr data-s="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(order, ['SPY', 'BBB', 'CCC', 'AAA']);
+  assert.match(all, /sell<\/span>/); assert.match(all, /range<\/span>/);
+  const of = R.picksTable(pk, 'opportunity-finder', 50);
+  assert.ok(of.indexOf('CCC') < 0 && of.indexOf('BBB') > 0);
+  assert.match(of, /#t=BBB&tg=14\.0000&st=9\.00000&h=63/);
+  assert.match(R.picksTable(pk, 'portfolio-builder'), /No picks from Portfolio builder/);
+});
+
+test('holdings: S&P 500 first, each holding once, a name off the list still gets a line', () => {
+  const b = { as_of: '2026-12-16', by: { SPY: { s: 'SPY', n: 'S&P 500', pdn: -0.08, pup: 0.16, mtg: 0.35, mst: 0.4, mev: 0.004, pw: 0.55, m3: [-0.12, 0.02, 0.13], sh1: 0.6, sh1p: 1.1 },
+    NVDA: { s: 'NVDA', n: 'Nvidia', pdn: -0.2, pup: 0.4, mtg: 0.33, mst: 0.42, mev: 0.01 } } };
+  const h = R.holdingsTable(b, ['nvda', 'NVDA', 'ZZZZ']);
+  const order = [...h.matchAll(/<tr data-s="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(order, ['SPY', 'NVDA', 'ZZZZ']);
+  assert.match(h, /-0\.50/);                  // Sharpe change on a year
+  assert.match(h, /not on the daily list/);
+  const fakeDoc = { querySelector: () => ({ value: 'AAPL 25000\nNASDAQ:MSFT $25k\nbrk.b 10%\n???\nBTC 0.05m' }) };
+  assert.deepEqual(R.holdingSyms(fakeDoc, '#re-input'), ['AAPL', 'MSFT', 'brk.b', 'BTC']);
+});

@@ -37,8 +37,8 @@ CAL_KEY = ["SPY", "QQQ", "IWM", "TLT", "GLD", "HYG", "EEM", "BTCUSD"]
 # pick_rows) so a picker can add fields without breaking the meter. A missing file is skipped quietly; the first file
 # found for a source is the one used (later keys are fallbacks).
 PICK_SOURCES = [
-    {"id": "asset-picker", "name": "Asset picker", "keys": ["data/asset-picker.json", "data/asset-picker/ideas.json",
-                                                             "data/asset-picker/picks.json"]},
+    {"id": "asset-picker", "name": "Asset picker", "keys": ["data/asset-picker/ideas.json", "data/asset-picker.json"],
+     "lists": ["ideas"]},   # ideas is its one list across every class; the same names repeat in its other lists
     {"id": "opportunity-finder", "name": "Opportunity finder",
      "keys": ["data/opportunity-finder/signals.json", "data/opportunity-finder.json"]},
     {"id": "portfolio-builder", "name": "Portfolio builder", "keys": ["data/portfolio-builder.json"]},

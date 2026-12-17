@@ -184,6 +184,18 @@ def test_page_parity_file_matches_the_engine():
     check("page parity: plan test unchanged", got["plan_test"] == want["plan_test"])
 
 
+def test_range_pick_becomes_levels():
+    d = days("1995-01-02", 8200)
+    spy = list(zip(d, walk(len(d), 12)))
+    stock = list(zip(d, walk(len(d), 11, drift=0.0004, vol=0.02)))
+    rf = [[x, 3.0] for x in d[::5]]
+    d0 = B.pick_rows({"ideas": [{"sym": "TEST", "name": "Test", "p10": -0.2, "p90": 0.4, "exp_12m": 0.1}]}, "asset-picker")
+    check("a picker's 10%/90% range is read", d0 and d0[0]["lo"] == -0.2 and d0[0]["hi"] == 0.4)
+    det, row = B.build_symbol("TEST", stock, spy, rf, picks=d0, paths=300)
+    p = det["picks"][0]
+    check("the range becomes a 2 to 1 plan over a year", p.get("from_range") and abs(p["lv"]["rr"] - 2) < 1e-9 and p["h"] >= 250)
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

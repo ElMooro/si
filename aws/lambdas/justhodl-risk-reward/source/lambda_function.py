@@ -259,6 +259,9 @@ def read_picks(client):
             if doc is None:
                 continue
             rows = RB.pick_rows(doc, src["id"])
+            keep = [r for r in rows if r.get("list") in (src.get("lists") or ())]
+            if keep:
+                rows = keep
             hz = doc.get("horizon_days") if isinstance(doc, dict) else None
             if isinstance(hz, (int, float)) and 1 <= hz <= 1000:
                 for r in rows:
@@ -378,7 +381,9 @@ def run(event=None, context=None):
                     "key": sym in U.KEY, "src": sorted({p["src"] for p in pk}) or None})
         rows_out.append(row)
         if pk:
-            details[sym] = {"s": sym, "n": name, "px": det["px"], "d": det["as_of"], "picks": det["picks"],
+            mcp = ((det.get("mc") or {}).get("now") or (det.get("mc") or {}).get("hist") or {}).get("plans") or {}
+            pk_odds = [dict(p, odds=mcp.get("pick%d" % i)) for i, p in enumerate(det["picks"])]
+            details[sym] = {"s": sym, "n": name, "px": det["px"], "d": det["as_of"], "picks": pk_odds,
                             "pw": row.get("pw"), "p_up3": row.get("p_up3"), "omega3": row.get("omega3")}
         if not event.get("dry"):
             pending.append(writes.submit(put_json, client, SYM % qsym(sym), M.rnd(det), True, 3600))
