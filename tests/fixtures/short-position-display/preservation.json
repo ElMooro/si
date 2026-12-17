@@ -5,7 +5,7 @@
       "predecessor": "tests/fixtures/short-position-display/alpha-scoreboard.html.txt",
       "bytes": 38926,
       "previous_sha256": "641d3628b1762eb1c92084d715838451b1031c886bf92114d5b5d0005784dc6a",
-      "candidate_sha256": "d4ef5915a39499f4f079a0eff180826f6497f1fdbe7f54dec30f2e15b75cf39c",
+      "candidate_sha256": "ccd8fb3b29a929dcf9faae40593650c14eb22489d7d9df5b523f68eb41b873e4",
       "edits": [
         [
           "</head>",
@@ -21,11 +21,35 @@
         ],
         [
           "function drawer(sym){",
-          "function renderPERange(v){\n  const numeric=x=>typeof x==='number'&&Number.isFinite(x);\n  const low=v&&v.pe_low,high=v&&v.pe_high,position=v&&v.pe_pctile;\n  const open='<span class=\"pe-range-context\" style=\"max-width:100%;overflow-wrap:anywhere;white-space:normal\" title=\"Position within the reported positive annual P/E min-max range (0-100%, clamped), not a percentile.\">';\n  const close='<small style=\"display:block;font-size:inherit\">Reported annual range; window and comparability unverified.</small></span>';\n  if(!numeric(low)||!numeric(high)||low<=0||high<low)return open+'P/E range unavailable'+close;\n  const value=high>low&&numeric(position)&&position>=0&&position<=100?position+'%':'unavailable';\n  return open+'P/E range <b>'+low+'\u2013'+high+'\u00d7</b> \u00b7 position <b>'+value+'</b>'+close;\n}\nfunction drawer(sym){"
+          "function renderPERange(v){\n  const numeric=x=>typeof x==='number'&&Number.isFinite(x);\n  const low=v&&v.pe_low,high=v&&v.pe_high,position=v&&v.pe_pctile;\n  const open='<span class=\"pe-range-context\" style=\"max-width:100%;overflow-wrap:anywhere;white-space:normal\" title=\"Position within the reported positive annual P/E min-max range (0-100%, clamped), not a percentile.\">';\n  const close='<small style=\"display:block;font-size:inherit\">Reported annual range; window and comparability unverified.</small></span>';\n  if(!numeric(low)||!numeric(high)||low<=0||high<low)return open+'P/E range unavailable'+close;\n  const value=high>low&&numeric(position)&&position>=0&&position<=100?position+'%':'unavailable';\n  return open+'P/E range <b>'+low+'–'+high+'×</b> · position <b>'+value+'</b>'+close;\n}\nfunction drawer(sym){"
         ],
         [
           "    (v.pe_low!=null&&v.pe_high!=null?'<span class=\"'+(v.pe_pctile!=null?(v.pe_pctile<40?'good':v.pe_pctile>80?'bad':''):'')+'\">own range <b>'+v.pe_low+'\\u2013'+v.pe_high+'</b> <i>'+(v.pe_pctile!=null?v.pe_pctile+'th pctile':'')+'</i></span>':'')+",
           "    renderPERange(v)+"
+        ],
+        [
+          "  theme_tiers: 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/theme-tiers.json',\n  asymmetric:  'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/asymmetric-scorer.json',\n  eps_velocity:'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/eps-revision-velocity.json',\n",
+          "  theme_tiers: 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/theme-tiers.json',\n  // asymmetric-scorer.json stopped in Aug 2026 (engine deleted); sector and market value now come from live docs\n  order:       'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/stock-order.json',\n  mmap:        'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/market-map.json',\n  eps_velocity:'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/eps-revision-velocity.json',\n"
+        ],
+        [
+          "  // Asymmetric setups\n  const asymMap = new Map();\n",
+          "  // Asymmetric setups\n  // Sector + market value: S&P 500 map tiles (live), then the leaders engine's market values\n  const asymMap = new Map();\n"
+        ],
+        [
+          "  const asymMap = new Map();\n  (DATA.asymmetric?.top_setups || []).forEach(r =>\n    asymMap.set(r.symbol, r));\n\n",
+          "  const asymMap = new Map();\n  (DATA.mmap?.tiles || []).forEach(t =>\n    t && t.t && asymMap.set(t.t, { sector: t.s, marketCap: t.mc }));\n  const caps = DATA.order?.caps_musd || {};\n  Object.keys(caps).forEach(sym => {\n    if (!asymMap.has(sym) && Number(caps[sym]) > 0) asymMap.set(sym, { marketCap: Number(caps[sym]) * 1e6 });\n  });\n\n"
+        ],
+        [
+          "      // Asymmetric\n      asym_score: c.scores?.nobrainers || asym?.score,\n      asym_sector: asym?.sector,\n",
+          "      // Asymmetric\n      asym_score: c.scores?.nobrainers,\n      asym_sector: asym?.sector,\n"
+        ],
+        [
+          "      // Sector (best guess)\n      sector: asym?.sector || smart?.sector || theme?.sector || '—',\n      // Composite name (any source)\n",
+          "      // Sector (best guess)\n      sector: asym?.sector || smart?.sector || theme?.sector || c.details?.deep_value?.sector || '—',\n      // Composite name (any source)\n"
+        ],
+        [
+          "      // Composite name (any source)\n      name: asym?.name || theme?.name || smart?.name || eps?.company || value?.company,\n    };\n",
+          "      // Composite name (any source)\n      name: theme?.name || smart?.name || eps?.company || value?.company || Object.values(c.details || {}).map(d => d && d.company).find(Boolean),\n    };\n"
         ]
       ]
     },
@@ -57,7 +81,7 @@
         ],
         [
           "function deepDrawer(tk){",
-          "function renderPERange(v){\n  const numeric=x=>typeof x==='number'&&Number.isFinite(x);\n  const low=v&&v.pe_low,high=v&&v.pe_high,position=v&&v.pe_pctile;\n  const open='<span class=\"pe-range-context\" style=\"max-width:100%;overflow-wrap:anywhere;white-space:normal\" title=\"Position within the reported positive annual P/E min-max range (0-100%, clamped), not a percentile.\">';\n  const close='<small style=\"display:block;font-size:inherit\">Reported annual range; window and comparability unverified.</small></span>';\n  if(!numeric(low)||!numeric(high)||low<=0||high<low)return open+'P/E range unavailable'+close;\n  const value=high>low&&numeric(position)&&position>=0&&position<=100?position+'%':'unavailable';\n  return open+'P/E range <b>'+low+'\u2013'+high+'\u00d7</b> \u00b7 position <b>'+value+'</b>'+close;\n}\nfunction deepDrawer(tk){"
+          "function renderPERange(v){\n  const numeric=x=>typeof x==='number'&&Number.isFinite(x);\n  const low=v&&v.pe_low,high=v&&v.pe_high,position=v&&v.pe_pctile;\n  const open='<span class=\"pe-range-context\" style=\"max-width:100%;overflow-wrap:anywhere;white-space:normal\" title=\"Position within the reported positive annual P/E min-max range (0-100%, clamped), not a percentile.\">';\n  const close='<small style=\"display:block;font-size:inherit\">Reported annual range; window and comparability unverified.</small></span>';\n  if(!numeric(low)||!numeric(high)||low<=0||high<low)return open+'P/E range unavailable'+close;\n  const value=high>low&&numeric(position)&&position>=0&&position<=100?position+'%':'unavailable';\n  return open+'P/E range <b>'+low+'–'+high+'×</b> · position <b>'+value+'</b>'+close;\n}\nfunction deepDrawer(tk){"
         ],
         [
           "  if(v.pe_pctile!=null)qb.push('<span class=\"'+(v.pe_pctile<40?'g':v.pe_pctile>80?'b':'')+'\">P/E own range <b>'+v.pe_pctile+'th</b> <i>pctile</i></span>');",
