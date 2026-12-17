@@ -148,9 +148,10 @@ function vNews(){
   const n=D.news;if(!n)return "<div class='note'>Finviz news did not load.</div>";
   let items=(n.news||[]).map(x=>Object.assign({kind:"News"},x)).concat((n.blogs||[]).map(x=>Object.assign({kind:"Blog"},x)));
   items.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  {const seen=new Set();items=items.filter(x=>{const k=(x.url||"")+"|"+(x.title||"");if(seen.has(k))return false;seen.add(k);return true;});}
   const top=(n.top_tickers||[]).slice(0,14).map(x=>x.ticker);
   if(st.nt)items=items.filter(x=>String(x.ticker||"").split(",").includes(st.nt));
-  let h=chips("nt",[""].concat(top),st.nt,v=>v||"All");
+  let h=chips("nt",[""].concat(top),st.nt,v=>v?v.replace(/,/g,", "):"All");
   h+="<div class='card'>"+tbl(items,[{h:"Time (CT)",k:"date",l:1,f:ct},{h:"Ticker",k:"ticker",l:1,f:v=>"<b>"+esc(String(v||"").replace(/,/g,", "))+"</b>"},{h:"Headline",k:"title",l:1,f:(v,r)=>/^https:\/\//.test(r.url||"")?"<a href='"+esc(r.url)+"' target='_blank' rel='noopener noreferrer'>"+esc(v)+"</a>":esc(v)},{h:"Source",k:"source",l:1}],{max:200})+"</div>";
   h+="<div class='note'>Finviz stamps New York time; shown here in Chicago time. Headlines, newest first. More on the <a href='/news.html'>news</a> desk.</div>";
   return h;
