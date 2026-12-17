@@ -50,6 +50,13 @@ def test_supplement_adds_newer_and_replaces_empty_rows():
     assert [r['cusip'] for r in rows] == ['C', 'A', 'B']
 
 
+def test_announcement_without_results_is_dropped_when_treasurydirect_never_auctioned_it():
+    raw = [fd('2026-10-20', 'GONE', btc='null') | {'total_accepted': 'null'}, fd('2026-10-15', 'B')]
+    rows, info = T.supplement(raw, '2026-12-17', fetch=lambda days: [td('2026-12-16', 'C')])
+    assert [r['cusip'] for r in rows] == ['C', 'B']
+    assert info['dropped'] == [{'auction_date': '2026-10-20', 'cusip': 'GONE', 'security_term': '13-Week'}]
+
+
 def test_fresh_fiscaldata_needs_nothing_and_failure_keeps_rows():
     raw = [fd('2026-12-15', 'A')]
     rows, info = T.supplement(raw, '2026-12-17', fetch=lambda d: 1 / 0)

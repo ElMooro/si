@@ -4,8 +4,11 @@ FiscalData returned no auction after 2026-10-22 (and its last rows carry no resu
 TreasuryDirect's TA_WS securities/auctioned feed keeps publishing same-day results under the field
 names it adopted in late 2026. When the newest fiscaldata auction with a bid-to-cover is more than
 STALE_DAYS old, completed TreasuryDirect auctions after it are mapped to fiscaldata's field names and
-added; a fiscaldata row for the same date and CUSIP that has no results is replaced. Added rows are
-counted in the output and are not part of the captured fiscaldata originals.
+added; a fiscaldata row for the same date and CUSIP that has no results is replaced. A fiscaldata row
+after its last result that has no results and no TreasuryDirect match (an announcement TreasuryDirect
+never reports as auctioned) is dropped, so one blank amount does not withhold the supply comparison.
+Added, replaced and dropped rows are counted in the output; added rows are not part of the captured
+fiscaldata originals.
 """
 import json
 import urllib.request
@@ -124,7 +127,7 @@ def supplement(raw, end_date, fetch=None):
     end = date.fromisoformat(end_date)
     gap = (end - date.fromisoformat(newest)).days if newest else MAX_DAYS
     info = {"source": "treasurydirect.gov TA_WS securities/auctioned", "fiscaldata_newest_result": newest,
-            "gap_days": gap, "status": "not_needed", "added": 0, "replaced": 0, "newest_added": None}
+            "gap_days": gap, "status": "not_needed", "added": 0, "replaced": 0, "dropped": [], "newest_added": None}
     if not raw:  # an empty fiscaldata window keeps the detector's own no-data path
         info["status"] = "no_fiscaldata_rows"
         return raw, info
@@ -154,6 +157,15 @@ def supplement(raw, end_date, fetch=None):
         out.append(rec)
         info["added"] += 1
         info["newest_added"] = max(info["newest_added"] or "", rec["auction_date"])
+    kept = []
+    for r in out:
+        day = r.get("auction_date") if isinstance(r, dict) else None
+        if (isinstance(day, str) and newest and day > newest and (day, r.get("cusip")) not in seen
+                and _num(r.get("bid_to_cover_ratio")) is None and _num(r.get("total_accepted")) is None):
+            info["dropped"].append({"auction_date": day, "cusip": r.get("cusip"), "security_term": r.get("security_term")})
+            continue
+        kept.append(r)
+    out = kept
     out.sort(key=lambda r: (str(r.get("auction_date") or ""), str(r.get("cusip") or "")), reverse=True)
-    info["status"] = "supplemented" if info["added"] or info["replaced"] else "nothing_new"
+    info["status"] = "supplemented" if info["added"] or info["replaced"] or info["dropped"] else "nothing_new"
     return out, info
