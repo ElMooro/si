@@ -44,7 +44,7 @@ import pk_signals as S
 import pk_universe as U
 
 ENGINE = "justhodl-asset-picker"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-picker.json"
 RECORD = "data/asset-picker/record.json"
@@ -568,7 +568,8 @@ def run(event=None):
     log.append("funds: %d of %d pass the scorecard's size and history bar" % (len(fund_list), len(funds)))
 
     # ---- fill and refresh the private banks (current members first, then funds, then former members)
-    order = sorted(current) + [t for t in fund_list if t not in current] + [t for t in every if t not in current]
+    order = list(dict.fromkeys(sorted(current) + [t for t in fund_list if t not in current]
+                               + [t for t in every if t not in current]))   # a fund ticker can also be a former member's
     fund_set = set(fund_list)
     stats = {"pm": {}, "mc": {}, "fs": {}, "id": 0}
     banks = {}

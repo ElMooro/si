@@ -20,7 +20,7 @@ def main():
     a = ap.parse_args()
     lam = boto3.client("lambda", region_name="us-east-1",
                        config=Config(read_timeout=960, connect_timeout=20, retries={"max_attempts": 0}))
-    t0, errs = time.time(), 0
+    t0, errs, seen, same = time.time(), 0, None, 0
     for i in range(200):
         if time.time() - t0 > a.max_minutes * 60 - 16 * 60:
             print("time is up after %d rounds; run again to continue" % i)
@@ -42,6 +42,11 @@ def main():
         print("round %d %.0fs read=%s of=%s calls=%s stats=%s" % (i + 1, time.time() - t1, out.get("read"), out.get("of"),
                                                                out.get("calls"), json.dumps(out.get("stats"))[:400]))
         sys.stdout.flush()
+        same = same + 1 if (out.get("read"), out.get("of")) == seen else 0
+        seen = (out.get("read"), out.get("of"))
+        if out.get("mode") == "fill" and same >= 3:
+            print("no progress in 3 rounds (read %s of %s); stopping" % seen)
+            return 1
         if out.get("mode") != "fill":
             print("every bank read; the engine went on and published (ok=%s picks=%s)" % (out.get("ok"), out.get("picks")))
             return 0

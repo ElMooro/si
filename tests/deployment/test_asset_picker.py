@@ -65,3 +65,10 @@ def test_schedule_matches_the_manifest():
     rows = [x for x in man['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:' + NAME)
+
+
+def test_bank_order_has_no_repeats():
+    """A fund ticker can also be a former member's; a repeated ticker made 'read' stop 4 short of 'of' for ever (Dec 17)."""
+    src = open(os.path.join(ROOT, 'aws', 'lambdas', 'justhodl-asset-picker', 'source', 'lambda_function.py'), encoding='utf-8').read()
+    m = re.search(r'\n    order = (.+?)\n    fund_set', src, re.S)
+    assert m and 'dict.fromkeys(' in m.group(1), 'the fill order must drop repeated tickers'
