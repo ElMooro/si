@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 3008,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Hedge fund crowding board: stocks most owned by hedge funds at once (SEC 13F overlap since 2013), short interest and borrow cost, ranked by forced-exit risk; crowded basket record vs the S&P 500. Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-crowding-board-daily",
+    "cron": "cron(35 2 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Hedge fund crowding board, daily 02:35 UTC (after institutions 23:22, before the factor model 03:45); a run with no new 13F window only rebuilds the boards"
+  },
+  "ephemeral_storage": 8192
+}
