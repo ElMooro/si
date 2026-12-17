@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Risk versus reward meter (data/risk-reward.json + per-symbol files): reward to risk, expected value, Sharpe/Sortino/Calmar, excursion, Monte Carlo, capture vs the S&P 500 for every pick and holding, since 1996.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-risk-reward-daily",
+  "cron": "cron(48 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Risk versus reward meter, daily 23:48 UTC after the portfolio risk engine's 22:55 run"
+ }
+}
