@@ -97,7 +97,7 @@ function vHold(){
   const f=D.hold;
   if(f===undefined)return h+"<div class='note'>Loading "+esc(st.hold)+"…</div>";
   if(!f)return h+"<div class='note'>No holdings file for "+esc(st.hold)+" in the ETF universe.</div>";
-  const H=f.holdings||{};const c=H.columns||[];const rows=(H.rows||[]).map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);return o});
+  const H=f.holdings||{};const c=H.columns||[];const rows=(H.rows||[]).map(r=>{const o={};c.forEach((k,i)=>o[k]=r[i]);if(!o.ticker){const m=String(o.name||"").match(/\(([A-Z][A-Z0-9.\-]{0,8})\)\s*$/);if(m)o.ticker=m[1]}return o});
   const max=Math.max(...rows.slice(0,150).map(r=>r.weight_pct||0),1);
   h+="<div class='card'><div class='say'><b>"+esc(f.t)+"</b> "+esc(f.name)+" · "+esc(f.issuer)+" · assets "+usd(f.aum)+" · fee "+(f.fee==null?"—":f.fee+"%")+" · flow 5 days <span class='"+cls(f.w5)+"'>"+usd(f.w5)+"</span>, 20 days <span class='"+cls(f.w20)+"'>"+usd(f.w20)+"</span></div>";
   h+="<div class='note'>"+num(H.n||rows.length,0)+" holdings as of "+esc(H.as_of||"?")+" from "+esc(H.source||"the issuer")+". Largest weights first.</div>";
