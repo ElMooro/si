@@ -1225,10 +1225,14 @@ try {
     check('the Futures filter finds gold futures', !!gu && gu.every(x => x.k === 'Future'), report.searchFutures);
     await palClick('#filters button[data-m="economy"]');
     await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {});
-    const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 20000, 500);
-    if (ur2 != null) await T((t, i) => t.choosePalette(i), ur2);
-    const urTab = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => /fred(%3A|:)UNRATE/i.test(t.url)); }, 20000, 700);
-    check('choosing a series opens it on the chart in a new tab', !!urTab, urTab && urTab.url);
+    // The second lookup can wait behind a file download like the first one, so it gets the same patience.
+    const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 60000, 500);
+    let chose = null;
+    if (ur2 != null) chose = await T((t, i) => t.choosePalette(i), ur2).then(() => 'clicked', e => 'click failed: ' + String(e && e.message || e).split('\n')[0]);
+    const urTab = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => /fred(%3A|:)UNRATE/i.test(t.url)); }, 30000, 700);
+    const urWhy = urTab ? urTab.url : { row: ur2, chose, rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`),
+      palette: await palState(), tabs: ((await T((t) => t.tabs()).catch(() => null)) || { tabs: [] }).tabs.map(t => t.url), app: appLogSince(Date.now() - 120000, /library|palette|tab/i) };
+    check('choosing a series opens it on the chart in a new tab', !!urTab, urWhy);
   }
 
   // ---- site changes reach open pages by themselves (2026-12-14) ----
