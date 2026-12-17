@@ -392,8 +392,8 @@ def run(event=None, context=None):
             "towards equal correlations, Ledoit-Wolf), market weights for the starting returns (Black-Litterman), and "
             "a view per fund from a rule fitted on earlier months only (12-1 month momentum and a 10-month trend).",
             "Black-Litterman portfolios aim at a yearly volatility of 6%, 10% or 14% under the caps, the group "
-            "limits and a beta to the S&P 500 of at most %.1f. A pull towards the weights already held keeps "
-            "trading down. Cash (3-month bills) fills what is not invested." % U.BETA_CAP,
+            "limits and a beta to the S&P 500 of at most " + ("%.1f" % U.BETA_CAP) + ". A pull towards the weights "
+            "already held keeps trading down. Cash (3-month bills) fills what is not invested.",
             "Hierarchical risk parity, inverse volatility and equal weight stay fully invested in the funds.",
             "The hedged version buys a 1x inverse S&P 500 fund to bring beta to 0.3 while the S&P 500 sits below its "
             "10-month average, and holds none otherwise.",
