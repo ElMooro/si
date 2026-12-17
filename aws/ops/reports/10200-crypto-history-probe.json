@@ -1,0 +1,3285 @@
+{
+ "generated_at": "2026-12-17T20:08:00.725962+00:00",
+ "coins": {
+  "BTC": {
+   "proxy_BTCUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_BTC-USD": {
+    "n": 4475,
+    "first": "2014-09-17",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/BTC.json.gz"
+   },
+   "yahoo": {
+    "n": 4475,
+    "first": "2014-09-17",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2013-03-31"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2017-08-17"
+   },
+   "coingecko": {
+    "status": 401,
+    "first": null,
+    "n": 0,
+    "err": "{\"error\": \"{\\\"error\\\":{\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-17T20:12:01.404+00:00\\\",\\\"error_code\\\":10012,\\\"error_message\\\":\\\"Your request exceeds the allowed time range. Public API users are limited to"
+   },
+   "fmp": {
+    "status": 200,
+    "first": "2013-04-10",
+    "n": 5000
+   }
+  },
+  "ETH": {
+   "proxy_ETHUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ETH-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ETH.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2016-03-09"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2017-08-17"
+   },
+   "coingecko": {
+    "status": 401,
+    "first": null,
+    "n": 0,
+    "err": "{\"error\": \"{\\\"error\\\":{\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-17T20:11:57.798+00:00\\\",\\\"error_code\\\":10012,\\\"error_message\\\":\\\"Your request exceeds the allowed time range. Public API users are limited to"
+   },
+   "fmp": {
+    "status": 200,
+    "first": "2015-08-07",
+    "n": 4150
+   }
+  },
+  "XRP": {
+   "proxy_XRPUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_XRP-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/XRP.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2017-05-19"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2018-05-04"
+   },
+   "coingecko": {
+    "status": 401,
+    "first": null,
+    "n": 0,
+    "err": "{\"error\": \"{\\\"error\\\":{\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-17T20:12:04.658+00:00\\\",\\\"error_code\\\":10012,\\\"error_message\\\":\\\"Your request exceeds the allowed time range. Public API users are limited to"
+   },
+   "fmp": {
+    "status": 200,
+    "first": "2017-01-02",
+    "n": 3628
+   }
+  },
+  "SOL": {
+   "proxy_SOLUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_SOL-USD": {
+    "n": 2443,
+    "first": "2020-04-10",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/SOL.json.gz"
+   },
+   "yahoo": {
+    "n": 2443,
+    "first": "2020-04-10",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2021-02-25"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2020-08-11"
+   },
+   "fmp": {
+    "status": 200,
+    "first": "2020-04-10",
+    "n": 2443
+   }
+  },
+  "BNB": {
+   "proxy_BNBUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_BNB-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/BNB.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": null
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2017-11-06"
+   }
+  },
+  "DOGE": {
+   "proxy_DOGEUSD": {
+    "n": 3488,
+    "first": "2017-05-31",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_DOGE-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/DOGE.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": null
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2019-07-05"
+   },
+   "fmp": {
+    "status": 200,
+    "first": "2017-05-31",
+    "n": 3488
+   }
+  },
+  "ADA": {
+   "proxy_ADAUSD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ADA-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ADA.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2020-08-06"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2018-04-17"
+   }
+  },
+  "TRX": {
+   "proxy_TRXUSD": {
+    "n": 3384,
+    "first": "2017-09-12",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_TRX-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/TRX.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2018-01-24"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2018-06-11"
+   }
+  },
+  "LINK": {
+   "proxy_LINKUSD": {
+    "n": 3377,
+    "first": "2017-09-19",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_LINK-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/LINK.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": null
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2019-01-16"
+   }
+  },
+  "AVAX": {
+   "proxy_AVAXUSD": {
+    "n": 2278,
+    "first": "2020-09-22",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_AVAX-USD": {
+    "n": 2280,
+    "first": "2020-07-13",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/AVAX.json.gz"
+   },
+   "yahoo": {
+    "n": 2280,
+    "first": "2020-07-13",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": null
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2020-09-22"
+   }
+  },
+  "XLM": {
+   "proxy_XLMUSD": {
+    "n": 4519,
+    "first": "2014-08-04",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_XLM-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/XLM.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2018-05-01"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2018-05-31"
+   }
+  },
+  "LTC": {
+   "proxy_LTCUSD": {
+    "n": 4755,
+    "first": "2013-11-04",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_LTC-USD": {
+    "n": 4475,
+    "first": "2014-09-17",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/LTC.json.gz"
+   },
+   "yahoo": {
+    "n": 4475,
+    "first": "2014-09-17",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2013-05-19"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2017-12-13"
+   },
+   "fmp": {
+    "status": 200,
+    "first": "2013-11-04",
+    "n": 4755
+   }
+  },
+  "BCH": {
+   "proxy_BCHUSD": {
+    "n": 3436,
+    "first": "2017-07-22",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_BCH-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/BCH.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2017-08-02"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2019-11-28"
+   }
+  },
+  "DOT": {
+   "proxy_DOTUSD": {
+    "n": 2012,
+    "first": "2021-06-15",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_DOT-USD": {
+    "n": 2311,
+    "first": "2020-08-20",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/DOT.json.gz"
+   },
+   "yahoo": {
+    "n": 2311,
+    "first": "2020-08-20",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2020-08-22"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2020-08-18"
+   }
+  },
+  "XMR": {
+   "proxy_XMRUSD": {
+    "n": 4595,
+    "first": "2014-05-20",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_XMR-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/XMR.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2016-11-30"
+   },
+   "bitstamp": {
+    "status": 404,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2019-03-15"
+   }
+  },
+  "ETC": {
+   "proxy_ETCUSD": {
+    "n": 3800,
+    "first": "2016-07-23",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ETC-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ETC.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   },
+   "bitfinex": {
+    "status": 200,
+    "first": "2016-07-26"
+   },
+   "bitstamp": {
+    "status": 200,
+    "first": null
+   },
+   "binance": {
+    "status": 200,
+    "first": "2018-06-12"
+   }
+  },
+  "ATOM": {
+   "proxy_ATOMUSD": {
+    "n": 2836,
+    "first": "2019-03-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ATOM-USD": {
+    "n": 2836,
+    "first": "2019-03-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ATOM.json.gz"
+   },
+   "yahoo": {
+    "n": 2836,
+    "first": "2019-03-14",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "UNI": {
+   "proxy_UNIUSD": {
+    "n": 2284,
+    "first": "2020-09-16",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_UNI-USD": {
+    "n": 2282,
+    "first": "2020-09-17",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/UNI.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "NEAR": {
+   "proxy_NEARUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_NEAR-USD": {
+    "n": 2256,
+    "first": "2020-10-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/NEAR.json.gz"
+   },
+   "yahoo": {
+    "n": 2256,
+    "first": "2020-10-14",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "HBAR": {
+   "proxy_HBARUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_HBAR-USD": {
+    "n": 2649,
+    "first": "2019-09-17",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/HBAR.json.gz"
+   },
+   "yahoo": {
+    "n": 2649,
+    "first": "2019-09-17",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "FIL": {
+   "proxy_FILUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_FIL-USD": {
+    "n": 3292,
+    "first": "2017-12-13",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/FIL.json.gz"
+   },
+   "yahoo": {
+    "n": 3292,
+    "first": "2017-12-13",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "AAVE": {
+   "proxy_AAVEUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_AAVE-USD": {
+    "n": 2268,
+    "first": "2020-10-02",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/AAVE.json.gz"
+   },
+   "yahoo": {
+    "n": 2268,
+    "first": "2020-10-02",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "ALGO": {
+   "proxy_ALGOUSD": {
+    "n": 2738,
+    "first": "2019-06-20",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ALGO-USD": {
+    "n": 2737,
+    "first": "2019-06-21",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ALGO.json.gz"
+   },
+   "yahoo": {
+    "n": 2737,
+    "first": "2019-06-21",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "XTZ": {
+   "proxy_XTZUSD": {
+    "n": 3456,
+    "first": "2017-07-02",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_XTZ-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/XTZ.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "EOS": {
+   "proxy_EOSUSD": {
+    "n": 3461,
+    "first": "2017-06-27",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_EOS-USD": {
+    "n": 2121,
+    "first": "2020-09-05",
+    "last": "2026-07-02",
+    "status": 200,
+    "source": "warehouse",
+    "history_source": null,
+    "refused": [
+     {
+      "source": "yahoo",
+      "shared_days": 30,
+      "median_distance": 0.0400523727476908
+     }
+    ],
+    "key": "data/warm/katlin/crypto-bars/EOS.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "ZEC": {
+   "proxy_ZECUSD": {
+    "n": 3639,
+    "first": "2016-12-31",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ZEC-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ZEC.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "DASH": {
+   "proxy_DASHUSD": {
+    "n": 3538,
+    "first": "2017-04-11",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_DASH-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/DASH.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "MKR": {
+   "proxy_MKRUSD": {
+    "n": 3335,
+    "first": "2017-01-28",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_MKR-USD": {
+    "n": 2038,
+    "first": "2020-09-05",
+    "last": "2026-12-16",
+    "status": 200,
+    "source": "warehouse",
+    "history_source": null,
+    "refused": [
+     {
+      "source": "yahoo",
+      "shared_days": 30,
+      "median_distance": 0.25755274782928184
+     }
+    ],
+    "key": "data/warm/katlin/crypto-bars/MKR.json.gz"
+   },
+   "yahoo": {
+    "n": 3315,
+    "first": "2017-11-20",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "SHIB": {
+   "proxy_SHIBUSD": {
+    "n": 2072,
+    "first": "2021-04-16",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_SHIB-USD": {
+    "n": 1925,
+    "first": "2021-09-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": [
+     {
+      "source": "yahoo",
+      "shared_days": 30,
+      "median_distance": 0.08536582130714454
+     }
+    ],
+    "key": "data/warm/katlin/crypto-bars/SHIB.json.gz"
+   },
+   "yahoo": {
+    "n": 2330,
+    "first": "2020-08-01",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "TON": {
+   "proxy_TONUSD": {
+    "n": 2302,
+    "first": "2020-08-29",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_TON-USD": {
+    "n": 1312,
+    "first": "2023-04-07",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": [
+     {
+      "source": "yahoo",
+      "shared_days": 30,
+      "median_distance": 0.9982932138002731
+     }
+    ],
+    "key": "data/warm/katlin/crypto-bars/TON.json.gz"
+   },
+   "yahoo": {
+    "n": 2302,
+    "first": "2020-08-29",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "SUI": {
+   "proxy_SUIUSD": {
+    "n": 1325,
+    "first": "2023-05-03",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_SUI-USD": {
+    "n": 1324,
+    "first": "2023-05-03",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/SUI.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "APT": {
+   "proxy_APTUSD": {
+    "n": 1522,
+    "first": "2022-10-18",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_APT-USD": {
+    "n": 1521,
+    "first": "2022-10-19",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/APT.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "ARB": {
+   "proxy_ARBUSD": {
+    "n": 1367,
+    "first": "2023-03-22",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ARB-USD": {
+    "n": 1366,
+    "first": "2023-03-23",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": [
+     {
+      "source": "yahoo",
+      "shared_days": 30,
+      "median_distance": 0.994428697816757
+     }
+    ],
+    "key": "data/warm/katlin/crypto-bars/ARB.json.gz"
+   },
+   "yahoo": {
+    "n": 3308,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "OP": {
+   "proxy_OPUSD": {
+    "n": 1661,
+    "first": "2022-06-01",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_OP-USD": {
+    "n": 1740,
+    "first": "2022-03-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/OP.json.gz"
+   },
+   "yahoo": {
+    "n": 1740,
+    "first": "2022-03-14",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "PEPE": {
+   "proxy_PEPEUSD": {
+    "n": 1339,
+    "first": "2023-04-19",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_PEPE-USD": {
+    "n": 1311,
+    "first": "2023-05-16",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/PEPE.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "ICP": {
+   "proxy_ICPUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_ICP-USD": {
+    "n": 2048,
+    "first": "2021-05-10",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/ICP.json.gz"
+   },
+   "yahoo": {
+    "n": 2048,
+    "first": "2021-05-10",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "VET": {
+   "proxy_VETUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_VET-USD": {
+    "n": 3059,
+    "first": "2018-08-03",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/VET.json.gz"
+   },
+   "yahoo": {
+    "n": 3059,
+    "first": "2018-08-03",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "BSV": {
+   "proxy_BSVUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_BSV-USD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "yahoo": {
+    "n": 2961,
+    "first": "2018-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": null,
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "NEO": {
+   "proxy_NEOUSD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_NEO-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/NEO.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "IOTA": {
+   "proxy_IOTAUSD": {
+    "n": 3195,
+    "first": "2018-03-20",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_IOTA-USD": {
+    "n": 271,
+    "first": "2020-09-05",
+    "last": "2021-06-02",
+    "status": 200,
+    "source": "warehouse",
+    "history_source": null,
+    "refused": [
+     {
+      "source": "yahoo",
+      "shared_days": 0,
+      "median_distance": null
+     }
+    ],
+    "key": "data/warm/katlin/crypto-bars/IOTA.json.gz"
+   },
+   "yahoo": {
+    "n": 1175,
+    "first": "2023-09-30",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "XEM": {
+   "proxy_XEMUSD": {
+    "n": 3488,
+    "first": "2017-05-31",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_XEM-USD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": null,
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "WAVES": {
+   "proxy_WAVESUSD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_WAVES-USD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": null,
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "QTUM": {
+   "proxy_QTUMUSD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_QTUM-USD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": null,
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "BAT": {
+   "proxy_BATUSD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_BAT-USD": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": null,
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "MANA": {
+   "proxy_MANAUSD": {
+    "n": 3442,
+    "first": "2017-07-16",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_MANA-USD": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/MANA.json.gz"
+   },
+   "yahoo": {
+    "n": 3326,
+    "first": "2017-11-09",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "SAND": {
+   "proxy_SANDUSD": {
+    "n": 2317,
+    "first": "2020-08-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_SAND-USD": {
+    "n": 2317,
+    "first": "2020-08-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/SAND.json.gz"
+   },
+   "yahoo": {
+    "n": 2317,
+    "first": "2020-08-14",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "COMP": {
+   "proxy_COMPUSD": {
+    "n": 2377,
+    "first": "2020-06-15",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_COMP-USD": {
+    "n": 2295,
+    "first": "2020-09-05",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/COMP.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "CRV": {
+   "proxy_CRVUSD": {
+    "n": 2317,
+    "first": "2020-08-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_CRV-USD": {
+    "n": 2317,
+    "first": "2020-08-14",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/CRV.json.gz"
+   },
+   "yahoo": {
+    "n": 2317,
+    "first": "2020-08-14",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "GRT": {
+   "proxy_GRTUSD": {
+    "n": 2193,
+    "first": "2020-12-16",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_GRT-USD": {
+    "n": 2192,
+    "first": "2020-12-17",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/GRT.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "LDO": {
+   "proxy_LDOUSD": {
+    "n": 2173,
+    "first": "2021-01-05",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_LDO-USD": {
+    "n": 2173,
+    "first": "2021-01-05",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/LDO.json.gz"
+   },
+   "yahoo": {
+    "n": 2173,
+    "first": "2021-01-05",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "INJ": {
+   "proxy_INJUSD": {
+    "n": 2249,
+    "first": "2020-10-21",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_INJ-USD": {
+    "n": 2249,
+    "first": "2020-10-21",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo+coinbase",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/INJ.json.gz"
+   },
+   "yahoo": {
+    "n": 2249,
+    "first": "2020-10-21",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "RNDR": {
+   "proxy_RNDRUSD": {
+    "n": 1779,
+    "first": "2022-02-03",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_RNDR-USD": {
+    "n": 1245,
+    "first": "2022-02-14",
+    "last": "2026-09-29",
+    "status": 200,
+    "source": "warehouse",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/RNDR.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "STX": {
+   "proxy_STXUSD": {
+    "n": 2607,
+    "first": "2019-10-29",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_STX-USD": {
+    "n": 2037,
+    "first": "2020-09-07",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+coinbase",
+    "history_source": null,
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/STX.json.gz"
+   },
+   "yahoo": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  },
+  "KAS": {
+   "proxy_KASUSD": {
+    "n": 1661,
+    "first": "2022-06-01",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "polygon stand-in: fmp (warehouse empty)",
+    "history_source": null,
+    "refused": null,
+    "key": null
+   },
+   "proxy_KAS-USD": {
+    "n": 1661,
+    "first": "2022-06-01",
+    "last": "2026-12-17",
+    "status": 200,
+    "source": "warehouse+yahoo",
+    "history_source": "yahoo",
+    "refused": null,
+    "key": "data/warm/katlin/crypto-bars/KAS.json.gz"
+   },
+   "yahoo": {
+    "n": 1661,
+    "first": "2022-06-01",
+    "last": "2026-12-17",
+    "status": 200
+   },
+   "bank": {
+    "n": 0,
+    "first": null,
+    "last": null,
+    "keys": [
+     "symbol",
+     "source",
+     "rows",
+     "banked_at",
+     "n",
+     "last_source"
+    ]
+   },
+   "coinmetrics": null,
+   "cryptocompare": {
+    "status": 401,
+    "n": 0,
+    "first": null,
+    "msg": null,
+    "has_vol": false
+   }
+  }
+ },
+ "sources": {
+  "bank_count": 93,
+  "bank_sample_keys": [
+   "data/warm/katlin/crypto-bars/AAVE.json.gz",
+   "data/warm/katlin/crypto-bars/ADA.json.gz",
+   "data/warm/katlin/crypto-bars/AERO.json.gz",
+   "data/warm/katlin/crypto-bars/AKT.json.gz",
+   "data/warm/katlin/crypto-bars/ALGO.json.gz",
+   "data/warm/katlin/crypto-bars/APE.json.gz",
+   "data/warm/katlin/crypto-bars/APT.json.gz",
+   "data/warm/katlin/crypto-bars/AR.json.gz",
+   "data/warm/katlin/crypto-bars/ARB.json.gz",
+   "data/warm/katlin/crypto-bars/ASTR.json.gz",
+   "data/warm/katlin/crypto-bars/ATOM.json.gz",
+   "data/warm/katlin/crypto-bars/AVAX.json.gz",
+   "data/warm/katlin/crypto-bars/AXS.json.gz",
+   "data/warm/katlin/crypto-bars/BCH.json.gz",
+   "data/warm/katlin/crypto-bars/BNB.json.gz",
+   "data/warm/katlin/crypto-bars/BONK.json.gz",
+   "data/warm/katlin/crypto-bars/BTC.json.gz",
+   "data/warm/katlin/crypto-bars/CFX.json.gz",
+   "data/warm/katlin/crypto-bars/CHZ.json.gz",
+   "data/warm/katlin/crypto-bars/COMP.json.gz"
+  ],
+  "coinmetrics_bank_keys": [
+   "engine",
+   "version",
+   "provider",
+   "generated_at",
+   "source",
+   "link",
+   "license",
+   "parts",
+   "coins",
+   "series"
+  ],
+  "coinmetrics_status": 400,
+  "coinmetrics_priceusd_assets": 1161,
+  "coinmetrics_refrate_assets": 1500,
+  "coinmetrics_candles_catalog": {
+   "status": 403,
+   "sample": "{\"error\": \"{\\\"error\\\":{\\\"type\\\":\\\"forbidden\\\",\\\"message\\\":\\\"Requested markets are not available with supplied credentials: coinbase-eth-usd-spot, bitstamp-btc-usd-spot.\\\"}}\"}"
+  },
+  "coinmetrics_candles_ts": {
+   "status": 403,
+   "sample": "{\"error\": \"{\\\"error\\\":{\\\"type\\\":\\\"forbidden\\\",\\\"message\\\":\\\"Requested markets are not available with supplied credentials: bitstamp-btc-usd-spot.\\\"}}\"}"
+  },
+  "coinmetrics_eth_first": {
+   "status": 200,
+   "sample": "{\"data\": [{\"asset\": \"eth\", \"time\": \"2015-08-08T00:00:00.000000000Z\", \"PriceUSD\": \"1.19999\"}, {\"asset\": \"eth\", \"time\": \"2015-08-09T00:00:00.000000000Z\", \"PriceUSD\": \"1.19999\"}, {\"asset\": \"eth\", \"time\": \"2015-08-10T00:00:00.000000000Z\", \"PriceUSD\": \"1.19999\"}], \"next_page_token\": \"0.MjAxNS0wOC0xMFQwMDowMDowMFo\", \"next_page_url\": \"https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?asset"
+  },
+  "coinmetrics_free_metrics_btc": [
+   "AdrActCnt",
+   "AdrBalCnt",
+   "AssetCompletionTime",
+   "AssetEODCompletionTime",
+   "BlkCnt",
+   "CapMVRVCur",
+   "CapMrktCurUSD",
+   "CapMrktEstUSD",
+   "FeeTotNtv",
+   "FlowInExNtv",
+   "FlowInExUSD",
+   "FlowOutExNtv",
+   "FlowOutExUSD",
+   "HashRate",
+   "IssTotNtv",
+   "IssTotUSD",
+   "PriceBTC",
+   "PriceUSD",
+   "ROI1yr",
+   "ROI30d",
+   "ReferenceRate",
+   "ReferenceRateETH",
+   "ReferenceRateEUR",
+   "ReferenceRateUSD",
+   "SplyCur",
+   "SplyExNtv",
+   "SplyExUSD",
+   "SplyExpFut10yr",
+   "TxCnt",
+   "TxTfrCnt",
+   "volume_reported_spot_usd_1d"
+  ],
+  "coinmetrics_free_metrics_eth": [
+   "AdrActCnt",
+   "AdrBalCnt",
+   "AssetCompletionTime",
+   "AssetEODCompletionTime",
+   "BlkCnt",
+   "CapMVRVCur",
+   "CapMrktCurUSD",
+   "CapMrktEstUSD",
+   "FeeTotNtv",
+   "FlowInExNtv",
+   "FlowInExUSD",
+   "FlowOutExNtv",
+   "FlowOutExUSD",
+   "HashRate",
+   "IssTotNtv",
+   "IssTotUSD",
+   "PriceBTC",
+   "PriceUSD",
+   "ROI1yr",
+   "ROI30d",
+   "ReferenceRate",
+   "ReferenceRateBTC",
+   "ReferenceRateEUR",
+   "ReferenceRateUSD",
+   "SplyCur",
+   "SplyExNtv",
+   "SplyExUSD",
+   "SplyExpFut10yr",
+   "TxCnt",
+   "TxTfrCnt",
+   "volume_reported_spot_usd_1d"
+  ],
+  "cmc_key": {
+   "status": 200,
+   "plan": {
+    "credit_limit_monthly": 15000,
+    "credit_limit_monthly_reset": "In 14 days, 3 hours, 47 minutes",
+    "credit_limit_monthly_reset_timestamp": "2027-01-01T00:00:00.000Z",
+    "rate_limit_minute": 50
+   }
+  },
+  "cmc_hist": {
+   "status": 403,
+   "body": "{\"error\": \"{\\\"status\\\":{\\\"timestamp\\\":\\\"2026-12-17T20:12:12.075Z\\\",\\\"error_code\\\":1006,\\\"error_message\\\":\\\"Your API Key subscription plan doesn't support this endpoint.\\\",\\\"elapsed\\\":0,\\\"credit_count\\\":0,\\\"notice\\\":null}}\"}"
+  }
+ },
+ "docs": [
+  {
+   "key": "data/coinbase-premium-history.json",
+   "kb": 116.6,
+   "age_h": 9.2
+  },
+  {
+   "key": "data/coinbase-premium.json",
+   "kb": 0.6,
+   "age_h": 9.2
+  },
+  {
+   "key": "data/coinmetrics.json",
+   "kb": 0.7,
+   "age_h": 7.7
+  },
+  {
+   "key": "data/cq-catalog.json",
+   "kb": 5.6,
+   "age_h": 345.3
+  },
+  {
+   "key": "data/cq-feed.json",
+   "kb": 16.7,
+   "age_h": 345.3
+  },
+  {
+   "key": "data/crypto-basis-history.json",
+   "kb": 18.8,
+   "age_h": 17.8
+  },
+  {
+   "key": "data/crypto-basis.json",
+   "kb": 12.6,
+   "age_h": 17.8
+  },
+  {
+   "key": "data/crypto-confluence.json",
+   "kb": 6.3,
+   "age_h": 20.8
+  },
+  {
+   "key": "data/crypto-cot-history.json",
+   "kb": 2.7,
+   "age_h": 22.2
+  },
+  {
+   "key": "data/crypto-cot.json",
+   "kb": 1.4,
+   "age_h": 22.2
+  },
+  {
+   "key": "data/crypto-cycle-risk-prev.json",
+   "kb": 0.0,
+   "age_h": 4.0
+  },
+  {
+   "key": "data/crypto-cycle-risk.json",
+   "kb": 19.9,
+   "age_h": 4.0
+  },
+  {
+   "key": "data/crypto-dvol.json",
+   "kb": 1.4,
+   "age_h": 18.9
+  },
+  {
+   "key": "data/crypto-emergence.json",
+   "kb": 4.1,
+   "age_h": 69.2
+  },
+  {
+   "key": "data/crypto-engine-trust.json",
+   "kb": 0.1,
+   "age_h": 18.9
+  },
+  {
+   "key": "data/crypto-etf-arb.json",
+   "kb": 32.5,
+   "age_h": 23.2
+  },
+  {
+   "key": "data/crypto-etf-flows-history.json",
+   "kb": 18.8,
+   "age_h": 22.3
+  },
+  {
+   "key": "data/crypto-etf-flows.json",
+   "kb": 0.3,
+   "age_h": 22.3
+  },
+  {
+   "key": "data/crypto-exchange-flows-history.json",
+   "kb": 23.2,
+   "age_h": 22.3
+  },
+  {
+   "key": "data/crypto-exchange-flows.json",
+   "kb": 1.8,
+   "age_h": 22.3
+  },
+  {
+   "key": "data/crypto-funding.json",
+   "kb": 22.7,
+   "age_h": 12.3
+  },
+  {
+   "key": "data/crypto-gex.json",
+   "kb": 1.0,
+   "age_h": 14.6
+  },
+  {
+   "key": "data/crypto-history-bank.json",
+   "kb": 0.4,
+   "age_h": 16.6
+  },
+  {
+   "key": "data/crypto-intel-history.json",
+   "kb": 1303.9,
+   "age_h": 6.2
+  },
+  {
+   "key": "data/crypto-liquidity.json",
+   "kb": 58.6,
+   "age_h": 22.2
+  },
+  {
+   "key": "data/crypto-ma200.json",
+   "kb": 1.6,
+   "age_h": 19.4
+  },
+  {
+   "key": "data/crypto-map.json",
+   "kb": 33.9,
+   "age_h": 0.0
+  },
+  {
+   "key": "data/crypto-miners-history.json",
+   "kb": 18.5,
+   "age_h": 7.7
+  },
+  {
+   "key": "data/crypto-miners.json",
+   "kb": 1.5,
+   "age_h": 7.7
+  },
+  {
+   "key": "data/crypto-narratives.json",
+   "kb": 3.8,
+   "age_h": 17.2
+  },
+  {
+   "key": "data/crypto-opportunities.json",
+   "kb": 8.2,
+   "age_h": 4.5
+  },
+  {
+   "key": "data/crypto-options-history.json",
+   "kb": 20.7,
+   "age_h": 11.8
+  },
+  {
+   "key": "data/crypto-options-surface-history.json",
+   "kb": 21.9,
+   "age_h": 18.8
+  },
+  {
+   "key": "data/crypto-options-surface.json",
+   "kb": 4.1,
+   "age_h": 18.8
+  },
+  {
+   "key": "data/crypto-options.json",
+   "kb": 2.0,
+   "age_h": 11.8
+  },
+  {
+   "key": "data/crypto-pressure.json",
+   "kb": 201.5,
+   "age_h": 19.5
+  },
+  {
+   "key": "data/crypto-scorecard.json",
+   "kb": 0.9,
+   "age_h": 18.9
+  },
+  {
+   "key": "data/crypto-stablecoin-peg.json",
+   "kb": 0.5,
+   "age_h": 18.4
+  },
+  {
+   "key": "data/crypto-treasuries.json",
+   "kb": 35.8,
+   "age_h": 6.8
+  },
+  {
+   "key": "data/cryptoquant-onchain.json",
+   "kb": 195.7,
+   "age_h": 551.1
+  },
+  {
+   "key": "data/cryptoquant-series.json",
+   "kb": 2266.2,
+   "age_h": 551.1
+  },
+  {
+   "key": "data/etf-flows.json",
+   "kb": 90.7,
+   "age_h": 8.6
+  },
+  {
+   "key": "data/finviz-etf-flows.json",
+   "kb": 1.3,
+   "age_h": 22.2
+  },
+  {
+   "key": "data/funding-plumbing-prev.json",
+   "kb": 0.0,
+   "age_h": 6.9
+  },
+  {
+   "key": "data/funding-plumbing.json",
+   "kb": 2.7,
+   "age_h": 6.9
+  },
+  {
+   "key": "data/funding-research-verification.json",
+   "kb": 2.3,
+   "age_h": 2142.9
+  },
+  {
+   "key": "data/hyperliquid-perps-history.json",
+   "kb": 231.5,
+   "age_h": 12.3
+  },
+  {
+   "key": "data/hyperliquid-perps.json",
+   "kb": 1.8,
+   "age_h": 12.3
+  },
+  {
+   "key": "data/methodology-gaps.json",
+   "kb": 8.1,
+   "age_h": 66.1
+  },
+  {
+   "key": "data/methodology-kb.json",
+   "kb": 12.2,
+   "age_h": 66.1
+  },
+  {
+   "key": "data/miner-margin.json",
+   "kb": 1.1,
+   "age_h": 17.7
+  },
+  {
+   "key": "data/ofr-funding.json",
+   "kb": 5.5,
+   "age_h": 6.1
+  },
+  {
+   "key": "data/onchain-ratios.json",
+   "kb": 36.8,
+   "age_h": 4.7
+  },
+  {
+   "key": "data/rotation-chains.json",
+   "kb": 10.0,
+   "age_h": 0.2
+  },
+  {
+   "key": "data/stablecoin-flow.json",
+   "kb": 40.0,
+   "age_h": 6.2
+  },
+  {
+   "key": "data/stablecoin-supply-history.json",
+   "kb": 347.9,
+   "age_h": 6.2
+  },
+  {
+   "key": "data/usd-funding.json",
+   "kb": 10.0,
+   "age_h": 21.8
+  },
+  {
+   "key": "data/whales.json",
+   "kb": 717.6,
+   "age_h": 79.0
+  }
+ ],
+ "seconds": 251
+}

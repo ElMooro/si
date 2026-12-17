@@ -1,42 +1,62 @@
-executing-against: fc8fffe6435f58b991cf01cbbcde064666d03bb9
-── 0. deploy ──
-[20:03:38] my-heatmap.html live after 12 checks
-[20:03:38] installing playwright
+executing-against: ad4cf78f0ce0d91025a2185ab48debd979f4b4e9
+Crypto history probe (ETH starts 2017?)
+[20:08:03] BTC proxy 0 first None src polygon (warehouse empty) | yahoo first 2014-09-17
+[20:08:05] ETH proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
+[20:08:07] XRP proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
+[20:08:10] SOL proxy 0 first None src polygon (warehouse empty) | yahoo first 2020-04-10
+[20:08:12] BNB proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
+[20:08:16] DOGE proxy 3488 first 2017-05-31 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:20] ADA proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:25] TRX proxy 3384 first 2017-09-12 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:28] LINK proxy 3377 first 2017-09-19 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:31] AVAX proxy 2278 first 2020-09-22 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-07-13
+[20:08:34] XLM proxy 4519 first 2014-08-04 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:38] LTC proxy 4755 first 2013-11-04 src polygon stand-in: fmp (warehouse empty) | yahoo first 2014-09-17
+[20:08:41] BCH proxy 3436 first 2017-07-22 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:44] DOT proxy 2012 first 2021-06-15 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-20
+[20:08:48] XMR proxy 4595 first 2014-05-20 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:52] ETC proxy 3800 first 2016-07-23 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:08:55] ATOM proxy 2836 first 2019-03-14 src polygon stand-in: fmp (warehouse empty) | yahoo first 2019-03-14
+[20:09:00] UNI proxy 2284 first 2020-09-16 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:09:10] NEAR proxy 0 first None src polygon (warehouse empty) | yahoo first 2020-10-14
+[20:09:12] HBAR proxy 0 first None src polygon (warehouse empty) | yahoo first 2019-09-17
+[20:09:14] FIL proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-12-13
+[20:09:16] AAVE proxy 0 first None src polygon (warehouse empty) | yahoo first 2020-10-02
+[20:09:19] ALGO proxy 2738 first 2019-06-20 src polygon stand-in: fmp (warehouse empty) | yahoo first 2019-06-21
+[20:09:22] XTZ proxy 3456 first 2017-07-02 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:09:29] EOS proxy 3461 first 2017-06-27 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:09:32] ZEC proxy 3639 first 2016-12-31 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:09:35] DASH proxy 3538 first 2017-04-11 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:09:39] MKR proxy 3335 first 2017-01-28 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-20
+[20:09:42] SHIB proxy 2072 first 2021-04-16 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-01
+[20:09:45] TON proxy 2302 first 2020-08-29 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-29
+[20:09:48] SUI proxy 1325 first 2023-05-03 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:09:51] APT proxy 1522 first 2022-10-18 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:09:55] ARB proxy 1367 first 2023-03-22 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:09:58] OP proxy 1661 first 2022-06-01 src polygon stand-in: fmp (warehouse empty) | yahoo first 2022-03-14
+[20:10:01] PEPE proxy 1339 first 2023-04-19 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:10:03] ICP proxy 0 first None src polygon (warehouse empty) | yahoo first 2021-05-10
+[20:10:05] VET proxy 0 first None src polygon (warehouse empty) | yahoo first 2018-08-03
+[20:10:07] BSV proxy 0 first None src polygon (warehouse empty) | yahoo first 2018-11-09
+[20:10:11] NEO proxy 0 first None src polygon (warehouse empty) | yahoo first 2017-11-09
+[20:10:14] IOTA proxy 3195 first 2018-03-20 src polygon stand-in: fmp (warehouse empty) | yahoo first 2023-09-30
+[20:10:18] XEM proxy 3488 first 2017-05-31 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:10:21] WAVES proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:10:25] QTUM proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:10:28] BAT proxy 3326 first 2017-11-09 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:10:32] MANA proxy 3442 first 2017-07-16 src polygon stand-in: fmp (warehouse empty) | yahoo first 2017-11-09
+[20:10:34] SAND proxy 2317 first 2020-08-14 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-14
+[20:10:38] COMP proxy 2377 first 2020-06-15 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:10:41] CRV proxy 2317 first 2020-08-14 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-08-14
+[20:10:44] GRT proxy 2193 first 2020-12-16 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:10:47] LDO proxy 2173 first 2021-01-05 src polygon stand-in: fmp (warehouse empty) | yahoo first 2021-01-05
+[20:10:50] INJ proxy 2249 first 2020-10-21 src polygon stand-in: fmp (warehouse empty) | yahoo first 2020-10-21
+[20:10:53] RNDR proxy 1779 first 2022-02-03 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:10:57] STX proxy 2607 first 2019-10-29 src polygon stand-in: fmp (warehouse empty) | yahoo first None
+[20:10:59] KAS proxy 1661 first 2022-06-01 src polygon stand-in: fmp (warehouse empty) | yahoo first 2022-06-01
+[20:11:05] crypto docs under data/: 58
+[20:11:07] coinmetrics status 400; PriceUSD assets 1161
+[20:11:22] cryptocompare ETH {'status': 401, 'n': 0, 'first': None, 'msg': None, 'has_vol': False}
+[20:12:12] ✅ done in 251s
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 1. desktop 1440x900, starter list ──
-[20:03:52] ready True: {"n": 25, "sort": "1m", "visible": 25, "status": "24 picks plus the S&P 500, strongest 1M change first \u00b7 prices read 8:03 PM", "sync": "Saved in this browser. Sign in to carry it to every device, or use Share link.", "vw": 1440}
-[20:03:52]   tile {"s": "^GSPC", "v": "-2.027", "box": [8, 164, 156, 113], "cells": 5, "text": "S&P 500 \u2605 Index \u00b7 always first 7191.76 +3.1% 1W +2.0% 1M \u22122.0% 1Q \u22125.8% 6M \u22123.1% 1Y +7.0%"}
-[20:03:52]   tile {"s": "META", "v": "14.045", "box": [167, 164, 156, 113], "cells": 5, "text": "META #1 Meta Platforms Inc 705.79 +4.1% 1W +8.7% 1M +14.0% 1Q +3.4% 6M +24.4% 1Y +8.7%"}
-[20:03:52]   tile {"s": "AVGO", "v": "13.094", "box": [325, 164, 156, 113], "cells": 5, "text": "AVGO #2 Broadcom Inc 386.33 +7.1% 1W +19.7% 1M +13.1% 1Q +11.2% 6M \u22121.7% 1Y +18.5%"}
-[20:03:52]   tile {"s": "TLT", "v": "1.462", "box": [484, 164, 156, 113], "cells": 5, "text": "TLT #3 20+ year Treasuries 80.71 \u22121.1% 1W \u22121.0% 1M +1.5% 1Q \u22121.3% 6M \u22126.5% 1Y \u22128.1%"}
-[20:03:52]   tile {"s": "QQQ", "v": "1.387", "box": [642, 164, 156, 113], "cells": 5, "text": "QQQ #4 Nasdaq 100 fund 666.06 +4.2% 1W +5.3% 1M +1.4% 1Q \u22127.1% 6M \u22127.8% 1Y +10.9%"}
-[20:03:52]   tile {"s": "XLK", "v": "1.152", "box": [801, 164, 156, 113], "cells": 5, "text": "XLK #5 Technology 165.14 +5.5% 1W +7.1% 1M +1.2% 1Q \u221212.2% 6M \u221211.1% 1Y +18.5%"}
-[20:03:52]   tile {"s": "AMZN", "v": "0.777", "box": [959, 164, 156, 113], "cells": 5, "text": "AMZN #6 Amazon.com Inc 259.89 +3.8% 1W +4.0% 1M +0.8% 1Q +3.5% 6M +9.4% 1Y +17.5%"}
-[20:03:52]   tile {"s": "GOOGL", "v": "0.055", "box": [1118, 164, 156, 113], "cells": 5, "text": "GOOGL #7 Alphabet Inc 280.35 +5.4% 1W +3.1% 1M +0.1% 1Q \u221219.3% 6M \u221222.9% 1Y \u22125.5%"}
-[20:03:52] sorted strongest first: True over 24 priced tiles; widths [156]; 9 per row; 25 fully on screen
-── 2. page figures vs the proxy's own bars ──
-/home/runner/work/si/si/aws/ops/pending/ops_10041_my_heatmap_live_proof.py:61: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
-  d = dt.datetime.utcfromtimestamp(t / 1000 if t > 1e12 else t).strftime("%Y-%m-%d")
-[20:03:53] ^GSPC price 7191.7598 as of 2026-12-17 | page 1M -2.03 1Y 7.00 | independent 1M -2.03 1Y 7.00 | proxy last 2026-12-17 7191.7598
-[20:03:53] NVDA price 138.2301 as of 2026-12-17 | page 1M -11.08 1Y -19.14 | independent 1M -11.08 1Y -19.14 | proxy last 2026-12-17 138.2000
-[20:03:53] GLD price 339.8850 as of 2026-12-17 | page 1M -3.57 1Y -14.88 | independent 1M -3.57 1Y -14.88 | proxy last 2026-12-17 340.1000
-[20:03:53] BTCUSD price 45835.8700 as of 2026-12-17 | page 1M -29.35 1Y -46.83 | independent 1M -29.35 1Y -46.83 | proxy last 2026-12-17 45835.8700
-[20:03:54] TLT price 80.7132 as of 2026-12-17 | page 1M 1.46 1Y -8.07 | independent 1M 1.46 1Y -8.07 | proxy last 2026-12-17 80.7250
-── 3. sort, add, remove, reload ──
-[20:03:54] sort 1Y: first five ['^GSPC', 'XLE', 'AAPL', 'AVGO', 'XLK'], sorted True
-[20:03:59] suggestions for AMD: ['AMD Advanced Micro Devices Inc cs', 'AMDC Corgi AMD 2x Daily ETF etf', 'AMDD Direxion Shares ETF Trust Direxion Daily AMD Bear 1X ETF etf', 'AMDG Leverage Shares 2X Long AMD Daily ETF etf']
-[20:04:09] after add: AMD in list True, tile [{"s": "AMD", "v": "153.723", "box": [167, 164, 156, 113], "cells": 5, "text": "AMD #1 Advanced Micro Devices Inc 502.65 +10.6% 1W +23.4% 1M \u22120.2% 1Q \u22127.8% 6M \u22121.9% 1Y +154%"}], msg Added AMD.
-[20:04:12] after reload: sort 1y, COIN kept True, AMD gone True, saved {"v":1,"list":[{"s":"QQQ"},{"s":"DIA"},{"s":"IWM"},{"s":"NVDA"},{"s":"AAPL"},{"s":"MSFT"},{"s":"AMZN"},{"s":"GOOGL"},{"s":"META"},{"s":"AVGO"},{"s":"TSLA"},{"s":"JPM"},{"s":"XLK"},{"s":"XLF"},{"s":"XLE"},{"s":"XLV"},{"s":"GLD"},{"s":"SLV"},{"s":"TLT"},{"s":"HYG"},{"s":"EEM"},{"s":"BTCUSD"},{"s":"ETH
-[20:04:12] sync hook: True
-[20:04:12] desktop page errors: []
-── 4. share link ──
-[20:04:13] shared: ['^GSPC', 'GLD', 'NVDA', 'BTCUSD'], banner 
-── 5. phone 390x844 ──
-[20:04:15] phone: 25 tiles, 3 per row, widths [126], sorted True, scroll width 390
-[20:04:16] phone page errors: []
-[20:04:16] problems: []
-[20:04:16] ✅ proof recorded, 0 problems
-
-→ Report written to aws/ops/reports/latest/ops_10041_my_heatmap_live_proof.md
+→ Report written to aws/ops/reports/latest/ops_10200_crypto_history_probe.md
