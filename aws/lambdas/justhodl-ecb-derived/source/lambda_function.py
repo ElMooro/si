@@ -27,6 +27,8 @@ reads, one after another at 40 s each, used up the whole Lambda time and nothing
 (3 timeouts, a dead letter). Every outside read now takes its timeout from what is left of the
 run and is skipped once less than 90 s is left, so the brief is always written; the Lambda
 timeout is 900 s.
+v2.2 (2026-12-17): the ECB series named in this file are read six at a time at the start of a run
+(Dec 17 the ECB was slow again and the one-after-another reads skipped part of the brief).
 """
 import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)
 import json, time, ssl, statistics, os, bisect
@@ -59,7 +61,55 @@ def _tmo(n):
     return max(3, min(n, rem))
 
 
+_ECB_CACHE = {}  # (key, last_n, start) -> points, filled side by side at the start of a run
+
+
 def ecb_csv(key, last_n=None, start=None):
+    """ECB series as [(period, value)]. Served from the run's side-by-side prefetch when held; a last_n
+    ask is cut from a full-history copy of the same series when one is held."""
+    hit = _ECB_CACHE.get((key, last_n, start))
+    if hit:
+        return list(hit)
+    if last_n:
+        for (k_, n_, s_), pts_ in list(_ECB_CACHE.items()):
+            if k_ == key and n_ is None and s_ and pts_:
+                return list(pts_[-int(last_n):])
+    pts = _ecb_csv_fetch(key, last_n, start)
+    if pts:
+        _ECB_CACHE[(key, last_n, start)] = list(pts)
+    return pts
+
+
+def _ecb_prefetch():
+    """Read every ECB series this file names literally, six at a time, so a slow ECB costs one slow
+    read's time per batch instead of one per series. Same-series last_n asks reuse the full history."""
+    import re as _re
+    from concurrent.futures import ThreadPoolExecutor
+    try:
+        src = open(__file__, encoding="utf-8").read()
+    except Exception:  # noqa: BLE001
+        return 0
+    specs = set()
+    for key, arg, val in _re.findall(r'ecb_csv\("([^"{}]+)",\s*(last_n|start)=("?[^,)"]+"?)\)', src):
+        val = val.strip('"')
+        specs.add((key, int(val), None) if arg == "last_n" else (key, None, val))
+    full = {k for k, n, st in specs if st}
+    specs = {sp for sp in specs if not (sp[1] and sp[0] in full)}
+    _ECB_CACHE.clear()
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {sp: ex.submit(_ecb_csv_fetch, *sp) for sp in specs}
+        for sp, f in futs.items():
+            try:
+                pts = f.result()
+            except Exception:  # noqa: BLE001
+                pts = []
+            if pts:
+                _ECB_CACHE[sp] = pts
+    print(f"[ecb-derived] prefetch {len(_ECB_CACHE)}/{len(specs)} series side by side")
+    return len(_ECB_CACHE)
+
+
+def _ecb_csv_fetch(key, last_n=None, start=None):
     q = "?format=csvdata"
     if last_n: q += f"&lastNObservations={last_n}"
     if start: q += f"&startPeriod={start}"
@@ -134,6 +184,7 @@ def lambda_handler(event=None, context=None):
         _DEADLINE[0] = time.time() + context.get_remaining_time_in_millis() / 1000.0 - 90
     except Exception:  # noqa: BLE001  (local runs have no context)
         _DEADLINE[0] = None
+    _ecb_prefetch()
     t0 = time.time(); out = {"engine": "ecb-derived", "version": "3.4.0",
                              "generated_at": datetime.now(timezone.utc).isoformat(), "indicators": {}}
 
