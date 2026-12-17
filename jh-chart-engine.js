@@ -5994,8 +5994,10 @@ else if(o.id==="rvol"){
     for(i=0;i<drawings.length;i++){
       d=drawings[i]; if(d.hide) continue;
       var pts=(d.points||[]).map(function(p){ return xy(p.time,p.price); }).filter(Boolean);
+      var hk=null; try{ hk=window.jhDrawPaint?window.jhDrawPaint(d,{w:w,h:h,sel:selDraw===d.id}):null; }catch(eHk){ hk=null; } /* 2026-12-17 jh-chart-drawpro.js paints the tools it owns */
       var c=d.color||drawColor, sw=selDraw===d.id?2.4:(d.w||drawW);
       var k=d.kind;
+      if(hk!=null){ parts.push(hk); continue; }
       if(k==="hline" && pts[0]) parts.push(ln(0,pts[0].y,w,pts[0].y,c,sw));
       else if(k==="hray" && pts[0]) parts.push(ln(pts[0].x,pts[0].y,w,pts[0].y,c,sw));
       else if(k==="vline" && pts[0]) parts.push(ln(pts[0].x,0,pts[0].x,h,c,sw));
@@ -6170,6 +6172,7 @@ else if(o.id==="rvol"){
       if(xs==null) return;
       parts.push(ln(xs,0,xs,h, sv.color||"rgba(240,180,41,.85)", 1, "2 3"));
     });
+    if(window.jhDrawOverlay){ try{ var ov=window.jhDrawOverlay(w,h); if(ov) parts.push(ov); }catch(eOv){} } /* 2026-12-17 live preview + snap dot of jh-chart-drawpro.js */
         svg.innerHTML=parts.join("");
     try{ drawOscVLines(); }catch(e){}
     renderObj();
@@ -6185,6 +6188,7 @@ else if(o.id==="rvol"){
     return {time:best.time,price:p};
   }
   function nearestDraw(x,y){
+    if(window.jhDrawHit){ var hh; try{ hh=window.jhDrawHit(x,y); }catch(eHh){} if(hh!==undefined) return hh; } /* 2026-12-17 hit on a drawing's line or body */
     var best=null, bd=24, i, d;
     for(i=0;i<drawings.length;i++){
       d=drawings[i];
@@ -8903,6 +8907,17 @@ else if(o.id==="rvol"){
   window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };
   window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };
   window.jhSetKind=function(k){ if(!k) return; kind=k; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };
+  window.jhDrawCore={ /* 2026-12-17 jh-chart-drawpro.js places, paints and edits drawings through this */
+    chart:function(){ return chart; }, series:function(){ return mainSeries; }, bars:function(){ return lastBars; },
+    drawings:function(){ return drawings; }, tool:function(){ return tool; }, setTool:function(t){ return window.jhSetTool(t); }, finish:function(){ finishTool(); },
+    sel:function(id){ if(arguments.length){ selDraw=id||null; renderProps(); drawSVG(); } return selDraw; },
+    add:function(d){ drawings.push(d); undo.push({op:"add",id:d.id,item:d}); redo=[]; saveDraw(); drawSVG(); return d; },
+    remove:function(id){ var g=drawings.find(function(x){ return x.id===id; }); if(!g) return false; drawings=drawings.filter(function(x){ return x.id!==id; }); undo.push({op:"del",item:g}); if(selDraw===id) selDraw=null; saveDraw(); drawSVG(); renderProps(); return true; },
+    save:function(){ saveDraw(); }, redraw:function(){ drawSVG(); },
+    opts:function(){ return {dark:dark, lock:lockDraw, hide:hideDraw, magnetMode:magnetMode, stay:stayTool, color:drawColor, w:drawW, symbol:active}; },
+    need:needPts, name:toolName, fmt:fmt, uid:uid, toast:toast, alert:function(p){ addAlert(active, p); },
+    groups:function(){ return GROUPS; }, rail:function(){ renderRail(); }
+  };
   window.jhGetTool=function(){ return tool; }; /* 2026-12-17 the main chart's icon rail (jh-chart-railkit.js) reads the tool */
   window.jhChartTools=function(){ return GROUPS.map(function(g){ return {id:g.id,n:g.n,tools:g.tools.map(function(t){ return [t[0],t[2]]; })}; }); };
   window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };
