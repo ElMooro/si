@@ -73,7 +73,8 @@ header.hero .meta b{color:var(--t2);font-weight:500}
 .event-time{font-family:var(--mono);font-size:11px;color:var(--t3);text-align:right}
 .event-title{color:var(--t1);font-weight:600;font-size:15px;margin-bottom:4px}
 .event-title,.event-detail,.source-status{overflow-wrap:anywhere}
-.source-status{color:var(--t2);font-size:13px;margin-bottom:20px}
+.source-status{color:var(--t2);font-size:13px;margin:8px 0 4px}
+.source-box{margin-bottom:20px;color:var(--t2);font-size:13px}.source-box summary{cursor:pointer;color:var(--t2)}
 .filter-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 .event-detail{color:var(--t2);font-size:13px;line-height:1.5}
 .event-detail .pill{display:inline-block;font-family:var(--mono);font-size:11px;background:var(--bg3);padding:1px 6px;border-radius:3px;margin-right:4px;color:var(--t1)}
@@ -143,7 +144,9 @@ footer{margin-top:60px;padding:28px 24px;color:var(--t3);font-size:12px;text-ali
     <div class="kpi"><div class="lbl">Published alerts</div><div class="val" id="kpi-alerts" style="color:var(--orange)">—</div></div>
   </div>
 
+  <details class="source-box"><summary>Sources and their times</summary>
   <div id="source-status" class="source-status" role="status" aria-live="polite">Loading source availability…</div>
+  </details>
 
   <div class="filters" aria-label="Filter events">
     <button class="filter-btn active" data-filter="all">All</button>
@@ -273,11 +276,12 @@ async function load(){
     const trades = insider.recent_buys || insider.buys || insider.transactions || [];
     {
       for(const tr of rows(trades).slice(0, 50)){
-        const ttime = parseTime(tr.transaction_date || tr.filing_date || tr.date);
+        const ttime = parseTime(tr.transaction_date || tr.txn_date || tr.filing_date || tr.date || tr.filed_at);
         const ticker = tr.ticker || tr.symbol;
-        const insider_name = tr.name || tr.insider_name || tr.officer || "";
+        const insider_name = [text(tr.name || tr.insider_name || tr.officer || tr.insider), text(tr.role)].filter(Boolean).join(", ");
         const value = number(tr.value ?? tr.transaction_value ?? tr.total_value);
-        const action = text(tr.transaction_type || tr.acquired_disposed, "BUY");
+        const action = text(tr.transaction_type || tr.acquired_disposed || tr.code, "BUY");
+        if(tr.side === "sell") continue;
         if(action === "P" || action === "BUY" || (action || "").toLowerCase().includes("buy") || (action || "").toLowerCase().includes("acquir")){
           insiderBuys++;
           events.push({
@@ -285,11 +289,25 @@ async function load(){
             sev: value > 1e6 ? "HIGH" : value > 100000 ? "MED" : "LOW",
             time: ttime, timeKind: "Observation",
             title: `Insider buy: ${text(ticker)}`,
-            detail: `${text(insider_name)} · ${value !== null ? '$' + (value/1000).toFixed(0) + 'K' : 'amount n/a'}`,
+            detail: `${text(insider_name) ? text(insider_name) + ' · ' : ''}${text(tr.company) ? text(tr.company) + ' · ' : ''}${value !== null ? (value >= 1e6 ? '$' + (value/1e6).toFixed(1) + 'M' : '$' + (value/1000).toFixed(0) + 'K') : 'amount n/a'}`,
             sortKey: ttime ? ttime.getTime() : 0,
           });
         }
       }
+    }
+    // Several insiders buying the same stock (cluster buys)
+    for(const c of rows(insider.clusters || []).slice(0, 10)){
+      const n = number(c.insider_count), v = number(c.total_value);
+      const ctime = parseTime(c.last_filing || c.first_filing);
+      if(n === null || n < 2) continue;
+      events.push({
+        cat: "INSIDER",
+        sev: "HIGH",
+        time: ctime, timeKind: "Filed",
+        title: `Cluster buy: ${text(c.ticker)} · ${n} insiders`,
+        detail: `${text(c.company) ? text(c.company) + ' · ' : ''}${v !== null ? (v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + (v/1000).toFixed(0) + 'K') : 'amount n/a'} bought together`,
+        sortKey: ctime ? ctime.getTime() : 0,
+      });
     }
   }
 
@@ -302,16 +320,17 @@ async function load(){
     const pead = earnings.pead_signals || [];
     for(const p of rows(pead).slice(0, 15)){
       const ticker = p.ticker;
-      const sig = text(p.signal);
+      const sig = text(p.signal || p.pead_label);
       if(!sig || sig === "INSUFFICIENT_DATA") continue;
-      const eps = p.eps_surprise_pct;
-      const ret1d = p.price_return_1d_pct;
+      const yoyOnly = p.eps_surprise_pct == null && p.eps_yoy_pct != null;
+      const eps = yoyOnly ? p.eps_yoy_pct : p.eps_surprise_pct;
+      const ret1d = p.price_return_1d_pct ?? (record(p.returns) ? p.returns['1d'] : null);
       events.push({
         cat: "EARNINGS",
         sev: sig.includes("STRONG") ? "MED" : "INFO",
-        time: parseTime(p.report_date), timeKind: "Report",
+        time: parseTime(p.report_date || p.filing_date), timeKind: "Report",
         title: `${text(ticker)} · ${sig.replace(/_/g,' ').toLowerCase()}`,
-        detailHtml: `EPS surprise <span class="pill">${number(eps) === null ? "Unavailable" : fixed(eps,1) + "%"}</span> · 1d return <span class="${ret1d>0?'event-up':'event-down'}">${number(ret1d) === null ? "Unavailable" : fixed(ret1d,2) + "%"}</span>`,
+        detailHtml: `${yoyOnly ? 'EPS vs a year ago' : 'EPS surprise'} <span class="pill">${number(eps) === null ? "Unavailable" : fixed(eps,1) + "%"}</span> · 1d return <span class="${ret1d>0?'event-up':'event-down'}">${number(ret1d) === null ? "Unavailable" : fixed(ret1d,2) + "%"}</span>`,
         sortKey: 0,
       });
     }
@@ -344,16 +363,18 @@ async function load(){
 
   // 5. DIVERGENCES
   if(divergence){
-    const divs = divergence.divergences || divergence.active_divergences || [];
+    const rel = Array.isArray(divergence.relationships) ? divergence.relationships.filter(r => record(r) && r.status === "ok" && Math.abs(number(r.z_score) ?? 0) >= 1) : [];
+    rel.sort((a, b) => Math.abs(number(b.z_score)) - Math.abs(number(a.z_score)));
+    const divs = divergence.divergences || divergence.active_divergences || rel;
     for(const d of rows(divs).slice(0, 10)){
       const z = number(d.residual_z ?? d.z_score);
-      const pair = d.pair || `${text(d.asset_y)} vs ${text(d.asset_x)}`;
+      const pair = d.pair || text(d.name) || `${text(d.asset_y)} vs ${text(d.asset_x)}`;
       events.push({
         cat: "DIVERGENCE",
         sev: Math.abs(z) >= 2.5 ? "MED" : "LOW",
-        time: parseTime(divergence.generated_at),
+        time: parseTime(divergence.generated_at || divergence.as_of),
         title: `Divergence: ${text(pair)}`,
-        detailHtml: `Residual z = <span class="pill">${z !== null && z >= 0 ? '+' : ''}${fixed(z,2)}</span>`,
+        detailHtml: `Residual z = <span class="pill">${z !== null && z >= 0 ? '+' : ''}${fixed(z,2)}</span>${text(d.mispricing) ? ' · ' + esc(text(d.mispricing)) : ''}`,
         sortKey: 0,
       });
     }
@@ -365,15 +386,16 @@ async function load(){
 
   // 6. CORRELATION
   if(correl){
-    const breaks = correl.regime_breaks || [];
-    for(const b of rows(breaks).slice(0, 10)){
+    const breaks = rows(correl.regime_breaks || []).slice(0, 10).concat(Array.isArray(correl.decouplings) ? correl.decouplings.slice(0, 6).map(b => record(b) ? {...b, _decouple: true} : b) : []);
+    for(const b of rows(breaks)){
       const ta = b.ticker_a, tb = b.ticker_b;
       const delta = number(b.delta_30d_vs_90d);
+      const names = text(b.name_a) && text(b.name_b) ? ` (${text(b.name_a)} vs ${text(b.name_b)})` : '';
       events.push({
         cat: "CORRELATION",
         sev: Math.abs(delta || 0) >= 0.4 ? "HIGH" : "MED",
         time: parseTime(correl.generated_at),
-        title: `Correlation regime break: ${text(ta)}↔${text(tb)}`,
+        title: `${b._decouple ? 'Decoupling' : 'Correlation regime break'}: ${text(ta)}↔${text(tb)}${names}`,
         detailHtml: `30d-vs-90d Δ = <span class="pill">${delta !== null && delta >= 0 ? '+' : ''}${fixed(delta,2)}</span>`,
         sortKey: 0,
       });
@@ -412,9 +434,9 @@ async function load(){
         events.push({
           cat: "WHATS_CHANGED",
           sev: severity(c.severity, "INFO"),
-          time: parseTime(whatsChanged.generated_at),
+          time: parseTime(whatsChanged.generated_at || whatsChanged.as_of),
           title: text(c.title) || text(c.summary) || text(c.field) || "What changed",
-          detail: text(c.detail) || text(c.description) || JSON.stringify(c).slice(0, 150),
+          detail: text(c.detail) || text(c.description) || (text(c.category) ? text(c.category).replace(/_/g, ' ') : ''),
           sortKey: 0,
         });
       }
@@ -436,7 +458,8 @@ async function load(){
 
   });
 
-  // Sort newest first (mostly by sortKey or by sev)
+  // Sort newest first: every event with a source time sorts by it
+  for(const e of events) if(!e.sortKey && e.time) e.sortKey = e.time.getTime();
   events.sort((a, b) => {
     if(a.sortKey && b.sortKey) return b.sortKey - a.sortKey;
     if(a.sortKey) return -1;
