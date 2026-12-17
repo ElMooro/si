@@ -820,6 +820,18 @@ app.whenReady().then(() => {
       tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
       closeTab: (id) => tabs.close(id),
       execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
+      // 2026-12-17: real mouse input inside a tab (drawing tools check: place, drag, undo with the app's own pointer)
+      mouseInTab: async (id, steps) => {
+        const t = tabs.get(id); if (!t) return false;
+        const wc = t.view.webContents;
+        for (const s of steps || []) {
+          if (s.wait) { await new Promise(r => setTimeout(r, s.wait)); continue; }
+          if (s.key) { wc.sendInputEvent({ type: 'keyDown', keyCode: s.key, modifiers: s.mods || [] }); wc.sendInputEvent({ type: 'keyUp', keyCode: s.key, modifiers: s.mods || [] }); continue; }
+          wc.sendInputEvent({ type: s.type, x: Math.round(s.x), y: Math.round(s.y), button: 'left', clickCount: s.type === 'mouseMove' ? 0 : 1, movementX: 0, movementY: 0 });
+          await new Promise(r => setTimeout(r, s.type === 'mouseMove' ? 16 : 40));
+        }
+        return true;
+      },
       capture: async (id) => { const t = tabs.get(id); if (!t) return null; const img = await t.view.webContents.capturePage(); return img.toPNG().toString('base64'); },
       captureWindow: async () => {
         // The whole window as the user sees it (frame, menu, the page and the search box on top), built from the app's own

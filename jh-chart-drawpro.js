@@ -1,5 +1,5 @@
 /*
- * jh-chart-drawpro.js 1.0.0 (2026-12-17)
+ * jh-chart-drawpro.js 1.1.0 (2026-12-17)
  *
  * Main chart drawing tools, rebuilt to work like TradingView (Khalid, Dec 17 18:02-18:04 UTC: "the fib, price range and date range,
  * price and date range, measure tools aren't great and aren't easy to use. Make them like TradingView ... make them in white ...
@@ -22,7 +22,7 @@
  */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var OLD_DEF = "#2962ff";
   var PALETTE = ["#ffffff", "#ffeb3b", "#39ff14", "#ff1744", "#22d3ee", "#ff9100", "#ff40ff", "#2962ff", "#b388ff", "#9aa4b2"];
   var FIB_COL = { "0": "#ffffff", "0.236": "#ff1744", "0.382": "#ff9100", "0.5": "#ffeb3b", "0.618": "#39ff14", "0.786": "#22d3ee",
@@ -874,8 +874,12 @@
     clone: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="6" width="9" height="9" rx="1.5"/><path d="M12 6V4.5A1.5 1.5 0 0 0 10.5 3h-6A1.5 1.5 0 0 0 3 4.5v6A1.5 1.5 0 0 0 4.5 12H6"/></svg>',
     lock: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="8" width="10" height="7" rx="1.5"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>',
     unlock: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="8" width="10" height="7" rx="1.5"/><path d="M6 8V5.5a3 3 0 0 1 5.8-1"/></svg>',
-    del: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v5M10 8v5"/></svg>'
+    del: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v5M10 8v5"/></svg>',
+    undo: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4L3 7l3 3"/><path d="M3 7h7.5a4 4 0 0 1 0 8H7"/></svg>',
+    redo: '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l3 3-3 3"/><path d="M15 7H7.5a4 4 0 0 0 0 8H11"/></svg>'
   };
+  // 2026-12-17: undo / redo on the bar too (the engine's stack now holds moves, drags and style edits)
+  function hist() { try { return (C.history && C.history()) || { undo: 0, redo: 0 }; } catch (e) { return { undo: 0, redo: 0 }; } }
   function selected() {
     var id = C.sel(); if (!id) return null;
     return (C.drawings() || []).filter(function (z) { return z.id === id; })[0] || null;
@@ -891,7 +895,10 @@
   }
   function barHtml(d) {
     var c = colOf(d), st = d.style || "solid", ext = d.ext != null ? d.ext : (d.kind === "ray" ? "right" : d.kind === "extended" ? "both" : "none");
-    var h = '<button data-a="color" title="Colour"><i style="background:' + c + '"></i></button>' +
+    var hs = hist();
+    var h = '<button data-a="undo" title="Undo (Ctrl+Z)"' + (hs.undo ? "" : " disabled") + ">" + ICO.undo + "</button>" +
+      '<button data-a="redo" title="Redo (Ctrl+Y)"' + (hs.redo ? "" : " disabled") + ">" + ICO.redo + '</button><span class="sep"></span>' +
+      '<button data-a="color" title="Colour"><i style="background:' + c + '"></i></button>' +
       '<button data-a="width" title="Line width ' + wOf(d) + '">' + ICO.w(Math.min(4, wOf(d))) + "<b>" + wOf(d) + "</b></button>";
     if (OWN[d.kind]) h += '<button data-a="style" title="Line style: ' + st + '">' + ICO.style(st) + "</button>";
     if (LINEISH[d.kind]) h += '<button data-a="ext" class="' + (ext !== "none" ? "on" : "") + '" title="Extend: ' + ext + '">' + ICO.ext + "</button>";
@@ -910,7 +917,7 @@
     // 2026-12-17: no bar while a new drawing is being placed (taps near the top of the chart went to the bar on a phone)
     if (!d || !chartEl || opts().hide || place || isOwnTool()) { if (bar) bar.style.display = "none"; palOpen = false; lastBarKey = ""; return; }
     ensureBar();
-    var key = d.id + "|" + colOf(d) + "|" + wOf(d) + "|" + (d.style || "") + "|" + (d.ext || "") + "|" + !!d.lock + "|" + !!d.xalert + "|" + palOpen;
+    var hk = hist(), key = hk.undo + "/" + hk.redo + "|" + d.id + "|" + colOf(d) + "|" + wOf(d) + "|" + (d.style || "") + "|" + (d.ext || "") + "|" + !!d.lock + "|" + !!d.xalert + "|" + palOpen;
     if (key !== lastBarKey) { bar.innerHTML = barHtml(d); lastBarKey = key; }
     var g = geo[d.id], r = chartEl.getBoundingClientRect(), top = Infinity, bot = -Infinity, xs = [];
     if (!OWN[d.kind]) g = { hp: (d.points || []).map(P).filter(Boolean), boxes: [] };
@@ -937,6 +944,7 @@
     if (sw) { d.color = sw.getAttribute("data-c"); d.cpick = true; keepStyle({ color: d.color }); palOpen = false; C.save(); redraw(); return; }
     var b = e.target.closest && e.target.closest("button[data-a]"); if (!b) return;
     var a = b.getAttribute("data-a");
+    if (a === "undo" || a === "redo") { palOpen = false; try { C[a](); } catch (er) {} lastBarKey = ""; redraw(); return; }
     if (a === "color") { palOpen = !palOpen; lastBarKey = ""; layoutBar(); return; }
     if (a === "width") { var n = wOf(d) >= 4 ? 1 : Math.floor(wOf(d)) + 1; d.w = n; d.wpick = true; if (OWN[d.kind]) keepStyle({ w: n }); }
     else if (a === "style") { d.style = d.style === "dash" ? "dot" : d.style === "dot" ? "solid" : "dash"; }
@@ -992,6 +1000,7 @@
       "#jhdp-bar{position:fixed;z-index:60;display:none;align-items:center;gap:2px;flex-wrap:wrap;max-width:360px;padding:3px;background:#1e222d;border:1px solid #434651;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.55);font:12px Inter,Segoe UI,Arial,sans-serif;color:#d1d4dc;user-select:none}" +
       "#jhdp-bar button{all:unset;box-sizing:border-box;min-width:30px;height:30px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:3px;border-radius:5px;cursor:pointer;color:#d1d4dc}" +
       "#jhdp-bar button:hover{background:#2a2e39;color:#fff}#jhdp-bar button.on{background:#2962ff33;color:#fff}#jhdp-bar button.del:hover{background:#ff174433;color:#ff5c7a}" +
+      "#jhdp-bar button[disabled]{opacity:.35;cursor:default;background:none}#jhdp-bar .sep{width:1px;align-self:stretch;margin:4px 2px;background:#363a45}" +
       "#jhdp-bar button b{font-weight:600;font-size:11px}#jhdp-bar button i{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff3}" +
       "#jhdp-bar .pal{flex-basis:100%;display:flex;gap:6px;padding:6px 4px 3px}#jhdp-bar .pal i{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid #fff2}#jhdp-bar .pal i.on{border-color:#fff;box-shadow:0 0 0 2px #2962ff}" +
       "@media (pointer:coarse){#jhdp-bar button{min-width:38px;height:38px}#jhdp-bar .pal i{width:28px;height:28px}}" +

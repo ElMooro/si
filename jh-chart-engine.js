@@ -5042,8 +5042,33 @@ else if(o.id==="rvol"){
     chart2=refs[0]; chart3=refs[1]; chart4=refs[2];
   }
 
-  function saveDraw(){ var all=loadJSON(DRAW_KEY,{}); all[active]=drawings; saveJSON(DRAW_KEY, all); }
-  function loadDraw(){ var all=loadJSON(DRAW_KEY,{}); drawings=all[active]||[]; pending=null; selDraw=null; }
+  /* 2026-12-17 undo / redo also cover moves, drags and style edits, like TradingView: each save compares every drawing with the last saved copy */
+  var drawBase={}, drawNoTrack=false;
+  function drawSnap(d){ return JSON.stringify(d,function(k,v){ return (k==="xside"||k==="xfired"||(k&&k.charAt(0)==="_"))?undefined:v; }); }
+  function drawRebase(){ drawBase={}; drawings.forEach(function(d){ if(d&&d.id!=null) drawBase[d.id]=drawSnap(d); }); }
+  function drawTrack(){
+    if(drawNoTrack) return;
+    var top=undo[undo.length-1];
+    if(top&&top.op==="add"&&pending&&pending.id===top.id) top.open=true;
+    drawings.forEach(function(d){
+      if(!d||d.id==null) return;
+      var b=drawBase[d.id]; if(b==null) return;
+      var s=drawSnap(d); if(s===b) return;
+      if(top&&top.op==="add"&&top.id===d.id&&top.open){ if(!(pending&&pending.id===d.id)) top.open=false; return; }
+      if(pending&&pending.id===d.id) return;
+      undo.push({op:"edit",id:d.id,before:b,after:s}); redo=[];
+    });
+  }
+  function drawApply(id,snap){
+    var d=drawings.find(function(x){ return x.id===id; }); if(!d||!snap) return false;
+    var xs=d.xside, xf=d.xfired, v=JSON.parse(snap);
+    Object.keys(d).forEach(function(k){ if(k!=="xside"&&k!=="xfired") delete d[k]; });
+    Object.keys(v).forEach(function(k){ d[k]=v[k]; });
+    if(xs!=null) d.xside=xs; if(xf!=null) d.xfired=xf;
+    return true;
+  }
+  function saveDraw(){ drawTrack(); var all=loadJSON(DRAW_KEY,{}); all[active]=drawings; saveJSON(DRAW_KEY, all); drawRebase(); }
+  function loadDraw(){ var all=loadJSON(DRAW_KEY,{}); drawings=all[active]||[]; pending=null; selDraw=null; drawRebase(); }
   function xy(t,p){ if(!mainSeries) return null; var x=chart.timeScale().timeToCoordinate(t); var y=mainSeries.priceToCoordinate(p); if(x==null||y==null) return null; return {x:x,y:y}; }
   function ln(x1,y1,x2,y2,c,w,dash){
     var crisp=(x1===x2||y1===y2)?' shape-rendering="crispEdges"':' shape-rendering="geometricPrecision"';
@@ -6249,15 +6274,17 @@ else if(o.id==="rvol"){
 
   function undoDraw(){
     var u=undo.pop(); if(!u) return; redo.push(u);
-    if(u.op==="add") drawings=drawings.filter(function(d){ return d.id!==u.id; });
+    if(u.op==="add"){ drawings=drawings.filter(function(d){ return d.id!==u.id; }); if(pending&&pending.id===u.id) pending=null; if(selDraw===u.id) selDraw=null; }
     else if(u.op==="del" && u.item) drawings.push(u.item);
-    saveDraw(); drawSVG();
+    else if(u.op==="edit") drawApply(u.id,u.before);
+    drawNoTrack=true; try{ saveDraw(); } finally { drawNoTrack=false; } drawSVG(); renderProps();
   }
   function redoDraw(){
     var u=redo.pop(); if(!u) return; undo.push(u);
     if(u.op==="add" && u.item){ if(!drawings.some(function(d){return d.id===u.id;})) drawings.push(u.item); }
-    else if(u.op==="del" && u.item) drawings=drawings.filter(function(d){ return d.id!==u.item.id; });
-    saveDraw(); drawSVG();
+    else if(u.op==="del" && u.item){ drawings=drawings.filter(function(d){ return d.id!==u.item.id; }); if(selDraw===u.item.id) selDraw=null; }
+    else if(u.op==="edit") drawApply(u.id,u.after);
+    drawNoTrack=true; try{ saveDraw(); } finally { drawNoTrack=false; } drawSVG(); renderProps();
   }
   function clearDraw(){ if(lockDraw){ toast("Drawings locked"); return; } undo=undo.concat(drawings.map(function(d){return {op:"del",item:d};})); drawings=[]; pending=null; selDraw=null; saveDraw(); drawSVG(); }
 
@@ -8916,7 +8943,8 @@ else if(o.id==="rvol"){
     save:function(){ saveDraw(); }, redraw:function(){ drawSVG(); },
     opts:function(){ return {dark:dark, lock:lockDraw, hide:hideDraw, magnetMode:magnetMode, stay:stayTool, color:drawColor, w:drawW, symbol:active}; },
     need:needPts, name:toolName, fmt:fmt, uid:uid, toast:toast, alert:function(p){ addAlert(active, p); },
-    groups:function(){ return GROUPS; }, rail:function(){ renderRail(); }
+    groups:function(){ return GROUPS; }, rail:function(){ renderRail(); },
+    undo:function(){ undoDraw(); }, redo:function(){ redoDraw(); }, history:function(){ return {undo:undo.length, redo:redo.length, last:undo.length?undo[undo.length-1].op:null}; }
   };
   window.jhGetTool=function(){ return tool; }; /* 2026-12-17 the main chart's icon rail (jh-chart-railkit.js) reads the tool */
   window.jhChartTools=function(){ return GROUPS.map(function(g){ return {id:g.id,n:g.n,tools:g.tools.map(function(t){ return [t[0],t[2]]; })}; }); };

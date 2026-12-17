@@ -14,7 +14,7 @@ test('tab prices keep refreshing with auto refresh off', () => {
   assert.match(eng, /if\(tabQ\.busy \|\| replay\.on \|\| document\.hidden\) return;/);
   assert.ok(!/if\(tabQ\.busy \|\| !liveOn/.test(eng));
   assert.match(eng, /tabQuoteText\(q\)\{ var up=q\.chg>=0; return fmt\(q\.last\)\+" "\+\(up\?"\+":""\)\+\(q\.chg\*100\)\.toFixed\(2\)\+"%"; \}/);
-  assert.match(read('chart.html'), /&dpro=20261217&tq=20261217&fit=/);
+  assert.match(read('chart.html'), /&dpro=20261217&tq=20261217&(?:dund=20261217&)?fit=/);
 });
 
 test('full screen and phone keep the tab line readable', () => {
@@ -28,7 +28,7 @@ test('full screen and phone keep the tab line readable', () => {
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-tab-live/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelDrawUndo(read(f), f)), L[f].after, f);   // Dec 17 drawing undo layer sits on top (tests/chart-draw-undo.test.js)
     assert.equal(sha(ledger.peelTabLive(read(f), f)), L[f].before, f);
   }
 });
