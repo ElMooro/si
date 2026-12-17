@@ -13,6 +13,10 @@ on:
         description: 'true = one daily run that publishes even if a few banks are short'
         required: false
         default: 'false'
+      deploy_code:
+        description: 'true = write the engine code from main first (after its tests pass), for when the deploy queue is hours long'
+        required: false
+        default: 'false'
 permissions:
   contents: read
 concurrency:
@@ -34,5 +38,10 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
+      - name: Engine tests
+        if: github.event.inputs.deploy_code == 'true'
+        run: |
+          python3 aws/lambdas/justhodl-asset-picker/tests/run_tests.py
+          python3 aws/lambdas/justhodl-asset-picker/tests/sim_run.py
       - name: Fill
-        run: python3 scripts/asset_picker_fill.py --max-minutes "${{ github.event.inputs.minutes }}" --publish-partial "${{ github.event.inputs.publish_partial }}"
+        run: python3 scripts/asset_picker_fill.py --max-minutes "${{ github.event.inputs.minutes }}" --publish-partial "${{ github.event.inputs.publish_partial }}" --deploy-code "${{ github.event.inputs.deploy_code }}"

@@ -38,7 +38,7 @@ def summary():
     a = d.get("assets") or {}
     print("ASSETS", a.get("method"), json.dumps({k: a.get(k) for k in ("record", "late", "early_sharpe")})[:1200])
     for x in (a.get("board") or [])[:14]:
-        print("ASSET", json.dumps({k: x.get(k) for k in ("sym", "class", "exp_12m", "vol", "score", "win", "p10", "picked_hit", "picked_avg", "picked_worst", "trend_up")}))
+        print("ASSET", json.dumps({k: x.get(k) for k in ("sym", "class", "exp_12m", "vol", "score", "win", "p10", "picked_hit", "picked_avg", "picked_worst", "trend_up", "method_score", "held_now")}))
     f = d.get("funds") or {}
     print("FUNDS", f.get("count"), json.dumps(f.get("record") and {k: f["record"].get(k) for k in ("all", "note", "funds_tested")})[:900])
     for x in (f.get("rows") or [])[:10]:
@@ -47,16 +47,47 @@ def summary():
     print("ROTATION", json.dumps({k: r.get(k) for k in ("record", "picks_now")})[:900])
     for x in (d.get("ideas") or [])[:20]:
         print("IDEA", json.dumps(x)[:300])
+    print("EDGE", json.dumps(d.get("edge"))[:1500])
     print("HONESTY", json.dumps(d.get("honesty"))[:1500])
+
+
+def deploy_code():
+    """Write the engine's code the way deploy-lambdas packs it (aws/shared modules, then the engine's source), when the
+    deploy queue is hours long. Settings, schedule and permissions stay as the deploy left them; the queued push deploy
+    later writes the same code."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root / "aws" / "ops"))
+    import _lambda_deploy_helpers as H
+    lam = boto3.client("lambda", region_name="us-east-1")
+    z = H.build_zip(root / "aws" / "lambdas" / FN / "source")
+    before = lam.get_function_configuration(FunctionName=FN)["LastModified"]
+    for _ in range(12):
+        try:
+            lam.update_function_code(FunctionName=FN, ZipFile=z)
+            break
+        except lam.exceptions.ResourceConflictException:
+            time.sleep(20)
+    for _ in range(60):
+        c = lam.get_function_configuration(FunctionName=FN)
+        if c.get("LastUpdateStatus") == "Successful" and c["LastModified"] != before:
+            print("code in place: zip %d bytes, modified %s" % (len(z), c["LastModified"]))
+            return True
+        time.sleep(5)
+    print("code not confirmed in place (status %s)" % c.get("LastUpdateStatus"))
+    return False
 
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--deploy-code", default="false", help="true: write the engine's code from this checkout first")
     ap.add_argument("--max-minutes", type=float, default=320)
     ap.add_argument("--threads", type=int, default=12)
     ap.add_argument("--publish-partial", default="false",
                     help="true: one daily run that publishes even if a few banks are short")
     a = ap.parse_args()
+    if a.deploy_code.lower() == "true" and not deploy_code():
+        return 1
     lam = boto3.client("lambda", region_name="us-east-1",
                        config=Config(read_timeout=960, connect_timeout=20, retries={"max_attempts": 0}))
     if a.publish_partial.lower() == "true":
