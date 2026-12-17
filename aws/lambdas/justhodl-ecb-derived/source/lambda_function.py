@@ -20,7 +20,13 @@ v2.0 adds the Top-10 gap-fills (ops 1522) + the important-ECB sweep:
   SWEEP: SPF long-term inflation expectations - BSI loans to NFC/HH YoY (credit
   impulse) - EUR/USD + nominal EER trend.
 
-OUTPUT: data/ecb-derived.json · SCHEDULE: daily 14:40 UTC.
+OUTPUT: data/ecb-derived.json · SCHEDULE: daily 15:30 UTC.
+
+v2.1 (2026-12-17): run budget. On Dec 16 the ECB data service answered so slowly that the
+reads, one after another at 40 s each, used up the whole Lambda time and nothing was written
+(3 timeouts, a dead letter). Every outside read now takes its timeout from what is left of the
+run and is skipped once less than 90 s is left, so the brief is always written; the Lambda
+timeout is 900 s.
 """
 import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)
 import json, time, ssl, statistics, os, bisect
@@ -39,12 +45,26 @@ s3 = boto3.client("s3", region_name=REGION)
 _ctx = ssl.create_default_context(); _ctx.check_hostname = False; _ctx.verify_mode = ssl.CERT_NONE
 
 
+_DEADLINE = [None]  # epoch seconds after which outside reads are skipped (set per run)
+
+
+def _tmo(n):
+    """Timeout for one outside read: n seconds, cut to what is left of the run budget."""
+    d = _DEADLINE[0]
+    if d is None:
+        return n
+    rem = d - time.time()
+    if rem < 3:
+        raise TimeoutError("run budget spent, read skipped")
+    return max(3, min(n, rem))
+
+
 def ecb_csv(key, last_n=None, start=None):
     q = "?format=csvdata"
     if last_n: q += f"&lastNObservations={last_n}"
     if start: q += f"&startPeriod={start}"
     try:
-        raw = urllib.request.urlopen(urllib.request.Request(ECB + key + q, headers=HEADERS), timeout=40, context=_ctx).read()
+        raw = urllib.request.urlopen(urllib.request.Request(ECB + key + q, headers=HEADERS), timeout=_tmo(40), context=_ctx).read()
         if raw[:2] == b"\x1f\x8b":
             import gzip; raw = gzip.decompress(raw)
         text = raw.decode("utf-8", "replace")
@@ -71,7 +91,7 @@ def ecb_multi(path, last_n=None, start=None):
     if start: q += f"&startPeriod={start}"
     out = {}
     try:
-        raw = urllib.request.urlopen(urllib.request.Request(ECB + path + q, headers=HEADERS), timeout=45, context=_ctx).read()
+        raw = urllib.request.urlopen(urllib.request.Request(ECB + path + q, headers=HEADERS), timeout=_tmo(45), context=_ctx).read()
         if raw[:2] == b"\x1f\x8b":
             import gzip; raw = gzip.decompress(raw)
         lines = raw.decode("utf-8", "replace").strip().split("\n")
@@ -94,7 +114,7 @@ def ecb_multi(path, last_n=None, start=None):
 def fred_series(sid):
     try:
         u = f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}&api_key={FRED_KEY}&file_type=json&sort_order=desc&limit=200"
-        d = json.loads(urllib.request.urlopen(u, timeout=20).read().decode())
+        d = json.loads(urllib.request.urlopen(u, timeout=_tmo(20)).read().decode())
         obs = [(o["date"], float(o["value"])) for o in d.get("observations", []) if o["value"] not in (".", "")]
         obs.sort()
         return obs
@@ -110,6 +130,10 @@ def zscore(vals, lookback=260):
 
 
 def lambda_handler(event=None, context=None):
+    try:
+        _DEADLINE[0] = time.time() + context.get_remaining_time_in_millis() / 1000.0 - 90
+    except Exception:  # noqa: BLE001  (local runs have no context)
+        _DEADLINE[0] = None
     t0 = time.time(); out = {"engine": "ecb-derived", "version": "3.4.0",
                              "generated_at": datetime.now(timezone.utc).isoformat(), "indicators": {}}
 
@@ -335,7 +359,7 @@ def lambda_handler(event=None, context=None):
             try:
                 u = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_manr"
                      f"?format=JSON&lang=EN&geo={geo}&coicop={coicop}&lastTimePeriod={n}")
-                raw = urllib.request.urlopen(urllib.request.Request(u, headers=HEADERS), timeout=30, context=_ctx).read()
+                raw = urllib.request.urlopen(urllib.request.Request(u, headers=HEADERS), timeout=_tmo(30), context=_ctx).read()
                 j = json.loads(raw)
                 idx = j.get("dimension", {}).get("time", {}).get("category", {}).get("index", {})
                 vals = j.get("value", {})
@@ -770,7 +794,7 @@ def lambda_handler(event=None, context=None):
             u = ("https://api.stlouisfed.org/fred/series/observations?"
                  + _up.urlencode({"series_id": sid, "api_key": FRED_KEY, "file_type": "json",
                                    "observation_start": start, "limit": 100000}))
-            j = json.loads(urllib.request.urlopen(u, timeout=35).read())
+            j = json.loads(urllib.request.urlopen(u, timeout=_tmo(35)).read())
             o = [(x["date"], float(x["value"])) for x in j.get("observations", [])
                  if x.get("value") not in (".", "")]
             o.sort(); return o
@@ -794,7 +818,7 @@ def lambda_handler(event=None, context=None):
                 u = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
                      f"{dataset}?format=JSON&lang=EN&geo={geo}&{q}&lastTimePeriod={n}")
                 raw = urllib.request.urlopen(urllib.request.Request(u, headers=HEADERS),
-                                              timeout=35, context=_ctx).read()
+                                              timeout=_tmo(35), context=_ctx).read()
                 j = json.loads(raw)
                 idx = (j.get("dimension", {}).get("time", {}).get("category", {})
                         .get("index", {}))
@@ -1023,7 +1047,7 @@ def lambda_handler(event=None, context=None):
         try:
             u = (f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}"
                  f"&api_key={FRED_KEY}&file_type=json&observation_start={start}&limit=100000")
-            d = json.loads(urllib.request.urlopen(u, timeout=40).read().decode())
+            d = json.loads(urllib.request.urlopen(u, timeout=_tmo(40)).read().decode())
             o = [(x["date"], float(x["value"])) for x in d.get("observations", [])
                  if x.get("value") not in (".", "")]
             o.sort(); return o
@@ -1390,7 +1414,7 @@ def lambda_handler(event=None, context=None):
                                           headers={"Content-Type": "application/json",
                                                    "x-api-key": akey,
                                                    "anthropic-version": "2023-06-01"})
-            resp = json.loads(urllib.request.urlopen(req, timeout=60).read())
+            resp = json.loads(urllib.request.urlopen(req, timeout=_tmo(60)).read())
             txt = "".join(b_.get("text", "") for b_ in resp.get("content", []))
             txt = txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
             def _salvage(t):
