@@ -15497,7 +15497,7 @@
    ]
   },
   {
-   "expr": "cron(45 12 * * ? *)",
+   "expr": "cron(0 15 ? * MON-FRI *)",
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-gamma-vol-daily",

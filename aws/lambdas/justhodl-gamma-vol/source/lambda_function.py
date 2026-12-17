@@ -38,7 +38,7 @@ from botocore.config import Config
 import gv_build as B
 
 ENGINE = "justhodl-gamma-vol"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 GAMMA_DOC = "data/dealer-gamma.json"
 GAMMA_HIST = "data/dealer-gamma/history.json"
@@ -271,12 +271,12 @@ def tbill_rate(log):
 def compact(ch):
     return {"spot": ch.get("spot"), "time": ch.get("time"), "close_h": ch.get("close_h"),
             "expiries": [[e, [[c["K"], 1 if c["call"] else 0, c["oi"], c["bid"], c["ask"], round(c["yiv"], 5),
-                               1 if c.get("mark") else 0] for c in rows]] for e, rows in ch["expiries"]]}
+                               1 if c.get("mark") else 0, c.get("last") or 0] for c in rows]] for e, rows in ch["expiries"]]}
 
 
 def uncompact(d):
     return {"spot": d.get("spot"), "time": d.get("time"), "close_h": d.get("close_h"),
-            "expiries": [(e, [{"K": r[0], "call": bool(r[1]), "oi": r[2], "bid": r[3], "ask": r[4], "last": 0.0,
+            "expiries": [(e, [{"K": r[0], "call": bool(r[1]), "oi": r[2], "bid": r[3], "ask": r[4], "last": r[7] if len(r) > 7 else 0.0,
                                "yiv": r[5], "vol": 0.0, "mark": bool(r[6])} for r in rows]) for e, rows in d["expiries"]]}
 
 
@@ -324,10 +324,13 @@ def analyse(key, name, group, ch, r, now_ts, closes, mult, grid):
     day_iv = surf.iv(0.0, 1 / 365.0) if surf.ok() else None
     wk_iv = surf.iv(0.0, 7 / 365.0) if surf.ok() else None
     ann = 365 if key in ("BTC", "ETH") else 252
+    rows_oi = [c for _T, _e, rows in chain for c in rows if c["oi"] > 0]
+    live = sum(1 for c in rows_oi if c["bid"] > 0 or c.get("mark"))
     oi_c = sum(c[3] for c in cons if c[4])
     oi_p = sum(c[3] for c in cons if not c[4])
     u = {"key": key, "name": name, "group": group, "spot": round(S, 4), "q": round(q, 4), "mult": mult,
-         "expiries": len(chain), "contracts": len(cons), "oi_calls": int(oi_c), "oi_puts": int(oi_p),
+         "expiries": len(chain), "contracts": len(cons),
+         "live_quotes_pct": round(100.0 * live / len(rows_oi), 1) if rows_oi else None, "oi_calls": int(oi_c), "oi_puts": int(oi_p),
          "pc_oi": round(oi_p / oi_c, 2) if oi_c else None,
          "max_pain": B.max_pain(mp_rows), "max_pain_exp": next((e for T, e, rows in chain if rows is mp_rows), None),
          "move_day": round(S * day_iv / math.sqrt(ann), 4) if day_iv else None,
@@ -390,8 +393,8 @@ def combine_sp500(spx, spy, r):
          "gex": {"net": net, "call": g1["call"] + g2["call"], "put": g1["put"] + g2["put"],
                  "vanna": g1["vanna"] + g2["vanna"], "charm": g1["charm"] + g2["charm"],
                  "flip": round(flip, 2) if flip else None,
-                 "call_wall": max(near, key=lambda K: near[K][0]) if near else None,
-                 "put_wall": min(near, key=lambda K: near[K][1]) if near else None,
+                 "call_wall": B.walls(near, S)[0],
+                 "put_wall": B.walls(near, S)[1],
                  "top_strikes": sorted(sorted(near, key=lambda K: -abs(near[K][0] + near[K][1]))[:6]),
                  "regime": B.regime(net, S, flip)},
          "profile": prof, "by_strike": [[K, round(v[0]), round(v[1]), int(v[2]), int(v[3])] for K, v in sorted(near.items())],

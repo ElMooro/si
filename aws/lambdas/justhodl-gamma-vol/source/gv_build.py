@@ -153,6 +153,9 @@ def smile_points(S, T, r, q, rows):
                 iv = c["yiv"]
         elif c.get("mark") and 0.02 < c["yiv"] < 4:
             iv = c["yiv"]
+        elif c.get("last", 0) > 0 and c["oi"] > 0:
+            # Outside the session Yahoo zeroes stock option bids; the last trade still prices the strike.
+            iv = implied(c["last"], S, K, T, r, q, c["call"])
         if iv and 0.02 < iv < 4:
             pts.append((math.log(K / F), iv))
     pts.sort()
@@ -221,7 +224,7 @@ def contracts_with_iv(S, r, q, chain, surf):
                 continue
             iv = surf.iv(math.log(c["K"] / F), T) if surf.ok() else None
             if not iv:
-                iv = c["yiv"] if 0.02 < c["yiv"] < 4 and (c["bid"] > 0 or c.get("mark")) else None
+                iv = c["yiv"] if 0.02 < c["yiv"] < 4 and (c["bid"] > 0 or c.get("mark") or c.get("last", 0) > 0) else None
             if not iv:
                 continue
             out.append((c["K"], T, iv, c["oi"], c["call"], e))
@@ -237,6 +240,17 @@ def net_gex_at(x, r, q, cons, mult):
         g = math.exp(-q * T) * npdf(d1) / (x * sq)
         tot += (oi if call else -oi) * g
     return tot * mult * x * x * 0.01
+
+
+def walls(near, S):
+    """near: {K: [call gex, put gex, ...]}. Call wall = largest call gamma at or above spot, put wall = largest put gamma
+    at or below spot (the usual reading; one round strike often holds both books, and without the side rule the two
+    walls land on the same number). Falls back to the whole window when a side is empty."""
+    above = {K: v for K, v in near.items() if K >= S and v[0] > 0}
+    below = {K: v for K, v in near.items() if K <= S and v[1] < 0}
+    cw = max(above, key=lambda K: above[K][0]) if above else (max(near, key=lambda K: near[K][0]) if near else None)
+    pw = min(below, key=lambda K: below[K][1]) if below else (min(near, key=lambda K: near[K][1]) if near else None)
+    return cw, pw
 
 
 def exposures(S, r, q, cons, mult, grid_pct, now_ts):
@@ -277,8 +291,7 @@ def exposures(S, r, q, cons, mult, grid_pct, now_ts):
                 best = x
     flip = best
     near = {K: v for K, v in strikes.items() if abs(K / S - 1) <= grid_pct * 1.6}
-    call_wall = max(near, key=lambda K: near[K][0]) if near else None
-    put_wall = min(near, key=lambda K: near[K][1]) if near else None
+    call_wall, put_wall = walls(near, S)
     top = sorted(near, key=lambda K: -abs(near[K][0] + near[K][1]))[:6]
     near_exp = sorted(exps)[:1]
     day_share = None
@@ -401,6 +414,9 @@ def says(name, u):
         s = "Dealers look short gamma: if %s falls 1%% they would sell about %s and buy into rises, which tends to make moves bigger." % (name, unit)
     if flip and S:
         s += " The flip sits at %s (%+.1f%% from here)." % (fmt_px(flip), (flip / S - 1) * 100)
+    lq = u.get("live_quotes_pct")
+    if lq is not None and lq < 50:
+        s += " Read while the market was shut, so strikes are priced from their last trades."
     return s
 
 

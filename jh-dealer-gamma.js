@@ -236,7 +236,7 @@
       "<li><b>Vanna</b>: delta dealers gain if implied vol rises 1 point (a vol drop forces the opposite trade). <b>Charm</b>: delta dealers gain from one day passing, which matters most into big expiries.</li>" +
       "<li><b>Sources</b>: " + esc((D.sources || {}).chains || "") + ". Risk-free rate: 3-month Treasury bill (FRED). The S&amp;P 500 row joins the index options and SPY (SPY scaled to index points).</li>" +
       "<li><b>Not read today</b>: " + (errs.length ? esc(errs.join(", ")) : "none") + ". " + esc(D.alpaca || "") + "</li>" +
-      "<li><b>Paid data not used</b>: real-time chains and dealer-positioning feeds (for example SpotGamma, OPRA through a broker or vendor) would give intraday levels; the free chains here are about 15 minutes delayed, read once a day before the US open.</li></ul>";
+      "<li><b>Paid data not used</b>: real-time chains and dealer-positioning feeds (for example SpotGamma, OPRA through a broker or vendor) would give intraday levels; the free chains here are about 15 minutes delayed, read once each weekday half an hour after the US open.</li></ul>";
   }
 
   /* ------------------------------------------------------------------ mount */

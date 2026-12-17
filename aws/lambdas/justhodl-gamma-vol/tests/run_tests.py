@@ -140,6 +140,42 @@ def flip_and_walls_sit_where_the_book_says():
 
 
 @test
+def closed_market_prices_strikes_from_last_trades():
+    """Outside the session Yahoo zeroes stock option bids: the last trade must still give a surface and a book."""
+    S, r, q = 6000.0, 0.04, 0.0
+    ch = make_chain(r=r, q=q)
+    for _e, rows in ch["expiries"]:
+        for c in rows:
+            c["bid"] = c["ask"] = 0.0
+            c["yiv"] = 0.0000100        # Yahoo's placeholder when it has no quote
+    chain = [(B.years_to(e, NOW), e, rows) for e, rows in ch["expiries"]]
+    surf = B.Surface([(T, B.smile_points(S, T, r, q, rows)) for T, _e, rows in chain if T > 1.5 / 365])
+    assert surf.ok()
+    assert abs(surf.iv(0.0, 30 / 365.0) - smile_vol(0.0, 30 / 365.0)) < 0.02
+    cons = B.contracts_with_iv(S, r, q, chain, surf)
+    assert len(cons) > 1000, len(cons)
+
+
+@test
+def walls_split_by_side_of_spot():
+    """One round strike holding both the biggest call and put books: call wall above spot, put wall below."""
+    S, r, q = 6000.0, 0.04, 0.0
+
+    def oi(K, call, T):
+        if K == 6000:
+            return 90000
+        if call:
+            return 20000 if K == 6120 else 500
+        return 25000 if K == 5880 else 500
+    ch = make_chain(r=r, q=q, oi_fn=oi)
+    chain = [(B.years_to(e, NOW), e, rows) for e, rows in ch["expiries"]]
+    surf = B.Surface([(T, B.smile_points(S, T, r, q, rows)) for T, _e, rows in chain if T > 1.5 / 365])
+    ex = B.exposures(5990.0, r, q, B.contracts_with_iv(5990.0, r, q, chain, surf), 100, 0.10, NOW)
+    assert ex["call_wall"] == 6000, ex["call_wall"]
+    assert ex["put_wall"] == 5880, ex["put_wall"]
+
+
+@test
 def max_pain_and_realised():
     rows = [{"K": 90.0, "call": False, "oi": 1000}, {"K": 100.0, "call": True, "oi": 10}, {"K": 110.0, "call": True, "oi": 1000},
             {"K": 100.0, "call": False, "oi": 10}]
@@ -314,6 +350,10 @@ def handler_end_to_end_with_stubs():
     out2 = L.lambda_handler({"now_ts": NOW})
     assert out2["sources"].get("SPX") == "bank", out2["sources"]
     json.dumps(g, allow_nan=False)
+    rt = L.uncompact(json.loads(json.dumps(L.compact({"spot": 1.0, "expiries": [(1, [{"K": 5.0, "call": True, "oi": 3.0, "bid": 0.0, "ask": 0.0,
+                                                                                   "last": 1.25, "yiv": 0.3}])]}))))
+    assert rt["expiries"][0][1][0]["last"] == 1.25
+    assert "live_quotes_pct" in next(u for u in g["underlyings"] if u["key"] == "SPX")
 
 
 if __name__ == "__main__":

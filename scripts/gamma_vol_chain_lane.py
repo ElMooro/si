@@ -26,6 +26,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--invoke", action="store_true", help="run the engine once after the bank is filled")
     ap.add_argument("--doc", action="store_true", help="print a summary of the documents the engine wrote")
+    ap.add_argument("--bank-only", action="store_true", help="with --invoke: make the engine skip its own Yahoo fetch")
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
     day, now_ts = now.date().isoformat(), int(now.timestamp())
@@ -42,7 +43,12 @@ def main():
             if not ch["expiries"]:
                 return key, "empty"
             L.bank_put(day, key, ch)
-            return key, "%d expiries, %d contracts, spot %s" % (len(ch["expiries"]), sum(len(r) for _, r in ch["expiries"]), ch.get("spot"))
+            rows = [c for _, r in ch["expiries"] for c in r if c["oi"] > 0]
+            live = sum(1 for c in rows if c["bid"] > 0)
+            last = sum(1 for c in rows if c["last"] > 0)
+            return key, "%d expiries, %d contracts, spot %s, with open interest %d (bid %d%%, last trade %d%%)" % (
+                len(ch["expiries"]), sum(len(r) for _, r in ch["expiries"]), ch.get("spot"), len(rows),
+                100 * live // max(len(rows), 1), 100 * last // max(len(rows), 1))
         except Exception as e:  # noqa: BLE001
             return key, "error %s" % str(e)[:80]
 
@@ -57,7 +63,7 @@ def main():
         from botocore.config import Config
         lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=910, retries={"max_attempts": 0}))
         t = time.time()
-        resp = lam.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=json.dumps({"chains_from_bank": True}).encode())
+        resp = lam.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=json.dumps({"chains_from_bank": True} if a.bank_only else {}).encode())
         body = json.loads(resp["Payload"].read())
         print("engine %.0f s, error %s, status %s, %s markets, sources %s" % (time.time() - t, resp.get("FunctionError"), body.get("status"),
                                                                               body.get("underlyings"), json.dumps(body.get("sources"))[:400]))
@@ -68,7 +74,8 @@ def main():
             gx = u.get("gex") or {}
             print("%-6s spot %-9s net %-10s flip %-9s call wall %-8s put wall %-8s %s atm30 %s rv21 %s" % (
                 u["key"], u.get("spot"), gx.get("net") and round(gx["net"] / 1e9, 2), gx.get("flip") and round(gx["flip"], 1),
-                gx.get("call_wall"), gx.get("put_wall"), gx.get("regime"), (u.get("surface") or {}).get("atm30"), u.get("rv21")))
+                gx.get("call_wall"), gx.get("put_wall"), gx.get("regime"), (u.get("surface") or {}).get("atm30"), u.get("rv21"))
+                  + " contracts %s live quotes %s%%" % (u.get("contracts"), u.get("live_quotes_pct")))
     return 0 if ok >= len(L.UNDERLYINGS) // 2 else 1
 
 
