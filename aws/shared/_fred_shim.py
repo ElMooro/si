@@ -147,18 +147,18 @@ class _FakeHeaders:
         return name.lower() in self._d
 
 
-def _build_fred_response(observations, series_id):
+def _build_fred_response(observations, series_id, sort_order="desc"):
     """Build a FRED-shaped JSON response from cache observations."""
     payload = {
         "realtime_start":  observations[0]["date"] if observations else "",
         "realtime_end":    observations[0]["date"] if observations else "",
-        "observation_start": observations[-1]["date"] if observations else "",
-        "observation_end":   observations[0]["date"] if observations else "",
+        "observation_start": min(o["date"] for o in observations) if observations else "",
+        "observation_end":   max(o["date"] for o in observations) if observations else "",
         "units":           "lin",
         "output_type":     1,
         "file_type":       "json",
         "order_by":        "observation_date",
-        "sort_order":      "desc",
+        "sort_order":      sort_order,
         "count":           len(observations),
         "offset":          0,
         "limit":           len(observations),
@@ -175,41 +175,91 @@ def _build_fred_response(observations, series_id):
     return _FakeResponse(json.dumps(payload).encode("utf-8"))
 
 
-def _intercept_fred(url):
-    """Return _FakeResponse if cache hit, None to fall through to live."""
+# Query parameters the cache can answer. Anything else (units=pc1, frequency,
+# observation_end, realtime/vintage, offset...) changes the numbers or the
+# window, so it goes to live FRED.
+_CACHE_PARAMS = frozenset(("series_id", "api_key", "file_type", "limit",
+                           "sort_order", "observation_start"))
+# The cache is refreshed daily; older than this and it is not served.
+_MAX_AGE_S = 26 * 3600
+
+
+def _fetched_age_s(cached_obs, now=None):
+    """Seconds since the series was last fetched into the cache, or None."""
+    meta = cached_obs[0].get("_meta") if isinstance(cached_obs[0], dict) else None
+    stamp = meta.get("fetched_at") if isinstance(meta, dict) else None
+    if not stamp:
+        return None
+    try:
+        from datetime import datetime, timezone
+        fa = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        if fa.tzinfo is None:
+            fa = fa.replace(tzinfo=timezone.utc)
+        return (now if now is not None else time.time()) - fa.timestamp()
+    except Exception:
+        return None
+
+
+def _intercept_fred(url, now=None):
+    """Return _FakeResponse if the cache can answer exactly, None to go live.
+
+    1.1 (2026-12-17): the cache stopped being refreshed on 2026-09-18 and
+    this served it anyway, with FRED's defaults wrong (desc / 30 instead of
+    asc / 100000) and history cut to the cached window. Engines that read
+    the last point of an ascending answer got the oldest cached point
+    (us-cycle showed SLOOS as of 1996). Now the cache is used only when the
+    series was fetched within 26 hours and holds the whole window asked for;
+    defaults match FRED's own."""
     cache = _load_cache()
     if not cache:
         return None
-    
+
     parsed = urllib.parse.urlparse(url)
     params = dict(urllib.parse.parse_qsl(parsed.query))
     series_id = params.get("series_id", "").strip()
-    
     if not series_id:
         return None
-    
+    if any(k not in _CACHE_PARAMS for k in params):
+        return None
+
     cached_obs = cache.get(series_id)
     if not isinstance(cached_obs, list) or len(cached_obs) == 0:
         return None  # series not in cache, go live
-    
+    age = _fetched_age_s(cached_obs, now)
+    if age is None or age < 0 or age > _MAX_AGE_S:
+        return None  # stale or undated cache, go live
+
     try:
-        limit = int(params.get("limit", 30))
+        limit = int(params.get("limit", 100000))
     except (ValueError, TypeError):
-        limit = 30
-    sort_order = params.get("sort_order", "desc")
+        return None
+    sort_order = params.get("sort_order", "asc")
+    if sort_order not in ("asc", "desc"):
+        return None
     obs_start = params.get("observation_start", "")
-    
-    # Cache is newest-first. Apply observation_start filter.
+
+    # Cache is newest-first and holds only the most recent observations.
+    oldest = cached_obs[-1].get("date", "") if isinstance(cached_obs[-1], dict) else ""
+    covers_start = bool(obs_start) and bool(oldest) and obs_start >= oldest
     filtered = cached_obs
     if obs_start:
         filtered = [o for o in cached_obs if o.get("date", "") >= obs_start]
-    
-    # Apply sort + limit
+
     if sort_order == "asc":
+        # Ascending starts at the beginning of the window: only answerable
+        # when the cache reaches back to observation_start.
+        if not covers_start:
+            return None
         filtered = list(reversed(filtered))
+    elif limit <= 0 or limit > len(filtered):
+        # Descending: the newest `limit` points must all be in the cache.
+        if not covers_start:
+            return None
     sliced = filtered[:limit] if limit > 0 else filtered
-    
-    return _build_fred_response(sliced, series_id)
+    if not sliced:
+        return None
+
+    return _build_fred_response(sliced, series_id, sort_order)
 
 
 _GOLD_CACHE = None
@@ -242,7 +292,7 @@ def _gold_via_fmp(url):
                        "_shim": "gold->FMP GCUSD (LBMA series "
                                 "discontinued)"}).encode()
     print(f"[fred-shim] gold->GCUSD served ({len(obs)} obs)")
-    return _FakeResp(body)
+    return _FakeResponse(body)
 
 
 def _patched_urlopen(req_or_url, *args, **kwargs):
