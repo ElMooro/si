@@ -540,9 +540,11 @@ def lambda_handler(event, context):
                      "n_complexes": len(nets), "tilt_z": None,
                      "note": "fallback deep-scan of leveraged_positioning board"}
 
-    # crypto (ops 2708 precise): crypto-funding rows are per-asset OKX perps
+    # crypto (ops 2708 precise): crypto-funding rows are per-asset perps
     # with funding_z_score + oi_usd; aggregate across all asset rows and label
-    # the OI scope honestly (OKX perps, not all-exchange).
+    # the OI scope honestly (one venue's perps, not all-exchange). The file came
+    # from OKX until Sep 2026 and from Hyperliquid since Dec 17 2026; the key
+    # okx_perp_oi_usd_b keeps its old name for readers, perp_venue names the venue.
     cr_layer = {"status": "UNAVAILABLE"}
     cf = get_s3_json("data/crypto-funding.json", {}) or {}
     def _asset_rows(doc):
@@ -566,7 +568,8 @@ def lambda_handler(event, context):
                     "funding_z_med": round(_st.median(fz), 2) if fz else None,
                     "funding_z_max": round(max(fz), 2) if fz else None,
                     "okx_perp_oi_usd_b": round(sum(oi) / 1e9, 1) if oi else None,
-                    "note": "per-asset OKX perp rows from crypto-funding: median/max funding z (crowding) + summed OI (OKX scope)"}
+                    "perp_venue": "Hyperliquid" if "Hyperliquid" in str(cf.get("source") or "") else "OKX",
+                    "note": "per-asset perp rows from crypto-funding: median/max funding z (crowding) + summed OI (one venue: %s)" % ("Hyperliquid" if "Hyperliquid" in str(cf.get("source") or "") else "OKX")}
 
     comps = []
     if finra.get("yoy_z") is not None:

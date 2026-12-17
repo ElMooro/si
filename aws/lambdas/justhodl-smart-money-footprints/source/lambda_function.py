@@ -89,7 +89,7 @@ SOURCES = {
     "copts": ("data/crypto-options.json", "Bitcoin and ether options positioning (Deribit)", "justhodl-crypto-options", 4),
     "stable": ("data/stablecoin-flow.json", "Stablecoins issued and redeemed", "stablecoin-flow", 4),
     "lev": ("data/leverage-monitor.json", "Margin debt (FINRA), leverage conditions (Chicago Fed) and the leverage cycle", "justhodl-margin-lending", 40),
-    "funding": ("data/crypto-funding.json", "Crypto perpetual funding (OKX), shown only with its age", "justhodl-crypto-funding", 7),
+    "funding": ("data/crypto-funding.json", "Crypto perpetual funding (Hyperliquid), shown only with its age", "justhodl-hyperliquid-perps", 7),
 }
 COT_MARKETS = ("ES", "NQ", "RTY", "YM")
 COT_GROUPS = (("am", "Asset managers"), ("lf", "Hedge funds"), ("dl", "Dealers"))

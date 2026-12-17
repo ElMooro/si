@@ -541,7 +541,7 @@ def leverage_panel(lev, cot_by_t, ccot, cbasis, copts, stable, funding, bets, no
         "crypto": crypto,
         "stablecoins": {"total_usd": num(agg.get("total_usd")), "d7_pct": num(agg.get("delta_7d_pct")), "d30_usd": num(agg.get("delta_30d_usd")),
                         "d30_pct": num(agg.get("delta_30d_pct")), "state": st.get("state")} if st else None,
-        "stale": [{"what": "Crypto perpetual funding (OKX)", "age_days": fund_age}] if fund_age is not None and fund_age > STALE_DAYS_NOTE else [],
+        "stale": [{"what": "Crypto perpetual funding (Hyperliquid)", "age_days": fund_age}] if fund_age is not None and fund_age > STALE_DAYS_NOTE else [],
     }
 
 

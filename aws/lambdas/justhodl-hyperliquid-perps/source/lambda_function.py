@@ -1,4 +1,8 @@
-"""justhodl-hyperliquid-perps · v1.0 — cross-venue perp leverage gauge.
+"""justhodl-hyperliquid-perps · v1.1 — cross-venue perp leverage gauge.
+
+v1.1 (2026-12-17): also writes data/crypto-funding.json (hl_funding.py) for the eight readers of the
+retired OKX funding engine and the /funding/ page; the 24h changes now compare with the snapshot
+nearest 24 hours back (the engine runs daily, so 24 rows back was 24 days).
 
 Hyperliquid is now a top perpetuals venue with a fully public on-chain API. This engine reads OI,
 funding and premium across all ~230 perps and turns them into the leverage signal the fleet was
@@ -21,11 +25,15 @@ import urllib.request
 from datetime import datetime, timezone
 
 import boto3
+from concurrent.futures import ThreadPoolExecutor
+
+import hl_funding as HF
 
 s3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/hyperliquid-perps.json"
 HIST_KEY = "data/hyperliquid-perps-history.json"
+FUNDING_KEY = "data/crypto-funding.json"
 API = "https://api.hyperliquid.xyz/info"
 
 
@@ -43,9 +51,42 @@ def _f(x):
         return 0.0
 
 
+def _history(coin, start_ms):
+    try:
+        return _post({"type": "fundingHistory", "coin": coin, "startTime": start_ms}, timeout=15)
+    except Exception:
+        return []
+
+
+def write_funding(uni, ctxs, total_oi, t0):
+    rows = HF.coin_rows(uni, ctxs)
+    picked = HF.pick_coins(rows)
+    start = int((time.time() - HF.HISTORY_DAYS * 86400) * 1000)
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        hists = dict(zip(picked, ex.map(lambda c: _history(c, start), picked)))
+    try:
+        predicted = _post({"type": "predictedFundings"}, timeout=15)
+    except Exception:
+        predicted = []
+    try:
+        prior = json.loads(s3.get_object(Bucket=BUCKET, Key=FUNDING_KEY)["Body"].read()).get("composite_regime")
+        prior = prior if prior and prior != "DATA_HOLD" else None
+    except Exception:
+        prior = None
+    doc = HF.build_doc({c: rows[c] for c in picked}, hists, predicted, prior,
+                       datetime.now(timezone.utc), time.time() - t0, total_oi)
+    if not doc:
+        return {"status": "NO_DATA"}
+    s3.put_object(Bucket=BUCKET, Key=FUNDING_KEY, Body=json.dumps(doc, separators=(",", ":"), default=str).encode(),
+                  ContentType="application/json", CacheControl="public, max-age=900")
+    return {"status": "OK", "coins": len(doc["by_coin"]), "regime": doc["composite_regime"],
+            "with_history": sum(1 for v in doc["by_coin"].values() if v["funding_z_score"] is not None),
+            "with_venues": sum(1 for v in doc["by_coin"].values() if len(v["venues_annualized_pct"]) > 1)}
+
+
 def lambda_handler(event, context):
     t0 = time.time()
-    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "version": "1.0"}
+    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "version": "1.1"}
     try:
         d = _post({"type": "metaAndAssetCtxs"})
         meta, ctxs = d[0], d[1]
@@ -108,10 +149,8 @@ def lambda_handler(event, context):
                       ContentType="application/json")
         out["history_n"] = len(ser)
 
-        # ~24h ago (assume hourly cadence -> 24 back; else nearest)
-        def ago(n):
-            return ser[-(n + 1)] if len(ser) > n else (ser[0] if ser else None)
-        ref = ago(24)
+        # the snapshot nearest 24 hours back (the engine runs daily)
+        ref = HF.snapshot_near(ser[:-1], datetime.now(timezone.utc))
         if ref and ref.get("total_oi"):
             out["total_oi_chg_24h_pct"] = round((total_oi / ref["total_oi"] - 1) * 100, 1)
             bo = coin("BTC").get("oi_usd"); bpx = coin("BTC").get("mark")
@@ -136,13 +175,20 @@ def lambda_handler(event, context):
     except Exception as e:
         out["_hist_err"] = str(e)[:60]
 
+    # ── data/crypto-funding.json (same shape as the retired OKX file) ──
+    try:
+        out["funding_file"] = write_funding(uni, ctxs, total_oi, t0)
+    except Exception as e:
+        out["funding_file"] = {"status": "ERROR", "err": str(e)[:120]}
+
     lr = out.get("leverage_regime")
     out["interpretation"] = (("HL perp leverage: $%.1fB total OI, BTC funding %.0f%%/yr, regime %s."
                               % (total_oi / 1e9, coin("BTC").get("funding_ann_pct", 0), lr or "—")))
     out["duration_s"] = round(time.time() - t0, 1)
-    out["sources"] = ["api.hyperliquid.xyz/info metaAndAssetCtxs"]
+    out["sources"] = ["api.hyperliquid.xyz/info metaAndAssetCtxs, fundingHistory, predictedFundings"]
     s3.put_object(Bucket=BUCKET, Key=OUT_KEY, Body=json.dumps(out, default=str).encode(),
                   ContentType="application/json", CacheControl="public, max-age=900")
     return {"statusCode": 200, "body": json.dumps({"total_oi_usd": out["total_oi_usd"],
                                                     "leverage_regime": out.get("leverage_regime"),
-                                                    "btc_funding_ann": coin("BTC").get("funding_ann_pct")})}
+                                                    "btc_funding_ann": coin("BTC").get("funding_ann_pct"),
+                                                    "funding_file": out.get("funding_file")})}

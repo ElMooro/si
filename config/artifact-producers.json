@@ -2292,7 +2292,7 @@
   },
   "data/crypto-funding.json": {
    "writers": [
-    "justhodl-crypto-funding"
+    "justhodl-hyperliquid-perps"
    ],
    "readers": [
     "justhodl-crypto-confluence",

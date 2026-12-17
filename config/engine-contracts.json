@@ -341,7 +341,7 @@
    "age_h": 709.5,
    "bound_h": 12.0,
    "writers": [
-    "justhodl-crypto-funding"
+    "justhodl-hyperliquid-perps"
    ],
    "note": "already STALE at learn time and no writer has any fresh output \u2014 this artifact was NOT blessed"
   },
@@ -12299,12 +12299,12 @@
     "squeeze_candidates",
     "version"
    ],
-   "max_age_hours": 12.0,
-   "bound_source": "kept-previous(kept-previous(cadence(1.0h)))",
+   "max_age_hours": 30.0,
+   "bound_source": "cadence(24h): justhodl-hyperliquid-perps daily 03:10 UTC since 2026-12-17",
    "dormant": null,
    "age_source": "generated_at",
    "writers": [
-    "justhodl-crypto-funding"
+    "justhodl-hyperliquid-perps"
    ],
    "learned_at": "2026-10-08T18:14:46.793878+00:00",
    "previous_learned_at": "2026-10-08T16:36:43.264363+00:00"

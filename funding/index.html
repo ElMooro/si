@@ -61,7 +61,7 @@ main{padding:20px;max-width:1600px;margin:0 auto;}
 </head>
 <body>
 <header>
-<h1>🪙 Crypto Perp Funding <span class="badge">OKX · 10 COINS · HOURLY</span></h1>
+<h1>🪙 Crypto Perp Funding <span class="badge">HYPERLIQUID · 16 COINS · DAILY</span></h1>
 <div class="header-meta">
 <a href="/" class="nav-back">← justhodl.ai</a>
 <span><span class="dot"></span><span id="status">loading</span></span>
@@ -78,14 +78,18 @@ main{padding:20px;max-width:1600px;margin:0 auto;}
     <div id="bar-chart"></div>
   </div>
   <div class="chart-panel">
+    <div class="chart-title">📈 Funding, last 20 days · day average, annualized</div>
+    <div id="hist-chart" style="height:300px"></div>
+  </div>
+  <div class="chart-panel">
     <div class="chart-title">📋 Full Coin Detail · Sorted by OI</div>
-    <div id="coin-table-wrap"><div class="loading">Loading coins…</div></div>
+    <div id="coin-table-wrap" data-jh-own-order><div class="loading">Loading coins…</div></div>
   </div>
 </div>
 
 <div class="method">
   <h3>Methodology</h3>
-  <p>Perpetual swaps fund every 8 hours. The funding rate is paid by the side with dominant exposure. <strong>Positive funding</strong>: longs pay shorts (market is leveraged long). <strong>Negative funding</strong>: shorts pay longs (leveraged short). Extreme funding indicates crowded positioning and squeeze risk.</p>
+  <p>Perpetual swaps charge funding between longs and shorts. Hyperliquid settles every hour; this page shows each rate as its 8-hour equivalent (hourly x 8) so the thresholds below keep their meaning. The funding rate is paid by the side with dominant exposure. <strong>Positive funding</strong>: longs pay shorts (market is leveraged long). <strong>Negative funding</strong>: shorts pay longs (leveraged short). Extreme funding indicates crowded positioning and squeeze risk.</p>
   <p><strong>Per-coin regimes</strong> (per 8h funding):</p>
   <p>
     &gt; +0.03% → <strong>HIGHLY BULLISH LEVERAGE</strong> (≈33% annualized · long squeeze risk)<br>
@@ -94,9 +98,9 @@ main{padding:20px;max-width:1600px;margin:0 auto;}
     -0.03 to -0.01% → <strong>BEARISH LEVERAGE</strong><br>
     &lt; -0.03% → <strong>HIGHLY BEARISH LEVERAGE</strong> (short squeeze setup)
   </p>
-  <p><strong>Crowding flag</strong> appears when |z-score vs 30 periods| > 2 — current funding is statistically extreme relative to recent positioning.</p>
+  <p><strong>Crowding flag</strong> appears when |z-score vs the last 20 days of hourly funding| > 2 — current funding is statistically extreme relative to recent positioning.</p>
   <p><strong>Composite regimes</strong>: <code>EUPHORIC_LEVERAGE</code> (≥3 coins highly bullish — top warning), <code>CAPITULATION_LEVERAGE</code> (≥3 coins highly bearish — contrarian long), <code>HIGH_DISPERSION</code> (cross-coin disagreement >10bps — trade individual names not index).</p>
-  <p><strong>Source:</strong> <code>www.okx.com/api/v5/public/funding-rate</code> + <code>/open-interest</code> + <code>/market/index-tickers</code> · refreshed hourly (funding settles every 8h, but intra-period drift matters).</p>
+  <p><strong>Source:</strong> Hyperliquid's public API (<code>api.hyperliquid.xyz/info</code>: metaAndAssetCtxs, fundingHistory, predictedFundings) · refreshed daily at 03:10 UTC. Open interest is Hyperliquid's own, not all exchanges. The Binance / Bybit column is the next funding on those venues as Hyperliquid reports it, shown only when its interval is given. Until Sep 9 2026 this page read OKX; that feed stopped and was retired.</p>
 </div>
 </main>
 <script>
@@ -114,7 +118,7 @@ async function load() {
     document.getElementById('status').textContent = 'live';
     document.getElementById('status').style.color = 'var(--pos)';
     document.getElementById('gen-time').textContent = (DATA.generated_at || '').substring(0, 16).replace('T', ' ') + ' UTC';
-    renderRegime(); renderTiles(); renderBarChart(); renderTable();
+    renderRegime(); renderTiles(); renderBarChart(); renderHistChart(); renderTable();
   } catch (e) {
     document.getElementById('status').textContent = 'offline';
     document.getElementById('status').style.color = 'var(--neg)';
@@ -146,7 +150,7 @@ function renderRegime() {
         <div><span class="label">VW Funding</span><span class="val" style="color:${c.vw_funding_annualized_pct > 0 ? 'var(--pos)' : 'var(--neg)'}">${fmtPct(c.vw_funding_annualized_pct, 1)}</span></div>
         <div><span class="label">Median</span><span class="val">${fmtPct(c.median_funding_annualized_pct, 1)}</span></div>
         <div><span class="label">Total OI</span><span class="val">$${fmt(c.total_oi_usd_billions, 1)}B</span></div>
-        <div><span class="label">Coins</span><span class="val">${c.n_coins_analyzed}/10</span></div>
+        <div><span class="label">Coins</span><span class="val">${c.n_coins_analyzed}/${((DATA.config||{}).coins||[]).length||c.n_coins_analyzed}</span></div>
       </div>
     </div>`;
 }
@@ -161,7 +165,7 @@ function renderTiles() {
     {lbl:"Cross-Coin Range", val: fmt(c.funding_dispersion_pp, 4) + 'pp', sub:'max funding − min', cls: c.funding_dispersion_pp > 0.1 ? 'accent' : ''},
     {lbl:"Max Funding", val: fmtPct(c.funding_max * 100, 4), sub:'highest among coins'},
     {lbl:"Min Funding", val: fmtPct(c.funding_min * 100, 4), sub:'lowest among coins'},
-    {lbl:"Total OI (USD)", val: '$' + fmt(c.total_oi_usd_billions, 1) + 'B', sub:'across all 10 coins'},
+    {lbl:"Total OI (USD)", val: '$' + fmt(c.total_oi_usd_billions, 1) + 'B', sub:'coins shown, Hyperliquid only'},
   ];
   document.getElementById('tiles').innerHTML = tiles.map(t => `
     <div class="tile ${t.cls || ''}">
@@ -196,12 +200,44 @@ function renderBarChart() {
   });
 }
 
+function venueCell(v) {
+  if (!v) return '-';
+  const parts = ['Binance', 'Bybit'].filter(k => v[k] != null).map(k => k.slice(0, 3) + ' ' + fmtPct(v[k], 1));
+  return parts.length ? parts.join(' · ') : '-';
+}
+
+let HIST_CHART = null;
+function renderHistChart() {
+  const el = document.getElementById('hist-chart');
+  const coins = Object.entries(DATA.by_coin || {}).filter(([_, d]) => (d.history_daily || []).length > 2)
+    .sort((a, b) => (b[1].oi_usd || 0) - (a[1].oi_usd || 0)).slice(0, 6);
+  if (!coins.length) { el.innerHTML = '<div class="loading">No funding history in this file.</div>'; return; }
+  const days = Array.from(new Set(coins.flatMap(([_, d]) => d.history_daily.map(x => x[0])))).sort();
+  const pal = ['#f7931a', '#8c9eff', '#00e676', '#22d3ee', '#fbbf24', '#ff6bcb'];
+  if (!HIST_CHART) HIST_CHART = echarts.init(el, null, {renderer:'canvas'});
+  HIST_CHART.setOption({
+    backgroundColor: 'transparent',
+    tooltip: { trigger: 'axis', backgroundColor:'#10151d', borderColor:'#2a3548', textStyle:{color:'#e6ecf3'},
+               valueFormatter: v => v == null ? '-' : (v > 0 ? '+' : '') + v.toFixed(1) + '%' },
+    legend: { top: 0, textStyle: {color:'#8b96a8'} },
+    grid: { left: 60, right: 30, top: 34, bottom: 40 },
+    xAxis: { type:'category', data: days, axisLabel:{color:'#8b96a8'}, axisLine:{lineStyle:{color:'#2a3548'}} },
+    yAxis: { type:'value', name:'Annualized %', axisLabel:{color:'#8b96a8', formatter:'{value}%'}, splitLine:{lineStyle:{color:'rgba(28,35,48,.5)'}} },
+    series: coins.map(([c, d], i) => {
+      const m = Object.fromEntries(d.history_daily);
+      return { name: c, type: 'line', showSymbol: false, lineStyle: {width: i ? 1.4 : 2.4}, itemStyle: {color: pal[i]},
+               data: days.map(x => m[x] != null ? m[x] : null),
+               markLine: i ? undefined : {silent:true, symbol:'none', data:[{yAxis:0, lineStyle:{color:'#8b96a8',type:'solid',width:1}}]} };
+    })
+  });
+}
+
 function renderTable() {
   const coins = Object.entries(DATA.by_coin || {})
     .sort((a, b) => (b[1].oi_usd || 0) - (a[1].oi_usd || 0));
   let html = '<table class="coin-table"><thead><tr>' +
     '<th>Coin</th><th>Price</th><th>24h</th><th>Funding/8h</th><th>Annualized</th>' +
-    '<th>Z-Score</th><th>Momentum</th><th>OI (USD)</th><th>Regime</th></tr></thead><tbody>';
+    '<th>Z-Score</th><th>Momentum</th><th>OI (USD)</th><th>Binance / Bybit</th><th>Regime</th></tr></thead><tbody>';
   for (const [coin, d] of coins) {
     const annClass = d.annualized_pct > 30 ? 'style="color:var(--neg)"' :
                      d.annualized_pct > 10 ? 'style="color:var(--pos)"' :
@@ -220,6 +256,7 @@ function renderTable() {
       '<td>' + (d.funding_z_score != null ? (d.funding_z_score > 0 ? '+' : '') + d.funding_z_score.toFixed(2) : '-') + '</td>' +
       '<td ' + momClass + '>' + (momentum != null ? (momentum > 0 ? '+' : '') + (momentum * 100).toFixed(4) + '%' : '-') + '</td>' +
       '<td>' + fmtMoney(d.oi_usd) + '</td>' +
+      '<td>' + venueCell(d.venues_annualized_pct) + '</td>' +
       '<td><span class="regime-chip ' + d.regime + '">' + d.regime.replace(/_/g, ' ') + '</span>' +
         (d.crowding_flag ? '<span class="crowding-flag">⚠</span>' : '') + '</td>' +
       '</tr>';
@@ -228,7 +265,7 @@ function renderTable() {
   document.getElementById('coin-table-wrap').innerHTML = html;
 }
 
-window.addEventListener('resize', () => { if (BAR_CHART) BAR_CHART.resize(); });
+window.addEventListener('resize', () => { if (BAR_CHART) BAR_CHART.resize(); if (HIST_CHART) HIST_CHART.resize(); });
 load();
 setInterval(load, 5 * 60 * 1000);  // refresh every 5 min
 </script>
