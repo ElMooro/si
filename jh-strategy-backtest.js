@@ -477,6 +477,16 @@
       if (S.bars) compute();
     };
     $('bt-view').onclick = function (e) { var b = e.target.closest('[data-v]'); if (!b) return; S.view = b.getAttribute('data-v'); Array.prototype.forEach.call($('bt-view').children, function (c) { c.classList.toggle('on', c === b); }); if (S.res) compute(); };
+    window.addEventListener('hashchange', function () {
+      var hh = new URLSearchParams(location.hash.replace(/^#/, '')), t = hh.get('t') || hh.get('s'), rr = hh.get('r');
+      if (!t && !rr) return;
+      var ns = t ? String(t).toUpperCase().replace(/[^A-Z0-9.^=\-]/g, '').slice(0, 15) : S.sym;
+      var nr = rr && RULES[rr] && rr !== 'hold' ? rr : S.rule;
+      if (ns === S.sym && nr === S.rule) return;
+      var symChanged = ns !== S.sym;
+      S.sym = ns; S.rule = nr; $('bt-sym').value = S.sym; renderControls();
+      if (symChanged || !S.bars) go(); else compute();
+    });
     go();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
