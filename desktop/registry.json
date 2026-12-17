@@ -53,6 +53,7 @@
         "page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling",
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
         "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk",
+        "page:/systematic-flows.html|Systematic flows heat map: trend fund positions in 30 markets since 1996",
         "page:/buybacks.html|Buyback heat map: who shrinks or dilutes their share count, since 1996",
         "page:/earnings-season.html|Earnings beats and misses heat map: who beats or misses, runs in a row, since 1996",
         "page:/securities-held-outright.html|Fed holdings heat map: every security the Fed holds, since 1996",
@@ -75,7 +76,7 @@
       "title": "Institutions & flows",
       "icon": "flow",
       "items": [
-        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning",
+        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning", "page:/systematic-flows.html|Systematic flows: CTAs, vol control, risk parity, flow calendar",
         "desk:ftd", "desk:borrow", "desk:dark", "desk:cot"
       ]
     },

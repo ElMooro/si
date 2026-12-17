@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Systematic Flows · Trend Funds, Vol Control, Risk Parity and the Flow Calendar · JustHodl.AI</title>
+<meta name="description" content="Model estimates of where trend-following funds (CTAs) are long or short in 30 futures markets and the prices that make them buy or sell, how much stock volatility-control and risk-parity funds hold and what a volatility jump forces them to sell, and the calendar of buyback blackouts, pension rebalancing, index changes and options expiry with dollar sizes. History from 1996.">
+<meta name="jh-primary-engine" content="justhodl-systematic-flows">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🌊</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ct-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ct-status b{color:var(--txt)}
+.ct-alarm{border:1px solid var(--line2);border-radius:10px;padding:16px 18px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.ct-alarm.hi{border-color:#7f1d1d;background:linear-gradient(180deg,#1a0505,#000)}
+.ct-alarm.el{border-color:#78350f;background:linear-gradient(180deg,#160d02,#000)}
+.ct-alarm.lo{border-color:#14532d}
+.ct-big{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1.1;margin:4px 0}
+.ct-lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+.ct-say{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.6}
+.ct-say b{color:var(--txt)}
+.ct-gbar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#14532d 0%,#365314 40%,#78350f 65%,#7f1d1d 85%,#991b1b 100%);margin:12px 0 4px}
+.ct-gbar i{position:absolute;top:-4px;width:5px;height:20px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #000}
+.ct-gbar s{position:absolute;top:-6px;height:24px;border-left:2px dashed #fca5a5}
+.ct-gl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.ct-trig{width:100%;border-collapse:collapse;font-size:12px}
+.ct-trig td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ct-trig td.n{color:var(--txt);white-space:nowrap}
+.ct-trig td.t{color:var(--dim);font-size:11px}
+.ct-tb{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}
+.ct-gl{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.ct-rk{text-align:right;font-variant-numeric:tabular-nums;width:30px;color:var(--txt)}
+.ct-legend i.bar{width:120px;background:linear-gradient(90deg,#b91c1c,#1a1a1a,#15803d)}
+.ct-rk{font-family:var(--mono);font-size:11px;color:var(--txt);width:34px;text-align:right}
+.ct-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.ct-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ct-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0}
+.ct-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.ct-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.ct-row small{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-right:4px}
+.ct-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ct-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ct-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:#1a1405}
+.ct-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table.ct-t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ct-t th,table.ct-t td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ct-t th{color:var(--dim);font-weight:600;font-size:10.5px;background:#0e0e0e;position:sticky;top:0}
+table.ct-t .l{text-align:left}
+table.ct-t tbody tr:hover{background:var(--panel2)}
+table.ct-t tr.pin td{background:#121008}
+table.ct-heat td.c{color:#fff;text-align:center;min-width:58px;font-weight:600}
+table.ct-heat th{text-align:center}
+.ct-state{font-size:10px;letter-spacing:.6px;border-radius:3px;padding:1px 5px;border:1px solid}
+.ct-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:14px}
+.ct-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ct-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ct-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.ct-ax{fill:#8c8c8c;font-family:var(--mono);font-size:10px}
+.ct-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px}
+.ct-tip b{color:var(--txt)}
+.ct-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mute);margin:8px 0 0;align-items:center}
+.ct-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.ct-legend i.bar{width:170px;height:8px;background:linear-gradient(90deg,#b91c1c,#1a1a1a,#15803d)}
+.ct-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1150px}
+.ct-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1150px}
+.ct-rules b{color:var(--txt)}
+.ct-strip td.c{min-width:16px;padding:0;height:22px;border-right:1px solid #000}
+.ct-strip th{font-size:9px}
+@media (max-width:760px){
+  .container{padding:16px 12px 48px}
+  .ct-alarm{grid-template-columns:1fr}
+  .ct-big{font-size:28px}
+  .ct-tv{font-size:18px}
+}
+
+.sf-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:10px}
+.sf-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.sf-lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim)}
+.sf-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:3px 0}
+.sf-ts{font-size:11.5px;color:var(--mute);line-height:1.55}
+.sf-ts b{color:var(--txt)}
+.sf-est{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#000;background:var(--acc);border-radius:3px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.sf-state{font-size:10px;letter-spacing:.5px;border-radius:3px;padding:1px 5px;border:1px solid;white-space:nowrap}
+.sf-kind{font-size:10px;letter-spacing:.5px;border-radius:3px;padding:1px 6px;border:1px solid;white-space:nowrap}
+.sf-pbar,.sf-lbar{display:inline-block;position:relative;width:90px;height:9px;background:#151515;border-radius:3px;vertical-align:middle;overflow:hidden}
+.sf-lbar{width:150px}
+.sf-pbar i,.sf-lbar i{position:absolute;top:0;bottom:0}
+.sf-pbar b,.sf-lbar b{position:absolute;left:50%;top:-1px;bottom:-1px;border-left:1px solid #555}
+.sf-ebar{display:inline-block;width:110px;height:8px;background:#151515;border-radius:3px;overflow:hidden;vertical-align:middle}
+.sf-ebar i{display:block;height:100%}
+.sf-note{white-space:normal!important;min-width:260px;max-width:520px;font-family:'Inter',sans-serif;font-size:11px}
+.sf-chip{font-family:var(--mono);font-size:11px;color:var(--mute);border:1px solid var(--line2);border-radius:5px;padding:3px 8px}
+.sf-yr{font-family:var(--mono);font-size:10.5px;color:#fff;border-radius:3px;padding:2px 6px}
+table.sf-strip td.c{min-width:11px;padding:0;height:20px;border-right:1px solid #000}
+table.ct-t tr[data-mk]{cursor:pointer}
+.sf-warnbox{border:1px solid #78350f;background:#120c02;border-radius:8px;padding:9px 13px;margin:12px 0 0;font-size:12px;color:var(--mute);line-height:1.6}
+.sf-warnbox b{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="container" id="sf-host" data-jh-own-order="1">
+  <header>
+    <h1>Systematic Flows</h1>
+    <p class="subtitle">Rule-based money trades on prices, not opinions, so its buying and selling can be worked out ahead of time. This desk models trend-following funds (CTAs) in 30 futures markets with the prices where they flip, volatility-control and risk-parity funds with what a volatility jump forces them to sell, and the dated calendar of buyback blackouts, pension month- and quarter-end rebalancing, index changes and options expiry with dollar sizes. History from 1996.</p>
+    <nav class="crumbs">
+      <a href="/cot-extremes.html">COT desk</a>
+      <a href="/share-flows-desk.html">buybacks</a>
+      <a href="/event-desk.html#s-index">index additions</a>
+      <a href="/stock-volatility.html">volatility</a>
+      <a href="/earnings.html">earnings calendar</a>
+      <a href="/inflows-outflows.html">inflows and outflows</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ct-status" id="sf-status" data-jh-chrome="1">Reading the systematic flows…</div>
+    <div class="sf-warnbox" data-jh-chrome="1"><b>Model estimates.</b> No one publishes what these funds hold. Positions and trigger levels come from prices and the funds' known rules; dollar sizes rest on assumed amounts of money (listed at the bottom). Use them for direction and timing, not as exact amounts.</div>
+  </header>
+
+  <section id="s-lead" data-jh-sec="1" hidden>
+    <h2>At a glance <span class="sub">S&amp;P 500 first · estimates</span></h2>
+    <div class="sf-tiles" id="sf-lead" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-cta" data-jh-sec="2" hidden>
+    <h2>Trend funds (CTAs): where they are long or short <span class="sub">position from −100% (fully short) to +100% (fully long) · flip level = the price where the position changes sign tomorrow · estimates</span></h2>
+    <div class="sf-tiles" id="sf-classes" data-jh-chrome="1" style="margin-bottom:12px"></div>
+    <div class="ct-row" id="sf-cls" data-jh-chrome="1"></div>
+    <div class="ct-scroll" id="sf-board" data-jh-chrome="1"></div>
+    <p class="ct-fine">Click a market to see its position month by month since 1996. Hedge funds = CFTC leveraged funds (financial futures) or managed money (commodities), net position as a share of open interest; "fits model" is the correlation of their weekly net position with the model over the last year.</p>
+  </section>
+
+  <section id="s-ladder" data-jh-sec="3" hidden>
+    <h2>S&amp;P 500: what trend funds buy or sell at each move <span class="sub">the model re-run at today's price moved by each step · estimates</span></h2>
+    <div class="ct-scroll" id="sf-ladder" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-heat" data-jh-sec="4" hidden>
+    <h2>Heat map: trend positions, last 52 weeks <span class="sub">green long, red short · or the change against a year before</span></h2>
+    <div class="ct-row" id="sf-hm-cls" data-jh-chrome="1"></div>
+    <div class="ct-row" id="sf-hm-mode" data-jh-chrome="1"></div>
+    <div class="ct-scroll" id="sf-hm" data-jh-chrome="1"></div>
+    <h2>One market month by month since 1996 <span class="sub">the year average and its change against the year before on the right</span></h2>
+    <div class="ct-row" id="sf-grid-pick" data-jh-chrome="1"></div>
+    <div class="ct-row" id="sf-grid-mode" data-jh-chrome="1"></div>
+    <div class="ct-scroll" id="sf-grid" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-history" data-jh-sec="5" hidden>
+    <h2>Trend funds since 1996 <span class="sub">weekly · the model's own record against real trend ETFs</span></h2>
+    <div class="ct-row" id="sf-span" data-jh-chrome="1"></div>
+    <div class="ct-row" id="sf-chmode" data-jh-chrome="1"></div>
+    <div class="ct-two">
+      <div class="ct-card"><h3 class="ct-h4">Position: S&amp;P 500, all stock indexes, all bonds</h3><div id="sf-ch-cta"></div><div class="ct-tip"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Position: currencies and commodities</h3><div id="sf-ch-ctb"></div><div class="ct-tip"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Model trend book, growth of $1 (estimate, before fees)</h3><div id="sf-ch-model"></div><div class="ct-tip"></div><div id="sf-model-years" data-jh-chrome="1"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Does the model match real trend funds?</h3><div id="sf-cta-check" data-jh-chrome="1"></div></div>
+    </div>
+  </section>
+
+  <section id="s-vc" data-jh-sec="6" hidden>
+    <h2>Volatility-control funds <span class="sub">they hold stocks equal to a volatility target divided by realized volatility · estimates</span></h2>
+    <div class="sf-tiles" id="sf-vc-tiles" data-jh-chrome="1"></div>
+    <div class="ct-two" style="margin-top:14px">
+      <div class="ct-card"><h3 class="ct-h4">Exposure and S&amp;P 500 volatility since 1996</h3><div id="sf-ch-vc"></div><div class="ct-tip"></div></div>
+    </div>
+    <div id="sf-vc" data-jh-chrome="1" style="margin-top:14px"></div>
+  </section>
+
+  <section id="s-rp" data-jh-sec="7" hidden>
+    <h2>Risk-parity funds <span class="sub">stocks, Treasuries and commodities sized to the same risk, then levered · estimates</span></h2>
+    <div id="sf-rp" data-jh-chrome="1"></div>
+    <div class="ct-two" style="margin-top:14px">
+      <div class="ct-card"><h3 class="ct-h4">Leverage since 1996</h3><div id="sf-ch-rp"></div><div class="ct-tip"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Stock-bond correlation (3 months)</h3><div id="sf-ch-rpc"></div><div class="ct-tip"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Holdings as a share of capital</h3><div id="sf-ch-rpw"></div><div class="ct-tip"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Does the model match real risk-parity funds?</h3><div id="sf-rp-check" data-jh-chrome="1"></div></div>
+    </div>
+  </section>
+
+  <section id="s-cal" data-jh-sec="8" hidden>
+    <h2>Flow calendar <span class="sub">dated events with dollar sizes · est. marks a model estimate</span></h2>
+    <div class="ct-row" id="sf-cal-pick" data-jh-chrome="1"></div>
+    <div class="ct-scroll" id="sf-cal" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-buyback" data-jh-sec="9" hidden>
+    <h2>Buyback blackout, next 90 trading days <span class="sub">share of S&amp;P 500 buyback dollars out of the market · estimate</span></h2>
+    <div class="ct-two">
+      <div class="ct-card"><h3 class="ct-h4">Blackout share (pink) and dollars still buying a day ×10 (green)</h3><div id="sf-ch-bb"></div><div class="ct-tip"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">The biggest buyers</h3><div class="ct-scroll" id="sf-bb-top" data-jh-chrome="1"></div></div>
+    </div>
+  </section>
+
+  <section id="s-pension" data-jh-sec="10" hidden>
+    <h2>Pension rebalancing <span class="sub">a fixed-mix fund sells stocks after they beat bonds and buys after they lag · an upper bound, estimate</span></h2>
+    <div class="sf-tiles" id="sf-pen-tiles" data-jh-chrome="1"></div>
+    <div class="ct-two" style="margin-top:14px">
+      <div class="ct-card"><h3 class="ct-h4">Quarter-end stock flow since 1996 ($bn, + buy / − sell)</h3><div id="sf-ch-pen"></div><div class="ct-tip"></div><div id="sf-pen-years" data-jh-chrome="1"></div></div>
+    </div>
+  </section>
+
+  <section id="s-options" data-jh-sec="11" hidden>
+    <h2>Index changes and options expiry <span class="sub">index fund money and expiring open interest</span></h2>
+    <div id="sf-idx" data-jh-chrome="1"></div>
+    <p class="ct-fine" data-jh-chrome="1">Which stocks may join the S&amp;P 500 next, and what an addition did to the price since 1996: <a href="/event-desk.html#s-index" style="color:var(--acc)">index addition candidates</a>.</p>
+    <div class="ct-scroll" id="sf-opt" data-jh-chrome="1" style="margin-top:12px"></div>
+  </section>
+
+  <section id="s-method" data-jh-sec="12">
+    <h2>How it is worked out, assumptions and sources</h2>
+    <div id="sf-method" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-systematic-flows.js?v=20261217b"></script>
+<script>
+  (function () { if (window.JHSystematicFlows) window.JHSystematicFlows.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

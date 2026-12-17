@@ -525,6 +525,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- systematic flows desk (Khalid, Dec 17 "build all of them"): the Heatmaps entry opens the desk with the CTA board drawn, S&P 500 first ----
+  { const href = '/systematic-flows.html';
+    const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
+    check('Systematic flows is in the Heatmaps group', heat.includes(href), heat.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var h=document.getElementById('sf-host');if(!h||h.getAttribute('data-sf-ready')!=='1')return '';var r=document.querySelector('#sf-board tr[data-mk]');return JSON.stringify({first:r&&r.getAttribute('data-mk'),rows:document.querySelectorAll('#sf-board tr[data-mk]').length,events:document.querySelectorAll('#sf-cal tbody tr').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Systematic flows draws in the app, S&P 500 first, with the flow calendar', !!v && v.first === 'SPX' && v.rows >= 20 && v.events >= 5, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19m-systematic-flows');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- earnings beats, misses and runs in a row (Khalid, Dec 16): heat map entry opens the season page with the section drawn, largest company first ----
   { const href = '/earnings-season.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

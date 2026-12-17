@@ -507,7 +507,7 @@ def build(log=print, today=None):
             "vc_capital_bn": B.VC_CAPITAL_BN, "vc_target_vol_pct": 100 * B.VC_TARGET_VOL, "vc_cap_pct": 100 * B.VC_CAP,
             "rp_capital_bn": B.RP_CAPITAL_BN, "rp_target_vol_pct": 100 * B.RP_TARGET_VOL, "rp_max_leverage": B.RP_MAX_LEV,
             "class_budget_pct": {k: 100 * v for k, v in B.CLASS_BUDGET.items()},
-            "pension_assets_bn": B.r2(assets_bn, 0), "pension_eq_share_pct": B.r2(100 * eq_share, 1),
+            "pension_assets_bn": B.r2(assets_bn, 0), "pension_eq_share_pct": B.r2(100 * eq_share, 1), "pension_source": pen_src,
         },
         "fund_names": FUND_NAMES,
         "cot_report": cot_date,
