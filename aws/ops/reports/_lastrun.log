@@ -1,54 +1,28 @@
-executing-against: 2a5ae1f01301b47049f8760b9bf2d7c5a529b234
-── 1. deploy and schedule ──
-[21:03:17] deployed 2026-12-17T20:49:52.000+0000, 1024 MB, 900 s
-[21:03:17] ✅ the engine is deployed
-[21:03:17] ✅ async runs are not retried
-[21:03:17] ✅ schedule cron(55 13 * * ? *) ENABLED
-[21:03:18] ✅ bucket schedule manifest: added justhodl-crypto-deep-history-daily (backup backups/crypto-deep-history-20261217T210316Z/ in the private bucket)
-── 2. first run ──
-[21:06:40] ✅ the engine wrote data/crypto-deep.json
-[21:06:40] errors: {"CFX": "bank too short", "VIRTUAL": "bank too short"}
-[21:06:40] ✅ Bitcoin then Ether lead the list
-[21:06:40] ✅ Ether reaches its first trading month, August 2015 (2015-08-07)
-[21:06:40] ✅ Bitcoin reaches back past 2014 (2009-10-05)
-[21:06:40] ✅ at least 15 coins went deeper than the bank (79)
-[21:06:40] ✅ every coin was reached in one run (0 left)
-[21:06:40] ETH file: first 2015-08-07, 1946 rows, by source {'fmp': 1946}, checks {"fmp": {"shift_days": 0, "shared_days": 30, "median_distance": 0.00021, "first": "2015-08-07", "last": "2026-12-17", "n": 4150}, "bitfinex": {"shift_days": 0, "shared_days": 30, "median_distance": 0.00191, "first": "2016-03-09", "last": "2026-12-17", "n": 3929}, "coinmetrics": {"shift_days": 0, "shared_days": 30, "median_distance": 0.00082, "first": "2015-08-08", "last": "2026-12-16", "n": 4149}}
-[21:06:40] ETH first rows: [["2015-08-07", 3.0, 3.00001, 3.0, 3.0, 369.0, "f"], ["2015-08-08", 3.0, 3.0, 0.15, 1.2, 2330.0, "f"], ["2015-08-09", 1.2, 1.2, 1.2, 1.2, 0.0, "f"]]
-── 3. the chart's data proxy ──
-[21:06:41] ✅ the proxy joins the deep file (ETH-USD answers deep_first)
-[21:06:42] ✅ BTC: the chart's first daily bar is now 2009-10-05 (was 2014-09-17, engine 2009-10-05)
-[21:06:43] ✅ ETH: the chart's first daily bar is now 2015-08-07 (was 2017-11-09, engine 2015-08-07)
-[21:06:44] ✗ ADA: the chart's first daily bar is now 2017-11-09 (was 2017-11-09, engine 2017-11-09)
-[21:06:45] ✅ BCH: the chart's first daily bar is now 2017-07-22 (was 2017-11-09, engine 2017-07-22)
-[21:06:47] ✅ BNB: the chart's first daily bar is now 2017-07-15 (was 2017-11-09, engine 2017-07-15)
-[21:06:48] ✅ DASH: the chart's first daily bar is now 2014-02-08 (was 2017-11-09, engine 2014-02-08)
-[21:06:49] ✅ DOGE: the chart's first daily bar is now 2014-01-23 (was 2017-11-09, engine 2014-01-23)
-[21:06:50] ✅ ETC: the chart's first daily bar is now 2016-07-23 (was 2017-11-09, engine 2016-07-23)
-[21:06:52] ✅ LINK: the chart's first daily bar is now 2017-09-19 (was 2017-11-09, engine 2017-09-19)
-[21:06:53] ✅ LTC: the chart's first daily bar is now 2013-04-01 (was 2014-09-17, engine 2013-04-01)
-[21:06:54] ✅ MANA: the chart's first daily bar is now 2017-07-16 (was 2017-11-09, engine 2017-07-16)
-[21:06:57] ✅ NEO: the chart's first daily bar is now 2016-09-08 (was 2017-11-09, engine 2016-09-08)
-[21:06:59] ✅ TRX: the chart's first daily bar is now 2017-09-12 (was 2017-11-09, engine 2017-09-12)
-[21:07:00] ✅ XLM: the chart's first daily bar is now 2014-08-04 (was 2017-11-09, engine 2014-08-04)
-[21:07:02] ✅ XMR: the chart's first daily bar is now 2014-05-20 (was 2017-11-09, engine 2014-05-20)
-[21:07:03] ✅ XRP: the chart's first daily bar is now 2014-08-15 (was 2017-11-09, engine 2014-08-15)
-[21:07:04] ✅ XTZ: the chart's first daily bar is now 2017-07-02 (was 2017-11-09, engine 2017-07-02)
-[21:07:06] ✅ ZEC: the chart's first daily bar is now 2016-10-29 (was 2017-11-09, engine 2016-10-29)
-── 4. chart.html, ETH-USD daily, All history ──
-[21:08:59] installing playwright
-[21:09:10] desktop: {"n": 4035, "first": "2015-08-07", "last": "2026-12-17", "firstClose": 3, "active": "ETH-USD", "src": "data/warm/katlin/crypto-bars/ETH.json.gz", "wide": 0}
-[21:09:10] ✅ desktop: chart.html ETH daily starts 2015-08-07 (was 2017-11-09), 4035 bars
-[21:09:10] ✅ desktop: nothing off the side (0 px)
-[21:09:15] desktop BTC-USD: {"n": 6133, "first": "2009-10-05", "last": "2026-12-17", "firstClose": 0.00076392, "active": "BTC-USD", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "wide": 0}
-[21:09:15] ✅ desktop: chart.html BTC-USD daily starts 2009-10-05 (engine 2009-10-05, was 2014-09-17)
-[21:09:22] desktop XRP-USD: {"n": 4302, "first": "2014-08-15", "last": "2026-12-17", "firstClose": 0.005598615043, "active": "XRP-USD", "src": "data/warm/katlin/crypto-bars/XRP.json.gz", "wide": 0}
-[21:09:22] ✅ desktop: chart.html XRP-USD daily starts 2014-08-15 (engine 2014-08-15, was 2017-11-09)
-[21:09:22] ✅ desktop: no script error
-[21:09:28] phone: {"n": 4035, "first": "2015-08-07", "last": "2026-12-17", "firstClose": 3, "active": "ETH-USD", "src": "data/warm/katlin/crypto-bars/ETH.json.gz", "wide": 0}
-[21:09:28] ✅ phone: chart.html ETH daily starts 2015-08-07 (was 2017-11-09), 4035 bars
-[21:09:28] ✅ phone: nothing off the side (0 px)
-[21:09:28] ✅ phone: no script error
+executing-against: acaef44780dbac1638cbfd2bcdda8027f1b0d91e
+[21:12:30] function last modified 2026-12-17T20:40:04.000+0000, code size 1407506
+[21:12:30] reserved concurrency: None
+[21:12:31] log lines in the last hour: 5
+[21:12:31]   INIT_START Runtime Version: python:3.12.mainlinev2.v88	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:c559a5e0257dabe85f1b7074e33b24bd98079da6b7f49a199748340fcba88509
+[21:12:31]   START RequestId: ead3b8cd-f455-4371-b7a2-61f445c5abd1 Version: $LATEST
+[21:12:31]   {"ok": true, "dry_run": false, "as_of": "2026-12-16", "funds": 6016, "stocks": 6873, "sources": {"funds": {"copy": 3419, "etfg": 1274, "issuer": 1254, "fmp": 69}, "aum_usd": {"copy": 2914942743297, "issuer": 7450421671841, "fmp": 7682900599}, "holdings": {"FMP holdings file": 3989, "none": 133, "Dir
+[21:12:31]   END RequestId: ead3b8cd-f455-4371-b7a2-61f445c5abd1
+[21:12:31]   REPORT RequestId: ead3b8cd-f455-4371-b7a2-61f445c5abd1	Duration: 157002.75 ms	Billed Duration: 157343 ms	Memory Size: 3008 MB	Max Memory Used: 2755 MB	Init Duration: 339.37 ms	
+XRAY TraceId: 1-6b244896-00ffb01d61b0577e561a7ffe	SegmentId: 0fba65843d9497d3	Sampled: true
+[21:15:41] run took 190s, function error None
+[21:15:41] result keys: ['as_of', 'bytes_changed', 'documents', 'documents_changed', 'dry_run', 'funds', 'notes', 'ok', 'seconds', 'sources', 'stocks', 'totals']
+[21:15:41] ok: true
+[21:15:41] funds: 6016
+[21:15:41] stocks: 6873
+[21:15:46] SPY generated 2026-12-17T21:12:31+00:00: w5 -13339468346 w20 -21528146801 w60 -82943843 w126 6678347074 w252 -11157999533
+[21:15:47] IVV generated 2026-12-17T21:12:31+00:00: w5 -10129547131 w20 -22522586679 w60 7894505950 w126 20016671724 w252 95563703141
+[21:15:47] VOO generated 2026-12-17T21:12:31+00:00: w5 17182615195 w20 51278894228 w60 None w126 None w252 None
+[21:15:47] GLD generated 2026-12-17T21:12:31+00:00: w5 -673317704 w20 -2349687917 w60 -3220000629 w126 3061884239 w252 -2393486643
+[21:15:47] IBIT generated 2026-12-17T21:12:31+00:00: w5 -263468429 w20 -4528965422 w60 -4741298324 w126 -2387301412 w252 -2827884229
+[21:15:47] QQQ generated 2026-12-17T21:12:31+00:00: w5 -657331360 w20 1595904831 w60 22513627636 w126 19450723625 w252 29208581052
+[21:15:48] TLT generated 2026-12-17T21:12:31+00:00: w5 1243292843 w20 3636122364 w60 5502272266 w126 12516771004 w252 6559944728
+[21:15:48] AAPL stock: ['1d', '1w', '1m', '1q', '6m', '1y'] [898585011, -282590237, -295616629, 9614588812, 12358071524, 23120537311]
+[21:15:48] NVDA stock: ['1d', '1w', '1m', '1q', '6m', '1y'] [615524360, 304482116, 251654171, 6550111679, 7848464811, 15289382760]
+[21:15:48] MSFT stock: ['1d', '1w', '1m', '1q', '6m', '1y'] [633552297, -93438255, -82647434, 6427106422, 8095204095, 15613727889]
+[21:15:48] ✅ engine run recorded
 
-→ Report written to aws/ops/reports/latest/ops_10201_crypto_deep_history_first_run.md
-❌ OPS-FAIL: aws/ops/pending/ops_10201_crypto_deep_history_first_run.py
+→ Report written to aws/ops/reports/latest/ops_10043_etf_universe_windows_run.md

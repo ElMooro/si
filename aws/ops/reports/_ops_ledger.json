@@ -1506,6 +1506,13 @@
    "sha256": "d2c801ad7b49b566d68b7e1c5eb75867f24ea340bd93d81219a229af13299dc7",
    "status": "success"
   },
+  "aws/ops/pending/ops_10043_etf_universe_windows_run.py": {
+   "commit": "acaef44780dbac1638cbfd2bcdda8027f1b0d91e",
+   "recorded_at": "2026-12-17T21:15:48Z",
+   "run_id": "50156515494",
+   "sha256": "26342cfe6c6d1d27a0a73783039a8695065210447a5faa76011f50061174541e",
+   "status": "success"
+  },
   "aws/ops/pending/ops_10200_crypto_history_probe.py": {
    "commit": "ad4cf78f0ce0d91025a2185ab48debd979f4b4e9",
    "recorded_at": "2026-12-17T20:12:12Z",
