@@ -776,8 +776,8 @@ def run(event=None, context=None):
                 continue
             h = r["h"].get(str(r["hold"])) if r["hold"] else None
             feed["rows"].append({"s": r["s"], "n": r["n"], "g": g, "hold": r["hold"], "score": r["score"],
-                                 "x": h and h["x"], "tot": h and h["tot"], "p10": h and h["p10"], "hit": h and h["hit"],
-                                 "wdd": h and h["wdd"], "rec": r.get("rec")})
+                                 "x": h and h.get("x"), "tot": h and h.get("tot"), "p10": h and h.get("p10"), "hit": h and h.get("hit"),
+                                 "wdd": h and h.get("wdd"), "rec": r.get("rec")})
 
     if event.get("dry"):
         return {"dry": True, "as_of": t, "coverage": doc["coverage"], "notes": notes, "elapsed": doc["elapsed_seconds"],

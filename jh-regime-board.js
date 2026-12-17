@@ -248,7 +248,7 @@
     }
 
     function scatter() {
-      var rows = (D.tables[S.g] || []).map(function (row) { var pr = pickRead(row, S.hz); return pr ? { row: row, x: -(pr.r.wdd || 0), y: annual(pr.r.x, pr.h), h: pr.h, r: pr.r } : null; }).filter(function (p) { return p && fin(p.x) && fin(p.y); });
+      var rows = (D.tables[S.g] || []).map(function (row) { var pr = pickRead(row, S.hz); return pr && pr.r.wdd != null ? { row: row, x: -pr.r.wdd, y: annual(pr.r.x, pr.h), h: pr.h, r: pr.r } : null; }).filter(function (p) { return p && fin(p.x) && fin(p.y); });
       $('rb-sct-h').textContent = 'Return against risk · ' + (GROUPS.filter(function (g) { return g[0] === S.g; })[0] || ['', ''])[1] + ' · expected return over bills (a year) against the worst fall during the hold in look-alike months';
       if (!rows.length) { $('rb-scatter').innerHTML = '<p class="ps-note">No data.</p>'; return; }
       var W = 1100, Hh = 340, L = 58, R = 16, T = 14, B = 34;
