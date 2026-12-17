@@ -108,8 +108,9 @@
       var day = c.start_utc ? dayKey(new Date(c.start_utc)) : c.date;
       var keep;
       if (view === 'today') keep = stt.k === 'live' || day === today;
-      else if (view === 'next') keep = stt.k !== 'ended' && day <= wkEnd && day >= today;
-      else if (view === 'all') keep = stt.k !== 'ended' && day >= today;
+      // a call still live after midnight (started yesterday) stays on top of every forward view
+      else if (view === 'next') keep = stt.k === 'live' || (stt.k !== 'ended' && day <= wkEnd && day >= today);
+      else if (view === 'all') keep = stt.k === 'live' || (stt.k !== 'ended' && day >= today);
       else keep = stt.k === 'ended' || day < today;
       if (spOnly && !c.sp500) keep = false;
       if (keep) out.push({c: c, s: stt, day: day});
