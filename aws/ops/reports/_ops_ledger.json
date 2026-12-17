@@ -6427,6 +6427,13 @@
    "sha256": "83b12acb0d0e0f2d59de44b24de2cc1526d0d25b01f62714db856e0210a00ce8",
    "status": "success"
   },
+  "aws/ops/pending/ops_9043_short_interest_sources_probe.py": {
+   "commit": "3cd79e588d6858786f9bad8e1118566d170547b5",
+   "recorded_at": "2026-12-17T08:38:23Z",
+   "run_id": "50011403741",
+   "sha256": "f97952ee10000d7c240659b7f18251bc82a5aab420bdea0aad62f4eb7f5957fd",
+   "status": "success"
+  },
   "aws/ops/pending/ops_9500_portfolio_builder_first_run.py": {
    "commit": "d5f8ebe2bc5dbd2212de5cbb88d1ca86aefd00d5",
    "recorded_at": "2026-12-17T06:43:45Z",
