@@ -184,6 +184,7 @@
     { id: "FCRWD", n: "Factor crowding · how crowded each style is, cheapness, swings, hedge fund tilt", g: "Leaders & strength", href: "/factor-model.html#s-crowd" },
     { id: "STVL", n: "Stock volatility and price spread", g: "Leaders & strength", href: "/stock-volatility.html" },
     { id: "SPMAP", n: "S&P 500 market map · every member by size and move", g: "Heat maps", href: "/market-map.html" },
+    { id: "MYHM", n: "My heat map · your own picks (stocks, funds, crypto, any asset), price and 1W to 1Y change, strongest first", g: "Heat maps", href: "/my-heatmap.html" },
     { id: "APMAP", n: "Asset performance heat map · gold, Bitcoin, Ether, S&P 500, top stocks and ETFs, day to year", g: "Heat maps", href: "/asset-performance.html" },
     { id: "CPMAP", n: "Crypto buy/sell heat map · which coins are bought and sold, sized by dollars traded", g: "Heat maps", href: "/crypto-pressure.html#s-map" },
     { id: "HM", n: "Universe heatmap · every stock, fund and market", g: "Heat maps", href: "/universe-heatmap.html" },
@@ -450,7 +451,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "MYHM", "APMAP", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 

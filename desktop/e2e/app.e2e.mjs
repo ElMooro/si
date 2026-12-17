@@ -660,6 +660,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- my heat map (Khalid, Dec 17): his own picks, first in Heatmaps; tiles drawn with the S&P 500 first, then strongest 1M change first ----
+  { const href = '/my-heatmap.html';
+    const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
+    check('My heat map is first in the Heatmaps group', heat[0] === href, heat.slice(0, 3));
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var g=document.getElementById('mh');if(!g||g.getAttribute('data-mh-ready')!=='1')return '';var t=[].slice.call(g.querySelectorAll('.mh-t'));var v=t.slice(1).map(function(x){return x.getAttribute('data-v')}).filter(function(x){return x!==''}).map(Number);var ok=true;for(var i=1;i<v.length;i++)if(v[i]>v[i-1]+1e-9)ok=false;var r=t[1]?t[1].getBoundingClientRect():{width:0};return JSON.stringify({first:t[0]&&t[0].getAttribute('data-s'),tiles:t.length,priced:v.length,sorted:ok,w:Math.round(r.width),cells:t[0]?t[0].querySelectorAll('.mh-c span').length:0})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('My heat map draws in the app, S&P 500 first, strongest first, GO-sized tiles', !!v && v.first === '^GSPC' && v.tiles >= 10 && v.priced >= 8 && v.sorted && v.cells === 5 && v.w >= 120 && v.w <= 260, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19zm-my-heatmap');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- dealer gamma and the volatility desk (Khalid, Dec 17 "build all of them", items 4 + 7): menu entries open the pages drawn, S&P 500 first ----
   for (const [href, js, shot, label] of [
     ['/dealer-gamma.html', "(function(){var h=document.getElementById('dg-host');if(!h||h.getAttribute('data-dg-ready')!=='1')return '';var r=document.querySelector('#dg-board tbody tr');return JSON.stringify({first:r&&r.getAttribute('data-k'),rows:document.querySelectorAll('#dg-board tbody tr').length,profile:document.querySelectorAll('#dg-profile path').length,bars:document.querySelectorAll('#dg-strikes rect').length})})()", '19n-dealer-gamma', 'Dealer gamma'],

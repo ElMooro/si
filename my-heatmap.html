@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My heat map — your own picks, strongest first — JustHodl AI</title>
+<meta name="description" content="Your own heat map: pick any stocks, funds, crypto or other assets and see each one's price and 1 week, 1 month, 1 quarter, 6 month and 1 year change, strongest first, with the S&amp;P 500 always on top.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🟩</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#f7931a;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.mh-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.94)}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{padding:8px 8px 30px}
+h1{font-size:19px;margin:2px 4px 0;display:inline-block}.mut{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
+.mh-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 4px 6px;position:sticky;top:0;z-index:20;background:rgba(0,0,0,.94);padding:6px 0}
+.mh-bar .k{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase}
+#mh-sort{display:flex;gap:3px}
+.mh-chip,.mh-btn,#mh-packs summary{font-family:var(--mono);font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:#000;list-style:none}
+.mh-chip.on,.mh-btn.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+#mh-add{position:relative;display:flex}#mh-q{background:#000;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:13px;width:230px}
+#mh-sug{display:none;position:absolute;top:100%;left:0;z-index:40;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;min-width:330px;max-width:90vw;padding:4px;margin-top:3px}
+#mh-sug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx2);font-size:12.5px;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mh-sug button:hover,#mh-sug button.hi{background:var(--bg2)}#mh-sug b{color:var(--tx);font-family:var(--mono);margin-right:6px}#mh-sug i{color:var(--tx3);font-style:normal;font-size:11px;margin-left:4px}
+#mh-packs{position:relative}#mh-packs-l{position:absolute;z-index:40;top:100%;left:0;margin-top:3px;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:4px;min-width:220px}
+#mh-packs-l button{display:flex;justify-content:space-between;width:100%;background:none;border:0;color:var(--tx2);font-size:12.5px;padding:7px 8px;border-radius:6px;cursor:pointer}#mh-packs-l button:hover{background:var(--bg2);color:var(--tx)}#mh-packs-l i{color:var(--tx3);font-style:normal}
+#mh-status,#mh-msg,#mh-sync{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:0 4px}#mh-msg{color:var(--acc)}
+#mh-shared{margin:4px;font-size:12.5px;color:var(--tx2)}
+/* tiles: GO icon width, packed edge to edge */
+#mh{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px;margin-top:4px}
+.mh-t{position:relative;display:block;text-decoration:none;color:#f4f6fa;border-radius:6px;padding:6px 7px 6px;min-height:96px;border:1px solid rgba(255,255,255,.06);font-family:var(--mono);overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.mh-t:hover{border-color:var(--acc)}
+.mh-t.pin{border:1px solid var(--acc);box-shadow:inset 0 0 0 1px rgba(247,147,26,.45)}
+.mh-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.mh-h b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mh-h i{font-style:normal;font-size:10px;color:rgba(255,255,255,.6)}
+.mh-t.pin .mh-h i{color:var(--acc)}
+.mh-n{font-family:Inter,system-ui,sans-serif;font-size:10.5px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
+.mh-p{font-size:15px;font-weight:700;white-space:nowrap}.mh-p small{font-size:10.5px;font-weight:600}
+.mh-t .up{color:#b6ffa6}.mh-t .dn{color:#ffb3c0}.mh-t .mut{color:rgba(255,255,255,.55)}
+.mh-c{display:grid;grid-template-columns:1fr 1fr;gap:1px 6px;margin-top:3px;font-size:11px}
+.mh-c span{display:flex;justify-content:space-between;white-space:nowrap}.mh-c em{font-style:normal;color:rgba(255,255,255,.6);margin-right:4px}
+.mh-c span.on{font-weight:800}.mh-c span.on em{color:#fff;text-decoration:underline}
+.mh-c span:last-child{grid-column:1 / span 2}
+.mh-x{display:none;position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:#000;color:#fff;font-size:15px;line-height:20px;cursor:pointer}
+#mh.editing .mh-x{display:block}#mh.editing .mh-t{cursor:default}#mh.editing .mh-h i{visibility:hidden}
+@media (max-width:700px){header.mh-top{flex-wrap:wrap;padding:8px 10px}header nav a{margin-left:10px}.wrap{padding:6px 4px 24px}
+  #mh{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:2px}.mh-t{padding:5px 5px;min-height:90px}.mh-h b{font-size:13px}.mh-p{font-size:13.5px}.mh-c{font-size:10px;gap:1px 4px}
+  #mh-q{width:150px}.mh-bar{position:static}}
+</style></head><body>
+<header class="mh-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/my-heatmap.html" class="on">My heat map</a><a href="/asset-performance.html">Asset performance</a><a href="/market-map.html">S&amp;P 500 map</a><a href="/chart.html">Chart</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+  <h1>My heat map</h1> <span id="mh-status" class="mut"></span>
+  <div class="mh-bar">
+    <span class="k">Sort by</span><div id="mh-sort"></div>
+    <form id="mh-add" autocomplete="off"><input id="mh-q" placeholder="Add a stock, fund, coin…" aria-label="Add a symbol"><div id="mh-sug"></div></form>
+    <details id="mh-packs"><summary>Add a group</summary><div id="mh-packs-l"></div></details>
+    <button class="mh-btn" id="mh-edit" type="button">Edit</button>
+    <button class="mh-btn" id="mh-paste" type="button">Paste list</button>
+    <button class="mh-btn" id="mh-share" type="button">Share link</button>
+    <button class="mh-btn" id="mh-reload" type="button">Refresh prices</button>
+    <button class="mh-btn" id="mh-reset" type="button">Starter list</button>
+    <span id="mh-msg"></span>
+  </div>
+  <div id="mh-shared" style="display:none">You opened a shared list of <b id="mh-shared-n"></b> picks. <button class="mh-btn" id="mh-keep" type="button">Make it my list</button> <button class="mh-btn" id="mh-mine" type="button">Back to my list</button></div>
+  <div id="mh" aria-live="polite"></div>
+  <p id="mh-sync"></p>
+  <p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Change is the price now against the last close on or before the same day 1 week, 1, 3, 6 and 12 months ago. Price only, dividends not added. US stocks and funds use the live price while the market trades; others use the latest daily close. Click a tile to open its chart.</p>
+</div>
+<script src="/jh-my-heatmap.js?v=20261217"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

@@ -38,6 +38,7 @@
       "title": "Heatmaps",
       "icon": "heat",
       "items": [
+        "page:/my-heatmap.html|My heat map: your picks, strongest first",
         "desk:heat|Universe heatmap",
         "page:/market-map.html|S&P 500 market map",
         "page:/etf-map.html|ETF market map",

@@ -1,0 +1,95 @@
+'use strict';
+// Khalid, 2026-12-17: his own heat map — picks he chooses, price + 1W/1M/1Q/6M/1Y change, strongest first, S&P 500 pinned first, GO-sized tiles.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const H = require('../jh-my-heatmap.js');
+const root = path.join(__dirname, '..');
+
+function series(start, n, f) { // daily bars every calendar day from start
+  const out = []; const t0 = Date.parse(start + 'T00:00:00Z');
+  for (let i = 0; i < n; i++) out.push({ d: new Date(t0 + i * 864e5).toISOString().slice(0, 10), c: f(i) });
+  return out;
+}
+
+test('period changes are measured against the close on or before the same day back', () => {
+  const b = series('2025-12-01', 382, (i) => 100 + i); // last day 2026-12-17
+  assert.equal(b[b.length - 1].d, '2026-12-17');
+  const r = H.calc(b, null);
+  assert.equal(r.price, 481);
+  const at = (d) => b.find((x) => x.d === d).c;
+  assert.ok(Math.abs(r.ch['1w'] - (481 / at('2026-12-10') - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(r.ch['1m'] - (481 / at('2026-11-17') - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(r.ch['1q'] - (481 / at('2026-09-17') - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(r.ch['6m'] - (481 / at('2026-06-17') - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(r.ch['1y'] - (481 / at('2025-12-17') - 1) * 100) < 1e-9);
+  // month end: Mar 31 minus one month is Feb 28
+  assert.equal(H.shift('2026-03-31', 1, 'm'), '2026-02-28');
+  assert.equal(H.shift('2026-12-17', 7, 'd'), '2026-12-10');
+});
+
+test('a record too short for a period gives a blank, not a made-up number; live price counts only when current', () => {
+  const b = series('2026-10-01', 78, () => 50);
+  const r = H.calc(b, null);
+  assert.equal(r.ch['6m'], null); assert.equal(r.ch['1y'], null);
+  assert.equal(r.ch['1m'], 0);
+  const lv = H.calc(b, { p: 55, d: b[b.length - 1].d });
+  assert.equal(lv.price, 55); assert.ok(Math.abs(lv.ch['1w'] - 10) < 1e-9);
+  const stale = H.calc(b, { p: 99, d: '2026-01-01' });
+  assert.equal(stale.price, 50);
+});
+
+test('the S&P 500 is always first, then strongest by the chosen period, blanks last', () => {
+  const items = [{ s: 'AAA' }, { s: 'BBB' }, { s: 'CCC' }, { s: 'DDD' }];
+  const data = { AAA: { ch: { '1m': 2, '1y': 50 } }, BBB: { ch: { '1m': 9, '1y': -5 } }, CCC: { ch: { '1m': null } }, DDD: { ch: { '1m': -3, '1y': 10 } } };
+  assert.deepEqual(H.order(items, data, '1m').map((x) => x.s), ['^GSPC', 'BBB', 'AAA', 'DDD', 'CCC']);
+  assert.deepEqual(H.order(items, data, '1y').map((x) => x.s), ['^GSPC', 'AAA', 'DDD', 'BBB', 'CCC']);
+  assert.deepEqual(H.order([{ s: 'ZZZ' }, H.PIN], {}, '1w')[0].s, '^GSPC');
+});
+
+test('lists: cleaning, no duplicates, the S&P 500 cannot be added twice, starter is real symbols', () => {
+  assert.deepEqual(H.parseList('nvda, GLD  btc-usd; BTCUSD x:ethusd SPX ^GSPC NVDA').map((x) => x.s), ['NVDA', 'GLD', 'BTCUSD', 'ETHUSD']);
+  const st = H.normState({ list: ['spy', 'SPY', { s: 'brk.b', n: 'Berkshire' }, '^GSPC'], sort: 'bogus' });
+  assert.deepEqual(st.list.map((x) => x.s), ['SPY', 'BRK.B']);
+  assert.equal(st.sort, '1m');
+  const s0 = H.starter();
+  assert.ok(s0.list.length >= 20);
+  assert.ok(s0.list.some((x) => H.isCrypto(x)) && s0.list.some((x) => x.s === 'GLD'));
+  H.PACKS.forEach((p) => assert.ok(p[1].length >= 8, p[0]));
+});
+
+test('each kind of asset reads from the right price source', () => {
+  const u = (it) => H.sources(it).map((x) => decodeURIComponent(x.replace(/^.*(symbol|ticker)=/, '').split('&')[0]));
+  assert.deepEqual(u({ s: '^GSPC' }), ['^GSPC']);
+  assert.deepEqual(u({ s: 'BTCUSD' }), ['BTCUSD', 'BTC-USD']);
+  assert.deepEqual(u({ s: 'NVDA' }), ['NVDA', 'NVDA']);
+  assert.deepEqual(u({ s: 'BRK.B' }), ['BRK-B', 'BRK.B']);
+  assert.deepEqual(u({ s: 'EURUSD', m: 'forex' }), ['EURUSD=X']);
+  assert.deepEqual(u({ s: 'GC=F' }), ['GC=F']);
+  assert.ok(H.liveable({ s: 'NVDA' }) && !H.liveable({ s: 'BTCUSD' }) && !H.liveable({ s: '^GSPC' }));
+  H.sources({ s: 'NVDA' }).forEach((x) => assert.match(x, /^https:\/\/justhodl-data-proxy\.raafouis\.workers\.dev\//));
+});
+
+test('bars from any of the proxy formats; the newest record wins', () => {
+  const a = H.toBars({ bars: [{ time: 1765929600, close: 10 }, { time: 1766016000, close: 11 }] });
+  assert.deepEqual(a.map((x) => x.d), ['2025-12-17', '2025-12-18']);
+  const y = H.toBars({ chart: { result: [{ timestamp: [1766016000, 1766102400], indicators: { quote: [{ close: [11, 12] }] } }] } });
+  assert.equal(y.length, 2);
+  assert.equal(H.better(a, y), y);
+});
+
+test('the page wires the module, GO and the app menu reach it, and the drawer syncs the list', () => {
+  const html = fs.readFileSync(path.join(root, 'my-heatmap.html'), 'utf8');
+  assert.match(html, /<script src="\/jh-my-heatmap\.js\?v=\d+"><\/script>/);
+  assert.match(html, /id="mh"/);
+  assert.match(html, /minmax\(150px,1fr\)/);
+  assert.match(html, /data-jh-own-order/);
+  const reg = JSON.parse(fs.readFileSync(path.join(root, 'desktop/registry.json'), 'utf8'));
+  assert.equal(reg.sections.find((x) => x.id === 'heatmaps').items[0], 'page:/my-heatmap.html|My heat map: your picks, strongest first');
+  assert.match(fs.readFileSync(path.join(root, 'jh-chart-bbgo.js'), 'utf8'), /id: "MYHM"[^\n]*href: "\/my-heatmap\.html"/);
+  const dr = fs.readFileSync(path.join(root, 'jh-nav-drawer.js'), 'utf8');
+  assert.match(dr, /myheat: "jh_myheat"/);
+  assert.match(dr, /ext: getExtras\(\)/);
+  assert.match(dr, /window\.__jhUserSync/);
+});

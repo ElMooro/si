@@ -28,7 +28,7 @@ function load(withWorkspace) {
 
 const NAMED = {
   EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
-  APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
+  MYHM: '/my-heatmap.html', APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
   WSCL: '/wyckoff-desk.html?tab=sc', RTAT: '/retail-flow.html', RTMAP: '/retail-flow.html#s-heat', RTCAP: '/retail-flow.html#s-capitulation', CARRY: '/carry-trade.html', SYSFL: '/systematic-flows.html', CTAPOS: '/systematic-flows.html#s-cta', VOLCTL: '/systematic-flows.html#s-vc', RISKPAR: '/systematic-flows.html#s-rp', FLOWCAL: '/systematic-flows.html#s-cal', CTAMAP: '/systematic-flows.html#s-heat', CYMAP: '/carry-trade.html#s-heat', SOMAHM: '/securities-held-outright.html#fh', BOFAHM: '/ice-bofa-indices.html#fh', CPRS: '/crypto-pressure.html', CPMAP: '/crypto-pressure.html#s-map', CFLO: '/crypto-pressure.html#s-boards', UNWND: '/carry-trade.html#s-unwind', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
@@ -77,6 +77,7 @@ test('leaders come first, the S&P 500 tops them, and the heat maps come next', (
   assert.equal(leaders[1].id, 'LEAD');
   const heat = go.catalog().filter((f) => f.g === 'Heat maps');
   assert.equal(heat[0].id, 'SPMAP', 'S&P 500 market map first among the maps');
+  assert.equal(heat[1].id, 'MYHM', 'his own heat map right after it');
   const pop = go.popular();
   assert.deepEqual(Array.from(pop.slice(0, 4)), ['SPXD', 'LEAD', 'SPMAP', 'REPO']);
   pop.forEach((id) => assert.ok(go.catalog().some((f) => f.id === id), id));

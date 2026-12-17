@@ -247,9 +247,32 @@
   var SYNC_URL = "https://justhodl-data-proxy.raafouis.workers.dev/userdata/self";
   var syncTimer = null;
   function queueSync(){ if (!sbToken()) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 1500); }
+  /* Dec 17: page lists that follow the account to every device (my-heatmap.html). Each value is a JSON object with its own ts;
+     the newer copy wins on both sides. Pages read window.__jhUserSync and listen for the "jh-usersync" event. */
+  var SYNC_EXTRA = { myheat: "jh_myheat" };
+  function getExtras(){
+    var o = {};
+    for (var k in SYNC_EXTRA) { try { var v = JSON.parse(localStorage.getItem(SYNC_EXTRA[k]) || "null"); if (v && typeof v === "object") o[k] = v; } catch(e){} }
+    return o;
+  }
+  function mergeExtras(rx){
+    var pushBack = false; rx = (rx && typeof rx === "object") ? rx : {};
+    for (var k in SYNC_EXTRA) {
+      try {
+        var r = rx[k], l = JSON.parse(localStorage.getItem(SYNC_EXTRA[k]) || "null");
+        var rts = r && typeof r === "object" ? +r.ts || 0 : -1, lts = l && typeof l === "object" ? +l.ts || 0 : -1;
+        if (rts > lts) {
+          localStorage.setItem(SYNC_EXTRA[k], JSON.stringify(r));
+          try { window.dispatchEvent(new CustomEvent("jh-usersync", { detail: { key: k } })); } catch(e){}
+        } else if (lts > rts && lts > 0) pushBack = true;
+      } catch(e){}
+    }
+    return pushBack;
+  }
+  window.__jhUserSync = { push: function(){ queueSync(); }, pull: function(){ pullSync(); }, signedIn: function(){ return !!sbToken(); } };
   function pushSync(){
     var t = sbToken(); if (!t) return;
-    var blob = { v: 1, favs: getFavs(), theme: getTheme(), tags: getTags() /* ops 3368 */, updated_at: Date.now() };
+    var blob = { v: 1, favs: getFavs(), theme: getTheme(), tags: getTags() /* ops 3368 */, ext: getExtras(), updated_at: Date.now() };
     try {
       fetch(SYNC_URL, { method: "PUT",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + t },
@@ -287,7 +310,8 @@
             if (b.theme && (b.updated_at || 0) > localTs) setTheme(b.theme, true);
             if (lastM) render(lastM);
             favsChanged();
-            if (merged.length !== remote.length || tagsGrew) pushSync();
+            var extBack = mergeExtras(b.ext);
+            if (merged.length !== remote.length || tagsGrew || extBack) pushSync();
           } catch(e){}
         }).catch(function(){});
     } catch(e){}
