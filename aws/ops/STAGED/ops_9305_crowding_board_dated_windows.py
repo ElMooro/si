@@ -28,7 +28,7 @@ DOC, STATE = "data/crowding-board.json", "crowding-bank/v1/_state.json"
 PUSHED = datetime(2026, 12, 17, 9, 25, 0, tzinfo=timezone.utc)
 FM_FN, FM_DOC, FM_STATE = "justhodl-factor-model", "data/factor-model.json", "factor-model-bank/v1/_state.json"
 T0 = time.time()
-STOP = 50 * 60
+STOP = 45 * 60
 
 
 def main():
@@ -144,7 +144,7 @@ def main():
         start = datetime.now(timezone.utc).isoformat()
         lam.invoke(FunctionName=FM_FN, InvocationType="Event", Payload=b"{}")
         fst = None
-        while time.time() - T0 < 59 * 60:
+        while time.time() - T0 < 52 * 60:
             time.sleep(30)
             try:
                 s = get(FM_STATE)
