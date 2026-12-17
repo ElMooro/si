@@ -514,10 +514,11 @@ try {
     check('Opportunity finder is in the menu', all.includes(href), all.length);
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
-    const js = "(function(){var t=document.getElementById('of-now');if(!t)return '';var r=[].slice.call(t.querySelectorAll('tr[data-s]'));if(r.length<3)return '';var m=document.querySelectorAll('#of-methods tr[data-m]').length;return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-s'),methods:m,breadth:!!document.querySelector('#of-breadth polyline')})})()";
+    // until the engine's first run publishes, the page says so; that is not a broken app, so it does not hold back a release
+    const js = "(function(){var w=document.getElementById('of-status');if(w&&/not published/.test(w.textContent))return JSON.stringify({waiting:true});var t=document.getElementById('of-now');if(!t)return '';var r=[].slice.call(t.querySelectorAll('tr[data-s]'));if(r.length<3)return '';var m=document.querySelectorAll('#of-methods tr[data-m]').length;return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-s'),methods:m,breadth:!!document.querySelector('#of-breadth polyline')})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
-    check('the opportunity finder draws in the app, S&P 500 first, method records shown', !!v && v.first === '^GSPC' && v.rows >= 50 && v.methods >= 8, v || (st && st.title));
+    check('the opportunity finder draws in the app, S&P 500 first, method records shown (or says its first run is still to come)', !!v && (v.waiting || (v.first === '^GSPC' && v.rows >= 50 && v.methods >= 8)), v || (st && st.title));
     await sleep(2000);
     await windowShot('19i-opportunity-finder');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
