@@ -1,0 +1,173 @@
+# ops 9400 - asset picker sources
+
+**Status:** success  
+**Duration:** 35.8s  
+**Finished:** 2026-12-17T05:41:34+00:00  
+
+## Log
+- `05:40:59` fmp key True, fred key True
+## FMP S&P 500 list and changes
+
+- `05:40:59` members 503 hdr {} 0.5s; first {symbol:str=RKT, name:str=Rocket Companies, Inc., sector:str=Financial Services, subSector:str=Financial - Mortgages, headQuarter:str=Detroit, Michigan, dateFirstAdded:str=2026-12-04, cik:str=0001805284, founded:str=1985-06-01}
+- `05:41:00` changes 1534 from 1957-03-04 to 2026-12-04; first row {dateAdded:str=March 04, 1957, addedSecurity:str=General Signal Corp, removedTicker:str=, removedSecurity:str=, date:str=1957-03-04, symbol:str=GSX, reason:str=, changeType:str=addition, addedTicker:str=GSX}
+- `05:41:00` removed sample (oldest 12): ['NP', 'GN', 'ABW', 'BGT', 'PUL', 'NTY', 'SQB', 'UNC', 'AEX', 'CSY', 'HAR', 'NUM']
+- `05:41:00` removed sample (2008-2010): ['VAL', 'DYN', 'CIEN', 'MBI', 'KBH', 'CVG', 'SGP', 'WYE', 'CBE', 'MTW', 'CTX', 'CIT', 'TT', 'EQ', 'TEL']
+## FMP dividend-adjusted closes: depth per call
+
+- `05:41:01` AAPL 1990-01-01..2026-12-31: 5000 rows 2007-02-02..2026-12-16 0.82s first {symbol:str=AAPL, date:str=2026-12-16, adjOpen:float=326.58, adjHigh:float=328.48, adjLow:float=323.2, adjClose:float=326.57, volume:int=54126911}
+- `05:41:01` AAPL 1990-01-01..2001-12-31: 3028 rows 1990-01-02..2001-12-31 0.72s first {symbol:str=AAPL, date:str=2001-12-31, adjOpen:float=0.33637, adjHigh:float=0.33862, adjLow:float=0.32621, adjClose:float=0.32726, volume:int=138112936}
+- `05:41:02` XOM 1995-01-01..2008-12-31: 3526 rows 1995-01-03..2008-12-31 0.74s first {symbol:str=XOM, date:str=2008-12-31, adjOpen:float=40.9, adjHigh:float=42.04, adjLow:float=40.84, adjClose:float=41.64, volume:int=30029776}
+- `05:41:03` SPY 1993-01-01..2026-12-31: 5000 rows 2007-02-02..2026-12-16 0.84s first {symbol:str=SPY, date:str=2026-12-16, adjOpen:float=691.9, adjHigh:float=698.62, adjLow:float=687.77, adjClose:float=696.15, volume:int=64122005}
+- `05:41:03` former NP: adj 0 None..None | light 0 None..None
+- `05:41:04` former GN: adj 0 None..None | light 0 None..None
+- `05:41:05` former ABW: adj 0 None..None | light 0 None..None
+- `05:41:06` former BGT: adj 1096 2004-08-26..2008-12-31 | light 1096 2004-08-26..2008-12-31
+- `05:41:06` former PUL: adj 0 None..None | light 0 None..None
+- `05:41:07` former NTY: adj 0 None..None | light 0 None..None
+- `05:41:07` former LEH: adj 0 None..None | light 0 None..None
+- `05:41:08` former WB: adj 0 None..None | light 0 None..None
+- `05:41:09` former WM: adj 3526 1995-01-03..2008-12-31 | light 3526 1995-01-03..2008-12-31
+- `05:41:10` former CFC: adj 0 None..None | light 0 None..None
+- `05:41:10` former ENRNQ: adj 0 None..None | light 0 None..None
+- `05:41:11` former BSC: adj 0 None..None | light 0 None..None
+- `05:41:11` former MER: adj 0 None..None | light 0 None..None
+- `05:41:12` former GM: adj 0 None..None | light 0 None..None
+- `05:41:12` former WCOM: adj 0 None..None | light 0 None..None
+- `05:41:13` former YHOO: adj 0 None..None | light 0 None..None
+- `05:41:14` former TWX: adj 3514 1995-01-03..2008-12-31 | light 3514 1995-01-03..2008-12-31
+- `05:41:15` former CELG: adj 1338 2003-09-10..2008-12-31 | light 1338 2003-09-10..2008-12-31
+- `05:41:16` former RHT: adj 0 None..None | light 0 None..None
+- `05:41:16` former MON: adj 0 None..None | light 0 None..None
+- `05:41:17` former EMC: adj 0 None..None | light 0 None..None
+## FMP yearly statements
+
+- `05:41:17` AAPL income-statement: 40 years 1987-09-30..2026-09-26 0.42s
+- `05:41:17`    date 1987-09-30 filingDate 1987-09-30 acceptedDate 1987-09-30 00:00:00 fy 1987 period FY
+- `05:41:17`    date 1988-09-30 filingDate 1988-09-30 acceptedDate 1988-09-30 00:00:00 fy 1988 period FY
+- `05:41:17`    date 2025-09-27 filingDate 2025-10-31 acceptedDate 2025-10-31 06:01:26 fy 2025 period FY
+- `05:41:17`    date 2026-09-26 filingDate 2026-11-03 acceptedDate 2026-11-03 08:05:15 fy 2026 period FY
+- `05:41:17`    fields: ['acceptedDate', 'bottomLineNetIncome', 'cik', 'costAndExpenses', 'costOfRevenue', 'date', 'depreciationAndAmortization', 'ebit', 'ebitda', 'eps', 'epsDiluted', 'filingDate', 'fiscalYear', 'generalAndAdministrativeExpenses', 'grossProfit', 'incomeBeforeTax', 'incomeTaxExpense', 'interestExpense', 'interestIncome', 'netIncome', 'netIncomeDeductions', 'netIncomeFromContinuingOperations', 'netIncomeFromDiscontinuedOperations', 'netInterestIncome', 'nonOperatingIncomeExcludingInterest', 'operatingExpenses', 'operatingIncome', 'otherAdjustmentsToNetIncome', 'otherExpenses', 'period', 'reportedCurrency', 'researchAndDevelopmentExpenses', 'revenue', 'sellingAndMarketingExpenses', 'sellingGeneralAndAdministrativeExpenses', 'symbol', 'totalOtherIncomeExpensesNet', 'weightedAverageShsOut', 'weightedAverageShsOutDil']
+- `05:41:18` AAPL balance-sheet-statement: 40 years 1987-09-30..2026-09-26 0.4s
+- `05:41:18`    date 1987-09-30 filingDate 1987-09-30 acceptedDate 1987-09-30 00:00:00 fy 1987 period FY
+- `05:41:18`    date 1988-09-30 filingDate 1988-09-30 acceptedDate 1988-09-30 00:00:00 fy 1988 period FY
+- `05:41:18`    date 2025-09-27 filingDate 2025-10-31 acceptedDate 2025-10-31 06:01:26 fy 2025 period FY
+- `05:41:18`    date 2026-09-26 filingDate 2026-11-03 acceptedDate 2026-11-03 08:05:15 fy 2026 period FY
+- `05:41:18`    fields: ['acceptedDate', 'accountPayables', 'accountsReceivables', 'accruedExpenses', 'accumulatedOtherComprehensiveIncomeLoss', 'additionalPaidInCapital', 'capitalLeaseObligations', 'capitalLeaseObligationsCurrent', 'capitalLeaseObligationsNonCurrent', 'cashAndCashEquivalents', 'cashAndShortTermInvestments', 'cik', 'commonStock', 'date', 'deferredRevenue', 'deferredRevenueNonCurrent', 'deferredTaxLiabilitiesNonCurrent', 'filingDate', 'fiscalYear', 'goodwill', 'goodwillAndIntangibleAssets', 'intangibleAssets', 'inventory', 'longTermDebt', 'longTermInvestments', 'minorityInterest', 'netDebt', 'netReceivables', 'otherAssets', 'otherCurrentAssets', 'otherCurrentLiabilities', 'otherLiabilities', 'otherNonCurrentAssets', 'otherNonCurrentLiabilities', 'otherPayables', 'otherReceivables', 'otherTotalStockholdersEquity', 'period', 'preferredStock', 'prepaids', 'propertyPlantEquipmentNet', 'reportedCurrency', 'retainedEarnings', 'shortTermDebt', 'shortTermInvestments', 'symbol', 'taxAssets', 'taxPayables', 'totalAssets', 'totalCurrentAssets', 'totalCurrentLiabilities', 'totalDebt', 'totalEquity', 'totalInvestments', 'totalLiabilities', 'totalLiabilitiesAndTotalEquity', 'totalNonCurrentAssets', 'totalNonCurrentLiabilities', 'totalPayables', 'totalStockholdersEquity', 'treasuryStock']
+- `05:41:18` AAPL cash-flow-statement: 38 years 1989-09-30..2026-09-26 0.4s
+- `05:41:18`    date 1989-09-30 filingDate 1989-09-30 acceptedDate 1989-09-30 00:00:00 fy 1989 period FY
+- `05:41:18`    date 1990-09-30 filingDate 1990-09-30 acceptedDate 1990-09-30 00:00:00 fy 1990 period FY
+- `05:41:18`    date 2025-09-27 filingDate 2025-10-31 acceptedDate 2025-10-31 06:01:26 fy 2025 period FY
+- `05:41:18`    date 2026-09-26 filingDate 2026-11-03 acceptedDate 2026-11-03 08:05:15 fy 2026 period FY
+- `05:41:18`    fields: ['acceptedDate', 'accountsPayables', 'accountsReceivables', 'acquisitionsNet', 'capitalExpenditure', 'cashAtBeginningOfPeriod', 'cashAtEndOfPeriod', 'changeInWorkingCapital', 'cik', 'commonDividendsPaid', 'commonStockIssuance', 'commonStockRepurchased', 'date', 'deferredIncomeTax', 'depreciationAndAmortization', 'effectOfForexChangesOnCash', 'filingDate', 'fiscalYear', 'freeCashFlow', 'incomeTaxesPaid', 'interestPaid', 'inventory', 'investmentsInPropertyPlantAndEquipment', 'longTermNetDebtIssuance', 'netCashProvidedByFinancingActivities', 'netCashProvidedByInvestingActivities', 'netCashProvidedByOperatingActivities', 'netChangeInCash', 'netCommonStockIssuance', 'netDebtIssuance', 'netDividendsPaid', 'netIncome', 'netPreferredStockIssuance', 'netStockIssuance', 'operatingCashFlow', 'otherFinancingActivities', 'otherInvestingActivities', 'otherNonCashItems', 'otherWorkingCapital', 'period', 'preferredDividendsPaid', 'purchasesOfInvestments', 'reportedCurrency', 'salesMaturitiesOfInvestments', 'shortTermNetDebtIssuance', 'stockBasedCompensation', 'symbol']
+- `05:41:18` XOM income-statement: 40 years 1986-12-31..2025-12-31 0.4s
+- `05:41:18`    date 1986-12-31 filingDate 1986-12-31 acceptedDate 1986-12-31 00:00:00 fy 1986 period FY
+- `05:41:18`    date 1987-12-31 filingDate 1987-12-31 acceptedDate 1987-12-31 00:00:00 fy 1987 period FY
+- `05:41:18`    date 2024-12-31 filingDate 2025-02-19 acceptedDate 2025-02-19 16:39:37 fy 2024 period FY
+- `05:41:18`    date 2025-12-31 filingDate 2026-02-18 acceptedDate 2026-02-18 16:06:52 fy 2025 period FY
+- `05:41:19` XOM balance-sheet-statement: 40 years 1986-12-31..2025-12-31 0.4s
+- `05:41:19`    date 1986-12-31 filingDate 1986-12-31 acceptedDate 1986-12-31 00:00:00 fy 1986 period FY
+- `05:41:19`    date 1987-12-31 filingDate 1987-12-31 acceptedDate 1987-12-31 00:00:00 fy 1987 period FY
+- `05:41:19`    date 2024-12-31 filingDate 2025-02-19 acceptedDate 2025-02-19 16:39:37 fy 2024 period FY
+- `05:41:19`    date 2025-12-31 filingDate 2026-02-18 acceptedDate 2026-02-18 16:06:52 fy 2025 period FY
+- `05:41:19` XOM cash-flow-statement: 37 years 1989-12-31..2025-12-31 0.4s
+- `05:41:19`    date 1989-12-31 filingDate 1989-12-31 acceptedDate 1989-12-31 00:00:00 fy 1989 period FY
+- `05:41:19`    date 1990-12-31 filingDate 1990-12-31 acceptedDate 1990-12-31 00:00:00 fy 1990 period FY
+- `05:41:19`    date 2024-12-31 filingDate 2025-02-19 acceptedDate 2025-02-19 16:39:37 fy 2024 period FY
+- `05:41:19`    date 2025-12-31 filingDate 2026-02-18 acceptedDate 2026-02-18 16:06:52 fy 2025 period FY
+- `05:41:20` GE income-statement: 40 years 1986-12-31..2025-12-31 0.4s
+- `05:41:20`    date 1986-12-31 filingDate 1986-12-31 acceptedDate 1986-12-31 00:00:00 fy 1986 period FY
+- `05:41:20`    date 1987-12-31 filingDate 1987-12-31 acceptedDate 1987-12-31 00:00:00 fy 1987 period FY
+- `05:41:20`    date 2024-12-31 filingDate 2025-02-03 acceptedDate 2025-02-03 06:31:16 fy 2024 period FY
+- `05:41:20`    date 2025-12-31 filingDate 2026-01-29 acceptedDate 2026-01-29 06:32:04 fy 2025 period FY
+- `05:41:20` GE balance-sheet-statement: 40 years 1986-12-31..2025-12-31 0.4s
+- `05:41:20`    date 1986-12-31 filingDate 1986-12-31 acceptedDate 1986-12-31 00:00:00 fy 1986 period FY
+- `05:41:20`    date 1987-12-31 filingDate 1987-12-31 acceptedDate 1987-12-31 00:00:00 fy 1987 period FY
+- `05:41:20`    date 2024-12-31 filingDate 2025-02-03 acceptedDate 2025-02-03 06:31:16 fy 2024 period FY
+- `05:41:20`    date 2025-12-31 filingDate 2026-01-29 acceptedDate 2026-01-29 06:32:04 fy 2025 period FY
+- `05:41:20` GE cash-flow-statement: 37 years 1989-12-31..2025-12-31 0.4s
+- `05:41:20`    date 1989-12-31 filingDate 1989-12-31 acceptedDate 1989-12-31 00:00:00 fy 1989 period FY
+- `05:41:20`    date 1990-12-31 filingDate 1990-12-31 acceptedDate 1990-12-31 00:00:00 fy 1990 period FY
+- `05:41:20`    date 2024-12-31 filingDate 2025-02-03 acceptedDate 2025-02-03 06:31:16 fy 2024 period FY
+- `05:41:20`    date 2025-12-31 filingDate 2026-01-29 acceptedDate 2026-01-29 06:32:04 fy 2025 period FY
+- `05:41:21` MON income-statement: 1 years 2021-12-31..2021-12-31 0.27s
+- `05:41:21`    date 2021-12-31 filingDate 2022-03-31 acceptedDate 2022-03-31 06:29:40 fy 2021 period FY
+- `05:41:21`    date 2021-12-31 filingDate 2022-03-31 acceptedDate 2022-03-31 06:29:40 fy 2021 period FY
+- `05:41:21` MON balance-sheet-statement: 1 years 2021-12-31..2021-12-31 0.27s
+- `05:41:21`    date 2021-12-31 filingDate 2022-03-31 acceptedDate 2022-03-31 06:29:40 fy 2021 period FY
+- `05:41:21`    date 2021-12-31 filingDate 2022-03-31 acceptedDate 2022-03-31 06:29:40 fy 2021 period FY
+- `05:41:21` MON cash-flow-statement: 2 years 2020-12-30..2021-12-31 0.28s
+- `05:41:21`    date 2020-12-30 filingDate 2021-03-31 acceptedDate 2021-03-31 16:55:37 fy 2020 period FY
+- `05:41:21`    date 2021-12-31 filingDate 2022-03-31 acceptedDate 2022-03-31 06:29:40 fy 2021 period FY
+- `05:41:21`    date 2020-12-30 filingDate 2021-03-31 acceptedDate 2021-03-31 16:55:37 fy 2020 period FY
+- `05:41:21`    date 2021-12-31 filingDate 2022-03-31 acceptedDate 2022-03-31 06:29:40 fy 2021 period FY
+- `05:41:22` YHOO income-statement: list[0]
+- `05:41:22` YHOO balance-sheet-statement: list[0]
+- `05:41:22` YHOO cash-flow-statement: list[0]
+- `05:41:23` AAPL quarterly income: 165 1985-09-30..2026-09-26; oldest filing 1985-09-30 / 1985-09-30 00:00:00
+- `05:41:23` ratios-ttm: list[1] of {symbol:str=AAPL, grossProfitMarginTTM:float=0.48785591666423017, ebitMarginTTM:float=0.33255157319655665, ebitdaMarginTTM:float=0.36058425258022614, operatingProfitMarginTTM:float=0.3300997840587761, pretaxProfitMarginTTM:float=0.33255157319655665, continuousOperationsProfitMarginTTM:float=0.27603511864236874, netProfitMarginTTM:float=0.27603511864236874, bottomLineProfitMarginTTM:float=0.27603511864236874, receivablesTurnoverTTM:float=5.719947917288832, payablesTurnoverTTM:float=2.981471575159267, inventoryTurnoverTTM:float=16.864864864864863, fixedAssetTurnoverTTM:float=9.193495123262423, assetTurnoverTTM:float=1.1836271591998972, currentRatioTTM:float=1.0231998352117235, quickRatioTTM:float=0.9376217520524969, solvencyRatioTTM:float=0.4978475320989554, cashRatioTTM:float=0.21366565635759055, priceToEarningsRatioTTM:float=36.24528301886792, priceToEarningsGrowthRatioTTM:float=1.7719916142557628, forwardPriceToEarningsGrowthRatioTTM:float=5.382734293615832, priceToEarningsDilutedRatioTTM:float=36.40691192865106 ..+40}
+- `05:41:24` analyst-estimates: list[5] of {symbol:str=AAPL, date:str=2031-09-26, revenueLow:int=568571563305, revenueHigh:int=689937839234, revenueAvg:int=636019500000, ebitdaLow:int=209293527048, ebitdaHigh:int=265257267115, ebitdaAvg:int=240394686927, ebitLow:int=194497190166, ebitHigh:int=250460930233, ebitAvg:int=225598350045, netIncomeLow:int=160413651416, netIncomeHigh:int=206570348504, netIncomeAvg:int=186064667840, sgaExpenseLow:int=36835130868, sgaExpenseHigh:int=44697892471, sgaExpenseAvg:int=41204771798, epsAvg:float=12.64, epsHigh:float=14.03302, epsLow:float=10.89744, numAnalystsRevenue:int=12, numAnalystsEps:int=7}
+- `05:41:24` grades-historical: list[5] of {symbol:str=AAPL, date:str=2026-12-01, analystRatingsStrongBuy:int=6, analystRatingsBuy:int=20, analystRatingsHold:int=12, analystRatingsSell:int=3, analystRatingsStrongSell:int=3}
+- `05:41:24` etf/info: list[1] of {symbol:str=SPY, name:str=State Street SPDR S&P 500 ETF, description:str=SPY is the best-recognized and oldest US, isin:str=US78462F1030, assetClass:str=Equity, securityCusip:str=78462F103, domicile:str=US, website:str=https://www.ssga.com/us/en/institutional, etfCompany:str=SPDR, expenseRatio:float=0.09, assetsUnderManagement:int=727341710000, avgVolume:int=46981646, inceptionDate:str=1993-01-22, nav:float=697.5, navCurrency:str=USD, holdingsCount:int=504, isActivelyTrading:bool=True, updatedAt:str=2026-12-16T08:16:51.799Z, sectorsList:list[11]}
+- `05:41:24` etf/holdings: list[79] of {symbol:str=XLK, asset:str=AAPL, name:str=APPLE INC, isin:str=US0378331005, securityCusip:str=037833100, sharesNumber:int=54440893, weightPercentage:float=17.17052086, marketValue:float=17870495378.44, updatedAt:str=2026-12-16 15:14:46}
+## Private banks already kept
+
+- `05:41:25` earnings-season-bank/ dirs ['earnings-season-bank/earn/', 'earnings-season-bank/px/'] | 1 keys (truncated False) first [('earnings-season-bank/sectors.json.gz', 1470, '2026-12-16T07:44')] last [('earnings-season-bank/sectors.json.gz', 1470, '2026-12-16T07:44')]
+- `05:41:25` earnings-season-bank/earn/ dirs [] | 1000 keys (truncated True) first [('earnings-season-bank/earn/A.json.gz', 2117, '2026-12-16T07:44'), ('earnings-season-bank/earn/AA.json.gz', 1049, '2026-12-16T07:44')] last [('earnings-season-bank/earn/TCOMA.json.gz', 59, '2026-12-16T07:44'), ('earnings-season-bank/earn/TDC.json.gz', 1474, '2026-12-16T07:44')]
+- `05:41:25` asset-returns-bank/ dirs [] | 89 keys (truncated False) first [('asset-returns-bank/%5EDJI.json.gz', 66210, '2026-12-16T22:23'), ('asset-returns-bank/%5EGSPC.json.gz', 55360, '2026-12-16T22:23')] last [('asset-returns-bank/XLV.json.gz', 32677, '2026-12-16T22:23'), ('asset-returns-bank/XLY.json.gz', 32033, '2026-12-16T22:23')]
+- `05:41:25` asset-performance-bank/ dirs ['asset-performance-bank/v2/'] | 177 keys (truncated False) first [('asset-performance-bank/%5EAXJO.json.gz', 46929, '2026-12-16T06:08'), ('asset-performance-bank/%5EBVSP.json.gz', 54525, '2026-12-16T06:08')] last [('asset-performance-bank/ZCUSX.json.gz', 22983, '2026-12-16T06:08'), ('asset-performance-bank/ZSUSX.json.gz', 24034, '2026-12-16T06:08')]
+- `05:41:25` asset-performance-bank/v2/ dirs [] | 178 keys (truncated False) first [('asset-performance-bank/v2/%5EAXJO.json.gz', 46929, '2026-12-16T22:46'), ('asset-performance-bank/v2/%5EBVSP.json.gz', 54531, '2026-12-16T22:46')] last [('asset-performance-bank/v2/ZCUSX.json.gz', 41566, '2026-12-16T22:46'), ('asset-performance-bank/v2/ZSUSX.json.gz', 43843, '2026-12-16T22:46')]
+- `05:41:26` data/insider-history/ dirs ['data/insider-history/_q/', 'data/insider-history/t/'] | 2 keys (truncated False) first [('data/insider-history/_state.json', 371521, '2026-12-16T23:25'), ('data/insider-history/stocks.json', 1465024, '2026-12-16T23:25')] last [('data/insider-history/_state.json', 371521, '2026-12-16T23:25'), ('data/insider-history/stocks.json', 1465024, '2026-12-16T23:25')]
+- `05:41:26` data/warm/institutions/periods/ dirs [] | 15 keys (truncated False) first [('data/warm/institutions/periods/2023-03-31.json.gz', 163509, '2026-11-30T16:41'), ('data/warm/institutions/periods/2023-06-30.json.gz', 163525, '2026-11-30T16:25')] last [('data/warm/institutions/periods/2026-06-30.json.gz', 200683, '2026-12-16T23:25'), ('data/warm/institutions/periods/2026-09-30.json.gz', 202113, '2026-12-16T23:25')]
+- `05:41:26` data/etf-universe/ dirs ['data/etf-universe/f/', 'data/etf-universe/s/'] | 2 keys (truncated False) first [('data/etf-universe/funds.json', 1455324, '2026-12-16T12:14'), ('data/etf-universe/stocks.json', 982682, '2026-12-16T12:14')] last [('data/etf-universe/funds.json', 1455324, '2026-12-16T12:14'), ('data/etf-universe/stocks.json', 982682, '2026-12-16T12:14')]
+- `05:41:26` sector-exposure-bank/v1/ dirs [] | 10 keys (truncated False) first [('sector-exposure-bank/v1/XLB.json.gz', 12082, '2026-12-16T16:34'), ('sector-exposure-bank/v1/XLE.json.gz', 7989, '2026-12-16T16:34')] last [('sector-exposure-bank/v1/XLV.json.gz', 8560, '2026-12-16T16:34'), ('sector-exposure-bank/v1/XLY.json.gz', 8069, '2026-12-16T16:34')]
+- `05:41:26` earnings-season-bank/earn/AAPL.json.gz size=2804 {t:str=AAPL, rows:list[166] of dict[5], at:str=2026-12-16}
+- `05:41:26`    rows 166 oldest {'date': '1985-09-30', 'epsActual': 0.00161, 'epsEstimated': None, 'revenueActual': 409700000, 'revenueEstimated': None} newest {'date': '2027-02-04', 'epsActual': None, 'epsEstimated': 2.94, 'revenueActual': None, 'revenueEstimated': 156172600000}
+- `05:41:26` earnings-season-bank/earn/LEH.json.gz size=NoSuchKey NoneType=None
+- `05:41:26` earnings-season-bank/sectors.json.gz size=1470 {AA:str=Basic Materials, AAL:str=Industrials, AAP:str=Consumer Cyclical, ABMD:str=Healthcare, ABX:str=Financial Services, ACV:str=Financial Services, ADCT:str=Healthcare, ADS:str=Financial Services, ADT:str=Industrials, AES:str=Utilities, AGC:str=Financial Services, AIT:str=Industrials, AIV:str=Real Estate, AL:str=Industrials, ALK:str=Industrials, ALTR:str=Technology, ALXN:str=Healthcare, AM:str=Energy, AMBC:str=Financial Services, AMCC:str=Technology, AMG:str=Financial Services, AMH:str=Real Estate ..+331}
+- `05:41:26` asset-returns-bank/SPY.json.gz size=43137 {sym:str=SPY, rows:list[8529] of list[2], basis:str=total return, at:str=2026-12-16T22:23:14Z}
+- `05:41:26`    asset-returns-bank/SPY.json.gz basis total return rows 8529 ['1993-01-29', 24.05]..['2026-12-16', 696.15]
+- `05:41:26` asset-returns-bank/EURUSD.json.gz size=48862 {sym:str=EURUSD, rows:list[9649] of list[2], basis:str=price, at:str=2026-12-16T22:23:14Z}
+- `05:41:26`    asset-returns-bank/EURUSD.json.gz basis price rows 9649 ['1990-01-02', 1.1402]..['2026-12-16', 1.0672]
+- `05:41:26` asset-returns-bank/BTCUSD.json.gz size=40094 {sym:str=BTCUSD, rows:list[6186] of list[2], basis:str=price, at:str=2026-12-16T22:23:14Z}
+- `05:41:26`    asset-returns-bank/BTCUSD.json.gz basis price rows 6186 ['2009-10-05', 0.00076392]..['2026-12-16', 43955.35]
+- `05:41:27` data/insider-history/t/AAPL.json size=8426 {engine:str=justhodl-insider-history, version:str=1.1.0, ticker:str=AAPL, name:str=Apple Inc., cik:str=320193, sp500:bool=True, last_12_months:{buy_usd:int=0, sell_usd:int=283601486, buyers:int=0, sellers:int=8}, since_first:{first_quarter:str=2006Q1, buy_usd:int=3885101, sell_usd:int=4495063300}, quarterly_columns:list[8] of str=quarter, quarterly:list[81] of list[8], transactions_columns:list[9] of str=date, transactions:list[56] of list[9], source:str=https://www.sec.gov/data-research/sec-ma, generated_at:str=2026-12-14T06:49:00+00:00}
+- `05:41:27`    last_12_months: {"buy_usd": 0, "sell_usd": 283601486, "buyers": 0, "sellers": 8}
+- `05:41:27`    since_first: {"first_quarter": "2006Q1", "buy_usd": 3885101, "sell_usd": 4495063300}
+- `05:41:27`    quarterly_columns: 8 first "quarter" last "ceo_cfo_buyers"
+- `05:41:27`    quarterly: 81 first ["2006Q1", 257472, 132574445, 3600, 1870000, 1, 7, 0] last ["2026Q4", 0, 167519892, 0, 490212, 0, 8, 0]
+- `05:41:27`    transactions_columns: 9 first "date" last "filed"
+- `05:41:27`    transactions: 56 first ["2026-12-08", "sell", 840187, 2398, 350.37, "Newstead Jennifer", "officer", null, "2026-12-10"] last ["2026-04-02", "sell", 1278109, 5087, 251.25, "COOK TIMOTHY D", "ceo", 1, "2026-04-03"]
+- `05:41:27` data/insider-history/stocks.json size=1465024 {engine:str=justhodl-insider-history, version:str=1.1.0, generated_at:str=2026-12-16T23:25:09+00:00, columns:list[13] of str=ticker, rows:list[15336] of list[13], source:str=https://www.sec.gov/data-research/sec-ma}
+- `05:41:27`    engine: justhodl-insider-history
+- `05:41:27`    version: 1.1.0
+- `05:41:27`    generated_at: 2026-12-16T23:25:09+00:00
+- `05:41:27`    columns: 13 first "ticker"
+- `05:41:27`    rows: 15336 first ["RSG", "REPUBLIC SERVICES, INC.", "1060391", 1582688720, 1287781, 2, 3, "2026-09-11", "2026-11-02", 4095555352, 221392709, 1, "2006Q1"]
+- `05:41:27`    source: https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets
+- `05:41:27` data/etf-universe/funds.json size=1455324 {schema:str=etf-universe-funds.v1, generated_at:str=2026-12-16T12:12:17+00:00, as_of:str=2026-12-15, columns:list[27] of str=t, rows:list[6015] of list[27]}
+- `05:41:27`    schema: "etf-universe-funds.v1"
+- `05:41:27`    generated_at: "2026-12-16T12:12:17+00:00"
+- `05:41:27`    as_of: "2026-12-15"
+- `05:41:27`    columns: 27 first "t" second "name"
+- `05:41:27`    rows: 6015 first ["VOO", "Vanguard S&P 500 ETF", "Vanguard", "Equity", "Size and Style", "Large Cap", "North America", false, false, 1072498226302, 666.1, 1610115938, "2026-12-09", "etfg", true, 9136758762, 17182615195, 51278894228, null, 1.602, 4.781, 4, 49, 505, "2010-09-07", 0.03, null] second ["IVV", "iShares Core S&P 500 ETF", "iShares", "Equity", "Size and Style", "Large Cap", "North America", false, false, 766170056098, 688.723139, 1112450000, "2026-12-15", "issuer", true, -2444966627, -25794001592, -31881504451, 9307785255, -3.257, -3.995, -5, 419, 510, "2000-05-15", 0.03, null]
+- `05:41:27` data/market-map.json size=90936 {engine:str=market-map, version:str=1.4.0, generated_at:str=2026-12-16T21:55:32.473065+00:00, as_of_session:str=2026-12-16, size_mode:str=market_cap, live:{session:str=2026-12-16, as_of:str=2026-12-16T21:02:59+00:00, n:int=500, note:str=today's session still trading: prices ab}, size_source:str=FMP quote market cap (whole company, eve, n_tiles:int=500, tiles:list[500] of dict[12], sector_agg:{Financials:dict[6], Consumer Discretionary:dict[6], Technology:dict[6], Materials:dict[6], Industrials:dict[6], Health Care:dict[6], Communication Services:dict[6], Energy:dict[6], Utilities:dict[6], Consumer Staples:dict[6], Real Estate:dict[6]}, cheap_candidates:list[25] of dict[10], ps_logged:list[0], ps_coverage:int=500, breadth:{advancers:int=300, decliners:int=198, mcap_weighted_chg:float=1.2}, diagnostics:list[10] of str=sp500 constituents: 500, methodology:str=S&P 500 treemap: area = market cap from }
+- `05:41:27`    tiles first {"t": "RKT", "s": "Financials", "mc": 43828700136, "c": 0.98, "w": 0.58, "m1": 12.87, "m3": 23.47, "m6": 17.4, "y1": -14.82, "hi": -33.79, "ps": 3.93, "rs": 32.15}
+- `05:41:27` data/global-business-cycle.json size=384932 {acceptance_gate:{max_stale_days:int=12, min_bars:int=252}, aggregate:{by_region:dict[6], classification_coverage_pct:float=99.7, classified_weight_covered:float=92.4, contraction_breadth_pct:float=79.0, expansion_breadth_pct:float=21.0, global_avg_cli:float=98.69, global_phase:str=GLOBAL_CONTRACTION, global_phase_mix_pct:dict[5], global_phase_mix_weight:dict[5], total_weight_covered:float=92.7}, by_country:{ARE:dict[48], ARG:dict[48], AUS:dict[48], AUT:dict[48], BEL:dict[48], BGR:dict[33], BRA:dict[48], CAN:dict[48], CHE:dict[48], CHL:dict[48], CHN:dict[48], COL:dict[48], CRI:dict[33], CZE:dict[48], DEU:dict[48], DNK:dict[48], EGY:dict[29], ESP:dict[48], EST:dict[33], FIN:dict[48], FRA:dict[48], GBR:dict[48] ..+39}, call:NoneType=None, calls_eligible:bool=False, composite:{available:bool=True, countries_multi_pillar:int=57, countries_thin_or_equity:int=4, features_age_h:float=1.5, features_generated_at:str=2026-12-16T10:32:05+00:00, features_version:str=1.4.0, method:str=own-history z (120 obs, min 36, clip 3) , pillar_counts:dict[5], pillar_weights:dict[5]}, contract:str=global-business-cycle-research.v1, countries_total:int=61, countries_with_fresh_data:int=48, decision:{meaning:str=abstain, reason:str=No validated cycle forecast or portfolio, verb:str=WAIT}, downturn_probability_6m:{base_rate:float=0.396, calls_eligible:bool=False, caveat:str=in-sample calibration on this platform's, coefficients:dict[3], execution_eligible:bool=False, forecast_qualified:bool=False, horizon_months:int=6, in_sample_auc:float=0.688, in_sample_hit_rate:float=0.668, n_obs:int=268, ok:bool=False, probability_now:NoneType=None, reason:str=In-sample fit has no validated forecast , sample_end:str=2026-04, sample_start:str=2004-01, sizing_eligible:bool=False, target:str=GDP-weighted industrial production y/y (, target_latest:str=2026-10, target_series_months:int=310}, elapsed_sec:float=45.4, engine_type:str=synthetic_equity_momentum, engine_version:str=3.1.0, execution_eligible:bool=False, forecast_qualified:bool=False, generated_at:str=2026-12-16T12:02:20.261029+00:00, global_composite_latest:{breadth_unweighted_pct:float=44.3, cli:float=98.71, expansion_breadth_pct:float=21.3, global_z:float=-0.129, n:int=61, period:str=2026-12, weight_covered:float=92.7}, interpretation:{calls_eligible:bool=False, country_tilts:dict[61], cross_asset:dict[10], decisive_call:str=WAIT — abstain. The synthetic cycle read, execution_eligible:bool=False, forecast_qualified:bool=False, sizing_eligible:bool=False}, methodology:{composite_formula:str=CLI = 100 + 20*tanh(0.025*composite_pct), country_count:int=61, fallback_chain:str=index candidates -> equal-weight blue-ch, phase_classification:dict[4], primary_source:str=Yahoo Finance national equity indices (r, rationale:str=OECD's Composite Leading Indicator serie, secondary_source:str=FRED OECD CCI/BCI for USA + CHN standard}, physical_confirmation:{carried_from_previous_run:NoneType=None, countries_with_ports:int=18, counts:dict[3], limits:str=Port throughput is a TRADE proxy: it und, method:str=median YoY port throughput per country (, portwatch_generated_at:str=2026-12-16T11:20:50.822183+00:00, source:str=data/portwatch.json, unmapped_port_countries:dict[3], why:str=`phase` is derived from equity momentum,}, polygon_lane:{error:NoneType=None, loaded:bool=False, sessions:int=0, tickers_present:int=0} ..+10}
+- `05:41:27` data/macro-regime.json size=NoSuchKey NoneType=None
+- `05:41:27` data/institutions/t/AAPL.json size=6613 {schema:str=institutions-ticker.v1, ticker:str=AAPL, name:str=Apple Inc., sector:str=Technology, industry:str=Consumer Electronics, etf:bool=False, period:str=2026-09-30, prior:str=2026-06-30, generated_at:str=2026-12-16T23:22:06+00:00, life:NoneType=None, summary:{holders:int=6188, holders_before:int=6196, new:int=109, closed:int=79, added:int=2293, cut:int=3110, unchanged:int=525, first_report:int=151, stopped_filing:int=116, put_holders:int=194, call_holders:int=122, split:NoneType=None, pct_out:float=65.05, set_aside:int=0, shares:int=9453459499, shares_before:int=9685815330, net_sh:int=-8480918, bought_usd:int=67460697281, sold_usd:int=70285012594, net_usd:int=-2824315312, value:int=3148191082410, price:float=333.02 ..+4}, columns:list[8] of str=cik, holders:list[25] of list[8], buyers:list[15] of list[8], sellers:list[15] of list[8], quarter_columns:list[4] of str=quarter, quarters:list[15] of list[4]}
+- `05:41:27`    {"schema": "institutions-ticker.v1", "ticker": "AAPL", "name": "Apple Inc.", "sector": "Technology", "industry": "Consumer Electronics", "etf": false, "period": "2026-09-30", "prior": "2026-06-30", "generated_at": "2026-12-16T23:22:06+00:00", "life": null, "summary": {"holders": 6188, "holders_before": 6196, "new": 109, "closed": 79, "added": 2293, "cut": 3110, "unchanged": 525, "first_report": 151, "stopped_filing": 116, "put_holders": 194, "call_holders": 122, "split": null, "pct_out": 65.05, "set_aside": 0, "shares": 9453459499, "shares_before": 9685815330, "net_sh": -8480918, "bought_usd": 67460697281, "sold_usd": 70285012594, "net_usd": -2824315312, "value": 3148191082410, "price": 333.02, "put_sh": 168400050, "call_sh": 192344258, "put_sh_before": 157473938, "call_sh_before": 188079983}, "columns": ["cik", "manager", "shares", "value_usd", "change_sh", "change_pct", "change_usd", "
+- `05:41:28` newest period data/warm/institutions/periods/2026-09-30.json.gz size=202113 {period:str=2026-09-30, filers:int=8910, complete:bool=True, columns:list[3] of str=holders, tickers:{0386.HK:list[3], 0522.HK:list[3], 0662.HK:list[3], 0700.HK:list[3], 0992.HK:list[3], 0AH3.L:list[3], 0HW0:list[3], 0IW5.L:list[3], 0IYS.L:list[3], 0IYU.L:list[3], 0K58.L:list[3], 0L2T.L:list[3], 0MRM.L:list[3], 0P07.L:list[3], 0QYR.L:list[3], 0R15.L:list[3], 0R4M.L:list[3], 0UWL.L:list[3], 0VCO.L:list[3], 0VL5.L:list[3], 0VLY.L:list[3], 0VOA.L:list[3] ..+15012}}
+- `05:41:28`    columns: list 3 one "holders"
+- `05:41:28`    tickers: 15034 items, one ["0386.HK", [1, 1235, 701]]
+## FRED first-release values
+
+- `05:41:28` INDPRO output_type=1: 395 obs first {"realtime_start": "2026-12-16", "realtime_end": "2026-12-16", "date": "1994-01-01", "value": "65.9778"} last {"realtime_start": "2026-12-16", "realtime_end": "2026-12-16", "date": "2026-11-01", "value": "102.2902"} 0.36s
+- `05:41:30` INDPRO output_type=4: 395 obs first {"realtime_start": "1994-02-15", "realtime_end": "1994-03-14", "date": "1994-01-01", "value": "114.4"} last {"realtime_start": "2026-12-16", "realtime_end": "9999-12-31", "date": "2026-11-01", "value": "102.2902"} 1.82s
+- `05:41:30` CPIAUCSL output_type=1: 395 obs first {"realtime_start": "2026-12-14", "realtime_end": "2026-12-14", "date": "1994-01-01", "value": "146.3"} last {"realtime_start": "2026-12-14", "realtime_end": "2026-12-14", "date": "2026-11-01", "value": "337.196"} 0.49s
+- `05:41:31` CPIAUCSL output_type=4: 395 obs first {"realtime_start": "1994-02-17", "realtime_end": "1995-02-14", "date": "1994-01-01", "value": "146.3"} last {"realtime_start": "2026-12-10", "realtime_end": "9999-12-31", "date": "2026-11-01", "value": "337.196"} 0.64s
+- `05:41:31` PAYEMS output_type=1: 395 obs first {"realtime_start": "2026-12-15", "realtime_end": "2026-12-15", "date": "1994-01-01", "value": "112601"} last {"realtime_start": "2026-12-15", "realtime_end": "2026-12-15", "date": "2026-11-01", "value": "159209"} 0.44s
+- `05:41:32` PAYEMS output_type=4: 395 obs first {"realtime_start": "1994-02-04", "realtime_end": "1994-03-03", "date": "1994-01-01", "value": "111132"} last {"realtime_start": "2026-12-04", "realtime_end": "9999-12-31", "date": "2026-11-01", "value": "159209"} 0.88s
+- `05:41:33` CFNAI output_type=1: 394 obs first {"realtime_start": "2026-12-16", "realtime_end": "2026-12-16", "date": "1994-01-01", "value": "0.07"} last {"realtime_start": "2026-12-16", "realtime_end": "2026-12-16", "date": "2026-10-01", "value": "-0.06"} 0.24s
+- `05:41:34` CFNAI output_type=4: 186 obs first {"realtime_start": "2011-06-23", "realtime_end": "2011-07-24", "date": "2011-05-01", "value": "-0.37"} last {"realtime_start": "2026-11-23", "realtime_end": "9999-12-31", "date": "2026-10-01", "value": "-0.06"} 1.19s
+- `05:41:34` T10Y2Y output_type=1: 8598 obs first {"realtime_start": "2026-12-16", "realtime_end": "2026-12-16", "date": "1994-01-03", "value": "1.62"} last {"realtime_start": "2026-12-16", "realtime_end": "2026-12-16", "date": "2026-12-16", "value": "0.19"} 0.34s
+- `05:41:34` ⚠ T10Y2Y ot=4 failed HTTPError HTTP Error 400: Bad Request
