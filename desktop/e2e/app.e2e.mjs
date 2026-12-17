@@ -348,6 +348,18 @@ try {
     check('%YoY shows the whole record and the red R puts the candles back exactly as they were', !!b0 && rr === 'R' && !!b1 && b1.mode === 'fu_pc1' && yr(b1.shown) - yr(b1.first) <= 2 && !!b2 && b2.mode === 'price' && b2.kind === 'candles' && Math.abs(b2.from - b0.from) <= 1 && Math.abs(b2.to - b0.to) <= 1, { b0, b1, b2, rr });
     await windowShot('01f5-reset-candles');
   }
+  // ---- Full coin history (Khalid, 2026-12-17: "Why does eth history knly goes back to 2017 ? It should go farther than that."): ETH daily reaches August 2015 ----
+  {
+    const prevSym = await chartJs("String(window.jhActive||'')");
+    await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol('ETH-USD');return 1})()");
+    const eh = await until(() => chartJs("(function(){var b=window.lastBars||[];if(String(window.jhActive||'')!=='ETH-USD'||b.length<3000)return '';function d(x){return typeof x==='number'?new Date(x*1000).toISOString().slice(0,10):(x&&x.year?x.year+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0'):String(x))}var a=document.querySelector(\"#rngbar [data-view='all']\");if(a)a.click();return JSON.stringify({n:b.length,first:d(b[0].time),last:d(b[b.length-1].time)})})()"), 120000, 1500);
+    const ev = eh ? JSON.parse(eh) : null;
+    await sleep(3000);
+    check('ETH daily history reaches its first trading month, August 2015 (was November 2017)', !!ev && ev.first <= '2015-08-31', ev);
+    await windowShot('01x-eth-full-history');
+    if (prevSym && prevSym !== 'ETH-USD') await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol(" + JSON.stringify(prevSym) + ");var s=document.querySelector(\"#rngbar [data-view='screen']\");if(s)s.click();return 1})()");
+    await sleep(2500);
+  }
   // ---- Drawing tools like TradingView (Khalid, 2026-12-17): white lines, two clicks to place, drag, edit bar, undo / redo cover moves and style edits ----
   {
     const T2 = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a), [fn.toString(), arg]);
