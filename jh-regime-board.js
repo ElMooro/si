@@ -15,7 +15,7 @@
   else root.JHRegimeBoard = api;
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var PX = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var GROUPS = [['assets', 'Asset classes'], ['sectors', 'US sectors'], ['industries', 'US industries since 1926'], ['etfs', 'Largest ETFs'], ['stocks', 'S&P 500 stocks']];
   var HZ = [['best', 'Best hold'], ['1', '1 month'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']];
@@ -194,12 +194,17 @@
       ['n', 'Asset', 1], ['c', 'Kind', 1], ['hold', 'Hold'], ['x', 'Expected over bills'], ['ax', 'Same, a year'], ['tot', 'Average total'], ['p10', 'Bad case (1 in 10)'], ['p90', 'Good case (1 in 10)'],
       ['hit', 'Beat bills'], ['dd', 'Average fall in the hold'], ['wdd', 'Worst fall'], ['score', 'Score'], ['nn', 'Look-alikes'], ['rec', 'Tested: picked / beat bills']
     ];
+    function blendOn() { return D && D.method_used === '1.1'; }
+    function colName(c) {
+      if (!blendOn()) return c[1];
+      return { tot: 'Expected total', p10: 'Bad case (1 in 10)', p90: 'Good case (1 in 10)', dd: 'Average fall after look-alikes', wdd: 'Worst fall after look-alikes', nn: 'Look-alikes said (over bills)' }[c[0]] || c[1];
+    }
     function val(row, key) {
       var pr = pickRead(row, S.hz), r = pr ? pr.r : {};
       switch (key) {
         case 'n': return row.n; case 'c': return row.c || ''; case 'hold': return pr ? pr.h : null;
         case 'x': return r.x; case 'ax': return pr ? annual(r.x, pr.h) : null; case 'tot': return r.tot; case 'p10': return r.p10; case 'p90': return r.p90;
-        case 'hit': return r.hit; case 'dd': return r.dd; case 'wdd': return r.wdd; case 'score': return S.hz === 'best' ? row.score : r.sc; case 'nn': return r.n;
+        case 'hit': return r.hit; case 'dd': return r.dd; case 'wdd': return r.wdd; case 'score': return S.hz === 'best' ? row.score : r.sc; case 'nn': return blendOn() ? r.la : r.n;
         case 'rec': return row.rec ? row.rec.picked : null;
       }
     }
@@ -211,11 +216,11 @@
     }
     function table() {
       var rows = rowsNow();
-      var h = '<table class="ps-t"><thead><tr><th>#</th>' + COLS.map(function (c) { return '<th class="ps-sort' + (c[2] ? ' l' : '') + (S.sort === c[0] ? ' ps-on' : '') + '" data-k="' + c[0] + '">' + c[1] + (S.sort === c[0] ? (S.dir < 0 ? ' ▾' : ' ▴') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+      var h = '<table class="ps-t"><thead><tr><th>#</th>' + COLS.map(function (c) { return '<th class="ps-sort' + (c[2] ? ' l' : '') + (S.sort === c[0] ? ' ps-on' : '') + '" data-k="' + c[0] + '">' + colName(c) + (S.sort === c[0] ? (S.dir < 0 ? ' ▾' : ' ▴') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
       var k = 0;
       rows.forEach(function (row) {
         var pr = pickRead(row, S.hz), r = pr ? pr.r : {}, pin = row.bench || row.s === 'SPY';
-        var avoid = S.hz === 'best' ? row.avoid : !(fin(r.x) && r.x > 0 && fin(r.hit) && r.hit >= 0.5);
+        var avoid = S.hz === 'best' ? row.avoid : !(fin(r.x) && r.x > 0 && (blendOn() || (fin(r.hit) && r.hit >= 0.5)));
         var holdTxt = S.hz === 'best' ? (row.avoid ? '<span class="rb-hold ps-dim">avoid</span>' : '<span class="rb-hold ps-good">' + row.hold + ' mo</span>') : (pr ? pr.h + ' mo' : '–');
         var rec = row.rec ? (row.rec.picked ? row.rec.picked + ' / ' + pct(row.rec.beat_bills, 0) : '<span class="ps-dim">never top</span>') : '<span class="ps-dim">–</span>';
         var sym = row.s.indexOf('FF:') === 0 ? 'French ' + row.s.slice(3) : row.s;
@@ -224,14 +229,18 @@
           '<td class="' + cls(r.x) + '">' + spct(r.x) + '</td><td class="' + cls(pr && annual(r.x, pr.h)) + '">' + spct(pr ? annual(r.x, pr.h) : null) + '</td>' +
           '<td class="' + cls(r.tot) + '">' + spct(r.tot) + '</td><td class="' + cls(r.p10) + '">' + spct(r.p10) + '</td><td class="' + cls(r.p90) + '">' + spct(r.p90) + '</td>' +
           '<td>' + pct(r.hit, 0) + '</td><td class="ps-bad">' + pct(r.dd) + '</td><td class="ps-bad">' + pct(r.wdd) + '</td>' +
-          '<td>' + num(S.hz === 'best' ? row.score : r.sc, 2) + '</td><td class="ps-dim">' + (r.n || '–') + '</td><td>' + rec + '</td></tr>';
+          '<td>' + num(S.hz === 'best' ? row.score : r.sc, 2) + '</td><td class="ps-dim">' + (blendOn() ? spct(r.la) : (r.n || '–')) + '</td><td>' + rec + '</td></tr>';
       });
       $('rb-table').innerHTML = h + '</tbody></table>';
       Array.prototype.forEach.call($('rb-table').querySelectorAll('th.ps-sort'), function (th) { th.onclick = function () { var key = th.getAttribute('data-k'); if (S.sort === key) S.dir = -S.dir; else { S.sort = key; S.dir = (key === 'n' || key === 'c') ? 1 : -1; } table(); }; });
       var t = D.test[S.g];
-      $('rb-table-note').innerHTML = 'Expected over bills: what the asset made over Treasury bills after the ' + D.settings.analogs + ' look-alike months, pulled toward its usual result so one lucky stretch cannot dominate. ' +
+      $('rb-table-note').innerHTML = (blendOn() ?
+        'Expected over bills: the group\'s average in look-alike months plus what the signal blend adds for this asset (its past skill x the usual spread across the group x the asset\'s blended score). ' +
+        'Bad and good case: 1 in 10 either way given that expected return and the asset\'s usual spread over the hold. Falls: the deepest drops after the look-alike months. Score: expected over bills / the asset\'s usual spread, on a yearly scale. ' +
+        'Hold: the horizon with the best score whose expected return beats bills. "Look-alikes said": the first method\'s read (the asset\'s own average after the look-alikes), shown for comparison.' :
+        'Expected over bills: what the asset made over Treasury bills after the ' + D.settings.analogs + ' look-alike months, pulled toward its usual result so one lucky stretch cannot dominate. ' +
         'Bad and good case: the 1-in-10 worst and best total returns in those months. Falls are the deepest drop from a high while held. Score: expected return over bills divided by how widely outcomes spread, on a yearly scale. ' +
-        'Hold: the horizon with the best score that also beat bills at least half the time. "Tested" counts how often the asset was a top-' + D.settings.top_n + ' pick in the monthly test since ' + D.settings.test_from.slice(0, 4) + ' and how often those picks beat bills.' +
+        'Hold: the horizon with the best score that also beat bills at least half the time.') + ' "Tested" counts how often the asset was a top-' + D.settings.top_n + ' pick in the monthly test since ' + D.settings.test_from.slice(0, 4) + ' and how often those picks beat bills.' +
         (S.g === 'stocks' && D.sp500_history ? ' Stocks: today\'s members are ranked; the test used the members at each month end, ' + (D.sp500_history.former_members_priced || 0) + ' former members included' + (D.sp500_history.former_members_without_prices ? ', ' + D.sp500_history.former_members_without_prices + ' former members had no prices (the test leans toward survivors)' : '') + '.' : '') +
         (S.g === 'industries' ? ' Industries are Kenneth French\'s 12 US industry portfolios (all listed US stocks, value weighted, dividends in); each row names the sector fund that holds it today.' : '') +
         (S.g === 'assets' ? ' Asset classes are real funds; before an ETF listed, its row uses a long-lived index mutual fund of the same kind (point at a row for its sources).' : '') +
@@ -310,10 +319,49 @@
       var words = [];
       if (fin(ic3.t)) words.push(ic3.t >= 2 ? 'In ' + name.toLowerCase() + ', higher scores were followed by higher returns more often than luck would explain (3-month rank correlation ' + snum(ic3.ic, 3) + ', t ' + num(ic3.t, 1) + ').' :
         ic3.t >= 1 ? 'In ' + name.toLowerCase() + ', higher scores were followed by somewhat higher returns, but not by enough to rule out luck (t ' + num(ic3.t, 1) + ').' :
-          'In ' + name.toLowerCase() + ', the scores did not reliably rank what came next (t ' + num(ic3.t, 1) + '): treat this table as a description of past look-alike months, not a forecast.');
+          'In ' + name.toLowerCase() + ', the scores did not reliably rank what came next (t ' + num(ic3.t, 1) + '): treat this table as a rough guide, not a forecast.');
       if (port.top && port.bench && fin(port.top.cagr)) words.push('The top-' + D.settings.top_n + ' portfolio made ' + pct(port.top.cagr) + ' a year against ' + pct(port.bench.cagr) + ' for the S&P 500, with a deepest fall of ' + pct(port.top.max_dd, 0) + ' against ' + pct(port.bench.max_dd, 0) + '.');
       if (fin(rec.avg_pred) && fin(rec.avg_excess)) words.push(rec.avg_excess < rec.avg_pred * 0.6 ? 'Picks made less than the board expected (' + spct(rec.avg_excess) + ' vs ' + spct(rec.avg_pred) + '), so read today\'s expected returns as optimistic.' : 'Picks made about what the board expected (' + spct(rec.avg_excess) + ' vs ' + spct(rec.avg_pred) + ').');
       $('rb-verdict').textContent = words.join(' ');
+      compare(); weights();
+    }
+
+    // the two ranking rules side by side, for the group shown
+    function compare() {
+      var c = (D.compare || {})[S.g];
+      if (!c) { $('rb-compare').innerHTML = ''; return; }
+      var names = { '1.0': 'First method: each asset\'s own average after look-alike months', '1.1': 'Signal blend tuned to the regime' };
+      var h = '<table class="ps-t"><thead><tr><th class="l">Rule</th><th>Rank power 3 mo (t)</th><th>Rank power 12 mo (t)</th><th>Top-' + D.settings.top_n + ' a year</th><th>Deepest fall</th><th>Picks beat the group\'s middle</th><th>Made / expected over bills per pick</th></tr></thead><tbody>';
+      var any = null;
+      ['1.1', '1.0'].forEach(function (k) {
+        var x = c[k]; if (!x) return; any = x;
+        var p = x.portfolio || {}, r = x.record || {}, i3 = (x.ic || {})['3'] || {}, i12 = (x.ic || {})['12'] || {};
+        h += '<tr' + (k === D.method_used ? ' class="ps-pin"' : '') + '><td class="l">' + esc(names[k]) + (k === D.method_used ? ' <span class="ps-dim">(used in the tables)</span>' : '') + '</td>' +
+          '<td class="' + cls(i3.ic) + '">' + snum(i3.ic, 3) + ' (' + num(i3.t, 1) + ')</td><td class="' + cls(i12.ic) + '">' + snum(i12.ic, 3) + ' (' + num(i12.t, 1) + ')</td>' +
+          '<td>' + pct((p.top || {}).cagr) + '</td><td class="ps-bad">' + pct((p.top || {}).max_dd, 0) + '</td><td>' + pct(r.beat_group, 0) + '</td><td>' + spct(r.avg_excess) + ' / ' + spct(r.avg_pred) + '</td></tr>';
+      });
+      if (any && any.portfolio) {
+        var p0 = any.portfolio;
+        h += '<tr class="ps-grp"><td class="l">Whole group, equal weight</td><td></td><td></td><td>' + pct((p0.group || {}).cagr) + '</td><td class="ps-bad">' + pct((p0.group || {}).max_dd, 0) + '</td><td></td><td></td></tr>';
+        h += '<tr class="ps-grp"><td class="l">S&amp;P 500</td><td></td><td></td><td>' + pct((p0.bench || {}).cagr) + '</td><td class="ps-bad">' + pct((p0.bench || {}).max_dd, 0) + '</td><td></td><td></td></tr>';
+      }
+      $('rb-compare').innerHTML = h + '</tbody></table>';
+    }
+
+    // which signals the blend trusts in a regime like today's
+    function weights() {
+      var b = (D.blend || {})[S.g], sig = D.signals || [];
+      if (!b || !blendOn()) { $('rb-weights').innerHTML = ''; return; }
+      var hz = S.hz === 'best' ? '3' : S.hz, x = b[hz] || b['3'] || b[Object.keys(b)[0]];
+      if (!x) { $('rb-weights').innerHTML = ''; return; }
+      var w = x.weights || {}, mx = Math.max.apply(null, sig.map(function (s) { return w[s[0]] || 0; }).concat([0.01]));
+      var h = '<table class="ps-t"><thead><tr><th class="l">Signal</th><th class="l">Weight in a regime like today\'s (' + hz + '-month hold)</th></tr></thead><tbody>';
+      sig.slice().sort(function (a, c) { return (w[c[0]] || 0) - (w[a[0]] || 0); }).forEach(function (s) {
+        var v = w[s[0]];
+        h += '<tr><td class="l">' + esc(s[1]) + '</td><td class="l">' + (fin(v) ? '<span class="rb-bar" style="display:inline-block;height:9px;width:' + Math.round(v / mx * 220) + 'px;background:#F0B429;margin-right:8px;vertical-align:middle"></span>' + num(v, 3) : '<span class="ps-dim">no weight (did not help)</span>') + '</td></tr>';
+      });
+      h += '</tbody></table><p class="ps-fine">Weight = the signal\'s rank correlation with the next ' + hz + ' months in the look-alike months, pulled toward its record in all months. Expected skill of the blend ' + num(x.skill, 3) + '; the group\'s expected return over bills in this regime ' + spct(x.base) + ' over ' + hz + ' months; usual spread across the group ' + pct(x.spread) + '.</p>';
+      $('rb-weights').innerHTML = h;
     }
 
     function desks() {
@@ -346,7 +394,7 @@
     Promise.all([gj('data/regime-board.json'), gj('data/regime-board/history.json')]).then(function (x) {
       D = x[0]; H = x[1];
       var top = (D.tables.assets || []).filter(function (r) { return !r.bench && !r.avoid; }).slice(0, 3).map(function (r) { return '<b>' + esc(r.n) + '</b> (' + r.hold + ' mo)'; });
-      status('Regime for <b>' + monthName(D.as_of) + '</b>. ' + D.pillars.map(function (p) { return esc(p.name) + ' ' + snum(p.z, 1); }).join(' · ') + '. ' + (top.length ? 'Best asset classes for the risk in look-alike months: ' + top.join(', ') + '.' : ''));
+      status('Regime for <b>' + monthName(D.as_of) + '</b>. ' + D.pillars.map(function (p) { return esc(p.name) + ' ' + snum(p.z, 1); }).join(' · ') + '. ' + (top.length ? 'Best asset classes for the risk ' + (D.method_used === '1.1' ? 'now' : 'in look-alike months') + ': ' + top.join(', ') + '.' : ''));
       draw();
     }).catch(function (e) { status('<span class="ps-warn">Could not read the regime board (' + esc(e && e.message) + ').</span> The engine writes it every day after the close.'); });
   }

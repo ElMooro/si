@@ -423,6 +423,7 @@ def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, b
                 cash = (bill or {}).get(h) or 0.0
                 e.update({"x": r4(b["exp_excess"]), "z": r4(b["z"], 3), "sd": r4(b["sd"]), "sc": r4(b["score"], 3),
                           "tot": r4(b["exp_excess"] + cash), "p10": r4(b["exp_excess"] + cash - 1.2816 * b["sd"]),
+                          "p90": r4(b["exp_excess"] + cash + 1.2816 * b["sd"]),
                           "hit": r4(phi(b["exp_excess"] / b["sd"]), 3) if b["sd"] > 0 else None,
                           "la": r4(r["exp_excess"]) if r else None})
         hz[str(h)] = e
