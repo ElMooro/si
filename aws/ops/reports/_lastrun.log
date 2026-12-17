@@ -1,26 +1,135 @@
-executing-against: a0a60c172ca71ac07bcf82492a679d6d4dfc9f9b
-── 1. code ──
-[08:47:05] ✅ justhodl-bank-factors code 1331659 bytes, modified 2026-12-17T08:47:00.000+0000
-[08:47:11] ✅ justhodl-smart-money-footprints code 1331538 bytes, modified 2026-12-17T08:47:06.000+0000
-── 2. factor book run ──
-[08:54:10] answer in 418 s: {"ok": true, "version": "1.0.10", "symbols": 27152, "written": 27152, "unchanged": 0, "failed": 0, "coverage": {"profile": 27152, "scores": 16024, "rating": 13764, "dcf": 9081, "price_target": 4232, "consensus": 6893, "key_metrics_ttm": 16590, "ratios_ttm": 16590, "peers": 23547, "etf_holders": 9011, "growth": 13958, "cf_growth": 13666, "surprises": 8287, "float": 27022, "short": 12510, "short_volume": 12593, "finra_short": 19230, "returns": 12150}, "returns": {"sessions": 253, "last_session": "2026-12-16", "symbols": 12713, "seconds": 35.0, "thin_floor": 3170.5, "thin_skipped": [{"day": "2026-11-07", "rows": 271}]}, "seconds": 417.1, "notes": []}
-[08:54:10] ✅ factor book run ok
-[08:54:10] AAPL source finra, 164838306.0 shares on 2026-11-30 vs 143471087.0 before (14.893%), % float 1.1357
-[08:54:10] ✅ AAPL carries the newest settlement with a change
-[08:54:10] NVDA source finra, 333748482.0 shares on 2026-11-30 vs 305326286.0 before (9.3088%), % float 1.4393
-[08:54:10] TSLA source finra, 63279086.0 shares on 2026-11-30 vs 63648572.0 before (-0.5805%), % float 2.2406
-[08:54:10] GME source finra, 43516112.0 shares on 2026-11-30 vs 41054446.0 before (5.9961%), % float 10.3265
-[08:54:10] PLTR source finra, 52661487.0 shares on 2026-11-30 vs 53902634.0 before (-2.3026%), % float 2.3769
-[08:54:10] ✅ matrix column si_prev_shares: 19338 of 27152 filled
-── 3. smart money run ──
-[08:54:49] answer in 39 s: {"statusCode": 200, "key": "data/smart-money-footprints.json", "as_of": "2026-12-16", "stocks": 4241, "etfs": 4228, "signals": 30, "asset_signals": 17, "bytes": 170266, "stock_files": 8469}
-[08:54:49] ✅ smart money run ok
-[08:54:49] version None, 4241 stocks, generated 2026-12-17T08:54:11+00:00
-[08:54:49] ✅ 4239 of 4241 stocks show a short change; 4239 score the short leg
-[08:54:49] AAPL score -22.0, short change 14.9%, short leg -0.282
-[08:54:49] NVDA score -27.0, short change 9.3%, short leg -0.223
-[08:54:49] TSLA score 10.1, short change -0.6%, short leg 0.019
-[08:54:49] AAPL file short block: {"shares": 164838306.0, "before": 143471087.0, "settlement": "2026-11-30", "pct_float": 1.1357, "days_to_cover": 3.48}
-[08:54:49] checked at 2026-12-17T08:54:49+00:00
+executing-against: e12a70130293f3f6746b2bf3f4f12680890c4989
+── 1. deploys and schedules ──
+[08:59:06] ✅ justhodl-stat-arb role matches config.json
+[08:59:07] justhodl-stat-arb zip 1316214 bytes
+[08:59:07]   Lambda exists — updating
+[08:59:12] ✅   ✓ updated justhodl-stat-arb
+[08:59:18] ✅ justhodl-stat-arb Active, 2048 MB, 900 s, modified 2026-12-17T08:59:12.000+0000
+[08:59:18] justhodl-stat-arb scheduler {"phase": "scheduler_configuration", "status": "VERIFIED", "function": "justhodl-stat-arb"}
+[08:59:18] ✅ schedule justhodl-stat-arb-daily cron(20 22 * * ? *) ENABLED
+[08:59:18] ✅ justhodl-event-desk role matches config.json
+[08:59:18] justhodl-event-desk zip 1324603 bytes
+[08:59:19]   Lambda exists — updating
+[08:59:24] ✅   ✓ updated justhodl-event-desk
+[08:59:30] ✅ justhodl-event-desk Active, 2048 MB, 900 s, modified 2026-12-17T08:59:24.000+0000
+[08:59:30] justhodl-event-desk scheduler {"phase": "scheduler_configuration", "status": "VERIFIED", "function": "justhodl-event-desk"}
+[08:59:30] ✅ schedule justhodl-event-desk-daily cron(50 22 * * ? *) ENABLED
+[08:59:30] ✅ bucket schedule manifest already lists both
+── 2. runs ──
+[09:00:32] justhodl-stat-arb log: REPORT RequestId: 517af330-ce62-4df9-ab1f-0b88c48e3893	Duration: 34113.87 ms	Billed Duration: 34272 ms	Memory Size: 2048 MB	Max Memory Used: 947 MB	Init Duration: 157.66 ms	
+XRAY TraceId: 1-6b23a472-72cfa7df3a6aa9af01e9ae82	SegmentId: 04e93345e0f82e36	Sampled: true
+[09:00:32] ✅ justhodl-stat-arb wrote data/stat-arb.json
+[09:00:32] justhodl-event-desk log: REPORT RequestId: 60a19f44-66ab-47c9-a501-b8c5d5da69dc	Duration: 6649.92 ms	Billed Duration: 6819 ms	Memory Size: 2048 MB	Max Memory Used: 346 MB	Init Duration: 168.15 ms	
+XRAY TraceId: 1-6b23a472-43d550db56901f4e16f378d3	SegmentId: cde5a30d69f6c3a7	Sampled: true
+[09:00:32] ✅ justhodl-event-desk wrote data/event-desk.json
+── stat-arb ──
+[09:00:32] reading: 3 setups (|z| 2 or more on a cointegrated spread) and 4 on watch among 991 spreads. S&P 500 against its equal-weight twin: z -2.04 (not cointegrated). Since 1996, 24526 of 84954 two-sigma signals reverted to half a sigma (29%).
+[09:00:32] counts {'setup': 3, 'watch': 4, 'in range': 43, 'not cointegrated': 941, 'no fit': 0} kinds {'index': 1, 'pair': 726, 'fund': 132, 'basket': 132} universe {'sectors': 11, 'symbols': 145, 'per_sector': 12} as_of 2026-12-16 notes []
+[09:00:32] record_all {"n": 84954, "reverted": 24526, "rate": 28.9, "avg_days": 26.2, "avg_pnl": 0.02, "first": "1996-01-02", "last": "2026-12-15"}
+[09:00:32] index row: {"a": "SPY", "b": "RSP", "z": -2.04, "half_life": 32.9, "adf_t": -2.01, "state": "not cointegrated", "since": "2003-05-01", "sessions": 5946, "record": {"n": 97, "reverted": 32, "rate": 33.0, "avg_days": 22.3, "avg_pnl": -0.02, "first": "2004-07-15", "last": "2026-10-07"}}
+[09:00:32] board index SPY~RSP z -2.04 hl 32.9 adf -2.01 not cointegrated rate 33.0
+[09:00:32] board basket JPM~basket:Financial Services z -2.55 hl 9.9 adf -3.67 setup rate 38.7
+[09:00:32] board pair CSCO~AMD z 2.12 hl 16.1 adf -3.43 setup rate 28.8
+[09:00:32] board fund TKO~XLC z 3.34 hl 14.0 adf -3.62 setup rate 36.0
+[09:00:32] board pair GEV~PWR z -1.51 hl 17.2 adf -3.48 watch rate 100.0
+[09:00:32] board pair KMI~SLB z 1.65 hl 14.9 adf -3.44 watch rate 29.1
+[09:00:32] board pair KMI~OXY z 1.62 hl 13.8 adf -3.46 watch rate 22.2
+[09:00:32] board pair KMI~FANG z 1.73 hl 11.2 adf -3.78 watch rate 25.0
+[09:00:32] years 31 first {'year': '1996', 'signals': 1596, 'reverted': 421, 'stopped': 811, 'timed_out': 364, 'rate': 26.4, 'avg_pnl': -0.52, 'avg_days': 26.3, 'signals_yoy_pct': 1.0, 'rate_yoy_pts': -3.7} last {'year': '2026', 'signals': 3219, 'reverted': 1047, 'stopped': 1613, 'timed_out': 559, 'rate': 32.5, 'avg_pnl': 0.69, 'avg_days': 25.9, 'signals_yoy_pct': 4.4, 'rate_yoy_pts': -2.1}
+[09:00:32] heat sectors 11, first Technology cells 12
+[09:00:32] ✅ stat-arb: 991 spreads, years from 1996
+[09:00:32] state {"engine": "justhodl-stat-arb", "version": "1.0.1", "updated": "2026-12-17T08:59:31+00:00", "prices": {"topped": 143, "re-read": 2}, "elapsed_s": 33.7, "bytes": 295020, "details": 41}
+── event desk ──
+[09:00:32] reading: 48 pending deals priced; median spread 0.76%, median implied odds 94.1% (estimate). Largest S&P 500 deal: NSC by UNP at 18.0% spread. S&P 500 additions 2021-2026: +2.1% against SPY in the week before the effective date, -1.8% in the 20 sessions after.
+[09:00:32] summary {"deals": 54, "priced": 48, "cash": 34, "stock": 17, "mixed": 3, "sp500": 7, "median_spread_pct": 0.76, "median_annualized_pct": 2.6, "median_odds_pct": 94.1, "not_read": 138, "index_candidates": 43, "spinoffs": 12, "pending_spinoffs": 16, "stakes_new": 73}
+[09:00:32] notes []
+[09:00:32] deal NSC* <- UNP (Union Pacific) cash and stock cash 88.82 ratio 1.0 px 308.96 acqpx 275.75 offer 364.57 spread 18.0 ann 219.0 odds 0.0 close 2026-04-07/estimate unaff 2025-07-28 286.42/filing via DEFM14A 2025-10-01 flags ['below the downside estimate', 'wide spread: the market doubts the deal']
+[09:00:32] deal LITE* <- MRVL (Marvell) stock cash None ratio 4.5 px 630.44 acqpx 159.15 offer 716.175 spread 13.6 ann 27.0 odds 65.9 close 2027-06-19/estimate unaff 2026-11-20 460.54/estimate via S-4 2026-12-01 flags []
+[09:00:32] deal D* <- NEE (NextEra Energy) stock cash None ratio 0.8138 px 63.38 acqpx 80.09 offer 65.1772 spread 2.84 ann 34.5 odds 74.5 close 2026-12-04/estimate unaff 2026-05-15 61.73/filing via DEFM14A 2026-07-28 flags []
+[09:00:32] deal PTC* <- None () cash cash 205.0 ratio None px 196.49 acqpx None offer 205.0 spread 4.33 ann 10.1 odds 88.6 close 2027-05-22/estimate unaff 2026-10-02 144.03/filing via DEFM14A 2026-11-13 flags []
+[09:00:32] deal RRC* <- EQT (EQT) stock cash None ratio 0.987 px 44.55 acqpx 45.45 offer 44.8591 spread 0.69 ann 1.3 odds 90.2 close 2027-07-02/estimate unaff 2026-10-23 45.52/filing via S-4 2026-12-14 flags []
+[09:00:32] deal RXO* <- CHRW (C.H. Robinson) election cash 17.25 ratio 0.0856 px 28.98 acqpx 138.22 offer 29.0816 spread 0.35 ann 0.7 odds 98.7 close 2027-06-30/expected to close in the first half of 2027, subject to receipt of the required RXO stockholders and regulatory approvals and the satisfa unaff 2026-10-02 23.38/filing via DEFM14A 2026-12-10 flags []
+[09:00:32] deal SYNA* <- ON (ON SEMICONDUCTOR CORP) cash cash 123.0 ratio None px 117 acqpx 64.65 offer 123.0 spread 5.13 ann 62.4 odds None close 2027-01-11/estimate unaff 2026-06-04 141.09/estimate via DEFM14A 2026-10-19 flags ['offer close to the unaffected price: odds not read']
+[09:00:32] deal INSM <- None () cash cash 175.0 ratio None px 169.9 acqpx None offer 175.0 spread 3.0 ann 5.6 odds 83.7 close 2027-07-02/estimate unaff 2026-11-23 149.09/estimate via PREM14A 2026-12-14 flags []
+[09:00:32] deal PAG <- None () cash cash 212.0 ratio None px 212 acqpx None offer 212.0 spread 0.0 ann 0.0 odds 100.0 close 2027-06-12/estimate unaff 2026-11-12 213.25/estimate via SC 13E3 2026-11-24 flags []
+[09:00:32] deal CRBG <- None (New Equitable) stock cash None ratio 1.55516 px 30.8 acqpx None offer None spread None ann None odds None close 2026-10-12/estimate unaff 2026-03-10 24.62/estimate via DEFM14A 2026-06-23 flags ['acquirer price missing']
+[09:00:32] deal PEN <- None () cash cash 374.0 ratio None px 325.71 acqpx None offer 374.0 spread 14.83 ann 180.4 odds 16.7 close 2026-12-31/expected to be completed in 2026 unaff 2026-01-14 313.43/filing via DEFM14A 2026-04-01 flags []
+[09:00:32] deal EQH <- None (New Equitable) stock cash None ratio 1.55516 px 47.42 acqpx None offer None spread None ann None odds None close 2026-10-12/estimate unaff 2026-03-11 38.24/estimate via DEFM14A 2026-06-23 flags ['acquirer price missing']
+[09:00:32] deal SLAB <- None () cash cash 231.0 ratio None px 225.51 acqpx None offer 231.0 spread 2.43 ann 29.6 odds 94.1 close 2026-08-23/estimate unaff 2026-02-03 136.62/estimate via DEFM14A 2026-03-27 flags []
+[09:00:32] deal ADT <- None () cash cash 10.0 ratio None px 9.94 acqpx None offer 10.0 spread 0.6 ann 1.3 odds 98.2 close 2027-06-08/estimate unaff 2026-10-28 7.41/filing via DEFM14A 2026-12-02 flags []
+[09:00:32] deal LNTH <- None () cash cash 102.5 ratio None px 102.21 acqpx None offer 102.5 spread 0.28 ann 1.2 odds 97.0 close 2027-03-14/estimate unaff 2026-07-31 99.64/filing via DEFM14A 2026-09-08 flags []
+[09:00:32] deal CZR <- None () cash cash 31.0 ratio None px 29.36 acqpx None offer 31.0 spread 5.59 ann 27.9 odds 55.5 close 2027-02-28/estimate unaff 2026-08-03 29.73/estimate via DEFM14A 2026-08-26 flags []
+[09:00:32] deal MKTX <- None () cash cash 167.0 ratio None px 166.93 acqpx None offer 167.0 spread 0.04 ann 0.2 odds 99.9 close 2027-03-23/estimate unaff 2026-07-29 125.73/filing via DEFM14A 2026-09-18 flags []
+[09:00:32] deal VRNS <- None () cash cash 49.75 ratio None px 49.71 acqpx None offer 49.75 spread 0.08 ann 0.2 odds 99.4 close 2027-05-25/estimate unaff 2026-10-15 47.34/estimate via DEFM14A 2026-11-16 flags []
+[09:00:32] deal BRZE <- None () cash cash 47.5 ratio None px 46.56 acqpx None offer 47.5 spread 2.02 ann 4.3 odds 95.4 close 2027-06-08/estimate unaff 2026-10-19 30.04/filing via DEFM14A 2026-11-30 flags []
+[09:00:32] deal OPCH <- None () cash cash 32.05 ratio None px 31.45 acqpx None offer 32.05 spread 1.91 ann 4.6 odds 94.6 close 2027-05-16/estimate unaff 2026-10-05 23.37/filing via DEFM14A 2026-11-09 flags []
+[09:00:32] deal CCC <- None () cash cash 7.75 ratio None px 7.71 acqpx None offer 7.75 spread 0.52 ann 1.1 odds 95.2 close 2027-06-08/estimate unaff 2026-10-14 7.64/filing via DEFM14A 2026-11-30 flags []
+[09:00:32] deal ARX <- None () cash cash 20.25 ratio None px 20.01 acqpx None offer 20.25 spread 1.2 ann 2.9 odds 89.3 close 2027-05-18/estimate unaff 2026-10-16 19.75/estimate via DEFM14A 2026-12-01 flags []
+[09:00:32] deal OGN <- None () cash cash 14.0 ratio None px 13.94 acqpx None offer 14.0 spread 0.43 ann 5.2 odds 96.2 close 2026-12-18/estimate unaff 2026-05-14 13.36/estimate via DEFM14A 2026-06-17 flags []
+[09:00:32] deal SGRY <- None () cash cash 25.0 ratio None px 25.96 acqpx None offer 25.0 spread -3.7 ann -7.3 odds 100.0 close 2027-06-21/estimate unaff 2026-11-12 26.58/estimate via SC 13E3 2026-12-03 flags ['trading above terms: the market looks for a higher bid', 'price above the offer']
+[09:00:32] deal IHS <- None () cash cash 8.5 ratio None px 8.5 acqpx None offer 8.5 spread 0.0 ann 0.0 odds 100.0 close 2026-12-05/estimate unaff 2026-04-28 8.25/estimate via SC 13E3 2026-05-19 flags []
+[09:00:32] deal BWIN <- None () cash cash 32.5 ratio None px 32.23 acqpx None offer 32.5 spread 0.84 ann 2.2 odds 95.1 close 2027-05-03/estimate unaff 2026-09-11 29.65/filing via DEFM14A 2026-11-16 flags []
+[09:00:32] deal PAYO <- None () cash cash 7.4 ratio None px 7.22 acqpx None offer 7.4 spread 2.49 ann 14.9 odds 70.3 close 2027-02-16/estimate unaff 2026-07-29 7.12/estimate via DEFM14A 2026-08-11 flags []
+[09:00:32] deal VECO <- ACLS (Axcelis) stock cash None ratio 0.3575 px 38.4 acqpx 101.22 offer 36.1861 spread -5.77 ann -70.1 odds 100.0 close 2026-12-31/expected to close in the second half of 2026 unaff 2025-09-30 30.43/filing via DEFM14A 2025-12-31 flags ['trading above terms: the market looks for a higher bid', 'price above the offer']
+[09:00:32] deal LCII <- PATK (Patrick) stock cash None ratio 1.244 px 94.29 acqpx 77.22 offer 96.0617 spread 1.88 ann 3.5 odds 11.5 close 2027-06-30/expected to close in the first half of 2027 unaff 2026-06-29 100.12/filing via DEFM14A 2026-10-19 flags []
+[09:00:32] deal TRMK <- HWC (Hancock Whitney) stock cash None ratio 0.7463 px 37.49 acqpx 50.56 offer 37.7329 spread 0.65 ann 2.3 odds None close 2027-03-31/expected to be completed? A: Hancock Whitney and Trustmark expect to complete the merger late in the first quarter of 2027 unaff 2026-11-11 45.56/filing via DEFM14A 2026-12-14 flags ['offer close to the unaffected price: odds not read']
+[09:00:32] deal GFR <- None () cash cash 11.0 ratio None px 7.5 acqpx None offer 11.0 spread 46.67 ann 96.2 odds 38.6 close 2027-06-12/estimate unaff 2026-11-06 5.6/estimate via SC 13E3 2026-11-24 flags ['wide spread: the market doubts the deal']
+[09:00:32] deal SAFT <- None () cash cash 105.0 ratio None px 103.99 acqpx None offer 105.0 spread 0.97 ann 3.7 odds 90.7 close 2027-03-22/estimate unaff 2026-08-31 103.74/estimate via DEFM14A 2026-09-14 flags []
+[09:00:32] deal TCBK <- FHB (First Hawaiian) stock cash None ratio 2.095 px 44.1 acqpx 20.99 offer 43.974 spread -0.29 ann -2.4 odds None close 2027-01-29/estimate unaff 2026-07-10 53.64/filing via DEFM14A 2026-09-16 flags ['offer close to the unaffected price: odds not read']
+[09:00:32] deal HUN <- OLN (Olin) stock cash None ratio 0.5476 px 7.22 acqpx 13.22 offer 7.2393 spread 0.27 ann 0.5 odds None close 2027-06-30/expected to close in the first half of 2027 unaff 2026-06-15 15.89/filing via DEFM14A 2026-07-13 flags ['offer close to the unaffected price: odds not read']
+[09:00:32] deal GNK <- None () cash cash 23.5 ratio None px 22.52 acqpx None offer 23.5 spread 4.35 ann 52.9 odds None close 2026-06-08/estimate unaff 2026-04-20 24.18/estimate via SC 14D9 2026-05-15 flags ['offer close to the unaffected price: odds not read']
+[09:00:32] deal CSR <- IRT (IRT) stock cash None ratio 3.8 px 57.95 acqpx 15.29 offer 58.102 spread 0.26 ann 0.9 odds 98.5 close 2027-03-28/estimate unaff 2026-09-08 52.71/filing via DEFM14A 2026-10-07 flags []
+[09:00:32] deal BMBL <- None () cash cash 6.05 ratio None px 6.01 acqpx None offer 6.05 spread 0.67 ann 1.4 odds 92.5 close 2027-06-08/estimate unaff 2026-11-03 5.98/estimate via SC 13E3 2026-11-20 flags []
+[09:00:32] deal VREX <- None () cash cash 18.9 ratio None px 18.35 acqpx None offer 18.9 spread 3.0 ann 10.9 odds 73.8 close 2027-03-27/estimate unaff 2026-09-02 18.47/estimate via DEFM14A 2026-09-21 flags []
+[09:00:32] deal PRTH <- None () cash cash 8.05 ratio None px 7.95 acqpx None offer 8.05 spread 1.26 ann 3.0 odds 96.3 close 2027-05-18/estimate unaff 2026-09-18 5.83/filing via DEFM14A 2026-12-10 flags []
+[09:00:32] deal MG <- None () cash cash 20.35 ratio None px 20.29 acqpx None offer 20.35 spread 0.3 ann 0.8 odds 97.3 close 2027-05-03/estimate unaff 2026-09-17 19.84/filing via DEFM14A 2026-10-27 flags []
+[09:00:32] not priced LLY ELI LILLY & Co ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced MRK Merck & Co., Inc. ['SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced GILD GILEAD SCIENCES, INC. ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced MDT Medtronic Plc ['S-4'] share exchange into a much smaller company (MMED): looks like a split-off, not a takeover
+[09:00:32] not priced DVN DEVON ENERGY CORP/DE ['425', 'DEFM14A', 'S-4', 'S-4/A'] the filer is the buyer in this deal
+[09:00:32] not priced BIIB BIOGEN INC. ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced CCL Carnival Corp Ltd. ['425', 'DEFM14A', 'S-4', 'S-4/A'] terms not read from the filing yet
+[09:00:32] not priced CPRT COPART INC ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced VTRS Viatris Inc ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced NVS NOVARTIS AG ['SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced SNY Sanofi ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced GSK GSK plc ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced ARGX ARGENX SE ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced SKYD Skydance Corp ['SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced GMAB GENMAB A/S ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced FWONA Liberty Media Corp ['425', 'DEFM14A'] terms not read from the filing yet
+[09:00:32] not priced BNTX BioNTech SE ['425', 'F-4/A', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced NBIX NEUROCRINE BIOSCIENCES INC ['SC TO-C', 'SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced WTRG Essential Utilities, Inc. ['425', 'DEFM14A'] the filer is the buyer in this deal
+[09:00:32] not priced CDE Coeur Mining, Inc. ['DEFM14A', 'PREM14A'] the filer is the buyer in this deal
+[09:00:32] not priced GSAT Globalstar, Inc. ['DEFM14C'] terms read ($1000 cash) are far from today's price, so they are left out until a filing reads cleanly
+[09:00:32] not priced AXTA Axalta Coating Systems Ltd. ['425', 'DEFM14A'] terms not read from the filing yet
+[09:00:32] not priced ELPC ENERGY CO OF PARANA ['SC 13E3/A'] terms not read from the filing yet
+[09:00:32] not priced DDS DILLARD'S, INC. ['DEFM14A', 'PREM14A'] terms not read from the filing yet
+[09:00:32] not priced AMRX Amneal Pharmaceuticals, Inc. ['DEFM14A', 'PREM14A'] terms not read from the filing yet
+[09:00:32] not priced VCTR Victory Capital Holdings, Inc. ['425', 'DEFM14A', 'PREM14A'] terms not read from the filing yet
+[09:00:32] not priced SUPN Supernus Pharmaceuticals, Inc. ['S-4'] terms read (1.5401 shares) are far from today's price, so they are left out until a filing reads cleanly
+[09:00:32] not priced IRDM Iridium Communications Inc. ['425', 'DEFM14A'] terms read ($27 cash) are far from today's price, so they are left out until a filing reads cleanly
+[09:00:32] not priced RIG Transocean Ltd. ['DEFM14A', 'PREM14A'] terms not read from the filing yet
+[09:00:32] not priced GPGI GPGI, Inc. ['DEFM14A', 'PREM14A'] terms not read from the filing yet
+[09:00:32] not priced NATL NCR Atleos Corp ['425', 'DEFM14A'] the filer is the buyer in this deal
+[09:00:32] not priced CORZ Core Scientific, Inc./tx ['425', 'DEFM14A'] terms read (0.1235 shares) are far from today's price, so they are left out until a filing reads cleanly
+[09:00:32] not priced UNF UNIFIRST CORP ['425', 'DEFM14A'] terms read ($155 cash + 0.772 shares) are far from today's price, so they are left out until a filing reads cleanly
+[09:00:32] not priced FSK FS KKR Capital Corp ['SC 14D9', 'SC 14D9/A', 'SC TO-C', 'SC TO-T', 'SC TO-T/A'] terms not read from the filing yet
+[09:00:32] not priced TWOD TWO HARBORS INVESTMENT CORP. ['425', 'DEFM14A', 'PREM14A'] terms read ($10.8 cash) are far from today's price, so they are left out until a filing reads cleanly
+[09:00:32] not priced RNW ReNew Energy Global plc ['SC 13E3', 'SC 13E3/A'] terms not read from the filing yet
+[09:00:32] not priced NG NovaGold Corp ['DEFM14A', 'PREM14A'] terms not read from the filing yet
+[09:00:32] not priced AUPH Aurinia Pharmaceuticals Inc. ['SC TO-T', 'SC TO-T/A'] the filer is the buyer in this deal
+[09:00:32] not priced DAN DANA Inc ['425', 'DEFM14A'] terms not read from the filing yet
+[09:00:32] not priced WAFD WAFD INC ['DEFM14A', 'PREM14A'] the filer is the buyer in this deal
+[09:00:32] board {"tight_carry": ["YTRA", "SLAB", "SMTI", "PTC", "OGN", "OPCH", "BRZE"], "doubted": ["NSC", "LCII", "PEN", "GFR", "UTMD", "CZR"], "above_terms": ["SGRY", "VECO", "ULBI", "LFCR"]}
+[09:00:32] index candidates 43: [('SCCO', 113.49, True), ('BAM', 78.55, True), ('LNG', 62.11, True), ('HEI', 49.81, True), ('UI', 43.59, True), ('WCN', 42.58, True), ('AU', 37.91, True), ('MDLN', 36.17, True), ('ALAB', 32.82, True), ('SUNB', 31.4, True), ('RPRX', 29.71, True), ('ATI', 27.54, True)]
+[09:00:32] index years 31, effect years [('2015', 23, 1.54, 0.31), ('2016', 29, -0.4, -1.52), ('2017', 25, 0.01, 1.24), ('2018', 24, -0.6, -0.46), ('2019', 18, 0.4, 2.02), ('2020', 16, 2.49, 1.22), ('2021', 19, -0.09, -2.39), ('2022', 15, 1.35, 2.0), ('2023', 14, 3.57, -4.11), ('2024', 14, 0.96, -6.54), ('2025', 19, 4.34, -2.11), ('2026', 16, 2.58, 1.94)], coverage {'done': 520, 'missing': 228, 'pending': 0}, typical {'years': '2021-2026', 'n': 97, 'run_in_pct': 2.12, 'after_pct': -1.79}
+[09:00:32] recent changes [('2026-12-04', 'RKT', 'TECH'), ('2026-12-02', 'SN', 'AES'), ('2026-11-05', 'OKTA', 'KVUE'), ('2026-10-06', '', 'CTVA'), ('2026-10-06', 'TWLO', 'WBD'), ('2026-10-01', 'VYLR', ''), ('2026-09-21', 'BE', 'TAP'), ('2026-09-21', 'P', 'TTD'), ('2026-09-21', 'ILMN', 'BLDR'), ('2026-08-18', 'RDDT', 'AVB')]
+[09:00:32] years [('2019', 6485, 599, -16.3, 4.7, 31.22, 20), ('2020', 6228, 582, -4.0, 2.71, 18.34, 16), ('2021', 12915, 529, 107.4, -3.25, 28.73, 19), ('2022', 7241, 561, -43.9, -1.6, -18.18, 16), ('2023', 6875, 627, -5.1, 0.19, 26.18, 15), ('2024', 5056, 726, -26.5, 4.93, 24.88, 17), ('2025', 7173, 740, 41.9, 8.59, 17.72, 19), ('2026', 6840, 710, -4.6, 2.37, 2.88, 21)]
+[09:00:32] spinoffs fresh 6 seasoned 6 pending 16; stakes 73 sp500 stakes 2
+[09:00:32] ✅ event desk priced 48 deals
+[09:00:32] state {"engine": "justhodl-event-desk", "version": "1.0.3", "updated": "2026-12-17T08:59:31+00:00", "elapsed_s": 6.6, "bytes": 277161, "edgar_rows": 11792, "deal_companies": 185, "cache": 344, "notes": []}
 
-→ Report written to aws/ops/reports/latest/ops_9044_short_interest_newest_source.md
+→ Report written to aws/ops/reports/latest/ops_9107_event_desk_rerun.md
