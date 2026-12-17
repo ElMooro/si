@@ -4,7 +4,8 @@
  * screen edge. This module gives the engine's own #rail the second chart's look: black, 44 px, our line icons
  * (JHDrawKit.ICONS), each group showing its last used tool, a click picks that tool, hover or right click lists the rest,
  * and Zoom in / Zoom out under the toggles. The flyout lists each tool with its icon and a pin that puts it on the
- * bottom row's quick tools (jh-chart-quickbar.js, same favourites). On a phone the rail and the bottom row show too.
+ * bottom row's quick tools (jh-chart-quickbar.js, same favourites). The rail and the bottom row hide until hover at the
+ * screen edge (jh-chart-autohide.js); on a phone the ✎ tab on the left edge shows them (Khalid 2026-12-17 "Hide until hover").
  * The engine rewrites #rail and #fly on every tool change, so an observer decorates them again; no engine handler is
  * replaced, every button still runs the engine's own code. */
 (function (root) {
@@ -70,14 +71,19 @@
     "html:not([data-theme=light]) #fly button[data-rk]{color:#d8e8d8}" +
     "html:not([data-theme=light]) #fly button[data-rk]:hover,html:not([data-theme=light]) #fly button[data-rk].on{background:#0d1a0d;color:#39ff14}" +
     // the phone keeps the tools: a slimmer rail on the left and the bottom row (ranges, quick tools) without the panels
+    // phone: the tool rail and the bottom row stay hidden until the ✎ tab on the left edge is tapped (Khalid 2026-12-17 "Hide until hover")
+    "#jhrk-tab{display:none}" +
     "@media(max-width:720px){" +
-    "#app:not(.chart-only) #rail.rail{display:flex!important;width:38px;flex-basis:38px}" +
+    "#app:not(.chart-only) #rail.rail{width:38px;flex-basis:38px}" +
+    "html.jhrk-tools #app:not(.chart-only) #rail.rail{display:flex!important}" +
     "#rail.rail .gbtn{width:32px;height:30px}" +
     "#rail.rail #btn-desks-rail{width:32px;font-size:9px}" +
-    "#app #dock{display:block!important}" +
+    "html.jhrk-tools #app #dock{display:block!important}" +
     "#app #dock #dockbody{display:none!important}" +
     "#app #dock #dtabs>button[data-d]{display:none}" +
     "#jhqb .clk{display:none}" +
+    "#jhrk-tab{display:flex;position:fixed;left:0;top:46%;z-index:40;width:20px;height:44px;align-items:center;justify-content:center;padding:0;border:1px solid #2a2f36;border-left:0;border-radius:0 8px 8px 0;background:#000;color:#9aa3ad;font-size:13px;cursor:pointer}" +
+    "html.jhrk-tools #jhrk-tab{left:38px;color:#39ff14}" +
     "}";
 
   function css() {
@@ -195,9 +201,25 @@
     root.jhSetTool = w;
   }
 
+  // phone: one tap on the ✎ tab shows the tool rail and the bottom row, a second tap hides them
+  function phoneTab() {
+    if (doc.getElementById("jhrk-tab") || !doc.body) return;
+    var b = doc.createElement("button");
+    b.id = "jhrk-tab"; b.type = "button"; b.textContent = "\u270E";
+    b.title = "Drawing tools"; b.setAttribute("aria-label", "Show drawing tools");
+    b.onclick = function () {
+      var h = doc.documentElement, on = !h.classList.contains("jhrk-tools");
+      h.classList.toggle("jhrk-tools", on);
+      b.setAttribute("aria-label", on ? "Hide drawing tools" : "Show drawing tools");
+      try { root.dispatchEvent(new Event("resize")); } catch (e) {}
+    };
+    doc.body.appendChild(b);
+  }
+
   function boot() {
     if (!/\/chart(\.html)?$/i.test(String(root.location.pathname || ""))) return;
     css();
+    phoneTab();
     var n = 0;
     (function wait() {
       var rail = doc.getElementById("rail");
@@ -212,6 +234,6 @@
     })();
   }
 
-  root.JHChartRailkit = { VERSION: "1.0.2", decorate: decorateRail, rememberTool: rememberTool, decorateFly: decorateFly, shownTool: shownTool, iconFor: iconFor, BOTTOM: BOTTOM };
+  root.JHChartRailkit = { VERSION: "1.0.3", decorate: decorateRail, rememberTool: rememberTool, decorateFly: decorateFly, shownTool: shownTool, iconFor: iconFor, BOTTOM: BOTTOM };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);

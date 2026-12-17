@@ -144,15 +144,17 @@ test('the rail shows icons: each group its tool in use or last used, the toggles
   assert.equal(p.rail.children.filter((b) => b.hasAttribute('data-rk-zoom')).length, 2);
 });
 
-test('both bars stay on screen and the phone keeps them; the top bars still hide', () => {
+test('the rail and the bottom row hide until hover; the phone shows them from the tab; the top bars still hide', () => {
   const ah = read('jh-chart-autohide.js');
-  assert.ok(!/park\(el\("rail"\)/.test(ah), 'the drawing rail is not parked at the left edge');
-  assert.ok(!/park\(el\("dock"\)/.test(ah), 'the bottom row is not parked at the bottom edge');
+  assert.match(ah, /park\(el\("rail"\), sheets\.left\);/, 'the drawing rail waits at the left edge');
+  assert.match(ah, /park\(el\("dock"\), sheets\.bot\);/, 'the bottom row waits at the bottom edge');
   assert.match(ah, /TOP_IDS\.forEach\(function \(id\) \{ park\(el\(id\), sheets\.top\); \}\);/);
   const rk = read('jh-chart-railkit.js');
   const css = [...rk.matchAll(/^\s*"([^"]*)"\s*(?:\+|;)\s*(?:\/\/.*)?$/gm)].map((m) => m[1]).join('');
-  assert.match(css, /@media\(max-width:720px\)\{#app:not\(\.chart-only\) #rail\.rail\{display:flex!important;width:38px/);
-  assert.match(css, /#app #dock\{display:block!important\}#app #dock #dockbody\{display:none!important\}/);
+  assert.match(css, /html\.jhrk-tools #app:not\(\.chart-only\) #rail\.rail\{display:flex!important\}/);
+  assert.match(css, /html\.jhrk-tools #app #dock\{display:block!important\}/);
+  assert.ok(!/@media\(max-width:720px\)\{#app:not\(\.chart-only\) #rail\.rail\{display:flex/.test(css), 'the phone no longer forces the rail on');
+  assert.match(rk, /b\.id = "jhrk-tab"/);
   assert.match(HTML, /<script src="\/jh-chart-quickbar\.js\?v=20261217"><\/script>\n<script src="\/jh-chart-railkit\.js\?v=20261217"><\/script>/);
   assert.match(HTML, /<script src="\/jh-draw-kit\.js\?v=20261217"><\/script>/);
   assert.match(HTML, /<script src="\/jh-chart-autohide\.js\?v=20261217-ah3"><\/script>/);
