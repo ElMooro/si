@@ -283,7 +283,7 @@
     var S = ((D.sources || {}).options) || {}, seen = {};
     Object.keys(S).forEach(function (u) { if (S[u] && S[u].source) seen[S[u].source] = 1; });
     var k = Object.keys(seen);
-    return k.length ? "(" + k.join("; ") + ")" : "(Cboe, 15 minutes delayed)";
+    return "from " + (k.length ? k.join("; ") : "Cboe, 15 minutes delayed");
   }
 
   function optionsHtml(D) {
@@ -300,7 +300,7 @@
         var c = und.reduce(function (s, u) { return s + (((O[u] || {})[d] || {}).calls_bn || 0); }, 0), p = und.reduce(function (s, u) { return s + (((O[u] || {})[d] || {}).puts_bn || 0); }, 0);
         return "<tr><td class='l'><b>" + esc(d) + "</b></td>" + und.map(function (u) { var x = (O[u] || {})[d]; return "<td>" + (x ? bn(x.total_bn, 0) : "–") + "</td>"; }).join("") +
           "<td><b>" + bn(tot[d], 0) + "</b></td><td class='l'><span class='sf-ebar'><i style='width:" + (tot[d] / mx * 100).toFixed(1) + "%;background:#a78bfa'></i></span></td><td class='dim'>" + bn(c, 0) + " / " + bn(p, 0) + "</td></tr>";
-      }).join("") + "</tbody></table><p class='ct-fine'>Open interest times 100 times today's price " + esc(srcSay(D)) + ". Expiries under 4% of the biggest are left out.</p>";
+      }).join("") + "</tbody></table><p class='ct-fine'>Open interest times 100 times today's price, " + esc(srcSay(D)) + ". Expiries under 4% of the biggest are left out.</p>";
   }
   function indexFundsHtml(D) {
     var I = (D.calendar || {}).index_funds || {}, order = ["sp500", "ndx", "russell", "msci"];
@@ -336,7 +336,7 @@
       " (target " + num(a.rp_target_vol_pct, 0) + "%, at most " + esc(a.rp_max_leverage) + "×); pensions " + bn(a.pension_assets_bn, 0) + ", " + num(a.pension_eq_share_pct, 0) + "% stocks" + (a.pension_source ? " (" + esc(penSrc(a.pension_source)) + ")" : "") + ".</p>";
     var P = src.prices || {};
     out += "<p class='ct-fine'><b>Sources</b> (free): " + Object.keys(P).map(function (k) { var p = P[k] || {}; return esc(marketName(D, k)) + " " + (typeof p === "object" ? "from " + esc(p.first || "–") + (p.src ? " (" + esc(p.src) + ")" : "") : esc(p)); }).join("; ") +
-      ". Hedge-fund positions: CFTC Commitments of Traders (report of " + esc(D.cot_report || "–") + "). Buybacks: company filings via the buyback desk; report dates: earnings calendars. Option open interest: Cboe's delayed chains, or Yahoo's chain when Cboe can't be reached. Pensions: Federal Reserve financial accounts (Z.1).</p>";
+      ". Hedge-fund positions: CFTC Commitments of Traders (report of " + esc(D.cot_report || "–") + "). Buybacks: company filings via the buyback desk; report dates: earnings calendars. Option open interest: Cboe's delayed chains, or the Yahoo chains the dealer gamma engine keeps when Cboe can't be reached. Pensions: Federal Reserve financial accounts (Z.1).</p>";
     return out;
   }
 

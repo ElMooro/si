@@ -448,7 +448,7 @@ def read_chains(log, today=None):
             continue
         rows, spot, day = _bank_chain(und, today)
         if rows:
-            chains[und], spots[und], srcs[und] = rows, spot, "dealer gamma engine's chain of %s (Yahoo)" % day
+            chains[und], spots[und], srcs[und] = rows, spot, "Yahoo chains of %s, kept by the dealer gamma engine" % day
     left = [u for u in CHAINS if u not in chains]
     if left:
         y = _Yahoo()
@@ -623,7 +623,7 @@ def build(log=print, today=None):
             "cta": "Each market's position is the average of four trend signals (one, three, six and twelve months): the move over the window divided by its expected size (daily volatility times the square root of the days), capped at two, so +100%% = fully long. Dollars = an assumed $%.0fbn of trend-following money run at %.0f%% volatility, split 30%% stocks, 30%% bonds, 20%% currencies, 20%% commodities and sized by each market's own volatility. Trigger levels are the prices where the position changes sign tomorrow; the flow table re-runs the model at today's price moved by each step." % (B.CTA_AUM_BN, 100 * B.CTA_TARGET_VOL),
             "vol_control": "A volatility-control fund holds stocks equal to %.0f%% divided by the larger of one- and three-month realized S&P 500 volatility, at most %.0f%%. Dollars at an assumed $%.0fbn." % (100 * B.VC_TARGET_VOL, 100 * B.VC_CAP, B.VC_CAPITAL_BN),
             "risk_parity": "Three assets (S&P 500, 10-year Treasuries, a broad commodity index) each sized by the inverse of its three-month volatility, then the whole mix levered to %.0f%% volatility, at most %.0fx. Dollars at an assumed $%.0fbn. Checked against RPAR and ALLW." % (100 * B.RP_TARGET_VOL, B.RP_MAX_LEV, B.RP_CAPITAL_BN),
-            "calendar": "Options expiry = open interest at today's prices for the S&P 500 index, SPY, QQQ and IWM (Cboe's delayed chains, or Yahoo's chain when Cboe can't be reached). Index changes = scheduled dates by each index family's rule and the ETF money tracking it. Pension rebalancing = the stock share a fixed-mix fund would sell or buy back after stocks beat or lag Treasuries since the last month- or quarter-end (an upper bound). Buyback blackout = 35 days before each S&P 500 company's report to 2 days after (the usual rule; each company's own window is not public).",
+            "calendar": "Options expiry = open interest at today's prices for the S&P 500 index, SPY, QQQ and IWM (Cboe's delayed chains, or the Yahoo chains the dealer gamma engine keeps when Cboe can't be reached). Index changes = scheduled dates by each index family's rule and the ETF money tracking it. Pension rebalancing = the stock share a fixed-mix fund would sell or buy back after stocks beat or lag Treasuries since the last month- or quarter-end (an upper bound). Buyback blackout = 35 days before each S&P 500 company's report to 2 days after (the usual rule; each company's own window is not public).",
             "note": "These are model estimates of what rule-based funds hold and must trade, not reported positions."},
         "run_seconds": None,
     }
