@@ -1,11 +1,50 @@
-executing-against: de03056efca4875bf6d4dc002080022e124723af
-── 0. wait for the deploy ──
-[19:27:05] installing playwright
+executing-against: 99831a9b859c89a0219ee98bb4002bdfcea8def1
+── 0. deploy ──
+[19:47:33] fetch: HTTP Error 404: Not Found
+[19:48:03] fetch: HTTP Error 404: Not Found
+[19:48:33] fetch: HTTP Error 404: Not Found
+[19:49:04] fetch: HTTP Error 404: Not Found
+[19:49:34] fetch: HTTP Error 404: Not Found
+[19:50:04] fetch: HTTP Error 404: Not Found
+[19:50:34] fetch: HTTP Error 404: Not Found
+[19:51:05] fetch: HTTP Error 404: Not Found
+[19:51:35] my-heatmap.html live after 9 checks
+[19:51:35] installing playwright
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: pip install --upgrade pip
-── 1. desktop ──
-── 2. phone ──
-[19:27:48] ✅ Undo / redo cover drags and style edits on desktop (Ctrl+Z / Ctrl+Y) and phone (bar buttons)
+── 1. desktop 1440x900, starter list ──
+[19:51:49] ready True: {"n": 25, "sort": "1m", "visible": 25, "status": "Reading prices\u2026 24 picks plus the S&P 500, strongest 1M change first", "sync": "Saved in this browser. Sign in to carry it to every device, or use Share link.", "vw": 1440}
+[19:51:49]   tile {"s": "^GSPC", "v": "", "box": [8, 164, 156, 113], "cells": 5, "text": "S&P 500 \u2605 Index \u00b7 always first \u2026 1W \u2026 1M \u2026 1Q \u2026 6M \u2026 1Y \u2026"}
+[19:51:49]   tile {"s": "META", "v": "13.967", "box": [167, 164, 156, 113], "cells": 5, "text": "META #1 Meta Platforms Inc 705.31 +4.0% 1W +8.6% 1M +14.0% 1Q +3.4% 6M +24.3% 1Y +8.6%"}
+[19:51:49]   tile {"s": "QQQ", "v": "1.231", "box": [325, 164, 156, 113], "cells": 5, "text": "QQQ #2 Nasdaq 100 fund 665.04 +4.1% 1W +5.1% 1M +1.2% 1Q \u22127.2% 6M \u22128.0% 1Y +10.8%"}
+[19:51:49]   tile {"s": "IWM", "v": "-1.678", "box": [484, 164, 156, 113], "cells": 5, "text": "IWM #3 Russell 2000 fund 264.54 +2.3% 1W +0.2% 1M \u22121.7% 1Q \u22127.3% 6M \u22128.7% 1Y +7.0%"}
+[19:51:49]   tile {"s": "DIA", "v": "-3.499", "box": [642, 164, 156, 113], "cells": 5, "text": "DIA #4 Dow 30 fund 489.56 +2.1% 1W \u22120.4% 1M \u22123.5% 1Q \u22125.6% 6M \u22125.2% 1Y +2.0%"}
+[19:51:49]   tile {"s": "AAPL", "v": "-6.473", "box": [801, 164, 156, 113], "cells": 5, "text": "AAPL #5 Apple Inc 329.13 +0.8% 1W \u22123.6% 1M \u22126.5% 1Q \u22122.3% 6M +11.2% 1Y +21.1%"}
+[19:51:49]   tile {"s": "NVDA", "v": "-11.312", "box": [959, 164, 156, 113], "cells": 5, "text": "NVDA #6 NVIDIA Corp 137.88 +11.8% 1W +9.8% 1M \u221211.3% 1Q \u221237.1% 6M \u221232.6% 1Y \u221219.3%"}
+[19:51:49]   tile {"s": "MSFT", "v": "", "box": [1118, 164, 156, 113], "cells": 5, "text": "MSFT #7 Microsoft Corp \u2026 1W \u2026 1M \u2026 1Q \u2026 6M \u2026 1Y \u2026"}
+[19:51:49] sorted strongest first: True over 6 priced tiles; widths [156]; 9 per row; 25 fully on screen
+── 2. page figures vs the proxy's own bars ──
+/home/runner/work/si/si/aws/ops/pending/ops_10040_my_heatmap_live_proof.py:61: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  d = dt.datetime.utcfromtimestamp(t / 1000 if t > 1e12 else t).strftime("%Y-%m-%d")
+[19:51:50] ^GSPC price 7183.6299 as of 2026-12-17 | page 1M -2.14 1Y 6.88 | independent 1M -2.14 1Y 6.88 | proxy last 2026-12-17 7183.6299
+[19:51:51] NVDA price 137.8750 as of 2026-12-17 | page 1M -11.31 1Y -19.34 | independent 1M -11.31 1Y -19.34 | proxy last 2026-12-17 137.8700
+[19:51:51] GLD: page {}, proxy bars 5555
+[19:51:52] BTCUSD: page {}, proxy bars 4475
+[19:51:53] TLT: page {}, proxy bars 6137
+── 3. sort, add, remove, reload ──
+[19:51:53] sort 1Y: first five ['^GSPC', 'XLE', 'AAPL', 'XLK', 'AVGO'], sorted True
+[19:51:59] suggestions for AMD: ['AMD Advanced Micro Devices Inc cs', 'AMDC Corgi AMD 2x Daily ETF etf', 'AMDD Direxion Shares ETF Trust Direxion Daily AMD Bear 1X ETF etf', 'AMDG Leverage Shares 2X Long AMD Daily ETF etf']
+[19:52:08] after add: AMD in list True, tile [{"s": "AMD", "v": "153.127", "box": [167, 164, 156, 113], "cells": 5, "text": "AMD #1 Advanced Micro Devices Inc 501.47 +10.3% 1W +23.1% 1M \u22120.4% 1Q \u22128.0% 6M \u22122.1% 1Y +153%"}], msg Added AMD.
+[19:52:09] after reload: sort 1y, COIN kept True, AMD gone True, saved {"v":1,"list":[{"s":"QQQ"},{"s":"DIA"},{"s":"IWM"},{"s":"NVDA"},{"s":"AAPL"},{"s":"MSFT"},{"s":"AMZN"},{"s":"GOOGL"},{"s":"META"},{"s":"AVGO"},{"s":"TSLA"},{"s":"JPM"},{"s":"XLK"},{"s":"XLF"},{"s":"XLE"},{"s":"XLV"},{"s":"GLD"},{"s":"SLV"},{"s":"TLT"},{"s":"HYG"},{"s":"EEM"},{"s":"BTCUSD"},{"s":"ETH
+[19:52:09] sync hook: True
+[19:52:09] desktop page errors: []
+── 4. share link ──
+[19:52:09] shared: ['^GSPC', 'NVDA', 'GLD', 'BTCUSD'], banner 
+── 5. phone 390x844 ──
+[19:52:12] phone: 25 tiles, 3 per row, widths [126], sorted True, scroll width 390
+[19:52:12] phone page errors: []
+[19:52:12] problems: ['only 6 of 25 tiles priced', 'GLD missing on page or proxy', 'BTCUSD missing on page or proxy', 'TLT missing on page or proxy']
+[19:52:12] ✅ proof recorded, 4 problems
 
-→ Report written to aws/ops/reports/latest/ops_9055_chart_draw_undo_live_proof.md
+→ Report written to aws/ops/reports/latest/ops_10040_my_heatmap_live_proof.md
