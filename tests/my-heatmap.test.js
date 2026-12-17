@@ -81,7 +81,7 @@ test('bars from any of the proxy formats; the newest record wins', () => {
 
 test('the page wires the module, GO and the app menu reach it, and the drawer syncs the list', () => {
   const html = fs.readFileSync(path.join(root, 'my-heatmap.html'), 'utf8');
-  assert.match(html, /<script src="\/jh-my-heatmap\.js\?v=\d+"><\/script>/);
+  assert.match(html, /<script src="\/jh-my-heatmap\.js\?v=\w+"><\/script>/);
   assert.match(html, /id="mh"/);
   assert.match(html, /minmax\(150px,1fr\)/);
   assert.match(html, /data-jh-own-order/);

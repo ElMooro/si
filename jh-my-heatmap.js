@@ -142,7 +142,7 @@
     return 'background:rgba(' + (v >= 0 ? '22,150,40,' : '200,20,50,') + (0.16 + 0.62 * a).toFixed(2) + ')';
   }
 
-  var S = load(), data = {}, names = {}, live = {}, busy = 0, edit = false, INSTR = null, timer = null;
+  var S = load(), data = {}, names = {}, live = {}, busy = 0, loaded = false, edit = false, INSTR = null, timer = null;
   function load() {
     var q = new URLSearchParams(location.search).get('s');
     var st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
@@ -210,7 +210,7 @@
     return quotes().catch(function () { }).then(function () {
       var done = 0;
       return pool(items, 6, function (it) { if (force) { var s = cleanSym(it.s); mem[s] = null; } return compute(it).then(function () { if (++done % 6 === 0) render(); }); });
-    }).then(function () { busy--; S.updated = new Date(); render(); }, function () { busy--; render(); });
+    }).then(function () { busy--; loaded = true; S.updated = new Date(); render(); }, function () { busy--; loaded = true; render(); });
   }
   function relive() {
     if (document.hidden) return;
@@ -276,7 +276,7 @@
     $('mh-shared').style.display = S.shared ? '' : 'none';
     if (S.shared) $('mh-shared-n').textContent = S.shared.length;
     status();
-    $('mh').setAttribute('data-mh-ready', busy ? '0' : '1');
+    $('mh').setAttribute('data-mh-ready', loaded && !busy ? '1' : '0');
   }
 
   /* ---- actions ---- */
@@ -334,7 +334,7 @@
       try { var st = normState(JSON.parse(localStorage.getItem(KEY) || 'null')); S.list = st.list; S.sort = st.sort; S.ts = st.ts; render(); refresh(); } catch (er) { }
     });
   }
-  root.jhMyHeat = { state: function () { return { list: (S.shared || S.list).map(function (x) { return cleanSym(x.s); }), sort: S.sort, busy: busy, data: data, live: live }; }, add: function (s) { return add(parseList(s)); }, remove: function (s) { remove(cleanSym(s)); }, sort: setSort, refresh: refresh };
+  root.jhMyHeat = { state: function () { return { loaded: loaded, list: (S.shared || S.list).map(function (x) { return cleanSym(x.s); }), sort: S.sort, busy: busy, data: data, live: live }; }, add: function (s) { return add(parseList(s)); }, remove: function (s) { remove(cleanSym(s)); }, sort: setSort, refresh: refresh };
   wire(); render(); syncNote(); instruments();
   refresh();
   timer = setInterval(relive, 60000);
