@@ -26,7 +26,7 @@ import boto3
 
 import cpos_build as B
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 s3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BUDGET = float(os.environ.get("CPOS_BUDGET_S", "780"))

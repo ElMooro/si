@@ -149,6 +149,18 @@ def label(score):
             else "LEANING SHORT" if score <= 40 else "BALANCED")
 
 
+def estimate_funding(prem_idx, after):
+    """8-hour funding estimated from the perpetual premium index for days after the last published funding day."""
+    if not after:
+        return {}
+    out = {}
+    for d in sorted(prem_idx):
+        p = prem_idx[d]
+        if d > after and p is not None:
+            out[d] = p + min(max(0.0001 - p, -0.0005), 0.0005)
+    return out
+
+
 def build_coin(coin, px, mcap, metrics, prem_idx, funding, kimchi=None, cbprem=None, min_hist=180):
     """px, mcap: {day: usd}; metrics: {day: metrics_day()}; prem_idx: {day: perp premium close}; funding: {day: 8h rate}."""
     days = sorted(d for d in metrics if metrics[d] and metrics[d].get("oi_usd"))
@@ -157,6 +169,12 @@ def build_coin(coin, px, mcap, metrics, prem_idx, funding, kimchi=None, cbprem=N
     oi = {d: metrics[d]["oi_usd"] for d in days}
     ratio = {d: oi[d] / mcap[d] * 100 for d in days if mcap.get(d)}
     tls = {d: metrics[d].get("top_ls_pos") for d in days}
+    # Binance publishes funding only in monthly files, so the current month is missing. Its formula is
+    # funding = premium + clamp(0.01% - premium, -0.05%, +0.05%) per 8 hours; days after the last published month use it
+    # on the daily premium index close, and are marked as estimated.
+    actual_through = max(funding) if funding else None
+    est = estimate_funding(prem_idx, actual_through)
+    funding = dict(funding, **est)
     fund7 = {}
     fdays = sorted(funding)
     for i, d in enumerate(fdays):
@@ -204,7 +222,7 @@ def build_coin(coin, px, mcap, metrics, prem_idx, funding, kimchi=None, cbprem=N
         "ls_acct": _r(m.get("ls_acct"), 3), "taker_ratio_7d": _r(_avg([metrics[x].get("taker_ratio") for x in days[-7:]]), 3),
         "perp_premium_7d_pct": _r(prem7.get(d) * 100 if prem7.get(d) is not None else None, 4),
         "perp_premium_pctile": pct_rank(prem7.get(d), list(prem7.values())),
-        "funding_7d_ann_pct": _r(fund_on.get(d), 2), "funding_through": max(funding) if funding else None,
+        "funding_7d_ann_pct": _r(fund_on.get(d), 2), "funding_through": actual_through, "funding_estimated_days": len(est),
         "funding_pctile": pct_rank(fund_on.get(d), list(fund_on.values())),
         "crowding": scores.get(d), "crowding_label": label(scores.get(d)),
         "quadrant_7d": quadrant(_chg(px_on, days, i, 7), _chg(oi, days, i, 7)),

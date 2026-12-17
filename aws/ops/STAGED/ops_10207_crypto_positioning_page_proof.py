@@ -2,7 +2,8 @@
 """ops 10207 - live proof of crypto-positioning.html (justhodl-crypto-positioning 1.0.0) and the on-chain engine's CryptoQuant cut-off
 (Khalid, 2026-12-17: "give me best crypto plan to improve crypto data in my system exponentially").
 
-  1. data/crypto-positioning.json is 1.0.0, Bitcoin first, with history files.
+  1. waits for justhodl-crypto-positioning 1.0.1 (funding after the last monthly file estimated from the daily premium), runs it
+     once, and checks data/crypto-positioning.json is 1.0.1, Bitcoin first, with current funding.
   2. justhodl-onchain-ratios: waits for its deploy, runs it once, and checks data/onchain-ratios.json no longer carries the
      November CryptoQuant block (CryptoQuant was dropped Dec 3) and says why.
   3. justhodl.ai/crypto-positioning.html at desktop and phone width: tiles, table Bitcoin first, history chart drawn, year-over-year
@@ -23,6 +24,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_10207_crypto_positioning_page_proof"
 BUCKET = "justhodl-dashboard-live"
 BASE = "https://justhodl.ai"
+FN, FN_PUSHED = "justhodl-crypto-positioning", datetime(2026, 12, 17, 21, 30, 0, tzinfo=timezone.utc)
 OCR, OCR_PUSHED = "justhodl-onchain-ratios", datetime(2026, 12, 17, 21, 25, 0, tzinfo=timezone.utc)
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
@@ -62,14 +64,34 @@ def main():
 
         s3 = boto3.client("s3", region_name="us-east-1")
         lam = boto3.client("lambda", region_name="us-east-1")
-        r.section("1. positioning document")
+        r.section("1. positioning engine 1.0.1")
+        from botocore.config import Config
+        lam_long = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=940, retries={"max_attempts": 0}))
+        ready = False
+        while time.time() - T0 < 30 * 60:
+            cfg = lam.get_function(FunctionName=FN)["Configuration"]
+            at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+            if at > FN_PUSHED and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") in (None, "Successful"):
+                ready = True
+                r.log("deployed %s" % cfg["LastModified"])
+                break
+            time.sleep(30)
+        if check(ready, "%s 1.0.1 is deployed" % FN):
+            t1 = time.time()
+            res = lam_long.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=b"{}")
+            body = res["Payload"].read().decode("utf-8", "replace")
+            r.log("run (%d s): %s %s" % (time.time() - t1, res.get("FunctionError") or "ok", body[:600]))
+            check(not res.get("FunctionError"), "the run ended cleanly")
         doc = json.loads(s3.get_object(Bucket=BUCKET, Key="data/crypto-positioning.json")["Body"].read())
         coins = [c.get("coin") for c in doc.get("coins") or []]
-        check(doc.get("version") == "1.0.0" and coins[:1] == ["BTC"], "document %s, coins %s" % (doc.get("version"), coins))
+        check(doc.get("version") == "1.0.1" and coins[:1] == ["BTC"], "document %s, coins %s" % (doc.get("version"), coins))
+        bl = ((doc.get("coins") or [{}])[0].get("latest") or {})
+        check((bl.get("funding_estimated_days") or 0) > 0 and bl.get("funding_7d_ann_pct") is not None and -60 < bl["funding_7d_ann_pct"] < 120,
+              "BTC funding %s%% a year, %s days estimated after %s" % (bl.get("funding_7d_ann_pct"), bl.get("funding_estimated_days"), bl.get("funding_through")))
         for c in doc.get("coins") or []:
             L = c.get("latest") or {}
-            r.log("%s first %s latest %s crowding %s %s, OI %s, funding %s" % (c.get("coin"), c.get("first_date"), L.get("date"), L.get("crowding"),
-                  L.get("crowding_label"), L.get("oi_usd"), L.get("funding_7d_ann_pct")))
+            r.log("%s first %s latest %s crowding %s %s, OI %s, funding %s (est. days %s)" % (c.get("coin"), c.get("first_date"), L.get("date"), L.get("crowding"),
+                  L.get("crowding_label"), L.get("oi_usd"), L.get("funding_7d_ann_pct"), L.get("funding_estimated_days")))
         r.log("read: %s" % doc.get("interpretation"))
 
         r.section("2. on-chain engine leaves out the November CryptoQuant figures")

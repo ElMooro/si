@@ -55,6 +55,9 @@ class T(unittest.TestCase):
         self.assertIn(L["crowding_label"], ("CROWDED LONG", "LEANING LONG", "BALANCED", "LEANING SHORT", "WASHED OUT"))
         self.assertEqual(L["funding_through"], days[-21])
         self.assertIsNotNone(L["funding_7d_ann_pct"])
+        self.assertEqual(L["funding_estimated_days"], 20)
+        self.assertIsNotNone(c["history"]["funding_ann_pct"][-1])
+
         self.assertIsNotNone(L["oi_yoy_pct"])
         self.assertTrue(L["quadrant_7d"])
         self.assertEqual(len(c["history"]["dates"]), 700)
@@ -62,6 +65,14 @@ class T(unittest.TestCase):
         self.assertEqual(c["korea_premium"]["pct"], 1.0)
         total = sum(v["days"] for v in c["forward_30d_by_crowding"].values())
         self.assertGreater(total, 400)
+
+    def test_estimate_funding(self):
+        e = B.estimate_funding({"2026-11-30": 0.0003, "2026-12-01": 0.0003, "2026-12-02": -0.0001, "2026-12-03": 0.002, "2026-12-04": None}, "2026-11-30")
+        self.assertEqual(sorted(e), ["2026-12-01", "2026-12-02", "2026-12-03"])
+        self.assertAlmostEqual(e["2026-12-01"], 0.0001)  # inside the clamp: the 0.01% interest rate
+        self.assertAlmostEqual(e["2026-12-02"], 0.0001)
+        self.assertAlmostEqual(e["2026-12-03"], 0.0015)  # premium beyond the clamp passes through less 0.05%
+        self.assertEqual(B.estimate_funding({"2026-12-01": 0.1}, None), {})
 
     def test_point_in_time(self):
         # a score on day i must not change when later days are added

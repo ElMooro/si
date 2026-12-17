@@ -1,4 +1,4 @@
-/* jh-crypto-positioning.js 1.0.0 — crypto-positioning.html. Reads data/crypto-positioning.json (justhodl-crypto-positioning)
+/* jh-crypto-positioning.js 1.0.1 — crypto-positioning.html. Reads data/crypto-positioning.json (justhodl-crypto-positioning)
    and data/crypto-positioning/<COIN>.json. Bitcoin first everywhere. Year-over-year view on every history chart. */
 (function () {
   'use strict';
@@ -51,7 +51,7 @@
         '<b>' + num(s, 0) + '</b><em style="color:' + labelColor(L.crowding_label) + '">' + esc(L.crowding_label || 'not enough history') + '</em>' +
         '<div class="cx-g">' + (s == null ? '' : '<i style="left:calc(' + Math.max(0, Math.min(100, s)) + '% - 1px)"></i>') + '</div>' +
         '<div>Open interest ' + usd(L.oi_usd) + ' · ' + num(L.oi_to_mcap_pct, 2) + '% of value</div>' +
-        '<div>Funding ' + sgn(L.funding_7d_ann_pct, 1, '% a year') + ' · ' + esc(L.quadrant_7d || '') + '</div>' +
+        '<div>Funding ' + sgn(L.funding_7d_ann_pct, 1, '% a year') + (L.funding_estimated_days ? ' (est.)' : '') + ' · ' + esc(L.quadrant_7d || '') + '</div>' +
         (c.korea_premium ? '<div>Korea premium ' + sgn(c.korea_premium.pct, 2, '%') + (c.coinbase_premium ? ' · Coinbase ' + sgn(c.coinbase_premium.pct, 3, '%') : '') + '</div>' : '') +
         '</div>';
     }).join('');
@@ -195,6 +195,7 @@
     var d = S.doc;
     $('cx-method').innerHTML = '<ul><li>' + esc(d.method || '') + '</li>' +
       '<li>Futures data: Binance USD-margined perpetuals, public daily archive (open interest, long/short ratios, taker volume from Sep 2020 for Bitcoin, Dec 2021 for the others; funding and premium index monthly files). One exchange, the largest, so levels are Binance\'s share, the history and turns are what count.</li>' +
+      '<li>Funding after the last published monthly file' + (S.doc.coins && S.doc.coins[0] && S.doc.coins[0].latest && S.doc.coins[0].latest.funding_through ? ' (' + esc(S.doc.coins[0].latest.funding_through) + ')' : '') + ' is estimated from the daily futures premium with Binance\'s own formula: premium plus the 0.01% interest rate gap, capped at 0.05% per 8 hours.</li>' +
       '<li>Korea premium: Upbit won price against the Coin Metrics dollar close at the day\'s won rate (' + esc(d.fx_source || 'FMP') + '). Coinbase premium: Coinbase dollar close against Binance\'s USDT close.</li>' +
       '<li>Prices and market value: ' + esc(d.credit || 'Coin Metrics community data, CC BY-NC 4.0') + '.</li>' +
       '<li>Updated ' + esc(d.generated_at || '') + ' · engine justhodl-crypto-positioning ' + esc(d.version || '') + '.</li></ul>';
