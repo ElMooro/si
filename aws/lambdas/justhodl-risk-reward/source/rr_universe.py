@@ -34,12 +34,13 @@ KEY = ["SPY", "QQQ", "IWM", "DIA", "RSP", "TLT", "IEF", "HYG", "LQD", "GLD", "SL
 CAL_KEY = ["SPY", "QQQ", "IWM", "TLT", "GLD", "HYG", "EEM", "BTCUSD"]
 
 # Where the site's pickers publish their picks. Each is read when it exists; rows are matched loosely (see rr_build.
-# pick_rows) so a picker can add fields without breaking the meter. A missing file is skipped quietly.
+# pick_rows) so a picker can add fields without breaking the meter. A missing file is skipped quietly; the first file
+# found for a source is the one used (later keys are fallbacks).
 PICK_SOURCES = [
     {"id": "asset-picker", "name": "Asset picker", "keys": ["data/asset-picker.json", "data/asset-picker/ideas.json",
                                                              "data/asset-picker/picks.json"]},
     {"id": "opportunity-finder", "name": "Opportunity finder",
-     "keys": ["data/opportunity-finder.json", "data/opportunity-finder/ideas.json", "data/opportunity-finder/picks.json"]},
+     "keys": ["data/opportunity-finder/signals.json", "data/opportunity-finder.json"]},
     {"id": "portfolio-builder", "name": "Portfolio builder", "keys": ["data/portfolio-builder.json"]},
     {"id": "sell-strategies", "name": "Sell strategies", "keys": ["data/sell-strategies.json", "data/exit-plans.json"]},
 ]

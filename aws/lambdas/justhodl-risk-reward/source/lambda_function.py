@@ -259,11 +259,16 @@ def read_picks(client):
             if doc is None:
                 continue
             rows = RB.pick_rows(doc, src["id"])
+            hz = doc.get("horizon_days") if isinstance(doc, dict) else None
+            if isinstance(hz, (int, float)) and 1 <= hz <= 1000:
+                for r in rows:
+                    r["h"] = r.get("h") or int(hz)
             found.append({"id": src["id"], "name": src["name"], "key": key, "rows": len(rows),
                           "at": (doc.get("generated_at") or doc.get("as_of")) if isinstance(doc, dict) else None})
             for r in rows:
                 r["s"] = norm(r["s"])
                 by.setdefault(r["s"], []).append(r)
+            break
     return by, found
 
 
