@@ -38,7 +38,12 @@ LOOK = """() => { const A = window.jhAssetPicker; const d = A && A.doc;
     warn: (document.getElementById('ap-stock-warn') || {}).textContent || '',
     regimeNow: ((document.getElementById('ap-regime-now') || {}).textContent || '').slice(0, 200),
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    bg: getComputedStyle(document.body).backgroundColor }; }"""
+    bg: getComputedStyle(document.body).backgroundColor,
+    edge: document.querySelectorAll('.ap-edge li').length,
+    provenCol: [...document.querySelectorAll('#ap-ideas th')].some(t => /Method proven/.test(t.textContent)),
+    heldCol: [...document.querySelectorAll('#ap-assets th')].some(t => /Held now/.test(t.textContent)),
+    assetBlank: rows('ap-assets').filter(r => (r.children[2] || {}).textContent.trim() === '—').length,
+    ideasNote: ((document.getElementById('ap-ideas-note') || {}).textContent || '').slice(0, 400) }; }"""
 
 
 def load(stem):
@@ -72,7 +77,8 @@ def main():
                 html = fetch(BASE + "/asset-picker.html?t=%d" % (time.time() * 1000))
                 go = fetch(BASE + "/jh-chart-bbgo.js?t=%d" % (time.time() * 1000))
                 doc = json.loads(fetch(BASE + "/data/asset-picker.json?t=%d" % (time.time() * 1000)))
-                if 'id="ap"' in html and 'id: "PICK"' in go and (doc.get("ideas") or []):
+                js = fetch(BASE + "/jh-asset-picker.js?t=%d" % (time.time() * 1000))
+                if 'id="ap"' in html and 'id: "PICK"' in go and (doc.get("ideas") or []) and "ideas_rule" in js and doc.get("ideas_rule"):
                     ok = True
                     break
             except Exception:  # noqa: BLE001
@@ -123,6 +129,9 @@ def main():
                 check((x.get("years") or 0) >= 25, "%s: year by year record back to the 1990s (%s rows)" % (label, x.get("years")))
                 check((x.get("strip") or 0) >= 300, "%s: regime strip since 1996 (%s months)" % (label, x.get("strip")))
                 check((x.get("signals") or 0) >= 8 and (x.get("vetoes") or 0) >= 3, "%s: signal and accounting screen records (%s / %s)" % (label, x.get("signals"), x.get("vetoes")))
+                check((x.get("edge") or 0) >= 3 and x.get("provenCol") and x.get("heldCol"), "%s: proven / not proven read (%s lines), Method proven and Held now columns" % (label, x.get("edge")))
+                check((x.get("assetBlank") or 0) * 2 <= (x.get("assets") or 0), "%s: asset estimates filled (%s of %s blank)" % (label, x.get("assetBlank"), x.get("assets")))
+                check("earlier months like today" in (x.get("ideasNote") or ""), "%s: ideas note names the thin-history rule" % label)
                 check((x.get("wide") or 0) <= 0, "%s: nothing off the side (%s px)" % (label, x.get("wide")))
                 check(not errs, "%s: no script error%s" % (label, (": " + "; ".join(errs[:3])) if errs else ""))
                 for sec in SECTIONS:

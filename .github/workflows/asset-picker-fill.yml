@@ -13,6 +13,10 @@ on:
         description: 'true = one daily run that publishes even if a few banks are short'
         required: false
         default: 'false'
+      proof:
+        description: 'true = after the run, check the live page in a real browser (desktop + phone) and keep the report as an artifact'
+        required: false
+        default: 'false'
       deploy_code:
         description: 'true = write the engine code from main first (after its tests pass), for when the deploy queue is hours long'
         required: false
@@ -45,3 +49,18 @@ jobs:
           python3 aws/lambdas/justhodl-asset-picker/tests/sim_run.py
       - name: Fill
         run: python3 scripts/asset_picker_fill.py --max-minutes "${{ github.event.inputs.minutes }}" --publish-partial "${{ github.event.inputs.publish_partial }}" --deploy-code "${{ github.event.inputs.deploy_code }}"
+      - name: Browser proof
+        if: github.event.inputs.proof == 'true'
+        run: |
+          python3 -m pip install -q playwright
+          google-chrome --version || python3 -m playwright install chromium --with-deps
+          python3 aws/ops/STAGED/ops_9403_asset_picker_browser_proof.py || echo "PROOF FAILED"
+          f=aws/ops/reports/latest/ops_9403_asset_picker_browser_proof.md
+          grep -v -E '^[A-Za-z0-9+/=]{200,}$' "$f" || true
+      - name: Keep the proof report
+        if: github.event.inputs.proof == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: asset-picker-proof
+          path: aws/ops/reports/latest/ops_9403_asset_picker_browser_proof.md
+          retention-days: 3
