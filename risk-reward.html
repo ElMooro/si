@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Risk versus Reward Meter · Reward to Risk, Expected Value, Sharpe, Sortino, Calmar, Monte Carlo, Capture vs S&amp;P 500 · JustHodl.AI</title>
+<meta name="description" content="For every pick, holding and market: what you risk against what you could make. Reward to risk from the stop and target, the odds the target comes before the stop (Monte Carlo of real months since 1996), expected value, how far trades went against you first, Sharpe, Sortino and Calmar, and how much of the S&amp;P 500's up and down months each one captures. S&amp;P 500 first.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>⚖</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215b">
+<style>
+  html,body{background:#000!important}
+  .rr-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .rr-in input{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:6px 9px;font-family:var(--mono);font-size:12px;width:110px}
+  .rr-in input#rr-sym{width:140px;text-transform:uppercase}
+  #rr-find{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font-family:var(--mono);font-size:12px;width:200px}
+  .rr-board td,.rr-board th{font-size:11px;padding:4px 6px;white-space:nowrap}
+  .rr-board{min-width:1500px}
+  #rr-boardwrap{max-height:640px;overflow:auto}
+  #rr-one .rr-meter{border-left:3px solid var(--acc)}
+  @media (max-width:700px){.rr-in input{width:92px}.rr-in input#rr-sym{width:110px}#rr-find{width:150px}}
+</style>
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Risk versus reward meter</h1>
+    <p class="subtitle">How much each pick, holding or market risks against how much it could make. The distance to the stop against the distance to the target (many funds want 3 to 1 or better), the odds the target comes before the stop and the expected value from thousands of paths built out of its own real months since 1996, how the same plan did every week since 1996 and how far it went against you first, Sharpe, Sortino and Calmar, and how much of the S&amp;P 500's up and down months it takes. No look-ahead: every test uses only the days before each entry.</p>
+    <nav class="crumbs">
+      <a href="/risk-engine.html">portfolio risk engine</a>
+      <a href="/risk-sizer.html">risk sizer</a>
+      <a href="/portfolio-lab.html">portfolio optimizer</a>
+      <a href="/strategy-backtest.html">strategy backtest</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="rr-status" data-jh-chrome="1">Reading the risk versus reward file…</div>
+  </header>
+
+  <section id="s-calc" data-jh-sec="1">
+    <h2>Any ticker, your own levels <span class="sub">type a symbol, and a target and stop if you have them (a target below the price with the stop above reads as a sell) · horizon in trading days, 63 is about 3 months</span></h2>
+    <div class="rr-in" data-jh-chrome="1">
+      <input id="rr-sym" list="rr-symlist" placeholder="SPY" aria-label="symbol" autocomplete="off">
+      <input id="rr-tg" inputmode="decimal" placeholder="target" aria-label="target price">
+      <input id="rr-st" inputmode="decimal" placeholder="stop" aria-label="stop price">
+      <input id="rr-h" inputmode="numeric" placeholder="days (63)" aria-label="horizon in trading days">
+      <button type="button" class="ps-btn" id="rr-go" aria-pressed="true">Read the meter</button>
+    </div>
+    <datalist id="rr-symlist"></datalist>
+  </section>
+
+  <section id="s-spx" data-jh-sec="2">
+    <h2>S&amp;P 500 today <span class="sub">the yardstick for everything below · standard plan: stop one 3-month volatility move down, target two up</span></h2>
+    <div class="ps-tiles" id="rr-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-picks" data-jh-sec="3">
+    <h2>Picks with their stop and target <span class="sub">from the asset picker, the opportunity finder and the portfolio builder · best reward to risk first</span></h2>
+    <div id="rr-picks" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-board" data-jh-sec="4">
+    <h2>Every market, fund, stock and coin <span class="sub">S&amp;P 500 pinned first · best return for the risk first · click a column to sort, a name to open it</span></h2>
+    <div class="ps-row" data-jh-chrome="1">
+      <span id="rr-kinds">
+        <button type="button" class="ps-btn" data-kind="all" aria-pressed="true">All</button>
+        <button type="button" class="ps-btn" data-kind="sp" aria-pressed="false">S&amp;P 500 members</button>
+        <button type="button" class="ps-btn" data-kind="fund" aria-pressed="false">Funds</button>
+        <button type="button" class="ps-btn" data-kind="stock" aria-pressed="false">Stocks</button>
+        <button type="button" class="ps-btn" data-kind="coin" aria-pressed="false">Coins</button>
+        <button type="button" class="ps-btn" data-kind="picks" aria-pressed="false">Picks</button>
+      </span>
+      <button type="button" class="ps-btn" id="rr-sort-score" aria-pressed="false">Best for the risk first</button>
+      <input id="rr-find" placeholder="find a name or ticker" aria-label="find">
+      <span class="ps-fine" id="rr-count"></span>
+    </div>
+    <div id="rr-boardwrap"><div id="rr-board" data-jh-chrome="1"></div></div>
+    <div class="ps-row"><button type="button" class="ps-btn" id="rr-more" aria-pressed="false" style="display:none">Show all</button></div>
+  </section>
+
+  <section id="s-map" data-jh-sec="5">
+    <h2>Return against risk, last year <span class="sub">up and to the left is more return for less swing · above the dashed line beats the S&amp;P 500's return for its risk</span></h2>
+    <div class="ps-chartwrap" id="rr-scatter" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-one" data-jh-sec="6">
+    <h2>One in full <span class="sub">the meter, every window, every year since 1996, plans tested on its own history, Monte Carlo and every stretch</span></h2>
+    <div id="rr-one" data-jh-chrome="1"></div>
+    <div id="rr-deep" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-cal" data-jh-sec="7">
+    <h2>Does the Monte Carlo range hold up? <span class="sub">checked every quarter since 2001 with only the data known at the time</span></h2>
+    <div id="rr-cal" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="8">
+    <h2>Method and sources</h2>
+    <div id="rr-sources"></div>
+  </section>
+</div>
+<script src="/jh-risk-reward.js?v=20261217a"></script>
+<script>
+  if (window.JHRiskReward) window.JHRiskReward.mount(window);
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

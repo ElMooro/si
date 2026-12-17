@@ -19,6 +19,9 @@ HORIZON_KEYS = ("horizon_days", "horizon", "hold_days", "holding_days", "days", 
 NAME_KEYS = ("name", "n", "title")
 
 
+LR_SCALE = 100000
+
+
 def _num(x):
     if isinstance(x, bool):
         return None
@@ -242,12 +245,16 @@ def build_symbol(sym, rows, spy_rows, rf_points, picks=None, paths=U.MC_PATHS, s
         for h in mc[key]["h"].values():
             h.pop("plans", None)
         mc[key]["plans"] = odds
+    # the daily log returns since 1996 (whole numbers in 1/100,000ths) so the page can run the same Monte Carlo and a
+    # plan test on levels a reader types in, with the same seeded random numbers
+    lr = {"from": dates[M.first_on_or_after(dates, U.SINCE)], "scale": LR_SCALE, "block": B,
+          "v": [int(round(x * LR_SCALE)) for x in hist_logr]}
     me = M.month_ends(dates)
     monthly = [[dates[k], closes[k]] for k in me if dates[k] >= "1995-12-01"]
     detail = {"s": sym, "as_of": dates[-1], "first": dates[M.first_on_or_after(dates, U.SINCE)], "px": px,
               "per_year": A, "block": B, "sigma": {"now": sig_now, "hist": sig_hist, "scale": scale},
               "win": {k: _w(v) for k, v in win.items()}, "prev1y": _w(prev), "years": yrs, "roll": roll,
-              "str": str_, "plans": plans, "picks": pk_out, "mc": mc, "monthly": monthly,
+              "str": str_, "plans": plans, "picks": pk_out, "mc": mc, "monthly": monthly, "lr": lr,
               "ddnow": px / max(closes[M.first_on_or_after(dates, U.SINCE):]) - 1.0}
     return detail, summary_row(sym, detail)
 

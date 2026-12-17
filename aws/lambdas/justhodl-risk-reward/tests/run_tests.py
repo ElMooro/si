@@ -170,6 +170,20 @@ def test_universe():
     check("history starts at the end of 1995", U.SINCE <= "1996-01-02")
 
 
+def test_page_parity_file_matches_the_engine():
+    """tests/fixtures/risk-reward/parity.json is what the page's jh-risk-reward.js is checked against; if the engine's
+    math changes, rerun make_parity.py so the page test follows (and fix the page)."""
+    import json
+    import make_parity
+    if not os.path.exists(make_parity.OUT):
+        check("page parity file present", False)
+        return
+    want = json.load(open(make_parity.OUT))
+    got = json.loads(json.dumps(make_parity.case()))
+    check("page parity: Monte Carlo unchanged", got["mc"] == want["mc"])
+    check("page parity: plan test unchanged", got["plan_test"] == want["plan_test"])
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

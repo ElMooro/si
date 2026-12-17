@@ -523,6 +523,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- risk versus reward meter (Khalid, Dec 17 "build all of them", items 8-13): the menu entry opens the page drawn, S&P 500 pinned first ----
+  { const href = '/risk-reward.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Risk versus reward meter is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var r=[].slice.call(document.querySelectorAll('#rr-board tr[data-s]'));if(r.length<20)return '';var m=document.querySelector('#rr-one .rr-ratio');return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-s'),meter:!!m,ratio:m&&m.textContent,fan:!!document.querySelector('#rr-fan svg')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the risk versus reward meter draws in the app, S&P 500 first, meter and Monte Carlo shown', !!v && v.first === 'SPY' && v.rows >= 100 && v.meter && v.fan, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19j-risk-reward');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- event-driven desk and pairs / baskets scanner (Khalid, Dec 17 "build all of them", items 8 + 9): menu entries open the pages drawn, S&P 500 rows first ----
   for (const [href, host, js, shot, label] of [
     ['/stat-arb.html', 'sa', "(function(){var h=document.getElementById('sa');if(!h||h.getAttribute('data-sa-ready')!=='1')return '';var r=document.querySelector('#sa-board tbody tr');return JSON.stringify({first:r&&r.className,rows:document.querySelectorAll('#sa-all tbody tr').length,cells:document.querySelectorAll('#sa-heat .sa-cell').length,z:document.querySelectorAll('#sa-z path').length})})()", '19i-stat-arb', 'Pairs and baskets scanner'],

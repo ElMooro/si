@@ -66,3 +66,15 @@ def test_schedule_matches_the_manifest():
 def test_sp500_first_and_history_from_1996():
     U = load('rr_universe')
     assert U.BENCH == 'SPY' and U.KEY[0] == 'SPY' and U.SINCE <= '1996-01-02'
+
+
+def test_page_go_and_app_entry():
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    page = open(os.path.join(root, "risk-reward.html")).read()
+    assert "jh-risk-reward.js" in page and "#000" in page
+    go = open(os.path.join(root, "jh-chart-bbgo.js")).read()
+    assert 'id: "RISKR"' in go and "/risk-reward.html" in go
+    reg = open(os.path.join(root, "desktop", "registry.json")).read()
+    assert "page:/risk-reward.html|" in reg
+    js = open(os.path.join(root, "jh-risk-reward.js")).read()
+    assert "fetch(" in js and "anthropic" not in js.lower() and "openai" not in js.lower()
