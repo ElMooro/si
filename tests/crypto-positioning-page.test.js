@@ -13,7 +13,9 @@ const IDS = ['cx-status', 'cx-read', 'cx-tiles', 'cx-now', 'cx-coin', 'cx-metric
 
 function days(n) { const out = []; const t0 = Date.parse('2022-01-01T00:00:00Z'); for (let i = 0; i < n; i++) out.push(new Date(t0 + i * 864e5).toISOString().slice(0, 10)); return out; }
 const D = days(900);
-const hist = (k) => ({ coin: k, dates: D, px: D.map((_, i) => 100 + i), oi_usd: D.map((_, i) => 1e9 + i * 1e6), oi_to_mcap_pct: D.map(() => 2), top_ls_pos: D.map(() => 1.1),
+// Same shape as the engine writes: {coin, history: {dates, ...}, korea_premium: {dates, pct}}
+const hist = (k) => { const f = histFlat(k); const kp = f.korea_premium; delete f.korea_premium; delete f.coin; return { coin: k, credit: 'Coin Metrics', history: f, korea_premium: kp }; };
+const histFlat = (k) => ({ coin: k, dates: D, px: D.map((_, i) => 100 + i), oi_usd: D.map((_, i) => 1e9 + i * 1e6), oi_to_mcap_pct: D.map(() => 2), top_ls_pos: D.map(() => 1.1),
   ls_acct: D.map(() => 1.5), taker_ratio: D.map(() => 1), perp_premium_pct: D.map(() => 0.01), funding_ann_pct: D.map(() => 8), crowding: D.map((_, i) => (i < 180 ? null : i % 100)),
   korea_premium: k === 'BTC' ? { dates: D, pct: D.map(() => 1.2) } : undefined });
 const coin = (k) => ({ coin: k, first_date: D[0], latest: { date: D[899], crowding: 80, crowding_label: 'CROWDED LONG', oi_usd: 2e9, oi_to_mcap_pct: 2, oi_to_mcap_pctile: 90, top_ls_pos: 1.1,

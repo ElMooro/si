@@ -1,4 +1,4 @@
-/* jh-crypto-positioning.js 1.0.1 — crypto-positioning.html. Reads data/crypto-positioning.json (justhodl-crypto-positioning)
+/* jh-crypto-positioning.js 1.0.2 — crypto-positioning.html. Reads data/crypto-positioning.json (justhodl-crypto-positioning)
    and data/crypto-positioning/<COIN>.json. Bitcoin first everywhere. Year-over-year view on every history chart. */
 (function () {
   'use strict';
@@ -175,12 +175,21 @@
     chips('cx-range', RANGES.map(function (r) { return [r[0], r[1]]; }), S.range, function (k) { S.range = k; controls(); draw(); });
     chips('cx-view', [['level', 'Level'], ['yoy', 'Change on a year']], S.view, function (k) { S.view = k; controls(); draw(); });
   }
+  /* The engine writes {history: {dates, px, ...}, korea_premium: {dates, pct}, coinbase_premium: {...}};
+     the chart reads one flat object, so lift the history block up. A flat file still works. */
+  function flat(h) {
+    h = h || {}; var o = {}, k;
+    var inner = h.history && h.history.dates ? h.history : null;
+    if (inner) for (k in inner) if (Object.prototype.hasOwnProperty.call(inner, k)) o[k] = inner[k];
+    for (k in h) if (k !== 'history' && Object.prototype.hasOwnProperty.call(h, k) && !(k in o)) o[k] = h[k];
+    return o;
+  }
   function pick(coin, scroll) {
     S.coin = coin;
     if (!S.hist[coin]) {
       $('cx-chart-note').textContent = 'Loading ' + coin + '…';
       return fetch(BASE + '/data/crypto-positioning/' + encodeURIComponent(coin) + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
-        S.hist[coin] = h || {};
+        S.hist[coin] = flat(h);
         if (!S.hist[coin][S.metric] && S.metric !== 'korea_premium' && S.metric !== 'coinbase_premium') S.metric = 'crowding';
         if ((S.metric === 'korea_premium' || S.metric === 'coinbase_premium') && !S.hist[coin][S.metric]) S.metric = 'crowding';
         controls(); draw(); if (scroll) jump();
@@ -212,6 +221,6 @@
       return pick(want, !!m);
     }).catch(function (e) { $('cx-status').textContent = 'Could not read the positioning document: ' + e.message; });
   }
-  window.JHCryptoPositioning = { state: function () { return S; }, pick: pick, yoy: yoy };
+  window.JHCryptoPositioning = { state: function () { return S; }, pick: pick, yoy: yoy, flat: flat };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
