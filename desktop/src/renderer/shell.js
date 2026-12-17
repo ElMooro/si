@@ -1012,6 +1012,10 @@ function sidebarSoon() {
   const wait = Math.max(0, 700 - (Date.now() - sidebarLast));
   sidebarTimer = setTimeout(() => { sidebarTimer = null; sidebarLast = Date.now(); renderSidebar(); }, wait);
 }
+// One menu part that fails on odd data must not freeze the whole menu on its last drawing: draw the rest and note it.
+function menuPart(fn, name) {
+  try { return fn() || ''; } catch (e) { console.error('menu part ' + name + ' failed', e); window.__jhMenuErr = name + ': ' + (e && e.message); return ''; }
+}
 function renderSidebar() {
   const ix = S.index;
   const el = $('#side-scroll');
@@ -1021,23 +1025,23 @@ function renderSidebar() {
   h += `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   // Khalid, 2026-12-16: "Under chart add icons just like how you have GO and chart but in different colors:
   // one for Heatmaps, one for Watch, one for favorites, one called Desks ..., Pages ... and Engines".
-  h += quickItemsHtml(ix);
+  h += menuPart(() => quickItemsHtml(ix), 'quickItemsHtml');
   // Khalid, 2026-12-14: "Put all the different heatmaps under the chart icon and above the watch icon".
   const heat = ix.sections.find(s => s.id === 'heatmaps');
   if (heat) h += sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items);
-  h += watchSectionHtml();
-  h += alarmsSectionHtml();
-  h += leverageSectionHtml();
-  h += alertsSectionHtml();
-  h += briefSectionHtml();
-  h += boardsSectionHtml();
-  h += sectorsSectionHtml();
-  h += sectorMoneySectionHtml();
-  h += favSectionHtml();
+  h += menuPart(() => watchSectionHtml(), 'watchSectionHtml');
+  h += menuPart(() => alarmsSectionHtml(), 'alarmsSectionHtml');
+  h += menuPart(() => leverageSectionHtml(), 'leverageSectionHtml');
+  h += menuPart(() => alertsSectionHtml(), 'alertsSectionHtml');
+  h += menuPart(() => briefSectionHtml(), 'briefSectionHtml');
+  h += menuPart(() => boardsSectionHtml(), 'boardsSectionHtml');
+  h += menuPart(() => sectorsSectionHtml(), 'sectorsSectionHtml');
+  h += menuPart(() => sectorMoneySectionHtml(), 'sectorMoneySectionHtml');
+  h += menuPart(() => favSectionHtml(), 'favSectionHtml');
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
-  h += upcomingSectionHtml();
-  h += workspacesSectionHtml();
+  h += menuPart(() => upcomingSectionHtml(), 'upcomingSectionHtml');
+  h += menuPart(() => workspacesSectionHtml(), 'workspacesSectionHtml');
   for (const s of ix.sections) if (s !== heat) h += sectionHtml(s.id, s.title, s.icon || 'grid', s.items);
   const c = ix.counts || {};
   h += `<div class="lib">` +
@@ -1046,7 +1050,7 @@ function renderSidebar() {
     `<button class="it" data-lib="engines" title="Every engine">${JHIcon('engine')}<span class="lb">All engines</span><span class="n">${c.engines || ix.engines.length}</span></button>` +
     `</div>`;
   // Same menu as last time: leave the DOM alone, so a click in flight still lands.
-  if (S.qpanel) renderQuickPanel();
+  if (S.qpanel) menuPart(() => { renderQuickPanel(); return ''; }, 'renderQuickPanel');
   if (h === S.sideHtml && el.childElementCount) { markActive(); return; }
   S.sideHtml = h;
   const keep = el.scrollTop;

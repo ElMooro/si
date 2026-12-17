@@ -67,6 +67,11 @@ const pageByUrl = async (re) => until(async () => app.windows().find(p => re.tes
 
 try {
   const shell = await pageByUrl(/shell\.html/);
+  // The menu's own script errors, so a menu that stops redrawing says why in the log (at most 40 lines).
+  let shellErrs = 0;
+  const shellErr = (t) => { if (shellErrs++ < 40) console.log('shell error: ' + String(t).slice(0, 400)); };
+  shell.on('pageerror', (e) => shellErr(e && (e.stack || e.message)));
+  shell.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) shellErr(m.text()); });
   check('app window opened', !!shell);
   // How long the menu's page is kept busy (long tasks over 50 ms), so a stall shows its cause in the log.
   await shell.evaluate(() => {
@@ -883,12 +888,20 @@ try {
     check('the S&P 500 screens load from the live engine with every screen', !!spx5 && spx5.screened >= 150 &&
       ['dump_d1', 'dump_w1', 'dump_m1', 'lows', 'highs', 'ceiling', 'floor', 'big_candles', 'small_candles', 'bb_tight', 'bb_stretched', 'dbl_bottom', 'dbl_top'].every(id => sxIds.includes(id)) &&
       spx5.lists.find(l => l.id === 'dump_m1').rows.length > 0, report.spx);
-    await sideClick(shell.locator('.sbt[data-sxtab="dbl_bottom"]'));
+    // The menu redraws at most every 700 ms and can be busy for a while after a heavy page; wait for the tabs, and say why if they never come.
+    const sxReady = await until(async () => (await shell.locator('#side-scroll .sbt[data-sxtab="dbl_bottom"]').count()) || null, 45000, 1000);
+    if (!sxReady) {
+      const why = await shell.evaluate(() => ({ menuErr: window.__jhMenuErr || '', watch: !!document.querySelector('#side-scroll .sec[data-sec="_watch"]'),
+        mkRows: document.querySelectorAll('#side-scroll .mkh').length, momentum: document.querySelectorAll('#side-scroll [data-mmtab]').length,
+        qpanel: !!document.getElementById('qpanel'), errors: (window.__jhErrs || []).slice(-5) })).catch(e => String(e));
+      check('the S&P 500 screen tabs show in Watch', false, why);
+    }
+    else await sideClick(shell.locator('#side-scroll .sbt[data-sxtab="dbl_bottom"]'));
     await sleep(300);
     const dbN = spx5 ? spx5.lists.find(l => l.id === 'dbl_bottom').rows.length : 0;
     check('a screen tab shows its stocks in Watch', (await shell.locator('.sb.sxw[data-sx]').count()) === dbN, dbN);
     await windowShot('16e-sp500-screens');
-    await sideClick(shell.locator('.sbt[data-sxtab="dump_d1"]'));
+    if (sxReady) await sideClick(shell.locator('#side-scroll .sbt[data-sxtab="dump_d1"]'));
     await sleep(300);
 
     // ---- The bottom bar ticker (Khalid 2026-12-13): every Watch and macro reading, S&P 500 first, scrolling slowly ----

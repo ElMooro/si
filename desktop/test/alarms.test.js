@@ -57,7 +57,7 @@ test('a toast when a block band rises, none when it eases or on the first read',
 
 test('the side bar draws Alarms under Watch, flashing blocks open their part of the alarm page', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'shell.js'), 'utf8').replace(/\r\n/g, '\n');
-  assert.ok(src.indexOf('h += watchSectionHtml();\n  h += alarmsSectionHtml();') > 0);
+  assert.ok(src.indexOf("h += menuPart(() => watchSectionHtml(), 'watchSectionHtml');\n  h += menuPart(() => alarmsSectionHtml(), 'alarmsSectionHtml');") > 0);
   assert.ok(/b\.level \? ' wflash wf' \+ b\.level : ''/.test(src));
   assert.ok(/closest\('\.al\[data-href\]/.test(src));
 });
