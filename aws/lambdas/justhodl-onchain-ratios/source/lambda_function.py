@@ -192,7 +192,10 @@ def interpret(btc: dict, eth: dict) -> str:
     return ". ".join(parts) if parts else "On-chain metrics in normal range."
 
 
-def _cq_join(doc, s3c, bucket):
+CQ_MAX_AGE_DAYS = 10
+
+
+def _cq_join(doc, s3c, bucket, now=None):
     """CryptoQuant fusion (ops 2742): whale ratio, MVRV, SOPR, netflow, MPI join the free-source ratios."""
     # Audit of 2026-11-26: the kept document's status became "EOD" when the CryptoQuant plan moved to end-of-day
     # figures, and this join - which asked for "LIVE" - has added nothing since. Any kept document that carries
@@ -201,6 +204,18 @@ def _cq_join(doc, s3c, bucket):
     try:
         cq = json.loads(s3c.get_object(Bucket=bucket, Key="data/cryptoquant-onchain.json")["Body"].read())
         cm = cq.get("metrics") or {}
+        # CryptoQuant stopped being used on Dec 3, 2026 (his word); the kept document's last figures are from Nov 24.
+        # A document older than CQ_MAX_AGE_DAYS is left out, so stale readings stop feeding the page and composites.
+        try:
+            from datetime import datetime as _dt, timezone as _tz
+            written = _dt.fromisoformat(str(cq.get("generated_at") or "").replace("Z", "+00:00"))
+            age = ((now or _dt.now(_tz.utc)) - written).total_seconds() / 86400.0
+        except Exception:
+            age = None
+        if age is None or age > CQ_MAX_AGE_DAYS:
+            doc["cryptoquant_dropped"] = ("kept CryptoQuant document written %s is %s days old; CryptoQuant is no longer used, "
+                                          "so its figures are left out" % (str(cq.get("generated_at"))[:10], "?" if age is None else int(age)))
+            return doc
         if isinstance(cm, dict) and cm:
             doc["cryptoquant"] = {k: cm.get(k) for k in ("btc_whale_ratio", "btc_mvrv", "btc_sopr", "btc_exchange_netflow", "btc_mpi", "btc_nupl", "btc_puell", "btc_nvt_golden", "btc_realized_price", "btc_ssr")}
             doc["cryptoquant"]["composite_onchain_risk_z"] = cq.get("composite_onchain_risk_z")
