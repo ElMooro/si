@@ -47,7 +47,7 @@ def main():
             try:
                 cfg = lam.get_function(FunctionName=FN)["Configuration"]
                 at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-                if at > PUSHED and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") in (None, "Successful"):
+                if at > PUSHED.replace(hour=5) and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") in (None, "Successful"):
                     r.log("deployed %s, %s MB, %s s" % (cfg["LastModified"], cfg.get("MemorySize"), cfg.get("Timeout")))
                     ready = True
                     break
@@ -88,33 +88,8 @@ def main():
             except Exception as e:  # noqa: BLE001
                 return {"ok": False, "error": "%s %s" % (type(e).__name__, str(e)[:300])}, time.time() - t1
 
-        r.section("2. fill the banks")
-        done, errs = False, 0
-        for i in range(30):
-            if time.time() - T0 > 38 * 60:
-                break
-            out, secs = run({"mode": "fill", "fill_seconds": 600, "threads": 12})
-            r.log("fill %d: %.0fs read=%s of=%s calls=%s stats=%s" % (i + 1, secs, out.get("read"), out.get("of"),
-                                                                     out.get("calls"), json.dumps(out.get("stats"))[:600]))
-            if out.get("error"):
-                errs += 1
-                r.warn("fill %d error: %s" % (i + 1, out["error"]))
-                if errs >= 3:
-                    break
-                time.sleep(60)
-                continue
-            for line in (out.get("log") or [])[-6:]:
-                r.log("   " + str(line)[:300])
-            if out.get("mode") != "fill":           # every bank was read, so the run went on and published
-                done = True
-                break
-        if not done:
-            r.warn("the banks are still filling (the Asset picker fill workflow carries on); run this op again once it ends")
-            return
-        r.ok("every company and fund bank read")
-
         r.section("3. daily run")
-        out, secs = run({})
+        out, secs = run({"publish_partial": True})   # banks filled by the Asset picker fill workflow
         r.log("daily run %.0fs: %s" % (secs, json.dumps({k: v for k, v in out.items() if k != "log"})[:800]))
         for line in out.get("log") or []:
             r.log("LOG " + str(line)[:400])

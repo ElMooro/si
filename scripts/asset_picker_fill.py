@@ -13,6 +13,43 @@ from botocore.config import Config
 FN = "justhodl-asset-picker"
 
 
+def summary():
+    """Print the published document's headline numbers (public document, no keys)."""
+    try:
+        d = json.loads(boto3.client("s3", region_name="us-east-1").get_object(
+            Bucket="justhodl-dashboard-live", Key="data/asset-picker.json")["Body"].read())
+    except Exception as e:  # noqa: BLE001
+        print("summary: %s" % type(e).__name__)
+        return
+    print("DOC", d.get("generated_at"), d.get("as_of"), d.get("month_end"))
+    print("REGIME", json.dumps({k: (d.get("regime") or {}).get(k) for k in ("now", "basis", "detail")})[:600])
+    st = d.get("stocks") or {}
+    for p in ("all", "early", "late"):
+        print("BLEND", p, json.dumps((st.get("blend") or {}).get(p))[:700])
+    print("DECILES", json.dumps({k: [v.get("avg"), v.get("win"), v.get("p10")] for k, v in (st.get("deciles") or {}).items()}))
+    for k, v in (st.get("signals") or {}).items():
+        print("SIGNAL", k, json.dumps({p: {x: (v.get("record") or {}).get(p, {}).get(x) for x in ("months", "hit_rate", "avg_excess_m", "avg_ic")} for p in ("early", "late")}))
+    for k, v in (st.get("vetoes") or {}).items():
+        print("VETO", k, json.dumps({x: v.get(x) for x in ("months", "avg_flagged_minus_rest_12m", "flagged_did_worse", "avg_flagged_per_month")}))
+    cov = st.get("coverage") or {}
+    print("COVERAGE", cov.get("note"), json.dumps(cov.get("share_priced_by_year"))[:900])
+    for x in (st.get("top") or [])[:15]:
+        print("PICK", json.dumps({k: x.get(k) for k in ("sym", "sector", "exp_12m", "p10", "p90", "win", "vol", "ret_risk", "tenth", "flags")}))
+    a = d.get("assets") or {}
+    print("ASSETS", a.get("method"), json.dumps({k: a.get(k) for k in ("record", "late", "early_sharpe")})[:1200])
+    for x in (a.get("board") or [])[:14]:
+        print("ASSET", json.dumps({k: x.get(k) for k in ("sym", "class", "exp_12m", "vol", "score", "win", "p10", "picked_hit", "picked_avg", "picked_worst", "trend_up")}))
+    f = d.get("funds") or {}
+    print("FUNDS", f.get("count"), json.dumps(f.get("record") and {k: f["record"].get(k) for k in ("all", "note", "funds_tested")})[:900])
+    for x in (f.get("rows") or [])[:10]:
+        print("FUND", json.dumps({k: x.get(k) for k in ("sym", "cat", "fee", "aum", "flow_20d", "tracking_vs_leader", "sp500_overlap", "exp_12m", "win", "score")}))
+    r = d.get("rotation") or {}
+    print("ROTATION", json.dumps({k: r.get(k) for k in ("record", "picks_now")})[:900])
+    for x in (d.get("ideas") or [])[:20]:
+        print("IDEA", json.dumps(x)[:300])
+    print("HONESTY", json.dumps(d.get("honesty"))[:1500])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-minutes", type=float, default=320)
@@ -31,6 +68,7 @@ def main():
                                              json.dumps({k: v for k, v in out.items() if k != "log"})[:800]))
         for line in (out.get("log") or [])[:80]:
             print("LOG " + str(line)[:300])
+        summary()
         return 1 if resp.get("FunctionError") or not out.get("ok") else 0
     t0, errs, seen, same = time.time(), 0, None, 0
     for i in range(200):
