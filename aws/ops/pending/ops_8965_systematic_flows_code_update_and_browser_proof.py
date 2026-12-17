@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""ops 8964 - justhodl-systematic-flows 1.1.0 run, then the live page in a real browser (desktop and a phone's width).
+"""ops 8965 - justhodl-systematic-flows 1.1.0 run, then the live page in a real browser (desktop and a phone's width).
 
 Khalid, 2026-12-17: "I like these build all of them" (items 2, 3 and 5 here: CTA trend positioning with trigger levels,
 vol-control and risk-parity exposure with forced selling if volatility jumps, and a systematic flow calendar with dollar
 sizes). 1.1.0: option chains come from the dealer gamma engine's bank or Yahoo when Cboe turns Lambda away (1.0.0 had
 none), pensions are sized from defined-benefit plans only, and index changes show the money tracking the index.
 
-  1. waits for the deploy, runs the engine once without a graded signal (asynchronous invoke, polled in S3), logs the result
+  1. puts the 1.1.0 code in place, runs the engine once without a graded signal (asynchronous invoke, polled in S3), logs the result
   2. desktop: every section drawn, S&P 500 first on the CTA board, buttons redraw, estimates labelled, no script error
   3. a phone's width: nothing off the side; no script error
+
+The engine code is put in place by this op (the deploy queue is about three hours long).
 
 Screenshots go in the report (SHOT blocks). The sign-in held in the browser is made up (no account is touched).
 """
@@ -24,7 +26,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-NAME = "ops_8964_systematic_flows_rerun_and_browser_proof"
+NAME = "ops_8965_systematic_flows_code_update_and_browser_proof"
 BUCKET = "justhodl-dashboard-live"
 FN = "justhodl-systematic-flows"
 DOC = "data/systematic-flows.json"
@@ -75,22 +77,28 @@ def main():
                 fails.append(text)
             return ok
 
-        r.heading("ops 8964 - systematic flows 1.1.0: live run and the page in a real browser")
+        r.heading("ops 8965 - systematic flows 1.1.0: live run and the page in a real browser")
         r.section("1. the engine")
-        ready = False
-        while time.time() - T0 < 100 * 60:
+        # The deploy queue holds 20+ runs ahead of 1.1.0 (about three hours), so this puts the tested 1.1.0 code in place
+        # the way deploy-lambdas packs it (aws/shared modules, then the engine's own source). Code only; settings,
+        # schedule and permissions stay as the deploy left them. The queued push deploy later writes the same code.
+        import _lambda_deploy_helpers as H
+        z = H.build_zip(ROOT / "aws" / "lambdas" / FN / "source")
+        r.log("zip %d bytes" % len(z))
+        for attempt in range(8):
             try:
-                cfg = lam.get_function(FunctionName=FN)["Configuration"]
+                lam.update_function_code(FunctionName=FN, ZipFile=z)
+                break
+            except lam.exceptions.ResourceConflictException:
+                time.sleep(20)
+        at = None
+        for _ in range(60):
+            cfg = lam.get_function(FunctionName=FN)["Configuration"]
+            if cfg.get("LastUpdateStatus") == "Successful" and cfg.get("State") == "Active":
                 at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-                if at > PUSHED and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") in (None, "Successful"):
-                    r.log("deployed %s, %s MB, %s s" % (cfg["LastModified"], cfg.get("MemorySize"), cfg.get("Timeout")))
-                    ready = True
-                    break
-            except lam.exceptions.ResourceNotFoundException:
-                pass
-            time.sleep(30)
-        if not ready:
-            r.fail("not deployed within 100 minutes")
+                break
+            time.sleep(5)
+        if not check(at is not None and at > PUSHED, "1.1.0 code in place (%s, %s MB, %s s)" % (at, cfg.get("MemorySize"), cfg.get("Timeout"))):
             sys.exit(1)
         try:
             sch = boto3.client("scheduler", region_name="us-east-1").get_schedule(Name="justhodl-systematic-flows-daily")
