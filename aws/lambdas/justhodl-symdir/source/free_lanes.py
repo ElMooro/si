@@ -29,6 +29,9 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.2 (ops 10324): route / imfsdmx / dbnomics entries take an optional reviewed unit factor "scale"
+            (1,000 or 1,000,000 ...) so a source in thousands of persons or million barrels a day reads in the
+            units TradingView shows.
             v2.1 (ops 10323): CRYPTOCAP:TOTALES.D and TOTAL3ESBTC from CoinMarketCap totals; one coin's share of the
             market (CRYPTOCAP:USDC.D, DOGE.D, SHIB.D, CRV.D ...) = Coin Metrics market value / CoinMarketCap total;
             TradingView's per-exchange INDEX: breadth codes (ADVN/ADVQ/ADVA, DEC*, UNC*, ADD*, HIG*, LOW*, AVV*, DVC*,
@@ -71,7 +74,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.1"
+VERSION = "free-lanes.v2.2"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -435,6 +438,8 @@ def _alias_entry(tv_id):
         return e
     if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
         return None
+    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001):
+        return None
     if k == "route" and _ROUTE.match(str(e.get("target") or "")):
         return e
     if k == "imfsdmx" and re.match(r"^[A-Z][A-Z0-9_]{1,30}$", str(e.get("flow") or "")) and \
@@ -442,7 +447,7 @@ def _alias_entry(tv_id):
             re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]+){1,8}$", str(e.get("key") or "")):
         return e
     if k == "dbnomics" and re.match(r"^[A-Za-z0-9_\-]{1,40}$", str(e.get("provider") or "")) and \
-            re.match(r"^[A-Za-z0-9_\-.]{1,60}$", str(e.get("dataset") or "")) and \
+            re.match(r"^[A-Za-z0-9_\-.@]{1,60}$", str(e.get("dataset") or "")) and \
             re.match(r"^[A-Za-z0-9_\-.:]{1,160}$", str(e.get("series") or "")) and ".." not in str(e.get("series")):
         return e
     if k == "weo" and re.match(r"^IMF\.RES,WEO_20\d\d_(APR|OCT)_VINTAGE,1\.0\.0$", str(e.get("flow") or "")) and \
@@ -873,7 +878,7 @@ def _alias_fetch(e, s3=None, bucket=None):
                 pts[row["date"]] = c
         return _rows(sorted(pts.items()))
     if k in ("route", "imfsdmx", "dbnomics"):
-        return _rows(_transform(_kind2_points(e), e.get("transform")))
+        return _rows(_transform(_scaled(_kind2_points(e), e.get("scale")), e.get("transform")))
     pts = []
     if k == "boc":
         st, raw = _http("https://www.bankofcanada.ca/valet/observations/%s/json?start_date=2000-01-01" % e["series"], timeout=60)
@@ -952,6 +957,13 @@ def _period(p):
     return p[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", p) else ""
 
 
+def _scaled(pts, scale):
+    """Multiply every value by the entry's reviewed unit factor (thousands of persons -> persons, mb/d -> b/d)."""
+    if not scale or scale == 1:
+        return pts
+    return [(d, v * scale) for d, v in pts]
+
+
 def _kind2_points(e):
     """[(date, value)] oldest first for kinds route / imfsdmx / dbnomics (level, before any transform)."""
     k, pts = e["kind"], {}
@@ -974,7 +986,8 @@ def _kind2_points(e):
                     pts[d] = float(v.group(1))
     elif k == "dbnomics":
         st, raw = _http("https://api.db.nomics.world/v22/series/%s/%s/%s?observations=1&format=json"
-                        % (e["provider"], e["dataset"], urllib.parse.quote(e["series"], safe=".-_:")), timeout=60)
+                        % (e["provider"], urllib.parse.quote(e["dataset"], safe=".-_@"),
+                           urllib.parse.quote(e["series"], safe=".-_:")), timeout=60)
         docs = ((json.loads(raw).get("series") or {}).get("docs") or [])
         if docs:
             for p, v in zip(docs[0].get("period") or [], docs[0].get("value") or []):
@@ -1128,6 +1141,8 @@ def alias_lane(s3, bucket, tv_id):
              "imfsdmx": "IMF %s %s" % (e.get("flow"), e.get("key")),
              "dbnomics": "DBnomics %s/%s/%s" % (e.get("provider"), e.get("dataset"), e.get("series")),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ((str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
+    if e.get("scale") and e.get("scale") != 1:
+        label += ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"])
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
     symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or \

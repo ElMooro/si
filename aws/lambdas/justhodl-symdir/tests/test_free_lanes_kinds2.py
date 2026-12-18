@@ -20,12 +20,19 @@ class Kinds2(unittest.TestCase):
             "BAD:ROUTE2": {"kind": "route", "target": "fred:X/../Y"},
             "BAD:IMF1": {"kind": "imfsdmx", "flow": "MFS_CBS", "ver": "1.0.0", "key": "XXX+YYY.MB.M"},
             "BAD:DBN": {"kind": "dbnomics", "provider": "p", "dataset": "d", "series": "a..b"},
-            "BAD:TR": {"kind": "route", "target": "fred:UNRATE", "transform": "log"}}})
+            "BAD:TR": {"kind": "route", "target": "fred:UNRATE", "transform": "log"},
+            "ECONOMICS:ZZUP": {"kind": "dbnomics", "provider": "OECD", "dataset": "DF_TEST_MEI", "series": "ZZZ.LFUN74TT.ST.Q",
+                               "scale": 1000},
+            "ECONOMICS:EULTUR": {"kind": "dbnomics", "provider": "OECD", "dataset": "DSD_REG_LABOUR@DF_LAB",
+                                 "series": "A.CTRY.EA21._Z.UNE_LT_RATE.Y_GT15._T.PT_LF_SUB"},
+            "BAD:SCALE": {"kind": "dbnomics", "provider": "OECD", "dataset": "D", "series": "S", "scale": 7}}})
 
     def test_validation(self):
         for good in ("ECONOMICS:BGCU", "ECONOMICS:XXM0", "ECONOMICS:YYRSY"):
             self.assertTrue(free_lanes.handles(good), good)
-        for bad in ("BAD:ROUTE1", "BAD:ROUTE2", "BAD:IMF1", "BAD:DBN", "BAD:TR"):
+        self.assertTrue(free_lanes.handles("ECONOMICS:ZZUP"))
+        self.assertTrue(free_lanes.handles("ECONOMICS:EULTUR"))
+        for bad in ("BAD:ROUTE1", "BAD:ROUTE2", "BAD:IMF1", "BAD:DBN", "BAD:TR", "BAD:SCALE"):
             self.assertFalse(free_lanes.handles(bad), bad)
 
     def test_route_reads_proxy_series(self):
@@ -54,6 +61,13 @@ class Kinds2(unittest.TestCase):
         self.assertEqual(len(out["ohlc"]), 11)
         self.assertEqual(out["ohlc"][-1][4], 5.0)
         self.assertIn("% change on a year", out["source"])
+
+    def test_dbnomics_scale_thousands(self):
+        body = {"series": {"docs": [{"period": ["%d-Q%d" % (y, q) for y in (2022, 2023, 2024) for q in range(1, 5)], "value": [130.0 + i for i in range(11)] + [144.0]}]}}
+        with patch.object(free_lanes, "_http", return_value=(200, json.dumps(body).encode())):
+            out = free_lanes.bars(FakeS3(), "b", "ECONOMICS:ZZUP")
+        self.assertEqual(out["ohlc"][-1][4], 144000.0)
+        self.assertIn("x1,000", out["source"])
 
     def test_transform_daily_yoy_tolerates_gaps(self):
         pts = [("2024-12-16", 100.0), ("2025-12-16", 110.0), ("2025-12-17", 99.0)]
