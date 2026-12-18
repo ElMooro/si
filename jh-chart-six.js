@@ -1,4 +1,4 @@
-/* jh-chart-six.js 1.0.0 (2026-12-18) jh-reskin-skip (green / red are meaning, not theme)
+/* jh-chart-six.js 1.1.0 (2026-12-18, calibrated against history) jh-reskin-skip (green / red are meaning, not theme)
    The core six chart indicators: Run, Volatility, Choppiness, Spread, Price vs effort, Trend.
    Pure math (window.JHSix.calc) plus a painter for chart.html's oscillator panes (window.JHSix.draw).
    Every reading is point in time: a bar's value uses only that bar and the bars before it,
@@ -6,30 +6,51 @@
 
    Methods (standard desk methods, picked for being comparable across assets and decades):
    1 Run            distance of the close from its 50-bar base (simple average) in ATR(14) units, plus the % gap.
-                     Bands = the symbol's own 5th / 95th percentile of that distance (stretched).
+                     Bands = the symbol's own 2.5th / 10th / 90th / 97.5th percentiles of that distance.
+                     RALLY IN DOWNTREND = 95th pct+ while below the 200-bar average.
    2 Volatility     Yang-Zhang 20-bar volatility (uses open, high, low, close), annualised with the
-                     symbol's own bars per year; dashed line = its 1-year average; regime by own percentile.
+                     symbol's own bars per year; dashed line = its 1-year average; regime by own percentile;
+                     blue dashed = HAR-style forecast of the next 21 bars' volatility.
    3 Choppiness     Choppiness Index 14 (Dreiss; 61.8 choppy, 38.2 trending) plus noise =
                      100 x (1 - Kaufman efficiency ratio 14), the share of movement that went nowhere.
    4 Spread         candle range high-low (with wicks) and body |close-open| (without wicks), both as % of the
-                     prior close; line = 20-bar average range. NR7 / WR7 = narrowest / widest range of 7 bars.
+                     prior close; line = 20-bar average range; blue dashed = forecast of the next 5 bars' average range.
+                     NR7 / WR7 = narrowest / widest range of 7 bars.
    5 Price vs effort Wyckoff effort vs result: effort = volume / its 20-bar average, result = range / its
                      20-bar average, scaled down when the body is small (long wicks = less net result).
                      Bars = log2(effort / net result): above 0 the market worked harder than it moved.
-                     Flag "big effort, small result" when volume >= 1.5x average and the range is <= 0.75x
-                     average or the body is <= 35% of the range (small candle, big wick). Flags in the lower
-                     half of the 20-bar range read as absorbing (buyers soaking up selling), upper half as churning.
+                     Flag "big effort, small result" when volume >= 1.25x average and the range is <= 0.75x
+                     average or the body is <= 35% of the range (small candle, big wick): absorbing after a 10-bar fall
+                     closing in the bottom fifth of the 20-bar range, at highs after a 10-bar rise closing in the top fifth.
    6 Trend          price against its 20, 50 and 200-bar averages and their slopes: +1 above a rising average,
                      -1 below a falling one, 0 otherwise. Score -3..+3; +2 or more = UP, -2 or less = DOWN, else
                      SIDEWAYS (also SIDEWAYS when Choppiness > 61.8 and the score is not a full 3). Slopes over 10, 20
-                     and 40 bars. A new state needs 5 bars in a row (about 7 changes a year on the S&P 500 since 1996). Strength = ADX 14.
+                     and 40 bars. A new state needs 10 bars in a row (about 5 changes a year on the S&P 500 since 2013). Strength = ADX 14.
    Each pane's hover text gives that state's record on the symbol on screen: what followed over the next 21 bars. */
 (function(){
   "use strict";
-  var VERSION="1.0.2";
+  var VERSION="1.1.0";
   var IDS=["xrun","xvol","xchop","xspr","xpve","xtrend"];
   var NAMES={xrun:"Run",xvol:"Volatility",xchop:"Choppiness",xspr:"Spread",xpve:"Price vs effort",xtrend:"Trend"};
   var FWD=21;
+  /* calibration of Dec 18 2026 (85 assets: S&P 500, Dow, Nasdaq 100, 61 large stocks, 20 funds, bitcoin; daily bars;
+     tuned on 1996-2012, checked on 2013-2026). VOLFC / SPRFC are the fitted forecast weights; CAL holds the tested record. */
+  var VOLFC=[0.2174,0.1234,0.3599,0.13,0.311];
+  var SPRFC=[0.0167,0.0908,0.2947,0.3009,0.2101,0.0692];
+  var CAL={
+    run:["S&P 500, extreme down (lowest 2.5%): higher 21 bars later 77% of the time in both 1996-2012 and 2013-2026, against 61% and 67% for any day; 3.6 and 4.4 points better than an average 21 bars (173 days in all).",
+      "All 85 assets, extreme down: 3.0 points better than an average 21 bars in 1996-2012, 1.1 points in 2013-2026. Stretched down (2.5-10%) carried a smaller lift (0.3 and 0.6 points); the old 10-20% tier carried none and was dropped.",
+      "Stretched or extreme up: no reliable edge either way (extreme up 0.4 points worse than average). Rally in downtrend: 2.4 points worse in 1996-2012 and 6.1 points worse in 2013-2026, higher only 48% and 32% of the time (about 250 cases each)."],
+    vol:["Forecast of next month's volatility, typical miss: S&P 500 36% against 40% using today's 20-bar reading (2013-2026); all assets 31% against 35%; bitcoin 38% against 49%.",
+      "Within 25% of what happened: all assets 56% of the time against 52%; S&P 500 64% against 57% in 1996-2012 and about even (50%) in 2013-2026."],
+    chop:["Choppy and trending readings did not tell what the next month would do: they were right about 48-50% of the time, a coin toss, and choppiness this month did not carry into next month. Use it to describe the tape, not to forecast it."],
+    spread:["After NR7 the next 5 bars averaged 0.93x the usual range and were wider than usual only 33% of the time (45% after any bar): narrow days tend to be followed by more narrow days on daily charts. After WR7: 1.17x, wider 60% of the time.",
+      "Forecast of the next 5 bars' average range, typical miss 2013-2026: all assets 24% against 27% using the 20-bar average; S&P 500 31% against 37%."],
+    pve:["Absorbing flags (all 85 assets): the 10-bar fall before them turned up over the next 10 bars 54% of the time in 1996-2012 and 58% in 2013-2026, against 50% for any fall; 21 bars later 0.8 and 0.6 points better than average (about 4,700-4,800 cases each).",
+      "At-highs flags: the rise before them went on 55% of the time, so they are not a top signal. Mid-range flags carried no edge and were dropped; the volume bar for a flag was lowered from 1.5x to 1.25x average, which kept the edge and doubled the cases."],
+    trend:["S&P 500 2013-2026: after DOWN the next 21 bars averaged +3.6% against +0.8% after UP, but swings were 1.8x as wide (22% against 13% a year) and dips deeper (-3.7% against -2.7%).",
+      "Holding the S&P 500 only while Trend was not DOWN: worst fall -14% against -34% holding throughout, return per unit of risk 0.69 against 0.49 with the old 5-bar rule. Needing 10 bars cut state changes from 7.4 to 4.7 a year."]
+  };
 
   function num(x){ return typeof x==="number" && isFinite(x); }
   function tsec(t){
@@ -112,11 +133,15 @@
   /* ---------- 1 Run ---------- */
   function run(d,o){
     o=o||{}; var base=o.p||50, an=14, L=d.length, c=d.map(function(b){ return b.close; });
-    var ma=sma(c,base), a=atr(d,an), x=new Array(L).fill(null), pct=new Array(L).fill(null);
+    var ma=sma(c,base), m200=sma(c,200), a=atr(d,an), x=new Array(L).fill(null), pct=new Array(L).fill(null);
     for(var i=0;i<L;i++) if(ma[i]!=null && a[i]>0){ x[i]=(c[i]-ma[i])/a[i]; pct[i]=(c[i]/ma[i]-1)*100; }
-    var q=expandingQuantiles(x,[5,95],250), rk=expandingPct(x,250);
-    var state=x.map(function(v,i){ var p=rk[i]; if(!num(v)) return null; if(num(p)){ if(p>=95) return "STRETCHED UP"; if(p>=80) return "EXTENDED UP"; if(p<=5) return "STRETCHED DOWN"; if(p<=20) return "EXTENDED DOWN"; } return "NEAR BASE"; });
-    return {x:x, pct:pct, lo:q[0], hi:q[1], rank:rk, state:state, base:base};
+    /* calibrated Dec 18 2026 on 85 assets since 1996: only the deepest 2.5% of readings carried a real bounce;
+       stretched up below the 200-bar average (a rally inside a downtrend) was the one up reading that tended to fade */
+    var q=expandingQuantiles(x,[2.5,10,90,97.5],250), rk=expandingPct(x,250);
+    var state=x.map(function(v,i){ var p=rk[i]; if(!num(v)) return null; if(num(p)){
+      if(p>=95&&m200[i]!=null&&c[i]<m200[i]) return "RALLY IN DOWNTREND";
+      if(p>=97.5) return "EXTREME UP"; if(p>=90) return "STRETCHED UP"; if(p<=2.5) return "EXTREME DOWN"; if(p<=10) return "STRETCHED DOWN"; } return "NEAR BASE"; });
+    return {x:x, pct:pct, lo:q[0], lo10:q[1], hi10:q[2], hi:q[3], rank:rk, state:state, base:base};
   }
 
   /* ---------- 2 Volatility (Yang-Zhang) ---------- */
@@ -144,9 +169,18 @@
         out[i]=Math.sqrt(v/(cnt-1)*bpy)*100;
       }
     }
+    /* forecast of the next 21 bars' volatility: blend of 5, 63 and 252-bar realised volatility and the 20-bar
+       Yang-Zhang reading, fitted in logs on 85 assets 1996-2012 and checked on 2013-2026 (HAR style) */
+    var r2=new Array(L).fill(null); for(i=1;i<L;i++){ var pc2=d[i-1].close; if(pc2>0&&d[i].close>0){ var lr=Math.log(d[i].close/pc2); r2[i]=lr*lr; } }
+    var m5=sma(r2,5), m63=sma(r2,63), m252=sma(r2,252), fc=new Array(L).fill(null), H=VOLFC;
+    for(i=0;i<L;i++){
+      if(!(out[i]>0) || !(m5[i]>0) || !(m63[i]>0)) continue;
+      var rv5=Math.sqrt(m5[i]*bpy)*100, rv63=Math.sqrt(m63[i]*bpy)*100, rv252=m252[i]>0?Math.sqrt(m252[i]*bpy)*100:rv63;
+      fc[i]=Math.exp(H[0]+H[1]*Math.log(rv5)+H[2]*Math.log(rv63)+H[3]*Math.log(rv252)+H[4]*Math.log(out[i]));
+    }
     var yr=Math.max(20,Math.min(Math.round(bpy),L)), avg=sma(out,yr), rk=expandingPct(out,250);
     var regime=out.map(function(v,i){ var p=rk[i]; if(!num(v)) return null; if(!num(p)) return "—"; if(p>=95) return "EXTREME"; if(p>=80) return "HIGH"; if(p<20) return "CALM"; return "NORMAL"; });
-    return {v:out, avg:avg, rank:rk, regime:regime, bpy:bpy, method:hasOpen?"Yang-Zhang":"close to close"};
+    return {v:out, avg:avg, fc:fc, rank:rk, regime:regime, bpy:bpy, method:hasOpen?"Yang-Zhang":"close to close"};
   }
 
   /* ---------- 3 Choppiness ---------- */
@@ -173,13 +207,18 @@
       tag[i]=mn?"NR7":mx?"WR7":null;
     }
     var rk=expandingPct(rng,250);
-    return {range:rng, body:body, avg:avg, tag:tag, rank:rk};
+    /* forecast of the average range of the next 5 bars: ranges cluster, so it leans on the last week and month
+       (fitted in logs on 85 assets 1996-2012, checked on 2013-2026) */
+    var lr2=rng.map(function(v){ return v==null?null:Math.max(v,1e-4); }), a5=sma(lr2,5), a20=sma(lr2,20), a60=sma(lr2,60), a250=sma(lr2,250), fc=new Array(L).fill(null), S=SPRFC;
+    for(i=0;i<L;i++){ if(lr2[i]==null||a5[i]==null||a20[i]==null||a60[i]==null) continue; var lng=a250[i]!=null?a250[i]:a60[i];
+      fc[i]=Math.exp(S[0]+S[1]*Math.log(lr2[i])+S[2]*Math.log(a5[i])+S[3]*Math.log(a20[i])+S[4]*Math.log(a60[i])+S[5]*Math.log(lng)); }
+    return {range:rng, body:body, avg:avg, fc:fc, tag:tag, rank:rk};
   }
 
   /* ---------- 5 Price vs effort ---------- */
   function hasVolume(d){ var k=0; for(var i=Math.max(0,d.length-60);i<d.length;i++) if(num(d[i].volume)&&d[i].volume>0) k++; return k>=40; }
   function pve(d,o){
-    o=o||{}; var n=o.p||20, L=d.length, effMin=o.effort||1.5, i;
+    o=o||{}; var n=o.p||20, L=d.length, effMin=o.effort||1.25, i;
     if(!hasVolume(d)) return {none:true};
     var v=d.map(function(b){ return num(b.volume)&&b.volume>0?b.volume:null; }), rg=d.map(function(b){ return b.high-b.low; });
     var vAvg=smaPrior(v,n), rAvg=smaPrior(rg,n), eff=new Array(L).fill(null), res=new Array(L).fill(null), div=new Array(L).fill(null), flag=new Array(L).fill(null);
@@ -191,10 +230,14 @@
       var net=res[i]*(0.25+0.75*bodyShare);
       div[i]=Math.log(Math.max(eff[i],0.05)/Math.max(net,0.05))/Math.LN2;
       var narrow=res[i]<=0.75, wicky=num(d[i].open)&&bodyShare<=0.35&&Math.abs(d[i].close-d[i].open)/rAvg[i]<=0.5;
-      if(eff[i]>=effMin && (narrow||wicky)){
+      /* calibrated Dec 18 2026: the flag only carried an edge after a 10-bar fall with the close in the bottom fifth of the
+         20-bar range (selling soaked up: the fall reversed more often than usual). At the top after a rise the same bar
+         did not mark a top: the rise went on slightly more often than usual, so it is shown as "at highs", not as a sell. */
+      if(eff[i]>=effMin && (narrow||wicky) && i>=10 && d[i-10].close>0){
         var hi=-Infinity, lo=Infinity; for(var k=i-n+1;k<=i;k++){ if(d[k].high>hi) hi=d[k].high; if(d[k].low<lo) lo=d[k].low; }
-        var where=hi>lo?(d[i].close-lo)/(hi-lo):0.5;
-        flag[i]={kind:where<=0.4?"absorbing":where>=0.6?"churning":"mid-range", why:narrow?"narrow range":"small body, big wick", eff:eff[i], res:res[i]};
+        var where=hi>lo?(d[i].close-lo)/(hi-lo):0.5, p10=d[i].close/d[i-10].close-1;
+        var kind=p10<0&&where<=0.2?"absorbing":p10>0&&where>=0.8?"at highs":null;
+        if(kind) flag[i]={kind:kind, why:narrow?"narrow range":"small body, big wick", eff:eff[i], res:res[i]};
       }
     }
     return {effort:eff, result:res, div:div, flag:flag};
@@ -214,7 +257,7 @@
       if(r!=="SIDEWAYS" && ch[i]!=null && ch[i]>61.8 && Math.abs(t)<3) r="SIDEWAYS";
       raw[i]=r;
     }
-    var cur=null, start=null, cand=null, cnt=0, hold=o.hold||5;
+    var cur=null, start=null, cand=null, cnt=0, hold=o.hold||10;
     for(i=0;i<L;i++){
       if(raw[i]==null){ continue; }
       if(cur==null){ cur=raw[i]; start=i; }
@@ -247,19 +290,23 @@
   function last(a){ for(var i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1; }
   function marks(s,list){ if(s&&s.setMarkers&&list.length){ list.sort(function(a,b){ return tsec(a.time)-tsec(b.time); }); try{ s.setMarkers(list.slice(-80)); }catch(e){} } }
 
+  function calTxt(lines){ return "\nTested on history (85 assets: S&P 500, Dow, Nasdaq 100, 61 large stocks, 20 funds, bitcoin; tuned on 1996-2012, checked on 2013-2026):\n"+lines.join("\n"); }
   function drawRun(ctx){
     var d=ctx.d, r=run(d,ctx.o), i=last(r.x);
     var data=pts(d,r.x,function(k,v){ var rising=k>0&&num(r.x[k-1])&&v>=r.x[k-1]; return {time:d[k].time,value:v,color:v>=0?(rising?GREEN:GREEN2):(rising?RED2:RED)}; });
-    hist(ctx,data,GREEN,"Run");
-    line(ctx,pts(d,r.hi),"rgba(239,83,80,.7)",{dash:2,title:"95th",last:false,cross:false});
-    line(ctx,pts(d,r.lo),"rgba(38,166,154,.7)",{dash:2,title:"5th",last:false,cross:false});
+    var hs=hist(ctx,data,GREEN,"Run");
+    line(ctx,pts(d,r.hi),"rgba(239,83,80,.75)",{dash:2,title:"97.5th",last:false,cross:false});
+    line(ctx,pts(d,r.hi10),"rgba(239,83,80,.35)",{dash:3,title:"90th",last:false,cross:false});
+    line(ctx,pts(d,r.lo10),"rgba(38,166,154,.35)",{dash:3,title:"10th",last:false,cross:false});
+    line(ctx,pts(d,r.lo),"rgba(38,166,154,.75)",{dash:2,title:"2.5th",last:false,cross:false});
+    var mk=[]; for(var k=Math.max(1,d.length-400);k<d.length;k++){ var s=r.state[k]; if(s!==r.state[k-1]&&(s==="EXTREME DOWN"||s==="RALLY IN DOWNTREND")) mk.push({time:d[k].time,position:s==="EXTREME DOWN"?"belowBar":"aboveBar",color:s==="EXTREME DOWN"?"#26c6da":"#ff6d00",shape:s==="EXTREME DOWN"?"arrowUp":"arrowDown",text:s==="EXTREME DOWN"?"deep":"fade?"}); }
+    marks(hs,mk);
     if(i<0){ readout(ctx,"needs "+r.base+" bars"); return data; }
-    var hi=r.hi, lo=r.lo;
-    var recUp=fwdRecord(d,function(k){ return num(hi[k])&&num(r.x[k])&&r.x[k]>=hi[k]; });
-    var recDn=fwdRecord(d,function(k){ return num(lo[k])&&num(r.x[k])&&r.x[k]<=lo[k]; });
+    var st=function(name){ return fwdRecord(d,function(k){ return r.state[k]===name; }); };
     readout(ctx, sgn(r.x[i],1)+" ATR · "+sgn(r.pct[i],1)+"% vs "+r.base+"-bar base · "+pctTxt(r.rank[i])+" · "+r.state[i],
-      "Run: how far the close sits from its "+r.base+"-bar average, in ATR(14) units, ranked against this symbol's own record up to each bar.\n"+
-      recTxt("Stretched up (95th pct or higher)",recUp)+"\n"+recTxt("Stretched down (5th pct or lower)",recDn));
+      "Run: how far the close sits from its "+r.base+"-bar average, in ATR(14) units, ranked against this symbol's own record up to each bar. EXTREME = lowest / highest 2.5% of its record, STRETCHED = lowest / highest 10%. RALLY IN DOWNTREND = 95th pct or higher while still below the 200-bar average.\n"+
+      "On this symbol: "+recTxt("Extreme down",st("EXTREME DOWN"))+"\n"+recTxt("Stretched down",st("STRETCHED DOWN"))+"\n"+recTxt("Rally in downtrend",st("RALLY IN DOWNTREND"))+"\n"+recTxt("Extreme up",st("EXTREME UP"))+
+      calTxt(CAL.run));
     return data;
   }
   function drawVol(ctx){
@@ -267,11 +314,13 @@
     var data=pts(d,r.v);
     line(ctx,data,ctx.o.c||AMBER,{w:2,title:"Vol"});
     line(ctx,pts(d,r.avg),"rgba(150,154,166,.8)",{dash:2,title:"1y avg",cross:false});
+    line(ctx,pts(d,r.fc),"rgba(41,182,246,.85)",{dash:1,title:"next month",cross:false});
     if(i<0){ readout(ctx,"needs 21 bars"); return data; }
-    var recHi=fwdRecord(d,function(k){ return num(r.rank[k])&&r.rank[k]>=80; }), recLo=fwdRecord(d,function(k){ return num(r.rank[k])&&r.rank[k]<20; });
-    readout(ctx, r.v[i].toFixed(1)+"% a year · 1y avg "+(num(r.avg[i])?r.avg[i].toFixed(1)+"%":"—")+" · "+pctTxt(r.rank[i])+" · "+r.regime[i],
-      "Volatility: "+r.method+" 20-bar volatility, annualised at "+Math.round(r.bpy)+" bars a year; regime by this symbol's own percentile.\n"+
-      recTxt("High or extreme (80th pct+)",recHi)+"\n"+recTxt("Calm (below 20th pct)",recLo));
+    var f=r.fc[i];
+    readout(ctx, r.v[i].toFixed(1)+"% a year · 1y avg "+(num(r.avg[i])?r.avg[i].toFixed(1)+"%":"—")+" · "+pctTxt(r.rank[i])+" · "+r.regime[i]+(num(f)?" · next month ≈ "+f.toFixed(1)+"%":""),
+      "Volatility: "+r.method+" 20-bar volatility, annualised at "+Math.round(r.bpy)+" bars a year; regime by this symbol's own percentile. Blue dashed line = forecast of the next 21 bars' volatility, a blend of the last week, quarter and year of moves and today's reading (volatility drifts back toward its longer average).\n"+
+      "On this symbol: "+recTxt("High or extreme (80th pct+)",fwdRecord(d,function(k){ return num(r.rank[k])&&r.rank[k]>=80; }))+"\n"+recTxt("Calm (below 20th pct)",fwdRecord(d,function(k){ return num(r.rank[k])&&r.rank[k]<20; }))+
+      calTxt(CAL.vol));
     return data;
   }
   function drawChop(ctx){
@@ -285,8 +334,9 @@
     var absMove=function(k,h){ return Math.abs(d[k+h].close/d[k].close-1)*100; };
     var recC=fwdRecord(d,function(k){ return r.state[k]==="CHOPPY"; },FWD,absMove), recT=fwdRecord(d,function(k){ return r.state[k]==="TRENDING"; },FWD,absMove);
     readout(ctx,"CI "+r.ci[i].toFixed(1)+" · noise "+Math.round(r.noise[i])+"% · "+r.state[i]+" "+(i-run0+1)+" bars",
-      "Choppiness Index 14: above 61.8 the price is chopping sideways, below 38.2 it is trending. Noise = share of the last 14 bars' movement that went nowhere (1 - efficiency ratio).\n"+
-      "Size of the next "+FWD+"-bar move (up or down) after choppy readings: "+(recC.n?recC.avg.toFixed(2)+"% over "+recC.n+" bars":"no cases")+"; after trending readings: "+(recT.n?recT.avg.toFixed(2)+"% over "+recT.n+" bars":"no cases")+"; any bar "+(recC.all?recC.allAvg.toFixed(2)+"%":"—")+".");
+      "Choppiness Index 14: above 61.8 the price has been chopping sideways, below 38.2 it has been trending. Noise = share of the last 14 bars' movement that went nowhere (1 - efficiency ratio). It describes the recent past; it is not a forecast.\n"+
+      "On this symbol, size of the next "+FWD+"-bar move (up or down) after choppy readings: "+(recC.n?recC.avg.toFixed(2)+"% over "+recC.n+" bars":"no cases")+"; after trending readings: "+(recT.n?recT.avg.toFixed(2)+"% over "+recT.n+" bars":"no cases")+"; any bar "+(recC.all?recC.allAvg.toFixed(2)+"%":"—")+"."+
+      calTxt(CAL.chop));
     return data;
   }
   function drawSpread(ctx){
@@ -296,36 +346,42 @@
     var bd=pts(d,r.body,function(k,v){ return {time:d[k].time,value:v,color:d[k].close>=d[k].open?GREEN:RED}; });
     var bs=hist(ctx,bd,GREEN,"Body");
     line(ctx,pts(d,r.avg),"rgba(240,180,41,.9)",{title:"20 avg",cross:false});
+    line(ctx,pts(d,r.fc),"rgba(41,182,246,.85)",{dash:1,title:"next 5",cross:false});
     var mk=[]; for(var k=Math.max(0,d.length-160);k<d.length;k++){ if(r.tag[k]) mk.push({time:d[k].time,position:"aboveBar",color:r.tag[k]==="NR7"?"#26c6da":"#ff6d00",shape:"circle",text:r.tag[k]}); }
     marks(bs,mk);
     if(i<0){ readout(ctx,"needs bars"); return rd; }
-    var share=r.range[i]>0?100*(1-r.body[i]/r.range[i]):0, x=num(r.avg[i])&&r.avg[i]>0?r.range[i]/r.avg[i]:null;
-    var expand=function(k,h){ var s=0,cnt=0; for(var j=k+1;j<=Math.min(d.length-1,k+10);j++){ if(r.range[j]!=null){ s+=r.range[j]; cnt++; } } return cnt&&r.range[k]>0?s/cnt/r.range[k]:null; };
-    var recNR=fwdRecord(d,function(k){ return r.tag[k]==="NR7"; },10,expand);
-    readout(ctx,"range "+r.range[i].toFixed(2)+"%"+(x!=null?" ("+x.toFixed(1)+"x avg)":"")+" · body "+r.body[i].toFixed(2)+"% · wicks "+Math.round(share)+"%"+(r.tag[i]?" · "+r.tag[i]:"")+(x!=null?(x>=1.5?" · WIDE":x<=0.6?" · NARROW":""):""),
-      "Spread: full candle range high to low (with wicks, blue) and body open to close (without wicks, green up / red down), both as % of the prior close; amber = 20-bar average range. NR7 / WR7 = narrowest / widest range of the last 7 bars.\n"+
-      (recNR.n?"After an NR7 bar the next 10 bars averaged "+recNR.avg.toFixed(2)+"x its range ("+recNR.n+" cases) — narrow bars tend to come before wider ones.":"No NR7 cases yet."));
+    var share=r.range[i]>0?100*(1-r.body[i]/r.range[i]):0, x=num(r.avg[i])&&r.avg[i]>0?r.range[i]/r.avg[i]:null, f=r.fc[i];
+    /* next 5 bars' average range against the 20-bar average range at the time */
+    var vsAvg=function(k,h){ if(!(r.avg[k]>0)) return null; var s=0,cnt=0; for(var j=k+1;j<=Math.min(d.length-1,k+5);j++){ if(r.range[j]!=null){ s+=r.range[j]; cnt++; } } return cnt?s/cnt/r.avg[k]:null; };
+    var recNR=fwdRecord(d,function(k){ return r.tag[k]==="NR7"; },5,vsAvg), recWR=fwdRecord(d,function(k){ return r.tag[k]==="WR7"; },5,vsAvg);
+    var rt=function(lab,q){ return q.n?lab+" ("+q.n+" cases): next 5 bars averaged "+q.avg.toFixed(2)+"x the usual range, against "+q.allAvg.toFixed(2)+"x after any bar.":lab+": no cases yet."; };
+    readout(ctx,"range "+r.range[i].toFixed(2)+"%"+(x!=null?" ("+x.toFixed(1)+"x avg)":"")+" · body "+r.body[i].toFixed(2)+"% · wicks "+Math.round(share)+"%"+(r.tag[i]?" · "+r.tag[i]:"")+(x!=null?(x>=1.5?" · WIDE":x<=0.6?" · NARROW":""):"")+(num(f)?" · next 5 ≈ "+f.toFixed(2)+"%":""),
+      "Spread: full candle range high to low (with wicks, blue) and body open to close (without wicks, green up / red down), both as % of the prior close; amber = 20-bar average range; blue dashed = forecast of the next 5 bars' average range (wide and narrow days come in clusters). NR7 / WR7 = narrowest / widest range of the last 7 bars.\n"+
+      "On this symbol: "+rt("After NR7",recNR)+"\n"+rt("After WR7",recWR)+
+      calTxt(CAL.spread));
     return rd;
   }
+  var PVC={absorbing:"#26c6da","at highs":"#ff6d00"};
   function drawPve(ctx){
     var d=ctx.d, r=pve(d,ctx.o);
     if(r.none){ readout(ctx,"no volume for this symbol","Price vs effort needs traded volume; this symbol has none on this chart."); flat(ctx,0,GREY,""); return null; }
-    var data=pts(d,r.div,function(k,v){ return {time:d[k].time,value:v,color:r.flag[k]?(r.flag[k].kind==="absorbing"?"#26c6da":r.flag[k].kind==="churning"?"#ff6d00":AMBER):(v>=0?"rgba(240,180,41,.45)":"rgba(38,166,154,.35)")}; });
+    var data=pts(d,r.div,function(k,v){ return {time:d[k].time,value:v,color:r.flag[k]?PVC[r.flag[k].kind]:(v>=0?"rgba(240,180,41,.45)":"rgba(38,166,154,.35)")}; });
     var hs=hist(ctx,data,AMBER,"Effort vs result");
     line(ctx,pts(d,r.effort),"rgba(150,154,166,.7)",{title:"Volume x",cross:false});
     flat(ctx,0,"rgba(150,154,166,.4)","");
     var mk=[], lastF=-1;
-    for(var k=0;k<d.length;k++){ var f=r.flag[k]; if(!f) continue; lastF=k; if(k>=d.length-250) mk.push({time:d[k].time,position:f.kind==="absorbing"?"belowBar":"aboveBar",color:f.kind==="absorbing"?"#26c6da":f.kind==="churning"?"#ff6d00":AMBER,shape:f.kind==="absorbing"?"arrowUp":f.kind==="churning"?"arrowDown":"circle",text:f.kind==="absorbing"?"absorb":f.kind==="churning"?"churn":"effort"}); }
+    for(var k=0;k<d.length;k++){ var f=r.flag[k]; if(!f) continue; lastF=k; if(k>=d.length-250){ var ab=f.kind==="absorbing"; mk.push({time:d[k].time,position:ab?"belowBar":"aboveBar",color:PVC[f.kind],shape:ab?"arrowUp":"circle",text:ab?"absorb":"at highs"}); } }
     marks(hs,mk);
     var i=last(r.div); if(i<0){ readout(ctx,"needs 22 bars"); return data; }
     /* a bar still forming (almost no volume yet) reads like huge result for no effort: read the last full bar instead */
     /* (also the chart's latest coin bars can carry volume in other units than the history: walk back up to 3 bars) */
     var early=0; while(early<3&&i>0&&num(r.effort[i])&&r.effort[i]<0.05&&num(r.div[i-1])){ i--; early++; }
-    var recA=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="absorbing"; }), recC=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="churning"; });
+    var recA=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="absorbing"; }), recH=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="at highs"; });
     var lf=lastF>=0?r.flag[lastF]:null;
     readout(ctx,"effort "+r.effort[i].toFixed(1)+"x · result "+r.result[i].toFixed(1)+"x"+(r.flag[i]?" · BIG EFFORT, SMALL RESULT ("+r.flag[i].kind+")":"")+(lf&&lastF!==i?" · last flag "+niceDay(d[lastF].time)+" "+lf.kind:"")+(early?" · last full bar":""),
-      "Price vs effort (Wyckoff): effort = volume / 20-bar average, result = candle range / 20-bar average. Bars above 0 mean the market worked harder than it moved. Flags mark big effort, small result: volume 1.5x+ with a narrow range or a small body and big wick. Low in the 20-bar range = absorbing (selling soaked up), high = churning (buying met supply).\n"+
-      recTxt("Absorbing flags",recA)+"\n"+recTxt("Churning flags",recC));
+      "Price vs effort (Wyckoff): effort = volume / 20-bar average, result = candle range / 20-bar average. Bars above 0 mean the market worked harder than it moved. Flags mark big effort, small result (volume 1.25x+ with a narrow range or a small body and big wick) in the two places where history gave them meaning: absorbing = after a 10-bar fall, closing in the bottom fifth of the 20-bar range (selling soaked up); at highs = after a 10-bar rise, closing in the top fifth (heavy buying met; not a sell signal by itself).\n"+
+      "On this symbol: "+recTxt("Absorbing flags",recA)+"\n"+recTxt("At-highs flags",recH)+
+      calTxt(CAL.pve));
     return data;
   }
   function drawTrend(ctx){
@@ -337,10 +393,16 @@
     marks(hs,mk);
     if(i<0){ readout(ctx,"needs 50 bars"); return data; }
     var st=r.state[i], since=r.since[i], ax=r.adx[i];
+    var sw=function(k,h){ var s=0,n=0; for(var j=k+1;j<=k+h;j++){ var x=Math.log(d[j].close/d[j-1].close); s+=x*x; n++; } return n?Math.sqrt(s/n*barsPerYear(d))*100:null; };
+    var risk=function(name){ return fwdRecord(d,function(k){ return r.state[k]===name; },FWD,sw); };
+    var rk={UP:risk("UP"),DOWN:risk("DOWN"),SIDEWAYS:risk("SIDEWAYS")};
+    var rl=function(name){ var q=rk[name]; return q.n?name+": volatility over the next "+FWD+" bars "+q.avg.toFixed(1)+"% a year ("+q.n+" bars)":name+": no cases"; };
     var recs={UP:fwdRecord(d,function(k){ return r.state[k]==="UP"; }),DOWN:fwdRecord(d,function(k){ return r.state[k]==="DOWN"; }),SIDEWAYS:fwdRecord(d,function(k){ return r.state[k]==="SIDEWAYS"; })};
     readout(ctx,st+" since "+niceDay(d[since].time)+" ("+(i-since+1)+" bars) · score "+sgn(r.score[i],0)+" of 3"+(num(ax)?" · ADX "+Math.round(ax)+(ax>=25?" strong":ax<20?" weak":""):""),
-      "Trend: price against its 20, 50 and 200-bar averages and their slopes. +2 or more = UP, -2 or less = DOWN, else SIDEWAYS (also sideways when Choppiness is above 61.8 and the score is not a full 3). A new state needs 5 bars in a row. ADX 14 = strength.\n"+
-      recTxt("UP",recs.UP)+"\n"+recTxt("DOWN",recs.DOWN)+"\n"+recTxt("SIDEWAYS",recs.SIDEWAYS));
+      "Trend: price against its 20, 50 and 200-bar averages and their slopes. +2 or more = UP, -2 or less = DOWN, else SIDEWAYS (also sideways when Choppiness is above 61.8 and the score is not a full 3). A new state needs 10 bars in a row. ADX 14 = strength. Read it as a risk gauge: DOWN has meant wider swings and deeper dips ahead, not reliably lower prices.\n"+
+      "On this symbol: "+rl("UP")+"; "+rl("DOWN")+"; "+rl("SIDEWAYS")+".\n"+
+      recTxt("UP",recs.UP)+"\n"+recTxt("DOWN",recs.DOWN)+"\n"+recTxt("SIDEWAYS",recs.SIDEWAYS)+
+      calTxt(CAL.trend));
     return data;
   }
   var DRAW={xrun:drawRun,xvol:drawVol,xchop:drawChop,xspr:drawSpread,xpve:drawPve,xtrend:drawTrend};
@@ -361,9 +423,9 @@
     return {
       date:dayStr(d[i].time),
       run:{atr:c.run.x[i], pct:c.run.pct[i], rank:c.run.rank[i], state:c.run.state[i]},
-      vol:{v:c.vol.v[i], avg:c.vol.avg[i], rank:c.vol.rank[i], regime:c.vol.regime[i]},
+      vol:{v:c.vol.v[i], avg:c.vol.avg[i], rank:c.vol.rank[i], regime:c.vol.regime[i], nextMonth:c.vol.fc[i]},
       chop:{ci:c.chop.ci[i], noise:c.chop.noise[i], state:c.chop.state[i]},
-      spread:{range:c.spread.range[i], body:c.spread.body[i], avg:c.spread.avg[i], tag:c.spread.tag[i]},
+      spread:{range:c.spread.range[i], body:c.spread.body[i], avg:c.spread.avg[i], tag:c.spread.tag[i], next5:c.spread.fc[i]},
       pve:pv.none?null:{effort:pv.effort[i], result:pv.result[i], flag:pv.flag[i], lastFlag:lf>=0?{date:dayStr(d[lf].time),kind:pv.flag[lf].kind,why:pv.flag[lf].why}:null},
       trend:{state:c.trend.state[i], since:c.trend.since[i]!=null?dayStr(d[c.trend.since[i]].time):null, score:c.trend.score[i], adx:c.trend.adx[i]}
     };
