@@ -1491,7 +1491,16 @@ function peelHeldByFundsHtml(raw,file){
 // 2026-12-13: peel the FMP lane from justhodl-symdir (r_tvsym asks fmp_lane, quote refreshes FMP ids daily, mode fmp-warm) first.
 // 2026-12-15: peel the series-cache top-up from justhodl-symdir (r_tvsym extends a stale data/series-cache/ copy from the lanes) first.
 // 2026-12-16: peel the titles stamp from justhodl-symdir (mode=titles stamps fred-titles.json when nothing is left to title) first.
+// 2026-12-18: peel the standard names from justhodl-symdir (std-names.json table: bare US10Y/DXY/SPX primary, failing-id fallback, std rows first in /search) first.
+function peelSymdirStdNames(raw,file){
+ const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-std-names/transition.json'),'utf8')).changes[file];
+ if(!t||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' std names: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelSymdirTitlesStamp(raw,file){
+ raw=peelSymdirStdNames(raw,file);
  const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-titles-stamp/transition.json'),'utf8')).changes[file];
  if(!t||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' titles stamp: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}
@@ -1537,7 +1546,7 @@ function peelSearchLibraryCatalog(raw,file){
 // Symdir free lanes (2026-12-15): run_tests.py appends test_free_lanes_* modules to its two lists; peel them back to the reviewed file.
 const SYMDIR_RUN_TESTS='aws/lambdas/justhodl-symdir/tests/run_tests.py',SYMDIR_RUN_TESTS_BEFORE='dd2b82218faad389ee12fb27cb342db8c8600ccdc5ea16e61ef5528517659af1';
 function peelSymdirFreeLanes(raw,file){if(file!==SYMDIR_RUN_TESTS||hash(raw)===SYMDIR_RUN_TESTS_BEFORE)return raw;
- const back=raw.replace(/(test_directory_resident)((?:,test_free_lanes_[a-z_]+)+)/g,'$1');
+ const back=raw.replace(/(test_directory_resident)((?:,test_(?:free_lanes_[a-z_]+|std_names))+)/g,'$1');
  return hash(back)===SYMDIR_RUN_TESTS_BEFORE?back:raw;
 }
 function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByFundsRail(raw,file);raw=peelHeldByFundsHtml(raw,file);raw=peelChartTabsEngine(raw,file);raw=peelChartTabsRail(raw,file);raw=peelChartTabsHtml(raw,file);raw=peelMoneyFlowEngine(raw,file);raw=peelMoneyFlowRail(raw,file);raw=peelMoneyFlowHtml(raw,file);raw=peelCreditBoardEngine(raw,file);raw=peelCreditBoardRail(raw,file);raw=peelCreditBoardHtml(raw,file);raw=peelRiskMapEngine(raw,file);raw=peelRiskMapRail(raw,file);raw=peelRiskMapHtml(raw,file);raw=peelIndicatorControls(raw,file);raw=peelSovDeskEngine(raw,file);raw=peelSovDeskRail(raw,file);raw=peelSovDeskHtml(raw,file);raw=peelRepoDeskEngine(raw,file);raw=peelRepoDeskRail(raw,file);raw=peelRepoDeskHtml(raw,file);raw=peelCryptoRoutes(raw,file);raw=peelTabQuotes(raw,file);raw=peelVolDeskEngine(raw,file);raw=peelVolDeskRail(raw,file);raw=peelSeriesLibrary(raw,file);raw=peelIndexRoutes(raw,file);raw=peelSpxCashWatch(raw,file);raw=peelSpxCashIdentityTest(raw,file);raw=peelMarkDesksHtml(raw,file);raw=peelMarkDesksRail(raw,file);raw=peelFredDesksEngine(raw,file);raw=peelFredDesksRail(raw,file);raw=peelCandleClarity(raw,file);raw=peelScreenFit(raw,file);raw=peelFlowsEngine(raw,file);raw=peelFlowsRail(raw,file);raw=peelFormingBar(raw,file);raw=peelCapitHtml(raw,file);raw=peelCapitRail(raw,file);raw=peelLeadersHtml(raw,file);raw=peelLeadersEngine(raw,file);raw=peelLeadersRail(raw,file);raw=peelWarehouseFirst(raw,file);raw=peelTriggerCap(raw,file);raw=peelUs10yRouteHtml(raw,file);raw=peelUs10yRouteEngine(raw,file);raw=peelUs10yRouteWatch(raw,file);raw=peelUs10yRouteIdentityTest(raw,file);raw=peelUs10yRouteObsTest(raw,file);raw=peelUs10yHtml(raw,file);raw=peelUs10yEngine(raw,file);raw=peelAutohideHtml(raw,file);raw=peelFmpAppend(raw,file);raw=peelPolygonAppend(raw,file);raw=peelCdsHtml(raw,file);raw=peelCdsEngine(raw,file);raw=peelCdsRail(raw,file);raw=peelHeatHtml(raw,file);raw=peelHeatRail(raw,file);raw=peelAucEngine(raw,file);raw=peelAucHtml(raw,file);raw=peelAucRail(raw,file);raw=peelKind(raw,file);raw=peelKindHtml(raw,file);raw=peelCorr(raw,file);raw=peelSos(raw,file);raw=peelEvr(raw,file);raw=peelSymdirFreeLanes(raw,file);const row=transition.changes[file];if(!row)return normalizeLegacyTest(raw,file);const digest=hash(raw);
