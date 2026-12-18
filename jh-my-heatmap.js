@@ -1,4 +1,4 @@
-/* jh-my-heatmap.js 1.2.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
+/* jh-my-heatmap.js 1.3.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
  * edge to edge, price + 1W / 1M / 1Q / 6M / 1Y change, strongest first by the period he picks, S&P 500 always pinned first (his standing rule).
  * Prices: the site's data proxy (/yf-ohlc warehouse first then Yahoo, /ohlc warehouse, /quotes live snapshot). Real data only, nothing made up.
  * The list is saved in this browser (localStorage jh_myheat) and, when signed in, to his account through the nav drawer's /userdata sync
@@ -10,7 +10,14 @@
  * 1.2.0 (his Dec 17 21:55 UTC ask): drag a tile to move it (mouse, or press and hold on a phone) and it stays where he put it (saved to his
  * account as "My order", the S&P 500's spot included); sort by My order, Performance or Money flow (net institutional dollars in the chosen
  * period); Treasury yields as tiles (US1M .. US30Y: FRED constant maturity DGS*, with the CBOE yield indexes ^FVX ^TNX ^TYX when newer),
- * shown as the yield with changes in basis points and money flow from the Treasury funds of the same maturity. */
+ * shown as the yield with changes in basis points and money flow from the Treasury funds of the same maturity.
+ * 1.3.0 (his Dec 17 23:54 UTC ask): any metric in his system can be added. The add box also searches the site's search library (jh-search-lib.js,
+ * ~2.4M series: FRED incl. ICE BofA, the data library, EIA, Cboe, official yields, futures, forex, world indexes) and standard names
+ * (DXY -> DX-Y.NYB, ES1! -> ES=F, EURUSD -> EURUSD=X, HYOAS ...). Series ids (fred:, lib:, eia: ...) read /series (and /fred);
+ * levels (indexes, yields, spreads, economy) show their own unit: rates and spreads in basis points, other percents in points, series that
+ * cross zero as a difference, the rest in %; colours scale to each series' usual move; a period shorter than a series' release step is blank.
+ * DXY, ICE BofA credit, futures and world indexes show money flow from the funds that track them. More groups: dollar, credit, rates,
+ * volatility, futures, world indexes, US economy. */
 (function (root) {
   'use strict';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
@@ -35,7 +42,14 @@
     ['Metals and commodities', ['GLD', 'SLV', 'PPLT', 'CPER', 'GDX', 'USO', 'UNG', 'DBA', 'URA']],
     ['World stock markets', ['EFA', 'EEM', 'VGK', 'EWJ', 'FXI', 'INDA', 'EWZ', 'EWG', 'EWU', 'EWY', 'EWT', 'EWW']],
     ['Bonds', ['SHY', 'IEF', 'TLT', 'TIP', 'AGG', 'LQD', 'HYG', 'EMB']],
-    ['Treasury yields', ['US1M', 'US3M', 'US6M', 'US1Y', 'US2Y', 'US3Y', 'US5Y', 'US7Y', 'US10Y', 'US20Y', 'US30Y']]
+    ['Treasury yields', ['US1M', 'US3M', 'US6M', 'US1Y', 'US2Y', 'US3Y', 'US5Y', 'US7Y', 'US10Y', 'US20Y', 'US30Y']],
+    ['Dollar and currencies', ['DX-Y.NYB', 'fred:DTWEXBGS', 'EURUSD=X', 'JPY=X', 'GBPUSD=X', 'CNY=X', 'AUDUSD=X', 'CAD=X', 'CHF=X', 'MXN=X', 'INR=X', 'KRW=X', 'BRL=X']],
+    ['Credit: ICE BofA yields and spreads', ['fred:BAMLH0A0HYM2SYTW', 'fred:BAMLH0A0HYM2EY', 'fred:BAMLH0A0HYM2', 'fred:BAMLH0A1HYBB', 'fred:BAMLH0A2HYB', 'fred:BAMLH0A3HYC', 'fred:BAMLC0A0CMSYTW', 'fred:BAMLC0A0CMEY', 'fred:BAMLC0A0CM', 'fred:BAMLC0A4CBBB', 'fred:BAMLEMCBPIOAS', 'fred:BAMLHE00EHYIOAS']],
+    ['Rates, curve and inflation', ['fred:SOFR', 'fred:DFF', 'fred:T10Y2Y', 'fred:T10Y3M', 'fred:T10YIE', 'fred:DFII10', 'fred:MORTGAGE30US', 'fred:IORB', 'fred:T5YIE', 'fred:DFII5']],
+    ['Volatility', ['^VIX', '^VIX9D', '^VIX3M', '^VIX6M', '^VVIX', '^MOVE', '^OVX', '^GVZ', '^SKEW', 'lib:deribit/dvol.btc.close']],
+    ['Futures', ['ES=F', 'NQ=F', 'YM=F', 'RTY=F', 'CL=F', 'BZ=F', 'NG=F', 'GC=F', 'SI=F', 'HG=F', 'PL=F', 'ZN=F', 'ZB=F', 'ZC=F', 'ZW=F', 'ZS=F', 'BTC=F']],
+    ['World stock indexes', ['^NDX', '^DJI', '^RUT', '^N225', '^GDAXI', '^FTSE', '^FCHI', '^STOXX50E', '^HSI', '000001.SS', '^KS11', '^BSESN', '^GSPTSE', '^AXJO', '^BVSP']],
+    ['US economy and liquidity', ['fred:UNRATE', 'fred:PAYEMS', 'fred:ICSA', 'fred:CPIAUCSL', 'fred:CPILFESL', 'fred:INDPRO', 'fred:RSAFS', 'fred:HOUST', 'fred:UMCSENT', 'fred:M2SL', 'fred:WALCL', 'fred:RRPONTSYD', 'fred:WTREGEN', 'fred:NFCI', 'fred:STLFSI4']]
   ];
   /* Treasury yields: symbol -> [FRED constant maturity series, name, fund group]; ^FVX ^TNX ^TYX are the CBOE yield indexes for 5Y, 10Y, 30Y */
   var TSY = { US1M: ['DGS1MO', '1-month Treasury bill', 'bills'], US3M: ['DGS3MO', '3-month Treasury bill', 'bills'], US6M: ['DGS6MO', '6-month Treasury bill', 'bills'],
@@ -58,20 +72,69 @@
   var NAMES = { '^GSPC': 'S&P 500', QQQ: 'Nasdaq 100 fund', DIA: 'Dow 30 fund', IWM: 'Russell 2000 fund', BTCUSD: 'Bitcoin', ETHUSD: 'Ethereum', SOLUSD: 'Solana', XRPUSD: 'XRP', BNBUSD: 'BNB', DOGEUSD: 'Dogecoin', ADAUSD: 'Cardano', AVAXUSD: 'Avalanche', LINKUSD: 'Chainlink', LTCUSD: 'Litecoin',
     GLD: 'Gold fund', SLV: 'Silver fund', TLT: '20+ year Treasuries', HYG: 'High yield bonds', EEM: 'Emerging markets', XLK: 'Technology', XLF: 'Financials', XLE: 'Energy', XLV: 'Health care', XLC: 'Communication', XLY: 'Consumer discretionary', XLI: 'Industrials', XLB: 'Materials', XLU: 'Utilities', XLRE: 'Real estate', XLP: 'Consumer staples', SMH: 'Semiconductors' };
 
+  /* 1.3.0: any data series in the system is a pick. Library ids keep their provider prefix and their case (fred:BAMLH0A0HYM2SYTW,
+     lib:dol/ar539.AK.iur, official-yields:ea-aaa-10y-ecb ...); prices come from the data proxy's /series (warehouse) and, for FRED, /fred */
+  [['DX-Y.NYB', 'US Dollar Index (DXY)'], ['^VIX', 'Cboe Volatility Index'], ['^VVIX', 'VIX of VIX'], ['^VIX3M', '3-month VIX'], ['^MOVE', 'ICE BofA MOVE bond volatility'],
+    ['ES=F', 'S&P 500 futures'], ['NQ=F', 'Nasdaq 100 futures'], ['YM=F', 'Dow futures'], ['RTY=F', 'Russell 2000 futures'], ['CL=F', 'WTI crude oil futures'], ['BZ=F', 'Brent crude futures'],
+    ['NG=F', 'Natural gas futures'], ['GC=F', 'Gold futures'], ['SI=F', 'Silver futures'], ['HG=F', 'Copper futures'], ['PL=F', 'Platinum futures'], ['ZN=F', '10-year note futures'], ['ZB=F', '30-year bond futures'],
+    ['^NDX', 'Nasdaq 100'], ['^DJI', 'Dow Jones Industrial Average'], ['^RUT', 'Russell 2000'], ['^N225', 'Nikkei 225'], ['^GDAXI', 'Germany DAX'], ['^FTSE', 'UK FTSE 100'], ['^HSI', 'Hang Seng'],
+    ['fred:BAMLH0A0HYM2SYTW', 'ICE BofA US High Yield Index Semi-Annual Yield to Worst'], ['fred:BAMLH0A0HYM2', 'ICE BofA US High Yield spread (OAS)'], ['fred:BAMLC0A0CM', 'ICE BofA US Corporate spread (OAS)']
+  ].forEach(function (x) { if (!NAMES[x[0]]) NAMES[x[0]] = x[1]; });
+  var SERIES_PREFIX = /^(fred|lib|regionalfed|defillama|ustpar|calc|nyfed|eurostat|ecb|oecd|bis|bisfx|imf|cboeindex|boj|statcan|worldbank|ofr|ofr-fsi|ofr-hfm|ofr-bsrm|ofr-site|bls|census|census-us|bea|treasury|boe|eia|te|te-mirror|te-feed|chicagofed|clevelandfed|atlantafed|cboe|cftc|dbnomics|banxico|snb|bcb|official-yields|tic|kr-ecos|taiwan-moea|peru-copper|cl-datos|hk-data|nasa|occ|dol|finra|eiopa|gleif|gdelt|fed-board|cryptoquant|coinmetrics|fmp|quiver|benzinga|indicator-bus|nyfed-research|sec-edgar|sec-midas|sec-dera|sec-bulk)$/;
+  /* standard names people type (TradingView style) -> the symbol the data has; only names that are not also a listed stock */
+  var ALIAS = { DXY: 'DX-Y.NYB', USDX: 'DX-Y.NYB', '^DXY': 'DX-Y.NYB', VIX: '^VIX', VVIX: '^VVIX', VIX3M: '^VIX3M', NDX: '^NDX', NAS100: '^NDX', DJI: '^DJI', US30: '^DJI', RUT: '^RUT',
+    US2000: '^RUT', SPX500: '^GSPC', N225: '^N225', NI225: '^N225', NIKKEI: '^N225', JP225: '^N225', DE40: '^GDAXI', GER40: '^GDAXI', UKX: '^FTSE', UK100: '^FTSE', FTSE: '^FTSE', HSI: '^HSI', HK50: '^HSI',
+    FR40: '^FCHI', SX5E: '^STOXX50E', EU50: '^STOXX50E', KOSPI: '^KS11', SENSEX: '^BSESN', SHCOMP: '000001.SS', '^SHCOMP': '000001.SS', IBOV: '^BVSP', TSX: '^GSPTSE', XJO: '^AXJO',
+    XAUUSD: 'GC=F', XAGUSD: 'SI=F', USOIL: 'CL=F', UKOIL: 'BZ=F', BRENT: 'BZ=F', NATGAS: 'NG=F', XPTUSD: 'PL=F', ES1: 'ES=F', NQ1: 'NQ=F', YM1: 'YM=F', RTY1: 'RTY=F', CL1: 'CL=F', GC1: 'GC=F', SI1: 'SI=F', HG1: 'HG=F', NG1: 'NG=F', ZN1: 'ZN=F', ZB1: 'ZB=F',
+    EURUSD: 'EURUSD=X', GBPUSD: 'GBPUSD=X', USDJPY: 'JPY=X', AUDUSD: 'AUDUSD=X', NZDUSD: 'NZDUSD=X', USDCAD: 'CAD=X', USDCHF: 'CHF=X', USDCNY: 'CNY=X', USDCNH: 'CNH=X', USDMXN: 'MXN=X', USDINR: 'INR=X', USDKRW: 'KRW=X', USDBRL: 'BRL=X', EURJPY: 'EURJPY=X', USDTRY: 'TRY=X',
+    HYOAS: 'fred:BAMLH0A0HYM2', IGOAS: 'fred:BAMLC0A0CM', HYYTW: 'fred:BAMLH0A0HYM2SYTW', EFFR: 'fred:DFF', T10Y2Y: 'fred:T10Y2Y', T10Y3M: 'fred:T10Y3M', UNRATE: 'fred:UNRATE', WALCL: 'fred:WALCL' };
+  /* short tile labels for well known metrics (the full name is on the second line and in the hover text) */
+  var LABEL = { 'DX-Y.NYB': 'DXY', '^VIX': 'VIX', '^VVIX': 'VVIX', '^VIX3M': 'VIX 3M', '^VIX9D': 'VIX 9D', '^VIX6M': 'VIX 6M', '^OVX': 'OIL VOL', '^GVZ': 'GOLD VOL', '^SKEW': 'SKEW', 'lib:deribit/dvol.btc.close': 'BTC DVOL', '^MOVE': 'MOVE', '^NDX': 'NDX', '^DJI': 'DOW', '^RUT': 'RUT', '^N225': 'NIKKEI', '^GDAXI': 'DAX', '^FTSE': 'FTSE', '^HSI': 'HANG SENG', '^FCHI': 'CAC 40',
+    '^STOXX50E': 'STOXX 50', '^KS11': 'KOSPI', '^BSESN': 'SENSEX', '000001.SS': 'SHANGHAI', '^BVSP': 'BOVESPA', '^GSPTSE': 'TSX', '^AXJO': 'ASX 200', 'ES=F': 'ES', 'NQ=F': 'NQ', 'YM=F': 'YM', 'RTY=F': 'RTY', 'CL=F': 'WTI OIL', 'BZ=F': 'BRENT',
+    'NG=F': 'NAT GAS', 'GC=F': 'GOLD', 'SI=F': 'SILVER', 'HG=F': 'COPPER', 'PL=F': 'PLATINUM', 'ZN=F': '10Y NOTE FUT', 'ZB=F': 'BOND FUT', 'ZC=F': 'CORN', 'ZW=F': 'WHEAT', 'ZS=F': 'SOYBEANS', 'BTC=F': 'BTC CME',
+    'EURUSD=X': 'EURUSD', 'GBPUSD=X': 'GBPUSD', 'JPY=X': 'USDJPY', 'AUDUSD=X': 'AUDUSD', 'CAD=X': 'USDCAD', 'CHF=X': 'USDCHF', 'CNY=X': 'USDCNY', 'MXN=X': 'USDMXN', 'INR=X': 'USDINR', 'KRW=X': 'USDKRW', 'BRL=X': 'USDBRL',
+    'fred:BAMLH0A0HYM2SYTW': 'HY YTW', 'fred:BAMLH0A0HYM2EY': 'HY YIELD', 'fred:BAMLH0A0HYM2': 'HY OAS', 'fred:BAMLH0A1HYBB': 'BB OAS', 'fred:BAMLH0A2HYB': 'B OAS', 'fred:BAMLH0A3HYC': 'CCC OAS', 'fred:BAMLC0A0CM': 'IG OAS',
+    'fred:BAMLC0A4CBBB': 'BBB OAS', 'fred:BAMLC0A0CMEY': 'IG YIELD', 'fred:BAMLC0A0CMSYTW': 'IG YTW', 'fred:BAMLEMCBPIOAS': 'EM CORP OAS', 'fred:BAMLHE00EHYIOAS': 'EURO HY OAS',
+    'fred:SOFR': 'SOFR', 'fred:DFF': 'FED FUNDS', 'fred:T10Y2Y': '10Y-2Y', 'fred:T10Y3M': '10Y-3M', 'fred:T10YIE': '10Y BREAKEVEN', 'fred:DFII10': '10Y REAL', 'fred:MORTGAGE30US': '30Y MORTGAGE', 'fred:DTWEXBGS': 'BROAD $',
+    'fred:UNRATE': 'UNEMPLOYMENT', 'fred:CPIAUCSL': 'CPI', 'fred:CPILFESL': 'CORE CPI', 'fred:PAYEMS': 'PAYROLLS', 'fred:ICSA': 'JOBLESS CLAIMS', 'fred:M2SL': 'M2', 'fred:WALCL': 'FED ASSETS', 'fred:INDPRO': 'INDUSTRIAL PROD',
+    'fred:RSAFS': 'RETAIL SALES', 'fred:HOUST': 'HOUSING STARTS', 'fred:UMCSENT': 'SENTIMENT', 'fred:NFCI': 'NFCI', 'fred:STLFSI4': 'STRESS INDEX', 'fred:RRPONTSYD': 'REVERSE REPO', 'fred:WTREGEN': 'TGA' };
+  /* funds that track a metric, for its money flow (creations minus redemptions of these funds) */
+  var PROXY_FUNDS = [[/^DX-Y\.NYB$/, ['UUP', 'USDU']], [/^fred:BAMLH0A/, ['HYG', 'JNK', 'USHY', 'SPHY', 'SHYG']], [/^fred:BAMLC0A/, ['LQD', 'VCIT', 'IGIB', 'USIG', 'VCSH', 'VCLT']],
+    [/^(GC=F)$/, ['GLD', 'IAU', 'GLDM', 'SGOL']], [/^(SI=F)$/, ['SLV', 'SIVR']], [/^(CL=F)$/, ['USO', 'USL']], [/^(BZ=F)$/, ['BNO']], [/^(NG=F)$/, ['UNG']], [/^(HG=F)$/, ['CPER']], [/^(PL=F)$/, ['PPLT']],
+    [/^(\^NDX|NQ=F)$/, ['QQQ', 'QQQM']], [/^(\^DJI|YM=F)$/, ['DIA']], [/^(\^RUT|RTY=F)$/, ['IWM', 'VTWO']], [/^(ES=F)$/, ['SPY', 'IVV', 'VOO', 'SPYM']],
+    [/^(BTC=F)$/, ['IBIT', 'FBTC', 'GBTC', 'BTC', 'ARKB', 'BITB', 'HODL', 'BRRR', 'EZBC', 'BTCO', 'BTCW']], [/^(ZN=F)$/, ['IEF', 'UTEN']], [/^(ZB=F)$/, ['TLT', 'VGLT', 'SPTL']]];
+
   /* ---------------- pure helpers (tested in tests/my-heatmap.test.js) ---------------- */
-  function cleanSym(s) {
-    s = String(s == null ? '' : s).trim().toUpperCase().replace(/^(X:|C:|I:|CRYPTO:|NASDAQ:|NYSE:|AMEX:|ARCA:|BATS:)/, '').replace(/\s+/g, '');
-    s = s.replace(/[^A-Z0-9.^=\-\/]/g, '');
-    var m = s.match(/^([A-Z0-9]{2,10})[\/\-](USDT?|USD)$/); if (m) s = m[1] + 'USD';
-    s = s.slice(0, 20);
-    return TSY_ALIAS[s] || s;
+  /* a library series id: provider prefix (lower case) + the provider's own code, case kept (FRED codes upper case) */
+  function seriesId(s) {
+    var m = String(s == null ? '' : s).trim().match(/^([A-Za-z][A-Za-z0-9_-]{1,24}):(\S{1,200})$/);
+    if (!m || !SERIES_PREFIX.test(m[1].toLowerCase())) return null;
+    var p = m[1].toLowerCase(), code = p === 'fred' ? m[2].toUpperCase() : m[2];
+    return p + ':' + code;
   }
+  function cleanSym(s) {
+    var sid = seriesId(s);
+    if (sid) { var t = sid.indexOf('fred:') === 0 && TSY_ALIAS[sid.slice(5)]; return t || sid; }
+    s = String(s == null ? '' : s).trim().toUpperCase().replace(/^(X:|C:|I:|CRYPTO:|NASDAQ:|NYSE:|AMEX:|ARCA:|BATS:|TVC:|INDEX:|CBOE:|CME:|CME_MINI:|COMEX:|NYMEX:|CBOT:|ICEUS:|FX:|FX_IDC:|OANDA:|FOREXCOM:|SP:|DJ:|NSE:|BSE:|TSX:|LSE:|XETR:)/, '').replace(/\s+/g, '');
+    s = s.replace(/[^A-Z0-9.^=\-\/!]/g, '');
+    s = s.replace(/^([A-Z0-9]{1,4})1!$/, '$11');
+    var m = s.match(/^([A-Z0-9]{2,10})[\/\-](USDT?|USD)$/); if (m) s = m[1] + 'USD';
+    s = s.replace(/!/g, '').slice(0, 20);
+    return TSY_ALIAS[s] || ALIAS[s] || s;
+  }
+  function isSeries(s) { return /^[a-z][a-z0-9-]*:/.test(String(s && s.s != null ? s.s : s)); }
+  /* a level metric (index, yield, spread, economy, currency) rather than a share price: colours scale to its own usual moves */
+  function isLevel(it) { var s = cleanSym(it && it.s != null ? it.s : it); return isSeries(s) || /^\^/.test(s) || /=[FX]$/.test(s) || /\.NYB$/.test(s) || /^\d{6}\.(SS|SZ)$/.test(s); }
   function isTsy(s) { return !!TSY[cleanSym(s && s.s != null ? s.s : s)]; }
   function isPin(s) { s = cleanSym(s); return s === '^GSPC' || s === 'SPX' || s === '^SPX' || s === 'S&P500'; }
   function isCrypto(it) { var s = cleanSym(it.s); if (/crypto/i.test(it.m || '')) return true; var m = s.match(/^([A-Z0-9]{2,10})USDT?$/); return !!(m && CRYPTO.test(m[1])); }
   function sources(it) {
     var s = cleanSym(it.s), out = [], yf = function (x) { return PROXY + '/yf-ohlc?symbol=' + encodeURIComponent(x) + '&range=2y&interval=1d'; },
       oh = function (x) { return PROXY + '/ohlc?ticker=' + encodeURIComponent(x) + '&span=day&mult=1&days=430'; };
+    if (isSeries(s)) {
+      var sv = PROXY + '/series?id=' + encodeURIComponent(s);
+      return s.indexOf('fred:') === 0 ? [PROXY + '/fred?series=' + encodeURIComponent(s.slice(5)) + '&obs=400', sv] : [sv];
+    }
     if (TSY[s]) { var fr = [PROXY + '/fred?series=' + TSY[s][0] + '&obs=320']; if (TSY_YH[s]) fr.push(yf(TSY_YH[s])); return fr; }
     if (/[\^=]/.test(s) || /-USD$/.test(s)) return [yf(s)];
     if (isCrypto(it)) { var base = s.replace(/USDT?$/, ''); return [oh(base + 'USD'), yf(base + '-USD')]; }
@@ -87,14 +150,16 @@
     t = Number(t); if (!isFinite(t) || t <= 0) return null; if (t < 1e12) t *= 1000;
     return new Date(t).toISOString().slice(0, 10);
   }
-  function toBars(j) {
+  /* level = an index, yield, spread or economic series: zero and below are real values, not gaps */
+  function toBars(j, level) {
     if (!j) return [];
-    var rows = j.bars || j.ohlc || j.results || j.data || (Array.isArray(j) ? j : []), out = [];
+    var rows = j.bars || j.ohlc || j.results || j.obs || j.observations || j.points || j.data || (Array.isArray(j) ? j : []), out = [];
     (Array.isArray(rows) ? rows : []).forEach(function (b) {
       var t, c;
       if (Array.isArray(b)) { t = b[0]; c = b.length >= 5 && b[4] != null ? b[4] : b[1]; }
       else { t = b.time != null ? b.time : (b.t != null ? b.t : b.date); c = b.close != null ? b.close : (b.c != null ? b.c : b.value); }
-      var d = dayOf(t); c = Number(c); if (d && isFinite(c) && c > 0) out.push({ d: d, c: c });
+      if (c === null || c === '' || c === '.') return;
+      var d = dayOf(t); c = Number(c); if (d && isFinite(c) && (c > 0 || (level && c <= 0))) out.push({ d: d, c: c });
     });
     if (!out.length && j.chart && j.chart.result && j.chart.result[0]) {
       var r = j.chart.result[0], q = ((r.indicators || {}).quote || [])[0] || {}, ts = r.timestamp || [];
@@ -145,6 +210,51 @@
       var i = closeOnOrBefore(bars, shift(last.d, p[2], p[3]));
       out.ch[p[0]] = i < 0 ? null : (last.c - bars[i].c) * 100;
       out.pc[p[0]] = i < 0 || !(bars[i].c > 0) ? null : (last.c / bars[i].c - 1) * 100;
+    });
+    return out;
+  }
+  /* how a series' change reads: bp = a rate or spread in percent (change in basis points), bpraw = already in basis points,
+     pts = another percent figure (change in points), abs = can be zero or below (plain difference), pct = % change */
+  function levelUnit(bars, meta) {
+    var u = String((meta && meta.u) || ''), n = String((meta && meta.n) || ''), last = bars[bars.length - 1].c;
+    var min = bars.reduce(function (m, b) { return Math.min(m, b.c); }, Infinity);
+    if (/basis point/i.test(u)) return 'bpraw';
+    var pc = /^\s*(%|percent|pct\b)/i.test(u) || (/\bpercent\b/i.test(u) && !/change|growth/i.test(u));
+    if (pc && Math.abs(last) < 40 && /yield|spread|\boas\b|rate|sofr|funds|treasury|mortgage|breakeven|libor|euribor|estr|\bbill|curve|minus|coupon|discount|policy/i.test(n) && !/unemploy|particip|inflation|percentile|share|ratio|growth|change|utiliz|vacanc|saving|delinq/i.test(n)) return 'bp';
+    if (pc && Math.abs(last) < 1000) return 'pts';
+    if (min <= 0) return 'abs';
+    return 'pct';
+  }
+  var PDAYS = { '1w': 7, '1m': 30.4, '1q': 91.3, '6m': 182.6, '1y': 365.25 };
+  function spacing(bars) {
+    var g = []; for (var i = Math.max(1, bars.length - 60); i < bars.length; i++) g.push((Date.parse(bars[i].d) - Date.parse(bars[i - 1].d)) / 864e5);
+    if (!g.length) return 1; g.sort(function (a, b) { return a - b; }); return Math.max(1, g[g.length >> 1]);
+  }
+  /* colour span per period: about two usual moves of this series over that period (so DXY or a spread is not grey next to a stock) */
+  function spans(bars, unit) {
+    var st = [], sp = spacing(bars), out = {};
+    for (var i = Math.max(1, bars.length - 260); i < bars.length; i++) {
+      var a = bars[i - 1].c, b = bars[i].c;
+      if (unit === 'pct') { if (a > 0 && b > 0) st.push(Math.log(b / a) * 100); } else st.push((b - a) * (unit === 'bp' ? 100 : 1));
+    }
+    var m = st.reduce(function (x, y) { return x + y; }, 0) / (st.length || 1), v = st.reduce(function (x, y) { return x + (y - m) * (y - m); }, 0) / Math.max(1, st.length - 1), sd = Math.sqrt(v);
+    PERIODS.forEach(function (p) { var k = 2 * sd * Math.sqrt(Math.max(1, PDAYS[p[0]] / sp)); out[p[0]] = isFinite(k) && k > 1e-6 ? Math.max(k, unit === 'pct' ? 0.2 : 0) : (unit === 'pct' ? p[4] : 1); });
+    return out;
+  }
+  /* an index, yield, spread or economic series: price = its last value, ch = change in its own unit, sp = colour span,
+     pc = change scaled to the stock colour spans so it sorts beside % moves; a period shorter than the series' step is left blank */
+  function calcLevel(bars, meta, live) {
+    if (!bars || !bars.length) return null;
+    var unit = levelUnit(bars, meta), last = bars[bars.length - 1], price = last.c, asOf = last.d, prev = bars.length > 1 ? bars[bars.length - 2].c : null, step = spacing(bars);
+    if (unit === 'pct' && live && isFinite(live.p) && live.p > 0 && live.d && live.d >= last.d) { price = live.p; if (live.d > last.d) prev = last.c; asOf = live.d; }
+    var diff = function (a, b) { return unit === 'pct' ? (b > 0 ? (a / b - 1) * 100 : null) : (a - b) * (unit === 'bp' ? 100 : 1); };
+    var out = { price: price, asOf: asOf, day: prev != null ? diff(price, prev) : null, ch: {}, pc: {}, u: unit, sp: spans(bars, unit), lv: 1, step: step };
+    if (unit !== 'pct') out.y = 1;
+    PERIODS.forEach(function (p) {
+      var i = closeOnOrBefore(bars, shift(asOf, p[2], p[3]));
+      var v = i < 0 || step > 1.5 * PDAYS[p[0]] ? null : diff(price, bars[i].c);
+      out.ch[p[0]] = v;
+      out.pc[p[0]] = v == null ? null : unit === 'pct' ? v : v / out.sp[p[0]] * p[4];
     });
     return out;
   }
@@ -226,6 +336,8 @@
   }
 
   /* ---------------- net institutional flow ---------------- */
+  /* metrics without their own fund flow (DXY, ICE BofA credit, futures, world indexes) read the funds that track them */
+  function proxyFunds(s) { for (var i = 0; i < PROXY_FUNDS.length; i++) if (PROXY_FUNDS[i][0].test(s)) return PROXY_FUNDS[i][1]; return null; }
   function docName(s) { return cleanSym(s).replace(/\./g, '-'); }
   /* what to read for a pick: {kind, funds:[...]} for funds, the index and coins, {kind:'stock'} for the rest */
   function flowPlan(it) {
@@ -233,7 +345,8 @@
     if (isPin(s)) return { kind: 'index', funds: FLOW_FUNDS['^GSPC'] };
     if (TSY[s]) return { kind: 'tsy', funds: TSY_FUNDS[TSY[s][2]] };
     if (isCrypto(it)) { var c = s.replace(/USDT?$/, ''); return FLOW_FUNDS[c] ? { kind: 'coin', funds: FLOW_FUNDS[c] } : { kind: 'coin', funds: [] }; }
-    if (/[\^=]/.test(s) || /-USD$/.test(s) || /^(fx|forex|currenc|index|futures?)/i.test(it.m || '')) return { kind: 'none' };
+    var px = proxyFunds(s); if (px) return { kind: 'proxy', funds: px };
+    if (isSeries(s) || /\.NYB$/.test(s) || /[\^=]/.test(s) || /-USD$/.test(s) || /^(fx|forex|currenc|index|futures?|series|econ|bond)/i.test(it.m || '')) return { kind: 'none' };
     return { kind: 'fund-or-stock', funds: [s] };
   }
   /* a fund's net creations over each period from justhodl-etf-universe's f/<T>.json: the engine's window when it has one, else the
@@ -294,9 +407,32 @@
     return sg + '$' + (a >= 1e12 ? (a / 1e12).toFixed(1) + 'T' : a >= 1e9 ? (a / 1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e3 ? Math.round(a / 1e3) + 'K' : Math.round(a));
   }
   function starter() { return normState({ list: STARTER, sort: '1m', by: 'perf', ts: 0 }); }
+  /* the short name on a tile */
+  function labelOf(s) {
+    if (LABEL[s]) return LABEL[s];
+    if (isSeries(s)) { var c = s.slice(s.indexOf(':') + 1), k = c.split(/[\/]/).pop(); return (k.length > 16 ? k.slice(0, 15) + '…' : k); }
+    return s;
+  }
   function chartHref(it) { var s = cleanSym(it.s); return '/chart.html#s=' + encodeURIComponent(TSY[s] ? (TSY_CHART[s] || TSY[s][0]) : s) + '&tf=1d'; }
 
-  var API = { version: '1.2.0', PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
+  /* suggestion rows for a standard name typed in the box (DXY, ES1!, EURUSD, HY OAS ...) */
+  function aliasRows(q) {
+    var raw = String(q || '').trim().toUpperCase().replace(/\s+/g, ''), out = [], seen = {};
+    if (!raw) return out;
+    var push = function (k) { var to = ALIAS[k]; if (!to || seen[to]) return; seen[to] = 1; out.push({ s: to, n: NAMES[to] || (LABEL[to] || k), t: 'standard name ' + k, m: isSeries(to) ? 'series' : 'index', U: to.toUpperCase(), N: k, p: 0 }); };
+    var c = cleanSym(q); Object.keys(ALIAS).forEach(function (k) { if (k === raw || ALIAS[k] === c) push(k); });
+    if (raw.length >= 2) Object.keys(ALIAS).forEach(function (k) { if (out.length < 4 && k.indexOf(raw) === 0) push(k); });
+    return out;
+  }
+  var LIB_M = { s: 'stocks', f: 'funds', u: 'futures', x: 'forex', c: 'crypto', i: 'index', b: 'bond', e: 'economy', o: 'options' };
+  /* one row of the site's search library (2.4M series) as a suggestion; datasets (cat d) are not single series */
+  function libRow(r) {
+    if (!r || !r.id || r.cat === 'd') return null;
+    var id = String(r.id), sid = seriesId(id), s = sid || cleanSym(id);
+    if (!s) return null;
+    return { s: s, n: r.name || '', t: [r.src, r.info].filter(Boolean).join(' · '), m: sid ? 'series' : (LIB_M[r.cat] || ''), U: s.toUpperCase(), N: String(r.name || '').toUpperCase(), p: 0, lib: 1 };
+  }
+  var API = { version: '1.3.0', ALIAS: ALIAS, LABEL: LABEL, seriesId: seriesId, isSeries: isSeries, isLevel: isLevel, calcLevel: calcLevel, levelUnit: levelUnit, spans: spans, spacing: spacing, proxyFunds: proxyFunds, labelOf: labelOf, aliasRows: aliasRows, libRow: libRow, PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
     applyOrder: applyOrder, tsySuggest: tsySuggest, chartHref: chartHref, STARTER: STARTER, OLD_STARTER: OLD_STARTER, FLOW_FUNDS: FLOW_FUNDS, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
     toBars: toBars, better: better, shift: shift, calc: calc, order: order, parseList: parseList, normState: normState, starter: starter, trim: trim, swap: swap,
     docName: docName, flowPlan: flowPlan, fundWins: fundWins, sumWins: sumWins, stockWins: stockWins, flowState: flowState, usd: usd };
@@ -310,6 +446,10 @@
   function pct(v) { if (v == null || !isFinite(v)) return '—'; var a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + (a >= 100 ? a.toFixed(0) : a.toFixed(1)) + '%'; }
   function money(v) { if (v == null || !isFinite(v)) return '—'; var a = Math.abs(v); return a >= 1e4 ? Math.round(v).toLocaleString('en-US') : a >= 100 ? v.toFixed(2) : a >= 1 ? v.toFixed(2) : a >= 0.01 ? v.toFixed(4) : v.toPrecision(3); }
   function bp(v) { if (v == null || !isFinite(v)) return '—'; var r = Math.round(v); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + 'bp'; }
+  function pts(v) { if (v == null || !isFinite(v)) return '—'; var a = Math.abs(v); return (v > 0 ? '+' : v < 0 ? '−' : '') + (a >= 100 ? a.toFixed(0) : a >= 10 ? a.toFixed(1) : a.toFixed(2)) + ' pt'; }
+  function num(v) { if (v == null || !isFinite(v)) return '—'; var a = Math.abs(v), t = a >= 1e9 ? (a / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a >= 1e4 ? (a / 1e3).toFixed(1) + 'K' : a >= 100 ? a.toFixed(0) : a >= 1 ? a.toFixed(2) : a.toPrecision(2); return (v > 0 ? '+' : v < 0 ? '−' : '') + t; }
+  function unitFmt(u) { return u === 'bp' || u === 'bpraw' ? bp : u === 'pts' ? pts : u === 'abs' ? num : pct; }
+  function levelVal(d) { var p = d.price, a = Math.abs(p); if (d.u === 'bp' || d.u === 'pts') return p.toFixed(2) + (d.u === 'bp' || a < 100 ? '%' : ''); if (d.u === 'bpraw') return Math.round(p) + 'bp'; return a >= 1e9 ? (p / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (p / 1e6).toFixed(2) + 'M' : money(p); }
   function cls(v) { return v == null || !isFinite(v) ? 'mut' : v > 0 ? 'up' : v < 0 ? 'dn' : ''; }
   function tint(v, span) {
     if (v == null || !isFinite(v)) return 'background:#0b0c0f';
@@ -317,7 +457,7 @@
     return 'background:rgba(' + (v >= 0 ? '22,150,40,' : '200,20,50,') + (0.16 + 0.62 * a).toFixed(2) + ')';
   }
 
-  var S = load(), data = {}, names = {}, live = {}, flows = {}, busy = 0, fbusy = 0, loaded = false, floaded = false, edit = false, INSTR = null, timer = null, swapOf = null;
+  var META = {}, S = load(), data = {}, names = {}, live = {}, flows = {}, busy = 0, fbusy = 0, loaded = false, floaded = false, edit = false, INSTR = null, timer = null, swapOf = null;
   function load() {
     var q = new URLSearchParams(location.search).get('s');
     var st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
@@ -340,8 +480,8 @@
   /* ---- bars ---- */
   var mem = {};
   function readCache() { try { return JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch (e) { return {}; } }
-  function writeCache(sym, bars) {
-    var c = readCache(); c[sym] = { t: Date.now(), b: bars.map(function (x) { return [x.d, x.c]; }) };
+  function writeCache(sym, bars, meta) {
+    var c = readCache(); c[sym] = { t: Date.now(), b: bars.map(function (x) { return [x.d, x.c]; }) }; if (meta) c[sym].m = meta;
     var ks = Object.keys(c); if (ks.length > 450) { ks.sort(function (a, b) { return c[a].t - c[b].t; }); ks.slice(0, ks.length - 450).forEach(function (k) { delete c[k]; }); }
     try { localStorage.setItem(BKEY, JSON.stringify(c)); } catch (e) { try { localStorage.removeItem(BKEY); } catch (e2) { } }
   }
@@ -349,11 +489,13 @@
   function bars(it, force) {
     var sym = cleanSym(it.s);
     if (!force && mem[sym]) return mem[sym];
-    if (!force) { var c = readCache()[sym]; if (c && Date.now() - c.t < BARS_TTL && c.b && c.b.length) { var b0 = c.b.map(function (x) { return { d: x[0], c: x[1] }; }); mem[sym] = Promise.resolve(b0); return mem[sym]; } }
-    var ty = isTsy(sym);
-    mem[sym] = Promise.all(sources(it).map(function (u) { return getJSON(u).then(toBars).then(function (b) { return ty ? fixYield(b) : b; }); })).then(function (all) {
+    if (!force) { var c = readCache()[sym]; if (c && Date.now() - c.t < BARS_TTL && c.b && c.b.length) { var b0 = c.b.map(function (x) { return { d: x[0], c: x[1] }; }); if (c.m) META[sym] = c.m; mem[sym] = Promise.resolve(b0); return mem[sym]; } }
+    var ty = isTsy(sym), lv = isLevel(sym);
+    mem[sym] = Promise.all(sources(it).map(function (u) {
+      return getJSON(u).then(function (j) { if (j && (j.unit || j.name) && !META[sym]) META[sym] = { u: String(j.unit || '').slice(0, 60), n: String(j.name || '').slice(0, 160) }; return toBars(j, lv); }).then(function (b) { return ty ? fixYield(b) : b; });
+    })).then(function (all) {
       var best = all.reduce(better, []);
-      if (best.length) { best = trim(best); writeCache(sym, best); }
+      if (best.length) { best = trim(best); writeCache(sym, best, META[sym]); }
       return best;
     });
     return mem[sym];
@@ -392,7 +534,7 @@
     if (!force) { var c = readFCache()[sym]; if (c && Date.now() - c.t < FLOW_TTL && c.f) { flows[sym] = c.f; return Promise.resolve(c.f); } }
     var done = function (f) { flows[sym] = f; if (f && f.kind !== 'none') writeFCache(sym, f); return f; };
     if (plan.kind === 'none') return Promise.resolve(done({ kind: 'none' }));
-    if (plan.kind === 'index' || plan.kind === 'coin' || plan.kind === 'tsy') {
+    if (plan.kind === 'index' || plan.kind === 'coin' || plan.kind === 'tsy' || plan.kind === 'proxy') {
       if (!plan.funds.length) return Promise.resolve(done({ kind: 'none', why: 'no US fund holds this coin' }));
       return Promise.all(plan.funds.map(fundDoc)).then(function (docs) { var w = sumWins(docs); return done({ kind: plan.kind, w: w, n: w.n, funds: plan.funds }); });
     }
@@ -411,16 +553,17 @@
     return pool(all(), 6, function (it) { return loadFlow(it, force).then(function () { if (++n % 6 === 0) render(); }); })
       .then(function () { fbusy--; floaded = true; render(); }, function () { fbusy--; floaded = true; render(); });
   }
-  var KIND_SRC = { fund: 'fund creations minus redemptions', index: 'the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions', coin: 'its US spot funds, creations minus redemptions', tsy: 'Treasury funds of about this maturity, creations minus redemptions' };
+  var KIND_SRC = { proxy: 'funds that track it, creations minus redemptions', fund: 'fund creations minus redemptions', index: 'the S&P 500 index funds SPY, IVV, VOO and SPYM, creations minus redemptions', coin: 'its US spot funds, creations minus redemptions', tsy: 'Treasury funds of about this maturity, creations minus redemptions' };
   function flowTip(kind, p, w, st, f) {
     var lab = { '1w': '1 week', '1m': '1 month', '1q': '1 quarter', '6m': '6 months', '1y': '1 year' }[p];
     if (!w) return lab + ': no institutional flow data' + (kind === 'none' ? ' for this kind of asset' : ' for this time frame');
-    var src = kind === 'tsy' ? KIND_SRC.tsy + ' (' + (f.funds || []).join(', ') + ')' : kind === 'stock' ? (w.src === '13f' ? '13F managers that filed both quarters, net shares bought or sold in the quarter ended ' + (f.q || 'latest') + ', at today\'s price' : 'ETF creations passed through to the stock (fund flow x its weight)' + (w.part ? ', largest holders only' : '')) : KIND_SRC[kind];
+    var src = kind === 'tsy' || kind === 'proxy' ? KIND_SRC[kind] + ' (' + (f.funds || []).join(', ') + ')' : kind === 'stock' ? (w.src === '13f' ? '13F managers that filed both quarters, net shares bought or sold in the quarter ended ' + (f.q || 'latest') + ', at today\'s price' : 'ETF creations passed through to the stock (fund flow x its weight)' + (w.part ? ', largest holders only' : '')) : KIND_SRC[kind];
     return lab + ': institutions ' + st + ', net ' + usd(w.v) + (w.base ? ' (' + (100 * w.v / w.base).toFixed(2) + '% of what they hold)' : '') + ' · ' + src;
   }
   function dayNY(ms) { try { return new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } catch (e) { return dayOf(ms); } }
   function all() { return [PIN].concat(S.shared || S.list); }
-  function compute(it) { var sym = cleanSym(it.s); return bars(it).then(function (b) { data[sym] = b && b.length ? (isTsy(sym) ? calcYield(b) : calc(b, live[sym])) : { err: 1 }; }); }
+  function calcFor(sym, b) { return isTsy(sym) ? calcYield(b) : isLevel(sym) && !isPin(sym) ? calcLevel(b, META[sym], live[sym]) : calc(b, live[sym]); }
+  function compute(it) { var sym = cleanSym(it.s); return bars(it).then(function (b) { data[sym] = b && b.length ? calcFor(sym, b) : { err: 1 }; }); }
   function refresh(force) {
     if (force) { mem = {}; }
     busy++; status();
@@ -432,7 +575,7 @@
   }
   function relive() {
     if (document.hidden) return;
-    quotes().then(function () { all().forEach(function (it) { var s = cleanSym(it.s); if (live[s] && mem[s]) mem[s].then(function (b) { if (b && b.length) data[s] = calc(b, live[s]); }); }); setTimeout(render, 50); });
+    quotes().then(function () { all().forEach(function (it) { var s = cleanSym(it.s); if (live[s] && mem[s]) mem[s].then(function (b) { if (b && b.length) data[s] = calcFor(s, b); }); }); setTimeout(render, 50); });
   }
 
   /* ---- names (instrument directory) ---- */
@@ -448,7 +591,7 @@
   }
   function nameOf(it) {
     var s = cleanSym(it.s);
-    if (it.n) return it.n; if (NAMES[s]) return NAMES[s];
+    if (it.n) return it.n; if (NAMES[s]) return NAMES[s]; if (META[s] && META[s].n) return META[s].n;
     var r = INSTR && INSTR.by && INSTR.by[s]; return r ? r.n : '';
   }
   function suggest(q) {
@@ -462,7 +605,31 @@
       out.push({ sc: sc, r: r });
     }
     out.sort(function (a, b) { return b.sc - a.sc; });
-    return ts.concat(out.filter(function (x) { return !TSY[x.r.U]; }).slice(0, Math.max(3, 8 - ts.length)).map(function (x) { return x.r; }));
+    return aliasRows(q).concat(ts, out.filter(function (x) { return !TSY[x.r.U]; }).slice(0, Math.max(3, 8 - ts.length)).map(function (x) { return x.r; }));
+  }
+  /* every series in the system: the site's search library (stocks, funds, futures, forex, crypto, indexes, bonds, economy,
+     FRED, ICE BofA, the data library), merged after the quick rows, duplicates dropped */
+  function libSearch(q) {
+    var L = root.JHSearchLib; q = String(q || '').trim();
+    if (!L || !L.search || q.length < 2) return Promise.resolve([]);
+    return Promise.resolve().then(function () { return L.search(q, { limit: 30 }); }).then(function (r) { return ((r && r.rows) || []).map(libRow).filter(Boolean); }, function () { return []; });
+  }
+  var sugSeq = 0;
+  function allSuggest(q, cb) {
+    var my = ++sugSeq, first = suggest(q);
+    cb(first, false);
+    libSearch(q).then(function (lib) {
+      if (my !== sugSeq) return;
+      var seen = {}, out = [];
+      first.concat(lib).forEach(function (r) { var k = cleanSym(r.s); if (!k || seen[k]) return; seen[k] = 1; out.push(r); });
+      cb(out.slice(0, 28), true);
+    });
+  }
+  function sugHtml(rows, attr, q, word) {
+    var raw = cleanSym(q);
+    var html = rows.map(function (r, i) { return '<button type="button" ' + attr + '="' + esc(r.s) + '" data-n="' + esc(r.n) + '" data-m="' + esc(r.m) + '"' + (i === 0 ? ' class="hi"' : '') + '><b>' + esc(LABEL[r.s] && LABEL[r.s] !== r.s ? LABEL[r.s] : labelOf(r.s)) + '</b> ' + esc(r.n) + ' <i>' + esc(r.t || r.m) + '</i></button>'; }).join('');
+    if (raw && !rows.some(function (r) { return cleanSym(r.s) === raw; })) html += '<button type="button" ' + attr + '="' + esc(raw) + '"><b>' + esc(raw) + '</b> ' + word + ' as typed</button>';
+    return html;
   }
 
   /* ---- render ---- */
@@ -474,22 +641,22 @@
   }
   function tile(it, rank) {
     var s = cleanSym(it.s), d = data[s], pin = isPin(s), sp = PERIODS.filter(function (p) { return p[0] === S.sort; })[0];
-    var ty = TSY[s], label = pin ? 'S&P 500' : ty ? s.replace(/^US/, 'US ') : s.replace(/USD$/, isCrypto(it) ? '' : 'USD');
+    var ty = TSY[s], lv = d && d.lv, label = pin ? 'S&P 500' : ty ? s.replace(/^US/, 'US ') : LABEL[s] || isSeries(s) ? labelOf(s) : s.replace(/USD$/, isCrypto(it) ? '' : 'USD');
     var nm = pin ? (S.by === 'mine' && S.pinAt ? 'Index' : 'Index · first') : ty ? ty[1] + ' yield' : nameOf(it);
-    var v = d && d.ch ? d.ch[S.sort] : null, span = ty ? YSPAN[S.sort] : sp[4], fmt = ty ? bp : pct;
+    var v = d && d.ch ? d.ch[S.sort] : null, span = ty ? YSPAN[S.sort] : lv && d.sp ? d.sp[S.sort] : sp[4], fmt = ty ? bp : lv ? unitFmt(d.u) : pct;
     var f = flows[s], fk = f ? f.kind : null;
     var cells = PERIODS.map(function (p) {
       var x = d && d.ch ? d.ch[p[0]] : null, w = f && f.w ? f.w[p[0]] : null, st = flowState(w), fl;
       if (!f) fl = '<s class="fl">…</s><u></u>';
       else if (!w) fl = '<s class="fl na">no data</s><u></u>';
       else fl = '<s class="fl ' + st + '">' + (st === 'adding' ? '▲' : st === 'dumping' ? '▼' : '•') + usd(w.v) + '</s><u class="' + st + '">' + (st === 'adding' ? 'adding' : st === 'dumping' ? 'dumping' : 'steady') + '</u>';
-      return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '" title="' + esc((ty && d && d.pc && d.pc[p[0]] != null ? 'yield ' + pct(d.pc[p[0]]) + ' in ' + p[1] + ' · ' : '') + (f ? flowTip(fk, p[0], w, st, f) : '')) + '"><em>' + p[1] + '</em><b>' + (d ? fmt(x) : '…') + '</b>' + fl + '</span>';
+      return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '" title="' + esc((ty && d && d.pc && d.pc[p[0]] != null ? 'yield ' + pct(d.pc[p[0]]) + ' in ' + p[1] + ' · ' : '') + (lv && x == null && d.step > 1.5 * PDAYS[p[0]] ? 'this series comes out every ' + Math.round(d.step) + ' days, too seldom for ' + p[1] + ' · ' : '') + (f ? flowTip(fk, p[0], w, st, f) : '')) + '"><em>' + p[1] + '</em><b>' + (d ? fmt(x) : '…') + '</b>' + fl + '</span>';
     }).join('');
     var href = chartHref(it);
-    return '<a class="mh-t' + (pin ? ' pin' : '') + (ty ? ' tsy' : '') + '" draggable="false" data-s="' + esc(s) + '" data-v="' + (v == null ? '' : v.toFixed(3)) + '" href="' + esc(href) + '" style="' + tint(v, span) + '" title="' + esc((nm ? nm + ' · ' : '') + (d && d.asOf ? 'last ' + d.asOf : '')) + '">' +
+    return '<a class="mh-t' + (pin ? ' pin' : '') + (ty ? ' tsy' : '') + (lv ? ' lvl' : '') + '" draggable="false" data-s="' + esc(s) + '" data-v="' + (v == null ? '' : v.toFixed(3)) + '" href="' + esc(href) + '" style="' + tint(v, span) + '" title="' + esc((nm ? nm + ' · ' : '') + (d && d.asOf ? 'last ' + d.asOf : '')) + '">' +
       '<div class="mh-h"><b>' + esc(label) + '</b><i>' + (pin ? '★' : '#' + rank) + '</i>' + (pin ? '' : '<button class="mh-pen" type="button" data-pen="' + esc(s) + '" title="Change ' + esc(s) + ' to another asset" aria-label="Change ' + esc(s) + '">✎</button>') + '</div>' +
       '<div class="mh-n">' + esc(nm || ' ') + '</div>' +
-      '<div class="mh-p">' + (d && d.price ? (ty ? d.price.toFixed(2) + '%' : money(d.price)) : d && d.err ? '<span class="mut">no prices</span>' : '…') + (d && d.day != null ? ' <small class="' + cls(d.day) + '">' + fmt(d.day) + '</small>' : '') + '</div>' +
+      '<div class="mh-p">' + (d && (d.price || d.lv && d.price != null) ? (ty ? d.price.toFixed(2) + '%' : lv ? levelVal(d) : money(d.price)) : d && d.err ? '<span class="mut">no prices</span>' : '…') + (d && d.day != null ? ' <small class="' + cls(d.day) + '">' + fmt(d.day) + '</small>' : '') + '</div>' +
       '<div class="mh-c">' + cells + '</div>' +
       (pin ? '' : '<button class="mh-x" data-x="' + esc(s) + '" title="Remove ' + esc(s) + '">×</button>') + '</a>';
   }
@@ -626,10 +793,7 @@
   function showSwapSug() {
     var q = $('mh-sq').value; if (!q.trim()) { $('mh-ssug').innerHTML = ''; return; }
     instruments().then(function () {
-      var rows = suggest(q), raw = cleanSym(q);
-      var html = rows.map(function (r, i) { return '<button type="button" data-to="' + esc(r.s) + '" data-n="' + esc(r.n) + '" data-m="' + esc(r.m) + '"' + (i === 0 ? ' class="hi"' : '') + '><b>' + esc(r.s) + '</b> ' + esc(r.n) + ' <i>' + esc(r.t || r.m) + '</i></button>'; }).join('');
-      if (raw && !rows.some(function (r) { return r.U === raw; })) html += '<button type="button" data-to="' + esc(raw) + '"><b>' + esc(raw) + '</b> use as typed</button>';
-      $('mh-ssug').innerHTML = html;
+      allSuggest(q, function (rows) { if ($('mh-sq').value !== q) return; $('mh-ssug').innerHTML = sugHtml(rows, 'data-to', q, 'use'); });
     });
   }
   function setSort(k) { S.sort = k; save(); render(); }
@@ -638,14 +802,15 @@
   function showSug() {
     var q = $('mh-q').value; if (!q.trim()) return closeSug();
     instruments().then(function () {
-      var rows = suggest(q), raw = cleanSym(q);
-      var html = rows.map(function (r, i) { return '<button data-add="' + esc(r.s) + '" data-n="' + esc(r.n) + '" data-m="' + esc(r.m) + '"' + (i === 0 ? ' class="hi"' : '') + '><b>' + esc(r.s) + '</b> ' + esc(r.n) + ' <i>' + esc(r.t || r.m) + '</i></button>'; }).join('');
-      if (raw && !rows.some(function (r) { return r.U === raw; })) html += '<button data-add="' + esc(raw) + '"><b>' + esc(raw) + '</b> add as typed</button>';
-      $('mh-sug').innerHTML = html; $('mh-sug').style.display = html ? 'block' : 'none';
+      allSuggest(q, function (rows, done) {
+        if ($('mh-q').value !== q) return;
+        var html = sugHtml(rows, 'data-add', q, 'add');
+        $('mh-sug').innerHTML = html; $('mh-sug').style.display = html ? 'block' : 'none'; $('mh-sug').setAttribute('data-lib', done ? '1' : '0');
+      });
     });
   }
   function share() {
-    var u = location.origin + location.pathname + '?s=' + (S.shared || S.list).map(function (x) { return cleanSym(x.s); }).join(',');
+    var u = location.origin + location.pathname + '?s=' + (S.shared || S.list).map(function (x) { return encodeURIComponent(cleanSym(x.s)); }).join(',');
     var done = function () { $('mh-msg').textContent = 'Share link copied. Open it on any device to see this list.'; };
     try { navigator.clipboard.writeText(u).then(done, function () { prompt('Copy this link', u); }); } catch (e) { prompt('Copy this link', u); }
   }
@@ -661,7 +826,7 @@
       var tl = t.closest('.mh-t'); if (tl && (edit || Date.now() - noClick < 600)) { e.preventDefault(); return; }
       var bb = t.closest('[data-by]'); if (bb) { setBy(bb.getAttribute('data-by')); return; }
       var so = t.closest('[data-sort]'); if (so) { setSort(so.getAttribute('data-sort')); return; }
-      var ad = t.closest('[data-add]'); if (ad) { var n = add([{ s: ad.getAttribute('data-add'), n: ad.getAttribute('data-n') || undefined, m: ad.getAttribute('data-m') || undefined }]); $('mh-q').value = ''; closeSug(); $('mh-msg').textContent = n ? 'Added ' + ad.getAttribute('data-add') + '.' : 'Already on your map.'; return; }
+      var ad = t.closest('[data-add]'); if (ad) { var n = add([{ s: ad.getAttribute('data-add'), n: ad.getAttribute('data-n') || undefined, m: ad.getAttribute('data-m') || undefined }]); $('mh-q').value = ''; closeSug(); $('mh-msg').textContent = n ? 'Added ' + labelOf(cleanSym(ad.getAttribute('data-add'))) + '.' : 'Already on your map.'; return; }
       var pk = t.closest('[data-pack]'); if (pk) { var p = PACKS[+pk.getAttribute('data-pack')]; var k = add(p[1].map(function (s) { return { s: s }; })); $('mh-msg').textContent = k ? 'Added ' + k + ' from ' + p[0] + '.' : 'All of ' + p[0] + ' is already on your map.'; $('mh-packs').open = false; return; }
       if (!t.closest('#mh-add')) closeSug();
     });
@@ -669,7 +834,7 @@
     $('mh-sq').addEventListener('input', showSwapSug);
     $('mh-swap-f').addEventListener('submit', function (e) { e.preventDefault(); var h = $('mh-ssug').querySelector('button.hi') || $('mh-ssug').querySelector('button'); if (h) h.click(); else if ($('mh-sq').value.trim()) doSwap({ s: $('mh-sq').value }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && swapOf) closeSwap(); });
-    $('mh-q').addEventListener('focus', function () { instruments(); });
+    $('mh-q').addEventListener('focus', function () { instruments(); if (root.JHSearchLib && root.JHSearchLib.manifest) { try { root.JHSearchLib.manifest(); } catch (e) { } } });
     $('mh-add').addEventListener('submit', function (e) { e.preventDefault(); var h = $('mh-sug').querySelector('button.hi') || $('mh-sug').querySelector('button'); if (h) h.click(); else if ($('mh-q').value.trim()) { add(parseList($('mh-q').value)); $('mh-q').value = ''; } });
     $('mh-edit').addEventListener('click', function () { edit = !edit; render(); });
     $('mh-paste').addEventListener('click', function () { var t = prompt('Paste symbols, separated by spaces or commas (for example NVDA, GLD, BTCUSD)'); if (t) { var n = add(parseList(t)); $('mh-msg').textContent = 'Added ' + n + '.'; } });

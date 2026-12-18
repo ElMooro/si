@@ -17,7 +17,7 @@ header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:
 .mh-chip,.mh-btn,#mh-packs summary{font-family:var(--mono);font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:#000;list-style:none}
 .mh-chip.on,.mh-btn.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
 #mh-add{position:relative;display:flex}#mh-q{background:#000;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:13px;width:230px}
-#mh-sug{display:none;position:absolute;top:100%;left:0;z-index:40;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;min-width:330px;max-width:90vw;padding:4px;margin-top:3px}
+#mh-sug{display:none;position:absolute;top:100%;left:0;z-index:40;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;min-width:330px;max-width:min(560px,94vw);max-height:62vh;overflow-y:auto;padding:4px;margin-top:3px}
 #mh-sug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx2);font-size:12.5px;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mh-sug button:hover,#mh-sug button.hi{background:var(--bg2)}#mh-sug b{color:var(--tx);font-family:var(--mono);margin-right:6px}#mh-sug i{color:var(--tx3);font-style:normal;font-size:11px;margin-left:4px}
 #mh-packs{position:relative}#mh-packs-l{position:absolute;z-index:40;top:100%;left:0;margin-top:3px;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:4px;min-width:220px}
@@ -54,7 +54,7 @@ body.mh-dragging,body.mh-dragging *{cursor:grabbing!important}
 .mh-sw-h{font-family:var(--mono);font-size:12px;color:var(--tx2);display:flex;align-items:center;gap:6px;margin-bottom:6px}.mh-sw-h b{color:var(--acc)}
 .mh-sw-x{margin-left:auto;background:none;border:0;color:var(--tx2);font-size:18px;cursor:pointer}
 #mh-sq{width:100%;background:#000;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-family:var(--mono);font-size:13px}
-#mh-ssug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx2);font-size:12.5px;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mh-ssug{max-height:46vh;overflow-y:auto}#mh-ssug button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx2);font-size:12.5px;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mh-ssug button:hover,#mh-ssug button.hi{background:var(--bg2)}#mh-ssug b{color:var(--tx);font-family:var(--mono);margin-right:6px}#mh-ssug i{color:var(--tx3);font-style:normal;font-size:11px}
 .mh-sw-f{margin-top:6px;display:flex;justify-content:flex-end}
 .mh-x{display:none;position:absolute;top:3px;right:26px;width:22px;height:22px;border-radius:50%;border:0;background:#000;color:#fff;font-size:15px;line-height:20px;cursor:pointer}
@@ -68,7 +68,7 @@ body.mh-dragging,body.mh-dragging *{cursor:grabbing!important}
 <div class="wrap" data-jh-own-order="1">
   <div class="mh-bar">
     <span class="k">Sort by</span><div id="mh-by" class="mh-chips"></div><span class="k">Period</span><div id="mh-sort" class="mh-chips"></div>
-    <form id="mh-add" autocomplete="off"><input id="mh-q" placeholder="Add a stock, fund, coin…" aria-label="Add a symbol"><div id="mh-sug"></div></form>
+    <form id="mh-add" autocomplete="off"><input id="mh-q" placeholder="Add any stock, fund, coin, index, yield or economic series (DXY, HY yield to worst…)" aria-label="Add a symbol or series"><div id="mh-sug"></div></form>
     <details id="mh-packs"><summary>Add a group</summary><div id="mh-packs-l"></div></details>
     <button class="mh-btn" id="mh-edit" type="button">Edit</button>
     <button class="mh-btn" id="mh-paste" type="button">Paste list</button>
@@ -80,16 +80,18 @@ body.mh-dragging,body.mh-dragging *{cursor:grabbing!important}
     <span id="mh-msg"></span>
   </div>
   <div id="mh-swap" role="dialog" aria-label="Change this pick"><form id="mh-swap-f" autocomplete="off"><div class="mh-sw-h">Change <b id="mh-swap-s"></b> to <button type="button" id="mh-swap-x" class="mh-sw-x" title="Close">×</button></div>
-    <input id="mh-sq" placeholder="Any stock, fund, coin, index…" aria-label="New symbol"><div id="mh-ssug"></div>
+    <input id="mh-sq" placeholder="Any stock, fund, coin, index, yield or series…" aria-label="New symbol"><div id="mh-ssug"></div>
     <div class="mh-sw-f"><button type="button" class="mh-btn" id="mh-swap-rm">Remove it</button></div></form></div>
   <div id="mh-shared" style="display:none">You opened a shared list of <b id="mh-shared-n"></b> picks. <button class="mh-btn" id="mh-keep" type="button">Make it my list</button> <button class="mh-btn" id="mh-mine" type="button">Back to my list</button></div>
   <div id="mh" aria-live="polite"></div>
   <p id="mh-sync"></p>
   <p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Beside each time frame is the net institutional flow, money in minus money out, and whether institutions are adding or dumping (steady when the net is under 0.05% of what they hold, 0.1% for a 13F quarter). Funds: creations minus redemptions. S&amp;P 500: its index funds SPY, IVV, VOO and SPYM. Coins: their US spot funds (bitcoin, ether, solana, XRP, dogecoin, litecoin; other coins have none). Stocks: 1W, 1M, 6M and 1Y are the holding funds' creations passed through to the stock (fund flow times its weight in each fund); 1Q is the net shares bought or sold by 13F managers that filed both of the last two quarters, at today's price. "no data" means no such record exists for that asset or time frame. Treasury yields use the money flow of Treasury funds of about the same maturity. Hover a line for its source. Press ✎ on a tile to change it to any asset.</p>
 <p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Drag a tile to move it (on a phone, press and hold it for a moment, then drag). Your order is saved, with the S&amp;P 500 wherever you put it, and it stays that way until you pick another sort. Sort by Performance puts the biggest gain for the period first; Money flow puts the most net institutional money in first. Treasury yield tiles (add them with "Add a group" or by typing "10 year") show the yield and its change in basis points (1bp = 0.01%); green means the yield rose, which means the bond's price fell. They sort by Performance on the yield's own % change. Yields: Treasury constant maturity rates from FRED, with the CBOE 5, 10 and 30 year yield indexes when those are newer.</p>
+<p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Any metric in the system can go on the map: type its name or code in the add box (for example DXY, VIX, ES1!, EURUSD, gold, "high yield yield to worst", "unemployment rate", BAMLH0A0HYM2SYTW) and pick it from the list, which searches every series the site keeps (FRED including ICE BofA, the data library, EIA, Cboe, official yields, futures, currencies, world indexes, economy). Index, rate and economy tiles show the latest value. Rates and spreads change in basis points, other percent figures in points, series that can go below zero as a plain difference, and the rest in %. Their colours are scaled to how much that series usually moves, so a 1% week for the dollar shows as strong. A time frame shorter than how often a series comes out (1W on a monthly figure) is left blank. DXY, ICE BofA credit, futures and world indexes show the money flow of the funds that track them; other series have none.</p>
 <p class="mut" style="font-family:var(--mono);font-size:11px;margin:4px">Change is the price now against the last close on or before the same day 1 week, 1, 3, 6 and 12 months ago. Price only, dividends not added. US stocks and funds use the live price while the market trades; others use the latest daily close. Click a tile to open its chart.</p>
 </div>
-<script src="/jh-my-heatmap.js?v=20261217f"></script>
+<script src="/jh-search-lib.js"></script>
+<script src="/jh-my-heatmap.js?v=20261218a"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>

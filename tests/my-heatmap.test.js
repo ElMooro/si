@@ -219,14 +219,14 @@ test('a yield: level in %, changes in basis points, % change of the yield for so
   assert.deepEqual(H.fixYield([{ d: '2026-12-17', c: 4.15 }]), [{ d: '2026-12-17', c: 4.15 }]);
 });
 
-test('page: sort-by chips, drag code, Treasury note, script address 20261217f', () => {
+test('page: sort-by chips, drag code, Treasury note, script address 20261218a', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'my-heatmap.html'), 'utf8');
   assert.ok(html.includes('id="mh-by"') && html.includes('id="mh-sort"'));
-  assert.ok(/\/jh-my-heatmap\.js\?v=20261217f/.test(html));
+  assert.ok(/\/jh-my-heatmap\.js\?v=20261218a/.test(html));
   assert.ok(/Drag a tile to move it/.test(html) && /basis points/.test(html));
   const js = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
   assert.ok(js.includes("addEventListener('touchmove'") && js.includes('passive: false') && js.includes('applyOrder(S.shared || S.list'));
-  assert.equal(H.version, '1.2.0');
+  assert.equal(H.version, '1.3.0');
   assert.deepEqual(H.BY.map((b) => b[0]), ['mine', 'perf', 'flow']);
 });
 
@@ -234,4 +234,70 @@ test('page: a pick added from search or a group gets its money flow without a re
   const src = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
   const add = src.slice(src.indexOf('function add(list)'), src.indexOf('function remove('));
   assert.ok(/loadFlow\(it\)/.test(add));
+});
+
+// Khalid, 2026-12-17 23:54 UTC: "dxy , ice boa semiworst and other metrics dont pull up i should be able to add there every single metric in my system data"
+test('1.3.0: standard names and series ids keep their meaning', () => {
+  assert.strictEqual(H.version, '1.3.0');
+  assert.strictEqual(H.cleanSym('dxy'), 'DX-Y.NYB');
+  assert.strictEqual(H.cleanSym('TVC:DXY'), 'DX-Y.NYB');
+  assert.strictEqual(H.cleanSym('fred:bamlh0a0hym2sytw'), 'fred:BAMLH0A0HYM2SYTW');
+  assert.strictEqual(H.cleanSym('FRED:DGS10'), 'US10Y');
+  assert.strictEqual(H.cleanSym('lib:dol/ar539.AK.iur'), 'lib:dol/ar539.AK.iur');
+  assert.strictEqual(H.cleanSym('ES1!'), 'ES=F');
+  assert.strictEqual(H.cleanSym('eur/usd'), 'EURUSD=X');
+  assert.strictEqual(H.cleanSym('GOLD'), 'GOLD'); // Barrick's ticker, not an alias
+  assert.strictEqual(H.cleanSym('nasdaq:aapl'), 'AAPL');
+  assert.strictEqual(H.seriesId('notaprefix:X'), null);
+  assert.deepStrictEqual(H.parseList('DXY, fred:BAMLH0A0HYM2SYTW lib:risk/C_VIX').map(x => x.s), ['DX-Y.NYB', 'fred:BAMLH0A0HYM2SYTW', 'lib:risk/C_VIX']);
+  assert.ok(H.isLevel('000001.SS') && H.isLevel('^VIX') && H.isLevel('CL=F') && H.isLevel('fred:UNRATE') && !H.isLevel('AAPL'));
+  assert.strictEqual(H.labelOf('fred:BAMLH0A0HYM2SYTW'), 'HY YTW');
+  assert.strictEqual(H.labelOf('DX-Y.NYB'), 'DXY');
+});
+test('1.3.0: series read /series (and /fred for FRED ids); toBars reads obs rows and keeps zero and negatives for levels', () => {
+  const s = H.sources({ s: 'fred:BAMLH0A0HYM2SYTW' });
+  assert.ok(/\/fred\?series=BAMLH0A0HYM2SYTW/.test(s[0]) && /\/series\?id=fred%3ABAMLH0A0HYM2SYTW/.test(s[1]));
+  assert.deepStrictEqual(H.sources({ s: 'lib:dtcc/cds.X' }), ['https://justhodl-data-proxy.raafouis.workers.dev/series?id=lib%3Adtcc%2Fcds.X']);
+  const j = { obs: [['2026-12-14', -5], ['2026-12-15', 0], ['2026-12-16', 3.5], ['2026-12-17', null]] };
+  assert.strictEqual(H.toBars(j, true).length, 3);
+  assert.strictEqual(H.toBars(j).length, 1); // a price can't be zero or below
+});
+test('1.3.0: level units: a spread in bp, unemployment in points, a basis-point series as is, a zero-crossing series as a difference', () => {
+  const bars = series('2025-11-01', 410, i => 3 + i * 0.001);
+  assert.strictEqual(H.levelUnit(bars, { u: '%', n: 'ICE BofA US High Yield Index Option-Adjusted Spread' }), 'bp');
+  assert.strictEqual(H.levelUnit(bars, { u: '%', n: 'Unemployment Rate' }), 'pts');
+  assert.strictEqual(H.levelUnit(bars, { u: 'Basis points', n: 'Ford 5-year CDS spread' }), 'bpraw');
+  assert.strictEqual(H.levelUnit(series('2025-11-01', 50, i => i - 10), { n: 'netflow' }), 'abs');
+  assert.strictEqual(H.levelUnit(bars, null), 'pct');
+  const r = H.calcLevel(bars, { u: '%', n: 'High Yield Option-Adjusted Spread' });
+  assert.strictEqual(r.u, 'bp'); assert.strictEqual(r.y, 1);
+  assert.ok(Math.abs(r.ch['1w'] - 0.7) < 1e-6); // 7 days x 0.001% = 0.7bp
+  assert.ok(r.sp['1w'] > 0 && r.pc['1w'] != null);
+});
+test('1.3.0: a monthly series leaves 1W blank; DXY reads in % with its own colour span', () => {
+  const m = []; for (let k = 0; k < 15; k++) m.push({ d: H.shift('2026-11-01', 14 - k, 'm'), c: 4 + k * 0.01 });
+  const r = H.calcLevel(m, { u: '%', n: 'Unemployment Rate' });
+  assert.strictEqual(r.ch['1w'], null); assert.ok(r.ch['1m'] != null && r.ch['1y'] != null);
+  const dx = series('2025-11-01', 410, i => 100 * Math.exp(0.004 * Math.sin(i)));
+  const d = H.calcLevel(dx, null);
+  assert.strictEqual(d.u, 'pct'); assert.ok(d.sp['1w'] < 8); // tighter than a stock's 8% span
+});
+test('1.3.0: DXY, ICE BofA credit and futures take money flow from the funds that track them', () => {
+  assert.deepStrictEqual(H.flowPlan({ s: 'DXY' }), { kind: 'proxy', funds: ['UUP', 'USDU'] });
+  assert.strictEqual(H.flowPlan({ s: 'fred:BAMLH0A0HYM2SYTW' }).kind, 'proxy');
+  assert.strictEqual(H.flowPlan({ s: 'fred:UNRATE' }).kind, 'none');
+  assert.strictEqual(H.flowPlan({ s: 'AAPL' }).kind, 'fund-or-stock');
+});
+test('1.3.0: the add box offers standard names and every library series (datasets left out)', () => {
+  assert.strictEqual(H.aliasRows('dxy')[0].s, 'DX-Y.NYB');
+  assert.ok(H.aliasRows('hy').some(r => r.s === 'fred:BAMLH0A0HYM2SYTW'));
+  assert.strictEqual(H.libRow({ id: 'fred:BAMLH0A0HYM2SYTW', name: 'ICE BofA US High Yield Index Semi-Annual Yield to Worst', cat: 'b', src: 'FRED' }).m, 'series');
+  assert.strictEqual(H.libRow({ id: 'BTC-USD', cat: 'c' }).s, 'BTCUSD');
+  assert.strictEqual(H.libRow({ id: 'x', cat: 'd' }), null);
+  const html = fs.readFileSync(path.join(root, 'my-heatmap.html'), 'utf8');
+  assert.ok(html.indexOf('/jh-search-lib.js') > 0 && html.indexOf('/jh-search-lib.js') < html.indexOf('/jh-my-heatmap.js'));
+  const src = fs.readFileSync(path.join(root, 'jh-my-heatmap.js'), 'utf8');
+  assert.ok(/JHSearchLib/.test(src) && /function allSuggest/.test(src));
+  assert.ok(H.PACKS.some(p => /ICE BofA/.test(p[0]) && p[1].indexOf('fred:BAMLH0A0HYM2SYTW') >= 0));
+  assert.ok(H.PACKS.some(p => p[1].indexOf('DX-Y.NYB') >= 0));
 });
