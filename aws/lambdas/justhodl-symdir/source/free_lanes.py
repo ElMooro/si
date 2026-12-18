@@ -29,6 +29,9 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.5 (ops 10333): a "weo" entry may name flow "latest": the lane reads the newest WEO vintage listed on
+            api.imf.org and keeps the years up to that vintage's year minus one (reported years, not forecasts), so
+            the series moves to each new World Economic Outlook by itself.
             v2.4 (ops 10331): kind "cni" reads a Shenzhen 399xxx index's daily closes from its own index company,
             CNI (hq.cnindex.com.cn).  A Yahoo entry whose full-history read comes back with one or two bars (Yahoo answers
             period1=0 with a single bar for some exotic symbols, ops 10326) reads ten years instead.
@@ -80,7 +83,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.4"
+VERSION = "free-lanes.v2.5"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -463,7 +466,8 @@ def _alias_entry(tv_id):
             re.match(r"^SEX_[A-Z]{1,3}$", str(e.get("sex") or "SEX_T")) and \
             re.match(r"^[A-Z0-9_]{2,40}$", str(e.get("classif1") or "AGE_YTHADULT_YGE15")):
         return e
-    if k == "weo" and re.match(r"^IMF\.RES,WEO_20\d\d_(APR|OCT)_VINTAGE,1\.0\.0$", str(e.get("flow") or "")) and \
+    if k == "weo" and (re.match(r"^IMF\.RES,WEO_20\d\d_(APR|OCT)_VINTAGE,1\.0\.0$", str(e.get("flow") or ""))
+                       or e.get("flow") == "latest") and \
             re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and re.match(r"^[A-Z_]{2,30}$", str(e.get("ind") or "")):
         return e
     return None
@@ -963,14 +967,18 @@ def _alias_fetch(e, s3=None, bucket=None):
                     seen["%s-%02d-%02d" % (y, int(m), int(d))] = float(l[c])
         pts = list(seen.items())
     elif k == "weo":
-        st, raw = _http("https://api.imf.org/external/sdmx/2.1/data/%s/%s.%s.A" % (e["flow"], e["iso3"], e["ind"]), timeout=60)
+        flow, through = e["flow"], str(e.get("through") or "")
+        if flow == "latest":                                      # v2.4: follow each new WEO; reported years = vintage year - 1
+            flow = _weo_latest()
+            if through in ("", "auto"):
+                through = str(int(flow.split(",")[1][4:8]) - 1)
+        st, raw = _http("https://api.imf.org/external/sdmx/2.1/data/%s/%s.%s.A" % (flow, e["iso3"], e["ind"]), timeout=60)
         ys = {}
         for m in re.finditer(rb'TIME_PERIOD="(\d{4})[^"]*"[^>]*?OBS_VALUE="([-0-9.Ee+]+)"', raw):
             ys[m.group(1).decode()] = float(m.group(2))
         if not ys:
             for m in re.finditer(rb'OBS_VALUE="([-0-9.Ee+]+)"[^>]*?TIME_PERIOD="(\d{4})', raw):
                 ys[m.group(2).decode()] = float(m.group(1))
-        through = str(e.get("through") or "")
         for y, x in ys.items():
             if not through or y <= through:                       # the WEO carries forecasts; keep reported years
                 pts.append(("%s-01-01" % y, x))
@@ -989,6 +997,21 @@ def _alias_fetch(e, s3=None, bucket=None):
             if x is not None and str(y).isdigit() and (not through or y <= through):   # DataMapper carries forecasts
                 pts.append(("%s-01-01" % y, float(x)))
     return _rows(sorted(pts))
+
+
+_WEO = {"t": 0.0, "flow": None}
+
+
+def _weo_latest():
+    """Newest IMF.RES WEO_YYYY_(APR|OCT)_VINTAGE flow on api.imf.org (cached 6 h per container)."""
+    if _WEO["flow"] and time.time() - _WEO["t"] < 6 * 3600:
+        return _WEO["flow"]
+    st, raw = _http("https://api.imf.org/external/sdmx/2.1/dataflow", timeout=60)
+    vs = sorted(set(re.findall(rb"WEO_(20\d\d)_(APR|OCT)_VINTAGE", raw)), key=lambda v: (v[0], v[1] == b"OCT"))
+    if not vs:
+        raise ValueError("no WEO vintage listed")
+    _WEO.update({"t": time.time(), "flow": "IMF.RES,WEO_%s_%s_VINTAGE,1.0.0" % (vs[-1][0].decode(), vs[-1][1].decode())})
+    return _WEO["flow"]
 
 
 def _period(p):
@@ -1206,7 +1229,7 @@ def alias_lane(s3, bucket, tv_id):
              "imfsdmx": "IMF %s %s" % (e.get("flow"), e.get("key")),
              "dbnomics": "DBnomics %s/%s/%s" % (e.get("provider"), e.get("dataset"), e.get("series")),
              "ilo": "ILO %s, %s" % (e.get("indicator"), e.get("ref_area")),
-             "weo": "IMF World Economic Outlook %s, %s, %s" % ((str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
+             "weo": "IMF World Economic Outlook %s, %s, %s" % ("newest edition" if e.get("flow") == "latest" else (str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
         label += ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"])
     if e.get("transform"):

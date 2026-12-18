@@ -111,12 +111,13 @@ class AliasOfficial(unittest.TestCase):
             "TVC:JP02Y": {"kind": "mof", "series": "2Y"},
             "ECONOMICS:NZGDG": {"kind": "weo", "flow": "IMF.RES,WEO_2026_APR_VINTAGE,1.0.0", "iso3": "NZL",
                                 "ind": "GGXWDG_NGDP", "through": "2025"},
+            "ECONOMICS:GHGDG": {"kind": "weo", "flow": "latest", "iso3": "GHA", "ind": "GGXWDG_NGDP", "through": "auto"},
             "BAD:CSI": {"kind": "csi", "code": "../x"},
             "BAD:BOC": {"kind": "boc", "series": "SOMETHING.ELSE"},
             "BAD:WEO": {"kind": "weo", "flow": "OTHER,FLOW,1.0", "iso3": "NZL", "ind": "X"}}})
 
     def test_validation(self):
-        for t in ("SSE:000300", "TVC:CA02Y", "TVC:AU02Y", "TVC:JP02Y", "ECONOMICS:NZGDG"):
+        for t in ("SSE:000300", "TVC:CA02Y", "TVC:AU02Y", "TVC:JP02Y", "ECONOMICS:NZGDG", "ECONOMICS:GHGDG"):
             self.assertTrue(free_lanes.handles(t), t)
         for t in ("BAD:CSI", "BAD:BOC", "BAD:WEO"):
             self.assertFalse(free_lanes.handles(t), t)
@@ -163,6 +164,17 @@ class AliasOfficial(unittest.TestCase):
         self.assertEqual(out["ohlc"][-1][:2], ["2025-01-01", 55.0])
         self.assertEqual(out["provider"], "IMF")
         self.assertIn("2026_APR", out["source"])
+
+    def test_weo_latest_follows_newest_vintage(self):
+        free_lanes._WEO.update({"t": 0.0, "flow": None})
+        flows = b'<str:Dataflow id="WEO_2025_OCT_VINTAGE"/><str:Dataflow id="WEO_2026_APR_VINTAGE"/><str:Dataflow id="WEO"/>'
+        xml = "".join('<Obs TIME_PERIOD="%d" OBS_VALUE="%s"/>' % (y, 40 + y - 2010) for y in range(2010, 2031)).encode()
+        with patch.object(free_lanes, "_http", side_effect=[(200, flows), (200, xml)]) as h:
+            out = free_lanes.bars(FakeS3(), "b", "ECONOMICS:GHGDG")
+        self.assertIn("dataflow", h.call_args_list[0][0][0])
+        self.assertIn("WEO_2026_APR_VINTAGE,1.0.0/GHA.GGXWDG_NGDP.A", h.call_args_list[1][0][0])
+        self.assertEqual(out["ohlc"][-1][:2], ["2025-01-01", 55.0])
+        self.assertIn("newest edition", out["source"])
 
 
 class AliasOfficialFiles(unittest.TestCase):
