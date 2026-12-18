@@ -96,6 +96,7 @@ def _ib_key(tv_id):
 CMC_ROOT = "data/warm/provider-bank/cmc/"
 # id -> (how, label, unit)
 CMC_IDS = {
+    "CRYPTOCAP:TOTAL": ("total", "Crypto market value, all coins (CoinMarketCap)", "US dollars"),
     "CRYPTOCAP:BTC.D": ("btc_d", "Bitcoin's share of the crypto market (CoinMarketCap)", "percent"),
     "CRYPTOCAP:ETH.D": ("eth_d", "Ether's share of the crypto market (CoinMarketCap)", "percent"),
     "CRYPTOCAP:TOTAL2": ("alt", "Crypto market value without bitcoin (CoinMarketCap)", "US dollars"),
@@ -161,6 +162,8 @@ def _cmc_value(how, r):
         return r.get(how)
     if how == "alt":
         return alt
+    if how == "total":
+        return tot
     if how == "defi":
         return df
     if not tot:

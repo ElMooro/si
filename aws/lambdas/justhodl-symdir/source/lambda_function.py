@@ -59,6 +59,7 @@ import defillama_tvl
 import regional_fed
 import eia_series
 import provider_series
+import std_names
 from directory_resident import load as resident_load, evidence as resident_evidence
 import csv
 import gzip
@@ -90,7 +91,7 @@ from directory_index import (descriptor as index_descriptor, refresh as refresh_
 from warehouse_cache import materialize as warehouse_materialize, evidence as warehouse_cache_evidence
 from directory_publication import publish as publish_directory
 
-VERSION = "1.10.1"   # 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
+VERSION = "1.10.2"   # 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 POLYGON_KEY = os.environ.get("POLYGON_KEY", "")
 FRED_KEY = os.environ.get("FRED_KEY", "")
@@ -3206,11 +3207,75 @@ def closest_ids(sid, limit=5):
     return res
 
 
+_STD_CLASS = {"index": "index", "yield": "series", "rate": "series", "credit": "series", "fx": "fx", "future": "tv",
+              "crypto": "crypto", "commodity": "tv"}
+
+
+def _with_std_rows(q, out, limit):
+    """Standard trader names first in the top search (US10Y, DXY, SPX, ES1!, ICE BofA semi-annual YTW ...).
+
+    The exact standard name always leads; names that only start with the typed text follow it, after up to three
+    ticker rows that start with the typed text.  Each row's id is the plain standard name, which /series
+    and /quote serve from the freshest source the table lists."""
+    try:
+        std = std_names.find(q, limit=5)
+    except Exception:  # noqa: BLE001
+        return out
+    if not std:
+        return out
+    rows = list(out.get("rows") or [])
+    have = {str(r.get("id", "")).upper() for r in rows}
+    Q = std_names.norm(q)
+    add = []
+    for i, s_ in enumerate(std):
+        if s_["id"].upper() in have:
+            continue
+        add.append({"id": s_["id"], "symbol": s_["id"], "name": s_["name"], "provider": "std",
+                    "provider_name": "Standard name", "kind": "series", "chartable": True,
+                    "asset_class": _STD_CLASS.get(s_["kind"], "series"), "std": True, "std_kind": s_["kind"],
+                    "std_exact": i == 0 and s_["key"] == Q, "via": s_["ids"][:3], "pinned": i == 0 and s_["key"] == Q})
+    if not add:
+        return out
+    exact = [r for r in add if r["std_exact"]]
+    rest = [r for r in add if not r["std_exact"]]
+    lead = 0                                  # rows for tickers that start with the typed text stay ahead (NV -> NVDA)
+    while lead < min(3, len(rows)) and str(rows[lead].get("symbol") or rows[lead].get("id") or "").upper().startswith(Q):
+        lead += 1
+    rows = exact + rows[:lead] + rest + rows[lead:]
+    out = dict(out)
+    out["rows"] = rows[:max(limit, len(exact) + len(rest))]
+    out["total"] = int(out.get("total") or 0) + len(add)
+    out["std_names"] = {"version": std_names.VERSION, "rows": len(add)}
+    return out
+
+
+def _std_fallback(sid, nocache=False):
+    """Standard-name table as a last try for an id whose own path failed (NYMEX:CL1! -> CL=F, TVC:DE02Y -> Bundesbank)."""
+    import std_names
+    ent = std_names.lookup(sid)
+    if not ent:
+        return None
+    out, _ = std_names.serve(sid, ent, lambda c: fetch_series(c, nocache=nocache, _depth=1))
+    if out:
+        _cache_put(sid, out)
+        out["cached"] = False
+    return out
+
+
 def fetch_series(sid, nocache=False, _depth=0):
     try:
         return _fetch_series(sid, nocache=nocache)
     except Exception as e:  # noqa: BLE001
-        if _depth > 0 or not sid or ":" not in sid or sid.lower().startswith(("treasury:", "bis:", "bisfx:", "oecd:", "census:", "imf:", "cboeindex:", "defillama:", "regionalfed:", "cftc:", "cot:", "cot2:", "cot3:")):
+        # reviewed providers fail on an unknown id: no standard-name fallback and no closest-id guess
+        reviewed = ("treasury:", "bis:", "bisfx:", "oecd:", "census:", "imf:", "cboeindex:", "defillama:", "regionalfed:", "cftc:", "cot:", "cot2:", "cot3:")
+        if _depth == 0 and sid and not sid.lower().startswith(reviewed):
+            try:
+                std_out = _std_fallback(sid.strip(), nocache=nocache)
+            except Exception:  # noqa: BLE001
+                std_out = None
+            if std_out:
+                return std_out
+        if _depth > 0 or not sid or ":" not in sid or sid.lower().startswith(reviewed):
             raise
         cands = closest_ids(sid)
         # a typed id that is the prefix of a clearly better-known real id resolves to it (TVC:US10 -> TVC:US10Y)
@@ -3261,8 +3326,28 @@ def _fetch_series(sid, nocache=False):
             sid = sid[3:]
             prov, rest, sid = "tv", sid.upper(), sid.upper()
         else:
-            # a bare id: an instrument charts as an equity; otherwise a series id typed without its provider
+            # a bare id: a standard trader name (US10Y, DXY, SPX, ES1!, EUR/USD, BTCUSD) is served from the
+            # std-names table; an instrument charts as an equity; otherwise a series id typed without its provider
             # (HQMCB10YRP -> fred:HQMCB10YRP) resolves through the directory's bare index, FRED first
+            import std_names
+            ent = std_names.primary(sid)
+            if ent:
+                key = sid.upper()
+                if not nocache:
+                    c, age = _cache_get(key, 3 * 3600)
+                    if c and c.get("std_version"):
+                        c["cached"] = True
+                        c["cache_age_s"] = int(age)
+                        return c
+                out, tried = std_names.serve(key, ent, lambda c: fetch_series(c, nocache=nocache, _depth=1))
+                if not out:
+                    err = ValueError("%s is the standard name for %s; none of its sources answered (%s)" % (
+                        key, ent[0], "; ".join("%s: %s" % (t["id"], t.get("error", "")) for t in tried)[:300]))
+                    err.alternatives = [{"id": t["id"], "note": ent[0], "error": t.get("error")} for t in tried]
+                    raise err
+                _cache_put(key, out)
+                out["cached"] = False
+                return out
             bare = sid.upper()
             hit = _bare_resolve(bare)
             if hit:
@@ -3336,9 +3421,17 @@ def quote(ids):
             if prov not in RESOLVERS:
                 sid = sid.upper()
             c, age = _cache_get(sid, 10 * 86400)
+            if c is not None and not c.get("std_version") and std_names.primary(sid):
+                c = None                               # cached before the std-names table (SP500 was FRED's 10-year copy)
             if c is None and fetch_budget > 0:
                 fetch_budget -= 1
                 c = fetch_series(sid)
+            elif c is not None and age is not None and age > 3 * 3600 and fetch_budget > 0 and c.get("std_name"):
+                fetch_budget -= 1                      # a standard name (US10Y, DXY) follows its source's newest day
+                try:
+                    c = fetch_series(sid) or c
+                except Exception:  # noqa: BLE001
+                    pass
             elif c is not None and age is not None and age > 86400 and fetch_budget > 0 and _fmp_daily(sid):
                 fetch_budget -= 1                      # FMP-served ids refresh daily; the older copy answers if FMP is slow
                 try:
@@ -3578,6 +3671,8 @@ def lambda_handler(event, context):
             lim = max(1, min(int(qs.get("limit") or event.get("limit") or 40), 200))
             t = time.time()
             out = search(q, lim, prov=(qs.get("provider") or None), kind=(qs.get("kind") or None))
+            if not qs.get("provider") and not qs.get("kind"):
+                out = _with_std_rows(q, out, lim)
             out["ms"] = int((time.time() - t) * 1000)
             out["built_at"] = _IDX.get("built_at")
             out["index_integrity"] = index_cache_evidence()

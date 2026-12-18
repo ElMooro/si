@@ -135,6 +135,42 @@
     });
     return libP;
   }
+  // Standard trader names (US10Y, DXY, SPX, ES1!, EURUSD, ICE BofA semi-annual YTW ...): jh-std-names.js, the same table
+  // the directory serves them from, so the exact name leads Best match the moment it is typed (Khalid, 2026-12-17).
+  var stdP = null;
+  function loadStd() {
+    if (root.JHStdNames && root.JH_STD_NAMES) return Promise.resolve(root.JHStdNames);
+    if (stdP) return stdP;
+    stdP = new Promise(function (res) {
+      function go() { root.JHStdNames.ready().then(function () { res(root.JHStdNames); }, function () { res(null); }); }
+      if (root.JHStdNames) { go(); return; }
+      var d = root.document; if (!d || !d.createElement || !d.head) { res(null); return; }
+      var s = d.createElement("script"); s.src = "/jh-std-names.js?v=20261218"; s.async = true;
+      s.onload = function () { if (root.JHStdNames) go(); else res(null); }; s.onerror = function () { stdP = null; res(null); };
+      d.head.appendChild(s);
+    });
+    return stdP;
+  }
+  var STD_CLS = { index: "indices", "yield": "bonds", rate: "economy", credit: "bonds", fx: "forex", future: "futures", crypto: "crypto", commodity: "futures" };
+  function stdRows(q) {
+    if (!root.JHStdNames || !root.JH_STD_NAMES) return [];
+    return root.JHStdNames.find(q, 5).map(function (r) {
+      return { id: r.id, sym: r.id, name: r.name, kind: "series", type: r.kind, asset_class: r.kind, provider: "std", src: "Standard name",
+        pinned: r.exact, head: r.exact, std: true, stdExact: r.exact, via_ids: r.ids, cls0: STD_CLS[r.kind] || "economy", chartable: true };
+    });
+  }
+  // A standard name goes on the watchlist as itself (US10Y; the directory's /quote serves it from its freshest source).
+  // On the main chart, names its engine routes live (US10Y -> ^TNX, DXY, SPX ...) stay as typed; any other opens through the
+  // table's first source (HYYTW -> fred:BAMLH0A0HYM2SYTW, DE02Y -> the Bundesbank series). chart-pro reads the name itself.
+  var ENGINE_NAMES = { US10Y: 1, US02Y: 1, US05Y: 1, US30Y: 1, US20Y: 1, VIX: 1, DXY: 1, USOIL: 1, SPX: 1, NDX: 1, RUT: 1, DJI: 1 };
+  function stdChartRow(r) {
+    if (!r || !(r.std || r.provider === "std") || root.JHChartProSearch || ENGINE_NAMES[String(r.id).toUpperCase()]) return r;
+    var ids = r.via_ids || (r.raw && r.raw.via) || [];
+    if (!ids.length) return r;
+    var o = {}; for (var k in r) o[k] = r[k];
+    o.id = ids[0]; o.sym = r.sym || r.id;
+    return o;
+  }
   function normLib(r) {
     var tab = LIB_TAB[r.cat] || "economy", id = String(r.id), plain = id.indexOf(":") < 0;
     var kind = r.cat === "d" ? "dataset" : (plain && /^[sfiuc]$/.test(r.cat)) || (plain && r.cat === "b" && id.charAt(0) === "^") ? "instrument" : "series";
@@ -598,6 +634,7 @@
     var q = S.q.trim();
     if (!q) { G = null; renderHome(); return; }
     if (!INSTR) loadInstruments().then(function () { if (S.q.trim() === q && S.view === "search") renderLocalFirst(); });
+    if (!root.JH_STD_NAMES) loadStd().then(function (X) { if (X && S.q.trim() === q && S.view === "search") render(); });
     if (!WLX) loadWLX().then(function () { if (S.q.trim() === q && S.view === "search") renderLocalFirst(); });
     var loc = localInstruments(q, 10);
     var cat = catalogHits(q);
@@ -702,11 +739,18 @@
     var bench = S.prov || G.answered ? [] : benchRows(G.q);
     bench.concat(server, G.local || [], G.wl || [], inline ? [] : tickAlt).forEach(exactOf);
     lib.slice(0, 12).forEach(exactOf);
+    var std = S.prov ? [] : stdRows(G.q);
+    var stdExact = std.filter(function (r) { return r.stdExact; });
     // a well-known name the library knows by its usual word (US10Y, SPX, gold) leads Best match, ahead of spreads that end in it
     var heads = lib.filter(function (r) { return r.head; }).slice(0, 3);
     exact = heads.concat(exact.filter(function (r) { return heads.indexOf(r) < 0; }));
     exact.sort(function (a, b) { return (b.head ? 4 : 0) + (b.pinned ? 2 : 0) + (b.kind === "instrument" ? 1 : 0) - ((a.head ? 4 : 0) + (a.pinned ? 2 : 0) + (a.kind === "instrument" ? 1 : 0)); });
-    exact.slice(0, 6).forEach(function (r) { push(r, "Best match"); });
+    // the standard name typed (US10Y, DXY, ice boa semiworst) leads, ahead of spreads and look-alikes that end in it
+    stdExact.forEach(function (r) { push(r, "Best match"); });
+    exact.filter(function (r) { return !(r.provider === "std" && !r.pinned); }).slice(0, 6).forEach(function (r) { push(r, "Best match"); });
+    // names that start with what is typed (us1 -> US 1-month, 1-year, 10-year yields; eur -> EURUSD, EURGBP ...)
+    std.forEach(function (r) { push(r, "Standard names"); });
+    server.filter(function (r) { return r.provider === "std"; }).forEach(function (r) { push(r, "Standard names"); });
     // 1b. everything already in the user's watchlists (TradingView imports + lists made here)
     (G.wl || []).forEach(function (r) { push(r, "In your watchlists"); });
     // 1c. the search library: every series JustHodl holds, S&P 500 and well-known names first, then most used
@@ -968,6 +1012,7 @@
     var dest = how || S.dest;
     if (dest === "add") { addToWatch(r); return; }
     remember(r);
+    r = stdChartRow(r);
     if (dest === "compare") {
       if (typeof root.jhAddCompare === "function") root.jhAddCompare(r.id);
       else if (typeof root.jhGoSymbol === "function") root.jhGoSymbol(r.id, "compare");
