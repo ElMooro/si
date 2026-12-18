@@ -28,17 +28,29 @@ class AliasLane(unittest.TestCase):
 
     def test_yahoo_bars_banked(self):
         bars = [{"time": 1765756800 + 86400 * i, "open": 10 + i, "high": 11 + i, "low": 9 + i, "close": 10.5 + i, "value": 5}
-                for i in range(10)]
+                for i in range(40)]
         s3 = FakeS3()
         with patch.object(free_lanes, "_http", return_value=(200, json.dumps({"bars": bars}).encode())) as h:
             out = free_lanes.bars(s3, "b", "EURONEXT:N100")
-            self.assertEqual(len(out["ohlc"]), 10)
+            self.assertEqual(len(out["ohlc"]), 40)
             self.assertEqual(out["ohlc"][0], ["2025-12-15", 10.0, 11.0, 9.0, 10.5, 5.0])
             self.assertEqual(out["provider"], "Yahoo")
             self.assertEqual(out["name"], "Euronext 100")
             self.assertIn("symbol=%5EN100", h.call_args[0][0])
             free_lanes.bars(s3, "b", "EURONEXT:N100")
             self.assertEqual(h.call_count, 1)
+
+    def test_yahoo_one_bar_max_falls_back_to_ten_years(self):
+        one = [{"time": 1765756800, "open": 5, "high": 5, "low": 5, "close": 5, "value": 0}]
+        many = [{"time": 1765756800 + 86400 * i, "open": 10 + i, "high": 11 + i, "low": 9 + i, "close": 10.5 + i, "value": 5}
+                for i in range(60)]
+
+        def fake(url, timeout=40):
+            return 200, json.dumps({"bars": one if "range=max" in url else many}).encode()
+        with patch.object(free_lanes, "_http", side_effect=fake) as h:
+            out = free_lanes.bars(FakeS3(), "b", "EURONEXT:N100")
+        self.assertEqual(len(out["ohlc"]), 60)
+        self.assertIn("range=10y", h.call_args_list[-1][0][0])
 
     def test_worldbank_yearly(self):
         rows = [{"date": str(y), "value": 10.0 + y - 2010} for y in range(2010, 2024)] + [{"date": "2024", "value": None}]

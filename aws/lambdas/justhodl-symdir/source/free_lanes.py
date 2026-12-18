@@ -29,6 +29,8 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.4 (ops 10331): a Yahoo entry whose full-history read comes back with one or two bars (Yahoo answers
+            period1=0 with a single bar for some exotic symbols, ops 10326) reads ten years instead.
             v2.3 (ops 10329): kind "ilo" reads one ILO indicator for one country (sex and age classes named in the
             entry) from ILO's own data service rplumber.ilo.org, e.g. unemployed persons, thousands, monthly.
             v2.2 (ops 10324): route / imfsdmx / dbnomics entries take an optional reviewed unit factor "scale"
@@ -77,7 +79,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.3"
+VERSION = "free-lanes.v2.4"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -825,10 +827,20 @@ def _alias_fetch(e, s3=None, bucket=None):
                     continue
         return _rows(sorted(pts))
     if k == "yahoo":
-        st, raw = _http(PROXY + "/yf-ohlc?" + urllib.parse.urlencode(
-            {"symbol": e["symbol"], "range": "max", "interval": "1d", "nowarehouse": "1"}), timeout=40)
+        bars = []
+        for rg in ("max", "10y"):                                 # v2.4: Yahoo answers period1=0 with one bar for some
+            try:                                                  # exotic symbols (ops 10326); ten years then gives history
+                st, raw = _http(PROXY + "/yf-ohlc?" + urllib.parse.urlencode(
+                    {"symbol": e["symbol"], "range": rg, "interval": "1d", "nowarehouse": "1"}), timeout=40)
+                bars = json.loads(raw).get("bars") or []
+            except Exception:                                     # noqa: BLE001
+                if rg == "10y":
+                    raise
+                bars = []
+            if len(bars) > 2:
+                break
         out = {}
-        for b in json.loads(raw).get("bars") or []:
+        for b in bars:
             try:
                 d = datetime.fromtimestamp(int(b["time"]), timezone.utc).strftime("%Y-%m-%d")
                 o, h, lo, c = (float(b[x]) for x in ("open", "high", "low", "close"))
