@@ -1296,6 +1296,15 @@ try {
     const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 90000, 500);
     report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), palette: await palState(), app: appLogSince(Date.now() - 120000, /library/i) };
     check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
+    // Standard names (Khalid, 2026-12-17: "on every single system in the world us10y is for us 10 year treasury"):
+    // typing us10y or dxy leads with that name, which charts from its freshest source.
+    for (const [q, want] of [['us10y', 'US10Y'], ['dxy', 'DXY']]) {
+      await palL.locator('#q').fill(q, { timeout: 10000 }).catch(() => {});
+      const sr = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.slice(0, 3).find(x => new RegExp('^' + want + ' · ').test(x.t)) ? r : null; }, 45000, 500);
+      report['searchStd_' + want] = sr ? sr.slice(0, 5).map(x => `${x.t} [${x.k}]`) : ((await T((t) => t.paletteRows()).catch(() => null)) || []).slice(0, 5).map(x => `${x.t} [${x.k}]`);
+      check(`typing "${q}" puts ${want} in the first three rows`, !!sr, report['searchStd_' + want]);
+    }
+    await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {});
     // A filter button that can't be clicked fails its own check below instead of stopping the whole run.
     const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { const lines = String(e.message).split('\n'); console.log(`palette click ${sel}: ${lines[0]} | ${lines.filter(l => /intercepts|detached|stable|visible|enabled|retrying/i.test(l)).slice(-4).join(' | ')}`, JSON.stringify(await palState())); return false; } };
     await palClick('#filters button[data-m="economy"]');
