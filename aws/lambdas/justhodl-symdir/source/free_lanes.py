@@ -29,6 +29,13 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.0 (ops 10321+, Khalid 2026-12-18 "map all the free ones"): kind "route" reads another free series
+            JustHodl's own series service already serves (oecd:, eia:, boe:, ecb:, fred: ...) through the data
+            proxy; kind "imfsdmx" reads one series of any IMF statistics flow (monetary base, reserves, trade,
+            labour ...) from the IMF's SDMX service; kind "dbnomics" reads one series from DBnomics' free API
+            (national statistics offices and central banks it mirrors).  Each may carry transform yoy / mom / qoq
+            (percent change on a year / on the previous observation / on three months) when TradingView prints the
+            change and the source publishes the level.
             Only ids listed in data/warm/free-lanes/alias-map.json, which ops 7987 builds from pairs whose latest
             value equals TradingView's own latest value (and, for markets, whose names agree); never by name alone.
   indexbreadth  (v1.5, 2026-12-15) INDEX:<code><window> "<index> Stocks Above <N>-Day Average" for the S&P 500 and its
@@ -59,7 +66,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.9"
+VERSION = "free-lanes.v2.0"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -276,6 +283,10 @@ ALIAS_MAP = ROOT + "alias-map.json"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 _AM = {"t": 0.0, "map": None}
 _YAHOO_SYM = re.compile(r"^[A-Za-z0-9.=^\-]{1,20}$")
+# route targets: provider ids of JustHodl's own series service only (lower-case provider prefix), never a TradingView id,
+# so a route can never point back into this lane
+_ROUTE = re.compile(r"^(fred|oecd|eia|ecb|boe|bis|bisfx|imf|eurostat|worldbank|boj|statcan|nyfed|ofr|ofr-fsi|treasury|census|"
+                    r"bls|official-yields|ustpar|cboeindex|regionalfed|te):[A-Za-z0-9_.,@:\-]{2,200}$")
 
 
 # reviewed in code, not in the S3 map: official free files for ids no other free feed carries (VSTOXX from STOXX's own
@@ -330,6 +341,18 @@ def _alias_entry(tv_id):
     if k == "cboe_vx" and e.get("root") == "VX":
         return e
     if k in ("boc", "rba", "mof") and str(e.get("series") or "") in OFFICIAL_YIELDS.get(k, {}):
+        return e
+    if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
+        return None
+    if k == "route" and _ROUTE.match(str(e.get("target") or "")):
+        return e
+    if k == "imfsdmx" and re.match(r"^[A-Z][A-Z0-9_]{1,30}$", str(e.get("flow") or "")) and \
+            re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}$", str(e.get("ver") or "")) and \
+            re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]+){1,8}$", str(e.get("key") or "")):
+        return e
+    if k == "dbnomics" and re.match(r"^[A-Za-z0-9_\-]{1,40}$", str(e.get("provider") or "")) and \
+            re.match(r"^[A-Za-z0-9_\-.]{1,60}$", str(e.get("dataset") or "")) and \
+            re.match(r"^[A-Za-z0-9_\-.:]{1,160}$", str(e.get("series") or "")) and ".." not in str(e.get("series")):
         return e
     if k == "weo" and re.match(r"^IMF\.RES,WEO_20\d\d_(APR|OCT)_VINTAGE,1\.0\.0$", str(e.get("flow") or "")) and \
             re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and re.match(r"^[A-Z_]{2,30}$", str(e.get("ind") or "")):
@@ -744,6 +767,8 @@ def _alias_fetch(e, s3=None, bucket=None):
         return _rows(sorted(pts.items()))
     if k == "cboe_vx":
         return _cboe_vx_front()
+    if k in ("route", "imfsdmx", "dbnomics"):
+        return _rows(_transform(_kind2_points(e), e.get("transform")))
     pts = []
     if k == "boc":
         st, raw = _http("https://www.bankofcanada.ca/valet/observations/%s/json?start_date=2000-01-01" % e["series"], timeout=60)
@@ -806,6 +831,81 @@ def _alias_fetch(e, s3=None, bucket=None):
             if x is not None and str(y).isdigit() and (not through or y <= through):   # DataMapper carries forecasts
                 pts.append(("%s-01-01" % y, float(x)))
     return _rows(sorted(pts))
+
+
+def _period(p):
+    """SDMX / DBnomics period -> YYYY-MM-DD (2026-M03, 2026M03, 2026-03, 2026-Q1, 2026Q1, 2026, 2026-03-31)."""
+    p = str(p or "").strip()
+    m = re.match(r"^(\d{4})-?M(\d{1,2})$", p) or re.match(r"^(\d{4})-(\d{2})$", p)
+    if m:
+        return "%s-%02d-01" % (m.group(1), int(m.group(2)))
+    m = re.match(r"^(\d{4})-?Q([1-4])$", p)
+    if m:
+        return "%s-%02d-01" % (m.group(1), int(m.group(2)) * 3 - 2)
+    if re.match(r"^\d{4}$", p):
+        return p + "-01-01"
+    return p[:10] if re.match(r"^\d{4}-\d{2}-\d{2}", p) else ""
+
+
+def _kind2_points(e):
+    """[(date, value)] oldest first for kinds route / imfsdmx / dbnomics (level, before any transform)."""
+    k, pts = e["kind"], {}
+    if k == "route":
+        st, raw = _http(PROXY + "/series?id=" + urllib.parse.quote(e["target"], safe=""), timeout=60)
+        for r in json.loads(raw).get("ohlc") or []:
+            try:
+                pts[str(r[0])[:10]] = float(r[4])
+            except (IndexError, TypeError, ValueError):
+                continue
+    elif k == "imfsdmx":
+        st, raw = _http_h("https://api.imf.org/external/sdmx/2.1/data/IMF.STA,%s,%s/%s?startPeriod=1990"
+                          % (e["flow"], e["ver"], e["key"]), {"Accept": "application/vnd.sdmx.structurespecificdata+xml;version=2.1"}, 60)
+        for m in re.finditer(rb"<Obs\b[^>]*>", raw):
+            t = re.search(rb'TIME_PERIOD="([^"]+)"', m.group(0))
+            v = re.search(rb'OBS_VALUE="([-0-9.Ee+]+)"', m.group(0))
+            if t and v:
+                d = _period(t.group(1).decode())
+                if d:
+                    pts[d] = float(v.group(1))
+    elif k == "dbnomics":
+        st, raw = _http("https://api.db.nomics.world/v22/series/%s/%s/%s?observations=1&format=json"
+                        % (e["provider"], e["dataset"], urllib.parse.quote(e["series"], safe=".-_:")), timeout=60)
+        docs = ((json.loads(raw).get("series") or {}).get("docs") or [])
+        if docs:
+            for p, v in zip(docs[0].get("period") or [], docs[0].get("value") or []):
+                d = _period(p)
+                if d and isinstance(v, (int, float)):
+                    pts[d] = float(v)
+    return sorted(pts.items())
+
+
+def _transform(pts, how):
+    """Percent change the way TradingView prints it: yoy against the observation one year earlier, qoq against the one
+    three months earlier (the same day for monthly / quarterly data, else the last one at most 10 days before that
+    day), mom against the previous observation."""
+    if not how or not pts:
+        return pts
+    import bisect
+    ds = [d for d, _ in pts]
+    out = []
+    for i, (d, v) in enumerate(pts):
+        base = None
+        if how == "mom":
+            base = pts[i - 1][1] if i else None
+        else:
+            y, m = int(d[:4]), int(d[5:7]) - (12 if how == "yoy" else 3)
+            while m < 1:
+                y, m = y - 1, m + 12
+            try:
+                ref = date(y, m, min(int(d[8:10]), 28 if m == 2 else 30 if m in (4, 6, 9, 11) else 31))
+            except ValueError:
+                continue
+            j = bisect.bisect_right(ds, ref.isoformat()) - 1
+            if j >= 0 and (ref - date.fromisoformat(ds[j])).days <= 10:
+                base = pts[j][1]
+        if base not in (None, 0):
+            out.append((d, round((v / base - 1) * 100, 6)))
+    return out
 
 
 CBOE_VX_LIST = "https://www.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/"
@@ -918,12 +1018,18 @@ def alias_lane(s3, bucket, tv_id):
              "boc": OFFICIAL_YIELDS["boc"].get(e.get("series"), ""),
              "rba": OFFICIAL_YIELDS["rba"].get(e.get("series"), ""),
              "mof": OFFICIAL_YIELDS["mof"].get(e.get("series"), ""),
+             "route": "%s through JustHodl's series service" % e.get("target"),
+             "imfsdmx": "IMF %s %s" % (e.get("flow"), e.get("key")),
+             "dbnomics": "DBnomics %s/%s/%s" % (e.get("provider"), e.get("dataset"), e.get("series")),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ((str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
-    symbol = e.get("symbol") or e.get("key") or e.get("code") or e.get("series") or \
+    if e.get("transform"):
+        label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
+    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "stoxx": "STOXX", "cboe_vx": "Cboe",
-                "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF"}[e["kind"]],
+                "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
+                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
