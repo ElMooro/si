@@ -1,132 +1,188 @@
-executing-against: 576ba3a9dd6cccf8c639f7bdff28c7135044c719
-── 1. site deploy ──
-[00:19:07] my-heatmap 1.3.0 live after 10 checks
-[00:19:07] FRED HY yield to worst last: {'time': 1797379200, 'value': 8.76, 'date': '2026-12-16'}
-[00:19:07] installing playwright
+executing-against: ca952d043ec2052af1e935dc911718f28c179ed8
+── standard names the heat map cannot price on its own ──
+[00:52:37] US10Y 500 n=0 last=None None unit=None provider=None 24.8s
+[00:52:37] DXY 500 n=0 last=None None unit=None provider=None 1.8s
+[00:52:37] HYYTW 500 n=0 last=None None unit=None provider=None 23.4s
+[00:52:37] ES1! 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] FTSEMIB 500 n=0 last=None None unit=None provider=None 24.2s
+[00:52:37] XU100 500 n=0 last=None None unit=None provider=None 24.0s
+[00:52:37] DE05Y 500 n=0 last=None None unit=None provider=None 24.0s
+[00:52:37] GB30Y 500 n=0 last=None None unit=None provider=None 24.2s
+[00:52:37] JP05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] FR02Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] FR05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] FR30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] IT05Y 500 n=0 last=None None unit=None provider=None 1.8s
+[00:52:37] IT30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] ES02Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] ES05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] ES30Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] AU30Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] CN02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] CN05Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] CN30Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] IN02Y 500 n=0 last=None None unit=None provider=None 1.9s
+[00:52:37] IN05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] IN30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] KR02Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] KR05Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] KR30Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] BR02Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] BR05Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] BR30Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] MX02Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] MX05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] MX30Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] CH02Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] CH05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] CH30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] NL02Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] NL05Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] NL30Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] PT02Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] PT05Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] PT30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] GR02Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] GR05Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] GR30Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] AT02Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] AT05Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] AT10Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] AT30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] BE02Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] BE05Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] BE10Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] BE30Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] IE02Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] IE05Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] IE10Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] IE30Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] SE02Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] SE05Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] SE10Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] SE30Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] NO02Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] NO05Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] NO10Y 500 n=0 last=None None unit=None provider=None 0.6s
+[00:52:37] NO30Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] DK02Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] DK05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] DK10Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] DK30Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] NZ02Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] NZ05Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] NZ10Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] NZ30Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] ZA02Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] ZA05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] ZA10Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] ZA30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] TR02Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] TR05Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] TR10Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] TR30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] ID02Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] ID05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] ID10Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] ID30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] SG02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] SG05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] SG10Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] SG30Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] HK02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] HK05Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] HK10Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] HK30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] PL02Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] PL05Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] PL10Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] PL30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] CL02Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] CL05Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] CL10Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] CL30Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] CO02Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] CO05Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] CO10Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] CO30Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] RU02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] RU05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] RU10Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] RU30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] TW02Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] TW05Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] TW10Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] TW30Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] FI02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] FI05Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] FI10Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] FI30Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] CZ02Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] CZ05Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] CZ10Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] CZ30Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] HU02Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] HU05Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] HU10Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] HU30Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] IL02Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] IL05Y 500 n=0 last=None None unit=None provider=None 0.7s
+[00:52:37] IL10Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] IL30Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] TH02Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] TH05Y 500 n=0 last=None None unit=None provider=None 1.2s
+[00:52:37] TH10Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] TH30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] MY02Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] MY05Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] MY10Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] MY30Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] PH02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] PH05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] PH10Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] PH30Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] VN02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] VN05Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] VN10Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] VN30Y 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] PE02Y 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] PE05Y 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] PE10Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] PE30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] NG02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] NG05Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] NG10Y 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] NG30Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] EG02Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] EG05Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] EG10Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] EG30Y 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] SA02Y 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] SA05Y 500 n=0 last=None None unit=None provider=None 1.7s
+[00:52:37] SA10Y 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] SA30Y 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] BTPBUND 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] EURO 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] YEN 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] POUND 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] SWISSIE 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] AUSSIE 500 n=0 last=None None unit=None provider=None 1.3s
+[00:52:37] KIWI 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] LOONIE 500 n=0 last=None None unit=None provider=None 1.9s
+[00:52:37] YUAN 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] BTC.D 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] ETH.D 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] STABLE.C.D 500 n=0 last=None None unit=None provider=None 1.4s
+[00:52:37] TOTALDEFI 500 n=0 last=None None unit=None provider=None 0.8s
+[00:52:37] TOTALDEFI.D 500 n=0 last=None None unit=None provider=None 1.1s
+[00:52:37] TOTALES 500 n=0 last=None None unit=None provider=None 1.5s
+[00:52:37] TOTAL2ES 500 n=0 last=None None unit=None provider=None 0.9s
+[00:52:37] TOTAL3ES 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] TOTAL 500 n=0 last=None None unit=None provider=None 1.0s
+[00:52:37] TOTAL2 500 n=0 last=None None unit=None provider=None 0.6s
+[00:52:37] TOTAL3 500 n=0 last=None None unit=None provider=None 1.6s
+[00:52:37] FILL []
+[00:52:37] EMPTY ["US10Y", "DXY", "HYYTW", "ES1!", "FTSEMIB", "XU100", "DE05Y", "GB30Y", "JP05Y", "FR02Y", "FR05Y", "FR30Y", "IT05Y", "IT30Y", "ES02Y", "ES05Y", "ES30Y", "AU30Y", "CN02Y", "CN05Y", "CN30Y", "IN02Y", "IN05Y", "IN30Y", "KR02Y", "KR05Y", "KR30Y", "BR02Y", "BR05Y", "BR30Y", "MX02Y", "MX05Y", "MX30Y", "CH02Y", "CH05Y", "CH30Y", "NL02Y", "NL05Y", "NL30Y", "PT02Y", "PT05Y", "PT30Y", "GR02Y", "GR05Y", "GR30Y", "AT02Y", "AT05Y", "AT10Y", "AT30Y", "BE02Y", "BE05Y", "BE10Y", "BE30Y", "IE02Y", "IE05Y", "IE10Y", "IE30Y", "SE02Y", "SE05Y", "SE10Y", "SE30Y", "NO02Y", "NO05Y", "NO10Y", "NO30Y", "DK02Y", "DK05Y", "DK10Y", "DK30Y", "NZ02Y", "NZ05Y", "NZ10Y", "NZ30Y", "ZA02Y", "ZA05Y", "ZA10Y", "ZA30Y", "TR02Y", "TR05Y", "TR10Y", "TR30Y", "ID02Y", "ID05Y", "ID10Y", "ID30Y", "SG02Y", "SG05Y", "SG10Y", "SG30Y", "HK02Y", "HK05Y", "HK10Y", "HK30Y", "PL02Y", "PL05Y", "PL10Y", "PL30Y", "CL02Y", "CL05Y", "CL10Y", "CL30Y", "CO02Y", "CO05Y", "CO10Y", "CO30Y", "RU02Y", "RU05Y", "RU10Y", "RU30Y", "TW02Y", "TW05Y", "TW10Y", "TW30Y", "FI02Y", "FI05Y", "FI10Y", "FI30Y", "CZ02Y", "CZ05Y", "CZ10Y", "CZ30Y", "HU02Y", "HU05Y", "HU10Y", "HU30Y", "IL02Y", "IL05Y", "IL10Y", "IL30Y", "TH02Y", "TH05Y", "TH10Y", "TH30Y", "MY02Y", "MY05Y", "MY10Y", "MY30Y", "PH02Y", "PH05Y", "PH10Y", "PH30Y", "VN02Y", "VN05Y", "VN10Y", "VN30Y", "PE02Y", "PE05Y", "PE10Y", "PE30Y", "NG02Y", "NG05Y", "NG10Y", "NG30Y", "EG02Y", "EG05Y", "EG10Y", "EG30Y", "SA02Y", "SA05Y", "SA10Y", "SA30Y", "BTPBUND", "EURO", "YEN", "POUND", "SWISSIE", "AUSSIE", "KIWI", "LOONIE", "YUAN", "BTC.D", "ETH.D", "STABLE.C.D", "TOTALDEFI", "TOTALDEFI.D", "TOTALES", "TOTAL2ES", "TOTAL3ES", "TOTAL", "TOTAL2", "TOTAL3"]
+[00:52:37] ✅ probe recorded (read only)
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 2. desktop: type DXY and the ICE BofA code, pick them from the list ──
-[00:19:27] typed 'dxy': 3 rows, first [['DX-Y.NYB', 'DXY US Dollar Index (DXY) standard name DXY'], ['CAPITALCOM:DXY', 'CAPITALCOM:DXY DXY (CAPITALCOM) unmapped'], ['DXYZ', 'DXYZ Destiny Tech100 Inc. Stocks, ETFs and funds']]
-[00:19:27] message: Added DXY.
-[00:19:28] typed 'BAMLH0A0HYM2SYTW': 2 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D · 2026-08-06'], ['BAMLH0A0HYM2SYTW', 'BAMLH0A0HYM2SYTW add as typed']]
-[00:19:29] message: Added HY YTW.
-[00:19:30] typed 'ice bofa semi': 29 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D · 2026-08-06'], ['fred:BAMLH0A2HYBSYTW', 'BAMLH0A2HYBSYTW ICE BofA Single-B US High Yield Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D · 20'], ['fred:BAMLH0A3HYCSYTW', 'BAMLH0A3HYCSYTW ICE BofA CCC & Lower US High Yield Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D ·'], ['fred:BAMLH0A1HYBBSYTW', 'BAMLH0A1HYBBSYTW ICE BofA BB US High Yield Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D · 2026-08'], ['fred:BAMLHE00EHYISYTW', 'BAMLHE00EHYISYTW ICE BofA Euro High Yield Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D · 2026-08-'], ['fred:BAMLC0A4CBBBSYTW', 'BAMLC0A4CBBBSYTW ICE BofA BBB US Corporate Index Semi-Annual Yield to Worst FRED (St. Louis Fed) · D · 2026-08']]
-[00:19:31] typed 'unemployment rate': 29 rows, first [['US1M', 'US1M 1-month Treasury bill yield Treasury yield'], ['US3M', 'US3M 3-month Treasury bill yield Treasury yield'], ['US6M', 'US6M 6-month Treasury bill yield Treasury yield'], ['US1Y', 'US1Y 1-year Treasury yield Treasury yield'], ['US2Y', 'US2Y 2-year Treasury note yield Treasury yield'], ['US3Y', 'US3Y 3-year Treasury note yield Treasury yield']]
-[00:19:31] DX-Y.NYB {"price": 106.03, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 0.3406832592031783, "1m": 2.4543434148226906, "1q": 5.797246058670935, "6m": 5.934658807073623, "1y": 7.7869269086103365}, "err": 0, "day": -0.5533670981054284, "flow": {"kind": "proxy", "m1": 134974545}, "tile": "DXY #7 \u270e US Dollar Index (DXY) 106.03 \u22120.6% 1W +0.3% \u25b2+$36M 1M +2.5% \u25b2+$135M 1Q +5.8% \u25b2+$174M 6M +5.9% \u25b2+$167M 1Y +7.8% \u25b2+$323M"}
-[00:19:31] fred:BAMLH0A0HYM2SYTW {"price": 8.76, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 11.999999999999922, "1m": 41.000000000000014, "1q": 109.99999999999997, "6m": 176.99999999999994, "1y": 197.99999999999994}, "err": 0, "day": 1.9999999999999574, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "HY YTW #4 \u270e ICE BofA US High Yield Index Semi-Annual Yield to Worst 8.76% +2bp 1W +12bp \u25b2+$1.5B 1M +41bp \u25b2+$806M 1Q +110bp \u25b2+$4.2B 6M +177bp \u25b2+$3.8B 1Y +198bp \u25b2"}
-── 3. desktop: the seven new groups ──
-[00:19:33] Dollar and currencies: Added 12 from Dollar and currencies.
-[00:19:33] Credit: ICE BofA: Added 11 from Credit: ICE BofA yields and spreads.
-[00:19:34] Rates, curve: Added 10 from Rates, curve and inflation.
-[00:19:35] Volatility: Added 10 from Volatility.
-[00:19:35] Futures: Added 17 from Futures.
-[00:19:36] World stock indexes: Added 15 from World stock indexes.
-[00:19:37] US economy: Added 15 from US economy and liquidity.
-[00:20:00] DX-Y.NYB {"price": 106.03, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 0.3406832592031783, "1m": 2.4543434148226906, "1q": 5.797246058670935, "6m": 5.934658807073623, "1y": 7.7869269086103365}, "err": 0, "day": -0.5533670981054284, "flow": {"kind": "proxy", "m1": 134974545}, "tile": "DXY #29 \u270e US Dollar Index (DXY) 106.03 \u22120.6% 1W +0.3% \u25b2+$36M 1M +2.5% \u25b2+$135M 1Q +5.8% \u25b2+$174M 6
-[00:20:00] fred:DTWEXBGS {"price": 125.1602, "asOf": "2026-12-11", "u": "pct", "ch": {"1w": 0.4583061774214858, "1m": 2.4943024690802007, "1q": 5.877207674985585, "6m": 4.198226068829336, "1y": 4.317552925487589}, "err": 0, "day": -0.03434417011705104, "flow": {"kind": "none", "m1": null}, "tile": "BROAD $ #28 \u270e Nominal Broad U.S. Dollar Index 125.16 \u22120.0% 1W +0.5% no data 1M +2.5% no data 1Q +5.9% no data 6M +4
-[00:20:00] EURUSD=X {"price": 1.072961449623108, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -0.3004173564823409, "1m": -2.3948399678880627, "1q": -6.609434854793916, "6m": -6.361582237123753, "1y": -8.624454159554695}, "err": 0, "day": 0.5429259219955185, "flow": {"kind": "none", "m1": null}, "tile": "EURUSD #84 \u270e 1.07 +0.5% 1W \u22120.3% no data 1M \u22122.4% no data 1Q \u22126.6% no data 6M \u22126.4% no d
-[00:20:00] JPY=X {"price": 161.61900329589844, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.03652249207499736, "1m": 1.3259890173911382, "1q": 3.5163266083988898, "6m": 0.20460281113874323, "1y": 3.93839568540173}, "err": 0, "day": -0.3237825054118293, "flow": {"kind": "none", "m1": null}, "tile": "USDJPY #40 \u270e 161.62 \u22120.3% 1W +0.0% no data 1M +1.3% no data 1Q +3.5% no data 6M +0.2% no data 1Y +3.9% 
-[00:20:00] GBPUSD=X {"price": 1.2786579132080078, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -0.938530162502349, "1m": -3.168516136067967, "1q": -4.27774638943027, "6m": -3.1467797416714127, "1y": -4.396535081206476}, "err": 0, "day": 0.2045820818457278, "flow": {"kind": "none", "m1": null}, "tile": "GBPUSD #90 \u270e 1.28 +0.2% 1W \u22120.9% no data 1M \u22123.2% no data 1Q \u22124.3% no data 6M \u22123.1% no da
-[00:20:00] CNY=X {"price": 6.697500228881836, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.2905035783314691, "1m": 0.47405447699280234, "1q": -0.14759245713751312, "6m": -1.0504352197564404, "1y": -4.905579746086763}, "err": 0, "day": -0.20115834979810288, "flow": {"kind": "none", "m1": null}, "tile": "USDCNY #50 \u270e 6.70 \u22120.2% 1W +0.3% no data 1M +0.5% no data 1Q \u22120.1% no data 6M \u22121.1% no da
-[00:20:00] AUDUSD=X {"price": 0.644994854927063, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -1.1077772949215081, "1m": -3.8984958985840867, "1q": -9.43754581835934, "6m": -8.012941765728776, "1y": -2.4479181271268025}, "err": 0, "day": 0.904993535627252, "flow": {"kind": "none", "m1": null}, "tile": "AUDUSD #102 \u270e 0.6450 +0.9% 1W \u22121.1% no data 1M \u22123.9% no data 1Q \u22129.4% no data 6M \u22128.0% no
-[00:20:00] CAD=X {"price": 1.4440900087356567, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.23599581113848966, "1m": 0.9916753328107708, "1q": 3.220805810267535, "6m": 2.1229499483184977, "1y": 4.767195589192097}, "err": 0, "day": -0.2755327797157814, "flow": {"kind": "none", "m1": null}, "tile": "USDCAD #42 \u270e 1.44 \u22120.3% 1W +0.2% no data 1M +1.0% no data 1Q +3.2% no data 6M +2.1% no data 1Y +4.8% no 
-[00:20:00] CHF=X {"price": 0.8673999905586243, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.2716574390460691, "1m": 3.103566373993738, "1q": 5.154687521451762, "6m": 7.764939835149343, "1y": 9.079477008212589}, "err": 0, "day": -0.5993387294879526, "flow": {"kind": "none", "m1": null}, "tile": "USDCHF #25 \u270e 0.8674 \u22120.6% 1W +0.3% no data 1M +3.1% no data 1Q +5.2% no data 6M +7.8% no data 1Y +9.1% no d
-[00:20:00] MXN=X {"price": 19.921499252319336, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -0.39001485670971947, "1m": 8.180709356842542, "1q": 16.06938023373894, "6m": 14.789959909360295, "1y": 10.602731022359645}, "err": 0, "day": -0.31923869825816187, "flow": {"kind": "none", "m1": null}, "tile": "USDMXN #16 \u270e 19.92 \u22120.3% 1W \u22120.4% no data 1M +8.2% no data 1Q +16.1% no data 6M +14.8% no data 1Y
-[00:20:00] INR=X {"price": 92.09519958496094, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -0.4350352549046921, "1m": -1.9879049338616839, "1q": -3.8664230018445322, "6m": -2.9134876484576244, "1y": 1.2603794996566497}, "err": 0, "day": 0.09259585561613992, "flow": {"kind": "none", "m1": null}, "tile": "USDINR #82 \u270e 92.10 +0.1% 1W \u22120.4% no data 1M \u22122.0% no data 1Q \u22123.9% no data 6M \u22122.9% 
-[00:20:00] KRW=X {"price": 1335.780029296875, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.744394028460138, "1m": 0.20780185527167205, "1q": -3.171369891984066, "6m": -13.123391712023446, "1y": -9.377202897091252}, "err": 0, "day": -1.287313220778219, "flow": {"kind": "none", "m1": null}, "tile": "USDKRW #53 \u270e 1335.78 \u22121.3% 1W +0.7% no data 1M +0.2% no data 1Q \u22123.2% no data 6M \u221213.1% no dat
-[00:20:00] BRL=X {"price": 5.76039981842041, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 1.4762329444362843, "1m": -0.38391221697121614, "1q": 12.417782328094207, "6m": 12.461684805426865, "1y": 4.5919135520016585}, "err": 0, "day": -0.35978886601883975, "flow": {"kind": "none", "m1": null}, "tile": "USDBRL #64 \u270e 5.76 \u22120.4% 1W +1.5% no data 1M \u22120.4% no data 1Q +12.4% no data 6M +12.5% no data 1Y 
-[00:20:00] fred:BAMLH0A0HYM2SYTW {"price": 8.76, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 11.999999999999922, "1m": 41.000000000000014, "1q": 109.99999999999997, "6m": 176.99999999999994, "1y": 197.99999999999994}, "err": 0, "day": 1.9999999999999574, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "HY YTW #15 \u270e ICE BofA US High Yield Index Semi-Annual Yield to Worst 8.76% +2bp 1W +12bp \u25b2+$1.5B 1M +41bp \u25b2+
-[00:20:00] fred:BAMLH0A0HYM2EY {"price": 8.6, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 12.9999999999999, "1m": 34.999999999999964, "1q": 106.99999999999994, "6m": 173.99999999999994, "1y": 192.99999999999997}, "err": 0, "day": 2.999999999999936, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "HY YIELD #20 \u270e ICE BofA US High Yield Index Effective Yield 8.60% +3bp 1W +13bp \u25b2+$1.5B 1M +35bp \u25b2+$806M 1Q +107
-[00:20:00] fred:BAMLH0A0HYM2 {"price": 3.89, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 24.00000000000002, "1m": 55.00000000000003, "1q": 119, "6m": 118.00000000000001, "1y": 91.00000000000001}, "err": 0, "day": -2.0000000000000018, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "HY OAS #10 \u270e ICE BofA US High Yield spread (OAS) 3.89% \u22122bp 1W +24bp \u25b2+$1.5B 1M +55bp \u25b2+$806M 1Q +119bp \u25b2+$4.2B 6M 
-[00:20:00] fred:BAMLH0A1HYBB {"price": 2.39, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 22.00000000000002, "1m": 43.000000000000014, "1q": 84.00000000000001, "6m": 75.00000000000003, "1y": 54}, "err": 0, "day": -2.0000000000000018, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "BB OAS #13 \u270e ICE BofA BB US High Yield Index Option-Adjusted Spread 2.39% \u22122bp 1W +22bp \u25b2+$1.5B 1M +43bp \u25b2+$806M 1Q +84bp
-[00:20:00] fred:BAMLH0A2HYB {"price": 4.37, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 33.00000000000001, "1m": 80.00000000000003, "1q": 159.00000000000003, "6m": 148, "1y": 126.00000000000003}, "err": 0, "day": 0, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "B OAS #5 \u270e ICE BofA Single-B US High Yield Index Option-Adjusted Spread 4.37% 0bp 1W +33bp \u25b2+$1.5B 1M +80bp \u25b2+$806M 1Q +159bp \u25b2+$4.2B 6M 
-[00:20:00] fred:BAMLH0A3HYC {"price": 13.7, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 0.9999999999999787, "1m": 59.999999999999964, "1q": 293.99999999999994, "6m": 426, "1y": 483}, "err": 0, "day": 0, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "CCC OAS #19 \u270e ICE BofA CCC & Lower US High Yield Index Option-Adjusted Spread 13.70% 0bp 1W +1bp \u25b2+$1.5B 1M +60bp \u25b2+$806M 1Q +294bp \u25b2+$4.2B 6M +426bp 
-[00:20:00] fred:BAMLC0A0CMSYTW {"price": 5.93, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 0.9999999999999787, "1m": -4.0000000000000036, "1q": 17.99999999999997, "6m": 79, "1y": 110.99999999999994}, "err": 0, "day": 4.999999999999982, "flow": {"kind": "proxy", "m1": 2049269747}, "tile": "IG YTW #74 \u270e ICE BofA US Corporate Index Semi-Annual Yield to Worst 5.93% +5bp 1W +1bp \u25b2+$455M 1M \u22124bp \u25b2+$2.0B 1Q +18bp
-[00:20:00] fred:BAMLC0A0CMEY {"price": 5.91, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 0, "1m": -4.0000000000000036, "1q": 16.999999999999993, "6m": 78.00000000000003, "1y": 108}, "err": 0, "day": 4.999999999999982, "flow": {"kind": "proxy", "m1": 2049269747}, "tile": "IG YIELD #75 \u270e ICE BofA US Corporate Index Effective Yield 5.91% +5bp 1W 0bp \u25b2+$455M 1M \u22124bp \u25b2+$2.0B 1Q +17bp \u25b2+$9.1B 6M +78bp \u2
-[00:20:00] fred:BAMLC0A0CM {"price": 1.03, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 8.000000000000007, "1m": 13, "1q": 25, "6m": 28.000000000000004, "1y": 21.999999999999996}, "err": 0, "day": 0, "flow": {"kind": "proxy", "m1": 2049269747}, "tile": "IG OAS #7 \u270e ICE BofA US Corporate spread (OAS) 1.03% 0bp 1W +8bp \u25b2+$455M 1M +13bp \u25b2+$2.0B 1Q +25bp \u25b2+$9.1B 6M +28bp \u25b2+$8.7B 1Y +22bp \u25b2+$13B"}
-[00:20:00] fred:BAMLC0A4CBBB {"price": 1.29, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 9.000000000000007, "1m": 16.999999999999993, "1q": 33.00000000000001, "6m": 36, "1y": 26}, "err": 0, "day": 1.0000000000000009, "flow": {"kind": "proxy", "m1": 2049269747}, "tile": "BBB OAS #3 \u270e ICE BofA BBB US Corporate Index Option-Adjusted Spread 1.29% +1bp 1W +9bp \u25b2+$455M 1M +17bp \u25b2+$2.0B 1Q +33bp \u25b2+$9.1B 6M +36b
-[00:20:00] fred:BAMLEMCBPIOAS {"price": 2.02, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 11.00000000000001, "1m": 28.000000000000004, "1q": 68, "6m": 59.00000000000001, "1y": 47}, "err": 0, "day": -0.9999999999999787, "flow": {"kind": "none", "m1": null}, "tile": "EM CORP OAS #11 \u270e ICE BofA Emerging Markets Corporate Plus Index Option-Adjusted Spread 2.02% \u22121bp 1W +11bp no data 1M +28bp no data 1Q +68bp no data 6M
-[00:20:00] fred:BAMLHE00EHYIOAS {"price": 3.75, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 16.000000000000014, "1m": 49.00000000000002, "1q": 100.99999999999997, "6m": 116.00000000000001, "1y": 104}, "err": 0, "day": 8.000000000000007, "flow": {"kind": "none", "m1": null}, "tile": "EURO HY OAS #12 \u270e ICE BofA Euro High Yield Index Option-Adjusted Spread 3.75% +8bp 1W +16bp no data 1M +49bp no data 1Q +101bp no data 6M +11
-[00:20:00] fred:SOFR {"price": 4.18, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 26.999999999999957, "1m": 24.999999999999957, "1q": 55.99999999999996, "6m": 54.999999999999986, "1y": 48.99999999999998}, "err": 0, "day": -2.000000000000046, "flow": {"kind": "none", "m1": null}, "tile": "SOFR #14 \u270e Secured Overnight Financing Rate 4.18% \u22122bp 1W +27bp no data 1M +25bp no data 1Q +56bp no data 6M +55bp no dat
-[00:20:00] fred:DFF {"price": 4.14, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 24.999999999999957, "1m": 25.99999999999998, "1q": 50.99999999999998, "6m": 50.99999999999998, "1y": 49.99999999999996}, "err": 0, "day": 0, "flow": {"kind": "none", "m1": null}, "tile": "FED FUNDS #4 \u270e Federal Funds Effective Rate 4.14% 0bp 1W +25bp no data 1M +26bp no data 1Q +51bp no data 6M +51bp no data 1Y +50bp no data"}
-[00:20:00] fred:T10Y2Y {"price": 0.18, "asOf": "2026-12-17", "u": "bp", "ch": {"1w": 3, "1m": -12, "1q": -9.000000000000002, "6m": -10.999999999999998, "1y": -49.00000000000001}, "err": 0, "day": -1.0000000000000009, "flow": {"kind": "none", "m1": null}, "tile": "10Y-2Y #110 \u270e 10-Year Treasury Constant Maturity Minus 2-Year Treasury Constant Maturity 0.18% \u22121bp 1W +3bp no data 1M \u221212bp no data 1Q \u22129b
-[00:20:00] fred:T10Y3M {"price": 0.59, "asOf": "2026-12-17", "u": "bp", "ch": {"1w": 2.0000000000000018, "1m": -18.000000000000004, "1q": -23, "6m": -7.000000000000006, "1y": 6.999999999999995}, "err": 0, "day": 7.9999999999999964, "flow": {"kind": "none", "m1": null}, "tile": "10Y-3M #109 \u270e 10-Year Treasury Constant Maturity Minus 3-Month Treasury Constant Maturity 0.59% +8bp 1W +2bp no data 1M \u221218bp no data 
-[00:20:00] fred:T10YIE {"price": 2.13, "asOf": "2026-12-17", "u": "pts", "ch": {"1w": 0, "1m": -0.08000000000000007, "1q": -0.20000000000000018, "6m": -0.1299999999999999, "1y": -0.11000000000000032}, "err": 0, "day": 0.040000000000000036, "flow": {"kind": "none", "m1": null}, "tile": "10Y BREAKEVEN #108 \u270e 10-Year Breakeven Inflation Rate 2.13% +0.04 pt 1W 0.00 pt no data 1M \u22120.08 pt no data 1Q \u22120.20 pt n
-[00:20:00] fred:DFII10 {"price": 2.81, "asOf": "2026-12-16", "u": "pts", "ch": {"1w": 0, "1m": -0.10999999999999988, "1q": 0.1299999999999999, "6m": 0.6699999999999999, "1y": 0.8900000000000001}, "err": 0, "day": 0.040000000000000036, "flow": {"kind": "none", "m1": null}, "tile": "10Y REAL #101 \u270e Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity, Quoted on an Investment Basis, Inflation-Indexed 
-[00:20:00] fred:MORTGAGE30US {"price": 7.15, "asOf": "2026-12-17", "u": "bp", "ch": {"1w": -8.000000000000007, "1m": 4.0000000000000036, "1q": 20.000000000000018, "6m": 63.00000000000008, "1y": 93.00000000000006}, "err": 0, "day": -8.000000000000007, "flow": {"kind": "none", "m1": null}, "tile": "30Y MORTGAGE #32 \u270e 30-Year Fixed Rate Mortgage Average in the United States 7.15% \u22128bp 1W \u22128bp no data 1M +4bp no da
-[00:20:00] fred:IORB {"price": 4.15, "asOf": "2026-12-18", "u": "bp", "ch": {"1w": 0, "1m": 25.000000000000043, "1q": 25.000000000000043, "6m": 50.00000000000004, "1y": 50.00000000000004}, "err": 0, "day": 0, "flow": {"kind": "none", "m1": null}, "tile": "IORB #6 \u270e Interest Rate on Reserve Balances (IORB Rate) 4.15% 0bp 1W 0bp no data 1M +25bp no data 1Q +25bp no data 6M +50bp no data 1Y +50bp no data"}
-[00:20:00] fred:T5YIE {"price": 2.11, "asOf": "2026-12-17", "u": "pts", "ch": {"1w": -0.03000000000000025, "1m": -0.1499999999999999, "1q": -0.20999999999999996, "6m": -0.20000000000000018, "1y": -0.1499999999999999}, "err": 0, "day": 0.040000000000000036, "flow": {"kind": "none", "m1": null}, "tile": "T5YIE #116 \u270e 5-Year Breakeven Inflation Rate 2.11% +0.04 pt 1W \u22120.03 pt no data 1M \u22120.15 pt no data 1Q 
-[00:20:00] fred:DFII5 {"price": 2.66, "asOf": "2026-12-16", "u": "pts", "ch": {"1w": 0.020000000000000018, "1m": -0.020000000000000018, "1q": 0.15000000000000036, "6m": 0.8600000000000001, "1y": 1.2200000000000002}, "err": 0, "day": 0.03000000000000025, "flow": {"kind": "none", "m1": null}, "tile": "DFII5 #66 \u270e Market Yield on U.S. Treasury Securities at 5-Year Constant Maturity, Quoted on an Investment Basis, Inf
-[00:20:00] ^VIX {"price": 20.3799991607666, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -22.302708667798033, "1m": -19.952867660565644, "1q": 31.994816804656057, "6m": 10.520599623226246, "1y": 15.664007889191932}, "err": 0, "day": -14.261679561263286, "flow": {"kind": "none", "m1": null}, "tile": "VIX #138 \u270e Cboe Volatility Index 20.38 \u221214.3% 1W \u221222.3% no data 1M \u221220.0% no data 1Q +32.0% n
-[00:20:00] ^VIX9D {"price": 19.479999542236328, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -31.26323416601148, "1m": -27.041202301105336, "1q": 45.48169561437314, "6m": 4.562535801181156, "1y": 23.68253677610368}, "err": 0, "day": -16.215055732316863, "flow": {"kind": "none", "m1": null}, "tile": "VIX 9D #144 \u270e 19.48 \u221216.2% 1W \u221231.3% no data 1M \u221227.0% no data 1Q +45.5% no data 6M +4.6% no da
-[00:20:00] ^VIX3M {"price": 22.010000228881836, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -14.78900389511163, "1m": -11.889509078384087, "1q": 18.652297219013604, "6m": 6.741024893673653, "1y": 9.611555341179368}, "err": 0, "day": -10.199918305402855, "flow": {"kind": "none", "m1": null}, "tile": "VIX 3M #133 \u270e 3-month VIX 22.01 \u221210.2% 1W \u221214.8% no data 1M \u221211.9% no data 1Q +18.7% no data 6
-[00:20:00] ^VIX6M {"price": 23.34000015258789, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -9.674922543487774, "1m": -8.00157910718795, "1q": 14.975374530937845, "6m": 3.1830207190164383, "1y": 5.420057795938837}, "err": 0, "day": -6.974890352160868, "flow": {"kind": "none", "m1": null}, "tile": "VIX 6M #124 \u270e 23.34 \u22127.0% 1W \u22129.7% no data 1M \u22128.0% no data 1Q +15.0% no data 6M +3.2% no data 1Y
-[00:20:00] ^VVIX {"price": 92.98999786376953, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -19.5031158535349, "1m": -23.32618832476159, "1q": 6.0077480275075645, "6m": -1.6291134406156593, "1y": -6.907599927960306}, "err": 0, "day": -6.907599927960306, "flow": {"kind": "none", "m1": null}, "tile": "VVIX #142 \u270e VIX of VIX 92.99 \u22126.9% 1W \u221219.5% no data 1M \u221223.3% no data 1Q +6.0% no data 6M \u22
-[00:20:00] ^MOVE {"price": 87.841796875, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 2.022992886178865, "1m": -13.787617160663457, "1q": 15.24769806896844, "6m": 24.316151036522182, "1y": 40.00923577461184}, "err": 0, "day": 1.480821802864063, "flow": {"kind": "none", "m1": null}, "tile": "MOVE #135 \u270e ICE BofA MOVE bond volatility 87.84 +1.5% 1W +2.0% no data 1M \u221213.8% no data 1Q +15.2% no data 6M +24
-[00:20:00] ^OVX {"price": 40.29999923706055, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 9.779352334842105, "1m": -19.238480952429736, "1q": -22.663598608642076, "6m": -24.88350775233209, "1y": 9.68970439835406}, "err": 0, "day": 3.5723448858889784, "flow": {"kind": "none", "m1": null}, "tile": "OIL VOL #137 \u270e 40.30 +3.6% 1W +9.8% no data 1M \u221219.2% no data 1Q \u221222.7% no data 6M \u221224.9% no dat
-[00:20:00] ^GVZ {"price": 27.649999618530273, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -10.51779948259618, "1m": 4.497356671323316, "1q": 10.688551341962583, "6m": -2.8119547379812593, "1y": 30.301604680680438}, "err": 0, "day": -5.760056323341745, "flow": {"kind": "none", "m1": null}, "tile": "GOLD VOL #23 \u270e 27.65 \u22125.8% 1W \u221210.5% no data 1M +4.5% no data 1Q +10.7% no data 6M \u22122.8% no da
-[00:20:00] ^SKEW {"price": 141.00999450683594, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 0.6423480783411595, "1m": -2.825446961801714, "1q": -3.2189447766922785, "6m": -1.1288743973302373, "1y": -8.130829721602916}, "err": 0, "day": 1.067940215558827, "flow": {"kind": "none", "m1": null}, "tile": "SKEW #86 \u270e 141.01 +1.1% 1W +0.6% no data 1M \u22122.8% no data 1Q \u22123.2% no data 6M \u22121.1% no data 1
-[00:20:00] lib:deribit/dvol.btc.close {"price": 71.45, "asOf": "2026-12-17", "u": "pts", "ch": {"1w": -1.8599999999999994, "1m": 28.160000000000004, "1q": 37.86, "6m": 31.910000000000004, "1y": 24.450000000000003}, "err": 0, "day": -2.530000000000001, "flow": {"kind": "none", "m1": null}, "tile": "BTC DVOL #17 \u270e Deribit BTC implied volatility index (DVOL), close 71.45% \u22122.53 pt 1W \u22121.86 pt no data 1M +28.2 pt no data 1Q
-[00:20:00] ES=F {"price": 7230.75, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 2.291777188328914, "1m": -1.4951297595531599, "1q": -5.571119149780324, "6m": -3.6982454292099454, "1y": 6.675764393464401}, "err": 0, "day": 3.707554949980274, "flow": {"kind": "proxy", "m1": -33026282890}, "tile": "ES #78 \u270e S&P 500 futures 7230.75 +3.7% 1W +2.3% \u25bc\u2212$11B 1M \u22121.5% \u25bc\u2212$33B 1Q \u22125.6% \u
-[00:20:00] NQ=F {"price": 27449.75, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 4.282457973216824, "1m": 0.9673830082668866, "1q": -7.307196236114488, "6m": -9.297052856645461, "1y": 9.675067174093277}, "err": 0, "day": 4.574459979427781, "flow": {"kind": "proxy", "m1": 6134576967}, "tile": "NQ #43 \u270e Nasdaq 100 futures 27,450 +4.6% 1W +4.3% \u25bc\u2212$327M 1M +1.0% \u25b2+$6.1B 1Q \u22127.3% \u25b2+$36B
-[00:20:00] YM=F {"price": 49360, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.6689508892152141, "1m": -1.8160841803751548, "1q": -4.638627538107842, "6m": -5.007505484777342, "1y": 2.859048095357175}, "err": 0, "day": 2.970627503337786, "flow": {"kind": "proxy", "m1": 1954832086}, "tile": "YM #81 \u270e Dow futures 49,360 +3.0% 1W +0.7% \u25b2+$497M 1M \u22121.8% \u25b2+$2.0B 1Q \u22124.6% \u25b2+$822M 6M \u2
-[00:20:00] RTY=F {"price": 2684.699951171875, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 1.4472509915906873, "1m": -1.3703177379913667, "1q": -6.561605947955396, "6m": -9.323039625963236, "1y": 6.955892064968006}, "err": 0, "day": 2.9804354112725306, "flow": {"kind": "proxy", "m1": 3215697523}, "tile": "RTY #76 \u270e Russell 2000 futures 2684.70 +3.0% 1W +1.4% \u25b2+$4.5B 1M \u22121.4% \u25b2+$3.2B 1Q \u2212
-[00:20:00] CL=F {"price": 80.5199966430664, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 4.3005179094114165, "1m": -3.2909025016368054, "1q": -19.720843277027946, "6m": 5.117491184114931, "1y": 43.40159297405477}, "err": 0, "day": 2.7827424139428736, "flow": {"kind": "proxy", "m1": null}, "tile": "WTI OIL #92 \u270e WTI crude oil futures 80.52 +2.8% 1W +4.3% \u25bc\u2212$11M 1M \u22123.3% no data 1Q \u221219.7%
-[00:20:00] BZ=F {"price": 87.25, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 2.9255673648023395, "1m": -5.111470477685575, "1q": -16.000772414660336, "6m": 9.2673784186448, "1y": 45.85423009881608}, "err": 0, "day": 1.2415870167500564, "flow": {"kind": "proxy", "m1": null}, "tile": "BRENT #107 \u270e Brent crude futures 87.25 +1.2% 1W +2.9% \u25bc\u2212$99M 1M \u22125.1% no data 1Q \u221216.0% no data 6M +9.3%
-[00:20:00] NG=F {"price": 3.632999897003174, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -8.511711479773654, "1m": 7.740211139026387, "1q": 24.759614380865337, "6m": 12.372404948752536, "1y": -7.036849946374124}, "err": 0, "day": -6.774446300850467, "flow": {"kind": "proxy", "m1": null}, "tile": "NAT GAS #18 \u270e Natural gas futures 3.63 \u22126.8% 1W \u22128.5% \u25bc\u2212$145M 1M +7.7% no data 1Q +24.8% n
-[00:20:00] GC=F {"price": 3712.89990234375, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 0.8032140162801626, "1m": -3.541248662874985, "1q": -14.485565973325832, "6m": -12.794619042341427, "1y": -14.406514263035897}, "err": 0, "day": 2.0363815686846864, "flow": {"kind": "proxy", "m1": -2353118602}, "tile": "GOLD #98 \u270e Gold futures 3712.90 +2.0% 1W +0.8% \u25bc\u2212$813M 1M \u22123.5% \u25bc\u2212$2.4B 1Q 
-[00:20:00] SI=F {"price": 43.55500030517578, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 0.6075036713333315, "1m": -3.2089607024895606, "1q": -34.55886702184, "6m": -34.26156197911718, "1y": -32.56905132088139}, "err": 0, "day": 5.253618228465351, "flow": {"kind": "proxy", "m1": -225548367}, "tile": "SILVER #91 \u270e Silver futures 43.56 +5.3% 1W +0.6% \u25bc\u2212$75M 1M \u22123.2% \u25bc\u2212$226M 1Q \u221
-[00:20:00] HG=F {"price": 5.480999946594238, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 1.707181456139839, "1m": -3.153991900803721, "1q": -17.14285508330774, "6m": -14.016783740933302, "1y": 2.1336075261813914}, "err": 0, "day": 4.949738759881872, "flow": {"kind": "proxy", "m1": null}, "tile": "COPPER #89 \u270e Copper futures 5.48 +4.9% 1W +1.7% no data 1M \u22123.2% no data 1Q \u221217.1% no data 6M \u2212
-[00:20:00] PL=F {"price": 1312.5999755859375, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 1.8941177875271498, "1m": -3.4923903281107505, "1q": -27.219297167400192, "6m": -23.023691463052685, "1y": -32.87650342183904}, "err": 0, "day": 4.273905677704515, "flow": {"kind": "proxy", "m1": null}, "tile": "PLATINUM #95 \u270e Platinum futures 1312.60 +4.3% 1W +1.9% \u25bc\u2212$8.6M 1M \u22123.5% no data 1Q \u221227
-[00:20:00] ZN=F {"price": 106.203125, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -0.5995905235448906, "1m": 0.3988183161004466, "1q": 0.11783767859772087, "6m": -3.383084577114426, "1y": -5.96292197011622}, "err": 0, "day": -0.5995905235448906, "flow": {"kind": "proxy", "m1": 2580281515}, "tile": "10Y NOTE FUT #51 \u270e 10-year note futures 106.20 \u22120.6% 1W \u22120.6% \u25b2+$736M 1M +0.4% \u25b2+$2.6B 1
-[00:20:00] ZB=F {"price": 106.46875, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -1.7872585759584947, "1m": 0.20588235294116686, "1q": -1.0168506682161516, "6m": -6.4781773263793525, "1y": -8.463191832348205}, "err": 0, "day": -1.41782407407407, "flow": {"kind": "proxy", "m1": 3535269304}, "tile": "BOND FUT #54 \u270e 30-year bond futures 106.47 \u22121.4% 1W \u22121.8% \u25b2+$1.1B 1M +0.2% \u25b2+$3.5B 1Q \u
-[00:20:00] ZC=F {"price": 441, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 2.1424435437174205, "1m": -1.2870733072188, "1q": -16.870876531573987, "6m": 4.750593824228022, "1y": 0.11350737797957144}, "err": 0, "day": 0.7424328954882986, "flow": {"kind": "none", "m1": null}, "tile": "CORN #73 \u270e 441.00 +0.7% 1W +2.1% no data 1M \u22121.3% no data 1Q \u221216.9% no data 6M +4.8% no data 1Y +0.1% no data"}
-[00:20:00] ZW=F {"price": 551.25, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 1.8946395563770757, "1m": -7.391852162956736, "1q": -24.174690508940856, "6m": -10.036719706242348, "1y": 8.888888888888879}, "err": 0, "day": 0.9153318077803174, "flow": {"kind": "none", "m1": null}, "tile": "WHEAT #120 \u270e 551.25 +0.9% 1W +1.9% no data 1M \u22127.4% no data 1Q \u221224.2% no data 6M \u221210.0% no data 1Y +8.9% 
-[00:20:00] ZS=F {"price": 1257.5, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -1.139937106918243, "1m": 2.611179110567119, "1q": -4.716802424701649, "6m": 11.086572438162534, "1y": 18.828254193243566}, "err": 0, "day": 1.2479871175523405, "flow": {"kind": "none", "m1": null}, "tile": "SOYBEANS #26 \u270e 1257.50 +1.2% 1W \u22121.1% no data 1M +2.6% no data 1Q \u22124.7% no data 6M +11.1% no data 1Y +18.8% no d
-[00:20:00] BTC=F {"price": 45125, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": -3.134056026618015, "1m": -27.81732384227785, "1q": -44.51616869543834, "6m": -28.310429740249422, "1y": -46.799103984909216}, "err": 0, "day": 2.966343411294914, "flow": {"kind": "proxy", "m1": -4528965422}, "tile": "BTC CME #145 \u270e 45,125 +3.0% 1W \u22123.1% \u25bc\u2212$324M 1M \u221227.8% \u25bc\u2212$4.5B 1Q \u221244.5% \u25b
-[00:20:00] ^NDX {"price": 27406.294921875, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 5.489500529583835, "1m": 1.4981046504156437, "1q": -6.930033281479009, "6m": -7.6325643651598885, "1y": 11.192507577116695}, "err": 0, "day": 4.39427612002703, "flow": {"kind": "proxy", "m1": 6134576967}, "tile": "NDX #37 \u270e Nasdaq 100 27,406 +4.4% 1W +5.5% \u25bc\u2212$327M 1M +1.5% \u25b2+$6.1B 1Q \u22126.9% \u25b2+$36
-[00:20:00] ^DJI {"price": 48973.7890625, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -0.3556577753415002, "1m": -3.517835204855746, "1q": -5.415906146262239, "6m": -4.891506986030214, "1y": 2.271689058185755}, "err": 0, "day": 2.2066906211368753, "flow": {"kind": "proxy", "m1": 1954832086}, "tile": "DOW #96 \u270e Dow Jones Industrial Average 48,974 +2.2% 1W \u22120.4% \u25b2+$497M 1M \u22123.5% \u25b2+$2.0B 1
-[00:20:00] ^RUT {"price": 2667.86279296875, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 0.5590876661055288, "1m": -1.2586587342751199, "1q": -7.192824755632598, "6m": -8.571586822875343, "1y": 7.044205781850965}, "err": 0, "day": 2.343619612768366, "flow": {"kind": "proxy", "m1": 3215697523}, "tile": "RUT #71 \u270e Russell 2000 2667.86 +2.3% 1W +0.6% \u25b2+$4.5B 1M \u22121.3% \u25b2+$3.2B 1Q \u22127.2% \u25b
-[00:20:00] ^N225 {"price": 60311.71875, "asOf": "2026-12-18", "u": "pct", "ch": {"1w": 4.772219259066235, "1m": 2.181199792246513, "1q": -7.239782440828102, "6m": -15.11786839294823, "1y": 23.081372509004815}, "err": 0, "day": 3.9263954655195388, "flow": {"kind": "none", "m1": null}, "tile": "NIKKEI #30 \u270e Nikkei 225 60,312 +3.9% 1W +4.8% no data 1M +2.2% no data 1Q \u22127.2% no data 6M \u221215.1% no data 1Y
-[00:20:00] ^GDAXI {"price": 24823.369140625, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -4.434568259927019, "1m": -6.67429403405837, "1q": -2.797352387641827, "6m": -0.3494162283119273, "1y": 3.100486178829742}, "err": 0, "day": -1.266419971868904, "flow": {"kind": "none", "m1": null}, "tile": "DAX #115 \u270e Germany DAX 24,823 \u22121.3% 1W \u22124.4% no data 1M \u22126.7% no data 1Q \u22122.8% no data 6M \u2
-[00:20:00] ^FTSE {"price": 10496.599609375, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -4.386881067655657, "1m": -3.5380827619158506, "1q": -1.7953912207045009, "6m": 0.022864191818761093, "1y": 8.382205322350433}, "err": 0, "day": -1.021233366281693, "flow": {"kind": "none", "m1": null}, "tile": "FTSE #97 \u270e UK FTSE 100 10,497 \u22121.0% 1W \u22124.4% no data 1M \u22123.5% no data 1Q \u22121.8% no data 6M
-[00:20:00] ^FCHI {"price": 8012.9501953125, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -4.331895850654776, "1m": -4.059504366469113, "1q": -1.5679410323748977, "6m": -5.141535194665803, "1y": -1.1498657704860804}, "err": 0, "day": -1.367178120582213, "flow": {"kind": "none", "m1": null}, "tile": "CAC 40 #105 \u270e 8012.95 \u22121.4% 1W \u22124.3% no data 1M \u22124.1% no data 1Q \u22121.6% no data 6M \u22125.
-[00:20:00] ^STOXX50E {"price": 5948.72021484375, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -4.2120283733534265, "1m": -6.29501959824238, "1q": -5.071088887836117, "6m": -4.933338514682106, "1y": 4.038072722763797}, "err": 0, "day": -0.9916214533314038, "flow": {"kind": "none", "m1": null}, "tile": "STOXX 50 #112 \u270e 5948.72 \u22121.0% 1W \u22124.2% no data 1M \u22126.3% no data 1Q \u22125.1% no data 6M \u22124
-[00:20:00] ^HSI {"price": 21956.810546875, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -2.1675901168953238, "1m": -7.565216018528586, "1q": -11.1555934722967, "6m": -10.35822622647079, "1y": -12.992059923238441}, "err": 0, "day": -0.7662753065313055, "flow": {"kind": "none", "m1": null}, "tile": "HANG SENG #122 \u270e Hang Seng 21,957 \u22120.8% 1W \u22122.2% no data 1M \u22127.6% no data 1Q \u221211.2% no dat
-[00:20:00] 000001.SS {"price": 3622.138916015625, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -0.3557600043145204, "1m": 0.5431913130051091, "1q": -6.924197857490322, "6m": -11.4800968235226, "1y": -5.2989034515202205}, "err": 0, "day": -0.14955074206000063, "flow": {"kind": "none", "m1": null}, "tile": "SHANGHAI #48 \u270e 3622.14 \u22120.1% 1W \u22120.4% no data 1M +0.5% no data 1Q \u22126.9% no data 6M \u221211.
-[00:20:00] ^KS11 {"price": 5039.68994140625, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -4.204428657055759, "1m": -1.1922372040731322, "1q": -24.981954664360394, "6m": -42.24909853785312, "1y": 26.019661503515536}, "err": 0, "day": 0.5918096883971824, "flow": {"kind": "none", "m1": null}, "tile": "KOSPI #70 \u270e 5039.69 +0.6% 1W \u22124.2% no data 1M \u22121.2% no data 1Q \u221225.0% no data 6M \u221242.2% n
-[00:20:00] ^BSESN {"price": 83537.3203125, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -1.1538332830757003, "1m": 1.7447596740179483, "1q": 12.377328754209383, "6m": 8.760548381043144, "1y": -1.3492453470433041}, "err": 0, "day": -1.0923359715427128, "flow": {"kind": "none", "m1": null}, "tile": "SENSEX #34 \u270e 83,537 \u22121.1% 1W \u22121.2% no data 1M +1.7% no data 1Q +12.4% no data 6M +8.8% no data 1Y \u22
-[00:20:00] ^GSPTSE {"price": 34530.08984375, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -0.9057340850551099, "1m": -2.2234298452213475, "1q": -3.7470024731536045, "6m": -1.6939786428553427, "1y": 10.496287500000001}, "err": 0, "day": 0.8439806783742343, "flow": {"kind": "none", "m1": null}, "tile": "TSX #83 \u270e 34,530 +0.8% 1W \u22120.9% no data 1M \u22122.2% no data 1Q \u22123.7% no data 6M \u22121.7% no dat
-[00:20:00] ^AXJO {"price": 8762.7001953125, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -1.2631226826749553, "1m": -0.6699268934168834, "1q": 0.3469813949441569, "6m": -2.2707205180509393, "1y": 2.0318576189600535}, "err": 0, "day": 0.4689443869488663, "flow": {"kind": "none", "m1": null}, "tile": "ASX 200 #67 \u270e 8762.70 +0.5% 1W \u22121.3% no data 1M \u22120.7% no data 1Q +0.3% no data 6M \u22122.3% no dat
-[00:20:00] ^BVSP {"price": 165026.1875, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": -0.3260406726018572, "1m": -2.8211618978076447, "1q": -11.272427039872678, "6m": -2.0348656012917465, "1y": 4.893748371226803}, "err": 0, "day": 0.8655873724100038, "flow": {"kind": "none", "m1": null}, "tile": "BOVESPA #85 \u270e 165,026 +0.9% 1W \u22120.3% no data 1M \u22122.8% no data 1Q \u221211.3% no data 6M \u22122.0% no d
-[00:20:00] fred:UNRATE {"price": 4, "asOf": "2026-11-01", "u": "pts", "ch": {"1w": null, "1m": -0.09999999999999964, "1q": -0.09999999999999964, "6m": -0.2999999999999998, "1y": -0.5}, "err": 0, "day": -0.09999999999999964, "flow": {"kind": "none", "m1": null}, "tile": "UNEMPLOYMENT #126 \u270e Unemployment Rate 4.00% \u22120.10 pt 1W \u2014 no data 1M \u22120.10 pt no data 1Q \u22120.10 pt no data 6M \u22120.30 pt no d
-[00:20:00] fred:PAYEMS {"price": 159209, "asOf": "2026-11-01", "u": "pct", "ch": {"1w": null, "1m": -0.003768489149891252, "1q": 0.0886413357809257, "6m": 0.21905942931241817, "1y": 0.4796496033423914}, "err": 0, "day": -0.003768489149891252, "flow": {"kind": "none", "m1": null}, "tile": "PAYROLLS #57 \u270e All Employees, Total Nonfarm 159,209 \u22120.0% 1W \u2014 no data 1M \u22120.0% no data 1Q +0.1% no data 6M +0.2%
-[00:20:00] fred:ICSA {"price": 181000, "asOf": "2026-12-12", "u": "pct", "ch": {"1w": -7.179487179487176, "1m": -10.396039603960395, "1q": -8.585858585858585, "6m": -21.304347826086957, "1y": -22.97872340425532}, "err": 0, "day": -7.179487179487176, "flow": {"kind": "none", "m1": null}, "tile": "JOBLESS CLAIMS #130 \u270e Initial Claims 181,000 \u22127.2% 1W \u22127.2% no data 1M \u221210.4% no data 1Q \u22128.6% no d
-[00:20:00] fred:CPIAUCSL {"price": 337.196, "asOf": "2026-11-01", "u": "pct", "ch": {"1w": null, "1m": -0.08296886297098904, "1q": 0.9173048893996727, "6m": 0.9632342153249374, "1y": 3.7325072370586687}, "err": 0, "day": -0.08296886297098904, "flow": {"kind": "none", "m1": null}, "tile": "CPI #58 \u270e Consumer Price Index for All Urban Consumers: All Items in U.S. City Average 337.20 \u22120.1% 1W \u2014 no data 1M \u22
-[00:20:00] fred:CPILFESL {"price": 340.732, "asOf": "2026-11-01", "u": "pct", "ch": {"1w": null, "1m": 0.24477787584584743, "1q": 0.8784213876511959, "6m": 1.37182740739199, "1y": 2.926810112281486}, "err": 0, "day": 0.24477787584584743, "flow": {"kind": "none", "m1": null}, "tile": "CORE CPI #52 \u270e Consumer Price Index for All Urban Consumers: All Items Less Food and Energy in U.S. City Average 340.73 +0.2% 1W \u2014
-[00:20:00] fred:INDPRO {"price": 102.2902, "asOf": "2026-11-01", "u": "pct", "ch": {"1w": null, "1m": -0.12205219537725354, "1q": 0.053014593685185574, "6m": 0.5031534288810757, "1y": 1.8409794396915036}, "err": 0, "day": -0.12205219537725354, "flow": {"kind": "none", "m1": null}, "tile": "INDUSTRIAL PROD #60 \u270e Industrial Production: Total Index 102.29 \u22120.1% 1W \u2014 no data 1M \u22120.1% no data 1Q +0.1% no 
-[00:20:00] fred:RSAFS {"price": 748738, "asOf": "2026-11-01", "u": "pct", "ch": {"1w": null, "1m": 0.006010474253126397, "1q": 1.1122184680122382, "6m": 2.368422851595886, "1y": 6.248279424327308}, "err": 0, "day": 0.006010474253126397, "flow": {"kind": "none", "m1": null}, "tile": "RETAIL SALES #56 \u270e Advance Retail Sales: Retail Trade and Food Services 748,738 +0.0% 1W \u2014 no data 1M +0.0% no data 1Q +1.1% no 
-[00:20:00] fred:HOUST {"price": 1191, "asOf": "2026-11-01", "u": "pct", "ch": {"1w": null, "1m": -7.098283931357252, "1q": -6.953125000000004, "6m": 0.761421319796951, "1y": -9.704321455648223}, "err": 0, "day": -7.098283931357252, "flow": {"kind": "none", "m1": null}, "tile": "HOUSING STARTS #118 \u270e New Privately-Owned Housing Units Started: Total Units 1191.00 \u22127.1% 1W \u2014 no data 1M \u22127.1% no data 1Q
-[00:20:00] fred:UMCSENT {"price": 48, "asOf": "2026-10-01", "u": "pct", "ch": {"1w": null, "1m": -0.20790020790021346, "1q": -13.043478260869568, "6m": -3.6144578313252906, "1y": -10.447761194029848}, "err": 0, "day": -0.20790020790021346, "flow": {"kind": "none", "m1": null}, "tile": "SENTIMENT #62 \u270e University of Michigan: Consumer Sentiment 48.00 \u22120.2% 1W \u2014 no data 1M \u22120.2% no data 1Q \u221213.0% n
-[00:20:00] fred:M2SL {"price": 23532.8, "asOf": "2026-10-01", "u": "pct", "ch": {"1w": null, "1m": 0.506100972482626, "1q": 1.5338283579191758, "6m": 3.541006687785986, "1y": 5.893417210020213}, "err": 0, "day": 0.506100972482626, "flow": {"kind": "none", "m1": null}, "tile": "M2 #49 \u270e M2 23,533 +0.5% 1W \u2014 no data 1M +0.5% no data 1Q +1.5% no data 6M +3.5% no data 1Y +5.9% no data"}
-[00:20:00] fred:WALCL {"price": 6749679, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": 0.09746249021407305, "1m": -0.13593994378051644, "1q": 0.046408919050167086, "6m": 0.3610493179807772, "1y": 3.2171012721080583}, "err": 0, "day": 0.09746249021407305, "flow": {"kind": "none", "m1": null}, "tile": "FED ASSETS #61 \u270e Assets: Total Assets: Total Assets (Less Eliminations from Consolidation): Wednesday Level 6.75M 
-[00:20:00] fred:RRPONTSYD {"price": 19.502, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 637.3156899810963, "1m": 5456.125356125356, "1q": 6965.942028985506, "6m": 185.61804335090798, "1y": 88.22507479972974}, "err": 0, "day": 97.56863539661633, "flow": {"kind": "none", "m1": null}, "tile": "REVERSE REPO #1 \u270e Overnight Reverse Repurchase Agreements: Treasury Securities Sold by the Federal Reserve in the Temporary Op
-[00:20:00] fred:WTREGEN {"price": 849676, "asOf": "2026-12-16", "u": "pct", "ch": {"1w": -2.0567849234426006, "1m": -7.075254000021869, "1q": -3.118714567835923, "6m": 2.6027565986654233, "1y": -1.0792296605374507}, "err": 0, "day": -2.0567849234426006, "flow": {"kind": "none", "m1": null}, "tile": "TGA #117 \u270e Liabilities and Capital: Liabilities: Deposits with F.R. Banks, Other Than Reserve Balances: U.S. Treasury,
-[00:20:00] fred:NFCI {"price": -0.433, "asOf": "2026-12-11", "u": "abs", "ch": {"1w": -0.0040000000000000036, "1m": 0.006000000000000005, "1q": 0.09800000000000003, "6m": 0.07200000000000001, "1y": 0.07900000000000001}, "err": 0, "day": -0.0040000000000000036, "flow": {"kind": "none", "m1": null}, "tile": "NFCI #27 \u270e Chicago Fed National Financial Conditions Index -0.4330 \u22120.0040 1W \u22120.0040 no data 1M +
-[00:20:00] fred:STLFSI4 {"price": -0.2243, "asOf": "2026-12-11", "u": "abs", "ch": {"1w": 0.2272, "1m": 0.2656, "1q": 0.6238999999999999, "6m": 0.6384000000000001, "1y": 0.19640000000000002}, "err": 0, "day": 0.2272, "flow": {"kind": "none", "m1": null}, "tile": "STRESS INDEX #22 \u270e St. Louis Fed Financial Stress Index -0.2243 +0.23 1W +0.23 no data 1M +0.27 no data 1Q +0.62 no data 6M +0.64 no data 1Y +0.20 no data"
-[00:20:00] empty: []
-[00:20:00] stale (before Sep 2026): []
-[00:20:02] desktop page errors: []
-── 4. phone: add DXY and HY yield to worst ──
-[00:20:07] typed 'dxy': 3 rows, first [['DX-Y.NYB', 'DXY US Dollar Index (DXY) standard name DXY'], ['CAPITALCOM:DXY', 'CAPITALCOM:DXY DXY (CAPITALCOM) unmapped'], ['DXYZ', 'DXYZ Destiny Tech100 Inc. Stocks, ETFs and funds']]
-[00:20:07] message: Added DXY.
-[00:20:08] typed 'high yield yield to worst': 21 rows, first [['US1M', 'US1M 1-month Treasury bill yield Treasury yield'], ['US3M', 'US3M 3-month Treasury bill yield Treasury yield'], ['US6M', 'US6M 6-month Treasury bill yield Treasury yield'], ['US1Y', 'US1Y 1-year Treasury yield Treasury yield'], ['US2Y', 'US2Y 2-year Treasury note yield Treasury yield'], ['US3Y', 'US3Y 3-year Treasury note yield Treasury yield']]
-[00:20:09] message: Added HY YTW.
-[00:20:09] phone DX-Y.NYB {"price": 106.03, "asOf": "2026-12-17", "u": "pct", "ch": {"1w": 0.3406832592031783, "1m": 2.4543434148226906, "1q": 5.797246058670935, "6m": 5.934658807073623, "1y": 7.7869269086103365}, "err": 0, "day": -0.5533670981054284, "flow": {"kind": "proxy", "m1": 134974545}, "tile": "DXY #7 \u270e US Doll
-[00:20:09] phone fred:BAMLH0A0HYM2SYTW {"price": 8.76, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 11.999999999999922, "1m": 41.000000000000014, "1q": 109.99999999999997, "6m": 176.99999999999994, "1y": 197.99999999999994}, "err": 0, "day": 1.9999999999999574, "flow": {"kind": "proxy", "m1": 805621406}, "tile": "HY YTW #4 \u270e ICE Bo
-[00:20:09] phone page errors: []
-[00:20:10] problems: []
-[00:20:10] ✅ proof recorded, 0 problems
-
-→ Report written to aws/ops/reports/latest/ops_10048_my_heatmap_metrics_proof.md
+→ Report written to aws/ops/reports/latest/ops_10049_my_heatmap_std_names_probe.md
