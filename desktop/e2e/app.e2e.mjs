@@ -1299,12 +1299,13 @@ try {
     // Standard names (Khalid, 2026-12-17: "on every single system in the world us10y is for us 10 year treasury"):
     // typing us10y or dxy leads with that name, which charts from its freshest source.
     for (const [q, want] of [['us10y', 'US10Y'], ['dxy', 'DXY']]) {
-      await palL.locator('#q').fill(q, { timeout: 10000 }).catch(() => {});
+      // The search page can be missing here (not found in time); then open the search box afresh with the query.
+      if (palL) await palL.locator('#q').fill(q, { timeout: 10000 }).catch(() => {}); else await T((t, a) => t.openPalette(a), q).catch(() => {});
       const sr = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.slice(0, 3).find(x => new RegExp('^' + want + ' · ').test(x.t)) ? r : null; }, 45000, 500);
       report['searchStd_' + want] = sr ? sr.slice(0, 5).map(x => `${x.t} [${x.k}]`) : ((await T((t) => t.paletteRows()).catch(() => null)) || []).slice(0, 5).map(x => `${x.t} [${x.k}]`);
       check(`typing "${q}" puts ${want} in the first three rows`, !!sr, report['searchStd_' + want]);
     }
-    await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {});
+    if (palL) await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {}); else await T((t) => t.openPalette('unemployment rate')).catch(() => {});
     // A filter button that can't be clicked fails its own check below instead of stopping the whole run.
     const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { const lines = String(e.message).split('\n'); console.log(`palette click ${sel}: ${lines[0]} | ${lines.filter(l => /intercepts|detached|stable|visible|enabled|retrying/i.test(l)).slice(-4).join(' | ')}`, JSON.stringify(await palState())); return false; } };
     await palClick('#filters button[data-m="economy"]');
@@ -1319,7 +1320,7 @@ try {
     report.searchFutures = gu && gu.slice(0, 5).map(x => `${x.t} [${x.k}]`);
     check('the Futures filter finds gold futures', !!gu && gu.every(x => x.k === 'Future'), report.searchFutures);
     await palClick('#filters button[data-m="economy"]');
-    await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {});
+    if (palL) await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {});
     // The second lookup can wait behind a file download like the first one, so it gets the same patience.
     const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 60000, 500);
     let chose = null;
