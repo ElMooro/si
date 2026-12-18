@@ -29,6 +29,9 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.6 (ops 10334): kind "shiller" reads Robert Shiller's monthly S&P 500 table (Yale ie_data, through the
+            public datasets/s-and-p-500 CSV): CAPE, P/E, trailing earnings, earnings yield and earnings growth, for
+            the MULTPL:* rows.
             v2.5 (ops 10333): a "weo" entry may name flow "latest": the lane reads the newest WEO vintage listed on
             api.imf.org and keeps the years up to that vintage's year minus one (reported years, not forecasts), so
             the series moves to each new World Economic Outlook by itself.
@@ -83,7 +86,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.5"
+VERSION = "free-lanes.v2.6"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -447,6 +450,9 @@ def _alias_entry(tv_id):
         return e
     if k in ("boc", "rba", "mof") and str(e.get("series") or "") in OFFICIAL_YIELDS.get(k, {}):
         return e
+    if k == "shiller" and e.get("field") in SHILLER_FIELDS and e.get("freq", "M") in ("M", "Q", "Y") and \
+            e.get("month", 1) in (1, 12):
+        return e
     if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
         return None
     if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001):
@@ -471,6 +477,56 @@ def _alias_entry(tv_id):
             re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and re.match(r"^[A-Z_]{2,30}$", str(e.get("ind") or "")):
         return e
     return None
+
+
+# Robert Shiller's monthly S&P composite data (Yale, ie_data), as the public datasets/s-and-p-500 CSV carries it
+SHILLER_CSV = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
+SHILLER_FIELDS = {"cape": "cyclically adjusted P/E (CAPE, PE10)", "pe": "P/E on trailing 12-month earnings",
+                  "earnings": "trailing 12-month earnings per share", "eyield": "earnings yield, %",
+                  "egrowth": "earnings growth on a year, %", "real_egrowth": "real (CPI-adjusted) earnings growth on a year, %"}
+
+
+def _shiller_points(e):
+    """[(date, value)] from Shiller's monthly table: field per SHILLER_FIELDS, sampled monthly (M), at quarter ends
+    (Q: Mar/Jun/Sep/Dec) or once a year (Y: the January row, or December when month=12)."""
+    import csv
+    st, raw = _http(SHILLER_CSV, timeout=60)
+    mon = {}
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
+        d = str(r.get("Date") or "")[:10]
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+            continue
+        def f(c):
+            try:
+                return float(r.get(c) or "")
+            except ValueError:
+                return None
+        mon[d[:7]] = {"p": f("SP500"), "e": f("Earnings"), "re": f("Real Earnings"), "cape": f("PE10")}
+    keys = sorted(mon)
+    fld, out = e["field"], []
+    for ym in keys:
+        r = mon[ym]
+        v = None
+        if fld == "cape":
+            v = r["cape"]
+        elif fld == "earnings":
+            v = r["e"]
+        elif fld in ("pe", "eyield") and r["p"] and r["e"]:
+            v = r["p"] / r["e"] if fld == "pe" else r["e"] / r["p"] * 100
+        elif fld in ("egrowth", "real_egrowth"):
+            prev = mon.get("%04d-%s" % (int(ym[:4]) - 1, ym[5:7])) or {}
+            c, b = (r["e"], prev.get("e")) if fld == "egrowth" else (r["re"], prev.get("re"))
+            if c is not None and b:
+                v = (c / b - 1) * 100
+        if v is None:
+            continue
+        m = int(ym[5:7])
+        if e.get("freq", "M") == "Q" and m % 3:
+            continue
+        if e.get("freq") == "Y" and m != int(e.get("month", 1)):
+            continue
+        out.append((ym + "-01", round(v, 6)))
+    return out
 
 
 # official 2-year yields: source -> series -> (csv url or api, column, label)
@@ -966,6 +1022,8 @@ def _alias_fetch(e, s3=None, bucket=None):
                     y, m, d = l[0].split("/")
                     seen["%s-%02d-%02d" % (y, int(m), int(d))] = float(l[c])
         pts = list(seen.items())
+    elif k == "shiller":
+        pts = _shiller_points(e)
     elif k == "weo":
         flow, through = e["flow"], str(e.get("through") or "")
         if flow == "latest":                                      # v2.4: follow each new WEO; reported years = vintage year - 1
@@ -1229,17 +1287,18 @@ def alias_lane(s3, bucket, tv_id):
              "imfsdmx": "IMF %s %s" % (e.get("flow"), e.get("key")),
              "dbnomics": "DBnomics %s/%s/%s" % (e.get("provider"), e.get("dataset"), e.get("series")),
              "ilo": "ILO %s, %s" % (e.get("indicator"), e.get("ref_area")),
+             "shiller": "Robert Shiller's monthly S&P 500 data (Yale), %s%s" % (SHILLER_FIELDS.get(e.get("field"), ""), {"Q": ", quarter ends", "Y": ", once a year"}.get(e.get("freq"), ", monthly")),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ("newest edition" if e.get("flow") == "latest" else (str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
         label += ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"])
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
     symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or \
-        ("VX front month" if e["kind"] == "cboe_vx" else "%s:%s" % (e.get("ind"), e.get("iso3")))
+        ("VX front month" if e["kind"] == "cboe_vx" else "S&P 500 " + str(e.get("field")) if e["kind"] == "shiller" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "cni": "CNI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
-                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics", "ilo": "ILO"}[e["kind"]],
+                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out

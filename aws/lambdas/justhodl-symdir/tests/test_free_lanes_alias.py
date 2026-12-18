@@ -112,14 +112,17 @@ class AliasOfficial(unittest.TestCase):
             "ECONOMICS:NZGDG": {"kind": "weo", "flow": "IMF.RES,WEO_2026_APR_VINTAGE,1.0.0", "iso3": "NZL",
                                 "ind": "GGXWDG_NGDP", "through": "2025"},
             "ECONOMICS:GHGDG": {"kind": "weo", "flow": "latest", "iso3": "GHA", "ind": "GGXWDG_NGDP", "through": "auto"},
+            "MULTPL:SP500_PE_RATIO_MONTH": {"kind": "shiller", "field": "pe"},
+            "MULTPL:SP500_EARNINGS_GROWTH_QUARTER": {"kind": "shiller", "field": "egrowth", "freq": "Q"},
+            "BAD:SHILLER": {"kind": "shiller", "field": "psr"},
             "BAD:CSI": {"kind": "csi", "code": "../x"},
             "BAD:BOC": {"kind": "boc", "series": "SOMETHING.ELSE"},
             "BAD:WEO": {"kind": "weo", "flow": "OTHER,FLOW,1.0", "iso3": "NZL", "ind": "X"}}})
 
     def test_validation(self):
-        for t in ("SSE:000300", "TVC:CA02Y", "TVC:AU02Y", "TVC:JP02Y", "ECONOMICS:NZGDG", "ECONOMICS:GHGDG"):
+        for t in ("SSE:000300", "TVC:CA02Y", "TVC:AU02Y", "TVC:JP02Y", "ECONOMICS:NZGDG", "ECONOMICS:GHGDG", "MULTPL:SP500_PE_RATIO_MONTH"):
             self.assertTrue(free_lanes.handles(t), t)
-        for t in ("BAD:CSI", "BAD:BOC", "BAD:WEO"):
+        for t in ("BAD:CSI", "BAD:BOC", "BAD:WEO", "BAD:SHILLER"):
             self.assertFalse(free_lanes.handles(t), t)
 
     def test_csi_rows(self):
@@ -175,6 +178,23 @@ class AliasOfficial(unittest.TestCase):
         self.assertIn("WEO_2026_APR_VINTAGE,1.0.0/GHA.GGXWDG_NGDP.A", h.call_args_list[1][0][0])
         self.assertEqual(out["ohlc"][-1][:2], ["2025-01-01", 55.0])
         self.assertIn("newest edition", out["source"])
+
+    def test_shiller_pe_and_quarter_growth(self):
+        rows = ["Date,SP500,Dividend,Earnings,Consumer Price Index,Long Interest Rate,Real Price,Real Dividend,Real Earnings,PE10"]
+        for y in (2023, 2024, 2025, 2026):
+            for m in range(1, 13):
+                e = "" if (y, m) > (2026, 9) else "%.2f" % (100 + (y - 2023) * 12 + m)
+                rows.append("%d-%02d-01,%.1f,1,%s,300,4,1,1,%s,%.2f" % (y, m, 4000 + m, e, e, 30 + m / 10))
+        csv = "\n".join(rows).encode()
+        with patch.object(free_lanes, "_http", return_value=(200, csv)):
+            pe = free_lanes.bars(FakeS3(), "b", "MULTPL:SP500_PE_RATIO_MONTH")
+        self.assertEqual(pe["ohlc"][-1][0], "2026-09-01")
+        self.assertAlmostEqual(pe["ohlc"][-1][4], 4009 / 145, places=4)
+        self.assertIn("Shiller", pe["source"])
+        with patch.object(free_lanes, "_http", return_value=(200, csv)):
+            g = free_lanes.bars(FakeS3(), "b", "MULTPL:SP500_EARNINGS_GROWTH_QUARTER")
+        self.assertEqual([r[0] for r in g["ohlc"]][-3:], ["2026-03-01", "2026-06-01", "2026-09-01"])
+        self.assertAlmostEqual(g["ohlc"][-1][4], (145 / 133 - 1) * 100, places=4)
 
 
 class AliasOfficialFiles(unittest.TestCase):
