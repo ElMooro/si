@@ -109,6 +109,17 @@ def main():
             txt = raw.decode("utf-8", "replace")
             r.log("%s %s %s" % (s, st, txt.strip().splitlines()[-2:] if txt.strip() else ""))
 
+        r.section("FRED monthly 10-year yields (OECD), no key")
+        for c in ("AT", "BE", "IE", "SE", "DK", "NZ", "ZA", "TR", "ID", "PL", "CL", "CO", "RU", "FI", "NO", "CZ", "HU", "IL", "IN", "KR", "BR", "MX",
+                  "CH", "NL", "PT", "GR", "SG", "HK", "TW", "TH", "MY", "PH", "VN", "PE", "NG", "EG", "SA", "CN", "SK", "SI", "LU", "IS"):
+            sid = "IRLTLT01%sM156N" % c
+            st, raw = http("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s" % sid, 30)
+            rows = raw.decode("utf-8", "replace").strip().splitlines()
+            r.log("%s %s %s" % (sid, st, rows[-1:] if st == 200 else rows[:1]))
+        for sid in ("DTWEXBGS", "IRLTLT01DEM156N", "IRLTLT01ITM156N"):
+            st, raw = http("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s" % sid, 30)
+            r.log("%s %s %s" % (sid, st, raw.decode("utf-8", "replace").strip().splitlines()[-1:]))
+
 
 if __name__ == "__main__":
     main()
