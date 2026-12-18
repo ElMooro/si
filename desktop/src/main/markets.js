@@ -216,7 +216,7 @@ function buildMarkets(bars, now) {
 }
 
 class MarketPulse {
-  constructor({ fetchJson, fetchDoc, proxy, onChange, log, now }) {
+  constructor({ fetchJson, fetchDoc, proxy, onChange, log, now, retryMs }) {
     this.fetchJson = fetchJson;
     this.fetchDoc = fetchDoc || null;
     this.proxy = proxy;
@@ -226,8 +226,22 @@ class MarketPulse {
     this.current = null;
     this.timer = null;
     this.busy = null;
+    this.retryMs = retryMs == null ? 3000 : retryMs;
+    this.lastBars = {};   // key -> last good bars, so one failed fetch does not drop a Watch row until the next refresh
   }
   state() { return this.current; }
+  // One series: a second try after a short wait when the first comes back empty or fails (the Dec 18 Windows test
+  // lost the Fed balance sheet row to one failed WALCL fetch), then the last good bars. fresh counts real answers.
+  async _get(k, url, parse, fresh) {
+    for (let i = 0; i < 2; i++) {
+      try {
+        const v = parse(await this.fetchJson(url));
+        if (v && v.length) { this.lastBars[k] = v; fresh.n++; return v; }
+      } catch (e) { /* tried again below */ }
+      if (i === 0 && this.retryMs > 0) await new Promise(r => setTimeout(r, this.retryMs));
+    }
+    return this.lastBars[k] || [];
+  }
   start() { this.refresh().catch(() => {}); this.timer = setInterval(() => this.refresh().catch(() => {}), REFRESH_MS); }
   stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
   url(sym) {
@@ -240,20 +254,15 @@ class MarketPulse {
     return this.busy;
   }
   async _refresh() {
-    const bars = {};
-    await Promise.all(Object.keys(SERIES).map(async k => {
-      try { bars[k] = T.barsOf(await this.fetchJson(this.url(SERIES[k][0]))); } catch (e) { bars[k] = []; }
-    }));
-    await Promise.all(Object.keys(FRED_RATES).map(async k => {
-      try { bars[k] = fredBars(await this.fetchJson(`${this.proxy}/series?id=${encodeURIComponent('fred:' + FRED_RATES[k][0])}`)); } catch (e) { bars[k] = []; }
-    }));
-    await Promise.all(Object.keys(FRED_PLUMBING).map(async k => {
-      try { bars[k] = fredBars(await this.fetchJson(`${this.proxy}/series?id=${encodeURIComponent('fred:' + FRED_PLUMBING[k])}`)); } catch (e) { bars[k] = []; }
-    }));
+    const bars = {}, fresh = { n: 0 };
+    const fred = (id) => `${this.proxy}/series?id=${encodeURIComponent('fred:' + id)}`;
+    await Promise.all(Object.keys(SERIES).map(async k => { bars[k] = await this._get(k, this.url(SERIES[k][0]), (d) => T.barsOf(d), fresh); }));
+    await Promise.all(Object.keys(FRED_RATES).map(async k => { bars[k] = await this._get(k, fred(FRED_RATES[k][0]), fredBars, fresh); }));
+    await Promise.all(Object.keys(FRED_PLUMBING).map(async k => { bars[k] = await this._get(k, fred(FRED_PLUMBING[k]), fredBars, fresh); }));
     if (this.fetchDoc) { try { bars.compare = await this.fetchDoc('data/stock-compare.json'); } catch (e) { bars.compare = null; } }
     const missing = Object.keys(bars).filter(k => k !== 'compare' && !bars[k].length);
     if (missing.length) this.log('markets: no bars for ' + missing.join(', '));
-    if (!bars.spx.length && !bars.us10y.length && !bars.dxy.length) return this.current;
+    if (!fresh.n || (!bars.spx.length && !bars.us10y.length && !bars.dxy.length)) return this.current;
     const next = buildMarkets(bars, this.now());
     this.current = next;
     this.onChange(next);

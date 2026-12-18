@@ -123,7 +123,7 @@ test('MarketPulse asks the proxy for every series and keeps the last good readin
   const asked = [];
   const doc = proxyBars(line(300, 100, 1));
   let ok = true;
-  const mp = new MarketPulse({ proxy: 'P', fetchJson: async (u) => { asked.push(u); return ok ? doc : null; }, onChange: () => {} });
+  const mp = new MarketPulse({ proxy: 'P', retryMs: 0, fetchJson: async (u) => { asked.push(u); return ok ? doc : null; }, onChange: () => {} });
   const r = await mp.refresh();
   assert.ok(r.spx && r.us10y && r.dxy);
   assert.ok(asked.some(u => u.includes('symbol=%5EGSPC') && u.includes('nowarehouse=1')));
@@ -148,6 +148,21 @@ test('Watch rates: 1-month, 4-week bill and 2-year from FRED through the proxy, 
   assert.ok(asked.some(u => u.includes('symbol=%5ETYX')));
   assert.ok(r.rates.us30y && r.rates.us30y.last < 20, '30-year read as a yield in percent');
   assert.strictEqual(r.rates.us2y.chart, 'US02Y');
+});
+
+test('MarketPulse tries a failed series again and keeps its last good bars so the Fed balance sheet row stays', async () => {
+  const wk = (n) => ({ obs: Array.from({ length: n }, (_, i) => [new Date(Date.UTC(2024, 0, 3) + i * 7 * 86400000).toISOString().slice(0, 10), 7e6 - i * 1000]) });
+  let walclFails = 1, calls = 0;
+  const mp = new MarketPulse({ proxy: 'P', retryMs: 0, onChange: () => {}, fetchJson: async (u) => {
+    if (u.includes('fred%3AWALCL')) { calls++; if (walclFails-- > 0) throw new Error('timeout'); return wk(120); }
+    return u.includes('/series?') ? wk(120) : proxyBars(line(300, 45, 0.01));
+  } });
+  const r1 = await mp.refresh();
+  assert.strictEqual(calls, 2, 'one failed WALCL fetch is tried again');
+  assert.ok(r1.fedBalance && r1.fedBalance.name === 'Fed balance sheet');
+  walclFails = 2;
+  const r2 = await mp.refresh();
+  assert.ok(r2.fedBalance && r2.fedBalance.last === r1.fedBalance.last, 'two failures keep the last good reading');
 });
 
 test('S&P 500 yield is its earnings yield and flashes once a Treasury yield in Watch reaches it', () => {
