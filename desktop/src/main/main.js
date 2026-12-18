@@ -225,10 +225,22 @@ function toggleOnTop() {
   return next;
 }
 // ---------- live readings, toasts and workspaces ----------
+// Every read the app makes on its own gets a time limit that covers the whole file. Without one, a download that stalls
+// keeps its connection for good; a few of those fill the six connections Chromium allows per host, and every later read
+// of the data bucket (Watch, boards, the series search) then waits in line behind them (Windows test, 2026-12-18).
+async function limitedFetch(url, init, ms, fetcher) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms || 30000);
+  try {
+    const opts = Object.assign({}, init, { signal: ac.signal });
+    const r = await (fetcher ? fetcher(url, opts) : net.fetch(url, opts));
+    const body = [101, 204, 205, 304].includes(r.status) ? null : await r.arrayBuffer();
+    return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+  } finally { clearTimeout(t); }
+}
 async function fetchDoc(p) {
   for (const url of dataUrls(p)) {
     try {
-      const r = await net.fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      const r = await limitedFetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }, 45000);
       if (!r.ok) { log(`data ${url} -> ${r.status}`); continue; }
       // S3 sends .json.gz with Content-Encoding gzip and fetch unpacks it; other hosts may send the raw gzip bytes.
       let buf = Buffer.from(await r.arrayBuffer());
@@ -253,7 +265,7 @@ function toast({ title, body, href, chart }) {
 }
 async function fetchJson(url) {
   try {
-    const r = await net.fetch(url, { cache: 'no-store' });
+    const r = await limitedFetch(url, { cache: 'no-store' }, 20000);
     if (!r.ok) { log(`price ${url.split('?')[0]} -> ${r.status}`); return null; }
     return await r.json();
   } catch (e) { log(`price ${url.split('?')[0]} -> ${e && e.message}`); return null; }
@@ -744,7 +756,7 @@ app.whenReady().then(() => {
 
   catalog = new Catalog({
     cacheDir: app.getPath('userData'), bundledFile: BUNDLED_INDEX, log,
-    fetchImpl: (url, init) => net.fetch(url, init),
+    fetchImpl: (url, init) => limitedFetch(url, init, 60000),
     onChange: (ix, source) => { log(`menu index ${source} ${ix.generated_at}`); send('index', { index: ix, source }); },
   });
   catalog.loadLocal();
@@ -767,7 +779,7 @@ app.whenReady().then(() => {
     },
   });
   siteUpdates = new SiteUpdates({
-    fetch: (u, o) => net.fetch(u, o), url: SITE_MANIFEST_URL, origin: new URL(SITE).origin,
+    fetch: (u, o) => limitedFetch(u, o, 30000), url: SITE_MANIFEST_URL, origin: new URL(SITE).origin,
     intervalMs: SITE_CHECK_MS, idleS: SITE_IDLE_S, log,
     tabs: () => (tabs ? tabs.tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL() || t.url, visible: t.id === tabs.activeId })) : []),
     reload: (id) => { const t = tabs && tabs.get(id); if (!t) return; if (t.failed || t.crashed) { t.failed = t.crashed = false; t.view.webContents.loadURL(t.url).catch(() => {}); } else t.view.webContents.reloadIgnoringCache(); },
@@ -804,14 +816,11 @@ app.whenReady().then(() => {
   // the lookup code then tries the data proxy.
   // The time limit covers the whole file, not only its first bytes: a download that stalls part way used to leave the
   // search waiting for minutes, because the search code shares one download per file among every lookup (2026-12-17).
-  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: async (url, opts) => {
-    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 20000);
-    try {
-      const r = await net.fetch(url, Object.assign({}, opts, { signal: ac.signal }));
-      const body = [101, 204, 205, 304].includes(r.status) ? null : await r.arrayBuffer();
-      return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
-    } finally { clearTimeout(t); }
-  }, log });
+  // The search reads through a session of its own (its own connections and cache), so it never waits behind the
+  // app's other reads of the same data bucket (2026-12-18).
+  const searchSes = session.fromPartition('jh-series-search');
+  const searchFetch = typeof searchSes.fetch === 'function' ? (u, o) => searchSes.fetch(u, o) : (u, o) => net.fetch(u, o);
+  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: (url, opts) => limitedFetch(url, opts, 20000, searchFetch), log });
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();
   dayMovers = new DayMovers({ fetchJson, proxy: PROXY, symbols: () => symbolIndex.list, log, onChange: (x) => send('movers', x) });
