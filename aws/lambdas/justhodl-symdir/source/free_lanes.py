@@ -29,6 +29,11 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.1 (ops 10323): CRYPTOCAP:TOTALES.D and TOTAL3ESBTC from CoinMarketCap totals; one coin's share of the
+            market (CRYPTOCAP:USDC.D, DOGE.D, SHIB.D, CRV.D ...) = Coin Metrics market value / CoinMarketCap total;
+            TradingView's per-exchange INDEX: breadth codes (ADVN/ADVQ/ADVA, DEC*, UNC*, ADD*, HIG*, LOW*, AVV*, DVC*,
+            ADR* ratio) read the exchange breadth engine's USI: files; alias kind "cboeq" reads Cboe's own daily
+            history file for any Cboe index symbol (cdn-api.cboe.com delayed_quotes/charts/historical).
             v2.0 (ops 10321+, Khalid 2026-12-18 "map all the free ones"): kind "route" reads another free series
             JustHodl's own series service already serves (oecd:, eia:, boe:, ecb:, fred: ...) through the data
             proxy; kind "imfsdmx" reads one series of any IMF statistics flow (monetary base, reserves, trade,
@@ -66,7 +71,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.0"
+VERSION = "free-lanes.v2.1"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -94,6 +99,44 @@ IB_SUMMARIES = ("index-breadth.json", "exchange-breadth.json")
 MM_LAGS = {"INDEX:MNTH": (1, "previous session"), "INDEX:MOTH": (5, "one week earlier"), "INDEX:MPTH": (21, "one month earlier")}
 
 
+# TradingView's per-exchange INDEX: breadth codes (last letter N = NYSE, Q = Nasdaq, A = NYSE American) are the same
+# counts the exchange breadth engine writes under USI: ids; a pair is a ratio of the two on each date
+_EXL = {"N": "NY", "Q": "NQ", "A": "AM"}
+IB_ALIAS = {}
+for _x, _g in _EXL.items():
+    IB_ALIAS.update({"INDEX:ADV" + _x: ("USI:ADVN." + _g,), "INDEX:DEC" + _x: ("USI:DECL." + _g,),
+                     "INDEX:UNC" + _x: ("USI:UNCH." + _g,), "INDEX:ADD" + _x: ("USI:ADVDEC." + _g,),
+                     "INDEX:HIG" + _x: ("USI:YRHI." + _g,), "INDEX:LOW" + _x: ("USI:YRLO." + _g,),
+                     "INDEX:AVV" + _x: ("USI:UPVOL." + _g,), "INDEX:DVC" + _x: ("USI:DNVOL." + _g,),
+                     "INDEX:ADR" + _x: ("USI:ADVN." + _g, "USI:DECL." + _g)})
+EXL_NAME = {"NY": "NYSE", "NQ": "Nasdaq", "AM": "NYSE American"}
+
+
+def ib_alias(s3, bucket, tv_id):
+    """INDEX:ADVN-style codes read from the exchange breadth files; INDEX:ADR* = advancing / declining issues."""
+    t = (tv_id or "").upper()
+    spec = IB_ALIAS.get(t)
+    if not spec:
+        return None
+    docs = [index_breadth(s3, bucket, x) for x in spec]
+    if not all(docs):
+        return None
+    if len(docs) == 1:
+        out = dict(docs[0])
+        out["fmp_symbol"] = "index-breadth:%s as %s" % (spec[0], t)
+        return out
+    den = {r[0]: r[4] for r in docs[1]["ohlc"]}
+    pts = [(r[0], round(r[4] / den[r[0]], 4)) for r in docs[0]["ohlc"] if den.get(r[0])]
+    if len(pts) < 20:
+        return None
+    g = spec[0].rsplit(".", 1)[1]
+    out = _doc(_rows(pts), docs[0]["source"], "JustHodl breadth", "index-breadth:%s / %s" % spec,
+               "JustHodl count: advancing issues over declining issues each session; tracks the vendor's figure but is not it")
+    out["name"] = "%s advance/decline ratio (advancing over declining issues, JustHodl count)" % EXL_NAME[g]
+    out["unit"] = "ratio"
+    return out
+
+
 def _ib_key(tv_id):
     t = (tv_id or "").upper()
     return IB_ROOT + t.replace(":", "__") + ".json" if _IB_ID.match(t) else None
@@ -114,7 +157,13 @@ CMC_IDS = {
     "CRYPTOCAP:TOTALES": ("total_es", "Crypto market value without stablecoins (CoinMarketCap)", "US dollars"),
     "CRYPTOCAP:TOTAL2ES": ("alt_es", "Crypto market value without bitcoin and stablecoins (CoinMarketCap)", "US dollars"),
     "CRYPTOCAP:TOTAL3ES": ("total3_es", "Crypto market value without bitcoin, ether and stablecoins (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTALES.D": ("total_es_d", "Share of the crypto market outside stablecoins (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:TOTAL3ESBTC": ("total3_es_btc", "Crypto market value without bitcoin, ether and stablecoins, divided by bitcoin's (CoinMarketCap)", "ratio"),
 }
+# one coin's share of the whole crypto market: Coin Metrics' market value of the coin over CoinMarketCap's total
+COIN_SHARE = {"CRYPTOCAP:USDC.D": ("usdc", "USD Coin"), "CRYPTOCAP:DOGE.D": ("doge", "Dogecoin"),
+              "CRYPTOCAP:SHIB.D": ("shib_eth", "Shiba Inu"), "CRYPTOCAP:CRV.D": ("crv", "Curve DAO"),
+              "CRYPTOCAP:MATIC.D": ("matic", "Polygon (MATIC)")}
 _CMCG = {"t": 0.0, "days": None}
 
 
@@ -187,6 +236,10 @@ def _cmc_value(how, r):
         return alt - st if st and alt else None
     if how == "total3_es":
         return tot * (1 - (bd + ed) / 100.0) - st if st and bd and ed else None
+    if how == "total_es_d":
+        return 100.0 * (tot - st) / tot if st else None
+    if how == "total3_es_btc":
+        return (tot * (1 - (bd + ed) / 100.0) - st) / (tot * bd / 100.0) if st and bd and ed else None
     return None
 
 
@@ -200,7 +253,7 @@ def cmc_global(s3, bucket, tv_id):
     for d in sorted(days):
         v = _cmc_value(how, days[d])
         if v is not None and v == v:
-            pts.append((d, round(v, 4) if unit == "percent" else round(v)))
+            pts.append((d, round(v, 4) if unit == "percent" else round(v, 6) if unit == "ratio" else round(v)))
     if len(pts) < 20:
         return None
     out = _doc(_rows(pts), "CoinMarketCap whole-market figures kept in JustHodl's provider bank", "CoinMarketCap",
@@ -208,6 +261,42 @@ def cmc_global(s3, bucket, tv_id):
                "CoinMarketCap's own figure or arithmetic on it; TradingView counts its own coin list, so values are close but not the same")
     out["name"] = label
     out["unit"] = unit
+    return out
+
+
+def coin_share(s3, bucket, tv_id):
+    """Coin market value (Coin Metrics, free community API) as a percent of CoinMarketCap's total, on days both have;
+    banked 6 hours under coinshare/."""
+    t = (tv_id or "").upper()
+    spec = COIN_SHARE.get(t)
+    if not spec:
+        return None
+    key = ROOT + "coinshare/" + t.replace(":", "__") + ".json.gz"
+    bank, lm = _get(s3, bucket, key)
+    if bank and lm and (time.time() - lm.timestamp()) < FRESH_S and len(bank.get("ohlc") or []) >= 20:
+        return bank
+    asset, coin = spec
+    try:
+        caps = dict(_cm_series(asset, "CapMrktCurUSD"))
+    except Exception:  # noqa: BLE001
+        caps = {}
+    days = _cmc_days(s3, bucket)
+    pts = []
+    for d in sorted(caps):
+        tot = (days.get(d) or {}).get("total")
+        if tot and caps[d] > 0:
+            pts.append((d, round(100.0 * caps[d] / tot, 6)))
+    if len(pts) < 20:
+        return bank if bank and len(bank.get("ohlc") or []) >= 20 else None
+    out = _doc(_rows(pts), "Coin Metrics market value over CoinMarketCap's whole-market total", "Coin Metrics + CoinMarketCap",
+               "cm:%s CapMrktCurUSD / cmc total" % asset,
+               "JustHodl's arithmetic: two providers, so values are close to TradingView's, not the same")
+    out["name"] = "%s's share of the crypto market" % coin
+    out["unit"] = "percent"
+    try:
+        _put(s3, bucket, key, out)
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 
@@ -340,6 +429,8 @@ def _alias_entry(tv_id):
         return e
     if k == "cboe_vx" and e.get("root") == "VX":
         return e
+    if k == "cboeq" and re.match(r"^[A-Z0-9]{2,12}$", str(e.get("symbol") or "")):
+        return e
     if k in ("boc", "rba", "mof") and str(e.get("series") or "") in OFFICIAL_YIELDS.get(k, {}):
         return e
     if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
@@ -370,7 +461,7 @@ OFFICIAL_YIELDS = {
 
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
+    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or t in COIN_SHARE or (t in IB_ALIAS and all(_ib_known(x) for x in IB_ALIAS[t])) or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
 
 
 _IBS = {"t": 0.0, "ids": None}
@@ -767,6 +858,20 @@ def _alias_fetch(e, s3=None, bucket=None):
         return _rows(sorted(pts.items()))
     if k == "cboe_vx":
         return _cboe_vx_front()
+    if k == "cboeq":
+        st, raw = _http("https://cdn-api.cboe.com/api/global/delayed_quotes/charts/historical/_%s.json" % e["symbol"], timeout=55)
+        j = json.loads(raw)
+        if not isinstance(j, dict) or j.get("symbol") != "_" + e["symbol"]:
+            return []
+        pts = {}
+        for row in j.get("data") or []:
+            try:
+                c = float(row.get("close"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", str(row.get("date") or "")) and c == c:
+                pts[row["date"]] = c
+        return _rows(sorted(pts.items()))
     if k in ("route", "imfsdmx", "dbnomics"):
         return _rows(_transform(_kind2_points(e), e.get("transform")))
     pts = []
@@ -1015,6 +1120,7 @@ def alias_lane(s3, bucket, tv_id):
              "csi": "China Securities Index Co. daily closes, index %s" % e.get("code"),
              "stoxx": "STOXX daily history file, index %s" % e.get("code"),
              "cboe_vx": "Cboe VIX futures daily settlements, front monthly contract",
+             "cboeq": "Cboe's own daily history of %s" % e.get("symbol"),
              "boc": OFFICIAL_YIELDS["boc"].get(e.get("series"), ""),
              "rba": OFFICIAL_YIELDS["rba"].get(e.get("series"), ""),
              "mof": OFFICIAL_YIELDS["mof"].get(e.get("series"), ""),
@@ -1027,7 +1133,7 @@ def alias_lane(s3, bucket, tv_id):
     symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
-               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "stoxx": "STOXX", "cboe_vx": "Cboe",
+               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
                 "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
@@ -1092,12 +1198,16 @@ def bars(s3, bucket, tv_id):
         return breadth(s3, bucket, t)
     if t in MM_LAGS:
         return mm_lag(s3, bucket, t)
+    if t in IB_ALIAS:
+        return ib_alias(s3, bucket, t)
     if _ib_key(t) and (t.startswith("INDEX:") or _ib_known(t)):
         ib = index_breadth(s3, bucket, t)
         if ib:
             return ib
     if t in CMC_IDS:
         return cmc_global(s3, bucket, t)
+    if t in COIN_SHARE:
+        return coin_share(s3, bucket, t)
     if _finra_symbol(t):
         return finra_short(s3, bucket, t)
     if _cm_parts(t):
