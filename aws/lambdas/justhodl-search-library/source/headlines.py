@@ -222,7 +222,8 @@ CRYPTO = [
 # which the directory reads from the freshest of its sources, and every key the table knows finds it.
 _STD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-names.json")
 _STD_CAT = {"index": "i", "future": "u", "commodity": "u", "fx": "x", "crypto": "c",
-            "yield": "b", "credit": "b", "rate": "b"}
+            "yield": "b", "credit": "b", "rate": "e"}  # "rate" rows are FRED economic series (UNRATE, CPI, SOFR):
+# Economy, as the library's own fred: rows are; Bond put the unemployment rate under bonds in Ctrl+K.
 _STD_ALIASES = 60
 
 

@@ -1293,9 +1293,9 @@ try {
     const palState = () => palL ? palL.evaluate(() => { try { return { q: document.getElementById('q').value, count: document.getElementById('count').textContent, filters: document.querySelectorAll('#filters button').length,
       libWait: typeof P !== 'undefined' ? P.libWait : 'n/a', lib: typeof P !== 'undefined' && P.lib ? { q: P.lib.q, cat: P.lib.cat, rows: (P.lib.res.rows || []).length, error: P.lib.res.error || '' } : null,
       ask: typeof P !== 'undefined' && P.libAsk ? { q: P.libAsk.q, ageMs: Date.now() - P.libAsk.at } : null, libInfo: typeof P !== 'undefined' ? !!P.libInfo : 'n/a' }; } catch (e) { return String(e); } }).catch(e => 'no palette: ' + e.message) : 'no palette page';
-    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 90000, 500);
+    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t) && x.k === 'Economy') ? r : null; }, 90000, 500);
     report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), palette: await palState(), app: appLogSince(Date.now() - 120000, /library/i) };
-    check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
+    check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.some(x => /^UNRATE · /.test(x.t) && x.k === 'Economy'), report.searchUnemployment);
     // Standard names (Khalid, 2026-12-17: "on every single system in the world us10y is for us 10 year treasury"):
     // typing us10y or dxy leads with that name, which charts from its freshest source.
     for (const [q, want] of [['us10y', 'US10Y'], ['dxy', 'DXY']]) {
