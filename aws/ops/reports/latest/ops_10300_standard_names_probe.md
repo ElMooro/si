@@ -1,0 +1,318 @@
+# ops 10300 - standard names (US10Y, DXY, ES1!, BTCUSD ...): quote, series, search, 2026-12-17T23:53+00:00
+
+**Status:** success  
+**Duration:** 573.8s  
+**Finished:** 2026-12-18T00:03:29+00:00  
+
+## Data
+
+| names | priced | queries |
+|---|---|---|
+| 118 | 30 | 20 |
+
+## Log
+## 1. /quote on the data proxy
+
+- `23:55:37` US01M              --     last=None  no warehouse bars for US01M (US:US01M -> US01M): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US03M              --     last=None  no warehouse bars for US03M (US:US03M -> US03M): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US06M              --     last=None  no warehouse bars for US06M (US:US06M -> US06M): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US01Y              --     last=None  no warehouse bars for US01Y (US:US01Y -> US01Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US02Y              --     last=None  no warehouse bars for US02Y (US:US02Y -> US02Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US03Y              --     last=None  no warehouse bars for US03Y (US:US03Y -> US03Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US05Y              --     last=None  no warehouse bars for US05Y (US:US05Y -> US05Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US07Y              --     last=None  no warehouse bars for US07Y (US:US07Y -> US07Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US10Y              --     last=None  no warehouse bars for US10Y (US:US10Y -> US10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US20Y              --     last=None  no warehouse bars for US20Y (US:US20Y -> US20Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` US30Y              --     last=None  no warehouse bars for US30Y (US:US30Y -> US30Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` UST10Y             --     last=None  no warehouse bars for UST10Y (US:UST10Y -> UST10Y): An error occurred (TooManyRequestsException) whe
+- `23:55:37` TNX                --     last=None  
+- `23:55:37` ^TNX               OK   ^TNX  last=4.84  2026-12-15
+- `23:55:37` TVC:US10Y          OK   Market Yield on U.S. Treasury Securities at 10-Yea  last=4.86  2026-12-14
+- `23:55:37` TVC:US02Y          OK   Market Yield on U.S. Treasury Securities at 2-Year  last=4.74  2026-12-11
+- `23:55:37` TVC:US30Y          OK   Market Yield on U.S. Treasury Securities at 30-Yea  last=5.26  2026-12-11
+- `23:55:37` TVC:TNX            OK   TNX (TVC)  last=5.2769999504089355  2026-10-02
+- `23:55:37` US10               --     last=None  
+- `23:55:37` 10Y                --     last=None  
+- `23:55:37` DE10Y              --     last=None  no warehouse bars for DE10Y (US:DE10Y -> DE10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` JP10Y              --     last=None  no warehouse bars for JP10Y (US:JP10Y -> JP10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` GB10Y              --     last=None  no warehouse bars for GB10Y (US:GB10Y -> GB10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` IT10Y              --     last=None  no warehouse bars for IT10Y (US:IT10Y -> IT10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` FR10Y              --     last=None  no warehouse bars for FR10Y (US:FR10Y -> FR10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` CN10Y              --     last=None  no warehouse bars for CN10Y (US:CN10Y -> CN10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` CA10Y              --     last=None  no warehouse bars for CA10Y (US:CA10Y -> CA10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` AU10Y              --     last=None  no warehouse bars for AU10Y (US:AU10Y -> AU10Y): An error occurred (TooManyRequestsException) when c
+- `23:55:37` TVC:DE10Y          OK   Interest Rates: Long-Term Government Bond Yields:   last=3.4159090909  2026-10-01
+- `23:55:37` TVC:JP10Y          OK   Interest Rates: Long-Term Government Bond Yields:   last=2.755  2026-10-01
+- `23:55:37` TVC:DE02Y          --     last=None  no market feed for TVC:DE02Y and no warehouse equivalent (An error occurred (TooManyRequestsExceptio
+- `23:55:37` TVC:AU03Y          --     last=None  HTTP Error 400: Bad Request
+- `23:55:37` TVC:AT10Y          --     last=None  HTTP Error 400: Bad Request
+- `23:55:37` SPX                --     last=None  no warehouse bars for SPX (US:SPX -> SPX): An error occurred (TooManyRequestsException) when calling
+- `23:55:37` SP500              --     last=None  
+- `23:55:37` US500              --     last=None  
+- `23:55:37` NDX                --     last=None  
+- `23:55:37` NAS100             --     last=None  
+- `23:55:37` DJI                --     last=None  
+- `23:55:37` DJIA               --     last=None  
+- `23:55:37` US30               --     last=None  no warehouse bars for US30 (US:US30 -> US30): An error occurred (TooManyRequestsException) when call
+- `23:55:37` RUT                --     last=None  no warehouse bars for RUT (US:RUT -> RUT): An error occurred (TooManyRequestsException) when calling
+- `23:55:37` VIX                --     last=None  no warehouse bars for VIX (US:VIX -> VIX): An error occurred (TooManyRequestsException) when calling
+- `23:55:37` DXY                --     last=None  no warehouse bars for DXY (US:DXY -> DXY): An error occurred (TooManyRequestsException) when calling
+- `23:55:37` MOVE               OK   Corvex Inc  last=3.16  2026-12-16
+- `23:55:37` TVC:SPX            OK   TVC:SPX  last=7196.6  2026-12-17
+- `23:55:37` TVC:DXY            OK   US Dollar Index (DXY)  last=106.03  2026-12-17
+- `23:55:37` TVC:VIX            OK   CBOE Volatility Index: VIX  last=20.38  2026-12-17
+- `23:55:37` ^GSPC              OK   ^GSPC  last=6988.4  2026-12-14
+- `23:55:37` ^VIX               OK   ^VIX  last=14.029999732971191  2026-09-04
+- `23:55:37` DAX                --     last=None  no warehouse bars for DAX (US:DAX -> DAX): An error occurred (TooManyRequestsException) when calling
+- `23:55:37` FTSE               --     last=None  no warehouse bars for FTSE (US:FTSE -> FTSE): An error occurred (TooManyRequestsException) when call
+- `23:55:37` NIKKEI             --     last=None  no warehouse bars for NIKKEI (US:NIKKEI -> NIKKEI): An error occurred (TooManyRequestsException) whe
+- `23:55:37` NI225              --     last=None  no warehouse bars for NI225 (US:NI225 -> NI225): An error occurred (TooManyRequestsException) when c
+- `23:55:37` HSI                --     last=None  
+- `23:55:37` TVC:NI225          OK   Nikkei 225 Index  last=57564.61  2026-12-11
+- `23:55:37` TVC:UKX            OK   UKX (TVC)  last=10790.92  2026-12-11
+- `23:55:37` TVC:DEU40          OK   DEU40 (TVC)  last=25315.6  2026-12-11
+- `23:55:37` EURUSD             --     last=None  
+- `23:55:37` USDJPY             --     last=None  
+- `23:55:37` GBPUSD             --     last=None  no warehouse bars for GBPUSD (US:GBPUSD -> GBPUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` USDCNH             --     last=None  no warehouse bars for USDCNH (US:USDCNH -> USDCNH): An error occurred (TooManyRequestsException) whe
+- `23:55:37` AUDUSD             --     last=None  no warehouse bars for AUDUSD (US:AUDUSD -> AUDUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` USDCAD             --     last=None  no warehouse bars for USDCAD (US:USDCAD -> USDCAD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` FX:EURUSD          OK   EURUSD (MARKET: EURUSD=X)  last=1.07331  2026-12-17
+- `23:55:37` FX_IDC:USDJPY      OK   FX_IDC:USDJPY  last=161.515  2026-12-17
+- `23:55:37` EUR/USD            --     last=None  Invalid warehouse symbol
+- `23:55:37` ES1!               --     last=None  no warehouse bars for ES1! (US:ES1! -> ES1!): An error occurred (TooManyRequestsException) when call
+- `23:55:37` NQ1!               --     last=None  no warehouse bars for NQ1! (US:NQ1! -> NQ1!): An error occurred (TooManyRequestsException) when call
+- `23:55:37` YM1!               --     last=None  no warehouse bars for YM1! (US:YM1! -> YM1!): An error occurred (TooManyRequestsException) when call
+- `23:55:37` RTY1!              --     last=None  no warehouse bars for RTY1! (US:RTY1! -> RTY1!): An error occurred (TooManyRequestsException) when c
+- `23:55:37` CL1!               --     last=None  no warehouse bars for CL1! (US:CL1! -> CL1!): An error occurred (TooManyRequestsException) when call
+- `23:55:37` GC1!               --     last=None  
+- `23:55:37` SI1!               --     last=None  
+- `23:55:37` HG1!               --     last=None  
+- `23:55:37` NG1!               --     last=None  
+- `23:55:37` ZN1!               --     last=None  
+- `23:55:37` ZB1!               --     last=None  
+- `23:55:37` 6E1!               --     last=None  
+- `23:55:37` VX1!               --     last=None  
+- `23:55:37` BRN1!              --     last=None  no warehouse bars for BRN1! (US:BRN1! -> BRN1!): An error occurred (TooManyRequestsException) when c
+- `23:55:37` CME_MINI:ES1!      OK   ES1! (CME_MINI)  last=7777.25  2026-10-02
+- `23:55:37` NYMEX:CL1!         --     last=None  no warehouse bars for CL=F (US:CL=F -> CL=F): An error occurred (TooManyRequestsException) when call
+- `23:55:37` COMEX:GC1!         OK   GC=F  last=3732.055  2026-12-11
+- `23:55:37` ES=F               --     last=None  no warehouse bars for ES=F (US:ES=F -> ES=F): An error occurred (TooManyRequestsException) when call
+- `23:55:37` CL=F               --     last=None  no warehouse bars for CL=F (US:CL=F -> CL=F): An error occurred (TooManyRequestsException) when call
+- `23:55:37` GC=F               OK   GC=F  last=3732.055  2026-12-11
+- `23:55:37` /ES                --     last=None  Invalid warehouse symbol
+- `23:55:37` /CL                --     last=None  Invalid warehouse symbol
+- `23:55:37` GOLD               --     last=None  no warehouse bars for GOLD (US:GOLD -> GOLD): An error occurred (TooManyRequestsException) when call
+- `23:55:37` XAUUSD             --     last=None  no warehouse bars for XAUUSD (US:XAUUSD -> XAUUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` SILVER             --     last=None  no warehouse bars for SILVER (US:SILVER -> SILVER): An error occurred (TooManyRequestsException) whe
+- `23:55:37` XAGUSD             --     last=None  no warehouse bars for XAGUSD (US:XAGUSD -> XAGUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` USOIL              --     last=None  no warehouse bars for USOIL (US:USOIL -> USOIL): An error occurred (TooManyRequestsException) when c
+- `23:55:37` UKOIL              --     last=None  no warehouse bars for UKOIL (US:UKOIL -> UKOIL): An error occurred (TooManyRequestsException) when c
+- `23:55:37` WTI                --     last=None  
+- `23:55:37` BRENT              --     last=None  
+- `23:55:37` TVC:GOLD           OK   Gold Futures (COMEX)  last=3703.68  2026-12-15
+- `23:55:37` TVC:USOIL          --     last=None  
+- `23:55:37` OANDA:XAUUSD       OK   OANDA:XAUUSD  last=3716.685  2026-12-15
+- `23:55:37` BTCUSD             --     last=None  no warehouse bars for BTCUSD (US:BTCUSD -> BTCUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` ETHUSD             --     last=None  no warehouse bars for ETHUSD (US:ETHUSD -> ETHUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` BTC-USD            OK   BTC-USD  last=45702.56  2026-12-14
+- `23:55:37` BTCUSDT            --     last=None  no warehouse bars for BTCUSDT (US:BTCUSDT -> BTCUSDT): An error occurred (TooManyRequestsException) 
+- `23:55:37` BTC.X              --     last=None  no warehouse bars for BTC.X (US:BTC.X -> BTC-X): An error occurred (TooManyRequestsException) when c
+- `23:55:37` XBTUSD             --     last=None  no warehouse bars for XBTUSD (US:XBTUSD -> XBTUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` SOLUSD             --     last=None  no warehouse bars for SOLUSD (US:SOLUSD -> SOLUSD): An error occurred (TooManyRequestsException) whe
+- `23:55:37` COINBASE:BTCUSD    OK   BTCUSD (COINBASE)  last=84826.1328125  2026-10-04
+- `23:55:37` BINANCE:BTCUSDT    --     last=None  no market feed for BINANCE:BTCUSDT and no warehouse equivalent (An error occurred (TooManyRequestsEx
+- `23:55:37` CRYPTOCAP:BTC.D    OK   BTC_DOMINANCE (crypto)  last=54.3674  2026-12-17
+- `23:55:37` CRYPTOCAP:TOTAL    OK   Total Vehicle Sales  last=16.213  2026-11-01
+- `23:55:37` ES                 --     last=None  no warehouse bars for ES (US:ES -> ES): An error occurred (TooManyRequestsException) when calling th
+- `23:55:37` CL                 --     last=None  no warehouse bars for CL (US:CL -> CL): An error occurred (TooManyRequestsException) when calling th
+- `23:55:37` NG                 --     last=None  no warehouse bars for NG (US:NG -> NG): An error occurred (TooManyRequestsException) when calling th
+- `23:55:37` GC                 --     last=None  
+- `23:55:37` BTC                OK   Grayscale Bitcoin Mini Trust ETF  last=19.35  2026-12-16
+- `23:55:37` AAPL               OK   Apple Inc  last=325.75  2026-12-16
+- `23:55:37` SPY                OK   SPY  last=716.94  2026-12-17
+- `23:55:37` priced 30 of 118 names
+## 2. /series bar counts
+
+- `00:00:25` US01M              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US03M              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US06M              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US01Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US02Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US03Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US05Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US07Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US20Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US30Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` UST10Y             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` TNX                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` ^TNX               n=16227  ^TNX 
+- `00:00:25` TVC:US10Y          n=16227  Market Yield on U.S. Treasury Securities at 10-Yea 
+- `00:00:25` TVC:US02Y          n=12632  Market Yield on U.S. Treasury Securities at 2-Year 
+- `00:00:25` TVC:US30Y          n=12453  Market Yield on U.S. Treasury Securities at 30-Yea 
+- `00:00:25` TVC:TNX            n=16176  TNX (TVC) 
+- `00:00:25` US10               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` 10Y                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` DE10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` JP10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` GB10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` IT10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` FR10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CN10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CA10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` AU10Y              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` TVC:DE10Y          n=847    Interest Rates: Long-Term Government Bond Yields:  
+- `00:00:25` TVC:JP10Y          n=455    Interest Rates: Long-Term Government Bond Yields:  
+- `00:00:25` TVC:DE02Y          n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` TVC:AU03Y          n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` TVC:AT10Y          n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` SPX                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` SP500              n=2605   S&P 500 
+- `00:00:25` US500              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` NDX                n=10547  NDX 
+- `00:00:25` NAS100             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` DJI                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` DJIA               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` US30               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` RUT                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` VIX                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` DXY                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` MOVE               n=1443   Corvex Inc 
+- `00:00:25` TVC:SPX            n=11837  TVC:SPX 
+- `00:00:25` TVC:DXY            n=12113  US Dollar Index (DXY) 
+- `00:00:25` TVC:VIX            n=9310   CBOE Volatility Index: VIX 
+- `00:00:25` ^GSPC              n=24914  ^GSPC 
+- `00:00:25` ^VIX               n=9238   ^VIX 
+- `00:00:25` DAX                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` FTSE               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` NIKKEI             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` NI225              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` HSI                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` TVC:NI225          n=11632  Nikkei 225 Index 
+- `00:00:25` TVC:UKX            n=10946  UKX (TVC) 
+- `00:00:25` TVC:DEU40          n=9856   DEU40 (TVC) 
+- `00:00:25` EURUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` USDJPY             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` GBPUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` USDCNH             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` AUDUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` USDCAD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` FX:EURUSD          n=6081   EURUSD (MARKET: EURUSD=X) 
+- `00:00:25` FX_IDC:USDJPY      n=12294  FX_IDC:USDJPY 
+- `00:00:25` EUR/USD            n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` ES1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` NQ1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` YM1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` RTY1!              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CL1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` GC1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` SI1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` HG1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` NG1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` ZN1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` ZB1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` 6E1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` VX1!               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` BRN1!              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CME_MINI:ES1!      n=6642   ES1! (CME_MINI) 
+- `00:00:25` NYMEX:CL1!         n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` COMEX:GC1!         n=12178  Gold Futures (COMEX) 
+- `00:00:25` ES=F               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CL=F               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` GC=F               n=12178  GC=F 
+- `00:00:25` /ES                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` /CL                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` GOLD               n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` XAUUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` SILVER             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` XAGUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` USOIL              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` UKOIL              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` WTI                n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` BRENT              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` TVC:GOLD           n=12183  Gold Futures (COMEX) 
+- `00:00:25` TVC:USOIL          n=29     Gross Domestic Product: Oil and Gas Extraction (21 
+- `00:00:25` OANDA:XAUUSD       n=12183  OANDA:XAUUSD 
+- `00:00:25` BTCUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` ETHUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` BTC-USD            n=2293   BTC-USD 
+- `00:00:25` BTCUSDT            n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` BTC.X              n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` XBTUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` SOLUSD             n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` COINBASE:BTCUSD    n=4401   BTCUSD (COINBASE) 
+- `00:00:25` BINANCE:BTCUSDT    n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CRYPTOCAP:BTC.D    n=4974   BTC_DOMINANCE (crypto) 
+- `00:00:25` CRYPTOCAP:TOTAL    n=611    Total Vehicle Sales 
+- `00:00:25` ES                 n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` CL                 n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` NG                 n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` GC                 n=0       HTTP Error 500: Internal Server Error
+- `00:00:25` BTC                n=599    Grayscale Bitcoin Mini Trust ETF 
+- `00:00:25` AAPL               n=11654  Apple Inc 
+- `00:00:25` SPY                n=8530   SPY 
+## 3. Add symbol box and Symbol Search on chart.html
+
+- `00:00:25` installing playwright
+- `00:00:34` [add] us10y              -> ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y) | TVC:CL10Y-TVC:US10Y (T TVC:CL10Y-TVC:US10Y CL10Y-TVC:US10Y (T) | FRED:HQMCB10YRP-TVC:US10Y (U US10Y 10-Year High Quality Market (HQM) | FRED:BAMLC4A0C710YEY-TVC:US10Y (U US10Y ICE BofA 7-10 Year US Corporate )
+- `00:00:38` [chart] us10y              -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y) | TVC:CL10Y-TVC:US10Y (T TVC:CL10Y-TVC:US10Y CL10Y-TVC:US10Y (T)
+- `00:00:43` [add] US10Y              -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y) | TVC:CL10Y-TVC:US10Y (T TVC:CL10Y-TVC:US10Y CL10Y-TVC:US10Y (T)
+- `00:00:47` [chart] US10Y              -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y) | TVC:CL10Y-TVC:US10Y (T TVC:CL10Y-TVC:US10Y CL10Y-TVC:US10Y (T)
+- `00:00:51` [add] us 10y             -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ECONOMICS:US10Y (U US10Y United States — 10Y (TradingView) | fred:MORTGAGE30US (M MORTGAGE30US 30-Year Fixed Rate Mortga)
+- `00:00:55` [chart] us 10y             -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ECONOMICS:US10Y (U US10Y United States — 10Y (TradingView) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y)
+- `00:01:00` [add] 10 year treasury   -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur) | FRED:DTP10J28 (D DTP10J28 10-Year 0.5% Treasury Inflati)
+- `00:01:04` [chart] 10 year treasury   -> ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur) | FRED:DTP10J28 (D DTP10J28 10-Year 0.5% Treasury Inflati)
+- `00:01:08` [add] us02y              -> fred:DGS2 (D DGS2 US 2 Year Treasury Constant Matur) | TVC:SG02Y-TVC:US02Y (T TVC:SG02Y-TVC:US02Y SG02Y-TVC:US02Y (T) | TVC:US05Y-TVC:US02Y (T TVC:US05Y-TVC:US02Y US05Y-TVC:US02Y (T) | TVC:US02Y (T TVC:US02Y Market Yield on U.S. Treasur)
+- `00:01:12` [chart] us02y              -> fred:DGS2 (D DGS2 US 2 Year Treasury Constant Matur) | TVC:SG02Y-TVC:US02Y (T TVC:SG02Y-TVC:US02Y SG02Y-TVC:US02Y (T) | TVC:US05Y-TVC:US02Y (T TVC:US05Y-TVC:US02Y US05Y-TVC:US02Y (T) | TVC:US02Y (T TVC:US02Y Market Yield on U.S. Treasur)
+- `00:01:17` [add] us30y              -> ^TYX (T ^TYX United States 30 Year Government ) | fred:DGS30 (D DGS30 US 30 Year Treasury Constant Mat) | TVC:US30Y (T TVC:US30Y Market Yield on U.S. Treasur) | FRED:BAMLC8A0C15PYEY-TVC:US30Y (U US30Y ICE BofA 15+ Year US Corporate I)
+- `00:01:21` [chart] us30y              -> ^TYX (T ^TYX United States 30 Year Government ) | fred:DGS30 (D DGS30 US 30 Year Treasury Constant Mat) | TVC:US30Y (T TVC:US30Y Market Yield on U.S. Treasur) | FRED:BAMLC8A0C15PYEY-TVC:US30Y (U US30Y ICE BofA 15+ Year US Corporate I)
+- `00:01:25` [add] tnx                -> ^TNX (T ^TNX United States 10 Year Government ) | TVC:TNX (T TVC:TNX TNX (TVC)INDEX TVC TV ⇄ +) | VANTAGE:SP500/TVC:TNX (V VANTAGE:SP500/TVC:TNX VANTAGE:SP500/CB) | AMEX:JNK/TVC:TNX (A AMEX:JNK/TVC:TNX State Street SPDR Blo)
+- `00:01:29` [chart] tnx                -> ^TNX (T ^TNX United States 10 Year Government ) | TVC:TNX (T TVC:TNX TNX (TVC)INDEX TVC TV ⇄ +) | VANTAGE:SP500/TVC:TNX (V VANTAGE:SP500/TVC:TNX VANTAGE:SP500/CB) | AMEX:JNK/TVC:TNX (A AMEX:JNK/TVC:TNX State Street SPDR Blo)
+- `00:01:34` [add] dxy                -> DX-Y.NYB (D DX-Y.NYB US Dollar Index (DXY)INDEX Ya) | TVC:DXY (T TVC:DXY US Dollar Index (DXY)INDEX TVC) | fred:DTWEXBGS (D DTWEXBGS Nominal Broad U.S. Dollar Ind) | CAPITALCOM:DXY (C CAPITALCOM:DXY DXY (CAPITALCOM)STOCK C)
+- `00:01:38` [chart] dxy                -> DX-Y.NYB (D DX-Y.NYB US Dollar Index (DXY)INDEX Ya) | TVC:DXY (T TVC:DXY US Dollar Index (DXY)INDEX TVC) | fred:DTWEXBGS (D DTWEXBGS Nominal Broad U.S. Dollar Ind) | CAPITALCOM:DXY (C CAPITALCOM:DXY DXY (CAPITALCOM)STOCK C)
+- `00:01:42` [add] spx                -> ^GSPC (G ^GSPC S&P 500 IndexINDEX Yahoo Finance) | fred:SP500 (S SP500 S&P 500ECONOMIC 2016→2026 · D · ) | SPCFD:SPX (S SPCFD:SPX SPX (SPCFD)STOCK SPCFD SP ⇄ ) | indicator-bus:SPCFD:SPX (S SPCFD:SPX SPCFD:SPX indicator-bus:SPCF)
+- `00:01:46` [chart] spx                -> ^GSPC (G ^GSPC S&P 500 IndexINDEX Yahoo Finance) | fred:SP500 (S SP500 S&P 500ECONOMIC 2016→2026 · D · ) | SPCFD:SPX (S SPCFD:SPX SPX (SPCFD)STOCK SPCFD SP ⇄ ) | indicator-bus:SPCFD:SPX (S SPCFD:SPX SPCFD:SPX indicator-bus:SPCF)
+- `00:01:51` [add] vix                -> ^VIX (V ^VIX CBOE Volatility Index (VIX)INDEX ) | fred:VIXCLS (V VIXCLS CBOE Volatility Index (VIX, dai) | TVC:VIX (T TVC:VIX CBOE Volatility Index: VIXINDE) | CBOE:VIX (C CBOE:VIX VIX (CBOE)INDEX CBOE CB ⇄ +)
+- `00:01:55` [chart] vix                -> ^VIX (V ^VIX CBOE Volatility Index (VIX)INDEX ) | fred:VIXCLS (V VIXCLS CBOE Volatility Index (VIX, dai) | TVC:VIX (T TVC:VIX CBOE Volatility Index: VIXINDE) | CBOE:VIX (C CBOE:VIX VIX (CBOE)INDEX CBOE CB ⇄ +)
+- `00:01:59` [add] ndx                -> ^NDX (N ^NDX Nasdaq 100 IndexINDEX Yahoo Finan) | NASDAQ:NDX (N NASDAQ:NDX NDX (MARKET: NDX)INDEX NASD) | NDX (N NDX NDX (MARKET: NDX)STOCK NASDAQ NA ⇄) | tradingview-vault-live:NDX (N NDX NDX tradingview-vault-live:NDX ser)
+- `00:02:04` [chart] ndx                -> ^NDX (N ^NDX Nasdaq 100 IndexINDEX Yahoo Finan) | NASDAQ:NDX (N NASDAQ:NDX NDX (MARKET: NDX)INDEX NASD) | NDX (N NDX NDX (MARKET: NDX)STOCK NASDAQ NA ⇄) | tradingview-vault-live:NDX (N NDX NDX tradingview-vault-live:NDX ser)
+- `00:02:08` [add] es1!               -> ES=F (E ES=F E-mini S&P 500 FuturesFUTURES Yah) | official-yields:es-10y-tv (E es-10y-tv Spain 10 Year Government Bon) | CME_MINI:ES1! (C CME_MINI:ES1! ES1! (CME_MINI)FUTURES C) | indicator-bus:ES1! (E ES1! ES1! indicator-bus:ES1! series › )
+- `00:02:12` [chart] es1!               -> ES=F (E ES=F E-mini S&P 500 FuturesFUTURES Yah) | official-yields:es-10y-tv (E es-10y-tv Spain 10 Year Government Bon) | CME_MINI:ES1! (C CME_MINI:ES1! ES1! (CME_MINI)FUTURES C) | indicator-bus:ES1! (E ES1! ES1! indicator-bus:ES1! series › )
+- `00:02:16` [add] cl1!               -> CL=F (C CL=F Crude Oil WTI FuturesFUTURES Yaho) | NYMEX:CL1! (N NYMEX:CL1! WTI Crude Oil Futures (NYME) | indicator-bus:CL1! (C CL1! CL1! indicator-bus:CL1! series › ) | indicator-bus:NYMEX:CL1! (N NYMEX:CL1! NYMEX:CL1! indicator-bus:NY)
+- `00:02:20` [chart] cl1!               -> CL=F (C CL=F Crude Oil WTI FuturesFUTURES Yaho) | NYMEX:CL1! (N NYMEX:CL1! WTI Crude Oil Futures (NYME) | indicator-bus:CL1! (C CL1! CL1! indicator-bus:CL1! series › ) | indicator-bus:NYMEX:CL1! (N NYMEX:CL1! NYMEX:CL1! indicator-bus:NY)
+- `00:02:25` [add] gold               -> GC=F (G GC=F Gold FuturesFUTURES Yahoo Finance) | COMEX:GC1! (C COMEX:GC1! Gold Futures (COMEX)FUTURES) | TVC:GOLD (T TVC:GOLD Gold Futures (COMEX)INDEX TVC) | GLD (G GLD SPDR Gold Trust, SPDR Gold SharesF)
+- `00:02:29` [chart] gold               -> GC=F (G GC=F Gold FuturesFUTURES Yahoo Finance) | COMEX:GC1! (C COMEX:GC1! Gold Futures (COMEX)FUTURES) | TVC:GOLD (T TVC:GOLD Gold Futures (COMEX)INDEX TVC) | GLD (G GLD SPDR Gold Trust, SPDR Gold SharesF)
+- `00:02:33` [add] btcusd             -> BTC-USD (B BTC-USD Bitcoin / US DollarCRYPTO Cryp) | COINBASE:BTCUSD (C COINBASE:BTCUSD BTCUSD (COINBASE)CRYPT) | INDEX:BTCUSD (I INDEX:BTCUSD BITCOIN (crypto)CRYPTO IN) | BITSTAMP:BTCUSD (B BITSTAMP:BTCUSD BTC (crypto)CRYPTO BIT)
+- `00:02:38` [chart] btcusd             -> BTC-USD (B BTC-USD Bitcoin / US DollarCRYPTO Cryp) | COINBASE:BTCUSD (C COINBASE:BTCUSD BTCUSD (COINBASE)CRYPT) | INDEX:BTCUSD (I INDEX:BTCUSD BITCOIN (crypto)CRYPTO IN) | BITSTAMP:BTCUSD (B BITSTAMP:BTCUSD BTC (crypto)CRYPTO BIT)
+- `00:02:42` [add] eurusd             -> fred:DEXUSEU (D DEXUSEU Euro / US Dollar (EURUSD)FOREX) | FX:EURUSD (F FX:EURUSD EURUSD (MARKET: EURUSD=X)FOR) | FRED:ECBASSETSW*FX:EURUSD (F FRED:ECBASSETSW*FX:EURUSD Central Bank) | CMCMARKETS:EURUSDU2025 (E EURUSDU2025 EURUSDU2025 (CMCMARKETS)ST)
+- `00:02:46` [chart] eurusd             -> fred:DEXUSEU (D DEXUSEU Euro / US Dollar (EURUSD)FOREX) | FX:EURUSD (F FX:EURUSD EURUSD (MARKET: EURUSD=X)FOR) | FRED:ECBASSETSW*FX:EURUSD (F FRED:ECBASSETSW*FX:EURUSD Central Bank) | CMCMARKETS:EURUSDU2025 (E EURUSDU2025 EURUSDU2025 (CMCMARKETS)ST)
+- `00:02:50` [add] de10y              -> official-yields:de-10y-bbk (D de-10y-bbk Germany 10 Year Government ) | TVC:DE10Y (T TVC:DE10Y Interest Rates: Long-Term Go) | TVC:US10Y-TVC:DE10Y (D DE10Y United States 10 Year Government) | TVC:DE02Y-TVC:DE10Y (D DE10Y Germany 2 Year Government Bonds )
+- `00:02:54` [chart] de10y              -> official-yields:de-10y-bbk (D de-10y-bbk Germany 10 Year Government ) | TVC:DE10Y (T TVC:DE10Y Interest Rates: Long-Term Go) | TVC:US10Y-TVC:DE10Y (D DE10Y United States 10 Year Government) | TVC:DE02Y-TVC:DE10Y (D DE10Y Germany 2 Year Government Bonds )
+- `00:02:59` [add] jp10y              -> official-yields:jp-10y-mof (J jp-10y-mof Japan 10 Year Government Bo) | TVC:JP10Y (T TVC:JP10Y Interest Rates: Long-Term Go) | tradingview-vault-live:JP10Y (J JP10Y JP10Y tradingview-vault-live:JP1) | indicator-bus:JP10Y (J JP10Y JP10Y indicator-bus:JP10Y series)
+- `00:03:03` [chart] jp10y              -> official-yields:jp-10y-mof (J jp-10y-mof Japan 10 Year Government Bo) | TVC:JP10Y (T TVC:JP10Y Interest Rates: Long-Term Go) | tradingview-vault-live:JP10Y (J JP10Y JP10Y tradingview-vault-live:JP1) | indicator-bus:JP10Y (J JP10Y JP10Y indicator-bus:JP10Y series)
+- `00:03:07` [add] us05y              -> ^FVX (F ^FVX United States 5 Year Government B) | ICEEUR:USO1!-TVC:US05Y (I ICEEUR:USO1!-TVC:US05Y USO1!-TVC:US05Y) | TVC:US02Y-TVC:US05Y (T TVC:US02Y-TVC:US05Y US02Y-TVC:US05Y (T) | TVC:US05Y (T TVC:US05Y Market Yield on U.S. Treasur)
+- `00:03:11` [chart] us05y              -> ^FVX (F ^FVX United States 5 Year Government B) | ICEEUR:USO1!-TVC:US05Y (I ICEEUR:USO1!-TVC:US05Y USO1!-TVC:US05Y) | TVC:US02Y-TVC:US05Y (T TVC:US02Y-TVC:US05Y US02Y-TVC:US05Y (T) | TVC:US05Y (T TVC:US05Y Market Yield on U.S. Treasur)
+- `00:03:16` [add] us03m              -> ^IRX (I ^IRX United States 13 Week Treasury Bi) | fred:DGS3MO (D DGS3MO US 3 Month Treasury Constant Ma) | TVC:US03M (T TVC:US03M US03M (TVC)INDEX TVC TV ⇄ +) | TVC:US06MY-TVC:US03MY (U US03MY United States 6 Month Governmen)
+- `00:03:20` [chart] us03m              -> ^IRX (I ^IRX United States 13 Week Treasury Bi) | fred:DGS3MO (D DGS3MO US 3 Month Treasury Constant Ma) | TVC:US03M (T TVC:US03M US03M (TVC)INDEX TVC TV ⇄ +) | TVC:US06MY-TVC:US03MY (U US03MY United States 6 Month Governmen)
+- `00:03:20` page errors: 0 []
+## 4. does each query's first row price
+
+- `00:03:29` BTC-USD                  OK  BTC-USD last=44265.96 2026-12-15
+- `00:03:29` CL=F                     --   last=None 
+- `00:03:29` DX-Y.NYB                 OK  DX-Y.NYB last=106.03 2026-12-17
+- `00:03:29` ES=F                     --   last=None 
+- `00:03:29` GC=F                     OK  GC=F last=3732.055 2026-12-11
+- `00:03:29` ICEEUR:USP1!-TVC:US10Y   --   last=None 
+- `00:03:29` ^FVX                     --   last=None 
+- `00:03:29` ^GSPC                    OK  ^GSPC last=6893.46 2026-12-15
+- `00:03:29` ^IRX                     OK  ^IRX last=4.27 2026-12-15
+- `00:03:29` ^NDX                     OK  ^NDX last=25728.48 2026-12-15
+- `00:03:29` ^TNX                     OK  ^TNX last=4.84 2026-12-15
+- `00:03:29` ^TYX                     OK  ^TYX last=5.24 2026-12-15
+- `00:03:29` ^VIX                     OK  ^VIX last=14.029999732971191 2026-09-04
+- `00:03:29` fred:DEXUSEU             OK  U.S. Dollars to Euro Spot Exchange Rate last=1.079 2026-12-11
+- `00:03:29` fred:DGS2                OK  Market Yield on U.S. Treasury Securities at 2-Year last=4.71 2026-12-16
+- `00:03:29` official-yields:de-10y-bbk OK  Germany 10Y Bund yield (daily, Bundesbank Svensson last=3.19 2026-12-17
+- `00:03:29` official-yields:jp-10y-mof OK  Japan 10Y JGB yield (daily, Ministry of Finance) last=2.614 2026-12-16
+- `00:03:29` ✅ probe done
