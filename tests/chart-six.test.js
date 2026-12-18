@@ -172,7 +172,7 @@ test('engine lists the six, gives them panes and a CORE SIX menu; chart.html loa
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-six-ind/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelBetaLead(read(f), f)), L[f].after, f);   // Dec 18 beta vs leaders layer sits on top (tests/chart-betalead.test.js)
     assert.equal(sha(ledger.peelSixInd(read(f), f)), L[f].before, f);
   }
 });

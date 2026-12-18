@@ -1,0 +1,35 @@
+{
+ "$comment": "Khalid, Dec 18 2026 04:37 UTC: indicator for high-beta names running while leaders go sideways. OSC entry xbeta + pane branch k:\"blead\" + menu row under CORE SIX in the engine; jh-chart-betalead.js tag + &blead cache key in chart.html. Peeled first inside peelSixInd.",
+ "jh-chart-engine.js": {
+  "after": "4b7a460ce4033cf0646fc6a3da1db852b8e701f7d12d3ce58375fa358a9d6bde",
+  "before": "319850496830c17aa17470a0fd3430ebea43d203a5ae29e8791983ef0b3890d6",
+  "pairs": [
+   [
+    "    {id:\"xtrend\",n:\"Trend\",on:0,cat:\"Core six\",k:\"six\",c:\"#26a69a\"},\n    /* 2026-12-18 beta vs leaders (jh-chart-betalead.js): high-beta stocks running while the S&P 500 goes sideways; market reading */\n    {id:\"xbeta\",n:\"Beta vs leaders\",on:0,cat:\"Core six\",k:\"blead\",c:\"#4fc3f7\"},\n",
+    "    {id:\"xtrend\",n:\"Trend\",on:0,cat:\"Core six\",k:\"six\",c:\"#26a69a\"},\n"
+   ],
+   [
+    "      else if(o.k===\"blead\"){ /* 2026-12-18 beta vs leaders, drawn by jh-chart-betalead.js */\n        var BL=(typeof window!==\"undefined\")&&window.JHBetaLead, veBl=head.querySelector(\".osc-v\");\n        if(BL&&typeof BL.draw===\"function\"){ try{ var blPts=BL.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(blPts&&blPts.length) railPts=blPts; }catch(eBl){ if(veBl) veBl.textContent=\"could not draw\"; } }\n        else if(veBl) veBl.textContent=\"loading…\";\n      }\n      else if(o.k===\"cq\" || /^cq_/.test(o.id)){\n        var ck=o.cq",
+    "      else if(o.k===\"cq\" || /^cq_/.test(o.id)){\n        var ck=o.cq"
+   ],
+   [
+    "      row(\"xtrend\",\"Trend (up, down, sideways)\")+\n      row(\"xbeta\",\"Beta vs leaders (high beta running, leaders sideways)\")+\n",
+    "      row(\"xtrend\",\"Trend (up, down, sideways)\")+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "a51873313b4094ce30a12719779ea0909e78d4ddb78b40dbbdfaf613b14e2591",
+  "before": "6557ab0a472cbfb121d610eb773e5624582aecb237103b2de91edc857cde3e80",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-six.js?v=20261218\"></script>\n<script src=\"/jh-chart-betalead.js?v=20261218\"></script><!-- beta vs leaders: high-beta stocks running while the S&P 500 goes sideways (2026-12-18) -->",
+    "<script src=\"/jh-chart-six.js?v=20261218\"></script>"
+   ],
+   [
+    "&wick=20261112&blead=20261218&repo=20261121&",
+    "&wick=20261112&repo=20261121&"
+   ]
+  ]
+ }
+}

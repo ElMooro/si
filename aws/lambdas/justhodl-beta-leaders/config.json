@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "High beta running while leaders go sideways (data/beta-leaders.json): SPHB vs S&P 500 21-day run percentile, sideways leaders, signals since 1993 with tested record",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-beta-leaders-daily",
+  "cron": "cron(35 3 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Beta vs leaders indicator, daily 03:35 UTC: after the warehouse writes the closed session (about 02:45)"
+ }
+}
