@@ -1,4 +1,4 @@
-/* jh-my-heatmap.js 1.3.1 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
+/* jh-my-heatmap.js 1.3.2 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
  * edge to edge, price + 1W / 1M / 1Q / 6M / 1Y change, strongest first by the period he picks, S&P 500 always pinned first (his standing rule).
  * Prices: the site's data proxy (/yf-ohlc warehouse first then Yahoo, /ohlc warehouse, /quotes live snapshot). Real data only, nothing made up.
  * The list is saved in this browser (localStorage jh_myheat) and, when signed in, to his account through the nav drawer's /userdata sync
@@ -11,6 +11,7 @@
  * account as "My order", the S&P 500's spot included); sort by My order, Performance or Money flow (net institutional dollars in the chosen
  * period); Treasury yields as tiles (US1M .. US30Y: FRED constant maturity DGS*, with the CBOE yield indexes ^FVX ^TNX ^TYX when newer),
  * shown as the yield with changes in basis points and money flow from the Treasury funds of the same maturity.
+ * 1.3.2: the add box also reads the shared standard-names table (jh-std-names.js): "ice boa semiworst", "hy ytw", "es1!", "us10y" ...
  * 1.3.1: names for every group symbol, Treasury rows only for Treasury searches ("unemployment rate" and "high yield" no longer list
  *   Treasury yields first), and a blank money-flow cell for series that have no fund money (rates, indexes, currencies).
  * 1.3.0 (his Dec 17 23:54 UTC ask): any metric in his system can be added. The add box also searches the site's search library (jh-search-lib.js,
@@ -431,6 +432,23 @@
     if (raw.length >= 2) Object.keys(ALIAS).forEach(function (k) { if (out.length < 4 && k.indexOf(raw) === 0) push(k); });
     return out;
   }
+  /* 1.3.2: the shared standard-names table (jh-std-names.js, window.JHStdNames): "dxy", "ice boa semiworst", "us10y", "es1!" ...
+     each row lists the ids that carry it; take one this map can price: its own Treasury line, then a Yahoo-style symbol
+     (day bars and fund flows), then a data series; feed tags like TVC:/CBOE: are skipped */
+  function stdPick(r) {
+    if (!r) return null;
+    if (TSY[String(r.id || '').toUpperCase()]) return String(r.id).toUpperCase();
+    var ids = (r.ids || []).map(String), y = ids.filter(function (x) { return /^\^|=F$|=X$|\.NYB$|-USD$|^\d{6}\.(SS|SZ)$/.test(x); })[0];
+    if (y) return y;
+    var sr = ids.filter(function (x) { return !!seriesId(x); })[0];
+    if (sr) return seriesId(sr);
+    var plain = ids.filter(function (x) { return /^[A-Z][A-Z.]{0,5}$/.test(x); })[0];
+    return plain || null;
+  }
+  function stdRow(r) {
+    var s = stdPick(r); if (!s) return null;
+    return { s: s, n: r.name || '', t: 'standard name ' + (r.id || ''), m: TSY[s] ? 'treasury' : isSeries(s) ? 'series' : (r.kind || 'index'), U: s.toUpperCase(), N: String(r.name || '').toUpperCase(), p: 0, std: 1 };
+  }
   var LIB_M = { s: 'stocks', f: 'funds', u: 'futures', x: 'forex', c: 'crypto', i: 'index', b: 'bond', e: 'economy', o: 'options' };
   /* one row of the site's search library (2.4M series) as a suggestion; datasets (cat d) are not single series */
   function libRow(r) {
@@ -439,7 +457,7 @@
     if (!s) return null;
     return { s: s, n: r.name || '', t: [r.src, r.info].filter(Boolean).join(' · '), m: sid ? 'series' : (LIB_M[r.cat] || ''), U: s.toUpperCase(), N: String(r.name || '').toUpperCase(), p: 0, lib: 1 };
   }
-  var API = { version: '1.3.1', ALIAS: ALIAS, LABEL: LABEL, seriesId: seriesId, isSeries: isSeries, isLevel: isLevel, calcLevel: calcLevel, levelUnit: levelUnit, spans: spans, spacing: spacing, proxyFunds: proxyFunds, labelOf: labelOf, aliasRows: aliasRows, libRow: libRow, PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
+  var API = { version: '1.3.2', ALIAS: ALIAS, LABEL: LABEL, seriesId: seriesId, isSeries: isSeries, isLevel: isLevel, calcLevel: calcLevel, levelUnit: levelUnit, spans: spans, spacing: spacing, proxyFunds: proxyFunds, labelOf: labelOf, aliasRows: aliasRows, libRow: libRow, stdPick: stdPick, stdRow: stdRow, PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
     applyOrder: applyOrder, tsySuggest: tsySuggest, chartHref: chartHref, STARTER: STARTER, OLD_STARTER: OLD_STARTER, FLOW_FUNDS: FLOW_FUNDS, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
     toBars: toBars, better: better, shift: shift, calc: calc, order: order, parseList: parseList, normState: normState, starter: starter, trim: trim, swap: swap,
     docName: docName, flowPlan: flowPlan, fundWins: fundWins, sumWins: sumWins, stockWins: stockWins, flowState: flowState, usd: usd };
@@ -621,14 +639,21 @@
     if (!L || !L.search || q.length < 2) return Promise.resolve([]);
     return Promise.resolve().then(function () { return L.search(q, { limit: 30 }); }).then(function (r) { return ((r && r.rows) || []).map(libRow).filter(Boolean); }, function () { return []; });
   }
+  function stdSearch(q) {
+    var N = root.JHStdNames; q = String(q || '').trim();
+    if (!N || !N.find || !q) return Promise.resolve([]);
+    return Promise.resolve().then(function () { return N.ready ? N.ready() : null; }).then(function () { return (N.find(q, 6) || []).map(stdRow).filter(Boolean); }).catch(function () { return []; });
+  }
   var sugSeq = 0;
   function allSuggest(q, cb) {
-    var my = ++sugSeq, first = suggest(q);
+    var my = ++sugSeq, first = suggest(q), N = root.JHStdNames, now = [];
+    try { now = N && N.find ? (N.find(q, 6) || []).map(stdRow).filter(Boolean) : []; } catch (e) { now = []; }
+    if (now.length) { var sn = {}; first = now.concat(first).filter(function (r) { var k = cleanSym(r.s); if (sn[k]) return false; sn[k] = 1; return true; }); }
     cb(first, false);
-    libSearch(q).then(function (lib) {
+    Promise.all([stdSearch(q), libSearch(q)]).then(function (two) {
       if (my !== sugSeq) return;
       var seen = {}, out = [];
-      first.concat(lib).forEach(function (r) { var k = cleanSym(r.s); if (!k || seen[k]) return; seen[k] = 1; out.push(r); });
+      two[0].concat(first, two[1]).forEach(function (r) { var k = cleanSym(r.s); if (!k || seen[k]) return; seen[k] = 1; out.push(r); });
       cb(out.slice(0, 28), true);
     });
   }
@@ -842,7 +867,7 @@
     $('mh-sq').addEventListener('input', showSwapSug);
     $('mh-swap-f').addEventListener('submit', function (e) { e.preventDefault(); var h = $('mh-ssug').querySelector('button.hi') || $('mh-ssug').querySelector('button'); if (h) h.click(); else if ($('mh-sq').value.trim()) doSwap({ s: $('mh-sq').value }); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && swapOf) closeSwap(); });
-    $('mh-q').addEventListener('focus', function () { instruments(); if (root.JHSearchLib && root.JHSearchLib.manifest) { try { root.JHSearchLib.manifest(); } catch (e) { } } });
+    $('mh-q').addEventListener('focus', function () { instruments(); if (root.JHStdNames && root.JHStdNames.ready) { try { root.JHStdNames.ready(); } catch (e) { } } if (root.JHSearchLib && root.JHSearchLib.manifest) { try { root.JHSearchLib.manifest(); } catch (e) { } } });
     $('mh-add').addEventListener('submit', function (e) { e.preventDefault(); var h = $('mh-sug').querySelector('button.hi') || $('mh-sug').querySelector('button'); if (h) h.click(); else if ($('mh-q').value.trim()) { add(parseList($('mh-q').value)); $('mh-q').value = ''; } });
     $('mh-edit').addEventListener('click', function () { edit = !edit; render(); });
     $('mh-paste').addEventListener('click', function () { var t = prompt('Paste symbols, separated by spaces or commas (for example NVDA, GLD, BTCUSD)'); if (t) { var n = add(parseList(t)); $('mh-msg').textContent = 'Added ' + n + '.'; } });

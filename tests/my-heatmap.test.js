@@ -219,14 +219,14 @@ test('a yield: level in %, changes in basis points, % change of the yield for so
   assert.deepEqual(H.fixYield([{ d: '2026-12-17', c: 4.15 }]), [{ d: '2026-12-17', c: 4.15 }]);
 });
 
-test('page: sort-by chips, drag code, Treasury note, script address 20261218b', () => {
+test('page: sort-by chips, drag code, Treasury note, script address 20261218c', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'my-heatmap.html'), 'utf8');
   assert.ok(html.includes('id="mh-by"') && html.includes('id="mh-sort"'));
-  assert.ok(/\/jh-my-heatmap\.js\?v=20261218b/.test(html));
+  assert.ok(/\/jh-my-heatmap\.js\?v=20261218c/.test(html));
   assert.ok(/Drag a tile to move it/.test(html) && /basis points/.test(html));
   const js = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
   assert.ok(js.includes("addEventListener('touchmove'") && js.includes('passive: false') && js.includes('applyOrder(S.shared || S.list'));
-  assert.equal(H.version, '1.3.1');
+  assert.equal(H.version, '1.3.2');
   assert.deepEqual(H.BY.map((b) => b[0]), ['mine', 'perf', 'flow']);
 });
 
@@ -238,7 +238,7 @@ test('page: a pick added from search or a group gets its money flow without a re
 
 // Khalid, 2026-12-17 23:54 UTC: "dxy , ice boa semiworst and other metrics dont pull up i should be able to add there every single metric in my system data"
 test('1.3.0: standard names and series ids keep their meaning', () => {
-  assert.strictEqual(H.version, '1.3.1');
+  assert.strictEqual(H.version, '1.3.2');
   assert.strictEqual(H.cleanSym('dxy'), 'DX-Y.NYB');
   assert.strictEqual(H.cleanSym('TVC:DXY'), 'DX-Y.NYB');
   assert.strictEqual(H.cleanSym('fred:bamlh0a0hym2sytw'), 'fred:BAMLH0A0HYM2SYTW');
@@ -312,4 +312,20 @@ test('1.3.1: Treasury rows only for Treasury searches; every group symbol has a 
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
   ['EURUSD=X', 'CNY=X', '^VIX9D', '^SKEW', 'ZC=F', '^BVSP', '000001.SS'].forEach(s => assert.ok(src.includes("['" + s + "', '"), s));
   assert.ok(/fk === 'none'\) fl = '<s class="fl na"><\/s>/.test(src));
+});
+
+test('1.3.2: standard names (jh-std-names) feed the add box with ids this map can price', () => {
+  const H = require('../jh-my-heatmap.js');
+  global.window = global; require('../jh-std-names-data.js'); require('../jh-std-names.js');
+  const N = global.JHStdNames;
+  const pick = q => H.stdPick(N.find(q, 1)[0]);
+  assert.equal(pick('dxy'), 'DX-Y.NYB');
+  assert.equal(pick('ice boa semiworst'), 'fred:BAMLH0A0HYM2SYTW');
+  assert.equal(pick('hy ytw'), 'fred:BAMLH0A0HYM2SYTW');
+  assert.equal(pick('us10y'), 'US10Y');
+  assert.equal(pick('es1!'), 'ES=F');
+  assert.equal(pick('vix'), '^VIX');
+  assert.equal(pick('unemployment rate'), 'fred:UNRATE');
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'my-heatmap.html'), 'utf8');
+  assert.ok(html.indexOf('/jh-std-names.js') > 0 && html.indexOf('/jh-std-names.js') < html.indexOf('/jh-my-heatmap.js'));
 });
