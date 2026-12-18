@@ -255,7 +255,7 @@ test('pro views: 3M/6M annualized, z-score, percentile to date and drawdown from
   const rd = F.compute(d, { unit: 'c3a' }).points; const lastD = rd[rd.length - 1];
   assert.ok(lastD.value > 0 && lastD.base_time === d[d.length - 92].time, 'daily data compares with 91 days back');
   assert.equal(F.UNITS.length, 9, 'FRED\'s own nine units stay as they were');
-  assert.deepEqual(F.PRO_UNITS.map((u) => u[0]), ['c3a', 'c6a', 'zsc', 'pct', 'ddh']);
+  assert.deepEqual(F.PRO_UNITS.map((u) => u[0]).slice(0, 5), ['c3a', 'c6a', 'zsc', 'pct', 'ddh']);   // Dec 18: the four YoY turn views follow (own test below)
 });
 
 test('main chart: pro icons on the frequency row (3M 6M Z %ile DD | Log Rec), Units menu lists them, nothing on the second chart', () => {
@@ -290,7 +290,7 @@ test('main chart: pro icons on the frequency row (3M 6M Z %ile DD | Log Rec), Un
   sym.querySelector('.jhfu-u').children[0].dispatch('click');
   assert.ok(menu && /Pro views/.test(menu.innerHTML));
   assert.equal((menu.innerHTML.match(/data-k=unit data-v=/g) || []).length, 9);
-  assert.equal((menu.innerHTML.match(/data-pro=1/g) || []).length, 5);
+  assert.equal((menu.innerHTML.match(/data-pro=1/g) || []).length, 9);   // 5 pro views + Dec 18's 4 YoY turn views
 });
 
 test('main chart: the icon views show the whole record, and a red R puts the candles back exactly as they were (2026-12-17)', () => {
@@ -395,4 +395,51 @@ test('the engine layer is ledgered on top of the chart tool bars and comes off c
     assert.equal(sha(raw), L[f].after, f);
     assert.equal(sha(ledger.peelFredUnits(raw, f)), L[f].before, f);
   }
+});
+
+test('YoY turn views (Dec 18): acceleration, monthly Coppock, 3M minus YoY, YoY z-score to date; icons on a Turns line under the year-ago icons', () => {
+  const zlib = require('zlib');
+  const b = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '..', 'aws/ops/reports/8011-pattern-bars.json.gz')))).bars['^GSPC'];
+  const P = b.t.map((t, i) => ({ time: t * 86400, value: b.c[i] }));
+  assert.deepEqual(F.PRO_UNITS.map((u) => u[0]).slice(5), ['yac', 'cop', 'c3y', 'yzs']);
+  // monthly Coppock matches the study's month-end values (S&P 500, Oct and Nov 2026: 38.99, 34.98)
+  const cm = F.compute(P, { unit: 'cop', freq: 'm', method: 'eop' }).points;
+  assert.ok(near(cm[cm.length - 2].value, 38.99, 2) && near(cm[cm.length - 1].value, 34.98, 2), cm.slice(-3).map((p) => p.value).join(','));
+  const y = F.compute(P, { unit: 'pc1' }).points, ya = F.compute(P, { unit: 'yac' }).points, c3y = F.compute(P, { unit: 'c3y' }).points, c3 = F.compute(P, { unit: 'c3a' }).points;
+  const at = (arr, t) => arr.find((p) => p.time === t);
+  const t = ya[ya.length - 1].time, back = new Date(t * 1000); back.setUTCDate(back.getUTCDate() - Math.round(3 * 30.44));
+  const y3 = y.filter((p) => p.time <= back.getTime() / 1000).pop();
+  assert.ok(near(ya[ya.length - 1].value, at(y, t).value - y3.value, 9), 'YoY now minus YoY about 3 months back');
+  const tc = c3y[c3y.length - 1].time; assert.ok(near(c3y[c3y.length - 1].value, at(c3, tc).value - at(y, tc).value, 9));
+  // z-score to date: no look-ahead (cutting the series leaves earlier values unchanged), starts after 5 years of YoY
+  const z = F.compute(P, { unit: 'yzs' }).points, cut = P.filter((p) => p.time < Date.UTC(2008, 0, 1) / 1000), zc = F.compute(cut, { unit: 'yzs' }).points;
+  assert.ok(near(zc[zc.length - 1].value, at(z, zc[zc.length - 1].time).value, 9));
+  assert.ok(z[0].time - y[0].time >= 1826 * 86400);
+  // intraday series get nothing (a year change needs a year)
+  const intr = []; for (let i = 0; i < 500; i++) intr.push({ time: 1.7e9 + i * 3600, value: 100 + i });
+  assert.equal(F.compute(intr, { unit: 'yac' }).points.length, 0);
+  // the Turns line sits first in the frequency row (right under the ticker's year-ago icons), titles carry the record
+  const calls = [], tog = [];
+  const TX = { DEF: {}, change: (p, m) => 'engine:' + m };
+  let on = false;
+  const ctx = page({ JHChartTransforms: TX, jhSetMode: (m) => { calls.push(m); return true; }, jhGetView: () => ({ mode: calls[calls.length - 1] || 'price', scale: 0, tf: '1d' }),
+    jhIndicatorOn: () => on, jhToggleIndicator: (id, v) => { tog.push([id, v]); on = v; } });
+  ctx.lastBars = P.slice(-3000).map((p) => ({ time: p.time, close: p.value }));
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  legend.appendChild(new El('div')).className = 'leg-sym';
+  vm.runInNewContext(read('jh-fred-ui.js'), ctx);
+  const row = legend.children[1]; assert.ok(row.classList.contains('jhfu-f'));
+  const turns = row.children.find((c) => c.classList && c.classList.contains('jhfu-t')); assert.ok(turns, 'Turns line in the row');
+  assert.ok(/row.insertBefore\(tl, row.firstChild\)/.test(read('jh-fred-ui.js')), 'placed first in the row, right under the ticker line');
+  const icons = turns.children.filter((c) => c.attrs && c.attrs['data-q']);
+  assert.deepEqual(icons.map((b) => b.textContent), ['Accel', 'Copp', '3M\u2212Y', 'YoY Z', 'Fcst']);
+  for (const b of icons) assert.ok(/Tested since 1996/.test(b.title) && /\b(2011-2026|after 2010)\b/.test(b.title), b.textContent);
+  for (const u of ['yac', 'cop', 'c3y', 'yzs']) {
+    icons.find((b) => b.attrs['data-q'] === 'unit:' + u).dispatch('click'); assert.equal(calls.pop(), 'fu_' + u);
+    const out = TX.change(ctx.lastBars.map((x) => ({ time: x.time, value: x.close })), 'fu_' + u);
+    assert.ok(Array.isArray(out) && out.length > 100, u + ' draws');
+    assert.equal(TX.DEF['fu_' + u].signed, true); assert.equal(TX.DEF['fu_' + u].zero, 0);
+  }
+  icons.find((b) => b.attrs['data-q'] === 'x:yoyf').dispatch('click');
+  assert.deepEqual(tog.pop(), ['xyoy', true], 'Fcst turns the YoY turn forecast pane on');
 });

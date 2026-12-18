@@ -358,6 +358,13 @@ try {
     check('YoY turn forecast pane draws with its forecast and tested record in the app', !!yv && yv.rec === true && yv.ahead === true, yv);
     await sleep(2500);
     await windowShot('01k-yoy-turn');
+    const turns = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-t');if(!t)return '';var b=[].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent});return JSON.stringify(b)})()"), 60000, 1000);
+    check('Turns icons (Accel, Copp, 3M-Y, YoY Z, Fcst) sit under the year-ago icons', turns === JSON.stringify(['Accel', 'Copp', '3M\u2212Y', 'YoY Z', 'Fcst']), turns);
+    const acc = await until(() => chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-t [data-q='unit:yac']\");if(!b)return '';b.click();var v=window.jhGetView?window.jhGetView():{};return v.mode==='fu_yac'?'yes':''})()"), 30000, 1500);
+    check('Accel icon puts the YoY acceleration on the chart', acc === 'yes', acc);
+    await sleep(2000);
+    await windowShot('01k2-yoy-accel');
+    await chartJs("(function(){var r=document.querySelector(\"#legend [data-q='x:reset']\");if(r)r.click();return 1})()");
     await chartJs("(function(){window.jhToggleIndicator('xyoy',false);return 1})()");
   }
 

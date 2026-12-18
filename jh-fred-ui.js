@@ -25,13 +25,13 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.3.2";
+  window.__jhFredUi = "1.4.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
   /* shared choice for this page: unit, frequency ("" = native), roll-up method, index date (day number) */
   var sel = { unit: "lin", freq: "", method: "avg", indexDay: null }, baseDay = null;
-  var PCT = { pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1, c3a: 1, c6a: 1, pct: 1, ddh: 1 }, SIGNED = { chg: 1, ch1: 1, pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1, c3a: 1, c6a: 1, zsc: 1, ddh: 1 };
+  var PCT = { pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1, c3a: 1, c6a: 1, pct: 1, ddh: 1 }, SIGNED = { chg: 1, ch1: 1, pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1, c3a: 1, c6a: 1, zsc: 1, ddh: 1, yac: 1, cop: 1, c3y: 1, yzs: 1 };
   var ENGINE_LABEL = { price: "Value", dod: "DoD %", wow: "WoW %", mom: "MoM %", qoq: "QoQ %", yoy: "YoY %", yoyd: "Chg from yr ago", pch: "% Chg", chg: "Change", ytd: "YTD %", fromhigh: "From high", fromlow: "From low", vsspy: "vs SPX" };
 
   /* one-click icons on the main chart's ticker line (2026-12-17) */
@@ -42,6 +42,28 @@
   var PRO_QUICK = [["unit", "c3a", "3M", "3-month annualized rate of change"], ["unit", "c6a", "6M", "6-month annualized rate of change"],
     ["unit", "zsc", "Z", "Z-score: how many standard deviations from the series' own average"], ["unit", "pct", "%ile", "Percentile in the series' own history up to each date"],
     ["unit", "ddh", "DD", "Drawdown from the record high"], ["sep"], ["x", "log", "Log", "Log price scale"], ["x", "rec", "Rec", "Grey bands for US recessions (NBER, FRED USREC)"]];
+  /* YoY turn icons, right under the year-ago icons (2026-12-18, Khalid: "Add all 4 and put icons for them right below yoy icons for easy
+     access"). Each title carries its test since 1996: month-end readings, rules looked at on 1996-2010 and checked on 2011-2026, the
+     S&P 500, 78 stocks / funds / metals / bitcoin, and 41 US economic series from FRED. Weak ones say so. */
+  var TURN_QUICK = [
+    ["unit", "yac", "Accel", "YoY acceleration: the YoY now minus the YoY 3 months earlier; crossing 0 means the year change has turned.\n" +
+      "Tested since 1996: S&P 500 three months after an up-cross +2.6% (1996-2010) and +3.1% (2011-2026) vs +1.6% and +2.9% in any month; " +
+      "78 markets +4.3% and +4.0% vs +3.9% and +4.0%. On economic series it called the next 6 months' YoY direction 55% and 54% (chance about 50%).\n" +
+      "Verdict: shows the turn as it happens; it does not forecast the next move."],
+    ["unit", "cop", "Copp", "Coppock curve (classic monthly): weighted 10-month average of the 14-month and 11-month % change. The buy signal is a turn up below 0.\n" +
+      "Tested since 1996: S&P 500 had 4 signals in 1996-2010 (+2.2% three months later, up 50%) and 2 in 2011-2026 (+5.9%); 78 markets +2.8% and +4.1% vs +3.9% and +4.0% in any month.\n" +
+      "Verdict: too few S&P signals to trust and no edge across markets."],
+    ["unit", "c3y", "3M\u2212Y", "3-month annualized rate minus the YoY. Above 0 means the recent pace is faster than the past year, so the YoY tends to rise.\n" +
+      "Tested since 1996: on 41 US economic series it called the YoY's direction 6 months ahead 65% (1996-2010) and 61% (2011-2026), against about 50% by chance; " +
+      "35 of 41 beat chance after 2010. On prices the cross gave no edge for the next 3 months (S&P 500 +0.8% and +3.1% vs +1.6% and +2.9%).\n" +
+      "Verdict: useful for economic data; for prices use the YoY turn forecast (Fcst)."],
+    ["unit", "yzs", "YoY Z", "YoY z-score: how far today's YoY is from its own history up to that date, in standard deviations (5 years of YoY needed).\n" +
+      "Tested since 1996 as a risk gauge (78 markets): below \u22121.5 a dip of more than 10% within 3 months came 51% (1996-2010) and 46% (2011-2026) of the time, vs 37% and 31% in any month; " +
+      "above +2 it came 45% and 35%. It did not forecast direction.\n" +
+      "Verdict: a risk gauge, not a timing signal."],
+    ["x", "yoyf", "Fcst", "YoY turn forecast pane: where the YoY is heading in 3 and 6 months, by phase, with turn arrows.\n" +
+      "Tested since 1996: called the YoY's direction 3 months ahead 71% on economic series, 74% on the S&P 500 and 75% on 78 markets after 2010 (68%, 69% and 74% before). " +
+      "For prices it forecasts the YoY line, not the price."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }
@@ -84,6 +106,7 @@
       ".jhfu-q .jhfu-b.jhfu-r{color:#ff1744;border-color:#7f1d1d;font-weight:700;margin-left:3px}.jhfu-q .jhfu-b.jhfu-r:hover{color:#ff5c7a;border-color:#ff1744}" +
       ".jhfu-f{display:flex;align-items:center;gap:6px;margin-top:3px;font:500 10.5px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#8a8a8a;pointer-events:auto;flex-wrap:wrap}" +
       ".jhfu-f .jhfu-b{font-weight:500;font-size:10.5px}.jhfu-v{color:#cfcfcf;font-weight:600}" +
+      ".jhfu-q.jhfu-t{flex-basis:100%;margin-left:0}.jhfu-tl{margin-right:4px;color:#8a8a8a}.jhfu-q.jhfu-t .jhfu-b{color:#7dd3fc}.jhfu-q.jhfu-t .jhfu-b.on{color:#22d3ee}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
@@ -196,6 +219,15 @@
         ps.appendChild(b); qb.push(b);
       });
       row.appendChild(ps);
+      var tl = D.createElement("span"); tl.className = "jhfu-q jhfu-t"; tl.setAttribute("data-jhfu", "1");
+      tl.innerHTML = "<span class=jhfu-tl>Turns</span>";
+      TURN_QUICK.forEach(function (q) {
+        if (q[0] === "x" && !(xtra && xtra[q[1]])) return;
+        var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[3]; b.textContent = q[2];
+        b.setAttribute("data-q", q[0] + ":" + q[1]); b.__q = { kind: q[0], id: q[1] };
+        tl.appendChild(b); qb.push(b);
+      });
+      row.insertBefore(tl, row.firstChild);
     }
     row.appendChild(vv);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
@@ -437,6 +469,8 @@
     var C = controls(get, apply, true, {
       log: { on: function () { return +view().scale === 1; }, toggle: function () { if (typeof W.jhSetScale === "function") W.jhSetScale(+view().scale === 1 ? 0 : 1); } },
       rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } },
+      yoyf: { on: function () { return !!(W.jhIndicatorOn && W.jhIndicatorOn("xyoy")); },
+        toggle: function () { if (typeof W.jhToggleIndicator === "function") W.jhToggleIndicator("xyoy", !(W.jhIndicatorOn && W.jhIndicatorOn("xyoy"))); } },
       reset: { run: reset },
       before: before
     });
@@ -481,7 +515,7 @@
       var b = chartBox(); if (!b || !(b.width > 0)) return;
       var axis = 60; try { var ch = W.jhDeskChart; if (ch) axis = ch.priceScale("right").width() || 60; } catch (e) {}
       var limit = b.right - axis - 72;
-      [C.quick, C.row && C.row.querySelector(".jhfu-p")].forEach(function (el) {
+      [C.quick, C.row && C.row.querySelector(".jhfu-p"), C.row && C.row.querySelector(".jhfu-t")].forEach(function (el) {
         if (!el || !el.getBoundingClientRect) return;
         var left = el.getBoundingClientRect().left, mw = Math.max(150, Math.floor(limit - left)) + "px";
         if (el.style.maxWidth !== mw) el.style.maxWidth = mw;

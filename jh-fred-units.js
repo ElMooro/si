@@ -28,7 +28,13 @@
  *        pct  Percentile in own history   share of points up to t at or below x(t), * 100 (only the past, so no look-ahead; from the 20th point)
  *        ddh  Drawdown from record high   (x(t) / highest x up to t - 1) * 100
  *   "3 months earlier" is the same day 3 months back on the calendar for monthly and quarterly series; for daily and weekly series it is
- *   the last observation on or before 91 (182) days back, within a week, annualized by 365.25 / days between. */
+ *   the last observation on or before 91 (182) days back, within a week, annualized by 365.25 / days between.
+ * YoY turn views (2026-12-18, Khalid: "Add all 4 and put icons for them right below yoy icons for easy access"):
+ *        yac  YoY acceleration            YoY(t) - YoY(t - 3 months)                 (0 cross = the year change turns)
+ *        cop  Coppock curve (monthly)     weighted average of s(t), s(t-1m) .. s(t-9m), weights 10..1, s = 14-month + 11-month % change
+ *        c3y  3M annualized minus YoY     c3a(t) - YoY(t)                             (above 0: recent pace faster than the year)
+ *        yzs  YoY z-score to date         (YoY(t) - mean) / sd over YoY up to t, from 5 years of YoY on (no look-ahead)
+ *   Months back as for c3a (calendar day for monthly series; 30.44 days a month within 10 days for daily and weekly). */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.JHFredUnits = factory();
@@ -51,7 +57,11 @@
     ["c6a", "6-Month Annualized Rate of Change", "6M ann."],
     ["zsc", "Z-Score vs Own History", "Z-score"],
     ["pct", "Percentile in Own History (to date)", "Percentile"],
-    ["ddh", "Drawdown from Record High", "Drawdown"]
+    ["ddh", "Drawdown from Record High", "Drawdown"],
+    ["yac", "YoY Acceleration (YoY minus YoY 3 Months Earlier)", "YoY accel"],
+    ["cop", "Coppock Curve (Monthly: Weighted 10-Month Average of 14- and 11-Month % Change)", "Coppock"],
+    ["c3y", "3-Month Annualized Rate minus YoY", "3M \u2212 YoY"],
+    ["yzs", "YoY Z-Score vs Its Own History (to Date)", "YoY Z"]
   ];
   var WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   // id -> [label, rank (lower = more frequent), n per year]
@@ -287,6 +297,7 @@
       }
       return out;
     }
+    if (unit === "yac" || unit === "cop" || unit === "c3y" || unit === "yzs") return yoyTurnView(pts, unit, opts);
     /* c3a / c6a */
     var months = unit === "c6a" ? 6 : 3, f = opts.freq && FREQS[opts.freq], nat = opts.native || nativeOf(pts);
     var monthly = f ? f[1] >= 5 : /^(m|q|sa|a)$/.test(nat.id);
@@ -306,6 +317,56 @@
       if (!(b > 0) || !(x > 0)) continue;
       var r = (Math.pow(x / b, pw) - 1) * 100;
       if (isFinite(r)) out.push({ time: pts[i].time, value: r, base_time: pts[j].time });
+    }
+    return out;
+  }
+  /* YoY turn views (2026-12-18) */
+  function yoyTurnView(pts, unit, opts) {
+    var out = [], i, nat = opts.native || nativeOf(pts), f = opts.freq && FREQS[opts.freq];
+    if (nat.intraday) return out;
+    var monthly = f ? f[1] >= 5 : /^(m|q|sa|a)$/.test(nat.id);
+    function index(arr) { var d = arr.map(function (p) { return dayOf(p.time); }), by = {}; for (var k = 0; k < d.length; k++) by[d[k]] = k; return { d: d, by: by }; }
+    function back(ix, k, months) {
+      if (monthly) { var a = ymd(ix.d[k]); var j = ix.by[dayFromYmd(a.y, a.m - months, a.d)]; return j == null || j >= k ? null : j; }
+      var target = ix.d[k] - Math.round(months * 30.44), m = lowerBound(ix.d, target + 1) - 1;
+      return m >= 0 && target - ix.d[m] <= 10 && m < k ? m : null;
+    }
+    if (unit === "cop") {
+      var P = index(pts), sv = [];
+      for (i = 0; i < pts.length; i++) {
+        var j14 = back(P, i, 14), j11 = back(P, i, 11), x = pts[i].value;
+        if (j14 == null || j11 == null || !(x > 0) || !(pts[j14].value > 0) || !(pts[j11].value > 0)) continue;
+        sv.push({ time: pts[i].time, value: (x / pts[j14].value - 1) * 100 + (x / pts[j11].value - 1) * 100 });
+      }
+      var S = index(sv);
+      for (i = 0; i < sv.length; i++) {
+        var tot = 0, ok = true, k2 = i;
+        for (var w = 10; w >= 1; w--) {
+          if (w < 10) { k2 = back(S, i, 10 - w); if (k2 == null) { ok = false; break; } }
+          tot += w * sv[k2].value;
+        }
+        if (ok) out.push({ time: sv[i].time, value: tot / 55 });
+      }
+      return out;
+    }
+    var Y = transform(pts, "pc1", opts), YI = index(Y);
+    if (unit === "c3y") {
+      var c3 = proTransform(pts, "c3a", opts), byT = {};
+      for (i = 0; i < Y.length; i++) byT[YI.d[i]] = Y[i].value;
+      for (i = 0; i < c3.length; i++) { var yv = byT[dayOf(c3[i].time)]; if (yv != null) out.push({ time: c3[i].time, value: c3[i].value - yv }); }
+      return out;
+    }
+    if (unit === "yac") {
+      for (i = 0; i < Y.length; i++) { var j3 = back(YI, i, 3); if (j3 != null) out.push({ time: Y[i].time, value: Y[i].value - Y[j3].value }); }
+      return out;
+    }
+    /* yzs: expanding z-score of YoY, from 5 years of YoY on */
+    var sum = 0, sq = 0, n = 0;
+    for (i = 0; i < Y.length; i++) {
+      var v = Y[i].value; sum += v; sq += v * v; n++;
+      if (YI.d[i] - YI.d[0] < 1826 || n < 3) continue;
+      var mean = sum / n, sd = Math.sqrt(Math.max(0, (sq - n * mean * mean) / (n - 1)));
+      if (sd > 0) out.push({ time: Y[i].time, value: (v - mean) / sd });
     }
     return out;
   }

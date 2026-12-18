@@ -1,4 +1,5 @@
-"""ops 10621 - live proof of jh-chart-yoyturn.js 1.0.0, the chart pane "YoY turn forecast" (Khalid, 2026-12-18: "I like the
+"""ops 10621 - live proof of jh-chart-yoyturn.js 1.0.0 and the Turns icon line (jh-fred-ui 1.4.0: Accel, Copp, 3M-Y, YoY Z, Fcst
+right under the year-ago icons; Khalid 2026-12-18 22:51 "Add all 4 and put icons for them right below yoy icons for easy access"), the chart pane "YoY turn forecast" (Khalid, 2026-12-18: "I like the
 change over year % change bcs it shows me trend Reversal. Is there any similar mathematical that you can add to my system
 that would enhance it and help it predict future moves?").
 
@@ -35,6 +36,11 @@ PANE = """() => { const p = document.querySelector(".osc[data-oid='xyoy']"); if 
   return {read: v ? v.textContent : '', tip: v ? (v.title || '') : '', h: h ? Math.round(h.getBoundingClientRect().height) : 0,
           vh: v ? Math.round(v.getBoundingClientRect().height) : 0, canvas: p.querySelectorAll('canvas').length,
           calc: (window.JHYoYTurn && window.lastBars) ? (function(){ const c = window.JHYoYTurn.calc(window.lastBars); return c.live; })() : null}; }"""
+TURNS = """() => { const t = document.querySelector('#legend .jhfu-t'), q = document.querySelector('#legend .jhfu-q:not(.jhfu-p):not(.jhfu-t)');
+  if (!t) return null; const b = [].slice.call(t.querySelectorAll('[data-q]'));
+  const tr = t.getBoundingClientRect(), qr = q ? q.getBoundingClientRect() : null;
+  return {icons: b.map(x => x.textContent), below: !!qr && tr.top >= qr.bottom - 2 && tr.top - qr.bottom < 40,
+          titles: b.every(x => /Tested since 1996/.test(x.title || '')), top: Math.round(tr.top), qbottom: qr ? Math.round(qr.bottom) : null}; }"""
 MENU = """() => { const m = document.getElementById('menu'); if (!m) return null;
   const kids = [].slice.call(m.children); const lab = kids.findIndex(x => (x.textContent || '').trim() === 'CORE SIX');
   const row = m.querySelector("[data-tog='xyoy']"), all = m.querySelector('[data-six-all]');
@@ -67,7 +73,8 @@ with report(NAME) as r:
     for _ in range(60):
         try:
             if 'VERSION="1.0.0"' in p8040.get("/jh-chart-yoyturn.js") and 'else if(o.k==="yoyf"){' in p8040.get("/jh-chart-engine.js") \
-                    and "jh-chart-yoyturn.js" in p8040.get("/chart.html"):
+                    and "jh-chart-yoyturn.js" in p8040.get("/chart.html") and '__jhFredUi = "1.4.0"' in p8040.get("/jh-fred-ui.js") \
+                    and '"yzs"' in p8040.get("/jh-fred-units.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001
@@ -124,6 +131,35 @@ with report(NAME) as r:
                     r.kv(**{"%s_turn_on" % name: how})
                     page.wait_for_timeout(1500)
                     safe_eval(page, "() => { const m = document.getElementById('menu'); if (m && m.classList.contains('on')) { const b = document.getElementById('btn-ind'); if (b) b.click(); } return 1; }")
+                if k == 0:
+                    # Turns line: right under the year-ago icons; a real press on each of the four views, then R
+                    page.wait_for_timeout(1500)
+                    tl = safe_eval(page, TURNS) or {}
+                    r.log("%s Turns line: %s" % (name, json.dumps(tl)[:900]))
+                    check(tl.get("icons") == ["Accel", "Copp", "3M\u2212Y", "YoY Z", "Fcst"] and tl.get("below") is True and tl.get("titles") is True,
+                          "%s: Turns icons sit right under the year-ago icons with their tested record (%s)" % (name, tl.get("icons")))
+                    for q, lab in (("unit:yac", "YoY accel"), ("unit:cop", "Coppock"), ("unit:c3y", "3M"), ("unit:yzs", "YoY Z")):
+                        try:
+                            (page.tap if phone else page.click)("#legend .jhfu-t [data-q='%s']" % q, timeout=8000)
+                        except Exception as e:  # noqa: BLE001
+                            fails.append("%s: press on %s failed (%s)" % (name, q, str(e)[:160]))
+                            continue
+                        page.wait_for_timeout(2500)
+                        st = safe_eval(page, "() => { const v = window.jhGetView ? window.jhGetView() : {}; const u = window.jhFredUnits ? window.jhFredUnits.get() : {}; const b = document.querySelector(\"#legend .jhfu-t [data-q='%s']\"); const L = window.jhFredUnits && window.jhFredUnits.last ? window.jhFredUnits.last() : null; return {mode: v.mode, unit: u.unit, on: !!(b && b.classList.contains('on')), n: L && L.points ? L.points.length : 0, last: L && L.points && L.points.length ? L.points[L.points.length - 1].value : null}; }" % q) or {}
+                        r.log("%s ^GSPC %s: %s" % (name, q, json.dumps(st)))
+                        check(st.get("mode") == "fu_" + q.split(":")[1] and st.get("on") and (st.get("n") or 0) > 1000, "%s: %s draws the main chart (%s points, last %s)" % (name, lab, st.get("n"), st.get("last")))
+                        if not phone and q in ("unit:yac", "unit:c3y"):
+                            shots["%s-gspc-%s" % (name, q.split(":")[1])] = page.screenshot(type="jpeg", quality=60)
+                    safe_eval(page, "() => { const b = document.querySelector(\"#legend [data-q='x:reset']\"); if (b) b.click(); return 1; }")
+                    page.wait_for_timeout(2000)
+                    safe_eval(page, "() => window.jhToggleIndicator('xyoy', false)")
+                    page.wait_for_timeout(1200)
+                    try:
+                        (page.tap if phone else page.click)("#legend .jhfu-t [data-q='x:yoyf']", timeout=8000)
+                        how = "pressed Fcst"
+                    except Exception as e:  # noqa: BLE001
+                        r.log("%s Fcst press failed (%s)" % (name, str(e)[:200]))
+                    page.wait_for_timeout(1500)
                 if not safe_eval(page, "() => window.jhIndicatorOn('xyoy')"):
                     safe_eval(page, "() => window.jhToggleIndicator('xyoy', true)")
                     if k == 0:
