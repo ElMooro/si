@@ -29,7 +29,8 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
-            v2.4 (ops 10331): a Yahoo entry whose full-history read comes back with one or two bars (Yahoo answers
+            v2.4 (ops 10331): kind "cni" reads a Shenzhen 399xxx index's daily closes from its own index company,
+            CNI (hq.cnindex.com.cn).  A Yahoo entry whose full-history read comes back with one or two bars (Yahoo answers
             period1=0 with a single bar for some exotic symbols, ops 10326) reads ten years instead.
             v2.3 (ops 10329): kind "ilo" reads one ILO indicator for one country (sex and age classes named in the
             entry) from ILO's own data service rplumber.ilo.org, e.g. unemployed persons, thousands, monthly.
@@ -434,6 +435,8 @@ def _alias_entry(tv_id):
     if k == "csi" and re.match(r"^[0-9A-Z]{6}$", str(e.get("code") or "")):
         return e
     if k == "stoxx" and re.match(r"^[A-Z0-9]{2,12}$", str(e.get("code") or "")):
+        return e
+    if k == "cni" and re.match(r"^39\d{4}$", str(e.get("code") or "")):
         return e
     if k == "cboe_vx" and e.get("root") == "VX":
         return e
@@ -872,6 +875,31 @@ def _alias_fetch(e, s3=None, bucket=None):
                 v = b.get("tradingVol")
                 out[d] = [d, o, max(h, o, c), min(lo, o, c), c, float(v) if isinstance(v, (int, float)) else 0]
         return [out[d] for d in sorted(out)]
+    if k == "cni":                                                # Shenzhen's index company publishes its 399xxx closes
+        st, raw = _http("http://hq.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat?" + urllib.parse.urlencode(
+            {"indexCode": e["code"], "startDate": "1990-01-01", "frequency": "day",
+             "endDate": datetime.now(timezone.utc).strftime("%Y-%m-%d")}), timeout=60)
+        data = json.loads(raw).get("data") or {}
+        cols = [str(c) for c in (data.get("items") or [])]
+        ix = {c: cols.index(c) for c in ("timestamp", "open", "high", "low", "close", "volume") if c in cols}
+        out = {}
+        for it in data.get("data") or []:
+            try:
+                d = it[ix.get("timestamp", 0)]
+                if isinstance(d, (int, float)):                   # epoch ms; read on Beijing time so the session day holds
+                    d = datetime.fromtimestamp(d / 1000 + 8 * 3600, timezone.utc).strftime("%Y-%m-%d")
+                d = str(d)[:10]
+                if re.match(r"^\d{8}$", d):
+                    d = "%s-%s-%s" % (d[:4], d[4:6], d[6:8])
+                c = float(it[ix.get("close", 5)])
+                o = float(it[ix["open"]]) if "open" in ix and it[ix["open"]] is not None else c
+                h = float(it[ix["high"]]) if "high" in ix and it[ix["high"]] is not None else c
+                lo = float(it[ix["low"]]) if "low" in ix and it[ix["low"]] is not None else c
+            except (IndexError, KeyError, TypeError, ValueError):
+                continue
+            if c > 0 and re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+                out[d] = [d, o, max(h, o, c), min(lo, o, c), c, 0]
+        return [out[d] for d in sorted(out)]
     if k == "stoxx":
         st, raw = _http("https://www.stoxx.com/document/Indices/Current/HistoricalData/h_%s.txt" % e["code"].lower(), timeout=60)
         pts = {}
@@ -1167,6 +1195,7 @@ def alias_lane(s3, bucket, tv_id):
              "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3")),
              "imf": "IMF %s" % e.get("key"),
              "csi": "China Securities Index Co. daily closes, index %s" % e.get("code"),
+             "cni": "CNI (Shenzhen Securities Information) daily closes, index %s" % e.get("code"),
              "stoxx": "STOXX daily history file, index %s" % e.get("code"),
              "cboe_vx": "Cboe VIX futures daily settlements, front monthly contract",
              "cboeq": "Cboe's own daily history of %s" % e.get("symbol"),
@@ -1185,7 +1214,7 @@ def alias_lane(s3, bucket, tv_id):
     symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
-               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
+               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "cni": "CNI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
                 "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics", "ilo": "ILO"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")

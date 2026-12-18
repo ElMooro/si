@@ -17,6 +17,8 @@ class Kinds2(unittest.TestCase):
             "ECONOMICS:YYRSY": {"kind": "dbnomics", "provider": "Eurostat", "dataset": "sts_trtu_m", "series": "M.TOVV.G47.CA.PCH_SM.YY",
                                 "transform": "yoy"},
             "BAD:ROUTE1": {"kind": "route", "target": "NASDAQ:AAPL"},
+            "SZSE:399296": {"kind": "cni", "code": "399296", "name": "CNI index 399296"},
+            "BAD:CNI": {"kind": "cni", "code": "000300"},
             "BAD:ROUTE2": {"kind": "route", "target": "fred:X/../Y"},
             "BAD:IMF1": {"kind": "imfsdmx", "flow": "MFS_CBS", "ver": "1.0.0", "key": "XXX+YYY.MB.M"},
             "BAD:DBN": {"kind": "dbnomics", "provider": "p", "dataset": "d", "series": "a..b"},
@@ -84,6 +86,23 @@ class Kinds2(unittest.TestCase):
         self.assertEqual(out["ohlc"][-1][0], "2025-12-01")
         self.assertEqual(out["ohlc"][-1][4], 1002000.0)
         self.assertEqual(out["provider"], "ILO")
+
+    def test_cni_daily_beijing_dates(self):
+        import datetime as dt
+        cst_midnight = [int(dt.datetime(2026, 12, d, tzinfo=dt.timezone(dt.timedelta(hours=8))).timestamp() * 1000)
+                        for d in range(1, 19)]
+        body = {"code": 200, "data": {"items": ["timestamp", "code", "name", "open", "high", "low", "close", "volume"],
+                                      "data": [[t, "399296", "x", 4500 + i, 4510 + i, 4490 + i, 4505.5 + i, 1] for i, t in enumerate(cst_midnight)]}}
+        self.assertTrue(free_lanes.handles("SZSE:399296"))
+        self.assertFalse(free_lanes.handles("BAD:CNI"))
+        with patch.object(free_lanes, "_http", return_value=(200, json.dumps(body).encode())) as h:
+            out = free_lanes.bars(FakeS3(), "b", "SZSE:399296")
+        self.assertIn("hq.cnindex.com.cn", h.call_args[0][0])
+        self.assertIn("indexCode=399296", h.call_args[0][0])
+        self.assertEqual(len(out["ohlc"]), 18)
+        self.assertEqual(out["ohlc"][0][0], "2026-12-01")
+        self.assertEqual(out["ohlc"][-1], ["2026-12-18", 4517.0, 4527.0, 4507.0, 4522.5, 0])
+        self.assertEqual(out["provider"], "CNI")
 
     def test_transform_daily_yoy_tolerates_gaps(self):
         pts = [("2024-12-16", 100.0), ("2025-12-16", 110.0), ("2025-12-17", 99.0)]
