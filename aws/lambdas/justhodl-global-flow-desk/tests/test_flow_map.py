@@ -32,7 +32,7 @@ def cell(t, name):
 
 class RealCut(unittest.TestCase):
     def test_what_was_built(self):
-        self.assertEqual((DOC['contract'], DOC['version'], DOC['as_of']), ('global-flow-map.v1', '3.0.0', '2026-11-24'))
+        self.assertEqual((DOC['contract'], DOC['version'], DOC['as_of']), ('global-flow-map.v1', '3.1.0', '2026-11-24'))
         self.assertEqual([w['key'] for w in DOC['windows']], ['d1', 'w1', 'm1', 'm3', 'ytd', 'y1'])
         self.assertEqual([(w['n'], w['complete']) for w in DOC['windows'][:4]], [(1, True), (5, True), (21, True), (63, True)])
         self.assertFalse(DOC['windows'][5]['complete'])                 # 75 days of history are not a year, and the document says so
@@ -407,6 +407,40 @@ class Run(unittest.TestCase):
         self.assertEqual(M.guard(doc), ['no by-date month in the warehouse'])
         doc['quality'].update(by_date_months=['2026-11'])
         self.assertEqual(M.guard(doc), [])
+
+class CarryOn(unittest.TestCase):
+    ROWS = [('2026-12-08', 1000.0, 10.0, None), ('2026-12-09', 1010.0, 10.0, 100.0)]
+
+    def test_joined_on_the_providers_last_day_and_put_on_its_basis(self):
+        uni = [['2026-12-08', 0, 1001, 10, 'issuer'], ['2026-12-09', 0, 1000, 10, 'issuer'], ['2026-12-10', 0, 1100, 11, 'issuer'], ['2026-12-11', 0, 1100, 12, 'copy']]
+        rows, n, why = M.carry_on(self.ROWS, uni)
+        self.assertEqual((n, why), (2, None))
+        self.assertEqual(rows[:2], self.ROWS)
+        d, s, nav, fig = rows[2]
+        self.assertEqual((d, fig), ('2026-12-10', None))
+        self.assertAlmostEqual(s, 1100 * 1.01)
+        self.assertAlmostEqual(s * nav, 1100 * 11)                      # assets are the issuer's own
+        self.assertAlmostEqual((rows[2][1] - rows[1][1]) * rows[1][2], 100 * 1.01 * 10)
+
+    def test_refused_when_the_counts_differ_or_there_is_no_common_day(self):
+        self.assertEqual(M.carry_on(self.ROWS, [['2026-12-09', 0, 500, 20, 'issuer'], ['2026-12-10', 0, 510, 20, 'issuer']])[1:], (0, 'counts differ'))
+        self.assertEqual(M.carry_on(self.ROWS, [['2026-12-10', 0, 1010, 10, 'issuer']])[1:], (0, 'no common day'))
+        self.assertEqual(M.carry_on(self.ROWS, [['2026-12-09', 0, 1010, 10, 'etfg'], ['2026-12-10', 0, 1020, 10, 'etfg']])[1:], (0, 'nothing newer'))
+        self.assertEqual(M.carry_on(self.ROWS, None)[1:], (0, 'no issuer series'))
+
+    def test_run_carries_funds_on_past_the_provider(self):
+        store = warehouse()
+        newest = max(r[0] for rows in SERIES.values() for r in rows)
+        store[M.UNIVERSE_HEAD] = json.dumps({'as_of': '2026-11-25'}).encode()
+        last = SERIES['VOO'][-1]
+        store[M.UNIVERSE_FUND % 'VOO'] = json.dumps({'series': [[last[0], 0, last[1], last[2], 'issuer'], ['2026-11-25', 0, last[1] + 1000, last[2], 'issuer']]}).encode()
+        s3 = FakeS3(store)
+        summary, (doc, fdoc, _, _) = M.run(s3, 'b', NOW, dry_run=True, log=lambda *_: None)
+        self.assertEqual(newest, '2026-11-24')
+        q = doc['quality']['carried_on']
+        self.assertEqual((q['provider_newest'], q['universe_as_of'], q['funds'], q['days_added']), ('2026-11-24', '2026-11-25', 1, 1))
+        self.assertEqual(summary['carried_on']['funds'], 1)
+        self.assertIn('carried_on', doc['sources'])
 
 
 if __name__ == '__main__':

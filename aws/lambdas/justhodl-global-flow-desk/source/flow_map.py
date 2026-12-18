@@ -30,6 +30,11 @@ counts, each from evidence and each counted in the document:
                      difference it left behind, not as money in and then money out;
   a late fund        a fund whose newest row is more than three reporting days old is left out of every total and listed.
 
+When ETF Global stops short (its feed through the Polygon bank ended on 2026-12-09), each fund is carried on with the ETF
+universe's own daily series for it (justhodl-etf-universe: the issuer's daily file, or its net assets at FMP), joined only
+where both give the same share count, within 2%, on ETF Global's last day; the counts after it are put on ETF Global's
+basis.  Funds that cannot be joined (most Vanguard funds) go late and are listed, as any late fund (3.1.0, 2026-12-18).
+
 A jump that stays is money and is counted, however large: the Alger Concentrated Equity ETF really did take in about
 $7 billion from August to October 2026 and lose most of it in November.  Nothing is estimated or carried forward.
 
@@ -45,7 +50,7 @@ import json
 import math
 import time
 
-VERSION = "3.0.0"
+VERSION = "3.1.0"
 CONTRACT = "global-flow-map.v1"
 OUT = "data/global-flow-map.json"
 OUT_FUNDS = "data/global-flow-map-funds.json"
@@ -57,6 +62,11 @@ PER_FUND = BANK + "etf-global-fund-flows/"
 PROFILES = BANK + "etf-global-profiles/"
 ISSUER_INDEX = "data/etf-creations/index.json"
 ISSUER_FEED = "data/etf-creations/%s.json"
+UNIVERSE_HEAD = "data/etf-universe.json"            # justhodl-etf-universe: each fund's daily series from the issuers' own files and their net assets at FMP
+UNIVERSE_FUND = "data/etf-universe/f/%s.json"
+FILL_SOURCES = ("issuer", "copy")   # the ETF universe's rows that are not ETF Global's own
+JOIN_TOL = 0.02                     # the provider's and the issuer's share counts must agree within 2% on the provider's last day
+FILL_RECENT_DAYS = 10               # only funds whose provider rows reach within this many days of the provider's newest day are carried on
 
 WINDOWS = (("d1", "1D", 1), ("w1", "1W", 5), ("m1", "1M", 21), ("m3", "3M", 63), ("ytd", "YTD", None), ("y1", "1Y", 252))
 KEEP_DAYS = 300                 # reporting days kept per fund (a year of windows plus the comparison history)
@@ -334,6 +344,28 @@ def merge_rows(*sources):
             if x and (x[0] not in best or x[1] >= best[x[0]][1]):
                 best[x[0]] = x
     return [(d, v[2], v[3], v[4]) for d, v in sorted(best.items())]
+
+
+def carry_on(rows, uni):
+    """A fund's provider rows (date, shares, NAV, provider figure) carried on past the provider's last day with the
+    ETF universe's rows [date, flow, shares, NAV, source] from the issuers' own files or their net assets at FMP.
+    The two must report the fund's count on the provider's last day within JOIN_TOL; the later counts are put on the
+    provider's basis (count x ratio, NAV / ratio) so a day's flow is the issuer's own.  -> (rows, days added, why not)."""
+    if not rows or not uni:
+        return rows, 0, "no issuer series"
+    d0, s0 = rows[-1][0], rows[-1][1]
+    on = {x[0]: x for x in uni if isinstance(x, (list, tuple)) and len(x) >= 5 and x[0]}
+    o = on.get(d0)
+    if not o or not s0 or not num(o[2]):
+        return rows, 0, "no common day"
+    ratio = s0 / num(o[2])
+    if abs(ratio - 1.0) > JOIN_TOL:
+        return rows, 0, "counts differ"
+    later = [(d, num(x[2]), num(x[3])) for d, x in sorted(on.items()) if d > d0 and x[4] in FILL_SOURCES]
+    later = [(d, s, n) for d, s, n in later if s and n]
+    if not later:
+        return rows, 0, "nothing newer"
+    return list(rows) + [(d, s * ratio, n / ratio, None) for d, s, n in later], len(later), None
 
 
 # --------------------------------------------------------------------------------------------- the build
@@ -725,6 +757,8 @@ def collect(s3, bucket, log=print, workers=32):
         if t not in series:
             series[t] = merge_rows(rows)[-KEEP_DAYS:]
     log("[flow-map] fund histories %d, %.1f s" % (len(series), time.time() - t0))
+    fill = carry_all(s3, bucket, series, log, workers)
+    log("[flow-map] carried on past the provider: %s, %.1f s" % (json.dumps(fill), time.time() - t0))
 
     def prof(key):
         t = key.rsplit("/", 1)[-1].split(".")[0]
@@ -760,7 +794,41 @@ def collect(s3, bucket, log=print, workers=32):
     except Exception as exc:  # noqa: BLE001
         log("[flow-map] issuer files not read: %s" % type(exc).__name__)
     log("[flow-map] issuer files %d, %.1f s" % (len(issuer), time.time() - t0))
-    return series, profiles, issuer, [k.rsplit("/", 1)[-1][:7] for k in months], recorded_splits(s3, bucket, series, log)
+    return series, profiles, issuer, [k.rsplit("/", 1)[-1][:7] for k in months], recorded_splits(s3, bucket, series, log), fill
+
+
+def carry_all(s3, bucket, series, log=print, workers=32):
+    """When ETF Global stops short of the ETF universe's newest day, carry each recent fund on with carry_on.  Edits series in place."""
+    out = {"provider_newest": None, "universe_as_of": None, "funds": 0, "days_added": 0, "not_carried": {}}
+    newest = max((rows[-1][0] for rows in series.values() if rows), default=None)
+    out["provider_newest"] = newest
+    try:
+        as_of = day(_get(s3, bucket, UNIVERSE_HEAD).get("as_of"))
+    except Exception:  # noqa: BLE001
+        as_of = None
+    out["universe_as_of"] = as_of
+    if not newest or not as_of or as_of <= newest:
+        return out
+    floor = datetime.strptime(newest, "%Y-%m-%d").date().toordinal() - FILL_RECENT_DAYS
+    names = [t for t, rows in series.items() if rows and rows[-1][0] < as_of and datetime.strptime(rows[-1][0], "%Y-%m-%d").date().toordinal() >= floor]
+
+    def one(t):
+        try:
+            return t, _get(s3, bucket, UNIVERSE_FUND % t).get("series") or []
+        except Exception:  # noqa: BLE001
+            return t, None
+    why = defaultdict(int)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for t, uni in pool.map(one, names):
+            rows, n, reason = carry_on(series[t], uni)
+            if n:
+                series[t] = rows[-KEEP_DAYS:]
+                out["funds"] += 1
+                out["days_added"] += n
+            else:
+                why[reason] += 1
+    out["not_carried"] = dict(why)
+    return out
 
 
 def recorded_splits(s3, bucket, series, log=print):
@@ -813,11 +881,16 @@ def run(s3, bucket, now=None, dry_run=False, log=print):
     """Build from the warehouse; publish unless dry_run or a guard refuses.  Never raises past its caller's try."""
     t0 = time.time()
     now = now or datetime.now(timezone.utc)
-    series, profiles, issuer, months, splits = collect(s3, bucket, log)
+    series, profiles, issuer, months, splits, fill = collect(s3, bucket, log)
     doc, fdoc, hist, shards = build(series, profiles, issuer, now, months, splits)
+    doc["quality"]["carried_on"] = fill
+    if fill.get("funds"):
+        doc["sources"]["carried_on"] = ("After ETF Global's last day (%s) each fund is carried on with the issuer's own daily file or its net assets at FMP (justhodl-etf-universe, %s), "
+                                        "joined where both give the same share count on that day" % (fill["provider_newest"], UNIVERSE_FUND % "<FUND>"))
     reasons = guard(doc)
     q = doc["quality"]
     summary = {"version": VERSION, "as_of": doc["as_of"], "funds_current": q["funds_current"], "funds_late": q["funds_late"], "assets_current_usd": q["assets_current_usd"],
+               "carried_on": {k: fill.get(k) for k in ("provider_newest", "funds", "days_added", "not_carried")},
                "segments": len(doc["groups"]["segments"]), "sectors": len(doc["groups"]["sectors"]), "splits_taken_out": len(q["splits_taken_out"]), "round_trips": q["round_trips"]["last_63_days"], "provider_rows_differing": q["provider_figure"]["rows_differing"],
                "issuer_check": {k: (len(v) if isinstance(v, list) else v) for k, v in q["issuer_check"].items()}, "refused": reasons, "dry_run": bool(dry_run),
                "seconds": round(time.time() - t0, 1)}
