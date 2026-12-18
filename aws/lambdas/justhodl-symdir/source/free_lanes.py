@@ -29,6 +29,8 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.3 (ops 10329): kind "ilo" reads one ILO indicator for one country (sex and age classes named in the
+            entry) from ILO's own data service rplumber.ilo.org, e.g. unemployed persons, thousands, monthly.
             v2.2 (ops 10324): route / imfsdmx / dbnomics entries take an optional reviewed unit factor "scale"
             (1,000 or 1,000,000 ...) so a source in thousands of persons or million barrels a day reads in the
             units TradingView shows.
@@ -68,13 +70,14 @@ from concurrent.futures import ThreadPoolExecutor
 import os
 from datetime import date, datetime, timedelta, timezone
 import gzip
+import io
 import json
 import re
 import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.2"
+VERSION = "free-lanes.v2.3"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -449,6 +452,11 @@ def _alias_entry(tv_id):
     if k == "dbnomics" and re.match(r"^[A-Za-z0-9_\-]{1,40}$", str(e.get("provider") or "")) and \
             re.match(r"^[A-Za-z0-9_\-.@]{1,60}$", str(e.get("dataset") or "")) and \
             re.match(r"^[A-Za-z0-9_\-.:]{1,160}$", str(e.get("series") or "")) and ".." not in str(e.get("series")):
+        return e
+    if k == "ilo" and re.match(r"^[A-Z0-9_]{3,40}_[MQA]$", str(e.get("indicator") or "")) and \
+            re.match(r"^[A-Z]{3}$", str(e.get("ref_area") or "")) and \
+            re.match(r"^SEX_[A-Z]{1,3}$", str(e.get("sex") or "SEX_T")) and \
+            re.match(r"^[A-Z0-9_]{2,40}$", str(e.get("classif1") or "AGE_YTHADULT_YGE15")):
         return e
     if k == "weo" and re.match(r"^IMF\.RES,WEO_20\d\d_(APR|OCT)_VINTAGE,1\.0\.0$", str(e.get("flow") or "")) and \
             re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and re.match(r"^[A-Z_]{2,30}$", str(e.get("ind") or "")):
@@ -877,7 +885,7 @@ def _alias_fetch(e, s3=None, bucket=None):
             if re.match(r"^\d{4}-\d{2}-\d{2}$", str(row.get("date") or "")) and c == c:
                 pts[row["date"]] = c
         return _rows(sorted(pts.items()))
-    if k in ("route", "imfsdmx", "dbnomics"):
+    if k in ("route", "imfsdmx", "dbnomics", "ilo"):
         return _rows(_transform(_scaled(_kind2_points(e), e.get("scale")), e.get("transform")))
     pts = []
     if k == "boc":
@@ -994,6 +1002,22 @@ def _kind2_points(e):
                 d = _period(p)
                 if d and isinstance(v, (int, float)):
                     pts[d] = float(v)
+    elif k == "ilo":
+        import csv
+        st, raw = _http("https://rplumber.ilo.org/data/indicator/?" + urllib.parse.urlencode(
+            {"id": e["indicator"], "ref_area": e["ref_area"], "sex": e.get("sex") or "SEX_T",
+             "classif1": e.get("classif1") or "AGE_YTHADULT_YGE15", "timefrom": "1990", "type": "code", "format": ".csv"}),
+            timeout=60)
+        for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
+            if (row.get("ref_area") or e["ref_area"]) != e["ref_area"]:
+                continue
+            d = _period(row.get("time") or "")
+            try:
+                v = float(row.get("obs_value") or "")
+            except ValueError:
+                continue
+            if d:
+                pts[d] = v
     return sorted(pts.items())
 
 
@@ -1140,17 +1164,18 @@ def alias_lane(s3, bucket, tv_id):
              "route": "%s through JustHodl's series service" % e.get("target"),
              "imfsdmx": "IMF %s %s" % (e.get("flow"), e.get("key")),
              "dbnomics": "DBnomics %s/%s/%s" % (e.get("provider"), e.get("dataset"), e.get("series")),
+             "ilo": "ILO %s, %s" % (e.get("indicator"), e.get("ref_area")),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ((str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
         label += ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"])
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
-    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or \
+    symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
-                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics"}[e["kind"]],
+                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics", "ilo": "ILO"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
