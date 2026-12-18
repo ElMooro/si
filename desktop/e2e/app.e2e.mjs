@@ -708,7 +708,7 @@ try {
     check('My heat map is first in the Heatmaps group', heat[0] === href, heat.slice(0, 3));
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
-    const js = "(function(){var g=document.getElementById('mh');if(!g||g.getAttribute('data-mh-ready')!=='1')return '';var t=[].slice.call(g.querySelectorAll('.mh-t:not(.tsy)'));var mine=g.getAttribute('data-mh-by')==='mine';var v=t.slice(1).map(function(x){return x.getAttribute('data-v')}).filter(function(x){return x!==''}).map(Number);var ok=true;if(!mine)for(var i=1;i<v.length;i++)if(v[i]>v[i-1]+1e-9)ok=false;var r=t[1]?t[1].getBoundingClientRect():{width:0};return JSON.stringify({first:t[0]&&t[0].getAttribute('data-s'),tiles:t.length,priced:v.length,sorted:ok,w:Math.round(r.width),cells:t[0]?t[0].querySelectorAll('.mh-c span').length:0})})()";
+    const js = "(function(){var g=document.getElementById('mh');if(!g||g.getAttribute('data-mh-ready')!=='1')return '';var t=[].slice.call(g.querySelectorAll('.mh-t:not(.tsy):not(.lvl)'));var mine=g.getAttribute('data-mh-by')==='mine';var v=t.slice(1).map(function(x){return x.getAttribute('data-v')}).filter(function(x){return x!==''}).map(Number);var ok=true;if(!mine)for(var i=1;i<v.length;i++)if(v[i]>v[i-1]+1e-9)ok=false;var r=t[1]?t[1].getBoundingClientRect():{width:0};return JSON.stringify({first:t[0]&&t[0].getAttribute('data-s'),tiles:t.length,priced:v.length,sorted:ok,w:Math.round(r.width),cells:t[0]?t[0].querySelectorAll('.mh-c span').length:0})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
     check('My heat map draws in the app, S&P 500 first, strongest first, GO-sized tiles', !!v && v.first === '^GSPC' && v.tiles >= 10 && v.priced >= 8 && v.sorted && v.cells === 5 && v.w >= 120 && v.w <= 260, v || (st && st.title));
@@ -718,6 +718,23 @@ try {
     const dg = v && st ? await T((t, a) => t.execInTab(a[0], a[1]), [st.id, dj]).catch((e) => String(e)) : '';
     let dv = null; try { dv = dg ? JSON.parse(dg) : null; } catch (e) { dv = { raw: String(dg).slice(0, 200) }; }
     check('My heat map: a dragged tile moves and is saved as his own order; Sort by chips and Treasury yields group are there', !!dv && dv.at === 1 && dv.by === 'mine' && dv.saved === 'mine' && dv.savedAt === 0 && dv.chips === 3 && dv.tsyPack, dv);
+    // 1.3.0 (his Dec 17 23:54 UTC ask): DXY and the ICE BofA high yield yield to worst add from the box and fill; the box searches every series.
+    // Runs on the app's own profile and puts the saved list back as it was.
+    const mk = "(function(){var A=window.jhMyHeat;if(!A)return '';window.__mhPrev=localStorage.getItem('jh_myheat');A.add('DXY fred:BAMLH0A0HYM2SYTW');var q=document.getElementById('mh-q');q.value='BAMLH0A0HYM2SYTW';q.dispatchEvent(new Event('input',{bubbles:true}));return '1'})()";
+    const mc = "(function(){var A=window.jhMyHeat;if(!A)return '';var st=A.state(),o={};var lib=document.getElementById('mh-sug').getAttribute('data-lib');var ok=true;['DX-Y.NYB','fred:BAMLH0A0HYM2SYTW'].forEach(function(s){var d=st.data[s];if(!d||(d.price==null&&!d.err))ok=false;o[s]=d?{price:d.price,asOf:d.asOf,u:d.u||null,err:d.err||0,m1:d.ch?d.ch['1m']:null,tile:((document.querySelector('.mh-t[data-s=\"'+s+'\"] .mh-p')||{}).textContent||'')}:null});if(!ok||lib!=='1')return '';o.offered=!!document.querySelector('#mh-sug button[data-add=\"fred:BAMLH0A0HYM2SYTW\"]');return JSON.stringify(o)})()";
+    const mr = "(function(){var A=window.jhMyHeat;if(!A)return '';A.remove('DX-Y.NYB');A.remove('fred:BAMLH0A0HYM2SYTW');var q=document.getElementById('mh-q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));var p=window.__mhPrev;if(p!=null)localStorage.setItem('jh_myheat',p);else localStorage.removeItem('jh_myheat');return '1'})()";
+    let mv = null;
+    if (v && st) {
+      await T((t, a) => t.execInTab(a[0], a[1]), [st.id, mk]).catch(() => '');
+      const mg = await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, mc]).catch(() => ''), 90000, 1500);
+      try { mv = mg ? JSON.parse(mg) : null; } catch (e) { mv = { raw: String(mg).slice(0, 200) }; }
+      await T((t, a) => t.execInTab(a[0], a[1]), [st.id, "(function(){var e=document.querySelector('.mh-t[data-s=\"DX-Y.NYB\"]');if(e)e.scrollIntoView({block:'center'});return '1'})()"]).catch(() => '');
+      await sleep(1500);
+      await windowShot('19zm-my-heatmap-metrics');
+      await T((t, a) => t.execInTab(a[0], a[1]), [st.id, mr]).catch(() => '');
+    }
+    const dxy = mv && mv['DX-Y.NYB'], hy = mv && mv['fred:BAMLH0A0HYM2SYTW'];
+    check('My heat map: DXY and ICE BofA HY yield to worst add and fill in the app; the box finds the ICE BofA series', !!dxy && !dxy.err && dxy.price > 50 && !!hy && !hy.err && hy.price > 1 && hy.price < 30 && hy.u === 'bp' && mv.offered, mv);
     await sleep(2000);
     await windowShot('19zm-my-heatmap');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
