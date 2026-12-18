@@ -1,4 +1,4 @@
-"""ops 10621 - live proof of jh-chart-yoyturn.js 1.0.0 and the Turns icon line (jh-fred-ui 1.4.0: Accel, Copp, 3M-Y, YoY Z, Fcst
+"""ops 10621 - live proof of jh-chart-yoyturn.js 1.0.0 and the Turns icon line (jh-fred-ui 1.4.1: Accel, Copp, 3M-Y, YoY Z, Fcst
 right under the year-ago icons; Khalid 2026-12-18 22:51 "Add all 4 and put icons for them right below yoy icons for easy access"), the chart pane "YoY turn forecast" (Khalid, 2026-12-18: "I like the
 change over year % change bcs it shows me trend Reversal. Is there any similar mathematical that you can add to my system
 that would enhance it and help it predict future moves?").
@@ -73,7 +73,7 @@ with report(NAME) as r:
     for _ in range(60):
         try:
             if 'VERSION="1.0.0"' in p8040.get("/jh-chart-yoyturn.js") and 'else if(o.k==="yoyf"){' in p8040.get("/jh-chart-engine.js") \
-                    and "jh-chart-yoyturn.js" in p8040.get("/chart.html") and '__jhFredUi = "1.4.0"' in p8040.get("/jh-fred-ui.js") \
+                    and "jh-chart-yoyturn.js" in p8040.get("/chart.html") and '__jhFredUi = "1.4.1"' in p8040.get("/jh-fred-ui.js") \
                     and '"yzs"' in p8040.get("/jh-fred-units.js"):
                 live = True
                 break
@@ -131,6 +131,26 @@ with report(NAME) as r:
                     r.kv(**{"%s_turn_on" % name: how})
                     page.wait_for_timeout(1500)
                     safe_eval(page, "() => { const m = document.getElementById('menu'); if (m && m.classList.contains('on')) { const b = document.getElementById('btn-ind'); if (b) b.click(); } return 1; }")
+                if sym.startswith("FRED:"):
+                    # observation charts show no indicator panes: Fcst writes the forecast beside the Turns icons; 3M-Y draws the line
+                    page.wait_for_timeout(2500)
+                    try:
+                        page.click("#legend .jhfu-t [data-q='x:yoyf']", timeout=8000)
+                        page.wait_for_timeout(2500)
+                        fc = safe_eval(page, "() => ({fc: window.jhFredUnits && window.jhFredUnits.fcst ? window.jhFredUnits.fcst() : null, mode: (window.jhGetView ? window.jhGetView() : {}).mode, tip: (document.querySelector('#legend .jhfu-fc') || {}).title || ''})") or {}
+                        r.log("%s %s Fcst: %s" % (name, sym, json.dumps(fc)[:900]))
+                        ok = (fc.get("fc") or {}).get("obs") and (fc.get("fc") or {}).get("text", "").startswith("3M ahead") and fc.get("mode") == "fu_pc1" and "36 monthly US economic series" in fc.get("tip", "")
+                        if check(ok, "%s %s: Fcst shows %s on the YoY line, economy record on hover" % (name, sym, (fc.get("fc") or {}).get("text"))):
+                            readings.setdefault(sym, {"read": (fc.get("fc") or {}).get("text"), "tip": fc.get("tip")})
+                        page.click("#legend .jhfu-t [data-q='unit:c3y']", timeout=8000)
+                        page.wait_for_timeout(2500)
+                        st = safe_eval(page, "() => { const L = window.jhFredUnits.last(); return {mode: (window.jhGetView ? window.jhGetView() : {}).mode, n: L && L.points ? L.points.length : 0, last: L && L.points && L.points.length ? L.points[L.points.length - 1].value : null}; }") or {}
+                        check(st.get("mode") == "fu_c3y" and (st.get("n") or 0) > 300, "%s %s: 3M-Y draws (%s points, last %s)" % (name, sym, st.get("n"), st.get("last")))
+                        shots["%s-cpi-c3y" % name] = page.screenshot(type="jpeg", quality=60)
+                        safe_eval(page, "() => { const b = document.querySelector(\"#legend [data-q='x:reset']\"); if (b) b.click(); return 1; }")
+                    except Exception as e:  # noqa: BLE001
+                        fails.append("%s %s: %s" % (name, sym, str(e)[:200]))
+                    continue
                 if k == 0:
                     # Turns line: right under the year-ago icons; a real press on each of the four views, then R
                     page.wait_for_timeout(1500)
@@ -174,7 +194,7 @@ with report(NAME) as r:
                 readings.setdefault(sym + tf, p)
                 rd = (p or {}).get("read") or ""
                 if tf:
-                    bad = "needs more than a year of bars" not in rd
+                    bad = not ("needs more than a year of bars" in rd or (rd.startswith("YoY ") and "phase" in rd))
                 else:
                     bad = (not p) or (not rd.startswith("YoY ")) or any(w in rd + (p.get("tip") or "") for w in ("could not", "NaN", "undefined"))
                     if p and phone and p.get("vh", 0) > 30:

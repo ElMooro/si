@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.4.0";
+  window.__jhFredUi = "1.4.1";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -106,7 +106,7 @@
       ".jhfu-q .jhfu-b.jhfu-r{color:#ff1744;border-color:#7f1d1d;font-weight:700;margin-left:3px}.jhfu-q .jhfu-b.jhfu-r:hover{color:#ff5c7a;border-color:#ff1744}" +
       ".jhfu-f{display:flex;align-items:center;gap:6px;margin-top:3px;font:500 10.5px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#8a8a8a;pointer-events:auto;flex-wrap:wrap}" +
       ".jhfu-f .jhfu-b{font-weight:500;font-size:10.5px}.jhfu-v{color:#cfcfcf;font-weight:600}" +
-      ".jhfu-q.jhfu-t{flex-basis:100%;margin-left:0}.jhfu-tl{margin-right:4px;color:#8a8a8a}.jhfu-q.jhfu-t .jhfu-b{color:#7dd3fc}.jhfu-q.jhfu-t .jhfu-b.on{color:#22d3ee}" +
+      ".jhfu-fc{margin-left:6px;color:#22d3ee;font-weight:600;white-space:nowrap}.jhfu-q.jhfu-t{flex-basis:100%;margin-left:0}.jhfu-tl{margin-right:4px;color:#8a8a8a}.jhfu-q.jhfu-t .jhfu-b{color:#7dd3fc}.jhfu-q.jhfu-t .jhfu-b.on{color:#22d3ee}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
@@ -227,6 +227,7 @@
         b.setAttribute("data-q", q[0] + ":" + q[1]); b.__q = { kind: q[0], id: q[1] };
         tl.appendChild(b); qb.push(b);
       });
+      if (xtra && xtra.yoyf && xtra.yoyf.mount) xtra.yoyf.mount(tl);
       row.insertBefore(tl, row.firstChild);
     }
     row.appendChild(vv);
@@ -466,11 +467,41 @@
       setTimeout(ensure, 0);
     }
     var REC = recessionBands(view);
+    /* Fcst icon: the YoY turn forecast pane on market charts; FRED and other observation charts show no indicator panes, so there
+       it switches the line to YoY % and writes the forecast beside the Turns icons (same math, economy record on hover) */
+    var FC = (function () {
+      var obsOn = false, el = null;
+      function obsChart() { var e = W.jhChartEvidence; return !!(e && e.observations); }
+      function refresh() {
+        if (!el) return;
+        var show = obsOn && obsChart() && W.JHYoYTurn && (W.lastBars || []).length > 30, txt = "", tip = "";
+        if (show) {
+          try {
+            var r = W.JHYoYTurn.calc(W.lastBars), lv = r.live || {};
+            var sg = function (x) { return (x >= 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1) + "%"; };
+            if (lv && isFinite(lv.f3)) txt = "3M ahead " + sg(lv.f3) + (isFinite(lv.f6) ? " \u00b7 6M " + sg(lv.f6) : "") + (lv.call > 0 ? " \u00b7 turn up ahead" : lv.call < 0 ? " \u00b7 turn down ahead" : "");
+            else txt = "forecast needs 5 years of history";
+            tip = W.JHYoYTurn.tipText("economy", lv);
+          } catch (e) { txt = ""; }
+        }
+        if (el.textContent !== txt) el.textContent = txt;
+        if (el.title !== tip) el.title = tip;
+        el.style.display = txt ? "" : "none";
+      }
+      return {
+        mount: function (tl) { el = D.createElement("span"); el.className = "jhfu-fc"; el.style.display = "none"; tl.appendChild(el); },
+        on: function () { var o = obsChart() ? obsOn : !!(W.jhIndicatorOn && W.jhIndicatorOn("xyoy")); refresh(); return o; },
+        toggle: function () {
+          if (obsChart()) { obsOn = !obsOn; if (obsOn && sel.unit !== "pc1") { sel.unit = "pc1"; apply(); } refresh(); return; }
+          if (typeof W.jhToggleIndicator === "function") W.jhToggleIndicator("xyoy", !(W.jhIndicatorOn && W.jhIndicatorOn("xyoy")));
+        },
+        state: function () { return { obs: obsChart(), obsOn: obsOn, text: el ? el.textContent : "" }; }
+      };
+    })();
     var C = controls(get, apply, true, {
       log: { on: function () { return +view().scale === 1; }, toggle: function () { if (typeof W.jhSetScale === "function") W.jhSetScale(+view().scale === 1 ? 0 : 1); } },
       rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } },
-      yoyf: { on: function () { return !!(W.jhIndicatorOn && W.jhIndicatorOn("xyoy")); },
-        toggle: function () { if (typeof W.jhToggleIndicator === "function") W.jhToggleIndicator("xyoy", !(W.jhIndicatorOn && W.jhIndicatorOn("xyoy"))); } },
+      yoyf: FC,
       reset: { run: reset },
       before: before
     });
@@ -529,7 +560,7 @@
     setInterval(function () { if (!menuEl) ensure(); }, 2000); /* time frame or symbol switches that leave the legend text alone */
     W.jhFredUnits = { get: function () { return JSON.parse(JSON.stringify(sel)); }, set: function (s) { Object.assign(sel, s || {}); apply(); }, last: function () { return lastRes; },
       rec: function (on) { if (on != null) REC.set(on); return REC.state(); },
-      reset: reset, snapshot: function () { return snap ? JSON.parse(JSON.stringify(snap)) : null; },
+      reset: reset, fcst: function () { return FC.state(); }, snapshot: function () { return snap ? JSON.parse(JSON.stringify(snap)) : null; },
       quick: function () { return C.quick ? Array.prototype.map.call(C.quick.querySelectorAll(".jhfu-b"), function (b) { return { q: b.getAttribute("data-q"), on: b.classList.contains("on"), off: b.classList.contains("off") }; }) : []; } };
     return true;
   }

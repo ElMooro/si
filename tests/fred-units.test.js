@@ -443,3 +443,23 @@ test('YoY turn views (Dec 18): acceleration, monthly Coppock, 3M minus YoY, YoY 
   icons.find((b) => b.attrs['data-q'] === 'x:yoyf').dispatch('click');
   assert.deepEqual(tog.pop(), ['xyoy', true], 'Fcst turns the YoY turn forecast pane on');
 });
+
+test('Fcst on a FRED (observation) chart, which shows no indicator panes: switches the line to YoY % and writes the forecast beside the icons', () => {
+  const zlib = require('zlib');
+  const b = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '..', 'aws/ops/reports/8011-pattern-bars.json.gz')))).bars['^GSPC'];
+  const monthly = []; for (let i = 0; i < b.t.length; i++) { const d = new Date(b.t[i] * 86400000).toISOString(), nx = b.t[i + 1] != null ? new Date(b.t[i + 1] * 86400000).toISOString() : ''; if (d.slice(0, 7) !== nx.slice(0, 7)) monthly.push({ time: Date.parse(d.slice(0, 7) + '-01T00:00:00Z') / 1000, close: b.c[i] }); }
+  const calls = [], tog = [];
+  const ctx = page({ JHChartTransforms: { DEF: {}, change: (p, m) => 'engine:' + m }, jhSetMode: (m) => { calls.push(m); return true; },
+    jhGetView: () => ({ mode: calls[calls.length - 1] || 'price', scale: 0, tf: '1d' }), jhIndicatorOn: () => false, jhToggleIndicator: (id, v) => tog.push([id, v]),
+    jhChartEvidence: { observations: { contract: 'chart-observations.v1' } }, JHYoYTurn: require('../jh-chart-yoyturn.js') });
+  ctx.lastBars = monthly;
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  legend.appendChild(new El('div')).className = 'leg-sym';
+  vm.runInNewContext(read('jh-fred-ui.js'), ctx);
+  const turns = legend.children[1].children.find((c) => c.classList && c.classList.contains('jhfu-t'));
+  turns.children.find((c) => c.attrs && c.attrs['data-q'] === 'x:yoyf').dispatch('click');
+  assert.equal(calls.pop(), 'fu_pc1', 'line switches to YoY %');
+  assert.equal(tog.length, 0, 'no pane asked for');
+  const st = ctx.jhFredUnits.fcst();
+  assert.ok(st.obs && st.obsOn && /^3M ahead \+7\.6% \u00b7 6M \u22124\.5% \u00b7 turn up ahead$/.test(st.text), st.text);
+});
