@@ -856,7 +856,7 @@ function quickItemsHtml(ix) {
   const c = ix.counts || {};
   const n = { desks: c.desks || (ix.desks || []).length, pages: c.pages || (ix.pages || []).length, engines: c.engines || (ix.engines || []).length };
   return `<div class="quick" id="quick-items">` + QUICK.map(x =>
-    `<button class="home-item q-item q-${esc(x.q.replace(/^_/, ''))}" data-quick="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''} title="${esc(x.tip)}">${JHIcon(x.icon)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`).join('') + `</div>`;
+    `<button class="home-item q-item q-${esc(x.q.replace(/^_/, ''))}${x.q === S.qpanel ? ' on' : ''}" data-quick="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''} title="${esc(x.tip)}">${JHIcon(x.icon)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`).join('') + `</div>`;
 }
 // Khalid 2026-12-16 18:12: "they are only supposed to open that specific sections not the whole sidebar".
 // Heatmaps, Watch and Favorites open a panel beside the left bar with only that section; the left bar stays as it is
@@ -1077,7 +1077,8 @@ function renderSidebar() {
     `<button class="it" data-lib="pages" title="Every page on justhodl.ai">${JHIcon('page')}<span class="lb">All pages</span><span class="n">${c.pages || ix.pages.length}</span></button>` +
     `<button class="it" data-lib="engines" title="Every engine">${JHIcon('engine')}<span class="lb">All engines</span><span class="n">${c.engines || ix.engines.length}</span></button>` +
     `</div>`;
-  // Same menu as last time: leave the DOM alone, so a click in flight still lands.
+  // Same menu as last time: leave the DOM alone, so a click in flight still lands. quickItemsHtml marks the open
+  // panel's button itself: a menu rebuilt while a panel is open (new Watch readings) used to drop its highlight.
   if (S.qpanel) menuPart(() => { renderQuickPanel(); return ''; }, 'renderQuickPanel');
   if (h === S.sideHtml && el.childElementCount) { markActive(); return; }
   S.sideHtml = h;

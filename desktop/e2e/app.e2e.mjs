@@ -148,7 +148,7 @@ try {
         sell: [...p.querySelectorAll('.it')].filter(e => /When to sell/.test(e.textContent)).length, picker: [...p.querySelectorAll('.it')].filter(e => /Asset picker/.test(e.textContent)).length,
         watchInside: p.querySelectorAll('.sec[data-sec="_watch"]').length, sideFolded: document.body.classList.contains('side-collapsed'),
         on: !!document.querySelector(`#quick-items [data-quick="${q}"].on`) };
-    }, q).then(x => (x && ok(x) ? x : null)), 45000, 500)
+    }, q).then(x => (x && ok(x) && x.on ? x : null)), 45000, 500)
       || await shell.evaluate(() => { const p = document.getElementById('qpanel'); return p ? { title: p.querySelector('.qp-h').textContent.trim(), html: p.innerText.slice(0, 300) } : null; });
     check(`the ${q} button opens its own panel: ${what}`, !!r && re.test(r.title) && ok(r) && r.watchInside === 0 && r.sideFolded && r.on, r);
     await sleep(600);
