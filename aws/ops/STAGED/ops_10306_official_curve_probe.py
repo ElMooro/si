@@ -30,8 +30,48 @@ def http(url, timeout=60):
         return type(e).__name__, str(e)[:200].encode()
 
 
+def tv_bars_state(r):
+    """Why the directory's calls to justhodl-tv-bars answer TooManyRequestsException (ops 10304: 113 names)."""
+    import boto3
+    from datetime import datetime, timedelta, timezone
+    lam = boto3.client("lambda", region_name="us-east-1")
+    for fn in ("justhodl-tv-bars", "justhodl-symdir"):
+        try:
+            c = lam.get_function_concurrency(FunctionName=fn)
+            cfg = lam.get_function_configuration(FunctionName=fn)
+            r.log("%s reserved=%s state=%s modified=%s desc=%s" % (fn, c.get("ReservedConcurrentExecutions"), cfg.get("State"),
+                                                                 cfg.get("LastModified"), (cfg.get("Description") or "")[:90]))
+            tags = lam.list_tags(Resource=cfg["FunctionArn"]).get("Tags") or {}
+            r.log("%s tags %s" % (fn, {k: v for k, v in tags.items() if any(w in k.lower() for w in ("gov", "hold", "cap", "stop", "reason"))}))
+        except Exception as e:  # noqa: BLE001
+            r.log("%s: %s" % (fn, str(e)[:200]))
+    try:
+        r.log("account %s" % lam.get_account_settings().get("AccountLimit"))
+    except Exception as e:  # noqa: BLE001
+        r.log("account: %s" % str(e)[:120])
+    cw = boto3.client("cloudwatch", region_name="us-east-1")
+    now = datetime.now(timezone.utc)
+    for m in ("Invocations", "Throttles", "Errors"):
+        try:
+            pts = cw.get_metric_statistics(Namespace="AWS/Lambda", MetricName=m, Dimensions=[{"Name": "FunctionName", "Value": "justhodl-tv-bars"}],
+                                           StartTime=now - timedelta(days=75), EndTime=now, Period=86400 * 5, Statistics=["Sum"])["Datapoints"]
+            r.log("tv-bars %s per 5 days: %s" % (m, [(p["Timestamp"].strftime("%m-%d"), int(p["Sum"])) for p in sorted(pts, key=lambda p: p["Timestamp"])]))
+        except Exception as e:  # noqa: BLE001
+            r.log("%s: %s" % (m, str(e)[:120]))
+    s3 = boto3.client("s3")
+    for key in ("data/governor/holds.json", "data/governor/state.json", "config/governor-holds.json", "data/_governor.json"):
+        try:
+            body = s3.get_object(Bucket="justhodl-dashboard-live", Key=key)["Body"].read().decode("utf-8", "replace")
+            i = body.find("tv-bars")
+            r.log("%s: %s" % (key, body[max(0, i - 200): i + 300] if i >= 0 else "no tv-bars mention (%d bytes)" % len(body)))
+        except Exception as e:  # noqa: BLE001
+            r.log("%s: %s" % (key, type(e).__name__))
+
+
 def main():
     with report("ops_10306_official_curve_probe") as r:
+        r.section("justhodl-tv-bars")
+        tv_bars_state(r)
         r.section("Bank of Canada")
         for s in ("BD.CDN.2YR.DQ.YLD", "BD.CDN.3YR.DQ.YLD", "BD.CDN.5YR.DQ.YLD", "BD.CDN.7YR.DQ.YLD", "BD.CDN.10YR.DQ.YLD", "BD.CDN.LONG.DQ.YLD",
                   "V39065", "V80691303"):
