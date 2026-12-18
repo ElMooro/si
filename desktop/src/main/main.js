@@ -835,6 +835,8 @@ app.whenReady().then(() => {
       tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
       closeTab: (id) => tabs.close(id),
       execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
+      // Runs at once in the page's current document, even while it is still loading (executeJavaScript waits for the load to end).
+      frameExec: (id, js) => { const t = tabs.get(id); const f = t && t.view.webContents.mainFrame; return f ? f.executeJavaScript(js, true) : null; },
       // 2026-12-17: real mouse input inside a tab (drawing tools check: place, drag, undo with the app's own pointer)
       mouseInTab: async (id, steps) => {
         const t = tabs.get(id); if (!t) return false;

@@ -1304,9 +1304,11 @@ try {
     const st = await T((t) => t.tabs());
     const bgAll = st.tabs.filter(t => t.id !== st.active && /^https:\/\/justhodl\.ai\//.test(t.url));
     const bg = bgAll.filter(t => !/chart\.html/.test(t.url)).concat(bgAll.filter(t => /chart\.html/.test(t.url))).slice(0, 2);
-    const mark = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark = 1; 1'), id).catch(() => null);
+    // Read through the page's current document, which answers while a reloaded page is still loading (a page whose
+    // last file is slow to arrive stays "loading", and a plain page script waits for that to end; Windows, 2026-12-18).
+    const mark = (id) => T((t, i) => (t.frameExec || t.execInTab)(i, 'window.__jhSiteMark = 1; 1'), id).catch(() => null);
     const lastMark = {};
-    const marked = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark === 1'), id).then(v => { lastMark[id] = v; return v; }, e => { lastMark[id] = 'error: ' + String(e && e.message || e).split('\n')[0].slice(0, 120); return null; });
+    const marked = (id) => Promise.race([T((t, i) => (t.frameExec || t.execInTab)(i, 'window.__jhSiteMark === 1'), id), sleep(10000).then(() => { throw new Error('no answer in 10 s'); })]).then(v => { lastMark[id] = v; return v; }, e => { lastMark[id] = 'error: ' + String(e && e.message || e).split('\n')[0].slice(0, 120); return null; });
     for (const t of bg) await mark(t.id);
     const paths = bg.map(t => { const u = new URL(t.url); let p = decodeURIComponent(u.pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html'; else if (!/\.[a-z0-9]{1,6}$/i.test(p)) p += '.html'; return p; });
     const res = await T((t, ps) => t.siteChangedFrom(ps), paths);
@@ -1328,9 +1330,8 @@ try {
   await shell.locator('#home-item').click({ timeout: 60000 }).catch(async (e) => { console.log('home click: ' + String(e.message).split('\n')[0]); await shell.evaluate(() => document.getElementById('home-item').click()).catch(() => {}); });
   const s3 = (await until(async () => { const x = await T((t) => t.tabs()); return x.active === 'chart' ? x : null; }, 15000, 500)) || await T((t) => t.tabs());
   check('Chart button goes back to the chart', s3.active === 'chart');
-  await shell.locator('#collapse-btn').click();
-  await sleep(400);
-  const b1 = await T((t) => t.pageBounds());
+  await shell.locator('#collapse-btn').click({ timeout: 60000 }).catch(async (e) => { console.log('collapse click: ' + String(e.message).split('\n')[0]); await shell.evaluate(() => document.getElementById('collapse-btn').click()).catch(() => {}); });
+  const b1 = (await until(async () => { const b = await T((t) => t.pageBounds()); return b.x <= 60 ? b : null; }, 10000, 400)) || await T((t) => t.pageBounds());
   check('menu collapses and the chart widens', b1.x <= 60, b1);
   await windowShot('05-collapsed');
   await shell.locator('#collapse-btn').click({ timeout: 8000 }).catch(() => shell.evaluate(() => document.getElementById('collapse-btn').click()));
