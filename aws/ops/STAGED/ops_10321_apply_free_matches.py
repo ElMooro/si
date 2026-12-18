@@ -17,6 +17,7 @@ warmed once through symdir and read back through the data proxy (/series and the
 reads /quote for a few CSI ids (SSE:000300 ...) that chart through /series to see whether the watchlist sees them.
 """
 import importlib.util
+import sys
 import json
 import pathlib
 import time
@@ -24,6 +25,8 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "shared"))
 FRED_KEY = "data/warm/free-lanes/fred-map.json"
 
 

@@ -15,6 +15,7 @@ The alias map is backed up under data/backups/ first.  Waits until free_lanes 2.
 reread their map (10 minutes), warms every new id once through symdir and reads it back (/series and /quote).
 """
 import importlib.util
+import sys
 import json
 import pathlib
 import re
@@ -24,6 +25,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "shared"))
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl data check)", "Accept": "application/json"}
 
 CBOE_BLANK = ("AMT1S AMT3M AMT3S AVT5EQTB AVT5SMID BDEA BDEF BXEF BXN BXNTU BXRC BXTW BYC CLLR DJS DUX EFS ESGST IBHY "
