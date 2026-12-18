@@ -233,13 +233,19 @@ function run(keepId, fromLib) {
     const weak = !found.length || JHSearch.scoreItem(found[0], q) < 50;
     const first = (charts.length || syms.length) && (caps || weak);
     // every series the library holds: a well-known name (US10Y, gold, SPX) leads; the rest follow the stocks
+    // A standard name typed exactly (dxy, us10y, vix) leads in any case, above the pages that share its letters, and is
+    // kept even when the Chart rows carry the same ticker: its row names what it is and charts its freshest source.
     const shown = new Set([typed, ...syms.map(x => x.chart)]);
-    const series = (lib || []).filter(r => !shown.has(String(r.id).toUpperCase())).map(libRow);
-    const heads = series.filter(x => x.head).slice(0, 4), rest = series.filter(x => !heads.includes(x)).slice(0, 10);
+    const qU = qt.replace(/\s+/g, '').toUpperCase();
+    const series = (lib || []).filter(r => r.head || !shown.has(String(r.id).toUpperCase())).map(libRow);
+    const exact = series.filter(x => x.head && String(x.title).split(' · ')[0].toUpperCase() === qU).slice(0, 1);
+    const heads = series.filter(x => x.head && !exact.includes(x)).slice(0, 4), rest = series.filter(x => !exact.includes(x) && !heads.includes(x)).slice(0, 10);
     const tick = [['Chart', charts], ['Stocks and funds', syms]];
-    const best = heads.length && (caps || weak) ? [['Best match', heads]] : [];
-    const after = [['Every data series', (best.length ? [] : heads).concat(rest)]];
-    groups = first || best.length ? [...best, ...tick, ...after, ['', found]] : [['', found.slice(0, 3)], ...tick, ...after, ['', found.slice(3)]];
+    const best = exact.length ? [['Best match', exact.concat(caps || weak ? heads : [])]] : heads.length && (caps || weak) ? [['Best match', heads]] : [];
+    const after = [['Every data series', (best.length && (caps || weak) ? [] : heads).concat(rest)]];
+    groups = first || (best.length && !exact.length) ? [...best, ...tick, ...after, ['', found]]
+      : exact.length ? [...best, ['', found.slice(0, 3)], ...tick, ...after, ['', found.slice(3)]]
+      : [['', found.slice(0, 3)], ...tick, ...after, ['', found.slice(3)]];
   }
   P.results = [];
   let h = '';
