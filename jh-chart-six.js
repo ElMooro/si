@@ -26,7 +26,7 @@
    Each pane's hover text gives that state's record on the symbol on screen: what followed over the next 21 bars. */
 (function(){
   "use strict";
-  var VERSION="1.0.1";
+  var VERSION="1.0.2";
   var IDS=["xrun","xvol","xchop","xspr","xpve","xtrend"];
   var NAMES={xrun:"Run",xvol:"Volatility",xchop:"Choppiness",xspr:"Spread",xpve:"Price vs effort",xtrend:"Trend"};
   var FWD=21;
@@ -319,7 +319,8 @@
     marks(hs,mk);
     var i=last(r.div); if(i<0){ readout(ctx,"needs 22 bars"); return data; }
     /* a bar still forming (almost no volume yet) reads like huge result for no effort: read the last full bar instead */
-    var early=i>0&&num(r.effort[i])&&r.effort[i]<0.05&&num(r.div[i-1]); if(early) i=i-1;
+    /* (also the chart's latest coin bars can carry volume in other units than the history: walk back up to 3 bars) */
+    var early=0; while(early<3&&i>0&&num(r.effort[i])&&r.effort[i]<0.05&&num(r.div[i-1])){ i--; early++; }
     var recA=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="absorbing"; }), recC=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="churning"; });
     var lf=lastF>=0?r.flag[lastF]:null;
     readout(ctx,"effort "+r.effort[i].toFixed(1)+"x · result "+r.result[i].toFixed(1)+"x"+(r.flag[i]?" · BIG EFFORT, SMALL RESULT ("+r.flag[i].kind+")":"")+(lf&&lastF!==i?" · last flag "+niceDay(d[lastF].time)+" "+lf.kind:"")+(early?" · last full bar":""),
