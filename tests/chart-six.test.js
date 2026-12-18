@@ -18,7 +18,7 @@ const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'aws/ops
 const bars = (sym) => { const b = pack.bars[sym]; return b.t.map((t, i) => ({ time: t * 86400, open: b.o[i], high: b.h[i], low: b.l[i], close: b.c[i], volume: b.v ? b.v[i] : null })); };
 
 test('six ids, names and version', () => {
-  assert.equal(SIX.version, '1.0.0');
+  assert.equal(SIX.version, '1.0.1');
   assert.deepEqual(SIX.ids, ['xrun', 'xvol', 'xchop', 'xspr', 'xpve', 'xtrend']);
   assert.equal(SIX.names.xpve, 'Price vs effort');
 });
@@ -147,4 +147,16 @@ test('the ledger takes this layer off first', () => {
     assert.equal(sha(read(f)), L[f].after, f);
     assert.equal(sha(ledger.peelSixInd(read(f), f)), L[f].before, f);
   }
+});
+
+test('phones get a one-line read; a bar with almost no volume yet reads the last full bar; CORE SIX is lifted to the top of the menu', () => {
+  assert.equal(SIX.shortRead('-1.9 ATR · -3.4% vs 50-bar base · 15th pct · EXTENDED DOWN'), '-1.9 ATR · EXTENDED DOWN');
+  assert.equal(SIX.shortRead('needs 50 bars'), 'needs 50 bars');
+  const d = bars('SPY').slice(-400).map((b) => ({ ...b }));
+  d[d.length - 1].volume = 1; // forming bar, almost nothing traded yet
+  const f = fakeChart(), ve = { textContent: '' };
+  SIX.draw({ c: f.c, d, o: { id: 'xpve' }, head: { querySelector: () => ve }, out: [] });
+  assert.ok(/last full bar/.test(ve.textContent) && !/effort 0\.0x/.test(ve.textContent), ve.textContent);
+  const src = read('jh-chart-six.js');
+  assert.ok(src.includes('function lift(menu)') && src.includes('new MutationObserver') && src.includes('[data-jh-findbar]'));
 });

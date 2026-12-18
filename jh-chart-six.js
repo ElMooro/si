@@ -26,7 +26,7 @@
    Each pane's hover text gives that state's record on the symbol on screen: what followed over the next 21 bars. */
 (function(){
   "use strict";
-  var VERSION="1.0.0";
+  var VERSION="1.0.1";
   var IDS=["xrun","xvol","xchop","xspr","xpve","xtrend"];
   var NAMES={xrun:"Run",xvol:"Volatility",xchop:"Choppiness",xspr:"Spread",xpve:"Price vs effort",xtrend:"Trend"};
   var FWD=21;
@@ -233,7 +233,17 @@
   function line(ctx,data,color,opts){ opts=opts||{}; var s=ctx.c.addLineSeries({color:color,lineWidth:opts.w||1,lineStyle:opts.dash||0,lastValueVisible:opts.last!==false,priceLineVisible:false,title:opts.title||"",crosshairMarkerVisible:opts.cross!==false,crosshairMarkerRadius:3}); s.setData(data); ctx.out.push(s); return s; }
   function hist(ctx,data,color,title){ var s=ctx.c.addHistogramSeries({color:color||GREY,priceLineVisible:false,lastValueVisible:true,title:title||""}); s.setData(data); ctx.out.push(s); return s; }
   function flat(ctx,v,color,title){ return line(ctx,ctx.d.map(function(b){ return {time:b.time,value:v}; }),color,{dash:2,title:title||"",last:false,cross:false}); }
-  function readout(ctx,text,tip){ var ve=ctx.head&&ctx.head.querySelector&&ctx.head.querySelector(".osc-v"); if(ve){ ve.textContent=text; if(tip) ve.title=tip; } if(ctx.head&&tip) ctx.head.title=tip; }
+  /* phones: first and last part of the read only, kept on one line (full read on hover / long press) */
+  function shortRead(text){ var p=String(text).split(" · "); return p.length>2?p[0]+" · "+p[p.length-1]:String(text); }
+  function narrow(){ return typeof window!=="undefined"&&window.innerWidth>0&&window.innerWidth<760; }
+  function readout(ctx,text,tip){
+    var ve=ctx.head&&ctx.head.querySelector&&ctx.head.querySelector(".osc-v");
+    if(ve){
+      ve.textContent=narrow()?shortRead(text):text; ve.title=tip?text+"\n\n"+tip:text;
+      if(ve.style){ ve.style.whiteSpace="nowrap"; ve.style.overflow="hidden"; ve.style.textOverflow="ellipsis"; ve.style.minWidth="0"; }
+    }
+    if(ctx.head&&tip) ctx.head.title=tip;
+  }
   function last(a){ for(var i=a.length-1;i>=0;i--) if(a[i]!=null) return i; return -1; }
   function marks(s,list){ if(s&&s.setMarkers&&list.length){ list.sort(function(a,b){ return tsec(a.time)-tsec(b.time); }); try{ s.setMarkers(list.slice(-80)); }catch(e){} } }
 
@@ -308,9 +318,11 @@
     for(var k=0;k<d.length;k++){ var f=r.flag[k]; if(!f) continue; lastF=k; if(k>=d.length-250) mk.push({time:d[k].time,position:f.kind==="absorbing"?"belowBar":"aboveBar",color:f.kind==="absorbing"?"#26c6da":f.kind==="churning"?"#ff6d00":AMBER,shape:f.kind==="absorbing"?"arrowUp":f.kind==="churning"?"arrowDown":"circle",text:f.kind==="absorbing"?"absorb":f.kind==="churning"?"churn":"effort"}); }
     marks(hs,mk);
     var i=last(r.div); if(i<0){ readout(ctx,"needs 22 bars"); return data; }
+    /* a bar still forming (almost no volume yet) reads like huge result for no effort: read the last full bar instead */
+    var early=i>0&&num(r.effort[i])&&r.effort[i]<0.05&&num(r.div[i-1]); if(early) i=i-1;
     var recA=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="absorbing"; }), recC=fwdRecord(d,function(k){ return r.flag[k]&&r.flag[k].kind==="churning"; });
     var lf=lastF>=0?r.flag[lastF]:null;
-    readout(ctx,"effort "+r.effort[i].toFixed(1)+"x · result "+r.result[i].toFixed(1)+"x"+(r.flag[i]?" · BIG EFFORT, SMALL RESULT ("+r.flag[i].kind+")":"")+(lf&&lastF!==i?" · last flag "+niceDay(d[lastF].time)+" "+lf.kind:""),
+    readout(ctx,"effort "+r.effort[i].toFixed(1)+"x · result "+r.result[i].toFixed(1)+"x"+(r.flag[i]?" · BIG EFFORT, SMALL RESULT ("+r.flag[i].kind+")":"")+(lf&&lastF!==i?" · last flag "+niceDay(d[lastF].time)+" "+lf.kind:"")+(early?" · last full bar":""),
       "Price vs effort (Wyckoff): effort = volume / 20-bar average, result = candle range / 20-bar average. Bars above 0 mean the market worked harder than it moved. Flags mark big effort, small result: volume 1.5x+ with a narrow range or a small body and big wick. Low in the 20-bar range = absorbing (selling soaked up), high = churning (buying met supply).\n"+
       recTxt("Absorbing flags",recA)+"\n"+recTxt("Churning flags",recC));
     return data;
@@ -367,8 +379,26 @@
       var again=document.getElementById("btn-ind"); if(again&&!allOn&&again.click){ /* menu re-renders on next open */ }
       var m=document.getElementById("menu"); if(m&&m.classList) m.classList.remove("on");
     },true);
+    /* keep CORE SIX at the top of the Indicators menu, right under the search box, above any favourites */
+    function lift(menu){
+      var labs=menu.querySelectorAll(".lab"), lab=null;
+      for(var i=0;i<labs.length;i++) if((labs[i].textContent||"").trim()==="CORE SIX"){ lab=labs[i]; break; }
+      if(!lab||lab.parentNode!==menu) return;
+      var part=[lab], n=lab.nextElementSibling;
+      while(n){ part.push(n); if(n.hasAttribute&&n.hasAttribute("data-six-all")) break; if(n.classList&&n.classList.contains("lab")){ part.pop(); break; } n=n.nextElementSibling; }
+      var bar=menu.querySelector("[data-jh-findbar]"), at=bar&&bar.parentNode===menu?bar.nextSibling:menu.firstChild;
+      if(at===lab) return;
+      for(var k=0;k<part.length;k++) menu.insertBefore(part[k],at);
+    }
+    function watch(){
+      var menu=document.getElementById("menu"); if(!menu||menu.getAttribute("data-six-watch")||typeof MutationObserver==="undefined") return !!menu;
+      menu.setAttribute("data-six-watch","1");
+      new MutationObserver(function(){ try{ lift(menu); }catch(e){} }).observe(menu,{childList:true});
+      return true;
+    }
+    if(!watch()){ var tries=0, t=setInterval(function(){ if(watch()||++tries>120) clearInterval(t); },500); }
   }
-  var api={version:VERSION, ids:IDS, names:NAMES, calc:calc, run:run, vol:vol, chop:chop, spread:spread, pve:pve, trend:trend, adx:adx, atr:atr, barsPerYear:barsPerYear, expandingPct:expandingPct, fwdRecord:fwdRecord, draw:draw, summary:summary};
+  var api={version:VERSION, ids:IDS, names:NAMES, shortRead:shortRead, calc:calc, run:run, vol:vol, chop:chop, spread:spread, pve:pve, trend:trend, adx:adx, atr:atr, barsPerYear:barsPerYear, expandingPct:expandingPct, fwdRecord:fwdRecord, draw:draw, summary:summary};
   if(typeof window!=="undefined"){ window.JHSix=api; bindMenu(); }
   if(typeof module!=="undefined" && module.exports) module.exports=api;
 })();
