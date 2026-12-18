@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.4.2"
+VERSION = "1.5.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/bond-warroom.json"
 TV_KEY = "data/warm/bond-warroom/tv-bank.json.gz"
@@ -196,7 +196,11 @@ def tv_scan(cache):
 EXTRA_CC = ["DE", "GB", "JP", "FR", "IT", "ES", "CA", "AU", "CN", "IN", "KR", "BR", "MX", "CH", "NL", "PT", "GR", "AT", "BE", "IE", "SE", "NO",
             "DK", "NZ", "ZA", "TR", "ID", "SG", "HK", "PL", "CL", "CO", "RU", "TW", "FI", "CZ", "HU", "IL", "TH", "MY", "PH", "VN", "PE", "NG",
             "EG", "SA"]
-EXTRA_N = (2, 3, 5, 7, 10, 20, 30)
+# v1.5 (2026-12-18, Khalid 14:51 UTC "Make sure to map all the free ones"): the watchlist also holds 1-year and 1/3/6-month
+# bills (TVC:GB01Y, TVC:IT03MY, TVC:HK01MY ...), so those are banked too, as {cc}-1y-tv and {cc}-{n}m-tv.  The scan goes out in
+# requests of 200 tickers.
+EXTRA_N = (1, 2, 3, 5, 7, 10, 20, 30)
+EXTRA_M = (1, 3, 6)
 EXTRA_NAME = {"DE": "Germany", "GB": "UK", "JP": "Japan", "FR": "France", "IT": "Italy", "ES": "Spain", "CA": "Canada", "AU": "Australia", "CN": "China",
               "IN": "India", "KR": "South Korea", "BR": "Brazil", "MX": "Mexico", "CH": "Switzerland", "NL": "Netherlands", "PT": "Portugal", "GR": "Greece",
               "AT": "Austria", "BE": "Belgium", "IE": "Ireland", "SE": "Sweden", "NO": "Norway", "DK": "Denmark", "NZ": "New Zealand", "ZA": "South Africa",
@@ -213,11 +217,24 @@ def extra_keys():
             k = "%s%02dY" % (cc, n)
             if k not in TV_SYMBOLS:
                 out[k] = "TVC:" + k
+        for n in EXTRA_M:
+            k = "%s%02dMY" % (cc, n)
+            if k not in TV_SYMBOLS:
+                out[k] = "TVC:" + k
     return out
 
 
 def extra_slug(key):
+    if key.endswith("MY"):
+        return "%s-%dm-tv" % (key[:2].lower(), int(key[2:4]))
     return "%s-%dy-tv" % (key[:2].lower(), int(key[2:4]))
+
+
+def extra_title(key):
+    cname = EXTRA_NAME.get(key[:2], key[:2])
+    tenor = ("%d-month" % int(key[2:4])) if key.endswith("MY") else ("%dY" % int(key[2:4]))
+    what = "government bill yield" if key.endswith("MY") or int(key[2:4]) < 2 else "government bond yield"
+    return "%s %s %s (daily close, TradingView scanner, banked by the bond war room)" % (cname, tenor, what)
 
 
 def tv_scan_extra(cache):
@@ -225,14 +242,17 @@ def tv_scan_extra(cache):
     bank = dict(cache.get("bank_extra") or {})
     keys = extra_keys()
     inv = {v: k for k, v in keys.items()}
-    body = json.dumps({"symbols": {"tickers": list(keys.values()), "query": {"types": []}}, "columns": ["close", "change", "change_abs"]}).encode()
-    req = urllib.request.Request("https://scanner.tradingview.com/global/scan", data=body,
-                                 headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36",
-                                          "Content-Type": "application/json", "Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        rows = json.loads(r.read()).get("data") or []
+    tickers = list(keys.values())
+    rows = []
+    for i in range(0, len(tickers), 200):
+        body = json.dumps({"symbols": {"tickers": tickers[i:i + 200], "query": {"types": []}}, "columns": ["close", "change", "change_abs"]}).encode()
+        req = urllib.request.Request("https://scanner.tradingview.com/global/scan", data=body,
+                                     headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36",
+                                              "Content-Type": "application/json", "Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            rows.extend(json.loads(r.read()).get("data") or [])
     today = _now().date().isoformat()
-    n = 0
+    done = set()
     for row in rows:
         key = inv.get(row.get("s"))
         d = row.get("d") or []
@@ -246,8 +266,8 @@ def tv_scan_extra(cache):
         if len(b) > 1500:
             for k in sorted(b)[:-1500]:
                 b.pop(k, None)
-        n += 1
-    return bank, n
+        done.add(key)
+    return bank, len(done)
 
 
 def series_from_bank(bank, key):
@@ -1101,9 +1121,7 @@ def lambda_handler(event, ctx):
             continue
         slug_ = extra_slug(key_)
         try:
-            cname = EXTRA_NAME.get(key_[:2], key_[:2])
-            bank_yield(slug_, key_ + "_TV", "%s %dY government bond yield (daily close, TradingView scanner, banked by the bond war room)" % (cname, int(key_[2:4])),
-                       "TradingView scanner", ser_, banked)
+            bank_yield(slug_, key_ + "_TV", extra_title(key_), "TradingView scanner", ser_, banked)
         except Exception as e:  # noqa: BLE001
             notes.append("extra bank %s: %s" % (slug_, str(e)[:60]))
     try:
