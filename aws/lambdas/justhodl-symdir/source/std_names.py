@@ -25,7 +25,7 @@ import os
 import re
 from datetime import date, datetime
 
-VERSION = "std-names.v2"
+VERSION = "std-names.v2.2"
 _PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-names.json")
 _DOC = {"doc": None}
 _IDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-ids.json")
@@ -35,6 +35,7 @@ _FIGI_BUDGET = {"left": 40}               # OpenFIGI calls per warm container (f
 YELLOW = re.compile(r"\s+(INDEX|GOVT|CURNCY|COMDTY|EQUITY|CORP|MTGE|MUNI|PFD)$")
 # id forms that already name a real feed on their own: they keep their own path and use the table only on failure
 _OWN_FORM = re.compile(r"(^\^)|(=F$)|(=X$)|(-USD[TC]?$)|:")
+YOUNG = 60  # fewer daily points than this and a pick borrows older history from another candidate
 FRESH_DAYS = {"equity": 5, "index": 4, "yield": 5, "fx": 4, "future": 4, "crypto": 3, "commodity": 5, "credit": 6, "rate": 400}
 
 
@@ -285,7 +286,7 @@ def serve(sid, ent, fetch, today=None, max_tries=5):
     """Try the entry's candidates (never sid itself) through fetch(id) -> series dict; keep the first fresh one,
     else the newest.  Returns (out, tried) with out None when none had data."""
     name, kind, ids = ent
-    best, best_last, tried = None, "", []
+    best, best_last, tried, got = None, "", [], []
     for cid in ids:
         if cid.upper() == str(sid).upper():
             continue
@@ -302,18 +303,57 @@ def serve(sid, ent, fetch, today=None, max_tries=5):
             continue
         last = str(obs[-1][0])
         tried.append({"id": cid, "last": last})
+        got.append((cid, out))
         if best is None or last > best_last:
             best, best_last = out, last
         if fresh(kind, last, today):
             break
     if best is None:
         return None, tried
+    if len(best.get("obs") or []) < YOUNG:
+        # a young bank won the pick: read the remaining candidates for older history only
+        seen = {t["id"] for t in tried}
+        for cid in ids:
+            if cid in seen or cid.upper() == str(sid).upper() or len(tried) >= max_tries + 2:
+                continue
+            try:
+                o = fetch(cid)
+            except Exception as e:  # noqa: BLE001
+                tried.append({"id": cid, "error": str(e)[:120], "for": "history"})
+                continue
+            if (o or {}).get("obs"):
+                tried.append({"id": cid, "last": str(o["obs"][-1][0]), "for": "history"})
+                got.append((cid, o))
     out = dict(best)
     via = out.get("id") or ""
     for t in tried:
-        if t.get("last") == best_last:
+        if t.get("last") == best_last and not t.get("for"):
             via = t["id"]
             break
-    out.update(id=sid, requested=sid, name=name, std_name=name, std_kind=kind, via=via, std_version=VERSION,
-               source="%s (%s → %s)" % (out.get("source"), sid, via))
+    src = "%s (%s → %s)" % (out.get("source"), sid, via)
+    early = splice_history(out, got)
+    if early:
+        src += " + earlier history from %s" % early
+    out.update(id=sid, requested=sid, name=name, std_name=name, std_kind=kind, via=via, std_version=VERSION, source=src)
     return out, tried
+
+
+def splice_history(out, got, young=None):
+    """A young bank (the scanner's daily closes start Dec 2026) gets the longest other candidate's history before its
+    first day, so a chart is not two points.  Changes out in place; returns the id the history came from."""
+    young = young or YOUNG
+    obs = out.get("obs") or []
+    if not obs or len(obs) >= young:
+        return None
+    first = str(obs[0][0])
+    pick, pick_n = None, 0
+    for cid, o in got:
+        older = [r for r in (o.get("obs") or []) if str(r[0]) < first]
+        if len(older) > max(pick_n, len(obs)):
+            pick, pick_n = (cid, older), len(older)
+    if not pick:
+        return None
+    out["obs"] = pick[1] + list(obs)
+    out["n"] = len(out["obs"])
+    out["first"] = out["obs"][0][0]
+    return pick[0]

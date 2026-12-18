@@ -16,9 +16,17 @@ from test_universal_provider_search import load_lambda, SYMDIR, FakeS3
 ROOT = Path(__file__).resolve().parents[4]
 
 
-def _series(sid, last, n=3):
-    return {"id": sid, "n": n, "obs": [["2026-12-%02d" % d, 1.0 + d] for d in range(1, 1 + n - 1)] + [[last, 4.99]],
-            "source": "src " + sid, "name": "raw " + sid}
+def _series(sid, last, n=90, start=None):
+    """n daily points ending on last (or starting on start)."""
+    from datetime import timedelta
+    if start:
+        d0 = date.fromisoformat(start)
+        days = [d0 + timedelta(days=i) for i in range(n)]
+    else:
+        d1 = date.fromisoformat(last)
+        days = [d1 - timedelta(days=n - 1 - i) for i in range(n)]
+    return {"id": sid, "n": n, "obs": [[d.isoformat(), 1.0 + i] for i, d in enumerate(days)],
+            "first": days[0].isoformat(), "last": days[-1].isoformat(), "source": "src " + sid, "name": "raw " + sid}
 
 
 class Table(unittest.TestCase):
@@ -95,6 +103,33 @@ class Table(unittest.TestCase):
         self.assertEqual([t["id"] for t in tried], ["CL=F", "fred:DCOILWTICO"])
         out, tried = std_names.serve("X", ent, Mock(side_effect=ValueError("down")))
         self.assertIsNone(out)
+
+    def test_young_bank_borrows_older_history(self):
+        # the scanner bank starts Dec 16 (3 points) and is fresh; the TVC copy goes back to 1990 but stops Nov 1
+        ent = ("Norway 10-year government bond yield", "yield",
+               ["official-yields:no-10y-tv", "TVC:NO10Y", "fred:IRLTLT01NOM156N"])
+        data = {"official-yields:no-10y-tv": _series("s", "2026-12-18", n=3),
+                "TVC:NO10Y": _series("t", "2026-11-01", n=400),
+                "fred:IRLTLT01NOM156N": _series("f", "2026-11-01", n=50)}
+        calls = []
+
+        def fetch(c):
+            calls.append(c)
+            return data[c]
+        out, tried = std_names.serve("NO10Y", ent, fetch, today=date(2026, 12, 18))
+        self.assertEqual(out["via"], "official-yields:no-10y-tv")
+        self.assertEqual(out["last"], "2026-12-18")
+        self.assertEqual(out["n"], 403)
+        self.assertEqual(out["first"], out["obs"][0][0])
+        self.assertEqual(out["obs"][-3][0], "2026-12-16")
+        self.assertIn("earlier history from TVC:NO10Y", out["source"])
+        self.assertEqual(calls, list(data))
+        # an old enough pick reads nothing more
+        data["official-yields:no-10y-tv"] = _series("s", "2026-12-18", n=200)
+        calls.clear()
+        out, _ = std_names.serve("NO10Y", ent, fetch, today=date(2026, 12, 18))
+        self.assertEqual(calls, ["official-yields:no-10y-tv"])
+        self.assertNotIn("earlier history", out["source"])
 
     def test_generated_files_match_generator(self):
         gen = ROOT / "scripts/build_std_names.py"
@@ -202,6 +237,40 @@ class Lambda(unittest.TestCase):
         self.assertEqual(out["id"], "US10Y")
         self.assertEqual(out["std_name"], "US 10-year Treasury yield")
         self.assertEqual(out["via"], "ustpar:10Y")
+
+    def test_own_id_is_read_from_its_source_not_the_table(self):
+        # SZCOMP -> 399001.SZ, and 399001.SZ is itself a standard key: the inner read must chart the listing
+        m = self.m
+        m._bare_resolve = Mock(return_value=None)
+        m._doc_lookup = Mock(return_value=None)
+        m.r_equity = Mock(side_effect=lambda sid, rest, d: dict(_series(sid, date.today().isoformat()), id=sid))
+        out = m.fetch_series("SZCOMP")
+        self.assertEqual(out["id"], "SZCOMP")
+        self.assertEqual(out["via"], "399001.SZ")
+        m.r_equity.assert_called_once()
+        self.assertEqual(m.r_equity.call_args[0][0], "399001.SZ")
+
+    def test_stale_cached_pick_is_read_again(self):
+        m = self.m
+        old = dict(_series("US10Y", "2026-11-01"), std_version="x")
+        m._cache_get = Mock(return_value=(old, 2 * 3600))
+        m._bare_resolve = Mock(return_value=None)
+        m._doc_lookup = Mock(return_value=None)
+        real = m.fetch_series
+        fresh_calls = []
+
+        def fake(sid, nocache=False, _depth=0):
+            if _depth == 1:
+                fresh_calls.append((sid, nocache))
+                return _series(sid, date.today().isoformat())
+            return real(sid, nocache=nocache, _depth=_depth)
+        m.fetch_series = fake
+        out = m._fetch_series("US10Y")
+        self.assertFalse(out["cached"])
+        self.assertEqual(out["last"], date.today().isoformat())
+        # a fresh cached copy is kept
+        m._cache_get = Mock(return_value=(dict(_series("US10Y", date.today().isoformat()), std_version="x"), 2 * 3600))
+        self.assertTrue(m._fetch_series("US10Y")["cached"])
 
     def test_search_puts_standard_name_first(self):
         base = {"q": "us10y", "rows": [{"id": "ICEEUR:USP1!-TVC:US10Y", "symbol": "ICEEUR:USP1!-TVC:US10Y"},

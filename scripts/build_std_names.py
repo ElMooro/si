@@ -364,7 +364,22 @@ for cc, (cname, alts) in COUNTRY.items():
             keys += ["GILT"]
         add("%s %d-year government bond yield" % (cname, n), "yield", ids, keys)
 for name, ids, keys in [
-    ("Italy minus Germany 10Y spread (BTP-Bund)", ["TVC:IT10Y-TVC:DE10Y"], ["BTPBUND", "BTP-BUND", "BTP BUND", "ITALY SPREAD", "SPREAD BTP BUND", "IT10Y-DE10Y"]),
+    ("Italy minus Germany 10Y spread (BTP-Bund)", ["official-yields:spread-btp-bund"], ["BTPBUND", "BTP-BUND", "BTP BUND", "ITALY SPREAD", "SPREAD BTP BUND", "IT10Y-DE10Y", "BTP BUND SPREAD"]),
+    # bond war room 1.4.2 banks its spread board (percentage points)
+    ("France minus Germany 10Y spread (OAT-Bund)", ["official-yields:spread-oat-bund"], ["OATBUND", "OAT-BUND", "OAT BUND", "FRANCE SPREAD", "FR10Y-DE10Y"]),
+    ("Spain minus Germany 10Y spread (Bono-Bund)", ["official-yields:spread-bono-bund"], ["BONOBUND", "BONO-BUND", "SPAIN SPREAD", "ES10Y-DE10Y"]),
+    ("Greece minus Germany 10Y spread", ["official-yields:spread-gr-bund"], ["GRBUND", "GR-BUND", "GREECE SPREAD", "GR10Y-DE10Y"]),
+    ("Portugal minus Germany 10Y spread", ["official-yields:spread-pt-bund"], ["PTBUND", "PT-BUND", "PORTUGAL SPREAD", "PT10Y-DE10Y"]),
+    ("Italy minus Spain 10Y spread", ["official-yields:spread-it-es"], ["ITES", "IT-ES", "IT10Y-ES10Y", "BTP BONO"]),
+    ("UK minus Germany 10Y spread (Gilt-Bund)", ["official-yields:spread-gilt-bund"], ["GILTBUND", "GILT-BUND", "GB10Y-DE10Y", "UK10Y-DE10Y"]),
+    ("US minus Germany 10Y spread", ["official-yields:spread-us-bund"], ["USBUND", "US-BUND", "UST BUND", "US10Y-DE10Y"]),
+    ("US minus Japan 10Y spread", ["official-yields:spread-us-jgb"], ["USJGB", "US-JGB", "UST JGB", "US10Y-JP10Y"]),
+    ("Germany 2s10s curve", ["official-yields:spread-de2s10s"], ["DE2S10S", "BUND 2S10S", "GERMANY CURVE", "DE10Y-DE02Y"]),
+    ("Italy 2s10s curve", ["official-yields:spread-it2s10s"], ["IT2S10S", "BTP 2S10S", "IT10Y-IT02Y"]),
+    ("Japan 2s30s curve", ["official-yields:spread-jp2s30s"], ["JP2S30S", "JGB 2S30S", "JAPAN CURVE", "JP30Y-JP02Y"]),
+    ("UK 5s20s curve", ["official-yields:spread-gb5s20s"], ["GB5S20S", "UK5S20S", "GILT 5S20S", "UK CURVE", "GB20Y-GB05Y"]),
+    ("Canada 2s10s curve", ["official-yields:spread-ca2s10s"], ["CA2S10S", "CANADA CURVE", "CA10Y-CA02Y"]),
+    ("Australia 2s10s curve", ["official-yields:spread-au2s10s"], ["AU2S10S", "AUSTRALIA CURVE", "AU10Y-AU02Y"]),
     ("Euro area AAA 10-year yield (ECB)", ["official-yields:ea-aaa-10y-ecb"], ["EA10Y", "EURO AREA 10Y", "EUROZONE 10Y", "EU10Y", "EA AAA 10Y"]),
     ("Euro area all-issuers 10-year yield (ECB)", ["official-yields:ea-all-10y-ecb"], ["EA ALL 10Y", "EURO AREA ALL 10Y"]),
 ]:

@@ -38,7 +38,7 @@ def main():
     from ops_report import report
     doc = json.loads((ROOT / "aws/lambdas/justhodl-symdir/source/std-names.json").read_text())
     with report("ops_10304_std_names_every_series") as r:
-        bad, stale, ok = [], [], 0
+        bad, stale, ok, spliced, short = [], [], 0, [], []
         kinds = Counter()
         t0, done = time.time(), 0
         for i, e in enumerate(doc["entries"]):
@@ -64,8 +64,14 @@ def main():
                 kinds["stale:" + kind] += 1
             else:
                 ok += 1
+            if "earlier history" in str(d.get("source") or ""):
+                spliced.append(cid)
+            elif len(obs) < 60 and kind != "rate":
+                short.append("%s (%d)" % (cid, len(obs)))
         r.kv(names=len(doc["entries"]), read=done, ok=ok, errors=len(bad), stale=len(stale))
         r.log("by kind: " + json.dumps(dict(sorted(kinds.items()))))
+        r.log("history borrowed from an older source (%d): %s" % (len(spliced), ", ".join(spliced[:120])))
+        r.log("fewer than 60 points (%d): %s" % (len(short), ", ".join(short[:120])))
         r.log("## errors")
         for b in bad:
             r.log("ERR %s | %s | %s | %s | %s | ids %s" % b)

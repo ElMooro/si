@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.4.1"
+VERSION = "1.4.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/bond-warroom.json"
 TV_KEY = "data/warm/bond-warroom/tv-bank.json.gz"
@@ -1057,6 +1057,12 @@ def lambda_handler(event, ctx):
             mm = metrics(ser, "spread", "bp", "spread_periph" if grp == "europe" and key != "DE2s10s" else "yield_us", label, grp, "spread of " + " / ".join(sorted({(m.get(a) or {}).get("source", "?").split(" +")[0], (m.get(b) or {}).get("source", "?").split(" +")[0]})))
             if mm:
                 m[key] = mm
+            # v1.4.2: bank each spread so search finds BTPBUND, OATBUND, DE2S10S ... (percentage points)
+            try:
+                bank_yield("spread-" + key.lower(), key.upper().replace("-", "_") + "_SPREAD", label + " spread (percentage points, bond war room)",
+                           "bond war room spread", ser, banked)
+            except Exception as e:  # noqa: BLE001
+                print("[warroom] bank spread %s: %s" % (key, str(e)[:80]))
     # SOFR - 3M bill (funding) from FRED
     if fred.get("SOFR") and fred.get("DTB3"):
         ser = spread_series(fred["SOFR"], fred["DTB3"])

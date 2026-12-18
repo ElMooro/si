@@ -3287,7 +3287,7 @@ def _std_fallback(sid, nocache=False):
 
 def fetch_series(sid, nocache=False, _depth=0):
     try:
-        return _fetch_series(sid, nocache=nocache)
+        return _fetch_series(sid, nocache=nocache, std=_depth == 0)   # a standard name's own ids never re-enter the table
     except Exception as e:  # noqa: BLE001
         # reviewed providers fail on an unknown id: no standard-name fallback and no closest-id guess
         reviewed = ("treasury:", "bis:", "bisfx:", "oecd:", "census:", "imf:", "cboeindex:", "defillama:", "regionalfed:", "cftc:", "cot:", "cot2:", "cot3:")
@@ -3316,7 +3316,7 @@ def fetch_series(sid, nocache=False, _depth=0):
         raise err
 
 
-def _fetch_series(sid, nocache=False):
+def _fetch_series(sid, nocache=False, std=True):
     sid = (sid or "").strip()
     if sid.lower().startswith("bis:"):
         sid = bis_reviewed_series.definition(sid)["id"]
@@ -3353,16 +3353,26 @@ def _fetch_series(sid, nocache=False):
             # std-names table; an instrument charts as an equity; otherwise a series id typed without its provider
             # (HQMCB10YRP -> fred:HQMCB10YRP) resolves through the directory's bare index, FRED first
             import std_names
-            ent = std_names.primary(sid)
+            ent = std_names.primary(sid) if std else None
             if ent:
                 key = sid.upper()
                 if not nocache:
                     c, age = _cache_get(key, 3 * 3600)
                     if c and c.get("std_version"):
-                        c["cached"] = True
-                        c["cache_age_s"] = int(age)
-                        return c
+                        cobs = c.get("obs") or []
+                        # an old copy is kept only for an hour: a fresher source may have caught up since
+                        if age < 3600 or (cobs and std_names.fresh(ent[1], cobs[-1][0])):
+                            c["cached"] = True
+                            c["cache_age_s"] = int(age)
+                            return c
                 out, tried = std_names.serve(key, ent, lambda c: fetch_series(c, nocache=nocache, _depth=1))
+                oobs = (out or {}).get("obs") or []
+                if out and not nocache and oobs and not std_names.fresh(ent[1], oobs[-1][0]):
+                    # every source answered old: read them again past their own caches before settling
+                    out2, tried2 = std_names.serve(key, ent, lambda c: fetch_series(c, nocache=True, _depth=1))
+                    o2 = (out2 or {}).get("obs") or []
+                    if o2 and str(o2[-1][0]) > str(oobs[-1][0]):
+                        out, tried = out2, tried2
                 if not out:
                     err = ValueError("%s is the standard name for %s; none of its sources answered (%s)" % (
                         key, ent[0], "; ".join("%s: %s" % (t["id"], t.get("error", "")) for t in tried)[:300]))
