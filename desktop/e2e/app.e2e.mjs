@@ -337,6 +337,18 @@ try {
     await chartJs("(function(){" + six + ".forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
+  // ---- Beta vs leaders (Khalid, 2026-12-18): high-beta stocks running while the S&P 500 goes sideways; a CORE SIX menu row turns the pane on ----
+  {
+    const row = await until(() => chartJs("(function(){if(!window.JHBetaLead||!window.jhToggleIndicator)return '';window.jhToggleIndicator('xbeta',false);var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0&&m.querySelector(\"[data-tog='xbeta']\"))){var b=document.getElementById('btn-ind');if(b)b.click();m=document.getElementById('menu');}var r=m&&m.querySelector(\"[data-tog='xbeta']\");if(!r)return '';var t=r.textContent.trim();r.click();var b2=document.getElementById('btn-ind');if(m.className.indexOf('on')>=0&&b2)b2.click();return t})()"), 120000, 3000);
+    check('Indicators menu lists Beta vs leaders with the core six', /Beta vs leaders/.test(row || ''), row);
+    const read = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('xbeta'))window.jhToggleIndicator('xbeta',true);var v=document.querySelector(\".osc[data-oid='xbeta'] .osc-v\");return v&&/^Beta run /.test(v.textContent)?JSON.stringify({read:v.textContent,tip:(v.title||'').slice(0,300)}):''})()"), 90000, 1000);
+    const bv = read ? JSON.parse(read) : null;
+    check('Beta vs leaders pane draws with a reading and its tested record in the app', !!bv && /Rule set on 1996-2010/.test(bv.tip), bv);
+    await sleep(2500);
+    await windowShot('01j-beta-leaders');
+    await chartJs("(function(){window.jhToggleIndicator('xbeta',false);return 1})()");
+  }
+
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----
   {
     const band = await until(() => chartJs("(function(){var b=document.getElementById('jh-topband'),st=document.getElementById('stage');if(!b||!st||b.style.display==='none')return '';var it=[].slice.call(b.querySelectorAll('.tbrow')[0]?b.querySelectorAll('.tbrow')[0].querySelectorAll('.tbi'):[]);if(it.length<20)return '';var r=b.getBoundingClientRect(),s=st.getBoundingClientRect();var a=b.querySelector('.tbtrack');var an=a&&a.getAnimations?a.getAnimations():[];return JSON.stringify({n:it.length,first:it[0].getAttribute('data-id'),bkx:!!b.querySelector(\"[data-id='bkx']\"),above:r.bottom<=s.top+2,h:Math.round(r.height),moving:an.length>0&&an[0].playState==='running'})})()"), 120000, 1500);
