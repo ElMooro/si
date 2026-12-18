@@ -250,6 +250,8 @@
     {id:"xtrend",n:"Trend",on:0,cat:"Core six",k:"six",c:"#26a69a"},
     /* 2026-12-18 beta vs leaders (jh-chart-betalead.js): high-beta stocks running while the S&P 500 goes sideways; market reading */
     {id:"xbeta",n:"Beta vs leaders",on:0,cat:"Core six",k:"blead",c:"#4fc3f7"},
+    /* 2026-12-18 YoY turn forecast (jh-chart-yoyturn.js): YoY by phase + forecast 3 and 6 months ahead, from the chart's own bars */
+    {id:"xyoy",n:"YoY turn forecast",on:0,cat:"Core six",k:"yoyf",c:"#26a69a"},
     {id:"stdev",n:"Std Deviation 20",on:0,cat:"Volatility",p:20,c:"#ff6d00"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
@@ -4621,6 +4623,11 @@ else if(o.id==="rvol"){
         if(BL&&typeof BL.draw==="function"){ try{ var blPts=BL.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(blPts&&blPts.length) railPts=blPts; }catch(eBl){ if(veBl) veBl.textContent="could not draw"; } }
         else if(veBl) veBl.textContent="loading…";
       }
+      else if(o.k==="yoyf"){ /* 2026-12-18 YoY turn forecast, drawn by jh-chart-yoyturn.js */
+        var YT=(typeof window!=="undefined")&&window.JHYoYTurn, veYt=head.querySelector(".osc-v");
+        if(YT&&typeof YT.draw==="function"){ try{ var ytPts=YT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(ytPts&&ytPts.length) railPts=ytPts; }catch(eYt){ if(veYt) veYt.textContent="could not draw"; } }
+        else if(veYt) veYt.textContent="loading…";
+      }
       else if(o.k==="cq" || /^cq_/.test(o.id)){
         var ck=o.cq || String(o.id||"").replace(/^cq_/,"");
         var pts=cqOscPoints(ck);
@@ -8014,6 +8021,7 @@ else if(o.id==="rvol"){
       row("xpve","Price vs effort")+
       row("xtrend","Trend (up, down, sideways)")+
       row("xbeta","Beta vs leaders (high beta running, leaders sideways)")+
+      row("xyoy","YoY turn forecast (where the year change is heading)")+
       "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+

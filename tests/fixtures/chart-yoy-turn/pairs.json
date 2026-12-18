@@ -1,0 +1,35 @@
+{
+ "$comment": "Khalid, Dec 18 2026 21:46 UTC: YoY-style measures that forecast moves. OSC entry xyoy + pane branch k:\"yoyf\" + menu row under CORE SIX (after xbeta) in the engine; jh-chart-yoyturn.js tag + &yoyf cache key in chart.html. Peeled first inside peelBetaLead.",
+ "jh-chart-engine.js": {
+  "after": "fc127465d6c014ba408fd8c066a30ae46429cca9922895ca12a11e5c39bc4708",
+  "before": "4b7a460ce4033cf0646fc6a3da1db852b8e701f7d12d3ce58375fa358a9d6bde",
+  "pairs": [
+   [
+    "    {id:\"xbeta\",n:\"Beta vs leaders\",on:0,cat:\"Core six\",k:\"blead\",c:\"#4fc3f7\"},\n    /* 2026-12-18 YoY turn forecast (jh-chart-yoyturn.js): YoY by phase + forecast 3 and 6 months ahead, from the chart's own bars */\n    {id:\"xyoy\",n:\"YoY turn forecast\",on:0,cat:\"Core six\",k:\"yoyf\",c:\"#26a69a\"},\n",
+    "    {id:\"xbeta\",n:\"Beta vs leaders\",on:0,cat:\"Core six\",k:\"blead\",c:\"#4fc3f7\"},\n"
+   ],
+   [
+    "      else if(o.k===\"yoyf\"){ /* 2026-12-18 YoY turn forecast, drawn by jh-chart-yoyturn.js */\n        var YT=(typeof window!==\"undefined\")&&window.JHYoYTurn, veYt=head.querySelector(\".osc-v\");\n        if(YT&&typeof YT.draw===\"function\"){ try{ var ytPts=YT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(ytPts&&ytPts.length) railPts=ytPts; }catch(eYt){ if(veYt) veYt.textContent=\"could not draw\"; } }\n        else if(veYt) veYt.textContent=\"loading…\";\n      }\n      else if(o.k===\"cq\" || /^cq_/.test(o.id)){\n        var ck=o.cq",
+    "      else if(o.k===\"cq\" || /^cq_/.test(o.id)){\n        var ck=o.cq"
+   ],
+   [
+    "      row(\"xbeta\",\"Beta vs leaders (high beta running, leaders sideways)\")+\n      row(\"xyoy\",\"YoY turn forecast (where the year change is heading)\")+\n",
+    "      row(\"xbeta\",\"Beta vs leaders (high beta running, leaders sideways)\")+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "06b09a59b45fc26bab6f75b6ecf239f2283b089b4bbd389b975344c5d47b23c3",
+  "before": "a51873313b4094ce30a12719779ea0909e78d4ddb78b40dbbdfaf613b14e2591",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-betalead.js?v=20261218\"></script>\n<script src=\"/jh-chart-yoyturn.js?v=20261218\"></script><!-- YoY turn forecast: year change by phase + where it is heading in 3 and 6 months (2026-12-18) -->",
+    "<script src=\"/jh-chart-betalead.js?v=20261218\"></script>"
+   ],
+   [
+    "&blead=20261218&yoyf=20261218&repo=20261121&",
+    "&blead=20261218&repo=20261121&"
+   ]
+  ]
+ }
+}

@@ -119,13 +119,13 @@ test('engine lists xbeta under CORE SIX with its own pane; chart.html loads the 
   assert.ok(trend > 0 && trend < menu && menu < all, 'row sits inside the CORE SIX block so it is lifted with it');
   const tag = html.indexOf('<script src="/jh-chart-betalead.js?v=20261218">'), engTag = html.indexOf('<script src="/jh-chart-engine.js?');
   assert.ok(tag > 0 && tag < engTag);
-  assert.match(html, /&wick=20261112&blead=20261218&repo=20261121&/);   // &ldr stays last for older gates
+  assert.match(html, /&wick=20261112&blead=20261218&(?:yoyf=20261218&)?repo=20261121&/);   // &ldr stays last for older gates; Dec 18 &yoyf may follow
 });
 
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-beta-lead/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelYoYTurn(read(f), f)), L[f].after, f);   // Dec 18 YoY turn forecast layer sits on top (tests/chart-yoyturn.test.js)
     assert.equal(sha(ledger.peelBetaLead(read(f), f)), L[f].before, f);
   }
 });

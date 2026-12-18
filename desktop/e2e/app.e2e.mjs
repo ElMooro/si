@@ -349,6 +349,18 @@ try {
     await chartJs("(function(){window.jhToggleIndicator('xbeta',false);return 1})()");
   }
 
+  // ---- YoY turn forecast (Khalid, 2026-12-18): year change by phase + where it is heading in 3 and 6 months; a CORE SIX menu row turns it on ----
+  {
+    const row = await until(() => chartJs("(function(){if(!window.JHYoYTurn||!window.jhToggleIndicator)return '';window.jhToggleIndicator('xyoy',false);var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0&&m.querySelector(\"[data-tog='xyoy']\"))){var b=document.getElementById('btn-ind');if(b)b.click();m=document.getElementById('menu');}var r=m&&m.querySelector(\"[data-tog='xyoy']\");if(!r)return '';var t=r.textContent.trim();r.click();var b2=document.getElementById('btn-ind');if(m.className.indexOf('on')>=0&&b2)b2.click();return t})()"), 120000, 3000);
+    check('Indicators menu lists YoY turn forecast with the core six', /YoY turn forecast/.test(row || ''), row);
+    const read = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('xyoy'))window.jhToggleIndicator('xyoy',true);var v=document.querySelector(\".osc[data-oid='xyoy'] .osc-v\");return v&&/^YoY [+\u2212]/.test(v.textContent)?JSON.stringify({read:v.textContent,rec:/Rule set on 1996-2010: called the YoY/.test(v.title||''),ahead:/3M/.test(v.textContent)}):''})()"), 90000, 1000);
+    const yv = read ? JSON.parse(read) : null;
+    check('YoY turn forecast pane draws with its forecast and tested record in the app', !!yv && yv.rec === true && yv.ahead === true, yv);
+    await sleep(2500);
+    await windowShot('01k-yoy-turn');
+    await chartJs("(function(){window.jhToggleIndicator('xyoy',false);return 1})()");
+  }
+
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----
   {
     const band = await until(() => chartJs("(function(){var b=document.getElementById('jh-topband'),st=document.getElementById('stage');if(!b||!st||b.style.display==='none')return '';var it=[].slice.call(b.querySelectorAll('.tbrow')[0]?b.querySelectorAll('.tbrow')[0].querySelectorAll('.tbi'):[]);if(it.length<20)return '';var r=b.getBoundingClientRect(),s=st.getBoundingClientRect();var a=b.querySelector('.tbtrack');var an=a&&a.getAnimations?a.getAnimations():[];return JSON.stringify({n:it.length,first:it[0].getAttribute('data-id'),bkx:!!b.querySelector(\"[data-id='bkx']\"),above:r.bottom<=s.top+2,h:Math.round(r.height),moving:an.length>0&&an[0].playState==='running'})})()"), 120000, 1500);
