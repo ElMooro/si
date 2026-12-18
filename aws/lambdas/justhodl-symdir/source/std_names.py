@@ -281,7 +281,7 @@ def fresh(kind, last_date, today=None):
     return ((today or date.today()) - d).days <= FRESH_DAYS.get(kind, 5)
 
 
-def serve(sid, ent, fetch, today=None, max_tries=3):
+def serve(sid, ent, fetch, today=None, max_tries=5):
     """Try the entry's candidates (never sid itself) through fetch(id) -> series dict; keep the first fresh one,
     else the newest.  Returns (out, tried) with out None when none had data."""
     name, kind, ids = ent

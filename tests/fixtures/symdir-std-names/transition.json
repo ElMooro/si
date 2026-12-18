@@ -3,7 +3,7 @@
  "changes": {
   "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
    "before_sha256": "ed46ea1ec575d8012d453520e7f9032eaa8d9237884fe2764995a8e29d09cddd",
-   "after_sha256": "0f8ae8c959fff55e278cf4ec029ff15943ca62b27491e2ee12bea97089c53332",
+   "after_sha256": "2c6c2b1bfc2fa55b67c3d9c2650f5544f5ce2cccb69a092ffcf40e16b1008b8e",
    "replacements": [
     {
      "before": "import eia_series\nimport provider_series\nfrom directory_resident import load as resident_load, evidence as resident_evidence\nimport csv\n",
@@ -12,6 +12,14 @@
     {
      "before": "from directory_publication import publish as publish_directory\n\nVERSION = \"1.10.1\"   # 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)\nBUCKET = os.environ.get(\"S3_BUCKET\", \"justhodl-dashboard-live\")\nPOLYGON_KEY = os.environ.get(\"POLYGON_KEY\", \"\")\n",
      "after": "from directory_publication import publish as publish_directory\n\nVERSION = \"1.10.2\"   # 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)\nBUCKET = os.environ.get(\"S3_BUCKET\", \"justhodl-dashboard-live\")\nPOLYGON_KEY = os.environ.get(\"POLYGON_KEY\", \"\")\n"
+    },
+    {
+     "before": "\n\ndef r_equity(sid, ticker, d):\n    \"\"\"Bare US ticker -> warehouse bars: us-equities-daily if present, else the TradingView universe\n",
+     "after": "\n\n_DIRECT_FORM = re.compile(r\"(=F$|=X$|-USD[TC]?$|^\\^|\\.[A-Z]{2,3}$)\")\n\n\ndef r_equity(sid, ticker, d):\n    \"\"\"Bare US ticker -> warehouse bars: us-equities-daily if present, else the TradingView universe\n"
+    },
+    {
+     "before": "                doc, bank = candidate, exchange + \":\" + core\n                break\n    if not (doc and doc.get(\"bars\")):\n        cached, _ = _cache_get(sid, float(\"inf\"))\n",
+     "after": "                doc, bank = candidate, exchange + \":\" + core\n                break\n    dsym = core if _DIRECT_FORM.search(core) else ysym          # FTSEMIB.MI keeps its dot; ^RUI, CL=F, ADA-USD as typed\n    special = bank[:2] in (\"I:\", \"C:\", \"X:\") or bool(_DIRECT_FORM.search(core))\n    if special:\n        last = None\n        try:\n            last = datetime.fromtimestamp(int(doc[\"bars\"][-1][0]), tz=timezone.utc).strftime(\"%Y-%m-%d\") if doc and doc.get(\"bars\") else None\n        except Exception:  # noqa: BLE001\n            last = None\n        if last is None or _bank_stale({\"last_date\": last}):\n            try:                               # the same instrument from FMP or the proxy's Yahoo feed when the bank is missing or old\n                import free_lanes\n                fl = free_lanes.direct_lane(s3, BUCKET, dsym)\n            except Exception:  # noqa: BLE001\n                fl = None\n            rows = (fl or {}).get(\"ohlc\") or []\n            if rows and (last is None or str(rows[-1][0])[:10] > last):\n                out = _fmp_result(sid, t, (d[D_TITLE] if d else t), fl)\n                out[\"provider\"], out[\"provider_name\"] = \"equity\", PROV_NAME.get(\"equity\", \"equity\")\n                out[\"bank_last\"] = last\n                return out\n    if not (doc and doc.get(\"bars\")):\n        cached, _ = _cache_get(sid, float(\"inf\"))\n"
     },
     {
      "before": "\n\ndef fetch_series(sid, nocache=False, _depth=0):\n    try:\n        return _fetch_series(sid, nocache=nocache)\n    except Exception as e:  # noqa: BLE001\n        if _depth > 0 or not sid or \":\" not in sid or sid.lower().startswith((\"treasury:\", \"bis:\", \"bisfx:\", \"oecd:\", \"census:\", \"imf:\", \"cboeindex:\", \"defillama:\", \"regionalfed:\", \"cftc:\", \"cot:\", \"cot2:\", \"cot3:\")):\n            raise\n        cands = closest_ids(sid)\n",

@@ -59,7 +59,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.6"
+VERSION = "free-lanes.v1.7"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -817,6 +817,47 @@ def alias_lane(s3, bucket, tv_id):
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
+    return out
+
+
+_DIRECT_FMP = re.compile(r"^(\^[A-Z0-9.]{2,12}|[0-9A-Z]{3,10}\.(MI|IS|JO|SZ|SS|AX|TO|PA|AS|MC|L|DE|HK|T|KS|NS|BO|SA|MX|SW))$")
+
+
+def direct_lane(s3, bucket, ysym):
+    """Yahoo-style id (^RUI, CL=F, EURUSD=X, BTC-USD, FTSEMIB.MI) straight from FMP or the data proxy's Yahoo feed,
+    banked like an alias.  Used when the TradingView bar fetcher is busy or has no bank, so an index or a future
+    still answers with the SAME instrument: FMP first for index codes and listed suffixes, Yahoo for the rest."""
+    y = (ysym or "").strip().upper()
+    if not _YAHOO_SYM.match(y):
+        return None
+    key = ROOT + "direct/" + re.sub(r"[^A-Za-z0-9_.\-!=^]", "__", y) + ".json.gz"
+    bank, mod = _get(s3, bucket, key)
+    if bank and mod and (datetime.now(timezone.utc) - mod).total_seconds() < FRESH_S and len(bank.get("ohlc") or []) >= 8:
+        rows, kind = bank["ohlc"], bank.get("kind") or "yahoo"
+    else:
+        order = ["fmp", "yahoo"] if _DIRECT_FMP.match(y) else ["yahoo"]
+        rows, kind = [], None
+        for k in order:
+            try:
+                rows = _alias_fetch({"kind": k, "symbol": y}, s3, bucket)
+            except Exception:  # noqa: BLE001
+                rows = []
+            if len(rows) >= 8:
+                kind = k
+                break
+        if kind:
+            try:
+                _put(s3, bucket, key, {"symbol": y, "kind": kind, "ohlc": rows, "lane": VERSION})
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            rows = (bank or {}).get("ohlc") or []
+            kind = (bank or {}).get("kind") or "yahoo"
+    if len(rows) < 8:
+        return None
+    label = "FMP daily history (%s)" % y if kind == "fmp" else "Yahoo daily history (%s) through JustHodl's data proxy (free)" % y
+    out = _doc(rows, label, "FMP" if kind == "fmp" else "Yahoo", y, "same instrument under the source's own code")
+    out["name"] = y
     return out
 
 

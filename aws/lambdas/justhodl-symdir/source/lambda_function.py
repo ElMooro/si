@@ -3001,6 +3001,9 @@ def _bank_stale(doc, max_days=2):
     return last < d
 
 
+_DIRECT_FORM = re.compile(r"(=F$|=X$|-USD[TC]?$|^\^|\.[A-Z]{2,3}$)")
+
+
 def r_equity(sid, ticker, d):
     """Bare US ticker -> warehouse bars: us-equities-daily if present, else the TradingView universe
     (banked on demand under the ticker's primary exchange; NASDAQ/NYSE/AMEX/CBOE/OTC tried in turn)."""
@@ -3037,6 +3040,26 @@ def r_equity(sid, ticker, d):
             if candidate and candidate.get("bars"):
                 doc, bank = candidate, exchange + ":" + core
                 break
+    dsym = core if _DIRECT_FORM.search(core) else ysym          # FTSEMIB.MI keeps its dot; ^RUI, CL=F, ADA-USD as typed
+    special = bank[:2] in ("I:", "C:", "X:") or bool(_DIRECT_FORM.search(core))
+    if special:
+        last = None
+        try:
+            last = datetime.fromtimestamp(int(doc["bars"][-1][0]), tz=timezone.utc).strftime("%Y-%m-%d") if doc and doc.get("bars") else None
+        except Exception:  # noqa: BLE001
+            last = None
+        if last is None or _bank_stale({"last_date": last}):
+            try:                               # the same instrument from FMP or the proxy's Yahoo feed when the bank is missing or old
+                import free_lanes
+                fl = free_lanes.direct_lane(s3, BUCKET, dsym)
+            except Exception:  # noqa: BLE001
+                fl = None
+            rows = (fl or {}).get("ohlc") or []
+            if rows and (last is None or str(rows[-1][0])[:10] > last):
+                out = _fmp_result(sid, t, (d[D_TITLE] if d else t), fl)
+                out["provider"], out["provider_name"] = "equity", PROV_NAME.get("equity", "equity")
+                out["bank_last"] = last
+                return out
     if not (doc and doc.get("bars")):
         cached, _ = _cache_get(sid, float("inf"))
         if cached and cached.get("ohlc"):

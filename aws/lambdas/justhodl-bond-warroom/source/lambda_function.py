@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/bond-warroom.json"
 TV_KEY = "data/warm/bond-warroom/tv-bank.json.gz"
@@ -187,6 +187,67 @@ def tv_scan(cache):
             for k in sorted(b)[:-1500]:
                 b.pop(k, None)
     return live, bank
+
+
+# v1.4 (2026-12-18, Khalid: "Fix and map everything so they can show on my watchlist"): every other sovereign tenor the
+# symbol directory's standard names list (DE05Y, TR02Y, NO10Y ...) is read from the same scanner in one more request and
+# banked as data/warm/official-yields/{cc}-{n}y-tv.  Not shown on bonds.html; the directory serves them as
+# official-yields:{cc}-{n}y-tv.  A tenor the scanner does not carry gets no row and no bank.
+EXTRA_CC = ["DE", "GB", "JP", "FR", "IT", "ES", "CA", "AU", "CN", "IN", "KR", "BR", "MX", "CH", "NL", "PT", "GR", "AT", "BE", "IE", "SE", "NO",
+            "DK", "NZ", "ZA", "TR", "ID", "SG", "HK", "PL", "CL", "CO", "RU", "TW", "FI", "CZ", "HU", "IL", "TH", "MY", "PH", "VN", "PE", "NG",
+            "EG", "SA"]
+EXTRA_N = (2, 3, 5, 7, 10, 20, 30)
+EXTRA_NAME = {"DE": "Germany", "GB": "UK", "JP": "Japan", "FR": "France", "IT": "Italy", "ES": "Spain", "CA": "Canada", "AU": "Australia", "CN": "China",
+              "IN": "India", "KR": "South Korea", "BR": "Brazil", "MX": "Mexico", "CH": "Switzerland", "NL": "Netherlands", "PT": "Portugal", "GR": "Greece",
+              "AT": "Austria", "BE": "Belgium", "IE": "Ireland", "SE": "Sweden", "NO": "Norway", "DK": "Denmark", "NZ": "New Zealand", "ZA": "South Africa",
+              "TR": "Turkey", "ID": "Indonesia", "SG": "Singapore", "HK": "Hong Kong", "PL": "Poland", "CL": "Chile", "CO": "Colombia", "RU": "Russia",
+              "TW": "Taiwan", "FI": "Finland", "CZ": "Czech Republic", "HU": "Hungary", "IL": "Israel", "TH": "Thailand", "MY": "Malaysia",
+              "PH": "Philippines", "VN": "Vietnam", "PE": "Peru", "NG": "Nigeria", "EG": "Egypt", "SA": "Saudi Arabia"}
+
+
+def extra_keys():
+    """{"DE05Y": "TVC:DE05Y", ...}: every country tenor not already scanned for the page."""
+    out = {}
+    for cc in EXTRA_CC:
+        for n in EXTRA_N:
+            k = "%s%02dY" % (cc, n)
+            if k not in TV_SYMBOLS:
+                out[k] = "TVC:" + k
+    return out
+
+
+def extra_slug(key):
+    return "%s-%dy-tv" % (key[:2].lower(), int(key[2:4]))
+
+
+def tv_scan_extra(cache):
+    """Same scanner, close + day change only, for extra_keys(); banks one close per day per tenor (1500 days kept)."""
+    bank = dict(cache.get("bank_extra") or {})
+    keys = extra_keys()
+    inv = {v: k for k, v in keys.items()}
+    body = json.dumps({"symbols": {"tickers": list(keys.values()), "query": {"types": []}}, "columns": ["close", "change", "change_abs"]}).encode()
+    req = urllib.request.Request("https://scanner.tradingview.com/global/scan", data=body,
+                                 headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36",
+                                          "Content-Type": "application/json", "Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        rows = json.loads(r.read()).get("data") or []
+    today = _now().date().isoformat()
+    n = 0
+    for row in rows:
+        key = inv.get(row.get("s"))
+        d = row.get("d") or []
+        if not key or len(d) < 3 or _f(d[0]) is None:
+            continue
+        close, chg_abs = _f(d[0]), _f(d[2])
+        b = bank.setdefault(key, {})
+        b[today] = close
+        if chg_abs is not None and len(b) < 2:
+            b.setdefault((_now().date() - timedelta(days=1)).isoformat(), round(close - chg_abs, 6))
+        if len(b) > 1500:
+            for k in sorted(b)[:-1500]:
+                b.pop(k, None)
+        n += 1
+    return bank, n
 
 
 def series_from_bank(bank, key):
@@ -804,9 +865,18 @@ def lambda_handler(event, ctx):
     tv_live, bank = {}, dict(cache.get("bank") or {})
     try:
         tv_live, bank = tv_scan(cache)
-        _put_json(TV_KEY, {"version": VERSION, "as_of": _iso(), "bank": bank}, gz=True)
     except Exception as e:
         notes.append("tv scanner: %s" % str(e)[:120])
+    bank_extra = dict(cache.get("bank_extra") or {})
+    try:
+        bank_extra, n_extra = tv_scan_extra(cache)
+        freshness["tv_extra_tenors"] = n_extra
+    except Exception as e:
+        notes.append("tv scanner extra tenors: %s" % str(e)[:120])
+    try:
+        _put_json(TV_KEY, {"version": VERSION, "as_of": _iso(), "bank": bank, "bank_extra": bank_extra}, gz=True)
+    except Exception as e:
+        notes.append("tv bank write: %s" % str(e)[:80])
     tv = {}
     for key, (sym, label, group, kind) in TV_SYMBOLS.items():
         ser = mof_series.get(key) or (merge_series(read_bank(TV_SLUG[key] + "-tv"), series_from_bank(bank, key)) if key in TV_SLUG else series_from_bank(bank, key))
@@ -973,6 +1043,17 @@ def lambda_handler(event, ctx):
         ser_ = series_from_bank(bank, key_)
         if ser_ and len(ser_["closes"]) > 1:
             bank_yield(slug_ + "-tv", key_ + "_TV", "%s (daily close, TradingView scanner, banked by the bond war room)" % TV_SYMBOLS[key_][1], "TradingView scanner", ser_, banked)
+    for key_ in sorted(bank_extra):
+        ser_ = series_from_bank(bank_extra, key_)
+        if not ser_ or len(ser_["closes"]) < 2:
+            continue
+        slug_ = extra_slug(key_)
+        try:
+            cname = EXTRA_NAME.get(key_[:2], key_[:2])
+            bank_yield(slug_, key_ + "_TV", "%s %dY government bond yield (daily close, TradingView scanner, banked by the bond war room)" % (cname, int(key_[2:4])),
+                       "TradingView scanner", ser_, banked)
+        except Exception as e:  # noqa: BLE001
+            notes.append("extra bank %s: %s" % (slug_, str(e)[:60]))
     try:
         catalog = sorted(banked)
         _put_json(OY_STATE, {"lane": "official-yields", "banked_at": _iso(), "engines": ["justhodl-repo", "justhodl-bond-warroom"], "count": len(catalog),

@@ -321,15 +321,18 @@ COUNTRY = {"DE": ("Germany", ["GER", "BUND", "GDBR"]), "GB": ("UK", ["UK", "GILT
            "TH": ("Thailand", ["THA"]), "MY": ("Malaysia", ["MYS"]), "PH": ("Philippines", ["PHL"]), "VN": ("Vietnam", ["VNM"]),
            "PE": ("Peru", ["PER"]), "NG": ("Nigeria", ["NGA"]), "EG": ("Egypt", ["EGY"]), "SA": ("Saudi Arabia", ["SAU"])}
 TENORS = [2, 3, 5, 7, 10, 15, 20, 30]
+FRED_10Y = {"DE", "GB", "JP", "FR", "IT", "ES", "CA", "AU", "KR", "MX", "CH", "NL", "PT", "GR", "AT", "BE", "IE", "SE", "NO", "DK", "NZ", "ZA",
+            "PL", "CL", "CO", "FI", "CZ", "HU", "IL"}   # refined after ops 10306 reads FRED
 for cc, (cname, alts) in COUNTRY.items():
     for n in TENORS:
         off = OFFICIAL.get((cc, n))
         tv = "TVC:%s%02dY" % (cc, n)
         if not off and n not in (2, 5, 10, 30):
             continue
-        ids = (["official-yields:" + off] if off else []) + [tv]
-        if n == 10 and cc in ("DE",):
-            ids.append("fred:IRLTLT01DEM156N")
+        scan = "official-yields:%s-%dy-tv" % (cc.lower(), n)   # bond war room scanner bank (1.4.0), daily close
+        ids = (["official-yields:" + off] if off else []) + ([scan] if cc != "DE" or n != 10 else []) + [tv]
+        if n == 10 and cc in FRED_10Y:
+            ids.append("fred:IRLTLT01%sM156N" % cc)           # OECD monthly 10-year yield: last resort, a month behind
         keys = ["%s%02dY" % (cc, n), "%s%dY" % (cc, n), tv, "%s %dY" % (cc, n), "%s %d YEAR" % (cname.upper(), n), "%s%dYEAR" % (cname.upper().replace(" ", ""), n),
                 "%s %dY" % (cname.upper(), n), "%s %d YEAR YIELD" % (cname.upper(), n), "%s %d YEAR BOND" % (cname.upper(), n)]
         if n == 10:
@@ -475,7 +478,7 @@ COINS = [("BTC", "Bitcoin"), ("ETH", "Ether"), ("SOL", "Solana"), ("XRP", "XRP")
          ("TON", "Toncoin"), ("SHIB", "Shiba Inu"), ("XLM", "Stellar"), ("ATOM", "Cosmos"), ("UNI", "Uniswap"), ("NEAR", "Near"), ("APT", "Aptos"),
          ("ARB", "Arbitrum"), ("OP", "Optimism"), ("SUI", "Sui"), ("ETC", "Ethereum Classic"), ("FIL", "Filecoin"), ("ICP", "Internet Computer"),
          ("HBAR", "Hedera"), ("VET", "VeChain"), ("ALGO", "Algorand"), ("AAVE", "Aave"), ("MKR", "Maker"), ("INJ", "Injective"), ("PEPE", "Pepe"),
-         ("POL", "Polygon"), ("MATIC", "Polygon (old ticker)"), ("XMR", "Monero"), ("HYPE", "Hyperliquid"), ("TAO", "Bittensor"), ("RENDER", "Render"),
+         ("POL", "Polygon"), ("XMR", "Monero"), ("HYPE", "Hyperliquid"), ("TAO", "Bittensor"), ("RENDER", "Render"),
          ("WIF", "dogwifhat"), ("BONK", "Bonk"), ("SEI", "Sei"), ("TIA", "Celestia"), ("LDO", "Lido"), ("CRV", "Curve"), ("ENA", "Ethena")]
 for sym, nm in COINS:
     ids = [sym + "-USD", "X:" + sym + "USD", "COINBASE:" + sym + "USD", "BINANCE:" + sym + "USDT"]
@@ -486,6 +489,9 @@ for sym, nm in COINS:
         keys += ["XBTUSD", "XBT", "XBT/USD", "BITCOIN", "BTCUSD SPOT", "KRAKEN:XBTUSD", "XBTUSD CURNCY", "INDEX:BTCUSD"]
     if sym == "ETH":
         keys += ["ETHEREUM", "ETHER"]
+    if sym == "POL":                      # MATIC was renamed POL in 2024; MATIC-USD stopped trading in October 2025
+        keys += ["MATICUSD", "MATIC/USD", "MATIC-USD", "MATIC USD", "MATICUSDT", "MATIC", "MATIC CURNCY", "BINANCE:MATICUSDT", "COINBASE:MATICUSD",
+                 "X:MATICUSD", "POLYGON MATIC"]
     add("%s (%s/USD)" % (nm, sym), "crypto", ids, keys)
 for name, ids, keys in [
     ("Bitcoin dominance (share of crypto market value)", ["CRYPTOCAP:BTC.D"], ["BTC.D", "BTCD", "BTC DOMINANCE", "BITCOIN DOMINANCE", "DOMINANCE"]),
