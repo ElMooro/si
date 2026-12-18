@@ -3004,6 +3004,31 @@ def _bank_stale(doc, max_days=2):
 _DIRECT_FORM = re.compile(r"(=F$|=X$|-USD[TC]?$|^\^|\.[A-Z]{2,3}$)")
 
 
+def _fresher_direct(sid, t, d, bars):
+    """A coin (ADA-USD), FX cross (EURCHF=X), future (PA=F) or Yahoo index (^MERV) whose warehouse copy stopped (a katlin
+    crypto-bars or FX bank that missed its nightly run) is read from the direct lane when that lane has newer bars."""
+    if not _DIRECT_FORM.search(t):
+        return None
+    try:
+        last = datetime.fromtimestamp(int(bars[-1][0]), tz=timezone.utc).strftime("%Y-%m-%d") if bars else None
+    except Exception:  # noqa: BLE001
+        last = None
+    if last and not _bank_stale({"last_date": last}):
+        return None
+    try:
+        import free_lanes
+        fl = free_lanes.direct_lane(s3, BUCKET, t)
+    except Exception:  # noqa: BLE001
+        return None
+    rows = (fl or {}).get("ohlc") or []
+    if not rows or (last and str(rows[-1][0])[:10] <= last):
+        return None
+    out = _fmp_result(sid, t, (d[D_TITLE] if d else t), fl)
+    out["provider"], out["provider_name"] = "equity", PROV_NAME.get("equity", "equity")
+    out["bank_last"] = last
+    return out
+
+
 def r_equity(sid, ticker, d):
     """Bare US ticker -> warehouse bars: us-equities-daily if present, else the TradingView universe
     (banked on demand under the ticker's primary exchange; NASDAQ/NYSE/AMEX/CBOE/OTC tried in turn)."""
@@ -3011,6 +3036,9 @@ def r_equity(sid, ticker, d):
     from warehouse_routing import banked_ohlc
     banked = banked_ohlc(s3, BUCKET, t)
     if not banked["warehouse_empty"]:
+        fresher = _fresher_direct(sid, t, d, banked.get("bars") or [])
+        if fresher:
+            return fresher
         return _bars_result(sid, "equity", banked, (d[D_TITLE] if d else t),
                             "warehouse:"+banked["warehouse_key"], extra={"last_modified":banked["last_modified"]})
     j = _get_json("data/warm/us-equities-daily/%s.json.gz" % t) or _get_json("data/warm/us-equities-daily/%s.json" % t)

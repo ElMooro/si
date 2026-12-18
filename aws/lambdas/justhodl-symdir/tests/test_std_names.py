@@ -8,7 +8,7 @@ import sys
 import unittest
 from datetime import date
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import std_names
 from test_universal_provider_search import load_lambda, SYMDIR, FakeS3
@@ -271,6 +271,23 @@ class Lambda(unittest.TestCase):
         # a fresh cached copy is kept
         m._cache_get = Mock(return_value=(dict(_series("US10Y", date.today().isoformat()), std_version="x"), 2 * 3600))
         self.assertTrue(m._fetch_series("US10Y")["cached"])
+
+    def test_stopped_coin_bank_gives_way_to_direct_lane(self):
+        import free_lanes
+        from datetime import datetime, timedelta, timezone
+        m = self.m
+        old_ts = int(datetime(2026, 12, 1, tzinfo=timezone.utc).timestamp())
+        bars = [[old_ts - 86400 * i, 1, 1, 1, 1, 0] for i in range(10, -1, -1)]
+        today = date.today()
+        rows = [[(today - timedelta(days=9 - i)).isoformat(), 1, 2, 0.5, 1.5, 10] for i in range(10)]
+        with patch.object(free_lanes, "direct_lane", Mock(return_value={"ohlc": rows, "source": "Yahoo daily history (ADA-USD)"})):
+            out = m._fresher_direct("ADA-USD", "ADA-USD", None, bars)
+            self.assertEqual(out["last"], today.isoformat())
+            self.assertEqual(out["bank_last"], "2026-12-01")
+            # a fresh bank, or an ordinary ticker, is left as it is
+            fresh = [[int(datetime.now(timezone.utc).timestamp()), 1, 1, 1, 1, 0]]
+            self.assertIsNone(m._fresher_direct("ADA-USD", "ADA-USD", None, fresh))
+            self.assertIsNone(m._fresher_direct("AAPL", "AAPL", None, bars))
 
     def test_search_puts_standard_name_first(self):
         base = {"q": "us10y", "rows": [{"id": "ICEEUR:USP1!-TVC:US10Y", "symbol": "ICEEUR:USP1!-TVC:US10Y"},
