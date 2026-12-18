@@ -49,9 +49,13 @@ NAMES = [
     "BTCUSD", "ETHUSD", "BTC-USD", "BTCUSDT", "BTC.X", "XBTUSD", "SOLUSD", "COINBASE:BTCUSD", "BINANCE:BTCUSDT", "CRYPTOCAP:BTC.D", "CRYPTOCAP:TOTAL",
     # equities that clash with futures roots (must stay the company)
     "ES", "CL", "NG", "GC", "BTC", "AAPL", "SPY",
+    # Bloomberg and institutional forms (std-names.v2, 2026-12-18)
+    "MOVE Index", "TY1 Comdty", "CO1 Comdty", "ES1 Index", "EC1 Curncy", "UX1 Index", "AAPL US Equity", "SPXT", "GDPNOW",
+    "INJCJC Index", "037833100", "US0378331005",
 ]
 QUERIES = ["ice boa semiworst", "hyytw", "us 10 year treasury", "2s10s", "btc.d", "usdt.d", "de02y", "us10y", "US10Y", "us 10y", "10 year treasury", "us02y", "us30y", "tnx", "dxy", "spx", "vix", "ndx", "es1!", "cl1!",
-           "gold", "btcusd", "eurusd", "de10y", "jp10y", "us05y", "us03m"]
+           "gold", "btcusd", "eurusd", "de10y", "jp10y", "us05y", "us03m",
+           "MOVE Index", "TY1 Comdty", "AAPL US Equity", "037833100", "US0378331005", "gdpnow", "jolttotl", "spxt"]
 
 
 def get(url, timeout=40):

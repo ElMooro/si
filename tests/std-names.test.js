@@ -17,7 +17,9 @@ function load() {
   return ctx.window.JHStdNames;
 }
 const QS = ['us10y', 'US 10 year treasury', 'dxy', 'ice boa semiworst', 'spx', 'es1!', 'gold', 'us1', 'eur', 'btc.d', 'hy oas',
-  'bund', 'vix', 'cl1 comdty', '/es', 'xauusd', 'USGG10YR Index', '$spx', 'de02y', 'zz9', 'a'];
+  'bund', 'vix', 'cl1 comdty', '/es', 'xauusd', 'USGG10YR Index', '$spx', 'de02y', 'zz9', 'a',
+  'MOVE Index', 'TY1 Comdty', 'CO1 Comdty', 'EC1 Curncy', 'UX1 Index', 'AAPL US Equity', '700 HK Equity', 'BRK/B US Equity', 'spxt',
+  'gdpnow', 'injcsp', 'jolttotl', 'fedl01', 'usyc2y10', 'c 1 comdty', 'c1'];
 
 test('the page lookup gives the directory rows, in the same order', () => {
   const J = load();
@@ -42,12 +44,30 @@ test('standard names resolve to real sources, S&P 500 first', () => {
   assert.equal(J.find('us10y')[0].exact, true);
   const d = load() && JSON.parse(read('aws/lambdas/justhodl-symdir/source/std-names.json'));
   assert.equal(d.entries[0][0], 'S&P 500');
-  for (const listed of ['ES', 'GOLD', 'BTC', 'DX', 'DJT']) assert.equal(J.lookup(listed), null, listed);
+  for (const listed of ['ES', 'GOLD', 'BTC', 'DX', 'DJT', 'MOVE', 'AAA', 'IP']) assert.equal(J.lookup(listed), null, listed);
+});
+
+test('Bloomberg names: yellow keys, generic futures and equity tickers', () => {
+  const J = load();
+  assert.match(J.lookup('MOVE Index').name, /MOVE/);
+  assert.equal(J.lookup('TY1 Comdty').ids[0], 'ZN=F');
+  assert.equal(J.lookup('CL1 Comdty').ids[0], 'CL=F');
+  assert.equal(J.lookup('ES1 Index').ids[0], 'ES=F');
+  assert.equal(J.lookup('C 1 Comdty').ids[0], 'ZC=F');
+  assert.equal(J.lookup('Z1'), null);                     // the Fed's Z.1, never FTSE futures
+  assert.equal(J.lookup('AAPL US Equity').id, 'AAPL');
+  assert.equal(J.lookup('7203 JT Equity').id, '7203.T');
+  assert.equal(J.lookup('700 HK Equity').id, '0700.HK');
+  assert.equal(J.lookup('VOD LN Equity').id, 'VOD.L');
+  assert.equal(J.lookup('BRK/B US Equity').id, 'BRK-B');
+  assert.equal(J.lookup('spxt').ids[0], '^SP500TR');
+  assert.equal(J.lookup('gdpnow').ids[0], 'fred:GDPNOW');
+  assert.equal(J.lookup('INJCJC Index').ids[0], 'fred:ICSA');
 });
 
 test('the search dialog loads the table and leads Best match with the typed standard name', () => {
   const s = read('jh-uni-search.js');
-  assert.match(s, /s\.src = "\/jh-std-names\.js\?v=\d+"/);
+  assert.match(s, /s\.src = "\/jh-std-names\.js\?v=\d+[a-z]?"/);
   assert.match(s, /stdExact\.forEach\(function \(r\) \{ push\(r, "Best match"\); \}\);\s*\n\s*exact\.filter/);
   assert.match(s, /if \(!root\.JH_STD_NAMES\) loadStd\(\)/);
 });

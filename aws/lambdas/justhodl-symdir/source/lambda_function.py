@@ -3208,7 +3208,7 @@ def closest_ids(sid, limit=5):
 
 
 _STD_CLASS = {"index": "index", "yield": "series", "rate": "series", "credit": "series", "fx": "fx", "future": "tv",
-              "crypto": "crypto", "commodity": "tv"}
+              "crypto": "crypto", "commodity": "tv", "equity": "equity"}
 
 
 def _with_std_rows(q, out, limit):

@@ -111,6 +111,76 @@ class Table(unittest.TestCase):
         self.assertIn("window.JH_STD_NAMES=" + json.dumps(doc, separators=(",", ":"), ensure_ascii=False) + ";", js)
 
 
+class Bloomberg(unittest.TestCase):
+    """Khalid, 2026-12-18: "Use bloomberg and top institutional and hedge fund mapping methods"."""
+
+    def setUp(self):
+        std_names._FIGI_CACHE.clear()
+        std_names._FIGI_BUDGET["left"] = 40
+        self._fn = std_names._FIGI["fn"]
+        std_names._FIGI["fn"] = Mock(side_effect=AssertionError("no network in tests"))
+
+    def tearDown(self):
+        std_names._FIGI["fn"] = self._fn
+
+    def test_yellow_keys(self):
+        self.assertEqual(std_names.keys_of("MOVE Index"), ["MOVEINDEX", "MOVE"])
+        self.assertIn("MOVE", std_names.lookup("MOVE Index")[0])
+        self.assertIsNone(std_names.lookup("MOVE"))                    # MOVE alone is the listed company
+        self.assertEqual(std_names.lookup("TY1 Comdty")[2][0], "ZN=F")
+        self.assertEqual(std_names.lookup("CO1 Comdty")[2][0], "BZ=F")
+        self.assertEqual(std_names.lookup("C 1 Comdty")[2][0], "ZC=F")
+        self.assertIsNone(std_names.lookup("Z1"))                      # the Fed's Z.1, never FTSE futures
+        self.assertEqual(std_names.lookup("UX1 Index")[2][0], "VX=F")
+        self.assertEqual(std_names.lookup("INJCJC Index")[2][0], "fred:ICSA")
+        self.assertEqual(std_names.find("MOVE Index")[0]["key"], "MOVEINDEX")
+
+    def test_equity_tickers(self):
+        self.assertEqual(std_names.bbg_equity("AAPL US Equity")[1], "AAPL")
+        self.assertEqual(std_names.bbg_equity("7203 JT Equity")[1], "7203.T")
+        self.assertEqual(std_names.bbg_equity("700 HK Equity")[1], "0700.HK")
+        self.assertEqual(std_names.bbg_equity("brk/b us equity")[1], "BRK-B")
+        self.assertIsNone(std_names.bbg_equity("AAPL XX Equity"))
+        self.assertEqual(std_names.lookup("AAPL US Equity"), ("AAPL (Bloomberg AAPL US Equity)", "equity", ["AAPL"]))
+        self.assertEqual(std_names.primary("VOD LN Equity")[2], ["VOD.L"])
+        self.assertEqual(std_names.find("AAPL US Equity")[0]["id"], "AAPL")
+
+    def test_check_digits(self):
+        self.assertTrue(std_names.cusip_ok("037833100"))
+        self.assertFalse(std_names.cusip_ok("037833101"))
+        self.assertTrue(std_names.isin_ok("US0378331005"))
+        self.assertFalse(std_names.isin_ok("US0378331006"))
+        self.assertTrue(std_names.figi_ok("BBG000B9XRY4"))
+        self.assertFalse(std_names.figi_ok("BBG000B9XRYA"))
+
+    def test_cusip_and_us_isin_offline(self):
+        self.assertEqual(std_names.lookup("037833100")[2], ["AAPL"])
+        self.assertEqual(std_names.lookup("US0378331005")[2], ["AAPL"])
+        self.assertEqual(std_names.find("594918104")[0]["id"], "MSFT")
+        std_names._FIGI["fn"].assert_not_called()
+        self.assertIsNone(std_names.lookup("HQMCB10YR"))               # series ids never reach an outside lookup
+        std_names._FIGI["fn"].assert_not_called()
+
+    def test_figi_and_foreign_isin_through_openfigi(self):
+        std_names._FIGI["fn"] = Mock(return_value=("VOD", "LN", "VODAFONE GROUP PLC"))
+        self.assertEqual(std_names.lookup("GB00BH4HKS39")[2], ["VOD.L"])
+        self.assertEqual(std_names.lookup("GB00BH4HKS39")[2], ["VOD.L"])
+        self.assertEqual(std_names._FIGI["fn"].call_count, 1)          # cached
+        std_names._FIGI["fn"] = Mock(return_value=("AAPL", "US", "APPLE INC"))
+        self.assertEqual(std_names.lookup("BBG000B9XRY4")[2], ["AAPL"])
+        std_names._FIGI["fn"] = Mock(side_effect=TimeoutError())
+        self.assertIsNone(std_names.lookup("BBG000BPH459"))
+        std_names._FIGI_BUDGET["left"] = 0
+        std_names._FIGI["fn"] = Mock(return_value=("X", "US", "X"))
+        self.assertIsNone(std_names.lookup("BBG000BPH459"))
+        std_names._FIGI["fn"].assert_not_called()
+
+    def test_ids_table_matches_check_digits(self):
+        d = json.loads((Path(std_names.__file__).parent / "std-ids.json").read_text())
+        self.assertGreater(d["n"], 5000)
+        self.assertTrue(all(std_names.cusip_ok(c) for c in d["cusip"]))
+
+
 class Lambda(unittest.TestCase):
     def setUp(self):
         self.m = load_lambda("std_names_integration", SYMDIR, FakeS3())
@@ -145,6 +215,9 @@ class Lambda(unittest.TestCase):
         out = self.m._with_std_rows("nv", base, 40)
         self.assertEqual(out["rows"][0]["id"], "NVDA")
         self.assertEqual(self.m._with_std_rows("zzzzqq", {"rows": []}, 40), {"rows": []})
+        out = self.m._with_std_rows("037833100", {"rows": []}, 40)
+        self.assertEqual(out["rows"][0]["id"], "AAPL")
+        self.assertEqual(out["rows"][0]["asset_class"], "equity")
 
 
 if __name__ == "__main__":

@@ -145,7 +145,7 @@
       function go() { root.JHStdNames.ready().then(function () { res(root.JHStdNames); }, function () { res(null); }); }
       if (root.JHStdNames) { go(); return; }
       var d = root.document; if (!d || !d.createElement || !d.head) { res(null); return; }
-      var s = d.createElement("script"); s.src = "/jh-std-names.js?v=20261218"; s.async = true;
+      var s = d.createElement("script"); s.src = "/jh-std-names.js?v=20261218b"; s.async = true;
       s.onload = function () { if (root.JHStdNames) go(); else res(null); }; s.onerror = function () { stdP = null; res(null); };
       d.head.appendChild(s);
     });

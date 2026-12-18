@@ -22,11 +22,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT_JSON = ROOT / "aws/lambdas/justhodl-symdir/source/std-names.json"
 OUT_JS = ROOT / "jh-std-names-data.js"
-VERSION = "std-names.v1"
+VERSION = "std-names.v2"
 
 # Real US listings in the symbol directory that collide with a trader nickname (checked against
 # data/symdir/instruments.json, 18,073 rows, 2026-12-18).  tests/std-names.test.js re-checks the table with a copy.
-LISTED = {"DX", "GOLD", "CORN", "DOW", "IBEX", "STI", "CAC", "MOVE", "DAX", "BTC", "ETH", "LINK", "ATOM", "APT", "ARB",
+LISTED = {"AAA", "IP", "DX", "GOLD", "CORN", "DOW", "IBEX", "STI", "CAC", "MOVE", "DAX", "BTC", "ETH", "LINK", "ATOM", "APT", "ARB",
           "SUI", "LTC", "BCH", "TRX", "VET", "COMP", "DJIA", "WTI", "ES", "CL", "NG", "HG", "SI", "PL", "ZS", "KC", "SB",
           "CC", "LE", "HE", "BZ",
           "BCOM", "BRN", "CNH", "DJT", "FFR", "GILT", "JCI", "SEI", "TRON"}
@@ -44,6 +44,16 @@ def norm(q):
     return s
 
 
+def keep(q):
+    """Typed text with its Bloomberg yellow key kept (MOVE Index -> MOVEINDEX), so a listed stock's ticker typed
+    with Index/Govt/Curncy/Comdty still finds the index (MOVE Index = ICE BofA MOVE, MOVE alone = the company)."""
+    s = re.sub(r"\s+", " ", str(q or "").strip().upper())
+    if not YELLOW.search(s):
+        return ""
+    s = s.replace(" ", "")
+    return s[1:] if s.startswith("$") and len(s) > 1 else s
+
+
 ENTRIES = []          # [name, kind, [ids], [keys]]
 KEYS = {}             # key -> entry index
 CLAIMS = []           # (key, entry name) refused because the key is listed
@@ -53,18 +63,33 @@ def add(name, kind, ids, keys, force=()):
     """force: keys allowed even when listed (never used for bare tickers that are real listings)."""
     i = len(ENTRIES)
     ENTRIES.append([name, kind, list(dict.fromkeys(ids)), []])
-    for k in keys:
-        k = norm(k)
-        if not k:
-            continue
-        if k in LISTED and k not in force:
-            CLAIMS.append((k, name))
-            continue
-        if k in KEYS:
-            continue                      # first entry that claims a key keeps it (order = priority)
-        KEYS[k] = i
-        ENTRIES[i][3].append(k)
+    claim(i, keys, force)
     return i
+
+
+NO_BARE = {"Z1", "C1", "W1", "S1", "C2", "W2", "S2"}   # one-letter Bloomberg roots: only with the yellow key (Z1 is also the Fed's Z.1)
+
+
+def claim(i, keys, force=()):
+    """Give entry i the keys nobody claimed before it."""
+    name = ENTRIES[i][0]
+    for raw in keys:
+        kk = keep(raw)
+        k = norm(raw)
+        if k in NO_BARE:
+            k = ""
+        if k and not (k in LISTED and k not in force) and k not in KEYS:
+            KEYS[k] = i                   # first entry that claims a key keeps it (order = priority)
+            ENTRIES[i][3].append(k)
+        elif k and k in LISTED and k not in force:
+            CLAIMS.append((k, name))
+        if kk and kk not in KEYS:
+            KEYS[kk] = i                  # the yellow-key form is never a listing, so it is never refused
+            ENTRIES[i][3].append(kk)
+
+
+def entry(name):
+    return next(i for i, e in enumerate(ENTRIES) if e[0] == name)
 
 
 # ------------------------------------------------------------------ indexes (S&P 500 first, always)
@@ -431,13 +456,14 @@ FUT = [  # root, name, Yahoo, TradingView exchange form
     ("FGBL", "Euro Bund futures (Eurex)", "FGBL=F", "EUREX:FGBL1!"), ("NKD", "Nikkei 225 futures (CME)", "NKD=F", "CME:NKD1!"),
     ("HSI", "Hang Seng futures", "^HSI", "HKEX:HSI1!"), ("Z", "FTSE 100 futures", "^FTSE", "ICEEUR:Z1!"),
 ]
+FUT_AT = {}
 for root, name, yh, tv in FUT:
     ids = [yh, tv]
     keys = [root + "1!", root + "=F", "/" + root, "@" + root, root + "1", root + "!", root + " FUTURES", root + "FUTURES", root + "1 COMDTY", root + "1 INDEX",
             root + "2!", "CONTINUOUS " + root, tv]
     if root in ("ES", "NQ", "YM", "RTY"):
         keys += [root + "MINI", "E-MINI " + root, "EMINI" + root]
-    add(name, "future", ids, keys)
+    FUT_AT[root] = add(name, "future", ids, keys)
 for name, ids, keys in [("E-mini S&P 500 futures", ["ES=F", "CME_MINI:ES1!"], ["SPFUTURES", "S&P FUTURES", "SPX FUTURES", "EMINI", "E-MINI", "SP FUTURES", "SPMINI"]),
                         ("E-mini Nasdaq 100 futures", ["NQ=F", "CME_MINI:NQ1!"], ["NASDAQ FUTURES", "NQ FUTURES", "NDX FUTURES"]),
                         ("E-mini Dow futures", ["YM=F", "CBOT_MINI:YM1!"], ["DOW FUTURES"])]:
@@ -476,6 +502,102 @@ for name, ids, keys in [
 ]:
     add(name, "crypto", ids, keys)
 
+# ------------------------------------------------------------------ Bloomberg and institutional names (2026-12-18)
+# Khalid: "Use bloomberg and top institutional and hedge fund mapping methods to cover most the data and make finding it easier."
+# Bloomberg generic futures: <root>1 <yellow key> is the front month (TY1 Comdty = 10-year note, CO1 Comdty = Brent).
+BBG_FUT = {  # our root -> (Bloomberg roots, yellow key)
+    "ES": (["ES"], "INDEX"), "NQ": (["NQ"], "INDEX"), "YM": (["DM"], "INDEX"), "RTY": (["RTA"], "INDEX"), "VX": (["UX"], "INDEX"),
+    "FDAX": (["GX"], "INDEX"), "FESX": (["VG"], "INDEX"), "NKD": (["NX", "NK", "NH"], "INDEX"), "HSI": (["HI"], "INDEX"), "Z": (["Z "], "INDEX"),
+    "ZN": (["TY"], "COMDTY"), "ZB": (["US"], "COMDTY"), "ZF": (["FV"], "COMDTY"), "ZT": (["TU"], "COMDTY"), "UB": (["WN"], "COMDTY"),
+    "TN": (["UXY"], "COMDTY"), "SR3": (["SFR"], "COMDTY"), "ZQ": (["FF"], "COMDTY"), "FGBL": (["RX"], "COMDTY"),
+    "CL": (["CL"], "COMDTY"), "BZ": (["CO"], "COMDTY"), "NG": (["NG"], "COMDTY"), "RB": (["XB"], "COMDTY"), "HO": (["HO"], "COMDTY"),
+    "GC": (["GC"], "COMDTY"), "SI": (["SI"], "COMDTY"), "HG": (["HG"], "COMDTY"), "PL": (["PL"], "COMDTY"), "PA": (["PA"], "COMDTY"),
+    "ZC": (["C "], "COMDTY"), "ZW": (["W "], "COMDTY"), "ZS": (["S "], "COMDTY"), "ZM": (["SM"], "COMDTY"), "ZL": (["BO"], "COMDTY"),
+    "KE": (["KW"], "COMDTY"), "KC": (["KC"], "COMDTY"), "SB": (["SB"], "COMDTY"), "CC": (["CC"], "COMDTY"), "CT": (["CT"], "COMDTY"),
+    "LE": (["LC"], "COMDTY"), "HE": (["LH"], "COMDTY"), "GF": (["FC"], "COMDTY"), "DX": (["DX"], "CURNCY"),
+    "6E": (["EC"], "CURNCY"), "6J": (["JY"], "CURNCY"), "6B": (["BP"], "CURNCY"), "6A": (["AD"], "CURNCY"), "6C": (["CD"], "CURNCY"),
+    "6S": (["SF"], "CURNCY"), "6M": (["PE"], "CURNCY"), "BTC": (["BTC"], "CURNCY"),
+}
+for root, (bbg, yk) in BBG_FUT.items():
+    keys = []
+    for b in bbg:
+        keys += [b + "1 " + yk, b.strip() + "1 " + yk]
+        if b.strip() == b:
+            keys += [b + "1"]                         # TY1, CO1, XB1 (one-letter roots only with the yellow key)
+    claim(FUT_AT[root], keys)
+
+# Bloomberg index tickers on entries we already have (yellow key Index)
+for name, keys in [
+    ("S&P 500", ["SPX INDEX"]), ("Nasdaq 100", ["NDX INDEX"]), ("Russell 1000", ["RIY", "RIY INDEX"]),
+    ("Russell 3000", ["RAY", "RAY INDEX"]), ("Russell 2000", ["RTY INDEX"]), ("Dow Jones Industrial Average", ["INDU INDEX"]),
+]:
+    try:
+        claim(entry(name), keys)
+    except StopIteration:
+        pass
+for name, ids, keys in [
+    ("S&P 500 total return", ["^SP500TR"], ["SPXT", "SPXT INDEX", "SP500TR", "^SP500TR", "S&P 500 TOTAL RETURN", "SPX TOTAL RETURN", "SPXTR"]),
+    ("Euro Stoxx 50 volatility (VSTOXX)", ["^V2TX"], ["V2X", "V2X INDEX", "VSTOXX", "^V2TX", "V2TX"]),
+]:
+    add(name, "index", ids, keys)
+
+# Bloomberg rate and money-market tickers on entries we already have
+for name, keys in [
+    ("US 10Y minus 2Y Treasury spread", ["USYC2Y10", "USYC2Y10 INDEX", "USGG2YR-USGG10YR"]),
+    ("US 10Y minus 3M Treasury spread", ["USYC3M10", "USYC3M10 INDEX"]),
+    ("Effective fed funds rate", ["FEDL01", "FEDL01 INDEX", "FDTR INDEX"]),
+    ("SOFR", ["SOFRRATE INDEX", "SOFR INDEX"]),
+    ("Fed balance sheet (total assets)", ["FARBAST", "FARBAST INDEX"]),
+    ("Initial jobless claims", ["INJCJC", "INJCJC INDEX"]),
+    ("US unemployment rate", ["USURTOT INDEX"]),
+    ("US payrolls", ["NFP TCH", "NFP TCH INDEX", "NFP T"]),
+    ("US CPI (all items)", ["CPI YOY INDEX", "CPURNSA", "CPURNSA INDEX", "CPI CHNG", "CPI CHNG INDEX"]),
+    ("US core CPI", ["CPI XYOY", "CPI XYOY INDEX", "CPUPXCHG", "CPUPXCHG INDEX"]),
+    ("US core PCE prices", ["PCE CYOY", "PCE CYOY INDEX", "PCE CMOM"]),
+    ("US retail sales", ["RSTAMOM", "RSTAMOM INDEX", "RSTAXMOM"]),
+    ("US industrial production", ["IP CHNG", "IP CHNG INDEX", "IP INDEX"]),
+    ("US housing starts", ["NHSPSTOT", "NHSPSTOT INDEX"]),
+    ("University of Michigan consumer sentiment", ["CONSSENT", "CONSSENT INDEX"]),
+    ("US real GDP", ["GDP CUR$", "GDP CQOQ INDEX"]),
+    ("US M2 money supply", ["M2 INDEX", "M2% YOY"]),
+    ("Reverse repo (ON RRP)", ["RRPONTTL", "RRPONTTL INDEX"]),
+]:
+    try:
+        claim(entry(name), keys)
+    except StopIteration:
+        pass
+
+# economic releases under their Bloomberg ticker (FRED series, each release's own record)
+for name, ids, keys in [
+    ("US real GDP growth (quarter on quarter, annualised)", ["fred:A191RL1Q225SBEA"], ["GDP CQOQ", "GDPCQOQ", "A191RL1Q225SBEA", "GDP GROWTH", "REAL GDP GROWTH"]),
+    ("Atlanta Fed GDPNow", ["fred:GDPNOW"], ["GDPNOW", "GDP NOW", "GDPNOW INDEX", "ATLANTA FED GDP"]),
+    ("Continuing jobless claims", ["fred:CCSA"], ["CCSA", "INJCSP", "INJCSP INDEX", "CONTINUING CLAIMS", "CONTINUINGCLAIMS"]),
+    ("US building permits", ["fred:PERMIT"], ["PERMIT", "NHSPATOT", "NHSPATOT INDEX", "BUILDING PERMITS", "BUILDINGPERMITS"]),
+    ("US job openings (JOLTS)", ["fred:JTSJOL"], ["JTSJOL", "JOLTTOTL", "JOLTTOTL INDEX", "JOLTS", "JOB OPENINGS", "JOBOPENINGS"]),
+    ("US average hourly earnings", ["fred:CES0500000003"], ["CES0500000003", "AHE", "AHE YOY", "AHE YOY%", "USHETOT", "AVERAGE HOURLY EARNINGS", "WAGES"]),
+    ("US PCE prices (headline)", ["fred:PCEPI"], ["PCEPI", "PCE DEFY", "PCE DEFY INDEX", "PCE DEFLATOR", "HEADLINE PCE"]),
+    ("US producer prices (final demand)", ["fred:PPIFIS"], ["PPIFIS", "PPI", "US PPI", "FDIDFDMO", "FDIDFDMO INDEX", "PRODUCER PRICES"]),
+    ("US durable goods orders", ["fred:DGORDER"], ["DGORDER", "DGNOCHNG", "DGNOCHNG INDEX", "DURABLE GOODS", "DURABLEGOODS"]),
+    ("US trade balance", ["fred:BOPGSTB"], ["BOPGSTB", "USTBTOT", "USTBTOT INDEX", "TRADE BALANCE", "TRADEBALANCE"]),
+    ("US capacity utilization", ["fred:TCU"], ["TCU", "CPTICHNG", "CPTICHNG INDEX", "CAPACITY UTILIZATION", "CAPACITYUTILIZATION"]),
+    ("S&P CoreLogic Case-Shiller 20-city home prices", ["fred:SPCS20RSA"], ["SPCS20RSA", "SPCS20", "SPCS20Y%", "SPCS20Y% INDEX", "CASE SHILLER", "CASESHILLER", "HOME PRICES"]),
+    ("Case-Shiller US national home price index", ["fred:CSUSHPINSA"], ["CSUSHPINSA", "CASE SHILLER NATIONAL", "SPCSUSA", "HPI"]),
+    ("Moody's Baa corporate bond yield", ["fred:BAA", "fred:DBAA"], ["BAA", "DBAA", "MOODCBAA", "MOODCBAA INDEX", "BAA YIELD"]),
+    ("Moody's Aaa corporate bond yield", ["fred:AAA", "fred:DAAA"], ["AAA", "DAAA", "MOODCAAA", "MOODCAAA INDEX", "AAA YIELD"]),
+    ("Moody's Baa minus 10Y Treasury spread", ["fred:BAA10Y"], ["BAA10Y", "BAA SPREAD", "BAA10Y SPREAD"]),
+    ("US 10Y term premium (Kim-Wright)", ["fred:THREEFYTP10"], ["THREEFYTP10", "TERM PREMIUM", "TERMPREMIUM", "10Y TERM PREMIUM", "ACMTP10"]),
+    ("US personal saving rate", ["fred:PSAVERT"], ["PSAVERT", "SAVING RATE", "SAVINGS RATE", "PITLSAVR"]),
+    ("US labour force participation rate", ["fred:CIVPART"], ["CIVPART", "PARTICIPATION RATE", "USLFPRT"]),
+    ("US new home sales", ["fred:HSN1F"], ["HSN1F", "NHSLTOT", "NHSLTOT INDEX", "NEW HOME SALES"]),
+    ("US existing home sales", ["fred:EXHOSLUSM495S"], ["EXHOSLUSM495S", "ETSLTOTL", "ETSLTOTL INDEX", "EXISTING HOME SALES"]),
+    ("OECD composite leading indicator, US", ["fred:USALOLITOAASTSAM"], ["USALOLITOAASTSAM", "OECD CLI US", "US CLI", "OECDCLIUS"]),
+    ("Chicago Fed national activity index", ["fred:CFNAI"], ["CFNAI", "CFNAI INDEX"]),
+    ("Senior loan officer survey (tightening, C&I large firms)", ["fred:DRTSCILM"], ["DRTSCILM", "SLOOS", "LOAN OFFICER SURVEY"]),
+    ("Kansas City Fed financial stress", ["fred:KCFSI"], ["KCFSI", "KC FINANCIAL STRESS"]),
+]:
+    add(name, "rate", ids, keys)
+
+
 
 def check():
     bad = [k for k in KEYS if k in LISTED]
@@ -488,6 +610,7 @@ def check():
 
 _PLAIN = re.compile(r"^[A-Z0-9][A-Z0-9.!_]*$")
 _OWN = re.compile(r"(^\\^)|(=F$)|(=X$)|(-USD[TC]?$)|:")
+_YK = re.compile(r"(INDEX|GOVT|CURNCY|COMDTY|EQUITY|CORP|MTGE|MUNI|PFD)$")
 
 
 def canonical(e):

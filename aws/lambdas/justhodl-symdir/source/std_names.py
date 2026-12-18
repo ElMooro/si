@@ -12,19 +12,30 @@ Two uses in lambda_function:
   fallback(id)  any id whose own path failed (NYMEX:CL1!, TVC:DE02Y, ES=F, BINANCE:BTCUSDT) gets one more try
                 through the table before the "closest symbol" fallback.
 Names that are real US listings (ES = Eversource, GOLD = Gold.com, BTC = Grayscale mini ETF) are never keys.
+
+v2 (2026-12-18, Khalid: "Use bloomberg and top institutional and hedge fund mapping methods"):
+  - Bloomberg yellow keys: "MOVE Index" finds the ICE BofA MOVE index even though MOVE alone is a listed stock;
+    TY1 Comdty / CO1 Comdty / ES1 Index / EC1 Curncy are the generic front-month futures.
+  - Bloomberg equity tickers: "AAPL US Equity" -> AAPL, "7203 JT Equity" -> 7203.T, "VOD LN Equity" -> VOD.L.
+  - Security ids funds use: CUSIP (037833100) and US/Canadian ISIN (US0378331005) through std-ids.json, built from
+    the 13F engine's own CUSIP map; any other ISIN or a FIGI (BBG000B9XRY4) through OpenFIGI's free mapping API.
 """
 import json
 import os
 import re
 from datetime import date, datetime
 
-VERSION = "std-names.v1"
+VERSION = "std-names.v2"
 _PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-names.json")
 _DOC = {"doc": None}
+_IDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-ids.json")
+_IDS = {"doc": None}
+_FIGI_CACHE = {}
+_FIGI_BUDGET = {"left": 40}               # OpenFIGI calls per warm container (free API, 25 a minute without a key)
 YELLOW = re.compile(r"\s+(INDEX|GOVT|CURNCY|COMDTY|EQUITY|CORP|MTGE|MUNI|PFD)$")
 # id forms that already name a real feed on their own: they keep their own path and use the table only on failure
 _OWN_FORM = re.compile(r"(^\^)|(=F$)|(=X$)|(-USD[TC]?$)|:")
-FRESH_DAYS = {"index": 4, "yield": 5, "fx": 4, "future": 4, "crypto": 3, "commodity": 5, "credit": 6, "rate": 400}
+FRESH_DAYS = {"equity": 5, "index": 4, "yield": 5, "fx": 4, "future": 4, "crypto": 3, "commodity": 5, "credit": 6, "rate": 400}
 
 
 def norm(q):
@@ -35,6 +46,158 @@ def norm(q):
     if s.startswith("$") and len(s) > 1:
         s = s[1:]
     return s
+
+
+def keep(q):
+    """Typed text with its Bloomberg yellow key kept (MOVE Index -> MOVEINDEX), "" when it has none."""
+    s = re.sub(r"\s+", " ", str(q or "").strip().upper())
+    if not YELLOW.search(s):
+        return ""
+    s = s.replace(" ", "")
+    return s[1:] if s.startswith("$") and len(s) > 1 else s
+
+
+def keys_of(q):
+    """Lookup keys for typed text, most specific first: the yellow-key form, then the plain form."""
+    out = []
+    for k in (keep(q), norm(q)):
+        if k and k not in out:
+            out.append(k)
+    return out
+
+
+# Bloomberg exchange codes -> the suffix the chart's stock feeds use ("" = US listing)
+BBG_EXCH = {"US": "", "UN": "", "UW": "", "UQ": "", "UA": "", "UR": "", "UP": "", "UF": "", "UV": "", "UD": "",
+            "LN": ".L", "JT": ".T", "JP": ".T", "GR": ".DE", "GY": ".DE", "FP": ".PA", "NA": ".AS", "IM": ".MI", "SM": ".MC",
+            "SW": ".SW", "SE": ".SW", "VX": ".SW", "HK": ".HK", "CN": ".TO", "CT": ".TO", "AU": ".AX", "AT": ".AX",
+            "KS": ".KS", "KQ": ".KQ", "TT": ".TW", "IN": ".NS", "IB": ".BO", "SS": ".ST", "NO": ".OL", "DC": ".CO",
+            "FH": ".HE", "BB": ".BR", "ID": ".IR", "PL": ".LS", "AV": ".VI", "SP": ".SI", "NZ": ".NZ", "MM": ".MX",
+            "BZ": ".SA", "SJ": ".JO", "CH": ".SS", "C1": ".SS", "C2": ".SZ", "CG": ".SS", "CS": ".SZ"}
+_BBG_EQ = re.compile(r"^([A-Z0-9][A-Z0-9./\-]{0,11})\s+([A-Z][A-Z0-9])\s+EQUITY$")
+
+
+def bbg_equity(q):
+    """"AAPL US Equity" -> ("AAPL US Equity", "AAPL"); None when the text is not a Bloomberg equity ticker."""
+    s = re.sub(r"\s+", " ", str(q or "").strip().upper())
+    m = _BBG_EQ.match(s)
+    if not m or m.group(2) not in BBG_EXCH:
+        return None
+    t, ex = m.group(1), m.group(2)
+    suf = BBG_EXCH[ex]
+    if suf == "":
+        t = t.replace("/", "-").replace(".", "-")        # BRK/B US Equity -> BRK-B
+    else:
+        t = t.replace("/", "-")
+        if ex == "HK" and t.isdigit():
+            t = t.zfill(4)                                # 700 HK Equity -> 0700.HK
+    return s, t + suf
+
+
+def cusip_ok(c):
+    c = str(c or "").upper()
+    if not re.match(r"^[0-9A-Z*@#]{8}[0-9]$", c) or not re.search(r"[0-9]", c[:8]):
+        return False
+    tot = 0
+    for i, ch in enumerate(c[:8]):
+        v = int(ch) if ch.isdigit() else (ord(ch) - 55 if ch.isalpha() else {"*": 36, "@": 37, "#": 38}[ch])
+        if i % 2:
+            v *= 2
+        tot += v // 10 + v % 10
+    return (10 - tot % 10) % 10 == int(c[8])
+
+
+def isin_ok(c):
+    c = str(c or "").upper()
+    if not re.match(r"^[A-Z]{2}[0-9A-Z]{9}[0-9]$", c):
+        return False
+    digits = "".join(str(int(ch, 36)) for ch in c[:-1])
+    tot = 0
+    for i, ch in enumerate(reversed(digits)):
+        v = int(ch)
+        if i % 2 == 0:
+            v *= 2
+        tot += v // 10 + v % 10
+    return (10 - tot % 10) % 10 == int(c[-1])
+
+
+def figi_ok(c):
+    return bool(re.match(r"^BBG[0-9BCDFGHJKLMNPQRSTVWXYZ]{8}[0-9]$", str(c or "").upper()))
+
+
+def _ids():
+    if _IDS["doc"] is None:
+        try:
+            with open(_IDS_PATH, encoding="utf-8") as f:
+                _IDS["doc"] = json.load(f).get("cusip") or {}
+        except Exception:  # noqa: BLE001
+            _IDS["doc"] = {}
+    return _IDS["doc"]
+
+
+def _figi_http(id_type, value):
+    """One OpenFIGI mapping call (free, no key).  Returns (ticker, exchCode, name) or None."""
+    import urllib.request
+    body = json.dumps([{"idType": id_type, "idValue": value}]).encode()
+    req = urllib.request.Request("https://api.openfigi.com/v3/mapping", data=body,
+                                 headers={"Content-Type": "application/json", "User-Agent": "justhodl-symdir"})
+    with urllib.request.urlopen(req, timeout=4) as r:
+        rows = (json.load(r) or [{}])[0].get("data") or []
+    if not rows:
+        return None
+    pick = next((x for x in rows if x.get("exchCode") in ("US", "UN", "UW", "UQ")), None) or rows[0]
+    return pick.get("ticker"), pick.get("exchCode"), pick.get("name")
+
+
+_FIGI = {"fn": _figi_http}
+
+
+def ident(q):
+    """(name, "equity", [ticker]) for a CUSIP, ISIN or FIGI, else None.  CUSIPs only through std-ids.json (a 9-letter
+    series id could pass the check digit by chance, so no outside call for them)."""
+    s = str(q or "").strip().upper()
+    if len(s) == 9 and cusip_ok(s):
+        hit = _ids().get(s)
+        return ("%s (CUSIP %s)" % ((hit[1] or hit[0]).title() if hit[1] else hit[0], s), "equity", [hit[0]]) if hit else None
+    id_type = None
+    if len(s) == 12 and isin_ok(s):
+        if s[:2] in ("US", "CA"):
+            hit = _ids().get(s[2:11])
+            if hit:
+                return ("%s (ISIN %s)" % (hit[1].title() if hit[1] else hit[0], s), "equity", [hit[0]])
+        id_type = "ID_ISIN"
+    elif len(s) == 12 and figi_ok(s):
+        id_type = "ID_BB_GLOBAL"
+    if not id_type:
+        return None
+    if s not in _FIGI_CACHE:
+        if _FIGI_BUDGET["left"] <= 0:
+            return None
+        _FIGI_BUDGET["left"] -= 1
+        try:
+            _FIGI_CACHE[s] = _FIGI["fn"](id_type, s)
+        except Exception:  # noqa: BLE001
+            return None                                   # not cached: a later try may reach OpenFIGI
+    got = _FIGI_CACHE[s]
+    if not got or not got[0]:
+        return None
+    t = str(got[0]).upper().replace("/", "-")
+    suf = BBG_EXCH.get(str(got[1] or "").upper())
+    if suf is None:
+        return None                                       # an exchange the chart's feeds don't carry
+    if suf:
+        t = t.replace(" ", "")
+        if suf == ".HK" and t.isdigit():
+            t = t.zfill(4)
+    sym = t + suf
+    return ("%s (%s %s)" % (str(got[2] or sym).title(), "FIGI" if id_type == "ID_BB_GLOBAL" else "ISIN", s), "equity", [sym])
+
+
+def _special(raw):
+    """Bloomberg equity tickers and security ids, as an entry tuple, else None."""
+    b = bbg_equity(raw)
+    if b:
+        return (b[1] + " (Bloomberg " + str(raw).strip() + ")", "equity", [b[1]])
+    return ident(raw)
 
 
 def _doc():
@@ -50,12 +213,15 @@ def _doc():
 def lookup(raw):
     """(name, kind, [ids]) for a typed name, or None."""
     d = _doc()
-    k = norm(raw)
-    i = d["keys"].get(k)
-    if i is None and ":" in k:
-        i = d["keys"].get(k.split(":", 1)[1])          # TVC:AU03Y -> AU03Y, BINANCE:SOLUSDT -> SOLUSDT
+    i = None
+    for k in keys_of(raw):
+        i = d["keys"].get(k)
+        if i is None and ":" in k:
+            i = d["keys"].get(k.split(":", 1)[1])          # TVC:AU03Y -> AU03Y, BINANCE:SOLUSDT -> SOLUSDT
+        if i is not None:
+            break
     if i is None:
-        return None
+        return _special(raw)
     e = d["entries"][i]
     return e[0], e[1], list(e[2])
 
@@ -64,16 +230,23 @@ def find(q, limit=6):
     """Search rows for typed text: the exact name first, then names that start with it (entry order = priority,
     S&P 500 first).  Each row: {id (the plain standard name, e.g. US10Y), name, kind, ids, key}."""
     d = _doc()
-    k = norm(q)
-    if not k:
+    ks = keys_of(q)
+    if not ks:
         return []
+    k = ks[-1]
     seen, hits = set(), []
-    i = d["keys"].get(k)
-    if i is None and ":" in k:
-        i = d["keys"].get(k.split(":", 1)[1])
-    if i is not None:
-        seen.add(i)
-        hits.append((i, k))
+    for kx in ks:
+        i = d["keys"].get(kx)
+        if i is None and ":" in kx:
+            i = d["keys"].get(kx.split(":", 1)[1])
+        if i is not None:
+            seen.add(i)
+            hits.append((i, kx))
+            break
+    if not hits:
+        sp = _special(q)                                  # AAPL US Equity, a CUSIP / ISIN / FIGI
+        if sp:
+            return [{"id": sp[2][0], "name": sp[0], "kind": sp[1], "ids": list(sp[2]), "key": norm(q)}]
     if len(k) >= 2 and len(hits) < limit:
         pre = sorted((0 if norm(d["entries"][j][0]).startswith(k) else 1, len(kk), j, kk)
                      for kk, j in d["keys"].items() if kk.startswith(k) and j not in seen)
