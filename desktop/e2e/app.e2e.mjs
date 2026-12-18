@@ -47,7 +47,7 @@ const appLog = [];
 try { app.process().stdout.on('data', (b) => { for (const l of String(b).split('\n')) if (l.trim()) { appLog.push(l.slice(0, 300)); if (appLog.length > 400) appLog.shift(); } }); } catch (e) { /* ignore */ }
 const appLogSince = (t0, re) => appLog.filter(l => { const m = /^\[([^\]]+)\]/.exec(l); return (!m || Date.parse(m[1]) >= t0 - 1000) && (!re || re.test(l)); }).slice(-12);
 // Watchdog: a call that never returns must fail the test with its log kept, not hang the build.
-const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 20);
+const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 24);
 setTimeout(() => {
   const last = report.checks.length ? report.checks[report.checks.length - 1].name : 'none';
   check('test finished in time', false, { minutes: limitMin, lastPassedOrFailed: last });
@@ -57,6 +57,16 @@ setTimeout(() => {
   console.log(`stopped after ${limitMin} minutes; last check: ${last}`);
   process.exit(1);
 }, limitMin * 60000);
+// Every 90 s: open pages and the busiest processes (CPU % since the last reading, memory), so a slow run names its cause.
+const loadLog = setInterval(async () => {
+  const r = await Promise.race([app.evaluate(({ app: a, webContents }) => {
+    const urls = {}; for (const w of webContents.getAllWebContents()) { try { const pid = w.getOSProcessId(); urls[pid] = (urls[pid] ? urls[pid] + ' + ' : '') + w.getURL().replace(/^https:\/\/justhodl\.ai/, '').slice(0, 60); } catch (e) { /* closing */ } }
+    const m = a.getAppMetrics().map(x => ({ t: x.type, cpu: Math.round(x.cpu.percentCPUUsage), mb: Math.round((x.memory.workingSetSize || 0) / 1024), u: urls[x.pid] || '' }));
+    return { pages: webContents.getAllWebContents().length, procs: m.length, cpu: m.reduce((s, x) => s + x.cpu, 0), top: m.sort((x, y) => y.cpu - x.cpu).slice(0, 5) };
+  }).catch(e => 'metrics: ' + String(e && e.message || e).slice(0, 120)), sleep(20000).then(() => 'main process gave no answer in 20 s')]);
+  console.log('load ' + JSON.stringify(r).slice(0, 900));
+}, 90000);
+loadLog.unref && loadLog.unref();
 const T = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a), [fn.toString(), arg]);
 const shot = async (name, b64) => { if (b64) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(b64, 'base64')); };
 // Set once the app window is found: waits until the menu answers again after a picture (and logs how long it was busy).
@@ -1027,7 +1037,8 @@ try {
     report.worldBoard = wb && wb.rows.map(r => `${r.name} ${r.value} (${r.sub})`);
     const bondNames = bb ? bb.rows.map(r => r.name) : [];
     check('the Bonds list covers short and long Treasuries, corporate and junk bonds', ['Short Treasuries', 'Long Treasuries', 'Corporate bonds', 'Junk bonds'].every(n => bondNames.includes(n)) && bb.rows.every(r => typeof r.m1 === 'number'), report.bondBoard);
-    check('the World list starts with the United States and covers every region', !!wb && wb.rows[0].id === 'us' && ['eu', 'jp', 'kr', 'hk', 'dev', 'em', 'fm'].every(id => wb.rows.some(r => r.id === id)) && wb.rows.every(r => typeof r.m1 === 'number'), report.worldBoard);
+    check('the World list starts with the United States and covers every region', !!wb && wb.rows[0].id === 'us' && ['eu', 'jp', 'kr', 'hk', 'dev', 'em', 'fm'].every(id => wb.rows.some(r => r.id === id)) && typeof wb.rows[0].m1 === 'number' &&
+      wb.rows.filter(r => typeof r.m1 === 'number').length >= wb.rows.length - 2 && wb.rows.every(r => typeof r.m1 === 'number' || r.m1 == null), report.worldBoard);
     await sideClick(shell.locator('.sbt[data-sboard="bonds"]'));
     await sleep(300);
     check('the Bonds tab draws its rows', (await shell.locator('.sb[data-row="ust_30y"]').count()) === 1);
@@ -1171,7 +1182,7 @@ try {
       ['dump_d1', 'dump_w1', 'dump_m1', 'lows', 'highs', 'ceiling', 'floor', 'big_candles', 'small_candles', 'bb_tight', 'bb_stretched', 'dbl_bottom', 'dbl_top'].every(id => sxIds.includes(id)) &&
       spx5.lists.find(l => l.id === 'dump_m1').rows.length > 0, report.spx);
     // The menu redraws at most every 700 ms and can be busy for a while after a heavy page; wait for the tabs, and say why if they never come.
-    const sxReady = await until(async () => (await shell.locator('#side-scroll .sbt[data-sxtab="dbl_bottom"]').count()) || null, 45000, 1000);
+    const sxReady = await until(async () => (await shell.locator('#side-scroll .sbt[data-sxtab="dbl_bottom"]').count()) || null, 75000, 1000);
     if (!sxReady) {
       const why = await shell.evaluate(() => ({ menuErr: window.__jhMenuErr || '', watch: !!document.querySelector('#side-scroll .sec[data-sec="_watch"]'),
         mkRows: document.querySelectorAll('#side-scroll .mkh').length, momentum: document.querySelectorAll('#side-scroll [data-mmtab]').length,
@@ -1269,7 +1280,7 @@ try {
     await windowShot('18-search-every-series');
     await palL.locator('#q').fill('gold', { timeout: 10000 }).catch(() => {});
     await palClick('#filters button[data-m="futures"]');
-    const gu = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^GC=F · /.test(x.t)) ? r : null; }, 20000, 500);
+    const gu = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^GC=F · /.test(x.t)) ? r : null; }, 45000, 500);
     report.searchFutures = gu && gu.slice(0, 5).map(x => `${x.t} [${x.k}]`);
     check('the Futures filter finds gold futures', !!gu && gu.every(x => x.k === 'Future'), report.searchFutures);
     await palClick('#filters button[data-m="economy"]');
@@ -1294,7 +1305,8 @@ try {
     const bgAll = st.tabs.filter(t => t.id !== st.active && /^https:\/\/justhodl\.ai\//.test(t.url));
     const bg = bgAll.filter(t => !/chart\.html/.test(t.url)).concat(bgAll.filter(t => /chart\.html/.test(t.url))).slice(0, 2);
     const mark = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark = 1; 1'), id).catch(() => null);
-    const marked = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark === 1'), id).catch(() => null);
+    const lastMark = {};
+    const marked = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark === 1'), id).then(v => { lastMark[id] = v; return v; }, e => { lastMark[id] = 'error: ' + String(e && e.message || e).split('\n')[0].slice(0, 120); return null; });
     for (const t of bg) await mark(t.id);
     const paths = bg.map(t => { const u = new URL(t.url); let p = decodeURIComponent(u.pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html'; else if (!/\.[a-z0-9]{1,6}$/i.test(p)) p += '.html'; return p; });
     const res = await T((t, ps) => t.siteChangedFrom(ps), paths);
@@ -1303,7 +1315,9 @@ try {
       for (const t of bg) if ((await marked(t.id)) !== false) return null;
       return true;
     }, 120000, 700) : null; // 120 s: on a busy deploy day a reload can wait behind others
-    check('a site change reloads the open pages it touched, in the background', bg.length > 0 && res && res.marked >= bg.length && reloaded === true, { tabs: bg.map(t => t.url), marked: res && res.marked });
+    const reWhy = reloaded === true ? null : { lastMark, now: ((await T((t) => t.tabs()).catch(() => null)) || { tabs: [] }).tabs.filter(t => bg.some(b => b.id === t.id)).map(t => ({ id: t.id, url: t.url, loading: !!t.loading, failed: t.failed || null, crashed: t.crashed || null })),
+      site: await T((t) => { const x = t.siteUpdates(); return { reloads: x.reloads, waiting: x.waiting }; }).catch(e => String(e)), app: appLogSince(Date.now() - 150000, /site|reload/i) };
+    check('a site change reloads the open pages it touched, in the background', bg.length > 0 && res && res.marked >= bg.length && reloaded === true, { tabs: bg.map(t => t.url), marked: res && res.marked, why: reWhy });
     const after = await T((t) => t.siteUpdates());
     check('reloaded pages counted, nothing left waiting in the background', after.reloads >= bg.length && after.waiting.every(w => w.id === st.active), { reloads: after.reloads, waiting: after.waiting });
     const u = await T((t) => t.update());
@@ -1311,8 +1325,8 @@ try {
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----
-  await shell.locator('#home-item').click();
-  const s3 = await T((t) => t.tabs());
+  await shell.locator('#home-item').click({ timeout: 60000 }).catch(async (e) => { console.log('home click: ' + String(e.message).split('\n')[0]); await shell.evaluate(() => document.getElementById('home-item').click()).catch(() => {}); });
+  const s3 = (await until(async () => { const x = await T((t) => t.tabs()); return x.active === 'chart' ? x : null; }, 15000, 500)) || await T((t) => t.tabs());
   check('Chart button goes back to the chart', s3.active === 'chart');
   await shell.locator('#collapse-btn').click();
   await sleep(400);

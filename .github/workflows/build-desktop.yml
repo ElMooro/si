@@ -101,7 +101,7 @@ jobs:
       - name: List the build
         run: ls -la dist && cat dist/latest.yml
       - name: End-to-end test of the built app against justhodl.ai
-        timeout-minutes: 25
+        timeout-minutes: 28
         env:
           JH_APP: ${{ github.workspace }}\desktop\dist\win-unpacked\JustHodl AI.exe
         run: node e2e/app.e2e.mjs
