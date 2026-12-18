@@ -1310,11 +1310,11 @@ try {
     const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { const lines = String(e.message).split('\n'); console.log(`palette click ${sel}: ${lines[0]} | ${lines.filter(l => /intercepts|detached|stable|visible|enabled|retrying/i.test(l)).slice(-4).join(' | ')}`, JSON.stringify(await palState())); return false; } };
     await palClick('#filters button[data-m="economy"]');
     const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 45000, 500);
-    const ueCount = await palL.locator('#count').textContent().catch(() => '');
+    const ueCount = await palL?.locator('#count').textContent().catch(() => '');
     report.searchEconomy = { rows: ue && ue.slice(0, 5).map(x => x.t), count: ueCount };
     check('the Economy filter keeps to economic series and counts every match', !!ue && /of [\d,]{4,}/.test(ueCount), report.searchEconomy);
     await windowShot('18-search-every-series');
-    await palL.locator('#q').fill('gold', { timeout: 10000 }).catch(() => {});
+    await palL?.locator('#q').fill('gold', { timeout: 10000 }).catch(() => {});
     await palClick('#filters button[data-m="futures"]');
     const gu = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^GC=F · /.test(x.t)) ? r : null; }, 45000, 500);
     report.searchFutures = gu && gu.slice(0, 5).map(x => `${x.t} [${x.k}]`);
