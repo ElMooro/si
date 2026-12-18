@@ -91,7 +91,7 @@ from directory_index import (descriptor as index_descriptor, refresh as refresh_
 from warehouse_cache import materialize as warehouse_materialize, evidence as warehouse_cache_evidence
 from directory_publication import publish as publish_directory
 
-VERSION = "1.10.2"   # 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
+VERSION = "1.10.3"   # 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 POLYGON_KEY = os.environ.get("POLYGON_KEY", "")
 FRED_KEY = os.environ.get("FRED_KEY", "")
@@ -2801,8 +2801,8 @@ def tv_equivalents(sym):
                 out.append(("official-yields:de-10y-bbk", "Bund 10-year, daily (Bundesbank)"))
             if cc in _ISO3 and not mm and num == "10":
                 out.append(("fred:IRLTLT01%sM156N" % cc, "10-year government bond yield, monthly (OECD via FRED)"))
-            if cc in _ISO3 and not mm and num in ("03", "3") and cc != "US":
-                out.append(("fred:IR3TIB01%sM156N" % cc, "3-month interbank rate, monthly (OECD via FRED)"))
+            if cc in _ISO3 and mm and num == "03" and cc != "US":      # 1.10.3: only a 3-MONTH bill (XX03MY); a 3-year
+                out.append(("fred:IR3TIB01%sM156N" % cc, "3-month interbank rate, monthly (OECD via FRED)"))   # yield is no 3-month rate
             if cc == "US" and mm and num == "03":
                 out.append(("fred:DTB3", "3-month T-bill secondary market, daily"))
     if ex == "ECONOMICS" and bare in ECON_EQUIV:
