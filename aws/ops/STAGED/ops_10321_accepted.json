@@ -1,0 +1,877 @@
+{
+ "alias": {
+  "ADX:FADBMI": {
+   "kind": "yahoo",
+   "name": "FTSE ADX Basic Materials Index",
+   "rule": "A",
+   "symbol": "FADBMI.FGI",
+   "why": "same instrument under its Yahoo spelling FADBMI.FGI; close 4125.18994140625 on 1797591585 equals TradingView's 4125.19"
+  },
+  "ADX:FADENI": {
+   "kind": "yahoo",
+   "name": "FTSE ADX Energy Index",
+   "rule": "A",
+   "symbol": "FADENI.FGI",
+   "why": "same instrument under its Yahoo spelling FADENI.FGI; close 2455.5400390625 on 1797591585 equals TradingView's 2455.54"
+  },
+  "ADX:FADGI": {
+   "kind": "yahoo",
+   "name": "FTSE ADX General Index",
+   "rule": "A",
+   "symbol": "FADGI.FGI",
+   "why": "same instrument under its Yahoo spelling FADGI.FGI; close 10160.009765625 on 1797591585 equals TradingView's 10160.01"
+  },
+  "ADX:FADGII": {
+   "kind": "yahoo",
+   "name": "FTSE ADX Industrials Index",
+   "rule": "A",
+   "symbol": "FADGII.FGI",
+   "why": "same instrument under its Yahoo spelling FADGII.FGI; close 2775.2900390625 on 1797591585 equals TradingView's 2775.29"
+  },
+  "ADX:FADGMI": {
+   "kind": "yahoo",
+   "name": "FTSE ADX Growth Market Index",
+   "rule": "A",
+   "symbol": "FADGMI.FGI",
+   "why": "same instrument under its Yahoo spelling FADGMI.FGI; close 554.9199829101562 on 1797591584 equals TradingView's 554.92"
+  },
+  "ADX:FADHCI": {
+   "kind": "yahoo",
+   "name": "FTSE ADX Health Care Index",
+   "rule": "A",
+   "symbol": "FADHCI.FGI",
+   "why": "same instrument under its Yahoo spelling FADHCI.FGI; close 2029.2099609375 on 1797591584 equals TradingView's 2029.21"
+  },
+  "ADX:FADX15": {
+   "kind": "yahoo",
+   "name": "FTSE ADX 15 Index",
+   "rule": "A",
+   "symbol": "FADX15.FGI",
+   "why": "same instrument under its Yahoo spelling FADX15.FGI; close 10986.4697265625 on 1797591584 equals TradingView's 10986.47"
+  },
+  "CBOT:AW1!": {
+   "kind": "yahoo",
+   "name": "Bloomberg Commodity Index Futures",
+   "rule": "A",
+   "symbol": "AW=F",
+   "why": "same instrument under its Yahoo spelling AW=F; close 126.20999908447266 on 1797605416 equals TradingView's 126.4"
+  },
+  "CBOT_MINI:10Y1!": {
+   "kind": "yahoo",
+   "name": "10-Year Yield Futures",
+   "rule": "A",
+   "symbol": "10Y=F",
+   "why": "same instrument under its Yahoo spelling 10Y=F; close 4.988999843597412 on 1797605186 equals TradingView's 4.989"
+  },
+  "CME:RDA1!": {
+   "kind": "yahoo",
+   "name": "Russell 2000 Annual Dividend Index Futures",
+   "rule": "A",
+   "symbol": "RDA=F",
+   "why": "same instrument under its Yahoo spelling RDA=F; close 37.79999923706055 on 1797537960 equals TradingView's 37.8"
+  },
+  "CME:SR31!": {
+   "kind": "yahoo",
+   "name": "Three-Month SOFR Futures",
+   "rule": "A",
+   "symbol": "SR3=F",
+   "why": "same instrument under its Yahoo spelling SR3=F; close 95.38500213623047 on 1797605944 equals TradingView's 95.38"
+  },
+  "CME_MINI:E71!": {
+   "kind": "yahoo",
+   "name": "E-mini Euro FX Futures",
+   "rule": "A",
+   "symbol": "E7=F",
+   "why": "same instrument under its Yahoo spelling E7=F; close 1.0714999437332153 on 1797605944 equals TradingView's 1.0719"
+  },
+  "CME_MINI:EMD1!": {
+   "kind": "yahoo",
+   "name": "E-mini S&P MidCap 400 Futures",
+   "rule": "A",
+   "symbol": "EMD=F",
+   "why": "same instrument under its Yahoo spelling EMD=F; close 3574.89990234375 on 1797605955 equals TradingView's 3583.8"
+  },
+  "CME_MINI:J71!": {
+   "kind": "yahoo",
+   "name": "E-mini Japanese Yen Futures",
+   "rule": "A",
+   "symbol": "J7=F",
+   "why": "same instrument under its Yahoo spelling J7=F; close 0.006227999925613403 on 1797605464 equals TradingView's 0.006227"
+  },
+  "COMEX_MINI:MHG1!": {
+   "kind": "yahoo",
+   "name": "Micro Copper Futures",
+   "rule": "A",
+   "symbol": "MHG=F",
+   "why": "same instrument under its Yahoo spelling MHG=F; close 5.432499885559082 on 1797606110 equals TradingView's 5.4415"
+  },
+  "DFM:DFMCSI": {
+   "kind": "yahoo",
+   "name": "DFM Consumer Staples Index",
+   "rule": "A",
+   "symbol": "DFMCSI.AE",
+   "why": "same instrument under its Yahoo spelling DFMCSI.AE; close 79.54000091552734 on 1797591621 equals TradingView's 79.54"
+  },
+  "DFM:DFMFI": {
+   "kind": "yahoo",
+   "name": "DFM Financials Index",
+   "rule": "A",
+   "symbol": "DFMFI.AE",
+   "why": "same instrument under its Yahoo spelling DFMFI.AE; close 5117.06982421875 on 1797591621 equals TradingView's 5117.07"
+  },
+  "DFM:DFMGI": {
+   "kind": "yahoo",
+   "name": "DFM General Index",
+   "rule": "A",
+   "symbol": "DFMGI.AE",
+   "why": "same instrument under its Yahoo spelling DFMGI.AE; close 6863.2998046875 on 1797591621 equals TradingView's 6863.3"
+  },
+  "DFM:DFMII": {
+   "kind": "yahoo",
+   "name": "DFM Industrials Index",
+   "rule": "A",
+   "symbol": "DFMII.AE",
+   "why": "same instrument under its Yahoo spelling DFMII.AE; close 4783.60986328125 on 1797591621 equals TradingView's 4783.61"
+  },
+  "DFM:DFMMI": {
+   "kind": "yahoo",
+   "name": "DFM Materials Index",
+   "rule": "A",
+   "symbol": "DFMMI.AE",
+   "why": "same instrument under its Yahoo spelling DFMMI.AE; close 411.739990234375 on 1797591621 equals TradingView's 411.74"
+  },
+  "DFM:DFMREI": {
+   "kind": "yahoo",
+   "name": "DFM Real Estate Index",
+   "rule": "A",
+   "symbol": "DFMREI.AE",
+   "why": "same instrument under its Yahoo spelling DFMREI.AE; close 13705.900390625 on 1797591621 equals TradingView's 13705.9"
+  },
+  "DFM:DFMSI": {
+   "kind": "yahoo",
+   "name": "DFM Shari'a Index",
+   "rule": "A",
+   "symbol": "DFMSI.AE",
+   "why": "same instrument under its Yahoo spelling DFMSI.AE; close 3850.469970703125 on 1797591621 equals TradingView's 3850.47"
+  },
+  "ECONOMICS:AFGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "AFG",
+   "kind": "imfdm",
+   "name": "Afghanistan Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP AFG latest 2025 = 7.6 equals TradingView's 7.6"
+  },
+  "ECONOMICS:AOGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "AGO",
+   "kind": "imfdm",
+   "name": "Angola Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP AGO latest 2025 = 52.9 equals TradingView's 52.87"
+  },
+  "ECONOMICS:BIGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "BDI",
+   "kind": "imfdm",
+   "name": "Burundi Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP BDI latest 2025 = 42.0 equals TradingView's 42.01"
+  },
+  "ECONOMICS:BJGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "BEN",
+   "kind": "imfdm",
+   "name": "Benin Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP BEN latest 2025 = 59.3 equals TradingView's 59.3"
+  },
+  "ECONOMICS:BNGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "BRN",
+   "kind": "imfdm",
+   "name": "Brunei Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP BRN latest 2025 = 1.6 equals TradingView's 1.64"
+  },
+  "ECONOMICS:CFGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "CAF",
+   "kind": "imfdm",
+   "name": "Central African Republic Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP CAF latest 2025 = 42.6 equals TradingView's 42.56"
+  },
+  "ECONOMICS:CNIC": {
+   "ind": "NE.GDI.STKB.CN",
+   "iso3": "CHN",
+   "kind": "worldbank",
+   "name": "China Changes In Inventories",
+   "rule": "B",
+   "why": "World Bank NE.GDI.STKB.CN CHN latest 2025 = 1536610000000.0 equals TradingView's 1536610000000"
+  },
+  "ECONOMICS:CVGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "CPV",
+   "kind": "imfdm",
+   "name": "Cape Verde Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP CPV latest 2025 = 115.4 equals TradingView's 115.41"
+  },
+  "ECONOMICS:DJGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "DJI",
+   "kind": "imfdm",
+   "name": "Djibouti Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP DJI latest 2025 = 31.3 equals TradingView's 31.33"
+  },
+  "ECONOMICS:DZGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "DZA",
+   "kind": "imfdm",
+   "name": "Algeria Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP DZA latest 2025 = 52.1 equals TradingView's 52.08"
+  },
+  "ECONOMICS:ECGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "ECU",
+   "kind": "imfdm",
+   "name": "Ecuador Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP ECU latest 2025 = 54.5 equals TradingView's 54.51"
+  },
+  "ECONOMICS:GAGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GAB",
+   "kind": "imfdm",
+   "name": "Gabon Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GAB latest 2025 = 84.2 equals TradingView's 84.2"
+  },
+  "ECONOMICS:GEDIR": {
+   "key": "MFS_IR:GEO.MFS135_RT_PT_A_PT.M",
+   "kind": "imf",
+   "name": "Georgia Deposit Interest Rate",
+   "rule": "C",
+   "why": "IMF Georgia / Deposit Rate, Percent per annum / Monthly, 9.09231561204555 on 2026-08-01 equals TradingView's 9.09"
+  },
+  "ECONOMICS:GHGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GHA",
+   "kind": "imfdm",
+   "name": "Ghana Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GHA latest 2025 = 48.8 equals TradingView's 48.81"
+  },
+  "ECONOMICS:GMGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GMB",
+   "kind": "imfdm",
+   "name": "Gambia Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GMB latest 2025 = 73.7 equals TradingView's 73.67"
+  },
+  "ECONOMICS:GNGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GIN",
+   "kind": "imfdm",
+   "name": "Guinea Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GIN latest 2025 = 36.3 equals TradingView's 36.3"
+  },
+  "ECONOMICS:GQGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GNQ",
+   "kind": "imfdm",
+   "name": "Equatorial Guinea Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GNQ latest 2025 = 35.4 equals TradingView's 35.37"
+  },
+  "ECONOMICS:GWGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GNB",
+   "kind": "imfdm",
+   "name": "Guinea Bissau Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GNB latest 2025 = 75.1 equals TradingView's 75.1"
+  },
+  "ECONOMICS:GYGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "GUY",
+   "kind": "imfdm",
+   "name": "Guyana Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP GUY latest 2025 = 28.9 equals TradingView's 28.91"
+  },
+  "ECONOMICS:HKGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "HKG",
+   "kind": "imfdm",
+   "name": "Hong Kong Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP HKG latest 2025 = 12.1 equals TradingView's 12.07"
+  },
+  "ECONOMICS:HNGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "HND",
+   "kind": "imfdm",
+   "name": "Honduras Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP HND latest 2025 = 40.3 equals TradingView's 40.34"
+  },
+  "ECONOMICS:HTGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "HTI",
+   "kind": "imfdm",
+   "name": "Haiti Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP HTI latest 2025 = 12.3 equals TradingView's 12.35"
+  },
+  "ECONOMICS:KEGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "KEN",
+   "kind": "imfdm",
+   "name": "Kenya Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP KEN latest 2025 = 71.3 equals TradingView's 71.27"
+  },
+  "ECONOMICS:KMGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "COM",
+   "kind": "imfdm",
+   "name": "Comoros Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP COM latest 2025 = 30.5 equals TradingView's 30.51"
+  },
+  "ECONOMICS:KWGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "KWT",
+   "kind": "imfdm",
+   "name": "Kuwait Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP KWT latest 2025 = 14.6 equals TradingView's 14.6"
+  },
+  "ECONOMICS:LAGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "LAO",
+   "kind": "imfdm",
+   "name": "Laos Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP LAO latest 2025 = 88.8 equals TradingView's 88.78"
+  },
+  "ECONOMICS:LIUR": {
+   "ind": "LUR",
+   "iso3": "LIE",
+   "kind": "imfdm",
+   "name": "Liechtenstein Unemployment Rate",
+   "rule": "B",
+   "why": "IMF DataMapper LUR LIE latest 2025 = 2.0 equals TradingView's 2"
+  },
+  "ECONOMICS:LRGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "LBR",
+   "kind": "imfdm",
+   "name": "Liberia Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP LBR latest 2025 = 55.1 equals TradingView's 55.09"
+  },
+  "ECONOMICS:MAM2": {
+   "ind": "FM.LBL.BMNY.CN",
+   "iso3": "MAR",
+   "kind": "worldbank",
+   "name": "Morocco Money Supply M2",
+   "rule": "B",
+   "why": "World Bank FM.LBL.BMNY.CN MAR latest 2025 = 1891986284353.19 equals TradingView's 1894236000000"
+  },
+  "ECONOMICS:MGGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "MDG",
+   "kind": "imfdm",
+   "name": "Madagascar Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP MDG latest 2025 = 47.7 equals TradingView's 47.75"
+  },
+  "ECONOMICS:MKGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "MKD",
+   "kind": "imfdm",
+   "name": "Macedonia Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP MKD latest 2025 = 52.6 equals TradingView's 52.6"
+  },
+  "ECONOMICS:MMGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "MMR",
+   "kind": "imfdm",
+   "name": "Myanmar Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP MMR latest 2025 = 51.9 equals TradingView's 51.95"
+  },
+  "ECONOMICS:MRGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "MRT",
+   "kind": "imfdm",
+   "name": "Mauritania Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP MRT latest 2025 = 40.4 equals TradingView's 40.38"
+  },
+  "ECONOMICS:MVINTR": {
+   "key": "MFS_IR:MDV.DISR_RT_PT_A_PT.M",
+   "kind": "imf",
+   "name": "Maldives Interest Rate",
+   "rule": "C",
+   "why": "IMF Maldives / Discount Rate, Percent per annum / Monthly, 7.0 on 2026-10-01 equals TradingView's 7"
+  },
+  "ECONOMICS:MWINTR": {
+   "key": "MFS_IR:MWI.DISR_RT_PT_A_PT.Q",
+   "kind": "imf",
+   "name": "Malawi Interest Rate",
+   "rule": "C",
+   "why": "IMF Malawi / Discount Rate, Percent per annum / Quarterly, 24.0 on 2026-07-01 equals TradingView's 24"
+  },
+  "ECONOMICS:NEGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "NER",
+   "kind": "imfdm",
+   "name": "Niger Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP NER latest 2025 = 45.5 equals TradingView's 45.53"
+  },
+  "ECONOMICS:NGGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "NGA",
+   "kind": "imfdm",
+   "name": "Nigeria Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP NGA latest 2025 = 36.1 equals TradingView's 36.06"
+  },
+  "ECONOMICS:NIGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "NIC",
+   "kind": "imfdm",
+   "name": "Nicaragua Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP NIC latest 2025 = 34.6 equals TradingView's 34.63"
+  },
+  "ECONOMICS:PAGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "PAN",
+   "kind": "imfdm",
+   "name": "Panama Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP PAN latest 2025 = 56.6 equals TradingView's 56.58"
+  },
+  "ECONOMICS:PYGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "PRY",
+   "kind": "imfdm",
+   "name": "Paraguay Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP PRY latest 2025 = 38.2 equals TradingView's 38.19"
+  },
+  "ECONOMICS:QAGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "QAT",
+   "kind": "imfdm",
+   "name": "Qatar Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP QAT latest 2025 = 42.5 equals TradingView's 42.47"
+  },
+  "ECONOMICS:RSGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "SRB",
+   "kind": "imfdm",
+   "name": "Serbia Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP SRB latest 2025 = 42.2 equals TradingView's 42.23"
+  },
+  "ECONOMICS:SLGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "SLE",
+   "kind": "imfdm",
+   "name": "Sierra Leone Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP SLE latest 2025 = 51.4 equals TradingView's 51.4"
+  },
+  "ECONOMICS:SNGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "SEN",
+   "kind": "imfdm",
+   "name": "Senegal Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP SEN latest 2025 = 127.7 equals TradingView's 127.74"
+  },
+  "ECONOMICS:SRGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "SUR",
+   "kind": "imfdm",
+   "name": "Suriname Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP SUR latest 2025 = 96.9 equals TradingView's 96.87"
+  },
+  "ECONOMICS:STGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "STP",
+   "kind": "imfdm",
+   "name": "Sao Tome and Principe Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP STP latest 2025 = 59.1 equals TradingView's 59.13"
+  },
+  "ECONOMICS:TDGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "TCD",
+   "kind": "imfdm",
+   "name": "Chad Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP TCD latest 2025 = 33.3 equals TradingView's 33.32"
+  },
+  "ECONOMICS:TGGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "TGO",
+   "kind": "imfdm",
+   "name": "Togo Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP TGO latest 2025 = 64.9 equals TradingView's 64.86"
+  },
+  "ECONOMICS:TMGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "TKM",
+   "kind": "imfdm",
+   "name": "Turkmenistan Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP TKM latest 2025 = 3.1 equals TradingView's 3.07"
+  },
+  "ECONOMICS:TWCAG": {
+   "ind": "BCA_NGDPD",
+   "iso3": "TWN",
+   "kind": "imfdm",
+   "name": "Taiwan Current Account To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper BCA_NGDPD TWN latest 2025 = 20.0 equals TradingView's 20.03"
+  },
+  "ECONOMICS:TWIRYY": {
+   "ind": "PCPIPCH",
+   "iso3": "TWN",
+   "kind": "imfdm",
+   "name": "Taiwan Inflation Rate YoY",
+   "rule": "B",
+   "why": "IMF DataMapper PCPIPCH TWN latest 2025 = 2.5 equals TradingView's 2.53"
+  },
+  "ECONOMICS:TZGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "TZA",
+   "kind": "imfdm",
+   "name": "Tanzania Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP TZA latest 2025 = 49.8 equals TradingView's 49.82"
+  },
+  "ECONOMICS:UZGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "UZB",
+   "kind": "imfdm",
+   "name": "Uzbekistan Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP UZB latest 2025 = 28.6 equals TradingView's 28.59"
+  },
+  "ECONOMICS:VNGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "VNM",
+   "kind": "imfdm",
+   "name": "Vietnam Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP VNM latest 2025 = 30.5 equals TradingView's 30.48"
+  },
+  "ECONOMICS:ZWGDG": {
+   "ind": "GGXWDG_NGDP",
+   "iso3": "ZWE",
+   "kind": "imfdm",
+   "name": "Zimbabwe Government Debt To GDP",
+   "rule": "B",
+   "why": "IMF DataMapper GGXWDG_NGDP ZWE latest 2025 = 38.0 equals TradingView's 37.96"
+  },
+  "FTSE:AIM1": {
+   "kind": "yahoo",
+   "name": "FTSE AIM 100 Index",
+   "rule": "A",
+   "symbol": "AIM1.L",
+   "why": "same instrument under its Yahoo spelling AIM1.L; close 3347.320068359375 on 1797605760 equals TradingView's 3344.71"
+  },
+  "FTSE:AIM5": {
+   "kind": "yahoo",
+   "name": "FTSE AIM UK 50 Index",
+   "rule": "A",
+   "symbol": "AIM5.L",
+   "why": "same instrument under its Yahoo spelling AIM5.L; close 3822.550048828125 on 1797605760 equals TradingView's 3818.06"
+  },
+  "FTSE:FCSE": {
+   "kind": "yahoo",
+   "name": "FTSE CSE Morocco 15 Index",
+   "rule": "A",
+   "symbol": "FCSE.FGI",
+   "why": "same instrument under its Yahoo spelling FCSE.FGI; close 15394.0498046875 on 1797605775 equals TradingView's 15412.85"
+  },
+  "FTSE:ITLMS": {
+   "kind": "yahoo",
+   "name": "FTSE Italia All-Share Index",
+   "rule": "A",
+   "symbol": "ITLMS.MI",
+   "why": "same instrument under its Yahoo spelling ITLMS.MI; close 52380.21875 on 1797605775 equals TradingView's 52379.84"
+  },
+  "FTSE:ITSC": {
+   "kind": "yahoo",
+   "name": "FTSE Italia Small Cap Index",
+   "rule": "A",
+   "symbol": "ITSC.MI",
+   "why": "same instrument under its Yahoo spelling ITSC.MI; close 35898.0390625 on 1797605805 equals TradingView's 35866.97"
+  },
+  "FTSE:WIEGY": {
+   "kind": "yahoo",
+   "name": "FTSE Egypt Index",
+   "rule": "A",
+   "symbol": "WIEGY.FGI",
+   "why": "same instrument under its Yahoo spelling WIEGY.FGI; close 19588.150390625 on 1797510584 equals TradingView's 19588.15"
+  },
+  "FX_IDC:AUXXDR": {
+   "kind": "yahoo",
+   "name": "AUSTRALIAN DOLLAR REFERENCE RATE / SPECIAL DRAWING RIGHT",
+   "rule": "A",
+   "symbol": "AUXXDR=X",
+   "why": "same instrument under its Yahoo spelling AUXXDR=X; close 0.4869999885559082 on 1797573327 equals TradingView's 0.487"
+  },
+  "FX_IDC:GIPUSD": {
+   "kind": "yahoo",
+   "name": "GIBRALTAR POUND / U.S. DOLLAR",
+   "rule": "A",
+   "symbol": "GIPUSD=X",
+   "why": "same instrument under its Yahoo spelling GIPUSD=X; close 1.2795906066894531 on 1797603945 equals TradingView's 1.27905"
+  },
+  "FX_IDC:JPYTHX": {
+   "kind": "yahoo",
+   "name": "JAPANESE YEN / THAI BAHT REFERENCE RATE",
+   "rule": "A",
+   "symbol": "JPYTHX=X",
+   "why": "same instrument under its Yahoo spelling JPYTHX=X; close 0.2069920003414154 on 1797597955 equals TradingView's 0.206992"
+  },
+  "FX_IDC:SGDXDR": {
+   "kind": "yahoo",
+   "name": "SINGAPORE DOLLAR / SPECIAL DRAWING RIGHT",
+   "rule": "A",
+   "symbol": "SGDXDR=X",
+   "why": "same instrument under its Yahoo spelling SGDXDR=X; close 0.5775570273399353 on 1797519643 equals TradingView's 0.577557"
+  },
+  "FX_IDC:XDRBRX": {
+   "kind": "yahoo",
+   "name": "SPECIAL DRAWING RIGHT / BRAZILIAN REAL REFERENCE RATE",
+   "rule": "A",
+   "symbol": "XDRBRX=X",
+   "why": "same instrument under its Yahoo spelling XDRBRX=X; close 7.602200031280518 on 1797524138 equals TradingView's 7.6022"
+  },
+  "FX_IDC:XDRDKX": {
+   "kind": "yahoo",
+   "name": "SPECIAL DRAWING RIGHT / DKX",
+   "rule": "A",
+   "symbol": "XDRDKX=X",
+   "why": "same instrument under its Yahoo spelling XDRDKX=X; close 9.276300430297852 on 1797521458 equals TradingView's 9.2763"
+  },
+  "HOSE:VNINDEX": {
+   "kind": "yahoo",
+   "name": "VNINDEX",
+   "rule": "A",
+   "symbol": "^VNINDEX.VN",
+   "why": "same instrument under its Yahoo spelling ^VNINDEX.VN; close 1643.3299560546875 on 1797582800 equals TradingView's 1643.33"
+  },
+  "NEO:BND": {
+   "kind": "yahoo",
+   "name": "Purpose Global Bond Fund",
+   "rule": "A",
+   "symbol": "BND.TO",
+   "why": "same instrument under its Yahoo spelling BND.TO; close 16.84000015258789 on 1797604200 equals TradingView's 16.83"
+  },
+  "PSE:PSEI": {
+   "kind": "yahoo",
+   "name": "PSEi Index",
+   "rule": "A",
+   "symbol": "PSEI.PS",
+   "why": "same instrument under its Yahoo spelling PSEI.PS; close 5597.1201171875 on 1797576600 equals TradingView's 5597.12"
+  },
+  "SIX:BUYB.USD": {
+   "kind": "yahoo",
+   "name": "Invesco Global Buyback Achievers UCITS ETF",
+   "rule": "A",
+   "symbol": "BUYB.SW",
+   "why": "same instrument under its Yahoo spelling BUYB.SW; close 70.44999694824219 on 1797494400 equals TradingView's 69.84"
+  },
+  "TADAWUL:TASI": {
+   "kind": "yahoo",
+   "name": "Tadawul All Shares Index",
+   "rule": "A",
+   "symbol": "^TASI.SR",
+   "why": "same instrument under its Yahoo spelling ^TASI.SR; close 9831.0302734375 on 1797509999 equals TradingView's 9831.03"
+  },
+  "TPEX:00859B": {
+   "kind": "yahoo",
+   "name": "CAPITAL ICE BofAML 0-1 YEAR US TREASURY ETF",
+   "rule": "A",
+   "symbol": "00859B.TWO",
+   "why": "same instrument under its Yahoo spelling 00859B.TWO; close 42.209999084472656 on 1797555600 equals TradingView's 42.21"
+  },
+  "TSE:2048": {
+   "kind": "yahoo",
+   "name": "NEXT NOTES Nomura Japan Equity High Dividend 70, Net Total Return US Dollar Hedged Index ETN",
+   "rule": "A",
+   "symbol": "2048.T",
+   "why": "same instrument under its Yahoo spelling 2048.T; close 56680 on 1797465600 equals TradingView's 56680"
+  },
+  "TSE:2066": {
+   "kind": "yahoo",
+   "name": "NEXT NOTES Tokyo Stock Exchange REIT Net Total Return US Dollar Hedged Index ETN",
+   "rule": "A",
+   "symbol": "2066.T",
+   "why": "same instrument under its Yahoo spelling 2066.T; close 23860 on 1797300157 equals TradingView's 23860"
+  },
+  "TVC:AXY": {
+   "kind": "yahoo",
+   "name": "Australian Dollar Currency Index",
+   "rule": "A",
+   "symbol": "^XDA",
+   "why": "same instrument under its Yahoo spelling ^XDA; close 64.58999633789062 on 1797604200 equals TradingView's 64.5665"
+  },
+  "TVC:EXY": {
+   "kind": "yahoo",
+   "name": "Euro Currency Index",
+   "rule": "A",
+   "symbol": "^XDE",
+   "why": "same instrument under its Yahoo spelling ^XDE; close 106.77050018310547 on 1797604200 equals TradingView's 106.7875"
+  },
+  "TVC:JXY": {
+   "kind": "yahoo",
+   "name": "Japanese Yen Currency Index",
+   "rule": "A",
+   "symbol": "^XDN",
+   "why": "same instrument under its Yahoo spelling ^XDN; close 61.8401985168457 on 1797604200 equals TradingView's 61.8476"
+  },
+  "TVC:SXY": {
+   "kind": "yahoo",
+   "name": "Swiss Franc Currency Index",
+   "rule": "A",
+   "symbol": "^XDS",
+   "why": "same instrument under its Yahoo spelling ^XDS; close 115.00859832763672 on 1797604200 equals TradingView's 115.0186"
+  },
+  "TVC:XAX": {
+   "kind": "yahoo",
+   "name": "NYSE American Composite Index",
+   "rule": "A",
+   "symbol": "^XAX",
+   "why": "same instrument under its Yahoo spelling ^XAX; close 7168.0478515625 on 1797604200 equals TradingView's 7170.0117"
+  },
+  "TVC:ZXY": {
+   "kind": "yahoo",
+   "name": "New Zealand Dollar Currency Index",
+   "rule": "A",
+   "symbol": "^XDZ",
+   "why": "same instrument under its Yahoo spelling ^XDZ; close 53.44649887084961 on 1797606709 equals TradingView's 53.4225"
+  },
+  "XETR:4RT6": {
+   "kind": "yahoo",
+   "name": "WisdomTree WTI Crude Oil 2x Daily Leveraged",
+   "rule": "A",
+   "symbol": "LOIL.MI",
+   "why": "same instrument under its Yahoo spelling LOIL.MI; close 20.8799991607666 on 1797580800 equals TradingView's 20.85"
+  }
+ },
+ "econ": {
+  "ECONOMICS:BGCU": {
+   "date": "2026-07-01",
+   "id": "oecd:OECD.SDD.STES,DSD_STES@DF_BTS,4.0:BGR.Q.CURT.PB.C.Y._Z.C.N",
+   "mode": "price",
+   "name": "Bulgaria / Rate of capacity utilisation / Manufacturing / Calendar and seasonally adjusted / Current / National",
+   "scale": 1,
+   "tv": 72,
+   "val": 72.5
+  },
+  "ECONOMICS:IRCOP": {
+   "date": "2026-09-01",
+   "id": "eia:STEO.COPR_IR",
+   "mode": "price",
+   "name": "Crude Oil Production, Iran",
+   "scale": 1000000.0,
+   "tv": 1914000,
+   "val": 1.9
+  },
+  "ECONOMICS:LTCU": {
+   "date": "2026-10-01",
+   "id": "oecd:OECD.SDD.STES,DSD_STES@DF_BTS,4.0:LTU.Q.CURT.PB.C.Y._Z.C.N",
+   "mode": "price",
+   "name": "Lithuania / Rate of capacity utilisation / Manufacturing / Calendar and seasonally adjusted / Current / National",
+   "scale": 1,
+   "tv": 70,
+   "val": 70.0
+  },
+  "ECONOMICS:LVCU": {
+   "date": "2026-10-01",
+   "id": "oecd:OECD.SDD.STES,DSD_STES@DF_BTS,4.0:LVA.Q.CURT.PB.C.Y._Z.C.N",
+   "mode": "price",
+   "name": "Latvia / Rate of capacity utilisation / Manufacturing / Calendar and seasonally adjusted / Current / National",
+   "scale": 1,
+   "tv": 76.9,
+   "val": 76.9
+  },
+  "ECONOMICS:ROCU": {
+   "date": "2026-10-01",
+   "id": "oecd:OECD.SDD.STES,DSD_STES@DF_BTS,4.0:ROU.Q.CURT.PB.C.Y._Z.C.N",
+   "mode": "price",
+   "name": "Romania / Rate of capacity utilisation / Manufacturing / Calendar and seasonally adjusted / Current / National",
+   "scale": 1,
+   "tv": 65.6,
+   "val": 65.6
+  }
+ },
+ "fred": {
+  "ECONOMICS:BGCIR": {
+   "name": "Bulgaria Core Inflation Rate YoY",
+   "terms": [
+    [
+     "00XEFDBGM086NEST",
+     1,
+     "pc1"
+    ]
+   ],
+   "why": "Harmonized Index of Consumer Prices: Overall Index Excluding Energy, Food, Alcohol, and Tobacco for Bulgaria (change on a year, FRED pc1), 4.8172 on 2026-11-01 equals TradingView's 4.8"
+  },
+  "ECONOMICS:COIPMM": {
+   "name": "Colombia Industrial Production MoM",
+   "terms": [
+    [
+     "COLPRINTO01GPSAM",
+     1,
+     "lin"
+    ]
+   ],
+   "why": "Production: Industry: Total Industry Excluding Construction for Colombia, -4.0562842005 on 2026-08-01 equals TradingView's -4.05"
+  },
+  "ECONOMICS:ROCIR": {
+   "name": "Romania Core Inflation Rate YoY",
+   "terms": [
+    [
+     "00XEFDROM086NEST",
+     1,
+     "pc1"
+    ]
+   ],
+   "why": "Harmonized Index of Consumer Prices: Overall Index Excluding Energy, Food, Alcohol, and Tobacco for Romania (change on a year, FRED pc1), 7.0685 on 2026-11-01 equals TradingView's 7.1"
+  },
+  "OMXCOP:OMXC20": {
+   "name": "OMX Copenhagen 20 Index",
+   "terms": [
+    [
+     "NASDAQOMXC20",
+     1,
+     "lin"
+    ]
+   ],
+   "why": "FRED's copy of the same index (fred:NASDAQOMXC20), close 1639.91 on 2026-12-14 equals TradingView's 1634.0952"
+  }
+ }
+}
