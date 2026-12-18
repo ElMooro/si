@@ -5,6 +5,9 @@ that find it), and either check (a Yahoo symbol the daily run confirms still cha
 lib=True (kept only when the data library has that series today). Nothing here is a value:
 it only says where a series lives.
 """
+import json
+import os
+
 
 def _y(sym, name, cat, alias=(), src="Yahoo Finance"):
     return {"id": sym, "name": name, "cat": cat, "src": src, "alias": list(alias), "check": sym}
@@ -214,6 +217,41 @@ CRYPTO = [
     for c in _ORDER
 ]
 
-# Rank order across categories: the names people type most come first.
-HEADLINES = INDICES[:7] + BONDS[:6] + FUTURES[:12] + CRYPTO[:6] + ECONOMY[:8] + FOREX[:6] \
-    + INDICES[7:] + BONDS[6:] + FUTURES[12:] + CRYPTO[6:] + ECONOMY[8:] + FOREX[6:]
+# Standard names (US10Y, DXY, ES1!, BTPBUND, HYYTW ...): the same table the chart's symbol search and the data
+# proxy use (scripts/build_std_names.py writes std-names.json beside this file). Each opens on its standard name,
+# which the directory reads from the freshest of its sources, and every key the table knows finds it.
+_STD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-names.json")
+_STD_CAT = {"index": "i", "future": "u", "commodity": "u", "fx": "x", "crypto": "c",
+            "yield": "b", "credit": "b", "rate": "b"}
+_STD_ALIASES = 60
+
+
+def standard_rows(path=_STD_FILE):
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return []
+    entries = doc.get("entries") or []
+    keys = {}
+    for k, i in (doc.get("keys") or {}).items():
+        if isinstance(i, int) and 0 <= i < len(entries):
+            keys.setdefault(i, []).append(k)
+    out, seen = [], set()
+    for i, e in enumerate(entries):
+        if len(e) < 4 or not e[3] or e[3] in seen or e[1] not in _STD_CAT:
+            continue
+        seen.add(e[3])
+        alias = sorted(keys.get(i, []), key=lambda k: (len(k), k))[:_STD_ALIASES]
+        out.append({"id": e[3], "name": e[0], "cat": _STD_CAT[e[1]], "src": "Standard name",
+                    "alias": alias, "check": None, "std": True})
+    return out
+
+
+STANDARD = standard_rows()
+_STD_IDS = {h["id"] for h in STANDARD}
+
+# Rank order across categories: standard names first (the names people type), then the hand-picked rows.
+HEADLINES = STANDARD + [h for h in (
+    INDICES[:7] + BONDS[:6] + FUTURES[:12] + CRYPTO[:6] + ECONOMY[:8] + FOREX[:6]
+    + INDICES[7:] + BONDS[6:] + FUTURES[12:] + CRYPTO[6:] + ECONOMY[8:] + FOREX[6:]) if h["id"] not in _STD_IDS]

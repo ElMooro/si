@@ -6,6 +6,7 @@ data/library/ from S3.
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import os
 import re
 import sys
 import unittest
@@ -179,8 +180,25 @@ class Build(unittest.TestCase):
         cats = {c for c, _ in C.CATS}
         for h in H.HEADLINES:
             self.assertIn(h["cat"], cats)
-            self.assertTrue(h.get("check") or h.get("lib") or h["cat"] == "c", h["id"])
-        self.assertEqual(len([h for h in H.HEADLINES if h["cat"] == "c"]), len(H.CRYPTO_TAPE))
+            self.assertTrue(h.get("check") or h.get("lib") or h.get("std") or h["cat"] == "c", h["id"])
+        self.assertEqual(len([h for h in H.HEADLINES if h["cat"] == "c" and not h.get("std")]), len(H.CRYPTO_TAPE))
+
+    def test_standard_names_lead_and_find_us10y(self):
+        self.assertGreater(len(H.STANDARD), 700)
+        self.assertEqual(H.HEADLINES[0]["id"], "SPX")                    # the S&P 500 first
+        us = [h for h in H.STANDARD if h["id"] == "US10Y"][0]
+        self.assertEqual(us["cat"], "b")
+        self.assertIn("US10Y", us["alias"])
+        ids = [h["id"] for h in H.HEADLINES]
+        self.assertLess(ids.index("US10Y"), ids.index("^TNX"))         # the standard name before the Yahoo row
+        self.assertIn("DXY", ids)
+        self.assertIn("HYYTW", ids)
+
+    def test_standard_copy_matches_symdir(self):
+        here = os.path.dirname(os.path.abspath(H.__file__))
+        a = Path(here, "std-names.json").read_bytes()
+        b = Path(here, "..", "..", "justhodl-symdir", "source", "std-names.json").read_bytes()
+        self.assertEqual(a, b, "run scripts/build_std_names.py")
 
 
 class FakeS3:
