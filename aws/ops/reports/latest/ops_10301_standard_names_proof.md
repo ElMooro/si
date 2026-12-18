@@ -1,0 +1,421 @@
+# ops 10301 - standard names after the fix (US10Y, DXY, ES1!, BTCUSD ...): quote, series, search, 2026-12-18T04:43+00:00
+
+**Status:** success  
+**Duration:** 1155.1s  
+**Finished:** 2026-12-18T05:02:34+00:00  
+
+## Data
+
+| names | priced | queries |
+|---|---|---|
+| 142 | 122 | 38 |
+
+## Log
+## 1. /quote on the data proxy
+
+- `04:50:10` US01M              OK   US 1-month Treasury yield  last=4.31  2026-12-17
+- `04:50:10` US03M              OK   US 3-month Treasury yield  last=4.4  2026-12-17
+- `04:50:10` US06M              OK   US 6-month Treasury yield  last=4.6  2026-12-17
+- `04:50:10` US01Y              OK   US 1-year Treasury yield  last=4.73  2026-12-17
+- `04:50:10` US02Y              OK   US 2-year Treasury yield  last=4.81  2026-12-17
+- `04:50:10` US03Y              OK   US 3-year Treasury yield  last=4.81  2026-12-17
+- `04:50:10` US05Y              OK   US 5-year Treasury yield  last=4.82  2026-12-17
+- `04:50:10` US07Y              OK   US 7-year Treasury yield  last=4.89  2026-12-17
+- `04:50:10` US10Y              OK   US 10-year Treasury yield  last=4.99  2026-12-17
+- `04:50:10` US20Y              OK   US 20-year Treasury yield  last=5.41  2026-12-17
+- `04:50:10` US30Y              OK   US 30-year Treasury yield  last=5.38  2026-12-17
+- `04:50:10` UST10Y             OK   US 10-year Treasury yield  last=4.99  2026-12-17
+- `04:50:10` TNX                OK   US 10-year Treasury yield  last=4.99  2026-12-17
+- `04:50:10` ^TNX               OK   ^TNX  last=4.84  2026-12-15
+- `04:50:10` TVC:US10Y          OK   Market Yield on U.S. Treasury Securities at 10-Yea  last=4.84  2026-12-15
+- `04:50:10` TVC:US02Y          OK   Market Yield on U.S. Treasury Securities at 2-Year  last=4.71  2026-12-16
+- `04:50:10` TVC:US30Y          OK   Market Yield on U.S. Treasury Securities at 30-Yea  last=5.24  2026-12-15
+- `04:50:10` TVC:TNX            OK   TNX (TVC)  last=5.2769999504089355  2026-10-02
+- `04:50:10` US10               OK   US 10-year Treasury yield  last=4.99  2026-12-17
+- `04:50:10` 10Y                OK   US 10-year Treasury yield  last=4.99  2026-12-17
+- `04:50:10` DE10Y              OK   Germany 10-year government bond yield  last=3.19  2026-12-17
+- `04:50:10` JP10Y              OK   Japan 10-year government bond yield  last=2.614  2026-12-16
+- `04:50:10` GB10Y              OK   UK 10-year government bond yield  last=4.9752  2026-12-15
+- `04:50:10` IT10Y              OK   Italy 10-year government bond yield  last=4.2251  2026-12-17
+- `04:50:10` FR10Y              OK   France 10-year government bond yield  last=4.5247  2026-12-17
+- `04:50:10` CN10Y              OK   China 10-year government bond yield  last=1.55  2026-12-17
+- `04:50:10` CA10Y              OK   Canada 10-year government bond yield  last=3.58  2026-12-16
+- `04:50:10` AU10Y              OK   Australia 10-year government bond yield  last=4.668  2026-12-16
+- `04:50:10` TVC:DE10Y          OK   Interest Rates: Long-Term Government Bond Yields:   last=3.2955  2026-11-01
+- `04:50:10` TVC:JP10Y          OK   Interest Rates: Long-Term Government Bond Yields:   last=2.64  2026-11-01
+- `04:50:10` TVC:DE02Y          OK   Germany 2-year government bond yield  last=2.97  2026-12-17
+- `04:50:10` TVC:AU03Y          OK   Australia 3-year government bond yield  last=4.326  2026-12-16
+- `04:50:10` TVC:AT10Y          OK   Austria 10-year government bond yield  last=3.4506  2026-12-18
+- `04:50:10` SPX                OK   S&P 500  last=7196.6  2026-12-17
+- `04:50:10` SP500              OK   S&P 500  last=7196.6  2026-12-17
+- `04:50:10` US500              OK   S&P 500  last=7196.6  2026-12-17
+- `04:50:10` NDX                OK   Nasdaq 100  last=25728.48  2026-12-15
+- `04:50:10` NAS100             OK   Nasdaq 100  last=25728.48  2026-12-15
+- `04:50:10` DJI                OK   Dow Jones Industrial Average  last=48973.79  2026-12-17
+- `04:50:10` DJIA               --     last=None  no warehouse bars for DJIA (US:DJIA -> DJIA): An error occurred (TooManyRequestsException) when call
+- `04:50:10` US30               OK   Dow Jones Industrial Average  last=48973.79  2026-12-17
+- `04:50:10` RUT                OK   Russell 2000  last=2667.86  2026-12-17
+- `04:50:10` VIX                OK   Cboe Volatility Index (VIX)  last=20.38  2026-12-17
+- `04:50:10` DXY                OK   US Dollar Index (DXY)  last=106.03  2026-12-17
+- `04:50:10` MOVE               OK   Corvex Inc  last=3.36  2026-12-17
+- `04:50:10` TVC:SPX            OK   TVC:SPX  last=7196.6  2026-12-17
+- `04:50:10` TVC:DXY            OK   US Dollar Index (DXY)  last=106.03  2026-12-17
+- `04:50:10` TVC:VIX            OK   CBOE Volatility Index: VIX  last=20.38  2026-12-17
+- `04:50:10` ^GSPC              OK   ^GSPC  last=6893.46  2026-12-15
+- `04:50:10` ^VIX               OK   ^VIX  last=14.029999732971191  2026-09-04
+- `04:50:10` DAX                --     last=None  no warehouse bars for DAX (US:DAX -> DAX): An error occurred (TooManyRequestsException) when calling
+- `04:50:10` FTSE               OK   UK FTSE 100  last=10596.25  2026-12-17
+- `04:50:10` NIKKEI             OK   Japan Nikkei 225  last=59765.96  2026-12-17
+- `04:50:10` NI225              OK   Japan Nikkei 225  last=59765.96  2026-12-17
+- `04:50:10` HSI                OK   Hong Kong Hang Seng  last=21872.67  2026-12-17
+- `04:50:10` TVC:NI225          OK   Nikkei 225 Index  last=59765.96  2026-12-17
+- `04:50:10` TVC:UKX            OK   UKX (TVC)  last=10596.25  2026-12-17
+- `04:50:10` TVC:DEU40          OK   DEU40 (TVC)  last=25175.51  2026-12-17
+- `04:50:10` EURUSD             OK   Euro / US dollar (EURUSD)  last=1.07331  2026-12-17
+- `04:50:10` USDJPY             OK   US dollar / Japanese yen (USDJPY)  last=161.515  2026-12-17
+- `04:50:10` GBPUSD             OK   British pound / US dollar (GBPUSD)  last=1.27939  2026-12-17
+- `04:50:10` USDCNH             OK   US dollar / offshore yuan (USDCNH)  last=6.71296  2026-12-17
+- `04:50:10` AUDUSD             OK   Australian dollar / US dollar (AUDUSD)  last=0.64537  2026-12-17
+- `04:50:10` USDCAD             OK   US dollar / Canadian dollar (USDCAD)  last=1.4424  2026-12-17
+- `04:50:10` FX:EURUSD          OK   EURUSD (MARKET: EURUSD=X)  last=1.07331  2026-12-17
+- `04:50:10` FX_IDC:USDJPY      OK   FX_IDC:USDJPY  last=161.515  2026-12-17
+- `04:50:10` EUR/USD            OK   Euro / US dollar (EURUSD)  last=1.07331  2026-12-17
+- `04:50:10` ES1!               OK   E-mini S&P 500 futures  last=7232.25  2026-12-18
+- `04:50:10` NQ1!               OK   E-mini Nasdaq 100 futures  last=27405.5  2026-12-18
+- `04:50:10` YM1!               OK   E-mini Dow futures  last=49261.0  2026-12-18
+- `04:50:10` RTY1!              OK   E-mini Russell 2000 futures  last=2681.300048828125  2026-12-18
+- `04:50:10` CL1!               OK   WTI crude oil futures  last=80.63999938964844  2026-12-18
+- `04:50:10` GC1!               OK   Gold futures  last=3725.5  2026-12-18
+- `04:50:10` SI1!               OK   Silver futures  last=43.224998474121094  2026-12-18
+- `04:50:10` HG1!               OK   Copper futures  last=5.463500022888184  2026-12-18
+- `04:50:10` NG1!               OK   Natural gas futures  last=3.618000030517578  2026-12-18
+- `04:50:10` ZN1!               OK   10-year Treasury note futures  last=106.21875  2026-12-18
+- `04:50:10` ZB1!               OK   30-year Treasury bond futures  last=106.46875  2026-12-18
+- `04:50:10` 6E1!               --     last=None  The read operation timed out
+- `04:50:10` VX1!               --     last=None  The read operation timed out
+- `04:50:10` BRN1!              --     last=None  The read operation timed out
+- `04:50:10` CME_MINI:ES1!      --     last=None  The read operation timed out
+- `04:50:10` NYMEX:CL1!         --     last=None  The read operation timed out
+- `04:50:10` COMEX:GC1!         --     last=None  The read operation timed out
+- `04:50:10` ES=F               OK   ES=F  last=7232.25  2026-12-18
+- `04:50:10` CL=F               OK   CL=F  last=80.68000030517578  2026-12-18
+- `04:50:10` GC=F               OK   GC=F  last=3732.055  2026-12-11
+- `04:50:10` /ES                OK   E-mini S&P 500 futures  last=7232.25  2026-12-18
+- `04:50:10` /CL                OK   WTI crude oil futures  last=80.68000030517578  2026-12-18
+- `04:50:10` GOLD               --     last=None  no warehouse bars for GOLD (US:GOLD -> GOLD): An error occurred (TooManyRequestsException) when call
+- `04:50:10` XAUUSD             OK   Gold  last=3725.5  2026-12-18
+- `04:50:10` SILVER             OK   Silver  last=42.915000915527344  2026-12-18
+- `04:50:10` XAGUSD             OK   Silver  last=43.055  2026-12-17
+- `04:50:10` USOIL              OK   WTI crude oil  last=80.68000030517578  2026-12-18
+- `04:50:10` UKOIL              OK   Brent crude oil  last=87.54000091552734  2026-12-18
+- `04:50:10` WTI                --     last=None  no warehouse bars for WTI (US:WTI -> WTI): An error occurred (TooManyRequestsException) when calling
+- `04:50:10` BRENT              OK   Brent crude oil  last=87.54000091552734  2026-12-18
+- `04:50:10` TVC:GOLD           OK   Gold Futures (COMEX)  last=3693.89  2026-12-17
+- `04:50:10` TVC:USOIL          OK   CL=F  last=80.68000030517578  2026-12-18
+- `04:50:10` OANDA:XAUUSD       OK   OANDA:XAUUSD  last=3693.89  2026-12-17
+- `04:50:10` BTCUSD             OK   Bitcoin (BTC/USD)  last=44265.96  2026-12-15
+- `04:50:10` ETHUSD             OK   Ether (ETH/USD)  last=1358.81  2026-12-16
+- `04:50:10` BTC-USD            OK   BTC-USD  last=44265.96  2026-12-15
+- `04:50:10` BTCUSDT            OK   Bitcoin (BTC/USD)  last=44265.96  2026-12-15
+- `04:50:10` BTC.X              OK   Bitcoin (BTC/USD)  last=44265.96  2026-12-15
+- `04:50:10` XBTUSD             OK   Bitcoin (BTC/USD)  last=44265.96  2026-12-15
+- `04:50:10` SOLUSD             OK   Solana (SOL/USD)  last=54.15  2026-12-16
+- `04:50:10` COINBASE:BTCUSD    OK   BTCUSD (COINBASE)  last=84826.1328125  2026-10-04
+- `04:50:10` BINANCE:BTCUSDT    OK   Bitcoin (BTC/USD)  last=44265.96  2026-12-15
+- `04:50:10` CRYPTOCAP:BTC.D    OK   BTC_DOMINANCE (crypto)  last=54.3674  2026-12-17
+- `04:50:10` CRYPTOCAP:TOTAL    OK   TOTAL (CRYPTOCAP)  last=1699399400439.0  2026-12-17
+- `04:50:10` ES                 --     last=None  no warehouse bars for ES (US:ES -> ES): An error occurred (TooManyRequestsException) when calling th
+- `04:50:10` CL                 --     last=None  no warehouse bars for CL (US:CL -> CL): An error occurred (TooManyRequestsException) when calling th
+- `04:50:10` NG                 --     last=None  no warehouse bars for NG (US:NG -> NG): An error occurred (TooManyRequestsException) when calling th
+- `04:50:10` GC                 --     last=None  no warehouse bars for GC (US:GC -> GC): An error occurred (TooManyRequestsException) when calling th
+- `04:50:10` BTC                OK   Grayscale Bitcoin Mini Trust ETF  last=20.37  2026-12-17
+- `04:50:10` AAPL               OK   Apple Inc  last=328.73  2026-12-17
+- `04:50:10` SPY                OK   SPY  last=719.01  2026-12-17
+- `04:50:10` MOVE Index         OK   ICE BofA MOVE index (bond volatility)  last=92.59  2026-12-15
+- `04:50:10` TY1 Comdty         OK   10-year Treasury note futures  last=106.203125  2026-12-18
+- `04:50:10` CO1 Comdty         --     last=None  The read operation timed out
+- `04:50:10` ES1 Index          --     last=None  The read operation timed out
+- `04:50:10` EC1 Curncy         --     last=None  The read operation timed out
+- `04:50:10` UX1 Index          --     last=None  The read operation timed out
+- `04:50:10` AAPL US Equity     --     last=None  The read operation timed out
+- `04:50:10` SPXT               --     last=None  The read operation timed out
+- `04:50:10` GDPNOW             OK   Atlanta Fed GDPNow  last=1.508  2026-10-01
+- `04:50:10` INJCJC Index       OK   Initial jobless claims  last=181000.0  2026-12-12
+- `04:50:10` 037833100          OK   Apple Inc (CUSIP 037833100)  last=328.73  2026-12-17
+- `04:50:10` US0378331005       OK   Apple Inc (ISIN US0378331005)  last=328.73  2026-12-17
+- `04:50:10` BTPBUND            OK   Italy minus Germany 10Y spread (BTP-Bund)  last=1.0406000000000004  2026-12-18
+- `04:50:10` OATBUND            OK   France minus Germany 10Y spread (OAT-Bund)  last=1.3422999999999998  2026-12-18
+- `04:50:10` BONOBUND           OK   Spain minus Germany 10Y spread (Bono-Bund)  last=0.5601000000000003  2026-12-18
+- `04:50:10` USBUND             OK   US minus Germany 10Y spread  last=1.7965  2026-12-18
+- `04:50:10` DE2S10S            OK   Germany 2s10s curve  last=0.1059000000000001  2026-12-18
+- `04:50:10` US2S10S            OK   US 10Y minus 2Y Treasury spread  last=0.18  2026-12-17
+- `04:50:10` NO10Y              OK   Norway 10-year government bond yield  last=4.1988  2026-12-18
+- `04:50:10` AU02Y              OK   Australia 2-year government bond yield  last=4.465  2026-12-16
+- `04:50:10` SZCOMP             OK   Shenzhen Component  last=10801.287109375  2026-12-18
+- `04:50:10` ADA-USD            OK   ADA-USD  last=0.1278200000524521  2026-12-18
+- `04:50:10` EURCHF             OK   Euro / Swiss franc (EURCHF)  last=0.92982  2026-12-17
+- `04:50:10` XPDUSD             OK   Palladium  last=912.5  2026-12-18
+- `04:50:10` priced 122 of 142 names
+## 2. /series bar counts
+
+- `04:56:06` US01M              n=6347   US 1-month Treasury yield 
+- `04:56:06` US03M              n=9243   US 3-month Treasury yield 
+- `04:56:06` US06M              n=9246   US 6-month Treasury yield 
+- `04:56:06` US01Y              n=9246   US 1-year Treasury yield 
+- `04:56:06` US02Y              n=9246   US 2-year Treasury yield 
+- `04:56:06` US03Y              n=9246   US 3-year Treasury yield 
+- `04:56:06` US05Y              n=9246   US 5-year Treasury yield 
+- `04:56:06` US07Y              n=9246   US 7-year Treasury yield 
+- `04:56:06` US10Y              n=9246   US 10-year Treasury yield 
+- `04:56:06` US20Y              n=8307   US 20-year Treasury yield 
+- `04:56:06` US30Y              n=8252   US 30-year Treasury yield 
+- `04:56:06` UST10Y             n=9246   US 10-year Treasury yield 
+- `04:56:06` TNX                n=9246   US 10-year Treasury yield 
+- `04:56:06` ^TNX               n=16227  ^TNX 
+- `04:56:06` TVC:US10Y          n=16227  Market Yield on U.S. Treasury Securities at 10-Yea 
+- `04:56:06` TVC:US02Y          n=12632  Market Yield on U.S. Treasury Securities at 2-Year 
+- `04:56:06` TVC:US30Y          n=12453  Market Yield on U.S. Treasury Securities at 30-Yea 
+- `04:56:06` TVC:TNX            n=16176  TNX (TVC) 
+- `04:56:06` US10               n=9246   US 10-year Treasury yield 
+- `04:56:06` 10Y                n=9246   US 10-year Treasury yield 
+- `04:56:06` DE10Y              n=7455   Germany 10-year government bond yield 
+- `04:56:06` JP10Y              n=10001  Japan 10-year government bond yield 
+- `04:56:06` GB10Y              n=11363  UK 10-year government bond yield 
+- `04:56:06` IT10Y              n=75     Italy 10-year government bond yield 
+- `04:56:06` FR10Y              n=75     France 10-year government bond yield 
+- `04:56:06` CN10Y              n=75     China 10-year government bond yield 
+- `04:56:06` CA10Y              n=1570   Canada 10-year government bond yield 
+- `04:56:06` AU10Y              n=1574   Australia 10-year government bond yield 
+- `04:56:06` TVC:DE10Y          n=847    Interest Rates: Long-Term Government Bond Yields:  
+- `04:56:06` TVC:JP10Y          n=455    Interest Rates: Long-Term Government Bond Yields:  
+- `04:56:06` TVC:DE02Y          n=1120   Germany 2-year government bond yield 
+- `04:56:06` TVC:AU03Y          n=1574   Australia 3-year government bond yield 
+- `04:56:06` TVC:AT10Y          n=444    Austria 10-year government bond yield 
+- `04:56:06` SPX                n=11837  S&P 500 
+- `04:56:06` SP500              n=11837  S&P 500 
+- `04:56:06` US500              n=11837  S&P 500 
+- `04:56:06` NDX                n=10382  Nasdaq 100 
+- `04:56:06` NAS100             n=10382  Nasdaq 100 
+- `04:56:06` DJI                n=10553  Dow Jones Industrial Average 
+- `04:56:06` DJIA               n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` US30               n=10553  Dow Jones Industrial Average 
+- `04:56:06` RUT                n=9894   Russell 2000 
+- `04:56:06` VIX                n=9310   Cboe Volatility Index (VIX) 
+- `04:56:06` DXY                n=12113  US Dollar Index (DXY) 
+- `04:56:06` MOVE               n=1443   Corvex Inc 
+- `04:56:06` TVC:SPX            n=11837  TVC:SPX 
+- `04:56:06` TVC:DXY            n=12113  US Dollar Index (DXY) 
+- `04:56:06` TVC:VIX            n=9310   CBOE Volatility Index: VIX 
+- `04:56:06` ^GSPC              n=24914  ^GSPC 
+- `04:56:06` ^VIX               n=9238   ^VIX 
+- `04:56:06` DAX                n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` FTSE               n=10946  UK FTSE 100 
+- `04:56:06` NIKKEI             n=11632  Japan Nikkei 225 
+- `04:56:06` NI225              n=11632  Japan Nikkei 225 
+- `04:56:06` HSI                n=9893   Hong Kong Hang Seng 
+- `04:56:06` TVC:NI225          n=11632  Nikkei 225 Index 
+- `04:56:06` TVC:UKX            n=10946  UKX (TVC) 
+- `04:56:06` TVC:DEU40          n=9856   DEU40 (TVC) 
+- `04:56:06` EURUSD             n=6081   Euro / US dollar (EURUSD) 
+- `04:56:06` USDJPY             n=12294  US dollar / Japanese yen (USDJPY) 
+- `04:56:06` GBPUSD             n=12255  British pound / US dollar (GBPUSD) 
+- `04:56:06` USDCNH             n=11752  US dollar / offshore yuan (USDCNH) 
+- `04:56:06` AUDUSD             n=12252  Australian dollar / US dollar (AUDUSD) 
+- `04:56:06` USDCAD             n=12941  US dollar / Canadian dollar (USDCAD) 
+- `04:56:06` FX:EURUSD          n=6081   EURUSD (MARKET: EURUSD=X) 
+- `04:56:06` FX_IDC:USDJPY      n=12294  FX_IDC:USDJPY 
+- `04:56:06` EUR/USD            n=6081   Euro / US dollar (EURUSD) 
+- `04:56:06` ES1!               n=6695   E-mini S&P 500 futures 
+- `04:56:06` NQ1!               n=6629   E-mini Nasdaq 100 futures 
+- `04:56:06` YM1!               n=6220   E-mini Dow futures 
+- `04:56:06` RTY1!              n=2379   E-mini Russell 2000 futures 
+- `04:56:06` CL1!               n=6609   WTI crude oil futures 
+- `04:56:06` GC1!               n=12182  Gold futures 
+- `04:56:06` SI1!               n=6603   Silver futures 
+- `04:56:06` HG1!               n=6606   Copper futures 
+- `04:56:06` NG1!               n=6607   Natural gas futures 
+- `04:56:06` ZN1!               n=6591   10-year Treasury note futures 
+- `04:56:06` ZB1!               n=6597   30-year Treasury bond futures 
+- `04:56:06` 6E1!               n=6631   Euro FX futures 
+- `04:56:06` VX1!               n=0       The read operation timed out
+- `04:56:06` BRN1!              n=4828   Brent crude futures (ICE) 
+- `04:56:06` CME_MINI:ES1!      n=6695   ES1! (CME_MINI) 
+- `04:56:06` NYMEX:CL1!         n=6609   WTI Crude Oil Futures (NYMEX) 
+- `04:56:06` COMEX:GC1!         n=12182  Gold Futures (COMEX) 
+- `04:56:06` ES=F               n=6629   ES=F 
+- `04:56:06` CL=F               n=6609   CL=F 
+- `04:56:06` GC=F               n=12178  GC=F 
+- `04:56:06` /ES                n=6629   E-mini S&P 500 futures 
+- `04:56:06` /CL                n=6609   WTI crude oil futures 
+- `04:56:06` GOLD               n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` XAUUSD             n=12182  Gold 
+- `04:56:06` SILVER             n=6603   Silver 
+- `04:56:06` XAGUSD             n=11244  Silver 
+- `04:56:06` USOIL              n=6609   WTI crude oil 
+- `04:56:06` UKOIL              n=4828   Brent crude oil 
+- `04:56:06` WTI                n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` BRENT              n=4828   Brent crude oil 
+- `04:56:06` TVC:GOLD           n=12183  Gold Futures (COMEX) 
+- `04:56:06` TVC:USOIL          n=6609   CL=F 
+- `04:56:06` OANDA:XAUUSD       n=12183  OANDA:XAUUSD 
+- `04:56:06` BTCUSD             n=2293   Bitcoin (BTC/USD) 
+- `04:56:06` ETHUSD             n=2294   Ether (ETH/USD) 
+- `04:56:06` BTC-USD            n=2293   BTC-USD 
+- `04:56:06` BTCUSDT            n=2293   Bitcoin (BTC/USD) 
+- `04:56:06` BTC.X              n=2293   Bitcoin (BTC/USD) 
+- `04:56:06` XBTUSD             n=2293   Bitcoin (BTC/USD) 
+- `04:56:06` SOLUSD             n=2120   Solana (SOL/USD) 
+- `04:56:06` COINBASE:BTCUSD    n=4401   BTCUSD (COINBASE) 
+- `04:56:06` BINANCE:BTCUSDT    n=2293   Bitcoin (BTC/USD) 
+- `04:56:06` CRYPTOCAP:BTC.D    n=4974   BTC_DOMINANCE (crypto) 
+- `04:56:06` CRYPTOCAP:TOTAL    n=4979   TOTAL (CRYPTOCAP) 
+- `04:56:06` ES                 n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` CL                 n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` NG                 n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` GC                 n=0       HTTP Error 500: Internal Server Error
+- `04:56:06` BTC                n=599    Grayscale Bitcoin Mini Trust ETF 
+- `04:56:06` AAPL               n=11654  Apple Inc 
+- `04:56:06` SPY                n=8530   SPY 
+- `04:56:06` MOVE Index         n=5957   ICE BofA MOVE index (bond volatility) 
+- `04:56:06` TY1 Comdty         n=6591   10-year Treasury note futures 
+- `04:56:06` CO1 Comdty         n=4828   Brent crude oil 
+- `04:56:06` ES1 Index          n=6629   E-mini S&P 500 futures 
+- `04:56:06` EC1 Curncy         n=6631   Euro FX futures 
+- `04:56:06` UX1 Index          n=0       The read operation timed out
+- `04:56:06` AAPL US Equity     n=11654  AAPL (Bloomberg AAPL US EQUITY) 
+- `04:56:06` SPXT               n=9814   S&P 500 total return 
+- `04:56:06` GDPNOW             n=62     Atlanta Fed GDPNow 
+- `04:56:06` INJCJC Index       n=3128   Initial jobless claims 
+- `04:56:06` 037833100          n=11654  Apple Inc (CUSIP 037833100) 
+- `04:56:06` US0378331005       n=11654  Apple Inc (ISIN US0378331005) 
+- `04:56:06` BTPBUND            n=75     Italy minus Germany 10Y spread (BTP-Bund) 
+- `04:56:06` OATBUND            n=75     France minus Germany 10Y spread (OAT-Bund) 
+- `04:56:06` BONOBUND           n=75     Spain minus Germany 10Y spread (Bono-Bund) 
+- `04:56:06` USBUND             n=1477   US minus Germany 10Y spread 
+- `04:56:06` DE2S10S            n=1121   Germany 2s10s curve 
+- `04:56:06` US2S10S            n=12633  US 10Y minus 2Y Treasury spread 
+- `04:56:06` NO10Y              n=505    Norway 10-year government bond yield 
+- `04:56:06` AU02Y              n=1574   Australia 2-year government bond yield 
+- `04:56:06` SZCOMP             n=7106   Shenzhen Component 
+- `04:56:06` ADA-USD            n=3326   ADA-USD 
+- `04:56:06` EURCHF             n=12192  Euro / Swiss franc (EURCHF) 
+- `04:56:06` XPDUSD             n=6640   Palladium 
+## 3. Add symbol box and Symbol Search on chart.html
+
+- `04:56:06` installing playwright
+- `04:56:34` [add] ice boa semiworst  -> HYYTW (H HYYTW ICE BofA US High Yield semi-annu) | THEO (T THEO BOA Acquisition Corp. IISTOCK NAS) | THEOU (T THEOU BOA Acquisition Corp. IIFUND NAS) | THEOR (T THEOR BOA Acquisition Corp. IISTOCK NA)
+- `04:56:38` [chart] ice boa semiworst  -> HYYTW (H HYYTW ICE BofA US High Yield semi-annu) | THEO (T THEO BOA Acquisition Corp. IISTOCK NAS) | THEOU (T THEOU BOA Acquisition Corp. IIFUND NAS) | THEOR (T THEOR BOA Acquisition Corp. IISTOCK NA)
+- `04:56:43` [add] hyytw              -> HYYTW (H HYYTW ICE BofA US High Yield semi-annu)
+- `04:56:47` [chart] hyytw              -> HYYTW (H HYYTW ICE BofA US High Yield semi-annu)
+- `04:56:51` [add] us 10 year treasury -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur)
+- `04:56:55` [chart] us 10 year treasury -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur)
+- `04:57:00` [add] 2s10s              -> 2S10S (2 2S10S US 10Y minus 2Y Treasury spreadE) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur) | fred:T10Y2YM (T T10Y2YM 10-Year Treasury Constant Matu) | te-mirror:T10Y2Y (T T10Y2Y T10Y2Y te-mirror:T10Y2Y · match)
+- `04:57:04` [chart] 2s10s              -> 2S10S (2 2S10S US 10Y minus 2Y Treasury spreadE) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur) | fred:T10Y2YM (T T10Y2YM 10-Year Treasury Constant Matu) | te-mirror:T10Y2Y (T T10Y2Y T10Y2Y te-mirror:T10Y2Y · match)
+- `04:57:08` [add] btc.d              -> BTC.D (B BTC.D Bitcoin dominance (share of cryp) | BTC-USD (B BTC-USD Bitcoin / US DollarCRYPTO Cryp) | CRYPTOCAP:BTC.D (C CRYPTOCAP:BTC.D BTC_DOMINANCE (crypto)) | BITFINEX:BTCUSDLONGS (B BTCUSDLONGS BTCUSD LongsINDEX BITFINEX)
+- `04:57:12` [chart] btc.d              -> BTC.D (B BTC.D Bitcoin dominance (share of cryp) | BTC-USD (B BTC-USD Bitcoin / US DollarCRYPTO Cryp) | CRYPTOCAP:BTC.D (C CRYPTOCAP:BTC.D BTC_DOMINANCE (crypto)) | BITFINEX:BTCUSDLONGS (B BTCUSDLONGS BTCUSD LongsINDEX BITFINEX)
+- `04:57:17` [add] usdt.d             -> STABLE.C.D (S STABLE.C.D Stablecoin dominance (share) | CRYPTOCAP:USDT.D (C CRYPTOCAP:USDT.D .D (crypto)CRYPTO mat) | CRYPTOCAP:USDC.D+CRYPTOCAP:USDT.D (C CRYPTOCAP:USDC.D+CRYPTOCAP:USDT.D Mark) | CRYPTOCAP:USDT.D+CRYPTOCAP:USDC.D (C CRYPTOCAP:USDT.D+CRYPTOCAP:USDC.D Mark)
+- `04:57:21` [chart] usdt.d             -> STABLE.C.D (S STABLE.C.D Stablecoin dominance (share) | CRYPTOCAP:USDT.D (C CRYPTOCAP:USDT.D .D (crypto)CRYPTO CRY) | CRYPTOCAP:USDC.D+CRYPTOCAP:USDT.D (C CRYPTOCAP:USDC.D+CRYPTOCAP:USDT.D Mark) | CRYPTOCAP:USDT.D+CRYPTOCAP:USDC.D (C CRYPTOCAP:USDT.D+CRYPTOCAP:USDC.D Mark)
+- `04:57:25` [add] de02y              -> DE02Y (D DE02Y Germany 2-year government bond y) | official-yields:de-2y-bbk (D de-2y-bbk Germany 2 Year Government Bo) | TVC:DE02Y (T TVC:DE02Y DE02Y (TVC)INDEX TVC TV ⇄ +) | TVC:DE10Y-TVC:DE02Y (D DE02Y Germany 10 Year Government Bonds)
+- `04:57:30` [chart] de02y              -> DE02Y (D DE02Y Germany 2-year government bond y) | official-yields:de-2y-bbk (D de-2y-bbk Germany 2 Year Government Bo) | TVC:DE02Y (T TVC:DE02Y DE02Y (TVC)INDEX TVC TV ⇄ +) | TVC:DE10Y-TVC:DE02Y (D DE02Y Germany 10 Year Government Bonds)
+- `04:57:34` [add] us10y              -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y)
+- `04:57:38` [chart] us10y              -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y)
+- `04:57:42` [add] US10Y              -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y)
+- `04:57:47` [chart] US10Y              -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y)
+- `04:57:51` [add] us 10y             -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | 2S10S (2 2S10S US 10Y minus 2Y Treasury spreadE)
+- `04:57:55` [chart] us 10y             -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | 2S10S (2 2S10S US 10Y minus 2Y Treasury spreadE)
+- `04:57:59` [add] 10 year treasury   -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur)
+- `04:58:04` [chart] 10 year treasury   -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | fred:DGS10 (D DGS10 US 10 Year Treasury Constant Mat) | fred:T10Y2Y (T T10Y2Y US 10 Year minus 2 Year Treasur)
+- `04:58:08` [add] us02y              -> US02Y (U US02Y US 2-year Treasury yieldBOND Sta) | fred:DGS2 (D DGS2 US 2 Year Treasury Constant Matur) | TVC:SG02Y-TVC:US02Y (T TVC:SG02Y-TVC:US02Y SG02Y-TVC:US02Y (T) | TVC:US05Y-TVC:US02Y (T TVC:US05Y-TVC:US02Y US05Y-TVC:US02Y (T)
+- `04:58:12` [chart] us02y              -> US02Y (U US02Y US 2-year Treasury yieldBOND Sta) | fred:DGS2 (D DGS2 US 2 Year Treasury Constant Matur) | TVC:SG02Y-TVC:US02Y (T TVC:SG02Y-TVC:US02Y SG02Y-TVC:US02Y (T) | TVC:US05Y-TVC:US02Y (T TVC:US05Y-TVC:US02Y US05Y-TVC:US02Y (T)
+- `04:58:16` [add] us30y              -> US30Y (U US30Y US 30-year Treasury yieldBOND St) | ^TYX (T ^TYX United States 30 Year Government ) | fred:DGS30 (D DGS30 US 30 Year Treasury Constant Mat) | TVC:US30Y (T TVC:US30Y Market Yield on U.S. Treasur)
+- `04:58:20` [chart] us30y              -> US30Y (U US30Y US 30-year Treasury yieldBOND St) | ^TYX (T ^TYX United States 30 Year Government ) | fred:DGS30 (D DGS30 US 30 Year Treasury Constant Mat) | TVC:US30Y (T TVC:US30Y Market Yield on U.S. Treasur)
+- `04:58:25` [add] tnx                -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | TVC:TNX (T TVC:TNX TNX (TVC)INDEX TVC TV ⇄ +) | VANTAGE:SP500/TVC:TNX (V VANTAGE:SP500/TVC:TNX VANTAGE:SP500/CB)
+- `04:58:29` [chart] tnx                -> US10Y (U US10Y US 10-year Treasury yieldBOND St) | ^TNX (T ^TNX United States 10 Year Government ) | TVC:TNX (T TVC:TNX TNX (TVC)INDEX TVC TV ⇄ +) | VANTAGE:SP500/TVC:TNX (V VANTAGE:SP500/TVC:TNX VANTAGE:SP500/CB)
+- `04:58:33` [add] dxy                -> DXY (D DXY US Dollar Index (DXY)INDEX Standar) | DX-Y.NYB (D DX-Y.NYB US Dollar Index (DXY)INDEX Ya) | TVC:DXY (T TVC:DXY US Dollar Index (DXY)INDEX TVC) | fred:DTWEXBGS (D DTWEXBGS Nominal Broad U.S. Dollar Ind)
+- `04:58:37` [chart] dxy                -> DXY (D DXY US Dollar Index (DXY)INDEX Standar) | DX-Y.NYB (D DX-Y.NYB US Dollar Index (DXY)INDEX Ya) | TVC:DXY (T TVC:DXY US Dollar Index (DXY)INDEX TVC) | fred:DTWEXBGS (D DTWEXBGS Nominal Broad U.S. Dollar Ind)
+- `04:58:42` [add] spx                -> SPX (S SPX S&P 500INDEX Standard name ST ⇄ +) | ^GSPC (G ^GSPC S&P 500 IndexINDEX Yahoo Finance) | fred:SP500 (S SP500 S&P 500ECONOMIC 2016→2026 · D · ) | SPCFD:SPX (S SPCFD:SPX SPX (SPCFD)STOCK SPCFD SP ⇄ )
+- `04:58:46` [chart] spx                -> SPX (S SPX S&P 500INDEX Standard name ST ⇄ +) | ^GSPC (G ^GSPC S&P 500 IndexINDEX Yahoo Finance) | fred:SP500 (S SP500 S&P 500ECONOMIC 2016→2026 · D · ) | SPCFD:SPX (S SPCFD:SPX SPX (SPCFD)STOCK SPCFD SP ⇄ )
+- `04:58:50` [add] vix                -> VIX (V VIX Cboe Volatility Index (VIX)INDEX S) | ^VIX (V ^VIX CBOE Volatility Index (VIX)INDEX ) | fred:VIXCLS (V VIXCLS CBOE Volatility Index (VIX, dai) | TVC:VIX (T TVC:VIX CBOE Volatility Index: VIXINDE)
+- `04:58:55` [chart] vix                -> VIX (V VIX Cboe Volatility Index (VIX)INDEX S) | ^VIX (V ^VIX CBOE Volatility Index (VIX)INDEX ) | fred:VIXCLS (V VIXCLS CBOE Volatility Index (VIX, dai) | TVC:VIX (T TVC:VIX CBOE Volatility Index: VIXINDE)
+- `04:58:59` [add] ndx                -> NDX (N NDX Nasdaq 100INDEX Standard name ST ⇄) | ^NDX (N ^NDX Nasdaq 100 IndexINDEX Yahoo Finan) | NASDAQ:NDX (N NASDAQ:NDX NDX (MARKET: NDX)INDEX NASD) | NASDAQFUTURES (N NASDAQFUTURES E-mini Nasdaq 100 future)
+- `04:59:03` [chart] ndx                -> NDX (N NDX Nasdaq 100INDEX Standard name ST ⇄) | ^NDX (N ^NDX Nasdaq 100 IndexINDEX Yahoo Finan) | NASDAQ:NDX (N NASDAQ:NDX NDX (MARKET: NDX)INDEX NASD) | NASDAQFUTURES (N NASDAQFUTURES E-mini Nasdaq 100 future)
+- `04:59:07` [add] es1!               -> ES1! (E ES1! E-mini S&P 500 futuresFUTURES Sta) | ES=F (E ES=F E-mini S&P 500 FuturesFUTURES Yah) | official-yields:es-10y-tv (E es-10y-tv Spain 10 Year Government Bon) | CME_MINI:ES1! (C CME_MINI:ES1! ES1! (CME_MINI)FUTURES C)
+- `04:59:12` [chart] es1!               -> ES1! (E ES1! E-mini S&P 500 futuresFUTURES Sta) | ES=F (E ES=F E-mini S&P 500 FuturesFUTURES Yah) | official-yields:es-10y-tv (E es-10y-tv Spain 10 Year Government Bon) | CME_MINI:ES1! (C CME_MINI:ES1! ES1! (CME_MINI)FUTURES C)
+- `04:59:16` [add] cl1!               -> CL1! (C CL1! WTI crude oil futuresFUTURES Stan) | CL=F (C CL=F Crude Oil WTI FuturesFUTURES Yaho) | NYMEX:CL1! (N NYMEX:CL1! WTI Crude Oil Futures (NYME) | indicator-bus:CL1! (C CL1! CL1! indicator-bus:CL1! series › )
+- `04:59:20` [chart] cl1!               -> CL1! (C CL1! WTI crude oil futuresFUTURES Stan) | CL=F (C CL=F Crude Oil WTI FuturesFUTURES Yaho) | NYMEX:CL1! (N NYMEX:CL1! WTI Crude Oil Futures (NYME) | indicator-bus:CL1! (C CL1! CL1! indicator-bus:CL1! series › )
+- `04:59:24` [add] gold               -> GC=F (G GC=F Gold FuturesFUTURES Yahoo Finance) | COMEX:GC1! (C COMEX:GC1! Gold Futures (COMEX)FUTURES) | TVC:GOLD (T TVC:GOLD Gold Futures (COMEX)INDEX TVC) | GLD (G GLD SPDR Gold Trust, SPDR Gold SharesF)
+- `04:59:29` [chart] gold               -> GC=F (G GC=F Gold FuturesFUTURES Yahoo Finance) | COMEX:GC1! (C COMEX:GC1! Gold Futures (COMEX)FUTURES) | TVC:GOLD (T TVC:GOLD Gold Futures (COMEX)INDEX TVC) | GLD (G GLD SPDR Gold Trust, SPDR Gold SharesF)
+- `04:59:33` [add] btcusd             -> BTCUSD (B BTCUSD Bitcoin (BTC/USD)CRYPTO Standar) | BTC-USD (B BTC-USD Bitcoin / US DollarCRYPTO Cryp) | COINBASE:BTCUSD (C COINBASE:BTCUSD BTCUSD (COINBASE)CRYPT) | INDEX:BTCUSD (I INDEX:BTCUSD BITCOIN (crypto)CRYPTO IN)
+- `04:59:37` [chart] btcusd             -> BTCUSD (B BTCUSD Bitcoin (BTC/USD)CRYPTO Standar) | BTC-USD (B BTC-USD Bitcoin / US DollarCRYPTO Cryp) | COINBASE:BTCUSD (C COINBASE:BTCUSD BTCUSD (COINBASE)CRYPT) | INDEX:BTCUSD (I INDEX:BTCUSD BITCOIN (crypto)CRYPTO IN)
+- `04:59:41` [add] eurusd             -> EURUSD (E EURUSD Euro / US dollar (EURUSD)FOREX ) | fred:DEXUSEU (D DEXUSEU Euro / US Dollar (EURUSD)FOREX) | FX:EURUSD (F FX:EURUSD EURUSD (MARKET: EURUSD=X)FOR) | CMCMARKETS:EURUSDU2025 (E EURUSDU2025 EURUSDU2025 (CMCMARKETS)ST)
+- `04:59:46` [chart] eurusd             -> EURUSD (E EURUSD Euro / US dollar (EURUSD)FOREX ) | fred:DEXUSEU (D DEXUSEU Euro / US Dollar (EURUSD)FOREX) | FX:EURUSD (F FX:EURUSD EURUSD (MARKET: EURUSD=X)FOR) | CMCMARKETS:EURUSDU2025 (E EURUSDU2025 EURUSDU2025 (CMCMARKETS)ST)
+- `04:59:50` [add] de10y              -> DE10Y (D DE10Y Germany 10-year government bond ) | official-yields:de-10y-bbk (D de-10y-bbk Germany 10 Year Government ) | TVC:DE10Y (T TVC:DE10Y Interest Rates: Long-Term Go) | TVC:US10Y-TVC:DE10Y (D DE10Y United States 10 Year Government)
+- `04:59:54` [chart] de10y              -> DE10Y (D DE10Y Germany 10-year government bond ) | official-yields:de-10y-bbk (D de-10y-bbk Germany 10 Year Government ) | TVC:DE10Y (T TVC:DE10Y Interest Rates: Long-Term Go) | TVC:US10Y-TVC:DE10Y (D DE10Y United States 10 Year Government)
+- `04:59:58` [add] jp10y              -> JP10Y (J JP10Y Japan 10-year government bond yi) | official-yields:jp-10y-mof (J jp-10y-mof Japan 10 Year Government Bo) | TVC:JP10Y (T TVC:JP10Y Interest Rates: Long-Term Go) | tradingview-vault-live:JP10Y (J JP10Y JP10Y tradingview-vault-live:JP1)
+- `05:00:03` [chart] jp10y              -> JP10Y (J JP10Y Japan 10-year government bond yi) | official-yields:jp-10y-mof (J jp-10y-mof Japan 10 Year Government Bo) | TVC:JP10Y (T TVC:JP10Y Interest Rates: Long-Term Go) | tradingview-vault-live:JP10Y (J JP10Y JP10Y tradingview-vault-live:JP1)
+- `05:00:07` [add] us05y              -> US05Y (U US05Y US 5-year Treasury yieldBOND Sta) | ^FVX (F ^FVX United States 5 Year Government B) | ICEEUR:USO1!-TVC:US05Y (I ICEEUR:USO1!-TVC:US05Y USO1!-TVC:US05Y) | TVC:US02Y-TVC:US05Y (T TVC:US02Y-TVC:US05Y US02Y-TVC:US05Y (T)
+- `05:00:11` [chart] us05y              -> US05Y (U US05Y US 5-year Treasury yieldBOND Sta) | ^FVX (F ^FVX United States 5 Year Government B) | ICEEUR:USO1!-TVC:US05Y (I ICEEUR:USO1!-TVC:US05Y USO1!-TVC:US05Y) | TVC:US02Y-TVC:US05Y (T TVC:US02Y-TVC:US05Y US02Y-TVC:US05Y (T)
+- `05:00:15` [add] us03m              -> US03M (U US03M US 3-month Treasury yieldBOND St) | ^IRX (I ^IRX United States 13 Week Treasury Bi) | fred:DGS3MO (D DGS3MO US 3 Month Treasury Constant Ma) | TVC:US03M (T TVC:US03M US03M (TVC)INDEX TVC TV ⇄ +)
+- `05:00:20` [chart] us03m              -> US03M (U US03M US 3-month Treasury yieldBOND St) | ^IRX (I ^IRX United States 13 Week Treasury Bi) | fred:DGS3MO (D DGS3MO US 3 Month Treasury Constant Ma) | TVC:US03M (T TVC:US03M US03M (TVC)INDEX TVC TV ⇄ +)
+- `05:00:24` [add] MOVE Index         -> MOVEINDEX (M MOVEINDEX ICE BofA MOVE index (bond vo) | NASDAQ:PIE (P PIE Invesco Dorsey Wright Emerging Mar) | FRED:FEDFUNDS (F FEDFUNDS Effective Federal Funds RateE) | FRED:RRPONTSYD (R RRPONTSYD Overnight Reverse Repurchase)
+- `05:00:28` [chart] MOVE Index         -> MOVEINDEX (M MOVEINDEX ICE BofA MOVE index (bond vo) | NASDAQ:PIE (P PIE Invesco Dorsey Wright Emerging Mar) | FRED:FEDFUNDS (F FEDFUNDS Effective Federal Funds RateE) | FRED:RRPONTSYD (R RRPONTSYD Overnight Reverse Repurchase)
+- `05:00:32` [add] TY1 Comdty         -> ZN1! (Z ZN1! 10-year Treasury note futuresFUTU) | fred:TY12MCD (T TY12MCD Treasury Yield: 12 Month CD <1) | fred:TY1MCD (T TY1MCD Treasury Yield: 1 Month CD <100) | LSE:91TS (9 91TS WisdomTree Commodity Securities L)
+- `05:00:36` [chart] TY1 Comdty         -> ZN1! (Z ZN1! 10-year Treasury note futuresFUTU) | fred:TY12MCD (T TY12MCD Treasury Yield: 12 Month CD <1) | fred:TY1MCD (T TY1MCD Treasury Yield: 1 Month CD <100) | LSE:91TS (9 91TS WisdomTree Commodity Securities L)
+- `05:00:41` [add] AAPL US Equity     -> AAPL (A AAPL AAPL (Bloomberg AAPL US Equity)EC) | AMEX:BKMC (A AMEX:BKMC BNY Mellon US Mid Cap Core E) | AMEX:BKSE (A AMEX:BKSE BNY Mellon US Small Cap Core) | AMEX:DBAW (A AMEX:DBAW Xtrackers MSCI All World ex )
+- `05:00:45` [chart] AAPL US Equity     -> AAPL (A AAPL AAPL (Bloomberg AAPL US Equity)EC) | AMEX:BKMC (A AMEX:BKMC BNY Mellon US Mid Cap Core E) | AMEX:BKSE (A AMEX:BKSE BNY Mellon US Small Cap Core) | AMEX:DBAW (A AMEX:DBAW Xtrackers MSCI All World ex )
+- `05:00:49` [add] 037833100          -> AAPL (A AAPL Apple Inc (CUSIP 037833100)ECONOM) | EUROTLX:4AAPL (4 4AAPL Apple Inc.STOCK EUROTLX:4AAPL EU) | GETTEX:APC (A APC Apple Inc.STOCK GETTEX:APC GETTEX ) | XETR:APC (A APC Apple Inc.STOCK XETR:APC XETR XE ⇄)
+- `05:00:53` [chart] 037833100          -> AAPL (A AAPL Apple Inc (CUSIP 037833100)ECONOM) | EUROTLX:4AAPL (4 4AAPL Apple Inc.STOCK EUROTLX:4AAPL EU) | GETTEX:APC (A APC Apple Inc.STOCK GETTEX:APC GETTEX ) | XETR:APC (A APC Apple Inc.STOCK XETR:APC XETR XE ⇄)
+- `05:00:58` [add] US0378331005       -> AAPL (A AAPL Apple Inc (ISIN US0378331005)ECON) | EUROTLX:4AAPL (4 4AAPL Apple Inc.STOCK EUROTLX:4AAPL EU) | GETTEX:APC (A APC Apple Inc.STOCK GETTEX:APC GETTEX ) | XETR:APC (A APC Apple Inc.STOCK XETR:APC XETR XE ⇄)
+- `05:01:02` [chart] US0378331005       -> AAPL (A AAPL Apple Inc (ISIN US0378331005)ECON) | EUROTLX:4AAPL (4 4AAPL Apple Inc.STOCK EUROTLX:4AAPL EU) | GETTEX:APC (A APC Apple Inc.STOCK GETTEX:APC GETTEX ) | XETR:APC (A APC Apple Inc.STOCK XETR:APC XETR XE ⇄)
+- `05:01:06` [add] gdpnow             -> GDPNOW (G GDPNOW Atlanta Fed GDPNowECONOMIC Stan) | FRED:GDPNOW (G GDPNOW GDPNowECONOMIC FRED:GDPNOW · in) | tradingview-vault-live:GDPNOW (G GDPNOW GDPNOW tradingview-vault-live:G) | indicator-bus:GDPNOW (G GDPNOW GDPNOW indicator-bus:GDPNOW ser)
+- `05:01:10` [chart] gdpnow             -> GDPNOW (G GDPNOW Atlanta Fed GDPNowECONOMIC Stan) | FRED:GDPNOW (G GDPNOW GDPNowECONOMIC FRED:GDPNOW · in) | tradingview-vault-live:GDPNOW (G GDPNOW GDPNOW tradingview-vault-live:G) | indicator-bus:GDPNOW (G GDPNOW GDPNOW indicator-bus:GDPNOW ser)
+- `05:01:15` [add] jolttotl           -> JTSJOL (J JTSJOL US job openings (JOLTS)ECONOMIC)
+- `05:01:19` [chart] jolttotl           -> JTSJOL (J JTSJOL US job openings (JOLTS)ECONOMIC)
+- `05:01:23` [add] spxt               -> SPXT (S SPXT S&P 500 total returnINDEX Standar) | equity-research-tickers:asset:a5d8fd1b94403bd3 (S SPXT SPXT equity-research/SPXT.json · ) | equity-research-tickers:asset:14ab0f7e98e83b9d (S SPXT SPXT equity-research/industry2/SP) | polygon:asset:0198f4772463494e (S SPXT SPXT data/warm/polygon-full/eod/S)
+- `05:01:27` [chart] spxt               -> SPXT (S SPXT S&P 500 total returnINDEX Standar) | equity-research-tickers:asset:a5d8fd1b94403bd3 (S SPXT SPXT equity-research/SPXT.json · ) | equity-research-tickers:asset:14ab0f7e98e83b9d (S SPXT SPXT equity-research/industry2/SP) | polygon:asset:0198f4772463494e (S SPXT SPXT data/warm/polygon-full/eod/S)
+- `05:01:31` [add] btp bund           -> BTPBUND (B BTPBUND Italy minus Germany 10Y spread) | TVC:BTPBUND (T TVC:BTPBUND BTPBUND (TVC)INDEX matched) | indicator-bus:BTPBUND (B BTPBUND BTPBUND indicator-bus:BTPBUND ) | tradingview-vault-live:BTPBUND (B BTPBUND BTPBUND tradingview-vault-live)
+- `05:01:36` [chart] btp bund           -> BTPBUND (B BTPBUND Italy minus Germany 10Y spread) | TVC:BTPBUND (T TVC:BTPBUND BTPBUND (TVC)INDEX matched) | indicator-bus:BTPBUND (B BTPBUND BTPBUND indicator-bus:BTPBUND ) | tradingview-vault-live:BTPBUND (B BTPBUND BTPBUND tradingview-vault-live)
+- `05:01:40` [add] oat bund           -> OATBUND (O OATBUND France minus Germany 10Y sprea) | OTLY (O OTLY Oatly Group AB ADRSTOCK US US ⇄ +) | FX:BUND (F FX:BUND BUND (MARKET: BUND=X)FOREX FX ) | PEPPERSTONE:OATS (P PEPPERSTONE:OATS OATS (PEPPERSTONE)STO)
+- `05:01:44` [chart] oat bund           -> OATBUND (O OATBUND France minus Germany 10Y sprea) | OTLY (O OTLY Oatly Group AB ADRSTOCK US US ⇄ +) | FX:BUND (F FX:BUND BUND (MARKET: BUND=X)FOREX FX ) | PEPPERSTONE:OATS (P PEPPERSTONE:OATS OATS (PEPPERSTONE)STO)
+- `05:01:48` [add] norway 10          -> NO10Y (N NO10Y Norway 10-year government bond y) | ECONOMICS:NOIPRI (E ECONOMICS:NOIPRI Norway — Import value) | fred:IRLTLT01NOM156N (I IRLTLT01NOM156N Interest Rates: Long-T) | fred:IRLTLT01NOA156N (I IRLTLT01NOA156N Interest Rates: Long-T)
+- `05:01:53` [chart] norway 10          -> NO10Y (N NO10Y Norway 10-year government bond y) | ECONOMICS:NOIPRI (E ECONOMICS:NOIPRI Norway — Import value) | fred:IRLTLT01NOM156N (I IRLTLT01NOM156N Interest Rates: Long-T) | fred:IRLTLT01NOA156N (I IRLTLT01NOA156N Interest Rates: Long-T)
+- `05:01:53` page errors: 0 []
+- `05:01:59` [phone add] us10y              -> US10Y (U US10Y US 10-year Treasury yield ⇄ +) | ICEEUR:USP1!-TVC:US10Y (I ICEEUR:USP1!-TVC:US10Y USP1!-TVC:US10Y) | TVC:CL10Y-TVC:US10Y (T TVC:CL10Y-TVC:US10Y CL10Y-TVC:US10Y (T)
+- `05:02:04` [phone add] dxy                -> DXY (D DXY US Dollar Index (DXY) ⇄ +) | DX-Y.NYB (D DX-Y.NYB US Dollar Index (DXY) ⇄ +) | TVC:DXY (T TVC:DXY US Dollar Index (DXY) ⇄ +)
+- `05:02:08` [phone add] ice boa semiworst  -> HYYTW (H HYYTW ICE BofA US High Yield semi-annu) | THEO (T THEO BOA Acquisition Corp. II ⇄ +) | THEOU (T THEOU BOA Acquisition Corp. II ⇄ +)
+- `05:02:12` [phone add] spx                -> SPX (S SPX S&P 500 ⇄ +) | ^GSPC (G ^GSPC S&P 500 Index ⇄ +) | fred:SP500 (S SP500 S&P 500 2016→2026 · D · Index · )
+- `05:02:17` [phone add] es1!               -> ES1! (E ES1! E-mini S&P 500 futures ⇄ +) | ES=F (E ES=F E-mini S&P 500 Futures ⇄ +) | official-yields:es-10y-tv (E es-10y-tv Spain 10 Year Government Bon)
+- `05:02:17` phone shot saved: True
+## 4. does each query's first row price
+
+- `05:02:34` 2S10S                    OK  US 10Y minus 2Y Treasury spread last=0.18 2026-12-17
+- `05:02:34` AAPL                     OK  Apple Inc last=328.73 2026-12-17
+- `05:02:34` BTC.D                    OK  Bitcoin dominance (share of crypto market value) last=54.3674 2026-12-17
+- `05:02:34` BTCUSD                   OK  Bitcoin (BTC/USD) last=44265.96 2026-12-15
+- `05:02:34` BTPBUND                  OK  Italy minus Germany 10Y spread (BTP-Bund) last=1.0406000000000004 2026-12-18
+- `05:02:34` CL1!                     OK  WTI crude oil futures last=80.63999938964844 2026-12-18
+- `05:02:34` DE02Y                    OK  Germany 2-year government bond yield last=2.97 2026-12-17
+- `05:02:34` DE10Y                    OK  Germany 10-year government bond yield last=3.19 2026-12-17
+- `05:02:34` DXY                      OK  US Dollar Index (DXY) last=106.03 2026-12-17
+- `05:02:34` ES1!                     OK  E-mini S&P 500 futures last=7232.25 2026-12-18
+- `05:02:34` EURUSD                   OK  Euro / US dollar (EURUSD) last=1.07331 2026-12-17
+- `05:02:34` GC=F                     OK  GC=F last=3732.055 2026-12-11
+- `05:02:34` GDPNOW                   OK  Atlanta Fed GDPNow last=1.508 2026-10-01
+- `05:02:34` HYYTW                    OK  ICE BofA US High Yield semi-annual yield to worst last=8.74 2026-12-15
+- `05:02:34` JP10Y                    OK  Japan 10-year government bond yield last=2.701 2026-12-17
+- `05:02:34` JTSJOL                   OK  US job openings (JOLTS) last=7739.0 2026-10-01
+- `05:02:34` MOVEINDEX                OK  ICE BofA MOVE index (bond volatility) last=92.59 2026-12-15
+- `05:02:34` NDX                      OK  Nasdaq 100 last=25728.48 2026-12-15
+- `05:02:34` NO10Y                    OK  Norway 10-year government bond yield last=4.1988 2026-12-18
+- `05:02:34` OATBUND                  OK  France minus Germany 10Y spread (OAT-Bund) last=1.3422999999999998 2026-12-18
+- `05:02:34` SPX                      OK  S&P 500 last=7196.6 2026-12-17
+- `05:02:34` SPXT                     OK  S&P 500 total return last=16182.6 2026-12-17
+- `05:02:34` STABLE.C.D               OK  Stablecoin dominance (share of crypto market value last=15.5663 2026-12-17
+- `05:02:34` US02Y                    OK  US 2-year Treasury yield last=4.81 2026-12-17
+- `05:02:34` US03M                    OK  US 3-month Treasury yield last=4.4 2026-12-17
+- `05:02:34` US05Y                    OK  US 5-year Treasury yield last=4.82 2026-12-17
+- `05:02:34` US10Y                    OK  US 10-year Treasury yield last=4.99 2026-12-17
+- `05:02:34` US30Y                    OK  US 30-year Treasury yield last=5.38 2026-12-17
+- `05:02:34` VIX                      OK  Cboe Volatility Index (VIX) last=20.38 2026-12-17
+- `05:02:34` ZN1!                     OK  10-year Treasury note futures last=106.21875 2026-12-18
+- `05:02:34` ✅ probe done
