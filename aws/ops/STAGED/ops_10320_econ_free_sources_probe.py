@@ -151,7 +151,8 @@ def main():
             except Exception as e:  # noqa: BLE001
                 r.warn("IMF dataflow list failed: %s" % str(e)[:160])
             r.log("IMF.STA flows %d: %s" % (len(flows), "; ".join("%s %s (%s)" % f for f in flows)[:6000]))
-            want = [f for f in flows if NAME_RX.search(f[2] or "") or FLOW_RX.fullmatch(f[0] or "")]
+            want = [f for f in flows if (NAME_RX.search(f[2] or "") or FLOW_RX.fullmatch(f[0] or ""))
+                    and "VINTAGE" not in (f[0] or "") and not re.search(r"_WCA|_AGG|METADATA|INPUTS|^GS_|^CO2E|^TEG|^CFBL|^WP", f[0] or "")]
             r.log("flows tried %d: %s" % (len(want), [f[0] for f in want]))
             imf_series = defaultdict(list)          # iso3 -> [(flow, key, name, obs, scale_attr, unit)]
             isos = sorted({x["iso3"] for x in rows.values()})
@@ -175,8 +176,8 @@ def main():
                             if tag(c) == "Code":
                                 nm = next((x.text for x in c if tag(x) == "Name"), "") or ""
                                 cl[cid][c.get("id")] = nm
-                    elif t == "Dimension":
-                        dims.append((int(el.get("position") or 0), el.get("id")))
+                    elif t == "Dimension" and el.get("id") and el.get("id") not in [d for _, d in dims]:
+                        dims.append((int(el.get("position") or len(dims) + 1), el.get("id")))
                         for x in el.iter():
                             if tag(x) == "Ref" and x.get("class") == "Codelist":
                                 dim_cl[el.get("id")] = x.get("id")
@@ -193,10 +194,11 @@ def main():
                     try:
                         raw = get("%s/data/IMF.STA,%s,%s/%s?startPeriod=2022" % (IMF, fid, ver, key), 150,
                                   "application/vnd.sdmx.structurespecificdata+xml;version=2.1")
+                        droot = ET.fromstring(raw)
                     except Exception as e:  # noqa: BLE001
                         fstat.setdefault(fid + " errors", []).append(str(e)[:60])
                         continue
-                    for el in ET.fromstring(raw).iter():
+                    for el in droot.iter():
                         if tag(el) != "Series":
                             continue
                         at = dict(el.attrib)
