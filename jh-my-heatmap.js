@@ -1,4 +1,4 @@
-/* jh-my-heatmap.js 1.3.0 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
+/* jh-my-heatmap.js 1.3.1 — My heat map (my-heatmap.html): Khalid's own picks (stocks, funds, crypto, any asset), GO-icon sized tiles packed
  * edge to edge, price + 1W / 1M / 1Q / 6M / 1Y change, strongest first by the period he picks, S&P 500 always pinned first (his standing rule).
  * Prices: the site's data proxy (/yf-ohlc warehouse first then Yahoo, /ohlc warehouse, /quotes live snapshot). Real data only, nothing made up.
  * The list is saved in this browser (localStorage jh_myheat) and, when signed in, to his account through the nav drawer's /userdata sync
@@ -11,6 +11,8 @@
  * account as "My order", the S&P 500's spot included); sort by My order, Performance or Money flow (net institutional dollars in the chosen
  * period); Treasury yields as tiles (US1M .. US30Y: FRED constant maturity DGS*, with the CBOE yield indexes ^FVX ^TNX ^TYX when newer),
  * shown as the yield with changes in basis points and money flow from the Treasury funds of the same maturity.
+ * 1.3.1: names for every group symbol, Treasury rows only for Treasury searches ("unemployment rate" and "high yield" no longer list
+ *   Treasury yields first), and a blank money-flow cell for series that have no fund money (rates, indexes, currencies).
  * 1.3.0 (his Dec 17 23:54 UTC ask): any metric in his system can be added. The add box also searches the site's search library (jh-search-lib.js,
  * ~2.4M series: FRED incl. ICE BofA, the data library, EIA, Cboe, official yields, futures, forex, world indexes) and standard names
  * (DXY -> DX-Y.NYB, ES1! -> ES=F, EURUSD -> EURUSD=X, HYOAS ...). Series ids (fred:, lib:, eia: ...) read /series (and /fred);
@@ -78,6 +80,11 @@
     ['ES=F', 'S&P 500 futures'], ['NQ=F', 'Nasdaq 100 futures'], ['YM=F', 'Dow futures'], ['RTY=F', 'Russell 2000 futures'], ['CL=F', 'WTI crude oil futures'], ['BZ=F', 'Brent crude futures'],
     ['NG=F', 'Natural gas futures'], ['GC=F', 'Gold futures'], ['SI=F', 'Silver futures'], ['HG=F', 'Copper futures'], ['PL=F', 'Platinum futures'], ['ZN=F', '10-year note futures'], ['ZB=F', '30-year bond futures'],
     ['^NDX', 'Nasdaq 100'], ['^DJI', 'Dow Jones Industrial Average'], ['^RUT', 'Russell 2000'], ['^N225', 'Nikkei 225'], ['^GDAXI', 'Germany DAX'], ['^FTSE', 'UK FTSE 100'], ['^HSI', 'Hang Seng'],
+    ['^FCHI', 'France CAC 40'], ['^STOXX50E', 'Euro Stoxx 50'], ['000001.SS', 'Shanghai Composite'], ['^KS11', 'Korea KOSPI'], ['^BSESN', 'India Sensex'], ['^GSPTSE', 'Canada TSX'], ['^AXJO', 'Australia ASX 200'], ['^BVSP', 'Brazil Bovespa'],
+    ['EURUSD=X', 'Euro in US dollars'], ['JPY=X', 'US dollar in Japanese yen'], ['GBPUSD=X', 'British pound in US dollars'], ['CNY=X', 'US dollar in Chinese yuan'], ['AUDUSD=X', 'Australian dollar in US dollars'],
+    ['CAD=X', 'US dollar in Canadian dollars'], ['CHF=X', 'US dollar in Swiss francs'], ['MXN=X', 'US dollar in Mexican pesos'], ['INR=X', 'US dollar in Indian rupees'], ['KRW=X', 'US dollar in Korean won'], ['BRL=X', 'US dollar in Brazilian reais'],
+    ['^VIX9D', '9-day VIX'], ['^VIX6M', '6-month VIX'], ['^OVX', 'Crude oil volatility (OVX)'], ['^GVZ', 'Gold volatility (GVZ)'], ['^SKEW', 'Cboe SKEW tail risk index'],
+    ['ZC=F', 'Corn futures'], ['ZW=F', 'Wheat futures'], ['ZS=F', 'Soybean futures'], ['BTC=F', 'CME bitcoin futures'], ['BRK.B', 'Berkshire Hathaway'],
     ['fred:BAMLH0A0HYM2SYTW', 'ICE BofA US High Yield Index Semi-Annual Yield to Worst'], ['fred:BAMLH0A0HYM2', 'ICE BofA US High Yield spread (OAS)'], ['fred:BAMLC0A0CM', 'ICE BofA US Corporate spread (OAS)']
   ].forEach(function (x) { if (!NAMES[x[0]]) NAMES[x[0]] = x[1]; });
   var SERIES_PREFIX = /^(fred|lib|regionalfed|defillama|ustpar|calc|nyfed|eurostat|ecb|oecd|bis|bisfx|imf|cboeindex|boj|statcan|worldbank|ofr|ofr-fsi|ofr-hfm|ofr-bsrm|ofr-site|bls|census|census-us|bea|treasury|boe|eia|te|te-mirror|te-feed|chicagofed|clevelandfed|atlantafed|cboe|cftc|dbnomics|banxico|snb|bcb|official-yields|tic|kr-ecos|taiwan-moea|peru-copper|cl-datos|hk-data|nasa|occ|dol|finra|eiopa|gleif|gdelt|fed-board|cryptoquant|coinmetrics|fmp|quiver|benzinga|indicator-bus|nyfed-research|sec-edgar|sec-midas|sec-dera|sec-bulk)$/;
@@ -292,7 +299,7 @@
     q = String(q || '').trim().toUpperCase(); if (!q) return [];
     var row = function (k) { return { s: k, n: TSY[k][1] + ' yield', t: 'Treasury yield', m: 'treasury', U: k, N: (TSY[k][1] + ' yield').toUpperCase(), p: 0 }; };
     var al = TSY_ALIAS[cleanSym(q)] || (TSY[cleanSym(q)] ? cleanSym(q) : null);
-    var m = q.match(/(\d{1,2})\s*-?\s*(Y|YR|YRS|YEAR|YEARS|M|MO|MOS|MONTH|MONTHS)\b/), gen = /TREAS|YIELD|T-?BILL|T-?NOTE|T-?BOND|\bBOND|CURVE|\bRATES?\b/.test(q);
+    var m = q.match(/(\d{1,2})\s*-?\s*(Y|YR|YRS|YEAR|YEARS|M|MO|MOS|MONTH|MONTHS)\b/), gen = /TREAS|T-?BILL|T-?NOTE|T-?BOND|YIELD CURVE|^CURVE$|^(US |GOV(ERNMEN)?T )?(YIELDS?|RATES?|BONDS?)$/.test(q);
     var pick = al;
     if (!pick && m) { var k = 'US' + (+m[1]) + (m[2][0] === 'Y' ? 'Y' : 'M'); if (TSY[k]) pick = k; }
     if (!pick && !gen) return [];
@@ -432,7 +439,7 @@
     if (!s) return null;
     return { s: s, n: r.name || '', t: [r.src, r.info].filter(Boolean).join(' · '), m: sid ? 'series' : (LIB_M[r.cat] || ''), U: s.toUpperCase(), N: String(r.name || '').toUpperCase(), p: 0, lib: 1 };
   }
-  var API = { version: '1.3.0', ALIAS: ALIAS, LABEL: LABEL, seriesId: seriesId, isSeries: isSeries, isLevel: isLevel, calcLevel: calcLevel, levelUnit: levelUnit, spans: spans, spacing: spacing, proxyFunds: proxyFunds, labelOf: labelOf, aliasRows: aliasRows, libRow: libRow, PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
+  var API = { version: '1.3.1', ALIAS: ALIAS, LABEL: LABEL, seriesId: seriesId, isSeries: isSeries, isLevel: isLevel, calcLevel: calcLevel, levelUnit: levelUnit, spans: spans, spacing: spacing, proxyFunds: proxyFunds, labelOf: labelOf, aliasRows: aliasRows, libRow: libRow, PERIODS: PERIODS, PIN: PIN, PACKS: PACKS, TSY: TSY, TSY_FUNDS: TSY_FUNDS, BY: BY, isTsy: isTsy, fixYield: fixYield, calcYield: calcYield, sortVal: sortVal,
     applyOrder: applyOrder, tsySuggest: tsySuggest, chartHref: chartHref, STARTER: STARTER, OLD_STARTER: OLD_STARTER, FLOW_FUNDS: FLOW_FUNDS, cleanSym: cleanSym, isPin: isPin, isCrypto: isCrypto, sources: sources, liveable: liveable,
     toBars: toBars, better: better, shift: shift, calc: calc, order: order, parseList: parseList, normState: normState, starter: starter, trim: trim, swap: swap,
     docName: docName, flowPlan: flowPlan, fundWins: fundWins, sumWins: sumWins, stockWins: stockWins, flowState: flowState, usd: usd };
@@ -648,6 +655,7 @@
     var cells = PERIODS.map(function (p) {
       var x = d && d.ch ? d.ch[p[0]] : null, w = f && f.w ? f.w[p[0]] : null, st = flowState(w), fl;
       if (!f) fl = '<s class="fl">…</s><u></u>';
+      else if (fk === 'none') fl = '<s class="fl na"></s><u></u>';
       else if (!w) fl = '<s class="fl na">no data</s><u></u>';
       else fl = '<s class="fl ' + st + '">' + (st === 'adding' ? '▲' : st === 'dumping' ? '▼' : '•') + usd(w.v) + '</s><u class="' + st + '">' + (st === 'adding' ? 'adding' : st === 'dumping' ? 'dumping' : 'steady') + '</u>';
       return '<span class="' + (p[0] === S.sort ? 'on ' : '') + cls(x) + '" title="' + esc((ty && d && d.pc && d.pc[p[0]] != null ? 'yield ' + pct(d.pc[p[0]]) + ' in ' + p[1] + ' · ' : '') + (lv && x == null && d.step > 1.5 * PDAYS[p[0]] ? 'this series comes out every ' + Math.round(d.step) + ' days, too seldom for ' + p[1] + ' · ' : '') + (f ? flowTip(fk, p[0], w, st, f) : '')) + '"><em>' + p[1] + '</em><b>' + (d ? fmt(x) : '…') + '</b>' + fl + '</span>';

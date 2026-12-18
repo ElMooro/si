@@ -219,14 +219,14 @@ test('a yield: level in %, changes in basis points, % change of the yield for so
   assert.deepEqual(H.fixYield([{ d: '2026-12-17', c: 4.15 }]), [{ d: '2026-12-17', c: 4.15 }]);
 });
 
-test('page: sort-by chips, drag code, Treasury note, script address 20261218a', () => {
+test('page: sort-by chips, drag code, Treasury note, script address 20261218b', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'my-heatmap.html'), 'utf8');
   assert.ok(html.includes('id="mh-by"') && html.includes('id="mh-sort"'));
-  assert.ok(/\/jh-my-heatmap\.js\?v=20261218a/.test(html));
+  assert.ok(/\/jh-my-heatmap\.js\?v=20261218b/.test(html));
   assert.ok(/Drag a tile to move it/.test(html) && /basis points/.test(html));
   const js = fs.readFileSync(path.join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
   assert.ok(js.includes("addEventListener('touchmove'") && js.includes('passive: false') && js.includes('applyOrder(S.shared || S.list'));
-  assert.equal(H.version, '1.3.0');
+  assert.equal(H.version, '1.3.1');
   assert.deepEqual(H.BY.map((b) => b[0]), ['mine', 'perf', 'flow']);
 });
 
@@ -238,7 +238,7 @@ test('page: a pick added from search or a group gets its money flow without a re
 
 // Khalid, 2026-12-17 23:54 UTC: "dxy , ice boa semiworst and other metrics dont pull up i should be able to add there every single metric in my system data"
 test('1.3.0: standard names and series ids keep their meaning', () => {
-  assert.strictEqual(H.version, '1.3.0');
+  assert.strictEqual(H.version, '1.3.1');
   assert.strictEqual(H.cleanSym('dxy'), 'DX-Y.NYB');
   assert.strictEqual(H.cleanSym('TVC:DXY'), 'DX-Y.NYB');
   assert.strictEqual(H.cleanSym('fred:bamlh0a0hym2sytw'), 'fred:BAMLH0A0HYM2SYTW');
@@ -300,4 +300,16 @@ test('1.3.0: the add box offers standard names and every library series (dataset
   assert.ok(/JHSearchLib/.test(src) && /function allSuggest/.test(src));
   assert.ok(H.PACKS.some(p => /ICE BofA/.test(p[0]) && p[1].indexOf('fred:BAMLH0A0HYM2SYTW') >= 0));
   assert.ok(H.PACKS.some(p => p[1].indexOf('DX-Y.NYB') >= 0));
+});
+
+test('1.3.1: Treasury rows only for Treasury searches; every group symbol has a name', () => {
+  const H = require('../jh-my-heatmap.js');
+  assert.equal(H.tsySuggest('unemployment rate').length, 0);
+  assert.equal(H.tsySuggest('high yield yield to worst').length, 0);
+  assert.ok(H.tsySuggest('treasury').length >= 8);
+  assert.ok(H.tsySuggest('yields').length >= 8);
+  assert.equal(H.tsySuggest('10 year')[0].s, 'US10Y');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'jh-my-heatmap.js'), 'utf8');
+  ['EURUSD=X', 'CNY=X', '^VIX9D', '^SKEW', 'ZC=F', '^BVSP', '000001.SS'].forEach(s => assert.ok(src.includes("['" + s + "', '"), s));
+  assert.ok(/fk === 'none'\) fl = '<s class="fl na"><\/s>/.test(src));
 });
