@@ -325,15 +325,21 @@ COUNTRY = {"DE": ("Germany", ["GER", "BUND", "GDBR"]), "GB": ("UK", ["UK", "GILT
 TENORS = [2, 3, 5, 7, 10, 15, 20, 30]
 FRED_10Y = {"DE", "GB", "JP", "FR", "IT", "ES", "CA", "AU", "KR", "MX", "CH", "NL", "PT", "GR", "AT", "BE", "IE", "SE", "NO", "DK", "NZ", "ZA",
             "PL", "CL", "CO", "FI", "CZ", "HU", "IL"}   # refined after ops 10306 reads FRED
+# slugs the official-yields lane holds (snapshot of data/warm/official-yields/_state.json after the bond war room's
+# 1.4.1 run): a tenor gets a standard name only when some source actually carries it
+LANE = set(json.loads((Path(__file__).resolve().parent / "official_yield_slugs.json").read_text()))
 for cc, (cname, alts) in COUNTRY.items():
     for n in TENORS:
         off = OFFICIAL.get((cc, n))
         tv = "TVC:%s%02dY" % (cc, n)
-        if not off and n not in (2, 5, 10, 30):
-            continue
-        scan = "official-yields:%s-%dy-tv" % (cc.lower(), n)   # bond war room scanner bank (1.4.0), daily close
-        ids = (["official-yields:" + off] if off else []) + ([scan] if cc != "DE" or n != 10 else []) + [tv]
-        if n == 10 and cc in FRED_10Y:
+        slug = "%s-%dy-tv" % (cc.lower(), n)
+        scan = "official-yields:" + slug                     # bond war room scanner bank (1.4.0), daily close
+        has_scan = slug in LANE and slug != off
+        fred = n == 10 and cc in FRED_10Y
+        if not (off or has_scan or fred):
+            continue                                         # no source carries this tenor: no blank row on a watchlist
+        ids = (["official-yields:" + off] if off else []) + ([scan] if has_scan else []) + [tv]
+        if fred:
             ids.append("fred:IRLTLT01%sM156N" % cc)           # OECD monthly 10-year yield: last resort, a month behind
         keys = ["%s%02dY" % (cc, n), "%s%dY" % (cc, n), tv, "%s %dY" % (cc, n), "%s %d YEAR" % (cname.upper(), n), "%s%dYEAR" % (cname.upper().replace(" ", ""), n),
                 "%s %dY" % (cname.upper(), n), "%s %d YEAR YIELD" % (cname.upper(), n), "%s %d YEAR BOND" % (cname.upper(), n)]
