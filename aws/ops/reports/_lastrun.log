@@ -1,188 +1,36 @@
-executing-against: ca952d043ec2052af1e935dc911718f28c179ed8
-── standard names the heat map cannot price on its own ──
-[00:52:37] US10Y 500 n=0 last=None None unit=None provider=None 24.8s
-[00:52:37] DXY 500 n=0 last=None None unit=None provider=None 1.8s
-[00:52:37] HYYTW 500 n=0 last=None None unit=None provider=None 23.4s
-[00:52:37] ES1! 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] FTSEMIB 500 n=0 last=None None unit=None provider=None 24.2s
-[00:52:37] XU100 500 n=0 last=None None unit=None provider=None 24.0s
-[00:52:37] DE05Y 500 n=0 last=None None unit=None provider=None 24.0s
-[00:52:37] GB30Y 500 n=0 last=None None unit=None provider=None 24.2s
-[00:52:37] JP05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] FR02Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] FR05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] FR30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] IT05Y 500 n=0 last=None None unit=None provider=None 1.8s
-[00:52:37] IT30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] ES02Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] ES05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] ES30Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] AU30Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] CN02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] CN05Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] CN30Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] IN02Y 500 n=0 last=None None unit=None provider=None 1.9s
-[00:52:37] IN05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] IN30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] KR02Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] KR05Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] KR30Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] BR02Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] BR05Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] BR30Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] MX02Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] MX05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] MX30Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] CH02Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] CH05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] CH30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] NL02Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] NL05Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] NL30Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] PT02Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] PT05Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] PT30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] GR02Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] GR05Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] GR30Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] AT02Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] AT05Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] AT10Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] AT30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] BE02Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] BE05Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] BE10Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] BE30Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] IE02Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] IE05Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] IE10Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] IE30Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] SE02Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] SE05Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] SE10Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] SE30Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] NO02Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] NO05Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] NO10Y 500 n=0 last=None None unit=None provider=None 0.6s
-[00:52:37] NO30Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] DK02Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] DK05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] DK10Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] DK30Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] NZ02Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] NZ05Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] NZ10Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] NZ30Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] ZA02Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] ZA05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] ZA10Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] ZA30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] TR02Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] TR05Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] TR10Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] TR30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] ID02Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] ID05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] ID10Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] ID30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] SG02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] SG05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] SG10Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] SG30Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] HK02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] HK05Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] HK10Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] HK30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] PL02Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] PL05Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] PL10Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] PL30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] CL02Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] CL05Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] CL10Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] CL30Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] CO02Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] CO05Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] CO10Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] CO30Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] RU02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] RU05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] RU10Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] RU30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] TW02Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] TW05Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] TW10Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] TW30Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] FI02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] FI05Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] FI10Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] FI30Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] CZ02Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] CZ05Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] CZ10Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] CZ30Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] HU02Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] HU05Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] HU10Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] HU30Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] IL02Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] IL05Y 500 n=0 last=None None unit=None provider=None 0.7s
-[00:52:37] IL10Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] IL30Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] TH02Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] TH05Y 500 n=0 last=None None unit=None provider=None 1.2s
-[00:52:37] TH10Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] TH30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] MY02Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] MY05Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] MY10Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] MY30Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] PH02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] PH05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] PH10Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] PH30Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] VN02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] VN05Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] VN10Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] VN30Y 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] PE02Y 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] PE05Y 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] PE10Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] PE30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] NG02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] NG05Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] NG10Y 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] NG30Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] EG02Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] EG05Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] EG10Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] EG30Y 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] SA02Y 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] SA05Y 500 n=0 last=None None unit=None provider=None 1.7s
-[00:52:37] SA10Y 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] SA30Y 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] BTPBUND 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] EURO 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] YEN 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] POUND 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] SWISSIE 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] AUSSIE 500 n=0 last=None None unit=None provider=None 1.3s
-[00:52:37] KIWI 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] LOONIE 500 n=0 last=None None unit=None provider=None 1.9s
-[00:52:37] YUAN 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] BTC.D 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] ETH.D 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] STABLE.C.D 500 n=0 last=None None unit=None provider=None 1.4s
-[00:52:37] TOTALDEFI 500 n=0 last=None None unit=None provider=None 0.8s
-[00:52:37] TOTALDEFI.D 500 n=0 last=None None unit=None provider=None 1.1s
-[00:52:37] TOTALES 500 n=0 last=None None unit=None provider=None 1.5s
-[00:52:37] TOTAL2ES 500 n=0 last=None None unit=None provider=None 0.9s
-[00:52:37] TOTAL3ES 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] TOTAL 500 n=0 last=None None unit=None provider=None 1.0s
-[00:52:37] TOTAL2 500 n=0 last=None None unit=None provider=None 0.6s
-[00:52:37] TOTAL3 500 n=0 last=None None unit=None provider=None 1.6s
-[00:52:37] FILL []
-[00:52:37] EMPTY ["US10Y", "DXY", "HYYTW", "ES1!", "FTSEMIB", "XU100", "DE05Y", "GB30Y", "JP05Y", "FR02Y", "FR05Y", "FR30Y", "IT05Y", "IT30Y", "ES02Y", "ES05Y", "ES30Y", "AU30Y", "CN02Y", "CN05Y", "CN30Y", "IN02Y", "IN05Y", "IN30Y", "KR02Y", "KR05Y", "KR30Y", "BR02Y", "BR05Y", "BR30Y", "MX02Y", "MX05Y", "MX30Y", "CH02Y", "CH05Y", "CH30Y", "NL02Y", "NL05Y", "NL30Y", "PT02Y", "PT05Y", "PT30Y", "GR02Y", "GR05Y", "GR30Y", "AT02Y", "AT05Y", "AT10Y", "AT30Y", "BE02Y", "BE05Y", "BE10Y", "BE30Y", "IE02Y", "IE05Y", "IE10Y", "IE30Y", "SE02Y", "SE05Y", "SE10Y", "SE30Y", "NO02Y", "NO05Y", "NO10Y", "NO30Y", "DK02Y", "DK05Y", "DK10Y", "DK30Y", "NZ02Y", "NZ05Y", "NZ10Y", "NZ30Y", "ZA02Y", "ZA05Y", "ZA10Y", "ZA30Y", "TR02Y", "TR05Y", "TR10Y", "TR30Y", "ID02Y", "ID05Y", "ID10Y", "ID30Y", "SG02Y", "SG05Y", "SG10Y", "SG30Y", "HK02Y", "HK05Y", "HK10Y", "HK30Y", "PL02Y", "PL05Y", "PL10Y", "PL30Y", "CL02Y", "CL05Y", "CL10Y", "CL30Y", "CO02Y", "CO05Y", "CO10Y", "CO30Y", "RU02Y", "RU05Y", "RU10Y", "RU30Y", "TW02Y", "TW05Y", "TW10Y", "TW30Y", "FI02Y", "FI05Y", "FI10Y", "FI30Y", "CZ02Y", "CZ05Y", "CZ10Y", "CZ30Y", "HU02Y", "HU05Y", "HU10Y", "HU30Y", "IL02Y", "IL05Y", "IL10Y", "IL30Y", "TH02Y", "TH05Y", "TH10Y", "TH30Y", "MY02Y", "MY05Y", "MY10Y", "MY30Y", "PH02Y", "PH05Y", "PH10Y", "PH30Y", "VN02Y", "VN05Y", "VN10Y", "VN30Y", "PE02Y", "PE05Y", "PE10Y", "PE30Y", "NG02Y", "NG05Y", "NG10Y", "NG30Y", "EG02Y", "EG05Y", "EG10Y", "EG30Y", "SA02Y", "SA05Y", "SA10Y", "SA30Y", "BTPBUND", "EURO", "YEN", "POUND", "SWISSIE", "AUSSIE", "KIWI", "LOONIE", "YUAN", "BTC.D", "ETH.D", "STABLE.C.D", "TOTALDEFI", "TOTALDEFI.D", "TOTALES", "TOTAL2ES", "TOTAL3ES", "TOTAL", "TOTAL2", "TOTAL3"]
-[00:52:37] ✅ probe recorded (read only)
+executing-against: 3f3b8ac3b66342b05427f60225d671e54179c8d9
+── 1. site deploy ──
+[01:14:42] my-heatmap 1.3.2 live after 1 checks
+[01:14:42] /jh-std-names.js served, 4303 bytes
+[01:14:42] /jh-std-names-data.js served, 157802 bytes
+[01:14:42] installing playwright
+── 2. desktop: trader spellings in the add box ──
+[01:15:15] JHStdNames loaded: True
+[01:15:16] typed 'ice boa semiworst': 2 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield semi-annual yield to worst standard name HYYTW'], ['ICEBOASEMIWORST', 'ICEBOASEMIWORST add as typed']]
+[01:15:17] typed 'hy ytw': 1 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield semi-annual yield to worst standard name HYYTW']]
+[01:15:17] typed 'dxy': 3 rows, first [['DX-Y.NYB', 'DXY US Dollar Index (DXY) standard name DXY'], ['CAPITALCOM:DXY', 'CAPITALCOM:DXY DXY (CAPITALCOM) unmapped'], ['DXYZ', 'DXYZ Destiny Tech100 Inc. Stocks, ETFs and funds']]
+[01:15:18] typed 'us10y': 10 rows, first [['US10Y', 'US10Y US 10-year Treasury yield standard name US10Y'], ['fred:T10Y2Y', '10Y-2Y US 10Y minus 2Y Treasury spread standard name 2S10S'], ['fred:T10Y3M', '10Y-3M US 10Y minus 3M Treasury spread standard name 3M10Y'], ['US7Y', 'US7Y 7-year Treasury note yield Treasury yield'], ['US20Y', 'US20Y 20-year Treasury bond yield Treasury yield'], ['US5Y', 'US5Y 5-year Treasury note yield Treasury yield']]
+[01:15:18] typed 'es1!': 8 rows, first [['ES=F', 'ES E-mini S&P 500 futures standard name ES1!'], ['CME_MINI:MES1!', 'CME_MINI:MES1! MES1! (CME_MINI) unmapped'], ['official-yields:es-10y-tv', 'es-10y-tv Spain 10 Year Government Bond Yield Official yields · D · 2026-12-16'], ['fred:ES10000PXDBNQ', 'ES10000PXDBNQ Percent of Value of Loans Secured by Collateral by Size of Loan: ($ thousands) $10,000+, Domesti'], ['fred:ES10000PNQ', 'ES10000PNQ Percent of Value of Loans Secured by Collateral by Size of Loan: ($ thousands) $10,000+, All Commer'], ['fred:ES10000PXFBNQ', 'ES10000PXFBNQ Percent of Value of Loans Secured by Collateral by Size of Loan: ($ thousands) $10,000+, U.S. Br']]
+[01:15:19] typed 'vix': 28 rows, first [['^VIX', 'VIX Cboe Volatility Index (VIX) standard name VIX'], ['^VIX3M', 'VIX 3M Cboe 3-month VIX standard name VIX3M'], ['^VIX9D', 'VIX 9D Cboe 9-day VIX standard name VIX9D'], ['CBOE:VIX1Y', 'CBOE:VIX1Y VIX1Y (MARKET: VIX1Y) equity'], ['CBOE:VIX3M', 'CBOE:VIX3M VIX3M (MARKET: VIX3M) equity'], ['CBOE:VIX', 'CBOE:VIX VIX (CBOE) unmapped']]
+[01:15:20] typed 'unemployment rate': 29 rows, first [['fred:UNRATE', 'UNEMPLOYMENT US unemployment rate standard name UNRATE'], ['ECONOMICS:CLUR', 'ECONOMICS:CLUR Chile — Unemployment Rate macro'], ['ECONOMICS:FRUR', 'ECONOMICS:FRUR France — Unemployment Rate macro'], ['ECONOMICS:AFUR', 'ECONOMICS:AFUR Afghanistan — Unemployment Rate macro'], ['ECONOMICS:ALUR', 'ECONOMICS:ALUR Albania — Unemployment Rate macro'], ['ECONOMICS:AMUR', 'ECONOMICS:AMUR Armenia — Unemployment Rate macro']]
+[01:15:21] typed 'ice boa semiworst': 2 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield semi-annual yield to worst standard name HYYTW'], ['ICEBOASEMIWORST', 'ICEBOASEMIWORST add as typed']]
+[01:15:22] message: Added HY YTW.
+[01:15:23] desktop added: {"fred:BAMLH0A0HYM2SYTW": {"price": 8.76, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 11.999999999999922, "1m": 41.000000000000014, "1q": 109.99999999999997, "6m": 176.99999999999994, "1y": 197.99999999999994}, "err": 0, "day": 1.9999999999999574, "flow": {"kind": "proxy", "m1": 805621406}, "tile"
+[01:15:23] desktop page errors: []
+── 2. phone: trader spellings in the add box ──
+[01:15:27] JHStdNames loaded: True
+[01:15:28] typed 'ice boa semiworst': 2 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield semi-annual yield to worst standard name HYYTW'], ['ICEBOASEMIWORST', 'ICEBOASEMIWORST add as typed']]
+[01:15:29] typed 'hy ytw': 1 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield semi-annual yield to worst standard name HYYTW']]
+[01:15:29] typed 'dxy': 3 rows, first [['DX-Y.NYB', 'DXY US Dollar Index (DXY) standard name DXY'], ['CAPITALCOM:DXY', 'CAPITALCOM:DXY DXY (CAPITALCOM) unmapped'], ['DXYZ', 'DXYZ Destiny Tech100 Inc. Stocks, ETFs and funds']]
+[01:15:30] typed 'us10y': 10 rows, first [['US10Y', 'US10Y US 10-year Treasury yield standard name US10Y'], ['fred:T10Y2Y', '10Y-2Y US 10Y minus 2Y Treasury spread standard name 2S10S'], ['fred:T10Y3M', '10Y-3M US 10Y minus 3M Treasury spread standard name 3M10Y'], ['US7Y', 'US7Y 7-year Treasury note yield Treasury yield'], ['US20Y', 'US20Y 20-year Treasury bond yield Treasury yield'], ['US5Y', 'US5Y 5-year Treasury note yield Treasury yield']]
+[01:15:31] typed 'es1!': 8 rows, first [['ES=F', 'ES E-mini S&P 500 futures standard name ES1!'], ['CME_MINI:MES1!', 'CME_MINI:MES1! MES1! (CME_MINI) unmapped'], ['official-yields:es-10y-tv', 'es-10y-tv Spain 10 Year Government Bond Yield Official yields · D · 2026-12-16'], ['fred:ES10000PXDBNQ', 'ES10000PXDBNQ Percent of Value of Loans Secured by Collateral by Size of Loan: ($ thousands) $10,000+, Domesti'], ['fred:ES10000PNQ', 'ES10000PNQ Percent of Value of Loans Secured by Collateral by Size of Loan: ($ thousands) $10,000+, All Commer'], ['fred:ES10000PXFBNQ', 'ES10000PXFBNQ Percent of Value of Loans Secured by Collateral by Size of Loan: ($ thousands) $10,000+, U.S. Br']]
+[01:15:31] typed 'vix': 28 rows, first [['^VIX', 'VIX Cboe Volatility Index (VIX) standard name VIX'], ['^VIX3M', 'VIX 3M Cboe 3-month VIX standard name VIX3M'], ['^VIX9D', 'VIX 9D Cboe 9-day VIX standard name VIX9D'], ['CBOE:VIX1Y', 'CBOE:VIX1Y VIX1Y (MARKET: VIX1Y) equity'], ['CBOE:VIX3M', 'CBOE:VIX3M VIX3M (MARKET: VIX3M) equity'], ['CBOE:VIX', 'CBOE:VIX VIX (CBOE) unmapped']]
+[01:15:33] typed 'unemployment rate': 29 rows, first [['fred:UNRATE', 'UNEMPLOYMENT US unemployment rate standard name UNRATE'], ['ECONOMICS:CLUR', 'ECONOMICS:CLUR Chile — Unemployment Rate macro'], ['ECONOMICS:FRUR', 'ECONOMICS:FRUR France — Unemployment Rate macro'], ['ECONOMICS:AFUR', 'ECONOMICS:AFUR Afghanistan — Unemployment Rate macro'], ['ECONOMICS:ALUR', 'ECONOMICS:ALUR Albania — Unemployment Rate macro'], ['ECONOMICS:AMUR', 'ECONOMICS:AMUR Armenia — Unemployment Rate macro']]
+[01:15:34] typed 'ice boa semiworst': 2 rows, first [['fred:BAMLH0A0HYM2SYTW', 'HY YTW ICE BofA US High Yield semi-annual yield to worst standard name HYYTW'], ['ICEBOASEMIWORST', 'ICEBOASEMIWORST add as typed']]
+[01:15:34] message: Added HY YTW.
+[01:15:34] phone added: {"fred:BAMLH0A0HYM2SYTW": {"price": 8.76, "asOf": "2026-12-16", "u": "bp", "ch": {"1w": 11.999999999999922, "1m": 41.000000000000014, "1q": 109.99999999999997, "6m": 176.99999999999994, "1y": 197.99999999999994}, "err": 0, "day": 1.9999999999999574, "flow": {"kind": "proxy", "m1": 805621406}, "tile"
+[01:15:34] phone page errors: []
+[01:15:34] problems: []
+[01:15:34] ✅ proof recorded, 0 problems
 
-→ Report written to aws/ops/reports/latest/ops_10049_my_heatmap_std_names_probe.md
+→ Report written to aws/ops/reports/latest/ops_10050_my_heatmap_std_names_proof.md
