@@ -40,9 +40,11 @@
   var CAL={
     run:["S&P 500, extreme down (lowest 2.5%): higher 21 bars later 77% of the time in both 1996-2012 and 2013-2026, against 61% and 67% for any day; 3.6 and 4.4 points better than an average 21 bars (173 days in all).",
       "All 85 assets, extreme down: 3.0 points better than an average 21 bars in 1996-2012, 1.1 points in 2013-2026. Stretched down (2.5-10%) carried a smaller lift (0.3 and 0.6 points); the old 10-20% tier carried none and was dropped.",
-      "Stretched or extreme up: no reliable edge either way (extreme up 0.4 points worse than average). Rally in downtrend: 2.4 points worse in 1996-2012 and 6.1 points worse in 2013-2026, higher only 48% and 32% of the time (about 250 cases each)."],
+      "Stretched or extreme up: no reliable edge either way (extreme up 0.4 points worse than average). Rally in downtrend: 2.4 points worse in 1996-2012 and 6.1 points worse in 2013-2026, higher only 48% and 32% of the time (about 250 cases each).",
+      "Other coins (checked on the chart's own bars since 2014-2020): the deep-down bounce held on Ethereum (68% higher 21 bars later against 51%) and Cardano (57% against 45%) but failed on Solana (30% against 49%) and had too few cases on XRP and Dogecoin, so treat it with care outside bitcoin."],
     vol:["Forecast of next month's volatility, typical miss: S&P 500 36% against 40% using today's 20-bar reading (2013-2026); all assets 31% against 35%; bitcoin 38% against 49%.",
-      "Within 25% of what happened: all assets 56% of the time against 52%; S&P 500 64% against 57% in 1996-2012 and about even (50%) in 2013-2026."],
+      "Within 25% of what happened: all assets 56% of the time against 52%; S&P 500 64% against 57% in 1996-2012 and about even (50%) in 2013-2026.",
+      "Other coins: the forecast missed less than today's reading on all five checked (Ethereum 33% against 44%, Solana 28% against 42%, XRP 49% against 74%, Dogecoin 47% against 81%, Cardano 33% against 41%)."],
     chop:["Choppy and trending readings did not tell what the next month would do: they were right about 48-50% of the time, a coin toss, and choppiness this month did not carry into next month. Use it to describe the tape, not to forecast it."],
     spread:["After NR7 the next 5 bars averaged 0.93x the usual range and were wider than usual only 33% of the time (45% after any bar): narrow days tend to be followed by more narrow days on daily charts. After WR7: 1.17x, wider 60% of the time.",
       "Forecast of the next 5 bars' average range, typical miss 2013-2026: all assets 24% against 27% using the 20-bar average; S&P 500 31% against 37%."],
