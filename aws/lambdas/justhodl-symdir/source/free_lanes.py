@@ -59,7 +59,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.8"
+VERSION = "free-lanes.v1.9"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -278,6 +278,16 @@ _AM = {"t": 0.0, "map": None}
 _YAHOO_SYM = re.compile(r"^[A-Za-z0-9.=^\-]{1,20}$")
 
 
+# reviewed in code, not in the S3 map: official free files for ids no other free feed carries (VSTOXX from STOXX's own
+# history file, VIX futures front month built from Cboe's own per-contract settlement files)
+BUILTIN_ALIAS = {
+    "STOXX:V2TX": {"kind": "stoxx", "code": "V2TX", "name": "Euro Stoxx 50 volatility (VSTOXX)",
+                   "why": "STOXX's own daily VSTOXX history file"},
+    "CBOE:VX1!": {"kind": "cboe_vx", "root": "VX", "name": "VIX futures, front month (continuous)",
+                  "why": "Cboe's own daily settlements, front monthly contract, rolled the day after each expiry"},
+}
+
+
 def _alias_map():
     """tv id -> {"kind": "yahoo" | "worldbank" | "imfdm", ...}; reread from S3 every 10 minutes."""
     if _AM["map"] is None or time.time() - _AM["t"] > 600:
@@ -291,8 +301,13 @@ def _alias_map():
     return _AM["map"]
 
 
+def _alias_get(tv_id):
+    t = (tv_id or "").upper()
+    return BUILTIN_ALIAS.get(t) or _alias_map().get(t)
+
+
 def _alias_entry(tv_id):
-    e = _alias_map().get((tv_id or "").upper())
+    e = _alias_get(tv_id)
     if not isinstance(e, dict):
         return None
     k = e.get("kind")
@@ -309,6 +324,10 @@ def _alias_entry(tv_id):
             return None
         return e
     if k == "csi" and re.match(r"^[0-9A-Z]{6}$", str(e.get("code") or "")):
+        return e
+    if k == "stoxx" and re.match(r"^[A-Z0-9]{2,12}$", str(e.get("code") or "")):
+        return e
+    if k == "cboe_vx" and e.get("root") == "VX":
         return e
     if k in ("boc", "rba", "mof") and str(e.get("series") or "") in OFFICIAL_YIELDS.get(k, {}):
         return e
@@ -714,6 +733,17 @@ def _alias_fetch(e, s3=None, bucket=None):
                 v = b.get("tradingVol")
                 out[d] = [d, o, max(h, o, c), min(lo, o, c), c, float(v) if isinstance(v, (int, float)) else 0]
         return [out[d] for d in sorted(out)]
+    if k == "stoxx":
+        st, raw = _http("https://www.stoxx.com/document/Indices/Current/HistoricalData/h_%s.txt" % e["code"].lower(), timeout=60)
+        pts = {}
+        pat = re.compile(r"^(\d{2})\.(\d{2})\.(\d{4});%s;(-?[0-9.]+)\s*$" % re.escape(e["code"]), re.I)
+        for line in raw.decode("utf-8", "replace").splitlines():
+            m = pat.match(line.strip())
+            if m and float(m.group(4)) > 0:
+                pts["%s-%s-%s" % (m.group(3), m.group(2), m.group(1))] = float(m.group(4))
+        return _rows(sorted(pts.items()))
+    if k == "cboe_vx":
+        return _cboe_vx_front()
     pts = []
     if k == "boc":
         st, raw = _http("https://www.bankofcanada.ca/valet/observations/%s/json?start_date=2000-01-01" % e["series"], timeout=60)
@@ -778,6 +808,82 @@ def _alias_fetch(e, s3=None, bucket=None):
     return _rows(sorted(pts))
 
 
+CBOE_VX_LIST = "https://www.cboe.com/us/futures/market_statistics/historical_data/product/list/VX/"
+CBOE_CDN = "https://cdn.cboe.com/"
+_CBOE_PATH = re.compile(r"^data/us/futures/market_statistics/historical_data/VX/VX_\d{4}-\d{2}-\d{2}\.csv$")
+
+
+def _cboe_vx_contracts(raw):
+    """Monthly VX contracts [(expiry, path)] from Cboe's product list, oldest first (weeklies left out)."""
+    out = {}
+    for _, rows in (json.loads(raw) or {}).items():
+        for r in rows or []:
+            if not isinstance(r, dict) or r.get("futures_root") != "VX" or r.get("duration_type") != "M":
+                continue
+            exp, path = str(r.get("expire_date") or "")[:10], str(r.get("path") or "")
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", exp) and _CBOE_PATH.match(path):
+                out[exp] = path
+    return sorted(out.items())
+
+
+def _cboe_vx_rows(raw):
+    """{date: [o, h, l, settle, volume]} from one Cboe VX contract file; settle is the close (Close is 0 on quiet days)."""
+    import csv
+    import io
+    out = {}
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
+        try:
+            d = str(r.get("Trade Date") or "").strip()[:10]
+            c = float(r.get("Settle") or 0)
+        except (TypeError, ValueError):
+            continue
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", d) or c <= 0:
+            continue
+        def f(x):
+            try:
+                v = float(r.get(x) or 0)
+            except (TypeError, ValueError):
+                v = 0.0
+            return v if v > 0 else c
+        try:
+            vol = float(r.get("Total Volume") or 0)
+        except (TypeError, ValueError):
+            vol = 0.0
+        o, h, lo = f("Open"), f("High"), f("Low")
+        out[d] = [o, max(h, o, c), min(lo, o, c), c, vol]
+    return out
+
+
+def _cboe_vx_front(months=40, today=None):
+    """VIX futures front month: each trade date takes the monthly contract with the nearest expiry AFTER that date
+    (rolls the day after expiry, so the expiry-day settlement on the special opening quote is never spliced in)."""
+    st, raw = _http(CBOE_VX_LIST, timeout=40)
+    cons = _cboe_vx_contracts(raw)
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    past = [c for c in cons if c[0] <= today]
+    first = len(past) - months if len(past) >= months else 0
+    use = cons[first:first + months + 3]
+    floor = cons[first - 1][0] if first > 0 else ""                # days before the earlier expiry belong to an unread contract
+    from concurrent.futures import ThreadPoolExecutor
+
+    def get(c):
+        try:
+            return c[0], _cboe_vx_rows(_http(CBOE_CDN + c[1], timeout=30)[1])
+        except Exception:  # noqa: BLE001
+            return c[0], {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        books = dict(ex.map(get, use))
+    exps = [c[0] for c in use]
+    days = sorted({d for b in books.values() for d in b if d > floor})
+    rows = []
+    for d in days:
+        exp = next((x for x in exps if x > d), None)
+        r = (books.get(exp) or {}).get(d) if exp else None
+        if r:
+            rows.append([d] + r)
+    return rows
+
+
 def alias_lane(s3, bucket, tv_id):
     e = _alias_entry(tv_id)
     if not e:
@@ -807,13 +913,16 @@ def alias_lane(s3, bucket, tv_id):
              "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3")),
              "imf": "IMF %s" % e.get("key"),
              "csi": "China Securities Index Co. daily closes, index %s" % e.get("code"),
+             "stoxx": "STOXX daily history file, index %s" % e.get("code"),
+             "cboe_vx": "Cboe VIX futures daily settlements, front monthly contract",
              "boc": OFFICIAL_YIELDS["boc"].get(e.get("series"), ""),
              "rba": OFFICIAL_YIELDS["rba"].get(e.get("series"), ""),
              "mof": OFFICIAL_YIELDS["mof"].get(e.get("series"), ""),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ((str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
-    symbol = e.get("symbol") or e.get("key") or e.get("code") or e.get("series") or "%s:%s" % (e.get("ind"), e.get("iso3"))
+    symbol = e.get("symbol") or e.get("key") or e.get("code") or e.get("series") or \
+        ("VX front month" if e["kind"] == "cboe_vx" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
-               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI",
+               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "stoxx": "STOXX", "cboe_vx": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol

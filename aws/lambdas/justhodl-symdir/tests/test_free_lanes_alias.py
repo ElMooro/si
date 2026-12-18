@@ -151,3 +151,63 @@ class AliasOfficial(unittest.TestCase):
         self.assertEqual(out["ohlc"][-1][:2], ["2025-01-01", 55.0])
         self.assertEqual(out["provider"], "IMF")
         self.assertIn("2026_APR", out["source"])
+
+
+class AliasOfficialFiles(unittest.TestCase):
+    """free_lanes 1.9: VSTOXX from STOXX's own file, VIX futures front month from Cboe's per-contract files."""
+
+    def setUp(self):
+        free_lanes._AM.update({"t": time.time(), "map": {"CBOE:VX1!": {"kind": "yahoo", "symbol": "VX=F"}}})
+
+    def test_builtins_win_over_s3_map(self):
+        self.assertTrue(free_lanes.handles("stoxx:v2tx"))
+        self.assertEqual(free_lanes._alias_entry("CBOE:VX1!")["kind"], "cboe_vx")
+
+    def test_stoxx_rows(self):
+        txt = "\n".join(["Date;Symbol;Indexvalue"] + ["%02d.12.2026;V2TX;%.4f" % (d, 18 + d / 10) for d in range(1, 11)] +
+                        ["11.12.2026;V2TX;0", "12.12.2026;OTHER;5"]).encode()
+        with patch.object(free_lanes, "_http", return_value=(200, txt)) as h:
+            out = free_lanes.bars(FakeS3(), "b", "STOXX:V2TX")
+        self.assertIn("h_v2tx.txt", h.call_args[0][0])
+        self.assertEqual(len(out["ohlc"]), 10)
+        self.assertEqual(out["ohlc"][-1][0], "2026-12-10")
+        self.assertAlmostEqual(out["ohlc"][-1][4], 19.0)
+        self.assertEqual(out["provider"], "STOXX")
+        self.assertEqual(out["name"], "Euro Stoxx 50 volatility (VSTOXX)")
+
+    def test_cboe_front_month_rolls_after_expiry(self):
+        lst = {"2026": [
+            {"futures_root": "VX", "duration_type": "M", "expire_date": "2026-11-18",
+             "path": "data/us/futures/market_statistics/historical_data/VX/VX_2026-11-18.csv"},
+            {"futures_root": "VX", "duration_type": "W", "expire_date": "2026-11-25",
+             "path": "data/us/futures/market_statistics/historical_data/VX/VX_2026-11-25.csv"},
+            {"futures_root": "VX", "duration_type": "M", "expire_date": "2026-12-16",
+             "path": "data/us/futures/market_statistics/historical_data/VX/VX_2026-12-16.csv"},
+            {"futures_root": "VX", "duration_type": "M", "expire_date": "2027-01-20",
+             "path": "../../evil.csv"}],
+            "2027": [{"futures_root": "VX", "duration_type": "M", "expire_date": "2027-01-20",
+                      "path": "data/us/futures/market_statistics/historical_data/VX/VX_2027-01-20.csv"}]}
+        hdr = "Trade Date,Futures,Open,High,Low,Close,Settle,Change,Total Volume,EFP,Open Interest\n"
+
+        def csv_for(base, days):
+            return (hdr + "".join("2026-%s,F,0,0,0,0,%.2f,0,%d,0,0\n" % (d, base + i, 100 + i) for i, d in enumerate(days))).encode()
+        nov = ["11-%02d" % d for d in range(10, 19)]
+        dec = ["11-%02d" % d for d in range(10, 20)] + ["12-%02d" % d for d in range(1, 17)]
+        jan = ["12-%02d" % d for d in range(10, 18)]
+        files = {"VX_2026-11-18": csv_for(20, nov), "VX_2026-12-16": csv_for(30, dec), "VX_2027-01-20": csv_for(40, jan)}
+
+        def fake(url, timeout=40):
+            if url == free_lanes.CBOE_VX_LIST:
+                return 200, json.dumps(lst).encode()
+            self.assertTrue(url.startswith("https://cdn.cboe.com/data/us/futures/"), url)
+            return 200, files[url.rsplit("/", 1)[1][:-4]]
+        with patch.object(free_lanes, "_http", side_effect=fake):
+            rows = free_lanes._cboe_vx_front(months=3, today="2026-12-18")
+        by = {r[0]: r for r in rows}
+        self.assertEqual(by["2026-11-17"][4], 27.0)     # November contract (20 + 7) before its expiry
+        self.assertEqual(by["2026-11-18"][4], 38.0)     # expiry day: already December (30 + 8)
+        self.assertEqual(by["2026-12-16"][4], 46.0)     # December expiry day: January row (40 + 6)
+        self.assertEqual(by["2026-12-17"][4], 47.0)
+        self.assertEqual(by["2026-12-17"][1:4], [47.0, 47.0, 47.0])   # zero open/high/low fall back to the settle
+        self.assertEqual(rows[-1][0], "2026-12-17")
+        self.assertEqual([r[0] for r in rows], sorted(r[0] for r in rows))

@@ -572,7 +572,7 @@ for name, keys in [
         pass
 for name, ids, keys in [
     ("S&P 500 total return", ["^SP500TR"], ["SPXT", "SPXT INDEX", "SP500TR", "^SP500TR", "S&P 500 TOTAL RETURN", "SPX TOTAL RETURN", "SPXTR"]),
-    ("Euro Stoxx 50 volatility (VSTOXX)", ["^V2TX"], ["V2X", "V2X INDEX", "VSTOXX", "^V2TX", "V2TX"]),
+    ("Euro Stoxx 50 volatility (VSTOXX)", ["STOXX:V2TX", "^V2TX"], ["V2X", "V2X INDEX", "VSTOXX", "^V2TX", "V2TX"]),
 ]:
     add(name, "index", ids, keys)
 
