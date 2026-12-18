@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/bond-warroom.json"
 TV_KEY = "data/warm/bond-warroom/tv-bank.json.gz"
@@ -331,11 +331,11 @@ def treasury_par():
     return out
 
 
-def bundesbank_bbsis(code="R10XX"):
+def bundesbank_bbsis(code="R10XX", kind="ZAR"):
     """Bundesbank BBSIS daily listed Federal securities yields by residual maturity (R02XX 2Y, R10XX 10Y, R30XX 30Y);
     CSV is ';' separated with ',' decimals and a metadata header (verified ops 5190)."""
     try:
-        raw = _get("https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.ZAR.ZI.EUR.S1311.B.A604.%s.R.A.A._Z._Z.A?format=csv&lastNObservations=1500" % code, timeout=40, binary=True)
+        raw = _get("https://api.statistiken.bundesbank.de/rest/data/BBSIS/D.I.%s.ZI.EUR.S1311.B.A604.%s.R.A.A._Z._Z.A?format=csv&lastNObservations=1500" % (kind, code), timeout=40, binary=True)
         ds, cs = [], []
         for ln in raw.decode("utf-8", "ignore").splitlines():
             parts = ln.split(";")
@@ -345,10 +345,12 @@ def bundesbank_bbsis(code="R10XX"):
             if v is not None:
                 ds.append(parts[0])
                 cs.append(v)
-        return _order(ds, cs) if cs else None
+        if cs:
+            return _order(ds, cs)
+        return bundesbank_bbsis(code, "ZST") if kind == "ZAR" else None   # term-structure fit when no listed-securities row
     except Exception as e:
         print("[warroom] bundesbank bbsis:", str(e)[:120])
-        return None
+        return bundesbank_bbsis(code, "ZST") if kind == "ZAR" else None
 
 
 def boe_gilts():
@@ -535,7 +537,51 @@ def official_histories():
         if key in OY_SLUGS:
             slug, sid, title, src = OY_SLUGS[key]
             bank_yield(slug, sid, title, src, ser, banked)
+    try:
+        official_extra_bank(banked)
+    except Exception as e:
+        print("[warroom] official extra tenors:", str(e)[:120])
     return out, srcs, banked
+
+
+OY_EXTRA = {  # v1.4.1 bank-only official tenors (not on the page): key -> (slug, id, title, source, fetch code)
+    "DE05Y": ("de-5y-bbk", "DE05Y_BBK", "Germany 5Y Bund yield (daily, Bundesbank)", "Bundesbank BBSIS", "R05XX"),
+    "DE07Y": ("de-7y-bbk", "DE07Y_BBK", "Germany 7Y Bund yield (daily, Bundesbank)", "Bundesbank BBSIS", "R07XX"),
+    "DE15Y": ("de-15y-bbk", "DE15Y_BBK", "Germany 15Y Bund yield (daily, Bundesbank)", "Bundesbank BBSIS", "R15XX"),
+    "DE20Y": ("de-20y-bbk", "DE20Y_BBK", "Germany 20Y Bund yield (daily, Bundesbank)", "Bundesbank BBSIS", "R20XX"),
+    "CA03Y": ("ca-3y-boc", "CA03Y_BOC", "Canada 3Y benchmark bond yield (daily, Bank of Canada)", "Bank of Canada Valet", "BD.CDN.3YR.DQ.YLD"),
+    "CA07Y": ("ca-7y-boc", "CA07Y_BOC", "Canada 7Y benchmark bond yield (daily, Bank of Canada)", "Bank of Canada Valet", "BD.CDN.7YR.DQ.YLD"),
+}
+
+
+def boc_codes(codes):
+    """Bank of Canada Valet observations for any benchmark codes -> {code: series}."""
+    try:
+        body = _get("https://www.bankofcanada.ca/valet/observations/%s/json?recent=1500" % ",".join(codes), timeout=60)
+    except Exception as e:
+        print("[warroom] boc extra:", str(e)[:120])
+        return {}
+    out = {}
+    for code in codes:
+        ds, cs = [], []
+        for o in body.get("observations") or []:
+            v = _f(((o.get(code) or {}).get("v")))
+            if v is not None and o.get("d"):
+                ds.append(o["d"][:10])
+                cs.append(v)
+        if len(cs) > 40:
+            out[code] = _order(ds, cs)
+    return out
+
+
+def official_extra_bank(banked):
+    """Bank the official tenors the page does not show (so search finds DE5Y, CA7Y ... on the official source)."""
+    boc = boc_codes([v[4] for v in OY_EXTRA.values() if v[4].startswith("BD.")])
+    for key, (slug, sid, title, src, code) in OY_EXTRA.items():
+        live = boc.get(code) if code.startswith("BD.") else bundesbank_bbsis(code)
+        ser = merge_series(read_bank(slug), live)
+        if ser and len(ser["closes"]) > 40:
+            bank_yield(slug, sid, title, src, ser, banked)
 
 
 def with_live(ser, live, label):

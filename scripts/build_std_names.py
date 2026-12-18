@@ -305,6 +305,8 @@ OFFICIAL = {  # official-yields ids found in the search library (daily, each cou
     ("GB", 20): "gb-20y-boe", ("GR", 10): "gr-10y-tv", ("IN", 10): "in-10y-tv", ("IT", 2): "it-2y-tv", ("IT", 10): "it-10y-tv",
     ("JP", 2): "jp-2y-mof", ("JP", 10): "jp-10y-mof", ("JP", 30): "jp-30y-mof", ("KR", 10): "kr-10y-tv", ("MX", 10): "mx-10y-tv",
     ("NL", 10): "nl-10y-tv", ("PT", 10): "pt-10y-tv",
+    ("DE", 5): "de-5y-bbk", ("DE", 7): "de-7y-bbk", ("DE", 15): "de-15y-bbk", ("DE", 20): "de-20y-bbk",   # bond war room 1.4.1
+    ("CA", 3): "ca-3y-boc", ("CA", 7): "ca-7y-boc",
 }
 COUNTRY = {"DE": ("Germany", ["GER", "BUND", "GDBR"]), "GB": ("UK", ["UK", "GILT", "GUKG"]), "JP": ("Japan", ["JPN", "JGB", "GJGB"]),
            "FR": ("France", ["FRA", "OAT", "GFRN"]), "IT": ("Italy", ["ITA", "BTP", "GBTPGR"]), "ES": ("Spain", ["ESP", "BONO", "GSPG"]),
