@@ -25,7 +25,7 @@ import os
 import re
 from datetime import date, datetime
 
-VERSION = "std-names.v2.2"
+VERSION = "std-names.v2.3"
 _PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-names.json")
 _DOC = {"doc": None}
 _IDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "std-ids.json")

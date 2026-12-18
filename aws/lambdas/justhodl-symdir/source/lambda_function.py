@@ -3386,7 +3386,7 @@ def _fetch_series(sid, nocache=False, std=True):
                 key = sid.upper()
                 if not nocache:
                     c, age = _cache_get(key, 3 * 3600)
-                    if c and c.get("std_version"):
+                    if c and c.get("std_version") == std_names.VERSION:    # a copy from an older table is read again
                         cobs = c.get("obs") or []
                         # an old copy is kept only for an hour: a fresher source may have caught up since
                         if age < 3600 or (cobs and std_names.fresh(ent[1], cobs[-1][0])):

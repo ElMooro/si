@@ -428,6 +428,10 @@ for name, ids, keys in [
     ("Australian dollar", ["FX:AUDUSD"], ["AUSSIE", "AUD"]), ("New Zealand dollar", ["FX:NZDUSD"], ["KIWI", "NZD"]),
     ("Canadian dollar per US dollar", ["FX:USDCAD"], ["LOONIE", "CAD"]), ("Offshore yuan per dollar", ["FX_IDC:USDCNH", "C:USDCNH"], ["YUAN", "RENMINBI", "CNH"]),
 ]:
+    pair = ids[0].split(":", 1)[1]     # a nickname reads every source its pair reads (FX: alone stopped Dec 13)
+    for extra in ("FX_IDC:" + pair, "C:" + pair, pair + "=X"):
+        if extra not in ids:
+            ids = ids + [extra]
     add(name, "fx", ids, keys)
 
 # ------------------------------------------------------------------ metals and energy spot names
@@ -483,8 +487,9 @@ FUT = [  # root, name, Yahoo, TradingView exchange form
     ("HSI", "Hang Seng futures", "^HSI", "HKEX:HSI1!"), ("Z", "FTSE 100 futures", "^FTSE", "ICEEUR:Z1!"),
 ]
 FUT_AT = {}
+MICRO_OF = {"MES": "ES=F", "MNQ": "NQ=F", "MYM": "YM=F", "M2K": "RTY=F", "MCL": "CL=F", "MGC": "GC=F"}  # a micro contract quotes the full one's price
 for root, name, yh, tv in FUT:
-    ids = [yh, tv]
+    ids = [yh, tv] + ([MICRO_OF[root]] if root in MICRO_OF else [])
     keys = [root + "1!", root + "=F", "/" + root, "@" + root, root + "1", root + "!", root + " FUTURES", root + "FUTURES", root + "1 COMDTY", root + "1 INDEX",
             root + "2!", "CONTINUOUS " + root, tv]
     if root in ("ES", "NQ", "YM", "RTY"):

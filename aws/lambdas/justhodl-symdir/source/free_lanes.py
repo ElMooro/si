@@ -59,7 +59,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.7"
+VERSION = "free-lanes.v1.8"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -839,11 +839,17 @@ def direct_lane(s3, bucket, ysym):
         rows, kind = [], None
         for k in order:
             try:
-                rows = _alias_fetch({"kind": k, "symbol": y}, s3, bucket)
+                got = _alias_fetch({"kind": k, "symbol": y}, s3, bucket)
             except Exception:  # noqa: BLE001
-                rows = []
-            if len(rows) >= 8:
-                kind = k
+                got = []
+            if len(got) < 8 or (kind and str(got[-1][0])[:10] <= str(rows[-1][0])[:10]):
+                continue
+            rows, kind = got, k
+            # FMP's copy of an index can stop (^MERV at Oct 16): an old last bar lets Yahoo try for a newer one
+            try:
+                if (datetime.now(timezone.utc).date() - date.fromisoformat(str(rows[-1][0])[:10])).days <= 7:
+                    break
+            except ValueError:
                 break
         if kind:
             try:

@@ -252,7 +252,7 @@ class Lambda(unittest.TestCase):
 
     def test_stale_cached_pick_is_read_again(self):
         m = self.m
-        old = dict(_series("US10Y", "2026-11-01"), std_version="x")
+        old = dict(_series("US10Y", "2026-11-01"), std_version=std_names.VERSION)
         m._cache_get = Mock(return_value=(old, 2 * 3600))
         m._bare_resolve = Mock(return_value=None)
         m._doc_lookup = Mock(return_value=None)
@@ -269,8 +269,11 @@ class Lambda(unittest.TestCase):
         self.assertFalse(out["cached"])
         self.assertEqual(out["last"], date.today().isoformat())
         # a fresh cached copy is kept
-        m._cache_get = Mock(return_value=(dict(_series("US10Y", date.today().isoformat()), std_version="x"), 2 * 3600))
+        m._cache_get = Mock(return_value=(dict(_series("US10Y", date.today().isoformat()), std_version=std_names.VERSION), 2 * 3600))
         self.assertTrue(m._fetch_series("US10Y")["cached"])
+        # a fresh copy made by an older table is read again
+        m._cache_get = Mock(return_value=(dict(_series("US10Y", date.today().isoformat()), std_version="std-names.v1"), 60))
+        self.assertFalse(m._fetch_series("US10Y")["cached"])
 
     def test_stopped_coin_bank_gives_way_to_direct_lane(self):
         import free_lanes
