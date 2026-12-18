@@ -158,7 +158,7 @@ test('the rail and the bottom row hide until hover; the phone shows them from th
   assert.match(HTML, /<script src="\/jh-chart-quickbar\.js\?v=20261217"><\/script>\n<script src="\/jh-chart-railkit\.js\?v=20261217"><\/script>/);
   assert.match(HTML, /<script src="\/jh-draw-kit\.js\?v=20261217"><\/script>/);
   assert.match(HTML, /<script src="\/jh-chart-autohide\.js\?v=20261217-ah3"><\/script>/);
-  assert.match(HTML, /&vax=20261216&rk=20261217&(?:dpro=20261217&)?(?:tq=20261217&)?(?:dund=20261217&)?(?:rgy=20261217&)?fit=/);   // Dec 17 drawing tools key follows (tests/chart-draw-pro.test.js)
+  assert.match(HTML, /&vax=20261216&rk=20261217&(?:dpro=20261217&)?(?:tq=20261217&)?(?:dund=20261217&)?(?:rgy=20261217&)?(?:six=20261218&)?fit=/);   // Dec 17 drawing tools key follows (tests/chart-draw-pro.test.js)
 });
 
 test('the ledger takes this layer off first: engine and chart.html return to the files before it', () => {

@@ -323,6 +323,20 @@ try {
     await chartJs("(function(){var m=document.getElementById('menu');if(!(m&&m.querySelector('[data-turnoff]'))){var b=document.getElementById('btn-tbot');if(b)b.click();}var o=document.querySelector('#menu [data-turnoff]');if(o)o.click();var b2=document.getElementById('btn-tbot');if(b2)b2.click();return 1})()");
   }
 
+  // ---- Core six (Khalid, 2026-12-18): Indicators > CORE SIX > Show all six draws Run, Volatility, Choppiness, Spread, Price vs effort, Trend ----
+  {
+    const six = "['xrun','xvol','xchop','xspr','xpve','xtrend']";
+    const opened = await until(() => chartJs("(function(){if(!window.JHSix||!window.jhToggleIndicator)return '';" + six + ".forEach(function(id){window.jhToggleIndicator(id,false)});var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0&&m.querySelector('[data-six-all]'))){var b=document.getElementById('btn-ind');if(b)b.click();m=document.getElementById('menu');}var a=m&&m.querySelector('[data-six-all]');var lab=m?[].map.call(m.querySelectorAll('.lab'),function(x){return x.textContent}):[];if(!a)return '';a.click();return JSON.stringify({lab:lab})})()"), 120000, 3000);
+    const ov = opened ? JSON.parse(opened) : null;
+    check('Indicators menu has a CORE SIX section with Show all six', !!ov && ov.lab.indexOf('CORE SIX') >= 0, ov);
+    const reads = await until(() => chartJs("(function(){var p=[].map.call(document.querySelectorAll('.osc[data-oid]'),function(x){var v=x.querySelector('.osc-v');return {id:x.getAttribute('data-oid'),read:v?v.textContent:''}}).filter(function(x){return /^x(run|vol|chop|spr|pve|trend)$/.test(x.id)&&x.read&&!/loading|could not/.test(x.read)});return p.length===6?JSON.stringify(p):''})()"), 90000, 1000);
+    const rv6 = reads ? JSON.parse(reads) : null;
+    check('all six panes draw with a reading in the app', !!rv6 && rv6.length === 6, rv6);
+    await sleep(3000);
+    await windowShot('01i-core-six');
+    await chartJs("(function(){" + six + ".forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+  }
+
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----
   {
     const band = await until(() => chartJs("(function(){var b=document.getElementById('jh-topband'),st=document.getElementById('stage');if(!b||!st||b.style.display==='none')return '';var it=[].slice.call(b.querySelectorAll('.tbrow')[0]?b.querySelectorAll('.tbrow')[0].querySelectorAll('.tbi'):[]);if(it.length<20)return '';var r=b.getBoundingClientRect(),s=st.getBoundingClientRect();var a=b.querySelector('.tbtrack');var an=a&&a.getAnimations?a.getAnimations():[];return JSON.stringify({n:it.length,first:it[0].getAttribute('data-id'),bkx:!!b.querySelector(\"[data-id='bkx']\"),above:r.bottom<=s.top+2,h:Math.round(r.height),moving:an.length>0&&an[0].playState==='running'})})()"), 120000, 1500);

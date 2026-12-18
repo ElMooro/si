@@ -1,0 +1,150 @@
+// Khalid, Dec 18 2026 03:15 UTC: "I need you to build 6 indicators for me and build them professionally: 1- Run ... 2- volatility
+// ... 3- choppiness ... 4- Spread ... 5- price vs effort ... We are looking for a deviation where big effort small results. 6: Trend".
+// jh-chart-six.js holds the math and paints chart.html's oscillator panes; the engine lists the six and hands them a pane.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const crypto = require('crypto');
+const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const SIX = require('../jh-chart-six.js');
+
+// real daily bars as chart.html returned them on 2026-12-15 (aws/ops/reports/8011-pattern-bars.json.gz)
+const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'aws/ops/reports/8011-pattern-bars.json.gz'))));
+const bars = (sym) => { const b = pack.bars[sym]; return b.t.map((t, i) => ({ time: t * 86400, open: b.o[i], high: b.h[i], low: b.l[i], close: b.c[i], volume: b.v ? b.v[i] : null })); };
+
+test('six ids, names and version', () => {
+  assert.equal(SIX.version, '1.0.0');
+  assert.deepEqual(SIX.ids, ['xrun', 'xvol', 'xchop', 'xspr', 'xpve', 'xtrend']);
+  assert.equal(SIX.names.xpve, 'Price vs effort');
+});
+
+test('point in time: a reading never changes when later bars arrive', () => {
+  const d = bars('SPY');
+  const cut = d.slice(0, d.length - 300);
+  const a = SIX.calc(cut, {}), b = SIX.calc(d, {});
+  const i = cut.length - 1;
+  for (const [k, f] of [['run', 'x'], ['run', 'rank'], ['run', 'hi'], ['vol', 'rank'], ['chop', 'ci'], ['spread', 'tag'], ['pve', 'div'], ['trend', 'state'], ['trend', 'score']]) {
+    assert.deepEqual(a[k][f][i], b[k][f][i], k + '.' + f);
+  }
+  assert.deepEqual(a.pve.flag[i], b.pve.flag[i]);
+});
+
+test('run: ATR distance from the 50-bar base and its own percentile bands', () => {
+  const d = bars('SPY'), r = SIX.run(d, {});
+  const i = d.length - 1;
+  const c = d.map((b) => b.close), ma = c.slice(i - 49, i + 1).reduce((s, v) => s + v, 0) / 50;
+  assert.ok(Math.abs(r.pct[i] - (c[i] / ma - 1) * 100) < 1e-9);
+  assert.ok(r.hi[i] > 0 && r.lo[i] < 0, 'bands straddle the base');
+  assert.ok(['STRETCHED UP', 'EXTENDED UP', 'NEAR BASE', 'EXTENDED DOWN', 'STRETCHED DOWN'].includes(r.state[i]));
+  // stretched up readings sit above the 95th percentile band
+  for (let k = 0; k < d.length; k++) if (r.state[k] === 'STRETCHED UP') assert.ok(r.x[k] >= r.hi[k] - 1e-9 || r.rank[k] >= 95);
+});
+
+test('volatility: Yang-Zhang, annualised with the symbol\'s own bars per year', () => {
+  const d = bars('SPY'), v = SIX.vol(d, {});
+  assert.equal(v.method, 'Yang-Zhang');
+  assert.ok(v.bpy > 245 && v.bpy < 259, 'stock bars per year ' + v.bpy);
+  const btc = SIX.barsPerYear(bars('BTC-USD'));
+  assert.ok(btc > 355 && btc < 370, 'coin trades every day ' + btc);
+  // long-run S&P 500 volatility sits in its known 10-30% band on average
+  const vals = v.v.filter((x) => x != null), avg = vals.reduce((s, x) => s + x, 0) / vals.length;
+  assert.ok(avg > 10 && avg < 25, 'average ' + avg);
+  // without opens it falls back to close-to-close
+  const noOpen = d.slice(-300).map((b) => ({ time: b.time, high: b.high, low: b.low, close: b.close }));
+  assert.equal(SIX.vol(noOpen, {}).method, 'close to close');
+});
+
+test('choppiness: Choppiness Index matches the engine formula and noise stays 0-100', () => {
+  const d = bars('QQQ'), r = SIX.chop(d, {});
+  for (let k = 14; k < d.length; k++) { assert.ok(r.ci[k] >= 0 && r.ci[k] <= 100.0001); assert.ok(r.noise[k] >= 0 && r.noise[k] <= 100); }
+  const i = d.length - 1;
+  assert.equal(r.state[i], r.ci[i] > 61.8 ? 'CHOPPY' : r.ci[i] < 38.2 ? 'TRENDING' : 'MIXED');
+});
+
+test('spread: range with wicks always at least the body without them; NR7 / WR7 tags', () => {
+  const d = bars('NVDA'), r = SIX.spread(d, {});
+  let nr = 0, wr = 0;
+  for (let k = 1; k < d.length; k++) { assert.ok(r.range[k] + 1e-9 >= r.body[k], 'bar ' + k); if (r.tag[k] === 'NR7') nr++; if (r.tag[k] === 'WR7') wr++; }
+  assert.ok(nr > 100 && wr > 100);
+});
+
+test('price vs effort: flags need 1.5x volume with a narrow range or a small body and big wick', () => {
+  const d = bars('SPY'), r = SIX.pve(d, {});
+  let n = 0, pos = 0;
+  for (let k = 0; k < d.length; k++) {
+    const f = r.flag[k]; if (!f) continue; n++;
+    assert.ok(f.eff >= 1.5);
+    const rg = d[k].high - d[k].low, body = Math.abs(d[k].close - d[k].open);
+    assert.ok(f.res <= 0.75 || body <= 0.35 * rg + 1e-9, 'bar ' + k);
+    assert.ok(['absorbing', 'churning', 'mid-range'].includes(f.kind));
+    if (r.div[k] > 0) pos++;
+  }
+  assert.ok(pos >= 0.95 * n, 'flagged bars show effort above result ' + pos + ' of ' + n);
+  assert.ok(n > 50, 'flags found ' + n);
+  assert.equal(SIX.pve(d.map((b) => ({ ...b, volume: null })), {}).none, true, 'no volume, no flags');
+});
+
+test('trend: up / down / sideways with 5-bar confirmation and few flips', () => {
+  const d = bars('SPY'), r = SIX.trend(d, {});
+  const from = Date.UTC(1996, 0, 1) / 1000;
+  let flips = 0, k0 = d.findIndex((b) => b.time >= from);
+  for (let k = k0 + 1; k < d.length; k++) if (r.state[k] !== r.state[k - 1]) flips++;
+  const yrs = (d[d.length - 1].time - d[k0].time) / (365.25 * 86400);
+  assert.ok(flips / yrs < 10, 'flips a year ' + flips / yrs);
+  for (let k = 1; k < d.length; k++) if (r.state[k] && r.state[k - 1] && r.state[k] !== r.state[k - 1]) assert.equal(r.since[k], k - 4);
+  // down states come with bigger swings than up states on the S&P 500 (a regime read, not a forecast)
+  const sz = (st) => SIX.fwdRecord(d, (k) => d[k].time >= from && r.state[k] === st).size;
+  assert.ok(sz('DOWN') > sz('UP') * 1.5);
+});
+
+test('summary reads all six for the S&P 500', () => {
+  const s = SIX.summary(bars('^GSPC'));
+  assert.equal(s.date, '2026-12-15');
+  for (const k of ['run', 'vol', 'chop', 'spread', 'trend']) assert.ok(s[k], k);
+  assert.ok(['UP', 'DOWN', 'SIDEWAYS'].includes(s.trend.state));
+});
+
+function fakeChart() {
+  const made = [];
+  const mk = (kind) => (opts) => { const s = { kind, opts, data: null, markers: null, setData(x) { this.data = x; }, setMarkers(m) { this.markers = m; } }; made.push(s); return s; };
+  return { made, c: { addLineSeries: mk('line'), addHistogramSeries: mk('hist') } };
+}
+test('each pane draws on a chart, writes its readout and a record on hover', () => {
+  const d = bars('SPY');
+  for (const id of SIX.ids) {
+    const f = fakeChart(), ve = { textContent: '', title: '' }, head = { title: '', querySelector: () => ve }, out = [];
+    const pts = SIX.draw({ c: f.c, d, o: { id }, head, out });
+    assert.ok(Array.isArray(pts) && pts.length > 1000, id);
+    assert.ok(out.length >= 2 && out.length === f.made.length, id + ' series handed back for clean-up');
+    assert.ok(ve.textContent.length > 8 && !/NaN|undefined/.test(ve.textContent), id + ': ' + ve.textContent);
+    assert.ok(/next|NR7|move/.test(ve.title), id + ' record');
+    for (const s of f.made) { assert.ok(Array.isArray(s.data)); for (let k = 1; k < s.data.length; k++) assert.ok(s.data[k].time > s.data[k - 1].time); }
+  }
+  const f = fakeChart(), ve = { textContent: '' };
+  SIX.draw({ c: f.c, d: d.map((b) => ({ ...b, volume: 0 })), o: { id: 'xpve' }, head: { querySelector: () => ve }, out: [] });
+  assert.equal(ve.textContent, 'no volume for this symbol');
+});
+
+test('engine lists the six, gives them panes and a CORE SIX menu; chart.html loads the module before the engine', () => {
+  const eng = read('jh-chart-engine.js'), html = read('chart.html');
+  for (const id of SIX.ids) assert.ok(eng.includes('{id:"' + id + '",'), id);
+  assert.ok(eng.includes('else if(o.k==="six"){'));
+  assert.ok(eng.includes('typeof window!=="undefined")&&window.JHSix'), 'guarded for the bare paint test');
+  assert.ok(eng.includes('"<div class=lab>CORE SIX</div>"+') && eng.includes('data-six-all'));
+  const six = html.indexOf('<script src="/jh-chart-six.js?v=20261218">'), engTag = html.indexOf('<script src="/jh-chart-engine.js?');
+  assert.ok(six > 0 && six < engTag);
+  assert.match(html, /&rgy=20261217&six=20261218&fit=/);
+});
+
+test('the ledger takes this layer off first', () => {
+  const L = require('./fixtures/chart-six-ind/pairs.json');
+  for (const f of ['chart.html', 'jh-chart-engine.js']) {
+    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelSixInd(read(f), f)), L[f].before, f);
+  }
+});

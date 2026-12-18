@@ -86,7 +86,7 @@ test('the bar has undo and redo, and the engine hands them over', () => {
   assert.match(dp, /data-a="redo" title="Redo \(Ctrl\+Y\)"/);
   assert.match(dp, /if \(a === "undo" \|\| a === "redo"\)/);
   assert.match(read('chart.html'), /<script src="\/jh-chart-drawpro\.js\?v=20261217b"><\/script>/);
-  assert.match(read('chart.html'), /&tq=20261217&dund=20261217&(rgy=20261217&)?fit=/);
+  assert.match(read('chart.html'), /&tq=20261217&dund=20261217&(rgy=20261217&)?(?:six=20261218&)?fit=/);
 });
 
 test('the ledger takes this layer off first', () => {

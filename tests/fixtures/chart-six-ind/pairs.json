@@ -1,0 +1,35 @@
+{
+ "$comment": "Khalid, Dec 18 2026 03:15 UTC: six indicators (Run, Volatility, Choppiness, Spread, Price vs effort, Trend). OSC entries + pane branch + CORE SIX menu section in the engine; jh-chart-six.js tag + &six cache key in chart.html. Peeled first inside peelRangeYears.",
+ "jh-chart-engine.js": {
+  "after": "319850496830c17aa17470a0fd3430ebea43d203a5ae29e8791983ef0b3890d6",
+  "before": "e386a0fabe1760749a00a9ea240cf6e7fb8171d43948161b996d82296ec3c1b4",
+  "pairs": [
+   [
+    "    {id:\"chop\",n:\"Choppiness 14\",on:0,cat:\"Trend\",p:14,c:\"#ab47bc\"},\n    /* 2026-12-18 core six (jh-chart-six.js): Run, Volatility, Choppiness, Spread, Price vs effort, Trend */\n    {id:\"xrun\",n:\"Run\",on:0,cat:\"Core six\",k:\"six\",p:50,c:\"#26a69a\"},\n    {id:\"xvol\",n:\"Volatility\",on:0,cat:\"Core six\",k:\"six\",p:20,c:\"#f0b429\"},\n    {id:\"xchop\",n:\"Choppiness\",on:0,cat:\"Core six\",k:\"six\",p:14,c:\"#ab47bc\"},\n    {id:\"xspr\",n:\"Spread\",on:0,cat:\"Core six\",k:\"six\",p:20,c:\"#7890c8\"},\n    {id:\"xpve\",n:\"Price vs effort\",on:0,cat:\"Core six\",k:\"six\",p:20,c:\"#f0b429\"},\n    {id:\"xtrend\",n:\"Trend\",on:0,cat:\"Core six\",k:\"six\",c:\"#26a69a\"},\n",
+    "    {id:\"chop\",n:\"Choppiness 14\",on:0,cat:\"Trend\",p:14,c:\"#ab47bc\"},\n"
+   ],
+   [
+    "      else if(o.k===\"six\"){ /* 2026-12-18 core six, drawn by jh-chart-six.js */\n        var SX=(typeof window!==\"undefined\")&&window.JHSix, veSx=head.querySelector(\".osc-v\");\n        if(SX&&typeof SX.draw===\"function\"){ try{ var sxPts=SX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(sxPts&&sxPts.length) railPts=sxPts; }catch(eSix){ if(veSx) veSx.textContent=\"could not draw\"; } }\n        else if(veSx) veSx.textContent=\"loading…\";\n      }\n      else if(o.k===\"cq\" || /^cq_/.test(o.id)){\n",
+    "      else if(o.k===\"cq\" || /^cq_/.test(o.id)){\n"
+   ],
+   [
+    "      \"<div class=lab>CORE SIX</div>\"+\n      row(\"xrun\",\"Run (distance from base)\")+\n      row(\"xvol\",\"Volatility\")+\n      row(\"xchop\",\"Choppiness\")+\n      row(\"xspr\",\"Spread (with and without wicks)\")+\n      row(\"xpve\",\"Price vs effort\")+\n      row(\"xtrend\",\"Trend (up, down, sideways)\")+\n      \"<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>\"+\n      \"<div class=lab>INDICATORS</div>\"+\n      row(\"bb\",\"Bollinger Bands\")+\n",
+    "      \"<div class=lab>INDICATORS</div>\"+\n      row(\"bb\",\"Bollinger Bands\")+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "6557ab0a472cbfb121d610eb773e5624582aecb237103b2de91edc857cde3e80",
+  "before": "830e295a0ee8643a45ca4de4e75aef124ddb7551973596d96a1b343fb04708bf",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-turns.js?v=1\"></script>\n<script src=\"/jh-chart-six.js?v=20261218\"></script><!-- core six indicators: Run, Volatility, Choppiness, Spread, Price vs effort, Trend (2026-12-18) -->\n",
+    "<script src=\"/jh-chart-turns.js?v=1\"></script>\n"
+   ],
+   [
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216b&ptl=20261216c&tff=20261216&cin=20261216b&nonav=20261216&smooth=20261216c&fu=20261216&vax=20261216&rk=20261217&dpro=20261217&tq=20261217&dund=20261217&rgy=20261217&six=20261218&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"",
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216b&ptl=20261216c&tff=20261216&cin=20261216b&nonav=20261216&smooth=20261216c&fu=20261216&vax=20261216&rk=20261217&dpro=20261217&tq=20261217&dund=20261217&rgy=20261217&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\""
+   ]
+  ]
+ }
+}

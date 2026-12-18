@@ -13,7 +13,7 @@ const ledger = require('./helpers/chart-macro-line-preservation.cjs');
 test('chart.html loads the drawing layer after the rail and the engine carries its hooks', () => {
   const html = read('chart.html'), eng = read('jh-chart-engine.js');
   assert.match(html, /<script src="\/jh-chart-railkit\.js\?v=20261217"><\/script>\n<script src="\/jh-chart-drawpro\.js\?v=20261217b?"><\/script>/);
-  assert.match(html, /&rk=20261217&dpro=20261217&(?:tq=20261217&)?(?:dund=20261217&)?(?:rgy=20261217&)?fit=/);   // Dec 17 tab quotes key follows (tests/chart-tab-live.test.js)
+  assert.match(html, /&rk=20261217&dpro=20261217&(?:tq=20261217&)?(?:dund=20261217&)?(?:rgy=20261217&)?(?:six=20261218&)?fit=/);   // Dec 17 tab quotes key follows (tests/chart-tab-live.test.js)
   assert.match(eng, /window\.jhDrawPaint\(d,\{w:w,h:h,sel:selDraw===d\.id\}\)/);
   assert.match(eng, /if\(hk!=null\)\{ parts\.push\(hk\); continue; \}/);
   assert.match(eng, /window\.jhDrawOverlay\(w,h\)/);

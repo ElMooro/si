@@ -241,6 +241,13 @@
     {id:"mao",n:"MA Oscillator 10,30",on:0,cat:"Trend",p:10,p2:30,c:"#2962ff"},
     {id:"vhf",n:"Vertical Horizontal Filter 28",on:0,cat:"Trend",p:28,c:"#26a69a"},
     {id:"chop",n:"Choppiness 14",on:0,cat:"Trend",p:14,c:"#ab47bc"},
+    /* 2026-12-18 core six (jh-chart-six.js): Run, Volatility, Choppiness, Spread, Price vs effort, Trend */
+    {id:"xrun",n:"Run",on:0,cat:"Core six",k:"six",p:50,c:"#26a69a"},
+    {id:"xvol",n:"Volatility",on:0,cat:"Core six",k:"six",p:20,c:"#f0b429"},
+    {id:"xchop",n:"Choppiness",on:0,cat:"Core six",k:"six",p:14,c:"#ab47bc"},
+    {id:"xspr",n:"Spread",on:0,cat:"Core six",k:"six",p:20,c:"#7890c8"},
+    {id:"xpve",n:"Price vs effort",on:0,cat:"Core six",k:"six",p:20,c:"#f0b429"},
+    {id:"xtrend",n:"Trend",on:0,cat:"Core six",k:"six",c:"#26a69a"},
     {id:"stdev",n:"Std Deviation 20",on:0,cat:"Volatility",p:20,c:"#ff6d00"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
@@ -4602,6 +4609,11 @@ else if(o.id==="rvol"){
           var veMiss=head.querySelector(".osc-v"); if(veMiss) veMiss.textContent="no overlap";
         }
       }
+      else if(o.k==="six"){ /* 2026-12-18 core six, drawn by jh-chart-six.js */
+        var SX=(typeof window!=="undefined")&&window.JHSix, veSx=head.querySelector(".osc-v");
+        if(SX&&typeof SX.draw==="function"){ try{ var sxPts=SX.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(sxPts&&sxPts.length) railPts=sxPts; }catch(eSix){ if(veSx) veSx.textContent="could not draw"; } }
+        else if(veSx) veSx.textContent="loading…";
+      }
       else if(o.k==="cq" || /^cq_/.test(o.id)){
         var ck=o.cq || String(o.id||"").replace(/^cq_/,"");
         var pts=cqOscPoints(ck);
@@ -7987,6 +7999,14 @@ else if(o.id==="rvol"){
       favHtml+=row(fid);
     }
     var html=(favHtml?"<div class=lab>FAVORITES</div>"+favHtml:"")+
+      "<div class=lab>CORE SIX</div>"+
+      row("xrun","Run (distance from base)")+
+      row("xvol","Volatility")+
+      row("xchop","Choppiness")+
+      row("xspr","Spread (with and without wicks)")+
+      row("xpve","Price vs effort")+
+      row("xtrend","Trend (up, down, sideways)")+
+      "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+

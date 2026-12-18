@@ -14,7 +14,7 @@ test('tab prices keep refreshing with auto refresh off', () => {
   assert.match(eng, /if\(tabQ\.busy \|\| replay\.on \|\| document\.hidden\) return;/);
   assert.ok(!/if\(tabQ\.busy \|\| !liveOn/.test(eng));
   assert.match(eng, /tabQuoteText\(q\)\{ var up=q\.chg>=0; return fmt\(q\.last\)\+" "\+\(up\?"\+":""\)\+\(q\.chg\*100\)\.toFixed\(2\)\+"%"; \}/);
-  assert.match(read('chart.html'), /&dpro=20261217&tq=20261217&(?:dund=20261217&)?(?:rgy=20261217&)?fit=/);
+  assert.match(read('chart.html'), /&dpro=20261217&tq=20261217&(?:dund=20261217&)?(?:rgy=20261217&)?(?:six=20261218&)?fit=/);
 });
 
 test('full screen and phone keep the tab line readable', () => {

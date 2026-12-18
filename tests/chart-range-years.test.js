@@ -51,7 +51,7 @@ test('the quick bar no longer sits in the range row on the main chart, and keeps
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-range-years/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelSixInd(read(f), f)), L[f].after, f);   // Dec 18 six indicators layer sits on top (tests/chart-six.test.js)
     assert.equal(sha(ledger.peelRangeYears(read(f), f)), L[f].before, f);
   }
 });
