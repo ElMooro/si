@@ -66,7 +66,7 @@ def earnings(sym, key):
         e_ = x.get("epsEstimated")
         if isinstance(d, str):
             rows.append([d[:10], a, e_])
-    rows.sort()
+    rows.sort(key=lambda x: x[0])
     return sym, rows, "ok"
 
 
@@ -85,6 +85,9 @@ def main():
                 k = (s.get("Protocol"), "pending" if s.get("SubscriptionArn") == "PendingConfirmation" else "confirmed")
                 kinds["%s/%s" % k] = kinds.get("%s/%s" % k, 0) + 1
             r.kv(topic_subscriptions=len(subs), kinds=json.dumps(kinds))
+            for s in subs:
+                if s.get("Protocol") == "lambda":
+                    r.log("lambda subscriber: %s" % (s.get("Endpoint") or "").split(":")[-1])
             out["topic"] = {"subscriptions": len(subs), "kinds": kinds}
         except Exception as e:  # noqa: BLE001
             r.log("topic read failed: %s" % type(e).__name__)
