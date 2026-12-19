@@ -1576,6 +1576,13 @@
    "sha256": "d85435ffec59fc27c149cf4eb5f66974d8737e236a3eb2f9122d7e6fda84e475",
    "status": "failure"
   },
+  "aws/ops/pending/ops_10940_quant_tools_inputs.py": {
+   "commit": "fb598e3896a51cc9e5310150c101c5ef2af71e35",
+   "recorded_at": "2026-12-19T02:33:12Z",
+   "run_id": "50431934930",
+   "sha256": "bcd5d688fdc2be931b082aea5e3101c648b039a870bf191c7c0b7003e36919d3",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
