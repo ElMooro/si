@@ -1,47 +1,20 @@
 # Combined score inputs: FMP earnings surprise history, notice topic
 
-**Status:** failure  
-**Duration:** 14.7s  
-**Finished:** 2026-12-19T14:11:41+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 110, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 113, in main
-    for sym, rows, how in ex.map(one, syms):
-                          ^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
-    yield _result_or_cancel(fs.pop())
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
-    return fut.result(timeout)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
-    return self.__get_result()
-           ^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 110, in one
-    return earnings(s, key)
-           ^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 69, in earnings
-    rows.sort()
-TypeError: '<' not supported between instances of 'NoneType' and 'float'
-
-```
+**Status:** success  
+**Duration:** 72.8s  
+**Finished:** 2026-12-19T14:18:41+00:00  
 
 ## Data
 
-| kinds | symbols | topic_subscriptions |
-|---|---|---|
-| {"email/confirmed": 1, "lambda/confirmed": 1} |  | 2 |
-|  | 1629 |  |
+| errors | first_year_counts | kinds | surprises_per_year | symbols | topic_subscriptions | with_actual_and_estimate |
+|---|---|---|---|---|---|---|
+|  |  | {"email/confirmed": 1, "lambda/confirmed": 1} |  |  | 2 |  |
+|  |  |  |  | 1629 |  |  |
+|  | {"1992": 1, "1993": 388, "1994": 29, "1995": 19, "1996": 27, "1997": 26, "1998": 14, "1999": 13, "2000": 22, "2001": 25, "2002": 22, "2003": 9, "2004": 13, "2005": 19, "2006": 12, "2007": 20, "2008": 11, "2009": 2, "2010": 17, "2011": 17, "2012": 20, "2013": 22, "2014": 18, "2015": 14, "2016": 8, "2017": 12, "2018": 17, "2019": 16, "2020": 22, "2021": 19, "2022": 14, "2023": 9, "2024": 11, "2025": 10, "2026": 9} |  |  |  |  | 927 |
+|  |  |  | {"1992": 1, "1993": 1427, "1994": 1505, "1995": 1557, "1996": 1638, "1997": 1790, "1998": 1856, "1999": 1876, "2000": 1951, "2001": 2010, "2002": 2126, "2003": 2180, "2004": 2255, "2005": 2334, "2006": 2394, "2007": 2494, "2008": 2566, "2009": 2585, "2010": 2653, "2011": 2709, "2012": 2770, "2013": 2882, "2014": 2952, "2015": 3009, "2016": 3052, "2017": 3066, "2018": 3121, "2019": 3196, "2020": 3240, "2021": 3334, "2022": 3356, "2023": 3336, "2024": 3327, "2025": 3280, "2026": 3184} |  |  |  |
+| {"empty": 617} |  |  |  |  |  |  |
 
 ## Log
-
+- `14:17:28` lambda subscriber: justhodl-guardrail-notify
+- `14:18:40` read 1012 of 1629 symbols in 72 s
+- `14:18:41` ✅ earnings history for 1012 symbols
