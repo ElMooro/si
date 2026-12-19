@@ -23,8 +23,8 @@ Reads only what the system already keeps, plus two FMP S&P 500 list calls and FR
 
 Writes data/pick-models.json (scorecard and today's rankings, S&P 500 first), data/pick-models/record.json (growth of $1 and
 year-by-year results of every model since 1996), data/pick-models/stocks.json (every current member's model ranks),
-data/pick-models/s/<T>.json (a member's blend ranks month by month since 1996, for the chart pane; written when the month
-changes) and data/pick-models/_state.json. Descriptive only: starts nothing, logs no signal.
+data/pick-models/s/<T>.json (a member's blend ranks month by month since 1996 and today's, for the chart pane) and
+data/pick-models/_state.json. Descriptive only: starts nothing, logs no signal.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ import hf_build as B
 import hf_stock as H
 
 ENGINE = "justhodl-pick-models"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/pick-models.json"
 RECORD = "data/pick-models/record.json"
@@ -77,7 +77,8 @@ def secret(names, params):
 
 def s3():
     import boto3
-    return boto3.client("s3")
+    from botocore.config import Config
+    return boto3.client("s3", config=Config(max_pool_connections=64))   # 48 readers and 32 writers run at once
 
 
 def get_json(client, key):
@@ -225,17 +226,16 @@ def run(event=None, context=None, log=print):
         return {"dry": True, "as_of": doc["as_of"], "counts": doc["counts"], "top": [r["t"] for r in doc["stocks"][:10]]}
     sizes = {"doc": put_json(client, DOC, doc), "record": put_json(client, RECORD, record, max_age=3600),
              "stocks": put_json(client, STOCKS, full, max_age=1800)}
-    state = get_json(client, STATE) or {}
-    wrote = 0
-    if state.get("sym_month") != inp["last_me"] or event.get("all_symbols"):
-        def put_sym(item):
-            t, rows = item
-            return put_json(client, SYM % urllib.parse.quote(t, safe=""), {"t": t, "month_end": inp["last_me"], "rows": rows}, max_age=21600)
-        with ThreadPoolExecutor(32) as ex:
-            wrote = sum(1 for _ in ex.map(put_sym, [(t, rows) for t, rows in hist.items() if rows]))
-    sym_month = inp["last_me"] if wrote or state.get("sym_month") == inp["last_me"] else state.get("sym_month")
+    now = {r["t"]: {"vmq": r["vmq"], "def": r["def"], "rank": r["rank"], "of": len(full["rows"]), "traps": r["traps"]} for r in full["rows"]}
+
+    def put_sym(item):
+        t, rows = item
+        return put_json(client, SYM % urllib.parse.quote(t, safe=""), {"t": t, "as_of": inp["today"], "month_end": inp["last_me"],
+                                                                     "now": now.get(t), "rows": rows}, max_age=21600)
+    with ThreadPoolExecutor(32) as ex:
+        wrote = sum(1 for _ in ex.map(put_sym, [(t, rows) for t, rows in hist.items() if rows]))
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": doc["as_of"], "month_end": doc["month_end"],
-             "counts": doc["counts"], "stocks": len(full["rows"]), "sym_month": sym_month, "sym_written": wrote, "bytes": sizes,
+             "counts": doc["counts"], "stocks": len(full["rows"]), "sym_written": wrote, "bytes": sizes,
              "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False, max_age=300)
     log("wrote %s, %d symbol files in %.1f s" % (sizes, wrote, time.time() - t0))
