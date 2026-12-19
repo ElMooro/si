@@ -230,13 +230,33 @@ function toggleOnTop() {
 // of the data bucket (Watch, boards, the series search) then waits in line behind them (Windows test, 2026-12-18).
 // The limit does not trust the abort signal alone: a read still waiting for a connection did not answer the signal in
 // the Windows test of 2026-12-19 02:37 UTC, so the series search waited on it for good. The time limit itself fails it.
+// Chromium's network service in the app's main process stalled every read for minutes in the Windows test of
+// 2026-12-19 (Watch and search alike). After two plain reads in a row run out of time, plain reads go through Node's
+// own HTTP client for 10 minutes, then back.
+let netStalls = 0, netNodeUntil = 0;
+const nodeFetchAll = typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null;
+function plainFetch(url, opts) {
+  if (nodeFetchAll && Date.now() < netNodeUntil) { const { cache, ...rest } = opts || {}; return nodeFetchAll(url, rest); }
+  return net.fetch(url, opts);
+}
 async function limitedFetch(url, init, ms, fetcher) {
+  if (!fetcher) {
+    try { const r = await limitedFetchOnce(url, init, ms, plainFetch); netStalls = 0; return r; } catch (e) {
+      if (e && e.name === 'AbortError' && ++netStalls >= 2 && nodeFetchAll && Date.now() >= netNodeUntil) {
+        netStalls = 0; netNodeUntil = Date.now() + 10 * 60 * 1000; log('data reads stalled twice: Node reads them for 10 minutes');
+      }
+      throw e;
+    }
+  }
+  return limitedFetchOnce(url, init, ms, fetcher);
+}
+async function limitedFetchOnce(url, init, ms, fetcher) {
   const ac = new AbortController(); let t;
   const late = new Promise((_, no) => { t = setTimeout(() => { ac.abort(); const e = new Error('The operation was aborted'); e.name = 'AbortError'; no(e); }, ms || 30000); });
   late.catch(() => {});
   try {
     const opts = Object.assign({}, init, { signal: ac.signal });
-    const r = await Promise.race([fetcher ? fetcher(url, opts) : net.fetch(url, opts), late]);
+    const r = await Promise.race([fetcher(url, opts), late]);
     const body = [101, 204, 205, 304].includes(r.status) ? null : await Promise.race([r.arrayBuffer(), late]);
     return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
   } finally { clearTimeout(t); }

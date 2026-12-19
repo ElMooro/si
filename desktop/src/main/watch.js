@@ -363,7 +363,13 @@ class Watcher {
     const docs = {};
     await Promise.all(READING_IDS.map(async id => { docs[id] = await this.fetchDoc(WATCH_DOCS[id]); }));
     const list = readings(docs);
-    if (!list.length) return false;
+    if (!list.length) {
+      // No engine reading came back this time (Windows test 2026-12-19: reads stalled). The other Watch blocks still
+      // refresh, so the S&P 500 screens, alarms, leverage and momentum show without waiting for the readings.
+      await this.refreshAlarms(); await this.refreshLeverage(); await this.refreshSpx(); await this.refreshMomentum();
+      this.onWatch(this.state());
+      return false;
+    }
     const prev = this.store.get('watchState') || {};
     const moved = changes(prev, list);
     this.store.set('watchState', statesOf(list, prev));
