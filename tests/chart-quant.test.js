@@ -82,12 +82,12 @@ test('the Kalman line follows the price and turns colour with its slope', () => 
   assert.ok(new Set(line.map((p) => p.color)).size === 2);
 });
 
-test('intraday bars get a plain note, not a wrong number', () => {
+test('intraday bars get a plain note, not a wrong number, when the daily bars cannot be read', () => {
   const d = bars('SPY').slice(-40), intr = [];
   for (const b of d) for (let h = 0; h < 7; h++) intr.push({ time: b.time + (14.5 + h) * 3600, close: b.close });
   const H = head();
   assert.equal(QT.draw({ c: fakeChart().c, d: intr, o: { id: 'xgarch' }, head: H.h, out: [] }), null);
-  assert.match(H.ve.textContent, /needs daily, weekly or monthly bars/);
+  assert.match(H.ve.textContent, /^tested on daily bars, and the daily bars of this symbol could not be read/);   // no window.jhKlines here
 });
 
 test('regime and carry panes map the engine files onto the bars', () => {
@@ -186,7 +186,7 @@ test('second batch: every pane draws with a readout and its record on hover; mar
   }
   const H = head();
   assert.equal(QT.draw({ c: fakeChart().c, d: bars('SPY').filter((_, i) => i % 5 === 0), o: { id: 'xcorr' }, head: H.h, out: [], sym: 'SPY' }), null);
-  assert.match(H.ve.textContent, /needs daily bars/);
+  assert.match(H.ve.textContent, /daily bars of SPY could not be read/);   // weekly bars: it reads the daily ones (none here)
 });
 
 test('second batch: the engine lists the six panes in Quant and the QUANT menu block, chart.html unchanged', () => {
@@ -275,7 +275,7 @@ test('timing tools: each pane draws from the engine file with today\'s reading a
   }
   const H = head();
   assert.equal(QT.draw({ c: fakeChart().c, d: bars('SPY').filter((_, i) => i % 5 === 0), o: { id: 'xcal' }, head: H.h, out: [], sym: 'SPY' }), null);
-  assert.match(H.ve.textContent, /needs daily bars/);
+  assert.match(H.ve.textContent, /daily bars of SPY could not be read/);
 });
 
 test('timing tools: calendar flags take the last trading day and the first 3, a weekday closure, FOMC days', () => {
@@ -439,4 +439,44 @@ test('a window opened from an icon stays in view through redraws of panes that r
   const L = require('./fixtures/chart-pane-focus/pairs.json');
   assert.equal(sha(eng), L['jh-chart-engine.js'].after);
   assert.equal(sha(ledger.peelPaneFocus(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+});
+
+test('on an hourly chart the per-symbol tools draw from the daily bars, each hour showing the last completed day (no look-ahead)', async () => {
+  const daily = bars('SPY');
+  const lastDay = daily[daily.length - 1].time;
+  // three sessions of hourly bars after the daily history ends, plus the last daily session itself
+  const hourly = [];
+  for (let k = -1; k < 5; k++) for (let h = 14; h <= 20; h++) hourly.push({ time: lastDay + k * 86400 + h * 3600, close: 500 + k + h / 100 });
+  let asked = null;
+  global.window = { jhKlines: (s, tf) => { asked = [s, tf]; return Promise.resolve(daily); }, jhIndicatorOn: () => false, innerWidth: 1400 };
+  try {
+    for (const id of ['xmom', 'xgarch', 'xcvar', 'xcusum', 'xhurst', 'xvt', 'xpain', 'xcorr', 'xcal']) {
+      delete QT._daily['SPYH'];
+      const f = fakeChart(), H = head();
+      assert.equal(QT.draw({ c: f.c, d: hourly, o: { id }, head: H.h, out: [], sym: 'SPYH' }), null, id + ' first draw waits');
+      assert.match(H.ve.textContent, /^reading the daily bars of SPYH/);
+      await new Promise((r) => setTimeout(r, 5));
+      assert.deepEqual(asked, ['SPYH', '1d']);
+      const f2 = fakeChart(), H2 = head();
+      const pts = QT.draw({ c: f2.c, d: hourly, o: { id }, head: H2.h, out: [], sym: 'SPYH' });
+      if (id === 'xcorr') continue;   // the correlation pane also needs the S&P 500 file (loaded elsewhere)
+      assert.ok(pts && pts.length >= 21, id + ' points on the hourly bars: ' + (pts && pts.length) + ' ' + H2.ve.textContent);
+      const hourTimes = new Set(hourly.map((b) => b.time));
+      assert.ok(pts.every((p) => hourTimes.has(p.time)), id + ' every point sits on an hourly bar');
+      const s = f2.made.find((x) => x.data && x.data.length);
+      assert.ok(s.data.every((p) => hourTimes.has(p.time)), id + ' series moved onto the hourly bars');
+      // a session's bars all carry the same reading: the last completed day before it
+      const byDay = {};
+      for (const p of s.data) { const dd = Math.floor(p.time / 86400); (byDay[dd] = byDay[dd] || new Set()).add(JSON.stringify(p.value)); }
+      assert.ok(Object.values(byDay).every((v) => v.size === 1), id + ' one reading per session');
+      if (id === 'xmom') {   // the session after the last daily bar shows that day's reading, not a later one
+        const plain = QT.draw({ c: fakeChart().c, d: daily, o: { id }, head: head().h, out: [], sym: 'SPY' });
+        const next = pts.filter((p) => Math.floor(p.time / 86400) === Math.floor(lastDay / 86400) + 1);
+        assert.ok(next.length && next.every((p) => Math.abs(p.value - plain[plain.length - 1].value) < 1e-9), 'day after shows the last daily reading');
+        const same = pts.filter((p) => Math.floor(p.time / 86400) === Math.floor(lastDay / 86400) - 1);
+        assert.ok(same.length && same.every((p) => Math.abs(p.value - plain[plain.length - 3].value) < 1e-9 || Math.abs(p.value - plain[plain.length - 2].value) < 1e-9), 'a session shows the day before it');
+      }
+      assert.match(H2.ve.textContent, /from daily bars/, id);
+    }
+  } finally { delete global.window; }
 });
