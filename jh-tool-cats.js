@@ -1,0 +1,238 @@
+/* jh-tool-cats.js -- one icon for each tools category, and the drag that puts icons where Khalid wants them.
+ *
+ * Khalid, 2026-12-19 15:22 UTC: "Put an icon for each tools category below go and other icosn also i should be able to drag and
+ * change icons location".
+ *
+ * One file, two places, byte for byte (tests/tool-cats.test.js checks they match):
+ *   - the site:        /jh-tool-cats.js, read by jh-nav-drawer.js (the side drawer on every page, phone too)
+ *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
+ *
+ * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
+ * allocation, turns and cycles), one icon each, opening that category's pages and sections. Every link is a page on the site.
+ * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
+ * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
+ * The order is one record { order: [...ids], ts } kept by both surfaces; the newer copy wins (site: account sync key "navicons";
+ * app: its settings file, and the two swap it through window.jhDesktop when a site page opens inside the app).
+ */
+(function (root) {
+  "use strict";
+  var LINK_NOTE = "Each tool also has an icon on the chart's Quant line.";
+  /* stroke icons, 24 x 24, same style as the app's own set */
+  var SVG = {
+    shield: '<path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/>',
+    timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13V9M10 2.5h4M18.5 6.5l1.5-1.5"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+    dial: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-6"/><path d="M6.5 17h1.5M16 17h1.5M12 9V7.5"/>',
+    pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
+  };
+  var CATS = [
+    { id: "t-risk", label: "Risk tools", icon: "shield", rgb: "16,185,129",
+      tip: "Quant risk tools: GARCH, vol targeting, CVaR, market regime, CUSUM breaks, credit trend, correlation, momentum, Kalman",
+      note: "Tested since 1996: picked on 1996-2010, checked on 2011-2026. " + LINK_NOTE,
+      links: [
+        ["/quant-tools.html#s-today", "Quant tools today, S&P 500 first"],
+        ["/quant-tools.html#s-score", "Tested scorecard: every tool's record"],
+        ["/quant-tools.html#s-regime", "Market regime: calm, stressed, crisis"],
+        ["/quant-tools.html#s-board", "Every market: GARCH, vol target, CVaR, momentum"],
+        ["/quant-tools.html#s-more", "VRP, correlation, CUSUM, credit, pain, fragility"],
+        ["/quant-tools.html#s-gauges", "Market risk gauges since 1996"],
+        ["/quant-tools.html#s-rboard", "Every market, risk view"],
+        ["/quant-tools.html#s-mom", "Time-series momentum portfolio"],
+        ["/quant-tools.html#s-carry", "Carry across assets"],
+        ["/risk-engine.html", "Risk engine"],
+        ["/crisis-score.html", "Crisis score"],
+        ["/alarm-board.html", "Alarm board"],
+        ["/regime-map.html", "Risk map: booming vs destroyed"]] },
+    { id: "t-timing", label: "Timing tools", icon: "timer", rgb: "14,165,233",
+      tip: "Timing tools: VRP, Fed net liquidity, VIX term structure, SKEW, risk appetite, CAPE, calendar effects, when to sell",
+      note: "Fed net liquidity and VRP held up after 2010; the rest are shown as gauges. " + LINK_NOTE,
+      links: [
+        ["/quant-tools.html#s-timing", "Six timing tools today"],
+        ["/quant-tools.html#s-timing-hist", "Timing gauges since 1996"],
+        ["/sell.html", "When to sell: 19 sell rules tested since 1996"],
+        ["/liquidity.html", "Liquidity"],
+        ["/sentiment.html", "Sentiment"],
+        ["/economic-surprise.html", "Economic surprise index"],
+        ["/canaries.html", "Canaries: early warning"]] },
+    { id: "t-picks", label: "Picking models", icon: "target", rgb: "129,140,248",
+      tip: "Hedge fund picking models: value + momentum + quality for S&P 500 stocks, ETFs, countries, commodities and bonds",
+      note: "17 models tested since 1996; the value + momentum + quality blend beat the S&P 500 members in both halves.",
+      links: [
+        ["/pick-models.html#s-today", "Today's picks, S&P 500 first"],
+        ["/pick-models.html#s-score", "Tested scorecard: all 17 models"],
+        ["/pick-models.html#s-stocks", "S&P 500 stocks, leaders first"],
+        ["/pick-models.html#s-etf", "ETFs: sector rotation and dual momentum"],
+        ["/pick-models.html#s-country", "Countries: value + momentum"],
+        ["/pick-models.html#s-commodity", "Commodities: value and momentum"],
+        ["/pick-models.html#s-bond", "Government bonds: carry + value + momentum"],
+        ["/asset-picker.html", "Asset picker: every asset by return for the risk"],
+        ["/opportunity-finder.html", "Opportunity finder: big upside, small downside"],
+        ["/factor-model.html", "Factor model: value, momentum, quality"],
+        ["/hf-crowding.html", "Hedge fund crowding"]] },
+    { id: "t-score", label: "Score & alerts", icon: "dial", rgb: "244,63,94",
+      tip: "Combined score: every tested tool in one 0-100 read per market, signal alerts, trend fund replica, earnings drift",
+      note: "Checked on 2011-2026, which it never saw: buy reads beat sell reads by about 5.5 points a year.",
+      links: [
+        ["/combined-score.html#s-today", "Combined score today, S&P 500 first"],
+        ["/combined-score.html#s-board", "Every market, leaders first"],
+        ["/combined-score.html#s-record", "Tested record"],
+        ["/combined-score.html#s-tools", "The tools and their weights"],
+        ["/combined-score.html#s-stocks", "S&P 500 stocks, leaders first"],
+        ["/combined-score.html#s-alerts", "Signal alerts: tested signals that flipped"],
+        ["/combined-score.html#s-trend", "Trend-following fund replica"],
+        ["/combined-score.html#s-earn", "Earnings surprise drift"],
+        ["/signal-scorecard.html", "Signal scorecard: how each signal did"],
+        ["/top-signals.html", "Top signals"]] },
+    { id: "t-alloc", label: "Allocation", icon: "pie", rgb: "203,213,225",
+      tip: "Allocation: risk parity, Black-Litterman on the score, portfolio builder, risk versus reward, strategy portfolios",
+      note: "Black-Litterman on the score: 9.5% a year since 2011 with a worst fall of -18%.",
+      links: [
+        ["/combined-score.html#s-alloc", "Risk parity and Black-Litterman on the score"],
+        ["/portfolio-builder.html", "Portfolio builder: risk parity, risk budgets"],
+        ["/risk-reward.html", "Risk versus reward meter"],
+        ["/strategy-portfolio.html", "Strategy portfolio: proven strategies combined"],
+        ["/proven-portfolio.html", "Proven-edge portfolio"],
+        ["/strategy-backtest.html", "Strategy backtest: test a rule on any symbol"],
+        ["/systematic-flows.html", "Systematic flows: trend funds, vol control"],
+        ["/carry-trade.html", "Carry trade and unwind risk"]] },
+    { id: "t-turns", label: "Turns & cycles", icon: "turn", rgb: "202,138,4",
+      tip: "Turns and cycles: trend turns, the year-over-year turn forecast on the chart, business and industry cycles, recession odds",
+      note: "The YoY turn forecast (Fcst) and the Turns icons sit on the chart under the ticker.",
+      links: [
+        ["/trend-turns.html", "Trend turns: who is turning up or down"],
+        ["/trend-turns.html#s-test", "Trend turns: tested record"],
+        ["/industry-cycle.html", "Industry cycle"],
+        ["/global-cycle.html", "Global business cycle"],
+        ["/global-recession.html", "Global recession odds"],
+        ["/rotation-radar.html", "Rotation radar"],
+        ["/bottom.html", "Bottom desk"]] }];
+
+  function svg(name, cls) {
+    return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";
+  }
+  function byId(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return null; }
+  var ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
+  /* a stored order record, cleaned: { order: [ids], ts } */
+  function clean(rec) {
+    var o = rec && typeof rec === "object" ? rec : {};
+    var seen = {}, list = [];
+    (Array.isArray(o.order) ? o.order : []).forEach(function (id) { if (typeof id === "string" && ID_RE.test(id) && !seen[id] && list.length < 80) { seen[id] = 1; list.push(id); } });
+    var ts = +o.ts; if (!isFinite(ts) || ts < 0) ts = 0;
+    return { order: list, ts: Math.round(ts) };
+  }
+  /* his order over the icons this surface has: saved ids first, in his order; an icon he never placed keeps its default
+     neighbour (it goes right after the nearest icon before it in the default list) */
+  function order(defaults, saved) {
+    var have = {}; defaults.forEach(function (id) { have[id] = 1; });
+    var out = [], inOut = {};
+    clean({ order: saved }).order.forEach(function (id) { if (have[id] && !inOut[id]) { inOut[id] = 1; out.push(id); } });
+    defaults.forEach(function (id, i) {
+      if (inOut[id]) return;
+      var at = 0;
+      for (var j = i - 1; j >= 0; j--) { var k = out.indexOf(defaults[j]); if (k >= 0) { at = k + 1; break; } }
+      out.splice(at, 0, id); inOut[id] = 1;
+    });
+    return out;
+  }
+  function same(a, b) { return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); }
+
+  /* Drag to reorder inside one container. Mouse: press and move 6 px. Touch: press and hold 400 ms, then drag (a tap still
+     clicks). Esc puts everything back. opts: { item: selector, idOf(el), scroller, onStart(), onEnd(changed, ids) } */
+  function dragSort(box, opts) {
+    if (!box || box.__jhDragSort) return; box.__jhDragSort = 1;
+    var D = box.ownerDocument, W = D.defaultView;
+    var st = null, suppress = 0, timer = 0;
+    function items() { return [].slice.call(box.querySelectorAll(opts.item)); }
+    function ids() { return items().map(opts.idOf); }
+    function itemOf(t) { var el = t && t.closest ? t.closest(opts.item) : null; return el && box.contains(el) ? el : null; }
+    function begin() {
+      var el = st.el, r = el.getBoundingClientRect();
+      st.on = true; st.start = ids(); st.dx = st.x - r.left; st.dy = st.y - r.top;
+      var g = el.cloneNode(true); g.removeAttribute("id");
+      g.className += " jh-drag-ghost"; g.setAttribute("aria-hidden", "true");
+      g.style.cssText += ";position:fixed;left:0;top:0;width:" + r.width + "px;height:" + r.height + "px;margin:0;z-index:2147483646;pointer-events:none;opacity:.92;" +
+        "box-shadow:0 8px 24px rgba(0,0,0,.55);transform:translate(" + r.left + "px," + r.top + "px)";
+      D.body.appendChild(g); st.ghost = g;
+      el.classList.add("jh-drag-src"); D.documentElement.classList.add("jh-dragging");
+      try { if (W.navigator.vibrate && st.touch) W.navigator.vibrate(12); } catch (e) {}
+      if (opts.onStart) opts.onStart();
+    }
+    function move(x, y) {
+      st.ghost.style.transform = "translate(" + (x - st.dx) + "px," + (y - st.dy) + "px)";
+      var sc = opts.scroller;
+      if (sc) { var sr = sc.getBoundingClientRect(); if (y < sr.top + 28) sc.scrollTop -= 10; else if (y > sr.bottom - 28) sc.scrollTop += 10; }
+      var src = st.el, best = null, bd = 1e9;
+      items().forEach(function (it) {
+        if (it === src) return;
+        var r = it.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+        var d = inside ? -1 : Math.abs(x - cx) + Math.abs(y - cy) * 1.5;
+        if (d < bd) { bd = d; best = { el: it, r: r, cx: cx, cy: cy }; }
+      });
+      if (!best || bd > 120) return;
+      var sr2 = src.getBoundingClientRect(), sameRow = Math.abs(sr2.top - best.r.top) < 4;
+      var after = sameRow ? x > best.cx : y > best.cy;
+      if (after) { if (best.el.nextSibling !== src) best.el.parentNode.insertBefore(src, best.el.nextSibling); }
+      else if (src.nextSibling !== best.el) best.el.parentNode.insertBefore(src, best.el);
+    }
+    function end(cancel) {
+      clearTimeout(timer); timer = 0;
+      if (!st) return;
+      var was = st; st = null;
+      W.removeEventListener("touchmove", onTouchMove, { passive: false });
+      if (!was.on) return;
+      suppress = Date.now();
+      if (was.ghost && was.ghost.parentNode) was.ghost.parentNode.removeChild(was.ghost);
+      was.el.classList.remove("jh-drag-src"); D.documentElement.classList.remove("jh-dragging");
+      if (cancel) {
+        var map = {}; items().forEach(function (it) { map[opts.idOf(it)] = it; });
+        was.start.forEach(function (id) { if (map[id]) map[id].parentNode.appendChild(map[id]); });
+      }
+      var now = ids();
+      if (opts.onEnd) opts.onEnd(!cancel && !same(now, was.start), now);
+    }
+    /* mouse and pen */
+    box.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.button !== 0) return;
+      var el = itemOf(e.target); if (!el) return;
+      st = { el: el, x: e.clientX, y: e.clientY, on: false, touch: false };
+    });
+    W.addEventListener("pointermove", function (e) {
+      if (!st || st.touch) return;
+      if (!st.on) { if (Math.abs(e.clientX - st.x) + Math.abs(e.clientY - st.y) < 6) return; begin(); }
+      e.preventDefault(); move(e.clientX, e.clientY);
+    });
+    W.addEventListener("pointerup", function (e) { if (st && !st.touch) end(false); });
+    W.addEventListener("pointercancel", function () { if (st && !st.touch) end(true); });
+    /* touch: hold, then drag */
+    function onTouchMove(e) {
+      if (!st || !st.touch) return;
+      var t = e.touches[0]; if (!t) return;
+      if (!st.on) {
+        if (Math.abs(t.clientX - st.x) + Math.abs(t.clientY - st.y) > 10) { clearTimeout(timer); timer = 0; st = null; W.removeEventListener("touchmove", onTouchMove, { passive: false }); }
+        return;
+      }
+      e.preventDefault(); move(t.clientX, t.clientY);
+    }
+    box.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return;
+      var el = itemOf(e.target); if (!el) return;
+      var t = e.touches[0];
+      st = { el: el, x: t.clientX, y: t.clientY, on: false, touch: true };
+      W.addEventListener("touchmove", onTouchMove, { passive: false });
+      clearTimeout(timer);
+      timer = setTimeout(function () { timer = 0; if (st && st.touch && !st.on) { begin(); move(st.x, st.y); } }, 400);
+    }, { passive: true });
+    box.addEventListener("touchend", function (e) { if (st && st.touch) { var on = st.on; end(false); if (on && e.cancelable) e.preventDefault(); } });
+    box.addEventListener("touchcancel", function () { if (st && st.touch) end(true); });
+    /* a press that became a drag is not also a click; a long press shows no menu */
+    box.addEventListener("click", function (e) { if (suppress && Date.now() - suppress < 600 && itemOf(e.target)) { e.preventDefault(); e.stopPropagation(); } suppress = 0; }, true);
+    box.addEventListener("contextmenu", function (e) { if (st && st.touch && itemOf(e.target)) e.preventDefault(); });
+    D.addEventListener("keydown", function (e) { if (e.key === "Escape" && st && st.on) { e.preventDefault(); end(true); } }, true);
+    box.__jhDragActive = function () { return !!(st && st.on); };
+  }
+
+  root.JHToolCats = { version: "1.0.0", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
+  if (typeof module !== "undefined" && module.exports) module.exports = root.JHToolCats;
+})(typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : this);

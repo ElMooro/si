@@ -10,6 +10,7 @@ const zlib = require('zlib');
 const { SITE, LAYOUT, dataUrls, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
+const ToolCats = require('../shared/toolcats');   // Khalid 2026-12-19: icon order record (shared with the site's jh-tool-cats.js)
 const { Catalog } = require('./catalog');
 const { Tabs } = require('./tabs');
 const { startUpdater } = require('./updater');
@@ -175,6 +176,7 @@ function prefs() {
     sectorSpan: store.get('sectorSpan') || '21',
     sectorMoneySpan: store.get('sectorMoneySpan') || 'w20',
     workspaces: (store.get('workspaces') || []).map(w => ({ name: w.name, tabs: w.urls.length, saved: w.saved })),
+    iconOrder: ToolCats.clean(store.get('iconOrder')),
   };
 }
 
@@ -648,6 +650,8 @@ function wireIpc() {
   ipcMain.on('nav:reload', (e) => { if (fromAppShell(e)) tabs.reload(false); });
   ipcMain.on('nav:home', (e) => { if (fromAppShell(e)) tabs.home(); });
   ipcMain.on('ui:sidebar', (e, collapsed) => { if (fromAppShell(e)) toggleSidebar(!!collapsed); });
+  // Khalid 2026-12-19: icons dragged into a new order in the left bar (or "Default icon order", an empty order).
+  ipcMain.on('ui:iconOrder', (e, o) => { if (!fromAppShell(e) || !o) return; store.set('iconOrder', ToolCats.clean(o)); send('prefs', prefs()); });
   ipcMain.on('ui:qpanel', (e, width) => { if (!fromAppShell(e)) return; const w = Math.max(0, Math.min(480, Math.round(Number(width) || 0))); if (w !== quickPanelW) { quickPanelW = w; layout(); } });
   ipcMain.on('ui:section', (e, id, collapsed) => {
     if (!fromAppShell(e)) return;
@@ -720,6 +724,14 @@ function wireIpc() {
     n.show();
   });
   ipcMain.handle('page:favs', (e) => (fromSitePage(e) ? pageFavs() : null));
+  // The site's side drawer keeps the same icon order in his account; the newer copy wins both ways.
+  ipcMain.handle('page:iconOrder', (e) => (fromSitePage(e) ? ToolCats.clean(store.get('iconOrder')) : null));
+  ipcMain.handle('page:setIconOrder', (e, o) => {
+    if (!fromSitePage(e) || !o) return null;
+    const next = ToolCats.clean(o), cur = ToolCats.clean(store.get('iconOrder'));
+    if (next.ts > cur.ts && next.ts <= Date.now() + 86400000) { store.set('iconOrder', next); send('prefs', prefs()); }
+    return ToolCats.clean(store.get('iconOrder'));
+  });
   ipcMain.handle('page:fav', (e, p, color) => {
     if (!fromSitePage(e)) return null;
     const path = favPagePath(p);

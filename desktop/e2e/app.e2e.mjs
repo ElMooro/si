@@ -106,13 +106,16 @@ try {
   const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
   // Khalid, 2026-12-15: GO sits at the very top, above Chart (renamed from Bloomberg GO on 2026-12-16).
   // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
-  check('GO is first, then Chart, then the coloured buttons, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'quick-items' && order[3] === 'heatmaps' && order[4] === '_watch' && heatN >= 12, { order: order.slice(0, 6), heatN });
-  const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, h: b.offsetHeight })));
+  // Khalid 2026-12-19: GO, Chart and the coloured icons are one block he can reorder (#quick-items holds GO and Chart too).
+  const block = await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon || x.id));
+  check('GO is first, then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 4), heatN });
+  const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, svg: b.querySelector('svg').innerHTML.slice(0, 40), h: b.offsetHeight })));
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
-  check('eleven coloured buttons under Chart: Heatmaps, Strategies right below it, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, each its own colour',
-    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label)
-      && new Set(quick.map(x => x.icon)).size === 11 && new Set(quick.map(x => x.border)).size === 11 && quick.every(x => x.h >= 30), quick);
+  // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
+  check('seventeen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, each its own colour',
+    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label) && /^Risk tools/.test(quick[11].label) && /^Turns/.test(quick[16].label)
+      && new Set(quick.map(x => x.icon)).size === 17 && new Set(quick.map(x => x.border)).size === 17 && new Set(quick.map(x => x.svg)).size === 17 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -138,6 +141,13 @@ try {
     ['scanner', /Stock scanner/, '00g-scanner-panel', (r) => r.sx >= 1 && r.links >= 10, 'S&P 500 screens, smart money boards and every scanner'],
     ['analysis', /Stock analysis/, '00h-analysis-panel', (r) => r.links >= 8 && r.brief >= 0, 'the read on the chart symbol and the research pages'],
     ['strategies', /Strategies/, '00i-strategies-panel', (r) => r.links >= 20 && r.sell >= 1 && r.picker >= 1, 'every strategy page, the asset picker and when to sell among them'],
+    // Khalid 2026-12-19: one icon per tools category, each opening that category's pages and sections
+    ['t-risk', /Risk tools/, '00j1-risk-tools-panel', (r) => r.links >= 10, 'the quant risk tools: regime, GARCH, CVaR and the risk pages'],
+    ['t-timing', /Timing tools/, '00j2-timing-tools-panel', (r) => r.links >= 6, 'the timing tools and when to sell'],
+    ['t-picks', /Picking models/, '00j3-picking-models-panel', (r) => r.links >= 10 && r.picker >= 1, 'the picking models for stocks, ETFs, countries, commodities and bonds'],
+    ['t-score', /Score/, '00j4-score-panel', (r) => r.links >= 8, 'the combined score, its board and the signal alerts'],
+    ['t-alloc', /Allocation/, '00j5-allocation-panel', (r) => r.links >= 6, 'risk parity, Black-Litterman and the portfolio pages'],
+    ['t-turns', /Turns/, '00j6-turns-panel', (r) => r.links >= 6, 'trend turns and the cycles'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();
@@ -161,6 +171,33 @@ try {
   check('the page takes the room back when the panel closes', !!qb2, qb2 || await T((t) => t.pageBounds()));
   await shell.evaluate((c) => jh.setSidebar(c), sideWasCollapsed);
   await until(() => shell.evaluate((c) => document.body.classList.contains('side-collapsed') === c, sideWasCollapsed), 5000, 200);
+  // Khalid 2026-12-19: "i should be able to drag and change icons location". Drag Risk tools above GO with the mouse, check the
+  // block and the saved order, check a plain click still opens, then put the default order back.
+  {
+    const box = async (sel) => shell.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, sel);
+    await shell.evaluate(() => { const e = document.querySelector('#quick-items [data-icon="t-risk"]'); e.scrollIntoView({ block: 'center' }); });
+    await sleep(300);
+    const from = await box('#quick-items [data-icon="t-risk"]');
+    await shell.evaluate(() => document.getElementById('side-scroll').scrollTop = 0);
+    await sleep(200);
+    const from2 = await box('#quick-items [data-icon="t-risk"]'), to = await box('#go-item');
+    await shell.mouse.move(from2.x, from2.y); await shell.mouse.down();
+    for (let i = 1; i <= 12; i++) { await shell.mouse.move(from2.x, from2.y + (to.y - to.h / 3 - from2.y) * i / 12); await sleep(30); }
+    await shell.mouse.up();
+    const after = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 't-risk' ? b : null; }), 5000, 200)
+      || await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon));
+    const saved = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
+    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order', after[0] === 't-risk' && after[1] === 'go' && after[2] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !document.getElementById('qpanel'), { after: after.slice(0, 4), saved: saved && saved.order.slice(0, 3), from, panel: await shell.evaluate(() => !!document.getElementById('qpanel')) });
+    await windowShot('00k-icon-dragged');
+    await shell.locator('#quick-items [data-quick="t-risk"]').click();
+    const opened = await until(() => shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-t-risk')), 5000, 200);
+    check('after a drag a plain click on the icon still opens it', !!opened);
+    await shell.locator('#qpanel [data-qclose]').click();
+    await shell.locator('#q-reset').click();
+    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 'home' && b[13] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
+    const saved2 = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
+    check('Default icon order puts every icon back in its first place', !!back && saved2 && saved2.order.length === 0, { back: back && back.slice(0, 3), saved2 });
+  }
   // Engines button: opens the full list of engines in the search box.
   await shell.locator('#quick-items [data-quick="engines"]').click();
   const palQ = await pageByUrl(/palette\.html/);

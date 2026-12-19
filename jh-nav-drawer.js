@@ -249,7 +249,7 @@
   function queueSync(){ if (!sbToken()) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 1500); }
   /* Dec 17: page lists that follow the account to every device (my-heatmap.html). Each value is a JSON object with its own ts;
      the newer copy wins on both sides. Pages read window.__jhUserSync and listen for the "jh-usersync" event. */
-  var SYNC_EXTRA = { myheat: "jh_myheat" };
+  var SYNC_EXTRA = { myheat: "jh_myheat", navicons: "jh_navicons" /* Khalid 2026-12-19: his icon order, shared with the Windows app */ };
   function getExtras(){
     var o = {};
     for (var k in SYNC_EXTRA) { try { var v = JSON.parse(localStorage.getItem(SYNC_EXTRA[k]) || "null"); if (v && typeof v === "object") o[k] = v; } catch(e){} }
@@ -361,6 +361,85 @@
     }
   }
 
+  /* Khalid 2026-12-19 15:22 UTC: "Put an icon for each tools category below go and other icosn also i should be able to drag
+     and change icons location". Under GO: Chart and one icon per tools category (jh-tool-cats.js, the same set as the Windows
+     app's left bar). A tap opens the category's pages right under the icons; drag with the mouse, or on a phone press and hold
+     then drag, to move an icon. His order is kept in this browser (jh_navicons), in his account when signed in, and in the app. */
+  var tilesPending = false, openTile = "";
+  function TC() { return window.JHToolCats || null; }
+  function loadToolCats() {
+    if (TC() || document.querySelector("script[src*='jh-tool-cats.js']")) return;
+    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261219a"; sc.defer = true;
+    sc.onload = function () { if (lastM) render(lastM); syncAppOrder(); };
+    (document.head || document.documentElement).appendChild(sc);
+  }
+  function getIconRec() { try { var o = JSON.parse(localStorage.getItem("jh_navicons") || "null"); return o && typeof o === "object" ? o : { order: [], ts: 0 }; } catch (e) { return { order: [], ts: 0 }; } }
+  function setIconRec(rec, quiet) {
+    var t = TC(); rec = t ? t.clean(rec) : rec;
+    try { localStorage.setItem("jh_navicons", JSON.stringify(rec)); } catch (e) {}
+    if (!quiet) { queueSync(); try { if (window.jhDesktop && window.jhDesktop.setIconOrder) window.jhDesktop.setIconOrder(rec); } catch (e) {} }
+  }
+  /* inside the Windows app: the newer of the app's order and this browser's wins */
+  function syncAppOrder() {
+    try {
+      var d = window.jhDesktop; if (!d || !d.iconOrder || !TC()) return;
+      d.iconOrder().then(function (a) {
+        if (!a) return; var l = TC().clean(getIconRec()), r = TC().clean(a);
+        if (r.ts > l.ts) { setIconRec(r, true); queueSync(); if (lastM) render(lastM); }
+        else if (l.ts > r.ts) d.setIconOrder(l);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function tileDefs() {
+    var t = TC(), defs = [{ id: "home", label: "Chart", href: "/chart.html", rgb: "34,197,94",
+      svg: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M7 8V6"/><rect x="5.5" y="8" width="3" height="7"/><path d="M12 17v-3M12 8V5"/><rect x="10.5" y="8" width="3" height="6"/><path d="M17 13v-2M17 6V4"/><rect x="15.5" y="6" width="3" height="5"/></svg>',
+      tip: "The chart" }];
+    (t ? t.cats : []).forEach(function (c) { defs.push({ id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }); });
+    return defs;
+  }
+  function tilesHtml() {
+    var t = TC(); if (!t) return "";
+    var defs = tileDefs(), by = {}; defs.forEach(function (d) { by[d.id] = d; });
+    var rec = getIconRec(), ids = t.order(defs.map(function (d) { return d.id; }), rec.order);
+    var here = (location.pathname || "/").replace(/\/$/, "") || "/";
+    var h = '<div class="jhnav-tiles" id="jhnav-tiles">';
+    ids.forEach(function (id) {
+      var d = by[id]; if (!d) return;
+      var tip = d.tip + "\nDrag to move it (on a phone: press and hold, then drag).";
+      var attrs = ' data-icon="' + esc(d.id) + '" style="--qc:' + d.rgb + '" title="' + escText(tip) + '"';
+      if (d.href) h += '<a class="jhnav-tile' + (d.href === here ? " jhnav-here" : "") + '" href="' + d.href + '"' + attrs + ' draggable="false">' + d.svg + "<span>" + escText(d.label) + "</span></a>";
+      else h += '<button type="button" class="jhnav-tile' + (openTile === d.id ? " on" : "") + '"' + attrs + ">" + d.svg + "<span>" + escText(d.label) + "</span></button>";
+    });
+    h += "</div>";
+    var oc = openTile && by[openTile] && by[openTile].cat;
+    if (oc) {
+      h += '<div class="jhnav-tpanel" style="--qc:' + oc.rgb + '"><div class="jhnav-tph">' + escText(oc.label) + '<span class="jhnav-tpx" data-tclose="1" title="Close">\u00d7</span></div>'
+        + '<div class="jhnav-tpn">' + escText(oc.note || "") + "</div>"
+        + oc.links.map(function (l) { return '<a class="jhnav-tlink' + (l[0].split("#")[0] === here ? " jhnav-here" : "") + '" href="' + esc(l[0]) + '">' + escText(l[1]) + "</a>"; }).join("") + "</div>";
+    }
+    if ((rec.order || []).length) h += '<button type="button" class="jhnav-treset" data-treset="1" title="Put every icon back in its first place">\u21ba Default icon order</button>';
+    return h;
+  }
+  function wireTiles(box) {
+    if (!box.__jhTilesWired) { box.__jhTilesWired = true;
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button.jhnav-tile, [data-tclose], [data-treset]"); if (!b) return;
+      e.preventDefault();
+      if (b.hasAttribute("data-treset")) { setIconRec({ order: [], ts: Date.now() }); openTile = ""; }
+      else if (b.hasAttribute("data-tclose")) openTile = "";
+      else { var id = b.getAttribute("data-icon"); openTile = openTile === id ? "" : id; }
+      if (lastM) render(lastM);
+    }); }
+    var t = TC(); if (!t || box.__jhDragSort) return;
+    t.dragSort(box, { item: ".jhnav-tile", idOf: function (el) { return el.getAttribute("data-icon"); }, scroller: drawer,
+      onEnd: function (changed, ids) { if (changed) setIconRec({ order: ids, ts: Date.now() }); if ((changed || tilesPending) && lastM) render(lastM); } });
+  }
+  function onUserSync(e) {
+    if (!e.detail || e.detail.key !== "navicons") return;
+    try { if (window.jhDesktop && window.jhDesktop.setIconOrder) window.jhDesktop.setIconOrder(getIconRec()); } catch (x) {}
+    if (lastM) render(lastM);
+  }
+
   function render(m) {
     lastM = m;
     var here = (location.pathname || "/").replace(/\/$/, "") || "/";
@@ -383,6 +462,7 @@
     var html = '<a class="jhnav-go' + (here === "/bb-go.html" || here === "/bb-go" ? " jhnav-here" : "") + '" href="/bb-go.html" title="Every engine by command">'
       + '<b>GO</b><span>Every engine by command</span></a>' /* Khalid 2026-12-16: "change the Bloomberg Go name to just GO" */;
     var favPages = favs.map(function (h) { var fm = /^\/chart\.html\?fn=([A-Z0-9]+)$/.exec(h); return { href: h, title: titleByHref[h] || (fm ? fm[1] + " <GO> on the chart" : h.replace(/^\//,"").replace(/\.html$/,"").replace(/-/g," ")) }; }); /* ops 3269: a star never vanishes even if the manifest misses the page */
+    html += tilesHtml();
     if(!favs.length){favPages=[{href:'#',title:'No stars in THIS browser yet — favorites are per-browser; sign in on the browser that has them to sync (ops 3275)'}];}
     if (favPages.length) {
       html += '<div class="jhnav-group jhnav-gopen jhnav-favgroup">'
@@ -397,7 +477,10 @@
         + '<div class="jhnav-items">' + (cat.pages || []).map(itemHtml).join("") + '</div>'
         + '</div>';
     });
+    if (groupsEl.__jhDragActive && groupsEl.__jhDragActive()) { tilesPending = true; return; } /* an icon is being dragged: draw after the drop */
+    tilesPending = false;
     groupsEl.innerHTML = html;
+    wireTiles(groupsEl);
     if (!groupsEl.__jhFavWired) {
       groupsEl.__jhFavWired = true;
       groupsEl.addEventListener("click", function (e) {
@@ -528,6 +611,8 @@
         var gk = document.createElement("script"); gk.src = "/jh-go-keys.js?v=20261216"; gk.defer = true; document.head.appendChild(gk);
       }
     } catch (e) {}
+    loadToolCats();
+    try { window.addEventListener("jh-usersync", onUserSync); } catch (e) {}
     var styleEl = document.createElement("style");
     styleEl.textContent = CSS
       + ".jhnav-item{display:flex;justify-content:space-between;align-items:center;gap:8px}"
@@ -539,6 +624,22 @@
       + ".jhnav-go b{font-family:'IBM Plex Mono',monospace;color:#0b0c0e;background:#F0B429;padding:2px 6px;border-radius:4px;font-size:11px;letter-spacing:.06em}"
       + ".jhnav-go span{font-weight:700}.jhnav-go i{margin-left:auto;font-style:normal;color:#8a836f;font-size:10.5px}"
       + ".jhnav-go:hover,.jhnav-go.jhnav-here{border-color:#F0B429}"
+      /* Khalid 2026-12-19: Chart and the tools category icons under GO, draggable */
+      + ".jhnav-tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 8px}"
+      + ".jhnav-tile{--qc:34,197,94;display:flex;align-items:center;gap:7px;min-width:0;height:34px;padding:0 8px;border:1px solid rgba(var(--qc),.35);border-radius:8px;background:linear-gradient(90deg,rgba(var(--qc),.16),rgba(var(--qc),.04));color:#e8e2d4;font:600 11.5px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}"
+      + ".jhnav-tile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+      + ".jhnav-tile .ic{flex:none;width:16px;height:16px;fill:none;stroke:rgb(var(--qc));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
+      + ".jhnav-tile:hover{border-color:rgba(var(--qc),.75)}.jhnav-tile.on,.jhnav-tile.jhnav-here{border-color:rgba(var(--qc),.95);box-shadow:inset 3px 0 0 rgb(var(--qc))}"
+      + ".jhnav-tile.jh-drag-src{opacity:.3;outline:1px dashed rgba(var(--qc),.9)}"
+      + "html.jh-dragging,html.jh-dragging *{cursor:grabbing!important}"
+      + ".jhnav-tpanel{margin:0 0 8px;border:1px solid rgba(var(--qc),.45);border-radius:8px;background:#100f0b;padding:6px}"
+      + ".jhnav-tph{display:flex;align-items:center;font:700 12px Inter,system-ui,sans-serif;color:rgb(var(--qc));padding:2px 4px 4px}"
+      + ".jhnav-tpx{margin-left:auto;cursor:pointer;color:#8a836f;font-size:15px;padding:0 4px}"
+      + ".jhnav-tpn{font-size:10.5px;color:#8a836f;padding:0 4px 4px;line-height:1.35}"
+      + ".jhnav-tlink{display:block;padding:5px 6px;font-size:12px;color:#c8c1b1;border-radius:6px;text-decoration:none}"
+      + ".jhnav-tlink:hover{color:#C9942E;background:#12110C}.jhnav-tlink.jhnav-here{color:#6fce8a}"
+      + ".jhnav-treset{display:block;width:100%;margin:-2px 0 8px;padding:3px 6px;font:11px Inter,system-ui,sans-serif;color:#8a836f;background:none;border:1px dashed #2a271c;border-radius:6px;cursor:pointer}"
+      + ".jhnav-treset:hover{color:#e8e2d4}"
       /* ops 3368: color tags */
       + ".jhtag-dots{flex:none;display:inline-flex;gap:3px;align-items:center}"
       + ".jhtag-d{display:inline-block;width:7px;height:7px;border-radius:50%}"

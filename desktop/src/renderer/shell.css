@@ -94,6 +94,20 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
 #qpanel .qer.sp i { background: rgb(245,158,11); }
 #qpanel .qpad { padding: 12px; }
 .q-item.on { border-color: rgba(var(--qc),.9); box-shadow: inset 3px 0 0 rgb(var(--qc)); }
+/* Khalid 2026-12-19: GO, Chart and every coloured icon sit in one block he can reorder by dragging; tools category icons
+   (q-tool, colour inline from jh-tool-cats.js) come after the others by default. */
+#quick-items { margin-top: 0; }
+#quick-items .home-item { margin-bottom: 0; user-select: none; -webkit-user-select: none; }
+#quick-items .go-item { height: 36px; }
+#quick-items .q-tool span { font-weight: 600; }
+.q-drag { touch-action: manipulation; }
+.jh-drag-src { opacity: .3; outline: 1px dashed rgba(var(--qc, 34,197,94),.9); outline-offset: -1px; }
+.jh-drag-ghost { cursor: grabbing; }
+html.jh-dragging, html.jh-dragging * { cursor: grabbing !important; }
+.q-reset { display: block; width: 100%; margin: -2px 0 10px; padding: 3px 6px; font-size: 11px; color: var(--tx3); background: none; border: 1px dashed var(--line); border-radius: 6px; text-align: center; }
+.q-reset:hover { color: var(--tx); border-color: var(--tx3); }
+body.side-collapsed .q-reset { font-size: 0; padding: 2px 0; }
+body.side-collapsed .q-reset::before { content: '\21BA'; font-size: 12px; }
 /* The panel beside the left bar that shows one section (Heatmaps, Watch or Favorites) without opening the left bar. */
 #qpanel { --qw: 340px; position: fixed; left: var(--side); top: var(--top); bottom: var(--status); width: var(--qw); z-index: 30; display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); box-shadow: 6px 0 18px rgba(0,0,0,.45); }
 body.side-collapsed #qpanel { left: var(--side-c); }

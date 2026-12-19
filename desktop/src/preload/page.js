@@ -23,5 +23,8 @@ if (onSite()) {
     // Only page favourites are shared, and only a plain site path can be written.
     favorites: () => ipcRenderer.invoke('page:favs'),
     setFavorite: (path, color) => ipcRenderer.invoke('page:fav', String(path || ''), color == null ? null : String(color)),
+    // Khalid 2026-12-19: the order he drags the left bar / side drawer icons into, shared with the site's account copy.
+    iconOrder: () => ipcRenderer.invoke('page:iconOrder'),
+    setIconOrder: (o) => ipcRenderer.invoke('page:setIconOrder', o && typeof o === 'object' ? { order: Array.isArray(o.order) ? o.order.slice(0, 80).map(String) : [], ts: Number(o.ts) || 0 } : null),
   });
 }

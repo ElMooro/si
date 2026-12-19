@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('jh', {
   home: () => ipcRenderer.send('nav:home'),
   setSidebar: (collapsed) => ipcRenderer.send('ui:sidebar', collapsed),
   setQuickPanel: (width) => ipcRenderer.send('ui:qpanel', width),
+  setIconOrder: (o) => ipcRenderer.send('ui:iconOrder', o && typeof o === 'object' ? { order: Array.isArray(o.order) ? o.order.slice(0, 80).map(String) : [], ts: Number(o.ts) || 0 } : null),
   setSection: (id, collapsed) => ipcRenderer.send('ui:section', id, collapsed),
   toggleFavorite: (id) => ipcRenderer.invoke('fav:toggle', id),
   setFavoriteColor: (id, color) => ipcRenderer.invoke('fav:color', id, color),

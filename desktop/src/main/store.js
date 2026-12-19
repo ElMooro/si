@@ -23,6 +23,7 @@ const DEFAULTS = {
   watchNotify: {},        // reading id -> false when its toast is turned off
   remindScope: 'us',      // release reminders: 'us' | 'all' | 'off'
   reminded: [],           // calendar events already reminded
+  iconOrder: { order: [], ts: 0 },  // Khalid 2026-12-19: his order of the left bar icons (ids), newest copy wins with the site
 };
 
 class Store {

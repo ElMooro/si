@@ -20,8 +20,10 @@ test('GO is pinned above Favorites in the site side bar and in the app left bar'
   const at = drawer.indexOf('class="jhnav-go');
   assert.ok(at > 0 && at < drawer.indexOf('jhnav-favgroup">'), 'GO comes before Favorites');
   assert.match(drawer, /href="\/bb-go\.html" title="Every engine by command"/);
-  const go = shell.indexOf('id="go-item"'), home = shell.indexOf('id="home-item" title');
+  const go = shell.indexOf('id="go-item"'), home = shell.indexOf('id="home-item" data-icon="home" title');
   assert.ok(go > 0 && go < home, 'GO comes before Chart in the app');
+  // Khalid 2026-12-19: GO, Chart and the coloured icons can be dragged; until he moves them GO stays first, then Chart
+  assert.match(shell, /const ICON_DEFAULT = \['go', 'home'\]\.concat\(QUICK\.map\(x => x\.q\)\);/, 'GO then Chart by default');
   assert.match(shell, /closest\('#go-item'\)\) \{ jh\.open\(\{ type: 'desk', key: 'go' \}/);
 });
 

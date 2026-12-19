@@ -852,11 +852,35 @@ const QUICK = [
   { q: 'pages', label: 'Pages', icon: 'page', tip: 'All pages', lib: true },
   { q: 'engines', label: 'Engines', icon: 'engine', tip: 'All engines', lib: true },
 ];
+// Khalid, 2026-12-19 15:22 UTC: "Put an icon for each tools category below go and other icosn also i should be able to drag and
+// change icons location". One icon per tools category (jh-tool-cats.js, shared with the site's side drawer) goes after the
+// icons above, and every icon here, GO and Chart included, can be dragged to a new place. His order is kept in the app's
+// settings (iconOrder) and swapped with the site's account copy through the site pages; "Default icon order" puts it back.
+const TOOL_CATS = (typeof JHToolCats !== 'undefined' && JHToolCats.cats) || [];
+TOOL_CATS.forEach(c => QUICK.push({ q: c.id, label: c.label, svg: c.icon, rgb: c.rgb, tip: c.tip, tool: true }));
+const ICON_DEFAULT = ['go', 'home'].concat(QUICK.map(x => x.q));
+const DRAG_TIP = '\nDrag to move it (on a touch screen: press and hold, then drag).';
+function qIcon(x) { return x.svg && typeof JHToolCats !== 'undefined' ? JHToolCats.svg(x.svg) : JHIcon(x.icon); }
+function savedIconOrder() { const o = S.prefs && S.prefs.iconOrder; return o && Array.isArray(o.order) ? o.order : []; }
+function iconOrder() { return typeof JHToolCats !== 'undefined' ? JHToolCats.order(ICON_DEFAULT, savedIconOrder()) : ICON_DEFAULT.slice(); }
 function quickItemsHtml(ix) {
   const c = ix.counts || {};
   const n = { desks: c.desks || (ix.desks || []).length, pages: c.pages || (ix.pages || []).length, engines: c.engines || (ix.engines || []).length };
-  return `<div class="quick" id="quick-items">` + QUICK.map(x =>
-    `<button class="home-item q-item q-${esc(x.q.replace(/^_/, ''))}${x.q === S.qpanel ? ' on' : ''}" data-quick="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''} title="${esc(x.tip)}">${JHIcon(x.icon)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`).join('') + `</div>`;
+  const html = {
+    // Khalid, 2026-12-15: "bloomberg go should be at the top page of my sidebar". Khalid 2026-12-16: "change the Bloomberg Go name to just GO".
+    go: `<button class="home-item go-item q-drag" id="go-item" data-icon="go" title="${esc('GO · every engine by command' + DRAG_TIP)}"><b class="go-k">GO</b><span>Every engine by command</span></button>`,
+    home: `<button class="home-item q-drag" id="home-item" data-icon="home" title="${esc((ix.home.title || 'Chart') + ' (Ctrl+H)' + DRAG_TIP)}">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`,
+  };
+  QUICK.forEach(x => {
+    html[x.q] = `<button class="home-item q-item q-drag q-${esc(x.q.replace(/^_/, ''))}${x.tool ? ' q-tool' : ''}${x.q === S.qpanel ? ' on' : ''}" data-quick="${esc(x.q)}" data-icon="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''}${x.rgb ? ` style="--qc:${esc(x.rgb)}"` : ''} title="${esc(x.tip + DRAG_TIP)}">${qIcon(x)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`;
+  });
+  const reset = savedIconOrder().length ? `<button class="q-reset" id="q-reset" title="Put every icon back in its first place">&#8634; Default icon order</button>` : '';
+  return `<div class="quick" id="quick-items">` + iconOrder().map(id => html[id] || '').join('') + `</div>` + reset;
+}
+// The tools category panels: a line on how the tools were tested, then that category's pages and sections.
+function qToolHtml(q) {
+  const c = TOOL_CATS.find(k => k.id === q); if (!c) return '';
+  return `<div class="wsub quiet qpad">${esc(c.note || '')}</div>` + qLinks('_' + c.id + '-links', c.label, 'page', c.links.map(l => ['page', l[0], l[1]]));
 }
 // Khalid 2026-12-16 18:12: "they are only supposed to open that specific sections not the whole sidebar".
 // Heatmaps, Watch and Favorites open a panel beside the left bar with only that section; the left bar stays as it is
@@ -993,6 +1017,7 @@ function quickPanelBody(q) {
   if (q === 'scanner') return qScannerHtml();
   if (q === 'analysis') return qAnalysisHtml();
   if (q === 'strategies') return qStrategiesHtml();
+  if (/^t-/.test(q)) return qToolHtml(q);
   if (q === 'heatmaps') {
     const heat = ix && ix.sections.find(s => s.id === 'heatmaps');
     return heat ? sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items) : '';
@@ -1015,7 +1040,7 @@ function renderQuickPanel() {
   const x = QUICK.find(k => k.q === S.qpanel);
   const empty = { _fav: 'No favourites yet. Click the star beside any page in the menu or the search box to add one.', _watch: 'Watch is still loading its first readings.', heatmaps: 'The heat maps list is still loading.', strategies: 'The strategies list is still loading.' };
   const body = quickPanelBody(S.qpanel) || `<div class="qp-empty">${esc(empty[S.qpanel] || '')}</div>`;
-  const html = `<div class="qp-h q-${esc(S.qpanel.replace(/^_/, ''))}">${JHIcon(x.icon)}<span>${esc(x.label)}</span><button class="qp-x" data-qclose="1" title="Close (Esc)">${X_ICON}</button></div><div class="qp-b${QMULTI.has(S.qpanel) ? ' multi' : ''}">${body}</div>`;
+  const html = `<div class="qp-h q-${esc(S.qpanel.replace(/^_/, ''))}"${x.rgb ? ` style="--qc:${esc(x.rgb)}"` : ''}>${qIcon(x)}<span>${esc(x.label)}</span><button class="qp-x" data-qclose="1" title="Close (Esc)">${X_ICON}</button></div><div class="qp-b${QMULTI.has(S.qpanel) ? ' multi' : ''}">${body}</div>`;
   if (!p) {
     p = document.createElement('div');
     p.id = 'qpanel';
@@ -1047,13 +1072,14 @@ function menuPart(fn, name) {
 function renderSidebar() {
   const ix = S.index;
   const el = $('#side-scroll');
+  // an icon being dragged lives in this menu: draw again once it is dropped
+  if (el && el.__jhDragActive && el.__jhDragActive()) { S.sidebarPending = true; return; }
+  S.sidebarPending = false;
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
   // Khalid, 2026-12-15: "bloomberg go should be at the top page of my sidebar".
-  let h = `<button class="home-item go-item" id="go-item" title="GO · every engine by command"><b class="go-k">GO</b><span>Every engine by command</span></button>`; // Khalid 2026-12-16: "change the Bloomberg Go name to just GO"
-  h += `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
-  // Khalid, 2026-12-16: "Under chart add icons just like how you have GO and chart but in different colors:
-  // one for Heatmaps, one for Watch, one for favorites, one called Desks ..., Pages ... and Engines".
-  h += menuPart(() => quickItemsHtml(ix), 'quickItemsHtml');
+  // GO, Chart and the coloured icons are one block (quickItemsHtml), in his order. Khalid, 2026-12-16: "Under chart add icons
+  // just like how you have GO and chart but in different colors: one for Heatmaps, one for Watch, one for favorites, ...".
+  let h = menuPart(() => quickItemsHtml(ix), 'quickItemsHtml');
   // Khalid, 2026-12-14: "Put all the different heatmaps under the chart icon and above the watch icon".
   const heat = ix.sections.find(s => s.id === 'heatmaps');
   if (heat) h += sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items);
@@ -1404,6 +1430,7 @@ document.addEventListener('click', (e) => {
   const lay = tgt.closest('[data-layout]');
   if (lay) { jh.chartLayout(Number(lay.dataset.layout)); return; }
   if (tgt.closest('#chart-menu')) { jh.chartMenu(); return; }
+  if (tgt.closest('#q-reset')) { S.prefs.iconOrder = { order: [], ts: Date.now() }; jh.setIconOrder(S.prefs.iconOrder); renderSidebar(); return; }
   if (tgt.closest('#go-item')) { jh.open({ type: 'desk', key: 'go' }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('#home-item')) { jh.home(); return; }
   const qb = tgt.closest('[data-quick]');
@@ -1503,9 +1530,18 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
+  // drag any icon of the GO / Chart / coloured block to a new place (mouse: press and move; touch: hold, then drag)
+  if (typeof JHToolCats !== 'undefined') JHToolCats.dragSort($('#side-scroll'), {
+    item: '#quick-items .q-drag', idOf: (el) => el.dataset.icon, scroller: $('#side-scroll'),
+    onStart: () => { try { closePicker(); } catch (e) {} },
+    onEnd: (changed, ids) => {
+      if (changed) { S.prefs.iconOrder = { order: ids, ts: Date.now() }; jh.setIconOrder(S.prefs.iconOrder); }
+      if (changed || S.sidebarPending) renderSidebar();
+    },
+  });
   jh.onTabs((t) => { S.tabs = t; renderTabs(); });
   jh.onIndex((x) => { S.index = x.index; S.source = x.source; sidebarSoon(); renderStatus(); });
-  jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
+  jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces, p.iconOrder]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces, S.prefs.iconOrder]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
   jh.onWatch((w) => { S.watch = w; sidebarSoon(); renderTape(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onMovers((m) => { S.movers = m; renderTape(); });

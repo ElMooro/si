@@ -85,7 +85,7 @@ test('chart: GO window opens and closes in a small DOM', () => {
 
 test('desktop app: GO named GO; the page that opened GO gets the whole window until it closes', () => {
   const shell = read('desktop/src/renderer/shell.js');
-  assert.match(shell, /title="GO · every engine by command"><b class="go-k">GO<\/b><span>Every engine by command<\/span>/);
+  assert.match(shell, /title="\$\{esc\('GO · every engine by command' \+ DRAG_TIP\)\}"><b class="go-k">GO<\/b><span>Every engine by command<\/span>/);
   assert.doesNotMatch(shell, /Bloomberg GO/);
   const pre = read('desktop/src/preload/page.js');
   assert.match(pre, /fullView: \(on\) => ipcRenderer\.send\('page:full', !!on\)/);
