@@ -369,7 +369,7 @@
   function TC() { return window.JHToolCats || null; }
   function loadToolCats() {
     if (TC() || document.querySelector("script[src*='jh-tool-cats.js']")) return;
-    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261219a"; sc.defer = true;
+    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261219b"; sc.defer = true;
     sc.onload = function () { if (lastM) render(lastM); syncAppOrder(); };
     (document.head || document.documentElement).appendChild(sc);
   }

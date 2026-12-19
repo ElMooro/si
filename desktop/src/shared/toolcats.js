@@ -213,6 +213,7 @@
     }
     /* mouse and pen */
     box.addEventListener("pointerdown", function (e) {
+      suppress = 0;   /* a new press is a new gesture: only the click that ends a drag is swallowed */
       if (e.pointerType === "touch" || e.button !== 0) return;
       var el = itemOf(e.target); if (!el) return;
       st = { el: el, x: e.clientX, y: e.clientY, on: false, touch: false };
@@ -237,6 +238,7 @@
     box.addEventListener("touchstart", function (e) {
       if (e.touches.length !== 1) return;
       var el = itemOf(e.target); if (!el) return;
+      suppress = 0;
       var t = e.touches[0];
       st = { el: el, x: t.clientX, y: t.clientY, on: false, touch: true };
       W.addEventListener("touchmove", onTouchMove, { passive: false });
@@ -252,6 +254,7 @@
     box.__jhDragActive = function () { return !!(st && st.on); };
   }
 
-  root.JHToolCats = { version: "1.1.0", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
+
+  root.JHToolCats = { version: "1.1.1", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
   if (typeof module !== "undefined" && module.exports) module.exports = root.JHToolCats;
 })(typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : this);
