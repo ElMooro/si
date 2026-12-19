@@ -55,7 +55,7 @@ import qt_timing as TM
 import qt_universe as U
 
 ENGINE = "justhodl-quant-tools"
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/quant-tools.json"
 HIST = "data/quant-tools/history.json"

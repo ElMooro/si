@@ -257,6 +257,7 @@
     /* 2026-12-19 quant tools (jh-chart-quant.js): eight hedge fund tools tested since 1996; Kalman is the kalm overlay */
     {id:"xmom",n:"12-1 momentum",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
     {id:"xmomy",n:"12-1 momentum, change on a year",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
+    {id:"xvoly",n:"Volume, change on a year",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
     {id:"xvt",n:"Vol target size",on:0,cat:"Quant",k:"quant",c:"#42a5f5"},
     {id:"xgarch",n:"GARCH volatility",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
     {id:"xreg",n:"Market regime (HMM)",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
@@ -8064,6 +8065,7 @@ else if(o.id==="rvol"){
       "<div class=lab>QUANT (HEDGE FUND TOOLS)</div>"+
       row("xmom","12-1 momentum (trend funds' signal)")+
       row("xmomy","12-1 momentum, change on a year")+
+      row("xvoly","Volume, change on a year")+
       row("xvt","Vol target size (how much to hold)")+
       row("xgarch","GARCH volatility forecast")+
       row("xreg","Market regime: calm, stressed, crisis")+

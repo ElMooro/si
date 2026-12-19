@@ -82,8 +82,8 @@ test("an Earnings growth icon under GO (site drawer and Windows app), GO command
   assert.ok(eng.includes('{id:"xdxy",n:"Dollar index vs S&P 500 earnings",on:0,cat:"Quant",k:"quant",c:"#42a5f5"},'));
   const L = require("./fixtures/chart-earngrowth/pairs.json");
   const sha = (s) => require("crypto").createHash("sha256").update(s).digest("hex");
-  assert.strictEqual(sha(eng), L["jh-chart-engine.js"].after);
   const ledger = require("./helpers/chart-macro-line-preservation.cjs");
+  assert.strictEqual(sha(ledger.peelVolYoY(eng, "jh-chart-engine.js")), L["jh-chart-engine.js"].after);   // volume change layer (Dec 19 16:19) sits on top
   assert.strictEqual(sha(ledger.peelEarnGrowth(eng, "jh-chart-engine.js")), L["jh-chart-engine.js"].before);
 });
 

@@ -140,7 +140,7 @@ test('second batch: the pane module carries RECORD_MORE word for word, with plai
   assert.deepStrictEqual(QT.record_more, JSON.parse(py));
   const v = Object.fromEntries(['vrp', 'corr', 'cusum', 'credit', 'pain', 'fragility'].map((k) => [k, QT.record_more[k].verdict]));
   assert.deepStrictEqual(v, { vrp: 'edge', corr: 'edge', cusum: 'risk', credit: 'risk', pain: 'none', fragility: 'none' });
-  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xmomy']);   // xmomy: Dec 19 15:25
+  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xmomy', 'xvoly']);   // xmomy: Dec 19 15:25, xvoly: 16:19
 });
 
 test('second batch: JavaScript maths gives qt_more.py numbers on the same closes', () => {
@@ -504,4 +504,28 @@ test('12-1 momentum change on a year: its own icon right after Mom, a pane with 
   const L = require('./fixtures/chart-momyoy/pairs.json');
   assert.equal(sha(ledger.peelEarnGrowth(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // earnings growth layer sits on top
   assert.equal(sha(ledger.peelMomYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+});
+
+// ---------------------------------------------------------------- Dec 19 16:19: "Do the same for volume Add another indicator for volume change over year"
+test('volume change on a year: its own icon after MomYoY, a pane coloured by the price trend, its record, the engine row', () => {
+  const d = bars('SPY'), f = fakeChart(), H = head();
+  const pts = QT.draw({ c: f.c, d, o: { id: 'xvoly' }, head: H.h, out: [], sym: 'SPY' });
+  assert.ok(pts && pts.length > 1000, 'points');
+  assert.match(H.ve.textContent, /^Volume [+\u2212]\d+% vs a year ago \(last 21 days' average\) \u00b7 /);
+  assert.match(H.ve.title, /1996-2010/); assert.match(H.ve.title, /Verdict: no tested edge/);
+  const s = f.made.find((x) => x.opts && x.opts.title === 'volume vs a year ago %').data, n = d.length;
+  const avg = (a, b) => { let t = 0; for (let j = a; j <= b; j++) t += d[j].volume; return t / (b - a + 1); };
+  const want = (avg(n - 21, n - 1) / avg(n - 252 - 21, n - 252 - 1) - 1) * 100;
+  assert.ok(Math.abs(s[s.length - 1].value - want) < 1e-9, s[s.length - 1].value + ' vs ' + want);
+  const H2 = head();
+  assert.equal(QT.draw({ c: fakeChart().c, d: d.map((b) => ({ time: b.time, close: b.close })), o: { id: 'xvoly' }, head: H2.h, out: [], sym: 'X' }), null);
+  assert.match(H2.ve.textContent, /^no trading volume/);
+  assert.equal(QT.record_more.volyoy.verdict, 'none');
+  const ui = read('jh-fred-ui.js'), a = ui.indexOf('["ind", "xmomy", "MomYoY"'), b = ui.indexOf('["ind", "xvoly", "VolYoY"'), c = ui.indexOf('["ind", "xvt", "VolT"');
+  assert.ok(a > 0 && b > a && c > b, 'VolYoY sits between MomYoY and VolT');
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('{id:"xvoly",n:"Volume, change on a year",on:0,cat:"Quant",k:"quant",c:"#26a69a"},'));
+  const L = require('./fixtures/chart-volyoy/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelVolYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });

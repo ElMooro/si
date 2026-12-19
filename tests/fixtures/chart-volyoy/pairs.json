@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 16:19 UTC: \"Do the same for volume Add another indicator for volume change over year\". OSC entry xvoly (k:\"quant\", drawn by jh-chart-quant.js 1.6.0) after xmomy, and its QUANT menu row. chart.html is unchanged. Peeled first inside peelEarnGrowth.",
+ "jh-chart-engine.js": {
+  "after": "40ca3bf413267ad89f3b7a950f02f7e50d90027a1f00fa65b8a3e537527366c8",
+  "before": "84f0952fa46ebf13126f6a478014e73edaaba866f1f64bb84abd40a8a4e27a49",
+  "pairs": [
+   [
+    "    {id:\"xmomy\",n:\"12-1 momentum, change on a year\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xvoly\",n:\"Volume, change on a year\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n",
+    "    {id:\"xmomy\",n:\"12-1 momentum, change on a year\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n"
+   ],
+   [
+    "      row(\"xmomy\",\"12-1 momentum, change on a year\")+\n      row(\"xvoly\",\"Volume, change on a year\")+\n",
+    "      row(\"xmomy\",\"12-1 momentum, change on a year\")+\n"
+   ]
+  ]
+ }
+}

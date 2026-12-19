@@ -173,6 +173,22 @@ RECORD_MORE = {
         # next 3 months: average return when the change was up vs down; share of months its sign called the next 3 months
         "next_3m": {"train": {"up": 2.16, "down": 1.78, "hit": 51.6, "always_up": 60.3}, "test": {"up": 4.15, "down": 2.85, "hit": 50.9, "always_up": 63.3}},
     },
+    # Khalid, 2026-12-19 16:19 UTC: "Do the same for volume Add another indicator for volume change over year". Daily bars with
+    # volume of 82 large US stocks and funds (today's names, so survivorship), month ends; rules judged on 1996-2010, checked on
+    # 2011-2026. Volume change = the last 21 days' average volume over the same 21 days a year earlier (log, shown in %).
+    "volyoy": {
+        "verdict": "none",
+        "what": "volume change on a year: the last 21 days' average volume against the same 21 days a year earlier",
+        "markets": 82,
+        # next 3 months, percentage points over the average of all markets that month, quarters apart (t-stat, share of quarters ahead)
+        "top_fifth": {"train": {"edge": 0.76, "t": 1.26, "won": 55}, "test": {"edge": 1.12, "t": 1.95, "won": 54}},
+        # volume up more than 25% on a year while the price rose more than 5% over 3 months (volume confirms the move)
+        "confirm": {"train": {"edge": 1.43, "t": 1.18, "won": 48, "next3m": 5.04, "all": 3.91}, "test": {"edge": 6.86, "t": 3.17, "won": 66, "next3m": 7.19, "all": 4.04}},
+        # volume up more than 25% while the price fell more than 5% over 3 months: worse before 2011, better after (it flipped)
+        "diverge": {"train": {"next3m": 2.15, "all": 3.91}, "test": {"next3m": 5.61, "all": 4.04}},
+        # S&P 500 (SPY volume): next 3 months after volume up more than 25%, vs any month
+        "spx": {"train": {"vol_up": 1.78, "all": 1.88}, "test": {"vol_up": 4.51, "all": 3.15}},
+    },
     "pain": {
         "verdict": "none",
         "what": "drawdown from the high, Ulcer index (root mean square drawdown over a year), and the Martin, Sortino and Calmar ratios over 3 years",
@@ -204,7 +220,7 @@ RECORD_MORE = {
     },
 }
 
-TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility", "momyoy"]
+TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility", "momyoy", "volyoy"]
 
 
 # Third batch (2026-12-19 12:57 UTC, Khalid: "Add more proven hedge funds and institutional investors tools that my system dont

@@ -15,7 +15,7 @@
    change-on-a-year view. Pure helpers are exported for tests/quant-tools-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.2.2";
+  var VERSION = "1.2.3";
   function oldMonth() { var t = new Date(); t.setUTCMonth(t.getUTCMonth() - 3); return t.toISOString().slice(0, 7); }
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", cyan: "#22d3ee", grey: "#8c8c8c", calm: "#22c55e", stressed: "#f59e0b", crisis: "#ef4444", acc: "#F0B429" };
   var TOOL_NAMES = { momentum: "12-1 momentum", voltarget: "Vol target size", garch: "GARCH volatility", regime: "Market regime (HMM)", hurst: "Hurst exponent", carry: "Carry", kalman: "Kalman trend", cvar: "CVaR (expected shortfall)" };
@@ -225,7 +225,7 @@
   }
 
   /* ---------------------------------------------------------------- second batch (1.1.0) */
-  var MORE_NAMES = { vrp: "Volatility risk premium", corr: "Correlation & crash link", cusum: "Trend breaks (CUSUM)", credit: "Credit spread trend", pain: "Drawdown & Ulcer", fragility: "Fragility (absorption, turbulence)", momyoy: "12-1 momentum, change on a year" };
+  var MORE_NAMES = { vrp: "Volatility risk premium", corr: "Correlation & crash link", cusum: "Trend breaks (CUSUM)", credit: "Credit spread trend", pain: "Drawdown & Ulcer", fragility: "Fragility (absorption, turbulence)", momyoy: "12-1 momentum, change on a year", volyoy: "Volume, change on a year" };
   function moreToday(doc) {
     var mn = doc.market_now || {}, v = mn.vrp || {}, c = mn.credit || {}, f = mn.fragility || {}, s = (doc.board || [])[0] || {}, pn = s.pain || {}, cu = s.cusum || {};
     function tile(lbl, big, cls, say) { return "<div class='qt-tile'><div class='lbl'>" + lbl + "</div><div class='big " + (cls || "") + "'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
@@ -251,6 +251,7 @@
       row("pain", "Ulcer ranks drawdowns " + p.predict_drawdown.train.ulcer + " (volatility " + p.predict_drawdown.train.volatility + ")", p.predict_drawdown.test.ulcer + " (volatility " + p.predict_drawdown.test.volatility + ")", "Reads how deep and long the pain is; as a signal, volatility does the job better.") +
       row("fragility", "absorption rule Sharpe " + f.absorb.train.rule.sharpe + " vs " + f.absorb.train.hold.sharpe, f.absorb.test.rule.sharpe + " vs " + f.absorb.test.hold.sharpe + "; turbulence " + f.turb.test.rule.sharpe + " vs " + f.turb.test.hold.sharpe, "Famous systemic risk gauges that stopped working after 2010; shown for reference.") +
       (R.momyoy ? row("momyoy", "worst drop smaller on " + R.momyoy.drawdown_better_pct.train + "% of markets; early warning " + R.momyoy.turn_down_6m.train[0] + "% vs " + R.momyoy.turn_down_6m.train[1] + "%", "smaller on " + R.momyoy.drawdown_better_pct.test + "% (median " + R.momyoy.median_mdd_cut.test + " pts); Sharpe better on " + R.momyoy.sharpe_better_pct.test + "%; early warning " + R.momyoy.turn_down_6m.test[0] + "% vs " + R.momyoy.turn_down_6m.test[1] + "%", "When a trend is still up but weaker than a year ago, it turned down within 6 months more often; useful as a warning, not a return edge.") : "") +
+      (R.volyoy ? row("volyoy", "volume up with price up: +" + R.volyoy.confirm.train.edge + " pts over 3 months (ahead in " + R.volyoy.confirm.train.won + "% of quarters)", "+" + R.volyoy.confirm.test.edge + " pts (" + R.volyoy.confirm.test.won + "%); S&P 500 timing: none", "Rising volume behind a rising price helped clearly only after 2010; shown for reference.") : "") +
       "</tbody></table></div>" + (R.left_out && R.left_out.kelly ? "<p class='qt-note'><b>Tested and left out:</b> " + esc(R.left_out.kelly) + ".</p>" : "");
   }
   var RS = { key: 3, dir: -1 };

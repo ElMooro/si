@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.7";
+  window.__jhFredUi = "1.5.8";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -73,6 +73,8 @@
       "Tested since 1996 on 85 markets: holding only while it is up cut the worst drop (-38% vs -47% after 2010) but did not beat holding after 2010 (next month +1.06% after up signals vs +1.11% after down).\nVerdict: cuts risk, no return edge since 2011."],
     ["ind", "xmomy", "MomYoY", "12-1 momentum's change on a year: today's 12-1 momentum minus its reading 12 months earlier (is the trend gaining or losing strength).\n" +
       "Tested since 1996 on 35 markets, rule picked on 1996-2010: with momentum still up but weaker than a year ago, it turned negative within 6 months 29% of the time vs 21% after 2010 (23% vs 19% before). Half a position while it is negative cut the worst drop on 86% of markets after 2010 (S&P 500 -19% vs -24%) but return per unit of risk was better on only 31%.\nVerdict: an early warning that cuts risk; it does not add return."],
+    ["ind", "xvoly", "VolYoY", "Volume change on a year: the last month's average trading volume against the same month a year earlier; green = volume confirms a rising price, red = heavy volume while the price fell.\n" +
+      "Tested since 1996 on 82 large US stocks and funds: volume up 25%+ with the price up beat the average by 6.9 pts over the next 3 months after 2010, but only 1.4 pts before (ahead in 48% of quarters); for the S&P 500 it did not time the market.\nVerdict: no tested edge you can rely on; shown for reference."],
     ["ind", "xvt", "VolT", "Volatility target size: how much of a normal position to hold so it carries its usual risk (normal volatility / GARCH forecast, max 2x).\n" +
       "Tested since 1996 on 82 markets: worst drop smaller on 74% after 2010; S&P 500 worst drop -17% vs -34%, same return per unit of risk.\nVerdict: cuts risk; it does not add return."],
     ["ind", "xgarch", "GARCH", "GARCH(1,1) forecast of the next 21 trading days' volatility.\n" +
