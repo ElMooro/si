@@ -1667,6 +1667,13 @@
    "sha256": "0d862dfa8badf733b87aaf256c1ab2c476d76ba57802cd29a39e71e28d4e7879",
    "status": "success"
   },
+  "aws/ops/pending/ops_11601_hf_tools3_first_run.py": {
+   "commit": "9c767a62e81afabdaac85d00f6c4e9d998d76c14",
+   "recorded_at": "2026-12-19T13:32:11Z",
+   "run_id": "50492326852",
+   "sha256": "74358aac7483f63b86b2f168306a5ddc25d369b456102ffbc3c5ac77f807926a",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",

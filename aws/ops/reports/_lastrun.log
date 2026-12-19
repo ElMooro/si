@@ -1,51 +1,29 @@
-executing-against: 19ea373b31714335dfd4c42033f5c4f3611ae665
-Hedge fund tools batch 3: study inputs (FRED, Cboe, Federal Reserve calendars)
-[13:06:16] FRED VXVCLS: api, 4790 rows 2007-12-04..2026-12-17
-[13:06:16] FRED WALCL: api, 1253 rows 2002-12-18..2026-12-16
-[13:06:17] FRED WTREGEN: api, 1253 rows 2002-12-18..2026-12-16
-[13:06:18] FRED RRPONTSYD: api, 3391 rows 2003-02-07..2026-12-18
-[13:06:19] FRED WRESBAL: api, 1253 rows 2002-12-18..2026-12-16
-[13:06:19] FRED DFII10: api, 5994 rows 2003-01-02..2026-12-17
-[13:06:20] FRED VIXCLS: api, 9341 rows 1990-01-02..2026-12-17
-[13:06:21] FRED BAA10Y: api, 9240 rows 1990-01-02..2026-12-17
-[13:06:22] FRED DGS10: api, 9246 rows 1990-01-02..2026-12-17
-[13:06:23] FRED DTB3: api, 9246 rows 1990-01-02..2026-12-17
-[13:06:23] FRED T10Y3M: api, 9247 rows 1990-01-02..2026-12-18
-[13:06:24] FRED DTWEXBGS: api, 5250 rows 2006-01-02..2026-12-11
-[13:06:25] FRED DTWEXM: api, 7596 rows 1990-01-02..2019-12-31
-[13:06:26] Cboe SKEW: 9295 lines, first 01/02/1990,126.090000, last 12/18/2026,147.390000
-[13:06:26] Cboe VIX: 9342 lines, first 01/02/1990,17.240000,17.240000,17.240000, last 12/18/2026,21.190000,21.190000,17.150000
-[13:06:26] Cboe VIX3M: 4341 lines, first 09/18/2009,25.910000,26.660000,25.910000, last 12/18/2026,21.910000,22.140000,20.170000
-[13:06:26] Cboe VIX9D: 4015 lines, first 01/04/2011,16.060000,16.060000,16.060000, last 12/18/2026,18.460000,18.560000,13.990000
-[13:06:26] Cboe VVIX: 5172 lines, first 03/06/2006,71.730000, last 12/18/2026,87.580000
-[13:06:26] Fed hist1994: 93440 chars, 'Meeting' x11
-[13:06:27] Fed hist1995: 92313 chars, 'Meeting' x11
-[13:06:28] Fed hist1996: 91161 chars, 'Meeting' x11
-[13:06:28] Fed hist1997: 90978 chars, 'Meeting' x11
-[13:06:29] Fed hist1998: 92128 chars, 'Meeting' x11
-[13:06:30] Fed hist1999: 91406 chars, 'Meeting' x11
-[13:06:31] Fed hist2000: 91581 chars, 'Meeting' x11
-[13:06:31] Fed hist2001: 95848 chars, 'Meeting' x11
-[13:06:32] Fed hist2002: 92906 chars, 'Meeting' x11
-[13:06:33] Fed hist2003: 96785 chars, 'Meeting' x12
-[13:06:33] Fed hist2004: 92306 chars, 'Meeting' x11
-[13:06:34] Fed hist2005: 92475 chars, 'Meeting' x11
-[13:06:35] Fed hist2006: 92153 chars, 'Meeting' x11
-[13:06:35] Fed hist2007: 94951 chars, 'Meeting' x11
-[13:06:36] Fed hist2008: 100174 chars, 'Meeting' x11
-[13:06:37] Fed hist2009: 98424 chars, 'Meeting' x11
-[13:06:38] Fed hist2010: 96392 chars, 'Meeting' x11
-[13:06:38] Fed hist2011: 98399 chars, 'Meeting' x11
-[13:06:39] Fed hist2012: 98320 chars, 'Meeting' x11
-[13:06:40] Fed hist2013: 95981 chars, 'Meeting' x11
-[13:06:40] Fed hist2014: 96261 chars, 'Meeting' x11
-[13:06:41] Fed hist2015: 95413 chars, 'Meeting' x11
-[13:06:42] Fed hist2016: 96001 chars, 'Meeting' x11
-[13:06:42] Fed hist2017: 95372 chars, 'Meeting' x11
-[13:06:43] Fed hist2018: 95877 chars, 'Meeting' x11
-[13:06:44] Fed hist2019: 97516 chars, 'Meeting' x11
-[13:06:45] Fed hist2020: 98727 chars, 'Meeting' x13
-[13:06:45] Fed current: 167166 chars, 'Meeting' x21
-[13:06:47] ✅ FRED 13, Cboe 5, Fed pages 28
+executing-against: 9c767a62e81afabdaac85d00f6c4e9d998d76c14
+── 1. deploy ──
+[13:30:30] deployed 2026-12-19T13:30:21.000+0000, 1536 MB, 600 s
+[13:30:30] ✅ the engine 1.2.0 is deployed
+── 2. run ──
+[13:32:11] log: [WARNING]	2026-12-19T13:30:32.899Z	0e6f2f5f-26f8-43cf-a0ef-0698118251ea	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+[13:32:11] log: [WARNING]	2026-12-19T13:30:32.930Z	0e6f2f5f-26f8-43cf-a0ef-0698118251ea	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+[13:32:11] log: inputs: 41 stocks for the absorption ratio
+[13:32:11] log: timing inputs: {'SPY': 8531, 'XLY': 7041, 'XLP': 7041, '^GSPC': 9310, '^RUT': 9311, 'HGUSD': 9446, 'GCUSD': 9444, 'VXVCLS': 4790, 'WALCL': 1253, 'WTREGEN': 1253, 'RRPONTSYD': 3391}, skew 9294, shiller 1872, fomc 271
+[13:32:11] log: inputs: 46 price series, 14 currencies, 25 rate tables, FRED {'DTB3': 9246, 'DGS3MO': 9246, 'DGS5': 9246, 'DGS10': 9246, 'DGS30': 9246, 'VIXCLS': 9341, 'BAA10Y': 9240}
+[13:32:11] log: wrote {'doc': 15477, 'hist': 60248, 'regime': 31668, 'carry': 25357, 'market': 122079, 'spx': 50647, 'timing': 118440} in 77.2 s
+[13:32:11] log: REPORT RequestId: 0e6f2f5f-26f8-43cf-a0ef-0698118251ea	Duration: 77332.65 ms	Billed Duration: 77529 ms	Memory Size: 1536 MB	Max Memory Used: 367 MB	Init Duration: 196.02 ms	
+XRAY TraceId: 1-6b2686f6-5cc18a626aa8468e5b6b8290	SegmentId: 879bd0956ebdcf20	Sampled: true
+[13:32:11] ✅ the engine wrote data/quant-tools.json
+[13:32:11] ✅ version 1.2.0
+[13:32:11] as of 2026-12-18, 75.9 s, board 43
+[13:32:11] input notes {}
+[13:32:11] timing now: {"as_of": "2026-12-18", "vts": {"d": "2026-12-18", "vix": 20.38, "vix3m": 22.01, "ratio": 0.926, "backwardation": false, "year_ago": 0.877}, "skew": {"d": "2026-12-18", "level": 147.39, "pct": 0.948, "year_ago": 153.49}, "rai": {"d": "2026-12-18", "value": -0.79, "year_ago": 0.03, "parts": [{"id": "stocks_bonds", "n": "Stocks vs Treasuries", "z": -1.68}, {"id": "small_large", "n": "Small vs large caps", "z": 0.02}, {"id": "copper_gold", "n": "Copper vs gold", "z": -0.22}, {"id": "aud_jpy", "n": "Australian dollar vs yen", "z": -1.55}, {"id": "cyc_def", "n": "Cyclicals vs defensives", "z": -0.43}, {"id": "credit", "n": "Credit (Baa spread falling)", "z": -1.06}, {"id": "vix", "n": "Low VIX", "z": -0.59}]}, "val": {"m": "2026-12", "cape": 38.33, "ecy": 0.96, "real10": 1.65, "f10_real": 4.25, "cape_pct": 0.978, "ecy_pct": 0.183, "since": "1871-01"}, "liq": {"d": "2026-12-16", "level_t": 5.89, "ch4_b": 65.6, "rising": true, "year_ago_t": 5.713}, "calendar": {"tom": {"start": "2026-12-31", "end": "2027-01-06"}, "pre_holiday": {"day": "2026-12-24", "closed": "2026-12-25"}, "fomc": "2027-01-27", "today": {"tom": false, "pre": false, "fomc": false, "feve": false, "hall": true, "santa": false}}}
+[13:32:11] ✅ VIX term structure read: {'d': '2026-12-18', 'vix': 20.38, 'vix3m': 22.01, 'ratio': 0.926, 'backwardation': False, 'year_ago': 0.877}
+[13:32:11] ✅ SKEW read: {'d': '2026-12-18', 'level': 147.39, 'pct': 0.948, 'year_ago': 153.49}
+[13:32:11] ✅ risk appetite read: -0.79
+[13:32:11] ✅ CAPE read: {'m': '2026-12', 'cape': 38.33, 'ecy': 0.96, 'real10': 1.65, 'f10_real': 4.25, 'cape_pct': 0.978, 'ecy_pct': 0.183, 'since': '1871-01'}
+[13:32:11] ✅ net liquidity read: {'d': '2026-12-16', 'level_t': 5.89, 'ch4_b': 65.6, 'rising': True, 'year_ago_t': 5.713}
+[13:32:11] ✅ calendar: {'tom': {'start': '2026-12-31', 'end': '2027-01-06'}, 'pre_holiday': {'day': '2026-12-24', 'closed': '2026-12-25'}, 'fomc': '2027-01-27', 'today': {'tom': False, 'pre': False, 'fomc': False, 'feve': False, 'hall': True, 'santa': False}}
+[13:32:11] ✅ timing.json 7793 days 1996-01-02..2026-12-18, 372 months, 271 FOMC days
+[13:32:11] ✅ risk appetite has 7793 days
+[13:32:11] state: {"version": "1.2.0", "at": "2026-12-19T13:30:39+00:00", "as_of": "2026-12-18", "bytes": {"doc": 15477, "hist": 60248, "regime": 31668, "carry": 25357, "market": 122079, "spx": 50647, "timing": 118440}, "elapsed_seconds": 77.2}
 
-→ Report written to aws/ops/reports/latest/ops_11600_hf_tools3_inputs.md
+→ Report written to aws/ops/reports/latest/ops_11601_hf_tools3_first_run.md
