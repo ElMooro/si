@@ -1688,6 +1688,13 @@
    "sha256": "7c5d081539bc69d1de199381c579a4438ba742b39a7c5c749eae016da5fc3690",
    "status": "success"
   },
+  "aws/ops/pending/ops_11801_combined_score_first_run.py": {
+   "commit": "387cd434fc8852c4a9d4908abf41699628ed0593",
+   "recorded_at": "2026-12-19T14:36:33Z",
+   "run_id": "50498656940",
+   "sha256": "c24a550cc6eee7ba27e376ea2d96173f4f2d681cba84ed9846e400e4273810c4",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
