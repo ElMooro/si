@@ -8,7 +8,8 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles), one icon each, opening that category's pages and sections. Every link is a page on the site.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth), one icon each, opening that category's pages and sections.
+ * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
  * The order is one record { order: [...ids], ts } kept by both surfaces; the newer copy wins (site: account sync key "navicons";
@@ -25,6 +26,7 @@
     dial: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-6"/><path d="M6.5 17h1.5M16 17h1.5M12 9V7.5"/>',
     pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
     turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
+    earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
   };
   var CATS = [
     { id: "t-risk", label: "Risk tools", icon: "shield", rgb: "16,185,129",
@@ -106,7 +108,24 @@
         ["/global-cycle.html", "Global business cycle"],
         ["/global-recession.html", "Global recession odds"],
         ["/rotation-radar.html", "Rotation radar"],
-        ["/bottom.html", "Bottom desk"]] }];
+        ["/bottom.html", "Bottom desk"]] },
+    /* Khalid, 2026-12-19 15:37 UTC: "Add an icon under go that tracks different companies sp500 earnings growth or flat or dump",
+       then "Also add Dxy as indicator" (justhodl-earnings-growth, /earnings-growth.html) */
+    { id: "t-earn", label: "Earnings growth", icon: "earn", rgb: "0,229,255",
+      tip: "S&P 500 earnings: which companies grow, hold flat or fall, breadth since 1996, beats, margins, earnings yield, dollar index",
+      note: "Each company's last four quarters against the four before; the EPS and DXY icons sit on the chart's Quant line.",
+      links: [
+        ["/earnings-growth.html#s-today", "Earnings growth today, S&P 500 first"],
+        ["/earnings-growth.html#s-breadth", "Growing, flat or falling since 1996"],
+        ["/earnings-growth.html#s-eps", "S&P 500 earnings growth and acceleration"],
+        ["/earnings-growth.html#s-sectors", "Sectors, leaders first"],
+        ["/earnings-growth.html#s-companies", "Every company, leaders first"],
+        ["/earnings-growth.html#s-gauges", "Fund gauges: beats, margins, earnings yield"],
+        ["/earnings-growth.html#s-dxy", "Dollar index against earnings"],
+        ["/earnings-growth.html#s-record", "Tested record of the earnings gauges"],
+        ["/earnings-season.html", "Earnings season scorecard"],
+        ["/earnings.html", "Earnings calendar"],
+        ["/earnings-quality.html", "Earnings quality"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";
@@ -233,6 +252,6 @@
     box.__jhDragActive = function () { return !!(st && st.on); };
   }
 
-  root.JHToolCats = { version: "1.0.0", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
+  root.JHToolCats = { version: "1.1.0", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
   if (typeof module !== "undefined" && module.exports) module.exports = root.JHToolCats;
 })(typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : this);

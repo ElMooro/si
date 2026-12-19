@@ -47,7 +47,7 @@ BANK = "earnings-season-bank/"
 SEASON = "data/earnings-season.json"
 SPX = "data/quant-tools/spx.json"
 SHILLER = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
-FRED_IDS = ["DEXUSEU", "DEXJPUS", "DEXUSUK", "DEXCAUS", "DEXSDUS", "DEXSZUS", "DEXGEUS", "DGS10", "TB3MS", "CP", "GDP"]
+FRED_IDS = ["DEXUSEU", "DEXJPUS", "DEXUSUK", "DEXCAUS", "DEXSDUS", "DEXSZUS", "DEXGEUS", "EXGEUS", "DGS10", "TB3MS", "CP", "GDP"]
 UA = "JustHodl-EarningsGrowth/1.0"
 SOURCES = [
     {"name": "Financial Modeling Prep: reported and estimated earnings per share and revenue per company (the earnings season "
@@ -69,7 +69,8 @@ def secret(names, params):
 
 def s3():
     import boto3
-    return boto3.client("s3")
+    from botocore.config import Config
+    return boto3.client("s3", config=Config(max_pool_connections=20))
 
 
 def http(url, timeout=45, tries=3):
@@ -201,7 +202,7 @@ def run(event=None, log=print):
     if fkey:
         with ThreadPoolExecutor(max_workers=4) as pool:
             fr = dict(zip(FRED_IDS, pool.map(lambda s: fred(s, fkey), FRED_IDS)))
-        miss = [s for s in FRED_IDS if not fr.get(s)]
+        miss = [s for s in FRED_IDS if not fr.get(s) and not (s == "DEXGEUS" and fr.get("EXGEUS"))]
         if miss:
             notes.append("FRED series not read: %s" % ", ".join(miss))
     else:

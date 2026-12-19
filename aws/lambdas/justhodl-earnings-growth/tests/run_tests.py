@@ -100,6 +100,20 @@ def dollar_index_matches_ice_formula():
 
 
 @test
+def mark_monthly_fallback_and_quarterly_margins():
+    fred = {"DEXUSEU": [], "DEXJPUS": [["1998-06-01", 140.0]], "DEXUSUK": [["1998-06-01", 1.27]], "DEXCAUS": [["1998-06-01", 1.33]],
+            "DEXSDUS": [["1998-06-01", 10.1]], "DEXSZUS": [["1998-06-01", 0.85]], "EXGEUS": [["1998-06-01", 1.80]]}
+    v = dict(B.dxy_daily(fred))
+    want = 50.14348112 * (1.95583 / 1.80) ** -0.576 * 140.0 ** 0.136 * 1.27 ** -0.119 * 1.33 ** 0.091 * 10.1 ** 0.042 * 0.85 ** 0.036
+    assert abs(v["1998-06-01"] - want) < 1e-9
+    earn, members, shiller, spx, fred2 = world(3, 110)
+    _, hist = B.build(earn, members, [], shiller, fred2, spx, "2026-12-19")
+    ms, mg = hist["months"], hist["fields"]["margin"]
+    q = ms.index("2010-01")
+    assert mg[q] is not None and mg[q] == mg[q + 1] == mg[q + 2] and mg[q + 3] is not None
+
+
+@test
 def month_helpers():
     assert B.month_add("2026-12", 1) == "2027-01" and B.month_add("2026-01", -13) == "2024-12"
     assert B.months("2026-11", "2027-02") == ["2026-11", "2026-12", "2027-01", "2027-02"]

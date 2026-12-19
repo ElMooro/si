@@ -92,6 +92,7 @@
         "page:/asset-picker.html|Asset picker: stocks, funds and every asset class ranked by return for the risk",
         "page:/pick-models.html|Picking models: hedge fund stock, ETF, country, commodity and bond selection, tested since 1996",
         "page:/combined-score.html|Combined score: one buy, hold or sell read per market from the tested tools, trend-fund replica, earnings drift, signal alerts",
+        "page:/earnings-growth.html|S&P 500 earnings growth: companies growing, flat or falling, breadth since 1996, fund gauges, dollar index vs earnings",
         "page:/stat-arb.html|Pairs and baskets scanner: cointegrated spreads, z-score, half-life", "desk:sc", "desk:capit", "desk:bc", "desk:spread", "desk:spring", "desk:accum",
         "desk:bottom", "desk:pump", "desk:dist", "desk:reversal", "desk:breadth", "desk:sniper|Khalid sniper",
         "page:/bottom.html|Bottom desk",

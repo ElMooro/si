@@ -502,6 +502,6 @@ test('12-1 momentum change on a year: its own icon right after Mom, a pane with 
   assert.ok(eng.includes('{id:"xmomy",n:"12-1 momentum, change on a year",on:0,cat:"Quant",k:"quant",c:"#26a69a"},'));
   assert.ok(eng.includes('row("xmomy","12-1 momentum, change on a year")+'));
   const L = require('./fixtures/chart-momyoy/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelEarnGrowth(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // earnings growth layer sits on top
   assert.equal(sha(ledger.peelMomYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S&amp;P 500 Earnings Growth · Which Companies Grow, Hold Flat or Fall, Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Every S&amp;P 500 company sorted into growing, flat or falling earnings, the breadth of earnings growth every month since 1996, S&amp;P 500 earnings growth and its acceleration, beat rates, margins, the earnings yield against the 10-year, sectors and the dollar index against earnings, each gauge tested on 1996-2010 and checked on 2011 onward.">
+<meta name="jh-primary-engine" content="justhodl-earnings-growth">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#8599;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-board th{cursor:pointer}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-stocks tr[data-sym],.pm-score tr[data-id]{cursor:pointer}.pm-stocks tr[data-sym]:hover td,.pm-score tr[data-id]:hover td{background:#111}
+.pm-stocks th[data-sort]{cursor:pointer}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-board tr[data-id]{cursor:pointer}.pm-board tr[data-id]:hover td{background:#111}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.pm-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.pm-yr .y{color:var(--dim)}.pm-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.pm-yr .bar i{display:block;height:100%}
+.pm-yr .v{text-align:right}
+.pm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.pm-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.pm-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.pm-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+.pm-list li,#cs-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+.pm-tbl tr[data-t],.pm-sec tr[data-sec]{cursor:pointer}.pm-tbl tr[data-t]:hover td,.pm-sec tr[data-sec]:hover td{background:#111}
+.pm-co th[data-sort]{cursor:pointer}
+.pm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.pm-filters button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 10px}
+.pm-filters button.on{color:var(--acc);border-color:var(--acc)}
+.pm-det{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>S&amp;P 500 earnings growth</h1>
+    <p class="subtitle">Which S&amp;P 500 companies have growing, flat or falling earnings, how that has moved every month since 1996, and the earnings gauges funds watch: breadth, S&amp;P 500 earnings growth and its acceleration, beat rate and surprise size, revenue growth breadth, profit margins, the earnings yield against the 10-year Treasury, sectors and the dollar index against earnings growth. Each gauge was tested as a rule for holding the S&amp;P 500: picked on 1996-2010, checked on 2011 onward.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/earnings-season.html">Earnings season</a><a href="/combined-score.html">Combined score</a><a href="/quant-tools.html">Quant tools</a><a href="/dollar-indexes.html">Dollar desk</a><a href="/pick-models.html">Picking models</a></nav>
+    <div id="eg-status" class="pm-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><h2>Today, S&amp;P 500 first <span class="sub">trailing four quarters against the four before; growing above +5%, falling below &minus;5%</span></h2><div id="eg-today"></div></section>
+  <section id="s-breadth" data-jh-sec="2"><h2>Growing, flat or falling since 1996 <span class="sub pm-seg"><button data-eg-b="mix" class="on">Share of companies</button><button data-eg-b="net">Net breadth</button><button data-eg-b="yoy">Change on a year</button></span></h2>
+    <div id="eg-breadth" class="pm-chart"></div>
+    <p class="pm-note">Each month, every company in the S&amp;P 500 that month (rebuilt from the index's additions and removals) with eight reported quarters. Net breadth is growing minus falling. The change-on-a-year view shows turns: breadth rolling over or recovering.</p></section>
+  <section id="s-eps" data-jh-sec="3"><h2>S&amp;P 500 earnings growth and acceleration <span class="sub pm-seg"><button data-eg-e="growth" class="on">Growth on a year</button><button data-eg-e="acc">Acceleration</button><button data-eg-e="level">Earnings per share</button></span></h2>
+    <div id="eg-eps" class="pm-chart"></div>
+    <p class="pm-note">Index line: S&amp;P's reported 12-month earnings per share (Shiller's monthly file), shown to the latest month published; swings in 2001-2002, 2008-2009 and 2020 are write-downs in reported earnings. Median company and median revenue growth come from each company's own reports.</p></section>
+  <section id="s-sectors" data-jh-sec="4"><h2>Sectors, leaders first <span class="sub">S&amp;P 500 pinned on top; press a sector for its history</span></h2><div id="eg-sectors"></div>
+    <h3 class="pm-sub"><span id="eg-sec-title">S&amp;P 500: net earnings breadth since 1996</span> <span class="pm-seg"><select id="eg-sec" aria-label="Sector"></select></span></h3>
+    <div id="eg-sechist" class="pm-chart"></div></section>
+  <section id="s-companies" data-jh-sec="5"><h2>Every company, leaders first <span class="sub">S&amp;P 500 pinned on top; press a column to sort, a company for its quarters</span></h2>
+    <div class="pm-filters"><button data-eg-f="all" class="on">All</button><button data-eg-f="growing">Growing</button><button data-eg-f="flat">Flat</button><button data-eg-f="falling">Falling</button><button data-eg-f="up">Turned up this year</button><button data-eg-f="down">Turned down this year</button><button data-eg-f="accel">Growing and speeding up</button></div>
+    <div id="eg-companies"></div><button id="eg-all" class="pm-btn" type="button">Show all</button><div id="eg-detail"></div></section>
+  <section id="s-gauges" data-jh-sec="6"><h2>The gauges funds watch <span class="sub">now, a year ago and the change on a year</span></h2><div id="eg-gauges"></div>
+    <div class="pm-grid2">
+      <div><h3>Beat rate and surprise size</h3><div id="eg-beat" class="pm-chart"></div></div>
+      <div><h3>Profit margin: US corporate profits after tax over GDP</h3><div id="eg-margin" class="pm-chart"></div></div>
+    </div>
+    <h3 class="pm-sub">Earnings yield against the 10-year Treasury (the Fed model)</h3><div id="eg-erp" class="pm-chart"></div></section>
+  <section id="s-dxy" data-jh-sec="7"><h2>Dollar index against earnings <span class="sub pm-seg"><button data-eg-d="yoy" class="on">Change on a year</button><button data-eg-d="level">Levels</button></span></h2>
+    <div id="eg-dxy" class="pm-chart"></div><div id="eg-dxylead"></div></section>
+  <section id="s-record" data-jh-sec="8"><h2>Tested record <span class="sub">each gauge as a rule for holding the S&amp;P 500: set on 1996-2010, checked on 2011 onward</span></h2><div id="eg-record"></div>
+    <p class="pm-note">Hold the S&amp;P 500 (with dividends) the next month while the rule says hold, 3-month Treasury bills otherwise. Tested edge: a better Sharpe ratio than holding all the time after 2010 without giving up more than 1.5 points a year. Cuts risk: a worst fall at least 5 points smaller with about the same Sharpe. The last column is today's reading of each rule.</p></section>
+  <section id="s-method" data-jh-sec="9"><h2>How it is built</h2>
+    <ul class="pm-list">
+      <li>Each company: earnings per share over its last four reported quarters against the four quarters before them, from each quarter's report (the adjusted figures analysts forecast). Above +5% on a year is growing, below &minus;5% is falling, in between is flat. A swing from a profit to a loss counts as falling, from a loss to a profit as growing; under 5 cents a share a year earlier, the dollar change decides.</li>
+      <li>Members: a company counts on a past day only if it was in the S&amp;P 500 that day, rebuilt from the index's list of additions and removals. Companies the data provider no longer covers drop out, so early years cover fewer members (shown as coverage); results lean slightly toward survivors.</li>
+      <li>Revisions breadth (how many analysts raise or cut estimates) is a gauge funds use, but no free history of past estimates exists, so it is not tested here; the median company's quarter-on-quarter acceleration stands in for the turn in earnings momentum.</li>
+      <li>S&amp;P 500 earnings, dividends and price come from Shiller's monthly file; it publishes S&amp;P's reported earnings about a quarter late, so the tests use them 3 months late. The dollar index is built from the Federal Reserve's daily exchange rates with ICE's weights (the German mark stands in for the euro before 1999).</li>
+      <li>Past results do not promise future ones.</li>
+    </ul>
+    <p class="pm-note">Sources: Financial Modeling Prep (reported and estimated earnings per share and revenue per company, the S&amp;P 500 list and its changes), Robert Shiller's monthly S&amp;P 500 data, FRED (exchange rates, 10-year Treasury yield, 3-month bill, corporate profits after tax, GDP).</p></section>
+</div>
+<script src="/jh-earnings-growth.js?v=20261219"></script>
+<script>
+  (function () { if (window.JHEarningsGrowth) window.JHEarningsGrowth.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

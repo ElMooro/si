@@ -281,6 +281,9 @@
     {id:"xliq",n:"Fed net liquidity",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
     /* 2026-12-19 combined score (jh-chart-quant.js 1.4.0): every tested tool blended into one 0-100 read per market */
     {id:"xscore",n:"Combined score (tested tools blended)",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},
+    /* 2026-12-19 S&P 500 earnings growth desk (jh-chart-quant.js 1.6.0): earnings breadth and the dollar index against earnings */
+    {id:"xeps",n:"S&P 500 earnings breadth and growth",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
+    {id:"xdxy",n:"Dollar index vs S&P 500 earnings",on:0,cat:"Quant",k:"quant",c:"#42a5f5"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -8082,6 +8085,8 @@ else if(o.id==="rvol"){
       row("xval","CAPE valuation and 10-year forecast")+
       row("xliq","Fed net liquidity")+
       row("xscore","Combined score: one buy, hold or sell read")+
+      row("xeps","S&P 500 earnings: growing vs falling companies")+
+      row("xdxy","Dollar index (DXY) vs S&P 500 earnings growth")+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+

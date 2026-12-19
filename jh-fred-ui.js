@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.6";
+  window.__jhFredUi = "1.5.7";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -118,7 +118,14 @@
        /combined-score.html */
     ["ind", "xscore", "Score", "Combined score: every tested tool blended into one 0-100 read per market, each tool weighted by its 1996-2010 edge and frozen; 70 and up = buy, 30 and under = sell.\n" +
       "Tested on 2011-2026, which it never saw: markets read buy made 11.9% a year over cash in the next month vs 6.4% for sell reads; the top third of 52 markets made 13.3% a year vs 9.3% for all (Sharpe 0.86 vs 0.76). Used to sit in cash on its own market it cut the median worst fall (-33% to -25%) but not return.\n" +
-      "Verdict: a tested edge for ranking markets. S&P 500 stocks use the picking models' value + momentum + quality rank (blending more tools did not beat it)."]];
+      "Verdict: a tested edge for ranking markets. S&P 500 stocks use the picking models' value + momentum + quality rank (blending more tools did not beat it)."],
+    /* S&P 500 earnings growth desk (2026-12-19 15:37 UTC, Khalid: "Add an icon under go that tracks different companies sp500
+       earnings growth or flat or dump", then "Also add Dxy as indicator"): justhodl-earnings-growth, /earnings-growth.html */
+    ["ind", "xeps", "EPS", "S&P 500 earnings breadth: how many members have growing (above +5%), flat or falling (below \u22125%) earnings over their last four quarters against the four before, every month since 1996, with S&P 500 earnings growth on a year. On a stock it adds that company's read.\n" +
+      "Each breadth and growth gauge was tested as a rule for holding the S&P 500 (picked on 1996-2010, checked on 2011-2026); the pane's hover carries each record.\n" +
+      "Every company, sectors and the gauges funds watch: /earnings-growth.html"],
+    ["ind", "xdxy", "DXY", "Dollar index (DXY) against S&P 500 earnings growth: the dollar's change on a year (ICE weights on the Federal Reserve's exchange rates) and earnings growth on a year, monthly since 1990.\n" +
+      "Tested since 1996 as a lead for earnings growth 6 and 12 months out and as a rule for holding the S&P 500 (picked on 1996-2010, checked on 2011-2026); the pane's hover carries the record."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }

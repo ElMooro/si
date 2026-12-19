@@ -21,7 +21,7 @@ from bisect import bisect_right
 from datetime import date, timedelta
 import math
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 FIRST_MONTH = "1996-01"
 TRAIN_END = "2010-12"
 FLAT = 5.0               # +-5% on a year counts as flat
@@ -63,7 +63,7 @@ RULES = {
            "simple equity risk premium funds call the Fed model.",
     "dxy": "The dollar index is built from the Federal Reserve's daily exchange rates with ICE's fixed weights (euro 57.6%, "
            "yen 13.6%, pound 11.9%, Canadian dollar 9.1%, krona 4.2%, Swiss franc 3.6%); before 1999 the euro leg is the "
-           "German mark at its conversion rate.",
+           "German mark at its conversion rate (the mark's monthly average when the daily rate is missing).",
     "test": "Every rule was picked on 1996-2010 only and then checked, untouched, on 2011 onward. Signals use only what was "
             "known at each month end: company reports by their report dates, S&P's earnings 3 months late.",
 }
@@ -275,10 +275,15 @@ def daily_map(rows):
 def dxy_daily(fred):
     legs = {sid: daily_map(fred.get(sid)) for sid, _, _ in DXY_LEGS}
     dem = daily_map(fred.get("DEXGEUS"))
+    dem_m = {k[:7]: v for k, v in daily_map(fred.get("EXGEUS")).items()}   # monthly average, used only when the daily mark is missing
     eur = dict(legs["DEXUSEU"])
     for ds, v in dem.items():
         if ds not in eur and ds < "1999-01-04":
             eur[ds] = DEM_PER_EUR / v
+    if dem_m:
+        for ds in legs["DEXJPUS"]:
+            if ds < "1999-01-04" and ds not in eur and ds[:7] in dem_m:
+                eur[ds] = DEM_PER_EUR / dem_m[ds[:7]]
     legs["DEXUSEU"] = eur
     days = sorted(set(eur) & set(legs["DEXJPUS"]) & set(legs["DEXUSUK"]) & set(legs["DEXCAUS"])
                   & set(legs["DEXSDUS"]) & set(legs["DEXSZUS"]))
@@ -646,9 +651,12 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
             g = yoy(dxy_m, m)
             if g is not None:
                 H["dxy_yoy"][m] = round(g, 1)
-    margin = quarterly_ratio(fred.get("CP"), fred.get("GDP"))
-    for ds, v in margin:
-        H["margin"][ds[:7]] = round(v, 2)
+    margin = dict((ds[:7], v) for ds, v in quarterly_ratio(fred.get("CP"), fred.get("GDP")))
+    qk = sorted(margin)
+    for m in allm:      # each quarter's figure stands for its three months (BEA dates a quarter by its first month)
+        i = bisect_right(qk, m) - 1
+        if i >= 0 and month_add(qk[i], 2) >= m:
+            H["margin"][m] = round(margin[qk[i]], 2)
 
     # ---- returns for the tests (S&P 500 price + Shiller dividends, cash = 3-month bill)
     tb = month_mean([(r[0], num(r[1])) for r in fred.get("TB3MS") or []])

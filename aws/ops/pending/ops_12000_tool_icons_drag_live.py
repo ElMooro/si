@@ -92,9 +92,11 @@ with report(NAME) as r:
             page.goto(PAGE + "?r=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
             check(open_drawer(page, phone), "%s: the side drawer opens" % name)
             tiles = page.evaluate(TILES)
+            # 2026-12-19 16:20 UTC: the earnings growth thread added a seventh category (t-earn); read the served list
+            dflt = ["home"] + (safe_eval(page, "() => window.JHToolCats ? window.JHToolCats.cats.map(c => c.id) : null") or DEFAULT[1:])
             go_y = page.evaluate("() => { const g = document.querySelector('.jhnav-go'); return g ? g.getBoundingClientRect().bottom : null; }")
             first = page.evaluate(BOX, "home")
-            check(tiles == DEFAULT and go_y is not None and first and first["y"] > go_y,
+            check(tiles == dflt and go_y is not None and first and first["y"] > go_y,
                   "%s: under GO sit Chart and the six tools category icons, in order: %s" % (name, tiles))
             # a press (tap on the phone) opens the category's pages
             if phone:
@@ -151,7 +153,7 @@ with report(NAME) as r:
                 page.click(".jhnav-treset")
             page.wait_for_timeout(500)
             back = page.evaluate(TILES)
-            check(back == DEFAULT and not page.evaluate("() => !!document.querySelector('.jhnav-treset')"),
+            check(back == dflt and not page.evaluate("() => !!document.querySelector('.jhnav-treset')"),
                   "%s: Default icon order puts every icon back: %s" % (name, back))
             shots["%s-3-default-order" % name] = page.screenshot(type="jpeg", quality=60)
             check(not errs, "%s: no page errors %s" % (name, errs[:3]))

@@ -113,9 +113,9 @@ try {
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
   // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
-  check('seventeen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, each its own colour',
-    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label) && /^Risk tools/.test(quick[11].label) && /^Turns/.test(quick[16].label)
-      && new Set(quick.map(x => x.icon)).size === 17 && new Set(quick.map(x => x.border)).size === 17 && new Set(quick.map(x => x.svg)).size === 17 && quick.every(x => x.h >= 30), quick);
+  check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
+    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label) && /^Risk tools/.test(quick[11].label) && /^Turns/.test(quick[16].label) && /^Earnings growth/.test(quick[17].label)
+      && new Set(quick.map(x => x.icon)).size === 18 && new Set(quick.map(x => x.border)).size === 18 && new Set(quick.map(x => x.svg)).size === 18 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -148,6 +148,8 @@ try {
     ['t-score', /Score/, '00j4-score-panel', (r) => r.links >= 8, 'the combined score, its board and the signal alerts'],
     ['t-alloc', /Allocation/, '00j5-allocation-panel', (r) => r.links >= 6, 'risk parity, Black-Litterman and the portfolio pages'],
     ['t-turns', /Turns/, '00j6-turns-panel', (r) => r.links >= 6, 'trend turns and the cycles'],
+    // Khalid 2026-12-19 15:37 UTC: "Add an icon under go that tracks different companies sp500 earnings growth or flat or dump"
+    ['t-earn', /Earnings growth/, '00j7-earnings-growth-panel', (r) => r.links >= 10, 'the S&P 500 earnings growth desk: companies, breadth since 1996, gauges, dollar index'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();
@@ -409,7 +411,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, MomYoY, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score) sit under the Turns icons', icons === JSON.stringify(['Mom', 'MomYoY', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score']), icons);
+    check('Quant icons (Mom, MomYoY, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score, then EPS, DXY) sit under the Turns icons', icons === JSON.stringify(['Mom', 'MomYoY', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score', 'EPS', 'DXY']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -464,6 +466,17 @@ try {
     await sleep(2000);
     await windowShot('01l5-combined-score');
     await chartJs("(function(){window.jhToggleIndicator('xscore',false);return 1})()");
+    // S&P 500 earnings growth desk (Khalid, 2026-12-19 15:37 UTC: "Add an icon under go that tracks different companies sp500 earnings growth or flat or dump", then "Also add Dxy as indicator")
+    await sleep(1200);
+    for (const [q, re, what] of [['ind:xeps', /^Earnings breadth: \d+ of \d+ S&P 500 companies growing/, 'Earnings breadth'], ['ind:xdxy', /^Dollar index \d/, 'Dollar index vs earnings']]) {
+      await chartJs(`(function(){var b=document.querySelector("#legend .jhfu-qt [data-q='${q}']");if(b)b.click();return 1})()`);
+      const id = q.slice(4);
+      const got = await until(() => chartJs(`(function(){var a=document.querySelector(".osc[data-oid='${id}'] .osc-v");if(!a)return '';return JSON.stringify({text:a.textContent.slice(0,160),rec:/2011-2026/.test(a.title||'')&&/earnings-growth/.test(a.title||'')})})()`).then((x) => { try { const j = JSON.parse(x); return re.test(j.text) ? j : null; } catch (e) { return null; } }), 90000, 1500);
+      check(`${what} pane draws from the ${id === 'xeps' ? 'EPS' : 'DXY'} icon with its tested record in the app`, !!got && got.rec === true, got || await chartJs(`(function(){var a=document.querySelector(".osc[data-oid='${id}'] .osc-v");return a?a.textContent.slice(0,200):'no pane'})()`));
+    }
+    await sleep(2000);
+    await windowShot('01l6-earnings-growth');
+    await chartJs("(function(){['xeps','xdxy'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     // every Quant icon in a row (Khalid, 2026-12-19 14:37-14:40 UTC: "Trebd breaks cusum dont work", then CVaR, Hurst, GARCH, VolT, Mom):
     // only six windows fit, so each press must still show its own window and say which one closed
     await sleep(1200);
