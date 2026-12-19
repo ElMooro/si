@@ -1383,7 +1383,7 @@ try {
     const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 60000, 500);
     let chose = null;
     if (ur2 != null) chose = await T((t, i) => t.choosePalette(i), ur2).then(() => 'clicked', e => 'click failed: ' + String(e && e.message || e).split('\n')[0]);
-    const urTab = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => /fred(%3A|:)UNRATE/i.test(t.url)); }, 30000, 700);
+    const urTab = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => /#s=(fred(%3A|:))?UNRATE(&|$)/i.test(t.url)); }, 30000, 700); // the standard name UNRATE or fred:UNRATE
     const urWhy = urTab ? urTab.url : { row: ur2, chose, rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`),
       palette: await palState(), tabs: ((await T((t) => t.tabs()).catch(() => null)) || { tabs: [] }).tabs.map(t => t.url), app: appLogSince(Date.now() - 120000, /library|palette|tab/i) };
     check('choosing a series opens it on the chart in a new tab', !!urTab, urWhy);
