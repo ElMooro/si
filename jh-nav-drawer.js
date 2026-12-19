@@ -626,8 +626,8 @@
       + ".jhnav-go:hover,.jhnav-go.jhnav-here{border-color:#F0B429}"
       /* Khalid 2026-12-19: Chart and the tools category icons under GO, draggable */
       + ".jhnav-tiles{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 8px}"
-      + ".jhnav-tile{--qc:34,197,94;display:flex;align-items:center;gap:7px;min-width:0;height:34px;padding:0 8px;border:1px solid rgba(var(--qc),.35);border-radius:8px;background:linear-gradient(90deg,rgba(var(--qc),.16),rgba(var(--qc),.04));color:#e8e2d4;font:600 11.5px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}"
-      + ".jhnav-tile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}"
+      + ".jhnav-tile{--qc:34,197,94;display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;padding:4px 8px;border:1px solid rgba(var(--qc),.35);border-radius:8px;background:linear-gradient(90deg,rgba(var(--qc),.16),rgba(var(--qc),.04));color:#e8e2d4!important;font:600 11.5px/1.15 Inter,system-ui,sans-serif;text-decoration:none!important;cursor:pointer;text-align:left;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}"
+      + ".jhnav-tile span{min-width:0;overflow-wrap:anywhere}"
       + ".jhnav-tile .ic{flex:none;width:16px;height:16px;fill:none;stroke:rgb(var(--qc));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}"
       + ".jhnav-tile:hover{border-color:rgba(var(--qc),.75)}.jhnav-tile.on,.jhnav-tile.jhnav-here{border-color:rgba(var(--qc),.95);box-shadow:inset 3px 0 0 rgb(var(--qc))}"
       + ".jhnav-tile.jh-drag-src{opacity:.3;outline:1px dashed rgba(var(--qc),.9)}"
