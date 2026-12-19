@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quant Tools · Fourteen Hedge Fund Tools Tested Since 1996 · JustHodl.AI</title>
+<title>Quant Tools · Twenty Hedge Fund Tools Tested Since 1996 · JustHodl.AI</title>
 <meta name="description" content="Eight tools hedge funds and institutions use every day, each tested on history since 1996: 12-1 time-series momentum, volatility targeting, GARCH volatility forecast, market regime detector (hidden Markov model), Hurst exponent, carry across assets, Kalman filter trend and conditional value at risk.">
 <meta name="jh-primary-engine" content="justhodl-quant-tools">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>∑</text></svg>">
@@ -108,16 +108,29 @@ a{color:var(--acc)}
     <p class="qt-note">When the VIX (cyan) sits below GARCH's forecast (amber), options price in less risk than recent moves imply: the tested rule steps out of the S&amp;P 500. The credit spread is read against its own 1-year average. Absorption shift above 1 means a few common factors carry most of the market's risk; turbulence is shown as its percentile divided by 25 (4 = the most unusual moves on record).</p></section>
   <section id="s-rboard" data-jh-sec="10"><h2>Every market, risk view <span class="sub">S&amp;P 500 pinned first, then the best return per unit of pain (Martin ratio); press a column to sort</span></h2><div id="qt-rboard"></div>
     <p class="qt-note">Drawdown = below its high. Ulcer = root mean square drawdown over a year. Martin = 3-year yearly return over the 3-year Ulcer; Sortino = over downside volatility; Calmar = over the worst 3-year drop. Corr fcst = correlation with the S&amp;P 500 expected over the next 3 months. Crash link = move on the S&amp;P 500's worst 5% of days over the S&amp;P's own move (last 3 years; low = a diversifier). Down beta = beta on S&amp;P down days. CUSUM = direction of the last trend break, with its date.</p></section>
-  <section id="s-method" data-jh-sec="11"><h2>How it is built and tested</h2>
+  <section id="s-timing" data-jh-sec="11"><h2>Six timing tools, today <span class="sub">third batch, added Dec 19, 2026: calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity</span></h2><div id="qt-tim-today"></div>
+    <h3 class="qt-sub">Tested scorecard, third batch</h3><div id="qt-tim-score"></div></section>
+  <section id="s-timing-hist" data-jh-sec="12"><h2>Timing gauges since 1996 <span class="sub qt-seg">weekly <button data-qt-tm="lvl" class="on">Level</button><button data-qt-tm="yoy">Change on a year</button></span></h2>
+    <div class="qt-grid2">
+      <div><h3>Fed net liquidity ($ trillions, from 2003)</h3><div id="qt-t-liq" class="qt-chart"></div></div>
+      <div><h3>VIX over the 3-month VIX (from 2008; above 1 = backwardation)</h3><div id="qt-t-vts" class="qt-chart"></div></div>
+      <div><h3>Risk appetite index (above 0 = risk-on)</h3><div id="qt-t-rai" class="qt-chart"></div></div>
+      <div><h3>Cboe SKEW (priced crash risk)</h3><div id="qt-t-skew" class="qt-chart"></div></div>
+      <div><h3>Shiller CAPE and the 10-year real return forecast (monthly)</h3><div id="qt-t-cape" class="qt-chart"></div></div>
+      <div><h3>Excess CAPE yield vs the 10-year real yield (monthly, %)</h3><div id="qt-t-ecy" class="qt-chart"></div></div>
+    </div>
+    <p class="qt-note">The 10-year forecast (cyan) is what an expanding regression on the excess CAPE yield said at each month end, using only outcomes known then; the dashed line is what the next 10 years really returned after inflation, where known. Change on a year = today's level minus a year earlier.</p></section>
+  <section id="s-method" data-jh-sec="13"><h2>How it is built and tested</h2>
     <ul id="qt-method">
       <li><b>Data:</b> Financial Modeling Prep daily closes the system already banks (dividend-adjusted for funds), FRED Treasury yields, the 3-month bill, H.10 exchange rates and OECD short rates; for the second batch the VIX and Moody's Baa spread (FRED) and dividend-adjusted daily closes of 41 large US stocks from FMP (the system's key). Nothing paid was added.</li>
       <li><b>Walk-forward:</b> every setting was chosen on 1996-2010 and checked on 2011-2026. Forecasts only use data from before the day they are used; GARCH was refitted each year on earlier data in the test.</li>
       <li><b>Markets in the tests:</b> 85 daily charts (S&amp;P 500, Nasdaq, Dow, 50+ large US stocks, sector and country funds, gold, silver, oil, Treasuries, bitcoin); the momentum portfolio uses 32 index, commodity, currency and Treasury markets; the carry basket 14 currencies.</li>
       <li><b>Verdicts:</b> TESTED EDGE = better than the simple alternative in both periods. CUTS RISK = smaller drawdowns and tail losses at about the same return per unit of risk, but no extra return. NO EDGE = shown for reference only.</li>
+      <li><b>Third batch:</b> the S&amp;P 500 is SPY with dividends and cash earns the 3-month bill. The 3-month VIX starts in December 2007, so the VIX term structure was set on 2008-2015 and checked on 2016-2026; the Fed's weekly balance sheet starts in December 2002, so net liquidity was set on 2003-2012 and checked on 2013-2026. FOMC dates are the Fed's own calendars (scheduled meetings since 1994); SKEW is Cboe's daily file; CAPE, CPI and the long rate are Robert Shiller's monthly data. Equity put/call ratios, analyst revisions and short interest have no free history, so they are not here.</li>
       <li><b>Limits:</b> index and commodity returns in the momentum portfolio are price changes (no dividends or futures roll). Commodity carry needs futures curves with no free history, so it is left out. Past results do not promise future ones.</li>
     </ul></section>
 </div>
-<script src="/jh-quant-tools.js?v=20261219"></script>
+<script src="/jh-quant-tools.js?v=20261219c"></script>
 <script>
   (function () { if (window.JHQuantTools) window.JHQuantTools.mount(window); })();
 </script>

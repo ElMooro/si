@@ -50,6 +50,7 @@ import urllib.request
 
 import qt_build as B
 import qt_build_more as BM
+import qt_records as QR
 import qt_timing as TM
 import qt_universe as U
 
@@ -350,6 +351,7 @@ def run(event=None, context=None, log=print):
         notes["timing"] = "error %s: %s" % (type(e).__name__, str(e)[:160])
     if timing_now:
         doc["timing_now"] = timing_now
+    doc["record_timing"] = QR.RECORD_TIMING
     doc["coverage"]["input_notes"] = notes
     if len(doc["board"]) < 20 or not doc.get("regime"):
         raise RuntimeError("too little data to publish: %d markets, regime %s" % (len(doc["board"]), bool(doc.get("regime"))))
@@ -366,7 +368,8 @@ def run(event=None, context=None, log=print):
     if spx:
         sizes["spx"] = put_json(client, SPXF, spx, max_age=1800)
     if timing:
-        timing.update({"engine": ENGINE, "version": VERSION, "generated": generated, "as_of": (timing_now or {}).get("as_of")})
+        timing.update({"engine": ENGINE, "version": VERSION, "generated": generated, "as_of": (timing_now or {}).get("as_of"),
+                       "now": timing_now})
         sizes["timing"] = put_json(client, TIMING, timing, max_age=1800)
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": doc["as_of"], "board": len(doc["board"]),
              "regime": (doc.get("regime") or {}).get("now"), "market_now": doc.get("market_now"), "timing_now": doc.get("timing_now"), "notes": notes, "bytes": sizes,

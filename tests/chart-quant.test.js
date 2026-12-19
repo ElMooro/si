@@ -236,8 +236,80 @@ test('picking models pane: the engine lists xpick in Quant and the QUANT menu, c
   const fr = eng.indexOf('row("xfrag"'), pk = eng.indexOf('row("xpick"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', fr);
   assert.ok(fr > 0 && pk > fr && pk < ind);
   const L = require('./fixtures/chart-quant3/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant4(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // Dec 19 timing tools sit on top (below)
   assert.equal(sha(ledger.peelQuant3(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
   assert.equal(L['chart.html'], undefined);
   assert.ok(QT.ids.includes('xpick'));
+});
+
+// ---------------------------------------------------------------- third batch: six timing tools (jh-chart-quant.js 1.3.0)
+// Khalid, 2026-12-19 12:57 UTC: "Add more proven hedge funds and institutional investors tools that my system dont have. Start
+// with the most popular ones". Calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity.
+test('timing tools: the pane module carries the engine record word for word', () => {
+  const py = execFileSync('python3', ['-c', 'import sys,json; sys.path.insert(0,"aws/lambdas/justhodl-quant-tools/source"); import qt_records as R; print(json.dumps(R.RECORD_TIMING))'], { cwd: ROOT }).toString();
+  assert.deepStrictEqual(QT.record_timing, JSON.parse(py));
+  assert.deepStrictEqual(QT.ids_timing, ['xcal', 'xvts', 'xskew', 'xrai', 'xval', 'xliq']);
+  assert.equal(QT.record_timing.liq.verdict, 'edge');
+  assert.equal(QT.record_timing.vts.verdict, 'risk');
+});
+
+test('timing tools: each pane draws from the engine file with today\'s reading and its record on hover', () => {
+  QT._set('tim', JSON.parse(read('tests/fixtures/quant-timing/timing.json')));
+  const want = {
+    xvts: /^VIX term structure 0\.93 \(VIX 20\.38 \/ 3-month 22\.01\) \u00b7 contango/,
+    xskew: /^SKEW 147\.39 \u00b7 95th percentile since 1990/,
+    xrai: /^Risk appetite \u22120\.79 \u00b7 RISK-OFF \u00b7 weakest: Stocks vs Treasuries \u22121\.7/,
+    xval: /^CAPE 38\.33 \(98th percentile since 1871\) \u00b7 excess CAPE yield 0\.96%/,
+    xliq: /^Fed net liquidity \$5\.89T \u00b7 \+\$66bn in 4 weeks \u00b7 RISING/,
+    xcal: /^Calendar: next turn of month Dec 31\u2013Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 \u00b7 this chart since 2011: turn of month/,
+  };
+  const d = bars('SPY');
+  for (const id of Object.keys(want)) {
+    const f = fakeChart(), H = head();
+    const pts = QT.draw({ c: f.c, d, o: { id }, head: H.h, out: [], sym: 'SPY' });
+    assert.ok(pts && pts.length > 500, id + ' points ' + (pts && pts.length));
+    assert.match(H.ve.textContent, want[id], id + ': ' + H.ve.textContent);
+    assert.ok(/Verdict:/.test(H.ve.title) && /(1996-2010|2008-2015|2003-2012)/.test(H.ve.title), id + ' hover');
+    assert.ok(!/NaN|undefined/.test(H.ve.textContent + H.ve.title), id);
+    assert.ok(f.made.every((s) => !s.data || s.data.every((p) => Number.isFinite(p.value))), id + ' finite');
+  }
+  const H = head();
+  assert.equal(QT.draw({ c: fakeChart().c, d: bars('SPY').filter((_, i) => i % 5 === 0), o: { id: 'xcal' }, head: H.h, out: [], sym: 'SPY' }), null);
+  assert.match(H.ve.textContent, /needs daily bars/);
+});
+
+test('timing tools: calendar flags take the last trading day and the first 3, a weekday closure, FOMC days', () => {
+  const day = (s) => Date.parse(s + 'T00:00:00Z') / 1000;
+  const ts = ['2026-11-25', '2026-11-27', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-09'].map(day);
+  const F = QT.math.calFlags(ts, ['2026-12-09']);
+  assert.deepStrictEqual(F.tom, [false, false, true, true, true, true, false, false]);
+  assert.deepStrictEqual(F.pre, [true, false, false, false, false, false, true, false]);
+  assert.deepStrictEqual(F.fomc, [false, false, false, false, false, false, false, true]);
+});
+
+test('timing tools: the engine lists the six panes in Quant and the QUANT menu, chart.html unchanged', () => {
+  const eng = read('jh-chart-engine.js');
+  for (const id of ['xcal', 'xvts', 'xskew', 'xrai', 'xval', 'xliq']) {
+    assert.ok(eng.includes('{id:"' + id + '",n:"'), id);
+    assert.ok(eng.includes('row("' + id + '","'), id + ' menu row');
+  }
+  const pk = eng.indexOf('row("xpick"'), lq = eng.indexOf('row("xliq"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', pk);
+  assert.ok(pk > 0 && lq > pk && lq < ind);
+  const L = require('./fixtures/chart-quant4/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant4(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+  assert.equal(L['chart.html'], undefined);
+});
+
+test('timing tools: six more Quant icons after Picks, each with its tested record', () => {
+  const src = read('jh-fred-ui.js');
+  let last = src.indexOf('"xpick", "Picks"');
+  assert.ok(last > 0);
+  for (const [id, lab] of [['xcal', 'Cal'], ['xvts', 'VIXc'], ['xskew', 'SKEW'], ['xrai', 'RiskOn'], ['xval', 'CAPE'], ['xliq', 'Liq']]) {
+    const i = src.indexOf('["ind", "' + id + '", "' + lab + '", "');
+    assert.ok(i > last, id);
+    last = i;
+    const line = src.slice(i, src.indexOf('\n', i));
+    assert.ok(/Tested/.test(line) && /(1996|2003|2008)/.test(line) && /Verdict:/.test(line), id);
+  }
 });

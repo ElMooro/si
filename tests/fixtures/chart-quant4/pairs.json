@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 12:57 UTC: \"Add more proven hedge funds and institutional investors tools that my system dont have. Start with the most popular ones\". Third batch panes: OSC entries xcal xvts xskew xrai xval xliq (k:\"quant\", drawn by jh-chart-quant.js 1.3.0) and their rows in the QUANT menu block. chart.html is unchanged. Peeled first inside peelQuant3.",
+ "jh-chart-engine.js": {
+  "after": "e2e7f26ecce55ae0818135636c745e4d7ba5b8e0edfdd1a6b3bb3912fb752d46",
+  "before": "35b2a464d4a4864fa5cc7486d261b7f1ee6f18be2a49ab28ee2cb4f0490ddd59",
+  "pairs": [
+   [
+    "    {id:\"xpick\",n:\"Picking models (S&P 500 ranks)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#22c55e\"},\n    /* 2026-12-19 third batch (jh-chart-quant.js 1.3.0): six timing tools hedge funds and institutions watch, tested since 1996 */\n    {id:\"xcal\",n:\"Calendar effects (turn of month, FOMC)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xvts\",n:\"VIX term structure\",on:0,cat:\"Quant\",k:\"quant\",c:\"#00e5ff\"},\n    {id:\"xskew\",n:\"SKEW (priced crash risk)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ab47bc\"},\n    {id:\"xrai\",n:\"Risk appetite (risk-on / off)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xval\",n:\"CAPE valuation\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n    {id:\"xliq\",n:\"Fed net liquidity\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n",
+    "    {id:\"xpick\",n:\"Picking models (S&P 500 ranks)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#22c55e\"},\n"
+   ],
+   [
+    "      row(\"xpick\",\"Picking models: value + momentum + quality, defensive\")+\n      row(\"xcal\",\"Calendar: turn of month, pre-holiday, FOMC days\")+\n      row(\"xvts\",\"VIX term structure: VIX over the 3-month VIX\")+\n      row(\"xskew\",\"SKEW: priced crash risk\")+\n      row(\"xrai\",\"Risk appetite: risk-on / risk-off index\")+\n      row(\"xval\",\"CAPE valuation and 10-year forecast\")+\n      row(\"xliq\",\"Fed net liquidity\")+\n",
+    "      row(\"xpick\",\"Picking models: value + momentum + quality, defensive\")+\n"
+   ]
+  ]
+ }
+}

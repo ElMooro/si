@@ -1,4 +1,7 @@
-/* jh-quant-tools.js 1.1.0 (2026-12-19) - the page behind /quant-tools.html. 1.1.0 adds the second batch (Khalid, 2026-12-19 04:49 UTC:
+/* jh-quant-tools.js 1.2.0 (2026-12-19) - the page behind /quant-tools.html. 1.2.0 adds the third batch (Khalid, 2026-12-19 12:57 UTC:
+   "Add more proven hedge funds and institutional investors tools that my system dont have. Start with the most popular ones"):
+   six timing tools (calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity) with today's
+   readings, their scorecard and six gauges since 1996 with a change-on-a-year view (/data/quant-tools/timing.json). 1.1.0 adds the second batch (Khalid, 2026-12-19 04:49 UTC:
    "I loveeeee these mathematical formulas keep adding whatever ones that you think would improve my system"): six more tools
    with their scorecard, three market gauges since 1996 (volatility risk premium, credit spread trend, fragility) with a
    change-on-a-year view, and a risk board of every market (drawdown, Ulcer, Martin, Sortino, Calmar, correlation and crash
@@ -12,7 +15,7 @@
    change-on-a-year view. Pure helpers are exported for tests/quant-tools-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   function oldMonth() { var t = new Date(); t.setUTCMonth(t.getUTCMonth() - 3); return t.toISOString().slice(0, 7); }
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", cyan: "#22d3ee", grey: "#8c8c8c", calm: "#22c55e", stressed: "#f59e0b", crisis: "#ef4444", acc: "#F0B429" };
   var TOOL_NAMES = { momentum: "12-1 momentum", voltarget: "Vol target size", garch: "GARCH volatility", regime: "Market regime (HMM)", hurst: "Hurst exponent", carry: "Carry", kalman: "Kalman trend", cvar: "CVaR (expected shortfall)" };
@@ -273,6 +276,64 @@
     return h + "</tbody></table></div>";
   }
 
+  /* 1.2.0 third batch: six timing tools */
+  function mdy(s) { if (!s) return "\u2014"; var M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; return M[+s.slice(5, 7) - 1] + " " + (+s.slice(8, 10)) + ", " + s.slice(0, 4); }
+  function timingToday(doc) {
+    var t = doc.timing_now;
+    if (!t) return "<div class='qt-empty'>the timing tools are not in this data yet</div>";
+    var v = t.vts || {}, k = t.skew || {}, a = t.rai || {}, w = t.val || {}, l = t.liq || {}, c = t.calendar || {};
+    function tile(lbl, big, cls, say) { return "<div class='qt-tile'><div class='lbl'>" + lbl + "</div><div class='big " + (cls || "") + "'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
+    var weak = (a.parts || []).filter(function (p) { return num(p.z); }).sort(function (x, y) { return x.z - y.z; }).slice(0, 2).map(function (p) { return esc(p.n) + " " + sgn(p.z, 1); }).join(", ");
+    return "<div class='qt-tiles'>" +
+      tile("Fed net liquidity (S&amp;P 500 rule)", num(l.level_t) ? "$" + l.level_t.toFixed(2) + "T" : "\u2014", l.rising ? "pos" : "neg", (num(l.ch4_b) ? sgn(l.ch4_b, 0) + " bn in 4 weeks" : "") + " \u00b7 week of " + esc(l.d || "\u2014") + (num(l.year_ago_t) ? " \u00b7 a year ago $" + l.year_ago_t.toFixed(2) + "T" : "") + "<br>tested rule (small edge): <b>" + (l.rising ? "hold the S&P 500" : "hold cash this week") + "</b>") +
+      tile("VIX term structure", num(v.ratio) ? v.ratio.toFixed(2) : "\u2014", v.backwardation ? "neg" : "pos", "VIX " + f2(v.vix) + " / 3-month VIX " + f2(v.vix3m) + " \u00b7 " + (v.backwardation ? "backwardation (short-dated fear)" : "contango (normal)") + "<br>tested rule (cuts risk): <b>" + (v.backwardation ? "cash" : "hold the S&P 500") + "</b>") +
+      tile("Risk appetite", num(a.value) ? sgn(a.value, 2) : "\u2014", a.value >= 0.5 ? "pos" : (a.value <= -0.5 ? "neg" : ""), (a.value >= 0.5 ? "risk-on" : (a.value <= -0.5 ? "risk-off" : "neutral")) + (weak ? " \u00b7 weakest: " + weak : "") + "<br>a risk gauge: dips were more common in its lowest fifth, no timing edge") +
+      tile("CAPE (Shiller)", f2(w.cape), w.cape_pct >= 0.9 ? "warn" : "", (num(w.cape_pct) ? Math.round(w.cape_pct * 100) + "th percentile since " + esc(String(w.since || "1881").slice(0, 4)) : "") + " \u00b7 excess CAPE yield " + f2(w.ecy) + "%<br>10-year real return forecast <b>" + f2(w.f10_real) + "% a year</b> (forecasts ran low since 2011; reference)") +
+      tile("SKEW", f2(k.level), k.pct >= 0.9 ? "warn" : "", (num(k.pct) ? Math.round(k.pct * 100) + "th percentile since 1990" : "") + (num(k.year_ago) ? " \u00b7 a year ago " + f2(k.year_ago) : "") + "<br>priced crash risk; no tested edge (reference)") +
+      tile("Calendar", c.tom ? mdy(c.tom.start).replace(/, \d{4}$/, "") + "\u2013" + mdy(c.tom.end).replace(/, \d{4}$/, "") : "\u2014", "", "next turn of month" + (c.pre_holiday ? " \u00b7 pre-holiday " + mdy(c.pre_holiday.day) : "") + (c.fomc ? " \u00b7 next FOMC " + mdy(c.fomc) : "") + "<br>strong before 2011, faded since; no tested edge (reference)") +
+      "</div>";
+  }
+  var TIM_NAMES = { calendar: "Calendar effects", vts: "VIX term structure", skew: "SKEW (crash risk priced)", rai: "Risk appetite index", val: "CAPE and excess CAPE yield", liq: "Fed net liquidity" };
+  function timingScorecard(doc) {
+    var R = doc.record_timing || {};
+    var c = R.calendar, v = R.vts, k = R.skew, a = R.rai, w = R.val, l = R.liq;
+    if (!c || !v || !k || !a || !w || !l) return "<div class='qt-empty'>the third batch's record is not in this data yet</div>";
+    function rs(o) { return o.rule.cagr + "% a year vs " + o.hold.cagr + "% (Sharpe " + o.rule.sharpe + " vs " + o.hold.sharpe + ", worst " + o.rule.mdd + "% vs " + o.hold.mdd + "%)"; }
+    function row(key, a1, b1, note, p) { return "<tr><td class='nm'>" + esc(TIM_NAMES[key]) + "</td><td>" + verdictTag((R[key] || {}).verdict) + "</td><td>" + (p ? esc(p.train) + ": " : "") + a1 + "</td><td>" + (p ? esc(p.test) + ": " : "") + b1 + "</td><td class='note'>" + note + "</td></tr>"; }
+    return "<div class='qt-scroll'><table class='qt-tbl'><thead><tr><th>Tool</th><th>Verdict</th><th>Rules picked</th><th>Checked</th><th>What it means for you</th></tr></thead><tbody>" +
+      row("liq", rs(l.spx.train), rs(l.spx.test) + ", invested " + l.spx.test.invested + "%", "The week after net liquidity rose 4 weeks, the S&P 500 averaged " + l.spx.test.next_week.rising + "% vs " + l.spx.test.next_week.falling + "% after it fell. A small edge in return per unit of risk, not in total return.", l.periods) +
+      row("vts", rs(v.spx.train), rs(v.spx.test), "Backwardation is rare (" + v.backwardation_pct.test + "% of days after 2015). Stepping out cut a little risk, but recent panics bounced fast (+" + v.next_3m.test.backwardation + "% in 3 months).", v.periods) +
+      row("rai", "half below 0: " + rs(a.spx.train), rs(a.spx.test), "Dips of 5%+ came " + a.next_3m.test.dip5_low + "% of the time in its lowest fifth vs " + a.next_3m.test.dip5_all + "% overall after 2010, yet returns there were higher too. Read it as risk, not as a sell signal.") +
+      row("calendar", "FOMC day " + c.fomc.train.in_bp + " bp vs " + c.fomc.train.out_bp + "; turn of month " + c.tom.train.in_bp + " vs " + c.tom.train.out_bp, "FOMC day " + c.fomc.test.in_bp + " vs " + c.fomc.test.out_bp + "; turn of month " + c.tom.test.in_bp + " vs " + c.tom.test.out_bp + "; Santa " + c.santa.test.in_bp + " vs " + c.santa.test.out_bp, "The best-known calendar effects were real before 2011 and faded once everyone traded them. Pre-holiday days still averaged about twice a normal day, too rare to matter.") +
+      row("skew", "top fifth +" + k.next_3m.train.high + "% in 3 months vs " + k.next_3m.train.low + "% bottom fifth", "top fifth +" + k.next_3m.test.high + "% vs +" + k.next_3m.test.low + "%", "High SKEW did not warn of falls (5% dips " + k.next_3m.test.dip5_high + "% vs " + k.next_3m.test.dip5_all + "% after 2010).") +
+      row("val", "10-year forecast explained " + Math.round(w.r2.ecy["10y"].train * 100) + "% (forecasts made 1996-2010)", Math.round(w.r2.ecy["10y"].test * 100) + "% for forecasts made 2011-2016; actual beat it by " + w.actual_minus_forecast.test + " pts a year", "Expensive markets kept rising for years. Useful as a long-run guide to returns, not for timing.") +
+      "</tbody></table></div>" + (R.left_out ? "<p class='qt-note'><b>Popular but not testable on free data:</b> " + Object.keys(R.left_out).map(function (x) { return esc(R.left_out[x]); }).join("; ") + ".</p>" : "");
+  }
+  function weekly(tm, d) { var out = [], last = ""; for (var i = 0; i < d.length; i++) { var wk = Math.floor(tm[i] / (7 * 864e5)); if (wk !== last || i === d.length - 1) { out.push(i); last = wk; } } return out; }
+  function drawTiming(win, doc0, tim) {
+    function $(id) { return doc0.getElementById(id); }
+    if (!tim || !tim.d) return;
+    var tmAll = tim.d.map(toTime), ix = weekly(tmAll, tim.d);
+    function ser(k, f) { return ix.map(function (i) { var v = (tim[k] || [])[i]; return [tmAll[i], num(v) ? (f ? f(v) : v) : NaN]; }); }
+    var tmm = (tim.m || []).map(toTime);
+    function mser(k) { return (tim[k] || []).map(function (v, i) { return [tmm[i], num(v) ? v : NaN]; }); }
+    var mode = "lvl";
+    function draw() {
+      var y = mode === "yoy";
+      function L(host, name, color, pts, fmt, extra) { lineChart($(host), { zero: y || (extra && extra.zero), monthly: extra && extra.monthly, fmt: fmt, series: [{ name: y ? name + ", change on a year" : name, color: color, pts: y ? yoyChange(pts) : pts }].concat(y ? [] : ((extra && extra.more) || [])) }); }
+      L("qt-t-liq", "net liquidity $T", COL.amber, ser("liq").filter(function (p) { return num(p[1]); }), function (v) { return (y && v >= 0 ? "+" : "") + "$" + v.toFixed(2) + "T"; });
+      var vts = ser("vts").filter(function (p) { return num(p[1]); });
+      L("qt-t-vts", "VIX / VIX3M", COL.cyan, vts, function (v) { return (y && v >= 0 ? "+" : "") + v.toFixed(2); }, { more: [{ name: "1.0", color: "#555", dash: true, pts: vts.map(function (p) { return [p[0], 1]; }) }] });
+      L("qt-t-rai", "risk appetite", COL.up, ser("rai"), function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2); }, { zero: true });
+      L("qt-t-skew", "SKEW", "#ab47bc", ser("skew"), function (v) { return (y && v >= 0 ? "+" : "") + v.toFixed(1); });
+      L("qt-t-cape", "CAPE", COL.amber, mser("cape"), function (v) { return (y && v >= 0 ? "+" : "") + v.toFixed(1); }, { monthly: true });
+      L("qt-t-ecy", "excess CAPE yield %", COL.blue, mser("ecy"), function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2) + "%"; }, { monthly: true, zero: true, more: [
+        { name: "10-year real yield %", color: COL.grey, pts: mser("real10") }, { name: "10-year real return forecast %", color: COL.cyan, pts: mser("f10") }, { name: "actual next 10 years %", color: COL.acc, dash: true, pts: mser("y10") }] });
+    }
+    draw();
+    [].forEach.call(doc0.querySelectorAll("[data-qt-tm]"), function (b) { b.addEventListener("click", function () { mode = b.getAttribute("data-qt-tm"); [].forEach.call(doc0.querySelectorAll("[data-qt-tm]"), function (x) { x.classList.toggle("on", x === b); }); draw(); }); });
+  }
+
   function mount(win) {
     var doc0 = win.document;
     function $(id) { return doc0.getElementById(id); }
@@ -311,6 +372,9 @@
           lineChart($("qt-carry-chart"), { log: true, monthly: true, fmt: function (v) { return v.toFixed(2) + "x"; }, series: [{ name: "carry basket", color: COL.cyan, pts: cumulative(cbs, 1).map(function (x) { return [toTime(x[0]), x[1]]; }) }] });
           set("qt-carry-years", "<div class='qt-sub'>Carry basket, each year</div>" + yearBars(yearly(cbs, 1)));
         }
+        set("qt-tim-today", timingToday(doc));
+        set("qt-tim-score", timingScorecard(doc));
+        fetch("/data/quant-tools/timing.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (tim) { drawTiming(win, doc0, tim); doc0.documentElement.setAttribute("data-qt-timing", tim ? "1" : "none"); }).catch(function () { doc0.documentElement.setAttribute("data-qt-timing", "err"); });
         set("qt-more-today", moreToday(doc));
         set("qt-more-score", moreScorecard(doc));
         function drawRisk() {
@@ -363,7 +427,7 @@
       .catch(function (e) { set("qt-status", "Could not load the quant tools data (" + esc(e && e.message || e) + ")."); doc0.documentElement.setAttribute("data-qt-ready", "err"); });
   }
 
-  var api = { version: VERSION, mount: mount, moreToday: moreToday, moreScorecard: moreScorecard, riskBoardHtml: riskBoardHtml, yearly: yearly, cumulative: cumulative, sortBoard: sortBoard, yoyChange: yoyChange, scorecard: scorecard, boardHtml: boardHtml, today: today, regimeHtml: regimeHtml, carryHtml: carryHtml, momHtml: momHtml };
+  var api = { version: VERSION, mount: mount, timingToday: timingToday, timingScorecard: timingScorecard, moreToday: moreToday, moreScorecard: moreScorecard, riskBoardHtml: riskBoardHtml, yearly: yearly, cumulative: cumulative, sortBoard: sortBoard, yoyChange: yoyChange, scorecard: scorecard, boardHtml: boardHtml, today: today, regimeHtml: regimeHtml, carryHtml: carryHtml, momHtml: momHtml };
   if (typeof window !== "undefined") window.JHQuantTools = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

@@ -63,7 +63,7 @@ test('carry and momentum sections name the basket legs and positions', () => {
 test('the page loads the module, names the engine and keeps its own order', () => {
   const html = fs.readFileSync(path.join(ROOT, 'quant-tools.html'), 'utf8');
   assert.ok(html.includes('<meta name="jh-primary-engine" content="justhodl-quant-tools">'));
-  assert.ok(html.includes('<script src="/jh-quant-tools.js?v=20261219"></script>'));
+  assert.ok(html.includes('<script src="/jh-quant-tools.js?v=20261219c"></script>'));
   assert.ok(html.includes('data-jh-own-order'));
   for (const id of ['qt-today', 'qt-score', 'qt-board', 'qt-regime', 'qt-mom', 'qt-carry', 'qt-spx-vol', 'qt-spx-size', 'qt-spx-cvar', 'qt-spx-hurst']) assert.ok(html.includes('id="' + id + '"'), id);
 });
@@ -97,7 +97,30 @@ test('second batch: risk board pins the S&P 500 and puts the best Martin ratio n
 
 test('second batch: the page carries the three new sections, numbered after the first seven', () => {
   const html = fs.readFileSync(path.join(ROOT, 'quant-tools.html'), 'utf8');
-  for (const [id, n] of [['s-more', 8], ['s-gauges', 9], ['s-rboard', 10], ['s-method', 11]]) assert.ok(html.includes('<section id="' + id + '" data-jh-sec="' + n + '">'), id);
+  for (const [id, n] of [['s-more', 8], ['s-gauges', 9], ['s-rboard', 10], ['s-method', 13]]) assert.ok(html.includes('<section id="' + id + '" data-jh-sec="' + n + '">'), id);
   assert.ok(html.includes('data-qt-gm="yoy"') && html.includes('id="qt-g-vrp"') && html.includes('id="qt-rboard"'));
   assert.ok(hist.market && hist.market.d.length === hist.market.vix.length);
+});
+
+// Third batch (Khalid, 2026-12-19 12:57 UTC: "Add more proven hedge funds and institutional investors tools that my system dont
+// have. Start with the most popular ones"): six timing tools, today tiles, scorecard, six gauges since 1996.
+test('third batch: today tiles, scorecard with every verdict, and the two new sections before the method', () => {
+  const { execFileSync } = require('child_process');
+  const rec = JSON.parse(execFileSync('python3', ['-c', 'import sys,json; sys.path.insert(0,"aws/lambdas/justhodl-quant-tools/source"); import qt_records as R; print(json.dumps(R.RECORD_TIMING))'], { cwd: ROOT }).toString());
+  const tim = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/quant-timing/timing.json'), 'utf8'));
+  const d3 = Object.assign({}, doc, { timing_now: tim.now, record_timing: rec });
+  const h = P.timingToday(d3);
+  for (const s of ['Fed net liquidity', '$5.89T', 'VIX term structure', '0.93', 'Risk appetite', 'CAPE (Shiller)', '38.33', 'SKEW', 'Calendar', 'Dec 31']) assert.ok(h.includes(s), s);
+  assert.ok(!/NaN|undefined/.test(h));
+  const sc = P.timingScorecard(d3);
+  assert.equal((sc.match(/TESTED EDGE/g) || []).length, 1);
+  assert.equal((sc.match(/CUTS RISK/g) || []).length, 1);
+  assert.equal((sc.match(/NO EDGE/g) || []).length, 4);
+  assert.ok(sc.includes('2013-2026') && sc.includes('2016-2026') && sc.includes('put/call'));
+  assert.ok(!/NaN|undefined/.test(sc));
+  assert.match(P.timingToday({}), /not in this data yet/);
+  const html = fs.readFileSync(path.join(ROOT, 'quant-tools.html'), 'utf8');
+  for (const [id, n] of [['s-timing', 11], ['s-timing-hist', 12]]) assert.ok(html.includes('<section id="' + id + '" data-jh-sec="' + n + '">'), id);
+  for (const id of ['qt-tim-today', 'qt-tim-score', 'qt-t-liq', 'qt-t-vts', 'qt-t-rai', 'qt-t-skew', 'qt-t-cape', 'qt-t-ecy']) assert.ok(html.includes('id="' + id + '"'), id);
+  assert.ok(html.includes('data-qt-tm="yoy"'));
 });

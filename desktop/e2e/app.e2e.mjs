@@ -371,7 +371,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks']), icons);
+    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -405,6 +405,18 @@ try {
     await sleep(2000);
     await windowShot('01l3-pick-models');
     await chartJs("(function(){window.jhToggleIndicator('xpick',false);return 1})()");
+    // timing tools (Khalid, 2026-12-19 12:57 UTC: "Add more proven hedge funds and institutional investors tools that my system dont have")
+    await sleep(1200);
+    for (const q of ['ind:xliq', 'ind:xvts']) {
+      await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='" + q + "']\");if(b)b.click();return 1})()");
+      await sleep(2000);
+    }
+    const q3 = await until(() => chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xliq'] .osc-v\"),b=document.querySelector(\".osc[data-oid='xvts'] .osc-v\");if(!a||!b||!/^(Fed net liquidity|Net liq) /.test(a.textContent)||!/^(VIX term structure|VIX curve) /.test(b.textContent))return '';return JSON.stringify({liq:a.textContent,vts:b.textContent,rec:/2013-2026/.test(a.title||'')&&/Verdict:/.test(b.title||'')})})()"), 90000, 1500);
+    const q3v = q3 ? JSON.parse(q3) : await chartJs("(function(){return JSON.stringify({panes:[].map.call(document.querySelectorAll('.osc[data-oid]'),function(x){var v=x.querySelector('.osc-v');return x.getAttribute('data-oid')+': '+(v?v.textContent.slice(0,80):'')}),st:window.JHQuant&&window.JHQuant.state()})})()").then((x) => { try { return { failed: JSON.parse(x) }; } catch (e) { return { failed: x }; } });
+    check('Fed net liquidity and VIX term structure panes draw from the new Quant icons with their tested records in the app', !!q3v && q3v.rec === true, q3v);
+    await sleep(2000);
+    await windowShot('01l4-timing-tools');
+    await chartJs("(function(){['xliq','xvts'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----

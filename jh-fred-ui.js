@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.2";
+  window.__jhFredUi = "1.5.3";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -103,7 +103,15 @@
        etfs and different asset classes"): the stock's ranks on the justhodl-pick-models blends; every model's record on /pick-models.html */
     ["ind", "xpick", "Picks", "Picking models: where this S&P 500 stock ranks each month since 1996 on the value + momentum + quality blend (green) and the defensive blend (blue), 100 = best.\n" +
       "Tested since 1996 on S&P 500 members (top fifth held a month): the value + momentum + quality blend beat all members in 1996-2010 and again in 2011-2026 (about +1.6 points a year: 13.5% vs 11.9%); the defensive blend (value, momentum, quality, low beta) cut the worst fall from 2011 to about -20% vs -27% at the same return.\n" +
-      "Verdict: value + momentum + quality = tested edge; defensive = cuts risk. All 17 models, with ETFs, countries, commodities and bonds, on /pick-models.html."]];
+      "Verdict: value + momentum + quality = tested edge; defensive = cuts risk. All 17 models, with ETFs, countries, commodities and bonds, on /pick-models.html."],
+    /* third batch (2026-12-19 12:57 UTC, Khalid: "Add more proven hedge funds and institutional investors tools that my system dont
+       have. Start with the most popular ones"): six timing tools; records = qt_records.RECORD_TIMING, numbers on each pane's hover */
+    ["ind", "xcal", "Cal", "Calendar effects: this chart's moves on turn-of-month days (last trading day + first 3) and FOMC announcement days against other days, with the next dates.\nTested on the S&P 500 since 1996: FOMC days averaged +36.5 bp vs +2.4 bp in 1996-2010 but +11.4 vs +5.5 in 2011-2026; turn of month +9.8 vs +2.0, then +6.2 vs +5.5; the Santa window and November-April faded too.\nVerdict: no tested edge since 2011; shown for reference."],
+    ["ind", "xvts", "VIXc", "VIX term structure: the VIX over the 3-month VIX; above 1 (backwardation) = short-dated fear is high.\nTested since 2008 (the 3-month VIX starts in Dec 2007): cash while at or above 1 made 11.9% a year vs 14.2% holding in 2016-2026 with Sharpe 0.72 vs 0.7 and a worst drop of -29.0% vs -33.7%; recent panics bounced fast (+9.23% in 3 months after backwardation).\nVerdict: cuts risk a little; it does not add return."],
+    ["ind", "xskew", "SKEW", "SKEW: Cboe's index of priced crash risk in S&P 500 options, with its percentile since 1990.\nTested since 1996: the top fifth was followed by 2.96% in 3 months vs 1.01% for the bottom fifth in 1996-2010 but 1.7% vs 4.94% in 2011-2026, and dips of 5%+ were no more common after high readings.\nVerdict: no tested edge; shown for reference."],
+    ["ind", "xrai", "RiskOn", "Risk appetite: seven-part risk-on / risk-off index (stocks vs Treasuries, small vs large, copper vs gold, Aussie dollar vs yen, cyclicals vs defensives, credit, VIX).\nTested since 1996: dips of 5%+ came 23.2% of the time in its lowest fifth vs 14.7% overall after 2010 (34.0% vs 22.5% before), but returns there were higher too; cutting stocks below 0 lost return in 1996-2010.\nVerdict: a risk gauge, no timing edge."],
+    ["ind", "xval", "CAPE", "CAPE valuation: Shiller's cyclically adjusted P/E, the excess CAPE yield and the 10-year real return it forecasts.\nTested since 1996: the 10-year forecast explained 52% of what followed for forecasts made in 1996-2010 but did worse than the plain average for 2011-2016 (actual beat it by 4.7 pts a year).\nVerdict: no timing edge; a long-run reference."],
+    ["ind", "xliq", "Liq", "Fed net liquidity: Fed balance sheet minus the Treasury's account minus reverse repos, with its 4-week change.\nTested since 2003: holding the S&P 500 only the week after a 4-week rise scored Sharpe 0.4 vs 0.37 in 2003-2012 and 0.85 vs 0.79 in 2013-2026 (12.4% vs 14.0% a year, invested 56% of weeks).\nVerdict: a small tested edge in return per unit of risk."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }

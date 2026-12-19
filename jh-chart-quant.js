@@ -1,4 +1,4 @@
-/* jh-chart-quant.js 1.2.0 (2026-12-19; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility; 1.2.0 adds xpick, the hedge fund picking models' ranks of an S&P 500 stock) jh-reskin-skip (state colours are meaning, not theme)
+/* jh-chart-quant.js 1.3.0 (2026-12-19; 1.3.0 adds the third batch: calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility; 1.2.0 adds xpick, the hedge fund picking models' ranks of an S&P 500 stock) jh-reskin-skip (state colours are meaning, not theme)
    "Quant": eight tools hedge funds and institutions use every day, each tested on history since 1996.
    Khalid, 2026-12-19: "Any other mathematical tools worth adding to my system? Focus on the widely used by hedge funds and
    institutional invetsors first" ... "Test and add all 8".
@@ -19,7 +19,7 @@
    on 1996-2010 and checked on 2011-2026; every hover says plainly what worked and what did not. */
 (function(){
   "use strict";
-  var VERSION="1.2.0";
+  var VERSION="1.3.0";
   var RECORD={"garch":{"verdict":"edge","what":"next 21 trading days' volatility","markets":{"train":67,"test":82},"qlike":{"train":{"garch":0.243,"ewma":0.253,"last_month":0.314,"last_3m":0.252,"last_year":0.33},"test":{"garch":0.304,"ewma":0.38,"last_month":0.461,"last_3m":0.396,"last_year":0.393}},"beats":{"train":{"last_month":97,"ewma":67},"test":{"last_month":100,"ewma":99}},"miss_pts":{"test":{"garch":3.5,"ewma":3.6,"last_month":3.9}},"miss_pct":{"test":{"garch":35,"ewma":31,"last_month":33}}},"cvar":{"verdict":"edge","what":"1-day 95% value at risk and expected shortfall (CVaR)","days":{"train":166645,"test":309493},"fhs":{"train":{"breach":4.98,"es":1.0},"test":{"breach":5.07,"es":1.01}},"hist":{"train":{"breach":5.47,"es":1.05},"test":{"breach":5.25,"es":1.04}},"normal":{"train":{"breach":4.42,"es":1.12},"test":{"breach":4.35,"es":1.17}}},"voltarget":{"verdict":"risk","what":"size = the market's own normal volatility / GARCH forecast (capped at 2x), against holding the same average amount","markets":{"train":67,"test":82},"sharpe_better_pct":{"train":70,"test":48},"drawdown_better_pct":{"train":85,"test":74},"median":{"train":{"sharpe":[0.39,0.47],"mdd":[-68.9,-59.6],"cvar":[4.95,3.88]},"test":{"sharpe":[0.5,0.49],"mdd":[-55.5,-52.2],"cvar":[4.04,3.6]}},"spx":{"train":{"hold":{"cagr":3.9,"vol":22.5,"sharpe":0.28,"mdd":-59.1},"vt":{"cagr":3.9,"vol":17.3,"sharpe":0.31,"mdd":-50.9}},"test":{"hold":{"cagr":11.1,"vol":16.9,"sharpe":0.71,"mdd":-33.5},"vt":{"cagr":8.8,"vol":12.9,"sharpe":0.72,"mdd":-17.4}}}},"momentum":{"verdict":"risk","what":"12-1 month momentum (price change from 12 months ago to 1 month ago), month end","next_month":{"train":{"up":1.4,"down":0.74},"test":{"up":1.06,"down":1.11}},"spx_next_month":{"train":{"up":1.02,"down":-0.77,"down_n":52},"test":{"up":0.87,"down":1.54,"down_n":27}},"long_flat":{"train":{"sharpe":[0.45,0.44],"mdd":[-47.3,-67.8]},"test":{"sharpe":[0.37,0.5],"mdd":[-38.2,-46.8]}},"portfolio":{"markets":32,"train":{"long_short":1.11,"long_flat":1.17,"hold":0.81,"mdd":[-9.2,-6.2,-13.8]},"test":{"long_short":0.2,"long_flat":0.24,"hold":0.18,"mdd":[-10.3,-9.1,-13.1]}}},"regime":{"verdict":"risk","what":"3-state hidden Markov model on S&P 500 daily moves (calm, stressed, crisis), fitted on 1990-2010","states":{"calm":{"ret":18.2,"vol":9.3},"stressed":{"ret":2.2,"vol":18.2},"crisis":{"ret":-43.6,"vol":44.2}},"rule":{"calm":1.0,"stressed":0.5,"crisis":0.25},"spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":3.5,"sharpe":0.38,"mdd":-35.8}},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":7.1,"sharpe":0.74,"mdd":-13.7}}},"dip5":{"train":{"calm":7,"stressed":20,"crisis":53},"test":{"calm":10,"stressed":21,"crisis":45}}},"hurst":{"verdict":"none","what":"Hurst exponent on the last 252 days (variance scaling): above 0.5 trending, below mean-reverting","median_h":{"train":0.45,"test":0.47},"trend_payoff":{"train":{"above_055":0.12,"all":0.05},"test":{"above_055":0.01,"all":0.04}},"revert_payoff":{"train":{"below_045":0.01,"all":0.014},"test":{"below_045":0.017,"all":0.009}}},"carry":{"verdict":"edge","what":"currency carry: long the 4 currencies paying the most interest over the dollar, short the 4 paying the least, monthly (9 major + 5 emerging)","basket":{"train":{"sharpe":0.77,"cagr":7.5,"mdd":-17.4},"test":{"sharpe":0.5,"cagr":3.7,"mdd":-17.5}},"g10_only":{"train":0.62,"test":0.35},"single":{"train":{"pos":0.49,"neg":-0.14},"test":{"pos":-0.02,"neg":-0.16}},"bond_curve":{"train":{"rule":0.32,"hold":0.35},"test":{"rule":0.07,"hold":0.04,"mdd":[-23.8,-32.6]}},"no_data":"commodity carry needs futures curves; no free history, so it is left out"},"kalman":{"verdict":"risk","what":"local linear trend Kalman filter on log prices; trend up when the filtered slope is above 0","spx":{"train":{"kalman":{"sharpe":0.39,"mdd":-35.5,"switches":4.3},"sma200":{"sharpe":0.49,"mdd":-28.3,"switches":8.5},"hold":{"sharpe":0.33,"mdd":-56.8}},"test":{"kalman":{"sharpe":0.73,"mdd":-22.4,"switches":4.2},"sma200":{"sharpe":0.65,"mdd":-19.7,"switches":8.4},"hold":{"sharpe":0.71,"mdd":-33.9}}},"markets":{"train":{"kalman":0.29,"sma200":0.31,"hold":0.42},"test":{"kalman":0.37,"sma200":0.37,"hold":0.5}},"lag_days":{"kalman":26,"sma200":34,"cross50_200":74},"q_ratio":0.003}};
   var IDS=["xmom","xvt","xgarch","xreg","xhurst","xcarry","xcvar"];
   var URLS={reg:"/data/quant-tools/regime.json", carry:"/data/quant-tools/carry.json"};
@@ -644,6 +644,166 @@
   var tipPrev=tip;
   tip=function(id){ return id==="xpick"?pickTip():tipPrev(id); };
 
+  /* ============================================================= 1.3.0: third batch (2026-12-19)
+     Khalid, 2026-12-19 12:57 UTC: "Add more proven hedge funds and institutional investors tools that my system dont have. Start
+     with the most popular ones". Six timing tools; RECORD_TIMING is the engine's qt_records.RECORD_TIMING word for word, maths in
+     the engine's qt_timing.py, market-wide readings from /data/quant-tools/timing.json (daily since 1996).
+       xcal    Calendar effects        this chart's own turn-of-month, pre-holiday and FOMC-day moves (rolling 3 years), next dates
+       xvts    VIX term structure      VIX over the 3-month VIX; above 1 = backwardation
+       xskew   SKEW                    Cboe SKEW index and its percentile since 1990
+       xrai    Risk appetite           seven-part risk-on / risk-off index (3-year z-scores)
+       xval    CAPE valuation          Shiller CAPE, excess CAPE yield and the 10-year real return forecast (monthly)
+       xliq    Fed net liquidity       Fed balance sheet minus Treasury account minus reverse repos, and its 4-week change */
+  var RECORD_TIMING={"calendar":{"verdict":"none","what":"turn of the month (last trading day + first 3), pre-holiday days, scheduled FOMC announcement days and the day before, Halloween (November-April vs May-October) and the Santa Claus rally window, on the S&P 500 (SPY, dividends in)","tom":{"train":{"in_bp":9.8,"out_bp":2.0,"t":1.45,"days":720},"test":{"in_bp":6.2,"out_bp":5.5,"t":0.17,"days":767}},"pre":{"train":{"in_bp":11.7,"out_bp":3.2,"t":0.83,"days":132},"test":{"in_bp":11.0,"out_bp":5.4,"t":0.84,"days":149}},"fomc":{"train":{"in_bp":36.5,"out_bp":2.4,"t":3.06,"days":120},"test":{"in_bp":11.4,"out_bp":5.5,"t":0.58,"days":127}},"feve":{"train":{"in_bp":25.0,"out_bp":2.8,"t":1.53,"days":120},"test":{"in_bp":4.7,"out_bp":5.7,"t":-0.11,"days":127}},"hall":{"train":{"in_bp":5.7,"out_bp":1.2,"t":1.04,"days":1857},"test":{"in_bp":6.4,"out_bp":5.0,"t":0.41,"days":1966}},"santa":{"train":{"in_bp":19.5,"out_bp":3.0,"t":1.48,"days":105},"test":{"in_bp":5.4,"out_bp":5.7,"t":-0.03,"days":107}},"combined":{"train":{"hold":{"cagr":6.7,"sharpe":0.26,"mdd":-55.2},"rule":{"cagr":10.4,"sharpe":0.73,"mdd":-21.8},"invested":24},"test":{"hold":{"cagr":13.6,"sharpe":0.74,"mdd":-33.7},"rule":{"cagr":5.8,"sharpe":0.54,"mdd":-13.1},"invested":24}}},"vts":{"verdict":"risk","what":"VIX over the 3-month VIX (VXV); above 1 = backwardation (short-dated fear above 3-month fear)","threshold":1.0,"periods":{"train":"2008-2015","test":"2016-2026"},"spx":{"train":{"hold":{"cagr":6.5,"sharpe":0.38,"mdd":-52.3},"rule":{"cagr":7.6,"sharpe":0.56,"mdd":-31.4},"invested":86},"test":{"hold":{"cagr":14.2,"sharpe":0.7,"mdd":-33.7},"rule":{"cagr":11.9,"sharpe":0.72,"mdd":-29.0},"invested":92}},"next_3m":{"train":{"backwardation":0.88,"contango":2.3,"backwardation_days":277},"test":{"backwardation":9.23,"contango":3.4,"backwardation_days":201}},"backwardation_pct":{"train":13.7,"test":7.7}},"skew":{"verdict":"none","what":"Cboe SKEW index: how much S&P 500 options price a fall of 2 or more standard deviations, as a percentile of its own history since 1990","next_3m":{"train":{"low":1.01,"high":2.96,"all":2.03,"dip5_high":17.8,"dip5_low":26.1,"dip5_all":22.4},"test":{"low":4.94,"high":1.7,"all":3.48,"dip5_high":11.9,"dip5_low":19.5,"dip5_all":14.7}},"spx":{"train":{"hold":{"cagr":6.7,"sharpe":0.27,"mdd":-55.2},"rule":{"cagr":8.2,"sharpe":0.34,"mdd":-46.0},"invested":85},"test":{"hold":{"cagr":13.6,"sharpe":0.74,"mdd":-33.7},"rule":{"cagr":11.5,"sharpe":0.79,"mdd":-20.7},"invested":63}}},"rai":{"verdict":"none","what":"risk appetite index: average of seven 3-year z-scores of 63-day moves (stocks vs Treasuries, small vs large caps, copper vs gold, Australian dollar vs yen, cyclicals vs defensives, falling Baa spread, low VIX)","next_3m":{"train":{"low":2.86,"high":2.41,"all":2.02,"dip5_high":19.2,"dip5_low":34.0,"dip5_all":22.5},"test":{"low":5.9,"high":3.45,"all":3.48,"dip5_high":4.6,"dip5_low":23.2,"dip5_all":14.7}},"spx":{"train":{"hold":{"cagr":6.7,"sharpe":0.26,"mdd":-55.2},"rule":{"cagr":4.3,"sharpe":0.15,"mdd":-41.2},"invested":76},"test":{"hold":{"cagr":13.6,"sharpe":0.74,"mdd":-33.7},"rule":{"cagr":10.2,"sharpe":0.75,"mdd":-26.9},"invested":78}},"risk_on_only":{"train":{"hold":{"cagr":6.7,"sharpe":0.26,"mdd":-55.2},"rule":{"cagr":1.2,"sharpe":-0.1,"mdd":-38.1},"invested":51},"test":{"hold":{"cagr":13.6,"sharpe":0.74,"mdd":-33.7},"rule":{"cagr":6.3,"sharpe":0.54,"mdd":-33.3},"invested":56}}},"val":{"verdict":"none","what":"Shiller CAPE and the excess CAPE yield (1/CAPE minus the 10-year real yield), and the 10-year real return an expanding regression on the excess CAPE yield forecast at each month end","r2":{"ecy":{"10y":{"train":0.52,"test":-0.2,"test_months":72},"1y":{"train":0.04,"test":-0.06}},"cape":{"10y":{"train":0.32,"test":-2.32},"1y":{"train":-0.05,"test":-0.55}}},"miss_pts":{"train":2.8,"test":4.7},"actual_minus_forecast":{"train":-0.1,"test":4.7},"samples":[["1996-01",4.1,6.6],["1998-01",3.5,2.5],["2000-01",2.1,-3.0],["2002-01",3.9,0.8],["2004-01",4.7,4.5],["2006-01",4.8,4.4],["2008-01",5.6,7.8],["2010-01",5.8,11.6],["2012-01",6.7,13.1],["2014-01",5.6,9.2],["2016-01",5.8,12.0]]},"liq":{"verdict":"edge","what":"Fed net liquidity: Fed balance sheet minus the Treasury General Account minus overnight reverse repos, and its 4-week change (hold the S&P 500 the week after it rose)","weeks":4,"periods":{"train":"2003-2012","test":"2013-2026"},"spx":{"train":{"hold":{"cagr":7.0,"sharpe":0.37,"mdd":-54.6},"rule":{"cagr":6.9,"sharpe":0.4,"mdd":-43.9},"invested":62,"next_week":{"rising":0.22,"falling":0.07,"t":0.7}},"test":{"hold":{"cagr":14.0,"sharpe":0.79,"mdd":-31.8},"rule":{"cagr":12.4,"sharpe":0.85,"mdd":-31.8},"invested":56,"next_week":{"rising":0.4,"falling":0.13,"t":1.65}}},"other_windows":{"13":{"train_sharpe":0.26,"test_sharpe":0.81},"26":{"train_sharpe":0.32,"test_sharpe":0.9}}},"left_out":{"put_call":"equity put/call ratio: Cboe's free files and FRED's copies stopped (the system's sentiment composite notes the same), so no history to test","revisions":"analyst estimate revisions and earnings surprise breadth: no free point-in-time history before 2014 (the picking models already use earnings drift)","short_interest":"short interest: no free history to test","commodity_curve":"commodity roll yield: needs futures curves, which have no free history"}};
+  var IDS_TIMING=["xcal","xvts","xskew","xrai","xval","xliq"];
+  URLS.tim="/data/quant-tools/timing.json"; D.tim={doc:null,state:"idle",at:0,err:""}; REDRAW.tim=IDS_TIMING.slice();
+
+  function bp(x){ return num(x)?(x>=0?"+":"\u2212")+Math.abs(x*1e4).toFixed(1)+" bp":"\u2014"; }
+  function md(s){ if(!s) return "\u2014"; var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return M[+s.slice(5,7)-1]+" "+(+s.slice(8,10))+(s.slice(0,4)!==String(new Date().getUTCFullYear())?", "+s.slice(0,4):""); }
+  function tipTiming(id){
+    var R=RECORD_TIMING, t="";
+    function rs(o){ return o.rule.cagr+"% a year vs "+o.hold.cagr+"% holding (Sharpe "+o.rule.sharpe+" vs "+o.hold.sharpe+", worst drop "+o.rule.mdd+"% vs "+o.hold.mdd+"%)"; }
+    if(id==="xcal"){ var c=R.calendar;
+      t="Calendar effects: bars = this chart's average move on turn-of-month days (last trading day + first 3) minus other days, over the last 3 years; amber line = the same for scheduled FOMC announcement days. Readout: the next windows.\n"+
+        "S&P 500 (SPY), 1996-2010 vs 2011-2026, average day: turn of month "+c.tom.train.in_bp+" vs "+c.tom.train.out_bp+" bp, then "+c.tom.test.in_bp+" vs "+c.tom.test.out_bp+"; FOMC day "+c.fomc.train.in_bp+" vs "+c.fomc.train.out_bp+" bp (t "+c.fomc.train.t+"), then "+c.fomc.test.in_bp+" vs "+c.fomc.test.out_bp+" (t "+c.fomc.test.t+"); day before FOMC "+c.feve.train.in_bp+" then "+c.feve.test.in_bp+"; pre-holiday "+c.pre.train.in_bp+" then "+c.pre.test.in_bp+" bp (t "+c.pre.test.t+"); Santa window "+c.santa.train.in_bp+" then "+c.santa.test.in_bp+"; November-April "+c.hall.train.in_bp+" vs May-October "+c.hall.train.out_bp+", then "+c.hall.test.in_bp+" vs "+c.hall.test.out_bp+".\n"+
+        "Invested only on those days (24% of the time): "+c.combined.train.rule.cagr+"% a year vs "+c.combined.train.hold.cagr+"% in 1996-2010, "+c.combined.test.rule.cagr+"% vs "+c.combined.test.hold.cagr+"% in 2011-2026. The famous effects were strong before 2011 and faded once widely known.\n"+verdictWord(c.verdict); }
+    else if(id==="xvts"){ var v=R.vts;
+      t="VIX term structure: the VIX (30-day implied volatility) over the 3-month VIX. Normally below 1 (contango); above 1 (backwardation) means fear of the next month is higher than of the next three, as in a selloff. The 3-month VIX starts in December 2007, so rules were set on 2008-2015 and checked on 2016-2026.\n"+
+        "Cash while it is at or above "+v.threshold+" (it was "+v.backwardation_pct.test+"% of days after 2015): "+rs(v.spx.train)+" in 2008-2015; "+rs(v.spx.test)+" in 2016-2026.\n"+
+        "S&P 500 over the next 3 months after backwardation: "+v.next_3m.train.backwardation+"% (vs "+v.next_3m.train.contango+"% in contango) in 2008-2015, but "+v.next_3m.test.backwardation+"% (vs "+v.next_3m.test.contango+"%) in 2016-2026: recent panics bounced fast.\n"+verdictWord(v.verdict); }
+    else if(id==="xskew"){ var k=R.skew;
+      t="SKEW: Cboe's index of how much S&P 500 options charge for a fall of 2 or more standard deviations (100 = no extra tail risk priced, 150 = a lot). Line = level; readout = percentile in its history since 1990.\n"+
+        "S&P 500 over the next 3 months, top fifth of the percentile vs bottom fifth: "+k.next_3m.train.high+"% vs "+k.next_3m.train.low+"% in 1996-2010 but "+k.next_3m.test.high+"% vs "+k.next_3m.test.low+"% in 2011-2026 (the sign flipped). Dips of 5%+ within a month after the top fifth: "+k.next_3m.train.dip5_high+"% and "+k.next_3m.test.dip5_high+"% vs "+k.next_3m.train.dip5_all+"% and "+k.next_3m.test.dip5_all+"% on any day: high SKEW did not warn of falls.\n"+
+        "Half the S&P 500 in the top fifth: "+rs(k.spx.test)+" after 2010, mostly from being out "+(100-k.spx.test.invested)+"% of the time as SKEW drifted up.\n"+verdictWord(k.verdict); }
+    else if(id==="xrai"){ var a=R.rai;
+      t="Risk appetite: the average of seven 3-year z-scores of the last 3 months' moves: stocks vs Treasuries, small vs large caps, copper vs gold, Australian dollar vs yen, cyclicals vs defensives, the Baa credit spread falling, and a low VIX. Above 0 = risk-on, below = risk-off. Same reading on every symbol.\n"+
+        "Dips of 5%+ within a month came "+a.next_3m.train.dip5_low+"% of the time in its lowest fifth vs "+a.next_3m.train.dip5_all+"% overall (1996-2010) and "+a.next_3m.test.dip5_low+"% vs "+a.next_3m.test.dip5_all+"% (2011-2026), but the next 3 months also averaged more there ("+a.next_3m.train.low+"% and "+a.next_3m.test.low+"% vs "+a.next_3m.train.all+"% and "+a.next_3m.test.all+"%): risk-off spells were bumpy, then bounced.\n"+
+        "Half the S&P 500 while below 0: "+rs(a.spx.train)+" in 1996-2010 (worse), "+rs(a.spx.test)+" in 2011-2026.\n"+verdictWord(a.verdict); }
+    else if(id==="xval"){ var w=R.val;
+      t="CAPE valuation: Shiller's cyclically adjusted P/E (price over 10 years of inflation-adjusted earnings, S&P 500, monthly since 1881). Readout: excess CAPE yield (1/CAPE minus the 10-year real yield) and the 10-year real return it forecasts.\n"+
+        "Forecasts made at each month end from outcomes known then: the excess CAPE yield explained "+Math.round(w.r2.ecy["10y"].train*100)+"% of the next 10 years' real return (forecasts made 1996-2010) but "+Math.round(w.r2.ecy["10y"].test*100)+"% for those made 2011-2016 (worse than the plain average): actual returns beat the forecast by "+w.actual_minus_forecast.test+" pts a year. CAPE alone did worse ("+Math.round(w.r2.cape["10y"].train*100)+"% then "+Math.round(w.r2.cape["10y"].test*100)+"%). Over 1 year it explained nothing ("+Math.round(w.r2.ecy["1y"].test*100)+"%).\n"+verdictWord(w.verdict)+" Useful as a long-run reference, not for timing."; }
+    else if(id==="xliq"){ var l=R.liq;
+      t="Fed net liquidity: the Fed's balance sheet minus the Treasury's account at the Fed minus overnight reverse repos ($ trillions, weekly), the measure macro funds watch since 2020; bars = its change over 4 weeks. The Fed's weekly data starts in December 2002, so rules were set on 2003-2012 and checked on 2013-2026.\n"+
+        "Holding the S&P 500 only the week after a 4-week rise: "+rs(l.spx.train)+" in 2003-2012; "+rs(l.spx.test)+" in 2013-2026, invested "+l.spx.test.invested+"% of weeks. Next week averaged "+l.spx.test.next_week.rising+"% after a rise vs "+l.spx.test.next_week.falling+"% after a fall (t "+l.spx.test.next_week.t+"; "+l.spx.train.next_week.rising+"% vs "+l.spx.train.next_week.falling+"% before 2013).\n"+
+        "A small edge: better return per unit of risk in both periods, less total return, and with 13 or 26 weeks instead of 4 it failed before 2013.\n"+verdictWord(l.verdict); }
+    return t;
+  }
+  var tipMid=tip;
+  tip=function(id){ return IDS_TIMING.indexOf(id)>=0?tipTiming(id):tipMid(id); };
+
+  function timRows(ctx, d){
+    var S=D.tim;
+    if(S.state!=="ok"){ load("tim"); readout(ctx, S.state==="err"?"could not load ("+S.err+")":"loading\u2026", S.state==="err"?"could not load":"loading\u2026"); return null; }
+    var doc=S.doc, keys=dayKeys(d), out=[], i;
+    for(i=0;i<d.length;i++){ var j=lastAtOrBefore(doc.d, keys[i]); if(j<0) continue; out.push({i:i, j:j}); }
+    if(!out.length){ readout(ctx,"no reading for these dates (history starts "+doc.d[0]+")","no data here"); return null; }
+    return {doc:doc, idx:out, keys:keys};
+  }
+  function seriesOf(M, d, key, color){ var pts=[]; M.idx.forEach(function(x){ var v=M.doc[key][x.j]; if(num(v)) pts.push(color?{time:d[x.i].time, value:v, color:color(v)}:{time:d[x.i].time, value:v}); }); return pts; }
+  function asOf(doc){ return " \u00b7 data to "+(doc.as_of||(doc.d&&doc.d[doc.d.length-1])||"?"); }
+
+  function drawVts(ctx, d){
+    var M=timRows(ctx, d); if(!M) return null;
+    var pts=seriesOf(M, d, "vts");
+    if(!pts.length){ readout(ctx,"no 3-month VIX for these dates (it starts in December 2007)","starts Dec 2007"); return null; }
+    guide(ctx.c, ctx, pts, 1, "1.0");
+    var bars=pts.map(function(p){ return {time:p.time, value:p.value, color:p.value>=1?"rgba(239,83,80,.55)":"rgba(38,166,154,.22)"}; });
+    var hs=ctx.c.addHistogramSeries({color:"rgba(38,166,154,.22)",priceLineVisible:false,lastValueVisible:false,title:"",base:1}); hs.setData(bars); ctx.out.push(hs);
+    var ls=ctx.c.addLineSeries({color:COL.cyan,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"VIX / VIX3M"}); ls.setData(pts); ctx.out.push(ls);
+    var nw=(M.doc.now||{}).vts||{}, L=num(nw.ratio)?nw.ratio:pts[pts.length-1].value, back=L>=RECORD_TIMING.vts.threshold;
+    readout(ctx, "VIX term structure "+L.toFixed(2)+" (VIX "+f2(nw.vix)+" / 3-month "+f2(nw.vix3m)+") \u00b7 "+(back?"BACKWARDATION: short-dated fear is high; tested rule holds cash":"contango (normal): tested rule holds the S&P 500")+(num(nw.year_ago)?" \u00b7 a year ago "+nw.year_ago.toFixed(2):"")+" \u00b7 cuts risk, no return edge"+asOf(M.doc),
+      "VIX curve "+L.toFixed(2)+" \u00b7 "+(back?"backwardation":"contango"), tip("xvts"));
+    return pts;
+  }
+  function drawSkew(ctx, d){
+    var M=timRows(ctx, d); if(!M) return null;
+    var pts=seriesOf(M, d, "skew");
+    if(!pts.length){ readout(ctx,"no SKEW reading for these dates","no data here"); return null; }
+    guide(ctx.c, ctx, pts, 130, "130"); guide(ctx.c, ctx, pts, 150, "150");
+    var ls=ctx.c.addLineSeries({color:"#ab47bc",lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"SKEW"}); ls.setData(pts); ctx.out.push(ls);
+    var nw=(M.doc.now||{}).skew||{};
+    readout(ctx, "SKEW "+f2(nw.level)+" \u00b7 "+(num(nw.pct)?Math.round(nw.pct*100)+"th percentile since 1990":"")+(num(nw.year_ago)?" \u00b7 a year ago "+f2(nw.year_ago):"")+" \u00b7 options price "+(num(nw.level)&&nw.level>=140?"a lot of":"some")+" crash risk \u00b7 no tested edge (reference)"+asOf(M.doc),
+      "SKEW "+f2(nw.level)+(num(nw.pct)?" \u00b7 "+Math.round(nw.pct*100)+"th pct":""), tip("xskew"));
+    return pts;
+  }
+  function drawRai(ctx, d){
+    var M=timRows(ctx, d); if(!M) return null;
+    var pts=seriesOf(M, d, "rai", function(v){ return v>=0?"rgba(38,166,154,.75)":"rgba(239,83,80,.75)"; });
+    if(!pts.length){ readout(ctx,"no risk appetite reading for these dates","no data here"); return null; }
+    guide(ctx.c, ctx, pts, 0, "", 3); guide(ctx.c, ctx, pts, 1, "+1"); guide(ctx.c, ctx, pts, -1, "\u22121");
+    var hs=ctx.c.addHistogramSeries({color:COL.up,priceLineVisible:false,lastValueVisible:true,title:"risk appetite",base:0}); hs.setData(pts); ctx.out.push(hs);
+    var nw=(M.doc.now||{}).rai||{}, parts=(nw.parts||[]).filter(function(p){ return num(p.z); }).sort(function(a,b){ return a.z-b.z; });
+    var lo=parts.slice(0,2).map(function(p){ return p.n+" "+(p.z>=0?"+":"\u2212")+Math.abs(p.z).toFixed(1); }).join(", ");
+    var v=nw.value;
+    readout(ctx, "Risk appetite "+(num(v)?(v>=0?"+":"\u2212")+Math.abs(v).toFixed(2):"\u2014")+" \u00b7 "+(num(v)?(v>=0.5?"RISK-ON":(v<=-0.5?"RISK-OFF":"neutral")):"")+(lo?" \u00b7 weakest: "+lo:"")+(num(nw.year_ago)?" \u00b7 a year ago "+nw.year_ago.toFixed(2):"")+" \u00b7 a risk gauge, no timing edge"+asOf(M.doc),
+      "Risk app "+(num(v)?v.toFixed(2):"\u2014"), tip("xrai"));
+    return pts.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  function drawLiq(ctx, d){
+    var M=timRows(ctx, d); if(!M) return null;
+    var pts=seriesOf(M, d, "liq"), ch=seriesOf(M, d, "liq_ch", function(v){ return v>0?"rgba(38,166,154,.45)":"rgba(239,83,80,.45)"; });
+    if(!pts.length){ readout(ctx,"no net liquidity for these dates (the Fed's weekly data starts in December 2002)","starts Dec 2002"); return null; }
+    if(ch.length){ var hs=ctx.c.addHistogramSeries({color:"rgba(38,166,154,.45)",priceLineVisible:false,lastValueVisible:false,title:"4-week change $bn",base:0,priceScaleId:"qtliq"}); hs.setData(ch); ctx.out.push(hs);
+      try{ ctx.c.priceScale("qtliq").applyOptions({scaleMargins:{top:0.6,bottom:0},visible:false}); }catch(e){} }
+    var ls=ctx.c.addLineSeries({color:COL.amber,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"net liquidity $T"}); ls.setData(pts); ctx.out.push(ls);
+    var nw=(M.doc.now||{}).liq||{};
+    readout(ctx, "Fed net liquidity $"+(num(nw.level_t)?nw.level_t.toFixed(2):"\u2014")+"T \u00b7 "+(num(nw.ch4_b)?(nw.ch4_b>=0?"+":"\u2212")+"$"+Math.abs(nw.ch4_b).toFixed(0)+"bn in 4 weeks":"")+" \u00b7 "+(nw.rising?"RISING: tested rule holds the S&P 500":"falling: tested rule holds cash")+(num(nw.year_ago_t)?" \u00b7 a year ago $"+nw.year_ago_t.toFixed(2)+"T":"")+" \u00b7 small tested edge \u00b7 week of "+(nw.d||"?"),
+      "Net liq $"+(num(nw.level_t)?nw.level_t.toFixed(2):"\u2014")+"T \u00b7 "+(nw.rising?"rising":"falling"), tip("xliq"));
+    return pts;
+  }
+  function drawVal(ctx, d){
+    var S=D.tim;
+    if(S.state!=="ok"){ load("tim"); readout(ctx, S.state==="err"?"could not load ("+S.err+")":"loading\u2026", S.state==="err"?"could not load":"loading\u2026"); return null; }
+    var doc=S.doc, keys=dayKeys(d), a=[], b=[], i;
+    for(i=0;i<d.length;i++){ var j=lastAtOrBefore(doc.m, keys[i].slice(0,7)); if(j<0) continue; if(num(doc.cape[j])) a.push({time:d[i].time, value:doc.cape[j]}); if(num(doc.f10[j])) b.push({time:d[i].time, value:doc.f10[j]}); }
+    if(!a.length){ readout(ctx,"no CAPE reading for these dates (monthly from 1996 here)","no data here"); return null; }
+    if(b.length){ var fs=ctx.c.addLineSeries({color:"rgba(0,229,255,.75)",lineWidth:1,lastValueVisible:false,priceLineVisible:false,title:"10y real fcst %",priceScaleId:"qtval"}); fs.setData(b); ctx.out.push(fs);
+      try{ ctx.c.priceScale("qtval").applyOptions({scaleMargins:{top:0.1,bottom:0.1},visible:false}); }catch(e){} }
+    var ls=ctx.c.addLineSeries({color:COL.amber,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"CAPE"}); ls.setData(a); ctx.out.push(ls);
+    var nw=(doc.now||{}).val||{};
+    readout(ctx, "CAPE "+f2(nw.cape)+(num(nw.cape_pct)?" ("+Math.round(nw.cape_pct*100)+"th percentile since "+(nw.since||"1881").slice(0,4)+")":"")+" \u00b7 excess CAPE yield "+f2(nw.ecy)+"% (10-year real yield "+f2(nw.real10)+"%) \u00b7 10-year real return forecast "+f2(nw.f10_real)+"% a year \u00b7 forecasts ran low since 2011, no timing edge (reference) \u00b7 "+(nw.m||""),
+      "CAPE "+f2(nw.cape)+" \u00b7 10y "+f2(nw.f10_real)+"%", tip("xval"));
+    return a;
+  }
+  /* calendar: this chart's own moves on turn-of-month days (last trading day + first 3), pre-holiday days and FOMC days */
+  function calFlags(ts, fomc){
+    var n=ts.length, keys=ts.map(iso), tom=new Array(n), pre=new Array(n), fd=new Array(n), i=0, fs={};
+    (fomc||[]).forEach(function(x){ fs[x]=1; });
+    while(i<n){ var j=i; while(j<n&&keys[j].slice(0,7)===keys[i].slice(0,7)) j++; for(var k=i;k<j;k++){ tom[k]=(j<n&&k===j-1)||(i>0&&(k-i)<3); } i=j; }
+    for(i=0;i<n;i++){ fd[i]=!!fs[keys[i]]; pre[i]=false; if(i+1<n){ var gap=0, x=ts[i]+DAY; while(x<ts[i+1]){ var w=new Date(x*1000).getUTCDay(); if(w>0&&w<6) gap++; x+=DAY; } pre[i]=gap>0; } }
+    return {tom:tom, pre:pre, fomc:fd, keys:keys};
+  }
+  function rollEdge(r, flag, w){
+    var out=new Array(r.length), si=0, ni=0, so=0, no=0, q=[];
+    for(var i=0;i<r.length;i++){ var x=r[i];
+      if(num(x)){ q.push(i); if(flag[i]){ si+=x; ni++; } else { so+=x; no++; } }
+      while(q.length&&q[0]<=i-w){ var o=q.shift(); if(flag[o]){ si-=r[o]; ni--; } else { so-=r[o]; no--; } }
+      out[i]=(ni>=8&&no>=30)?si/ni-so/no:NaN; }
+    return out;
+  }
+  function avgSince(r, flag, keys, since){ var a=0, na=0, b=0, nb=0; for(var i=0;i<r.length;i++){ if(!num(r[i])||keys[i]<since) continue; if(flag[i]){ a+=r[i]; na++; } else { b+=r[i]; nb++; } } return {on:na?a/na:NaN, off:nb?b/nb:NaN, n:na}; }
+  function drawCal(ctx, d, c){
+    if(needDaily(ctx,c)) return null;
+    if(c.ppy!==252){ readout(ctx,"needs daily bars (calendar effects are about single days)","needs daily bars"); return null; }
+    if(D.tim.state==="idle") load("tim");
+    var doc=D.tim.doc||{}, F=calFlags(c.ts, doc.fomc), r=[NaN], i;
+    for(i=1;i<c.px.length;i++) r.push(c.px[i]>0&&c.px[i-1]>0?c.px[i]/c.px[i-1]-1:NaN);
+    var te=rollEdge(r, F.tom, 756), fe=rollEdge(r, F.fomc, 756*2), tb=mapToBars(d,c,te), fb=mapToBars(d,c,fe), a=[], b=[];
+    for(i=0;i<d.length;i++){ if(num(tb[i])) a.push({time:d[i].time, value:tb[i]*1e4, color:tb[i]>=0?"rgba(38,166,154,.55)":"rgba(239,83,80,.55)"}); if(num(fb[i])) b.push({time:d[i].time, value:fb[i]*1e4}); }
+    if(!a.length){ readout(ctx,"needs about 3 years of daily bars","needs more bars"); return null; }
+    guide(ctx.c, ctx, a, 0, "", 3);
+    var hs=ctx.c.addHistogramSeries({color:COL.up,priceLineVisible:false,lastValueVisible:true,title:"turn of month bp",base:0}); hs.setData(a); ctx.out.push(hs);
+    if(b.length&&doc.fomc){ var ls=ctx.c.addLineSeries({color:COL.amber,lineWidth:2,lastValueVisible:false,priceLineVisible:false,title:"FOMC day bp"}); ls.setData(b); ctx.out.push(ls); }
+    var t1=avgSince(r, F.tom, F.keys, "2011-01-01"), f1=doc.fomc?avgSince(r, F.fomc, F.keys, "2011-01-01"):null, p1=avgSince(r, F.pre, F.keys, "2011-01-01");
+    var nx=(doc.now||{}).calendar||{}, nxt=[];
+    if(nx.tom) nxt.push("turn of month "+md(nx.tom.start)+"\u2013"+md(nx.tom.end));
+    if(nx.pre_holiday) nxt.push("pre-holiday "+md(nx.pre_holiday.day));
+    if(nx.fomc) nxt.push("FOMC "+md(nx.fomc));
+    readout(ctx, "Calendar"+(nxt.length?": next "+nxt.join(", "):"")+" \u00b7 this chart since 2011: turn of month "+bp(t1.on)+" vs "+bp(t1.off)+" other days"+(f1?", FOMC days "+bp(f1.on):"")+", pre-holiday "+bp(p1.on)+" \u00b7 faded after 2010, no tested edge (reference)",
+      "Cal: TOM "+bp(t1.on)+" vs "+bp(t1.off), tip("xcal"));
+    return a.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+
   function draw(ctx){
     if(!ctx||!ctx.c||!ctx.o) return null;
     var d=(ctx.d||[]).filter(function(b){ return b&&b.time!=null&&num(val(b)); });
@@ -655,6 +815,11 @@
     if(id==="xcred") return drawCred(ctx, d);
     if(id==="xfrag") return drawFrag(ctx, d);
     if(id==="xpick") return drawPick(ctx, d);
+    if(id==="xvts") return drawVts(ctx, d);
+    if(id==="xskew") return drawSkew(ctx, d);
+    if(id==="xrai") return drawRai(ctx, d);
+    if(id==="xval") return drawVal(ctx, d);
+    if(id==="xliq") return drawLiq(ctx, d);
     if(d.length<30){ readout(ctx,"needs bars","needs bars"); return null; }
     var c=calc(d);
     if(id==="xmom") return drawMom(ctx, d, c);
@@ -665,12 +830,14 @@
     if(id==="xpain") return drawPain(ctx, d, c);
     if(id==="xcusum") return drawCusum(ctx, d, c);
     if(id==="xcorr") return drawCorr(ctx, d, c);
+    if(id==="xcal") return drawCal(ctx, d, c);
     return null;
   }
-  var api={version:VERSION, ids:IDS.concat(IDS_MORE,["xpick"]), ids_more:IDS_MORE, pickSym:pickSym, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
+  var api={version:VERSION, ids:IDS.concat(IDS_MORE,["xpick"],IDS_TIMING), ids_more:IDS_MORE, ids_timing:IDS_TIMING, record_timing:RECORD_TIMING, pickSym:pickSym, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
     math:{logReturns:logReturns, garchFit:garchFit, garchFilter:garchFilter, horizonVar:horizonVar, hurstVR:hurstVR, kalman:kalman, varCvar:varCvar,
-      ulcer:ulcer, painStats:painStats, ewmaCorr:ewmaCorr, rollingCorr:rollingCorr, corrForecast:corrForecast, crashLink:crashLink, cusumState:cusumState},
-    state:function(){ return {reg:D.reg.state, carry:D.carry.state, mkt:D.mkt.state, spx:D.spx.state, reg_as_of:D.reg.doc&&D.reg.doc.as_of, regime:D.reg.doc&&D.reg.doc.now, market:D.mkt.doc&&D.mkt.doc.now, mkt_as_of:D.mkt.doc&&D.mkt.doc.as_of}; },
+      ulcer:ulcer, painStats:painStats, ewmaCorr:ewmaCorr, rollingCorr:rollingCorr, corrForecast:corrForecast, crashLink:crashLink, cusumState:cusumState,
+      calFlags:calFlags, rollEdge:rollEdge},
+    state:function(){ return {reg:D.reg.state, carry:D.carry.state, mkt:D.mkt.state, spx:D.spx.state, tim:D.tim.state, tim_as_of:D.tim.doc&&D.tim.doc.as_of, reg_as_of:D.reg.doc&&D.reg.doc.as_of, regime:D.reg.doc&&D.reg.doc.now, market:D.mkt.doc&&D.mkt.doc.now, mkt_as_of:D.mkt.doc&&D.mkt.doc.as_of}; },
     _set:function(which, doc){ D[which].doc=doc; D[which].state=doc?"ok":"idle"; D[which].at=Date.now(); },
     _setPick:function(t, doc){ PS[t]={doc:doc, state:doc?"ok":"none", at:Date.now(), err:""}; }};
   if(typeof window!=="undefined") window.JHQuant=api;

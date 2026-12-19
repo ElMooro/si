@@ -271,6 +271,13 @@
     {id:"xfrag",n:"Fragility (absorption, turbulence)",on:0,cat:"Quant",k:"quant",c:"#ab47bc"},
     /* 2026-12-19 picking models (jh-chart-quant.js 1.2.0): an S&P 500 stock's ranks on the tested hedge fund picking models */
     {id:"xpick",n:"Picking models (S&P 500 ranks)",on:0,cat:"Quant",k:"quant",c:"#22c55e"},
+    /* 2026-12-19 third batch (jh-chart-quant.js 1.3.0): six timing tools hedge funds and institutions watch, tested since 1996 */
+    {id:"xcal",n:"Calendar effects (turn of month, FOMC)",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
+    {id:"xvts",n:"VIX term structure",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},
+    {id:"xskew",n:"SKEW (priced crash risk)",on:0,cat:"Quant",k:"quant",c:"#ab47bc"},
+    {id:"xrai",n:"Risk appetite (risk-on / off)",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
+    {id:"xval",n:"CAPE valuation",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
+    {id:"xliq",n:"Fed net liquidity",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -8063,6 +8070,12 @@ else if(o.id==="rvol"){
       row("xpain","Drawdown & Ulcer (Martin, Sortino, Calmar)")+
       row("xfrag","Fragility: absorption ratio and turbulence")+
       row("xpick","Picking models: value + momentum + quality, defensive")+
+      row("xcal","Calendar: turn of month, pre-holiday, FOMC days")+
+      row("xvts","VIX term structure: VIX over the 3-month VIX")+
+      row("xskew","SKEW: priced crash risk")+
+      row("xrai","Risk appetite: risk-on / risk-off index")+
+      row("xval","CAPE valuation and 10-year forecast")+
+      row("xliq","Fed net liquidity")+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+
