@@ -26,12 +26,13 @@ import pb_math as M
 import pb_universe as U
 
 ENGINE = "justhodl-portfolio-builder"
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/portfolio-builder.json"
 STATE = "data/portfolio-builder/_state.json"
 RISK_BANK = "risk-engine-bank/v1/"
 BANK = "portfolio-builder-bank/v1/"
+SCORE_DOC = "data/combined-score/history.json"
 PICKER_DOCS = ("data/asset-picker.json", "data/picker.json", "data/asset-picker/latest.json")
 UA = "JustHodl-PortfolioBuilder/1.0"
 WINDOWS = [("1990-01-01", "2001-12-31"), ("2002-01-01", "2013-12-31"), ("2014-01-01", None)]
@@ -312,7 +313,21 @@ def run(event=None, context=None):
             else:
                 fac[f["id"]] = B.returns_from_levels(lv)
 
-    res = B.backtest(rets, cash, months)
+    # the combined score's monthly history per fund (justhodl-combined-score); the gold fund takes gold's before it listed
+    scores = None
+    sh = get_json(client, SCORE_DOC)
+    if isinstance(sh, dict) and isinstance(sh.get("assets"), dict):
+        scores = {}
+        for s in funds:
+            rows = sh["assets"].get(s) or (sh["assets"].get("GCUSD") if s == "GLD" else None) or []
+            d = {r[0]: r[1] for r in rows if isinstance(r, list) and len(r) == 2 and isinstance(r[1], (int, float))}
+            if s == "GLD" and sh["assets"].get("GLD"):
+                for r in sh["assets"].get("GCUSD") or []:
+                    d.setdefault(r[0], r[1])
+            if d:
+                scores[s] = d
+        scores = scores or None
+    res = B.backtest(rets, cash, months, scores=scores)
     t_last, rb = res["last"]
     syms = rb["syms"]
     info = rb["info"]
@@ -351,8 +366,10 @@ def run(event=None, context=None):
             held = [prev_targets.get(mid, {}).get(s, 0.0) for s in syms]
             w, _ = M.target_vol(today_info["mu"], info["sigma"], cons, info["caps"], lv["vol"], prev=held, kappa=U.KAPPA)
         now[mid] = B.portfolio_view(syms, w, today_info, fb)
-    for mid in ("hrp", "invvol", "equal", "equilibrium"):
-        now[mid] = B.portfolio_view(syms, rb["w"][mid], today_info, fb)
+    for mid in ("bl_score", "erc", "hrp", "invvol", "equal", "equilibrium"):
+        if mid in rb["w"]:
+            now[mid] = B.portfolio_view(syms, rb["w"][mid], dict(info, mu=info.get("mu_score") or info["mu"])
+                                        if mid == "bl_score" else today_info, fb)
     for v in now.values():
         v["exp_return"] = B.r4((v["excess_return"] or 0) + rf_y)
     spy_down = B.spy_below_trend(rets, months, t_last)
@@ -380,7 +397,7 @@ def run(event=None, context=None):
             rebal.append({"id": r["id"], "n": r["n"], "stats": st,
                           "trades_per_year": round(sum(1 for x in rows if x["turn"] > 1e-6) / (len(rows) / 12), 2)})
     hist = {}
-    for mid in ("bl_balanced", "bl_growth", "hrp"):
+    for mid in ("bl_balanced", "bl_growth", "bl_score", "erc", "hrp"):
         tg = res["targets"].get(mid) or {}
         hist[mid] = {"months": sorted(tg), "syms": U.SYMS + ["SH"],
                      "w": [[round(tg[k].get(s, 0.0), 4) for s in U.SYMS + ["SH"]] for k in sorted(tg)]}
@@ -417,6 +434,12 @@ def run(event=None, context=None):
         "view_model": {"fit": ({"b": [B.r6(x) for x in res["vm"].fit["b"]], "t": [B.r4(x) for x in res["vm"].fit["t"]],
                                 "n": res["vm"].fit["n"]} if res["vm"].fit else None),
                        "record": {k: (B.r4(v) if isinstance(v, float) else v) for k, v in sc.items()}},
+        "score_view_model": ({"fit": {"b": [B.r6(x) for x in res["svm"].fit["b"]], "t": [B.r4(x) for x in res["svm"].fit["t"]],
+                                      "n": res["svm"].fit["n"]},
+                              "views": [{"s": v["s"], "q": B.r4(v["q"]), "score": v["score"]} for v in info.get("score_views") or []],
+                              "confidence": B.r4(info.get("score_conf") or 0.0),
+                              "note": "The combined score's tool weights were set on 1996-2010, so this method is judged on 2011 onward only."}
+                             if res.get("svm") and res["svm"].fit else None),
         "backtest": {"months": curve_months, "start": 10000, "methods": methods, "rebalancing": rebal,
                      "weights": hist, "half_split": "2010-12"},
         "factors": U.FACTORS, "methods_meta": U.METHODS, "rebal_meta": U.REBAL,
@@ -427,7 +450,12 @@ def run(event=None, context=None):
             "Black-Litterman portfolios aim at a yearly volatility of 6%, 10% or 14% under the caps, the group "
             "limits and a beta to the S&P 500 of at most " + ("%.1f" % U.BETA_CAP) + ". A pull towards the weights "
             "already held keeps trading down. Cash (3-month bills) fills what is not invested.",
-            "Hierarchical risk parity, inverse volatility and equal weight stay fully invested in the funds.",
+            "The score version is the balanced Black-Litterman portfolio with its views taken from JustHodl's combined score "
+            "(the blend of the tested tools, data/combined-score.json) instead of momentum and trend: a rule fitted on earlier "
+            "months turns each fund's score into an expected return. The score's own weights were set on 1996-2010, so judge "
+            "this one on 2011 onward.",
+            "Risk parity (equal risk contribution), hierarchical risk parity, inverse volatility and equal weight stay fully "
+            "invested in the funds. Risk parity sizes each fund so it adds the same share of the portfolio's risk.",
             "The hedged version buys a 1x inverse S&P 500 fund to bring beta to 0.3 while the S&P 500 sits below its "
             "10-month average, and holds none otherwise.",
             "Returns are after %.2f%% a trade for funds and %.2f%% for bitcoin. Funds' returns include dividends."

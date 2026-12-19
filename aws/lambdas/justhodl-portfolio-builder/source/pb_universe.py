@@ -76,6 +76,8 @@ METHODS = [
     {"id": "bl_growth", "n": "Black-Litterman, growth"},
     {"id": "bl_cautious", "n": "Black-Litterman, cautious"},
     {"id": "bl_hedged", "n": "Black-Litterman growth + index hedge"},
+    {"id": "bl_score", "n": "Black-Litterman, balanced, views from the combined score"},
+    {"id": "erc", "n": "Risk parity (equal risk from each fund)"},
     {"id": "hrp", "n": "Hierarchical risk parity"},
     {"id": "invvol", "n": "Inverse volatility"},
     {"id": "equal", "n": "Equal weight"},

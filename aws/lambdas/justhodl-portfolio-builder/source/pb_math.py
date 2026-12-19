@@ -363,6 +363,36 @@ def cap_and_spread(w, caps, rounds=50):
     return w
 
 
+# ---------------------------------------------------------------- equal risk contribution (Maillard, Roncalli, Teiletche 2010)
+
+
+def erc(s, caps=None, iters=500, tol=1e-10):
+    """long-only weights where every holding adds the same share of portfolio risk (the classic risk parity portfolio).
+
+    Cyclical coordinate descent on  1/2 w'Sw - (1/n) sum(log w)  (Griveau-Billion, Richard, Roncalli 2013), whose solution,
+    rescaled to sum to one, has equal risk contributions. Caps are then applied by water filling."""
+    n = len(s)
+    if n == 1:
+        return [1.0]
+    b = 1.0 / n
+    w = [1.0 / math.sqrt(max(s[i][i], 1e-18)) for i in range(n)]
+    t = sum(w)
+    w = [v / t for v in w]
+    for _ in range(iters):
+        delta = 0.0
+        for i in range(n):
+            sii = max(s[i][i], 1e-18)
+            c = sum(s[i][j] * w[j] for j in range(n) if j != i)
+            new = (-c + math.sqrt(c * c + 4 * sii * b)) / (2 * sii)
+            delta = max(delta, abs(new - w[i]))
+            w[i] = new
+        if delta < tol:
+            break
+    t = sum(w)
+    w = [v / t for v in w]
+    return cap_and_spread(w, caps) if caps else w
+
+
 # ---------------------------------------------------------------- hierarchical risk parity (Lopez de Prado 2016)
 
 

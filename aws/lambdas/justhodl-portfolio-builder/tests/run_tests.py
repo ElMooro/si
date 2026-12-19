@@ -287,6 +287,32 @@ def test_picker_views():
     check("picker backed flag kept", v["TLT"]["backed"] and not v["SPY"]["backed"])
 
 
+
+def test_equal_risk_contribution():
+    s = rand_cov(6, 11)
+    w = M.erc(s)
+    rc = M.risk_contrib(w, s)
+    check("risk parity (ERC) weights add to one and are positive", abs(sum(w) - 1) < 1e-9 and min(w) > 0)
+    check("risk parity (ERC) gives every fund the same share of risk", max(rc) - min(rc) < 1e-6)
+    w2 = M.erc(s, [0.2] * 6)
+    check("risk parity (ERC) keeps caps", max(w2) <= 0.2 + 1e-9 and abs(sum(w2) - 1) < 1e-9)
+
+
+def test_score_views_use_no_future_data():
+    months, rets, cash = synthetic()
+    rnd = random.Random(5)
+    scores = {s: {k: rnd.random() * 100 for k in months} for s in rets}
+    a = B.backtest(rets, cash, months, kappa=0.4, scores=scores)
+    check("score method and risk parity (ERC) are simulated", bool(a["sims"].get("bl_score")) and bool(a["sims"].get("erc")))
+    check("score views are fitted on past months only", a["svm"] is not None and a["svm"].fit is not None)
+    scores2 = {s: {k: (v if k <= "2001-06" else 100 - v) for k, v in r.items()} for s, r in scores.items()}
+    b = B.backtest(rets, cash, months, kappa=0.4, scores=scores2)
+    same = all(abs(tg.get(x, 0) - (b["targets"]["bl_score"].get(k) or {}).get(x, 0)) < 1e-9
+               for k, tg in a["targets"]["bl_score"].items() if k <= "2001-06" for x in tg)
+    check("score decisions up to a month never use later scores", same)
+    c = B.backtest(rets, cash, months, kappa=0.4)
+    check("without scores the method is left out", not c["sims"].get("bl_score") and c["svm"] is None)
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

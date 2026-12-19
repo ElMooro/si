@@ -250,6 +250,58 @@ class ViewModel:
                 "top_minus_bottom_yearly": ((top - bot) / nb * 12) if nb else None}
 
 
+class ScoreViewModel:
+    """the combined score (data/combined-score/history.json) turned into a fund's expected excess return: a pooled regression
+    of next-month vol-scaled excess returns on (score - 50) / 50, fitted on months already over only (same running sums as
+    ViewModel). Its confidence follows the slope's t-statistic the same way."""
+
+    def __init__(self):
+        self.xtx = [[0.0, 0.0], [0.0, 0.0]]
+        self.xty = [0.0, 0.0]
+        self.yy = 0.0
+        self.n = 0
+        self.fit = None
+
+    def add(self, x, sd, nxt_excess):
+        y = nxt_excess / sd
+        v = (1.0, x)
+        for a in range(2):
+            self.xty[a] += v[a] * y
+            for b in range(2):
+                self.xtx[a][b] += v[a] * v[b]
+        self.yy += y * y
+        self.n += 1
+
+    def refit(self):
+        n = self.n
+        if n < 120:
+            self.fit = None
+            return
+        inv = M.inv(self.xtx)
+        if inv is None:
+            self.fit = None
+            return
+        b = M.matvec(inv, self.xty)
+        s2 = max((self.yy - M.dot(b, self.xty)) / (n - 2), 1e-12)
+        se = [math.sqrt(max(s2 * inv[k][k], 0)) for k in range(2)]
+        self.fit = {"b": b, "t": [b[k] / se[k] if se[k] > 0 else 0.0 for k in range(2)], "n": n}
+
+    def predict(self, x, sd):
+        if not self.fit:
+            return None
+        return (self.fit["b"][0] + self.fit["b"][1] * x) * sd
+
+    def confidence(self):
+        if not self.fit or self.fit["b"][1] <= 0:
+            return 0.0
+        return max(0.25, min(1.5, abs(self.fit["t"][1]) / 2.0))
+
+
+def score_x(scores, sym, month):
+    v = (scores or {}).get(sym, {}).get(month)
+    return (v - 50.0) / 50.0 if isinstance(v, (int, float)) else None
+
+
 def spearman(pairs):
     n = len(pairs)
 
@@ -314,7 +366,8 @@ def equilibrium_weights(syms):
     return [v / t for v in w]
 
 
-def rebalance(rets, cash, months, t, vm, beta_cap=U.BETA_CAP, caps_over=None, prev=None, kappa=None):
+def rebalance(rets, cash, months, t, vm, beta_cap=U.BETA_CAP, caps_over=None, prev=None, kappa=None, svm=None,
+              scores=None):
     """every method's weights for the month after index t, using data up to t only.
 
     Returns {"syms": risky funds used, "w": {method: [weights]}, "cash": {method: cash weight}, "info": {...}}."""
@@ -363,14 +416,38 @@ def rebalance(rets, cash, months, t, vm, beta_cap=U.BETA_CAP, caps_over=None, pr
         w, lam = M.target_vol(mu, s_y, cons, caps, lv["vol"], prev=held(mid), kappa=kappa if held(mid) else 0.0)
         out["w"][mid] = w or [0.0] * n
         out["info"]["lam_" + lv["id"]] = lam
+    # Black-Litterman balanced with views from the combined score (JustHodl's blend of its tested tools)
+    sviews, sinfo = [], []
+    sconf = svm.confidence() if svm else 0.0
+    if svm and scores and sconf > 0:
+        for i, s in enumerate(risky):
+            x = score_x(scores, s, months[t])
+            sig = signals(rets, cash, months, t, s) if x is not None else None
+            q = svm.predict(x, sig[2]) if sig else None
+            if q is None:
+                continue
+            omega = U.TAU * s_y[i][i] / sconf
+            sviews.append((i, q * 12, omega))
+            sinfo.append({"s": s, "q": q * 12, "score": scores[s][months[t]], "omega": omega})
+    if sviews:
+        mu_s, _ = M.bl_posterior(s_y, pi, sviews, U.TAU)
+        w, _ = M.target_vol(mu_s, s_y, cons, caps, U.LEVELS[1]["vol"], prev=held("bl_score"),
+                            kappa=kappa if held("bl_score") else 0.0)
+        out["w"]["bl_score"] = w or [0.0] * n
+        out["info"]["mu_score"] = mu_s
+    out["info"]["score_views"] = sinfo
+    out["info"]["score_conf"] = sconf
     mu_eq = pi
     w, _ = M.target_vol(mu_eq, s_y, cons, caps, U.LEVELS[1]["vol"], prev=held("equilibrium"),
                         kappa=kappa if held("equilibrium") else 0.0)
     out["w"]["equilibrium"] = w or w_eq
+    if scores is not None and "bl_score" not in out["w"]:
+        out["w"]["bl_score"] = list(out["w"]["equilibrium"])     # no score views fitted yet: market weights
     # risk-based methods stay fully invested in the funds (no cash), coins held to their cap
     rcaps = [min(c, U.BY[s]["cap"]) for s, c in zip(risky, caps)]
     out["w"]["hrp"] = M.hrp(s_y, rcaps)
     out["w"]["invvol"] = M.inverse_vol(s_y, rcaps)
+    out["w"]["erc"] = M.erc(s_y, rcaps)
     out["w"]["equal"] = M.cap_and_spread([1.0 / n] * n, rcaps)
     return out
 
@@ -614,12 +691,13 @@ def clean_stats(st):
     return out
 
 
-def backtest(rets, cash, months, start_decision="1995-12", rebal_on="bl_balanced", kappa=None):
+def backtest(rets, cash, months, start_decision="1995-12", rebal_on="bl_balanced", kappa=None, scores=None):
     """walk forward month by month. Returns the per-method rows, target history and the view model.
 
     rets: {sym: {month: return}} for every fund (CASH excluded); cash: {month: bill return};
     months: sorted list covering all data."""
     vm = ViewModel()
+    svm = ScoreViewModel() if scores else None
     targets = {m["id"]: {} for m in U.METHODS}
     info_last = None
     pending = []        # (decision month index, sym, predicted) to score once the next month is known
@@ -637,11 +715,16 @@ def backtest(rets, cash, months, start_decision="1995-12", rebal_on="bl_balanced
                 sig = signals(rets, cash, months, t - 1, s)
                 if sig:
                     vm.add(sig, rets[s][k] - cash.get(k, 0.0))
+                    x = score_x(scores, s, months[t - 1]) if svm else None
+                    if x is not None:
+                        svm.add(x, sig[2], rets[s][k] - cash.get(k, 0.0))
         vm.refit()
+        if svm:
+            svm.refit()
         if k < start_decision:      # the last month is decided too: that is today's portfolio (simulate stops before it)
             continue
         prev = {mid: tg[max(tg)] for mid, tg in targets.items() if tg}
-        rb = rebalance(rets, cash, months, t, vm, prev=prev, kappa=kappa)
+        rb = rebalance(rets, cash, months, t, vm, prev=prev, kappa=kappa, svm=svm, scores=scores)
         if rb is None:
             continue
         for v in rb["info"]["views"]:
@@ -658,7 +741,7 @@ def backtest(rets, cash, months, start_decision="1995-12", rebal_on="bl_balanced
         info_last = (t, rb)
     sims = {mid: simulate(tg, rets, cash, months, "monthly") for mid, tg in targets.items() if tg}
     rebal = {r["id"]: simulate(targets[rebal_on], rets, cash, months, r["id"]) for r in U.REBAL}
-    return {"sims": sims, "rebal": rebal, "targets": targets, "vm": vm, "last": info_last}
+    return {"sims": sims, "rebal": rebal, "targets": targets, "vm": vm, "svm": svm, "last": info_last}
 
 
 def built_check(real, built, months_n=60):
