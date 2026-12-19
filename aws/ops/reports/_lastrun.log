@@ -1,53 +1,51 @@
-executing-against: e4b7d5034e2c5343a69167028bd4e47d6e5dee58
-── 1. site serves the new files and the engine's data ──
-[07:14:01] ✅ justhodl.ai serves pick-models.html, jh-chart-quant.js 1.2.0, the engine entry, jh-fred-ui 1.5.2 and data/pick-models.json
-[07:14:01] installing playwright
-── desktop pick-models.html ──
-[07:14:13] desktop page: {"ready": "1", "status": "17 picking models tested since 1996: 3 with a tested edge, 4 that only cut risk, 10 with no edge. Prices to 2026-12-16, tests to the month end of 2026-11-30. Engine justhodl-pick-models 1.0.0.", "tiles": 6, "models": 17, "bench": "bench", "firstModel": "vmq", "tip": true, "groups": ["Tested edge", "Cuts risk", "No edge"], "stockFirst": "SPY", "stockSecond": "EOG", "stocks": 61, "chart": 1, "years": 31, "title": "Value + momentum + quality blend TESTED EDGE book to price, earnings yield, residual momentum, quality minus junk and low accruals, ranked and averaged", "sector": "\u2014S&P 500+8.3%+7.8%\u22120.4%", "country": "\u2014S&P 500\u2014+8.3%\u221251.8%+7.8%", "commodity": "\u2014S&P 500\u221251.8%+8.3%+7.8%", "bond": "\u2014S&P 500\u2014\u2014\u2014+7.8%\u2014", "gem": "\u00a75.1Dual momentum holdsUS stocks (S&P 500)S&P 500 12 months +7.8%, non-US +4.0%, bills +3.8%, bonds \u22120.7%.2025-11 intl 2025-12 intl 2026-01 intl 2026-02 intl 2026-03 intl 2026-04 us 2026-05 us 2026-06 us 2026-07 intl 2026-08 intl 2026-09 us 2026-10 intl", "wide": false, "bad": false}
-[07:14:13] ✅ desktop: page ready, 6 tiles, 17 models with the benchmark row first and edge group first (['Tested edge', 'Cuts risk', 'No edge']), chart and 31 year bars
-[07:14:13] ✅ desktop: stock table starts with the S&P 500 then EOG (61 rows)
-[07:14:13] ✅ desktop: sector, country, commodity and bond tables each start with the S&P 500; dual momentum card shown
-[07:14:15] ✅ desktop: pressing a scorecard row charts that model (Bond carry + value + momentum TESTED EDGE 18 countries' 10-year government bonds)
-[07:14:17] ✅ desktop: change-on-a-year view drawn
-[07:14:18] ✅ desktop: sorting by low beta keeps the S&P 500 first, then VRSN (low beta rank 99)
-[07:14:18] ✅ desktop: show all lists every member (502 rows)
-── desktop chart aapl ──
-[07:14:24] ✅ desktop: chart.html loaded aapl
-[07:14:26] ✅ desktop: Picks icon on the Quant line with its record on hover
-[07:14:28] ✅ desktop: pressing Picks turned the pane on
-[07:14:28] ✅ desktop aapl: Picking models: value + momentum + quality —/100 (rank — of —) · defensive —/100 · blend has a tested edge · prices to ? || Picking models: value + momentum + quality —/100 (rank — of —) · defensive —/100 · blend has a tested edge · prices to ? |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals, ran
-── desktop chart spy ──
-[07:14:32] ✅ desktop: chart.html loaded spy
-[07:14:35] ✅ desktop spy: SPY is not ranked: the picking models rank S&P 500 members (ETFs, countries, commodities and bonds are on /pick-models.html) || SPY is not ranked: the picking models rank S&P 500 members (ETFs, countries, commodities and bonds are on /pick-models.html) |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals,
-── phone-390 pick-models.html ──
-[07:14:38] phone-390 page: {"ready": "1", "status": "17 picking models tested since 1996: 3 with a tested edge, 4 that only cut risk, 10 with no edge. Prices to 2026-12-16, tests to the month end of 2026-11-30. Engine justhodl-pick-models 1.0.0.", "tiles": 6, "models": 17, "bench": "bench", "firstModel": "vmq", "tip": true, "groups": ["Tested edge", "Cuts risk", "No edge"], "stockFirst": "SPY", "stockSecond": "EOG", "stocks": 61, "chart": 1, "years": 31, "title": "Value + momentum + quality blend TESTED EDGE book to price, earnings yield, residual momentum, quality minus junk and low accruals, ranked and averaged", "sector": "\u2014S&P 500+8.3%+7.8%\u22120.4%", "country": "\u2014S&P 500\u2014+8.3%\u221251.8%+7.8%", "commodity": "\u2014S&P 500\u221251.8%+8.3%+7.8%", "bond": "\u2014S&P 500\u2014\u2014\u2014+7.8%\u2014", "gem": "Dual momentum holdsUS stocks (S&P 500)S&P 500 12 months +7.8%, non-US +4.0%, bills +3.8%, bonds \u22120.7%.2025-11 intl 2025-12 intl 2026-01 intl 2026-02 intl 2026-03 intl 2026-04 us 2026-05 us 2026-06 us 2026-07 intl 2026-08 intl 2026-09 us 2026-10 intl", "wide": false, "bad": false}
-[07:14:38] ✅ phone-390: page ready, 6 tiles, 17 models with the benchmark row first and edge group first (['Tested edge', 'Cuts risk', 'No edge']), chart and 31 year bars
-[07:14:38] ✅ phone-390: stock table starts with the S&P 500 then EOG (61 rows)
-[07:14:38] ✅ phone-390: sector, country, commodity and bond tables each start with the S&P 500; dual momentum card shown
-[07:14:38] ✅ phone: page fits the screen width
-[07:14:40] ✅ phone-390: pressing a scorecard row charts that model (Bond carry + value + momentum TESTED EDGE 18 countries' 10-year government bonds)
-[07:14:41] ✅ phone-390: change-on-a-year view drawn
-[07:14:42] ✅ phone-390: sorting by low beta keeps the S&P 500 first, then VRSN (low beta rank 99)
-[07:14:43] ✅ phone-390: show all lists every member (502 rows)
-── phone-390 chart aapl ──
-[07:14:49] ✅ phone-390: chart.html loaded aapl
-[07:14:50] ✅ phone-390: Picks icon on the Quant line with its record on hover
-[07:14:53] ✅ phone-390: pressing Picks turned the pane on
-[07:14:53] ✅ phone-390 aapl: Picks —/100 · def — || Picking models: value + momentum + quality —/100 (rank — of —) · defensive —/100 · blend has a tested edge · prices to ? |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals, ran
-── phone-390 chart spy ──
-[07:14:57] ✅ phone-390: chart.html loaded spy
-[07:15:00] ✅ phone-390 spy: not an S&P 500 member || SPY is not ranked: the picking models rank S&P 500 members (ETFs, countries, commodities and bonds are on /pick-models.html) |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals,
-[07:15:01] ✅ picking models live on pick-models.html and chart.html, desktop and phone
+executing-against: 19ea373b31714335dfd4c42033f5c4f3611ae665
+Hedge fund tools batch 3: study inputs (FRED, Cboe, Federal Reserve calendars)
+[13:06:16] FRED VXVCLS: api, 4790 rows 2007-12-04..2026-12-17
+[13:06:16] FRED WALCL: api, 1253 rows 2002-12-18..2026-12-16
+[13:06:17] FRED WTREGEN: api, 1253 rows 2002-12-18..2026-12-16
+[13:06:18] FRED RRPONTSYD: api, 3391 rows 2003-02-07..2026-12-18
+[13:06:19] FRED WRESBAL: api, 1253 rows 2002-12-18..2026-12-16
+[13:06:19] FRED DFII10: api, 5994 rows 2003-01-02..2026-12-17
+[13:06:20] FRED VIXCLS: api, 9341 rows 1990-01-02..2026-12-17
+[13:06:21] FRED BAA10Y: api, 9240 rows 1990-01-02..2026-12-17
+[13:06:22] FRED DGS10: api, 9246 rows 1990-01-02..2026-12-17
+[13:06:23] FRED DTB3: api, 9246 rows 1990-01-02..2026-12-17
+[13:06:23] FRED T10Y3M: api, 9247 rows 1990-01-02..2026-12-18
+[13:06:24] FRED DTWEXBGS: api, 5250 rows 2006-01-02..2026-12-11
+[13:06:25] FRED DTWEXM: api, 7596 rows 1990-01-02..2019-12-31
+[13:06:26] Cboe SKEW: 9295 lines, first 01/02/1990,126.090000, last 12/18/2026,147.390000
+[13:06:26] Cboe VIX: 9342 lines, first 01/02/1990,17.240000,17.240000,17.240000, last 12/18/2026,21.190000,21.190000,17.150000
+[13:06:26] Cboe VIX3M: 4341 lines, first 09/18/2009,25.910000,26.660000,25.910000, last 12/18/2026,21.910000,22.140000,20.170000
+[13:06:26] Cboe VIX9D: 4015 lines, first 01/04/2011,16.060000,16.060000,16.060000, last 12/18/2026,18.460000,18.560000,13.990000
+[13:06:26] Cboe VVIX: 5172 lines, first 03/06/2006,71.730000, last 12/18/2026,87.580000
+[13:06:26] Fed hist1994: 93440 chars, 'Meeting' x11
+[13:06:27] Fed hist1995: 92313 chars, 'Meeting' x11
+[13:06:28] Fed hist1996: 91161 chars, 'Meeting' x11
+[13:06:28] Fed hist1997: 90978 chars, 'Meeting' x11
+[13:06:29] Fed hist1998: 92128 chars, 'Meeting' x11
+[13:06:30] Fed hist1999: 91406 chars, 'Meeting' x11
+[13:06:31] Fed hist2000: 91581 chars, 'Meeting' x11
+[13:06:31] Fed hist2001: 95848 chars, 'Meeting' x11
+[13:06:32] Fed hist2002: 92906 chars, 'Meeting' x11
+[13:06:33] Fed hist2003: 96785 chars, 'Meeting' x12
+[13:06:33] Fed hist2004: 92306 chars, 'Meeting' x11
+[13:06:34] Fed hist2005: 92475 chars, 'Meeting' x11
+[13:06:35] Fed hist2006: 92153 chars, 'Meeting' x11
+[13:06:35] Fed hist2007: 94951 chars, 'Meeting' x11
+[13:06:36] Fed hist2008: 100174 chars, 'Meeting' x11
+[13:06:37] Fed hist2009: 98424 chars, 'Meeting' x11
+[13:06:38] Fed hist2010: 96392 chars, 'Meeting' x11
+[13:06:38] Fed hist2011: 98399 chars, 'Meeting' x11
+[13:06:39] Fed hist2012: 98320 chars, 'Meeting' x11
+[13:06:40] Fed hist2013: 95981 chars, 'Meeting' x11
+[13:06:40] Fed hist2014: 96261 chars, 'Meeting' x11
+[13:06:41] Fed hist2015: 95413 chars, 'Meeting' x11
+[13:06:42] Fed hist2016: 96001 chars, 'Meeting' x11
+[13:06:42] Fed hist2017: 95372 chars, 'Meeting' x11
+[13:06:43] Fed hist2018: 95877 chars, 'Meeting' x11
+[13:06:44] Fed hist2019: 97516 chars, 'Meeting' x11
+[13:06:45] Fed hist2020: 98727 chars, 'Meeting' x13
+[13:06:45] Fed current: 167166 chars, 'Meeting' x21
+[13:06:47] ✅ FRED 13, Cboe 5, Fed pages 28
 
-→ Report written to aws/ops/reports/latest/ops_11402_pick_models_live.md
-[07:15:02] deployed 2026-12-19T07:11:36.000+0000
-[07:15:02] ✅ 1.0.1 is deployed
-[07:15:22] ✅ schedule cron(25 1 * * ? *) ENABLED -> justhodl-pick-models
-[07:16:53] ✅ the engine ran
-[07:16:53] state: {"engine": "justhodl-pick-models", "version": "1.0.1", "at": "2026-12-19T07:15:52+00:00", "as_of": "2026-12-16", "month_end": "2026-11-30", "counts": {"edge": 3, "risk": 4, "none": 10}, "stocks": 501, "sym_written": 499, "bytes": {"doc": 14794, "record": 60297, "stocks": 48329}, "elapsed_seconds": 77.4}
-[07:16:53] AAPL: as of 2026-12-16, now {'vmq': 44.5, 'def': 88.6, 'rank': 279, 'of': 501, 'traps': []}, rows 371, last ['2026-11-30', 35.3, 84.4]
-[07:16:53] ✅ 1.0.1 wrote 499 symbol files
-[07:16:53] ✅ AAPL file carries today's ranks
-[07:16:53] ✅ justhodl-pick-models 1.0.1 ran; schedule enabled
-
-→ Report written to aws/ops/reports/latest/ops_11403_pick_models_rerun.md
+→ Report written to aws/ops/reports/latest/ops_11600_hf_tools3_inputs.md
