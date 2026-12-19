@@ -9033,10 +9033,39 @@ else if(o.id==="rvol"){
     var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0];
     if(!it) return null;
     it.on=on==null?!it.on:!!on; it.hide=false;
+    if(it.on && OSC.indexOf(it)>=0 && it.externalPane!==true) paneRoomFor(it);
     if(lastBars.length) paint(lastBars);
     try{ saveLay(); }catch(e){}
+    if(it.on && OSC.indexOf(it)>=0) paneShow(it.id);
     return !!it.on;
   };
+  /* 2026-12-19 (Khalid: "Trebd breaks cusum dont work", then CVaR, Hurst, GARCH, VolT, Mom): only six indicator windows
+     fit under the chart and they were taken in list order, so a Quant icon pressed with six windows already open (or
+     sitting late in the list) turned blue and drew nothing. A window switched on from an icon or the desktop app now
+     always shows: the oldest window opened from an icon closes to make room (the chart's own windows last), and the
+     new window scrolls into view with a short flash. */
+  var paneSeq=0;
+  function paneRoomFor(it){
+    it.onSeq=++paneSeq;
+    var on=OSC.filter(function(o){ return o.on && o.externalPane!==true; });
+    if(on.length<=6) return;
+    var others=on.filter(function(o){ return o!==it; });
+    var fromIcons=others.filter(function(o){ return o.onSeq; }).sort(function(a,b){ return a.onSeq-b.onSeq; });
+    var rest=others.filter(function(o){ return !o.onSeq; });
+    var drop=fromIcons.concat(rest).slice(0, on.length-6);
+    drop.forEach(function(o){ o.on=false; o.hide=false; });
+    try{ toast("Six indicator windows fit: closed "+drop.map(function(o){ return o.n; }).join(", ")+" to show "+it.n); }catch(eT){}
+  }
+  function paneShow(id){
+    setTimeout(function(){
+      try{
+        var el=document.querySelector('#oscwrap .osc[data-oid="'+id+'"]'); if(!el) return;
+        el.scrollIntoView({block:"nearest", behavior:"smooth"});
+        el.style.transition="box-shadow .3s"; el.style.boxShadow="inset 0 0 0 2px #00e5ff";
+        setTimeout(function(){ el.style.boxShadow=""; }, 1200);
+      }catch(eS){}
+    }, 60);
+  }
   window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };
   window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };
   window.jhSetKind=function(k){ if(!k) return; kind=k; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };

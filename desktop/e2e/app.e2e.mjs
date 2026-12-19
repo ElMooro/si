@@ -426,6 +426,20 @@ try {
     await sleep(2000);
     await windowShot('01l5-combined-score');
     await chartJs("(function(){window.jhToggleIndicator('xscore',false);return 1})()");
+    // every Quant icon in a row (Khalid, 2026-12-19 14:37-14:40 UTC: "Trebd breaks cusum dont work", then CVaR, Hurst, GARCH, VolT, Mom):
+    // only six windows fit, so each press must still show its own window and say which one closed
+    await sleep(1200);
+    const allQ = ['xmom', 'xvt', 'xgarch', 'xreg', 'xhurst', 'xcarry', 'xcvar', 'xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xpick', 'xcal', 'xvts', 'xskew', 'xrai', 'xval', 'xliq', 'xscore'];
+    const missed = [];
+    for (const id of allQ) {
+      await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='ind:" + id + "']\");if(b)b.click();return 1})()");
+      const seen = await until(() => chartJs("(function(){var p=document.querySelector(\".osc[data-oid='" + id + "']\"),v=p&&p.querySelector('.osc-v');return p&&v&&v.textContent.length>3?'1':''})()"), 30000, 700);
+      if (!seen) missed.push(id);
+    }
+    const nShown = await chartJs("(function(){return String(document.querySelectorAll('#oscwrap .osc[data-oid]').length)})()");
+    check('every Quant icon pressed in a row shows its own window (six fit; the oldest icon window makes room)', missed.length === 0 && +nShown <= 6, { missed, nShown });
+    await windowShot('01l6-quant-all-icons');
+    await chartJs("(function(){" + JSON.stringify(allQ) + ".forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----

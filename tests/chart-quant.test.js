@@ -354,7 +354,7 @@ test('combined score pane: the engine lists xscore in Quant and the QUANT menu a
   const lq = eng.indexOf('row("xliq"'), sc = eng.indexOf('row("xscore"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', lq);
   assert.ok(lq > 0 && sc > lq && sc < ind);
   const L = require('./fixtures/chart-quant5/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelPaneRoom(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // Dec 19 pane room fix sits on top (below)
   assert.equal(sha(ledger.peelQuant5(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
   assert.equal(L['chart.html'], undefined);
 });
@@ -365,4 +365,33 @@ test('combined score: a Score icon after Liq, with its tested record', () => {
   assert.ok(lq > 0 && sc > lq);
   const line = src.slice(sc, src.indexOf('"]', sc));
   assert.ok(/1996-2010/.test(line) && /2011/.test(line) && /Verdict:/.test(line));
+});
+
+// ---------------------------------------------------------------- Dec 19 14:37-14:40: "cusum dont work" (pane room)
+test('icons always show their window: a seventh window closes the oldest icon window, never draws nothing', () => {
+  const eng = read('jh-chart-engine.js');
+  const a = eng.indexOf('  var paneSeq=0;'), b = eng.indexOf('  function paneShow(id){');
+  assert.ok(a > 0 && b > a);
+  const vm = require('vm');
+  const mk = (id, on) => ({ id, n: id, on });
+  const OSC = [mk('rsi', 1), mk('macd', 1), mk('rsl', 1), mk('xmom', 0), mk('xvt', 0), mk('xgarch', 0), mk('xhurst', 0), mk('xcvar', 0), mk('xcusum', 0), mk('ext', 1)];
+  OSC[9].externalPane = true;
+  const toasts = [], ctx = { OSC, toast: (m) => toasts.push(m) };
+  vm.runInNewContext(eng.slice(a, b) + ';this.paneRoomFor=paneRoomFor;', ctx);
+  const press = (id) => { const o = OSC.find((x) => x.id === id); o.on = true; ctx.paneRoomFor(o); };
+  ['xmom', 'xvt', 'xgarch'].forEach(press);                  // 6 windows: nothing closes
+  assert.equal(toasts.length, 0);
+  press('xhurst');                                           // 7th: the oldest icon window (Mom) closes
+  assert.equal(OSC.find((x) => x.id === 'xmom').on, false);
+  assert.match(toasts[0], /closed xmom to show xhurst/);
+  press('xcvar'); press('xcusum');                           // VolT, then GARCH close; the chart's own RSI/MACD/RS stay
+  const shown = OSC.filter((o) => o.on && o.externalPane !== true).slice(0, 6).map((o) => o.id);
+  assert.deepEqual(shown, ['rsi', 'macd', 'rsl', 'xhurst', 'xcvar', 'xcusum']);
+  assert.equal(OSC.find((x) => x.id === 'ext').on, true);    // a window outside the six is never touched
+  const many = [mk('a', 1), mk('b', 1), mk('c', 1), mk('d', 1), mk('e', 1), mk('f', 1), mk('xcusum', 0)];
+  const c2 = { OSC: many, toast: () => {} };
+  vm.runInNewContext(eng.slice(a, b) + ';this.paneRoomFor=paneRoomFor;', c2);
+  many[6].on = true; c2.paneRoomFor(many[6]);                // six of the chart's own: the first of them makes room
+  assert.deepEqual(many.filter((o) => o.on).map((o) => o.id), ['b', 'c', 'd', 'e', 'f', 'xcusum']);
+  assert.ok(eng.includes('if(it.on && OSC.indexOf(it)>=0) paneShow(it.id);'));
 });
