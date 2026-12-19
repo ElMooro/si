@@ -1,6 +1,26 @@
 {
-  "observed_at": "2026-12-19T15:30:12.195236+00:00",
+  "observed_at": "2026-12-19T15:38:52.503700+00:00",
   "runs": [
+    {
+      "id": 50505963823,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "b4b60ca960e5f34a6e8519fe45e7549cc665dc24",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-19T15:37:58Z",
+      "updated_at": "2026-12-19T15:37:59Z",
+      "jobs": []
+    },
+    {
+      "id": 50505631530,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "2d351f5bd6585c7b19b1d83ddf117030e1c32b9e",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-19T15:34:42Z",
+      "updated_at": "2026-12-19T15:37:59Z",
+      "jobs": []
+    },
     {
       "id": 50505114564,
       "path": ".github/workflows/pages.yml",
@@ -29,105 +49,105 @@
             {
               "number": 2,
               "name": "Run actions/checkout@v4",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-19T15:29:58Z",
-              "completed_at": null
+              "completed_at": "2026-12-19T15:30:26Z"
             },
             {
               "number": 3,
               "name": "Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:30:26Z",
+              "completed_at": "2026-12-19T15:30:27Z"
             },
             {
               "number": 4,
               "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:30:27Z",
+              "completed_at": "2026-12-19T15:30:27Z"
             },
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:30:27Z",
+              "completed_at": "2026-12-19T15:31:08Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:31:08Z",
+              "completed_at": "2026-12-19T15:31:09Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:31:09Z",
+              "completed_at": "2026-12-19T15:36:29Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:36:29Z",
+              "completed_at": "2026-12-19T15:36:38Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:36:38Z",
+              "completed_at": "2026-12-19T15:36:38Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:36:38Z",
+              "completed_at": "2026-12-19T15:36:39Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:36:39Z",
+              "completed_at": "2026-12-19T15:36:40Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:36:40Z",
+              "completed_at": "2026-12-19T15:36:40Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-19T15:36:40Z",
+              "completed_at": "2026-12-19T15:36:40Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-19T15:36:40Z",
               "completed_at": null
             },
             {
@@ -245,6 +265,22 @@
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 56,
+              "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 57,
+              "name": "Post Set up Node 22",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
