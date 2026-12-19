@@ -1,55 +1,29 @@
-executing-against: eaf22553a376a202580e8ff52924ed939df83b48
-── 1. site serves the new files ──
-[03:32:30] ✅ justhodl.ai serves jh-chart-quant.js, the engine with the Quant panes and quant-tools.html
-[03:32:30] installing playwright
-── desktop chart ──
-[03:32:50] ✅ desktop: chart.html loaded the S&P 500
-[03:32:53] desktop Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR"], "below": true, "shown": true, "titles": true}
-[03:32:53] ✅ desktop: Quant icons sit under the Turns icons with each tool's tested record (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR'])
-[03:32:55] ✅ desktop: pressing ind:xgarch turned its pane on
-[03:32:57] ✅ desktop: pressing ind:xreg turned its pane on
-[03:33:01] ✅ desktop ^GSPC xmom: 12-1 momentum +8.1% · trend UP: trend funds are long · tested: cuts drawdowns, no return edge since 2011
-[03:33:01] ✅ desktop ^GSPC xvt: Size 0.56x of normal · risk 25% a year vs normal 14% · hold less than usual
-[03:33:02] ✅ desktop ^GSPC xgarch: GARCH: next 21 days 25% a year · 94th pct of its history · long run 17% · shocks fade by half in 48 bars
-[03:33:02] ✅ desktop ^GSPC xreg: Market regime STRESSED (15 days) · calm 0%, stressed 82%, crisis 18% · tested stock exposure 46% · data to 2026-12-18
-[03:33:02] ✅ desktop ^GSPC xhurst: Hurst 0.43 · snapping back (mean-reverting) · no tested edge (shown for reference)
-[03:33:02] ✅ desktop ^GSPC xcarry: Currency carry basket +426% since 1996 · long BRL ZAR MXN INR · short SEK EUR JPY CHF · (no carry data for this symbol; carry unwinds hit risk assets)
-[03:33:07] ✅ desktop ^GSPC xcvar: CVaR: worst 5% of bars average −4.2% · VaR −2.8% · over 21 days about −14% · tested well calibrated
-[03:33:11] desktop Kalman: {"on": true, "n": 14344, "bars": 14364, "last": {"time": 1797552000, "value": 7137.098856012168, "color": "#ef5350"}}
-[03:33:11] ✅ desktop: Kalman trend line on (14344 points)
-[03:33:15] ✅ desktop: chart.html loaded EURUSD
-[03:33:17] EURUSD carry: {"read": "EUR short rate 1.60 pts below the dollar's \u00b7 holding this pair earns \u22121.60 pts a year in carry", "tip": "EUR short rate 1.60 pts below the dollar's \u00b7 holding this pair earns \u22121.60 pts a year in carry\n\nCarry: the yield you collect for holding. Currencies: the currency's short-term interest rate minus the dollar's (OECD 3-month and call rates). Treasuries: 10-year yield minus the 3-month bill. Anything else: the currency carry basket, long the 4 currencies paying the most over the dollar, short the 4 paying the least (9 major + 5 emerging), monthly.\nBasket record: Sharpe 0.77 (7.5% a year, worst drop -17.4%) in 1996-2010 and 0.5 (3.7%, -17.5%) in 2011-2026; major currencies alone 0.62 and 0.35. Holding the 10-year only while the curve slopes up: Sharpe 0.07 vs 0.04 after 2010 (worst drop -23.8% vs -32.6%). Commodity carry needs futures curves with no free h
-[03:33:17] ✅ desktop EURUSD carry: EUR short rate 1.60 pts below the dollar's · holding this pair earns −1.60 pts a year in carry
-── desktop quant-tools.html ──
-[03:33:18] desktop page: {"ready": "1", "first": "S&P 500+11.8%down 31d26%900.57x\u22124.2%0.43", "rows": 49, "charts": 7, "verdicts": ["TESTED EDGE", "TESTED EDGE", "TESTED EDGE", "CUTS RISK", "CUTS RISK", "CUTS RISK", "CUTS RISK", "NO EDGE"], "wide": false}
-[03:33:18] ✅ desktop: quant-tools.html ready, S&P 500 first, 49 rows, 7 charts
-── phone-390 chart ──
-[03:33:24] ✅ phone-390: chart.html loaded the S&P 500
-[03:33:27] phone-390 Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR"], "below": true, "shown": true, "titles": true}
-[03:33:27] ✅ phone-390: Quant icons sit under the Turns icons with each tool's tested record (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR'])
-[03:33:30] ✅ phone-390: pressing ind:xgarch turned its pane on
-[03:33:32] ✅ phone-390: pressing ind:xreg turned its pane on
-[03:33:36] ✅ phone-390 ^GSPC xmom: 12-1 mom +8.1% · up
-[03:33:36] ✅ phone-390 ^GSPC xvt: Size 0.56x · risk 25%
-[03:33:36] ✅ phone-390 ^GSPC xgarch: GARCH 21d 25% · 94th pct
-[03:33:36] ✅ phone-390 ^GSPC xreg: Regime STRESSED · exposure 46%
-[03:33:36] ✅ phone-390 ^GSPC xhurst: Hurst 0.43 · mean-reverting
-[03:33:36] ✅ phone-390 ^GSPC xcarry: carry basket +426%
-[03:33:41] ✅ phone-390 ^GSPC xcvar: CVaR −4.2% · VaR −2.8%
-[03:33:45] phone-390 Kalman: {"on": true, "n": 14344, "bars": 14364, "last": {"time": 1797552000, "value": 7137.098856012168, "color": "#ef5350"}}
-[03:33:45] ✅ phone-390: Kalman trend line on (14344 points)
-── phone-390 quant-tools.html ──
-[03:33:48] phone-390 page: {"ready": "1", "first": "S&P 500+11.8%down 31d26%900.57x\u22124.2%0.43", "rows": 49, "charts": 7, "verdicts": ["TESTED EDGE", "TESTED EDGE", "TESTED EDGE", "CUTS RISK", "CUTS RISK", "CUTS RISK", "CUTS RISK", "NO EDGE"], "wide": false}
-[03:33:48] ✅ phone-390: quant-tools.html ready, S&P 500 first, 49 rows, 7 charts
-[03:33:48] ✅ phone: page fits the screen width
-── records on hover (S&P 500, desktop) ──
-[03:33:48] xmom: 12-1 momentum +8.1% · trend UP: trend funds are long · tested: cuts drawdowns, no return edge since 2011 |  | 12-1 momentum: the price change from 12 months ago to 1 month ago (the last month is skipped because it tends to reverse). Above 0 = trend up, the signal trend-following funds use. | Tested on 85 markets, month ends: the next month averaged 1.4% after an up signal vs 0.74% after a down one in 1996-2010, but 1.06% vs 1.11% in 2011-2026. S&P 500: 1.02% vs -0.77% before 2011, 0.87% vs 1.54% after (27 down months, quick rebounds). | Holding only while it is up, cash otherwise: worst drop -47.3% vs -67.8% (1996-2010) and -38.2% vs -46.8% (2011-2026), return per unit of risk 0.37 vs 0.5 af
-[03:33:48] xvt: Size 0.56x of normal · risk 25% a year vs normal 14% · hold less than usual |  | Volatility target size: how much of a normal position to hold so it carries its usual risk = the market's normal volatility (median so far) / GARCH's forecast for the next 21 days, capped at 2x. 0.5x means risk is about double normal. | Tested on 82 markets against holding the same average amount: worst drop smaller on 85% of markets (1996-2010) and 74% (2011-2026); median worst drop -52.2% vs -55.5%; average loss on the worst 5% of days 3.6% vs 4.04%. Return per unit of risk better on 70% before 2011 but only 48% after. | S&P 500 2011-2026: worst drop -17.4% vs -33.5%, 8.8% a year vs 11.1% at 12.9% vs 16.9% vol
-[03:33:48] xgarch: GARCH: next 21 days 25% a year · 94th pct of its history · long run 17% · shocks fade by half in 48 bars |  | GARCH(1,1) volatility forecast for the next 21 trading days (yearly %), the standard model banks use; thin line = last month's actual volatility; dashed = its long-run level. | Tested on 82 markets, refitted each year on data before that year: forecast error (QLIKE, lower is better) 0.304 vs 0.461 for last month's volatility, 0.396 for the last 3 months and 0.38 for the exponential average (RiskMetrics) in 2011-2026; it beat last month's volatility on 100% of markets and the exponential average on 99% (1996-2010: 97% and 67%). Its typical miss is 35% of the actual (exponential averag
-[03:33:48] xreg: Market regime STRESSED (15 days) · calm 0%, stressed 82%, crisis 18% · tested stock exposure 46% · data to 2026-12-18 |  | Market regime: a 3-state hidden Markov model on S&P 500 daily moves sorts each day into calm, stressed or crisis (fitted on 1990-2010: calm 9.3% volatility, stressed 18.2%, crisis 44.2%). Bars = chance of the most likely state, coloured by it. Same reading on every symbol. | A dip of more than 5% within a month came 53% of the time in the crisis state vs 7% when calm (1996-2010) and 45% vs 10% (2011-2026). | Holding the S&P 500 at 100% when calm, 50% stressed, 25% crisis (picked on 1996-2010): worst drop -13.7% vs -33.9% in 2011-2026 (Sharpe 0.74 vs 0.73, 7.1% vs 11.7% a
-[03:33:48] xhurst: Hurst 0.43 · snapping back (mean-reverting) · no tested edge (shown for reference) |  | Hurst exponent over the last 252 bars (variance scaling): above 0.55 moves tend to continue (trending), below 0.45 they tend to snap back, near 0.5 a random walk. Daily readings sit around 0.45-0.47. | Tested on 85 markets, month ends: following the last 3 months' trend paid 0.12 (risk-scaled) when Hurst was above 0.55 vs 0.05 in any month in 1996-2010, but 0.01 vs 0.04 in 2011-2026: the effect flipped. Fading 5-day moves when below 0.45 did no better than usual. | Verdict: no tested edge; shown for reference.
-[03:33:48] xcarry: Currency carry basket +426% since 1996 · long BRL ZAR MXN INR · short SEK EUR JPY CHF · (no carry data for this symbol; carry unwinds hit risk assets) |  | Carry: the yield you collect for holding. Currencies: the currency's short-term interest rate minus the dollar's (OECD 3-month and call rates). Treasuries: 10-year yield minus the 3-month bill. Anything else: the currency carry basket, long the 4 currencies paying the most over the dollar, short the 4 paying the least (9 major + 5 emerging), monthly. | Basket record: Sharpe 0.77 (7.5% a year, worst drop -17.4%) in 1996-2010 and 0.5 (3.7%, -17.5%) in 2011-2026; major currencies alone 0.62 and 0.35. Holding the 10-year only while the curve 
-[03:33:48] xcvar: CVaR: worst 5% of bars average −4.2% · VaR −2.8% · over 21 days about −14% · tested well calibrated |  | CVaR (expected shortfall): the average loss on the worst 5% of days, here filtered historical simulation (the last 500 days' moves divided by their own GARCH volatility, scaled to tomorrow's). Thin line = value at risk (the loss passed on 1 day in 20). | Tested on 85 markets, 476k market-days: losses went past the VaR on 4.98% (1996-2010) and 5.07% (2011-2026) of days (right = 5%), and the average loss on those days was 1.01x the forecast CVaR (right = 1). Plain history: 5.25% and 1.04x; the normal curve: 4.35% and 1.17x (it understates tail losses). | Verdict: a tested edge.
-[03:33:48] ✅ quant tools live on chart.html desktop and phone and on quant-tools.html
+executing-against: 936d0a9f2e6adf95c5fcc2154412a527e9d7d0d3
+── 1. deploy ──
+[05:31:09] deployed 2026-12-19T05:31:00.000+0000, 1536 MB, 600 s
+[05:31:09] ✅ the engine 1.1.0 is deployed
+── 2. run ──
+[05:32:48] log: [WARNING]	2026-12-19T05:31:11.002Z	a649c7e7-e28e-4849-9cb3-a2397d6b8398	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+[05:32:48] log: [WARNING]	2026-12-19T05:31:11.027Z	a649c7e7-e28e-4849-9cb3-a2397d6b8398	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+[05:32:48] log: inputs: 41 stocks for the absorption ratio
+[05:32:48] log: inputs: 46 price series, 14 currencies, 25 rate tables, FRED {'DTB3': 9246, 'DGS3MO': 9246, 'DGS5': 9246, 'DGS10': 9246, 'DGS30': 9246, 'VIXCLS': 9341, 'BAA10Y': 9240}
+[05:32:48] log: wrote {'doc': 15228, 'hist': 60248, 'regime': 31668, 'carry': 25464, 'market': 122079, 'spx': 50647} in 76.8 s
+[05:32:48] log: REPORT RequestId: a649c7e7-e28e-4849-9cb3-a2397d6b8398	Duration: 76905.62 ms	Billed Duration: 77079 ms	Memory Size: 1536 MB	Max Memory Used: 352 MB	Init Duration: 172.97 ms	
+XRAY TraceId: 1-6b26169d-7bfba97372dd7b4b172232c8	SegmentId: a562e9559481c113	Sampled: true
+[05:32:48] ✅ the engine wrote data/quant-tools.json
+[05:32:48] ✅ version 1.1.0
+[05:32:48] as of 2026-12-18, 76.3 s, board 43 of 43
+[05:32:48] notes {}
+[05:32:48] input notes {"stock:AAPL": "first read", "stock:MSFT": "first read", "stock:AMD": "first read", "stock:INTC": "first read", "stock:CSCO": "first read", "stock:ORCL": "first read", "stock:IBM": "first read", "stock:ADBE": "first read", "stock:QCOM": "first read", "stock:TXN": "first read", "stock:MU": "first read", "stock:JPM": "first read", "stock:BAC": "first read", "stock:WFC": "first read", "stock:C": "first read", "stock:CVX": "first read", "stock:COP": "first read", "stock:SLB": "first read", "stock:OXY": "first read", "stock:JNJ": "first read", "stock:PFE": "first read", "stock:MRK": "first read", "stock:UNH": "first read", "stock:LLY": "first read", "stock:KO": "first read", "stock:PEP": "first read", "stock:WMT": "first read", "stock:COST": "first read", "stock:HD": "first read", "stock:LOW": "first read", "stock:MCD": "first read", "stock:NKE": "first read", "stock:SBUX": "first read", "stock:DIS": "first read", "stock:BA": "first read", "stock:CAT": "first read", "stock:DE": "first read", "stock:GE": "first read", "stock:F": "first read", "stock:T": "first read", "stock:VZ": "first read"}
+[05:32:48] market now: {"vrp": {"vrp": -231.3, "vix": 20.38, "garch21": 25.43, "pct": 2.1, "hold": false}, "credit": {"spread": 1.59, "vs_1y": -0.023, "widening": false, "pct": 10.7}, "fragility": {"ar": 0.6804, "ar_shift": 2.92, "turb_pct": 57.8, "markets": 41}}
+[05:32:48] ✅ volatility risk premium read
+[05:32:48] ✅ credit spread trend read
+[05:32:48] ✅ fragility: absorption over 41 stocks, shift 2.92, turbulence 57.8
+[05:32:48] ✅ S&P 500 first with pain, correlation and CUSUM: {"id": "SPY", "pain": {"dd": -0.0633, "high_d": "2026-10-06", "mdd": -0.5518, "ulcer": 0.0325, "ret3": 0.1716, "martin": 4.9, "sortino": 1.54, "calmar": 0.92, "mdd3": -0.1876}, "corr": {"forecast": 0.999, "last_year": 0.998, "capture": 1.01, "dbeta": 1.01, "beta": 1.01, "tail": 1.0}, "cusum": {"state": -1, "up": 3.97, "down": -1.07, "h": 12.0, "days": 20, "since": "2026-11-19"}}
+[05:32:48] ✅ 43 board rows carry the second batch
+[05:32:48] ✅ market.json 7793 days 1996-01-02..2026-12-18
+[05:32:48] ✅ spx.json 9310 closes from 1990-01-02 to 2026-12-18
+[05:32:48] state: {"version": "1.1.0", "at": "2026-12-19T05:31:17+00:00", "as_of": "2026-12-18", "bytes": {"doc": 15228, "hist": 60248, "regime": 31668, "carry": 25464, "market": 122079, "spx": 50647}, "elapsed_seconds": 76.7}
+[05:32:48] ✅ private stock bank holds 41 files
 
-→ Report written to aws/ops/reports/latest/ops_10944_quant_tools_live.md
+→ Report written to aws/ops/reports/latest/ops_11200_quant_more_first_run.md
