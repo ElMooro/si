@@ -1646,6 +1646,13 @@
    "sha256": "871461ec5df7d77cd4d4f2c56fc8f8574ac2a6b9a2070a95948f75f195e3ee43",
    "status": "success"
   },
+  "aws/ops/pending/ops_11205_credit_ccc_run_and_live.py": {
+   "commit": "2572abc536eec3464c88b6be251240ecd867f584",
+   "recorded_at": "2026-12-19T15:29:05Z",
+   "run_id": "50503577989",
+   "sha256": "498a80f77af0b21671dda3a92485a9a6f73342ae432a51a6f044989cc03b8027",
+   "status": "success"
+  },
   "aws/ops/pending/ops_11400_pick_models_inputs.py": {
    "commit": "1f18128879471e11db470a910ffa3601b6de7c80",
    "recorded_at": "2026-12-19T06:37:33Z",
