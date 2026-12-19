@@ -25,7 +25,7 @@ NAME = "ops_12601_earnings_growth_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-earnings-growth", "justhodl-earnings-growth-daily"
 DOC, HIST = "data/earnings-growth.json", "data/earnings-growth/history.json"
-PUSHED = datetime(2026, 12, 19, 16, 0, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 19, 15, 50, 0, tzinfo=timezone.utc)
 T0 = time.time()
 
 
