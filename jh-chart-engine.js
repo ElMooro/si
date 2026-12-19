@@ -5636,6 +5636,7 @@ else if(o.id==="rvol"){
   function afterPanes(wrap){
     try{ paneNote(wrap); }catch(eN){}
     try{ fitPanes(); }catch(eF){}
+    try{ paneKeepInView(); }catch(eK){}
     try{
       var mr=chart.timeScale().getVisibleLogicalRange(), mw=0;
       try{ mw=chart.priceScale("right").width()||0; }catch(eW){}
@@ -9032,11 +9033,12 @@ else if(o.id==="rvol"){
   window.jhToggleIndicator=function(id,on){
     var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0];
     if(!it) return null;
+    var was=!!it.on;
     it.on=on==null?!it.on:!!on; it.hide=false;
-    if(it.on && OSC.indexOf(it)>=0 && it.externalPane!==true) paneRoomFor(it);
+    if(it.on && !was && OSC.indexOf(it)>=0 && it.externalPane!==true) paneRoomFor(it);
     if(lastBars.length) paint(lastBars);
     try{ saveLay(); }catch(e){}
-    if(it.on && OSC.indexOf(it)>=0) paneShow(it.id);
+    if(it.on && !was && OSC.indexOf(it)>=0) paneShow(it.id);
     return !!it.on;
   };
   /* 2026-12-19 (Khalid: "Trebd breaks cusum dont work", then CVaR, Hurst, GARCH, VolT, Mom): only six indicator windows
@@ -9057,14 +9059,23 @@ else if(o.id==="rvol"){
     try{ toast("Six indicator windows fit: closed "+drop.map(function(o){ return o.n; }).join(", ")+" to show "+it.n); }catch(eT){}
   }
   function paneShow(id){
+    paneFocus={id:id, until:Date.now()+6000};
     setTimeout(function(){
       try{
         var el=document.querySelector('#oscwrap .osc[data-oid="'+id+'"]'); if(!el) return;
-        el.scrollIntoView({block:"nearest", behavior:"smooth"});
+        el.scrollIntoView({block:"nearest"});
         el.style.transition="box-shadow .3s"; el.style.boxShadow="inset 0 0 0 2px #00e5ff";
         setTimeout(function(){ el.style.boxShadow=""; }, 1200);
       }catch(eS){}
     }, 60);
+  }
+  /* 2026-12-19 (ops 11203): Carry, Corr, Picks, Cal and Score read a file of their own and redraw the windows when it lands, which
+     put the list back at the top; for six seconds after a press the window just opened is kept in view through those redraws. */
+  var paneFocus=null;
+  function paneKeepInView(){
+    if(!paneFocus || Date.now()>paneFocus.until) return;
+    var el=document.querySelector('#oscwrap .osc[data-oid="'+paneFocus.id+'"]'); if(!el) return;
+    el.scrollIntoView({block:"nearest"});
   }
   window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };
   window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };

@@ -1,0 +1,21 @@
+{
+ "$comment": "ops 11203 (Dec 19 2026, after Khalid's \"cusum dont work\" reports): Carry, Corr, Picks, Cal and Score read a file of their own and redraw the windows when it lands, which put the list back at the top. paneShow now remembers the window just opened (paneFocus) and afterPanes keeps it in view for six seconds (paneKeepInView). chart.html is unchanged. Peeled first inside peelCcc. A window already on (a pane redrawing after its file loads calls jhToggleIndicator(id,true)) no longer counts as newly opened, so it neither makes room nor takes the focus.",
+ "jh-chart-engine.js": {
+  "after": "55cc8bf524e11344a5c184167e73d5c591d058e507efc7e928012d161a3bbba7",
+  "before": "a465392b3f8643151fa58fb6b36a8ec8c8d7c6abe17bc38a6ef79d22596f9a93",
+  "pairs": [
+   [
+    "    try{ fitPanes(); }catch(eF){}\n    try{ paneKeepInView(); }catch(eK){}\n",
+    "    try{ fitPanes(); }catch(eF){}\n"
+   ],
+   [
+    "  function paneShow(id){\n    paneFocus={id:id, until:Date.now()+6000};\n    setTimeout(function(){\n      try{\n        var el=document.querySelector('#oscwrap .osc[data-oid=\"'+id+'\"]'); if(!el) return;\n        el.scrollIntoView({block:\"nearest\"});\n        el.style.transition=\"box-shadow .3s\"; el.style.boxShadow=\"inset 0 0 0 2px #00e5ff\";\n        setTimeout(function(){ el.style.boxShadow=\"\"; }, 1200);\n      }catch(eS){}\n    }, 60);\n  }\n  /* 2026-12-19 (ops 11203): Carry, Corr, Picks, Cal and Score read a file of their own and redraw the windows when it lands, which\n     put the list back at the top; for six seconds after a press the window just opened is kept in view through those redraws. */\n  var paneFocus=null;\n  function paneKeepInView(){\n    if(!paneFocus || Date.now()>paneFocus.until) return;\n    var el=document.querySelector('#oscwrap .osc[data-oid=\"'+paneFocus.id+'\"]'); if(!el) return;\n    el.scrollIntoView({block:\"nearest\"});\n  }\n",
+    "  function paneShow(id){\n    setTimeout(function(){\n      try{\n        var el=document.querySelector('#oscwrap .osc[data-oid=\"'+id+'\"]'); if(!el) return;\n        el.scrollIntoView({block:\"nearest\", behavior:\"smooth\"});\n        el.style.transition=\"box-shadow .3s\"; el.style.boxShadow=\"inset 0 0 0 2px #00e5ff\";\n        setTimeout(function(){ el.style.boxShadow=\"\"; }, 1200);\n      }catch(eS){}\n    }, 60);\n  }\n"
+   ],
+   [
+    "    if(!it) return null;\n    var was=!!it.on;\n    it.on=on==null?!it.on:!!on; it.hide=false;\n    if(it.on && !was && OSC.indexOf(it)>=0 && it.externalPane!==true) paneRoomFor(it);\n    if(lastBars.length) paint(lastBars);\n    try{ saveLay(); }catch(e){}\n    if(it.on && !was && OSC.indexOf(it)>=0) paneShow(it.id);",
+    "    if(!it) return null;\n    it.on=on==null?!it.on:!!on; it.hide=false;\n    if(it.on && OSC.indexOf(it)>=0 && it.externalPane!==true) paneRoomFor(it);\n    if(lastBars.length) paint(lastBars);\n    try{ saveLay(); }catch(e){}\n    if(it.on && OSC.indexOf(it)>=0) paneShow(it.id);"
+   ]
+  ]
+ }
+}

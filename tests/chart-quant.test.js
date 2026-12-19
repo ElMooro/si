@@ -393,7 +393,7 @@ test('icons always show their window: a seventh window closes the oldest icon wi
   vm.runInNewContext(eng.slice(a, b) + ';this.paneRoomFor=paneRoomFor;', c2);
   many[6].on = true; c2.paneRoomFor(many[6]);                // six of the chart's own: the first of them makes room
   assert.deepEqual(many.filter((o) => o.on).map((o) => o.id), ['b', 'c', 'd', 'e', 'f', 'xcusum']);
-  assert.ok(eng.includes('if(it.on && OSC.indexOf(it)>=0) paneShow(it.id);'));
+  assert.ok(eng.includes('if(it.on && !was && OSC.indexOf(it)>=0) paneShow(it.id);'));   // a redraw of a window already on takes no room or focus
 });
 
 // 1.4.1: an S&P 500 stock's score comes from its pick ranks, fetched on first draw; the pane must redraw when they land
@@ -423,11 +423,20 @@ test('credit spread trend runs on the CCC & lower spread: record, hover, menu ro
   const eng = read('jh-chart-engine.js');
   assert.ok(eng.includes('row("xcred","Credit spread trend (CCC & lower high yield)")'));
   const L = require('./fixtures/chart-ccc/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelPaneFocus(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // pane focus layer sits on top (below)
   assert.equal(sha(ledger.peelCcc(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
   const page = read('jh-quant-tools.js') + read('quant-tools.html');
   assert.ok(!/Baa corporate minus 10-year|Baa minus 10-year|Baa spread, change/.test(page));
   assert.match(page, /CCC &amp; lower high yield|CCC & lower high yield/);
   const bm = read('aws/lambdas/justhodl-quant-tools/source/qt_build_more.py');
   assert.match(bm, /CREDIT_SID = "BAMLH0A3HYC"/);
+});
+
+test('a window opened from an icon stays in view through redraws of panes that read their own file (ops 11203)', () => {
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('    try{ paneKeepInView(); }catch(eK){}'));
+  assert.match(eng, /paneFocus=\{id:id, until:Date\.now\(\)\+6000\};/);
+  const L = require('./fixtures/chart-pane-focus/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelPaneFocus(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });
