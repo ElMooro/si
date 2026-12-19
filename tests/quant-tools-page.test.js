@@ -67,3 +67,37 @@ test('the page loads the module, names the engine and keeps its own order', () =
   assert.ok(html.includes('data-jh-own-order'));
   for (const id of ['qt-today', 'qt-score', 'qt-board', 'qt-regime', 'qt-mom', 'qt-carry', 'qt-spx-vol', 'qt-spx-size', 'qt-spx-cvar', 'qt-spx-hurst']) assert.ok(html.includes('id="' + id + '"'), id);
 });
+
+// Second batch (Khalid, 2026-12-19 04:49 UTC: "I loveeeee these mathematical formulas keep adding whatever ones that you
+// think would improve my system"): today tiles, scorecard, risk board with leaders by Martin ratio and the S&P 500 first.
+test('second batch: today tiles read the market file and the S&P 500 row', () => {
+  const h = P.moreToday(doc);
+  for (const s of ['Volatility risk premium', 'Credit spread trend', 'S&P 500 trend break (CUSUM)', 'S&P 500 drawdown', 'Fragility']) assert.ok(h.includes(s), s);
+  assert.ok(!/NaN|undefined/.test(h));
+});
+
+test('second batch: scorecard lists six tools with plain verdicts and the tool left out', () => {
+  const h = P.moreScorecard(doc);
+  for (const n of ['Volatility risk premium', 'Correlation &amp; crash link', 'Trend breaks (CUSUM)', 'Credit spread trend', 'Drawdown &amp; Ulcer', 'Fragility (absorption, turbulence)']) assert.ok(h.includes(n), n);
+  assert.equal((h.match(/TESTED EDGE/g) || []).length, 2);
+  assert.equal((h.match(/CUTS RISK/g) || []).length, 2);
+  assert.equal((h.match(/NO EDGE/g) || []).length, 2);
+  assert.match(h, /Tested and left out:<\/b> half-Kelly/);
+  assert.ok(!/NaN|undefined/.test(h));
+});
+
+test('second batch: risk board pins the S&P 500 and puts the best Martin ratio next', () => {
+  const h = P.riskBoardHtml(doc);
+  const rows = [...h.matchAll(/data-id='([^']+)'/g)].map((m) => m[1]);
+  assert.equal(rows[0], 'SPY');
+  const martin = (id) => doc.board.find((r) => r.id === id).pain.martin;
+  for (let i = 2; i < rows.length; i++) { const a = martin(rows[i - 1]), b = martin(rows[i]); if (Number.isFinite(a) && Number.isFinite(b)) assert.ok(a >= b, rows[i - 1] + ' ' + rows[i]); }
+  assert.ok(h.includes('Crash link') && h.includes('CUSUM') && !/NaN|undefined/.test(h));
+});
+
+test('second batch: the page carries the three new sections, numbered after the first seven', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'quant-tools.html'), 'utf8');
+  for (const [id, n] of [['s-more', 8], ['s-gauges', 9], ['s-rboard', 10], ['s-method', 11]]) assert.ok(html.includes('<section id="' + id + '" data-jh-sec="' + n + '">'), id);
+  assert.ok(html.includes('data-qt-gm="yoy"') && html.includes('id="qt-g-vrp"') && html.includes('id="qt-rboard"'));
+  assert.ok(hist.market && hist.market.d.length === hist.market.vix.length);
+});

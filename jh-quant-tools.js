@@ -1,4 +1,8 @@
-/* jh-quant-tools.js 1.0.0 (2026-12-19) - the page behind /quant-tools.html.
+/* jh-quant-tools.js 1.1.0 (2026-12-19) - the page behind /quant-tools.html. 1.1.0 adds the second batch (Khalid, 2026-12-19 04:49 UTC:
+   "I loveeeee these mathematical formulas keep adding whatever ones that you think would improve my system"): six more tools
+   with their scorecard, three market gauges since 1996 (volatility risk premium, credit spread trend, fragility) with a
+   change-on-a-year view, and a risk board of every market (drawdown, Ulcer, Martin, Sortino, Calmar, correlation and crash
+   link with the S&P 500, CUSUM break), leaders by Martin ratio at the top and the S&P 500 pinned first.
    Khalid, 2026-12-19: "Any other mathematical tools worth adding to my system? Focus on the widely used by hedge funds and
    institutional invetsors first" ... "Test and add all 8".
    Reads /data/quant-tools.json and /data/quant-tools/history.json (engine justhodl-quant-tools, daily 23:15 UTC). Draws
@@ -8,7 +12,7 @@
    change-on-a-year view. Pure helpers are exported for tests/quant-tools-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   function oldMonth() { var t = new Date(); t.setUTCMonth(t.getUTCMonth() - 3); return t.toISOString().slice(0, 7); }
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", cyan: "#22d3ee", grey: "#8c8c8c", calm: "#22c55e", stressed: "#f59e0b", crisis: "#ef4444", acc: "#F0B429" };
   var TOOL_NAMES = { momentum: "12-1 momentum", voltarget: "Vol target size", garch: "GARCH volatility", regime: "Market regime (HMM)", hurst: "Hurst exponent", carry: "Carry", kalman: "Kalman trend", cvar: "CVaR (expected shortfall)" };
@@ -217,6 +221,58 @@
       "</tbody></table></div><p class='qt-note'>Treasury curve carry today: 10-year " + f2(bd.y10) + "% minus 3-month bill " + f2(bd.bill) + "% = <b>" + sgn(bd.spread, 2) + " pts</b> (" + esc(bd.d || "") + "). Commodity carry needs futures curves, which have no free history, so it is left out.</p>";
   }
 
+  /* ---------------------------------------------------------------- second batch (1.1.0) */
+  var MORE_NAMES = { vrp: "Volatility risk premium", corr: "Correlation & crash link", cusum: "Trend breaks (CUSUM)", credit: "Credit spread trend", pain: "Drawdown & Ulcer", fragility: "Fragility (absorption, turbulence)" };
+  function moreToday(doc) {
+    var mn = doc.market_now || {}, v = mn.vrp || {}, c = mn.credit || {}, f = mn.fragility || {}, s = (doc.board || [])[0] || {}, pn = s.pain || {}, cu = s.cusum || {};
+    function tile(lbl, big, cls, say) { return "<div class='qt-tile'><div class='lbl'>" + lbl + "</div><div class='big " + (cls || "") + "'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
+    var gap = num(v.vix) && num(v.garch21) ? v.vix - v.garch21 : NaN;
+    return "<div class='qt-tiles'>" +
+      tile("Volatility risk premium", sgn(gap, 1) + " pts", gap >= 0 ? "pos" : "neg", "VIX " + f2(v.vix) + " vs GARCH " + f2(v.garch21) + " (S&P 500, next 21 days)<br>tested rule: <b>" + (v.hold ? "hold the S&P 500" : "step out until it turns positive") + "</b>" + (num(v.pct) ? " \u00b7 " + Math.round(v.pct) + "th pct since 1996" : "")) +
+      tile("Credit spread trend", f2(c.spread) + " pts", c.widening ? "neg" : "pos", "Baa corporate minus 10-year \u00b7 " + (c.widening ? "above" : "below") + " its 1-year average by " + (num(c.vs_1y) ? Math.abs(c.vs_1y).toFixed(2) : "\u2014") + "<br>tested rule: <b>" + (c.widening ? "half position" : "full position") + "</b>") +
+      tile("S&P 500 trend break (CUSUM)", cu.state > 0 ? "UP" : (cu.state < 0 ? "DOWN" : "\u2014"), cu.state > 0 ? "pos" : "neg", "last break " + esc(cu.since || "\u2014") + " (" + (cu.days || 0) + " days) \u00b7 sums +" + f2(cu.up) + " / " + f2(cu.down) + " of \u00b1" + (cu.h || 12) + "<br>tested rule: <b>" + (cu.state < 0 ? "half position" : "full position") + "</b>") +
+      tile("S&P 500 drawdown", pc(pn.dd), pn.dd < -0.1 ? "neg" : "", "from the high of " + esc(pn.high_d || "\u2014") + " \u00b7 Ulcer " + (num(pn.ulcer) ? (pn.ulcer * 100).toFixed(1) + "%" : "\u2014") + "<br>3 years: Martin " + f2(pn.martin) + " \u00b7 Sortino " + f2(pn.sortino) + " \u00b7 Calmar " + f2(pn.calmar)) +
+      tile("Fragility", f2(f.ar_shift) + " sd", num(f.ar_shift) && f.ar_shift >= 1 ? "warn" : "", "absorption shift across " + (f.markets || 41) + " large US stocks (above 1 = tightly coupled) \u00b7 turbulence " + (num(f.turb_pct) ? Math.round(f.turb_pct) + "th pct" : "\u2014") + "<br>no tested edge (reference)") +
+      "</div>";
+  }
+  function moreScorecard(doc) {
+    var R = doc.record_more || {};
+    function row(k, a, b, note) { return "<tr><td class='nm'>" + esc(MORE_NAMES[k]) + "</td><td>" + verdictTag((R[k] || {}).verdict) + "</td><td>" + a + "</td><td>" + b + "</td><td class='note'>" + note + "</td></tr>"; }
+    var v = R.vrp, c = R.corr, u = R.cusum, cr = R.credit, p = R.pain, f = R.fragility;
+    if (!v || !c || !u || !cr || !p || !f) return "<div class='qt-empty'>the second batch's record is not in this data yet</div>";
+    return "<div class='qt-scroll'><table class='qt-tbl'><thead><tr><th>Tool</th><th>Verdict</th><th>1996-2010 (rules picked)</th><th>2011-2026 (checked)</th><th>What it means for you</th></tr></thead><tbody>" +
+      row("vrp", "S&P " + v.spx.train.rule.cagr + "% a year vs " + v.spx.train.hold.cagr + "% (Sharpe " + v.spx.train.rule.sharpe + " vs " + v.spx.train.hold.sharpe + ")", v.spx.test.rule.cagr + "% vs " + v.spx.test.hold.cagr + "% invested " + v.spx.test.invested + "% of the time; worst drop " + v.spx.test.rule.mdd + "% vs " + v.spx.test.hold.mdd + "%", "When options price in less risk than the model expects, the S&P 500 did worse; top fifth of the premium +" + v.next_3m.test.top + "% in 3 months vs " + v.next_3m.test.all + "%.") +
+      row("corr", "miss " + c.miss.train.forecast + " vs " + c.miss.train.last_year + " (last year)", "miss " + c.miss.test.forecast + " vs " + c.miss.test.last_year + "; better on " + c.beats_last_year_pct.test + "% of " + c.markets.test + " markets", "Pick diversifiers: low crash link held up (lowest third fell " + c.capture_thirds.test.low + "x the S&P on its worst days the next year).") +
+      row("cusum", "worst drop smaller on " + u.drawdown_better_pct.train + "% of markets", "smaller on " + u.drawdown_better_pct.test + "% (median " + u.median_mdd_cut.test + " pts); Sharpe better on " + u.sharpe_better_pct.test + "%", "A slow, statistical break signal (about " + u.switches.test + " a year) that keeps drawdowns smaller.") +
+      row("credit", "S&P worst drop " + cr.spx.train.rule.mdd + "% vs " + cr.spx.train.hold.mdd + "%", "worst drop " + cr.spx.test.rule.mdd + "% vs " + cr.spx.test.hold.mdd + "%; Sharpe " + cr.spx.test.rule.sharpe + " vs " + cr.spx.test.hold.sharpe, "Widening credit: 5% dips " + cr.dip5.test.widening + "% of the time vs " + cr.dip5.test.all + "%.") +
+      row("pain", "Ulcer ranks drawdowns " + p.predict_drawdown.train.ulcer + " (volatility " + p.predict_drawdown.train.volatility + ")", p.predict_drawdown.test.ulcer + " (volatility " + p.predict_drawdown.test.volatility + ")", "Reads how deep and long the pain is; as a signal, volatility does the job better.") +
+      row("fragility", "absorption rule Sharpe " + f.absorb.train.rule.sharpe + " vs " + f.absorb.train.hold.sharpe, f.absorb.test.rule.sharpe + " vs " + f.absorb.test.hold.sharpe + "; turbulence " + f.turb.test.rule.sharpe + " vs " + f.turb.test.hold.sharpe, "Famous systemic risk gauges that stopped working after 2010; shown for reference.") +
+      "</tbody></table></div>" + (R.left_out && R.left_out.kelly ? "<p class='qt-note'><b>Tested and left out:</b> " + esc(R.left_out.kelly) + ".</p>" : "");
+  }
+  var RS = { key: 3, dir: -1 };
+  function riskBoardHtml(doc) {
+    var COLS = [
+      ["Market", null], ["Drawdown", function (r) { return (r.pain || {}).dd; }], ["Ulcer", function (r) { return (r.pain || {}).ulcer; }],
+      ["Martin 3y", function (r) { return (r.pain || {}).martin; }], ["Sortino 3y", function (r) { return (r.pain || {}).sortino; }], ["Calmar 3y", function (r) { return (r.pain || {}).calmar; }],
+      ["Corr fcst", function (r) { return (r.corr || {}).forecast; }], ["Crash link", function (r) { return (r.corr || {}).capture; }], ["Down beta", function (r) { return (r.corr || {}).dbeta; }],
+      ["CUSUM", function (r) { return (r.cusum || {}).state; }]];
+    var rows = sortBoard(doc.board || [], RS.key != null ? COLS[RS.key][1] : null, RS.dir);
+    var h = "<div class='qt-scroll'><table class='qt-tbl qt-board qt-rboard'><thead><tr>" + COLS.map(function (c, i) { return "<th data-rs='" + i + "'" + (i ? " class='num'" : "") + ">" + c[0] + (RS.key === i ? (RS.dir < 0 ? " \u25be" : " \u25b4") : "") + "</th>"; }).join("") + "</tr></thead><tbody>";
+    rows.forEach(function (r) {
+      var p = r.pain || {}, c = r.corr || {}, u = r.cusum || {};
+      h += "<tr" + (r.id === "SPY" ? " class='bench'" : "") + " data-id='" + esc(r.id) + "'><td class='nm'>" + esc(r.n) + "</td>" +
+        "<td class='num " + (p.dd < -0.2 ? "neg" : (p.dd < -0.1 ? "warn" : "")) + "'>" + pc(p.dd) + "</td>" +
+        "<td class='num'>" + (num(p.ulcer) ? (p.ulcer * 100).toFixed(1) + "%" : "\u2014") + "</td>" +
+        "<td class='num " + (p.martin >= 1 ? "pos" : (p.martin < 0 ? "neg" : "")) + "'>" + f2(p.martin) + "</td>" +
+        "<td class='num'>" + f2(p.sortino) + "</td><td class='num'>" + f2(p.calmar) + "</td>" +
+        "<td class='num'>" + f2(c.forecast) + "</td>" +
+        "<td class='num " + (c.capture < 0.3 ? "pos" : (c.capture > 1.2 ? "neg" : "")) + "'>" + (num(c.capture) ? c.capture.toFixed(2) + "x" : "\u2014") + "</td>" +
+        "<td class='num'>" + f2(c.dbeta) + "</td>" +
+        "<td class='num " + (u.state > 0 ? "pos" : "neg") + "'>" + (u.state > 0 ? "up" : (u.state < 0 ? "down" : "\u2014")) + (u.since ? " <span class='qt-dim'>" + esc(String(u.since).slice(2)) + "</span>" : "") + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+
   function mount(win) {
     var doc0 = win.document;
     function $(id) { return doc0.getElementById(id); }
@@ -255,6 +311,37 @@
           lineChart($("qt-carry-chart"), { log: true, monthly: true, fmt: function (v) { return v.toFixed(2) + "x"; }, series: [{ name: "carry basket", color: COL.cyan, pts: cumulative(cbs, 1).map(function (x) { return [toTime(x[0]), x[1]]; }) }] });
           set("qt-carry-years", "<div class='qt-sub'>Carry basket, each year</div>" + yearBars(yearly(cbs, 1)));
         }
+        set("qt-more-today", moreToday(doc));
+        set("qt-more-score", moreScorecard(doc));
+        function drawRisk() {
+          set("qt-rboard", riskBoardHtml(doc));
+          [].forEach.call(doc0.querySelectorAll("#qt-rboard th[data-rs]"), function (th) {
+            th.addEventListener("click", function () { var i = +th.getAttribute("data-rs"); if (!i) { RS.key = null; } else if (RS.key === i) RS.dir = -RS.dir; else { RS.key = i; RS.dir = -1; } drawRisk(); });
+          });
+          [].forEach.call(doc0.querySelectorAll("#qt-rboard tr[data-id]"), function (tr) {
+            tr.addEventListener("click", function () { var id = tr.getAttribute("data-id"); if (/^(FX:|UST)/.test(id)) return; win.location.href = "/chart.html?s=" + encodeURIComponent(id); });
+          });
+        }
+        drawRisk();
+        var hm2 = hist.market || {};
+        if (hm2.d) {
+          var tm = hm2.d.map(toTime);
+          var ser = function (k, f) { return (hm2[k] || []).map(function (v, i) { return [tm[i], num(v) ? (f ? f(v) : v) : NaN]; }); };
+          var gapS = (hm2.vix || []).map(function (v, i) { var g = (hm2.garch21 || [])[i]; return [tm[i], num(v) && num(g) ? v - g : NaN]; });
+          var gm = "lvl";
+          var drawGauges = function () {
+            if (gm === "lvl") {
+              lineChart($("qt-g-vrp"), { fmt: function (v) { return v.toFixed(0); }, series: [{ name: "VIX", color: COL.cyan, pts: ser("vix") }, { name: "GARCH 21-day forecast", color: COL.amber, pts: ser("garch21") }] });
+              lineChart($("qt-g-cred"), { fmt: function (v) { return v.toFixed(2); }, series: [{ name: "Baa minus 10-year", color: COL.dn, pts: ser("spread") }] });
+            } else {
+              lineChart($("qt-g-vrp"), { zero: true, fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(0) + " pts"; }, series: [{ name: "VIX minus GARCH, change on a year", color: COL.cyan, pts: yoyChange(gapS) }] });
+              lineChart($("qt-g-cred"), { zero: true, fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2); }, series: [{ name: "Baa spread, change on a year", color: COL.dn, pts: yoyChange(ser("spread")) }] });
+            }
+            lineChart($("qt-g-frag"), { zero: true, fmt: function (v) { return v.toFixed(1); }, series: [{ name: "absorption shift (sd)", color: "#ab47bc", pts: ser("ar_shift") }, { name: "turbulence pct / 25", color: COL.grey, pts: ser("turb_pct", function (v) { return v / 25; }) }] });
+          };
+          drawGauges();
+          [].forEach.call(doc0.querySelectorAll("[data-qt-gm]"), function (b) { b.addEventListener("click", function () { gm = b.getAttribute("data-qt-gm"); [].forEach.call(doc0.querySelectorAll("[data-qt-gm]"), function (x) { x.classList.toggle("on", x === b); }); drawGauges(); }); });
+        }
         var sp = hist.spx || {};
         if (sp.d) {
           var t = sp.d.map(toTime);
@@ -276,7 +363,7 @@
       .catch(function (e) { set("qt-status", "Could not load the quant tools data (" + esc(e && e.message || e) + ")."); doc0.documentElement.setAttribute("data-qt-ready", "err"); });
   }
 
-  var api = { version: VERSION, mount: mount, yearly: yearly, cumulative: cumulative, sortBoard: sortBoard, yoyChange: yoyChange, scorecard: scorecard, boardHtml: boardHtml, today: today, regimeHtml: regimeHtml, carryHtml: carryHtml, momHtml: momHtml };
+  var api = { version: VERSION, mount: mount, moreToday: moreToday, moreScorecard: moreScorecard, riskBoardHtml: riskBoardHtml, yearly: yearly, cumulative: cumulative, sortBoard: sortBoard, yoyChange: yoyChange, scorecard: scorecard, boardHtml: boardHtml, today: today, regimeHtml: regimeHtml, carryHtml: carryHtml, momHtml: momHtml };
   if (typeof window !== "undefined") window.JHQuantTools = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })();

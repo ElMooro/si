@@ -262,6 +262,13 @@
     {id:"xhurst",n:"Hurst exponent",on:0,cat:"Quant",k:"quant",c:"#9598a1"},
     {id:"xcarry",n:"Carry",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},
     {id:"xcvar",n:"CVaR (expected shortfall)",on:0,cat:"Quant",k:"quant",c:"#ef5350"},
+    /* 2026-12-19 quant tools, second batch (jh-chart-quant.js 1.1.0): six more, tested since 1996 */
+    {id:"xvrp",n:"Volatility risk premium",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
+    {id:"xcorr",n:"Correlation & crash link",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},
+    {id:"xcusum",n:"Trend breaks (CUSUM)",on:0,cat:"Quant",k:"quant",c:"#ef5350"},
+    {id:"xcred",n:"Credit spread trend",on:0,cat:"Quant",k:"quant",c:"#ef5350"},
+    {id:"xpain",n:"Drawdown & Ulcer",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
+    {id:"xfrag",n:"Fragility (absorption, turbulence)",on:0,cat:"Quant",k:"quant",c:"#ab47bc"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -8047,6 +8054,12 @@ else if(o.id==="rvol"){
       row("xcarry","Carry (rate gap, curve, carry basket)")+
       row("kalm","Kalman trend line (on price)")+
       row("xcvar","CVaR: average loss on the worst 5% of days")+
+      row("xvrp","Volatility risk premium (VIX vs GARCH)")+
+      row("xcorr","Correlation & crash link with the S&P 500")+
+      row("xcusum","Trend breaks (CUSUM)")+
+      row("xcred","Credit spread trend (Baa minus 10-year)")+
+      row("xpain","Drawdown & Ulcer (Martin, Sortino, Calmar)")+
+      row("xfrag","Fragility: absorption ratio and turbulence")+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+

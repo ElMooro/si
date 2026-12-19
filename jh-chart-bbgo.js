@@ -71,6 +71,8 @@
     { id: "QUANT", n: "Quant tools · 12-1 momentum, vol targeting, GARCH, market regime, Hurst, carry, Kalman trend, CVaR, tested since 1996", g: "Market", href: "/quant-tools.html" },
     { id: "QREG", n: "Market regime (hidden Markov model) · calm, stressed, crisis since 1996 and how every market does in each", g: "Market", href: "/quant-tools.html#s-regime" },
     { id: "QSCR", n: "Quant tools tested scorecard · what worked 1996-2010 and 2011-2026", g: "Market", href: "/quant-tools.html#s-score" },
+    { id: "QRISK", n: "Quant risk board · drawdown, Ulcer, Martin, Sortino, Calmar, correlation and crash link with the S&P 500, CUSUM breaks", g: "Market", href: "/quant-tools.html#s-rboard" },
+    { id: "QVRP", n: "Market risk gauges since 1996 · volatility risk premium (VIX vs GARCH), credit spread trend, fragility", g: "Market", href: "/quant-tools.html#s-gauges" },
     { id: "RISKR", n: "Risk versus reward meter · reward to risk, odds of target before stop, expected value, Sharpe, Sortino, Calmar, capture vs S&P 500", g: "Market", symHash: true, href: "/risk-reward.html" },
     { id: "RRPK", n: "Picks with stop and target · reward to risk, Monte Carlo odds, tested since 1996", g: "Market", href: "/risk-reward.html#s-picks" },
     { id: "RRBD", n: "Best return for the risk · every market, fund, stock and coin, S&P 500 first", g: "Market", href: "/risk-reward.html#s-board" },

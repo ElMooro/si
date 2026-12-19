@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.0";
+  window.__jhFredUi = "1.5.1";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -84,7 +84,21 @@
     ["ind", "kalm", "Kalman", "Kalman trend line on the price, green while its slope is up.\n" +
       "Tested since 1996: turned 26 trading days after big S&P 500 tops and bottoms vs 34 for the 200-day average; S&P worst drop -22% vs -34% after 2010 with half the switches of the 200-day average.\nVerdict: cuts risk; no return edge on single stocks."],
     ["ind", "xcvar", "CVaR", "CVaR: the average loss on the worst 5% of days (filtered historical simulation).\n" +
-      "Tested since 1996 on 85 markets: losses passed its VaR on 5.07% of days after 2010 (right = 5%) and averaged 1.01x its CVaR (right = 1); the normal curve understates tails (1.17x).\nVerdict: a tested edge."]];
+      "Tested since 1996 on 85 markets: losses passed its VaR on 5.07% of days after 2010 (right = 5%) and averaged 1.01x its CVaR (right = 1); the normal curve understates tails (1.17x).\nVerdict: a tested edge."],
+    /* second batch (2026-12-19 04:49 UTC, Khalid: "I loveeeee these mathematical formulas keep adding whatever ones that you think
+       would improve my system"); records = qt_records.RECORD_MORE, full numbers on each pane's hover and on /quant-tools.html */
+    ["ind", "xvrp", "VRP", "Volatility risk premium: the VIX minus GARCH's forecast of the S&P 500's next 21 days' volatility.\n" +
+      "Tested since 1996: holding the S&P 500 only while it is above 0 made 11.3% a year vs 11.7% holding after 2010 while invested 84% of the time (Sharpe 0.79 vs 0.73, worst drop -20% vs -34%), and 8.1% vs 4.9% in 1996-2010.\nVerdict: a tested edge."],
+    ["ind", "xcorr", "Corr", "Correlation with the S&P 500 over the next 3 months (exponential average blended with 10 years) and the crash link: the move on the S&P's worst 5% of days.\n" +
+      "Tested since 1996 on 73 markets: beat last year's correlation on 96% after 2010 (average miss 0.139 vs 0.148); the crash link ranked next year's crash-day losses as well as beta (0.83).\nVerdict: a tested edge."],
+    ["ind", "xcusum", "CUSUM", "Trend breaks (CUSUM): daily moves over their own GARCH volatility, added up until they pass 12 standard deviations down (break down) or up.\n" +
+      "Tested since 1996 on 64 markets: half a position after a break down cut the worst drop on 95% of markets after 2010 (median 9 pts) but raised return per unit of risk on only 30%.\nVerdict: cuts risk; it does not add return."],
+    ["ind", "xcred", "Credit", "Credit spread trend: Baa corporate yield minus the 10-year Treasury, against its 1-year average.\n" +
+      "Tested since 1996: half the S&P 500 while widening cut the worst drop to -21% vs -34% after 2010 (Sharpe 0.77 vs 0.73, 9.0% vs 11.7% a year); dips of 5%+ came 10.6% of the time while widening vs 7.6%.\nVerdict: cuts risk."],
+    ["ind", "xpain", "Pain", "Drawdown from the high and the Ulcer index, with the Martin, Sortino and Calmar ratios.\n" +
+      "Tested since 1996 on 74 markets: the Ulcer index ranked next year's worst drops (0.57) but plain volatility did better (0.72); ranking by the ratios did not pick next year's winners in 1996-2010.\nVerdict: no tested edge; shown for reference."],
+    ["ind", "xfrag", "Frag", "Fragility: absorption ratio shift across 41 large US stocks and financial turbulence across 13 markets (Kritzman's systemic risk measures).\n" +
+      "Tested since 1996: halving the S&P 500 on a high absorption shift worked in 1996-2010 (Sharpe 0.50 vs 0.33) but not after (0.68 vs 0.73); turbulence added nothing beyond last month's volatility.\nVerdict: no tested edge; shown for reference."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }

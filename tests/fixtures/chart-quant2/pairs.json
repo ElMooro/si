@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 04:49 UTC: \"I loveeeee these mathematical formulas keep adding whatever ones that you think would improve my system\". Second quant batch: OSC entries xvrp/xcorr/xcusum/xcred/xpain/xfrag (k:\"quant\", drawn by jh-chart-quant.js 1.1.0) and their rows in the QUANT menu block. chart.html is unchanged (the site build stamps script addresses). Peeled first inside peelQuant.",
+ "jh-chart-engine.js": {
+  "after": "ad8527e3d1acf5173b025785ddf84fd6a095a6349b9c5e968d58333df4dcc167",
+  "before": "2d7bea18cc87d590276bcb231ca5a2bc364f21a7c92f8ce31a225699974bd179",
+  "pairs": [
+   [
+    "    {id:\"xcvar\",n:\"CVaR (expected shortfall)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ef5350\"},\n    /* 2026-12-19 quant tools, second batch (jh-chart-quant.js 1.1.0): six more, tested since 1996 */\n    {id:\"xvrp\",n:\"Volatility risk premium\",on:0,cat:\"Quant\",k:\"quant\",c:\"#26a69a\"},\n    {id:\"xcorr\",n:\"Correlation & crash link\",on:0,cat:\"Quant\",k:\"quant\",c:\"#00e5ff\"},\n    {id:\"xcusum\",n:\"Trend breaks (CUSUM)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ef5350\"},\n    {id:\"xcred\",n:\"Credit spread trend\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ef5350\"},\n    {id:\"xpain\",n:\"Drawdown & Ulcer\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n    {id:\"xfrag\",n:\"Fragility (absorption, turbulence)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ab47bc\"},\n",
+    "    {id:\"xcvar\",n:\"CVaR (expected shortfall)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ef5350\"},\n"
+   ],
+   [
+    "      row(\"xcvar\",\"CVaR: average loss on the worst 5% of days\")+\n      row(\"xvrp\",\"Volatility risk premium (VIX vs GARCH)\")+\n      row(\"xcorr\",\"Correlation & crash link with the S&P 500\")+\n      row(\"xcusum\",\"Trend breaks (CUSUM)\")+\n      row(\"xcred\",\"Credit spread trend (Baa minus 10-year)\")+\n      row(\"xpain\",\"Drawdown & Ulcer (Martin, Sortino, Calmar)\")+\n      row(\"xfrag\",\"Fragility: absorption ratio and turbulence\")+\n",
+    "      row(\"xcvar\",\"CVaR: average loss on the worst 5% of days\")+\n"
+   ]
+  ]
+ }
+}

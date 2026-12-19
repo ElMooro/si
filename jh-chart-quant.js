@@ -1,4 +1,4 @@
-/* jh-chart-quant.js 1.0.0 (2026-12-19) jh-reskin-skip (state colours are meaning, not theme)
+/* jh-chart-quant.js 1.1.0 (2026-12-19; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility) jh-reskin-skip (state colours are meaning, not theme)
    "Quant": eight tools hedge funds and institutions use every day, each tested on history since 1996.
    Khalid, 2026-12-19: "Any other mathematical tools worth adding to my system? Focus on the widely used by hedge funds and
    institutional invetsors first" ... "Test and add all 8".
@@ -19,7 +19,7 @@
    on 1996-2010 and checked on 2011-2026; every hover says plainly what worked and what did not. */
 (function(){
   "use strict";
-  var VERSION="1.0.0";
+  var VERSION="1.1.0";
   var RECORD={"garch":{"verdict":"edge","what":"next 21 trading days' volatility","markets":{"train":67,"test":82},"qlike":{"train":{"garch":0.243,"ewma":0.253,"last_month":0.314,"last_3m":0.252,"last_year":0.33},"test":{"garch":0.304,"ewma":0.38,"last_month":0.461,"last_3m":0.396,"last_year":0.393}},"beats":{"train":{"last_month":97,"ewma":67},"test":{"last_month":100,"ewma":99}},"miss_pts":{"test":{"garch":3.5,"ewma":3.6,"last_month":3.9}},"miss_pct":{"test":{"garch":35,"ewma":31,"last_month":33}}},"cvar":{"verdict":"edge","what":"1-day 95% value at risk and expected shortfall (CVaR)","days":{"train":166645,"test":309493},"fhs":{"train":{"breach":4.98,"es":1.0},"test":{"breach":5.07,"es":1.01}},"hist":{"train":{"breach":5.47,"es":1.05},"test":{"breach":5.25,"es":1.04}},"normal":{"train":{"breach":4.42,"es":1.12},"test":{"breach":4.35,"es":1.17}}},"voltarget":{"verdict":"risk","what":"size = the market's own normal volatility / GARCH forecast (capped at 2x), against holding the same average amount","markets":{"train":67,"test":82},"sharpe_better_pct":{"train":70,"test":48},"drawdown_better_pct":{"train":85,"test":74},"median":{"train":{"sharpe":[0.39,0.47],"mdd":[-68.9,-59.6],"cvar":[4.95,3.88]},"test":{"sharpe":[0.5,0.49],"mdd":[-55.5,-52.2],"cvar":[4.04,3.6]}},"spx":{"train":{"hold":{"cagr":3.9,"vol":22.5,"sharpe":0.28,"mdd":-59.1},"vt":{"cagr":3.9,"vol":17.3,"sharpe":0.31,"mdd":-50.9}},"test":{"hold":{"cagr":11.1,"vol":16.9,"sharpe":0.71,"mdd":-33.5},"vt":{"cagr":8.8,"vol":12.9,"sharpe":0.72,"mdd":-17.4}}}},"momentum":{"verdict":"risk","what":"12-1 month momentum (price change from 12 months ago to 1 month ago), month end","next_month":{"train":{"up":1.4,"down":0.74},"test":{"up":1.06,"down":1.11}},"spx_next_month":{"train":{"up":1.02,"down":-0.77,"down_n":52},"test":{"up":0.87,"down":1.54,"down_n":27}},"long_flat":{"train":{"sharpe":[0.45,0.44],"mdd":[-47.3,-67.8]},"test":{"sharpe":[0.37,0.5],"mdd":[-38.2,-46.8]}},"portfolio":{"markets":32,"train":{"long_short":1.11,"long_flat":1.17,"hold":0.81,"mdd":[-9.2,-6.2,-13.8]},"test":{"long_short":0.2,"long_flat":0.24,"hold":0.18,"mdd":[-10.3,-9.1,-13.1]}}},"regime":{"verdict":"risk","what":"3-state hidden Markov model on S&P 500 daily moves (calm, stressed, crisis), fitted on 1990-2010","states":{"calm":{"ret":18.2,"vol":9.3},"stressed":{"ret":2.2,"vol":18.2},"crisis":{"ret":-43.6,"vol":44.2}},"rule":{"calm":1.0,"stressed":0.5,"crisis":0.25},"spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":3.5,"sharpe":0.38,"mdd":-35.8}},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":7.1,"sharpe":0.74,"mdd":-13.7}}},"dip5":{"train":{"calm":7,"stressed":20,"crisis":53},"test":{"calm":10,"stressed":21,"crisis":45}}},"hurst":{"verdict":"none","what":"Hurst exponent on the last 252 days (variance scaling): above 0.5 trending, below mean-reverting","median_h":{"train":0.45,"test":0.47},"trend_payoff":{"train":{"above_055":0.12,"all":0.05},"test":{"above_055":0.01,"all":0.04}},"revert_payoff":{"train":{"below_045":0.01,"all":0.014},"test":{"below_045":0.017,"all":0.009}}},"carry":{"verdict":"edge","what":"currency carry: long the 4 currencies paying the most interest over the dollar, short the 4 paying the least, monthly (9 major + 5 emerging)","basket":{"train":{"sharpe":0.77,"cagr":7.5,"mdd":-17.4},"test":{"sharpe":0.5,"cagr":3.7,"mdd":-17.5}},"g10_only":{"train":0.62,"test":0.35},"single":{"train":{"pos":0.49,"neg":-0.14},"test":{"pos":-0.02,"neg":-0.16}},"bond_curve":{"train":{"rule":0.32,"hold":0.35},"test":{"rule":0.07,"hold":0.04,"mdd":[-23.8,-32.6]}},"no_data":"commodity carry needs futures curves; no free history, so it is left out"},"kalman":{"verdict":"risk","what":"local linear trend Kalman filter on log prices; trend up when the filtered slope is above 0","spx":{"train":{"kalman":{"sharpe":0.39,"mdd":-35.5,"switches":4.3},"sma200":{"sharpe":0.49,"mdd":-28.3,"switches":8.5},"hold":{"sharpe":0.33,"mdd":-56.8}},"test":{"kalman":{"sharpe":0.73,"mdd":-22.4,"switches":4.2},"sma200":{"sharpe":0.65,"mdd":-19.7,"switches":8.4},"hold":{"sharpe":0.71,"mdd":-33.9}}},"markets":{"train":{"kalman":0.29,"sma200":0.31,"hold":0.42},"test":{"kalman":0.37,"sma200":0.37,"hold":0.5}},"lag_days":{"kalman":26,"sma200":34,"cross50_200":74},"q_ratio":0.003}};
   var IDS=["xmom","xvt","xgarch","xreg","xhurst","xcarry","xcvar"];
   var URLS={reg:"/data/quant-tools/regime.json", carry:"/data/quant-tools/carry.json"};
@@ -192,8 +192,8 @@
     if(typeof fetch!=="function") return;
     S.state="loading";
     fetch(URLS[which],{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
-      .then(function(doc){ if(!doc) throw new Error("empty"); S.doc=doc; S.state="ok"; S.at=Date.now(); redraw(which==="reg"?"xreg":"xcarry"); })
-      .catch(function(e){ S.state="err"; S.err=String(e&&e.message||e); S.at=Date.now(); redraw(which==="reg"?"xreg":"xcarry"); });
+      .then(function(doc){ if(!doc) throw new Error("empty"); S.doc=doc; S.state="ok"; S.at=Date.now(); (REDRAW[which]||[]).forEach(redraw); })
+      .catch(function(e){ S.state="err"; S.err=String(e&&e.message||e); S.at=Date.now(); (REDRAW[which]||[]).forEach(redraw); });
   }
   function redraw(id){ if(typeof window!=="undefined"&&window.jhIndicatorOn&&window.jhIndicatorOn(id)&&window.jhToggleIndicator) window.jhToggleIndicator(id,true); }
 
@@ -387,6 +387,215 @@
     return pts.map(function(p){ return {time:p.time, value:p.value}; });
   }
 
+  /* ============================================================= 1.1.0: second batch (2026-12-19)
+     Khalid, 2026-12-19 04:49 UTC: "I loveeeee these mathematical formulas keep adding whatever ones that you think would
+     improve my system". Same test rule (settings picked on 1996-2010, checked on 2011-2026); RECORD_MORE is the engine's
+     qt_records.RECORD_MORE word for word. Maths = the engine's qt_more.py.
+       xvrp    Volatility risk premium   VIX minus GARCH's 21-day forecast for the S&P 500 (engine file market.json)
+       xcorr   Correlation & crash link  next 3 months' correlation with the S&P 500 (lambda 0.99, 20% 10-year) and the
+                                         move on the S&P's worst 5% of days (S&P closes from the engine file spx.json)
+       xcusum  Trend breaks (CUSUM)      daily moves over their GARCH volatility, summed until they pass 12 sd either way
+       xcred   Credit spread trend       Baa corporate yield minus the 10-year, against its 1-year average (market.json)
+       xpain   Drawdown & Ulcer          drawdown from the high, Ulcer index, Martin / Sortino / Calmar over 3 years
+       xfrag   Fragility                 absorption ratio shift (41 large US stocks) and turbulence (13 markets), market.json */
+  var RECORD_MORE={"vrp":{"verdict":"edge","what":"volatility risk premium: VIX squared minus GARCH's 21-day variance forecast for the S&P 500 (implied minus expected)","spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":8.1,"sharpe":0.51,"mdd":-51.9},"invested":90},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":11.3,"sharpe":0.79,"mdd":-20.3},"invested":84}},"next_3m":{"train":{"top":5.4,"bottom":-1.5,"all":1.6},"test":{"top":4.9,"bottom":4.5,"all":3.0}},"below_zero_pct":{"train":10.5,"test":15.5}},"corr":{"verdict":"edge","what":"correlation with the S&P 500 over the next 3 months: exponential average of daily moves (lambda 0.99) blended 80/20 with the 10-year correlation","markets":{"train":69,"test":73},"miss":{"train":{"forecast":0.118,"last_year":0.125,"last_3y":0.139},"test":{"forecast":0.139,"last_year":0.148,"last_3y":0.152}},"beats_last_year_pct":{"train":81,"test":96},"capture_rank":{"train":{"capture":0.73,"beta":0.75,"corr":0.53},"test":{"capture":0.83,"beta":0.84,"corr":0.61}},"capture_thirds":{"train":{"low":0.34,"high":1.23},"test":{"low":0.18,"high":1.21}},"lam":0.99,"blend":0.2},"cusum":{"verdict":"risk","what":"two-sided CUSUM on daily moves over their own GARCH volatility: a break is flagged when the moves since the last flag add up to 12 standard deviations","markets":{"train":64,"test":64},"sharpe_better_pct":{"train":58,"test":30},"drawdown_better_pct":{"train":97,"test":95},"median_mdd_cut":{"train":13.8,"test":9.1},"switches":{"train":1.2,"test":1.3},"spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":6.1,"sharpe":0.46,"mdd":-36.5}},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":8.8,"sharpe":0.73,"mdd":-23.2}}},"k":0.0,"h":12.0},"credit":{"verdict":"risk","what":"credit spread trend: Moody's Baa corporate yield minus the 10-year Treasury, against its own 1-year average (above = widening)","spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":5.9,"sharpe":0.49,"mdd":-33.1},"invested":75},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":9.0,"sharpe":0.77,"mdd":-21.3},"invested":80}},"dip5":{"train":{"widening":18.6,"all":12.0},"test":{"widening":10.6,"all":7.6}}},"pain":{"verdict":"none","what":"drawdown from the high, Ulcer index (root mean square drawdown over a year), and the Martin, Sortino and Calmar ratios over 3 years","markets":74,"predict_drawdown":{"train":{"ulcer":0.45,"volatility":0.67},"test":{"ulcer":0.57,"volatility":0.72}},"rank_next_year":{"train":{"martin":[15.3,26.4],"sortino":[16.4,26.4],"calmar":[16.5,26.4]},"test":{"martin":[15.3,13.8],"sortino":[15.4,13.7],"calmar":[15.1,13.7]}},"stepdown":{"train":{"sharpe_better_pct":31,"median_mdd_cut":17.5},"test":{"sharpe_better_pct":18,"median_mdd_cut":6.7}}},"fragility":{"verdict":"none","what":"absorption ratio (share of the risk of 41 large US stocks in their top fifth of eigenvectors, shift of 15 days against a year) and financial turbulence (how unusual 13 markets' moves are)","absorb":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":6.6,"sharpe":0.5,"mdd":-35.4}},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":9.4,"sharpe":0.68,"mdd":-27.0}},"dip5":{"train":{"signal":20.8,"all":12.0},"test":{"signal":7.5,"all":7.6}}},"turb":{"train":{"hold":{"cagr":4.5,"sharpe":0.31,"mdd":-53.0},"rule":{"cagr":4.8,"sharpe":0.37,"mdd":-49.6}},"test":{"hold":{"cagr":11.3,"sharpe":0.71,"mdd":-33.9},"rule":{"cagr":8.0,"sharpe":0.62,"mdd":-26.4}},"dip5_top10":{"train":{"signal":16.0,"all":12.5},"test":{"signal":4.8,"all":7.7}},"r2_vol":{"train":[0.541,0.554],"test":[0.282,0.287]}}},"left_out":{"kelly":"half-Kelly sizing (expected return shrunk halfway to 5% a year over GARCH variance, capped at 1x): return per unit of risk below volatility targeting on 67% of markets after 2010 (91% when allowed up to 2x), so it adds nothing to the vol target size already on the Quant line"}};
+  var IDS_MORE=["xvrp","xcorr","xcusum","xcred","xpain","xfrag"];
+  URLS.mkt="/data/quant-tools/market.json"; URLS.spx="/data/quant-tools/spx.json";
+  D.mkt={doc:null,state:"idle",at:0,err:""}; D.spx={doc:null,state:"idle",at:0,err:""};
+  var REDRAW={reg:["xreg"], carry:["xcarry"], mkt:["xvrp","xcred","xfrag"], spx:["xcorr"]};
+
+  function ulcer(px, w){
+    var n=px.length, dd=new Array(n), out=new Array(n), q=[], h=0, i, s=0;
+    for(i=0;i<n;i++){
+      while(q.length>h&&q[h]<=i-w) h++;
+      while(q.length>h&&px[q[q.length-1]]<=px[i]) q.pop();
+      q.push(i); if(h>q.length) h=q.length;
+      dd[i]=px[i]/px[q[h]]-1;
+    }
+    for(i=0;i<n;i++){ s+=dd[i]*dd[i]; if(i>=w) s-=dd[i-w]*dd[i-w]; out[i]=i>=w-1?Math.sqrt(Math.max(0,s)/w):NaN; }
+    return out;
+  }
+  function drawdownArr(px){ var out=[], pk=null; for(var i=0;i<px.length;i++){ var v=px[i]; if(num(v)&&v>0){ pk=pk===null||v>pk?v:pk; out.push(v/pk-1); } else out.push(NaN); } return out; }
+  function painStats(px, ppy, years){
+    var n=px.length; if(n<ppy+2) return null;
+    var dd=drawdownArr(px), hi=0, i; for(i=1;i<n;i++) if(px[i]>px[hi]) hi=i;
+    var u1=ulcer(px,ppy)[n-1], w=Math.min(n-1, years*ppy), seg=px.slice(n-1-w), yrs=w/ppy, ret=Math.pow(seg[seg.length-1]/seg[0],1/yrs)-1;
+    var lr=[]; for(i=1;i<seg.length;i++) lr.push(Math.log(seg[i]/seg[i-1]));
+    var ds=0; for(i=0;i<lr.length;i++){ var m=Math.min(0,lr[i]); ds+=m*m; } var dsd=Math.sqrt(ds/lr.length)*Math.sqrt(ppy);
+    var sdd=drawdownArr(seg), u3=0, mdd3=0, mdd=0; for(i=0;i<sdd.length;i++){ u3+=sdd[i]*sdd[i]; if(sdd[i]<mdd3) mdd3=sdd[i]; } u3=Math.sqrt(u3/sdd.length);
+    for(i=0;i<n;i++) if(num(dd[i])&&dd[i]<mdd) mdd=dd[i];
+    return {dd:dd[n-1], high_i:hi, mdd:mdd, ulcer:u1, ret3:ret, ulcer3:u3, mdd3:mdd3, martin:u3>0?ret/u3:NaN, sortino:dsd>0?ret/dsd:NaN, calmar:mdd3<0?ret/-mdd3:NaN, dd_arr:dd};
+  }
+  function ewmaCorr(x, y, lam){
+    var out=new Array(x.length), sxx=null, syy=0, sxy=0;
+    for(var i=0;i<x.length;i++){ var a=x[i], b=y[i];
+      if(num(a)&&num(b)){ if(sxx===null){ sxx=a*a+1e-10; syy=b*b+1e-10; sxy=a*b; } else { sxx=lam*sxx+(1-lam)*a*a; syy=lam*syy+(1-lam)*b*b; sxy=lam*sxy+(1-lam)*a*b; } }
+      out[i]=(sxx!==null&&sxx>0&&syy>0)?sxy/Math.sqrt(sxx*syy):NaN; }
+    return out;
+  }
+  function rollingCorr(x, y, w){
+    var out=new Array(x.length), buf=[], h=0, s0=0,s1=0,s2=0,s3=0,s4=0;
+    for(var i=0;i<x.length;i++){ var a=x[i], b=y[i];
+      if(num(a)&&num(b)){ buf.push([a,b]); s0+=a; s1+=b; s2+=a*a; s3+=b*b; s4+=a*b;
+        if(buf.length-h>w){ var o=buf[h++]; s0-=o[0]; s1-=o[1]; s2-=o[0]*o[0]; s3-=o[1]*o[1]; s4-=o[0]*o[1]; } }
+      var m=buf.length-h; out[i]=NaN;
+      if(m>=Math.min(w,500)*0.7&&m>60){ var va=s2-s0*s0/m, vb=s3-s1*s1/m; if(va>0&&vb>0) out[i]=(s4-s0*s1/m)/Math.sqrt(va*vb); } }
+    return out;
+  }
+  function corrForecast(x, y){
+    var e=ewmaCorr(x,y,RECORD_MORE.corr.lam), lt=rollingCorr(x,y,2520), b=RECORD_MORE.corr.blend;
+    return e.map(function(v,i){ return num(v)&&num(lt[i])?(1-b)*v+b*lt[i]:v; });
+  }
+  function crashLink(x, y, w, q){
+    w=w||756; q=q||0.05;
+    var a=[], b=[], i; for(i=0;i<x.length;i++) if(num(x[i])&&num(y[i])){ a.push(x[i]); b.push(y[i]); }
+    a=a.slice(-w); b=b.slice(-w); if(a.length<w*0.6) return null;
+    var k=Math.max(5,Math.floor(b.length*q)), qb=b.slice().sort(function(u,v){return u-v;})[k-1], qa=a.slice().sort(function(u,v){return u-v;})[k-1];
+    var worst=[]; for(i=0;i<b.length;i++) if(b[i]<=qb) worst.push(i);
+    var sa=0, sb=0, tl=0; worst.forEach(function(j){ sa+=a[j]; sb+=b[j]; if(a[j]<=qa) tl++; });
+    function beta(ix){ var mx=0,my=0; ix.forEach(function(j){ mx+=a[j]; my+=b[j]; }); mx/=ix.length; my/=ix.length; var vy=0,cv=0; ix.forEach(function(j){ vy+=(b[j]-my)*(b[j]-my); cv+=(a[j]-mx)*(b[j]-my); }); return vy>0?cv/vy:NaN; }
+    var all=[], dn=[]; for(i=0;i<b.length;i++){ all.push(i); if(b[i]<0) dn.push(i); }
+    return {capture:(sa/worst.length)/(sb/worst.length), tail:tl/worst.length, dbeta:beta(dn), beta:beta(all), days:b.length};
+  }
+  function cusumState(z, k, h){
+    k=k==null?RECORD_MORE.cusum.k:k; h=h==null?RECORD_MORE.cusum.h:h;
+    var sp=0, sn=0, st=1, S=[], P=[], N=[];
+    for(var i=0;i<z.length;i++){ var x=z[i];
+      if(num(x)){ sp=Math.max(0,sp+x-k); sn=Math.min(0,sn+x+k); if(sn<-h){ st=-1; sp=0; sn=0; } else if(sp>h){ st=1; sp=0; sn=0; } }
+      S.push(st); P.push(sp); N.push(sn); }
+    return {state:S, up:P, down:N};
+  }
+  function loadMore(which){ return load(which); }
+
+  function tipMore(id){
+    var R=RECORD_MORE, t="";
+    if(id==="xvrp"){ var v=R.vrp;
+      t="Volatility risk premium: the VIX (the volatility options price in for the S&P 500) minus GARCH's forecast of the next 21 days' volatility. Green bars = options price in more risk than the model expects (normal, investors pay for insurance); red = less.\n"+
+        "Holding the S&P 500 only while it is above 0 (cash otherwise), rule picked on 1996-2010: "+v.spx.train.rule.cagr+"% a year vs "+v.spx.train.hold.cagr+"% holding (Sharpe "+v.spx.train.rule.sharpe+" vs "+v.spx.train.hold.sharpe+") in 1996-2010, and "+v.spx.test.rule.cagr+"% vs "+v.spx.test.hold.cagr+"% in 2011-2026 while invested "+v.spx.test.invested+"% of the time (Sharpe "+v.spx.test.rule.sharpe+" vs "+v.spx.test.hold.sharpe+", worst drop "+v.spx.test.rule.mdd+"% vs "+v.spx.test.hold.mdd+"%).\n"+
+        "S&P 500 over the next 3 months: top fifth of the premium +"+v.next_3m.train.top+"% (1996-2010) and +"+v.next_3m.test.top+"% (2011-2026) vs "+v.next_3m.train.all+"% and "+v.next_3m.test.all+"% on any day; the bottom fifth was "+v.next_3m.train.bottom+"% before 2011 but +"+v.next_3m.test.bottom+"% after (panic lows that bounced).\n"+verdictWord(v.verdict); }
+    else if(id==="xcorr"){ var c=R.corr;
+      t="Correlation with the S&P 500 over the next 3 months: an exponential average of daily moves (lambda "+c.lam+") blended 80/20 with the 10-year correlation, the DCC-style forecast risk desks use. Thin line = last year's plain correlation.\n"+
+        "Tested on "+c.markets.test+" markets: average miss "+c.miss.test.forecast+" vs "+c.miss.test.last_year+" for last year's correlation and "+c.miss.test.last_3y+" for 3 years in 2011-2026 ("+c.miss.train.forecast+" vs "+c.miss.train.last_year+" before); better than last year's on "+c.beats_last_year_pct.test+"% of markets ("+c.beats_last_year_pct.train+"% before 2011).\n"+
+        "Crash link: the move on the S&P 500's worst 5% of days over the S&P's own move, last 3 years (1.0 = falls as much, below 0 = rises). It ranked next year's crash-day losses well (rank correlation "+c.capture_rank.test.capture+" after 2010; the lowest third fell "+c.capture_thirds.test.low+"x as much the next year, the highest "+c.capture_thirds.test.high+"x) but no better than plain beta ("+c.capture_rank.test.beta+").\n"+verdictWord(c.verdict); }
+    else if(id==="xcusum"){ var u=R.cusum;
+      t="Trend breaks (CUSUM): each day's move is divided by its own GARCH volatility and added up; when the sum since the last flag passes "+u.h+" standard deviations down (red line) a break DOWN is flagged, up (green line) a break UP. Page's CUSUM test, the classic way to spot a change in a series.\n"+
+        "Half a position after a break down until a break up, tested on "+u.markets.test+" markets: worst drop smaller on "+u.drawdown_better_pct.train+"% (1996-2010) and "+u.drawdown_better_pct.test+"% (2011-2026) of markets, by a median "+u.median_mdd_cut.test+" pts after 2010; return per unit of risk better on only "+u.sharpe_better_pct.test+"% after 2010 ("+u.sharpe_better_pct.train+"% before). About "+u.switches.test+" switches a year.\n"+
+        "S&P 500 2011-2026: worst drop "+u.spx.test.rule.mdd+"% vs "+u.spx.test.hold.mdd+"%, Sharpe "+u.spx.test.rule.sharpe+" vs "+u.spx.test.hold.sharpe+", "+u.spx.test.rule.cagr+"% vs "+u.spx.test.hold.cagr+"% a year.\n"+verdictWord(u.verdict); }
+    else if(id==="xcred"){ var cr=R.credit;
+      t="Credit spread trend: Moody's Baa corporate bond yield minus the 10-year Treasury (FRED), against its own 1-year average. Red bars = the spread is above its average (credit getting worse), green = below. Same reading on every symbol.\n"+
+        "Holding the S&P 500 at half while it is widening, rule picked on 1996-2010: worst drop "+cr.spx.train.rule.mdd+"% vs "+cr.spx.train.hold.mdd+"% (1996-2010) and "+cr.spx.test.rule.mdd+"% vs "+cr.spx.test.hold.mdd+"% (2011-2026), Sharpe "+cr.spx.test.rule.sharpe+" vs "+cr.spx.test.hold.sharpe+", "+cr.spx.test.rule.cagr+"% vs "+cr.spx.test.hold.cagr+"% a year (invested "+cr.spx.test.invested+"% on average).\n"+
+        "A dip of more than 5% within a month came "+cr.dip5.test.widening+"% of the time while widening vs "+cr.dip5.test.all+"% on any day after 2010 ("+cr.dip5.train.widening+"% vs "+cr.dip5.train.all+"% before).\n"+verdictWord(cr.verdict); }
+    else if(id==="xpain"){ var p=R.pain;
+      t="Drawdown and Ulcer: red = how far below its high the price is; amber line = Ulcer index (root mean square of the drawdowns over the last year, Peter Martin's measure of how deep and long the pain is). Readout: Martin ratio (3-year yearly return over the Ulcer), Sortino (over downside volatility), Calmar (over the worst drop).\n"+
+        "Tested on "+p.markets+" markets: the Ulcer index ranked next year's worst drops (rank correlation "+p.predict_drawdown.test.ulcer+" after 2010) but plain volatility did better ("+p.predict_drawdown.test.volatility+"). The top third by Martin ratio made "+p.rank_next_year.test.martin[0]+"% the next year vs "+p.rank_next_year.test.martin[1]+"% for the bottom third after 2010, but "+p.rank_next_year.train.martin[0]+"% vs "+p.rank_next_year.train.martin[1]+"% in 1996-2010. "+
+        "Cutting the position as the drawdown deepens (half below 20%, a quarter below 35%) cut the worst drop by a median "+p.stepdown.test.median_mdd_cut+" pts but lowered return per unit of risk on "+(100-p.stepdown.test.sharpe_better_pct)+"% of markets.\n"+verdictWord(p.verdict); }
+    else if(id==="xfrag"){ var f=R.fragility;
+      t="Fragility: purple line = absorption ratio shift (Kritzman, Li, Page and Rigobon): how much more of the risk of 41 large US stocks is carried by a few common factors over the last 15 days than over the last year, in standard deviations; above 1 = markets tightly coupled. Grey bars = financial turbulence (Kritzman and Li): how unusual the last 10 days' moves across 13 markets are, as a percentile of its history.\n"+
+        "Half the S&P 500 when the shift is 1 or more: Sharpe "+f.absorb.train.rule.sharpe+" vs "+f.absorb.train.hold.sharpe+" (1996-2010) but "+f.absorb.test.rule.sharpe+" vs "+f.absorb.test.hold.sharpe+" (2011-2026); dips of more than 5% came "+f.absorb.dip5.test.signal+"% of the time after a signal vs "+f.absorb.dip5.test.all+"% on any day after 2010. "+
+        "Half when turbulence is in its top 20%: Sharpe "+f.turb.test.rule.sharpe+" vs "+f.turb.test.hold.sharpe+" after 2010; it explains next month's volatility no better than last month's volatility alone.\n"+verdictWord(f.verdict); }
+    return t;
+  }
+  var tipFirst=tip;
+  tip=function(id){ return IDS_MORE.indexOf(id)>=0?tipMore(id):tipFirst(id); };
+
+  function mktRows(ctx, d, key){
+    var S=D.mkt;
+    if(S.state!=="ok"){ load("mkt"); readout(ctx, S.state==="err"?"could not load ("+S.err+")":"loading\u2026", S.state==="err"?"could not load":"loading\u2026"); return null; }
+    var doc=S.doc, keys=dayKeys(d), out=[], i;
+    for(i=0;i<d.length;i++){ var j=lastAtOrBefore(doc.d, keys[i]); if(j<0) continue; out.push({i:i, j:j}); }
+    if(!out.length){ readout(ctx,"no reading for these dates (history starts "+doc.d[0]+")","no data here"); return null; }
+    return {doc:doc, idx:out};
+  }
+  function lastOf(arr){ for(var i=arr.length-1;i>=0;i--) if(num(arr[i])) return arr[i]; return NaN; }
+  function drawVrp(ctx, d){
+    var M=mktRows(ctx, d); if(!M) return null;
+    var doc=M.doc, pts=[];
+    M.idx.forEach(function(x){ var v=doc.vix[x.j], g=doc.garch21[x.j]; if(num(v)&&num(g)) pts.push({time:d[x.i].time, value:v-g, color:v>=g?COL.up:COL.dn}); });
+    if(!pts.length){ readout(ctx,"no VIX reading for these dates","no data here"); return null; }
+    guide(ctx.c, ctx, pts, 0, "");
+    var s=ctx.c.addHistogramSeries({color:COL.up,priceLineVisible:false,lastValueVisible:true,title:"VIX \u2212 GARCH",base:0}); s.setData(pts); ctx.out.push(s);
+    var nw=(doc.now||{}).vrp||{}, gap=num(nw.vix)&&num(nw.garch21)?nw.vix-nw.garch21:NaN;
+    readout(ctx, "Volatility risk premium "+(gap>=0?"+":"\u2212")+Math.abs(gap).toFixed(1)+" pts \u00b7 VIX "+f2(nw.vix)+" vs GARCH "+f2(nw.garch21)+" \u00b7 "+(gap>=0?"options price in more risk than expected: tested rule holds the S&P 500":"options price in less risk than GARCH expects: tested rule steps out")+" \u00b7 data to "+(doc.as_of||"?"),
+      "VRP "+(gap>=0?"+":"\u2212")+Math.abs(gap).toFixed(1)+" \u00b7 "+(gap>=0?"hold":"step out"), tip("xvrp"));
+    return pts.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  function drawCred(ctx, d){
+    var M=mktRows(ctx, d); if(!M) return null;
+    var doc=M.doc, pts=[];
+    M.idx.forEach(function(x){ var v=doc.spread_vs_1y[x.j]; if(num(v)) pts.push({time:d[x.i].time, value:v, color:v>0?COL.dn:COL.up}); });
+    if(!pts.length){ readout(ctx,"no credit reading for these dates","no data here"); return null; }
+    guide(ctx.c, ctx, pts, 0, "");
+    var s=ctx.c.addHistogramSeries({color:COL.up,priceLineVisible:false,lastValueVisible:true,title:"Baa spread vs 1y avg",base:0}); s.setData(pts); ctx.out.push(s);
+    var nw=(doc.now||{}).credit||{};
+    readout(ctx, "Credit spread "+f2(nw.spread)+" pts (Baa minus 10-year) \u00b7 "+(nw.widening?"above":"below")+" its 1-year average by "+Math.abs(nw.vs_1y||0).toFixed(2)+" \u00b7 "+(nw.widening?"WIDENING: tested rule holds half":"not widening: tested rule holds all")+" \u00b7 data to "+(doc.as_of||"?"),
+      "Credit "+(nw.widening?"widening":"calm")+" \u00b7 "+f2(nw.spread), tip("xcred"));
+    return pts.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  function drawFrag(ctx, d){
+    var M=mktRows(ctx, d); if(!M) return null;
+    var doc=M.doc, a=[], b=[];
+    M.idx.forEach(function(x){ var v=(doc.ar_shift||[])[x.j], t=(doc.turb_pct||[])[x.j]; if(num(v)) a.push({time:d[x.i].time, value:v}); if(num(t)) b.push({time:d[x.i].time, value:t, color:t>=80?"rgba(239,83,80,.45)":"rgba(149,152,161,.35)"}); });
+    if(!a.length&&!b.length){ readout(ctx,"no fragility reading for these dates","no data here"); return null; }
+    if(b.length){ var hs=ctx.c.addHistogramSeries({color:"rgba(149,152,161,.35)",priceLineVisible:false,lastValueVisible:false,title:"turbulence pct",base:0,priceScaleId:"qtturb"}); hs.setData(b); ctx.out.push(hs);
+      try{ ctx.c.priceScale("qtturb").applyOptions({scaleMargins:{top:0.55,bottom:0},visible:false}); }catch(e){} }
+    if(a.length){ guide(ctx.c, ctx, a, 1, "1"); guide(ctx.c, ctx, a, 0, "", 3);
+      var ls=ctx.c.addLineSeries({color:"#ab47bc",lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"absorption shift"}); ls.setData(a); ctx.out.push(ls); }
+    var nw=(doc.now||{}).fragility||{};
+    readout(ctx, "Fragility: absorption shift "+f2(nw.ar_shift)+" sd"+(num(nw.ar_shift)&&nw.ar_shift>=1?" (tightly coupled)":"")+" \u00b7 absorption ratio "+p0(nw.ar)+" of the risk in the top fifth of "+(nw.markets||41)+" stocks' factors \u00b7 turbulence "+(num(nw.turb_pct)?Math.round(nw.turb_pct)+"th pct":"\u2014")+" \u00b7 no tested edge (reference)",
+      "Fragility "+f2(nw.ar_shift)+" sd \u00b7 turb "+(num(nw.turb_pct)?Math.round(nw.turb_pct):"\u2014"), tip("xfrag"));
+    return (a.length?a:b).map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  function drawPain(ctx, d, c){
+    if(needDaily(ctx,c)) return null;
+    var P=painStats(c.px, c.ppy, 3); if(!P){ readout(ctx,"needs more than a year of bars","needs more bars"); return null; }
+    var W=c.ppy===252?252:(c.ppy===52?52:12), U=ulcer(c.px, W), dd=mapToBars(d,c,P.dd_arr), ul=mapToBars(d,c,U), a=[], b=[], i;
+    for(i=0;i<d.length;i++){ if(num(dd[i])) a.push({time:d[i].time, value:dd[i]*100, color:dd[i]<-0.2?"rgba(239,83,80,.85)":(dd[i]<-0.1?"rgba(255,179,0,.7)":"rgba(239,83,80,.35)")}); if(num(ul[i])) b.push({time:d[i].time, value:-ul[i]*100}); }
+    if(!a.length) return null;
+    var hs=ctx.c.addHistogramSeries({color:COL.dn,priceLineVisible:false,lastValueVisible:true,title:"drawdown %",base:0}); hs.setData(a); ctx.out.push(hs);
+    if(b.length){ var ls=ctx.c.addLineSeries({color:COL.amber,lineWidth:2,lastValueVisible:false,priceLineVisible:false,title:"Ulcer (\u2212)"}); ls.setData(b); ctx.out.push(ls); }
+    var hiDay=iso(c.ts[P.high_i]);
+    readout(ctx, "Drawdown "+pc(P.dd)+" from the high of "+hiDay+" \u00b7 Ulcer "+(P.ulcer*100).toFixed(1)+"% \u00b7 3 years: "+pc(P.ret3)+" a year, Martin "+f2(P.martin)+", Sortino "+f2(P.sortino)+", Calmar "+f2(P.calmar)+" \u00b7 worst drop "+pc(P.mdd)+" \u00b7 no tested edge (reference)",
+      "DD "+pc(P.dd)+" \u00b7 Ulcer "+(P.ulcer*100).toFixed(1)+"%", tip("xpain"));
+    return a.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  function drawCusum(ctx, d, c){
+    if(needDaily(ctx,c)) return null;
+    if(!c.h){ readout(ctx,"GARCH could not be fitted","no fit"); return null; }
+    var r=logReturns(c.px), z=r.map(function(x,i){ return num(x)&&c.h[i]>0?x/Math.sqrt(c.h[i]):NaN; }), K=cusumState(z);
+    var up=mapToBars(d,c,K.up), dn=mapToBars(d,c,K.down), st=mapToBars(d,c,K.state), a=[], b=[], s=[], i, H=RECORD_MORE.cusum.h;
+    for(i=0;i<d.length;i++){ if(num(up[i])) a.push({time:d[i].time, value:up[i]}); if(num(dn[i])) b.push({time:d[i].time, value:dn[i]}); if(num(st[i])) s.push({time:d[i].time, value:st[i]>0?H:-H, color:st[i]>0?"rgba(38,166,154,.12)":"rgba(239,83,80,.14)"}); }
+    if(!a.length) return null;
+    var bg=ctx.c.addHistogramSeries({color:"rgba(38,166,154,.12)",priceLineVisible:false,lastValueVisible:false,title:"",base:0}); bg.setData(s); ctx.out.push(bg);
+    guide(ctx.c, ctx, a, H, String(H)); guide(ctx.c, ctx, a, -H, "\u2212"+H); guide(ctx.c, ctx, a, 0, "", 3);
+    var us=ctx.c.addLineSeries({color:COL.up,lineWidth:2,lastValueVisible:false,priceLineVisible:false,title:"up sum"}); us.setData(a); ctx.out.push(us);
+    var ds=ctx.c.addLineSeries({color:COL.dn,lineWidth:2,lastValueVisible:false,priceLineVisible:false,title:"down sum"}); ds.setData(b); ctx.out.push(ds);
+    var n=K.state.length, cur=K.state[n-1], k=0; for(i=n-1;i>0&&K.state[i]===cur;i--) k++;
+    var since=iso(c.ts[Math.max(0,n-1-k)]);
+    readout(ctx, "CUSUM: last break "+(cur>0?"UP":"DOWN")+" on "+since+" ("+k+" bars ago) \u00b7 sums now +"+K.up[n-1].toFixed(1)+" / \u2212"+Math.abs(K.down[n-1]).toFixed(1)+" of "+H+" \u00b7 "+(cur>0?"tested rule: full position":"tested rule: half position")+" \u00b7 cuts drawdowns, no return edge",
+      "CUSUM "+(cur>0?"UP":"DOWN")+" since "+since, tip("xcusum"));
+    return s.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  function drawCorr(ctx, d, c){
+    if(needDaily(ctx,c)) return null;
+    if(c.ppy!==252){ readout(ctx,"needs daily bars (correlation is measured on daily moves)","needs daily bars"); return null; }
+    var S=D.spx;
+    if(S.state!=="ok"){ load("spx"); readout(ctx, S.state==="err"?"could not load ("+S.err+")":"loading\u2026", S.state==="err"?"could not load":"loading\u2026"); return null; }
+    var doc=S.doc, sd=doc.d, sc=doc.c, n=sd.length, keys=c.ts.map(function(t){ return iso(t); }), j=-1, px=new Array(n), i;
+    for(i=0;i<n;i++){ while(j+1<keys.length&&keys[j+1]<=sd[i]) j++; px[i]=(j>=0&&(Date.parse(sd[i])-Date.parse(keys[j]))<=5*864e5)?c.px[j]:NaN; }
+    var x=[NaN], y=[NaN]; for(i=1;i<n;i++){ x.push(px[i]>0&&px[i-1]>0?Math.log(px[i]/px[i-1]):NaN); y.push(sc[i]>0&&sc[i-1]>0?Math.log(sc[i]/sc[i-1]):NaN); }
+    var cf=corrForecast(x,y), y1=rollingCorr(x,y,252), lk=crashLink(x,y), a=[], b=[], ix=0;
+    var mp={}; for(i=0;i<n;i++) mp[sd[i]]=i;
+    for(i=0;i<d.length;i++){ var k=mp[iso(tsec(d[i].time))]; if(k==null) continue; if(num(cf[k])) a.push({time:d[i].time, value:cf[k]}); if(num(y1[k])) b.push({time:d[i].time, value:y1[k]}); }
+    if(!a.length){ readout(ctx,"no overlap with S&P 500 days","no overlap"); return null; }
+    guide(ctx.c, ctx, a, 0, "", 3);
+    var ys=ctx.c.addLineSeries({color:"rgba(149,152,161,.7)",lineWidth:1,lastValueVisible:false,priceLineVisible:false,title:"last year"}); ys.setData(b); ctx.out.push(ys);
+    var fs=ctx.c.addLineSeries({color:COL.cyan,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"corr forecast"}); fs.setData(a); ctx.out.push(fs);
+    var L=a[a.length-1].value;
+    readout(ctx, "Correlation with the S&P 500 next 3 months "+f2(L)+(lk?" \u00b7 on the S&P's worst 5% of days it moved "+f2(lk.capture)+"x as much \u00b7 downside beta "+f2(lk.dbeta)+" \u00b7 also in its own worst 5% on "+p0(lk.tail)+" of them":"")+" \u00b7 tested: beats last year's correlation",
+      "Corr "+f2(L)+(lk?" \u00b7 crash "+f2(lk.capture)+"x":""), tip("xcorr"));
+    return a;
+  }
+
   function draw(ctx){
     if(!ctx||!ctx.c||!ctx.o) return null;
     var d=(ctx.d||[]).filter(function(b){ return b&&b.time!=null&&num(val(b)); });
@@ -394,6 +603,9 @@
     var id=ctx.o.id;
     if(id==="xreg") return drawReg(ctx, d);
     if(id==="xcarry") return drawCarry(ctx, d);
+    if(id==="xvrp") return drawVrp(ctx, d);
+    if(id==="xcred") return drawCred(ctx, d);
+    if(id==="xfrag") return drawFrag(ctx, d);
     if(d.length<30){ readout(ctx,"needs bars","needs bars"); return null; }
     var c=calc(d);
     if(id==="xmom") return drawMom(ctx, d, c);
@@ -401,11 +613,15 @@
     if(id==="xgarch") return drawGarch(ctx, d, c);
     if(id==="xhurst") return drawHurst(ctx, d, c);
     if(id==="xcvar") return drawCvar(ctx, d, c);
+    if(id==="xpain") return drawPain(ctx, d, c);
+    if(id==="xcusum") return drawCusum(ctx, d, c);
+    if(id==="xcorr") return drawCorr(ctx, d, c);
     return null;
   }
-  var api={version:VERSION, ids:IDS, record:RECORD, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
-    math:{logReturns:logReturns, garchFit:garchFit, garchFilter:garchFilter, horizonVar:horizonVar, hurstVR:hurstVR, kalman:kalman, varCvar:varCvar},
-    state:function(){ return {reg:D.reg.state, carry:D.carry.state, reg_as_of:D.reg.doc&&D.reg.doc.as_of, regime:D.reg.doc&&D.reg.doc.now}; },
+  var api={version:VERSION, ids:IDS.concat(IDS_MORE), ids_more:IDS_MORE, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
+    math:{logReturns:logReturns, garchFit:garchFit, garchFilter:garchFilter, horizonVar:horizonVar, hurstVR:hurstVR, kalman:kalman, varCvar:varCvar,
+      ulcer:ulcer, painStats:painStats, ewmaCorr:ewmaCorr, rollingCorr:rollingCorr, corrForecast:corrForecast, crashLink:crashLink, cusumState:cusumState},
+    state:function(){ return {reg:D.reg.state, carry:D.carry.state, mkt:D.mkt.state, spx:D.spx.state, reg_as_of:D.reg.doc&&D.reg.doc.as_of, regime:D.reg.doc&&D.reg.doc.now, market:D.mkt.doc&&D.mkt.doc.now, mkt_as_of:D.mkt.doc&&D.mkt.doc.as_of}; },
     _set:function(which, doc){ D[which].doc=doc; D[which].state=doc?"ok":"idle"; D[which].at=Date.now(); }};
   if(typeof window!=="undefined") window.JHQuant=api;
   if(typeof module!=="undefined" && module.exports) module.exports=api;

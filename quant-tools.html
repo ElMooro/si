@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quant Tools · Eight Hedge Fund Tools Tested Since 1996 · JustHodl.AI</title>
+<title>Quant Tools · Fourteen Hedge Fund Tools Tested Since 1996 · JustHodl.AI</title>
 <meta name="description" content="Eight tools hedge funds and institutions use every day, each tested on history since 1996: 12-1 time-series momentum, volatility targeting, GARCH volatility forecast, market regime detector (hidden Markov model), Hurst exponent, carry across assets, Kalman filter trend and conditional value at risk.">
 <meta name="jh-primary-engine" content="justhodl-quant-tools">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>∑</text></svg>">
@@ -78,7 +78,7 @@ a{color:var(--acc)}
 <body>
 <div class="container" data-jh-own-order>
   <header>
-    <h1>Quant tools: eight hedge fund tools, tested since 1996</h1>
+    <h1>Quant tools: hedge fund tools, tested since 1996</h1>
     <p class="subtitle">The math systematic funds use every day, run on your markets: time-series momentum, volatility targeting, the GARCH volatility forecast, a market regime detector (hidden Markov model), the Hurst exponent, carry across assets, the Kalman filter trend and conditional value at risk. Every rule and setting was picked on 1996-2010 and checked untouched on 2011-2026, and each tool says plainly whether it showed an edge, only cut risk, or showed nothing. The same tools are on every chart: Indicators &rsaquo; QUANT, or the Quant icons under the Turns icons.</p>
     <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/regime-board.html">Regime board</a><a href="/risk-engine.html">Portfolio risk</a><a href="/carry-trade.html">Carry trade</a><a href="/portfolio-builder.html">Portfolio builder</a><a href="/systematic-flows.html">Systematic flows</a></nav>
     <div id="qt-status" class="qt-status">Loading&hellip;</div>
@@ -97,9 +97,20 @@ a{color:var(--acc)}
       <div><h3>CVaR, 1 day (average loss on the worst 5% of days)</h3><div id="qt-spx-cvar" class="qt-chart"></div></div>
       <div><h3>Hurst exponent, 252 days (month ends)</h3><div id="qt-spx-hurst" class="qt-chart"></div></div>
     </div></section>
-  <section id="s-method" data-jh-sec="8"><h2>How it is built and tested</h2>
+  <section id="s-more" data-jh-sec="8"><h2>Six more tools, today <span class="sub">second batch, added Dec 19, 2026: volatility risk premium, correlation &amp; crash link, CUSUM breaks, credit spread trend, drawdown &amp; Ulcer, fragility</span></h2><div id="qt-more-today"></div>
+    <h3 class="qt-sub">Tested scorecard, second batch</h3><div id="qt-more-score"></div></section>
+  <section id="s-gauges" data-jh-sec="9"><h2>Market risk gauges since 1996 <span class="sub qt-seg">weekly <button data-qt-gm="lvl" class="on">Level</button><button data-qt-gm="yoy">Change on a year</button></span></h2>
+    <div class="qt-grid2">
+      <div><h3>VIX vs GARCH forecast (volatility risk premium)</h3><div id="qt-g-vrp" class="qt-chart"></div></div>
+      <div><h3>Credit spread: Baa corporate minus 10-year</h3><div id="qt-g-cred" class="qt-chart"></div></div>
+      <div><h3>Fragility: absorption shift and turbulence</h3><div id="qt-g-frag" class="qt-chart"></div></div>
+    </div>
+    <p class="qt-note">When the VIX (cyan) sits below GARCH's forecast (amber), options price in less risk than recent moves imply: the tested rule steps out of the S&amp;P 500. The credit spread is read against its own 1-year average. Absorption shift above 1 means a few common factors carry most of the market's risk; turbulence is shown as its percentile divided by 25 (4 = the most unusual moves on record).</p></section>
+  <section id="s-rboard" data-jh-sec="10"><h2>Every market, risk view <span class="sub">S&amp;P 500 pinned first, then the best return per unit of pain (Martin ratio); press a column to sort</span></h2><div id="qt-rboard"></div>
+    <p class="qt-note">Drawdown = below its high. Ulcer = root mean square drawdown over a year. Martin = 3-year yearly return over the 3-year Ulcer; Sortino = over downside volatility; Calmar = over the worst 3-year drop. Corr fcst = correlation with the S&amp;P 500 expected over the next 3 months. Crash link = move on the S&amp;P 500's worst 5% of days over the S&amp;P's own move (last 3 years; low = a diversifier). Down beta = beta on S&amp;P down days. CUSUM = direction of the last trend break, with its date.</p></section>
+  <section id="s-method" data-jh-sec="11"><h2>How it is built and tested</h2>
     <ul id="qt-method">
-      <li><b>Data:</b> Financial Modeling Prep daily closes the system already banks (dividend-adjusted for funds), FRED Treasury yields, the 3-month bill, H.10 exchange rates and OECD short rates. Nothing paid was added.</li>
+      <li><b>Data:</b> Financial Modeling Prep daily closes the system already banks (dividend-adjusted for funds), FRED Treasury yields, the 3-month bill, H.10 exchange rates and OECD short rates; for the second batch the VIX and Moody's Baa spread (FRED) and dividend-adjusted daily closes of 41 large US stocks from FMP (the system's key). Nothing paid was added.</li>
       <li><b>Walk-forward:</b> every setting was chosen on 1996-2010 and checked on 2011-2026. Forecasts only use data from before the day they are used; GARCH was refitted each year on earlier data in the test.</li>
       <li><b>Markets in the tests:</b> 85 daily charts (S&amp;P 500, Nasdaq, Dow, 50+ large US stocks, sector and country funds, gold, silver, oil, Treasuries, bitcoin); the momentum portfolio uses 32 index, commodity, currency and Treasury markets; the carry basket 14 currencies.</li>
       <li><b>Verdicts:</b> TESTED EDGE = better than the simple alternative in both periods. CUTS RISK = smaller drawdowns and tail losses at about the same return per unit of risk, but no extra return. NO EDGE = shown for reference only.</li>

@@ -371,7 +371,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR']), icons);
+    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -384,6 +384,18 @@ try {
     await sleep(2500);
     await windowShot('01l-quant-tools');
     await chartJs("(function(){['xgarch','xreg'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+    // second batch (Khalid, 2026-12-19 04:49 UTC: "keep adding whatever ones that you think would improve my system")
+    await sleep(1200);
+    for (const q of ['ind:xvrp', 'ind:xcusum']) {
+      await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='" + q + "']\");if(b)b.click();return 1})()");
+      await sleep(2000);
+    }
+    const q2 = await until(() => chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xvrp'] .osc-v\"),b=document.querySelector(\".osc[data-oid='xcusum'] .osc-v\");if(!a||!b||!/^(Volatility risk premium|VRP) /.test(a.textContent)||!/^CUSUM/.test(b.textContent))return '';return JSON.stringify({vrp:a.textContent,cusum:b.textContent,rec:/2011-2026/.test(a.title||'')&&/Verdict:/.test(b.title||'')})})()"), 90000, 1500);
+    const q2v = q2 ? JSON.parse(q2) : await chartJs("(function(){return JSON.stringify({panes:[].map.call(document.querySelectorAll('.osc[data-oid]'),function(x){var v=x.querySelector('.osc-v');return x.getAttribute('data-oid')+': '+(v?v.textContent.slice(0,80):'')}),st:window.JHQuant&&window.JHQuant.state()})})()").then((x) => { try { return { failed: JSON.parse(x) }; } catch (e) { return { failed: x }; } });
+    check('Volatility risk premium and CUSUM panes draw from the new Quant icons with their tested records in the app', !!q2v && q2v.rec === true, q2v);
+    await sleep(2500);
+    await windowShot('01l2-quant-more');
+    await chartJs("(function(){['xvrp','xcusum'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----

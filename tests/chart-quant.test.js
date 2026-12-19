@@ -126,7 +126,79 @@ test('engine lists the QUANT block after CORE SIX with one pane branch and the K
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-quant/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelQuant2(read(f), f)), L[f].after, f);   // Dec 19 second batch sits on top (below)
     assert.equal(sha(ledger.peelQuant(read(f), f)), L[f].before, f);
   }
+});
+
+// ---------------------------------------------------------------- second batch (jh-chart-quant.js 1.1.0)
+// Khalid, 2026-12-19 04:49 UTC: "I loveeeee these mathematical formulas keep adding whatever ones that you think would
+// improve my system". Volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer,
+// fragility. Records = qt_records.RECORD_MORE; maths = qt_more.py.
+test('second batch: the pane module carries RECORD_MORE word for word, with plain verdicts', () => {
+  const py = execFileSync('python3', ['-c', 'import sys,json; sys.path.insert(0,"aws/lambdas/justhodl-quant-tools/source"); import qt_records as R; print(json.dumps(R.RECORD_MORE))'], { cwd: ROOT }).toString();
+  assert.deepStrictEqual(QT.record_more, JSON.parse(py));
+  const v = Object.fromEntries(['vrp', 'corr', 'cusum', 'credit', 'pain', 'fragility'].map((k) => [k, QT.record_more[k].verdict]));
+  assert.deepStrictEqual(v, { vrp: 'edge', corr: 'edge', cusum: 'risk', credit: 'risk', pain: 'none', fragility: 'none' });
+  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag']);
+});
+
+test('second batch: JavaScript maths gives qt_more.py numbers on the same closes', () => {
+  const F = JSON.parse(read('tests/fixtures/chart-quant2/math.json')), M = QT.math;
+  const u = M.ulcer(F.c, 252);
+  assert.ok(Math.abs(u[u.length - 1] - F.ulcer_last) < 1e-12 && Math.abs(u[1500] - F.ulcer_mid) < 1e-12);
+  const p = M.painStats(F.c, 252, 3);
+  for (const k of Object.keys(F.pain)) assert.ok(Math.abs(p[k] - F.pain[k]) < 1e-9, k + ' ' + p[k] + ' vs ' + F.pain[k]);
+  const lr = (v) => [NaN].concat(v.slice(1).map((b, i) => (v[i] && b ? Math.log(b / v[i]) : NaN)));
+  const x = lr(F.c2), y = lr(F.c), cf = M.corrForecast(x, y);
+  assert.ok(Math.abs(cf[cf.length - 1] - F.cf_last) < 1e-9 && Math.abs(cf[2000] - F.cf_mid) < 1e-9);
+  const y1 = M.rollingCorr(x, y, 252); assert.ok(Math.abs(y1[y1.length - 1] - F.rc1y_last) < 1e-9);
+  const lk = M.crashLink(x, y);
+  for (const k of ['capture', 'tail', 'dbeta', 'beta']) assert.ok(Math.abs(lk[k] - F.link[k]) < 1e-9, k);
+  const r = M.logReturns(F.c), h = M.garchFilter(r, F.fit.omega, F.fit.alpha, F.fit.beta).h;
+  const K = M.cusumState(r.map((v, i) => (Number.isFinite(v) && h[i] > 0 ? v / Math.sqrt(h[i]) : NaN)));
+  const n = K.state.length;
+  assert.equal(K.state[n - 1], F.cusum_last[0]);
+  assert.ok(Math.abs(K.up[n - 1] - F.cusum_last[1]) < 1e-6 && Math.abs(K.down[n - 1] - F.cusum_last[2]) < 1e-6);
+  let flips = 0; for (let i = 1; i < n; i++) if (K.state[i] !== K.state[i - 1]) flips++;
+  assert.equal(flips, F.cusum_states);
+});
+
+test('second batch: every pane draws with a readout and its record on hover; market panes read the engine file', () => {
+  const d = bars('SPY'), days = d.map((b) => new Date(b.time * 1000).toISOString().slice(0, 10));
+  const tail = days.slice(-1500);
+  QT._set('mkt', { as_of: tail[tail.length - 1], d: tail, vix: tail.map((_, i) => 18 + (i % 9)), garch21: tail.map(() => 20), vrp: tail.map(() => 1),
+    spread: tail.map(() => 1.8), spread_vs_1y: tail.map((_, i) => (i % 2 ? 0.1 : -0.1)), ar: tail.map(() => 0.6), ar_shift: tail.map((_, i) => (i % 50) / 20 - 1), turb_pct: tail.map((_, i) => i % 100),
+    now: { vrp: { vix: 26, garch21: 20 }, credit: { spread: 1.9, vs_1y: 0.12, widening: true }, fragility: { ar: 0.6, ar_shift: 1.4, turb_pct: 85, markets: 41 } } });
+  QT._set('spx', { as_of: days[days.length - 1], d: days, c: d.map((b) => b.close) });
+  const want = { xvrp: /^Volatility risk premium \+6\.0 pts \u00b7 VIX 26\.00 vs GARCH 20\.00/, xcred: /^Credit spread 1\.90 pts \(Baa minus 10-year\) \u00b7 above its 1-year average by 0\.12 \u00b7 WIDENING/,
+    xfrag: /^Fragility: absorption shift 1\.40 sd \(tightly coupled\)/, xcorr: /^Correlation with the S&P 500 next 3 months 1\.00 \u00b7 on the S&P's worst 5% of days it moved 1\.00x/,
+    xcusum: /^CUSUM: last break (UP|DOWN) on \d{4}-\d\d-\d\d/, xpain: /^Drawdown [+\u2212]\d+\.\d% from the high of \d{4}-\d\d-\d\d \u00b7 Ulcer \d+\.\d%/ };
+  for (const id of Object.keys(want)) {
+    const f = fakeChart(), H = head();
+    f.c.priceScale = () => ({ applyOptions() {} });
+    const pts = QT.draw({ c: f.c, d, o: { id }, head: H.h, out: [], sym: 'SPY' });
+    assert.ok(pts && pts.length > 1000, id + ' points ' + (pts && pts.length));
+    assert.match(H.ve.textContent, want[id], id + ': ' + H.ve.textContent);
+    assert.ok(/1996-2010|2011-2026/.test(H.ve.title) && /Verdict:/.test(H.ve.title), id + ' hover');
+    assert.ok(!/NaN|undefined/.test(H.ve.textContent + H.ve.title), id);
+    assert.ok(f.made.every((s) => !s.data || s.data.every((p) => Number.isFinite(p.value))), id + ' finite');
+  }
+  const H = head();
+  assert.equal(QT.draw({ c: fakeChart().c, d: bars('SPY').filter((_, i) => i % 5 === 0), o: { id: 'xcorr' }, head: H.h, out: [], sym: 'SPY' }), null);
+  assert.match(H.ve.textContent, /needs daily bars/);
+});
+
+test('second batch: the engine lists the six panes in Quant and the QUANT menu block, chart.html unchanged', () => {
+  const eng = read('jh-chart-engine.js');
+  for (const id of ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag']) {
+    assert.ok(eng.includes('{id:"' + id + '",n:"'), id);
+    assert.ok(eng.includes('row("' + id + '","'), id + ' menu row');
+  }
+  const cv = eng.indexOf('row("xcvar"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', cv);
+  assert.ok(cv > 0 && eng.indexOf('row("xfrag"') > cv && eng.indexOf('row("xfrag"') < ind);
+  const L = require('./fixtures/chart-quant2/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant2(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+  assert.equal(L['chart.html'], undefined);
 });
