@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Picking Models · Hedge Fund Stock, ETF and Asset Selection Tested Since 1996 · JustHodl.AI</title>
+<meta name="description" content="The selection models hedge funds and institutions use to pick stocks, ETFs, countries, commodities and government bonds: residual momentum, 52-week high, betting against beta, buybacks, asset growth, magic formula, quality minus junk, value and momentum blends, sector rotation, dual momentum, bond carry. Each tested on history since 1996, with today's rankings.">
+<meta name="jh-primary-engine" content="justhodl-pick-models">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9733;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-board th{cursor:pointer}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-stocks tr[data-sym],.pm-score tr[data-id]{cursor:pointer}.pm-stocks tr[data-sym]:hover td,.pm-score tr[data-id]:hover td{background:#111}
+.pm-stocks th[data-sort]{cursor:pointer}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-board tr[data-id]{cursor:pointer}.pm-board tr[data-id]:hover td{background:#111}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.pm-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.pm-yr .y{color:var(--dim)}.pm-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.pm-yr .bar i{display:block;height:100%}
+.pm-yr .v{text-align:right}
+.pm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.pm-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.pm-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.pm-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+#pm-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Picking models: how funds choose what to own</h1>
+    <p class="subtitle">The selection models hedge funds and institutions use to pick stocks, ETFs, countries, commodities and government bonds, each run on every month since 1996 with only what was known that day. Rules were fixed on 1996-2010 and judged untouched on 2011-2026, and every model says plainly whether it beat holding everything, only cut risk, or showed nothing. The asset picker's own signals (12-1 momentum, low volatility, value, Piotroski F, earnings drift, insider buying) are on <a href="/asset-picker.html">the asset picker</a>; these are the ones it did not have.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/asset-picker.html">Asset picker</a><a href="/quant-tools.html">Quant tools</a><a href="/factor-model.html">Factor model</a><a href="/regime-board.html">Regime board</a><a href="/portfolio-builder.html">Portfolio builder</a></nav>
+    <div id="pm-status" class="pm-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><h2>Today's picks, S&amp;P 500 first <span class="sub">what the tested models pick now</span></h2><div id="pm-today"></div></section>
+  <section id="s-score" data-jh-sec="2"><h2>Tested scorecard <span class="sub">leaders first; hover a row for its full record, press it to chart it</span></h2><div id="pm-score"></div></section>
+  <section id="s-chart" data-jh-sec="3"><h2><span id="pm-chart-title">Growth of $1 since 1996</span> <span class="sub pm-seg"><button data-pm-view="lvl" class="on">Growth of $1</button><button data-pm-view="yoy">Change on a year</button></span></h2>
+    <div id="pm-chart" class="pm-chart"></div>
+    <h3 class="pm-sub">Each year: picks minus all</h3><div id="pm-years"></div>
+    <pre id="pm-chart-note" class="pm-note" style="white-space:pre-wrap;font-family:inherit"></pre></section>
+  <section id="s-stocks" data-jh-sec="4"><h2>S&amp;P 500 stocks, leaders first <span class="sub">ranked 0-100 on each model against the other members; press a column to sort, a row to open its chart</span></h2>
+    <div id="pm-stocks"></div><button id="pm-all" class="pm-btn" type="button">Show all members</button>
+    <p class="pm-note">V+M+Q = value + momentum + quality blend (tested edge). Defensive = value, momentum, quality and low beta (cuts risk). Traps: Altman Z below 1.81 (distress zone) and Beneish M above &minus;1.78 (earnings may be managed); banks, insurers and property trusts are not scored on either.</p></section>
+  <section id="s-etf" data-jh-sec="5"><h2>ETFs: sector rotation and dual momentum <span class="sub">S&amp;P sector funds by 12-1 momentum; Antonacci's global equities momentum</span></h2>
+    <div id="pm-gem"></div><div id="pm-sector"></div></section>
+  <section id="s-country" data-jh-sec="6"><h2>Countries: value + momentum <span class="sub">17 stock markets in dollars, top third shaded</span></h2><div id="pm-country"></div></section>
+  <section id="s-commodity" data-jh-sec="7"><h2>Commodities: value and momentum <span class="sub">18 commodities, furthest below their level 5 years earlier first</span></h2><div id="pm-commodity"></div></section>
+  <section id="s-bond" data-jh-sec="8"><h2>Government bonds: carry + value + momentum <span class="sub">10-year bonds of 18 countries, currency hedged</span></h2><div id="pm-bond"></div>
+    <p class="pm-note">Carry = 10-year yield minus the 3-month rate. Value = the 10-year yield above its own 5-year average. Momentum = the bond's return over local cash in the last 12 months. Returns are rebuilt from month-end yields (duration 7.5), so currency moves are left out.</p></section>
+  <section id="s-method" data-jh-sec="9"><h2>How it is built and tested</h2>
+    <ul id="pm-method"></ul>
+    <h3 class="pm-sub">Every stock blend that was tried</h3><div id="pm-blends"></div>
+    <h3 class="pm-sub">S&amp;P 500 members with prices, by year</h3><div id="pm-coverage"></div>
+    <h3 class="pm-sub">Models funds use that could not be tested honestly on free data</h3><ul id="pm-notbuilt"></ul>
+    <p class="pm-note">Sources: Financial Modeling Prep (S&amp;P 500 members and changes, dividend-adjusted closes, market values, yearly statements with filing days, world indexes, currencies, commodities) and FRED (OECD interest rates by country, the 3-month bill, the 10-year Treasury). Past results do not promise future ones.</p></section>
+</div>
+<script src="/jh-pick-models.js?v=20261219"></script>
+<script>
+  (function () { if (window.JHPickModels) window.JHPickModels.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

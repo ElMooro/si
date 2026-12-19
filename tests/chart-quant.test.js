@@ -198,7 +198,46 @@ test('second batch: the engine lists the six panes in Quant and the QUANT menu b
   const cv = eng.indexOf('row("xcvar"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', cv);
   assert.ok(cv > 0 && eng.indexOf('row("xfrag"') > cv && eng.indexOf('row("xfrag"') < ind);
   const L = require('./fixtures/chart-quant2/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant3(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // Dec 19 picking models pane sits on top (below)
   assert.equal(sha(ledger.peelQuant2(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
   assert.equal(L['chart.html'], undefined);
+});
+
+// ---------------------------------------------------------------- picking models pane (jh-chart-quant.js 1.2.0)
+// Khalid, 2026-12-19 06:27 UTC: "Next batch is hedge funds and institutional investors tools to pick up stock and etfs and
+// different asset classes". xpick draws an S&P 500 stock's ranks on the justhodl-pick-models engine's blends month by month
+// since 1996 (/data/pick-models/s/<T>.json), with the blends' records from /data/pick-models.json on hover.
+test('picking models pane: ranks since 1996 mapped to the bars, today\'s rank in the readout, records on hover', () => {
+  const doc = JSON.parse(read('tests/fixtures/pick-models/doc.json'));
+  QT._set('pm', doc);
+  const rows = [];
+  for (let y = 1996; y <= 2026; y++) for (let m = 1; m <= 12; m++) { if (y === 2026 && m > 11) break; const d = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); rows.push([d, (y * 7 + m) % 100, (y * 3 + m) % 100]); }
+  QT._setPick('AAPL', { t: 'AAPL', as_of: '2026-12-18', month_end: '2026-11-30', now: { vmq: 88.4, def: 61.2, rank: 59, of: 503, traps: ['altman'] }, rows });
+  const d = bars('AAPL');
+  const f = fakeChart(), H = head();
+  const pts = QT.draw({ c: f.c, d, o: { id: 'xpick' }, head: H.h, out: [], sym: 'NASDAQ:AAPL' });
+  assert.ok(pts && pts.length > 1000);
+  assert.match(H.ve.textContent, /^Picking models: value \+ momentum \+ quality 88\/100 \(rank 59 of 503\) \u00b7 defensive 61\/100 \u00b7 traps: Altman Z distress/);
+  assert.ok(H.ve.title.includes('1996-2010') && H.ve.title.includes('2011-2026') && /Verdict:/.test(H.ve.title));
+  assert.ok(!/NaN|undefined/.test(H.ve.textContent + H.ve.title));
+  const lines = f.made.filter((s) => s.kind === 'line' && s.opts.title === 'V+M+Q');
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0].data[lines[0].data.length - 1].value, 88.4);
+  QT._setPick('SPY', null);
+  const g = fakeChart(), H2 = head();
+  assert.equal(QT.draw({ c: g.c, d, o: { id: 'xpick' }, head: H2.h, out: [], sym: 'SPY' }), null);
+  assert.match(H2.ve.textContent, /^SPY is not ranked: the picking models rank S&P 500 members/);
+  assert.equal(QT.pickSym('NYSE:BRK.B'), 'BRK-B');
+});
+
+test('picking models pane: the engine lists xpick in Quant and the QUANT menu, chart.html unchanged', () => {
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('{id:"xpick",n:"Picking models (S&P 500 ranks)",on:0,cat:"Quant",k:"quant",c:"#22c55e"},'));
+  const fr = eng.indexOf('row("xfrag"'), pk = eng.indexOf('row("xpick"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', fr);
+  assert.ok(fr > 0 && pk > fr && pk < ind);
+  const L = require('./fixtures/chart-quant3/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant3(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+  assert.equal(L['chart.html'], undefined);
+  assert.ok(QT.ids.includes('xpick'));
 });

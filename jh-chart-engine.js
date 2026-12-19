@@ -269,6 +269,8 @@
     {id:"xcred",n:"Credit spread trend",on:0,cat:"Quant",k:"quant",c:"#ef5350"},
     {id:"xpain",n:"Drawdown & Ulcer",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
     {id:"xfrag",n:"Fragility (absorption, turbulence)",on:0,cat:"Quant",k:"quant",c:"#ab47bc"},
+    /* 2026-12-19 picking models (jh-chart-quant.js 1.2.0): an S&P 500 stock's ranks on the tested hedge fund picking models */
+    {id:"xpick",n:"Picking models (S&P 500 ranks)",on:0,cat:"Quant",k:"quant",c:"#22c55e"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -8060,6 +8062,7 @@ else if(o.id==="rvol"){
       row("xcred","Credit spread trend (Baa minus 10-year)")+
       row("xpain","Drawdown & Ulcer (Martin, Sortino, Calmar)")+
       row("xfrag","Fragility: absorption ratio and turbulence")+
+      row("xpick","Picking models: value + momentum + quality, defensive")+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+

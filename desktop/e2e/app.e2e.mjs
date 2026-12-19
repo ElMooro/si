@@ -371,7 +371,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag']), icons);
+    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -396,6 +396,15 @@ try {
     await sleep(2500);
     await windowShot('01l2-quant-more');
     await chartJs("(function(){['xvrp','xcusum'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+    // picking models (Khalid, 2026-12-19 06:27 UTC: "Next batch is hedge funds and institutional investors tools to pick up stock and etfs and different asset classes")
+    await sleep(1200);
+    await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='ind:xpick']\");if(b)b.click();return 1})()");
+    const pk = await until(() => chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xpick'] .osc-v\");if(!a||!/^(Picking models|Picks |\\S+ is not ranked|not an S&P 500 member)/.test(a.textContent))return '';if(!(/2011-2026/.test(a.title||'')&&/pick-models/.test(a.title||'')))return '';return JSON.stringify({text:a.textContent,rec:true})})()"), 90000, 1500);
+    const pkv = pk ? JSON.parse(pk) : await chartJs("(function(){return JSON.stringify({panes:[].map.call(document.querySelectorAll('.osc[data-oid]'),function(x){var v=x.querySelector('.osc-v');return x.getAttribute('data-oid')+': '+(v?v.textContent.slice(0,80):'')})})})()").then((x) => { try { return { failed: JSON.parse(x) }; } catch (e) { return { failed: x }; } });
+    check('Picking models pane draws from the Picks icon with the blends\' tested records in the app', !!pkv && pkv.rec === true, pkv);
+    await sleep(2000);
+    await windowShot('01l3-pick-models');
+    await chartJs("(function(){window.jhToggleIndicator('xpick',false);return 1})()");
   }
 
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----

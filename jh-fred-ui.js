@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.1";
+  window.__jhFredUi = "1.5.2";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -98,7 +98,12 @@
     ["ind", "xpain", "Pain", "Drawdown from the high and the Ulcer index, with the Martin, Sortino and Calmar ratios.\n" +
       "Tested since 1996 on 74 markets: the Ulcer index ranked next year's worst drops (0.57) but plain volatility did better (0.72); ranking by the ratios did not pick next year's winners in 1996-2010.\nVerdict: no tested edge; shown for reference."],
     ["ind", "xfrag", "Frag", "Fragility: absorption ratio shift across 41 large US stocks and financial turbulence across 13 markets (Kritzman's systemic risk measures).\n" +
-      "Tested since 1996: halving the S&P 500 on a high absorption shift worked in 1996-2010 (Sharpe 0.50 vs 0.33) but not after (0.68 vs 0.73); turbulence added nothing beyond last month's volatility.\nVerdict: no tested edge; shown for reference."]];
+      "Tested since 1996: halving the S&P 500 on a high absorption shift worked in 1996-2010 (Sharpe 0.50 vs 0.33) but not after (0.68 vs 0.73); turbulence added nothing beyond last month's volatility.\nVerdict: no tested edge; shown for reference."],
+    /* picking models (2026-12-19 06:27 UTC, Khalid: "Next batch is hedge funds and institutional investors tools to pick up stock and
+       etfs and different asset classes"): the stock's ranks on the justhodl-pick-models blends; every model's record on /pick-models.html */
+    ["ind", "xpick", "Picks", "Picking models: where this S&P 500 stock ranks each month since 1996 on the value + momentum + quality blend (green) and the defensive blend (blue), 100 = best.\n" +
+      "Tested since 1996 on S&P 500 members (top fifth held a month): the value + momentum + quality blend beat all members in 1996-2010 and again in 2011-2026 (about +1.7 points a year); the defensive blend (value, momentum, quality, low beta) cut the worst fall from 2011 to about -20% vs -27% at the same return.\n" +
+      "Verdict: value + momentum + quality = tested edge; defensive = cuts risk. All 17 models, with ETFs, countries, commodities and bonds, on /pick-models.html."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }
