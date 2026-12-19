@@ -123,14 +123,14 @@ test('engine lists xyoy in CORE SIX after Beta vs leaders with its own pane; cha
   assert.ok(beta > 0 && beta < menu && menu < all);
   const tag = html.indexOf('<script src="/jh-chart-yoyturn.js?v=20261218">'), engTag = html.indexOf('<script src="/jh-chart-engine.js?');
   assert.ok(tag > 0 && tag < engTag);
-  assert.match(html, /&blead=20261218&yoyf=20261218&repo=20261121&/);
+  assert.match(html, /&blead=20261218&yoyf=20261218&(qnt=20261219&)?repo=20261121&/);
   assert.ok(!read('jh-chart-six.js').includes('xyoy'), '"Show all six" leaves it alone');
 });
 
 test('the ledger takes this layer off first', () => {
   const L = require('./fixtures/chart-yoy-turn/pairs.json');
   for (const f of ['chart.html', 'jh-chart-engine.js']) {
-    assert.equal(sha(read(f)), L[f].after, f);
+    assert.equal(sha(ledger.peelQuant(read(f), f)), L[f].after, f);   // Dec 19 quant tools layer sits on top (tests/chart-quant.test.js)
     assert.equal(sha(ledger.peelYoYTurn(read(f), f)), L[f].before, f);
   }
 });

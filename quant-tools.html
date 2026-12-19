@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quant Tools · Eight Hedge Fund Tools Tested Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Eight tools hedge funds and institutions use every day, each tested on history since 1996: 12-1 time-series momentum, volatility targeting, GARCH volatility forecast, market regime detector (hidden Markov model), Hurst exponent, carry across assets, Kalman filter trend and conditional value at risk.">
+<meta name="jh-primary-engine" content="justhodl-quant-tools">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>∑</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.qt-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.qt-status b{color:var(--txt)}
+.qt-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.qt-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.qt-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.qt-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.qt-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.qt-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.qt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.qt-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.qt-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.qt-board th{cursor:pointer}
+.qt-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.qt-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.qt-tbl td.nm{color:var(--txt)}
+.qt-tbl .num{text-align:right;font-family:var(--mono)}
+.qt-tbl tr.bench td{background:#16130a;font-weight:600}
+.qt-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.qt-board tr[data-id]{cursor:pointer}.qt-board tr[data-id]:hover td{background:#111}
+.qt-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.qt-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.qt-v.edge{color:var(--up);border-color:#14532d}.qt-v.risk{color:var(--warn);border-color:#78350f}.qt-v.none{color:var(--dim);border-color:var(--line2)}
+.qt-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.qt-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.qt-empty{padding:30px;color:var(--dim);text-align:center}
+.qt-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.qt-note b{color:var(--txt)}
+.qt-dim{color:var(--dim);font-size:11px}
+.qt-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.qt-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.qt-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.qt-yr .y{color:var(--dim)}.qt-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.qt-yr .bar i{display:block;height:100%}
+.qt-yr .v{text-align:right}
+.qt-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.qt-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.qt-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.qt-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.qt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.qt-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.qt-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.qt-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.qt-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.qt-seg button.on{color:var(--acc);border-color:var(--acc)}
+#qt-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.qt-grid2{grid-template-columns:1fr}.qt-tile .big{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Quant tools: eight hedge fund tools, tested since 1996</h1>
+    <p class="subtitle">The math systematic funds use every day, run on your markets: time-series momentum, volatility targeting, the GARCH volatility forecast, a market regime detector (hidden Markov model), the Hurst exponent, carry across assets, the Kalman filter trend and conditional value at risk. Every rule and setting was picked on 1996-2010 and checked untouched on 2011-2026, and each tool says plainly whether it showed an edge, only cut risk, or showed nothing. The same tools are on every chart: Indicators &rsaquo; QUANT, or the Quant icons under the Turns icons.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/regime-board.html">Regime board</a><a href="/risk-engine.html">Portfolio risk</a><a href="/carry-trade.html">Carry trade</a><a href="/portfolio-builder.html">Portfolio builder</a><a href="/systematic-flows.html">Systematic flows</a></nav>
+    <div id="qt-status" class="qt-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><h2>Today, S&amp;P 500 first <span class="sub">what the eight tools say now</span></h2><div id="qt-today"></div></section>
+  <section id="s-score" data-jh-sec="2"><h2>Tested scorecard <span class="sub">rules picked on 1996-2010, checked on 2011-2026</span></h2><div id="qt-score"></div></section>
+  <section id="s-board" data-jh-sec="3"><h2>Every market <span class="sub">S&amp;P 500 pinned first; press a column to sort, a row to open its chart</span></h2><div id="qt-board"></div>
+    <p class="qt-note">Size = how much of a normal position carries its usual risk today (normal volatility / GARCH's 21-day forecast, capped at 2x). Vol pct = where that forecast sits in the market's own history since 1996. CVaR = average loss on the worst 5% of days. Carry = rate gap with the dollar for currencies, 10-year minus the 3-month bill for Treasuries.</p></section>
+  <section id="s-regime" data-jh-sec="4"><h2>Market regime: calm, stressed, crisis <span class="sub">hidden Markov model on S&amp;P 500 daily moves</span></h2><div id="qt-regime"></div></section>
+  <section id="s-mom" data-jh-sec="5"><h2>Time-series momentum portfolio <span class="sub">12-1 trend across 32 markets, as trend-following funds run it</span></h2><div id="qt-mom"></div></section>
+  <section id="s-carry" data-jh-sec="6"><h2>Carry across assets <span class="sub">currency carry basket, currency ranks, the Treasury curve</span></h2><div id="qt-carry"></div></section>
+  <section id="s-spx" data-jh-sec="7"><h2>S&amp;P 500 since 1996 <span class="sub">volatility forecast, position size, tail loss, Hurst</span></h2>
+    <div class="qt-grid2">
+      <div><h3>GARCH 21-day volatility <span class="qt-seg"><button data-qt-vm="lvl" class="on">Level</button><button data-qt-vm="yoy">Change on a year</button></span></h3><div id="qt-spx-vol" class="qt-chart"></div></div>
+      <div><h3>Vol target position size</h3><div id="qt-spx-size" class="qt-chart"></div></div>
+      <div><h3>CVaR, 1 day (average loss on the worst 5% of days)</h3><div id="qt-spx-cvar" class="qt-chart"></div></div>
+      <div><h3>Hurst exponent, 252 days (month ends)</h3><div id="qt-spx-hurst" class="qt-chart"></div></div>
+    </div></section>
+  <section id="s-method" data-jh-sec="8"><h2>How it is built and tested</h2>
+    <ul id="qt-method">
+      <li><b>Data:</b> Financial Modeling Prep daily closes the system already banks (dividend-adjusted for funds), FRED Treasury yields, the 3-month bill, H.10 exchange rates and OECD short rates. Nothing paid was added.</li>
+      <li><b>Walk-forward:</b> every setting was chosen on 1996-2010 and checked on 2011-2026. Forecasts only use data from before the day they are used; GARCH was refitted each year on earlier data in the test.</li>
+      <li><b>Markets in the tests:</b> 85 daily charts (S&amp;P 500, Nasdaq, Dow, 50+ large US stocks, sector and country funds, gold, silver, oil, Treasuries, bitcoin); the momentum portfolio uses 32 index, commodity, currency and Treasury markets; the carry basket 14 currencies.</li>
+      <li><b>Verdicts:</b> TESTED EDGE = better than the simple alternative in both periods. CUTS RISK = smaller drawdowns and tail losses at about the same return per unit of risk, but no extra return. NO EDGE = shown for reference only.</li>
+      <li><b>Limits:</b> index and commodity returns in the momentum portfolio are price changes (no dividends or futures roll). Commodity carry needs futures curves with no free history, so it is left out. Past results do not promise future ones.</li>
+    </ul></section>
+</div>
+<script src="/jh-quant-tools.js?v=20261219"></script>
+<script>
+  (function () { if (window.JHQuantTools) window.JHQuantTools.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

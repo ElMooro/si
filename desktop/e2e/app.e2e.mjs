@@ -368,6 +368,19 @@ try {
     await chartJs("(function(){window.jhToggleIndicator('xyoy',false);return 1})()");
   }
 
+  // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
+  {
+    const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
+    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR']), icons);
+    await chartJs("(function(){['xgarch','xreg'].forEach(function(id){window.jhToggleIndicator(id,false)});['ind:xgarch','ind:xreg'].forEach(function(q){var b=document.querySelector(\"#legend .jhfu-qt [data-q='\"+q+\"']\");if(b)b.click();});return 1})()");
+    const qr = await until(() => chartJs("(function(){var g=document.querySelector(\".osc[data-oid='xgarch'] .osc-v\"),r=document.querySelector(\".osc[data-oid='xreg'] .osc-v\");if(!g||!r||!/^GARCH: next 21 days/.test(g.textContent)||!/^Market regime /.test(r.textContent))return '';return JSON.stringify({garch:g.textContent,regime:r.textContent,rec:/2011-2026/.test(g.title||'')&&/Verdict:/.test(r.title||'')})})()"), 90000, 1500);
+    const qv = qr ? JSON.parse(qr) : null;
+    check('GARCH and Market regime panes draw from the Quant icons with their tested records in the app', !!qv && qv.rec === true, qv);
+    await sleep(2500);
+    await windowShot('01l-quant-tools');
+    await chartJs("(function(){['xgarch','xreg'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+  }
+
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----
   {
     const band = await until(() => chartJs("(function(){var b=document.getElementById('jh-topband'),st=document.getElementById('stage');if(!b||!st||b.style.display==='none')return '';var it=[].slice.call(b.querySelectorAll('.tbrow')[0]?b.querySelectorAll('.tbrow')[0].querySelectorAll('.tbi'):[]);if(it.length<20)return '';var r=b.getBoundingClientRect(),s=st.getBoundingClientRect();var a=b.querySelector('.tbtrack');var an=a&&a.getAnimations?a.getAnimations():[];return JSON.stringify({n:it.length,first:it[0].getAttribute('data-id'),bkx:!!b.querySelector(\"[data-id='bkx']\"),above:r.bottom<=s.top+2,h:Math.round(r.height),moving:an.length>0&&an[0].playState==='running'})})()"), 120000, 1500);

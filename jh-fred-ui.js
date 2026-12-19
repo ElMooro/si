@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.4.1";
+  window.__jhFredUi = "1.5.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -64,6 +64,27 @@
     ["x", "yoyf", "Fcst", "YoY turn forecast pane: where the YoY is heading in 3 and 6 months, by phase, with turn arrows.\n" +
       "Tested since 1996: called the YoY's direction 3 months ahead 71% on economic series, 74% on the S&P 500 and 75% on 78 markets after 2010 (68%, 69% and 74% before). " +
       "For prices it forecasts the YoY line, not the price."]];
+
+  /* Quant icon line, right under the Turns icons (2026-12-19, Khalid: "Test and add all 8"): one press turns each tool's pane
+     on or off (Kalman draws on the price). Titles carry the record since 1996 (picked on 1996-2010, checked on 2011-2026); the
+     full numbers are on each pane's hover and on /quant-tools.html. */
+  var QUANT_QUICK = [
+    ["ind", "xmom", "Mom", "12-1 momentum: price change from 12 months ago to 1 month ago, the signal trend-following funds use.\n" +
+      "Tested since 1996 on 85 markets: holding only while it is up cut the worst drop (-38% vs -47% after 2010) but did not beat holding after 2010 (next month +1.06% after up signals vs +1.11% after down).\nVerdict: cuts risk, no return edge since 2011."],
+    ["ind", "xvt", "VolT", "Volatility target size: how much of a normal position to hold so it carries its usual risk (normal volatility / GARCH forecast, max 2x).\n" +
+      "Tested since 1996 on 82 markets: worst drop smaller on 74% after 2010; S&P 500 worst drop -17% vs -34%, same return per unit of risk.\nVerdict: cuts risk; it does not add return."],
+    ["ind", "xgarch", "GARCH", "GARCH(1,1) forecast of the next 21 trading days' volatility.\n" +
+      "Tested since 1996: beat last month's volatility on 100% of 82 markets and the exponential average on 99% after 2010 (forecast error 0.30 vs 0.46 and 0.38).\nVerdict: a tested edge."],
+    ["ind", "xreg", "Regime", "Market regime: calm, stressed or crisis from a hidden Markov model on S&P 500 daily moves.\n" +
+      "Tested since 1996: in the crisis state a dip of more than 5% within a month came 45-53% of the time vs 7-10% when calm; 100/50/25% stocks by state cut the worst drop to -14% vs -34% after 2010 at the same return per unit of risk.\nVerdict: cuts risk."],
+    ["ind", "xhurst", "Hurst", "Hurst exponent over 252 bars: above 0.55 trending, below 0.45 snapping back.\n" +
+      "Tested since 1996 on 85 markets: trends paid more when it was high in 1996-2010 but less in 2011-2026.\nVerdict: no tested edge; shown for reference."],
+    ["ind", "xcarry", "Carry", "Carry: rate gap with the dollar for currencies, 10-year minus 3-month bill for Treasuries, the currency carry basket for anything else.\n" +
+      "Tested since 1996: the basket (long the 4 highest payers, short the 4 lowest) scored Sharpe 0.77 in 1996-2010 and 0.50 in 2011-2026.\nVerdict: a tested edge."],
+    ["ind", "kalm", "Kalman", "Kalman trend line on the price, green while its slope is up.\n" +
+      "Tested since 1996: turned 26 trading days after big S&P 500 tops and bottoms vs 34 for the 200-day average; S&P worst drop -22% vs -34% after 2010 with half the switches of the 200-day average.\nVerdict: cuts risk; no return edge on single stocks."],
+    ["ind", "xcvar", "CVaR", "CVaR: the average loss on the worst 5% of days (filtered historical simulation).\n" +
+      "Tested since 1996 on 85 markets: losses passed its VaR on 5.07% of days after 2010 (right = 5%) and averaged 1.01x its CVaR (right = 1); the normal curve understates tails (1.17x).\nVerdict: a tested edge."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }
@@ -229,6 +250,17 @@
       });
       if (xtra && xtra.yoyf && xtra.yoyf.mount) xtra.yoyf.mount(tl);
       row.insertBefore(tl, row.firstChild);
+      if (xtra && xtra.quant) {
+        var ql = D.createElement("span"); ql.className = "jhfu-q jhfu-t jhfu-qt"; ql.setAttribute("data-jhfu", "1");
+        ql.innerHTML = "<span class=jhfu-tl>Quant</span>";
+        QUANT_QUICK.forEach(function (q) {
+          var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[3]; b.textContent = q[2];
+          b.setAttribute("data-q", q[0] + ":" + q[1]); b.__q = { kind: q[0], id: q[1] };
+          ql.appendChild(b); qb.push(b);
+        });
+        row.insertBefore(ql, tl.nextSibling);
+        xtra.quant.el = ql;
+      }
     }
     row.appendChild(vv);
     function stop(e) { e.preventDefault(); e.stopPropagation(); }
@@ -238,6 +270,7 @@
         stop(e); closeMenu();
         var q = b.__q, g = get();
         if (q.kind === "x" && q.id === "reset") { xtra.reset.run(); setTimeout(paint, 0); return; }
+        if (q.kind === "ind") { if (typeof W.jhToggleIndicator === "function") W.jhToggleIndicator(q.id, !(W.jhIndicatorOn && W.jhIndicatorOn(q.id))); setTimeout(paint, 0); setTimeout(paint, 600); return; }
         if (xtra && xtra.before) xtra.before();
         if (q.kind === "unit") {
           /* a lit icon goes back to Levels; from an engine change view (YoY %, DoD...) it switches to the FRED unit */
@@ -265,12 +298,14 @@
       cls(fb, "on", !!f);
       if (mb.style.display !== (f ? "" : "none")) mb.style.display = f ? "" : "none";
       set(mb, esc(methodLabel(sel.method)) + " <i>&#9662;</i>");
+      if (xtra && xtra.quant && xtra.quant.el) { var qs2 = xtra.quant.show() ? "" : "none"; if (xtra.quant.el.style.display !== qs2) xtra.quant.el.style.display = qs2; }
       var vt = !eng && !isDefault() && g.last != null ? fmtNum(g.last, sel.unit) : "";
       if (vv.textContent !== vt) vv.textContent = vt;
       qb.forEach(function (b) {
         var q = b.__q;
         if (q.kind === "unit") { cls(b, "on", !eng && sel.unit === q.id); return; }
         if (q.kind === "x") { if (q.id !== "reset") cls(b, "on", !!xtra[q.id].on()); return; }
+        if (q.kind === "ind") { cls(b, "on", !!(W.jhIndicatorOn && W.jhIndicatorOn(q.id))); return; }
         var ok = freqOk(q.id, nat);
         cls(b, "off", !ok); cls(b, "on", ok && f === q.id);
         var t = q.id && fu.FREQS[q.id] ? fu.FREQS[q.id][0] : "";
@@ -502,6 +537,7 @@
       log: { on: function () { return +view().scale === 1; }, toggle: function () { if (typeof W.jhSetScale === "function") W.jhSetScale(+view().scale === 1 ? 0 : 1); } },
       rec: { on: function () { return REC.on; }, toggle: function () { REC.set(!REC.on); } },
       yoyf: FC,
+      quant: { show: function () { var e = W.jhChartEvidence; return !(e && e.observations); } },
       reset: { run: reset },
       before: before
     });

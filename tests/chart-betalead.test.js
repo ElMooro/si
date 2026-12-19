@@ -119,7 +119,7 @@ test('engine lists xbeta under CORE SIX with its own pane; chart.html loads the 
   assert.ok(trend > 0 && trend < menu && menu < all, 'row sits inside the CORE SIX block so it is lifted with it');
   const tag = html.indexOf('<script src="/jh-chart-betalead.js?v=20261218">'), engTag = html.indexOf('<script src="/jh-chart-engine.js?');
   assert.ok(tag > 0 && tag < engTag);
-  assert.match(html, /&wick=20261112&blead=20261218&(?:yoyf=20261218&)?repo=20261121&/);   // &ldr stays last for older gates; Dec 18 &yoyf may follow
+  assert.match(html, /&wick=20261112&blead=20261218&(?:yoyf=20261218&)?(?:qnt=20261219&)?repo=20261121&/);   // &ldr stays last for older gates; Dec 18 &yoyf may follow
 });
 
 test('the ledger takes this layer off first', () => {

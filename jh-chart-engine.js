@@ -78,6 +78,7 @@
     {id:"vwma20",n:"VWMA 20",c:"#42a5f5",on:0,k:"vwma",p:20,cat:"MA"},
     {id:"vwap",n:"VWAP",c:"#ab47bc",on:0,k:"vwap",cat:"Volume"},
     {id:"bb",n:"Bollinger Bands",c:"#2962ff",c2:"#26c6da",on:0,k:"bb",p:20,mult:2,cat:"Channel"},
+    {id:"kalm",n:"Kalman trend line",c:"#00e5ff",on:0,k:"kalm",cat:"Quant",w:2},
     {id:"kc",n:"Keltner 20",c:"#5c6bc0",on:0,k:"kc",cat:"Channel"},
     {id:"dc",n:"Donchian 20",c:"#00897b",on:0,k:"dc",cat:"Channel"},
     {id:"env",n:"Envelopes 20",c:"#ff7043",on:0,k:"env",cat:"Channel"},
@@ -253,6 +254,14 @@
     /* 2026-12-18 YoY turn forecast (jh-chart-yoyturn.js): YoY by phase + forecast 3 and 6 months ahead, from the chart's own bars */
     {id:"xyoy",n:"YoY turn forecast",on:0,cat:"Core six",k:"yoyf",c:"#26a69a"},
     {id:"stdev",n:"Std Deviation 20",on:0,cat:"Volatility",p:20,c:"#ff6d00"},
+    /* 2026-12-19 quant tools (jh-chart-quant.js): eight hedge fund tools tested since 1996; Kalman is the kalm overlay */
+    {id:"xmom",n:"12-1 momentum",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
+    {id:"xvt",n:"Vol target size",on:0,cat:"Quant",k:"quant",c:"#42a5f5"},
+    {id:"xgarch",n:"GARCH volatility",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
+    {id:"xreg",n:"Market regime (HMM)",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
+    {id:"xhurst",n:"Hurst exponent",on:0,cat:"Quant",k:"quant",c:"#9598a1"},
+    {id:"xcarry",n:"Carry",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},
+    {id:"xcvar",n:"CVaR (expected shortfall)",on:0,cat:"Quant",k:"quant",c:"#ef5350"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -3559,6 +3568,7 @@
         if(ind.k==="tema") store(ind.id, tema(d,ind.p));
         if(ind.k==="t3") store(ind.id, t3ma(d,ind.p));
         if(ind.k==="mcg") store(ind.id, mcginley(d,ind.p));
+        if(ind.k==="kalm"){ var KQ=(typeof window!=="undefined")&&window.JHQuant; if(KQ&&KQ.kalmanLine){ try{ store(ind.id, KQ.kalmanLine(d)); }catch(eKq){} } }
         if(ind.k==="bb"){ var bb=bbands(d, ind.p||20, ind.mult||2); overlayMap[ind.id]=bb.m; if(!ind.hide){ addLine(bb.m, ind.c||"#2962ff", Math.max(2, ind.w||2), {last:true, title:"BB Avg"}); addLine(bb.up, ind.c2||"#26c6da", 1, {title:"BB Upper"}); addLine(bb.dn, ind.c2||"#26c6da", 1, {title:"BB Lower"}); } }
         if(ind.k==="kc"){ var kc=keltner(d); store(ind.id, kc.m); line(kc.up); line(kc.dn); }
         if(ind.k==="dc"){ var dc=donchian(d); store(ind.id, dc.m); line(dc.up); line(dc.dn); }
@@ -4627,6 +4637,11 @@ else if(o.id==="rvol"){
         var YT=(typeof window!=="undefined")&&window.JHYoYTurn, veYt=head.querySelector(".osc-v");
         if(YT&&typeof YT.draw==="function"){ try{ var ytPts=YT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(ytPts&&ytPts.length) railPts=ytPts; }catch(eYt){ if(veYt) veYt.textContent="could not draw"; } }
         else if(veYt) veYt.textContent="loading…";
+      }
+      else if(o.k==="quant"){ /* 2026-12-19 quant tools, drawn by jh-chart-quant.js */
+        var QT=(typeof window!=="undefined")&&window.JHQuant, veQt=head.querySelector(".osc-v");
+        if(QT&&typeof QT.draw==="function"){ try{ var qtPts=QT.draw({c:c,d:d,o:o,head:head,out:oscSeries,sym:active,tf:tf}); if(qtPts&&qtPts.length) railPts=qtPts; }catch(eQt){ if(veQt) veQt.textContent="could not draw"; } }
+        else if(veQt) veQt.textContent="loading…";
       }
       else if(o.k==="cq" || /^cq_/.test(o.id)){
         var ck=o.cq || String(o.id||"").replace(/^cq_/,"");
@@ -8023,6 +8038,15 @@ else if(o.id==="rvol"){
       row("xbeta","Beta vs leaders (high beta running, leaders sideways)")+
       row("xyoy","YoY turn forecast (where the year change is heading)")+
       "<button type=button data-six-all style='margin:2px 0 6px'>Show all six</button>"+
+      "<div class=lab>QUANT (HEDGE FUND TOOLS)</div>"+
+      row("xmom","12-1 momentum (trend funds' signal)")+
+      row("xvt","Vol target size (how much to hold)")+
+      row("xgarch","GARCH volatility forecast")+
+      row("xreg","Market regime: calm, stressed, crisis")+
+      row("xhurst","Hurst exponent (trending or snapping back)")+
+      row("xcarry","Carry (rate gap, curve, carry basket)")+
+      row("kalm","Kalman trend line (on price)")+
+      row("xcvar","CVaR: average loss on the worst 5% of days")+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+

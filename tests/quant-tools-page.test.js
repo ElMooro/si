@@ -1,0 +1,69 @@
+'use strict';
+// /quant-tools.html (Khalid, 2026-12-19: "Test and add all 8"): page module jh-quant-tools.js over the engine's
+// data/quant-tools.json. Fixture = a real build of the engine on the study inputs (tests/fixtures/quant-tools/).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const P = require('../jh-quant-tools.js');
+const ROOT = path.join(__dirname, '..');
+const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/quant-tools/doc.json'), 'utf8'));
+const hist = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/quant-tools/history.json'), 'utf8'));
+
+test('today strip leads with the regime and the S&P 500 reading', () => {
+  const h = P.today(doc);
+  assert.match(h, /Market regime/);
+  assert.match(h, /S&P 500 position size/);
+  assert.ok(!/NaN|undefined/.test(h));
+});
+
+test('scorecard lists all eight tools with plain verdicts, both periods', () => {
+  const h = P.scorecard(doc);
+  for (const n of ['12-1 momentum', 'Vol target size', 'GARCH volatility', 'Market regime (HMM)', 'Hurst exponent', 'Carry', 'Kalman trend', 'CVaR (expected shortfall)']) assert.ok(h.includes(n), n);
+  assert.equal((h.match(/TESTED EDGE/g) || []).length, 3);
+  assert.equal((h.match(/NO EDGE/g) || []).length, 1);
+  assert.ok(h.includes('1996-2010') && h.includes('2011-2026') && !/NaN|undefined/.test(h));
+});
+
+test('the board keeps the S&P 500 first in every sort and groups by class', () => {
+  const h = P.boardHtml(doc);
+  const first = h.indexOf("data-id='SPY'"), qqq = h.indexOf("data-id='QQQ'");
+  assert.ok(first > 0 && first < qqq);
+  assert.ok(h.includes("class='grp'"));
+  const rows = P.sortBoard(doc.board, (r) => (r.garch || {}).vol_21d, -1);
+  assert.equal(rows[0].id, 'SPY');
+  assert.ok(rows[1].garch.vol_21d >= rows[2].garch.vol_21d);
+});
+
+test('regime section shows the three states and the market table with the S&P 500 first', () => {
+  const h = P.regimeHtml(doc);
+  for (const s of ['CALM', 'STRESSED', 'CRISIS']) assert.ok(h.includes(s), s);
+  const t = h.slice(h.indexOf('<table'));
+  assert.ok(t.indexOf("class='bench'") > 0 && t.indexOf("class='bench'") < t.indexOf('</tr>', t.indexOf('<tbody>') + 10) + 10);
+});
+
+test('yearly returns compound monthly returns; change on a year looks back 12 months', () => {
+  const y = P.yearly([['2020-01', 0.1], ['2020-02', 0.1], ['2021-01', -0.5]], 1);
+  assert.deepStrictEqual(y.map((x) => x[0]), ['2020', '2021']);
+  assert.ok(Math.abs(y[0][1] - 0.21) < 1e-12 && y[1][1] === -0.5);
+  const pts = []; for (let i = 0; i < 120; i++) pts.push([Date.UTC(2010, 0, 1) + i * 7 * 86400000, i]);
+  const ch = P.yoyChange(pts);
+  assert.ok(ch.length > 50 && Math.abs(ch[ch.length - 1][1] - 52) <= 1);
+  assert.ok(hist.momentum_portfolio.length && P.cumulative(hist.momentum_portfolio, 1).length === hist.momentum_portfolio.length);
+});
+
+test('carry and momentum sections name the basket legs and positions', () => {
+  const c = P.carryHtml(doc), m = P.momHtml(doc);
+  assert.match(c, /<b class='pos'>long<\/b>/);
+  assert.match(c, /<b class='neg'>short<\/b>/);
+  assert.match(m, /qt-chip pos/);
+  assert.ok(!/NaN|undefined/.test(c + m));
+});
+
+test('the page loads the module, names the engine and keeps its own order', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'quant-tools.html'), 'utf8');
+  assert.ok(html.includes('<meta name="jh-primary-engine" content="justhodl-quant-tools">'));
+  assert.ok(html.includes('<script src="/jh-quant-tools.js?v=20261219"></script>'));
+  assert.ok(html.includes('data-jh-own-order'));
+  for (const id of ['qt-today', 'qt-score', 'qt-board', 'qt-regime', 'qt-mom', 'qt-carry', 'qt-spx-vol', 'qt-spx-size', 'qt-spx-cvar', 'qt-spx-hurst']) assert.ok(html.includes('id="' + id + '"'), id);
+});
