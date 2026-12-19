@@ -81,6 +81,11 @@ def main():
                     r.log("api %s: %s" % (s, str(e)[:200]))
             time.sleep(0.5)
         (ROOT / "aws" / "ops" / "reports" / "11204-ccc.json.gz").write_bytes(gzip.compress(json.dumps(out, separators=(",", ":")).encode(), 9))
+        import base64
+        compact = {k: v for k, v in out["resolver"].items()}
+        for k, v in out["api"].items():
+            compact.setdefault("api:" + k, v)
+        r.log("DATA " + base64.b64encode(gzip.compress(json.dumps(compact, separators=(",", ":")).encode(), 9)).decode())
         ccc = out["resolver"].get("BAMLH0A3HYC") or []
         r.kv(ccc_rows=len(ccc), ccc_first=ccc[0][0] if ccc else None, ccc_last=ccc[-1][0] if ccc else None)
         if not (out["resolver"] or out["api"]):
