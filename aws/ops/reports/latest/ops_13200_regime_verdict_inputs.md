@@ -1,0 +1,149 @@
+# Regime decision inputs: engine documents, histories, FRED and warehouse series
+
+**Status:** success  
+**Duration:** 9.7s  
+**Finished:** 2026-12-19T17:58:30+00:00  
+
+## Data
+
+| docs_missing | docs_read | docs_with_history | size_mb | written |
+|---|---|---|---|---|
+| 6 | 73 | 38 |  |  |
+|  |  |  | 3.98 | aws/ops/reports/13200-regime-inputs.json.gz |
+
+## Log
+- `17:58:22` data/quant-tools.json: 70695 bytes, as_of 2026-12-19T16:40:37 | /board n=43 2026-12-18..2026-12-18
+- `17:58:22` data/quant-tools/market.json: 463299 bytes, as_of 2026-12-18 | /d n=7793 1996-01-02..2026-12-18
+- `17:58:22` data/quant-tools/timing.json: 524260 bytes, as_of 2026-12-18 | /d n=7793 1996-01-02..2026-12-18; /m n=372 1996-01..2026-12; /fomc n=271 1994-02-04..2027-11-17
+- `17:58:22` data/quant-tools/history.json: 216922 bytes, as_of 2026-12-18 | /spx/d n=1616 1996-01-05..2026-12-18; /spx/hurst_m n=372 1996-01..2026-12; /regime/d n=1616 1996-01-05..2026-12-18; /momentum_portfolio n=372 1996-01..2026-12
+- `17:58:22` data/quant-tools/regime.json: 175680 bytes, as_of 2026-12-18 | /d n=7793 1996-01-02..2026-12-18
+- `17:58:22` data/quant-tools/spx.json: 192085 bytes, as_of 2026-12-18 | /d n=9310 1990-01-02..2026-12-18
+- `17:58:22` data/combined-score.json: 42494 bytes, as_of 2026-12-19T15:00:53 | /board n=52 2026-12-18..2026-12-11; /record/curve n=371 1996-01..2026-11
+- `17:58:22` data/combined-score/history.json: 284732 bytes, as_of 2026-12-19 | /assets/SPY n=372 1996-01..2026-12; /assets/QQQ n=310 2001-03..2026-12; /assets/IWM n=296 2002-05..2026-12; /assets/MDY n=356 1997-05..2026-12
+- `17:58:22` data/combined-score/trend.json: 43926 bytes, as_of 2026-12-19 | /replica/curve n=359 1997-01..2026-11; /long_only/curve n=359 1997-01..2026-11; /faber/curve n=371 1996-01..2026-11; /faber_equal/curve n=371 1996-01..2026-11
+- `17:58:22` data/signal-alerts.json: 2025 bytes, as_of 2026-12-19T15:00:53 | 
+- `17:58:22` data/earnings-growth.json: 143540 bytes, as_of 2026-12-19T16:27:08 | /gauges n=14 2026-12..2026-12
+- `17:58:22` data/earnings-growth/history.json: 83167 bytes, as_of 2026-12-19T16:27:08 | /months n=444 1990-01..2026-12
+- `17:58:22` data/beta-leaders.json: 14307 bytes, as_of 2026-12-19T03:36:05 | /events n=56 1993-01-27..2026-12-17
+- `17:58:22` data/beta-leaders/series.json: 263502 bytes, as_of 2026-12-19T03:36:05 | /signals n=56 1993-01-27..2026-12-17; /d n=8533 1993-01-27..2026-12-18
+- `17:58:22` data/pick-models.json: 57428 bytes, as_of 2026-12-19T07:15:52 | /gem/history n=36 2023-11-30..2026-10-31; /bond n=20 2026-11-30..2026-11-30
+- `17:58:22` data/crisis-composite.json: 6031978 bytes, as_of 2026-12-19T15:47:06 | /ciss/history n=12259 1980-01-03..2026-12-17; /measurements/ANFCI/history n=2919 1971-01-08..2026-12-11; /measurements/BAMLC0A0CM/history n=794 2023-12-19..2026-12-17; /measurements/BAMLEMCBPIOAS/history n=794 2023-12-19..2026-12-17
+- `17:58:22` data/crisis-composite-history.json: 539 bytes, as_of 2026-12-19T15:47:06 | 
+- `17:58:22` data/crisis-score.json: 8257 bytes, as_of 2026-12-19T17:23:39 | 
+- `17:58:22` data/crisis-scorecard.json: 64982 bytes, as_of 2026-12-19T17:23:39 | 
+- `17:58:22` data/alarm-board.json: 48662 bytes, as_of 2026-12-19T14:30:57 | /blocks[2]/countries n=14 2026-12-16..2026-12-16
+- `17:58:22` data/defcon.json: 6031978 bytes, as_of 2026-12-19T15:47:06 | /ciss/history n=12259 1980-01-03..2026-12-17; /measurements/ANFCI/history n=2919 1971-01-08..2026-12-11; /measurements/BAMLC0A0CM/history n=794 2023-12-19..2026-12-17; /measurements/BAMLEMCBPIOAS/history n=794 2023-12-19..2026-12-17
+- `17:58:22` data/canary-warroom.json: 188753 bytes, as_of 2026-12-18T20:50:12 | 
+- `17:58:22` data/canary-grid.json: 30684 bytes, as_of 2026-12-19T15:31:43 | 
+- `17:58:22` data/crisis-canaries.json: 13047 bytes, as_of 2026-12-19T13:32:17 | 
+- `17:58:22` data/global-stress.json: 2806031 bytes, as_of 2026-12-18T19:35:24 | /correlations/pairs[0]/matched_intervals n=60 2026-09-23..2026-12-16; /correlations/pairs[1]/matched_intervals n=60 2026-09-23..2026-12-16; /correlations/pairs[2]/matched_intervals n=60 2026-09-23..2026-12-16; /correlations/window_end_dates n=60 2026-09-24..2026-12-17
+- `17:58:22` data/systemic-stress.json: 7104 bytes, as_of 2026-12-19T12:08:04 | 
+- `17:58:22` data/ciss-stress.json: 4624169 bytes, as_of 2026-12-19T07:12:27 | /series[0]/chart_points n=1407 2000-01-07..2026-12-16; /series[0]/points n=1303 2021-12-20..2026-12-16; /series[1]/chart_points n=2451 1980-01-04..2026-12-17; /series[1]/points n=1308 2021-12-20..2026-12-17
+- `17:58:22` data/credit-stress.json: 168175 bytes, as_of 2026-12-18T20:01:04 | 
+- `17:58:22` data/stress-index.json: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `17:58:22` data/eurodollar-stress.json: 56247 bytes, as_of 2026-12-18T21:48:24 | 
+- `17:58:22` data/plumbing-stress.json: 218052 bytes, as_of 2026-12-19T14:22:02 | /layers/L0/contributors n=27 2026-12-16..2026-12-17; /layers/L4/contributors n=12 2026-12-11..2026-12-18; /enrichment/categories/l1_funding/SOFR/s n=52 2026-10-02..2026-12-17; /enrichment/categories/l1_funding/IORB/s n=52 2026-10-31..2026-12-21
+- `17:58:22` data/bank-stress.json: 1590 bytes, as_of 2026-12-18T15:00:59 | 
+- `17:58:22` data/regime.json: 13532 bytes, as_of 2026-12-19T13:05:44 | /regime_strip n=370 1996-01..2026-11
+- `17:58:22` data/macro-regime.json: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `17:58:22` data/risk-regime.json: 148101 bytes, as_of 2026-12-18T22:08:51 | /fx_measurement/history n=56 2026-10-14..2026-12-17; /measurements/BAMLH0A0HYM2/history n=579 2024-10-09..2026-12-17; /measurements/VIXCLS/history n=572 2024-10-09..2026-12-17; /measurements/VXVCLS/history n=571 2024-10-09..2026-12-17
+- `17:58:22` data/regime-composite.json: 28702 bytes, as_of 2026-12-19T17:00:41 | 
+- `17:58:22` data/regime-composite-history.json: 101123 bytes, as_of None | 
+- `17:58:22` data/cross-asset-regime.json: 5328 bytes, as_of 2026-12-18T20:35:50 | 
+- `17:58:22` data/regime-map.json: 228079 bytes, as_of 2026-12-18T21:00:48 | /ranked n=38 2026-12-18..2026-12-16; /map/tiles n=292 2026-12-18..2026-12-16
+- `17:58:22` data/regime-board.json: 674113 bytes, as_of 2026-12-18T23:42:26 | /analogs n=24 2026-09..2017-04
+- `17:58:22` data/regime-board/history.json: 334315 bytes, as_of 2026-12-18T23:42:26 | /readings/ff n=504 1985-01..2026-12; /readings/ff12 n=504 1985-01..2026-12; /readings/curve n=504 1985-01..2026-12; /readings/real n=502 1985-01..2026-12
+- `17:58:22` data/vol-regime.json: 3700 bytes, as_of 2026-12-19T17:00:45 | 
+- `17:58:22` data/factor-regime.json: 3411 bytes, as_of 2026-12-18T21:28:28 | 
+- `17:58:22` data/regime-playbook.json: 660 bytes, as_of 2026-12-19T14:30:31 | 
+- `17:58:22` data/regime-playbook-history.json: 23028 bytes, as_of None | /points n=191 2026-06-06..2026-12-19
+- `17:58:22` data/regime-read.json: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `17:58:22` data/global-business-cycle.json: 384869 bytes, as_of 2026-12-19T12:02:19 | 
+- `17:58:22` data/global-business-cycle-history.json: 1694350 bytes, as_of 2026-12-19T12:02:21 | /aggregate n=1104 2022-12-09..2026-12-18; /by_country/ARE/history n=201 2022-12-20..2026-12-16; /by_country/ARG/history n=201 2022-12-20..2026-12-16; /by_country/AUS/history n=203 2022-12-19..2026-12-15
+- `17:58:22` data/global-business-cycle-composite-history.json: 3235694 bytes, as_of 2026-12-19T12:02:19 | 
+- `17:58:22` data/us-cycle.json: 75830 bytes, as_of 2026-12-19T12:20:35 | /charts/sahm/points n=682 1970-01-01..2026-11-01; /charts/sloos/points n=147 1990-04-01..2026-10-01; /charts/claims/points n=444 1990-01-27..2026-12-05; /charts/quits/points n=311 2000-12-01..2026-10-01
+- `17:58:22` data/cycle/features.json: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `17:58:22` data/cycle-clock.json: 484019 bytes, as_of 2026-12-18T23:30:48 | 
+- `17:58:22` data/global-recession.json: 91762 bytes, as_of 2026-12-19T12:40:10 | 
+- `17:58:22` data/industry-cycle.json: 154536 bytes, as_of 2026-12-19T16:20:22 | /bench[1]/measures n=15 2026-10..2026-11; /manufacturing[0]/measures n=15 2026-10..2026-10; /manufacturing[1]/measures n=13 2026-10..2026-10; /manufacturing[2]/measures n=17 2026-10..2026-10
+- `17:58:22` data/macro-nowcast.json: 2618840 bytes, as_of 2026-12-18T18:43:06 | /research_index/current/components/T10Y2 n=22 2026-10-01..2026-10-30; /research_index/latest_closed_reference/ n=21 2026-11-02..2026-11-30
+- `17:58:22` data/nowcast-desk.json: 10520 bytes, as_of 2026-12-19T14:35:38 | 
+- `17:58:22` data/macro-surprise.json: 11868 bytes, as_of 2026-12-18T21:49:16 | 
+- `17:58:22` data/surprise-index.json: 376816 bytes, as_of None | /recent n=600 2026-12-18..2026-12-08; /history/days n=599 2015-07-03..2026-12-18
+- `17:58:22` data/global-liquidity.json: 879106 bytes, as_of 2026-12-18T14:00:28 | /calendar_research/history n=261 2021-12-24..2026-12-18; /series/DEXJPUS/history n=60 2026-12-11..2026-09-21; /series/DEXUSEU/history n=60 2026-12-11..2026-09-21; /series/ECBASSETSW/history n=60 2026-12-11..2025-10-24
+- `17:58:22` data/liquidity-flow.json: 988394 bytes, as_of 2026-12-19T16:44:11 | /history_180d n=180 2026-06-23..2026-12-19
+- `17:58:22` data/liquidity-inflection.json: 2019181 bytes, as_of 2026-12-19T12:08:34 | /calendar_research/components n=560 2016-04-01..2026-12-18; /calendar_research/history n=560 2016-04-01..2026-12-18; /calendar_research/latest/sample_dates n=14 2026-09-18..2026-12-18; /calendar_research/levels_usd_mn_decimal n=560 2016-04-01..2026-12-18
+- `17:58:22` data/liquidity-credit-engine.json: 5383951 bytes, as_of 2026-12-18T18:22:23 | /donor_inputs/ciss_stress/active_series[ n=1407 2000-01-07..2026-12-16; /donor_inputs/ciss_stress/active_series[ n=1303 2021-12-20..2026-12-16; /donor_inputs/ciss_stress/active_series[ n=2451 1980-01-04..2026-12-16; /donor_inputs/ciss_stress/active_series[ n=1307 2021-12-20..2026-12-16
+- `17:58:22` data/fed-liquidity.json: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `17:58:22` data/plumbing-gauges.json: 2430915 bytes, as_of 2026-12-19T13:50:38 | /combined/months n=430 1991-03..2026-12; /gauges[0]/dates n=728 2010-01-20..2026-12-11; /gauges[1]/dates n=847 1994-04-27..2026-09-30; /gauges[2]/dates n=847 1994-04-27..2026-09-30
+- `17:58:22` data/liquidity-reversal.json: 3715134 bytes, as_of 2026-12-19T04:25:11 | /rows n=1090 2026-12-16..2026-07-01
+- `17:58:22` data/china-liquidity.json: 4032248 bytes, as_of 2026-12-18T14:30:03 | /measurement_review/series/DEXCHUS/obser n=11986 1981-01-02..2026-12-11; /measurement_review/series/DEXCHUS/obser n=11986 1981-01-02..2026-12-11; /measurement_review/series/IQ12260/obser n=504 1984-12-01..2026-11-01; /measurement_review/series/IQ12260/obser n=504 1984-12-01..2026-11-01
+- `17:58:22` data/jh-fusion.json: 250224 bytes, as_of 2026-12-19T05:20:07 | /entities/market:US_EQUITY/history n=60 2026-10-16..2026-12-19; /entities/etf:SPY/history n=60 2026-10-16..2026-12-19; /entities/etf:QQQ/history n=60 2026-10-16..2026-12-19; /entities/etf:IWM/history n=60 2026-10-16..2026-12-19
+- `17:58:22` data/verdict.json: 1118 bytes, as_of 2026-12-19T05:20:07 | 
+- `17:58:22` data/engine-fusion.json: 33250 bytes, as_of 2026-12-19T02:15:14 | /inactive_packets n=12 2026-12-18..2026-12-19; /trace n=12 2026-12-18..2026-12-19
+- `17:58:22` data/dollar-desk.json: 484675 bytes, as_of 2026-12-18T23:52:49 | /currencies n=131 2026-12-18..2026-12-18; /shortage/holders/rows n=24 2026-10..2026-10
+- `17:58:22` data/equity-risk-premium.json: 78928 bytes, as_of 2026-11-30T23:17:17 | /monthly/rows n=219 2008-09-01..2026-12-01
+- `17:58:22` data/bond-warroom.json: 5970608 bytes, as_of 2026-12-18T19:36:17 | /panels/us_rates[0]/spark_dates n=30 2026-11-05..2026-12-18; /panels/us_rates[1]/spark_dates n=30 2026-11-05..2026-12-18; /panels/us_rates[2]/spark_dates n=30 2026-11-04..2026-12-17; /panels/volatility[0]/spark_dates n=30 2026-11-05..2026-12-18
+- `17:58:22` data/carry-trade.json: 97786 bytes, as_of 2026-12-18T22:26:25 | /test/all/caught_list n=21 1997-04-29..2025-03-27; /test/all/missed_list n=18 1999-05-19..2022-10-31; /strip/dates n=52 2025-12-26..2026-12-18
+- `17:58:22` data/sentiment.json: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: T
+- `17:58:22` data/aaii-sentiment.json: 16041 bytes, as_of 2026-12-19T16:44:20 | 
+- `17:58:22` data/retail-sentiment.json: 269370 bytes, as_of 2026-12-18T19:10:53 | 
+- `17:58:22` data/sector-rotation.json: 3410114 bytes, as_of 2026-12-18T18:38:20 | /benchmark_dates n=276 2025-11-12..2026-12-17; /observations/DBC/history n=276 2025-11-12..2026-12-17; /observations/DIA/history n=276 2025-11-12..2026-12-17; /observations/GLD/history n=276 2025-11-12..2026-12-17
+- `17:58:22` data/systematic-flows.json: 103266 bytes, as_of 2026-12-18T22:56:13 | /cta/markets n=30 2026-12-18..2026-12-18; /cta/model/curve n=1616 1996-01-02..2026-12-14; /calendar/events n=21 2026-12-18..2027-06-25; /calendar/buyback/days n=90 2026-12-18..2027-04-29
+- `17:58:22` data/risk-reward.json: 348226 bytes, as_of 2026-12-18T23:54:27 | 
+- `17:58:23` FRED CPIAUCSL: 502 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED CPILFESL: 502 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED PCEPILFE: 502 obs (api) 1985-01-01..2026-10-01
+- `17:58:23` FRED PPIACO: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED DCOILWTICO: 9566 obs (api) 1986-01-02..2026-12-15
+- `17:58:23` FRED T10YIE: 5995 obs (api) 2003-01-02..2026-12-18
+- `17:58:23` FRED T5YIFR: 5995 obs (api) 2003-01-02..2026-12-18
+- `17:58:23` FRED MICH: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED PCOPPUSDM: 419 obs (api) 1992-01-01..2026-11-01
+- `17:58:23` FRED AHETPI: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED GASREGW: 1890 obs (api) 1990-08-20..2026-12-14
+- `17:58:23` FRED CUSR0000SAH1: 502 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED INDPRO: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED PAYEMS: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED UNRATE: 502 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED ICSA: 2189 obs (api) 1985-01-05..2026-12-12
+- `17:58:23` FRED PERMIT: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED HOUST: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:23` FRED CFNAI: 502 obs (api) 1985-01-01..2026-10-01
+- `17:58:24` FRED RSAFS: 419 obs (api) 1992-01-01..2026-11-01
+- `17:58:24` FRED UMCSENT: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:24` FRED NEWORDER: 417 obs (api) 1992-02-01..2026-10-01
+- `17:58:24` FRED SAHMREALTIME: 502 obs (api) 1985-01-01..2026-11-01
+- `17:58:24` FRED USREC: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:24` FRED IPMAN: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:24` FRED TCU: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:24` FRED T10Y3M: 10495 obs (api) 1985-01-02..2026-12-18
+- `17:58:24` FRED T10Y2Y: 10495 obs (api) 1985-01-02..2026-12-18
+- `17:58:24` FRED DGS10: 10494 obs (api) 1985-01-02..2026-12-17
+- `17:58:24` FRED DGS2: 10494 obs (api) 1985-01-02..2026-12-17
+- `17:58:24` FRED TB3MS: 503 obs (api) 1985-01-01..2026-11-01
+- `17:58:24` FRED DGS3MO: 10494 obs (api) 1985-01-02..2026-12-17
+- `17:58:24` FRED DFF: 15326 obs (api) 1985-01-01..2026-12-17
+- `17:58:24` FRED NFCI: 2189 obs (api) 1985-01-04..2026-12-11
+- `17:58:24` FRED ANFCI: 2189 obs (api) 1985-01-04..2026-12-11
+- `17:58:25` FRED STLFSI4: 1720 obs (api) 1993-12-31..2026-12-11
+- `17:58:25` FRED M2SL: 502 obs (api) 1985-01-01..2026-10-01
+- `17:58:25` FRED WALCL: 1253 obs (api) 2002-12-18..2026-12-16
+- `17:58:25` FRED WTREGEN: 1253 obs (api) 2002-12-18..2026-12-16
+- `17:58:25` FRED RRPONTSYD: 3391 obs (api) 2003-02-07..2026-12-18
+- `17:58:25` FRED TOTRESNS: 502 obs (api) 1985-01-01..2026-10-01
+- `17:58:25` FRED BOGMBASE: 502 obs (api) 1985-01-01..2026-10-01
+- `17:58:25` FRED BAA10Y: 10240 obs (api) 1986-01-02..2026-12-17
+- `17:58:25` FRED AAA10Y: 10488 obs (api) 1985-01-02..2026-12-17
+- `17:58:25` FRED DRTSCILM: 147 obs (api) 1990-04-01..2026-10-01
+- `17:58:25` FRED BAMLH0A0HYM2: 786 obs (api) 2023-12-19..2026-12-17
+- `17:58:25` FRED BAMLC0A0CM: 785 obs (api) 2023-12-19..2026-12-17
+- `17:58:25` FRED DTWEXBGS: 5250 obs (api) 2006-01-02..2026-12-11
+- `17:58:26` FRED DTWEXB: 6328 obs (api) 1995-01-04..2019-12-31
+- `17:58:26` FRED VIXCLS: 9341 obs (api) 1990-01-02..2026-12-17
+- `17:58:26` FRED VXVCLS: 4790 obs (api) 2007-12-04..2026-12-17
+- `17:58:26` warehouse BAMLH0A0HYM2: 7825 obs (ok) 1996-12-31..2026-12-17
+- `17:58:27` warehouse BAMLH0A3HYC: 7825 obs (ok) 1996-12-31..2026-12-17
+- `17:58:27` warehouse BAMLC0A0CM: 7824 obs (ok) 1996-12-31..2026-12-17
+- `17:58:27` warehouse BAMLC0A4CBBB: 7825 obs (ok) 1996-12-31..2026-12-17
+- `17:58:27` warehouse BAMLH0A1HYBB: 7825 obs (ok) 1996-12-31..2026-12-17
