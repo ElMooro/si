@@ -1,86 +1,31 @@
-executing-against: 803fa201f640378c3fd0c9a7d52dda399aa1958e
-── 0. engine 1.2.0 with timing.json's 'now' block (deploy after 13:35 UTC), one run ──
-[13:36:26] running the engine deployed at 2026-12-19T13:30:21.000+0000
-[13:38:02] timing.json has today's block: False
-[13:40:02] running the engine deployed at 2026-12-19T13:39:32.000+0000
-[13:41:38] timing.json has today's block: True
-[13:41:38] ✅ data/quant-tools/timing.json carries today's block (engine 1.2.0 with the second deploy)
-── 1. site serves the new files and the engine file ──
-[13:41:39] ✅ justhodl.ai serves jh-chart-quant.js 1.3.0, the engine with the six new panes, jh-fred-ui 1.5.3, the new page and timing.json
-[13:41:39] installing playwright
-── desktop chart gspc ──
-[13:41:56] ✅ desktop: chart.html loaded gspc
-[13:42:04] desktop Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR", "VRP", "Corr", "CUSUM", "Credit", "Pain", "Frag", "Picks", "Cal", "VIXc", "SKEW", "RiskOn", "CAPE", "Liq"], "shown": true, "titles": true, "right": 1368, "w": 1440}
-[13:42:04] ✅ desktop: 21 Quant icons, the 6 new ones with tested records (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq'])
-[13:42:06] ✅ desktop: pressing ind:xliq turned its pane on
-[13:42:08] ✅ desktop: pressing ind:xvts turned its pane on
-[13:42:14] ✅ desktop gspc xcal: Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +5.7 bp vs +4.8 bp other days, FOMC days +11.0 bp, pre-holiday +11.3 bp · faded after 2010, no tested edge (reference)
-[13:42:14] ✅ desktop gspc xvts: VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18
-[13:42:14] ✅ desktop gspc xskew: SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18
-[13:42:14] ✅ desktop gspc xrai: Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18
-[13:42:14] ✅ desktop gspc xval: CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12
-[13:42:14] ✅ desktop gspc xliq: Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16
-── desktop chart nvda ──
-[13:42:20] ✅ desktop: chart.html loaded nvda
-[13:42:32] ✅ desktop nvda xcal: Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +17.7 bp vs +19.0 bp other days, FOMC days +62.3 bp, pre-holiday −3.8 bp · faded after 2010, no tested edge (reference)
-[13:42:32] ✅ desktop nvda xvts: VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18
-[13:42:32] ✅ desktop nvda xskew: SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18
-[13:42:32] ✅ desktop nvda xrai: Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18
-[13:42:32] ✅ desktop nvda xval: CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12
-[13:42:32] ✅ desktop nvda xliq: Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16
-── desktop quant-tools.html ──
-[13:42:36] desktop page: {"ready": "1", "timing": "1", "tiles": 6, "score": 6, "verdicts": ["TESTED EDGE", "CUTS RISK", "NO EDGE", "NO EDGE", "NO EDGE", "NO EDGE"], "tileText": ["Fed net liquidity (S&P 500 rule)$5.89T+66 bn in 4 weeks \u00b7 week of 2026-12-16 \u00b7 a year ago $5.71Ttested rule (small edge): hold the S&P 500", "VIX term structure0.93VIX 20.38 / 3-month VIX 22.01 \u00b7 contango (normal)tested rule (cuts risk): hold the S&P 500", "Risk appetite\u22120.79risk-off \u00b7 weakest: Stocks vs Treasuries \u22121.7, Australian dollar vs yen \u22121.6a risk gauge: dips were more common in its low", "CAPE (Shiller)38.3398th percentile since 1871 \u00b7 excess CAPE yield 0.96%10-year real return forecast 4.25% a year (forecasts ran low since 20", "SKEW147.3995th percentile since 1990 \u00b7 a year ago 153.49priced crash risk; no tested edge (reference)", "CalendarDec 31\u2013Jan 6next turn of month \u00b7 pre-holiday Dec 24, 2026 \u00b7 next FOMC Jan 27, 2027strong before 2011, faded since; no tested edge (r"], "gauges": [1, 1, 1, 1, 1, 1], "wide": false}
-[13:42:36] ✅ desktop: timing sections ready, 6 tiles, 6 scorecard rows (['TESTED EDGE', 'CUTS RISK', 'NO EDGE', 'NO EDGE', 'NO EDGE', 'NO EDGE']), 6 gauges
-── phone-390 chart gspc ──
-[13:42:45] ✅ phone-390: chart.html loaded gspc
-[13:42:52] phone-390 Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR", "VRP", "Corr", "CUSUM", "Credit", "Pain", "Frag", "Picks", "Cal", "VIXc", "SKEW", "RiskOn", "CAPE", "Liq"], "shown": true, "titles": true, "right": 318, "w": 390}
-[13:42:52] ✅ phone-390: 21 Quant icons, the 6 new ones with tested records (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq'])
-[13:42:52] ✅ phone: the Quant line wraps inside the screen (right 318 of 390)
-[13:42:54] ✅ phone-390: pressing ind:xliq turned its pane on
-[13:42:57] ✅ phone-390: pressing ind:xvts turned its pane on
-[13:43:02] ✅ phone-390 gspc xcal: Cal: TOM +5.7 bp vs +4.8 bp
-[13:43:02] ✅ phone-390 gspc xvts: VIX curve 0.93 · contango
-[13:43:02] ✅ phone-390 gspc xskew: SKEW 147.39 · 95th pct
-[13:43:02] ✅ phone-390 gspc xrai: Risk app -0.79
-[13:43:02] ✅ phone-390 gspc xval: CAPE 38.33 · 10y 4.25%
-[13:43:02] ✅ phone-390 gspc xliq: Net liq $5.89T · rising
-── phone-390 chart nvda ──
-[13:43:09] ✅ phone-390: chart.html loaded nvda
-[13:43:20] ✅ phone-390 nvda xcal: Cal: TOM +17.7 bp vs +19.0 bp
-[13:43:20] ✅ phone-390 nvda xvts: VIX curve 0.93 · contango
-[13:43:20] ✅ phone-390 nvda xskew: SKEW 147.39 · 95th pct
-[13:43:20] ✅ phone-390 nvda xrai: Risk app -0.79
-[13:43:20] ✅ phone-390 nvda xval: CAPE 38.33 · 10y 4.25%
-[13:43:20] ✅ phone-390 nvda xliq: Net liq $5.89T · rising
-── phone-390 quant-tools.html ──
-[13:43:24] phone-390 page: {"ready": "1", "timing": "1", "tiles": 6, "score": 6, "verdicts": ["TESTED EDGE", "CUTS RISK", "NO EDGE", "NO EDGE", "NO EDGE", "NO EDGE"], "tileText": ["Fed net liquidity (S&P 500 rule)$5.89T+66 bn in 4 weeks \u00b7 week of 2026-12-16 \u00b7 a year ago $5.71Ttested rule (small edge): hold the S&P 500", "VIX term structure0.93VIX 20.38 / 3-month VIX 22.01 \u00b7 contango (normal)tested rule (cuts risk): hold the S&P 500", "Risk appetite\u22120.79risk-off \u00b7 weakest: Stocks vs Treasuries \u22121.7, Australian dollar vs yen \u22121.6a risk gauge: dips were more common in its low", "CAPE (Shiller)38.3398th percentile since 1871 \u00b7 excess CAPE yield 0.96%10-year real return forecast 4.25% a year (forecasts ran low since 20", "SKEW147.3995th percentile since 1990 \u00b7 a year ago 153.49priced crash risk; no tested edge (reference)", "CalendarDec 31\u2013Jan 6next turn of month \u00b7 pre-holiday Dec 24, 2026 \u00b7 next FOMC Jan 27, 2027strong before 2011, faded since; no tested edge (r"], "gauges": [1, 1, 1, 1, 1, 1], "wide": false}
-[13:43:24] ✅ phone-390: timing sections ready, 6 tiles, 6 scorecard rows (['TESTED EDGE', 'CUTS RISK', 'NO EDGE', 'NO EDGE', 'NO EDGE', 'NO EDGE']), 6 gauges
-[13:43:24] ✅ phone: page fits the screen width
-── readings and records on hover ──
-[13:43:27] desktop-gspc-xcal: Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +5.7 bp vs +4.8 bp other days, FOMC days +11.0 bp, pre-holiday +11.3 bp · faded after 2010, no tested edge (reference) || Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +5.7 bp vs +4.8 bp other days, FOMC days +11.0 bp, pre-holiday +11.3 bp · faded after 2010, no tested edge (reference) |  | Calendar effects: bars = this chart's average move on turn-of-month days (last trading day + first 3) minus other days, over the last 3 years; amber l
-[13:43:27] desktop-gspc-xvts: VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18 || VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18 |  | VIX term structure: the VIX (30-day implied volatility) over the 3-month VIX. Normally below 1 (contango); above 1 (backwardation) means fear of the next month is higher than of the next three, as in a selloff. The 3-month VI
-[13:43:27] desktop-gspc-xskew: SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18 || SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18 |  | SKEW: Cboe's index of how much S&P 500 options charge for a fall of 2 or more standard deviations (100 = no extra tail risk priced, 150 = a lot). Line = level; readout = percentile in its history since 1990. | S&P 500 over the next 3 months, top fi
-[13:43:27] desktop-gspc-xrai: Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18 || Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18 |  | Risk appetite: the average of seven 3-year z-scores of the last 3 months' moves: stocks vs Treasuries, small vs large caps, copper vs gold, Australian dollar vs yen, cyclicals vs defensives, the Baa credit spread falling, and 
-[13:43:27] desktop-gspc-xval: CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12 || CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12 |  | CAPE valuation: Shiller's cyclically adjusted P/E (price over 10 years of inflation-adjusted earnings, S&P 500, monthly since 1881). Readout: excess CAPE yield (1/CAPE minus the 10-year rea
-[13:43:27] desktop-gspc-xliq: Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16 || Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16 |  | Fed net liquidity: the Fed's balance sheet minus the Treasury's account at the Fed minus overnight reverse repos ($ trillions, weekly), the measure macro funds watch since 2020; bars = its change over 4 weeks. The Fed's weekly data starts in Decembe
-[13:43:27] desktop-nvda-xcal: Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +17.7 bp vs +19.0 bp other days, FOMC days +62.3 bp, pre-holiday −3.8 bp · faded after 2010, no tested edge (reference) || Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +17.7 bp vs +19.0 bp other days, FOMC days +62.3 bp, pre-holiday −3.8 bp · faded after 2010, no tested edge (reference) |  | Calendar effects: bars = this chart's average move on turn-of-month days (last trading day + first 3) minus other days, over the last 3 years; amber 
-[13:43:27] desktop-nvda-xvts: VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18 || VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18 |  | VIX term structure: the VIX (30-day implied volatility) over the 3-month VIX. Normally below 1 (contango); above 1 (backwardation) means fear of the next month is higher than of the next three, as in a selloff. The 3-month VI
-[13:43:27] desktop-nvda-xskew: SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18 || SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18 |  | SKEW: Cboe's index of how much S&P 500 options charge for a fall of 2 or more standard deviations (100 = no extra tail risk priced, 150 = a lot). Line = level; readout = percentile in its history since 1990. | S&P 500 over the next 3 months, top fi
-[13:43:27] desktop-nvda-xrai: Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18 || Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18 |  | Risk appetite: the average of seven 3-year z-scores of the last 3 months' moves: stocks vs Treasuries, small vs large caps, copper vs gold, Australian dollar vs yen, cyclicals vs defensives, the Baa credit spread falling, and 
-[13:43:27] desktop-nvda-xval: CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12 || CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12 |  | CAPE valuation: Shiller's cyclically adjusted P/E (price over 10 years of inflation-adjusted earnings, S&P 500, monthly since 1881). Readout: excess CAPE yield (1/CAPE minus the 10-year rea
-[13:43:27] desktop-nvda-xliq: Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16 || Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16 |  | Fed net liquidity: the Fed's balance sheet minus the Treasury's account at the Fed minus overnight reverse repos ($ trillions, weekly), the measure macro funds watch since 2020; bars = its change over 4 weeks. The Fed's weekly data starts in Decembe
-[13:43:27] phone-390-gspc-xcal: Cal: TOM +5.7 bp vs +4.8 bp || Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +5.7 bp vs +4.8 bp other days, FOMC days +11.0 bp, pre-holiday +11.3 bp · faded after 2010, no tested edge (reference) |  | Calendar effects: bars = this chart's average move on turn-of-month days (last trading day + first 3) minus other days, over the last 3 years; amber l
-[13:43:27] phone-390-gspc-xvts: VIX curve 0.93 · contango || VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18 |  | VIX term structure: the VIX (30-day implied volatility) over the 3-month VIX. Normally below 1 (contango); above 1 (backwardation) means fear of the next month is higher than of the next three, as in a selloff. The 3-month VI
-[13:43:27] phone-390-gspc-xskew: SKEW 147.39 · 95th pct || SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18 |  | SKEW: Cboe's index of how much S&P 500 options charge for a fall of 2 or more standard deviations (100 = no extra tail risk priced, 150 = a lot). Line = level; readout = percentile in its history since 1990. | S&P 500 over the next 3 months, top fi
-[13:43:27] phone-390-gspc-xrai: Risk app -0.79 || Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18 |  | Risk appetite: the average of seven 3-year z-scores of the last 3 months' moves: stocks vs Treasuries, small vs large caps, copper vs gold, Australian dollar vs yen, cyclicals vs defensives, the Baa credit spread falling, and 
-[13:43:27] phone-390-gspc-xval: CAPE 38.33 · 10y 4.25% || CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12 |  | CAPE valuation: Shiller's cyclically adjusted P/E (price over 10 years of inflation-adjusted earnings, S&P 500, monthly since 1881). Readout: excess CAPE yield (1/CAPE minus the 10-year rea
-[13:43:27] phone-390-gspc-xliq: Net liq $5.89T · rising || Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16 |  | Fed net liquidity: the Fed's balance sheet minus the Treasury's account at the Fed minus overnight reverse repos ($ trillions, weekly), the measure macro funds watch since 2020; bars = its change over 4 weeks. The Fed's weekly data starts in Decembe
-[13:43:27] phone-390-nvda-xcal: Cal: TOM +17.7 bp vs +19.0 bp || Calendar: next turn of month Dec 31–Jan 6, 2027, pre-holiday Dec 24, FOMC Jan 27, 2027 · this chart since 2011: turn of month +17.7 bp vs +19.0 bp other days, FOMC days +62.3 bp, pre-holiday −3.8 bp · faded after 2010, no tested edge (reference) |  | Calendar effects: bars = this chart's average move on turn-of-month days (last trading day + first 3) minus other days, over the last 3 years; amber 
-[13:43:27] phone-390-nvda-xvts: VIX curve 0.93 · contango || VIX term structure 0.93 (VIX 20.38 / 3-month 22.01) · contango (normal): tested rule holds the S&P 500 · a year ago 0.88 · cuts risk, no return edge · data to 2026-12-18 |  | VIX term structure: the VIX (30-day implied volatility) over the 3-month VIX. Normally below 1 (contango); above 1 (backwardation) means fear of the next month is higher than of the next three, as in a selloff. The 3-month VI
-[13:43:27] phone-390-nvda-xskew: SKEW 147.39 · 95th pct || SKEW 147.39 · 95th percentile since 1990 · a year ago 153.49 · options price a lot of crash risk · no tested edge (reference) · data to 2026-12-18 |  | SKEW: Cboe's index of how much S&P 500 options charge for a fall of 2 or more standard deviations (100 = no extra tail risk priced, 150 = a lot). Line = level; readout = percentile in its history since 1990. | S&P 500 over the next 3 months, top fi
-[13:43:27] phone-390-nvda-xrai: Risk app -0.79 || Risk appetite −0.79 · RISK-OFF · weakest: Stocks vs Treasuries −1.7, Australian dollar vs yen −1.6 · a year ago 0.03 · a risk gauge, no timing edge · data to 2026-12-18 |  | Risk appetite: the average of seven 3-year z-scores of the last 3 months' moves: stocks vs Treasuries, small vs large caps, copper vs gold, Australian dollar vs yen, cyclicals vs defensives, the Baa credit spread falling, and 
-[13:43:27] phone-390-nvda-xval: CAPE 38.33 · 10y 4.25% || CAPE 38.33 (98th percentile since 1871) · excess CAPE yield 0.96% (10-year real yield 1.65%) · 10-year real return forecast 4.25% a year · forecasts ran low since 2011, no timing edge (reference) · 2026-12 |  | CAPE valuation: Shiller's cyclically adjusted P/E (price over 10 years of inflation-adjusted earnings, S&P 500, monthly since 1881). Readout: excess CAPE yield (1/CAPE minus the 10-year rea
-[13:43:27] phone-390-nvda-xliq: Net liq $5.89T · rising || Fed net liquidity $5.89T · +$66bn in 4 weeks · RISING: tested rule holds the S&P 500 · a year ago $5.71T · small tested edge · week of 2026-12-16 |  | Fed net liquidity: the Fed's balance sheet minus the Treasury's account at the Fed minus overnight reverse repos ($ trillions, weekly), the measure macro funds watch since 2020; bars = its change over 4 weeks. The Fed's weekly data starts in Decembe
-[13:43:27] ✅ third batch live on chart.html desktop and phone and on quant-tools.html
+executing-against: 9b08da9d0ca2cf921183bfd66335cc757e29fa3e
+Combined score inputs: FMP earnings surprise history, notice topic
 
-→ Report written to aws/ops/reports/latest/ops_11602_hf_tools3_live.md
+→ Report written to aws/ops/reports/latest/ops_11800_combined_inputs.md
+Traceback (most recent call last):
+  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 148, in <module>
+    main()
+  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 113, in main
+    for sym, rows, how in ex.map(one, syms):
+                          ^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 110, in one
+    return earnings(s, key)
+           ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/si/si/aws/ops/pending/ops_11800_combined_inputs.py", line 69, in earnings
+    rows.sort()
+TypeError: '<' not supported between instances of 'NoneType' and 'float'
+❌ OPS-FAIL: aws/ops/pending/ops_11800_combined_inputs.py
