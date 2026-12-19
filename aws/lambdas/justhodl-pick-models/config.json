@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Hedge fund picking models (data/pick-models.json): stock, ETF, country, commodity and bond selection models tested since 1996, with today's rankings",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-pick-models-daily",
+  "cron": "cron(25 1 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Picking models, daily 01:25 UTC: after the asset picker (00:35 UTC) refreshes its stock bank"
+ }
+}

@@ -1,0 +1,246 @@
+"""justhodl-pick-models - the picking models hedge funds and institutions use for stocks, ETFs and other asset classes,
+each tested on history since 1996, with today's rankings.
+
+Khalid, 2026-12-19 06:27 UTC: "Next batch is hedge funds and institutional investors tools to pick up stock and etfs and
+different asset classes" (after 04:49 UTC: "keep adding whatever ones that you think would improve my system").
+
+Stocks (S&P 500 members of each month since 1996, former members included where prices exist): residual momentum,
+52-week high, industry momentum, betting against beta, buybacks (net share issuance), asset growth, Greenblatt's magic
+formula, quality minus junk, and two blends (value + momentum + quality; defensive). Altman Z and Beneish M are shown as
+trap flags. ETFs and other assets: sector rotation, dual momentum, country value + momentum, commodity value and momentum,
+government bond carry + value + momentum. Rules fixed on 1996-2010, judged on 2011-2026 (hf_test.verdict); the page says
+plainly which models showed an edge, which only cut risk and which showed none. The asset picker's own signals (12-1
+momentum, low volatility, earnings yield, book to price, gross profitability, accruals, Piotroski F, earnings drift,
+insider buying) are not repeated; the blends reuse book to price, earnings yield and accruals.
+
+Reads only what the system already keeps, plus two FMP S&P 500 list calls and FRED with the system's keys:
+  * asset-picker-bank/{pm,mc,fs}/<T>.json.gz  monthly dividend-adjusted closes, month-end market values, yearly statements
+    with their filing days (the asset picker's private bank; read only)
+  * earnings-season-bank/sectors.json.gz, data/market-map.json (sectors, today's market values)
+  * risk-engine-bank/v1/<SYM>.json.gz (S&P 500, non-US, bond and sector funds), asset-performance-bank/v2/<SYM>.json.gz
+    (world stock indexes, currencies, commodities): private banks, read only
+  * FRED: OECD 10-year and 3-month rates for 20 countries, the 3-month bill and the 10-year Treasury
+
+Writes data/pick-models.json (scorecard and today's rankings, S&P 500 first), data/pick-models/record.json (growth of $1 and
+year-by-year results of every model since 1996), data/pick-models/stocks.json (every current member's model ranks),
+data/pick-models/s/<T>.json (a member's blend ranks month by month since 1996, for the chart pane; written when the month
+changes) and data/pick-models/_state.json. Descriptive only: starts nothing, logs no signal.
+"""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import gzip
+import json
+import os
+import time
+import urllib.parse
+import urllib.request
+
+import hf_build as B
+import hf_stock as H
+
+ENGINE = "justhodl-pick-models"
+VERSION = "1.0.0"
+BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
+DOC = "data/pick-models.json"
+RECORD = "data/pick-models/record.json"
+STOCKS = "data/pick-models/stocks.json"
+SYM = "data/pick-models/s/%s.json"
+STATE = "data/pick-models/_state.json"
+AP_BANK = "asset-picker-bank/%s/%s.json.gz"
+RISK_BANK = "risk-engine-bank/v1/%s.json.gz"
+PERF_BANK = "asset-performance-bank/v2/%s.json.gz"
+SECTORS = "earnings-season-bank/sectors.json.gz"
+MARKET_MAP = "data/market-map.json"
+UA = "JustHodl-PickModels/1.0"
+FUNDS = ["SPY", "EFA", "AGG"] + ["XLK", "XLF", "XLV", "XLY", "XLI", "XLP", "XLE", "XLU", "XLB", "XLRE", "XLC"]
+MARKETS = ["^GSPC", "^FTSE", "^GDAXI", "^FCHI", "^N225", "^HSI", "^GSPTSE", "^AXJO", "^KS11", "^SSMI", "^BVSP", "^MXX", "^IBEX",
+           "FTSEMIB.MI", "000001.SS", "^NSEI", "^TWII", "GBPUSD", "EURUSD", "USDJPY", "USDCAD", "AUDUSD", "USDKRW", "USDCHF",
+           "USDBRL", "USDMXN", "USDCNY", "USDINR", "GCUSD", "SIUSD", "PLUSD", "PAUSD", "HGUSD", "CLUSD", "BZUSD", "NGUSD", "HOUSD",
+           "RBUSD", "ZCUSX", "ZSUSX", "KEUSX", "KCUSX", "SBUSX", "CCUSD", "CTUSX", "LEUSX"]
+BOND_CC = ["US", "DE", "GB", "JP", "CA", "AU", "FR", "IT", "ES", "NL", "SE", "CH", "NZ", "NO", "DK", "BE", "AT", "KR", "IE", "PT"]
+FRED = ["TB3MS", "GS10"] + ["IRLTLT01%sM156N" % c for c in BOND_CC] + ["IR3TIB01%sM156N" % c for c in BOND_CC]
+SOURCE = [
+    {"name": "Financial Modeling Prep: S&P 500 members and changes, dividend-adjusted closes, market values, yearly statements with filing days (banked by the asset picker)", "url": "https://site.financialmodelingprep.com/"},
+    {"name": "FRED: OECD 10-year and 3-month interest rates by country, 3-month bill, 10-year Treasury", "url": "https://fred.stlouisfed.org/"},
+]
+
+
+def secret(names, params):
+    try:
+        from managed_secret import managed_secret
+        return managed_secret(names, params) or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def s3():
+    import boto3
+    return boto3.client("s3")
+
+
+def get_json(client, key):
+    try:
+        raw = client.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+    except Exception:  # noqa: BLE001
+        return None
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    try:
+        return json.loads(raw)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def put_json(client, key, obj, gz=True, max_age=600):
+    body = json.dumps(obj, separators=(",", ":"), allow_nan=False).encode()
+    extra = {"ContentType": "application/json", "CacheControl": "max-age=%d" % max_age}
+    if gz:
+        body = gzip.compress(body, 6)
+        extra["ContentEncoding"] = "gzip"
+    client.put_object(Bucket=BUCKET, Key=key, Body=body, **extra)
+    return len(body)
+
+
+def http_json(url, timeout=60, tries=3):
+    last = None
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.5 * (k + 1))
+    raise last
+
+
+def fred(sid, key):
+    d = http_json("https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(
+        {"series_id": sid, "api_key": key, "file_type": "json", "observation_start": "1985-01-01"}))
+    out = []
+    for o in d.get("observations") or []:
+        try:
+            out.append([o["date"], float(o["value"])])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def rows_of(doc):
+    out = []
+    for r in (doc or {}).get("rows") or []:
+        try:
+            if isinstance(r[0], str) and float(r[1]) > 0:
+                out.append([r[0][:10], float(r[1])])
+        except (TypeError, ValueError, IndexError):
+            continue
+    return out
+
+
+def read_inputs(client, fmp, fred_key, log):
+    cons = http_json("https://financialmodelingprep.com/stable/sp500-constituent?apikey=" + fmp)
+    changes = http_json("https://financialmodelingprep.com/stable/historical-sp500-constituent?apikey=" + fmp)
+    now = [H.norm_ticker(c.get("symbol")) for c in cons if c.get("symbol")]
+    if len(now) < 480:
+        raise RuntimeError("S&P 500 list too short: %d" % len(now))
+    at = H.membership(now, changes)
+    ever = set()
+    for d in H.month_days(B.START, H.month_end(datetime.now(timezone.utc).date().isoformat())):
+        ever |= at(d)
+    ever.discard("")
+    sect = get_json(client, SECTORS) or {}
+    if isinstance(sect.get("sectors"), dict):
+        sect = sect["sectors"]
+    sectors = {k: v for k, v in sect.items() if isinstance(v, str)}
+    sectors.update({H.norm_ticker(c.get("symbol")): c.get("sector") for c in cons if c.get("symbol") and c.get("sector")})
+    names = {H.norm_ticker(c.get("symbol")): c.get("name") for c in cons if c.get("symbol")}
+
+    def one(t):
+        q = urllib.parse.quote(t, safe="")
+        pm = get_json(client, AP_BANK % ("pm", q))
+        if not pm or not pm.get("m"):
+            return t, None
+        mc = get_json(client, AP_BANK % ("mc", q)) or {}
+        fs = get_json(client, AP_BANK % ("fs", q)) or {}
+        if not mc.get("m") and not fs.get("years"):
+            return t, None
+        return t, {"m": pm["m"], "mc": mc.get("m") or [], "years": fs.get("years") or [], "sector": sectors.get(t),
+                   "dead_day": pm.get("last_day") if pm.get("dead") else None, "name": names.get(t), "last_day": pm.get("last_day")}
+    stocks = {}
+    with ThreadPoolExecutor(48) as ex:
+        for t, b in ex.map(one, sorted(ever)):
+            if b:
+                stocks[t] = b
+    log("stocks: %d of %d members since 1996 read from the asset picker's bank" % (len(stocks), len(ever)))
+    mm = get_json(client, MARKET_MAP) or {}
+    mcaps = {}
+    for x in mm.get("tiles") or mm.get("stocks") or []:
+        if isinstance(x, dict) and x.get("t") and isinstance(x.get("mc"), (int, float)) and x["mc"] > 0:
+            mcaps[H.norm_ticker(x["t"])] = float(x["mc"])
+
+    def bank(args):
+        tmpl, s = args
+        return s, rows_of(get_json(client, tmpl % urllib.parse.quote(s, safe="")))
+    funds, markets = {}, {}
+    with ThreadPoolExecutor(24) as ex:
+        for s, rows in ex.map(bank, [(RISK_BANK, s) for s in FUNDS]):
+            if rows:
+                funds[s] = rows
+        for s, rows in ex.map(bank, [(PERF_BANK, s) for s in MARKETS]):
+            if rows:
+                markets[s] = rows
+    fr = {}
+    for sid in FRED:
+        try:
+            fr[sid] = fred(sid, fred_key)
+        except Exception as e:  # noqa: BLE001
+            log("FRED %s: %s" % (sid, type(e).__name__))
+        time.sleep(0.15)
+    lasts = sorted(stocks[t]["last_day"] for t in now if t in stocks and stocks[t].get("last_day"))
+    today = lasts[len(lasts) // 2] if lasts else datetime.now(timezone.utc).date().isoformat()   # the median member's latest close
+    last_me = H.shift(H.month_end(today), -1)
+    log("inputs: %d funds, %d markets, %d FRED series; latest close %s, last finished month %s" % (
+        len(funds), len(markets), len(fr), today, last_me))
+    return {"stocks": stocks, "now": now, "changes": changes, "funds": funds, "markets": markets, "fred": fr,
+            "today": today, "last_me": last_me, "mcaps": mcaps}
+
+
+def run(event=None, context=None, log=print):
+    event = event or {}
+    t0 = time.time()
+    client = s3()
+    fmp = secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
+    fkey = secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
+    if not fmp or not fkey:
+        raise RuntimeError("missing key: FMP %s, FRED %s" % (bool(fmp), bool(fkey)))
+    inp = read_inputs(client, fmp, fkey, log)
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    doc, record, full, hist = B.build(inp, generated, log)
+    doc.update({"version": VERSION, "source": SOURCE, "elapsed_seconds": round(time.time() - t0, 1)})
+    if len(full["rows"]) < 400 or len(doc["models"]) < 15:
+        raise RuntimeError("too little to publish: %d stocks, %d models" % (len(full["rows"]), len(doc["models"])))
+    if event.get("dry"):
+        return {"dry": True, "as_of": doc["as_of"], "counts": doc["counts"], "top": [r["t"] for r in doc["stocks"][:10]]}
+    sizes = {"doc": put_json(client, DOC, doc), "record": put_json(client, RECORD, record, max_age=3600),
+             "stocks": put_json(client, STOCKS, full, max_age=1800)}
+    state = get_json(client, STATE) or {}
+    wrote = 0
+    if state.get("sym_month") != inp["last_me"] or event.get("all_symbols"):
+        def put_sym(item):
+            t, rows = item
+            return put_json(client, SYM % urllib.parse.quote(t, safe=""), {"t": t, "month_end": inp["last_me"], "rows": rows}, max_age=21600)
+        with ThreadPoolExecutor(32) as ex:
+            wrote = sum(1 for _ in ex.map(put_sym, [(t, rows) for t, rows in hist.items() if rows]))
+    sym_month = inp["last_me"] if wrote or state.get("sym_month") == inp["last_me"] else state.get("sym_month")
+    state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": doc["as_of"], "month_end": doc["month_end"],
+             "counts": doc["counts"], "stocks": len(full["rows"]), "sym_month": sym_month, "sym_written": wrote, "bytes": sizes,
+             "elapsed_seconds": round(time.time() - t0, 1)}
+    put_json(client, STATE, state, gz=False, max_age=300)
+    log("wrote %s, %d symbol files in %.1f s" % (sizes, wrote, time.time() - t0))
+    return dict(state, ok=True)
+
+
+def lambda_handler(event, context):
+    return run(event, context)
