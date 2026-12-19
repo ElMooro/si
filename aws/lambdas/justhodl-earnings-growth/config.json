@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "S&P 500 earnings growth desk (data/earnings-growth.json): companies growing, flat or falling, breadth since 1996, fund earnings gauges, DXY vs earnings, tested",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-earnings-growth-daily",
+  "cron": "cron(12 0 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Earnings growth desk, daily 00:12 UTC: after the earnings season engine (23:35) refreshes its bank and quant tools (23:15) writes S&P 500 closes"
+ }
+}
