@@ -1,67 +1,68 @@
-executing-against: a2cb95fd43d6b44f370ef1d109416797b0227788
+executing-against: a236a60c2a922da1346b68bdb7ce544100c41f56
 ── 1. site serves the new files ──
-[05:49:08] ✅ justhodl.ai serves jh-chart-quant.js 1.1.0, the engine with the six new panes, jh-fred-ui 1.5.1 and the new page
-[05:49:08] installing playwright
+[06:20:55] ✅ justhodl.ai serves jh-chart-quant.js 1.1.0, the engine with the six new panes, jh-fred-ui 1.5.1 and the new page
+[06:20:55] installing playwright
 ── desktop chart gspc ──
-[05:49:19] ✅ desktop: chart.html loaded gspc
-[05:49:22] desktop Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR", "VRP", "Corr", "CUSUM", "Credit", "Pain", "Frag"], "shown": true, "titles": true, "right": 1268, "w": 1440}
-[05:49:22] ✅ desktop: 14 Quant icons with tested records (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag'])
-[05:49:24] ✅ desktop: pressing ind:xvrp turned its pane on
-[05:49:27] ✅ desktop: pressing ind:xcusum turned its pane on
-[05:49:32] ✅ desktop gspc xvrp: Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18
-[05:49:32] ✅ desktop gspc xcorr: Correlation with the S&P 500 next 3 months 1.00 · on the S&P's worst 5% of days it moved 1.00x as much · downside beta 1.00 · also in its own worst 5% on 100% of them · tested: beats last year's correlation
-[05:49:32] ✅ desktop gspc xcusum: CUSUM: last break DOWN on 2026-11-19 (20 bars ago) · sums now +3.9 / −1.0 of 12 · tested rule: half position · cuts drawdowns, no return edge
-[05:49:32] ✅ desktop gspc xcred: Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18
-[05:49:32] ✗ desktop gspc xpain: Drawdown −6.6% from the high of 2026-10-06 · Ulcer 3.3% · 3 years: +15.8% a year, Martin 4.40, Sortino 1.42, Calmar 0.83 · worst drop −56.8% · no tested edge (reference)
-[05:49:32] ✅ desktop gspc xfrag: Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference)
+[06:21:03] ✅ desktop: chart.html loaded gspc
+[06:21:07] desktop Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR", "VRP", "Corr", "CUSUM", "Credit", "Pain", "Frag"], "shown": true, "titles": true, "right": 1268, "w": 1440}
+[06:21:07] ✅ desktop: 14 Quant icons with tested records (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag'])
+[06:21:09] ✅ desktop: pressing ind:xvrp turned its pane on
+[06:21:12] ✅ desktop: pressing ind:xcusum turned its pane on
+[06:21:17] ✅ desktop gspc xvrp: Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18
+[06:21:17] ✅ desktop gspc xcorr: Correlation with the S&P 500 next 3 months 1.00 · on the S&P's worst 5% of days it moved 1.00x as much · downside beta 1.00 · also in its own worst 5% on 100% of them · tested: beats last year's correlation
+[06:21:17] ✅ desktop gspc xcusum: CUSUM: last break DOWN on 2026-11-19 (20 bars ago) · sums now +3.9 / −1.0 of 12 · tested rule: half position · cuts drawdowns, no return edge
+[06:21:17] ✅ desktop gspc xcred: Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18
+[06:21:17] ✅ desktop gspc xpain: Drawdown −6.6% from the high of 2026-10-06 · Ulcer 3.3% · 3 years: +15.8% a year, Martin 4.40, Sortino 1.42, Calmar 0.83 · worst drop −56.8% · no tested edge (reference)
+[06:21:17] ✅ desktop gspc xfrag: Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference)
 ── desktop chart nvda ──
-[05:49:40] ✅ desktop: chart.html loaded nvda
-[05:49:49] ✅ desktop nvda xvrp: Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18
-[05:49:49] ✅ desktop nvda xcorr: Correlation with the S&P 500 next 3 months 0.69 · on the S&P's worst 5% of days it moved 1.96x as much · downside beta 1.90 · also in its own worst 5% on 43% of them · tested: beats last year's correlation
-[05:49:49] ✅ desktop nvda xcusum: CUSUM: last break DOWN on 2026-11-06 (28 bars ago) · sums now +4.2 / −6.5 of 12 · tested rule: half position · cuts drawdowns, no return edge
-[05:49:49] ✅ desktop nvda xcred: Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18
-[05:49:49] ✗ desktop nvda xpain: Drawdown −41.0% from the high of 2026-10-06 · Ulcer 16.4% · 3 years: +43.6% a year, Martin 3.28, Sortino 1.30, Calmar 0.87 · worst drop −89.7% · no tested edge (reference)
-[05:49:49] ✅ desktop nvda xfrag: Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference)
+[06:21:23] ✅ desktop: chart.html loaded nvda
+[06:21:32] ✅ desktop nvda xvrp: Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18
+[06:21:32] ✅ desktop nvda xcorr: Correlation with the S&P 500 next 3 months 0.69 · on the S&P's worst 5% of days it moved 1.96x as much · downside beta 1.90 · also in its own worst 5% on 43% of them · tested: beats last year's correlation
+[06:21:32] ✅ desktop nvda xcusum: CUSUM: last break DOWN on 2026-11-06 (28 bars ago) · sums now +4.2 / −6.5 of 12 · tested rule: half position · cuts drawdowns, no return edge
+[06:21:32] ✅ desktop nvda xcred: Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18
+[06:21:32] ✅ desktop nvda xpain: Drawdown −41.0% from the high of 2026-10-06 · Ulcer 16.4% · 3 years: +43.6% a year, Martin 3.28, Sortino 1.30, Calmar 0.87 · worst drop −89.7% · no tested edge (reference)
+[06:21:32] ✅ desktop nvda xfrag: Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference)
 ── desktop quant-tools.html ──
-[05:49:54] desktop page: {"ready": "1", "first": "S&P 500\u22126.3%3.3%4.901.540.921.001.01x1.01down 26-11-19", "second": "High yield bonds\u22122.4%1.4%5.851.851.270.690.18x0.18up 25-06-2", "rows": 43, "tiles": 5, "score": 6, "gauges": [1, 1, 1], "kelly": true, "wide": false}
-[05:49:54] ✅ desktop: new sections ready, risk board S&P 500 first then High yield bonds−2.4%1.4%5.851, 43 rows, 5 tiles, 6 scorecard rows, 3 gauges
+[06:21:36] desktop page: {"ready": "1", "first": "S&P 500\u22126.3%3.3%4.901.540.921.001.01x1.01down 26-11-19", "second": "High yield bonds\u22122.4%1.4%5.851.851.270.690.18x0.18up 25-06-2", "rows": 43, "tiles": 5, "score": 6, "gauges": [1, 1, 1], "kelly": true, "wide": false}
+[06:21:36] ✅ desktop: new sections ready, risk board S&P 500 first then High yield bonds−2.4%1.4%5.851, 43 rows, 5 tiles, 6 scorecard rows, 3 gauges
 ── phone-390 chart gspc ──
-[05:50:02] ✅ phone-390: chart.html loaded gspc
-[05:50:06] phone-390 Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR", "VRP", "Corr", "CUSUM", "Credit", "Pain", "Frag"], "shown": true, "titles": true, "right": 318, "w": 390}
-[05:50:06] ✅ phone-390: 14 Quant icons with tested records (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag'])
-[05:50:06] ✅ phone: the Quant line wraps inside the screen (right 318 of 390)
-[05:50:08] ✅ phone-390: pressing ind:xvrp turned its pane on
-[05:50:11] ✅ phone-390: pressing ind:xcusum turned its pane on
-[05:50:16] ✅ phone-390 gspc xvrp: VRP −5.1 · step out
-[05:50:16] ✅ phone-390 gspc xcorr: Corr 1.00 · crash 1.00x
-[05:50:16] ✅ phone-390 gspc xcusum: CUSUM DOWN since 2026-11-19
-[05:50:16] ✅ phone-390 gspc xcred: Credit calm · 1.59
-[05:50:16] ✗ phone-390 gspc xpain: DD −6.6% · Ulcer 3.3%
-[05:50:16] ✅ phone-390 gspc xfrag: Fragility 2.92 sd · turb 58
+[06:21:44] ✅ phone-390: chart.html loaded gspc
+[06:21:48] phone-390 Quant line: {"icons": ["Mom", "VolT", "GARCH", "Regime", "Hurst", "Carry", "Kalman", "CVaR", "VRP", "Corr", "CUSUM", "Credit", "Pain", "Frag"], "shown": true, "titles": true, "right": 318, "w": 390}
+[06:21:48] ✅ phone-390: 14 Quant icons with tested records (['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag'])
+[06:21:48] ✅ phone: the Quant line wraps inside the screen (right 318 of 390)
+[06:21:50] ✅ phone-390: pressing ind:xvrp turned its pane on
+[06:21:53] ✅ phone-390: pressing ind:xcusum turned its pane on
+[06:21:57] ✅ phone-390 gspc xvrp: VRP −5.1 · step out
+[06:21:57] ✅ phone-390 gspc xcorr: Corr 1.00 · crash 1.00x
+[06:21:57] ✅ phone-390 gspc xcusum: CUSUM DOWN since 2026-11-19
+[06:21:57] ✅ phone-390 gspc xcred: Credit calm · 1.59
+[06:21:57] ✅ phone-390 gspc xpain: DD −6.6% · Ulcer 3.3%
+[06:21:57] ✅ phone-390 gspc xfrag: Fragility 2.92 sd · turb 58
 ── phone-390 chart nvda ──
-[05:50:23] ✅ phone-390: chart.html loaded nvda
-[05:50:32] ✅ phone-390 nvda xvrp: VRP −5.1 · step out
-[05:50:32] ✅ phone-390 nvda xcorr: Corr 0.69 · crash 1.96x
-[05:50:32] ✅ phone-390 nvda xcusum: CUSUM DOWN since 2026-11-06
-[05:50:32] ✅ phone-390 nvda xcred: Credit calm · 1.59
-[05:50:32] ✗ phone-390 nvda xpain: DD −41.0% · Ulcer 16.4%
-[05:50:32] ✅ phone-390 nvda xfrag: Fragility 2.92 sd · turb 58
+[06:22:05] ✅ phone-390: chart.html loaded nvda
+[06:22:13] ✅ phone-390 nvda xvrp: VRP −5.1 · step out
+[06:22:13] ✅ phone-390 nvda xcorr: Corr 0.69 · crash 1.96x
+[06:22:13] ✅ phone-390 nvda xcusum: CUSUM DOWN since 2026-11-06
+[06:22:13] ✅ phone-390 nvda xcred: Credit calm · 1.59
+[06:22:13] ✅ phone-390 nvda xpain: DD −41.0% · Ulcer 16.4%
+[06:22:13] ✅ phone-390 nvda xfrag: Fragility 2.92 sd · turb 58
 ── phone-390 quant-tools.html ──
-[05:50:37] phone-390 page: {"ready": "1", "first": "S&P 500\u22126.3%3.3%4.901.540.921.001.01x1.01down 26-11-19", "second": "High yield bonds\u22122.4%1.4%5.851.851.270.690.18x0.18up 25-06-2", "rows": 43, "tiles": 5, "score": 6, "gauges": [1, 1, 1], "kelly": true, "wide": false}
-[05:50:37] ✅ phone-390: new sections ready, risk board S&P 500 first then High yield bonds−2.4%1.4%5.851, 43 rows, 5 tiles, 6 scorecard rows, 3 gauges
-[05:50:37] ✅ phone: page fits the screen width
+[06:22:16] phone-390 page: {"ready": "1", "first": "S&P 500\u22126.3%3.3%4.901.540.921.001.01x1.01down 26-11-19", "second": "High yield bonds\u22122.4%1.4%5.851.851.270.690.18x0.18up 25-06-2", "rows": 43, "tiles": 5, "score": 6, "gauges": [1, 1, 1], "kelly": true, "wide": false}
+[06:22:16] ✅ phone-390: new sections ready, risk board S&P 500 first then High yield bonds−2.4%1.4%5.851, 43 rows, 5 tiles, 6 scorecard rows, 3 gauges
+[06:22:16] ✅ phone: page fits the screen width
 ── readings and records on hover ──
-[05:50:40] gspc-xvrp: VRP −5.1 · step out || Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18 |  | Volatility risk premium: the VIX (the volatility options price in for the S&P 500) minus GARCH's forecast of the next 21 days' volatility. Green bars = options price in more risk than the model expects (normal, investors pay for insurance); red = less. | Holding the S&P 500 only while it is above 0 (cash otherwise), rule picked on 1996-2010:
-[05:50:40] gspc-xcorr: Corr 1.00 · crash 1.00x || Correlation with the S&P 500 next 3 months 1.00 · on the S&P's worst 5% of days it moved 1.00x as much · downside beta 1.00 · also in its own worst 5% on 100% of them · tested: beats last year's correlation |  | Correlation with the S&P 500 over the next 3 months: an exponential average of daily moves (lambda 0.99) blended 80/20 with the 10-year correlation, the DCC-style forecast risk desks use. Thin line = last year's plain correlation. | Tested on 73 markets: average miss 0.139 vs 0.148 for l
-[05:50:40] gspc-xcusum: CUSUM DOWN since 2026-11-19 || CUSUM: last break DOWN on 2026-11-19 (20 bars ago) · sums now +3.9 / −1.0 of 12 · tested rule: half position · cuts drawdowns, no return edge |  | Trend breaks (CUSUM): each day's move is divided by its own GARCH volatility and added up; when the sum since the last flag passes 12 standard deviations down (red line) a break DOWN is flagged, up (green line) a break UP. Page's CUSUM test, the classic way to spot a change in a series. | Half a position after a break down until a break up, tested on 
-[05:50:40] gspc-xcred: Credit calm · 1.59 || Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18 |  | Credit spread trend: Moody's Baa corporate bond yield minus the 10-year Treasury (FRED), against its own 1-year average. Red bars = the spread is above its average (credit getting worse), green = below. Same reading on every symbol. | Holding the S&P 500 at half while it is widening, rule picked on 1996-2010: worst drop -33.1% vs -56.8% (1996-2010) and -21
-[05:50:40] gspc-xfrag: Fragility 2.92 sd · turb 58 || Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference) |  | Fragility: purple line = absorption ratio shift (Kritzman, Li, Page and Rigobon): how much more of the risk of 41 large US stocks is carried by a few common factors over the last 15 days than over the last year, in standard deviations; above 1 = markets tightly coupled. Grey bars = financial turbulence (Kritzman an
-[05:50:40] nvda-xvrp: VRP −5.1 · step out || Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18 |  | Volatility risk premium: the VIX (the volatility options price in for the S&P 500) minus GARCH's forecast of the next 21 days' volatility. Green bars = options price in more risk than the model expects (normal, investors pay for insurance); red = less. | Holding the S&P 500 only while it is above 0 (cash otherwise), rule picked on 1996-2010:
-[05:50:40] nvda-xcorr: Corr 0.69 · crash 1.96x || Correlation with the S&P 500 next 3 months 0.69 · on the S&P's worst 5% of days it moved 1.96x as much · downside beta 1.90 · also in its own worst 5% on 43% of them · tested: beats last year's correlation |  | Correlation with the S&P 500 over the next 3 months: an exponential average of daily moves (lambda 0.99) blended 80/20 with the 10-year correlation, the DCC-style forecast risk desks use. Thin line = last year's plain correlation. | Tested on 73 markets: average miss 0.139 vs 0.148 for la
-[05:50:40] nvda-xcusum: CUSUM DOWN since 2026-11-06 || CUSUM: last break DOWN on 2026-11-06 (28 bars ago) · sums now +4.2 / −6.5 of 12 · tested rule: half position · cuts drawdowns, no return edge |  | Trend breaks (CUSUM): each day's move is divided by its own GARCH volatility and added up; when the sum since the last flag passes 12 standard deviations down (red line) a break DOWN is flagged, up (green line) a break UP. Page's CUSUM test, the classic way to spot a change in a series. | Half a position after a break down until a break up, tested on 
-[05:50:40] nvda-xcred: Credit calm · 1.59 || Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18 |  | Credit spread trend: Moody's Baa corporate bond yield minus the 10-year Treasury (FRED), against its own 1-year average. Red bars = the spread is above its average (credit getting worse), green = below. Same reading on every symbol. | Holding the S&P 500 at half while it is widening, rule picked on 1996-2010: worst drop -33.1% vs -56.8% (1996-2010) and -21
-[05:50:40] nvda-xfrag: Fragility 2.92 sd · turb 58 || Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference) |  | Fragility: purple line = absorption ratio shift (Kritzman, Li, Page and Rigobon): how much more of the risk of 41 large US stocks is carried by a few common factors over the last 15 days than over the last year, in standard deviations; above 1 = markets tightly coupled. Grey bars = financial turbulence (Kritzman an
-[05:50:40] ✗ quant tools second batch: desktop gspc xpain: Drawdown −6.6% from the high of 2026-10-06 · Ulcer 3.3% · 3 years: +15.8% a year, Martin 4.40, Sortino 1.42, Calmar 0.83 · worst drop −56.8% · no tested edge (reference); desktop nvda xpain: Drawdown −41.0% from the high of 2026-10-06 · Ulcer 16.4% · 3 years: +43.6% a year, Martin 3.28, Sortino 1.30, Calmar 0.87 · worst drop −89.7% · no tested edge (reference); phone-390 gspc xpain: DD −6.6% · Ulcer 3.3%; phone-390 nvda xpain: DD −41.0% · Ulcer 16.4%
+[06:22:19] gspc-xvrp: VRP −5.1 · step out || Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18 |  | Volatility risk premium: the VIX (the volatility options price in for the S&P 500) minus GARCH's forecast of the next 21 days' volatility. Green bars = options price in more risk than the model expects (normal, investors pay for insurance); red = less. | Holding the S&P 500 only while it is above 0 (cash otherwise), rule picked on 1996-2010:
+[06:22:19] gspc-xcorr: Corr 1.00 · crash 1.00x || Correlation with the S&P 500 next 3 months 1.00 · on the S&P's worst 5% of days it moved 1.00x as much · downside beta 1.00 · also in its own worst 5% on 100% of them · tested: beats last year's correlation |  | Correlation with the S&P 500 over the next 3 months: an exponential average of daily moves (lambda 0.99) blended 80/20 with the 10-year correlation, the DCC-style forecast risk desks use. Thin line = last year's plain correlation. | Tested on 73 markets: average miss 0.139 vs 0.148 for l
+[06:22:19] gspc-xcusum: CUSUM DOWN since 2026-11-19 || CUSUM: last break DOWN on 2026-11-19 (20 bars ago) · sums now +3.9 / −1.0 of 12 · tested rule: half position · cuts drawdowns, no return edge |  | Trend breaks (CUSUM): each day's move is divided by its own GARCH volatility and added up; when the sum since the last flag passes 12 standard deviations down (red line) a break DOWN is flagged, up (green line) a break UP. Page's CUSUM test, the classic way to spot a change in a series. | Half a position after a break down until a break up, tested on 
+[06:22:19] gspc-xcred: Credit calm · 1.59 || Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18 |  | Credit spread trend: Moody's Baa corporate bond yield minus the 10-year Treasury (FRED), against its own 1-year average. Red bars = the spread is above its average (credit getting worse), green = below. Same reading on every symbol. | Holding the S&P 500 at half while it is widening, rule picked on 1996-2010: worst drop -33.1% vs -56.8% (1996-2010) and -21
+[06:22:19] gspc-xpain: DD −6.6% · Ulcer 3.3% || Drawdown −6.6% from the high of 2026-10-06 · Ulcer 3.3% · 3 years: +15.8% a year, Martin 4.40, Sortino 1.42, Calmar 0.83 · worst drop −56.8% · no tested edge (reference) |  | Drawdown and Ulcer: red = how far below its high the price is; amber line = Ulcer index (root mean square of the drawdowns over the last year, Peter Martin's measure of how deep and long the pain is). Readout: Martin ratio (3-year yearly return over the Ulcer), Sortino (over downside volatility), Calmar (over the worst drop
+[06:22:19] gspc-xfrag: Fragility 2.92 sd · turb 58 || Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference) |  | Fragility: purple line = absorption ratio shift (Kritzman, Li, Page and Rigobon): how much more of the risk of 41 large US stocks is carried by a few common factors over the last 15 days than over the last year, in standard deviations; above 1 = markets tightly coupled. Grey bars = financial turbulence (Kritzman an
+[06:22:19] nvda-xvrp: VRP −5.1 · step out || Volatility risk premium −5.1 pts · VIX 20.38 vs GARCH 25.43 · options price in less risk than GARCH expects: tested rule steps out · data to 2026-12-18 |  | Volatility risk premium: the VIX (the volatility options price in for the S&P 500) minus GARCH's forecast of the next 21 days' volatility. Green bars = options price in more risk than the model expects (normal, investors pay for insurance); red = less. | Holding the S&P 500 only while it is above 0 (cash otherwise), rule picked on 1996-2010:
+[06:22:19] nvda-xcorr: Corr 0.69 · crash 1.96x || Correlation with the S&P 500 next 3 months 0.69 · on the S&P's worst 5% of days it moved 1.96x as much · downside beta 1.90 · also in its own worst 5% on 43% of them · tested: beats last year's correlation |  | Correlation with the S&P 500 over the next 3 months: an exponential average of daily moves (lambda 0.99) blended 80/20 with the 10-year correlation, the DCC-style forecast risk desks use. Thin line = last year's plain correlation. | Tested on 73 markets: average miss 0.139 vs 0.148 for la
+[06:22:19] nvda-xcusum: CUSUM DOWN since 2026-11-06 || CUSUM: last break DOWN on 2026-11-06 (28 bars ago) · sums now +4.2 / −6.5 of 12 · tested rule: half position · cuts drawdowns, no return edge |  | Trend breaks (CUSUM): each day's move is divided by its own GARCH volatility and added up; when the sum since the last flag passes 12 standard deviations down (red line) a break DOWN is flagged, up (green line) a break UP. Page's CUSUM test, the classic way to spot a change in a series. | Half a position after a break down until a break up, tested on 
+[06:22:19] nvda-xcred: Credit calm · 1.59 || Credit spread 1.59 pts (Baa minus 10-year) · below its 1-year average by 0.02 · not widening: tested rule holds all · data to 2026-12-18 |  | Credit spread trend: Moody's Baa corporate bond yield minus the 10-year Treasury (FRED), against its own 1-year average. Red bars = the spread is above its average (credit getting worse), green = below. Same reading on every symbol. | Holding the S&P 500 at half while it is widening, rule picked on 1996-2010: worst drop -33.1% vs -56.8% (1996-2010) and -21
+[06:22:19] nvda-xpain: DD −41.0% · Ulcer 16.4% || Drawdown −41.0% from the high of 2026-10-06 · Ulcer 16.4% · 3 years: +43.6% a year, Martin 3.28, Sortino 1.30, Calmar 0.87 · worst drop −89.7% · no tested edge (reference) |  | Drawdown and Ulcer: red = how far below its high the price is; amber line = Ulcer index (root mean square of the drawdowns over the last year, Peter Martin's measure of how deep and long the pain is). Readout: Martin ratio (3-year yearly return over the Ulcer), Sortino (over downside volatility), Calmar (over the worst dr
+[06:22:19] nvda-xfrag: Fragility 2.92 sd · turb 58 || Fragility: absorption shift 2.92 sd (tightly coupled) · absorption ratio 68% of the risk in the top fifth of 41 stocks' factors · turbulence 58th pct · no tested edge (reference) |  | Fragility: purple line = absorption ratio shift (Kritzman, Li, Page and Rigobon): how much more of the risk of 41 large US stocks is carried by a few common factors over the last 15 days than over the last year, in standard deviations; above 1 = markets tightly coupled. Grey bars = financial turbulence (Kritzman an
+[06:22:19] ✅ second batch live on chart.html desktop and phone and on quant-tools.html
 
-→ Report written to aws/ops/reports/latest/ops_11201_quant_more_live.md
-❌ OPS-FAIL: aws/ops/pending/ops_11201_quant_more_live.py
+→ Report written to aws/ops/reports/latest/ops_11202_quant_more_live_recheck.md
