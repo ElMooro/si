@@ -51,6 +51,7 @@ LOAD = r"""async (todo) => {
   await Promise.all([work(), work(), work(), work(), work(), work()]); return out; }"""
 
 
+SLICE = (0, 2)    # Dec 19 first try ran out of the 60-minute runner limit: each run now takes every second id
 TVB_STOP = 12000   # stop well under the 20,000-a-day symdir -> tv-bars limit (breach at 23:19 UTC Dec 15, ops 8047/8048)
 
 
@@ -72,7 +73,9 @@ def main():
     with report("ops_10342_paced_blank_recount") as r:
         try:
             ids = sorted(json.loads((ROOT / "aws" / "ops" / "STAGED" / "ops_10317_blank_watchlist_ids.json").read_text()))
-            r.kv(ids_blank_or_untried_in_ops_10310=len(ids), watchlist_rows=7565)
+            r.kv(ids_blank_or_untried_in_ops_10310=len(ids), watchlist_rows=7565, slice="%d of %d" % (SLICE[0] + 1, SLICE[1]))
+            ids = ids[SLICE[0]::SLICE[1]]
+            r.kv(ids_this_run=len(ids))
             res = {i: {"q": False} for i in ids}
             sp = A.ensure_playwright(r.log)
             errors = []
@@ -98,7 +101,7 @@ def main():
                 # 1. /quote the way the row does: twenty quote ids to a request
                 plain = [i for i in ids if res[i].get("how") != "spread"]
                 r.log("tv-bars calls today before start: %s" % tvbars_called_today())
-                for rnd in range(2):
+                for rnd in range(1):
                     n_tv = tvbars_called_today()
                     if n_tv is not None and n_tv > TVB_STOP:
                         r.warn("tv-bars calls today %d over %d: quote rounds stopped" % (n_tv, TVB_STOP))
@@ -125,7 +128,7 @@ def main():
                         break
                     if k:
                         time.sleep(8)
-                    if time.time() - t0 > 38 * 60:
+                    if time.time() - t0 > 22 * 60:
                         r.warn("time cap: %d ids not tried" % (len(need) - k))
                         break
                     try:
@@ -164,9 +167,7 @@ def main():
             r.kv(show_data_now=shows, priced=sum(1 for v in res.values() if v["q"]), chart_only=sum(1 for v in res.values() if v["st"] == "bars"),
                  still_blank=sum(1 for v in res.values() if v["st"] == "none"), untried=sum(1 for v in res.values() if v["st"] == "untried"))
             blank_now = sum(1 for v in res.values() if v["st"] == "none")
-            r.kv(blank_share_of_7565_pct=round(100.0 * blank_now / 7565, 1),
-                 blank_plus_untried_pct=round(100.0 * (blank_now + sum(1 for v in res.values() if v["st"] == "untried")) / 7565, 1),
-                 tvbars_today_end=tvbars_called_today())
+            r.kv(tvbars_today_end=tvbars_called_today())
             r.ok("%d of the %d ids blank or untried in ops 10310 show data now, read the way the row reads them" % (shows, len(ids)))
         except SystemExit:
             raise
