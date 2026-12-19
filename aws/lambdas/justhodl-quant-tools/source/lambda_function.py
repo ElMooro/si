@@ -16,6 +16,13 @@ Ulcer (pain), and fragility (absorption ratio over 41 large US stocks, financial
 dividend-adjusted daily closes come from FMP (the system's key) into a private bank, quant-tools-bank/v1/, read again only from
 two weeks back after the first run. Writes data/quant-tools/market.json and data/quant-tools/spx.json too.
 
+1.2.0 (Khalid, 2026-12-19 12:57 UTC: "Add more proven hedge funds and institutional investors tools that my system dont have.
+Start with the most popular ones"): a third batch of six market timing tools (qt_timing.py, records qt_records.RECORD_TIMING):
+calendar effects (turn of the month, pre-holiday, FOMC days, Halloween, Santa rally), VIX term structure (VIX over the 3-month
+VIX), Cboe SKEW, a risk appetite index, Shiller CAPE and the excess CAPE yield, and Fed net liquidity. New free inputs: FRED
+VXVCLS, WALCL, WTREGEN, RRPONTSYD; Cboe's SKEW history file; Shiller's monthly data (datasets/s-and-p-500 on GitHub); the
+Fed's FOMC calendar page for new meeting dates. Writes data/quant-tools/timing.json; quant-tools.json gains timing_now.
+
 Reads only what the system already keeps, nothing paid and no new account:
   * risk-engine-bank/v1/<SYM>.json.gz    FMP dividend-adjusted daily closes (funds, bitcoin, ether), private
   * asset-performance-bank/v2/<SYM>.json.gz   FMP daily closes (indexes, gold, silver, copper, oil, gas, dollar index), private
@@ -43,10 +50,11 @@ import urllib.request
 
 import qt_build as B
 import qt_build_more as BM
+import qt_timing as TM
 import qt_universe as U
 
 ENGINE = "justhodl-quant-tools"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/quant-tools.json"
 HIST = "data/quant-tools/history.json"
@@ -54,6 +62,7 @@ REGIME = "data/quant-tools/regime.json"
 CARRY = "data/quant-tools/carry.json"
 MARKET = "data/quant-tools/market.json"
 SPXF = "data/quant-tools/spx.json"
+TIMING = "data/quant-tools/timing.json"
 STOCK_BANK = "quant-tools-bank/v1/%s.json.gz"
 FMP_WINDOWS = [("1990-01-01", "2001-12-31"), ("2002-01-01", "2013-12-31"), ("2014-01-01", None)]
 STATE = "data/quant-tools/_state.json"
@@ -261,9 +270,68 @@ def read_inputs(client, key, log):
             if note not in ("ok", "kept"):
                 notes["stock:" + sym] = note
     log("inputs: %d stocks for the absorption ratio" % len(stocks))
+    timing = read_timing(client, key, notes, log)
     log("inputs: %d price series, %d currencies, %d rate tables, FRED %s" % (len(px), len(fx), len(rates),
                                                                               {k: len(v) for k, v in fr.items()}))
-    return {"px": px, "fx": fx, "rates": rates, "fred": fr, "stocks": stocks}, notes
+    return {"px": px, "fx": fx, "rates": rates, "fred": fr, "stocks": stocks, "timing": timing}, notes
+
+
+def read_timing(client, key, notes, log):
+    """third batch inputs: banked closes (SPY, XLY, XLP, ^GSPC, ^RUT, copper, gold), FRED, Cboe SKEW, Shiller, FOMC dates."""
+    t = {}
+    jobs = [(s_, RISK_BANK % urllib.parse.quote(s_, safe="")) for s_ in U.TIMING_BANK] + \
+           [(s_, AP_BANK % urllib.parse.quote(s_, safe="")) for s_ in U.TIMING_AP]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for (s_, k), rows in zip(jobs, pool.map(lambda j: bank_rows(client, j[1]), jobs)):
+            t[s_] = rows
+            if not rows:
+                notes["timing:" + s_] = "no banked closes at " + k
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for s_, pts in zip(U.FRED_TIMING, pool.map(lambda x: fred(x, key), U.FRED_TIMING)):
+            t[s_] = pts
+            if not pts:
+                notes["fred:" + s_] = "not read"
+    try:
+        t["skew"] = TM.parse_cboe(http(U.CBOE_SKEW, timeout=40).decode("utf-8", "replace"))
+    except Exception as e:  # noqa: BLE001
+        t["skew"] = []
+        notes["skew"] = "Cboe SKEW file not read (%s)" % type(e).__name__
+    try:
+        t["shiller"] = TM.parse_shiller(http(U.SHILLER, timeout=40).decode("utf-8", "replace"))
+    except Exception as e:  # noqa: BLE001
+        t["shiller"] = []
+        notes["shiller"] = "Shiller data not read (%s)" % type(e).__name__
+    fomc = set(U.FOMC_DATES)
+    try:
+        new = TM.parse_fomc_current(http(U.FED_CALENDAR, timeout=30).decode("utf-8", "replace"))
+        fomc.update(new)
+        if not new:
+            notes["fomc"] = "no dates read from the Fed's calendar page (the built-in list is used)"
+    except Exception as e:  # noqa: BLE001
+        notes["fomc"] = "Fed calendar page not read (%s); the built-in list is used" % type(e).__name__
+    t["fomc"] = sorted(fomc)
+    log("timing inputs: %s, skew %d, shiller %d, fomc %d" % ({k: len(v) for k, v in t.items() if k not in ("skew", "shiller", "fomc")},
+                                                             len(t["skew"]), len(t["shiller"]), len(t["fomc"])))
+    return t
+
+
+def build_timing(inputs, fx_raw, fred, notes):
+    """(timing file, today's readings) or (None, None) when the S&P 500 fund closes are missing."""
+    t = inputs.get("timing") or {}
+    spy = sorted((d, v) for d, v in (t.get("SPY") or []) if isinstance(v, (int, float)) and v > 0)
+    if len(spy) < 2000:
+        notes["timing"] = "SPY closes missing, timing tools not built"
+        return None, None
+    days, vals = [d for d, _ in spy], [v for _, v in spy]
+    inp = {"gspc": t.get("^GSPC") or [], "rut": t.get("^RUT") or [], "hg": t.get("HGUSD") or [], "gc": t.get("GCUSD") or [],
+           "xly": t.get("XLY") or [], "xlp": t.get("XLP") or [], "aud": fx_raw.get("AUD") or [], "jpy": fx_raw.get("JPY") or [],
+           "skew": t.get("skew") or [], "shiller": t.get("shiller") or []}
+    for s_ in ("VIXCLS", "BAA10Y", "DGS10", "DTB3"):
+        inp[s_] = fred.get(s_) or []
+    for s_ in U.FRED_TIMING:
+        inp[s_] = t.get(s_) or []
+    doc, now = TM.build_timing(days, vals, inp, t.get("fomc") or U.FOMC_DATES, U.NYSE_HOLIDAYS)
+    return doc, now
 
 
 def run(event=None, context=None, log=print):
@@ -275,11 +343,19 @@ def run(event=None, context=None, log=print):
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     doc, hist, regime, carry, market, spx = B.build(inputs, generated)
     doc.update({"version": VERSION, "source": SOURCE, "elapsed_seconds": round(time.time() - t0, 1)})
+    try:
+        timing, timing_now = build_timing(inputs, inputs.get("fx") or {}, inputs.get("fred") or {}, notes)
+    except Exception as e:  # noqa: BLE001 - the third batch never stops the first two
+        timing, timing_now = None, None
+        notes["timing"] = "error %s: %s" % (type(e).__name__, str(e)[:160])
+    if timing_now:
+        doc["timing_now"] = timing_now
     doc["coverage"]["input_notes"] = notes
     if len(doc["board"]) < 20 or not doc.get("regime"):
         raise RuntimeError("too little data to publish: %d markets, regime %s" % (len(doc["board"]), bool(doc.get("regime"))))
     if event.get("dry"):
-        return {"dry": True, "as_of": doc["as_of"], "board": len(doc["board"]), "notes": notes, "market_now": doc.get("market_now")}
+        return {"dry": True, "as_of": doc["as_of"], "board": len(doc["board"]), "notes": notes, "market_now": doc.get("market_now"),
+                "timing_now": doc.get("timing_now"), "timing_days": len((timing or {}).get("d") or [])}
     sizes = {"doc": put_json(client, DOC, doc), "hist": put_json(client, HIST, hist, max_age=3600)}
     if regime:
         sizes["regime"] = put_json(client, REGIME, regime, max_age=1800)
@@ -289,8 +365,11 @@ def run(event=None, context=None, log=print):
         sizes["market"] = put_json(client, MARKET, market, max_age=1800)
     if spx:
         sizes["spx"] = put_json(client, SPXF, spx, max_age=1800)
+    if timing:
+        timing.update({"engine": ENGINE, "version": VERSION, "generated": generated, "as_of": (timing_now or {}).get("as_of")})
+        sizes["timing"] = put_json(client, TIMING, timing, max_age=1800)
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": doc["as_of"], "board": len(doc["board"]),
-             "regime": (doc.get("regime") or {}).get("now"), "market_now": doc.get("market_now"), "notes": notes, "bytes": sizes,
+             "regime": (doc.get("regime") or {}).get("now"), "market_now": doc.get("market_now"), "timing_now": doc.get("timing_now"), "notes": notes, "bytes": sizes,
              "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False, max_age=300)
     log("wrote %s in %.1f s" % (sizes, time.time() - t0))

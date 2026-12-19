@@ -261,6 +261,99 @@ def a_short_history_is_left_out_not_guessed():
     assert rd is None and srs is None
 
 
+# ---------------------------------------------------------------- third batch (2026-12-19 12:57 UTC): qt_timing
+T = load("qt_timing")
+
+
+@test
+def timing_parsers_read_cboe_shiller_and_the_fed_page():
+    sk = T.parse_cboe("DATE,SKEW\n01/02/1990,126.09\n12/18/2026,147.39\nbad,row\n")
+    assert sk == [("1990-01-02", 126.09), ("2026-12-18", 147.39)]
+    vx = T.parse_cboe("DATE,OPEN,HIGH,LOW,CLOSE\n09/18/2009,25.9,26.6,25.9,26.1\n")
+    assert vx == [("2009-09-18", 26.1)]
+    sh = T.parse_shiller("Date,SP500,Dividend,Earnings,Consumer Price Index,Long Interest Rate,Real Price,Real Dividend,Real Earnings,PE10\n"
+                         "2026-11-01,7390.2,,,337.8,4.97,7393.3,,,38.37\n")
+    assert sh[0]["m"] == "2026-11" and sh[0]["cape"] == 38.37 and sh[0]["rd"] is None
+    html = ("<h4><a>2027 FOMC Meetings</a></h4><div><strong>January</strong></div><div>26-27</div><div>Statement</div>"
+            "<div><strong>Apr/May</strong></div><div>30-1*</div><div><strong>August</strong></div><div>22 (notation vote)</div>"
+            "<h4><a>2026 FOMC Meetings</a></h4><div><strong>December</strong></div><div>8-9*</div>")
+    assert T.parse_fomc_current(html) == ["2026-12-09", "2027-01-27", "2027-05-01"]
+
+
+@test
+def calendar_flags_mark_turn_of_month_holidays_and_fomc():
+    days = ["2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-08", "2026-12-09"]
+    f = T.calendar_flags(days, ["2026-12-09"], ["2026-11-26"])
+    assert f[0]["pre"] and not f[1]["pre"]          # Thanksgiving closed
+    assert f[2]["tom"] and f[3]["tom"] and f[5]["tom"] and not f[6]["tom"]   # last day + first 3
+    assert f[7]["feve"] and f[8]["fomc"] and f[8]["hall"] and not f[0]["santa"]
+    assert not f[8]["tom"]   # the last bar is not taken for the month's last trading day
+    nx = T.calendar_next("2026-12-18", ["2026-12-09", "2027-01-27"], ["2026-12-25", "2027-01-01"])
+    assert nx["tom"] == {"start": "2026-12-31", "end": "2027-01-06"}
+    assert nx["pre_holiday"]["day"] == "2026-12-24" and nx["fomc"] == "2027-01-27"
+
+
+@test
+def rolling_z_and_net_liquidity_add_up():
+    z = T.rolling_z([float(i % 7) for i in range(400)], w=100, mn=50)
+    assert z[48] is None and abs(z[399]) < 3
+    nl = T.net_liquidity([("2026-12-16", 6600000.0)], [("2026-12-16", 700000.0)], [("2026-12-16", 10.0)])
+    assert nl == [("2026-12-16", 6600.0 - 700.0 - 10.0)]
+
+
+@test
+def valuation_forecasts_use_only_known_outcomes():
+    rows = []
+    for i in range(400):
+        rows.append({"m": "%04d-%02d" % (1990 + i // 12, i % 12 + 1), "cpi": 100 * 1.002 ** i, "ly": 5.0,
+                     "rp": 100 * 1.004 ** i * (1 + 0.1 * math.sin(i / 30)), "rd": 3.0, "cape": 15 + 10 * (1 + math.sin(i / 30))})
+    out = T.valuation(rows)
+    assert out[-1]["y10"] is None and out[-121]["y10"] is not None
+    first = next(i for i, x in enumerate(out) if x.get("f10") is not None)
+    assert first >= 240   # 120 months of ECY needed plus 120 to know their outcomes
+    # a forecast made at month t does not change when later outcomes are dropped
+    cut = T.valuation(rows[:first + 1])
+    assert abs(cut[first]["f10"] - out[first]["f10"]) < 1e-12
+
+
+@test
+def timing_file_builds_on_plain_series_and_says_today():
+    days = days_from("1993-01-04", 8600)
+    rnd = random.Random(7)
+    px, p = [], 100.0
+    for _ in days:
+        p *= 1 + rnd.gauss(0.0003, 0.01)
+        px.append(p)
+    walk = lambda s, k: [(d, s * (1 + 0.2 * math.sin(i / k))) for i, d in enumerate(days)]  # noqa: E731
+    wk = [d for d in days if d >= "2002-12-18" and __import__("datetime").date.fromisoformat(d).weekday() == 2]
+    inp = {"gspc": walk(1000, 90), "rut": walk(500, 70), "hg": walk(3, 60), "gc": walk(1500, 110), "xly": walk(50, 80),
+           "xlp": walk(40, 130), "aud": walk(0.7, 75), "jpy": walk(110, 95), "VIXCLS": walk(20, 40), "VXVCLS": walk(22, 50),
+           "BAA10Y": walk(2.5, 100), "DGS10": walk(4, 200), "DTB3": walk(2, 300), "skew": walk(130, 60),
+           "WALCL": [(d, 6e6 + i * 1e3) for i, d in enumerate(wk)], "WTREGEN": [(d, 7e5) for d in wk], "RRPONTSYD": [(d, 50.0) for d in wk],
+           "shiller": [{"m": "%04d-%02d" % (1880 + i // 12, i % 12 + 1), "cpi": 10 * 1.0015 ** i, "ly": 4.0,
+                        "rp": 100 * 1.0035 ** i, "rd": 3.0, "cape": 18 + 6 * math.sin(i / 50)} for i in range(1764)]}
+    doc, now = T.build_timing(days, px, inp, ["2020-01-29", days[-1]], [])
+    assert doc["d"][0] >= "1996-01-01" and len(doc["d"]) == len(doc["rai"]) == len(doc["vts"]) == len(doc["cal"])
+    assert doc["vts"][0] is None and doc["vts"][-1] is not None          # the 3-month VIX starts in December 2007
+    assert doc["liq"][-1] is not None and now["liq"]["rising"] is True
+    assert now["rai"]["value"] is not None and len(now["rai"]["parts"]) == 7
+    assert now["val"]["cape"] and now["val"]["f10_real"] is not None and doc["m"][0] == "1996-01"
+    assert "f" in doc["cal"][-1]
+    import json as _j
+    _j.dumps(doc, allow_nan=False)
+    _j.dumps(now, allow_nan=False)
+
+
+@test
+def timing_records_say_plainly_what_works():
+    rt = R.RECORD_TIMING
+    assert [rt[k]["verdict"] for k in R.TOOLS_TIMING] == ["none", "risk", "none", "none", "none", "edge"]
+    assert rt["vts"]["periods"] == {"train": "2008-2015", "test": "2016-2026"} and rt["vts"]["threshold"] == T.VTS_TH
+    assert rt["liq"]["weeks"] == T.LIQ_L and rt["liq"]["spx"]["test"]["rule"]["sharpe"] > rt["liq"]["spx"]["test"]["hold"]["sharpe"]
+    assert "put_call" in rt["left_out"]
+    assert len(U.FOMC_DATES) > 250 and U.FOMC_DATES == sorted(U.FOMC_DATES)
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:
