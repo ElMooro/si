@@ -395,3 +395,13 @@ test('icons always show their window: a seventh window closes the oldest icon wi
   assert.deepEqual(many.filter((o) => o.on).map((o) => o.id), ['b', 'c', 'd', 'e', 'f', 'xcusum']);
   assert.ok(eng.includes('if(it.on && OSC.indexOf(it)>=0) paneShow(it.id);'));
 });
+
+// 1.4.1: an S&P 500 stock's score comes from its pick ranks, fetched on first draw; the pane must redraw when they land
+// (ops 11804 saw AAPL's xscore stay on "loading" because only xpick was redrawn).
+test('combined score pane redraws itself when a stock\'s pick ranks arrive', () => {
+  const src = read('jh-chart-quant.js');
+  const m = src.match(/function loadPick\(t\)\{[\s\S]*?\n  \}/);
+  assert.ok(m, 'loadPick found');
+  assert.equal((m[0].match(/redraw\("xscore"\)/g) || []).length, 2, 'ok and error paths both redraw xscore');
+  assert.match(src, /var VERSION="1\.4\.1";/);
+});
