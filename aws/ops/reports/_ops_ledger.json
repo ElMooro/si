@@ -1667,6 +1667,13 @@
    "sha256": "efd69fc2cc0ec8b73beabf34ec6fec100b5a7056e6c2933e9fcb6be8dcbc0610",
    "status": "success"
   },
+  "aws/ops/pending/ops_11208_volyoy_crypto_weekly_live.py": {
+   "commit": "fa78047ed46af80fdaa892fcc12e1eb94973e167",
+   "recorded_at": "2026-12-19T17:11:01Z",
+   "run_id": "50514328748",
+   "sha256": "a51b9364b7e4569aa57ea7f5dbf92071a28b241a98093006f9e20a6276323177",
+   "status": "success"
+  },
   "aws/ops/pending/ops_11400_pick_models_inputs.py": {
    "commit": "1f18128879471e11db470a910ffa3601b6de7c80",
    "recorded_at": "2026-12-19T06:37:33Z",
