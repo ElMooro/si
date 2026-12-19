@@ -1639,6 +1639,13 @@
    "sha256": "1c199cad4148dec29964d88b79e7f460d2b203c8a498a826973798071d858d03",
    "status": "success"
   },
+  "aws/ops/pending/ops_11401_pick_models_first_run.py": {
+   "commit": "5ac69075d26cda82fba59197fffaacfc8ccd0f0f",
+   "recorded_at": "2026-12-19T07:02:43Z",
+   "run_id": "50456532875",
+   "sha256": "55c59451ad67a12c1744590eed60b9768b1c1d65b7860692cc58a0ff3cfb4d6c",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
