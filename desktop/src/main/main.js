@@ -825,15 +825,25 @@ app.whenReady().then(() => {
   // The series search reads through its own connections. A read that stalls can keep its connection after the time
   // limit, and the Windows test of 2026-12-18 23:25 UTC then saw every later search wait for six minutes. So a stalled
   // read drops all of the search's connections, and a second stall in a row moves the search to fresh ones.
-  let searchSes = session.fromPartition('jh-series-search'), searchGen = 0, searchStalls = 0;
-  const searchFetch = (u, o) => (typeof searchSes.fetch === 'function' ? searchSes.fetch(u, o) : net.fetch(u, o));
+  // Fresh connections were not enough in the Windows test of 2026-12-19 07:28 UTC: Chromium's network service kept
+  // stalling the search's reads for minutes. After a second stall in a row the search reads through Node's own HTTP
+  // client for 10 minutes, which does not go through Chromium at all, then goes back.
+  let searchSes = session.fromPartition('jh-series-search'), searchGen = 0, searchStalls = 0, searchNodeUntil = 0;
+  const nodeFetch = typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null;
+  const searchFetch = (u, o) => {
+    if (nodeFetch && Date.now() < searchNodeUntil) { const { cache, ...rest } = o || {}; return nodeFetch(u, rest); }
+    return typeof searchSes.fetch === 'function' ? searchSes.fetch(u, o) : net.fetch(u, o);
+  };
   const searchRead = async (url, opts) => {
     try { const r = await limitedFetch(url, opts, 20000, searchFetch); searchStalls = 0; return r; } catch (e) {
       if (e && (e.name === 'AbortError' || /abort/i.test(String(e.message)))) {
         searchStalls++;
         log(`library read stalled (${searchStalls} in a row): dropping its connections`);
         try { if (typeof searchSes.closeAllConnections === 'function') searchSes.closeAllConnections().catch(() => {}); } catch (_) { /* best effort */ }
-        if (searchStalls >= 2) { searchGen++; searchStalls = 0; searchSes = session.fromPartition('jh-series-search-' + searchGen); }
+        if (searchStalls >= 2) {
+          searchGen++; searchStalls = 0; searchSes = session.fromPartition('jh-series-search-' + searchGen);
+          if (nodeFetch && Date.now() >= searchNodeUntil) { searchNodeUntil = Date.now() + 10 * 60 * 1000; log('library reads go through Node for 10 minutes'); }
+        }
       }
       throw e;
     }
