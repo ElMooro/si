@@ -102,7 +102,7 @@ a{color:var(--acc)}
   <section id="s-gauges" data-jh-sec="9"><h2>Market risk gauges since 1996 <span class="sub qt-seg">weekly <button data-qt-gm="lvl" class="on">Level</button><button data-qt-gm="yoy">Change on a year</button></span></h2>
     <div class="qt-grid2">
       <div><h3>VIX vs GARCH forecast (volatility risk premium)</h3><div id="qt-g-vrp" class="qt-chart"></div></div>
-      <div><h3>Credit spread: Baa corporate minus 10-year</h3><div id="qt-g-cred" class="qt-chart"></div></div>
+      <div><h3>Credit spread: CCC &amp; lower high yield</h3><div id="qt-g-cred" class="qt-chart"></div></div>
       <div><h3>Fragility: absorption shift and turbulence</h3><div id="qt-g-frag" class="qt-chart"></div></div>
     </div>
     <p class="qt-note">When the VIX (cyan) sits below GARCH's forecast (amber), options price in less risk than recent moves imply: the tested rule steps out of the S&amp;P 500. The credit spread is read against its own 1-year average. Absorption shift above 1 means a few common factors carry most of the market's risk; turbulence is shown as its percentile divided by 25 (4 = the most unusual moves on record).</p></section>
@@ -122,7 +122,7 @@ a{color:var(--acc)}
     <p class="qt-note">The 10-year forecast (cyan) is what an expanding regression on the excess CAPE yield said at each month end, using only outcomes known then; the dashed line is what the next 10 years really returned after inflation, where known. Change on a year = today's level minus a year earlier.</p></section>
   <section id="s-method" data-jh-sec="13"><h2>How it is built and tested</h2>
     <ul id="qt-method">
-      <li><b>Data:</b> Financial Modeling Prep daily closes the system already banks (dividend-adjusted for funds), FRED Treasury yields, the 3-month bill, H.10 exchange rates and OECD short rates; for the second batch the VIX and Moody's Baa spread (FRED) and dividend-adjusted daily closes of 41 large US stocks from FMP (the system's key). Nothing paid was added.</li>
+      <li><b>Data:</b> Financial Modeling Prep daily closes the system already banks (dividend-adjusted for funds), FRED Treasury yields, the 3-month bill, H.10 exchange rates and OECD short rates; for the second batch the VIX (FRED), the ICE BofA CCC &amp; lower high-yield spread (the warehouse's copy from 1996-12-31, since FRED now shows only recent years; it replaced Moody's Baa spread on 2026-12-19) and dividend-adjusted daily closes of 41 large US stocks from FMP (the system's key). Nothing paid was added.</li>
       <li><b>Walk-forward:</b> every setting was chosen on 1996-2010 and checked on 2011-2026. Forecasts only use data from before the day they are used; GARCH was refitted each year on earlier data in the test.</li>
       <li><b>Markets in the tests:</b> 85 daily charts (S&amp;P 500, Nasdaq, Dow, 50+ large US stocks, sector and country funds, gold, silver, oil, Treasuries, bitcoin); the momentum portfolio uses 32 index, commodity, currency and Treasury markets; the carry basket 14 currencies.</li>
       <li><b>Verdicts:</b> TESTED EDGE = better than the simple alternative in both periods. CUTS RISK = smaller drawdowns and tail losses at about the same return per unit of risk, but no extra return. NO EDGE = shown for reference only.</li>

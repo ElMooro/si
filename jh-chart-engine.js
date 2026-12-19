@@ -8068,7 +8068,7 @@ else if(o.id==="rvol"){
       row("xvrp","Volatility risk premium (VIX vs GARCH)")+
       row("xcorr","Correlation & crash link with the S&P 500")+
       row("xcusum","Trend breaks (CUSUM)")+
-      row("xcred","Credit spread trend (Baa minus 10-year)")+
+      row("xcred","Credit spread trend (CCC & lower high yield)")+
       row("xpain","Drawdown & Ulcer (Martin, Sortino, Calmar)")+
       row("xfrag","Fragility: absorption ratio and turbulence")+
       row("xpick","Picking models: value + momentum + quality, defensive")+

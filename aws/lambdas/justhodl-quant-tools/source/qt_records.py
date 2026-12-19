@@ -141,11 +141,17 @@ RECORD_MORE = {
     },
     "credit": {
         "verdict": "risk",
-        "what": "credit spread trend: Moody's Baa corporate yield minus the 10-year Treasury, against its own 1-year average (above = widening)",
-        "spx": {"train": {"hold": {"cagr": 4.9, "sharpe": 0.33, "mdd": -56.8}, "rule": {"cagr": 5.9, "sharpe": 0.49, "mdd": -33.1}, "invested": 75},
-                "test": {"hold": {"cagr": 11.7, "sharpe": 0.73, "mdd": -33.9}, "rule": {"cagr": 9.0, "sharpe": 0.77, "mdd": -21.3}, "invested": 80}},
+        # Khalid, 2026-12-19 14:37 UTC: "In the credit spread trebd instead of baa use below CCC". ICE BofA's CCC & lower history
+        # starts 1996-12-31, so the 1-year average and the rule start in Dec 1997: early years are 1998-2010 here.
+        "what": "credit spread trend: the ICE BofA CCC & lower US high-yield spread (the riskiest junk bonds) against its own 1-year average (above = widening)",
+        "series": "BAMLH0A3HYC", "from": "1996-12-31", "train_from": 1998,
+        "spx": {"train": {"hold": {"cagr": 2.2, "sharpe": 0.21, "mdd": -56.8}, "rule": {"cagr": 2.8, "sharpe": 0.26, "mdd": -40.6}, "invested": 74},
+                "test": {"hold": {"cagr": 11.7, "sharpe": 0.73, "mdd": -33.9}, "rule": {"cagr": 9.5, "sharpe": 0.84, "mdd": -20.0}, "invested": 77}},
         # chance of an S&P 500 dip of more than 5% within the next month: while widening, and on any day
-        "dip5": {"train": {"widening": 18.6, "all": 12.0}, "test": {"widening": 10.6, "all": 7.6}},
+        "dip5": {"train": {"widening": 17.6, "all": 13.2}, "test": {"widening": 11.2, "all": 7.6}},
+        # the Baa version it replaced, same rule and same years (1998-2010, 2011-2026)
+        "baa": {"train": {"rule": {"cagr": 3.7, "sharpe": 0.33, "mdd": -33.1}, "invested": 74},
+                "test": {"rule": {"cagr": 9.0, "sharpe": 0.77, "mdd": -21.3}, "invested": 80}, "dip5_test": 10.6},
     },
     "pain": {
         "verdict": "none",

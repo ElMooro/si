@@ -14,6 +14,8 @@ import qt_more as M
 import qt_records as R
 
 START = "1996-01-01"
+CREDIT_SID = "BAMLH0A3HYC"   # was BAA10Y (Moody's Baa minus the 10-year) until 2026-12-19
+
 TURB_SET = ["^GSPC", "^RUT", "^NDX", "^N225", "^FTSE", "^GDAXI", "^HSI", "^GSPTSE", "GCUSD", "CLUSD", "HGUSD", "UST10Y", "DX-Y.NYB"]
 # 41 large US stocks with daily history from before 1993 (the absorption ratio study set)
 AR_SET = ["AAPL", "MSFT", "AMD", "INTC", "CSCO", "ORCL", "IBM", "ADBE", "QCOM", "TXN", "MU", "JPM", "BAC", "WFC", "C", "CVX",
@@ -108,7 +110,8 @@ def market_file(series, fred, stocks, spx_srs):
             vx[i], g21[i] = vix[vk[j]], g
             vrp[i] = vix[vk[j]] ** 2 - g * g
     # --- credit spread trend
-    cs = dict((d, v) for d, v in (fred.get("BAA10Y") or []) if Q.finite(v))
+    # CCC & lower high-yield spread (Khalid, 2026-12-19 14:37 UTC: "In the credit spread trebd instead of baa use below CCC")
+    cs = dict((d, v) for d, v in (fred.get(CREDIT_SID) or []) if Q.finite(v))
     ck = sorted(cs)
     spread = []
     for d in days:
@@ -158,6 +161,8 @@ def market_file(series, fred, stocks, spx_srs):
     out["now"]["vrp"] = {"vrp": v_now, "vix": last(out["vix"]), "garch21": last(out["garch21"]), "pct": pct_of(out["vrp"], v_now),
                          "hold": (v_now is not None and v_now > 0)}
     c_now = last(out["spread_vs_1y"])
+    out["credit_series"] = {"id": CREDIT_SID, "name": "ICE BofA CCC & lower US high yield spread (option-adjusted, %)",
+                            "from": next((days[i] for i, v in enumerate(spread) if v is not None), None)}
     out["now"]["credit"] = {"spread": last(out["spread"]), "vs_1y": c_now, "widening": (c_now is not None and c_now > 0),
                             "pct": pct_of(out["spread"], last(out["spread"]))}
     out["now"]["fragility"] = {"ar": last(out["ar"]), "ar_shift": last(out["ar_shift"]), "turb_pct": last(out["turb_pct"]),

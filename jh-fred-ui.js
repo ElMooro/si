@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.4";
+  window.__jhFredUi = "1.5.5";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -93,8 +93,8 @@
       "Tested since 1996 on 73 markets: beat last year's correlation on 96% after 2010 (average miss 0.139 vs 0.148); the crash link ranked next year's crash-day losses as well as beta (0.83).\nVerdict: a tested edge."],
     ["ind", "xcusum", "CUSUM", "Trend breaks (CUSUM): daily moves over their own GARCH volatility, added up until they pass 12 standard deviations down (break down) or up.\n" +
       "Tested since 1996 on 64 markets: half a position after a break down cut the worst drop on 95% of markets after 2010 (median 9 pts) but raised return per unit of risk on only 30%.\nVerdict: cuts risk; it does not add return."],
-    ["ind", "xcred", "Credit", "Credit spread trend: Baa corporate yield minus the 10-year Treasury, against its 1-year average.\n" +
-      "Tested since 1996: half the S&P 500 while widening cut the worst drop to -21% vs -34% after 2010 (Sharpe 0.77 vs 0.73, 9.0% vs 11.7% a year); dips of 5%+ came 10.6% of the time while widening vs 7.6%.\nVerdict: cuts risk."],
+    ["ind", "xcred", "Credit", "Credit spread trend: the ICE BofA CCC & lower high-yield spread (the riskiest junk bonds), against its 1-year average.\n" +
+      "Tested since 1998 (CCC history starts at the end of 1996): half the S&P 500 while widening cut the worst drop to -20% vs -34% in 2011-2026 (Sharpe 0.84 vs 0.73, 9.5% vs 11.7% a year; the Baa version: -21%, 0.77, 9.0%); dips of 5%+ came 11.2% of the time while widening vs 7.6%.\nVerdict: cuts risk."],
     ["ind", "xpain", "Pain", "Drawdown from the high and the Ulcer index, with the Martin, Sortino and Calmar ratios.\n" +
       "Tested since 1996 on 74 markets: the Ulcer index ranked next year's worst drops (0.57) but plain volatility did better (0.72); ranking by the ratios did not pick next year's winners in 1996-2010.\nVerdict: no tested edge; shown for reference."],
     ["ind", "xfrag", "Frag", "Fragility: absorption ratio shift across 41 large US stocks and financial turbulence across 13 markets (Kritzman's systemic risk measures).\n" +

@@ -151,7 +151,9 @@ def fake_inputs():
     rates = {c: {m: 1.0 + (i % 7) + 0.5 * math.sin(k / 30.0) for k, m in enumerate(months)} for i, c in enumerate(U.CARRY_G10 + U.CARRY_EM + ["USD"])}
     fred = {"DGS10": [(d, 4 + math.sin(k / 400.0)) for k, d in enumerate(days)], "DGS5": [(d, 3.5 + math.sin(k / 400.0)) for k, d in enumerate(days)],
             "DGS30": [(d, 4.5 + math.sin(k / 400.0)) for k, d in enumerate(days)], "DTB3": [(d, 2 + math.cos(k / 300.0)) for k, d in enumerate(days)],
-            "VIXCLS": [(d, 18 + 6 * math.sin(k / 90.0)) for k, d in enumerate(days)], "BAA10Y": [(d, 2 + 0.8 * math.sin(k / 500.0)) for k, d in enumerate(days)]}
+            "VIXCLS": [(d, 18 + 6 * math.sin(k / 90.0)) for k, d in enumerate(days)], "BAA10Y": [(d, 2 + 0.8 * math.sin(k / 500.0)) for k, d in enumerate(days)],
+            # the CCC & lower spread starts at the end of 1996, like ICE's own history (Dec 19: it replaced Baa in the credit trend)
+            "BAMLH0A3HYC": [(d, 9 + 3 * math.sin(k / 500.0)) for k, d in enumerate(days) if d >= "1996-12-31"]}
     import qt_build_more as BMx
     stocks = {s_: walk(0.0003, 0.015, 900 + i) for i, s_ in enumerate(BMx.AR_SET)}
     return {"px": px, "fx": fx, "rates": rates, "fred": fred, "stocks": stocks}, rnd
@@ -169,6 +171,10 @@ def build_makes_six_documents_with_the_sp500_first_and_no_bad_numbers():
     assert mk and mk["d"][0] >= "1996-01-01" and len(mk["d"]) == len(mk["vrp"]) == len(mk["spread_vs_1y"])
     assert mk["ar_markets"] == 41 and len(mk["ar_shift"]) == len(mk["d"]) and len(mk["turb_pct"]) == len(mk["d"])
     assert set(doc["market_now"]) == {"vrp", "credit", "fragility"} and spx["d"][0] >= "1990-01-01"
+    assert mk["credit_series"]["id"] == "BAMLH0A3HYC" and mk["credit_series"]["from"] >= "1996-12-31", mk["credit_series"]
+    assert mk["now"]["credit"]["spread"] > 5   # the CCC spread, not Baa
+    first = next(i for i, v in enumerate(mk["spread_vs_1y"]) if v is not None)
+    assert mk["d"][first] >= "1997-12-01", mk["d"][first]
     assert set(doc["record_more"]) == set(R.TOOLS_MORE) | {"left_out"}
     assert hist["market"]["d"] and len(hist["market"]["vix"]) == len(hist["market"]["d"])
     for k in ("pain", "corr", "cusum"):

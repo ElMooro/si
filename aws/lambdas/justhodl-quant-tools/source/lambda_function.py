@@ -11,7 +11,7 @@ qt_records.py and the verdicts say plainly when a tool only cuts risk or shows n
 
 1.1.0 (Khalid, 2026-12-19 04:49 UTC: "I loveeeee these mathematical formulas keep adding whatever ones that you think would
 improve my system"): a second batch, same test rule (qt_records.RECORD_MORE): volatility risk premium (VIX against GARCH),
-correlation with the S&P 500 and the crash-day link, CUSUM trend breaks, credit spread trend (Baa minus 10-year), drawdown and
+correlation with the S&P 500 and the crash-day link, CUSUM trend breaks, credit spread trend (ICE BofA CCC & lower high yield since 2026-12-19; was Baa minus 10-year), drawdown and
 Ulcer (pain), and fragility (absorption ratio over 41 large US stocks, financial turbulence over 13 markets). The 41 stocks'
 dividend-adjusted daily closes come from FMP (the system's key) into a private bank, quant-tools-bank/v1/, read again only from
 two weeks back after the first run. Writes data/quant-tools/market.json and data/quant-tools/spx.json too.
@@ -55,7 +55,7 @@ import qt_timing as TM
 import qt_universe as U
 
 ENGINE = "justhodl-quant-tools"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/quant-tools.json"
 HIST = "data/quant-tools/history.json"
@@ -71,6 +71,7 @@ RISK_BANK = "risk-engine-bank/v1/%s.json.gz"
 AP_BANK = "asset-performance-bank/v2/%s.json.gz"
 CARRY_CACHE = "data/carry-trade/_cache.json.gz"
 UA = "JustHodl-QuantTools/1.0"
+RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.workers.dev")
 SOURCE = [
     {"name": "Financial Modeling Prep daily closes (banked by the risk and asset performance engines)", "url": "https://site.financialmodelingprep.com/"},
     {"name": "FRED: Treasury yields, 3-month bill, H.10 exchange rates, OECD short rates", "url": "https://fred.stlouisfed.org/"},
@@ -154,6 +155,22 @@ def fred(sid, key):
         return pts
     except Exception:  # noqa: BLE001
         return []
+
+
+def warehouse(sid, timeout=90):
+    """[(date, value)] of a FRED series as the warehouse keeps it, through the site's resolver (full ICE BofA history)."""
+    try:
+        d = json.loads(http(RESOLVER + "/series?id=" + urllib.parse.quote("FRED:" + sid), timeout))
+    except Exception:  # noqa: BLE001
+        return []
+    out = {}
+    for o in d.get("obs") or []:
+        try:
+            if isinstance(o, (list, tuple)) and len(o) >= 2 and o[1] is not None:
+                out[str(o[0])[:10]] = float(o[1])
+        except (TypeError, ValueError):
+            pass
+    return sorted(out.items())
 
 
 def bank_rows(client, key):
@@ -258,6 +275,14 @@ def read_inputs(client, key, log):
     rates = monthly_rates(inputs)
     with ThreadPoolExecutor(max_workers=5) as pool:
         fr = dict(zip(U.FRED, pool.map(lambda s: fred(s, key), U.FRED)))
+    for s in U.WAREHOUSE:
+        wh = warehouse(s)
+        if wh:
+            merged = dict(wh)
+            merged.update(dict(fr.get(s) or []))   # FRED's own newest prints win where both have a day
+            fr[s] = sorted(merged.items())
+        else:
+            notes["warehouse:" + s] = "not read; FRED's recent years only"
     for s, pts in fr.items():
         if not pts:
             notes["fred:" + s] = "not read"

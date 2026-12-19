@@ -15,7 +15,7 @@
    change-on-a-year view. Pure helpers are exported for tests/quant-tools-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.2.0";
+  var VERSION = "1.2.1";
   function oldMonth() { var t = new Date(); t.setUTCMonth(t.getUTCMonth() - 3); return t.toISOString().slice(0, 7); }
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", cyan: "#22d3ee", grey: "#8c8c8c", calm: "#22c55e", stressed: "#f59e0b", crisis: "#ef4444", acc: "#F0B429" };
   var TOOL_NAMES = { momentum: "12-1 momentum", voltarget: "Vol target size", garch: "GARCH volatility", regime: "Market regime (HMM)", hurst: "Hurst exponent", carry: "Carry", kalman: "Kalman trend", cvar: "CVaR (expected shortfall)" };
@@ -232,7 +232,7 @@
     var gap = num(v.vix) && num(v.garch21) ? v.vix - v.garch21 : NaN;
     return "<div class='qt-tiles'>" +
       tile("Volatility risk premium", sgn(gap, 1) + " pts", gap >= 0 ? "pos" : "neg", "VIX " + f2(v.vix) + " vs GARCH " + f2(v.garch21) + " (S&P 500, next 21 days)<br>tested rule: <b>" + (v.hold ? "hold the S&P 500" : "step out until it turns positive") + "</b>" + (num(v.pct) ? " \u00b7 " + Math.round(v.pct) + "th pct since 1996" : "")) +
-      tile("Credit spread trend", f2(c.spread) + " pts", c.widening ? "neg" : "pos", "Baa corporate minus 10-year \u00b7 " + (c.widening ? "above" : "below") + " its 1-year average by " + (num(c.vs_1y) ? Math.abs(c.vs_1y).toFixed(2) : "\u2014") + "<br>tested rule: <b>" + (c.widening ? "half position" : "full position") + "</b>") +
+      tile("Credit spread trend", f2(c.spread) + "%", c.widening ? "neg" : "pos", "CCC & lower high yield \u00b7 " + (c.widening ? "above" : "below") + " its 1-year average by " + (num(c.vs_1y) ? Math.abs(c.vs_1y).toFixed(2) + " pts" : "\u2014") + (num(c.pct) ? " \u00b7 " + Math.round(c.pct) + "th pct since 1996" : "") + "<br>tested rule: <b>" + (c.widening ? "half position" : "full position") + "</b>") +
       tile("S&P 500 trend break (CUSUM)", cu.state > 0 ? "UP" : (cu.state < 0 ? "DOWN" : "\u2014"), cu.state > 0 ? "pos" : "neg", "last break " + esc(cu.since || "\u2014") + " (" + (cu.days || 0) + " days) \u00b7 sums +" + f2(cu.up) + " / " + f2(cu.down) + " of \u00b1" + (cu.h || 12) + "<br>tested rule: <b>" + (cu.state < 0 ? "half position" : "full position") + "</b>") +
       tile("S&P 500 drawdown", pc(pn.dd), pn.dd < -0.1 ? "neg" : "", "from the high of " + esc(pn.high_d || "\u2014") + " \u00b7 Ulcer " + (num(pn.ulcer) ? (pn.ulcer * 100).toFixed(1) + "%" : "\u2014") + "<br>3 years: Martin " + f2(pn.martin) + " \u00b7 Sortino " + f2(pn.sortino) + " \u00b7 Calmar " + f2(pn.calmar)) +
       tile("Fragility", f2(f.ar_shift) + " sd", num(f.ar_shift) && f.ar_shift >= 1 ? "warn" : "", "absorption shift across " + (f.markets || 41) + " large US stocks (above 1 = tightly coupled) \u00b7 turbulence " + (num(f.turb_pct) ? Math.round(f.turb_pct) + "th pct" : "\u2014") + "<br>no tested edge (reference)") +
@@ -396,10 +396,10 @@
           var drawGauges = function () {
             if (gm === "lvl") {
               lineChart($("qt-g-vrp"), { fmt: function (v) { return v.toFixed(0); }, series: [{ name: "VIX", color: COL.cyan, pts: ser("vix") }, { name: "GARCH 21-day forecast", color: COL.amber, pts: ser("garch21") }] });
-              lineChart($("qt-g-cred"), { fmt: function (v) { return v.toFixed(2); }, series: [{ name: "Baa minus 10-year", color: COL.dn, pts: ser("spread") }] });
+              lineChart($("qt-g-cred"), { fmt: function (v) { return v.toFixed(2); }, series: [{ name: "CCC & lower spread (%)", color: COL.dn, pts: ser("spread") }] });
             } else {
               lineChart($("qt-g-vrp"), { zero: true, fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(0) + " pts"; }, series: [{ name: "VIX minus GARCH, change on a year", color: COL.cyan, pts: yoyChange(gapS) }] });
-              lineChart($("qt-g-cred"), { zero: true, fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2); }, series: [{ name: "Baa spread, change on a year", color: COL.dn, pts: yoyChange(ser("spread")) }] });
+              lineChart($("qt-g-cred"), { zero: true, fmt: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(2); }, series: [{ name: "CCC spread, change on a year", color: COL.dn, pts: yoyChange(ser("spread")) }] });
             }
             lineChart($("qt-g-frag"), { zero: true, fmt: function (v) { return v.toFixed(1); }, series: [{ name: "absorption shift (sd)", color: "#ab47bc", pts: ser("ar_shift") }, { name: "turbulence pct / 25", color: COL.grey, pts: ser("turb_pct", function (v) { return v / 25; }) }] });
           };

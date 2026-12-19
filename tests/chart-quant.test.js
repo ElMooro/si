@@ -171,7 +171,7 @@ test('second batch: every pane draws with a readout and its record on hover; mar
     spread: tail.map(() => 1.8), spread_vs_1y: tail.map((_, i) => (i % 2 ? 0.1 : -0.1)), ar: tail.map(() => 0.6), ar_shift: tail.map((_, i) => (i % 50) / 20 - 1), turb_pct: tail.map((_, i) => i % 100),
     now: { vrp: { vix: 26, garch21: 20 }, credit: { spread: 1.9, vs_1y: 0.12, widening: true }, fragility: { ar: 0.6, ar_shift: 1.4, turb_pct: 85, markets: 41 } } });
   QT._set('spx', { as_of: days[days.length - 1], d: days, c: d.map((b) => b.close) });
-  const want = { xvrp: /^Volatility risk premium \+6\.0 pts \u00b7 VIX 26\.00 vs GARCH 20\.00/, xcred: /^Credit spread 1\.90 pts \(Baa minus 10-year\) \u00b7 above its 1-year average by 0\.12 \u00b7 WIDENING/,
+  const want = { xvrp: /^Volatility risk premium \+6\.0 pts \u00b7 VIX 26\.00 vs GARCH 20\.00/, xcred: /^Credit spread 1\.90% \(CCC & lower high yield\) \u00b7 above its 1-year average by 0\.12 pts \u00b7 WIDENING/,
     xfrag: /^Fragility: absorption shift 1\.40 sd \(tightly coupled\)/, xcorr: /^Correlation with the S&P 500 next 3 months 1\.00 \u00b7 on the S&P's worst 5% of days it moved 1\.00x/,
     xcusum: /^CUSUM: last break (UP|DOWN) on \d{4}-\d\d-\d\d/, xpain: /^Drawdown [+\u2212]\d+\.\d% from the high of \d{4}-\d\d-\d\d \u00b7 Ulcer \d+\.\d%/ };
   for (const id of Object.keys(want)) {
@@ -403,5 +403,31 @@ test('combined score pane redraws itself when a stock\'s pick ranks arrive', () 
   const m = src.match(/function loadPick\(t\)\{[\s\S]*?\n  \}/);
   assert.ok(m, 'loadPick found');
   assert.equal((m[0].match(/redraw\("xscore"\)/g) || []).length, 2, 'ok and error paths both redraw xscore');
-  assert.match(src, /var VERSION="1\.4\.1";/);
+  assert.match(src, /var VERSION="1\.4\.([1-9]|\d{2,})";/);   // 1.4.1 or later
+});
+
+// ---------------------------------------------------------------- Dec 19 14:37: "In the credit spread trebd instead of baa use below CCC"
+test('credit spread trend runs on the CCC & lower spread: record, hover, menu row and page say so, with the Baa version beside it', () => {
+  const c = QT.record_more.credit;
+  assert.equal(c.series, 'BAMLH0A3HYC');
+  assert.match(c.what, /CCC & lower/);
+  assert.equal(c.train_from, 1998);
+  assert.ok(c.baa && c.baa.test.rule.sharpe === 0.77);
+  const t = QT.tip('xcred');
+  assert.match(t, /CCC & lower US high-yield spread/);
+  assert.match(t, /1998-2010/);
+  assert.match(t, /The Baa version it replaced/);
+  assert.doesNotMatch(t, /Moody's Baa corporate bond yield minus/);
+  const ui = read('jh-fred-ui.js');
+  assert.match(ui, /"xcred", "Credit", "Credit spread trend: the ICE BofA CCC & lower high-yield spread/);
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('row("xcred","Credit spread trend (CCC & lower high yield)")'));
+  const L = require('./fixtures/chart-ccc/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelCcc(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+  const page = read('jh-quant-tools.js') + read('quant-tools.html');
+  assert.ok(!/Baa corporate minus 10-year|Baa minus 10-year|Baa spread, change/.test(page));
+  assert.match(page, /CCC &amp; lower high yield|CCC & lower high yield/);
+  const bm = read('aws/lambdas/justhodl-quant-tools/source/qt_build_more.py');
+  assert.match(bm, /CREDIT_SID = "BAMLH0A3HYC"/);
 });

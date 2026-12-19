@@ -31,7 +31,8 @@ def test_engine_tests_pass():
 def test_it_starts_nothing_and_asks_only_known_hosts():
     src = text('aws', 'lambdas', 'justhodl-quant-tools', 'source', 'lambda_function.py')
     hosts = set(re.findall(r'https?://([^/"\'?]+)', src))
-    assert hosts <= {'api.stlouisfed.org', 'fred.stlouisfed.org', 'site.financialmodelingprep.com', 'financialmodelingprep.com'}, hosts   # FMP: the 41 stocks of the absorption ratio (1.1.0)
+    assert hosts <= {'api.stlouisfed.org', 'fred.stlouisfed.org', 'site.financialmodelingprep.com', 'financialmodelingprep.com',
+                     'justhodl-data-proxy.raafouis.workers.dev'}, hosts   # FMP: the 41 stocks of the absorption ratio (1.1.0); the site's resolver: the warehouse copy of the CCC spread (Dec 19)
     for name in ('qt_math.py', 'qt_build.py', 'qt_records.py', 'qt_universe.py', 'qt_more.py', 'qt_build_more.py', 'qt_timing.py'):
         pure = text('aws', 'lambdas', 'justhodl-quant-tools', 'source', name)
         for word in ('urllib', 'boto3', 'os.environ', 'requests', 'import random', 'numpy'):
