@@ -96,3 +96,86 @@ RECORD = {
 }
 
 TOOLS = ["momentum", "voltarget", "garch", "regime", "hurst", "carry", "kalman", "cvar"]
+
+# Second batch (Khalid, 2026-12-19 04:49 UTC: "I loveeeee these mathematical formulas keep adding whatever ones that you
+# think would improve my system"). Same walk-forward rule: settings picked on 1996-2010, checked untouched on 2011-2026.
+# Markets: the 74 daily series of the first study (funds, 30 large US stocks, metals, oil, the dollar, the 10-year
+# Treasury) unless a row says otherwise. S&P 500 rules: next-day returns, cash earns nothing (as in RECORD).
+# jh-chart-quant.js carries the same dict (tests/chart-quant.test.js checks they are equal).
+RECORD_MORE = {
+    "vrp": {
+        "verdict": "edge",
+        "what": "volatility risk premium: VIX squared minus GARCH's 21-day variance forecast for the S&P 500 (implied minus expected)",
+        # holding the S&P 500 only while the premium is above 0 (cash when options price less risk than GARCH expects)
+        "spx": {"train": {"hold": {"cagr": 4.9, "sharpe": 0.33, "mdd": -56.8}, "rule": {"cagr": 8.1, "sharpe": 0.51, "mdd": -51.9}, "invested": 90},
+                "test": {"hold": {"cagr": 11.7, "sharpe": 0.73, "mdd": -33.9}, "rule": {"cagr": 11.3, "sharpe": 0.79, "mdd": -20.3}, "invested": 84}},
+        # S&P 500 return over the next 3 months by premium fifth (top fifth, bottom fifth, any day)
+        "next_3m": {"train": {"top": 5.4, "bottom": -1.5, "all": 1.6}, "test": {"top": 4.9, "bottom": 4.5, "all": 3.0}},
+        "below_zero_pct": {"train": 10.5, "test": 15.5},
+    },
+    "corr": {
+        "verdict": "edge",
+        "what": "correlation with the S&P 500 over the next 3 months: exponential average of daily moves (lambda 0.99) blended 80/20 with the 10-year correlation",
+        "markets": {"train": 69, "test": 73},
+        # average miss against the next 3 months' actual correlation
+        "miss": {"train": {"forecast": 0.118, "last_year": 0.125, "last_3y": 0.139}, "test": {"forecast": 0.139, "last_year": 0.148, "last_3y": 0.152}},
+        "beats_last_year_pct": {"train": 81, "test": 96},
+        # crash-day capture: move on the S&P 500's worst 5% of days over the S&P's, last 3 years; rank correlation with the
+        # next year's capture across markets (plain beta for comparison), and next year's capture of the lowest and highest third
+        "capture_rank": {"train": {"capture": 0.73, "beta": 0.75, "corr": 0.53}, "test": {"capture": 0.83, "beta": 0.84, "corr": 0.61}},
+        "capture_thirds": {"train": {"low": 0.34, "high": 1.23}, "test": {"low": 0.18, "high": 1.21}},
+        "lam": 0.99, "blend": 0.2,
+    },
+    "cusum": {
+        "verdict": "risk",
+        "what": "two-sided CUSUM on daily moves over their own GARCH volatility: a break is flagged when the moves since the last flag add up to 12 standard deviations",
+        "markets": {"train": 64, "test": 64},
+        # half position after a break down until a break up, against holding
+        "sharpe_better_pct": {"train": 58, "test": 30},
+        "drawdown_better_pct": {"train": 97, "test": 95},
+        "median_mdd_cut": {"train": 13.8, "test": 9.1},
+        "switches": {"train": 1.2, "test": 1.3},
+        "spx": {"train": {"hold": {"cagr": 4.9, "sharpe": 0.33, "mdd": -56.8}, "rule": {"cagr": 6.1, "sharpe": 0.46, "mdd": -36.5}},
+                "test": {"hold": {"cagr": 11.7, "sharpe": 0.73, "mdd": -33.9}, "rule": {"cagr": 8.8, "sharpe": 0.73, "mdd": -23.2}}},
+        "k": 0.0, "h": 12.0,
+    },
+    "credit": {
+        "verdict": "risk",
+        "what": "credit spread trend: Moody's Baa corporate yield minus the 10-year Treasury, against its own 1-year average (above = widening)",
+        "spx": {"train": {"hold": {"cagr": 4.9, "sharpe": 0.33, "mdd": -56.8}, "rule": {"cagr": 5.9, "sharpe": 0.49, "mdd": -33.1}, "invested": 75},
+                "test": {"hold": {"cagr": 11.7, "sharpe": 0.73, "mdd": -33.9}, "rule": {"cagr": 9.0, "sharpe": 0.77, "mdd": -21.3}, "invested": 80}},
+        # chance of an S&P 500 dip of more than 5% within the next month: while widening, and on any day
+        "dip5": {"train": {"widening": 18.6, "all": 12.0}, "test": {"widening": 10.6, "all": 7.6}},
+    },
+    "pain": {
+        "verdict": "none",
+        "what": "drawdown from the high, Ulcer index (root mean square drawdown over a year), and the Martin, Sortino and Calmar ratios over 3 years",
+        "markets": 74,
+        # rank correlation of each year-end reading with the next year's worst drop, across markets
+        "predict_drawdown": {"train": {"ulcer": 0.45, "volatility": 0.67}, "test": {"ulcer": 0.57, "volatility": 0.72}},
+        # next year's return of the top and bottom third by the 3-year ratio
+        "rank_next_year": {"train": {"martin": [15.3, 26.4], "sortino": [16.4, 26.4], "calmar": [16.5, 26.4]},
+                           "test": {"martin": [15.3, 13.8], "sortino": [15.4, 13.7], "calmar": [15.1, 13.7]}},
+        # holding half below a 20% drawdown and a quarter below 35% (the best of four step-downs on 1996-2010), against holding
+        "stepdown": {"train": {"sharpe_better_pct": 31, "median_mdd_cut": 17.5}, "test": {"sharpe_better_pct": 18, "median_mdd_cut": 6.7}},
+    },
+    "fragility": {
+        "verdict": "none",
+        "what": "absorption ratio (share of the risk of 41 large US stocks in their top fifth of eigenvectors, shift of 15 days against a year) and financial turbulence (how unusual 13 markets' moves are)",
+        # half the S&P 500 when the absorption shift is 1 or more
+        "absorb": {"train": {"hold": {"cagr": 4.9, "sharpe": 0.33, "mdd": -56.8}, "rule": {"cagr": 6.6, "sharpe": 0.50, "mdd": -35.4}},
+                   "test": {"hold": {"cagr": 11.7, "sharpe": 0.73, "mdd": -33.9}, "rule": {"cagr": 9.4, "sharpe": 0.68, "mdd": -27.0}},
+                   "dip5": {"train": {"signal": 20.8, "all": 12.0}, "test": {"signal": 7.5, "all": 7.6}}},
+        # half the S&P 500 when turbulence (10-day average) is in its top 20% so far
+        "turb": {"train": {"hold": {"cagr": 4.5, "sharpe": 0.31, "mdd": -53.0}, "rule": {"cagr": 4.8, "sharpe": 0.37, "mdd": -49.6}},
+                 "test": {"hold": {"cagr": 11.3, "sharpe": 0.71, "mdd": -33.9}, "rule": {"cagr": 8.0, "sharpe": 0.62, "mdd": -26.4}},
+                 "dip5_top10": {"train": {"signal": 16.0, "all": 12.5}, "test": {"signal": 4.8, "all": 7.7}},
+                 # next month's volatility explained (R squared, logs) by last month's volatility alone and with turbulence added
+                 "r2_vol": {"train": [0.541, 0.554], "test": [0.282, 0.287]}},
+    },
+    "left_out": {
+        "kelly": "half-Kelly sizing (expected return shrunk halfway to 5% a year over GARCH variance, capped at 1x): return per unit of risk below volatility targeting on 67% of markets after 2010 (91% when allowed up to 2x), so it adds nothing to the vol target size already on the Quant line",
+    },
+}
+
+TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility"]

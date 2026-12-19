@@ -9,6 +9,13 @@ across assets (currency rate gaps, the Treasury curve), Kalman filter trend, con
 historical simulation). Each was tested walk-forward (rules picked on 1996-2010, checked on 2011-2026); the records are in
 qt_records.py and the verdicts say plainly when a tool only cuts risk or shows no edge (Hurst).
 
+1.1.0 (Khalid, 2026-12-19 04:49 UTC: "I loveeeee these mathematical formulas keep adding whatever ones that you think would
+improve my system"): a second batch, same test rule (qt_records.RECORD_MORE): volatility risk premium (VIX against GARCH),
+correlation with the S&P 500 and the crash-day link, CUSUM trend breaks, credit spread trend (Baa minus 10-year), drawdown and
+Ulcer (pain), and fragility (absorption ratio over 41 large US stocks, financial turbulence over 13 markets). The 41 stocks'
+dividend-adjusted daily closes come from FMP (the system's key) into a private bank, quant-tools-bank/v1/, read again only from
+two weeks back after the first run. Writes data/quant-tools/market.json and data/quant-tools/spx.json too.
+
 Reads only what the system already keeps, nothing paid and no new account:
   * risk-engine-bank/v1/<SYM>.json.gz    FMP dividend-adjusted daily closes (funds, bitcoin, ether), private
   * asset-performance-bank/v2/<SYM>.json.gz   FMP daily closes (indexes, gold, silver, copper, oil, gas, dollar index), private
@@ -23,7 +30,7 @@ starts nothing, logs no signal.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import csv
 import gzip
 import io
@@ -35,15 +42,20 @@ import urllib.parse
 import urllib.request
 
 import qt_build as B
+import qt_build_more as BM
 import qt_universe as U
 
 ENGINE = "justhodl-quant-tools"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/quant-tools.json"
 HIST = "data/quant-tools/history.json"
 REGIME = "data/quant-tools/regime.json"
 CARRY = "data/quant-tools/carry.json"
+MARKET = "data/quant-tools/market.json"
+SPXF = "data/quant-tools/spx.json"
+STOCK_BANK = "quant-tools-bank/v1/%s.json.gz"
+FMP_WINDOWS = [("1990-01-01", "2001-12-31"), ("2002-01-01", "2013-12-31"), ("2014-01-01", None)]
 STATE = "data/quant-tools/_state.json"
 RISK_BANK = "risk-engine-bank/v1/%s.json.gz"
 AP_BANK = "asset-performance-bank/v2/%s.json.gz"
@@ -160,6 +172,51 @@ def monthly_rates(inputs):
     return out
 
 
+def fmp_rows(key, sym, since, to=None):
+    q = "symbol=%s&from=%s%s&apikey=%s" % (urllib.parse.quote(sym), since, ("&to=" + to) if to else "", urllib.parse.quote(key))
+    data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted?" + q))
+    out = {}
+    for x in data if isinstance(data, list) else []:
+        try:
+            d, c = x.get("date"), float(x.get("adjClose"))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if isinstance(d, str) and c > 0:
+            out[d[:10]] = c
+    return out
+
+
+def stock_rows(client, fkey, sym, deadline):
+    """(sym, rows, note): the private bank of one stock's adjusted closes, brought up to date from FMP. A payout or split
+    changes every earlier adjusted close, so when the overlap disagrees the whole history is read again."""
+    k = STOCK_BANK % urllib.parse.quote(sym, safe="")
+    held = get_json(client, k) or {}
+    rows = {r[0]: r[1] for r in held.get("rows") or [] if isinstance(r, list) and len(r) >= 2}
+    if not fkey or time.time() > deadline:
+        return sym, sorted(rows.items()), "kept" if rows else "no key or time"
+    note = "ok"
+    try:
+        if rows:
+            last = max(rows)
+            new = fmp_rows(fkey, sym, (date.fromisoformat(last) - timedelta(days=14)).isoformat())
+            same = [d for d in new if d in rows]
+            if same and any(abs(new[d] / rows[d] - 1) > 0.002 for d in same):
+                rows, note = {}, "read again (adjusted closes changed)"
+                for a, b in FMP_WINDOWS:
+                    rows.update(fmp_rows(fkey, sym, a, b))
+            else:
+                rows.update(new)
+        else:
+            for a, b in FMP_WINDOWS:
+                rows.update(fmp_rows(fkey, sym, a, b))
+            note = "first read"
+    except Exception as e:  # noqa: BLE001
+        return sym, sorted(rows.items()), "kept the bank (%s)" % type(e).__name__
+    if rows:
+        put_json(client, k, {"sym": sym, "rows": [[d, rows[d]] for d in sorted(rows)], "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}, max_age=3600)
+    return sym, sorted(rows.items()), note
+
+
 def read_inputs(client, key, log):
     px, notes = {}, {}
     jobs = []
@@ -194,9 +251,19 @@ def read_inputs(client, key, log):
     for s, pts in fr.items():
         if not pts:
             notes["fred:" + s] = "not read"
+    fkey = secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
+    deadline = time.time() + 240
+    stocks = {}
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for sym, rows, note in pool.map(lambda s_: stock_rows(client, fkey, s_, deadline), BM.AR_SET):
+            if rows:
+                stocks[sym] = rows
+            if note not in ("ok", "kept"):
+                notes["stock:" + sym] = note
+    log("inputs: %d stocks for the absorption ratio" % len(stocks))
     log("inputs: %d price series, %d currencies, %d rate tables, FRED %s" % (len(px), len(fx), len(rates),
                                                                               {k: len(v) for k, v in fr.items()}))
-    return {"px": px, "fx": fx, "rates": rates, "fred": fr}, notes
+    return {"px": px, "fx": fx, "rates": rates, "fred": fr, "stocks": stocks}, notes
 
 
 def run(event=None, context=None, log=print):
@@ -206,20 +273,24 @@ def run(event=None, context=None, log=print):
     key = secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
     inputs, notes = read_inputs(client, key, log)
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    doc, hist, regime, carry = B.build(inputs, generated)
+    doc, hist, regime, carry, market, spx = B.build(inputs, generated)
     doc.update({"version": VERSION, "source": SOURCE, "elapsed_seconds": round(time.time() - t0, 1)})
     doc["coverage"]["input_notes"] = notes
     if len(doc["board"]) < 20 or not doc.get("regime"):
         raise RuntimeError("too little data to publish: %d markets, regime %s" % (len(doc["board"]), bool(doc.get("regime"))))
     if event.get("dry"):
-        return {"dry": True, "as_of": doc["as_of"], "board": len(doc["board"]), "notes": notes}
+        return {"dry": True, "as_of": doc["as_of"], "board": len(doc["board"]), "notes": notes, "market_now": doc.get("market_now")}
     sizes = {"doc": put_json(client, DOC, doc), "hist": put_json(client, HIST, hist, max_age=3600)}
     if regime:
         sizes["regime"] = put_json(client, REGIME, regime, max_age=1800)
     if carry:
         sizes["carry"] = put_json(client, CARRY, carry, max_age=3600)
+    if market:
+        sizes["market"] = put_json(client, MARKET, market, max_age=1800)
+    if spx:
+        sizes["spx"] = put_json(client, SPXF, spx, max_age=1800)
     state = {"engine": ENGINE, "version": VERSION, "at": generated, "as_of": doc["as_of"], "board": len(doc["board"]),
-             "regime": (doc.get("regime") or {}).get("now"), "notes": notes, "bytes": sizes,
+             "regime": (doc.get("regime") or {}).get("now"), "market_now": doc.get("market_now"), "notes": notes, "bytes": sizes,
              "elapsed_seconds": round(time.time() - t0, 1)}
     put_json(client, STATE, state, gz=False, max_age=300)
     log("wrote %s in %.1f s" % (sizes, time.time() - t0))

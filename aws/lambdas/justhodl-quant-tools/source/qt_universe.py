@@ -66,4 +66,4 @@ CARRY_EM = ["BRL", "MXN", "ZAR", "INR", "KRW"]
 CARRY_K = 4
 USD_PER_UNIT = {"AUD", "EUR", "GBP", "NZD"}   # H.10 quotes these as dollars per unit; the rest as units per dollar
 
-FRED = ["DTB3", "DGS3MO", "DGS5", "DGS10", "DGS30"]
+FRED = ["DTB3", "DGS3MO", "DGS5", "DGS10", "DGS30", "VIXCLS", "BAA10Y"]   # VIX and the Baa spread: second batch (2026-12-19)

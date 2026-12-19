@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime as _dt
 import math
 
+import qt_build_more as BM
 import qt_math as Q
 import qt_records as R
 import qt_universe as U
@@ -384,7 +385,7 @@ def build(inputs, now_iso=""):
         term_spread = {"d": y10[0][-1], "spread": r4(y10[1][-1] - b3[1][-1], 2), "y10": r4(y10[1][-1], 2), "bill": r4(b3[1][-1], 2)}
     names = {row[0]: row[1] for row in U.BOARD}
     latest = max((ordinal(v[0][-1]) for v in series.values() if v[0]), default=0)
-    board, notes, spx_series = [], {}, None
+    board, notes, spx_series, srs_by_id = [], {}, None, {}
     for aid, name, cls, src, sym in U.BOARD:
         days, vals = series.get(aid, ([], []))
         carry = None
@@ -406,6 +407,7 @@ def build(inputs, now_iso=""):
         if days and ordinal(days[-1]) < latest - 10:
             rd["stale"] = True
         board.append(dict(rd, id=aid, n=name, cls=cls))
+        srs_by_id[aid] = {"r": srs["r"], "h": srs["h"]}
         if aid == "SPY":
             spx_series = srs
     # regime on the S&P 500 index (from 1990)
@@ -422,10 +424,14 @@ def build(inputs, now_iso=""):
             tsm_mk[k] = (cls, d, v)
     tsm = tsmom_portfolio(tsm_mk, rates) if len(tsm_mk) >= 10 else None
     cb = carry_basket(fx, rates) if fx and usd else None
+    stocks = {k: clean(v) for k, v in (inputs.get("stocks") or {}).items()}
+    market, spx_file, more_notes = BM.build_more(series, srs_by_id, fred, stocks, board)
+    notes.update(more_notes)
     as_of = max((b["d"] for b in board), default=None)
     doc = {
         "engine": "justhodl-quant-tools", "generated_at": now_iso, "as_of": as_of,
-        "board": board, "tools": R.TOOLS, "record": R.RECORD,
+        "board": board, "tools": R.TOOLS, "record": R.RECORD, "tools_more": R.TOOLS_MORE, "record_more": R.RECORD_MORE,
+        "market_now": (market or {}).get("now"),
         "regime": {k: v for k, v in reg.items() if k != "P"} if reg else None, "regime_table": table,
         "momentum_portfolio": {k: v for k, v in tsm.items() if k != "series"} if tsm else None,
         "carry": {"basket": {k: v for k, v in cb.items() if k != "series"} if cb else None, "bonds": term_spread},
@@ -491,4 +497,12 @@ def build(inputs, now_iso=""):
             if d >= START and d[:7] in bm:
                 tm[d[:7]] = r4(v - bm[d[:7]], 2)
         carry_file["term"] = [[m, tm[m]] for m in sorted(tm)]
-    return doc, hist, regime_file, carry_file
+    if market:
+        wd, _ = weekly(market["d"], [0] * len(market["d"]))
+        ix = {d: i for i, d in enumerate(market["d"])}
+        hist["market"] = {"d": wd}
+        for key in ("vrp", "vix", "garch21", "spread", "spread_vs_1y", "turb_pct", "ar", "ar_shift"):
+            arr = market.get(key) or []
+            if arr:
+                hist["market"][key] = [arr[ix[d]] for d in wd]
+    return doc, hist, regime_file, carry_file, market, spx_file

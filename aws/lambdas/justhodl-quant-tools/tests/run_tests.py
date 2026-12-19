@@ -21,6 +21,7 @@ def load(name):
 Q = load("qt_math")
 R = load("qt_records")
 U = load("qt_universe")
+M = load("qt_more")
 B = load("qt_build")
 TESTS = []
 
@@ -149,19 +150,30 @@ def fake_inputs():
     months = sorted({d[:7] for d in days})
     rates = {c: {m: 1.0 + (i % 7) + 0.5 * math.sin(k / 30.0) for k, m in enumerate(months)} for i, c in enumerate(U.CARRY_G10 + U.CARRY_EM + ["USD"])}
     fred = {"DGS10": [(d, 4 + math.sin(k / 400.0)) for k, d in enumerate(days)], "DGS5": [(d, 3.5 + math.sin(k / 400.0)) for k, d in enumerate(days)],
-            "DGS30": [(d, 4.5 + math.sin(k / 400.0)) for k, d in enumerate(days)], "DTB3": [(d, 2 + math.cos(k / 300.0)) for k, d in enumerate(days)]}
-    return {"px": px, "fx": fx, "rates": rates, "fred": fred}, rnd
+            "DGS30": [(d, 4.5 + math.sin(k / 400.0)) for k, d in enumerate(days)], "DTB3": [(d, 2 + math.cos(k / 300.0)) for k, d in enumerate(days)],
+            "VIXCLS": [(d, 18 + 6 * math.sin(k / 90.0)) for k, d in enumerate(days)], "BAA10Y": [(d, 2 + 0.8 * math.sin(k / 500.0)) for k, d in enumerate(days)]}
+    import qt_build_more as BMx
+    stocks = {s_: walk(0.0003, 0.015, 900 + i) for i, s_ in enumerate(BMx.AR_SET)}
+    return {"px": px, "fx": fx, "rates": rates, "fred": fred, "stocks": stocks}, rnd
 
 
 @test
-def build_makes_four_documents_with_the_sp500_first_and_no_bad_numbers():
+def build_makes_six_documents_with_the_sp500_first_and_no_bad_numbers():
     import json
     inp, _ = fake_inputs()
-    doc, hist, reg, car = B.build(inp, "2026-12-19T00:00:00+00:00")
+    doc, hist, reg, car, mk, spx = B.build(inp, "2026-12-19T00:00:00+00:00")
     assert doc["board"][0]["id"] == "SPY" and doc["board"][0]["n"] == "S&P 500"
     assert len(doc["board"]) == len(U.BOARD), doc["coverage"]
-    for d in (doc, hist, reg, car):
+    for d in (doc, hist, reg, car, mk, spx):
         json.dumps(d, allow_nan=False)
+    assert mk and mk["d"][0] >= "1996-01-01" and len(mk["d"]) == len(mk["vrp"]) == len(mk["spread_vs_1y"])
+    assert mk["ar_markets"] == 41 and len(mk["ar_shift"]) == len(mk["d"]) and len(mk["turb_pct"]) == len(mk["d"])
+    assert set(doc["market_now"]) == {"vrp", "credit", "fragility"} and spx["d"][0] >= "1990-01-01"
+    assert set(doc["record_more"]) == set(R.TOOLS_MORE) | {"left_out"}
+    assert hist["market"]["d"] and len(hist["market"]["vix"]) == len(hist["market"]["d"])
+    for k in ("pain", "corr", "cusum"):
+        assert k in doc["board"][0], k
+    assert -1 <= doc["board"][0]["corr"]["forecast"] <= 1 and doc["board"][0]["cusum"]["state"] in (1, -1)   # made-up walks: SPY is not the index here
     spy = doc["board"][0]
     for k in ("momentum", "garch", "voltarget", "kalman", "hurst", "cvar"):
         assert k in spy, k
@@ -178,11 +190,68 @@ def build_makes_four_documents_with_the_sp500_first_and_no_bad_numbers():
 
 
 @test
+def ulcer_and_pain_match_hand_numbers():
+    px = [100, 110, 99, 88, 110, 121]
+    assert M.drawdown(px) == [0.0, 0.0, 99 / 110 - 1, 88 / 110 - 1, 0.0, 0.0]
+    u = M.ulcer(px, 3)
+    want = math.sqrt(((99 / 110 - 1) ** 2 + (88 / 110 - 1) ** 2 + 0.0) / 3)    # window [99, 88, 110]: highs 110, 110, 110
+    assert u[0] is None and abs(u[4] - want) < 1e-12, (u, want)
+    p = M.pain_stats([100 * 1.0004 ** i * (1 + 0.05 * math.sin(i / 20.0)) for i in range(1000)], 252, 3)
+    assert p["mdd"] < 0 and p["martin"] > 0 and p["sortino"] > 0 and p["calmar"] > 0
+
+
+@test
+def correlation_forecast_and_crash_link():
+    rnd = random.Random(3)
+    y = [rnd.gauss(0, 0.01) for _ in range(3000)]
+    same = M.corr_forecast(y, y)
+    assert abs(same[-1] - 1) < 1e-9
+    x = [0.5 * a + rnd.gauss(0, 0.005) for a in y]
+    f = M.corr_forecast(x, y)
+    true = 0.5 * 0.01 / math.sqrt(0.25 * 1e-4 + 0.25 * 1e-4)
+    assert abs(f[-1] - true) < 0.08, (f[-1], true)
+    lk = M.crash_link(x, y)
+    assert abs(lk["capture"] - 0.5) < 0.1 and abs(lk["beta"] - 0.5) < 0.05 and 0 <= lk["tail"] <= 1
+    assert M.crash_link(x[:100], y[:100]) is None
+
+
+@test
+def cusum_flags_a_break_and_restarts():
+    z = [0.1] * 50 + [-1.0] * 13 + [0.0] * 5
+    st, sp, sn = M.cusum_state(z, 0.0, 12.0)
+    assert st[49] == 1 and st[62] == -1 and sp[62] == 0.0 and sn[62] == 0.0
+    i = next(j for j in range(len(st)) if st[j] == -1)
+    assert sum(z[:i + 1]) < 0 and 50 <= i <= 62
+
+
+@test
+def turbulence_absorption_and_credit_trend_behave():
+    rnd = random.Random(5)
+    k, n = 4, 1700
+    R_ = [[rnd.gauss(0, 0.01) for _ in range(k)] for _ in range(n)]
+    for j in range(k):
+        R_[-1][j] = 0.08            # a joint shock on the last day
+    tu = M.turbulence(R_)
+    assert tu[-2] is not None and tu[-1] > 5 * sum(v for v in tu[-300:-6] if v is not None) / 294
+    one = [[f + rnd.gauss(0, 0.002) for _ in range(10)] for f in (rnd.gauss(0, 0.02) for _ in range(800))]
+    ind = [[rnd.gauss(0, 0.01) for _ in range(10)] for _ in range(800)]
+    a1, a2 = M.absorption(one)[-1], M.absorption(ind)[-1]
+    assert a1 > 0.9 and 0.1 < a2 < 0.45, (a1, a2)
+    sh = M.ar_shift([0.5] * 300 + [0.5 + 0.001 * i for i in range(20)])
+    assert sh[-1] > 1
+    ct = M.credit_trend([1.0] * 252 + [2.0])
+    assert ct[251] == 0.0 and abs(ct[-1] - (2.0 - (251 + 2.0) / 252)) < 1e-12
+    assert M.expanding_pct(list(range(10)), start=1)[-1] == 100.0
+
+
+@test
 def records_say_plainly_what_works():
     v = {k: R.RECORD[k]["verdict"] for k in R.TOOLS}
     assert v["hurst"] == "none" and v["garch"] == "edge" and v["cvar"] == "edge" and v["carry"] == "edge"
     assert all(x in ("edge", "risk", "none") for x in v.values())
     assert R.TOOLS == ["momentum", "voltarget", "garch", "regime", "hurst", "carry", "kalman", "cvar"]
+    w = {k: R.RECORD_MORE[k]["verdict"] for k in R.TOOLS_MORE}
+    assert w == {"vrp": "edge", "corr": "edge", "cusum": "risk", "credit": "risk", "pain": "none", "fragility": "none"}, w
 
 
 @test
