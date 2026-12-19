@@ -354,6 +354,12 @@
       "Regime "+String(nw.state||"").toUpperCase()+" \u00b7 exposure "+p0(nw.exposure), tip("xreg"));
     return pts.map(function(p){ return {time:p.time, value:p.value}; });
   }
+  function staleNote(rows, keys, cur){
+    var lm=rows.length?String(rows[rows.length-1][0]).slice(0,7):"", lb=keys.length?String(keys[keys.length-1]).slice(0,7):"";
+    if(!lm||!lb) return "";
+    var gapM=(+lb.slice(0,4)-(+lm.slice(0,4)))*12+(+lb.slice(5,7)-(+lm.slice(5,7)));
+    return gapM>3?" \u00b7 latest "+cur+" rate on file is from "+lm+", so this gap is that month's":"";
+  }
   function drawCarry(ctx, d){
     var S=D.carry;
     if(S.state!=="ok"){ load("carry"); readout(ctx, S.state==="err"?"could not load ("+S.err+")":"loading\u2026", S.state==="err"?"could not load":"loading\u2026"); return null; }
@@ -373,7 +379,7 @@
              :ctx.c.addHistogramSeries({color:COL.up,priceLineVisible:false,lastValueVisible:true,title:title,base:0});
     s.setData(pts); ctx.out.push(s);
     var L=pts[pts.length-1].value, text, short;
-    if(kind.k==="fx"){ var gp=L*kind.sign; text=kind.cur+" short rate "+(gp>=0?Math.abs(gp).toFixed(2)+" pts above":Math.abs(gp).toFixed(2)+" pts below")+" the dollar's \u00b7 holding this pair earns "+(L>=0?"+":"\u2212")+Math.abs(L).toFixed(2)+" pts a year in carry"+(kind.sign<0?" (quoted in "+kind.cur+" per dollar, so you hold dollars)":""); short="carry "+(L>=0?"+":"\u2212")+Math.abs(L).toFixed(2)+" pts"; }
+    if(kind.k==="fx"){ var gp=L*kind.sign; text=kind.cur+" short rate "+(gp>=0?Math.abs(gp).toFixed(2)+" pts above":Math.abs(gp).toFixed(2)+" pts below")+" the dollar's \u00b7 holding this pair earns "+(L>=0?"+":"\u2212")+Math.abs(L).toFixed(2)+" pts a year in carry"+(kind.sign<0?" (quoted in "+kind.cur+" per dollar, so you hold dollars)":"")+staleNote(rows, keys, kind.cur); short="carry "+(L>=0?"+":"\u2212")+Math.abs(L).toFixed(2)+" pts"; }
     else if(kind.k==="term"){ text="Curve carry: 10-year minus 3-month bill "+(L>=0?"+":"")+L.toFixed(2)+" pts \u00b7 "+(L>0?"you are paid to hold duration":"inverted: bills pay more than the 10-year"); short="10y\u22123m "+(L>=0?"+":"")+L.toFixed(2); }
     else { var nw=(doc.now||[]).filter(function(x){ return x.side==="long"; }).map(function(x){ return x.cur; }), sh=(doc.now||[]).filter(function(x){ return x.side==="short"; }).map(function(x){ return x.cur; });
       text="Currency carry basket "+(L>=0?"+":"")+L.toFixed(0)+"% since 1996 \u00b7 long "+nw.join(" ")+" \u00b7 short "+sh.join(" ")+" \u00b7 (no carry data for this symbol; carry unwinds hit risk assets)"; short="carry basket "+(L>=0?"+":"")+L.toFixed(0)+"%"; }
