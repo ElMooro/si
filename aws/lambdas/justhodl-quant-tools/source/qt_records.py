@@ -153,6 +153,26 @@ RECORD_MORE = {
         "baa": {"train": {"rule": {"cagr": 3.7, "sharpe": 0.33, "mdd": -33.1}, "invested": 74},
                 "test": {"rule": {"cagr": 9.0, "sharpe": 0.77, "mdd": -21.3}, "invested": 80}, "dip5_test": 10.6},
     },
+    # Khalid, 2026-12-19 15:25 UTC: "On 12-1 momwntum add change aver a year go and add it a new icon. Lets test and see".
+    # Month ends; 12-1 momentum = price a month back over price twelve months back; its change on a year = that minus its
+    # reading 12 months earlier. Rule picked on 1996-2010 (half a position while the change is negative), checked on 2011-2026.
+    "momyoy": {
+        "verdict": "risk",
+        "what": "12-1 momentum's change on a year: today's 12-1 momentum minus its reading 12 months earlier (is the trend gaining or losing strength); month ends",
+        "markets": {"train": 31, "test": 35},
+        "drawdown_better_pct": {"train": 97, "test": 86}, "median_mdd_cut": {"train": 12.3, "test": 5.4},
+        "sharpe_better_pct": {"train": 61, "test": 31},
+        "spx": {"train": {"hold": {"cagr": 6.7, "sharpe": 0.48, "mdd": -50.8}, "rule": {"cagr": 5.9, "sharpe": 0.57, "mdd": -34.2}, "invested": 72,
+                          "mom": {"cagr": 8.3, "sharpe": 0.68, "mdd": -33.9}},
+                "test": {"hold": {"cagr": 13.6, "sharpe": 0.99, "mdd": -23.9}, "rule": {"cagr": 10.1, "sharpe": 0.94, "mdd": -19.4}, "invested": 74,
+                         "mom": {"cagr": 12.8, "sharpe": 0.99, "mdd": -19.4}}},
+        # early warning: with 12-1 momentum still positive, how often it was negative 6 months later when its change on a year
+        # was negative vs any positive month; and the mirror for up turns
+        "turn_down_6m": {"train": [23.2, 19.0], "test": [28.9, 21.1]},
+        "turn_up_6m": {"train": [48.0, 38.8], "test": [50.0, 48.2]},
+        # next 3 months: average return when the change was up vs down; share of months its sign called the next 3 months
+        "next_3m": {"train": {"up": 2.16, "down": 1.78, "hit": 51.6, "always_up": 60.3}, "test": {"up": 4.15, "down": 2.85, "hit": 50.9, "always_up": 63.3}},
+    },
     "pain": {
         "verdict": "none",
         "what": "drawdown from the high, Ulcer index (root mean square drawdown over a year), and the Martin, Sortino and Calmar ratios over 3 years",
@@ -184,7 +204,7 @@ RECORD_MORE = {
     },
 }
 
-TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility"]
+TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility", "momyoy"]
 
 
 # Third batch (2026-12-19 12:57 UTC, Khalid: "Add more proven hedge funds and institutional investors tools that my system dont

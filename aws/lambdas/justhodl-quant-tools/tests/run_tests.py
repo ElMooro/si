@@ -257,7 +257,7 @@ def records_say_plainly_what_works():
     assert all(x in ("edge", "risk", "none") for x in v.values())
     assert R.TOOLS == ["momentum", "voltarget", "garch", "regime", "hurst", "carry", "kalman", "cvar"]
     w = {k: R.RECORD_MORE[k]["verdict"] for k in R.TOOLS_MORE}
-    assert w == {"vrp": "edge", "corr": "edge", "cusum": "risk", "credit": "risk", "pain": "none", "fragility": "none"}, w
+    assert w == {"vrp": "edge", "corr": "edge", "cusum": "risk", "credit": "risk", "pain": "none", "fragility": "none", "momyoy": "risk"}, w   # momyoy: Dec 19 15:25
 
 
 @test

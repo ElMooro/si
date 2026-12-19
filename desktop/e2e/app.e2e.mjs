@@ -408,7 +408,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score']), icons);
+    check('Quant icons (Mom, MomYoY, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score) sit under the Turns icons', icons === JSON.stringify(['Mom', 'MomYoY', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -466,7 +466,7 @@ try {
     // every Quant icon in a row (Khalid, 2026-12-19 14:37-14:40 UTC: "Trebd breaks cusum dont work", then CVaR, Hurst, GARCH, VolT, Mom):
     // only six windows fit, so each press must still show its own window and say which one closed
     await sleep(1200);
-    const allQ = ['xmom', 'xvt', 'xgarch', 'xreg', 'xhurst', 'xcarry', 'xcvar', 'xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xpick', 'xcal', 'xvts', 'xskew', 'xrai', 'xval', 'xliq', 'xscore'];
+    const allQ = ['xmom', 'xmomy', 'xvt', 'xgarch', 'xreg', 'xhurst', 'xcarry', 'xcvar', 'xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xpick', 'xcal', 'xvts', 'xskew', 'xrai', 'xval', 'xliq', 'xscore'];
     const missed = [];
     for (const id of allQ) {
       await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='ind:" + id + "']\");if(b)b.click();return 1})()");
@@ -474,7 +474,7 @@ try {
       if (!seen) missed.push(id);
     }
     const nShown = await chartJs("(function(){return String(document.querySelectorAll('#oscwrap .osc[data-oid]').length)})()");
-    check('every Quant icon pressed in a row shows its own window (six fit; the oldest icon window makes room)', missed.length === 0 && +nShown <= 6, { missed, nShown });
+    check('every Quant icon (with MomYoY) pressed in a row shows its own window (six fit; the oldest icon window makes room)', missed.length === 0 && +nShown <= 6, { missed, nShown });
     await windowShot('01l6-quant-all-icons');
     await chartJs("(function(){" + JSON.stringify(allQ) + ".forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }

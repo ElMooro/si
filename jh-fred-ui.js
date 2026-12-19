@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.5";
+  window.__jhFredUi = "1.5.6";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -71,6 +71,8 @@
   var QUANT_QUICK = [
     ["ind", "xmom", "Mom", "12-1 momentum: price change from 12 months ago to 1 month ago, the signal trend-following funds use.\n" +
       "Tested since 1996 on 85 markets: holding only while it is up cut the worst drop (-38% vs -47% after 2010) but did not beat holding after 2010 (next month +1.06% after up signals vs +1.11% after down).\nVerdict: cuts risk, no return edge since 2011."],
+    ["ind", "xmomy", "MomYoY", "12-1 momentum's change on a year: today's 12-1 momentum minus its reading 12 months earlier (is the trend gaining or losing strength).\n" +
+      "Tested since 1996 on 35 markets, rule picked on 1996-2010: with momentum still up but weaker than a year ago, it turned negative within 6 months 29% of the time vs 21% after 2010 (23% vs 19% before). Half a position while it is negative cut the worst drop on 86% of markets after 2010 (S&P 500 -19% vs -24%) but return per unit of risk was better on only 31%.\nVerdict: an early warning that cuts risk; it does not add return."],
     ["ind", "xvt", "VolT", "Volatility target size: how much of a normal position to hold so it carries its usual risk (normal volatility / GARCH forecast, max 2x).\n" +
       "Tested since 1996 on 82 markets: worst drop smaller on 74% after 2010; S&P 500 worst drop -17% vs -34%, same return per unit of risk.\nVerdict: cuts risk; it does not add return."],
     ["ind", "xgarch", "GARCH", "GARCH(1,1) forecast of the next 21 trading days' volatility.\n" +

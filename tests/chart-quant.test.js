@@ -140,7 +140,7 @@ test('second batch: the pane module carries RECORD_MORE word for word, with plai
   assert.deepStrictEqual(QT.record_more, JSON.parse(py));
   const v = Object.fromEntries(['vrp', 'corr', 'cusum', 'credit', 'pain', 'fragility'].map((k) => [k, QT.record_more[k].verdict]));
   assert.deepStrictEqual(v, { vrp: 'edge', corr: 'edge', cusum: 'risk', credit: 'risk', pain: 'none', fragility: 'none' });
-  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag']);
+  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xmomy']);   // xmomy: Dec 19 15:25
 });
 
 test('second batch: JavaScript maths gives qt_more.py numbers on the same closes', () => {
@@ -403,7 +403,7 @@ test('combined score pane redraws itself when a stock\'s pick ranks arrive', () 
   const m = src.match(/function loadPick\(t\)\{[\s\S]*?\n  \}/);
   assert.ok(m, 'loadPick found');
   assert.equal((m[0].match(/redraw\("xscore"\)/g) || []).length, 2, 'ok and error paths both redraw xscore');
-  assert.match(src, /var VERSION="1\.4\.([1-9]|\d{2,})";/);   // 1.4.1 or later
+  assert.match(src, /var VERSION="1\.(4\.([1-9]|\d{2,})|([5-9]|\d{2,})\.\d+)";/);   // 1.4.1 or later
 });
 
 // ---------------------------------------------------------------- Dec 19 14:37: "In the credit spread trebd instead of baa use below CCC"
@@ -437,7 +437,7 @@ test('a window opened from an icon stays in view through redraws of panes that r
   assert.ok(eng.includes('    try{ paneKeepInView(); }catch(eK){}'));
   assert.match(eng, /paneFocus=\{id:id, until:Date\.now\(\)\+6000\};/);
   const L = require('./fixtures/chart-pane-focus/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelMomYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // momentum change layer sits on top
   assert.equal(sha(ledger.peelPaneFocus(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });
 
@@ -479,4 +479,29 @@ test('on an hourly chart the per-symbol tools draw from the daily bars, each hou
       assert.match(H2.ve.textContent, /from daily bars/, id);
     }
   } finally { delete global.window; }
+});
+
+// ---------------------------------------------------------------- Dec 19 15:25: "On 12-1 momwntum add change aver a year go and add it a new icon"
+test('12-1 momentum change on a year: its own icon right after Mom, a pane with its tested record, the engine row', () => {
+  const d = bars('SPY'), f = fakeChart(), H = head();
+  const pts = QT.draw({ c: f.c, d, o: { id: 'xmomy' }, head: H.h, out: [], sym: 'SPY' });
+  assert.ok(pts && pts.length > 1000, 'points');
+  assert.match(H.ve.textContent, /^Momentum change on a year [+\u2212]\d+\.\d pts \(12-1 momentum [+\u2212]\d+\.\d% now vs [+\u2212]\d+\.\d% a year ago\) \u00b7 (GAINING|RECOVERING|LOSING|WEAKENING)/);
+  assert.match(H.ve.title, /1996-2010/); assert.match(H.ve.title, /2011-2026/); assert.match(H.ve.title, /Verdict: cuts risk/);
+  // the change equals today's 12-1 momentum minus the one 12 months back
+  const c = QT.calc(d), mo = f.made.find((s) => s.opts && s.opts.title === '12-1 mom %').data, ch = f.made.find((s) => s.opts && s.opts.title === 'change on a year, pts').data;
+  const last = ch[ch.length - 1], lm = mo[mo.length - 1];
+  const yr = new Date(last.time * 1000); yr.setUTCMonth(yr.getUTCMonth() - 12);
+  const back = mo.filter((p) => p.time <= yr.getTime() / 1000).pop();
+  assert.ok(Math.abs(last.value - (lm.value - back.value)) < 1e-9, last.value + ' vs ' + (lm.value - back.value));
+  assert.ok(c.mom && ch.every((p) => Number.isFinite(p.value)));
+  assert.equal(QT.record_more.momyoy.verdict, 'risk');
+  const ui = read('jh-fred-ui.js'), m1 = ui.indexOf('["ind", "xmom", "Mom"'), m2 = ui.indexOf('["ind", "xmomy", "MomYoY"'), m3 = ui.indexOf('["ind", "xvt", "VolT"');
+  assert.ok(m1 > 0 && m2 > m1 && m3 > m2, 'MomYoY icon sits between Mom and VolT');
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('{id:"xmomy",n:"12-1 momentum, change on a year",on:0,cat:"Quant",k:"quant",c:"#26a69a"},'));
+  assert.ok(eng.includes('row("xmomy","12-1 momentum, change on a year")+'));
+  const L = require('./fixtures/chart-momyoy/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelMomYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });
