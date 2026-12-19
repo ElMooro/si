@@ -102,7 +102,7 @@
     /* picking models (2026-12-19 06:27 UTC, Khalid: "Next batch is hedge funds and institutional investors tools to pick up stock and
        etfs and different asset classes"): the stock's ranks on the justhodl-pick-models blends; every model's record on /pick-models.html */
     ["ind", "xpick", "Picks", "Picking models: where this S&P 500 stock ranks each month since 1996 on the value + momentum + quality blend (green) and the defensive blend (blue), 100 = best.\n" +
-      "Tested since 1996 on S&P 500 members (top fifth held a month): the value + momentum + quality blend beat all members in 1996-2010 and again in 2011-2026 (about +1.7 points a year); the defensive blend (value, momentum, quality, low beta) cut the worst fall from 2011 to about -20% vs -27% at the same return.\n" +
+      "Tested since 1996 on S&P 500 members (top fifth held a month): the value + momentum + quality blend beat all members in 1996-2010 and again in 2011-2026 (about +1.6 points a year: 13.5% vs 11.9%); the defensive blend (value, momentum, quality, low beta) cut the worst fall from 2011 to about -20% vs -27% at the same return.\n" +
       "Verdict: value + momentum + quality = tested edge; defensive = cuts risk. All 17 models, with ETFs, countries, commodities and bonds, on /pick-models.html."]];
 
   function U() { return W.JHFredUnits || null; }

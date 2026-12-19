@@ -636,8 +636,8 @@
     guide(ctx.c, ctx, base, 80, "80"); guide(ctx.c, ctx, base, 20, "20"); guide(ctx.c, ctx, base, 50, "", 3);
     if(b.length){ var bs=ctx.c.addLineSeries({color:COL.blue,lineWidth:1,lastValueVisible:true,priceLineVisible:false,title:"defensive"}); bs.setData(b); ctx.out.push(bs); }
     if(a.length){ var as=ctx.c.addLineSeries({color:COL.up,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"V+M+Q"}); as.setData(a); ctx.out.push(as); }
-    var nw=S.doc.now||{}, v=pickModel("vmq"), traps=(nw.traps||[]).map(function(x){ return x==="altman"?"Altman Z distress":"Beneish M flag"; });
-    readout(ctx, "Picking models: value + momentum + quality "+(num(nw.vmq)?Math.round(nw.vmq):"\u2014")+"/100 (rank "+(nw.rank||"\u2014")+" of "+(nw.of||"\u2014")+") \u00b7 defensive "+(num(nw.def)?Math.round(nw.def):"\u2014")+"/100"+(traps.length?" \u00b7 traps: "+traps.join(", "):"")+(v?" \u00b7 blend "+(v.verdict==="edge"?"has a tested edge":(v.verdict==="risk"?"cuts risk":"has no tested edge")):"")+" \u00b7 prices to "+(S.doc.as_of||"?"),
+    var lastRow=rows[rows.length-1]||[], nw=S.doc.now||{vmq:lastRow[1], def:lastRow[2]}, v=pickModel("vmq"), traps=(nw.traps||[]).map(function(x){ return x==="altman"?"Altman Z distress":"Beneish M flag"; });
+    readout(ctx, "Picking models: value + momentum + quality "+(num(nw.vmq)?Math.round(nw.vmq):"\u2014")+"/100"+(nw.rank?" (rank "+nw.rank+" of "+nw.of+")":"")+" \u00b7 defensive "+(num(nw.def)?Math.round(nw.def):"\u2014")+"/100"+(traps.length?" \u00b7 traps: "+traps.join(", "):"")+(v?" \u00b7 blend "+(v.verdict==="edge"?"has a tested edge":(v.verdict==="risk"?"cuts risk":"has no tested edge")):"")+" \u00b7 "+(S.doc.as_of?"prices to "+S.doc.as_of:"month end "+(S.doc.month_end||lastRow[0]||"?")),
       "Picks "+(num(nw.vmq)?Math.round(nw.vmq):"\u2014")+"/100 \u00b7 def "+(num(nw.def)?Math.round(nw.def):"\u2014"), pickTip());
     return base;
   }
