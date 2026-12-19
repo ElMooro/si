@@ -52,7 +52,8 @@ def build_trend(inp, today_month, asset_rets, rf, spx_rets):
     now = []
     if last_k:
         for mk, p in sorted(pos[last_k].items(), key=lambda x: -abs(x[1])):
-            now.append({"m": mk, "pos": round(p * scale.get(C.next_month(last_k), 1.0), 4),
+            lev = scale.get(C.next_month(last_k)) or (scale[max(scale)] if scale else 1.0)
+            now.append({"m": mk, "pos": round(p * lev, 4),
                         "side": "long" if p > 0 else ("short" if p < 0 else "flat"),
                         "sector": next((v for pre, v in U.CTA_SECTOR.items() if mk.startswith(pre)), "commodity")})
     # simple trend for funds: real fund when listed, the proxy before

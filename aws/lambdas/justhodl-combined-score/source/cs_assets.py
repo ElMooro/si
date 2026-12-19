@@ -188,9 +188,32 @@ def build_assets(inp, today_month, live_closes=None):
     rest = sorted((b for b in board if b["id"] != "SPY"), key=lambda b: -(b["score"] if C.finite(b["score"]) else -1))
     board = ([spx] if spx else []) + rest
     hist = {a: [[k, pct[a][k]] for k in sorted(pct[a]) if k >= "1996-01" and pct[a][k] is not None] for a in pct}
+    record["curve"], record["years"] = top_third_curve(scores, rets, months, last_full)
     return {"board": board, "tools": tools_out, "weights": {t: round(v, 4) for t, v in w.items() if v > 0},
             "record": record, "history": hist, "names": names, "classes": classes,
             "ref_n": len(ref), "last_full": last_full}
+
+
+def top_third_curve(scores, rets, months, last_full):
+    """growth of 1 since 1996: the top third of markets by score each month (equal weight) against all markets."""
+    lv_t, lv_a, curve, yrs = 1.0, 1.0, [], {}
+    for k in months:
+        if k < "1995-12" or k >= last_full:
+            continue
+        nk = C.next_month(k)
+        live = [(scores[a][k], rets[a][nk]) for a in scores if C.finite(scores[a].get(k)) and C.finite(rets[a].get(nk))]
+        if len(live) < 9:
+            continue
+        live.sort(key=lambda x: -x[0])
+        n3 = max(3, len(live) // 3)
+        rt, ra = C.mean([r for _, r in live[:n3]]), C.mean([r for _, r in live])
+        lv_t *= 1 + rt
+        lv_a *= 1 + ra
+        curve.append([nk, round(lv_t, 4), round(lv_a, 4)])
+        y = yrs.setdefault(nk[:4], [1.0, 1.0])
+        y[0] *= 1 + rt
+        y[1] *= 1 + ra
+    return curve, [[y, round(v[0] - 1, 4), round(v[1] - 1, 4)] for y, v in sorted(yrs.items())]
 
 
 def test_record(pct, scores, fwd, rets, rf, months, last_full, classes):

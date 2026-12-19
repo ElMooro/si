@@ -49,7 +49,7 @@ import cs_trend as TR
 import cs_universe as U
 
 ENGINE = "justhodl-combined-score"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 TOPIC = os.environ.get("ALERT_TOPIC_ARN", "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts")
 SEND = os.environ.get("ALERT_EMAIL", "1") == "1"
@@ -227,15 +227,24 @@ def earnings_rows(sym, key):
     return rows
 
 
-def earnings_bank(client, key, symbols, deadline, log):
+def earnings_bank(client, key, symbols, deadline, log, force=False):
     held = get_json(client, EARN_BANK) or {}
     earn = held.get("earnings") or {}
     at = held.get("full_at")
     today = date.today()
-    full = not earn or not at or (today - date.fromisoformat(at[:10])).days >= EARN_FULL_DAYS
+    full = force or not earn or not at or (today - date.fromisoformat(at[:10])).days >= EARN_FULL_DAYS
     note = "kept"
     if key and full:
-        todo = sorted(set(symbols))
+        past = set()
+        try:
+            for x in http_json("https://financialmodelingprep.com/stable/historical-sp500-constituent?apikey=" + urllib.parse.quote(key)) or []:
+                for f in ("symbol", "removedTicker"):
+                    v = x.get(f) if isinstance(x, dict) else None
+                    if isinstance(v, str) and 0 < len(v) <= 6:
+                        past.add(v)
+        except Exception:  # noqa: BLE001
+            pass
+        todo = sorted(set(symbols) | past)
         got = 0
 
         def one(s):
@@ -344,7 +353,7 @@ def run(event=None, context=None, log=print):
     members = {r["t"]: r for r in picks.get("rows") or [] if isinstance(r, dict) and r.get("t")}
     deadline = t0 + max(120.0, left - 300.0)
     earn, earn_note = earnings_bank(client, fmp, list(members) + list((get_json(client, EARN_BANK) or {}).get("earnings", {}).keys()),
-                                    deadline, log) if fmp else ({}, "no FMP key")
+                                    deadline, log, force=bool(event.get("earnings_full"))) if fmp else ({}, "no FMP key")
     pm = pm_closes(client, set(members) | set(earn))
     ranks = pick_ranks(client, members)
     stocks_in = {t: {"closes": pm[t], "ranks": ranks.get(t) or {}, "name": members[t].get("name"),

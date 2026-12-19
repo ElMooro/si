@@ -58,6 +58,23 @@ def replica(excess, months, long_only=False):
         raw[nk] = (ret, turn, n)
         pos_hist[k] = pos
         prev_pos = pos
+    # positions at the last month end too (for the month that has not happened yet)
+    k = months[-1]
+    i = len(months) - 1
+    pos = {}
+    for mk, r in excess.items():
+        hist = [r[q] for q in months[max(0, i - 35):i + 1] if C.finite(r.get(q))]
+        if len(hist) < 24 or not C.finite(r.get(k)):
+            continue
+        lx = [math.log(1 + x) for x in hist]
+        sig = (_sgn(lx[-1]) + _sgn(sum(lx[-3:])) + _sgn(sum(lx[-12:]))) / 3.0
+        if long_only:
+            sig = max(0.0, sig)
+        vol = C.stdev(hist) * math.sqrt(12)
+        if vol:
+            pos[mk] = sig * POS_RISK / vol
+    if len(pos) >= 5:
+        pos_hist[k] = {m: p / len(pos) for m, p in pos.items()}
     out, scale_hist = {}, {}
     ks = sorted(raw)
     for i, k in enumerate(ks):
