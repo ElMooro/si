@@ -187,7 +187,8 @@ try {
     const after = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 't-risk' ? b : null; }), 5000, 200)
       || await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon));
     const saved = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
-    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order', after[0] === 't-risk' && after[1] === 'go' && after[2] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !document.getElementById('qpanel'), { after: after.slice(0, 4), saved: saved && saved.order.slice(0, 3), from, panel: await shell.evaluate(() => !!document.getElementById('qpanel')) });
+    const panelOpen = await shell.evaluate(() => !!document.getElementById('qpanel'));
+    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 4), saved: saved && saved.order.slice(0, 3), from, panelOpen });
     await windowShot('00k-icon-dragged');
     await shell.locator('#quick-items [data-quick="t-risk"]').click();
     const opened = await until(() => shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-t-risk')), 5000, 200);
