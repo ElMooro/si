@@ -529,3 +529,27 @@ test('volume change on a year: its own icon after MomYoY, a pane coloured by the
   assert.equal(sha(eng), L['jh-chart-engine.js'].after);
   assert.equal(sha(ledger.peelVolYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });
+
+// ---------------------------------------------------------------- Dec 19 16:57: his Windows app photo, BTC-USD weekly: "no trading volume for this symbol"
+test('volume change on a year reads volume from its first bar: weekly bars whose volume starts years after the prices (BTC-USD)', () => {
+  const dly = bars('SPY'), wk = [];
+  for (let i = 0; i + 5 <= dly.length; i += 5) {
+    const g = dly.slice(i, i + 5);
+    wk.push({ time: g[0].time, open: g[0].open, high: Math.max(...g.map((b) => b.high)), low: Math.min(...g.map((b) => b.low)), close: g[4].close, volume: g.reduce((a, b) => a + b.volume, 0) });
+  }
+  const cut = Math.floor(wk.length * 0.4), d = wk.map((b, i) => (i < cut ? { ...b, volume: 0 } : b));
+  const f = fakeChart(), H = head();
+  const pts = QT.draw({ c: f.c, d, o: { id: 'xvoly' }, head: H.h, out: [], sym: 'BTC-USD', tf: '1w' });
+  assert.ok(pts && pts.length > 100, 'draws: ' + H.ve.textContent);
+  assert.match(H.ve.textContent, /^Volume [+\u2212]\d+% vs a year ago \(last 4 weeks' average\)/);
+  assert.ok(pts[0].time >= d[cut + 52].time, 'starts a year after the first volume');
+  const n = d.length, avg = (a, b) => { let t = 0; for (let j = a; j <= b; j++) t += d[j].volume; return t / (b - a + 1); };
+  assert.ok(Math.abs(pts[pts.length - 1].value - (avg(n - 4, n - 1) / avg(n - 56, n - 53) - 1) * 100) < 1e-9);
+  // only a year of volume: says when it starts instead of "no trading volume"
+  const H2 = head(), short = wk.map((b, i) => (i < wk.length - 40 ? { ...b, volume: 0 } : b));
+  assert.equal(QT.draw({ c: fakeChart().c, d: short, o: { id: 'xvoly' }, head: H2.h, out: [], sym: 'X', tf: '1w' }), null);
+  assert.match(H2.ve.textContent, /^needs two years of volume \(this symbol's volume starts \d{4}-\d\d-\d\d\)/);
+  // daily bars with volume only in the last 60% still draw
+  const H3 = head(), dd = dly.map((b, i) => (i < dly.length * 0.4 ? { ...b, volume: null } : b));
+  assert.ok((QT.draw({ c: fakeChart().c, d: dd, o: { id: 'xvoly' }, head: H3.h, out: [], sym: 'X' }) || []).length > 1000, H3.ve.textContent);
+});
