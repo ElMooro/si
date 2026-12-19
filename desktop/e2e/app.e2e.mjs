@@ -374,7 +374,10 @@ try {
     check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
-    await chartJs("(function(){['ind:xgarch','ind:xreg'].forEach(function(q){var b=document.querySelector(\"#legend .jhfu-qt [data-q='\"+q+\"']\");if(b)b.click();});return 1})()");
+    for (const q of ['ind:xgarch', 'ind:xreg']) {
+      await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='" + q + "']\");if(b)b.click();return 1})()");
+      await sleep(2000);
+    }
     const qr = await until(() => chartJs("(function(){var g=document.querySelector(\".osc[data-oid='xgarch'] .osc-v\"),r=document.querySelector(\".osc[data-oid='xreg'] .osc-v\");if(!g||!r||!/^GARCH/.test(g.textContent)||!/^(Market regime|Regime) /.test(r.textContent))return '';return JSON.stringify({garch:g.textContent,regime:r.textContent,rec:/2011-2026/.test(g.title||'')&&/Verdict:/.test(r.title||'')})})()"), 90000, 1500);
     const qv = qr ? JSON.parse(qr) : await chartJs("(function(){return JSON.stringify({on:{xgarch:window.jhIndicatorOn('xgarch'),xreg:window.jhIndicatorOn('xreg')},panes:[].map.call(document.querySelectorAll('.osc[data-oid]'),function(x){var v=x.querySelector('.osc-v');return x.getAttribute('data-oid')+': '+(v?v.textContent.slice(0,80):'')}),quant:!!window.JHQuant,w:window.innerWidth})})()").then((x) => { try { return { failed: JSON.parse(x) }; } catch (e) { return { failed: x }; } });
     check('GARCH and Market regime panes draw from the Quant icons with their tested records in the app', !!qv && qv.rec === true, qv);
