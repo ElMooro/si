@@ -228,12 +228,16 @@ function toggleOnTop() {
 // Every read the app makes on its own gets a time limit that covers the whole file. Without one, a download that stalls
 // keeps its connection for good; a few of those fill the six connections Chromium allows per host, and every later read
 // of the data bucket (Watch, boards, the series search) then waits in line behind them (Windows test, 2026-12-18).
+// The limit does not trust the abort signal alone: a read still waiting for a connection did not answer the signal in
+// the Windows test of 2026-12-19 02:37 UTC, so the series search waited on it for good. The time limit itself fails it.
 async function limitedFetch(url, init, ms, fetcher) {
-  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms || 30000);
+  const ac = new AbortController(); let t;
+  const late = new Promise((_, no) => { t = setTimeout(() => { ac.abort(); const e = new Error('The operation was aborted'); e.name = 'AbortError'; no(e); }, ms || 30000); });
+  late.catch(() => {});
   try {
     const opts = Object.assign({}, init, { signal: ac.signal });
-    const r = await (fetcher ? fetcher(url, opts) : net.fetch(url, opts));
-    const body = [101, 204, 205, 304].includes(r.status) ? null : await r.arrayBuffer();
+    const r = await Promise.race([fetcher ? fetcher(url, opts) : net.fetch(url, opts), late]);
+    const body = [101, 204, 205, 304].includes(r.status) ? null : await Promise.race([r.arrayBuffer(), late]);
     return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
   } finally { clearTimeout(t); }
 }
@@ -828,7 +832,7 @@ app.whenReady().then(() => {
       if (e && (e.name === 'AbortError' || /abort/i.test(String(e.message)))) {
         searchStalls++;
         log(`library read stalled (${searchStalls} in a row): dropping its connections`);
-        try { if (typeof searchSes.closeAllConnections === 'function') await searchSes.closeAllConnections(); } catch (_) { /* best effort */ }
+        try { if (typeof searchSes.closeAllConnections === 'function') searchSes.closeAllConnections().catch(() => {}); } catch (_) { /* best effort */ }
         if (searchStalls >= 2) { searchGen++; searchStalls = 0; searchSes = session.fromPartition('jh-series-search-' + searchGen); }
       }
       throw e;
