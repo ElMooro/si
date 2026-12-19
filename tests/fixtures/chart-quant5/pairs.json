@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 14:02 UTC: \"Build all six\" (combined score, risk parity, Black-Litterman, trend-fund replica, earnings drift, signal alerts). Combined score pane: OSC entry xscore (k:\"quant\", drawn by jh-chart-quant.js 1.4.0) and its row in the QUANT menu block. chart.html is unchanged. Peeled first inside peelQuant4.",
+ "jh-chart-engine.js": {
+  "after": "c66d9eb324f1f3854aad0d004adbee08693f86c6d22f87b02f7ae42c3d1ac9b6",
+  "before": "e2e7f26ecce55ae0818135636c745e4d7ba5b8e0edfdd1a6b3bb3912fb752d46",
+  "pairs": [
+   [
+    "    {id:\"xliq\",n:\"Fed net liquidity\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n    /* 2026-12-19 combined score (jh-chart-quant.js 1.4.0): every tested tool blended into one 0-100 read per market */\n    {id:\"xscore\",n:\"Combined score (tested tools blended)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#00e5ff\"},\n",
+    "    {id:\"xliq\",n:\"Fed net liquidity\",on:0,cat:\"Quant\",k:\"quant\",c:\"#ffb300\"},\n"
+   ],
+   [
+    "      row(\"xliq\",\"Fed net liquidity\")+\n      row(\"xscore\",\"Combined score: one buy, hold or sell read\")+\n",
+    "      row(\"xliq\",\"Fed net liquidity\")+\n"
+   ]
+  ]
+ }
+}

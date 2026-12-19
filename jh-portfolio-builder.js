@@ -1,4 +1,4 @@
-/* jh-portfolio-builder.js 1.0.0 - portfolio builder page (portfolio-builder.html).
+/* jh-portfolio-builder.js 1.1.0 (1.1.0, 2026-12-19: risk parity with equal risk and Black-Litterman on the combined score, shown when the engine publishes them) - portfolio builder page (portfolio-builder.html).
 
    Khalid, 2026-12-17 05:20 UTC: "I like the picking stocks and etfs and building portfolio ones so build them ...
    Im more focused on biggest gains smallest risk in all asset classes but they have to be pivked perfectly with no error".
@@ -19,14 +19,14 @@
   else root.JHPortfolioBuilder = api;
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var STORE = 'jh-portbuilder';
   var DOC = 'data/portfolio-builder.json';
   var PX = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var CLASS_COLOR = { stocks: '#5b9bd5', bonds: '#5cc8a8', credit: '#9b8cf0', real: '#F0B429', crypto: '#e07a6a', cash: '#8a836f', hedge: '#c05fa0' };
   var METHOD_COLOR = {
     spx: '#e8e2d4', sixty40: '#8a836f', bl_balanced: '#F0B429', bl_growth: '#5b9bd5', bl_cautious: '#5cc8a8',
-    bl_hedged: '#c05fa0', hrp: '#9b8cf0', invvol: '#d8a06a', equal: '#6a9a6a', equilibrium: '#a0a0c8'
+    bl_hedged: '#c05fa0', bl_score: '#00e5ff', erc: '#7fd1ae', hrp: '#9b8cf0', invvol: '#d8a06a', equal: '#6a9a6a', equilibrium: '#a0a0c8'
   };
   /* other tickers that track one of the builder's funds closely enough to count as it */
   var ALIAS = {
@@ -338,9 +338,9 @@
     function methodOf(id) { return MS[id === 'custom' ? 'bl_balanced' : id]; }
 
     // ---- 1. pick a portfolio
-    var PICKS = [['bl_cautious', 'Cautious'], ['bl_balanced', 'Balanced'], ['bl_growth', 'Growth'], ['bl_hedged', 'Growth + hedge'], ['hrp', 'Risk parity (HRP)'], ['invvol', 'Inverse volatility'], ['equal', 'Equal weight'], ['equilibrium', 'Market weights'], ['custom', 'Your limits']];
+    var PICKS = [['bl_cautious', 'Cautious'], ['bl_balanced', 'Balanced'], ['bl_growth', 'Growth'], ['bl_hedged', 'Growth + hedge'], ['bl_score', 'Balanced on the combined score'], ['erc', 'Risk parity (equal risk)'], ['hrp', 'Hierarchical risk parity'], ['invvol', 'Inverse volatility'], ['equal', 'Equal weight'], ['equilibrium', 'Market weights'], ['custom', 'Your limits']];
     function renderPick() {
-      $('pb-picks').innerHTML = PICKS.map(function (p) {
+      $('pb-picks').innerHTML = PICKS.filter(function (p) { return p[0] === 'custom' || (D.today.portfolios || {})[p[0]]; }).map(function (p) {
         return '<button type="button" class="ps-btn" data-pick="' + p[0] + '" aria-pressed="' + (S.pick === p[0]) + '"' + (p[0] === 'custom' && !S.custom ? ' disabled title="Set your limits below first"' : '') + '>' + p[1] + '</button>';
       }).join('');
       var P = current(), M = methodOf(S.pick), spx = MS.spx, val = +String($('pb-value').value).replace(/[$,\s]/g, '') || 100000;
@@ -527,7 +527,7 @@
         }).join('') + '</tbody></table></div>';
     }
     function renderDrawdowns() {
-      var ids = ['spx', 'sixty40', 'bl_cautious', 'bl_balanced', 'bl_growth', 'bl_hedged', 'hrp'];
+      var ids = ['spx', 'sixty40', 'bl_cautious', 'bl_balanced', 'bl_growth', 'bl_hedged', 'bl_score', 'erc', 'hrp'];
       $('pb-dd').innerHTML = '<div class="ps-scroll"><table class="ps-t"><thead><tr><th class="l">Method</th><th>Worst</th><th class="l">From the high</th><th class="l">To the bottom</th><th class="l">Back to the high</th><th>Second worst</th><th>Third worst</th></tr></thead><tbody>' +
         ids.filter(function (id) { return MS[id]; }).map(function (id) {
           var m = MS[id], d = m.drawdowns || [];
@@ -547,7 +547,7 @@
         by.cash = (by.cash || 0) + Math.max(0, 1 - tot);
         layers.forEach(function (l) { l.v.push(by[l.id] || 0); });
       });
-      $('pb-wbtns').innerHTML = [['bl_balanced', 'Balanced'], ['bl_growth', 'Growth'], ['hrp', 'Risk parity (HRP)']].map(function (p) { return '<button type="button" class="ps-btn" data-w="' + p[0] + '" aria-pressed="' + (S.wsrc === p[0]) + '">' + p[1] + '</button>'; }).join('');
+      $('pb-wbtns').innerHTML = [['bl_balanced', 'Balanced'], ['bl_growth', 'Growth'], ['bl_score', 'Score'], ['erc', 'Risk parity'], ['hrp', 'HRP']].filter(function (p) { return D.backtest.weights[p[0]]; }).map(function (p) { return '<button type="button" class="ps-btn" data-w="' + p[0] + '" aria-pressed="' + (S.wsrc === p[0]) + '">' + p[1] + '</button>'; }).join('');
       $('pb-wlegend').innerHTML = layers.filter(function (l) { return l.v.some(function (v) { return v > 0.001; }); }).map(function (l) { return '<span><i style="background:' + l.color + ';height:10px"></i>' + esc((D.classes.filter(function (c) { return c.id === l.id; })[0] || { n: l.id === 'hedge' ? 'Index hedge' : l.id }).n) + '</span>'; }).join('');
       $('pb-weights').innerHTML = areaSvg(layers.filter(function (l) { return l.v.some(function (v) { return v > 0.001; }); }), h.months, { label: 'weights over time' });
       hover($('pb-weights'), $('pb-weights-tip'), function (k) {

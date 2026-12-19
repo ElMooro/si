@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combined Score · One Buy, Hold or Sell Read per Market from the Tested Tools · JustHodl.AI</title>
+<meta name="description" content="JustHodl's tested tools blended into one buy, hold or sell read for every market, each tool weighted by its edge on 1996-2010 and checked on 2011 onward; the trend-following fund replica, the earnings surprise drift test, risk parity and score-driven Black-Litterman portfolios, and alerts when a tested signal flips.">
+<meta name="jh-primary-engine" content="justhodl-combined-score">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9733;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-board th{cursor:pointer}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-stocks tr[data-sym],.pm-score tr[data-id]{cursor:pointer}.pm-stocks tr[data-sym]:hover td,.pm-score tr[data-id]:hover td{background:#111}
+.pm-stocks th[data-sort]{cursor:pointer}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-board tr[data-id]{cursor:pointer}.pm-board tr[data-id]:hover td{background:#111}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.pm-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.pm-yr .y{color:var(--dim)}.pm-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.pm-yr .bar i{display:block;height:100%}
+.pm-yr .v{text-align:right}
+.pm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.pm-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.pm-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.pm-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+.pm-list li,#cs-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Combined score: one read per market</h1>
+    <p class="subtitle">Every tool JustHodl has tested, blended into one number per market. Each tool is weighted by how much edge it showed on 1996-2010, the weights were then frozen, and the score was checked on 2011 onward, which it never saw. 70 and up reads buy, 30 and under reads sell, against the 1996-2010 range. The same page carries the trend-following fund replica, the earnings surprise drift test, the allocation methods built on the score, and the alerts sent when a tested signal flips.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/quant-tools.html">Quant tools</a><a href="/pick-models.html">Picking models</a><a href="/portfolio-builder.html">Portfolio builder</a><a href="/asset-picker.html">Asset picker</a><a href="/opportunity-finder.html">Opportunity finder</a></nav>
+    <div id="cs-status" class="pm-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><h2>Today, S&amp;P 500 first <span class="sub">the read and what moves it</span></h2><div id="cs-today"></div></section>
+  <section id="s-board" data-jh-sec="2"><h2>Every market, leaders first <span class="sub">S&amp;P 500 pinned on top; hover a row for its tools, press it to chart it</span></h2><div id="cs-board"></div></section>
+  <section id="s-record" data-jh-sec="3"><h2>Tested record <span class="sub">weights set on 1996-2010, checked on 2011 onward</span></h2><div id="cs-record"></div>
+    <h3 class="pm-sub">Growth of $1: the third of markets with the highest score each month, against all markets <span class="pm-seg"><button data-cs-view="lvl" class="on">Growth of $1</button><button data-cs-view="yoy">Change on a year</button></span></h3>
+    <div id="cs-curve" class="pm-chart"></div>
+    <h3 class="pm-sub">Each year: top third minus all</h3><div id="cs-years"></div></section>
+  <section id="s-hist" data-jh-sec="4"><h2><span id="cs-hist-title">Score since 1996</span> <span class="sub pm-seg"><select id="cs-sym" aria-label="Market"></select><button data-cs-sview="lvl" class="on">Score</button><button data-cs-sview="yoy">Change on a year</button></span></h2>
+    <div id="cs-hist" class="pm-chart"></div></section>
+  <section id="s-tools" data-jh-sec="5"><h2>The tools and their weights <span class="sub">weighted first; a tool under t 1.0 on 1996-2010 gets nothing</span></h2><div id="cs-tools"></div></section>
+  <section id="s-stocks" data-jh-sec="6"><h2>S&amp;P 500 stocks, leaders first <span class="sub">score = the picking models' value + momentum + quality rank</span></h2><div id="cs-stocks"></div><button id="cs-all" class="pm-btn" type="button">Show all members</button></section>
+  <section id="s-trend" data-jh-sec="7"><h2>Trend-following fund replica <span class="sub">what CTA funds hold, rebuilt from 32 markets</span></h2><div id="cs-trend"></div>
+    <p class="pm-note">The replica follows the published recipe: each month, every market's trend is the average of the signs of its last 1, 3 and 12 months' return over cash, sized by 40% over its own volatility, and the whole book is run at 10% volatility on its own past. Indexes and commodities stand in for their futures (rolls ignored), currencies earn their rate gap, Treasuries their yield over bills. It needs futures or inverse funds to copy; the 10-month trend rule is the version a fund holder can follow. Nothing was fitted, so both periods are out of sample.</p></section>
+  <section id="s-earn" data-jh-sec="8"><h2>Earnings surprise drift <span class="sub">FMP actual vs estimated earnings since 1993</span></h2><div id="cs-earn"></div></section>
+  <section id="s-alloc" data-jh-sec="9"><h2>Risk parity and Black-Litterman on the score <span class="sub">in the portfolio builder</span></h2><div id="cs-alloc"></div></section>
+  <section id="s-alerts" data-jh-sec="10"><h2>Signal alerts <span class="sub">nine tested signals, checked daily</span></h2><div id="cs-alerts"></div></section>
+  <section id="s-method" data-jh-sec="11"><h2>How it is built and tested</h2>
+    <ul id="cs-method">
+      <li>Markets: 53 stock indexes and funds, sector funds, Treasuries (funds and yields), corporate and emerging market bonds, gold, silver, copper, oil, natural gas, commodity funds, the dollar, seven currencies, bitcoin and ether, scored at every month end since 1996 (where their history starts).</li>
+      <li>Own-price tools on each market: 12-1 month momentum, the 1/3/12-month trend trend funds use, price against its 10-month average, distance from the 12-month high, last month's move reversed, calm against its own history, and carry (rate gap for currencies, yield over bills for Treasuries). Market-wide tools reach stocks, credit, commodities and crypto: the volatility risk premium (VIX over the S&amp;P 500's recent volatility, no fitted model), the credit spread trend, the VIX term structure, Fed net liquidity, high beta vs leaders and risk appetite.</li>
+      <li>Each tool is put on one scale (mean and spread from 1996-2010), then weighted by the t-statistic of its monthly payoff on 1996-2010 (the tool times the next month's return over cash divided by the market's own volatility, averaged over markets). Under 1.0 gets no weight. The weights, the scale and the buy and sell cut-offs were frozen at the end of 2010 and are what today's read uses.</li>
+      <li>The market regime model is left out of the blend: its history comes from a model fitted on all years, which would leak the future into the test.</li>
+      <li>Stocks: the same blend over S&amp;P 500 members (picking-model ranks plus the stock's own price tools) is shown as a record; it did not beat the value + momentum + quality blend, which stays the stock read.</li>
+      <li>Index returns are price changes (dividends left out), funds include dividends. Past results do not promise future ones.</li>
+    </ul>
+    <p class="pm-note">Sources: Financial Modeling Prep (daily and monthly dividend-adjusted closes banked by the system, earnings history), FRED (3-month bill, Treasury yields; exchange rates and short rates through the carry trade engine), and JustHodl's own published tools (quant tools, beta vs leaders, picking models).</p></section>
+</div>
+<script src="/jh-combined-score.js?v=20261219"></script>
+<script>
+  (function () { if (window.JHCombinedScore) window.JHCombinedScore.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

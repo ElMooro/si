@@ -296,7 +296,7 @@ test('timing tools: the engine lists the six panes in Quant and the QUANT menu, 
   const pk = eng.indexOf('row("xpick"'), lq = eng.indexOf('row("xliq"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', pk);
   assert.ok(pk > 0 && lq > pk && lq < ind);
   const L = require('./fixtures/chart-quant4/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant5(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // Dec 19 combined score sits on top (below)
   assert.equal(sha(ledger.peelQuant4(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
   assert.equal(L['chart.html'], undefined);
 });
@@ -312,4 +312,57 @@ test('timing tools: six more Quant icons after Picks, each with its tested recor
     const line = src.slice(i, src.indexOf('\n', i));
     assert.ok(/Tested/.test(line) && /(1996|2003|2008)/.test(line) && /Verdict:/.test(line), id);
   }
+});
+
+// ---------------------------------------------------------------- combined score (jh-chart-quant.js 1.4.0)
+// Khalid, 2026-12-19 14:02 UTC, on a list of six: "Build all six". xscore = the justhodl-combined-score blend of the tested tools.
+test('combined score pane: a market draws its monthly score with the read and the tested record on hover', () => {
+  const H0 = JSON.parse(read('tests/fixtures/combined-score/history.json'));
+  const D0 = JSON.parse(read('tests/fixtures/combined-score/doc.json'));
+  QT._set('cs', H0);
+  QT._set('csd', D0);
+  const d = bars('SPY');
+  const f = fakeChart(), H = head();
+  const pts = QT.draw({ c: f.c, d, o: { id: 'xscore' }, head: H.h, out: [], sym: 'SPY' });
+  assert.ok(pts && pts.length > 500, 'points ' + (pts && pts.length));
+  assert.match(H.ve.textContent, /^Combined score \d+\/100 \u00b7 (BUY|SELL|hold)/);
+  assert.ok(/2011-2026/.test(H.ve.title) && /Verdict:/.test(H.ve.title) && /combined-score\.html/.test(H.ve.title), H.ve.title);
+  assert.ok(!/NaN|undefined/.test(H.ve.textContent + H.ve.title));
+  assert.ok(f.made.every((s) => !s.data || s.data.every((p) => Number.isFinite(p.value))));
+  assert.equal(QT.scoreId('^GSPC', H0), 'SPY');
+  assert.equal(QT.scoreId('OANDA:EURUSD', H0), 'FX:EUR');
+  assert.equal(QT.scoreId('AAPL', H0), null);
+  assert.ok(QT.ids.includes('xscore'));
+});
+
+test('combined score pane: an S&P 500 stock shows the picking blend as its score; anything else says what is covered', () => {
+  QT._set('cs', JSON.parse(read('tests/fixtures/combined-score/history.json')));
+  QT._setPick('AAPL', { t: 'AAPL', as_of: '2026-12-16', now: { vmq: 84.5, def: 60 }, rows: [['1996-01-31', 40, 50], ['2026-11-30', 84.5, 60]] });
+  const f = fakeChart(), H = head();
+  const pts = QT.draw({ c: f.c, d: bars('SPY'), o: { id: 'xscore' }, head: H.h, out: [], sym: 'AAPL' });
+  assert.ok(pts && pts.length > 100);
+  assert.match(H.ve.textContent, /^Stock score 85\/100 \u00b7 BUY \(top fifth\)/);
+  QT._setPick('ZZZZ', null);
+  const H2 = head();
+  assert.equal(QT.draw({ c: fakeChart().c, d: bars('SPY'), o: { id: 'xscore' }, head: H2.h, out: [], sym: 'ZZZZ' }), null);
+  assert.match(H2.ve.textContent, /^no combined score for this symbol/);
+});
+
+test('combined score pane: the engine lists xscore in Quant and the QUANT menu after Fed net liquidity, chart.html unchanged', () => {
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('{id:"xscore",n:"Combined score (tested tools blended)",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},'));
+  const lq = eng.indexOf('row("xliq"'), sc = eng.indexOf('row("xscore"'), ind = eng.indexOf('"<div class=lab>INDICATORS</div>"', lq);
+  assert.ok(lq > 0 && sc > lq && sc < ind);
+  const L = require('./fixtures/chart-quant5/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelQuant5(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+  assert.equal(L['chart.html'], undefined);
+});
+
+test('combined score: a Score icon after Liq, with its tested record', () => {
+  const src = read('jh-fred-ui.js');
+  const lq = src.indexOf('["ind", "xliq", "Liq", "'), sc = src.indexOf('["ind", "xscore", "Score", "');
+  assert.ok(lq > 0 && sc > lq);
+  const line = src.slice(sc, src.indexOf('"]', sc));
+  assert.ok(/1996-2010/.test(line) && /2011/.test(line) && /Verdict:/.test(line));
 });

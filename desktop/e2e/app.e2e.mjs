@@ -371,7 +371,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq']), icons);
+    check('Quant icons (Mom, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score) sit under the Turns icons', icons === JSON.stringify(['Mom', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -417,6 +417,15 @@ try {
     await sleep(2000);
     await windowShot('01l4-timing-tools');
     await chartJs("(function(){['xliq','xvts'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+    // combined score (Khalid, 2026-12-19 14:02 UTC: "Build all six")
+    await sleep(1200);
+    await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='ind:xscore']\");if(b)b.click();return 1})()");
+    const cs = await until(() => chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xscore'] .osc-v\");if(!a||!/^(Combined score|Score |Stock score)/.test(a.textContent))return '';return JSON.stringify({text:a.textContent,rec:/2011-2026/.test(a.title||'')&&/combined-score/.test(a.title||'')})})()"), 90000, 1500);
+    const csv = cs ? JSON.parse(cs) : await chartJs("(function(){return JSON.stringify({panes:[].map.call(document.querySelectorAll('.osc[data-oid]'),function(x){var v=x.querySelector('.osc-v');return x.getAttribute('data-oid')+': '+(v?v.textContent.slice(0,80):'')})})})()").then((x) => { try { return { failed: JSON.parse(x) }; } catch (e) { return { failed: x }; } });
+    check('Combined score pane draws from the Score icon with its tested record in the app', !!csv && csv.rec === true, csv);
+    await sleep(2000);
+    await windowShot('01l5-combined-score');
+    await chartJs("(function(){window.jhToggleIndicator('xscore',false);return 1})()");
   }
 
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----

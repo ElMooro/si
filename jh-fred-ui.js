@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.3";
+  window.__jhFredUi = "1.5.4";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -111,7 +111,12 @@
     ["ind", "xskew", "SKEW", "SKEW: Cboe's index of priced crash risk in S&P 500 options, with its percentile since 1990.\nTested since 1996: the top fifth was followed by 2.96% in 3 months vs 1.01% for the bottom fifth in 1996-2010 but 1.7% vs 4.94% in 2011-2026, and dips of 5%+ were no more common after high readings.\nVerdict: no tested edge; shown for reference."],
     ["ind", "xrai", "RiskOn", "Risk appetite: seven-part risk-on / risk-off index (stocks vs Treasuries, small vs large, copper vs gold, Aussie dollar vs yen, cyclicals vs defensives, credit, VIX).\nTested since 1996: dips of 5%+ came 23.2% of the time in its lowest fifth vs 14.7% overall after 2010 (34.0% vs 22.5% before), but returns there were higher too; cutting stocks below 0 lost return in 1996-2010.\nVerdict: a risk gauge, no timing edge."],
     ["ind", "xval", "CAPE", "CAPE valuation: Shiller's cyclically adjusted P/E, the excess CAPE yield and the 10-year real return it forecasts.\nTested since 1996: the 10-year forecast explained 52% of what followed for forecasts made in 1996-2010 but did worse than the plain average for 2011-2016 (actual beat it by 4.7 pts a year).\nVerdict: no timing edge; a long-run reference."],
-    ["ind", "xliq", "Liq", "Fed net liquidity: Fed balance sheet minus the Treasury's account minus reverse repos, with its 4-week change.\nTested since 2003: holding the S&P 500 only the week after a 4-week rise scored Sharpe 0.4 vs 0.37 in 2003-2012 and 0.85 vs 0.79 in 2013-2026 (12.4% vs 14.0% a year, invested 56% of weeks).\nVerdict: a small tested edge in return per unit of risk."]];
+    ["ind", "xliq", "Liq", "Fed net liquidity: Fed balance sheet minus the Treasury's account minus reverse repos, with its 4-week change.\nTested since 2003: holding the S&P 500 only the week after a 4-week rise scored Sharpe 0.4 vs 0.37 in 2003-2012 and 0.85 vs 0.79 in 2013-2026 (12.4% vs 14.0% a year, invested 56% of weeks).\nVerdict: a small tested edge in return per unit of risk."],
+    /* combined score (2026-12-19 14:02 UTC, Khalid: "Build all six"): justhodl-combined-score, every market and the full record on
+       /combined-score.html */
+    ["ind", "xscore", "Score", "Combined score: every tested tool blended into one 0-100 read per market, each tool weighted by its 1996-2010 edge and frozen; 70 and up = buy, 30 and under = sell.\n" +
+      "Tested on 2011-2026, which it never saw: markets read buy made 11.9% a year over cash in the next month vs 6.4% for sell reads; the top third of 52 markets made 13.3% a year vs 9.3% for all (Sharpe 0.86 vs 0.76). Used to sit in cash on its own market it cut the median worst fall (-33% to -25%) but not return.\n" +
+      "Verdict: a tested edge for ranking markets. S&P 500 stocks use the picking models' value + momentum + quality rank (blending more tools did not beat it)."]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }

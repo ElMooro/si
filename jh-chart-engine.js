@@ -278,6 +278,8 @@
     {id:"xrai",n:"Risk appetite (risk-on / off)",on:0,cat:"Quant",k:"quant",c:"#26a69a"},
     {id:"xval",n:"CAPE valuation",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
     {id:"xliq",n:"Fed net liquidity",on:0,cat:"Quant",k:"quant",c:"#ffb300"},
+    /* 2026-12-19 combined score (jh-chart-quant.js 1.4.0): every tested tool blended into one 0-100 read per market */
+    {id:"xscore",n:"Combined score (tested tools blended)",on:0,cat:"Quant",k:"quant",c:"#00e5ff"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -8076,6 +8078,7 @@ else if(o.id==="rvol"){
       row("xrai","Risk appetite: risk-on / risk-off index")+
       row("xval","CAPE valuation and 10-year forecast")+
       row("xliq","Fed net liquidity")+
+      row("xscore","Combined score: one buy, hold or sell read")+
       "<div class=lab>INDICATORS</div>"+
       row("bb","Bollinger Bands")+
       row("pspread","Price Spread")+

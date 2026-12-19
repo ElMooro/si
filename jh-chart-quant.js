@@ -1,4 +1,4 @@
-/* jh-chart-quant.js 1.3.0 (2026-12-19; 1.3.0 adds the third batch: calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility; 1.2.0 adds xpick, the hedge fund picking models' ranks of an S&P 500 stock) jh-reskin-skip (state colours are meaning, not theme)
+/* jh-chart-quant.js 1.4.0 (2026-12-19; 1.4.0 adds xscore, the combined score of the tested tools; 1.3.0 adds the third batch: calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility; 1.2.0 adds xpick, the hedge fund picking models' ranks of an S&P 500 stock) jh-reskin-skip (state colours are meaning, not theme)
    "Quant": eight tools hedge funds and institutions use every day, each tested on history since 1996.
    Khalid, 2026-12-19: "Any other mathematical tools worth adding to my system? Focus on the widely used by hedge funds and
    institutional invetsors first" ... "Test and add all 8".
@@ -19,7 +19,7 @@
    on 1996-2010 and checked on 2011-2026; every hover says plainly what worked and what did not. */
 (function(){
   "use strict";
-  var VERSION="1.3.0";
+  var VERSION="1.4.0";
   var RECORD={"garch":{"verdict":"edge","what":"next 21 trading days' volatility","markets":{"train":67,"test":82},"qlike":{"train":{"garch":0.243,"ewma":0.253,"last_month":0.314,"last_3m":0.252,"last_year":0.33},"test":{"garch":0.304,"ewma":0.38,"last_month":0.461,"last_3m":0.396,"last_year":0.393}},"beats":{"train":{"last_month":97,"ewma":67},"test":{"last_month":100,"ewma":99}},"miss_pts":{"test":{"garch":3.5,"ewma":3.6,"last_month":3.9}},"miss_pct":{"test":{"garch":35,"ewma":31,"last_month":33}}},"cvar":{"verdict":"edge","what":"1-day 95% value at risk and expected shortfall (CVaR)","days":{"train":166645,"test":309493},"fhs":{"train":{"breach":4.98,"es":1.0},"test":{"breach":5.07,"es":1.01}},"hist":{"train":{"breach":5.47,"es":1.05},"test":{"breach":5.25,"es":1.04}},"normal":{"train":{"breach":4.42,"es":1.12},"test":{"breach":4.35,"es":1.17}}},"voltarget":{"verdict":"risk","what":"size = the market's own normal volatility / GARCH forecast (capped at 2x), against holding the same average amount","markets":{"train":67,"test":82},"sharpe_better_pct":{"train":70,"test":48},"drawdown_better_pct":{"train":85,"test":74},"median":{"train":{"sharpe":[0.39,0.47],"mdd":[-68.9,-59.6],"cvar":[4.95,3.88]},"test":{"sharpe":[0.5,0.49],"mdd":[-55.5,-52.2],"cvar":[4.04,3.6]}},"spx":{"train":{"hold":{"cagr":3.9,"vol":22.5,"sharpe":0.28,"mdd":-59.1},"vt":{"cagr":3.9,"vol":17.3,"sharpe":0.31,"mdd":-50.9}},"test":{"hold":{"cagr":11.1,"vol":16.9,"sharpe":0.71,"mdd":-33.5},"vt":{"cagr":8.8,"vol":12.9,"sharpe":0.72,"mdd":-17.4}}}},"momentum":{"verdict":"risk","what":"12-1 month momentum (price change from 12 months ago to 1 month ago), month end","next_month":{"train":{"up":1.4,"down":0.74},"test":{"up":1.06,"down":1.11}},"spx_next_month":{"train":{"up":1.02,"down":-0.77,"down_n":52},"test":{"up":0.87,"down":1.54,"down_n":27}},"long_flat":{"train":{"sharpe":[0.45,0.44],"mdd":[-47.3,-67.8]},"test":{"sharpe":[0.37,0.5],"mdd":[-38.2,-46.8]}},"portfolio":{"markets":32,"train":{"long_short":1.11,"long_flat":1.17,"hold":0.81,"mdd":[-9.2,-6.2,-13.8]},"test":{"long_short":0.2,"long_flat":0.24,"hold":0.18,"mdd":[-10.3,-9.1,-13.1]}}},"regime":{"verdict":"risk","what":"3-state hidden Markov model on S&P 500 daily moves (calm, stressed, crisis), fitted on 1990-2010","states":{"calm":{"ret":18.2,"vol":9.3},"stressed":{"ret":2.2,"vol":18.2},"crisis":{"ret":-43.6,"vol":44.2}},"rule":{"calm":1.0,"stressed":0.5,"crisis":0.25},"spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":3.5,"sharpe":0.38,"mdd":-35.8}},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":7.1,"sharpe":0.74,"mdd":-13.7}}},"dip5":{"train":{"calm":7,"stressed":20,"crisis":53},"test":{"calm":10,"stressed":21,"crisis":45}}},"hurst":{"verdict":"none","what":"Hurst exponent on the last 252 days (variance scaling): above 0.5 trending, below mean-reverting","median_h":{"train":0.45,"test":0.47},"trend_payoff":{"train":{"above_055":0.12,"all":0.05},"test":{"above_055":0.01,"all":0.04}},"revert_payoff":{"train":{"below_045":0.01,"all":0.014},"test":{"below_045":0.017,"all":0.009}}},"carry":{"verdict":"edge","what":"currency carry: long the 4 currencies paying the most interest over the dollar, short the 4 paying the least, monthly (9 major + 5 emerging)","basket":{"train":{"sharpe":0.77,"cagr":7.5,"mdd":-17.4},"test":{"sharpe":0.5,"cagr":3.7,"mdd":-17.5}},"g10_only":{"train":0.62,"test":0.35},"single":{"train":{"pos":0.49,"neg":-0.14},"test":{"pos":-0.02,"neg":-0.16}},"bond_curve":{"train":{"rule":0.32,"hold":0.35},"test":{"rule":0.07,"hold":0.04,"mdd":[-23.8,-32.6]}},"no_data":"commodity carry needs futures curves; no free history, so it is left out"},"kalman":{"verdict":"risk","what":"local linear trend Kalman filter on log prices; trend up when the filtered slope is above 0","spx":{"train":{"kalman":{"sharpe":0.39,"mdd":-35.5,"switches":4.3},"sma200":{"sharpe":0.49,"mdd":-28.3,"switches":8.5},"hold":{"sharpe":0.33,"mdd":-56.8}},"test":{"kalman":{"sharpe":0.73,"mdd":-22.4,"switches":4.2},"sma200":{"sharpe":0.65,"mdd":-19.7,"switches":8.4},"hold":{"sharpe":0.71,"mdd":-33.9}}},"markets":{"train":{"kalman":0.29,"sma200":0.31,"hold":0.42},"test":{"kalman":0.37,"sma200":0.37,"hold":0.5}},"lag_days":{"kalman":26,"sma200":34,"cross50_200":74},"q_ratio":0.003}};
   var IDS=["xmom","xvt","xgarch","xreg","xhurst","xcarry","xcvar"];
   var URLS={reg:"/data/quant-tools/regime.json", carry:"/data/quant-tools/carry.json"};
@@ -804,6 +804,74 @@
     return a.map(function(p){ return {time:p.time, value:p.value}; });
   }
 
+  /* ============================================================= 1.4.0: combined score (2026-12-19)
+     Khalid, 2026-12-19 14:02 UTC, on a list of six: "Build all six". xscore = JustHodl's combined score for this market: every
+     tested tool blended, each weighted by its 1996-2010 edge (frozen, checked on 2011 onward), 0-100 against the 1996-2010 range;
+     70 and up = buy, 30 and under = sell. Monthly since 1996 from /data/combined-score/history.json (justhodl-combined-score);
+     record from /data/combined-score.json. An S&P 500 stock shows the picking models' value + momentum + quality rank instead,
+     because the wider blend did not beat it on stocks. */
+  URLS.cs="/data/combined-score/history.json"; URLS.csd="/data/combined-score.json";
+  D.cs={doc:null,state:"idle",at:0,err:""}; D.csd={doc:null,state:"idle",at:0,err:""}; REDRAW.cs=["xscore"]; REDRAW.csd=["xscore"];
+  function scoreId(sym, doc){
+    var s=String(sym||"").toUpperCase().replace(/^[A-Z_]+:(?=.)/,function(x){ return /^(FX):$/.test(x)?x:""; }), a=(doc&&doc.assets)||{}, al=(doc&&doc.aliases)||{};
+    if(a[s]) return s;
+    if(al[s]&&a[al[s]]) return al[s];
+    var b=String(sym||"").toUpperCase();
+    if(a[b]) return b;
+    if(al[b]&&a[al[b]]) return al[b];
+    var bare=b.replace(/^[A-Z_]+:/,"");
+    if(a[bare]) return bare;
+    if(al[bare]&&a[al[bare]]) return al[bare];
+    return null;
+  }
+  function scoreTip(){
+    var dd=D.csd.doc||{}, rc=dd.record||{}, te=rc.test||{}, tr=rc.train||{}, bk=te.buckets||{}, tt=te.top_third||{}, al=te.all_equal||{}, w=dd.tools||[];
+    var on=w.filter(function(t){ return t.w>0; }).map(function(t){ return t.n+" "+Math.round(t.w*100)+"%"; });
+    var lines=["Combined score: every tested JustHodl tool blended into one number per market, 0-100 against 1996-2010 (70+ = buy, 30 and under = sell)."];
+    if(on.length) lines.push("Weights, set on 1996-2010 by each tool's tested edge and frozen: "+on.join(", ")+".");
+    if(bk.buy&&bk.sell) lines.push("2011-2026, never seen when the weights were set: markets read buy made "+(100*bk.buy.yearly).toFixed(1)+"% a year over cash the next month, hold "+(100*(bk.hold||{}).yearly).toFixed(1)+"%, sell "+(100*bk.sell.yearly).toFixed(1)+"%; ranking held up (rank correlation t "+te.ic_t+").");
+    if(tt.cagr!=null&&al.cagr!=null) lines.push("Top third of markets each month: "+(100*tt.cagr).toFixed(1)+"% a year vs "+(100*al.cagr).toFixed(1)+"% for all, Sharpe "+tt.sharpe+" vs "+al.sharpe+" (2011-2026).");
+    var lf=te.long_or_cash||{};
+    if(lf.mdd) lines.push("Used to sit in cash on a sell read, it cut the median worst fall from "+Math.round(100*lf.mdd[0])+"% to "+Math.round(100*lf.mdd[1])+"% but did not raise return after 2010.");
+    lines.push(rc.verdict?verdictWord(rc.verdict):"");
+    lines.push("Every market, the tools and the full record: /combined-score.html");
+    return lines.filter(Boolean).join("\n");
+  }
+  function drawScore(ctx, d){
+    if(D.csd.state==="idle") load("csd");
+    var S=D.cs;
+    if(S.state!=="ok"){ load("cs"); readout(ctx, S.state==="err"?"could not load ("+S.err+")":"loading\u2026", S.state==="err"?"could not load":"loading\u2026", scoreTip()); return null; }
+    var id=scoreId(ctx.sym, S.doc);
+    if(!id){
+      var t=pickSym(ctx.sym), P=loadPick(t);
+      if(P.state==="ok"){
+        var rows=P.doc.rows||[], keys=rows.map(function(r){ return r[0]; }), dk=dayKeys(d), a=[], i;
+        for(i=0;i<d.length;i++){ var j=lastAtOrBefore(keys, dk[i]); if(j>=0&&num(rows[j][1])) a.push({time:d[i].time, value:rows[j][1]}); }
+        if(a.length){ guide(ctx.c, ctx, a, 80, "buy 80"); guide(ctx.c, ctx, a, 20, "sell 20");
+          var ss=ctx.c.addLineSeries({color:COL.up,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"stock score"}); ss.setData(a); ctx.out.push(ss);
+          var nw=P.doc.now||{}, v=num(nw.vmq)?nw.vmq:a[a.length-1].value;
+          readout(ctx, "Stock score "+Math.round(v)+"/100 \u00b7 "+(v>=80?"BUY (top fifth)":(v<=20?"SELL (bottom fifth)":"hold"))+" \u00b7 for S&P 500 stocks the score is the picking models' value + momentum + quality rank (blending more tools did not beat it) \u00b7 tested edge", "Score "+Math.round(v)+" \u00b7 "+(v>=80?"buy":(v<=20?"sell":"hold")), pickTip()+"\n"+scoreTip());
+          return a; }
+      }
+      if(P.state==="loading"||P.state==="idle"){ readout(ctx,"loading\u2026","loading\u2026"); return null; }
+      readout(ctx, "no combined score for this symbol: it covers 53 markets (indexes, sector funds, Treasuries, credit, commodities, currencies, crypto) and S&P 500 stocks", "not scored", scoreTip()); return null;
+    }
+    var rws=S.doc.assets[id]||[], ks=rws.map(function(r){ return r[0]; }), dk2=dayKeys(d), pts=[], k;
+    for(k=0;k<d.length;k++){ var q=lastAtOrBefore(ks, dk2[k].slice(0,7)); if(q>=0&&num(rws[q][1])) pts.push({time:d[k].time, value:rws[q][1], color:rws[q][1]>=70?"rgba(38,166,154,.8)":(rws[q][1]<=30?"rgba(239,83,80,.8)":"rgba(149,152,161,.55)")}); }
+    if(!pts.length){ readout(ctx,"no score for these dates (monthly from "+(ks[0]||"1996")+")","no data here",scoreTip()); return null; }
+    guide(ctx.c, ctx, pts, 70, "buy 70"); guide(ctx.c, ctx, pts, 30, "sell 30"); guide(ctx.c, ctx, pts, 50, "", 3);
+    var hs=ctx.c.addHistogramSeries({color:COL.grey,priceLineVisible:false,lastValueVisible:false,title:"",base:50}); hs.setData(pts); ctx.out.push(hs);
+    var line=pts.map(function(p){ return {time:p.time, value:p.value}; });
+    var ls2=ctx.c.addLineSeries({color:COL.cyan,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"score"}); ls2.setData(line); ctx.out.push(ls2);
+    var bd=((D.csd.doc||{}).board||[]).filter(function(b){ return b.id===id; })[0]||{}, last=rws[rws.length-1]||[], sc=num(bd.score)?bd.score:last[1];
+    var rd=sc>=70?"BUY":(sc<=30?"SELL":"hold"), parts=(bd.parts||[]).slice(0,3).map(function(p){ return p.t+(p.c>=0?" +":" \u2212")+Math.abs(p.c).toFixed(2); }).join(", ");
+    readout(ctx, "Combined score "+Math.round(sc)+"/100 \u00b7 "+rd+(num(bd.chg_1m)?" \u00b7 "+(bd.chg_1m>=0?"+":"\u2212")+Math.abs(bd.chg_1m).toFixed(0)+" on the month":"")+(num(bd.chg_1y)?", "+(bd.chg_1y>=0?"+":"\u2212")+Math.abs(bd.chg_1y).toFixed(0)+" on a year":"")+(parts?" \u00b7 biggest pulls: "+parts:"")+" \u00b7 "+(((D.csd.doc||{}).record||{}).verdict==="edge"?"tested edge after 2010":"see record")+" \u00b7 "+(bd.live?"live month":"month end "+(bd.month||last[0]||"?")),
+      "Score "+Math.round(sc)+" \u00b7 "+rd.toLowerCase(), scoreTip());
+    return line;
+  }
+  var tipPrev2=tip;
+  tip=function(id){ return id==="xscore"?scoreTip():tipPrev2(id); };
+
   function draw(ctx){
     if(!ctx||!ctx.c||!ctx.o) return null;
     var d=(ctx.d||[]).filter(function(b){ return b&&b.time!=null&&num(val(b)); });
@@ -815,6 +883,7 @@
     if(id==="xcred") return drawCred(ctx, d);
     if(id==="xfrag") return drawFrag(ctx, d);
     if(id==="xpick") return drawPick(ctx, d);
+    if(id==="xscore") return drawScore(ctx, d);
     if(id==="xvts") return drawVts(ctx, d);
     if(id==="xskew") return drawSkew(ctx, d);
     if(id==="xrai") return drawRai(ctx, d);
@@ -833,12 +902,13 @@
     if(id==="xcal") return drawCal(ctx, d, c);
     return null;
   }
-  var api={version:VERSION, ids:IDS.concat(IDS_MORE,["xpick"],IDS_TIMING), ids_more:IDS_MORE, ids_timing:IDS_TIMING, record_timing:RECORD_TIMING, pickSym:pickSym, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
+  var api={version:VERSION, ids:IDS.concat(IDS_MORE,["xpick"],IDS_TIMING,["xscore"]), ids_more:IDS_MORE, ids_timing:IDS_TIMING, record_timing:RECORD_TIMING, pickSym:pickSym, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
     math:{logReturns:logReturns, garchFit:garchFit, garchFilter:garchFilter, horizonVar:horizonVar, hurstVR:hurstVR, kalman:kalman, varCvar:varCvar,
       ulcer:ulcer, painStats:painStats, ewmaCorr:ewmaCorr, rollingCorr:rollingCorr, corrForecast:corrForecast, crashLink:crashLink, cusumState:cusumState,
       calFlags:calFlags, rollEdge:rollEdge},
     state:function(){ return {reg:D.reg.state, carry:D.carry.state, mkt:D.mkt.state, spx:D.spx.state, tim:D.tim.state, tim_as_of:D.tim.doc&&D.tim.doc.as_of, reg_as_of:D.reg.doc&&D.reg.doc.as_of, regime:D.reg.doc&&D.reg.doc.now, market:D.mkt.doc&&D.mkt.doc.now, mkt_as_of:D.mkt.doc&&D.mkt.doc.as_of}; },
     _set:function(which, doc){ D[which].doc=doc; D[which].state=doc?"ok":"idle"; D[which].at=Date.now(); },
+    scoreId:scoreId, scoreTip:scoreTip,
     _setPick:function(t, doc){ PS[t]={doc:doc, state:doc?"ok":"none", at:Date.now(), err:""}; }};
   if(typeof window!=="undefined") window.JHQuant=api;
   if(typeof module!=="undefined" && module.exports) module.exports=api;
