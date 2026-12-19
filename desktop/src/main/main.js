@@ -818,9 +818,23 @@ app.whenReady().then(() => {
   // search waiting for minutes, because the search code shares one download per file among every lookup (2026-12-17).
   // The search reads through a session of its own (its own connections and cache), so it never waits behind the
   // app's other reads of the same data bucket (2026-12-18).
-  const searchSes = session.fromPartition('jh-series-search');
-  const searchFetch = typeof searchSes.fetch === 'function' ? (u, o) => searchSes.fetch(u, o) : (u, o) => net.fetch(u, o);
-  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: (url, opts) => limitedFetch(url, opts, 20000, searchFetch), log });
+  // The series search reads through its own connections. A read that stalls can keep its connection after the time
+  // limit, and the Windows test of 2026-12-18 23:25 UTC then saw every later search wait for six minutes. So a stalled
+  // read drops all of the search's connections, and a second stall in a row moves the search to fresh ones.
+  let searchSes = session.fromPartition('jh-series-search'), searchGen = 0, searchStalls = 0;
+  const searchFetch = (u, o) => (typeof searchSes.fetch === 'function' ? searchSes.fetch(u, o) : net.fetch(u, o));
+  const searchRead = async (url, opts) => {
+    try { const r = await limitedFetch(url, opts, 20000, searchFetch); searchStalls = 0; return r; } catch (e) {
+      if (e && (e.name === 'AbortError' || /abort/i.test(String(e.message)))) {
+        searchStalls++;
+        log(`library read stalled (${searchStalls} in a row): dropping its connections`);
+        try { if (typeof searchSes.closeAllConnections === 'function') await searchSes.closeAllConnections(); } catch (_) { /* best effort */ }
+        if (searchStalls >= 2) { searchGen++; searchStalls = 0; searchSes = session.fromPartition('jh-series-search-' + searchGen); }
+      }
+      throw e;
+    }
+  };
+  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: searchRead, log });
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();
   dayMovers = new DayMovers({ fetchJson, proxy: PROXY, symbols: () => symbolIndex.list, log, onChange: (x) => send('movers', x) });
