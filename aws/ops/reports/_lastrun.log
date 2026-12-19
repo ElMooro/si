@@ -1,84 +1,53 @@
-executing-against: 5ac69075d26cda82fba59197fffaacfc8ccd0f0f
-── 1. deploy and schedule ──
-[07:00:34] deployed 2026-12-19T07:00:30.000+0000, 3008 MB, 600 s
-[07:00:34] ✅ the engine is deployed
-[07:00:34] ✅ async retries 0
-[07:00:35] ⚠ schedule not read: An error occurred (ResourceNotFoundException) when calling the GetSchedule operation: Schedule justh
-[07:00:36] ✅ bucket schedule manifest: added justhodl-pick-models-daily (backup backups/pick-models-20261219T065432Z/ in the private bucket)
-── 2. first run ──
-[07:02:43] log: [WARNING]	2026-12-19T07:00:49.491Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:49.496Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:49.496Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.711Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.714Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.762Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.782Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.806Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.807Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.813Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.825Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:00:50.841Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: inputs: 14 funds, 46 markets, 42 FRED series; latest close 2026-12-16, last finished month 2026-11-30
-[07:02:43] log: stocks: 371 months, 501 members scored today (2026-12-31)
-[07:02:43] log: assets: sectors 11, countries 17, commodities 18, bonds 20, dual momentum holds us
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.048Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.050Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.051Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.051Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.053Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.053Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.054Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.056Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.056Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.058Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.058Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.059Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.060Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.061Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.064Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.065Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.066Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.066Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.067Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.069Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.076Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: [WARNING]	2026-12-19T07:02:23.081Z	dce1f123-30af-4062-9e0e-323269eacfc6	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
-[07:02:43] log: wrote {'doc': 14796, 'record': 60266, 'stocks': 48329}, 499 symbol files in 106.4 s
-[07:02:43] log: REPORT RequestId: dce1f123-30af-4062-9e0e-323269eacfc6	Duration: 106546.91 ms	Billed Duration: 106723 ms	Memory Size: 3008 MB	Max Memory Used: 767 MB	Init Duration: 175.16 ms	
-XRAY TraceId: 1-6b262b94-202d2c7b5e836bc73a241fc1	SegmentId: 0135a3950fd818a0	Sampled: true
-[07:02:43] ✅ the engine wrote data/pick-models.json
-[07:02:43] as of 2026-12-16 (month end 2026-11-30), 104.4 s, counts {'edge': 3, 'risk': 4, 'none': 10}
-[07:02:43] Residual momentum                  none  early t 1.12 ex 0.00217 | late 0.1357 vs 0.1177, mdd -0.2226 vs -0.2741 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] 52-week high                       risk  early t -1.09 ex -0.00256 | late 0.1233 vs 0.118, mdd -0.1859 vs -0.2745 | No reliable extra return; from 2011 its picks swung 18% less and fell 19% at worst against 27% for all.
-[07:02:43] Industry momentum                  none  early t -0.16 ex -0.0004 | late 0.1275 vs 0.1195, mdd -0.2356 vs -0.2733 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Betting against beta               risk  early t -2.31 ex -0.00522 | late 0.1083 vs 0.1177, mdd -0.1737 vs -0.2741 | No reliable extra return; from 2011 its picks swung 25% less and fell 17% at worst against 27% for all.
-[07:02:43] Buybacks (net share issuance)      none  early t 0.85 ex 0.00076 | late 0.14 vs 0.1188, mdd -0.3087 vs -0.2736 | Below the bar on 1996-2010, so not chosen; it did well from 2011 (+2.1 points a year).
-[07:02:43] Asset growth                       none  early t 1.44 ex 0.00255 | late 0.1281 vs 0.1188, mdd -0.3155 vs -0.2736 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Magic formula                      none  early t 0.9 ex 0.00146 | late 0.1181 vs 0.1202, mdd -0.2769 vs -0.2766 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Quality minus junk                 none  early t -0.34 ex -0.00041 | late 0.131 vs 0.1185, mdd -0.2543 vs -0.2734 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Value + momentum + quality blend   edge  early t 1.97 ex 0.0024 | late 0.1351 vs 0.1187, mdd -0.3173 vs -0.2734 | Beat on 1996-2010 (t 2.0) and again from 2011 (+1.6 points a year).
-[07:02:43] Defensive blend                    risk  early t -0.64 ex -0.00123 | late 0.1221 vs 0.1182, mdd -0.2038 vs -0.2744 | No reliable extra return; from 2011 its picks swung 18% less and fell 20% at worst against 27% for all.
-[07:02:43] Sector rotation                    none  early t 0.34 ex 0.0007 | late 0.1184 vs 0.1218, mdd -0.2338 vs -0.2264 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Dual momentum                      none  early t 1.52 ex 0.00445 | late 0.0816 vs 0.1357, mdd -0.1945 vs -0.2393 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Country value + momentum           none  early t 1.54 ex 0.00247 | late 0.0603 vs 0.0736, mdd -0.297 vs -0.2615 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Commodity value                    risk  early t 1.34 ex 0.00317 | late 0.1238 vs 0.0401, mdd -0.324 vs -0.4546 | Below the bar on 1996-2010; from 2011 it beat by +8.4 points a year with a smaller worst fall.
-[07:02:43] Commodity momentum                 none  early t 0.37 ex 0.00102 | late -0.0163 vs 0.0405, mdd -0.6376 vs -0.4553 | No reliable edge: picks did not beat holding all of them in both periods.
-[07:02:43] Bond carry + value + momentum      edge  early t 1.69 ex 0.00047 | late 0.0209 vs 0.0103, mdd -0.233 vs -0.2362 | Beat on 1996-2010 (t 1.7) and again from 2011 (+1.1 points a year).
-[07:02:43] Bond momentum                      edge  early t 2.81 ex 0.00088 | late 0.0237 vs 0.0103, mdd -0.2264 vs -0.2362 | Beat on 1996-2010 (t 2.8) and again from 2011 (+1.3 points a year).
-[07:02:43] blends tried: {"vmq": {"verdict": "edge", "late_cagr": 0.1351, "late_cagr_all": 0.1187, "sharpe": 0.908, "inputs": ["bp", "ey", "resmom", "qmj", "accr"]}, "def": {"verdict": "risk", "late_cagr": 0.1221, "late_cagr_all": 0.1182, "sharpe": 0.897, "inputs": ["bp", "resmom", "qmj", "lowbeta"]}, "vm": {"verdict": "edge", "late_cagr": 0.1356, "late_cagr_all": 0.1183, "sharpe": 0.839, "inputs": ["bp", "resmom"]}, "early3": {"verdict": "none", "late_cagr": 0.118, "late_cagr_all": 0.1201, "sharpe": 0.731, "inputs": ["ey", "bp", "accr"]}, "all8": {"verdict": "risk", "late_cagr": 0.1306, "late_cagr_all": 0.1181, "sharpe": 0.92, "inputs": ["resmom", "high52", "lowbeta", "nsi", "agr", "magic", "qmj", "indmom"]}}
-[07:02:43] coverage: [["1996", 215, 489], ["1997", 234, 491], ["1998", 247, 493], ["1999", 261, 494], ["2000", 272, 495], ["2001", 279, 496], ["2002", 292, 495], ["2003", 326, 496], ["2004", 334, 497], ["2005", 345, 499], ["2006", 358, 499], ["2007", 375, 499], ["2008", 392, 500], ["2009", 402, 500], ["2010", 412, 500], ["2011", 420, 500], ["2012", 429, 500], ["2013", 435, 500], ["2014", 440, 501], ["2015", 460, 505], ["2016", 478, 505], ["2017", 482, 505], ["2018", 493, 505], ["2019", 500, 505], ["2020", 502, 505], ["2021", 502, 505], ["2022", 503, 505], ["2023", 503, 505], ["2024", 502, 504], ["2025", 502, 504], ["2026", 502, 504]]
-[07:02:43] top stocks: [["EOG", 100.0, 99.8, []], ["CF", 99.8, 99.2, []], ["APA", 99.6, 98.4, ["altman"]], ["CMCSA", 99.4, 98.2, ["altman"]], ["DVN", 99.2, 96.0, []], ["HST", 99.0, 97.0, []], ["COP", 98.8, 97.6, []], ["VRSN", 98.6, 100.0, ["altman"]], ["HAL", 98.4, 80.4, []], ["OXY", 98.2, 98.6, ["altman"]], ["MO", 98.0, 90.4, []], ["EG", 97.8, 97.4, []], ["CHTR", 97.6, 86.8, ["altman"]], ["FDS", 97.4, 92.2, []], ["EXE", 97.2, 86.4, []]]
-[07:02:43] bench {"k": "SPY", "name": "S&P 500", "r12": 0.0785, "r1": -0.0043, "mom": 0.0832, "rev": -0.5178}; dual momentum {"us_12m": 0.0785, "intl_12m": 0.0395, "bills_12m": 0.0377, "bonds_12m": -0.007, "hold": "us"}
-[07:02:43] sector: [["XLE", null, {"mom": 0.4193}], ["XLV", null, {"mom": 0.1988}], ["XLP", null, {"mom": 0.1967}], ["XLB", null, {"mom": 0.1579}], ["XLK", null, {"mom": 0.1283}], ["XLRE", null, {"mom": 0.1086}]]
-[07:02:43] country: [["^KS11", 91.2, {"mom": 0.3682, "rev": -0.2514}], ["^N225", 73.5, {"mom": 0.1911, "rev": -0.3731}], ["^AXJO", 64.7, {"mom": 0.0534, "rev": -0.2604}], ["^SSMI", 64.7, {"mom": 0.0842, "rev": -0.3246}], ["000001.SS", 64.7, {"mom": -0.0087, "rev": -0.073}], ["^GSPC", 58.8, {"mom": 0.0918, "rev": -0.5496}]]
-[07:02:43] commodity: [["CTUSX", null, {"mom": 0.3207, "rev": 0.4292}], ["KEUSX", null, {"mom": 0.2176, "rev": 0.3578}], ["ZCUSX", null, {"mom": 0.0375, "rev": 0.2579}], ["CLUSD", null, {"mom": 0.435, "rev": 0.2365}], ["RBUSD", null, {"mom": 0.4094, "rev": 0.2291}], ["ZSUSX", null, {"mom": 0.2038, "rev": 0.2178}]]
-[07:02:43] bond: [["GB", 71.7, {"carry": 1.4874, "value": 1.2397, "mom": -0.0414}], ["FR", 66.7, {"carry": 2.0302, "value": 1.881, "mom": -0.0855}], ["NZ", 63.3, {"carry": 1.59, "value": 0.4252, "mom": -0.0243}], ["BE", 63.3, {"carry": 1.5525, "value": 1.468, "mom": -0.0703}], ["IT", 61.7, {"carry": 2.045, "value": 1.0496, "mom": -0.0758}], ["ES", 58.3, {"carry": 1.1003, "value": 0.815, "mom": -0.0407}]]
-[07:02:43] AAPL file rows 371 first ['1996-01-31', 44.2, 46.4] last ['2026-11-30', 35.3, 84.4]
-[07:02:43] ✅ 17 models published
-[07:02:43] ✅ 501 current members ranked
-[07:02:43] ✅ every model has its curve and years
-[07:02:43] ✅ S&P 500 benchmark row first
-[07:02:43] ✅ symbol file runs from 1996
-[07:02:43] ✅ justhodl-pick-models first run published
+executing-against: e4b7d5034e2c5343a69167028bd4e47d6e5dee58
+── 1. site serves the new files and the engine's data ──
+[07:14:01] ✅ justhodl.ai serves pick-models.html, jh-chart-quant.js 1.2.0, the engine entry, jh-fred-ui 1.5.2 and data/pick-models.json
+[07:14:01] installing playwright
+── desktop pick-models.html ──
+[07:14:13] desktop page: {"ready": "1", "status": "17 picking models tested since 1996: 3 with a tested edge, 4 that only cut risk, 10 with no edge. Prices to 2026-12-16, tests to the month end of 2026-11-30. Engine justhodl-pick-models 1.0.0.", "tiles": 6, "models": 17, "bench": "bench", "firstModel": "vmq", "tip": true, "groups": ["Tested edge", "Cuts risk", "No edge"], "stockFirst": "SPY", "stockSecond": "EOG", "stocks": 61, "chart": 1, "years": 31, "title": "Value + momentum + quality blend TESTED EDGE book to price, earnings yield, residual momentum, quality minus junk and low accruals, ranked and averaged", "sector": "\u2014S&P 500+8.3%+7.8%\u22120.4%", "country": "\u2014S&P 500\u2014+8.3%\u221251.8%+7.8%", "commodity": "\u2014S&P 500\u221251.8%+8.3%+7.8%", "bond": "\u2014S&P 500\u2014\u2014\u2014+7.8%\u2014", "gem": "\u00a75.1Dual momentum holdsUS stocks (S&P 500)S&P 500 12 months +7.8%, non-US +4.0%, bills +3.8%, bonds \u22120.7%.2025-11 intl 2025-12 intl 2026-01 intl 2026-02 intl 2026-03 intl 2026-04 us 2026-05 us 2026-06 us 2026-07 intl 2026-08 intl 2026-09 us 2026-10 intl", "wide": false, "bad": false}
+[07:14:13] ✅ desktop: page ready, 6 tiles, 17 models with the benchmark row first and edge group first (['Tested edge', 'Cuts risk', 'No edge']), chart and 31 year bars
+[07:14:13] ✅ desktop: stock table starts with the S&P 500 then EOG (61 rows)
+[07:14:13] ✅ desktop: sector, country, commodity and bond tables each start with the S&P 500; dual momentum card shown
+[07:14:15] ✅ desktop: pressing a scorecard row charts that model (Bond carry + value + momentum TESTED EDGE 18 countries' 10-year government bonds)
+[07:14:17] ✅ desktop: change-on-a-year view drawn
+[07:14:18] ✅ desktop: sorting by low beta keeps the S&P 500 first, then VRSN (low beta rank 99)
+[07:14:18] ✅ desktop: show all lists every member (502 rows)
+── desktop chart aapl ──
+[07:14:24] ✅ desktop: chart.html loaded aapl
+[07:14:26] ✅ desktop: Picks icon on the Quant line with its record on hover
+[07:14:28] ✅ desktop: pressing Picks turned the pane on
+[07:14:28] ✅ desktop aapl: Picking models: value + momentum + quality —/100 (rank — of —) · defensive —/100 · blend has a tested edge · prices to ? || Picking models: value + momentum + quality —/100 (rank — of —) · defensive —/100 · blend has a tested edge · prices to ? |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals, ran
+── desktop chart spy ──
+[07:14:32] ✅ desktop: chart.html loaded spy
+[07:14:35] ✅ desktop spy: SPY is not ranked: the picking models rank S&P 500 members (ETFs, countries, commodities and bonds are on /pick-models.html) || SPY is not ranked: the picking models rank S&P 500 members (ETFs, countries, commodities and bonds are on /pick-models.html) |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals,
+── phone-390 pick-models.html ──
+[07:14:38] phone-390 page: {"ready": "1", "status": "17 picking models tested since 1996: 3 with a tested edge, 4 that only cut risk, 10 with no edge. Prices to 2026-12-16, tests to the month end of 2026-11-30. Engine justhodl-pick-models 1.0.0.", "tiles": 6, "models": 17, "bench": "bench", "firstModel": "vmq", "tip": true, "groups": ["Tested edge", "Cuts risk", "No edge"], "stockFirst": "SPY", "stockSecond": "EOG", "stocks": 61, "chart": 1, "years": 31, "title": "Value + momentum + quality blend TESTED EDGE book to price, earnings yield, residual momentum, quality minus junk and low accruals, ranked and averaged", "sector": "\u2014S&P 500+8.3%+7.8%\u22120.4%", "country": "\u2014S&P 500\u2014+8.3%\u221251.8%+7.8%", "commodity": "\u2014S&P 500\u221251.8%+8.3%+7.8%", "bond": "\u2014S&P 500\u2014\u2014\u2014+7.8%\u2014", "gem": "Dual momentum holdsUS stocks (S&P 500)S&P 500 12 months +7.8%, non-US +4.0%, bills +3.8%, bonds \u22120.7%.2025-11 intl 2025-12 intl 2026-01 intl 2026-02 intl 2026-03 intl 2026-04 us 2026-05 us 2026-06 us 2026-07 intl 2026-08 intl 2026-09 us 2026-10 intl", "wide": false, "bad": false}
+[07:14:38] ✅ phone-390: page ready, 6 tiles, 17 models with the benchmark row first and edge group first (['Tested edge', 'Cuts risk', 'No edge']), chart and 31 year bars
+[07:14:38] ✅ phone-390: stock table starts with the S&P 500 then EOG (61 rows)
+[07:14:38] ✅ phone-390: sector, country, commodity and bond tables each start with the S&P 500; dual momentum card shown
+[07:14:38] ✅ phone: page fits the screen width
+[07:14:40] ✅ phone-390: pressing a scorecard row charts that model (Bond carry + value + momentum TESTED EDGE 18 countries' 10-year government bonds)
+[07:14:41] ✅ phone-390: change-on-a-year view drawn
+[07:14:42] ✅ phone-390: sorting by low beta keeps the S&P 500 first, then VRSN (low beta rank 99)
+[07:14:43] ✅ phone-390: show all lists every member (502 rows)
+── phone-390 chart aapl ──
+[07:14:49] ✅ phone-390: chart.html loaded aapl
+[07:14:50] ✅ phone-390: Picks icon on the Quant line with its record on hover
+[07:14:53] ✅ phone-390: pressing Picks turned the pane on
+[07:14:53] ✅ phone-390 aapl: Picks —/100 · def — || Picking models: value + momentum + quality —/100 (rank — of —) · defensive —/100 · blend has a tested edge · prices to ? |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals, ran
+── phone-390 chart spy ──
+[07:14:57] ✅ phone-390: chart.html loaded spy
+[07:15:00] ✅ phone-390 spy: not an S&P 500 member || SPY is not ranked: the picking models rank S&P 500 members (ETFs, countries, commodities and bonds are on /pick-models.html) |  | Picking models: where this stock ranks against the other S&P 500 members each month since 1996 (100 = best), from the justhodl-pick-models engine. | Green, value + momentum + quality (book to price, earnings yield, residual momentum, quality minus junk and low accruals,
+[07:15:01] ✅ picking models live on pick-models.html and chart.html, desktop and phone
 
-→ Report written to aws/ops/reports/latest/ops_11401_pick_models_first_run.md
+→ Report written to aws/ops/reports/latest/ops_11402_pick_models_live.md
+[07:15:02] deployed 2026-12-19T07:11:36.000+0000
+[07:15:02] ✅ 1.0.1 is deployed
+[07:15:22] ✅ schedule cron(25 1 * * ? *) ENABLED -> justhodl-pick-models
+[07:16:53] ✅ the engine ran
+[07:16:53] state: {"engine": "justhodl-pick-models", "version": "1.0.1", "at": "2026-12-19T07:15:52+00:00", "as_of": "2026-12-16", "month_end": "2026-11-30", "counts": {"edge": 3, "risk": 4, "none": 10}, "stocks": 501, "sym_written": 499, "bytes": {"doc": 14794, "record": 60297, "stocks": 48329}, "elapsed_seconds": 77.4}
+[07:16:53] AAPL: as of 2026-12-16, now {'vmq': 44.5, 'def': 88.6, 'rank': 279, 'of': 501, 'traps': []}, rows 371, last ['2026-11-30', 35.3, 84.4]
+[07:16:53] ✅ 1.0.1 wrote 499 symbol files
+[07:16:53] ✅ AAPL file carries today's ranks
+[07:16:53] ✅ justhodl-pick-models 1.0.1 ran; schedule enabled
+
+→ Report written to aws/ops/reports/latest/ops_11403_pick_models_rerun.md

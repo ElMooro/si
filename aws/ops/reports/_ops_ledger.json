@@ -1646,6 +1646,20 @@
    "sha256": "55c59451ad67a12c1744590eed60b9768b1c1d65b7860692cc58a0ff3cfb4d6c",
    "status": "success"
   },
+  "aws/ops/pending/ops_11402_pick_models_live.py": {
+   "commit": "e4b7d5034e2c5343a69167028bd4e47d6e5dee58",
+   "recorded_at": "2026-12-19T07:15:01Z",
+   "run_id": "50457691560",
+   "sha256": "a5b76b46b9128f20321c9fc152c858d5b6a5d49879edf971917dc37482604651",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_11403_pick_models_rerun.py": {
+   "commit": "e4b7d5034e2c5343a69167028bd4e47d6e5dee58",
+   "recorded_at": "2026-12-19T07:16:53Z",
+   "run_id": "50457691560",
+   "sha256": "2530df0a61913623d94134947d13742b6118df86e345f2d9283d4d1d8dab81f9",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
