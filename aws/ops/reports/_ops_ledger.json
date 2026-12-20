@@ -1800,6 +1800,13 @@
    "sha256": "03a1595199dc1ab8461be5882c4934f48e5e9b8f0e274f966361f60bec6822c6",
    "status": "success"
   },
+  "aws/ops/pending/ops_13201_regime_verdict_first_run.py": {
+   "commit": "fcd437ed0f93e213a8e077dc7d7c5667b034c0de",
+   "recorded_at": "2026-12-20T10:13:08Z",
+   "run_id": "50611114214",
+   "sha256": "88bd26263231852e6cd6cfe6d584eb5180af21940253a91fa7822961b2d4cee3",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
