@@ -94,7 +94,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.8"
+VERSION = "free-lanes.v2.8.1"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -475,6 +475,7 @@ def _alias_entry(tv_id):
             re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]*){1,12}$", str(e.get("key") or "")):
         return e
     if k == "bissdmx" and re.match(r"^WS_[A-Z0-9_]{2,30}$", str(e.get("flow") or "")) and \
+            re.match(r"^\d{1,2}\.\d{1,2}$", str(e.get("ver") or "1.0")) and \
             re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]+){1,10}$", str(e.get("key") or "")):
         return e
     if k == "dbnomics" and re.match(r"^[A-Za-z0-9_\-]{1,40}$", str(e.get("provider") or "")) and \
@@ -1132,8 +1133,9 @@ def _kind2_points(e):
         import csv
         url = ("https://sdmx.oecd.org/public/rest/data/%s/%s?startPeriod=1990&dimensionAtObservation=AllDimensions"
                % (e["flow"], e["key"])) if k == "oecdsdmx" else \
-              ("https://stats.bis.org/api/v1/data/%s/%s/all?startPeriod=1990&detail=dataonly" % (e["flow"], e["key"]))
-        st, raw = _http_h(url, {"Accept": "application/vnd.sdmx.data+csv; charset=utf-8" if k == "oecdsdmx" else "text/csv"}, 60)
+              ("https://stats.bis.org/api/v2/data/dataflow/BIS/%s/%s/%s?startPeriod=1990&format=csv"
+               % (e["flow"], e.get("ver") or "1.0", e["key"]))          # v1 answers XML whatever is asked (ops 10372)
+        st, raw = _http_h(url, {"Accept": "application/vnd.sdmx.data+csv; charset=utf-8"} if k == "oecdsdmx" else {}, 60)
         for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
             d = _period(row.get("TIME_PERIOD") or "")
             try:

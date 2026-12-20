@@ -37,7 +37,7 @@ class Sdmx(unittest.TestCase):
     def test_bis_csv(self):
         with patch.object(free_lanes, "_http_h", return_value=(200, BIS_CSV.encode())) as h:
             out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:USCBBS")
-        self.assertIn("stats.bis.org/api/v1/data/WS_CBTA/M.US.B.USD/all", h.call_args[0][0])
+        self.assertIn("stats.bis.org/api/v2/data/dataflow/BIS/WS_CBTA/1.0/M.US.B.USD?", h.call_args[0][0])
         self.assertAlmostEqual(out["ohlc"][-1][4], 4.10)
 
     def test_gold_ounces_to_tonnes(self):
