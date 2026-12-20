@@ -29,6 +29,9 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
+            econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
+            economic calendar, banked by JustHodl since 2014, for rows whose figures equal TradingView's.
             v2.7 (ops 10361): a Yahoo entry marked "accum" (Yahoo answers only today's value for many index codes,
             e.g. FTSE Russell's under CODE.FGI) keeps each day's value in its bank and serves from the first day, so the
             row shows today's figure and its line grows a day at a time.
@@ -99,7 +102,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.11"
+VERSION = "free-lanes.v2.12"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -124,6 +127,10 @@ IB_ROOT = ROOT + "index-breadth/"
 _IB_ID = re.compile(r"^(INDEX:[A-Z0-9]{2}(FD|TW|FI|OH|OF|TH)|USI:[A-Z]{2,8}(\.[A-Z]{2})?)$")
 # v2.11: other four-letter INDEX: codes the breadth engines write (MYHP, NYDZ, MAHC ...) are read only when a summary lists them
 _IB_ID4 = re.compile(r"^(INDEX:[A-Z0-9]{3,4}|BITFINEX:[A-Z]{6,10}(LONGS|SHORTS))$")   # market-stats bank: Bitfinex positions
+# v2.12: watchlist ECONOMICS rows from the banked FMP economic calendar (justhodl-surprise-index 1.1.0 writes them)
+EC_ROOT = ROOT + "econ-calendar/"
+EC_SUMMARY = ROOT + "econ-calendar.json"
+_EC_ID = re.compile(r"^ECONOMICS:[A-Z0-9]{3,20}$")
 IB_SUMMARIES = ("index-breadth.json", "exchange-breadth.json", "market-stats.json")   # 2.11: + justhodl-market-stats-bank
 # TradingView's lagged copies of INDEX:MMTH: id -> (sessions back, label)
 MM_LAGS = {"INDEX:MNTH": (1, "previous session"), "INDEX:MOTH": (5, "one week earlier"), "INDEX:MPTH": (21, "one month earlier")}
@@ -688,10 +695,29 @@ OFFICIAL_YIELDS = {
 
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or t in COIN_SHARE or (t in IB_ALIAS and all(_ib_known(x) for x in IB_ALIAS[t] if x not in ("-", "trin"))) or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
+    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or t in COIN_SHARE or (t in IB_ALIAS and all(_ib_known(x) for x in IB_ALIAS[t] if x not in ("-", "trin"))) or bool(_ib_key(t) and _ib_known(t)) or _ec_known(t) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
 
 
 _IBS = {"t": 0.0, "ids": None}
+_ECS = {"t": 0.0, "ids": None}
+
+
+def _ec_known(tv_id):
+    """ECONOMICS ids justhodl-surprise-index wrote from its calendar bank (summary reread every 10 minutes)."""
+    t = (tv_id or "").upper()
+    if not _EC_ID.match(t):
+        return False
+    if _ECS["ids"] is None or time.time() - _ECS["t"] > 600:
+        ids = None
+        try:
+            import boto3
+            o = boto3.client("s3").get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key=EC_SUMMARY)
+            ids = {str(k).upper() for k in (json.loads(o["Body"].read()).get("ids") or {})}
+        except Exception:  # noqa: BLE001
+            pass
+        _ECS["ids"] = ids if ids is not None else (_ECS["ids"] or set())
+        _ECS["t"] = time.time()
+    return t in _ECS["ids"]
 
 
 def _ib_known(tv_id):
@@ -791,6 +817,20 @@ def index_breadth(s3, bucket, tv_id):
                doc.get("reason") or "JustHodl count from today's members; tracks the vendor's figure but is not it")
     out["name"] = doc.get("name") or tv_id
     out["members"] = doc.get("members")
+    return out
+
+
+def econ_calendar(s3, bucket, tv_id):
+    t = (tv_id or "").upper()
+    if not _EC_ID.match(t):
+        return None
+    doc, _ = _get(s3, bucket, EC_ROOT + t.replace(":", "__") + ".json")
+    obs = [o for o in (doc or {}).get("obs") or [] if isinstance(o, list) and len(o) >= 2 and o[1] is not None]
+    if len(obs) < 4:
+        return None
+    out = _doc([[o[0], o[1], o[1], o[1], o[1], 0] for o in obs], doc.get("source") or "FMP economic calendar (banked by JustHodl)",
+               "FMP", "econ-calendar:" + str(doc.get("event") or t), doc.get("why") or "same release in FMP's economic calendar")
+    out["name"] = doc.get("name") or t
     return out
 
 
@@ -1555,6 +1595,10 @@ def bars(s3, bucket, tv_id):
         return mm_lag(s3, bucket, t)
     if t in IB_ALIAS:
         return ib_alias(s3, bucket, t)
+    if _ec_known(t):
+        ec = econ_calendar(s3, bucket, t)
+        if ec:
+            return ec
     if _ib_key(t) and ((t.startswith("INDEX:") and _IB_ID.match(t)) or _ib_known(t)):
         ib = index_breadth(s3, bucket, t)
         if ib:

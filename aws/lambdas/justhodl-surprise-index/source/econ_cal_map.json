@@ -1,0 +1,980 @@
+{
+ "_note": "Watchlist ECONOMICS rows served from the banked FMP economic calendar (ops 10397 match, reviewed Dec 20 2026). Key = TradingView id; cc + event = the bank's country and event name with the month tag removed; scale multiplies the bank's figure into TradingView's units.",
+ "rows": {
+  "ECONOMICS:AEINTR": {
+   "cc": "AE",
+   "event": "Interest Rate Decision",
+   "name": "United Arab Emirates Interest Rate",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:AMRSYY": {
+   "cc": "AM",
+   "event": "Retail Sales YoY",
+   "name": "Armenia Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:ARIPYY": {
+   "cc": "AR",
+   "event": "Industrial Production YoY",
+   "name": "Argentina Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:ATMPMI": {
+   "cc": "AT",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:AUCOMPPMI": {
+   "cc": "AU",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:AUMPMI": {
+   "cc": "AU",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:AZMGDPYY": {
+   "cc": "AZ",
+   "event": "Gross Domestic Product YoY",
+   "name": "Azerbaijan Monthly GDP YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:BGBCOI": {
+   "cc": "BG",
+   "event": "Business Confidence",
+   "name": "Bulgaria Business Confidence Index",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:BHINTR": {
+   "cc": "BH",
+   "event": "Interest Rate Decision",
+   "name": "Bahrain Interest Rate",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:BRCOMPPMI": {
+   "cc": "BR",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:BRMPMI": {
+   "cc": "BR",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:BRSPMI": {
+   "cc": "BR",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:BWINTR": {
+   "cc": "BW",
+   "event": "Interest Rate Decision",
+   "name": "Botswana Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:BYIPYY": {
+   "cc": "BY",
+   "event": "Industrial Production YoY",
+   "name": "Belarus Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:BYMGDPYY": {
+   "cc": "BY",
+   "event": "Gross Domestic Product YoY",
+   "name": "Belarus Monthly GDP YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:CACU": {
+   "cc": "CA",
+   "event": "Capacity Utilization",
+   "name": "Canada Capacity Utilization",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:CAMPMI": {
+   "cc": "CA",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:CHESI": {
+   "cc": "CH",
+   "event": "Economic Sentiment Index",
+   "name": "Switzerland ZEW Economic Sentiment Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:CNFAI": {
+   "cc": "CN",
+   "event": "Fixed Asset Investment (YTD) YoY",
+   "name": "China Fixed Asset Investment YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:CNIPYY": {
+   "cc": "CN",
+   "event": "Industrial Production YoY",
+   "name": "China Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:CNLG": {
+   "cc": "CN",
+   "event": "Outstanding Loan Growth YoY",
+   "name": "China Loan Growth YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:CNMPMI": {
+   "cc": "CN",
+   "event": "NBS Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:CNNMPMI": {
+   "cc": "CN",
+   "event": "NBS Non Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:CNPPIYY": {
+   "cc": "CN",
+   "event": "Producer Price Index YoY",
+   "name": "China Producer Prices Index YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:CNRSYY": {
+   "cc": "CN",
+   "event": "Retail Sales YoY",
+   "name": "China Retail Sales YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:COMPMI": {
+   "cc": "CO",
+   "event": "Davivienda Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:CYRSYY": {
+   "cc": "CY",
+   "event": "Retail Sales YoY",
+   "name": "Cyprus Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:CZMPMI": {
+   "cc": "CZ",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:DECOMPPMI": {
+   "cc": "DE",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:DEESI": {
+   "cc": "DE",
+   "event": "ZEW Economic Sentiment Index",
+   "name": "Germany ZEW Economic Sentiment Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:DEIFOE": {
+   "cc": "DE",
+   "event": "Ifo Expectations",
+   "name": "Germany Ifo Business Developments Expectations",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:DEMPMI": {
+   "cc": "DE",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:DERSMM": {
+   "cc": "DE",
+   "event": "Retail Sales MoM",
+   "name": "Germany Retail Sales MoM",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:DESPMI": {
+   "cc": "DE",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:DEZCC": {
+   "cc": "DE",
+   "event": "ZEW Current Conditions",
+   "name": "Germany ZEW Current Conditions",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EGCIR": {
+   "cc": "EG",
+   "event": "Core Inflation Rate YoY",
+   "name": "Egypt Core Inflation Rate YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:ESCOMPPMI": {
+   "cc": "ES",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ESMPMI": {
+   "cc": "ES",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ESSPMI": {
+   "cc": "ES",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:EUCIR": {
+   "cc": "EU",
+   "event": "Core Inflation Rate YoY",
+   "name": "Euro Area Core Inflation Rate YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUCOMPPMI": {
+   "cc": "EU",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:EUEOI": {
+   "cc": "EU",
+   "event": "Economic Sentiment",
+   "name": "Euro Area Economic Optimism Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUESI": {
+   "cc": "EU",
+   "event": "ZEW Economic Sentiment Index",
+   "name": "Euro Area ZEW Economic Sentiment Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUIRMM": {
+   "cc": "EU",
+   "event": "Inflation Rate MoM",
+   "name": "Euro Area Inflation Rate MoM",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUIRYY": {
+   "cc": "EU",
+   "event": "Inflation Rate YoY",
+   "name": "Euro Area Inflation Rate YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUIS": {
+   "cc": "EU",
+   "event": "Industrial Sentiment",
+   "name": "Euro Area Industrial Sentiment",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUMPMI": {
+   "cc": "EU",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:EUPPIYY": {
+   "cc": "EU",
+   "event": "Producer Price Index YoY",
+   "name": "Euro Area Producer Prices Index YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:EUSPMI": {
+   "cc": "EU",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:EUSS": {
+   "cc": "EU",
+   "event": "Services Sentiment",
+   "name": "Euro Area Services Sentiment",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:FIEPYY": {
+   "cc": "FI",
+   "event": "Export Prices YoY",
+   "name": "Finland Export Prices YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:FIIPRIYY": {
+   "cc": "FI",
+   "event": "Import Prices YoY",
+   "name": "Finland Import Prices YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:FIMGDPYY": {
+   "cc": "FI",
+   "event": "Gross Domestic Product YoY",
+   "name": "Finland Monthly GDP YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:FRCOMPPMI": {
+   "cc": "FR",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:FRMPMI": {
+   "cc": "FR",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:FRSPMI": {
+   "cc": "FR",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:GBCOMPPMI": {
+   "cc": "UK",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:GBMGDPYY": {
+   "cc": "UK",
+   "event": "Gross Domestic Product YoY",
+   "name": "United Kingdom Monthly GDP YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:GBMPMI": {
+   "cc": "UK",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:GBSPMI": {
+   "cc": "UK",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:GEIPYY": {
+   "cc": "GE",
+   "event": "Industrial Production YoY",
+   "name": "Georgia Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:GEMGDPYY": {
+   "cc": "GE",
+   "event": "Gross Domestic Product YoY",
+   "name": "Georgia Monthly GDP YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:GERSYY": {
+   "cc": "GE",
+   "event": "Retail Sales YoY",
+   "name": "Georgia Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:GRMPMI": {
+   "cc": "GR",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:HKBCOI": {
+   "cc": "HK",
+   "event": "Business Confidence",
+   "name": "Hong Kong Business Confidence Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:HKEXPYY": {
+   "cc": "HK",
+   "event": "Exports YoY",
+   "name": "Hong Kong Exports YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:HKIPYY": {
+   "cc": "HK",
+   "event": "Industrial Production YoY",
+   "name": "Hong Kong Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:HKMPMI": {
+   "cc": "HK",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:IDLG": {
+   "cc": "ID",
+   "event": "Loan Growth YoY",
+   "name": "Indonesia Loan Growth YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:IDMPMI": {
+   "cc": "ID",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:IEMPMI": {
+   "cc": "IE",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:IESPMI": {
+   "cc": "IE",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ILBCOI": {
+   "cc": "IL",
+   "event": "Business Confidence",
+   "name": "Israel Business Confidence Index",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:INCOMPPMI": {
+   "cc": "IN",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:INMPMI": {
+   "cc": "IN",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ITCOMPPMI": {
+   "cc": "IT",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ITMPMI": {
+   "cc": "IT",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ITSPMI": {
+   "cc": "IT",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:JPCCPI": {
+   "cc": "JP",
+   "event": "Core Inflation Rate YoY",
+   "name": "Japan Core CPI YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:JPCIND": {
+   "cc": "JP",
+   "event": "Coincident Index",
+   "name": "Japan Coincident Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:JPJAR": {
+   "cc": "JP",
+   "event": "Jobs/applications ratio",
+   "name": "Japan Jobs To Applications Ratio",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:JPRTI": {
+   "cc": "JP",
+   "event": "Reuters Tankan Index",
+   "name": "Japan Reuters Tankan Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:JPTLAICAP": {
+   "cc": "JP",
+   "event": "Tankan Large All Industry Capex",
+   "name": "Japan Tankan Large All Industry Capex",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:JPTLMO": {
+   "cc": "JP",
+   "event": "Tankan Large Manufacturing Outlook",
+   "name": "Japan Tankan Large Manufacturing Outlook",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:KGMGDPYY": {
+   "cc": "KG",
+   "event": "Gross Domestic Product YoY",
+   "name": "Kyrgyzstan Monthly GDP YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:KRMPMI": {
+   "cc": "KR",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:LKINTR": {
+   "cc": "LK",
+   "event": "Interest Rate Decision",
+   "name": "Sri Lanka Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:LKMPMI": {
+   "cc": "LK",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "TradingView shows no figure; equals the Trading Economics feed value"
+  },
+  "ECONOMICS:LKSPMI": {
+   "cc": "LK",
+   "event": "S&P Global Services PMI",
+   "why": "TradingView shows no figure; within 3% of the Trading Economics feed value"
+  },
+  "ECONOMICS:LSINTR": {
+   "cc": "LS",
+   "event": "Interest Rate Decision",
+   "name": "Lesotho Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:MKRSYY": {
+   "cc": "MK",
+   "event": "Retail Sales YoY",
+   "name": "Macedonia Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:MOINTR": {
+   "cc": "MO",
+   "event": "Interest Rate Decision",
+   "name": "Macau Interest Rate",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:MORSYY": {
+   "cc": "MO",
+   "event": "Retail Sales YoY",
+   "name": "Macau Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:MUIPYY": {
+   "cc": "MU",
+   "event": "Industrial Production YoY",
+   "name": "Mauritius Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:MXIPYY": {
+   "cc": "MX",
+   "event": "Industrial Production YoY",
+   "name": "Mexico Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:MXMPMI": {
+   "cc": "MX",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:MYIPYY": {
+   "cc": "MY",
+   "event": "Industrial Production YoY",
+   "name": "Malaysia Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:MYMPMI": {
+   "cc": "MY",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:MYRSYY": {
+   "cc": "MY",
+   "event": "Retail Sales YoY",
+   "name": "Malaysia Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:NLMPMI": {
+   "cc": "NL",
+   "event": "NEVI Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:NOCCI": {
+   "cc": "NO",
+   "event": "Consumer Confidence",
+   "name": "Norway Consumer Confidence Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:NOLG": {
+   "cc": "NO",
+   "event": "Loan Growth YoY",
+   "name": "Norway Loan Growth YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:OMINTR": {
+   "cc": "OM",
+   "event": "Interest Rate Decision",
+   "name": "Oman Interest Rate",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:PEMGDPYY": {
+   "cc": "PE",
+   "event": "Gross Domestic Product YoY",
+   "name": "Peru Monthly GDP YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:PHBCOI": {
+   "cc": "PH",
+   "event": "Business Confidence",
+   "name": "Philippines Business Confidence Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:PHIPYY": {
+   "cc": "PH",
+   "event": "Industrial Production YoY",
+   "name": "Philippines Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:PHMPMI": {
+   "cc": "PH",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:PKINTR": {
+   "cc": "PK",
+   "event": "Interest Rate Decision",
+   "name": "Pakistan Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:PLMPMI": {
+   "cc": "PL",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:RORSYY": {
+   "cc": "RO",
+   "event": "Retail Sales YoY",
+   "name": "Romania Retail Sales YoY",
+   "scale": 0.001,
+   "why": "latest release equals TradingView's figure; units x0.001"
+  },
+  "ECONOMICS:RUCOMPPMI": {
+   "cc": "RU",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:RUMGDPYY": {
+   "cc": "RU",
+   "event": "Gross Domestic Product YoY",
+   "name": "Russia Monthly GDP YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:RUMPMI": {
+   "cc": "RU",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:RUSPMI": {
+   "cc": "RU",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:RWINTR": {
+   "cc": "RW",
+   "event": "Interest Rate Decision",
+   "name": "Rwanda Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:SESPMI": {
+   "cc": "SE",
+   "event": "S&P Global Services PMI",
+   "why": "TradingView shows no figure; within 3% of the Trading Economics feed value"
+  },
+  "ECONOMICS:SGBCOI": {
+   "cc": "SG",
+   "event": "Business Confidence",
+   "name": "Singapore Business Confidence Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:SGCOMPPMI": {
+   "cc": "SG",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:SGIPMM": {
+   "cc": "SG",
+   "event": "Industrial Production MoM",
+   "name": "Singapore Industrial Production MoM",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:SGIPYY": {
+   "cc": "SG",
+   "event": "Industrial Production YoY",
+   "name": "Singapore Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:SGMPMI": {
+   "cc": "SG",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "TradingView shows no figure; equals the Trading Economics feed value"
+  },
+  "ECONOMICS:THBCOI": {
+   "cc": "TH",
+   "event": "Business Confidence",
+   "name": "Thailand Business Confidence Index",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:THIPYY": {
+   "cc": "TH",
+   "event": "Industrial Production YoY",
+   "name": "Thailand Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:THMPMI": {
+   "cc": "TH",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:TWBOT": {
+   "cc": "TW",
+   "event": "Balance of Trade",
+   "name": "Taiwan Balance Of Trade",
+   "scale": 1000000000.0,
+   "why": "latest release equals TradingView's figure; units x1e+09"
+  },
+  "ECONOMICS:TWCCI": {
+   "cc": "TW",
+   "event": "Consumer Confidence",
+   "name": "Taiwan Consumer Confidence Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:TWEXPYY": {
+   "cc": "TW",
+   "event": "Exports YoY",
+   "name": "Taiwan Exports YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:TWFER": {
+   "cc": "TW",
+   "event": "Foreign Exchange Reserves",
+   "name": "Taiwan Foreign Exchange Reserves",
+   "scale": 1000000000.0,
+   "why": "latest release equals TradingView's figure; units x1e+09"
+  },
+  "ECONOMICS:TWINTR": {
+   "cc": "TW",
+   "event": "Interest Rate",
+   "name": "Taiwan Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:TWIPYY": {
+   "cc": "TW",
+   "event": "Industrial Production YoY",
+   "name": "Taiwan Industrial Production YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:TWIRYY": {
+   "cc": "TW",
+   "event": "Inflation Rate YoY",
+   "name": "Taiwan Inflation Rate YoY",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:TWMPMI": {
+   "cc": "TW",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:TWRSYY": {
+   "cc": "TW",
+   "event": "Retail Sales YoY",
+   "name": "Taiwan Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:TWUR": {
+   "cc": "TW",
+   "event": "Unemployment Rate",
+   "name": "Taiwan Unemployment Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:UAINTR": {
+   "cc": "UA",
+   "event": "Interest Rate Decision",
+   "name": "Ukraine Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:UGINTR": {
+   "cc": "UG",
+   "event": "Interest Rate Decision",
+   "name": "Uganda Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USBOI": {
+   "cc": "US",
+   "event": "NFIB Business Optimism Index",
+   "name": "United States NFIB Business Optimism Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USCF": {
+   "cc": "US",
+   "event": "Overall Net Capital Flows",
+   "name": "United States Capital Flows",
+   "scale": 1000000000.0,
+   "why": "latest release equals TradingView's figure; units x1e+09"
+  },
+  "ECONOMICS:USCOI": {
+   "cc": "US",
+   "event": "Crude Oil Imports",
+   "name": "United States Crude Oil Imports",
+   "scale": 1000000.0,
+   "why": "latest release equals TradingView's figure; units x1e+06"
+  },
+  "ECONOMICS:USCOMPPMI": {
+   "cc": "US",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:USDFSI": {
+   "cc": "US",
+   "event": "Dallas Fed Services Index",
+   "name": "United States Dallas Fed Services Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USDFSRI": {
+   "cc": "US",
+   "event": "Dallas Fed Services Revenues Index",
+   "name": "United States Dallas Fed Services Revenues Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USEOI": {
+   "cc": "US",
+   "event": "Economic Optimism Index",
+   "name": "United States Economic Optimism Index",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:USFBI": {
+   "cc": "US",
+   "event": "Foreign Bond Investment",
+   "name": "United States Foreign Bond Investment",
+   "scale": 1000000000.0,
+   "why": "latest release equals TradingView's figure; units x1e+09"
+  },
+  "ECONOMICS:USHMI": {
+   "cc": "US",
+   "event": "NAHB Housing Market Index",
+   "name": "United States NAHB Housing Market Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USKFCOMPI": {
+   "cc": "US",
+   "event": "Kansas Fed Composite Index",
+   "name": "United States Kansas Fed Composite Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USKFMI": {
+   "cc": "US",
+   "event": "Kansas Fed Manufacturing Index",
+   "name": "United States Kansas Fed Manufacturing Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USMCE": {
+   "cc": "US",
+   "event": "Michigan Consumer Expectations",
+   "name": "United States Michigan Consumer Expectations",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USMCEC": {
+   "cc": "US",
+   "event": "Michigan Current Conditions",
+   "name": "United States Michigan Current Economic Conditions",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USMEMP": {
+   "cc": "US",
+   "event": "ISM Manufacturing Employment",
+   "name": "United States ISM Manufacturing Employment",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USMNO": {
+   "cc": "US",
+   "event": "ISM Manufacturing New Orders",
+   "name": "United States ISM Manufacturing New Orders",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USMPMI": {
+   "cc": "US",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:USMPR": {
+   "cc": "US",
+   "event": "ISM Manufacturing Prices",
+   "name": "United States ISM Manufacturing Prices",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USNMBA": {
+   "cc": "US",
+   "event": "ISM Services Business Activity",
+   "name": "United States ISM Non-Manufacturing Business Activity",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USNMEMP": {
+   "cc": "US",
+   "event": "ISM Services Employment",
+   "name": "United States ISM Non-Manufacturing Employment",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USNMNO": {
+   "cc": "US",
+   "event": "ISM Services New Orders",
+   "name": "United States ISM Non-Manufacturing New Orders",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USNMPR": {
+   "cc": "US",
+   "event": "ISM Services Prices",
+   "name": "United States ISM Non-Manufacturing Prices",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USPHSIMM": {
+   "cc": "US",
+   "event": "Pending Home Sales MoM",
+   "name": "United States Pending Home Sales Index MoM",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USPHSIYY": {
+   "cc": "US",
+   "event": "Pending Home Sales YoY",
+   "name": "United States Pending Home Sales Index YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:USRFMI": {
+   "cc": "US",
+   "event": "Richmond Fed Manufacturing Index",
+   "name": "United States Richmond Fed Manufacturing Index",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:USRFMSI": {
+   "cc": "US",
+   "event": "Richmond Fed Manufacturing Shipments Index",
+   "name": "United States Richmond Fed Manufacturing Shipments Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USRFSI": {
+   "cc": "US",
+   "event": "Richmond Fed Services Index",
+   "name": "United States Richmond Fed Services Index",
+   "why": "latest release equals TradingView's figure"
+  },
+  "ECONOMICS:USSPMI": {
+   "cc": "US",
+   "event": "S&P Global Services PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:UYIPYY": {
+   "cc": "UY",
+   "event": "Industrial Production YoY",
+   "name": "Uruguay Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:VNIPYY": {
+   "cc": "VN",
+   "event": "Industrial Production YoY",
+   "name": "Vietnam Industrial Production YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:VNMPMI": {
+   "cc": "VN",
+   "event": "S&P Global Manufacturing PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:VNRSYY": {
+   "cc": "VN",
+   "event": "Retail Sales YoY",
+   "name": "Vietnam Retail Sales YoY",
+   "why": "TradingView's figure equals an earlier release; the bank has the newer one"
+  },
+  "ECONOMICS:ZACOMPPMI": {
+   "cc": "ZA",
+   "event": "S&P Global Composite PMI",
+   "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
+  },
+  "ECONOMICS:ZAMPMI": {
+   "cc": "ZA",
+   "event": "ABSA Manufacturing PMI",
+   "why": "TradingView shows no figure; equals the Trading Economics feed value"
+  },
+  "ECONOMICS:ZATVS": {
+   "cc": "ZA",
+   "event": "Total Vehicle Sales",
+   "name": "South Africa Total Vehicle Sales",
+   "scale": 1000.0,
+   "why": "latest release equals TradingView's figure; units x1000"
+  },
+  "ECONOMICS:ZMINTR": {
+   "cc": "ZM",
+   "event": "Interest Rate Decision",
+   "name": "Zambia Interest Rate",
+   "why": "latest release equals TradingView's figure"
+  }
+ }
+}

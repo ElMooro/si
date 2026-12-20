@@ -113,3 +113,28 @@ def test_build_document():
     assert any(f["family"] == "Labor" for f in doc["families_us"])
     import json
     json.dumps(doc, allow_nan=False)
+
+
+def test_econ_cal_files_from_bank_rows():
+    import econ_cal as EC
+    rows = [{"date": "2026-0%d-15 02:00:00" % m, "country": "TW", "event": "Balance of Trade (%s)" % mon, "actual": 10.0 + m}
+            for m, mon in ((1, "Dec"), (2, "Jan"), (3, "Feb"), (4, "Mar"), (5, "Apr"))]
+    rows.append({"date": "2026-05-20", "country": "TW", "event": "Exports YoY (Apr)", "actual": 3.0})
+    rows.append({"date": "2026-05-21", "country": "TW", "event": "Balance of Trade (Apr)", "actual": None})
+    m = {"ECONOMICS:TWBOT": {"cc": "TW", "event": "Balance of Trade", "scale": 1e9, "why": "test"},
+         "ECONOMICS:TWX": {"cc": "TW", "event": "Exports YoY", "why": "too short"}}
+    files, summary = EC.build_files(rows, m, names={"TW": "Taiwan"}, as_of="2026-05-31")
+    assert [k for k, _ in files] == ["data/warm/free-lanes/econ-calendar/ECONOMICS__TWBOT.json"]
+    doc = files[0][1]
+    assert doc["obs"][0] == ["2026-01-15", 11e9] and doc["obs"][-1] == ["2026-05-15", 15e9]
+    assert doc["name"] == "Taiwan Balance of Trade"
+    assert summary["written"] == 1 and summary["ids"]["ECONOMICS:TWBOT"]["n"] == 5
+
+
+def test_econ_cal_map_loads_and_keys_are_economics_ids():
+    import econ_cal as EC
+    m = EC.load_map()
+    assert len(m) >= 150
+    assert all(k.startswith("ECONOMICS:") and v["cc"] and v["event"] for k, v in m.items())
+    assert EC.event_key("Retail Sales YoY (Oct)") == "Retail Sales YoY"
+    assert EC.event_key("Fixed Asset Investment (YTD) YoY (Nov)") == "Fixed Asset Investment (YTD) YoY"

@@ -10,6 +10,7 @@ figures from 2014 on; free consensus history does not go back further, so the li
 calendar is banked privately (surprise-bank/<YYYY-MM>.json.gz): the first runs fill the bank month by month, later
 runs refresh the last two months. S&P 500 weekly closes and the 10-year Treasury yield come through the JustHodl data
 proxy for the test. Writes data/surprise-index.json (public) and data/surprise-index/_state.json. No signal is logged.
+v1.1.0: also writes the watchlist economic rows named in econ_cal_map.json (econ_cal.py) to data/warm/free-lanes/econ-calendar/.
 """
 from __future__ import annotations
 
@@ -23,9 +24,10 @@ import urllib.parse
 import urllib.request
 
 import si_core as S
+import econ_cal as EC
 
 ENGINE = "justhodl-surprise-index"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/surprise-index.json"
 STATE = "data/surprise-index/_state.json"
@@ -315,6 +317,10 @@ def run(s3, today=None, dry=False, budget_s=420, log=print, fill=True):
     doc["took_seconds"] = round(time.time() - t0, 1)
     if dry:
         return doc
+    try:  # v1.1.0: watchlist ECONOMICS rows from the same bank (econ_cal_map.json)
+        doc["watchlist_rows"] = EC.write(s3, BUCKET, rows, names=S.COUNTRY_NAMES, as_of=today.isoformat(), log=log).get("written")
+    except Exception as e:  # noqa: BLE001
+        log("[econ-cal] failed: %s" % str(e)[:120])
     body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     s3.put_object(Bucket=BUCKET, Key=DOCUMENT, Body=body, ContentType="application/json", CacheControl="public, max-age=300")
     state = {"at": datetime.now(timezone.utc).isoformat(), "bytes": len(body), "bank": bank, "as_of": doc["head"]["as_of"],
