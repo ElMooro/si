@@ -79,7 +79,8 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             v2.8 (ops 10370, Khalid Dec 20 "The economic figures fred and ecb should have"): kinds "oecdsdmx" (one
             series of any OECD SDMX flow: business surveys, production, retail, prices, leading indicators) and
             "bissdmx" (one series of any BIS flow: policy rates, central bank total assets), and the troy-ounce
-            factors (3.11034768e-05 ounces -> tonnes, 31.1034768 million ounces -> tonnes) for gold reserves.
+            factors (3.11034768e-05 ounces -> tonnes, 31.1034768 million ounces -> tonnes) for gold reserves;
+            v2.8.3: 8.886707657142857e-07, gold valued at SDR 35 an ounce (IMF International Liquidity) -> tonnes.
 
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
@@ -94,7 +95,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.8.2"
+VERSION = "free-lanes.v2.8.3"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -463,7 +464,7 @@ def _alias_entry(tv_id):
         return e
     if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
         return None
-    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001, 3.11034768e-05, 31.1034768):
+    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001, 3.11034768e-05, 31.1034768, 8.886707657142857e-07):
         return None
     if k == "route" and _ROUTE.match(str(e.get("target") or "")):
         return e
@@ -1345,6 +1346,7 @@ def alias_lane(s3, bucket, tv_id):
              "weo": "IMF World Economic Outlook %s, %s, %s" % ("newest edition" if e.get("flow") == "latest" else (str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
         label += (", troy ounces in tonnes" if e["scale"] in (3.11034768e-05, 31.1034768) else
+                  ", gold at the IMF's SDR 35 an ounce, in tonnes" if e["scale"] == 8.886707657142857e-07 else
                   ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"]))
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
