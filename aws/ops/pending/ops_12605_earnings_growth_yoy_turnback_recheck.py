@@ -1,4 +1,4 @@
-"""ops 12604 - justhodl-earnings-growth 1.1.1 rerun (adds "earnings turn back": a strong negative link, in both periods, between a
+"""ops 12605 - recheck of ops 12604 after the engine deploy queue cleared; justhodl-earnings-growth 1.1.1 rerun (adds "earnings turn back": a strong negative link, in both periods, between a
 change on a year and the next 6 months' change in S&P 500 earnings growth); otherwise as ops 12603: and live proof of the change from a year ago on the S&P 500 earnings growth
 desk (Khalid, 2026-12-20 15:04 UTC: "Add change from a year ago to sp500 earning breadth and growth and all the indicators").
 
@@ -30,7 +30,7 @@ _src = open(_s.origin).read().split("\nwith report(")[0].split("\nif __name__")[
 exec(compile(_src, _s.origin, "exec"), p8040.__dict__)
 safe_eval = p8040.safe_eval
 
-NAME = "ops_12604_earnings_growth_yoy_turnback"
+NAME = "ops_12605_earnings_growth_yoy_turnback_recheck"
 BASE = "https://justhodl.ai"
 BUCKET = "justhodl-dashboard-live"
 FN, DOC, HIST = "justhodl-earnings-growth", "data/earnings-growth.json", "data/earnings-growth/history.json"
@@ -83,7 +83,7 @@ with report(NAME) as r:
     lam = boto3.client("lambda", region_name="us-east-1")
     s3 = boto3.client("s3", region_name="us-east-1")
     ready = False
-    while time.time() - T0 < 30 * 60:
+    while time.time() - T0 < 45 * 60:
         cfg = lam.get_function(FunctionName=FN)["Configuration"]
         at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
         if at > PUSHED and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") in (None, "Successful"):
