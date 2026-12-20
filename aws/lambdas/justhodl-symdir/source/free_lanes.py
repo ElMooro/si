@@ -99,7 +99,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.9"
+VERSION = "free-lanes.v2.9.1"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -271,7 +271,8 @@ def _cmc_topn(s3, bucket, cap=90):
         if not r.get("IsTruncated"):
             break
         tok = r.get("NextContinuationToken")
-    todo = [k for k in sorted(keys) if re.match(r"^\d{4}-\d{2}-\d{2}$", k.rsplit("/", 1)[-1][:-8]) and k.rsplit("/", 1)[-1][:-8] not in have][-cap:]
+    todo = [k for k in sorted(keys) if re.match(r"^\d{4}-\d{2}-\d{2}$", k.rsplit("/", 1)[-1][:-8]) and
+            "r100" not in (have.get(k.rsplit("/", 1)[-1][:-8]) or {})][-cap:]
 
     def one(k):
         doc, _ = _get(s3, bucket, k)
@@ -284,7 +285,8 @@ def _cmc_topn(s3, bucket, cap=90):
         caps.sort(reverse=True)
         if len(caps) < 100:
             return None, None
-        return k.rsplit("/", 1)[-1][:-8], {"t10": sum(caps[:10]), "t50": sum(caps[:50]), "t100": sum(caps[:100])}
+        return k.rsplit("/", 1)[-1][:-8], {"t10": sum(caps[:10]), "t50": sum(caps[:50]), "t100": sum(caps[:100]), "n": len(caps),
+                                           "r50": sum(caps[50:]), "r100": sum(caps[100:])}
     if todo:
         with ThreadPoolExecutor(max_workers=8) as pool:
             for d, v in pool.map(one, todo):
@@ -320,6 +322,9 @@ def _cmc_value(how, r):
         return tot * (1 - (bd + ed) / 100.0) - st if st and bd and ed else None
     if how == "total_es_d":
         return 100.0 * (tot - st) / tot if st else None
+    if how in ("e50", "e50_d", "e100", "e100_d") and (r.get("n") or 0) >= 1000 and r.get("r" + how.split("_")[0][1:]):
+        rest = r["r" + how.split("_")[0][1:]]                   # v2.9.1: the listing's own tail, one snapshot; the market
+        return rest if not how.endswith("_d") else 100.0 * rest / tot   # total less the top 100 swings sign within 0.3%
     if how in ("others", "others_d", "e50", "e50_d", "e100", "e100_d"):
         top = r.get({"others": "t10", "e50": "t50", "e100": "t100"}[how.split("_")[0]])
         if not top or top >= tot:

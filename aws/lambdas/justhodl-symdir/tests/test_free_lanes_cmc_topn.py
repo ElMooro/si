@@ -40,6 +40,12 @@ class TopN(unittest.TestCase):
         finally:
             free_lanes._cmc_days = orig
 
+    def test_long_listing_uses_its_own_tail(self):
+        r = {"total": 1000.0, "t100": 999.5, "n": 2000, "r100": 4.0, "r50": 20.0}
+        self.assertEqual(free_lanes._cmc_value("e100", r), 4.0)
+        self.assertAlmostEqual(free_lanes._cmc_value("e100_d", r), 0.4)
+        self.assertEqual(free_lanes._cmc_value("e50", r), 20.0)
+
     def test_short_listing_ignored(self):
         s3 = ListS3()
         from datetime import datetime, timezone
