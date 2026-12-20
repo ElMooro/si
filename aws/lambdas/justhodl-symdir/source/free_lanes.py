@@ -29,6 +29,9 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.7 (ops 10361): a Yahoo entry marked "accum" (Yahoo answers only today's value for many index codes,
+            e.g. FTSE Russell's under CODE.FGI) keeps each day's value in its bank and serves from the first day, so the
+            row shows today's figure and its line grows a day at a time.
             v2.6 (ops 10334): kind "shiller" reads Robert Shiller's monthly S&P 500 table (Yale ie_data, through the
             public datasets/s-and-p-500 CSV): CAPE, P/E, trailing earnings, earnings yield and earnings growth, for
             the MULTPL:* rows.
@@ -86,7 +89,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.6"
+VERSION = "free-lanes.v2.7"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -906,7 +909,8 @@ def _alias_fetch(e, s3=None, bucket=None):
         for b in bars:
             try:
                 d = datetime.fromtimestamp(int(b["time"]), timezone.utc).strftime("%Y-%m-%d")
-                o, h, lo, c = (float(b[x]) for x in ("open", "high", "low", "close"))
+                c = float(b["close"])
+                o, h, lo = (float(b[x]) if b.get(x) is not None else c for x in ("open", "high", "low"))
             except (KeyError, TypeError, ValueError):
                 continue
             if not (c > 0 or e.get("signed")):
@@ -1256,21 +1260,35 @@ def alias_lane(s3, bucket, tv_id):
     rows = None
     if bank and mod and (datetime.now(timezone.utc) - mod).total_seconds() < FRESH_S:
         rows = bank.get("ohlc")
+    accum = e.get("kind") == "yahoo" and e.get("accum") is True   # v2.7: Yahoo gives only today's value
     if not rows:
         try:
             rows = _alias_fetch(e, s3, bucket)
         except Exception:  # noqa: BLE001
             rows = []
-        if len(rows) >= 8:
+        if accum:                                                 # keep every day's value: the history grows a day a time
+            old = (bank or {}).get("ohlc") or []
+            merged = {str(r[0])[:10]: list(r) for r in old}
+            for r in rows:
+                merged[str(r[0])[:10]] = list(r)
+            rows = [merged[k] for k in sorted(merged)]
+            if rows:
+                try:
+                    _put(s3, bucket, key, {"tv_symbol": tv_id.upper(), "entry": e, "ohlc": rows, "lane": VERSION})
+                except Exception:  # noqa: BLE001
+                    pass
+        elif len(rows) >= 8:
             try:
                 _put(s3, bucket, key, {"tv_symbol": tv_id.upper(), "entry": e, "ohlc": rows, "lane": VERSION})
             except Exception:  # noqa: BLE001
                 pass
         else:
             rows = (bank or {}).get("ohlc") or []                # the source failed: an older bank still answers
-    if len(rows) < 8:
+    if len(rows) < (1 if accum else 8):
         return None
-    label = {"yahoo": "Yahoo daily history (%s) through JustHodl's data proxy" % e.get("symbol"),
+    label = {"yahoo": ("Yahoo's daily value (%s) through JustHodl's data proxy, kept day by day since %s (Yahoo gives no older "
+                       "history)" % (e.get("symbol"), str(rows[0][0])[:10])) if accum else
+             "Yahoo daily history (%s) through JustHodl's data proxy" % e.get("symbol"),
              "fmp": "FMP daily history (%s)" % e.get("symbol"),
              "worldbank": "World Bank %s, %s" % (e.get("ind"), e.get("iso3")),
              "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3")),
