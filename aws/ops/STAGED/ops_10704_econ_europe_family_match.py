@@ -116,7 +116,7 @@ def main():
                     t = ser["title"]
                     if not re.search(must, t, re.I) or (also and not re.search(also, t, re.I)):
                         continue
-                    pts = sorted(p for p in ser["pts"] if p[0])
+                    pts = sorted(p for p in ser["pts"] if p[0] and re.match(r"^\d{4}-\d{2}-\d{2}$", str(p[0])))
                     if len(pts) < 3 or str(pts[-1][0]) < "2025-01":
                         continue
                     for how in hows:
