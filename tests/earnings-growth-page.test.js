@@ -107,3 +107,41 @@ test("the chart panes draw breadth and the dollar from the engine's history, on 
   assert.match(ve.textContent, /^Dollar index \d/);
   assert.match(ve.title, /Next 6 months/);
 });
+
+// Khalid, 2026-12-20 15:04 UTC: "Add change from a year ago to sp500 earning breadth and growth and all the indicators".
+test("1.1.0: a change-from-a-year-ago view on every chart, table and gauge, and its tested record", () => {
+  const html = read("earnings-growth.html");
+  for (const a of ['data-eg-b="yoy"', 'data-eg-e="yoy"', 'data-eg-s="yoy"', 'data-eg-g="yoy"', 'data-eg-d="yoy"', 'data-eg-f="faster"', 'id="s-yoy"', 'id="eg-yoyrec"'])
+    assert.ok(html.includes(a), a);
+  const yp = EG.yoyPct(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"], [10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12]);
+  assert.strictEqual(yp.length, 1); assert.strictEqual(yp[0][0], "m"); assert.ok(Math.abs(yp[0][1] - 20) < 1e-9);
+  const co = EG.companiesHtml(doc, doc.companies.slice(0, 5));
+  assert.ok(/Growth a year ago/.test(co) && /Change in growth on a year/.test(co));
+  const r = doc.companies.find((x) => typeof x.dg === "number");
+  assert.ok(r && Math.abs(r.dg - (r.g - r.g_ago)) < 0.06);
+  const heads = co.match(/<th[ >]/g).length, bench = co.split("<tr class='bench'>")[1].split("</tr>")[0].match(/<td/g).length;
+  assert.strictEqual(bench, heads, "S&P 500 row fills every column");
+  const se = EG.sectorsHtml(doc);
+  assert.ok(/Net change on a year/.test(se) && /Growth change on a year/.test(se));
+  assert.strictEqual(se.split("<tr class='bench'")[1].split("</tr>")[0].match(/<td/g).length, se.match(/<th[ >]/g).length);
+  const yr = EG.yoyRecordHtml(doc);
+  assert.strictEqual((yr.match(/data-yoy=/g) || []).length, doc.yoy_record.items.length);
+  assert.ok(/Net earnings breadth/.test(yr) && /Dollar index/.test(yr) && /2011 on/.test(yr));
+  const gz = EG.gaugesHtml(doc);
+  assert.ok(/Companies falling/.test(gz) && /10-year Treasury yield/.test(gz));
+  assert.ok(/on a year/.test(EG.todayHtml(doc)));
+  assert.strictEqual(EG.filterRows(doc.companies, "faster").every((x) => x.dg > 0), true);
+});
+
+test("1.1.0: the chart's earnings panes switch between level and change on a year", () => {
+  const Q = require("../jh-chart-quant.js");
+  const H = { months: ["2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01"],
+    fields: { net: [10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25], dxy: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 110] } };
+  assert.strictEqual(Q.egVals(H, "net~yoy")[12], 15);
+  assert.ok(Math.abs(Q.egVals(H, "dxy~pct")[12] - 10) < 1e-9);
+  assert.strictEqual(Q.egVals(H, "net~yoy")[0], null);
+  assert.strictEqual(Q.egMode("xeps"), "level");
+  assert.strictEqual(Q.egMode("xdxy"), "yoy");
+  const src = read("jh-chart-quant.js");
+  assert.ok(/Change on a year/.test(src) && /jh_egm_/.test(src));
+});

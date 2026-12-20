@@ -97,16 +97,16 @@ a{color:var(--acc)}
   <section id="s-breadth" data-jh-sec="2"><h2>Growing, flat or falling since 1996 <span class="sub pm-seg"><button data-eg-b="mix" class="on">Share of companies</button><button data-eg-b="net">Net breadth</button><button data-eg-b="yoy">Change on a year</button></span></h2>
     <div id="eg-breadth" class="pm-chart"></div>
     <p class="pm-note">Each month, every company in the S&amp;P 500 that month (rebuilt from the index's additions and removals) with eight reported quarters. Net breadth is growing minus falling. The change-on-a-year view shows turns: breadth rolling over or recovering.</p></section>
-  <section id="s-eps" data-jh-sec="3"><h2>S&amp;P 500 earnings growth and acceleration <span class="sub pm-seg"><button data-eg-e="growth" class="on">Growth on a year</button><button data-eg-e="acc">Acceleration</button><button data-eg-e="level">Earnings per share</button></span></h2>
+  <section id="s-eps" data-jh-sec="3"><h2>S&amp;P 500 earnings growth and acceleration <span class="sub pm-seg"><button data-eg-e="growth" class="on">Growth on a year</button><button data-eg-e="yoy">Change on a year</button><button data-eg-e="acc">Acceleration</button><button data-eg-e="level">Earnings per share</button></span></h2>
     <div id="eg-eps" class="pm-chart"></div>
     <p class="pm-note">Index line: S&amp;P's reported 12-month earnings per share (Shiller's monthly file), shown to the latest month published; swings in 2001-2002, 2008-2009 and 2020 are write-downs in reported earnings. Median company and median revenue growth come from each company's own reports.</p></section>
   <section id="s-sectors" data-jh-sec="4"><h2>Sectors, leaders first <span class="sub">S&amp;P 500 pinned on top; press a sector for its history</span></h2><div id="eg-sectors"></div>
-    <h3 class="pm-sub"><span id="eg-sec-title">S&amp;P 500: net earnings breadth since 1996</span> <span class="pm-seg"><select id="eg-sec" aria-label="Sector"></select></span></h3>
+    <h3 class="pm-sub"><span id="eg-sec-title">S&amp;P 500: net earnings breadth since 1996</span> <span class="pm-seg"><select id="eg-sec" aria-label="Sector"></select><button data-eg-s="level" class="on">Level</button><button data-eg-s="yoy">Change on a year</button></span></h3>
     <div id="eg-sechist" class="pm-chart"></div></section>
   <section id="s-companies" data-jh-sec="5"><h2>Every company, leaders first <span class="sub">S&amp;P 500 pinned on top; press a column to sort, a company for its quarters</span></h2>
-    <div class="pm-filters"><button data-eg-f="all" class="on">All</button><button data-eg-f="growing">Growing</button><button data-eg-f="flat">Flat</button><button data-eg-f="falling">Falling</button><button data-eg-f="up">Turned up this year</button><button data-eg-f="down">Turned down this year</button><button data-eg-f="accel">Growing and speeding up</button></div>
+    <div class="pm-filters"><button data-eg-f="all" class="on">All</button><button data-eg-f="growing">Growing</button><button data-eg-f="flat">Flat</button><button data-eg-f="falling">Falling</button><button data-eg-f="up">Turned up this year</button><button data-eg-f="down">Turned down this year</button><button data-eg-f="accel">Growing and speeding up</button><button data-eg-f="faster">Growth faster than a year ago</button><button data-eg-f="slower">Growth slower than a year ago</button></div>
     <div id="eg-companies"></div><button id="eg-all" class="pm-btn" type="button">Show all</button><div id="eg-detail"></div></section>
-  <section id="s-gauges" data-jh-sec="6"><h2>The gauges funds watch <span class="sub">now, a year ago and the change on a year</span></h2><div id="eg-gauges"></div>
+  <section id="s-gauges" data-jh-sec="6"><h2>The gauges funds watch <span class="sub">now, a year ago and the change on a year</span> <span class="sub pm-seg"><button data-eg-g="level" class="on">Level</button><button data-eg-g="yoy">Change on a year</button></span></h2><div id="eg-gauges"></div>
     <div class="pm-grid2">
       <div><h3>Beat rate and surprise size</h3><div id="eg-beat" class="pm-chart"></div></div>
       <div><h3>Profit margin: US corporate profits after tax over GDP</h3><div id="eg-margin" class="pm-chart"></div></div>
@@ -116,17 +116,20 @@ a{color:var(--acc)}
     <div id="eg-dxy" class="pm-chart"></div><div id="eg-dxylead"></div></section>
   <section id="s-record" data-jh-sec="8"><h2>Tested record <span class="sub">each gauge as a rule for holding the S&amp;P 500: set on 1996-2010, checked on 2011 onward</span></h2><div id="eg-record"></div>
     <p class="pm-note">Hold the S&amp;P 500 (with dividends) the next month while the rule says hold, 3-month Treasury bills otherwise. Tested edge: a better Sharpe ratio than holding all the time after 2010 without giving up more than 1.5 points a year. Cuts risk: a worst fall at least 5 points smaller with about the same Sharpe. The last column is today's reading of each rule.</p></section>
-  <section id="s-method" data-jh-sec="9"><h2>How it is built</h2>
+  <section id="s-yoy" data-jh-sec="9"><h2>Change from a year ago as a signal <span class="sub">every indicator's change on a year: does it mark turns? 1996-2010 and 2011 on, nothing picked</span></h2><div id="eg-yoyrec"></div>
+    <p class="pm-note">Change on a year: the reading now minus the reading 12 months before (points), or the % change for earnings per share and the dollar index. Each indicator is read only as late as it is published (S&amp;P 500 earnings 3 months late, profit margins 5 months late). Rule: hold the S&amp;P 500 the next month while the change points the good way, 3-month bills otherwise, against holding the S&amp;P 500 over the same months. A turn is the change flipping sign after at least 3 months on the other side. Lead on earnings: correlation of the change with how much S&amp;P 500 earnings growth moves over the next 6 months; it counts only above 0.15 in both periods with turns that called the earnings direction at least 8 points more often than chance. Nothing is picked, so both periods are tests.</p></section>
+  <section id="s-method" data-jh-sec="10"><h2>How it is built</h2>
     <ul class="pm-list">
       <li>Each company: earnings per share over its last four reported quarters against the four quarters before them, from each quarter's report (the adjusted figures analysts forecast). Above +5% on a year is growing, below &minus;5% is falling, in between is flat. A swing from a profit to a loss counts as falling, from a loss to a profit as growing; under 5 cents a share a year earlier, the dollar change decides.</li>
       <li>Members: a company counts on a past day only if it was in the S&amp;P 500 that day, rebuilt from the index's list of additions and removals. Companies the data provider no longer covers drop out, so early years cover fewer members (shown as coverage); results lean slightly toward survivors.</li>
       <li>Revisions breadth (how many analysts raise or cut estimates) is a gauge funds use, but no free history of past estimates exists, so it is not tested here; the median company's quarter-on-quarter acceleration stands in for the turn in earnings momentum.</li>
       <li>S&amp;P 500 earnings, dividends and price come from Shiller's monthly file; it publishes S&amp;P's reported earnings about a quarter late, so the tests use them 3 months late. The dollar index is built from the Federal Reserve's daily exchange rates with ICE's weights (the German mark stands in for the euro before 1999).</li>
+      <li>Every chart, table and gauge has a change-from-a-year-ago view: the reading now against the same month a year earlier, in points (or % for earnings per share and the dollar index).</li>
       <li>Past results do not promise future ones.</li>
     </ul>
     <p class="pm-note">Sources: Financial Modeling Prep (reported and estimated earnings per share and revenue per company, the S&amp;P 500 list and its changes), Robert Shiller's monthly S&amp;P 500 data, FRED (exchange rates, 10-year Treasury yield, 3-month bill, corporate profits after tax, GDP).</p></section>
 </div>
-<script src="/jh-earnings-growth.js?v=20261219"></script>
+<script src="/jh-earnings-growth.js?v=20261220"></script>
 <script>
   (function () { if (window.JHEarningsGrowth) window.JHEarningsGrowth.mount(window); })();
 </script>

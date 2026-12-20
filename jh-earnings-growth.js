@@ -1,4 +1,6 @@
-/* jh-earnings-growth.js 1.0.0 (2026-12-19) - the page behind /earnings-growth.html.
+/* jh-earnings-growth.js 1.1.0 (2026-12-20; 1.1.0 adds the change from a year ago to every chart, table and gauge, and the
+   tested record of each change on a year: Khalid, 2026-12-20 15:04 UTC, "Add change from a year ago to sp500 earning breadth and
+   growth and all the indicators") - the page behind /earnings-growth.html.
    Khalid, 2026-12-19 15:37 UTC: "Add an icon under go that tracks different companies sp500 earnings growth or flat or dump.
    Also add a historical chart for also add there whatever tools hedge funds and institutional investors use to track that",
    then "Also add Dxy as indicator".
@@ -9,7 +11,7 @@
    growth, margins and the earnings yield against the 10-year. Pure helpers are exported for tests/earnings-growth-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var COL = { up: "#22c55e", dn: "#ef4444", flat: "#8c8c8c", amber: "#f59e0b", blue: "#42a5f5", acc: "#F0B429", cyan: "#00e5ff", violet: "#a78bfa" };
   var CLS_WORD = { growing: "GROWING", flat: "FLAT", falling: "FALLING" };
 
@@ -48,6 +50,8 @@
       if (f === "up") return r.cls === "growing" && r.cls_ago === "falling";
       if (f === "down") return r.cls === "falling" && r.cls_ago === "growing";
       if (f === "accel") return num(r.acc) && r.acc > 0 && r.cls === "growing";
+      if (f === "faster") return num(r.dg) && r.dg > 0;
+      if (f === "slower") return num(r.dg) && r.dg < 0;
       return r.cls === f;
     });
   }
@@ -56,6 +60,14 @@
     for (var i = 12; i < (months || []).length; i++) out.push([months[i], num(vals[i]) && num(vals[i - 12]) ? vals[i] - vals[i - 12] : null]);
     return out;
   }
+  /* change from a year ago as [month, change]: "pts" = value minus a year earlier, "%" = % change from a year earlier */
+  function yoyPct(months, vals) {
+    var out = [];
+    for (var i = 12; i < (months || []).length; i++) out.push([months[i], num(vals[i]) && num(vals[i - 12]) && vals[i - 12] !== 0 ? (vals[i] / vals[i - 12] - 1) * 100 : null]);
+    return out;
+  }
+  function since(pts, from) { return (pts || []).filter(function (p) { return !from || p[0] >= from; }); }
+  function clip(pts, lim) { return (pts || []).map(function (p) { return [p[0], num(p[1]) ? Math.max(-lim, Math.min(lim, p[1])) : null]; }); }
   function pairs(months, vals, from) {
     var out = [];
     for (var i = 0; i < (months || []).length; i++) if (!from || months[i] >= from) out.push([months[i], vals[i]]);
@@ -74,22 +86,24 @@
     var net = gaugeOf(doc, "net"), beat = gaugeOf(doc, "beat"), acc = gaugeOf(doc, "eps_acc"), dx = gaugeOf(doc, "dxy_yoy"), erp = gaugeOf(doc, "erp");
     var tile = function (lbl, big, say, c2) { return "<div class='pm-tile'><div class='lbl'>" + lbl + "</div><div class='big " + (c2 || "") + "'>" + big + "</div><div class='say'>" + say + "</div></div>"; };
     var h = "<div class='pm-tiles'>";
-    h += tile("S&amp;P 500 earnings growth", pct(s.g), "Index earnings per share over 12 months against a year earlier (" + monthWord(s.month) + "). Median company " + pct(s.med_g) + ".", cls(s.g));
+    var eg = gaugeOf(doc, "eps_yoy"), mg = gaugeOf(doc, "med_g"), ago = c.ago || {}, gr = gaugeOf(doc, "grow"), fa = gaugeOf(doc, "fall");
+    var onYr = function (g, nd, u) { return num(g.change) ? sp(g.change, nd == null ? 1 : nd) + (u == null ? " pts" : u) + " on a year" : "no year-ago figure yet"; };
+    h += tile("S&amp;P 500 earnings growth", pct(s.g), "Index earnings per share over 12 months against a year earlier (" + monthWord(s.month) + "); " + onYr(eg) + " (" + pct(eg.year_ago) + " a year ago). Median company " + pct(s.med_g) + ", " + onYr(mg) + ".", cls(s.g));
     h += tile("Growing \u00b7 flat \u00b7 falling", "<span class='pos'>" + (c.growing || 0) + "</span> \u00b7 " + (c.flat || 0) + " \u00b7 <span class='neg'>" + (c.falling || 0) + "</span>",
-      "By market value: <b class='pos'>" + f1(ms.growing) + "%</b> growing, " + f1(ms.flat) + "% flat, <b class='neg'>" + f1(ms.falling) + "%</b> falling. " + (c.no_read || 0) + " without a current read.");
+      "By market value: <b class='pos'>" + f1(ms.growing) + "%</b> growing, " + f1(ms.flat) + "% flat, <b class='neg'>" + f1(ms.falling) + "%</b> falling. A year ago the same companies read " + (ago.growing || 0) + " \u00b7 " + (ago.flat || 0) + " \u00b7 " + (ago.falling || 0) + "; share growing " + onYr(gr) + ", falling " + onYr(fa) + ". " + (c.no_read || 0) + " without a current read.");
     h += tile("Net earnings breadth", sp(net.value, 0), "Growing minus falling, share of members. " + (num(net.change) ? sp(net.change, 0) + " pts on a year." : ""), cls(net.value));
     h += tile("Turned this year", "<span class='pos'>" + (c.turned_up || 0) + "</span> up \u00b7 <span class='neg'>" + (c.turned_down || 0) + "</span> down", "Companies whose earnings went from falling to growing, or growing to falling, since a year ago.");
-    h += tile("Earnings acceleration", sp(acc.value) + " pts", "Change in S&amp;P 500 earnings growth over 3 months (" + monthWord(acc.month) + ").", cls(acc.value));
-    h += tile("Beat rate", f1(beat.value) + "%", "Members beating the EPS estimate in the last 3 months. Average surprise " + pct(gaugeOf(doc, "sur").value) + ".");
-    h += tile("Dollar index", f1(gaugeOf(doc, "dxy").value), "Change on a year " + pct(dx.value) + ". A rising dollar trims earnings S&amp;P 500 companies make abroad.", num(dx.value) ? (dx.value > 0 ? "warn" : "pos") : "");
-    h += tile("Earnings yield vs 10-year", sp(erp.value, 2) + " pts", "Earnings yield " + f2(gaugeOf(doc, "ey").value) + "% against the 10-year Treasury's " + f2(((doc.gauges || []).filter(function (g) { return g.id === "ey"; })[0] || {}).value - (num(erp.value) ? erp.value : NaN)) + "%.", cls(erp.value));
+    h += tile("Earnings acceleration", sp(acc.value) + " pts", "Change in S&amp;P 500 earnings growth over 3 months (" + monthWord(acc.month) + "). Over 12 months: " + onYr(eg) + ".", cls(acc.value));
+    h += tile("Beat rate", f1(beat.value) + "%", "Members beating the EPS estimate in the last 3 months, " + onYr(beat) + ". Average surprise " + pct(gaugeOf(doc, "sur").value) + ", " + onYr(gaugeOf(doc, "sur")) + ".");
+    h += tile("Dollar index", f1(gaugeOf(doc, "dxy").value), "Change on a year " + pct(dx.value) + " (a year ago " + f1(gaugeOf(doc, "dxy").year_ago) + "). A rising dollar trims earnings S&amp;P 500 companies make abroad.", num(dx.value) ? (dx.value > 0 ? "warn" : "pos") : "");
+    h += tile("Earnings yield vs 10-year", sp(erp.value, 2) + " pts", "Earnings yield " + f2(gaugeOf(doc, "ey").value) + "% against the 10-year Treasury's " + f2(((doc.gauges || []).filter(function (g) { return g.id === "ey"; })[0] || {}).value - (num(erp.value) ? erp.value : NaN)) + "%; gap " + onYr(erp, 2) + ".", cls(erp.value));
     return h + "</div>";
   }
   function gaugesHtml(doc) {
     var h = "<div class='pm-scroll'><table class='pm-tbl'><thead><tr><th>Gauge</th><th class='num'>Now</th><th class='num'>A year ago</th><th class='num'>Change on a year</th><th>Month</th><th>What it is</th></tr></thead><tbody>";
     (doc.gauges || []).forEach(function (g) {
       var u = g.unit === "%" ? "%" : (g.unit === "pts" ? " pts" : (g.unit ? " " + g.unit : ""));
-      h += "<tr><td class='nm'>" + esc(g.label) + "</td><td class='num " + (/yoy|net|acc|erp|med_g|eps_yoy/.test(g.id) ? cls(g.value) : "") + "'>" + f1(g.value) + esc(u) + "</td><td class='num'>" + f1(g.year_ago) + esc(u) + "</td><td class='num " + cls(g.change) + "'>" + sp(g.change) + "</td><td>" + esc(monthWord(g.month)) + "</td><td class='note'>" + esc(g.note) + "</td></tr>";
+      h += "<tr><td class='nm'>" + esc(g.label) + "</td><td class='num " + (/yoy|net|acc|erp|med_g|eps_yoy/.test(g.id) ? cls(g.value) : "") + "'>" + f1(g.value) + esc(u) + "</td><td class='num'>" + f1(g.year_ago) + esc(u) + "</td><td class='num " + cls(g.change) + "'>" + sp(g.change) + (g.unit === "$" || g.unit === "" ? (num(g.change_pct) ? " (" + pct(g.change_pct) + ")" : "") : (g.unit === "%" || g.unit === "% of GDP" ? " pts" : (g.unit === "pts" ? " pts" : ""))) + "</td><td>" + esc(monthWord(g.month)) + "</td><td class='note'>" + esc(g.note) + "</td></tr>";
     });
     return h + "</tbody></table></div>";
   }
@@ -114,25 +128,49 @@
     });
     return h + "</tbody></table></div><p class='pm-note'>Correlation of the dollar index's change on a year with how much S&amp;P 500 earnings growth changes over the next 6 or 12 months; a negative number means a stronger dollar came before slower earnings growth. The dollar threshold was picked on 1996-2010.</p>";
   }
-  function sectorsHtml(doc) {
-    var s = doc.spx || {}, c = doc.counts || {};
-    var h = "<div class='pm-scroll'><table class='pm-tbl pm-sec'><thead><tr><th>Sector</th><th class='num'>Companies</th><th class='num'>Growing</th><th class='num'>Flat</th><th class='num'>Falling</th><th class='num'>Net breadth</th><th class='num'>Net a year ago</th><th class='num'>Median growth</th><th class='num'>Value-weighted growth</th><th class='num'>Median acceleration</th><th class='num'>Revenue growth</th><th class='num'>Beat rate</th></tr></thead><tbody>";
-    h += "<tr class='bench' data-sec='all'><td class='nm'>S&amp;P 500</td><td class='num'>" + (c.n || 0) + "</td><td class='num pos'>" + (c.growing || 0) + "</td><td class='num'>" + (c.flat || 0) + "</td><td class='num neg'>" + (c.falling || 0) + "</td><td class='num " + cls(s.net) + "'>" + sp(s.net, 0) + "</td><td class='num'></td><td class='num " + cls(s.med_g) + "'>" + pct(s.med_g) + "</td><td class='num " + cls(s.g) + "'>" + pct(s.g) + " (index)</td><td></td><td></td><td></td></tr>";
-    (doc.sectors || []).forEach(function (x) {
-      h += "<tr data-sec='" + esc(x.sector) + "'><td class='nm'>" + esc(x.sector) + "</td><td class='num'>" + x.n + "</td><td class='num pos'>" + x.growing + "</td><td class='num'>" + x.flat + "</td><td class='num neg'>" + x.falling + "</td><td class='num " + cls(x.net) + "'>" + sp(x.net, 0) + "</td><td class='num'>" + sp(x.net_ago, 0) +
-        "</td><td class='num " + cls(x.med_g) + "'>" + pct(x.med_g) + "</td><td class='num " + cls(x.w_g) + "'>" + pct(x.w_g) + "</td><td class='num " + cls(x.med_acc) + "'>" + sp(x.med_acc) + "</td><td class='num " + cls(x.med_rev_g) + "'>" + pct(x.med_rev_g) + "</td><td class='num'>" + (num(x.beat) ? x.beat + "%" : "\u2014") + "</td></tr>";
+  /* 1.1.0: each indicator's change from a year ago, and whether it marked turns (doc.yoy_record) */
+  var MARKS = { "price and earnings": "MARKS TURNS: PRICE AND EARNINGS", price: "MARKS TURNS: PRICE", earnings: "LEADS EARNINGS", contrarian: "CONTRARIAN", none: "NO EDGE" };
+  function marksTag(x) {
+    var m = x.marks || "none", c = m === "none" ? "none" : (m === "contrarian" ? "risk" : (x.verdict === "risk" && m === "price" ? "risk" : "edge"));
+    if (m === "price" && x.verdict === "risk") return "<span class='pm-v risk'>CUTS RISK</span>";
+    return "<span class='pm-v " + c + "'>" + MARKS[m] + "</span>";
+  }
+  function chgTxt(x) { return num(x.change) ? sp(x.change) + (x.unit === "%" ? "%" : " pts") : "\u2014"; }
+  function yoyRecordHtml(doc) {
+    var yr = doc.yoy_record || {}, items = yr.items || [];
+    if (!items.length) return "<div class='pm-empty'>the record arrives with the next engine run</div>";
+    var h = "<div class='pm-scroll'><table class='pm-tbl pm-yoy'><thead><tr><th>Indicator</th><th class='num'>Now</th><th class='num'>A year ago</th><th class='num'>Change on a year</th><th>Points</th><th class='num'>Rule 1996-2010 vs holding</th><th class='num'>Rule 2011 on vs holding</th><th class='num'>S&amp;P 500 next 6 months after it turned up / down (2011 on)</th><th class='num'>Earnings moved the same way after turns (2011 on)</th><th class='num'>Lead on earnings (correlation 1996-2010 / 2011 on)</th><th>Verdict</th><th>Last turn</th></tr></thead><tbody>";
+    items.forEach(function (x) {
+      var tr = x.train || {}, te = x.test || {}, good = x.now === true, bad = x.now === false;
+      var pv = function (r) { return r && r.rule ? perfCell(r.rule) + "<br><span class='pm-dim'>hold " + perfCell(r.hold) + "</span>" : "\u2014"; };
+      var unitV = x.unit === "%" ? (x.id === "eps" ? "$" : "") : "";
+      h += "<tr data-yoy='" + esc(x.id) + "'><td class='nm'>" + esc(x.label) + "</td><td class='num'>" + (unitV === "$" ? "$" + f2(x.value) : f2(x.value)) + "</td><td class='num'>" + (unitV === "$" ? "$" + f2(x.year_ago) : f2(x.year_ago)) +
+        "</td><td class='num " + (good ? "pos" : (bad ? "neg" : "")) + "'>" + chgTxt(x) + "</td><td class='" + (good ? "pos" : (bad ? "neg" : "")) + "'>" + (good ? "good for stocks" : (bad ? "bad for stocks" : "\u2014")) + (x.dir < 0 ? " <span class='pm-dim'>(a rise is bad news)</span>" : "") +
+        "</td><td class='num'>" + pv(tr) + "</td><td class='num'>" + pv(te) + "</td><td class='num'>" + (te.n_up != null ? pct(te.fwd_up) + " (" + te.n_up + ") / " + pct(te.fwd_down) + " (" + te.n_down + ")<br><span class='pm-dim'>any month " + pct(te.fwd_all) + "</span>" : "\u2014") +
+        "</td><td class='num'>" + (num(te.earn_hit) ? te.earn_hit + "% vs " + te.earn_base + "% base" : "\u2014") + "</td><td class='num'>" + f2(tr.corr) + " / " + f2(te.corr) + "</td><td>" + marksTag(x) + "</td><td>" + (x.last_turn ? esc(monthWord(x.last_turn.month)) + " " + (x.last_turn.dir === "up" ? "<span class='pos'>up</span>" : "<span class='neg'>down</span>") : "\u2014") + "</td></tr>";
     });
     return h + "</tbody></table></div>";
   }
-  var COLS = [["rank", "#"], ["t", "Company"], ["sector", "Sector"], ["cls", "Earnings"], ["g", "Growth on a year"], ["ttm", "EPS, last 4 quarters"], ["prev", "EPS, 4 before"], ["q_yoy", "Latest quarter on a year"], ["acc", "Acceleration"], ["rev_g", "Revenue growth"], ["sur", "Last surprise"], ["mc", "Market value"], ["last", "Last report"]];
+  function sectorsHtml(doc) {
+    var s = doc.spx || {}, c = doc.counts || {}, gn = gaugeOf(doc, "net"), gm = gaugeOf(doc, "med_g");
+    var h = "<div class='pm-scroll'><table class='pm-tbl pm-sec'><thead><tr><th>Sector</th><th class='num'>Companies</th><th class='num'>Growing</th><th class='num'>Flat</th><th class='num'>Falling</th><th class='num'>Net breadth</th><th class='num'>Net a year ago</th><th class='num'>Net change on a year</th><th class='num'>Median growth</th><th class='num'>Median growth a year ago</th><th class='num'>Growth change on a year</th><th class='num'>Value-weighted growth</th><th class='num'>Median acceleration</th><th class='num'>Revenue growth</th><th class='num'>Beat rate</th></tr></thead><tbody>";
+    h += "<tr class='bench' data-sec='all'><td class='nm'>S&amp;P 500</td><td class='num'>" + (c.n || 0) + "</td><td class='num pos'>" + (c.growing || 0) + "</td><td class='num'>" + (c.flat || 0) + "</td><td class='num neg'>" + (c.falling || 0) + "</td><td class='num " + cls(s.net) + "'>" + sp(s.net, 0) + "</td><td class='num'>" + sp(gn.year_ago, 0) + "</td><td class='num " + cls(gn.change) + "'>" + sp(gn.change, 0) + "</td><td class='num " + cls(s.med_g) + "'>" + pct(s.med_g) + "</td><td class='num'>" + pct(gm.year_ago) + "</td><td class='num " + cls(gm.change) + "'>" + sp(gm.change) + "</td><td class='num " + cls(s.g) + "'>" + pct(s.g) + " (index)</td><td></td><td></td><td></td></tr>";
+    (doc.sectors || []).forEach(function (x) {
+      var dn = num(x.net) && num(x.net_ago) ? x.net - x.net_ago : null, dm = num(x.med_g) && num(x.med_g_ago) ? x.med_g - x.med_g_ago : null;
+      h += "<tr data-sec='" + esc(x.sector) + "'><td class='nm'>" + esc(x.sector) + "</td><td class='num'>" + x.n + "</td><td class='num pos'>" + x.growing + "</td><td class='num'>" + x.flat + "</td><td class='num neg'>" + x.falling + "</td><td class='num " + cls(x.net) + "'>" + sp(x.net, 0) + "</td><td class='num'>" + sp(x.net_ago, 0) +
+        "</td><td class='num " + cls(dn) + "'>" + sp(dn, 0) + "</td><td class='num " + cls(x.med_g) + "'>" + pct(x.med_g) + "</td><td class='num'>" + pct(x.med_g_ago) + "</td><td class='num " + cls(dm) + "'>" + sp(dm) + "</td><td class='num " + cls(x.w_g) + "'>" + pct(x.w_g) + "</td><td class='num " + cls(x.med_acc) + "'>" + sp(x.med_acc) + "</td><td class='num " + cls(x.med_rev_g) + "'>" + pct(x.med_rev_g) + "</td><td class='num'>" + (num(x.beat) ? x.beat + "%" : "\u2014") + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  var COLS = [["rank", "#"], ["t", "Company"], ["sector", "Sector"], ["cls", "Earnings"], ["g", "Growth on a year"], ["g_ago", "Growth a year ago"], ["dg", "Change in growth on a year"], ["ttm", "EPS, last 4 quarters"], ["prev", "EPS, 4 before"], ["q_yoy", "Latest quarter on a year"], ["acc", "Acceleration"], ["rev_g", "Revenue growth"], ["sur", "Last surprise"], ["mc", "Market value"], ["last", "Last report"]];
   function companiesHtml(doc, rows, sortKey, sortDir) {
-    var s = doc.spx || {};
-    var h = "<div class='pm-scroll'><table class='pm-tbl pm-co'><thead><tr>" + COLS.map(function (c) { return "<th data-sort='" + c[0] + "' class='" + (/^(g|ttm|prev|q_yoy|acc|rev_g|sur|mc|rank)$/.test(c[0]) ? "num" : "") + "'>" + c[1] + (sortKey === c[0] ? (sortDir === "asc" ? " \u25b2" : " \u25bc") : "") + "</th>"; }).join("") + "</tr></thead><tbody>";
-    h += "<tr class='bench'><td class='num'></td><td class='nm'><b>S&amp;P 500</b> <span class='pm-dim'>index</span></td><td>All</td><td class='" + clsOf(s.cls) + "'>" + (CLS_WORD[s.cls] || "\u2014") + "</td><td class='num " + cls(s.g) + "'>" + pct(s.g) + "</td><td class='num'>" + f2(s.ttm) + "</td><td></td><td></td><td></td><td></td><td></td><td></td><td>" + esc(monthWord(s.month)) + "</td></tr>";
+    var s = doc.spx || {}, ge = gaugeOf(doc, "eps_yoy");
+    var h = "<div class='pm-scroll'><table class='pm-tbl pm-co'><thead><tr>" + COLS.map(function (c) { return "<th data-sort='" + c[0] + "' class='" + (/^(g|g_ago|dg|ttm|prev|q_yoy|acc|rev_g|sur|mc|rank)$/.test(c[0]) ? "num" : "") + "'>" + c[1] + (sortKey === c[0] ? (sortDir === "asc" ? " \u25b2" : " \u25bc") : "") + "</th>"; }).join("") + "</tr></thead><tbody>";
+    h += "<tr class='bench'><td class='num'></td><td class='nm'><b>S&amp;P 500</b> <span class='pm-dim'>index</span></td><td>All</td><td class='" + clsOf(s.cls) + "'>" + (CLS_WORD[s.cls] || "\u2014") + "</td><td class='num " + cls(s.g) + "'>" + pct(s.g) + "</td><td class='num'>" + pct(ge.year_ago) + "</td><td class='num " + cls(ge.change) + "'>" + sp(ge.change) + "</td><td class='num'>" + f2(s.ttm) + "</td><td></td><td></td><td></td><td></td><td></td><td></td><td>" + esc(monthWord(s.month)) + "</td></tr>";
     (rows || []).forEach(function (r) {
       var turned = r.cls === "growing" && r.cls_ago === "falling" ? " <span class='pm-chip pos'>turned up</span>" : (r.cls === "falling" && r.cls_ago === "growing" ? " <span class='pm-chip neg'>turned down</span>" : "");
       h += "<tr data-t='" + esc(r.t) + "'><td class='num'>" + (r.rank || "") + "</td><td class='nm'><b>" + esc(r.t) + "</b> <span class='pm-dim'>" + esc(r.name || "") + "</span></td><td>" + esc(r.sector || "") + "</td><td class='" + clsOf(r.cls) + "'>" + (CLS_WORD[r.cls] || "<span class='pm-dim'>" + esc(r.why || "no read") + "</span>") + turned +
-        "</td><td class='num " + cls(r.g) + "'>" + pct(r.g) + "</td><td class='num'>" + f2(r.ttm) + "</td><td class='num'>" + f2(r.prev) + "</td><td class='num " + cls(r.q_yoy) + "'>" + pct(r.q_yoy) + "</td><td class='num " + cls(r.acc) + "'>" + sp(r.acc) + "</td><td class='num " + cls(r.rev_g) + "'>" + pct(r.rev_g) + "</td><td class='num " + cls(r.sur) + "'>" + pct(r.sur) + "</td><td class='num'>" + money(r.mc) + "</td><td>" + esc(r.last || "") + "</td></tr>";
+        "</td><td class='num " + cls(r.g) + "'>" + pct(r.g) + "</td><td class='num'>" + pct(r.g_ago) + "</td><td class='num " + cls(r.dg) + "'>" + sp(r.dg) + "</td><td class='num'>" + f2(r.ttm) + "</td><td class='num'>" + f2(r.prev) + "</td><td class='num " + cls(r.q_yoy) + "'>" + pct(r.q_yoy) + "</td><td class='num " + cls(r.acc) + "'>" + sp(r.acc) + "</td><td class='num " + cls(r.rev_g) + "'>" + pct(r.rev_g) + "</td><td class='num " + cls(r.sur) + "'>" + pct(r.sur) + "</td><td class='num'>" + money(r.mc) + "</td><td>" + esc(r.last || "") + "</td></tr>";
     });
     return h + "</tbody></table></div>";
   }
@@ -233,7 +271,7 @@
   /* ---------------------------------------------------------------- mount */
   function mount(win) {
     var d = win.document, $ = function (id) { return d.getElementById(id); };
-    var st = { doc: null, hist: null, q: null, filter: "all", sort: null, dir: "desc", all: false, bview: "mix", eview: "growth", sec: "all", dview: "yoy", open: null };
+    var st = { doc: null, hist: null, q: null, filter: "all", sort: null, dir: "desc", all: false, bview: "mix", eview: "growth", sec: "all", dview: "yoy", sview: "level", gview: "level", open: null };
     function get(u) { return win.fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
     function F(name) { return ((st.hist || {}).fields || {})[name] || []; }
     function M() { return (st.hist || {}).months || []; }
@@ -241,8 +279,10 @@
       if (!st.hist) return;
       var ms = M(), from = "1996-01";
       if (st.bview === "yoy") {
-        chart($("eg-breadth"), { zero: true, fmt: function (v) { return sp(v, 0); }, series: [
-          { name: "net breadth, change on a year (pts)", color: COL.acc, bars: true, pts: yoyDiff(ms, F("net")).filter(function (p) { return p[0] >= from; }) }] });
+        chart($("eg-breadth"), { zero: true, fmt: function (v) { return sp(v, 0); }, split: "2011-01", series: [
+          { name: "net breadth, change on a year (pts)", color: COL.acc, bars: true, pts: since(yoyDiff(ms, F("net")), "1997-01") },
+          { name: "share growing, change (pts)", color: COL.up, w: 1.6, pts: since(yoyDiff(ms, F("grow")), "1997-01") },
+          { name: "share falling, change (pts)", color: COL.dn, w: 1.6, dash: true, pts: since(yoyDiff(ms, F("fall")), "1997-01") }] });
       } else if (st.bview === "net") {
         chart($("eg-breadth"), { zero: true, fmt: function (v) { return sp(v, 0); }, fmtR: function (v) { return sp(v, 0) + "%"; }, series: [
           { name: "net breadth (growing minus falling)", color: COL.cyan, w: 2, pts: pairs(ms, F("net"), from) },
@@ -259,6 +299,10 @@
       if (!st.hist) return;
       var ms = M();
       if (st.eview === "level") chart($("eg-eps"), { fmt: function (v) { return "$" + v.toFixed(0); }, series: [{ name: "S&P 500 earnings per share, 12 months ($)", color: COL.amber, w: 2, pts: pairs(ms, F("eps"), "1990-01") }] });
+      else if (st.eview === "yoy") chart($("eg-eps"), { zero: true, fmt: function (v) { return sp(v, 0); }, split: "2011-01", series: [
+        { name: "S&P 500 earnings growth, change on a year (pts)", color: COL.amber, bars: true, colorDn: COL.dn, pts: clip(since(yoyDiff(ms, F("eps_yoy")), "1991-01"), 100) },
+        { name: "median company growth, change (pts)", color: COL.cyan, w: 1.6, pts: clip(since(yoyDiff(ms, F("med_g")), "1997-01"), 100) },
+        { name: "median revenue growth, change (pts)", color: COL.violet, dash: true, pts: clip(since(yoyDiff(ms, F("med_rev_g")), "1997-01"), 100) }] });
       else if (st.eview === "acc") chart($("eg-eps"), { zero: true, fmt: function (v) { return sp(v, 0); }, series: [{ name: "acceleration: growth now minus 3 months before (pts)", color: COL.violet, bars: true, pts: pairs(ms, F("eps_acc"), "1990-01").map(function (p) { return [p[0], num(p[1]) ? Math.max(-60, Math.min(60, p[1])) : null]; }) }] });
       else chart($("eg-eps"), { zero: true, fmt: function (v) { return sp(v, 0) + "%"; }, series: [
         { name: "S&P 500 earnings growth on a year", color: COL.amber, w: 2, pts: pairs(ms, F("eps_yoy"), "1990-01").map(function (p) { return [p[0], num(p[1]) ? Math.max(-80, Math.min(120, p[1])) : null]; }) },
@@ -268,10 +312,17 @@
     function drawSectorHist() {
       if (!st.hist) return;
       var ms = M(), name = st.sec, vals = name === "all" ? F("net") : ((st.hist.sectors || {})[name] || []);
-      $("eg-sec-title").textContent = (name === "all" ? "S&P 500" : name) + ": net earnings breadth since 1996";
-      chart($("eg-sechist"), { zero: true, fmt: function (v) { return sp(v, 0); }, series: [
-        { name: (name === "all" ? "S&P 500" : name) + " net breadth", color: COL.cyan, w: 2, pts: pairs(ms, vals, "1996-01") },
-        { name: "change on a year", color: COL.acc, dash: true, pts: yoyDiff(ms, vals).filter(function (p) { return p[0] >= "1997-01"; }) }] });
+      var nm = name === "all" ? "S&P 500" : name;
+      if (st.sview === "yoy") {
+        $("eg-sec-title").textContent = nm + ": net earnings breadth, change from a year ago";
+        chart($("eg-sechist"), { zero: true, fmt: function (v) { return sp(v, 0); }, split: "2011-01", series: [
+          { name: nm + " net breadth, change on a year (pts)", color: COL.acc, bars: true, pts: since(yoyDiff(ms, vals), "1997-01") }] });
+      } else {
+        $("eg-sec-title").textContent = nm + ": net earnings breadth since 1996";
+        chart($("eg-sechist"), { zero: true, fmt: function (v) { return sp(v, 0); }, series: [
+          { name: nm + " net breadth", color: COL.cyan, w: 2, pts: pairs(ms, vals, "1996-01") },
+          { name: "change on a year", color: COL.acc, dash: true, pts: since(yoyDiff(ms, vals), "1997-01") }] });
+      }
     }
     function drawDxy() {
       if (!st.hist) return;
@@ -286,6 +337,19 @@
     function drawMacro() {
       if (!st.hist) return;
       var ms = M();
+      if (st.gview === "yoy") {
+        var ptsf = function (v) { return sp(v, 1); };
+        chart($("eg-erp"), { zero: true, fmt: ptsf, split: "2011-01", series: [
+          { name: "earnings yield, change on a year (pts)", color: COL.amber, w: 2, pts: since(yoyDiff(ms, F("ey")), "1991-01") },
+          { name: "10-year Treasury, change (pts)", color: COL.blue, pts: since(yoyDiff(ms, F("y10")), "1991-01") },
+          { name: "gap, change (pts)", color: COL.cyan, bars: true, pts: since(yoyDiff(ms, F("erp")), "1991-01") }] });
+        chart($("eg-margin"), { zero: true, fmt: function (v) { return sp(v, 1); }, split: "2011-01", series: [
+          { name: "profit margin, change on a year (pts of GDP)", color: COL.up, bars: true, pts: since(yoyDiff(ms, F("margin")), "1991-01") }] });
+        chart($("eg-beat"), { zero: true, fmt: function (v) { return sp(v, 0); }, fmtR: function (v) { return sp(v, 0); }, split: "2011-01", series: [
+          { name: "beat rate, change on a year (pts)", color: COL.up, bars: true, pts: since(yoyDiff(ms, F("beat")), "1997-01") },
+          { name: "average surprise, change (pts)", color: COL.acc, right: true, pts: since(yoyDiff(ms, F("sur")), "1997-01") }] });
+        return;
+      }
       chart($("eg-erp"), { zero: true, fmt: function (v) { return v.toFixed(1) + "%"; }, series: [
         { name: "earnings yield", color: COL.amber, w: 2, pts: pairs(ms, F("ey"), "1990-01") },
         { name: "10-year Treasury", color: COL.blue, pts: pairs(ms, F("y10"), "1990-01") },
@@ -324,6 +388,8 @@
       var tgt = e.target, b;
       if ((b = tgt.closest && tgt.closest("button[data-eg-b]"))) { st.bview = b.getAttribute("data-eg-b"); setSeg("data-eg-b", st.bview); drawBreadth(); return; }
       if ((b = tgt.closest && tgt.closest("button[data-eg-e]"))) { st.eview = b.getAttribute("data-eg-e"); setSeg("data-eg-e", st.eview); drawEps(); return; }
+      if ((b = tgt.closest && tgt.closest("button[data-eg-s]"))) { st.sview = b.getAttribute("data-eg-s"); setSeg("data-eg-s", st.sview); drawSectorHist(); return; }
+      if ((b = tgt.closest && tgt.closest("button[data-eg-g]"))) { st.gview = b.getAttribute("data-eg-g"); setSeg("data-eg-g", st.gview); drawMacro(); return; }
       if ((b = tgt.closest && tgt.closest("button[data-eg-d]"))) { st.dview = b.getAttribute("data-eg-d"); setSeg("data-eg-d", st.dview); drawDxy(); return; }
       if ((b = tgt.closest && tgt.closest("button[data-eg-f]"))) { st.filter = b.getAttribute("data-eg-f"); drawCompanies(); return; }
       if (tgt.id === "eg-all") { st.all = !st.all; drawCompanies(); return; }
@@ -343,6 +409,7 @@
       $("eg-gauges").innerHTML = gaugesHtml(doc);
       $("eg-record").innerHTML = recordHtml(doc);
       $("eg-dxylead").innerHTML = dxyLeadHtml(doc);
+      if ($("eg-yoyrec")) $("eg-yoyrec").innerHTML = yoyRecordHtml(doc);
       var sel = $("eg-sec");
       if (sel) { sel.innerHTML = "<option value='all'>S&amp;P 500</option>" + (doc.sectors || []).map(function (s) { return "<option>" + esc(s.sector) + "</option>"; }).join(""); }
       drawCompanies();
@@ -356,7 +423,7 @@
 
   var API = { VERSION: VERSION, mount: mount, sortRows: sortRows, filterRows: filterRows, yoyDiff: yoyDiff, pairs: pairs, quarterYoY: quarterYoY, pct: pct,
     statusHtml: statusHtml, todayHtml: todayHtml, gaugesHtml: gaugesHtml, recordHtml: recordHtml, dxyLeadHtml: dxyLeadHtml, sectorsHtml: sectorsHtml,
-    companiesHtml: companiesHtml, detailHtml: detailHtml };
+    companiesHtml: companiesHtml, detailHtml: detailHtml, yoyPct: yoyPct, yoyRecordHtml: yoyRecordHtml };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof window !== "undefined") window.JHEarningsGrowth = API;
 })();

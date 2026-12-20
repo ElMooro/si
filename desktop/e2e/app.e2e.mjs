@@ -480,6 +480,13 @@ try {
       const got = await until(() => chartJs(`(function(){var a=document.querySelector(".osc[data-oid='${id}'] .osc-v");if(!a)return '';return JSON.stringify({text:a.textContent.slice(0,160),rec:/2011-2026/.test(a.title||'')&&/earnings-growth/.test(a.title||'')})})()`).then((x) => { try { const j = JSON.parse(x); return re.test(j.text) ? j : null; } catch (e) { return null; } }), 90000, 1500);
       check(`${what} pane draws from the ${id === 'xeps' ? 'EPS' : 'DXY'} icon with its tested record in the app`, !!got && got.rec === true, got || await chartJs(`(function(){var a=document.querySelector(".osc[data-oid='${id}'] .osc-v");return a?a.textContent.slice(0,200):'no pane'})()`));
     }
+    // change from a year ago (Khalid, 2026-12-20 15:04 UTC: "Add change from a year ago to sp500 earning breadth and growth and all the indicators")
+    await chartJs("(function(){var b=document.querySelector(\".osc[data-oid='xeps'] .jhq-egm button[data-egm='yoy']\");if(b)b.click();return 1})()");
+    const egy = await until(() => chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xeps'] .osc-v\");if(!a||!/^Change from a year ago: net breadth/.test(a.textContent))return '';return JSON.stringify({text:a.textContent.slice(0,160)})})()"), 60000, 1500);
+    check('Earnings breadth pane switches to its change from a year ago in the app', !!egy, egy || await chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xeps']\");return a?a.textContent.slice(0,240):'no pane'})()"));
+    await sleep(1500);
+    await windowShot('01l6-earnings-growth-yoy');
+    await chartJs("(function(){var b=document.querySelector(\".osc[data-oid='xeps'] .jhq-egm button[data-egm='level']\");if(b)b.click();return 1})()");
     await sleep(2000);
     await windowShot('01l6-earnings-growth');
     await chartJs("(function(){['xeps','xdxy'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");

@@ -21,7 +21,7 @@ from bisect import bisect_right
 from datetime import date, timedelta
 import math
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 FIRST_MONTH = "1996-01"
 TRAIN_END = "2010-12"
 FLAT = 5.0               # +-5% on a year counts as flat
@@ -515,6 +515,127 @@ def dxy_lead_test(hist, mlist, last_known):
     return out
 
 
+# ------------------------------------------------------------------ change on a year (1.1.0)
+# Khalid, 2026-12-20 15:04 UTC: "Add change from a year ago to sp500 earning breadth and growth and all the indicators".
+# Each item: (id, label, history field, direction (+1: a rise is good news for stocks, -1: a rise is bad news),
+# months late the figure is known, unit of the change ("pts" = value now minus a year ago, "%" = % change from a year ago)).
+YOY_ITEMS = [
+    ("net", "Net earnings breadth", "net", 1, 0, "pts"),
+    ("grow", "Companies growing", "grow", 1, 0, "pts"),
+    ("fall", "Companies falling", "fall", -1, 0, "pts"),
+    ("eps_yoy", "S&P 500 earnings growth", "eps_yoy", 1, SHILLER_LAG, "pts"),
+    ("eps", "S&P 500 earnings per share", "eps", 1, SHILLER_LAG, "%"),
+    ("med_g", "Median company growth", "med_g", 1, 0, "pts"),
+    ("med_acc", "Median quarterly acceleration", "med_acc", 1, 0, "pts"),
+    ("beat", "Beat rate", "beat", 1, 0, "pts"),
+    ("sur", "Average surprise", "sur", 1, 0, "pts"),
+    ("rev_grow", "Revenue growth breadth", "rev_grow", 1, 0, "pts"),
+    ("margin", "Profit margin (US companies)", "margin", 1, 5, "pts"),
+    ("ey", "S&P 500 earnings yield", "ey", 1, 0, "pts"),
+    ("erp", "Earnings yield minus 10-year", "erp", 1, 0, "pts"),
+    ("y10", "10-year Treasury yield", "y10", -1, 0, "pts"),
+    ("dxy", "Dollar index (DXY)", "dxy", -1, 0, "%"),
+]
+TURN_QUIET = 3      # a turn = the change on a year flips sign after at least this many months on the other side
+
+
+def yoy_change(vals, unit):
+    """{month: change on a year} for a monthly series."""
+    out = {}
+    for m, v in vals.items():
+        a = vals.get(month_add(m, -12))
+        if v is None or a is None:
+            continue
+        if unit == "%":
+            if a:
+                out[m] = (v / a - 1) * 100
+        else:
+            out[m] = v - a
+    return out
+
+
+def yoy_change_test(hist, ret_next, rf_next, fwd6, mlist, last_full, last_known):
+    """For every indicator: does its change on a year mark turns? Three checks, each on 1996-2010 and 2011 on:
+    1. rule: hold the S&P 500 while the change on a year points the good way (nothing picked, so both halves are out of sample);
+    2. turns: the S&P 500 over the next 6 months after the change flips up vs after it flips down, and how often S&P 500
+       earnings growth moved the same way over those 6 months;
+    3. lead on earnings: correlation of the change with how much S&P 500 earnings growth changes over the next 6 months."""
+    always = {m: True for m in mlist}
+    halves = (("train", FIRST_MONTH, TRAIN_END), ("test", month_add(TRAIN_END, 1), last_full))
+    bh = {h: run_rule(always, ret_next, rf_next, mlist, a, b) for h, a, b in halves}
+    ey = hist.get("eps_yoy") or {}
+    out = []
+    for iid, label, field, dirn, lag, unit in YOY_ITEMS:
+        chg = yoy_change(hist.get(field) or {}, unit)
+        known = {m: chg.get(month_add(m, -lag)) for m in mlist}
+        sig = {m: dirn * v > 0 for m, v in known.items() if v is not None and v != 0}
+        row = {"id": iid, "label": label, "field": field, "dir": dirn, "lag": lag, "unit": unit}
+        ks = sorted(chg)
+        if ks:
+            k = ks[-1]
+            row.update({"month": k, "change": rnd(chg[k], 1), "value": rnd((hist.get(field) or {}).get(k), 2),
+                        "year_ago": rnd((hist.get(field) or {}).get(month_add(k, -12)), 2),
+                        "now": dirn * chg[k] > 0 if chg[k] else None})
+        if len(sig) < 120:
+            row["verdict"] = "none"
+            row["note"] = "not enough history"
+            out.append(row)
+            continue
+        # turns (known months only)
+        turns = []
+        sm = [m for m in mlist if m in sig]
+        for i in range(TURN_QUIET, len(sm)):
+            m = sm[i]
+            prev = [sig[sm[j]] for j in range(i - TURN_QUIET, i)]
+            if all(p != sig[m] for p in prev) and month_add(sm[i - TURN_QUIET], TURN_QUIET) == m:
+                turns.append((m, "up" if sig[m] else "down"))
+        if turns:
+            row["last_turn"] = {"month": turns[-1][0], "dir": turns[-1][1]}
+        res = {}
+        same = {m: True for m in sig}      # holding the S&P 500 over the very months the signal exists
+        bh_same = {h: run_rule(same, ret_next, rf_next, mlist, a, b) for h, a, b in halves}
+        for h, a, b in halves:
+            rr = run_rule(sig, ret_next, rf_next, mlist, a, b)
+            ups = [fwd6[m] for m, t in turns if t == "up" and a <= m <= b and m in fwd6]
+            dns = [fwd6[m] for m, t in turns if t == "down" and a <= m <= b and m in fwd6]
+            allm = [fwd6[m] for m in mlist if a <= m <= b and m in fwd6]
+            e_up = [ey[month_add(m, 6)] - ey[m] for m, t in turns if t == "up" and a <= m <= b
+                    and month_add(m, 6) <= last_known and ey.get(m) is not None and ey.get(month_add(m, 6)) is not None]
+            e_dn = [ey[month_add(m, 6)] - ey[m] for m, t in turns if t == "down" and a <= m <= b
+                    and month_add(m, 6) <= last_known and ey.get(m) is not None and ey.get(month_add(m, 6)) is not None]
+            e_all = [ey[month_add(m, 6)] - ey[m] for m in mlist if a <= m <= b and month_add(m, 6) <= last_known
+                     and ey.get(m) is not None and ey.get(month_add(m, 6)) is not None]
+            xs, ys = [], []
+            for m in mlist:
+                fut = month_add(m, 6)
+                if a <= m <= b and known.get(m) is not None and fut <= last_known and ey.get(m) is not None and ey.get(fut) is not None:
+                    xs.append(dirn * known[m])
+                    ys.append(ey[fut] - ey[m])
+            ne = len(e_up) + len(e_dn)
+            res[h] = {"rule": rr, "hold": bh_same[h], "verdict": verdict(rr, bh_same[h]),
+                      "n_up": len(ups), "n_down": len(dns),
+                      "fwd_up": rnd(mean(ups), 1) if ups else None, "fwd_down": rnd(mean(dns), 1) if dns else None,
+                      "fwd_all": rnd(mean(allm), 1) if allm else None,
+                      "earn_hit": round((sum(1 for x in e_up if x > 0) + sum(1 for x in e_dn if x < 0)) / ne * 100) if ne else None,
+                      "earn_base": round(max(sum(1 for x in e_all if x > 0), sum(1 for x in e_all if x < 0)) / len(e_all) * 100) if e_all else None,
+                      "corr": rnd(corr(xs, ys), 2), "n_corr": len(xs)}
+        tr, te = res["train"], res["test"]
+        price = te["verdict"] in ("edge", "risk") and tr["rule"] and tr["hold"] and tr["rule"].get("sharpe") is not None \
+            and tr["rule"]["sharpe"] >= tr["hold"]["sharpe"] - 0.1
+        earn = (tr["corr"] is not None and te["corr"] is not None and tr["corr"] > 0.15 and te["corr"] > 0.15
+                and te["earn_hit"] is not None and te["earn_base"] is not None and te["earn_hit"] >= te["earn_base"] + 8
+                and te["n_up"] + te["n_down"] >= 4)
+        contra = all(r["fwd_up"] is not None and r["fwd_down"] is not None and r["n_up"] >= 3 and r["n_down"] >= 3
+                     and r["fwd_up"] < r["fwd_down"] - 2 for r in (tr, te))
+        row.update(res)
+        row["verdict"] = te["verdict"] if price else "none"
+        row["earnings_lead"] = bool(earn)
+        row["marks"] = ("price and earnings" if price and earn else "price" if price else "earnings" if earn
+                        else "contrarian" if contra else "none")
+        out.append(row)
+    return {"buy_hold": bh, "items": out, "turn_quiet": TURN_QUIET}
+
+
 # ------------------------------------------------------------------ build
 
 def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None):
@@ -673,6 +794,7 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
     last_full = month_add(cur_m, -2)
     test = test_gauges(H, ret_next, rf_next, fwd6, mlist, last_full)
     dlead = dxy_lead_test(H, months("1990-01", cur_m), last_e or cur_m)
+    yrec = yoy_change_test(H, ret_next, rf_next, fwd6, mlist, last_full, last_e or cur_m)
 
     # ---- today: companies, sectors, counts
     mem_now = set(members)
@@ -687,6 +809,8 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
             # the read a year ago, for the "turned" flag
             ago = state_at(c[0], c[1], (d(today) - timedelta(days=365)).isoformat())
             row["cls_ago"] = ago["cls"] if ago else None
+            row["g_ago"] = ago["g"] if ago else None
+            row["dg"] = rnd(max(-CAP * 5, min(CAP * 5, s["g"] - ago["g"])), 1) if ago and s["g"] is not None and ago["g"] is not None else None
             row["streak"] = growth_streak(c[0])
         else:
             row["cls"] = None
@@ -709,6 +833,7 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
                           for c in ("growing", "flat", "falling")}
     counts["turned_up"] = sum(1 for r in n_cls if r["cls"] == "growing" and r.get("cls_ago") == "falling")
     counts["turned_down"] = sum(1 for r in n_cls if r["cls"] == "falling" and r.get("cls_ago") == "growing")
+    counts["ago"] = {c: sum(1 for r in n_cls if r.get("cls_ago") == c) for c in ("growing", "flat", "falling")}
 
     sectors = []
     by = {}
@@ -732,7 +857,8 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
                         "w_g": rnd(wg, 1), "med_acc": rnd(median([r.get("acc") for r in rs]), 1),
                         "med_rev_g": rnd(median([r.get("rev_g") for r in rs]), 1),
                         "beat": round(sum(1 for r in beats if r["beat"]) / len(beats) * 100) if beats else None,
-                        "net_ago": sec_net.get(sname, {}).get(month_add(cur_m, -12))})
+                        "net_ago": sec_net.get(sname, {}).get(month_add(cur_m, -12)),
+                        "med_g_ago": rnd(median([r.get("g_ago") for r in rs]), 1)})
     sectors.sort(key=lambda s: -(s["med_g"] if s["med_g"] is not None else -1e9))
 
     def last_of(f, upto=cur_m):
@@ -743,10 +869,14 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
         k, v = last_of(f)
         ago = H[f].get(month_add(k, -12)) if k else None
         return {"id": f, "label": label, "unit": unit, "month": k, "value": v, "year_ago": ago,
-                "change": rnd(v - ago, 1) if v is not None and ago is not None else None, "note": note}
+                "change": rnd(v - ago, 1) if v is not None and ago is not None else None,
+                "change_pct": rnd((v / ago - 1) * 100, 1) if v is not None and ago else None, "note": note}
     gauges = [
         gauge("net", "Net earnings breadth", "pts", "Growing minus falling, share of S&P 500 members"),
         gauge("grow", "Companies growing", "%", "Share of members with earnings up more than 5% on a year"),
+        gauge("flat", "Companies flat", "%", "Share of members with earnings within 5% of a year earlier"),
+        gauge("fall", "Companies falling", "%", "Share of members with earnings down more than 5% on a year"),
+        gauge("eps", "S&P 500 earnings per share", "$", "Index 12-month reported earnings per share (S&P via Shiller)"),
         gauge("eps_yoy", "S&P 500 earnings growth", "%", "Index 12-month reported earnings per share on a year (S&P via Shiller)"),
         gauge("eps_acc", "Earnings acceleration", "pts", "Change in S&P 500 earnings growth over 3 months"),
         gauge("med_g", "Median company growth", "%", "Median member's trailing-four-quarter EPS growth"),
@@ -754,8 +884,10 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
         gauge("beat", "Beat rate", "%", "Members beating the EPS estimate in the last 3 months"),
         gauge("sur", "Average surprise", "%", "Average EPS surprise in the last 3 months"),
         gauge("rev_grow", "Revenue growth breadth", "%", "Members with revenue up more than 5% on a year"),
+        gauge("med_rev_g", "Median revenue growth", "%", "Median member's trailing-four-quarter revenue growth"),
         gauge("margin", "Profit margin (US companies)", "% of GDP", "Corporate profits after tax over GDP (BEA)"),
         gauge("ey", "S&P 500 earnings yield", "%", "12-month earnings over price"),
+        gauge("y10", "10-year Treasury yield", "%", "Monthly average (FRED DGS10)"),
         gauge("erp", "Earnings yield minus 10-year", "pts", "The Fed model gap"),
         gauge("dxy", "Dollar index (DXY)", "", "ICE weights on Federal Reserve exchange rates"),
         gauge("dxy_yoy", "Dollar index change on a year", "%", "A rising dollar trims S&P 500 earnings earned abroad"),
@@ -768,7 +900,7 @@ def build(earn, members, changes, shiller, fred, spx, today, sectors_extra=None)
         s: [v.get(m) for m in allm] for s, v in sorted(sec_net.items())}}
     return {
         "version": VERSION, "as_of": today, "rules": RULES, "spx": spx_row, "counts": counts, "companies": rows,
-        "sectors": sectors, "gauges": gauges, "record": test, "dxy_lead": dlead,
+        "sectors": sectors, "gauges": gauges, "record": test, "dxy_lead": dlead, "yoy_record": yrec,
         "shiller_last": last_e, "coverage": {"companies_with_history": len(comp), "months": len(mlist),
                                              "cov_1996": H["cov"].get(FIRST_MONTH), "cov_now": H["cov"].get(cur_m)},
     }, hist_out

@@ -182,7 +182,14 @@ def build_publishes_every_part():
     assert f["net"][i96] is not None and f["dxy"][i96] is not None and f["eps_yoy"][i96] is not None
     assert f["erp"][i96] is not None and f["margin"][ms.index("1996-01")] is not None
     assert set(hist["sectors"]) == {"Information Technology", "Energy", "Health Care"}
-    assert len(doc["gauges"]) == 14 and doc["gauges"][0]["id"] == "net"
+    assert len(doc["gauges"]) == 19 and doc["gauges"][0]["id"] == "net"
+    for g in doc["gauges"]:
+        if g["value"] is not None and g["year_ago"] is not None:
+            assert abs(g["change"] - (g["value"] - g["year_ago"])) < 0.06, g
+    assert "ago" in c and sum(c["ago"].values()) <= c["n"]
+    co = [r for r in doc["companies"] if r.get("dg") is not None]
+    assert co and all(abs(r["dg"] - max(-500, min(500, r["g"] - r["g_ago"]))) < 0.06 for r in co)
+    assert all("med_g_ago" in s_ for s_ in doc["sectors"])
 
 
 @test
@@ -201,6 +208,28 @@ def tests_are_walk_forward_and_labelled():
     for h in ("h6", "h12"):
         dl = doc["dxy_lead"][h]
         assert dl["verdict"] in ("leads", "no lead") and dl["train"]["n"] > 100 and dl["test"]["n"] > 50
+
+
+@test
+def change_on_a_year_record():
+    earn, members, shiller, spx, fred = world(5)
+    doc, _ = B.build(earn, members, [], shiller, fred, spx, "2026-12-19")
+    yr = doc["yoy_record"]
+    assert [x["id"] for x in yr["items"]] == [x[0] for x in B.YOY_ITEMS]
+    assert yr["buy_hold"]["train"]["months"] == 180
+    for x in yr["items"]:
+        assert x["verdict"] in ("edge", "risk", "none")
+        assert x.get("marks", "none") in ("price and earnings", "price", "earnings", "contrarian", "none")
+        if x.get("train"):
+            assert x["train"]["rule"]["months"] >= 120 and x["test"]["rule"]["months"] > 150, (x["id"], x["train"]["rule"]["months"])
+    net = next(x for x in yr["items"] if x["id"] == "net")
+    assert net["change"] is not None and net["unit"] == "pts"
+    dx = next(x for x in yr["items"] if x["id"] == "dxy")
+    assert dx["unit"] == "%" and dx["dir"] == -1
+    # yoy_change: points vs percent
+    vals = {"2000-01": 10.0, "2001-01": 12.0}
+    assert B.yoy_change(vals, "pts") == {"2001-01": 2.0}
+    assert abs(B.yoy_change(vals, "%")["2001-01"] - 20.0) < 1e-9
 
 
 @test
