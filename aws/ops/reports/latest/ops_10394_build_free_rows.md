@@ -1,0 +1,228 @@
+- `18:25:27` justhodl-market-stats-bank run 1: {"engine": "justhodl-market-stats-bank", "version": "1.0.0", "ids": 7, "cboe": {"asked": 507, "got": 489, "missing": 18, "errors": 0, "days_with_figures": 489}, "bitfinex": {"pos.size:1m:tBTCUSD:long": {"asked": 150, "got": 30, "errors": 48, "days": 30}, "pos.size:1m:tBTCUSD:short": {"asked": 150, "got": 0, "errors": 0, "days": 0}}, "seconds": 512.7}
+- `18:33:45` justhodl-exchange-breadth run 1: {"written": 112, "days_used": 1335, "skipped": 1, "splits_applied": 266, "seconds": 496.2}
+**Status:** success  
+**Duration:** 1970.8s  
+**Finished:** 2026-12-20T18:49:44+00:00  
+
+## Data
+
+| answering | not_deployed | rows |
+|---|---|---|
+|  | none |  |
+| 70 |  | 208 |
+
+## Log
+- `18:35:06` justhodl-index-breadth run 1: {"written": 188, "errors": [], "seconds": 80.4, "calendar_last": "2026-12-18"}
+- `18:45:59` OK   BITFINEX:BTCUSDLONGS      30 rows 2026-10-20..2026-12-19 last 93536.77884848 | tv 93617.32266885 | BTCLONGS (crypto)
+- `18:46:15` OK   INDEX:ADRE              1334 rows 2021-08-27..2026-12-18 last 3.1132 | tv None | ADRE (INDEX)
+- `18:46:32` OK   INDEX:AVVE              1334 rows 2021-08-27..2026-12-18 last 2937952552 | tv None | AVVE (INDEX)
+- `18:46:50` OK   INDEX:CPCS               489 rows 2025-01-09..2026-12-18 last 0.52 | tv None | CPCS (INDEX)
+- `18:46:58` OK   INDEX:DVCE              1334 rows 2021-08-27..2026-12-18 last 1917572091 | tv None | DVCE (INDEX)
+- `18:47:24` OK   INDEX:HIGE              1084 rows 2022-08-25..2026-12-18 last 33 | tv None | HIGE (INDEX)
+- `18:47:25` OK   INDEX:HLUS              1084 rows 2022-08-25..2026-12-18 last -201 | tv None | INDEX:HLUS
+- `18:47:25` OK   INDEX:LOWE              1084 rows 2022-08-25..2026-12-18 last 106 | tv None | LOWE (INDEX)
+- `18:47:27` OK   INDEX:M1HE              1314 rows 2021-09-27..2026-12-18 last 602 | tv None | M1HE (INDEX)
+- `18:47:28` OK   INDEX:M3HE              1272 rows 2021-11-24..2026-12-18 last 74 | tv None | M3HE (INDEX)
+- `18:47:28` OK   INDEX:M5HE              1330 rows 2021-09-02..2026-12-18 last 3210 | tv None | M5HE (INDEX)
+- `18:47:28` OK   INDEX:M6HE              1209 rows 2022-02-25..2026-12-18 last 56 | tv None | M6HE (INDEX)
+- `18:47:29` OK   INDEX:MAHC              1084 rows 2022-08-25..2026-12-18 last 44 | tv None | MAHC (INDEX)
+- `18:47:29` OK   INDEX:MAHE              1084 rows 2022-08-25..2026-12-18 last 33 | tv None | MAHE (INDEX)
+- `18:47:29` OK   INDEX:MALE              1084 rows 2022-08-25..2026-12-18 last 106 | tv None | MALE (INDEX)
+- `18:47:30` OK   INDEX:MALQ              1084 rows 2022-08-25..2026-12-18 last 162 | tv None | MALQ (INDEX)
+- `18:47:36` OK   INDEX:MYDB              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYDB (INDEX)
+- `18:47:36` OK   INDEX:MYDF              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYDF (INDEX)
+- `18:47:36` OK   INDEX:MYDJ              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYDJ (INDEX)
+- `18:47:37` OK   INDEX:MYDK              1329 rows 2021-08-27..2026-12-18 last 5 | tv None | MYDK (INDEX)
+- `18:47:37` OK   INDEX:MYDP              1329 rows 2021-08-27..2026-12-18 last 3 | tv None | MYDP (INDEX)
+- `18:47:38` OK   INDEX:MYDR              1329 rows 2021-08-27..2026-12-18 last 1 | tv None | MYDR (INDEX)
+- `18:47:38` OK   INDEX:MYDS              1329 rows 2021-08-27..2026-12-18 last 1 | tv None | MYDS (INDEX)
+- `18:47:38` OK   INDEX:MYDT              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYDT (INDEX)
+- `18:47:39` OK   INDEX:MYDW              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYDW (INDEX)
+- `18:47:39` OK   INDEX:MYDY              1329 rows 2021-08-27..2026-12-18 last -3 | tv None | MYDY (INDEX)
+- `18:47:39` OK   INDEX:MYHI              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYHI (INDEX)
+- `18:47:39` OK   INDEX:MYHJ              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYHJ (INDEX)
+- `18:47:40` OK   INDEX:MYHK              1329 rows 2021-08-27..2026-12-18 last 5 | tv None | MYHK (INDEX)
+- `18:47:40` OK   INDEX:MYHP              1329 rows 2021-08-27..2026-12-18 last 8 | tv None | MYHP (INDEX)
+- `18:47:40` OK   INDEX:MYHR              1329 rows 2021-08-27..2026-12-18 last 1 | tv None | MYHR (INDEX)
+- `18:47:41` OK   INDEX:MYHS              1329 rows 2021-08-27..2026-12-18 last 1 | tv None | MYHS (INDEX)
+- `18:47:41` OK   INDEX:MYHT              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYHT (INDEX)
+- `18:47:41` OK   INDEX:MYLB              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLB (INDEX)
+- `18:47:41` OK   INDEX:MYLE              1329 rows 2021-08-27..2026-12-18 last 149 | tv None | MYLE (INDEX)
+- `18:47:42` OK   INDEX:MYLF              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLF (INDEX)
+- `18:47:42` OK   INDEX:MYLI              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLI (INDEX)
+- `18:47:42` OK   INDEX:MYLJ              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLJ (INDEX)
+- `18:47:43` OK   INDEX:MYLK              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLK (INDEX)
+- `18:47:43` OK   INDEX:MYLP              1329 rows 2021-08-27..2026-12-18 last 5 | tv None | MYLP (INDEX)
+- `18:47:44` OK   INDEX:MYLQ              1329 rows 2021-08-27..2026-12-18 last 224 | tv None | MYLQ (INDEX)
+- `18:47:44` OK   INDEX:MYLR              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLR (INDEX)
+- `18:47:44` OK   INDEX:MYLS              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLS (INDEX)
+- `18:47:44` OK   INDEX:MYLT              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLT (INDEX)
+- `18:47:45` OK   INDEX:MYLW              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | MYLW (INDEX)
+- `18:47:50` OK   INDEX:NAHB              1084 rows 2022-08-25..2026-12-18 last 3 | tv None | NAHB (INDEX)
+- `18:47:51` OK   INDEX:NALO              1084 rows 2022-08-25..2026-12-18 last 162 | tv None | NALO (INDEX)
+- `18:47:53` OK   INDEX:NYDY              1329 rows 2021-08-27..2026-12-18 last 2 | tv None | NYDY (INDEX)
+- `18:47:54` OK   INDEX:NYDZ              1329 rows 2021-08-27..2026-12-18 last 5 | tv None | NYDZ (INDEX)
+- `18:47:55` OK   INDEX:NYHY              1329 rows 2021-08-27..2026-12-18 last 7 | tv None | NYHY (INDEX)
+- `18:47:55` OK   INDEX:NYHZ              1329 rows 2021-08-27..2026-12-18 last 5 | tv None | NYHZ (INDEX)
+- `18:47:57` OK   INDEX:NYLY              1329 rows 2021-08-27..2026-12-18 last 5 | tv None | NYLY (INDEX)
+- `18:47:58` OK   INDEX:NYLZ              1329 rows 2021-08-27..2026-12-18 last 0 | tv None | NYLZ (INDEX)
+- `18:48:00` OK   INDEX:PCP                489 rows 2025-01-09..2026-12-18 last 1.3514 | tv None | PCP (INDEX)
+- `18:48:02` OK   INDEX:PCPS               488 rows 2025-01-10..2026-12-18 last 1.9231 | tv None | PCPS (INDEX)
+- `18:48:05` OK   INDEX:PCSX               489 rows 2025-01-09..2026-12-18 last 0.88 | tv None | PCSX (INDEX)
+- `18:48:05` OK   INDEX:PCVI               489 rows 2025-01-09..2026-12-18 last 0.68 | tv None | PCVI (INDEX)
+- `18:48:08` OK   INDEX:UNCE              1334 rows 2021-08-27..2026-12-18 last 46 | tv None | UNCE (INDEX)
+- `18:49:34` OK   USI:ATHI.DJ             1335 rows 2021-08-26..2026-12-18 last 0 | tv None | USI:ATHI.DJ
+- `18:49:34` OK   USI:ATHI.US             1335 rows 2021-08-26..2026-12-18 last 2080 | tv None | USI:ATHI.US
+- `18:49:35` OK   USI:ATLO.DJ             1335 rows 2021-08-26..2026-12-18 last 0 | tv None | USI:ATLO.DJ
+- `18:49:35` OK   USI:ATLO.NY             1335 rows 2021-08-26..2026-12-18 last 143 | tv None | USI:ATLO.NY
+- `18:49:35` OK   USI:ATLO.US             1335 rows 2021-08-26..2026-12-18 last 1545 | tv None | USI:ATLO.US
+- `18:49:38` OK   USI:PCCE                 489 rows 2025-01-09..2026-12-18 last 0.52 | tv None | USI:PCCE
+- `18:49:38` OK   USI:PCT.HI.DJ           1335 rows 2021-08-26..2026-12-18 last 0.0 | tv None | USI:PCT.HI.DJ
+- `18:49:38` OK   USI:PCT.HI.US           1335 rows 2021-08-26..2026-12-18 last 16.49 | tv None | USI:PCT.HI.US
+- `18:49:39` OK   USI:PCT.LO.DJ           1335 rows 2021-08-26..2026-12-18 last 0.0 | tv None | USI:PCT.LO.DJ
+- `18:49:39` OK   USI:PCT.LO.US           1335 rows 2021-08-26..2026-12-18 last 12.25 | tv None | USI:PCT.LO.US
+- `18:49:44` OK   USI:YRHI.DJ             1084 rows 2022-08-25..2026-12-18 last 1 | tv None | USI:YRHI.DJ
+- `18:49:44` OK   USI:YRLO.DJ             1084 rows 2022-08-25..2026-12-18 last 1 | tv None | USI:YRLO.DJ
+- `18:49:44` none BITFINEX:BTCUSDSHORTS  <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none CRYPTOCAP:MATIC.D      <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADDT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADDU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADRC             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADRD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADRT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADRU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADVC             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADVD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADVU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:ADVV             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVDU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVRC             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVRD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVRT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVRU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVVT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVVU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:AVVV             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCMA             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCMC             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCMD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCME             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCMF             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCMM             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BCMU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BDI              <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BDMA             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BDMG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BDMM             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BDMU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BFMA             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BFMD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BFMM             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BGMA             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BGMM             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:BGMU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:CPCB             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DCFI             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DECC             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DECD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DTTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DTTW             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DUTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DVCC             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DVCT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:DVCU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYDB             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYDI             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYDP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYDS             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYDT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHB             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHF             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHI             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHJ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHM             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHR             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYHS             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLB             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLF             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLI             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLJ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLK             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLM             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLR             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLT             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:FYLY             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:G3LG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:G6DG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GALG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYDY             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYDZ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYHY             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYHZ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYLG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYLY             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:GYLZ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:LOWU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:MTTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:MUTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:MVTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:MWTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:N1HP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:N3HP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:N3LG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:N5HP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:N6HP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:N6LG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:NAHP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:NTH              <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:NYHP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:NYLG             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:PCFR             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:PCPB             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:PCQQ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:PCSP             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:PCXO             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:UNCD             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:UNCU             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Y0TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Y4TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Y6TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Y7TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Y8TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Y9TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YATH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YBTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YCTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YFTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YHTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YITH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YKTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YNTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YOTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YSTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YUTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:YYTH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z0TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z2TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z3TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z4TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z5FI             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z5OF             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z5TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z6TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none INDEX:Z9TH             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:BPI.NQ             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:BPI.US             <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:QSWN.EU            <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:QSWN.TC            <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:SPAX.EU            <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:SPAX.NV            <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:SPAX.TC            <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` none USI:XCCC.TC            <HTTPError 500: 'Internal Server Error'>
+- `18:49:44` b94 embedded: 2976 chars
+<!-- FEED-PACK-GZ-B64-BEGIN b94
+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
+FEED-PACK-GZ-B64-END -->
+- `18:49:44` ✅ 70 of 208 rows answer
