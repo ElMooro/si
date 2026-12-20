@@ -114,8 +114,8 @@ try {
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
   // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
   check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
-    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label) && /^Risk tools/.test(quick[11].label) && /^Turns/.test(quick[16].label) && /^Earnings growth/.test(quick[17].label)
-      && new Set(quick.map(x => x.icon)).size === 18 && new Set(quick.map(x => x.border)).size === 18 && new Set(quick.map(x => x.svg)).size === 18 && quick.every(x => x.h >= 30), quick);
+    quick.map(x => x.q).join() === 'heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime' && /^Heatmaps/.test(quick[0].label) && /^Strategies/.test(quick[1].label) && /^Engines/.test(quick[10].label) && /^Risk tools/.test(quick[11].label) && /^Turns/.test(quick[16].label) && /^Earnings growth/.test(quick[17].label) && /^Market regime/.test(quick[18].label)
+      && new Set(quick.map(x => x.icon)).size === 19 && new Set(quick.map(x => x.border)).size === 19 && new Set(quick.map(x => x.svg)).size === 19 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -150,6 +150,8 @@ try {
     ['t-turns', /Turns/, '00j6-turns-panel', (r) => r.links >= 6, 'trend turns and the cycles'],
     // Khalid 2026-12-19 15:37 UTC: "Add an icon under go that tracks different companies sp500 earnings growth or flat or dump"
     ['t-earn', /Earnings growth/, '00j7-earnings-growth-panel', (r) => r.links >= 10, 'the S&P 500 earnings growth desk: companies, breadth since 1996, gauges, dollar index'],
+    // Khalid 2026-12-19 17:48 UTC: "consolidate all my engines ... one single decision for ex: risk on , risk off, inflation, deflation"
+    ['t-regime', /Market regime/, '00j8-market-regime-panel', (r) => r.links >= 10, 'the one regime decision: risk on or off, growth, inflation, every engine behind it'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();

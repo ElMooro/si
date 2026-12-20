@@ -1,0 +1,17 @@
+{
+ "$comment": "Khalid, Dec 19 2026 17:48 UTC: \"consolidate all my engines to be able to come up with one unified decision ... risk on , risk off, inflation, deflation etc\". Market regime verdict pane: OSC entry xrgm (k:\"quant\", drawn by jh-chart-quant.js 1.8.0) and its row in the QUANT menu block. chart.html is unchanged. Peeled first inside peelVolYoY.",
+ "jh-chart-engine.js": {
+  "after": "0dee8e0ddede81656ddc291cc12de392eee430175054594616e1687565f2ee2f",
+  "before": "40ca3bf413267ad89f3b7a950f02f7e50d90027a1f00fa65b8a3e537527366c8",
+  "pairs": [
+   [
+    "    {id:\"xdxy\",n:\"Dollar index vs S&P 500 earnings\",on:0,cat:\"Quant\",k:\"quant\",c:\"#42a5f5\"},\n    /* 2026-12-20 market regime verdict (jh-chart-quant.js 1.8.0): one call from every engine, risk score with inflation and growth */\n    {id:\"xrgm\",n:\"Market regime verdict (every engine)\",on:0,cat:\"Quant\",k:\"quant\",c:\"#f97316\"},\n",
+    "    {id:\"xdxy\",n:\"Dollar index vs S&P 500 earnings\",on:0,cat:\"Quant\",k:\"quant\",c:\"#42a5f5\"},\n"
+   ],
+   [
+    "      row(\"xdxy\",\"Dollar index (DXY) vs S&P 500 earnings growth\")+\n      row(\"xrgm\",\"Market regime verdict: risk on or off, inflation, growth\")+\n",
+    "      row(\"xdxy\",\"Dollar index (DXY) vs S&P 500 earnings growth\")+\n"
+   ]
+  ]
+ }
+}

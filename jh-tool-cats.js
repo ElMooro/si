@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -27,6 +27,7 @@
     pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
     turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
     earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
+    scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
   };
   var CATS = [
     { id: "t-risk", label: "Risk tools", icon: "shield", rgb: "16,185,129",
@@ -125,7 +126,23 @@
         ["/earnings-growth.html#s-record", "Tested record of the earnings gauges"],
         ["/earnings-season.html", "Earnings season scorecard"],
         ["/earnings.html", "Earnings calendar"],
-        ["/earnings-quality.html", "Earnings quality"]] }];
+        ["/earnings-quality.html", "Earnings quality"]] },
+    /* Khalid, 2026-12-19 17:48 UTC: "consolidate all my engines to be able to come up with one unified decision ... risk on , risk
+       off, inflation, deflation etc" (justhodl-regime-verdict, /regime-verdict.html) */
+    { id: "t-regime", label: "Market regime", icon: "scale", rgb: "249,115,22",
+      tip: "One decision from every engine: risk on or off, growth, inflation or disinflation, liquidity, credit, rates, dollar, tested since 1996",
+      note: "Each reading weighted by its tested edge on 1996-2010 and judged on 2011 onward; the Regime icon sits on the chart's Quant line.",
+      links: [
+        ["/regime-verdict.html#s-today", "The decision today: risk on or off, growth, inflation"],
+        ["/regime-verdict.html#s-axes", "Every reading behind each call, with its weight"],
+        ["/regime-verdict.html#s-history", "Each call since 1996, with change on a year"],
+        ["/regime-verdict.html#s-engines", "Every other engine today, S&P 500 first"],
+        ["/regime-verdict.html#s-record", "Tested record of each call"],
+        ["/regime-board.html", "Regime board: best assets for today's regime"],
+        ["/regime.html", "Regime engine: growth and inflation quadrant"],
+        ["/regime-map.html", "Risk map: booming vs destroyed"],
+        ["/crisis-score.html", "Crisis score"],
+        ["/combined-score.html", "Combined score"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

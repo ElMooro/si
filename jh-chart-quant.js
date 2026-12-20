@@ -1,4 +1,4 @@
-/* jh-chart-quant.js 1.7.2 (2026-12-19; 1.7.2 monthly wording; 1.7.1 VolYoY reads volume from its first bar (crypto, weekly); 1.7.0 adds xvoly (volume change on a year); 1.6.0 adds xeps (S&P 500 earnings breadth and growth) and xdxy (dollar index against earnings growth); 1.4.1 redraws the combined score pane once a stock's pick ranks arrive; 1.4.0 adds xscore, the combined score of the tested tools; 1.3.0 adds the third batch: calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility; 1.2.0 adds xpick, the hedge fund picking models' ranks of an S&P 500 stock) jh-reskin-skip (state colours are meaning, not theme)
+/* jh-chart-quant.js 1.8.0 (2026-12-20; 1.8.0 adds xrgm, the market regime verdict from every engine; 1.7.2 monthly wording; 1.7.1 VolYoY reads volume from its first bar (crypto, weekly); 1.7.0 adds xvoly (volume change on a year); 1.6.0 adds xeps (S&P 500 earnings breadth and growth) and xdxy (dollar index against earnings growth); 1.4.1 redraws the combined score pane once a stock's pick ranks arrive; 1.4.0 adds xscore, the combined score of the tested tools; 1.3.0 adds the third batch: calendar effects, VIX term structure, SKEW, risk appetite, CAPE valuation, Fed net liquidity; 1.1.0 adds the second batch: volatility risk premium, correlation & crash link, CUSUM breaks, credit spread trend, drawdown & Ulcer, fragility; 1.2.0 adds xpick, the hedge fund picking models' ranks of an S&P 500 stock) jh-reskin-skip (state colours are meaning, not theme)
    "Quant": eight tools hedge funds and institutions use every day, each tested on history since 1996.
    Khalid, 2026-12-19: "Any other mathematical tools worth adding to my system? Focus on the widely used by hedge funds and
    institutional invetsors first" ... "Test and add all 8".
@@ -19,7 +19,7 @@
    on 1996-2010 and checked on 2011-2026; every hover says plainly what worked and what did not. */
 (function(){
   "use strict";
-  var VERSION="1.7.2";
+  var VERSION="1.8.0";
   var RECORD={"garch":{"verdict":"edge","what":"next 21 trading days' volatility","markets":{"train":67,"test":82},"qlike":{"train":{"garch":0.243,"ewma":0.253,"last_month":0.314,"last_3m":0.252,"last_year":0.33},"test":{"garch":0.304,"ewma":0.38,"last_month":0.461,"last_3m":0.396,"last_year":0.393}},"beats":{"train":{"last_month":97,"ewma":67},"test":{"last_month":100,"ewma":99}},"miss_pts":{"test":{"garch":3.5,"ewma":3.6,"last_month":3.9}},"miss_pct":{"test":{"garch":35,"ewma":31,"last_month":33}}},"cvar":{"verdict":"edge","what":"1-day 95% value at risk and expected shortfall (CVaR)","days":{"train":166645,"test":309493},"fhs":{"train":{"breach":4.98,"es":1.0},"test":{"breach":5.07,"es":1.01}},"hist":{"train":{"breach":5.47,"es":1.05},"test":{"breach":5.25,"es":1.04}},"normal":{"train":{"breach":4.42,"es":1.12},"test":{"breach":4.35,"es":1.17}}},"voltarget":{"verdict":"risk","what":"size = the market's own normal volatility / GARCH forecast (capped at 2x), against holding the same average amount","markets":{"train":67,"test":82},"sharpe_better_pct":{"train":70,"test":48},"drawdown_better_pct":{"train":85,"test":74},"median":{"train":{"sharpe":[0.39,0.47],"mdd":[-68.9,-59.6],"cvar":[4.95,3.88]},"test":{"sharpe":[0.5,0.49],"mdd":[-55.5,-52.2],"cvar":[4.04,3.6]}},"spx":{"train":{"hold":{"cagr":3.9,"vol":22.5,"sharpe":0.28,"mdd":-59.1},"vt":{"cagr":3.9,"vol":17.3,"sharpe":0.31,"mdd":-50.9}},"test":{"hold":{"cagr":11.1,"vol":16.9,"sharpe":0.71,"mdd":-33.5},"vt":{"cagr":8.8,"vol":12.9,"sharpe":0.72,"mdd":-17.4}}}},"momentum":{"verdict":"risk","what":"12-1 month momentum (price change from 12 months ago to 1 month ago), month end","next_month":{"train":{"up":1.4,"down":0.74},"test":{"up":1.06,"down":1.11}},"spx_next_month":{"train":{"up":1.02,"down":-0.77,"down_n":52},"test":{"up":0.87,"down":1.54,"down_n":27}},"long_flat":{"train":{"sharpe":[0.45,0.44],"mdd":[-47.3,-67.8]},"test":{"sharpe":[0.37,0.5],"mdd":[-38.2,-46.8]}},"portfolio":{"markets":32,"train":{"long_short":1.11,"long_flat":1.17,"hold":0.81,"mdd":[-9.2,-6.2,-13.8]},"test":{"long_short":0.2,"long_flat":0.24,"hold":0.18,"mdd":[-10.3,-9.1,-13.1]}}},"regime":{"verdict":"risk","what":"3-state hidden Markov model on S&P 500 daily moves (calm, stressed, crisis), fitted on 1990-2010","states":{"calm":{"ret":18.2,"vol":9.3},"stressed":{"ret":2.2,"vol":18.2},"crisis":{"ret":-43.6,"vol":44.2}},"rule":{"calm":1.0,"stressed":0.5,"crisis":0.25},"spx":{"train":{"hold":{"cagr":4.9,"sharpe":0.33,"mdd":-56.8},"rule":{"cagr":3.5,"sharpe":0.38,"mdd":-35.8}},"test":{"hold":{"cagr":11.7,"sharpe":0.73,"mdd":-33.9},"rule":{"cagr":7.1,"sharpe":0.74,"mdd":-13.7}}},"dip5":{"train":{"calm":7,"stressed":20,"crisis":53},"test":{"calm":10,"stressed":21,"crisis":45}}},"hurst":{"verdict":"none","what":"Hurst exponent on the last 252 days (variance scaling): above 0.5 trending, below mean-reverting","median_h":{"train":0.45,"test":0.47},"trend_payoff":{"train":{"above_055":0.12,"all":0.05},"test":{"above_055":0.01,"all":0.04}},"revert_payoff":{"train":{"below_045":0.01,"all":0.014},"test":{"below_045":0.017,"all":0.009}}},"carry":{"verdict":"edge","what":"currency carry: long the 4 currencies paying the most interest over the dollar, short the 4 paying the least, monthly (9 major + 5 emerging)","basket":{"train":{"sharpe":0.77,"cagr":7.5,"mdd":-17.4},"test":{"sharpe":0.5,"cagr":3.7,"mdd":-17.5}},"g10_only":{"train":0.62,"test":0.35},"single":{"train":{"pos":0.49,"neg":-0.14},"test":{"pos":-0.02,"neg":-0.16}},"bond_curve":{"train":{"rule":0.32,"hold":0.35},"test":{"rule":0.07,"hold":0.04,"mdd":[-23.8,-32.6]}},"no_data":"commodity carry needs futures curves; no free history, so it is left out"},"kalman":{"verdict":"risk","what":"local linear trend Kalman filter on log prices; trend up when the filtered slope is above 0","spx":{"train":{"kalman":{"sharpe":0.39,"mdd":-35.5,"switches":4.3},"sma200":{"sharpe":0.49,"mdd":-28.3,"switches":8.5},"hold":{"sharpe":0.33,"mdd":-56.8}},"test":{"kalman":{"sharpe":0.73,"mdd":-22.4,"switches":4.2},"sma200":{"sharpe":0.65,"mdd":-19.7,"switches":8.4},"hold":{"sharpe":0.71,"mdd":-33.9}}},"markets":{"train":{"kalman":0.29,"sma200":0.31,"hold":0.42},"test":{"kalman":0.37,"sma200":0.37,"hold":0.5}},"lag_days":{"kalman":26,"sma200":34,"cross50_200":74},"q_ratio":0.003}};
   var IDS=["xmom","xvt","xgarch","xreg","xhurst","xcarry","xcvar"];
   var URLS={reg:"/data/quant-tools/regime.json", carry:"/data/quant-tools/carry.json"};
@@ -1019,6 +1019,52 @@
   var tipPrev3=tip;
   tip=function(id){ return id==="xeps"||id==="xdxy"?egTip(id):tipPrev3(id); };
 
+  /* ============================================================= 1.8.0: market regime verdict (2026-12-20)
+     Khalid, 2026-12-19 17:48 UTC: "consolidate all my engines to be able to come up with one unified decision that takes all the
+     info from various engines and process them and analyze them to come up with one single decision for ex: risk on , risk off,
+     inflation, deflation etc". From the daily engine justhodl-regime-verdict (/data/regime-verdict/history.json and
+     /data/regime-verdict.json). Market-wide (the same on every chart), monthly since 1996:
+       xrgm  Regime verdict   the risk score (bars: green = risk on above +0.10, red = risk off below -0.10), with the inflation
+                              score (amber) and the growth score (cyan); the readout carries today's decision and each call's record. */
+  URLS.rvh="/data/regime-verdict/history.json"; URLS.rvd="/data/regime-verdict.json";
+  D.rvh={doc:null,state:"idle",at:0,err:""}; D.rvd={doc:null,state:"idle",at:0,err:""};
+  REDRAW.rvh=["xrgm"]; REDRAW.rvd=["xrgm"];
+  function rvSeries(H, d, ax, colorFn){
+    var ms=H.months||[], v=(H.axes||{})[ax]||[], keys=dayKeys(d), out=[], i;
+    for(i=0;i<d.length;i++){ var j=lastAtOrBefore(ms, keys[i].slice(0,7)); if(j<0||!num(v[j])) continue;
+      var p={time:d[i].time, value:v[j]}; if(colorFn) p.color=colorFn(v[j]); out.push(p); }
+    return out;
+  }
+  function rvAxis(id){ return ((D.rvd.doc||{}).axes||[]).filter(function(a){ return a.id===id; })[0]||{}; }
+  function rvWord(v){ return v==="edge"?"tested edge after 2010":(v==="cuts risk"?"cuts risk after 2010":(v==="weak edge"?"weak edge after 2010":(v==="no edge"?"no edge after 2010":"not tested"))); }
+  function rvTip(){
+    var doc=D.rvd.doc||{}, lines=["Market regime verdict: one call from every engine. "+((doc.headline||{}).text||"")];
+    (doc.axes||[]).forEach(function(a){ var te=a.test||{};
+      lines.push(a.name+": "+a.label+" (score "+(num(a.score)?(a.score>=0?"+":"\u2212")+Math.abs(a.score).toFixed(2):"\u2014")+"). "+a.n_tested+" of "+a.n_legs+" readings weighted; since 2011 right "+(num(te.hit)?te.hit+"%":"\u2014")+" of called months vs base "+(num(te.best_guess)?te.best_guess+"%":"\u2014")+": "+rvWord(a.verdict)+"."); });
+    var co=(((doc.record||{}).crash_odds||{}).test)||{};
+    if(co.down&&co.up) lines.push("Since 2011: after risk off calls the S&P 500 fell 7% or more within 3 months "+co.down.fall_pct+"% of the time, after risk on calls "+co.up.fall_pct+"%.");
+    lines.push("Weights set on 1996-2010 from each reading's tested edge, frozen and judged on 2011 onward. Every reading and the full record: /regime-verdict.html");
+    return lines.join("\n");
+  }
+  function drawRgm(ctx, d){
+    if(D.rvd.state==="idle") load("rvd");
+    var H=D.rvh;
+    if(H.state!=="ok"){ load("rvh"); readout(ctx, H.state==="err"?"could not load ("+H.err+")":"loading\u2026", H.state==="err"?"could not load":"loading\u2026"); return null; }
+    var risk=rvSeries(H.doc, d, "risk", function(v){ return v>0.1?"rgba(38,166,154,.65)":(v<-0.1?"rgba(239,83,80,.65)":"rgba(140,140,140,.45)"); });
+    var infl=rvSeries(H.doc, d, "inflation"), grow=rvSeries(H.doc, d, "growth");
+    if(!risk.length){ readout(ctx,"no regime verdict for these dates (monthly from 1996)","from 1996",rvTip()); return null; }
+    var hs=ctx.c.addHistogramSeries({color:"rgba(38,166,154,.65)",priceLineVisible:false,lastValueVisible:true,title:"risk score",base:0}); hs.setData(risk); ctx.out.push(hs);
+    if(infl.length){ var li=ctx.c.addLineSeries({color:COL.amber,lineWidth:2,lastValueVisible:true,priceLineVisible:false,title:"inflation score"}); li.setData(infl); ctx.out.push(li); }
+    if(grow.length){ var lg=ctx.c.addLineSeries({color:COL.cyan,lineWidth:1,lastValueVisible:true,priceLineVisible:false,title:"growth score"}); lg.setData(grow); ctx.out.push(lg); }
+    guide(ctx.c, ctx, risk, 0.1, "on", 2); guide(ctx.c, ctx, risk, -0.1, "off", 2); guide(ctx.c, ctx, risk, 0, "", 3);
+    var doc=D.rvd.doc||{}, h=doc.headline||{}, r=rvAxis("risk"), inf=rvAxis("inflation"), g=rvAxis("growth");
+    readout(ctx, "Regime verdict: "+(h.text||"\u2014")+" \u00b7 risk "+(num(r.score)?(r.score>=0?"+":"\u2212")+Math.abs(r.score).toFixed(2):"\u2014")+" ("+rvWord(r.verdict)+") \u00b7 inflation "+(inf.label||"\u2014")+" ("+rvWord(inf.verdict)+") \u00b7 growth "+(g.label||"\u2014")+" \u00b7 "+(doc.as_of||""),
+      (h.risk||"Regime")+" \u00b7 "+(inf.label||""), rvTip());
+    return risk.map(function(p){ return {time:p.time, value:p.value}; });
+  }
+  var tipPrev4=tip;
+  tip=function(id){ return id==="xrgm"?rvTip():tipPrev4(id); };
+
   function draw(ctx){
     if(!ctx||!ctx.c||!ctx.o) return null;
     var d=(ctx.d||[]).filter(function(b){ return b&&b.time!=null&&num(val(b)); });
@@ -1033,6 +1079,7 @@
     if(id==="xscore") return drawScore(ctx, d);
     if(id==="xeps") return drawEps(ctx, d);
     if(id==="xdxy") return drawDxyEarn(ctx, d);
+    if(id==="xrgm") return drawRgm(ctx, d);
     if(id==="xvts") return drawVts(ctx, d);
     if(id==="xskew") return drawSkew(ctx, d);
     if(id==="xrai") return drawRai(ctx, d);
@@ -1117,13 +1164,13 @@
       var v=t[k]; return typeof v==="function"?v.bind(t):v; }});
     return {c:c, o:ctx.o, head:ctx.head, out:ctx.out, sym:ctx.sym, tf:ctx.tf, remap:remap};
   }
-  var api={version:VERSION, ids:IDS.concat(IDS_MORE,["xpick"],IDS_TIMING,["xscore","xeps","xdxy"]), ids_more:IDS_MORE, ids_timing:IDS_TIMING, record_timing:RECORD_TIMING, pickSym:pickSym, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
+  var api={version:VERSION, ids:IDS.concat(IDS_MORE,["xpick"],IDS_TIMING,["xscore","xeps","xdxy","xrgm"]), ids_more:IDS_MORE, ids_timing:IDS_TIMING, record_timing:RECORD_TIMING, pickSym:pickSym, record:RECORD, record_more:RECORD_MORE, calc:calc, draw:draw, kalmanLine:kalmanLine, tip:tip, carryKind:carryKind, load:load,
     math:{logReturns:logReturns, garchFit:garchFit, garchFilter:garchFilter, horizonVar:horizonVar, hurstVR:hurstVR, kalman:kalman, varCvar:varCvar,
       ulcer:ulcer, painStats:painStats, ewmaCorr:ewmaCorr, rollingCorr:rollingCorr, corrForecast:corrForecast, crashLink:crashLink, cusumState:cusumState,
       calFlags:calFlags, rollEdge:rollEdge},
     state:function(){ return {reg:D.reg.state, carry:D.carry.state, mkt:D.mkt.state, spx:D.spx.state, tim:D.tim.state, tim_as_of:D.tim.doc&&D.tim.doc.as_of, reg_as_of:D.reg.doc&&D.reg.doc.as_of, regime:D.reg.doc&&D.reg.doc.now, market:D.mkt.doc&&D.mkt.doc.now, mkt_as_of:D.mkt.doc&&D.mkt.doc.as_of}; },
     _set:function(which, doc){ D[which].doc=doc; D[which].state=doc?"ok":"idle"; D[which].at=Date.now(); },
-    scoreId:scoreId, scoreTip:scoreTip, egTip:egTip, egCompany:egCompany, _daily:DLY, dailyCtx:dailyCtx,
+    scoreId:scoreId, scoreTip:scoreTip, egTip:egTip, rvTip:rvTip, egCompany:egCompany, _daily:DLY, dailyCtx:dailyCtx,
     _setPick:function(t, doc){ PS[t]={doc:doc, state:doc?"ok":"none", at:Date.now(), err:""}; }};
   if(typeof window!=="undefined") window.JHQuant=api;
   if(typeof module!=="undefined" && module.exports) module.exports=api;

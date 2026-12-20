@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.8";
+  window.__jhFredUi = "1.5.9";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -127,7 +127,12 @@
       "Each breadth and growth gauge was tested as a rule for holding the S&P 500 (picked on 1996-2010, checked on 2011-2026); the pane's hover carries each record.\n" +
       "Every company, sectors and the gauges funds watch: /earnings-growth.html"],
     ["ind", "xdxy", "DXY", "Dollar index (DXY) against S&P 500 earnings growth: the dollar's change on a year (ICE weights on the Federal Reserve's exchange rates) and earnings growth on a year, monthly since 1990.\n" +
-      "Tested since 1996 as a lead for earnings growth 6 and 12 months out and as a rule for holding the S&P 500 (picked on 1996-2010, checked on 2011-2026); the pane's hover carries the record."]];
+      "Tested since 1996 as a lead for earnings growth 6 and 12 months out and as a rule for holding the S&P 500 (picked on 1996-2010, checked on 2011-2026); the pane's hover carries the record."],
+    /* Market regime verdict (2026-12-20; Khalid, 2026-12-19 17:48 UTC: "consolidate all my engines to be able to come up with one
+       unified decision ... risk on , risk off, inflation, deflation etc"): justhodl-regime-verdict, /regime-verdict.html */
+    ["ind", "xrgm", "Regime", "Market regime verdict: one call from every engine. Bars: the risk score (green = risk on, red = risk off); lines: the inflation and growth scores, monthly since 1996, the same on every chart.\n" +
+      "Each of 83 readings (quant tools, combined score, beta vs leaders, earnings growth, the regime engine, the regime board, US cycle, FRED) is weighted by its tested edge on 1996-2010 and judged on 2011 onward: the inflation call held up, the risk call cuts risk (risk-off months came before more 7% falls), growth is a weak edge.\n" +
+      "Every reading, each axis and the full record: /regime-verdict.html"]];
 
   function U() { return W.JHFredUnits || null; }
   function isDefault() { return (sel.unit || "lin") === "lin" && !sel.freq; }

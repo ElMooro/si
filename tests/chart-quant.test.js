@@ -526,7 +526,7 @@ test('volume change on a year: its own icon after MomYoY, a pane coloured by the
   const eng = read('jh-chart-engine.js');
   assert.ok(eng.includes('{id:"xvoly",n:"Volume, change on a year",on:0,cat:"Quant",k:"quant",c:"#26a69a"},'));
   const L = require('./fixtures/chart-volyoy/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelRegimeVerdict(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // regime verdict layer (Dec 20) sits on top
   assert.equal(sha(ledger.peelVolYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });
 
