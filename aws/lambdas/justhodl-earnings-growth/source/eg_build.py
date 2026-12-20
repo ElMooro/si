@@ -21,7 +21,7 @@ from bisect import bisect_right
 from datetime import date, timedelta
 import math
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 FIRST_MONTH = "1996-01"
 TRAIN_END = "2010-12"
 FLAT = 5.0               # +-5% on a year counts as flat
@@ -629,9 +629,12 @@ def yoy_change_test(hist, ret_next, rf_next, fwd6, mlist, last_full, last_known)
                      and r["fwd_up"] < r["fwd_down"] - 2 for r in (tr, te))
         row.update(res)
         row["verdict"] = te["verdict"] if price else "none"
+        # a strong negative link in both periods: a big rise on a year comes before slower earnings growth (growth rates turn back)
+        revert = tr["corr"] is not None and te["corr"] is not None and tr["corr"] < -0.3 and te["corr"] < -0.3
         row["earnings_lead"] = bool(earn)
+        row["earnings_reverts"] = bool(revert)
         row["marks"] = ("price and earnings" if price and earn else "price" if price else "earnings" if earn
-                        else "contrarian" if contra else "none")
+                        else "reverts" if revert else "contrarian" if contra else "none")
         out.append(row)
     return {"buy_hold": bh, "items": out, "turn_quiet": TURN_QUIET}
 

@@ -1052,7 +1052,7 @@
     [].forEach.call(box.querySelectorAll("button"), function(b){ var on=b.getAttribute("data-egm")===cur; b.style.color=on?"#00e5ff":"#9aa0aa"; b.style.borderColor=on?"#00e5ff":"#2c2c2c"; });
   }
   function egYoyTest(id){ var x=(((D.egd.doc||{}).yoy_record||{}).items||[]).filter(function(r){ return r.id===id; })[0]; return x||{}; }
-  function egMarks(x){ var m=x.marks||"none"; return m==="price and earnings"?"marked turns in prices and earnings":(m==="price"?(x.verdict==="risk"?"cut risk as a rule":"tested edge as a rule"):(m==="earnings"?"led earnings":(m==="contrarian"?"worked backwards (contrarian)":"no tested edge"))); }
+  function egMarks(x){ var m=x.marks||"none"; return m==="price and earnings"?"marked turns in prices and earnings":(m==="price"?(x.verdict==="risk"?"cut risk as a rule":"tested edge as a rule"):(m==="earnings"?"led earnings":(m==="reverts"?"a big rise came before slower earnings growth":(m==="contrarian"?"worked backwards (contrarian)":"no tested edge")))); }
   function egSeries(H, d, field, colorFn, clip){
     var ms=H.months||[], v=egVals(H, field), keys=dayKeys(d), out=[], i;
     for(i=0;i<d.length;i++){ var j=lastAtOrBefore(ms, keys[i].slice(0,7)); if(j<0||!num(v[j])) continue;

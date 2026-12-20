@@ -129,9 +129,9 @@
     return h + "</tbody></table></div><p class='pm-note'>Correlation of the dollar index's change on a year with how much S&amp;P 500 earnings growth changes over the next 6 or 12 months; a negative number means a stronger dollar came before slower earnings growth. The dollar threshold was picked on 1996-2010.</p>";
   }
   /* 1.1.0: each indicator's change from a year ago, and whether it marked turns (doc.yoy_record) */
-  var MARKS = { "price and earnings": "MARKS TURNS: PRICE AND EARNINGS", price: "MARKS TURNS: PRICE", earnings: "LEADS EARNINGS", contrarian: "CONTRARIAN", none: "NO EDGE" };
+  var MARKS = { "price and earnings": "MARKS TURNS: PRICE AND EARNINGS", price: "MARKS TURNS: PRICE", earnings: "LEADS EARNINGS", reverts: "EARNINGS TURN BACK", contrarian: "CONTRARIAN", none: "NO EDGE" };
   function marksTag(x) {
-    var m = x.marks || "none", c = m === "none" ? "none" : (m === "contrarian" ? "risk" : (x.verdict === "risk" && m === "price" ? "risk" : "edge"));
+    var m = x.marks || "none", c = m === "none" ? "none" : (m === "contrarian" || m === "reverts" ? "risk" : (x.verdict === "risk" && m === "price" ? "risk" : "edge"));
     if (m === "price" && x.verdict === "risk") return "<span class='pm-v risk'>CUTS RISK</span>";
     return "<span class='pm-v " + c + "'>" + MARKS[m] + "</span>";
   }

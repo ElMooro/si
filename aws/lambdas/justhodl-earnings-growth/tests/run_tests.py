@@ -219,7 +219,7 @@ def change_on_a_year_record():
     assert yr["buy_hold"]["train"]["months"] == 180
     for x in yr["items"]:
         assert x["verdict"] in ("edge", "risk", "none")
-        assert x.get("marks", "none") in ("price and earnings", "price", "earnings", "contrarian", "none")
+        assert x.get("marks", "none") in ("price and earnings", "price", "earnings", "reverts", "contrarian", "none")
         if x.get("train"):
             assert x["train"]["rule"]["months"] >= 120 and x["test"]["rule"]["months"] > 150, (x["id"], x["train"]["rule"]["months"])
     net = next(x for x in yr["items"] if x["id"] == "net")
