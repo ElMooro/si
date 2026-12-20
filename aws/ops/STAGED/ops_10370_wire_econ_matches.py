@@ -63,7 +63,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             return type(e).__name__
 
-    with report("ops_10370_wire_econ_matches") as r:
+    with report("ops_10370_wire_econ_matches" if tag == "ops_10370_econ_picks" else "ops_10374_rewire_econ_routes" if tag == "ops_10374_econ_picks" else "ops_wire_" + tag) as r:
         cfg = lam.get_function_configuration(FunctionName="justhodl-symdir")
         r.kv(picks_file=tag, picks=len(picks), symdir_modified=cfg.get("LastModified", "")[:19])
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
