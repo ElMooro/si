@@ -180,7 +180,7 @@ test('main chart: Units sits on the ticker line, Frequency under it, and a pick 
   const out = TX.change(bars.map((b) => ({ time: b.time, value: b.close })), 'fu_pc1');
   assert.ok(out.length > 300 && near(out[out.length - 1].value, (499 / 447 - 1) * 100, 9), 'year-ago on the weekly grid');
   // then roll it up to monthly: the mode stays the FRED one and its label says so
-  const fb = row.children[0]; fb.dispatch('click');
+  const fb = row.children.find((c) => c.classList.contains('jhfu-b')); fb.dispatch('click');   // the row's eye (Dec 20) sits before it
   const menu2 = DOC.body.children.find((c) => c.classList.contains('jhfu-m'));
   assert.match(menu2.innerHTML, /Weekly, Ending .* \(native\)/); assert.match(menu2.innerHTML, /Monthly/); assert.doesNotMatch(menu2.innerHTML, /Weekly, Ending Friday</);
   const b2 = new El('button'); b2.attrs = { 'data-k': 'freq', 'data-v': 'm' }; b2.closest = () => b2;

@@ -189,6 +189,24 @@ RECORD_MORE = {
         # S&P 500 (SPY volume): next 3 months after volume up more than 25%, vs any month
         "spx": {"train": {"vol_up": 1.78, "all": 1.88}, "test": {"vol_up": 4.51, "all": 3.15}},
     },
+    "spryoy": {
+        "verdict": "risk",
+        "what": "price spread change on a year: the last 21 days' average daily range (high minus low, % of the prior close) against the same 21 days a year earlier",
+        "markets": {"train": 67, "test": 83},
+        # rule picked on 1996-2010 among +0/+25/+50% by the share of markets with a better Sharpe: half a position while the spread is up 50%+ on a year
+        "th": 50,
+        "drawdown_better_pct": {"train": 93, "test": 83},
+        "sharpe_better_pct": {"train": 73, "test": 42},
+        "median_mdd_cut": {"train": 5.9, "test": 4.0},
+        "spx": {"train": {"rule": {"cagr": 4.5, "sharpe": 0.35, "mdd": -45.0}, "hold": {"cagr": 4.9, "sharpe": 0.33, "mdd": -56.8}},
+                "test": {"rule": {"cagr": 9.5, "sharpe": 0.74, "mdd": -23.5}, "hold": {"cagr": 11.3, "sharpe": 0.71, "mdd": -33.9}}},
+        # month ends, all markets: a fall of more than 10% within 3 months, spread up 50%+ vs the other months
+        "dip10": {"train": [54, 32], "test": [32, 30]},
+        # next 3 months' return, spread up 50%+ vs the other months (it flipped after 2010: wide spreads were followed by rebounds)
+        "next3m": {"train": [1.90, 4.29], "test": [6.72, 3.54]},
+        # next 3 months' average spread as a multiple of today's: spikes fade
+        "spread_next": {"train": [0.94, 1.06], "test": [0.85, 1.11]},
+    },
     "pain": {
         "verdict": "none",
         "what": "drawdown from the high, Ulcer index (root mean square drawdown over a year), and the Martin, Sortino and Calmar ratios over 3 years",
@@ -220,7 +238,7 @@ RECORD_MORE = {
     },
 }
 
-TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility", "momyoy", "volyoy"]
+TOOLS_MORE = ["vrp", "corr", "cusum", "credit", "pain", "fragility", "momyoy", "volyoy", "spryoy"]
 
 
 # Third batch (2026-12-19 12:57 UTC, Khalid: "Add more proven hedge funds and institutional investors tools that my system dont

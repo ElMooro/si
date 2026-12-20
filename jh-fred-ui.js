@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.10";
+  window.__jhFredUi = "1.5.11";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -75,6 +75,8 @@
       "Tested since 1996 on 35 markets, rule picked on 1996-2010: with momentum still up but weaker than a year ago, it turned negative within 6 months 29% of the time vs 21% after 2010 (23% vs 19% before). Half a position while it is negative cut the worst drop on 86% of markets after 2010 (S&P 500 -19% vs -24%) but return per unit of risk was better on only 31%.\nVerdict: an early warning that cuts risk; it does not add return."],
     ["ind", "xvoly", "VolYoY", "Volume change on a year: the last month's average trading volume against the same month a year earlier; green = volume confirms a rising price, red = heavy volume while the price fell.\n" +
       "Tested since 1996 on 82 large US stocks and funds: volume up 25%+ with the price up beat the average by 6.9 pts over the next 3 months after 2010, but only 1.4 pts before (ahead in 48% of quarters); for the S&P 500 it did not time the market.\nVerdict: no tested edge you can rely on; shown for reference."],
+    ["ind", "xspry", "Spread", "Price spread: each bar's high minus its low as % of the prior close, averaged over the last month; the window has two views, the spread itself or its % change from a year ago (buttons inside the window).\n" +
+      "Tested since 1996 on 83 markets, rule picked on 1996-2010: half a position while the spread is up 50%+ on a year cut the worst drop on 83% of markets after 2010 (S&P 500 -24% vs -34%), but return per unit of risk was better on only 42%.\nVerdict: cuts risk; it does not add return."],
     ["ind", "xvt", "VolT", "Volatility target size: how much of a normal position to hold so it carries its usual risk (normal volatility / GARCH forecast, max 2x).\n" +
       "Tested since 1996 on 82 markets: worst drop smaller on 74% after 2010; S&P 500 worst drop -17% vs -34%, same return per unit of risk.\nVerdict: cuts risk; it does not add return."],
     ["ind", "xgarch", "GARCH", "GARCH(1,1) forecast of the next 21 trading days' volatility.\n" +
@@ -176,12 +178,35 @@
       ".jhfu-f{display:flex;align-items:center;gap:6px;margin-top:3px;font:500 10.5px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#8a8a8a;pointer-events:auto;flex-wrap:wrap}" +
       ".jhfu-f .jhfu-b{font-weight:500;font-size:10.5px}.jhfu-v{color:#cfcfcf;font-weight:600}" +
       ".jhfu-fc{margin-left:6px;color:#22d3ee;font-weight:600;white-space:nowrap}.jhfu-q.jhfu-t{flex-basis:100%;margin-left:0}.jhfu-tl{margin-right:4px;color:#8a8a8a}.jhfu-q.jhfu-t .jhfu-b{color:#7dd3fc}.jhfu-q.jhfu-t .jhfu-b.on{color:#22d3ee}" +
+      /* 1.5.11 (Khalid, 2026-12-20 14:21 UTC): a small eye beside Turns, Quant and Frequency shows or hides that row's icons */
+      ".jhfu-eye{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:16px;height:14px;margin:0 4px 0 -2px;font-size:11px;line-height:1;color:#22d3ee;border-radius:3px;flex:none}.jhfu-eye:hover{background:#151515}.jhfu-eye.off{color:#5a5a5a}" +
+      ".jhfu-t.jhfu-hid>.jhfu-b,.jhfu-t.jhfu-hid>.jhfu-fc,.jhfu-t.jhfu-hid>.jhfu-sep,.jhfu-f.jhfu-hidf>.jhfu-b,.jhfu-f.jhfu-hidf>.jhfu-p,.jhfu-f.jhfu-hidf>.jhfu-v{display:none!important}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
       ".jhfu-m button:hover{background:#151515}.jhfu-m button.on{color:#22d3ee}.jhfu-m button.on:before{content:'\\2713  '}" +
       ".jhfu-m .note{padding:6px 8px;color:#8a8a8a;font-size:11px}.jhfu-m input{background:#0d0d0d;color:#eee;border:1px solid #333;border-radius:4px;padding:3px 6px;font:12px 'IBM Plex Mono',monospace}";
     (D.head || D.documentElement).appendChild(st);
+  }
+  var ROWS_KEY = "jhfu_rows";
+  function rowsHidden() { try { return JSON.parse((W.localStorage && W.localStorage.getItem(ROWS_KEY)) || "{}") || {}; } catch (e) { return {}; } }
+  function eye(host, key, name, cls) {
+    /* the eye stays when the row's icons are hidden, so one more click brings them back; saved on this device */
+    var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-eye"; b.setAttribute("data-jhrow", key);
+    function show(hid) {
+      host.classList.toggle(cls, hid); b.classList.toggle("off", hid);
+      b.textContent = hid ? "\u25cb" : "\u25c9"; b.title = (hid ? "Show the " : "Hide the ") + name + " icons";
+      b.setAttribute("aria-pressed", hid ? "false" : "true");
+    }
+    show(!!rowsHidden()[key]);
+    ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var h = rowsHidden(); h[key] = !h[key]; if (!h[key]) delete h[key];
+      try { W.localStorage && W.localStorage.setItem(ROWS_KEY, JSON.stringify(h)); } catch (e2) {}
+      show(!!h[key]);
+    });
+    return b;
   }
   var menuEl = null, menuBtn = null;
   function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } if (menuBtn) { menuBtn.classList.remove("open"); menuBtn = null; } }
@@ -274,6 +299,7 @@
     }
     var row = D.createElement("div"); row.className = "jhfu-f"; row.setAttribute("data-jhfu", "1");
     row.innerHTML = "<span>Frequency</span>";
+    if (quick) row.appendChild(eye(row, "f", "Frequency", "jhfu-hidf"));
     var fb = D.createElement("button"); fb.type = "button"; fb.className = "jhfu-b"; fb.title = "Modify frequency (FRED): roll the series up to a lower frequency";
     var mb = D.createElement("button"); mb.type = "button"; mb.className = "jhfu-b"; mb.title = "Aggregation method";
     var vv = D.createElement("span"); vv.className = "jhfu-v";
@@ -290,6 +316,7 @@
       row.appendChild(ps);
       var tl = D.createElement("span"); tl.className = "jhfu-q jhfu-t"; tl.setAttribute("data-jhfu", "1");
       tl.innerHTML = "<span class=jhfu-tl>Turns</span>";
+      tl.appendChild(eye(tl, "t", "Turns", "jhfu-hid"));
       TURN_QUICK.forEach(function (q) {
         if (q[0] === "x" && !(xtra && xtra[q[1]])) return;
         var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[3]; b.textContent = q[2];
@@ -301,6 +328,7 @@
       if (xtra && xtra.quant) {
         var ql = D.createElement("span"); ql.className = "jhfu-q jhfu-t jhfu-qt"; ql.setAttribute("data-jhfu", "1");
         ql.innerHTML = "<span class=jhfu-tl>Quant</span>";
+        ql.appendChild(eye(ql, "q", "Quant", "jhfu-hid"));
         QUANT_QUICK.forEach(function (q) {
           var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[3]; b.textContent = q[2];
           b.setAttribute("data-q", q[0] + ":" + q[1]); b.__q = { kind: q[0], id: q[1] };

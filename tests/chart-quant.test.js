@@ -140,7 +140,7 @@ test('second batch: the pane module carries RECORD_MORE word for word, with plai
   assert.deepStrictEqual(QT.record_more, JSON.parse(py));
   const v = Object.fromEntries(['vrp', 'corr', 'cusum', 'credit', 'pain', 'fragility'].map((k) => [k, QT.record_more[k].verdict]));
   assert.deepStrictEqual(v, { vrp: 'edge', corr: 'edge', cusum: 'risk', credit: 'risk', pain: 'none', fragility: 'none' });
-  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xmomy', 'xvoly']);   // xmomy: Dec 19 15:25, xvoly: 16:19
+  assert.deepStrictEqual(QT.ids_more, ['xvrp', 'xcorr', 'xcusum', 'xcred', 'xpain', 'xfrag', 'xmomy', 'xvoly', 'xspry']);   // xmomy: Dec 19 15:25, xvoly: 16:19, xspry: Dec 20 14:21
 });
 
 test('second batch: JavaScript maths gives qt_more.py numbers on the same closes', () => {
@@ -552,4 +552,47 @@ test('volume change on a year reads volume from its first bar: weekly bars whose
   // daily bars with volume only in the last 60% still draw
   const H3 = head(), dd = dly.map((b, i) => (i < dly.length * 0.4 ? { ...b, volume: null } : b));
   assert.ok((QT.draw({ c: fakeChart().c, d: dd, o: { id: 'xvoly' }, head: H3.h, out: [], sym: 'X' }) || []).length > 1000, H3.ve.textContent);
+});
+
+// ---------------------------------------------------------------- Dec 20 14:21: "Add another indicator for price spread and in it add the option for percentage change from a year ago and add its icon to quant"
+test('price spread: its own Quant icon after VolYoY, two views (the spread, its % change from a year ago), its record, the engine row', () => {
+  const d = bars('SPY'), n = d.length;
+  const rng = (k) => (d[k].high - d[k].low) / d[k - 1].close * 100;
+  const avg = (a, b) => { let t = 0; for (let j = a; j <= b; j++) t += rng(j); return t / (b - a + 1); };
+  QT.setSpreadMode('level');
+  let f = fakeChart(), H = head();
+  let pts = QT.draw({ c: f.c, d, o: { id: 'xspry' }, head: H.h, out: [], sym: 'SPY' });
+  assert.ok(pts && pts.length > 1000);
+  assert.ok(Math.abs(pts[pts.length - 1].value - avg(n - 21, n - 1)) < 1e-9, 'the 21-day average range');
+  assert.match(H.ve.textContent, /^Price spread \d+\.\d\d% a day \(high to low, last 21 days average\) \u00b7 \d+\.\dx its 5-year median \u00b7 [+\u2212]\d+% vs a year ago/);
+  QT.setSpreadMode('yoy'); assert.equal(QT.spreadMode(), 'yoy');
+  f = fakeChart(); H = head();
+  pts = QT.draw({ c: f.c, d, o: { id: 'xspry' }, head: H.h, out: [], sym: 'SPY' });
+  const want = (avg(n - 21, n - 1) / avg(n - 252 - 21, n - 252 - 1) - 1) * 100;
+  assert.ok(Math.abs(pts[pts.length - 1].value - want) < 1e-9, pts[pts.length - 1].value + ' vs ' + want);
+  assert.match(H.ve.textContent, /^Price spread [+\u2212]\d+% vs a year ago \(/);
+  assert.match(H.ve.title, /1996-2010/); assert.match(H.ve.title, /Verdict: cuts risk/);
+  const hs = f.made.find((x) => x.opts && x.opts.title === 'spread vs a year ago %');
+  assert.ok(hs.data.every((p) => p.color === (p.value >= 50 ? '#ef5350' : p.value >= 0 ? '#ffb300' : '#9598a1')));
+  QT.setSpreadMode('level');
+  const H2 = head();
+  assert.equal(QT.draw({ c: fakeChart().c, d: d.map((b) => ({ time: b.time, close: b.close })), o: { id: 'xspry' }, head: H2.h, out: [], sym: 'X' }), null);
+  assert.match(H2.ve.textContent, /^needs high and low prices/);
+  assert.equal(QT.record_more.spryoy.verdict, 'risk');
+  const ui = read('jh-fred-ui.js'), a = ui.indexOf('["ind", "xvoly", "VolYoY"'), b = ui.indexOf('["ind", "xspry", "Spread"'), c = ui.indexOf('["ind", "xvt", "VolT"');
+  assert.ok(a > 0 && b > a && c > b, 'Spread sits between VolYoY and VolT');
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('{id:"xspry",n:"Price spread (and its change on a year)",on:0,cat:"Quant",k:"quant",c:"#7890c8"},'));
+  const L = require('./fixtures/chart-spry/pairs.json');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelSpreadYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+});
+
+test('an eye beside Turns, Quant and Frequency shows or hides that row of icons, kept on this device', () => {
+  const ui = read('jh-fred-ui.js');
+  assert.match(ui, /tl\.appendChild\(eye\(tl, "t", "Turns", "jhfu-hid"\)\)/);
+  assert.match(ui, /ql\.appendChild\(eye\(ql, "q", "Quant", "jhfu-hid"\)\)/);
+  assert.match(ui, /row\.appendChild\(eye\(row, "f", "Frequency", "jhfu-hidf"\)\)/);
+  assert.match(ui, /\.jhfu-t\.jhfu-hid>\.jhfu-b,/); assert.match(ui, /\.jhfu-f\.jhfu-hidf>\.jhfu-p/);
+  assert.match(ui, /var ROWS_KEY = "jhfu_rows";/);
 });
