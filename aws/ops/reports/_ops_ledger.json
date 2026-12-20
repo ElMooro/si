@@ -1674,6 +1674,13 @@
    "sha256": "a51b9364b7e4569aa57ea7f5dbf92071a28b241a98093006f9e20a6276323177",
    "status": "success"
   },
+  "aws/ops/pending/ops_11209_price_spread_and_row_eyes_live.py": {
+   "commit": "036253cf8fbc74d9cf8a449b25a6e1df690d0b03",
+   "recorded_at": "2026-12-20T14:50:04Z",
+   "run_id": "50638393376",
+   "sha256": "b5d2f1089274e23adea8ea26f11030ea40077fe98f7cfe2dd1f1d8f43e6849d8",
+   "status": "success"
+  },
   "aws/ops/pending/ops_11400_pick_models_inputs.py": {
    "commit": "1f18128879471e11db470a910ffa3601b6de7c80",
    "recorded_at": "2026-12-19T06:37:33Z",
