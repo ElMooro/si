@@ -1,0 +1,221 @@
+{
+ "ECONOMICS:ATCBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.AT.N.T000000.Z5.Z01",
+  "name": "Austria Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Austria, NCBs reporting sector - Total assets/liabilities, All cu; latest equals TradingView's 261520000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:BECBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.BE.N.T000000.Z5.Z01",
+  "name": "Belgium Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Belgium, NCBs reporting sector - Total assets/liabilities, All cu; latest equals TradingView's 340521000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:BEM0": {
+  "kind": "route",
+  "target": "ecb:ILM:M.BE.N.L010000.Z5.EUR",
+  "name": "Belgium Money Supply M0",
+  "why": "Banknotes in circulation Belgium, NCBs reporting sector - Banknotes in circulation, Euro -; latest equals TradingView's 54416000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:DECBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.DE.N.T000000.Z5.Z01",
+  "name": "Germany Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Germany, NCBs reporting sector - Total assets/liabilities, All cu; latest equals TradingView's 2273600000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:EUIPRI": {
+  "kind": "route",
+  "target": "eurostat:STS_INPI_M:M.PRC_IMP.CPA_B-D.NSA.I21.EA20",
+  "name": "Euro Area Import Prices",
+  "why": "Import prices in industry - monthly data | Import prices | Mining and quarrying; manufactu; latest equals TradingView's 124.8"
+ },
+ "ECONOMICS:EUPS": {
+  "kind": "route",
+  "target": "eurostat:NASQ_10_KI:Q.PC.SCA.SRG_S14_S15.S14_S15.EA21",
+  "name": "Euro Area Personal Savings",
+  "why": "Key indicators for sector accounts - quarterly data | Percentage | Seasonally and calendar; latest equals TradingView's 14.2"
+ },
+ "ECONOMICS:EUUP": {
+  "kind": "route",
+  "target": "eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.EA21",
+  "name": "Euro Area Unemployed Persons",
+  "why": "Unemployment by sex and age - monthly data | Seasonally adjusted data, not calendar adjust; latest equals TradingView's 11632000",
+  "scale": 1000
+ },
+ "ECONOMICS:FICBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.FI.N.T000000.Z5.Z01",
+  "name": "Finland Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Finland, NCBs reporting sector - Total assets/liabilities, All cu; latest equals TradingView's 99958000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:FIEMC": {
+  "kind": "route",
+  "target": "eurostat:NAMQ_10_PE:Q.PCH_PRE_PER.SCA.EMP_DC.FI",
+  "name": "Finland Employment Change",
+  "why": "Population and employment - national accounts - quarterly data | Percentage change on prev; latest equals TradingView's 0.4"
+ },
+ "ECONOMICS:FIFTE": {
+  "kind": "route",
+  "target": "eurostat:LFSQ_EFTPT:Q.THS_PER.T.Y15-64.EMP.FT.FI",
+  "name": "Finland Full Time Employment",
+  "why": "Employed persons by professional status and full-time/part-time employment - quarterly dat; latest equals TradingView's 2047200",
+  "scale": 1000
+ },
+ "ECONOMICS:FILTUR": {
+  "kind": "route",
+  "target": "eurostat:UNE_LTU_Q:Q.LTU.Y15-74.PC_ACT.SA.T.FI",
+  "name": "Finland Long Term Unemployment Rate",
+  "why": "Long-term unemployment by sex - quarterly data | Long-term unemployment | From 15 to 74 ye; latest equals TradingView's 3.2"
+ },
+ "ECONOMICS:FIPROD": {
+  "kind": "route",
+  "target": "eurostat:NAMQ_10_LP_ULC:Q.I15.SCA.RLPR_HW.FI",
+  "name": "Finland Productivity",
+  "why": "Labour productivity and unit labour costs - quarterly data | Index, 2015=100 | Seasonally ; latest equals TradingView's 107.451"
+ },
+ "ECONOMICS:FRCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.FR.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "France Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks France, Outstanding amounts at the end of the period (stoc; latest equals TradingView's 1477928000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:LTCBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.LT.N.T000000.Z5.Z01",
+  "name": "Lithuania Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Lithuania, NCBs reporting sector - Total assets/liabilities, All ; latest equals TradingView's 34661700000",
+  "scale": 1000000
+ },
+ "ECONOMICS:NLM0": {
+  "kind": "route",
+  "target": "ecb:BSI:M.NL.N.N.L10.X.1.Z5.0000.Z01.E",
+  "name": "Netherlands Money Supply M0",
+  "why": "Currency in circulation reported by the NCB, Stocks Netherlands, Outstanding amounts at th; latest equals TradingView's 88250000000",
+  "scale": 1000000
+ },
+ "ECONOMICS:NLPROD": {
+  "kind": "route",
+  "target": "eurostat:NAMQ_10_LP_ULC:Q.I15.SCA.RLPR_HW.NL",
+  "name": "Netherlands Productivity",
+  "why": "Labour productivity and unit labour costs - quarterly data | Index, 2015=100 | Seasonally ; latest equals TradingView's 104.65"
+ },
+ "ECONOMICS:PTM0": {
+  "kind": "route",
+  "target": "ecb:BSI:M.PT.N.N.L10.X.1.Z5.0000.Z01.E",
+  "name": "Portugal Money Supply M0",
+  "why": "Currency in circulation reported by the NCB, Stocks Portugal, Outstanding amounts at the e; latest equals TradingView's 35482600000",
+  "scale": 1000000
+ },
+ "ECONOMICS:ESCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.ES.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Spain Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Spain, Outstanding amounts at the end of the per; TradingView's 834682000000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:GRCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.GR.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Greece Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Greece, Outstanding amounts at the end of the pe; TradingView's 212994000000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:HRCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.HR.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Croatia Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Croatia, Outstanding amounts at the end of the p; TradingView's 42468600000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:IECBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.IE.N.T000000.Z5.Z01",
+  "name": "Ireland Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Ireland, NCBs reporting sector - Total assets/liabiliti; TradingView's 163811000000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:ITCBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.IT.N.T000000.Z5.Z01",
+  "name": "Italy Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Italy, NCBs reporting sector - Total assets/liabilities; TradingView's 1055952600000 equals the 2026-08 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:LVCBBS": {
+  "kind": "route",
+  "target": "ecb:ILM:M.LV.N.T000000.Z5.Z01",
+  "name": "Latvia Central Bank Balance Sheet",
+  "why": "Total assets/liabilities Latvia, NCBs reporting sector - Total assets/liabilitie; TradingView's 23907210000 equals the 2026-08 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:NLCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.NL.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Netherlands Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Netherlands, Outstanding amounts at the end of t; TradingView's 377664000000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:PTCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.PT.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Portugal Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Portugal, Outstanding amounts at the end of the ; TradingView's 205022300000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:SICBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.SI.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Slovenia Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Slovenia, Outstanding amounts at the end of the ; TradingView's 32795000000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:SKCBBS": {
+  "kind": "route",
+  "target": "ecb:BSI:M.SK.N.N.T00.A.1.Z5.0000.Z01.E",
+  "name": "Slovakia Central Bank Balance Sheet",
+  "why": "Total assets of the NCB, Stocks Slovakia, Outstanding amounts at the end of the ; TradingView's 56427000000 equals the 2026-09 figure, the source already has 2026-10",
+  "scale": 1000000
+ },
+ "ECONOMICS:FRLG": {
+  "kind": "route",
+  "target": "ecb:BSI:M.FR.N.A.A20.A.I.U6.2200.Z01.A",
+  "name": "France Loan Growth YoY",
+  "why": "Loans to domestic non-MFIs excluding general government granted by MFIs excludin; TradingView's 2.4 equals the 2026-09 figure, the source already has 2026-10"
+ },
+ "ECONOMICS:LTBCOI": {
+  "kind": "route",
+  "target": "eurostat:EI_BSIN_M_R2:M.BS-ICI.NSA.BAL.LT",
+  "name": "Lithuania Business Confidence Index",
+  "why": "Industry confidence indicator and survey results - monthly data | Industrial con; TradingView's -8.8 equals the 2026-10 figure, the source already has 2026-11"
+ },
+ "ECONOMICS:LVBCOI": {
+  "kind": "route",
+  "target": "eurostat:EI_BSIN_M_R2:M.BS-ICI.NSA.BAL.LV",
+  "name": "Latvia Business Confidence Index",
+  "why": "Industry confidence indicator and survey results - monthly data | Industrial con; TradingView's -6.1 equals the 2026-10 figure, the source already has 2026-11"
+ },
+ "ECONOMICS:EUHDG": {
+  "kind": "route",
+  "target": "fred:QXMHAM770A",
+  "name": "Euro Area Households Debt To GDP",
+  "why": "BIS credit to households and NPISHs, % of GDP (via FRED); latest equals TradingView's 50"
+ },
+ "ECONOMICS:ILUP": {
+  "kind": "route",
+  "target": "fred:LFHUTTTTILM647N",
+  "name": "Israel Unemployed Persons",
+  "why": "OECD monthly unemployed persons for Israel (via FRED); TradingView's 143,800 equals an earlier month, the source has October"
+ },
+ "ECONOMICS:EUGDPGA": {
+  "kind": "route",
+  "target": "eurostat:NAMQ_10_GDP:Q.CLV_PCH_ANN.SCA.B1GQ.EA20",
+  "name": "Euro Area GDP Growth Annualized",
+  "why": "Eurostat GDP, chain-linked volumes, annualised quarterly growth; latest equals TradingView's 1.6"
+ }
+}
