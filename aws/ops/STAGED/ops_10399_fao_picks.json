@@ -1,0 +1,14 @@
+{
+ "ECONOMICS:WWFPI": {
+  "kind": "route",
+  "target": "lib:fao-food-price-index/FFPI",
+  "name": "World Food Price Index",
+  "why": "FAO Food Price Index (2014-16 = 100) from JustHodl's FAO engine; TradingView's world food price index is FAO's (ops 10395)"
+ },
+ "ECONOMICS:WWSPI": {
+  "kind": "route",
+  "target": "lib:fao-food-price-index/SUGAR",
+  "name": "World Sugar Price Index",
+  "why": "FAO Sugar Price Index (2014-16 = 100) from JustHodl's FAO engine (ops 10395)"
+ }
+}

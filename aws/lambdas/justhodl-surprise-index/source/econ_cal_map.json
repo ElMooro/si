@@ -229,6 +229,12 @@
    "event": "S&P Global Composite PMI",
    "why": "licensed PMI: TradingView shows no figure; matched by name, release history checked"
   },
+  "ECONOMICS:EUCPI": {
+   "cc": "EU",
+   "event": "CPI n.s.a",
+   "name": "Euro Area Consumer Price Index",
+   "why": "latest release equals TradingView's figure (104.12, Dec 17)"
+  },
   "ECONOMICS:EUEOI": {
    "cc": "EU",
    "event": "Economic Sentiment",
