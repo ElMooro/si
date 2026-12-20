@@ -39,8 +39,24 @@ def main():
     spec = iu.spec_from_file_location("embedmod", ROOT / "aws/ops/STAGED/ops_6846_sp500_chart_route_audit.py")
     A = iu.module_from_spec(spec)
     spec.loader.exec_module(A)
-    out = {"imf_flows": {}, "imf_codes": {}, "oecd_flows": {}, "bis_flows": {}, "errors": {}}
+    out = {"imf_flows": {}, "imf_codes": {}, "oecd_flows": {}, "bis_flows": {}, "tv": {}, "errors": {}}
     with report("ops_10368_econ_structures") as r:
+        ids = json.loads((ROOT / "aws/ops/STAGED/ops_10367_econ_rows.json").read_text())
+        for i in range(0, len(ids), 200):                     # TradingView's own current value and title per row
+            body = json.dumps({"symbols": {"tickers": ids[i:i + 200], "query": {"types": []}},
+                               "columns": ["close", "description", "currency", "type"]}).encode()
+            for mk in ("economics2", "global"):
+                try:
+                    req = urllib.request.Request("https://scanner.tradingview.com/%s/scan" % mk, data=body, headers={
+                        "User-Agent": UA, "Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/",
+                        "Content-Type": "application/json"})
+                    with urllib.request.urlopen(req, timeout=60) as h:
+                        d = json.loads(h.read())
+                    for row in d.get("data") or []:
+                        out["tv"].setdefault(row["s"], row["d"])
+                except Exception as ex:  # noqa: BLE001
+                    out["errors"]["tv_" + mk] = repr(ex)[:200]
+        r.kv(tv_rows=len(out["tv"]))
         try:
             root = ET.fromstring(get(IMF + "/dataflow/IMF.STA/all/latest"))
             for el in root.iter():
