@@ -1807,6 +1807,13 @@
    "sha256": "78ec1c4d226a069e775db3105b938f2a45dc1ab63e9cd6a02bdd4515e147b532",
    "status": "success"
   },
+  "aws/ops/pending/ops_12604_earnings_growth_yoy_turnback.py": {
+   "commit": "9500556473c4a8866fb7847a2c88fc716c188782",
+   "recorded_at": "2026-12-20T16:20:05Z",
+   "run_id": "50645616560",
+   "sha256": "33b8ff95835176e4d32d9f20559b9be7906bdb62507c2b9033ddb6fcafa421da",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_13200_regime_verdict_inputs.py": {
    "commit": "01c4526727a0fa1bf293cd85e6e00bf86d5cca1a",
    "recorded_at": "2026-12-19T17:58:30Z",
