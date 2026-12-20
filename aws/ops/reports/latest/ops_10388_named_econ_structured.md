@@ -1,0 +1,157 @@
+- `17:18:59` ECONOMICS:BRCOP tv=4614856.674 te=4339.79 | no match
+- `17:18:59`     eia:STEO.COPR_BR.M: <HTTPError 500: 'Internal Server Error'>
+**Status:** success  
+**Duration:** 171.1s  
+**Finished:** 2026-12-20T17:21:24+00:00  
+
+## Data
+
+| rows | strong | tv_match | tv_values |
+|---|---|---|---|
+| 37 |  |  | 37 |
+|  | 1 | 8 |  |
+
+## Log
+- `17:18:59`     eia:STEO.PAPR_BR.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:INTL.57-1-BRA-TBPD.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:INTL.57-1-BRA-TBPD.A: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59` ECONOMICS:CACOP tv=5142275.903 te=5050.0 | no match
+- `17:18:59`     eia:STEO.COPR_CA.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:STEO.PAPR_CA.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:INTL.57-1-CAN-TBPD.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:INTL.57-1-CAN-TBPD.A: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59` ECONOMICS:CNCOP tv=4340000 te=4370.0 | no match
+- `17:18:59`     eia:STEO.COPR_CH.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:STEO.PAPR_CH.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:INTL.57-1-CHN-TBPD.M: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59`     eia:INTL.57-1-CHN-TBPD.A: <HTTPError 500: 'Internal Server Error'>
+- `17:18:59` ECONOMICS:CYBCOI tv=-5.3 te=101.6 | no match
+- `17:18:59`     eurostat:EI_BSSI_M_R2:M.BS-ICI-BAL.SA.CY: 307 obs to 2026-11-01 last -5.2
+- `17:19:25` ECONOMICS:EUBLR tv=4.19 te=3.96 | no match
+- `17:19:25`     ecb:MIR:M.U2.B.A2A.A.R.A.2240.EUR.N: 322 obs to 2026-10-01 last 3.81
+- `17:19:25`     ecb:MIR:M.U2.B.A2I.AM.R.A.2240.EUR.N: 286 obs to 2026-10-01 last 3.91
+- `17:19:44` ECONOMICS:EUCAR tv=841158.4 te=None | no match
+- `17:19:44`     ecb:STS:M.I9.N.CREG.PC0000.3.ABS: empty
+- `17:19:44`     ecb:STS:M.I8.N.CREG.PC0000.3.ABS: empty
+- `17:19:44` ECONOMICS:EUCCPT tv=30 te=None | no match
+- `17:19:44`     eurostat:EI_BSCO_M:M.BS-PT-NY.SA.BAL.EA20: 492 obs to 2025-12-01 last 26.7
+- `17:19:44`     eurostat:EI_BSCO_M:M.BS-PT-NY.SA.BAL.EA: empty
+- `17:19:44`     eurostat:EI_BSCO_M:M.BS-PT-NY.SA.BAL.EA19: empty
+- `17:19:44`     eurostat:EI_BSCO_M:M.BS-PT-NY.BAL.SA.EA20: empty
+- `17:19:44` ECONOMICS:EUCCR tv=851236000000 te=839041.0 | no match
+- `17:19:44`     ecb:BSI:M.U2.N.A.A20.A.1.U2.2250.Z01.E: 350 obs to 2026-10-01 last 7046380.150782409
+- `17:19:44`     ecb:BSI:M.U2.Y.U.A20.A.1.U2.2250.Z01.E: 286 obs to 2026-10-01 last 7037137.0
+- `17:19:44` ECONOMICS:EUCOUT tv=-2.9 te=None | MATCH {"kind": "route", "target": "eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.EA20", "title": "Production in construction - monthly (3, 1, '2026-10-01', -2.9, 'tv@2026-10-01')
+- `17:19:44`     eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.EA20: 370 obs to 2026-10-01 last -2.9
+- `17:19:44`     eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.EA: empty
+- `17:19:44`     eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.EA19: 344 obs to 2024-08-01 last -2.7
+- `17:19:44`     eurostat:STS_COPR_M:M.PRD.F.SCA.PCH_SM.EA20: empty
+- `17:19:44` ECONOMICS:EUCPIT tv=106.85 te=None | no match
+- `17:19:44`     eurostat:PRC_HICP_MIDX:M.I15.CP07.EA20: 313 obs to 2025-12-01 last 128.95
+- `17:19:44`     eurostat:PRC_HICP_MIDX:M.I15.CP07.EA: 360 obs to 2025-12-01 last 128.97
+- `17:19:44`     eurostat:PRC_HICP_MIDX:M.I15.CP07.EA19: 360 obs to 2025-12-01 last 128.98
+- `17:19:44`     eurostat:PRC_HICP_MIDX:M.I25.CP07.EA20: empty
+- `17:19:44` ECONOMICS:EUEMC tv=0 te=None | no match
+- `17:19:44`     eurostat:NAMQ_10_PE:Q.PCH_PRE_PER.EMP_DC.SCA.EA20: empty
+- `17:19:44`     eurostat:NAMQ_10_PE:Q.PCH_PRE_PER.EMP_DC.SCA.EA: empty
+- `17:19:44`     eurostat:NAMQ_10_PE:Q.PCH_PRE_PER.EMP_DC.SCA.EA19: empty
+- `17:19:44`     eurostat:NAMQ_10_PE:Q.THS_PER.EMP_DC.SCA.EA20: empty
+- `17:19:44` ECONOMICS:EUEOI tv=95.8 te=None | no match
+- `17:19:44`     eurostat:EI_BSSI_M_R2:M.BS-ESI-I.SA.EA20: 552 obs to 2025-12-01 last 96.7
+- `17:19:44`     eurostat:EI_BSSI_M_R2:M.BS-ESI-I.SA.EA: empty
+- `17:19:44`     eurostat:EI_BSSI_M_R2:M.BS-ESI-I.SA.EA19: empty
+- `17:19:44` ECONOMICS:EUFYGDPG tv=1.2 te=None | MATCH {"kind": "route", "target": "eurostat:NAMA_10_GDP:A.CLV_PCH_PRE.B1GQ.EA20", "title": "Gross domestic product (GDP) and m (3, 1, '2025-01-01', 1.2, 'tv@2025-01-01')
+- `17:19:44`     eurostat:NAMA_10_GDP:A.CLV_PCH_PRE.B1GQ.EA20: 30 obs to 2025-01-01 last 1.2
+- `17:19:44`     eurostat:NAMA_10_GDP:A.CLV_PCH_PRE.B1GQ.EA: 30 obs to 2025-01-01 last 1.2
+- `17:19:44`     eurostat:NAMA_10_GDP:A.CLV_PCH_PRE.B1GQ.EA19: 30 obs to 2025-01-01 last 1.2
+- `17:19:44` ECONOMICS:EUGBP tv=-3 te=None | MATCH {"kind": "route", "target": "eurostat:GOV_10DD_EDPT1:A.PC_GDP.S13.B9.EA20", "title": "Government deficit/surplus, debt a (3, 1, '2025-01-01', -3.0, 'tv@2025-01-01')
+- `17:19:44`     eurostat:GOV_10DD_EDPT1:A.PC_GDP.S13.B9.EA20: 31 obs to 2025-01-01 last -3.0
+- `17:19:44`     eurostat:GOV_10DD_EDPT1:A.PC_GDP.S13.B9.EA: empty
+- `17:19:44`     eurostat:GOV_10DD_EDPT1:A.PC_GDP.S13.B9.EA19: 31 obs to 2025-01-01 last -3.0
+- `17:19:44` ECONOMICS:EUGDG tv=87.7 te=87.8 | MATCH {"kind": "route", "target": "eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.EA20", "title": "Quarterly government debt \u2014 Q (4, 1, '2026-04-01', 89.3, 'tv@2025-10-01 te@2025-10-01')
+- `17:19:44`     eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.EA20: 106 obs to 2026-04-01 last 89.3
+- `17:19:44`     eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.EA: empty
+- `17:19:44`     eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.EA19: 106 obs to 2026-04-01 last 89.5
+- `17:19:44` ECONOMICS:EUGSG tv=49.7 te=None | MATCH {"kind": "route", "target": "eurostat:GOV_10A_MAIN:A.PC_GDP.S13.TE.EA20", "title": "Government revenue, expenditure and  (3, 1, '2025-01-01', 49.8, 'tv@2025-01-01')
+- `17:19:44`     eurostat:GOV_10A_MAIN:A.PC_GDP.S13.TE.EA20: 31 obs to 2025-01-01 last 49.8
+- `17:19:44`     eurostat:GOV_10A_MAIN:A.PC_GDP.S13.TE.EA: empty
+- `17:19:44`     eurostat:GOV_10A_MAIN:A.PC_GDP.S13.TE.EA19: 31 obs to 2025-01-01 last 49.8
+- `17:19:44` ECONOMICS:EUHPI tv=159.88 te=None | no match
+- `17:19:44`     eurostat:PRC_HPI_Q:Q.TOTAL.I15_Q.EA20: 86 obs to 2026-04-01 last 158.81
+- `17:19:44`     eurostat:PRC_HPI_Q:Q.TOTAL.I15_Q.EA: 86 obs to 2026-04-01 last 158.77
+- `17:19:44`     eurostat:PRC_HPI_Q:Q.TOTAL.I15_Q.EA19: 86 obs to 2026-04-01 last 158.18
+- `17:19:44`     eurostat:PRC_HPI_Q:Q.TOTAL.I10_Q.EA20: empty
+- `17:19:44` ECONOMICS:EUIRYY tv=3.7 te=2.9 | no match
+- `17:19:44`     eurostat:PRC_HICP_MANR:M.RCH_A.CP00.EA20: 301 obs to 2025-12-01 last 2.0
+- `17:19:44`     eurostat:PRC_HICP_MANR:M.RCH_A.CP00.EA: 348 obs to 2025-12-01 last 2.0
+- `17:19:44`     eurostat:PRC_HICP_MANR:M.RCH_A.CP00.EA19: 348 obs to 2025-12-01 last 1.9
+- `17:19:44` ECONOMICS:EUIS tv=-5.1 te=None | no match
+- `17:19:44`     eurostat:EI_BSSI_M_R2:M.BS-ICI-BAL.SA.EA20: 552 obs to 2025-12-01 last -9.0
+- `17:19:44`     eurostat:EI_BSSI_M_R2:M.BS-ICI-BAL.SA.EA: empty
+- `17:19:44`     eurostat:EI_BSSI_M_R2:M.BS-ICI-BAL.SA.EA19: empty
+- `17:21:12` ECONOMICS:EULG tv=3.1 te=3.0 | no match
+- `17:21:12`     ecb:BSI:M.U2.Y.U.A20T.A.I.U2.2300.Z01.A: TimeoutError('The read operation timed out')
+- `17:21:12`     ecb:BSI:M.U2.Y.U.A20.A.I.U2.2300.Z01.A: <HTTPError 502: 'Bad Gateway'>
+- `17:21:24` ECONOMICS:EULPS tv=5540046000000 te=5466949.0 | no match
+- `17:21:24`     ecb:BSI:M.U2.Y.U.A20T.A.1.U2.2300.Z01.E: <HTTPError 502: 'Bad Gateway'>
+- `17:21:24`     ecb:BSI:M.U2.Y.U.A20.A.1.U2.2300.Z01.E: TimeoutError('The read operation timed out')
+- `17:21:24` ECONOMICS:EULR tv=3.15 te=None | no match
+- `17:21:24`     ecb:FM:B.U2.EUR.4F.KR.MRR_FR.LEV: 49 obs to 2026-12-23 last 2.9
+- `17:21:24`     ecb:FM:D.U2.EUR.4F.KR.MRR_FR.LEV: 7185 obs to 2026-12-20 last 2.65
+- `17:21:24` ECONOMICS:EUPPIMM tv=1.7 te=None | MATCH {"kind": "route", "target": "eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_PRE.EA20", "title": "Producer prices in in (3, 1, '2026-10-01', 1.7, 'tv@2026-10-01')
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_PRE.EA20: 381 obs to 2026-10-01 last 1.7
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_PRE.EA: empty
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_PRE.EA19: 356 obs to 2024-09-01 last -0.6
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.I21.EA20: 322 obs to 2026-10-01 last 140.0
+- `17:21:24` ECONOMICS:EUPPIYY tv=13.1 te=None | no match
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_SM.EA20: 370 obs to 2026-10-01 last 12.9
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_SM.EA: empty
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_SM.EA19: 345 obs to 2024-09-01 last -3.5
+- `17:21:24`     eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.I21.EA20: 322 obs to 2026-10-01 last 140.0
+- `17:21:24` ECONOMICS:EUSS tv=4.8 te=None | no match
+- `17:21:24`     eurostat:EI_BSSI_M_R2:M.BS-SCI-BAL.SA.EA20: 369 obs to 2025-12-01 last 5.6
+- `17:21:24`     eurostat:EI_BSSI_M_R2:M.BS-SCI-BAL.SA.EA: empty
+- `17:21:24`     eurostat:EI_BSSI_M_R2:M.BS-SCI-BAL.SA.EA19: empty
+- `17:21:24` ECONOMICS:EUUP tv=11632000 te=11130.0 | no match
+- `17:21:24`     eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.EA20: empty
+- `17:21:24`     eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.EA: empty
+- `17:21:24`     eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.EA19: empty
+- `17:21:24` ECONOMICS:FICOUT tv=14.5 te=None | MATCH {"kind": "route", "target": "eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.FI", "title": "Production in construction - monthly d (3, 1, '2026-10-01', 14.5, 'tv@2026-10-01')
+- `17:21:24`     eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.FI: 370 obs to 2026-10-01 last 14.5
+- `17:21:24`     eurostat:STS_COPR_M:M.PRD.F.SCA.PCH_SM.FI: empty
+- `17:21:24`     eurostat:STS_COPR_M:M.PRD.F.NSA.PCH_SM.FI: empty
+- `17:21:24` ECONOMICS:FIEMC tv=0.4 te=None | no match
+- `17:21:24`     eurostat:NAMQ_10_PE:Q.PCH_PRE_PER.EMP_DC.SCA.FI: empty
+- `17:21:24`     eurostat:NAMQ_10_PE:Q.THS_PER.EMP_DC.SCA.FI: empty
+- `17:21:24` ECONOMICS:HRBCOI tv=6.1 te=-1.4 | no match
+- `17:21:24`     eurostat:EI_BSSI_M_R2:M.BS-ICI-BAL.SA.HR: 223 obs to 2026-11-01 last 12.2
+- `17:21:24` ECONOMICS:MTBCOI tv=107.5 te=107.5 | no match
+- `17:21:24`     eurostat:EI_BSSI_M_R2:M.BS-ICI-BAL.SA.MT: 282 obs to 2026-04-01 last -1.8
+- `17:21:24` ECONOMICS:RUCOP tv=9281830.484 te=9826.74 | no match
+- `17:21:24`     eia:STEO.COPR_RU.M: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24`     eia:STEO.PAPR_RU.M: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24`     eia:INTL.57-1-RUS-TBPD.M: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24`     eia:INTL.57-1-RUS-TBPD.A: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` ECONOMICS:USCCOS tv=-257000 te=None | no match
+- `17:21:24`     eia:W_EPC0_SAX_YCUOK_MBBL: 1150 obs to 2026-10-23 last 26970.0
+- `17:21:24`     eia:PET.W_EPC0_SAX_YCUOK_MBBL.W: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` ECONOMICS:USCOI tv=-1690000 te=None | no match
+- `17:21:24`     eia:WCRIMUS2: 1908 obs to 2026-10-16 last 5758.0
+- `17:21:24`     eia:PET.WCRIMUS2.W: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` ECONOMICS:USCOP tv=13991000 te=13714.0 | MATCH {"kind": "route", "target": "eia:WCRFPUS2", "title": "U.S. Field Production of Crude Oil (Thousand Barrels per Day)", "s (5, 1000, '2026-10-30', 14003000.0, 'tv@2026-10-30 te@2026-05-08')
+- `17:21:24`     eia:WCRFPUS2: 2280 obs to 2026-10-30 last 14003.0
+- `17:21:24`     eia:PET.WCRFPUS2.W: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` ECONOMICS:USCOSC tv=-2074000 te=None | no match
+- `17:21:24`     eia:WCESTUS1: 2292 obs to 2026-10-23 last 410625.0
+- `17:21:24`     eia:PET.WCESTUS1.W: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` ECONOMICS:USGSCH tv=3109000 te=None | no match
+- `17:21:24`     eia:WGTSTUS1: 1911 obs to 2026-10-23 last 209180.0
+- `17:21:24`     eia:PET.WGTSTUS1.W: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` ECONOMICS:USRCR tv=-272000 te=None | no match
+- `17:21:24`     eia:WCRRIUS2: 2241 obs to 2026-10-16 last 16649.0
+- `17:21:24`     eia:PET.WCRRIUS2.W: <HTTPError 500: 'Internal Server Error'>
+- `17:21:24` m88 embedded: 3740 chars
+<!-- FEED-PACK-GZ-B64-BEGIN m88
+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
+FEED-PACK-GZ-B64-END -->
+- `17:21:24` ✅ 1 strong, 8 matching TradingView, of 37 rows
