@@ -43,5 +43,17 @@ class BreadthSynonyms(unittest.TestCase):
         self.assertIn("Arms", d["name"])
 
 
+class LibRoute(unittest.TestCase):
+    def test_lib_route_entry_accepted(self):
+        self.assertTrue(free_lanes._ROUTE_LIB.match("lib:occ/equity.cboe.pcr"))
+        self.assertFalse(free_lanes._ROUTE_LIB.match("lib:occ/../x y"))
+
+
+class ChangeTransform(unittest.TestCase):
+    def test_chg(self):
+        pts = [("2026-01-02", 100.0), ("2026-01-09", 97.5), ("2026-01-16", 99.0)]
+        self.assertEqual(free_lanes._transform(pts, "chg"), [("2026-01-09", -2.5), ("2026-01-16", 1.5)])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -99,7 +99,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.10"
+VERSION = "free-lanes.v2.10.1"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -509,7 +509,9 @@ _YAHOO_SYM = re.compile(r"^[A-Za-z0-9.=^\-]{1,20}$")
 # route targets: provider ids of JustHodl's own series service only (lower-case provider prefix), never a TradingView id,
 # so a route can never point back into this lane
 _ROUTE = re.compile(r"^(fred|oecd|eia|ecb|boe|bis|bisfx|imf|eurostat|worldbank|boj|statcan|nyfed|ofr|ofr-fsi|treasury|census|"
-                    r"bls|official-yields|ustpar|cboeindex|regionalfed|occ|te):[A-Za-z0-9_.,@:\-]{2,200}$")
+                    r"bls|official-yields|ustpar|cboeindex|regionalfed|te):[A-Za-z0-9_.,@:\-]{2,200}$")
+# v2.10: a series the provider-series engine built (lib:<provider>/<id>, e.g. lib:occ/equity.cboe.pcr, OCC's daily put/call)
+_ROUTE_LIB = re.compile(r"^lib:[a-z0-9\-]{2,40}/[A-Za-z0-9_.,@:\-]{1,200}$")
 
 
 # reviewed in code, not in the S3 map: official free files for ids no other free feed carries (VSTOXX from STOXX's own
@@ -572,11 +574,11 @@ def _alias_entry(tv_id):
     if k == "shiller" and e.get("field") in SHILLER_FIELDS and e.get("freq", "M") in ("M", "Q", "Y") and \
             e.get("month", 1) in (1, 12):
         return e
-    if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
+    if e.get("transform") not in (None, "", "yoy", "mom", "qoq", "chg"):
         return None
     if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001, 3.11034768e-05, 31.1034768, 8.886707657142857e-07):
         return None
-    if k == "route" and _ROUTE.match(str(e.get("target") or "")):
+    if k == "route" and (_ROUTE.match(str(e.get("target") or "")) or _ROUTE_LIB.match(str(e.get("target") or ""))):
         return e
     if k == "imfsdmx" and re.match(r"^[A-Z][A-Z0-9_]{1,30}$", str(e.get("flow") or "")) and \
             re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}$", str(e.get("ver") or "")) and \
@@ -1297,6 +1299,8 @@ def _transform(pts, how):
     day), mom against the previous observation."""
     if not how or not pts:
         return pts
+    if how == "chg":                                  # v2.10: change on the previous observation, in the series' units
+        return [(pts[i][0], round(pts[i][1] - pts[i - 1][1], 6)) for i in range(1, len(pts))]   # (EIA weekly stock changes)
     import bisect
     ds = [d for d, _ in pts]
     out = []
@@ -1459,13 +1463,13 @@ def alias_lane(s3, bucket, tv_id):
                   ", gold at the IMF's SDR 35 an ounce, in tonnes" if e["scale"] == 8.886707657142857e-07 else
                   ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"]))
     if e.get("transform"):
-        label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
+        label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months", "chg": ", change on the previous period"}[e["transform"]]
     symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or \
         ("VX front month" if e["kind"] == "cboe_vx" else "S&P 500 " + str(e.get("field")) if e["kind"] == "shiller" else "%s:%s" % (e.get("ind"), e.get("iso3")))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "cni": "CNI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
-                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)"}[e["kind"]],
+                "route": (str(e.get("target", "")).split(":", 1)[-1].split("/")[0] if str(e.get("target", "")).startswith("lib:") else str(e.get("target", "")).split(":")[0]).upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
