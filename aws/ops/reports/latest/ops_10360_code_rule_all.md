@@ -1,0 +1,945 @@
+- `13:22:24` ADX:FADBMI                   FADBMI.FGI:1 bars last 4125.18994140625 tv 4125.19
+- `13:22:24` ADX:FADCDI                   FADCDI.FGI:1 bars last 5284.7099609375 tv None
+**Status:** success  
+**Duration:** 845.1s  
+**Finished:** 2026-12-20T13:36:00+00:00  
+
+## Data
+
+| namespaces | none | rows_in_rule_namespaces | rows_tried | sample | today_only | with_history |
+|---|---|---|---|---|---|---|
+| 24 |  | 1416 |  | 1426 |  |  |
+|  | 542 |  | 1426 |  | 848 | 36 |
+
+## Log
+- `13:22:25` ADX:FADENI                   FADENI.FGI:1 bars last 2455.5400390625 tv 2455.54
+- `13:22:26` ADX:FADFSI                   FADFSI.FGI:1 bars last 17411.19921875 tv None
+- `13:22:27` ADX:FADGI                    FADGI.FGI:1 bars last 10160.009765625 tv 10160.01
+- `13:22:27` ADX:FADGII                   FADGII.FGI:1 bars last 2775.2900390625 tv 2775.29
+- `13:22:28` ADX:FADGMI                   FADGMI.FGI:1 bars last 554.9199829101562 tv 554.92
+- `13:22:29` ADX:FADHCI                   FADHCI.FGI:1 bars last 2029.2099609375 tv 2029.21
+- `13:22:29` ADX:FADTECI                  FADTECI.FGI:1 bars last 1878.27001953125 tv None
+- `13:22:30` ADX:FADUTI                   FADUTI.FGI:1 bars last 10568.2099609375 tv None
+- `13:22:31` ADX:FADX15                   FADX15.FGI:1 bars last 10986.4697265625 tv 10986.47
+- `13:22:33` CBOE:AMT3M                   ^AMBOR90T:1 bars last 4.56348991394043 tv None
+- `13:22:34` CBOE:AVT5EQTB                ^AVT5EQTB:1 bars last 3889.889892578125 tv None
+- `13:22:34` CBOE:AVT5SMID                ^AVT5SMID:1 bars last 5156.89990234375 tv None
+- `13:22:36` CBOE:BXN                     ^BXN:1 bars last 1167.7713623046875 tv None; ^B:1 bars last 1139.3199462890625 tv None
+- `13:22:36` CBOE:BXNTU                   ^BXNTU:1 bars last 371.9450988769531 tv None
+- `13:22:37` CBOE:BXTW                    ^BXTW:1 bars last 1046.219970703125 tv None
+- `13:22:38` CBOE:DJS                     ^DJS:1 bars last 495.239990234375 tv None
+- `13:22:39` CBOE:ESGST                   ^ESGST:1 bars last 611.510009765625 tv None
+- `13:22:39` CBOE:IBHY                    ^IBHY:1 bars last 179.5 tv None
+- `13:22:40` CBOE:IDB50N                  ^IDB50N:1 bars last 3569.52001953125 tv None
+- `13:22:41` CBOE:IRX.P                   ^IRX:252 bars last 4.289999961853027 tv None
+- `13:22:44` CBOE:MINERS                  ^MINERS:1 bars last 3474.2998046875 tv None
+- `13:22:44` CBOE:OET                     ^OET:1 bars last 3526.06005859375 tv None
+- `13:22:45` CBOE:PTLT                    ^PTLT:1 bars last 242.75 tv None
+- `13:22:45` CBOE:SET                     ^SET:1 bars last 7215.06005859375 tv None
+- `13:22:46` CBOE:SISB                    ^SISB:1 bars last 1027.43994140625 tv None
+- `13:22:46` CBOE:SISE                    ^SISE:1 bars last 1239.5799560546875 tv None
+- `13:22:46` CBOE:SISIN                   ^SISIN:1 bars last 1651.72998046875 tv None
+- `13:22:47` CBOE:SISM                    ^SISM:1 bars last 670.8699951171875 tv None
+- `13:22:47` CBOE:SISR                    ^SISR:1 bars last 891.739990234375 tv None
+- `13:22:47` CBOE:SISRE                   ^SISRE:1 bars last 216.07000732421875 tv None
+- `13:22:48` CBOE:SIST                    ^SIST:1 bars last 3321.6201171875 tv None
+- `13:22:48` CBOE:SISUT                   ^SISUT:1 bars last 860.6599731445312 tv None
+- `13:22:48` CBOE:SISV                    ^SISV:1 bars last 1797.9599609375 tv None
+- `13:22:49` CBOE:SNVIVBN                 ^SNVIVBN:1 bars last 1849.04833984375 tv None
+- `13:22:50` CBOE:SNVIVBT                 ^SNVIVBT:1 bars last 1920.087158203125 tv None
+- `13:22:51` CBOE:SVRPO                   ^SVRPO:1 bars last 992.469970703125 tv None
+- `13:22:52` CBOE:VRO                     ^VRO:1 bars last 24.579999923706055 tv None
+- `13:22:54` CBOE:VXHYG                   ^VXHYG:251 bars last 5.769999980926514 tv None
+- `13:22:54` CBOE:XSR                     ^XSR:1 bars last 721.510009765625 tv None
+- `13:22:55` CBOEEU:BAT20N                ^BAT20N:234 bars last 31271.220703125 tv None
+- `13:22:56` CBOEEU:BBE20N                ^BBE20N:234 bars last 33595.28125 tv None
+- `13:22:56` CBOEEU:BCH20N                ^BCH20N:234 bars last 62.35900115966797 tv None
+- `13:22:57` CBOEEU:BCHM30N               ^BCHM30N:234 bars last 26484.05078125 tv None
+- `13:22:58` CBOEEU:BDE40N                ^BDE40N:1 bars last 209.32960510253906 tv None
+- `13:22:58` CBOEEU:BDEM50N               ^BDEM50N:234 bars last 25145.884765625 tv None
+- `13:22:59` CBOEEU:BDES50N               ^BDES50N:234 bars last 39198.04296875 tv None
+- `13:23:00` CBOEEU:BDES50P               ^BDES50P:234 bars last 31255.759765625 tv None
+- `13:23:01` CBOEEU:BDK25N                ^BDK25N:234 bars last 70266.3046875 tv None
+- `13:23:01` CBOEEU:BEP50N                ^BEP50N:1 bars last 33544.66015625 tv None
+- `13:23:02` CBOEEU:BEPACN                ^BEPACN:1 bars last 168.0186004638672 tv None
+- `13:23:03` CBOEEU:BEPBUSN               ^BEPBUSN:1 bars last 23969.81640625 tv None
+- `13:23:03` CBOEEU:BEPCNCN               ^BEPCNCN:1 bars last 28656.380859375 tv None
+- `13:23:04` CBOEEU:BEPCONC               ^BEPCONC:1 bars last 20697.912109375 tv None
+- `13:23:05` CBOEEU:BEPCONCN              ^BEPCONCN:1 bars last 28103.751953125 tv None
+- `13:23:05` CBOEEU:BEPCONSN              ^BEPCONSN:1 bars last 16477.390625 tv None
+- `13:23:06` CBOEEU:BEPENGYN              ^BEPENGYN:1 bars last 33632.9609375 tv None
+- `13:23:07` CBOEEU:BEPFINN               ^BEPFINN:1 bars last 37966.21484375 tv None
+- `13:23:07` CBOEEU:BEPHLTHN              ^BEPHLTHN:1 bars last 41830.8125 tv None
+- `13:23:08` CBOEEU:BEPINDN               ^BEPINDN:1 bars last 51238.87890625 tv None
+- `13:23:09` CBOEEU:BEPNEMN               ^BEPNEMN:1 bars last 29166.57421875 tv None
+- `13:23:10` CBOEEU:BEPTECN               ^BEPTECN:1 bars last 82286.296875 tv None
+- `13:23:10` CBOEEU:BEPTELN               ^BEPTELN:1 bars last 17303.68359375 tv None
+- `13:23:11` CBOEEU:BEPUTLN               ^BEPUTLN:1 bars last 32714.083984375 tv None
+- `13:23:12` CBOEEU:BEPXUKN               ^BEPXUKN:1 bars last 36629.609375 tv None
+- `13:23:12` CBOEEU:BES35N                ^BES35N:234 bars last 5756.26513671875 tv None
+- `13:23:13` CBOEEU:BEZ50N                ^BEZ50N:1 bars last 1547.8868408203125 tv None
+- `13:23:14` CBOEEU:BEZACN                ^BEZACN:1 bars last 35306.859375 tv None
+- `13:23:14` CBOEEU:BFI25N                ^BFI25N:234 bars last 28801.6796875 tv None
+- `13:23:15` CBOEEU:BFI25P                ^BFI25P:234 bars last 18362.697265625 tv None
+- `13:23:16` CBOEEU:BFR40N                ^BFR40N:234 bars last 1924.7451171875 tv None
+- `13:23:16` CBOEEU:BFRM20N               ^BFRM20N:234 bars last 23017.005859375 tv None
+- `13:23:17` CBOEEU:BIE20N                ^BIE20N:234 bars last 73285.9765625 tv None
+- `13:23:18` CBOEEU:BIT40N                ^BIT40N:234 bars last 9842.8701171875 tv None
+- `13:23:19` CBOEEU:BNLM25N               ^BNLM25N:234 bars last 27087.7890625 tv None
+- `13:23:20` CBOEEU:BNO25N                ^BNO25N:234 bars last 114.8989028930664 tv None
+- `13:23:21` CBOEEU:BNORD40N              ^BNORD40N:1 bars last 32445.666015625 tv None
+- `13:23:21` CBOEEU:BPT20N                ^BPT20N:234 bars last 16288.359375 tv None
+- `13:23:22` CBOEEU:BSE30N                ^BSE30N:234 bars last 38.6869010925293 tv None
+- `13:23:27` CSEMA:BANK                   ^BANK:251 bars last 4471.81982421875 tv 16955.43
+- `13:23:42` DFM:DFMCDI                   DFMCDI.AE:1 bars last 1228.68994140625 tv None
+- `13:23:42` DFM:DFMCMI                   DFMCMI.AE:1 bars last 2646.659912109375 tv None
+- `13:23:43` DFM:DFMCSI                   DFMCSI.AE:1 bars last 79.54000091552734 tv 79.54
+- `13:23:44` DFM:DFMFI                    DFMFI.AE:1 bars last 5117.06982421875 tv 5117.07
+- `13:23:44` DFM:DFMGI                    DFMGI.AE:1 bars last 6863.2998046875 tv 6863.3
+- `13:23:45` DFM:DFMII                    DFMII.AE:1 bars last 4783.60986328125 tv 4783.61
+- `13:23:46` DFM:DFMMI                    DFMMI.AE:1 bars last 411.739990234375 tv 411.74
+- `13:23:46` DFM:DFMREI                   DFMREI.AE:1 bars last 13705.900390625 tv 13705.9
+- `13:23:47` DFM:DFMSI                    DFMSI.AE:1 bars last 3850.469970703125 tv 3850.47
+- `13:23:48` DFM:DFMUI                    DFMUI.AE:1 bars last 1075.93994140625 tv None
+- `13:24:42` DJ:W1BSC                     ^W1BSC:1 bars last 436.4800109863281 tv None
+- `13:24:43` DJ:W2BSC                     ^W2BSC:1 bars last 376.69000244140625 tv None
+- `13:24:47` DJCFD:DJCICC                 ^DJCICC:1 bars last 415.7344970703125 tv None; ^DJCICCT:1 bars last 414.2620849609375 tv None
+- `13:24:47` DJCFD:DJCIEN                 ^DJCIEN:1 bars last 155.01510620117188 tv None
+- `13:24:48` DJCFD:DJCIGC                 ^DJCIGC:1 bars last 1269.9930419921875 tv None; ^DJCIGCP:1 bars last 591.9866943359375 tv None
+- `13:24:48` DJCFD:DJCIGR                 ^DJCIGR:1 bars last 244.351806640625 tv None
+- `13:24:48` DJCFD:DJCIIK                 ^DJCIIK:1 bars last 341.7666931152344 tv None
+- `13:24:49` DJCFD:DJCIKC                 ^DJCIKC:1 bars last 268.7001037597656 tv None
+- `13:24:49` DJCFD:DJCISB                 ^DJCISB:1 bars last 236.03720092773438 tv None; ^DJCISBT:1 bars last 146.13619995117188 tv None
+- `13:24:50` DJCFD:DJCISI                 ^DJCISI:1 bars last 835.5413818359375 tv None
+- `13:24:51` EURONEXT:AEXEW               AEXEG.AS:1 bars last 7625.7001953125 tv None; AEXEW.AS:1 bars last 4447.93017578125 tv None
+- `13:24:52` EURONEXT:ALASI               ALASG.PA:1 bars last 1219.550048828125 tv None; ALASN.PA:1 bars last 1160.489990234375 tv None
+- `13:24:54` EURONEXT:BANK                ^BANK:251 bars last 4471.81982421875 tv None; BANKN.AS:1 bars last 2745.889892578125 tv None; BANK.AS:1 bars last 1547.510009765625 tv None
+- `13:24:55` EURONEXT:BNEW                BNEWG.AS:1 bars last 7207.759765625 tv None; BNEW.AS:1 bars last 3715.699951171875 tv None
+- `13:24:56` EURONEXT:CACEW               CACEG.PA:1 bars last 5171.009765625 tv None; CACEW.PA:1 bars last 2934.719970703125 tv None
+- `13:24:57` EURONEXT:EDMPU               EDMPU.AS:1 bars last 1464.719970703125 tv None
+- `13:24:58` EURONEXT:EEUMG               EEUMG.AS:1 bars last 7224.7001953125 tv None
+- `13:24:58` EURONEXT:EEUMN               EEUMN.AS:1 bars last 6645.77001953125 tv None
+- `13:24:59` EURONEXT:EEUMP               EEUMP.AS:1 bars last 4686.06005859375 tv None; EEUMN.AS:1 bars last 6645.77001953125 tv None
+- `13:25:00` EURONEXT:EF80                EF80.AS:1 bars last 8337.5 tv None
+- `13:25:01` EURONEXT:ENDMP               ENDMN.AS:1 bars last 6044.9501953125 tv None; ENDMG.AS:1 bars last 6797.7900390625 tv None
+- `13:25:02` EURONEXT:ENWG                ENWG.AS:1 bars last 6794.89990234375 tv None
+- `13:25:03` EURONEXT:ENWP                EWOGG.AS:1 bars last 4248.330078125 tv None; ENWN.AS:1 bars last 6042.7900390625 tv None
+- `13:25:05` EURONEXT:EU500               EU500.AS:1 bars last 2097.989990234375 tv None; EU5NR.AS:1 bars last 3801.419921875 tv None
+- `13:25:09` EURONEXT:FRTPR               FRTEK.PA:1 bars last 1945.6600341796875 tv None; FRTPR.PA:1 bars last 1548.4000244140625 tv None
+- `13:25:11` EURONEXT:TECLP               TECLN.AS:1 bars last 3351.919921875 tv None; TECLP.AS:1 bars last 3031.719970703125 tv None
+- `13:25:11` FTSE:3XUK                    3XUK.FGI:1 bars last 3077.85009765625 tv None
+- `13:25:12` FTSE:4EU5                    4EU5.FGI:1 bars last 6275.6201171875 tv None
+- `13:25:13` FTSE:4GEU                    4GEU.FGI:1 bars last 8553.849609375 tv None
+- `13:25:13` FTSE:4GGL                    4GGL.FGI:1 bars last 19478.419921875 tv None
+- `13:25:14` FTSE:4GL1                    4GL1.FGI:1 bars last 18626.26953125 tv None
+- `13:25:15` FTSE:4US1                    4US1.FGI:1 bars last 33251.05078125 tv None
+- `13:25:15` FTSE:AC24                    AC24.FGI:1 bars last 927.989990234375 tv None
+- `13:25:16` FTSE:ACNAN                   ACNAN.FGI:1 bars last 4659.47998046875 tv None
+- `13:25:17` FTSE:ACPAXJC                 ACPAXJC.FGI:1 bars last 5409.68994140625 tv None
+- `13:25:18` FTSE:ACXUSS                  ACXUSS.FGI:1 bars last 739.3099975585938 tv None
+- `13:25:18` FTSE:AD04                    AD04.FGI:1 bars last 770.6099853515625 tv None
+- `13:25:19` FTSE:AD06                    AD06.FGI:1 bars last 388.5199890136719 tv None
+- `13:25:20` FTSE:AD07                    AD07.FGI:1 bars last 430.3599853515625 tv None
+- `13:25:20` FTSE:AD09                    AD09.FGI:1 bars last 729.8800048828125 tv None
+- `13:25:21` FTSE:AD13                    AD13.FGI:1 bars last 666.9500122070312 tv None
+- `13:25:22` FTSE:AE01                    AE01.FGI:1 bars last 700.5499877929688 tv None
+- `13:25:23` FTSE:AIM1                    AIM1.L:1 bars last 3346.27001953125 tv 3346.27
+- `13:25:24` FTSE:AIM5                    AIM5.L:1 bars last 3834.5400390625 tv 3834.54
+- `13:25:24` FTSE:ASEAE6N                 ASEAE6N.FGI:1 bars last 2499.669921875 tv None
+- `13:25:25` FTSE:ASEAN40                 ASEAN40.FGI:1 bars last 12352.4296875 tv None
+- `13:25:28` FTSE:ASEANAS                 ASEANAS.FGI:1 bars last 891.8300170898438 tv None
+- `13:25:28` FTSE:ASEANSTR                ASEANSTR.FGI:1 bars last 930.2999877929688 tv None
+- `13:25:31` FTSE:AW01                    AW01.FGI:1 bars last 701.0999755859375 tv None; AW03.FGI:1 bars last 738.0599975585938 tv None
+- `13:25:31` FTSE:AW02                    AW02.FGI:1 bars last 438.3500061035156 tv None
+- `13:25:32` FTSE:AW06                    AW06.FGI:1 bars last 473.07000732421875 tv None
+- `13:25:33` FTSE:AW07                    AW07.FGI:1 bars last 788.7100219726562 tv None
+- `13:25:34` FTSE:AW11                    AW11.FGI:1 bars last 380.6099853515625 tv None; AW12.FGI:1 bars last 413.260009765625 tv None
+- `13:25:34` FTSE:AWALEMVN                AWALEMVN.FGI:1 bars last 127.43000030517578 tv None
+- `13:25:35` FTSE:AWALEPN                 AWALEPN.FGI:1 bars last 669.8800048828125 tv None
+- `13:25:36` FTSE:AWALLEKN                AWALLEKN.FGI:1 bars last 1662.3699951171875 tv None
+- `13:25:37` FTSE:AWDPAC                  AWDPAC.FGI:1 bars last 432.44000244140625 tv None
+- `13:25:38` FTSE:AWDXNAR                 AWDXNAR.FGI:1 bars last 406.7099914550781 tv None
+- `13:25:38` FTSE:AWEBCMVN                AWEBCMVN.FGI:1 bars last 243.27999877929688 tv None
+- `13:25:39` FTSE:AWEBI                   AWEBI.FGI:1 bars last 5422.4501953125 tv None
+- `13:25:40` FTSE:AWEBIN                  AWEBIN.FGI:1 bars last 5422.4501953125 tv None
+- `13:25:40` FTSE:AWEBOG                  AWEBOG.FGI:1 bars last 1804.219970703125 tv None
+- `13:25:41` FTSE:AWEBOGN                 AWEBOGN.FGI:1 bars last 1804.219970703125 tv None
+- `13:25:43` FTSE:AWNAMERS                AWNAMERS.FGI:1 bars last 1029.010009765625 tv None; AWNAMERS-HKD-TR.FGI:1 bars last 1683.532958984375 tv None
+- `13:25:44` FTSE:AWNT01                  AWNT01.FGI:1 bars last 701.0999755859375 tv None
+- `13:25:45` FTSE:AWNT01JA                AWNT01JA.FGI:1 bars last 257.30999755859375 tv None
+- `13:25:47` FTSE:BRICUS1X                BRICUS1X.FGI:1 bars last 6702.72998046875 tv None
+- `13:25:48` FTSE:CFIIECHU                CFIIECHU.FGI:1 bars last 2194.77001953125 tv None
+- `13:25:49` FTSE:DUAED                   DUAED.FGI:1 bars last 5716.60009765625 tv None; DUAE.FGI:1 bars last 5716.2900390625 tv None
+- `13:25:49` FTSE:E1010                   E1010.FGI:1 bars last 1187.8199462890625 tv None
+- `13:25:50` FTSE:E1510                   E1510.FGI:1 bars last 299.5400085449219 tv None
+- `13:25:51` FTSE:E1X                     E1X.FGI:1 bars last 4915.6298828125 tv None
+- `13:25:51` FTSE:E2010                   E2010.FGI:1 bars last 1060.3900146484375 tv None
+- `13:25:52` FTSE:E3020                   E3020.FGI:1 bars last 1407.050048828125 tv None
+- `13:25:53` FTSE:E3030                   E3030.FGI:1 bars last 922.4299926757812 tv None
+- `13:25:53` FTSE:E3510                   E3510.FGI:1 bars last 278.32000732421875 tv None
+- `13:25:54` FTSE:E3X                     E3X.FGI:1 bars last 2562.389892578125 tv None; 3EC.FGI:1 bars last 2633.4599609375 tv None
+- `13:25:55` FTSE:E3X10                   E3X10.FGI:1 bars last 2393.27001953125 tv None
+- `13:25:56` FTSE:E3X15                   E3X15.FGI:1 bars last 764.530029296875 tv None
+- `13:25:56` FTSE:E3X20                   E3X20.FGI:1 bars last 4274.31982421875 tv None
+- `13:25:57` FTSE:E3X30                   E3X30.FGI:1 bars last 1655.050048828125 tv None
+- `13:25:58` FTSE:E3X303010               E3X303010.FGI:1 bars last 664.760009765625 tv None
+- `13:25:58` FTSE:E3X303020               E3X303020.FGI:1 bars last 2218.219970703125 tv None
+- `13:25:59` FTSE:E3X35                   E3X35.FGI:1 bars last 605.52001953125 tv None
+- `13:26:00` FTSE:E3X402010               E3X402010.FGI:1 bars last 2527.02001953125 tv None
+- `13:26:00` FTSE:E3X404010               E3X404010.FGI:1 bars last 3081.81005859375 tv None
+- `13:26:01` FTSE:E3X405010               E3X405010.FGI:1 bars last 3015.60009765625 tv None
+- `13:26:02` FTSE:E3X451020               E3X451020.FGI:1 bars last 3311.699951171875 tv None
+- `13:26:02` FTSE:E3X502030               E3X502030.FGI:1 bars last 6648.240234375 tv None
+- `13:26:03` FTSE:E3X55                   E3X55.FGI:1 bars last 3357.570068359375 tv None
+- `13:26:04` FTSE:E3X601010               E3X601010.FGI:1 bars last 1925.0699462890625 tv None; ^JS6011.JO:1 bars last 150891.125 tv None
+- `13:26:05` FTSE:E3X601020               E3X601020.FGI:1 bars last 3077.030029296875 tv None
+- `13:26:06` FTSE:E3X65                   E3X65.FGI:1 bars last 3194.550048828125 tv None
+- `13:26:06` FTSE:E3X651010               E3X651010.FGI:1 bars last 3187.570068359375 tv None
+- `13:26:07` FTSE:E4050                   E4050.FGI:1 bars last 833.5499877929688 tv None
+- `13:26:08` FTSE:E5510                   E5510.FGI:1 bars last 732.2100219726562 tv None
+- `13:26:08` FTSE:E6510                   E6510.FGI:1 bars last 724.75 tv None
+- `13:26:09` FTSE:EB1010                  EB1010.FGI:1 bars last 1443.6700439453125 tv None
+- `13:26:10` FTSE:EB3030                  EB3030.FGI:1 bars last 1008.8300170898438 tv None
+- `13:26:10` FTSE:EB6010                  EB6010.FGI:1 bars last 573.8300170898438 tv None
+- `13:26:11` FTSE:EB6510                  EB6510.FGI:1 bars last 754.1300048828125 tv None
+- `13:26:12` FTSE:EDHAW                   EDHAW.FGI:1 bars last 707.5999755859375 tv None
+- `13:26:12` FTSE:EDHDEV                  EDHDEV.FGI:1 bars last 718.239990234375 tv None
+- `13:26:13` FTSE:EDHEMER                 EDHEMER.FGI:1 bars last 681.1400146484375 tv None
+- `13:26:14` FTSE:EDHJPN                  EDHJPN.FGI:1 bars last 611.8800048828125 tv None
+- `13:26:15` FTSE:EDHUSA                  EDHUSA.FGI:1 bars last 929.469970703125 tv None
+- `13:26:16` FTSE:EEUI                    EEUI.FGI:1 bars last 1404.72998046875 tv None
+- `13:26:17` FTSE:EF80                    EF80.FGI:1 bars last 8337.5 tv None
+- `13:26:17` FTSE:ENDEM                   ENDEM.FGI:1 bars last 2191.1201171875 tv None
+- `13:26:18` FTSE:ENEM                    ENEM.FGI:1 bars last 1484.8399658203125 tv None
+- `13:26:19` FTSE:ENHP                    ENHP.FGI:1 bars last 1451.43994140625 tv None
+- `13:26:19` FTSE:ENXGUS                  ENXGUS.FGI:1 bars last 1815.239990234375 tv None
+- `13:26:21` FTSE:ET100                   ET100.FGI:1 bars last 4848.81982421875 tv None
+- `13:26:22` FTSE:ET50                    ET50.FGI:1 bars last 523.9500122070312 tv None
+- `13:26:23` FTSE:F4GEM                   F4GEM.FGI:1 bars last 8764.1298828125 tv None
+- `13:26:23` FTSE:FADBMI                  FADBMI.FGI:1 bars last 4125.18994140625 tv None
+- `13:26:24` FTSE:FADCDI                  FADCDI.FGI:1 bars last 5284.7099609375 tv None
+- `13:26:24` FTSE:FADENI                  FADENI.FGI:1 bars last 2455.5400390625 tv None
+- `13:26:25` FTSE:FADFSI                  FADFSI.FGI:1 bars last 17411.19921875 tv None
+- `13:26:26` FTSE:FADGI                   FADGI.FGI:1 bars last 10160.009765625 tv None
+- `13:26:26` FTSE:FADGII                  FADGII.FGI:1 bars last 2775.2900390625 tv None
+- `13:26:27` FTSE:FADHCI                  FADHCI.FGI:1 bars last 2029.2099609375 tv None
+- `13:26:27` FTSE:FADUTI                  FADUTI.FGI:1 bars last 10568.2099609375 tv None
+- `13:26:28` FTSE:FADX15                  FADX15.FGI:1 bars last 10986.4697265625 tv None
+- `13:26:29` FTSE:FAJESG                  FAJESG.FGI:1 bars last 1786.300048828125 tv None
+- `13:26:30` FTSE:FAUSA                   FAUSA.FGI:1 bars last 9799.080078125 tv None
+- `13:26:31` FTSE:FAUSSC                  FAUSSC.FGI:1 bars last 6800.02978515625 tv None
+- `13:26:32` FTSE:FBLSMJPN                FBLSMJPN.FGI:1 bars last 312.44000244140625 tv None
+- `13:26:34` FTSE:FBMKLCI                 ^KLSE:246 bars last 1516.47998046875 tv None; FTKLPL2X.FGI:1 bars last 2999.1298828125 tv None
+- `13:26:34` FTSE:FBMMES                  FBMMES.FGI:1 bars last 4692.16015625 tv None
+- `13:26:35` FTSE:FCAH50                  FCAH50.FGI:1 bars last 18994.94921875 tv None
+- `13:26:36` FTSE:FCNACL2X                FCNACL2X.FGI:1 bars last 2294.330078125 tv None
+- `13:26:36` FTSE:FCNACL3X                FCNACL3X.FGI:1 bars last 3699.35009765625 tv None
+- `13:26:37` FTSE:FCNBCA                  FCNBCA.FGI:1 bars last 13886.8603515625 tv None; FCNBCA65.FGI:1 bars last 1778.9300537109375 tv None
+- `13:26:38` FTSE:FCNBCA10                FCNBCA10.FGI:1 bars last 61628.3203125 tv None
+- `13:26:39` FTSE:FCNBCA15                FCNBCA15.FGI:1 bars last 16378.650390625 tv None
+- `13:26:39` FTSE:FCNBCA20                FCNBCA20.FGI:1 bars last 6087.759765625 tv None
+- `13:26:40` FTSE:FCNBCA30                FCNBCA30.FGI:1 bars last 6348.3798828125 tv None
+- `13:26:41` FTSE:FCNBCA35                FCNBCA35.FGI:1 bars last 469.82000732421875 tv None
+- `13:26:41` FTSE:FCNBCA55                FCNBCA55.FGI:1 bars last 11246.75 tv None
+- `13:26:42` FTSE:FCNBCA60                FCNBCA60.FGI:1 bars last 11987.7197265625 tv None
+- `13:26:43` FTSE:FCNBCA65                FCNBCA65.FGI:1 bars last 1778.9300537109375 tv None
+- `13:26:43` FTSE:FCNBCG                  FCNBCG.FGI:1 bars last 18814.330078125 tv None
+- `13:26:44` FTSE:FCNBCG1010              FCNBCG1010.FGI:1 bars last 106167.5390625 tv None
+- `13:26:45` FTSE:FCNBCG2010              FCNBCG2010.FGI:1 bars last 16882.669921875 tv None
+- `13:26:45` FTSE:FCNBCG3010              FCNBCG3010.FGI:1 bars last 5089.52001953125 tv None
+- `13:26:46` FTSE:FCNBCG3020              FCNBCG3020.FGI:1 bars last 19418.5390625 tv None
+- `13:26:47` FTSE:FCNBCG3030              FCNBCG3030.FGI:1 bars last 9707.2998046875 tv None
+- `13:26:47` FTSE:FCNBCG4030              FCNBCG4030.FGI:1 bars last 23714.810546875 tv None
+- `13:26:48` FTSE:FCNBCG5510              FCNBCG5510.FGI:1 bars last 5844.919921875 tv None
+- `13:26:49` FTSE:FCNBCG5520              FCNBCG5520.FGI:1 bars last 15952.8203125 tv None
+- `13:26:49` FTSE:FCNBCG6510              FCNBCG6510.FGI:1 bars last 6211.1298828125 tv None
+- `13:26:50` FTSE:FCSE                    FCSE.FGI:1 bars last 15490.51953125 tv 15490.52
+- `13:26:51` FTSE:FCSELIQ                 FCSELIQ.FGI:1 bars last 13931.6904296875 tv 13931.69
+- `13:26:51` FTSE:FDBR                    FDBR.FGI:1 bars last 1610.550048828125 tv None
+- `13:26:52` FTSE:FDEBR                   FDEBR.FGI:1 bars last 1490.8499755859375 tv None
+- `13:26:53` FTSE:FEMCRF                  FEMCRF.FGI:1 bars last 7799.9501953125 tv None
+- `13:26:54` FTSE:FEMCRN                  FEMCRN.FGI:1 bars last 7799.9501953125 tv None
+- `13:26:55` FTSE:FEVCRF                  FEVCRF.FGI:1 bars last 8278.330078125 tv None
+- `13:26:57` FTSE:FEVCRN                  FEVCRN.FGI:1 bars last 8278.330078125 tv None
+- `13:26:58` FTSE:FF50                    FF50.FGI:1 bars last 512.1199951171875 tv None
+- `13:26:59` FTSE:FGCUSACN                FGCUSACN.FGI:1 bars last 3557.080078125 tv None
+- `13:26:59` FTSE:FISAUACU                FISAUACU.FGI:1 bars last 1425.010009765625 tv None
+- `13:27:00` FTSE:FISAULM                 FISAULM.FGI:1 bars last 1412.3599853515625 tv None; WISAU-BAS.FGI:1 bars last 360.072265625 tv None
+- `13:27:02` FTSE:FISAULMN                FISAULMN.FGI:1 bars last 3517.419921875 tv None
+- `13:27:03` FTSE:FISAULMU                FISAULMU.FGI:1 bars last 1411.760009765625 tv None
+- `13:27:03` FTSE:FITSMTP                 FITSMTP.FGI:1 bars last 3078.260009765625 tv None
+- `13:27:04` FTSE:FIVNM30                 FIVNM30.FGI:1 bars last 2640.469970703125 tv None
+- `13:27:05` FTSE:FIVNM3NU                FIVNM3NU.FGI:1 bars last 1931.6500244140625 tv None
+- `13:27:06` FTSE:FJACPF                  FJACPF.FGI:1 bars last 1824.43994140625 tv None
+- `13:27:07` FTSE:FJNZJ2                  FJNZJ2.FGI:1 bars last 2526.2099609375 tv None
+- `13:27:07` FTSE:FJNZJ5                  FJNZJ5.FGI:1 bars last 2576.35009765625 tv None
+- `13:27:08` FTSE:FMIBB                   FMIBB.FGI:1 bars last 43509.2890625 tv None; FMIBB.MI:1 bars last 43509.2890625 tv None
+- `13:27:09` FTSE:FMIBFSX5                FMIBFSX5.FGI:1 bars last 3.5899999141693115 tv None
+- `13:27:10` FTSE:FMIBI1                  FMIBI1.FGI:1 bars last 1101.31005859375 tv None
+- `13:27:11` FTSE:FN13C                   FN13C.FGI:1 bars last 2206.93994140625 tv None
+- `13:27:12` FTSE:FN14                    FN14.FGI:1 bars last 505.69000244140625 tv None; FN45-USD-TR.FGI:1 bars last 2292.08056640625 tv None
+- `13:27:12` FTSE:FN32                    FN32.FGI:1 bars last 1437.31005859375 tv None
+- `13:27:13` FTSE:FQCAACY                 FQCAACY.FGI:1 bars last 3881.7099609375 tv None
+- `13:27:14` FTSE:FQCAN                   FQCAN.FGI:1 bars last 3477.469970703125 tv None
+- `13:27:15` FTSE:FQCAY                   FQCAY.FGI:1 bars last 3477.469970703125 tv None; XIN9.FGI:1 bars last 12788.8798828125 tv None
+- `13:27:17` FTSE:FQEACN                  FQEACN.FGI:1 bars last 2002.8199462890625 tv None
+- `13:27:19` FTSE:FR10QN                  FR10QN.FGI:1 bars last 20959.580078125 tv None
+- `13:27:20` FTSE:FR15                    FR15.FGI:1 bars last 25078.75 tv None
+- `13:27:21` FTSE:FR15N                   FR15N.FGI:1 bars last 25078.75 tv None
+- `13:27:22` FTSE:FR15QN                  FR15QN.FGI:1 bars last 18187.869140625 tv None
+- `13:27:23` FTSE:FRAU200                 FRAU200.FGI:1 bars last 2737.860107421875 tv None
+- `13:27:23` FTSE:FRAW3                   FRAW3.FGI:1 bars last 13425.6298828125 tv None
+- `13:27:24` FTSE:FRAW3Q                  FRAW3Q.FGI:1 bars last 14109.75 tv None
+- `13:27:25` FTSE:FRCAN                   FRCAN.FGI:1 bars last 19078.98046875 tv None
+- `13:27:25` FTSE:FRCHEN                  FRCHEN.FGI:1 bars last 9925.6103515625 tv None
+- `13:27:26` FTSE:FREM                    FREM.FGI:1 bars last 8569.5 tv None
+- `13:27:27` FTSE:FREMLVQU                FREMLVQU.FGI:1 bars last 5920.2900390625 tv None
+- `13:27:27` FTSE:FREMN                   FREMN.FGI:1 bars last 8569.5 tv None
+- `13:27:28` FTSE:FREMQ                   FREMQ.FGI:1 bars last 6921.89990234375 tv None
+- `13:27:30` FTSE:FRHKG                   FRHKG.FGI:1 bars last 13541.73046875 tv None
+- `13:27:31` FTSE:FRITA3                  FRITA3.FGI:1 bars last 6386.81005859375 tv None
+- `13:27:31` FTSE:FRSDEURS                FRSDEURS.FGI:1 bars last 8613.5400390625 tv None
+- `13:27:32` FTSE:FRSWEAC                 FRSWEAC.FGI:1 bars last 19039.44921875 tv None
+- `13:27:33` FTSE:FRTW100                 FRTW100.FGI:1 bars last 21813.330078125 tv None
+- `13:27:33` FTSE:FRTW50                  FRTW50.FGI:1 bars last 29629.939453125 tv None
+- `13:27:34` FTSE:FRX1N                   FRX1N.FGI:1 bars last 11627.33984375 tv None
+- `13:27:35` FTSE:FRXR                    FRXR.FGI:1 bars last 2564.080078125 tv None
+- `13:27:35` FTSE:FTCRTWN                 FTCRTWN.FGI:1 bars last 3043.3798828125 tv None
+- `13:27:40` FTSE:FTJPEM                  FTJPEM.FGI:1 bars last 1247.300048828125 tv None
+- `13:27:44` FTSE:FTSEMIBSDV              FTSEMIBSDV.FGI:1 bars last 64060.21875 tv None
+- `13:27:44` FTSE:FTTCC                   FTTCC.FGI:1 bars last 1168.3499755859375 tv None
+- `13:27:46` FTSE:FTUSPLUT                FTUSPLUT.FGI:1 bars last 754.6199951171875 tv None
+- `13:27:47` FTSE:FTUSPSUT                FTUSPSUT.FGI:1 bars last 378.04998779296875 tv None
+- `13:27:49` FTSE:FVTT                    FVTT.FGI:1 bars last 522.27001953125 tv None; WIVNM-EUR-TR.FGI:1 bars last 4737.2998046875 tv None
+- `13:27:49` FTSE:G06                     G06.FGI:1 bars last 810.8200073242188 tv None
+- `13:27:50` FTSE:GEISAC                  GEISAC.FGI:1 bars last 1174.550048828125 tv None
+- `13:27:51` FTSE:GPCSU29                 GPCSU29.FGI:1 bars last 2570.590087890625 tv None
+- `13:27:52` FTSE:GPCSU30                 GPCSU30.FGI:1 bars last 2570.590087890625 tv None
+- `13:27:54` FTSE:GPMPF031                GPMPF031.FGI:1 bars last 12548.01953125 tv None
+- `13:27:55` FTSE:GPNYL007                GPNYL007.FGI:1 bars last 1526.300048828125 tv None
+- `13:27:56` FTSE:GPPS005                 GPPS005.FGI:1 bars last 2139.02001953125 tv None
+- `13:27:58` FTSE:GPVAN013                GPVAN013.FGI:1 bars last 1868.739990234375 tv None
+- `13:27:59` FTSE:IPOSE                   IPOSE.FGI:1 bars last 126.62000274658203 tv None
+- `13:28:00` FTSE:IPOSEC                  IPOSEC.FGI:1 bars last 136.75 tv None
+- `13:28:00` FTSE:IPOSEM                  IPOSEM.FGI:1 bars last 194.52000427246094 tv None
+- `13:28:01` FTSE:IPOSGC                  IPOSGC.FGI:1 bars last 293.7099914550781 tv None
+- `13:28:02` FTSE:IPOSLM                  IPOSLM.FGI:1 bars last 54.02000045776367 tv None
+- `13:28:02` FTSE:IPOSNA                  IPOSNA.FGI:1 bars last 447.5199890136719 tv None
+- `13:28:03` FTSE:IPOST                   IPOST.FGI:1 bars last 794.0499877929688 tv None
+- `13:28:04` FTSE:IPOSXJ                  IPOSXJ.FGI:1 bars last 270.05999755859375 tv None
+- `13:28:04` FTSE:IPOSXU                  IPOSXU.FGI:1 bars last 120.08999633789062 tv None
+- `13:28:05` FTSE:IPOXUS                  IPOXUS.FGI:1 bars last 855.1400146484375 tv None
+- `13:28:06` FTSE:ITGRW100                ITGRW100.FGI:1 bars last 8384.900390625 tv None; ITGRW100.MI:1 bars last 8384.900390625 tv None
+- `13:28:07` FTSE:ITLMS10                 ITLMS10.FGI:1 bars last 169598.984375 tv None
+- `13:28:08` FTSE:ITLMS1010               ITLMS1010.FGI:1 bars last 169598.984375 tv None
+- `13:28:09` FTSE:ITLMS20                 ITLMS20.FGI:1 bars last 210616.59375 tv 210616.6
+- `13:28:09` FTSE:ITLMS2010               ITLMS2010.FGI:1 bars last 210616.59375 tv None
+- `13:28:10` FTSE:ITLMS3030               ITLMS3030.FGI:1 bars last 50781.80859375 tv None
+- `13:28:11` FTSE:ITLMS35                 ITLMS35.FGI:1 bars last 11727.830078125 tv 11727.83
+- `13:28:11` FTSE:ITLMS3510               ITLMS3510.FGI:1 bars last 11727.830078125 tv None
+- `13:28:12` FTSE:ITLMS50                 ITLMS50.FGI:1 bars last 82449.953125 tv 82449.95
+- `13:28:13` FTSE:ITLMS6510               ITLMS6510.FGI:1 bars last 52685.7890625 tv None
+- `13:28:13` FTSE:ITPIRLMN                ITPIRLMN.FGI:1 bars last 39697.37890625 tv None
+- `13:28:14` FTSE:ITPIRMSN                ITPIRMSN.FGI:1 bars last 36176.33984375 tv None
+- `13:28:15` FTSE:ITPIRPA                 ITPIRPA.FGI:1 bars last 34505.37109375 tv None; ITPIRPA.MI:1 bars last 34505.37109375 tv None
+- `13:28:17` FTSE:ITSTAR                  ITSTAR.FGI:1 bars last 53005.69921875 tv None; ITSTAR.MI:1 bars last 53005.69921875 tv None
+- `13:28:18` FTSE:ITSTARN                 ITSTARN.FGI:1 bars last 53005.69921875 tv None; ITSTARN.MI:1 bars last 53005.69921875 tv None
+- `13:28:20` FTSE:JAPAN                   JAPAN.FGI:1 bars last 257.30999755859375 tv None; WIJPNU.FGI:1 bars last 251.77999877929688 tv None
+- `13:28:21` FTSE:KARECORTU               KARECORTU.FGI:1 bars last 230.24000549316406 tv None; ^KARECORTU:1 bars last 230.24339294433594 tv None
+- `13:28:22` FTSE:MCXESGSP                MCXESGSP.FGI:1 bars last 1447.9599609375 tv None
+- `13:28:22` FTSE:MCXNUKEU                MCXNUKEU.FGI:1 bars last 22734.0390625 tv None
+- `13:28:23` FTSE:MCXSP                   MCXSP.FGI:1 bars last 24213.55078125 tv None
+- `13:28:24` FTSE:MIBFUND                 MIBFUND.FGI:1 bars last 2110.77001953125 tv None
+- `13:28:25` FTSE:MN1X                    MN1X.FGI:1 bars last 5284.77001953125 tv None; 4GL1.FGI:1 bars last 18626.26953125 tv None
+- `13:28:26` FTSE:N099                    N099.FGI:1 bars last 920.5700073242188 tv None
+- `13:28:27` FTSE:N30                     N30.FGI:1 bars last 680.6599731445312 tv None
+- `13:28:28` FTSE:N30XN                   N30XN.FGI:1 bars last 3559.1298828125 tv None
+- `13:28:29` FTSE:N30XU                   N30XU.FGI:1 bars last 3559.1298828125 tv None
+- `13:28:30` FTSE:N30XWMN                 N30XWMN.FGI:1 bars last 3554.97998046875 tv None
+- `13:28:31` FTSE:N45                     N45.FGI:1 bars last 1703.3599853515625 tv None
+- `13:28:32` FTSE:N55                     N55.FGI:1 bars last 794.4299926757812 tv None
+- `13:28:34` FTSE:NMX302040               NMX302040.FGI:1 bars last 15001.5302734375 tv None
+- `13:28:35` FTSE:NMX303010               NMX303010.FGI:1 bars last 8038.22021484375 tv None
+- `13:28:37` FTSE:NMX402030               NMX402030.FGI:1 bars last 34139.01953125 tv None
+- `13:28:39` FTSE:NMX451020               NMX451020.FGI:1 bars last 7423.02001953125 tv None
+- `13:28:40` FTSE:NMX501010               NMX501010.FGI:1 bars last 16062.41015625 tv None
+- `13:28:41` FTSE:NMX502040               NMX502040.FGI:1 bars last 14094.98046875 tv None
+- `13:28:41` FTSE:NMX502050               NMX502050.FGI:1 bars last 11542.26953125 tv None
+- `13:28:42` FTSE:NMX551020               NMX551020.FGI:1 bars last 7935.7001953125 tv None
+- `13:28:43` FTSE:NMX551030               NMX551030.FGI:1 bars last 27767.0390625 tv None
+- `13:28:43` FTSE:NMX601010               NMX601010.FGI:1 bars last 11386.7900390625 tv None
+- `13:28:45` FTSE:NMX651020               NMX651020.FGI:1 bars last 7572.43017578125 tv None
+- `13:28:47` FTSE:NTDRETR                 ^NTDRETR:1 bars last 1643.3199462890625 tv None
+- `13:28:48` FTSE:NTGQRETR                NTGQRETR.FGI:1 bars last 1940.5400390625 tv None; ^NTGQRETR:1 bars last 1940.5426025390625 tv None
+- `13:28:49` FTSE:NTGRENTR                NTGRENTR.FGI:1 bars last 1816.3900146484375 tv None; ^NTGRENTR:1 bars last 1816.393798828125 tv None
+- `13:28:49` FTSE:RFUSDPB                 ^RFUSDPB:1 bars last 1733.56005859375 tv None
+- `13:28:50` FTSE:RNXGUS                  RNXGUS.FGI:1 bars last 1815.239990234375 tv None
+- `13:28:51` FTSE:SCDN                    SCDN.FGI:1 bars last 2807.64990234375 tv None
+- `13:28:51` FTSE:SD10                    SD10.FGI:1 bars last 663.5999755859375 tv None
+- `13:28:52` FTSE:SD11                    SD11.FGI:1 bars last 975.989990234375 tv None
+- `13:28:53` FTSE:SD14                    SD14.FGI:1 bars last 1288.219970703125 tv None
+- `13:28:55` FTSE:SS03                    SS03.FGI:1 bars last 940.6599731445312 tv None
+- `13:28:55` FTSE:SS07                    SS07.FGI:1 bars last 1110.8399658203125 tv None
+- `13:28:56` FTSE:SS09                    SS09.FGI:1 bars last 720.0399780273438 tv None
+- `13:28:57` FTSE:SSDAN                   SSDAN.FGI:1 bars last 6181.1298828125 tv None
+- `13:28:58` FTSE:SSDNB                   SSDNB.FGI:1 bars last 13157.4697265625 tv None
+- `13:28:59` FTSE:SSNDA                   SSNDA.FGI:1 bars last 1982.7099609375 tv None; SSNDAS.FGI:1 bars last 4067.5 tv None
+- `13:29:00` FTSE:SSNDAS                  SSNDAS.FGI:1 bars last 4067.5 tv None; SSNDA.FGI:1 bars last 1982.7099609375 tv None
+- `13:29:00` FTSE:SSNGT                   SSNGT.FGI:1 bars last 1460.0899658203125 tv None
+- `13:29:03` FTSE:SSSTMPA                 SSSTMPA.FGI:1 bars last 8949.4697265625 tv None
+- `13:29:03` FTSE:SSUU                    SSUU.FGI:1 bars last 1405.4599609375 tv None
+- `13:29:04` FTSE:SSVOLVB                 SSVOLVB.FGI:1 bars last 12569.8603515625 tv None
+- `13:29:05` FTSE:SWIND                   SWIND.FGI:1 bars last 5734.14990234375 tv None
+- `13:29:05` FTSE:SWUSA                   SWUSA.FGI:1 bars last 7268.68017578125 tv None
+- `13:29:07` FTSE:TW50C                   TW50C.FGI:1 bars last 29364.4296875 tv 29364.43
+- `13:29:08` FTSE:TW50U                   TW50U.FGI:1 bars last 37634.62109375 tv None
+- `13:29:09` FTSE:TWSH                    TWSH.FGI:1 bars last 39575.58984375 tv None
+- `13:29:11` FTSE:UB2010                  UB2010.FGI:1 bars last 967.1699829101562 tv None
+- `13:29:12` FTSE:UB3030                  UB3030.FGI:1 bars last 831.6699829101562 tv None
+- `13:29:14` FTSE:UB4030                  UB4030.FGI:1 bars last 1037.949951171875 tv None; NMX403010.FGI:1 bars last 12598.4599609375 tv None
+- `13:29:15` FTSE:UB4050                  UB4050.FGI:1 bars last 799.1199951171875 tv None
+- `13:29:16` FTSE:UB5010                  UB5010.FGI:1 bars last 2142.159912109375 tv None
+- `13:29:16` FTSE:UB5510                  UB5510.FGI:1 bars last 1432.800048828125 tv None
+- `13:29:18` FTSE:UB6010                  UB6010.FGI:1 bars last 598.8200073242188 tv None
+- `13:29:19` FTSE:UB6510                  UB6510.FGI:1 bars last 960.9299926757812 tv None
+- `13:29:21` FTSE:UKX.TR                  UKXDUK.L:1 bars last 10684.83984375 tv None; UKXDUKSP.FGI:1 bars last 10619.3798828125 tv None
+- `13:29:23` FTSE:UKXL2                   UKXL2.L:1 bars last 180429.734375 tv None
+- `13:29:24` FTSE:UKXM                    UKXM.L:1 bars last 1068.47998046875 tv None
+- `13:29:26` FTSE:UKXMINSP                UKXMINSP.FGI:1 bars last 1061.93994140625 tv None
+- `13:29:28` FTSE:UKXMV                   UKXMV.L:1 bars last 210.8699951171875 tv None
+- `13:29:30` FTSE:UKXS                    UKXS.L:108 bars last 9.302499771118164 tv None
+- `13:29:32` FTSE:UKXUSDM                 UKXUSDM.FGI:1 bars last 147.8000030517578 tv None
+- `13:29:33` FTSE:UKXUSDSP                UKXUSDSP.FGI:1 bars last 1468.97998046875 tv None
+- `13:29:34` FTSE:UKXUSMSP                UKXUSMSP.FGI:1 bars last 146.89999389648438 tv None
+- `13:29:36` FTSE:WI01                    WI01.FGI:1 bars last 1308.800048828125 tv None; SSWLN.FGI:1 bars last 60.880001068115234 tv None; WORLDS-HKD.FGI:1 bars last 1316.3038330078125 tv None
+- `13:29:37` FTSE:WI02                    WI02.FGI:1 bars last 1307.8699951171875 tv None
+- `13:29:38` FTSE:WIBEL                   WIBEL.FGI:1 bars last 708.4500122070312 tv None; WIBEL-EUR-TR.FGI:1 bars last 2659.8369140625 tv None; WIBEL-AUD.FGI:1 bars last 782.2051391601562 tv None
+- `13:29:39` FTSE:WIBRAFCN                WIBRAFCN.FGI:1 bars last 1896.7099609375 tv None
+- `13:29:40` FTSE:WICAN                   WICAN.FGI:1 bars last 1319.56005859375 tv None; WICAN-LOC-TR.FGI:1 bars last 3752.0302734375 tv None
+- `13:29:41` FTSE:WICHE                   WICHE.FGI:1 bars last 767.7100219726562 tv None; WICHE-USD-TR.FGI:1 bars last 3688.15478515625 tv None
+- `13:29:42` FTSE:WICZH                   WICZH.FGI:1 bars last 2306.010009765625 tv None; WICZH-USD.FGI:1 bars last 578.1431884765625 tv None
+- `13:29:43` FTSE:WIDEN                   WIDEN.FGI:1 bars last 3449.3701171875 tv None; WIDEN-USD-TR.FGI:1 bars last 7464.81640625 tv None
+- `13:29:44` FTSE:WIEGY                   WIEGY.FGI:1 bars last 19588.150390625 tv 19588.15; WIEGY-AUD-TR.FGI:1 bars last 699.3336791992188 tv 19588.15
+- `13:29:45` FTSE:WIFIN                   WIFIN.FGI:1 bars last 1089.530029296875 tv None; WIFIN-GBP.FGI:1 bars last 1081.919677734375 tv None; WIFIN-CNY.FGI:1 bars last 1706.2608642578125 tv None
+- `13:29:47` FTSE:WIGBR                   WIGBRG.L:1 bars last 659.7100219726562 tv None; 4GUK.L:1 bars last 9290.330078125 tv None
+- `13:29:48` FTSE:WIIDN                   WIIDN.FGI:1 bars last 2010.6700439453125 tv None; F4GINDO.FGI:1 bars last 1055.3299560546875 tv None
+- `13:29:49` FTSE:WIIND                   WIIND.FGI:1 bars last 6592.93017578125 tv None; WIIND-LOC.FGI:1 bars last 6592.92919921875 tv None
+- `13:29:51` FTSE:WIISL                   WIISL.FGI:1 bars last 970.989990234375 tv None; WIISL-BAS.FGI:1 bars last 970.9898681640625 tv None; WIISL-USD.FGI:1 bars last 1049.7105712890625 tv None
+- `13:29:52` FTSE:WIISR                   WIISR.FGI:1 bars last 1084.27001953125 tv None; WIISR-AUD.FGI:1 bars last 502.9073791503906 tv None
+- `13:29:53` FTSE:WIITA                   WIITA.FGI:1 bars last 298.260009765625 tv None; WIITA-JPY.FGI:1 bars last 225.1034393310547 tv None
+- `13:29:53` FTSE:WIJPNL2X                WIJPNL2X.FGI:1 bars last 214828.34375 tv None
+- `13:29:54` FTSE:WIJPNL3X                WIJPNL3X.FGI:1 bars last 328674.53125 tv None
+- `13:29:55` FTSE:WIJPNNTU                WIJPNNTU.FGI:1 bars last 251.77999877929688 tv None
+- `13:29:57` FTSE:WIKOR                   WIKOR.FGI:1 bars last 859.6500244140625 tv None; WIKOR-EUR-TR.FGI:1 bars last 1612.564453125 tv None
+- `13:29:58` FTSE:WIKWT                   WIKWT.FGI:1 bars last 600 tv None; WIKWT-GBP-TR.FGI:1 bars last 1360.975830078125 tv None
+- `13:29:59` FTSE:WIMAL                   WIMAL.FGI:1 bars last 218.7100067138672 tv None; WIMAL-GBP-TR.FGI:1 bars last 497.38629150390625 tv None
+- `13:30:01` FTSE:WINLD                   WINLD.FGI:1 bars last 1227.6400146484375 tv None; WINLD-USD-TR.FGI:1 bars last 4392.73583984375 tv None
+- `13:30:02` FTSE:WINOR                   WINOR.FGI:1 bars last 1471.06005859375 tv None; WINOR-USD.FGI:1 bars last 1085.02490234375 tv None; WINOR-EUR.FGI:1 bars last 1169.9796142578125 tv None
+- `13:30:03` FTSE:WINZL                   WINZL.FGI:1 bars last 111.87999725341797 tv None; WINZL-BAS.FGI:1 bars last 111.87857055664062 tv None; WINZL-CAD.FGI:1 bars last 117.83455657958984 tv None
+- `13:30:04` FTSE:WINZLNTU                WINZLNTU.FGI:1 bars last 112.7699966430664 tv None
+- `13:30:05` FTSE:WIPTL                   WIPTL.FGI:1 bars last 170.14999389648438 tv None; WIPTL-AUD.FGI:1 bars last 136.19720458984375 tv None
+- `13:30:06` FTSE:WIQAT                   WIQAT.FGI:1 bars last 280.79998779296875 tv None; WIQAT-USD.FGI:1 bars last 280.7725830078125 tv None
+- `13:30:07` FTSE:WIRUS                   WIRUS.FGI:1 bars last 0.009999999776482582 tv None
+- `13:30:07` FTSE:WISAUNTU                WISAUNTU.FGI:1 bars last 359.8900146484375 tv None
+- `13:30:08` FTSE:WITWN                   WITWN.FGI:1 bars last 369.25 tv None
+- `13:30:09` FTSE:WITWNFCN                WITWNFCN.FGI:1 bars last 3579.3701171875 tv None
+- `13:30:10` FTSE:WIUAE                   WIUAE.FGI:1 bars last 541.7899780273438 tv None; WIUAE-LOC.FGI:1 bars last 541.7897338867188 tv None
+- `13:30:11` FTSE:WIUSA                   WIUSA.FGI:1 bars last 3075.25 tv None; 4GUS.FGI:1 bars last 31654 tv None
+- `13:30:12` FTSE:WIUSAMVN                WIUSAMVN.FGI:1 bars last 328.8900146484375 tv None
+- `13:30:13` FTSE:WIZAF                   WIZAF.FGI:1 bars last 5969.169921875 tv 5969.17; WIZAF-EUR-TR.FGI:1 bars last 5989.15673828125 tv 5969.17
+- `13:30:14` FTSE:XIN4                    XIN4.FGI:1 bars last 9035.830078125 tv None
+- `13:30:15` FTSE:XIN410                  XIN410.FGI:1 bars last 10433.4296875 tv None
+- `13:30:15` FTSE:XIN420                  XIN420.FGI:1 bars last 14273.150390625 tv None
+- `13:30:16` FTSE:XIN435                  XIN435.FGI:1 bars last 317.2099914550781 tv None
+- `13:30:17` FTSE:XIN4401010              XIN4401010.FGI:1 bars last 14217.5302734375 tv None
+- `13:30:17` FTSE:XIN4402030              XIN4402030.FGI:1 bars last 5657.08984375 tv None
+- `13:30:18` FTSE:XIN4402040              XIN4402040.FGI:1 bars last 1300.780029296875 tv None
+- `13:30:19` FTSE:XIN4403010              XIN4403010.FGI:1 bars last 1526.6700439453125 tv None
+- `13:30:19` FTSE:XIN4405010              XIN4405010.FGI:1 bars last 8071.47998046875 tv None
+- `13:30:20` FTSE:XIN4451020              XIN4451020.FGI:1 bars last 11182.8203125 tv None
+- `13:30:21` FTSE:XIN450                  XIN450.FGI:1 bars last 5408.1298828125 tv None
+- `13:30:21` FTSE:XIN455                  XIN455.FGI:1 bars last 6690.3701171875 tv None
+- `13:30:22` FTSE:XIN4551010              XIN4551010.FGI:1 bars last 1606.81005859375 tv None
+- `13:30:23` FTSE:XIN4651010              XIN4651010.FGI:1 bars last 4185.83984375 tv None
+- `13:30:24` FTSE:XINA50N                 XINA50N.FGI:1 bars last 12788.8798828125 tv None
+- `13:30:25` FTSE:XINBV                   XINBV.FGI:1 bars last 12927.400390625 tv None
+- `13:30:26` GPW:WIG20TR                  WIG20TR.WA:1 bars last 9313.98046875 tv None; WIG20TRSHT.WA:1 bars last 1924.22998046875 tv None
+- `13:30:26` HOSE:VNINDEX                 ^VNINDEX.VN:1 bars last 1643.3299560546875 tv 1643.33
+- `13:31:18` ICE:GREU8T13                 ^GREU8T13:1 bars last 91.71199798583984 tv None
+- `13:31:18` ICE:IC2IMSTR                 ^IC2IMSTR:1 bars last 38.93840026855469 tv None
+- `13:31:19` ICE:IC2ITSM                  ^IC2ITSM:1 bars last 8.08590030670166 tv None
+- `13:31:19` ICE:IC2LTSM                  ^IC2LTSM:1 bars last 238.22430419921875 tv None
+- `13:31:19` ICE:ICE15CD                  ^ICE15CD:1 bars last 918.2100830078125 tv None
+- `13:31:20` ICE:ICE15CDT                 ^ICE15CDT:1 bars last 1271.3629150390625 tv None
+- `13:31:20` ICE:ICE15CS                  ^ICE15CS:1 bars last 563.0881958007812 tv None
+- `13:31:20` ICE:ICE15CST                 ^ICE15CST:1 bars last 1141.9942626953125 tv None
+- `13:31:21` ICE:ICE15EN                  ^ICE15EN:1 bars last 387.0848083496094 tv None
+- `13:31:21` ICE:ICE15ENT                 ^ICE15ENT:1 bars last 768.1818237304688 tv None
+- `13:31:21` ICE:ICE15FN                  ^ICE15FN:1 bars last 353.9805908203125 tv None
+- `13:31:22` ICE:ICE15FNT                 ^ICE15FNT:1 bars last 604.964599609375 tv None
+- `13:31:22` ICE:ICE15HC                  ^ICE15HC:1 bars last 682.0687255859375 tv None
+- `13:31:22` ICE:ICE15HCT                 ^ICE15HCT:1 bars last 1031.4498291015625 tv None
+- `13:31:23` ICE:ICE15IN                  ^ICE15IN:1 bars last 594.8778076171875 tv None
+- `13:31:23` ICE:ICE15INT                 ^ICE15INT:1 bars last 958.028076171875 tv None
+- `13:31:23` ICE:ICE15MC                  ^ICE15MC:1 bars last 323.6543884277344 tv None
+- `13:31:24` ICE:ICE15MCT                 ^ICE15MCT:1 bars last 495.23651123046875 tv None
+- `13:31:24` ICE:ICE15MT                  ^ICE15MT:1 bars last 471.7593078613281 tv None
+- `13:31:24` ICE:ICE15MTT                 ^ICE15MTT:1 bars last 809.3026733398438 tv None
+- `13:31:25` ICE:ICE15RE                  ^ICE15RE:1 bars last 370.1997985839844 tv None
+- `13:31:25` ICE:ICE15RET                 ^ICE15RET:1 bars last 1085.4561767578125 tv None
+- `13:31:25` ICE:ICE15TC                  ^ICE15TC:1 bars last 623.2725219726562 tv None
+- `13:31:26` ICE:ICE15TCT                 ^ICE15TCT:1 bars last 824.4769897460938 tv None
+- `13:31:26` ICE:ICE15UT                  ^ICE15UT:1 bars last 402.90521240234375 tv None
+- `13:31:27` ICE:ICE15UTT                 ^ICE15UTT:1 bars last 1059.4031982421875 tv None
+- `13:31:27` ICE:ICE1CCD                  ^ICE1CCD:1 bars last 885.3956909179688 tv None
+- `13:31:27` ICE:ICE1CCDT                 ^ICE1CCDT:1 bars last 1267.744140625 tv None
+- `13:31:28` ICE:ICE1CCS                  ^ICE1CCS:1 bars last 574.264892578125 tv None
+- `13:31:28` ICE:ICE1CD                   ^ICE1CD:1 bars last 901.339599609375 tv None
+- `13:31:28` ICE:ICE1CDT                  ^ICE1CDT:1 bars last 1255.2803955078125 tv None
+- `13:31:29` ICE:ICE1CEN                  ^ICE1CEN:1 bars last 450.5703125 tv None
+- `13:31:29` ICE:ICE1CFN                  ^ICE1CFN:1 bars last 351.49468994140625 tv None
+- `13:31:29` ICE:ICE1CHC                  ^ICE1CHC:1 bars last 706.0167236328125 tv None
+- `13:31:30` ICE:ICE1CIN                  ^ICE1CIN:1 bars last 713.318603515625 tv None
+- `13:31:30` ICE:ICE1CMC                  ^ICE1CMC:1 bars last 237.8258056640625 tv None
+- `13:31:30` ICE:ICE1CMT                  ^ICE1CMT:1 bars last 485.1044921875 tv None
+- `13:31:31` ICE:ICE1CRE                  ^ICE1CRE:1 bars last 357.30029296875 tv None
+- `13:31:31` ICE:ICE1CS                   ^ICE1CS:1 bars last 558.138916015625 tv None
+- `13:31:31` ICE:ICE1CST                  ^ICE1CST:1 bars last 1139.5018310546875 tv None
+- `13:31:32` ICE:ICE1CTC                  ^ICE1CTC:1 bars last 600.9639892578125 tv None
+- `13:31:32` ICE:ICE1CUT                  ^ICE1CUT:1 bars last 401.1387939453125 tv None
+- `13:31:32` ICE:ICE1EN                   ^ICE1EN:1 bars last 389.3229064941406 tv None
+- `13:31:33` ICE:ICE1ENT                  ^ICE1ENT:1 bars last 782.6629028320312 tv None
+- `13:31:33` ICE:ICE1FN                   ^ICE1FN:1 bars last 349.8312072753906 tv None
+- `13:31:33` ICE:ICE1FNT                  ^ICE1FNT:1 bars last 594.07373046875 tv None
+- `13:31:34` ICE:ICE1HC                   ^ICE1HC:1 bars last 670.414794921875 tv None
+- `13:31:34` ICE:ICE1HCT                  ^ICE1HCT:1 bars last 1026.1893310546875 tv None
+- `13:31:34` ICE:ICE1IN                   ^ICE1IN:1 bars last 558.48779296875 tv None
+- `13:31:35` ICE:ICE1INT                  ^ICE1INT:1 bars last 908.7529296875 tv None
+- `13:31:35` ICE:ICE1MC                   ^ICE1MC:1 bars last 327.6112060546875 tv None
+- `13:31:35` ICE:ICE1MCT                  ^ICE1MCT:1 bars last 503.37811279296875 tv None
+- `13:31:36` ICE:ICE1MT                   ^ICE1MT:1 bars last 446.23919677734375 tv None
+- `13:31:36` ICE:ICE1MTT                  ^ICE1MTT:1 bars last 774.5242919921875 tv None
+- `13:31:36` ICE:ICE1RE                   ^ICE1RE:1 bars last 354.1991882324219 tv None
+- `13:31:37` ICE:ICE1RET                  ^ICE1RET:1 bars last 1000.4080200195312 tv None
+- `13:31:37` ICE:ICE1TC                   ^ICE1TC:251 bars last 624.52001953125 tv None
+- `13:31:37` ICE:ICE1TCT                  ^ICE1TCT:1 bars last 831.886474609375 tv None
+- `13:31:38` ICE:ICE1UT                   ^ICE1UT:1 bars last 398.9273986816406 tv None
+- `13:31:38` ICE:ICE1UTT                  ^ICE1UTT:1 bars last 1048.82275390625 tv None
+- `13:31:38` ICE:ICE20X1Q                 ^ICE20X1Q:1 bars last 209.8800048828125 tv None
+- `13:31:39` ICE:ICE25CD                  ^ICE25CD:1 bars last 881.0867919921875 tv None
+- `13:31:39` ICE:ICE25CDT                 ^ICE25CDT:1 bars last 1159.1572265625 tv None
+- `13:31:39` ICE:ICE25CS                  ^ICE25CS:1 bars last 1170.5323486328125 tv None
+- `13:31:40` ICE:ICE25CST                 ^ICE25CST:1 bars last 1680.93115234375 tv None
+- `13:31:40` ICE:ICE25EN                  ^ICE25EN:1 bars last 325.393798828125 tv None
+- `13:31:40` ICE:ICE25ENT                 ^ICE25ENT:1 bars last 439.5459899902344 tv None
+- `13:31:41` ICE:ICE25FN                  ^ICE25FN:1 bars last 520.1212158203125 tv None
+- `13:31:41` ICE:ICE25FNT                 ^ICE25FNT:1 bars last 1039.7347412109375 tv None
+- `13:31:41` ICE:ICE25HC                  ^ICE25HC:1 bars last 1330.063720703125 tv None
+- `13:31:42` ICE:ICE25HCT                 ^ICE25HCT:1 bars last 1444.6611328125 tv None
+- `13:31:42` ICE:ICE25IN                  ^ICE25IN:1 bars last 1181.4478759765625 tv None
+- `13:31:42` ICE:ICE25INT                 ^ICE25INT:1 bars last 1583.86279296875 tv None
+- `13:31:43` ICE:ICE25MC                  ^ICE25MC:1 bars last 92.46600341796875 tv None
+- `13:31:43` ICE:ICE25MCT                 ^ICE25MCT:1 bars last 130.8083953857422 tv None
+- `13:31:43` ICE:ICE25MT                  ^ICE25MT:1 bars last 896.7227783203125 tv None
+- `13:31:44` ICE:ICE25MTT                 ^ICE25MTT:1 bars last 1370.78857421875 tv None
+- `13:31:44` ICE:ICE25RE                  ^ICE25RE:1 bars last 309.735107421875 tv None
+- `13:31:44` ICE:ICE25RET                 ^ICE25RET:1 bars last 1089.0452880859375 tv None
+- `13:31:45` ICE:ICE25TC                  ^ICE25TC:1 bars last 455.8133850097656 tv None
+- `13:31:45` ICE:ICE25TCT                 ^ICE25TCT:1 bars last 495.5823059082031 tv None
+- `13:31:45` ICE:ICE25UT                  ^ICE25UT:1 bars last 533.3098754882812 tv None
+- `13:31:46` ICE:ICE25UTT                 ^ICE25UTT:1 bars last 1385.6866455078125 tv None
+- `13:31:46` ICE:ICE2KCD                  ^ICE2KCD:1 bars last 683.776611328125 tv None
+- `13:31:46` ICE:ICE2KCDT                 ^ICE2KCDT:1 bars last 870.2069091796875 tv None
+- `13:31:47` ICE:ICE2KCS                  ^ICE2KCS:1 bars last 1004.1531982421875 tv None
+- `13:31:47` ICE:ICE2KCST                 ^ICE2KCST:1 bars last 1476.9595947265625 tv None
+- `13:31:47` ICE:ICE2KEN                  ^ICE2KEN:1 bars last 224.31739807128906 tv None
+- `13:31:48` ICE:ICE2KENT                 ^ICE2KENT:1 bars last 280.9762878417969 tv None
+- `13:31:48` ICE:ICE2KFN                  ^ICE2KFN:1 bars last 524.6674194335938 tv None
+- `13:31:49` ICE:ICE2KFNT                 ^ICE2KFNT:1 bars last 1076.3985595703125 tv None
+- `13:31:49` ICE:ICE2KHC                  ^ICE2KHC:1 bars last 1005.1419067382812 tv None
+- `13:31:49` ICE:ICE2KHCT                 ^ICE2KHCT:1 bars last 1074.727783203125 tv None
+- `13:31:50` ICE:ICE2KIN                  ^ICE2KIN:1 bars last 1525.59765625 tv None
+- `13:31:50` ICE:ICE2KINT                 ^ICE2KINT:1 bars last 2029.3216552734375 tv None
+- `13:31:50` ICE:ICE2KMC                  ^ICE2KMC:1 bars last 62.14339828491211 tv None
+- `13:31:51` ICE:ICE2KMCT                 ^ICE2KMCT:1 bars last 82.96029663085938 tv None
+- `13:31:51` ICE:ICE2KMT                  ^ICE2KMT:1 bars last 829.1627197265625 tv None
+- `13:31:51` ICE:ICE2KMTT                 ^ICE2KMTT:1 bars last 1194.8597412109375 tv None
+- `13:31:52` ICE:ICE2KRE                  ^ICE2KRE:1 bars last 383.81561279296875 tv None
+- `13:31:52` ICE:ICE2KRET                 ^ICE2KRET:1 bars last 1478.4451904296875 tv None
+- `13:31:52` ICE:ICE2KTC                  ^ICE2KTC:1 bars last 355.0804138183594 tv None
+- `13:31:53` ICE:ICE2KTCT                 ^ICE2KTCT:1 bars last 384.41949462890625 tv None
+- `13:31:53` ICE:ICE2KUT                  ^ICE2KUT:1 bars last 729.3220825195312 tv None
+- `13:31:53` ICE:ICE2KUTT                 ^ICE2KUTT:1 bars last 1839.2025146484375 tv None
+- `13:31:54` ICE:ICE3KCD                  ^ICE3KCD:1 bars last 924.5214233398438 tv None
+- `13:31:54` ICE:ICE3KCDT                 ^ICE3KCDT:1 bars last 1274.254638671875 tv None
+- `13:31:54` ICE:ICE3KCS                  ^ICE3KCS:1 bars last 564.8306274414062 tv None
+- `13:31:55` ICE:ICE3KCST                 ^ICE3KCST:1 bars last 1140.965576171875 tv None
+- `13:31:55` ICE:ICE3KEN                  ^ICE3KEN:1 bars last 392.2412109375 tv None
+- `13:31:55` ICE:ICE3KENT                 ^ICE3KENT:1 bars last 768.3753051757812 tv None
+- `13:31:56` ICE:ICE3KFN                  ^ICE3KFN:1 bars last 359.9856872558594 tv None
+- `13:31:56` ICE:ICE3KFNT                 ^ICE3KFNT:1 bars last 619.5606079101562 tv None
+- `13:31:56` ICE:ICE3KHC                  ^ICE3KHC:1 bars last 685.8353881835938 tv None
+- `13:31:57` ICE:ICE3KHCT                 ^ICE3KHCT:1 bars last 1023.5579223632812 tv None
+- `13:31:57` ICE:ICE3KIN                  ^ICE3KIN:1 bars last 617.9857788085938 tv None
+- `13:31:57` ICE:ICE3KINT                 ^ICE3KINT:1 bars last 984.6170043945312 tv None
+- `13:31:58` ICE:ICE3KMC                  ^ICE3KMC:1 bars last 314.96380615234375 tv None
+- `13:31:58` ICE:ICE3KMCT                 ^ICE3KMCT:1 bars last 480.7090148925781 tv None
+- `13:31:58` ICE:ICE3KMT                  ^ICE3KMT:1 bars last 487.36029052734375 tv None
+- `13:31:59` ICE:ICE3KMTT                 ^ICE3KMTT:1 bars last 828.4564819335938 tv None
+- `13:31:59` ICE:ICE3KRE                  ^ICE3KRE:1 bars last 383.50048828125 tv None
+- `13:31:59` ICE:ICE3KRET                 ^ICE3KRET:1 bars last 1150.399658203125 tv None
+- `13:32:00` ICE:ICE3KTC                  ^ICE3KTC:1 bars last 625.3549194335938 tv None
+- `13:32:00` ICE:ICE3KTCT                 ^ICE3KTCT:1 bars last 822.622802734375 tv None
+- `13:32:00` ICE:ICE3KUT                  ^ICE3KUT:1 bars last 404.54669189453125 tv None
+- `13:32:01` ICE:ICE3KUTT                 ^ICE3KUTT:1 bars last 1061.43505859375 tv None
+- `13:32:01` ICE:ICE5CCD                  ^ICE5CCD:1 bars last 771.3690185546875 tv None
+- `13:32:01` ICE:ICE5CCDT                 ^ICE5CCDT:1 bars last 1117.6888427734375 tv None
+- `13:32:02` ICE:ICE5CCS                  ^ICE5CCS:1 bars last 552.2343139648438 tv None
+- `13:32:02` ICE:ICE5CCST                 ^ICE5CCST:1 bars last 1150.1171875 tv None
+- `13:32:03` ICE:ICE5CD                   ^ICE5CD:1 bars last 804.5147094726562 tv None
+- `13:32:03` ICE:ICE5CENT                 ^ICE5CENT:1 bars last 861.4285278320312 tv None
+- `13:32:03` ICE:ICE5CFNT                 ^ICE5CFNT:1 bars last 566.5764770507812 tv None
+- `13:32:03` ICE:ICE5CHCT                 ^ICE5CHCT:1 bars last 1048.165283203125 tv None
+- `13:32:04` ICE:ICE5CINT                 ^ICE5CINT:1 bars last 1163.3896484375 tv None
+- `13:32:04` ICE:ICE5CMCT                 ^ICE5CMCT:1 bars last 387.1715087890625 tv None
+- `13:32:05` ICE:ICE5CMTT                 ^ICE5CMTT:1 bars last 835.8082885742188 tv None
+- `13:32:05` ICE:ICE5CS                   ^ICE5CS:1 bars last 542.3596801757812 tv None
+- `13:32:05` ICE:ICE5CST                  ^ICE5CST:1 bars last 1126.94775390625 tv None
+- `13:32:06` ICE:ICE5EN                   ^ICE5EN:1 bars last 375.619384765625 tv None
+- `13:32:06` ICE:ICE5ENT                  ^ICE5ENT:1 bars last 775.2410278320312 tv None
+- `13:32:06` ICE:ICE5FN                   ^ICE5FN:1 bars last 333.7937927246094 tv None
+- `13:32:07` ICE:ICE5FNT                  ^ICE5FNT:1 bars last 558.4981079101562 tv None
+- `13:32:07` ICE:ICE5HBP                  ^ICE5HBP:1 bars last 505.5633850097656 tv None; ^ICE5HBPT:1 bars last 914.8499755859375 tv None
+- `13:32:08` ICE:ICE5HC                   ^ICE5HC:1 bars last 615.8265991210938 tv None
+- `13:32:08` ICE:ICE5HCT                  ^ICE5HCT:1 bars last 969.5922241210938 tv None
+- `13:32:08` ICE:ICE5HHS                  ^ICE5HHS:1 bars last 957.9990234375 tv None
+- `13:32:09` ICE:ICE5IN                   ^ICE5IN:1 bars last 514.01318359375 tv None
+- `13:32:09` ICE:ICE5INT                  ^ICE5INT:1 bars last 863.9428100585938 tv None
+- `13:32:09` ICE:ICE5MC                   ^ICE5MC:1 bars last 343.8252868652344 tv None
+- `13:32:10` ICE:ICE5MCT                  ^ICE5MCT:1 bars last 530.1268920898438 tv None
+- `13:32:10` ICE:ICE5MT                   ^ICE5MT:1 bars last 368.3472900390625 tv None
+- `13:32:10` ICE:ICE5MTT                  ^ICE5MTT:1 bars last 656.16357421875 tv None
+- `13:32:11` ICE:ICE5RE                   ^ICE5RE:1 bars last 281.8818054199219 tv None
+- `13:32:11` ICE:ICE5RET                  ^ICE5RET:1 bars last 737.0145874023438 tv None
+- `13:32:12` ICE:ICE5TC                   ^ICE5TC:1 bars last 630.8717041015625 tv None
+- `13:32:12` ICE:ICE5TCT                  ^ICE5TCT:1 bars last 854.60107421875 tv None
+- `13:32:12` ICE:ICE5UT                   ^ICE5UT:1 bars last 391.1328125 tv None
+- `13:32:13` ICE:ICE5UTT                  ^ICE5UTT:1 bars last 1028.5755615234375 tv None
+- `13:32:13` ICE:ICEAT30                  ^ICEAT30:1 bars last 6493.40966796875 tv None; ^ICEAT30T:1 bars last 8584.654296875 tv None
+- `13:32:14` ICE:ICEAT30N                 ^ICEAT30N:1 bars last 8164.376953125 tv None
+- `13:32:14` ICE:ICEAT30T                 ^ICEAT30T:1 bars last 8584.654296875 tv None
+- `13:32:14` ICE:ICEFSAS                  ^ICEFSAS:1 bars last 919.9208984375 tv None
+- `13:32:15` ICE:ICEFSAU                  ^ICEFSAU:1 bars last 873.5073852539062 tv None
+- `13:32:15` ICE:ICEFSAUN                 ^ICEFSAUN:1 bars last 1111.474853515625 tv None
+- `13:32:15` ICE:ICEFSAUT                 ^ICEFSAUT:1 bars last 1178.5877685546875 tv None
+- `13:32:17` ICE:ICEFSNC                  ^ICEFSNC:251 bars last 5465.60986328125 tv None
+- `13:32:17` ICE:ICEFSNCN                 ^ICEFSNCN:251 bars last 6641.5498046875 tv None
+- `13:32:17` ICE:ICEFSNCT                 ^ICEFSNCT:251 bars last 7127.0400390625 tv None
+- `13:32:18` ICE:ICEFSTL                  ^ICEFSTL:1 bars last 804.309326171875 tv None
+- `13:32:18` ICE:ICEFSTS                  ^ICEFSTS:1 bars last 720.6619873046875 tv None
+- `13:32:18` ICE:ICEFSTST                 ^ICEFSTST:1 bars last 1092.5146484375 tv None
+- `13:32:19` ICE:ICEM1CD                  ^ICEM1CD:1 bars last 1030.353759765625 tv None
+- `13:32:19` ICE:ICEM1CS                  ^ICEM1CS:1 bars last 1211.272705078125 tv None
+- `13:32:19` ICE:ICEM1EN                  ^ICEM1EN:1 bars last 335.1073913574219 tv None
+- `13:32:20` ICE:ICEM1FN                  ^ICEM1FN:1 bars last 528.5280151367188 tv None
+- `13:32:20` ICE:ICEM1HC                  ^ICEM1HC:1 bars last 1525.6358642578125 tv None
+- `13:32:20` ICE:ICEM1IN                  ^ICEM1IN:1 bars last 1134.834716796875 tv None
+- `13:32:21` ICE:ICEM1MC                  ^ICEM1MC:1 bars last 109.17420196533203 tv None
+- `13:32:21` ICE:ICEM1MT                  ^ICEM1MT:1 bars last 884.227294921875 tv None
+- `13:32:21` ICE:ICEM1RE                  ^ICEM1RE:1 bars last 294.7966003417969 tv None
+- `13:32:22` ICE:ICEM1TC                  ^ICEM1TC:1 bars last 458.7034912109375 tv None
+- `13:32:22` ICE:ICEM1UT                  ^ICEM1UT:1 bars last 510.47979736328125 tv None
+- `13:32:22` ICE:ICEM4CD                  ^ICEM4CD:1 bars last 1121.0977783203125 tv None
+- `13:32:23` ICE:ICEM4CS                  ^ICEM4CS:1 bars last 1351.4808349609375 tv None
+- `13:32:23` ICE:ICEM4EN                  ^ICEM4EN:1 bars last 541.972412109375 tv None
+- `13:32:23` ICE:ICEM4FN                  ^ICEM4FN:1 bars last 604.153076171875 tv None
+- `13:32:24` ICE:ICEM4HC                  ^ICEM4HC:1 bars last 1644.099853515625 tv None
+- `13:32:25` ICE:ICEM4IN                  ^ICEM4IN:1 bars last 1041.86474609375 tv None
+- `13:32:25` ICE:ICEM4MC                  ^ICEM4MC:1 bars last 128.97250366210938 tv None
+- `13:32:26` ICE:ICEM4MT                  ^ICEM4MT:1 bars last 867.7398071289062 tv None
+- `13:32:26` ICE:ICEM4RE                  ^ICEM4RE:1 bars last 288.0242919921875 tv None
+- `13:32:26` ICE:ICEM4TC                  ^ICEM4TC:1 bars last 487.2005920410156 tv None
+- `13:32:27` ICE:ICEM4UT                  ^ICEM4UT:1 bars last 502.8529968261719 tv None
+- `13:32:27` ICE:ICEM8CD                  ^ICEM8CD:1 bars last 719.6737060546875 tv None
+- `13:32:27` ICE:ICEM8CS                  ^ICEM8CS:1 bars last 858.18017578125 tv None
+- `13:32:28` ICE:ICEM8EN                  ^ICEM8EN:1 bars last 555.49658203125 tv None
+- `13:32:28` ICE:ICEM8FN                  ^ICEM8FN:1 bars last 561.82080078125 tv None
+- `13:32:28` ICE:ICEM8HC                  ^ICEM8HC:1 bars last 1650.6195068359375 tv None
+- `13:32:29` ICE:ICEM8IN                  ^ICEM8IN:1 bars last 1005.1055297851562 tv None
+- `13:32:29` ICE:ICEM8MC                  ^ICEM8MC:1 bars last 147.09649658203125 tv None
+- `13:32:29` ICE:ICEM8MT                  ^ICEM8MT:1 bars last 767.8577270507812 tv None
+- `13:32:30` ICE:ICEM8RE                  ^ICEM8RE:1 bars last 310.006103515625 tv None
+- `13:32:30` ICE:ICEM8TC                  ^ICEM8TC:1 bars last 375.98089599609375 tv None
+- `13:32:30` ICE:ICEM8UT                  ^ICEM8UT:1 bars last 573.3442993164062 tv None
+- `13:32:31` ICE:ICES6CD                  ^ICES6CD:1 bars last 856.9830932617188 tv None
+- `13:32:31` ICE:ICES6CS                  ^ICES6CS:1 bars last 946.3792724609375 tv None
+- `13:32:31` ICE:ICES6EN                  ^ICES6EN:1 bars last 173.92320251464844 tv None
+- `13:32:32` ICE:ICES6FN                  ^ICES6FN:1 bars last 422.8887023925781 tv None
+- `13:32:32` ICE:ICES6HC                  ^ICES6HC:1 bars last 1339.290771484375 tv None
+- `13:32:32` ICE:ICES6IN                  ^ICES6IN:1 bars last 1332.251220703125 tv None
+- `13:32:33` ICE:ICES6MC                  ^ICES6MC:1 bars last 77.32340240478516 tv None
+- `13:32:33` ICE:ICES6MT                  ^ICES6MT:1 bars last 849.2756958007812 tv None
+- `13:32:33` ICE:ICES6RE                  ^ICES6RE:1 bars last 311.92529296875 tv None
+- `13:32:34` ICE:ICES6TC                  ^ICES6TC:1 bars last 357.54168701171875 tv None
+- `13:32:34` ICE:ICES6UT                  ^ICES6UT:1 bars last 582.3350219726562 tv None
+- `13:32:35` ICE:ICESEMI                  ^ICESEMI:251 bars last 2278.580078125 tv None; ^ICESEMIT:1 bars last 2863.140380859375 tv None
+- `13:32:35` ICE:ICESEMIT                 ^ICESEMIT:1 bars last 2863.140380859375 tv None
+- `13:32:36` ICE:ICET20IN                 ^ICET20IN:1 bars last 33.37300109863281 tv None
+- `13:32:37` ICE:ICET20X2                 ^ICET20X2:1 bars last 233.8699951171875 tv None
+- `13:32:38` ICE:ICET25RT                 ^ICET25RT:1 bars last 81.38800048828125 tv None
+- `13:32:38` ICE:ICET25TR                 ^ICET25TR:1 bars last 81.40899658203125 tv None
+- `13:32:39` ICE:ICET7IN                  ^ICET7IN:1 bars last 45.69499969482422 tv None
+- `13:32:40` ICE:ICET7X2                  ^ICET7X2:1 bars last 359.1239929199219 tv None
+- `13:32:40` ICE:ICET9CD                  ^ICET9CD:1 bars last 896.5946044921875 tv None
+- `13:32:41` ICE:ICET9CS                  ^ICET9CS:1 bars last 556.5046997070312 tv None
+- `13:32:41` ICE:ICET9EN                  ^ICET9EN:1 bars last 391.7423095703125 tv None
+- `13:32:41` ICE:ICET9FN                  ^ICET9FN:1 bars last 352.9476013183594 tv None
+- `13:32:42` ICE:ICET9HC                  ^ICET9HC:1 bars last 663.3073120117188 tv None
+- `13:32:42` ICE:ICET9IN                  ^ICET9IN:1 bars last 555.948974609375 tv None
+- `13:32:42` ICE:ICET9MC                  ^ICET9MC:1 bars last 332.3212890625 tv None
+- `13:32:43` ICE:ICET9MT                  ^ICET9MT:1 bars last 440.2944030761719 tv None
+- `13:32:43` ICE:ICET9RE                  ^ICET9RE:1 bars last 358.7102966308594 tv None
+- `13:32:43` ICE:ICET9TC                  ^ICET9TC:1 bars last 623.802978515625 tv None
+- `13:32:44` ICE:ICET9UT                  ^ICET9UT:1 bars last 397.7380065917969 tv None
+- `13:32:44` ICE:ICETBAC                  ^ICETBAC:1 bars last 149.59890747070312 tv None
+- `13:32:45` ICE:ICETCX1Q                 ^ICETCX1Q:1 bars last 195.35000610351562 tv None
+- `13:32:45` ICE:ICETIP0TR                ^ICETIP0TR:1 bars last 134.6269989013672 tv None
+- `13:32:46` ICE:ICETIPTR                 ^ICETIPTR:1 bars last 126.70099639892578 tv None
+- `13:32:47` ICE:ICEUACN                  ^ICEUACN:1 bars last 1389.6767578125 tv None
+- `13:32:47` ICE:ICEUANI                  ^ICEUANI:1 bars last 6763.55224609375 tv None
+- `13:32:48` ICE:ICEUS15                  ^ICEUS15:1 bars last 16113.6533203125 tv None
+- `13:32:48` ICE:ICEUS15T                 ^ICEUS15T:1 bars last 29815.650390625 tv None
+- `13:32:48` ICE:ICEUS1K                  ^ICEUS1K:1 bars last 16058.443359375 tv None
+- `13:32:48` ICE:ICEUS1KT                 ^ICEUS1KT:1 bars last 29861.025390625 tv None
+- `13:32:49` ICE:ICEUS25K                 ^ICEUS25K:1 bars last 16936.51171875 tv None
+- `13:32:49` ICE:ICEUS25T                 ^ICEUS25T:1 bars last 28737.498046875 tv None
+- `13:32:50` ICE:ICEUS2K                  ^ICEUS2K:1 bars last 17181.97265625 tv None
+- `13:32:50` ICE:ICEUS2KT                 ^ICEUS2KT:1 bars last 28086.783203125 tv None
+- `13:32:50` ICE:ICEUS3K                  ^ICEUS3K:1 bars last 16109.177734375 tv None
+- `13:32:51` ICE:ICEUS3KT                 ^ICEUS3KT:1 bars last 29607.7890625 tv None
+- `13:32:51` ICE:ICEUSM1                  ^ICEUSM1:1 bars last 17121.853515625 tv None
+- `13:32:51` ICE:ICEUSM1T                 ^ICEUSM1T:1 bars last 29613.8828125 tv None
+- `13:32:52` ICE:ICEUSM4                  ^ICEUSM4:1 bars last 18009.4140625 tv None
+- `13:32:52` ICE:ICEUSM4T                 ^ICEUSM4T:1 bars last 31483.267578125 tv None
+- `13:32:52` ICE:ICEUSM8                  ^ICEUSM8:1 bars last 17167.224609375 tv None
+- `13:32:53` ICE:ICEUSM8T                 ^ICEUSM8T:1 bars last 30778.62890625 tv None
+- `13:32:53` ICE:ICEUSS6                  ^ICEUSS6:1 bars last 15732.560546875 tv None
+- `13:32:53` ICE:ICEUSS6T                 ^ICEUSS6T:1 bars last 26778.306640625 tv None
+- `13:32:54` ICE:ICEUST1                  ^ICEUST1:1 bars last 16400.474609375 tv None
+- `13:32:54` ICE:ICEUST1T                 ^ICEUST1T:1 bars last 31140.978515625 tv None
+- `13:32:54` ICE:ICEUST2                  ^ICEUST2:1 bars last 15826.619140625 tv None
+- `13:32:55` ICE:ICEUST2T                 ^ICEUST2T:1 bars last 29979.310546875 tv None
+- `13:32:55` ICE:ICEUST5                  ^ICEUST5:1 bars last 2966.26611328125 tv None
+- `13:32:55` ICE:ICEUST9                  ^ICEUST9:1 bars last 16163.3203125 tv None
+- `13:32:56` ICE:ICEUST9T                 ^ICEUST9T:1 bars last 30082.478515625 tv None
+- `13:32:56` ICE:ICEUSTF                  ^ICEUSTF:1 bars last 17338.50390625 tv None
+- `13:32:56` ICE:ICEUSTFT                 ^ICEUSTFT:1 bars last 33178.9765625 tv None
+- `13:32:57` ICE:ICFSAEV                  ^ICFSAEV:1 bars last 1094.5489501953125 tv None
+- `13:32:57` ICE:ICSEMIC                  ^ICSEMIC:1 bars last 3367.975341796875 tv None
+- `13:32:57` ICE:ICSEMICN                 ^ICSEMICN:1 bars last 3972.98095703125 tv None
+- `13:32:58` ICE:ICSEMICT                 ^ICSEMICT:1 bars last 4232.02197265625 tv None
+- `13:32:58` ICE:IDCOT10TR                ^IDCOT10TR:1 bars last 97.24600219726562 tv None
+- `13:32:58` ICE:IDCOT1TR                 ^IDCOT1TR:1 bars last 121.81300354003906 tv None
+- `13:32:59` ICE:IDCOT20TR                ^IDCOT20TR:1 bars last 92.29000091552734 tv None
+- `13:32:59` ICE:IDCOT3TR                 ^IDCOT3TR:1 bars last 118.65299987792969 tv None
+- `13:32:59` ICE:IDCOT7TR                 ^IDCOT7TR:1 bars last 112.88600158691406 tv None
+- `13:33:00` ICE:IDCOTCTR                 ^IDCOTCTR:1 bars last 114.00199890136719 tv None
+- `13:33:00` ICE:IDCOTSTR                 ^IDCOTSTR:1 bars last 128.968994140625 tv None
+- `13:33:00` ICE:IDCT20RT                 ^IDCT20RT:1 bars last 92.23899841308594 tv None
+- `13:33:01` ICE:IDCT3RT                  ^IDCT3RT:1 bars last 118.6500015258789 tv None
+- `13:33:01` ICE:IDCT7RT                  ^IDCT7RT:1 bars last 112.88200378417969 tv None
+- `13:33:01` ICE:IDCTCRT                  ^IDCTCRT:1 bars last 113.99500274658203 tv None
+- `13:33:02` ICE:IT20PY12                 ^IT20PY12:1 bars last 102.89579772949219 tv None
+- `13:33:02` ICE:LSOIL                    ^LSOIL:1 bars last 2431.2607421875 tv None
+- `13:33:02` ICE:LSOILT                   ^LSOILT:1 bars last 3359.87060546875 tv None
+- `13:33:03` ICE:MLCX03ER                 ^MLCX03ER:1 bars last 450.7702941894531 tv None
+- `13:33:03` ICE:MLCX03SP                 ^MLCX03SP:1 bars last 834.8782958984375 tv None
+- `13:33:03` ICE:MLCX03TR                 ^MLCX03TR:1 bars last 1228.313720703125 tv None
+- `13:33:04` ICE:MLCX3CRE                 ^MLCX3CRE:1 bars last 216.37660217285156 tv None
+- `13:33:04` ICE:MLCX3CRS                 ^MLCX3CRS:1 bars last 168.19619750976562 tv None
+- `13:33:04` ICE:MLCX3CRT                 ^MLCX3CRT:1 bars last 287.160400390625 tv None
+- `13:33:05` ICE:MLCX3MFE                 ^MLCX3MFE:1 bars last 175.63890075683594 tv None
+- `13:33:05` ICE:MLCX3MFS                 ^MLCX3MFS:1 bars last 207.72610473632812 tv None
+- `13:33:05` ICE:MLCX3MFT                 ^MLCX3MFT:1 bars last 233.09710693359375 tv None
+- `13:33:06` ICE:MLCXAGER                 ^MLCXAGER:1 bars last 49.12310028076172 tv None
+- `13:33:06` ICE:MLCXAGTR                 ^MLCXAGTR:1 bars last 133.88650512695312 tv None
+- `13:33:06` ICE:MLCXCOER                 ^MLCXCOER:1 bars last 1291.669921875 tv None
+- `13:33:07` ICE:MLCXCOSP                 ^MLCXCOSP:1 bars last 532.05078125 tv None
+- `13:33:07` ICE:MLCXCOTR                 ^MLCXCOTR:1 bars last 3519.50830078125 tv None
+- `13:33:07` ICE:MLCXENER                 ^MLCXENER:1 bars last 891.5855102539062 tv None
+- `13:33:08` ICE:MLCXER                   ^MLCXER:1 bars last 641.8804931640625 tv None
+- `13:33:08` ICE:MLCXIMER                 ^MLCXIMER:1 bars last 217.83619689941406 tv None
+- `13:33:08` ICE:MLCXIMSP                 ^MLCXIMSP:1 bars last 317.6571960449219 tv None
+- `13:33:09` ICE:MLCXIMTR                 ^MLCXIMTR:1 bars last 593.6524047851562 tv None
+- `13:33:09` ICE:MLCXLAER                 ^MLCXLAER:1 bars last 62.334800720214844 tv None
+- `13:33:10` ICE:MLCXLASP                 ^MLCXLASP:1 bars last 174.1082000732422 tv None
+- `13:33:10` ICE:MLCXLATR                 ^MLCXLATR:1 bars last 169.8892059326172 tv None
+- `13:33:10` ICE:MLCXLLER                 ^MLCXLLER:1 bars last 161.2906951904297 tv None
+- `13:33:11` ICE:MLCXLLSP                 ^MLCXLLSP:1 bars last 209.4250946044922 tv None
+- `13:33:11` ICE:MLCXLLTR                 ^MLCXLLTR:1 bars last 439.5896911621094 tv None
+- `13:33:11` ICE:MLCXLNER                 ^MLCXLNER:1 bars last 164.16419982910156 tv None
+- `13:33:12` ICE:MLCXLNSP                 ^MLCXLNSP:1 bars last 172.01939392089844 tv None
+- `13:33:12` ICE:MLCXLNTR                 ^MLCXLNTR:1 bars last 447.43939208984375 tv None
+- `13:33:12` ICE:MLCXLPER                 ^MLCXLPER:1 bars last 491.5646057128906 tv None
+- `13:33:13` ICE:MLCXLPSP                 ^MLCXLPSP:1 bars last 470.923095703125 tv None
+- `13:33:13` ICE:MLCXLPTR                 ^MLCXLPTR:1 bars last 1339.5904541015625 tv None
+- `13:33:13` ICE:MLCXLSER                 ^MLCXLSER:1 bars last 113.60209655761719 tv None
+- `13:33:14` ICE:MLCXLSSP                 ^MLCXLSSP:1 bars last 217.3424072265625 tv None
+- `13:33:14` ICE:MLCXLSTR                 ^MLCXLSTR:1 bars last 309.58270263671875 tv None
+- `13:33:14` ICE:MLCXLXER                 ^MLCXLXER:1 bars last 108.18609619140625 tv None
+- `13:33:15` ICE:MLCXLXSP                 ^MLCXLXSP:1 bars last 214.64720153808594 tv None
+- `13:33:15` ICE:MLCXLXTR                 ^MLCXLXTR:1 bars last 294.87109375 tv None
+- `13:33:15` ICE:MLCXPMER                 ^MLCXPMER:1 bars last 345.8819885253906 tv None
+- `13:33:16` ICE:MLCXPMPE                 ^MLCXPMPE:1 bars last 429.1794128417969 tv None
+- `13:33:16` ICE:MLCXPMPS                 ^MLCXPMPS:1 bars last 822.5607299804688 tv None
+- `13:33:16` ICE:MLCXPMPT                 ^MLCXPMPT:1 bars last 1169.5294189453125 tv None
+- `13:33:17` ICE:MLCXPMSP                 ^MLCXPMSP:1 bars last 1014.801513671875 tv None
+- `13:33:17` ICE:MLCXPMTR                 ^MLCXPMTR:1 bars last 942.5692749023438 tv None
+- `13:33:17` ICE:MLCXQSER                 ^MLCXQSER:1 bars last 1700.579345703125 tv None
+- `13:33:18` ICE:MLCXQSSP                 ^MLCXQSSP:1 bars last 680.2481079101562 tv None
+- `13:33:18` ICE:MLCXQSTR                 ^MLCXQSTR:1 bars last 4633.62158203125 tv None
+- `13:33:18` ICE:MLCXSCER                 ^MLCXSCER:1 bars last 118.6697006225586 tv None
+- `13:33:19` ICE:MLCXSCSP                 ^MLCXSCSP:1 bars last 227.92100524902344 tv None
+- `13:33:19` ICE:MLCXSCTR                 ^MLCXSCTR:1 bars last 323.4330139160156 tv None
+- `13:33:19` ICE:MLCXSP                   ^MLCXSP:1 bars last 618.0933837890625 tv None
+- `13:33:20` ICE:MLCXTR                   ^MLCXTR:1 bars last 1748.9818115234375 tv None
+- `13:33:20` ICE:MLPFD10                  ^MLPFD10:1 bars last 109.71800231933594 tv None
+- `13:33:20` ICE:MLPFD11                  ^MLPFD11:1 bars last 169.5970001220703 tv None
+- `13:33:21` ICE:MLPFD7                   ^MLPFD7:1 bars last 133.3000030517578 tv None
+- `13:33:21` ICE:MOVE3M                   ^MOVE3M:1 bars last 95.81269836425781 tv None
+- `13:33:21` ICE:MOVE6M                   ^MOVE6M:1 bars last 96.57170104980469 tv None
+- `13:33:22` ICE:NY2LAAPL                 ^NY2LAAPL:1 bars last 3916.81298828125 tv None
+- `13:33:22` ICE:NY2LAMZN                 ^NY2LAMZN:1 bars last 6574.75146484375 tv None
+- `13:33:22` ICE:NY2LFB                   ^NY2LFB:1 bars last 427.5718994140625 tv None
+- `13:33:23` ICE:NY2LGOOG                 ^NY2LGOOG:1 bars last 456.8900146484375 tv None
+- `13:33:23` ICE:NY2LGS                   ^NY2LGS:1 bars last 853.8331909179688 tv None
+- `13:33:23` ICE:NY2LJPM                  ^NY2LJPM:1 bars last 357.595703125 tv None
+- `13:33:24` ICE:NY2LMSFT                 ^NY2LMSFT:1 bars last 933.2700805664062 tv None
+- `13:33:24` ICE:NY2LNFLX                 ^NY2LNFLX:1 bars last 257.0487060546875 tv None
+- `13:33:24` ICE:NY2LNVDA                 ^NY2LNVDA:1 bars last 12577.45703125 tv None
+- `13:33:26` ICE:NY2LV                    ^NY2LV:1 bars last 735.9835205078125 tv None
+- `13:33:27` ICE:NYICDX                   ^NYICDX:251 bars last 106.29000091552734 tv None
+- `13:33:28` ICE:USTFIV                   ^USTFIV:1 bars last 146.6658935546875 tv None
+- `13:33:28` ICE:USTFIVT                  ^USTFIVT:1 bars last 263.1418151855469 tv None
+- `13:33:29` ICE:USTLBD                   ^USTLBD:1 bars last 179.3780975341797 tv None
+- `13:33:29` ICE:USTLBDT                  ^USTLBDT:1 bars last 321.8525085449219 tv None
+- `13:33:29` ICE:USTTEN                   ^USTTEN:1 bars last 174.0283966064453 tv None
+- `13:33:30` ICE:USTTENT                  ^USTTENT:1 bars last 312.235107421875 tv None
+- `13:33:30` ICE:USTTWO                   ^USTTWO:1 bars last 115.38839721679688 tv None
+- `13:33:30` ICE:USTTWOT                  ^USTTWOT:1 bars last 207.0240936279297 tv None
+- `13:33:31` ICE:Y001                     ^Y001:1 bars last 281.02178955078125 tv None; ^Y001N:1 bars last 328.4750061035156 tv None
+- `13:33:31` ICE:Y001N                    ^Y001N:1 bars last 328.4750061035156 tv None
+- `13:33:32` ICE:Y001T                    ^Y001T:1 bars last 346.2239990234375 tv None
+- `13:33:33` KRX:KOSDAQ24                 ^KQ12:1 bars last 2486.27001953125 tv None
+- `13:33:33` KRX:KOSPI27                  KOSPI-27.KS:1 bars last 14681.240234375 tv None
+- `13:33:36` NASDAQ:BKXNTR                ^BKXNTR:1 bars last 1271.500732421875 tv None
+- `13:33:36` NASDAQ:BKXTR                 ^BKXTR:1 bars last 389.8848876953125 tv None
+- `13:33:40` NASDAQ:FDSFTTR               ^FDSFTTR:64 bars last 413.5799865722656 tv None
+- `13:33:41` NASDAQ:GBKXN                 ^GBKXN:1 bars last 2936.3271484375 tv None
+- `13:33:42` NASDAQ:GBKXT                 ^GBKXT:1 bars last 3184.5068359375 tv None
+- `13:33:42` NASDAQ:KDX                   ^KDX:1 bars last 55.858299255371094 tv None
+- `13:33:42` NASDAQ:KIXTR                 ^KIXTR:1 bars last 1026.7745361328125 tv None
+- `13:33:43` NASDAQ:KRXTR                 ^KRXTR:1 bars last 238.1479034423828 tv None
+- `13:33:43` NASDAQ:KSXTR                 ^KSXTR:1 bars last 1316.656005859375 tv None
+- `13:34:05` NYSE:HUV                     ^HUV:1 bars last 622.2427978515625 tv None
+- `13:34:06` NYSE:MIV                     ^MIV:1 bars last 3534.320068359375 tv None
+- `13:34:06` NYSE:MVH                     ^MVH:1 bars last 8396.1455078125 tv None
+- `13:34:07` NYSE:VJW                     ^VJW:1 bars last 509.5426025390625 tv None
+- `13:34:07` NYSE:XBS                     ^XBS:1 bars last 1019.0850830078125 tv None
+- `13:34:08` NYSE:XII                     ^XII:251 bars last 3775.5400390625 tv None
+- `13:34:08` OMXBALTIC:B50PI              ^B50PI:1 bars last 1483.600830078125 tv None
+- `13:34:08` OMXBALTIC:B55GI              ^B55GI:1 bars last 2039.20751953125 tv None
+- `13:34:09` OMXBALTIC:OMXB10             ^OMXB10:1 bars last 316.3742980957031 tv None
+- `13:34:09` PSE:PSEI                     PSEI.PS:1 bars last 5597.1201171875 tv 5597.12
+- `13:34:09` RUS:IRUS                     WIRUS.FGI:1 bars last 0.009999999776482582 tv 2177.88
+- `13:35:19` SGX:X2CN                     X2CN.XA:1 bars last 2673.02099609375 tv None
+- `13:35:21` SIX:IGSTR                    IGSTR.SW:1 bars last 3817.02001953125 tv None
+- `13:35:22` SIX:RAIAD                    RAIAD.SW:1 bars last 8.25 tv None
+- `13:35:23` SIX:RUEDIG                   RUEDIG.SW:1 bars last 7722.130859375 tv None
+- `13:35:24` SIX:S61T                     S61T.SW:1 bars last 124.7699966430664 tv None
+- `13:35:24` SIX:SBF12T                   SBF12T.SW:1 bars last 131.91000366210938 tv None
+- `13:35:25` SIX:SBF24T                   SBF24T.SW:1 bars last 134.97000122070312 tv None
+- `13:35:26` SIX:SBF34T                   SBF34T.SW:1 bars last 137.13999938964844 tv None
+- `13:35:26` SIX:SBM100                   SBM100.SW:1 bars last 22613.9609375 tv None
+- `13:35:27` SIX:SBR12T                   SBR12T.SW:1 bars last 136.47000122070312 tv None
+- `13:35:28` SIX:SBR1T                    SBR1T.SW:1 bars last 137.4600067138672 tv None
+- `13:35:28` SIX:SBR2T                    SBR2T.SW:1 bars last 134.07000732421875 tv None
+- `13:35:29` SIX:SBR3T                    SBR3T.SW:1 bars last 138.52999877929688 tv None
+- `13:35:30` SIX:SLCI                     SLCI.SW:1 bars last 20466.1796875 tv None
+- `13:35:30` SIX:SMIC                     SMIC.SW:1 bars last 38863.83984375 tv None
+- `13:35:31` SIX:SNCI                     SNCI.SW:1 bars last 28058.08984375 tv None
+- `13:35:32` SIX:SNSPIX                   SNSPIX.SW:1 bars last 204.4080047607422 tv None
+- `13:35:32` SIX:SOCI                     SOCI.SW:1 bars last 20966.8203125 tv None
+- `13:35:33` SIX:SPIEX                    SPIEX.SW:1 bars last 6771.16015625 tv None
+- `13:35:34` SIX:SPIMP                    SPIMP.SW:1 bars last 563.0499877929688 tv None
+- `13:35:34` SIX:SPIMPD                   SPIMPD.SW:1 bars last 1605.739990234375 tv None
+- `13:35:35` SIX:SPIMPE                   SPIMPE.SW:1 bars last 946.5999755859375 tv None
+- `13:35:36` SIX:SPIRPD                   SPIRPD.SW:1 bars last 1118.4599609375 tv None
+- `13:35:37` SIX:SPIRPE                   SPIRPE.SW:1 bars last 643.1400146484375 tv None
+- `13:35:37` SIX:SREAL                    SREAL.SW:1 bars last 3288.300048828125 tv None
+- `13:35:41` SPCFD:S5CONS                 ^SP500-30:1 bars last 999.5399780273438 tv None
+- `13:35:41` SPCFD:S5HLTH                 ^SP500-35:1 bars last 2070.239990234375 tv None
+- `13:35:42` SPCFD:S5INDU                 ^SP500-20:1 bars last 1400.9200439453125 tv None; ^SP500-20TR:1 bars last 2588.070068359375 tv None
+- `13:35:43` SPCFD:S5MATR                 ^SP500-15:1 bars last 616.1400146484375 tv None
+- `13:35:44` SPCFD:S5TELS                 ^SP500-50:1 bars last 428.29998779296875 tv None; ^SPXTC5UT:1 bars last 2029.1300048828125 tv None
+- `13:35:45` SPCFD:S5UTIL                 ^SP500-55:1 bars last 433.75 tv None; ^SP500-5510:251 bars last 433.75 tv None
+- `13:35:46` SPCFD:SP500LVOL              ^SP500LVOL:1 bars last 11953.0703125 tv None; ^SP5LVIT:1 bars last 34940.1796875 tv None
+- `13:35:46` SPCFD:SPF                    ^SP500-40:1 bars last 910.7999877929688 tv None
+- `13:35:48` SPCFD:SPN                    ^GSPE:1 bars last 915.530029296875 tv None; ^SP500-10TR:1 bars last 2232.22998046875 tv None
+- `13:35:48` TADAWUL:TASI                 ^TASI.SR:1 bars last 9957.830078125 tv 9957.83
+- `13:35:49` TSE:2048                     2048.T:1 bars last 56680 tv 56680
+- `13:35:50` TSE:2066                     2066.T:1 bars last 23860 tv 23860
+- `13:35:54` TSX:TTGD                     ^SPTTGD:1 bars last 801.0999755859375 tv None
+- `13:35:57` TSX:TXGM                     TXGM.TS:1 bars last 205.47000122070312 tv None
+- `13:35:59` TVC:EUBUND                   DE000SL0B1Q6.SG:254 bars last 2678.5 tv 124.06; ^SPEUBDP:1 bars last 185.24000549316406 tv 124.06
+- `13:36:00` TVC:ZXY                      ^XDZ:1 bars last 53.540000915527344 tv 53.54
+- `13:36:00` TWSE:IX0023                  ^TPAI:242 bars last 224.49000549316406 tv None
+## rules: ids with 20+ daily bars in a year / tried
+
+- `13:36:00` ADX        {c}.AD     0 / 12
+- `13:36:00` ADX        {c}.FGI    0 / 3
+- `13:36:00` CBOE       ^IRX       1 / 1
+- `13:36:00` CBOE       ^{c}       1 / 57
+- `13:36:00` CBOEEU     ^{c}       19 / 40
+- `13:36:00` CBOEEU     {c}.CBE    0 / 40
+- `13:36:00` CBOEFTSE   ^{c}       0 / 5
+- `13:36:00` CBOEFTSE   {c}.FGI    0 / 5
+- `13:36:00` CSEMA      ^{c}       1 / 25
+- `13:36:00` CSEMA      {c}.CS     0 / 25
+- `13:36:00` DFM        ^{c}       0 / 10
+- `13:36:00` DJ         ^{c}       0 / 86
+- `13:36:00` DJ         {c}.DJI    0 / 86
+- `13:36:00` DJCFD      ^{c}       0 / 5
+- `13:36:00` EURONEXT   ^{c}       1 / 35
+- `13:36:00` FTSE       UKXS.L     1 / 1
+- `13:36:00` FTSE       ^KLSE      1 / 1
+- `13:36:00` FTSE       ^{c}       0 / 434
+- `13:36:00` FTSE       {c}.FGI    0 / 317
+- `13:36:00` HSI        ^{c}       0 / 52
+- `13:36:00` HSI        {c}.HK     0 / 66
+- `13:36:00` HSI        {d}.HK     0 / 38
+- `13:36:00` ICE        ^ICESEMI   1 / 1
+- `13:36:00` ICE        ^NYICDX    1 / 1
+- `13:36:00` ICE        ^{c}       4 / 376
+- `13:36:00` MSTAR      ^{c}       0 / 7
+- `13:36:00` NASDAQ     ^{c}       1 / 79
+- `13:36:00` NYSE       ^{c}       1 / 11
+- `13:36:00` OMXBALTIC  ^{c}       0 / 3
+- `13:36:00` SGX        ^{c}       0 / 102
+- `13:36:00` SGX        {c}.SI     0 / 102
+- `13:36:00` SIX        ^{c}       0 / 31
+- `13:36:00` SIX        {c}.SW     0 / 31
+- `13:36:00` SPCFD      ^SP500-5510 1 / 1
+- `13:36:00` SPCFD      ^{c}       0 / 9
+- `13:36:00` TSE        ^{c}       0 / 5
+- `13:36:00` TSE        {c}.T      0 / 5
+- `13:36:00` TSX        ^{c}       0 / 9
+- `13:36:00` TSX        {c}.TO     0 / 9
+- `13:36:00` TVC        DE000SL0B1Q6.SG 1 / 1
+- `13:36:00` TWSE       ^TPAI      1 / 1
+- `13:36:00` cr embedded: 28712 chars
+<!-- FEED-PACK-GZ-B64-BEGIN cr
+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
+FEED-PACK-GZ-B64-END -->
+- `13:36:00` ✅ probe done
