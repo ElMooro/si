@@ -1,0 +1,8 @@
+{
+ "ECONOMICS:ILUP": {
+  "kind": "route",
+  "target": "fred:LFHUTTTTILM647N",
+  "name": "Israel Unemployed Persons",
+  "why": "OECD monthly unemployed persons for Israel (via FRED); TradingView's 143,800 equals an earlier month, the source has October"
+ }
+}
