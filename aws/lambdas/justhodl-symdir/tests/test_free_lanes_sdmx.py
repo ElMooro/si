@@ -1,0 +1,51 @@
+"""free_lanes 2.8: OECD and BIS SDMX series by key, and the troy-ounce factor for gold reserves."""
+import time
+import unittest
+from unittest.mock import patch
+
+import free_lanes
+from test_free_lanes_fred import FakeS3
+
+OECD_CSV = ("DATAFLOW,REF_AREA,FREQ,MEASURE,TIME_PERIOD,OBS_VALUE\n" +
+            "".join("OECD.SDD.STES:DSD_STES@DF_BTS(4.0),DEU,M,BCICP,2026-%02d,%s\n" % (m, 95 + m / 10) for m in range(1, 11)))
+BIS_CSV = "FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE\n" + "".join("M,US,2026-%02d,%s\n" % (m, 4.0 + m / 100) for m in range(1, 11))
+GOLD = [("2026-%02d-01" % m, 261498000.0) for m in range(1, 11)]
+
+
+class Sdmx(unittest.TestCase):
+    def setUp(self):
+        free_lanes._AM.update({"t": time.time(), "map": {
+            "ECONOMICS:DEBCOI": {"kind": "oecdsdmx", "flow": "OECD.SDD.STES,DSD_STES@DF_BTS,4.0", "key": "DEU.M.BCICP.PB.C.N._Z._Z.N", "name": "Germany business confidence"},
+            "ECONOMICS:USCBBS": {"kind": "bissdmx", "flow": "WS_CBTA", "key": "M.US.B.USD", "name": "US central bank assets"},
+            "ECONOMICS:XXGRES": {"kind": "imfsdmx", "flow": "IRFCL", "ver": "11.0.0", "key": "USA.IRFCLDT1_IRFCL56_FTO.M", "scale": 3.11034768e-05, "name": "gold"},
+            "ECONOMICS:BADKIND": {"kind": "oecdsdmx", "flow": "http://evil", "key": "A.B"}}})
+
+    def test_entries_checked(self):
+        self.assertIsNotNone(free_lanes._alias_entry("ECONOMICS:DEBCOI"))
+        self.assertIsNotNone(free_lanes._alias_entry("ECONOMICS:USCBBS"))
+        self.assertIsNotNone(free_lanes._alias_entry("ECONOMICS:XXGRES"))
+        self.assertIsNone(free_lanes._alias_entry("ECONOMICS:BADKIND"))
+
+    def test_oecd_csv(self):
+        with patch.object(free_lanes, "_http_h", return_value=(200, OECD_CSV.encode())) as h:
+            out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:DEBCOI")
+        self.assertIn("sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_BTS,4.0/DEU.M.BCICP", h.call_args[0][0])
+        self.assertEqual(len(out["ohlc"]), 10)
+        self.assertEqual(out["ohlc"][-1][0], "2026-10-01")
+        self.assertAlmostEqual(out["ohlc"][-1][4], 96.0)
+
+    def test_bis_csv(self):
+        with patch.object(free_lanes, "_http_h", return_value=(200, BIS_CSV.encode())) as h:
+            out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:USCBBS")
+        self.assertIn("stats.bis.org/api/v1/data/WS_CBTA/M.US.B.USD/all", h.call_args[0][0])
+        self.assertAlmostEqual(out["ohlc"][-1][4], 4.10)
+
+    def test_gold_ounces_to_tonnes(self):
+        with patch.object(free_lanes, "_kind2_points", return_value=GOLD):
+            out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:XXGRES")
+        self.assertAlmostEqual(out["ohlc"][-1][4], 8133.46, places=1)
+        self.assertIn("troy ounces in tonnes", str(out))
+
+
+if __name__ == "__main__":
+    unittest.main()

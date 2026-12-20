@@ -76,6 +76,11 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             pulls).  CoinMarketCap's own figure, or simple arithmetic on it (TOTAL3 = total less bitcoin and ether),
             labelled as such: TradingView counts its own coin list, so the values are close but not the same.
 
+            v2.8 (ops 10370, Khalid Dec 20 "The economic figures fred and ecb should have"): kinds "oecdsdmx" (one
+            series of any OECD SDMX flow: business surveys, production, retail, prices, leading indicators) and
+            "bissdmx" (one series of any BIS flow: policy rates, central bank total assets), and the troy-ounce
+            factors (3.11034768e-05 ounces -> tonnes, 31.1034768 million ounces -> tonnes) for gold reserves.
+
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -89,7 +94,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.7"
+VERSION = "free-lanes.v2.8"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -458,13 +463,19 @@ def _alias_entry(tv_id):
         return e
     if e.get("transform") not in (None, "", "yoy", "mom", "qoq"):
         return None
-    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001):
+    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001, 3.11034768e-05, 31.1034768):
         return None
     if k == "route" and _ROUTE.match(str(e.get("target") or "")):
         return e
     if k == "imfsdmx" and re.match(r"^[A-Z][A-Z0-9_]{1,30}$", str(e.get("flow") or "")) and \
             re.match(r"^\d{1,3}\.\d{1,3}\.\d{1,3}$", str(e.get("ver") or "")) and \
             re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]+){1,8}$", str(e.get("key") or "")):
+        return e
+    if k == "oecdsdmx" and re.match(r"^OECD(\.[A-Z]{2,6}){1,3},DSD_[A-Z0-9_]{2,30}@DF_[A-Z0-9_]{2,40},\d{1,2}\.\d{1,2}$", str(e.get("flow") or "")) and \
+            re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]*){1,12}$", str(e.get("key") or "")):
+        return e
+    if k == "bissdmx" and re.match(r"^WS_[A-Z0-9_]{2,30}$", str(e.get("flow") or "")) and \
+            re.match(r"^[A-Z0-9_]+(\.[A-Z0-9_]+){1,10}$", str(e.get("key") or "")):
         return e
     if k == "dbnomics" and re.match(r"^[A-Za-z0-9_\-]{1,40}$", str(e.get("provider") or "")) and \
             re.match(r"^[A-Za-z0-9_\-.@]{1,60}$", str(e.get("dataset") or "")) and \
@@ -989,7 +1000,7 @@ def _alias_fetch(e, s3=None, bucket=None):
             if re.match(r"^\d{4}-\d{2}-\d{2}$", str(row.get("date") or "")) and c == c:
                 pts[row["date"]] = c
         return _rows(sorted(pts.items()))
-    if k in ("route", "imfsdmx", "dbnomics", "ilo"):
+    if k in ("route", "imfsdmx", "dbnomics", "ilo", "oecdsdmx", "bissdmx"):
         return _rows(_transform(_scaled(_kind2_points(e), e.get("scale")), e.get("transform")))
     pts = []
     if k == "boc":
@@ -1117,6 +1128,20 @@ def _kind2_points(e):
                 d = _period(t.group(1).decode())
                 if d:
                     pts[d] = float(v.group(1))
+    elif k in ("oecdsdmx", "bissdmx"):
+        import csv
+        url = ("https://sdmx.oecd.org/public/rest/data/%s/%s?startPeriod=1990&dimensionAtObservation=AllDimensions"
+               % (e["flow"], e["key"])) if k == "oecdsdmx" else \
+              ("https://stats.bis.org/api/v1/data/%s/%s/all?startPeriod=1990&detail=dataonly" % (e["flow"], e["key"]))
+        st, raw = _http_h(url, {"Accept": "application/vnd.sdmx.data+csv; charset=utf-8" if k == "oecdsdmx" else "text/csv"}, 60)
+        for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
+            d = _period(row.get("TIME_PERIOD") or "")
+            try:
+                v = float(row.get("OBS_VALUE") or "")
+            except ValueError:
+                continue
+            if d:
+                pts[d] = v
     elif k == "dbnomics":
         st, raw = _http("https://api.db.nomics.world/v22/series/%s/%s/%s?observations=1&format=json"
                         % (e["provider"], urllib.parse.quote(e["dataset"], safe=".-_@"),
@@ -1305,10 +1330,13 @@ def alias_lane(s3, bucket, tv_id):
              "imfsdmx": "IMF %s %s" % (e.get("flow"), e.get("key")),
              "dbnomics": "DBnomics %s/%s/%s" % (e.get("provider"), e.get("dataset"), e.get("series")),
              "ilo": "ILO %s, %s" % (e.get("indicator"), e.get("ref_area")),
+             "oecdsdmx": "OECD %s %s" % (str(e.get("flow", "")).split(",")[1].split("@")[-1] if "," in str(e.get("flow", "")) else e.get("flow"), e.get("key")),
+             "bissdmx": "BIS %s %s" % (e.get("flow"), e.get("key")),
              "shiller": "Robert Shiller's monthly S&P 500 data (Yale), %s%s" % (SHILLER_FIELDS.get(e.get("field"), ""), {"Q": ", quarter ends", "Y": ", once a year"}.get(e.get("freq"), ", monthly")),
              "weo": "IMF World Economic Outlook %s, %s, %s" % ("newest edition" if e.get("flow") == "latest" else (str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
     if e.get("scale") and e.get("scale") != 1:
-        label += ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"])
+        label += (", troy ounces in tonnes" if e["scale"] in (3.11034768e-05, 31.1034768) else
+                  ", x%s to match the usual units" % ("{:,}".format(e["scale"]) if e["scale"] >= 1 else e["scale"]))
     if e.get("transform"):
         label += {"yoy": ", % change on a year", "mom": ", % change on the previous period", "qoq": ", % change on 3 months"}[e["transform"]]
     symbol = e.get("symbol") or e.get("target") or e.get("key") or e.get("code") or e.get("series") or e.get("indicator") or \
@@ -1316,7 +1344,7 @@ def alias_lane(s3, bucket, tv_id):
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
                {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI", "cni": "CNI", "stoxx": "STOXX", "cboe_vx": "Cboe", "cboeq": "Cboe",
                 "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF",
-                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)"}[e["kind"]],
+                "route": str(e.get("target", "")).split(":")[0].upper(), "imfsdmx": "IMF", "oecdsdmx": "OECD", "bissdmx": "BIS", "dbnomics": "DBnomics", "ilo": "ILO", "shiller": "Shiller (Yale)"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
