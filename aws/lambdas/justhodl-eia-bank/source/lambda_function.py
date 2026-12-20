@@ -1,5 +1,5 @@
 """
-justhodl-eia-bank v1.0.0 -- the whole EIA v2 catalog, banked verbatim on S3 under data/warm/eia-bank/.
+justhodl-eia-bank v1.1.0 -- the whole EIA v2 catalog, banked verbatim on S3 under data/warm/eia-bank/.
 
 Why (Khalid, 2026-10-25: "fix it all, I want 100% of the data pulled and used by my system"): the audit found EIA at
 17 series in 4 engines (two of them broken by key names until 2026-10-23).  EIA v2 serves petroleum, natural gas,
@@ -42,7 +42,7 @@ import boto3
 from managed_secret import managed_secret
 
 ENGINE = "justhodl-eia-bank"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/eia-bank/"
 BASE = os.environ.get("EIA_BASE", "https://api.eia.gov/v2")
@@ -285,9 +285,16 @@ def leaf_jobs(fx, store, state, cat, path, meta, mode):
         ls["total"] = resp.get("total")
         return "ok"
     if ls.get("complete"):
-        # re-pull only the last page (new rows land there) once per run
-        offset = max(0, int(ls.get("offset") or 0) - PAGE)
-        pages = 1
+        # v1.1.0 (Dec 20): new rows land at the end, so re-pull from the start of the page before the last one, on page
+        # boundaries, and keep going while pages come back full.  1.0.0 re-pulled offset - PAGE, a window that was not on a
+        # page boundary: it got back exactly the rows already held (so the cursor never moved and every weekly route
+        # stopped at the day it completed, e.g. weekly petroleum on Oct 30) and wrote that window over the page before the
+        # last one (dropping rows from it).  The first 1.1.0 run starts one page earlier to put that page back as EIA
+        # serves it ("tail_fixed"); later runs start at the page holding the last banked row.
+        last_start = max(0, (int(ls.get("offset") or 0) - 1) // PAGE * PAGE)
+        offset = last_start if ls.get("tail_fixed") else max(0, last_start - PAGE)
+        ls["tail_fixed"] = True
+        pages = PAGES_PER_LEAF_PER_RUN
     else:
         offset = int(ls.get("offset") or 0)
         pages = PAGES_PER_LEAF_PER_RUN

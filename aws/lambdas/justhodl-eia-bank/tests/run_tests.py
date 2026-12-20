@@ -135,6 +135,34 @@ def test_tree_leaves_latest_and_paged_stream():
     assert man["leaves_complete"] == 3 and man["phase"] == "STEADY"
 
 
+def test_complete_leaf_picks_up_new_rows_on_page_boundaries():
+    """1.1.0: a complete leaf re-pulls from the page before the last one, on page boundaries, so rows EIA adds later are
+    banked (1.0.0 re-pulled a window off the boundary, never moved its cursor and overwrote that page)."""
+    lf, s3, fake = boot()
+    lf.lambda_handler({}, None)
+    lf.lambda_handler({}, None)                      # spt complete at 7 rows: pages p0 [0..2], p1 [3..5], p2 [6]
+    st = json.loads(s3.store[lf.ROOT + "_state/state.json"])
+    assert st["leaf_state"]["/petroleum/pri/spt"]["offset"] == 7
+    base = lf.ROOT + "petroleum_pri_spt/daily/pages/"
+    s3.store[base + "p000001.json.gz"] = gzip.compress(J({"total": 7, "data": [{"period": "2026-05-01", "value": 4}] * 3}))   # as 1.0.0 left it
+    ROWS["/petroleum/pri/spt"] = 11                  # EIA publishes four more rows
+    try:
+        import urllib.request as ur
+        ur.urlopen = FakeEIA()
+        lf.lambda_handler({}, None)                  # repairs page 1, banks up to page 2 (two pages a run here)
+        ur.urlopen = FakeEIA()
+        lf.lambda_handler({}, None)                  # from the page holding the last row: pages 2 and 3
+        st = json.loads(s3.store[lf.ROOT + "_state/state.json"])
+        ls = st["leaf_state"]["/petroleum/pri/spt"]
+        assert ls["complete"] is True and ls["offset"] == 11 and ls["total"] == 11 and ls["tail_fixed"] is True, ls
+        got = []
+        for k in sorted(x for x in s3.store if x.startswith(base)):
+            got += [r["period"] for r in gz(s3, k)["data"]]
+        assert got == ["2026-%02d-01" % (i + 1) for i in range(11)], got      # every row once, in order, page 1 repaired
+    finally:
+        ROWS["/petroleum/pri/spt"] = 7
+
+
 def test_refused_leaf_is_recorded_and_the_rest_proceeds():
     lf, s3, fake = boot()
     fake.refuse.add("/steo/data")
