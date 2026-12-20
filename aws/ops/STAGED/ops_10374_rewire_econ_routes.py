@@ -2,6 +2,7 @@
 before symdir free_lanes 2.8.2 read observation answers).  Same rules and read-back as ops 10370, picks in
 ops_10374_econ_picks.json.  Waits until justhodl-symdir was deployed after the 2.8.2 commit."""
 import pathlib
+import re
 import sys
 import time
 
@@ -21,7 +22,7 @@ def main():
             url = lam.get_function(FunctionName="justhodl-symdir")["Code"]["Location"]
             z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url, timeout=120).read()))
             src = next((z.read(n) for n in z.namelist() if n.endswith("free_lanes.py")), b"")
-            if b'free-lanes.v2.8.2' in src:
+            if re.search(rb'free-lanes\.v2\.8\.[2-9]', src):
                 print("symdir runs free_lanes 2.8.2")
                 break
         except Exception as ex:  # noqa: BLE001
