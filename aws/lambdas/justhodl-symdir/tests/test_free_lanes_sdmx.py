@@ -1,4 +1,5 @@
 """free_lanes 2.8: OECD and BIS SDMX series by key, and the troy-ounce factor for gold reserves."""
+import json
 import time
 import unittest
 from unittest.mock import patch
@@ -39,6 +40,14 @@ class Sdmx(unittest.TestCase):
             out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:USCBBS")
         self.assertIn("stats.bis.org/api/v2/data/dataflow/BIS/WS_CBTA/1.0/M.US.B.USD?", h.call_args[0][0])
         self.assertAlmostEqual(out["ohlc"][-1][4], 4.10)
+
+    def test_route_reads_observations(self):
+        free_lanes._AM["map"]["ECONOMICS:USGDPMAN"] = {"kind": "route", "target": "fred:USMANRQGSP", "scale": 1000000, "name": "x"}
+        body = json.dumps({"id": "fred:USMANRQGSP", "obs": [["2024-%02d-01" % m, 2400000.0 + m] for m in range(1, 13)]}).encode()
+        with patch.object(free_lanes, "_http", return_value=(200, body)):
+            out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:USGDPMAN")
+        self.assertEqual(len(out["ohlc"]), 12)
+        self.assertAlmostEqual(out["ohlc"][-1][4], 2400012.0e6)
 
     def test_gold_ounces_to_tonnes(self):
         with patch.object(free_lanes, "_kind2_points", return_value=GOLD):

@@ -94,7 +94,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.8.1"
+VERSION = "free-lanes.v2.8.2"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -1114,11 +1114,18 @@ def _kind2_points(e):
     k, pts = e["kind"], {}
     if k == "route":
         st, raw = _http(PROXY + "/series?id=" + urllib.parse.quote(e["target"], safe=""), timeout=60)
-        for r in json.loads(raw).get("ohlc") or []:
+        j = json.loads(raw)
+        for r in j.get("ohlc") or []:
             try:
                 pts[str(r[0])[:10]] = float(r[4])
             except (IndexError, TypeError, ValueError):
                 continue
+        if not pts:                                               # v2.8.2: FRED / Eurostat / ECB answer observations
+            for o in j.get("obs") or []:                          # [date, value], not bars (ops 10370)
+                try:
+                    pts[str(o[0])[:10]] = float(o[1])
+                except (IndexError, TypeError, ValueError):
+                    continue
     elif k == "imfsdmx":
         st, raw = _http_h("https://api.imf.org/external/sdmx/2.1/data/IMF.STA,%s,%s/%s?startPeriod=1990"
                           % (e["flow"], e["ver"], e["key"]), {"Accept": "application/vnd.sdmx.structurespecificdata+xml;version=2.1"}, 60)
