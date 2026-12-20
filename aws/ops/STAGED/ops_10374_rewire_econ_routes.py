@@ -13,9 +13,19 @@ def main():
     import boto3
     import importlib.util as iu
     lam = boto3.client("lambda", region_name="us-east-1")
-    for _ in range(30):                                            # 2.8.2 pushed 15:33 UTC Dec 20
-        if lam.get_function_configuration(FunctionName="justhodl-symdir").get("LastModified", "") >= "2026-12-20T15:34":
-            break
+    import io
+    import urllib.request
+    import zipfile
+    for _ in range(40):                                            # wait for the deployed code to carry 2.8.2
+        try:
+            url = lam.get_function(FunctionName="justhodl-symdir")["Code"]["Location"]
+            z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url, timeout=120).read()))
+            src = next((z.read(n) for n in z.namelist() if n.endswith("free_lanes.py")), b"")
+            if b'free-lanes.v2.8.2' in src:
+                print("symdir runs free_lanes 2.8.2")
+                break
+        except Exception as ex:  # noqa: BLE001
+            print("check failed: %r" % ex)
         time.sleep(60)
     s = iu.spec_from_file_location("w70", ROOT / "aws/ops/STAGED/ops_10370_wire_econ_matches.py")
     m = iu.module_from_spec(s)
