@@ -413,7 +413,7 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, MomYoY, VolYoY, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score, then EPS, DXY) sit under the Turns icons', icons === JSON.stringify(['Mom', 'MomYoY', 'VolYoY', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score', 'EPS', 'DXY']), icons);
+    check('Quant icons (Mom, MomYoY, VolYoY, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score, then EPS, DXY, then Verdict) sit under the Turns icons', icons === JSON.stringify(['Mom', 'MomYoY', 'VolYoY', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score', 'EPS', 'DXY', 'Verdict']), icons);
     await chartJs("(function(){['xrun','xvol','xchop','xspr','xpve','xtrend','xbeta','xyoy','xmom','xvt','xgarch','xreg','xhurst','xcarry','xcvar'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
     await sleep(1200);
     for (const q of ['ind:xgarch', 'ind:xreg']) {
@@ -479,6 +479,14 @@ try {
     await sleep(2000);
     await windowShot('01l6-earnings-growth');
     await chartJs("(function(){['xeps','xdxy'].forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
+    // Market regime verdict (Khalid, 2026-12-19 17:48 UTC: "consolidate all my engines ... one single decision for ex: risk on, risk off, inflation, deflation")
+    await sleep(1200);
+    await chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-qt [data-q='ind:xrgm']\");if(b)b.click();return 1})()");
+    const rgm = await until(() => chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xrgm'] .osc-v\");if(!a)return '';return JSON.stringify({text:a.textContent.slice(0,160),rec:/2011/.test(a.title||'')})})()").then((x) => { try { const j = JSON.parse(x); return /^(Regime verdict|Risk on|Risk off|Mixed)/.test(j.text) ? j : null; } catch (e) { return null; } }), 90000, 1500);
+    check('Market regime verdict pane draws from the Verdict icon with its tested record in the app', !!rgm && rgm.rec === true, rgm || await chartJs("(function(){var a=document.querySelector(\".osc[data-oid='xrgm'] .osc-v\");return a?a.textContent.slice(0,200):'no pane'})()"));
+    await sleep(2000);
+    await windowShot('01l7-regime-verdict');
+    await chartJs("(function(){window.jhToggleIndicator('xrgm',false);return 1})()");
     // every Quant icon in a row (Khalid, 2026-12-19 14:37-14:40 UTC: "Trebd breaks cusum dont work", then CVaR, Hurst, GARCH, VolT, Mom):
     // only six windows fit, so each press must still show its own window and say which one closed
     await sleep(1200);

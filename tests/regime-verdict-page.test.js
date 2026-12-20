@@ -55,7 +55,7 @@ test("an icon under GO, GO codes, the chart pane and the Windows app all point a
   assert.ok(c && c.links[0][0] === "/regime-verdict.html#s-today");
   assert.match(read("jh-chart-bbgo.js"), /id: "REGIME", n: "Market regime verdict/);
   assert.match(read("jh-chart-engine.js"), /\{id:"xrgm",n:"Market regime verdict \(every engine\)",on:0,cat:"Quant",k:"quant",c:"#f97316"\},/);
-  assert.match(read("jh-fred-ui.js"), /\["ind", "xrgm", "Regime", /);
+  assert.match(read("jh-fred-ui.js"), /\["ind", "xrgm", "Verdict", /);
   const Q = require("../jh-chart-quant.js");
   assert.ok(Q.ids.includes("xrgm"));
   assert.match(read("desktop/registry.json"), /page:\/regime-verdict\.html\|Market regime verdict/);
