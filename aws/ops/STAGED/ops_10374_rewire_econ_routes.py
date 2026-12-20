@@ -22,7 +22,7 @@ def main():
             url = lam.get_function(FunctionName="justhodl-symdir")["Code"]["Location"]
             z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url, timeout=120).read()))
             src = next((z.read(n) for n in z.namelist() if n.endswith("free_lanes.py")), b"")
-            if re.search(rb'free-lanes\.v2\.8\.[2-9]', src):
+            if re.search(rb'free-lanes\.v2\.(8\.[2-9]|9|1[0-9])', src):
                 print("symdir runs free_lanes 2.8.2")
                 break
         except Exception as ex:  # noqa: BLE001

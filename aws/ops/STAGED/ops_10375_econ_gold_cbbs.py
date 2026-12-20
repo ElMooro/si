@@ -120,7 +120,7 @@ def main():
     for _ in range(40):                                            # the gold factor needs free_lanes 2.8.3 deployed
         try:
             z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(lam.get_function(FunctionName="justhodl-symdir")["Code"]["Location"], timeout=120).read()))
-            if re.search(rb"free-lanes\.v2\.8\.[3-9]", next((z.read(n) for n in z.namelist() if n.endswith("free_lanes.py")), b"")):
+            if re.search(rb"free-lanes\.v2\.(8\.[3-9]|9|1[0-9])", next((z.read(n) for n in z.namelist() if n.endswith("free_lanes.py")), b"")):
                 break
         except Exception as ex:  # noqa: BLE001
             print("check failed: %r" % ex)

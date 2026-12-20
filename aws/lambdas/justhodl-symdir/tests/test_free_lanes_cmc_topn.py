@@ -1,0 +1,52 @@
+"""free_lanes 2.9: crypto market less its 10 / 50 / 100 largest coins, from the banked daily CoinMarketCap listings."""
+import gzip
+import json
+import time
+import unittest
+
+import free_lanes
+from test_free_lanes_fred import FakeS3
+
+
+class ListS3(FakeS3):
+    def list_objects_v2(self, Bucket, Prefix, **kw):
+        return {"Contents": [{"Key": k} for k in sorted(self.store) if k.startswith(Prefix)], "IsTruncated": False}
+
+
+def listing(scale):
+    return gzip.compress(json.dumps({"data": [{"cmc_rank": i + 1, "quote": {"USD": {"market_cap": (200 - i) * scale}}}
+                                              for i in range(200)]}).encode())
+
+
+class TopN(unittest.TestCase):
+    def setUp(self):
+        free_lanes._CMCG.update({"t": 0.0, "days": None})
+
+    def test_others_and_shares(self):
+        s3 = ListS3()
+        from datetime import datetime, timezone
+        for i in range(1, 23):
+            s3.store[free_lanes.CMC_ROOT + "listings-latest/daily/2026-11-%02d.json.gz" % i] = (listing(1.0), datetime.now(timezone.utc))
+        total = float(sum(200 - i for i in range(200)))           # 20,100
+        days = {"2026-11-%02d" % i: {"total": total} for i in range(1, 23)}
+        orig = free_lanes._cmc_days
+        try:
+            free_lanes._cmc_days = lambda s, b: dict((d, dict(v, **free_lanes._cmc_topn(s, b)[d])) for d, v in days.items())
+            o = free_lanes.cmc_global(s3, "b", "CRYPTOCAP:OTHERS")
+            self.assertEqual(o["ohlc"][-1][4], round(total - sum(200 - i for i in range(10))))
+            d = free_lanes.cmc_global(s3, "b", "CRYPTOCAP:TOTALE100.D")
+            self.assertAlmostEqual(d["ohlc"][-1][4], round(100.0 * (total - sum(200 - i for i in range(100))) / total, 4))
+            self.assertIn(free_lanes.CMC_TOPN_KEY, s3.store)        # summed days are banked
+        finally:
+            free_lanes._cmc_days = orig
+
+    def test_short_listing_ignored(self):
+        s3 = ListS3()
+        from datetime import datetime, timezone
+        s3.store[free_lanes.CMC_ROOT + "listings-latest/daily/2026-11-01.json.gz"] = (
+            gzip.compress(json.dumps({"data": [{"quote": {"USD": {"market_cap": 5}}}]}).encode()), datetime.now(timezone.utc))
+        self.assertEqual(free_lanes._cmc_topn(s3, "b"), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

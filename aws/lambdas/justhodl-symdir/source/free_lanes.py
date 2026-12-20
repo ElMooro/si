@@ -82,6 +82,10 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             factors (3.11034768e-05 ounces -> tonnes, 31.1034768 million ounces -> tonnes) for gold reserves;
             v2.8.3: 8.886707657142857e-07, gold valued at SDR 35 an ounce (IMF International Liquidity) -> tonnes.
 
+            v2.9: CRYPTOCAP:OTHERS / TOTALE50 / TOTALE100 and their .D shares: CoinMarketCap's total less the summed
+            market values of the 10 / 50 / 100 largest coins in the provider bank's daily listings (banked per day in
+            free-lanes/cmc-topn.json.gz); history only as far back as the bank keeps listings.
+
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -95,7 +99,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.8.3"
+VERSION = "free-lanes.v2.9"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -182,6 +186,13 @@ CMC_IDS = {
     "CRYPTOCAP:TOTAL2ES": ("alt_es", "Crypto market value without bitcoin and stablecoins (CoinMarketCap)", "US dollars"),
     "CRYPTOCAP:TOTAL3ES": ("total3_es", "Crypto market value without bitcoin, ether and stablecoins (CoinMarketCap)", "US dollars"),
     "CRYPTOCAP:TOTALES.D": ("total_es_d", "Share of the crypto market outside stablecoins (CoinMarketCap)", "percent"),
+    # v2.9: the market less its 10 / 50 / 100 largest coins, from the provider bank's daily CoinMarketCap listings
+    "CRYPTOCAP:OTHERS": ("others", "Crypto market value without the 10 largest coins (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:OTHERS.D": ("others_d", "Share of the crypto market outside the 10 largest coins (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:TOTALE50": ("e50", "Crypto market value without the 50 largest coins (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTALE50.D": ("e50_d", "Share of the crypto market outside the 50 largest coins (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:TOTALE100": ("e100", "Crypto market value without the 100 largest coins (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTALE100.D": ("e100_d", "Share of the crypto market outside the 100 largest coins (CoinMarketCap)", "percent"),
     "CRYPTOCAP:TOTAL3ESBTC": ("total3_es_btc", "Crypto market value without bitcoin, ether and stablecoins, divided by bitcoin's (CoinMarketCap)", "ratio"),
 }
 # one coin's share of the whole crypto market: Coin Metrics' market value of the coin over CoinMarketCap's total
@@ -232,8 +243,55 @@ def _cmc_days(s3, bucket):
         for data in pool.map(one, sorted(keys)):
             if isinstance(data, dict) and len(str(data.get("last_updated") or "")) >= 10:
                 take(str(data["last_updated"])[:10], data)
+    try:
+        for d, v in _cmc_topn(s3, bucket).items():
+            days.setdefault(d, {}).update(v)
+    except Exception:  # noqa: BLE001
+        pass
     _CMCG.update({"t": time.time(), "days": days})
     return days
+
+
+CMC_TOPN_KEY = ROOT + "cmc-topn.json.gz"
+
+
+def _cmc_topn(s3, bucket, cap=90):
+    """{day: {"t10", "t50", "t100"}}: summed market values of the 10 / 50 / 100 largest coins in the provider bank's daily
+    CoinMarketCap listings (listings-latest/daily/<day>.json.gz).  Days already summed are kept in a small bank, so each
+    listing file is read once; at most `cap` new days a call."""
+    bank, _ = _get(s3, bucket, CMC_TOPN_KEY)
+    have = dict((bank or {}).get("days") or {})
+    keys, tok = [], None
+    while True:
+        kw = {"Bucket": bucket, "Prefix": CMC_ROOT + "listings-latest/daily/"}
+        if tok:
+            kw["ContinuationToken"] = tok
+        r = s3.list_objects_v2(**kw)
+        keys += [o["Key"] for o in r.get("Contents") or [] if o["Key"].endswith(".json.gz")]
+        if not r.get("IsTruncated"):
+            break
+        tok = r.get("NextContinuationToken")
+    todo = [k for k in sorted(keys) if re.match(r"^\d{4}-\d{2}-\d{2}$", k.rsplit("/", 1)[-1][:-8]) and k.rsplit("/", 1)[-1][:-8] not in have][-cap:]
+
+    def one(k):
+        doc, _ = _get(s3, bucket, k)
+        rows = (doc or {}).get("data") if isinstance(doc, dict) else doc
+        caps = []
+        for c in rows or []:
+            v = ((c.get("quote") or {}).get("USD") or {}).get("market_cap") if isinstance(c, dict) else None
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+                caps.append(float(v))
+        caps.sort(reverse=True)
+        if len(caps) < 100:
+            return None, None
+        return k.rsplit("/", 1)[-1][:-8], {"t10": sum(caps[:10]), "t50": sum(caps[:50]), "t100": sum(caps[:100])}
+    if todo:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for d, v in pool.map(one, todo):
+                if d:
+                    have[d] = v
+        _put(s3, bucket, CMC_TOPN_KEY, {"days": have, "lane": VERSION})
+    return have
 
 
 def _cmc_value(how, r):
@@ -262,6 +320,11 @@ def _cmc_value(how, r):
         return tot * (1 - (bd + ed) / 100.0) - st if st and bd and ed else None
     if how == "total_es_d":
         return 100.0 * (tot - st) / tot if st else None
+    if how in ("others", "others_d", "e50", "e50_d", "e100", "e100_d"):
+        top = r.get({"others": "t10", "e50": "t50", "e100": "t100"}[how.split("_")[0]])
+        if not top or top >= tot:
+            return None
+        return (tot - top) if not how.endswith("_d") else 100.0 * (tot - top) / tot
     if how == "total3_es_btc":
         return (tot * (1 - (bd + ed) / 100.0) - st) / (tot * bd / 100.0) if st and bd and ed else None
     return None
