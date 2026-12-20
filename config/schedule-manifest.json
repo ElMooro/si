@@ -16230,6 +16230,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(52 22 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-symdir-accum-warm-4",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-symdir",
+     "input": "{\"mode\": \"fmp-warm\", \"ids\": [\"ADX:FADGI\", \"ADX:FADGII\", \"ADX:FADGMI\", \"ADX:FADHCI\", \"ADX:FADX15\", \"DFM:DFMCSI\", \"DFM:DFMFI\", \"DFM:DFMGI\", \"DFM:DFMII\", \"DFM:DFMMI\", \"DFM:DFMREI\", \"DFM:DFMSI\", \"FTSE:AIM1\", \"FTSE:FCSE\", \"FTSE:WIEGY\", \"FX_IDC:SGDXDR\", \"FX_IDC:XDRNOX\", \"HOSE:VNINDEX\", \"PSE:PSEI\", \"TADAWUL:TASI\", \"TSE:2048\", \"TSE:2066\", \"TVC:ZXY\"], \"nocache\": true, \"budget_s\": 600}",
+     "path": null
+    }
+   ]
   }
  ]
 }
