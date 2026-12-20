@@ -99,7 +99,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.9.1"
+VERSION = "free-lanes.v2.10"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -138,30 +138,72 @@ for _x, _g in _EXL.items():
                      "INDEX:AVV" + _x: ("USI:UPVOL." + _g,), "INDEX:DVC" + _x: ("USI:DNVOL." + _g,),
                      "INDEX:ADR" + _x: ("USI:ADVN." + _g, "USI:DECL." + _g)})
 EXL_NAME = {"NY": "NYSE", "NQ": "Nasdaq", "AM": "NYSE American"}
+# v2.10 (Khalid 2026-12-20 16:32 "read what those tickers are even supposed to be"): TradingView's other spellings of the
+# same exchange counts, named by its own symbol search (ops 10381): Barchart's NSH*/QSH*/ASH* issue codes and NVL*/QVL*/AVL*
+# volume codes, AVR* volume ratios, and the USI: totals.  ("-" = first minus second; "trin" = Arms index from four counts.)
+for _p, _g in (("N", "NY"), ("Q", "NQ"), ("A", "AM")):
+    IB_ALIAS.update({"INDEX:%sSHU" % _p: ("USI:ADVN." + _g,), "INDEX:%sSHD" % _p: ("USI:DECL." + _g,),
+                     "INDEX:%sSHF" % _p: ("USI:ADVDEC." + _g,), "INDEX:%sSHR" % _p: ("USI:ADVN." + _g, "USI:DECL." + _g),
+                     "INDEX:%sVLU" % _p: ("USI:UPVOL." + _g,), "INDEX:%sVLD" % _p: ("USI:DNVOL." + _g,),
+                     "INDEX:%sVLR" % _p: ("USI:UPVOL." + _g, "USI:DNVOL." + _g),
+                     "INDEX:AVR%s" % _p: ("USI:UPVOL." + _g, "USI:DNVOL." + _g)})
+IB_ALIAS.update({"USI:ADV": ("USI:ADVN.NY",), "USI:DECL": ("USI:DECL.NY",), "USI:ADD": ("USI:ADVDEC.NY",),
+                 "USI:ISSUQ": ("USI:ADVDEC.NQ",), "USI:ADVDECV.US": ("USI:UPVOL.US", "USI:DNVOL.US", "-"),
+                 "USI:VOLDA": ("USI:UPVOL.AM", "USI:DNVOL.AM", "-"),
+                 "USI:TRIN.NY": ("USI:ADVN.NY", "USI:DECL.NY", "USI:UPVOL.NY", "USI:DNVOL.NY", "trin"),
+                 "USI:TRIN.NQ": ("USI:ADVN.NQ", "USI:DECL.NQ", "USI:UPVOL.NQ", "USI:DNVOL.NQ", "trin")})
 
 
 def ib_alias(s3, bucket, tv_id):
-    """INDEX:ADVN-style codes read from the exchange breadth files; INDEX:ADR* = advancing / declining issues."""
+    """INDEX:ADVN-style codes read from the exchange breadth files; a pair is a ratio (INDEX:ADR*, volume ratios), a pair
+    marked "-" a difference, four counts marked "trin" the Arms index (advancing / declining issues over up / down volume)."""
     t = (tv_id or "").upper()
     spec = IB_ALIAS.get(t)
     if not spec:
         return None
-    docs = [index_breadth(s3, bucket, x) for x in spec]
+    how = spec[-1] if spec[-1] in ("-", "trin") else "ratio"
+    ids = spec[:-1] if how != "ratio" else spec
+    docs = [index_breadth(s3, bucket, x) for x in ids]
     if not all(docs):
         return None
     if len(docs) == 1:
         out = dict(docs[0])
-        out["fmp_symbol"] = "index-breadth:%s as %s" % (spec[0], t)
+        out["fmp_symbol"] = "index-breadth:%s as %s" % (ids[0], t)
         return out
-    den = {r[0]: r[4] for r in docs[1]["ohlc"]}
-    pts = [(r[0], round(r[4] / den[r[0]], 4)) for r in docs[0]["ohlc"] if den.get(r[0])]
+    cols = [{r[0]: r[4] for r in d["ohlc"]} for d in docs]
+    pts = []
+    for day in sorted(cols[0]):
+        v = [c.get(day) for c in cols]
+        if any(x is None for x in v):
+            continue
+        if how == "-":
+            pts.append((day, v[0] - v[1]))
+        elif how == "trin":
+            if v[1] and v[2] and v[3]:
+                pts.append((day, round((v[0] / v[1]) / (v[2] / v[3]), 4)))
+        elif v[1]:
+            pts.append((day, round(v[0] / v[1], 4)))
     if len(pts) < 20:
         return None
-    g = spec[0].rsplit(".", 1)[1]
-    out = _doc(_rows(pts), docs[0]["source"], "JustHodl breadth", "index-breadth:%s / %s" % spec,
-               "JustHodl count: advancing issues over declining issues each session; tracks the vendor's figure but is not it")
-    out["name"] = "%s advance/decline ratio (advancing over declining issues, JustHodl count)" % EXL_NAME[g]
-    out["unit"] = "ratio"
+    g = ids[0].rsplit(".", 1)[1]
+    ex = EXL_NAME.get(g, "US")
+    vol = ids[0].startswith("USI:UPVOL")
+    if how == "-":
+        name, unit = "%s up volume minus down volume (JustHodl count)" % ex, "shares"
+        how_txt = "volume in advancing issues minus volume in declining issues each session"
+    elif how == "trin":
+        name, unit = "%s Arms index, TRIN (JustHodl count)" % ex, "ratio"
+        how_txt = "advancing over declining issues, divided by up volume over down volume, each session"
+    elif vol:
+        name, unit = "%s up volume over down volume ratio (JustHodl count)" % ex, "ratio"
+        how_txt = "volume in advancing issues over volume in declining issues each session"
+    else:
+        name, unit = "%s advance/decline ratio (advancing over declining issues, JustHodl count)" % ex, "ratio"
+        how_txt = "advancing issues over declining issues each session"
+    out = _doc(_rows(pts), docs[0]["source"], "JustHodl breadth", "index-breadth:%s %s %s" % (ids[0], how, ids[1]),
+               "JustHodl count: %s; tracks the vendor's figure but is not it" % how_txt)
+    out["name"] = name
+    out["unit"] = unit
     return out
 
 
@@ -467,7 +509,7 @@ _YAHOO_SYM = re.compile(r"^[A-Za-z0-9.=^\-]{1,20}$")
 # route targets: provider ids of JustHodl's own series service only (lower-case provider prefix), never a TradingView id,
 # so a route can never point back into this lane
 _ROUTE = re.compile(r"^(fred|oecd|eia|ecb|boe|bis|bisfx|imf|eurostat|worldbank|boj|statcan|nyfed|ofr|ofr-fsi|treasury|census|"
-                    r"bls|official-yields|ustpar|cboeindex|regionalfed|te):[A-Za-z0-9_.,@:\-]{2,200}$")
+                    r"bls|official-yields|ustpar|cboeindex|regionalfed|occ|te):[A-Za-z0-9_.,@:\-]{2,200}$")
 
 
 # reviewed in code, not in the S3 map: official free files for ids no other free feed carries (VSTOXX from STOXX's own
@@ -623,7 +665,7 @@ OFFICIAL_YIELDS = {
 
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or t in COIN_SHARE or (t in IB_ALIAS and all(_ib_known(x) for x in IB_ALIAS[t])) or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
+    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or t in COIN_SHARE or (t in IB_ALIAS and all(_ib_known(x) for x in IB_ALIAS[t] if x not in ("-", "trin"))) or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
 
 
 _IBS = {"t": 0.0, "ids": None}
