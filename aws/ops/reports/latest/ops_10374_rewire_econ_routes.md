@@ -1,0 +1,33 @@
+- `15:54:21` ok    ECONOMICS:EUCCP        324 rows 1999-12-01..2026-11-01 last 102.9 | bars:324:2026-11-01:fred:TOTNRGFOODEA20MI15XM
+- `15:54:22` ok    ECONOMICS:EUCPIHU      360 rows 1996-12-01..2026-11-01 last 107.87 | bars:360:2026-11-01:fred:CP0400EZ19M086NEST
+**Status:** success  
+**Duration:** 39.1s  
+**Finished:** 2026-12-20T15:54:35+00:00  
+
+## Data
+
+| alias_size | already_mapped | answering | dropped | picks | picks_file | read_back | symdir_modified | wired |
+|---|---|---|---|---|---|---|---|---|
+|  |  |  |  | 15 | ops_10374_econ_picks |  | 2026-12-20T15:53:54 |  |
+| 1510 | 0 |  |  |  |  |  |  | 15 |
+|  |  | 15 | 0 |  |  | 15 |  |  |
+
+## Log
+- `15:54:23` ok    ECONOMICS:GRUP         343 rows 1998-04-01..2026-10-01 last 367000.0 | bars:343:2026-10-01:eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.EL
+- `15:54:24` ok    ECONOMICS:MERSYY       310 rows 2001-01-01..2026-10-01 last 1.7 | bars:310:2026-10-01:eurostat:STS_TRTU_M:M.VOL_SLS.G47.CA.PCH_SM.ME
+- `15:54:25` ok    ECONOMICS:MKUP         250 rows 2006-01-01..2026-10-01 last 86000.0 | bars:250:2026-10-01:eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.MK
+- `15:54:26` ok    ECONOMICS:MTIPMM       321 rows 2000-02-01..2026-10-01 last -0.2 | bars:321:2026-10-01:eurostat:STS_INPR_M:M.PRD.B-D.SCA.PCH_PRE.MT
+- `15:54:27` ok    ECONOMICS:MTIPYY       310 rows 2001-01-01..2026-10-01 last 5.6 | bars:310:2026-10-01:eurostat:STS_INPR_M:M.PRD.B-D.CA.PCH_SM.MT
+- `15:54:28` ok    ECONOMICS:MTMPRYY      310 rows 2001-01-01..2026-10-01 last 4.1 | bars:310:2026-10-01:eurostat:STS_INPR_M:M.PRD.C.CA.PCH_SM.MT
+- `15:54:29` ok    ECONOMICS:MTRSYY       310 rows 2001-01-01..2026-10-01 last 3.0 | bars:310:2026-10-01:eurostat:STS_TRTU_M:M.VOL_SLS.G47.CA.PCH_SM.MT
+- `15:54:30` ok    ECONOMICS:NLUP         527 rows 1983-01-01..2026-11-01 last 425000.0 | bars:527:2026-11-01:eurostat:UNE_RT_M:M.SA.TOTAL.THS_PER.T.NL
+- `15:54:31` ok    ECONOMICS:RSRSYY       310 rows 2001-01-01..2026-10-01 last 4.1 | bars:310:2026-10-01:eurostat:STS_TRTU_M:M.VOL_SLS.G47.CA.PCH_SM.RS
+- `15:54:32` ok    ECONOMICS:USGDPA       86 rows 2005-01-01..2026-04-01 last 187477000000.0 | bars:86:2026-04-01:fred:USAGRRQGSP
+- `15:54:32` ok    ECONOMICS:USGDPC       86 rows 2005-01-01..2026-04-01 last 870037000000.0 | bars:86:2026-04-01:fred:USCONSTRQGSP
+- `15:54:33` ok    ECONOMICS:USGDPMAN     86 rows 2005-01-01..2026-04-01 last 2470628000000.0 | bars:86:2026-04-01:fred:USMANRQGSP
+- `15:54:34` ok    ECONOMICS:USGDPMIN     86 rows 2005-01-01..2026-04-01 last 389632000000.0 | bars:86:2026-04-01:fred:USMINRQGSP
+- `15:54:35` w70 embedded: 1428 chars
+<!-- FEED-PACK-GZ-B64-BEGIN w70
+H4sIADv6J2sC/71XXY+iSBT9KxVedjdpK8WHgOyTSzO2GVEWcLK9m42pwWqbDIJbwHQmk/nve7W7/WgpBOzdF2P0Hjnnnqrrud+llD1J1nfJsWfTmTu2A8uZ27a3/ehLnC4lS+JZWTDpRiooX7ECPnjgbGmFs3Dqjz7MZrfOUCHuWO7/4UJRStcMSpySZ2jIGUV2xhm8pHm5Zhx5PI5YDnVPj9+gLIdqtGY0L6HoIeOoHvcr+kqTkiH2T0mTHIWcLuN09SlmTz/l6OdskyOZqAb5Rfpxc6rHG9/NLyqyPaIR4vwpD1xi6lMnCCv1eGN0l5U5PBjNiziJi7ihoCpgN0Ujf15rEIOH5gUtrPnUWfjhwrVcHAwxWDac4PAuWHiOj0PsTACURzQBhTIhZK92xBmLGJqnbL1Jsm9siTzGc/BCrFMI6abQdfzg/r6RxiAMFqEfzncqP80mi2AS4JFmYHuIPftuEbjYdQ5OullasJStwBafFTROUAANyNF9di9WVwPqqO/juzjofhQ46NKILbM0pq1MrEN11BmOPddt7ON46vk7rZ5/i3/r3eLgxUTPd7B7dB9dmhQUjdNlmRc8pgkMiGxZRkWcpWCWWyexFthdZYvTeqby6KQ21Fh/WuuBtRppukTFI0MJzYvXr5ATZWm2jqP8BVnTCNfzu3bCru2DS9PygUZFybeM2rWiDtvV8XedT2dqW4ymyvpuqqaTd5lKU9H/ypTB0eIJnLG81Vyqx/2H59kP3tNmPzjYHDD+OW7jswDQzeh5MLr1hhcT0TwYjnz/91HgnRp67Ok8jQvwIoAeACP4WfSBZ2s0XEFiKxO4ckys6TL2Cnl2A3mACMJuArfRtODPc6S1wmPwFRLd4bSBSKjqJvFkbLbWeIK+RuS4kchxV5Fx2kndDtZcFujisCdUL1rRI+WgBU4Eu5HW+Qp4qIqGePYEPzAYDHqy0iMyxgpR9J4sw/vneSYTBQ+21ClfA+Yz5bkFQOtQZ4l3NdGOVEVGJ3syupiMgU3jLRudnLGp2LMqt5sqIpq6J2L2iHZEhOyJqLoBvmPyloqmWodSq/mOJFhMqujJL31SCNnqraQn47MmyaSSWbPNpnKvqCCn9A/kdBE5U69qHUA7tA6WE8EuUHne5T07eIhSya5HsHJ23GVh7y5tE4IM39XYPtZbGFu/BIhSdVduGpa7crNrmV17G9Tze3rFbQir82wFub5ivE4SUz0ldxhpGhz8iusA2OOh1jwVC7Ll/2Pq5XAqiIgV9Ex9z65/wm43kl/mnGlohvH8J3zWQlO3DvXW27ApCHMdiZhAQm1F5CgWCkNXRzKKZhBdMduw2ec3YTbqyEU1B7qqtKLymrK2eWbJs82GQSj76+8baRNHX/LFQ7xNXhIEn8U2+GgLBpvWYved9ONfROWKWmsWAAA=
+FEED-PACK-GZ-B64-END -->
+- `15:54:35` ✅ 15 of 15 wired econ rows answer
