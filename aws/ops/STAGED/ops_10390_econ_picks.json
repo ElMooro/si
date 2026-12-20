@@ -1,0 +1,51 @@
+{
+ "ECONOMICS:EUCOUT": {
+  "kind": "route",
+  "target": "eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.EA20",
+  "title": "Production in construction - monthly data \u2014 Monthly \u00b7 Production (volume) \u00b7 Construction \u00b7 Calendar adjusted data, not s",
+  "name": "Euro Area Construction Output YoY",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value -2.9 equals TradingView's -2.9 (ops 10388)"
+ },
+ "ECONOMICS:FICOUT": {
+  "kind": "route",
+  "target": "eurostat:STS_COPR_M:M.PRD.F.CA.PCH_SM.FI",
+  "title": "Production in construction - monthly data \u2014 Monthly \u00b7 Production (volume) \u00b7 Construction \u00b7 Calendar adjusted data, not s",
+  "name": "Finland Construction Output YoY",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value 14.5 equals TradingView's 14.5 (ops 10388)"
+ },
+ "ECONOMICS:EUPPIMM": {
+  "kind": "route",
+  "target": "eurostat:STS_INPPD_M:M.PRC_PRR_DOM.B-E36.NSA.PCH_PRE.EA20",
+  "title": "Producer prices in industry, domestic market - monthly data \u2014 Monthly \u00b7 Domestic producer prices \u00b7 Industry (except cons",
+  "name": "Euro Area Producer Price Inflation MoM",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value 1.7 equals TradingView's 1.7 (ops 10388)"
+ },
+ "ECONOMICS:EUFYGDPG": {
+  "kind": "route",
+  "target": "eurostat:NAMA_10_GDP:A.CLV_PCH_PRE.B1GQ.EA20",
+  "title": "Gross domestic product (GDP) and main components (output, expenditure and income) - annual data \u2014 Annual \u00b7 Chain linked ",
+  "name": "Euro Area Full Year GDP Growth",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value 1.2 equals TradingView's 1.2 (ops 10388)"
+ },
+ "ECONOMICS:EUGBP": {
+  "kind": "route",
+  "target": "eurostat:GOV_10DD_EDPT1:A.PC_GDP.S13.B9.EA20",
+  "title": "Government deficit/surplus, debt and associated data \u2014 Annual \u00b7 Percentage of gross domestic product (GDP) \u00b7 General gov",
+  "name": "Euro Area Government Budget",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value -3.0 equals TradingView's -3 (ops 10388)"
+ },
+ "ECONOMICS:EUGSG": {
+  "kind": "route",
+  "target": "eurostat:GOV_10A_MAIN:A.PC_GDP.S13.TE.EA20",
+  "title": "Government revenue, expenditure and main aggregates \u2014 Annual \u00b7 Percentage of gross domestic product (GDP) \u00b7 General gove",
+  "name": "Euro Area Government Spending To GDP",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value 49.8 equals TradingView's 49.7 (ops 10388)"
+ },
+ "ECONOMICS:EUGDG": {
+  "kind": "route",
+  "target": "eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.EA20",
+  "title": "Quarterly government debt \u2014 Quarterly \u00b7 Government consolidated gross debt \u00b7 General government \u00b7 Percentage of gross do",
+  "name": "Euro Area Government Debt To GDP",
+  "why": "the agency's own series for TradingView's row (named by TradingView's symbol search as EUROSTAT); latest value 89.3 equals TradingView's 87.7 (ops 10388)"
+ }
+}
