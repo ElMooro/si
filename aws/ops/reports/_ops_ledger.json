@@ -1800,6 +1800,13 @@
    "sha256": "2d14f2635dd08a731b741725f8f3a356f6c1b5b321a8849bbae12ced38dca22e",
    "status": "success"
   },
+  "aws/ops/pending/ops_12603_earnings_growth_yoy_live.py": {
+   "commit": "937a015d84f1ae76fee74803fb374a1944b154c5",
+   "recorded_at": "2026-12-20T15:39:26Z",
+   "run_id": "50642931684",
+   "sha256": "78ec1c4d226a069e775db3105b938f2a45dc1ab63e9cd6a02bdd4515e147b532",
+   "status": "success"
+  },
   "aws/ops/pending/ops_13200_regime_verdict_inputs.py": {
    "commit": "01c4526727a0fa1bf293cd85e6e00bf86d5cca1a",
    "recorded_at": "2026-12-19T17:58:30Z",
