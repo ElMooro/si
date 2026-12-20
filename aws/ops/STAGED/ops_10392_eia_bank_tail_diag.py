@@ -35,12 +35,12 @@ def main():
         r.log("leaf_state in state.json: %d, in catalog.json: %d" % (len(ls_state), len(ls_cat)))
         leaves = j(BANK + "_catalog/leaves.json.gz")
         for route in ROUTES:
-            meta = (leaves or {}).get(route) or {}
+            meta = (leaves or {}).get("/" + route) or (leaves or {}).get(route) or {}
             f = meta.get("default_frequency")
-            r.log("== %s freq %s end %s | state %s | catalog %s | leaf result %s" % (route, f, meta.get("end"), ls_state.get(route), ls_cat.get(route), (cat.get("leaves") or {}).get(route)))
+            r.log("== %s freq %s end %s | state %s | catalog %s | leaf result %s" % (route, f, meta.get("end"), ls_state.get("/" + route), ls_cat.get("/" + route), (cat.get("leaves") or {}).get("/" + route)))
             if not f:
                 continue
-            base = BANK + route + "/" + f + "/"
+            base = BANK + route.replace("/", "_") + "/" + f + "/"
             keys = []
             tok = None
             while True:
@@ -65,7 +65,8 @@ def main():
                 d = j(lat[-1]["Key"])
                 rows = ((d.get("response") or d).get("data")) or []
                 r.log("   latest files %d, newest %s rows %d newest period %s total %s" % (len(lat), lat[-1]["Key"].rsplit("/", 1)[1], len(rows), rows[0].get("period") if rows else None, (d.get("response") or d).get("total")))
-            r.log("   series builder: %s" % json.dumps(((ser.get("routes") or {}).get(route)))[:400])
+            r.log("   series builder: %s" % json.dumps(((ser.get("routes") or {}).get("/" + route) or (ser.get("routes") or {}).get(route)))[:400])
+        r.log("leaf keys sample: %s" % list((leaves or {}).keys())[:5])
         r.ok("done")
 
 
