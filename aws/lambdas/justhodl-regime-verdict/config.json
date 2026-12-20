@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "One market regime decision (data/regime-verdict.json): risk on/off, growth, inflation, liquidity, credit, rates, dollar from every engine and FRED, weighted by tested edge 1996-2010, judged 2011 on",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-regime-verdict-daily",
+  "cron": "cron(47 4 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Regime verdict, daily 04:47 UTC: after quant tools (23:15), earnings growth (00:12), beta vs leaders (03:35) and the combined score (04:05) publish"
+ }
+}
