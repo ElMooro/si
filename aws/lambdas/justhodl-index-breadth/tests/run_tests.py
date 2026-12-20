@@ -72,6 +72,49 @@ class Model(unittest.TestCase):
         self.assertTrue(M.is_ticker("BRK.B"))
 
 
+class HighsLows(unittest.TestCase):
+    """1.1.0: year-to-date and 52-week closing highs / lows, closes at the day's high / low."""
+
+    def test_ytd_and_52w_against_a_plain_recount(self):
+        import random
+        random.seed(5)
+        cal = sessions(300, start=date(2024, 6, 3))
+        px = {}
+        for t in ("A", "B", "C"):
+            p, s = 50.0, []
+            for d in cal:
+                p *= 1 + random.uniform(-0.03, 0.031)
+                s.append((d, round(p, 2)))
+            px[t] = s
+        ytd = M.highs_lows(cal, px, ["A", "B", "C"], "ytd")
+        w52 = M.highs_lows(cal, px, ["A", "B", "C"], "52w")
+        for i in (40, 150, 260, 299):
+            d = cal[i]
+            prior = [j for j in range(i) if cal[j][:4] == d[:4]]
+            if prior:
+                hi = sum(1 for t in px if px[t][i][1] > max(px[t][j][1] for j in prior))
+                lo = sum(1 for t in px if px[t][i][1] < min(px[t][j][1] for j in prior))
+                self.assertEqual(ytd[d][:2], (hi, lo))
+            if i >= 251:
+                hi = sum(1 for t in px if px[t][i][1] > max(x for _, x in px[t][i - 251:i]))
+                lo = sum(1 for t in px if px[t][i][1] < min(x for _, x in px[t][i - 251:i]))
+                self.assertEqual(w52[d][:2], (hi, lo))
+            else:
+                self.assertNotIn(d, w52)
+        self.assertEqual(M.hl_value("YTDHL", (5, 2, 9), None), 3)
+
+    def test_at_extremes(self):
+        cal = sessions(3)
+        hlc = {"A": {cal[0]: (10.0, 9.0, 10.0)}, "B": {cal[0]: (10.0, 9.0, 9.0)}, "C": {cal[0]: (10.0, 9.0, 9.5)}}
+        ext = M.at_extremes(cal, hlc, ["A", "B", "C"])
+        self.assertEqual(ext[cal[0]], (1, 1, 3))
+        self.assertNotIn(cal[1], ext)
+        self.assertEqual(M.hl_value("PCTHI", None, ext[cal[0]]), 33.33)
+        self.assertEqual(M.HL_IDS["INDEX:MYHK"], ("infotech", "YTDHI"))
+        self.assertEqual(M.HL_IDS["INDEX:NYDZ"], ("sp500growth", "YTDHL"))
+        self.assertEqual(M.HL_IDS["USI:ATHI.DJ"], ("dow", "ATHI"))
+
+
 class Body:
     def __init__(self, b):
         self.b = b
@@ -130,6 +173,10 @@ class Engine(unittest.TestCase):
         summ = json.loads(fake.o["data/warm/free-lanes/index-breadth.json"])
         self.assertIn("INDEX:SETH", summ["ids"])
         self.assertNotIn("INDEX:NDTH", summ["ids"])                # empty list -> not written
+        my = json.loads(fake.o["data/warm/free-lanes/index-breadth/INDEX__MYHP.json"])      # AAA rises every day
+        self.assertEqual(my["ohlc"][-1][4], 1)
+        self.assertIn("year-to-date", my["name"])
+        self.assertIn("INDEX:MYLP", summ["ids"])
 
 
 if __name__ == "__main__":

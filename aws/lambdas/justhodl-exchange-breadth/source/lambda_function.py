@@ -1,4 +1,4 @@
-"""justhodl-exchange-breadth 1.0.0 - per-exchange advance/decline, volume and 52-week high/low counts, and the percent of
+"""justhodl-exchange-breadth 1.1.0 - per-exchange advance/decline, volume and 52-week high/low counts, and the percent of
 US stocks (and of Nasdaq Composite stocks) above their own 5/20/50/100/150/200-day averages.
 
 Khalid 2026-12-15 (watchlist gaps): "Im having a hard time to belive that the half missing isnt available in free or
@@ -120,14 +120,16 @@ def put(key, doc):
 
 def lambda_handler(event=None, context=None):
     t0 = time.time()
-    directory = M.parse_directory(raw(DIRECTORY).decode("utf-8", "replace"))
+    dtext = raw(DIRECTORY).decode("utf-8", "replace")
+    directory = M.parse_directory(dtext)
+    etfs = M.parse_etfs(dtext)
     if len(directory) < 8000:
         raise RuntimeError("the symbol directory lists %d US issues; expected 8,000+" % len(directory))
     days = day_keys()
     if len(days) < 300:
         raise RuntimeError("only %d whole-market day files" % len(days))
     splits = recorded_splits(days[0][0], days[-1][0])
-    tr = M.Tracker(directory)
+    tr = M.Tracker(directory, etfs)
     used, skipped, applied = 0, [], 0
     with ThreadPoolExecutor(max_workers=24) as pool:
         for i in range(0, len(days), 48):
@@ -160,17 +162,18 @@ def lambda_handler(event=None, context=None):
         pts = sorted((d, v) for d, v in ((tr.series.get(g) or {}).get(m) or {}).items() if v is not None)
         if len(pts) < 20:
             continue
-        pct = m in M.WINDOWS
+        pct = m in M.WINDOWS or m in ("PCTHI", "PCTLO")
         rows_out = [[d, v, v, v, v, 0] if pct else [d, int(round(v)), int(round(v)), int(round(v)), int(round(v)), 0] for d, v in pts]
         doc = {"tv_symbol": tv_id, "name": M.name_of(tv_id), "unit": M.unit_of(tv_id), "as_of": as_of, "engine": M.VERSION,
                "source": "JustHodl count over %s, from the Polygon grouped-daily day files JustHodl banks; listings from Nasdaq Trader's symbol directory" % M.GROUP_NAME[g],
                "reason": "today's listings applied back in time (stocks that delisted are not counted on earlier dates); "
-                         "new highs and lows use closing prices; tracks the exchange's figure but is not it",
+                         "new highs and lows use closing prices; 'at the day's high / low' is the close equal to that day's high / low; "
+                         "tracks the exchange's figure but is not it",
                "ohlc": rows_out}
         put(OUT_ROOT + tv_id.replace(":", "__") + ".json", doc)
         written += 1
         ids[tv_id] = {"last": pts[-1][0], "value": rows_out[-1][4], "rows": len(pts)}
-    summary = {"as_of": as_of, "engine": M.VERSION, "written": written, "ids": ids, "days_used": used,
+    summary = {"as_of": as_of, "engine": M.VERSION, "written": written, "ids": ids, "days_used": used, "etfs": len(etfs),
                "days_partial_skipped": skipped, "splits_applied": applied, "directory_issues": len(directory),
                "calendar": [days[0][0], days[-1][0], len(days)], "seconds": round(time.time() - t0, 1),
                "note": "Per-exchange advance/decline, volume and 52-week high/low counts and percent above N-day averages, "

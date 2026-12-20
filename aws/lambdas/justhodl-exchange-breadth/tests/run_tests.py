@@ -116,6 +116,57 @@ class Model(unittest.TestCase):
         self.assertEqual(M.unit_of("USI:VOLD"), "shares")
 
 
+class NewMeasures(unittest.TestCase):
+    """1.1.0: ETFs as a group, closes at the day's high / low, new N-session and year-to-date closing highs / lows."""
+
+    def test_etf_group_and_new_measures(self):
+        d = M.parse_directory(DIR)
+        etfs = M.parse_etfs(DIR)
+        self.assertEqual(etfs, frozenset({"CCC"}))
+        self.assertEqual(M.groups_of(d, "CCC", etfs), ("US", "ET"))
+        random.seed(3)
+        cal = sessions(140, start=date(2024, 10, 1))
+        tick = ["AAA", "BBB", "CCC", "EEE"]
+        px = {t: [] for t in tick}
+        for t in tick:
+            p = 30.0
+            for _ in cal:
+                p *= 1 + random.uniform(-0.03, 0.031)
+                px[t].append(round(p, 2))
+        tr = M.Tracker(d, etfs)
+        for i, dd in enumerate(cal):
+            rows = {}
+            for t in tick:
+                c = px[t][i]
+                hi = c if (i + len(t)) % 3 == 0 else c * 1.01
+                lo = c if (i + len(t)) % 4 == 0 else c * 0.99
+                rows[t] = (hi, lo, c, 60000.0)
+            tr.day(dd, rows)
+        for i in (30, 70, 139):
+            dd = cal[i]
+            athi = sum(1 for t in tick if (i + len(t)) % 3 == 0)
+            self.assertEqual(tr.series["US"]["ATHI"][dd], athi)
+            self.assertAlmostEqual(tr.series["US"]["PCTHI"][dd], round(100.0 * athi / 4, 2))
+            for m, w in M.HIGH_WINDOWS.items():
+                if i >= w:
+                    k = sum(1 for t in tick if px[t][i] > max(px[t][i - w:i]))
+                    self.assertEqual(tr.series["US"][m][dd], k, (m, dd))
+            yr = dd[:4]
+            prior = [j for j in range(i) if cal[j][:4] == yr]
+            if prior:
+                k = sum(1 for t in tick if px[t][i] > max(px[t][j] for j in prior))
+                self.assertEqual(tr.series["US"]["YTDHI"][dd], k)
+                k = sum(1 for t in tick if px[t][i] < min(px[t][j] for j in prior))
+                self.assertEqual(tr.series["US"]["YTDLO"][dd], k)
+            self.assertEqual(tr.series["ET"]["ADVN"].get(dd, 0) + tr.series["ET"]["DECL"].get(dd, 0) + tr.series["ET"]["UNCH"].get(dd, 0), 1)
+        first_2025 = next(j for j, x in enumerate(cal) if x[:4] == "2025")
+        self.assertNotIn(cal[first_2025], tr.series["US"]["YTDHI"])     # first session of a year: nothing to compare yet
+        for i in ("USI:ATHI.US", "USI:PCTLO.US", "USI:HIWK.ET", "USI:YTDLO.NQ", "USI:ADVN.ET"):
+            self.assertIn(i, M.IDS)
+            self.assertIn("JustHodl count", M.name_of(i))
+        self.assertEqual(M.unit_of("USI:PCTHI.US"), "percent")
+
+
 class FakeS3:
     def __init__(self, objs):
         self.objs, self.put = objs, {}

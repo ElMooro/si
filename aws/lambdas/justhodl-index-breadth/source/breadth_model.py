@@ -147,3 +147,116 @@ def confirm_splits(series, recorded, tol=math.log(1.15), min_ln=math.log(1.25)):
                 out.append((series[j][0], factor))
                 break
     return out
+
+
+# ---------------------------------------------------------------- v1.1.0: new highs / lows and closes at the day's extremes
+# Khalid 2026-12-20 ("fill every single one"; codes named by TradingView's own symbol search, ops 10381): Barchart's
+# "YTD Highs / Lows / Hi-Lo S&P 500 <sector>" (MYH* / MYL* / MYD*, value and growth NYH* / NYL* / NYD*), "52-Week Highs
+# Russell 2000 / S&P 400" (MAHC / NAHB) and the Dow's at-the-day's-high / low and yearly high / low counts (USI:...DJ).
+# Closing prices decide a new high or low (TradingView counts intraday extremes), as in JustHodl's other breadth counts.
+VERSION = "1.1.0"
+MY_LETTER = {"P": "sp500", "B": "materials", "F": "financials", "I": "industrials", "J": "utilities", "K": "infotech",
+             "R": "realestate", "S": "health", "T": "energy", "W": "communication", "Y": "discretionary", "M": "staples"}
+NY_LETTER = {"Y": "sp500value", "Z": "sp500growth"}
+HL_IDS = {}
+for _x, _lst in MY_LETTER.items():
+    HL_IDS["INDEX:MYH%s" % _x] = (_lst, "YTDHI")
+    HL_IDS["INDEX:MYL%s" % _x] = (_lst, "YTDLO")
+    HL_IDS["INDEX:MYD%s" % _x] = (_lst, "YTDHL")
+for _x, _lst in NY_LETTER.items():
+    HL_IDS["INDEX:NYH%s" % _x] = (_lst, "YTDHI")
+    HL_IDS["INDEX:NYL%s" % _x] = (_lst, "YTDLO")
+    HL_IDS["INDEX:NYD%s" % _x] = (_lst, "YTDHL")
+HL_IDS.update({"INDEX:MAHC": ("r2000", "YRHI"), "INDEX:NAHB": ("sp400", "YRHI"),
+               "USI:YRHI.DJ": ("dow", "YRHI"), "USI:YRLO.DJ": ("dow", "YRLO"), "USI:ATHI.DJ": ("dow", "ATHI"),
+               "USI:ATLO.DJ": ("dow", "ATLO"), "USI:PCTHI.DJ": ("dow", "PCTHI"), "USI:PCTLO.DJ": ("dow", "PCTLO")})
+HL_NAME = {"YTDHI": "stocks at a new year-to-date closing high", "YTDLO": "stocks at a new year-to-date closing low",
+           "YTDHL": "new year-to-date closing highs minus new lows", "YRHI": "stocks at a new 52-week closing high",
+           "YRLO": "stocks at a new 52-week closing low", "ATHI": "stocks closing at the day's high",
+           "ATLO": "stocks closing at the day's low", "PCTHI": "percent of stocks closing at the day's high",
+           "PCTLO": "percent of stocks closing at the day's low"}
+YEAR = 252
+
+
+def highs_lows(calendar, closes_by_ticker, members, mode, min_share=0.6):
+    """{date: (new highs, new lows, members counted)}.  mode "ytd": today's close above / below every earlier close of the
+    same calendar year (a member counts from its second session of the year); "52w": above / below the prior 251 sessions'
+    closes (a member counts once it has 252 sessions).  A date is kept only when at least min_share of the members
+    count.  Pure."""
+    hi = [0] * len(calendar)
+    lo = [0] * len(calendar)
+    el = [0] * len(calendar)
+    pos = {d: i for i, d in enumerate(calendar)}
+    from collections import deque
+    for t in members:
+        series = closes_by_ticker.get(t) or []
+        ymax = ymin = None
+        year = None
+        hq, lq = deque(), deque()          # prior closes, monotonic: hq[0] = max, lq[0] = min of the prior 251
+        for k, (d, c) in enumerate(series):
+            i = pos.get(d)
+            if mode == "ytd":
+                if d[:4] != year:
+                    year, ymax, ymin = d[:4], None, None
+                if ymax is not None and i is not None:
+                    el[i] += 1
+                    hi[i] += c > ymax
+                    lo[i] += c < ymin
+                ymax = c if ymax is None else max(ymax, c)
+                ymin = c if ymin is None else min(ymin, c)
+            else:
+                while hq and hq[0][0] < k - YEAR + 1:
+                    hq.popleft()
+                while lq and lq[0][0] < k - YEAR + 1:
+                    lq.popleft()
+                if k >= YEAR - 1 and i is not None:
+                    el[i] += 1
+                    hi[i] += c > hq[0][1]
+                    lo[i] += c < lq[0][1]
+                while hq and hq[-1][1] <= c:
+                    hq.pop()
+                hq.append((k, c))
+                while lq and lq[-1][1] >= c:
+                    lq.pop()
+                lq.append((k, c))
+    n = len(members)
+    return {d: (hi[i], lo[i], el[i]) for i, d in enumerate(calendar) if n and el[i] >= max(1, math.ceil(min_share * n))}
+
+
+def at_extremes(calendar, hlc_by_ticker, members, min_share=0.6):
+    """{date: (closing at the day's high, closing at the day's low, members that traded)}.  hlc_by_ticker:
+    {ticker: {date: (high, low, close)}}.  Pure."""
+    out = {}
+    n = len(members)
+    for d in calendar:
+        a = b = e = 0
+        for t in members:
+            x = (hlc_by_ticker.get(t) or {}).get(d)
+            if not x:
+                continue
+            h, low, c = x
+            if not c or c <= 0:
+                continue
+            e += 1
+            a += bool(h) and c >= h * (1 - 1e-6)
+            b += bool(low) and c <= low * (1 + 1e-6)
+        if n and e >= max(1, math.ceil(min_share * n)):
+            out[d] = (a, b, e)
+    return out
+
+
+def hl_value(measure, hl, ext):
+    """The value an HL id shows on one date from highs_lows / at_extremes tuples."""
+    if measure in ("YTDHI", "YRHI"):
+        return hl[0]
+    if measure in ("YTDLO", "YRLO"):
+        return hl[1]
+    if measure == "YTDHL":
+        return hl[0] - hl[1]
+    if measure == "ATHI":
+        return ext[0]
+    if measure == "ATLO":
+        return ext[1]
+    if measure == "PCTHI":
+        return round(100.0 * ext[0] / ext[2], 2)
+    return round(100.0 * ext[1] / ext[2], 2)

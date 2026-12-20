@@ -1,4 +1,4 @@
-"""justhodl-index-breadth 1.0.0 - percent of an index's members above their own 5/20/50/100/150/200-day averages.
+"""justhodl-index-breadth 1.1.0 - percent of an index's members above their own 5/20/50/100/150/200-day averages.
 
 Khalid 2026-12-15 (watchlist gaps): "Im having a hard time to belive that the half missing isnt available in free or cheap
 sources or we canf derived them ourselves".  About 130 of his blank watchlist ids are TradingView's breadth series
@@ -96,19 +96,28 @@ def ny_date(t_ms):
     return polygon_bankfirst._row_date(t_ms).isoformat()
 
 
+HLC = {}     # v1.1.0: ticker -> {date: (high, low, close)} as banked, kept for the lists in HLC_WANT only (memory)
+HLC_WANT = set()
+
+
 def read_closes(t):
     try:
         raw = s3.get_object(Bucket=BUCKET, Key=bank_key(t))["Body"].read()
         doc = json.loads(gzip.decompress(raw))
     except Exception:  # noqa: BLE001
         return t, []
-    seen = {}
+    seen, hlc = {}, {}
     for r in (doc or {}).get("rows") or []:
         try:
             if isinstance(r, list) and len(r) >= 5 and r[0] is not None and r[4] is not None and float(r[4]) > 0:
-                seen[ny_date(r[0])] = float(r[4])
+                d = ny_date(r[0])
+                seen[d] = float(r[4])
+                if t in HLC_WANT:
+                    hlc[d] = (float(r[2] or 0), float(r[3] or 0), float(r[4]))
         except (TypeError, ValueError):
             continue
+    if hlc:
+        HLC[t] = hlc
     return t, sorted(seen.items())
 
 
@@ -153,6 +162,8 @@ def lambda_handler(event=None, context=None):
     if not lists.get("sp500"):
         raise RuntimeError("no S&P 500 member list: %s" % errs)
     want = sorted({t for v in lists.values() for t in v} | {"SPY"})
+    HLC_WANT.clear()
+    HLC_WANT.update({lst_t for lst, _ in M.HL_IDS.values() if lst == "dow" for lst_t in lists.get(lst) or []})
     with ThreadPoolExecutor(max_workers=40) as pool:
         closes = dict(pool.map(read_closes, want))
     calendar = [d for d, _ in closes.get("SPY") or []]
@@ -183,6 +194,37 @@ def lambda_handler(event=None, context=None):
                "members": len(mem), "members_banked": len(banked), "members_source": src,
                "source": "JustHodl count: %s members from %s; closes from the Polygon end-of-day bank" % (M.list_name(lst), src),
                "reason": "today's members applied back in time (members that left are not counted on earlier dates); tracks the vendor's figure but is not it",
+               "ohlc": [[d, v, v, v, v, 0] for d, v in pts]}
+        put(OUT_ROOT + tv_id.replace(":", "__") + ".json", doc)
+        written += 1
+        summary_ids[tv_id] = {"last": pts[-1][0], "value": pts[-1][1], "members": len(mem), "banked": len(banked), "rows": len(pts)}
+    # v1.1.0: new year-to-date / 52-week closing highs and lows, and closes at the day's high / low
+    cache = {}
+    for tv_id, (lst, meas) in sorted(M.HL_IDS.items()):
+        mem = lists.get(lst) or []
+        banked = [t for t in mem if closes.get(t)]
+        if not mem or len(banked) < 0.8 * len(mem):
+            continue
+        if meas in ("ATHI", "ATLO", "PCTHI", "PCTLO"):
+            key = (lst, "ext")
+            if key not in cache:
+                cache[key] = M.at_extremes(calendar, HLC, banked)
+            pts = [(d, M.hl_value(meas, None, v)) for d, v in sorted(cache[key].items())]
+        else:
+            key = (lst, "ytd" if meas.startswith("YTD") else "52w")
+            if key not in cache:
+                cache[key] = M.highs_lows(calendar, closes, banked, key[1])
+            pts = [(d, M.hl_value(meas, v, None)) for d, v in sorted(cache[key].items())]
+        if len(pts) < 20:
+            continue
+        pct = meas.startswith("PCT")
+        src = M.LISTS[lst][1] if lst in M.LISTS else "FMP sp500-constituent, sector %s" % M.SECTORS[lst][1]
+        doc = {"tv_symbol": tv_id, "name": "%s %s (JustHodl count)" % (M.list_name(lst), M.HL_NAME[meas]),
+               "unit": "percent" if pct else "stocks", "as_of": as_of, "engine": M.VERSION,
+               "members": len(mem), "members_banked": len(banked), "members_source": src,
+               "source": "JustHodl count: %s members from %s; prices from the Polygon end-of-day bank" % (M.list_name(lst), src),
+               "reason": "today's members applied back in time; new highs and lows use closing prices (the vendor counts intraday "
+                         "extremes); tracks the vendor's figure but is not it",
                "ohlc": [[d, v, v, v, v, 0] for d, v in pts]}
         put(OUT_ROOT + tv_id.replace(":", "__") + ".json", doc)
         written += 1

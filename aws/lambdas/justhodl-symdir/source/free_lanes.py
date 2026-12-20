@@ -99,7 +99,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.10.1"
+VERSION = "free-lanes.v2.11"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -122,7 +122,9 @@ BREADTH = {
 
 IB_ROOT = ROOT + "index-breadth/"
 _IB_ID = re.compile(r"^(INDEX:[A-Z0-9]{2}(FD|TW|FI|OH|OF|TH)|USI:[A-Z]{2,8}(\.[A-Z]{2})?)$")
-IB_SUMMARIES = ("index-breadth.json", "exchange-breadth.json")
+# v2.11: other four-letter INDEX: codes the breadth engines write (MYHP, NYDZ, MAHC ...) are read only when a summary lists them
+_IB_ID4 = re.compile(r"^(INDEX:[A-Z0-9]{3,4}|BITFINEX:[A-Z]{6,10}(LONGS|SHORTS))$")   # market-stats bank: Bitfinex positions
+IB_SUMMARIES = ("index-breadth.json", "exchange-breadth.json", "market-stats.json")   # 2.11: + justhodl-market-stats-bank
 # TradingView's lagged copies of INDEX:MMTH: id -> (sessions back, label)
 MM_LAGS = {"INDEX:MNTH": (1, "previous session"), "INDEX:MOTH": (5, "one week earlier"), "INDEX:MPTH": (21, "one month earlier")}
 
@@ -137,7 +139,7 @@ for _x, _g in _EXL.items():
                      "INDEX:HIG" + _x: ("USI:YRHI." + _g,), "INDEX:LOW" + _x: ("USI:YRLO." + _g,),
                      "INDEX:AVV" + _x: ("USI:UPVOL." + _g,), "INDEX:DVC" + _x: ("USI:DNVOL." + _g,),
                      "INDEX:ADR" + _x: ("USI:ADVN." + _g, "USI:DECL." + _g)})
-EXL_NAME = {"NY": "NYSE", "NQ": "Nasdaq", "AM": "NYSE American"}
+EXL_NAME = {"NY": "NYSE", "NQ": "Nasdaq", "AM": "NYSE American", "ET": "US-listed ETF", "US": "US", "DJ": "Dow"}
 # v2.10 (Khalid 2026-12-20 16:32 "read what those tickers are even supposed to be"): TradingView's other spellings of the
 # same exchange counts, named by its own symbol search (ops 10381): Barchart's NSH*/QSH*/ASH* issue codes and NVL*/QVL*/AVL*
 # volume codes, AVR* volume ratios, and the USI: totals.  ("-" = first minus second; "trin" = Arms index from four counts.)
@@ -152,6 +154,19 @@ IB_ALIAS.update({"USI:ADV": ("USI:ADVN.NY",), "USI:DECL": ("USI:DECL.NY",), "USI
                  "USI:VOLDA": ("USI:UPVOL.AM", "USI:DNVOL.AM", "-"),
                  "USI:TRIN.NY": ("USI:ADVN.NY", "USI:DECL.NY", "USI:UPVOL.NY", "USI:DNVOL.NY", "trin"),
                  "USI:TRIN.NQ": ("USI:ADVN.NQ", "USI:DECL.NQ", "USI:UPVOL.NQ", "USI:DNVOL.NQ", "trin")})
+# v2.11: Barchart's ETF breadth codes (exchange breadth engine 1.1.0, group ET), Nasdaq lows, US highs minus lows and the
+# dotted USI percent codes TradingView spells with an extra dot
+IB_ALIAS.update({"INDEX:ADVE": ("USI:ADVN.ET",), "INDEX:DECE": ("USI:DECL.ET",), "INDEX:UNCE": ("USI:UNCH.ET",),
+                 "INDEX:ADDE": ("USI:ADVDEC.ET",), "INDEX:ADRE": ("USI:ADVN.ET", "USI:DECL.ET"),
+                 "INDEX:AVVE": ("USI:UPVOL.ET",), "INDEX:DVCE": ("USI:DNVOL.ET",), "INDEX:AVRE": ("USI:UPVOL.ET", "USI:DNVOL.ET"),
+                 "INDEX:HIGE": ("USI:YRHI.ET",), "INDEX:LOWE": ("USI:YRLO.ET",), "INDEX:MAHE": ("USI:YRHI.ET",),
+                 "INDEX:MALE": ("USI:YRLO.ET",), "INDEX:M5HE": ("USI:HIWK.ET",), "INDEX:M1HE": ("USI:HIMO.ET",),
+                 "INDEX:M3HE": ("USI:HIQT.ET",), "INDEX:M6HE": ("USI:HIHY.ET",), "INDEX:MYHE": ("USI:YTDHI.ET",),
+                 "INDEX:MYLE": ("USI:YTDLO.ET",), "INDEX:MYLQ": ("USI:YTDLO.NQ",), "INDEX:MYHQ": ("USI:YTDHI.NQ",),
+                 "INDEX:MALQ": ("USI:YRLO.NQ",), "INDEX:MAHQ": ("USI:YRHI.NQ",), "INDEX:NALO": ("USI:YRLO.NQ",),
+                 "INDEX:HLUS": ("USI:YRHI.US", "USI:YRLO.US", "-"),
+                 "USI:PCT.HI.US": ("USI:PCTHI.US",), "USI:PCT.LO.US": ("USI:PCTLO.US",),
+                 "USI:PCT.HI.DJ": ("USI:PCTHI.DJ",), "USI:PCT.LO.DJ": ("USI:PCTLO.DJ",)})
 
 
 def ib_alias(s3, bucket, tv_id):
@@ -188,7 +203,10 @@ def ib_alias(s3, bucket, tv_id):
     g = ids[0].rsplit(".", 1)[1]
     ex = EXL_NAME.get(g, "US")
     vol = ids[0].startswith("USI:UPVOL")
-    if how == "-":
+    if how == "-" and ids[0].startswith("USI:YRHI"):
+        name, unit = "%s new 52-week closing highs minus new lows (JustHodl count)" % ex, "issues"
+        how_txt = "issues at a new 52-week closing high minus issues at a new low each session"
+    elif how == "-":
         name, unit = "%s up volume minus down volume (JustHodl count)" % ex, "shares"
         how_txt = "volume in advancing issues minus volume in declining issues each session"
     elif how == "trin":
@@ -209,7 +227,7 @@ def ib_alias(s3, bucket, tv_id):
 
 def _ib_key(tv_id):
     t = (tv_id or "").upper()
-    return IB_ROOT + t.replace(":", "__") + ".json" if _IB_ID.match(t) else None
+    return IB_ROOT + t.replace(":", "__") + ".json" if (_IB_ID.match(t) or _IB_ID4.match(t)) else None
 
 
 # ---------------------------------------------------------------- CoinMarketCap whole-market figures
@@ -240,7 +258,7 @@ CMC_IDS = {
 # one coin's share of the whole crypto market: Coin Metrics' market value of the coin over CoinMarketCap's total
 COIN_SHARE = {"CRYPTOCAP:USDC.D": ("usdc", "USD Coin"), "CRYPTOCAP:DOGE.D": ("doge", "Dogecoin"),
               "CRYPTOCAP:SHIB.D": ("shib_eth", "Shiba Inu"), "CRYPTOCAP:CRV.D": ("crv", "Curve DAO"),
-              "CRYPTOCAP:MATIC.D": ("matic", "Polygon (MATIC)")}
+              "CRYPTOCAP:MATIC.D": ("matic|pol", "Polygon (MATIC, POL since September 2024)")}
 _CMCG = {"t": 0.0, "days": None}
 
 
@@ -410,10 +428,13 @@ def coin_share(s3, bucket, tv_id):
     if bank and lm and (time.time() - lm.timestamp()) < FRESH_S and len(bank.get("ohlc") or []) >= 20:
         return bank
     asset, coin = spec
-    try:
-        caps = dict(_cm_series(asset, "CapMrktCurUSD"))
-    except Exception:  # noqa: BLE001
-        caps = {}
+    caps = {}
+    for a in asset.split("|"):              # 2.11: a renamed coin (MATIC -> POL) reads the old asset first, the new one after it
+        try:
+            for d, v in _cm_series(a, "CapMrktCurUSD"):
+                caps.setdefault(d, v)
+        except Exception:  # noqa: BLE001
+            continue
     days = _cmc_days(s3, bucket)
     pts = []
     for d in sorted(caps):
@@ -423,7 +444,7 @@ def coin_share(s3, bucket, tv_id):
     if len(pts) < 20:
         return bank if bank and len(bank.get("ohlc") or []) >= 20 else None
     out = _doc(_rows(pts), "Coin Metrics market value over CoinMarketCap's whole-market total", "Coin Metrics + CoinMarketCap",
-               "cm:%s CapMrktCurUSD / cmc total" % asset,
+               "cm:%s CapMrktCurUSD / cmc total" % asset.replace("|", "+"),
                "JustHodl's arithmetic: two providers, so values are close to TradingView's, not the same")
     out["name"] = "%s's share of the crypto market" % coin
     out["unit"] = "percent"
@@ -1534,7 +1555,7 @@ def bars(s3, bucket, tv_id):
         return mm_lag(s3, bucket, t)
     if t in IB_ALIAS:
         return ib_alias(s3, bucket, t)
-    if _ib_key(t) and (t.startswith("INDEX:") or _ib_known(t)):
+    if _ib_key(t) and ((t.startswith("INDEX:") and _IB_ID.match(t)) or _ib_known(t)):
         ib = index_breadth(s3, bucket, t)
         if ib:
             return ib

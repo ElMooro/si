@@ -10,7 +10,8 @@ from test_free_lanes_fred import FakeS3
 
 DAYS = ["2026-03-%02d" % i for i in range(1, 26)]
 VALS = {"USI:ADVN.NY": 1500.0, "USI:DECL.NY": 1000.0, "USI:UPVOL.NY": 600.0, "USI:DNVOL.NY": 300.0,
-        "USI:UPVOL.US": 5000.0, "USI:DNVOL.US": 2000.0}
+        "USI:UPVOL.US": 5000.0, "USI:DNVOL.US": 2000.0, "USI:ADVN.ET": 2000.0, "USI:DECL.ET": 1600.0, "USI:HIWK.ET": 410.0,
+        "USI:YRHI.US": 120.0, "USI:YRLO.US": 45.0, "USI:PCTHI.US": 7.5, "INDEX:MYHK": 12.0}
 
 
 class BreadthSynonyms(unittest.TestCase):
@@ -41,6 +42,21 @@ class BreadthSynonyms(unittest.TestCase):
         d = free_lanes.bars(self.s3, "b", "USI:TRIN.NY")
         self.assertAlmostEqual(d["ohlc"][-1][4], 0.75)
         self.assertIn("Arms", d["name"])
+
+
+class EngineOneOne(BreadthSynonyms):
+    """free_lanes 2.11: ETF breadth codes, highs minus lows, dotted USI percent codes, four-letter INDEX ids a summary lists."""
+
+    def test_v211(self):
+        self.assertAlmostEqual(free_lanes.bars(self.s3, "b", "INDEX:ADRE")["ohlc"][-1][4], 1.25)
+        self.assertEqual(free_lanes.bars(self.s3, "b", "INDEX:M5HE")["ohlc"][-1][4], 410.0)
+        d = free_lanes.bars(self.s3, "b", "INDEX:HLUS")
+        self.assertEqual(d["ohlc"][-1][4], 75.0)
+        self.assertIn("highs minus new lows", d["name"])
+        self.assertEqual(free_lanes.bars(self.s3, "b", "USI:PCT.HI.US")["ohlc"][-1][4], 7.5)
+        self.assertTrue(free_lanes.handles("INDEX:MYHK"))
+        self.assertEqual(free_lanes.bars(self.s3, "b", "INDEX:MYHK")["ohlc"][-1][4], 12.0)
+        self.assertFalse(free_lanes.handles("INDEX:MYHB"))          # not in a summary: not claimed
 
 
 class LibRoute(unittest.TestCase):
