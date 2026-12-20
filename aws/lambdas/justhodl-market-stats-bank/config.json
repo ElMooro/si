@@ -7,7 +7,9 @@
  "description": "Free daily market statistics for watchlist rows: Cboe's own daily put/call ratios (equity, total, SPX, VIX) and Bitfinex BTC/USD margin longs/shorts, banked for symdir's free lanes.",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live",
-  "MS_BUDGET_S": "600"
+  "MS_BUDGET_S": "840",
+  "MS_BFX_PAUSE_S": "2.2",
+  "MS_BFX_PER_RUN": "120"
  },
  "eventbridge_scheduler": {
   "schedule_name": "justhodl-market-stats-bank-daily",

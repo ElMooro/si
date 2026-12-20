@@ -39,8 +39,8 @@ UA = {"User-Agent": "Mozilla/5.0 (JustHodl research market-stats-bank/1.0)", "Ac
 BUDGET_S = int(os.environ.get("MS_BUDGET_S", "600") or 600)
 BACK_PER_RUN = int(os.environ.get("MS_BACK_PER_RUN", "500") or 500)
 BFX_FIRST = date(2019, 10, 7)
-BFX_PER_RUN = int(os.environ.get("MS_BFX_PER_RUN", "150") or 150)
-BFX_PAUSE_S = float(os.environ.get("MS_BFX_PAUSE_S", "0.75") or 0.75)
+BFX_PER_RUN = int(os.environ.get("MS_BFX_PER_RUN", "120") or 120)
+BFX_PAUSE_S = float(os.environ.get("MS_BFX_PAUSE_S", "2.2") or 2.2)
 _t0 = [time.time()]
 _s3 = [None]
 
@@ -101,7 +101,7 @@ def cboe_day(d):
 def bfx_day(key, d):
     """(date, value or None, status): status "ok" (answered; None = no reading that day) or "error" (ask again later)."""
     end = int(datetime(d.year, d.month, d.day, 23, 59, 59, tzinfo=timezone.utc).timestamp() * 1000)
-    time.sleep(BFX_PAUSE_S)                       # Bitfinex allows about 90 statistics requests a minute
+    time.sleep(BFX_PAUSE_S)                       # Bitfinex throttled 0.75 s spacing on Dec 20; about 27 requests a minute
     st, doc = get_json(BFX % (key, end))
     if st != "ok":
         return d.isoformat(), None, "error"
