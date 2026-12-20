@@ -21,10 +21,10 @@ def main():
         o = s3.get_object(Bucket="justhodl-dashboard-live", Key="data/te-feed.json")
         d = json.loads(o["Body"].read())
         meta = {k: v for k, v in d.items() if not isinstance(v, (dict, list))}
-        data = d.get("data") or d.get("series") or d.get("values") or {k: v for k, v in d.items() if isinstance(v, dict)}
+        data = d.get("prices") or {}
         keys = sorted(data) if isinstance(data, dict) else []
         sample = data.get(keys[0]) if keys else None
-        r.kv(last_modified=o["LastModified"].isoformat()[:19], codes=len(keys), top_keys=",".join(sorted(d)[:12]))
+        r.kv(last_modified=o["LastModified"].isoformat()[:19], codes=len(keys), countries_done=len(d.get("countries_done") or []) if isinstance(d.get("countries_done"), list) else d.get("countries_done"), swept_now=str(d.get("swept_now"))[:80])
         r.log("meta: %s" % json.dumps(meta)[:600])
         r.log("first codes: %s" % keys[:30])
         r.log("one entry's fields: %s" % (sorted(sample) if isinstance(sample, dict) else type(sample).__name__))
