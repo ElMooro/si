@@ -486,7 +486,7 @@ def grade_macro(state, cal, px, fred, today):
         if chg is None:
             continue
         m["chg"], m["upto"] = round(chg, 4), upto
-        if m["call"] in ("up", "down"):
+        if m["call"] in ("up", "down") and abs(m["chg"]) >= 0.005:          # an unchanged number is neither way yet
             m["ok"] = int(chg > 0) if m["call"] == "up" else int(chg < 0)
         if done:
             m["done"] = 1
