@@ -79,6 +79,7 @@ SOURCE = [
     {"name": "OECD composite leading indicator, United States (amplitude adjusted; the OECD's own data portal, kept daily by the system's cycle features engine)", "url": "https://data-explorer.oecd.org/"},
     {"name": "Real GDP (BEA via FRED) and the real-time Sahm rule recession indicator (FRED); the system's global business cycle engine", "url": "https://fred.stlouisfed.org/series/SAHMREALTIME"},
     {"name": "Federal Reserve Bank of New York: primary dealer statistics, Treasury fails to deliver and fails to receive (weekly)", "url": "https://www.newyorkfed.org/markets/counterparties/primary-dealers-statistics"},
+    {"name": "JustHodl's hottest themes engine (theme heat per stock and fund, monthly theme heat since 1996)", "url": "https://justhodl.ai/"},
     {"name": "European Central Bank: CISS systemic stress indexes (US, euro area, euro area sovereign)", "url": "https://data.ecb.europa.eu/data/datasets/CISS"},
     {"name": "US Treasury FiscalData: auction results (10-year notes, 30-year bonds)", "url": "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/"},
     {"name": "Yahoo Finance: daily history of the dollar index, the S&P 500, the Nikkei and the asset-class markets", "url": "https://finance.yahoo.com/"},
@@ -502,6 +503,7 @@ def lambda_handler(event=None, context=None):
     if stale and not event.get("dry"):
         try:
             uni = SC.test_universe(client)
+            th_hist = SC.theme_history(client, SC.theme_index(client))
             gate_days = {d.toordinal(): bool(gate_w[i]) for i, d in enumerate(days)}
             fri = sorted(gate_days)
 
@@ -511,7 +513,7 @@ def lambda_handler(event=None, context=None):
                 return gate_days[fri[i]] if i >= 0 else False
             # quarter ends: each reading's 3 months ahead never overlaps the next one's
             mes = [date(y, m, 1).toordinal() - 1 for y in range(1996, now.year + 1) for m in (1, 4, 7, 10) if date(y, m, 1) <= now.date()]
-            arec = {"generated_at": gen, "record": BT.asset_history(uni, mes, gate_on, deadline=t0 + 480, spx=M.spx.b), "symbols": sorted(uni)}
+            arec = {"generated_at": gen, "record": BT.asset_history(uni, mes, gate_on, deadline=t0 + 480, spx=M.spx.b, themes=th_hist), "symbols": sorted(uni)}
             put_json(client, ASSET_REC, arec)
         except Exception as e:  # noqa: BLE001
             notes.append("asset record not rebuilt (%s: %s)" % (type(e).__name__, str(e)[:120]))

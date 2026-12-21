@@ -23,12 +23,12 @@
   function fin(v) { return typeof v === "number" && isFinite(v); }
 
   // ================================================================ the asset rules (pure; bc_rules.py is the same rules in Python)
-  var REQUIRED = ["own", "sector", "flows", "base", "resil", "ath", "tech"], PREFERRED = ["sr3m"];
+  var REQUIRED = ["own", "sector", "flows", "base", "resil", "ath", "tech"], PREFERRED = ["sr3m", "theme"];
   var LABELS = { own: "Its own trend", sector: "Sector fund and its leaders in a clear uptrend", flows: "Institutional money coming in through ETFs",
     base: "In accumulation or just out of it, near the 250 or 200-day average, tight Bollinger band, not run from its base",
     sr3m: "Sitting at 3-month support or resistance", ath: "At least 50% below its all-time high", tech: "Technicals: RSI, MACD, Bollinger band and chart patterns",
-    resil: "Held up in the last S&P 500 dump, then recovered higher" };
-  var NUM = { own: 9, sector: 10, flows: 11, base: 12, resil: 12.5, sr3m: 13, ath: 15, tech: 16 };
+    resil: "Held up in the last S&P 500 dump, then recovered higher", theme: "Its theme is warm or hot (theme heat)" };
+  var NUM = { own: 9, sector: 10, flows: 11, base: 12, resil: 12.5, sr3m: 13, theme: 13.5, ath: 15, tech: 16 };
 
   function bigTrend(T, d) {
     var q = T.trendOf(T.resample(d, "Q"), 12, 1), m = T.trendOf(T.resample(d, "M"), 12, 1);
@@ -138,6 +138,15 @@
     else {
       var near = lv.reduce(function (a, x) { return !a || Math.abs(x[1] / c - 1) < Math.abs(a[1] / c - 1) ? x : a; }, null), dist = near[1] / c - 1;
       out.push(res("sr3m", Math.abs(dist) <= 0.03, "nearest 3-month " + near[0] + " " + pxS(near[1]) + " (" + pcS(dist) + " away)", { kind: near[0], level: near[1], dist: dist }));
+    }
+    var th = ctx.theme || {}, thH = fin(th.theme_heat) ? th.theme_heat : null, ownH = fin(th.heat) ? th.heat : null;
+    if (thH === null && ownH === null) out.push(res("theme", null, "no theme heat for it"));
+    else {
+      var rd = function (x) { return String(Math.floor(x + 0.5)); }, tv = thH !== null ? thH : ownH;
+      var tb = [thH !== null ? (th.theme_name || "its") + " theme heat " + rd(thH) : "no theme; its own heat " + rd(ownH)];
+      if (thH !== null && ownH !== null) tb.push("its own heat " + rd(ownH));
+      if (th.state) tb.push(String(th.state));
+      out.push(res("theme", tv >= 55, tb.join("; ") + " (warm from 55, hot from 75)", { theme_heat: thH, heat: ownH, theme: th.theme_name || null }));
     }
     var ath = ctx.ath || {}, hi = Math.max(rn.ath, ath.high || 0), dd = hi ? c / hi - 1 : null, since = ath.since || ymd(d[0].time);
     out.push(res("ath", dd != null && dd <= -0.5, pcS(dd) + " from its all-time high " + pxS(hi) + " (history since " + since + ")", { high: hi, from_high: dd, since: since }));
@@ -290,13 +299,24 @@
   }
 
   // ---------------------------------------------------------------- the asset's context: sector fund and leaders, ETF money, all-time high
+  /* the hottest themes engine's read for one ticker: [heat, theme id, theme heat, theme state] by its columns */
+  var THEME_P = null;
+  function themeFor(L, t) {
+    if (!L || !L.tickers) return null;
+    var row = L.tickers[t] || L.tickers[String(t).replace("-", ".")];
+    if (!row) return null;
+    var cols = L.columns || ["heat", "theme", "theme_heat", "theme_state"], g = function (c) { var i = cols.indexOf(c); return i >= 0 ? row[i] : null; };
+    var tm = (L.themes || {})[g("theme")];
+    return { heat: g("heat"), theme_name: tm ? tm[0] : null, theme_heat: g("theme_heat"), state: g("theme_state") };
+  }
   function contextFor(sym, d) {
     var R = root.JHDockResearch, T = root.JHDockTech, t = String(sym).toUpperCase();
     var plain = R && R.plain ? R.plain(t) : null;
     var isFundP = plain ? getJSON("/data/etf-universe/f/" + encodeURIComponent(plain) + ".json") : Promise.resolve(null);
     var spxP = t === "^GSPC" ? Promise.resolve(d) : loadBars("^GSPC").catch(function () { return []; });
-    return Promise.all([isFundP, spxP]).then(function (z) {
-      var F = z[0], ctx = { ath: { since: ymd(d[0].time) }, spx: z[1] || [] };
+    if (!THEME_P) THEME_P = getJSON("/data/theme-heat/lookup.json").catch(function () { return null; });
+    return Promise.all([isFundP, spxP, THEME_P]).then(function (z) {
+      var F = z[0], ctx = { ath: { since: ymd(d[0].time) }, spx: z[1] || [], theme: themeFor(z[2], plain || t) };
       if (F && (F.series || fin(F.w20) || F.holdings)) {
         ctx.sector = { etf: t, dir: bigTrend(T, d).dir, leaders: [], fund: true };
         ctx.flow = fundFlow(F);
@@ -410,7 +430,7 @@
     if (sw.late) h += "<p class=pm-note>As a switch (in the S&amp;P 500 while every market rule passes, in 3-month bills otherwise): 2011 on " + pc(sw.late.gate_cagr) + " a year, worst fall " + pc(sw.late.gate_worst) + ", in the market " + pc(sw.late.time_in, 0).replace("+", "") + " of weeks; holding the S&amp;P 500 " + pc(sw.late.hold_cagr) + " a year, worst fall " + pc(sw.late.hold_worst) + ". 1996-2010: " + (sw.early ? pc(sw.early.gate_cagr) + " vs " + pc(sw.early.hold_cagr) + ", worst fall " + pc(sw.early.gate_worst) + " vs " + pc(sw.early.hold_worst) : DASH) + ".</p>";
     var ar = (DOC.record || {}).asset;
     if (ar) {
-      var names = { own: "Own trend", base: "Base: accumulation, near 250/200-day, tight band, not extended", ath: "50% or more under the all-time high", resil: "Held in the last S&P 500 dump, then higher", tech: "Technicals", sr3m: "At 3-month support or resistance", bars_all: "All four bar rules together", bars_all_gate: "All four bar rules with the market gate open" };
+      var names = { own: "Own trend", base: "Base: accumulation, near 250/200-day, tight band, not extended", ath: "50% or more under the all-time high", resil: "Held in the last S&P 500 dump, then higher", tech: "Technicals", sr3m: "At 3-month support or resistance", theme: "Its theme warm or hot (theme heat; today's theme membership)", bars_all: "All four bar rules together", bars_all_gate: "All four bar rules with the market gate open" };
       h += "<h3 class=bc-h3>Asset rules, tested on " + (ar.universe || 0) + " large US companies at each " + esc(ar.step || "month end") + " since " + esc(String(ar.first || "1996").slice(0, 4)) + " (" + (ar.readings || 0) + " readings)</h3><div class=pm-scroll><table class=pm-tbl><thead><tr><th>Rule</th><th>Verdict</th><th class=num>1996-2010 picks, 3 months vs the test stocks</th><th class=num>2011 on picks, 3 months vs the test stocks</th><th class=num>Beat (2011 on)</th></tr></thead><tbody>";
       Object.keys(names).forEach(function (k) { var x = ar[k]; if (!x) return; h += "<tr><td class=nm>" + esc(names[k]) + "</td><td><span class='pm-v " + vCls(x.verdict) + "'>" + esc(x.verdict) + "</span></td><td class=num>" + x.early.picks + " \u00b7 " + pc(x.early.excess_3m) + "</td><td class=num>" + x.late.picks + " \u00b7 " + pc(x.late.excess_3m) + "</td><td class=num>" + pc(x.late.beat, 0).replace("+", "") + "</td></tr>"; });
       h += "</tbody></table></div><p class=pm-note>The test stocks are today's large companies, so the record leans on survivors (a stock that fell 50% and never came back is missing). Sector-fund and ETF-flow rules have no long history and are not in this test.</p>";
@@ -623,7 +643,7 @@
   }
   function drawScreen() {
     var rows = screenRows(), cols = SCR.rules, H = SCR.head;
-    var short = { own: "Own trend", sector: "Sector + leaders", flows: "ETF money in", base: "Base", resil: "Held in dump", ath: "50% under high", tech: "Technicals", sr3m: "At 3M level" };
+    var short = { own: "Own trend", sector: "Sector + leaders", flows: "ETF money in", base: "Base", resil: "Held in dump", ath: "50% under high", tech: "Technicals", sr3m: "At 3M level", theme: "Theme heat" };
     var h = "<div class=pm-scroll><table class='pm-tbl bc-scr'><thead><tr><th>#</th><th>Symbol</th><th>Name</th><th>Kind</th><th>Sector / class</th>" + cols.map(function (c) { return "<th title='" + esc(SCR.labels[c]) + "'>" + esc(short[c] || c) + "</th>"; }).join("") + "<th class=num>Rules passed</th><th class=num>From all-time high</th><th class=num>RSI</th><th>Patterns</th><th class=num>Price</th></tr></thead><tbody>";
     rows.slice(0, 600).forEach(function (r, i) {
       h += "<tr class='" + (r.sym === "^GSPC" ? "bench" : r.fits_known ? "pick" : "") + "' data-bc-go='" + esc(r.sym) + "'><td class=num>" + (i + 1) + "</td><td class=nm><a href='/buy-check.html?s=" + encodeURIComponent(r.sym) + "'>" + esc(r.sym) + "</a>" + (r.leader ? " <i class=bc-lead>leader</i>" : "") + "</td><td>" + esc(String(r.name || "").slice(0, 34)) + "</td><td>" + esc(r.kind) + "</td><td>" + esc(r.sector || DASH) + "</td>" +

@@ -25,19 +25,22 @@ the chart's browser math; tests/buy-check-parity.test.js holds the two to the sa
            recovred" (2026-12-21 17:45) - the deepest S&P 500 fall of 3% or more inside 10 sessions in the last 3 months: the
            asset fell less than half as much over the same sessions and now trades above where it stood before that fall;
            unanswered when the S&P 500 had no such fall
+  theme    the hottest themes engine (justhodl-theme-heat, data/theme-heat/lookup.json): the asset's theme reads warm or hot
+           (theme heat 55 or more, that engine's own warm line), or the asset's own heat when it has no theme; preferred, shown
+           with its record, not counted in the verdict (added 2026-12-21 on the main chat's note: data already in the system)
 """
 from __future__ import annotations
 
 import bc_tech as T
 
 REQUIRED = ["own", "sector", "flows", "base", "resil", "ath", "tech"]
-PREFERRED = ["sr3m"]
+PREFERRED = ["sr3m", "theme"]
 LABELS = {"own": "Its own trend", "sector": "Sector fund and its leaders in a clear uptrend", "flows": "Institutional money coming in through ETFs",
           "base": "In accumulation or just out of it, near the 250 or 200-day average, tight Bollinger band, not run from its base",
           "sr3m": "Sitting at 3-month support or resistance", "ath": "At least 50% below its all-time high",
           "tech": "Technicals: RSI, MACD, Bollinger band and chart patterns",
-          "resil": "Held up in the last S&P 500 dump, then recovered higher"}
-NUM = {"own": 9, "sector": 10, "flows": 11, "base": 12, "resil": 12.5, "sr3m": 13, "ath": 15, "tech": 16}
+          "resil": "Held up in the last S&P 500 dump, then recovered higher", "theme": "Its theme is warm or hot (theme heat)"}
+NUM = {"own": 9, "sector": 10, "flows": 11, "base": 12, "resil": 12.5, "sr3m": 13, "theme": 13.5, "ath": 15, "tech": 16}
 
 
 def big_trend(d):
@@ -201,6 +204,20 @@ def asset_rules(d, ctx=None):
     else:
         dist = nearest[1] / c - 1
         out.append(res("sr3m", abs(dist) <= 0.03, "nearest 3-month %s %s (%s away)" % (nearest[0], px(nearest[1]), pc(dist)), {"kind": nearest[0], "level": nearest[1], "dist": dist}))
+    th = ctx.get("theme") or {}
+    th_h = th.get("theme_heat") if T.fin(th.get("theme_heat")) else None
+    own_h = th.get("heat") if T.fin(th.get("heat")) else None
+    if th_h is None and own_h is None:
+        out.append(res("theme", None, "no theme heat for it"))
+    else:
+        v = th_h if th_h is not None else own_h
+        rd = lambda x: "%d" % int(T.math.floor(x + 0.5))  # noqa: E731 - rounds halves up, as the page does
+        bits = ["%s theme heat %s" % (th.get("theme_name") or "its", rd(th_h)) if th_h is not None else "no theme; its own heat %s" % rd(own_h)]
+        if th_h is not None and own_h is not None:
+            bits.append("its own heat %s" % rd(own_h))
+        if th.get("state"):
+            bits.append(str(th["state"]))
+        out.append(res("theme", v >= 55, "; ".join(bits) + " (warm from 55, hot from 75)", {"theme_heat": th_h, "heat": own_h, "theme": th.get("theme_name")}))
     ath = ctx.get("ath") or {}
     hi = max(rn["ath"], ath.get("high") or 0)
     dd = c / hi - 1 if hi else None

@@ -138,7 +138,7 @@ def macro_history(M, days, spx_closes, bills):
     return states, gate, rec
 
 
-def asset_history(universe, month_ends, gate_on, deadline=None, spx=None):
+def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes=None):
     """universe: {sym: daily bars (full)}; month_ends: [ordinal]; gate_on(ordinal) -> bool. Returns the record of the bar rules.
     deadline (epoch seconds): stop reading more symbols after it (the record says how many were read)."""
     import time
@@ -159,7 +159,10 @@ def asset_history(universe, month_ends, gate_on, deadline=None, spx=None):
             if i < 300 or i + 63 >= len(bars):
                 continue
             d = bars[max(0, i - 819):i + 1]
-            rules = R.asset_rules(d, {"ath": {"high": hi_at[i], "since": "the first bar"}, "spx": spx or []})
+            tm = (themes or {}).get(sym)
+            th_h = tm["heat"].get(date.fromordinal(me).strftime("%Y-%m")) if tm else None
+            rules = R.asset_rules(d, {"ath": {"high": hi_at[i], "since": "the first bar"}, "spx": spx or [],
+                                      "theme": {"theme_heat": th_h, "theme_name": tm["name"]} if th_h is not None else None})
             ok = {x["id"]: x["ok"] for x in rules}
             rows.append((me, sym, ok, bars[i + 63]["close"] / bars[i]["close"] - 1))
     by_month = {}
@@ -167,7 +170,7 @@ def asset_history(universe, month_ends, gate_on, deadline=None, spx=None):
         by_month.setdefault(me, []).append(f)
     avg = {m: sum(v) / len(v) for m, v in by_month.items() if v}
     rec = {}
-    tests = {"own": ["own"], "base": ["base"], "resil": ["resil"], "ath": ["ath"], "tech": ["tech"], "sr3m": ["sr3m"],
+    tests = {"own": ["own"], "base": ["base"], "resil": ["resil"], "ath": ["ath"], "tech": ["tech"], "sr3m": ["sr3m"], "theme": ["theme"],
              "bars_all": ["own", "base", "ath", "tech"], "bars_all_gate": ["own", "base", "ath", "tech", "@gate"]}
     for name, need in tests.items():
         out = {}

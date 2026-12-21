@@ -84,8 +84,8 @@ test('browser checklist and engine screener give the same answers on real bars',
 
 test('context rules read the same on both sides', () => {
   const d = cases()[0].d;
-  const ctx = { sector: { etf: 'XLK', dir: 'Ascending', leaders: [['NVDA', 'Ascending'], ['AAPL', 'Sideways'], ['MSFT', 'Ascending']] }, flow: { usd: -2.5e8, basis: '1 month' }, ath: { high: 1e9, since: '1999-01-22' } };
-  const c2 = { sector: { etf: 'XLF', dir: 'Sideways', leaders: [] }, flow: { usd: 1.2e9 } };
+  const ctx = { sector: { etf: 'XLK', dir: 'Ascending', leaders: [['NVDA', 'Ascending'], ['AAPL', 'Sideways'], ['MSFT', 'Ascending']] }, flow: { usd: -2.5e8, basis: '1 month' }, ath: { high: 1e9, since: '1999-01-22' }, theme: { heat: 62.5, theme_name: 'Semiconductors', theme_heat: 54.5, state: 'warming up' } };
+  const c2 = { sector: { etf: 'XLF', dir: 'Sideways', leaders: [] }, flow: { usd: 1.2e9 }, theme: { heat: 80.5 } };
   const ctxJ = { console, setTimeout }; ctxJ.window = ctxJ;
   vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-chart-dock-tech.js'), 'utf8'), ctxJ);
   vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-buy-check.js'), 'utf8'), ctxJ);
@@ -101,7 +101,7 @@ json.dump([R.asset_rules(x["d"], c) for c in x["ctx"]], sys.stdout, default=str)
   const py = JSON.parse(String(r.stdout));
   [ctx, c2].forEach((cx, k) => {
     const js = JSON.parse(JSON.stringify(ctxJ.JHBuyCheck.assetRules(d, cx, ctxJ.JHDockTech)));
-    for (const id of ['sector', 'flows', 'ath']) {
+    for (const id of ['sector', 'flows', 'ath', 'theme']) {
       const a = js.find((x) => x.id === id), b = py[k].find((x) => x.id === id);
       assert.equal(a.ok, b.ok, `${id} ${a.why} | ${b.why}`);
       assert.equal(a.why, b.why, id);

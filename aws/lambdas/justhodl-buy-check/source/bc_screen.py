@@ -24,6 +24,8 @@ BANK = "data/warm/polygon-full/eod/"
 MANIFEST = BANK + "manifest.json"
 FMP_WH = "data/warm/fmp/historical-price-eod-full/%s.json.gz"
 TV_BANK = "data/warm/tv-bars/universe/US__%s.json.gz"
+THEME_LOOKUP = "data/theme-heat/lookup.json"
+THEME_HIST = "data/theme-heat/history.json"
 MIN_DV = 2_000_000          # 20-session average dollar volume a name must trade to be screened
 MIN_SESSIONS = 220
 STALE_DAYS = 6
@@ -216,6 +218,33 @@ def flows_index(stocks_doc, funds_doc):
     return out
 
 
+def theme_index(client):
+    """{TICKER: {"heat", "theme_name", "theme_heat", "state"}} from the hottest themes engine's lookup, or {}."""
+    doc = get(client, THEME_LOOKUP) or {}
+    cols = doc.get("columns") or ["heat", "theme", "theme_heat", "theme_state"]
+    ci = {c: i for i, c in enumerate(cols)}
+    names = {k: (v[0] if isinstance(v, list) and v else k) for k, v in (doc.get("themes") or {}).items()}
+    out = {}
+    for t, row in (doc.get("tickers") or {}).items():
+        try:
+            g = lambda c: row[ci[c]] if c in ci and ci[c] < len(row) else None  # noqa: E731
+            out[canon(t)] = {"heat": num(g("heat")), "theme_id": g("theme"), "theme_name": names.get(g("theme")), "theme_heat": num(g("theme_heat")),
+                             "state": g("theme_state")}
+        except (TypeError, KeyError):
+            pass
+    return out
+
+
+def theme_history(client, idx):
+    """{TICKER: {"YYYY-MM": theme heat}} for the history test: each ticker's theme today and that theme's monthly heat since 1996
+    (price and volume only; today's theme membership, so a stock that joined a theme late reads it back in time)."""
+    doc = get(client, THEME_HIST) or {}
+    th = doc.get("themes") or {}
+    heat = {k: {str(m): v for m, v in (x.get("heat") or [])} for k, x in th.items()}
+    names = {k: x.get("name") for k, x in th.items()}
+    return {t: {"name": names.get(v["theme_id"]), "heat": heat.get(v["theme_id"]) or {}} for t, v in idx.items() if v.get("theme_id") in heat}
+
+
 def build(client, M, live_rules, gate, now, deadline=None):
     """the screener document and notes."""
     t0 = time.time()
@@ -239,6 +268,9 @@ def build(client, M, live_rules, gate, now, deadline=None):
                            "ipo": str(r.get("ipo_date"))[:10] if r.get("ipo_date") else None})
     order = get(client, "data/stock-order.json") or {}
     leaders = {canon(x) for x in order.get("leaders") or []}
+    themes = theme_index(client)
+    if not themes:
+        notes.append("theme heat not read: the theme rule is left unanswered")
     funds_doc = get(client, "data/etf-universe/funds.json")
     fl = flows_index(get(client, "data/etf-universe/stocks.json"), funds_doc)
     # a fund's own focus (Information Technology, US large caps...) in place of the company sector the factor book gives it
@@ -281,7 +313,7 @@ def build(client, M, live_rules, gate, now, deadline=None):
         age = (now.date() - datetime.fromtimestamp(b[-1]["time"], tz=timezone.utc).date()).days
         if age > STALE_DAYS:
             return t, "stale", None
-        ctx = {"sector": sec_info.get(m["sector"]) if m["kind"] == "stock" else None, "spx": spx_b}
+        ctx = {"sector": sec_info.get(m["sector"]) if m["kind"] == "stock" else None, "spx": spx_b, "theme": themes.get(t)}
         if m["kind"] == "etf":
             ctx["sector"] = {"etf": t, "dir": R.big_trend(b)["dir"], "leaders": []}
         f = fl.get(t)
@@ -321,7 +353,7 @@ def build(client, M, live_rules, gate, now, deadline=None):
             continue
         if len(b) < MIN_SESSIONS:
             continue
-        ctx = {"sector": {"etf": sym, "dir": R.big_trend(b)["dir"], "leaders": []}, "flow": None, "spx": spx_b}
+        ctx = {"sector": {"etf": sym, "dir": R.big_trend(b)["dir"], "leaders": []}, "flow": None, "spx": spx_b, "theme": themes.get(canon(sym))}
         rules = R.asset_rules(b, ctx)
         ok = {x["id"]: x["ok"] for x in rules}
         rows.append(row_of(sym, name, "asset", cls, None, sym == "^GSPC", b, rules, ok, R.verdict(rules)))

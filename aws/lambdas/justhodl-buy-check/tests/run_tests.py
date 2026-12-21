@@ -130,7 +130,7 @@ def asset_rules_on_real_bars_have_every_rule_and_a_verdict():
     fx = fixture()
     for t, b in fx.items():
         rules = R.asset_rules(b, {})
-        assert [x["id"] for x in rules] == ["own", "sector", "flows", "base", "resil", "sr3m", "ath", "tech"], t
+        assert [x["id"] for x in rules] == ["own", "sector", "flows", "base", "resil", "sr3m", "theme", "ath", "tech"], t
         v = R.verdict(rules)
         assert v["of"] == 7 and "sector" in v["unknown_ids"] and "flows" in v["unknown_ids"] and "resil" in v["unknown_ids"]
 
