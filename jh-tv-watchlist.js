@@ -132,6 +132,7 @@
     if (uid === acctUid) { paintAcct(); return; }
     var device = D;
     acctUid = uid;
+    if (uid) setTimeout(oldNotesBoot, 2500);
     if (!uid) { var dv = null; try { dv = JSON.parse(root.localStorage.getItem(KEY) || "null"); } catch (e) {} applyDoc(dv || device); paintAcct(); return; }
     var cached = null; try { cached = JSON.parse(root.localStorage.getItem(storeKey()) || "null"); } catch (e) {}
     S().get("chart-watchlist").then(function (r) {
@@ -641,8 +642,24 @@
   }
   function delNote(id, noteId) { var arr = (D.notes || {})[noteKey(id)] || []; arr.forEach(function (x) { if (x.id === noteId) { x.del = true; x.text = ""; x.u = Date.now(); } }); save(); paintNoteTags(id); }
   function noteTag(id) {
-    var n = notesOf(id).length; if (!n) return "";
-    return '<sup class="wl-ntag" title="' + n + " note" + (n > 1 ? "s" : "") + " · latest " + esc(fmtNoteDate(notesOf(id)[0].d)) + '">' + NOTE_SVG + "</sup>";
+    var n = notesOf(id).length, o = oldNotesCount(id); if (!n && !o) return "";
+    return '<sup class="wl-ntag" title="' + (n ? n + " note" + (n > 1 ? "s" : "") + " · latest " + esc(fmtNoteDate(notesOf(id)[0].d)) : "") + (o ? (n ? " · " : "") + o + " from TradingView" : "") + '">' + NOTE_SVG + "</sup>";
+  }
+  // his old TradingView notes (jh-tv-oldnotes.js, read only for the signed-in owner from his private brain store)
+  function oldNotesCount(id) { var M = root.JHTvOldNotes; return M && M.state() === "ready" ? M.count(id) : 0; }
+  function oldNotesBoot() {
+    if (!acctUid) return;
+    var go = function () {
+      var M = root.JHTvOldNotes; if (!M) return;
+      M.load(D).then(function (n) {
+        if (!n || !body) return;
+        body.querySelectorAll(".wl-row").forEach(function (row) { var rid = row.getAttribute("data-id"); if (rid && M.count(rid)) paintNoteTags(rid); });
+        var host = det && det.querySelector(".wl-notes"); if (host && host.getAttribute("data-for") && !host.querySelector(".nt-ed")) host.innerHTML = notesCard(host.getAttribute("data-for"));
+      });
+    };
+    if (root.JHTvOldNotes) return go();
+    if (doc.getElementById("jh-tv-oldnotes")) return;
+    var sc = doc.createElement("script"); sc.id = "jh-tv-oldnotes"; sc.src = "/jh-tv-oldnotes.js?v=20261221a"; sc.onload = go; (doc.head || doc.documentElement).appendChild(sc);
   }
   var NOTE_SVG = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>';
   function paintNoteTags(id) {
@@ -664,7 +681,8 @@
     });
     var total = Object.keys(D.notes || {}).reduce(function (s, k) { return s + D.notes[k].filter(function (n) { return !n.del; }).length; }, 0);
     return '<div class="nt-h"><b>Notes</b><span class="nt-c">' + (ns.length ? ns.length : "") + '</span><button type="button" data-na="new" title="Write a note about ' + esc(short(id)) + '">+ Add note</button>' + (total ? '<button type="button" data-na="all" title="Every note on every symbol">All notes (' + total + ")</button>" : "") + "</div>" +
-      (editing === "new" ? editorHtml(null) : "") + (html || (editing === "new" ? "" : '<div class="nt-e">No notes on ' + esc(short(id)) + " yet. Notes are saved by date" + (acctUid ? " to your account" : " in this browser (sign in to keep them in your account)") + ".</div>"));
+      (editing === "new" ? editorHtml(null) : "") + (html || (editing === "new" ? "" : '<div class="nt-e">No notes on ' + esc(short(id)) + " yet. Notes are saved by date" + (acctUid ? " to your account" : " in this browser (sign in to keep them in your account)") + ".</div>")) +
+      (root.JHTvOldNotes && root.JHTvOldNotes.state() === "ready" ? root.JHTvOldNotes.card(id) : "");
   }
   function editorHtml(n) {
     return '<div class="nt-ed" data-note="' + esc(n ? n.id : "") + '"><textarea rows="4" placeholder="Write a note… (Ctrl+Enter to save)" aria-label="Note text">' + esc(n ? n.text : "") + '</textarea><div class="nt-r"><label>Date <input type="date" value="' + esc(n ? n.d : todayNY()) + '" max="2100-12-31"></label><span style="flex:1"></span><button type="button" data-na="cancel">Cancel</button><button type="button" data-na="save" class="pri">Save</button></div></div>';
@@ -686,6 +704,7 @@
         else if (a === "save") { var ed = b.closest(".nt-ed"), ta = ed.querySelector("textarea"), dt = ed.querySelector("input[type=date]"); var dv = /^\d{4}-\d{2}-\d{2}$/.test(dt.value) ? dt.value : todayNY(); saveNote(sid, ed.getAttribute("data-note") || null, dv, ta.value); host.innerHTML = notesCard(sid); toast(ta.value.trim() ? "Note saved" + (acctUid ? " to your account" : "") : "Empty note removed"); }
         else if (a === "del") { if (root.confirm("Delete this note?")) { delNote(sid, nid); host.innerHTML = notesCard(sid); toast("Note deleted"); } }
         else if (a === "all") allNotes();
+        else if (a === "tvkeep") { var kt = root.JHTvOldNotes && root.JHTvOldNotes.keepText(sid, b.getAttribute("data-tvi")); if (kt) { saveNote(sid, null, kt.d || todayNY(), kt.text); host.innerHTML = notesCard(sid); toast("Copied into your notes" + (acctUid ? " in your account" : "")); } }
       });
     }
     function focusEd() { var t = host.querySelector("textarea"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
@@ -863,6 +882,7 @@
       "#jhwl .wl-notes .nt-ed{margin:4px 0 8px}#jhwl .wl-notes textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;background:var(--bg);color:var(--fg);border:1px solid var(--blue);border-radius:6px;padding:8px;font:13px/1.45 inherit;outline:0}",
       "#jhwl .wl-notes .nt-r{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mut)}#jhwl .wl-notes .nt-r input{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:4px;padding:2px 4px;font:inherit;color-scheme:dark}",
       "#jhwl .wl-notes .nt-e,#jhwl-dlg .nt-e{color:var(--mut,#787b86);font-size:12px;padding:4px 0 8px}",
+      "#jhwl .wl-notes .nt-tv{margin-top:10px;border-top:1px solid var(--line,#2a2e39);padding-top:8px}#jhwl .wl-notes .nt-tvs{color:var(--mut,#787b86);font-size:11px}#jhwl .wl-notes .nt-old{border-left:2px solid #2962ff}#jhwl .wl-notes .nt-old .nt-t{max-height:240px;overflow:auto}",
       "#jhwl-dlg .nt-all .nt-x{display:block;padding:8px 10px;border-radius:6px;cursor:pointer;margin-bottom:4px;background:rgba(255,255,255,.03)}#jhwl-dlg .nt-all .nt-x:hover{background:rgba(41,98,255,.15)}#jhwl-dlg .nt-all .nt-x b{display:block;margin-bottom:3px}",
       "#jhwl .wl-c em.tk{font-style:normal}#jhwl .wl-c em.tk.up{color:#22ab94}#jhwl .wl-c em.tk.dn{color:#f7525f}",
       "#jhwl .wl-exp{gap:6px!important;padding:6px 8px!important}#jhwl .wl-exp button.ci{width:22px;height:22px;max-width:none;padding:0;justify-content:center;border-radius:50%;font-size:11px;font-weight:600;position:relative}",
@@ -1856,6 +1876,7 @@
     try { if (!doc.getElementById("jh-no-wm")) { var st = doc.createElement("style"); st.id = "jh-no-wm"; st.textContent = "#wm{display:none!important}"; (doc.head || doc.documentElement).appendChild(st); } } catch (e) {}
     load();
     importLegacyNotes();
+    setTimeout(oldNotesBoot, 2500);
     var tries = 0;
     (function tryMount() {
       if (!mount()) { if (++tries < 120) setTimeout(tryMount, 250); return; }
