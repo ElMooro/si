@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Scorecard · Every Pick and Final Decision Against the S&amp;P 500 · JustHodl.AI</title>
+<meta name="description" content="Every pick and final decision JustHodl makes, logged the day it is made and never rewritten, then graded from the next close against the S&amp;P 500 over the same days, dividends included. Right and wrong calls shown side by side, live results kept apart from history tests.">
+<meta name="jh-primary-engine" content="justhodl-live-scorecard">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#127937;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-score tr[data-id]{cursor:pointer}.pm-score tr[data-id]:hover td{background:#111}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+.pm-list li,#cs-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+.pm-tbl tr[data-t],.pm-sec tr[data-sec]{cursor:pointer}.pm-tbl tr[data-t]:hover td,.pm-sec tr[data-sec]:hover td{background:#111}
+.pm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.pm-filters button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 10px}
+.pm-filters button.on{color:var(--acc);border-color:var(--acc)}
+.pm-det{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+.pm-chip.pos{border-color:#14532d}.pm-chip.neg{border-color:#7f1d1d}
+.pm-score th[data-ls-sort]{cursor:pointer}.pm-score th.cur{color:var(--acc)}
+.pm-v.bad{color:var(--down);border-color:#7f1d1d}
+.ls-side{font:700 9.5px var(--mono);letter-spacing:.8px;color:var(--up);border:1px solid #14532d;border-radius:3px;padding:1px 4px;margin-right:2px}
+.ls-side.s{color:var(--down);border-color:#7f1d1d}.ls-side.t{color:#38bdf8;border-color:#0c4a6e}.ls-side.b{color:#c4b5fd;border-color:#4c1d95}
+.ls-prog{height:8px;background:#161616;border-radius:4px;overflow:hidden;margin:6px 0}.ls-prog i{display:block;height:100%;background:var(--acc)}
+.ls-panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.ls-panel h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:2px 0 8px}
+.ls-trow,.ls-bw{display:grid;grid-template-columns:minmax(150px,300px) 1fr 170px;gap:10px;align-items:center;padding:3px 4px;border-radius:4px;cursor:pointer}
+.ls-bw{grid-template-columns:minmax(140px,240px) 1fr 84px}
+.ls-trow:hover,.ls-bw:hover,.ls-arow:hover{background:#111}.ls-trow.bench,.ls-bw.bench,.ls-arow.bench{background:#16130a;cursor:default}
+.ls-tn,.ls-an{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ls-tt{height:14px;background:#0f0f0f;border-radius:3px;overflow:hidden;display:block}.ls-tt i{display:block;height:100%}
+.ls-tv{font:12px var(--mono);text-align:right;white-space:nowrap}
+.ls-arow{display:grid;grid-template-columns:minmax(130px,260px) 1fr 1fr;gap:6px;align-items:center;padding:2px 4px;border-radius:4px;cursor:pointer}
+.ls-ahead{cursor:default;font:10.5px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}.ls-ahead:hover{background:none}.ls-ahead .l{text-align:right}
+.ls-ab{display:flex;align-items:center;height:14px;background:#0f0f0f;border-radius:3px;overflow:hidden;position:relative}
+.ls-ab i{display:block;height:100%}.ls-ab.r i{background:#15803d}.ls-ab.l{justify-content:flex-end}.ls-ab.l i{background:#b91c1c;order:2}
+.ls-ab em{position:absolute;font:normal 10.5px/14px var(--mono);color:#fff;text-shadow:0 0 3px #000}.ls-ab.r em{left:6px}.ls-ab.l em{right:6px}
+.ls-gap{height:10px}
+.ls-heat td.num{min-width:58px;color:#fff;border-left:1px solid #000;font-size:11.5px}
+.ls-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.ls-find select,.ls-find input{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:5px;padding:5px 8px;font:12px var(--mono);max-width:100%}
+.pm-chip.pos{border-color:#14532d}.pm-chip.neg{border-color:#7f1d1d}.pm-chip[data-ls-find]{cursor:pointer}
+@media (max-width:760px){.ls-trow{grid-template-columns:130px 1fr 112px;gap:6px}.ls-bw{grid-template-columns:120px 1fr 74px}.ls-arow{grid-template-columns:110px 1fr 1fr}.ls-tn,.ls-an{font-size:11.5px}.ls-tv{font-size:10.5px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Live scorecard</h1>
+    <p class="subtitle">Every pick and final decision, written down the day it is made and never changed, then graded against the S&amp;P 500 over the same days. These are live results from Dec 21, 2026 on. What a list showed on past data is in its own column and never mixed in.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/best-trades.html">Best trades</a><a href="/decisions.html">Final decisions</a><a href="/buy-check.html">Buy checklist</a><a href="/combined-score.html">Combined score</a><a href="/pick-models.html">Picking models</a><a href="/proven-tools.html">Proven tools</a><a href="/signal-scorecard.html">Older signals</a></nav>
+    <div id="ls-status" class="pm-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><div id="ls-tiles" style="margin-top:14px"></div></section>
+  <section id="s-board" data-jh-sec="2"><h2>Scoreboard <span class="sub">S&amp;P 500 first, then whatever leads; press a list for its calls</span></h2>
+    <div id="ls-fams" class="pm-filters"></div><div id="ls-board"></div><div id="ls-detail"></div></section>
+  <section id="s-race" data-jh-sec="3"><h2>Following each list against the S&amp;P 500 <span class="pm-seg"><button type="button" data-ls-view="value" class="on">Growth of 100</button><button type="button" data-ls-view="lead">Lead over the S&amp;P 500</button><button type="button" data-ls-view="yoy">Change on a year</button></span></h2>
+    <div id="ls-race" class="pm-chart"></div></section>
+  <section id="s-timing" data-jh-sec="4"><h2>How much of the S&amp;P 500 each timing signal holds today</h2><div id="ls-timing"></div></section>
+  <section id="s-agree" data-jh-sec="5"><h2>Where the lists agree <span class="sub">open calls only; press a name to see every call on it</span></h2><div id="ls-agree"></div></section>
+  <section id="s-decisions" data-jh-sec="6"><h2>Final decisions and how they are doing</h2><div id="ls-dec"></div>
+    <h2>Macro calls <span class="sub">checked against the official numbers</span></h2><div id="ls-macro"></div></section>
+  <section id="s-bw" data-jh-sec="7"><h2>What worked and what failed</h2><div id="ls-bw"></div></section>
+  <section id="s-heat" data-jh-sec="8"><h2>Lead week by week <span class="sub">per cent better or worse than the S&amp;P 500</span></h2><div id="ls-heat"></div></section>
+  <section id="s-calls" data-jh-sec="9"><h2>Every call <span class="sub" id="ls-ncalls"></span></h2>
+    <div class="ls-find"><input id="ls-q" type="search" placeholder="Ticker or name" aria-label="Find a ticker or name"><select id="ls-list" aria-label="List"></select><span class="pm-seg"><button type="button" data-ls-side="all" class="on">All</button><button type="button" data-ls-side="buy">Buy</button><button type="button" data-ls-side="sell">Sell</button></span><span class="pm-seg"><button type="button" data-ls-state="all" class="on">All</button><button type="button" data-ls-state="open">Open</button><button type="button" data-ls-state="closed">Closed</button><button type="button" data-ls-state="right">Right</button><button type="button" data-ls-state="wrong">Wrong</button></span></div>
+    <div id="ls-calls"></div></section>
+  <section id="s-log" data-jh-sec="10"><h2>The log</h2><div id="ls-changes"></div><div id="ls-log" style="margin-top:12px"></div></section>
+  <section id="s-older" data-jh-sec="11"><h2>Older signals already graded on real calls <span class="sub">average lead over the S&amp;P 500 per call</span></h2><div id="ls-older"></div></section>
+  <section id="s-method" data-jh-sec="12"><h2>How it works</h2><div id="ls-method"></div></section>
+</div>
+<script src="/jh-live-scorecard.js?v=20261221"></script>
+<script>
+  (function () { if (window.JHLiveScorecard) window.JHLiveScorecard.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

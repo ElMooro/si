@@ -918,6 +918,18 @@ try {
     await windowShot('19h-theme-heat');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- live scorecard (Khalid, 2026-12-21 22:02 UTC "Build all three"): every pick and final decision against the S&P 500, S&P 500 first ----
+  { const href = '/live-scorecard.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.documentElement.getAttribute('data-ls-ready')!=='1')return '';var b=document.querySelector('#ls-board tr:nth-child(2)');return JSON.stringify({bench:!!(b&&b.classList.contains('bench')),lists:document.querySelectorAll('#ls-board tr[data-id]').length,calls:document.querySelectorAll('#ls-calls tr').length,timing:document.querySelectorAll('#ls-timing .ls-trow').length,log:/Unbroken/.test((document.getElementById('ls-log')||{}).textContent||'')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Live scorecard opens in the app with the S&P 500 first, every list, the logged calls and an unbroken log', !!v && v.bench && v.lists >= 45 && v.calls >= 40 && v.timing >= 10 && v.log, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19i-live-scorecard');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
   // ---- Fed holdings and ICE BofA heat maps (Khalid, Dec 16): each Heatmaps entry opens its desk with the heat map drawn on top, totals / US Corporate first ----
   for (const [href, first, min, shot, label] of [['/securities-held-outright.html', 'WSHOSHO', 20, '19f-fed-holdings-heat', 'Fed holdings'], ['/ice-bofa-indices.html', 'BAMLC0A0CM', 30, '19g-ice-bofa-heat', 'ICE BofA']]) {
     const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
