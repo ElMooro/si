@@ -18,6 +18,7 @@ const { SiteUpdates } = require('./siteupdates');
 const { Watcher } = require('./watch');
 const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
+const colorTags = require('./colortags');
 const { TabQuotes } = require('./tabquotes');
 const { DayMovers } = require('./daymovers');
 const { SymbolBrief } = require('./brief');
@@ -318,6 +319,23 @@ async function writeChartAlerts(fn) {
   if (!t || !arr) return;
   const next = fn(arr);
   await t.view.webContents.executeJavaScript(`(function(){try{localStorage.setItem(${JSON.stringify(CHART_KEY)},${JSON.stringify(JSON.stringify(next))});return true}catch(e){return false}})()`, true);
+}
+// Colour tags (Khalid 2026-12-21): kept in the site's chart watchlist document, read and written through a loaded chart page.
+async function readColorTags() {
+  const t = chartPage();
+  if (!t) return null;
+  try { return await t.view.webContents.executeJavaScript(colorTags.jsGet(), true); } catch (e) { return null; }
+}
+async function writeColorTag(item, color) {
+  const t = chartPage();
+  if (!t) return null;
+  let r = null;
+  for (let i = 0; i < 20; i++) {   // the chart page loads jh-color-tags.js a moment after the watchlist
+    try { r = await t.view.webContents.executeJavaScript(colorTags.jsSet(item, color), true); } catch (e) { r = null; }
+    if (r !== 'wait') break;
+    await new Promise(res => setTimeout(res, 300));
+  }
+  return r === true ? readColorTags() : null;
 }
 // The symbols the open chart pages are showing (each page watches its own symbol's alerts).
 function chartSymbols() {
@@ -676,6 +694,19 @@ function wireIpc() {
   ipcMain.on('update:check', (e) => { if (fromAppShell(e)) updater.check(); });
   ipcMain.on('index:refresh', (e) => { if (fromAppShell(e)) catalog.refresh(); });
   ipcMain.on('chart:new', (e, symbol) => { if (fromAppShell(e)) { closePalette(); newChartTab(symbol); } });
+  ipcMain.handle('ctag:get', async (e) => (fromAppShell(e) ? readColorTags() : null));
+  ipcMain.handle('ctag:set', async (e, item, color) => {
+    if (!fromAppShell(e)) return null;
+    const it = colorTags.cleanItem(item), c = colorTags.cleanColor(color);
+    if (!it || c === null) return null;
+    return writeColorTag(it, c);
+  });
+  // Opens that colour's list in the chart's watchlist (the chart tab comes to the front)
+  ipcMain.on('ctag:open', (e, color) => {
+    if (!fromAppShell(e) || !colorTags.isColor(color)) return;
+    closePalette();
+    tabs.inChart(colorTags.jsOpen(color));
+  });
   ipcMain.on('chart:show', (e, symbol) => {
     if (!fromAppShell(e)) return;
     closePalette();

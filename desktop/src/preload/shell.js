@@ -37,6 +37,10 @@ contextBridge.exposeInMainWorld('jh', {
   appMenu: () => ipcRenderer.send('app:menu'),
   newChart: (symbol) => ipcRenderer.send('chart:new', symbol || ''),
   showChart: (symbol) => ipcRenderer.send('chart:show', symbol || ''),
+  // Colour tags (Khalid 2026-12-21): tag a release or ticker in the Economic calendar panel; open a colour's watchlist
+  colorTags: () => ipcRenderer.invoke('ctag:get'),
+  setColorTag: (item, color) => ipcRenderer.invoke('ctag:set', item && typeof item === 'object' ? { k: String(item.k || ''), country: String(item.country || ''), title: String(item.title || ''), sym: String(item.sym || ''), what: String(item.what || '') } : null, color == null ? '' : String(color)),
+  openColorList: (color) => ipcRenderer.send('ctag:open', String(color || '')),
   chartLayout: (n) => ipcRenderer.send('chart:layout', n),
   chartMenu: () => ipcRenderer.send('chart:menu'),
   refreshWatch: () => ipcRenderer.send('watch:refresh'),

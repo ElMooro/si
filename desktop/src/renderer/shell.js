@@ -893,21 +893,58 @@ function openQuick(q, lib) {
   S.qpanel = S.qpanel === q ? null : q;
   S.qpanelHtml = null;
   renderQuickPanel();
+  ctagWatch();
 }
 function closeQuick() {
   if (!S.qpanel) return;
   S.qpanel = null; S.qpanelHtml = null;
   renderQuickPanel();
+  ctagWatch(); ctagClose();
 }
 // Links under each of the four newer panels: the site's own pages and desks for that job, the S&P 500 and leaders first.
 function qLinks(id, title, icon, list) {
   const items = list.map(x => x[0] === 'desk' ? (deskByKey(x[1]) ? { type: 'desk', key: x[1], title: x[2] } : null) : { type: 'page', href: x[1], title: x[2] }).filter(Boolean);
   return sectionHtml(id, title, icon, items, { open: true });
 }
+// Colour tags (Khalid 2026-12-21: "In Economic calendar i should be able to color tag anyone i want also i should be able
+// to see all the tickers and data based on color tag ... a watchlist that have everything i tagged red").
+// The tags are the site's (jh-color-tags.js): the app reads them from the chart page; a colour's list opens in the chart's
+// watchlist with its live data. A tagged release also puts the series it charts into that colour's list.
+const CTAG = [['red', '#f23645'], ['blue', '#2962ff'], ['green', '#089981'], ['orange', '#ff9800'], ['purple', '#9c27b0'], ['cyan', '#00bcd4'], ['pink', '#e91e63']];
+const CTAG_HEX = Object.fromEntries(CTAG);
+const CTAG_PERIOD = /\((?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s*[\/\-]?\s*\d{2,4})?|q[1-4](?:\s*\d{2,4})?|h[12]|\d{4})\)/gi;
+function ctagEventKey(country, title) { return 'e:' + String(country || '').trim().toUpperCase() + '|' + String(title == null ? '' : title).replace(CTAG_PERIOD, ' ').toLowerCase().replace(/\s+/g, ' ').trim(); }
+let ctagItems = [], ctagTimer = 0;
+function ctagOf(it) {
+  const T = S.ctags; if (!T) return '';
+  return it.k === 'e' ? (T.events || {})[ctagEventKey(it.country, it.title)] || '' : (T.tickers || {})[it.sym] || '';
+}
+function ctagDot(it) {
+  const i = ctagItems.push(it) - 1, c = ctagOf(it);
+  return `<span class="ctg${c ? ' set' : ''}" data-ctag="${i}"${c ? ` style="background:${CTAG_HEX[c]}"` : ''} title="${c ? 'Tagged ' + c + '. Click to change or remove' : 'Colour tag'}"></span>`;
+}
+function ctagRefresh() {
+  if (!jh.colorTags) return;
+  jh.colorTags().then(t => { if (!t) return; if (JSON.stringify(t) === JSON.stringify(S.ctags)) return; S.ctags = t; if (S.qpanel === 'calendar') { S.qpanelHtml = null; renderQuickPanel(); } }).catch(() => {});
+}
+function ctagWatch() {
+  clearInterval(ctagTimer); ctagTimer = 0;
+  if (S.qpanel === 'calendar') { ctagRefresh(); ctagTimer = setInterval(ctagRefresh, 15000); }
+}
+function ctagListsHtml() {
+  const T = S.ctags, n = (T && T.counts) || {};
+  const chips = CTAG.map(([c, hex]) => { const k = n[c] || { total: 0, tickers: 0, events: 0 };
+    return `<button class="ctl${k.total ? '' : ' zero'}" data-ctlist="${c}" title="${k.total ? `Open the ${c} watchlist in the chart: ${k.tickers} tickers with live data, ${k.events} releases tagged ${c}` : `Nothing tagged ${c} yet. Click a dot beside a release or a company`}"><i style="background:${hex}"></i>${c[0].toUpperCase() + c.slice(1)}<b>${k.total}</b></button>`; }).join('');
+  const lists = T && Array.isArray(T.lists) ? T.lists.filter(l => (l.tickers || []).length || (l.events || []).length) : [];
+  const body = lists.map(l => `<div class="ctrow"><i style="background:${CTAG_HEX[l.color] || '#888'}"></i><span>${esc([].concat((l.tickers || []).slice(0, 6), (l.events || []).slice(0, 4).map(e => e.title)).join(', ') + ((l.tickers || []).length + (l.events || []).length > 10 ? ' and more' : ''))}</span></div>`).join('');
+  return sectionHtml('_qctag', 'Colour lists', 'star', [], { keepEmpty: true, open: true,
+    top: `<div class="wsub quiet">${T ? 'Click a dot beside any release or company to tag it. Each colour opens as a watchlist in the chart, with live data.' : 'Colour tags load from the chart; open the chart once if they do not show.'}</div><div class="ctchips">${chips}</div>${body}` });
+}
 // Economic calendar: every country's high-impact releases and central bank decisions for two weeks, soonest first,
 // then the week's earnings (S&P 500 first each day), then the calendar pages.
 function qCalendarHtml() {
   const w = S.watch || {};
+  ctagItems = [];
   const list = (w.calendarAll && w.calendarAll.length ? w.calendarAll : w.upcoming) || [];
   let day = '', rows = '';
   for (const e of list) {
@@ -918,7 +955,7 @@ function qCalendarHtml() {
     const soon = e.at != null && e.at - Date.now() < 3600000 && e.at > Date.now() - 1800000;
     const tip = [e.title, e.subtitle, e.at != null ? new Date(e.at).toLocaleString() : 'time not listed', e.chart ? `Click to chart ${e.chartWhat || e.chart}.` : 'Click for the economic calendar.'].filter(Boolean).join('\n');
     rows += `<button class="ev${soon ? ' soon' : ''}${cp ? ' two' : ''}" ${e.chart ? `data-chart="${esc(e.chart)}"` : 'data-href="/econ-calendar.html"'} title="${esc(tip)}">` +
-      `<span class="et">${esc(when)}</span><span class="en">${esc(e.title)}${cp ? `<em>${esc(cp)}</em>` : ''}</span><span class="ec">${esc(e.country || '')}</span>${e.chart ? '<span class="ech" aria-hidden="true">↗</span>' : ''}</button>`;
+      `${ctagDot({ k: 'e', country: e.country || '', title: e.title, sym: e.chart || '', what: e.chartWhat || '' })}<span class="et">${esc(when)}</span><span class="en">${esc(e.title)}${cp ? `<em>${esc(cp)}</em>` : ''}</span><span class="ec">${esc(e.country || '')}</span>${e.chart ? '<span class="ech" aria-hidden="true">↗</span>' : ''}</button>`;
   }
   const evEmpty = rows ? '' : '<div class="wsub quiet">The calendar is still loading.</div>';
   const cal = sectionHtml('_qcal', 'Releases and central banks', 'clock', [], { keepEmpty: true, open: true, count: list.length,
@@ -929,7 +966,7 @@ function qCalendarHtml() {
   for (const r of ER) {
     if (r.date !== eday) { eday = r.date; erows += `<div class="qday">${esc(dayOnly(r.date))}</div>`; }
     const tip = [r.t + (r.name ? ' · ' + r.name : ''), dayOnly(r.date) + (TM[r.time] ? ', ' + TM[r.time] : ''), r.eps != null ? 'Expected earnings per share ' + r.eps : '', r.capB != null ? '$' + r.capB + 'B market value' : '', r.sp500 ? 'In the S&P 500' : '', 'Click to open its chart.'].filter(Boolean).join('\n');
-    erows += `<button class="sb qer${r.sp500 ? ' sp' : ''}" data-chart="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span><span class="sv">${esc(TM[r.time] ? (r.time === 'BMO' ? 'open' : r.time === 'AMC' ? 'close' : 'day') : '')}</span></button>`;
+    erows += `<button class="sb qer${r.sp500 ? ' sp' : ''}" data-chart="${esc(r.t)}" title="${esc(tip)}">${ctagDot({ k: 't', sym: r.t })}<i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span><span class="sv">${esc(TM[r.time] ? (r.time === 'BMO' ? 'open' : r.time === 'AMC' ? 'close' : 'day') : '')}</span></button>`;
   }
   const earn = erows ? sectionHtml('_qearn', 'Earnings this week', 'candles', [], { keepEmpty: true, open: true, count: ER.length,
     top: '<div class="wsub quiet">S&amp;P 500 companies first each day, then the largest. Click one for its chart.</div>' + erows + '<div class="wfoot"><button data-href="/earnings.html" class="evl">Earnings calls, listen live</button></div>' }) : '';
@@ -938,7 +975,7 @@ function qCalendarHtml() {
     ['page', '/catalyst-calendar.html', 'Catalyst calendar'], ['page', '/earnings.html', 'Earnings calls and the earnings desk'],
     ['page', '/earnings-season.html', 'S&P 500 earnings season'], ['page', '/corp-calendar.html', 'Dividends, splits and IPOs'],
     ['page', '/opex-calendar.html', 'Options expiry calendar'], ['desk', 'calendar', 'Calendar desk on the chart']]);
-  return cal + earn + links;
+  return ctagListsHtml() + cal + earn + links;
 }
 // News: the stock on the chart first when it has headlines, then the market's newest headlines, then the news pages.
 function qNewsHtml() {
@@ -1338,6 +1375,41 @@ document.addEventListener('mouseout', (e) => {
 function applyPrefs() {
   document.body.classList.toggle('side-collapsed', !!S.prefs.sidebarCollapsed);
 }
+
+// ---------- colour tag picker ----------
+function ctagClose() { const p = document.getElementById('ctag-pick'); if (p) p.remove(); }
+function ctagPick(dot, it) {
+  ctagClose();
+  const cur = ctagOf(it), p = document.createElement('div');
+  p.id = 'ctag-pick';
+  p.innerHTML = `<div class="cth">${esc('Colour tag: ' + (it.k === 'e' ? [it.country, it.title].filter(Boolean).join(' ') : it.sym))}${it.k === 'e' && it.sym ? `<em>${esc((it.what || it.sym) + ' joins that colour\'s watchlist')}</em>` : ''}</div><div class="ctr">` +
+    CTAG.map(([c, hex]) => `<button data-ctc="${c}" class="${cur === c ? 'on' : ''}" style="background:${hex}" title="${c[0].toUpperCase() + c.slice(1)}"></button>`).join('') +
+    (cur ? '<button data-ctc="" class="x">Remove tag</button>' : '') + '</div>';
+  document.body.appendChild(p);
+  const r = dot.getBoundingClientRect(), pw = p.offsetWidth, ph = p.offsetHeight;
+  p.style.left = Math.max(6, Math.min(r.left - 6, window.innerWidth - pw - 6)) + 'px';
+  p.style.top = (r.bottom + ph + 6 > window.innerHeight ? Math.max(6, r.top - ph - 6) : r.bottom + 6) + 'px';
+  p.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-ctc]'); if (!b) return;
+    ev.stopPropagation(); ctagClose();
+    const c = b.dataset.ctc;
+    // show the new colour at once; the chart page's answer replaces it
+    S.ctags = S.ctags || { events: {}, tickers: {}, counts: {}, lists: [] };
+    if (it.k === 'e') { const k = ctagEventKey(it.country, it.title); if (c) S.ctags.events[k] = c; else delete S.ctags.events[k]; }
+    if (it.sym && (it.k === 't' || c || (S.ctags.tickers || {})[it.sym] === cur)) { if (c) S.ctags.tickers[it.sym] = c; else delete S.ctags.tickers[it.sym]; }
+    S.qpanelHtml = null; renderQuickPanel();
+    jh.setColorTag(it, c).then(t => { if (t) { S.ctags = t; S.qpanelHtml = null; renderQuickPanel(); } else ctagRefresh(); }).catch(ctagRefresh);
+  });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target; if (!t.closest) return;
+  if (!t.closest('#ctag-pick')) { if (document.getElementById('ctag-pick') && !t.closest('[data-ctag]')) ctagClose(); }
+  const dot = t.closest('#qpanel [data-ctag]');
+  if (dot) { e.preventDefault(); e.stopImmediatePropagation(); const it = ctagItems[+dot.dataset.ctag]; if (it) ctagPick(dot, it); return; }
+  const cl = t.closest('#qpanel [data-ctlist]');
+  if (cl) { e.preventDefault(); e.stopImmediatePropagation(); jh.openColorList(cl.dataset.ctlist); }
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ctagClose(); }, true);
 
 // ---------- events ----------
 // Opening a page or map from the panel closes the panel, so the page gets the room back.

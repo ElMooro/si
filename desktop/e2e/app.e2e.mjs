@@ -173,6 +173,37 @@ try {
     await sleep(600);
     await windowShot(shot);
   }
+  // Khalid 2026-12-21 19:08 UTC: colour tags in the Economic calendar, one watchlist per colour ("everything i tagged red").
+  {
+    await shell.locator('#quick-items [data-quick="calendar"]').click();
+    const ct0 = await until(() => shell.evaluate(() => { const p = document.getElementById('qpanel'); if (!p || !p.querySelector('.qp-h.q-calendar')) return null;
+      const dots = p.querySelectorAll('.ev .ctg').length, edots = p.querySelectorAll('.qer .ctg').length, chips = p.querySelectorAll('[data-ctlist]').length;
+      return dots >= 3 && chips === 7 ? { dots, edots, chips, ev: p.querySelectorAll('.ev').length } : null; }), 30000, 400);
+    check('01k-color-tags: every release and earnings row in the Economic calendar has a colour tag dot, and the panel has the seven colour lists', !!ct0 && ct0.dots === ct0.ev, ct0);
+    // tag the first release red from the panel; the chart page (the site's store) must hold it
+    const pick = await shell.evaluate(() => { const r = document.querySelector('#qpanel .ev'); const d = r && r.querySelector('.ctg'); if (!d) return null; d.click(); const t = r.querySelector('.en'); return { title: t ? t.childNodes[0].textContent : '', country: (r.querySelector('.ec') || {}).textContent || '', chart: r.dataset.chart || '' }; });
+    const popped = await until(() => shell.evaluate(() => document.querySelectorAll('#ctag-pick [data-ctc]').length >= 7), 5000, 200);
+    await windowShot('01k-color-tag-picker');
+    if (popped) await shell.locator('#ctag-pick [data-ctc="red"]').click();
+    const inChart = pick ? await until(() => chartJs(`(function(){var T=window.JHColorTags;if(!T)return null;var c=T.colorOfEvent(${JSON.stringify(pick && pick.country)},${JSON.stringify(pick && pick.title)});var L=T.list("red");return c==="red"?{c:c,events:L.events.length,tickers:L.tickers.slice(0,20),chartFlag:${JSON.stringify(pick && pick.chart)}?T.colorOfTicker(${JSON.stringify(pick && pick.chart)}):"n/a"}:null})()`).catch(() => null), 20000, 500) : null;
+    check('01k-color-tags: a release tagged red in the panel is saved in the chart\'s store, with its chart series in the red list', !!inChart && (inChart.chartFlag === 'red' || inChart.chartFlag === 'n/a'), { pick, inChart });
+    const shown = await until(() => shell.evaluate(() => { const d = document.querySelector('#qpanel .ev .ctg'); const red = document.querySelector('#qpanel [data-ctlist="red"] b'); return d && d.classList.contains('set') && red && +red.textContent >= 1 ? { dot: d.style.background, red: red.textContent } : null; }), 20000, 500);
+    check('01k-color-tags: the panel shows the red dot and counts it in the red list', !!shown, shown);
+    await windowShot('01k-color-tagged-red');
+    // the red list opens as the chart's own watchlist list, with its live data
+    await shell.locator('#qpanel [data-ctlist="red"]').click();
+    const wlOpen = await until(() => chartJs(`(function(){var w=window.JHTvWatchlist;var d=w&&w._data&&w._data();if(!d||d.active!=="flag:red")return null;var rows=document.querySelectorAll("#jhwl .wl-row").length;return {active:d.active,rows:rows,name:w.activeName()}})()`).catch(() => null), 20000, 500);
+    check('01k-color-tags: the Red chip opens the chart watchlist on the red list', !!wlOpen && /Red/i.test(wlOpen.name || ''), wlOpen);
+    await sleep(2500);
+    await windowShot('01k-color-red-watchlist');
+    // put things back as they were: remove the test tag through the panel
+    if (!(await shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-calendar')))) await shell.locator('#quick-items [data-quick="calendar"]').click().catch(() => {});
+    await until(() => shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-calendar')), 5000, 200);
+    await shell.evaluate(() => { const d = document.querySelector('#qpanel .ev .ctg'); if (d) d.click(); });
+    if (await until(() => shell.evaluate(() => !!document.querySelector('#ctag-pick [data-ctc=""]')), 5000, 200)) await shell.locator('#ctag-pick [data-ctc=""]').click();
+    const cleared = pick ? await until(() => chartJs(`(function(){var T=window.JHColorTags;return T&&!T.colorOfEvent(${JSON.stringify(pick && pick.country)},${JSON.stringify(pick && pick.title)})?"cleared":null})()`).catch(() => null), 20000, 500) : null;
+    check('01k-color-tags: removing the tag clears it from the chart\'s store', cleared === 'cleared', cleared);
+  }
   await shell.locator('#qpanel [data-qclose]').click();
   const qgone = await until(() => shell.evaluate(() => !document.getElementById('qpanel') && !document.body.classList.contains('q-open')), 5000, 200);
   check('the panel closes with its X', !!qgone);
