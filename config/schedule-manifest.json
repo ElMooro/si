@@ -16352,7 +16352,7 @@
    ]
   },
   {
-   "expr": "cron(10 13 * * ? *)",
+   "expr": "cron(20 13 * * ? *)",
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-live-scorecard-daily",

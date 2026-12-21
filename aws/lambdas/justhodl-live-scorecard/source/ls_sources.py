@@ -47,12 +47,14 @@ RBP = "data/regime-board/picks.json"
 PB = "data/portfolio-builder.json"
 RV = "data/regime-verdict.json"
 BT = "data/best-trades.json"
-DOCS = [DEC, SCR, BUY, CS, PM, PMS, OF, TH, SS, AI, RBP, PB, RV, BT]
+TV = "data/tool-verdicts.json"
+DOCS = [DEC, SCR, BUY, CS, PM, PMS, OF, TH, SS, AI, RBP, PB, RV, BT, TV]
 
 # id, name, family, kind, page, document. kind: buy / sell = a list; timing = share of the S&P 500 held; book = a fund mix;
 # wide = a wide net (hundreds of names: judged as one basket, names logged but not listed one by one)
 SOURCES = [
-    ("best_trades", "Best trades today", "Final decisions", "buy", "/best-trades.html", BT),
+    ("best_trades", "Best trades: the short list", "Best trades", "buy", "/best-trades.html", BT),
+    ("best_rule", "Best trades: what its tested rule holds", "Best trades", "book", "/best-trades.html", BT),
     ("dec_buy", "Final decisions: favor", "Final decisions", "buy", "/decisions.html", DEC),
     ("dec_sell", "Final decisions: reduce", "Final decisions", "sell", "/decisions.html", DEC),
     ("sec_buy", "Final decision: 3 favored sectors", "Final decisions", "buy", "/decisions.html", DEC),
@@ -397,27 +399,32 @@ def read_books(d):
 
 
 def read_best(d):
-    """The best trades page's list. The field names are the page's own; the first list of rows with a symbol is taken."""
-    lst = None
-    for key in ("trades", "picks", "rows", "best"):
-        if _dicts(d.get(key)):
-            lst = _dicts(d[key])
-            break
-    if lst is None:
-        for key in ("trades", "picks", "rows", "best"):
-            if isinstance(d.get(key), list):
-                return {"best_trades": {"calls": [], "hist": None, "text": "no trades today"}}
-        raise ValueError("no trade list")
-    out = []
-    for i, r in enumerate(lst):
-        code = r.get("s") or r.get("sym") or r.get("symbol") or r.get("t") or r.get("ticker")
-        side = str(r.get("side") or r.get("action") or "buy").lower()
-        if not code or side in ("wait", "watch", "hold", "none"):
-            continue
-        side = "sell" if side in ("sell", "short", "avoid", "reduce") else "buy"
-        out.append(row(code, side, r.get("rank") or i + 1, r.get("score"), r.get("name") or r.get("n"), r.get("px") or r.get("price") or r.get("entry"),
-                       r.get("d") or r.get("date") or d.get("as_of"), r.get("stop"), r.get("target"), r.get("days") or r.get("hold_days")))
-    return {"best_trades": {"calls": [r for r in out if r["s"] == "buy"], "hist": None}}
+    """The best trades page: its short list whatever the market says, and what its tested rule holds this month (the names picked at
+    the last month end, or bills while the market regime reads risk off)."""
+    if not isinstance(d.get("picks"), list):
+        raise ValueError("no picks")
+    out = {"best_trades": {"calls": [row(r.get("t"), "buy", r.get("rank"), r.get("reward_risk"), r.get("name"), r.get("px"), r.get("px_date"), r.get("stop"), days=30)
+                                     for r in _dicts(d["picks"])], "hist": None}}
+    held = d.get("held") or {}
+    if held.get("position") == "cash":
+        out["best_rule"] = {"weights": {}, "text": "in Treasury bills: the market regime reads risk off", "hist": None}
+    elif held.get("position") == "long":
+        ks = [instrument(n[0]) for n in held.get("names") or [] if n]
+        ks = [k for k in dict.fromkeys(ks) if k]
+        if ks:
+            out["best_rule"] = {"weights": {k: round(1.0 / len(ks), 4) for k in ks}, "text": "holding " + ", ".join(ks[:12]), "hist": None}
+    return out
+
+
+# a source here -> its tool on the proven tools page, whose own test gives the history verdict
+TOOL_OF = {"dec_spy": "decide", "sec_buy": "dd_sectors", "sec_sell": "dd_sectors", "rv_risk": "rv_risk", "gate": "bm_gate", "lean_mkt": "bc_market",
+           "strict_now": "bc_asset", "strict_fit": "bc_asset", "lean_buy": "bc_asset", "cs_buy": "score", "cs_sell": "score", "score_spx": "score",
+           "vrp": "vrp", "liq": "netliq", "blead": "betalead", "cusum": "cusum", "credit": "credit", "vts": "vts", "hmm": "hmm", "opp": "finder",
+           "theme_hot": "theme", "ap_stk": "ap_stk", "ap_ast": "ap_ast", "rb_assets": "rb_assets", "rb_sectors": "rb_sec", "rb_etfs": "rb_etfs",
+           "rb_stocks": "rb_stk", "sell_now": "sell", "sell_watch": "sell", "pm_vmq": "vmq"}
+TOOL_OF.update({"pm_" + m: "pm_" + m for m in STOCK_MODELS + ["com_val", "com_mom", "country", "sector", "gem"] if m != "vmq"})
+TOOL_OF.update({s[0]: "builder" for s in SOURCES if s[0].startswith("pb_")})
+WORD = {"cuts risk": "risk", "no edge": "none", "weak edge": "weak", "no tested reading": "untested"}
 
 
 READERS = [(DEC, read_decisions), (RV, read_regime), (BUY, read_buy), (SCR, read_screener), (CS, read_combined), (PMS, read_pick_stocks),
@@ -468,4 +475,11 @@ def collect(docs, written, now=None):
     for i, v in (extra.get("_verdicts") or {}).items():
         if i in out:
             out[i]["hist"] = v
+    tools = {t.get("id"): t for t in _dicts((docs.get(TV) or {}).get("tools"))}
+    for i, r in out.items():
+        t = tools.get(TOOL_OF.get(i))
+        if t and t.get("verdict"):
+            r["hist"], r["hist_note"] = t["verdict"], t.get("record")
+        elif r.get("hist"):
+            r["hist"] = WORD.get(r["hist"], r["hist"])
     return out, extra.get("_conclusion")

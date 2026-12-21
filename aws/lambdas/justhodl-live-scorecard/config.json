@@ -10,9 +10,9 @@
  },
  "eventbridge_scheduler": {
   "schedule_name": "justhodl-live-scorecard-daily",
-  "cron": "cron(10 13 * * ? *)",
+  "cron": "cron(20 13 * * ? *)",
   "timezone": "UTC",
   "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
-  "description": "Live scorecard, daily 13:10 UTC: after theme heat (12:50) and every overnight engine, before the US market opens"
+  "description": "Live scorecard, daily 13:20 UTC: after theme heat (12:50), best trades (13:05) and every overnight engine, before the US market opens"
  }
 }

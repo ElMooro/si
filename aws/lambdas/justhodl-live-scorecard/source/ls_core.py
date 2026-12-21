@@ -211,8 +211,9 @@ def grade_episodes(state, cal, px):
                 if q is None or q <= a:
                     continue
             w[str(d)] = [cal[q], round(tr[q] / tr[a] - 1, 6), round(b[q] / b[a] - 1, 6)]
-        if e.get("st") and e.get("tg") and e.get("px") and not e.get("hit") and e["s"] == "buy":
-            up, dn = e["tg"] / e["px"] - 1, e["st"] / e["px"] - 1
+        if (e.get("st") or e.get("tg")) and e.get("px") and not e.get("hit") and e["s"] == "buy":
+            up = e["tg"] / e["px"] - 1 if e.get("tg") else 0
+            dn = e["st"] / e["px"] - 1 if e.get("st") else 0
             for j in range(a + 1, z + 1):
                 if p[j] is None:
                     continue

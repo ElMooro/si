@@ -270,7 +270,13 @@ def every_reader_takes_only_what_its_engine_calls():
     assert ks("opp") == ["FXY", "EWL"] and r["opp"]["calls"][1]["o"] == "^SSMI" and r["opp"]["calls"][1]["tg"] == 120
     assert ks("theme_hot") == ["T00", "T01", "T02", "T03", "T04"] and len(ks("sell_watch")) == 5 and r["sell_now"]["status"] == "empty"
     assert ks("ap_ast") == ["BIL"] and ks("rb_assets") == ["SPY"] and r["pb_erc"]["weights"] == {"SPY": .5, "BTC-USD": .1}
-    assert r["best_trades"]["status"] == "missing" and con["stance"] == "Defensive"
+    assert r["best_trades"]["status"] == "missing" and con["stance"] == "Defensive" and r["rv_risk"]["hist"] == "risk"
+    docs[S.BT] = {"picks": [{"t": "BRK.B", "rank": 1, "px": 100, "stop": 85, "px_date": "2026-12-18"}], "held": {"position": "cash"}}
+    docs[S.TV] = {"tools": [{"id": "score", "verdict": "edge", "record": "13.4% a year"}]}
+    r3, _ = S.collect(docs, {k: NOW for k in docs}, NOW)
+    assert r3["best_trades"]["calls"][0]["st"] == 85 and r3["best_rule"]["weights"] == {} and r3["best_rule"]["status"] == "empty" and r3["cs_sell"]["hist"] == "edge"
+    docs[S.BT]["held"] = {"position": "long", "names": [["AAA", "vmq", None], ["BBB", "theme", 2], ["AAA", "theme", 2]]}
+    assert S.collect(docs, {k: NOW for k in docs}, NOW)[0]["best_rule"]["weights"] == {"AAA": .5, "BBB": .5}
     r2, _ = S.collect(docs, dict({k: NOW for k in docs}, **{S.TH: NOW - timedelta(hours=80)}), NOW)
     assert r2["theme_hot"]["status"] == "stale" and "calls" not in r2["theme_hot"]
 

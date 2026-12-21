@@ -85,6 +85,7 @@ def documents(state, readings, conclusion, cal, px, start, log, summary, gen, op
         r = K.score_source(sid, meta, state, cal, fl)
         rd = readings.get(sid) or {}
         r["hist"] = rd.get("hist") or (state.get("hist") or {}).get(sid)
+        r["hist_note"] = rd.get("hist_note")
         r["status"] = rd.get("status")
         r["text"] = rd.get("text")
         if meta["kind"] == "timing":
