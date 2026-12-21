@@ -22,7 +22,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=600)
-    assert run.returncode == 0 and '11 tests passed of 11' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '12 tests passed of 12' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_it_starts_nothing_and_asks_only_known_hosts():
@@ -37,7 +37,7 @@ def test_it_starts_nothing_and_asks_only_known_hosts():
         assert word not in src.lower(), word
     writes = set(re.findall(r'"(data/pick-models[^"]*)"', src))
     assert writes == {'data/pick-models.json', 'data/pick-models/record.json', 'data/pick-models/stocks.json',
-                      'data/pick-models/s/%s.json', 'data/pick-models/_state.json'}, writes
+                      'data/pick-models/s/%s.json', 'data/pick-models/monthly-top.json', 'data/pick-models/_state.json'}, writes
     # the banks it reads stay private and are only read
     assert 'put_json(client, AP_BANK' not in src and 'put_object(Bucket=BUCKET, Key=AP_BANK' not in src
 

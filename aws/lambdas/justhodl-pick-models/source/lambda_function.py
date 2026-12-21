@@ -23,7 +23,8 @@ Reads only what the system already keeps, plus two FMP S&P 500 list calls and FR
 
 Writes data/pick-models.json (scorecard and today's rankings, S&P 500 first), data/pick-models/record.json (growth of $1 and
 year-by-year results of every model since 1996), data/pick-models/stocks.json (every current member's model ranks),
-data/pick-models/s/<T>.json (a member's blend ranks month by month since 1996 and today's, for the chart pane) and
+data/pick-models/monthly-top.json (the value + momentum + quality blend's first ten at every month end since 1996, former
+members included, with what they returned next; read by justhodl-best-trades), data/pick-models/s/<T>.json (a member's blend ranks month by month since 1996 and today's, for the chart pane) and
 data/pick-models/_state.json. Descriptive only: starts nothing, logs no signal.
 """
 from __future__ import annotations
@@ -41,12 +42,13 @@ import hf_build as B
 import hf_stock as H
 
 ENGINE = "justhodl-pick-models"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/pick-models.json"
 RECORD = "data/pick-models/record.json"
 STOCKS = "data/pick-models/stocks.json"
 SYM = "data/pick-models/s/%s.json"
+MONTHLY = "data/pick-models/monthly-top.json"
 STATE = "data/pick-models/_state.json"
 AP_BANK = "asset-picker-bank/%s/%s.json.gz"
 RISK_BANK = "risk-engine-bank/v1/%s.json.gz"
@@ -224,7 +226,10 @@ def run(event=None, context=None, log=print):
         raise RuntimeError("too little to publish: %d stocks, %d models" % (len(full["rows"]), len(doc["models"])))
     if event.get("dry"):
         return {"dry": True, "as_of": doc["as_of"], "counts": doc["counts"], "top": [r["t"] for r in doc["stocks"][:10]]}
-    sizes = {"doc": put_json(client, DOC, doc), "record": put_json(client, RECORD, record, max_age=3600),
+    monthly = {"engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": inp["today"], "month_end": inp["last_me"], "model": "vmq",
+               "columns": ["month_end", "names [ticker, score, next month, next 3 months]", "average member next month", "members scored"],
+               "rows": full.pop("monthly_top")}
+    sizes = {"monthly": put_json(client, MONTHLY, monthly, max_age=3600), "doc": put_json(client, DOC, doc), "record": put_json(client, RECORD, record, max_age=3600),
              "stocks": put_json(client, STOCKS, full, max_age=1800)}
     now = {r["t"]: {"vmq": r["vmq"], "def": r["def"], "rank": r["rank"], "of": len(full["rows"]), "traps": r["traps"]} for r in full["rows"]}
 

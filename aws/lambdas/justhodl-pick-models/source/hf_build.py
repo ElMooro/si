@@ -178,6 +178,22 @@ def stock_history(panel, days, keep):
     return out
 
 
+def monthly_top(panel, days, model="c_vmq", n=10):
+    """each month end's first n names of a blend, former members included, with what they returned over the next month and the
+    next three, and the average of every member scored that month: [[month_end, [[t, score, f1, f3], ...], average f1, names]].
+    A name with no price a month later is left out only when its own return is unknown for a finished month."""
+    out = []
+    for i, d in enumerate(days):
+        m = panel[d]
+        sc = {t: row["sig"].get(model) for t, row in m.items()}
+        live = [t for t, v in sc.items() if v is not None and (m[t].get("f1") is not None or i == len(days) - 1)]
+        live.sort(key=lambda t: (-sc[t], t))
+        f = [m[t]["f1"] for t in live if m[t].get("f1") is not None]
+        out.append([d, [[t, r4(sc[t]), r4(m[t].get("f1")), r4(m[t].get("f3"))] for t in live[:n]],
+                    round(sum(f) / len(f), 5) if f else None, len(live)])
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ other assets
 def gem_record(res, us):
     months = []
@@ -411,5 +427,6 @@ def build(inp, generated, log=print):
         ],
     }
     record = {"engine": "justhodl-pick-models", "generated_at": generated, "curves": curves}
-    full = {"engine": "justhodl-pick-models", "generated_at": generated, "as_of": inp["today"], "rows": rows}
+    full = {"engine": "justhodl-pick-models", "generated_at": generated, "as_of": inp["today"], "rows": rows,
+            "monthly_top": monthly_top(panel, days)}
     return doc, record, full, hist

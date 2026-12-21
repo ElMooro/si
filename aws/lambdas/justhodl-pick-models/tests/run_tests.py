@@ -227,6 +227,20 @@ def build_publishes_every_model_with_its_record():
     json.dumps(record, allow_nan=False)
 
 
+@test
+def monthly_top_keeps_the_leavers_and_what_came_next():
+    mk = lambda v, f1, f3: {"sig": {"c_vmq": v}, "f1": f1, "f3": f3}
+    days = ["2020-01-31", "2020-02-29"]
+    panel = {days[0]: {"A": mk(0.9, 0.1, 0.2), "GONE": mk(0.8, -0.5, None), "NOPX": mk(0.95, None, None), "B": mk(0.1, 0.02, 0.03)},
+             days[1]: {"A": mk(0.2, None, None), "B": mk(0.7, None, None), "C": mk(None, None, None)}}
+    r = B.monthly_top(panel, days, n=2)
+    assert [x[0] for x in r[0][1]] == ["A", "GONE"] and r[0][1][1][2] == -0.5 and r[0][3] == 3
+    assert abs(r[0][2] - (0.1 - 0.5 + 0.02) / 3) < 1e-4
+    assert [x[0] for x in r[1][1]] == ["B", "A"] and r[1][2] is None     # the latest month end has no result yet
+    doc, record, full, hist = B.build(synth_inputs(), "2026-12-19T00:00:00+00:00", log=lambda *_: None)
+    assert full["monthly_top"][-1][0] == "2026-11-30" and len(full["monthly_top"][100][1]) == 10
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

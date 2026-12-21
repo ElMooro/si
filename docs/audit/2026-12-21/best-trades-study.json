@@ -1,0 +1,1382 @@
+{
+ "study": "Best trades: may the combined list of the proven pickers beat simply holding the S&P 500?",
+ "date": "2026-12-21",
+ "asked": "Khalid, 2026-12-21 22:02 UTC: \"Build all three\"",
+ "inputs": "aws/ops/reports/11400-pick-stocks.json.gz, 11400-pick-assets.json.gz and the public documents of 2026-12-20/21",
+ "rules_chosen_on": "1996-01..2010-12",
+ "judged_on": "2011-01..2026-11",
+ "yardstick": "first five names of a method held a month, 0.10% a side, against its own group held equally",
+ "methods": [
+  {
+   "id": "vmq",
+   "may_pick": true,
+   "record": {
+    "early": {
+     "picks": {
+      "months": 179,
+      "from": "1996-02",
+      "to": "2010-12",
+      "cagr": 0.1437,
+      "vol": 0.2217,
+      "sharpe": 0.58,
+      "mdd": -0.5826,
+      "growth": 7.414
+     },
+     "group": {
+      "months": 179,
+      "from": "1996-02",
+      "to": "2010-12",
+      "cagr": 0.1245,
+      "vol": 0.1804,
+      "sharpe": 0.571,
+      "mdd": -0.5158,
+      "growth": 5.759
+     },
+     "t_group": 0.69
+    },
+    "late": {
+     "picks": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.1281,
+      "vol": 0.2025,
+      "sharpe": 0.622,
+      "mdd": -0.3394,
+      "growth": 6.807
+     },
+     "group": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.1234,
+      "vol": 0.1548,
+      "sharpe": 0.73,
+      "mdd": -0.2734,
+      "growth": 6.374
+     },
+     "t_group": 0.36
+    }
+   }
+  },
+  {
+   "id": "etf",
+   "may_pick": true,
+   "record": {
+    "early": {
+     "picks": {
+      "months": 117,
+      "from": "2001-02",
+      "to": "2010-12",
+      "cagr": 0.0971,
+      "vol": 0.1916,
+      "sharpe": 0.465,
+      "mdd": -0.3956,
+      "growth": 2.468
+     },
+     "group": {
+      "months": 116,
+      "from": "2001-02",
+      "to": "2010-12",
+      "cagr": 0.0566,
+      "vol": 0.146,
+      "sharpe": 0.303,
+      "mdd": -0.4231,
+      "growth": 1.703
+     },
+     "t_group": 0.54
+    },
+    "late": {
+     "picks": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.1198,
+      "vol": 0.1664,
+      "sharpe": 0.672,
+      "mdd": -0.1956,
+      "growth": 6.058
+     },
+     "group": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.0945,
+      "vol": 0.1095,
+      "sharpe": 0.738,
+      "mdd": -0.2005,
+      "growth": 4.209
+     },
+     "t_group": 0.59
+    }
+   }
+  },
+  {
+   "id": "asset",
+   "may_pick": true,
+   "record": {
+    "early": {
+     "picks": {
+      "months": 113,
+      "from": "2001-02",
+      "to": "2010-12",
+      "cagr": 0.1422,
+      "vol": 0.1572,
+      "sharpe": 0.795,
+      "mdd": -0.1894,
+      "growth": 3.498
+     },
+     "group": {
+      "months": 113,
+      "from": "2001-02",
+      "to": "2010-12",
+      "cagr": 0.0929,
+      "vol": 0.1138,
+      "sharpe": 0.655,
+      "mdd": -0.3438,
+      "growth": 2.308
+     },
+     "t_group": 0.82
+    },
+    "late": {
+     "picks": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.1349,
+      "vol": 0.2287,
+      "sharpe": 0.595,
+      "mdd": -0.4095,
+      "growth": 7.498
+     },
+     "group": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.0876,
+      "vol": 0.1139,
+      "sharpe": 0.658,
+      "mdd": -0.2269,
+      "growth": 3.808
+     },
+     "t_group": 0.97
+    }
+   }
+  },
+  {
+   "id": "theme",
+   "may_pick": true,
+   "record": {
+    "early": {
+     "picks": {
+      "months": 179,
+      "from": "1996-02",
+      "to": "2010-12",
+      "cagr": 0.2837,
+      "vol": 0.3108,
+      "sharpe": 0.86,
+      "mdd": -0.5502,
+      "growth": 41.5
+     },
+     "group": {
+      "months": 179,
+      "from": "1996-02",
+      "to": "2010-12",
+      "cagr": 0.1642,
+      "vol": 0.2092,
+      "sharpe": 0.687,
+      "mdd": -0.4981,
+      "growth": 9.662
+     },
+     "t_group": 2.18
+    },
+    "late": {
+     "picks": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.1543,
+      "vol": 0.2539,
+      "sharpe": 0.63,
+      "mdd": -0.3274,
+      "growth": 9.819
+     },
+     "group": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.0918,
+      "vol": 0.1911,
+      "sharpe": 0.474,
+      "mdd": -0.3378,
+      "growth": 4.049
+     },
+     "t_group": 1.87
+    }
+   }
+  },
+  {
+   "id": "score",
+   "may_pick": true,
+   "record": {
+    "early": {
+     "picks": {
+      "months": 179,
+      "from": "1996-02",
+      "to": "2010-12",
+      "cagr": 0.1081,
+      "vol": 0.155,
+      "sharpe": 0.54,
+      "mdd": -0.3292,
+      "growth": 4.623
+     },
+     "group": {
+      "months": 179,
+      "from": "1996-02",
+      "to": "2010-12",
+      "cagr": 0.1016,
+      "vol": 0.1654,
+      "sharpe": 0.476,
+      "mdd": -0.3895,
+      "growth": 4.236
+     },
+     "t_group": 0.11
+    },
+    "late": {
+     "picks": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.1541,
+      "vol": 0.1852,
+      "sharpe": 0.78,
+      "mdd": -0.2273,
+      "growth": 9.786
+     },
+     "group": {
+      "months": 191,
+      "from": "2011-01",
+      "to": "2026-11",
+      "cagr": 0.142,
+      "vol": 0.1265,
+      "sharpe": 0.99,
+      "mdd": -0.1911,
+      "growth": 8.274
+     },
+     "t_group": 0.49
+    }
+   }
+  }
+ ],
+ "not_picking": [
+  [
+   "Opportunity finder: past look-alikes",
+   "/opportunity-finder.html",
+   0.118,
+   0.158,
+   "Holding its list only when this method said so lagged simply holding the list, by a clear margin."
+  ],
+  [
+   "Opportunity finder: trend",
+   "/opportunity-finder.html",
+   0.136,
+   0.158,
+   "Holding its list only in an uptrend lagged simply holding the list."
+  ],
+  [
+   "Opportunity finder: cheap options",
+   "/opportunity-finder.html",
+   0.053,
+   0.158,
+   "Holding its list only when options were cheap lagged by a clear margin."
+  ],
+  [
+   "Opportunity finder: most methods agreeing",
+   "/opportunity-finder.html",
+   0.107,
+   0.158,
+   "The five names with the most methods behind them lagged the list."
+  ],
+  [
+   "Opportunity finder: machine learning",
+   "/opportunity-finder.html",
+   0.055,
+   0.083,
+   "Its lead came from stocks and coins that are large today. Without them its first five lagged."
+  ],
+  [
+   "Buy checklist: half off its high",
+   "/buy-check.html",
+   0.101,
+   0.122,
+   "Tested on every past S&P 500 member, stocks 50% or more below their high lagged the others."
+  ]
+ ],
+ "rule": {
+  "select": "top2",
+  "weight": "eq",
+  "gate": "cash"
+ },
+ "grid": [
+  {
+   "select": "top2",
+   "weight": "eq",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.2168,
+    "vol": 0.1569,
+    "sharpe": 1.138,
+    "mdd": -0.1443,
+    "growth": 18.671
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1258,
+    "vol": 0.1684,
+    "sharpe": 0.693,
+    "mdd": -0.2866,
+    "growth": 6.594
+   },
+   "turnover": 4.3
+  },
+  {
+   "select": "top2",
+   "weight": "eq",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.2211,
+    "vol": 0.1657,
+    "sharpe": 1.109,
+    "mdd": -0.1595,
+    "growth": 19.682
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.132,
+    "vol": 0.1722,
+    "sharpe": 0.714,
+    "mdd": -0.2892,
+    "growth": 7.2
+   },
+   "turnover": 4.95
+  },
+  {
+   "select": "rr10",
+   "weight": "eq",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1766,
+    "vol": 0.1337,
+    "sharpe": 1.056,
+    "mdd": -0.1531,
+    "growth": 11.316
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0934,
+    "vol": 0.1101,
+    "sharpe": 0.721,
+    "mdd": -0.1533,
+    "growth": 4.142
+   },
+   "turnover": 4.3
+  },
+  {
+   "select": "top2",
+   "weight": "iv",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1818,
+    "vol": 0.1417,
+    "sharpe": 1.037,
+    "mdd": -0.1171,
+    "growth": 12.086
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1087,
+    "vol": 0.1242,
+    "sharpe": 0.765,
+    "mdd": -0.1864,
+    "growth": 5.169
+   },
+   "turnover": 5.38
+  },
+  {
+   "select": "top2",
+   "weight": "iv",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1723,
+    "vol": 0.136,
+    "sharpe": 1.015,
+    "mdd": -0.1171,
+    "growth": 10.714
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1084,
+    "vol": 0.1218,
+    "sharpe": 0.775,
+    "mdd": -0.1864,
+    "growth": 5.143
+   },
+   "turnover": 4.7
+  },
+  {
+   "select": "rr10",
+   "weight": "eq",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1738,
+    "vol": 0.1408,
+    "sharpe": 0.993,
+    "mdd": -0.1531,
+    "growth": 10.913
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0942,
+    "vol": 0.1135,
+    "sharpe": 0.709,
+    "mdd": -0.1487,
+    "growth": 4.188
+   },
+   "turnover": 4.9
+  },
+  {
+   "select": "top2",
+   "weight": "eq",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.2218,
+    "vol": 0.1903,
+    "sharpe": 0.992,
+    "mdd": -0.3036,
+    "growth": 19.859
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1367,
+    "vol": 0.1838,
+    "sharpe": 0.703,
+    "mdd": -0.2946,
+    "growth": 7.685
+   },
+   "turnover": 5.6
+  },
+  {
+   "select": "top2",
+   "weight": "iv",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1892,
+    "vol": 0.159,
+    "sharpe": 0.981,
+    "mdd": -0.1716,
+    "growth": 13.267
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1083,
+    "vol": 0.1311,
+    "sharpe": 0.729,
+    "mdd": -0.1864,
+    "growth": 5.141
+   },
+   "turnover": 6.1
+  },
+  {
+   "select": "rr10",
+   "weight": "iv",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1378,
+    "vol": 0.1148,
+    "sharpe": 0.916,
+    "mdd": -0.1526,
+    "growth": 6.86
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0831,
+    "vol": 0.0928,
+    "sharpe": 0.734,
+    "mdd": -0.1093,
+    "growth": 3.562
+   },
+   "turnover": 4.43
+  },
+  {
+   "select": "calm10",
+   "weight": "eq",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.135,
+    "vol": 0.1122,
+    "sharpe": 0.914,
+    "mdd": -0.1626,
+    "growth": 6.616
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0833,
+    "vol": 0.0947,
+    "sharpe": 0.725,
+    "mdd": -0.1311,
+    "growth": 3.574
+   },
+   "turnover": 4.23
+  },
+  {
+   "select": "rr10",
+   "weight": "iv",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1403,
+    "vol": 0.1191,
+    "sharpe": 0.906,
+    "mdd": -0.1526,
+    "growth": 7.092
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0819,
+    "vol": 0.0951,
+    "sharpe": 0.707,
+    "mdd": -0.1379,
+    "growth": 3.501
+   },
+   "turnover": 5.04
+  },
+  {
+   "select": "calm10",
+   "weight": "eq",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1349,
+    "vol": 0.1178,
+    "sharpe": 0.876,
+    "mdd": -0.1626,
+    "growth": 6.607
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0831,
+    "vol": 0.0974,
+    "sharpe": 0.706,
+    "mdd": -0.1302,
+    "growth": 3.561
+   },
+   "turnover": 4.82
+  },
+  {
+   "select": "rr10",
+   "weight": "eq",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1687,
+    "vol": 0.1597,
+    "sharpe": 0.867,
+    "mdd": -0.2595,
+    "growth": 10.236
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0941,
+    "vol": 0.1232,
+    "sharpe": 0.662,
+    "mdd": -0.2145,
+    "growth": 4.183
+   },
+   "turnover": 5.51
+  },
+  {
+   "select": "rr10",
+   "weight": "iv",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1416,
+    "vol": 0.1314,
+    "sharpe": 0.843,
+    "mdd": -0.1666,
+    "growth": 7.214
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0802,
+    "vol": 0.1015,
+    "sharpe": 0.654,
+    "mdd": -0.2141,
+    "growth": 3.415
+   },
+   "turnover": 5.68
+  },
+  {
+   "select": "top1",
+   "weight": "eq",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1804,
+    "vol": 0.1843,
+    "sharpe": 0.827,
+    "mdd": -0.2309,
+    "growth": 11.876
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1569,
+    "vol": 0.2128,
+    "sharpe": 0.718,
+    "mdd": -0.4292,
+    "growth": 10.178
+   },
+   "turnover": 4.56
+  },
+  {
+   "select": "calm10",
+   "weight": "iv",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1172,
+    "vol": 0.1061,
+    "sharpe": 0.809,
+    "mdd": -0.1598,
+    "growth": 5.222
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0786,
+    "vol": 0.0865,
+    "sharpe": 0.734,
+    "mdd": -0.1123,
+    "growth": 3.334
+   },
+   "turnover": 4.33
+  },
+  {
+   "select": "calm10",
+   "weight": "iv",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.12,
+    "vol": 0.1099,
+    "sharpe": 0.808,
+    "mdd": -0.1598,
+    "growth": 5.419
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0778,
+    "vol": 0.0883,
+    "sharpe": 0.712,
+    "mdd": -0.1323,
+    "growth": 3.294
+   },
+   "turnover": 4.92
+  },
+  {
+   "select": "calm10",
+   "weight": "eq",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1334,
+    "vol": 0.1332,
+    "sharpe": 0.779,
+    "mdd": -0.2066,
+    "growth": 6.474
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0822,
+    "vol": 0.1051,
+    "sharpe": 0.654,
+    "mdd": -0.1874,
+    "growth": 3.518
+   },
+   "turnover": 5.42
+  },
+  {
+   "select": "top1",
+   "weight": "eq",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1763,
+    "vol": 0.1963,
+    "sharpe": 0.77,
+    "mdd": -0.2453,
+    "growth": 11.265
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.157,
+    "vol": 0.2165,
+    "sharpe": 0.71,
+    "mdd": -0.4536,
+    "growth": 10.188
+   },
+   "turnover": 5.39
+  },
+  {
+   "select": "top1",
+   "weight": "iv",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1608,
+    "vol": 0.1757,
+    "sharpe": 0.763,
+    "mdd": -0.2176,
+    "growth": 9.25
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1255,
+    "vol": 0.1539,
+    "sharpe": 0.742,
+    "mdd": -0.2668,
+    "growth": 6.561
+   },
+   "turnover": 5.95
+  },
+  {
+   "select": "top1",
+   "weight": "iv",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1552,
+    "vol": 0.1674,
+    "sharpe": 0.763,
+    "mdd": -0.1872,
+    "growth": 8.608
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1274,
+    "vol": 0.1521,
+    "sharpe": 0.761,
+    "mdd": -0.2668,
+    "growth": 6.744
+   },
+   "turnover": 5.07
+  },
+  {
+   "select": "calm10",
+   "weight": "iv",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1217,
+    "vol": 0.1209,
+    "sharpe": 0.759,
+    "mdd": -0.2084,
+    "growth": 5.548
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0766,
+    "vol": 0.0937,
+    "sharpe": 0.665,
+    "mdd": -0.1926,
+    "growth": 3.235
+   },
+   "turnover": 5.54
+  },
+  {
+   "select": "rr5",
+   "weight": "eq",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.118,
+    "vol": 0.119,
+    "sharpe": 0.737,
+    "mdd": -0.1572,
+    "growth": 5.279
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0962,
+    "vol": 0.1083,
+    "sharpe": 0.755,
+    "mdd": -0.1112,
+    "growth": 4.312
+   },
+   "turnover": 4.9
+  },
+  {
+   "select": "calm5",
+   "weight": "eq",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1138,
+    "vol": 0.1177,
+    "sharpe": 0.713,
+    "mdd": -0.1524,
+    "growth": 4.988
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0686,
+    "vol": 0.0935,
+    "sharpe": 0.587,
+    "mdd": -0.1519,
+    "growth": 2.877
+   },
+   "turnover": 5.65
+  },
+  {
+   "select": "rr5",
+   "weight": "eq",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1182,
+    "vol": 0.1245,
+    "sharpe": 0.712,
+    "mdd": -0.1572,
+    "growth": 5.29
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.096,
+    "vol": 0.1102,
+    "sharpe": 0.743,
+    "mdd": -0.1287,
+    "growth": 4.3
+   },
+   "turnover": 5.65
+  },
+  {
+   "select": "top1",
+   "weight": "iv",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.163,
+    "vol": 0.199,
+    "sharpe": 0.704,
+    "mdd": -0.2794,
+    "growth": 9.507
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1228,
+    "vol": 0.1593,
+    "sharpe": 0.707,
+    "mdd": -0.2668,
+    "growth": 6.316
+   },
+   "turnover": 6.88
+  },
+  {
+   "select": "calm5",
+   "weight": "eq",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.12,
+    "vol": 0.1313,
+    "sharpe": 0.695,
+    "mdd": -0.2208,
+    "growth": 5.419
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0673,
+    "vol": 0.0987,
+    "sharpe": 0.549,
+    "mdd": -0.2152,
+    "growth": 2.819
+   },
+   "turnover": 6.35
+  },
+  {
+   "select": "calm5",
+   "weight": "eq",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1063,
+    "vol": 0.113,
+    "sharpe": 0.677,
+    "mdd": -0.1524,
+    "growth": 4.515
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0697,
+    "vol": 0.0917,
+    "sharpe": 0.607,
+    "mdd": -0.111,
+    "growth": 2.92
+   },
+   "turnover": 4.95
+  },
+  {
+   "select": "top1",
+   "weight": "eq",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1668,
+    "vol": 0.2285,
+    "sharpe": 0.656,
+    "mdd": -0.3536,
+    "growth": 9.991
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.1552,
+    "vol": 0.2273,
+    "sharpe": 0.68,
+    "mdd": -0.4793,
+    "growth": 9.938
+   },
+   "turnover": 6.23
+  },
+  {
+   "select": "rr5",
+   "weight": "eq",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1168,
+    "vol": 0.1397,
+    "sharpe": 0.641,
+    "mdd": -0.1986,
+    "growth": 5.199
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0953,
+    "vol": 0.1156,
+    "sharpe": 0.708,
+    "mdd": -0.1469,
+    "growth": 4.26
+   },
+   "turnover": 6.39
+  },
+  {
+   "select": "calm5",
+   "weight": "iv",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.0985,
+    "vol": 0.1104,
+    "sharpe": 0.626,
+    "mdd": -0.1509,
+    "growth": 4.059
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0654,
+    "vol": 0.0862,
+    "sharpe": 0.593,
+    "mdd": -0.1614,
+    "growth": 2.74
+   },
+   "turnover": 5.64
+  },
+  {
+   "select": "calm5",
+   "weight": "iv",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.1033,
+    "vol": 0.1208,
+    "sharpe": 0.619,
+    "mdd": -0.2262,
+    "growth": 4.334
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0641,
+    "vol": 0.0898,
+    "sharpe": 0.56,
+    "mdd": -0.2203,
+    "growth": 2.69
+   },
+   "turnover": 6.35
+  },
+  {
+   "select": "rr5",
+   "weight": "iv",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.0968,
+    "vol": 0.1095,
+    "sharpe": 0.616,
+    "mdd": -0.1541,
+    "growth": 3.97
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0776,
+    "vol": 0.0917,
+    "sharpe": 0.687,
+    "mdd": -0.1026,
+    "growth": 3.288
+   },
+   "turnover": 4.96
+  },
+  {
+   "select": "rr5",
+   "weight": "iv",
+   "gate": "half",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.0986,
+    "vol": 0.113,
+    "sharpe": 0.615,
+    "mdd": -0.1541,
+    "growth": 4.067
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0779,
+    "vol": 0.0929,
+    "sharpe": 0.682,
+    "mdd": -0.1159,
+    "growth": 3.3
+   },
+   "turnover": 5.68
+  },
+  {
+   "select": "calm5",
+   "weight": "iv",
+   "gate": "cash",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.0927,
+    "vol": 0.1069,
+    "sharpe": 0.593,
+    "mdd": -0.1509,
+    "growth": 3.753
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0663,
+    "vol": 0.085,
+    "sharpe": 0.611,
+    "mdd": -0.1104,
+    "growth": 2.78
+   },
+   "turnover": 4.95
+  },
+  {
+   "select": "rr5",
+   "weight": "iv",
+   "gate": "none",
+   "early": {
+    "months": 179,
+    "from": "1996-02",
+    "to": "2010-12",
+    "cagr": 0.0995,
+    "vol": 0.1231,
+    "sharpe": 0.582,
+    "mdd": -0.1854,
+    "growth": 4.114
+   },
+   "late": {
+    "months": 191,
+    "from": "2011-01",
+    "to": "2026-11",
+    "cagr": 0.0779,
+    "vol": 0.0965,
+    "sharpe": 0.659,
+    "mdd": -0.1724,
+    "growth": 3.298
+   },
+   "turnover": 6.43
+  }
+ ],
+ "early": {
+  "rule": {
+   "months": 179,
+   "from": "1996-02",
+   "to": "2010-12",
+   "cagr": 0.2168,
+   "vol": 0.1569,
+   "sharpe": 1.138,
+   "mdd": -0.1443,
+   "growth": 18.671
+  },
+  "no_gate": {
+   "months": 179,
+   "from": "1996-02",
+   "to": "2010-12",
+   "cagr": 0.2218,
+   "vol": 0.1903,
+   "sharpe": 0.992,
+   "mdd": -0.3036,
+   "growth": 19.859
+  },
+  "spx": {
+   "months": 179,
+   "from": "1996-02",
+   "to": "2010-12",
+   "cagr": 0.0646,
+   "vol": 0.1631,
+   "sharpe": 0.276,
+   "mdd": -0.5078,
+   "growth": 2.545
+  },
+  "versus": {
+   "months": 179,
+   "ahead_pct": 55.9,
+   "gap_m": 0.01113,
+   "t": 3.15,
+   "alpha": 0.1579,
+   "alpha_t": 4.4,
+   "beta": 0.46
+  }
+ },
+ "late": {
+  "rule": {
+   "months": 191,
+   "from": "2011-01",
+   "to": "2026-11",
+   "cagr": 0.1258,
+   "vol": 0.1684,
+   "sharpe": 0.693,
+   "mdd": -0.2866,
+   "growth": 6.594
+  },
+  "no_gate": {
+   "months": 191,
+   "from": "2011-01",
+   "to": "2026-11",
+   "cagr": 0.1367,
+   "vol": 0.1838,
+   "sharpe": 0.703,
+   "mdd": -0.2946,
+   "growth": 7.685
+  },
+  "spx": {
+   "months": 191,
+   "from": "2011-01",
+   "to": "2026-11",
+   "cagr": 0.1366,
+   "vol": 0.1402,
+   "sharpe": 0.875,
+   "mdd": -0.2393,
+   "growth": 7.679
+  },
+  "versus": {
+   "months": 191,
+   "ahead_pct": 48.7,
+   "gap_m": -0.00046,
+   "t": -0.14,
+   "alpha": 0.0439,
+   "alpha_t": 1.15,
+   "beta": 0.6
+  }
+ },
+ "beats_spx": {
+  "growth": false,
+  "per_risk": false,
+  "proven": false
+ },
+ "grid_beat_spx_per_risk_late": 0,
+ "order": {
+  "first_half": {
+   "months": 190,
+   "from": "2011-02",
+   "to": "2026-11",
+   "cagr": 0.0989,
+   "vol": 0.1377,
+   "sharpe": 0.638,
+   "mdd": -0.3418,
+   "growth": 4.448
+  },
+  "second_half": {
+   "months": 190,
+   "from": "2011-02",
+   "to": "2026-11",
+   "cagr": 0.1928,
+   "vol": 0.2697,
+   "sharpe": 0.73,
+   "mdd": -0.4563,
+   "growth": 16.301
+  }
+ },
+ "bands": {
+  "n": 1873,
+  "below_bad_pct": 9.1,
+  "above_good_pct": 8.2,
+  "want_pct": 10.0
+ },
+ "caveats": [
+  "The combined score and the market regime verdict were themselves set on 1996-2010, so the early record looks better than it could have been.",
+  "The regime board's history starts in 2001 and uses the funds that are large today.",
+  "Themes were named with hindsight, and before a theme's fund existed its stocks stand in for it.",
+  "Early years miss about half of the S&P 500 companies that later left the index.",
+  "Every buy and sell is charged 0.10%. Taxes are not counted."
+ ],
+ "tried_before_the_grid": "about 36 looser combinations were looked at first (inverse-volatility sleeves, five names a list, turn order, no themes); none beat the S&P 500's return for its risk from 2011 on either"
+}
