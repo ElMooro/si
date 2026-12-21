@@ -45,7 +45,7 @@ with report(NAME) as r:
     live = False
     for _ in range(80):
         try:
-            if "dd-engines" in p8040.get("/decisions.html") and 'VERSION = "1.1.0"' in p8040.get("/jh-decision-desk.js") and "s-heat" in p8040.get("/decisions.html") \
+            if "dd-engines" in p8040.get("/decisions.html") and 'labels never sit on top of each other' in p8040.get("/jh-decision-desk.js") and "s-heat" in p8040.get("/decisions.html") \
                     and '"t-decide"' in p8040.get("/jh-tool-cats.js") and '"justhodl-decision-desk"' in p8040.get("/data/decision-desk.json?x=%d" % time.time()):
                 live = True
                 break
