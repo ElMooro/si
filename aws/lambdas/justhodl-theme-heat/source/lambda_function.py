@@ -37,7 +37,7 @@ import th_build as B
 from th_catalog import BENCH, THEMES
 
 ENGINE = "justhodl-theme-heat"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/theme-heat.json"
 HIST = "data/theme-heat/history.json"
@@ -133,19 +133,21 @@ def fetch_bars(sym):
         return sym, None, str(e)[:80]
 
 
-def fetch_wiki(art, start_month, end_month, start_day, end_day):
+def fetch_wiki(art, start_month, end_month, start_day, end_day, months=True, days=True):
     out = {"m": None, "d": None}
     a = urllib.parse.quote(art, safe="")
-    try:
-        js = get_json(WIKI % (a, "monthly", start_month, end_month), timeout=30, tries=4)
-        out["m"] = {i["timestamp"][:4] + "-" + i["timestamp"][4:6]: i["views"] for i in js.get("items") or []}
-    except Exception:  # noqa: BLE001
-        pass
-    try:
-        js = get_json(WIKI % (a, "daily", start_day, end_day), timeout=30, tries=4)
-        out["d"] = [[i["timestamp"][:4] + "-" + i["timestamp"][4:6] + "-" + i["timestamp"][6:8], i["views"]] for i in js.get("items") or []]
-    except Exception:  # noqa: BLE001
-        pass
+    if months:
+        try:
+            js = get_json(WIKI % (a, "monthly", start_month, end_month), timeout=30, tries=4)
+            out["m"] = {i["timestamp"][:4] + "-" + i["timestamp"][4:6]: i["views"] for i in js.get("items") or []}
+        except Exception:  # noqa: BLE001
+            pass
+    if days:
+        try:
+            js = get_json(WIKI % (a, "daily", start_day, end_day), timeout=30, tries=4)
+            out["d"] = [[i["timestamp"][:4] + "-" + i["timestamp"][4:6] + "-" + i["timestamp"][6:8], i["views"]] for i in js.get("items") or []]
+        except Exception:  # noqa: BLE001
+            pass
     return art, out
 
 
@@ -163,7 +165,7 @@ def tick_norm(t):
 
 def series_flows(series, end_back=0):
     """sums of daily net creations over the last 5 / 20 / 60 sessions, ending end_back sessions ago, and assets then"""
-    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 4]
+    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 4 and r[1] is not None and B.plausible(r)]
     if end_back:
         rows = rows[:-end_back] if len(rows) > end_back else []
     if not rows:
@@ -261,16 +263,30 @@ def run(event=None):
     except Exception:  # noqa: BLE001
         wbank = {}
     arts = sorted({a for th in THEMES for a in th["wiki"]})
-    end_m = (datetime.strptime(cur_month + "-01", "%Y-%m-%d")).strftime("%Y%m%d") + "00"
     today = datetime.strptime(last_day, "%Y-%m-%d")
+    end_m = (datetime.strptime(cur_month + "-01", "%Y-%m-%d")).strftime("%Y%m%d") + "00"
+    prev_month = B.add_months(cur_month, -1)
+    yday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%d")
     wiki = {}
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        for art, w in pool.map(lambda a: fetch_wiki(a, "2015070100", end_m, (today - timedelta(days=460)).strftime("%Y%m%d"),
-                                                     (today - timedelta(days=1)).strftime("%Y%m%d")), arts):
-            old = wbank.get(art) or {}
-            wiki[art] = {"m": w["m"] or old.get("m"), "d": w["d"] or old.get("d")}
-            if not w["m"] or not w["d"]:
-                notes["wiki:" + art] = "kept" if old else "not read"
+    for art in arts:
+        old = wbank.get(art) or {}
+        m, dd = old.get("m"), old.get("d") or []
+        need_m = not m or max(m) < prev_month
+        last_d = dd[-1][0] if dd else None
+        need_d = not last_d or last_d < yday
+        if need_m or need_d:
+            start_d = (datetime.strptime(last_d, "%Y-%m-%d") - timedelta(days=3)).strftime("%Y%m%d") if last_d else (today - timedelta(days=460)).strftime("%Y%m%d")
+            _, w = fetch_wiki(art, "2015070100", end_m, start_d, yday.replace("-", ""), months=need_m, days=need_d)
+            if need_m and w["m"]:
+                m = w["m"]
+            if need_d and w["d"]:
+                merged = {x[0]: x[1] for x in dd}
+                merged.update({x[0]: x[1] for x in w["d"]})
+                dd = [[k, merged[k]] for k in sorted(merged)][-460:]
+            if (need_m and not w["m"]) or (need_d and not w["d"]):
+                notes["wiki:" + art] = "kept" if (m or dd) else "not read"
+            time.sleep(0.2)
+        wiki[art] = {"m": m, "d": dd}
     # ---- monthly panel (history)
     lines, vols, wsurge = {}, {}, {}
     for th in THEMES:
@@ -354,8 +370,8 @@ def run(event=None):
     for w in (0.0, 0.25, 0.5):
         b3 = B.backtest(panel, fwd, variant, att_w, wtrain + wjudge, extra=wsurge_by_month(wsurge), extra_w=w)
         wtab.append({"weight": w, "set": B.period_stats(b3, "2016-07", B.WIKI_TRAIN_END), "judged": B.period_stats(b3, "2021-01", "9999")})
-    t0 = (wtab[0]["set"].get("t") or 0)
-    better = [r for r in wtab[1:] if (r["set"].get("t") or -9) >= t0 + B.READS_MIN_GAIN]
+    t_base = (wtab[0]["set"].get("t") or 0)
+    better = [r for r in wtab[1:] if (r["set"].get("t") or -9) >= t_base + B.READS_MIN_GAIN]
     wbest = max(better, key=lambda r: r["set"].get("t")) if better else wtab[0]
     rec["readership"] = {"table": wtab, "picked_weight": wbest["weight"], "verdict": B.verdict(wbest["judged"]) if wbest["weight"] > 0 else "not added (no help on 2016-2020)"}
     wiki_w = wbest["weight"]

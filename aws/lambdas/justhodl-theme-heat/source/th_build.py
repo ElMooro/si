@@ -344,9 +344,24 @@ def median_of(xs):
     return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
 
 
+MAX_DAY_SHARE = 0.20   # a day's creations above a fifth of the fund's assets from a non-issuer source is a data jump
+
+
+def plausible(row):
+    """a daily flow row [date, flow, shares, nav, source]: drop a non-issuer day whose flow is over a fifth of the fund"""
+    try:
+        aum = row[2] * row[3]
+    except (TypeError, IndexError):
+        return True
+    src = row[4] if len(row) > 4 else None
+    if src == "issuer" or not aum:
+        return True
+    return abs(row[1]) <= MAX_DAY_SHARE * aum
+
+
 def window_flows(series, n, min_days, end_back=0):
     """sum of the last n daily net creations (or as many as exist, at least min_days) and the days used"""
-    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 2 and r[1] is not None]
+    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 2 and r[1] is not None and plausible(r)]
     if end_back:
         rows = rows[:-end_back] if len(rows) > end_back else []
     part = rows[-n:]

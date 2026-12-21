@@ -159,7 +159,7 @@ def whole_run_on_made_up_bars():
             store[Key] = Body
     L.s3 = lambda: FakeS3()
     L.fetch_bars = lambda sym: (sym, bars.get(sym), "test") if sym in bars else (sym, None, "none")
-    L.fetch_wiki = lambda art, a, b, c, d: (art, {"m": {B.add_months("2015-07", i): 1000 + 10 * i for i in range(130)},
+    L.fetch_wiki = lambda art, a, b, c, d, **kw: (art, {"m": {B.add_months("2015-07", i): 1000 + 10 * i for i in range(130)},
                                                   "d": [[x, 30] for x in ds[-400:]]})
     res = L.run({})
     assert res["ok"], res
