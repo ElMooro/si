@@ -111,3 +111,31 @@ json.dump([R.asset_rules(x["d"], c) for c in x["ctx"]], sys.stdout, default=str)
   assert.equal(v.of, 7);
   assert.ok(v.failed.includes('flows'));
 });
+
+// Khalid's brain-note principles (data/brain-check.json "wisdom", summarized ideas only) shown beside the asset rules: the two worked-out
+// checks read the bars, items the checklist already reads point to their rule, the rest are listed; none of it touches the verdict.
+test('brain-note principles: two worked-out checks, covered items point to rules, the rest listed', () => {
+  const PYW = `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import bc_rules2 as RL2
+W = {}
+for w in RL2.WISDOM:
+    W.setdefault(w["placement"], []).append({"key": w["key"], "theme": w["theme"], "idea": w["idea"], "engines": w.get("engines") or [], "investor": w.get("investor") or ""})
+json.dump({"wisdom": W}, sys.stdout)
+`;
+  const r = spawnSync('python3', ['-c', PYW, path.join(root, 'aws/lambdas/justhodl-brain-check/source')], { maxBuffer: 1 << 26 });
+  assert.equal(r.status, 0, String(r.stderr));
+  const ctxJ = { console, setTimeout }; ctxJ.window = ctxJ;
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-chart-dock-tech.js'), 'utf8'), ctxJ);
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-buy-check.js'), 'utf8'), ctxJ);
+  const all = cases(), c = all.find((x) => x.id === 'XOM@0');
+  const rules = ctxJ.JHBuyCheck.assetRules(c.d, { spx: c.spx }, ctxJ.JHDockTech);
+  const h = ctxJ.JHBuyCheck._brain(JSON.parse(String(r.stdout)), c.d, rules, 'XOM');
+  assert.match(h, /Worked out for XOM/);
+  assert.match(h, /reward [0-9.]+ times the risk|no 3-month level/);
+  assert.match(h, /Already read by a rule above/);
+  assert.match(h, /Principles to keep in mind \(\d+\)/);
+  assert.equal(ctxJ.JHBuyCheck.verdict(rules).of, 7);
+  assert.match(ctxJ.JHBuyCheck._brain({}, c.d, rules, 'XOM'), /once the brain notes engine publishes/);
+});

@@ -159,7 +159,7 @@
       failed: failed.map(function (x) { return x.id; }), unknown_ids: unknown.map(function (x) { return x.id; }), preferred: rules.filter(function (x) { return !x.required && x.ok; }).map(function (x) { return x.id; }) };
   }
 
-  var API = { assetRules: assetRules, resilience: resilience, verdict: verdict, bigTrend: bigTrend, breakout: breakout, squeezeRecent: squeezeRecent, REQUIRED: REQUIRED, PREFERRED: PREFERRED, LABELS: LABELS, NUM: NUM };
+  var API = { assetRules: assetRules, resilience: resilience, _brain: function (b, d, rules, sym) { BRAIN = b; curSym = sym; return brainHtml(d, rules); }, verdict: verdict, bigTrend: bigTrend, breakout: breakout, squeezeRecent: squeezeRecent, REQUIRED: REQUIRED, PREFERRED: PREFERRED, LABELS: LABELS, NUM: NUM };
   root.JHBuyCheck = API;
   if (!doc) return;
   // ================================================================ the page
@@ -502,6 +502,55 @@
     return rows.map(function (r) { return "<button type=button data-bc-chart='" + esc(r.id) + "' class='" + (r.id === chartRule ? "on" : "") + "'>" + esc(numLabel(r.n)) + ". " + esc(r.label.split(" (")[0]) + "</button>"; }).join("");
   }
 
+  // ---------------------------------------------------------------- his brain-note principles (data/brain-check.json "wisdom", summarized
+  // ideas only, never the notes themselves). Items the checklist already reads point to that rule; two more are worked out here from
+  // the same bars; the rest are listed by theme as principles to keep in mind. None of them changes the verdict.
+  var BRAIN = null, BRAIN_P = null;
+  function brainDoc() { if (!BRAIN_P) BRAIN_P = getJSON("/data/brain-check.json").then(function (b) { BRAIN = b; return b; }).catch(function () { return null; }); return BRAIN_P; }
+  function brainChecks(d, rules) {
+    var T = root.JHDockTech, out = [], c = d[d.length - 1].close;
+    try {
+      var sr = T.srLevels(d), up = [], dn = [];
+      sr.resistance.concat(sr.at).concat(sr.support).forEach(function (l) { if (l.v > c * 1.005) up.push(l.v); else if (l.v < c * 0.995) dn.push(l.v); });
+      if (up.length && dn.length) {
+        var res = Math.min.apply(null, up), sup = Math.max.apply(null, dn), rw = res / c - 1, rk = 1 - sup / c;
+        out.push({ key: "g8_053", ok: rw >= rk, why: "next 3-month resistance " + pxS(res) + " (" + pcS(rw) + ") vs support " + pxS(sup) + " (" + pcS(-rk) + "): reward " + (rw / rk).toFixed(1) + " times the risk" });
+      } else out.push({ key: "g8_053", ok: null, why: "no 3-month level on " + (up.length ? "the downside" : "the upside") });
+    } catch (e) { out.push({ key: "g8_053", ok: null, why: "levels not read" }); }
+    var own = rules.filter(function (r) { return r.id === "own"; })[0], fr = own && own.data && own.data.frames;
+    if (fr && fr["1M"] && fr["1W"] && fr["1D"]) {
+      var all = fr["1M"] === "Ascending" && fr["1W"] === "Ascending" && fr["1D"] === "Ascending";
+      out.push({ key: "g7_104", ok: all, why: "monthly " + lowerOr(fr["1M"]) + ", weekly " + lowerOr(fr["1W"]) + ", daily " + lowerOr(fr["1D"]) });
+    }
+    return out;
+  }
+  function brainHtml(d, rules) {
+    var W = BRAIN && BRAIN.wisdom;
+    if (!W) return "<div class=pm-empty>Your principles appear here once the brain notes engine publishes them.</div>";
+    var mine = [];
+    ["checklist", "behavior"].forEach(function (k) { (W[k] || []).forEach(function (w) { if ((w.engines || []).indexOf("buy-check") >= 0) mine.push({ w: w, kind: k }); }); });
+    if (!mine.length) return "<div class=pm-empty>No buying principles are marked for the checklist yet.</div>";
+    var BRAIN_COVERED = { g7_016: "ath", g7_031: "base", g7_073: "sector", g7_030: "sector", g7_064: "sector", g7_052: "own", g7_025: "base", g7_029: "base", g7_096: "ath" };
+    var byKey = {}; mine.forEach(function (m) { byKey[m.w.key] = m.w; });
+    var checks = brainChecks(d, rules).filter(function (x) { return byKey[x.key]; });
+    var rid = {}; rules.forEach(function (r) { rid[r.id] = r; });
+    var h = "";
+    if (checks.length) h += "<h4>Worked out for " + esc(curSym || "") + "</h4><div class=bc-grid>" + checks.map(function (x) {
+      var w = byKey[x.key];
+      return "<div class='bc-card " + (x.ok === true ? "ok" : x.ok === false ? "no" : "na") + "'><div class=bc-ch>" + mark(x.ok) + " <span>" + esc(w.theme) + ": " + esc(w.idea.slice(0, 140)) + "</span></div><div class=bc-why>" + esc(x.why) + "</div><div class=bc-rec>Not tested on history; shown beside the rules, not counted.</div></div>";
+    }).join("") + "</div>";
+    var cov = mine.filter(function (m) { return BRAIN_COVERED[m.w.key] && rid[BRAIN_COVERED[m.w.key]]; });
+    if (cov.length) h += "<h4>Already read by a rule above</h4><ul class=pm-list>" + cov.map(function (m) { var r = rid[BRAIN_COVERED[m.w.key]]; return "<li>" + mark(r.ok) + " <b>" + esc(m.w.theme) + ":</b> " + esc(m.w.idea) + " <span class=bc-dim>(rule " + esc(String(r.n)) + ", " + esc(r.label) + ")</span></li>"; }).join("") + "</ul>";
+    var done = {}; checks.forEach(function (x) { done[x.key] = 1; }); cov.forEach(function (m) { done[m.w.key] = 1; });
+    var rest = mine.filter(function (m) { return !done[m.w.key]; }), themes = {};
+    rest.forEach(function (m) { (themes[m.w.theme] = themes[m.w.theme] || []).push(m); });
+    h += "<h4>Principles to keep in mind (" + rest.length + ")</h4>" + Object.keys(themes).sort().map(function (t) {
+      return "<details class=pm-det><summary><b>" + esc(t) + "</b> \u00b7 " + themes[t].length + "</summary><ul class=pm-list>" + themes[t].map(function (m) {
+        return "<li>" + esc(m.w.idea) + (m.w.investor ? " <span class=bc-dim>(" + esc(m.w.investor) + ")</span>" : "") + (m.kind === "behavior" ? " <i class=bc-pref>habit</i>" : "") + "</li>"; }).join("") + "</ul></details>";
+    }).join("");
+    return h + "<p class=pm-note>From your brain notes, as the brain check engine summarizes them (its own words; the notes stay private). The two worked-out checks are extra reads with no tested record yet, so the verdict at the top does not use them.</p>";
+  }
+
   var seq = 0;
   function go(sym) {
     sym = String(sym || "").trim().toUpperCase();
@@ -525,6 +574,7 @@
         $("bc-coname").textContent = sym;
         drawTabBar(); drawTab(curTab);
         doc.body.setAttribute("data-bc-asset", sym);
+        brainDoc().then(function () { if (my === seq && $("bc-brain")) { $("bc-brain").innerHTML = brainHtml(d, rules); doc.body.setAttribute("data-bc-brain", sym); } });
       });
     }).catch(function (e) { if (my === seq) $("bc-verdict").innerHTML = "<div class=pm-empty>Could not read " + esc(sym) + " (" + esc(e && e.message) + ").</div>"; });
   }
