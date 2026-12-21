@@ -152,9 +152,13 @@
       note: "Every engine on a topic ranked by importance and graded A to F from its tested record (weights set 1996-2010, judged 2011 on).",
       links: [
         ["/decisions.html#s-today", "The final conclusion: stance, favor and reduce"],
+        ["/decisions.html#s-glance", "The conclusion at a glance: every call, reward vs risk, who agrees"],
+        ["/decisions.html#s-overall", "The overall call since 1996, and what followed each"],
         ["/decisions.html#s-topics", "One decision per topic, graded"],
         ["/decisions.html#s-engines", "Every engine on a topic, ranked and graded"],
+        ["/decisions.html#s-map", "Which engines agree: every engine against every topic"],
         ["/decisions.html#s-history", "Each decision since 1996, with change on a year"],
+        ["/decisions.html#s-heat", "Every decision since 1996 as one heat map"],
         ["/decisions.html#s-record", "Tested record of every decision"],
         ["/decisions.html#s-sectors", "US sectors, leaders first"],
         ["/regime-verdict.html", "Market regime verdict"],
