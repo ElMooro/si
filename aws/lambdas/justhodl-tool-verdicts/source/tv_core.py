@@ -16,7 +16,7 @@ beside the tool here turns them into the verdict; "study" = the record is kept i
 """
 import math
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 ORDER = ["edge", "risk", "weak", "none", "untested"]
 GROUP = {"edge": "proven", "risk": "risk", "weak": "ref", "none": "ref", "untested": "untested"}
 LABEL = {"edge": "Proven", "risk": "Cuts risk", "weak": "Weak edge", "none": "No edge", "untested": "Not tested"}
@@ -111,8 +111,16 @@ def quant(section, key, text=None, rule="rule", sub=None):
                 words = text(r)
             except (KeyError, TypeError, IndexError, ValueError):
                 words = ""
-        return rec(r["verdict"], (words + " " if words else "") + ("S&P 500, " + cmp_text(c) if c else ""), c)
+        return rec(r["verdict"], (words + " " if words else "") + ("S&P 500, " + cmp_text(c) + for_risk(tr, te, rule) if c else ""), c)
     return f
+
+
+def for_risk(tr, te, rule):
+    """return for the risk taken (Sharpe) of the rule against holding: what most timing verdicts are judged on"""
+    v = [get(te, rule + ".sharpe"), get(te, "hold.sharpe"), get(tr, rule + ".sharpe"), get(tr, "hold.sharpe")]
+    if not all(num(x) for x in v):
+        return ""
+    return " Return for the risk %.2f against %.2f, and %.2f against %.2f before." % tuple(v)
 
 
 def pick(mid):

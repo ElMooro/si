@@ -1,4 +1,4 @@
-/* jh-proven-tools.js 1.0.0 (2026-12-21) jh-reskin-skip - the page behind /proven-tools.html.
+/* jh-proven-tools.js 1.1.0 (2026-12-21) jh-reskin-skip - the page behind /proven-tools.html.
  *
  * Khalid, 2026-12-21 22:02 UTC: "Build all three" - the third: "Proven tools first: many tools showed no edge in testing, so move
  * those into a reference group".
@@ -8,7 +8,7 @@
  * lists: proven, cuts risk, reference (tested, no edge), not tested. The S&P 500 bought and held is the first row of every list. */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var COL = { edge: "#22c55e", risk: "#38bdf8", weak: "#8a8a8a", none: "#8a8a8a" };
   var WORD = { edge: "PROVEN", risk: "CUTS RISK", weak: "WEAK EDGE", none: "NO EDGE", untested: "NOT TESTED" };
   var BASIS = { engine: "the tool's own record", numbers: "read from its test numbers", study: "the chart module's own study", none: "" };
@@ -36,8 +36,10 @@
   function benchRow(doc) {
     var b = doc.bench; if (!b) return "";
     var f = function (x) { return x ? pct(x[0]) + " a year, worst fall " + pct(x[1]) : "\u2014"; };
-    return "<tr class='bench' data-t='SPY'><td class='nm'>" + esc(b.name) + "<div class='pt-dim'>what every tool has to beat</div></td><td>benchmark</td><td class='note'>" + esc(b.periods[1]) + ": " + f(b.late) + "; " + esc(b.periods[0]) + ": " + f(b.early) + ".</td><td class='num'>\u2014</td><td class='num'>\u2014</td></tr>";
+    return "<tr class='bench' data-t='SPY'><td class='nm'>" + esc(b.name) + "<div class='pt-dim'>what every tool has to beat</div></td><td>benchmark</td><td class='note'>" + esc(b.periods[1]) + ": " + f(b.late) + "; " + esc(b.periods[0]) + ": " + f(b.early) + ".</td><td class='num mt'>\u2014</td><td class='num mt'>\u2014</td></tr>";
   }
+  /* a difference under half a point is the same fall */
+  function fallCell(g) { return !g ? "" : Math.abs(g.y) < 0.5 ? "the same" : Math.abs(g.y).toFixed(0) + " pts " + (g.y > 0 ? "smaller" : "bigger"); }
   function where(t) {
     if (t.href === "/chart.html") return "/chart.html";
     return t.href;
@@ -45,6 +47,7 @@
   function table(doc, rows, opts) {
     opts = opts || {};
     if (!rows.length) return "<div class='pt-empty'>None today.</div>";
+    if (opts.family) { var fo = []; rows.forEach(function (t) { if (fo.indexOf(t.family) < 0) fo.push(t.family); }); rows = [].concat.apply([], fo.map(function (f) { return rows.filter(function (t) { return t.family === f; }); })); }
     var fam = null, h = "<div class='pt-scroll'><table class='pt-tbl'><thead><tr><th>Tool</th><th>Verdict</th><th>What its test found</th>" + (opts.plain ? "" : "<th class='num' title='Return a year minus holding, on the years it had not seen'>Return vs holding</th><th class='num' title='Points taken off the worst fall, on the years it had not seen'>Worst fall</th>") + "</tr></thead><tbody>";
     if (!opts.plain) h += benchRow(doc);
     rows.forEach(function (t) {
@@ -52,7 +55,7 @@
       var g = gain(t, "late");
       h += "<tr data-id='" + esc(t.id) + "' data-v='" + esc(t.verdict) + "'><td class='nm'><a href='" + esc(where(t)) + "'>" + esc(t.name) + "</a>" + (t.does ? "<div class='pt-dim'>" + esc(t.does) + "</div>" : "") + "</td><td>" + tag(t.verdict) +
         (t.stale ? "<div class='pt-dim'>last read " + esc(t.as_of || "earlier") + "</div>" : "") + "</td><td class='note' title='" + esc((t.basis && BASIS[t.basis] ? "Source: " + BASIS[t.basis] : "") + (t.as_of ? ", " + t.as_of : "")) + "'>" + esc(t.record || "") + "</td>" +
-        (opts.plain ? "" : "<td class='num" + (g ? (g.x >= 0 ? " pos" : " neg") : "") + "'>" + (g ? sg(g.x) + " pts" : "") + "</td><td class='num" + (g ? (g.y >= 0 ? " pos" : " neg") : "") + "'>" + (g ? (g.y >= 0 ? sg(g.y, 0).replace("+", "") + " pts smaller" : sg(-g.y, 0).replace("+", "") + " pts bigger") : "") + "</td>") + "</tr>";
+        (opts.plain ? "" : "<td class='num" + (g ? (g.x >= 0 ? " pos" : " neg") : " mt") + "' data-l='Return vs holding'>" + (g ? sg(g.x) + " pts" : "") + "</td><td class='num" + (g ? (Math.abs(g.y) < 0.5 ? "" : g.y > 0 ? " pos" : " neg") : " mt") + "' data-l='Worst fall'>" + fallCell(g) + "</td>") + "</tr>";
     });
     return h + "</tbody></table></div>";
   }
@@ -86,9 +89,17 @@
     pts.slice().reverse().forEach(function (p) {
       if (p.t.verdict !== "edge" || phone && used.length > 5) return;
       var n = p.t.name.replace(/^Picking model: /, ""); if (n.length > 30) n = n.slice(0, 29) + "\u2026";
-      var w = n.length * 6.1, px = X(p.x) + 10, py = Y(p.y) + 4, left = px + w > W - m.r; if (left) px = X(p.x) - 10 - w;
-      var hit = used.some(function (u) { return px < u[2] && px + w > u[0] && py - 11 < u[3] && py + 3 > u[1]; }); if (hit || px < m.l) return;
-      used.push([px, py - 11, px + w, py + 3]); names += "<text class='nm' x='" + px.toFixed(1) + "' y='" + py + "'>" + esc(n) + "</text>";
+      /* beside the mark, or just above or below it: the first place that covers no other name and no other mark */
+      var w = n.length * 6.4, cx = X(p.x), cy = Y(p.y), spot = null;
+      [[10, 4], [-10 - w, 4], [8, -9], [8, 17], [-8 - w, -9], [-8 - w, 17], [-w / 2, -12], [-w / 2, 21]].some(function (o) {
+        var b = [cx + o[0], cy + o[1] - 10, cx + o[0] + w, cy + o[1] + 3];
+        if (b[0] < m.l || b[2] > W - 4 || b[1] < m.t || b[3] > H - m.b) return false;
+        if (used.some(function (u) { return b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]; })) return false;
+        if (pts.some(function (q) { var qx = X(q.x), qy = Y(q.y); return q !== p && qx + 7 > b[0] && qx - 7 < b[2] && qy + 7 > b[1] && qy - 7 < b[3]; })) return false;
+        spot = b; return true;
+      });
+      if (!spot) return;
+      used.push(spot); names += "<text class='nm' x='" + spot[0].toFixed(1) + "' y='" + (spot[3] - 3).toFixed(1) + "'>" + esc(n) + "</text>";
     });
     pts.forEach(function (p, i) { h += "<g class='pt-dot' data-i='" + i + "' data-id='" + esc(p.t.id) + "' tabindex='0'><circle cx='" + X(p.x) + "' cy='" + Y(p.y) + "' r='13' fill='transparent'/>" + mark(p.t.verdict, X(p.x), Y(p.y), 6) + "</g>"; });
     return h + names + "</svg>";
@@ -146,7 +157,7 @@
     win.fetch("/data/tool-verdicts.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (x) { doc = x; paint(); })
       .catch(function (e) { put("pt-status", "The tool list could not be read right now (" + esc(e.message) + "). Every tool still works from its own page."); });
   }
-  var api = { version: VERSION, mount: mount, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
+  var api = { version: VERSION, mount: mount, fallCell: fallCell, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
   root.JHProvenTools = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);

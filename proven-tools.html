@@ -16,6 +16,7 @@ body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-
 header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
 h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;margin:0 0 8px;color:var(--acc)}
 h2{font-size:15px;color:var(--txt);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:60px}
+h2>span:last-child{margin-left:auto}
 h2 .sub{font-size:12px;color:var(--dim);font-weight:400}
 section{scroll-margin-top:50px}
 .subtitle{color:var(--mute);font-size:13px;margin:0;max-width:1000px;line-height:1.65}
@@ -54,7 +55,8 @@ a{color:var(--acc)}
 .pt-dot{cursor:pointer;outline:none}.pt-dot:hover,.pt-dot:focus{filter:brightness(1.35)}
 .pt-tip{position:absolute;z-index:5;background:#050505;border:1px solid #444;border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.55;color:#ddd;pointer-events:none;max-width:290px}
 .pt-list li{color:var(--mute);font-size:13px;margin:5px 0;line-height:1.6}
-@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.pt-tiles{grid-template-columns:1fr 1fr}.pt-tbl td.nm{min-width:150px}.pt-tbl td.note{min-width:240px}.pt-seg button:first-child{margin-left:0}}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.pt-tiles{grid-template-columns:1fr 1fr}.pt-tbl td.nm{min-width:150px}.pt-tbl td.note{min-width:240px}.pt-seg button:first-child{margin-left:0}h2>span:last-child{margin-left:0;flex-basis:100%}
+.pt-tbl thead{display:none}.pt-tbl,.pt-tbl tbody,.pt-tbl tr{display:block}.pt-tbl tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}.pt-tbl td,.pt-tbl td.nm,.pt-tbl td.note{display:block;min-width:0;padding:2px 0;border:0;background:none!important;text-align:left}.pt-tbl tr.bench{background:#16130a}.pt-tbl tr.hit{background:#1c1a10}.pt-tbl tr.grp{padding:8px 12px 5px}.pt-tbl .num{display:inline-block!important;margin-right:18px}.pt-tbl .num.mt{display:none!important}.pt-tbl .num::before{content:attr(data-l) ' ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
 </style>
 </head>
 <body>
@@ -77,7 +79,7 @@ a{color:var(--acc)}
   <section id="s-changes" data-jh-sec="8"><h2>Tools that changed group</h2><div id="pt-changes"></div></section>
   <section id="s-method" data-jh-sec="9"><h2>How it works</h2><div id="pt-method"></div></section>
 </div>
-<script src="/jh-proven-tools.js?v=20261221"></script>
+<script src="/jh-proven-tools.js?v=20261221b"></script>
 <script>
   (function () { if (window.JHProvenTools) window.JHProvenTools.mount(window); })();
 </script>
