@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "One graded final decision per topic (data/decision-desk.json): every engine on macro, nine markets and US sectors ranked by tested importance, graded A-F, one overall conclusion",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-decision-desk-daily",
+  "cron": "cron(10 5 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Decision desk, daily 05:10 UTC: after the market regime verdict (04:47) and the combined score (04:05) publish"
+ }
+}
