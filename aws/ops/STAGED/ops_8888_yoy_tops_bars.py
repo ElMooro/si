@@ -67,6 +67,12 @@ def main():
             br.close()
         dest = ROOT / "aws" / "ops" / "reports" / "8888-yoy-tops-bars.json.gz"
         dest.write_bytes(gzip.compress(json.dumps({"note": "Daily bars as chart.html's window.jhKlines(sym,'1d') returned them on %s; t = days since 1970-01-01." % time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "bars": out}, separators=(",", ":")).encode(), 9))
+        import base64 as _b64
+        _b = _b64.b64encode(dest.read_bytes()).decode()
+        r.lines.append("<!-- DATA 8888-yoy-tops-bars.json.gz %d bytes" % dest.stat().st_size)
+        for _i in range(0, len(_b), 3000):
+            r.lines.append(_b[_i:_i + 3000])
+        r.lines.append("DATA-END -->")
         r.kv(symbols_saved=len(out), symbols_short=len(short), file_bytes=dest.stat().st_size, short=json.dumps(short))
     if "BTC-USD" not in out or "SPY" not in out:
         sys.exit(1)
