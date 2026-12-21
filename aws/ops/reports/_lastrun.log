@@ -1,100 +1,26 @@
-executing-against: 072dd7c774aee6f5f08a73a51d70c91c15743aeb
-Hottest themes engine: what exists today and the inputs
-[17:44:07] theme-momentum.json 95777 2026-12-21T11:31
-[17:44:07] theme-rotation.json 28094 2026-12-21T13:30
-[17:44:07] theme-rotation-state.json 6328 2026-12-21T11:31
-[17:44:07] theme-cascade.json 69151 2026-12-20T18:35
-[17:44:07] themes-detected.json 56983 2026-12-21T06:00
-[17:44:07] theme-tiers.json 170189 2026-12-21T08:00
-[17:44:07] momentum-themes.json 63460 2026-12-21T15:01
-[17:44:07] themes.json 8737 2026-12-21T17:40
-[17:44:07] theme-second-wave.json 132319 2026-12-21T14:05
-[17:44:07] theme-cascade-backtest.json 119400 2026-12-20T22:53
-[17:44:07] retail-attention.json NoSuchKey 
-[17:44:07] ticker-trends.json 33917 2026-12-20T21:01
-[17:44:07] momentum-scanner.json 79432 2026-12-21T11:00
-[17:44:07] momentum-map.json 904816 2026-12-21T17:40
-[17:44:07] money-flow-map.json 1470627 2026-12-21T14:00
-[17:44:07] etf-flows.json 90385 2026-12-21T11:35
-[17:44:07] etf-true-flows.json 1115326 2026-12-21T15:52
-[17:44:07] google-trends.json 11525 2026-12-21T08:00
-[17:44:07] retail-flow.json 668 2026-12-21T11:50
-[17:44:07] momentum-leaders.json 1985364 2026-12-21T09:49
-[17:44:07] etf-universe.json 450305 2026-12-21T12:15
-[17:44:07] global-flow-desk.json 464114 2026-12-18T23:38
-[17:44:07] etf-holdings.json 38011 2026-12-21T12:45
-[17:44:07] smart-money-footprints.json 143924 2026-12-20T22:50
-[17:44:07] systematic-flows.json 102514 2026-12-20T22:56
-[17:44:07] sector-flow-state.json 361435 2026-12-18T21:16
-[17:44:07] industry-rotation.json 195665 2026-12-20T23:47
-[17:44:07] leaders.json 3092394 2026-12-21T03:50
-[17:44:07] strength.json 4733956 2026-12-21T03:40
-[17:44:07] finviz-universe.json 9233279 2026-12-20T22:00
-[17:44:12] justhodl-theme-rotation-engine [] reserved=2
-[17:44:12] justhodl-theme-rotation [] reserved=None
-[17:44:12] justhodl-theme-cascade [] reserved=None
-[17:44:12] justhodl-theme-cascade-backtest [] reserved=None
-[17:44:12] justhodl-theme-classifier [["justhodl-theme-classifier-6h", "ENABLED"]] reserved=None
-[17:44:12] justhodl-theme-detector [] reserved=None
-[17:44:12] justhodl-theme-second-wave [] reserved=None
-[17:44:12] justhodl-theme-tier-classifier [] reserved=None
-[17:44:12] justhodl-retail-attention [] reserved=None
-[17:44:12] justhodl-ticker-trends [] reserved=None
-[17:44:12] justhodl-momentum-scanner [] reserved=None
-[17:44:12] justhodl-google-trends [] reserved=None
-[17:44:12] justhodl-etf-universe [["justhodl-etf-universe-daily", "ENABLED"]] reserved=None
-[17:44:12] justhodl-etf-bank [["justhodl-etf-bank-daily", "ENABLED"]] reserved=None
-[17:44:12] justhodl-etf-holdings [["justhodl-etf-holdings-daily", "ENABLED"]] reserved=None
-[17:44:12] justhodl-retail-flow [["justhodl-retail-flow-daily", "ENABLED"]] reserved=None
-[17:44:20] fmp SMH 5000 2007-02-07
-[17:44:20] fmp XLK 5000 2007-02-07
-[17:44:20] fmp SOXX 5000 2007-02-07
-[17:44:20] fmp IGV 5000 2007-02-07
-[17:44:20] fmp XBI 5000 2007-02-07
-[17:44:20] fmp TAN 4702 2008-04-15
-[17:44:20] fmp URA 4055 2010-11-05
-[17:44:20] fmp INTC 5000 2007-02-07
-[17:44:20] fmp NVDA 5000 2007-02-07
-[17:44:20] fmp ^GSPC 5000 2007-02-07
-[17:44:20] fmp SPY 5000 2007-02-07
-[17:44:20] fmp SMH_adj 5000 2007-02-07
-[17:44:23] ✅ 30 docs, 6029 funds (0 thematic), 0 flow files, 0 holdings
+executing-against: b7cb69dd7419ed9889a025bc5a693d5405d5a202
+Theme engine: bar depth through the proxy, fund and stock files
+[17:50:46] INTC max n=11787 bytes=1494176 2.1s first={"time": 322151400, "open": 0.32552099227905273, "high": 0.33072900772094727, "low": 0.325 volfirst=null src=warehouse
+[17:50:46] INTC 1y n=11787 bytes=1494176 0.2s first={"time": 322151400, "open": 0.32552099227905273, "high": 0.33072900772094727, "low": 0.325 volfirst=null src=warehouse
+[17:50:47] SMH max n=6677 bytes=897707 1.2s first={"time": 960211800, "open": 48.75, "high": 50.25, "low": 48.15625, "close": 49.34375, "val volfirst=null src=warehouse
+[17:50:47] SMH 1y n=6677 bytes=897707 0.1s first={"time": 960211800, "open": 48.75, "high": 50.25, "low": 48.15625, "close": 49.34375, "val volfirst=null src=warehouse
+[17:50:48] IGV max n=6396 bytes=863914 1.2s first={"time": 995376600, "open": 10.149999618530273, "high": 10.149999618530273, "low": 10.1280 volfirst=null src=warehouse
+[17:50:49] IGV 1y n=6396 bytes=863914 0.1s first={"time": 995376600, "open": 10.149999618530273, "high": 10.149999618530273, "low": 10.1280 volfirst=null src=warehouse
+[17:50:50] URA max n=4055 bytes=351561 1.4s first={"time": 1288963800, "open": 103.44, "high": 103.44, "low": 99.48, "close": 103.26, "value volfirst=null src=warehouse
+[17:50:50] URA 1y n=4055 bytes=351561 0.2s first={"time": 1288963800, "open": 103.44, "high": 103.44, "low": 99.48, "close": 103.26, "value volfirst=null src=warehouse
+[17:50:51] NVDA max n=7355 bytes=1037654 1.1s first={"time": 917015400, "open": 0.04374999925494194, "high": 0.04882799834012985, "low": 0.038 volfirst=null src=warehouse
+[17:50:52] NVDA 1y n=7355 bytes=1037654 1.2s first={"time": 917015400, "open": 0.04374999925494194, "high": 0.04882799834012985, "low": 0.038 volfirst=null src=warehouse
+[17:50:53] ^GSPC max n=14365 bytes=1945197 0.4s first={"time": 138600, "open": 92.05999755859375, "high": 93.54000091552734, "low": 91.790000915 volfirst=null src=yahoo
+[17:50:53] ^GSPC 1y n=251 bytes=32750 0.2s first={"time": 1766413800, "open": 6865.2099609375, "high": 6882.02978515625, "low": 6855.740234 volfirst=null src=yahoo
+[17:50:54] CIBR max n=2883 bytes=251792 0.8s first={"time": 1436275800, "open": 20, "high": 20.05, "low": 19.4, "close": 20.02, "value": 8124 volfirst=null src=warehouse
+[17:50:55] CIBR 1y n=2883 bytes=251792 0.8s first={"time": 1436275800, "open": 20, "high": 20.05, "low": 19.4, "close": 20.02, "value": 8124 volfirst=null src=warehouse
+[17:50:55] IBIT max n=739 bytes=97945 0.8s first={"time": 1704983400, "open": 27.940000534057617, "high": 30, "low": 26.280000686645508, "c volfirst=null src=warehouse
+[17:50:55] IBIT 1y n=739 bytes=97945 0.1s first={"time": 1704983400, "open": 27.940000534057617, "high": 30, "low": 26.280000686645508, "c volfirst=null src=warehouse
+[17:50:57] GLD max n=5557 bytes=753179 1.2s first={"time": 1100788200, "open": 44.43000030517578, "high": 44.4900016784668, "low": 44.069999 volfirst=null src=warehouse
+[17:50:57] GLD 1y n=5557 bytes=753179 0.1s first={"time": 1100788200, "open": 44.43000030517578, "high": 44.4900016784668, "low": 44.069999 volfirst=null src=warehouse
+[17:50:58] XLK max n=7042 bytes=932838 1.2s first={"time": 914337000, "open": 16.203125, "high": 16.25, "low": 15.890625, "close": 16.023437 volfirst=null src=warehouse
+[17:50:58] XLK 1y n=7042 bytes=932838 0.1s first={"time": 914337000, "open": 16.203125, "high": 16.25, "low": 15.890625, "close": 16.023437 volfirst=null src=warehouse
+[17:51:00] wiki daily {"n": 385, "sec": 0.29, "tail": [{"project": "en.wikipedia", "article": "Uranium", "granularity": "daily", "timestamp": "2026121800", "access": "all-access", "agent": "user", "views": 900}, {"project"
+[17:51:00] ✅ 20 bar reads, 4 files
 
-→ Report written to aws/ops/reports/latest/ops_13820_theme_engine_inputs.md
-── 1. site serves the page and the engine's document ──
-[17:44:24] ✅ justhodl.ai serves decisions.html, jh-decision-desk.js, jh-tool-cats.js with t-decide and data/decision-desk.json
-[17:44:24] installing playwright
-── desktop decisions.html ──
-[17:44:34] desktop page: {"ready": "1", "hist": "1", "stance": "DEFENSIVE", "why": "\u00a71.1DEFENSIVEHold less in stocks than usualUS stocks: Reduce B (odds the S&P 500 beats bills in 3 months: 46%) \u00b7 Market regime: Risk off B \u00b7 Backdrop: Disinflation with growth steadyFavor: Long bonds BReduce: Gold B Emerging B Nasdaq 100 D Copper B S&P 500 B World ex-US B Oil B Bitcoin BCalls you can lean on most (grade A or B): Risk on or off Risk off B \u00b7 Inflation Disinflation A \u00b7 US stocks (S&P 500) Reduce B \u00b7 Stocks outside the US (developed) Reduce B \u00b7 Emerging market stocks Reduce B \u00b7 Long Treasuries Favor B \u00b7 Gold Reduce B \u00b7 Crude oil Reduce B \u00b7 Copper and industrial metals Reduce B \u00b7 B", "reward_first": "S&P 500ReduceB+4.0%6.7%0.61", "reward": 9, "tiles": 17, "first_tile": "spy", "engines": 51, "grades": 58, "canvas": 1, "record": 17, "sectors": 11, "status": "Defensive: Hold less in stocks than usual. Favor Long bonds. Reduce Gold, Emerging, Nasdaq 100, Copper, S&P 500. Backdrop: Disinflation with growth steady. Read 2026-12-18: 17 topics, 355 engine readings graded (72 carry weight after testing; A 8, B 23, C 66, D 139, E 119, F 0). Weights set on 1996-2010, judged on 2011 onward.", "bad": false, "wide": false}
-[17:44:34] ✅ desktop: conclusion, reward table (S&P 500 first), 17 topics (S&P 500 first), graded engines, history, record and sectors drawn
-[17:44:35] desktop visuals: {"viz": "1", "viz2": "1", "meter": 16, "meter_first": "spy", "bars": 15, "ya": 15, "dots": 9, "ring": 5, "gbars": 17, "agree": 16, "stnow": "Defensive", "stcanvas": 1, "strec": 5, "pull": 8, "pull_t": "What pushes the S&P 500 decision: each weighted engine's pull (weight \u00d7 today's ", "emap": 30, "ecells": 122, "heat": 1, "heat_h": 298, "recviz": 9, "secviz": 11, "secs": "s-today,s-glance,s-overall,s-topics,s-engines,s-map,s-history,s-heat,s-record,s-sectors,s-method", "bad": false}
-[17:44:35] ✅ desktop: every new visual drawn (meter S&P 500 first, reward map 9 markets, grade ring, agreement, overall call since 1996 + record, pull, engine map, heat map, rule vs hold, sector bars), sections in order
-[17:44:43] ✅ desktop: overall call view yoy draws: yoy|1
-[17:44:43] ✅ desktop: overall call view breadth draws: breadth|1
-[17:44:44] ✅ desktop: heat map change on a year draws: Change on a year|1
-[17:44:45] ✅ desktop: Show all opens every engine in the map: 142 rows
-[17:44:47] ✅ desktop: a press on the Gold tile switches the engines and the history: {'eng': 'Gold', 'ht': 'Gold', 't': 'Gold'}
-[17:44:47] ✅ desktop: what pushes the decision follows the topic: What pushes the Gold decision: each weighted engine's pull (
-[17:44:49] ✅ desktop: a press on a meter row opens that topic's engines: Long Treasuries
-── desktop icon under GO ──
-[17:44:50] ✅ desktop: the Final decisions icon sits under GO: ['home', 't-risk', 't-timing', 't-picks', 't-score', 't-alloc', 't-turns', 't-earn', 't-regime', 't-decide']
-[17:44:50] ✅ desktop: a press opens its pages: {'title': 'Final decisions×', 'links': 14}
-── phone-390 decisions.html ──
-[17:44:55] phone-390 page: {"ready": "1", "hist": "1", "stance": "DEFENSIVE", "why": "\u00a71.1DEFENSIVEHold less in stocks than usualUS stocks: Reduce B (odds the S&P 500 beats bills in 3 months: 46%) \u00b7 Market regime: Risk off B \u00b7 Backdrop: Disinflation with growth steadyFavor: Long bonds BReduce: Gold B Emerging B Nasdaq 100 D Copper B S&P 500 B World ex-US B Oil B Bitcoin BCalls you can lean on most (grade A or B): Risk on or off Risk off B \u00b7 Inflation Disinflation A \u00b7 US stocks (S&P 500) Reduce B \u00b7 Stocks outside the US (developed) Reduce B \u00b7 Emerging market stocks Reduce B \u00b7 Long Treasuries Favor B \u00b7 Gold Reduce B \u00b7 Crude oil Reduce B \u00b7 Copper and industrial metals Reduce B \u00b7 B", "reward_first": "S&P 500ReduceB+4.0%6.7%0.61", "reward": 9, "tiles": 17, "first_tile": "spy", "engines": 51, "grades": 58, "canvas": 1, "record": 17, "sectors": 11, "status": "Defensive: Hold less in stocks than usual. Favor Long bonds. Reduce Gold, Emerging, Nasdaq 100, Copper, S&P 500. Backdrop: Disinflation with growth steady. Read 2026-12-18: 17 topics, 355 engine readings graded (72 carry weight after testing; A 8, B 23, C 66, D 139, E 119, F 0). Weights set on 1996-2010, judged on 2011 onward.", "bad": false, "wide": false}
-[17:44:55] ✅ phone-390: conclusion, reward table (S&P 500 first), 17 topics (S&P 500 first), graded engines, history, record and sectors drawn
-[17:44:56] phone-390 visuals: {"viz": "1", "viz2": "1", "meter": 16, "meter_first": "spy", "bars": 15, "ya": 15, "dots": 9, "ring": 5, "gbars": 17, "agree": 16, "stnow": "Defensive", "stcanvas": 1, "strec": 5, "pull": 8, "pull_t": "What pushes the S&P 500 decision: each weighted engine's pull (weight \u00d7 today's ", "emap": 30, "ecells": 122, "heat": 1, "heat_h": 253, "recviz": 9, "secviz": 11, "secs": "s-today,s-glance,s-overall,s-topics,s-engines,s-map,s-history,s-heat,s-record,s-sectors,s-method", "bad": false}
-[17:44:56] ✅ phone-390: every new visual drawn (meter S&P 500 first, reward map 9 markets, grade ring, agreement, overall call since 1996 + record, pull, engine map, heat map, rule vs hold, sector bars), sections in order
-[17:44:56] ✅ phone: page fits the screen width
-[17:45:04] ✅ phone-390: overall call view yoy draws: yoy|1
-[17:45:05] ✅ phone-390: overall call view breadth draws: breadth|1
-[17:45:06] ✅ phone-390: heat map change on a year draws: Change on a year|1
-[17:45:07] ✅ phone-390: Show all opens every engine in the map: 142 rows
-[17:45:08] ✅ phone-390: a press on the Gold tile switches the engines and the history: {'eng': 'Gold', 'ht': 'Gold', 't': 'Gold'}
-[17:45:08] ✅ phone-390: what pushes the decision follows the topic: What pushes the Gold decision: each weighted engine's pull (
-[17:45:10] ✅ phone-390: a press on a meter row opens that topic's engines: Long Treasuries
-── phone-390 icon under GO ──
-[17:45:12] ✅ phone-390: the Final decisions icon sits under GO: ['home', 't-risk', 't-timing', 't-picks', 't-score', 't-alloc', 't-turns', 't-earn', 't-regime', 't-decide']
-[17:45:13] ✅ phone-390: a press opens its pages: {'title': 'Final decisions×', 'links': 14}
-[17:45:13] ✅ final decisions visuals live: every earlier check plus the new visuals, desktop and phone
-
-→ Report written to aws/ops/reports/latest/ops_13406_decision_visuals_live2.md
+→ Report written to aws/ops/reports/latest/ops_13821_theme_bars_probe.md
