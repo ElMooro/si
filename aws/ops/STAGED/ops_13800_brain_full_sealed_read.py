@@ -14,6 +14,11 @@ The notes are private. This repository is public, so nothing of their text goes 
   C. seals the whole document with a one-time AES-256-GCM key, wraps that key with the reviewing session's RSA
      public key (below), stores the ciphertext under a non-public key and prints only the RSA-wrapped envelope
      (key, nonce, a 3-hour presigned link). Without the session's private key the envelope opens nothing.
+  D. (Dec 21 ask: "read the notes from my tradingview watchlist ... add the old tradingview notes to the
+     corresponding tickers in my new watchlist") also seals the private TradingView notes mirror
+     data/tradingview-notes.json, data/tv-watchlists.json and each account's chart watchlist document from
+     Cloudflare KV (userstore:<uid>:chart-watchlist), so the session can match old notes to new rows.
+     Runs on the serial lane (only it carries the Cloudflare credentials).
 Writes nothing else. No key or note text is logged.
 """
 from datetime import datetime, timezone
@@ -84,7 +89,43 @@ def main():
         if not notes:
             r.fail("no notes found")
             return 1
-        raw = json.dumps(doc, default=str).encode()
+        bundle = {"brain": doc, "tv_notes": None, "tv_watchlists": None, "kv": {}}
+        for k, slot in (("data/tradingview-notes.json", "tv_notes"), ("data/tv-watchlists.json", "tv_watchlists")):
+            try:
+                bundle[slot] = json.loads(s3.get_object(Bucket=BUCKET, Key=k)["Body"].read())
+                v = bundle[slot]
+                n = len(v.get("notes") or []) if isinstance(v, dict) else len(v)
+                r.log("%s read (%s entries)" % (k, n))
+            except Exception as e:
+                r.warn("%s not read (%s)" % (k, type(e).__name__))
+        tok, acct = os.environ.get("CLOUDFLARE_API_TOKEN"), os.environ.get("CLOUDFLARE_ACCOUNT_ID")
+        if tok and acct:
+            import hashlib
+            import urllib.parse
+            base = "https://api.cloudflare.com/client/v4/accounts/%s/storage/kv/namespaces/%s" % (acct, "43a046649f05407dac2b9e50a489e2e9")
+            def cf(path):
+                req = urllib.request.Request(base + path, headers={"Authorization": "Bearer " + tok})
+                return urllib.request.urlopen(req, timeout=60).read()
+            try:
+                keys, cursor = [], ""
+                while True:
+                    d = json.loads(cf("/keys?prefix=%s&limit=1000%s" % (urllib.parse.quote("userstore:"), "&cursor=" + cursor if cursor else "")))
+                    keys += [x.get("name") for x in (d.get("result") or [])]
+                    cursor = ((d.get("result_info") or {}).get("cursor")) or ""
+                    if not cursor:
+                        break
+                for k in keys:
+                    if not k.endswith(":chart-watchlist"):
+                        continue
+                    who = hashlib.sha256(k.split(":")[1].encode()).hexdigest()[:8]
+                    bundle["kv"][who] = json.loads(cf("/values/%s" % urllib.parse.quote(k, safe="")))
+                    dd = (bundle["kv"][who] or {}).get("doc") or {}
+                    r.log("account %s chart watchlist: %d lists, notes on %d symbols" % (who, len(dd.get("lists") or {}), len(dd.get("notes") or {})))
+            except Exception as e:
+                r.warn("Cloudflare KV not read (%s)" % type(e).__name__)
+        else:
+            r.warn("no Cloudflare credentials in this run (use the serial lane)")
+        raw = json.dumps(bundle, default=str).encode()
         key, nonce = AESGCM.generate_key(256), secrets.token_bytes(12)
         ct = AESGCM(key).encrypt(nonce, raw, None)
         obj = SEALED_PREFIX + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-" + secrets.token_hex(8) + ".bin"
