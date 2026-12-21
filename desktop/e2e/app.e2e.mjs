@@ -562,6 +562,25 @@ try {
     check('%YoY shows the whole record and the red R puts the candles back exactly as they were', !!b0 && rr === 'R' && !!b1 && b1.mode === 'fu_pc1' && yr(b1.shown) - yr(b1.first) <= 2 && !!b2 && b2.mode === 'price' && b2.kind === 'candles' && Math.abs(b2.from - b0.from) <= 1 && Math.abs(b2.to - b0.to) <= 1, { b0, b1, b2, rr });
     await windowShot('01f5-reset-candles');
   }
+  // ---- Year-ago views on every indicator window (Khalid, 2026-12-21: "Add change from a year ago and year over year percentage change to Rs line vs SPy (rollover) indicator and all the other indicators") ----
+  {
+    const one = async (id, want) => {
+      await chartJs("(function(){if(window.jhToggleIndicator)window.jhToggleIndicator('" + id + "',true);return 1})()");
+      const h = await until(() => chartJs("(function(){var p=document.querySelector('#oscwrap .osc[data-oid=\"" + id + "\"]');if(!p||!window.JHIndYoY)return '';var b=p.querySelector('.jhiy-b[data-jhiy=\"" + want + "\"]');if(!b)return '';b.click();return '1'})()"), 30000);
+      await sleep(3500);
+      const st = await chartJs("(function(){var p=document.querySelector('#oscwrap .osc[data-oid=\"" + id + "\"]');var s=window.JHIndYoY?window.JHIndYoY.state('" + id + "'):null;return JSON.stringify({clicked:" + (h ? 'true' : 'false') + ",state:s,buttons:p?[].map.call(p.querySelectorAll('.jhiy-b'),function(x){return x.textContent+(x.classList.contains('on')?'*':'')}):[],tag:p&&p.querySelector('.jhiy-v')?p.querySelector('.jhiy-v').textContent:''})})()");
+      return st ? JSON.parse(st) : null;
+    };
+    const ok = (r, want) => !!r && !!r.state && r.state.value != null && r.state.raw != null && r.state.agoValue != null &&
+      Math.abs((r.state.mode === 'pct' ? (r.state.raw / r.state.agoValue - 1) * 100 : r.state.raw - r.state.agoValue) - r.state.value) < 1e-6 * Math.max(1, Math.abs(r.state.value)) &&
+      (want === 'chg' ? r.state.mode === 'chg' : (r.state.mode === 'pct' || r.state.fell)) && !!r.tag;
+    const rsi = await one('rsi', 'pct');
+    await windowShot('01f6-indicator-yoy-rsi');
+    await chartJs("(function(){if(window.JHIndYoY){window.JHIndYoY.setMode('rsi','');}if(window.jhToggleIndicator)window.jhToggleIndicator('rsi',false);return 1})()");
+    const mac = await one('macd', 'pct');
+    await chartJs("(function(){if(window.JHIndYoY){window.JHIndYoY.setMode('macd','');}if(window.jhToggleIndicator)window.jhToggleIndicator('macd',false);try{localStorage.removeItem('jh-ind-yoy')}catch(e){}return 1})()");
+    check('indicator windows carry \u0394YoY and %YoY; RSI %YoY and MACD (below zero, so change) match the year-ago arithmetic', ok(rsi, 'pct') && rsi.state.mode === 'pct' && ok(mac, 'pct') && mac.state.mode === 'chg' && mac.state.fell, { rsi, mac });
+  }
   // ---- Full coin history (Khalid, 2026-12-17: "Why does eth history knly goes back to 2017 ? It should go farther than that."): ETH daily reaches August 2015 ----
   {
     const prevSym = await chartJs("String(window.jhActive||'')");

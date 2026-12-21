@@ -66,18 +66,18 @@
     if (mode === "pct") {
       for (i = 0; i < T.length; i++) { var kk = back(T[i]); if (kk >= 0 && !(V[kk] > 0)) { fell = true; break; } }
     }
-    var m = fell ? "chg" : mode, out = [];
+    var m = fell ? "chg" : mode, out = [], base = null;
     for (i = 0; i < pts.length; i++) {
       var q = pts[i]; if (!q) continue;
       var o = { time: q.time };
       if (num(q.value)) {
         var k2 = back(tsec(q.time));
-        if (k2 >= 0) o.value = m === "pct" ? (q.value / V[k2] - 1) * 100 : q.value - V[k2];
+        if (k2 >= 0) { o.value = m === "pct" ? (q.value / V[k2] - 1) * 100 : q.value - V[k2]; base = { raw: q.value, rawTime: q.time, ago: V[k2], agoTime: T[k2] }; }
       }
       if (q.color && o.value != null) o.color = o.value >= 0 ? "#089981" : "#f23645";
       out.push(o);
     }
-    return { pts: out, mode: m, fell: fell };
+    return { pts: out, mode: m, fell: fell, base: base };
   }
 
   /* ---------- page side ---------- */
@@ -143,7 +143,9 @@
       h.tag.title = res.fell ? "This line is at or below zero a year back, so a percent change has no meaning: shown as the change from a year ago." :
         res.mode === "pct" ? "Percent change from the same date a year earlier." : "Change from the same date a year earlier, in this indicator's own units.";
       if (res.fell) h.tag.textContent += " (change: line goes below zero)";
-      state[h.id] = { mode: res.mode, asked: mode, fell: res.fell, value: last ? last.value : null, time: last ? last.time : null };
+      var b = res.base || {};
+      state[h.id] = { mode: res.mode, asked: mode, fell: res.fell, value: last ? last.value : null, time: last ? last.time : null,
+        raw: b.raw != null ? b.raw : null, agoValue: b.ago != null ? b.ago : null, agoTime: b.agoTime != null ? b.agoTime : null };
     }
     if (!pane.__jhiyZero && origAdd) {
       pane.__jhiyZero = true;
