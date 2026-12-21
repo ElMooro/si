@@ -80,6 +80,9 @@ def main():
             r.log("wiki daily %s" % json.dumps(out["wiki_daily"])[:200])
         except Exception as e:  # noqa: BLE001
             r.log("wiki daily failed %s" % e)
+        if not out["bars"]:
+            r.fail("no bars read")
+            sys.exit(1)
         (ROOT / "aws" / "ops" / "reports" / "13821-theme-bars.json.gz").write_bytes(gzip.compress(json.dumps(out, default=str).encode(), 9))
         r.ok("%d bar reads, %d files" % (len(out["bars"]), len(out["files"])))
     sys.exit(0)
