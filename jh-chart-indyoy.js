@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.1.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.1.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -251,15 +251,20 @@
     if (!mode) { delete state[id]; return s; }
     s.__jhiy = true;
     var setRaw = s.setData.bind(s), updRaw = s.update ? s.update.bind(s) : null, raw = [], pctFmt = false;
-    var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [];
-    function marks() { if (!mkRaw) return; var all = engineMk.concat(topMk); all.sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); try { mkRaw(all); } catch (e) {} }
+    var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [], topOn = false;
+    /* in a year-ago view the tested top marks stand alone: the level view's own "RS roll" marks belong to the line as it was */
+    function marks() { if (!mkRaw) return; var all = (topOn ? [] : engineMk).concat(topMk); all.sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); try { mkRaw(all); } catch (e) {} }
     if (mkRaw) s.setMarkers = function (m) { engineMk = Array.isArray(m) ? m.slice() : []; marks(); };
     function topMarks(res) {
       topMk = [];
       var cfg = TOPS[res.mode], bars = W.lastBars || [];
       if (!TOPS_PANES[id] || !cfg || isConstant(raw) || !dailyish(bars)) return null;
+      /* on an S&P 500 chart the RS Line is the broad market vs the S&P 500, not a stock or coin vs it: the Bitcoin rules don't apply */
+      var sym = ""; try { sym = String((W.jhGetView && W.jhGetView().symbol) || ""); } catch (e) {}
+      if (id === "rsl" && /^(SPY|\^?GSPC|\^?SPX|SP500|\^?INX|VOO|IVV|SPLG|ES=F|ES1!)$/i.test(sym)) return null;
       var orig = {}; res.pts.forEach(function (p) { orig[tsec(p.time)] = p.time; });
       var tp = tops(res.pts, bars, Object.assign({ pct: res.mode === "pct" }, cfg));
+      topOn = true;
       topMk = tp.map(function (m) { return { time: orig[m.time], position: "aboveBar", shape: "arrowDown", color: m.kind === "div" ? "#ffab00" : "#ff1744", text: "" }; });
       marks();
       return { record: cfg.record, marks: tp.map(function (m) { return { date: new Date(m.time * 1000).toISOString().slice(0, 10), kind: m.kind, price: m.price }; }) };
