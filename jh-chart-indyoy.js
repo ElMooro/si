@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.0.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.1.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -80,6 +80,81 @@
     return { pts: out, mode: m, fell: fell, base: base };
   }
 
+  /* Top marks on a year-ago line (2026-12-21, tuned on Bitcoin's cycle tops, see TOPS). Two ways a top shows in a year-ago line:
+     A blow-off roll: the line made a peak in the top (1-q) of its last W days within the last L days, and has since fallen f of it,
+       while price is still within zA of its 365-day high (2011, 2013, 2017 kind: year-ago change peaks with price, then breaks).
+     B divergence: price is within zB of its 365-day high but the line is at most d of its own 365-day high, made at least 60 days ago,
+       and lower than 30 days ago (2021, 2025 kind: price makes a new high on a weaker year-ago change).
+     For the divergence the %YoY line is read as log(1 + %/100), so a +1,000% year and a +100% year compare. No mark within `cool` days of the last one.
+     Windows are counted in calendar days, so daily and weekly bars read the same. Nothing looks ahead. */
+  function lg(v, isPct) { return isPct ? (v > -99.999 ? Math.log(1 + v / 100) : -12) : v; }
+  function rankWin(T, V, W) { /* share of the last W days' values at or below each value (no look-ahead) */
+    var out = new Array(V.length), lo = 0;
+    for (var i = 0; i < V.length; i++) {
+      while (lo < i && T[lo] < T[i] - W * DAY) lo++;
+      var n = i - lo; if (n < 150) { out[i] = null; continue; }
+      var c = 0; for (var k = lo; k < i; k++) if (V[k] <= V[i]) c++;
+      out[i] = c / n;
+    }
+    return out;
+  }
+  function prep(line, bars, isPct) {
+    var close = {}, i, BT = [], BC = [], T = [], V = [], VL = [];
+    for (i = 0; i < bars.length; i++) { var b = bars[i]; if (b && num(b.close)) { var tb = tsec(b.time); BT.push(tb); BC.push(b.close); close[tb] = b.close; } }
+    for (i = 0; i < line.length; i++) { var x = line[i]; if (x && num(x.value)) { var tt = tsec(x.time); if (close[tt] != null) { T.push(tt); V.push(x.value); VL.push(lg(x.value, isPct)); } } }
+    var C = T.map(function (t) { return close[t]; }), H = new Array(T.length), q = [], bj = 0;
+    for (i = 0; i < T.length; i++) {
+      while (bj < BT.length && BT[bj] <= T[i]) { while (q.length && BC[q[q.length - 1]] <= BC[bj]) q.pop(); q.push(bj); bj++; }
+      while (q.length && BT[q[0]] < T[i] - 365 * DAY) q.shift();
+      H[i] = q.length ? BC[q[0]] : null;
+    }
+    return { T: T, V: V, VL: VL, C: C, H: H, R: {} };
+  }
+  function tops(line, bars, p, pre) {
+    p = p || {};
+    var P = pre || prep(line || [], bars || [], !!p.pct), T = P.T, V = P.V, VL = P.VL, C = P.C, H = P.H;
+    var W = p.W || 1460; if (!P.R[W]) P.R[W] = rankWin(T, V, W); var R = P.R[W];
+    var L = (p.L || 60) * DAY, cool = (p.cool || 240) * DAY, out = [], last = -Infinity, dq = [], yq = [], i, k;
+    for (i = 0; i < T.length; i++) {
+      while (dq.length && V[dq[dq.length - 1]] <= V[i]) dq.pop(); dq.push(i);
+      while (dq.length && T[dq[0]] < T[i] - L) dq.shift();
+      while (yq.length && VL[yq[yq.length - 1]] <= VL[i]) yq.pop(); yq.push(i);
+      while (yq.length && T[yq[0]] < T[i] - 365 * DAY) yq.shift();
+      if (T[i] - last < cool || !(H[i] > 0)) continue;
+      var why = null;
+      if (p.A !== false) {
+        k = dq[0]; var pk = V[k];
+        if (pk > 0 && R[k] != null && R[k] >= (p.q != null ? p.q : 0.95) && pk - V[i] >= (p.f != null ? p.f : 0.25) * pk && C[i] >= H[i] * (1 - (p.zA != null ? p.zA : 0.3))) why = "roll";
+      }
+      if (!why && p.d != null) {
+        k = yq[0]; var m30 = null;
+        for (var b = i; b >= 0 && T[b] >= T[i] - 30 * DAY; b--) m30 = VL[b];
+        if (VL[k] > 0 && VL[i] > 0 && VL[i] <= p.d * VL[k] && T[i] - T[k] >= 60 * DAY && m30 != null && VL[i] < m30 && C[i] >= H[i] * (1 - (p.zB != null ? p.zB : 0.05))) why = "div";
+      }
+      if (!why) continue;
+      last = T[i];
+      out.push({ time: T[i], price: C[i], high: H[i], kind: why });
+    }
+    return out;
+  }
+
+  /* Tuned by scripts/yoy_tops_study.js on Bitcoin vs SPY daily (bars as the chart reads them, ops 8888, Dec 21 2026); record in
+     docs/audit/2026-12-21/yoy-tops-study.json. Rules picked on the 2011, 2013, 2017 and 2019 tops only, then checked on 2021 and 2025.
+     A top counts as caught when a mark lands from 90 days before to 30 days after it; a false mark is one near no top that was not
+     followed by a 40% fall before a 20% rise within a year. */
+  var TOPS = {
+    chg: { L: 30, q: 0.85, W: 1460, f: 0.1, zA: 0.15, d: 0.8, zB: 0.1, cool: 300,
+      record: "Top marks (red: the year-ago change rolls over from a peak; amber: price at a new high on a weaker year-ago change), tested on Bitcoin vs S&P 500. Set on the 2011, 2013, 2017 and 2019 tops: caught 3 of 4 (1 to 7 days after the top; missed 2011), 3 false marks. Checked on the later tops: caught 2 of 2 (18 days before the Nov 8 2021 top, 28 days after the Oct 6 2025 top), 3 false marks (Nov 2020, Mar 2024, Jan 2025). Ether, not used to set it: 3 of 4 tops, 2 false marks. A mark is a warning, not a sure top." },
+    pct: { L: 30, q: 0.98, W: 730, f: 0.15, zA: 0.3, d: null, zB: 0.03, cool: 180,
+      record: "Top marks (red: the year-ago % change rolls over from a peak), tested on Bitcoin vs S&P 500. Set on the 2011, 2013, 2017 and 2019 tops: caught 2 of 4 (5 days after the 2013 and 2017 tops; missed 2011 and 2019), 1 false mark. Checked on the later tops: caught neither 2021 nor 2025, 2 false marks (Nov 2020, Dec 2023): the % view only marks blow-off tops, so use the change view for Bitcoin tops. Ether, not used to set it: 2 of 4 tops, 3 false marks. A mark is a warning, not a sure top." }
+  };
+  var TOPS_PANES = { rsline: 1, rsl: 1 };
+  function dailyish(bars) {
+    var n = bars.length; if (n < 300) return false;
+    var g = []; for (var i = Math.max(1, n - 60); i < n; i++) g.push(tsec(bars[i].time) - tsec(bars[i - 1].time));
+    g.sort(function (a, b) { return a - b; }); return g[g.length >> 1] >= 0.9 * DAY;
+  }
+
   /* ---------- page side ---------- */
   function modes() { try { var m = JSON.parse(localStorage.getItem(KEY) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; } }
   function modeOf(id) { var m = modes()[id]; return m === "chg" || m === "pct" ? m : ""; }
@@ -105,6 +180,7 @@
     var st = document.createElement("style"); st.id = "jhiy-css";
     st.textContent = ".osc-head .jhiy-b{font:700 10px/16px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9598a1;background:transparent;border:1px solid #2a2e39;border-radius:3px;padding:0 5px;margin:0 0 0 4px;cursor:pointer;white-space:nowrap}" +
       ".osc-head .jhiy-b:hover{color:#e0e3eb;border-color:#5d606b}.osc-head .jhiy-b.on{color:#000;background:#f0b429;border-color:#f0b429}" +
+      ".osc-head .jhiy-r{color:#ff1744;border-color:#ff1744;font-weight:800}.osc-head .jhiy-r:hover{color:#fff;background:#ff1744;border-color:#ff1744}" +
       ".osc-head .jhiy-v{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#f0b429;margin-left:6px;white-space:nowrap}" +
       "@media (max-width:760px){.osc-head .jhiy-b{padding:0 3px;font-size:9px;margin-left:2px}.osc-head .jhiy-v{font-size:10px;margin-left:3px}}";
     (document.head || document.documentElement).appendChild(st);
@@ -130,10 +206,16 @@
       });
       if (anchor) head.insertBefore(btn, anchor); else head.appendChild(btn);
     });
+    /* 2026-12-21, Khalid: "The rsline vs spy shoild have a R icon for Reset just like in the chart": R puts this window back as it was */
+    var rb = document.createElement("button"); rb.type = "button"; rb.className = "jhiy-b jhiy-r"; rb.setAttribute("data-jhiy", "reset"); rb.textContent = "R";
+    rb.title = "Reset: this indicator back as it was before the year-ago buttons";
+    rb.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+    rb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); if (modeOf(id)) { setMode(id, ""); repaint(id); } });
+    if (anchor) head.insertBefore(rb, anchor); else head.appendChild(rb);
     pane.__jhiyHead = { head: head, tag: tag, id: id };
     return pane.__jhiyHead;
   }
-  function note(pane, mode, res, origAdd, api) {
+  function note(pane, mode, res, origAdd, api, tm) {
     var h = headFor(pane); if (!h) return;
     var pts = res.pts, last = null;
     for (var i = pts.length - 1; i >= 0; i--) if (num(pts[i].value)) { last = pts[i]; break; }
@@ -143,9 +225,16 @@
       h.tag.title = res.fell ? "This line is at or below zero a year back, so a percent change has no meaning: shown as the change from a year ago." :
         res.mode === "pct" ? "Percent change from the same date a year earlier." : "Change from the same date a year earlier, in this indicator's own units.";
       if (res.fell) h.tag.textContent += " (change: line goes below zero)";
+      if (tm) {
+        var lm = tm.marks.length ? tm.marks[tm.marks.length - 1] : null;
+        h.tag.title += "\n\n" + tm.record + (lm ? "\nLast mark on this chart: " + lm.date + "." : "\nNo mark on this chart.");
+        h.tag.style.cursor = "help";
+        if (lm && Date.now() / 1000 - tsec(lm.date) < 45 * DAY) h.tag.textContent += " \u00b7 top mark " + lm.date;
+      }
       var b = res.base || {};
       state[h.id] = { mode: res.mode, asked: mode, fell: res.fell, value: last ? last.value : null, time: last ? last.time : null,
-        raw: b.raw != null ? b.raw : null, agoValue: b.ago != null ? b.ago : null, agoTime: b.agoTime != null ? b.agoTime : null };
+        raw: b.raw != null ? b.raw : null, agoValue: b.ago != null ? b.ago : null, agoTime: b.agoTime != null ? b.agoTime : null,
+        tops: tm ? tm.marks : null };
     }
     if (!pane.__jhiyZero && origAdd) {
       pane.__jhiyZero = true;
@@ -162,13 +251,27 @@
     if (!mode) { delete state[id]; return s; }
     s.__jhiy = true;
     var setRaw = s.setData.bind(s), updRaw = s.update ? s.update.bind(s) : null, raw = [], pctFmt = false;
+    var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [];
+    function marks() { if (!mkRaw) return; var all = engineMk.concat(topMk); all.sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); try { mkRaw(all); } catch (e) {} }
+    if (mkRaw) s.setMarkers = function (m) { engineMk = Array.isArray(m) ? m.slice() : []; marks(); };
+    function topMarks(res) {
+      topMk = [];
+      var cfg = TOPS[res.mode], bars = W.lastBars || [];
+      if (!TOPS_PANES[id] || !cfg || isConstant(raw) || !dailyish(bars)) return null;
+      var orig = {}; res.pts.forEach(function (p) { orig[tsec(p.time)] = p.time; });
+      var tp = tops(res.pts, bars, Object.assign({ pct: res.mode === "pct" }, cfg));
+      topMk = tp.map(function (m) { return { time: orig[m.time], position: "aboveBar", shape: "arrowDown", color: m.kind === "div" ? "#ffab00" : "#ff1744", text: "" }; });
+      marks();
+      return { record: cfg.record, marks: tp.map(function (m) { return { date: new Date(m.time * 1000).toISOString().slice(0, 10), kind: m.kind, price: m.price }; }) };
+    }
     function draw() {
       if (!raw.length || !raw.some(function (p) { return p && num(p.value); })) return setRaw(raw);
       if (isConstant(raw)) return setRaw(raw.map(function (p) { return { time: p.time }; }));
       var res = yoy(raw, mode);
       if (res.mode === "pct" && !pctFmt) { pctFmt = true; try { s.applyOptions({ priceFormat: { type: "custom", minMove: 0.01, formatter: function (v) { return (v >= 0 ? "+" : "") + v.toFixed(1) + "%"; } } }); } catch (e) {} }
       setRaw(res.pts);
-      note(pane, mode, res, origAdd, api);
+      var tm = topMarks(res);
+      note(pane, mode, res, origAdd, api, tm);
     }
     s.setData = function (data) { raw = Array.isArray(data) ? data.slice() : []; return draw(); };
     if (updRaw) s.update = function (pt) {
@@ -205,7 +308,7 @@
     return true;
   }
 
-  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
+  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
     state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; } };
   if (typeof document === "undefined" || !document.getElementById) return;
   if (!boot()) { var tries = 0, iv = setInterval(function () { if (boot() || ++tries > 240) clearInterval(iv); }, 250); }

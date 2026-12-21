@@ -1,0 +1,558 @@
+{
+ "made": "2026-12-21T16:48:19.181Z",
+ "bars": "work-8888-bars.json.gz",
+ "btcTops": [
+  "2011-06-08",
+  "2013-12-04",
+  "2017-12-16",
+  "2019-06-26",
+  "2021-11-08",
+  "2025-10-06"
+ ],
+ "win": [
+  90,
+  30
+ ],
+ "res": {
+  "pct": {
+   "best": {
+    "pct": true,
+    "L": 30,
+    "q": 0.98,
+    "W": 730,
+    "f": 0.15,
+    "zA": 0.3,
+    "d": null,
+    "zB": 0.03,
+    "cool": 180
+   },
+   "train": {
+    "tops": 4,
+    "hits": 2,
+    "days": [
+     null,
+     5,
+     5,
+     null
+    ],
+    "marks": 3,
+    "falseMarks": 1,
+    "goodMarks": 2,
+    "list": [
+     {
+      "date": "2013-12-09",
+      "price": 918.99,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     },
+     {
+      "date": "2017-05-30",
+      "price": 2175.47,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2017-12-21",
+      "price": 15802.9,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     }
+    ]
+   },
+   "test": {
+    "tops": 2,
+    "hits": 0,
+    "days": [
+     null,
+     null
+    ],
+    "marks": 2,
+    "falseMarks": 2,
+    "goodMarks": 0,
+    "list": [
+     {
+      "date": "2020-11-27",
+      "price": 17144.2,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2023-12-11",
+      "price": 41229.61,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     }
+    ]
+   },
+   "top5": [
+    {
+     "p": {
+      "pct": true,
+      "L": 30,
+      "q": 0.98,
+      "W": 730,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": null,
+      "zB": 0.03,
+      "cool": 180
+     },
+     "tr": [
+      2,
+      4,
+      1
+     ],
+     "te": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "p": {
+      "pct": true,
+      "L": 30,
+      "q": 1,
+      "W": 730,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": null,
+      "zB": 0.03,
+      "cool": 180
+     },
+     "tr": [
+      2,
+      4,
+      1
+     ],
+     "te": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "p": {
+      "pct": true,
+      "L": 60,
+      "q": 0.98,
+      "W": 730,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": null,
+      "zB": 0.03,
+      "cool": 180
+     },
+     "tr": [
+      2,
+      4,
+      1
+     ],
+     "te": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "p": {
+      "pct": true,
+      "L": 60,
+      "q": 1,
+      "W": 730,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": null,
+      "zB": 0.03,
+      "cool": 180
+     },
+     "tr": [
+      2,
+      4,
+      1
+     ],
+     "te": [
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "p": {
+      "pct": true,
+      "L": 90,
+      "q": 0.95,
+      "W": 730,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": null,
+      "zB": 0.03,
+      "cool": 300
+     },
+     "tr": [
+      2,
+      4,
+      1
+     ],
+     "te": [
+      0,
+      2,
+      2
+     ]
+    }
+   ],
+   "eth": {
+    "tops": 4,
+    "hits": 2,
+    "days": [
+     -22,
+     null,
+     2,
+     null
+    ],
+    "marks": 5,
+    "falseMarks": 3,
+    "goodMarks": 1,
+    "list": [
+     {
+      "date": "2017-06-13",
+      "price": 388,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2017-12-22",
+      "price": 674.86,
+      "good": false,
+      "near": true,
+      "kind": "roll"
+     },
+     {
+      "date": "2020-08-05",
+      "price": 401.5906,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2021-02-12",
+      "price": 1845,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2024-03-13",
+      "price": 4007.7,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     }
+    ]
+   },
+   "ethTops": [
+    "2018-01-13",
+    "2021-11-08",
+    "2024-03-11",
+    "2025-08-22"
+   ]
+  },
+  "chg": {
+   "best": {
+    "pct": false,
+    "L": 30,
+    "q": 0.85,
+    "W": 1460,
+    "f": 0.1,
+    "zA": 0.15,
+    "d": 0.8,
+    "zB": 0.1,
+    "cool": 300
+   },
+   "train": {
+    "tops": 4,
+    "hits": 3,
+    "days": [
+     null,
+     1,
+     4,
+     7
+    ],
+    "marks": 6,
+    "falseMarks": 3,
+    "goodMarks": 3,
+    "list": [
+     {
+      "date": "2012-12-20",
+      "price": 13.52463,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2013-12-05",
+      "price": 1106.435,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     },
+     {
+      "date": "2016-03-28",
+      "price": 424.231,
+      "good": false,
+      "near": false,
+      "kind": "div"
+     },
+     {
+      "date": "2017-02-01",
+      "price": 989.023,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2017-12-20",
+      "price": 16624.6,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     },
+     {
+      "date": "2019-07-03",
+      "price": 11961.27,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     }
+    ]
+   },
+   "test": {
+    "tops": 2,
+    "hits": 2,
+    "days": [
+     -18,
+     28
+    ],
+    "marks": 5,
+    "falseMarks": 3,
+    "goodMarks": 2,
+    "list": [
+     {
+      "date": "2020-11-27",
+      "price": 17144.2,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2021-10-21",
+      "price": 62204.02,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     },
+     {
+      "date": "2024-03-13",
+      "price": 73135.04,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2025-01-07",
+      "price": 96941.98,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2025-11-03",
+      "price": 106538.3,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     }
+    ]
+   },
+   "top5": [
+    {
+     "p": {
+      "pct": false,
+      "L": 30,
+      "q": 0.85,
+      "W": 1460,
+      "f": 0.1,
+      "zA": 0.15,
+      "d": 0.8,
+      "zB": 0.1,
+      "cool": 300
+     },
+     "tr": [
+      3,
+      4,
+      3
+     ],
+     "te": [
+      2,
+      2,
+      3
+     ]
+    },
+    {
+     "p": {
+      "pct": false,
+      "L": 60,
+      "q": 0.85,
+      "W": 1460,
+      "f": 0.1,
+      "zA": 0.15,
+      "d": 0.8,
+      "zB": 0.1,
+      "cool": 300
+     },
+     "tr": [
+      3,
+      4,
+      3
+     ],
+     "te": [
+      2,
+      2,
+      3
+     ]
+    },
+    {
+     "p": {
+      "pct": false,
+      "L": 90,
+      "q": 0.85,
+      "W": 1460,
+      "f": 0.1,
+      "zA": 0.15,
+      "d": 0.8,
+      "zB": 0.1,
+      "cool": 300
+     },
+     "tr": [
+      3,
+      4,
+      3
+     ],
+     "te": [
+      2,
+      2,
+      3
+     ]
+    },
+    {
+     "p": {
+      "pct": false,
+      "L": 30,
+      "q": 0.85,
+      "W": 1460,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": 0.8,
+      "zB": 0.1,
+      "cool": 300
+     },
+     "tr": [
+      3,
+      4,
+      3
+     ],
+     "te": [
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "p": {
+      "pct": false,
+      "L": 60,
+      "q": 0.85,
+      "W": 1460,
+      "f": 0.15,
+      "zA": 0.3,
+      "d": 0.8,
+      "zB": 0.1,
+      "cool": 300
+     },
+     "tr": [
+      3,
+      4,
+      3
+     ],
+     "te": [
+      1,
+      2,
+      3
+     ]
+    }
+   ],
+   "eth": {
+    "tops": 4,
+    "hits": 3,
+    "days": [
+     null,
+     8,
+     -34,
+     3
+    ],
+    "marks": 5,
+    "falseMarks": 2,
+    "goodMarks": 2,
+    "list": [
+     {
+      "date": "2017-03-28",
+      "price": 50.3,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2020-11-27",
+      "price": 519.55,
+      "good": false,
+      "near": false,
+      "kind": "roll"
+     },
+     {
+      "date": "2021-11-16",
+      "price": 4209.5,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     },
+     {
+      "date": "2024-02-06",
+      "price": 2372.13,
+      "good": false,
+      "near": true,
+      "kind": "div"
+     },
+     {
+      "date": "2025-08-25",
+      "price": 4377.02,
+      "good": true,
+      "near": true,
+      "kind": "roll"
+     }
+    ]
+   },
+   "ethTops": [
+    "2018-01-13",
+    "2021-11-08",
+    "2024-03-11",
+    "2025-08-22"
+   ]
+  }
+ }
+}

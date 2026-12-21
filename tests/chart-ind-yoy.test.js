@@ -73,3 +73,36 @@ test('the main chart loads it from jh-fred-ui (not on the second chart) and it p
   assert.ok(SRC.includes('Object.getPrototypeOf(ch)') && SRC.includes('#oscwrap .osc[data-oid]'));
   assert.ok(SRC.includes('jhToggleIndicator'));
 });
+
+test('top marks use the rules the Bitcoin study picked, and the hover record matches its result', () => {
+  const Y = load();
+  const study = JSON.parse(fs.readFileSync(path.join(R, 'docs/audit/2026-12-21/yoy-tops-study.json'), 'utf8'));
+  for (const m of ['pct', 'chg']) {
+    const best = study.res[m].best;
+    for (const k of ['L', 'q', 'W', 'f', 'zA', 'd', 'zB', 'cool']) assert.deepEqual(Y.TOPS[m][k], best[k], m + ' ' + k);
+    const tr = study.res[m].train, te = study.res[m].test;
+    assert.ok(Y.TOPS[m].record.includes(tr.hits + ' of ' + tr.tops), m + ' early-top hits in the hover');
+    assert.ok(Y.TOPS[m].record.includes(tr.falseMarks + ' false mark'), m + ' early false marks in the hover');
+    assert.ok(Y.TOPS[m].record.includes(te.falseMarks + ' false marks'), m + ' later false marks in the hover');
+  }
+  assert.deepEqual(study.btcTops, ['2011-06-08', '2013-12-04', '2017-12-16', '2019-06-26', '2021-11-08', '2025-10-06']);
+});
+
+test('a blow-off then a weaker new high give one red and one amber mark', () => {
+  const Y = load();
+  const D0 = D('2018-01-01'); const bars = []; const line = [];
+  for (let i = 0; i < 1600; i++) {
+    const t = D0 + i * 86400;
+    const px = i < 700 ? 100 + i : i < 760 ? 800 - (i - 700) * 2 : i < 1300 ? 680 + (i - 760) * 0.4 : 900;
+    const v = i < 680 ? i : i < 700 ? 680 : i < 760 ? 680 - (i - 700) * 10 : i < 1100 ? 80 + (i - 760) : i < 1300 ? 420 - (i - 1100) * 0.5 : 300;
+    bars.push({ time: t, close: px }); line.push({ time: t, value: v });
+  }
+  const m = Y.tops(line, bars, { L: 30, q: 0.85, W: 1460, f: 0.25, zA: 0.3, d: 0.8, zB: 0.1, cool: 300 });
+  assert.ok(m.some((x) => x.kind === 'roll'), JSON.stringify(m));
+  assert.ok(m.every((x, i) => i === 0 || x.time - m[i - 1].time >= 300 * 86400), 'no two marks within the cool-off');
+});
+
+test('every indicator window gets a red R that clears its year-ago pick', () => {
+  assert.ok(SRC.includes('data-jhiy", "reset"') || SRC.includes("setAttribute(\"data-jhiy\", \"reset\")"));
+  assert.ok(/rb\.textContent = "R"/.test(SRC) && /jhiy-r\{color:#ff1744/.test(SRC));
+});

@@ -576,6 +576,12 @@ try {
       (want === 'chg' ? r.state.mode === 'chg' : (r.state.mode === 'pct' || r.state.fell)) && !!r.tag;
     const rsi = await one('rsi', 'pct');
     await windowShot('01f6-indicator-yoy-rsi');
+    // the red R (Khalid, 2026-12-21 16:36: "shoild have a R icon for Reset just like in the chart") puts the window back as it was
+    await chartJs("(function(){var b=document.querySelector('#oscwrap .osc[data-oid=\"rsi\"] .jhiy-b[data-jhiy=\"reset\"]');if(b)b.click();return b?1:0})()");
+    await sleep(2500);
+    const rr = await chartJs("(function(){var p=document.querySelector('#oscwrap .osc[data-oid=\"rsi\"]');return JSON.stringify({r:!!(p&&p.querySelector('.jhiy-r')),state:window.JHIndYoY?window.JHIndYoY.state('rsi'):null,lit:p?p.querySelectorAll('.jhiy-b.on').length:-1})})()");
+    const rrv = rr ? JSON.parse(rr) : null;
+    check('the red R on an indicator window puts it back as it was', !!rrv && rrv.r && !rrv.state && rrv.lit === 0, rrv);
     await chartJs("(function(){if(window.JHIndYoY){window.JHIndYoY.setMode('rsi','');}if(window.jhToggleIndicator)window.jhToggleIndicator('rsi',false);return 1})()");
     const mac = await one('macd', 'pct');
     await chartJs("(function(){if(window.JHIndYoY){window.JHIndYoY.setMode('macd','');}if(window.jhToggleIndicator)window.jhToggleIndicator('macd',false);try{localStorage.removeItem('jh-ind-yoy')}catch(e){}return 1})()");
