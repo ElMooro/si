@@ -45,7 +45,12 @@ test('the S&P 500 page reaches back to 1950 with the change from a year earlier'
 });
 
 test('rankings put the leaders first and read the right fields', () => {
-  const ins = build('insider-clusters.html'), top = ins.find((s) => s.type === 'hbars');
+  // The fixture was published 2026-12-13 with a mistyped trade date of 2026-12-21; judge it on that day, not the real clock.
+  const RealDate = Date;
+  global.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : ['2026-12-13T12:00:00Z'])); } static now() { return new RealDate('2026-12-13T12:00:00Z').getTime(); } };
+  let ins;
+  try { ins = build('insider-clusters.html'); } finally { global.Date = RealDate; }
+  const top = ins.find((s) => s.type === 'hbars');
   for (let i = 1; i < top.rows.length; i++) assert.ok(top.rows[i - 1][1] >= top.rows[i][1], 'largest cluster first');
   const wk = ins.find((s) => s.type === 'bars'), today = new Date().toISOString().slice(0, 10);
   assert.ok(wk.cats.length >= 3);
