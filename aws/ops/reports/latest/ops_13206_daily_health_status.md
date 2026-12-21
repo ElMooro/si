@@ -1,0 +1,264 @@
+# ops 13206 - daily health status 2026-12-21 (governor status + caps + events since ops 13204, output freshness, fleet-error-monitor, FMP hold; Monday, day 21 of December; read-only)
+
+**Status:** success  
+**Duration:** 6.1s  
+**Finished:** 2026-12-21T11:18:23+00:00  
+
+## Data
+
+| alarms_in_alarm | anomaly_held | anomaly_holds_month | baseline_usd_day | budget_actual | budget_forecast | cap | capped | engines_fresh | engines_missed_two_slots | event_kinds | events_since_13204 | held_total | meter_top | mode | monitor_findings | mtd | newly_dead | out_dead | out_fresh | out_missing | out_stale | outputs | projected_eom | relay_marker_age_h | s3_usd_recent | stage | stage_since | storage_day | storage_last_gb | storage_last_level | storage_live_partial_days | version | versioning |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| none | 0 | {"justhodl-symdir": 1, "justhodl-tv-bars": 3, "openbb-websocket-handler": 2} | 11.59 | 192.864 | 305.396 | 600.0 | 6 | 730 | 98 | {} | 0 | 6 | symdir $32.06; polygon-bank $4.62; eia-bank $3.15; finra-full $2.01; outcome-checker $1.17; data-census $1.06 | enforce | 1 | 192.86 | 10 | 184 | 1282 | 24 | 238 | 1728 | 326.45 | 123.2 | 2026-12-15 6.94; 2026-12-16 9.03; 2026-12-17 8.17; 2026-12-18 6.37; 2026-12-19 5.93 | NORMAL | 2026-12-01T00:07:37.791633+00:00 | 2026-12-20 | 1491.43 | None | none | 1.6.1 | None |
+
+## Log
+## A. governor status
+
+- `11:18:19` version 1.6.1 mode enforce stage NORMAL since 2026-12-01T00:07:37.791633+00:00
+- `11:18:19` cap $600.0 (budget) | budget limit $600.0 actual $192.864 forecast $305.396
+- `11:18:19` thresholds: {"baseline_usd_day": 11.59, "brake_at": 529.17, "cap": 600.0, "cap_at_risk_even_frozen": false, "days_left": 10.53, "freeze_at": 569.17, "freeze_line_floored": false, "frozen_eom": 213.7, "lag_buffer": 11.59, "mtd": 192.86, "projected_eom": 326.45, "reserve": 30.83, "residual_usd_day": 0.88, "sources": {"budget_actual": 192.864, "ce_mtd": 192.8638}}
+- `11:18:19` held (stage/lever -> count): {"CAP/lambda": 6}
+- `11:18:19` capped (CAP, manual release only): ['ecb-data-daily-updater', 'google-trends-agent', 'justhodl-event-coordinator', 'justhodl-miss-calibrator', 'justhodl-tv-bars', 'ofrapi']
+- `11:18:19` anomaly held (ANOM): none
+- `11:18:19` fuse: {"checked_at": "2026-12-21T11:07:37.896234+00:00", "diffuse": false, "firing": [], "fleet_usd_day": 2.94, "monitor_notified": {"day": "2026-10-16", "fns": ["justhodl-event-coordinator", "justhodl-miss-calibrator"]}, "suspects": {}, "top": [["justhodl-polygon-bank", 1.36], ["justhodl-eia-bank", 0.59], ["justhodl-snb", 0.34], ["justhodl-symdir", 0.29], ["justhodl-signal-scorecard", 0.16], ["justhodl-cycle-features", 0.08], ["justhodl-apac-leadlag", 0.04], ["justhodl-sdmx-walker", 0.03]]}
+- `11:18:19` suppress_until: None | last tick: {"decision": "NORMAL", "logs": ["meter: 1.0 h window, 26 functions ran, fleet $2.94/day; month-to-date top: justhodl-symdir $32.06, justhodl-polygon-bank $4.62, justhodl-eia-bank $3.15"], "mode": "enforce", "mtd": 192.86, "reason": "steady", "thresholds": {"baseline_source": "median14", "baseline_usd_day": 11.59, "brake_at": 529.16, "budget_forecast": 305.396, "budget_limit": 600.0, "cap": 600.0, "cap_at_risk_even_frozen": false, "cap_source": "budget", "days_left": 10.54, "freeze_at": 569.16, "freeze_line_floored": false, "frozen_eom": 213.7, "lag_buffer": 11.59, "mtd": 192.86, "projected_eom": 326.54, "reserve": 30.84, "residual_source": "min7", "residual_usd_day": 0.88, "sources": {"budge
+- `11:18:19` cadence sentinel: {"checked": 963, "checked_at": "2026-12-21T00:07:37.702982+00:00", "day": "2026-12-21", "errors": [], "violators": []} | fixed entries: 0
+- `11:18:19` anomalies: {"errors_notified": {"day": "2026-11-15", "fns": ["justhodl-fundamental-graphs"]}, "holds": {"justhodl-symdir": 1, "justhodl-tv-bars": 3, "openbb-websocket-handler": 2}, "month": "2026-12", "suspects": {}}
+- `11:18:19` meter: {"active": 26, "daily": {"2026-12-07": {"MLPredictor": [1.0, 0.0], "alphavantage-market-agent": [46.0, 0.00013], "alphavantage-technical-analysis": [2.0, 2e-06], "bea-economic-agent": [26.0, 6.8e-05], "benzinga-news-agent": [3.0, 3.6e-05], "bls-employment-api-v2": [1.0, 3.6e-05], "bls-labor-agent": [24.0, 0.00107], "bond-indices-agent": [21.0, 0.001475], "census-economic-agent": [24.0, 0.000622], "cftc-futures-positioning-agent": [7.0, 0.000187], "chatgpt-agent-api": [23.0, 4e-06], "coinmarketcap-agent": [2.0, 1.2e-05], "daily-liquidity-report": [1.0, 9.8e-05], "dollar-strength-agent": [11.0, 0.002376], "eia-energy-agent": [1.0, 6.4e-05], "enhanced-repo-agent": [26.0, 0.000154], "fedliquidit
+- `11:18:19` storage: day 2026-12-20 | versioning None | warn_days None | trip_days None
+- `11:18:19` storage last assessment: {"day": "2026-12-19", "delta_gb": 5.46, "delta_objects": 122950, "delta_pct": 0.37, "gb": 1491.43, "level": null, "objects": 13135675, "prev": "2026-12-18", "prev_gb": 1485.966, "reason": "growth +5.5 GB (+0.4%), +122950 objects over 2026-12-19"}
+- `11:18:19` S3 line, last 10 days: 2026-12-10 $5.05, 2026-12-11 $6.25, 2026-12-12 $6.86, 2026-12-13 $6.32, 2026-12-14 $7.01, 2026-12-15 $6.94, 2026-12-16 $9.03, 2026-12-17 $8.17, 2026-12-18 $6.37, 2026-12-19 $5.93  (at the Dec 20 run: Dec 16 $9.03, Dec 17 $8.17, Dec 18 $6.37)
+- `11:18:19` ⚠ S3 line $6.94 on 2026-12-15 - above the $6 line (Dec 18 $6.37 at the Dec 20 run); the build week's bank fills; lifecycle / archive are Khalid's call
+- `11:18:19` ⚠ S3 line $9.03 on 2026-12-16 - above the $6 line (Dec 18 $6.37 at the Dec 20 run); the build week's bank fills; lifecycle / archive are Khalid's call
+- `11:18:19` ⚠ S3 line $8.17 on 2026-12-17 - above the $6 line (Dec 18 $6.37 at the Dec 20 run); the build week's bank fills; lifecycle / archive are Khalid's call
+- `11:18:19` ⚠ S3 line $6.37 on 2026-12-18 - above the $6 line (Dec 18 $6.37 at the Dec 20 run); the build week's bank fills; lifecycle / archive are Khalid's call
+- `11:18:19` service spend 2026-12-15: total $13.91 | Amazon Simple Storage Service $6.94, AWS Lambda $5.89, AmazonCloudWatch $0.44, Amazon DynamoDB $0.17, AWS Secrets Manager $0.12, AWS Key Management Service $0.11
+- `11:18:19` service spend 2026-12-16: total $15.41 | Amazon Simple Storage Service $9.03, AWS Lambda $5.33, AmazonCloudWatch $0.44, Amazon DynamoDB $0.13, AWS Secrets Manager $0.12, AWS Key Management Service $0.11
+- `11:18:19` service spend 2026-12-17: total $13.77 | Amazon Simple Storage Service $8.17, AWS Lambda $4.69, AmazonCloudWatch $0.45, Amazon DynamoDB $0.12, AWS Secrets Manager $0.12, Amazon EC2 Container Registry  $0.09
+- `11:18:19` service spend 2026-12-18: total $14.88 | AWS Lambda $7.56, Amazon Simple Storage Service $6.37, AmazonCloudWatch $0.45, Amazon DynamoDB $0.14, AWS Secrets Manager $0.12, Amazon EC2 Container Registry  $0.09
+- `11:18:19` service spend 2026-12-19: total $11.81 | Amazon Simple Storage Service $5.93, AWS Lambda $4.94, AmazonCloudWatch $0.45, Amazon DynamoDB $0.14, AWS Secrets Manager $0.12, Amazon EC2 Container Registry  $0.09
+- `11:18:19` ⚠ justhodl-tv-bars has 3 anomaly holds this month - the third becomes a CAP (manual release only)
+- `11:18:19` ⚠ openbb-websocket-handler has 2 anomaly holds this month - the third becomes a CAP (manual release only)
+- `11:18:21` storage_selftest ok True | scenarios {"quiet": null, "warn": "warn", "trip": "trip", "objects": "trip", "two_warns": "trip", "second": "second"} | live versioning Enabled | live error None
+- `11:18:21` storage_selftest live days: {"2026-12-15": {"gb": 1486.81, "objects": 12592539}, "2026-12-16": {"gb": 1482.976, "objects": 12737583}, "2026-12-17": {"gb": 1479.558, "objects": 12886753}, "2026-12-18": {"gb": 1485.966, "objects": 13012725}, "2026-12-19": {"gb": 1491.43, "objects": 13135675}}
+## B. meter: month-to-date top engines against the $50 per-engine cap
+
+- `11:18:21` engine cap $50.0/month | overrides {} | held [['ecb-data-daily-updater', None, '2026-12-11T04:38:53.552838+00:00'], ['google-trends-agent', None, '2026-12-11T04:38:51.910946+00:00'], ['justhodl-event-coordinator', 431.7289, '2026-10-20T19:42:48.856487+00:00'], ['justhodl-miss-calibrator', 1551.2815, '2026-10-20T19:42:48.856487+00:00'], ['justhodl-tv-bars', 0.46347, '2026-12-16T02:07:37.664209+00:00'], ['ofrapi', None, '2026-10-20T20:55:54.358869+00:00']]
+- `11:18:21` released: {"justhodl-spend-governor-canary": {"at": "2026-11-03T06:33:34.823234+00:00", "mtd_at_release": 0.0, "reason": "ops 6718: trigger-cap live proof complete"}, "justhodl-symdir": {"at": "2026-12-15T23:51:38.646043+00:00", "mtd_at_release": 13.981054, "reason": "Khalid 2026-12-15 23:50 UTC: Lift it (watchlist recount over the daily call limit; recount will be paced)"}, "justhodl-tv-bars": {"at": "2026-12-15T23:51:40.146809+00:00", "mtd_at_release": 0.375811, "reason": "Khalid 2026-12-15 23:50 UTC: Lift it (watchlist recount over the daily call limit; recount will be paced)"}, "macro-financial-intelligence": {"at": "2026-11-02T16:14:44.475751+00:00", "mtd_at_release": 0.0, "reason": "ops 6712: Khalid 2026-11-02 'turn these on' (Oct 20 retire-plan hold lifted)"}, "treasury-api": {"at": "2026-11-02T16:14:45.773612+00:00", "mtd_at_release": 0.0, "reason": "ops 6712: Khalid 2026-11-02 'turn these
+- `11:18:21` month-to-date top 25: symdir $32.06, polygon-bank $4.62, eia-bank $3.15, finra-full $2.01, outcome-checker $1.17, data-census $1.06, signal-genealogy $0.94, fmp-walker $0.93, bank-histories $0.60, thesis-engine $0.57, katlin $0.53, feed-catalog $0.50, wl-engines $0.50, institutions $0.49, tradingview $0.49, fmp-bank $0.49, flow-lookthrough $0.48, tv-bars $0.46, bank-factors $0.46, ecb-deep $0.46
+- `11:18:21` ⚠ engines past half the $50 cap this month: [('justhodl-symdir', 32.062)]
+## C. governor event records since ops 13204 (2026-12-19 11:13 UTC), the relay marker, alarm states
+
+- `11:18:21` event records since the Dec 20 run: 0 | kinds {} | newest -
+- `11:18:21` relay marker 123.2 h old: 3 relayed keys | {"last_key": "***.664209Z-anomaly.json", "updated": "2026-12-16T08:09:08.416315Z", "issues_opened": 5}
+- `11:18:21` alarm justhodl-event-breaker-open: OK since 2026-10-17 01:56:54.883000+00:00
+- `11:18:21` alarm justhodl-guard-lambda-concurrency: OK since 2026-10-16 19:48:24.871000+00:00
+- `11:18:21` alarm justhodl-guard-lambda-invocations-1h: OK since 2026-12-13 23:25:09.196000+00:00
+- `11:18:21` alarm justhodl-runaway-concurrency: OK since 2026-10-17 01:55:30.606000+00:00
+- `11:18:21` alarm justhodl-runaway-duration: OK since 2026-10-17 01:56:37.875000+00:00
+- `11:18:21` alarm justhodl-runaway-invocations: OK since 2026-10-17 01:55:38.491000+00:00
+- `11:18:21` alarm justhodl-s3-live-bucket-size: OK since 2026-10-18 19:38:02.001000+00:00
+- `11:18:21` alarm justhodl-spend-governor-errors: OK since 2026-11-03 07:22:35.553000+00:00
+- `11:18:21` alarm justhodl-spend-governor-heartbeat: OK since 2026-10-16 21:01:44.037000+00:00
+## D. freshness of declared outputs (HEAD, bucket justhodl-dashboard-live)
+
+- `11:18:21` manifest 2026-12-20T16:28:27.022520+00:00 (engine-manifest.v3): 898 engines with data/ keys of 1037 listed, 1728 declared data/ keys
+- `11:18:23` outputs by tier: {'FRESH': 1282, 'DEAD': 184, 'STALE': 238, 'MISSING': 24} (Sun Dec 20, ops 13204: fresh 1287, stale 242, dead 174, missing 24 of 1,727 with 898 engines; Sat Dec 19: 1418 / 107 / 163 / 24; last Monday Dec 14 is the comparable weekday reading)
+- `11:18:23` SILENT engines - ALL outputs 54 h - 7 d old (Sun Dec 20: 32, the Sun/Mon weekly set at 142-167 h; Sat Dec 19: 43): 98
+- `11:18:23` ⚠ 98 engines silent two daily slots on a Monday morning (Sun Dec 20 read 32; the Sunday weekly set should have turned over overnight) - check the list below for a daily engine that stopped
+- `11:18:23`   buyback-scanner: 1 output(s) 167-167 h
+- `11:18:23`   index-inclusion: 1 output(s) 166-166 h
+- `11:18:23`   whales: 1 output(s) 166-166 h
+- `11:18:23`   methodology-scout: 3 output(s) 153-153 h
+- `11:18:23`   fundamental-census: 4 output(s) 149-149 h
+- `11:18:23`   imf-full: 2 output(s) 144-144 h
+- `11:18:23`   nyfed-dealer-survey: 1 output(s) 139-139 h
+- `11:18:23`   inventory-drawdown: 1 output(s) 132-132 h
+- `11:18:23`   capital-inflows-countries: 1 output(s) 132-132 h
+- `11:18:23`   world-data: 3 output(s) 127-127 h
+- `11:18:23`   etf-census: 2 output(s) 125-125 h
+- `11:18:23`   fi-census: 2 output(s) 124-124 h
+- `11:18:23`   equity-ftd: 1 output(s) 92-92 h
+- `11:18:23`   crypto-emergence: 1 output(s) 84-84 h
+- `11:18:23`   analyst-consensus: 1 output(s) 72-72 h
+- `11:18:23`   short-pressure: 1 output(s) 71-71 h
+- `11:18:23`   self-improvement: 1 output(s) 71-71 h
+- `11:18:23`   earnings: 2 output(s) 71-71 h
+- `11:18:23`   esi: 2 output(s) 71-71 h
+- `11:18:23`   coffee-can: 2 output(s) 70-70 h
+- `11:18:23`   digest-trends-ai: 2 output(s) 70-70 h
+- `11:18:23`   price-redundancy: 2 output(s) 70-70 h
+- `11:18:23`   fundamentals-engine: 1 output(s) 70-70 h
+- `11:18:23`   political-trades: 1 output(s) 70-70 h
+- `11:18:23`   term-premium: 1 output(s) 70-70 h
+- `11:18:23`   global-liquidity: 2 output(s) 69-69 h
+- `11:18:23`   strategist: 1 output(s) 69-69 h
+- `11:18:23`   sellside-views: 1 output(s) 69-69 h
+- `11:18:23`   earnings-nlp: 1 output(s) 69-69 h
+- `11:18:23`   china-liquidity: 2 output(s) 69-69 h
+- `11:18:23`   premortem-engine: 2 output(s) 68-68 h
+- `11:18:23`   convexity-scorer: 1 output(s) 68-68 h
+- `11:18:23`   failure-library: 1 output(s) 68-68 h
+- `11:18:23`   bank-stress: 2 output(s) 68-68 h
+- `11:18:23`   gamma-vol: 4 output(s) 68-68 h
+- `11:18:23`   bond-desk: 3 output(s) 67-91 h
+- `11:18:23`   chart-vision: 1 output(s) 67-67 h
+- `11:18:23`   repo-lending: 1 output(s) 67-67 h
+- `11:18:23`   auction-grader: 1 output(s) 67-67 h
+- `11:18:23`   auction-tail: 1 output(s) 67-67 h
+- `11:18:23`   naaim: 1 output(s) 66-66 h
+- `11:18:23`   trade-tickets: 1 output(s) 64-64 h
+- `11:18:23`   auction-desk: 7 output(s) 64-64 h
+- `11:18:23`   bond-warroom: 3 output(s) 64-64 h
+- `11:18:23`   borrow-desk: 1 output(s) 63-63 h
+- `11:18:23`   powell-pivot: 1 output(s) 63-63 h
+- `11:18:23`   corp-bonds: 1 output(s) 63-63 h
+- `11:18:23`   streaming-fanout: 9 output(s) 63-63 h
+- `11:18:23`   cross-asset-regime: 2 output(s) 63-63 h
+- `11:18:23`   capex-pulse: 2 output(s) 63-63 h
+- `11:18:23`   tiingo-news: 1 output(s) 63-63 h
+- `11:18:23`   trend-reversal: 2 output(s) 62-62 h
+- `11:18:23`   crypto-etf-arb: 1 output(s) 62-62 h
+- `11:18:23`   prediction-snapshotter: 1 output(s) 62-62 h
+- `11:18:23`   compound-aggregator: 5 output(s) 62-62 h
+- `11:18:23`   sector-flow-state: 1 output(s) 62-62 h
+- `11:18:23`   13f-price-divergence: 1 output(s) 62-62 h
+- `11:18:23`   consensus-bottom: 1 output(s) 62-62 h
+- `11:18:23`   live-pulse: 2 output(s) 62-62 h
+- `11:18:23`   pnl-tracker: 2 output(s) 62-62 h
+- `11:18:23`   shadow-lab: 1 output(s) 62-62 h
+- `11:18:23`   ma200-reclaim: 2 output(s) 62-62 h
+- `11:18:23`   master-ranker: 1 output(s) 62-62 h
+- `11:18:23`   squeeze-fuel: 1 output(s) 62-62 h
+- `11:18:23`   cds-proxy: 1 output(s) 62-62 h
+- `11:18:23`   commodity-curves: 1 output(s) 61-61 h
+- `11:18:23`   factor-returns: 2 output(s) 61-61 h
+- `11:18:23`   accumulation-radar: 2 output(s) 61-61 h
+- `11:18:23`   options-gamma: 1 output(s) 61-61 h
+- `11:18:23`   polygon-today: 2 output(s) 61-61 h
+- `11:18:23`   spx-ma: 1 output(s) 61-61 h
+- `11:18:23`   fifx-vol-migration: 2 output(s) 61-61 h
+- `11:18:23`   dix: 2 output(s) 61-61 h
+- `11:18:23`   sp500: 2 output(s) 61-61 h
+- `11:18:23`   liquidity-profile: 1 output(s) 61-61 h
+- `11:18:23`   readthrough: 2 output(s) 61-61 h
+- `11:18:23`   global-macro: 1 output(s) 61-61 h
+- `11:18:23`   usd-funding: 1 output(s) 61-61 h
+- `11:18:23`   implied-prob: 1 output(s) 61-61 h
+- `11:18:23`   leading-markets: 2 output(s) 61-61 h
+- `11:18:23` engines with at least one output < 30 h: 730 of 898 (Sun Dec 20: 731 of 898; Sat Dec 19: 801 of 895)
+- `11:18:23` DEAD outputs (>= 7 d), oldest first, 184 total (Dec 20: 174, incl. the seven market-interpreter data/interpretations/* (Anthropic 401 since Dec 13, Khalid's key decision), sec-midas-agg, library/_reviewed, early-warning/oil-flows crossed Dec 20; known: sec-cik-ticker-map + option-flow-research + polygon-options-flow + provider-fund-flow-research crossed Dec 18, etf-holdings-research Dec 17, cryptoquant HTTP 403 (stopped Dec 2), cq-feed, feed-catalog, 10kq-filings, ici-flows, portfolio/snapshot, dealer-gex + option-population-research (Massive off since Dec 7), the monthly census set):
+- `11:18:23`   data/feedback-summary.json: 5543 h (230.9 d)
+- `11:18:23`   data/user-watchlist.json: 5468 h (227.8 d)
+- `11:18:23`   data/user-trades-stats.json: 5468 h (227.8 d)
+- `11:18:23`   data/user-trades.json: 5468 h (227.8 d)
+- `11:18:23`   data/carry-surface/alert-history.json: 4795 h (199.8 d)
+- `11:18:23`   data/_alerts/convergence-radar-alerted.json: 4622 h (192.6 d)
+- `11:18:23`   data/quiver-congress-cache.json: 4293 h (178.9 d)
+- `11:18:23`   data/_cache/chokepoint-irreplaceability.json: 4124 h (171.8 d)
+- `11:18:23`   data/ka-config.json: 3839 h (160.0 d)
+- `11:18:23`   data/khalid-config.json: 3839 h (160.0 d)
+- `11:18:23`   data/_state/fleet-integrity-baseline.json: 3405 h (141.9 d)
+- `11:18:23`   data/ecb-confidence.json: 3376 h (140.7 d)
+- `11:18:23`   data/audit/inventory.json: 3326 h (138.6 d)
+- `11:18:23`   data/calibration-snapshot.json: 3326 h (138.6 d)
+- `11:18:23`   data/asymmetric-scorer.json: 3326 h (138.6 d)
+- `11:18:23`   data/a2a/decisions.json: 3325 h (138.5 d)
+- `11:18:23`   data/a2a/patches.json: 3320 h (138.3 d)
+- `11:18:23`   data/a2a/cli-sessions.json: 3304 h (137.7 d)
+- `11:18:23`   data/_alerts/macro-frontrun-sniffer-alert-state.json: 3298 h (137.4 d)
+- `11:18:23`   data/macro-frontrun-sniffer-history.json: 3298 h (137.4 d)
+- `11:18:23`   data/_state/d1-classification-cache.json: 3294 h (137.3 d)
+- `11:18:23`   data/_state/d1-scan-cursor.json: 3294 h (137.3 d)
+- `11:18:23`   data/audit/approvals.json: 3292 h (137.2 d)
+- `11:18:23`   data/_alerts/frontrun-sniffer-alert-state.json: 3286 h (136.9 d)
+- `11:18:23`   data/frontrun-sniffer-history.json: 3286 h (136.9 d)
+- `11:18:23`   data/auction-crisis-alert-state.json: 3285 h (136.9 d)
+- `11:18:23`   data/divergence-interpreted-state.json: 3283 h (136.8 d)
+- `11:18:23`   data/a2a/threads/0805201645.json: 3280 h (136.7 d)
+- `11:18:23`   data/a2a/registry.json: 3261 h (135.9 d)
+- `11:18:23`   data/a2a/tasks.json: 3261 h (135.9 d)
+- `11:18:23`   data/a2a/stalled.json: 3259 h (135.8 d)
+- `11:18:23`   data/_state/fred-categories.json: 3203 h (133.5 d)
+- `11:18:23`   data/warm/oecd/flow-triplets.json.gz: 3176 h (132.3 d)
+- `11:18:23`   data/warm/portwatch/layer-choice.json: 3157 h (131.5 d)
+- `11:18:23`   data/warm/archived-fred/_index.json: 3080 h (128.3 d)
+- `11:18:23`   data/tv-bars-status.json: 3071 h (128.0 d)
+- `11:18:23`   data/warm/tv-bars/_index.json: 3071 h (128.0 d)
+- `11:18:23`   data/warm/tv-bars/_state.json: 3071 h (128.0 d)
+- `11:18:23`   data/warm/nyfed-research/_manifest.json: 3042 h (126.7 d)
+- `11:18:23`   data/providers/tape/cvd-daily.json: 3008 h (125.4 d)
+- `11:18:23`   data/providers/finra/shortvol.json: 3008 h (125.4 d)
+- `11:18:23`   data/tape-truth.json: 3008 h (125.4 d)
+- `11:18:23`   data/industry-case.json: 3007 h (125.3 d)
+- `11:18:23`   data/floor-audit/config.json: 2961 h (123.4 d)
+- `11:18:23`   data/warm/worldbank-full/catalog.json.gz: 2866 h (119.4 d)
+- `11:18:23`   data/tv-watchlists.json: 2848 h (118.7 d)
+- `11:18:23`   data/warm/gdelt-full/_state/v1-queue.json.gz: 2839 h (118.3 d)
+- `11:18:23`   data/tv-sources.json: 2831 h (118.0 d)
+- `11:18:23`   data/macro-frontrun-sniffer.json: 2482 h (103.4 d)
+- `11:18:23`   data/frontrun-sniffer.json: 2482 h (103.4 d)
+- `11:18:23`   data/portfolio-manager-brief.json: 2476 h (103.2 d)
+- `11:18:23`   data/wealth-plan-snapshot.json: 2470 h (102.9 d)
+- `11:18:23`   data/alert-history.json: 2467 h (102.8 d)
+- `11:18:23`   data/fomc-calibration.json: 2342 h (97.6 d)
+- `11:18:23`   data/history/lev-etf-tilt.json: 2275 h (94.8 d)
+- `11:18:23`   data/config/nyfed-pd-spec.json: 2273 h (94.7 d)
+- `11:18:23`   data/providers/h41/WLRRAFOIAL.json: 2258 h (94.1 d)
+- `11:18:23`   data/composite-snapshots.json: 2256 h (94.0 d)
+- `11:18:23`   data/ath.json: 2251 h (93.8 d)
+- `11:18:23`   data/auction-tenor-signals.json: 2247 h (93.6 d)
+- `11:18:23` outputs that crossed the 7-day line since the Dec 20 run (7-8 d old): 10
+- `11:18:23`   data/fast-filings.json: 8.0 d
+- `11:18:23`   data/13f-security-master.json: 7.8 d
+- `11:18:23`   data/early-warning/bank-funding.json: 7.5 d
+- `11:18:23`   data/warm/korea-trade/releases.json.gz: 7.3 d
+- `11:18:23`   data/_state/ishares-product-map.json: 7.3 d
+- `11:18:23`   data/early-warning/global-liquidity.json: 7.3 d
+- `11:18:23`   data/early-warning/business-formation.json: 7.3 d
+- `11:18:23`   data/early-warning/private-raises.json: 7.3 d
+- `11:18:23`   data/early-warning/oil-flows.json: 7.3 d
+- `11:18:23`   data/warm/china-money/panel.json.gz: 7.0 d
+- `11:18:23` MISSING declared outputs (24): data/_state/signal-alpha-map.json, data/_telegram-chat.json, data/_tmp/trend-reversal-partial.json, data/biotech-catalysts.json, data/earnings-transcripts.json, data/engine-robustness.json, data/ipo-calendar.json, data/kill-switch-state.json, data/prediction-markets.json, data/regsho-threshold.json, data/retail-attention.json, data/retail-flow/history.json, data/sentiment-surveys.json, data/signal-genealogy-research/cache/current.json, data/symbology/bond-cusips.json, data/symdir/wb-indicators.json.gz, data/transcripts-index.json, data/tv-descriptions.json, data/usaspending-contracts.json, data/uspto-patents.json, data/warm/asia-trade/kr/403Y001__exports-imports.json.gz, data/warm/asia-trade/kr/901Y009__industrial-production.json.gz, data/warm/asia-trade/kr/901Y011__manufacturing-shipments.json.gz, data/warm/blackswan/vn_VNINDEX.json
+## E. fleet-error-monitor record + FMP walker / bank hold flags
+
+- `11:18:23` data/_fleet-monitor.json 8.8 h old: version 1.3.0 | at 2026-12-21T02:29:57.235017+00:00 | 1 finding(s)
+- `11:18:23`   {"lambda": "<DLQ>", "severity": "WARNING", "error_category": "DLQ_BACKLOG", "diagnostic_text_private": true, "dlq_depth": {"available": true, "visible": 4381, "inflight": 0, "total": 4381}}
+- `11:18:23` data/warm/fmp/manifest.json 11.6 h old: {"key_status": "ok", "bandwidth_hold_until": null, "bandwidth_note": null}
+- `11:18:23` data/warm/fmp-bank/manifest.json 11.9 h old: {"key_status": "ok", "bandwidth_hold_until": null, "bandwidth_note": null}
+## F. summary
+
+- `11:18:23` alarms_in_alarm: none
+- `11:18:23` anomaly_held: 0
+- `11:18:23` anomaly_holds_month: {"justhodl-symdir": 1, "justhodl-tv-bars": 3, "openbb-websocket-handler": 2}
+- `11:18:23` baseline_usd_day: 11.59
+- `11:18:23` budget_actual: 192.864
+- `11:18:23` budget_forecast: 305.396
+- `11:18:23` cap: 600.0
+- `11:18:23` capped: 6
+- `11:18:23` engines_fresh: 730
+- `11:18:23` engines_missed_two_slots: 98
+- `11:18:23` event_kinds: {}
+- `11:18:23` events_since_13204: 0
+- `11:18:23` held_total: 6
+- `11:18:23` meter_top: symdir $32.06; polygon-bank $4.62; eia-bank $3.15; finra-full $2.01; outcome-checker $1.17; data-census $1.06
+- `11:18:23` mode: enforce
+- `11:18:23` monitor_findings: 1
+- `11:18:23` mtd: 192.86
+- `11:18:23` newly_dead: 10
+- `11:18:23` out_dead: 184
+- `11:18:23` out_fresh: 1282
+- `11:18:23` out_missing: 24
+- `11:18:23` out_stale: 238
+- `11:18:23` outputs: 1728
+- `11:18:23` projected_eom: 326.45
+- `11:18:23` relay_marker_age_h: 123.2
+- `11:18:23` s3_usd_recent: 2026-12-15 6.94; 2026-12-16 9.03; 2026-12-17 8.17; 2026-12-18 6.37; 2026-12-19 5.93
+- `11:18:23` stage: NORMAL
+- `11:18:23` stage_since: 2026-12-01T00:07:37.791633+00:00
+- `11:18:23` storage_day: 2026-12-20
+- `11:18:23` storage_last_gb: 1491.43
+- `11:18:23` storage_last_level: None
+- `11:18:23` storage_live_partial_days: none
+- `11:18:23` version: 1.6.1
+- `11:18:23` versioning: None
+- `11:18:23` ✅ daily health status read; nothing changed (stage NORMAL, MTD $192.864, forecast $305.396, CAP 6, ANOM 0, fresh outputs 1282 of 1728)
