@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hottest Themes · Themes, Funds and Stocks Gaining Momentum, Attention and Inflows · JustHodl.AI</title>
+<meta name="description" content="Which investing themes, theme funds and stocks are heating up: momentum against the S&amp;P 500, attention (trading volume and Wikipedia readers) and fund inflows, ranked on one heat score and shown as heat maps, with the score tested on history since 1996.">
+<meta name="jh-primary-engine" content="justhodl-theme-heat">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#128293;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-board th{cursor:pointer}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-stocks tr[data-sym],.pm-score tr[data-id]{cursor:pointer}.pm-stocks tr[data-sym]:hover td,.pm-score tr[data-id]:hover td{background:#111}
+.pm-stocks th[data-sort]{cursor:pointer}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-board tr[data-id]{cursor:pointer}.pm-board tr[data-id]:hover td{background:#111}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.pm-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.pm-yr .y{color:var(--dim)}.pm-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.pm-yr .bar i{display:block;height:100%}
+.pm-yr .v{text-align:right}
+.pm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.pm-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.pm-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.pm-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+.pm-list li,#cs-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+.pm-tbl tr[data-t],.pm-sec tr[data-sec]{cursor:pointer}.pm-tbl tr[data-t]:hover td,.pm-sec tr[data-sec]:hover td{background:#111}
+.pm-co th[data-sort]{cursor:pointer}
+.pm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.pm-filters button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 10px}
+.pm-filters button.on{color:var(--acc);border-color:var(--acc)}
+.pm-det{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+.th-tm{position:relative;width:100%;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#050505}
+.th-cell{position:absolute;box-sizing:border-box;border:1px solid #000;overflow:hidden;cursor:pointer;padding:3px 5px;color:#fff;font:11px/1.25 var(--mono)}
+.th-cell b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
+.th-cell i{font-style:normal;opacity:.9;text-shadow:0 1px 2px #000}
+.th-cell:hover{outline:2px solid var(--acc);z-index:2}
+.th-bench{background:#16130a;border:1px solid #3a2f10;border-radius:6px;padding:7px 10px;margin:0 0 8px;font-size:12.5px;color:var(--mute)}
+.th-bench b{color:var(--acc)}
+.th-h{display:inline-block;min-width:30px;text-align:center;border-radius:4px;padding:1px 5px;color:#fff;font-weight:600}
+.th-st{font:10.5px var(--mono);border-radius:10px;padding:1px 7px;border:1px solid}
+.th-st.hot{color:#22c55e;border-color:#14532d}.th-st.warm{color:#f59e0b;border-color:#78350f}.th-st.cold{color:#ef4444;border-color:#7f1d1d}.th-st.neu{color:var(--dim);border-color:var(--line2)}
+.pm-tbl tr.ctx td{opacity:.8}
+.pm-tbl tr[data-id],.pm-tbl tr[data-t],.pm-tbl tr[data-sym]{cursor:pointer}.pm-tbl tr[data-id]:hover td,.pm-tbl tr[data-t]:hover td,.pm-tbl tr[data-sym]:hover td{background:#111}
+.pm-tbl th[data-sort]{cursor:pointer}
+.th-legend{display:flex;align-items:center;gap:8px;font:11px var(--mono);color:var(--dim);margin:6px 0}
+.th-legend span{display:inline-block;width:160px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(185,28,28),rgb(38,38,38),rgb(22,163,74))}
+select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:4px;font:11px var(--mono);padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Hottest themes</h1>
+    <p class="subtitle">Which investing themes, theme funds and stocks are heating up. Heat blends three parts, each ranked against every other theme: <b>momentum</b> (return against the S&amp;P 500), <b>attention</b> (how much more the theme's stocks are traded than usual, and Wikipedia readers of its subject) and <b>inflows</b> (net money into its funds as a share of their assets). The momentum measure and the volume weight were picked on 1996-2010 and judged on 2011 onward; inflow history starts in 2025, so inflows carry a fixed third, untested.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/momentum-map.html">Momentum map</a><a href="/money-flow-map.html">Money flow map</a><a href="/institutional-money.html">ETF flows</a><a href="/themes.html">Theme watchlists</a><a href="/decisions.html">Final decisions</a></nav>
+    <div id="th-status" class="pm-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><h2>Today, S&amp;P 500 first <span class="sub">heat 0-100: 75 and up hot, under 35 cold</span></h2><div id="th-today"></div></section>
+  <section id="s-map" data-jh-sec="2"><h2>Theme heat map <span class="sub pm-seg"><button data-th-mode="heat" class="on">Heat</button><button data-th-mode="momentum">Momentum</button><button data-th-mode="attention">Attention</button><button data-th-mode="inflows">Inflows</button><button data-th-mode="change">Heat change</button><button data-th-mode="year">Change on a year</button></span></h2>
+    <div class="pm-seg" style="margin-bottom:8px"><button data-th-kind="theme" class="on">Themes</button><button data-th-kind="assets">Themes and assets</button><button data-th-kind="all">With S&amp;P 500 sectors</button></div>
+    <div id="th-map-bench"></div><div id="th-map"></div>
+    <div class="th-legend">cold <span></span> hot &middot; press a tile for the theme's history, funds and stocks</div></section>
+  <section id="s-themes" data-jh-sec="3"><h2>Every theme, hottest first <span class="sub">S&amp;P 500 pinned on top; press a column to sort, a theme for its detail</span></h2><div id="th-themes"></div></section>
+  <section id="s-theme" data-jh-sec="4"><h2><span id="th-d-title">Theme</span> <span class="sub pm-seg"><select id="th-d-sel" aria-label="Theme"></select><button data-th-chart="level" class="on">Against the S&amp;P 500</button><button data-th-chart="yoy">Change on a year</button><button data-th-chart="heat">Heat since 1996</button><button data-th-chart="heatyoy">Heat change on a year</button><button data-th-chart="attn">Attention</button></span></h2>
+    <div id="th-d-chart" class="pm-chart"></div>
+    <p class="pm-note">The shaded years are before the theme's first fund listed: a fixed basket of today's best-known names in the theme stands in, so those years carry survivorship (companies that failed are not in it). Heat history uses price and trading volume only (there is no inflow history that far back).</p>
+    <h3 class="pm-sub">Its funds</h3><div id="th-d-etfs"></div>
+    <h3 class="pm-sub">Its stocks, hottest first</h3><div id="th-d-stocks"></div></section>
+  <section id="s-etfs" data-jh-sec="5"><h2>Theme fund heat map <span class="sub">size = assets, colour = the mode chosen above; S&amp;P 500 pinned on top of the table</span></h2>
+    <div id="th-etfmap"></div><div id="th-etfs" style="margin-top:10px"></div><button id="th-etf-all" class="pm-btn" type="button">Show all</button></section>
+  <section id="s-stocks" data-jh-sec="6"><h2>Theme stock heat map <span class="sub pm-seg"><select id="th-s-sel" aria-label="Stocks of a theme"></select></span></h2>
+    <div id="th-stockmap"></div>
+    <p class="pm-note">Size = market value. Each stock's heat uses its own momentum against the S&amp;P 500, its own trading against its usual year, and fund buying looked through to it (funds' net creations times the stock's weight in them, as basis points of its market value). Press a tile to open the stock on the chart.</p>
+    <div id="th-stocks"></div><button id="th-stock-all" class="pm-btn" type="button">Show all</button></section>
+  <section id="s-record" data-jh-sec="7"><h2>Tested record <span class="sub pm-seg"><button data-th-rec="curve" class="on">Growth of $1 since 1996</button><button data-th-rec="years">Each year</button></span></h2>
+    <div id="th-rec-chart" class="pm-chart"></div><div id="th-record"></div>
+    <p class="pm-note">Each month the themes are ranked with data known that month and the hottest five are held the next month (equal weight, no costs), against the average of all themes and the S&amp;P 500. The rule was picked on 1996-2010 among 12 versions (four momentum measures &times; three volume weights); 2011 onward is the judged period (shaded on the chart). Theme lines before a fund listed use today's names (survivorship), which flatters the early years for every theme alike.</p></section>
+  <section id="s-method" data-jh-sec="8"><h2>How it is built</h2>
+    <ul class="pm-list">
+      <li><b>Themes</b>: 46 investing themes (artificial intelligence, semiconductors, cybersecurity, nuclear and uranium, defense, gold miners, bitcoin and more), each a group of US-listed funds plus the funds' top holdings; gold, silver and bitcoin funds and the 11 S&amp;P 500 sector funds are shown for context.</li>
+      <li><b>Momentum</b>: the theme's return against the S&amp;P 500 over the measure the test picked, ranked 0-100 across themes.</li>
+      <li><b>Attention</b>: dollar volume of the theme's stocks over the last 21 sessions against the 252 before (median stock), and readers of its Wikipedia articles over the last 30 days against the year before (people only, bots left out). Readership enters only if it helped on 2016-2020.</li>
+      <li><b>Inflows</b>: net creations into the theme's funds over the last 20 and 60 sessions (change in shares outstanding times NAV, from the issuers' own files, ETF Global and FMP) as a share of the funds' assets.</li>
+      <li><b>State</b>: hot (75 and up), warm (55-75), neutral, cold (under 35); "heating" or "cooling" when heat moved 5 points or more in a month.</li>
+      <li>Fund flows cover funds whose issuers publish shares outstanding daily or that FMP carries; a theme with no flow reading has its heat from momentum and attention alone (weights renormalised).</li>
+      <li>Past results do not promise future ones.</li>
+    </ul>
+    <p class="pm-note">Sources: daily prices and volume from the JustHodl warehouse (the same bars the chart draws; Yahoo Finance for the S&amp;P 500 index), fund shares outstanding, NAV and holdings from the issuers, ETF Global and FMP through JustHodl's ETF universe, Wikipedia page views from the Wikimedia REST API.</p></section>
+</div>
+<script src="/jh-theme-heat.js?v=20261221"></script>
+<script>
+  (function () { if (window.JHThemeHeat) window.JHThemeHeat.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

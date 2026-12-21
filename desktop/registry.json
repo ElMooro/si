@@ -51,7 +51,7 @@
         "page:/sector-tilt.html|Sector exposure heat maps: weights, leaders, rotation, years since 1996",
         "page:/industry-leaders-map.html|Industry leaders map",
         "page:/momentum-map.html|Momentum map",
-        "page:/money-flow-map.html|Money flow map", "page:/stat-arb.html|Pairs heat map: S&P 500 leaders against their sector fund or basket",
+        "page:/money-flow-map.html|Money flow map", "page:/theme-heat.html|Hottest themes heat map: themes, funds and stocks by momentum, attention and inflows", "page:/stat-arb.html|Pairs heat map: S&P 500 leaders against their sector fund or basket",
         "page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling",
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
         "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk", "page:/dealer-gamma.html|Dealer gamma map: long or short gamma, every market", "page:/vol-desk.html|Volatility surface heat map: implied vol by strike and expiry",

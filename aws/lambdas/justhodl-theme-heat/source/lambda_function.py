@@ -29,6 +29,7 @@ import math
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -36,7 +37,7 @@ import th_build as B
 from th_catalog import BENCH, THEMES
 
 ENGINE = "justhodl-theme-heat"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/theme-heat.json"
 HIST = "data/theme-heat/history.json"
@@ -51,9 +52,10 @@ FUND_DOC = "data/etf-universe/f/%s.json"
 STOCKS_IN = "data/etf-universe/stocks.json"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 WIKI = "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/%s/%s/%s/%s"
-UA = "Mozilla/5.0 (JustHodl theme-heat; research, personal use)"
+UA = "JustHodlThemeHeat/1.0 (justhodl.ai; personal research)"
 HOLD_TOP = 15
-TICK = re.compile(r"^[A-Z]{1,5}([.\-][A-Z])?$")
+FUND_SET = {e for th in THEMES for e in th["etfs"]} | set(BENCH["funds"])
+TICK = re.compile(r"^[A-Z]{1,5}([.\-][AB])?$")
 SOURCE = [
     {"name": "JustHodl data proxy (warehouse, then Yahoo Finance)", "url": "https://justhodl.ai/chart.html",
      "note": "Daily closes and volume of every theme fund, its stocks and the S&P 500: the same bars the chart draws."},
@@ -70,10 +72,22 @@ def s3():
     return boto3.client("s3")
 
 
-def get_json(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
+def get_json(url, timeout=60, tries=1):
+    last = None
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 404:
+                raise
+            time.sleep(1.5 * (k + 1))
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.0 * (k + 1))
+    raise last
 
 
 def read_s3(client, key, gz=False):
@@ -110,6 +124,8 @@ def fetch_bars(sym):
             if t is not None and c is not None:
                 rows.append((day(t) if isinstance(t, (int, float)) else str(t)[:10], c, v))
         rows = B.clean_daily(rows)
+        if sym in FUND_SET:
+            rows, _ = B.split_fix(rows)    # funds only: a stock can truly halve in a day
         if len(rows) < 30:
             return sym, None, "%d bars" % len(rows)
         return sym, rows, "proxy"
@@ -121,12 +137,12 @@ def fetch_wiki(art, start_month, end_month, start_day, end_day):
     out = {"m": None, "d": None}
     a = urllib.parse.quote(art, safe="")
     try:
-        js = get_json(WIKI % (a, "monthly", start_month, end_month), timeout=30)
+        js = get_json(WIKI % (a, "monthly", start_month, end_month), timeout=30, tries=4)
         out["m"] = {i["timestamp"][:4] + "-" + i["timestamp"][4:6]: i["views"] for i in js.get("items") or []}
     except Exception:  # noqa: BLE001
         pass
     try:
-        js = get_json(WIKI % (a, "daily", start_day, end_day), timeout=30)
+        js = get_json(WIKI % (a, "daily", start_day, end_day), timeout=30, tries=4)
         out["d"] = [[i["timestamp"][:4] + "-" + i["timestamp"][4:6] + "-" + i["timestamp"][6:8], i["views"]] for i in js.get("items") or []]
     except Exception:  # noqa: BLE001
         pass
@@ -248,7 +264,7 @@ def run(event=None):
     end_m = (datetime.strptime(cur_month + "-01", "%Y-%m-%d")).strftime("%Y%m%d") + "00"
     today = datetime.strptime(last_day, "%Y-%m-%d")
     wiki = {}
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         for art, w in pool.map(lambda a: fetch_wiki(a, "2015070100", end_m, (today - timedelta(days=460)).strftime("%Y%m%d"),
                                                      (today - timedelta(days=1)).strftime("%Y%m%d")), arts):
             old = wbank.get(art) or {}
@@ -311,7 +327,7 @@ def run(event=None):
         rec[k]["spx_worst_pct"] = B.drawdown(spx_r)
     # each pillar alone, judged the same way (so the page can show what carries the score)
     alone = {}
-    for name, v, a in (("momentum only", variant, 0.0), ("trading volume only", "m3", 1.0), ("3-month momentum", "m3", 0.0),
+    for name, v, a in (("momentum only (no attention)", variant, 0.0), ("trading volume only", "m3", 1.0), ("3-month momentum", "m3", 0.0),
                        ("6-month momentum", "m6", 0.0), ("12-1 month momentum", "m12_1", 0.0)):
         b2 = B.backtest(panel, fwd, v, a, train + judge)
         s1, s2 = B.period_stats(b2, B.TEST_FROM, B.TRAIN_END), B.period_stats(b2, B.JUDGE_FROM, "9999")
@@ -338,7 +354,9 @@ def run(event=None):
     for w in (0.0, 0.25, 0.5):
         b3 = B.backtest(panel, fwd, variant, att_w, wtrain + wjudge, extra=wsurge_by_month(wsurge), extra_w=w)
         wtab.append({"weight": w, "set": B.period_stats(b3, "2016-07", B.WIKI_TRAIN_END), "judged": B.period_stats(b3, "2021-01", "9999")})
-    wbest = max(wtab, key=lambda r: (r["set"].get("t") or -9))
+    t0 = (wtab[0]["set"].get("t") or 0)
+    better = [r for r in wtab[1:] if (r["set"].get("t") or -9) >= t0 + B.READS_MIN_GAIN]
+    wbest = max(better, key=lambda r: r["set"].get("t")) if better else wtab[0]
     rec["readership"] = {"table": wtab, "picked_weight": wbest["weight"], "verdict": B.verdict(wbest["judged"]) if wbest["weight"] > 0 else "not added (no help on 2016-2020)"}
     wiki_w = wbest["weight"]
     # fund inflows: monthly share of assets from the issuers' daily creations (history is short)
@@ -474,22 +492,27 @@ def flow_monthly(fdocs, cur_month):
 
 
 def fund_flows(t, fdocs, funds, back=0):
+    """A fund's net creations over 5, 20 and 60 sessions. The ETF universe's own sums come first; where it has none (its
+    daily file is shorter than the window), the sum over the days the file has (at least 5 of 20, 30 of 60)."""
     d = fdocs.get(t) or {}
     f = funds.get(t) or {}
-    if back == 0:
-        aum = d.get("aum") or f.get("aum")
-        w5, w20, w60 = d.get("w5", f.get("w5")), d.get("w20", f.get("w20")), d.get("w60", f.get("w60"))
-        run_ = d.get("run", f.get("run"))
-        if w20 is None or w60 is None:
-            s = series_flows(d.get("series"))
-            w5 = w5 if w5 is not None else s.get("w5")
-            w20 = w20 if w20 is not None else s.get("w20")
-            w60 = w60 if w60 is not None else s.get("w60")
-            run_ = run_ if run_ is not None else s.get("run")
-            aum = aum or s.get("aum")
-        return {"aum": aum, "w5": w5, "w20": w20, "w60": w60, "run": run_}
-    s = series_flows(d.get("series"), end_back=back)
-    return {"aum": s.get("aum") or d.get("aum") or f.get("aum"), "w5": s.get("w5"), "w20": s.get("w20"), "w60": s.get("w60"), "run": s.get("run")}
+    series = d.get("series")
+    s = series_flows(series, end_back=back)
+    aum = (d.get("aum") or f.get("aum")) if back == 0 else (s.get("aum") or d.get("aum") or f.get("aum"))
+    w5 = d.get("w5", f.get("w5")) if back == 0 else None
+    w20 = d.get("w20", f.get("w20")) if back == 0 else None
+    w60 = d.get("w60", f.get("w60")) if back == 0 else None
+    run_ = d.get("run", f.get("run")) if back == 0 else s.get("run")
+    days20, days60 = (20 if w20 is not None else 0), (60 if w60 is not None else 0)
+    if w5 is None:
+        w5, _ = B.window_flows(series, 5, 3, back)
+    if w20 is None:
+        w20, days20 = B.window_flows(series, 20, 5, back)
+    if w60 is None:
+        w60, days60 = B.window_flows(series, 60, 30, back)
+    if run_ is None:
+        run_ = s.get("run")
+    return {"aum": aum or s.get("aum"), "w5": w5, "w20": w20, "w60": w60, "run": run_, "days20": days20, "days60": days60}
 
 
 def cut(rows, back):
@@ -501,13 +524,17 @@ def today_rows(themes, members, daily, spx_rows, fdocs, funds, wiki, variant, ba
     end_day = spx[-1][0]
     out = {}
     for th in themes:
-        line_sym = next((e for e in th["etfs"] if e in daily and len(daily[e]) > 300), None)
-        rows = None
-        if line_sym:
-            rows = [r for r in daily[line_sym] if r[0] <= end_day]
-        elif th.get("proxy") in daily:
-            rows = [r for r in daily[th["proxy"]] if r[0] <= end_day]
-        mm = B.dmeasures(rows, spx) if rows and len(rows) > 300 else {}
+        fsyms = [e for e in th["etfs"] if e in daily and len(daily[e]) > 300]
+        if not fsyms and th.get("proxy") in daily:
+            fsyms = [th["proxy"]]
+        line_sym = fsyms[0] if fsyms else None
+        per = []
+        for e in fsyms:
+            rws = [r for r in daily[e] if r[0] <= end_day]
+            if len(rws) > 300:
+                per.append((B.dmeasures(rws, spx), B.dret(rws, 21), B.dret(rws, 63), B.dret(rws, 252)))
+        mm = {k: B.median_of([p[0].get(k) for p in per]) for k in ("m1", "m3", "m6", "m12_1")} if per else {}
+        r1m, r3m, r12m = (B.median_of([p[i] for p in per]) for i in (1, 2, 3)) if per else (None, None, None)
         names = [n for n in members[th["id"]]["names"] if n in daily] or [e for e in th["etfs"] if e in daily]
         surges = []
         for n in names:
@@ -537,8 +564,8 @@ def today_rows(themes, members, daily, spx_rows, fdocs, funds, wiki, variant, ba
         out[th["id"]] = {"id": th["id"], "name": th["name"], "kind": th["kind"], "line": line_sym or th.get("proxy"),
                          "mm": mm, "vol": vs, "reads": reads,
                          "aum": aum or None, "w5": w5, "w20": w20, "w60": w60, "p5": p5, "p20": p20, "p60": p60,
-                         "r1m": B.dret(rows, 21) if rows else None, "r3m": B.dret(rows, 63) if rows else None,
-                         "r12m": B.dret(rows, 252) if rows else None, "names": len(names)}
+                         "r1m": r1m, "r3m": r3m, "r12m": r12m, "names": len(names),
+                         "flow_days": min([f["days20"] for f in flows if f.get("w20") is not None] or [0])}
     return out
 
 
@@ -591,7 +618,7 @@ def rank_today(now, ago, W, wiki_w, variant):
                     "reads_surge_pct": _p(math.exp(r["reads"]) - 1) if r["reads"] is not None else None,
                     "aum": _r0(r["aum"]), "flows": {"w5": _r0(r["w5"]), "w20": _r0(r["w20"]), "w60": _r0(r["w60"]),
                                                     "p5": r["p5"], "p20": r["p20"], "p60": r["p60"]},
-                    "names": r["names"]})
+                    "names": r["names"], "flow_days": r.get("flow_days")})
     out.sort(key=lambda x: -(x["heat"] if x["heat"] is not None else -1))
     for i, r in enumerate(out):
         r["rank"] = i + 1
@@ -610,7 +637,7 @@ def etf_today(themes, daily, spx_rows, fdocs, funds, variant, W, themes_out):
             meta = funds.get(e) or {}
             rows[e] = {"t": e, "name": meta.get("name") or (fdocs.get(e) or {}).get("name"), "theme": th["id"], "theme_name": th["name"],
                        "kind": th["kind"], "mm": B.dmeasures(d, spx_rows), "vol": B.dvol_surge(d), "reads": None,
-                       "aum": f["aum"], "w5": f["w5"], "w20": f["w20"], "w60": f["w60"], "run": f["run"],
+                       "aum": f["aum"], "w5": f["w5"], "w20": f["w20"], "w60": f["w60"], "run": f["run"], "days20": f["days20"],
                        "p20": B.flow_share(f["w20"], f["aum"]), "p60": B.flow_share(f["w60"], f["aum"]),
                        "r1m": B.dret(d, 21), "r3m": B.dret(d, 63), "r12m": B.dret(d, 252), "inception": meta.get("inception") or (fdocs.get(e) or {}).get("inception")}
     sc = pillar_scores(rows, variant, W, 0.0)
@@ -623,7 +650,7 @@ def etf_today(themes, daily, spx_rows, fdocs, funds, variant, W, themes_out):
                     "ret": {"1m": _p(r["r1m"]), "3m": _p(r["r3m"]), "12m": _p(r["r12m"])},
                     "volume_surge_pct": _p(math.exp(r["vol"]) - 1) if r["vol"] is not None else None,
                     "aum": _r0(r["aum"]), "flows": {"w5": _r0(r["w5"]), "w20": _r0(r["w20"]), "w60": _r0(r["w60"]),
-                                                    "p20": r["p20"], "p60": r["p60"], "run": r["run"]}})
+                                                    "p20": r["p20"], "p60": r["p60"], "run": r["run"], "days20": r["days20"]}})
     out.sort(key=lambda x: -(x["heat"] if x["heat"] is not None else -1))
     for i, r in enumerate(out):
         r["rank"] = i + 1

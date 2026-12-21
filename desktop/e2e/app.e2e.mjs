@@ -847,6 +847,20 @@ try {
     await windowShot('19e-sector-exposure');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- hottest themes heat map (Khalid, Dec 21): the Heatmaps entry opens theme-heat.html with the theme, fund and stock heat maps drawn, S&P 500 first ----
+  { const href = '/theme-heat.html';
+    const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
+    check('Hottest themes heat map is in the Heatmaps group', heat.includes(href), heat.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-th-ready')!=='1')return '';var b=document.querySelector('#th-themes tbody tr');return JSON.stringify({bench:!!(b&&b.classList.contains('bench')),themes:document.querySelectorAll('#th-themes tr[data-id]').length,tiles:document.querySelectorAll('#th-map .th-cell').length,etf:document.querySelectorAll('#th-etfmap .th-cell').length,stock:document.querySelectorAll('#th-stockmap .th-cell').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Hottest themes heat maps draw in the app with the S&P 500 first', !!v && v.bench && v.themes >= 40 && v.tiles >= 40 && v.etf >= 40 && v.stock >= 40, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19h-theme-heat');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
   // ---- Fed holdings and ICE BofA heat maps (Khalid, Dec 16): each Heatmaps entry opens its desk with the heat map drawn on top, totals / US Corporate first ----
   for (const [href, first, min, shot, label] of [['/securities-held-outright.html', 'WSHOSHO', 20, '19f-fed-holdings-heat', 'Fed holdings'], ['/ice-bofa-indices.html', 'BAMLC0A0CM', 30, '19g-ice-bofa-heat', 'ICE BofA']]) {
     const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);

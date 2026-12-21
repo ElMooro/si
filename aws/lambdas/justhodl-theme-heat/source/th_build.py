@@ -21,7 +21,8 @@ TEST_FROM = "1996-01"
 WIKI_TRAIN_END = "2020-12"     # readership exists from July 2015: set on 2016-07..2020-12, judged 2021 on
 TOP_N = 5                      # the hottest five themes each month
 MOM_VARIANTS = ("m3", "m6", "m12_1", "mblend")
-ATT_WEIGHTS = (0.0, 0.25, 0.5)
+ATT_WEIGHTS = (0.25, 0.5)       # Khalid asked for attention in the score: the test picks how much, not whether
+READS_MIN_GAIN = 0.5            # readership is added only if it lifts the set-years t by at least this much
 FLOW_WEIGHT = 1.0 / 3.0        # fixed: too little history to test
 DAYS = {"m1": 21, "m3": 63, "m6": 126, "m12": 252}
 HOT, WARM, COOL = 75.0, 55.0, 35.0
@@ -45,6 +46,37 @@ def clean_daily(rows):
             v = None
         out[d] = (d, c, v if (v is not None and v >= 0) else None)
     return [out[k] for k in sorted(out)]
+
+
+SPLITS = (2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100)
+
+
+def split_fix(rows):
+    """Undo share splits a bar source left unadjusted: a one-day move within 3% of an exact split ratio (1:2, 3:1 ...)
+    and larger than 45% rescales every earlier close (volume the other way). -> (rows, number of fixes)"""
+    if len(rows) < 2:
+        return rows, 0
+    out = list(rows)
+    fixes = 0
+    for i in range(len(out) - 1, 0, -1):
+        a, b = out[i - 1][1], out[i][1]
+        if a <= 0:
+            continue
+        r = b / a
+        if 0.55 < r < 1.8:
+            continue
+        hit = None
+        for k in SPLITS:
+            for target in (1.0 / k, float(k)):
+                if abs(r / target - 1) <= 0.03:
+                    hit = target
+        if hit is None:
+            continue
+        fixes += 1
+        for j in range(i):
+            d, c, v = out[j]
+            out[j] = (d, c * hit, (v / hit) if v else v)
+    return out, fixes
 
 
 def to_monthly(rows):
@@ -302,6 +334,25 @@ def verdict(judge):
     if m < 0 and t <= -1.65:
         return "reverses"
     return "none"
+
+
+def median_of(xs):
+    xs = sorted(x for x in xs if x is not None)
+    if not xs:
+        return None
+    n = len(xs)
+    return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
+def window_flows(series, n, min_days, end_back=0):
+    """sum of the last n daily net creations (or as many as exist, at least min_days) and the days used"""
+    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 2 and r[1] is not None]
+    if end_back:
+        rows = rows[:-end_back] if len(rows) > end_back else []
+    part = rows[-n:]
+    if len(part) < min_days:
+        return None, 0
+    return sum(r[1] for r in part), len(part)
 
 
 def pick_rule(panel, fwd, months_train):
