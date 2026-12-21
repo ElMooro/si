@@ -495,9 +495,11 @@
     var rib = HIST.gate.map(function (v, i) { return [HIST.dates[i], !!v]; });
     drawChart($("bc-gchart"), { series: [{ name: "S&P 500 (green ribbon: every market rule passed that week)", color: AMB, pts: HIST.dates.map(function (d, k) { return [d, HIST.series.spx[k]]; }) }], ribbon: rib, h: 260, fmt: function (v) { return v.toFixed(0); } });
   }
+  /* the rule's number as the page shows it: his rules in his order, the ones he added later lettered after the rule they sit beside */
+  function numLabel(n) { var L = { 3.1: "3b", 3.2: "3c", 6.1: "6b", 8.5: "8b", 8.6: "8c", 8.7: "8d", 12.5: "12b", 14.5: "14b" }; return L[n] || String(n); }
   function ruleChips() {
     var rows = (DOC.macro || {}).rules || [];
-    return rows.map(function (r) { return "<button type=button data-bc-chart='" + esc(r.id) + "' class='" + (r.id === chartRule ? "on" : "") + "'>" + esc(r.n === 8.5 ? "8b" : String(r.n)) + ". " + esc(r.label.split(" (")[0]) + "</button>"; }).join("");
+    return rows.map(function (r) { return "<button type=button data-bc-chart='" + esc(r.id) + "' class='" + (r.id === chartRule ? "on" : "") + "'>" + esc(numLabel(r.n)) + ". " + esc(r.label.split(" (")[0]) + "</button>"; }).join("");
   }
 
   var seq = 0;
@@ -522,6 +524,7 @@
         $("bc-asset").innerHTML = assetCards(rules) + "<p class=pm-note>Read in your browser from " + esc(sym) + "'s full daily history (" + esc(ymd(d[0].time)) + " to " + esc(ymd(d[d.length - 1].time)) + ") with the chart's own technical math; the screener reads every stock with the same rules.</p>";
         $("bc-coname").textContent = sym;
         drawTabBar(); drawTab(curTab);
+        doc.body.setAttribute("data-bc-asset", sym);
       });
     }).catch(function (e) { if (my === seq) $("bc-verdict").innerHTML = "<div class=pm-empty>Could not read " + esc(sym) + " (" + esc(e && e.message) + ").</div>"; });
   }
