@@ -1,5 +1,5 @@
 /* jh-reskin-skip */
-/* jh-color-tags 1.0.0 — colour tags on anything (Khalid 2026-12-21: "In Economic calendar i should be able to color tag
+/* jh-color-tags 1.0.1 — colour tags on anything (Khalid 2026-12-21: "In Economic calendar i should be able to color tag
  * anyone i want also i should be able to see all the tickers and data based on color tag. For ex: i should have a
  * watchlist that have everything i tagged red").
  *
@@ -240,8 +240,8 @@
   // ------------------------------------------------------------------ the colour picker
   var pop = null;
   function closePicker() { if (pop) { pop.remove(); pop = null; } }
-  function picker(anchor, cur, onPick, title) {
-    closePicker();
+  // the dots and the picker share one style sheet, put in at once so a page's tag dots show before any picker opens
+  function ensureCss() {
     if (!doc.getElementById("jh-ctag-css")) {
       var st = doc.createElement("style"); st.id = "jh-ctag-css";
       st.textContent = ".jh-ctag-pop{position:fixed;z-index:2147483000;background:#131722;border:1px solid #2a2e39;border-radius:8px;padding:8px 10px;box-shadow:0 8px 28px rgba(0,0,0,.55);font:12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#d1d4dc;max-width:280px}" +
@@ -252,6 +252,10 @@
         ".jh-ctag.set{border:0}.jh-ctag:hover{border-color:#d1d4dc}";
       (doc.head || doc.documentElement).appendChild(st);
     }
+  }
+  ensureCss();
+  function picker(anchor, cur, onPick, title) {
+    closePicker(); ensureCss();
     pop = doc.createElement("div"); pop.className = "jh-ctag-pop"; pop.setAttribute("role", "dialog");
     pop.innerHTML = (title ? '<div class="h">' + String(title).replace(/[<>&]/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]; }) + "</div>" : "") +
       '<div class="r">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (cur === c[0] ? "on" : "") + '" style="background:' + c[1] + '" title="' + c[0].charAt(0).toUpperCase() + c[0].slice(1) + '" aria-label="Tag ' + c[0] + '"></button>'; }).join("") +
@@ -274,7 +278,7 @@
   root.addEventListener("jh-tvwl-changed", fire);
   doc.addEventListener("visibilitychange", function () { if (!doc.hidden) pull(); });
   var api = Object.assign({}, pure, {
-    version: "1.0.0",
+    version: "1.0.1",
     get: current, set: set, snapshot: snapshot, openList: openList, picker: picker, closePicker: closePicker,
     pull: pull, status: function () { return status; },
     onChange: function (cb) { listeners.push(cb); },

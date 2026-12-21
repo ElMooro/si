@@ -1,4 +1,4 @@
-"""ops 14200 - live proof of colour tags in the economic calendar (Khalid, 2026-12-21 19:08 UTC: "In Economic calendar i should
+"""ops 14201 - live proof (14200 again after the dot style fix) of colour tags in the economic calendar (Khalid, 2026-12-21 19:08 UTC: "In Economic calendar i should
 be able to color tag anyone i want also i should be able to see all the tickers and data based on color tag. For ex: i should
 have a watchlist that have everything i tagged red etc").
 
@@ -32,7 +32,7 @@ _src = open(_s.origin).read().split("\nwith report(")[0].split("\nif __name__")[
 exec(compile(_src, _s.origin, "exec"), p8040.__dict__)
 safe_eval = p8040.safe_eval
 
-NAME = "ops_14200_color_tags_live"
+NAME = "ops_14201_color_tags_live"
 BASE = "https://justhodl.ai"
 
 FIRST_TAGGABLE = """() => {
@@ -56,14 +56,14 @@ with report(NAME) as r:
     live = False
     for _ in range(80):
         try:
-            if 'version: "1.0.0"' in p8040.get("/jh-color-tags.js") and "function colorList(" in p8040.get("/econ-calendar.html") \
+            if 'version: "1.0.1"' in p8040.get("/jh-color-tags.js") and "function colorList(" in p8040.get("/econ-calendar.html") \
                     and "colorTag: function (mut)" in p8040.get("/jh-tv-watchlist.js"):
                 live = True
                 break
         except Exception:  # noqa: BLE001
             pass
         time.sleep(30)
-    if not check(live, "justhodl.ai serves jh-color-tags.js 1.0.0, econ-calendar.html with colour lists and jh-tv-watchlist.js colorTag"):
+    if not check(live, "justhodl.ai serves jh-color-tags.js 1.0.1, econ-calendar.html with colour lists and jh-tv-watchlist.js colorTag"):
         sys.exit(1)
 
     sp = p8040.ensure_playwright(r.log)
