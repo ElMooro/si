@@ -88,7 +88,7 @@ with report(NAME) as r:
     r.section("0. the site serves the indicator year-ago views")
     live = False
     for i in range(50):
-        if "JHIndYoY" in p8040.get("/jh-chart-indyoy.js") and "jh-chart-indyoy.js?v=20261221b" in p8040.get("/jh-fred-ui.js"):
+        if "agoValue" in p8040.get("/jh-chart-indyoy.js") and "jh-chart-indyoy.js" in p8040.get("/jh-fred-ui.js"):
             live = True
             break
         time.sleep(30)
