@@ -43,7 +43,11 @@ class ProviderTests(unittest.TestCase):
     def test_redirects_are_disabled(self):self.assertIsNone(provider.NoRedirect().redirect_request(None,None,302,'',{},'https://elsewhere.invalid'))
 
 class NasdaqTests(unittest.TestCase):
-    def setUp(self):self.module=handler('nasdaq-datalink-agent')
+    def setUp(self):
+        self.module=handler('nasdaq-datalink-agent')
+        # The shared Nasdaq rate cap (ndl_limit) reads S3; offline tests must never depend on a live lock or stop.
+        ndl=types.ModuleType('ndl_limit');ndl.acquire=lambda *a,**k:None;ndl.release=lambda *a,**k:None;ndl.stop429=lambda *a,**k:None
+        self._ndl=patch.dict(sys.modules,{'ndl_limit':ndl});self._ndl.start();self.addCleanup(self._ndl.stop)
     def test_all_history_and_missing_latest_are_retained(self):
         rows=[[f'2026-08-{day:02}',None if day==24 else day] for day in range(24,0,-1)]
         self.module.get_json=lambda u:{'dataset_data':{'column_names':['Date','Value'],'data':rows}}
