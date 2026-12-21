@@ -1864,11 +1864,11 @@
    "status": "success"
   },
   "aws/ops/pending/ops_13402_decision_desk_first_run.py": {
-   "commit": "4efe42954609a0f04414811b1044e4e53ccd8df9",
-   "recorded_at": "2026-12-21T15:47:37Z",
-   "run_id": "50830313248",
-   "sha256": "c802dab142b0206de20c01eaa6205a976aab1f4a7a5af5e64cb69b42f944851a",
-   "status": "failure"
+   "commit": "6c88a052675019a2a26ef07a2eece2d38a9224cd",
+   "recorded_at": "2026-12-21T15:51:35Z",
+   "run_id": "50836825032",
+   "sha256": "f4649d77d6fa88a3de81964d379746a9b9a4fa756bad4186b026e8e5f86d2988",
+   "status": "success"
   },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
