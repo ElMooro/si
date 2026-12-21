@@ -245,6 +245,8 @@ def against(k, r):
             out.append("Money has left its funds over the last 20 trading days.")
     elif k == "score" and r.get("read") != "buy":
         out.append("Its combined score reads \"%s\", not \"buy\". It is only the best of the rest." % (r.get("read") or "hold"))
+    if k == "score" and C.finite(r.get("chg_1y")) and r["chg_1y"] <= -5:
+        out.append("Its score is down from %.0f a year ago." % (r["score"] - r["chg_1y"]))
     return out
 
 
@@ -279,8 +281,8 @@ def why_score(r):
     pos = [PARTS[p["t"]] for p in sorted(r.get("parts") or [], key=lambda p: -(p.get("c") or 0)) if (p.get("c") or 0) > 0.02 and p["t"] in PARTS][:2]
     if pos:
         out.append((" and ".join(pos)).capitalize() + ".")
-    if C.finite(r.get("chg_1y")):
-        out.append("A year ago its score was %.0f." % (r["score"] - r["chg_1y"]))
+    if C.finite(r.get("chg_1y")) and r["chg_1y"] >= 5:
+        out.append("Its score is up from %.0f a year ago." % (r["score"] - r["chg_1y"]))
     return out
 
 
@@ -294,7 +296,7 @@ def market(inp):
         score = ax[0].get("score") if ax else None
     off = C.finite(score) and score <= C.RISK_OFF
     reads = [{"id": "risk", "name": "Market regime", "page": "/regime-verdict.html", "read": h.get("risk") or "No read", "lean": "wait" if off else "buy",
-              "note": "Risk score %+.2f. The tested rule waits at %.2f or lower." % (score, C.RISK_OFF) if C.finite(score) else "No score today.", "tested": True}]
+              "note": ("Risk score %+.2f. The tested rule waits at %.2f or lower." % (score, C.RISK_OFF)).replace("-", "\u2212") if C.finite(score) else "No score today.", "tested": True}]
     c = dd.get("conclusion") or {}
     if c.get("stance"):
         d = "defens" in c["stance"].lower() or "reduce" in c["stance"].lower()

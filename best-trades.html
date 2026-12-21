@@ -32,7 +32,7 @@ a{color:var(--acc)}
 .bt-act{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.1;color:var(--warn)}
 .bt-banner.buy .bt-act{color:var(--up)}
 .bt-say{color:var(--mute);font-size:13px;margin-top:6px}.bt-say b{color:var(--txt)}
-.bt-reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.bt-reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .bt-read{border:1px solid var(--line);border-top:3px solid var(--dim);border-radius:6px;padding:8px 10px;text-decoration:none;color:var(--txt);display:block;background:#050505}
 .bt-read.wait{border-top-color:var(--warn)}.bt-read.buy{border-top-color:var(--up)}
 .bt-read .l{font-size:11px;color:var(--dim)}.bt-read .r{font-family:var(--mono);font-weight:700;font-size:14px}.bt-read .n{font-size:11.5px;color:var(--mute);line-height:1.4}
@@ -91,10 +91,10 @@ details{border:1px solid var(--line);border-radius:8px;margin-top:10px}summary{c
     <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/decisions.html">Final decisions</a><a href="/buy-check.html">Buy checklist</a><a href="/pick-models.html">Picking models</a><a href="/regime-board.html">Regime board</a><a href="/theme-heat.html">Hottest themes</a><a href="/combined-score.html">Combined score</a><a href="/sell.html">When to sell</a></nav>
     <div id="bt-banner" class="bt-banner" role="status"><div class="bt-say">Loading&hellip;</div></div>
   </header>
-  <section id="s-picks" data-jh-sec="1"><h2>Today's list, S&amp;P 500 first <span class="sub" id="bt-asof"></span></h2><div id="bt-list" class="bt-list"></div>
+  <section id="s-picks" data-jh-sec="1"><h2>Today's list, S&amp;P 500 first <span class="sub" id="bt-asof"></span></h2><div id="bt-list" class="bt-list" data-jh-chrome></div>
     <p class="bt-note" id="bt-list-note"></p></section>
   <section id="s-record" data-jh-sec="2"><h2>Does the list beat the S&amp;P 500? <span class="sub bt-seg"><button type="button" data-bt-view="lvl" class="on">Growth of $1</button><button type="button" data-bt-view="yoy">Change on a year</button><button type="button" data-bt-view="years">Year by year</button></span></h2>
-    <div id="bt-verdict" class="bt-verdict"></div>
+    <div id="bt-verdict" class="bt-verdict" data-jh-chrome></div>
     <div id="bt-key" class="bt-key"></div>
     <div id="bt-chart" class="bt-chart"></div>
     <div id="bt-stats" style="margin-top:12px"></div></section>
