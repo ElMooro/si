@@ -94,7 +94,7 @@ def documents(state, readings, conclusion, cal, px, start, log, summary, gen, op
         if meta["kind"] == "book":
             r["weights"] = (state["weights"].get(sid) or [[None, {}]])[-1][1]
         rows.append(r)
-        if fl and fl["nav"]:
+        if fl and fl["nav"] and (r.get("lead") is not None or len(fl["nav"]) < 2):
             nav[sid] = {"from": fl["from"], "v": fl["nav"]}
     order = {s[0]: i for i, s in enumerate(S.SOURCES)}
     rows.sort(key=lambda r: (r.get("lead") is None, -(r.get("lead") or 0), order[r["id"]]))

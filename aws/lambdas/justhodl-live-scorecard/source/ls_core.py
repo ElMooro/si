@@ -260,7 +260,8 @@ def follow(sid, kind, state, cal, px, rets, start):
             eps.append((a, z, rets.get(e["k"])))
         for t in range(s0 + 1, n):
             got = [r[t] if r[t] is not None else 0.0 for a, z, r in eps if a < t <= z and r is not None]
-            x = sum(got) / len(got) if got else (bill[t] or 0.0)
+            # an empty buy list waits in bills; an empty sell list warns of nothing, so it neither leads nor lags that day
+            x = sum(got) / len(got) if got else ((spy[t] if kind in ("sell", "wide_sell") else bill[t]) or 0.0)
             held.append(len(got))
             nav.append(nav[-1] * (1 + x))
             spx.append(spx[-1] * (1 + (spy[t] or 0.0)))
@@ -361,7 +362,9 @@ def score_source(sid, meta, state, cal, fl):
         nav, spx = fl["nav"], fl["spx"]
         out.update({"from": fl["from"], "ret": _r(nav[-1] / nav[0] - 1), "spx": _r(spx[-1] / spx[0] - 1), "mdd": _r(max_dd(nav)), "spx_mdd": _r(max_dd(spx))})
         d = out["ret"] - out["spx"]
-        out["lead"] = _r(-d if sell else d)
+        if sell and not any(fl.get("held") or []):
+            out["ret"] = d = None          # it has never named anything
+        out["lead"] = None if d is None else _r(-d if sell else d)
         if fl.get("held"):
             out["held"] = fl["held"][-1]
     out["verdict"] = verdict((fl or {}).get("nav") or [], (fl or {}).get("spx") or [], sell)

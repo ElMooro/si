@@ -156,6 +156,18 @@ def following_a_list_is_equal_parts_and_bills_when_empty():
 
 
 @test
+def an_empty_sell_list_neither_leads_nor_lags():
+    st, w = K.new_state("x"), world()
+    K.apply_part(st, part("1", "2026-12-21T22:30:00+00:00", {"s": calls("sell")}), KN)
+    K.grade_episodes(st, CAL, w)
+    rets = {k: K.daily(v["tr"]) for k, v in w.items()}
+    f = K.follow("s", "sell", st, CAL, w, rets, 3)
+    assert f["nav"] == f["spx"]
+    r = K.score_source("s", {"kind": "sell", "name": "s", "family": "f", "page": "/"}, st, CAL, f)
+    assert r["lead"] is None and r["ret"] is None and r["verdict"]["status"] == "early"
+
+
+@test
 def a_timing_signal_holds_its_share_of_the_index():
     st, w = K.new_state("x"), world()
     K.apply_part(st, part("1", "2026-12-21T22:30:00+00:00", {"t": {"status": "read", "expo": .5, "text": "half"}}), KN)
