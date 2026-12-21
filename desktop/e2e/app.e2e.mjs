@@ -596,6 +596,14 @@ try {
     await sleep(3000);
     check('ETH daily history reaches its first trading month, August 2015 (was November 2017)', !!ev && ev.first <= '2015-08-31', ev);
     await windowShot('01x-eth-full-history');
+    // red divergence shading in the RS line vs SPY window (Khalid, 2026-12-21 17:39: "the big divergence between price on chart and rs line should be highled in red")
+    await chartJs("(function(){if(window.jhToggleIndicator)window.jhToggleIndicator('rsline',true);return 1})()");
+    const dvs = await until(() => chartJs("(function(){var p=document.querySelector('#oscwrap .osc[data-oid=\"rsline\"]');var c=p&&p.querySelector('.jhiy-dv');var s=window.JHIndYoY&&window.JHIndYoY.divState?window.JHIndYoY.divState('rsline'):null;if(!c||!s)return '';return JSON.stringify({chip:c.textContent,tested:c.title.indexOf('Tested on 84')>=0,st:s})})()"), 30000);
+    const dvv = dvs ? JSON.parse(dvs) : null;
+    await sleep(1500);
+    await windowShot('01x2-rs-divergence');
+    check('the RS line vs SPY window shades big price vs RS line divergences red, with the tested record', !!dvv && dvv.tested && dvv.st.stretches >= 1, dvv);
+    await chartJs("(function(){if(window.jhToggleIndicator)window.jhToggleIndicator('rsline',false);return 1})()");
     if (prevSym && prevSym !== 'ETH-USD') await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol(" + JSON.stringify(prevSym) + ");var s=document.querySelector(\"#rngbar [data-view='screen']\");if(s)s.click();return 1})()");
     await sleep(2500);
   }

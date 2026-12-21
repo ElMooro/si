@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.1.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.2.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -138,6 +138,29 @@
     return out;
   }
 
+  /* Divergence between price and the RS line (2026-12-21, Khalid: "In the RS line vs SPY (rollover) the big divergence between price on
+     chart and rs line should be highlighted in red"). Over the last N calendar days price rose while the RS line fell; strength =
+     the smaller of the two moves (log), in units of the stock's own N-day volatility (daily moves over the last year, scaled to N days).
+     A day is shaded when strength >= k. Tuned by scripts/rs_divergence_study.js, see DIV. Nothing looks ahead. */
+  function divergence(rs, bars, p) {
+    p = p || {}; var N = (p.N || 60) * DAY, k = p.k != null ? p.k : 0.5, off = k * (p.off != null ? p.off : 1), was = false, i;
+    var close = {}; for (i = 0; i < (bars || []).length; i++) { var b = bars[i]; if (b && num(b.close) && b.close > 0) close[tsec(b.time)] = b.close; }
+    var T = [], P = [], S = [], orig = [];
+    for (i = 0; i < (rs || []).length; i++) { var x = rs[i]; if (!x || !num(x.value) || !(x.value > 0)) continue; var t = tsec(x.time); if (close[t] == null) continue; T.push(t); P.push(Math.log(close[t])); S.push(Math.log(x.value)); orig.push(x.time); }
+    var out = [], j = 0, v0 = 0, r1 = 0, r2 = 0, rn = 0, lo = 0;
+    for (i = 0; i < T.length; i++) {
+      while (j + 1 < i && T[j + 1] <= T[i] - N) j++;
+      if (i > 0) { var d = P[i] - P[i - 1]; r1 += d; r2 += d * d; rn++; }
+      while (lo + 1 < i && T[lo + 1] < T[i] - 365 * DAY) { var d0 = P[lo + 1] - P[lo]; r1 -= d0; r2 -= d0 * d0; rn--; lo++; }
+      if (T[j] > T[i] - N || T[i] - T[0] < 365 * DAY || rn < 40) { was = false; out.push({ time: orig[i], s: null }); continue; }
+      var sd = Math.sqrt(Math.max(1e-12, (r2 - r1 * r1 / rn) / (rn - 1))), perYear = rn / ((T[i] - T[lo]) / (365 * DAY)), sigN = sd * Math.sqrt(perYear * (T[i] - T[j]) / (365 * DAY));
+      var dp = P[i] - P[j], dr = S[i] - S[j], st = Math.min(dp, -dr) / sigN;
+      was = was ? st >= off : st >= k; /* switches on at k and stays on until it drops under off (no flicker) */
+      out.push({ time: orig[i], s: st, on: was, dp: dp, dr: dr });
+    }
+    return out;
+  }
+
   /* Tuned by scripts/yoy_tops_study.js on Bitcoin vs SPY daily (bars as the chart reads them, ops 8888, Dec 21 2026); record in
      docs/audit/2026-12-21/yoy-tops-study.json. Rules picked on the 2011, 2013, 2017 and 2019 tops only, then checked on 2021 and 2025.
      A top counts as caught when a mark lands from 90 days before to 30 days after it; a false mark is one near no top that was not
@@ -149,6 +172,10 @@
       record: "Top marks (red: the year-ago % change rolls over from a peak), tested on Bitcoin vs S&P 500. Set on the 2011, 2013, 2017 and 2019 tops: caught 2 of 4 (5 days after the 2013 and 2017 tops; missed 2011 and 2019), 1 false mark. Checked on the later tops: caught neither 2021 nor 2025, 2 false marks (Nov 2020, Dec 2023): the % view only marks blow-off tops, so use the change view for Bitcoin tops. Ether, not used to set it: 2 of 4 tops, 3 false marks. A mark is a warning, not a sure top." }
   };
   var TOPS_PANES = { rsline: 1, rsl: 1 };
+  /* Tuned by scripts/rs_divergence_study.js on 84 stocks, funds and coins vs SPY (ops 8011 + 8888 bars): picked on 1996-2010,
+     checked on 2011-2026; record in docs/audit/2026-12-21/rs-divergence-study.json. */
+  var DIV = { N: 120, k: 0.4, off: 0,
+    record: "Red shading: over the last 4 months price rose while the RS line vs the S&P 500 fell, both by more than 0.4 of this stock's own usual 4-month move. It switches on there and stays until price stops rising or the RS line stops falling over those 4 months. Tested on 84 stocks, funds and coins: set on 1996-2010 (2.4% of days shaded), the stock then lagged the S&P 500 over the next 3 months 51.5% of the time, against 46.0% on other days; checked on 2011-2026 (3.6% of days shaded): 53.9% against 51.0%. A small edge that held up, not a sell signal; a 10% price fall within 3 months came less often after it (16.1% against 30.7%), so it is not a crash warning." };
   function dailyish(bars) {
     var n = bars.length; if (n < 300) return false;
     var g = []; for (var i = Math.max(1, n - 60); i < n; i++) g.push(tsec(bars[i].time) - tsec(bars[i - 1].time));
@@ -165,7 +192,7 @@
   function fmtV(v, m) { if (!num(v)) return "n/a"; var a = Math.abs(v), s = v >= 0 ? "+" : "\u2212"; var t = a >= 1e9 ? (a / 1e9).toFixed(2) + "B" : a >= 1e6 ? (a / 1e6).toFixed(2) + "M" : a >= 1e4 ? (a / 1e3).toFixed(1) + "K" : a >= 100 ? a.toFixed(1) : a.toFixed(a >= 1 ? 2 : 3); return s + t + (m === "pct" ? "%" : ""); }
 
   var paneOfChart = typeof WeakMap === "function" ? new WeakMap() : null;
-  var state = {}; /* oid -> {mode, fell, main:{raw last, value, yearAgoTime}} for checks */
+  var state = {}, divState = {}; /* oid -> {mode, fell, main:{raw last, value, yearAgoTime}} for checks */
   function paneOf(api) {
     if (paneOfChart && paneOfChart.has(api)) return paneOfChart.get(api);
     var el = null; try { el = api.chartElement && api.chartElement(); } catch (e) {}
@@ -181,6 +208,7 @@
     st.textContent = ".osc-head .jhiy-b{font:700 10px/16px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9598a1;background:transparent;border:1px solid #2a2e39;border-radius:3px;padding:0 5px;margin:0 0 0 4px;cursor:pointer;white-space:nowrap}" +
       ".osc-head .jhiy-b:hover{color:#e0e3eb;border-color:#5d606b}.osc-head .jhiy-b.on{color:#000;background:#f0b429;border-color:#f0b429}" +
       ".osc-head .jhiy-r{color:#ff1744;border-color:#ff1744;font-weight:800}.osc-head .jhiy-r:hover{color:#fff;background:#ff1744;border-color:#ff1744}" +
+      ".osc-head .jhiy-dv{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;color:#ff1744;margin-left:6px;white-space:nowrap;cursor:help}" +
       ".osc-head .jhiy-v{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#f0b429;margin-left:6px;white-space:nowrap}" +
       "@media (max-width:760px){.osc-head .jhiy-b{padding:0 3px;font-size:9px;margin-left:2px}.osc-head .jhiy-v{font-size:10px;margin-left:3px}}";
     (document.head || document.documentElement).appendChild(st);
@@ -244,11 +272,37 @@
       } catch (e) {}
     }
   }
+  function shadeDiv(api, pane, data) {
+    var bars = W.lastBars || [], h = headFor(pane); if (!h || !dailyish(bars) || !ORIG.addHistogramSeries) return;
+    var dv = divergence(data, bars, DIV), on = dv.filter(function (x) { return x.on; });
+    var sh = ORIG.addHistogramSeries.call(api, { priceScaleId: "jhdiv", lastValueVisible: false, priceLineVisible: false, base: 0 });
+    try { api.priceScale("jhdiv").applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false }); } catch (e) {}
+    sh.setData(dv.map(function (x) { return x.on ? { time: x.time, value: 1, color: "rgba(255,23,68,0.24)" } : { time: x.time }; }));
+    var spans = [], cur = null;
+    dv.forEach(function (x) { if (x.on) { if (!cur) { cur = { from: x.time, to: x.time }; spans.push(cur); } else cur.to = x.time; } else cur = null; });
+    var day = function (t) { return new Date(tsec(t) * 1000).toISOString().slice(0, 10); };
+    var lastOn = dv.length && dv[dv.length - 1].on, ls = spans.length ? spans[spans.length - 1] : null;
+    var chip = pane.querySelector(".jhiy-dv"); if (!chip) { chip = document.createElement("span"); chip.className = "jhiy-dv"; h.head.insertBefore(chip, h.tag.nextSibling); }
+    chip.textContent = "\u25fc divergence" + (lastOn ? " now" : "");
+    chip.title = DIV.record + (ls ? "\nLast shaded stretch on this chart: " + day(ls.from) + " to " + day(ls.to) + (lastOn ? " (still on)" : "") + "." : "\nNo shaded stretch on this chart.");
+    divState[h.id] = { on: !!lastOn, stretches: spans.length, days: on.length, last: ls ? { from: day(ls.from), to: day(ls.to) } : null };
+  }
   function wrapSeries(api, s, origAdd) {
     var pane = paneOf(api); if (!pane || !s || s.__jhiy) return s;
     var id = pane.getAttribute("data-oid"), mode = modeOf(id);
     headFor(pane);
-    if (!mode) { delete state[id]; return s; }
+    var divOn = id === "rsline";
+    function divHook(data) {
+      if (!divOn || pane.__jhdv || !Array.isArray(data) || isConstant(data)) return;
+      var n = 0; for (var q = 0; q < data.length; q++) if (data[q] && num(data[q].value)) n++;
+      if (n < 300) return;
+      pane.__jhdv = true; try { shadeDiv(api, pane, data); } catch (e) {}
+    }
+    if (!mode) {
+      delete state[id];
+      if (divOn && !s.__jhdvw) { s.__jhdvw = true; var set0 = s.setData.bind(s); s.setData = function (d) { var r = set0(d); divHook(d); return r; }; }
+      return s;
+    }
     s.__jhiy = true;
     var setRaw = s.setData.bind(s), updRaw = s.update ? s.update.bind(s) : null, raw = [], pctFmt = false;
     var mkRaw = s.setMarkers ? s.setMarkers.bind(s) : null, engineMk = [], topMk = [], topOn = false;
@@ -270,6 +324,7 @@
       return { record: cfg.record, marks: tp.map(function (m) { return { date: new Date(m.time * 1000).toISOString().slice(0, 10), kind: m.kind, price: m.price }; }) };
     }
     function draw() {
+      divHook(raw);
       if (!raw.length || !raw.some(function (p) { return p && num(p.value); })) return setRaw(raw);
       if (isConstant(raw)) return setRaw(raw.map(function (p) { return { time: p.time }; }));
       var res = yoy(raw, mode);
@@ -287,12 +342,13 @@
     };
     return s;
   }
-  var patched = false;
+  var patched = false, ORIG = {};
   function patch(proto) {
     if (patched || !proto) return false;
     var names = ["addLineSeries", "addHistogramSeries", "addAreaSeries", "addBaselineSeries"], n = 0;
     names.forEach(function (nm) {
       var orig = proto[nm]; if (typeof orig !== "function" || orig.__jhiy) return;
+      ORIG[nm] = orig;
       var f = function (opts) { var s = orig.apply(this, arguments); try { return wrapSeries(this, s, orig); } catch (e) { return s; } };
       f.__jhiy = true;
       try { proto[nm] = f; n++; } catch (e) {}
@@ -313,7 +369,7 @@
     return true;
   }
 
-  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
+  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
     state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; } };
   if (typeof document === "undefined" || !document.getElementById) return;
   if (!boot()) { var tries = 0, iv = setInterval(function () { if (boot() || ++tries > 240) clearInterval(iv); }, 250); }

@@ -106,3 +106,26 @@ test('every indicator window gets a red R that clears its year-ago pick', () => 
   assert.ok(SRC.includes('data-jhiy", "reset"') || SRC.includes("setAttribute(\"data-jhiy\", \"reset\")"));
   assert.ok(/rb\.textContent = "R"/.test(SRC) && /jhiy-r\{color:#ff1744/.test(SRC));
 });
+
+test('red divergence shading uses the rule the study picked, and the hover record matches its result', () => {
+  const Y = load();
+  const st = JSON.parse(fs.readFileSync(path.join(R, 'docs/audit/2026-12-21/rs-divergence-study.json'), 'utf8'));
+  for (const k of ['N', 'k', 'off']) assert.equal(Y.DIV[k], st.best[k], k);
+  const p1 = (x) => (x * 100).toFixed(1) + '%';
+  for (const v of [st.train.lag, st.train.baseLag, st.test.lag, st.test.baseLag, st.train.share, st.test.share]) assert.ok(Y.DIV.record.includes(p1(v)), p1(v));
+  assert.ok(st.test.lag > st.test.baseLag && st.train.lag > st.train.baseLag, 'the edge points the same way in both periods');
+});
+
+test('price up while the RS line falls by more than the usual move switches the shading on, and it stays until one turns', () => {
+  const Y = load();
+  const D0 = D('2018-01-01'), bars = [], rs = [];
+  for (let i = 0; i < 900; i++) {
+    const t = D0 + i * 86400, wob = Math.sin(i / 3) * 0.01;
+    const px = 100 * Math.exp(i < 600 ? wob : 0.002 * (i - 600) + wob);
+    const r = 100 * Math.exp(i < 600 ? wob : -0.002 * (i - 600) + wob);
+    bars.push({ time: t, close: px }); rs.push({ time: t, value: r });
+  }
+  const dv = Y.divergence(rs, bars, { N: 120, k: 0.4, off: 0 });
+  assert.equal(dv.slice(0, 600).some((x) => x.on), false, 'no shading while both go sideways');
+  assert.ok(dv.slice(700).every((x) => x.on), 'shaded once price keeps rising and the RS line keeps falling');
+});
