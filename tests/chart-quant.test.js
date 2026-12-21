@@ -583,8 +583,9 @@ test('price spread: its own Quant icon after VolYoY, two views (the spread, its 
   assert.ok(a > 0 && b > a && c > b, 'Spread sits between VolYoY and VolT');
   const eng = read('jh-chart-engine.js');
   assert.ok(eng.includes('{id:"xspry",n:"Price spread (and its change on a year)",on:0,cat:"Quant",k:"quant",c:"#7890c8"},'));
-  const L = require('./fixtures/chart-spry/pairs.json');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  const L = require('./fixtures/chart-spry/pairs.json'), W = require('./fixtures/chart-rsl-wait/pairs.json');
+  assert.equal(sha(eng), W['jh-chart-engine.js'].after);   // Dec 21: the RS Line pane stops waiting for good
+  assert.equal(sha(ledger.peelRslWait(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);
   assert.equal(sha(ledger.peelSpreadYoY(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
 });
 

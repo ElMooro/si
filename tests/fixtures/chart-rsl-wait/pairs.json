@@ -1,0 +1,17 @@
+{
+ "$comment": "Dec 21 2026: the RS Line pane no longer waits for good on a request the browser never answers (20 s each, three more tries); chart.html is unchanged. Peeled first inside peelSpreadYoY.",
+ "jh-chart-engine.js": {
+  "after": "5ad842ce2be3746e84e84374f2dac6944529ad1c022e3481324dee4b84edf509",
+  "before": "2c658b1a9dd23a7d1e413649bdcfb822e93c249babefa5f5f7768e8a87ac6808",
+  "pairs": [
+   [
+    "    rslMkt=\"pending\";\n    /* 2026-12-21: a request the browser never answers left this pane on \"Loading the broad market\" for good. Each one now gets 20 s, and a read without a market line is tried again, three times at most. */\n    var rslWait=function(p){ return Promise.race([p.catch(function(){ return []; }), new Promise(function(ok){ setTimeout(function(){ ok([]); }, 20000); })]); };\n    Promise.all([rslWait(loadSpxDaily())].concat(RSL_BASKET.map(function(s){ return rslWait(klines(s,\"1d\",true)); })))\n      .then(function(r){ rslMkt=rslBuild(r[0], r.slice(1)); if(!rslMkt.last&&rslTries++<3) setTimeout(function(){ rslMkt=null; loadRslMkt(); }, 5000); if(lastBars.length) paint(lastBars); })\n",
+    "    rslMkt=\"pending\";\n    Promise.all([loadSpxDaily()].concat(RSL_BASKET.map(function(s){ return klines(s,\"1d\",true).catch(function(){ return []; }); })))\n      .then(function(r){ rslMkt=rslBuild(r[0], r.slice(1)); if(lastBars.length) paint(lastBars); })\n"
+   ],
+   [
+    "\"^MID\":\"S&P 400 midcap\"}, rslMkt=null, rslTries=0;",
+    "\"^MID\":\"S&P 400 midcap\"}, rslMkt=null;"
+   ]
+  ]
+ }
+}

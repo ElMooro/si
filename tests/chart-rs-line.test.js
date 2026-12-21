@@ -86,3 +86,22 @@ test('Khalid, Dec 16: no "RS Line top" / "RS rolling" words on the indicator; ma
     assert.equal(sha(ledger.peelRsLabelsOff(read(f), f)), OFF[f].before, f);
   }
 });
+
+test('one market read that is never answered no longer stops the pane: it draws with the others, and an empty read is tried again', async () => {
+  const s = ENGINE.indexOf('  var RSL_BASKET='), e = ENGINE.indexOf('  function rslLine(');
+  const run = async (answer) => {
+    const timers = [], calls = [];
+    const api = new Function('klines', 'loadSpxDaily', 'lastBars', 'paint', 'setTimeout', ENGINE.slice(s, e) + '\nreturn {load: loadRslMkt, get: () => rslMkt};')(
+      (sym) => { calls.push(sym); return answer(sym, calls.length); }, () => { calls.push('SPX'); return answer('SPX', calls.length); }, [1], () => {}, (f, ms) => timers.push([f, ms]));
+    api.load();
+    for (let i = 0; i < 40; i++) { await new Promise((r) => setImmediate(r)); if (api.get() !== 'pending' && !timers.some((x) => x[1] === 5000)) break; timers.splice(0).forEach((x) => x[0]()); }
+    return { m: api.get(), calls };
+  };
+  const bars = series(520, (i) => 100 + i * 0.1), never = new Promise(() => {});
+  const one = await run((sym) => (sym === '^BKX' ? never : Promise.resolve(bars)));
+  assert.ok(one.m.last && one.m.missing.includes('^BKX') && one.m.used.length === 4);
+  const later = await run((sym, n) => (n <= 6 ? never : Promise.resolve(bars)));
+  assert.ok(later.m.last && later.m.used.length === 5, 'the second try fills it');
+  const dead = await run(() => Promise.reject(new Error('down')));
+  assert.equal(dead.m.last, null); assert.equal(dead.calls.length, 24, 'four reads of six, then it stops');
+});

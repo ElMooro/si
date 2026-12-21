@@ -1546,7 +1546,7 @@
      Amber came before 10 of the 15 S&P 500 drops of 10%+ since 1996 (13 false starts); red before 5 and within 7 days after 4 more
      (9 false starts). A single stock's own RS roll near its high showed no edge in the same test, so the warnings are always the market's;
      the line on a stock chart is that stock vs the S&P 500. Real daily closes only; nothing is filled in when a series is missing. */
-  var RSL_BASKET=["^NYA","^DJT","^BKX","^RUT","^MID"], RSL_NAMES={"^NYA":"NYSE Composite","^DJT":"Dow Transports","^BKX":"KBW Banks","^RUT":"Russell 2000","^MID":"S&P 400 midcap"}, rslMkt=null;
+  var RSL_BASKET=["^NYA","^DJT","^BKX","^RUT","^MID"], RSL_NAMES={"^NYA":"NYSE Composite","^DJT":"Dow Transports","^BKX":"KBW Banks","^RUT":"Russell 2000","^MID":"S&P 400 midcap"}, rslMkt=null, rslTries=0;
   function rslDay(ts){
     var t=+ts; if(!(t>0)) return "";
     if(t%86400!==0) t-=7200;
@@ -1586,8 +1586,10 @@
   function loadRslMkt(){
     if(rslMkt) return;
     rslMkt="pending";
-    Promise.all([loadSpxDaily()].concat(RSL_BASKET.map(function(s){ return klines(s,"1d",true).catch(function(){ return []; }); })))
-      .then(function(r){ rslMkt=rslBuild(r[0], r.slice(1)); if(lastBars.length) paint(lastBars); })
+    /* 2026-12-21: a request the browser never answers left this pane on "Loading the broad market" for good. Each one now gets 20 s, and a read without a market line is tried again, three times at most. */
+    var rslWait=function(p){ return Promise.race([p.catch(function(){ return []; }), new Promise(function(ok){ setTimeout(function(){ ok([]); }, 20000); })]); };
+    Promise.all([rslWait(loadSpxDaily())].concat(RSL_BASKET.map(function(s){ return rslWait(klines(s,"1d",true)); })))
+      .then(function(r){ rslMkt=rslBuild(r[0], r.slice(1)); if(!rslMkt.last&&rslTries++<3) setTimeout(function(){ rslMkt=null; loadRslMkt(); }, 5000); if(lastBars.length) paint(lastBars); })
       .catch(function(){ rslMkt={keys:[],rs:[],amber:[],red:[],startsA:[],startsR:[],used:[],missing:RSL_BASKET.slice(),last:null,failed:true}; if(lastBars.length) paint(lastBars); });
   }
   function rslLine(d, M){
