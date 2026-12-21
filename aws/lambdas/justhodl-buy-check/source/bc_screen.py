@@ -239,7 +239,18 @@ def build(client, M, live_rules, gate, now, deadline=None):
                            "ipo": str(r.get("ipo_date"))[:10] if r.get("ipo_date") else None})
     order = get(client, "data/stock-order.json") or {}
     leaders = {canon(x) for x in order.get("leaders") or []}
-    fl = flows_index(get(client, "data/etf-universe/stocks.json"), get(client, "data/etf-universe/funds.json"))
+    funds_doc = get(client, "data/etf-universe/funds.json")
+    fl = flows_index(get(client, "data/etf-universe/stocks.json"), funds_doc)
+    # a fund's own focus (Information Technology, US large caps...) in place of the company sector the factor book gives it
+    try:
+        fc = funds_doc["columns"]
+        ti, fi, ci_ = fc.index("t"), fc.index("focus"), fc.index("cat")
+        focus = {canon(r[ti]): (r[fi] or r[ci_]) for r in funds_doc["rows"] if r[ti]}
+    except Exception:  # noqa: BLE001
+        focus = {}
+    for m in uni.values():
+        if m["kind"] == "etf":
+            m["sector"] = focus.get(m["t"]) or "Fund"
     if not fl:
         notes.append("ETF universe flows not read: the money-in rule is left unanswered")
     # sector funds and their leaders, from the bank
