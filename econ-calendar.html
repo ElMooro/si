@@ -155,15 +155,26 @@ function tagBar(){
 const QUOTES={};let QWANT="";
 function fmtN(v){if(v==null||!isFinite(v))return"&mdash;";const a=Math.abs(v),d=a>=1000?0:a>=1?2:4;return Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});}
 function fmtP(v){if(v==null||!isFinite(v))return"&mdash;";return '<span class="'+(v<0?"dn":"up")+'">'+(v>0?"+":"")+Number(v).toFixed(2)+'%</span>';}
+// three requests at a time, as the chart's watchlist does; a failed batch is tried once more a minute later
+let QRUN=0;const QQ=[];
 function loadQuotes(ids){
-  const want=ids.filter(id=>!QUOTES[id]);if(!want.length)return;
-  for(let i=0;i<want.length;i+=20){
-    const b=want.slice(i,i+20);b.forEach(id=>QUOTES[id]={pending:1});
-    const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>{if(ctl)ctl.abort();},9000);
+  const now=Date.now();
+  const want=ids.filter(id=>!QUOTES[id]||(QUOTES[id].none&&QUOTES[id].tries<2&&now-QUOTES[id].at>60000));
+  if(!want.length)return;
+  want.forEach(id=>{QUOTES[id]=Object.assign({},QUOTES[id],{pending:1,none:0});});
+  for(let i=0;i<want.length;i+=20)QQ.push(want.slice(i,i+20));
+  pumpQuotes();
+}
+function pumpQuotes(){
+  while(QRUN<3&&QQ.length){
+    const b=QQ.shift();QRUN++;
+    const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>{if(ctl)ctl.abort();},15000);
     fetch(PROXY+"/quote?ids="+encodeURIComponent(b.join(",")),ctl?{signal:ctl.signal}:undefined).then(r=>r.ok?r.json():{quotes:{}}).catch(()=>({quotes:{}})).then(d=>{
       clearTimeout(to);const qs=(d&&d.quotes)||{};
-      b.forEach(id=>{let q=qs[id];if(!q){const k=Object.keys(qs).find(x=>x.toUpperCase()===id.toUpperCase());q=k?qs[k]:null;}QUOTES[id]=q&&q.ok!==false?q:{none:1};});
-      draw();
+      b.forEach(id=>{let q=qs[id];if(!q){const k=Object.keys(qs).find(x=>x.toUpperCase()===id.toUpperCase());q=k?qs[k]:null;}
+        const tries=((QUOTES[id]||{}).tries||0)+1;QUOTES[id]=q&&q.ok!==false?q:{none:1,tries:tries,at:Date.now()};});
+      QRUN--;draw();pumpQuotes();
+      if(!QRUN&&!QQ.length&&b.some(id=>QUOTES[id].none&&QUOTES[id].tries<2))setTimeout(()=>{if(FILT.show)draw();},61000);
     });
   }
 }
@@ -180,8 +191,9 @@ function colorList(c){
   const chg=id=>{const q=QUOTES[id];return q&&q.chg_pct!=null?+q.chg_pct:null;};
   // markets (stocks, funds, indexes, coins, futures) by today's move; economic series by name, their change is since the last print
   const ECON=/^(FRED|ECONOMICS|ECB|OECD|IMF|WB|BIS|BLS|BEA|EIA|EUROSTAT|DBNOMICS|FX_IDC|LIB|FILE)[:\-]|\*|\//i;
-  const rows=T.leadersFirst(L.tickers.filter(id=>!ECON.test(id)),chg);
-  const econ=L.tickers.filter(id=>ECON.test(id)).sort((a,b)=>String(a).localeCompare(String(b)));
+  const isEcon=id=>ECON.test(id)||/^[\d.]+\s*[-+*\/]/.test(id);
+  const rows=T.leadersFirst(L.tickers.filter(id=>!isEcon(id)),chg);
+  const econ=L.tickers.filter(isEcon).sort((a,b)=>String(a).localeCompare(String(b)));
   let h='<div class="cwl" id="cwl" data-jh-own-order="1"><h3><i style="background:'+hex+'"></i>'+name+' watchlist <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0">'+L.tickers.length+' tickers &middot; '+L.events.length+' releases</span></h3>'+
     '<div class="cwls">Everything you tagged '+c+', here, in the chart&rsquo;s watchlist and in the desktop app.</div>'+
     '<div class="cwlb"><a href="/chart.html#wl=flag:'+c+'" data-openwl="'+c+'">Open in the chart watchlist &#8599;</a><button data-tagc="'+c+'">Close</button></div>';
