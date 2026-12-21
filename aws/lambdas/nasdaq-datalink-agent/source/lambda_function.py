@@ -89,6 +89,12 @@ def fetch_nasdaq(code, limit=24):
                 "history":[dict(zip(cols,row)) for row in rows],"count":len(rows),"requested_history_rows":limit,
                 **({"error":"LATEST_VALUE_UNAVAILABLE"} if cur_val is None else {})}
     except ProviderError as e:
+        if e.http_status == 429:  # speed limit / account lock: stop every Nasdaq caller for 6 h (ndl_limit)
+            try:
+                import ndl_limit as NL
+                NL.stop429("agent", "agent got 429")
+            except Exception:  # noqa: BLE001
+                pass
         return error_metadata(e)
     except Exception:
         return {"error":"PROVIDER_SCHEMA_INVALID"}

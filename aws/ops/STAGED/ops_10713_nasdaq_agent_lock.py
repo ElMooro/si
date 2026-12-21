@@ -32,7 +32,8 @@ def http(url, timeout=60):
 def main():
     import boto3
     from ops_report import report
-    lam = boto3.client("lambda", region_name="us-east-1")
+    from botocore.config import Config
+    lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=300, retries={"max_attempts": 0}))
     sch = boto3.client("scheduler", region_name="us-east-1")
     s3 = boto3.client("s3", region_name="us-east-1")
     with report("ops_10713_nasdaq_agent_lock") as r:
