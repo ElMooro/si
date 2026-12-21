@@ -296,6 +296,7 @@ def every_reader_takes_only_what_its_engine_calls():
 @test
 def codes_without_a_free_daily_price_are_named_not_guessed():
     assert S.instrument("FF:Hlth") is None and S.instrument("^UNKNOWN") is None and S.instrument("BRK-B") == "BRK-B" and S.instrument("USDKRW") == "KRWUSD=X"
+    assert S.instrument("NG=F") == "UNG" and S.instrument("XRPUSD") == "XRP-USD" and S.instrument("HO=F") == "HO=F"
     good, blank = S.dedupe([S.row("FF:Hlth", "buy", 1), S.row("SPY", "buy", 2), S.row("^GSPC", "buy", 3)])
     assert [g["k"] for g in good] == ["SPY"] and blank[0]["o"] == "FF:Hlth"
 

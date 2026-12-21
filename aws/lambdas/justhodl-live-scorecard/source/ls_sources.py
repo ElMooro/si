@@ -32,6 +32,9 @@ FX_BY_PAIR = {"EURUSD": "EUR", "GBPUSD": "GBP", "AUDUSD": "AUD", "NZDUSD": "NZD"
               "USDMXN": "MXN", "USDKRW": "KRW", "USDCNY": "CNY", "USDCNH": "CNY", "USDINR": "INR", "USDSGD": "SGD", "USDNOK": "NOK",
               "USDSEK": "SEK", "USDBRL": "BRL", "USDZAR": "ZAR", "USDTRY": "TRY"}
 CUR = set(FX_BY_PAIR.values())
+FUTURES = {"CL=F": "USO", "BZ=F": "BNO", "NG=F": "UNG", "RB=F": "UGA", "GC=F": "GLD", "SI=F": "SLV", "HG=F": "CPER", "PL=F": "PPLT", "PA=F": "PALL",
+           "ZC=F": "CORN", "ZW=F": "WEAT", "KE=F": "WEAT", "ZS=F": "SOYB", "SB=F": "CANE", "ES=F": "SPY", "NQ=F": "QQQ"}
+COINS = {"BTC", "ETH", "SOL", "XRP", "BNB", "ADA", "DOGE", "LTC", "BCH", "LINK", "AVAX", "DOT", "TRX", "XLM"}
 
 DEC = "data/decision-desk.json"
 SCR = "data/buy-check/screener.json"
@@ -137,6 +140,10 @@ def instrument(code):
         return None
     if c in MAP:
         return MAP[c]
+    if c in FUTURES:
+        return FUTURES[c]
+    if c.endswith("USD") and c[:-3] in COINS:
+        return c[:-3] + "-USD"
     if c in FX_BY_PAIR:
         return MAP.get("FX:" + FX_BY_PAIR[c])
     if c in CUR:

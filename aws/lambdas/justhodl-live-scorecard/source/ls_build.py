@@ -75,6 +75,10 @@ def words(rows, cal, n_calls, first_after_idx):
 
 
 def documents(state, readings, conclusion, cal, px, start, log, summary, gen, opened, closed, prices_to, notes):
+    known = {e["k"]: e["n"] for e in state["eps"] if e.get("n")}
+    for e in state["eps"]:
+        if not e.get("n") and known.get(e["k"]):
+            e["n"] = known[e["k"]]          # some engines publish a code without its name
     rets = {k: K.daily(v["tr"]) for k, v in px.items() if not v.get("problem")}
     rows, nav = [], {}
     for s in S.SOURCES:
