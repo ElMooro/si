@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-21T23:12:41.162755+00:00",
+  "observed_at": "2026-12-21T23:15:40.929793+00:00",
   "runs": [
     {
       "id": 50921019123,
@@ -69,129 +69,129 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-21T23:07:40Z",
-              "completed_at": null
+              "completed_at": "2026-12-21T23:12:52Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:12:52Z",
+              "completed_at": "2026-12-21T23:12:59Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:12:59Z",
+              "completed_at": "2026-12-21T23:12:59Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:12:59Z",
+              "completed_at": "2026-12-21T23:13:00Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:13:00Z",
+              "completed_at": "2026-12-21T23:13:01Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:13:01Z",
+              "completed_at": "2026-12-21T23:13:01Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:13:01Z",
+              "completed_at": "2026-12-21T23:13:01Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:13:01Z",
+              "completed_at": "2026-12-21T23:15:28Z"
             },
             {
               "number": 15,
               "name": "Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:28Z",
+              "completed_at": "2026-12-21T23:15:28Z"
             },
             {
               "number": 16,
               "name": "Bake section numbers into every page + ship home layout/registry (ops 5200)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:28Z",
+              "completed_at": "2026-12-21T23:15:28Z"
             },
             {
               "number": 17,
               "name": "Preserve homepage source (offline; no market snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:28Z",
+              "completed_at": "2026-12-21T23:15:28Z"
             },
             {
               "number": 18,
               "name": "CI gate \u2014 template leaks + dead-paint ratchet",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:28Z",
+              "completed_at": "2026-12-21T23:15:28Z"
             },
             {
               "number": 19,
               "name": "Bake right-rail source references (offline)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:28Z",
+              "completed_at": "2026-12-21T23:15:29Z"
             },
             {
               "number": 20,
               "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:29Z",
+              "completed_at": "2026-12-21T23:15:35Z"
             },
             {
               "number": 21,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-21T23:15:35Z",
+              "completed_at": "2026-12-21T23:15:35Z"
             },
             {
               "number": 22,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-21T23:15:35Z",
               "completed_at": null
             },
             {
@@ -1009,7 +1009,7 @@
       "status": "in_progress",
       "conclusion": null,
       "created_at": "2026-12-21T22:39:09Z",
-      "updated_at": "2026-12-21T23:08:26Z",
+      "updated_at": "2026-12-21T23:15:31Z",
       "jobs": [
         {
           "id": 157191983013,
