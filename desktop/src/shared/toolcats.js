@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -28,6 +28,7 @@
     turn: '<path d="M3 17c3-1 4-8 8-8s4 7 7 7"/><path d="M16 12.5l2 3.5 3.5-2"/>',
     earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
     scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
+    decide: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12.5l3.2 3.2L17 9"/>',
   };
   var CATS = [
     { id: "t-risk", label: "Risk tools", icon: "shield", rgb: "16,185,129",
@@ -142,7 +143,24 @@
         ["/regime.html", "Regime engine: growth and inflation quadrant"],
         ["/regime-map.html", "Risk map: booming vs destroyed"],
         ["/crisis-score.html", "Crisis score"],
-        ["/combined-score.html", "Combined score"]] }];
+        ["/combined-score.html", "Combined score"]] },
+    /* Khalid, 2026-12-21 14:45 UTC: "one final decision that takes all the data from all the the different engines for that topic.
+       Analyze them all , rank them based on their importance and grade them all and finally come up with one final conclusion"
+       (justhodl-decision-desk, /decisions.html) */
+    { id: "t-decide", label: "Final decisions", icon: "decide", rgb: "163,230,53",
+      tip: "One graded decision per topic from every engine: S&P 500, tech, world, emerging, bonds, gold, oil, copper, bitcoin, sectors, macro, and one conclusion",
+      note: "Every engine on a topic ranked by importance and graded A to F from its tested record (weights set 1996-2010, judged 2011 on).",
+      links: [
+        ["/decisions.html#s-today", "The final conclusion: stance, favor and reduce"],
+        ["/decisions.html#s-topics", "One decision per topic, graded"],
+        ["/decisions.html#s-engines", "Every engine on a topic, ranked and graded"],
+        ["/decisions.html#s-history", "Each decision since 1996, with change on a year"],
+        ["/decisions.html#s-record", "Tested record of every decision"],
+        ["/decisions.html#s-sectors", "US sectors, leaders first"],
+        ["/regime-verdict.html", "Market regime verdict"],
+        ["/combined-score.html", "Combined score"],
+        ["/risk-reward.html", "Risk versus reward meter"],
+        ["/sell.html", "When to sell"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

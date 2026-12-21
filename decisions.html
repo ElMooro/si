@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final Decisions · One Graded Call Per Topic From Every Engine · JustHodl.AI</title>
+<meta name="description" content="One final decision per topic from every JustHodl engine: the S&amp;P 500, tech, world and emerging stocks, long Treasuries, gold, oil, copper, bitcoin, US sectors and the macro calls. Every engine on a topic is ranked by its tested importance and graded A to F, and the decisions end in one overall conclusion.">
+<meta name="jh-primary-engine" content="justhodl-decision-desk">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9745;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-board th{cursor:pointer}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-stocks tr[data-sym],.pm-score tr[data-id]{cursor:pointer}.pm-stocks tr[data-sym]:hover td,.pm-score tr[data-id]:hover td{background:#111}
+.pm-stocks th[data-sort]{cursor:pointer}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-board tr[data-id]{cursor:pointer}.pm-board tr[data-id]:hover td{background:#111}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.pm-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.pm-yr .y{color:var(--dim)}.pm-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.pm-yr .bar i{display:block;height:100%}
+.pm-yr .v{text-align:right}
+.pm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.pm-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.pm-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.pm-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+.pm-list li,#cs-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+.pm-tbl tr[data-t],.pm-sec tr[data-sec]{cursor:pointer}.pm-tbl tr[data-t]:hover td,.pm-sec tr[data-sec]:hover td{background:#111}
+.pm-co th[data-sort]{cursor:pointer}
+.pm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.pm-filters button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 10px}
+.pm-filters button.on{color:var(--acc);border-color:var(--acc)}
+.pm-det{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+.rv-head{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:6px 0 12px}
+.rv-call{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:2px}
+.rv-call2{font-family:var(--mono);font-size:18px;color:var(--txt);margin:2px 0 8px}
+.rv-why{color:var(--mute);font-size:12.5px;line-height:1.6;margin-top:4px}
+.rv-why b{color:var(--txt)}
+.rv-tile{cursor:pointer}.rv-tile:hover{border-color:var(--line2)}
+.rv-cool{color:#42a5f5!important}
+.rv-tiles .big{font-size:18px}
+@media (max-width:760px){.rv-call{font-size:26px}.rv-call2{font-size:15px}}
+.dd-g{display:inline-block;font:700 11px var(--mono);border:1px solid;border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:middle}
+.dd-g.big{font-size:15px;padding:1px 7px;margin-left:6px}
+.dd-cool{color:#42a5f5!important}
+.dd-tile{cursor:pointer}.dd-tile:hover{border-color:var(--line2)}
+.dd-tiles .big{font-size:18px}
+[data-dd-go]{cursor:pointer}
+.pm-chip.pos{border-color:#14532d}.pm-chip.neg{border-color:#7f1d1d}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Final decisions</h1>
+    <p class="subtitle">One decision per topic from every engine that speaks to it, and one conclusion at the end. Every engine is ranked by importance and graded A to F from its tested record: weights are set on 1996-2010 only and judged on 2011 onward, which they never saw. Engines with no history to test, or that abstain from calls by design, are listed and graded too, but they never move a decision.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/regime-verdict.html">Market regime verdict</a><a href="/combined-score.html">Combined score</a><a href="/quant-tools.html">Quant tools</a><a href="/risk-reward.html">Risk vs reward</a><a href="/sell.html">When to sell</a></nav>
+    <div id="dd-status" class="pm-status">Loading&hellip;</div>
+  </header>
+  <section id="s-today" data-jh-sec="1"><h2>The final conclusion <span class="sub">what every engine adds up to today</span></h2><div id="dd-head"></div>
+    <h3 class="pm-sub">Reward for the risk: what followed today's call since 2011, over each market's 3-month swing (S&amp;P 500 first, then leaders)</h3><div id="dd-reward"></div>
+    <p class="pm-note">This shows what history after months like this one looked like, not a promise. A market marked Reduce can still have gained on average after such months; then the call's value was smaller dips, not a better return, and its grade says so.</p></section>
+  <section id="s-topics" data-jh-sec="2"><h2>One decision per topic <span class="sub">press a topic for every engine behind it</span></h2><div id="dd-tiles"></div>
+    <p class="pm-note">Grade of a decision: A tested edge since 2011, B cuts risk (smaller falls, Sharpe as good or better), C weak edge, D no edge since 2011, E no tested reading. Odds come from a fit on the training years of what followed each score.</p></section>
+  <section id="s-engines" data-jh-sec="3"><h2>Every engine on a topic, ranked and graded <span class="sub pm-seg" id="dd-topicbar"></span></h2><div id="dd-engines"></div>
+    <p class="pm-note">A proven: carries weight and still worked after 2010 (t-stat 2 or more). B holds up: carries weight and still pointed the right way after 2010 (t 1 or more), or the engine's own test found an edge. C faded: weighted from 1996-2010 but weaker after, or its own test found it only cuts risk. D no tested edge: shown, no weight. E today only: no history to test, or it abstains by design. F stale: not written within its usual time. Highlighted rows carry weight.</p></section>
+  <section id="s-history" data-jh-sec="4"><h2>Each decision since 1996 <span class="sub pm-seg"><span id="dd-htopicbar"></span> <button data-dd-hv="score" class="on">Score and price</button><button data-dd-hv="yoy">Change on a year</button></span></h2>
+    <div id="dd-hist" class="pm-chart" style="min-height:300px"></div>
+    <p class="pm-note">Bars: the decision score each month (above zero favors, below reduces). Line: the market itself, or for a macro call what it forecasts. The change-on-a-year view shows turns. The dotted line marks where the honest test starts.</p></section>
+  <section id="s-record" data-jh-sec="5"><h2>Tested record of every decision <span class="sub">weights set on the training years, judged after</span></h2><div id="dd-record"></div>
+    <p class="pm-note">Hit: share of months with a favor or reduce call where the market went that way; base: the better of always calling up or always down. Rule: hold the market when favored, half when neutral, 3-month bills when reduced, rebalanced monthly. Macro rows come from the market regime verdict.</p></section>
+  <section id="s-sectors" data-jh-sec="6"><h2>US sectors <span class="sub">leaders first</span></h2><div id="dd-sectors"></div></section>
+  <section id="s-method" data-jh-sec="7"><h2>How it is built</h2>
+    <ul class="pm-list">
+      <li>Seventeen topics: nine markets (US stocks, US tech, stocks outside the US, emerging markets, long Treasuries, gold, oil, copper, bitcoin), the market regime verdict's seven macro calls (risk, growth, inflation, liquidity, credit, rates, dollar) and US sectors.</li>
+      <li>A market's readings: its combined score, its momentum, trend and 3-month move, the seven regime calls signed the way theory says they help or hurt it, and valuation, volatility, risk appetite, liquidity, credit, dollar, copper, curve and real-yield readings from the quant tools, beta vs leaders, earnings growth and FRED.</li>
+      <li>Each reading is the value known at each month's end, scored against its own past only. Its weight is the t-stat of its link with the market's next 3 months over bills on 1996-2010 (0 below 1, capped at 3), frozen; 2011 onward is the honest record. Bitcoin trains on 2012-2018 and is judged from 2019; markets with shorter histories train on the years they have.</li>
+      <li>Every other engine on a topic (about 75 desks: crypto flows, volatility, positioning, dollar, nowcasts, breadth and more) is listed with its own words and graded; engines that abstain from calls by design say so. None of them moves a decision until it has a history that can be tested.</li>
+      <li>The conclusion: the stance comes from the US stocks decision and the risk call; markets are listed to favor or reduce; the reward-for-risk table shows what followed today's call since 2011 against each market's swing.</li>
+      <li>Past results do not promise future ones.</li>
+    </ul>
+    <p class="pm-note">Sources: JustHodl's own engines, Financial Modeling Prep closes banked by the risk and asset performance engines, FRED (Treasury yields, real yields, breakevens, bills, copper, the dollar) and ICE BofA spreads through FRED.</p></section>
+</div>
+<script src="/jh-decision-desk.js?v=20261221"></script>
+<script>
+  (function () { if (window.JHDecisionDesk) window.JHDecisionDesk.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
