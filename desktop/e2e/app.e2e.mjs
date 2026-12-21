@@ -948,6 +948,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- best trades (Khalid, Dec 21 "Build all three"): the menu entry opens today's list with the market banner on top, S&P 500 first, the record drawn ----
+  { const href = '/best-trades.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Best trades is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-bt-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#bt-list .bt-row'));return JSON.stringify({rows:r.length,first:r[0]&&r[0].getAttribute('data-t'),act:(document.querySelector('.bt-act')||{}).textContent,chart:document.querySelectorAll('#bt-chart canvas').length,why:document.querySelectorAll('#bt-list .bt-why li').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the best trades list draws in the app: market read on top, S&P 500 first, reasons and record', !!v && v.first === 'SPY' && v.rows >= 9 && !!v.act && v.chart === 1 && v.why >= 18, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19k-best-trades');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

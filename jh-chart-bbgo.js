@@ -305,6 +305,8 @@
     { id: "DECENG", n: "Every engine on a topic · ranked by importance and graded A to F from its tested record", g: "Ideas & discovery", href: "/decisions.html#s-engines" },
     { id: "DECHIS", n: "Final decisions since 1996 · each topic's score against the market, change on a year", g: "Ideas & discovery", href: "/decisions.html#s-history" },
     { id: "DECREC", n: "Final decisions tested record · hit rate, rule vs hold, worst fall since 2011", g: "Ideas & discovery", href: "/decisions.html#s-record" },
+    { id: "TRADES", n: "Best trades today · one short list of stocks, funds and other assets from the methods that kept working, with why, risk against reward and when to sell", g: "Ideas & discovery", href: "/best-trades.html" },
+    { id: "TRREC", n: "Best trades record · the list since 1996 against holding the S&P 500, change on a year, every past list", g: "Ideas & discovery", href: "/best-trades.html#s-record" },
     { id: "BUY", n: "Buy checklist · should I buy it? Your market rules and the asset's own rules for any stock, ETF or asset, and if not why", g: "Ideas & discovery", href: "/buy-check.html" },
     { id: "BUYSCR", n: "Buy screener · every stock, ETF and asset class that fits the buy checklist, S&P 500 and leaders first", g: "Ideas & discovery", href: "/buy-screener.html" },
     { id: "BUYMAC", n: "Buy checklist market rules · S&P 500 trend, DXY, credit, 10Y and auctions, Fed liquidity, repo, inflation, CISS, world, jobs, crisis", g: "Ideas & discovery", href: "/buy-check.html#s-macro" },

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best Trades Today · One Short List from the Methods That Kept Working · JustHodl.AI</title>
+<meta name="description" content="Today's best trades across stocks, funds and other asset classes, picked only by the methods that kept working after 2010. Each shows why, its risk against its reward and when to sell. The list itself is tested since 1996 against simply holding the S&P 500.">
+<meta name="jh-primary-engine" content="justhodl-best-trades">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9733;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;--blue:#42a5f5;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:.5px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc)}
+a{color:var(--acc)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.bt-banner{border:1px solid var(--line);border-left:5px solid var(--warn);border-radius:8px;background:var(--panel);padding:16px 18px;margin:16px 0 0;display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:20px;align-items:center}
+.bt-banner.buy{border-left-color:var(--up)}
+.bt-act{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.1;color:var(--warn)}
+.bt-banner.buy .bt-act{color:var(--up)}
+.bt-say{color:var(--mute);font-size:13px;margin-top:6px}.bt-say b{color:var(--txt)}
+.bt-reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.bt-read{border:1px solid var(--line);border-top:3px solid var(--dim);border-radius:6px;padding:8px 10px;text-decoration:none;color:var(--txt);display:block;background:#050505}
+.bt-read.wait{border-top-color:var(--warn)}.bt-read.buy{border-top-color:var(--up)}
+.bt-read .l{font-size:11px;color:var(--dim)}.bt-read .r{font-family:var(--mono);font-weight:700;font-size:14px}.bt-read .n{font-size:11.5px;color:var(--mute);line-height:1.4}
+.bt-read.wait .r{color:var(--warn)}.bt-read.buy .r{color:var(--up)}
+.bt-list{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.bt-row,.bt-head{display:grid;grid-template-columns:34px 210px minmax(230px,1.05fr) 74px minmax(260px,1.5fr) minmax(210px,1fr);gap:14px;padding:12px 14px;border-bottom:1px solid #1a1a1a;align-items:start}
+.bt-row:last-child{border-bottom:0}
+.bt-head{background:var(--panel);font-family:var(--mono);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);padding:8px 14px}
+.bt-row.bench{background:#16130a}
+.bt-row .rk{font-family:var(--mono);font-size:18px;color:var(--dim)}
+.bt-row .tk{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--txt);text-decoration:none}.bt-row .tk:hover{color:var(--acc)}
+.bt-row .nm{color:var(--mute);font-size:12.5px}.bt-row .px{font:12px var(--mono);color:var(--dim)}
+.bt-tag{display:inline-block;font:10px var(--mono);letter-spacing:.5px;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;color:var(--mute);margin:4px 4px 0 0}
+.bt-tag.sell{color:var(--down);border-color:#7f1d1d}.bt-tag.watch{color:var(--warn);border-color:#78350f}.bt-tag.hold{color:var(--up);border-color:#14532d}
+.bt-rr{font-family:var(--mono);font-size:19px;font-weight:700;text-align:right}
+.bt-why{margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--txt)}
+.bt-why li{margin:0 0 3px;padding-left:14px;position:relative}.bt-why li:before{content:"+";position:absolute;left:0;color:var(--up);font-family:var(--mono)}
+.bt-why li.con{color:var(--mute)}.bt-why li.con:before{content:"\2212";color:var(--down)}
+.bt-sell{font-size:12.5px;color:var(--mute);line-height:1.5}.bt-sell b{color:var(--txt)}
+.bt-bar{display:block;width:100%;height:46px}
+.bt-m{display:none;font:10px var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+.bt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.bt-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.bt-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap}
+.bt-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.bt-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.bt-tbl .num{text-align:right;font-family:var(--mono)}
+.bt-tbl tr.bench td{background:#16130a;font-weight:600}.bt-tbl tr.sel td{background:#07130a}
+.bt-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;color:var(--acc);background:#070707}
+.bt-verdict{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+.bt-verdict.good{border-left-color:var(--up)}.bt-verdict b{color:var(--txt)}.bt-verdict span{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.bt-chart{width:100%;min-height:300px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000;position:relative}
+.bt-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap;display:none}
+.bt-key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:8px 0}.bt-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.bt-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:3px 10px;margin-left:4px}
+.bt-seg button.on{color:var(--acc);border-color:var(--acc)}.bt-seg button:focus-visible{outline:2px solid var(--acc)}
+.bt-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0;max-width:1000px}.bt-note b{color:var(--txt)}
+.bt-next{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.bt-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.bt-card h3{margin:0 0 4px;font-size:13px}.bt-card h3 a{text-decoration:none}.bt-card p{margin:0 0 6px;font-size:11.5px;color:var(--dim)}
+.bt-card ol{margin:0;padding-left:20px;font-size:12.5px;color:var(--mute)}.bt-card ol b{color:var(--txt);font-family:var(--mono)}
+select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:4px;font:12px var(--mono);padding:4px 8px}
+details{border:1px solid var(--line);border-radius:8px;margin-top:10px}summary{cursor:pointer;padding:10px 14px;font:11.5px var(--mono);color:var(--mute)}details .bt-scroll{border:0;border-top:1px solid var(--line);border-radius:0}
+.bt-empty{padding:30px;color:var(--dim);text-align:center}
+#bt-caveats li{color:var(--mute);font-size:12.5px;margin:4px 0}
+@media (max-width:1180px){.bt-row,.bt-head{grid-template-columns:30px 180px minmax(200px,1fr) 60px minmax(220px,1.3fr)}.bt-row .bt-sell{grid-column:2/-1}.bt-head .hs{display:none}.bt-m{display:block}}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.bt-banner{grid-template-columns:1fr;gap:12px}.bt-act{font-size:24px}.bt-reads{grid-template-columns:1fr 1fr}
+.bt-head{display:none}.bt-row{grid-template-columns:28px 1fr auto;gap:8px 10px}.bt-row .c-bar,.bt-row .c-why,.bt-row .bt-sell{grid-column:1/-1}.bt-row .c-rr{grid-column:3;grid-row:1}.bt-m{display:block}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Best trades today</h1>
+    <p class="subtitle">One short list across stocks, funds and other asset classes. Only methods that kept working after 2010 may pick, two names each. Every trade shows why, its bad case against its good case, and when to sell.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="/decisions.html">Final decisions</a><a href="/buy-check.html">Buy checklist</a><a href="/pick-models.html">Picking models</a><a href="/regime-board.html">Regime board</a><a href="/theme-heat.html">Hottest themes</a><a href="/combined-score.html">Combined score</a><a href="/sell.html">When to sell</a></nav>
+    <div id="bt-banner" class="bt-banner" role="status"><div class="bt-say">Loading&hellip;</div></div>
+  </header>
+  <section id="s-picks" data-jh-sec="1"><h2>Today's list, S&amp;P 500 first <span class="sub" id="bt-asof"></span></h2><div id="bt-list" class="bt-list"></div>
+    <p class="bt-note" id="bt-list-note"></p></section>
+  <section id="s-record" data-jh-sec="2"><h2>Does the list beat the S&amp;P 500? <span class="sub bt-seg"><button type="button" data-bt-view="lvl" class="on">Growth of $1</button><button type="button" data-bt-view="yoy">Change on a year</button><button type="button" data-bt-view="years">Year by year</button></span></h2>
+    <div id="bt-verdict" class="bt-verdict"></div>
+    <div id="bt-key" class="bt-key"></div>
+    <div id="bt-chart" class="bt-chart"></div>
+    <div id="bt-stats" style="margin-top:12px"></div></section>
+  <section id="s-past" data-jh-sec="3"><h2>Every past list since 1996 <span class="sub"><label for="bt-month">Month&nbsp;</label><select id="bt-month"></select></span></h2><div id="bt-past"></div></section>
+  <section id="s-methods" data-jh-sec="4"><h2>Who may pick <span class="sub">first five names of each method, held a month at a time, 2011 on</span></h2><div id="bt-methods"></div>
+    <p class="bt-note">A method may pick when its own test passed and its first five names grew faster than its own field from 2011 on. t is how firm the lead is: 2 or more is firm.</p></section>
+  <section id="s-next" data-jh-sec="5"><h2>First five of every method today</h2><div id="bt-next" class="bt-next"></div></section>
+  <section id="s-how" data-jh-sec="6"><h2>How the list was built</h2>
+    <p class="bt-note" id="bt-how"></p>
+    <ul id="bt-caveats"></ul>
+    <details><summary>All rules that were tried</summary><div id="bt-grid" class="bt-scroll"></div></details>
+    <details><summary>Lists published each day</summary><div id="bt-days" class="bt-scroll"></div></details>
+    <p class="bt-note">Prices: Financial Modeling Prep through the system's own price banks. Treasury bill rate: FRED. Past results do not promise future ones.</p></section>
+</div>
+<script src="/jh-best-trades.js?v=20261221"></script>
+<script>
+  (function () { if (window.JHBestTrades) window.JHBestTrades.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

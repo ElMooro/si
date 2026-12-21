@@ -78,6 +78,7 @@
       tip: "Hedge fund picking models: value + momentum + quality for S&P 500 stocks, ETFs, countries, commodities and bonds",
       note: "17 models tested since 1996; the value + momentum + quality blend beat the S&P 500 members in both halves.",
       links: [
+        ["/best-trades.html", "Best trades today, from every method that kept working"],
         ["/pick-models.html#s-today", "Today's picks, S&P 500 first"],
         ["/pick-models.html#s-score", "Tested scorecard: all 17 models"],
         ["/pick-models.html#s-stocks", "S&P 500 stocks, leaders first"],
@@ -187,6 +188,8 @@
       tip: "Should I buy it? Your market rules and the asset's own rules for any stock, ETF or asset, and the screener of everything that fits",
       note: "Market rules read every Friday since 1996 (set on 1996-2010, judged on 2011 on); asset rules run on the chart's own technical math.",
       links: [
+        ["/best-trades.html#s-picks", "Best trades today: one short list, proven methods only"],
+        ["/best-trades.html#s-record", "Best trades: does the list beat the S&P 500?"],
         ["/buy-check.html#s-verdict", "Buy checklist: should I buy it, and if not why"],
         ["/buy-check.html#s-macro", "The market rules today, each with its record"],
         ["/buy-check.html#s-asset", "The asset's own rules: trend, sector, money, base, technicals"],
