@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.2.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.3.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -274,12 +274,46 @@
       } catch (e) {}
     }
   }
+  /* 2026-12-21 (Khalid's photo, BTC-USD: "Your RS line vs spy indicator is off"): the engine's RS line starts at 100 on the first shared
+     day, so Bitcoin (first day 2010, $0.06) read 832,236,797. The RS line windows now read 100 = where the line stood a year before the
+     last bar, so the number says how far the asset is ahead of (above 100) or behind (below) the S&P 500 over the last year. Rebasing
+     multiplies the whole line by one number, so its shape, the rollover marks, the year-ago % view, the top marks and the divergence
+     shading are unchanged (each is a ratio or a rank). */
+  function rebase(data) {
+    var n = data.length, last = null, i;
+    for (i = n - 1; i >= 0; i--) if (data[i] && num(data[i].value) && data[i].value > 0) { last = data[i]; break; }
+    if (!last) return { pts: data, f: 1 };
+    var target = yearBack(tsec(last.time)), base = null;
+    for (i = 0; i < n; i++) { var x = data[i]; if (!x || !num(x.value) || !(x.value > 0)) continue; if (tsec(x.time) <= target) base = x.value; else break; }
+    if (base == null) for (i = 0; i < n; i++) if (data[i] && num(data[i].value) && data[i].value > 0) { base = data[i].value; break; }
+    var f = 100 / base;
+    if (!isFinite(f) || f === 1) return { pts: data, f: 1 };
+    return { pts: data.map(function (x) { if (!x || !num(x.value)) return x; var o = {}; for (var k in x) o[k] = x[k]; o.value = x.value * f; return o; }), f: f };
+  }
+  var REBASE = { rsline: 1, rsl: 1 };
+  function fmtLevel(v) { return Math.abs(v) >= 100 ? v.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : v.toFixed(2); }
+  function fixReadout(pane, v) {
+    setTimeout(function () {
+      var ve = pane.querySelector(".osc-v"); if (!ve || !num(v)) return;
+      var t = ve.textContent || "", m = t.match(/^[\s\d.,\u2212-]+/);
+      ve.textContent = fmtLevel(v) + (m ? t.slice(m[0].length).replace(/^\s*/, t.slice(m[0].length) ? " " : "") : (t ? " " + t : ""));
+      ve.title = "RS line = 100 where it stood a year before the last bar: above 100 means ahead of the S&P 500 over the last year.";
+    }, 0);
+  }
   function shadeDiv(api, pane, data) {
     var bars = W.lastBars || [], h = headFor(pane); if (!h || !dailyish(bars) || !ORIG.addHistogramSeries) return;
     var dv = divergence(data, bars, DIV), on = dv.filter(function (x) { return x.on; });
     var sh = ORIG.addHistogramSeries.call(api, { priceScaleId: "jhdiv", lastValueVisible: false, priceLineVisible: false, base: 0 });
     try { api.priceScale("jhdiv").applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false }); } catch (e) {}
-    sh.setData(dv.map(function (x) { return x.on ? { time: x.time, value: 1, color: "rgba(255,23,68,0.24)" } : { time: x.time }; }));
+    /* shade every bar of the window from each shaded day to the next RS day, weekends and holidays included, so a stretch reads as one
+       red band (the RS line only has days the S&P 500 traded, the window has every bar of the chart) */
+    var BT = bars.map(function (b) { return b.time; }), k2 = 0, onAt = null, dense = [];
+    for (var bi = 0; bi < BT.length; bi++) {
+      var tb = tsec(BT[bi]);
+      while (k2 < dv.length && tsec(dv[k2].time) <= tb) { onAt = dv[k2].on; k2++; }
+      dense.push(onAt ? { time: BT[bi], value: 1, color: "rgba(255,23,68,0.24)" } : { time: BT[bi] });
+    }
+    sh.setData(dense);
     var spans = [], cur = null;
     dv.forEach(function (x) { if (x.on) { if (!cur) { cur = { from: x.time, to: x.time }; spans.push(cur); } else cur.to = x.time; } else cur = null; });
     var day = function (t) { return new Date(tsec(t) * 1000).toISOString().slice(0, 10); };
@@ -291,6 +325,7 @@
   }
   function wrapSeries(api, s, origAdd) {
     var pane = paneOf(api); if (!pane || !s || s.__jhiy) return s;
+    oscApis.add(api); bindAlign(); alignSoon();
     var id = pane.getAttribute("data-oid"), mode = modeOf(id);
     headFor(pane);
     var divOn = id === "rsline";
@@ -302,7 +337,21 @@
     }
     if (!mode) {
       delete state[id];
-      if (divOn && !s.__jhdvw) { s.__jhdvw = true; var set0 = s.setData.bind(s); s.setData = function (d) { var r = set0(d); divHook(d); return r; }; }
+      if ((divOn || REBASE[id]) && !s.__jhdvw) {
+        s.__jhdvw = true; var set0 = s.setData.bind(s);
+        s.setData = function (d) {
+          if (REBASE[id] && Array.isArray(d) && !isConstant(d)) {
+            var rb = rebase(d), lv = null;
+            for (var q = rb.pts.length - 1; q >= 0; q--) if (rb.pts[q] && num(rb.pts[q].value)) { lv = rb.pts[q].value; break; }
+            var r = set0(rb.pts); divHook(rb.pts);
+            if (rb.f !== 1 && lv != null) { s.__jhRebased = true; fixReadout(pane, lv); }
+            return r;
+          }
+          var r2 = set0(d); divHook(d); return r2;
+        };
+        /* the level view's rollover arrows keep their place and colour; their "RS roll" words crowded the line, so they go */
+        if (id === "rsline" && s.setMarkers) { var mk0 = s.setMarkers.bind(s); s.setMarkers = function (m) { return mk0((m || []).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; o.text = ""; return o; })); }; }
+      }
       return s;
     }
     s.__jhiy = true;
@@ -335,7 +384,7 @@
       var tm = topMarks(res);
       note(pane, mode, res, origAdd, api, tm);
     }
-    s.setData = function (data) { raw = Array.isArray(data) ? data.slice() : []; return draw(); };
+    s.setData = function (data) { raw = Array.isArray(data) ? data.slice() : []; if (REBASE[id] && raw.length && !isConstant(raw)) raw = rebase(raw).pts; return draw(); };
     if (updRaw) s.update = function (pt) {
       if (!pt) return;
       var t = tsec(pt.time), n = raw.length, lt = n ? tsec(raw[n - 1].time) : NaN;
@@ -343,6 +392,44 @@
       return draw();
     };
     return s;
+  }
+  /* 2026-12-21 (same photo): the indicator windows follow the price chart by bar number. When the price chart shows other points than the
+     bars the windows are drawn from (a W / B / M / Q / S / A frequency on the ticker line, a line view that drops days), bar number 600 on
+     the price chart is a week in 2026 but a day in 2011 in the windows, so the windows showed other years than the chart. After every move
+     of the price chart each window is set to the same dates instead. */
+  var aligning = false;
+  function lowerIdx(T, t) { var lo = 0, hi = T.length - 1, k = 0; while (lo <= hi) { var m = (lo + hi) >> 1; if (T[m] <= t) { k = m; lo = m + 1; } else hi = m - 1; } return k; }
+  function alignPanes() {
+    if (aligning) return;
+    var ch = W.jhDeskChart, core = W.jhDrawCore, B = W.lastBars || [], M = null;
+    try { var ms = core && core.series && core.series(); M = ms && ms.data ? ms.data() : null; } catch (e) { M = null; }
+    if (!ch || !M || M.length < 2 || B.length < 2) return;
+    var MT = M.map(function (x) { return tsec(x.time); }), BT = B.map(function (x) { return tsec(x.time); });
+    var same = MT.length === BT.length && MT[0] === BT[0] && MT[MT.length - 1] === BT[BT.length - 1];
+    var hosts = []; oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} if (el && el.isConnected) hosts.push(a); else oscApis.delete(a); });
+    if (!hosts.length || same) { alignState = same ? { same: true } : alignState; return; }
+    var r = null; try { r = ch.timeScale().getVisibleLogicalRange(); } catch (e) {}
+    if (!r) return;
+    var n = MT.length, rho = (BT.length - 1) / Math.max(1, n - 1);
+    function map(l) {
+      if (l <= 0) return l * rho;
+      if (l >= n - 1) return (BT.length - 1) + (l - (n - 1)) * rho;
+      var i0 = Math.floor(l), fr = l - i0, a = lowerIdx(BT, MT[i0]), b = lowerIdx(BT, MT[Math.min(n - 1, i0 + 1)]);
+      return a + (b - a) * fr;
+    }
+    var to = { from: map(r.from), to: map(r.to) };
+    aligning = true;
+    for (var i = 0; i < hosts.length; i++) try { hosts[i].timeScale().setVisibleLogicalRange(to); } catch (e) {}
+    aligning = false;
+    alignState = { main: { from: iso(MT[Math.max(0, Math.min(n - 1, Math.round(r.from)))]), to: iso(MT[Math.max(0, Math.min(n - 1, Math.round(r.to)))]) }, panes: { from: iso(BT[Math.max(0, Math.min(BT.length - 1, Math.round(to.from)))]), to: iso(BT[Math.max(0, Math.min(BT.length - 1, Math.round(to.to)))]) } };
+  }
+  function iso(t) { return new Date(t * 1000).toISOString().slice(0, 10); }
+  var alignState = null, alignBound = null, alignTimer = null, alignTimer2 = null, oscApis = typeof Set === "function" ? new Set() : { forEach: function () {}, add: function () {}, delete: function () {} };
+  function alignSoon() { clearTimeout(alignTimer); clearTimeout(alignTimer2); alignTimer = setTimeout(alignPanes, 60); alignTimer2 = setTimeout(alignPanes, 500); }
+  function bindAlign() {
+    var ch = W.jhDeskChart; if (!ch || alignBound === ch) return;
+    alignBound = ch;
+    try { ch.timeScale().subscribeVisibleLogicalRangeChange(function () { alignPanes(); }); } catch (e) {}
   }
   var patched = false, ORIG = {};
   function patch(proto) {
@@ -360,6 +447,7 @@
   }
   function boot() {
     var ch = W.jhDeskChart; if (!ch) return false;
+    bindAlign();
     var proto = Object.getPrototypeOf(ch);
     if (!patch(proto)) return false;
     /* indicator windows painted before this file loaded: draw again the ones with a year-ago pick */
@@ -371,7 +459,14 @@
     return true;
   }
 
-  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
+  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
+    paneRange: function (id) {
+      var out = null;
+      oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]");
+        if (!p || p.getAttribute("data-oid") !== id || !el.isConnected) return;
+        try { var v = a.timeScale().getVisibleRange(); if (v) out = { from: iso(tsec(v.from)), to: iso(tsec(v.to)) }; } catch (e) {} });
+      return out;
+    }, rebase: rebase, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
     state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; } };
   if (typeof document === "undefined" || !document.getElementById) return;
   if (!boot()) { var tries = 0, iv = setInterval(function () { if (boot() || ++tries > 240) clearInterval(iv); }, 250); }

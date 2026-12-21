@@ -129,3 +129,24 @@ test('price up while the RS line falls by more than the usual move switches the 
   assert.equal(dv.slice(0, 600).some((x) => x.on), false, 'no shading while both go sideways');
   assert.ok(dv.slice(700).every((x) => x.on), 'shaded once price keeps rising and the RS line keeps falling');
 });
+
+test('the RS line windows read 100 a year before the last bar, not 100 on the first shared day (Bitcoin read 832,236,797)', () => {
+  const Y = load();
+  const D0 = D('2010-07-19'), pts = [];
+  for (let i = 0; i < 5000; i++) pts.push({ time: D0 + i * 86400, value: 100 * Math.exp(i * 0.004) });
+  const rb = Y.rebase(pts), last = pts[pts.length - 1].time;
+  const ago = rb.pts.filter((x) => x.time <= Y.yearBack(last)).pop();
+  assert.ok(Math.abs(ago.value - 100) < 1e-9, 'a year back reads 100');
+  assert.ok(rb.pts[rb.pts.length - 1].value < 1000, 'the last value is a sensible number');
+  const r0 = pts[4999].value / pts[4000].value, r1 = rb.pts[4999].value / rb.pts[4000].value;
+  assert.ok(Math.abs(r0 / r1 - 1) < 1e-12, 'the shape of the line is unchanged');
+});
+
+test('the indicator windows follow the price chart by date when it shows other points than the bars, the shading covers every bar and the roll arrows lose their words', () => {
+  assert.ok(/subscribeVisibleLogicalRangeChange\(function \(\) \{ alignPanes\(\); \}\)/.test(SRC));
+  assert.ok(/lowerIdx\(BT, MT\[i0\]\)/.test(SRC), 'maps the price chart bar to the windows by time');
+  assert.ok(/dense\.push\(onAt \?/.test(SRC), 'shading has a point on every bar of the window');
+  assert.ok(/o\.text = "";/.test(SRC), 'RS roll arrows without the words');
+  const ui = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
+  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261221g'));
+});
