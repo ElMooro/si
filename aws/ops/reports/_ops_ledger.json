@@ -1856,6 +1856,13 @@
    "sha256": "f9cf776e92dbd5b47fedaf04cb98a781fbd90d560ad562dfc73386302b487e53",
    "status": "success"
   },
+  "aws/ops/pending/ops_13401_decision_desk_prices.py": {
+   "commit": "ca5be2827e9399f0fb6c906fce9abe28bfe7e65e",
+   "recorded_at": "2026-12-21T15:02:32Z",
+   "run_id": "50828257180",
+   "sha256": "f418e6edf45a605aee9b482107df3ee8babfeea35e6654ad934fc1056cb8f6ca",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
