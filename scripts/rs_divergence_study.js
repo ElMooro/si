@@ -41,7 +41,7 @@ function run(p) {
   return { tr: sum(acc.tr), te: sum(acc.te) };
 }
 const rows = [];
-for (const N of [30, 60, 90, 120]) for (const k of [0.15, 0.2, 0.25, 0.3, 0.4]) for (const off of [1, 0.5, 0]) { const p = { N, k, off }; const r = run(p); rows.push({ p, ...r }); }
+for (const N of [30, 60, 90, 120]) for (const k of [0.25, 0.4, 0.5, 0.75, 1, 1.25, 1.5]) for (const off of [1, 0.5, 0]) { const p = { N, k, off }; const r = run(p); rows.push({ p, ...r }); }
 const ok = rows.filter((r) => r.tr.share >= 0.02 && r.tr.share <= 0.15 && r.tr.days > 200);
 ok.sort((a, b) => (b.tr.lag - b.tr.baseLag) - (a.tr.lag - a.tr.baseLag));
 const pct = (x) => (x * 100).toFixed(1) + '%';

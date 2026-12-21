@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.2.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.2.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -140,7 +140,9 @@
 
   /* Divergence between price and the RS line (2026-12-21, Khalid: "In the RS line vs SPY (rollover) the big divergence between price on
      chart and rs line should be highlighted in red"). Over the last N calendar days price rose while the RS line fell; strength =
-     the smaller of the two moves (log), in units of the stock's own N-day volatility (daily moves over the last year, scaled to N days).
+     the smaller of the two moves (log), in units of the S&P 500's N-day volatility over the last year (price / RS line gives the
+     S&P 500 itself; the gap between a stock and the index can only be as big as the index's own move, so this reads the same on a calm
+     fund and on Bitcoin).
      A day is shaded when strength >= k. Tuned by scripts/rs_divergence_study.js, see DIV. Nothing looks ahead. */
   function divergence(rs, bars, p) {
     p = p || {}; var N = (p.N || 60) * DAY, k = p.k != null ? p.k : 0.5, off = k * (p.off != null ? p.off : 1), was = false, i;
@@ -150,8 +152,8 @@
     var out = [], j = 0, v0 = 0, r1 = 0, r2 = 0, rn = 0, lo = 0;
     for (i = 0; i < T.length; i++) {
       while (j + 1 < i && T[j + 1] <= T[i] - N) j++;
-      if (i > 0) { var d = P[i] - P[i - 1]; r1 += d; r2 += d * d; rn++; }
-      while (lo + 1 < i && T[lo + 1] < T[i] - 365 * DAY) { var d0 = P[lo + 1] - P[lo]; r1 -= d0; r2 -= d0 * d0; rn--; lo++; }
+      if (i > 0) { var d = (P[i] - S[i]) - (P[i - 1] - S[i - 1]); r1 += d; r2 += d * d; rn++; }
+      while (lo + 1 < i && T[lo + 1] < T[i] - 365 * DAY) { var d0 = (P[lo + 1] - S[lo + 1]) - (P[lo] - S[lo]); r1 -= d0; r2 -= d0 * d0; rn--; lo++; }
       if (T[j] > T[i] - N || T[i] - T[0] < 365 * DAY || rn < 40) { was = false; out.push({ time: orig[i], s: null }); continue; }
       var sd = Math.sqrt(Math.max(1e-12, (r2 - r1 * r1 / rn) / (rn - 1))), perYear = rn / ((T[i] - T[lo]) / (365 * DAY)), sigN = sd * Math.sqrt(perYear * (T[i] - T[j]) / (365 * DAY));
       var dp = P[i] - P[j], dr = S[i] - S[j], st = Math.min(dp, -dr) / sigN;
@@ -175,7 +177,7 @@
   /* Tuned by scripts/rs_divergence_study.js on 84 stocks, funds and coins vs SPY (ops 8011 + 8888 bars): picked on 1996-2010,
      checked on 2011-2026; record in docs/audit/2026-12-21/rs-divergence-study.json. */
   var DIV = { N: 120, k: 0.4, off: 0,
-    record: "Red shading: over the last 4 months price rose while the RS line vs the S&P 500 fell, both by more than 0.4 of this stock's own usual 4-month move. It switches on there and stays until price stops rising or the RS line stops falling over those 4 months. Tested on 84 stocks, funds and coins: set on 1996-2010 (2.4% of days shaded), the stock then lagged the S&P 500 over the next 3 months 51.5% of the time, against 46.0% on other days; checked on 2011-2026 (3.6% of days shaded): 53.9% against 51.0%. A small edge that held up, not a sell signal; a 10% price fall within 3 months came less often after it (16.1% against 30.7%), so it is not a crash warning." };
+    record: "Red shading: over the last 4 months price rose while the RS line vs the S&P 500 fell, both by more than 0.4 of the S&P 500's own usual 4-month move. It switches on there and stays until price stops rising or the RS line stops falling over those 4 months. Tested on 84 stocks, funds and coins: set on 1996-2010 (4.9% of days shaded), the asset then lagged the S&P 500 over the next 3 months 49.2% of the time, against 46.0% on other days; checked on 2011-2026 (7.0% of days shaded): 52.8% against 51.0%. A small edge that held up, not a sell signal; a 10% price fall within 3 months came less often after it (25.3% against 30.7%), so it is not a crash warning." };
   function dailyish(bars) {
     var n = bars.length; if (n < 300) return false;
     var g = []; for (var i = Math.max(1, n - 60); i < n; i++) g.push(tsec(bars[i].time) - tsec(bars[i - 1].time));

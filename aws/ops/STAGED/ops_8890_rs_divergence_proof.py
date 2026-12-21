@@ -107,13 +107,13 @@ with report(NAME) as r:
     r.section("0. the site serves jh-chart-indyoy 1.2.0")
     live = False
     for i in range(50):
-        if 'VERSION = "1.2.0"' in p8040.get("/jh-chart-indyoy.js"):
+        if 'VERSION = "1.2.1"' in p8040.get("/jh-chart-indyoy.js"):
             live = True
             break
         time.sleep(30)
     r.kv(live=live)
     if not live:
-        r.fail("justhodl.ai does not serve jh-chart-indyoy 1.2.0 yet")
+        r.fail("justhodl.ai does not serve jh-chart-indyoy 1.2.1 yet")
         sys.exit(1)
     sp = p8040.ensure_playwright(r.log)
     with sp() as pw:
