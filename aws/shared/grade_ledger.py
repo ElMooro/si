@@ -445,7 +445,7 @@ def summarize(rows, now):
             continue
         origin = r[IDX["prediction_origin"]]
         g = by_type.setdefault(r[IDX["signal_type"]], {"n": 0, "hits": 0, "signed": [], "alpha": [], "rank_observation": 0,
-                                                       "windows": {}, "signals": set()})
+                                                       "windows": {}, "signals": set(), "days": set()})
         if origin != "explicit_direction":
             g["rank_observation"] += 1
             continue
@@ -456,6 +456,8 @@ def summarize(rows, now):
         g["n"] += 1
         g["hits"] += r[IDX["correct"]]
         g["signals"].add(r[IDX["signal_id"]])
+        if r[IDX["logged_at"]]:
+            g["days"].add(str(r[IDX["logged_at"]])[:10])
         g["signed"].append(sign * val)
         if r[IDX["excess_pct"]] is not None and r[IDX["bench"]] == "SPY":
             g["alpha"].append(sign * r[IDX["excess_pct"]])
@@ -465,12 +467,15 @@ def summarize(rows, now):
     types = {}
     for st, g in by_type.items():
         n = g["n"]
+        days = sorted(g["days"])
+        weeks = {datetime.fromisoformat(d).isocalendar()[:2] for d in days}
         types[st] = {"n": n, "signals": len(g["signals"]), "hit_rate": round(g["hits"] / n, 4) if n else None,
                      "wilson_lower": round(wilson_lower(g["hits"], n), 4) if n else None,
                      "avg_signed_return_pct": round(sum(g["signed"]) / n, 3) if n else None,
                      "n_alpha_vs_spy": len(g["alpha"]),
                      "avg_alpha_vs_spy_pct": round(sum(g["alpha"]) / len(g["alpha"]), 3) if g["alpha"] else None,
                      "rank_observation_rows": g["rank_observation"],
+                     "first": days[0] if days else None, "last": days[-1] if days else None, "weeks": len(weeks),
                      "windows": {k: {"n": v[0], "hit_rate": round(v[1] / v[0], 4)} for k, v in sorted(g["windows"].items())}}
     return {"contract": CONTRACT, "generated_at": now.isoformat(), "rows": len(rows), "by_status": status,
             "unscoreable_reasons": dict(sorted(reasons.items(), key=lambda kv: -kv[1])),
