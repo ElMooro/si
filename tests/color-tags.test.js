@@ -73,7 +73,7 @@ test('the economic calendar page tags every release and shows each colour as a w
   const h = read('econ-calendar.html');
   assert.ok(h.includes('<script src="/jh-color-tags.js?v='));
   assert.ok(h.indexOf('/jh-color-tags.js') < h.indexOf('const S3='), 'module loads before the page script');
-  for (const k of ['function tagDot(', 'function tagBar(', 'function colorList(', 'leadersFirst(', '/quote?ids=', 'data-openwl', 'Tagged only'])
+  for (const k of ['function tagDot(', 'function tagBar(', 'function colorList(', 'leadersFirst(', '/quote?ids=', 'data-openwl', 'Tagged only', 'cwl-m', 'cwl-e', 'data-jh-own-order'])
     assert.ok(h.includes(k), k);
   assert.ok((h.match(/tagDot\(e\)/g) || []).length >= 3, 'upcoming, recent and the colour list');
 });

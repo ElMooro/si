@@ -178,19 +178,24 @@ function colorList(c){
   const L=T.list(c),hex=T.HEX[c],name=c[0].toUpperCase()+c.slice(1);
   loadQuotes(L.tickers);
   const chg=id=>{const q=QUOTES[id];return q&&q.chg_pct!=null?+q.chg_pct:null;};
-  const rows=T.leadersFirst(L.tickers,chg);
-  let h='<div class="cwl" id="cwl"><h3><i style="background:'+hex+'"></i>'+name+' watchlist <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0">'+L.tickers.length+' tickers &middot; '+L.events.length+' releases</span></h3>'+
-    '<div class="cwls">Everything you tagged '+c+', here, in the chart&rsquo;s watchlist and in the desktop app. S&amp;P 500 first, then the strongest today.</div>'+
+  // markets (stocks, funds, indexes, coins, futures) by today's move; economic series by name, their change is since the last print
+  const ECON=/^(FRED|ECONOMICS|ECB|OECD|IMF|WB|BIS|BLS|BEA|EIA|EUROSTAT|DBNOMICS|FX_IDC|LIB|FILE)[:\-]|\*|\//i;
+  const rows=T.leadersFirst(L.tickers.filter(id=>!ECON.test(id)),chg);
+  const econ=L.tickers.filter(id=>ECON.test(id)).sort((a,b)=>String(a).localeCompare(String(b)));
+  let h='<div class="cwl" id="cwl" data-jh-own-order="1"><h3><i style="background:'+hex+'"></i>'+name+' watchlist <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0">'+L.tickers.length+' tickers &middot; '+L.events.length+' releases</span></h3>'+
+    '<div class="cwls">Everything you tagged '+c+', here, in the chart&rsquo;s watchlist and in the desktop app.</div>'+
     '<div class="cwlb"><a href="/chart.html#wl=flag:'+c+'" data-openwl="'+c+'">Open in the chart watchlist &#8599;</a><button data-tagc="'+c+'">Close</button></div>';
+  const trow=id=>{const q=QUOTES[id]||{};
+    return '<tr class="go" data-sym="'+esc(id)+'" title="Click to chart '+esc(id)+'"><td class="l"><span class="jh-ctag set" data-tag-t="'+esc(id)+'" style="background:'+hex+'" title="Change or remove the tag" role="button" tabindex="0"></span><span class="evt">'+esc(id)+'</span></td>'+
+      '<td class="l cty">'+esc((q.name||"").slice(0,48))+'</td><td>'+(q.pending?"&hellip;":fmtN(q.last))+'</td><td>'+fmtP(q.chg_pct)+'</td><td>'+fmtP(q.mom_pct)+'</td><td>'+fmtP(q.yoy_pct)+'</td><td class="l cty">'+esc(q.last_date||"")+'</td></tr>';};
   if(rows.length){
-    h+='<div class="sub">Tickers &mdash; live</div><table><tr><th class="l">Symbol</th><th class="l">Name</th><th>Last</th><th>Day</th><th>1M</th><th>1Y</th><th class="l">As of</th></tr>';
-    rows.forEach(id=>{const q=QUOTES[id]||{};
-      h+='<tr class="go" data-sym="'+esc(id)+'" title="Click to chart '+esc(id)+'"><td class="l"><span class="jh-ctag set" data-tag-t="'+esc(id)+'" style="background:'+hex+'" title="Change or remove the tag" role="button" tabindex="0"></span><span class="evt">'+esc(id)+'</span></td>'+
-        '<td class="l cty">'+esc((q.name||"").slice(0,48))+'</td><td>'+(q.pending?"&hellip;":fmtN(q.last))+'</td><td>'+fmtP(q.chg_pct)+'</td><td>'+fmtP(q.mom_pct)+'</td><td>'+fmtP(q.yoy_pct)+'</td><td class="l cty">'+esc(q.last_date||"")+'</td></tr>';});
-    h+='</table>';
+    h+='<div class="sub">Markets &mdash; live, S&amp;P 500 first, then the strongest today</div><table class="cwl-m"><thead><tr><th class="l">Symbol</th><th class="l">Name</th><th>Last</th><th>Day</th><th>1M</th><th>1Y</th><th class="l">As of</th></tr></thead><tbody>'+rows.map(trow).join("")+'</tbody></table>';
+  }
+  if(econ.length){
+    h+='<div class="sub">Economic series &mdash; latest reading</div><table class="cwl-e"><thead><tr><th class="l">Series</th><th class="l">Name</th><th>Latest</th><th>vs prior</th><th>1M</th><th>1Y</th><th class="l">As of</th></tr></thead><tbody>'+econ.map(trow).join("")+'</tbody></table>';
   }
   if(L.events.length){
-    h+='<div class="sub">Releases</div><table><tr><th class="l">Release</th><th class="l">Next</th><th>Consensus</th><th>Prior</th><th>Last actual</th><th>Chart</th></tr>';
+    h+='<div class="sub">Releases</div><table class="cwl-r"><tr><th class="l">Release</th><th class="l">Next</th><th>Consensus</th><th>Prior</th><th>Last actual</th><th>Chart</th></tr>';
     L.events.forEach(x=>{const f=findEvents(x.key),n=f.next,l=f.last,e={country:x.country,event:x.title};
       h+='<tr'+rowAttr(e)+'><td class="l">'+tagDot(e)+'<span class="cty">'+esc(x.country)+'</span> <span class="evt">'+esc(x.title)+'</span></td>'+
         '<td class="l cty">'+(n?dlabel(n.date)+(n.time_utc?' '+esc(n.time_utc)+' UTC':''):'not in the next weeks')+'</td>'+
@@ -198,7 +203,7 @@ function colorList(c){
         '<td>'+(l?val(l.raw_actual,l.actual)+(l.vs_consensus?' <span class="cty">'+esc(l.vs_consensus)+'</span>':''):"&mdash;")+'</td>'+chartCell(e)+'</tr>';});
     h+='</table>';
   }
-  if(!rows.length&&!L.events.length)h+='<div class="cwls">Nothing tagged '+c+' yet. Click the dot beside any release below, or flag a symbol '+c+' in the chart&rsquo;s watchlist.</div>';
+  if(!rows.length&&!econ.length&&!L.events.length)h+='<div class="cwls">Nothing tagged '+c+' yet. Click the dot beside any release below, or flag a symbol '+c+' in the chart&rsquo;s watchlist.</div>';
   return h+'</div>';
 }
 document.addEventListener("click",ev=>{
