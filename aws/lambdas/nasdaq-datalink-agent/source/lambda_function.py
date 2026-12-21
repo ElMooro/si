@@ -14,7 +14,7 @@ FRED_KEY = managed_secret(('FRED_API_KEY','FRED_KEY'),('/justhodl/fred/api-key',
 _CACHE=None
 _CACHE_AT=0
 
-# Allowed origins — nasdaq-datalink.html on justhodl.ai calls this directly
+# Allowed origins. Since Dec 21 2026 the function URL is AWS_IAM only; nasdaq-datalink.html reads data/nasdaq-datalink.json
 ALLOWED_ORIGINS = [
     "https://justhodl.ai",
     "https://www.justhodl.ai",
@@ -132,6 +132,48 @@ def fetch(code,limit=24):
         primary['fallback_status']={key:fallback[key] for key in ('error','http_status') if key in fallback}
     return {**primary,'provider':'NASDAQ_DATA_LINK','fallback_used':False}
 
+def build_snapshot():
+    stamp=datetime.now(timezone.utc).isoformat()
+    result = {"agent": "nasdaq-datalink-agent", "ts":stamp, "generated_at":stamp, "categories": {},
+              "execution_eligible":False}
+    codes=[code for datasets in DATASETS.values() for code in datasets]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        responses=dict(zip(codes,pool.map(fetch,codes)))
+    ok = err = 0
+    for cat, datasets in DATASETS.items():
+        cr = {}
+        for code, name in datasets.items():
+            d = responses[code]
+            cr[code] = {"name": name, **d}
+            if 'error' in d:
+                err += 1
+            else:
+                ok += 1
+        result["categories"][cat] = cr
+    result["metrics_ok"] = ok
+    result["metrics_err"] = err
+    result['ts']=result['generated_at']=datetime.now(timezone.utc).isoformat()
+    result['served_from_warm_cache']=False
+    result['fallback_datasets']=sum(bool(row.get('fallback_used')) for group in result['categories'].values() for row in group.values())
+    result['status']='READY' if ok and not err else 'PARTIAL' if ok else 'UNAVAILABLE'
+    return result
+
+
+SNAPSHOT_KEY = "data/nasdaq-datalink.json"
+BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
+
+
+def publish_snapshot():
+    """Daily scheduled run: the page reads this saved copy, so nobody outside can spend the key."""
+    import boto3
+    result = build_snapshot()
+    result['served_from']='daily_snapshot'
+    boto3.client('s3').put_object(Bucket=BUCKET, Key=SNAPSHOT_KEY,
+        Body=json.dumps(result, separators=(",", ":"), allow_nan=False).encode(),
+        ContentType="application/json", CacheControl="max-age=900")
+    return {"published": SNAPSHOT_KEY, "status": result['status'], "metrics_ok": result['metrics_ok'], "metrics_err": result['metrics_err']}
+
+
 def lambda_handler(event, context):
     try:
         return _handler(event, context)
@@ -145,6 +187,9 @@ def lambda_handler(event, context):
 
 def _handler(event, context):
     global _CACHE,_CACHE_AT
+    # A scheduled (non-HTTP) invocation writes the daily saved copy the page reads.
+    if isinstance(event, dict) and (event.get('mode') == 'publish' or event.get('source') in ('aws.events', 'aws.scheduler')):
+        return publish_snapshot()
     # Function URL configuration owns CORS; duplicate response headers break browsers.
     h = {'Content-Type': 'application/json', 'Cache-Control':'no-store'}
     if isinstance(event, dict) and event.get('requestContext', {}).get('http', {}).get('method') == 'OPTIONS':
@@ -164,29 +209,7 @@ def _handler(event, context):
     if _CACHE is not None and time.monotonic()-_CACHE_AT<300:
         return {'statusCode':200,'headers':h,'body':json.dumps({**_CACHE,'served_from_warm_cache':True},allow_nan=False)}
     try:
-        stamp=datetime.now(timezone.utc).isoformat()
-        result = {"agent": "nasdaq-datalink-agent", "ts":stamp, "generated_at":stamp, "categories": {},
-                  "execution_eligible":False}
-        codes=[code for datasets in DATASETS.values() for code in datasets]
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            responses=dict(zip(codes,pool.map(fetch,codes)))
-        ok = err = 0
-        for cat, datasets in DATASETS.items():
-            cr = {}
-            for code, name in datasets.items():
-                d = responses[code]
-                cr[code] = {"name": name, **d}
-                if 'error' in d:
-                    err += 1
-                else:
-                    ok += 1
-            result["categories"][cat] = cr
-        result["metrics_ok"] = ok
-        result["metrics_err"] = err
-        result['ts']=result['generated_at']=datetime.now(timezone.utc).isoformat()
-        result['served_from_warm_cache']=False
-        result['fallback_datasets']=sum(bool(row.get('fallback_used')) for group in result['categories'].values() for row in group.values())
-        result['status']='READY' if ok and not err else 'PARTIAL' if ok else 'UNAVAILABLE'
+        result = build_snapshot()
         _CACHE=result;_CACHE_AT=time.monotonic()
         return {'statusCode': 200, 'headers': h, 'body': json.dumps(result,allow_nan=False)}
     except Exception:

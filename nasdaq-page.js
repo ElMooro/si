@@ -42,7 +42,7 @@
       output.innerHTML = view.html;
       payload.textContent = JSON.stringify(data,null,2);
     } catch (_) {
-      status.textContent = 'Unavailable';output.textContent = 'Unable to load the NASDAQ engine. Retrying in one minute.';payload.textContent = '';delay = 60000;
+      status.textContent = 'Unavailable';output.textContent = 'Unable to load the NASDAQ daily snapshot. Retrying in one minute.';payload.textContent = '';delay = 60000;
     } finally { setTimeout(load,delay); }
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = {render,display};
