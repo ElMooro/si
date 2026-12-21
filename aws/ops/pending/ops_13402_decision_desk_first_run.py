@@ -24,7 +24,7 @@ NAME = "ops_13402_decision_desk_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-decision-desk", "justhodl-decision-desk-daily"
 DOC, HIST = "data/decision-desk.json", "data/decision-desk/history.json"
-PUSHED = datetime(2026, 12, 21, 15, 40, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 21, 15, 41, 0, tzinfo=timezone.utc)
 T0 = time.time()
 
 

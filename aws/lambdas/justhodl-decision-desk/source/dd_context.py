@@ -14,8 +14,7 @@ KEYS = ["data/quant-tools.json", "data/regime-map.json", "data/systematic-flows.
         "data/vvix-vov-regime.json", "data/breadth-thrust.json", "data/breadth-divergence.json", "data/revision-breadth.json",
         "data/macro-surprise.json", "data/nowcast-desk.json", "data/fx-decomposition.json", "data/carry-trade.json",
         "data/stock-bond-corr.json", "data/equity-risk-premium.json", "data/leaders.json", "data/momentum-scanner.json",
-        "data/industry-cycle.json", "data/sector-emergence.json", "data/global-markets.json", "data/china-money.json",
-        "data/korea-trade.json", "data/buyback-yield-ranking.json", "data/credit-equity-divergence.json",
+        "data/industry-cycle.json", "data/sector-emergence.json", "data/global-markets.json", "data/buyback-yield-ranking.json", "data/credit-equity-divergence.json",
         "data/dxy-equity-divergence.json", "data/ndx-spx-spread.json", "data/cta-trend-exhaust.json", "data/cot-extremes.json",
         "data/fortress.json", "data/combined-score.json", "data/earnings-growth.json", "data/beta-leaders.json",
         "data/yield-curve.json", "data/fedwatch.json", "data/bond-vol.json", "data/global-recession.json",
@@ -346,15 +345,6 @@ def rows(docs):
             add("data/equity-risk-premium.json", "Equity risk premium (Damodaran)", "/cost-of-capital.html",
                 "Implied equity risk premium %s%% over the 10-year bond (%s%%), expected return %s%%" % (_f(p, 2), _f(us.get("tbond_pct"), 2), _f(us.get("expected_return_pct"), 2)),
                 {"spy": "up" if p >= 5.5 else ("down" if p <= 3.5 else "flat")}, us.get("as_of"))
-        d = docs.get("data/china-money.json") or {}
-        if d.get("headline"):
-            h = d["headline"]
-            add("data/china-money.json", "China money and credit", "/china-money.html", h,
-                {"growth": "down" if "slowing" in h or "impulse -" in h else "flat", "copper": "down" if "impulse -" in h else "flat"})
-        d = docs.get("data/korea-trade.json") or {}
-        if d.get("headline"):
-            h = d["headline"]
-            add("data/korea-trade.json", "Korea exports (chip cycle)", "/korea-trade.html", h, {"qqq": "up" if "semiconductors" in h and "+" in h else "flat", "growth": "flat"})
         d = docs.get("data/factor-regime.json") or {}
         if d.get("risk_appetite_read"):
             rd = str(d["risk_appetite_read"])

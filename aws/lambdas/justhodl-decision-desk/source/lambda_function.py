@@ -48,7 +48,7 @@ RISK_SYMS = ["SPY", "QQQ", "EFA", "EEM", "TLT", "BTCUSD", "XLK", "XLF", "XLV", "
 AP_SYMS = ["^GSPC", "^NDX", "GCUSD", "CLUSD", "HGUSD", "BTCUSD"]
 FRED_IDS = ["DGS30", "DGS10", "TB3MS", "DFII10", "T10YIE", "T10Y3M", "PCOPPUSDM", "DTWEXBGS"]
 # usual write intervals beyond the daily default (hours): monthly and weekly documents
-LIMITS = {"data/equity-risk-premium.json": 40 * 24, "data/china-money.json": 40 * 24, "data/korea-trade.json": 40 * 24,
+LIMITS = {"data/equity-risk-premium.json": 40 * 24,
           "data/industry-cycle.json": 40 * 24, "data/aaii-sentiment.json": 10 * 24, "data/cot-extremes.json": 10 * 24,
           "data/sell-signals.json": 4 * 24, "data/regime-board.json": 4 * 24, "data/pick-models.json": 4 * 24}
 SOURCE = [
