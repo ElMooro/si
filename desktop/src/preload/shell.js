@@ -65,6 +65,7 @@ contextBridge.exposeInMainWorld('jh', {
   setSectorSpan: (id) => ipcRenderer.send('pref:sectorSpan', id),
   setSectorMoneySpan: (id) => ipcRenderer.send('pref:sectorMoneySpan', id),
   onSectors: listen('sectors'),
+  onToolVerdicts: listen('toolverdicts'),
   refreshMarkets: () => ipcRenderer.send('markets:refresh'),
   onMarkets: listen('markets'),
   onStockRead: listen('stockread'),

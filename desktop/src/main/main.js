@@ -264,6 +264,7 @@ async function limitedFetchOnce(url, init, ms, fetcher) {
     return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
   } finally { clearTimeout(t); }
 }
+let toolVerdicts = null; // data/tool-verdicts.json, read by the tools category panels
 async function fetchDoc(p) {
   for (const url of dataUrls(p)) {
     try {
@@ -605,6 +606,7 @@ function wireIpc() {
       sectors: sectorBoard ? sectorBoard.state() : null,
       markets: marketPulse ? marketPulse.state() : null,
       movers: dayMovers ? dayMovers.state() : null,
+      toolVerdicts,
     };
   });
   ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); watcher.refreshFeeds().catch(() => {}); } });
@@ -877,6 +879,10 @@ app.whenReady().then(() => {
   smartBoards.start();
   sectorBoard = new SectorBoard({ fetchDoc, log, onChange: (x) => send('sectors', x) });
   sectorBoard.start();
+  // each tool's test verdict (proven, cuts risk, no edge, not tested) for the tools category panels; the document changes once a day
+  const readVerdicts = () => fetchDoc('data/tool-verdicts.json').then((d) => { if (d && d.links) { toolVerdicts = d; send('toolverdicts', d); } }).catch(() => {});
+  setTimeout(readVerdicts, 4000);
+  setInterval(readVerdicts, 6 * 3600 * 1000);
   marketPulse = new MarketPulse({ fetchJson, fetchDoc, proxy: PROXY, log, onChange: (x) => send('markets', x) });
   marketPulse.start();
   // Each file read gives up after 12 s, so one stuck request can't leave the search box on "Searching..." for good;

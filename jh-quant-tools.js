@@ -15,7 +15,7 @@
    change-on-a-year view. Pure helpers are exported for tests/quant-tools-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.2.4";
+  var VERSION = "1.3.0";
   function oldMonth() { var t = new Date(); t.setUTCMonth(t.getUTCMonth() - 3); return t.toISOString().slice(0, 7); }
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", cyan: "#22d3ee", grey: "#8c8c8c", calm: "#22c55e", stressed: "#f59e0b", crisis: "#ef4444", acc: "#F0B429" };
   var TOOL_NAMES = { momentum: "12-1 momentum", voltarget: "Vol target size", garch: "GARCH volatility", regime: "Market regime (HMM)", hurst: "Hurst exponent", carry: "Carry", kalman: "Kalman trend", cvar: "CVaR (expected shortfall)" };
@@ -143,7 +143,27 @@
   }
 
   /* ---------------------------------------------------------------- sections */
-  function today(doc) {
+  /* 1.3.0 (Khalid, 2026-12-21 22:02 UTC, "Build all three": proven tools first, the ones with no edge in a reference group): every
+     scorecard and today's tiles go by the verdict in this page's own record, so a tool moves by itself when its test changes */
+  var V_ORDER = { edge: 0, risk: 1 }, V_HEAD = ["Proven: held up in testing", "Cuts risk: smaller falls, no extra return", "Reference: tested, no edge"];
+  function vRank(v) { return v in V_ORDER ? V_ORDER[v] : 2; }
+  function rowsByVerdict(html) {
+    return html.replace(/<tbody>([\s\S]*?)<\/tbody>/, function (_, body) {
+      var rows = (body.match(/<tr[\s\S]*?<\/tr>/g) || []).map(function (t, i) { var m = /class='qt-v (\w+)'/.exec(t); return { t: t, i: i, k: vRank(m && m[1]) }; });
+      rows.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+      var last = -1;
+      return "<tbody>" + rows.map(function (x) { var h = x.k !== last ? "<tr class='grp' data-v='" + x.k + "'><td colspan='5'>" + V_HEAD[x.k] + "</td></tr>" : ""; last = x.k; return h + x.t; }).join("") + "</tbody>";
+    });
+  }
+  /* keys: the record each tile belongs to, in the order the tiles are written */
+  function tilesByVerdict(html, record, keys) {
+    var open = "<div class='qt-tiles'>", parts = html.slice(open.length, -6).split("<div class='qt-tile'>").slice(1);
+    if (html.indexOf(open) !== 0 || parts.length !== keys.length) return html;
+    return open + parts.map(function (t, i) { var v = ((record || {})[keys[i]] || {}).verdict; return { t: t.replace("</div>", " " + (v ? verdictTag(v) : "") + "</div>"), i: i, k: v ? vRank(v) : 2 }; })
+      .sort(function (a, b) { return a.k - b.k || a.i - b.i; }).map(function (x) { return "<div class='qt-tile'>" + x.t; }).join("") + "</div>";
+  }
+  function today(doc) { return tilesByVerdict(todayRaw(doc), doc.record, ["regime", "voltarget", "garch", "momentum", "kalman", "cvar", "hurst", "carry"]); }
+  function todayRaw(doc) {
     var s = (doc.board || [])[0] || {}, rg = (doc.regime || {}).now || {}, cb = ((doc.carry || {}).basket || {}).now || [];
     var longs = cb.filter(function (x) { return x.side === "long"; }).map(function (x) { return x.cur; }).join(" "), shorts = cb.filter(function (x) { return x.side === "short"; }).map(function (x) { return x.cur; }).join(" ");
     function tile(lbl, big, cls, say) { return "<div class='qt-tile'><div class='lbl'>" + lbl + "</div><div class='big " + (cls || "") + "'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
@@ -160,7 +180,8 @@
       tile("Currency carry basket", "long " + esc(longs || "\u2014"), "", "short " + esc(shorts || "\u2014") + "<br>10-year minus 3-month bill " + sgn(((doc.carry || {}).bonds || {}).spread, 2) + " pts") +
       "</div>";
   }
-  function scorecard(doc) {
+  function scorecard(doc) { return rowsByVerdict(scorecardRaw(doc)); }
+  function scorecardRaw(doc) {
     var R = doc.record || {}, live = { regime: (doc.regime || {}).record_live, momentum: (doc.momentum_portfolio || {}).record_live, carry: ((doc.carry || {}).basket || {}).record_live };
     function row(k, a, b, note) { return "<tr><td class='nm'>" + esc(TOOL_NAMES[k]) + "</td><td>" + verdictTag((R[k] || {}).verdict) + "</td><td>" + a + "</td><td>" + b + "</td><td class='note'>" + note + "</td></tr>"; }
     var g = R.garch || {}, cv = R.cvar || {}, vt = R.voltarget || {}, m = R.momentum || {}, rg = R.regime || {}, hu = R.hurst || {}, ca = R.carry || {}, ka = R.kalman || {};
@@ -226,7 +247,8 @@
 
   /* ---------------------------------------------------------------- second batch (1.1.0) */
   var MORE_NAMES = { vrp: "Volatility risk premium", corr: "Correlation & crash link", cusum: "Trend breaks (CUSUM)", credit: "Credit spread trend", pain: "Drawdown & Ulcer", fragility: "Fragility (absorption, turbulence)", momyoy: "12-1 momentum, change on a year", volyoy: "Volume, change on a year", spryoy: "Price spread, change on a year" };
-  function moreToday(doc) {
+  function moreToday(doc) { return tilesByVerdict(moreTodayRaw(doc), doc.record_more, ["vrp", "credit", "cusum", "pain", "fragility"]); }
+  function moreTodayRaw(doc) {
     var mn = doc.market_now || {}, v = mn.vrp || {}, c = mn.credit || {}, f = mn.fragility || {}, s = (doc.board || [])[0] || {}, pn = s.pain || {}, cu = s.cusum || {};
     function tile(lbl, big, cls, say) { return "<div class='qt-tile'><div class='lbl'>" + lbl + "</div><div class='big " + (cls || "") + "'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
     var gap = num(v.vix) && num(v.garch21) ? v.vix - v.garch21 : NaN;
@@ -238,7 +260,8 @@
       tile("Fragility", f2(f.ar_shift) + " sd", num(f.ar_shift) && f.ar_shift >= 1 ? "warn" : "", "absorption shift across " + (f.markets || 41) + " large US stocks (above 1 = tightly coupled) \u00b7 turbulence " + (num(f.turb_pct) ? Math.round(f.turb_pct) + "th pct" : "\u2014") + "<br>no tested edge (reference)") +
       "</div>";
   }
-  function moreScorecard(doc) {
+  function moreScorecard(doc) { return rowsByVerdict(moreScorecardRaw(doc)); }
+  function moreScorecardRaw(doc) {
     var R = doc.record_more || {};
     function row(k, a, b, note) { return "<tr><td class='nm'>" + esc(MORE_NAMES[k]) + "</td><td>" + verdictTag((R[k] || {}).verdict) + "</td><td>" + a + "</td><td>" + b + "</td><td class='note'>" + note + "</td></tr>"; }
     var v = R.vrp, c = R.corr, u = R.cusum, cr = R.credit, p = R.pain, f = R.fragility;
@@ -281,7 +304,8 @@
 
   /* 1.2.0 third batch: six timing tools */
   function mdy(s) { if (!s) return "\u2014"; var M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; return M[+s.slice(5, 7) - 1] + " " + (+s.slice(8, 10)) + ", " + s.slice(0, 4); }
-  function timingToday(doc) {
+  function timingToday(doc) { return tilesByVerdict(timingTodayRaw(doc), doc.record_timing, ["liq", "vts", "rai", "val", "skew", "calendar"]); }
+  function timingTodayRaw(doc) {
     var t = doc.timing_now;
     if (!t) return "<div class='qt-empty'>the timing tools are not in this data yet</div>";
     var v = t.vts || {}, k = t.skew || {}, a = t.rai || {}, w = t.val || {}, l = t.liq || {}, c = t.calendar || {};
@@ -297,7 +321,8 @@
       "</div>";
   }
   var TIM_NAMES = { calendar: "Calendar effects", vts: "VIX term structure", skew: "SKEW (crash risk priced)", rai: "Risk appetite index", val: "CAPE and excess CAPE yield", liq: "Fed net liquidity" };
-  function timingScorecard(doc) {
+  function timingScorecard(doc) { return rowsByVerdict(timingScorecardRaw(doc)); }
+  function timingScorecardRaw(doc) {
     var R = doc.record_timing || {};
     var c = R.calendar, v = R.vts, k = R.skew, a = R.rai, w = R.val, l = R.liq;
     if (!c || !v || !k || !a || !w || !l) return "<div class='qt-empty'>the third batch's record is not in this data yet</div>";

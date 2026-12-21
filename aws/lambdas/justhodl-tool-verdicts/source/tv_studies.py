@@ -1,0 +1,53 @@
+"""tv_studies.py - tools whose tested record is kept inside the chart's own module instead of a daily document.
+
+The numbers are the ones each module already shows on the chart; tests/deployment/test_tool_verdicts.py checks that every "proof" phrase
+is still in that module, so a record that changes there cannot stay old here."""
+
+SIX, FRED, YOY = "jh-chart-six.js", "jh-fred-ui.js", "jh-chart-yoyturn.js"
+
+STUDIES = [
+    {"id": "volfc", "name": "Volatility (core six)", "family": "Chart icons", "icon": "xvol", "module": SIX, "as_of": "2026-12-18", "verdict": "edge",
+     "does": "forecasts the next month's volatility",
+     "record": "Forecast of next month's volatility missed by 31% against 35% for today's reading across 85 assets in 2013-2026, and 36% against 40% on the S&P 500.",
+     "proof": "all assets 31% against 35%"},
+    {"id": "sprfc", "name": "Spread (core six)", "family": "Chart icons", "icon": "xspr", "module": SIX, "as_of": "2026-12-18", "verdict": "edge",
+     "does": "forecasts the next 5 bars' range",
+     "record": "Forecast of the next 5 bars' range missed by 24% against 27% for the 20-bar average across 85 assets in 2013-2026, and 31% against 37% on the S&P 500.",
+     "proof": "all assets 24% against 27%"},
+    {"id": "run", "name": "Run (core six)", "family": "Chart icons", "icon": "xrun", "module": SIX, "as_of": "2026-12-18", "verdict": "edge",
+     "does": "how stretched a run is",
+     "record": "After an extreme fall the S&P 500 was higher 21 bars later 77% of the time in both halves, against 61% and 67% for any day. The upside readings carried no edge.",
+     "proof": "77% of the time in both 1996-2012 and 2013-2026"},
+    {"id": "pve", "name": "Price vs effort (core six)", "family": "Chart icons", "icon": "xpve", "module": SIX, "as_of": "2026-12-18", "verdict": "edge",
+     "does": "heavy volume that stops moving the price",
+     "record": "After an absorbing flag the fall before it turned up within 10 bars 58% of the time in 2013-2026 and 54% in 1996-2012, against 50% for any fall. A small edge.",
+     "proof": "54% of the time in 1996-2012 and 58% in 2013-2026"},
+    {"id": "trend6", "name": "Trend (core six)", "family": "Chart icons", "icon": "xtrend", "module": SIX, "as_of": "2026-12-18", "verdict": "risk",
+     "does": "up, down or sideways",
+     "record": "Holding the S&P 500 only while it was not DOWN cut the worst fall to -14% from -34% in 2013-2026.",
+     "proof": "worst fall -14% against -34%"},
+    {"id": "chop", "name": "Choppiness (core six)", "family": "Chart icons", "icon": "xchop", "module": SIX, "as_of": "2026-12-18", "verdict": "none",
+     "does": "choppy or trending",
+     "record": "Its readings were right about the next month 48 to 50% of the time, a coin toss.",
+     "proof": "right about 48-50% of the time"},
+    {"id": "yoyf", "name": "Year-over-year turn forecast", "family": "Chart icons", "icon": "yoyf", "module": FRED, "as_of": "2026-12-18", "verdict": "edge",
+     "does": "where the change on a year heads next",
+     "record": "Called the year change's direction three months ahead 74% of the time on the S&P 500 and 71% on economic series after 2010 (69% and 68% before). It forecasts the year change, not the price.",
+     "proof": "71% on economic series, 74% on the S&P 500"},
+    {"id": "c3y", "name": "3-month pace against the year", "family": "Chart icons", "icon": "c3y", "module": FRED, "as_of": "2026-12-18", "verdict": "edge",
+     "does": "is the recent pace faster than the past year",
+     "record": "On 41 US economic series it called the year change's direction six months ahead 61% of the time after 2010 and 65% before, against 50% by chance. On prices it showed no edge.",
+     "proof": "65% (1996-2010) and 61% (2011-2026)"},
+    {"id": "yzs", "name": "How unusual the year change is", "family": "Chart icons", "icon": "yzs", "module": FRED, "as_of": "2026-12-18", "verdict": "risk",
+     "does": "a risk gauge, not a timing signal",
+     "record": "When it was very low, a dip of more than 10% within three months came 46% of the time after 2010 against 31% in any month (51% against 37% before). It did not forecast direction.",
+     "proof": "51% (1996-2010) and 46% (2011-2026) of the time, vs 37% and 31%"},
+    {"id": "yac", "name": "Year change speeding up", "family": "Chart icons", "icon": "yac", "module": FRED, "as_of": "2026-12-18", "verdict": "none",
+     "does": "shows the turn as it happens",
+     "record": "Three months after it turned up the S&P 500 gained 3.1% against 2.9% in any month after 2010. It shows a turn; it does not forecast the next move.",
+     "proof": "+3.1% (2011-2026) vs +1.6% and +2.9% in any month"},
+    {"id": "cop", "name": "Coppock curve", "family": "Chart icons", "icon": "cop", "module": FRED, "as_of": "2026-12-18", "verdict": "none",
+     "does": "a slow buy signal at long lows",
+     "record": "Only six S&P 500 signals since 1996, and across 78 markets it gained 2.8% and 4.1% against 3.9% and 4.0% in any month.",
+     "proof": "78 markets +2.8% and +4.1% vs +3.9% and +4.0%"},
+]

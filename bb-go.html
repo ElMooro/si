@@ -43,6 +43,8 @@ h1{font-size:18px;letter-spacing:.08em;color:var(--amber);margin-bottom:6px}
 .fn.first{border-color:#5a4a1e}
 .fn b{display:block;color:var(--amber);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;font-size:13px}
 .fn span{display:block;color:var(--mut);font-size:11px;margin-top:4px;line-height:1.35}
+.tv-proven .fn{border-color:#1f5a35}.tv-proven h2,.chips a.tv-proven{color:#22c55e}.tv-risk .fn{border-color:#1d4c63}.tv-risk h2,.chips a.tv-risk{color:#38bdf8}
+h2 em{font-style:normal;letter-spacing:0;text-transform:none;color:#7d7972}
 .pop .fn{min-height:58px;background:#1b1912;border-color:#4a3d18}
 .pop .fn span{color:#c9c2b4}
 h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px;scroll-margin-top:130px;display:flex;gap:8px;align-items:baseline}
@@ -135,6 +137,7 @@ html.go-framed .gofs .top{top:0}
   <p class="note">Leaders come first and the S&amp;P 500 sits at the top of them. Groups: leaders and strength, heat maps, smart money and flows, Wyckoff and setups, ideas, rates, credit and plumbing, global macro, options, crypto, research, then the chart functions (Equity: DES FA GP GIP HP RV EE CN DVD HDS OWN 13F 13D SPLC CF MA ERN PEAD OMON; Market: TOP MOST MAGS WEI MEMB FL ETF PORT; Macro: YCRV WIRP FOMC ECO BTMM COT VIX; Chart and studies: GPEX TRA GSEAS SESS LOG PCT IDX RSI MACD ICHI VWAP). Cadence stays honest: 13F is quarterly, ATS weekly, the tape delayed. Star any command (☆, or right-click it) to keep it in Favourites at the top, with the same five colours as your side bar; it shows in the side bar's Favorites too, and in the desktop app's.</p>
 </div>
 </div>
+<script src="/jh-tool-verdicts.js?v=20261221a"></script>
 <script src="/jh-chart-bbgo.js?v=20261215a-engines"></script>
 <script>
 (function () {
@@ -214,6 +217,48 @@ html.go-framed .gofs .top{top:0}
   document.getElementById("board").innerHTML = h;
   document.getElementById("chips").innerHTML = c;
 
+  /* Proven tools first (Khalid, 2026-12-21 22:02 UTC: "Build all three"): each command whose page is a tested tool sits in one of
+     three groups by today's test verdict (jh-tool-verdicts.js, data/tool-verdicts.json): Proven and Cuts risk at the top, tested with
+     no edge in a reference group at the end. The same buttons are moved, none is removed; Favourites and Popular stay as they are, and
+     without the verdicts the board keeps its topic groups. */
+  var TVG = [["proven", "Proven tools", "held up in testing"], ["risk", "Cuts risk", "smaller falls in testing, no extra return"], ["ref", "Reference: tested, no edge", "kept here to look at, not to rely on"]];
+  var HOME = {};
+  function byVerdict() {
+    var TV = window.JHToolVerdicts, board = document.getElementById("board"), chips = document.getElementById("chips"), n = 0;
+    if (!TV || !TV.data()) return;
+    TVG.forEach(function (t) {
+      var id = "g-tv-" + t[0]; if (document.getElementById(id)) return;
+      var s = document.createElement("section"); s.className = "grp tv tv-" + t[0]; s.id = id;
+      s.innerHTML = "<h2>" + esc(t[1]) + " <i class=tvn></i><em>" + esc(t[2]) + "</em></h2><div class=grid></div>";
+      var a = document.createElement("a"); a.href = "#" + id; a.className = "tv-" + t[0]; a.innerHTML = esc(t[1]) + "<i></i>";
+      if (t[0] === "ref") { board.insertBefore(s, document.getElementById("empty")); chips.appendChild(a); }
+      else {
+        var pop = document.getElementById("g-popular") || document.getElementById("g-fav"), pc = chips.querySelector("a[href='#" + pop.id + "']");
+        while (pop.nextElementSibling && pop.nextElementSibling.classList.contains("tv")) pop = pop.nextElementSibling;
+        while (pc.nextElementSibling && /^tv-/.test(pc.nextElementSibling.className)) pc = pc.nextElementSibling;
+        board.insertBefore(s, pop.nextSibling); chips.insertBefore(a, pc.nextSibling);
+      }
+    });
+    [].slice.call(board.querySelectorAll(".grp:not(.pop):not(.fav) .fn")).forEach(function (b) {
+      var f = BY[b.getAttribute("data-fn")]; if (!f) return;
+      var x = f.href ? TV.link(f.href) : (f.ind || f.osc) ? TV.icon(f.ind || f.osc) : null;
+      if (!HOME[f.id]) HOME[f.id] = b.closest(".grp");
+      var to = x && document.getElementById("g-tv-" + x.g) || HOME[f.id];
+      if (b.closest(".grp") !== to) { to.querySelector(".grid").appendChild(b); }
+      var old = b.querySelector(".jhtv"); if (old) old.remove();
+      if (x && (x.v === "untested" || x.v === "mixed" || x.v === "weak")) b.querySelector("span").insertAdjacentHTML("beforeend", TV.badge(x));
+      if (x) n++;
+    });
+    /* catalog order inside every group, whatever order the moves happened in */
+    var pos = {}; FNS.forEach(function (f, i) { pos[f.id] = i; });
+    [].slice.call(board.querySelectorAll(".grp:not(.pop):not(.fav)")).forEach(function (s) {
+      var g = s.querySelector(".grid"), k = [].slice.call(g.children);
+      k.slice().sort(function (a, b) { return pos[a.getAttribute("data-fn")] - pos[b.getAttribute("data-fn")]; }).forEach(function (b, i) { b.classList.toggle("first", i === 0); g.appendChild(b); });
+      s.querySelector("h2 i").textContent = k.length; s.style.display = k.length ? "" : "none";
+      var a = chips.querySelector("a[href='#" + s.id + "']"); if (a) { a.querySelector("i").textContent = k.length; a.style.display = k.length ? "" : "none"; }
+    });
+    if (typeof filter === "function" && q && q.value) filter();
+  }
   function paintFavs() {
     var st = favState(), n = { all: st.list.length };
     CK.forEach(function (k) { n[k] = 0; });
@@ -413,6 +458,7 @@ html.go-framed .gofs .top{top:0}
     closeGo();
   });
   paintFavs();
+  if (window.JHToolVerdicts) window.JHToolVerdicts.on(byVerdict);
   loadApp();
   /* the side bar's script loads after this one; paint again once its store is up and after an account pull */
   var tries = 0, wait = setInterval(function () { if (window.jhNav || ++tries > 40) { clearInterval(wait); paintFavs(); } }, 250);

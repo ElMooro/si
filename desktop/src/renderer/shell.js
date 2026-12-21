@@ -882,7 +882,12 @@ function quickItemsHtml(ix) {
 // The tools category panels: a line on how the tools were tested, then that category's pages and sections.
 function qToolHtml(q) {
   const c = TOOL_CATS.find(k => k.id === q); if (!c) return '';
-  return `<div class="wsub quiet qpad">${esc(c.note || '')}</div>` + qLinks('_' + c.id + '-links', c.label, 'page', c.links.map(l => ['page', l[0], l[1]]));
+  const note = `<div class="wsub quiet qpad">${esc(c.note || '')}</div>`;
+  // Khalid, 2026-12-21 22:02 UTC "Build all three": proven tools first, then the ones that cut risk, the plain pages, and the tools
+  // that showed no edge in a reference group. Without today's verdicts the panel keeps its plain list; no page is ever left out.
+  const V = typeof JHToolVerdicts !== 'undefined' ? JHToolVerdicts : null, g = V && V.groupCat(c);
+  if (!g) return note + qLinks('_' + c.id + '-links', c.label, 'page', c.links.map(l => ['page', l[0], l[1]]));
+  return note + g.map(k => qLinks('_' + c.id + '-' + k.key, k.title, k.key === 'proven' ? 'star' : 'page', k.items.map(i => { const w = V.word(i.x); return ['page', i.href, i.title + (w ? ' · ' + w : '')]; }))).join('');
 }
 // Khalid 2026-12-16 18:12: "they are only supposed to open that specific sections not the whole sidebar".
 // Heatmaps, Watch and Favorites open a panel beside the left bar with only that section; the left bar stays as it is
@@ -1601,6 +1606,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   const s = await jh.init();
   if (!s) return;
   Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors, markets: s.markets, stockRead: s.stockRead, movers: s.movers });
+  if (s.toolVerdicts && typeof JHToolVerdicts !== 'undefined') JHToolVerdicts.set(s.toolVerdicts);
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -1623,6 +1629,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
   jh.onStockRead((x) => { S.stockRead = x; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
   jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); renderTape(); });
+  jh.onToolVerdicts((d) => { if (typeof JHToolVerdicts !== 'undefined' && JHToolVerdicts.set(d) && S.qpanel) { S.qpanelHtml = null; renderQuickPanel(); } });
   jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
   jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });

@@ -1,0 +1,152 @@
+/* jh-proven-tools.js 1.0.0 (2026-12-21) jh-reskin-skip - the page behind /proven-tools.html.
+ *
+ * Khalid, 2026-12-21 22:02 UTC: "Build all three" - the third: "Proven tools first: many tools showed no edge in testing, so move
+ * those into a reference group".
+ *
+ * Reads /data/tool-verdicts.json (engine justhodl-tool-verdicts, daily 05:20 UTC). Draws the counts, a picture of every tool that was
+ * tested against simply holding (x: extra return a year, y: how much smaller the worst fall was, per half of the test), and the four
+ * lists: proven, cuts risk, reference (tested, no edge), not tested. The S&P 500 bought and held is the first row of every list. */
+(function (root) {
+  "use strict";
+  var VERSION = "1.0.0";
+  var COL = { edge: "#22c55e", risk: "#38bdf8", weak: "#8a8a8a", none: "#8a8a8a" };
+  var WORD = { edge: "PROVEN", risk: "CUTS RISK", weak: "WEAK EDGE", none: "NO EDGE", untested: "NOT TESTED" };
+  var BASIS = { engine: "the tool's own record", numbers: "read from its test numbers", study: "the chart module's own study", none: "" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(x) { return typeof x === "number" && isFinite(x); }
+  function sg(x, d) { return num(x) ? (x < 0 ? "\u2212" : "+") + Math.abs(x).toFixed(d == null ? 1 : d) : "\u2014"; }
+  function pct(x) { return num(x) ? (x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(1) + "%" : "\u2014"; }
+  function tag(v) { return "<span class='pt-v " + esc(v) + "'>" + esc(WORD[v] || v) + "</span>"; }
+  function by(doc, vs, kind) { return (doc.tools || []).filter(function (t) { return t.kind === (kind || "tool") && vs.indexOf(t.verdict) >= 0; }); }
+  /* the two halves of a tool's test against holding: [extra return a year, points taken off the worst fall] */
+  function gain(t, half) {
+    var p = t.cmp && t.cmp[half]; if (!p || !p[0] || !p[1]) return null;
+    var r = p[0], h = p[1]; if (!num(r[0]) || !num(h[0]) || !num(r[1]) || !num(h[1])) return null;
+    return { x: r[0] - h[0], y: r[1] - h[1], rule: r, hold: h };
+  }
+  function tiles(doc) {
+    var c = doc.counts || {}, g = doc.groups || {};
+    function t(v, n, big, say, href) { return "<a class='pt-tile " + v + "' href='" + href + "'><span class='lbl'>" + n + "</span><span class='big'>" + big + "</span><span class='say'>" + say + "</span></a>"; }
+    return "<div class='pt-tiles'>" +
+      t("edge", "Proven", c.edge || 0, "held up in testing", "#s-proven") +
+      t("risk", "Cuts risk", c.risk || 0, "smaller falls, no extra return", "#s-risk") +
+      t("none", "Reference", g.ref || 0, "tested, no edge to rely on", "#s-ref") +
+      t("untested", "Not tested", c.untested || 0, "no test yet, not a failure", "#s-untested") + "</div>";
+  }
+  function benchRow(doc) {
+    var b = doc.bench; if (!b) return "";
+    var f = function (x) { return x ? pct(x[0]) + " a year, worst fall " + pct(x[1]) : "\u2014"; };
+    return "<tr class='bench' data-t='SPY'><td class='nm'>" + esc(b.name) + "<div class='pt-dim'>what every tool has to beat</div></td><td>benchmark</td><td class='note'>" + esc(b.periods[1]) + ": " + f(b.late) + "; " + esc(b.periods[0]) + ": " + f(b.early) + ".</td><td class='num'>\u2014</td><td class='num'>\u2014</td></tr>";
+  }
+  function where(t) {
+    if (t.href === "/chart.html") return "/chart.html";
+    return t.href;
+  }
+  function table(doc, rows, opts) {
+    opts = opts || {};
+    if (!rows.length) return "<div class='pt-empty'>None today.</div>";
+    var fam = null, h = "<div class='pt-scroll'><table class='pt-tbl'><thead><tr><th>Tool</th><th>Verdict</th><th>What its test found</th>" + (opts.plain ? "" : "<th class='num' title='Return a year minus holding, on the years it had not seen'>Return vs holding</th><th class='num' title='Points taken off the worst fall, on the years it had not seen'>Worst fall</th>") + "</tr></thead><tbody>";
+    if (!opts.plain) h += benchRow(doc);
+    rows.forEach(function (t) {
+      if (opts.family && t.family !== fam) { fam = t.family; h += "<tr class='grp'><td colspan='" + (opts.plain ? 3 : 5) + "'>" + esc(fam) + "</td></tr>"; }
+      var g = gain(t, "late");
+      h += "<tr data-id='" + esc(t.id) + "' data-v='" + esc(t.verdict) + "'><td class='nm'><a href='" + esc(where(t)) + "'>" + esc(t.name) + "</a>" + (t.does ? "<div class='pt-dim'>" + esc(t.does) + "</div>" : "") + "</td><td>" + tag(t.verdict) +
+        (t.stale ? "<div class='pt-dim'>last read " + esc(t.as_of || "earlier") + "</div>" : "") + "</td><td class='note' title='" + esc((t.basis && BASIS[t.basis] ? "Source: " + BASIS[t.basis] : "") + (t.as_of ? ", " + t.as_of : "")) + "'>" + esc(t.record || "") + "</td>" +
+        (opts.plain ? "" : "<td class='num" + (g ? (g.x >= 0 ? " pos" : " neg") : "") + "'>" + (g ? sg(g.x) + " pts" : "") + "</td><td class='num" + (g ? (g.y >= 0 ? " pos" : " neg") : "") + "'>" + (g ? (g.y >= 0 ? sg(g.y, 0).replace("+", "") + " pts smaller" : sg(-g.y, 0).replace("+", "") + " pts bigger") : "") + "</td>") + "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  /* one dot per tool whose record compares it with holding; right = more return, up = smaller worst fall */
+  function mapPoints(doc, half) {
+    return (doc.tools || []).filter(function (t) { return t.kind === "tool"; }).map(function (t) { var g = gain(t, half); return g ? { t: t, x: g.x, y: g.y, g: g } : null; }).filter(Boolean);
+  }
+  function mark(v, x, y, r) {
+    var c = COL[v] || COL.none;
+    if (v === "edge") return "<circle cx='" + x + "' cy='" + y + "' r='" + r + "' fill='" + c + "' stroke='#000' stroke-width='2'/>";
+    if (v === "risk") return "<path d='M" + x + " " + (y - r - 1) + "l" + (r + 1) + " " + (r + 1) + "l-" + (r + 1) + " " + (r + 1) + "l-" + (r + 1) + " -" + (r + 1) + "z' fill='" + c + "' stroke='#000' stroke-width='2'/>";
+    return "<rect x='" + (x - r + 1) + "' y='" + (y - r + 1) + "' width='" + (2 * r - 2) + "' height='" + (2 * r - 2) + "' fill='none' stroke='" + c + "' stroke-width='2'/>";
+  }
+  function mapSvg(doc, half, W) {
+    var pts = mapPoints(doc, half), phone = W < 560, H = phone ? 420 : 500, m = { l: 46, r: 16, t: 26, b: 44 };
+    if (pts.length < 3) return "<div class='pt-empty'>Not enough tools have this half of the test.</div>";
+    var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var x0 = Math.min(-2, Math.min.apply(null, xs)) - 1, x1 = Math.max(2, Math.max.apply(null, xs)) + 1, y0 = Math.min(-4, Math.min.apply(null, ys)) - 3, y1 = Math.max(4, Math.max.apply(null, ys)) + 3;
+    function X(v) { return +(m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r)).toFixed(1); }
+    function Y(v) { return +(H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b)).toFixed(1); }
+    function step(a, b, n) { var s = (b - a) / n, k = [1, 2, 5, 10, 20, 50]; for (var i = 0; i < k.length; i++) if (k[i] >= s) return k[i]; return 50; }
+    var h = "<svg viewBox='0 0 " + W + " " + H + "' width='" + W + "' height='" + H + "' role='img' aria-label='Every tested tool against simply holding'>", v, sx = step(x0, x1, phone ? 5 : 9), sy = step(y0, y1, 7);
+    for (v = Math.ceil(x0 / sx) * sx; v <= x1; v += sx) h += "<line x1='" + X(v) + "' x2='" + X(v) + "' y1='" + m.t + "' y2='" + (H - m.b) + "' stroke='" + (v === 0 ? "#6b6b6b" : "#1c1c1c") + "'/><text x='" + X(v) + "' y='" + (H - m.b + 15) + "' text-anchor='middle'>" + (v === 0 ? "0" : sg(v, 0)) + "</text>";
+    for (v = Math.ceil(y0 / sy) * sy; v <= y1; v += sy) h += "<line y1='" + Y(v) + "' y2='" + Y(v) + "' x1='" + m.l + "' x2='" + (W - m.r) + "' stroke='" + (v === 0 ? "#6b6b6b" : "#1c1c1c") + "'/><text x='" + (m.l - 6) + "' y='" + (Y(v) + 4) + "' text-anchor='end'>" + (v === 0 ? "0" : sg(v, 0)) + "</text>";
+    h += "<text class='ax' x='" + (W - m.r) + "' y='" + (H - 8) + "' text-anchor='end'>" + (phone ? "Extra return a year, points" : "Extra return a year against holding, points") + "</text><text class='ax' x='" + m.l + "' y='14'>Smaller worst fall, points</text>";
+    if (!phone) h += "<text class='q' x='" + (W - m.r - 6) + "' y='" + (m.t + 14) + "' text-anchor='end'>more return and smaller falls</text><text class='q' x='" + (m.l + 6) + "' y='" + (H - m.b - 8) + "'>less return and bigger falls</text>";
+    var ord = { none: 0, weak: 0, risk: 1, edge: 2 };
+    pts.sort(function (a, b) { return (ord[a.t.verdict] || 0) - (ord[b.t.verdict] || 0); });
+    /* names beside the proven ones, where they do not cover another name */
+    var used = [], names = "";
+    pts.slice().reverse().forEach(function (p) {
+      if (p.t.verdict !== "edge" || phone && used.length > 5) return;
+      var n = p.t.name.replace(/^Picking model: /, ""); if (n.length > 30) n = n.slice(0, 29) + "\u2026";
+      var w = n.length * 6.1, px = X(p.x) + 10, py = Y(p.y) + 4, left = px + w > W - m.r; if (left) px = X(p.x) - 10 - w;
+      var hit = used.some(function (u) { return px < u[2] && px + w > u[0] && py - 11 < u[3] && py + 3 > u[1]; }); if (hit || px < m.l) return;
+      used.push([px, py - 11, px + w, py + 3]); names += "<text class='nm' x='" + px.toFixed(1) + "' y='" + py + "'>" + esc(n) + "</text>";
+    });
+    pts.forEach(function (p, i) { h += "<g class='pt-dot' data-i='" + i + "' data-id='" + esc(p.t.id) + "' tabindex='0'><circle cx='" + X(p.x) + "' cy='" + Y(p.y) + "' r='13' fill='transparent'/>" + mark(p.t.verdict, X(p.x), Y(p.y), 6) + "</g>"; });
+    return h + names + "</svg>";
+  }
+  function legend(n) {
+    function k(v, w) { return "<span><svg width='16' height='16' aria-hidden='true'>" + mark(v, 8, 8, 5) + "</svg>" + w + "</span>"; }
+    return "<div class='pt-legend'>" + k("edge", "Proven") + k("risk", "Cuts risk") + k("none", "Reference: no edge") + "<span class='pt-dim'>" + n + " tools whose test compares them with holding; the rest are in the lists below</span></div>";
+  }
+  function changesHtml(doc) {
+    var c = doc.changes || []; if (!c.length) return "<div class='pt-empty'>No tool has changed group since the list began on Dec 21, 2026.</div>";
+    return "<div class='pt-scroll'><table class='pt-tbl'><thead><tr><th>Date</th><th>Tool</th><th>Was</th><th>Now</th></tr></thead><tbody>" + c.map(function (x) { return "<tr><td>" + esc(x.date) + "</td><td class='nm'>" + esc(x.name) + "</td><td>" + tag(x.from) + "</td><td>" + tag(x.to) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+  }
+  function mount(win) {
+    var d = win.document, $ = function (id) { return d.getElementById(id); }, doc = null, half = "late";
+    function put(id, h) { var e = $(id); if (e) e.innerHTML = h; }
+    function drawMap() {
+      var box = $("pt-map"); if (!box || !doc) return;
+      var W = Math.max(300, Math.min(1360, box.clientWidth || 900));
+      box.innerHTML = legend(mapPoints(doc, half).length) + "<div class='pt-plot'>" + mapSvg(doc, half, W) + "<div class='pt-tip' hidden></div></div>";
+      var tip = box.querySelector(".pt-tip"), map = {}; mapPoints(doc, half).forEach(function (p) { map[p.t.id] = p; });
+      function show(g) {
+        var p = map[g.getAttribute("data-id")]; if (!p) return;
+        tip.innerHTML = "<b>" + esc(p.t.name) + "</b> " + tag(p.t.verdict) + "<br>" + pct(p.g.rule[0]) + " a year against " + pct(p.g.hold[0]) + "<br>worst fall " + pct(p.g.rule[1]) + " against " + pct(p.g.hold[1]) + "<br><span class='pt-dim'>against " + esc(p.t.cmp.vs) + ", " + esc(p.t.cmp.periods[half === "late" ? 1 : 0]) + "</span>";
+        tip.hidden = false;
+        var a = g.getBoundingClientRect(), b = tip.parentNode.getBoundingClientRect(), x = a.left - b.left + 22, y = a.top - b.top + 22;
+        if (x + tip.offsetWidth > b.width) x = Math.max(0, a.left - b.left - tip.offsetWidth - 4);
+        tip.style.left = x + "px"; tip.style.top = Math.min(y, b.height - tip.offsetHeight - 4) + "px";
+      }
+      [].forEach.call(box.querySelectorAll(".pt-dot"), function (g) {
+        g.addEventListener("mouseenter", function () { show(g); }); g.addEventListener("focus", function () { show(g); });
+        g.addEventListener("mouseleave", function () { tip.hidden = true; }); g.addEventListener("blur", function () { tip.hidden = true; });
+        g.addEventListener("click", function () {
+          show(g); var r = d.querySelector(".pt-tbl tr[data-id='" + g.getAttribute("data-id") + "']"); if (!r) return;
+          [].forEach.call(d.querySelectorAll(".pt-tbl tr.hit"), function (x) { x.classList.remove("hit"); }); r.classList.add("hit"); r.scrollIntoView({ block: "center", behavior: "smooth" });
+        });
+      });
+    }
+    function paint() {
+      put("pt-status", "<b>" + esc(doc.headline) + "</b> Read " + esc(String(doc.generated_at || "").slice(0, 10)) + " from each tool's own test record" + ((doc.missing || []).length ? "; " + doc.missing.length + " could not be read today and keep their last verdict" : "") + ".");
+      put("pt-tiles", tiles(doc));
+      put("pt-proven", table(doc, by(doc, ["edge"]), { family: true }));
+      put("pt-risk", table(doc, by(doc, ["risk"]), { family: true }));
+      put("pt-ref", table(doc, by(doc, ["weak", "none"]), { family: true }));
+      put("pt-untested", table(doc, by(doc, ["untested"]), { family: true, plain: true }));
+      put("pt-rules", table(doc, by(doc, ["edge", "risk", "weak", "none", "untested"], "rule"), { plain: true }));
+      put("pt-changes", changesHtml(doc));
+      put("pt-method", "<ul class='pt-list'>" + (doc.method || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>");
+      drawMap();
+      if (win.location.hash) { var e = $(win.location.hash.slice(1)); if (e) setTimeout(function () { e.scrollIntoView(); }, 60); }
+    }
+    [].forEach.call(d.querySelectorAll("[data-pt-half]"), function (b) {
+      b.addEventListener("click", function () { half = b.getAttribute("data-pt-half"); [].forEach.call(d.querySelectorAll("[data-pt-half]"), function (x) { x.classList.toggle("on", x === b); }); drawMap(); });
+    });
+    var rt = 0; win.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(drawMap, 150); });
+    win.fetch("/data/tool-verdicts.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (x) { doc = x; paint(); })
+      .catch(function (e) { put("pt-status", "The tool list could not be read right now (" + esc(e.message) + "). Every tool still works from its own page."); });
+  }
+  var api = { version: VERSION, mount: mount, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
+  root.JHProvenTools = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : this);

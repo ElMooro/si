@@ -369,9 +369,15 @@
   function TC() { return window.JHToolCats || null; }
   function loadToolCats() {
     if (TC() || document.querySelector("script[src*='jh-tool-cats.js']")) return;
-    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261219b"; sc.defer = true;
+    var sc = document.createElement("script"); sc.src = "/jh-tool-cats.js?v=20261221c"; sc.defer = true;
     sc.onload = function () { if (lastM) render(lastM); syncAppOrder(); };
     (document.head || document.documentElement).appendChild(sc);
+    /* each tool's test verdict (2026-12-21): the category panels show proven tools first and the ones with no edge last */
+    var again = function () { if (openTile && lastM && !document.documentElement.classList.contains("jh-dragging")) render(lastM); };
+    if (window.JHToolVerdicts) { window.JHToolVerdicts.on(again); return; }
+    var sv = document.createElement("script"); sv.src = "/jh-tool-verdicts.js?v=20261221a"; sv.defer = true;
+    sv.onload = function () { if (window.JHToolVerdicts) window.JHToolVerdicts.on(again); };
+    (document.head || document.documentElement).appendChild(sv);
   }
   function getIconRec() { try { var o = JSON.parse(localStorage.getItem("jh_navicons") || "null"); return o && typeof o === "object" ? o : { order: [], ts: 0 }; } catch (e) { return { order: [], ts: 0 }; } }
   function setIconRec(rec, quiet) {
@@ -397,6 +403,16 @@
     (t ? t.cats : []).forEach(function (c) { var dd = { id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }; if (c.top) defs.unshift(dd); else defs.push(dd); }); // a category marked top (the buy checklist) comes first, right under GO
     return defs;
   }
+  /* a category's pages: grouped by test verdict when the verdicts are known, its plain list otherwise. Every link is always there. */
+  function catLinksHtml(cat, here) {
+    var a = function (href, title, x) { return '<a class="jhnav-tlink' + (href.split("#")[0] === here ? " jhnav-here" : "") + '" href="' + esc(href) + '">' + escText(title) + (x && window.JHToolVerdicts ? window.JHToolVerdicts.badge(x) : "") + "</a>"; };
+    var g = window.JHToolVerdicts && window.JHToolVerdicts.groupCat(cat);
+    if (!g) return cat.links.map(function (l) { return a(l[0], l[1]); }).join("");
+    return g.map(function (k) {
+      return '<div class="jhnav-tgrp" data-tv="' + k.key + '"><div class="jhnav-tgh">' + escText(k.title) + " <i>" + k.items.length + "</i></div>"
+        + k.items.map(function (it) { return a(it.href, it.title, k.key === "proven" || k.key === "risk" ? null : it.x); }).join("") + "</div>";
+    }).join("");
+  }
   function tilesHtml() {
     var t = TC(); if (!t) return "";
     var defs = tileDefs(), by = {}; defs.forEach(function (d) { by[d.id] = d; });
@@ -415,7 +431,7 @@
     if (oc) {
       h += '<div class="jhnav-tpanel" style="--qc:' + oc.rgb + '"><div class="jhnav-tph">' + escText(oc.label) + '<span class="jhnav-tpx" data-tclose="1" title="Close">\u00d7</span></div>'
         + '<div class="jhnav-tpn">' + escText(oc.note || "") + "</div>"
-        + oc.links.map(function (l) { return '<a class="jhnav-tlink' + (l[0].split("#")[0] === here ? " jhnav-here" : "") + '" href="' + esc(l[0]) + '">' + escText(l[1]) + "</a>"; }).join("") + "</div>";
+        + catLinksHtml(oc, here) + "</div>";
     }
     if ((rec.order || []).length) h += '<button type="button" class="jhnav-treset" data-treset="1" title="Put every icon back in its first place">\u21ba Default icon order</button>';
     return h;
@@ -637,6 +653,7 @@
       + ".jhnav-tpx{margin-left:auto;cursor:pointer;color:#8a836f;font-size:15px;padding:0 4px}"
       + ".jhnav-tpn{font-size:10.5px;color:#8a836f;padding:0 4px 4px;line-height:1.35}"
       + ".jhnav-tlink{display:block;padding:5px 6px;font-size:12px;color:#c8c1b1;border-radius:6px;text-decoration:none}"
+      + ".jhnav-tgh{font-size:10.5px;letter-spacing:.04em;color:#8d8674;padding:7px 6px 2px}.jhnav-tgh i{font-style:normal;opacity:.7}.jhnav-tgrp[data-tv=proven] .jhnav-tgh{color:#22c55e}.jhnav-tgrp[data-tv=risk] .jhnav-tgh{color:#38bdf8}.jhnav-tgrp[data-tv=ref] .jhnav-tlink{color:#8d8674}"
       + ".jhnav-tlink:hover{color:#C9942E;background:#12110C}.jhnav-tlink.jhnav-here{color:#6fce8a}"
       + ".jhnav-treset{display:block;width:100%;margin:-2px 0 8px;padding:3px 6px;font:11px Inter,system-ui,sans-serif;color:#8a836f;background:none;border:1px dashed #2a271c;border-radius:6px;cursor:pointer}"
       + ".jhnav-treset:hover{color:#e8e2d4}"

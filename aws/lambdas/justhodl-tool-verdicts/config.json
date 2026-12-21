@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 180,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Every tool's tested verdict in one list (data/tool-verdicts.json): proven, cuts risk, reference, read daily from each tool's own record; the chart rows, menus, GO and /proven-tools.html group by it",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-tool-verdicts-daily",
+  "cron": "cron(20 5 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Tool verdicts, daily 05:20 UTC: after the last tested tool of the night (regime verdict 04:47) has published"
+ }
+}

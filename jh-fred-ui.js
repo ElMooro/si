@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.12";
+  window.__jhFredUi = "1.6.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -180,6 +180,10 @@
       ".jhfu-fc{margin-left:6px;color:#22d3ee;font-weight:600;white-space:nowrap}.jhfu-q.jhfu-t{flex-basis:100%;margin-left:0}.jhfu-tl{margin-right:4px;color:#8a8a8a}.jhfu-q.jhfu-t .jhfu-b{color:#7dd3fc}.jhfu-q.jhfu-t .jhfu-b.on{color:#22d3ee}" +
       /* 1.5.11 (Khalid, 2026-12-20 14:21 UTC): a small eye beside Turns, Quant and Frequency shows or hides that row's icons */
       ".jhfu-eye{all:unset;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:16px;height:14px;margin:0 4px 0 -2px;font-size:11px;line-height:1;color:#22d3ee;border-radius:3px;flex:none}.jhfu-eye:hover{background:#151515}.jhfu-eye.off{color:#5a5a5a}" +
+      /* 1.6.0: verdict groups; a reference icon that is on stays in view while the group is closed */
+      ".jhfu-gl{margin:0 3px 0 5px;font-size:9.5px;letter-spacing:.02em;white-space:nowrap}.jhfu-gp{color:#22c55e}.jhfu-gr{color:#38bdf8}" +
+      ".jhfu-rt{all:unset;box-sizing:border-box;cursor:pointer;margin:0 3px 0 6px;padding:0 5px;border:1px dashed #3a3a3a;border-radius:3px;font-size:10px;color:#9a9a9a;white-space:nowrap}.jhfu-rt:hover,.jhfu-rt:focus-visible{color:#e8e8e8;border-color:#6a6a6a}" +
+      ".jhfu-q.jhfu-t .jhfu-b.jhfu-rf:not(.on){color:#8f8f8f}.jhfu-rfc>.jhfu-rf:not(.on){display:none!important}.jhfu-t.jhfu-hid>.jhfu-gl,.jhfu-t.jhfu-hid>.jhfu-rt{display:none!important}" +
       ".jhfu-t.jhfu-hid>.jhfu-b,.jhfu-t.jhfu-hid>.jhfu-fc,.jhfu-t.jhfu-hid>.jhfu-sep,.jhfu-f.jhfu-hidf>.jhfu-b,.jhfu-f.jhfu-hidf>.jhfu-p,.jhfu-f.jhfu-hidf>.jhfu-v{display:none!important}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
@@ -207,6 +211,54 @@
       show(!!h[key]);
     });
     return b;
+  }
+  /* 1.6.0 (Khalid, 2026-12-21 22:02 UTC, "Build all three": proven tools first, the ones that showed no edge in a reference group):
+     the Turns and Quant icons in groups by today's test verdicts (jh-tool-verdicts.js, data/tool-verdicts.json): proven, then cuts
+     risk, then "Reference n", which opens and closes with one click (remembered on this device). A lit icon always stays in view, no
+     icon is ever removed, and without the document the line keeps its old order. */
+  var REF_KEY = "jhfu_ref";
+  function refOpen() { try { return JSON.parse((W.localStorage && W.localStorage.getItem(REF_KEY)) || "{}") || {}; } catch (e) { return {}; } }
+  function verdictGroups(host, key) {
+    function tag(cls2, text, title) { var x = D.createElement("span"); x.className = "jhfu-gl " + cls2; x.textContent = text; x.title = title; return x; }
+    function arrange() {
+      var TV = W.JHToolVerdicts; if (!TV || !TV.groupIcons) return;
+      var by = {}, ids = [];
+      Array.prototype.forEach.call(host.children, function (c) { if (c.__q) { by[c.__q.id] = c; } });
+      host.__ids = host.__ids || Object.keys(by); ids = host.__ids;
+      var g = TV.groupIcons(ids); if (!g) return;
+      Array.prototype.slice.call(host.children).forEach(function (c) { if (c.classList.contains("jhfu-gl") || c.classList.contains("jhfu-rt")) host.removeChild(c); });
+      var rest = Array.prototype.filter.call(host.children, function (c) { return !c.__q && !c.classList.contains("jhfu-tl") && !c.classList.contains("jhfu-eye"); });
+      function put(id, ref) { by[id].classList.toggle("jhfu-rf", ref); host.appendChild(by[id]); }
+      if (g.proven.length) { host.appendChild(tag("jhfu-gp", "Proven", "Held up in testing on years they had not seen")); g.proven.forEach(function (id) { put(id, false); }); }
+      if (g.risk.length) { host.appendChild(tag("jhfu-gr", "Cuts risk", "Made the falls smaller in testing, without adding return")); g.risk.forEach(function (id) { put(id, false); }); }
+      if (g.ref.length) {
+        var t = D.createElement("button"); t.type = "button"; t.className = "jhfu-rt"; t.setAttribute("data-jhref", key);
+        var show = function (open) {
+          host.classList.toggle("jhfu-rfc", !open); t.textContent = "Reference " + g.ref.length + (open ? " \u25be" : " \u25b8"); t.setAttribute("aria-expanded", open ? "true" : "false");
+          t.title = (open ? "Hide" : "Show") + " the " + g.ref.length + " tools that were tested and showed no edge";
+        };
+        show(!!refOpen()[key]);
+        ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (ev) { t.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+        t.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var o = refOpen(); o[key] = !o[key]; if (!o[key]) delete o[key];
+          try { W.localStorage && W.localStorage.setItem(REF_KEY, JSON.stringify(o)); } catch (e2) {}
+          show(!!o[key]);
+        });
+        host.appendChild(t); g.ref.forEach(function (id) { put(id, true); });
+      } else host.classList.remove("jhfu-rfc");
+      rest.forEach(function (c) { host.appendChild(c); });
+    }
+    if (W.JHToolVerdicts) { W.JHToolVerdicts.on(arrange); return; }
+    if (!W.__jhTvWait) {
+      W.__jhTvWait = [];
+      if (D.head && D.head.appendChild) {
+        var sc = D.createElement("script"); sc.src = "/jh-tool-verdicts.js?v=20261221a"; sc.defer = true;
+        sc.onload = function () { var TV = W.JHToolVerdicts; if (!TV) return; W.__jhTvWait.forEach(function (f) { TV.on(f); }); W.__jhTvWait = []; if (TV.watchMenu) TV.watchMenu(); };
+        D.head.appendChild(sc);
+      }
+    }
+    W.__jhTvWait.push(arrange);
   }
   var menuEl = null, menuBtn = null;
   function closeMenu() { if (menuEl) { menuEl.remove(); menuEl = null; } if (menuBtn) { menuBtn.classList.remove("open"); menuBtn = null; } }
@@ -324,6 +376,7 @@
         tl.appendChild(b); qb.push(b);
       });
       if (xtra && xtra.yoyf && xtra.yoyf.mount) xtra.yoyf.mount(tl);
+      verdictGroups(tl, "t");
       row.insertBefore(tl, row.firstChild);
       if (xtra && xtra.quant) {
         var ql = D.createElement("span"); ql.className = "jhfu-q jhfu-t jhfu-qt"; ql.setAttribute("data-jhfu", "1");
@@ -334,6 +387,7 @@
           b.setAttribute("data-q", q[0] + ":" + q[1]); b.__q = { kind: q[0], id: q[1] };
           ql.appendChild(b); qb.push(b);
         });
+        verdictGroups(ql, "q");
         row.insertBefore(ql, tl.nextSibling);
         xtra.quant.el = ql;
       }

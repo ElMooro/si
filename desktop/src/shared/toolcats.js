@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -20,6 +20,7 @@
   var LINK_NOTE = "Each tool also has an icon on the chart's Quant line.";
   /* stroke icons, 24 x 24, same style as the app's own set */
   var SVG = {
+    medal: '<circle cx="12" cy="14.5" r="6"/><path d="M8.5 9.6L5.5 3h4l2.5 5.4L14.5 3h4l-3 6.6"/><path d="M9.8 14.6l1.6 1.6 3-3.2"/>',
     shield: '<path d="M12 3l7 3v5c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V6z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/>',
     timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 13V9M10 2.5h4M18.5 6.5l1.5-1.5"/>',
     target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
@@ -32,6 +33,19 @@
     buy: '<path d="M4 5h2l2.2 10h9.6L20 8H7.2"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M11 11l1.8 1.8L16 9.6"/>',
   };
   var CATS = [
+    /* Khalid, 2026-12-21 22:02 UTC: "Build all three": proven tools first, the ones that showed no edge in a reference group
+       (justhodl-tool-verdicts, /proven-tools.html). The panels of every category below are grouped the same way (jh-tool-verdicts.js). */
+    { id: "t-proven", label: "Proven tools", icon: "medal", rgb: "253,230,138",
+      tip: "Every tool by its test: proven, cuts risk, tested with no edge (reference), never tested",
+      note: "Read every day from each tool's own test record, so a tool changes group by itself when its test changes.",
+      links: [
+        ["/proven-tools.html#s-proven", "Proven tools: held up in testing"],
+        ["/proven-tools.html#s-risk", "Tools that cut risk"],
+        ["/proven-tools.html#s-ref", "Reference: tested, no edge"],
+        ["/proven-tools.html#s-untested", "Not tested yet"],
+        ["/proven-tools.html#s-map", "Picture: more return, or smaller falls?"],
+        ["/proven-tools.html#s-rules", "Single rules behind the tools"],
+        ["/proven-tools.html#s-changes", "Tools that changed group"]] },
     { id: "t-risk", label: "Risk tools", icon: "shield", rgb: "16,185,129",
       tip: "Quant risk tools: GARCH, vol targeting, CVaR, market regime, CUSUM breaks, credit trend, correlation, momentum, Kalman",
       note: "Tested since 1996: picked on 1996-2010, checked on 2011-2026. " + LINK_NOTE,
@@ -312,6 +326,6 @@
   }
 
 
-  root.JHToolCats = { version: "1.1.1", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
+  root.JHToolCats = { version: "1.2.0", cats: CATS, byId: byId, svg: svg, order: order, clean: clean, same: same, dragSort: dragSort };
   if (typeof module !== "undefined" && module.exports) module.exports = root.JHToolCats;
 })(typeof window !== "undefined" ? window : typeof self !== "undefined" ? self : this);

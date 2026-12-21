@@ -113,10 +113,10 @@ try {
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
   // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
-  check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
+  check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Proven tools (2026-12-21: proven tools first), Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
     // Khalid 2026-12-21 "Put the icon for it below go": the buy checklist sits first, right under GO, ahead of Chart and the rest
-    quick.map(x => x.q).join() === 't-buy,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Heatmaps/.test(quick[1].label) && /^Strategies/.test(quick[2].label) && /^Engines/.test(quick[11].label) && /^Risk tools/.test(quick[12].label) && /^Turns/.test(quick[17].label) && /^Earnings growth/.test(quick[18].label) && /^Market regime/.test(quick[19].label) && /^Final decisions/.test(quick[20].label)
-      && new Set(quick.map(x => x.icon)).size === 21 && new Set(quick.map(x => x.border)).size === 21 && new Set(quick.map(x => x.svg)).size === 21 && quick.every(x => x.h >= 30), quick);
+    quick.map(x => x.q).join() === 't-buy,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Heatmaps/.test(quick[1].label) && /^Strategies/.test(quick[2].label) && /^Engines/.test(quick[11].label) && /^Proven tools/.test(quick[12].label) && /^Risk tools/.test(quick[13].label) && /^Turns/.test(quick[18].label) && /^Earnings growth/.test(quick[19].label) && /^Market regime/.test(quick[20].label) && /^Final decisions/.test(quick[21].label)
+      && new Set(quick.map(x => x.icon)).size === 22 && new Set(quick.map(x => x.border)).size === 22 && new Set(quick.map(x => x.svg)).size === 22 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -142,8 +142,10 @@ try {
     ['scanner', /Stock scanner/, '00g-scanner-panel', (r) => r.sx >= 1 && r.links >= 10, 'S&P 500 screens, smart money boards and every scanner'],
     ['analysis', /Stock analysis/, '00h-analysis-panel', (r) => r.links >= 8 && r.brief >= 0, 'the read on the chart symbol and the research pages'],
     ['strategies', /Strategies/, '00i-strategies-panel', (r) => r.links >= 20 && r.sell >= 1 && r.picker >= 1, 'every strategy page, the asset picker and when to sell among them'],
+    // Khalid 2026-12-21 22:02 UTC "Build all three": proven tools first. The panel names every proven tool and every tool that cuts risk.
+    ['t-proven', /Proven tools/, '00j0-proven-tools-panel', (r) => r.links >= 30 && r.groups.join() === 'The list,Proven,Cuts risk', 'every proven tool by name, then the ones that cut risk'],
     // Khalid 2026-12-19: one icon per tools category, each opening that category's pages and sections
-    ['t-risk', /Risk tools/, '00j1-risk-tools-panel', (r) => r.links >= 10, 'the quant risk tools: regime, GARCH, CVaR and the risk pages'],
+    ['t-risk', /Risk tools/, '00j1-risk-tools-panel', (r) => r.links >= 10 && r.groups.length >= 3 && r.groups.indexOf('Cuts risk') < r.groups.indexOf('More'), 'the quant risk tools, the ones that passed their test first: regime, GARCH, CVaR and the risk pages'],
     ['t-timing', /Timing tools/, '00j2-timing-tools-panel', (r) => r.links >= 6, 'the timing tools and when to sell'],
     ['t-picks', /Picking models/, '00j3-picking-models-panel', (r) => r.links >= 10 && r.picker >= 1, 'the picking models for stocks, ETFs, countries, commodities and bonds'],
     ['t-score', /Score/, '00j4-score-panel', (r) => r.links >= 8, 'the combined score, its board and the signal alerts'],
@@ -165,6 +167,7 @@ try {
       return { title: p.querySelector('.qp-h').textContent.trim(), ev: p.querySelectorAll('.ev').length, er: p.querySelectorAll('.qer').length, bn: p.querySelectorAll('.bn').length,
         sx: p.querySelectorAll('.sxw, .sxt').length, brief: p.querySelectorAll('.sec[data-sec="_brief"]').length, links: p.querySelectorAll('.it').length,
         sell: [...p.querySelectorAll('.it')].filter(e => /When to sell/.test(e.textContent)).length, picker: [...p.querySelectorAll('.it')].filter(e => /Asset picker/.test(e.textContent)).length,
+        groups: [...p.querySelectorAll('.sec .sec-h span:first-of-type')].map(e => e.textContent.trim()),
         watchInside: p.querySelectorAll('.sec[data-sec="_watch"]').length, sideFolded: document.body.classList.contains('side-collapsed'),
         on: !!document.querySelector(`#quick-items [data-quick="${q}"].on`) };
     }, q).then(x => (x && ok(x) && x.on ? x : null)), 45000, 500)
@@ -235,7 +238,7 @@ try {
     check('after a drag a plain click on the icon still opens it', !!opened);
     await shell.locator('#qpanel [data-qclose]').click();
     await shell.locator('#q-reset').click();
-    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 'home' && b[14] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
+    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 'home' && b[15] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
     const saved2 = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     check('Default icon order puts every icon back in its first place', !!back && saved2 && saved2.order.length === 0, { back: back && back.slice(0, 3), saved2 });
   }
@@ -437,7 +440,7 @@ try {
     await sleep(2500);
     await windowShot('01k-yoy-turn');
     const turns = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-t');if(!t)return '';var b=[].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent});return JSON.stringify(b)})()"), 60000, 1000);
-    check('Turns icons (Accel, Copp, 3M-Y, YoY Z, Fcst) sit under the year-ago icons', turns === JSON.stringify(['Accel', 'Copp', '3M\u2212Y', 'YoY Z', 'Fcst']), turns);
+    check('Turns icons (Accel, Copp, 3M-Y, YoY Z, Fcst) sit under the year-ago icons', !!turns && JSON.parse(turns).sort().join() === ['Accel', 'Copp', '3M\u2212Y', 'YoY Z', 'Fcst'].sort().join(), turns); // the order follows each icon's test verdict (2026-12-21)
     const acc = await until(() => chartJs("(function(){var b=document.querySelector(\"#legend .jhfu-t [data-q='unit:yac']\");if(!b)return '';b.click();var v=window.jhGetView?window.jhGetView():{};return v.mode==='fu_yac'?'yes':''})()"), 30000, 1500);
     check('Accel icon puts the YoY acceleration on the chart', acc === 'yes', acc);
     await sleep(2000);
@@ -449,7 +452,11 @@ try {
   // ---- Quant tools (Khalid, 2026-12-19: "Test and add all 8"): the Quant icon line under the Turns icons turns each tool's pane on ----
   {
     const icons = await until(() => chartJs("(function(){var t=document.querySelector('#legend .jhfu-qt');if(!t||!window.JHQuant)return '';return JSON.stringify([].map.call(t.querySelectorAll('[data-q]'),function(x){return x.textContent}))})()"), 90000, 1500);
-    check('Quant icons (Mom, MomYoY, VolYoY, Spread, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score, then EPS, DXY, then Verdict) sit under the Turns icons', icons === JSON.stringify(['Mom', 'MomYoY', 'VolYoY', 'Spread', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score', 'EPS', 'DXY', 'Verdict']), icons);
+    check('Quant icons (Mom, MomYoY, VolYoY, Spread, VolT, GARCH, Regime, Hurst, Carry, Kalman, CVaR, then VRP, Corr, CUSUM, Credit, Pain, Frag, Picks, then Cal, VIXc, SKEW, RiskOn, CAPE, Liq, then Score, then EPS, DXY, then Verdict) sit under the Turns icons', !!icons && JSON.parse(icons).sort().join() === ['Mom', 'MomYoY', 'VolYoY', 'Spread', 'VolT', 'GARCH', 'Regime', 'Hurst', 'Carry', 'Kalman', 'CVaR', 'VRP', 'Corr', 'CUSUM', 'Credit', 'Pain', 'Frag', 'Picks', 'Cal', 'VIXc', 'SKEW', 'RiskOn', 'CAPE', 'Liq', 'Score', 'EPS', 'DXY', 'Verdict'].sort().join(), icons);
+    // proven tools first, the ones with no edge in a reference group that opens with one click (Khalid, 2026-12-21 22:02 UTC "Build all three")
+    const grp = await until(() => chartJs("(function(){var q=document.querySelector('#legend .jhfu-qt'),t=q&&q.querySelector('.jhfu-rt');if(!t)return '';function vis(id){var b=q.querySelector(\"[data-q='ind:\"+id+\"']\");return !!(b&&b.offsetParent)}var o={order:[].map.call(q.querySelectorAll('.jhfu-gl,.jhfu-rt'),function(x){return x.textContent.replace(/[^A-Za-z ]/g,'').trim()}),proven:vis('xgarch'),risk:vis('xmom'),closed:vis('xhurst')};t.click();o.opened=vis('xhurst');t.click();o.again=vis('xhurst');return JSON.stringify(o)})()"), 60000, 1500);
+    const gv = grp ? JSON.parse(grp) : null;
+    check('Quant icons come proven first, then the ones that cut risk, then a Reference group that opens and closes', !!gv && gv.order.join() === 'Proven,Cuts risk,Reference' && gv.proven && gv.risk && !gv.closed && gv.opened && !gv.again, gv);
     // an eye beside Turns, Quant and Frequency hides that row of icons and brings it back (Khalid, 2026-12-20 14:21 UTC)
     const eyes = await chartJs("(function(){function vis(sel){var b=document.querySelector(sel);return !!(b&&b.offsetParent)}var out={};['t','q','f'].forEach(function(k){var e=document.querySelector(\"#legend .jhfu-eye[data-jhrow='\"+k+\"']\");if(!e){out[k]='none';return}var sel=k==='q'?\"#legend .jhfu-qt [data-q='ind:xmom']\":(k==='t'?'#legend .jhfu-t:not(.jhfu-qt) .jhfu-b':'#legend .jhfu-f>.jhfu-p .jhfu-b');var before=vis(sel);e.click();var hid=vis(sel);e.click();out[k]=[before,hid,vis(sel),!!e.offsetParent].join(',')});return JSON.stringify(out)})()");
     const ev = eyes ? JSON.parse(eyes) : null;

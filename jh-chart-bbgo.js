@@ -296,6 +296,7 @@
     { id: "RGMHIS", n: "Regime calls since 1996 · each axis score against what happened, change on a year", g: "Ideas & discovery", href: "/regime-verdict.html#s-history" },
     { id: "RGMENG", n: "Every regime engine today · crisis score, alarms, cycle, liquidity, credit, S&P 500 first", g: "Ideas & discovery", href: "/regime-verdict.html#s-engines" },
     { id: "DECIDE", n: "Final decisions · one graded call per topic from every engine and one conclusion: stocks, bonds, gold, oil, bitcoin, sectors, macro", g: "Ideas & discovery", href: "/decisions.html" },
+    { id: "PROVEN", n: "Proven tools · every tool by its test since 1996: proven, cuts risk, tested with no edge, never tested", g: "Ideas & discovery", href: "/proven-tools.html" },
     { id: "THEME", n: "Hottest themes · themes, funds and stocks gaining momentum, attention and fund inflows, heat maps, tested since 1996", g: "Ideas & discovery", href: "/theme-heat.html" },
     { id: "THMAP", n: "Theme heat map · every theme by heat, momentum, attention or inflows", g: "Ideas & discovery", href: "/theme-heat.html#s-map" },
     { id: "THETF", n: "Theme fund heat map · theme ETFs ranked by heat and inflows", g: "Ideas & discovery", href: "/theme-heat.html#s-etfs" },

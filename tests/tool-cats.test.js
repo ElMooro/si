@@ -13,10 +13,10 @@ test("the site and the Windows app carry the same tools category file", () => {
   assert.strictEqual(read("jh-tool-cats.js"), read("desktop/src/shared/toolcats.js"));
 });
 
-test("ten tools categories, each with its own colour and icon, and every link is a real page and section", () => {
-  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy"]);
-  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 10);
-  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 10);
+test("eleven tools categories, each with its own colour and icon, and every link is a real page and section", () => {
+  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy"]);
+  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 11);
+  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 11);
   for (const c of T.cats) {
     assert.ok(c.links.length >= 6, c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);
