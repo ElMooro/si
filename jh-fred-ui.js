@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.5.11";
+  window.__jhFredUi = "1.5.12";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -812,6 +812,8 @@
   var started = false;
   function start() {
     if (started) return; css();
+    /* 2026-12-21: change from a year ago and % on a year in every indicator window of the main chart (jh-chart-indyoy.js) */
+    if (!PRO && !D.querySelector("script[src*='jh-chart-indyoy']")) { var iy = D.createElement("script"); iy.src = "/jh-chart-indyoy.js?v=20261221a"; (D.head || D.documentElement).appendChild(iy); }
     var ok = PRO ? proChart() : mainChart();
     if (ok) started = true;
     return ok;

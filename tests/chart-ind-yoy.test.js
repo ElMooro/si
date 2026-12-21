@@ -1,0 +1,75 @@
+'use strict';
+// 2026-12-21, Khalid: "Add change from a year ago and year over year percentage change to Rs line vs SPy (rollover) indicator and all
+// the other indicators". jh-chart-indyoy.js adds ΔYoY / %YoY to every indicator window of the main chart.
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const R = path.join(__dirname, '..');
+const SRC = fs.readFileSync(path.join(R, 'jh-chart-indyoy.js'), 'utf8');
+const UI = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
+
+function load() { const box = { window: {} }; box.window.window = box.window; vm.runInNewContext(SRC, box.window); return box.window.JHIndYoY; }
+const D = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 1000;
+function daily(from, n, f) { const out = []; let t = D(from); for (let i = 0; i < n; i++) { out.push({ time: t, value: f(i, t) }); t += 86400; } return out; }
+
+test('change and percent from the same date a year earlier', () => {
+  const Y = load();
+  const pts = daily('2024-01-01', 800, (i) => 100 + i);
+  const r = Y.yoy(pts, 'chg');
+  assert.equal(r.mode, 'chg');
+  assert.equal(r.pts.length, pts.length, 'every input time is kept');
+  assert.equal(r.pts[0].value, undefined, 'no year-ago value: blank');
+  const i25 = pts.findIndex((p) => p.time === D('2025-03-01'));
+  const i24 = pts.findIndex((p) => p.time === D('2024-03-01'));
+  assert.equal(r.pts[i25].value, pts[i25].value - pts[i24].value);
+  const p = Y.yoy(pts, 'pct');
+  assert.equal(p.mode, 'pct');
+  assert.ok(Math.abs(p.pts[i25].value - ((pts[i25].value / pts[i24].value - 1) * 100)) < 1e-9);
+});
+
+test('leap day goes back to Feb 28 and weekly bars find the last bar on or before the date', () => {
+  const Y = load();
+  assert.equal(Y.yearBack(D('2024-02-29')), D('2023-02-28'));
+  const wk = []; let t = D('2023-01-02'); for (let i = 0; i < 120; i++) { wk.push({ time: t, value: 50 + i }); t += 7 * 86400; }
+  const r = Y.yoy(wk, 'chg');
+  const k = 60; // 2024-02-26; a year back is 2023-02-26, last bar on or before it is 2023-02-20 (index 7)
+  assert.equal(r.pts[k].value, wk[k].value - wk[7].value);
+});
+
+test('a hole longer than a month a year back leaves the point blank', () => {
+  const Y = load();
+  const pts = daily('2024-01-01', 900, (i) => 10 + i).filter((p) => !(p.time >= D('2024-03-01') && p.time < D('2024-06-01')));
+  const r = Y.yoy(pts, 'chg');
+  const at = r.pts.find((p) => p.time === D('2025-05-20'));
+  assert.equal(at.value, undefined);
+  const ok = r.pts.find((p) => p.time === D('2025-06-10'));
+  assert.equal(typeof ok.value, 'number');
+});
+
+test('percent falls back to change when the line is at or below zero a year back (MACD, CCI, ROC)', () => {
+  const Y = load();
+  const pts = daily('2023-01-01', 900, (i) => Math.sin(i / 30) * 5);
+  const r = Y.yoy(pts, 'pct');
+  assert.equal(r.mode, 'chg');
+  assert.equal(r.fell, true);
+});
+
+test('histogram bars are coloured by the sign of the change; fixed guide lines are spotted', () => {
+  const Y = load();
+  const pts = daily('2024-01-01', 500, (i) => (i < 400 ? 5 : -5)).map((p) => ({ ...p, color: '#000' }));
+  const r = Y.yoy(pts, 'chg');
+  assert.equal(r.pts[450].color, '#f23645');
+  assert.equal(r.pts[380].color, '#089981');
+  assert.equal(Y.isConstant(daily('2024-01-01', 30, () => 70)), true);
+  assert.equal(Y.isConstant(daily('2024-01-01', 30, (i) => i)), false);
+  assert.equal(Y.isConstant([{ time: 1 }, { time: 2 }]), false, 'a padding series with no values is left alone');
+});
+
+test('the main chart loads it from jh-fred-ui (not on the second chart) and it patches through the main chart', () => {
+  assert.ok(UI.includes("/jh-chart-indyoy.js?v="));
+  assert.ok(/!PRO && !D\.querySelector\("script\[src\*='jh-chart-indyoy'\]"\)/.test(UI));
+  assert.ok(SRC.includes('Object.getPrototypeOf(ch)') && SRC.includes('#oscwrap .osc[data-oid]'));
+  assert.ok(SRC.includes('jhToggleIndicator'));
+});
