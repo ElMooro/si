@@ -16260,6 +16260,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(30 12 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-nasdaq-datalink-agent-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:nasdaq-datalink-agent",
+     "input": "{\"mode\": \"publish\"}",
+     "path": null
+    }
+   ]
   }
  ]
 }

@@ -14,7 +14,7 @@
   "layers": [],
   "reserved_concurrency": null,
   "function_url": {
-    "auth_type": "NONE",
+    "auth_type": "AWS_IAM",
     "cors": {
       "AllowHeaders": [
         "content-type"
@@ -27,7 +27,8 @@
         "*"
       ]
     },
-    "url": "https://ff66pvk3anywuluh75k7khvpaq0tslft.lambda-url.us-east-1.on.aws/"
+    "url": "https://ff66pvk3anywuluh75k7khvpaq0tslft.lambda-url.us-east-1.on.aws/",
+    "note": "Locked 2026-12-21 (ops 10713, his \"Add the sign-in\"): page reads data/nasdaq-datalink.json, written daily by schedule justhodl-nasdaq-datalink-agent-daily (12:30 UTC, input {\"mode\":\"publish\"})"
   },
   "eventbridge_rules": [],
   "last_modified": "2026-02-28T07:55:34.000+0000",
