@@ -1,46 +1,70 @@
-executing-against: 1ccaf39f98b3264ee493b6beb846273d76690b62
+executing-against: 98122faac92e0a367afdc51a6c37fadbe6362d3c
 ── 1. site serves the tag module, the calendar and the watchlist hook ──
-[19:51:48] ✅ justhodl.ai serves jh-color-tags.js 1.0.0, econ-calendar.html with colour lists and jh-tv-watchlist.js colorTag
-[19:51:48] installing playwright
+[20:10:47] ✅ justhodl.ai serves jh-color-tags.js 1.0.1, econ-calendar.html with colour lists and jh-tv-watchlist.js colorTag
+[20:10:47] installing playwright
 ── desktop econ-calendar.html ──
-[19:52:05] desktop first look: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
-[19:52:05] ✅ desktop: every release has a tag dot and the bar shows 7 colours: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
-[19:52:05] desktop target: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
-[19:52:05] ✅ desktop: a release with a chart to tag: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
-[19:52:13] ✗ desktop: Page.click: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator(".jh-ctag[data-tag-i='0']")
-    - locator resolved to <span tabindex="0" role="button" data-tag-i="0" class="jh-ctag" title="Colour tag this release"></span>
-  - attempting click action
-    2 × waiting for element to be visible, enabled and stable
-      - element is not visible
-    - retrying click action
-    - waiting 20ms
-   
+[20:10:55] desktop first look: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
+[20:10:55] ✅ desktop: every release has a tag dot and the bar shows 7 colours: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
+[20:10:55] desktop target: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
+[20:10:55] ✅ desktop: a release with a chart to tag: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
+[20:10:56] desktop after red: {'flag': 'red', 'red_tickers': ['FXI'], 'red_events': ['FDI (YTD) YoY (Nov)'], 'counts': {'tickers': 1, 'events': 1, 'total': 2}} {'stripe': 'rgb(242, 54, 69) 3px 0px 0px inset', 'set': True, 'chip': '2'}
+[20:10:56] ✅ desktop: a release tagged red is marked, counted, and its series FXI joins the red list
+── desktop a ticker flagged on the chart joins the calendar's red watchlist ──
+[20:10:57] ✅ desktop: chart.html#wl=flag:red opens the chart watchlist on the red list with the tagged series: {'active': 'flag:red', 'name': 'Red list', 'has': 'red'}
+[20:11:05] ✅ desktop: tickers flagged red on the chart reach the open calendar, its own tag kept: ['FXI', 'ECONOMICS:JPM3', 'FRED:MABMM301JPM189S', 'ECONOMICS:JPCBBS', 'FRED:JPNASSETS', 'FRED:DPSACBW027SBOG', 'ECONOMICS:USCBBS', 'FRED:RESPPANWW', 'FRED:WALCL', 'FRED:ECBASSETSW*FX:EURUSD', 'ECONOMICS:EUCBBS', 'FRED:ECBASSETSW', 'FRED:MMMFFAQ027S', 'ECONOMICS:CNCBBS*FX_IDC:CNYUSD', 'FRED:WALCL-FRED:RRPONTSYD-FRED:WTREGEN', 'FRED:BOGMBASE', 'ECONOMICS:USM0', 'FRED:JPNASSETS*FX_IDC:JPYUSD', 'FRED:TREAST', 'FRED:USGSEC', 'FRED:WRESBAL', 'FRED:WRBWFRBL', 'FRED:WLODLL', 'FRED:CASACBW027SBOG', 'FRED:TOTRESNS', 'FRED:BOGMBBM', 'FRED:TREAST-FRED:WTREGEN-FRED:RRPONTSYD', 'FRED:RMFSL', 'ECONOMICS:JPFER-ECONOMICS:JPGRES', 'FRED:TREASURY', 'FRED:WLRRAL', 'FRED:WTREGEN', 'FRED:WDTGAL', 'CRYPTOCAP:TOTAL3', 'FRED:RRPONTTLD', 'FRED:RRPONTSYD', 'FRED:WLRRAFOIAL', 'FRED:QFRTCASHINFUSNO', 'FRED:WLCFLL', 'FRED:H41RESPPALDKNWW', 'FRED:BORROW', 'ECONOMICS:JPMTO', 'ECONOMICS:EUFER', 'ECONOMICS:USFER', 'FRED:WFCDA', 'INTOTHEBLOCK:BTC_MINEROUTFLOWSUSD', 'FRED:H41RESH4ENWW', 'FRED:SWPT', 'GLASSNODE:USDT_UNISWAPLIQUIDITYUSD', 'GLASSNODE:USDT_UNISWAPLIQUIDITY', 'FRED:UNEMPLOY', 'FRED:WORAL', 'FRED:TEMPHELPS', 'INTOTHEBLOCK:CUSDC_AVGTX', 'FRED:WREPO', 'FRED:LNS13026638', 'FRED:CES4348400001', 'FRED:UEMP27OV', 'FRED:HSN1F', 'FRED:HTRUCKSSAAR', 'FRED:ICSA', 'ECONOMICS:USJC', 'TVC:NI225', 'TVC:FTMIB', 'COT:133741_F_OI', 'SIX:SSCI', 'CBOEEU:BDES50P', 'FX:NAS100', 'TVC:HSI', 'NASDAQ:IXCO', 'TVC:NZ50G', 'SIX:SMI', 'SZSE:3990
+── desktop the red watchlist with live data ──
+[20:11:30] desktop red watchlist: {"title": "Red watchlist 503 tickers \u00b7 1 releases", "rows": [{"sym": "SPY", "last": "730.61"}, {"sym": "FRED:WREPO", "last": "21,105"}, {"sym": "FRED:DRTSCIS", "last": "5.10"}, {"sym": "ECONOMICS:TWIPYY", "last": "29.80"}, {"sym": "FRED:STLFSI4", "last": "-0.2243"}, {"sym": "FRED:BORROW", "last": "9,407"}, {"sym": "FRED:TREASURY", "last": "857.63"}, {"sym": "FRED:HSN1F", "last": "701.00"}, {"sym": "FRED:WDTGAL", "last": "924,399"}, {"sym": "FRED:UMCSENT", "last": "51.50"}, {"sym": "AMEX:EEMO", "last": "16.32"}, {"sym": "FRED:WLRRAL", "last": "339,458"}, {"sym": "NASDAQ:OSX", "last": "84.74"}, {"sym": "FRED:CASACBW027SBOG", "last": "3,119"}, {"sym": "NVDA", "last": "142.67"}, {"sym": "AMEX:EPP", "last": "50.41"}, {"sym": "AMEX:VPL", "last": "99.80"}, {"sym": "NASDAQ:YLDA", "last": "43.97"}, {"sym": "FRED:WLCFLL", "last": "8,941"}, {"sym": "AMEX:AVDV", "last": "99.86"}, {"sym": "AMEX:EWN", "last": "61.21"}, {"sym": "AMEX:VEU", "last": "75.21"}, {"sym": "AMEX:EWH", "last": "21.41"}, {"sym": "FRED:QFRTCASHINFUSNO", "last": "211,966"}, {"sym": "FRED:BOGMBBM", "last": "2,974"}, {"sym": "FRED:TOTRESNS", "last": "2,974"}, {"sym": "AMEX:XLRE", "last": "44.30"}, {"sym": "NASDAQ:EMCB", "last": "63.47"}, {"sym": "FRED:CES4348400001", "last": "1,474"}, {"sym": "FRED:MCUMFN", "last": "77.11"}, {"sym": "AMEX:HYEM", "last": "18.82"}, {"sym": "FRED:WRESBAL", "last": "2,995,713"}, {"sym": "NASDAQ:BND", "last": "70.87"}, {"sym": "NYSE:EFR", "last": "10.24"}, {"sym": "NASDAQ:VCSH", "last": 
+[20:11:30] ✅ desktop: the red watchlist lists SPY first, NVDA and the release's series with live prices (94 priced), and the release
+[20:11:31] ✅ desktop: Tagged only keeps only tagged releases: {'n': 1, 'untagged': 0}
+── desktop removing the tag ──
+[20:11:34] ✅ desktop: removing the release tag clears it and its series, other red tickers stay: {'flag': '', 'red_tickers': ['ECONOMICS:JPM3', 'FRED:MABMM301JPM189S', 'ECONOMICS:JPCBBS', 'FRED:JPNASSETS', 'FRED:DPSACBW027SBOG', 'ECONOMICS:USCBBS', 'FRED:RESPPANWW', 'FRED:WALCL', 'FRED:ECBASSETSW*FX:EURUSD', 'ECONOMICS:EUCBBS', 'FRED:ECBASSETSW', 'FRED:MMMFFAQ027S', 'ECONOMICS:CNCBBS*FX_IDC:CNYUSD', 'FRED:WALCL-FRED:RRPONTSYD-FRED:WTREGEN', 'FRED:BOGMBASE', 'ECONOMICS:USM0', 'FRED:JPNASSETS*FX_IDC:JPYUSD', 'FRED:TREAST', 'FRED:USGSEC', 'FRED:WRESBAL', 'FRED:WRBWFRBL', 'FRED:WLODLL', 'FRED:CASACBW027SBOG', 'FRED:TOTRESNS', 'FRED:BOGMBBM', 'FRED:TREAST-FRED:WTREGEN-FRED:RRPONTSYD', 'FRED:RMFSL', 'ECONOMICS:JPFER-ECONOMICS:JPGRES', 'FRED:TREASURY', 'FRED:WLRRAL', 'FRED:WTREGEN', 'FRED:WDTGAL', 'CRYPTOCAP:TOTAL3', 'FRED:RRPONTTLD', 'FRED:RRPONTSYD', 'FRED:WLRRAFOIAL', 'FRED:QFRTCASHINFUSNO', 'FRED:WLCFLL', 'FRED:H41RESPPALDKNWW', 'FRED:BORROW', 'ECONOMICS:JPMTO', 'ECONOMICS:EUFER', 'ECONOMICS:USFER', 'FRED:WFCDA', 'INTOTHEBLOCK:BTC_MINEROUTFLOWSUSD', 'FRED:H41RESH4ENWW', 'FRED:SWPT', 'GLASSNODE:USDT_UNISWAPLIQUIDITYUSD', 'GLASSNODE:USDT_UNISWAPLIQUIDITY', 'FRED:UNEMPLOY', 'FRED:WORAL', 'FRED:TEMPHELPS', 'INTOTHEBLOCK:CUSDC_AVGTX', 'FRED:WREPO', 'FRED:LNS13026638', 'FRED:CES4348400001', 'FRED:UEMP27OV', 'FRED:HSN1F', 'FRED:HTRUCKSSAAR', 'FRED:ICSA', 'ECONOMICS:USJC', 'TVC:NI225', 'TVC:FTMIB', 'COT:133741_F_OI', 'SIX:SSCI', 'CBOEEU:BDES50P', 'FX:NAS100', 'TVC:HSI', 'NASDAQ:IXCO', 'TVC:NZ50G', '
+[20:11:36] ✅ desktop: the open chart drops it too: ''
 ── phone-390 econ-calendar.html ──
-[19:52:15] phone-390 first look: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
-[19:52:15] ✅ phone-390: every release has a tag dot and the bar shows 7 colours: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
-[19:52:15] phone-390 target: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
-[19:52:15] ✅ phone-390: a release with a chart to tag: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
-[19:52:23] ✗ phone-390: Page.tap: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator(".jh-ctag[data-tag-i='0']")
-    - locator resolved to <span tabindex="0" role="button" data-tag-i="0" class="jh-ctag" title="Colour tag this release"></span>
-  - attempting tap action
-    2 × waiting for element to be visible, enabled and stable
-      - element is not visible
-    - retrying tap action
-    - waiting 20ms
-    2 × w
-[19:52:23] ✗ colour tags live: desktop: Page.click: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator(".jh-ctag[data-tag-i='0']")
-    - locator resolved to <span tabindex="0" role="button" data-tag-i="0" class="jh-ctag" title="Colour tag this release"></span>
-  - attempt; phone-390: Page.tap: Timeout 8000ms exceeded.
-Call log:
-  - waiting for locator(".jh-ctag[data-tag-i='0']")
-    - locator resolved to <span tabindex="0" role="button" data-tag-i="0" class="jh-ctag" title="Colour tag this release"></span>
-  - attemptin
+[20:11:37] phone-390 first look: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
+[20:11:37] ✅ phone-390: every release has a tag dot and the bar shows 7 colours: {'dots': 140, 'rows': 142, 'chips': 7, 'mod': True}
+[20:11:37] phone-390 target: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
+[20:11:37] ✅ phone-390: a release with a chart to tag: {'i': '0', 'sym': 'FXI', 'event': 'FDI (YTD) YoY (Nov)', 'country': 'China'}
+[20:11:38] phone-390 after red: {'flag': 'red', 'red_tickers': ['FXI'], 'red_events': ['FDI (YTD) YoY (Nov)'], 'counts': {'tickers': 1, 'events': 1, 'total': 2}} {'stripe': 'rgb(242, 54, 69) 3px 0px 0px inset', 'set': True, 'chip': '2'}
+[20:11:38] ✅ phone-390: a release tagged red is marked, counted, and its series FXI joins the red list
+── phone-390 a ticker flagged on the chart joins the calendar's red watchlist ──
+[20:11:40] ✅ phone-390: chart.html#wl=flag:red opens the chart watchlist on the red list with the tagged series: {'active': 'flag:red', 'name': 'Red list', 'has': 'red'}
+[20:11:47] ✅ phone-390: tickers flagged red on the chart reach the open calendar, its own tag kept: ['FXI', 'ECONOMICS:JPM3', 'FRED:MABMM301JPM189S', 'ECONOMICS:JPCBBS', 'FRED:JPNASSETS', 'FRED:DPSACBW027SBOG', 'ECONOMICS:USCBBS', 'FRED:RESPPANWW', 'FRED:WALCL', 'FRED:ECBASSETSW*FX:EURUSD', 'ECONOMICS:EUCBBS', 'FRED:ECBASSETSW', 'FRED:MMMFFAQ027S', 'ECONOMICS:CNCBBS*FX_IDC:CNYUSD', 'FRED:WALCL-FRED:RRPONTSYD-FRED:WTREGEN', 'FRED:BOGMBASE', 'ECONOMICS:USM0', 'FRED:JPNASSETS*FX_IDC:JPYUSD', 'FRED:TREAST', 'FRED:USGSEC', 'FRED:WRESBAL', 'FRED:WRBWFRBL', 'FRED:WLODLL', 'FRED:CASACBW027SBOG', 'FRED:TOTRESNS', 'FRED:BOGMBBM', 'FRED:TREAST-FRED:WTREGEN-FRED:RRPONTSYD', 'FRED:RMFSL', 'ECONOMICS:JPFER-ECONOMICS:JPGRES', 'FRED:TREASURY', 'FRED:WLRRAL', 'FRED:WTREGEN', 'FRED:WDTGAL', 'CRYPTOCAP:TOTAL3', 'FRED:RRPONTTLD', 'FRED:RRPONTSYD', 'FRED:WLRRAFOIAL', 'FRED:QFRTCASHINFUSNO', 'FRED:WLCFLL', 'FRED:H41RESPPALDKNWW', 'FRED:BORROW', 'ECONOMICS:JPMTO', 'ECONOMICS:EUFER', 'ECONOMICS:USFER', 'FRED:WFCDA', 'INTOTHEBLOCK:BTC_MINEROUTFLOWSUSD', 'FRED:H41RESH4ENWW', 'FRED:SWPT', 'GLASSNODE:USDT_UNISWAPLIQUIDITYUSD', 'GLASSNODE:USDT_UNISWAPLIQUIDITY', 'FRED:UNEMPLOY', 'FRED:WORAL', 'FRED:TEMPHELPS', 'INTOTHEBLOCK:CUSDC_AVGTX', 'FRED:WREPO', 'FRED:LNS13026638', 'FRED:CES4348400001', 'FRED:UEMP27OV', 'FRED:HSN1F', 'FRED:HTRUCKSSAAR', 'FRED:ICSA', 'ECONOMICS:USJC', 'TVC:NI225', 'TVC:FTMIB', 'COT:133741_F_OI', 'SIX:SSCI', 'CBOEEU:BDES50P', 'FX:NAS100', 'TVC:HSI', 'NASDAQ:IXCO', 'TVC:NZ50G', 'SIX:SMI', 'SZSE:39
+── phone-390 the red watchlist with live data ──
+[20:12:08] phone-390 red watchlist: {"title": "Red watchlist 503 tickers \u00b7 1 releases", "rows": [{"sym": "SPY", "last": "730.61"}, {"sym": "FRED:WREPO", "last": "21,105"}, {"sym": "FRED:DRTSCIS", "last": "5.10"}, {"sym": "ECONOMICS:TWIPYY", "last": "29.80"}, {"sym": "FRED:STLFSI4", "last": "-0.2243"}, {"sym": "FRED:BORROW", "last": "9,407"}, {"sym": "FRED:TREASURY", "last": "857.63"}, {"sym": "FRED:HSN1F", "last": "701.00"}, {"sym": "FRED:WDTGAL", "last": "924,399"}, {"sym": "FRED:UMCSENT", "last": "51.50"}, {"sym": "CME:SR32!", "last": "4.15"}, {"sym": "AMEX:EEMO", "last": "16.32"}, {"sym": "FRED:WLRRAL", "last": "339,458"}, {"sym": "NASDAQ:OSX", "last": "84.74"}, {"sym": "TVC:OSX", "last": "84.74"}, {"sym": "FRED:CASACBW027SBOG", "last": "3,119"}, {"sym": "FRED:USGSEC", "last": "4,865"}, {"sym": "FRED:WPU09120325", "last": "92.20"}, {"sym": "EURONEXT:AEX", "last": "1,117"}, {"sym": "NASDAQ:VONG", "last": "109.92"}, {"sym": "NASDAQ:PEZ", "last": "97.77"}, {"sym": "TVC:SXXP", "last": "643.73"}, {"sym": "NVDA", "last": "142.67"}, {"sym": "AMEX:EPP", "last": "50.41"}, {"sym": "AMEX:VPL", "last": "99.80"}, {"sym": "NASDAQ:YLDA", "last": "43.97"}, {"sym": "FRED:WLCFLL", "last": "8,941"}, {"sym": "AMEX:AVDV", "last": "99.86"}, {"sym": "AMEX:EWN", "last": "61.21"}, {"sym": "FXI", "last": "30.60"}, {"sym": "AMEX:VEU", "last": "75.21"}, {"sym": "FRED:DPSACBW027SBOG", "last": "20,000"}, {"sym": "AMEX:EWH", "last": "21.41"}, {"sym": "FRED:QFRTCASHINFUSNO", "last": "211,966"}, {"sym": "FRED:BOGMBBM", "last": "2,974"}
+[20:12:08] ✅ phone-390: the red watchlist lists SPY first, NVDA and the release's series with live prices (145 priced), and the release
+[20:12:10] ✅ phone-390: Tagged only keeps only tagged releases: {'n': 1, 'untagged': 0}
+── phone-390 removing the tag ──
+[20:12:14] ✅ phone-390: removing the release tag clears it and its series, other red tickers stay: {'flag': '', 'red_tickers': ['ECONOMICS:JPM3', 'FRED:MABMM301JPM189S', 'ECONOMICS:JPCBBS', 'FRED:JPNASSETS', 'FRED:DPSACBW027SBOG', 'ECONOMICS:USCBBS', 'FRED:RESPPANWW', 'FRED:WALCL', 'FRED:ECBASSETSW*FX:EURUSD', 'ECONOMICS:EUCBBS', 'FRED:ECBASSETSW', 'FRED:MMMFFAQ027S', 'ECONOMICS:CNCBBS*FX_IDC:CNYUSD', 'FRED:WALCL-FRED:RRPONTSYD-FRED:WTREGEN', 'FRED:BOGMBASE', 'ECONOMICS:USM0', 'FRED:JPNASSETS*FX_IDC:JPYUSD', 'FRED:TREAST', 'FRED:USGSEC', 'FRED:WRESBAL', 'FRED:WRBWFRBL', 'FRED:WLODLL', 'FRED:CASACBW027SBOG', 'FRED:TOTRESNS', 'FRED:BOGMBBM', 'FRED:TREAST-FRED:WTREGEN-FRED:RRPONTSYD', 'FRED:RMFSL', 'ECONOMICS:JPFER-ECONOMICS:JPGRES', 'FRED:TREASURY', 'FRED:WLRRAL', 'FRED:WTREGEN', 'FRED:WDTGAL', 'CRYPTOCAP:TOTAL3', 'FRED:RRPONTTLD', 'FRED:RRPONTSYD', 'FRED:WLRRAFOIAL', 'FRED:QFRTCASHINFUSNO', 'FRED:WLCFLL', 'FRED:H41RESPPALDKNWW', 'FRED:BORROW', 'ECONOMICS:JPMTO', 'ECONOMICS:EUFER', 'ECONOMICS:USFER', 'FRED:WFCDA', 'INTOTHEBLOCK:BTC_MINEROUTFLOWSUSD', 'FRED:H41RESH4ENWW', 'FRED:SWPT', 'GLASSNODE:USDT_UNISWAPLIQUIDITYUSD', 'GLASSNODE:USDT_UNISWAPLIQUIDITY', 'FRED:UNEMPLOY', 'FRED:WORAL', 'FRED:TEMPHELPS', 'INTOTHEBLOCK:CUSDC_AVGTX', 'FRED:WREPO', 'FRED:LNS13026638', 'FRED:CES4348400001', 'FRED:UEMP27OV', 'FRED:HSN1F', 'FRED:HTRUCKSSAAR', 'FRED:ICSA', 'ECONOMICS:USJC', 'TVC:NI225', 'TVC:FTMIB', 'COT:133741_F_OI', 'SIX:SSCI', 'CBOEEU:BDES50P', 'FX:NAS100', 'TVC:HSI', 'NASDAQ:IXCO', 'TVC:NZ50G',
+[20:12:16] ✅ phone-390: the open chart drops it too: ''
+[20:12:16] ✅ colour tags live: tag dots, picker, red watchlist with live data, chart list, cross-tab, removal, desktop and phone
 
-→ Report written to aws/ops/reports/latest/ops_14200_color_tags_live.md
-❌ OPS-FAIL: aws/ops/pending/ops_14200_color_tags_live.py
+→ Report written to aws/ops/reports/latest/ops_14201_color_tags_live.md
+── 1. deploy ──
+[20:12:17] deployed 2026-12-21T19:46:43.000+0000
+[20:12:17] ✅ the engine with theme heat is deployed
+── 2. full run ──
+[20:21:32] ✅ the engine wrote data/buy-check.json
+[20:21:32] inputs missing: []
+[20:21:32] ASSET record (2026-12-21T20:12:18+00:00): {"own": {"early": {"picks": 1379, "excess_3m": -0.0017219535413828492, "beat": 0.47353154459753444}, "late": {"picks": 4037, "excess_3m": -0.001575480379778422, "beat": 0.46296755016101065}, "verdict": "no edge"}, "base": {"early": {"picks": 118, "excess_3m": 0.0031267706140232034, "beat": 0.4576271186440678}, "late": {"picks": 313, "excess_3m": 0.013827789633602492, "beat": 0.5175718849840255}, "verdict": "edge"}, "resil": {"early": {"picks": 347, "excess_3m": -0.011320909170081037, "beat": 0.4034582132564842}, "late": {"picks": 744, "excess_3m": -0.011987751501125849, "beat": 0.41263440860215056}, "verdict": "no edge"}, "ath": {"early": {"picks": 607, "excess_3m": 0.023546545110736367, "beat": 0.515650741350906}, "late": {"picks": 653, "excess_3m": 0.014794015001340723, "beat": 0.4900459418070444}, "verdict": "edge"}, "tech": {"early": {"picks": 675, "excess_3m": -0.0036133207639355482, "beat": 0.4192592592592593}, "late": {"picks": 1599, "excess_3m": -0.003952550249804142, "beat": 0.44777986241400874}, "verdict": "no edge"}, "sr3m": {"early": {"picks": 2102, "excess_3m": -0.0055158065118694685, "beat": 0.4609895337773549}, "late": {"picks": 5693, "excess_3m": -0.001944434734522452, "beat": 0.4663621991919902}, "verdict": "no edge"}, "theme": {"early": {"picks": 684, "excess_3m": 0.009629879314761516, "beat": 0.48391812865497075}, "late": {"picks": 2525, "excess_3m": -0.002724542554992717, "beat": 0.45782178217821784}, "verdict": "no edge"}, "bars_all": {"early": {"picks": 3, "excess_3m": -0.05540983849377797, "beat": 0.3333333333333333}, "late": {"picks": 5, "excess_3m": 0.07674982392386549, "beat": 0.6}, "verdict": "too few picks"}, "bars_all_gate": {"early": {"picks": 0, "excess_3m": null, "beat": null}, "late": {"picks": 0, "excess_3m": null, "beat": null}, "verdict": "too few picks"}, "universe": 97, "readings": 8346, "first": "1995-12-31", "last": "2026-06-30", "step": "quarter end"}
+[20:21:32] ✅ theme rule tested: no edge (1996-2010 684 picks 0.009629879314761516, 2011 on 2525 picks -0.002724542554992717)
+[20:21:32] SCREENER head: {"as_of": "2026-12-21", "screened": 5025, "stocks": 3312, "etfs": 1681, "assets": 32, "fits": 2, "one_away": 9, "gate_open": false, "gate_failed": ["dxy", "credit", "angel", "rates", "infl", "world"], "buy_now": 0, "top": ["IHS", "DHC"], "near": ["CZR", "ZIM", "CURB", "PRCT", "RPD", "COLL", "OBIO", "CRMD", "PYXS"], "status": {"read": 4993, "short": 271}, "seconds": 279.0, "pass_counts": {"own": 1830, "sector": 3978, "flows": 3280, "base": 70, "resil": 390, "ath": 1437, "tech": 1480, "sr3m": 4033, "theme": 364}}
+[20:21:32] screener notes: []
+[20:21:32] ✅ 364 screened names pass the theme rule
+[20:21:32] row ^GSPC    theme None | no theme heat for it
+[20:21:32] row SPY      theme None | no theme heat for it
+[20:21:32] row IHS      theme None | no theme heat for it
+[20:21:32] row DHC      theme None | no theme heat for it
+[20:21:32] row CZR      theme None | no theme heat for it
+[20:21:32] row ZIM      theme True | Shipping theme heat 90; its own heat 64; hot (warm from 55, hot from 75)
+[20:21:32] row CURB     theme None | no theme heat for it
+[20:21:32] row PRCT     theme None | no theme heat for it
+[20:21:32] row RPD      theme None | no theme heat for it
+[20:21:32] row COLL     theme None | no theme heat for it
+[20:21:32] row OBIO     theme None | no theme heat for it
+[20:21:32] row CRMD     theme None | no theme heat for it
+[20:21:32] row PYXS     theme None | no theme heat for it
+[20:21:32] row PANW     theme True | Cybersecurity theme heat 96; its own heat 89; hot (warm from 55, hot from 75)
+[20:21:32] row WDC      theme None | no theme heat for it
+[20:21:32] ✅ theme heat wired into the buy checklist and screener
+
+→ Report written to aws/ops/reports/latest/ops_13603_buy_check_theme_heat.md

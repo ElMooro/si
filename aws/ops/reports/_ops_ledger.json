@@ -1926,6 +1926,13 @@
    "sha256": "d9705124bb7c69f0c72bb711b6f5da9c2a0735e0f1a3a817ba6c70ca5942dc68",
    "status": "failure"
   },
+  "aws/ops/pending/ops_13603_buy_check_theme_heat.py": {
+   "commit": "98122faac92e0a367afdc51a6c37fadbe6362d3c",
+   "recorded_at": "2026-12-21T20:21:33Z",
+   "run_id": "50886074275",
+   "sha256": "df9a8822a44c64237c187c0354caf23cad3966de11ff433e191ba00ca99fbb7a",
+   "status": "success"
+  },
   "aws/ops/pending/ops_13820_theme_engine_inputs.py": {
    "commit": "072dd7c774aee6f5f08a73a51d70c91c15743aeb",
    "recorded_at": "2026-12-21T17:44:23Z",
@@ -1988,6 +1995,13 @@
    "run_id": "50880382466",
    "sha256": "928704ac4de0da4be2b492993ac161135040191a6a480fe91311d872218b1bb7",
    "status": "failure"
+  },
+  "aws/ops/pending/ops_14201_color_tags_live.py": {
+   "commit": "98122faac92e0a367afdc51a6c37fadbe6362d3c",
+   "recorded_at": "2026-12-21T20:12:16Z",
+   "run_id": "50886074275",
+   "sha256": "02cbe50389651432e332b59f720cfc6b4f8af67d9504db361a482056b05b6e9b",
+   "status": "success"
   },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
