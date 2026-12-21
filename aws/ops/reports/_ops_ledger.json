@@ -1863,6 +1863,13 @@
    "sha256": "f418e6edf45a605aee9b482107df3ee8babfeea35e6654ad934fc1056cb8f6ca",
    "status": "success"
   },
+  "aws/ops/pending/ops_13402_decision_desk_first_run.py": {
+   "commit": "4efe42954609a0f04414811b1044e4e53ccd8df9",
+   "recorded_at": "2026-12-21T15:47:37Z",
+   "run_id": "50830313248",
+   "sha256": "c802dab142b0206de20c01eaa6205a976aab1f4a7a5af5e64cb69b42f944851a",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
