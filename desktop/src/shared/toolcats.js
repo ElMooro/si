@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -29,6 +29,7 @@
     earn: '<path d="M4 20v-5M9 20v-8M14 20v-6M19 20v-11"/><path d="M4 10l5-4 4 3 6-5"/><path d="M16 4h3v3"/>',
     scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
     decide: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12.5l3.2 3.2L17 9"/>',
+    buy: '<path d="M4 5h2l2.2 10h9.6L20 8H7.2"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M11 11l1.8 1.8L16 9.6"/>',
   };
   var CATS = [
     { id: "t-risk", label: "Risk tools", icon: "shield", rgb: "16,185,129",
@@ -164,7 +165,24 @@
         ["/regime-verdict.html", "Market regime verdict"],
         ["/combined-score.html", "Combined score"],
         ["/risk-reward.html", "Risk versus reward meter"],
-        ["/sell.html", "When to sell"]] }];
+        ["/sell.html", "When to sell"]] },
+    /* Khalid, 2026-12-21 16:59 UTC: "Add 2 engines: first that would help me analyze a stock , etf or any other asset class i wanna buy ...
+       Put the icon for it below go"; 17:03 UTC: "The 2nd engine would give a list of stocks and etfs and asset classes that fit that
+       criteria" (justhodl-buy-check, /buy-check.html and /buy-screener.html). top: true puts it right under GO by default. */
+    { id: "t-buy", label: "Buy checklist", icon: "buy", rgb: "236,72,153", top: true,
+      tip: "Should I buy it? Your market rules and the asset's own rules for any stock, ETF or asset, and the screener of everything that fits",
+      note: "Market rules read every Friday since 1996 (set on 1996-2010, judged on 2011 on); asset rules run on the chart's own technical math.",
+      links: [
+        ["/buy-check.html#s-verdict", "Buy checklist: should I buy it, and if not why"],
+        ["/buy-check.html#s-macro", "The market rules today, each with its record"],
+        ["/buy-check.html#s-asset", "The asset's own rules: trend, sector, money, base, technicals"],
+        ["/buy-check.html#s-company", "Financials, share issuance, money and news"],
+        ["/buy-check.html#s-mchart", "Each market rule since 1996, with change on a year"],
+        ["/buy-check.html#s-record", "Tested record of every rule"],
+        ["/buy-screener.html#s-list", "Buy screener: every stock, ETF and asset that fits"],
+        ["/buy-screener.html#s-head", "Screener today: what fits and what is one rule away"],
+        ["/decisions.html", "Final decisions"],
+        ["/crisis-score.html", "Crisis score"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

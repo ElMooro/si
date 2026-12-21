@@ -23,7 +23,8 @@ test('GO is pinned above Favorites in the site side bar and in the app left bar'
   const go = shell.indexOf('id="go-item"'), home = shell.indexOf('id="home-item" data-icon="home" title');
   assert.ok(go > 0 && go < home, 'GO comes before Chart in the app');
   // Khalid 2026-12-19: GO, Chart and the coloured icons can be dragged; until he moves them GO stays first, then Chart
-  assert.match(shell, /const ICON_DEFAULT = \['go', 'home'\]\.concat\(QUICK\.map\(x => x\.q\)\);/, 'GO then Chart by default');
+  // Khalid 2026-12-21: "Put the icon for it below go" - top tool categories (Buy checklist) sit between GO and Chart
+  assert.match(shell, /const ICON_DEFAULT = \['go'\]\.concat\(TOP_IDS, \['home'\], QUICK\.map\(x => x\.q\)\.filter\(q => TOP_IDS\.indexOf\(q\) < 0\)\);/, 'GO, then the top categories, then Chart by default');
   assert.match(shell, /closest\('#go-item'\)\) \{ jh\.open\(\{ type: 'desk', key: 'go' \}/);
 });
 

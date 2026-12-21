@@ -394,7 +394,7 @@
     var t = TC(), defs = [{ id: "home", label: "Chart", href: "/chart.html", rgb: "34,197,94",
       svg: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M7 8V6"/><rect x="5.5" y="8" width="3" height="7"/><path d="M12 17v-3M12 8V5"/><rect x="10.5" y="8" width="3" height="6"/><path d="M17 13v-2M17 6V4"/><rect x="15.5" y="6" width="3" height="5"/></svg>',
       tip: "The chart" }];
-    (t ? t.cats : []).forEach(function (c) { defs.push({ id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }); });
+    (t ? t.cats : []).forEach(function (c) { var dd = { id: c.id, label: c.label, rgb: c.rgb, svg: t.svg(c.icon), tip: c.tip, cat: c }; if (c.top) defs.unshift(dd); else defs.push(dd); }); // a category marked top (the buy checklist) comes first, right under GO
     return defs;
   }
   function tilesHtml() {

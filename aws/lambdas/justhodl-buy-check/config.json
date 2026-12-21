@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Buy checklist (data/buy-check.json): Khalid's market rules read weekly since 1996 and today with their record, and the screener of every stock, ETF and asset class through his asset rules",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-buy-check-daily",
+  "cron": "cron(40 5 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Buy checklist, daily 05:40 UTC: after the Polygon EOD bank (03:10), the factor book and the decision desk (05:10)"
+ }
+}

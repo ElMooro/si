@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buy Screener · Every Stock, ETF And Asset Class That Fits The Buy Checklist · JustHodl.AI</title>
+<meta name="description" content="Every US stock and ETF and the main asset-class markets through Khalid's buy checklist rules: own trend, sector fund and leaders in an uptrend, ETF money in, accumulation near the 250 or 200-day average in a tight Bollinger band, at least 50% under the all-time high and clean technicals, with the market rules on top. S&amp;P 500 first, then leaders.">
+<meta name="jh-primary-engine" content="justhodl-buy-check">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9989;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.pm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute)}
+.pm-status b{color:var(--txt)}
+.pm-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.pm-tile .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.pm-tile .big{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0;color:var(--txt)}
+.pm-tile .say{font-size:12px;color:var(--mute);line-height:1.55}
+.pm-tile .say b{color:var(--txt)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}
+.pm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pm-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.pm-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;cursor:default}
+.pm-board th{cursor:pointer}
+.pm-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.pm-tbl td.note{white-space:normal;color:var(--mute);min-width:240px}
+.pm-tbl td.nm{color:var(--txt)}
+.pm-tbl .num{text-align:right;font-family:var(--mono)}
+.pm-tbl tr.bench td{background:#16130a;font-weight:600}
+.pm-tbl tr.pick td{background:#07130a}
+.pm-stocks tr[data-sym],.pm-score tr[data-id]{cursor:pointer}.pm-stocks tr[data-sym]:hover td,.pm-score tr[data-id]:hover td{background:#111}
+.pm-stocks th[data-sort]{cursor:pointer}
+.pm-btn{all:unset;cursor:pointer;font:11px var(--mono);color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:3px 10px;margin:8px 0}
+.pm-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc);background:#070707;padding-top:10px}
+.pm-board tr[data-id]{cursor:pointer}.pm-board tr[data-id]:hover td{background:#111}
+.pm-tbl td.cur{background:#0f0f0f}
+.stale{color:var(--warn);font-size:11px}
+.pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
+.pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
+.pm-empty{padding:30px;color:var(--dim);text-align:center}
+.pm-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0}
+.pm-note b{color:var(--txt)}
+.pm-dim{color:var(--dim);font-size:11px}
+.pm-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.pm-years{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 14px}
+.pm-yr{display:grid;grid-template-columns:42px 1fr 62px;gap:6px;align-items:center;font:11.5px var(--mono)}
+.pm-yr .y{color:var(--dim)}.pm-yr .bar{height:8px;background:#111;border-radius:3px;overflow:hidden}.pm-yr .bar i{display:block;height:100%}
+.pm-yr .v{text-align:right}
+.pm-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:8px}
+.pm-st{border:1px solid;border-radius:8px;padding:10px 12px;background:var(--panel);font-family:var(--mono);font-size:13px;opacity:.65}
+.pm-st.on{opacity:1;box-shadow:0 0 0 1px currentColor inset}
+.pm-st span{font-family:'Inter',sans-serif;font-size:11.5px;color:var(--mute)}
+.pm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pm-chip{font:11px var(--mono);border:1px solid var(--line2);border-radius:12px;padding:2px 8px}
+.pm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.pm-grid2 h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:6px 0 0}
+.pm-seg button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-left:4px}
+.pm-seg button.on{color:var(--acc);border-color:var(--acc)}
+.pm-list li,#cs-method li{color:var(--mute);font-size:12.5px;margin:4px 0;line-height:1.6}
+.pm-tbl tr[data-t],.pm-sec tr[data-sec]{cursor:pointer}.pm-tbl tr[data-t]:hover td,.pm-sec tr[data-sec]:hover td{background:#111}
+.pm-co th[data-sort]{cursor:pointer}
+.pm-filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.pm-filters button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 10px}
+.pm-filters button.on{color:var(--acc);border-color:var(--acc)}
+.pm-det{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
+.rv-head{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:6px 0 12px}
+.rv-call{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:2px}
+.rv-call2{font-family:var(--mono);font-size:18px;color:var(--txt);margin:2px 0 8px}
+.rv-why{color:var(--mute);font-size:12.5px;line-height:1.6;margin-top:4px}
+.rv-why b{color:var(--txt)}
+.rv-tile{cursor:pointer}.rv-tile:hover{border-color:var(--line2)}
+.rv-cool{color:#42a5f5!important}
+.rv-tiles .big{font-size:18px}
+@media (max-width:760px){.rv-call{font-size:26px}.rv-call2{font-size:15px}}
+.dd-g{display:inline-block;font:700 11px var(--mono);border:1px solid;border-radius:4px;padding:0 5px;margin-left:2px;vertical-align:middle}
+.dd-g.big{font-size:15px;padding:1px 7px;margin-left:6px}
+.dd-cool{color:#42a5f5!important}
+.dd-tile{cursor:pointer}.dd-tile:hover{border-color:var(--line2)}
+.dd-tiles .big{font-size:18px}
+[data-dd-go]{cursor:pointer}
+.pm-chip.pos{border-color:#14532d}.pm-chip.neg{border-color:#7f1d1d}
+
+.bc-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+.bc-form input{background:#0b0b0b;border:1px solid var(--line2);color:var(--txt);font:15px var(--mono);padding:7px 10px;border-radius:6px;width:200px;text-transform:uppercase}
+.bc-form button{all:unset;cursor:pointer;font:12px var(--mono);color:#000;background:var(--acc);border-radius:6px;padding:8px 14px;font-weight:700}
+.bc-quick{display:flex;flex-wrap:wrap;gap:6px}.bc-quick button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 9px}.bc-quick button:hover{color:var(--acc);border-color:var(--acc)}
+.bc-verdict{border:1px solid var(--line);border-left:6px solid;border-radius:10px;padding:14px 18px;background:var(--panel);margin:10px 0}
+.bc-verdict.buy{border-left-color:var(--up)}.bc-verdict.no{border-left-color:var(--down)}
+.bc-vh b{font:800 34px var(--mono);letter-spacing:2px}.bc-verdict.buy .bc-vh b{color:var(--up)}.bc-verdict.no .bc-vh b{color:var(--down)}
+.bc-vh span{font:14px var(--mono);color:var(--mute);margin-left:10px}
+.bc-vs{font-size:13px;color:var(--mute);margin:6px 0}.bc-vs b{font-family:var(--mono)}
+.bc-vw{font-size:12.5px;color:var(--mute);line-height:1.6}.bc-vw ul{margin:4px 0 4px 18px;padding:0}.bc-vw li{margin:3px 0}.bc-vw li b{color:var(--txt)}
+.bc-gatehead{font:13px var(--mono);border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel);margin:8px 0}
+.bc-gatehead.open b{color:var(--up)}.bc-gatehead.closed b{color:var(--down)}
+.bc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.bc-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:8px;padding:10px 12px;cursor:pointer}
+.bc-card.ok{border-left-color:var(--up)}.bc-card.no{border-left-color:var(--down)}.bc-card.na{border-left-color:#555}
+.bc-card:hover{border-color:var(--line2)}
+.bc-ch{font-size:13px;color:var(--txt);display:flex;gap:8px;align-items:baseline}.bc-ch b{font:700 16px var(--mono)}
+.bc-ok{color:var(--up)}.bc-no{color:var(--down)}.bc-na{color:var(--dim)}
+.bc-why{font-size:12px;color:var(--mute);margin:5px 0 4px;line-height:1.55}
+.bc-rec{font-size:11px;line-height:1.5}.bc-dim{color:var(--dim)}
+.bc-pref{font-style:normal;font:10px var(--mono);color:var(--acc);border:1px solid #5a4410;border-radius:8px;padding:0 5px;margin-left:4px}
+.bc-lead{font-style:normal;font:9.5px var(--mono);color:var(--acc);border:1px solid #5a4410;border-radius:8px;padding:0 4px}
+.bc-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.bc-tabs button{all:unset;cursor:pointer;font:12px var(--mono);color:var(--mute);padding:4px 10px;border-radius:4px}
+.bc-tabs button.on{color:var(--txt);background:#141414;box-shadow:inset 0 -2px 0 var(--acc)}
+.bc-h3{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.bc-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.bc-chips button{all:unset;cursor:pointer;font:11px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:12px;padding:2px 9px}
+.bc-chips button.on{color:var(--acc);border-color:var(--acc)}
+.bc-scr td{text-align:center}.bc-scr td.nm,.bc-scr td:nth-child(3),.bc-scr td:nth-child(5){text-align:left}.bc-scr tr[data-bc-go]{cursor:pointer}.bc-scr tr[data-bc-go]:hover td{background:#111}
+#jh-dp{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;color:#d6cfbd}
+#jh-dp h4{margin:14px 0 6px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#8a836f;font-weight:700}
+#jh-dp h4:first-child{margin-top:2px}
+#jh-dp .dp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#jh-dp .dp-c{background:#0C0B09;border-radius:4px;padding:5px 6px;min-width:0}
+#jh-dp .dp-c span{display:block;font-size:10px;color:#6a6455;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jh-dp .dp-c i{display:block;font-style:normal;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
+#jh-dp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#jh-dp td,#jh-dp th{padding:3px 4px;text-align:right;white-space:nowrap}
+#jh-dp th{font-weight:500;color:#6a6455;font-size:10px}
+#jh-dp td:first-child,#jh-dp th:first-child{text-align:left}
+#jh-dp tr+tr td{border-top:1px solid #12110C}
+#jh-dp .note{color:#8a836f;font-size:11px;margin:6px 0}
+#jh-dp .dp-bar{position:relative;height:6px;border-radius:3px;background:#0C0B09;margin:6px 0 2px}
+#jh-dp .dp-bar b{position:absolute;top:-3px;width:3px;height:12px;border-radius:1px;background:#b5ad99}
+#jh-dp .row2{display:flex;justify-content:space-between;font-size:10px;color:#6a6455}
+#jh-dp .jup{color:#089981!important}#jh-dp .jdn{color:#f23645!important}
+#jh-dp svg{display:block;width:100%}
+#jh-dp .bc-news{padding:5px 0;border-bottom:1px solid #161616}#jh-dp .bc-news a{color:#e8e0cc;text-decoration:none}#jh-dp .bc-news small{color:#8a836f}
+@media (max-width:760px){.bc-vh b{font-size:26px}.bc-grid{grid-template-columns:1fr}#jh-dp .dp-grid{grid-template-columns:repeat(2,1fr)}#jh-dp{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Buy screener</h1>
+    <p class="subtitle">Every US stock and ETF the system banks (trading at least $2 million a day) and 32 asset-class markets, through the asset rules of the buy checklist. The S&amp;P 500 is always the first row, then the names that fit every rule, leaders first. The market rules sit on top: when they are closed, nothing below is a buy today. Press a row for the full checklist with financials and news.</p>
+    <nav class="crumbs"><a href="/buy-check.html">Buy checklist</a><a href="/chart.html">Chart</a><a href="/decisions.html">Final decisions</a><a href="/leaders.html">Leaders</a><a href="/wyckoff-desk.html">Wyckoff desk</a></nav>
+  </header>
+  <section id="s-head" data-jh-sec="1"><h2>Today <span class="sub">from the checklist engine</span></h2><div id="bs-head"><div class="pm-empty">Loading&hellip;</div></div></section>
+  <section id="s-list" data-jh-sec="2"><h2>The list <span class="sub">S&amp;P 500 first, then leaders</span></h2>
+    <div class="pm-filters"><button data-bs-show="fits" class="on">Fits every rule</button><button data-bs-show="one">Fits or one rule away</button><button data-bs-show="two">Two rules away or closer</button><button data-bs-show="ath">50% or more under the high</button><button data-bs-show="all">Everything screened</button></div>
+    <div class="pm-filters"><button data-bs-kind="all" class="on">All</button><button data-bs-kind="stock">Stocks</button><button data-bs-kind="etf">ETFs</button><button data-bs-kind="asset">Asset classes</button></div>
+    <div id="bs-table"></div>
+    <p class="pm-note">A tick passes, a cross fails, a question mark could not be checked (no fund flows on record, or too little history). Hover a mark for the reason. "Fits every rule" counts names whose checked rules all pass. The all-time high comes from the full price history where the warehouse holds it, otherwise from 2021 on (the row says since when on the checklist).</p></section>
+</div>
+<script src="/jh-buy-check.js?v=20261221"></script>
+<script>
+  (function () { if (window.JHBuyCheck && window.JHBuyCheck.mountScreener) window.JHBuyCheck.mountScreener(); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

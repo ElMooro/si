@@ -1,0 +1,113 @@
+// The buy checklist reads a symbol's own rules in the browser (jh-buy-check.js on the chart's jh-chart-dock-tech.js math); the
+// screener reads every stock with the engine's Python port (aws/lambdas/justhodl-buy-check/source/bc_rules.py + bc_tech.py).
+// This suite runs both over the same real banked bars, cut at many days, and requires the same answers and numbers, so a rule
+// changed on one side and not the other fails here.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { spawnSync } = require('node:child_process');
+
+const root = path.join(__dirname, '..');
+const bars = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/campaign-scan-bars.json'), 'utf8')).bars;
+const CUTS = [0, 40, 90, 150, 230, 320, 410];
+
+const toBars = (rows) => rows.map((r) => ({ time: Math.floor(r[0] / 1000), open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5] }));
+function cases() {
+  const out = [];
+  // the S&P 500 stand-in for the "held in the dump, recovered higher" rule: QQQ (the fixture has no SPY)
+  const spx = toBars(bars.SPY || Object.values(bars)[0]);
+  for (const [t, rows] of Object.entries(bars)) {
+    const d = toBars(rows);
+    for (const c of CUTS) out.push({ id: `${t}@${c}`, d: c ? d.slice(0, d.length - c) : d, spx });
+  }
+  return out;
+}
+
+function browser(all) {
+  const ctx = { console, setTimeout };
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-chart-dock-tech.js'), 'utf8'), ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-buy-check.js'), 'utf8'), ctx);
+  const out = {};
+  for (const c of all) out[c.id] = JSON.parse(JSON.stringify(ctx.JHBuyCheck.assetRules(c.d, { spx: c.spx }, ctx.JHDockTech)));
+  return out;
+}
+
+const PY = `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import bc_rules as R
+cases = json.load(sys.stdin)
+json.dump({c["id"]: R.asset_rules(c["d"], {"spx": c["spx"]}) for c in cases}, sys.stdout, default=str)
+`;
+
+function python(all) {
+  const r = spawnSync('python3', ['-c', PY, path.join(root, 'aws/lambdas/justhodl-buy-check/source')], { input: JSON.stringify(all), maxBuffer: 1 << 28 });
+  assert.equal(r.status, 0, String(r.stderr));
+  return JSON.parse(String(r.stdout));
+}
+
+function near(a, b, what) {
+  if (a == null || b == null) { assert.equal(a == null, b == null, `${what}: ${a} vs ${b}`); return; }
+  if (typeof a === 'number') { assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a)), `${what}: ${a} vs ${b}`); return; }
+  assert.deepEqual(a, b, what);
+}
+
+test('browser checklist and engine screener give the same answers on real bars', () => {
+  const all = cases();
+  const js = browser(all), py = python(all);
+  let compared = 0, passes = 0;
+  for (const c of all) {
+    const a = js[c.id], b = py[c.id];
+    assert.equal(a.length, b.length, c.id);
+    for (let i = 0; i < a.length; i++) {
+      const x = a[i], y = b[i], w = `${c.id} ${x.id}`;
+      assert.equal(x.id, y.id, w);
+      assert.equal(x.ok, y.ok, `${w}: ${x.why} | ${y.why}`);
+      if (x.ok) passes++;
+      compared++;
+      if (x.id === 'own') assert.deepEqual(x.data.frames, y.data.frames, w);
+      if (x.id === 'base') for (const k of ['money_score', 'ma250', 'ma200', 'ma50', 'bb_pctl', 'bb_ago', 'from_low3m', 'over50', 'near250', 'near200', 'accumulation', 'not_extended', 'wyckoff']) near(x.data[k], y.data[k], `${w} ${k}`);
+      if (x.id === 'ath') near(x.data.from_high, y.data.from_high, `${w} from_high`);
+      if (x.id === 'sr3m') { near(x.data.level, y.data.level, `${w} level`); assert.equal(x.data.kind, y.data.kind, w); }
+      if (x.id === 'tech') {
+        for (const k of ['rsi', 'macd_h', 'pb', 'bear', 'bull']) near(x.data[k], y.data[k], `${w} ${k}`);
+        assert.deepEqual(x.data.patterns.map((p) => [p.tf, p.name, p.confirmed]), y.data.patterns.map((p) => [p.tf, p.name, p.confirmed]), w);
+      }
+    }
+  }
+  assert.ok(compared >= 6 * CUTS.length * 7);
+  assert.ok(passes > 20, `only ${passes} passing rules: the fixture would not catch a rule that never passes`);
+});
+
+test('context rules read the same on both sides', () => {
+  const d = cases()[0].d;
+  const ctx = { sector: { etf: 'XLK', dir: 'Ascending', leaders: [['NVDA', 'Ascending'], ['AAPL', 'Sideways'], ['MSFT', 'Ascending']] }, flow: { usd: -2.5e8, basis: '1 month' }, ath: { high: 1e9, since: '1999-01-22' } };
+  const c2 = { sector: { etf: 'XLF', dir: 'Sideways', leaders: [] }, flow: { usd: 1.2e9 } };
+  const ctxJ = { console, setTimeout }; ctxJ.window = ctxJ;
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-chart-dock-tech.js'), 'utf8'), ctxJ);
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'jh-buy-check.js'), 'utf8'), ctxJ);
+  const PY2 = `
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import bc_rules as R
+x = json.load(sys.stdin)
+json.dump([R.asset_rules(x["d"], c) for c in x["ctx"]], sys.stdout, default=str)
+`;
+  const r = spawnSync('python3', ['-c', PY2, path.join(root, 'aws/lambdas/justhodl-buy-check/source')], { input: JSON.stringify({ d, ctx: [ctx, c2] }), maxBuffer: 1 << 26 });
+  assert.equal(r.status, 0, String(r.stderr));
+  const py = JSON.parse(String(r.stdout));
+  [ctx, c2].forEach((cx, k) => {
+    const js = JSON.parse(JSON.stringify(ctxJ.JHBuyCheck.assetRules(d, cx, ctxJ.JHDockTech)));
+    for (const id of ['sector', 'flows', 'ath']) {
+      const a = js.find((x) => x.id === id), b = py[k].find((x) => x.id === id);
+      assert.equal(a.ok, b.ok, `${id} ${a.why} | ${b.why}`);
+      assert.equal(a.why, b.why, id);
+    }
+  });
+  const v = ctxJ.JHBuyCheck.verdict(JSON.parse(JSON.stringify(ctxJ.JHBuyCheck.assetRules(d, ctx, ctxJ.JHDockTech))));
+  assert.equal(v.of, 7);
+  assert.ok(v.failed.includes('flows'));
+});

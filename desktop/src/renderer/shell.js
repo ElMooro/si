@@ -858,7 +858,9 @@ const QUICK = [
 // settings (iconOrder) and swapped with the site's account copy through the site pages; "Default icon order" puts it back.
 const TOOL_CATS = (typeof JHToolCats !== 'undefined' && JHToolCats.cats) || [];
 TOOL_CATS.forEach(c => QUICK.push({ q: c.id, label: c.label, svg: c.icon, rgb: c.rgb, tip: c.tip, tool: true }));
-const ICON_DEFAULT = ['go', 'home'].concat(QUICK.map(x => x.q));
+// Khalid, 2026-12-21 16:59 UTC: "Put the icon for it below go" - a tools category marked top (the buy checklist) sits right under GO.
+const TOP_IDS = TOOL_CATS.filter(c => c.top).map(c => c.id);
+const ICON_DEFAULT = ['go'].concat(TOP_IDS, ['home'], QUICK.map(x => x.q).filter(q => TOP_IDS.indexOf(q) < 0));
 const DRAG_TIP = '\nDrag to move it (on a touch screen: press and hold, then drag).';
 function qIcon(x) { return x.svg && typeof JHToolCats !== 'undefined' ? JHToolCats.svg(x.svg) : JHIcon(x.icon); }
 function savedIconOrder() { const o = S.prefs && S.prefs.iconOrder; return o && Array.isArray(o.order) ? o.order : []; }
