@@ -234,7 +234,7 @@
     var band = (doc.rule || {}).band || 0.1, grp = null;
     var h = "<div class='dd-meter'><div class='dd-mrow dd-mhead'><div></div><div class='dd-mscale'><span>Reduce \u25c0</span><span>neutral</span><span>\u25b6 Favor</span></div><div></div></div>";
     meterOrder(doc).forEach(function (t) {
-      if (t.group !== grp) { grp = t.group; h += "<div class='dd-mgrp'>" + esc(grp === "Markets" ? "Markets, S&P 500 first, then most favored to most reduced" : "Macro calls (up = rising: risk on, growth, inflation, easier liquidity, tighter credit, higher rates, stronger dollar)") + "</div>"; }
+      if (t.group !== grp) { grp = t.group; h += "<div class='dd-mgrp'>" + esc(grp === "Markets" ? "Markets, S&P 500 first, then most favored to most reduced" : "Macro calls (up = risk on, faster growth, rising inflation, easier liquidity, easing credit, rising yields, stronger dollar)") + "</div>"; }
       var v = t.score, ya = t.year_ago, c = scoreCol(t, v, band);
       var bar = num(v) ? "<i class='dd-mbar' style='left:" + Math.min(50, pos100(v)) + "%;width:" + Math.abs(pos100(v) - 50) + "%;background:" + c + "'></i>" : "<span class='dd-mna'>no tested reading</span>";
       var ghost = num(ya) ? "<i class='dd-mya' style='left:" + pos100(ya) + "%' title='a year ago " + sp(ya) + "'></i>" : "";
@@ -260,11 +260,21 @@
     for (var k = 0; k <= 4; k++) { var yv = ylo + (yhi - ylo) * k / 4, xv = xm * k / 4; s += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(yv) + "' y2='" + Y(yv) + "' stroke='#1c1c1c'/><text x='" + (L - 6) + "' y='" + (Y(yv) + 3) + "' text-anchor='end' class='dd-ax'>" + sp(yv, 1) + "%</text>" + "<text x='" + X(xv) + "' y='" + (H - B + 14) + "' text-anchor='middle' class='dd-ax'>" + xv.toFixed(0) + "%</text>"; }
     s += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(0) + "' y2='" + Y(0) + "' stroke='#555' stroke-dasharray='3 3'/>";
     [0.25, 0.5].forEach(function (k2) { var x2 = Math.min(xm, (yhi) / k2); s += "<line x1='" + X(0) + "' y1='" + Y(0) + "' x2='" + X(x2) + "' y2='" + Y(x2 * k2) + "' stroke='#F0B42955' stroke-dasharray='2 4'/><text x='" + (X(x2) - 4) + "' y='" + (Y(x2 * k2) + 12) + "' text-anchor='end' class='dd-ax' fill='#F0B429'>reward/risk " + k2 + "</text>"; });
-    s += "<text x='" + ((L + W - R) / 2) + "' y='" + (H - 6) + "' text-anchor='middle' class='dd-ax'>3-month swing (risk) \u2192</text><text x='12' y='" + ((T + H - B) / 2) + "' text-anchor='middle' class='dd-ax' transform='rotate(-90 12 " + ((T + H - B) / 2) + ")'>avg 3-month return over bills after today's call, 2011 on \u2192</text>";
+    s += "<text x='" + ((L + W - R) / 2) + "' y='" + (H - 6) + "' text-anchor='middle' class='dd-ax'>3-month swing (risk) \u2192</text><text x='12' y='" + ((T + H - B) / 2) + "' text-anchor='middle' class='dd-ax' transform='rotate(-90 12 " + ((T + H - B) / 2) + ")'>avg 3-month return after the call \u2192</text>";
+    /* labels never sit on top of each other: each takes the nearest free line beside its dot, S&P 500 placed first */
+    var placed = [], lab = {};
+    rows.forEach(function (r) {
+      var x = X(r.vol_3m) + (GSIZE[r.grade] || 5) + 4, y0 = Y(r.expected_3m) + 4, w = (String(r.short).length + 2) * 6.7, tries = [0, 12, -12, 24, -24, 36, -36, 48, -48, 60, -60];
+      for (var i = 0; i < tries.length; i++) {
+        var y = y0 + tries[i], hit = placed.some(function (b) { return x < b[0] + b[2] && x + w > b[0] && Math.abs(y - b[1]) < 12; });
+        if (!hit && y > T + 8 && y < H - B) { placed.push([x, y, w]); lab[r.id] = [x, y]; return; }
+      }
+      placed.push([x, y0, w]); lab[r.id] = [x, y0];
+    });
     rows.slice().reverse().forEach(function (r) {
-      var c = r.call === "up" ? COL.up : (r.call === "down" ? COL.dn : COL.amber), x = X(r.vol_3m), y = Y(r.expected_3m), rr = GSIZE[r.grade] || 5;
+      var c = r.call === "up" ? COL.up : (r.call === "down" ? COL.dn : COL.amber), x = X(r.vol_3m), y = Y(r.expected_3m), rr = GSIZE[r.grade] || 5, lp = lab[r.id] || [x + rr + 4, y + 4];
       s += "<g class='dd-dot' data-dd-go='" + esc(r.id) + "'><circle cx='" + x + "' cy='" + y + "' r='" + rr + "' fill='" + hexA(c, 0.55) + "' stroke='" + (r.id === "spy" ? COL.acc : c) + "' stroke-width='" + (r.id === "spy" ? 2.5 : 1.2) + "'><title>" + esc(r.short + ": " + r.label + " (grade " + r.grade + "), avg " + sp(r.expected_3m, 1) + "% after this call, swing " + f1(r.vol_3m) + "%, reward for the risk " + (num(r.reward_risk) ? r.reward_risk.toFixed(2) : "\u2014")) + "</title></circle>" +
-        "<text x='" + (x + rr + 4) + "' y='" + (y + 4) + "' class='dd-lbl'" + (r.id === "spy" ? " fill='#F0B429'" : "") + ">" + esc(r.short) + " " + esc(r.grade) + "</text></g>";
+        (Math.abs(lp[1] - (y + 4)) > 2 ? "<line x1='" + (x + rr) + "' y1='" + y + "' x2='" + (lp[0] - 2) + "' y2='" + (lp[1] - 4) + "' stroke='#444'/>" : "") + "<text x='" + lp[0] + "' y='" + lp[1] + "' class='dd-lbl'" + (r.id === "spy" ? " fill='#F0B429'" : "") + ">" + esc(r.short) + " " + esc(r.grade) + "</text></g>";
     });
     return s + "</svg><div class='pm-dim'>Higher and further left is better: more return for each unit of swing. Green favor, red reduce; the bigger the dot, the better the decision's grade. Gold ring: the S&amp;P 500.</div>";
   }

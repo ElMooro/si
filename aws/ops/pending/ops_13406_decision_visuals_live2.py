@@ -1,4 +1,4 @@
-"""ops 13405 - live proof of the final decisions page visuals (Khalid, 2026-12-21 16:37 UTC: "Final conclusion in final Decisions
+"""ops 13406 - live proof of the final decisions page visuals (Khalid, 2026-12-21 16:37 UTC: "Final conclusion in final Decisions
 is amazing. Improve it even further. Keep whats in there dont change it. Just add things to it that would improve it and add
 visuals to process all the data easily. I love visuals"). Re-runs every 13403 check (nothing that was there may change) and adds
 the new visuals: every call on one scale, reward vs risk map, grade ring, agreement, the overall call since 1996 (three views),
@@ -29,7 +29,7 @@ _src = open(_s.origin).read().split("\nwith report(")[0].split("\nif __name__")[
 exec(compile(_src, _s.origin, "exec"), p8040.__dict__)
 safe_eval = p8040.safe_eval
 
-NAME = "ops_13405_decision_visuals_live"
+NAME = "ops_13406_decision_visuals_live2"
 BASE = "https://justhodl.ai"
 
 with report(NAME) as r:
@@ -105,7 +105,7 @@ with report(NAME) as r:
                       emap: document.querySelectorAll('#dd-emap tbody tr').length, ecells: document.querySelectorAll('#dd-emap td.dd-ecell[data-dd-go]').length,
                       heat: document.querySelectorAll('#dd-heat canvas').length, heat_h: ((document.querySelector('#dd-heat canvas') || {}).clientHeight || 0),
                       recviz: document.querySelectorAll('#dd-recviz .dd-drow[data-dd-go]').length, secviz: document.querySelectorAll('#dd-secviz .dd-srow').length,
-                      secs: [].map.call(document.querySelectorAll('[data-jh-sec]'), s => s.id).join(','),
+                      secs: [].map.call(document.querySelectorAll('section[data-jh-sec]'), s => s.id).join(','),
                       bad: /NaN|undefined|\\[object/.test(document.querySelector('.container').textContent)})""") or {}
             r.log("%s visuals: %s" % (name, json.dumps(vz)[:2400]))
             check(vz.get("viz") == "1" and vz.get("viz2") == "1" and vz.get("meter", 0) >= 15 and vz.get("meter_first") == "spy" and vz.get("bars", 0) >= 14 and vz.get("ya", 0) >= 10
