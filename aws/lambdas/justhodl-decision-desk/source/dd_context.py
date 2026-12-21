@@ -23,7 +23,27 @@ KEYS = ["data/quant-tools.json", "data/regime-map.json", "data/systematic-flows.
         "data/retail-sentiment.json", "data/macro-nowcast.json", "data/cycle-clock.json", "data/risk-regime.json",
         "data/sector-rotation.json", "data/sector-tilt.json", "data/polygon-fx-regime.json", "data/vol-surface.json",
         "data/crisis-composite.json", "data/bond-desk.json", "data/global-flow-desk.json", "data/eia-energy.json",
-        "data/factor-regime.json"]
+        "data/factor-regime.json", "data/brain-check.json"]
+
+# brain check (justhodl-brain-check 2.0.0): the topic names of its by_topic block -> desk topic. Khalid's own notes are never
+# read here; only the derived fields the brain check publishes (idea in plain words, verdict, dir, target, on_now, strength,
+# events, p_shift). Added 2026-12-21 on his ask that his brain notes feed his engines, Final decisions included.
+BRAIN_TOPIC = {"US stocks": "spy", "Nasdaq 100": "qqq", "Developed ex-US stocks": "efa", "Emerging market stocks": "eem",
+               "Long Treasuries": "bonds", "Gold": "gold", "Oil": "oil", "Copper": "copper", "Bitcoin": "btc", "Growth": "growth",
+               "Credit": "credit", "Rates": "rates", "Dollar": "dollar"}
+# a rule's dir is the way its target moves; these targets move against their topic (recession odds and unemployment against
+# growth, high-yield spreads against easing credit, the euro against the dollar, S&P 500 minus EEM against emerging stocks)
+BRAIN_INVERSE = ("rec12", "rec18", "unrate", "hy", "eur", "spx_vs_eem")
+
+
+def brain_lean(target, d):
+    """+1 / -1 / 0: which way a brain rule points for its desk topic."""
+    try:
+        d = int(d)
+    except (TypeError, ValueError):
+        return 0
+    t = str(target or "")
+    return -d if any(t == x or t.startswith(x + "_") for x in BRAIN_INVERSE) else d
 
 # market symbol in other engines -> desk topic
 SYM_TOPIC = {"SPY": "spy", "^GSPC": "spy", "SPX": "spy", "ES": "spy", "QQQ": "qqq", "^NDX": "qqq", "NDX": "qqq", "NQ": "qqq",
@@ -472,6 +492,36 @@ def rows(docs):
             add("data/regime-board.json", "Regime board (sectors)", "/regime-board.html", _g(d, "edge", "sectors", "words"), {"sectors": "flat"},
                 own={"verdict": "no edge", "text": "no tested edge for sectors"})
     safe(sectors)
+
+    # --- brain check: Khalid's notes turned into rules and tested since 1996 with luck checks; one row per topic, from the rules
+    # that held (both halves) or held thin (whole sample). Leans the way the rules that are on today point, by strength.
+    def brain():
+        d = docs.get("data/brain-check.json") or {}
+        bt = d.get("by_topic")
+        if not isinstance(bt, dict):
+            return
+        for name, rules in bt.items():
+            topic = BRAIN_TOPIC.get(name)
+            rs = [r for r in rules or [] if isinstance(r, dict) and r.get("verdict") in ("held", "held_thin")]
+            if not topic or not rs:
+                continue
+            held = sum(1 for r in rs if r["verdict"] == "held")
+            on = [r for r in rs if r.get("on_now")]
+            net = sum(brain_lean(r.get("target"), r.get("dir")) * abs(_num(r.get("strength")) or 1.0) for r in on)
+            lean = "up" if net > 0 else ("down" if net < 0 else "flat")
+            on.sort(key=lambda r: -abs(_num(r.get("strength")) or 0))
+            txt = "%d rule%s from the notes held since 1996 (%d in both halves); %s" % (
+                len(rs), "" if len(rs) == 1 else "s", held, ("%d on now, " % len(on)) if on else "none on now")
+            if on:
+                r0 = on[0]
+                txt += "%s: " % ("supports" if brain_lean(r0.get("target"), r0.get("dir")) > 0 else "warns")
+                idea = str(r0.get("idea") or "")
+                room = 198 - len(txt)
+                txt += idea if len(idea) <= room else idea[:max(0, room - 1)].rsplit(" ", 1)[0] + "\u2026"
+            add("data/brain-check.json", "Brain notes", "/brain-check.html", txt, {topic: lean},
+                own={"verdict": "edge" if held else "weak edge",
+                     "text": "rules from Khalid's notes that held after luck checks (200 calendar shifts, thresholds a quarter looser and tighter)"})
+    safe(brain)
 
     # engines that abstain by their own contract: shown so nothing is hidden, never counted
     for key, name, page, topic in ABSTAIN:

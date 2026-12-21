@@ -27,7 +27,7 @@ import math
 import dd_assets as A
 from dd_math import shift, pct_chg
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 GRADE_ORDER = "ABCDEF"
 GRADE_TEXT = {"A": "Proven: carries weight and still worked after 2010",
               "B": "Holds up: carries weight and still pointed the right way after 2010",

@@ -210,6 +210,26 @@ def splice_joins_sources_at_their_meeting_month():
     assert abs(px["1999-02"] - 95.0) < 1e-9 and px["1999-04"] == 110.0, px
 
 
+@test
+def brain_rules_feed_each_topic_as_a_graded_context_engine():
+    """his brain notes, as the brain check's tested rules (derived fields only), one context row per topic that never moves a call"""
+    bt = {"US stocks": [{"key": "a", "idea": "Spreads widening come before falls", "verdict": "held", "dir": -1, "target": "spx_dd12",
+                         "on_now": True, "strength": 1.2, "events": 8, "p_shift": 0.02},
+                        {"key": "b", "idea": "Cheap stocks do well", "verdict": "chance", "dir": 1, "target": "spx_12m", "on_now": True}],
+          "Growth": [{"key": "c", "idea": "Curve inversion comes before recessions", "verdict": "held_thin", "dir": 1, "target": "rec12",
+                      "on_now": False, "strength": 0.8}],
+          "Dollar": [{"key": "d", "idea": "Euro rises when", "verdict": "held", "dir": 1, "target": "eur_3m", "on_now": True, "strength": 1}],
+          "Other": [{"key": "e", "verdict": "held", "dir": 1, "target": "x"}]}
+    rs = [r for r in C.rows({"data/brain-check.json": {"by_topic": bt}}) if r["engine"] == "Brain notes"]
+    by = {list(r["lean"])[0]: r for r in rs}
+    assert set(by) == {"spy", "growth", "dollar"}, by
+    assert by["spy"]["lean"]["spy"] == "down" and by["spy"]["own"]["verdict"] == "edge" and "1 rule" in by["spy"]["read"], by["spy"]
+    assert by["growth"]["lean"]["growth"] == "flat" and by["growth"]["own"]["verdict"] == "weak edge", by["growth"]
+    assert by["dollar"]["lean"]["dollar"] == "down", by["dollar"]  # the euro up is the dollar down
+    assert all(len(r["read"]) <= 200 for r in rs)
+    assert "data/brain-check.json" in C.KEYS
+
+
 def main():
     ok = 0
     for fn in TESTS:

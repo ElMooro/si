@@ -21,7 +21,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=600)
-    assert run.returncode == 0 and '11 tests passed of 11' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '12 tests passed of 12' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_pure_modules_and_known_hosts():
@@ -54,3 +54,11 @@ def test_schedule_matches_the_manifest():
     rows = [x for x in man['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-decision-desk')
+
+
+def test_brain_feeds_only_through_the_brain_checks_derived_fields():
+    # his brain notes stay private: the desk reads only data/brain-check.json's by_topic block, never a notes document
+    src = open(os.path.join(ENGINE, "source", "dd_context.py"), encoding="utf-8").read()
+    assert '"data/brain-check.json"' in src and "by_topic" in src
+    keys = re.findall(r'"(data/[^"]+\.json)"', src)
+    assert [k for k in keys if "brain" in k] == ["data/brain-check.json"] * len([k for k in keys if "brain" in k])
