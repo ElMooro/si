@@ -39,8 +39,27 @@ def query(desc):
     return re.sub(r"\s+", " ", CHANGE.sub(" ", desc)).strip()
 
 
+_PACE = {"t": 0.0}
+import threading as _th
+_LOCK = _th.Lock()
+
+
 def jget(url, timeout=40):
-    return json.loads(M.get(url, timeout=timeout))
+    """Paced DBnomics call: one request every 0.6 s across threads, backs off on HTTP 429 (Dec 21 rerun hit 429 on 683 rows)."""
+    for wait in (0, 10, 30, 60):
+        if wait:
+            time.sleep(wait)
+        with _LOCK:
+            gap = 0.6 - (time.time() - _PACE["t"])
+            if gap > 0:
+                time.sleep(gap)
+            _PACE["t"] = time.time()
+        try:
+            return json.loads(M.get(url, timeout=timeout))
+        except Exception as ex:  # noqa: BLE001
+            if "429" not in repr(ex):
+                raise
+    raise RuntimeError("DBnomics 429 after retries")
 
 
 def datasets(q):
@@ -145,7 +164,7 @@ def main():
             return i, best, "tried %d" % tried
 
         res = {}
-        with ThreadPoolExecutor(max_workers=10) as ex:
+        with ThreadPoolExecutor(max_workers=3) as ex:
             for i, best, note in ex.map(one, ids):
                 res[i] = {"best": best, "note": note, "desc": rows[i], "tvv": (tv.get(i) or [None])[0]}
         strong = {i: v for i, v in res.items() if v["best"] and v["best"][0] >= 5}
