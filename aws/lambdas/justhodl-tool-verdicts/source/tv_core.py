@@ -420,14 +420,15 @@ def builder(d):
 
 
 def best_trades(d):
-    """its own test against the S&P 500: proven only when its record says so; otherwise cuts risk when both halves fell less"""
+    """its own test against the S&P 500: proven only when its record says so, cuts risk when both halves fell
+    less, weak when it was better for the risk in one half only"""
     r = d.get("record") or {}
     e, l = get(r, "early") or {}, get(r, "late") or {}
     c = cmp_of(side(e.get("rule"), 100), side(e.get("spx"), 100), side(l.get("rule"), 100), side(l.get("spx"), 100))
     if not c or not isinstance(r.get("beats_spx"), dict):
         return None
     less = all(c[k] and c[k][0][1] is not None and c[k][1][1] is not None and c[k][0][1] > c[k][1][1] for k in ("early", "late"))
-    raw = "edge" if r["beats_spx"].get("proven") else "risk" if less else "weak" if r["beats_spx"].get("per_risk") else "none"
+    raw = "edge" if r["beats_spx"].get("proven") else "risk" if less else "weak" if r["beats_spx"].get("per_risk") or (get(e, "rule.sharpe") or 0) > (get(e, "spx.sharpe") or 0) else "none"
     return rec(raw, cmp_text(c), c, "numbers")
 
 
