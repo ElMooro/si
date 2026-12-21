@@ -16,6 +16,10 @@
     tvd.onload = function () { try { if (det) { det._sig = null; renderDetails(); } } catch (e) {} };
     doc.head.appendChild(tvd);
   }
+  // colour tags on calendar releases and any ticker (jh-color-tags.js, Khalid 2026-12-21): the same document as the flags
+  if (!root.JHColorTags && doc && doc.head) {
+    var ctg = doc.createElement("script"); ctg.src = "/jh-color-tags.js?v=20261221"; ctg.async = true; doc.head.appendChild(ctg);
+  }
   // extra details sections + joined ETF flow history (jh-tv-signals.js); the flow strip waits for it (max 6 s)
   var sigReady = new Promise(function (res) {
     if (root.JHTvSignals) { res(root.JHTvSignals); return; }
@@ -84,17 +88,50 @@
     var b = blank(); Object.keys(b).forEach(function (k) { if (x[k] === undefined) x[k] = b[k]; });
     return x;
   }
+  // ---- colour tag log (D.ctags): every flag change is dated so two devices merge tag by tag (newest wins), the same way
+  // jh-color-tags.js merges them; a removed flag keeps a dated empty entry so the other copy cannot bring it back.
+  var prevFlags = {};
+  function snapFlags() { prevFlags = Object.assign({}, D && D.flags || {}); }
+  function logFlags() {
+    if (!D) return;
+    if (!D.ctags || typeof D.ctags !== "object") D.ctags = {};
+    var now = Date.now(), cur = D.flags || {}, seen = {};
+    Object.keys(cur).concat(Object.keys(prevFlags)).forEach(function (s) {
+      if (seen[s]) return; seen[s] = 1;
+      var a = prevFlags[s] || "", b = cur[s] || "";
+      if (a === b) return;
+      D.ctags["t:" + s] = b ? { c: b, at: now, k: "t", s: s } : { c: "", at: now, k: "t", s: s, was: a };
+    });
+    snapFlags();
+  }
+  function mergeTagLogs(a, b) {
+    var out = {};
+    [a || {}, b || {}].forEach(function (src) { Object.keys(src).forEach(function (k) { var t = src[k]; if (t && typeof t === "object" && (!t.c || FLAG_HEX[t.c]) && (!out[k] || (+t.at || 0) > (+out[k].at || 0))) out[k] = t; }); });
+    return out;
+  }
+  // base keeps its lists and settings; tags (and the flags they set) are joined from both copies
+  function joinTags(base, other) {
+    if (!base || !other) return base;
+    base.ctags = mergeTagLogs(base.ctags, other.ctags);
+    if (!base.flags) base.flags = {};
+    Object.keys(base.ctags).forEach(function (k) {
+      var t = base.ctags[k]; if (!t || t.k !== "t" || !t.s) return;
+      if (t.c) base.flags[t.s] = t.c; else if (Object.prototype.hasOwnProperty.call(base.flags, t.s) && (!t.was || base.flags[t.s] === t.was)) delete base.flags[t.s];
+    });
+    return base;
+  }
   function load() {
     try { D = JSON.parse(root.localStorage.getItem(storeKey()) || "null"); } catch (e) { D = null; }
     if (!D || D.v !== 1 || typeof D.lists !== "object") D = blank();
     var b = blank(); Object.keys(b).forEach(function (k) { if (D[k] === undefined) D[k] = b[k]; });
     if (D.cols && D.cols.vol === undefined) D.cols.vol = true;   // 2026-12-11: volume column joins the defaults, like TradingView's
+    snapFlags();
     return D;
   }
   var saveT = 0;
   function save() {
     clearTimeout(saveT);
-    if (!applying) D.updated = Date.now();
+    if (!applying) { D.updated = Date.now(); logFlags(); }
     saveT = setTimeout(function () {
       if (acctUid && !applying) schedulePush();
       try { root.localStorage.setItem(storeKey(), JSON.stringify(D)); }
@@ -121,7 +158,7 @@
     }, 1500);
   }
   function applyDoc(x) {
-    applying = true; D = fill(x); sel = {}; anchor = null;
+    applying = true; D = fill(x); snapFlags(); sel = {}; anchor = null;
     try { root.localStorage.setItem(storeKey(), JSON.stringify(D)); } catch (e) {}
     applying = false; QT = {}; render();
     try { root.dispatchEvent(new CustomEvent("jh-tvwl-changed")); } catch (e) {}
@@ -141,11 +178,12 @@
       // notes are merged note-by-note from both copies (a note written on either side is never dropped)
       var mergedN = mergeNotes(cloud && cloud.notes, (cached || device || {}).notes), notesDiffer = cloud && JSON.stringify(mergedN) !== JSON.stringify(cloud.notes || {});
       if (cloud) cloud.notes = mergedN;
-      if (cloud && (!cached || cu >= (cached.updated || 0))) { applyDoc(cloud); toast("Watchlists loaded from your account"); if (notesDiffer) { D.updated = Date.now(); S().put("chart-watchlist", D, D.updated); } }
+      var tagsDiffer = cloud && JSON.stringify(mergeTagLogs(cloud.ctags, (cached || device || {}).ctags)) !== JSON.stringify(cloud.ctags || {});
+      if (cloud && (!cached || cu >= (cached.updated || 0))) { applyDoc(joinTags(cloud, cached || device)); toast("Watchlists loaded from your account"); if (notesDiffer || tagsDiffer) { D.updated = Date.now(); S().put("chart-watchlist", D, D.updated); } }
       else {
         // first sign-in on this account (or a newer edit made here): this browser's lists become the account's lists
         var base = cached || device; base.notes = mergeNotes(base.notes, cloud && cloud.notes);
-        applyDoc(base);
+        applyDoc(joinTags(base, cloud));
         S().put("chart-watchlist", D, D.updated || Date.now()).then(function () { toast(cloud ? "Saved your latest edits to your account" : "Your watchlists are now saved to your account"); paintAcct(); });
       }
       paintAcct();
@@ -1884,6 +1922,23 @@
       seed().then(function () { render(); return topUpTV(); });
     })();
     railHook(); trackActive(); keys();
+    // tags written by another page or frame of the site (the economic calendar): join them into the open copy
+    root.addEventListener("storage", function (e) {
+      if (!D || e.key !== storeKey() || !e.newValue) return;
+      var other = null; try { other = JSON.parse(e.newValue); } catch (x) { return; }
+      if (!other || other.v !== 1) return;
+      var base = (+other.updated || 0) > (+D.updated || 0) ? other : JSON.parse(JSON.stringify(D));
+      base = joinTags(base, base === other ? D : other);
+      if (JSON.stringify(base) !== JSON.stringify(D)) applyDoc(base);
+    });
+    // chart.html#wl=flag:red opens that colour's list (the calendar's "Open in the chart watchlist")
+    (function wlHash(n) {
+      var m = /(?:^|[#&])wl=flag:([a-z]+)/.exec(String(root.location.hash || ""));
+      if (!m || !FLAG_HEX[m[1]]) return;
+      if (!panel) { if (n < 80) setTimeout(function () { wlHash(n + 1); }, 250); return; }
+      setActive("flag:" + m[1]);
+      var w = doc.getElementById("watch"); if (w) w.classList.add("jhwl-on"); if (root.jhWatchSet) root.jhWatchSet(true);
+    })(0);
     (function hookAcct(n) {
       if (root.JHAccountSync) { root.JHAccountSync.onChange(function (u) { onAccount(u); }); var u0 = root.JHAccountSync.user(); if (u0) onAccount(u0); return; }
       if (n < 80) setTimeout(function () { hookAcct(n + 1); }, 250);
@@ -1919,7 +1974,9 @@
     alias: function (id) { return aliasOf(id); },
     setAlias: function (id, name) { setAlias(id, name); },
     stars: function () { return D.stars.slice(); },
-    render: function () { render(); }
+    render: function () { render(); },
+    // jh-color-tags.js writes its tags through here on the chart page (one copy, one save, one account push)
+    colorTag: function (mut) { if (!D) return false; mut(D); snapFlags(); D.updated = Date.now(); applying = true; save(); applying = false; render(); return true; }
   };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(window);

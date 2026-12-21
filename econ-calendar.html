@@ -57,6 +57,22 @@ tr.go{cursor:pointer}
 .fbar button.on{color:var(--bg);background:var(--cyan);border-color:var(--cyan)}
 .sbar{display:inline-block;vertical-align:middle;width:46px;height:5px;background:var(--line);border-radius:3px;margin-left:6px;position:relative;overflow:hidden}
 .sbar i{position:absolute;top:0;bottom:0}
+/* colour tags (Khalid 2026-12-21): a dot on every release, a chip per colour, and that colour's watchlist */
+.tagbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.tagbar .tl{letter-spacing:.5px;text-transform:uppercase;margin-right:2px}
+.tchip{display:inline-flex;align-items:center;gap:5px;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:12px;padding:3px 9px 3px 6px;cursor:pointer;font-family:var(--mono);font-size:10px}
+.tchip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.tchip.zero{opacity:.45}.tchip.on{border-color:var(--txt);color:var(--txt)}
+.tchip b{color:var(--txt);font-weight:700}
+td .jh-ctag{margin-right:6px}
+.cwl{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+.cwl h3{font-family:var(--mono);font-size:12px;letter-spacing:.8px;text-transform:uppercase;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cwl h3 i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.cwl .cwls{color:var(--dim);font-size:11px;margin:0 0 8px}
+.cwl .cwlb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.cwl .cwlb a,.cwl .cwlb button{font-family:var(--mono);font-size:10px;color:var(--cyan);background:transparent;text-decoration:none;border:1px solid #00d4ff44;border-radius:4px;padding:2px 8px;cursor:pointer}
+.cwl .sub{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.6px;text-transform:uppercase;margin:10px 0 4px}
+.up{color:var(--green)}.dn{color:var(--red)}
 .warn{background:#ff7a1818;border:1px solid var(--orange);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:11.5px;color:var(--orange);margin-bottom:14px}
 </style>
 </head>
@@ -75,6 +91,7 @@ tr.go{cursor:pointer}
   <div id="root"><div class="loading">LOADING CALENDAR&hellip;</div></div>
 </div>
 <script src="/jh-calchart.js?v=1"></script>
+<script src="/jh-color-tags.js?v=20261221"></script>
 <script>
 const S3="https://justhodl.ai/data/";
 /* 2026-12-12 (Khalid: "if i click on anything in there it shoild automatically pull up at the chart"): every release has a
@@ -89,12 +106,107 @@ document.addEventListener("click",ev=>{
   const a=ev.target.closest("[data-sym]");if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;
   ev.preventDefault();openChart(a.dataset.sym);
 });
-const FILT={who:"all"};
-function keep(e){return FILT.who==="all"||(FILT.who==="us"&&/^(US|United States)$/i.test(e.country))||(FILT.who==="high"&&(e.impact==="HIGH"||e.tier1));}
+const FILT={who:"all",show:"",tagged:false};
+function keep(e){return (FILT.who==="all"||(FILT.who==="us"&&/^(US|United States)$/i.test(e.country))||(FILT.who==="high"&&(e.impact==="HIGH"||e.tier1)))&&(!FILT.tagged||!!tagOf(e));}
 document.addEventListener("click",ev=>{const b=ev.target.closest(".fbar button");if(!b)return;FILT.who=b.dataset.who;draw();});
 let DOC=null,draw=()=>{};
 const esc=s=>String(s==null?"":s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
 const FAMCOL={INFLATION:"var(--orange)",LABOR:"var(--cyan)",GROWTH:"var(--green)",HOUSING:"var(--purple)",SENTIMENT:"var(--yellow)",OTHER:"var(--dim)"};
+
+/* 2026-12-21 (Khalid: "In Economic calendar i should be able to color tag anyone i want also i should be able to see all
+   the tickers and data based on color tag ... a watchlist that have everything i tagged red"): every release has a tag dot.
+   A tag marks the release (every future print of it) and puts the series it charts in that colour's watchlist, the same
+   colour lists the chart's watchlist keeps (jh-color-tags.js), saved to the account when signed in. */
+const CT=()=>window.JHColorTags||null;
+const PROXY="https://justhodl-data-proxy.raafouis.workers.dev";
+let TAGITEMS=[];
+function tagOf(e){const T=CT();return T?T.colorOfEvent(e.country,e.event):"";}
+function tagDot(e){
+  const T=CT();if(!T)return"";
+  const c=chartOf(e),i=TAGITEMS.push({k:"e",country:e.country,title:e.event,sym:c?c.s:"",what:c?c.what:""})-1,t=tagOf(e);
+  return '<span class="jh-ctag'+(t?' set':'')+'" data-tag-i="'+i+'"'+(t?' style="background:'+T.HEX[t]+'"':'')+' title="'+(t?'Tagged '+t+'. Click to change or remove':'Colour tag this release')+'" role="button" tabindex="0"></span>';
+}
+function tagStripe(e){const T=CT(),t=tagOf(e);return t&&T?' style="box-shadow:inset 3px 0 0 '+T.HEX[t]+'"':'';}
+document.addEventListener("click",ev=>{
+  const d=ev.target.closest(".jh-ctag[data-tag-i]");if(!d||!CT())return;
+  ev.preventDefault();ev.stopPropagation();
+  const it=TAGITEMS[+d.dataset.tagI];if(!it)return;
+  CT().picker(d,CT().colorOfEvent(it.country,it.title),c=>{CT().set(it,c);},"Colour tag: "+(it.country?it.country+" ":"")+it.title+(it.sym?" (its chart "+(it.what||it.sym)+" joins the colour's watchlist)":""));
+},true);
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-tagc]");if(!b)return;
+  const c=b.dataset.tagc;FILT.show=FILT.show===c?"":c;draw();
+  if(FILT.show){const w=document.getElementById("cwl");if(w)w.scrollIntoView({block:"nearest"});}
+});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-tagonly]");if(!b)return;FILT.tagged=!FILT.tagged;draw();});
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-openwl]");if(!b)return;ev.preventDefault();
+  if(embedded()&&CT()&&CT().openList(b.dataset.openwl))return;
+  location.href="/chart.html#wl=flag:"+encodeURIComponent(b.dataset.openwl);
+});
+function tagBar(){
+  const T=CT();if(!T)return"";
+  const n=T.counts(T.get());
+  return '<div class="tagbar"><span class="tl">Colour tags</span>'+T.COLORS.map(c=>{const k=n[c[0]]||{total:0};
+    return '<button class="tchip'+(k.total?'':' zero')+(FILT.show===c[0]?' on':'')+'" data-tagc="'+c[0]+'" title="'+(k.total?'Open the '+c[0]+' watchlist: '+k.tickers+' tickers, '+k.events+' releases':'Nothing tagged '+c[0]+' yet. Click a dot beside any release to tag it')+'"><i style="background:'+c[1]+'"></i>'+c[0][0].toUpperCase()+c[0].slice(1)+' <b>'+k.total+'</b></button>';}).join("")+
+    '<button class="tchip'+(FILT.tagged?' on':'')+'" data-tagonly="1" title="Show only the releases you tagged">Tagged only</button></div>';
+}
+// ---- one colour's watchlist: its tickers with live data (S&P 500 first, then the leaders), then its releases
+const QUOTES={};let QWANT="";
+function fmtN(v){if(v==null||!isFinite(v))return"&mdash;";const a=Math.abs(v),d=a>=1000?0:a>=1?2:4;return Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtP(v){if(v==null||!isFinite(v))return"&mdash;";return '<span class="'+(v<0?"dn":"up")+'">'+(v>0?"+":"")+Number(v).toFixed(2)+'%</span>';}
+function loadQuotes(ids){
+  const want=ids.filter(id=>!QUOTES[id]);if(!want.length)return;
+  for(let i=0;i<want.length;i+=20){
+    const b=want.slice(i,i+20);b.forEach(id=>QUOTES[id]={pending:1});
+    const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>{if(ctl)ctl.abort();},9000);
+    fetch(PROXY+"/quote?ids="+encodeURIComponent(b.join(",")),ctl?{signal:ctl.signal}:undefined).then(r=>r.ok?r.json():{quotes:{}}).catch(()=>({quotes:{}})).then(d=>{
+      clearTimeout(to);const qs=(d&&d.quotes)||{};
+      b.forEach(id=>{let q=qs[id];if(!q){const k=Object.keys(qs).find(x=>x.toUpperCase()===id.toUpperCase());q=k?qs[k]:null;}QUOTES[id]=q&&q.ok!==false?q:{none:1};});
+      draw();
+    });
+  }
+}
+function findEvents(key){
+  const T=CT(),out={next:null,last:null};if(!DOC||!T)return out;
+  (DOC.upcoming||[]).forEach(e=>{if(T.eventKey(e.country,e.event)===key&&(!out.next||e.date<out.next.date))out.next=e;});
+  (DOC.recent||[]).forEach(e=>{if(T.eventKey(e.country,e.event)===key&&(!out.last||e.date>out.last.date))out.last=e;});
+  return out;
+}
+function colorList(c){
+  const T=CT();if(!T||!c)return"";
+  const L=T.list(c),hex=T.HEX[c],name=c[0].toUpperCase()+c.slice(1);
+  loadQuotes(L.tickers);
+  const chg=id=>{const q=QUOTES[id];return q&&q.chg_pct!=null?+q.chg_pct:null;};
+  const rows=T.leadersFirst(L.tickers,chg);
+  let h='<div class="cwl" id="cwl"><h3><i style="background:'+hex+'"></i>'+name+' watchlist <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0">'+L.tickers.length+' tickers &middot; '+L.events.length+' releases</span></h3>'+
+    '<div class="cwls">Everything you tagged '+c+', here, in the chart&rsquo;s watchlist and in the desktop app. S&amp;P 500 first, then the strongest today.</div>'+
+    '<div class="cwlb"><a href="/chart.html#wl=flag:'+c+'" data-openwl="'+c+'">Open in the chart watchlist &#8599;</a><button data-tagc="'+c+'">Close</button></div>';
+  if(rows.length){
+    h+='<div class="sub">Tickers &mdash; live</div><table><tr><th class="l">Symbol</th><th class="l">Name</th><th>Last</th><th>Day</th><th>1M</th><th>1Y</th><th class="l">As of</th></tr>';
+    rows.forEach(id=>{const q=QUOTES[id]||{};
+      h+='<tr class="go" data-sym="'+esc(id)+'" title="Click to chart '+esc(id)+'"><td class="l"><span class="jh-ctag set" data-tag-t="'+esc(id)+'" style="background:'+hex+'" title="Change or remove the tag" role="button" tabindex="0"></span><span class="evt">'+esc(id)+'</span></td>'+
+        '<td class="l cty">'+esc((q.name||"").slice(0,48))+'</td><td>'+(q.pending?"&hellip;":fmtN(q.last))+'</td><td>'+fmtP(q.chg_pct)+'</td><td>'+fmtP(q.mom_pct)+'</td><td>'+fmtP(q.yoy_pct)+'</td><td class="l cty">'+esc(q.last_date||"")+'</td></tr>';});
+    h+='</table>';
+  }
+  if(L.events.length){
+    h+='<div class="sub">Releases</div><table><tr><th class="l">Release</th><th class="l">Next</th><th>Consensus</th><th>Prior</th><th>Last actual</th><th>Chart</th></tr>';
+    L.events.forEach(x=>{const f=findEvents(x.key),n=f.next,l=f.last,e={country:x.country,event:x.title};
+      h+='<tr'+rowAttr(e)+'><td class="l">'+tagDot(e)+'<span class="cty">'+esc(x.country)+'</span> <span class="evt">'+esc(x.title)+'</span></td>'+
+        '<td class="l cty">'+(n?dlabel(n.date)+(n.time_utc?' '+esc(n.time_utc)+' UTC':''):'not in the next weeks')+'</td>'+
+        '<td>'+(n?val(n.raw_estimate,n.consensus):"&mdash;")+'</td><td style="color:var(--dim)">'+(n?val(n.raw_previous,n.previous):l?val(l.raw_actual,l.actual):"&mdash;")+'</td>'+
+        '<td>'+(l?val(l.raw_actual,l.actual)+(l.vs_consensus?' <span class="cty">'+esc(l.vs_consensus)+'</span>':''):"&mdash;")+'</td>'+chartCell(e)+'</tr>';});
+    h+='</table>';
+  }
+  if(!rows.length&&!L.events.length)h+='<div class="cwls">Nothing tagged '+c+' yet. Click the dot beside any release below, or flag a symbol '+c+' in the chart&rsquo;s watchlist.</div>';
+  return h+'</div>';
+}
+document.addEventListener("click",ev=>{
+  const d=ev.target.closest(".jh-ctag[data-tag-t]");if(!d||!CT())return;
+  ev.preventDefault();ev.stopPropagation();const s=d.dataset.tagT;
+  CT().picker(d,CT().colorOfTicker(s),c=>{CT().set({k:"t",sym:s},c);},"Colour tag: "+s);
+},true);
+window.addEventListener("jh-color-tags-changed",()=>draw());
 
 function val(raw,n){
   if(raw!=null&&raw!=="")return esc(raw);
@@ -113,7 +225,7 @@ fetch(S3+"econ-calendar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=
 function render(d){
   {
   if(!d){document.getElementById("root").innerHTML='<div class="loading">CALENDAR UNAVAILABLE</div>';return;}
-  let h="";
+  let h="";TAGITEMS=[];
 
   if(d.feed_status&&d.feed_status!=="ok")
     h+='<div class="warn">Calendar feed degraded &mdash; '+esc(d.feed_status)+'. Showing what loaded.</div>';
@@ -159,6 +271,7 @@ function render(d){
   }
 
   // upcoming
+  h+=tagBar()+colorList(FILT.show);
   h+='<div class="fbar">'+[["all","All countries"],["us","US only"],["high","High impact"]].map(x=>'<button data-who="'+x[0]+'"'+(FILT.who===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join("")+'</div>';
   const up=(d.upcoming||[]).filter(keep);
   if(up.length){
@@ -166,9 +279,9 @@ function render(d){
     h+='<table><tr><th class="l">Date</th><th class="l">Time</th><th class="l">Release</th>'+
        '<th>Consensus</th><th>Prior</th><th>Chart</th></tr>';
     up.forEach(e=>{
-      h+='<tr'+rowAttr(e)+'><td class="l">'+dlabel(e.date)+'</td>'+
+      h+='<tr'+rowAttr(e)+tagStripe(e)+'><td class="l">'+dlabel(e.date)+'</td>'+
         '<td class="l cty">'+(e.time_utc?esc(e.time_utc):"&mdash;")+'</td>'+
-        '<td class="l"><span class="cty">'+esc(e.country)+'</span> '+
+        '<td class="l">'+tagDot(e)+'<span class="cty">'+esc(e.country)+'</span> '+
           '<span class="'+(e.tier1?"t1":"evt")+'">'+esc(e.event)+'</span>'+
           '<span class="tag imp-'+esc(e.impact)+'">'+esc(e.impact)+'</span>'+
           (e.tier1?'<span class="tag" style="background:#00d4ff22;color:var(--cyan)">TIER-1</span>':'')+'</td>'+
@@ -189,8 +302,8 @@ function render(d){
       const ac=e.vs_consensus==="ABOVE"?"var(--green)":e.vs_consensus==="BELOW"?"var(--red)":"var(--mute)";
       const sw=e.surprise!=null?Math.round(Math.min(1,Math.abs(e.surprise)/big)*50):0;
       const sb=e.surprise!=null?'<span class="sbar" title="Surprise against the largest on this list"><i style="background:'+ac+';'+(e.surprise>=0?'left:50%':'right:50%')+';width:'+sw+'%"></i></span>':'';
-      h+='<tr'+rowAttr(e)+'><td class="l">'+dlabel(e.date)+'</td>'+
-        '<td class="l"><span class="cty">'+esc(e.country)+'</span> '+
+      h+='<tr'+rowAttr(e)+tagStripe(e)+'><td class="l">'+dlabel(e.date)+'</td>'+
+        '<td class="l">'+tagDot(e)+'<span class="cty">'+esc(e.country)+'</span> '+
           '<span class="'+(e.tier1?"t1":"evt")+'">'+esc(e.event)+'</span></td>'+
         '<td style="color:'+ac+';font-weight:700">'+val(e.raw_actual,e.actual)+'</td>'+
         '<td>'+val(e.raw_estimate,e.consensus)+'</td>'+
