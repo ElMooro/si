@@ -112,7 +112,7 @@ table.ws-table tr.bc-on td{background:rgba(240,180,41,0.07)}
 <div class="container" id="bc-host" data-jh-axis="1" data-jh-own-order="1">
   <header>
     <h1>Brain check</h1>
-    <p class="subtitle">The market ideas the brain notes come back to most, each written as a plain rule on free monthly data and checked against history twice: once on 1996 to 2009 and again on 2010 to 2025, so an idea that only worked in one era shows up as such. An idea held up when the months it was switched on were followed by what it says, by a clear margin, in both eras. The wording of each idea is ours; the notes themselves stay private. The S&amp;P 500 sits on top, and the ideas that held up come first.</p>
+    <p class="subtitle">The market ideas the brain notes come back to most, each written as a plain rule on free monthly data and checked against history twice: once on 1996 to 2009 and again on 2010 to 2025, so an idea that only worked in one era shows up as such. An idea held up when the months it was switched on were followed by what it says, by a clear margin, in both eras. The wording of each idea is ours; the notes themselves stay private. The S&amp;P 500 sits on top, and the ideas that held up come first. Round 2 (December 21, 2026) read every brain note and TradingView note in context: its ideas, where each one went in the system, and the ones tested on history follow the first 36.</p>
     <nav class="crumbs">
       <a href="/brain.html">brain</a>
       <a href="/trend-turns.html">trend turns</a>
@@ -141,24 +141,48 @@ table.ws-table tr.bc-on td{background:rgba(240,180,41,0.07)}
     <p class="ws-fine">Each era column shows the difference between months when the idea was switched on and all other months, then the two averages and the number of separate events (a first switch-on after six quiet months). Green means the difference went the way the idea says. The 3, 6 and 12 month windows overlap, so the events, not the months, are the real sample size. Revised data, not the figures as first published.</p>
   </section>
 
-  <section id="s-intake" data-jh-sec="4">
+  <section id="s-round2" data-jh-sec="4">
+    <h2>Round 2: the whole brain <span class="sub">every brain note and TradingView note read in context, December 21, 2026</span></h2>
+    <div id="bc2-coverage" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-board2" data-jh-sec="5">
+    <h2>Every idea from the whole brain, tested <span class="sub">held up first, strongest first · luck check = share of 200 random shifts of the firing months that did as well · a click opens its history</span></h2>
+    <div class="ws-spans" id="bc2-filters" data-jh-chrome="1" role="group" aria-label="Which ideas"></div>
+    <div class="ws-scroll" id="bc2-board" data-jh-chrome="1"></div>
+    <div id="bc2-detail" hidden></div>
+    <p class="ws-fine">With 446 ideas tested at once, some would look right by luck. An idea counts as held up only when its firing months beat at least 9 in 10 random shifts of the same months around the calendar (a short record: 85 in 100), and it still holds with every threshold a quarter looser and a quarter tighter. The thresholds are the notes' own; none was tuned. Revised data, not the figures as first published.</p>
+  </section>
+
+  <section id="s-topics" data-jh-sec="6">
+    <h2>What each decision can take from the brain <span class="sub">ideas that held up, grouped by the Final decisions topic they speak to</span></h2>
+    <div class="ws-scroll" id="bc2-topics-host" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-wisdom" data-jh-sec="7">
+    <h2>Placed without a history test <span class="sub">buy checklist, sell rules, risk checks, weightings and discipline, in our own words</span></h2>
+    <div id="bc2-wisdom" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-intake" data-jh-sec="8">
     <h2>New notes <span class="sub">checked every day against the themes already tested</span></h2>
     <div id="bc-intake" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-method" data-jh-sec="5">
+  <section id="s-method" data-jh-sec="9">
     <h2>How each idea is tested</h2>
     <div id="bc-method" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-sources" data-jh-sec="6">
+  <section id="s-sources" data-jh-sec="10">
     <h2>Whose figures these are</h2>
     <div id="bc-sources" data-jh-chrome="1"></div>
   </section>
 </div>
 <script src="/jh-brain-check.js?v=20261212a"></script>
+<script src="/jh-brain-check2.js?v=20261221a"></script>
 <script>
-  (function () { if (window.JHBrainCheck) window.JHBrainCheck.mount(window); })();
+  (function () { if (window.JHBrainCheck) window.JHBrainCheck.mount(window); if (window.JHBrainCheck2) window.JHBrainCheck2.mount(window); })();
 </script>
 <script defer src="/jh-nav-drawer.js"></script>
 <script src="/sidebar.js" defer></script>

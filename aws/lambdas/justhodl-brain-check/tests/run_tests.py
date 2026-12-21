@@ -130,5 +130,70 @@ class Intake(unittest.TestCase):
         self.assertFalse(it["ok"])
 
 
+DATA2 = json.loads(gzip.decompress((HERE / "fixtures" / "monthly_20261221.json.gz").read_bytes()))
+DOC2, _ = E.run(None, now=datetime(2026, 12, 21, 17, 30, tzinfo=timezone.utc), dry=True, data=DATA2, notes=[],
+                log=lambda *a: None)
+import bc_expr as X  # noqa: E402
+import bc_round2 as R2  # noqa: E402
+import bc_rules2 as RL2  # noqa: E402
+
+
+class Round2(unittest.TestCase):
+    """Round 2 (2026-12-21): the whole brain and the TradingView notes, 446 tested ideas, on 139 recorded series."""
+
+    def test_every_rule_parses_on_known_series_and_targets(self):
+        for r in RL2.RULES2:
+            used = X.names_in(r["expr"])
+            self.assertTrue(used <= set(R2.VOCAB), r["key"])
+            self.assertIn(r["target"], C.TARGETS, r["key"])
+            self.assertIn(r["dir"], (-1, 1))
+        self.assertEqual(len({r["key"] for r in RL2.RULES2}), len(RL2.RULES2))
+
+    def test_round1_unchanged_on_the_wider_data(self):
+        by = {r["key"]: r["verdict"] for r in DOC2["rules"]}
+        self.assertEqual(by["oil_spike_stocks"], "held")
+        self.assertEqual(by["credit_first"], "held")
+        self.assertEqual(DOC2["series_read"], 139)
+
+    def test_every_round2_idea_runs(self):
+        self.assertEqual(len(DOC2["rules2"]), len(RL2.RULES2))
+        self.assertFalse([r["key"] for r in DOC2["rules2"] if r["verdict"] in ("no_data", "error")])
+        self.assertEqual(sum(DOC2["counts2"].values()), len(RL2.RULES2))
+
+    def test_luck_checks(self):
+        held = [r for r in DOC2["rules2"] if r["verdict"] in ("held", "held_thin")]
+        self.assertTrue(1 <= len(held) <= 60)
+        for r in held:
+            self.assertLessEqual(r["p_shift"], R2.P_THIN)
+            self.assertTrue(all(x["verdict"] in ("held", "held_thin") for x in r["robust"] or []), r["key"])
+        self.assertGreater(DOC2["counts2"].get("chance", 0), 0)
+
+    def test_perturb_scales_thresholds_not_windows(self):
+        self.assertEqual(R2.perturb("chg(dgs10, 6) < -0.8", 1.25), "chg(dgs10, 6) < -1.0")
+        self.assertEqual(R2.perturb("(pct(oil, 12) > 50) & cross_up(t10y2y, 0.4)", 0.5),
+                         "(pct(oil, 12) > 25.0) & cross_up(t10y2y, 0.2)")
+
+    def test_expr_language_refuses_anything_else(self):
+        for bad in ("__import__('os')", "spx.d", "[1, 2]", "lambda: 1", "spx if vix else oil", "1 < spx < 2"):
+            with self.assertRaises(Exception):
+                X.names_in(bad)
+
+    def test_known_events_round2(self):
+        by = {r["key"]: r for r in DOC2["rules2"]}
+        # industrial production turning negative on the year came before the 2001, 2008 and 2020 job losses
+        self.assertEqual(by["g4_018"]["verdict"], "held")
+        self.assertEqual(by["g4_018"]["target"], "unrate_12m")
+
+    def test_document_parts_and_privacy(self):
+        for k in ("rules2", "counts2", "by_topic", "wisdom", "review2", "method2"):
+            self.assertIn(k, DOC2)
+        self.assertNotIn("_charts2", DOC2)
+        self.assertTrue(set(DOC2["wisdom"]) <= {"checklist", "risk_check", "weighting", "behavior", "tested_rule"})
+        self.assertEqual(DOC2["review2"]["distinct_ideas"], 880)
+        body = json.dumps(DOC2, allow_nan=False)
+        self.assertLess(len(body), 2_500_000)
+        self.assertTrue(E.LAST_CHARTS)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

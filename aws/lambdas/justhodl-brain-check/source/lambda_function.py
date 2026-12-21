@@ -1,4 +1,9 @@
-"""justhodl-brain-check 1.0.0: the brain notes' market ideas, tested on history since 1996.
+"""justhodl-brain-check 2.0.0: the brain notes' market ideas, tested on history since 1996.
+
+2.0.0 (2026-12-21, round 2): Khalid: "My brain has thousands and thousands of wisdom ... read the context and understand
+where to apply it". Every brain note and TradingView note was read in context; 880 distinct ideas were placed in the
+engines they fit and 446 of them carry a history test (bc_round2 docstring, bc_rules2). The 36 round-1 rules below are
+unchanged. Round-2 charts go to data/brain-check/charts.json so the main document stays small.
 
 Khalid, 2026-12-12: "there is an engine called brain where i have put notes before and im about to add a lot more.
 Use it to improve my system in areas that needs it. Make sure you read it, and understand it first and check its
@@ -27,12 +32,16 @@ import urllib.parse
 import urllib.request
 
 import bc_core as C
+import bc_round2 as R2
+import bc_rules2 as RL2
 
 ENGINE = "justhodl-brain-check"
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/brain-check.json"
 STATE = "data/brain-check/_state.json"
+CHARTS = "data/brain-check/charts.json"
+LAST_CHARTS = {}  # round-2 charts of the last build (dry runs and tests read them here)
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 BRAIN_URL = PROXY + "/brain"
 BRAIN_STORE = "brain-930ffa48-60a1-4b11-8726-8848d1b827f9"
@@ -42,21 +51,7 @@ SIGNAL_TYPE = "brain_rule"
 REVIEWED = {"date": "2026-12-12", "notes": 13075, "market_notes": 8379, "newest_note": "2026-09-25",
             "newest_ms": 1790368754931}
 
-SERIES = {
-    "spx": ("YF:^GSPC", "last"), "spy": ("YF:SPY", "last"), "rsp": ("YF:RSP", "last"), "eem": ("YF:EEM", "last"),
-    "btc": ("YF:BTC-USD", "last"), "xlu": ("YF:XLU", "last"), "kre": ("YF:KRE", "last"), "hsi": ("YF:^HSI", "last"),
-    "gold": ("YF:GC=F", "last"),
-    "usrec": ("FRED:USREC", "avg"), "unrate": ("FRED:UNRATE", "avg"), "broad": ("FRED:DTWEXBGS", "avg"),
-    "broad_old": ("FRED:DTWEXB", "avg"), "hy": ("FRED:BAMLH0A0HYM2", "avg"), "baa": ("FRED:BAA10Y", "avg"),
-    "tb3": ("FRED:TB3MS", "avg"), "dff": ("FRED:DFF", "avg"), "sofr_max": ("FRED:SOFR", "max"),
-    "effr": ("FRED:EFFR", "avg"), "jpy": ("FRED:DEXJPUS", "last"), "t10y3m": ("FRED:T10Y3M", "avg"),
-    "dgs10": ("FRED:DGS10", "avg"), "walcl": ("FRED:WALCL", "avg"), "tga": ("FRED:WTREGEN", "avg"),
-    "rrp": ("FRED:RRPONTSYD", "avg"), "reserves": ("FRED:TOTRESNS", "avg"),
-    "margin": ("FRED:BOGZ1FL663067003Q", "quarter"), "oil": ("FRED:WTISPLC", "avg"),
-    "neworder": ("FRED:NEWORDER", "avg"), "btp": ("FRED:IRLTLT01ITM156N", "avg"),
-    "bund": ("FRED:IRLTLT01DEM156N", "avg"), "eur": ("FRED:DEXUSEU", "last"), "vix": ("FRED:VIXCLS", "avg"),
-    "ea3m": ("FRED:IR3TIB01EZM156N", "avg"),
-}
+SERIES = R2.series_list()  # round 1 needs 34 of these; round 2 reads all
 
 # themes a new note can touch (lower-case words); the tested rules carry the same theme names
 THEME_WORDS = {
@@ -139,7 +134,7 @@ def slim_stats(st):
 
 
 def build(data, now, missing=None, log=print):
-    targets = C.build_targets(data)
+    targets = R2.build_targets2(data)
     last_month = now.strftime("%Y-%m")
     rules = []
     for r in C.RULES:
@@ -181,7 +176,59 @@ def build(data, now, missing=None, log=print):
            "source": "FRED (Federal Reserve, BLS, Treasury, ICE BofA, Moody's, OECD, Census copies) and Yahoo month-end "
                      "closes, through the JustHodl data proxy",
            "missing": sorted(missing or []), "series_read": len(data), "series_listed": len(SERIES)}
-    log("[build] %s" % json.dumps(counts))
+    build_round2(doc, data, targets, last_month, log=log)
+    log("[build] %s round 2 %s" % (json.dumps(counts), json.dumps(doc["counts2"])))
+    return doc
+
+
+def build_round2(doc, data, targets, last_month, log=print):
+    """Round 2: every tested idea from the whole brain and the TradingView notes, plus the placed untested ideas."""
+    rows, charts = [], {}
+    for r in RL2.RULES2:
+        res = R2.evaluate2(r, data, targets, last_month)
+        row = {"key": r["key"], "theme": r["theme"], "idea": r["idea"], "stated": r.get("stated"),
+               "investor": r.get("investor") or "", "engines": r.get("engines") or [], "same_as": r.get("same_as") or "",
+               "expr": r["expr"], "target": r["target"], "target_name": C.TARGETS[r["target"]]["name"],
+               "target_unit": C.TARGETS[r["target"]]["unit"], "topic": R2.topic_of(r["target"]), "dir": r["dir"],
+               "unit": r.get("unit"), "line": r.get("line"), "window": r.get("window", 0), "verdict": res["verdict"]}
+        if res["verdict"] in ("no_data", "error"):
+            row["missing"] = res.get("missing") or res.get("error")
+        else:
+            row.update(raw_verdict=res["raw_verdict"], p_shift=res["p_shift"], robust=res["robust"], lag=res["lag"],
+                       first=res["first"], measure_month=res["measure_month"], measure_now=rnd(res["measure_now"], 3),
+                       on_now=res["on_now"], on_month=res["on_month"], onsets=res["onsets"],
+                       events=res["events_total"], full=slim_stats(res["full"]),
+                       halves=[slim_stats(h) for h in res["halves"]], strength=rnd(R2.strength2(res, r), 2))
+            if res["verdict"] in ("held", "held_thin", "chance", "partly"):
+                charts[r["key"]] = [[m, rnd(v, 3), f] for m, v, f in res["chart"]]
+        rows.append(row)
+    rows.sort(key=lambda x: (R2.VERDICT_ORDER2.get(x["verdict"], 9), -(x.get("strength") or 0)))
+    counts2 = {}
+    for x in rows:
+        counts2[x["verdict"]] = counts2.get(x["verdict"], 0) + 1
+    good = ("held", "held_thin")
+    firing2 = [{"key": x["key"], "idea": x["idea"], "verdict": x["verdict"], "target_name": x["target_name"],
+                "dir": x["dir"], "topic": x["topic"], "since": (x.get("onsets") or [None])[-1], "round": 2}
+               for x in rows if x.get("on_now") and x["verdict"] in good]
+    doc["firing_now"] = doc["firing_now"] + firing2
+    # what each Final decisions topic can take from the brain: held rules, their record, and whether they are on now
+    by_topic = {}
+    for x in [dict(r, round=1, topic=R2.topic_of(r["target"])) for r in doc["rules"]] + [dict(r, round=2) for r in rows]:
+        if x["verdict"] not in good:
+            continue
+        by_topic.setdefault(x["topic"], []).append(
+            {"key": x["key"], "round": x["round"], "idea": x["idea"], "verdict": x["verdict"], "dir": x["dir"],
+             "target": x["target"], "on_now": bool(x.get("on_now")), "strength": x.get("strength"),
+             "events": x.get("events"), "p_shift": x.get("p_shift")})
+    wisdom = {}
+    for w in RL2.WISDOM:
+        wisdom.setdefault(w["placement"], []).append(
+            {"key": w["key"], "theme": w["theme"], "idea": w["idea"], "engines": w.get("engines") or [],
+             "investor": w.get("investor") or "", "stated": w.get("stated"), "needs": w.get("needs") or "",
+             "reason": w.get("reason") or ""})
+    doc.update(rules2=rows, counts2=counts2, by_topic=by_topic, wisdom=wisdom, review2=RL2.REVIEW2,
+               method2=R2.__doc__.strip(), verdict_order2=list(R2.VERDICT_ORDER2))
+    doc["_charts2"] = charts
     return doc
 
 
@@ -234,10 +281,10 @@ def intake(state, log=print, notes=None):
 
 def log_signals(doc, state, table=None, log=print):
     """One graded signal when a rule that held in both halves switches on (a new onset this month)."""
-    tick = {"spx": "SPY", "eem": "EEM", "btc": "BTC-USD"}
+    tick = {"spx": "SPY", "eem": "EEM", "btc": "BTC-USD", "ndx": "QQQ", "efa": "EFA", "gold": "GLD", "tlt": "TLT"}
     done = set(state.get("signaled") or [])
     logged = 0
-    for x in doc["rules"]:
+    for x in doc["rules"] + doc.get("rules2", []):
         if x["verdict"] != "held" or not x.get("on_now") or not x.get("onsets"):
             continue
         onset = x["onsets"][-1]
@@ -288,13 +335,19 @@ def run(s3, now=None, dry=False, log=print, data=None, signals=True, notes=None)
             state = json.loads(s3.get_object(Bucket=BUCKET, Key=STATE)["Body"].read())
         except Exception:  # noqa: BLE001
             pass
+    charts2 = doc.pop("_charts2", {})
     doc["intake"] = intake(state, log=log, notes=notes)
     doc["took_seconds"] = round(time.time() - t0, 1)
+    LAST_CHARTS.clear()
+    LAST_CHARTS.update(charts2)
     if dry:
         return doc, 0
     body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     s3.put_object(Bucket=BUCKET, Key=DOCUMENT, Body=body, ContentType="application/json",
                   CacheControl="public, max-age=300")
+    s3.put_object(Bucket=BUCKET, Key=CHARTS, Body=json.dumps({"generated": doc["generated"], "charts": charts2},
+                                                            separators=(",", ":"), allow_nan=False).encode("utf-8"),
+                  ContentType="application/json", CacheControl="public, max-age=300")
     logged = log_signals(doc, state, log=log) if signals else 0
     if doc["intake"].get("ok"):
         state["intake_new"] = doc["intake"]["new_since_review"]
