@@ -144,9 +144,10 @@ test('the RS line windows read 100 a year before the last bar, not 100 on the fi
 
 test('the indicator windows follow the price chart by date when it shows other points than the bars, the shading covers every bar and the roll arrows lose their words', () => {
   assert.ok(/subscribeVisibleLogicalRangeChange\(function \(\) \{ alignPanes\(\); \}\)/.test(SRC));
-  assert.ok(/lowerIdx\(BT, MT\[i0\]\)/.test(SRC), 'maps the price chart bar to the windows by time');
+  assert.ok(/var pf = pidx\(tf\), pt = pidx\(tt\)/.test(SRC), 'maps the price chart dates to the windows by time');
+  assert.ok(/minBarSpacing: Math\.max\(0\.001, need \* 0\.9\)/.test(SRC), 'windows may draw bars as thin as the price chart does in long views');
   assert.ok(/dense\.push\(onAt \?/.test(SRC), 'shading has a point on every bar of the window');
   assert.ok(/o\.text = "";/.test(SRC), 'RS roll arrows without the words');
   const ui = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
-  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261221g'));
+  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261221h'));
 });

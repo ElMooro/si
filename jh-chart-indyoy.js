@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.3.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.3.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -396,32 +396,38 @@
   /* 2026-12-21 (same photo): the indicator windows follow the price chart by bar number. When the price chart shows other points than the
      bars the windows are drawn from (a W / B / M / Q / S / A frequency on the ticker line, a line view that drops days), bar number 600 on
      the price chart is a week in 2026 but a day in 2011 in the windows, so the windows showed other years than the chart. After every move
-     of the price chart each window is set to the same dates instead. */
+     of the price chart each window is set to the same dates instead. Second cause (ops 8891): in long views the price chart lets bars be
+     thinner than lightweight-charts' 0.5 px floor; the windows kept the floor, so on All they could show only the last few years. */
   var aligning = false;
   function lowerIdx(T, t) { var lo = 0, hi = T.length - 1, k = 0; while (lo <= hi) { var m = (lo + hi) >> 1; if (T[m] <= t) { k = m; lo = m + 1; } else hi = m - 1; } return k; }
   function alignPanes() {
     if (aligning) return;
-    var ch = W.jhDeskChart, core = W.jhDrawCore, B = W.lastBars || [], M = null;
-    try { var ms = core && core.series && core.series(); M = ms && ms.data ? ms.data() : null; } catch (e) { M = null; }
-    if (!ch || !M || M.length < 2 || B.length < 2) return;
-    var MT = M.map(function (x) { return tsec(x.time); }), BT = B.map(function (x) { return tsec(x.time); });
-    var same = MT.length === BT.length && MT[0] === BT[0] && MT[MT.length - 1] === BT[BT.length - 1];
+    var ch = W.jhDeskChart, B = W.lastBars || [];
+    if (!ch || B.length < 2) return;
     var hosts = []; oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} if (el && el.isConnected) hosts.push(a); else oscApis.delete(a); });
-    if (!hosts.length || same) { alignState = same ? { same: true } : alignState; return; }
-    var r = null; try { r = ch.timeScale().getVisibleLogicalRange(); } catch (e) {}
-    if (!r) return;
-    var n = MT.length, rho = (BT.length - 1) / Math.max(1, n - 1);
-    function map(l) {
-      if (l <= 0) return l * rho;
-      if (l >= n - 1) return (BT.length - 1) + (l - (n - 1)) * rho;
-      var i0 = Math.floor(l), fr = l - i0, a = lowerIdx(BT, MT[i0]), b = lowerIdx(BT, MT[Math.min(n - 1, i0 + 1)]);
-      return a + (b - a) * fr;
-    }
-    var to = { from: map(r.from), to: map(r.to) };
+    if (!hosts.length) return;
+    var ts = ch.timeScale(), lr = null, vr = null;
+    try { lr = ts.getVisibleLogicalRange(); vr = ts.getVisibleRange(); } catch (e) {}
+    if (!lr || !vr) return;
+    var BT = B.map(function (x) { return tsec(x.time); }), tf = tsec(vr.from), tt = tsec(vr.to);
+    function lg(t) { try { var c = ts.timeToCoordinate(t); return c == null ? null : ts.coordinateToLogical(c); } catch (e) { return null; } }
+    function pidx(t) { var k = lowerIdx(BT, t); if (k < BT.length - 1 && BT[k] < t) k += (t - BT[k]) / Math.max(1, BT[k + 1] - BT[k]); return k; }
+    var Lf = lg(vr.from), Lt = lg(vr.to);
+    if (Lf == null || Lt == null) return;
+    var pf = pidx(tf), pt = pidx(tt), k = Lt > Lf ? (pt - pf) / (Lt - Lf) : 1;
+    var to = { from: pf - (Lf - lr.from) * k, to: pt + (lr.to - Lt) * k };
+    if (!(to.to > to.from)) return;
     aligning = true;
-    for (var i = 0; i < hosts.length; i++) try { hosts[i].timeScale().setVisibleLogicalRange(to); } catch (e) {}
+    for (var i = 0; i < hosts.length; i++) try {
+      var pts = hosts[i].timeScale(), w = 0; try { w = pts.width(); } catch (e) {}
+      /* the price chart lets a bar be thinner than lightweight-charts' 0.5 px floor in long views (fitBarFloor); a window that keeps the
+         floor can't show as many bars, so it showed only the last few years */
+      var need = (w || 600) / (to.to - to.from), cur = pts.options().minBarSpacing;
+      if (need < cur) pts.applyOptions({ minBarSpacing: Math.max(0.001, need * 0.9) });
+      pts.setVisibleLogicalRange(to);
+    } catch (e) {}
     aligning = false;
-    alignState = { main: { from: iso(MT[Math.max(0, Math.min(n - 1, Math.round(r.from)))]), to: iso(MT[Math.max(0, Math.min(n - 1, Math.round(r.to)))]) }, panes: { from: iso(BT[Math.max(0, Math.min(BT.length - 1, Math.round(to.from)))]), to: iso(BT[Math.max(0, Math.min(BT.length - 1, Math.round(to.to)))]) } };
+    alignState = { main: { from: iso(tf), to: iso(tt) }, panes: { from: iso(BT[Math.max(0, Math.min(BT.length - 1, Math.round(to.from)))]), to: iso(BT[Math.max(0, Math.min(BT.length - 1, Math.round(to.to)))]) }, k: k };
   }
   function iso(t) { return new Date(t * 1000).toISOString().slice(0, 10); }
   var alignState = null, alignBound = null, alignTimer = null, alignTimer2 = null, oscApis = typeof Set === "function" ? new Set() : { forEach: function () {}, add: function () {}, delete: function () {} };
