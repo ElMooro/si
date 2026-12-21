@@ -66,7 +66,7 @@ LABELS = {"spx": "S&P 500 in an uptrend (3-month trend, monthly when sideways)",
           "infl": "Inflation contained (CPI 3% or less)", "ciss": "Systemic stress (CISS) calm: US, Japan, Europe",
           "world": "Emerging, frontier and four developed markets expanding", "mfg": "Manufacturing and industrial production expanding",
           "jobs": "Unemployment not rising: US, California, Las Vegas, Black men",
-          "crisis": "No sign of a black swan or financial crisis", "junk": "Junk (high yield) bonds rising or sideways, never dumping",
+          "crisis": "No sign of a black swan or financial crisis", "junk": "Junk bonds rising or sideways, never dumping (ICE BofA high yield)",
           "angel": "Fallen angel bonds rising or sideways, never dumping", "lei": "US leading index rising (OECD leading indicator)",
           "cycle": "Business cycle and growth: economy growing, no recession signal", "fails": "Treasury fails to deliver and receive not rising"}
 MIN_READ = 11
