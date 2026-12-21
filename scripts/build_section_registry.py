@@ -137,7 +137,32 @@ def crawl(base, pages, workers=4, settle_ms=4500, per_page_timeout=45000, log=pr
     return results
 
 
-def merge(registry, crawled, now=None):
+_SRC_CACHE = {}
+
+
+def in_source(page, key):
+    """True when the page's own HTML in the repo still carries this section (id="key" or data-jh-key="key"). A section that is
+    hidden until the reader switches a view (fails-to-deliver's dealers view) never renders in the crawl, but it is still on the
+    page: it keeps its number however long the crawl misses it (2026-12-21: the crawl dropped ten such sections after 14 days)."""
+    if not key or not re.match(r"^[A-Za-z0-9_-]+$", key):
+        return False
+    if page not in _SRC_CACHE:
+        txt = ""
+        for rel in (page + ".html", os.path.join(page, "index.html")):
+            fp = os.path.join(ROOT, rel)
+            if os.path.isfile(fp):
+                try:
+                    txt = open(fp, encoding="utf-8", errors="replace").read()
+                except OSError:
+                    txt = ""
+                break
+        _SRC_CACHE[page] = txt
+    t = _SRC_CACHE[page]
+    return bool(t) and ('id="%s"' % key in t or 'data-jh-key="%s"' % key in t)
+
+
+def merge(registry, crawled, now=None, keep=None):
+    keep = keep or in_source
     now = now or utcnow()
     pages = registry.setdefault("pages", {})
     stats = {"pages": 0, "new_sections": 0, "kept": 0, "dropped": 0, "failed": 0}
@@ -200,7 +225,7 @@ def merge(registry, crawled, now=None):
             if ex["key"] not in seen_top:
                 ms = ex.get("missing_since") or now.date().isoformat()
                 ex["missing_since"] = ms
-                if datetime.fromisoformat(ms).replace(tzinfo=timezone.utc) < now - timedelta(days=RETAIN_DAYS):
+                if datetime.fromisoformat(ms).replace(tzinfo=timezone.utc) < now - timedelta(days=RETAIN_DAYS) and not keep(key, ex["key"]):
                     entry["sections"].remove(ex); stats["dropped"] += 1
         entry["sections"].sort(key=lambda x: int(str(x["n"]).split(".")[0]))
         for ex in entry["sections"]:

@@ -85703,6 +85703,96 @@
      "first_seen": "2026-12-04"
     },
     {
+     "n": "6",
+     "key": "s-symbol",
+     "title": "One symbol",
+     "id": "s-symbol",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "7",
+     "key": "s-all",
+     "title": "Every symbol on the list",
+     "id": "s-all",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "8",
+     "key": "s-dl-now",
+     "title": "This week",
+     "id": "s-dl-now",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "9",
+     "key": "s-dl-long",
+     "title": "Since 1990",
+     "id": "s-dl-long",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "10",
+     "key": "s-dl-map",
+     "title": "Alarm map",
+     "id": "s-dl-map",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "11",
+     "key": "s-dl-crises",
+     "title": "What happened in each crisis",
+     "id": "s-dl-crises",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "12",
+     "key": "s-dl-alarms",
+     "title": "Every alarm since 1990",
+     "id": "s-dl-alarms",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "13",
+     "key": "s-dl-daily",
+     "title": "Day by day",
+     "id": "s-dl-daily",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "14",
+     "key": "s-dl-weeks",
+     "title": "Every week",
+     "id": "s-dl-weeks",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
+     "n": "15",
+     "key": "s-dl-method",
+     "title": "What these figures are, and what they are not",
+     "id": "s-dl-method",
+     "sub": [],
+     "first_seen": "2026-12-06",
+     "missing_since": "2026-12-07"
+    },
+    {
      "n": "16",
      "key": "s-fh-now",
      "title": "Stress gauge",
@@ -87007,6 +87097,6 @@
  },
  "generated_at": "2026-12-21T16:14:37+00:00",
  "n_pages": 578,
- "n_sections": 7192,
+ "n_sections": 7202,
  "n_panels": 3135
 }
