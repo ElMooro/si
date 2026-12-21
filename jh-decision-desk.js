@@ -108,7 +108,7 @@
   }
   function enginesHtml(t) {
     if (!t) return "";
-    var h = "<p class='pm-note'><b>" + esc(t.name) + "</b>: " + esc(t.label) + " " + gradeTag(t.grade) + " \u00b7 forecasts " + esc(t.outcome || "") + ". Engines are ranked by importance: grade first, then weight, then how strongly they held up after 2010.</p>" + gradeChips(t);
+    var h = "<p class='pm-note'><b>" + esc(t.name) + "</b>: " + esc(t.label) + " " + gradeTag(t.grade) + " \u00b7 forecasts " + esc(t.outcome || "") + ". Engines are ranked by importance: those that carry weight in the decision first, then by grade, weight and how strongly they held up after 2010.</p>" + gradeChips(t);
     h += "<div class='pm-scroll'><table class='pm-tbl dd-eng'><thead><tr><th class='num'>#</th><th>Grade</th><th>Engine reading</th><th>From</th><th class='num'>Weight</th><th>Leans</th><th class='num'>Now (z)</th><th class='num'>1996-2010 t</th><th class='num'>Since 2011 t</th><th class='num'>Since 2011 hit</th><th>Today</th></tr></thead><tbody>";
     (t.engines || []).forEach(function (r) {
       var te = r.test || {}, tr = r.train || {};

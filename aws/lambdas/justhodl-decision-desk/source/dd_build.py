@@ -18,7 +18,8 @@ Every engine that speaks to a topic is listed under it, ranked by importance and
   D  no edge     tested here, no weight (or its own engine's test found no edge)
   E  today only  no history to test, or the engine abstains from calls by design: shown, never counted
   F  stale       its document has not been written within its usual time
-Importance is the order of grade, then weight, then the strength of its record after 2010. Each topic's call is the weighted
+Importance: readings that carry weight in the call come first, then the rest; within each, grade, then weight, then the strength of
+its record after 2010. Each topic's call is the weighted
 average of its graded readings; the call itself is graded the same way from its own record after 2010.
 """
 import math
@@ -26,7 +27,7 @@ import math
 import dd_assets as A
 from dd_math import shift, pct_chg
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 GRADE_ORDER = "ABCDEF"
 GRADE_TEXT = {"A": "Proven: carries weight and still worked after 2010",
               "B": "Holds up: carries weight and still pointed the right way after 2010",
@@ -67,7 +68,8 @@ def grade_context(row, stale):
 
 
 def _rank(rows):
-    rows.sort(key=lambda r: (GRADE_ORDER.index(r["grade"]), -(r.get("w") or 0), -abs(((r.get("test") or {}).get("t")) or 0), r["name"]))
+    rows.sort(key=lambda r: (0 if (r.get("w") or 0) > 0 else 1, GRADE_ORDER.index(r["grade"]), -(r.get("w") or 0),
+                             -abs(((r.get("test") or {}).get("t")) or 0), r["name"]))
     for i, r in enumerate(rows):
         r["rank"] = i + 1
     return rows

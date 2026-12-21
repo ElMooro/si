@@ -86,7 +86,7 @@ def every_topic_is_built_with_engines_ranked_and_graded():
     for t in doc["topics"]:
         ranks = [r["rank"] for r in t["engines"]]
         assert ranks == list(range(1, len(ranks) + 1)), (t["id"], ranks)
-        order = [B.GRADE_ORDER.index(r["grade"]) for r in t["engines"]]
+        order = [(0 if r["w"] > 0 else 1, B.GRADE_ORDER.index(r["grade"])) for r in t["engines"]]
         assert order == sorted(order), (t["id"], order)
         assert t["grade"] in B.GRADE_ORDER
 
