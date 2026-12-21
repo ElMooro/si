@@ -245,7 +245,7 @@ def theme_history(client, idx):
     return {t: {"name": names.get(v["theme_id"]), "heat": heat.get(v["theme_id"]) or {}} for t, v in idx.items() if v.get("theme_id") in heat}
 
 
-def build(client, M, live_rules, gate, now, deadline=None):
+def build(client, M, live_rules, gate, now, deadline=None, lean=None, lean_rules=None):
     """the screener document and notes."""
     t0 = time.time()
     spx_b = M.spx.b if M and getattr(M, "spx", None) else []
@@ -361,13 +361,24 @@ def build(client, M, live_rules, gate, now, deadline=None):
     def key(r):
         return (0 if r["sym"] in ("^GSPC", "SPY") else 1, 0 if r["fits"] else 1, -r["pass"], 0 if r["leader"] else 1, -(r["mcap"] or 0))
     rows.sort(key=key)
+    # the softer read: the asset leans good when at least half of the asset rules that beat the test stocks in 1996-2010 pass;
+    # a lean buy also needs the market's lean score on
+    lr = [k for k in (lean_rules or []) if k in R.REQUIRED + R.PREFERRED]
+    mkt_on = bool((lean or {}).get("on"))
+    for r in rows:
+        rd = [r["ok"].get(k) for k in lr if r["ok"].get(k) is not None]
+        good = bool(rd) and sum(1 for v in rd if v) * 2 >= len(rd)
+        r["lean"] = "lean buy" if good and mkt_on else ("good, market leans wait" if good else "lean wait")
     fits = [r for r in rows if r["fits"]]
     one_away = [r for r in rows if not r["fits"] and r["fail"] == 1]
     head = {"as_of": now.date().isoformat(), "screened": len(rows), "stocks": sum(1 for r in rows if r["kind"] == "stock"), "etfs": sum(1 for r in rows if r["kind"] == "etf"),
             "assets": sum(1 for r in rows if r["kind"] == "asset"), "fits": len(fits), "one_away": len(one_away), "gate_open": gate["open"],
             "gate_failed": gate["failed"], "buy_now": len(fits) if gate["open"] else 0, "top": [r["sym"] for r in fits[:12]],
             "near": [r["sym"] for r in one_away[:12]], "status": status, "seconds": round(time.time() - t0, 1),
-            "pass_counts": {c: sum(1 for r in rows if r["ok"].get(c) is True) for c in cols}}
+            "pass_counts": {c: sum(1 for r in rows if r["ok"].get(c) is True) for c in cols},
+            "lean": {"market": lean, "asset_rules": lr, "lean_buy": sum(1 for r in rows if r["lean"] == "lean buy"),
+                     "asset_good": sum(1 for r in rows if r["lean"] != "lean wait"),
+                     "top": [r["sym"] for r in rows if r["lean"] != "lean wait"][:12]}}
     return {"schema": "buy-screener.v1", "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "head": head, "rules": cols,
             "labels": {c: R.LABELS[c] for c in cols}, "sectors": sec_info, "rows": rows, "notes": notes}, notes
 

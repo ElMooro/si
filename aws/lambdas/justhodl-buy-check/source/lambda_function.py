@@ -491,6 +491,12 @@ def lambda_handler(event=None, context=None):
     tb = MAC.Series(inp["fred"].get("TB3MS"), 45)
     bills = [tb.at(d.toordinal()) for d in days]
     states, gate_w, rec = BT.macro_history(M, days, spx_closes, bills)
+    # the softer read he asked for (2026-12-21 20:00 UTC "Add the score"): rules weighted by their 1996-2010 edge, judged 2011 on
+    lrec, lscore = BT.lean_history(states, [d.toordinal() for d in days], spx_closes, bills)
+    ls_now = BT.lean_score(lrec["weights"], {k: live[k]["ok"] for k in MAC.ORDER})
+    lean = {"score": None if ls_now is None else round(ls_now, 1), "threshold": lrec["threshold"],
+            "on": ls_now is not None and ls_now >= lrec["threshold"],
+            "parts": [{"id": k, "label": MAC.LABELS[k], "weight": lrec["weights"].get(k, 0), "ok": live[k]["ok"]} for k in MAC.ORDER if lrec["weights"].get(k)]}
     series = history_series(M, days)
     macro_rows = []
     for rid in MAC.ORDER:
@@ -505,6 +511,12 @@ def lambda_handler(event=None, context=None):
             uni = SC.test_universe(client)
             th_hist = SC.theme_history(client, SC.theme_index(client))
             gate_days = {d.toordinal(): bool(gate_w[i]) for i, d in enumerate(days)}
+            lean_days = {d.toordinal(): bool(lscore[i] is not None and lscore[i] >= lrec["threshold"]) for i, d in enumerate(days)}
+
+            def lean_on(o):
+                import bisect
+                i = bisect.bisect_right(fri, o) - 1
+                return lean_days[fri[i]] if i >= 0 else False
             fri = sorted(gate_days)
 
             def gate_on(o):
@@ -513,22 +525,22 @@ def lambda_handler(event=None, context=None):
                 return gate_days[fri[i]] if i >= 0 else False
             # quarter ends: each reading's 3 months ahead never overlaps the next one's
             mes = [date(y, m, 1).toordinal() - 1 for y in range(1996, now.year + 1) for m in (1, 4, 7, 10) if date(y, m, 1) <= now.date()]
-            arec = {"generated_at": gen, "record": BT.asset_history(uni, mes, gate_on, deadline=t0 + 480, spx=M.spx.b, themes=th_hist), "symbols": sorted(uni)}
+            arec = {"generated_at": gen, "record": BT.asset_history(uni, mes, gate_on, deadline=t0 + 480, spx=M.spx.b, themes=th_hist, lean_on=lean_on), "symbols": sorted(uni)}
             put_json(client, ASSET_REC, arec)
         except Exception as e:  # noqa: BLE001
             notes.append("asset record not rebuilt (%s: %s)" % (type(e).__name__, str(e)[:120]))
-    screen, snotes = SC.build(client, M, live, g, now, deadline=t0 + (context.get_remaining_time_in_millis() / 1000.0 - 60 if context else 800))
+    screen, snotes = SC.build(client, M, live, g, now, lean=lean, lean_rules=((arec or {}).get("record") or {}).get("lean_rules") or [], deadline=t0 + (context.get_remaining_time_in_millis() / 1000.0 - 60 if context else 800))
     notes += snotes
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": gen, "as_of": now.date().isoformat(),
-           "macro": {"rules": macro_rows, "gate": g, "min_read": MAC.MIN_READ, "live": inp["live"]},
+           "macro": {"rules": macro_rows, "gate": g, "min_read": MAC.MIN_READ, "live": inp["live"], "lean": lean},
            "asset_rules": [{"id": k, "n": R.NUM[k], "label": R.LABELS[k], "required": k in R.REQUIRED} for k in R.REQUIRED + R.PREFERRED],
-           "record": {"macro": rec, "asset": (arec or {}).get("record"), "asset_built": (arec or {}).get("generated_at"),
+           "record": {"macro": rec, "lean": lrec, "asset": (arec or {}).get("record"), "asset_built": (arec or {}).get("generated_at"),
                       "split": "1996-2010 sets, 2011 on judges"},
            "screener": screen.get("head"), "inputs_missing": notes, "fetch_seconds": fetch_s, "source": SOURCE}
-    hist = {"engine": ENGINE, "version": VERSION, "generated_at": gen, "dates": [d.isoformat() for d in days], "rules": states, "gate": gate_w, "series": series}
+    hist = {"engine": ENGINE, "version": VERSION, "generated_at": gen, "dates": [d.isoformat() for d in days], "rules": states, "gate": gate_w, "lean": lscore, "series": series}
     doc["elapsed_seconds"] = round(time.time() - t0, 1)
     summary = {"gate": g, "rules": {r_["id"]: [r_["ok"], r_["why"][:160]] for r_ in macro_rows}, "notes": notes[:20], "screener": screen.get("head"),
-               "record_gate": (rec.get("gate") or {}).get("verdict"), "elapsed": doc["elapsed_seconds"]}
+               "record_gate": (rec.get("gate") or {}).get("verdict"), "lean": lean, "record_lean": {k: lrec.get(k) for k in ("verdict", "threshold", "weights", "pass_share")}, "elapsed": doc["elapsed_seconds"]}
     if event.get("dry"):
         summary["dry"] = True
         return summary

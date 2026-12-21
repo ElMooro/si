@@ -200,6 +200,30 @@ def asset_history_runs_on_real_bars():
     assert set(rec) >= {"own", "base", "ath", "tech", "sr3m", "bars_all", "bars_all_gate"}
 
 
+@test
+def lean_score_is_set_on_early_years_only():
+    import random
+    rnd = random.Random(7)
+    ords = [date(1996, 1, 5).toordinal() + 7 * i for i in range(1600)]
+    blk = [rnd.choice([0, 1]) for _ in range(len(ords) // 13 + 2)]
+    a = [blk[i // 13] for i in range(len(ords))]     # rule a: S&P rises while (and after) it passes
+    b = [rnd.choice([0, 1]) for _ in ords]          # rule b: no help
+    px, c = [], 100.0
+    for i in range(len(ords)):
+        px.append(c)
+        c *= 1.004 if a[i] else 0.999
+    st = {"a": a, "b": b, "c": [None] * len(ords)}
+    rec, score = BT.lean_history(st, ords, px, [3.0] * len(ords))
+    assert rec["weights"].get("a", 0) > 0.6 and "c" not in rec["weights"], rec["weights"]
+    assert rec["threshold"] in BT.LEAN_TH and len(score) == len(ords)
+    late = [i for i, d in enumerate(ords) if d > BT.SPLIT]
+    st2 = {"a": a, "b": [1 - b[i] if i in set(late) else b[i] for i in range(len(ords))], "c": st["c"]}
+    rec2, _ = BT.lean_history(st2, ords, px, [3.0] * len(ords))
+    assert rec2["weights"] == rec["weights"] and rec2["threshold"] == rec["threshold"]   # 2011 on never moves the weights
+    assert BT.lean_score({"a": 0.7, "b": 0.3}, {"a": True, "b": None}) == 100.0
+    assert BT.lean_score({"a": 0.3, "b": 0.7}, {"a": True, "b": None}) is None          # under half the weight readable
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

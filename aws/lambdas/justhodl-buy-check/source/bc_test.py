@@ -109,6 +109,72 @@ def switch(days, closes, opened, bills):
     return res
 
 
+LEAN_TH = (40, 50, 60, 70)
+
+
+def lean_weights(states, ords, spx_closes):
+    """the softer market score (Khalid, 2026-12-21 "Add the score"): each market rule weighted by how much better the S&P 500's
+    next 13 weeks were after it passed than after it failed, in 1996-2010 only (0 when not better or fewer than 26 weeks
+    either way), so 2011 on judges a score nobody tuned on it."""
+    w = {}
+    for rid, arr in states.items():
+        p, f = [], []
+        for i, d in enumerate(ords):
+            if d > SPLIT or arr[i] is None:
+                continue
+            r = fwd(spx_closes, i, 13)
+            if r is None:
+                continue
+            (p if arr[i] == 1 else f).append(r)
+        if len(p) >= 26 and len(f) >= 26:
+            edge = sum(p) / len(p) - sum(f) / len(f)
+            w[rid] = edge if edge > 0 else 0.0
+        else:
+            w[rid] = 0.0
+    tot = sum(w.values())
+    return {k: (v / tot if tot else 0.0) for k, v in w.items()}
+
+
+def lean_score(weights, oks):
+    """0-100: the weighted share of the scored rules that pass, over the rules readable that day; None when under half of
+    the weight can be read. oks: {rule: True/False/None or 1/0/None}."""
+    num = den = 0.0
+    for k, wt in weights.items():
+        v = oks.get(k)
+        if wt <= 0 or v is None:
+            continue
+        den += wt
+        num += wt * (1.0 if v else 0.0)
+    if den < 0.5 * sum(x for x in weights.values() if x > 0):
+        return None
+    return 100.0 * num / den
+
+
+def lean_history(states, ords, spx_closes, bills):
+    """weights and the lean line set on 1996-2010, the weekly score since 1996, and its record judged like every rule."""
+    W = lean_weights(states, ords, spx_closes)
+    rids = list(states)
+    score = [lean_score(W, {k: states[k][i] for k in rids}) for i in range(len(ords))]
+    best, th = None, LEAN_TH[1]
+    for t in LEAN_TH:
+        a = [fwd(spx_closes, i, 13) for i, d in enumerate(ords) if d <= SPLIT and score[i] is not None and score[i] >= t]
+        b = [fwd(spx_closes, i, 13) for i, d in enumerate(ords) if d <= SPLIT and score[i] is not None and score[i] < t]
+        a, b = [x for x in a if x is not None], [x for x in b if x is not None]
+        if len(a) < 52 or len(b) < 52:
+            continue
+        gap = sum(a) / len(a) - sum(b) / len(b)
+        if best is None or gap > best:
+            best, th = gap, t
+    rows = [(d, None if score[i] is None else score[i] >= th, fwd(spx_closes, i, 13), fwd(spx_closes, i, 26), worst(spx_closes, i, 13))
+            for i, d in enumerate(ords) if spx_closes[i] is not None]
+    rec = judge(rows)
+    rec["switch"] = switch(ords, spx_closes, [bool(s_ is not None and s_ >= th) for s_ in score], bills)
+    rec["weights"] = {k: round(v, 4) for k, v in W.items() if v > 0}
+    rec["threshold"] = th
+    rec["pass_share"] = sum(1 for x in score if x is not None and x >= th) / max(1, sum(1 for x in score if x is not None))
+    return rec, [None if x is None else round(x, 1) for x in score]
+
+
 def macro_history(M, days, spx_closes, bills):
     """per-rule states every Friday and the record of each rule and the gate."""
     states = {rid: [] for rid in MAC.ORDER}
@@ -138,7 +204,7 @@ def macro_history(M, days, spx_closes, bills):
     return states, gate, rec
 
 
-def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes=None):
+def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes=None, lean_on=None):
     """universe: {sym: daily bars (full)}; month_ends: [ordinal]; gate_on(ordinal) -> bool. Returns the record of the bar rules.
     deadline (epoch seconds): stop reading more symbols after it (the record says how many were read)."""
     import time
@@ -188,6 +254,35 @@ def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes
         out["verdict"] = "too few picks" if min(n) < 20 else "edge" if all(x is not None and x > 0 for x in e) else \
             "late years only" if e[1] is not None and e[1] > 0 else "no edge"
         rec[name] = out
+    # the softer asset read: the asset rules whose picks beat the test stocks in 1996-2010 (20 picks or more), set on those years only;
+    # an asset leans good when at least half of those it can be read on pass; judged on 2011 on, alone and with the market lean
+    lean_rules = []
+    for k in ("own", "base", "resil", "ath", "tech", "sr3m", "theme"):
+        x = rec.get(k) or {}
+        e = (x.get("early") or {})
+        if (e.get("picks") or 0) >= 20 and (e.get("excess_3m") or 0) > 0:
+            lean_rules.append(k)
+    for name, with_mkt in (("lean", False), ("lean_market", True)):
+        out = {}
+        for per, cond in (("early", lambda d: d <= SPLIT), ("late", lambda d: d > SPLIT)):
+            ex = []
+            for me, sym, ok, f in rows:
+                if not cond(me) or me not in avg or not lean_rules:
+                    continue
+                rd = [ok.get(k) for k in lean_rules if ok.get(k) is not None]
+                if not rd or sum(1 for v in rd if v) * 2 < len(rd):
+                    continue
+                if with_mkt and not (lean_on or (lambda _o: False))(me):
+                    continue
+                ex.append(f - avg[me])
+            st = stats(ex)
+            out[per] = {"picks": len(ex), "excess_3m": st["avg"] if st else None, "beat": st["up"] if st else None}
+        e = [out[p]["excess_3m"] for p in ("early", "late")]
+        n = [out[p]["picks"] for p in ("early", "late")]
+        out["verdict"] = "too few picks" if min(n) < 20 else "edge" if all(x is not None and x > 0 for x in e) else \
+            "late years only" if e[1] is not None and e[1] > 0 else "no edge"
+        rec[name] = out
+    rec["lean_rules"] = lean_rules
     rec["universe"] = done
     rec["readings"] = len(rows)
     rec["first"] = date.fromordinal(min(r[0] for r in rows)).isoformat() if rows else None

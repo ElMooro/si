@@ -168,7 +168,7 @@
       failed: failed.map(function (x) { return x.id; }), unknown_ids: unknown.map(function (x) { return x.id; }), preferred: rules.filter(function (x) { return !x.required && x.ok; }).map(function (x) { return x.id; }) };
   }
 
-  var API = { assetRules: assetRules, resilience: resilience, _brain: function (b, d, rules, sym) { BRAIN = b; curSym = sym; return brainHtml(d, rules); }, verdict: verdict, bigTrend: bigTrend, breakout: breakout, squeezeRecent: squeezeRecent, REQUIRED: REQUIRED, PREFERRED: PREFERRED, LABELS: LABELS, NUM: NUM };
+  var API = { _lean: function (dc, sym, rules) { DOC = dc; return leanHtml(sym, rules) + recordHtml(); }, assetRules: assetRules, resilience: resilience, _brain: function (b, d, rules, sym) { BRAIN = b; curSym = sym; return brainHtml(d, rules); }, verdict: verdict, bigTrend: bigTrend, breakout: breakout, squeezeRecent: squeezeRecent, REQUIRED: REQUIRED, PREFERRED: PREFERRED, LABELS: LABELS, NUM: NUM };
   root.JHBuyCheck = API;
   if (!doc) return;
   // ================================================================ the page
@@ -415,7 +415,25 @@
       "<div class=bc-vs>Market rules: <b class='" + (g.open ? "pos" : "neg") + "'>" + (g.open ? "open" : "closed") + "</b> (" + (g.pass || 0) + " of " + (g.read || 0) + " pass) \u00b7 " + esc(sym) + "'s rules: <b class='" + (v.ok ? "pos" : "neg") + "'>" + v.pass + " of " + v.of + " pass</b>" + (v.unknown ? " (" + v.unknown + " could not be checked)" : "") + (v.preferred.length ? " \u00b7 plus: sits at 3-month support or resistance" : "") + "</div>";
     if (!buy) h += "<div class=bc-vw>" + (why.length ? "Why not:<ul>" + why.join("") + "</ul>" : "") + (unk.length ? "<div class=bc-dim>Could not check: " + unk.map(function (r) { return esc(r.label) + " (" + esc(r.why) + ")"; }).join("; ") + "</div>" : "") + "</div>";
     else h += "<div class=bc-vw>Every market rule and every rule for " + esc(sym) + " passes.</div>";
-    return h + "</div>";
+    return h + leanHtml(sym, rules) + "</div>";
+  }
+  /* the softer read (Khalid, 2026-12-21 "Add the score"): the market rules weighted by their 1996-2010 edge, and the asset rules that
+     beat the test stocks in 1996-2010; set on those years only, judged on 2011 on. It sits beside the strict verdict, never over it. */
+  function assetLean(rules) {
+    var lr = (((DOC.record || {}).asset || {}).lean_rules) || [], rd = [];
+    rules.forEach(function (r) { if (lr.indexOf(r.id) >= 0 && r.ok != null) rd.push(r); });
+    var n = rd.filter(function (r) { return r.ok; }).length;
+    return { rules: lr, read: rd, pass: n, good: rd.length > 0 && n * 2 >= rd.length };
+  }
+  function leanHtml(sym, rules) {
+    var L = (DOC.macro || {}).lean, R = (DOC.record || {}).lean;
+    if (!L || L.score == null) return "";
+    var a = assetLean(rules), on = !!L.on, buy = on && a.good;
+    var word = buy ? "LEAN BUY" : "LEAN WAIT";
+    var sw = (R && R.switch && R.switch.late) || null;
+    return "<div class='bc-lean " + (buy ? "buy" : "no") + "'><b>" + word + "</b> <span class=bc-dim>softer score</span> \u00b7 market " + L.score.toFixed(0) + " of 100 (" + (on ? "at or over" : "under") + " its line of " + L.threshold + ")" +
+      (a.rules.length ? " \u00b7 " + esc(sym) + " passes " + a.pass + " of " + a.read.length + " tested asset rules (" + a.rules.map(function (k) { var nm = { own: "own trend", base: "base", resil: "held in the dump", ath: "50% under the high", tech: "technicals", sr3m: "at a 3-month level", theme: "theme heat" }; return esc(nm[k] || k); }).join(", ") + ")" : "") +
+      (R ? "<div class=bc-dim>Record: " + esc(verdictWord(R.verdict)) + (sw ? "; as a switch 2011 on " + pc(sw.gate_cagr) + " a year, worst fall " + pc(sw.gate_worst) + ", vs holding " + pc(sw.hold_cagr) + ", worst " + pc(sw.hold_worst) : "") + ". Weights and line set on 1996-2010 only.</div>" : "") + "</div>";
   }
   function recordHtml() {
     var rec = (DOC.record || {}).macro || {}, rows = (DOC.macro || {}).rules || [];
@@ -426,11 +444,18 @@
       h += "<tr" + (r.id === "gate" ? " class=bench" : "") + "><td class=nm>" + esc(r.label) + "</td><td class=num>" + pc(x.pass_share, 0).replace("+", "") + "</td><td><span class='pm-v " + vCls(x.verdict) + "'>" + esc(verdictWord(x.verdict)) + "</span></td><td class=num>" + pc((E.pass || {}).r13) + " / " + pc((E.fail || {}).r13) + "</td><td class=num>" + pc((L.pass || {}).r13) + " / " + pc((L.fail || {}).r13) + "</td><td class=num>" + pc((L.pass || {}).dd13) + " / " + pc((L.fail || {}).dd13) + "</td><td>" + esc(x.from || DASH) + "</td></tr>";
     });
     h += "</tbody></table></div>";
+    var LR = (DOC.record || {}).lean;
+    if (LR) {
+      var E2 = LR.early || {}, L2 = LR.late || {}, wl = Object.keys(LR.weights || {}).sort(function (a, b) { return LR.weights[b] - LR.weights[a]; });
+      h = h.replace("</tbody></table></div>", "<tr class=bench><td class=nm>Softer score (lean buy at " + LR.threshold + " of 100 or more)</td><td class=num>" + pc(LR.pass_share, 0).replace("+", "") + "</td><td><span class='pm-v " + vCls(LR.verdict) + "'>" + esc(verdictWord(LR.verdict)) + "</span></td><td class=num>" + pc((E2.pass || {}).r13) + " / " + pc((E2.fail || {}).r13) + "</td><td class=num>" + pc((L2.pass || {}).r13) + " / " + pc((L2.fail || {}).r13) + "</td><td class=num>" + pc((L2.pass || {}).dd13) + " / " + pc((L2.fail || {}).dd13) + "</td><td>1996</td></tr></tbody></table></div>") +
+        "<p class=pm-note>The softer score weighs each market rule by how much better the S&amp;P 500 did over the next 13 weeks after it passed than after it failed in 1996-2010 (rules that did no better weigh nothing): " +
+        wl.map(function (k) { var r = rows.filter(function (x) { return x.id === k; })[0]; return esc(r ? r.label.split(" (")[0] : k) + " " + Math.round(100 * LR.weights[k]) + "%"; }).join(", ") + ". Its lean-buy line was also picked on 1996-2010.</p>";
+    }
     var sw = (rec.gate || {}).switch || {};
     if (sw.late) h += "<p class=pm-note>As a switch (in the S&amp;P 500 while every market rule passes, in 3-month bills otherwise): 2011 on " + pc(sw.late.gate_cagr) + " a year, worst fall " + pc(sw.late.gate_worst) + ", in the market " + pc(sw.late.time_in, 0).replace("+", "") + " of weeks; holding the S&amp;P 500 " + pc(sw.late.hold_cagr) + " a year, worst fall " + pc(sw.late.hold_worst) + ". 1996-2010: " + (sw.early ? pc(sw.early.gate_cagr) + " vs " + pc(sw.early.hold_cagr) + ", worst fall " + pc(sw.early.gate_worst) + " vs " + pc(sw.early.hold_worst) : DASH) + ".</p>";
     var ar = (DOC.record || {}).asset;
     if (ar) {
-      var names = { own: "Own trend", base: "Base: accumulation, near 250/200-day, tight band, not extended", ath: "50% or more under the all-time high", resil: "Held in the last S&P 500 dump, then higher", tech: "Technicals", sr3m: "At 3-month support or resistance", theme: "Its theme warm or hot (theme heat; today's theme membership)", bars_all: "All four bar rules together", bars_all_gate: "All four bar rules with the market gate open" };
+      var names = { own: "Own trend", base: "Base: accumulation, near 250/200-day, tight band, not extended", ath: "50% or more under the all-time high", resil: "Held in the last S&P 500 dump, then higher", tech: "Technicals", sr3m: "At 3-month support or resistance", theme: "Its theme warm or hot (theme heat; today's theme membership)", lean: "Softer asset read: half or more of the asset rules that beat the test stocks in 1996-2010", lean_market: "Softer asset read with the market's softer score on", bars_all: "All four bar rules together", bars_all_gate: "All four bar rules with the market gate open" };
       h += "<h3 class=bc-h3>Asset rules, tested on " + (ar.universe || 0) + " large US companies at each " + esc(ar.step || "month end") + " since " + esc(String(ar.first || "1996").slice(0, 4)) + " (" + (ar.readings || 0) + " readings)</h3><div class=pm-scroll><table class=pm-tbl><thead><tr><th>Rule</th><th>Verdict</th><th class=num>1996-2010 picks, 3 months vs the test stocks</th><th class=num>2011 on picks, 3 months vs the test stocks</th><th class=num>Beat (2011 on)</th></tr></thead><tbody>";
       Object.keys(names).forEach(function (k) { var x = ar[k]; if (!x) return; h += "<tr><td class=nm>" + esc(names[k]) + "</td><td><span class='pm-v " + vCls(x.verdict) + "'>" + esc(x.verdict) + "</span></td><td class=num>" + x.early.picks + " \u00b7 " + pc(x.early.excess_3m) + "</td><td class=num>" + x.late.picks + " \u00b7 " + pc(x.late.excess_3m) + "</td><td class=num>" + pc(x.late.beat, 0).replace("+", "") + "</td></tr>"; });
       h += "</tbody></table></div><p class=pm-note>The test stocks are today's large companies, so the record leans on survivors (a stock that fell 50% and never came back is missing). Sector-fund and ETF-flow rules have no long history and are not in this test.</p>";
@@ -638,17 +663,18 @@
       if (filt.show === "one") return r.fits_known || r.fail === 1;
       if (filt.show === "two") return r.fail <= 2;
       if (filt.show === "ath") return r.ok.ath === true;
+      if (filt.show === "lean") return r.lean && r.lean !== "lean wait";
       return true;
     });
   }
   function drawScreen() {
     var rows = screenRows(), cols = SCR.rules, H = SCR.head;
     var short = { own: "Own trend", sector: "Sector + leaders", flows: "ETF money in", base: "Base", resil: "Held in dump", ath: "50% under high", tech: "Technicals", sr3m: "At 3M level", theme: "Theme heat" };
-    var h = "<div class=pm-scroll><table class='pm-tbl bc-scr'><thead><tr><th>#</th><th>Symbol</th><th>Name</th><th>Kind</th><th>Sector / class</th>" + cols.map(function (c) { return "<th title='" + esc(SCR.labels[c]) + "'>" + esc(short[c] || c) + "</th>"; }).join("") + "<th class=num>Rules passed</th><th class=num>From all-time high</th><th class=num>RSI</th><th>Patterns</th><th class=num>Price</th></tr></thead><tbody>";
+    var h = "<div class=pm-scroll><table class='pm-tbl bc-scr'><thead><tr><th>#</th><th>Symbol</th><th>Name</th><th>Kind</th><th>Sector / class</th>" + cols.map(function (c) { return "<th title='" + esc(SCR.labels[c]) + "'>" + esc(short[c] || c) + "</th>"; }).join("") + "<th>Softer score</th><th class=num>Rules passed</th><th class=num>From all-time high</th><th class=num>RSI</th><th>Patterns</th><th class=num>Price</th></tr></thead><tbody>";
     rows.slice(0, 600).forEach(function (r, i) {
       h += "<tr class='" + (r.sym === "^GSPC" ? "bench" : r.fits_known ? "pick" : "") + "' data-bc-go='" + esc(r.sym) + "'><td class=num>" + (i + 1) + "</td><td class=nm><a href='/buy-check.html?s=" + encodeURIComponent(r.sym) + "'>" + esc(r.sym) + "</a>" + (r.leader ? " <i class=bc-lead>leader</i>" : "") + "</td><td>" + esc(String(r.name || "").slice(0, 34)) + "</td><td>" + esc(r.kind) + "</td><td>" + esc(r.sector || DASH) + "</td>" +
         cols.map(function (c) { return "<td title='" + esc((r.why || {})[c] || "") + "'>" + mark(r.ok[c]) + "</td>"; }).join("") +
-        "<td class=num>" + r.pass + " of " + (r.pass + r.fail + r.unknown) + "</td><td class=num>" + pc(r.from_ath, 0) + "</td><td class=num>" + (fin(r.rsi) ? r.rsi.toFixed(0) : DASH) + "</td><td>" + esc((r.patterns || []).join(", ") || DASH) + "</td><td class=num>" + esc(f2(r.px, r.px >= 100 ? 2 : 4)) + "</td></tr>";
+        "<td>" + esc(r.lean || DASH) + "</td><td class=num>" + r.pass + " of " + (r.pass + r.fail + r.unknown) + "</td><td class=num>" + pc(r.from_ath, 0) + "</td><td class=num>" + (fin(r.rsi) ? r.rsi.toFixed(0) : DASH) + "</td><td>" + esc((r.patterns || []).join(", ") || DASH) + "</td><td class=num>" + esc(f2(r.px, r.px >= 100 ? 2 : 4)) + "</td></tr>";
     });
     h += "</tbody></table></div>" + (rows.length > 600 ? "<p class=pm-note>First 600 of " + rows.length + " shown.</p>" : "");
     $("bs-table").innerHTML = rows.length > 1 ? h : h + "<div class=pm-empty>Nothing passes this filter today.</div>";
@@ -662,6 +688,7 @@
         "<div class=pm-tiles><div class=pm-tile><div class=lbl>Screened</div><div class=big>" + H.screened + "</div><div class=say>" + H.stocks + " stocks, " + H.etfs + " ETFs, " + H.assets + " asset-class markets</div></div>" +
         "<div class=pm-tile><div class=lbl>Fit every asset rule</div><div class='big " + (H.fits ? "pos" : "") + "'>" + H.fits + "</div><div class=say>" + esc((H.top || []).join(", ") || "none today") + "</div></div>" +
         "<div class=pm-tile><div class=lbl>One rule away</div><div class=big>" + H.one_away + "</div><div class=say>" + esc((H.near || []).join(", ") || DASH) + "</div></div>" +
+        (H.lean ? "<div class=pm-tile><div class=lbl>Softer score: lean buy</div><div class='big " + (H.lean.lean_buy ? "pos" : "") + "'>" + H.lean.lean_buy + "</div><div class=say>" + H.lean.asset_good + " lean good; market " + (H.lean.market && H.lean.market.score != null ? H.lean.market.score.toFixed(0) + " of 100, line " + H.lean.market.threshold : "n/a") + "</div></div>" : "") +
         "<div class=pm-tile><div class=lbl>Buy now (rules + market)</div><div class='big " + (H.buy_now ? "pos" : "neg") + "'>" + H.buy_now + "</div><div class=say>as of " + esc(H.as_of) + "</div></div></div>" +
         "<p class=pm-note>Each rule passed by: " + Object.keys(H.pass_counts || {}).map(function (k) { return esc(k) + " " + H.pass_counts[k]; }).join(" \u00b7 ") + "</p>";
       doc.body.setAttribute("data-bs-ready", "1");
