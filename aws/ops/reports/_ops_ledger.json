@@ -1891,6 +1891,13 @@
    "sha256": "18a8479c0a645627df7ddbfccff55794a33d372b3bd451cb8eee330209ab4198",
    "status": "failure"
   },
+  "aws/ops/pending/ops_13600_buy_check_inputs.py": {
+   "commit": "242a216770ec05093097b99bfa1826c334665a0e",
+   "recorded_at": "2026-12-21T17:35:12Z",
+   "run_id": "50854544048",
+   "sha256": "84e62e353b471bfac608c3ab4cfa0152c271f191d50c6b117a03eb978fd5f597",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
