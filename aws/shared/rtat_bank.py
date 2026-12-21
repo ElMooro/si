@@ -24,6 +24,8 @@ from datetime import date
 
 import sharadar_bank as SB   # key() from Parameter Store, _get() with retries, export streaming helpers
 
+SB.CALLER["v"] = "rtat"      # ndl_limit daily cap for the retail engine
+
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 API = "https://data.nasdaq.com/api/v3/datatables/NDAQ/"
 PREFIX = "rtat-bank/"

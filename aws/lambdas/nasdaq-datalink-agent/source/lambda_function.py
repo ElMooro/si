@@ -57,6 +57,14 @@ DATASETS = {
 }
 
 def fetch_nasdaq(code, limit=24):
+    try:  # every Nasdaq call goes through ndl_limit: spacing, a small daily cap, never while an engine holds the key
+        import ndl_limit as NL
+        NL.acquire("agent")
+    except ImportError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        if type(e).__name__ == "NdlBudget":
+            return {"error": "RATE_CAPPED", "detail": str(e)[:120]}
     try:
         url = f"https://data.nasdaq.com/api/v3/datasets/{code}/data.json?" + urllib.parse.urlencode({'api_key':API_KEY,'limit':limit,'order':'desc'})
         d = get_json(url)
@@ -125,6 +133,17 @@ def fetch(code,limit=24):
     return {**primary,'provider':'NASDAQ_DATA_LINK','fallback_used':False}
 
 def lambda_handler(event, context):
+    try:
+        return _handler(event, context)
+    finally:
+        try:
+            import ndl_limit as NL
+            NL.release("agent")
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _handler(event, context):
     global _CACHE,_CACHE_AT
     # Function URL configuration owns CORS; duplicate response headers break browsers.
     h = {'Content-Type': 'application/json', 'Cache-Control':'no-store'}

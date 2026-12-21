@@ -74,24 +74,43 @@ def key():
     return _KEY["v"]
 
 
+CALLER = {"v": "sharadar"}   # rtat_bank sets "rtat"; the name picks the caller's daily cap in ndl_limit
+
+
 def _get(url, timeout=60, tries=4):
+    """One Nasdaq Data Link request through ndl_limit (spacing, daily cap, one engine at a time). A 429 is never
+    retried: it records a stop for every caller (Nasdaq locked the account on Dec 15-16 2026 after a burst)."""
+    import ndl_limit as NL
     last = None
     for i in range(tries):
+        NL.acquire(CALLER["v"])
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=timeout) as h:
                 return h.status, h.read()
         except urllib.error.HTTPError as e:
             body = e.read()
-            if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
-                time.sleep(5 * (i + 1))
+            if e.code == 429:
+                NL.stop429(CALLER["v"], body[:160].decode("utf-8", "replace"))
+                return e.code, body
+            if e.code in (500, 502, 503, 504) and i < tries - 1:
+                time.sleep(10 * (i + 1))
                 last = (e.code, body)
                 continue
             return e.code, body
         except Exception as e:  # noqa: BLE001
             last = (type(e).__name__, b"")
-            time.sleep(3 * (i + 1))
+            time.sleep(5 * (i + 1))
     return last
+
+
+def release():
+    """End of this run's Nasdaq work: hand the one-at-a-time lease back."""
+    import ndl_limit as NL
+    try:
+        NL.release(CALLER["v"])
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def query(table, params, per_page=10000, max_pages=200):

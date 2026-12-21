@@ -30,7 +30,7 @@ import time
 
 import sharadar_bank as B
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"   # 1.2.1: every Nasdaq call goes through ndl_limit (Dec 21 2026)
 FIRST_YEAR = 1998
 START_BY_S = 420      # start a backfill piece only before this many seconds of the run (the Lambda allows 900)
 PARALLEL = 3          # history pieces in flight at once (Nasdaq export polling every 15 s each stays far under its limits)
@@ -275,5 +275,8 @@ def _summary(s3, st, out):
 
 
 def lambda_handler(event, context):
-    out = run()
+    try:
+        out = run()
+    finally:
+        B.release()
     return {"statusCode": 200, "body": json.dumps(out, default=str)[:6000]}

@@ -33,7 +33,7 @@ from botocore.config import Config
 import rf_core as C
 import rtat_bank as RB
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"   # 1.0.1: every Nasdaq call goes through ndl_limit (Dec 21 2026)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT = "data/retail-flow.json"
 HIST = "data/retail-flow/history.json"
@@ -266,6 +266,13 @@ def waiting_doc(prev, status, note, log):
 
 
 def lambda_handler(event=None, context=None):
+    try:
+        return _handler(event, context)
+    finally:
+        RB.SB.release()
+
+
+def _handler(event=None, context=None):
     t_start = time.time()
     event = event or {}
     budget = float(event.get("budget_s") or 840)
