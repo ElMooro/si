@@ -2017,6 +2017,13 @@
    "sha256": "b940b226786e2b57cebbf2a5f04e32dfc8581d731132c3b8d17620d95942032b",
    "status": "success"
   },
+  "aws/ops/pending/ops_14203_color_tags_live.py": {
+   "commit": "5b97edf0cbedc535278108189ab9c844bfc218f7",
+   "recorded_at": "2026-12-21T20:52:06Z",
+   "run_id": "50894315363",
+   "sha256": "fb06beaf38a9fa828aa30cbd0a0404be9075297170ba976678207992755861aa",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
