@@ -16,7 +16,7 @@ beside the tool here turns them into the verdict; "study" = the record is kept i
 """
 import math
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ORDER = ["edge", "risk", "weak", "none", "untested"]
 GROUP = {"edge": "proven", "risk": "risk", "weak": "ref", "none": "ref", "untested": "untested"}
 LABEL = {"edge": "Proven", "risk": "Cuts risk", "weak": "Weak edge", "none": "No edge", "untested": "Not tested"}
@@ -419,6 +419,18 @@ def builder(d):
     return rec("risk" if len(good) * 2 > len(rows) else "none", "%d of its %d mixes fell less than the S&P 500 in both halves. %s, %s" % (len(good), len(rows), best.get("n"), cmp_text(c)), c, "numbers")
 
 
+def best_trades(d):
+    """its own test against the S&P 500: proven only when its record says so; otherwise cuts risk when both halves fell less"""
+    r = d.get("record") or {}
+    e, l = get(r, "early") or {}, get(r, "late") or {}
+    c = cmp_of(side(e.get("rule"), 100), side(e.get("spx"), 100), side(l.get("rule"), 100), side(l.get("spx"), 100))
+    if not c or not isinstance(r.get("beats_spx"), dict):
+        return None
+    less = all(c[k] and c[k][0][1] is not None and c[k][1][1] is not None and c[k][0][1] > c[k][1][1] for k in ("early", "late"))
+    raw = "edge" if r["beats_spx"].get("proven") else "risk" if less else "weak" if r["beats_spx"].get("per_risk") else "none"
+    return rec(raw, cmp_text(c), c, "numbers")
+
+
 def replica(d):
     """the engine's word, and the reason: what it did while the S&P 500 fell"""
     t = d.get("trend") or {}
@@ -473,6 +485,7 @@ def tools():
         T("vmq", "Value + momentum + quality blend", "Picks", "/pick-models.html#s-stocks", PM, pick("vmq"), "xpick", links=["/pick-models.html#s-today"], does="ranks S&P 500 stocks"),
         T("bond", "Government bonds: carry + value + momentum", "Picks", "/pick-models.html#s-bond", PM, pick("bond"), does="ranks countries' bonds"),
         T("theme", "Hottest themes", "Picks", "/theme-heat.html", "data/theme-heat.json", path_verdict("record.verdict", None, theme_cmp), links=["/theme-heat.html#s-map", "/theme-heat.html#s-etfs", "/theme-heat.html#s-stocks", "/theme-heat.html#s-record", "/theme-heat.html#s-today"], does="the five themes gaining the most"),
+        T("best", "Best trades", "Picks", "/best-trades.html", "data/best-trades.json", best_trades, does="one short list from the proven pickers"),
         T("finder", "Opportunity finder", "Picks", "/opportunity-finder.html", OF, finder, links=["/opportunity-finder.html#s-now", "/opportunity-finder.html#s-methods"], does="big upside, small downside setups"),
         T("rb_assets", "Regime board: asset classes", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.assets", "words"), links=["/regime-board.html#s-test"], does="best assets for today's regime"),
         T("rb_etfs", "Regime board: ETFs", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.etfs", "words"), does="best funds for today's regime"),
