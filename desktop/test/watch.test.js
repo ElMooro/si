@@ -195,6 +195,11 @@ test('the brain rules reading counts only ideas that held up and are switched on
   assert.strictEqual(r.state, 'credit_first,dollar_oil_em');
   assert.strictEqual(r.tone, 'bad');
   assert.strictEqual(r.href, '/brain-check.html');
+  const both = W.readingFrom('brain', { ...doc, rules2: [
+    { key: 'g1_046', idea: 'Money base speeding up', verdict: 'held', on_now: true, dir: 1 },
+    { key: 'g3_110', idea: 'Inflation over 3% and rising', verdict: 'chance', on_now: true, dir: -1 }] });
+  assert.strictEqual(both.value, '3 switched on, 2 warning');
+  assert.strictEqual(both.state, 'credit_first,dollar_oil_em,g1_046');
   const none = W.readingFrom('brain', { rules: [{ key: 'x', verdict: 'failed', on_now: true, dir: -1 }] });
   assert.strictEqual(none.value, 'None switched on');
   assert.strictEqual(W.readingFrom('brain', {}), null);

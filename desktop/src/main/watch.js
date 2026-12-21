@@ -142,7 +142,9 @@ function readingFrom(id, doc) {
   if (id === 'brain') {
     // Only ideas that held up on history count here; a toast fires when the set switched on changes.
     if (!Array.isArray(doc.rules)) return null;
-    const on = doc.rules.filter(r => r && r.on_now && (r.verdict === 'held' || r.verdict === 'held_thin'));
+    // Brain check 2.0 adds the rules from the full brain read (rules2); both lists count.
+    const all = doc.rules.concat(Array.isArray(doc.rules2) ? doc.rules2 : []);
+    const on = all.filter(r => r && r.on_now && (r.verdict === 'held' || r.verdict === 'held_thin'));
     const warn = on.filter(r => num(r.dir) != null && r.dir < 0);
     return { ...base, value: on.length ? `${on.length} switched on${warn.length ? `, ${warn.length} warning` : ''}` : 'None switched on',
       state: on.map(r => str(r.key)).sort().join(',') || 'none', tone: warn.length ? 'bad' : on.length ? 'good' : '',
