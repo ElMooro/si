@@ -606,6 +606,24 @@ try {
     await sleep(1500);
     await windowShot('01x2-rs-divergence');
     check('the RS line vs SPY window shades big price vs RS line divergences red, with the tested record', !!dvv && dvv.tested && dvv.st.stretches >= 1, dvv);
+    // the RS line window keeps the price chart's dates on Bitcoin's whole history, daily and W (Khalid, 2026-12-21 18:57: "Your RS line vs spy indicator is off look at the picture")
+    {
+      await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol('BTC-USD');return 1})()");
+      await until(() => chartJs("(function(){return String(window.jhActive||'')==='BTC-USD'&&(window.lastBars||[]).length>4000?'1':''})()"), 120000, 1500);
+      await chartJs("(function(){if(window.jhToggleIndicator)window.jhToggleIndicator('rsline',true);var a=document.querySelector(\"#rngbar [data-view='all']\");if(a)a.click();return 1})()");
+      await sleep(4000);
+      const rd = "(function(){var v=window.jhDeskChart.timeScale().getVisibleRange();function d(x){return typeof x==='number'?new Date(x*1000).toISOString().slice(0,10):(x&&x.year?x.year+'-'+String(x.month).padStart(2,'0')+'-'+String(x.day).padStart(2,'0'):String(x))}var p=document.querySelector('#oscwrap .osc[data-oid=\"rsline\"] .osc-v');return JSON.stringify({main:v?{from:d(v.from),to:d(v.to)}:null,pane:window.JHIndYoY&&window.JHIndYoY.paneRange?window.JHIndYoY.paneRange('rsline'):null,head:p?p.textContent:'',freq:window.jhFredUnits?window.jhFredUnits.get().freq:''})})()";
+      const r1 = await chartJs(rd);
+      await chartJs("(function(){var q=document.querySelector(\"#legend [data-q='freq:wem']\");if(q)q.click();else if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:'wem'});return 1})()");
+      await sleep(4500);
+      const r2 = await chartJs(rd);
+      await windowShot('01x3-rs-line-dates-btc-weekly');
+      const a1 = r1 ? JSON.parse(r1) : null, a2 = r2 ? JSON.parse(r2) : null;
+      const dd = (x, y) => Math.abs((Date.parse(x) - Date.parse(y)) / 864e5);
+      const good = (a) => !!a && !!a.main && !!a.pane && dd(a.main.from, a.pane.from) <= 8 && dd(a.main.to, a.pane.to) <= 8 && parseFloat(String(a.head).replace(/,/g, '')) < 100000;
+      check('the RS line vs SPY window shows the same dates as the price chart on Bitcoin\'s whole history, daily and weekly, and reads 100 a year back', good(a1) && good(a2) && a2.freq === 'wem', { a1, a2 });
+      await chartJs("(function(){if(window.jhFredUnits)window.jhFredUnits.set({unit:'lin',freq:''});return 1})()");
+    }
     await chartJs("(function(){if(window.jhToggleIndicator)window.jhToggleIndicator('rsline',false);return 1})()");
     if (prevSym && prevSym !== 'ETH-USD') await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol(" + JSON.stringify(prevSym) + ");var s=document.querySelector(\"#rngbar [data-view='screen']\");if(s)s.click();return 1})()");
     await sleep(2500);
