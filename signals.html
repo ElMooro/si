@@ -668,7 +668,9 @@ async function buildRotationMap(){
   }
 
   // 1. Asymmetric setups → +1 per setup per sector (bullish)
-  if(asym && asym.sector_breakdown){
+  // its engine was retired on Aug 4 2026: setups count only while the list is still being written
+  const asymNow = asym && Date.now() - Date.parse(asym.as_of || asym.generated_at || 0) < 10 * 864e5;
+  if(asymNow && asym.sector_breakdown){
     for(const [sec, count] of Object.entries(asym.sector_breakdown)){
       if(count > 0) add(sec, 'asymmetric', count);
     }

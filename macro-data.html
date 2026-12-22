@@ -186,7 +186,7 @@ table.tbl tr:last-child td{border-bottom:none}
 </footer>
 
 <script>
-const URLS = {"manufacturing": "data/manufacturing.json", "banking": "https://api.justhodl.ai/agent/banking", "bea": "https://api.justhodl.ai/agent/bea"};
+const URLS = {"manufacturing": "data/manufacturing-measurements.json", "banking": "https://api.justhodl.ai/agent/banking", "bea": "https://api.justhodl.ai/agent/bea"};
 
 function escHtml(s){if(s==null)return'';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmtNum(n,d=2){if(n==null||isNaN(n))return'—';return Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})}

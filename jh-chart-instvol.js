@@ -46,7 +46,18 @@
     }).then(function (j) { slot.v = j; return j; }).catch(function () { slot.v = {}; return slot.v; });
     return slot.p;
   }
-  function darkPool() { DP = DP || {}; return load(DP, "/data/dark-pool.json"); }
+  // FINRA's weekly record of what this symbol traded away from the exchanges. The old whole-market file stopped on Oct 16 2026.
+  function darkPool(t) {
+    DP = DP || {};
+    var slot = DP[t] = DP[t] || {};
+    return load(slot, "/data/dark-pool-weekly/t/" + encodeURIComponent(t) + ".json").then(function (d) {
+      if (!d || d.ats_pct == null) return {};
+      var out = { dark_share_map: {}, dark_map: {}, xray_map: {}, latest_week: d.wk, data_source: "FINRA weekly",
+        data_age_days: Math.floor((Date.now() - Date.parse(d.wk)) / 864e5) };
+      out.dark_share_map[t] = d.ats_pct / 100; out.dark_map[t] = d.ats_sh; out.xray_map[t] = { dp: d.ats_pct };
+      return out;
+    });
+  }
   function finraShort() { FS = FS || {}; return load(FS, "/data/finra-short.json").then(function(p){ return window.JHShortVolumeResearch ? window.JHShortVolumeResearch.decisionView(p) : {}; }); }
   function f13() { F13 = F13 || {}; return load(F13, "/data/13f-by-ticker.json"); }
   function dix() { DIX = DIX || {}; return load(DIX, "/data/dix.json"); }
@@ -388,7 +399,7 @@
     if (!t || !/^[A-Z][A-Z0-9.\-]{0,11}$/.test(t)) {
       return { ticker: t, headline: "NO READ", conf: {}, ping: false, vs_spy: null, ats: null, inst: null };
     }
-    var pack = await Promise.all([darkPool(), f13(), spyDaily(), nameDaily(t)]);
+    var pack = await Promise.all([darkPool(t), f13(), spyDaily(), nameDaily(t)]);
     var dp = pack[0] || {}, instDoc = pack[1] || {}, spy = pack[2], tape = pack[3];
     var row = atsRow(dp, t);
     var inst = ((instDoc.tickers || instDoc.by_ticker || {})[t]) || null;
@@ -410,7 +421,7 @@
   async function of(ticker) {
     var t = bare(ticker);
     var pack = await Promise.all([
-      darkPool(), finraShort(), f13(), dix(), liq(), shareFlows(), optConf(), lookthrough(),
+      darkPool(t), finraShort(), f13(), dix(), liq(), shareFlows(), optConf(), lookthrough(),
       cq(), etfx(), cftc(), shortInterest()
     ]);
     var dp = pack[0] || {}, fs = pack[1] || {}, instDoc = pack[2] || {};

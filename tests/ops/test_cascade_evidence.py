@@ -132,7 +132,13 @@ class Tests(unittest.TestCase):
         self.assertFalse(any(isinstance(n,ast.ImportFrom) and n.module=='managed_secret' for n in tree.body))
     def test_original_runtime_and_schedule_preserved(self):
         cfg=json.loads((SRC.parent/'config.json').read_bytes());old=json.loads((ROOT/'tests/fixtures/pre-cascade-evidence-config.json.txt').read_bytes())
-        self.assertEqual({k:v for k,v in cfg.items() if k!='description'},{k:v for k,v in old.items() if k!='description'})
+        # the once-a-day rule moved the clock of this engine after the evidence change; everything else is as it was
+        now=json.loads(json.dumps(cfg));sched=now['schedule'] if isinstance(now.get('schedule'),dict) else now['eventbridge_scheduler']
+        was=old['schedule'] if isinstance(old.get('schedule'),dict) else old['eventbridge_scheduler']
+        for k in sched:
+            if str(sched[k]).startswith('cron('):self.assertRegex(sched[k],r'^cron\(\d+ \d+ ');sched[k]=was[k]
+            if k=='description':sched[k]=was.get(k,sched[k])
+        self.assertEqual({k:v for k,v in now.items() if k!='description'},{k:v for k,v in old.items() if k!='description'})
 
 
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -5,7 +5,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-AFTER = "2026-12-22T02:14:39+00:00"
+AFTER = "2026-12-22T02:38:30+00:00"
 
 
 def main():

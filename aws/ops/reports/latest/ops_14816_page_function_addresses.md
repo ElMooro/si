@@ -1,0 +1,67 @@
+- `04:15:23` justhodl-research-papers: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:26` justhodl-factory-grader: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+**Status:** success  
+**Duration:** 90.5s  
+**Finished:** 2026-12-22T04:16:39+00:00  
+
+## Log
+- `04:15:26` justhodl-sovereign-fiscal: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:27` justhodl-crypto-narratives: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:27` justhodl-chain-resumer: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:28` justhodl-crypto-funding: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:28` justhodl-methodology-scout: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:29` justhodl-imf-full: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:31` justhodl-canary-warroom: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:31` justhodl-analytics-snapshot: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:33` justhodl-liquidity-agent: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:34` justhodl-sp500-watch: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:34` justhodl-fifx-vol-migration: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:36` justhodl-signal-board: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:38` justhodl-cef-discount: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:40` justhodl-boom-radar: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:43` justhodl-ticker-trends: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:46` justhodl-position-sizer: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:46` justhodl-accumulation-radar: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:47` scrapeMacroData: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:48` justhodl-indicator-bus: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:50` justhodl-insider-trades: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:53` justhodl-gdelt-sentiment: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:53` justhodl-insider-buyback-confluence: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:54` justhodl-portfolio-analytics: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:15:56` justhodl-sector-flow-state: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:01` justhodl-gov-sources: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:02` justhodl-future-intelligence: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:04` justhodl-equity-confluence: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:04` justhodl-crypto-opportunities: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:07` justhodl-theme-second-wave: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:09` justhodl-13f-harvest: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:09` justhodl-cot-tracker: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:10` justhodl-etf-bank: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:11` justhodl-screen-builder: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:14` justhodl-gold-equity-rotation: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:16` justhodl-finra-agg: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:18` nasdaq-datalink-agent: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:18` justhodl-flow-confluence: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:19` justhodl-eia-bank: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:19` justhodl-macro-calendar: An error occurred (TooManyRequestsException) when calling the ListFunctionUrlCon
+- `04:16:21` justhodl-financial-secretary | not called | reserved 2 | ('NONE', None) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service')] | agent/index.html
+- `04:16:21` justhodl-a2a-bus | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service')] | approvals.html
+- `04:16:22` benzinga-news-agent | not called | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service')] | benzinga.html
+- `04:16:22` fedliquidityapi | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | census.html
+- `04:16:22` justhodl-chart-data | not called | reserved 10 | ('NONE', ['https://justhodl.ai', 'https://www.justhodl.ai']) | [('lambda:InvokeFunctionUrl', '*')] | chart-macro.html
+- `04:16:22` justhodl-wl-series-api | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | chart-pro.html, fg-catalog.js, jh-chart-pro-tvux.js
+- `04:16:22` justhodl-equity-research | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunctionUrl', '*')] | compare.html, why.html
+- `04:16:22` justhodl-edge-engine | not called | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service')] | edge.html
+- `04:16:26` justhodl-options-flow | 200 allow-origin * | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service')] | flow.html
+- `04:16:26` fmp-fundamentals-agent | not called | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | fmp.html
+- `04:16:27` justhodl-fred-proxy | not called | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | fred.html
+- `04:16:27` justhodl-fundamental-graphs | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunctionUrl', '*')] | fundamental-census.html, fundamental-graphs.html, why.html
+- `04:16:27` justhodl-edgar-insiders | not called | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | jh-tv-signals.js, why.html
+- `04:16:27` justhodl-ka-metrics | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service')] | ka/index.html
+- `04:16:27` justhodl-push-api | not called | reserved None | ('NONE', ['https://justhodl.ai', 'https://www.justhodl.ai']) | [('lambda:InvokeFunctionUrl', '*')] | notifications.html
+- `04:16:28` justhodl-stock-screener | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service')] | screener/index.html
+- `04:16:28` justhodl-stock-analyzer | not called | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | stock/index.html
+- `04:16:28` justhodl-stress-simulator | not called | reserved None | ('NONE', ['https://justhodl.ai', 'https://www.justhodl.ai']) | [('lambda:InvokeFunctionUrl', '*')] | stress.html
+- `04:16:30` justhodl-tax-plan | 200 allow-origin * | reserved None | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service'), ('lambda:InvokeFunction', 'service')] | tax-plan.html
+- `04:16:38` justhodl-wealth-plan | 200 allow-origin * | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*'), ('lambda:InvokeFunction', 'service')] | wealth-plan.html
+- `04:16:39` justhodl-research-critique | not called | reserved 2 | ('NONE', ['*']) | [('lambda:InvokeFunctionUrl', '*')] | why.html

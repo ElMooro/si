@@ -172,6 +172,10 @@ def harvest(spec):
             Bucket=S3_BUCKET, Key=key)["Body"].read())
     except Exception as e:
         return {}, f"unreadable: {str(e)[:80]}"
+    # A file whose engine stopped has no vote: the scorer that stopped on Aug 4 2026 still backed names here in December.
+    day = str(obj.get("generated_at") or obj.get("as_of") or "")[:10] if isinstance(obj, dict) else ""
+    if day[:2] == "20" and day < time.strftime("%Y-%m-%d", time.gmtime(time.time() - 10 * 86400)):
+        return {}, "stopped, last written " + day
     if key == "data/options-flow-scanner.json":
         return {}, "research_only_option_observations_no_vote"
     if key == "data/insider-aggregate.json":

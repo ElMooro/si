@@ -204,7 +204,7 @@ def _month_mean(points):
 def ecb_m2():
     """Euro area M2, EUR million, seasonally adjusted: the ECB's own balance sheet items."""
     txt = http("https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E"
-               "?format=csvdata&startPeriod=2004-01", timeout=40)
+               "?format=csvdata&startPeriod=2004-01", timeout=60)
     rows = [r.split(",") for r in txt.splitlines() if r.strip()]
     t, v = rows[0].index("TIME_PERIOD"), rows[0].index("OBS_VALUE")
     return {r[t]: float(r[v]) for r in rows[1:] if len(r) > max(t, v) and re.match(r"^\d{4}-\d\d$", r[t]) and r[v]}
@@ -267,14 +267,27 @@ def m_global_m2():
                                ("JP", lambda: boj_m2(today), lambda m, v: v / 10.0 / fx["jpy"][m]),
                                ("CN", china_m2, lambda m, v: v * 1e3 / fx["cny"][m])):
         try:
-            leg = {m: usd_bn(m, v) for m, v in read().items() if m in fx[{"EA": "eur", "JP": "jpy", "CN": "cny"}[name]]}
+            try:
+                got = read()
+            except Exception:                  # one slow answer is not a missing central bank: ask once more
+                time.sleep(4)
+                got = read()
+            leg = {m: usd_bn(m, v) for m, v in got.items() if m in fx[{"EA": "eur", "JP": "jpy", "CN": "cny"}[name]]}
             if len(leg) >= 27:
                 legs[name] = leg
             else:
                 notes.append("%s: %d months only" % (name, len(leg)))
         except Exception as e:
             notes.append("%s leg failed: %s" % (name, str(e)[:60]))
-    if len(legs) < 3:
+    if len(legs) < 4:
+        # A world total without the euro area is not the world total. The last whole one stays, with its own month.
+        try:
+            kept = json.loads(S3.get_object(Bucket=BUCKET, Key="data/global-m2.json")["Body"].read())
+        except Exception:
+            kept = {}
+        m = str(kept.get("as_of_month") or "2000-01")
+        if kept.get("status") == "OK" and len(kept.get("legs") or []) == 4 and (today.year - int(m[:4])) * 12 + today.month - int(m[5:]) <= 3:
+            return {**kept, "notes": notes + ["figures of the last run in which every central bank answered"]}
         return {"status": "DEGRADED", "note": "insufficient legs: %s %s" % (sorted(legs), "; ".join(notes)), **out}
     r = global_m2_build(legs, today)
     older = {k: v for k, v in legs.items() if k != "CN"}

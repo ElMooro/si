@@ -1,0 +1,21 @@
+{
+ "$comment": "Khalid, Dec 22 2026 03:22 UTC: Trend needs better visuals, a real sideways state and accurate downtrends, tested on Bitcoin. The main chart's pattern layer draws Trend's up / down stretches, range boxes and history strip (window.JHSix.trendSvg) when Trend is on; chart.html is unchanged. Peeled first inside peelRslWait.",
+ "jh-chart-engine.js": {
+  "after": "c219bc5ba3a3076cd85ff48e4edd2a4ee85cc0a7f075a197a5600fa380f16e78",
+  "before": "5ad842ce2be3746e84e84374f2dac6944529ad1c022e3481324dee4b84edf509",
+  "pairs": [
+   [
+    "    var areaOn=!!window.jhSrAreasSvg && INDS.some(function(i){ return (i.id===\"resarea\"||i.id===\"suparea\")&&i.on&&!i.hide; });\n    var trOn=!!(window.JHSix&&window.JHSix.trendSvg) && OSC.some(function(o){ return o.id===\"xtrend\"&&o.on&&!o.hide; }); /* 2026-12-22 Trend: stretches + range boxes on the price chart */\n",
+    "    var areaOn=!!window.jhSrAreasSvg && INDS.some(function(i){ return (i.id===\"resarea\"||i.id===\"suparea\")&&i.on&&!i.hide; });\n"
+   ],
+   [
+    "&& !proOn && !areaOn && !trOn) || !chart || !mainSeries){ svg.innerHTML=\"\"; return; }",
+    "&& !proOn && !areaOn) || !chart || !mainSeries){ svg.innerHTML=\"\"; return; }"
+   ],
+   [
+    "    var parts=[], a, b;\n    if(trOn) parts.push(window.JHSix.trendSvg(lastBars, {w:w,h:h,xy:xy}));\n    if(gsessOn && lastGSess) paintGlobalSess(parts, h, lastGSess);",
+    "    var parts=[], a, b;\n    if(gsessOn && lastGSess) paintGlobalSess(parts, h, lastGSess);"
+   ]
+  ]
+ }
+}

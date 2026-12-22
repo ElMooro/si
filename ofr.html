@@ -1545,6 +1545,8 @@
 <script>/* OPS3438: legacy OFR API retired — real desk lives on the STFM tab */
 document.addEventListener('DOMContentLoaded',function(){
   var retire=function(){
+    /* the header's risk word and lamps came from the same dead API (and a figure typed into the page): hidden, not left on LOADING */
+    document.querySelectorAll('.header-stats,.risk-indicator,.api-status,#marketPhaseBanner').forEach(function(el){el.style.display='none';});
     ['overview','financial-stress','markets','credit','leverage','concentration','systemic-risk','crisis','ml-predictions'].forEach(function(id){
       var el=document.getElementById(id); if(!el) return;
       el.innerHTML='<div style="background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:22px;margin:14px;color:#9ca3af;font:14px Inter,system-ui;line-height:1.55"><b style="color:#fbbf24">Section retired.</b> The legacy OFR API behind this tab was decommissioned; nothing here was live data. The real, daily-updated short-term-funding desk — repo venues, MMF flows, settlement fails, FSI history — is on the <a href="#" onclick="document.querySelector(\'[data-tab=&quot;stfm&quot;]\').click();return false" style="color:#22d3ee">🚰 Short-Term Funding</a> tab, and the full dealer desk at <a href="/primary-dealers.html" style="color:#22d3ee">primary-dealers.html</a>.</div>';

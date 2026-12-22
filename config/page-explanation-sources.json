@@ -1512,7 +1512,7 @@
       "data/fails-research/migration.json",
       "data/liquidity-flow.json",
       "data/macro-nowcast.json",
-      "data/manufacturing.json",
+      "data/manufacturing-measurements.json",
       "data/market-tape.json",
       "data/ofr-funding.json",
       "data/settlement-fails.json",

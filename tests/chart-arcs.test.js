@@ -121,7 +121,7 @@ test('main chart: Shapes tools, 3 clicks for the arcs, indicators in LEVELS, dra
   assert.match(e, /row\("resarea","Resistance area"\)\+\n\s*row\("suparea","Support area"\)\+/);
   assert.match(e, /window\.jhArcDraw\(k, pts, d, \{w:w,h:h,xy:xy,bars:lastBars\}\)/);
   assert.match(e, /if\(areaOn\) parts\.push\(window\.jhSrAreasSvg\(lastBars, INDS, \{w:w,h:h,xy:xy\}\)\);/);
-  assert.match(e, /!proOn && !areaOn\)/);
+  assert.match(e, /!proOn && !areaOn( && !trOn)?\)/);
   const q = read('jh-chart-quickbar.js');
   ['rtop', 'rbot', 'resz', 'supz'].forEach((k) => assert.ok(q.includes('["' + k + '", '), k));
 });

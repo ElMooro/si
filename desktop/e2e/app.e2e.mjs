@@ -295,7 +295,8 @@ try {
     const vipRow = await until(() => chartJs("(function(){var b=document.querySelector('#jhv-menu.on button[data-tool=second]');return b?b.textContent:''})()"), 20000, 700);
     check('VIP menu offers the second chart', !!vipRow, vipRow);
     await chartJs("(function(){var b=document.querySelector('#jhv-menu button[data-tool=second]');if(b)b.click();else if(window.jhSecondChart)window.jhSecondChart.open();return 1})()");
-    const sc = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}var n=d?Array.prototype.filter.call(d.querySelectorAll('canvas'),function(c){return c.width>200&&c.height>150}).length:0;return n?JSON.stringify({src:f.getAttribute('src'),canvases:n,tidy:!!d.getElementById('jh-second-tidy')}):''})()"), 120000, 1000);
+    // the tidy style goes in when the frame has finished loading (a cover hides the frame until then), and the canvases can be there first
+    const sc = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}var n=d?Array.prototype.filter.call(d.querySelectorAll('canvas'),function(c){return c.width>200&&c.height>150}).length:0;return n&&d.getElementById('jh-second-tidy')?JSON.stringify({src:f.getAttribute('src'),canvases:n,tidy:!!d.getElementById('jh-second-tidy')}):''})()"), 120000, 1000);
     const scv = sc ? JSON.parse(sc) : null;
     // when it fails, say which part is missing (overlay shown, frame, page loaded, chart canvases, tidy style)
     const scWhy = scv ? null : await chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');var d=null;try{d=f&&f.contentDocument}catch(e){}var c=d?Array.prototype.map.call(d.querySelectorAll('canvas'),function(x){return x.width+'x'+x.height}).slice(0,8):[];return JSON.stringify({overlay:!!o,on:!!(o&&o.classList.contains('on')),frame:!!f,src:f&&f.getAttribute('src'),ready:d&&d.readyState,head:!!(d&&d.head),canvases:c,tidy:!!(d&&d.getElementById('jh-second-tidy')),wait:o&&o.querySelector('.wait')?o.querySelector('.wait').style.display:null})})()");
@@ -991,7 +992,8 @@ try {
     const js = "(function(){if(document.body.getAttribute('data-bt-ready')!=='1')return '';var r=[].slice.call(document.querySelectorAll('#bt-list .bt-row'));return JSON.stringify({rows:r.length,first:r[0]&&r[0].getAttribute('data-t'),act:(document.querySelector('.bt-act')||{}).textContent,chart:document.querySelectorAll('#bt-chart canvas').length,why:document.querySelectorAll('#bt-list .bt-why li').length})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
-    check('the best trades list draws in the app: market read on top, S&P 500 first, reasons and record', !!v && v.first === 'SPY' && v.rows >= 9 && !!v.act && v.chart === 1 && v.why >= 18, v || (st && st.title));
+    // 2026-12-22: engine 1.1.0 lists only names from methods that pass their own test (4 that day, 10 before), so the length varies
+    check('the best trades list draws in the app: market read on top, S&P 500 first, reasons and record', !!v && v.first === 'SPY' && v.rows >= 3 && !!v.act && v.chart === 1 && v.why >= 2 * v.rows, v || (st && st.title));
     await sleep(2000);
     await windowShot('19k-best-trades');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});

@@ -24681,7 +24681,7 @@
    "learned_at": "2026-10-08T18:14:46.796633+00:00",
    "previous_learned_at": "2026-10-08T16:37:16.048968+00:00"
   },
-  "data/manufacturing.json": {
+  "data/manufacturing-measurements.json": {
    "rows_path": [
     "analysis",
     "excluded_from_composites"

@@ -574,6 +574,8 @@ def aggregate_trades(quiver_trades: list):
         #  "Ticker": "MEDP", "Transaction": "Purchase",
         #  "Range": "$1,001 - $15,000", "House": "Representatives"}
         date = t.get("TransactionDate") or t.get("ReportDate")
+        if t.get("ReportDate") and str(date)[:10] > str(t["ReportDate"])[:10]:
+            date = t["ReportDate"]           # a bond's maturity (2033) read as the day it was traded: no trade is after its filing
         if not date:
             continue
         date_s = date[:10] if isinstance(date, str) else date

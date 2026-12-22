@@ -18,7 +18,7 @@ const pack = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root, 'aws/ops
 const bars = (sym) => { const b = pack.bars[sym]; return b.t.map((t, i) => ({ time: t * 86400, open: b.o[i], high: b.h[i], low: b.l[i], close: b.c[i], volume: b.v ? b.v[i] : null })); };
 
 test('six ids, names and version', () => {
-  assert.equal(SIX.version, '1.1.0');
+  assert.equal(SIX.version, '1.2.0');
   assert.deepEqual(SIX.ids, ['xrun', 'xvol', 'xchop', 'xspr', 'xpve', 'xtrend']);
   assert.equal(SIX.names.xpve, 'Price vs effort');
 });
@@ -101,17 +101,71 @@ test('price vs effort: flags need 1.5x volume with a narrow range or a small bod
   assert.equal(SIX.pve(d.map((b) => ({ ...b, volume: null })), {}).none, true, 'no volume, no flags');
 });
 
-test('trend: up / down / sideways with 10-bar confirmation and few flips', () => {
+test('trend 1.2.0: range boxes for sideways, a close out of the box or a clear 20-bar move for up / down (Khalid, Dec 22)', () => {
   const d = bars('SPY'), r = SIX.trend(d, {});
   const from = Date.UTC(1996, 0, 1) / 1000;
   let flips = 0, k0 = d.findIndex((b) => b.time >= from);
   for (let k = k0 + 1; k < d.length; k++) if (r.state[k] !== r.state[k - 1]) flips++;
   const yrs = (d[d.length - 1].time - d[k0].time) / (365.25 * 86400);
-  assert.ok(flips / yrs < 7, 'flips a year ' + flips / yrs);
-  for (let k = 1; k < d.length; k++) if (r.state[k] && r.state[k - 1] && r.state[k] !== r.state[k - 1]) assert.equal(r.since[k], k - 9);
+  assert.ok(flips / yrs < 11, 'flips a year ' + flips / yrs);
+  const share = (st) => r.state.filter((x) => x === st).length / r.state.filter(Boolean).length;
+  assert.ok(share('SIDEWAYS') > 0.15 && share('SIDEWAYS') < 0.5, 'sideways is a real state ' + share('SIDEWAYS'));
+  for (let k = 1; k < d.length; k++) {
+    if (r.state[k] && r.state[k - 1] && r.state[k] !== r.state[k - 1]) assert.equal(r.since[k], k);
+    if (r.state[k] === 'SIDEWAYS') {
+      assert.ok(r.boxHi[k] > r.boxLo[k] && r.breakUp[k] > r.boxHi[k] && r.breakDown[k] < r.boxLo[k], 'box ' + k);
+      assert.ok(r.boxFrom[k] <= r.since[k] && r.since[k] - r.boxFrom[k] === 39, 'box covers the 40 bars that formed it');
+      assert.ok(d[k].close <= r.breakUp[k] * 1.0000001 && d[k].close >= r.breakDown[k] * 0.9999999, 'still inside its break levels');
+    }
+    // a range ends only with a close beyond its break level
+    if (r.state[k - 1] === 'SIDEWAYS' && r.state[k] === 'UP') assert.ok(d[k].close > r.breakUp[k - 1] * 0.98);
+    if (r.state[k - 1] === 'SIDEWAYS' && r.state[k] === 'DOWN') assert.ok(d[k].close < r.breakDown[k - 1] * 1.02);
+  }
   // down states come with bigger swings than up states on the S&P 500 (a regime read, not a forecast)
   const sz = (st) => SIX.fwdRecord(d, (k) => d[k].time >= from && r.state[k] === st).size;
-  assert.ok(sz('DOWN') > sz('UP') * 1.5);
+  assert.ok(sz('DOWN') > sz('UP') * 1.3);
+});
+
+test('trend on Bitcoin: catches the big downtrends (2018, 2022) and the 2019 and 2023 ranges; weekly bars use their own windows', () => {
+  const d = bars('BTC-USD'), r = SIX.trend(d, {});
+  const at = (day) => { const t = Date.parse(day) / 1000; let k = d.findIndex((b) => b.time >= t); return r.state[k]; };
+  const share = (a, b, st) => { const t0 = Date.parse(a) / 1000, t1 = Date.parse(b) / 1000; let n = 0, m = 0; d.forEach((x, k) => { if (x.time >= t0 && x.time <= t1) { n++; if (r.state[k] === st) m++; } }); return m / n; };
+  assert.ok(share('2018-01-15', '2018-03-31', 'DOWN') > 0.5, '2018 bear ' + share('2018-01-15', '2018-03-31', 'DOWN'));
+  assert.ok(share('2022-04-15', '2022-06-30', 'DOWN') > 0.6, '2022 bear ' + share('2022-04-15', '2022-06-30', 'DOWN'));
+  assert.ok(share('2023-04-15', '2023-10-15', 'SIDEWAYS') > 0.4, '2023 range');
+  assert.ok(share('2020-11-01', '2021-01-31', 'UP') > 0.8, '2020 rally');
+  assert.ok(['UP', 'DOWN', 'SIDEWAYS'].includes(at('2026-12-01')));
+  // the old 200-bar Trend never said DOWN on weekly Bitcoin; weekly bars now use 13 / 8 / 52-week windows
+  const wk = []; for (const b of d) { const w = Math.floor((b.time / 86400 + 3) / 7); const last = wk[wk.length - 1]; if (last && last.w === w) { last.high = Math.max(last.high, b.high); last.low = Math.min(last.low, b.low); last.close = b.close; last.time = b.time; } else wk.push({ w, time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }); }
+  const rw = SIX.trend(wk, {});
+  assert.ok(rw.state.filter((x) => x === 'DOWN').length > 40, 'weekly downtrends seen');
+  assert.deepEqual(rw.state, SIX.trend(wk, { box: 13, mom: 8, volN: 52 }).state);
+});
+
+test('trend draws on the price chart: stretches, the live range box with break levels, a strip along the bottom', () => {
+  const d = bars('SPY').slice(-600);
+  const t0 = d[0].time, t1 = d[d.length - 1].time;
+  const xy = (t, p) => ({ x: (t - t0) / (t1 - t0) * 1000, y: 500 - Math.log(p) * 40 });
+  const svg = SIX.trendSvg(d, { w: 1000, h: 560, xy });
+  assert.ok(svg.length > 200 && !/NaN|undefined/.test(svg), svg.slice(0, 200));
+  assert.ok(/fill="#26a69a"|fill="#ef5350"|fill="#f0b429"/.test(svg), 'history strip');
+  const r = SIX.trend(d, {}), i = r.state.length - 1;
+  if (r.state[i] === 'SIDEWAYS') assert.ok(/breaks up above/.test(svg) && /breaks down below/.test(svg));
+  assert.equal(SIX.trendSvg(d.slice(0, 20), { w: 1000, h: 560, xy }), '');
+  assert.equal(SIX.trendSvg(d, {}), '');
+  const eng = read('jh-chart-engine.js');
+  assert.ok(eng.includes('if(trOn) parts.push(window.JHSix.trendSvg(lastBars, {w:w,h:h,xy:xy}));'));
+  assert.ok(eng.includes('&& !areaOn && !trOn) || !chart'));
+  // Trend is an indicator window (OSC list), not a price-chart overlay (INDS list): the layer must look in OSC
+  assert.ok(eng.includes('OSC.some(function(o){ return o.id==="xtrend"&&o.on&&!o.hide; })'));
+});
+
+test('the ledger takes the Trend box layer off first', () => {
+  const L = require('./fixtures/chart-trend-box/pairs.json'), W = require('./fixtures/chart-rsl-wait/pairs.json');
+  const eng = read('jh-chart-engine.js');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelTrendBox(eng, 'jh-chart-engine.js')), W['jh-chart-engine.js'].after);
+  assert.equal(ledger.peelTrendBox(read('chart.html'), 'chart.html'), read('chart.html'));
 });
 
 test('forecasts: next month volatility and next 5 bars range beat today\'s reading on the S&P 500 since 2013', () => {

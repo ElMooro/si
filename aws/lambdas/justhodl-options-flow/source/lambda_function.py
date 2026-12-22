@@ -4283,6 +4283,8 @@ def generate_signals(vix, skew, pc, gex, sentiment, ff):
 
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
 
     # Auth gate — Origin-bypass mode for justhodl.ai frontend
@@ -4717,12 +4719,3 @@ def lambda_handler(event, context):
 
 
         return {'statusCode': 500, 'headers': HEADERS, 'body': json.dumps({'success': False, 'error': str(e), 'trace': traceback.format_exc(), 'timestamp': datetime.utcnow().isoformat()+'Z'})}
-
-
-
-
-
-
-
-
-

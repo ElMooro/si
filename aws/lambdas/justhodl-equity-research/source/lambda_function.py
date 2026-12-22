@@ -5589,6 +5589,8 @@ def build_gf_extras(raw, ia, iq, ba, bq, ca, closes, spy_closes, quote,
     }
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     chain_guard.begin(event, context)  # trigger cap: continue the chain this run was started by (a root otherwise)
     t0 = time.time()

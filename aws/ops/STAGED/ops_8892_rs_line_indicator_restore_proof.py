@@ -86,16 +86,16 @@ VIEW = "() => { const a = document.querySelector('#rngbar [data-view=\"%s\"]'); 
 
 with report(NAME) as r:
     shots, fails, seen = {}, [], {}
-    r.section("0. the site serves jh-chart-indyoy 1.4.1")
+    r.section("0. the site serves jh-chart-indyoy 1.4.2")
     live = False
     for i in range(50):
-        if 'VERSION = "1.4.1"' in p8040.get("/jh-chart-indyoy.js"):
+        if 'VERSION = "1.4.2"' in p8040.get("/jh-chart-indyoy.js"):
             live = True
             break
         time.sleep(30)
     r.kv(live=live)
     if not live:
-        r.fail("justhodl.ai does not serve jh-chart-indyoy 1.4.1 yet")
+        r.fail("justhodl.ai does not serve jh-chart-indyoy 1.4.2 yet")
         sys.exit(1)
     sp = p8040.ensure_playwright(r.log)
     with sp() as pw:

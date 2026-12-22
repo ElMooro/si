@@ -34,6 +34,8 @@ def weekly():
     return _STATE["weekly"]
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     qs = (event.get("queryStringParameters") or {})
     if qs.get("diag"):                      # ops 3276: client telemetry

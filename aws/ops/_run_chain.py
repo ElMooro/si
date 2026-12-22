@@ -12,7 +12,7 @@ B = "justhodl-dashboard-live"
 PRIVATE = re.compile(r"brain|journal|khalid|position-sizer|ticket|portfolio-snapshot|user|auth|stripe", re.I)
 
 
-def run(r, stages, code_after=None, wait=930, deploy_wait=1500):
+def run(r, stages, code_after=None, wait=930, deploy_wait=1500, same=()):
     import boto3
     from botocore.config import Config
     cfg = Config(retries={"max_attempts": 8, "mode": "adaptive"}, max_pool_connections=16)
@@ -29,7 +29,7 @@ def run(r, stages, code_after=None, wait=930, deploy_wait=1500):
     def one(x):
         fn, ev, key = x
         end = time.time() + deploy_wait
-        while after:
+        while after and fn not in same:              # `same`: engines that only read corrected files, no new code to wait for
             c = lam.get_function_configuration(FunctionName=fn)
             m = datetime.strptime(c["LastModified"], "%Y-%m-%dT%H:%M:%S.%f%z")
             if m >= after and c.get("LastUpdateStatus") == "Successful":

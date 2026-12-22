@@ -30,7 +30,27 @@ def test_the_retired_scorer_has_no_vote_in_the_ideas_list_or_the_ranking():
     for key in ('data/asymmetric-scorer.json', 'opportunities/asymmetric-equity.json'):
         assert provider_flow_research.guard(key, {'top_setups': [1]}) == {}
     assert provider_flow_research.guard('data/deep-value.json', {'a': 1}) == {'a': 1}
+    assert 'return {}, "stopped, last written ' in src('best-ideas')      # its own list reader, which the shared guard never saw
     assert 'provider_flow_research").guard(key' in src('best-ideas') and 'provider_flow_research").covered(key)' in src('master-ranker')
+
+
+def test_the_ideas_list_reader_leaves_a_stopped_file_out():
+    import io
+    import json
+    import time
+    now = datetime.now(timezone.utc)
+    docs = {'data/old.json': {'as_of': (now - timedelta(days=40)).isoformat(), 'top': [{'symbol': 'A', 's': 2}]},
+            'data/new.json': {'as_of': now.isoformat(), 'top': [{'symbol': 'A', 's': 2}]}}
+
+    class S3:
+        def get_object(self, Bucket, Key):
+            return {'Body': io.BytesIO(json.dumps(docs[Key]).encode())}
+    keep = [n for n in ast.parse(src('best-ideas')).body if isinstance(n, ast.FunctionDef) and n.name in ('harvest', 'dig', 'num')]
+    env = {'s3': S3(), 'S3_BUCKET': 'b', 'json': json, 'time': time, 'datetime': datetime, 'timezone': timezone, 'momentum_guard': lambda k, d: d}
+    exec(compile(ast.Module(body=keep, type_ignores=[]), 'ideas', 'exec'), env)
+    row = lambda key: env['harvest'](('x', 'X', key, 'top', 'symbol', 's', 'VALUE', '', None))
+    assert row('data/old.json')[0] == {} and row('data/old.json')[1].startswith('stopped, last written ')
+    assert list(row('data/new.json')[0]) == ['A']
 
 
 def test_sizes_briefs_and_logged_calls_read_only_current_files():

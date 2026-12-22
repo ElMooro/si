@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.4.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.4.2", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -307,20 +307,25 @@
   var REBASE = { rsline: 1, rsl: 1 };
   function fmtLevel(v) { return Math.abs(v) >= 100 ? v.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : v.toFixed(2); }
   var SAY100 = "RS line = 100 where it stood a year before the last bar: above 100 means ahead of the S&P 500 over the last year.";
+  /* runs as a microtask: after the engine has written its own readout and hover in the same paint, and before the screen is drawn, so
+     the raw number never shows for a frame (a setTimeout could let one paint through on a fast repaint) */
+  function soon(fn) { try { Promise.resolve().then(fn); } catch (e) { setTimeout(fn, 0); } }
   function fixReadout(pane, v) {
-    setTimeout(function () {
+    soon(function () {
       var ve = pane.querySelector(".osc-v"); if (!ve || !num(v)) return;
       var t = ve.textContent || "", m = t.match(/^[\s\d.,\u2212-]+/);
       ve.textContent = fmtLevel(v) + (m ? t.slice(m[0].length).replace(/^\s*/, t.slice(m[0].length) ? " " : "") : (t ? " " + t : ""));
       /* in front of the engine's own words, which hold the market top warning (until Dec 21 this replaced them) */
       var was = String(ve.title || ""); if (was.indexOf(SAY100) !== 0) ve.title = SAY100 + (was ? " " + was : "");
-    }, 0);
+    });
   }
   function thinMarks(api, s) {
     var mk0 = s.setMarkers.bind(s), all = [], lastKey = "", got = false; /* the dashed 100 line shares the window and gets no arrows: only the RS line reports */
     function apply() {
-      var span = 0; try { var v = api.timeScale().getVisibleRange(); if (v) span = (tsec(v.to) - tsec(v.from)) / 86400; } catch (e) {}
-      var w = 0; try { w = api.timeScale().width(); } catch (e) {}
+      /* the window follows the price chart, so before it has a range of its own the price chart's range is the one it will show */
+      var span = 0, w = 0;
+      [api, W.jhDeskChart].forEach(function (c) { if (span || !c) return; try { var v = c.timeScale().getVisibleRange(); if (v) span = (tsec(v.to) - tsec(v.from)) / 86400; } catch (e) {} });
+      [api, W.jhDeskChart].forEach(function (c) { if (w || !c) return; try { w = c.timeScale().width(); } catch (e) {} });
       /* about 70 px of room per word */
       var gap = span && w ? span * 70 / Math.max(200, w) : 0, prev = -Infinity, key = Math.round(gap);
       if (key === lastKey) return; lastKey = key;
