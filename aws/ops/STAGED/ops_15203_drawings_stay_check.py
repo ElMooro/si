@@ -94,6 +94,13 @@ class Stay(b.Run):
             if q and q.split(",")[:3] != (was or "").split(",")[:3]:
                 break
         self.page.wait_for_timeout(1800)
+        self.year()
+
+    def year(self):
+        """the second chart shows a short stretch of its newest bars after a change; bring the stretch with the drawings back into view"""
+        ev(self.page, """() => { try { const H = window.JHDrawKit._in.layer().H, C = window.jhDrawCore, q = C.bars(), d = C.drawings(); if (!window.JHProDraw || !d.length) return;
+          const a = Math.min(...d.flatMap(z => z.points.map(p => p.time))); let i = q.findIndex(z => z.time >= a); H.chart.timeScale().setVisibleLogicalRange({from: Math.max(0, i - 8), to: q.length + 4}); C.redraw(); } catch (e) {} }""")
+        self.page.wait_for_timeout(500)
 
     def tf(self, pro, name):
         was = ev(self.page, BARS)
@@ -228,6 +235,7 @@ def go(part, live):
             if pro:
                 ev(t.page, "() => { const e = document.querySelector('.jhdk-svg'); if (e) e.parentElement.scrollIntoView({block: 'center'}); }")
                 t.page.wait_for_timeout(700)
+            t.year()
             t.check("after opening the page again", ids)
             t.shot("reopened")
             t.close()
