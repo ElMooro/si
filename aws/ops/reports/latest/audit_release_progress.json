@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-22T03:19:46.767891+00:00",
+  "observed_at": "2026-12-22T03:20:03.251179+00:00",
   "runs": [
     {
       "id": 50961312389,
@@ -2348,33 +2348,33 @@
             {
               "number": 10,
               "name": "Run script(s)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-22T02:33:16Z",
-              "completed_at": null
+              "completed_at": "2026-12-22T03:19:58Z"
             },
             {
               "number": 11,
               "name": "Regenerate STATE.md snapshot",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:19:58Z",
+              "completed_at": "2026-12-22T03:19:58Z"
             },
             {
               "number": 12,
               "name": "Preserve reviewed audit receipts before commit",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:19:58Z",
+              "completed_at": "2026-12-22T03:19:59Z"
             },
             {
               "number": 13,
               "name": "Commit any new/changed reports or imports",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-22T03:19:59Z",
               "completed_at": null
             },
             {
