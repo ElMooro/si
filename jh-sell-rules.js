@@ -94,6 +94,14 @@
     });
     return out;
   }
+  /* classes where fewer than two rules worked in the test can never read Sell: say so, or a Hold there looks like a clean bill */
+  function cannotSell(doc, name) {
+    if (!doc || !doc.can_sell) return '';
+    var no = CLASS_ORDER.filter(function (c) { return doc.can_sell[c] === false; });
+    if (!no.length) return '';
+    var w = no.map(function (c) { return esc(String(name ? name(c) : c).toLowerCase()); });
+    return '<b>Sell cannot appear for ' + (w.length > 1 ? w.slice(0, -1).join(', ') + ' or ' + w[w.length - 1] : w[0]) + '</b>, because fewer than two rules beat holding there in the test. The most those can read is Watch. ';
+  }
   function chipHtml(row, names, brief) {
     if (!row || !row.v) return '';
     var tip = row.v + (row.why ? ' (' + row.why + ')' : '') + ((row.fire || []).length ? ': ' + row.fire.map(function (id) { return (names && names[id]) || id; }).join(', ') : ': no rule fires');
@@ -327,7 +335,7 @@
       if (rows.length > st.shown) h += '<div class="ps-row" style="margin-top:8px"><button type="button" class="ps-btn" id="sr-more">Show all ' + rows.length + '</button></div>';
       $('sr-signals').innerHTML = h;
       var more = $('sr-more'); if (more) more.onclick = function () { st.shown = 1e9; renderSignals(); };
-      $('sr-signals-note').innerHTML = rows.length + ' of ' + (S.rows || []).length + ' symbols. Rule names are coloured by how the rule tested for that asset class: <span style="color:' + GCOLOR.works + '">worked</span>, <span style="color:' + GCOLOR.mixed + '">mixed</span>, <span style="color:' + GCOLOR.hurts + '">hurt</span>. Levels in red are already broken. Stops at 8% and 15% and the +25% target are counted from today\'s close: count them from your own buy price.';
+      $('sr-signals-note').innerHTML = rows.length + ' of ' + (S.rows || []).length + ' symbols. ' + cannotSell(S, clsName) + 'Rule names are coloured by how the rule tested for that asset class: <span style="color:' + GCOLOR.works + '">worked</span>, <span style="color:' + GCOLOR.mixed + '">mixed</span>, <span style="color:' + GCOLOR.hurts + '">hurt</span>. Levels in red are already broken. Stops at 8% and 15% and the +25% target are counted from today\'s close: count them from your own buy price.';
     }
 
     function renderResearch() {
@@ -363,5 +371,5 @@
   }
 
   return { version: VERSION, esc: esc, pct: pct, spct: spct, edge: edge, rankRules: rankRules, yearEdges: yearEdges, yoy: yoy,
-           breadth: breadth, filterRows: filterRows, chipHtml: chipHtml, client: client, yearChart: yearChart, mount: mount };
+           breadth: breadth, filterRows: filterRows, chipHtml: chipHtml, cannotSell: cannotSell, client: client, yearChart: yearChart, mount: mount };
 });

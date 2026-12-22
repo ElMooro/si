@@ -92,6 +92,8 @@ def apply_part(state, part, kinds):
                 state["macro"].append({"a": a["id"], "n": a.get("name"), "call": a["call"], "label": a.get("label"), "t0": t, "h": a.get("h") or 3,
                                        "p_up": a.get("p_up"), "score": a.get("score"), "hist": a.get("hist"), "outcome": a.get("outcome"),
                                        "base": a.get("base")})
+    for c in part.get("corrections") or []:
+        state.setdefault("corrections", []).append(dict(c, logged_at=t, in_part=part["id"]))
     state["parts"].append({"id": part["id"], "day": part["day"], "t": t, "sha": part.get("sha"), "n": part.get("n_calls")})
     return opened, closed, changed
 

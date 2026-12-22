@@ -27,7 +27,7 @@ MAP = {
     "FTSEMIB.MI": "EWI", "000001.SS": "ASHR", "^STOXX50E": "FEZ", "^STOXX": "VGK", "^STI": "EWS", "^JKSE": "EIDO", "^KLSE": "EWM",
     "^RUT": "IWM", "^DJI": "DIA", "^TASI.SR": "KSA", "^TA125.TA": "EIS",
 }
-# FMP pairs quoted per dollar are shown by the opportunity finder as the dollar value of the other currency
+# a pair is graded as the pair: a sell of USDJPY is a sell of the dollar against the yen. "FX:JPY" is the yen's value in dollars
 FX_BY_PAIR = {"EURUSD": "EUR", "GBPUSD": "GBP", "AUDUSD": "AUD", "NZDUSD": "NZD", "USDJPY": "JPY", "USDCHF": "CHF", "USDCAD": "CAD",
               "USDMXN": "MXN", "USDKRW": "KRW", "USDCNY": "CNY", "USDCNH": "CNY", "USDINR": "INR", "USDSGD": "SGD", "USDNOK": "NOK",
               "USDSEK": "SEK", "USDBRL": "BRL", "USDZAR": "ZAR", "USDTRY": "TRY"}
@@ -105,8 +105,8 @@ SOURCES = [
     ("rb_sectors", "Regime board: top 5 sectors", "Regime board", "buy", "/regime-board.html", RBP),
     ("rb_etfs", "Regime board: top 5 ETFs", "Regime board", "buy", "/regime-board.html", RBP),
     ("rb_stocks", "Regime board: top 5 stocks", "Regime board", "buy", "/regime-board.html", RBP),
-    ("sell_now", "Sell signals: sell", "Sell signals", "sell", "/sell-signals.html", SS),
-    ("sell_watch", "Sell signals: watch", "Sell signals", "wide_sell", "/sell-signals.html", SS),
+    ("sell_now", "Sell signals: sell", "Sell signals", "sell", "/sell.html", SS),
+    ("sell_watch", "Sell signals: watch", "Sell signals", "wide_sell", "/sell.html", SS),
     ("pb_bl_balanced", "Portfolio builder: balanced", "Portfolio builder", "book", "/portfolio-builder.html", PB),
     ("pb_bl_growth", "Portfolio builder: growth", "Portfolio builder", "book", "/portfolio-builder.html", PB),
     ("pb_bl_cautious", "Portfolio builder: cautious", "Portfolio builder", "book", "/portfolio-builder.html", PB),
@@ -133,11 +133,14 @@ def num(v):
         return None
 
 
-def instrument(code):
-    """the engine's code -> the symbol it is graded on, or None when no free daily price exists."""
+def instrument(code, listed=False):
+    """the engine's code -> the symbol it is graded on, or None when no free daily price exists. listed=True: the engine publishes
+    tickers, so INR is Infinity Natural Resources and NOK is Nokia, not two currencies."""
     c = str(code or "").strip().upper()
     if not c or c.startswith("FF:") or c.startswith("GOV:"):
         return None
+    if listed and c in CUR:
+        return c
     if c in MAP:
         return MAP[c]
     if c in FUTURES:
@@ -145,7 +148,7 @@ def instrument(code):
     if c.endswith("USD") and c[:-3] in COINS:
         return c[:-3] + "-USD"
     if c in FX_BY_PAIR:
-        return MAP.get("FX:" + FX_BY_PAIR[c])
+        return c + "=X" if c.startswith("USD") else MAP.get("FX:" + FX_BY_PAIR[c])
     if c in CUR:
         return MAP.get("FX:" + c)
     if c.startswith("^") or c.startswith("FX:") or ":" in c or " " in c:
@@ -153,8 +156,8 @@ def instrument(code):
     return c
 
 
-def row(code, side, rank=None, score=None, name=None, px=None, day=None, stop=None, target=None, days=None):
-    k = instrument(code)
+def row(code, side, rank=None, score=None, name=None, px=None, day=None, stop=None, target=None, days=None, listed=False):
+    k = instrument(code, listed)
     r = {"k": k, "s": side}
     if k != str(code):
         r["o"] = str(code)
@@ -249,8 +252,8 @@ def read_screener(d):
     head = d.get("head") or {}
     if not rows or "gate_open" not in head:
         raise ValueError("no screener rows")
-    fits = [row(r.get("sym"), "buy", i + 1, r.get("pass"), r.get("name"), r.get("px"), r.get("date")) for i, r in enumerate(x for x in rows if x.get("fits"))]
-    lean = [row(r.get("sym"), "buy", None, None, r.get("name"), r.get("px"), r.get("date")) for r in rows if r.get("lean") == "lean buy"]
+    fits = [row(r.get("sym"), "buy", i + 1, r.get("pass"), r.get("name"), r.get("px"), r.get("date"), listed=True) for i, r in enumerate(x for x in rows if x.get("fits"))]
+    lean = [row(r.get("sym"), "buy", None, None, r.get("name"), r.get("px"), r.get("date"), listed=True) for r in rows if r.get("lean") == "lean buy"]
     return {"strict_now": {"calls": [dict(r) for r in fits] if head.get("gate_open") else [], "hist": None,
                            "text": None if head.get("gate_open") else "no strict buys while the market gate is closed"},
             "strict_fit": {"calls": fits, "hist": None}, "lean_buy": {"calls": lean, "hist": None}}
@@ -304,7 +307,7 @@ def read_pick_stocks(d):
             if v is not None and v >= TOP_FIFTH:
                 got.append((v, r))
         got.sort(key=lambda x: (-x[0], str(x[1].get("t"))))
-        out["pm_" + m] = {"calls": [row(r.get("t"), "buy", i + 1, v, r.get("name"), days=30) for i, (v, r) in enumerate(got)], "hist": None}
+        out["pm_" + m] = {"calls": [row(r.get("t"), "buy", i + 1, v, r.get("name"), days=30, listed=True) for i, (v, r) in enumerate(got)], "hist": None}
     return out
 
 
@@ -349,7 +352,7 @@ def read_themes(d):
     th = sorted(th, key=lambda t: t.get("rank") or 999)[:5]
     out = {"theme_hot": {"calls": [row(t.get("line"), "buy", i + 1, t.get("heat"), t.get("name"), days=30) for i, t in enumerate(th)], "hist": d.get("verdict")}}
     for sid, key, n in (("theme_etf", "top_etfs", 25), ("theme_stk", "top_stocks", 40)):
-        out[sid] = {"calls": [row(r.get("t"), "buy", i + 1, r.get("heat"), r.get("name"), days=30) for i, r in enumerate(_dicts(d.get(key))[:n])], "hist": None}
+        out[sid] = {"calls": [row(r.get("t"), "buy", i + 1, r.get("heat"), r.get("name"), days=30, listed=True) for i, r in enumerate(_dicts(d.get(key))[:n])], "hist": None}
     return out
 
 
@@ -359,7 +362,7 @@ def read_sell(d):
         raise ValueError("only %d rows" % len(rows))
     out = {}
     for sid, v in (("sell_now", "Sell"), ("sell_watch", "Watch")):
-        out[sid] = {"calls": [row(r.get("t"), "sell", None, len(r.get("fire") or []), r.get("n"), r.get("px"), r.get("d0")) for r in rows if r.get("v") == v], "hist": None}
+        out[sid] = {"calls": [row(r.get("t"), "sell", None, len(r.get("fire") or []), r.get("n"), r.get("px"), r.get("d0"), listed=True) for r in rows if r.get("v") == v], "hist": None}
     return out
 
 
@@ -371,7 +374,7 @@ def read_asset_picker(d):
         b = (edge.get(k) or {}).get("backed")
         return None if b is None else ("edge" if b else "none")
     held = [a for a in assets if a.get("held_now")]
-    return {"ap_stk": {"calls": [row(r.get("sym"), "buy", i + 1, r.get("score"), r.get("name"), days=365) for i, r in enumerate(st[:40])], "hist": v("stocks")},
+    return {"ap_stk": {"calls": [row(r.get("sym"), "buy", i + 1, r.get("score"), r.get("name"), days=365, listed=True) for i, r in enumerate(st[:40])], "hist": v("stocks")},
             "ap_ast": {"calls": [row(r.get("sym"), "buy", i + 1, r.get("score"), r.get("name"), days=30) for i, r in enumerate(held)], "hist": v("assets")}}
 
 
@@ -410,7 +413,7 @@ def read_best(d):
     the last month end, or bills while the market regime reads risk off)."""
     if not isinstance(d.get("picks"), list):
         raise ValueError("no picks")
-    out = {"best_trades": {"calls": [row(r.get("t"), "buy", r.get("rank"), r.get("reward_risk"), r.get("name"), r.get("px"), r.get("px_date"), r.get("stop"), days=30)
+    out = {"best_trades": {"calls": [row(r.get("t"), "buy", r.get("rank"), r.get("reward_risk"), r.get("name"), r.get("px"), r.get("px_date"), r.get("stop"), days=30, listed=True)
                                      for r in _dicts(d["picks"])], "hist": None}}
     held = d.get("held") or {}
     if held.get("position") == "cash":

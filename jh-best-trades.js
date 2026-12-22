@@ -21,7 +21,7 @@
   function monthName(m) { return MON[+m.slice(5, 7) - 1] + " " + m.slice(0, 4); }
   function dayName(d) { return d ? MON[+d.slice(5, 7) - 1].slice(0, 3) + " " + (+d.slice(8, 10)) + ", " + d.slice(0, 4) : ""; }
   function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
-  function chartHref(t) { return "/chart.html?symbol=" + encodeURIComponent(t); }
+  function chartHref(t) { return "/chart.html?symbol=" + encodeURIComponent(/^FX:/.test(t) ? t.slice(3) + "USD" : t); }
 
   /* ---------------------------------------------------------------- banner */
   function bannerHtml(doc) {

@@ -58,7 +58,7 @@
     var best = on.slice().sort(function (a, b) { return (b.ev || -9) - (a.ev || -9); })[0];
     var tiles = [
       ['Assets with a proven setup', on.length + ' / ' + rows.length, 'at least one method that passed both periods'],
-      ['Methods proven', good.length + ' / ' + (D.methods || []).length, 'beat holding the same assets in 1996-2010 and 2011 on'],
+      ['Methods proven', good.length + ' / ' + (D.methods || []).length, 'beat holding the same assets in 1996-2010 and 2011 on, by two error bars'],
       ['Best odds now', best ? esc(best.n) : '—', best ? 'target first ' + (num(best.p_hit) ? best.p_hit.toFixed(0) + '%' : '—') + ', ' + fr(best.ev) + ' a bet' : ''],
       ['Holding everything', fr(bo.ev), 'same plan on every asset, 2011 on (' + (bo.n || 0) + ' bets)'],
       ['Plan', '-' + (D.stop_k || 0.75) + 'x vol / +' + ((D.reward || 2) * (D.stop_k || 0.75)).toFixed(1) + 'x vol', 'stop / target, ' + (D.horizon_days || 63) + ' trading days'],
@@ -297,7 +297,7 @@
     $('of-asset-years').innerHTML = ys.length ? h + '</tbody></table>' : '<p class="mut" style="padding:8px">No proven setup has closed on this asset yet.</p>';
     var row = (D.rows || []).filter(function (r) { return r.s === S.asset; })[0];
     $('of-asset-note').innerHTML = esc(d.n || S.asset) + ': ' + rows.length + ' month-ends since ' + esc(rows[0].d) + '. Dots mark months when a proven method was on' +
-      (row ? '. Today: stop ' + fpx(row.stop) + ' (' + fp(row.stop_pct) + '), target ' + fpx(row.target) + ' (' + fp(row.target_pct) + ')' : '') + '. <a href="/chart.html?t=' + encodeURIComponent(S.asset) + '">Open on the chart</a>';
+      (row ? '. Today: stop ' + fpx(row.stop) + ' (' + fp(row.stop_pct) + '), target ' + fpx(row.target) + ' (' + fp(row.target_pct) + ')' : '') + '. <a href="/chart.html?t=' + encodeURIComponent(/^FX:/.test(S.asset) ? S.asset.slice(3) + 'USD' : S.asset) + '">Open on the chart</a>';
   }
   function drawAssetSel() {
     var sel = $('of-asset-sel'); if (!sel) return;

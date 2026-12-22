@@ -8,6 +8,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.append(os.path.join(HERE, "..", "..", "..", "shared"))
 
 import sr_rules as R            # noqa: E402
 import sr_universe as U         # noqa: E402

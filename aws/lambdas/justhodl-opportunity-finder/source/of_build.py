@@ -22,6 +22,7 @@ SPLIT = "2011-01-01"         # tuned before, checked from here on
 START = "1996-01-01"
 RANK_WIN = 60                # month-ends in an own-history rank
 RANK_MIN = 24
+T_MIN = 2.0                  # a method counts as proven only when its 2011-on edge is two error bars from zero
 KNN = 20
 KNN_MIN = 40
 ANALOG_FEATS = ("m1", "m3", "m6", "m12", "stretch", "dd", "volr")
@@ -349,6 +350,26 @@ RULES = {
 METHOD_ORDER = ["cheap_opt", "analog", "washout", "drawdown", "cot_short", "fear", "vol_spike", "trend", "carry", "value", "ml"]
 
 
+def month_t(on, base):
+    """how many error bars the edge stands from zero. Assets move together inside a month and a three-month trade overlaps
+    the next two starts, so each month is one reading (method's average result less every asset's) with two lags of overlap."""
+    a, b = {}, {}
+    for r in on:
+        a.setdefault(r["d"][:7], []).append(r["out"]["r"])
+    for r in base:
+        b.setdefault(r["d"][:7], []).append(r["out"]["r"])
+    x = [sum(v) / len(v) - sum(b[m]) / len(b[m]) for m, v in sorted(a.items()) if b.get(m)]
+    n = len(x)
+    if n < 12:
+        return None
+    mu = sum(x) / n
+    e = [v - mu for v in x]
+    s = sum(v * v for v in e)
+    for lag in (1, 2):
+        s += 2 * (1 - lag / 3.0) * sum(e[i] * e[i - lag] for i in range(lag, n))
+    return round(mu / math.sqrt(s / n / n), 2) if s > 0 else None
+
+
 def summarize(rs):
     """record of a set of closed outcomes."""
     rs = [r for r in rs if r]
@@ -375,7 +396,8 @@ def record(rows_all, flag):
            "base_in": summarize([r["out"] for r in base_i]), "base_out": summarize([r["out"] for r in base_o])}
     rec["edge_in"] = _edge(rec["in"], rec["base_in"])
     rec["edge_out"] = _edge(rec["out"], rec["base_out"])
-    rec["passed"] = bool(rec["edge_in"] is not None and rec["edge_out"] is not None and rec["edge_in"] > 0
+    rec["t_in"], rec["t_out"] = month_t(on_i, base_i), month_t(on_o, base_o)
+    rec["passed"] = bool((rec["t_out"] or 0) >= T_MIN and rec["edge_in"] is not None and rec["edge_out"] is not None and rec["edge_in"] > 0
                          and rec["edge_out"] > 0 and rec["out"]["n"] >= 20)
     return rec
 
@@ -857,7 +879,7 @@ def assemble(assets, side, as_of, ml_cache=None, log=print, deadline=None):
     for s, rs in per.items():
         detail[s] = [{"d": r["d"], "px": _r(r["px"], 6), "on": [k for k in flags_of(r, rules)],
                       "ml": r.get("ml"), "an": _r(r.get("an_ev"), 2),
-                      "o": ([r["out"]["hit"][0], _r(r["out"]["r"], 2), r["out"]["days"]] if r["out"] else None)}
+                      "o": ([{"target": "t", "stop": "s"}.get(r["out"]["hit"], "x"), _r(r["out"]["r"], 2), r["out"]["days"]] if r["out"] else None)}
                      for r in rs if r["d"] >= START]
     doc = {"as_of": as_of, "horizon_days": H, "stop_k": STOP_K, "reward": REWARD, "split": SPLIT, "start": START,
            "analog_line": thr, "options": opt, "rows": rows, "cash_like": cash_like, "methods": methods, "passed": sorted(passed),

@@ -37,6 +37,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import market_symbols as MS
 import rr_build as RB
 import rr_chains as RC
 import rr_options as O
@@ -44,7 +45,7 @@ import rr_math as M
 import rr_universe as U
 
 ENGINE = "justhodl-risk-reward"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/risk-reward.json"
 SYM = "data/risk-reward/s/%s.json"
@@ -127,13 +128,14 @@ def fmp_rows(key, sym, since, to=None):
     q = "symbol=%s&from=%s%s&apikey=%s" % (urllib.parse.quote(sym), since, ("&to=" + to) if to else "",
                                            urllib.parse.quote(key))
     out = []
-    try:
-        data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted?" + q))
-        for x in data if isinstance(data, list) else []:
-            if isinstance(x, dict):
-                out.append((x.get("date"), x.get("adjClose"), x.get("volume")))
-    except Exception:  # noqa: BLE001
-        out = []
+    if not MS.plain_close(sym):   # pairs, coins, futures and indexes: FMP rounds some "adjusted" closes to the cent
+        try:
+            data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted?" + q))
+            for x in data if isinstance(data, list) else []:
+                if isinstance(x, dict):
+                    out.append((x.get("date"), x.get("adjClose"), x.get("volume")))
+        except Exception:  # noqa: BLE001
+            out = []
     if not out:
         try:
             data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/light?" + q))
@@ -177,7 +179,10 @@ def own_rows(client, key, sym, today, deadline):
             out += fmp_rows(key, sym, a, b)
         return sorted({r[0]: r for r in out}.values())
     try:
-        if rows:
+        if rows and MS.plain_close(sym) and held.get("src") != "plain":
+            new = whole()
+            rows = [] if new else rows
+        elif rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
             if rebased(rows, new):
                 new, rows = whole(), []
@@ -191,17 +196,25 @@ def own_rows(client, key, sym, today, deadline):
     merged = {r[0]: r for r in rows}
     merged.update({r[0]: r for r in new})
     rows = sorted(merged.values())
-    put_json(client, BANK + qsym(sym) + ".json.gz", {"sym": sym, "rows": [list(r) for r in rows], "at": today})
+    put_json(client, BANK + qsym(sym) + ".json.gz", {"sym": sym, "rows": [list(r) for r in rows], "at": today,
+                                                   "src": "plain" if MS.plain_close(sym) else "adjusted"})
     return rows
 
 
 def bank_rows(client, sym):
     doc = get_json(client, RE_BANK + qsym(sym) + ".json.gz") or {}
+    if MS.plain_close(sym) and doc.get("src") != "plain":
+        return []        # banked while FMP's rounded "adjusted" close was used: this engine reads the plain close itself
     return [tuple(r) for r in doc.get("rows") or []]
 
 
 def rows_for(client, key, sym, today, deadline):
-    """The risk engine's rows when it keeps the symbol, else (or when its file is missing or thin) this engine's own."""
+    """The risk engine's rows when it keeps the symbol, else (or when its file is missing or thin) this engine's own.
+    A currency held against the dollar ("FX:JPY") is its pair, turned over when the pair counts units per dollar."""
+    if MS.is_fx_id(sym):
+        pair, flip = MS.fx_source(sym)
+        rows, bank = rows_for(client, key, pair, today, deadline)
+        return ([(r[0], 1.0 / r[1], 0.0) for r in rows if r[1]] if flip else rows), bank
     rows = bank_rows(client, sym)
     if len(rows) >= 260:
         return rows, "risk-engine"
@@ -297,6 +310,8 @@ def read_picks(client):
             found.append({"id": src["id"], "name": src["name"], "key": key, "rows": len(rows),
                           "at": (doc.get("generated_at") or doc.get("as_of")) if isinstance(doc, dict) else None})
             for r in rows:
+                if r["s"] == "CASH":     # the portfolio builder's cash line, not the bank whose ticker is CASH
+                    continue
                 r["s"] = norm(r["s"])
                 by.setdefault(r["s"], []).append(r)
             break
@@ -334,7 +349,7 @@ def calibration(client, key, today, force, deadline):
 
 def options(client, opt_in, rf, deadline, dry=False):
     """Payoff maps from real option quotes: S&P 500 first, key markets, then picks with the best odds of a win."""
-    keys = [s for s in [U.BENCH] + list(U.KEY) if s in opt_in]
+    keys = [s for s in dict.fromkeys([U.BENCH] + list(U.KEY)) if s in opt_in]
     rest = sorted((s for s in opt_in if s not in keys), key=lambda s: -(opt_in[s].get("pw") or 0))
     want = (keys + rest)[:OPT_MAX]
     if not want or time.time() > deadline - 60:
@@ -361,7 +376,8 @@ def options(client, opt_in, rf, deadline, dry=False):
                             "banked copy when it has one). Odds: the symbol's own daily moves since 1996 (FMP) and "
                             "the option market's at-the-money implied volatility."})
         made.append(m)
-        best = max((x for x in m["strategies"] if x.get("hist")), key=lambda x: x["hist"]["ev"], default=None)
+        # the best is picked among structures priced from live quotes only; one priced from a model is never put forward
+        best = max((x for x in m["strategies"] if x.get("hist") and not x.get("model")), key=lambda x: x["hist"]["ev"], default=None)
         rows.append({"s": s, "n": m["n"], "exp": m["expiry"], "days": m["cal_days"], "iv": m["iv"],
                      "best": best and {"key": best["key"], "name": best["name"], "pop": best["hist"]["pop"],
                                        "ev": best["hist"]["ev"]}})
@@ -408,7 +424,9 @@ def run(event=None, context=None):
     spy_rows = rows_for(client, key, U.BENCH, today, deadline)[0]
     if len(spy_rows) < 5000:
         raise RuntimeError("S&P 500 fund history too short")
-    q = names(key, extra) if key and extra else {}
+    oldest_ok = (date.fromisoformat(spy_rows[-1][0]) - timedelta(days=10)).isoformat()
+    q = names(key, [s for s in extra if not MS.is_fx_id(s)]) if key and extra else {}
+    q.update({s: {"name": MS.fx_name(s)} for s in extra if MS.is_fx_id(s)})
 
     loop_deadline = deadline - (0 if event.get("no_options") else OPT_SECONDS - 30)  # room for the payoff maps
     def load(sym):
@@ -449,11 +467,14 @@ def run(event=None, context=None):
         if not det:
             notes[sym] = row
             continue
+        if det["as_of"] < oldest_ok:
+            notes[sym] = "last close %s, not a current price" % det["as_of"]
+            continue
         own_n += bank == "own"
         meta = uni.get(sym) or {}
         pk = picks.get(sym) or []
         name = meta.get("n") or next((p.get("n") for p in pk if p.get("n")), None) or (q.get(sym) or {}).get("name") or sym
-        det.update({"n": name, "k": meta.get("k") or ("coin" if sym.endswith("USD") and len(sym) <= 8 else "stock"),
+        det.update({"n": name, "k": meta.get("k") or {"crypto": "coin", "currency": "currency", "commodity": "commodity", "index": "index"}.get(MS.class_of(sym), "stock"),
                     "sec": meta.get("sec"), "bank": bank, "engine": ENGINE, "version": VERSION})
         row.update({"n": name, "k": det["k"], "sec": meta.get("sec"),
                     "mc": meta.get("mc") or (q.get(sym) or {}).get("cap"), "sp": bool(meta.get("sp")),

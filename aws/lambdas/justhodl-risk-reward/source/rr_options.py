@@ -143,7 +143,7 @@ def atm_iv(rows, S, T=None, r=0.0, hv=None):
                and sane_iv(c.get("yiv"), hv)]
     if not got:
         return None
-    got = sorted(got)[:4] if len(got) > 4 else sorted(got)
+    got = sorted(got[:4])      # rows came nearest strike first: the four nearest, not the four lowest
     n = len(got)
     return got[n // 2] if n % 2 else 0.5 * (got[n // 2 - 1] + got[n // 2])
 

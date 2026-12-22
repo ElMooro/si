@@ -340,7 +340,7 @@ def drift(reports, day):
     full for 63 days after the report, half to 126, none after 190 (the drift is mostly done by then)."""
     if not reports:
         return None
-    i = bisect.bisect_right([r["date"] for r in reports], day) - 1
+    i = bisect.bisect_left([r["date"] for r in reports], day) - 1      # a report dated today may come out after this close
     if i < 0:
         return None
     last = reports[i]

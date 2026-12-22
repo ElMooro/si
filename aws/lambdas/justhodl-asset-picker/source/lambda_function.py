@@ -44,7 +44,7 @@ import pk_signals as S
 import pk_universe as U
 
 ENGINE = "justhodl-asset-picker"
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-picker.json"
 RECORD = "data/asset-picker/record.json"
@@ -240,14 +240,25 @@ def monthly_from_daily(rows):
     return out
 
 
-def refresh_px(client, api, t, today, force=False):
-    """Monthly closes (dividends in) with volatility, refreshed once a new month has closed."""
+def last_session(today):
+    """the weekday before today: the newest close a run is sure to find."""
+    d = date.fromisoformat(today) - timedelta(days=1)
+    while d.weekday() > 4:
+        d -= timedelta(days=1)
+    return d.isoformat()
+
+
+def refresh_px(client, api, t, today, force=False, daily=False):
+    """Monthly closes (dividends in) with volatility, refreshed once a new month has closed. daily=True (companies in the
+    index now, whose running month is ranked every day) also reads the new days of the running month."""
     held = get_json(client, bkey("pm", t))
     if held and not force:
         last = held.get("last_day") or ""
-        if held.get("dead") or (last and A.month_end(last) >= A.month_end(today)) or held.get("at") == today:
+        if daily and not held.get("dead") and held.get("at") != today and last < last_session(today):
+            pass
+        elif held.get("dead") or (last and A.month_end(last) >= A.month_end(today)) or held.get("at") == today:
             return held, "bank"
-        if last and (date.fromisoformat(today) - date.fromisoformat(held.get("at") or "2000-01-01")).days < 5 and A.month_end(last) == A.shift(A.month_end(today), -1):
+        elif last and (date.fromisoformat(today) - date.fromisoformat(held.get("at") or "2000-01-01")).days < 5 and A.month_end(last) == A.shift(A.month_end(today), -1):
             return held, "bank"
     try:
         if held and held.get("tail"):
@@ -515,7 +526,7 @@ def build_assets(client, fred, log, until):
             rows = [(d, 1.0 / v) for d, v in rows]
         m = A.to_monthly(rows, "1985-01-01", until)
         if len(m) >= 40:
-            out.append(A.Asset(code, name + " vs the dollar", "Currencies", m, "price (no interest)"))
+            out.append(A.Asset("FX:" + code, name + " vs the dollar", "Currencies", m, "price (no interest)"))
     return out, notes
 
 
@@ -621,7 +632,7 @@ def run(event=None):
             ident = None
             if t not in current or t in removed_names:
                 ident = check_identity(client, api, t, removed_names, today) if t in removed_names else None
-            pm, s1 = refresh_px(client, api, t, today)
+            pm, s1 = refresh_px(client, api, t, today, daily=t in current)
             pm = pm or {}
             if t in fund_set and t not in every:
                 return t, {"pm": pm, "mc": {}, "fs": {}, "ident": None, "how": (s1, "fund", "fund"), "fund": True}
@@ -905,7 +916,8 @@ def run(event=None):
                 continue
             ideas.append({"sym": x["sym"], "name": x["name"], "class": x["class"], "exp_12m": r4((x["exp_12m"] or 0) + cash_now),
                           "vol": x["vol"], "score": r4(x["exp_12m"] / max(x["vol"] or 0, VOL_FLOOR)),
-                          "win": x["win"], "p10": x["p10"], "p90": x["p90"],
+                          "win": x["win"], "p10": None if x["p10"] is None else r4(x["p10"] + cash_now),
+                          "p90": None if x["p90"] is None else r4(x["p90"] + cash_now),
                           "backed": bool(edge["assets"]["backed"] and x.get("held_now")),
                           "how": "same regime and trend in earlier months (%d months)%s"
                                  % (x["same_months"] or 0, "; held now by the %s rule" % chosen if x.get("held_now") else "")})
@@ -915,10 +927,10 @@ def run(event=None):
             if (x.get("same_months") or 0) < MIN_SAME:
                 short.append(x["sym"])
                 continue
-            fs = (x["exp_12m"] - cash_now - (x.get("fee") or 0) / 100.0) / max(x.get("vol") or 0, VOL_FLOOR)
+            fs = (x["exp_12m"] - cash_now) / max(x.get("vol") or 0, VOL_FLOOR)
             ideas.append({"sym": x["sym"], "name": x.get("name"), "class": "Fund", "exp_12m": x.get("exp_12m"), "vol": x.get("vol"),
                           "score": r4(fs), "win": x.get("win"), "p10": None, "p90": None, "backed": edge["funds"]["backed"],
-                          "how": "fund scorecard, after its fee (%d months like today)" % x["same_months"]})
+                          "how": "fund scorecard, returns already after its fee (%d months like today)" % x["same_months"]})
     seen = set()
     uniq = []
     # ideas whose method beat its own basket since 2011 come first, then the rest, each by return for the risk
@@ -997,7 +1009,7 @@ def run(event=None):
     put_json(client, IDEAS, {"engine": ENGINE, "version": VERSION, "generated_at": doc["generated_at"], "as_of": today,
                              "cash_rate": cash_now, "regime": regime_now,
                              "columns_note": "exp_12m = estimated return over the next 12 months (cash included); vol = yearly volatility; "
-                                             "score = (exp_12m - cash) / vol for stocks, (exp_12m - cash - fee) / max(vol, 5%) for funds, "
+                                             "score = (exp_12m - cash) / vol for stocks, (exp_12m - cash) / max(vol, 5%) for funds, "
                                              "expected return over cash / max(vol, 5%) for assets; assets and funds with fewer than 24 earlier "
                                              "months like today are not listed (see left_out)",
                              "left_out": short,

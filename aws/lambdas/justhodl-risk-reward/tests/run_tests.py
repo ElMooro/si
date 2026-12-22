@@ -6,6 +6,7 @@ import sys
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "source"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "..", "shared"))
 import rr_build as B   # noqa: E402
 import rr_math as M    # noqa: E402
 import rr_universe as U   # noqa: E402

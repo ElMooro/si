@@ -247,6 +247,11 @@
   }
 
   /* ---------------------------------------------------------------- the log, the older signals, the method */
+  function fixHtml(d) {
+    var L = d.corrections || []; if (!L.length) return "";
+    return "<div class='pm-status'><b>Corrections to the record.</b> The calls below were logged from readings that turned out to be wrong. They stay in the log as they were written. A call its engine dropped before its first close never started, so it has no result.</div>" +
+      "<ul class='pm-list'>" + L.map(function (c) { return "<li><b>" + day(c.day) + " entry, found " + day(c.found) + ":</b> " + esc(c.text) + " <span class='pm-dim'>Lists: " + (c.lists || []).map(esc).join(", ") + ". " + plural(c.calls || 0, "call") + ", " + Number(c.withdrawn || 0).toLocaleString("en-US") + " withdrawn before the first close.</span></li>"; }).join("") + "</ul>";
+  }
   function logHtml(d) {
     var L = d.log || {}, h = "<div class='pm-status'>" + (L.ok ? "<b class='pos'>Unbroken.</b> " : "<b class='neg'>Broken at " + esc(L.broken_at) + ".</b> ") + plural(L.total || 0, "log entry") + ", each written once and carrying the fingerprint of the one before, so a changed call would show here.</div>";
     h += "<div class='pm-scroll' style='margin-top:10px'><table class='pm-tbl'><tr><th>Entry</th><th>Written (UTC)</th><th class='num'>Calls</th><th>Fingerprint</th></tr>" + (L.parts || []).slice(0, 14).map(function (p) { return "<tr><td class='nm'>" + esc(p.id) + "</td><td>" + esc(String(p.t || "").slice(0, 16).replace("T", " ")) + "</td><td class='num'>" + Number(p.n || 0).toLocaleString("en-US") + "</td><td class='pm-dim' style='font-family:var(--mono)'>" + esc(String(p.sha || "").slice(0, 20)) + "</td></tr>"; }).join("") + "</table></div>";
@@ -277,7 +282,7 @@
       "A buy is right when it beats the S&amp;P 500. A sell is right when the name does worse than it. The results a week, a month, three months, six months and a year after each call are kept as first graded.",
       "Following a list means equal parts of every open call, rebalanced daily, and Treasury bills when it is empty. A timing signal holds its own share of the S&amp;P 500. Trading costs are not counted.",
       "No verdict before 126 trading days, about six months. After that a list is called working when its lead over 5-day blocks has a t-stat of 2 or more, and not working at minus 2.",
-      "Indexes, currencies and commodities are graded on the fund that tracks them. Heating oil, cotton, coffee and cattle use the front futures contract.",
+      "Indexes, currencies and commodities are graded on the fund that tracks them, and a dollar pair on the pair itself. Heating oil, cotton, coffee and cattle use the front futures contract.",
       "The wide nets (lean buy, sell-signal watch) hold hundreds of names, so they are judged as one basket."];
     return "<ul class='pm-list'>" + li.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul><p class='pm-note'><b>Not covered:</b></p><ul class='pm-list'>" + (d.not_covered || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul><p class='pm-note'>Sources: " + (d.source || []).map(function (s) { return "<a href='" + esc(s.url) + "'>" + esc(s.name) + "</a>"; }).join("; ") + "</p>";
   }
@@ -319,7 +324,7 @@
     function paint() {
       var D = st.doc; $("ls-status").innerHTML = "<b>" + esc(D.headline) + "</b> " + (D.first_close ? "Prices to " + day(D.as_of) + ", updated " : "Updated ") + esc(String(D.generated_at || "").slice(0, 16).replace("T", " ")) + " UTC.";
       $("ls-tiles").innerHTML = tilesHtml(D); $("ls-timing").innerHTML = timingHtml(D); $("ls-heat").innerHTML = heatHtml(D); $("ls-dec").innerHTML = decisionsHtml(D); $("ls-macro").innerHTML = macroHtml(D);
-      $("ls-changes").innerHTML = changesHtml(D, names()); $("ls-log").innerHTML = logHtml(D); $("ls-older").innerHTML = olderHtml(D.older); $("ls-method").innerHTML = methodHtml(D);
+      $("ls-changes").innerHTML = changesHtml(D, names()); $("ls-log").innerHTML = fixHtml(D) + logHtml(D); $("ls-older").innerHTML = olderHtml(D.older); $("ls-method").innerHTML = methodHtml(D);
       var fams = FAMS.filter(function (f) { return (D.rows || []).some(function (r) { return r.family === f; }); });
       $("ls-fams").innerHTML = ["all"].concat(fams).map(function (f) { return "<button type='button' data-ls-fam='" + esc(f) + "'>" + (f === "all" ? "All" : esc(f)) + "</button>"; }).join("");
       $("ls-list").innerHTML = "<option value='all'>Every list</option>" + (D.rows || []).filter(function (r) { return r.kind === "buy" || r.kind === "sell"; }).map(function (r) { return "<option value='" + esc(r.id) + "'>" + esc(r.name) + "</option>"; }).join("");

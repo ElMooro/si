@@ -10,7 +10,7 @@ import re
 import rr_math as M
 import rr_universe as U
 
-SYM_RE = re.compile(r"^[A-Z0-9][A-Z0-9.\-=^]{0,14}$")
+SYM_RE = re.compile(r"^(?:[A-Z0-9][A-Z0-9.\-=^]{0,14}|FX:[A-Z]{3})$")
 SYM_KEYS = ("sym", "symbol", "ticker", "t", "s")
 TARGET_KEYS = ("target", "target_price", "targetPrice", "tp", "take_profit", "takeProfit", "t1", "upside_target")
 STOP_KEYS = ("stop", "stop_price", "stopPrice", "stop_loss", "stopLoss", "sl", "invalidation")

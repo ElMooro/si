@@ -37,11 +37,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import market_symbols as MS
 import sr_rules as R
 import sr_universe as U
 
 ENGINE = "justhodl-sell-rules"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/sell-rules.json"
 SIG = "data/sell-signals.json"
@@ -126,13 +127,14 @@ def fmp_rows(key, sym, since, to=None):
     q = "symbol=%s&from=%s%s&apikey=%s" % (urllib.parse.quote(sym), since, ("&to=" + to) if to else "",
                                            urllib.parse.quote(key))
     out = []
-    try:
-        data = json.loads(http(FMP + "historical-price-eod/dividend-adjusted?" + q))
-        for x in data if isinstance(data, list) else []:
-            if isinstance(x, dict):
-                out.append((x.get("date"), x.get("adjClose"), x.get("volume")))
-    except Exception:  # noqa: BLE001
-        out = []
+    if not MS.plain_close(sym):
+        try:
+            data = json.loads(http(FMP + "historical-price-eod/dividend-adjusted?" + q))
+            for x in data if isinstance(data, list) else []:
+                if isinstance(x, dict):
+                    out.append((x.get("date"), x.get("adjClose"), x.get("volume")))
+        except Exception:  # noqa: BLE001
+            out = []
     if not out:
         data = json.loads(http(FMP + "historical-price-eod/light?" + q))
         for x in data if isinstance(data, list) else []:
@@ -159,6 +161,15 @@ def rebased(held, new, tol=0.002):
 
 
 def load_series(client, key, sym, today, deadline, fetch=True):
+    """load_one, with a currency held against the dollar ("FX:JPY") read from its pair and turned over when needed."""
+    if MS.is_fx_id(sym):
+        pair, flip = MS.fx_source(sym)
+        _, rows, note = load_one(client, key, pair, today, deadline, fetch)
+        return sym, [(r[0], 1.0 / r[1], 0.0) for r in rows if r[1]] if flip else rows, note
+    return load_one(client, key, sym, today, deadline, fetch)
+
+
+def load_one(client, key, sym, today, deadline, fetch=True):
     """(sym, rows, note). Reads the risk engine's bank when it is current, else this engine's own bank, brought up to
     date from FMP. A symbol whose last close is over a month old (it stopped trading) is asked again only weekly."""
     own = get_json(client, BANK + quoted(sym))
@@ -166,7 +177,7 @@ def load_series(client, key, sym, today, deadline, fetch=True):
     if own and own.get("at") == today and (rows or own.get("missing")):
         return sym, rows, "kept"
     risk = get_json(client, RISK_BANK + quoted(sym))
-    if risk and risk.get("rows") and (risk.get("at") or "") >= (date.fromisoformat(today) - timedelta(days=3)).isoformat():
+    if risk and risk.get("rows") and (risk.get("src") == "plain" or not MS.plain_close(sym)) and (risk.get("at") or "") >= (date.fromisoformat(today) - timedelta(days=3)).isoformat():
         return sym, [tuple(r) for r in risk["rows"]], "risk bank"
     if not fetch or time.time() > deadline:
         return sym, rows, "kept" if rows else "time"
@@ -183,6 +194,15 @@ def load_series(client, key, sym, today, deadline, fetch=True):
             out += fmp_rows(key, sym, a, b)
         return sorted({r[0]: r for r in out}.values())
     note = "ok"
+    if rows and MS.plain_close(sym) and (own or {}).get("src") != "plain":
+        try:                     # banked before the plain close was used: rounded to the cent, read again once
+            new = whole()
+        except Exception:  # noqa: BLE001
+            new = []
+        if new:
+            put_json(client, BANK + quoted(sym), {"sym": sym, "rows": [list(r) for r in new], "at": today, "src": "plain"})
+            return sym, new, "history read again (plain closes)"
+        return sym, rows, "kept the bank (plain closes not served)"
     try:
         if rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
@@ -198,7 +218,8 @@ def load_series(client, key, sym, today, deadline, fetch=True):
     merged = {r[0]: r for r in rows}
     merged.update({r[0]: r for r in new})
     rows = sorted(merged.values())
-    put_json(client, BANK + quoted(sym), {"sym": sym, "rows": [list(r) for r in rows], "at": today})
+    put_json(client, BANK + quoted(sym), {"sym": sym, "rows": [list(r) for r in rows], "at": today,
+                                               "src": "plain" if MS.plain_close(sym) else "adjusted"})
     return sym, rows, note
 
 
@@ -308,7 +329,8 @@ def membership(now, changes):
 
 # A ticker as the buy-side documents write it (AAPL, BRK-B, BRK.B, ^GSPC, BTCUSD, EURUSD); FRED series ids such as
 # DGS10 or BAMLH0A0HYM2 that some documents list beside tickers are left out (letters and digits run together).
-TICKER = re.compile(r"^\^?[A-Z]{1,6}([.-][A-Z]{1,3})?$")
+TICKER = re.compile(r"^(\^?[A-Z]{1,6}([.-][A-Z]{1,3})?|FX:[A-Z]{3})$")
+NOT_TICKERS = {"CASH"}      # the portfolio builder's cash line, not the bank whose ticker is CASH
 SERIES_ID = re.compile(r"^(DGS|DTB|DTWEX|DCOIL|BAML|T10Y|VIXCLS|SP500$|NASDAQCOM$|WALCL|RRP)")
 
 
@@ -322,7 +344,7 @@ def pick_symbols(client):
         if isinstance(x, dict):
             for k in ("t", "ticker", "symbol", "sym", "s"):
                 v = x.get(k)
-                if isinstance(v, str) and TICKER.match(v) and not SERIES_ID.match(v):
+                if isinstance(v, str) and TICKER.match(v) and not SERIES_ID.match(v) and v not in NOT_TICKERS:
                     out.append(fmp_sym(v))
                     break
             for v in x.values():
@@ -416,6 +438,10 @@ def make_cash(idx, first):
         ia, ib = min(ia, len(idx) - 1), min(ib, len(idx) - 1)
         return idx[ib] / idx[ia] - 1.0
     return cash_ret
+
+
+def no_cash(a, b):
+    return 0.0
 
 
 def spx_tools(spy):
@@ -529,8 +555,9 @@ def backtest(series, cash_ret, close_on, regime, member_at, last_day, deadline):
             raise TimeoutError("backtest ran out of time")
         if len(s.c) < 300:
             continue
-        days, ind, flags = prepare(s, cash_ret, close_on, regime)
-        ent = entries(s, days, ind, cash_ret, member_at, mom_pick)
+        cr = no_cash if MS.price_only(s.sym) else cash_ret
+        days, ind, flags = prepare(s, cr, close_on, regime)
+        ent = entries(s, days, ind, cr, member_at, mom_pick)
         if not ent:
             continue
         nxt = {rid: R.next_true(flags[rid]) for rid in R.STATE_IDS}
@@ -548,7 +575,7 @@ def backtest(series, cash_ret, close_on, regime, member_at, last_day, deadline):
                 end = n - 1
             if end - e < 5:
                 continue
-            res = R.trade(days, s.c, e, end, ind["atr"], nxt, cash_ret)
+            res = R.trade(days, s.c, e, end, ind["atr"], nxt, cr)
             book.add(cls_ids[s.cls], set_ids[st], int(days[e][:4]), res)
             did = True
         if did:
@@ -611,6 +638,16 @@ def held_years(book):
 
 
 # ------------------------------------------------------------------------------------------------- today's signal
+def can_sell(verdicts):
+    """Classes where Sell can appear at all: two or more rules worked in the test (the class's own grade, else all's)."""
+    va = verdicts.get("all") or {}
+    out = {}
+    for c, _ in U.CLASSES:
+        v = verdicts.get(c) or {}
+        out[c] = sum(1 for r in R.RULE_IDS if (va.get(r) if v.get(r) in (None, "untested") else v.get(r)) == "works") >= 2
+    return out
+
+
 FAMILY_ACTION = {"Take profit": "Take profit", "Relative strength": "Rotate out", "Market regime": "De-risk"}
 
 
@@ -629,7 +666,7 @@ def signal(s, days, ind, flags, verdicts):
         elif flags[rid][k]:
             fire.append(rid)
     hi63 = max(c[max(0, n - 63):])
-    hi252 = max(c[max(0, n - 252):])
+    hi252 = max(c[bisect_right(s.o, s.o[k] - 365):])
     atr = ind["atr"][k]
     chand = hi63 - 3.0 * atr if atr is not None else None
     if chand is not None and px <= chand:
@@ -661,11 +698,12 @@ def signal(s, days, ind, flags, verdicts):
         "ma10m": sum(ten) / len(ten) if len(ten) == 10 else None,
     }
 
-    def ret(m):
-        return c[k] / c[k - m] - 1.0 if k - m >= 0 and c[k - m] > 0 else None
+    def ret(cal_days):          # calendar days back, so coins (seven days a week) read the same months as stocks
+        j = bisect_right(s.o, s.o[k] - cal_days) - 1
+        return c[k] / c[j] - 1.0 if j >= 0 and s.o[k] - cal_days - s.o[j] <= 7 and c[j] > 0 else None
     recheck = (date.fromordinal(s.o[k]) + timedelta(days=91)).isoformat()
     return {"t": s.sym, "cls": s.cls, "d0": days[k], "px": round(px, 4),
-            "r1d": rnd(ret(1)), "r3m": rnd(ret(63)), "r12m": rnd(ret(252)),
+            "r1d": rnd(c[k] / c[k - 1] - 1.0 if k and c[k - 1] > 0 else None), "r3m": rnd(ret(91)), "r12m": rnd(ret(365)),
             "v": verdict, "why": why, "fire": fire, "grade": {r: grade(r) for r in fire},
             "lv": {a: (round(b, 4) if b is not None else None) for a, b in lv.items()}, "recheck": recheck}
 
@@ -708,8 +746,7 @@ def run(event=None, context=None):
     for t in sorted(ever):
         cls_of.setdefault(t, "stock")
     for t in extra:
-        cls_of.setdefault(t, "crypto" if t.endswith("USD") and len(t) <= 8 and t not in now_mc else (
-            "fund" if t in aum else "stock"))
+        cls_of.setdefault(t, MS.class_of(t, aum))
     fixed = dict(U.FIXED)
     extra_set = set(extra)
     syms = [t for t in cls_of if t != U.SYNTH_BOND]
@@ -758,8 +795,14 @@ def run(event=None, context=None):
     removed = sorted(ever - set(now_mc))
     reused = reused_tickers(client, [t for t in removed if t in series])
     for t in reused:
-        series.pop(t, None)
-    removed_found = sum(1 for t in removed if t in series)
+        # the ticker now names something else: kept for today's signal when it is on the fixed list or picked (GLD is the
+        # gold fund, once an S&P 500 member's ticker), never counted as the old member in the test
+        if t not in fixed and t not in extra_set:
+            series.pop(t, None)
+        elif t in series:
+            series[t].cls = fixed.get(t) or MS.class_of(t, aum)
+    member_ok = member_at if not reused else (lambda d, _bad=frozenset(reused): member_at(d) - _bad)
+    removed_found = sum(1 for t in removed if t in series and t not in reused)
 
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     due = event.get("full") or not state.get("test_at") or \
@@ -774,7 +817,7 @@ def run(event=None, context=None):
         doc = get_json(client, DOC)
     elif due:
         try:
-            book, tested, months = backtest(series, cash, close_on, regime, member_at, last_day, end_by - 120.0)
+            book, tested, months = backtest(series, cash, close_on, regime, member_ok, last_day, end_by - 120.0)
             rec, counts = summarize(book)
             doc = build_doc(rec, counts, tested, months, book, generated, spy, cover_h, cover_m, removed,
                             removed_found, m1996, changes, len(reused))
@@ -791,15 +834,15 @@ def run(event=None, context=None):
                 verdicts.setdefault(g, {})[rid] = v
     # today's signals: S&P 500 fund first, then everything held now by size
     sig_syms = [t for t in series if t in now_mc or t in fixed or t in extra_set]
-    meta = names(key, [t for t in sig_syms if t not in U.NAMES and t != U.SYNTH_BOND])
+    meta = names(key, [t for t in sig_syms if t not in U.NAMES and t != U.SYNTH_BOND and not MS.is_fx_id(t)])
     rows = []
     for t in sig_syms:
         s = series[t]
         if s.o[-1] < last_day - 10 or len(s.c) < 260:
             continue
-        days, ind, flags = prepare(s, cash, close_on, regime)
+        days, ind, flags = prepare(s, no_cash if MS.price_only(s.sym) else cash, close_on, regime)
         r = signal(s, days, ind, flags, verdicts)
-        r["n"] = U.NAMES.get(t) or (meta.get(t) or {}).get("n") or t
+        r["n"] = U.NAMES.get(t) or (MS.fx_name(t) if MS.is_fx_id(t) else None) or (meta.get(t) or {}).get("n") or t
         r["mc"] = now_mc.get(t) or aum.get(t) or (meta.get(t) or {}).get("mc")
         r["sp"] = t in now_mc
         r["pick"] = t in extra_set
@@ -812,6 +855,7 @@ def run(event=None, context=None):
            "rules": [{"id": r["id"], "name": r["name"], "family": r["family"]} for r in R.RULES],
            "verdict_rule": "Sell when two or more rules that worked in the test fire; Watch when one does, or two that "
                            "tested mixed; Hold otherwise. Rules that hurt in the test are shown but never counted.",
+           "can_sell": can_sell(verdicts), "worked": {c: sorted(r for r, g in (verdicts.get(c) or {}).items() if g == "works") for c, _ in U.CLASSES},
            "pick_docs": pick_found, "rows": rows}
     put_json(client, SIG, sig)
     out = {"engine": ENGINE, "version": VERSION, "ran_at": generated, "as_of": sig["as_of"],

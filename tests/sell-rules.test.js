@@ -69,6 +69,12 @@ test('chip says the verdict and why, and escapes', () => {
   assert.match(S.chipHtml(rows[2]), />Hold</);
 });
 
+test('classes where Sell cannot appear are named', () => {
+  assert.equal(S.cannotSell({ can_sell: { stock: true, fund: false, index: false } }), "<b>Sell cannot appear for fund or index</b>, because fewer than two rules beat holding there in the test. The most those can read is Watch. ");
+  assert.equal(S.cannotSell({ can_sell: { stock: true } }), '');
+  assert.equal(S.cannotSell({}), '');
+});
+
 test('client decorates elements with data-sell-t', async () => {
   const added = [];
   const els = [{ getAttribute: () => 'brk.b', querySelector: () => null, insertAdjacentHTML: (w, h) => added.push(h) },

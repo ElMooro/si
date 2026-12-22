@@ -104,13 +104,10 @@ def scorecard(funds, series, holdings, sp500, regimes, cash, cash_now, last_me, 
                 "same_months": sc["same_n"] if sc else None,
                 "ret_risk": None if not sc else round(sc["score"], 4), "score": None if not sc else round(sc["score"], 4),
                 **st})
-    # cost-aware order: the estimate per unit of risk, less the fee per unit of risk
-    for r in rows:
-        if r["ret_risk"] is not None and r.get("vol"):
-            r["ret_risk"] = round(r["ret_risk"] - (r.get("fee") or 0) / 100.0 / r["vol"], 4)
-            r["score"] = r["ret_risk"]
+    # a fund's price is already after its fee, so nothing more comes off; a fund with under two years of months like today is
+    # listed after the ones with enough of them
     spy = [r for r in rows if r["sym"] == "SPY"]
-    rest = sorted([r for r in rows if r["sym"] != "SPY"], key=lambda r: -(r["ret_risk"] if r["ret_risk"] is not None else -9))
+    rest = sorted([r for r in rows if r["sym"] != "SPY"], key=lambda r: ((r["same_months"] or 0) < 24, -(r["ret_risk"] if r["ret_risk"] is not None else -9)))
     return spy + rest
 
 

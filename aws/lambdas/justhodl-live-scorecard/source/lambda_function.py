@@ -32,11 +32,12 @@ import urllib.request
 import price_bank as PB
 
 import ls_build as B
+import ls_corrections as C
 import ls_core as K
 import ls_sources as S
 
 ENGINE = "justhodl-live-scorecard"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/live-scorecard.json"
 CALLS = "data/live-scorecard/calls.json"
@@ -411,6 +412,9 @@ def lambda_handler(event=None, context=None):
         nth = sum(1 for p in parts if p["day"] == day) + 1
         part = {"schema": "live-scorecard-log.v1", "id": "%s-%d" % (day, nth), "day": day, "logged_at": gen, "engine": VERSION,
                 "prev_sha": parts[-1]["sha"] if parts else None, "sources": {sid: compact(r) for sid, r in todo.items()}}
+        found = [c for c in C.pending({c["id"] for c in state.get("corrections") or []}) if c["part"] in {p["id"] for p in state["parts"]}]
+        if found:
+            part["corrections"] = found
         part["n_calls"] = sum(len(s.get("calls") or []) for s in part["sources"].values())
         part = json.loads(canon(part))
         sha = hashlib.sha256(canon(part)).hexdigest() if dry else write_part(client, part)

@@ -43,7 +43,8 @@
     el.innerHTML = items.map(function (it) { return '<button type="button" class="ap-chip' + (it[0] === cur ? ' on' : '') + '" data-k="' + esc(it[0]) + '">' + esc(it[1]) + '</button>'; }).join('');
     el.querySelectorAll('button').forEach(function (b) { b.onclick = function () { onpick(b.getAttribute('data-k')); }; });
   }
-  function chartLink(sym) { return '/chart.html?s=' + encodeURIComponent(sym); }
+  // a currency held against the dollar is "FX:JPY"; the chart knows it as the pair JPYUSD
+  function chartLink(sym) { return '/chart.html?s=' + encodeURIComponent(/^FX:/.test(sym) ? sym.slice(3) + 'USD' : sym); }
   function rowClicks(host) {
     host.querySelectorAll('tr[data-s]').forEach(function (tr) {
       tr.onclick = function () {

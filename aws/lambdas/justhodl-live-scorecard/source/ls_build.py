@@ -74,10 +74,23 @@ def words(rows, cal, n_calls, first_after_idx):
     return head + " %d have a steady lead, %d steadily lag." % (len(good), len(bad))
 
 
+def corrections(state):
+    """each fault found after a log entry was written, with what became of the calls it touched."""
+    at = {p["id"]: p for p in state["parts"]}
+    out = []
+    for c in state.get("corrections") or []:
+        p = at.get(c.get("part")) or {}
+        eps = [e for e in state["eps"] if e["t0"] == p.get("t") and e["q"] in (c.get("lists") or [])]
+        out.append({**{k: c.get(k) for k in ("id", "part", "found", "text", "logged_at", "in_part")}, "day": p.get("day"),
+                    "lists": [S.META[i]["name"] for i in c.get("lists") or [] if i in S.META], "calls": len(eps),
+                    "withdrawn": sum(1 for e in eps if e.get("wd"))})
+    return out
+
+
 def documents(state, readings, conclusion, cal, px, start, log, summary, gen, prices_to, notes):
     last = state["parts"][-1]["t"] if state["parts"] else None      # what the last entry added and dropped, also on a run that logged nothing
     opened, closed = [e for e in state["eps"] if e["t0"] == last], [e for e in state["eps"] if last and e.get("t1") == last]
-    known = {e["k"]: e["n"] for e in state["eps"] if e.get("n")}
+    known = {e["k"]: e["n"] for e in state["eps"] if e.get("n") and not e.get("wd")}
     for e in state["eps"]:
         if not e.get("n") and known.get(e["k"]):
             e["n"] = known[e["k"]]          # some engines publish a code without its name
@@ -123,7 +136,7 @@ def documents(state, readings, conclusion, cal, px, start, log, summary, gen, pr
            "conclusion": conclusion, "rows": rows, "dates": dates, "spx": base(spx), "bills": base(bill), "nav": nav,
            "decisions": [lite(e) | {f: e[f] for f in ("ret", "ben", "ok", "e", "g", "ep", "xp") if e.get(f) is not None} for e in state["eps"]
                          if e["q"] in ("best_trades", "dec_buy", "dec_sell", "sec_buy", "sec_sell") and e.get("t1") is None],
-           "macro": state["macro"][-120:], "opened": pick(opened), "closed": pick(closed), "opened_n": len(opened), "closed_n": len(closed),
+           "corrections": corrections(state), "macro": state["macro"][-120:], "opened": pick(opened), "closed": pick(closed), "opened_n": len(opened), "closed_n": len(closed),
            "sources": [{"id": s[0], "name": s[1], "status": (readings.get(s[0]) or {}).get("status"), "written": (readings.get(s[0]) or {}).get("written"),
                         "n": len((readings.get(s[0]) or {}).get("calls") or []), "no_price": [r.get("o") for r in (readings.get(s[0]) or {}).get("no_price") or []][:20],
                         "why": (readings.get(s[0]) or {}).get("error")} for s in S.SOURCES],

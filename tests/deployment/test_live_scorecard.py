@@ -24,7 +24,7 @@ def src(name):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(SRC, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=300)
-    assert run.returncode == 0 and '19 tests passed of 19' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '20 tests passed of 20' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_pure_modules_known_hosts_and_own_writes():

@@ -7,6 +7,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "source"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "..", "..", "shared"))
 import of_build as B  # noqa: E402
 
 
@@ -20,6 +21,15 @@ def walk(seed, n=8000, start="1993-01-04", drift=0.0003, vol=0.012):
             out.append((d.isoformat(), p))
         d += dt.timedelta(days=1)
     return out
+
+
+def t_edge_needs_two_error_bars():
+    rnd = random.Random(3)
+    months = ["%04d-%02d-15" % (2011 + k // 12, k % 12 + 1) for k in range(150)]
+    base = [{"d": d, "out": {"r": rnd.gauss(0, 1)}} for d in months for _ in range(20)]
+    lucky = [{"d": d, "out": {"r": rnd.gauss(0.02, 1)}} for d in months]
+    real = [{"d": d, "out": {"r": rnd.gauss(0.8, 1)}} for d in months]
+    assert B.month_t(real, base) > 4 and abs(B.month_t(lucky, base)) < 2 and B.month_t(real[:5], base) is None
 
 
 def t_levels():

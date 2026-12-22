@@ -32,11 +32,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import market_symbols as MS
 import re_build as B
 import re_universe as U
 
 ENGINE = "justhodl-risk-engine"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/risk-engine.json"
 CAL = "data/risk-engine/calendar.json"
@@ -112,13 +113,14 @@ def fmp_rows(key, sym, since, to=None):
     q = "symbol=%s&from=%s%s&apikey=%s" % (urllib.parse.quote(sym), since, ("&to=" + to) if to else "",
                                            urllib.parse.quote(key))
     out = []
-    try:
-        data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted?" + q))
-        for x in data if isinstance(data, list) else []:
-            if isinstance(x, dict):
-                out.append((x.get("date"), x.get("adjClose"), x.get("volume")))
-    except Exception:  # noqa: BLE001
-        out = []
+    if not MS.plain_close(sym):   # pairs, coins, futures and indexes: FMP rounds some "adjusted" closes to the cent
+        try:
+            data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted?" + q))
+            for x in data if isinstance(data, list) else []:
+                if isinstance(x, dict):
+                    out.append((x.get("date"), x.get("adjClose"), x.get("volume")))
+        except Exception:  # noqa: BLE001
+            out = []
     if not out:
         data = json.loads(http("https://financialmodelingprep.com/stable/historical-price-eod/light?" + q))
         for x in data if isinstance(data, list) else []:
@@ -151,7 +153,10 @@ def refresh(client, key, sym, today, deadline):
         return sorted({r[0]: r for r in out}.values())
     note = "ok"
     try:
-        if rows:
+        if rows and MS.plain_close(sym) and held.get("src") != "plain":
+            new, note = whole(), "history read again (plain closes)"
+            rows = [] if new else rows
+        elif rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
             if B.rebased([(r[0], r[1]) for r in rows], [(r[0], r[1]) for r in new]):
                 new, rows, note = whole(), [], "history read again (adjusted closes changed after a payout or split)"
@@ -165,7 +170,8 @@ def refresh(client, key, sym, today, deadline):
     merged = {r[0]: r for r in rows}
     merged.update({r[0]: r for r in new})
     rows = sorted(merged.values())
-    put_json(client, bank_key(sym), {"sym": sym, "rows": [list(r) for r in rows], "at": today})
+    put_json(client, bank_key(sym), {"sym": sym, "rows": [list(r) for r in rows], "at": today,
+                                    "src": "plain" if MS.plain_close(sym) else "adjusted"})
     return sym, rows, note
 
 

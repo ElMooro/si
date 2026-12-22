@@ -104,6 +104,23 @@ def dropped_before_the_first_close_is_never_a_position():
 
 
 @test
+def a_fault_found_later_is_added_to_the_log_and_the_logged_calls_stay():
+    st = K.new_state("2026-12-21T22:30:00+00:00")
+    src = lambda ks: {"sell_now": {"status": "read", "calls": [{"k": k, "s": "sell"} for k in ks]}}  # noqa: E731
+    kinds = {"sell_now": "sell"}
+    K.apply_part(st, {"id": "2026-12-21-1", "day": "2026-12-21", "logged_at": "2026-12-21T22:30:00+00:00", "sources": src(["NOKUSD=X", "AAA"])}, kinds)
+    fix = [{"id": "a", "part": "2026-12-21-1", "found": "2026-12-22", "lists": ["sell_now"], "text": "mixed up"}]
+    K.apply_part(st, {"id": "2026-12-22-1", "day": "2026-12-22", "logged_at": "2026-12-22T13:20:00+00:00", "sources": src(["AAA"]), "corrections": fix}, kinds)
+    cal = ["2026-12-18", "2026-12-21", "2026-12-22"]
+    K.grade_episodes(st, cal, {"SPY": {"tr": [1, 1, 1], "p": [1, 1, 1]}, "BILL": {"tr": [1, 1, 1], "p": [1, 1, 1]}, "AAA": {"tr": [1, 1, 1], "p": [1, 1, 1]}})
+    c = B.corrections(st)[0]
+    assert c["calls"] == 2 and c["withdrawn"] == 1 and c["in_part"] == "2026-12-22-1" and c["day"] == "2026-12-21" and c["lists"] == ["Sell signals: sell"], c
+    assert [e["k"] for e in st["eps"]] == ["NOKUSD=X", "AAA"]
+    import ls_corrections as C
+    assert C.pending({x["id"] for x in C.CORRECTIONS}) == [] and all(set(x["lists"]) <= set(S.META) and "\u2014" not in x["text"] for x in C.CORRECTIONS)
+
+
+@test
 def a_missing_or_stale_list_leaves_its_calls_alone():
     st = K.new_state("x")
     K.apply_part(st, part("1", "2026-12-21T22:30:00+00:00", {"b": calls("buy", "AAA")}), KN)
@@ -257,7 +274,7 @@ def fixture():
         S.PMS: {"rows": [{"t": s, "vmq": i / 1.2, "def": 50, "p": {"resmom": 100 - i / 1.2}} for i, s in enumerate(syms)]},
         S.PM: {"models": [{"id": "vmq", "verdict": "edge"}], "gem": {"hold": "us"}, "sector": [{"k": "XLE", "sig": {"mom": .4}}, {"k": "XLV", "sig": {"mom": .2}}, {"k": "XLK", "sig": {"mom": .1}}],
                "commodity": [{"k": "CTUSX", "sig": {"mom": .1, "rev": .4}}, {"k": "CLUSD", "sig": {"mom": .4, "rev": .2}}, {"k": "GCUSD", "sig": {"mom": 0, "rev": -1}}]},
-        S.OF: {"as_of": "2026-12-18", "horizon_days": 63, "rows": [{"s": "^SSMI", "px": 100, "stop": 90, "target": 120, "methods": ["ml"]}, {"s": "USDJPY", "px": .0062, "methods": ["ml", "trend"]}, {"s": "S005", "methods": []}]},
+        S.OF: {"as_of": "2026-12-18", "horizon_days": 63, "rows": [{"s": "^SSMI", "px": 100, "stop": 90, "target": 120, "methods": ["ml"]}, {"s": "FX:JPY", "px": .0062, "methods": ["ml", "trend"]}, {"s": "S005", "methods": []}]},
         S.TH: {"verdict": "edge", "themes": [{"line": "T%02d" % i, "rank": i + 1, "heat": 90 - i} for i in range(12)], "top_etfs": [{"t": "BUG"}], "top_stocks": [{"t": "S007"}]},
         S.SS: {"rows": [{"t": s, "v": "Watch" if i < 5 else "Hold", "px": 1, "d0": "2026-12-18", "fire": ["a"]} for i, s in enumerate(syms)]},
         S.AI: {"edge": {"stocks": {"backed": False}}, "stocks": [{"sym": "S009"}], "assets": [{"sym": "BIL", "held_now": True}, {"sym": "SPY", "held_now": False}]},
@@ -295,7 +312,11 @@ def every_reader_takes_only_what_its_engine_calls():
 
 @test
 def codes_without_a_free_daily_price_are_named_not_guessed():
-    assert S.instrument("FF:Hlth") is None and S.instrument("^UNKNOWN") is None and S.instrument("BRK-B") == "BRK-B" and S.instrument("USDKRW") == "KRWUSD=X"
+    assert S.instrument("FF:Hlth") is None and S.instrument("^UNKNOWN") is None and S.instrument("BRK-B") == "BRK-B" and S.instrument("USDKRW") == "USDKRW=X"
+    # a code that is a currency and a ticker is read by what its engine publishes; a dollar pair is graded as the pair
+    assert S.instrument("INR") == "INRUSD=X" and S.instrument("INR", listed=True) == "INR" and S.instrument("FX:INR") == "INRUSD=X"
+    assert S.instrument("USDJPY") == "USDJPY=X" and S.instrument("FX:JPY") == "FXY" and S.instrument("EURUSD") == "FXE"
+    assert S.read_sell({"rows": [{"t": "NOK", "v": "Sell", "n": "Nokia"}] * 100})["sell_now"]["calls"][0]["k"] == "NOK"
     assert S.instrument("NG=F") == "UNG" and S.instrument("XRPUSD") == "XRP-USD" and S.instrument("HO=F") == "HO=F"
     good, blank = S.dedupe([S.row("FF:Hlth", "buy", 1), S.row("SPY", "buy", 2), S.row("^GSPC", "buy", 3)])
     assert [g["k"] for g in good] == ["SPY"] and blank[0]["o"] == "FF:Hlth"

@@ -34,10 +34,11 @@ import urllib.request
 import boto3
 from botocore.config import Config
 
+import market_symbols as MS
 import of_build as B
 
 ENGINE = "justhodl-opportunity-finder"
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/opportunity-finder.json"
 SIGNALS = "data/opportunity-finder/signals.json"
@@ -314,6 +315,9 @@ def read_prices(assets, cache, log):
         src = doc.get("src") or "bank"
         if a["kind"] == "fx" and s.startswith("USD"):
             rows = [(d, 1.0 / c) for d, c in rows if c]
+        # every asset on the same Monday to Friday calendar: a coin's weekends and a metal future's Sunday session would
+        # otherwise make "63 days" two months instead of three and shrink the measured volatility
+        rows = [(d, c) for d, c in rows if date.fromisoformat(d[:10]).weekday() < 5]
         if a["kind"] == "fund":
             h = held.get(s) or {}
             ys = h.get("pts")
@@ -595,6 +599,7 @@ def build(event=None, log=print, deadline=None):
             lap("cache saved")
         except Exception as e:  # noqa: BLE001
             log("[of] early cache save: %s" % str(e)[:80])
+    as_currencies(assets, side)
     spx = next((a for a in assets if a["sym"] == B.SPX), None)
     as_of = (spx["rows"][-1][0] if spx and spx["rows"] else date.today().isoformat())
     ml_cache = cache.setdefault("ml", {})
@@ -630,6 +635,20 @@ def build(event=None, log=print, deadline=None):
     hdoc = {"engine": ENGINE, "generated_at": gen, "as_of": as_of, "months": hist,
             "note": "Each month since 1996: assets scored and how many had at least one proven method on."}
     return doc, signals, hdoc, detail, names, cache
+
+
+def as_currencies(assets, side):
+    """a USDJPY row was priced as dollars per yen above, so it is published as what it is, "FX:JPY": under the pair's own name
+    a buy of the yen read as a buy of the dollar everywhere else."""
+    for a in assets:
+        s = a["sym"]
+        if a["kind"] != "fx" or not s.startswith("USD") or not MS.is_pair(s):
+            continue
+        n = MS.fx_id(s)
+        for ser in side.values():
+            if isinstance(ser, dict) and s in ser:
+                ser[n] = ser.pop(s)
+        a["sym"], a["name"], a["pair"] = n, MS.fx_name(n), s
 
 
 def _groups(assets):
