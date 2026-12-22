@@ -53,7 +53,7 @@ a{color:var(--acc)}
 .pm-tbl td.cur{background:#0f0f0f}
 .stale{color:var(--warn);font-size:11px}
 .pm-v{font-family:var(--mono);font-size:10px;letter-spacing:1px;padding:2px 6px;border-radius:4px;border:1px solid}
-.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
+.pm-v.edge{color:var(--up);border-color:#14532d}.pm-v.weak{color:#a3a3a3;border-color:#525252}.pm-btn[aria-pressed=true]{background:var(--acc);color:#000}.pm-sorts{margin:4px 0}.pm-v.risk{color:var(--warn);border-color:#78350f}.pm-v.none{color:var(--dim);border-color:var(--line2)}
 .pm-chart{width:100%;min-height:200px;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000}
 .pm-tip{position:absolute;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap}
 .pm-empty{padding:30px;color:var(--dim);text-align:center}
@@ -95,8 +95,8 @@ a{color:var(--acc)}
     <pre id="pm-chart-note" class="pm-note" style="white-space:pre-wrap;font-family:inherit"></pre></section>
   <section id="s-stocks" data-jh-sec="4"><h2>S&amp;P 500 stocks, leaders first <span class="sub">ranked 0-100 on each model against the other members; press a column to sort, a row to open its chart</span></h2>
     <div id="pm-stocks"></div><button id="pm-all" class="pm-btn" type="button">Show all members</button>
-    <p class="pm-note">V+M+Q = value + momentum + quality blend (tested edge). Defensive = value, momentum, quality and low beta (cuts risk). Traps: Altman Z below 1.81 (distress zone), Beneish M above &minus;1.78 (earnings may be managed); banks, insurers and property trusts are not scored on either. Default risk = the riskiest fifth by distance to default (see the warning below).</p></section>
-  <section id="s-risk" data-jh-sec="5"><h2>Default-risk warning <span class="sub">distance to default (Merton, Moody's KMV style) on every S&amp;P 500 member; the riskiest fifth, largest companies first</span></h2>
+    <p class="pm-note">V+M+Q = value + momentum + quality blend. Defensive = value, momentum, quality and low beta (cuts risk). Traps: Altman Z below 1.81 (distress zone), Beneish M above &minus;1.78 (earnings may be managed); banks, insurers and property trusts are not scored on either. Default risk = the riskiest fifth by distance to default (see the warning below).</p></section>
+  <section id="s-risk" data-jh-sec="5"><h2>Default-risk warning <span class="sub">distance to default (Merton, Moody's KMV style) on every S&amp;P 500 member; always the riskiest fifth of the index, so a flag is a rank and not a diagnosis</span></h2>
     <div id="pm-risk"></div>
     <p class="pm-note">Distance to default = how many swings the company's value (stock market value plus debt) sits above its debt: current liabilities plus half the long-term debt, a one-year horizon, the stock's swing over the past year and its last 12 months as the drift (Bharath and Shumway, 2008). It is a crash warning: the flagged fifth fell 15% or more in a month about twice as often as other members in both test periods, but did no worse on average.</p></section>
   <section id="s-etf" data-jh-sec="6"><h2>ETFs: sector rotation and dual momentum <span class="sub">S&amp;P sector funds by 12-1 momentum; Antonacci's global equities momentum</span></h2>

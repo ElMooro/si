@@ -160,7 +160,7 @@ class _Table:
 
 
 def wrap(table, s3=None):
-    return _Table(table, load(s3)) if table.name in _NEED else table
+    return _Table(table, load(s3)) if getattr(table, "name", None) in _NEED else table
 
 
 class _Client:

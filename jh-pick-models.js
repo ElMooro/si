@@ -14,7 +14,7 @@
     ["lowbeta", "Low beta"], ["nsi", "Buybacks"], ["agr", "Asset growth"], ["magic", "Magic"], ["qmj", "QMJ"],
     ["annprem", "Earnings month"], ["season", "Seasonal"], ["dd", "Default safety"], ["lowvol", "Low vol"], ["lowcorr", "Low corr"]];
   var TRAP = { altman: "Altman Z", beneish: "Beneish M", dd: "Default risk" };
-  var ORDER = { edge: 0, risk: 1, none: 2 };
+  var ORDER = { edge: 0, weak: 1, risk: 2, none: 3 };
 
   function num(x) { return typeof x === "number" && isFinite(x); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -22,7 +22,9 @@
   function pp(x) { return num(x) ? (x * 100).toFixed(1) + "%" : "\u2014"; }
   function f1(x) { return num(x) ? x.toFixed(1) : "\u2014"; }
   function f2(x) { return num(x) ? x.toFixed(2) : "\u2014"; }
-  function verdictTag(v) { return v === "edge" ? "<span class='pm-v edge'>TESTED EDGE</span>" : (v === "risk" ? "<span class='pm-v risk'>CUTS RISK</span>" : "<span class='pm-v none'>NO EDGE</span>"); }
+  /* one bar with Proven tools: an edge whose lead since 2011 has a t under 2 is a weak edge, under 1 no edge */
+  function graded(m) { var t = ((m.record || {}).late || {}).t; return m.verdict === "edge" && num(t) && t < 2 ? (t < 1 ? "none" : "weak") : m.verdict; }
+  function verdictTag(v) { if (v === "weak") return "<span class='pm-v weak'>WEAK EDGE</span>"; return v === "edge" ? "<span class='pm-v edge'>TESTED EDGE</span>" : (v === "risk" ? "<span class='pm-v risk'>CUTS RISK</span>" : "<span class='pm-v none'>NO EDGE</span>"); }
   function cls(x) { return num(x) ? (x >= 0 ? "pos" : "neg") : ""; }
   function pctCls(p) { return !num(p) ? "" : (p >= 80 ? "pos" : (p <= 20 ? "neg" : "")); }
 
@@ -42,7 +44,7 @@
   /* models: edge first, then cuts risk, then none; inside each the larger 2011-2026 gain first */
   function modelOrder(models) {
     return models.slice().sort(function (a, b) {
-      var d = ORDER[a.verdict] - ORDER[b.verdict];
+      var d = ORDER[graded(a)] - ORDER[graded(b)];
       if (d) return d;
       var la = (a.record.late || {}), lb = (b.record.late || {});
       return ((lb.cagr || 0) - (lb.cagr_all || 0)) - ((la.cagr || 0) - (la.cagr_all || 0));
@@ -72,10 +74,10 @@
       "</td><td class='num'>\u2014</td><td class='num'>" + f2((b.all || {}).sharpe_all) + "</td><td class='note'>What every stock model is measured against.</td></tr>";
     var fam = null;
     ms.forEach(function (m) {
-      if (m.verdict !== fam) { fam = m.verdict; h += "<tr class='grp'><td colspan='12'>" + (fam === "edge" ? "Tested edge" : (fam === "risk" ? "Cuts risk" : "No edge")) + "</td></tr>"; }
+      if (graded(m) !== fam) { fam = graded(m); h += "<tr class='grp'><td colspan='12'>" + (fam === "edge" ? "Tested edge" : fam === "weak" ? "Weak edge: ahead after 2010 too, but by little enough to be partly luck" : (fam === "risk" ? "Cuts risk" : "No edge")) + "</td></tr>"; }
       var e = m.record.early || {}, l = m.record.late || {}, a = m.record.all || {};
       h += "<tr data-id='" + esc(m.id) + "' title='" + esc(recordTip(m)) + "'><td class='nm'>" + esc(m.name) + "<div class='pm-dim'>" + esc(m.who) + "</div></td><td>" + esc(m.universe) +
-        "</td><td>" + verdictTag(m.verdict) + "</td><td class='num " + cls((e.cagr || 0) - (e.cagr_all || 0)) + "'>" + pp(e.cagr) + "</td><td class='num'>" + pp(e.cagr_all) +
+        "</td><td>" + verdictTag(graded(m)) + "</td><td class='num " + cls((e.cagr || 0) - (e.cagr_all || 0)) + "'>" + pp(e.cagr) + "</td><td class='num'>" + pp(e.cagr_all) +
         "</td><td class='num'>" + f2(e.t) + "</td><td class='num " + cls((l.cagr || 0) - (l.cagr_all || 0)) + "'>" + pp(l.cagr) + "</td><td class='num'>" + pp(l.cagr_all) +
         "</td><td class='num'>" + pp(l.mdd) + "</td><td class='num'>" + pp(l.mdd_all) + "</td><td class='num'>" + f2(a.sharpe) + "</td><td class='note'>" + esc(m.note) + "</td></tr>";
     });
@@ -104,20 +106,23 @@
     });
     return h + "</tbody></table></div>";
   }
-  function riskHtml(doc) {
+  function riskHtml(doc, sort) {
     var dr = doc.default_risk;
     if (!dr || !dr.record) return "<p class='pm-note'>The default-risk warning appears after the next run.</p>";
     var e = dr.record.early || {}, l = dr.record.late || {};
     function x(a, b) { return num(a) && num(b) && b > 0 ? (a / b).toFixed(1) + "x" : "\u2014"; }
     function tile(lbl, big, say) { return "<div class='pm-tile'><div class='lbl'>" + lbl + "</div><div class='big'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
-    var h = "<div class='pm-tiles'>" + tile("Flagged today", String(dr.flagged_today || 0), "S&amp;P 500 members in the riskiest fifth by distance to default") +
+    var h = "<div class='pm-tiles'>" + tile("Flagged today", String(dr.flagged_today || 0), "S&amp;P 500 members in the riskiest fifth by distance to default. It is always a fifth of the index, so a flag is a rank, not a sign the company is about to fail") +
       tile("Crash odds 2011-2026", x(l.fall_share, l.fall_share_all), "fell 15%+ the next month " + pp(l.fall_share) + " of the time vs " + pp(l.fall_share_all) + " for all members") +
       tile("Crash odds 1996-2010", x(e.fall_share, e.fall_share_all), "when the rule was set: " + pp(e.fall_share) + " vs " + pp(e.fall_share_all)) +
       tile("Verdict", verdictTag(dr.record.verdict), "average month " + pc(l.excess_m, 2) + " vs all members since 2011 (t " + f2(l.t) + "): a crash warning, not a return signal") + "</div>";
-    var rows = dr.flagged || [];
+    var rows = (dr.flagged || []).slice(), near = sort === "dd";
+    if (near) rows.sort(function (a, b) { return (num(a[3]) ? a[3] : 1e9) - (num(b[3]) ? b[3] : 1e9); });
+    h += "<div class='pm-sorts'>Order: <button type='button' class='pm-btn' data-risk-sort='size' aria-pressed='" + !near + "'>Largest companies first</button> " +
+      "<button type='button' class='pm-btn' data-risk-sort='dd' aria-pressed='" + near + "'>Closest to default first</button></div>";
     h += "<div class='pm-scroll'><table class='pm-tbl pm-dd'><thead><tr><th>#</th><th>Stock</th><th>Sector</th><th class='num'>Distance to default</th><th class='num'>Swing (1 year)</th><th class='num'>Market value</th></tr></thead><tbody>";
     var b = doc.bench || {};
-    h += "<tr class='bench' data-sym='SPY'><td>\u2014</td><td class='nm'>S&amp;P 500</td><td>12 months " + pc(b.r12) + "</td><td class='num' colspan='3'>flagged = bottom fifth of the members by distance to default this month, largest companies first</td></tr>";
+    h += "<tr class='bench' data-sym='SPY'><td>\u2014</td><td class='nm'>S&amp;P 500</td><td>12 months " + pc(b.r12) + "</td><td class='num' colspan='3'>flagged = bottom fifth of the members by distance to default this month, " + (near ? "closest to default first" : "largest companies first") + "</td></tr>";
     rows.forEach(function (r, i) {
       h += "<tr data-sym='" + esc(r[0]) + "'><td>" + (i + 1) + "</td><td class='nm'><b>" + esc(r[0]) + "</b> <span class='pm-dim'>" + esc(r[1] || "") + "</span></td><td>" + esc(r[2] || "") +
         "</td><td class='num neg'>" + f2(r[3]) + "</td><td class='num'>" + pp(r[4]) + "</td><td class='num'>" + (num(r[5]) ? "$" + (r[5] / 1e9).toFixed(0) + "bn" : "\u2014") + "</td></tr>";
@@ -165,10 +170,10 @@
     var tile = function (lbl, big, say, v) { return "<div class='pm-tile'><div class='lbl'>" + lbl + " " + (v ? verdictTag(v) : "") + "</div><div class='big'>" + big + "</div><div class='say'>" + say + "</div></div>"; };
     return "<div class='pm-tiles'>" +
       tile("S&amp;P 500", pc(b.r12), "Last 12 months, dividends in. 12-1 momentum " + pc(b.mom) + ".") +
-      tile("Stocks: value + momentum + quality", st || "\u2014", "Top of the blend among S&amp;P 500 members today. 2011-2026: " + pp((vmq.record && vmq.record.late || {}).cagr) + " a year vs " + pp((vmq.record && vmq.record.late || {}).cagr_all) + " for all.", vmq.verdict) +
-      tile("Stocks: defensive blend", ds || "\u2014", "Value, momentum, quality and low beta. Worst fall since 2011 " + pp((def.record && def.record.late || {}).mdd) + " vs " + pp((def.record && def.record.late || {}).mdd_all) + ".", def.verdict) +
-      tile("Government bonds", bd || "\u2014", "Best carry, value and momentum among 18 countries, currency hedged.", bond.verdict) +
-      tile("Commodities: value", cm || "\u2014", "Furthest below where they were 5 years earlier.", cv.verdict) +
+      tile("Stocks: value + momentum + quality", st || "\u2014", "Top of the blend among S&amp;P 500 members today. 2011-2026: " + pp((vmq.record && vmq.record.late || {}).cagr) + " a year vs " + pp((vmq.record && vmq.record.late || {}).cagr_all) + " for all.", graded(vmq)) +
+      tile("Stocks: defensive blend", ds || "\u2014", "Value, momentum, quality and low beta. Worst fall since 2011 " + pp((def.record && def.record.late || {}).mdd) + " vs " + pp((def.record && def.record.late || {}).mdd_all) + ".", graded(def)) +
+      tile("Government bonds", bd || "\u2014", "Best carry, value and momentum among 18 countries, currency hedged.", graded(bond)) +
+      tile("Commodities: value", cm || "\u2014", "Furthest below where they were 5 years earlier.", graded(cv)) +
       tile("Dual momentum", esc({ us: "US stocks", intl: "Non-US stocks", bonds: "Bonds" }[g.hold] || "\u2014"), "US " + pc(g.us_12m) + " vs non-US " + pc(g.intl_12m) + " vs bills " + pc(g.bills_12m) + " over 12 months.", (find(doc, "gem") || {}).verdict) +
       "</div>";
   }
@@ -264,7 +269,7 @@
       var m = find(st.doc, st.model), c = st.rec && st.rec.curves && st.rec.curves[st.model];
       if (!m || !c) return;
       var vs = m.vs || (m.universe.indexOf("S&P 500") === 0 ? "all S&P 500 members" : "all " + m.universe);
-      $("pm-chart-title").innerHTML = esc(m.name) + " " + verdictTag(m.verdict) + " <span class='pm-dim'>" + esc(m.how) + "</span>";
+      $("pm-chart-title").innerHTML = esc(m.name) + " " + verdictTag(graded(m)) + " <span class='pm-dim'>" + esc(m.how) + "</span>";
       if (st.view === "yoy") {
         lineChart($("pm-chart"), { series: [{ name: "picks minus " + vs + ", last 12 months", color: COL.acc, pts: yoyGap(c.curve).map(function (p) { return [toTime(p[0]), p[1]]; }) }], fmt: function (v) { return pc(v); }, zero: true, split: "2011-01-01" });
       } else {
@@ -303,6 +308,8 @@
     d.addEventListener("click", function (e) {
       var tr = e.target.closest && e.target.closest("tr[data-id]");
       if (tr && tr.closest(".pm-score")) { st.model = tr.getAttribute("data-id"); drawModel(); var s = $("s-chart"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+      var rs = e.target.closest && e.target.closest("[data-risk-sort]");
+      if (rs) { st.riskSort = rs.getAttribute("data-risk-sort"); if (st.doc && $("pm-risk")) $("pm-risk").innerHTML = riskHtml(st.doc, st.riskSort); return; }
       var th = e.target.closest && e.target.closest("th[data-sort]");
       if (th) { var k = th.getAttribute("data-sort"); st.dir = st.sort === k ? -st.dir : -1; st.sort = k; drawStocks(); return; }
       var sr = e.target.closest && e.target.closest("tr[data-sym]");

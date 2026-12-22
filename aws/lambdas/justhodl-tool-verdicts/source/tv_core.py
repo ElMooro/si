@@ -91,8 +91,24 @@ def cmp_text(c):
 
 
 # ------------------------------------------------------------------ readers: doc -> {raw, text, cmp} or None when the record is missing
-def rec(raw, text="", cmp=None, basis="engine"):
+PROVEN_T, WEAK_T = 2.0, 1.0
+
+
+def rec(raw, text="", cmp=None, basis="engine", t=None):
+    """One bar for every tool: an edge must have pointed the same way in the years its rule was set (the engine's own test)
+    and lead by a t of 2 or more in the years after. A t of 1 to 2 is a weak edge; under 1 it could easily be luck."""
+    if num(t) and norm(raw) == "edge" and t < PROVEN_T:
+        raw = "weak" if t >= WEAK_T else "none"
+        text = (text + " " if text else "") + ("Its lead after 2010 is %s (t %.1f; proven needs 2)." % ("thin" if t >= WEAK_T else "small enough to be luck", t))
     return {"raw": raw, "text": text, "cmp": cmp, "basis": basis}
+
+
+def timing_t(te, rule, years, invested):
+    """t of the better return for the risk: holding the S&P 500 some of the time moves with it by the root of that share"""
+    a, b = get(te, rule + ".sharpe"), get(te, "hold.sharpe")
+    if not (num(a) and num(b) and num(years) and num(invested) and 0 < invested < 100):
+        return None
+    return (a - b) * math.sqrt(years) / math.sqrt(2 * (1 - math.sqrt(invested / 100.0)))
 
 
 def quant(section, key, text=None, rule="rule", sub=None):
@@ -111,7 +127,13 @@ def quant(section, key, text=None, rule="rule", sub=None):
                 words = text(r)
             except (KeyError, TypeError, IndexError, ValueError):
                 words = ""
-        return rec(r["verdict"], (words + " " if words else "") + ("S&P 500, " + cmp_text(c) + for_risk(tr, te, rule) if c else ""), c)
+        t = get(te, "next_week.t")
+        if not num(t):
+            y = str(per.get("test", "2011-2026")).split("-")
+            t = timing_t(te, rule, int(y[1]) - int(y[0]) + 1, te.get("invested")) if len(y) == 2 and y[0].isdigit() and y[1].isdigit() else None
+        if not num(t) and num(get(r, "basket.test.sharpe")):
+            t = r["basket"]["test"]["sharpe"] * 4.0                  # a long and short basket: its own Sharpe over 16 years
+        return rec(r["verdict"], (words + " " if words else "") + ("S&P 500, " + cmp_text(c) + for_risk(tr, te, rule) if c else ""), c, t=t)
     return f
 
 
@@ -123,8 +145,7 @@ def for_risk(tr, te, rule):
     return " Return for the risk %.2f against %.2f, and %.2f against %.2f before." % tuple(v)
 
 
-def pick(mid, weak_t=None):
-    """weak_t (batch 4 models only): an edge whose 2011-on t-stat is below it is shown as a weak edge, since it helped only a little"""
+def pick(mid):
     def f(d):
         for m in d.get("models") or []:
             if m.get("id") == mid:
@@ -137,10 +158,7 @@ def pick(mid, weak_t=None):
                 er, eh = sides(e)
                 lr, lh = sides(l)
                 c = cmp_of(er, eh, lr, lh, vs="all of %s held" % (m.get("universe") or "its group"))
-                v = m.get("verdict")
-                if weak_t is not None and v == "edge" and num(l.get("t")) and l["t"] < weak_t:
-                    v = "weak"
-                return rec(v, "Picks from %s. %s" % (m.get("universe") or "its group", cmp_text(c)), c)
+                return rec(m.get("verdict"), "Picks from %s. %s" % (m.get("universe") or "its group", cmp_text(c)), c, t=l.get("t"))
         return None
     return f
 
@@ -157,7 +175,7 @@ def default_risk(d):
            "no worse on average, so a crash warning, not a return signal.") % (l["fall_share"] * 100, l["fall_share_all"] * 100, e["fall_share"] * 100, e["fall_share_all"] * 100)
     return rec(r["verdict"], txt, None)
 
-def path_verdict(path, text=None, cmp=None):
+def path_verdict(path, text=None, cmp=None, t_at=None):
     def f(d):
         v = get(d, path)
         if v is None:
@@ -172,7 +190,7 @@ def path_verdict(path, text=None, cmp=None):
             c = None
         if c:
             t = (t + " " if t else "") + cmp_text(c)
-        return rec(v, t, c)
+        return rec(v, t, c, t=get(d, t_at) if t_at else None)
     return f
 
 
@@ -188,7 +206,7 @@ def axis(aid):
                     t += ", and %.0f%% against %.0f%% in 1996-2010." % (tr["hit"], tr.get("best_guess", 50)) if num(tr.get("hit")) else "."
                 elif norm(a.get("verdict")) == "untested":
                     t = "No reading has enough history to test this call."
-                return rec(a.get("verdict"), t)
+                return rec(a.get("verdict"), t, t=te.get("t"))
         return None
     return f
 
@@ -260,7 +278,7 @@ def macro_rule(rid):
         p, a, t = get(r, "late.pass") or {}, get(r, "late.all") or {}, ""
         if num(p.get("r13")) and num(a.get("r13")):
             t = "S&P 500 over the next 3 months after 2010: %s when it passes, %s in any week." % (pct(p["r13"], 1, 100), pct(a["r13"], 1, 100))
-        return rec(r["verdict"], t)
+        return rec(r["verdict"], t, t=get(r, "late.t13"))
     return f
 
 
@@ -274,7 +292,7 @@ def asset_rule(rid):
         if num(l.get("excess_3m")):
             t = "Stocks that pass beat the average of the test stocks by %+.1f points over the next 3 months after 2010 (%s cases)" % (l["excess_3m"] * 100, "{:,}".format(l.get("picks") or 0))
             t += ", and %+.1f in 1996-2010." % (e["excess_3m"] * 100) if num(e.get("excess_3m")) else "."
-        return rec(r["verdict"], t)
+        return rec(r["verdict"], t, t=l.get("t"))
     return f
 
 
@@ -310,7 +328,10 @@ def beta(d):
     a, b = get(te, "signal.h63") or {}, get(te, "every_day.h63") or {}
     raw = "edge" if v.lower().startswith("held up") else "none"
     t = "Three months after a signal the S&P 500 was up %.0f%% of the time against %.0f%% on any day (%s signals after 2010, so a small sample)." % (a["up"], b["up"], a["n"]) if num(a.get("up")) and num(b.get("up")) else v
-    return rec(raw, t)
+    z = None
+    if num(a.get("up")) and num(a.get("n")) and num(b.get("up")) and 0 < b["up"] < 100:
+        z = (a["up"] - b["up"]) / math.sqrt(b["up"] * (100 - b["up"]) / a["n"])
+    return rec(raw, t, t=z)
 
 
 def sell(d):
@@ -509,7 +530,7 @@ def tools():
 
         T("vmq", "Value + momentum + quality blend", "Picks", "/pick-models.html#s-stocks", PM, pick("vmq"), "xpick", links=["/pick-models.html#s-today"], does="ranks S&P 500 stocks"),
         T("bond", "Government bonds: carry + value + momentum", "Picks", "/pick-models.html#s-bond", PM, pick("bond"), does="ranks countries' bonds"),
-        T("theme", "Hottest themes", "Picks", "/theme-heat.html", "data/theme-heat.json", path_verdict("record.verdict", None, theme_cmp), links=["/theme-heat.html#s-map", "/theme-heat.html#s-etfs", "/theme-heat.html#s-stocks", "/theme-heat.html#s-record", "/theme-heat.html#s-today"], does="the five themes gaining the most"),
+        T("theme", "Hottest themes", "Picks", "/theme-heat.html", "data/theme-heat.json", path_verdict("record.verdict", None, theme_cmp, "record.judged.t"), links=["/theme-heat.html#s-map", "/theme-heat.html#s-etfs", "/theme-heat.html#s-stocks", "/theme-heat.html#s-record", "/theme-heat.html#s-today"], does="the five themes gaining the most"),
         T("best", "Best trades", "Picks", "/best-trades.html", "data/best-trades.json", best_trades, does="one short list from the proven pickers"),
         T("finder", "Opportunity finder", "Picks", "/opportunity-finder.html", OF, finder, links=["/opportunity-finder.html#s-now", "/opportunity-finder.html#s-methods"], does="big upside, small downside setups"),
         T("rb_assets", "Regime board: asset classes", "Picks", "/regime-board.html", "data/regime-board.json", edge_level("edge.assets", "words"), links=["/regime-board.html#s-test"], does="best assets for today's regime"),
@@ -524,7 +545,7 @@ def tools():
         T("katlin", "Katlin buy desk", "Picks", "/katlin.html", "data/katlin.json", katlin, does="bottoms with big upside"),
         T("statarb", "Pairs and baskets scanner", "Picks", "/stat-arb.html", "data/stat-arb.json", pairs, links=["/stat-arb.html#s-heat"], does="stretched pairs that may snap back"),
 
-        T("score", "Combined score", "Score and decisions", "/combined-score.html", CS, path_verdict("record.verdict", lambda d: "Holding the best-scored third of markets.", combined), "xscore", links=["/combined-score.html#s-today", "/combined-score.html#s-board", "/combined-score.html#s-record", "/combined-score.html#s-tools"], does="one 0 to 100 read per market"),
+        T("score", "Combined score", "Score and decisions", "/combined-score.html", CS, path_verdict("record.verdict", lambda d: "Holding the best-scored third of markets.", combined, "record.test.ic_t"), "xscore", links=["/combined-score.html#s-today", "/combined-score.html#s-board", "/combined-score.html#s-record", "/combined-score.html#s-tools"], does="one 0 to 100 read per market"),
         T("replica", "Trend fund replica", "Score and decisions", "/combined-score.html#s-trend", CS, replica, does="copies what trend funds hold"),
         T("cs_stocks", "Combined score: S&P 500 stocks", "Score and decisions", "/combined-score.html#s-stocks", CS, path_verdict("stocks.verdict", lambda d: "The stock version of the score did not reliably beat holding all members in both halves." if norm(get(d, "stocks.verdict")) == "none" else ""), does="the same score on single stocks"),
         T("drift", "Earnings surprise drift", "Score and decisions", "/combined-score.html#s-earn", CS, path_verdict("earnings.verdict", lambda d: "The best surprises made %s a year against %s for the worst after 2010, but %s against %s in 1996-2010." % tuple(pct(get(d, "earnings.%s.cagr" % k), 1, 100) for k in ("test.top", "test.bottom", "train.top", "train.bottom"))), does="stocks that beat estimates keep rising"),
@@ -569,8 +590,7 @@ def tools():
                       ("gpa", "Gross profitability"), ("strev", "Short-term reversal")):
         href = {"bond_mom": "s-bond", "com_val": "s-commodity", "com_mom": "s-commodity", "sector": "s-etf", "gem": "s-etf", "country": "s-country"}.get(mid, "s-score")
         assert mid not in seen
-        b4 = mid in ("dd", "lowvol", "lowcorr", "lowdbeta", "lowivol", "season", "annprem", "gpa", "strev")
-        out.append(T("pm_" + mid, "Picking model: " + name, "Picks", "/pick-models.html#" + href, PM, pick(mid, 1.0 if b4 else None), does="ranks its group and holds the best"))
+        out.append(T("pm_" + mid, "Picking model: " + name, "Picks", "/pick-models.html#" + href, PM, pick(mid), does="ranks its group and holds the best"))
     for tid, name in (("qqq", "Nasdaq 100"), ("efa", "Developed markets"), ("eem", "Emerging markets"), ("bonds", "Long Treasuries"), ("gold", "Gold"), ("oil", "Crude oil"),
                       ("copper", "Copper"), ("btc", "Bitcoin"), ("sectors", "US sectors")):
         out.append(T("dd_" + tid, "Final decisions: " + name, "Score and decisions", "/decisions.html#s-topics", DD, topic(tid), kind="rule"))

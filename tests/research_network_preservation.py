@@ -14,6 +14,8 @@ def preceding_source(path, text=None):
     if not path.is_absolute(): path = ROOT / path
     relative = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding='utf-8') if text is None else text
+    from stopped_documents_preservation import preceding_source as before_stopped_documents
+    text = before_stopped_documents(path, text)
     from stale_series_preservation import preceding_source as before_stale_series
     text = before_stale_series(path, text)
     from heatmap_accuracy_preservation import preceding_source as before_heatmap_accuracy

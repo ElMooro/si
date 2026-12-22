@@ -43,6 +43,30 @@ def worst(closes, i, k):
     return w / closes[i] - 1
 
 
+def gap_t(a, b, overlap):
+    """t of the difference between two averages of overlapping returns, None under 3 independent readings a side"""
+    a, b = [x for x in a if x is not None], [x for x in b if x is not None]
+    na, nb = len(a) / overlap, len(b) / overlap
+    if min(na, nb) < 3:
+        return None
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    va, vb = sum((x - ma) ** 2 for x in a) / (len(a) - 1), sum((x - mb) ** 2 for x in b) / (len(b) - 1)
+    return round((ma - mb) / (va / na + vb / nb) ** 0.5, 2) if va + vb > 0 else None
+
+
+def month_t(pairs):
+    """t of an average lead from (month, lead) pairs: one reading a month, and three months of a 3-month lead count as one"""
+    by = {}
+    for m, x in pairs:
+        by.setdefault(m, []).append(x)
+    v = [sum(x) / len(x) for x in by.values()]
+    if len(v) < 9:
+        return None
+    m = sum(v) / len(v)
+    var = sum((x - m) ** 2 for x in v) / (len(v) - 1)
+    return round(m / (var / (len(v) / 3.0)) ** 0.5, 2) if var > 0 else None
+
+
 def judge(rows):
     """rows: [(ordinal day, ok, f13, f26, dd13)] -> by period {pass, fail, all}, verdict."""
     out = {}
@@ -54,7 +78,8 @@ def judge(rows):
             st13, st26, sdd = stats([x[2] for x in s]), stats([x[3] for x in s]), stats([x[4] for x in s])
             blk[tag] = {"weeks": len(s), "r13": st13["avg"] if st13 else None, "up13": st13["up"] if st13 else None,
                         "r26": st26["avg"] if st26 else None, "dd13": sdd["avg"] if sdd else None}
-        out[per] = blk
+        # how sure the gap between passing and failing weeks is: 13-week returns taken every week overlap, so 13 weeks count as one
+        out[per] = dict(blk, t13=gap_t([x[2] for x in sel if x[1] is True], [x[2] for x in sel if x[1] is False], 13))
 
     def better(per, key, sign=1):
         p, f = out[per]["pass"].get(key), out[per]["fail"].get(key)
@@ -242,14 +267,15 @@ def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes
     for name, need in tests.items():
         out = {}
         for per, cond in (("early", lambda d: d <= SPLIT), ("late", lambda d: d > SPLIT)):
-            ex = []
+            ex, by = [], []
             for me, sym, ok, f in rows:
                 if not cond(me) or me not in avg:
                     continue
                 if all((gate_on(me) if k == "@gate" else ok.get(k) is True) for k in need):
                     ex.append(f - avg[me])
+                    by.append((me, f - avg[me]))
             st = stats(ex)
-            out[per] = {"picks": len(ex), "excess_3m": st["avg"] if st else None, "beat": st["up"] if st else None}
+            out[per] = {"picks": len(ex), "excess_3m": st["avg"] if st else None, "beat": st["up"] if st else None, "t": month_t(by)}
         e = [out[p]["excess_3m"] for p in ("early", "late")]
         n = [out[p]["picks"] for p in ("early", "late")]
         out["verdict"] = "too few picks" if min(n) < 20 else "edge" if all(x is not None and x > 0 for x in e) else \
@@ -266,7 +292,7 @@ def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes
     for name, with_mkt in (("lean", False), ("lean_market", True)):
         out = {}
         for per, cond in (("early", lambda d: d <= SPLIT), ("late", lambda d: d > SPLIT)):
-            ex = []
+            ex, by = [], []
             for me, sym, ok, f in rows:
                 if not cond(me) or me not in avg or not lean_rules:
                     continue
@@ -276,8 +302,9 @@ def asset_history(universe, month_ends, gate_on, deadline=None, spx=None, themes
                 if with_mkt and not (lean_on or (lambda _o: False))(me):
                     continue
                 ex.append(f - avg[me])
+                by.append((me, f - avg[me]))
             st = stats(ex)
-            out[per] = {"picks": len(ex), "excess_3m": st["avg"] if st else None, "beat": st["up"] if st else None}
+            out[per] = {"picks": len(ex), "excess_3m": st["avg"] if st else None, "beat": st["up"] if st else None, "t": month_t(by)}
         e = [out[p]["excess_3m"] for p in ("early", "late")]
         n = [out[p]["picks"] for p in ("early", "late")]
         out["verdict"] = "too few picks" if min(n) < 20 else "edge" if all(x is not None and x > 0 for x in e) else \

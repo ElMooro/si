@@ -17,7 +17,10 @@ test('scorecard: benchmark first, then edge, cuts risk, none, every model with b
   const e = h.indexOf('Tested edge'), r = h.indexOf('Cuts risk'), n = h.indexOf('No edge</td>');
   assert.ok(e > 0 && e < r && r < n, [e, r, n]);
   for (const m of doc.models) assert.ok(h.includes("data-id='" + m.id + "'"), m.id);
-  assert.equal((h.match(/TESTED EDGE/g) || []).length, doc.counts.edge);
+  // one bar with Proven tools: an edge needs a t of 2 or more after 2010, 1 to 2 is a weak edge
+  const late = (m) => m.record.late.t, edges = doc.models.filter((m) => m.verdict === 'edge');
+  assert.equal((h.match(/TESTED EDGE/g) || []).length, edges.filter((m) => late(m) >= 2).length);
+  assert.equal((h.match(/WEAK EDGE/g) || []).length, edges.filter((m) => late(m) >= 1 && late(m) < 2).length);
   assert.ok(!/NaN|undefined/.test(h));
   const ord = P.modelOrder(doc.models);
   assert.equal(ord[0].verdict, 'edge');
@@ -90,6 +93,9 @@ test('batch 4: new stock models scored, default-risk warning with its record, S&
   assert.equal(dr.record.verdict, 'risk');
   assert.ok(dr.record.late.fall_share > 1.5 * dr.record.late.fall_share_all && dr.record.early.fall_share > 1.5 * dr.record.early.fall_share_all);
   const h = P.riskHtml(doc);
+  const near = P.riskHtml(doc, 'dd'), dd = (s) => [...s.matchAll(/class='num neg'>(-?[\d.]+)</g)].map((x) => +x[1]);
+  assert.ok(h.includes('always a fifth of the index') && near.includes('closest to default first'));
+  assert.deepEqual(dd(near), dd(near).slice().sort((a, b) => a - b));
   assert.ok(h.indexOf("data-sym='SPY'") > 0 && h.indexOf("data-sym='SPY'") < h.indexOf("data-sym='" + dr.flagged[0][0] + "'"));
   const mv = dr.flagged.map((r) => r[5]).filter((x) => typeof x === 'number');
   assert.deepStrictEqual(mv, mv.slice().sort((a, b) => b - a));
