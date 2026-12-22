@@ -319,7 +319,7 @@ def why_theme(t, place, fund=None):
 
 
 def why_score(r):
-    out = ["Combined score %.0f of 100 against its own history, a \"%s\"." % (r["score"], r.get("read") or "hold")]
+    out = ["Combined score %.0f of 100 against all markets' 1996-2010 scores, a \"%s\"." % (r["score"], r.get("read") or "hold")]
     pos = [PARTS[p["t"]] for p in sorted(r.get("parts") or [], key=lambda p: -(p.get("c") or 0)) if (p.get("c") or 0) > 0.02 and p["t"] in PARTS][:2]
     if pos:
         out.append((" and ".join(pos)).capitalize() + ".")
@@ -342,7 +342,8 @@ def market(inp):
     c = dd.get("conclusion") or {}
     if c.get("stance"):
         d = "defens" in c["stance"].lower() or "reduce" in c["stance"].lower()
-        reads.append({"id": "decide", "name": "Final decisions", "page": "/decisions.html", "read": c["stance"], "lean": "wait" if d else "buy",
+        reads.append({"id": "decide", "name": "Final decisions", "page": "/decisions.html", "read": c["stance"],
+                      "lean": "wait" if d else ("mixed" if c["stance"].lower().startswith("no tested") else "buy"),
                       "note": (c.get("stance_text") or "").capitalize() + "."})
     m = bc.get("macro") or {}
     g = m.get("gate") or {}
@@ -356,7 +357,7 @@ def market(inp):
     sp = cs.get("spx") or {}
     if C.finite(sp.get("score")):
         reads.append({"id": "spx", "name": "Combined score, S&P 500", "page": "/combined-score.html", "read": (sp.get("read") or "hold").capitalize(),
-                      "lean": {"buy": "buy", "sell": "wait"}.get(sp.get("read"), "mixed"), "note": "%.0f of 100 against its own history." % sp["score"]})
+                      "lean": {"buy": "buy", "sell": "wait"}.get(sp.get("read"), "mixed"), "note": "%.0f of 100 against all markets' 1996-2010 scores." % sp["score"]})
     return {"action": "wait" if off else "buy", "risk_score": score, "flips_at": C.RISK_OFF, "reads": reads,
             "wait_count": sum(1 for r in reads if r["lean"] == "wait"), "of": len(reads)}
 

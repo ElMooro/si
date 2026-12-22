@@ -47,9 +47,10 @@ import cs_pead as P
 import cs_stocks as S
 import cs_trend as TR
 import cs_universe as U
+from short_rates import monthly_rates
 
 ENGINE = "justhodl-combined-score"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 TOPIC = os.environ.get("ALERT_TOPIC_ARN", "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts")
 SEND = os.environ.get("ALERT_EMAIL", "1") == "1"
@@ -150,23 +151,8 @@ def bank_rows(client, key):
     return [(r[0], r[1]) for r in (doc or {}).get("rows") or [] if isinstance(r, (list, tuple)) and len(r) >= 2]
 
 
-def monthly_rates(inputs):
-    """annual % short rate by month per currency: call rate, the 3-month rate over it where it has a month, DEM before the euro."""
-    out = {}
-    for prefix in ("rc:", "r3:"):
-        for k, pts in inputs.items():
-            if not k.startswith(prefix) or not isinstance(pts, list):
-                continue
-            row = out.setdefault(k[3:], {})
-            for p in pts:
-                if isinstance(p, (list, tuple)) and len(p) >= 2 and isinstance(p[1], (int, float)):
-                    row[str(p[0])[:7]] = float(p[1])
-    if "DEM" in out:
-        eur = out.setdefault("EUR", {})
-        for m, v in out["DEM"].items():
-            if m < "1999-01":
-                eur[m] = v
-    return out
+def last_day(rows):
+    return max((d for d, _v in rows or []), default=None)
 
 
 def read_inputs(client, fred_key, log):
@@ -209,7 +195,8 @@ def read_inputs(client, fred_key, log):
     beta = pubs.get("beta") or {}
     log("inputs: %d daily series, %d currencies, %d rate tables, FRED %s" % (
         len(daily), len(fx), len(r3), {k: len(v) for k, v in fr.items()}))
-    return {"daily": daily, "fx": fx, "r3": r3, "yields": yields, "bill": bill, "market": pubs.get("market") or {},
+    return {"daily": daily, "fx": fx, "r3": r3, "yields": yields, "bill": bill,
+            "yield_day": {"5": last_day(fr.get("DGS5")), "10": last_day(fr.get("DGS10")), "30": last_day(fr.get("DGS30"))}, "market": pubs.get("market") or {},
             "timing": pubs.get("timing") or {}, "spx_daily": daily.get("^GSPC") or [],
             "blead_signals": beta.get("signals") or [], "blead_first": (beta.get("d") or [None])[0]}, pubs, notes
 
@@ -386,7 +373,7 @@ def run(event=None, context=None, log=print):
 
     # alerts
     rows = AL.states(assets["board"], pubs.get("market"), pubs.get("timing"), pubs.get("regime"), pubs.get("beta"),
-                     pubs.get("qt"), trend.get("faber_now"))
+                     pubs.get("qt"), trend.get("faber_now"), spx_verdict=assets["record"].get("spx_verdict"))
     old = get_json(client, ALERTS) or {}
     rows = AL.carry_since(old.get("states"), rows, today)
     events = AL.diff(old.get("states"), rows, today) if old.get("states") else []
@@ -407,7 +394,8 @@ def run(event=None, context=None, log=print):
 
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     doc = {
-        "engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": today, "last_full_month": last_full,
+        "engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": today,
+        "prices_to": (spx_row or {}).get("as_of"), "last_full_month": last_full,
         "source": SOURCE,
         "spx": spx_row, "board": assets["board"], "tools": assets["tools"], "weights": assets["weights"],
         "record": assets["record"],

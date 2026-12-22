@@ -10,7 +10,7 @@ otherwise it honestly reports that it needs a key. Writes data/eia-energy.json.
 Real data only. Also serves the same payload over its HTTP endpoint.
 """
 import json, os, urllib.request, traceback
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import boto3
 
@@ -54,6 +54,23 @@ def _get(url, timeout=20):
         return r.read().decode()
 
 
+def year_ago(rows):
+    """the value a year before the newest one, by date: rows [(period, value)] newest first, day, week or month periods.
+    Counting 52 rows back read ten weeks on a daily price and over four years on a monthly forecast."""
+    def day(p):
+        p = str(p)
+        try:
+            return date(int(p[:4]), int(p[5:7]), int(p[8:10]) if len(p) >= 10 else 15)
+        except ValueError:
+            return None
+    d0 = day(rows[0][0]) if rows else None
+    if not d0:
+        return None
+    want = d0 - timedelta(days=365)
+    best = min(((abs((d - want).days), v) for d, v in ((day(p), v) for p, v in rows) if d), default=None, key=lambda x: x[0])
+    return best[1] if best and best[0] <= 10 else None
+
+
 def fred_metric(sid):
     """Latest value + WoW/MoM + YoY + 52pt history from a FRED series (latest first)."""
     try:
@@ -72,7 +89,7 @@ def fred_metric(sid):
             return {"error": "no numeric"}
         cur = vals[0][1]
         prev = vals[1][1] if len(vals) > 1 else None
-        yago = vals[52][1] if len(vals) > 52 else (vals[12][1] if len(vals) > 12 else None)
+        yago = year_ago(vals)
         return {"period": vals[0][0], "value": round(cur, 3),
                 "chg": round(cur - prev, 3) if prev is not None else None,
                 "chg_pct": round((cur - prev) / abs(prev) * 100, 2) if prev else None,
@@ -94,7 +111,7 @@ def eia_v2(series_id):
             return {"error": "empty"}
         cur = float(rows[0]["value"])
         prev = float(rows[1]["value"]) if len(rows) > 1 else None
-        y = float(rows[52]["value"]) if len(rows) > 52 else (float(rows[12]["value"]) if len(rows) > 12 else None)
+        y = year_ago([(r.get("period"), float(r["value"])) for r in rows])
         return {"period": rows[0].get("period"), "value": round(cur, 3),
                 "chg": round(cur - prev, 3) if prev is not None else None,
                 "chg_pct": round((cur - prev) / abs(prev) * 100, 2) if prev else None,

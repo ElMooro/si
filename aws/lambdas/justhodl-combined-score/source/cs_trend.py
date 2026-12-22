@@ -6,6 +6,7 @@ import cs_assets as A
 import cs_core as C
 import cs_cta as T
 import cs_universe as U
+from short_rates import carry_forward
 
 
 def _market(inp, mk, months, rf):
@@ -19,14 +20,8 @@ def _market(inp, mk, months, rf):
         rows = [(d, v if cur in U.USD_PER_UNIT else 1.0 / v) for d, v in rows if C.finite(v) and v > 0]
         r3 = inp.get("r3") or {}
         own, usd = r3.get(cur) or {}, r3.get("USD") or {}
-        gap, cur_o, cur_u = {}, None, None
-        for i, k in enumerate(months):
-            if i:
-                pk = months[i - 1]
-                cur_o = own.get(pk, cur_o)
-                cur_u = usd.get(pk, cur_u)
-                if cur_o is not None and cur_u is not None:
-                    gap[k] = cur_o - cur_u
+        own, usd = carry_forward(own, months), carry_forward(usd, months)
+        gap = {k: own[pk] - usd[pk] for pk, k in zip(months, months[1:]) if pk in own and pk in usd}
         # the currency's excess return over dollar cash = price change + the rate gap
         return C.fx_returns(C.month_closes(rows), gap)
     else:

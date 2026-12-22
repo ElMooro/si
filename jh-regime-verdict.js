@@ -69,7 +69,7 @@
     var r = A.risk || {}, inf = A.inflation || {}, g = A.growth || {};
     var big = "<div class='rv-head'><div class='rv-call " + callCls(h.risk_call) + "'>" + esc((h.risk || "").toUpperCase()) + "</div>" +
       "<div class='rv-call2'>" + esc(h.macro || "") + "</div>" +
-      "<div class='rv-why'>Risk score " + sp(r.score) + " (odds S&amp;P 500 beats bills in 3 months: " + pctTxt(r.p_up) + ") " + verdictTag(r.verdict) +
+      "<div class='rv-why'>Risk score " + sp(r.score) + (num(r.p_up) ? " (after this call the S&amp;P 500 beat bills over 3 months " + pctTxt(r.p_up) + " of the time since 2011" + (num(r.p_any) ? ", any month " + pctTxt(r.p_any) : "") + ") " : " ") + verdictTag(r.verdict) +
       " \u00b7 Inflation " + esc(inf.label || "") + " " + verdictTag(inf.verdict) + " \u00b7 Growth " + esc(g.label || "") + " " + verdictTag(g.verdict) + "</div>";
     var co = ((doc.record || {}).crash_odds || {}).test || {};
     if (co.down && co.up) big += "<div class='rv-why'>Since 2011, months called risk off were followed by an S&amp;P 500 fall of 7% or more within 3 months " + f1(co.down.fall_pct) + "% of the time, against " + f1(co.up.fall_pct) + "% after risk on calls.</div>";
@@ -82,7 +82,7 @@
       var tn = tone(a.id, a.call);
       h += "<div class='pm-tile rv-tile' data-ax='" + esc(a.id) + "'><div class='lbl'>" + esc(a.name) + " \u00b7 next " + a.h + " months</div>" +
         "<div class='big " + (tn === "hot" ? "warn" : (tn === "cool" ? "rv-cool" : tn)) + "'>" + esc(a.label) + "</div>" +
-        "<div class='say'>Score <b>" + sp(a.score) + "</b>" + (num(a.confidence) ? " \u00b7 odds of this call " + pctTxt(a.confidence) : "") +
+        "<div class='say'>Score <b>" + sp(a.score) + "</b>" + (num(a.confidence) ? " \u00b7 right " + pctTxt(a.confidence) + " of the time it was made since 2011" : "") +
         (num(a.agreement) ? " \u00b7 " + pctTxt(a.agreement) + " of the weighted readings agree" : "") + "</div>" +
         "<div class='say'>" + verdictTag(a.verdict) + (a.test && num(a.test.hit) ? " right " + f1(a.test.hit) + "% of called months since 2011 (base " + f1(a.test.best_guess) + "%)" : "") + "</div>" +
         "<div class='say'>Change on a year: <b>" + sp(a.year_change) + "</b>" + (a.drivers && a.drivers.length ? " \u00b7 driven by " + a.drivers.slice(0, 2).map(function (d) { return esc(d.name.toLowerCase()) + " (" + (d.lean === "up" ? "\u25b2" : "\u25bc") + ")"; }).join(", ") : "") + "</div>" +

@@ -225,7 +225,7 @@ def fetch_quote(sym):
 
 
 def fetch_history_etf(sym, days=180):
-    url = (f"https://financialmodelingprep.com/stable/historical-price-eod/full"
+    url = (f"https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted"      # a fund's payout is not a fall (PDBC pays once a year)
             f"?symbol={sym}&apikey={FMP_KEY}")
     try:
         d = http_get_json(url)
@@ -234,7 +234,7 @@ def fetch_history_etf(sym, days=180):
         for r in rows[:days+5]:
             try:
                 out.append({"date": r.get("date"),
-                              "close": float(r.get("close") or r.get("adjClose") or 0)})
+                              "close": float(r.get("adjClose") or r.get("close") or 0)})
             except: continue
         out.sort(key=lambda x: x["date"])
         return out

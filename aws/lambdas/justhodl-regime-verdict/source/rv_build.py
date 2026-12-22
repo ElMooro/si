@@ -27,7 +27,7 @@ import math
 from rv_math import (mi, ym, shift, month_range, last_in_month, monthly_known, ffill, pct_chg, diff, mean_back, vs_mean,
                      ratio_to_mean, neg, combine, expanding_z, pearson, ic_t, logistic_fit, logistic_p, curve_stats)
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 TRAIN = ("1996-01", "2010-12")
 TEST_FROM = "2011-01"
 START = "1985-01"
@@ -376,6 +376,9 @@ def fit_and_score(L, months, Y, end):
                     "ic": round(ic, 3) if ic is not None else None, "t": round(ic_t(ic, len(rows), h), 2) if ic is not None else None,
                     "avg_when_up": round(sum(up_rows) / len(up_rows), 2) if up_rows else None,
                     "avg_when_down": round(sum(dn_rows) / len(dn_rows), 2) if dn_rows else None,
+                    "avg_all": round(sum(v for _, v in rows) / len(rows), 2),
+                    "up_after": {c: {"n": len(x), "pct": round(100.0 * sum(1 for v in x if v > 0) / len(x), 1)} for c, x in (
+                        ("up", up_rows), ("mixed", [v for s, v in rows if call(s) == "mixed"]), ("down", dn_rows)) if x},
                     "n_up": len(up_rows), "n_down": len(dn_rows)}
         rec_train, rec_test = judge(*TRAIN), judge(TEST_FROM, end)
         res[ax] = {"score": score, "logit": (la, lb), "train": rec_train, "test": rec_test, "legs": mine, "call": call}
@@ -386,6 +389,8 @@ def verdict_of(rt):
     """plain verdict from the out-of-sample record: edge / weak / none."""
     if not rt or rt.get("hit") is None:
         return "not enough history"
+    if (rt.get("ic") or 0) <= 0:                                   # it pointed the wrong way
+        return "no edge"
     beat = rt["hit"] - rt["best_guess"]
     if (rt.get("t") or 0) >= 2 and beat >= 3:
         return "edge"
@@ -394,13 +399,24 @@ def verdict_of(rt):
     return "no edge"
 
 
+def cuts_risk(rt, tm):
+    """a hold-less rule is worth its missed return only when it beats the plain way of holding less: the same average share of the
+    market every month. That share has the market's own Sharpe, so the rule needs a clearly better one (0.10) and a smaller
+    worst fall than that steady share, and the market has to do worse after its down calls than in an average month."""
+    tm = tm or {}
+    r, h, e = tm.get("sharpe_rule"), tm.get("sharpe_hold"), (tm.get("even") or {}).get("worst")
+    w = (tm.get("rule") or {}).get("worst")
+    dn, al = (rt or {}).get("avg_when_down"), (rt or {}).get("avg_all")
+    return None not in (r, h, e, w, dn, al) and r >= h + 0.10 and w > e and dn < al
+
+
 def risk_timing(res, P, months, end):
     """hold the S&P 500 when risk is on, half when mixed, bills when off; monthly, the call at a month's end sets the next month."""
     spx, tb = P.get("SPX") or {}, P.get("TB3MS") or {}
     sc = res["risk"]["score"]
     out = {}
     for name, lo, hi in (("train", TRAIN[0], TRAIN[1]), ("test", TEST_FROM, end)):
-        strat, hold, cash = [], [], []
+        strat, hold, cash, ws = [], [], [], []
         for m in months:
             if not _within(m, lo, hi):
                 continue
@@ -411,6 +427,7 @@ def risk_timing(res, P, months, end):
             bill = (tb.get(n) or tb.get(m) or 0.0) / 12.0
             c = res["risk"]["call"](sc[m])
             w = 1.0 if c == "up" else (0.5 if c == "mixed" else 0.0)
+            ws.append(w)
             strat.append(w * r + (1 - w) * bill)
             hold.append(r)
             cash.append(bill)
@@ -422,6 +439,9 @@ def risk_timing(res, P, months, end):
             sd = math.sqrt(sum((e - mu) ** 2 for e in ex) / max(len(ex) - 1, 1))
             return round(mu / sd * math.sqrt(12), 2) if sd else None
         out[name] = {"rule": curve_stats(strat), "hold": curve_stats(hold), "sharpe_rule": sharpe(strat), "sharpe_hold": sharpe(hold)}
+        if ws:                                                     # the same average share of the market, held every month
+            a = sum(ws) / len(ws)
+            out[name]["even"] = dict(curve_stats([a * r + (1 - a) * c for r, c in zip(hold, cash)]) or {}, share=round(a, 2))
     return out
 
 
@@ -503,19 +523,21 @@ def build(inp, end, context=None, generated_at=None):
         now_m = end if end in sc else (last_full if last_full in sc else None)
         s = sc.get(now_m) if now_m else None
         c = r["call"](s) if s is not None else "none"
-        la, lb = r["logit"]
-        p_up = logistic_p(la, lb, s) if s is not None and (la or lb) else None
+        # odds = what followed this same call since 2011 (24 months or more), not the fit on 1996-2010 the call was built on
+        ua = ((r["test"] or {}).get("up_after") or {}).get(c) or {}
+        p_up = ua["pct"] / 100.0 if ua.get("n", 0) >= 24 else None
         conf = None if p_up is None else (p_up if c == "up" else (1 - p_up if c == "down" else max(p_up, 1 - p_up)))
         weighted = [g for g in r["legs"] if g["w"] > 0]
         agree = None
-        if weighted and s is not None and c != "mixed":
+        if sum(1 for g in weighted if now_m in g["z"]) >= 3 and s is not None and c != "mixed":
             wt = sum(g["w"] for g in weighted if now_m in g["z"])
             same = sum(g["w"] for g in weighted if now_m in g["z"] and (g["z"][now_m] > 0) == (s > 0) and g["z"][now_m] != 0)
             agree = round(100.0 * same / wt, 0) if wt else None
+        show_m = now_m or next((m for m in (end, last_full) if any(m in g["z"] for g in r["legs"])), None)
         legs_out = []
         for g in sorted(r["legs"], key=lambda g: (-g["w"], g["id"])):
-            z = g["z"].get(now_m) if now_m else None
-            raw = g["s"].get(now_m) if now_m else None
+            z = g["z"].get(show_m) if show_m else None
+            raw = g["s"].get(show_m) if show_m else None
             legs_out.append({"id": g["id"], "name": g["name"], "source": g["source"], "w": g["w"], "z": _r(z, 2),
                              "raw": _r(raw, 3), "lean": None if z is None else ("up" if z > 0.04 else ("down" if z < -0.04 else "flat")),
                              "pull": _r(g["w"] * z, 3) if z is not None and g["w"] > 0 else 0.0,
@@ -526,7 +548,7 @@ def build(inp, end, context=None, generated_at=None):
         prev = sc.get(shift(now_m, -12)) if now_m else None
         axes.append({"id": ax, "name": a["name"], "h": a["h"], "outcome": a["outcome"], "month": now_m,
                      "score": _r(s, 3), "call": c, "label": a.get(c, "No tested reading") if c in ("up", "down", "mixed") else "No tested reading",
-                     "p_up": _r(p_up * 100, 1) if p_up is not None else None, "confidence": _r(conf * 100, 0) if conf is not None else None,
+                     "p_up": _r(p_up * 100, 1) if p_up is not None else None, "p_n": ua.get("n"), "p_any": (r["test"] or {}).get("base_up"), "confidence": _r(conf * 100, 0) if conf is not None else None,
                      "agreement": agree, "year_ago": _r(prev, 3), "year_change": _r(s - prev, 3) if (s is not None and prev is not None) else None,
                      "verdict": verdict, "train": r["train"], "test": r["test"], "n_legs": len(legs_out), "n_tested": len(weighted),
                      "drivers": [{"id": d["id"], "name": d["name"], "source": d["source"], "lean": d["lean"], "pull": d["pull"]} for d in drivers],
@@ -540,9 +562,7 @@ def build(inp, end, context=None, generated_at=None):
     qname, qtext = QUADRANTS[key]
     firm = gc in ("up", "down") and ic in ("up", "down")
     risk = A["risk"]
-    tm, co = timing.get("test") or {}, (crash.get("test") or {})
-    if (tm.get("sharpe_rule") or 0) >= (tm.get("sharpe_hold") or 0) and ((tm.get("rule") or {}).get("worst") or -999) > ((tm.get("hold") or {}).get("worst") or 0) \
-            and (co.get("down") or {}).get("fall_pct", 0) > (co.get("up") or {}).get("fall_pct", 100) and risk["verdict"] in ("no edge", "weak edge"):
+    if risk["verdict"] in ("no edge", "weak edge") and cuts_risk(risk["test"], timing.get("test")):
         risk["verdict"] = "cuts risk"
     if firm:
         qline = "%s: %s" % (qname, qtext)

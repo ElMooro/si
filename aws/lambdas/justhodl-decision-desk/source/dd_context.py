@@ -259,8 +259,9 @@ def rows(docs):
     safe(picker)
 
     def crypto():
-        def lean_of(text, ups, downs):
-            return {"btc": _lean_word(text, ups, downs)}
+        def lean_of(text, ups, downs, study=None):
+            """study: the engine's own event study; a sign its own test found inverted (or unproven) is shown and leans no way."""
+            return {"btc": "flat" if "INVERT" in str(study or "").upper() else _lean_word(text, ups, downs)}
         d = docs.get("data/crypto-etf-flows.json") or {}
         if d.get("interpretation"):
             add("data/crypto-etf-flows.json", "Bitcoin fund flows", "/crypto/index.html", d["interpretation"],
@@ -268,7 +269,7 @@ def rows(docs):
         d = docs.get("data/crypto-exchange-flows.json") or {}
         if d.get("interpretation"):
             add("data/crypto-exchange-flows.json", "Bitcoin exchange flows", "/crypto/index.html", d["interpretation"],
-                lean_of(d.get("regime"), ("ACCUMULATION",), ("DISTRIBUTION",)))
+                lean_of(d.get("regime"), ("ACCUMULATION",), ("DISTRIBUTION",), _g(d, "btc", "event_study", "verdict")))
         d = docs.get("data/crypto-funding.json") or {}
         if d.get("composite_signal"):
             add("data/crypto-funding.json", "Crypto funding rates", "/crypto/index.html", d["composite_signal"],
@@ -284,11 +285,12 @@ def rows(docs):
         d = docs.get("data/crypto-liquidity.json") or {}
         if d.get("regime"):
             add("data/crypto-liquidity.json", "Crypto liquidity (stablecoins)", "/crypto/index.html",
-                "%s, liquidity score %s" % (d["regime"], _f(d.get("liquidity_score"), 0)), lean_of(d["regime"], ("DRY-POWDER", "LOADED"), ("DRAINED", "TIGHT")))
+                "%s, liquidity score %s" % (d["regime"], _f(d.get("liquidity_score"), 0)), {"btc": "flat"} if d.get("forecast_supported") is False
+                else lean_of(d["regime"], ("DRY-POWDER", "LOADED"), ("DRAINED", "TIGHT")))
         d = docs.get("data/crypto-miners.json") or {}
         if d.get("interpretation"):
             add("data/crypto-miners.json", "Bitcoin miners (hash ribbons, Puell)", "/crypto/index.html", d["interpretation"],
-                lean_of(d["interpretation"], ("UNDERVALUED", "RECOVERY", "BUY"), ("OVERVALUED",)))
+                lean_of(d["interpretation"], ("UNDERVALUED", "RECOVERY", "BUY"), ("OVERVALUED",), _g(d, "event_study", "hash_ribbon", "verdict")))
         d = docs.get("data/crypto-positioning.json") or {}
         if d.get("interpretation"):
             add("data/crypto-positioning.json", "Crypto leverage", "/crypto/index.html", d["interpretation"],
@@ -344,7 +346,7 @@ def rows(docs):
         if d.get("usd_state"):
             us = str(d["usd_state"])
             add("data/fx-decomposition.json", "Dollar decomposition", "/fx.html", "%s, %s" % (us.replace("_", " ").lower(), str(d.get("carry_environment") or "").replace("_", " ").lower()),
-                {"dollar": "up" if "STRENG" in us or "BULL" in us else ("down" if "WEAK" in us or "BEAR" in us else "flat")})
+                {"dollar": "up" if "STRONG" in us or "STRENG" in us or "FIRM" in us or "BULL" in us else ("down" if "WEAK" in us or "SOFT" in us or "BEAR" in us else "flat")})
         d = docs.get("data/carry-trade.json") or {}
         now = d.get("now") or {}
         if now.get("level"):
@@ -373,7 +375,9 @@ def rows(docs):
         d = docs.get("data/eia-energy.json") or {}
         om = d.get("oil_markets") or {}
         if isinstance(om, dict) and om:
-            parts = [("%s %s" % (str(v.get("label") or k)[:30], _f(v.get("value") or v.get("latest"), 2))) for k, v in list(om.items())[:2] if isinstance(v, dict)]
+            got = [(str(v.get("name") or k)[:40], v["data"]) for k, v in om.items() if isinstance(v, dict) and isinstance(v.get("data"), dict)]
+            parts = ["%s %s, %s on a year (%s)" % (n, _f(x.get("value"), 2), _f(x.get("yoy"), 1, True), x.get("period")) for n, x in got
+                     if _num(x.get("value")) is not None][:2]
             if parts:
                 add("data/eia-energy.json", "EIA energy data", "/eia.html", "; ".join(parts), {"oil": "flat"})
     safe(macro)

@@ -53,9 +53,10 @@ import qt_build_more as BM
 import qt_records as QR
 import qt_timing as TM
 import qt_universe as U
+from short_rates import monthly_rates
 
 ENGINE = "justhodl-quant-tools"
-VERSION = "1.2.4"
+VERSION = "1.2.5"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/quant-tools.json"
 HIST = "data/quant-tools/history.json"
@@ -176,27 +177,6 @@ def warehouse(sid, timeout=90):
 def bank_rows(client, key):
     doc = get_json(client, key)
     return [(r[0], r[1]) for r in (doc or {}).get("rows") or [] if isinstance(r, (list, tuple)) and len(r) >= 2]
-
-
-def monthly_rates(inputs):
-    """annual % short rate by month per currency: the call rate first, the 3-month interbank rate over it where it has a
-    month (as the carry trade engine does), Germany's rates before the euro."""
-    out = {}
-    for prefix in ("rc:", "r3:"):
-        for k, pts in inputs.items():
-            if not k.startswith(prefix) or not isinstance(pts, list):
-                continue
-            cur = k[3:]
-            row = out.setdefault(cur, {})
-            for p in pts:
-                if isinstance(p, (list, tuple)) and len(p) >= 2 and isinstance(p[1], (int, float)):
-                    row[str(p[0])[:7]] = float(p[1])
-    if "DEM" in out:
-        eur = out.setdefault("EUR", {})
-        for m, v in out["DEM"].items():
-            if m < "1999-01":
-                eur[m] = v
-    return out
 
 
 def fmp_rows(key, sym, since, to=None):

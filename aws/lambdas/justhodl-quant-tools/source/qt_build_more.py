@@ -102,8 +102,8 @@ def market_file(series, fred, stocks, spx_srs):
             hn = fit["omega"] + fit["alpha"] * (rS[i] ** 2 if Q.finite(rS[i]) else h[i]) + fit["beta"] * h[i]
             g = math.sqrt(Q.garch_horizon_var(hn, fit["omega"], fit["alpha"], fit["beta"], 21) / 21 * 252) * 100
             j = bisect.bisect_right(vk, days[i]) - 1
-            if j < 0:
-                continue
+            if j < 0 or days[i] > vk[-1]:
+                continue                    # the VIX of a day comes a day late: yesterday's VIX is not today's
             import datetime as _dt
             if (_dt.date.fromisoformat(days[i]) - _dt.date.fromisoformat(vk[j])).days > 5:
                 continue
@@ -116,7 +116,7 @@ def market_file(series, fred, stocks, spx_srs):
     spread = []
     for d in days:
         j = bisect.bisect_right(ck, d) - 1
-        spread.append(cs[ck[j]] if j >= 0 else None)
+        spread.append(cs[ck[j]] if j >= 0 and d <= ck[-1] else None)
     ctr = M.credit_trend(spread)
     # --- turbulence across 13 markets
     cols = []
@@ -157,13 +157,15 @@ def market_file(series, fred, stocks, spx_srs):
     def pct_of(arr, v):
         xs = sorted(a for a in arr if a is not None)
         return round(100.0 * bisect.bisect_right(xs, v) / len(xs), 1) if xs and v is not None else None
+    def last_day(arr):
+        return next((out["d"][i] for i in range(len(arr) - 1, -1, -1) if arr[i] is not None), None)
     v_now = last(out["vrp"])
-    out["now"]["vrp"] = {"vrp": v_now, "vix": last(out["vix"]), "garch21": last(out["garch21"]), "pct": pct_of(out["vrp"], v_now),
+    out["now"]["vrp"] = {"vrp": v_now, "vix": last(out["vix"]), "garch21": last(out["garch21"]), "pct": pct_of(out["vrp"], v_now), "d": last_day(out["vrp"]),
                          "hold": (v_now is not None and v_now > 0)}
     c_now = last(out["spread_vs_1y"])
     out["credit_series"] = {"id": CREDIT_SID, "name": "ICE BofA CCC & lower US high yield spread (option-adjusted, %)",
                             "from": next((days[i] for i, v in enumerate(spread) if v is not None), None)}
-    out["now"]["credit"] = {"spread": last(out["spread"]), "vs_1y": c_now, "widening": (c_now is not None and c_now > 0),
+    out["now"]["credit"] = {"spread": last(out["spread"]), "vs_1y": c_now, "widening": (c_now is not None and c_now > 0), "d": last_day(out["spread_vs_1y"]),
                             "pct": pct_of(out["spread"], last(out["spread"]))}
     out["now"]["fragility"] = {"ar": last(out["ar"]), "ar_shift": last(out["ar_shift"]), "turb_pct": last(out["turb_pct"]),
                                "markets": len(have)}

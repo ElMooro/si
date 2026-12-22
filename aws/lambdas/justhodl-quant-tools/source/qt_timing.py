@@ -353,8 +353,9 @@ def build_timing(days, spy, inp, fomc, holidays, start=START):
                            get("jpy"), get("BAA10Y"), get("VIXCLS"))
     vix, vxv, skw = get("VIXCLS"), get("VXVCLS"), get("skew")
     ratio = []
+    printed = min(vix.d[-1], vxv.d[-1]) if vix.d and vxv.d else ""      # FRED has a day's VIX the day after: no reading before it prints
     for d in days:
-        a, b = vix(d, 4), vxv(d, 4)
+        a, b = (vix(d, 4), vxv(d, 4)) if d <= printed else (None, None)
         ratio.append(a / b if (a and b and b > 0 and d >= "2007-12-04") else None)
     # SKEW percentile in its own history (expanding, from 1990)
     sk_hist = sorted(v for d, v in zip(skw.d, skw.v) if d < days[0]) if days else []
@@ -365,7 +366,7 @@ def build_timing(days, spy, inp, fomc, holidays, start=START):
         while j < len(skw.d) and skw.d[j] <= d:
             bisect.insort(sk_hist, skw.v[j])
             j += 1
-        v = skw(d, 5)
+        v = skw(d, 5) if skw.d and d <= skw.d[-1] else None
         sk_lvl.append(v)
         sk_pct.append(pct_rank(sk_hist, v) if v is not None else None)
     # net liquidity: the Wednesday level is published on Thursday, so it counts from the next trading day
@@ -388,8 +389,8 @@ def build_timing(days, spy, inp, fomc, holidays, start=START):
     vm = [x for x in vrows if x["m"] >= start[:7]]
     doc = {
         "d": [days[k] for k in keep],
-        "vix": [r(vix(days[k], 4), 2) for k in keep],
-        "vix3m": [r(vxv(days[k], 4), 2) if days[k] >= "2007-12-04" else None for k in keep],
+        "vix": [r(vix(days[k], 4), 2) if vix.d and days[k] <= vix.d[-1] else None for k in keep],
+        "vix3m": [r(vxv(days[k], 4), 2) if vxv.d and "2007-12-04" <= days[k] <= vxv.d[-1] else None for k in keep],
         "vts": [r(ratio[k], 4) for k in keep],
         "skew": [r(sk_lvl[k], 2) for k in keep],
         "skew_pct": [r(sk_pct[k], 3) for k in keep],

@@ -27,7 +27,7 @@ import math
 import dd_assets as A
 from dd_math import shift, pct_chg
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 GRADE_ORDER = "ABCDEF"
 GRADE_TEXT = {"A": "Proven: carries weight and still worked after 2010",
               "B": "Holds up: carries weight and still pointed the right way after 2010",
@@ -39,6 +39,18 @@ DECISION_GRADE = {"edge": "A", "cuts risk": "B", "weak edge": "C", "no edge": "D
 MACRO = [("risk", "Risk on or off"), ("growth", "Growth"), ("inflation", "Inflation"), ("liquidity", "Liquidity"),
          ("credit", "Credit"), ("rates", "Interest rates"), ("dollar", "US dollar")]
 ASSET_LABEL = {"up": "Favor", "down": "Reduce", "mixed": "Neutral"}
+LEAN_LABEL = {"up": "Leans up, no tested edge", "down": "Leans down, no tested edge", "mixed": "Neutral"}
+COUNTED = ("A", "B", "C")          # a call whose own record after 2010 shows nothing is shown as a lean and moves no conclusion
+
+
+def asset_label(c, grade, p):
+    """the words for a market's call: a lean when its record shows no edge, and no "Reduce" when the market still beat bills most
+    of the time after the same call."""
+    if grade not in COUNTED:
+        return LEAN_LABEL.get(c, "No tested reading")
+    if c == "down" and p is not None and p > 0.5:
+        return "Hold less than usual"
+    return ASSET_LABEL.get(c, "No tested reading")
 
 
 def _r(x, k=2):
@@ -89,7 +101,7 @@ def _context_for(topic, ctx_rows, rv_engines, ages, limits):
         if "risk" in lean:
             lean.setdefault("spy", lean["risk"])
         pool.append({"engine": e.get("engine"), "page": e.get("page"), "read": e.get("read"), "lean": lean, "as_of": e.get("as_of"),
-                     "doc": None, "abstains": False, "own": None})
+                     "doc": None, "abstains": bool(e.get("abstains")), "own": None})
     for r in pool:
         l = (r.get("lean") or {}).get(topic)
         if l is None:
@@ -129,7 +141,8 @@ def macro_topics(rv, ctx_rows, ages, limits, rv_age):
         rows = _rank(legs + ctx)
         v = ax.get("verdict") or "no tested reading"
         out.append({"id": tid, "name": name, "group": "Macro", "call": ax.get("call"), "label": ax.get("label"), "score": ax.get("score"),
-                    "p_up": ax.get("p_up"), "confidence": ax.get("confidence"), "agreement": ax.get("agreement"),
+                    "counted": DECISION_GRADE.get(v, "E") in COUNTED,
+                    "p_up": ax.get("p_up"), "p_n": ax.get("p_n"), "p_any": ax.get("p_any"), "confidence": ax.get("confidence"), "agreement": ax.get("agreement"),
                     "year_ago": ax.get("year_ago"), "year_change": ax.get("year_change"), "month": ax.get("month"), "h": ax.get("h"),
                     "outcome": ax.get("outcome"), "verdict": v, "grade": DECISION_GRADE.get(v, "E"),
                     "record": {"train": ax.get("train"), "test": ax.get("test")}, "drivers": ax.get("drivers") or [],
@@ -165,7 +178,7 @@ def asset_topic(b, ctx_rows, rv_engines, ages, limits, end):
     conf = None if p is None else (p if c == "up" else (1 - p if c == "down" else max(p, 1 - p)))
     weighted = [r for r in rows if (r.get("w") or 0) > 0 and r.get("z") is not None]
     agree = None
-    if weighted and s is not None and c != "mixed":
+    if len(weighted) >= 3 and s is not None and c != "mixed":
         wt = sum(r["w"] for r in weighted)
         same = sum(r["w"] for r in weighted if (r["z"] > 0) == (s > 0) and r["z"] != 0)
         agree = round(100.0 * same / wt) if wt else None
@@ -183,11 +196,13 @@ def asset_topic(b, ctx_rows, rv_engines, ages, limits, end):
     r12 = (px[last_m] / px[shift(last_m, -12)] - 1) * 100 if px.get(shift(last_m, -12)) else None
     tm = b["timing"]
     v = b["verdict"]
+    grade = DECISION_GRADE.get(v, "E")
     return {"id": a["id"], "name": a["name"], "short": a["short"], "group": "Markets", "cls": a["cls"], "call": c,
-            "label": ASSET_LABEL.get(c, "No tested reading"), "score": _r(s, 3), "p_up": _r(p * 100, 1) if p is not None else None,
+            "label": asset_label(c, grade, p), "counted": grade in COUNTED, "score": _r(s, 3), "p_up": _r(p * 100, 1) if p is not None else None,
+            "p_n": (((b["res"]["test"] or {}).get("up_after") or {}).get(c) or {}).get("n"), "p_any": (b["res"]["test"] or {}).get("base_up"),
             "confidence": _r(conf * 100, 0) if conf is not None else None, "agreement": agree, "year_ago": _r(prev, 3),
             "year_change": _r(s - prev, 3) if (s is not None and prev is not None) else None, "month": now_m, "h": A.H,
-            "outcome": "%s return over 3-month bills in the next 3 months" % a["short"], "verdict": v, "grade": DECISION_GRADE.get(v, "E"),
+            "outcome": "%s return over 3-month bills in the next 3 months" % a["short"], "verdict": v, "grade": grade,
             "record": {"train": b["res"]["train"], "test": b["res"]["test"], "timing": tm, "train_years": list(b["train"]), "test_from": b["test_from"]},
             "expected_3m": _r(exp3, 2), "vol_3m": _r(b["vol3"], 2), "reward_risk": _r(rr, 2), "n_same": len(same), "r3m": _r(r3, 1), "r12m": _r(r12, 1),
             "drivers": [{"name": d["name"], "source": d["source"], "lean": d["lean"], "pull": d["pull"]} for d in drivers],
@@ -200,12 +215,13 @@ def sector_topic(sec, ctx_rows, ages, limits):
     v = sec["verdict"]
     top = [r for r in sec["now"] if r["call"] == "up"]
     bot = [r for r in sec["now"] if r["call"] == "down"]
-    label = ("Favor " + ", ".join(r["name"] for r in top)) if top else "No ranking today"
+    counted = DECISION_GRADE.get(v, "E") in COUNTED
+    label = (("Favor " if counted else "Top ranked, no tested edge: ") + ", ".join(r["name"] for r in top)) if top else "No ranking today"
     rows = [{"name": "Combined score ranking of US sectors", "source": "combined score", "page": "/combined-score.html#s-today", "kind": "tested",
              "w": 1.0 if v != "no edge" else 0.0, "z": None, "lean": "flat", "pull": 0.0, "train": rec.get("train"), "test": rec.get("test"),
              "grade": {"edge": "A", "weak edge": "B"}.get(v, "D"), "grade_text": GRADE_TEXT[{"edge": "A", "weak edge": "B"}.get(v, "D")]}]
     rows = _rank(rows + ctx)
-    return {"id": "sectors", "name": "US sectors", "group": "Sectors", "call": "rank", "label": label, "score": None,
+    return {"id": "sectors", "name": "US sectors", "group": "Sectors", "call": "rank", "label": label, "counted": counted, "score": None,
             "verdict": v, "grade": DECISION_GRADE.get(v, "E"), "record": rec, "board": sec["now"],
             "favor": [r["name"] for r in top], "avoid": [r["name"] for r in bot],
             "outcome": "Top %d sectors by combined score against all sectors over the next month" % sec["top"],
@@ -215,8 +231,11 @@ def sector_topic(sec, ctx_rows, ages, limits):
 def conclusion(topics, rv):
     T = {t["id"]: t for t in topics}
     risk, spy = T.get("risk") or {}, T.get("spy") or {}
-    rc, sc = risk.get("call"), spy.get("call")
-    if rc == "up" and sc == "up":
+    # only calls that showed an edge after 2010 set the stance; the others are named as leans
+    rc, sc = (t.get("call") if t.get("counted") else None for t in (risk, spy))
+    if rc is None and sc is None:
+        stance, stxt = "No tested call on stocks", "keep your usual stock weight"
+    elif rc == "up" and sc == "up":
         stance, stxt = "Offensive", "hold a full stock weight"
     elif rc == "down" and sc == "down":
         stance, stxt = "Defensive", "hold less in stocks than usual"
@@ -229,15 +248,19 @@ def conclusion(topics, rv):
     mk = [t for t in topics if t.get("group") == "Markets"]
     # best reward for the risk: what followed today's call for each market, over its 3-month swing; S&P 500 shown first elsewhere
     ranked = sorted(mk, key=lambda t: (-(t.get("reward_risk") if t.get("reward_risk") is not None else -9), t["name"]))
-    favor = [t for t in ranked if t["call"] == "up"]
-    avoid = [t for t in sorted(mk, key=lambda t: t["score"] if t.get("score") is not None else 0) if t["call"] == "down"]
+    favor = [t for t in ranked if t["call"] == "up" and t.get("counted")]
+    avoid = [t for t in sorted(mk, key=lambda t: t["score"] if t.get("score") is not None else 0) if t["call"] == "down" and t.get("counted")]
+    leans = [t for t in [risk] + mk if t.get("call") in ("up", "down") and not t.get("counted")]
     head = rv.get("headline") or {}
     trusted = [t for t in topics if t.get("grade") in ("A", "B")]
     parts = ["%s: %s." % (stance, stxt[:1].upper() + stxt[1:])]
+    if rc is None and sc is None and (risk.get("call") or spy.get("call")):
+        parts.append("The market regime says %s and the S&P 500 score leans %s, but neither has beaten simply holding stocks since 2011." % (
+            str(risk.get("label") or "nothing").lower(), {"up": "up", "down": "down"}.get(spy.get("call"), "neither way")))
     if favor:
         parts.append("Favor %s." % ", ".join(t["short"] for t in favor[:4]))
     if avoid:
-        parts.append("Reduce %s." % ", ".join(t["short"] for t in avoid[:5]))
+        parts.append("Hold less %s." % ", ".join(t["short"] for t in avoid[:5]))
     if head.get("macro"):
         parts.append("Backdrop: %s." % head["macro"].rstrip("."))
     return {"stance": stance, "stance_text": stxt, "text": " ".join(parts),
@@ -248,7 +271,8 @@ def conclusion(topics, rv):
             "risk": {"label": risk.get("label"), "grade": risk.get("grade"), "verdict": risk.get("verdict")},
             "spy": {"label": spy.get("label"), "grade": spy.get("grade"), "verdict": spy.get("verdict"), "p_up": spy.get("p_up")},
             "macro": head.get("macro"), "quadrant": head.get("quadrant"),
-            "trusted": [{"id": t["id"], "name": t["name"], "label": t["label"], "grade": t["grade"]} for t in trusted]}
+            "trusted": [{"id": t["id"], "name": t["name"], "label": t["label"], "grade": t["grade"]} for t in trusted],
+            "leans": [{"id": t["id"], "name": t["name"], "short": t.get("short") or t["name"], "call": t["call"], "grade": t["grade"]} for t in leans]}
 
 
 def history(built, rvh, sectors, end):
@@ -310,10 +334,11 @@ def build(inp, end, ctx_rows, ages, limits, generated_at=None):
                     "text": ("Every reading is a month-end value known at that month's end, scored against its own past only and signed so plus "
                              "should help the market. Its weight is its tested edge on 1996-2010 (t-stat of its link with the market's next 3 "
                              "months over bills, 0 below %.0f or against theory, capped at %.0f), frozen; 2011 onward is judged with those weights. "
-                             "Score above +%.2f favors the market, below -%.2f avoids it. Bitcoin trains on 2012-2018 and is judged from 2019.")
+                             "Score above +%.2f favors the market, below -%.2f avoids it. A call counts only when its own record after 2010 shows "
+                             "an edge: it pointed the right way, or it beat holding the same average share of the market every month. Bitcoin trains on 2012-2018 and is judged from 2019.")
                     % (A.T_MIN, A.W_CAP, A.BAND, A.BAND)},
            "notes": notes + ["Macro topics are the market regime verdict's calls; their readings and records come from its document.",
                              "Engines with no history to test, or that abstain from calls by design, are listed and graded E; they never move a call.",
                              "Markets with short histories (emerging markets from 2005, high-beta crypto) train on fewer years; their grade says so."]}
-    state = {"topics": {t["id"]: {"call": t["call"], "score": t.get("score"), "grade": t["grade"]} for t in topics}, "month": end}
+    state = {"topics": {t["id"]: {"call": t["call"], "score": t.get("score"), "grade": t["grade"], "counted": t.get("counted")} for t in topics}, "month": end}
     return doc, hist, state

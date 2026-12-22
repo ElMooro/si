@@ -6,8 +6,8 @@ keeps the last 200 in data/signal-alerts.json for the page."""
 from __future__ import annotations
 
 SIGNALS = [
-    # id, name, verdict of its test (edge = return edge after 2010; risk = cut risk only), where it comes from
-    ("score_spx", "Combined score for the S&P 500", "edge", "combined score"),
+    # id, name, verdict of its test (edge = return edge after 2010; risk = cut risk only; none = neither), where it comes from
+    ("score_spx", "Combined score for the S&P 500", "none", "combined score"),
     ("vrp", "Volatility risk premium rule (S&P 500)", "edge", "quant tools"),
     ("blead", "High beta running while leaders go sideways", "edge", "beta vs leaders"),
     ("liq", "Fed net liquidity (4-week change)", "edge", "quant tools"),
@@ -18,8 +18,8 @@ SIGNALS = [
     ("trend_spx", "S&P 500 against its 10-month average", "risk", "combined score"),
 ]
 TEXT = {
-    "score_spx": {"buy": "Buy: the S&P 500 scores in the top 30% of its history", "hold": "Hold: the S&P 500 scores in the middle",
-                  "sell": "Sell: the S&P 500 scores in the bottom 30% of its history"},
+    "score_spx": {"buy": "Buy: the S&P 500 scores in the top 30% of all markets\' 1996-2010 scores", "hold": "Hold: the S&P 500 scores in the middle",
+                  "sell": "Sell: the S&P 500 scores in the bottom 30% of all markets\' 1996-2010 scores"},
     "vrp": {True: "Hold the S&P 500 (VIX above the GARCH forecast)", False: "Step out of the S&P 500 (VIX under the GARCH forecast)"},
     "blead": {"ON": "On: high beta is running while leaders go sideways", "OFF": "Off"},
     "liq": {True: "Rising: hold the week after a 4-week rise", False: "Falling"},
@@ -35,8 +35,9 @@ def _key(v):
     return v if isinstance(v, (str, int)) else bool(v)
 
 
-def states(board, market, timing, regime, beta, qt, faber_now):
-    """one row per signal: {id, n, verdict, state, text, d} (state None when the source is missing)."""
+def states(board, market, timing, regime, beta, qt, faber_now, spx_verdict=None):
+    """one row per signal: {id, n, verdict, state, text, d} (state None when the source is missing). spx_verdict: what the score's
+    own test says for the S&P 500, which is not the verdict across all markets."""
     spx = next((b for b in board or [] if b.get("id") == "SPY"), None) or {}
     mn = (market or {}).get("now") or {}
     tn = (timing or {}).get("now") or {}
@@ -45,11 +46,11 @@ def states(board, market, timing, regime, beta, qt, faber_now):
     qrow = next((r for r in (qt or {}).get("board") or [] if r.get("id") == "SPY"), None) or {}
     raw = {
         "score_spx": (spx.get("read"), spx.get("month")),
-        "vrp": ((mn.get("vrp") or {}).get("hold"), (market or {}).get("as_of")),
+        "vrp": ((mn.get("vrp") or {}).get("hold"), (mn.get("vrp") or {}).get("d") or (market or {}).get("as_of")),
         "blead": (br.get("signal"), br.get("date")),
         "liq": ((tn.get("liq") or {}).get("rising"), (tn.get("liq") or {}).get("d")),
         "cusum": ((qrow.get("cusum") or {}).get("state"), qrow.get("d")),
-        "credit": ((mn.get("credit") or {}).get("widening"), (market or {}).get("as_of")),
+        "credit": ((mn.get("credit") or {}).get("widening"), (mn.get("credit") or {}).get("d") or (market or {}).get("as_of")),
         "vts": ((tn.get("vts") or {}).get("backwardation"), (tn.get("vts") or {}).get("d")),
         "regime": (rg.get("state"), rg.get("d")),
         "trend_spx": (((faber_now or {}).get("SPY") or {}).get("up"), None),
@@ -57,6 +58,8 @@ def states(board, market, timing, regime, beta, qt, faber_now):
     out = []
     for sid, n, verdict, src in SIGNALS:
         v, d = raw.get(sid, (None, None))
+        if sid == "score_spx" and spx_verdict:
+            verdict = spx_verdict
         if v is None:
             out.append({"id": sid, "n": n, "verdict": verdict, "src": src, "state": None, "text": "not read today", "d": d})
             continue
@@ -98,7 +101,7 @@ def message(events, rows, page):
     head = "%d tested signal%s changed" % (len(events), "" if len(events) == 1 else "s")
     lines = [head + ":", ""]
     for e in sorted(events, key=lambda x: x["verdict"] != "edge"):
-        tag = "showed an edge since 2011" if e["verdict"] == "edge" else "cuts risk only"
+        tag = {"edge": "showed an edge since 2011", "risk": "cuts risk only"}.get(e["verdict"], "no edge in its test")
         lines.append("- %s (%s): %s" % (e["n"], tag, e["text"]))
         if e.get("from_text"):
             lines.append("  was: %s" % e["from_text"])

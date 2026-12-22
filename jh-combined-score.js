@@ -96,6 +96,11 @@
     return "<div class='pm-scroll'><table class='pm-tbl'><thead><tr><th>Cash on a sell read</th><th class='num'>Median Sharpe hold / rule</th><th class='num'>Median worst fall</th><th class='num'>S&amp;P 500 a year hold / rule</th><th class='num'>S&amp;P 500 worst fall</th></tr></thead><tbody>" +
       rows.join("") + "</tbody></table></div>";
   }
+  function spxRecord(sp) {
+    var h = (sp || {}).hold, r = (sp || {}).rule;
+    if (!h || !r || !num(h.sharpe) || !num(r.sharpe)) return "";
+    return " Selling the S&amp;P 500 on its sell reads since 2011 made " + pp(r.cagr) + " a year against " + pp(h.cagr) + " held, Sharpe " + f2(r.sharpe) + " against " + f2(h.sharpe) + ".";
+  }
   function todayHtml(doc, alerts) {
     var s = doc.spx || {}, rc = doc.record || {}, te = rc.test || {}, bk = te.buckets || {};
     var counts = { buy: 0, hold: 0, sell: 0 };
@@ -104,7 +109,7 @@
     var edgeOn = ((alerts && alerts.states) || []).filter(function (x) { return x.verdict === "edge"; }).map(function (x) { return "<b>" + esc(x.n) + "</b>: " + esc(x.text); }).slice(0, 3).join("<br>");
     var buys = boardOrder(doc.board).filter(function (b) { return b.read === "buy" && b.id !== "SPY"; }).slice(0, 5).map(function (b) { return "<b>" + esc(b.n) + "</b>"; }).join(", ");
     return "<div class='pm-tiles'>" +
-      tile("S&amp;P 500 combined score", f1(s.score) + " <span style='font-size:13px'>" + readWord(s.read) + "</span>", "Change " + sg(s.chg_1m) + " on the month, " + sg(s.chg_1y) + " on a year. Biggest pulls: " + esc(partsText(s.parts)) + ".", rc.verdict, readCls(s.read)) +
+      tile("S&amp;P 500 combined score", f1(s.score) + " <span style='font-size:13px'>" + readWord(s.read) + "</span>", "Change " + sg(s.chg_1m) + " on the month, " + sg(s.chg_1y) + " on a year. Biggest pulls: " + esc(partsText(s.parts)) + "." + spxRecord(te.spx), rc.spx_verdict || null, readCls(s.read)) +
       tile("Markets today", counts.buy + " buy \u00b7 " + counts.hold + " hold \u00b7 " + counts.sell + " sell", "Highest scores: " + (buys || "none at buy") + ".") +
       tile("Tested record after 2010", pc((bk.buy || {}).yearly) + " vs " + pc((bk.sell || {}).yearly), "A year over cash in the month after a buy read against a sell read, 2011 onward, on weights frozen at the end of 2010.", rc.verdict) +
       tile("Signals with a tested edge", "", edgeOn || "\u2014") +
@@ -112,7 +117,7 @@
   }
   function statusHtml(doc) {
     var tl = (doc.tools || []).filter(function (t) { return t.w > 0; }).length;
-    return "<b>One read per market from " + (doc.tools || []).length + " tested tools</b> (" + tl + " carry weight). Prices to " + esc(doc.as_of) + ", tests to the end of " + esc(doc.last_full_month) +
+    return "<b>One read per market from " + (doc.tools || []).length + " tested tools</b> (" + tl + " carry weight). Prices to " + esc(doc.prices_to || doc.as_of) + ", tests to the end of " + esc(doc.last_full_month) +
       ". Engine justhodl-combined-score " + esc(doc.version || "") + ", daily.";
   }
   function stocksHtml(doc, rows) {

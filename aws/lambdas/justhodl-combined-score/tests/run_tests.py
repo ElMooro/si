@@ -6,6 +6,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))
 
 import cs_alerts as AL  # noqa: E402
 import cs_assets as A  # noqa: E402
@@ -13,6 +14,7 @@ import cs_core as C  # noqa: E402
 import cs_cta as T  # noqa: E402
 import cs_pead as P  # noqa: E402
 import cs_stocks as S  # noqa: E402
+import short_rates as R  # noqa: E402
 
 TESTS = []
 
@@ -159,6 +161,27 @@ def stocks_rank_within_the_month():
     out = S.build_stocks(stocks, {}, "2026-12")
     assert out["members"] == 60 and out["rows"][0]["score"] >= out["rows"][-1]["score"]
     assert out["record"]["verdict"] in ("edge", "risk", "none")
+
+
+@test
+def short_rates_go_on_past_the_oecd_series():
+    r = R.monthly_rates({"r3:EUR": [["2026-01", 2.0]], "rc:EUR": [["2025-12", 1.9]], "r3:DEM": [["1998-12", 3.5], ["2026-02", 2.1]],
+                         "ecb:dfr": [["2025-06-11", 2.0], ["2026-02-01", 9.0], ["2026-03-01", 2.0], ["2026-03-02", 2.5]], "r3:XXX": []})
+    assert r["EUR"] == {"2025-12": 1.9, "2026-01": 2.0, "1998-12": 3.5, "2026-02": 2.1, "2026-03": 2.25} and "XXX" not in r
+    f = R.carry_forward({"2026-01": 1.0}, C.month_range("2025-12", "2026-06"))
+    assert sorted(f) == ["2026-01", "2026-02", "2026-03", "2026-04"]        # a fourth month on is no reading
+
+
+@test
+def the_index_has_its_own_verdict():
+    sp = {"hold": {"sharpe": 0.861, "mdd": -23.9}, "rule": {"sharpe": 0.652, "mdd": -19.45}}
+    assert A.spx_verdict({"spx": sp}) == "none" and A.spx_verdict({}) is None
+    sp["rule"] = {"sharpe": 0.95, "mdd": -23.0}
+    assert A.spx_verdict({"spx": sp}) == "edge"
+    sp["rule"] = {"sharpe": 0.84, "mdd": -15.0}
+    assert A.spx_verdict({"spx": sp}) == "risk"
+    rows = AL.states([{"id": "SPY", "read": "sell"}], {}, {}, {}, {}, {}, {}, spx_verdict="none")
+    assert rows[0]["verdict"] == "none"
 
 
 if __name__ == "__main__":

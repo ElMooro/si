@@ -280,6 +280,8 @@ def score_topic(L, y, months, train, test_from, end, h=H):
                 "avg_when_down": round(sum(dn_rows) / len(dn_rows), 2) if dn_rows else None,
                 "avg_when_mixed": round(sum(mx_rows) / len(mx_rows), 2) if mx_rows else None,
                 "avg_all": round(sum(v for _, v in rows) / len(rows), 2),
+                "up_after": {c: {"n": len(x), "pct": round(100.0 * sum(1 for v in x if v > 0) / len(x), 1)}
+                             for c, x in (("up", up_rows), ("mixed", mx_rows), ("down", dn_rows)) if x},
                 "n_up": len(up_rows), "n_down": len(dn_rows)}
     return {"score": score, "logit": (la, lb), "train": judge(*train), "test": judge(test_from, end)}
 
@@ -287,7 +289,7 @@ def score_topic(L, y, months, train, test_from, end, h=H):
 def timing(score, px, P, months, lo, hi, end):
     """hold the market when favored, half when neutral, bills when avoided; each month-end call sets the next month."""
     tb = P.get("TB3MS") or {}
-    strat, hold, cash = [], [], []
+    strat, hold, cash, ws = [], [], [], []
     for m in months:
         n = shift(m, 1)
         if not (lo <= m <= hi) or m not in score or not px.get(m) or not px.get(n) or n > end:
@@ -296,6 +298,7 @@ def timing(score, px, P, months, lo, hi, end):
         bill = (tb.get(n) or tb.get(m) or 0.0) / 12.0
         c = call_of(score[m])
         w = 1.0 if c == "up" else (0.5 if c == "mixed" else 0.0)
+        ws.append(w)
         strat.append(w * r + (1 - w) * bill)
         hold.append(r)
         cash.append(bill)
@@ -307,19 +310,32 @@ def timing(score, px, P, months, lo, hi, end):
         mu = sum(ex) / len(ex)
         sd = math.sqrt(sum((e - mu) ** 2 for e in ex) / max(len(ex) - 1, 1))
         return round(mu / sd * math.sqrt(12), 2) if sd else None
-    return {"rule": curve_stats(strat), "hold": curve_stats(hold), "sharpe_rule": sharpe(strat), "sharpe_hold": sharpe(hold)}
+    a = sum(ws) / len(ws) if ws else 0.0
+    # even = the same average share of the market held every month: the plain way to hold less
+    return {"rule": curve_stats(strat), "hold": curve_stats(hold), "sharpe_rule": sharpe(strat), "sharpe_hold": sharpe(hold),
+            "even": dict(curve_stats([a * r + (1 - a) * c for r, c in zip(hold, cash)]) or {}, share=round(a, 2))}
+
+
+def cuts_risk(rt, tm):
+    """a hold-less rule is worth its missed return only when it beats holding the same average share every month. That share has
+    the market's own Sharpe, so the rule needs a clearly better one (0.10) and a smaller worst fall than that share, and the
+    market has to do worse after its down calls than in an average month."""
+    tm = tm or {}
+    r, h, e, w = tm.get("sharpe_rule"), tm.get("sharpe_hold"), (tm.get("even") or {}).get("worst"), (tm.get("rule") or {}).get("worst")
+    dn, al = (rt or {}).get("avg_when_down"), (rt or {}).get("avg_all")
+    return None not in (r, h, e, w, dn, al) and r >= h + 0.10 and w > e and dn < al
 
 
 def verdict(rt, tm):
     """plain verdict from the out-of-sample record: edge / cuts risk / weak edge / no edge."""
     if not rt or rt.get("hit") is None:
         return "not enough history"
+    if (rt.get("ic") or 0) <= 0:                                   # after 2010 it pointed the wrong way
+        return "no edge"
     beat = rt["hit"] - rt["best_guess"]
     if (rt.get("t") or 0) >= 2 and beat >= 3:
         return "edge"
-    tr, th = (tm or {}).get("rule") or {}, (tm or {}).get("hold") or {}
-    if (tm or {}).get("sharpe_rule") is not None and (tm.get("sharpe_rule") or 0) >= (tm.get("sharpe_hold") or 0) \
-            and (tr.get("worst") or -999) > (th.get("worst") or 0) + 5:
+    if cuts_risk(rt, tm):
         return "cuts risk"
     if (rt.get("t") or 0) >= 1 and (rt.get("ic") or 0) > 0:
         return "weak edge"
@@ -351,8 +367,9 @@ def build_asset(a, inp, P, end):
     sc = res["score"]
     now_m = end if end in sc else (shift(end, -1) if shift(end, -1) in sc else None)
     s = sc.get(now_m) if now_m else None
-    la, lb = res["logit"]
-    p_up = logistic_p(la, lb, s) if (s is not None and lb > 0) else None
+    # odds = what followed this same call since the test began (24 months or more), not the fit the call was built on
+    ua = ((res["test"] or {}).get("up_after") or {}).get(call_of(s)) if s is not None else None
+    p_up = ua["pct"] / 100.0 if ua and ua["n"] >= 24 else None
     tm_test = timing(sc, px, P, months, test_from, shift(end, -1), shift(end, -1))
     tm_train = timing(sc, px, P, months, train[0], train[1], shift(end, -1))
     v = verdict(res["test"], tm_test) if any(g["w"] > 0 for g in L) else "no tested reading"

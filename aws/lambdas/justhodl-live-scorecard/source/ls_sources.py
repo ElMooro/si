@@ -196,7 +196,7 @@ def read_decisions(d):
     for tid, sym in DEC_SYM.items():
         t = tops.get(tid) or {}
         c = t.get("call")
-        if c in ("up", "down"):
+        if c in ("up", "down") and t.get("counted") is not False:        # a lean with no tested edge is not a decision
             r = row(sym, "buy" if c == "up" else "sell", None, t.get("score"), t.get("name"), days=91)
             r["g"] = t.get("grade")
             (buys if c == "up" else sells).append(r)
@@ -215,6 +215,8 @@ def read_decisions(d):
            "sec_sell": {"calls": sl, "hist": (tops.get("sectors") or {}).get("verdict")}}
     s = tops.get("spy") or {}
     e = {"up": 1.0, "down": 0.0, "mixed": 0.5}.get(s.get("call"))
+    if s.get("counted") is False:
+        e = 1.0                                              # no tested call: hold the usual weight
     out["dec_spy"] = {"expo": e, "text": s.get("label"), "hist": s.get("verdict")}
     out["_conclusion"] = {k: (d.get("conclusion") or {}).get(k) for k in ("stance", "stance_text", "text")}
     return out

@@ -65,20 +65,27 @@
       (c.weighted || 0) + " carry weight after testing; A " + (g.A || 0) + ", B " + (g.B || 0) + ", C " + (g.C || 0) + ", D " + (g.D || 0) + ", E " + (g.E || 0) + ", F " + (g.F || 0) +
       "). Weights set on 1996-2010, judged on 2011 onward.";
   }
+  // what followed the same reading since the test began, beside any month: the honest odds
+  function oddsTxt(t, who) {
+    if (!num(t.p_up)) return "";
+    return " (after this reading " + who + " beat bills over 3 months " + pct(t.p_up) + " of the time since 2011" + (num(t.p_any) ? ", any month " + pct(t.p_any) : "") + ")";
+  }
   function conclusionHtml(doc) {
     var c = doc.conclusion || {}, T = {};
     (doc.topics || []).forEach(function (t) { T[t.id] = t; });
     var spx = T.spy || {}, risk = T.risk || {};
-    var cls = c.stance === "Offensive" ? "pos" : (c.stance === "Defensive" ? "neg" : "warn");
+    var cls = !/^(Offensive|Defensive|Cautious)/.test(c.stance || "") ? "" : c.stance === "Offensive" ? "pos" : (c.stance === "Defensive" ? "neg" : "warn");
     var h = "<div class='rv-head'><div class='rv-call " + cls + "'>" + esc(String(c.stance || "").toUpperCase()) + "</div>" +
       "<div class='rv-call2'>" + esc(c.stance_text ? c.stance_text[0].toUpperCase() + c.stance_text.slice(1) : "") + "</div>" +
-      "<div class='rv-why'>US stocks: <b>" + esc(spx.label || "\u2014") + "</b> " + gradeTag(spx.grade) + " (odds the S&amp;P 500 beats bills in 3 months: " + pct(spx.p_up) + ") \u00b7 " +
+      "<div class='rv-why'>US stocks: <b>" + esc(spx.label || "\u2014") + "</b> " + gradeTag(spx.grade) + oddsTxt(spx, "the S&amp;P 500") + " \u00b7 " +
       "Market regime: <b>" + esc(risk.label || "\u2014") + "</b> " + gradeTag(risk.grade) + (c.macro ? " \u00b7 Backdrop: " + esc(c.macro) : "") + "</div>";
     function chips(list, word, cls2) {
       if (!list || !list.length) return "";
       return "<div class='rv-why'>" + word + ": " + list.map(function (x) { return "<span class='pm-chip " + cls2 + "' data-dd-go='" + esc(x.id) + "'>" + esc(x.short || x.name) + " " + gradeTag(x.grade) + "</span>"; }).join(" ") + "</div>";
     }
-    h += chips(c.favor, "Favor", "pos") + chips(c.avoid, "Reduce", "neg");
+    h += chips(c.favor, "Favor", "pos") + chips(c.avoid, "Hold less", "neg") +
+      chips((c.leans || []).filter(function (x) { return x.call === "up"; }), "Leans up, no tested edge (not counted)", "") +
+      chips((c.leans || []).filter(function (x) { return x.call === "down"; }), "Leans down, no tested edge (not counted)", "");
     var tr = (c.trusted || []);
     if (tr.length) h += "<div class='rv-why'>Calls you can lean on most (grade A or B): " + tr.map(function (x) { return "<b>" + esc(x.name) + "</b> " + esc(x.label) + " " + gradeTag(x.grade); }).join(" \u00b7 ") + "</div>";
     return h + "</div>";
@@ -100,7 +107,7 @@
       var c = t.counts || {}, te = (t.record || {}).test || {};
       h += "<div class='pm-tile dd-tile' data-dd-topic='" + esc(t.id) + "'><div class='lbl'>" + esc(t.name) + "</div>" +
         "<div class='big " + callCls(t) + "'>" + esc(t.label) + " " + gradeTag(t.grade, true) + "</div>" +
-        (num(t.score) ? "<div class='say'>Score <b>" + sp(t.score) + "</b>" + (num(t.p_up) ? " \u00b7 odds up " + pct(t.p_up) : "") + (num(t.agreement) ? " \u00b7 " + pct(t.agreement) + " of weight agrees" : "") + "</div>" : "") +
+        (num(t.score) ? "<div class='say'>Score <b>" + sp(t.score) + "</b>" + (num(t.p_up) ? " \u00b7 up " + pct(t.p_up) + " of the time after this reading since " + (((t.record || {}).test_from || "2011").slice(0, 4)) + (num(t.p_any) ? " (any month " + pct(t.p_any) + ")" : "") : "") + (num(t.agreement) ? " \u00b7 " + pct(t.agreement) + " of weight agrees" : "") + "</div>" : "") +
         "<div class='say'>" + esc(verdictWord(t.verdict)) + (num(te.hit) ? ": right " + f1(te.hit) + "% of called months since 2011 (base " + f1(te.best_guess) + "%)" : "") + "</div>" +
         "<div class='say'>" + (c.engines || 0) + " engines graded, " + (c.weighted || 0) + " carry weight" + (num(t.year_change) ? " \u00b7 change on a year <b>" + sp(t.year_change) + "</b>" : "") + "</div>" +
         (t.drivers && t.drivers.length ? "<div class='say pm-dim'>Driven by " + t.drivers.slice(0, 2).map(function (d) { return esc(d.name) + " (" + (d.lean === "up" ? "\u25b2" : "\u25bc") + ")"; }).join(", ") + "</div>" : "") + "</div>";

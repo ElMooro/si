@@ -9,6 +9,7 @@ import math
 
 import cs_core as C
 import cs_universe as U
+from short_rates import carry_forward
 
 LIVE_MIN_DAYS = 3   # a running month is read live once it has this many trading days
 
@@ -76,16 +77,7 @@ def asset_series(inp, months):
     r3 = inp.get("r3") or {}                  # {cur: {month: 3-month rate %}} incl. USD
     rets, carry, last = {}, {}, {}
 
-    def ffill(series):
-        out, cur = {}, None
-        for k in months:
-            if C.finite(series.get(k)):
-                cur = series[k]
-            if cur is not None:
-                out[k] = cur
-        return out
-
-    usd = ffill(r3.get("USD") or {})
+    usd = carry_forward(r3.get("USD") or {}, months)     # a rate older than 3 months is no reading
     for aid, _n, cls, src, sym in U.ASSETS:
         if src in ("bank", "ap"):
             rows = (inp.get("daily") or {}).get(sym) or []
@@ -99,7 +91,7 @@ def asset_series(inp, months):
             mc = C.month_closes(rows)
             if mc:
                 last[aid] = max(v[0] for v in mc.values())
-            fr = ffill(r3.get(sym) or {})
+            fr = carry_forward(r3.get(sym) or {}, months)
             gap_known = {}
             gap_now = {}
             for i, k in enumerate(months):
@@ -113,7 +105,7 @@ def asset_series(inp, months):
             y = ylds.get(sym) or {}
             rets[aid] = C.bond_returns(y, U.UST_DUR[sym])
             if y:
-                last[aid] = max(y) + "-28"
+                last[aid] = (inp.get("yield_day") or {}).get(sym) or max(y)
             carry[aid] = {k: (y[k] - bill[k]) / 100.0 for k in y if C.finite(bill.get(k))}
         if aid in ("IEF", "TLT"):
             y = ylds.get("10" if aid == "IEF" else "30") or {}
@@ -188,10 +180,23 @@ def build_assets(inp, today_month, live_closes=None):
     rest = sorted((b for b in board if b["id"] != "SPY"), key=lambda b: -(b["score"] if C.finite(b["score"]) else -1))
     board = ([spx] if spx else []) + rest
     hist = {a: [[k, pct[a][k]] for k in sorted(pct[a]) if k >= "1996-01" and pct[a][k] is not None] for a in pct}
+    record["spx_verdict"] = spx_verdict(record.get("test"))
     record["curve"], record["years"] = top_third_curve(scores, rets, months, last_full)
     return {"board": board, "tools": tools_out, "weights": {t: round(v, 4) for t, v in w.items() if v > 0},
             "record": record, "history": hist, "names": names, "classes": classes,
             "ref_n": len(ref), "last_full": last_full}
+
+
+def spx_verdict(te):
+    """what the score did for the S&P 500 itself from 2011: held unless it read sell, against always held. edge = a better
+    return for the risk, risk = only a smaller worst fall, none = neither. The verdict across all markets says nothing on it."""
+    sp = (te or {}).get("spx") or {}
+    h, r = sp.get("hold") or {}, sp.get("rule") or {}
+    if not all(C.finite(x.get(k)) for x in (h, r) for k in ("sharpe", "mdd")):
+        return None
+    if r["sharpe"] > h["sharpe"] + 0.05:
+        return "edge"
+    return "risk" if r["mdd"] >= 0.8 * h["mdd"] and r["sharpe"] >= h["sharpe"] - 0.05 else "none"
 
 
 def top_third_curve(scores, rets, months, last_full):

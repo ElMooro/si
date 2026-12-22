@@ -230,6 +230,42 @@ def brain_rules_feed_each_topic_as_a_graded_context_engine():
     assert "data/brain-check.json" in C.KEYS
 
 
+@test
+def a_call_counts_only_when_it_beats_the_plain_way_of_holding_less():
+    rt = {"hit": 55.1, "best_guess": 75.1, "t": -0.47, "ic": -0.06, "avg_when_down": 4.05, "avg_all": 3.03}
+    tm = {"rule": {"worst": -9.9}, "even": {"worst": -12.0}, "sharpe_rule": 1.2, "sharpe_hold": 0.87}
+    assert A.verdict(rt, tm) == "no edge"                              # the S&P 500 did better after its down calls
+    ok = dict(rt, ic=0.1, t=0.8, avg_when_down=-0.11)
+    assert A.verdict(ok, tm) == "cuts risk"
+    assert A.verdict(ok, dict(tm, sharpe_rule=0.9)) == "no edge"       # no better than half a position held all the time
+    assert A.verdict(ok, dict(tm, even={"worst": -9.0})) == "no edge"
+    assert A.verdict(dict(ok, t=1.4), dict(tm, sharpe_rule=0.9)) == "weak edge"
+    assert B.asset_label("down", "D", 0.4).startswith("Leans down") and B.asset_label("down", "C", 0.6) == "Hold less than usual"
+    assert B.asset_label("down", "C", 0.4) == "Reduce" and B.asset_label("up", "A", 0.7) == "Favor"
+
+
+@test
+def a_lean_without_an_edge_moves_no_conclusion():
+    def t(i, g, c, grp="Markets"):
+        return {"id": i, "name": i, "short": i, "group": grp, "call": c, "grade": g, "counted": g in B.COUNTED, "score": -0.3, "label": "Risk off"}
+    c = B.conclusion([t("risk", "D", "down", "Macro"), t("spy", "D", "down"), t("bonds", "B", "up"), t("gold", "C", "down"), t("oil", "D", "down")], {})
+    assert c["stance"] == "No tested call on stocks" and [x["id"] for x in c["favor"]] == ["bonds"] and [x["id"] for x in c["avoid"]] == ["gold"]
+    assert {x["id"] for x in c["leans"]} == {"risk", "spy", "oil"} and [x["id"] for x in c["trusted"]] == ["bonds"]
+    c = B.conclusion([t("risk", "B", "down", "Macro"), t("spy", "C", "down")], {})
+    assert c["stance"] == "Defensive"
+
+
+@test
+def signs_their_own_test_found_inverted_lean_no_way():
+    rs = C.rows({"data/crypto-exchange-flows.json": {"interpretation": "BTC", "regime": "HEAVY ACCUMULATION", "btc": {"event_study": {"verdict": "INVERTED"}}},
+                 "data/crypto-liquidity.json": {"regime": "DRY-POWDER LOADED", "liquidity_score": 90, "forecast_supported": False},
+                 "data/eia-energy.json": {"oil_markets": {"W": {"name": "WTI Crude ($/bbl)", "data": {"value": 77.7, "yoy": 36.0, "period": "2026-12-15"}}}},
+                 "data/fx-decomposition.json": {"usd_state": "USD_FIRM"}})
+    by = {r["doc"]: r for r in rs}
+    assert by["data/crypto-exchange-flows.json"]["lean"] == {"btc": "flat"} and by["data/crypto-liquidity.json"]["lean"] == {"btc": "flat"}
+    assert "77.70" in by["data/eia-energy.json"]["read"] and by["data/fx-decomposition.json"]["lean"]["dollar"] == "up"
+
+
 def main():
     ok = 0
     for fn in TESTS:
