@@ -1441,7 +1441,7 @@
   function btn(a, title, html, cls) { return '<button type="button" data-a="' + a + '" title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + html + "</button>"; }
   function under(ico, col) { return '<span class="uc">' + ico + '<i style="background:' + col + '"></i></span>'; }
   function hasLine(d) { return !TEXTISH[d.kind] && d.kind !== "sticker" && d.kind !== "buy" && d.kind !== "sell" && d.kind !== "pricelbl" && d.kind !== "flag"; }
-  function canAlert(d) { return LINEISH[d.kind] || d.kind === "hline" || d.kind === "hray" || d.kind === "crossline"; }
+  function canAlert(d) { return !!LINEISH[d.kind] || (!!C.alert && (d.kind === "hline" || d.kind === "hray" || d.kind === "crossline")); }
   function barHtml(d) {
     var sep = '<span class="sep"></span>', st = d.style || "solid", h = docked() ? "" : '<span class="grip" data-a="grip" title="Move this bar">' + ICO.grip + "</span>";
     if (!docked()) h += btn("tpl", "Templates", ICO.tpl + ICO.down, "wide") + sep;
@@ -1459,7 +1459,8 @@
     if (POSISH[d.kind]) h += btn("size", "Position size", "Size", "wide");
     h += sep + btn("set", "Settings", ICO.gear);
     if (canAlert(d)) h += btn("alert", LINEISH[d.kind] ? "Alert when price crosses this line" : "Price alert at this level", ICO.bell, d.xalert ? "on" : "");
-    if (!docked() || d.lock) h += btn("lock", d.lock ? "Unlock" : "Lock", d.lock ? ICO.lock : ICO.unlock, d.lock ? "on" : "") + btn("del", "Delete (Del)", ICO.trash) + btn("more", "More", ICO.more, "mo");
+    if (!docked() || d.lock) h += btn("lock", d.lock ? "Unlock" : "Lock", d.lock ? ICO.lock : ICO.unlock, d.lock ? "on" : "");
+    h += btn("del", "Delete (Del)", ICO.trash) + btn("more", "More", ICO.more, "mo");
     return h;
   }
   function ensureBar() {
@@ -1884,10 +1885,10 @@
     var tools = {}; C.groups().forEach(function (g) { g.tools.forEach(function (t) { tools[t[0]] = 1; }); });
     sheet = doc.createElement("div"); sheet.id = "jhdp-sheet"; if (!dark()) sheet.className = "lt";
     sheet.innerHTML = '<div class="sx" role="dialog" aria-label="Drawing tools"><div class="hb"></div><div class="sh1"><b>Drawing tools</b><button type="button" data-o="x" aria-label="Close">' + ICO.x + '</button></div><div class="sb">' +
-      '<button type="button" class="wide1" data-o="side">' + (doc.documentElement.classList.contains("jhrk-tools") ? "Hide the side bar and the ranges row" : "Show the side bar and the ranges row") + "</button>" +
+      (C.act ? "" : '<button type="button" class="wide1" data-o="side">' + (doc.documentElement.classList.contains("jhrk-tools") ? "Hide the side bar and the ranges row" : "Show the side bar and the ranges row") + "</button>") +
       (f.length ? "<h4>Favourites</h4><div class=\"gr\">" + f.filter(function (id) { return tools[id]; }).map(function (id) { return tile(id, true); }).join("") + "</div>" : "") +
       C.groups().map(function (g) { return (g.sec || [[g.n, g.tools.map(function (t) { return t[0]; })]]).map(function (s) { return "<h4>" + s[0] + '</h4><div class="gr">' + s[1].map(function (id) { return tile(id, g.id !== "cur" && g.id !== "zm"); }).join("") + "</div>"; }).join(""); }).join("") +
-      '<h4>Options</h4><div class="ops">' + opt("undo", "Undo") + opt("redo", "Redo") + opt("mag", ["Magnet off", "Magnet weak", "Magnet strong"][magnet()], magnet() > 0) + opt("stay", "Stay in drawing", o.stay) + opt("lock", "Lock all", o.lock) + opt("hide", "Hide drawings", o.hide) + opt("objb", "Object tree") + opt("clr", "Remove drawings") + "</div></div></div>";
+      '<h4>Options</h4><div class="ops">' + opt("undo", "Undo") + opt("redo", "Redo") + opt("mag", ["Magnet off", "Magnet weak", "Magnet strong"][magnet()], magnet() > 0) + opt("stay", "Stay in drawing", o.stay) + opt("lock", "Lock all", o.lock) + opt("hide", "Hide drawings", o.hide) + (C.act ? "" : opt("objb", "Object tree")) + opt("clr", "Remove drawings") + "</div></div></div>";
     doc.body.appendChild(sheet);
     sheet.addEventListener("click", function (e) {
       var q = function (s) { return e.target.closest ? e.target.closest(s) : null; }, b;
@@ -1900,7 +1901,7 @@
         if (a === "side") { var h = doc.documentElement; h.classList.toggle("jhrk-tools"); closeSheet(); try { root.dispatchEvent(new Event("resize")); } catch (er) {} return; }
         if (a === "mag") { setMagnet((magnet() + 1) % 3); b.textContent = ["Magnet off", "Magnet weak", "Magnet strong"][magnet()]; b.classList.toggle("on", magnet() > 0); return; }
         if (a === "undo" || a === "redo") { try { C[a](); } catch (er) {} return; }
-        var eb = doc.getElementById(a); if (eb) eb.click();
+        if (C.act) C.act(a); else { var eb = doc.getElementById(a); if (eb) eb.click(); }
         if (a === "stay" || a === "lock" || a === "hide") { b.classList.toggle("on", !!opts()[a]); return; }
         closeSheet();
       }
@@ -1951,8 +1952,8 @@
     st.id = "jhdp-css";
     st.textContent =
       "#props{display:none!important}.jg{filter:var(--jg)}" +
-      "#chart.jhdp-tool,#chart.jhdp-tool *{cursor:crosshair!important}#chart.jhdp-tool{touch-action:none}" +
-      "#chart.jhdp-grab *{cursor:move!important}#chart.jhdp-handle *{cursor:pointer!important}" +
+      ".jhdp-tool,.jhdp-tool *{cursor:crosshair!important}.jhdp-tool{touch-action:none}" +
+      ".jhdp-grab *{cursor:move!important}.jhdp-handle *{cursor:pointer!important}" +
       P0 + "{background:" + BG + ";border:1px solid " + LN + ";border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:" + TX + ";font:13px " + F + ";user-select:none;-webkit-user-select:none}" +
       "#jhdp-bar button,#jhdp-pop button,#jhdp-dlg button,#jhdp-fav button,#jhdp-sheet button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
       "#jhdp-bar button:focus-visible,#jhdp-pop button:focus-visible,#jhdp-dlg button:focus-visible,#jhdp-fav button:focus-visible,#jhdp-sheet button:focus-visible{outline:2px solid " + ACC + ";outline-offset:-2px}" +
@@ -1966,7 +1967,7 @@
       "#jhdp-bar .em{font-size:17px}#jhdp-bar input[data-tsz]{width:44px;height:26px;box-sizing:border-box;text-align:center;background:" + IN + ";border:1px solid " + LN + ";border-radius:6px;color:" + TX + ";font:13px " + F + ";-moz-appearance:textfield}" +
       "#jhdp-bar input::-webkit-inner-spin-button{display:none}" +
       "#jhdp-bar.dock{height:52px;gap:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 6px}#jhdp-bar.dock::-webkit-scrollbar{display:none}#jhdp-bar.dock button{min-width:42px;height:44px;flex:none}#jhdp-bar.dock .mo{position:sticky;right:-6px;margin-left:auto;background:" + BG + "}#jhdp-bar.dock.lt .mo{background:#fff}" +
-      "html.jhdp-docked #toast{bottom:96px!important}html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw #legend{opacity:.3}}" +
+      "html.jhdp-docked #toast,html.jhdp-docked #jhwl-toast,html.jhdp-docked #jhdk-toast{bottom:104px!important}html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw #legend,html.jhdp-docked #legend{opacity:.3}html.jhdp-docked #legend,html.jhdp-docked #legend *{pointer-events:none!important}}" +
       // menus
       "#jhdp-pop{position:fixed;z-index:10020;padding:6px;min-width:150px;max-height:80vh;overflow:auto;box-sizing:border-box}" +
       "#jhdp-pop .row{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:0 10px;border-radius:7px;color:" + TX + "}#jhdp-pop .row:hover{background:#1c232d;color:#fff}#jhdp-pop .row.on{color:" + ACC + ";background:rgba(247,147,26,.12)}" +
@@ -2022,6 +2023,7 @@
   var lastTool = "";
   function tick() {
     if (!C || !chartEl) return;
+    if (C.el) { var now = C.el(); if (now && now !== chartEl) bindEl(now); }
     var t = ""; try { t = C.tool(); } catch (e) {}
     if (t !== lastTool) {
       lastTool = t;
@@ -2034,25 +2036,37 @@
     }
   }
   function watch(id, fn) { var el = doc.getElementById(id); if (el && root.MutationObserver) new MutationObserver(fn).observe(el, { childList: true }); }
+  // the box the chart is drawn in; the second chart makes a new one for every symbol and interval, so the listeners move with it
+  var EVS = [["pointerdown", onDown], ["mousedown", onDown], ["touchstart", onDown], ["pointermove", onMove], ["click", onClick], ["dblclick", onDbl], ["contextmenu", onCtx]];
+  function onLeave() { if (hoverId && !drag) { hoverId = null; redraw(); } }
+  function bindEl(el) {
+    if (chartEl) {
+      EVS.forEach(function (q) { chartEl.removeEventListener(q[0], q[1], true); });
+      chartEl.removeEventListener("pointerleave", onLeave);
+      chartEl.classList.remove("jhdp-tool", "jhdp-grab", "jhdp-handle");
+      cancelPlace(); drag = null; hoverId = null; Object.keys(geo).forEach(function (k) { delete geo[k]; }); lastTool = ""; barKey = "";
+      if (editor) closeEditor(true);
+      closePop();
+    }
+    chartEl = el;
+    EVS.forEach(function (q) { el.addEventListener(q[0], q[1], { capture: true, passive: false }); });
+    el.addEventListener("pointerleave", onLeave);
+  }
   function boot() {
-    C = root.jhDrawCore; chartEl = doc.getElementById("chart");
-    if (!C || !chartEl || !C.chart || !C.chart()) return false;
+    C = root.jhDrawCore;
+    var el = C && (C.el ? C.el() : doc.getElementById("chart"));
+    if (!C || !el || !C.chart || !C.chart()) return false;
     css();
     root.jhDrawPaint = onPaint;
     root.jhDrawOverlay = onOverlay;
     root.jhDrawHit = onHit;
-    ["pointerdown", "mousedown", "touchstart"].forEach(function (t) { chartEl.addEventListener(t, onDown, { capture: true, passive: false }); });
-    chartEl.addEventListener("pointermove", onMove, { capture: true, passive: false });
+    bindEl(el);
     root.addEventListener("pointerup", onUp, true);
     root.addEventListener("pointercancel", function () { if (drag && drag.moved) save(); drag = null; press = null; if (place && FREE[place.kind]) cancelPlace(); redraw(); }, true);
-    chartEl.addEventListener("pointerleave", function () { if (hoverId && !drag) { hoverId = null; redraw(); } });
-    chartEl.addEventListener("click", onClick, true);
-    chartEl.addEventListener("dblclick", onDbl, true);
-    chartEl.addEventListener("contextmenu", onCtx, true);
     doc.addEventListener("keydown", onKey, true);
     doc.addEventListener("pointerdown", function (e) {
       if (pop && !(e.target.closest && e.target.closest("#jhdp-pop,#jhdp-bar,#jhdp-dlg"))) closePop();
-      if (editor && !(e.target.closest && e.target.closest("#jhdp-text,#jhdp-bar,#jhdp-pop,#chart"))) closeEditor(true);
+      if (editor && !(e.target.closest && (e.target.closest("#jhdp-text,#jhdp-bar,#jhdp-pop") || chartEl.contains(e.target)))) closeEditor(true);
     }, true);
     root.addEventListener("resize", function () { closePop(); barKey = ""; try { layoutBar(); } catch (e) {} });
     var rail = doc.getElementById("rail");
@@ -2070,7 +2084,7 @@
     setInterval(tick, 120);
     setInterval(checkLineAlerts, 15000);
     try { C.redraw(); } catch (e) {}
-    api.ready = true;
+    api.ready = true; api.openSheet = openSheet; api.setMagnet = setMagnet; api.magnet = magnet;
     api.openSettings = function (id) { var d = (C.drawings() || []).filter(function (z) { return z.id === id; })[0]; if (d) { C.sel(id); openDialog(d); } };
     api.debug = { geo: geo, hitTest: hitTest, tToX: tToX, xToT: xToT, P: P, paint: paint, fresh: fresh, state: function () { return { place: place, drag: !!drag, hover: hoverId, tool: C.tool(), sel: C.sel(), pop: pop && pop.what, dlg: !!dlg, editing: !!editor, sheet: !!sheet, magnet: magnet() }; } };
     return true;

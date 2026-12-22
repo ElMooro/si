@@ -1,5 +1,5 @@
 /* jh-reskin-skip */
-/* jh-draw-kit.js 1.0.0 -- drawing and analysis tools for the second chart (chart-pro.html).
+/* jh-draw-kit.js 1.1.0 -- drawing and analysis tools for the second chart (chart-pro.html).
  *
  * Khalid, 2026-12-16 15:40 UTC: "add all tools and bottom and left to my chart and chart pro".
  * The second chart had one trend line button. This adds, without touching chart-pro.html's own code:
@@ -12,13 +12,17 @@
  * so they stay on the right bars when the interval or the zoom changes. Select a drawing to move its points or the whole
  * drawing, Delete removes it, Esc drops the tool. The look is JustHodl's: black, fluorescent green accents.
  *
+ * 1.1.0 (2026-12-22, Khalid: "Make my drawing tools on the chart just like them"): jh-chart-pro-draw.js hands the drawing itself to
+ * jh-chart-drawpro.js, so the second chart draws, edits and looks exactly like the main one. This file then only keeps its bars,
+ * its layer and its storage; without that script it still draws by itself as before.
+ *
  * window.JHDrawKit = { VERSION, TOOLS, GROUPS, setTool(id), tool(), list(), clear(), undo(), redo(), favs(), setFavs(a),
  *   _geom: {toNum, timeAt, logicalAt}, _render() }   (tests use TOOLS/GROUPS/_geom)
  */
 (function (root) {
   "use strict";
   if (root.JHDrawKit) return;
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var doc = root.document;
   var NS = "http://www.w3.org/2000/svg";
   var ACC = "#39ff14", RED = "#ff1744", AMB = "#ffb000", CYA = "#22d3ee", MUT = "#8a8f98", LINE = "#2962ff";
@@ -117,6 +121,7 @@
   var LABELS = { xabcd: ["X", "A", "B", "C", "D"], abcd: ["A", "B", "C", "D"], hs: ["", "LS", "", "H", "", "RS", ""], ell5: ["0", "1", "2", "3", "4", "5"] };
 
   /* ------------------------------------------------------------------ state */
+  var HOST = null, HOME = "cross", FAVK = "jh-dk-favs";      // jh-chart-pro-draw.js, once it has taken over, and the tool the pointer goes back to
   var S = {
     tool: "cross", lastIn: {}, magnet: 0, stay: false, lock: false, hide: false,
     drawings: [], key: "", sel: null, pending: null, hover: null, undo: [], redo: [], drag: null, measureTmp: null
@@ -125,8 +130,8 @@
     try { if (v === undefined) return root.localStorage.getItem(k); if (v === null) root.localStorage.removeItem(k); else root.localStorage.setItem(k, v); } catch (e) {}
     return null;
   }
-  function favs() { try { var a = JSON.parse(ls("jh-dk-favs") || "null"); if (Array.isArray(a)) return a.filter(function (t) { return TOOLS[t]; }); } catch (e) {} return DEF_FAVS.slice(); }
-  function setFavs(a) { ls("jh-dk-favs", JSON.stringify(a)); renderBottom(); renderFly(); }
+  function favs() { try { var a = JSON.parse(ls(FAVK) || "null"); if (Array.isArray(a)) return a.filter(function (t) { return TOOLS[t]; }); } catch (e) {} return DEF_FAVS.slice(); }
+  function setFavs(a) { ls(FAVK, JSON.stringify(a)); renderBottom(); renderFly(); }
   (function () { try { var p = JSON.parse(ls("jh-dk-prefs") || "{}"); S.magnet = p.magnet || 0; S.stay = !!p.stay; S.lock = !!p.lock; S.hide = !!p.hide; S.lastIn = p.lastIn || {}; } catch (e) {} })();
   function savePrefs() { ls("jh-dk-prefs", JSON.stringify({ magnet: S.magnet, stay: S.stay, lock: S.lock, hide: S.hide, lastIn: S.lastIn })); }
 
@@ -230,12 +235,13 @@
   /* ------------------------------------------------------------------ storage per symbol */
   function keyFor(sym) { return "jh-dk-v1:" + String(sym || "").toUpperCase(); }
   function loadFor(sym) {
+    if (HOST) return HOST.load(sym);
     var k = keyFor(sym);
     if (k === S.key) return;
     S.key = k; S.sel = null; S.pending = null; S.undo = []; S.redo = [];
     try { S.drawings = JSON.parse(ls(k) || "[]") || []; } catch (e) { S.drawings = []; }
   }
-  function save() { if (S.key) { if (S.drawings.length) ls(S.key, JSON.stringify(S.drawings)); else ls(S.key, null); } }
+  function save() { if (HOST) return HOST.persist(); if (S.key) { if (S.drawings.length) ls(S.key, JSON.stringify(S.drawings)); else ls(S.key, null); } }
   function snapshot() { S.undo.push(JSON.stringify(S.drawings)); if (S.undo.length > 80) S.undo.shift(); S.redo = []; }
   function undo() { if (!S.undo.length) return toast("Nothing to undo"); S.redo.push(JSON.stringify(S.drawings)); S.drawings = JSON.parse(S.undo.pop()); S.sel = null; save(); render(); }
   function redo() { if (!S.redo.length) return toast("Nothing to redo"); S.undo.push(JSON.stringify(S.drawings)); S.drawings = JSON.parse(S.redo.pop()); S.sel = null; save(); render(); }
@@ -499,6 +505,7 @@
   function drawing() { return TOOLS[S.tool] && TOOLS[S.tool][2] !== 0 || S.tool === "brush" || S.tool === "hl" || S.tool === "eraser"; }
   function applyMode() {
     if (!L.svg) return;
+    if (HOST) return HOST.mode(L);
     var on = S.tool !== "cross" && S.tool !== "dot" && S.tool !== "arrowc";
     L.svg.classList.toggle("on", on && S.tool !== "eraser");
     L.svg.classList.toggle("erase", S.tool === "eraser");
@@ -508,6 +515,7 @@
     var lay = ensureLayer();
     if (!lay) return;
     var H = lay.H, g = geom(H);
+    if (HOST) { HOST.render(lay, g); lay.sig = sigOf(H, g); return; }
     var w = lay.el.clientWidth, h = lay.el.clientHeight;
     lay.svg.setAttribute("width", w); lay.svg.setAttribute("height", h);
     lay.svg.setAttribute("viewBox", "0 0 " + w + " " + h);
@@ -559,6 +567,7 @@
   function newId() { return "d" + Date.now().toString(36) + (seq++).toString(36); }
   function onDown(e) {
     if (!L.H) return;
+    if (HOST) return HOST.down(e, local(e), geom(L.H));
     var g = geom(L.H), xy = local(e), t = e.target;
     if (e.button === 2) return;
     /* the cursor tools pick and move drawings */
@@ -593,6 +602,7 @@
   }
   function onMove(e) {
     if (!L.H) return;
+    if (HOST) return HOST.move(e, local(e), geom(L.H));
     var g = geom(L.H), xy = local(e);
     if (S.drag && S.drag.brush && S.pending) { S.pending.pts.push(ptAt(xy, g)); render(); return; }
     if (S.drag && S.drag.id) {
@@ -613,11 +623,13 @@
     if (S.pending && TOOLS[S.pending.k][2] !== 0) { S.pending.pts[S.pending.pts.length - 1] = ptAt(snap(xy, g), g); }
     if (S.pending || S.hover) render();
   }
-  function onUp() {
+  function onUp(e) {
+    if (HOST) return HOST.up(e);
     if (S.drag && S.drag.brush) { S.drag = null; if (S.pending && S.pending.pts.length > 1) { var pts = S.pending.pts; S.pending.pts = pts.filter(function (q, i) { return i % 2 === 0 || i === pts.length - 1; }); finishPending(); } else { S.pending = null; render(); } return; }
     if (S.drag && S.drag.id) { var moved = S.drag.moved; S.drag = null; applyMode(); if (moved) save(); render(); }
   }
   function onDbl(e) {
+    if (HOST) return;
     if (S.pending && TOOLS[S.pending.k][2] === -1) { e.preventDefault(); S.pending.pts.pop(); finishPending(); return; }
     var id = e.target && e.target.getAttribute && e.target.getAttribute("data-id"), d = id && byId(id);
     if (d && /^(text|note|callout|flag)$/.test(d.k)) editText(d);
@@ -687,7 +699,8 @@
     return true;
   }
   function toggle(what) {
-    if (what === "magnet") { S.magnet = (S.magnet + 1) % 3; toast(["Magnet off", "Magnet: weak (snaps near a price)", "Magnet: strong (snaps to open, high, low or close)"][S.magnet]); }
+    if (what === "magnet" && HOST) HOST.magnet();
+    else if (what === "magnet") { S.magnet = (S.magnet + 1) % 3; toast(["Magnet off", "Magnet: weak (snaps near a price)", "Magnet: strong (snaps to open, high, low or close)"][S.magnet]); }
     if (what === "stay") { S.stay = !S.stay; toast(S.stay ? "Stays in drawing mode after each drawing" : "Goes back to the cursor after each drawing"); }
     if (what === "lock") { S.lock = !S.lock; toast(S.lock ? "Drawings locked" : "Drawings unlocked"); }
     if (what === "hide") { S.hide = !S.hide; toast(S.hide ? "Drawings hidden" : "Drawings shown"); }
@@ -781,6 +794,7 @@
     }).join("");
     var b = anchor.getBoundingClientRect();
     f.style.display = "block";
+    if (HOST) HOST.list(f, gr);
     f.style.left = (b.right + 6) + "px";
     f.style.top = Math.max(8, Math.min(b.top, (root.innerHeight || 800) - f.offsetHeight - 8)) + "px";
   }
@@ -789,7 +803,7 @@
   function onRail(e) {
     var b = e.target.closest("button"); if (!b) return;
     if (e.target.closest("[data-fly]")) { e.stopPropagation(); openFly(e.target.closest("[data-fly]").getAttribute("data-fly"), b); return; }
-    if (b.dataset.tool) { closeFly(); setTool(S.tool === b.dataset.tool && b.dataset.tool !== "cross" ? "cross" : b.dataset.tool); return; }
+    if (b.dataset.tool) { closeFly(); setTool(S.tool === b.dataset.tool && b.dataset.tool !== HOME ? HOME : b.dataset.tool); return; }
     if (b.dataset.tog) { toggle(b.dataset.tog); return; }
     var a = b.dataset.act;
     if (a === "zin") zoom(0.8); else if (a === "zout") zoom(1.25); else if (a === "undo") undo(); else if (a === "redo") redo(); else if (a === "trash") clearAll();
@@ -811,16 +825,17 @@
     var b = doc.getElementById("jhdk-bar"); if (!b) return;
     var fv = favs();
     var dateV = (b.querySelector("input[type=date]") || {}).value || "";
-    b.innerHTML = '<span class="fv">' + fv.map(function (t) { return '<button type="button" class="' + (S.tool === t ? "on" : "") + '" data-tool="' + t + '" title="' + esc(TOOLS[t][0]) + '" aria-label="' + esc(TOOLS[t][0]) + '">' + I[TOOLS[t][1]] + "</button>"; }).join("") +
+    b.innerHTML = (HOST ? HOST.lead() : "") + '<span class="fv">' + fv.map(function (t) { return '<button type="button" class="' + (S.tool === t ? "on" : "") + '" data-tool="' + t + '" title="' + esc(TOOLS[t][0]) + '" aria-label="' + esc(TOOLS[t][0]) + '">' + I[TOOLS[t][1]] + "</button>"; }).join("") +
       '<button type="button" data-act="pick" title="Choose the quick tools on this bar">' + I.dots + "</button></span>" +
       '<span class="sep"></span><button type="button" data-act="date" title="Go to a date">' + I.cal + '</button><input type="date" title="Go to a date" value="' + esc(dateV) + '">' +
       '<span class="clk" title="Your computer\'s time and its offset from UTC">' + clockText() + "</span>";
   }
   function onBottom(e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.tool) { setTool(S.tool === b.dataset.tool && b.dataset.tool !== "cross" ? "cross" : b.dataset.tool); return; }
+    if (b.dataset.tool) { setTool(S.tool === b.dataset.tool && b.dataset.tool !== HOME ? HOME : b.dataset.tool); return; }
     if (b.dataset.act === "date") { var inp = doc.querySelector("#jhdk-bar input[type=date]"); if (inp) { if (inp.value) goToDate(inp.value); else if (inp.showPicker) { try { inp.showPicker(); } catch (x) { inp.focus(); } } else inp.focus(); } }
     if (b.dataset.act === "pick") openPicker(b);
+    if (b.dataset.act === "sheet" && HOST) HOST.sheet();
   }
   function openPicker(anchor) {
     var f = doc.getElementById("jhdk-fly"); if (!f) return;
@@ -869,7 +884,7 @@
     rail.addEventListener("pointerup", function () { clearTimeout(holdT); });
     fly.addEventListener("click", function (e) {
       var pk = e.target.closest("[data-pick]");
-      if (pk) { e.stopPropagation(); var t = pk.getAttribute("data-pick"); if (t === "__reset") { ls("jh-dk-favs", null); renderBottom(); closeFly(); return; } var fv = favs(), i = fv.indexOf(t); if (i >= 0) fv.splice(i, 1); else fv.push(t); setFavs(fv); pk.querySelector(".st").classList.toggle("on", i < 0); return; }
+      if (pk) { e.stopPropagation(); var t = pk.getAttribute("data-pick"); if (t === "__reset") { ls(FAVK, null); renderBottom(); closeFly(); return; } var fv = favs(), i = fv.indexOf(t); if (i >= 0) fv.splice(i, 1); else fv.push(t); setFavs(fv); pk.querySelector(".st").classList.toggle("on", i < 0); return; }
       onFly(e);
     });
     bar.addEventListener("click", onBottom);
@@ -877,7 +892,7 @@
     props.addEventListener("click", onProps);
     doc.addEventListener("click", function (e) { if (!e.target.closest("#jhdk-fly") && !e.target.closest("#jhdk-rail") && !e.target.closest("#jhdk-bar")) closeFly(); }, true);
     doc.addEventListener("keydown", onKey, true);
-    doc.addEventListener("pointerdown", function (e) { if (S.sel && !(e.target.closest && e.target.closest(".jhdk-svg,#jhdk-props,#jhdk-rail,#jhdk-bar"))) { S.sel = null; renderProps(); render(); } }, true);
+    doc.addEventListener("pointerdown", function (e) { if (!HOST && S.sel && !(e.target.closest && e.target.closest(".jhdk-svg,#jhdk-props,#jhdk-rail,#jhdk-bar"))) { S.sel = null; renderProps(); render(); } }, true);
     renderRail(); renderBottom();
     setInterval(function () { var c = doc.querySelector("#jhdk-bar .clk"); if (c) c.textContent = clockText(); }, 1000);
     pinBar(); setTimeout(pinBar, 1500); setTimeout(pinBar, 5000);
@@ -889,6 +904,7 @@
   function typing(e) { var t = e.target; return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable); }
   function onKey(e) {
     if (typing(e)) return;
+    if (HOST) return HOST.key(e);
     if (e.key === "Escape") { if (S.pending || S.measureTmp || (S.tool !== "cross")) { S.pending = null; S.measureTmp = null; setTool("cross"); closeFly(); e.stopPropagation(); } else if (S.sel) { S.sel = null; renderProps(); render(); } return; }
     if ((e.key === "Delete" || e.key === "Backspace") && S.sel) { if (delSel()) { e.preventDefault(); e.stopPropagation(); } return; }
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z") && S.undo.length) { e.preventDefault(); e.stopPropagation(); undo(); return; }
@@ -902,10 +918,13 @@
   root.JHDrawKit = {
     VERSION: VERSION, TOOLS: TOOLS, GROUPS: GROUPS, DEF_FAVS: DEF_FAVS, ICONS: I,
     setTool: setTool, tool: function () { return S.tool; }, toggle: toggle,
-    list: function () { return S.drawings.map(function (d) { return { id: d.id, kind: d.k, name: TOOLS[d.k] ? TOOLS[d.k][0] : d.k, points: d.pts.length }; }); },
-    add: function (d) { ensureLayer(); snapshot(); d.id = d.id || newId(); S.drawings.push(d); save(); render(); return d.id; },
+    list: function () { return S.drawings.map(function (d) { var k = d.kind || d.k; return { id: d.id, kind: k, name: TOOLS[k] ? TOOLS[k][0] : k, points: (d.points || d.pts).length }; }); },
+    add: function (d) { ensureLayer(); if (HOST) return HOST.addOld(d); snapshot(); d.id = d.id || newId(); S.drawings.push(d); save(); render(); return d.id; },
     clear: clearAll, pinBar: pinBar, undo: undo, redo: redo, favs: favs, setFavs: setFavs, goToDate: goToDate, mount: mount, handle: handle,
-    _geom: { toNum: toNum, times: times, timeAt: timeAt, logicalAt: logicalAt, extendTo: extendTo, clockText: clockText }, _render: render, _state: S
+    _geom: { toNum: toNum, times: times, timeAt: timeAt, logicalAt: logicalAt, extendTo: extendTo, clockText: clockText }, _render: render, _state: S,
+    // for jh-chart-pro-draw.js
+    _takeover: function (h, home, favKey) { HOST = h; HOME = home; FAVK = favKey; S.tool = home; S.sel = S.pending = S.measureTmp = null; S.undo = []; S.redo = []; S.key = ""; },
+    _in: { layer: function () { return L; }, ensureLayer: ensureLayer, geom: geom, ls: ls, toast: toast, renderRail: renderRail, renderBottom: renderBottom, closeFly: closeFly, applyMode: applyMode, savePrefs: savePrefs, newId: newId, fmtP: fmtP, paintReg: paintReg }
   };
 
   /* rounding top / bottom and support / resistance areas live in jh-chart-arcs.js, shared with the main chart */
