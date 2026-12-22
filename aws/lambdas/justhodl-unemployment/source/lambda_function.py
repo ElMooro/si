@@ -57,6 +57,9 @@ def fetch_all(s3=None, log=print):
     key = managed_secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
     fm, fm_miss = F.fred(C.fred_monthly(), key, start=US_HISTORY_FROM + "-01", log=log)
     fw, fw_miss = F.fred(C.fred_weekly(), key, start="2019-01-01", weekly=True, log=log)
+    # the CBO's natural rate runs ten years ahead: its 2036 projection was shown as the latest reading
+    this_month = time.strftime("%Y-%m", time.gmtime())
+    fm = {k: [p for p in v if p[0] <= this_month] for k, v in fm.items()}
     nrou = fm.get("NROU")          # quarterly series comes back keyed by its first month; fine for display
     es, es_miss, es_updated = F.eurostat(since=HISTORY_FROM, log=log)
     oe, oe_miss = F.oecd(since=HISTORY_FROM, log=log)
