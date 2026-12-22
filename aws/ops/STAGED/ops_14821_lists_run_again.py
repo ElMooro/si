@@ -18,7 +18,7 @@ def main():
     from ops_report import report
     with report("ops_14821_lists_run_again") as r:
         r.heading("ops 14821 - corrected lists run again")
-        bad, doc = run(r, [[J("insider-radar"), J("accumulation-radar"), J("risk-radar"), J("engine-contribution")]], code_after="2026-12-22T03:08:00+00:00")
+        bad, doc = run(r, [[J("insider-radar"), J("accumulation-radar"), J("risk-radar"), J("engine-contribution", "engine-contributions")]], code_after="2026-12-22T03:08:00+00:00")
         d = doc("data/insider-radar.json")
         rows = [x for x in d.get("latest_buys") or [] if isinstance(x, dict)]
         r.log("insider buys: %d; largest %s" % (len(rows), [(x.get("ticker"), x.get("date"), x.get("price"), round((x.get("value") or 0) / 1e6, 1)) for x in sorted(rows, key=lambda x: -(x.get("value") or 0))[:12]]))
