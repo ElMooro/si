@@ -57,6 +57,30 @@ class TopN(unittest.TestCase):
             free_lanes._cmc_days = orig
             free_lanes._CMCG.pop("long", None)
 
+    def test_a_value_nobody_trades_at_is_left_out(self):
+        from datetime import datetime, timezone
+        s3 = ListS3()
+        rows = [{"id": i + 1, "quote": {"USD": {"market_cap": (200 - i) * 1e9, "volume_24h": 1e8}}} for i in range(200)]
+        rows += [{"id": 900, "quote": {"USD": {"market_cap": 3e20, "volume_24h": 5e3}}}, {"id": 901, "quote": {"USD": {"market_cap": 9e10, "volume_24h": 0}}},
+                 {"id": 902, "quote": {"USD": {"market_cap": 9e11, "volume_24h": 1e9}}}]
+        s3.store[free_lanes.CMC_ROOT + "listings-latest/daily/2026-11-22.json.gz"] = (gzip.compress(json.dumps({"data": rows}).encode()), datetime.now(timezone.utc))
+        got = free_lanes._cmc_topn(s3, "b")["2026-11-22"]
+        self.assertEqual((got["n"], got["t10"], got["v"]), (200, sum(200 - i for i in range(10)) * 1e9, free_lanes.TOPN_V))
+
+    def test_a_day_the_listings_miss_is_filled(self):
+        from datetime import datetime, timezone
+        s3 = ListS3()
+        s3.store[free_lanes.CMC_LONG_KEY] = (gzip.compress(json.dumps({"days": {"others_d": [["2026-11-%02d" % i, 50.0 + i] for i in range(1, 25)]}}).encode()), datetime.now(timezone.utc))
+        orig = free_lanes._cmc_days
+        try:
+            free_lanes._CMCG.pop("long", None)
+            free_lanes._cmc_days = lambda s, b: {"2026-11-%02d" % i: dict({"total": 1000.0}, **({} if i == 3 else {"t10": 900.0})) for i in range(1, 25)}
+            o = free_lanes.cmc_global(s3, "b", "CRYPTOCAP:OTHERS.D")
+            self.assertEqual([r[4] for r in o["ohlc"]][1:4], [10.0, 53.0, 10.0])
+        finally:
+            free_lanes._cmc_days = orig
+            free_lanes._CMCG.pop("long", None)
+
     def test_long_listing_uses_its_own_tail(self):
         r = {"total": 1000.0, "t100": 999.5, "n": 2000, "r100": 4.0, "r50": 20.0}
         self.assertEqual(free_lanes._cmc_value("e100", r), 4.0)

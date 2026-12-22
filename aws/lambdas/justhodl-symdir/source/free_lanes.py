@@ -31,6 +31,7 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
             v2.13 (2026-12-22): OTHERS, OTHERS.D, TOTALES and its share, and TOTAL3 reach back to 2017 from justhodl-alts-vs-btc's file.
             v2.13.1: CoinMarketCap's history rows are stamped 00:00 UTC, so each one is the close of the day before.
+            v2.13.2: a listed value nobody trades at, or above bitcoin's, no longer counts among the largest coins.
             v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
             econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
             economic calendar, banked by JustHodl since 2014, for rows whose figures equal TradingView's.
@@ -104,7 +105,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13.1"
+VERSION = "free-lanes.v2.13.2"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -330,6 +331,7 @@ def _cmc_days(s3, bucket):
 
 
 CMC_TOPN_KEY = ROOT + "cmc-topn.json.gz"
+TOPN_V = 2                                                   # days summed before v2.13.2 are summed once more
 
 
 def _cmc_topn(s3, bucket, cap=90):
@@ -349,20 +351,28 @@ def _cmc_topn(s3, bucket, cap=90):
             break
         tok = r.get("NextContinuationToken")
     todo = [k for k in sorted(keys) if re.match(r"^\d{4}-\d{2}-\d{2}$", k.rsplit("/", 1)[-1][:-8]) and
-            "r100" not in (have.get(k.rsplit("/", 1)[-1][:-8]) or {})][-cap:]
+            (have.get(k.rsplit("/", 1)[-1][:-8]) or {}).get("v") != TOPN_V][-cap:]
 
     def one(k):
         doc, _ = _get(s3, bucket, k)
         rows = (doc or {}).get("data") if isinstance(doc, dict) else doc
-        caps = []
+        caps, btc = [], None
         for c in rows or []:
-            v = ((c.get("quote") or {}).get("USD") or {}).get("market_cap") if isinstance(c, dict) else None
+            u = ((c.get("quote") or {}).get("USD") or {}) if isinstance(c, dict) else {}
+            v, vol = u.get("market_cap"), u.get("volume_24h")
             if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+                if c.get("id") == 1:
+                    btc = float(v)
+                # v2.13.2: over $500M that nobody trades (a token whose supply was typed in wrong) is not a market value
+                if v > 5e8 and isinstance(vol, (int, float)) and vol < v * 1e-6:
+                    continue
                 caps.append(float(v))
+        if btc:
+            caps = [v for v in caps if v <= btc]
         caps.sort(reverse=True)
         if len(caps) < 100:
             return None, None
-        return k.rsplit("/", 1)[-1][:-8], {"t10": sum(caps[:10]), "t50": sum(caps[:50]), "t100": sum(caps[:100]), "n": len(caps),
+        return k.rsplit("/", 1)[-1][:-8], {"t10": sum(caps[:10]), "t50": sum(caps[:50]), "t100": sum(caps[:100]), "n": len(caps), "v": TOPN_V,
                                            "r50": sum(caps[50:]), "r100": sum(caps[100:])}
     if todo:
         with ThreadPoolExecutor(max_workers=8) as pool:
@@ -439,8 +449,8 @@ def cmc_global(s3, bucket, tv_id):
         v = _cmc_value(how, days[d])
         if v is not None and v == v:
             pts.append((d, round(v, 4) if unit == "percent" else round(v, 6) if unit == "ratio" else round(v)))
-    first = pts[0][0] if pts else "9999"
-    pts = [(d, round(v, 4) if unit == "percent" else round(v)) for d, v in _cmc_long(s3, bucket, how) if d < first] + pts
+    own = {d for d, _ in pts}                                  # the long record fills the days before and between CoinMarketCap's own
+    pts = sorted([(d, round(v, 4) if unit == "percent" else round(v)) for d, v in _cmc_long(s3, bucket, how) if d not in own] + pts)
     if len(pts) < 20:
         return None
     out = _doc(_rows(pts), "CoinMarketCap whole-market figures kept in JustHodl's provider bank", "CoinMarketCap",

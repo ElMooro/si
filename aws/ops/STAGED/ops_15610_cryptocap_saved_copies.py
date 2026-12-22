@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 15610 - the chart's saved copies of CoinMarketCap's crypto totals rebuilt with symdir free_lanes 2.13.1 (Khalid, 2026-12-22).
+"""ops 15610 - the chart's saved copies of CoinMarketCap's crypto totals rebuilt with symdir free_lanes 2.13.2 (Khalid, 2026-12-22).
 The directory serves its saved copy at any age and only adds new days, so OTHERS.D stayed at its October start and every day sat one day late.
 Each copy that came from CoinMarketCap's totals is backed up in the private bucket, then rewritten by the directory's own code. Prints no keys."""
 from datetime import datetime, timezone
@@ -43,6 +43,8 @@ def main():
             new = L._fmp_result(sym, sym, old.get("name") or sym, fl)
             L._cache_put(sym, new)
             a, b = old["ohlc"], new["ohlc"]
+            recent = [x[4] for x in b if x[0] >= "2026-10-25"]
+            r.log("%s since October 25: lowest %.5g, highest %.5g, %d days" % (sym, min(recent), max(recent), len(recent)))
             r.ok("%s: %d days from %s, now %d from %s; last %s %.6g (was %s %.6g)" % (sym, len(a), a[0][0], len(b), b[0][0], b[-1][0], b[-1][4], a[-1][0], a[-1][4]))
         r.kv(problems=len(fails))
     if fails:
