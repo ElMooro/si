@@ -10,7 +10,7 @@
    Writes data/portfolio-engine.json, data/portfolio-engine/{weekly,test,rows,history,_state}.json. It places no trades and holds no one's
    portfolio: a reader's own holdings are worked out in the browser by the same math file and never come here. */
 const zlib = require('zlib'), M = require('./model.js'), B = require('./build.js'), co = require('./company.js'), C = M.C;
-const VERSION = '1.0.2', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
+const VERSION = '1.0.3', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
 const UA = 'JustHodl Research admin@justhodl.ai', FMP = 'https://financialmodelingprep.com/stable/', sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let s3, S3, ssm, SSM;
 function aws() { if (!s3) { S3 = require('@aws-sdk/client-s3'); SSM = require('@aws-sdk/client-ssm'); s3 = new S3.S3Client({ region: 'us-east-1' }); ssm = new SSM.SSMClient({ region: 'us-east-1' }); } }
@@ -71,8 +71,9 @@ async function filings(sym, cache, log) {
 
 /* ------------------------------------------------------------------ what the system's tested readings lean towards, from -1 to 1 per factor */
 const BOARD = { SPX: 'SPY', NDX: 'QQQ', UST: 'IEF', USD: 'DX-Y.NYB', OIL: 'CLUSD', HY: 'HYG' }, DESK = { gold: 'GOLD', btc: 'BTC', eth: 'ETH', bonds: 'UST', spy: 'SPX', qqq: 'NDX', dollar: 'USD' };
+// only what held up after 2010 counts: the score's buy reads (its sell reads did no worse than its holds) and the favor or avoid calls of Final decisions
 function leanings(score, desk) {
-  const out = {}; for (const f in BOARD) { const b = score && (score.board || []).find((x) => x.id === BOARD[f]); if (b && b.score != null) (out[f] = out[f] || []).push({ v: C.clamp((b.score - 50) / 50, -1, 1), from: 'Combined score', read: b.read, score: b.score }); }
+  const out = {}; for (const f in BOARD) { const b = score && (score.board || []).find((x) => x.id === BOARD[f]); if (b && b.score >= 70) (out[f] = out[f] || []).push({ v: C.clamp((b.score - 50) / 50, -1, 1), from: 'Combined score', read: b.read, score: b.score }); }
   const cn = (desk && desk.conclusion) || {}; for (const x of (cn.favor || []).concat(cn.avoid || [])) { const f = DESK[x.id]; if (f && x.score != null) (out[f] = out[f] || []).push({ v: C.clamp(x.score, -1, 1), from: 'Final decisions', read: x.score > 0 ? 'favor' : 'hold less', score: x.score }); }
   return C.FACTORS.map((f) => ({ f, v: out[f] ? C.mean(out[f].map((x) => x.v)) : 0, parts: out[f] || [] }));
 }

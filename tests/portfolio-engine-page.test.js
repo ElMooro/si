@@ -20,6 +20,7 @@ test('any list of holdings becomes weights that add to one', () => {
   const under = P.norm([['SPY', 60]]); assert.equal(+(under.w.SPY + under.w.BILL).toFixed(6), 1); // the missing part is T-bills
   const over = P.norm([['SPY', 150], ['GLD', 50]]); assert.equal(+over.w.SPY.toFixed(4), 0.75);
   assert.deepEqual(P.clean([['spy', 10], ['SPY', 5], ['<b>x', 3], ['GLD', -4]]), [['SPY', 10], ['BX', 3], ['GLD', 0]]);
+  const back = P.fromWeights({ SPY: 0.33333, GLD: 0.33333, TLT: 0.33334 }, ['SPY']); assert.equal(+back.reduce((x, y) => x + y[1], 0).toFixed(6), 100); // rounding never leaves 100.1%
   assert.equal(P.clean(Array.from({ length: 60 }, (_, i) => ['T' + i, 1])).length, 40);
 });
 
