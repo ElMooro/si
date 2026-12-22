@@ -26,11 +26,11 @@ def main():
         r.log("after: %s" % head("data/crisis-score.json"))
         H = {"User-Agent": "Mozilla/5.0 (JustHodl ops probe)", "Origin": "https://justhodl.ai"}
         for i in ("TVC:US10Y", "US:^TNX", "US:^TYX", "US:^MOVE", "US10Y"):
-            u = "https://justhodl-data-proxy.raafouis.workers.dev/series?id=" + urllib.parse.quote(i, safe="")
+            u = "https://justhodl-data-proxy.raafouis.workers.dev/series?id=" + urllib.parse.quote(i, safe="") + "&nocache=1"
             try:
                 j = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60).read())
                 o = j.get("obs") or [[None, None]]
-                r.log("%s: last %s | %s" % (i, o[-1], str(j.get("source"))[-90:]))
+                r.log("%s: last %s | %s | %s" % (i, o[-1], str(j.get("source"))[-150:], j.get("topped_up")))
                 if str(o[-1][0]) < "2026-12-21":
                     bad.append(i)
             except Exception as e:  # noqa: BLE001
