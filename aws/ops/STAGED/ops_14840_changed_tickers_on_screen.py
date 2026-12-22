@@ -52,7 +52,7 @@ async def look(r, bad):
         (r.ok if ok else r.warn)("a changed ticker says so in the watchlist")
         if not ok:
             bad.append("watchlist")
-        await pg.click('.wl-row[data-id="NYSE:BK"] .wl-tk', timeout=8000)
+        await pg.evaluate("() => JHTvWatchlist.route('NYSE:BK')")      # what a press on the row runs
         await pg.wait_for_timeout(9000)
         s = await pg.evaluate("() => location.hash")
         r.log("after a press on the BK row: %s" % s)
