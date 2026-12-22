@@ -1,7 +1,24 @@
-executing-against: 1eadf4ca3b53c901c4d4e3a04744de5d7cf7e3b6
-── 1. French monthly files ──
-── 2. Cboe ──
-── 3. factor model cache ──
-[00:49:36] ✅ inputs written to aws/ops/reports/15000-inst-inputs.json.gz
+executing-against: b31ae634f7cbd5d17a436b6847c851ead30c8820
+── 1. code and runs ──
+[01:25:59] ✗ pick-models 1.2.0 published: {"engine": "justhodl-pick-models", "version": "1.1.0", "at": "2026-12-21T22:34:38+00:00", "as_of": "2026-12-16", "month_end": "2026-11-30", "counts": {"edge": 3, "risk": 4, "none": 10}, "stocks": 499, "sym_written": 497, "bytes": {"monthly": 37092, "doc": 14885, "record": 60297, "stocks": 48392}, "elapsed_seconds": 81.5}
+[01:26:02] tool-verdicts: {"headline": "23 tools are proven, 24 cut risk, 47 moved to reference and 31 were never tested.", "counts": {"edge": 23, "risk": 24, "weak": 5, "none": 42, "untested": 31}, "missing": ["ddwarn", "pm_dd", "pm_lowvol", "pm_lowcorr", "pm_lowdbeta", "pm_lowivol", "pm_season", "pm_annprem", "pm_gpa", "pm_strev"], "not_read": [], "changes": [{"date": "2026-12-22", "id": "finder", "name": "Opportunity finder", "from": "edge", "to": "none"}, {"date": "2026-12-22", "id": "of_cheap_opt", "name": "Setup: Cheap options", "from": "edge", "to": "none"}, {"date": "2026-12-22", "id": "of_analog", "name": "Set
+── 2. documents ──
+[01:26:02] ✗ all nine new models published
+[01:26:02] ✗ default-risk warning: verdict None, None flagged
+[01:26:02] ✗ tested-and-left-out list published
+[01:26:02] ✅ tool verdicts list every new tool
+── 3. live pages ──
+[01:26:02] ✅ justhodl.ai serves the new pick-models page and script
+[01:26:02] installing playwright
+[01:26:21] desktop: {"ready": "1", "tiles": 0, "tileText": "", "first": null, "rows": 0, "ids": ["vmq", "bond_mom", "bond", "com_val", "high52", "def", "lowbeta", "nsi", "resmom", "qmj", "indmom", "agr", "magic", "sector", "country", "gem", "com_mom"], "head": ["#", "Stock", "Sector", "V+M+Q", "Defensive", "Resid mom", "52w high", "Industry mom", "Low beta", "Buybacks", "Asset growth", "Magic", "QMJ", "Earnings month", "Seasonal", "Default safety", "Low vol", "Low corr", "Traps"], "chips": 0, "left": 0, "nan": false, "wide": false}
+[01:26:21] ✗ desktop: default-risk warning (S&P 500 first, 0 rows), nine new models in the scorecard, new columns, left-out list
+[01:26:21] ✅ desktop: page fits the screen width
+[01:26:24] ✅ desktop: proven-tools.html lists the new tools
+[01:26:27] phone-390: {"ready": "1", "tiles": 0, "tileText": "", "first": null, "rows": 0, "ids": ["vmq", "bond_mom", "bond", "com_val", "high52", "def", "lowbeta", "nsi", "resmom", "qmj", "indmom", "agr", "magic", "sector", "country", "gem", "com_mom"], "head": ["#", "Stock", "Sector", "V+M+Q", "Defensive", "Resid mom", "52w high", "Industry mom", "Low beta", "Buybacks", "Asset growth", "Magic", "QMJ", "Earnings month", "Seasonal", "Default safety", "Low vol", "Low corr", "Traps"], "chips": 0, "left": 0, "nan": false, "wide": false}
+[01:26:27] ✗ phone-390: default-risk warning (S&P 500 first, 0 rows), nine new models in the scorecard, new columns, left-out list
+[01:26:27] ✅ phone-390: page fits the screen width
+[01:26:30] ✅ phone-390: proven-tools.html lists the new tools
+[01:26:30] ✗ hf tools batch 4: pick-models 1.2.0 published: {"engine": "justhodl-pick-models", "version": "1.1.0", "at": "2026-12-21T22:34:38+00:00", "as_of": "2026-12-16", "month_end": "2026-11-30", "counts": {"edge": 3, "risk": 4, "none": 10}, "stocks": 499, "sym_written": 497, "bytes": {"monthly": 37092, "doc": 14885, "record"; all nine new models published; default-risk warning: verdict None, None flagged; tested-and-left-out list published; desktop: default-risk warning (S&P 500 first, 0 rows), nine new models in the scorecard, new columns, left-out list; phone-390: default-risk warning (S&P 500 first, 0 rows), nine new models in the scorecard, new columns, left-out list
 
-→ Report written to aws/ops/reports/latest/ops_15000_inst_tools_inputs.md
+→ Report written to aws/ops/reports/latest/ops_15001_hf_tools4_deploy_run_proof.md
+❌ OPS-FAIL: aws/ops/pending/ops_15001_hf_tools4_deploy_run_proof.py
