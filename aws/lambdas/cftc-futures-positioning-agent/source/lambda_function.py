@@ -96,7 +96,7 @@ def fetch_url(url, timeout=30):
         with request.urlopen(req, timeout=timeout, context=ctx) as resp:
             return resp.read().decode("utf-8")
     except Exception as e:
-        print(f"[ERROR] Fetch {url}: {e}")
+        print(f"[ERROR] Fetch {url.split('?')[0]}: {e}")     # never the query: it can carry a key
         return None
 
 def safe_int(val):
@@ -296,35 +296,57 @@ def generate_positioning_signals(weekly_data, contract_info):
             signals["description"] += " | 4-week distribution trend"
     return signals
 
-POLYGON_FUTURES_TICKERS = {
-    "ES": {"polygon": "I:SPX", "name": "S&P 500"},
-    "NQ": {"polygon": "I:NDX", "name": "NASDAQ 100"},
-    "CL": {"polygon": "C:CLUSD", "name": "Crude Oil WTI"},
-    "GC": {"polygon": "C:GCUSD", "name": "Gold"},
-    "SI": {"polygon": "C:SIUSD", "name": "Silver"},
-    "NG": {"polygon": "C:NGUSD", "name": "Natural Gas"},
-    "6E": {"polygon": "C:EURUSD", "name": "EUR/USD"},
-    "6J": {"polygon": "C:USDJPY", "name": "USD/JPY"},
-    "6B": {"polygon": "C:GBPUSD", "name": "GBP/USD"},
-    "BTC": {"polygon": "X:BTCUSD", "name": "Bitcoin"},
-    "ETH": {"polygon": "X:ETHUSD", "name": "Ethereum"},
+# Prices beside the positioning (2026-12-22): Polygon's /prev answered 404 for these tickers after the Massive change, so the
+# daily bars come from Yahoo Finance's public chart data (free, no key; already read by the top band engine).
+FUTURES_TICKERS = {
+    "ES": {"yahoo": "^GSPC", "name": "S&P 500"},
+    "NQ": {"yahoo": "^NDX", "name": "NASDAQ 100"},
+    "CL": {"yahoo": "CL=F", "name": "Crude Oil WTI"},
+    "GC": {"yahoo": "GC=F", "name": "Gold"},
+    "SI": {"yahoo": "SI=F", "name": "Silver"},
+    "NG": {"yahoo": "NG=F", "name": "Natural Gas"},
+    "6E": {"yahoo": "EURUSD=X", "name": "EUR/USD"},
+    "6J": {"yahoo": "JPY=X", "name": "USD/JPY"},
+    "6B": {"yahoo": "GBPUSD=X", "name": "GBP/USD"},
+    "BTC": {"yahoo": "BTC-USD", "name": "Bitcoin"},
+    "ETH": {"yahoo": "ETH-USD", "name": "Ethereum"},
 }
+PRICE_SOURCE = "Yahoo Finance (daily bars)"
 
-def fetch_polygon_futures_data():
+
+def last_bar(chart):
+    """The newest complete daily bar of a Yahoo chart answer -> dict, or None."""
+    res = (((chart or {}).get("chart") or {}).get("result") or [None])[0] or {}
+    ts = res.get("timestamp") or []
+    q = (((res.get("indicators") or {}).get("quote") or [{}])[0]) or {}
+    for i in range(len(ts) - 1, -1, -1):
+        c = (q.get("close") or [None] * len(ts))[i]
+        if c is None:
+            continue
+        pick = lambda k: (q.get(k) or [None] * len(ts))[i]
+        return {"open": pick("open"), "high": pick("high"), "low": pick("low"), "close": c, "volume": pick("volume"), "vwap": None, "timestamp": int(ts[i]) * 1000}
+    return None
+
+
+def fetch_futures_data():
     results = {}
-    for key, info in POLYGON_FUTURES_TICKERS.items():
+    for key, info in FUTURES_TICKERS.items():
         try:
-            ticker = info["polygon"]
-            url = f"https://api.polygon.io/v2/aggs/ticker/{ticker}/prev?adjusted=true&apiKey={POLYGON_API_KEY}"
-            data = fetch_url(url)
-            if data:
-                parsed = json.loads(data)
-                if parsed.get("results"):
-                    r = parsed["results"][0]
-                    results[key] = {"ticker": ticker, "name": info["name"], "open": r.get("o"), "high": r.get("h"), "low": r.get("l"), "close": r.get("c"), "volume": r.get("v"), "vwap": r.get("vw"), "timestamp": r.get("t"), "change_pct": round(((r.get("c", 0) - r.get("o", 1)) / max(r.get("o", 1), 0.001)) * 100, 2)}
+            ticker = info["yahoo"]
+            url = "https://query1.finance.yahoo.com/v8/finance/chart/%s?range=5d&interval=1d" % parse.quote(ticker, safe="")
+            req = request.Request(url, headers={"User-Agent": "Mozilla/5.0 (JustHodl research)", "Accept": "application/json"})
+            with request.urlopen(req, timeout=20, context=ctx) as resp:
+                bar = last_bar(json.loads(resp.read().decode("utf-8")))
+            if bar:
+                o, c = bar["open"] or 0, bar["close"] or 0
+                results[key] = {"ticker": ticker, "name": info["name"], **bar, "change_pct": round((c - o) / max(abs(o), 0.001) * 100, 2) if o else None, "source": PRICE_SOURCE}
         except Exception as e:
-            print(f"[WARN] Polygon {key}: {e}")
+            print(f"[WARN] price {key}: {type(e).__name__}")
     return results
+
+
+fetch_polygon_futures_data = fetch_futures_data     # old name kept for callers
+
 
 def generate_composite_analysis(cot_data, polygon_data):
     analysis = {"timestamp": datetime.now(timezone.utc).isoformat(), "market_positioning_score": 0, "risk_appetite_index": 50, "sector_positioning": {}, "extreme_positions": [], "reversal_candidates": [], "smart_money_flow": "NEUTRAL", "crisis_indicators": {}, "summary": ""}
@@ -400,7 +422,7 @@ def lambda_handler(event, context):
             return respond(200, {"contract": contract, "cftc_code": cftc_code, "category": cat, "is_financial": is_fin, "raw_responses": raw}, headers)
 
         elif "/health" in path:
-            return respond(200, {"status": "healthy", "agent": "CFTC Futures Positioning Agent", "version": "1.3.0", "data_sources": ["CFTC (TFF+Disagg+Legacy), read from the warehouse's CFTC bank", "Polygon.io"], "contracts_tracked": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"status": "healthy", "agent": "CFTC Futures Positioning Agent", "version": "1.4.0", "data_sources": ["CFTC (TFF+Disagg+Legacy), read from the warehouse's CFTC bank", PRICE_SOURCE], "contracts_tracked": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
         elif "/cot/all" in path or "/positioning/all" in path:
             # Try S3 cache first (prevents timeout)
             cached = _get_cached_cot_all()
@@ -429,7 +451,7 @@ def lambda_handler(event, context):
             else:
                 return respond(404, {"error": f"Contract {contract} not found", "available": list(COT_CONTRACTS.keys())}, headers)
         elif "/futures" in path or "/market" in path:
-            return respond(200, {"source": "Polygon.io", "data": fetch_polygon_futures_data(), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"source": PRICE_SOURCE, "data": fetch_futures_data(), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
         elif "/analysis" in path or "/composite" in path or "/comprehensive" in path:
             cot_data = fetch_cftc_cot_data()
             polygon_data = fetch_polygon_futures_data()
@@ -443,7 +465,7 @@ def lambda_handler(event, context):
         elif "/contracts" in path:
             return respond(200, {"contracts": {k: {"name": v["name"], "category": v["category"]} for k, v in COT_CONTRACTS.items()}, "total": len(COT_CONTRACTS)}, headers)
         else:
-            return respond(200, {"agent": "CFTC Futures Positioning Agent", "version": "1.3.0", "endpoints": {"/health": "Health", "/cot/all": "All COT", "/cot/{CONTRACT}": "Single", "/cot/category/{CAT}": "By category", "/futures": "Prices", "/analysis": "Full analysis", "/signals": "Signals", "/debug/{CONTRACT}": "Raw CFTC fields"}, "contracts": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"agent": "CFTC Futures Positioning Agent", "version": "1.4.0", "endpoints": {"/health": "Health", "/cot/all": "All COT", "/cot/{CONTRACT}": "Single", "/cot/category/{CAT}": "By category", "/futures": "Prices", "/analysis": "Full analysis", "/signals": "Signals", "/debug/{CONTRACT}": "Raw CFTC fields"}, "contracts": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
     except Exception as e:
         return respond(500, {"error": str(e), "trace": traceback.format_exc()}, headers)
 

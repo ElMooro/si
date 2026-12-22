@@ -29,7 +29,7 @@ from public_brain_projection import fleet_error_category, sanitize_public
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 REGION = os.environ.get('AWS_REGION', 'us-east-1')
 ACCOUNT = '857687956942'
 BUCKET = os.environ.get('S3_BUCKET', 'justhodl-dashboard-live')
@@ -83,6 +83,14 @@ def fetch_cw_metric(metric_name, namespace, dim_value, dim_name='FunctionName',
         return None
 
 
+def scrub_keys(text):
+    """An engine's error line can carry a provider key in a URL; the mail and Telegram alert show it as ***."""
+    import re
+    if not isinstance(text, str):
+        return text
+    return re.sub(r"((?:api[_-]?key|apikey|access[_-]?key|secret|token|key)=)[^&\s\"'`:]+", r"\1***", text, flags=re.I)
+
+
 def fetch_last_error_log(fn_name, lookback_min=LOOKBACK_MINUTES):
     """Pull the most recent ERROR log line for context."""
     end = int(time.time() * 1000)
@@ -98,7 +106,7 @@ def fetch_last_error_log(fn_name, lookback_min=LOOKBACK_MINUTES):
         if not events:
             return None
         # Return most recent
-        return events[-1]['message'].strip()[:400]
+        return scrub_keys(events[-1]['message'].strip())[:400]
     except Exception:
         return None
 
