@@ -169,6 +169,7 @@ def fake_http(url, timeout=60, tries=3):
 
 
 def seed(s3):
+    random.seed(11)
     for t, c in W.co.items():
         rows = []
         for y in range(1997, TODAY.year + 1):
