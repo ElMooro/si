@@ -89,7 +89,7 @@ function render(d,h){
     <span style="font-weight:700">${p.ticker}</span>
     <span class="text-[var(--text-secondary)]" style="font-size:.78rem">${p.signal_type}</span>
     <span class="hide-m"><span class="badge" style="border:1px solid ${C[p.tier]};color:${C[p.tier]};font-size:.6rem">${p.tier}</span></span>
-    <span class="hide-m" style="color:${p.direction==='DOWN'?'var(--red)':'var(--green)'}">${p.direction}</span>
+    <span style="color:${/^(DOWN|UNDERPERFORM)$/.test(p.direction)?'var(--red)':'var(--green)'}">${/^(DOWN|UNDERPERFORM)$/.test(p.direction)?'Short':'Long'}</span>
     <span style="text-align:right">${fmt(p.weight_pct,1)}%</span>
     <span style="text-align:right;color:var(--text-secondary)">${fmt(p.mark,2)}</span>
   </div>`).join('')||'<div class="text-xs text-[var(--text-muted)] py-3">Book is empty — '+(d.mode==='WAITING'?'no family has graded history yet. It fills itself as day_7 grading lands.':'no live signals from qualifying families in the last 10 days.')+'</div>';
@@ -102,7 +102,7 @@ function render(d,h){
     <span class="mono text-xs" style="width:70px;text-align:right">${fmt(v.weight_pct,1)}% · ${v.n}</span>
   </div>`).join('')||'<div class="text-xs text-[var(--text-muted)]">—</div>';
   document.getElementById('gate').textContent='Explicit proven/alpha status from the grading scorecard, else n≥20 scored outcomes with hit≥55% and positive info-ratio (PROVISIONAL). The gate tightens itself automatically as day_7 grading matures.';
-  document.getElementById('method').textContent=d.methodology||'';
+  document.getElementById('method').textContent=(d.correction?`Corrected on ${d.correction.on}: ${d.correction.why} Before the correction the book read ${fmt(d.correction.nav_before,2)}, after it ${fmt(d.correction.nav_after,2)}. `:'')+(d.methodology||'');
 
   const rows=(h&&h.rows)||[]; if(rows.length<2){document.getElementById('nav-chart').innerHTML='';return;}
   const W=1300,H=300,pL=48,pR=20,pT=14,pB=30,n=rows.length;

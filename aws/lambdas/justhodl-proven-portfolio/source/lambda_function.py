@@ -33,8 +33,9 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 import boto3
+import pp_ledger
 
-VERSION = "1.2.3"
+VERSION = "1.3.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/proven-portfolio.json"
 HIST_KEY = "data/proven-portfolio-history.json"
@@ -140,6 +141,40 @@ def yprice(sym):
         return None
 
 
+def yhistory(sym):
+    """[(day, close)] for the last two years, split adjusted by the source itself."""
+    try:
+        u = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=2y&interval=1d"
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=12) as r:
+            res = json.loads(r.read())["chart"]["result"][0]
+        return [(datetime.fromtimestamp(t, timezone.utc).date().isoformat(), float(c))
+                for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]) if c]
+    except Exception:
+        return []
+
+
+def corrected_ledger(ledger):
+    """Once: the record worked out again on the right side of every call, with the old file kept beside it."""
+    rows = ledger.get("rows") or []
+    if not rows or ledger.get("rule") == pp_ledger.RULE:
+        return ledger
+    from concurrent.futures import ThreadPoolExecutor
+    s3.put_object(Bucket=S3_BUCKET, Key="data/backups/proven-portfolio-history-before-1.3.0.json",
+                  Body=json.dumps(ledger, separators=(",", ":")).encode(), ContentType="application/json")
+    names = sorted({p["ticker"] for r in rows for p in r.get("positions") or [] if pp_ledger.side(p.get("direction"))})
+    with ThreadPoolExecutor(5) as ex:
+        closes = {t: h for t, h in zip(names, ex.map(yhistory, names)) if len(h) > 20}
+    fixed = pp_ledger.replay(rows, closes)
+    gaps = [r["no_price_share"] for r in fixed if r.get("no_price_share") is not None and r.get("day_ret_pct")]
+    note = {"on": datetime.now(timezone.utc).date().isoformat(), "nav_before": rows[-1].get("nav"), "nav_after": fixed[-1]["nav"],
+            "days": len(rows), "tickers": len(names), "tickers_with_prices": len(closes),
+            "weight_without_price_pct": round(100 * sum(gaps) / len(gaps), 1) if gaps else 0.0,
+            "why": "Names expected to lag the market, and names with no call, had been held as buys. The whole record is worked out "
+                   "again from each day's own list: a call to lag is a short, no call is no position."}
+    print("[proven-portfolio] record corrected: %s" % json.dumps(note))
+    return {**ledger, "rows": fixed, "rule": pp_ledger.RULE, "correction": note}
+
+
 def qualifying_types(sc):
     """(type -> tier) from the scorecard; explicit status wins, derived else."""
     from jsi_authority import UNQUALIFIED_SIGNAL_TYPES
@@ -162,6 +197,10 @@ def qualifying_types(sc):
     return out
 
 
+# Engines that have stopped; the last calls registered from their old files are not held.
+STOPPED = ("asymmetric-scorer", "frontrun-sniffer", "macro-frontrun-sniffer", "dealer-gex")
+
+
 def live_signals(types):
     tbl = ddb.Table("justhodl-signals")
     cutoff = int(time.time()) - LOOKBACK_D * 86400
@@ -180,7 +219,9 @@ def live_signals(types):
     out = []
     for it in items:
         st = it.get("signal_type")
-        if st not in types:
+        if st not in types or not pp_ledger.side(it.get("predicted_direction") or "UP"):
+            continue            # no call is no position
+        if str(st).split(":")[-1] in STOPPED:
             continue
         tk = it.get("measure_against") or it.get("ticker")
         if not (tk and re.fullmatch(r"[A-Z0-9.\-\^=]{1,10}", str(tk))):
@@ -292,7 +333,7 @@ def lambda_handler(event, context):
     book, _guard_counters = sanitize_positions(book)
 
     # marks (book + carry-over tickers + SPY)
-    ledger = rj(HIST_KEY) or {"rows": []}
+    ledger = corrected_ledger(rj(HIST_KEY) or {"rows": []})
     rows = ledger.get("rows") or []
     prev = rows[-1] if rows else None
     need = {p["ticker"] for p in book} | {"SPY"}
@@ -309,13 +350,7 @@ def lambda_handler(event, context):
     if prev:
         nav = float(prev.get("nav") or 100.0)
         spy0 = prev.get("spy_close")
-        num = 0.0
-        for p in (prev.get("positions") or []):
-            e, m = p.get("mark"), marks.get(p["ticker"])
-            if e and m:
-                r = (m / e - 1.0) * (1 if p.get("direction") != "DOWN" else -1)
-                num += r * float(p.get("weight_pct") or 0)
-        day_ret = num / 100.0
+        day_ret, _ = pp_ledger.day_return(prev.get("positions"), lambda p: p.get("mark"), lambda p: marks.get(p["ticker"]))
         nav = round(nav * (1.0 + day_ret), 4)
     spy_now = marks.get("SPY")
     spy_nav = None
@@ -370,7 +405,7 @@ def lambda_handler(event, context):
         rows.append(row)
     rows = rows[-750:]
     s3.put_object(Bucket=S3_BUCKET, Key=HIST_KEY,
-                  Body=json.dumps({"rows": rows}, separators=(",", ":")).encode(),
+                  Body=json.dumps({**{k: ledger[k] for k in ("rule", "correction") if k in ledger}, "rows": rows}, separators=(",", ":")).encode(),
                   ContentType="application/json", CacheControl="max-age=300")
 
     out = {"ok": True, "version": VERSION,
@@ -398,9 +433,12 @@ def lambda_handler(event, context):
                    "day_ret_pct": row["day_ret_pct"],
                    "inception": (rows[0]["date"] if rows else today),
                    "n_days": len(rows)},
+           "correction": ledger.get("correction"),
+           "sides": {"long_pct": round(sum(p["weight_pct"] for p in book if pp_ledger.side(p["direction"]) > 0), 1),
+                     "short_pct": round(sum(p["weight_pct"] for p in book if pp_ledger.side(p["direction"]) < 0), 1)},
            "methodology": ("Paper book, frictionless v1. Signals: last 10d of "
                            "graded-qualifying types from justhodl-signals; "
-                           "strongest per ticker; direction-aware. Sizing: "
+                           "strongest per ticker; a call to lag the market is a short, no call is no position. Sizing: "
                            "sizing-engine quarter-Kelly when available, else "
                            "confidence-scaled; 8% cap, 100% gross. NAV: "
                            "yesterday's book marked at today's closes.")}

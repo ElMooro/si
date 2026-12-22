@@ -70,7 +70,10 @@ def lambda_handler(event, context):
         tk = str(x.get("measure_against") or x.get("ticker") or "").upper()
         if not tk:
             continue
-        d = "DOWN" if str(x.get("predicted_direction") or "UP") == "UP" else "UP"
+        sd = __import__("call_side").side(x.get("predicted_direction"))
+        if not sd:
+            continue            # no call has no other side
+        d = "DOWN" if sd > 0 else "UP"
         base = x.get("baseline_price")
         try:
             base = float(base)

@@ -111,6 +111,15 @@ def alpha_replay(legacy=False, packet=None):
     return s3.writes, s3.reads
 
 
+SIDE_NOW = '''                sd = __import__("call_side").side(it.get("predicted_direction"))
+                if not sd:          # no call: nothing to grade
+                    continue
+                ex = (rr - rb) * sd
+'''
+SIDE_WAS = '''                ex = (rr - rb) * (1 if (it.get("predicted_direction") or "UP") == "UP" else -1)
+'''
+
+
 class WithdrawalTests(unittest.TestCase):
     def test_frozen_predecessors_and_protected_consumers(self):
         manifest=json.loads((FIX/'manifest.json').read_text())
@@ -123,6 +132,12 @@ class WithdrawalTests(unittest.TestCase):
                 continue
             self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),digest,path)
         old,new=functions(FIX/'harness.py.txt'),functions(source('justhodl-backtest-harness'))
+        # Dec 22 2026: calls to lead the market (OUTPERFORM) had been graded as sells and no call as one. Exactly that
+        # grading line changed; put back, the function is byte for byte the frozen one.
+        text=source('justhodl-backtest-harness').read_text(encoding='utf-8')
+        for now,was in ((SIDE_NOW,SIDE_WAS),('"dir": 1 if sd > 0 else 0,','"dir": 1 if (it.get("predicted_direction") or "UP") == "UP" else 0,')):
+            self.assertEqual(text.count(now),1);text=text.replace(now,was)
+        new['mode_b']=next(n for n in ast.parse(text).body if getattr(n,'name','')=='mode_b')
         for name in old.keys()-{'mode_a','lambda_handler'}:
             self.assertEqual(ast.dump(old[name]),ast.dump(new[name]),name)
 

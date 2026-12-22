@@ -314,7 +314,10 @@ def mode_b(uni_full, spy, last_date):
                 else:
                     by_type.setdefault(ty, {"pending": 0, "trades": [], "artifacts": 0})["pending"] += 1
                     continue
-                ex = (rr - rb) * (1 if (it.get("predicted_direction") or "UP") == "UP" else -1)
+                sd = __import__("call_side").side(it.get("predicted_direction"))
+                if not sd:          # no call: nothing to grade
+                    continue
+                ex = (rr - rb) * sd
                 slot = by_type.setdefault(ty, {"pending": 0, "trades": [], "artifacts": 0})
                 if abs(ex) > 3.0:      # split-unadjusted / bad-series artifact, not a trade
                     slot["artifacts"] = slot.get("artifacts", 0) + 1
@@ -322,7 +325,7 @@ def mode_b(uni_full, spy, last_date):
                     slot["trades"].append(ex)
                     GRADED_ROWS.append({"id": sid[:80], "type": ty, "ticker": tick,
                                           "date": d0, "conf": float(it.get("confidence") or 0.5),
-                                          "dir": 1 if (it.get("predicted_direction") or "UP") == "UP" else 0,
+                                          "dir": 1 if sd > 0 else 0,
                                           "ex": round(ex, 5)})
                 continue
         by_type.setdefault(ty, {"pending": 0, "trades": [], "artifacts": 0})["pending"] += 1

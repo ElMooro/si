@@ -72,8 +72,8 @@ def outcome(it):
     if isinstance(hit, str):
         hit = hit.lower() in ("true", "1")
     if hit is None and ret is not None:
-        pd = str(it.get("predicted_direction") or "UP").upper()
-        hit = (ret > 0) if pd != "DOWN" else (ret < 0)
+        s = __import__("call_side").side(it.get("predicted_direction"))
+        hit = None if not s else ret * s > 0
     return (hit, ret)
 
 
