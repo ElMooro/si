@@ -8,10 +8,12 @@
    rankings. Pure helpers are exported for tests/pick-models-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", grey: "#8c8c8c", acc: "#F0B429" };
   var STOCK_COLS = [["vmq", "V+M+Q"], ["def", "Defensive"], ["resmom", "Resid mom"], ["high52", "52w high"], ["indmom", "Industry mom"],
-    ["lowbeta", "Low beta"], ["nsi", "Buybacks"], ["agr", "Asset growth"], ["magic", "Magic"], ["qmj", "QMJ"]];
+    ["lowbeta", "Low beta"], ["nsi", "Buybacks"], ["agr", "Asset growth"], ["magic", "Magic"], ["qmj", "QMJ"],
+    ["annprem", "Earnings month"], ["season", "Seasonal"], ["dd", "Default safety"], ["lowvol", "Low vol"], ["lowcorr", "Low corr"]];
+  var TRAP = { altman: "Altman Z", beneish: "Beneish M", dd: "Default risk" };
   var ORDER = { edge: 0, risk: 1, none: 2 };
 
   function num(x) { return typeof x === "number" && isFinite(x); }
@@ -85,7 +87,8 @@
       "Residual momentum " + f2(v.resmom) + " (swing-scaled), 12-1 momentum " + pc(v.mom), "Price vs 52-week high " + pp(v.high52) + ", beta " + f2(v.beta),
       "Shares over a year " + pc(num(v.nsi) ? -v.nsi : null) + ", assets " + pc(num(v.agr) ? -v.agr : null),
       "Earnings yield " + pp(v.ey) + ", book to price " + f2(v.bp) + ", operating profit / EV " + pp(v.m_ey) + ", return on capital " + pp(v.m_roc),
-      "Altman Z " + f2(v.altman) + (r.traps.indexOf("altman") >= 0 ? " (distress zone)" : "") + ", Beneish M " + f2(v.beneish) + (r.traps.indexOf("beneish") >= 0 ? " (earnings may be managed)" : "")].join("\n");
+      "Altman Z " + f2(v.altman) + (r.traps.indexOf("altman") >= 0 ? " (distress zone)" : "") + ", Beneish M " + f2(v.beneish) + (r.traps.indexOf("beneish") >= 0 ? " (earnings may be managed)" : ""),
+      "Distance to default " + f2(v.dd) + (r.traps.indexOf("dd") >= 0 ? " (riskiest fifth: default-risk warning)" : "") + ", swing over a year " + pp(v.vol)].join("\n");
   }
   function stockValue(r, k) { return k === "vmq" ? r.vmq : (k === "def" ? r.def : (r.p || {})[k]); }
   function stocksHtml(rows, bench, sortKey, dir) {
@@ -97,7 +100,27 @@
     list.forEach(function (r) {
       h += "<tr data-sym='" + esc(r.t) + "' title='" + esc(stockTip(r)) + "'><td>" + r.rank + "</td><td class='nm'><b>" + esc(r.t) + "</b> <span class='pm-dim'>" + esc(r.name || "") +
         "</span></td><td>" + esc(r.sector || "") + "</td>" + STOCK_COLS.map(function (c) { var v = stockValue(r, c[0]); return "<td class='num " + pctCls(v) + "'>" + (num(v) ? Math.round(v) : "\u2014") + "</td>"; }).join("") +
-        "<td>" + (r.traps || []).map(function (t) { return "<span class='pm-chip neg'>" + (t === "altman" ? "Altman Z" : "Beneish M") + "</span>"; }).join(" ") + "</td></tr>";
+        "<td>" + (r.traps || []).map(function (t) { return "<span class='pm-chip neg'>" + esc(TRAP[t] || t) + "</span>"; }).join(" ") + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+  function riskHtml(doc) {
+    var dr = doc.default_risk;
+    if (!dr || !dr.record) return "<p class='pm-note'>The default-risk warning appears after the next run.</p>";
+    var e = dr.record.early || {}, l = dr.record.late || {};
+    function x(a, b) { return num(a) && num(b) && b > 0 ? (a / b).toFixed(1) + "x" : "\u2014"; }
+    function tile(lbl, big, say) { return "<div class='pm-tile'><div class='lbl'>" + lbl + "</div><div class='big'>" + big + "</div><div class='say'>" + say + "</div></div>"; }
+    var h = "<div class='pm-tiles'>" + tile("Flagged today", String(dr.flagged_today || 0), "S&amp;P 500 members in the riskiest fifth by distance to default") +
+      tile("Crash odds 2011-2026", x(l.fall_share, l.fall_share_all), "fell 15%+ the next month " + pp(l.fall_share) + " of the time vs " + pp(l.fall_share_all) + " for all members") +
+      tile("Crash odds 1996-2010", x(e.fall_share, e.fall_share_all), "when the rule was set: " + pp(e.fall_share) + " vs " + pp(e.fall_share_all)) +
+      tile("Verdict", verdictTag(dr.record.verdict), "average month " + pc(l.excess_m, 2) + " vs all members since 2011 (t " + f2(l.t) + "): a crash warning, not a return signal") + "</div>";
+    var rows = dr.flagged || [];
+    h += "<div class='pm-scroll'><table class='pm-tbl pm-dd'><thead><tr><th>#</th><th>Stock</th><th>Sector</th><th class='num'>Distance to default</th><th class='num'>Swing (1 year)</th><th class='num'>Market value</th></tr></thead><tbody>";
+    var b = doc.bench || {};
+    h += "<tr class='bench' data-sym='SPY'><td>\u2014</td><td class='nm'>S&amp;P 500</td><td>12 months " + pc(b.r12) + "</td><td class='num' colspan='3'>flagged = bottom fifth of the members by distance to default this month, largest companies first</td></tr>";
+    rows.forEach(function (r, i) {
+      h += "<tr data-sym='" + esc(r[0]) + "'><td>" + (i + 1) + "</td><td class='nm'><b>" + esc(r[0]) + "</b> <span class='pm-dim'>" + esc(r[1] || "") + "</span></td><td>" + esc(r[2] || "") +
+        "</td><td class='num neg'>" + f2(r[3]) + "</td><td class='num'>" + pp(r[4]) + "</td><td class='num'>" + (num(r[5]) ? "$" + (r[5] / 1e9).toFixed(0) + "bn" : "\u2014") + "</td></tr>";
     });
     return h + "</tbody></table></div>";
   }
@@ -271,6 +294,8 @@
       $("pm-blends").innerHTML = blendsHtml(doc);
       $("pm-coverage").innerHTML = coverageHtml(doc);
       $("pm-notbuilt").innerHTML = (doc.not_built || []).map(function (x) { return "<li><b>" + esc(x[0]) + ":</b> " + esc(x[1]) + "</li>"; }).join("");
+      if ($("pm-risk")) $("pm-risk").innerHTML = riskHtml(doc);
+      if ($("pm-leftout")) $("pm-leftout").innerHTML = (doc.tested_left_out || []).map(function (x) { return "<li><b>" + esc(x[0]) + ":</b> " + esc(x[1]) + "</li>"; }).join("");
       $("pm-method").innerHTML = (doc.method || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
       if (st.rec) drawModel();
       d.body.setAttribute("data-pm-ready", "1");
@@ -297,7 +322,7 @@
   }
 
   var API = { VERSION: VERSION, mount: mount, scorecard: scorecard, stocksHtml: stocksHtml, sortWithBench: sortWithBench, modelOrder: modelOrder, tables: tables,
-    todayHtml: todayHtml, statusHtml: statusHtml, gemHtml: gemHtml, blendsHtml: blendsHtml, yoyGap: yoyGap, yearGaps: yearGaps, recordTip: recordTip };
+    todayHtml: todayHtml, statusHtml: statusHtml, riskHtml: riskHtml, gemHtml: gemHtml, blendsHtml: blendsHtml, yoyGap: yoyGap, yearGaps: yearGaps, recordTip: recordTip };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof window !== "undefined") window.JHPickModels = API;
 })();

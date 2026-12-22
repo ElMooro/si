@@ -174,10 +174,12 @@ def synth_inputs():
     days = H.month_days("1994-06-30", "2026-12-31")
     tick = ["S%03d" % i for i in range(70)]
     stocks = {}
+    rc = random.Random(11)
+    common = [0.045 * rc.gauss(0, 1) for _ in days]          # a shared market move, so the average member has down months
     for k, t in enumerate(tick):
         c, m, mc, years = 50.0, [], [], []
         for i, d in enumerate(days):
-            c *= 1 + 0.008 + 0.06 * rnd.gauss(0, 1)
+            c *= 1 + 0.008 + common[i] * (0.6 + 0.01 * k) + 0.05 * rnd.gauss(0, 1)
             m.append([d, round(c, 4), 0.25])
             mc.append([d, c * 1e7])
         for y in range(1994, 2027):
@@ -186,7 +188,8 @@ def synth_inputs():
                           "assets": 1e9 * g ** (y - 1994), "revenue": 5e8, "net_income": 4e7 + 1e6 * k, "ebit": 7e7, "cash": 1e8,
                           "lt_debt": 2e8, "current_assets": 4e8, "current_liab": 3e8, "ppe": 3e8, "cfo": 6e7, "equity": 4e8,
                           "gross_profit": 2e8 + 1e6 * k, "liabilities": 6e8, "retained": 3e8, "receivables": 5e7, "sga": 5e7, "dep": 2e7})
-        stocks[t] = {"m": m, "mc": mc, "years": years, "sector": "Tech" if k % 2 else "Energy", "name": t}
+        stocks[t] = {"m": m, "mc": mc, "years": years, "sector": "Tech" if k % 2 else "Energy", "name": t,
+                     "ann": sorted(d[:7] for i, d in enumerate(days) if (i + k) % 3 == 0)}
     def series(mu, sd, seed, start="1990-01-31"):
         r2 = random.Random(seed)
         v, out = 100.0, []
@@ -211,7 +214,11 @@ def synth_inputs():
 def build_publishes_every_model_with_its_record():
     doc, record, full, hist = B.build(synth_inputs(), "2026-12-19T00:00:00+00:00", log=lambda *_: None)
     ids = [m["id"] for m in doc["models"]]
-    assert ids[:8] == list(B.STOCK_MODELS) and "vmq" in ids and "bond" in ids and "gem" in ids and len(ids) == 17, ids
+    n = len(B.STOCK_MODELS)
+    assert ids[:n] == list(B.STOCK_MODELS) and "vmq" in ids and "bond" in ids and "gem" in ids and len(ids) == n + 9, ids
+    dr = doc["default_risk"]["record"]
+    assert dr["verdict"] in ("risk", "none") and dr["early"]["months"] > 100 and 0 <= dr["late"]["fall_share"] <= 1
+    assert len(doc["tested_left_out"]) >= 5 and all(len(x) == 2 for x in doc["tested_left_out"])
     for m in doc["models"]:
         assert m["verdict"] in ("edge", "risk", "none") and m["note"], m["id"]
         assert record["curves"][m["id"]]["curve"][0][0] >= "1996-01-31"
@@ -226,6 +233,22 @@ def build_publishes_every_model_with_its_record():
     json.dumps(doc, allow_nan=False)
     json.dumps(record, allow_nan=False)
 
+
+@test
+def distance_to_default_and_the_default_warning():
+    st = H.Stock("X", [["2025-11-30", 50.0, 0.3], ["2026-11-30", 60.0, 0.3]], [["2026-11-30", 6e9]], [])
+    cur = {"current_liab": 1e9, "lt_debt": 2e9, "liabilities": 3e9}
+    dd = H.distance_to_default(st, "2026-11-30", cur, 6e9)
+    # V = 8e9, D = 2e9, swing of value = 6/8*0.3 + 2/8*(0.05+0.075) = 0.25625, drift = +20%
+    want = (math.log(4.0) + (0.2 - 0.5 * 0.25625 ** 2)) / 0.25625
+    assert abs(dd - want) < 1e-9, (dd, want)
+    assert H.distance_to_default(st, "2026-11-30", {"current_liab": 0, "lt_debt": 0}, 6e9) is None
+    # tail odds: the bottom fifth falls 15%+ twice as often in both periods -> risk
+    panel = {}
+    for i, d in enumerate(H.month_days("1996-01-31", "2026-10-31")):
+        panel[d] = {"S%02d" % k: {"sig": {"dd": k}, "f1": (-0.2 if (k < 10 and (i + k) % 4 == 0) else 0.01)} for k in range(50)}
+    r = T.tail_odds(panel, "dd")
+    assert r["verdict"] == "risk" and r["early"]["fall_share"] > r["early"]["fall_share_all"] * 1.3, r
 
 @test
 def monthly_top_keeps_the_leavers_and_what_came_next():

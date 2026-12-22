@@ -28,6 +28,18 @@ STOCK_MODELS = {
               "operating profit to enterprise value plus return on capital (banks, insurers, utilities and property left out)"),
     "qmj": ("Quality minus junk", "Quality", "Asness, Frazzini and Pedersen, 2019",
             "profitability, growth of profitability, safety (low beta, low debt, low swings) and buybacks"),
+    # batch 4 (2026-12-22, his "add any tools that hedge funds and institutional investors use that aren't in my system yet")
+    "dd": ("Distance to default (Merton, KMV style)", "Credit risk", "Merton, 1974; Bharath and Shumway, 2008",
+           "how many swings the company's value sits above its debt (market value, the stock's swing, current liabilities plus half the long-term debt); safest first"),
+    "lowvol": ("Low volatility", "Low risk", "Haugen and Baker, 1991; Baker, Bradley and Wurgler, 2011", "the calmest stocks by their swing over the past year"),
+    "lowcorr": ("Betting against correlation", "Low risk", "Asness, Frazzini, Gormsen and Pedersen, 2020",
+                "the stocks that move least in step with the average S&P 500 member over 36 months"),
+    "lowdbeta": ("Low downside beta", "Low risk", "Ang, Chen and Xing, 2006", "the stocks that fell least with the average member in its down months (36 months)"),
+    "lowivol": ("Low idiosyncratic volatility", "Low risk", "Ang, Hodrick, Xing and Zhang, 2006", "the smallest swing the market does not explain (36 months)"),
+    "season": ("Same-month seasonality", "Calendar", "Heston and Sadka, 2008", "the stock's average return in next month's calendar month over the past 10 years"),
+    "annprem": ("Earnings-month premium", "Calendar", "Frazzini and Lamont, 2007", "companies likely to report next month (they reported in that calendar month a year ago)"),
+    "gpa": ("Gross profitability", "Quality", "Novy-Marx, 2013", "gross profit over total assets"),
+    "strev": ("Short-term reversal", "Reversal", "Jegadeesh, 1990", "last month's biggest losers first"),
 }
 BLENDS = {
     "vmq": ("Value + momentum + quality blend", "Blend", "after Asness, Moskowitz and Pedersen, 2013",
@@ -50,6 +62,20 @@ ASSET_MODELS = {
              "18 countries' 10-year government bonds ranked by curve carry, yield above its 5-year average and the last 12 months' return"),
     "bond_mom": ("Bond momentum", "Bonds", "Moskowitz, Ooi and Pedersen, 2012", "18 countries' 10-year government bonds ranked by the last 12 months' excess return"),
 }
+DEFAULT_RISK_NOTE = {
+    "name": "Default-risk warning", "who": "Merton, 1974; Moody's KMV; Bharath and Shumway, 2008",
+    "how": "Each month the S&P 500 members in the bottom fifth by distance to default are flagged. The record counts how often a flagged stock fell 15% or more the next month against all members.",
+}
+# hedge fund tools batch 4 (2026-12-22): tested the same way (rules on early years, judged 2011 on) and not built, with the numbers
+TESTED_LEFT_OUT = [
+    ["Factor momentum (Ehsani and Linnainmaa, 2022)", "Own the Fama-French factors that rose over the past 12 months: +0.12%/month over all factors 1964-2010 (t 2.3), +0.03% 2011-2026 (t 0.2). The factors themselves earned about nothing after 2010, so timing them gave nothing either."],
+    ["Stock-bond correlation switch", "A 60/40 that leaves bonds (for bills, gold or a mix) when the 36-month stock-bond correlation turns positive: none of six versions beat plain 60/40 in 1996-2010 (Sharpe 0.21-0.41 vs 0.41)."],
+    ["Yield-curve recession odds as a stock switch (NY Fed probit)", "Out of stocks when the 10-year minus 3-month bill odds pass 20-50%: never better than holding, 1996-2010 or after (Sharpe 0.21-0.29 vs 0.29; 0.75-0.85 vs 0.87)."],
+    ["Implied correlation (Cboe COR3M) and VVIX as a stock switch", "Out of the S&P 500 when either is above its 80th percentile of the past year: worst fall halved 2008-2015, but 4-5 points a year given up 2016-2026, more than the 1.5-point limit."],
+    ["Risk-managed momentum (Barroso and Santa-Clara, 2015)", "Works on the long-short momentum factor (Sharpe 0.57 to 0.82 1964-2010, 0.20 to 0.28 after), but it needs shorting; the long-only picks already use residual momentum."],
+    ["Stock blends with seasonality and the earnings month added", "Adding them to value + momentum + quality raised 1996-2010 (t 1.8 to 3.7) and lowered 2011-2026 (13.8% to 12.4-12.9% a year): an over-fit, so the blend stays as it was."],
+]
+
 NOT_BUILT = [
     ["Analyst estimate revisions", "No free day-by-day history of analysts' estimates back to 1996, so it can't be tested honestly."],
     ["Short interest / days to cover", "No free short interest history for all S&P 500 members before 2012."],
@@ -100,7 +126,7 @@ def stock_side(inp, log):
     at = H.membership(inp["now"], inp["changes"])
     stocks = {}
     for t, b in inp["stocks"].items():
-        stocks[t] = H.Stock(t, b.get("m"), b.get("mc"), b.get("years"), b.get("sector"), b.get("dead_day"))
+        stocks[t] = H.Stock(t, b.get("m"), b.get("mc"), b.get("years"), b.get("sector"), b.get("dead_day"), b.get("ann"))
     last_me = inp["last_me"]
     days = H.month_days(START, last_me)
     panel, mkt = H.build_panel(stocks, days, at)
@@ -112,6 +138,7 @@ def stock_side(inp, log):
     records = {}
     for mid in STOCK_MODELS:
         records[mid] = T.test_model(panel, mid)
+    records["dd_warn"] = T.tail_odds(panel, "dd")
     for mid in list(BLENDS) + list(EXTRA_BLENDS):
         records["c_" + mid] = T.test_model(panel, "c_" + mid)
     # coverage: members with prices by year (the early years miss part of the companies that later left)
@@ -151,19 +178,30 @@ def stock_rows(month, names, sectors):
             traps.append("altman")
         if s.get("beneish") is not None and s["beneish"] > -1.78:
             traps.append("beneish")
+        if s.get("dd_low"):
+            traps.append("dd")
         rows.append({"t": t, "name": names.get(t), "sector": row.get("sector") or sectors.get(t),
                      "vmq": ranks["c_vmq"].get(t), "def": ranks["c_def"].get(t),
                      "p": {c: ranks[c].get(t) for c in STOCK_MODELS},
                      "v": {"resmom": r4(s.get("resmom")), "high52": r4(s.get("high52")), "beta": r4(s.get("beta")),
                            "nsi": r4(s.get("nsi")), "agr": r4(s.get("agr")), "mom": r4(s.get("mom")), "ey": r4(s.get("ey")),
                            "bp": r4(s.get("bp")), "accr": r4(s.get("accr")), "altman": r4(s.get("altman")),
-                           "beneish": r4(s.get("beneish")), "m_ey": r4(s.get("m_ey")), "m_roc": r4(s.get("m_roc"))},
+                           "beneish": r4(s.get("beneish")), "m_ey": r4(s.get("m_ey")), "m_roc": r4(s.get("m_roc")),
+                           "dd": r4(s.get("dd")), "vol": r4(-s["lowvol"]) if s.get("lowvol") is not None else None},
                      "traps": traps})
     rows.sort(key=lambda r: (r["vmq"] is None, -(r["vmq"] or 0)))
     for i, r in enumerate(rows):
         r["rank"] = i + 1
     return rows
 
+
+def dd_flagged(rows, mcaps):
+    """Today's default-risk flags (bottom fifth by distance to default), largest companies first:
+    [[ticker, name, sector, distance to default, swing over a year, market value]]."""
+    out = [[r["t"], r.get("name"), r.get("sector"), r["v"].get("dd"), r["v"].get("vol"), mcaps.get(r["t"])]
+           for r in rows if "dd" in r["traps"]]
+    out.sort(key=lambda x: (x[5] is None, -(x[5] or 0), x[0]))
+    return out
 
 def stock_history(panel, days, keep):
     """{ticker: [[month_end, value+momentum+quality pct, defensive pct]]} for the chart pane (current members)."""
@@ -384,6 +422,9 @@ def build(inp, generated, log=print):
     arec, today = asset_side(inp, log)
     models, curves = [], {}
     for mid, meta in STOCK_MODELS.items():
+        if not (srec.get(mid) or {}).get("all"):
+            log("model %s: too few months to test, left off the page" % mid)
+            continue
         models.append(model_entry(mid, meta, srec[mid], "S&P 500 members"))
         curves[mid] = {"curve": srec[mid]["all"]["curve"], "years": srec[mid]["years"]}
     for mid, meta in BLENDS.items():
@@ -414,6 +455,9 @@ def build(inp, generated, log=print):
     doc = {
         "engine": "justhodl-pick-models", "generated_at": generated, "as_of": inp["today"], "month_end": inp["last_me"],
         "counts": counts, "models": models, "blends_tried": tried, "not_built": NOT_BUILT, "coverage": coverage,
+        "default_risk": dict(DEFAULT_RISK_NOTE, record=srec["dd_warn"], flagged_today=sum(1 for r in rows if "dd" in r["traps"]),
+                             flagged=dd_flagged(rows, inp.get("mcaps") or {})),
+        "tested_left_out": TESTED_LEFT_OUT,
         "bench": today["bench"], "stocks": rows[:60], "stocks_total": len(rows),
         "sector": today["sector"], "gem": today["gem"], "country": today["country"], "commodity": today["commodity"],
         "bond": today["bond"], "bond_parts": arec["bond_parts"], "country_parts": arec["country_parts"],

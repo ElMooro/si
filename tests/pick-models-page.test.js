@@ -74,7 +74,28 @@ test('today strip and status read the verdicts; change on a year from the growth
 test('the page loads the module, names the engine and keeps its own order', () => {
   const html = fs.readFileSync(path.join(ROOT, 'pick-models.html'), 'utf8');
   assert.ok(html.includes('<meta name="jh-primary-engine" content="justhodl-pick-models">'));
-  assert.ok(html.includes('<script src="/jh-pick-models.js?v=20261219"></script>'));
+  assert.ok(html.includes('<script src="/jh-pick-models.js?v=20261222"></script>'));
   assert.ok(html.includes('data-jh-own-order'));
-  for (const id of ['pm-today', 'pm-score', 'pm-chart', 'pm-years', 'pm-stocks', 'pm-sector', 'pm-gem', 'pm-country', 'pm-commodity', 'pm-bond', 'pm-method']) assert.ok(html.includes('id="' + id + '"'), id);
+  for (const id of ['pm-today', 'pm-score', 'pm-chart', 'pm-years', 'pm-stocks', 'pm-sector', 'pm-gem', 'pm-country', 'pm-commodity', 'pm-bond', 'pm-method', 'pm-risk', 'pm-leftout']) assert.ok(html.includes('id="' + id + '"'), id);
+});
+
+// hedge fund tools batch 4 (Khalid, 2026-12-22 00:41 UTC: "Do deep research and add any tools taht hedge funds and institutional
+// investors use that arent in my system yet")
+test('batch 4: new stock models scored, default-risk warning with its record, S&P 500 first, largest companies first', () => {
+  for (const id of ['dd', 'lowvol', 'lowcorr', 'lowdbeta', 'lowivol', 'season', 'annprem', 'gpa', 'strev']) {
+    const m = doc.models.find((x) => x.id === id);
+    assert.ok(m && m.record.early && m.record.late && m.who, id);
+  }
+  const dr = doc.default_risk;
+  assert.equal(dr.record.verdict, 'risk');
+  assert.ok(dr.record.late.fall_share > 1.5 * dr.record.late.fall_share_all && dr.record.early.fall_share > 1.5 * dr.record.early.fall_share_all);
+  const h = P.riskHtml(doc);
+  assert.ok(h.indexOf("data-sym='SPY'") > 0 && h.indexOf("data-sym='SPY'") < h.indexOf("data-sym='" + dr.flagged[0][0] + "'"));
+  const mv = dr.flagged.map((r) => r[5]).filter((x) => typeof x === 'number');
+  assert.deepStrictEqual(mv, mv.slice().sort((a, b) => b - a));
+  assert.ok(/2011-2026/.test(h) && /1996-2010/.test(h) && !/NaN|undefined/.test(h));
+  assert.ok(!dr.flagged.some((r) => /Financial/.test(r[2] || '')), 'banks and insurers are left out of distance to default');
+  const s = P.stocksHtml(doc.stocks, doc.bench);
+  assert.ok(s.includes('Default safety') && s.includes('Earnings month'));
+  assert.ok(doc.tested_left_out.length >= 5);
 });

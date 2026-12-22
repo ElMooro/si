@@ -20,6 +20,7 @@ profitability, return on assets, accruals, Piotroski F, earnings drift, insider 
 from __future__ import annotations
 
 import math
+import zlib
 from datetime import date, timedelta
 from functools import lru_cache
 
@@ -28,6 +29,7 @@ REG_MONTHS = 36
 REG_MIN = 24
 NO_MAGIC = {"Financial Services", "Financials", "Utilities", "Real Estate"}
 NO_GPA = {"Financial Services", "Financials", "Real Estate"}
+NO_DD = {"Financial Services", "Financials"}   # deposits and policy reserves are not debt in the Merton sense (KMV leaves banks out too)
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -140,8 +142,9 @@ def membership(members_now, changes):
 class Stock:
     """One company's monthly closes, returns, market values and statements."""
 
-    def __init__(self, t, m, mc, years, sector=None, dead_day=None):
+    def __init__(self, t, m, mc, years, sector=None, dead_day=None, ann=None):
         self.t = t
+        self.ann = set(ann) if ann else None   # months (YYYY-MM) with an earnings report, for the announcement-month model
         self.sector = sector
         self.close = {}
         self.vol = {}
@@ -238,7 +241,50 @@ def price_signals(s, d, mkt):
         win = [x for x in win if x is not None]
         sdr = math.sqrt(sum(x * x for x in res) / max(1, len(res) - 2))
         out["resmom"] = sum(win) / sdr if len(win) >= 9 and sdr > 0 else None
+        # batch 4 (2026-12-22): low idiosyncratic swing, low correlation, low downside beta, from the same 36 months
+        if len(pairs) >= 24:
+            xs, ys = [p[1] for p in pairs], [p[0] for p in pairs]
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            sxx = sum((x - mx) ** 2 for x in xs)
+            syy = sum((y - my) ** 2 for y in ys)
+            sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+            out["lowivol"] = -sdr if sdr > 0 else None
+            out["lowcorr"] = -(sxy / math.sqrt(sxx * syy)) if sxx > 0 and syy > 0 else None
+            dn = [(x, y) for x, y in zip(xs, ys) if x < 0]
+            if len(dn) >= 8:
+                dx, dy = [q[0] for q in dn], [q[1] for q in dn]
+                mdx, mdy = sum(dx) / len(dx), sum(dy) / len(dy)
+                vx = sum((x - mdx) ** 2 for x in dx)
+                out["lowdbeta"] = -(sum((x - mdx) * (y - mdy) for x, y in zip(dx, dy)) / vx) if vx > 0 else None
+    # short-term reversal: last month's loser first
+    r1 = s.ret.get(d)
+    out["strev"] = -r1 if r1 is not None else None
+    # same-month seasonality: the stock's average return in next month's calendar month, 1 to 10 years back (5 needed)
+    vals = [s.ret[m] for m in (shift(d, 1 - 12 * y) for y in range(1, 11)) if m in s.ret]
+    out["season"] = sum(vals) / len(vals) if len(vals) >= 5 else None
+    # earnings-month premium: reported in next month's calendar month a year ago, so likely to report next month
+    if s.ann:
+        # a fixed tie-break from the ticker's checksum (nothing to do with returns), so the top fifth among the many likely
+        # reporters is the same names on every run (Python's set order changes between runs)
+        out["annprem"] = (1.0 if shift(d, -11)[:7] in s.ann else 0.0) + (zlib.crc32(s.t.encode()) % 1000003) / 1e12
     return out
+
+
+def distance_to_default(s, d, cur, mcap):
+    """Naive Merton distance to default (Bharath and Shumway, 2008): debt = current liabilities + half of long-term debt, debt
+    swing = 5% + a quarter of the stock's swing, one-year horizon, drift = the stock's last 12 months. Higher = safer."""
+    sE = s.vol.get(d)
+    if not cur or not mcap or not sE or sE <= 0:
+        return None
+    debt = (num(cur.get("current_liab")) or 0) + 0.5 * (num(cur.get("lt_debt")) or 0)
+    if debt <= 0:
+        return None
+    sD = 0.05 + 0.25 * sE
+    v = mcap + debt
+    sV = mcap / v * sE + debt / v * sD
+    a = s.close.get(shift(d, -12))
+    mu = (s.close[d] / a - 1) if a and s.close.get(d) else 0.03
+    return (math.log(v / debt) + (mu - 0.5 * sV * sV)) / sV
 
 
 def altman_z(cur, mcap):
@@ -305,6 +351,7 @@ def fundamental_signals(s, d, known_by=None, mcap=None):
         out["accr"] = -(cur["net_income"] - cur["cfo"]) / ta
     if sec not in NO_GPA:
         out["altman"] = altman_z(cur, mcap)
+        out["dd"] = distance_to_default(s, d, cur, mcap) if cur.get("liabilities") and s.sector not in NO_DD else None
         out["beneish"] = beneish_m(cur, prev)
     if prev:
         s1, s0 = cur.get("shares"), prev.get("shares")
@@ -378,6 +425,12 @@ def cross_section(month):
             if vals:
                 parts.append(sum(vals) / len(vals))
         s["qmj"] = sum(parts) / len(parts) if len(parts) >= 3 else None
+    # gross profitability on its own (Novy-Marx), and the bottom fifth by distance to default (default-risk warning)
+    for t, s_ in sig.items():
+        s_["gpa"] = s_.get("q_gpa")
+    r_dd = pct_ranks({t: s_.get("dd") for t, s_ in sig.items()})
+    for t, s_ in sig.items():
+        s_["dd_low"] = (t in r_dd and r_dd[t] <= 0.2) or None
     # industry momentum: the average 12-1 momentum of the sector's members (5 needed)
     by = {}
     for t, row in month.items():

@@ -95,21 +95,25 @@ a{color:var(--acc)}
     <pre id="pm-chart-note" class="pm-note" style="white-space:pre-wrap;font-family:inherit"></pre></section>
   <section id="s-stocks" data-jh-sec="4"><h2>S&amp;P 500 stocks, leaders first <span class="sub">ranked 0-100 on each model against the other members; press a column to sort, a row to open its chart</span></h2>
     <div id="pm-stocks"></div><button id="pm-all" class="pm-btn" type="button">Show all members</button>
-    <p class="pm-note">V+M+Q = value + momentum + quality blend (tested edge). Defensive = value, momentum, quality and low beta (cuts risk). Traps: Altman Z below 1.81 (distress zone) and Beneish M above &minus;1.78 (earnings may be managed); banks, insurers and property trusts are not scored on either.</p></section>
-  <section id="s-etf" data-jh-sec="5"><h2>ETFs: sector rotation and dual momentum <span class="sub">S&amp;P sector funds by 12-1 momentum; Antonacci's global equities momentum</span></h2>
+    <p class="pm-note">V+M+Q = value + momentum + quality blend (tested edge). Defensive = value, momentum, quality and low beta (cuts risk). Traps: Altman Z below 1.81 (distress zone), Beneish M above &minus;1.78 (earnings may be managed); banks, insurers and property trusts are not scored on either. Default risk = the riskiest fifth by distance to default (see the warning below).</p></section>
+  <section id="s-risk" data-jh-sec="5"><h2>Default-risk warning <span class="sub">distance to default (Merton, Moody's KMV style) on every S&amp;P 500 member; the riskiest fifth, largest companies first</span></h2>
+    <div id="pm-risk"></div>
+    <p class="pm-note">Distance to default = how many swings the company's value (stock market value plus debt) sits above its debt: current liabilities plus half the long-term debt, a one-year horizon, the stock's swing over the past year and its last 12 months as the drift (Bharath and Shumway, 2008). It is a crash warning: the flagged fifth fell 15% or more in a month about twice as often as other members in both test periods, but did no worse on average.</p></section>
+  <section id="s-etf" data-jh-sec="6"><h2>ETFs: sector rotation and dual momentum <span class="sub">S&amp;P sector funds by 12-1 momentum; Antonacci's global equities momentum</span></h2>
     <div id="pm-gem"></div><div id="pm-sector"></div></section>
-  <section id="s-country" data-jh-sec="6"><h2>Countries: value + momentum <span class="sub">17 stock markets in dollars, top third shaded</span></h2><div id="pm-country"></div></section>
-  <section id="s-commodity" data-jh-sec="7"><h2>Commodities: value and momentum <span class="sub">18 commodities, furthest below their level 5 years earlier first</span></h2><div id="pm-commodity"></div></section>
-  <section id="s-bond" data-jh-sec="8"><h2>Government bonds: carry + value + momentum <span class="sub">10-year bonds of 18 countries, currency hedged</span></h2><div id="pm-bond"></div>
+  <section id="s-country" data-jh-sec="7"><h2>Countries: value + momentum <span class="sub">17 stock markets in dollars, top third shaded</span></h2><div id="pm-country"></div></section>
+  <section id="s-commodity" data-jh-sec="8"><h2>Commodities: value and momentum <span class="sub">18 commodities, furthest below their level 5 years earlier first</span></h2><div id="pm-commodity"></div></section>
+  <section id="s-bond" data-jh-sec="9"><h2>Government bonds: carry + value + momentum <span class="sub">10-year bonds of 18 countries, currency hedged</span></h2><div id="pm-bond"></div>
     <p class="pm-note">Carry = 10-year yield minus the 3-month rate. Value = the 10-year yield above its own 5-year average. Momentum = the bond's return over local cash in the last 12 months. Returns are rebuilt from month-end yields (duration 7.5), so currency moves are left out.</p></section>
-  <section id="s-method" data-jh-sec="9"><h2>How it is built and tested</h2>
+  <section id="s-method" data-jh-sec="10"><h2>How it is built and tested</h2>
     <ul id="pm-method"></ul>
     <h3 class="pm-sub">Every stock blend that was tried</h3><div id="pm-blends"></div>
     <h3 class="pm-sub">S&amp;P 500 members with prices, by year</h3><div id="pm-coverage"></div>
     <h3 class="pm-sub">Models funds use that could not be tested honestly on free data</h3><ul id="pm-notbuilt"></ul>
+    <h3 class="pm-sub">Hedge fund tools tested and left out (Dec 22)</h3><ul id="pm-leftout"></ul>
     <p class="pm-note">Sources: Financial Modeling Prep (S&amp;P 500 members and changes, dividend-adjusted closes, market values, yearly statements with filing days, world indexes, currencies, commodities) and FRED (OECD interest rates by country, the 3-month bill, the 10-year Treasury). Past results do not promise future ones.</p></section>
 </div>
-<script src="/jh-pick-models.js?v=20261219"></script>
+<script src="/jh-pick-models.js?v=20261222"></script>
 <script>
   (function () { if (window.JHPickModels) window.JHPickModels.mount(window); })();
 </script>

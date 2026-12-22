@@ -20,6 +20,12 @@ Reads only what the system already keeps, plus two FMP S&P 500 list calls and FR
   * risk-engine-bank/v1/<SYM>.json.gz (S&P 500, non-US, bond and sector funds), asset-performance-bank/v2/<SYM>.json.gz
     (world stock indexes, currencies, commodities): private banks, read only
   * FRED: OECD 10-year and 3-month rates for 20 countries, the 3-month bill and the 10-year Treasury
+  * combined-score-bank/v1/earnings.json.gz (the combined score's private bank of report dates since 1993; read only)
+
+Batch 4 (2026-12-22, Khalid: "Do deep research and add any tools taht hedge funds and institutional investors use that arent in
+my system yet"): distance to default (Merton / KMV, with a default-risk warning on the bottom fifth), low volatility, betting
+against correlation, low downside beta, low idiosyncratic volatility, same-month seasonality, earnings-month premium, gross
+profitability and short-term reversal, tested the same way; tools tested and left out are listed with their numbers.
 
 Writes data/pick-models.json (scorecard and today's rankings, S&P 500 first), data/pick-models/record.json (growth of $1 and
 year-by-year results of every model since 1996), data/pick-models/stocks.json (every current member's model ranks),
@@ -42,7 +48,7 @@ import hf_build as B
 import hf_stock as H
 
 ENGINE = "justhodl-pick-models"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/pick-models.json"
 RECORD = "data/pick-models/record.json"
@@ -54,6 +60,7 @@ AP_BANK = "asset-picker-bank/%s/%s.json.gz"
 RISK_BANK = "risk-engine-bank/v1/%s.json.gz"
 PERF_BANK = "asset-performance-bank/v2/%s.json.gz"
 SECTORS = "earnings-season-bank/sectors.json.gz"
+EARN_BANK = "combined-score-bank/v1/earnings.json.gz"   # read only: report dates, for the earnings-month model
 MARKET_MAP = "data/market-map.json"
 UA = "JustHodl-PickModels/1.0"
 FUNDS = ["SPY", "EFA", "AGG"] + ["XLK", "XLF", "XLV", "XLY", "XLI", "XLP", "XLE", "XLU", "XLB", "XLRE", "XLC"]
@@ -159,6 +166,8 @@ def read_inputs(client, fmp, fred_key, log):
     sectors = {k: v for k, v in sect.items() if isinstance(v, str)}
     sectors.update({H.norm_ticker(c.get("symbol")): c.get("sector") for c in cons if c.get("symbol") and c.get("sector")})
     names = {H.norm_ticker(c.get("symbol")): c.get("name") for c in cons if c.get("symbol")}
+    earn = (get_json(client, EARN_BANK) or {}).get("earnings") or {}
+    ann = {H.norm_ticker(t): sorted(set(r[0][:7] for r in rows if r and isinstance(r[0], str))) for t, rows in earn.items() if rows}
 
     def one(t):
         q = urllib.parse.quote(t, safe="")
@@ -170,13 +179,14 @@ def read_inputs(client, fmp, fred_key, log):
         if not mc.get("m") and not fs.get("years"):
             return t, None
         return t, {"m": pm["m"], "mc": mc.get("m") or [], "years": fs.get("years") or [], "sector": sectors.get(t),
-                   "dead_day": pm.get("last_day") if pm.get("dead") else None, "name": names.get(t), "last_day": pm.get("last_day")}
+                   "dead_day": pm.get("last_day") if pm.get("dead") else None, "name": names.get(t), "last_day": pm.get("last_day"),
+                   "ann": ann.get(t)}
     stocks = {}
     with ThreadPoolExecutor(48) as ex:
         for t, b in ex.map(one, sorted(ever)):
             if b:
                 stocks[t] = b
-    log("stocks: %d of %d members since 1996 read from the asset picker's bank" % (len(stocks), len(ever)))
+    log("stocks: %d of %d members since 1996 read from the asset picker's bank; report dates for %d" % (len(stocks), len(ever), len(ann)))
     mm = get_json(client, MARKET_MAP) or {}
     mcaps = {}
     for x in mm.get("tiles") or mm.get("stocks") or []:

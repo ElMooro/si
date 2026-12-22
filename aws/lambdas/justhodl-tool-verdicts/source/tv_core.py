@@ -123,7 +123,8 @@ def for_risk(tr, te, rule):
     return " Return for the risk %.2f against %.2f, and %.2f against %.2f before." % tuple(v)
 
 
-def pick(mid):
+def pick(mid, weak_t=None):
+    """weak_t (batch 4 models only): an edge whose 2011-on t-stat is below it is shown as a weak edge, since it helped only a little"""
     def f(d):
         for m in d.get("models") or []:
             if m.get("id") == mid:
@@ -136,10 +137,25 @@ def pick(mid):
                 er, eh = sides(e)
                 lr, lh = sides(l)
                 c = cmp_of(er, eh, lr, lh, vs="all of %s held" % (m.get("universe") or "its group"))
-                return rec(m.get("verdict"), "Picks from %s. %s" % (m.get("universe") or "its group", cmp_text(c)), c)
+                v = m.get("verdict")
+                if weak_t is not None and v == "edge" and num(l.get("t")) and l["t"] < weak_t:
+                    v = "weak"
+                return rec(v, "Picks from %s. %s" % (m.get("universe") or "its group", cmp_text(c)), c)
         return None
     return f
 
+
+def default_risk(d):
+    """The picking models' default-risk warning: crash odds of the riskiest fifth by distance to default vs all members."""
+    r = get(d, "default_risk.record")
+    if not r or not r.get("verdict"):
+        return None
+    e, l = r.get("early") or {}, r.get("late") or {}
+    if not (num(l.get("fall_share")) and num(l.get("fall_share_all")) and num(e.get("fall_share")) and num(e.get("fall_share_all"))):
+        return None
+    txt = ("The riskiest fifth fell 15%% or more the next month %.1f%% of the time vs %.1f%% for all members after 2010 (%.1f%% vs %.1f%% before); "
+           "no worse on average, so a crash warning, not a return signal.") % (l["fall_share"] * 100, l["fall_share_all"] * 100, e["fall_share"] * 100, e["fall_share_all"] * 100)
+    return rec(r["verdict"], txt, None)
 
 def path_verdict(path, text=None, cmp=None):
     def f(d):
@@ -529,6 +545,7 @@ def tools():
         T("crisis", "Crisis score", "Warnings", "/crisis-score.html", "data/crisis-score.json", crisis, does="market stress on one line"),
         T("unwind", "Carry unwind gauge", "Warnings", "/carry-trade.html", "data/carry-trade.json", carry_unwind, links=["/carry-trade.html#s-heat"], does="warns before carry trades blow up"),
         T("betalead", "High beta against leaders", "Warnings", "/chart.html", "data/beta-leaders.json", beta, "xbeta", does="risky stocks running while leaders rest"),
+        T("ddwarn", "Default-risk warning", "Warnings", "/pick-models.html#s-risk", PM, default_risk, does="flags stocks with the highest odds of a crash month"),
 
         T("industry", "Strong and weak industries", "Turns and cycles", "/industry-cycle.html", "data/industry-cycle.json", industry, does="which industries boom or bust next"),
         T("trendturns", "Trend turns breadth", "Turns and cycles", "/trend-turns.html", "data/trend-turns.json", turns_breadth, links=["/trend-turns.html#s-test"], does="who is turning up or down"),
@@ -545,10 +562,15 @@ def tools():
     seen = {t["id"] for t in out}
     for mid, name in (("bond_mom", "Government bonds: momentum"), ("high52", "Near the 52-week high"), ("lowbeta", "Low beta"), ("def", "Defensive blend"), ("com_val", "Commodity value"),
                       ("resmom", "Residual momentum"), ("indmom", "Industry momentum"), ("nsi", "Net share issuance"), ("agr", "Asset growth"), ("magic", "Magic formula"),
-                      ("qmj", "Quality minus junk"), ("sector", "Sector rotation"), ("gem", "Dual momentum"), ("country", "Country value + momentum"), ("com_mom", "Commodity momentum")):
+                      ("qmj", "Quality minus junk"), ("sector", "Sector rotation"), ("gem", "Dual momentum"), ("country", "Country value + momentum"), ("com_mom", "Commodity momentum"),
+                      # hedge fund tools batch 4 (2026-12-22)
+                      ("dd", "Distance to default"), ("lowvol", "Low volatility"), ("lowcorr", "Betting against correlation"), ("lowdbeta", "Low downside beta"),
+                      ("lowivol", "Low idiosyncratic volatility"), ("season", "Same-month seasonality"), ("annprem", "Earnings-month premium"),
+                      ("gpa", "Gross profitability"), ("strev", "Short-term reversal")):
         href = {"bond_mom": "s-bond", "com_val": "s-commodity", "com_mom": "s-commodity", "sector": "s-etf", "gem": "s-etf", "country": "s-country"}.get(mid, "s-score")
         assert mid not in seen
-        out.append(T("pm_" + mid, "Picking model: " + name, "Picks", "/pick-models.html#" + href, PM, pick(mid), does="ranks its group and holds the best"))
+        b4 = mid in ("dd", "lowvol", "lowcorr", "lowdbeta", "lowivol", "season", "annprem", "gpa", "strev")
+        out.append(T("pm_" + mid, "Picking model: " + name, "Picks", "/pick-models.html#" + href, PM, pick(mid, 1.0 if b4 else None), does="ranks its group and holds the best"))
     for tid, name in (("qqq", "Nasdaq 100"), ("efa", "Developed markets"), ("eem", "Emerging markets"), ("bonds", "Long Treasuries"), ("gold", "Gold"), ("oil", "Crude oil"),
                       ("copper", "Copper"), ("btc", "Bitcoin"), ("sectors", "US sectors")):
         out.append(T("dd_" + tid, "Final decisions: " + name, "Score and decisions", "/decisions.html#s-topics", DD, topic(tid), kind="rule"))

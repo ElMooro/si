@@ -200,3 +200,35 @@ def composite(month, names):
         if len(vals) >= need:
             out[k] = sum(vals) / len(vals)
     return out
+
+
+def tail_odds(panel, name, frac=TOP, fall=-0.15):
+    """The bottom fifth by `name` each month: how often a name fell `fall` or more the next month against all names, and its
+    average excess, for 1996-2010 and from 2011 on."""
+    out = {}
+    for per, lo, hi in (("early", "1996-01-01", "2010-12-31"), ("late", SPLIT, "2099-12-31")):
+        ex, bad, base, n_names = [], [], [], 0
+        for d in sorted(panel):
+            if not (lo <= d <= hi):
+                continue
+            rows = sorted((r["sig"].get(name), r.get("f1")) for r in panel[d].values()
+                          if r["sig"].get(name) is not None and r.get("f1") is not None)
+            if len(rows) < MIN_NAMES:
+                continue
+            k = max(1, int(len(rows) * frac))
+            low = [f for _, f in rows[:k]]
+            al = [f for _, f in rows]
+            ex.append(sum(low) / k - sum(al) / len(al))
+            bad.append(sum(1 for f in low if f <= fall) / k)
+            base.append(sum(1 for f in al if f <= fall) / len(al))
+            n_names += k
+        if not ex:
+            out[per] = None
+            continue
+        m, s_ = mean(ex), sd(ex)
+        out[per] = {"months": len(ex), "fall_share": round(mean(bad), 4), "fall_share_all": round(mean(base), 4),
+                    "excess_m": round(m, 5), "t": round(m / s_ * math.sqrt(len(ex)), 2) if s_ else None}
+    e, l = out.get("early"), out.get("late")
+    out["verdict"] = "risk" if e and l and e["fall_share"] >= 1.3 * e["fall_share_all"] and l["fall_share"] >= 1.3 * l["fall_share_all"] else "none"
+    out["fall"] = fall
+    return out
