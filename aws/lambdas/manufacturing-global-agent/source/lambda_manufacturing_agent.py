@@ -87,8 +87,9 @@ def lambda_handler(event, context):
                    'total_series':len(results),'global_pmi_status':'unavailable'},
         'metric_note':'Production indices are not PMI. Regional Fed survey balances use zero, not 50, as the reference. '
                       'Monthly changes use calendar months. No probability or investment recommendation is calibrated.'}
+    # its own file: until Dec 22 2026 this wrote over data/manufacturing.json, the manufacturing page's, every weekday at 18:30 UTC
     boto3.client('s3',region_name='us-east-1').put_object(
-        Bucket='justhodl-dashboard-live',Key='data/manufacturing.json',
+        Bucket='justhodl-dashboard-live',Key='data/manufacturing-measurements.json',
         Body=json.dumps(response_body,allow_nan=False).encode(),ContentType='application/json',CacheControl='public, max-age=3600')
 
     return {

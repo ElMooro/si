@@ -62,7 +62,8 @@ class Integrity(unittest.TestCase):
         with patch.object(e.boto3,'client',return_value=fake),patch.object(e.urllib.request,'urlopen',side_effect=lambda *a,**k:io.BytesIO(json.dumps({'observations':OBS}).encode())):
             r=e.lambda_handler({'suppress_alerts':True},None)
         doc=json.loads(r['body'])
-        self.assertEqual(doc,writes['data/manufacturing.json'])
+        self.assertEqual(doc,writes['data/manufacturing-measurements.json'])
+        self.assertNotIn('data/manufacturing.json',writes)
         self.assertIn('EMPIRE_STATE',doc['us_manufacturing'])
         self.assertNotIn('FRANCE_MANUFACTURING_PMI',doc['global_manufacturing'])
         self.assertIsNone(doc['ecb_data']['eurozone_sentiment'])
