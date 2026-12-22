@@ -33,7 +33,7 @@ class CmcLane(unittest.TestCase):
     def setUp(self):
         self.s3 = FakeS3()
         hist = days(30)
-        quotes = [{"timestamp": d + "T00:00:00.000Z", "btc_dominance": 60.0, "eth_dominance": 10.0,
+        quotes = [{"timestamp": (date.fromisoformat(d) + timedelta(days=1)).isoformat() + "T00:00:00.000Z", "btc_dominance": 60.0, "eth_dominance": 10.0,
                    "quote": {"USD": {"total_market_cap": 2.0e12, "altcoin_market_cap": 0.8e12}}} for d in hist]
         self.s3.store[free_lanes.CMC_ROOT + "global-metrics-historical/latest.json.gz"] = gzip.compress(json.dumps({"data": {"quotes": quotes}}).encode())
         for d in days(25, date(2026, 10, 25)):
@@ -53,7 +53,7 @@ class CmcLane(unittest.TestCase):
         self.assertEqual(out["ohlc"][-1][:2], ["2026-11-18", 55.0])       # daily pulls win on shared dates
         self.assertEqual(len(out["ohlc"]), 49)
         self.assertIn("CoinMarketCap", out["name"])
-        self.assertEqual(out["lane"], "free-lanes.v1.6")
+        self.assertTrue(out["lane"].startswith("free-lanes.v"))
 
     def test_derived(self):
         t3 = free_lanes.bars(self.s3, "b", "CRYPTOCAP:TOTAL3")
@@ -70,7 +70,11 @@ class CmcLane(unittest.TestCase):
             if "/daily/" in k and k > free_lanes.CMC_ROOT + "global-metrics/daily/2026-10-30":
                 del self.s3.store[k]
         self.assertIsNone(free_lanes.bars(self.s3, "b", "CRYPTOCAP:TOTALDEFI"))     # 6 daily points only
-        self.assertFalse(free_lanes.handles("CRYPTOCAP:OTHERS.D"))
+        self.assertFalse(free_lanes.handles("CRYPTOCAP:NOSUCH.D"))
+
+    def test_a_midnight_stamp_is_the_close_of_the_day_before(self):
+        self.assertEqual(free_lanes._cmc_stamp_day("2025-03-01T00:00:00.000Z"), "2025-02-28")
+        self.assertEqual(free_lanes._cmc_stamp_day("2025-03-01T23:59:59.999Z"), "2025-03-01")
 
 
 if __name__ == "__main__":

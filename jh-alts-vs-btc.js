@@ -1,4 +1,4 @@
-/* jh-alts-vs-btc.js 1.0.0 — alts-vs-btc.html. Reads data/alts-vs-btc.json, /board.json, /history.json, /ratios.json (justhodl-alts-vs-btc),
+/* jh-alts-vs-btc.js 1.1.0 — alts-vs-btc.html. Reads data/alts-vs-btc.json, /board.json, /history.json, /ratios.json (justhodl-alts-vs-btc),
    data/crypto-venues.json + /history.json (justhodl-crypto-venues) and data/dex-by-chain.json (crypto-history-bank).
    Bitcoin and ether first in every list; every history chart has a change-on-a-year view. */
 (function () {
@@ -106,7 +106,7 @@
     var m = S.doc.summary || {};
     $('av-tiles').innerHTML = TILES.filter(function (k) { return m[k]; }).map(function (k) {
       var r = m[k];
-      return '<button type="button" class="av-tile' + (k === S.series ? ' on' : '') + '" data-s="' + k + '"><h3>' + esc(r.name) + '</h3><b>' + esc(fmt(r.v, r.unit)) + '</b>' + (old(r) ? '<div>as of ' + esc(r.date) + '</div>' : '') + '<div>30 days <span class="' + cls(r.d30) + '">' + chg(r, 'd30') + '</span> · year <span class="' + cls(r.y) + '">' + chg(r, 'y') + '</span></div></button>';
+      return '<button type="button" data-jh-chrome="1" class="av-tile' + (k === S.series ? ' on' : '') + '" data-s="' + k + '"><h3>' + esc(r.name) + '</h3><b>' + esc(fmt(r.v, r.unit)) + '</b>' + (old(r) ? '<div>as of ' + esc(r.date) + '</div>' : '') + '<div>30 days <span class="' + cls(r.d30) + '">' + chg(r, 'd30') + '</span> · year <span class="' + cls(r.y) + '">' + chg(r, 'y') + '</span></div></button>';
     }).join('');
     $('av-tiles').onclick = function (e) { var t = near(e, '[data-s]'); if (t) show(t.getAttribute('data-s'), true); };
   }
@@ -183,7 +183,10 @@
     var most = Math.max.apply(null, r.map(function (x) { return x.mc || 0; }).concat([1])), n = r.length, base = Math.min(W * 0.115, 92), scale = n > 150 ? 0.72 : n > 70 ? 0.88 : 1;
     var rad = r.map(function (x) { var size = Math.pow((x.mc || 0) / most, 0.27), mv = Math.min(1, Math.abs(val(x) || 0) / cap); return Math.max(W < 600 ? 9 : 12, base * scale * (0.5 * size + 0.38 * mv * Math.pow(size, 0.35) + 0.04)); });
     var ord = r.map(function (_, i) { return i; }).sort(function (a, b) { return rad[b] - rad[a]; });
-    var P = pack(ord.map(function (i) { return rad[i]; }), W - 8, 2, W < 700 ? 1.1 : 0.55), lo = 0, hi = 0;
+    var P = pack(ord.map(function (i) { return rad[i]; }), W - 8, 2, W < 700 ? 1.3 : 0.4), lo = 0, hi = 0, most2 = 1, big1 = 1;
+    P.forEach(function (p) { most2 = Math.max(most2, Math.abs(p[0]) + p[2]); big1 = Math.max(big1, p[2]); });
+    var fit = Math.max(1, Math.min((W - 8) / 2 / most2, 130 / big1));                       // the cluster grows to the width it has
+    P = P.map(function (p) { return [p[0] * fit, p[1] * fit, p[2] * fit]; });
     P.forEach(function (p) { lo = Math.min(lo, p[1] - p[2]); hi = Math.max(hi, p[1] + p[2]); });
     var H = hi - lo + 16;
     return '<svg viewBox="0 0 ' + W + ' ' + H.toFixed(0) + '" role="img" aria-label="Coins as bubbles">' + P.map(function (p, k) {
@@ -200,10 +203,11 @@
     [[cap, '+' + cap + '%'], [cap / 2, '+' + cap / 2 + '%'], [0, 'level with ' + (S.vs === 'b' ? 'bitcoin' : 'the dollar')], [-cap / 2, '-' + cap / 2 + '%'], [-cap, '-' + cap + '%']].forEach(function (z) {
       g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rr(z[0]).toFixed(1) + '" fill="none" stroke="' + (z[0] === 0 ? '#f7931a' : '#262a34') + '" stroke-width="' + (z[0] === 0 ? 1.8 : 1) + '"/><text x="' + cx + '" y="' + (cy - rr(z[0]) - 3).toFixed(1) + '" text-anchor="middle" style="font-size:10px;fill:' + (z[0] === 0 ? '#f7931a' : '#7a8190') + '">' + z[1] + '</text>';
     });
-    var alts = r.filter(function (x) { return x.k !== 'btc' && ok(val(x)); });
+    var alts = r.filter(function (x) { return x.k !== 'btc' && ok(val(x)); }), names = [];
+    function room(x, y, w) { for (var i = 0; i < names.length; i++) { var q = names[i]; if (x < q[0] + q[2] + 3 && q[0] < x + w + 3 && Math.abs(y - q[1]) < 11) return false; } names.push([x, y, w]); return true; }
     alts.forEach(function (x, i) {
       var v = val(x), a = i * 2.399963, d = rr(v), X = cx + Math.cos(a) * d, Y = cy + Math.sin(a) * d, s = x.id === '1027' ? 7 : i < 40 ? 5 : 3.6;
-      g += '<g class="b" data-c="' + esc(x.id) + '"><title>' + esc(x.n + ' ' + pct(v)) + '</title><circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="' + s + '" fill="' + (v >= 0 ? '#39ff14' : '#ff1744') + '"' + (x.id === '1027' ? ' stroke="#f7931a" stroke-width="2"' : '') + '/>' + (i < (W < 600 ? 24 : 60) ? '<text x="' + (X + s + 2).toFixed(1) + '" y="' + (Y + 3).toFixed(1) + '" style="font-size:9.5px">' + esc(x.s) + '</text>' : '') + '</g>';
+      g += '<g class="b" data-c="' + esc(x.id) + '"><title>' + esc(x.n + ' ' + pct(v)) + '</title><circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="' + s + '" fill="' + (v >= 0 ? '#39ff14' : '#ff1744') + '"' + (x.id === '1027' ? ' stroke="#f7931a" stroke-width="2"' : '') + '/>' + (room(X + s + 2, Y, String(x.s).length * 5.8) ? '<text x="' + (X + s + 2).toFixed(1) + '" y="' + (Y + 3).toFixed(1) + '" style="font-size:9.5px">' + esc(x.s) + '</text>' : '') + '</g>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Coins by strength, the strongest in the middle">' + g + '</svg><p class="av-note">The middle is the strongest. Inside the orange ring a coin is ahead of ' + (S.vs === 'b' ? 'bitcoin' : 'where it started') + ', outside it is behind.</p>';
   }
@@ -213,7 +217,7 @@
     var r = (S.board.rows || []).filter(function (x) { return x.id === String(id); })[0]; if (!r) return Promise.resolve();
     S.coin = r.id;
     var v = S.venBy[r.id] || {}, el = $('av-coin');
-    var F = [['Price', price(r.p)], ['Market value', usd(r.mc) + ' · rank ' + (r.r || '–')], ['Volume, 24 hours', usd(r.v) + (r.v && r.mc ? ' · ' + (r.v / r.mc * 100).toFixed(1) + '% of value' : '')], ['Traded on DEXs', r.dex && r.v ? usd(r.dex) + ' · ' + (r.dex / r.v * 100).toFixed(1) + '%' : '–'],
+    var F = [['Price', price(r.p)], ['Market value', usd(r.mc) + ' · rank ' + (r.r || '–')], ['Volume, 24 hours', usd(r.v) + (r.v && r.mc ? ' · ' + (r.v / r.mc * 100).toFixed(1) + '% of value' : '')], ['On DEXs, CoinMarketCap count', r.dex && r.v ? usd(r.dex) + ' · ' + (r.dex / r.v * 100).toFixed(1) + '%' : '–'],
       ['Supply in circulation', big(r.sup) + (r.max ? ' of ' + big(r.max) : ', no cap')], ['Fully diluted value', usd(r.fdv)], ['Highest price', price(r.ath) + ' · ' + (r.athd || '')], ['From the high', r.ath ? pct((r.p / r.ath - 1) * 100) : '–'],
       ['Lowest price', price(r.atl) + ' · ' + (r.atld || '')], ['Listed since', r.add || '–']];
     if (v.m) F.push(['Spot volume, exchanges asked', usd(v.spot)], ['Futures volume', usd(v.perp) + (v.x ? ' · ' + v.x.toFixed(1) + 'x spot' : '')], ['Futures open interest', usd(v.oi) + (v.oi && r.mc ? ' · ' + (v.oi / r.mc * 100).toFixed(1) + '% of value' : '')], ['Funding, a year', pct(v.fund)]);
@@ -244,10 +248,26 @@
     S.series = id; S.group = r.g; tiles(); history();
     if (jump && $('s-hist').scrollIntoView) $('s-hist').scrollIntoView({ behavior: 'smooth' });
   }
+  function picker(m) {
+    var ids = Object.keys(m).filter(function (k) { return m[k].g === S.group; }), go = function (k) { S.series = k; tiles(); history(); }, box = $('av-series');
+    if (S.group === 'breadth') {
+      var cur = S.series.split('.'), other = ids.filter(function (k) { return !/^(breadth|median)\./.test(k); }), kind = other.indexOf(S.series) >= 0 ? S.series : cur[0], w = cur[1], z = cur[2];
+      var has = function (a, b, c) { return !!m[a + '.' + b + '.' + c]; }, k2 = kind === 'median' ? 'median' : 'breadth', grp = kind === 'breadth' || kind === 'median';
+      var btn = function (k, t, on) { return '<button type="button" class="av-chip' + (on ? ' on' : '') + '" data-k="' + esc(k) + '">' + esc(t) + '</button>'; };
+      var ww = WS.filter(function (x) { return has(k2, x, '100'); }), zz = grp ? ['20', '50', '100', '250'].filter(function (x) { return has(k2, w, x); }) : [];
+      box.innerHTML = '<div class="av-chips">' + btn('breadth.' + (grp ? w + '.' + (has('breadth', w, z) ? z : '100') : '1y.100'), 'How many beat bitcoin', kind === 'breadth') + btn('median.' + (grp ? w + '.' + (has('median', w, z) ? z : '100') : '1y.100'), 'The middle altcoin', kind === 'median') + other.map(function (k) { return btn(k, m[k].name, k === S.series); }).join('') + '</div>' +
+        (grp ? '<div class="av-chips"><label>Over</label>' + ww.map(function (x) { return btn(k2 + '.' + x + '.' + (has(k2, x, z) ? z : '100'), WN[x], x === w); }).join('') + '<label>Largest</label>' + zz.map(function (x) { return btn(k2 + '.' + w + '.' + x, x, x === z); }).join('') + '</div>' : '');
+      box.onclick = function (e) { var t = near(e, '[data-k]'); if (t) go(t.getAttribute('data-k')); };
+    } else if (ids.length > 12) {
+      box.innerHTML = '<select class="av-pick" id="av-pick" aria-label="Series">' + ids.map(function (k) { return '<option value="' + esc(k) + '"' + (k === S.series ? ' selected' : '') + '>' + esc(m[k].name) + ' · ' + esc(fmt(m[k].v, m[k].unit)) + '</option>'; }).join('') + '</select>';
+      box.onclick = null;
+      box.onchange = function (e) { if (e && e.target && e.target.value && m[e.target.value]) go(e.target.value); };
+    } else chips('av-series', ids.map(function (k) { return [k, m[k].name]; }), S.series, go);
+  }
   function history() {
     var m = S.doc.summary || {};
     chips('av-group', GROUPS, S.group, function (k) { S.group = k; var f = Object.keys(m).filter(function (x) { return m[x].g === k; }); S.series = f[0]; tiles(); history(); });
-    chips('av-series', Object.keys(m).filter(function (k) { return m[k].g === S.group; }).map(function (k) { return [k, m[k].name]; }), S.series, function (k) { S.series = k; tiles(); history(); });
+    picker(m);
     chips('av-range', [['1y', '1Y'], ['3y', '3Y'], ['5y', '5Y'], ['all', 'All']], S.range, function (k) { S.range = k; history(); });
     chips('av-mode', [['level', 'Level'], ['yoy', 'Change on a year']], S.mode, function (k) { S.mode = k; history(); });
     if (!S.hist) { $('av-chart-note').textContent = 'Loading the history…'; return; }
@@ -262,10 +282,10 @@
   }
   function markets() {
     var m = S.doc.summary || {}, h = '<table class="av-t"><thead><tr><th class="av-n">Reading</th><th>Now</th><th>30 days</th><th>90 days</th><th>1 year</th><th>Place in its past</th><th>Since</th></tr></thead><tbody>';
-    GROUPS.forEach(function (g) {
+    GROUPS.slice(1).concat([GROUPS[0]]).forEach(function (g) {
       h += '<tr><th class="av-n mut">' + g[1] + '</th><td colspan="6"></td></tr>' + Object.keys(m).filter(function (k) { return m[k].g === g[0]; }).map(function (k) {
         var r = m[k];
-        return '<tr data-s="' + k + '"><th class="av-n" style="max-width:none">' + esc(r.name) + '</th><td><b>' + esc(fmt(r.v, r.unit)) + '</b>' + old(r) + '</td><td class="' + cls(r.d30) + '">' + chg(r, 'd30') + '</td><td class="' + cls(r.d90) + '">' + chg(r, 'd90') + '</td><td class="' + cls(r.y) + '">' + chg(r, 'y') + '</td><td class="c" style="background:' + heat(ok(r.rank) ? r.rank - 50 : null, 50) + '">' + (ok(r.rank) ? r.rank.toFixed(0) : '–') + '</td><td class="mut">' + String(r.from).slice(0, 7) + '</td></tr>';
+        return '<tr data-s="' + k + '"><th class="av-n av-long">' + esc(r.name) + '</th><td><b>' + esc(fmt(r.v, r.unit)) + '</b>' + old(r) + '</td><td class="' + cls(r.d30) + '">' + chg(r, 'd30') + '</td><td class="' + cls(r.d90) + '">' + chg(r, 'd90') + '</td><td class="' + cls(r.y) + '">' + chg(r, 'y') + '</td><td class="c" style="background:' + heat(ok(r.rank) ? r.rank - 50 : null, 50) + '">' + (ok(r.rank) ? r.rank.toFixed(0) : '–') + '</td><td class="mut">' + String(r.from).slice(0, 7) + '</td></tr>';
       }).join('');
     });
     $('av-markets').innerHTML = h + '</tbody></table>';
@@ -288,7 +308,7 @@
     var W = wide(svg), H = 230, m = Math.max.apply(null, r.map(function (x) { return Math.max(x[1], x[2]); })), w = (W - 70) / r.length, mid = H / 2, g = '';
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     r.forEach(function (x, i) { var a = x[1] / m * (mid - 16), b = x[2] / m * (mid - 16), X = (4 + i * w).toFixed(1), ww = Math.max(1, w - 1).toFixed(1); g += '<g><title>' + x[0] + ': longs ' + usd(x[1]) + ', shorts ' + usd(x[2]) + '</title><rect x="' + X + '" y="' + mid + '" width="' + ww + '" height="' + a.toFixed(1) + '" fill="#ff1744"/><rect x="' + X + '" y="' + (mid - b).toFixed(1) + '" width="' + ww + '" height="' + b.toFixed(1) + '" fill="#39ff14"/></g>'; if (x[0].slice(8) === '01') g += '<text x="' + X + '" y="' + (H - 4) + '">' + x[0].slice(0, 7) + '</text>'; });
-    svg.innerHTML = g + '<line class="z" x1="0" x2="' + (W - 60) + '" y1="' + mid + '" y2="' + mid + '"/><text x="' + (W - 60) + '" y="24">shorts ' + usd(m) + '</text><text x="' + (W - 60) + '" y="' + (H - 18) + '">longs ' + usd(m) + '</text>';
+    svg.innerHTML = g + '<line class="z" x1="0" x2="' + (W - 60) + '" y1="' + mid + '" y2="' + mid + '"/><text x="' + (W - 6) + '" y="20" text-anchor="end">shorts ' + usd(m) + '</text><text x="' + (W - 6) + '" y="' + (H - 18) + '" text-anchor="end">longs ' + usd(m) + '</text>';
   }
   function dex() {
     var d = S.dex; if (!d) return;
@@ -305,13 +325,13 @@
   }
   function method() {
     var d = S.doc, a = d.asm_parts || {};
-    $('av-method').innerHTML = '<ul><li>' + esc(String(d.method || '').replace(/\s+/g, ' ')) + '</li>' +
+    $('av-method').innerHTML = '<ul><li>Return against bitcoin = (1 + the coin\'s return) / (1 + bitcoin\'s return) - 1. Breadth is the percent of the largest altcoins, ranked by market value on that same day, that beat bitcoin over the window. The middle coin is the median of those returns.</li>' +
       '<li>Ranks and prices since ' + esc(d.listed_from) + ' come from CoinMarketCap\'s daily listings, the source altvsbtc.com names for its own breadth. Before that they come from Coin Metrics, which covers fewer coins the further back it goes; the count is shown under the chart.</li>' +
       '<li>Stablecoins and wrapped, staked or tokenized copies never count as altcoins.</li>' +
       '<li>Altcoin risk gauge = (others share / bitcoin share x 100 + ISM manufacturing + Brent / gold x 1,000 + ether in bitcoin x 1,000 + copper / gold x 10,000 + Brent / silver x 10) / 6.</li>' +
       '<li>Altcoin super metric: each part is ranked against its own past only, 75% on its level and 25% on its three-month change, then averaged. Parts now: ' + Object.keys(a).map(function (k) { return esc(k) + ' ' + (ok(a[k][3]) ? a[k][3].toFixed(0) : '–'); }).join(', ') + '.</li>' +
       '<li>Sources: ' + (d.credits || []).map(esc).join('; ') + '; exchanges\' own public market data; <a href="https://defillama.com/dexs/chains" target="_blank" rel="noopener">DefiLlama</a>.</li>' +
-      '<li>Updated ' + esc(d.generated_at) + ', once a day. Engines justhodl-alts-vs-btc ' + esc(d.version) + ' and justhodl-crypto-venues' + (S.ven ? ' ' + esc(S.ven.version) : '') + '.</li></ul>';
+      '<li>Updated ' + esc(d.generated_at) + ', once a day.</li></ul>';
   }
 
   /* ---------- load ---------- */

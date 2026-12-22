@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ops 15605 - first live runs behind Altcoins against Bitcoin (Khalid, 2026-12-22, altvsbtc.com parity).
 
-  1. waits until justhodl-alts-vs-btc 1.0.0, justhodl-crypto-venues 1.0.0 and crypto-history-bank 1.1.0 are deployed
+  1. waits until justhodl-alts-vs-btc 1.0.1, justhodl-crypto-venues 1.0.0 and crypto-history-bank 1.1.0 are deployed
   2. sets retries to 0, puts the two daily schedules into the bucket's schedule manifest (backup in the private bucket) and checks they are on
   3. runs each once (one-off: three runs, a minute or so each) and checks what they wrote
 Prints no keys."""
@@ -18,7 +18,7 @@ NAME = "ops_15605_alts_vs_btc_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 T0 = time.time()
 FNS = {"justhodl-crypto-venues": ("data/crypto-venues.json", '"1.0.0"'), "justhodl-crypto-history-bank": ("data/dex-by-chain.json", '"1.1.0"'),
-       "justhodl-alts-vs-btc": ("data/alts-vs-btc.json", '"1.0.0"')}
+       "justhodl-alts-vs-btc": ("data/alts-vs-btc.json", '"1.0.1"')}
 
 
 def main():

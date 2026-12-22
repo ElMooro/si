@@ -12,6 +12,8 @@ from array import array
 from datetime import date, timedelta
 
 NAN = float("nan")
+METHOD = ("Return against bitcoin = (1 + the coin's return) / (1 + bitcoin's return) - 1. Breadth is the percent of the largest altcoins, "
+          "ranked by market value on that same day, that beat bitcoin over the window. The middle coin is the median of those returns.")
 WINDOWS = (("1d", 1), ("7d", 7), ("30d", 30), ("90d", 90), ("180d", 180), ("ytd", 0), ("1y", 365))
 SIZES = (20, 50, 100, 250)
 DOM_N = (10, 25, 50, 100, 125, 150, 175, 200, 225, 250)
@@ -280,6 +282,12 @@ def sma(v, n, need=None):
         w = [x for x in v[max(0, i - n + 1):i + 1] if fin(x)]
         out.append(sum(w) / len(w) if len(w) >= need else NAN)
     return out
+
+
+def stamp_day(ts):
+    """The day a CoinMarketCap totals row closes: rows stamped 00:00 UTC hold the end of the day before."""
+    ts = str(ts)
+    return (date.fromisoformat(ts[:10]) - timedelta(days=1)).isoformat() if ts[11:16] == "00:00" else ts[:10]
 
 
 def div(a, b, k=1.0):

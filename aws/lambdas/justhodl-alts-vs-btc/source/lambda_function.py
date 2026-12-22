@@ -1,4 +1,4 @@
-"""justhodl-alts-vs-btc 1.0.0 - which altcoins beat bitcoin, how many, and every ratio around it.
+"""justhodl-alts-vs-btc 1.0.1 - which altcoins beat bitcoin, how many, and every ratio around it.
 
 Khalid, 2026-12-22: "Look at where altvsbtc.com gets their crypto data from and lets get our crypto data from the same source and i
 should have all the crypto data in my system that altvsbtc.com have."  That site ranks coins from CoinMarketCap's daily snapshots;
@@ -32,7 +32,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import avb_build as B
 
-ENGINE, VERSION = "justhodl-alts-vs-btc", "1.0.0"
+ENGINE, VERSION = "justhodl-alts-vs-btc", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CM, CMC = "data/warm/coinmetrics/a/", "data/warm/provider-bank/cmc/"
 CLOSES = ("asset-performance-bank/v2/", "asset-performance-bank/")
@@ -332,7 +332,7 @@ def totals():
     doc = jget(CMC + "global-metrics-historical/latest.json.gz") or {}
     for q in (doc.get("data") or {}).get("quotes") or []:
         if len(str(q.get("timestamp") or "")) >= 10:
-            take(str(q["timestamp"])[:10], q)
+            take(B.stamp_day(q["timestamp"]), q)
     ks = [k for k in keys_under(CMC + "global-metrics/daily/") if k.endswith(".json.gz")]
     with ThreadPoolExecutor(16) as ex:
         for k, d in zip(ks, ex.map(jget, ks)):
@@ -579,7 +579,7 @@ def run(event=None):
            "coverage": {"coins": len(rows), "coins_in_history": len(coins), "listing_days": len(snaps), "basket_by_year": coverage(cal, br, i0), "notes": notes, "seconds": tm},
            "credits": ["CoinMarketCap daily listings and market totals", "Coin Metrics community data (CC BY-NC 4.0)", "DefiLlama stablecoins",
                        "blockchain.com hash rate", "FRED, Federal Reserve Bank of St. Louis", "ISM manufacturing index via FMP economic calendar"],
-           "method": B.__doc__.strip()}
+           "method": B.METHOD}
     hist = {"as_of": as_of, "generated_at": generated, "s": {}}
     for sid, s in S.items():
         keep = thin(s["_d"], s["v"])

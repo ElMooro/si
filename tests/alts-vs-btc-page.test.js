@@ -112,3 +112,14 @@ test('history: weekly then daily points, and the change on a year', async () => 
 test('plain words: no dashes stand in for sentences in the notes', () => {
   assert.doesNotMatch(PAGE.replace(/<title>[^<]*<\/title>/, '').replace(/<style>[\s\S]*?<\/style>/, ''), /—/);
 });
+
+test('history picker: breadth is three short choices, a long group is one menu', async () => {
+  const { els, api } = await render('');
+  const h = els['av-series'].innerHTML;
+  assert.match(h, /How many beat bitcoin/);
+  assert.match(h, /data-k="breadth\.30d\.100"/);
+  assert.ok((h.match(/data-k=/g) || []).length <= 12, 'no wall of buttons');
+  els['av-series'].onclick({ target: { closest: () => ({ getAttribute: () => 'breadth.30d.100' }) } });
+  assert.equal(api.state().series, 'breadth.30d.100');
+  assert.doesNotMatch(els['av-method'].innerHTML, /justhodl-|No network/);
+});

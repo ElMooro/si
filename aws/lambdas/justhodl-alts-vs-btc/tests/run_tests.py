@@ -135,6 +135,11 @@ class T(unittest.TestCase):
         self.assertEqual((d0, len(d)), ("2023-01-01", 10))
         self.assertEqual(w[0][0], "2022-12-01")
 
+    def test_totals_stamped_at_midnight_belong_to_the_day_before(self):
+        self.assertEqual(B.stamp_day("2025-03-01T00:00:00.000Z"), "2025-02-28")
+        self.assertEqual(B.stamp_day("2025-03-01T21:52:59.999Z"), "2025-03-01")
+        self.assertNotIn("justhodl", B.METHOD)
+
 
 if __name__ == "__main__":
     unittest.main()

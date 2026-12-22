@@ -30,6 +30,7 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
             v2.13 (2026-12-22): OTHERS, OTHERS.D, TOTALES and its share, and TOTAL3 reach back to 2017 from justhodl-alts-vs-btc's file.
+            v2.13.1: CoinMarketCap's history rows are stamped 00:00 UTC, so each one is the close of the day before.
             v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
             econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
             economic calendar, banked by JustHodl since 2014, for rows whose figures equal TradingView's.
@@ -103,7 +104,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13"
+VERSION = "free-lanes.v2.13.1"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -270,6 +271,14 @@ COIN_SHARE = {"CRYPTOCAP:USDC.D": ("usdc", "USD Coin"), "CRYPTOCAP:DOGE.D": ("do
 _CMCG = {"t": 0.0, "days": None}
 
 
+def _cmc_stamp_day(ts):
+    """The day a CoinMarketCap history row closes.  The rows are stamped 00:00 UTC, the end of the day before: bitcoin's share
+    times the total equals bitcoin's market value at the previous day's close within 0.05%, and is 1% off on the stamped day."""
+    ts = str(ts)
+    day = ts[:10]
+    return (date.fromisoformat(day) - timedelta(days=1)).isoformat() if ts[11:16] == "00:00" else day
+
+
 def _cmc_days(s3, bucket):
     """{date: {total, alt, btc_d, eth_d, stable, defi}} from the provider bank's CoinMarketCap files, cached 6 hours."""
     if _CMCG["days"] is not None and time.time() - _CMCG["t"] < FRESH_S:
@@ -288,7 +297,7 @@ def _cmc_days(s3, bucket):
     doc, _ = _get(s3, bucket, CMC_ROOT + "global-metrics-historical/latest.json.gz")
     for q in (((doc or {}).get("data") or {}).get("quotes") or []) if isinstance((doc or {}).get("data"), dict) else []:
         if isinstance(q, dict) and len(str(q.get("timestamp") or "")) >= 10:
-            take(str(q["timestamp"])[:10], q)
+            take(_cmc_stamp_day(q["timestamp"]), q)
     keys = []
     try:
         tok = None

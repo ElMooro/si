@@ -21,12 +21,14 @@ a{color:var(--acc)}.mut{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)
 .av-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.av-bar label{font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:var(--tx3);margin:0 4px 0 6px}
 .av-chips{display:flex;flex-wrap:wrap;gap:4px}.av-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
 .av-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.av-series{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.av-series .av-chips{width:100%}.av-series label{font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:var(--tx3);margin:0 4px 0 6px;align-self:center}
+.av-pick{font-family:var(--mono);font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg1);color:var(--tx);max-width:100%;width:460px}
 .av-find{font-family:var(--mono);font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg1);color:var(--tx);width:190px}
 .av-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:760px}
 table.av-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
 .av-t th,.av-t td{padding:5px 8px;text-align:right;white-space:nowrap}.av-t thead th{font-size:10.5px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3;cursor:pointer}
 .av-t thead th.on{color:var(--acc)}.av-t th.av-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;max-width:210px;overflow:hidden;text-overflow:ellipsis}
-.av-t thead th.av-n{z-index:4}.av-t tr.bench th.av-n{color:var(--acc)}.av-t td.c{border-radius:4px;font-weight:700}.av-t tbody tr{cursor:pointer}.av-t tbody tr:hover td{background-color:#14161c}
+.av-t th.av-long{max-width:none}.av-t thead th.av-n{z-index:4}.av-t tr.bench th.av-n{color:var(--acc)}.av-t td.c{border-radius:4px;font-weight:700}.av-t tbody tr{cursor:pointer}.av-t tbody tr:hover td{background-color:#14161c}
 .av-svg{width:100%;height:340px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
 .av-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.av-svg .g{stroke:#1a1d24;stroke-width:1}.av-svg .z{stroke:#5d6472;stroke-width:1.2}
 #av-board svg{width:100%;display:block;background:#000;border:1px solid var(--line);border-radius:10px}
@@ -34,12 +36,12 @@ table.av-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);f
 .av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.av-cell{border-radius:6px;padding:8px 6px;text-align:center;font-family:var(--mono);cursor:pointer;min-height:54px}
 .av-cell b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.av-cell i{font-style:normal;font-size:12px}
 #av-coin{background:var(--bg1);border:1px solid rgba(247,147,26,.5);border-radius:12px;padding:12px 14px;margin:10px 0;display:none}#av-coin.open{display:block}
-#av-coin h3{margin:0 0 6px;font-size:16px}#av-coin .x{float:right;background:none;border:1px solid var(--line);color:var(--tx2);border-radius:8px;padding:5px 11px;cursor:pointer}
+#av-coin h3{margin:0 0 6px;font-size:16px}#av-coin .av-scroll{clear:both}#av-coin .x{float:right;background:none;border:1px solid var(--line);color:var(--tx2);border-radius:8px;padding:5px 11px;cursor:pointer}
 .av-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;font-family:var(--mono);font-size:12px;margin:6px 0}.av-facts div{border:1px solid var(--line);border-radius:8px;padding:7px 9px}.av-facts span{display:block;color:var(--tx3);font-size:10.5px;margin-bottom:2px}
 .av-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.av-two>*{min-width:0}
 .av-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}#av-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
 @media (max-width:760px){.wrap{padding:10px 10px 30px}header.av-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
-  h1{font-size:19px}#av-tiles{grid-template-columns:1fr 1fr}.av-tile b{font-size:17px}.av-svg{height:250px}.av-two{grid-template-columns:1fr}.av-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.av-t th.av-n{max-width:120px}.av-find{width:100%}.av-scroll{max-height:560px}}
+  h1{font-size:19px}#av-tiles{grid-template-columns:1fr 1fr}.av-tile b{font-size:17px}.av-svg{height:250px}.av-two{grid-template-columns:1fr}.av-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.av-t th.av-n{max-width:120px}.av-t th.av-long{max-width:150px;white-space:normal;font-size:11px;line-height:1.3}.av-find{width:100%}.av-scroll{max-height:560px}}
 </style></head><body>
 <header class="av-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
 <nav><a href="/">Desk</a><a href="/alts-vs-btc.html" class="on">Altcoins against Bitcoin</a><a href="/crypto-positioning.html">Crypto leverage</a><a href="/crypto-pressure.html">Crypto buy/sell pressure</a><a href="/dex.html">DEX tokens</a><a href="/crypto/">Crypto intelligence</a></nav></header>
@@ -66,7 +68,7 @@ table.av-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);f
 <section id="s-hist" data-jh-sec="3">
   <h2>History <span id="av-hist-sub">daily, with the change on a year to spot turns</span></h2>
   <div class="av-bar"><div class="av-chips" id="av-group"></div></div>
-  <div class="av-bar"><div class="av-chips" id="av-series"></div></div>
+  <div id="av-series" class="av-series"></div>
   <div class="av-bar"><label>Range</label><div class="av-chips" id="av-range"></div><label>View</label><div class="av-chips" id="av-mode"></div></div>
   <svg class="av-svg" id="av-chart" viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="History"></svg>
   <p class="av-note" id="av-chart-note"></p>
@@ -79,9 +81,10 @@ table.av-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);f
 
 <section id="s-venues" data-jh-sec="5">
   <h2>Exchanges <span id="av-ven-sub"></span></h2>
-  <div class="av-two"><div><div class="av-scroll" id="av-venues"></div></div><div><div class="av-scroll" id="av-liq"></div></div></div>
-  <div class="av-bar"><label>Liquidations by day on Gate</label></div>
-  <svg class="av-svg" id="av-liqchart" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Liquidations by day" style="height:230px"></svg>
+  <div class="av-two"><div><div class="av-scroll" id="av-venues"></div>
+    <p class="av-note" style="margin:14px 0 6px">Positions wiped out by day on Gate</p>
+    <svg class="av-svg" id="av-liqchart" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Liquidations by day" style="height:230px"></svg></div>
+    <div><div class="av-scroll" id="av-liq"></div></div></div>
   <p class="av-note" id="av-ven-note"></p>
 </section>
 
@@ -92,7 +95,7 @@ table.av-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);f
 
 <section id="s-method" data-jh-sec="9"><h2>Method and sources</h2><div id="av-method"></div></section>
 </div>
-<script src="/jh-alts-vs-btc.js?v=20261222a"></script>
+<script src="/jh-alts-vs-btc.js?v=20261222b"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>
