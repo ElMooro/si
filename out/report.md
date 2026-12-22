@@ -1,0 +1,174 @@
+## 1. the site serves the page and a document it can run
+
+**Status:** success  
+**Duration:** 47.1s  
+**Finished:** 2026-12-22T07:02:01+00:00  
+
+## Log
+- `07:01:15` ✅ the site serves portfolio-engine.html, its script and data/portfolio-engine.json
+- `07:01:15` document 2026-12-22T06:52:28.201Z, paths 5000000, test {'months': 347, 'of': 347, 'made': 0, 'filled': 0}, notes []
+## 2. desktop
+
+- `07:01:35` drawn in 3.6 s: Prices to Dec 21, 2026 · 5 million market paths run today, 10,000 more in your browser
+- `07:01:35` market: Market state Normal 10% calm, 87% normal, 3% crisis S&P 500 swings 24% a year larger than the usual 17% T-bills pay 4.30% the bar every risky holding has to beat System reads Risk off Disinflation with growth steady
+- `07:01:35` say: This can lose more than half in a bad year. In 1 year out of 10 it ends at −46% or worse, in 1 out of 10 at +101% or better. Coins and coin companies are 72% of it, and they rise and fall together: treat them as one bet.
+- `07:01:35` tiles: Middle year −2% S&P 500 +9% Average year +19% S&P 500 +10% Chance of losing money 52% S&P 500 32% Average bad year −59% S&P 500 −32% Deepest fall along the way −56% 1 year in 10 is worse. S&P 500 −25% Reward for risk 0.25 S&P 500 0.17 Gain per $1 of loss $2.25 S&P 500 $3.36 Separate bets 1.9 of 7 holdings
+- `07:01:35` sugsay: Middle year +5%, average +9%, average bad year −20%. All five coin holdings together get 16%: they are one bet, not five.
+- `07:01:35` widesay: Middle year +7%, average +11%, average bad year −20%. The additions raise the reward for risk from 0.25 to 0.33.
+- `07:01:35` verdict: The mix passed its test. The forecasts passed on their ranges, not on their direction. Weighted this way, stocks, Treasuries, gold and coins earned more for each unit of risk than the S&P 500 in 1998 to 2010 (0.49 against 0.14) and since 2011 (1.13 against 0.77), with a deepest fall of −24% against −55%. It grew slower than the S&P 500 since 2011, 11.8% a year against 13.5%. With your seven only, since September 2020: return for risk 0.74 against 0.71 for the S&P 500, so no edge there, just a similar ride. The 80% ranges for the S&P 500 held 81%, 84%, 90% of the time at 1, 3 and 12 months. The middle forecast did not beat simply using past averages, so read the ranges, not the middle.
+- `07:01:35` src: Sources: Financial Modeling Prep (dividend-adjusted closes), FRED (Treasury bills and yields, dollar, oil), SEC EDGAR (MSTR, BMNR and BTBT filings), Aswath Damodaran, NYU Stern (implied stock premium). Engine run Dec 22, 2026, 06:52 UTC.
+- `07:01:35` hold: S&P 500 Stocks · $731 % −7% +1% +8% −11% +2% +15% −16% +9% +36% 46% · 42% · 32% $3.27 4% ×
+- `07:01:35` hold: T-bills T-bills through a fund such as SGOV or BIL % 0% 0% 0% +1% +1% +1% +4% +4% +4% 0% · 0% · 0% no losses −1% ×
+- `07:01:35` hold: Bitcoin Coins · $45,008 % −21% −1% +24% −34% −2% +45% −57% −6% +106% 52% · 53% · 54% $1.78 16% ×
+- `07:01:35` hold: Ether Coins · $1,486 % −24% −1% +28% −40% −3% +54% −67% −11% +138% 53% · 54% · 56% $1.91 19% ×
+- `07:01:35` hold: MSTR Strategy (MicroStrategy) · $57.98 History since 2020 only % −36% −3% +41% −57% −7% +75% −88% −19% +168% 54% · 56% · 58% $1.68 22% ×
+- `07:01:35` hold: BMNR Bitmine Immersion · $12.73 History since 2025 only % −29% −2% +33% −46% −6% +62% −73% −19% +140% 54% · 56% · 60% $1.66 19% ×
+- `07:01:35` hold: BTBT Bit Digital · $0.538 Under Nasdaq’s $1 minimum % −40% −5% +54% −61% −12% +98% −90% −35% +191% 55% · 58% · 64% $2.02 21% ×
+- `07:01:35` compare: S&P 500 −7% · +1% · +8% −11% · +2% · +15% −16% · +9% · +36% +9.7% 32% −33% 0.16
+- `07:01:35` compare: My mix −17% · −1% · +21% −28% · −1% · +41% −46% · −2% · +101% +18.9% 52% −59% 0.25
+- `07:01:35` compare: Suggested, same seven −5% · 0% · +7% −8% · +1% · +13% −11% · +5% · +33% +9.3% 37% −20% 0.25
+- `07:01:35` compare: Suggested with hedges −5% · 0% · +7% −8% · +1% · +14% −11% · +7% · +36% +10.9% 33% −20% 0.33
+- `07:01:35` sug: S&P 500 36% 53%
+- `07:01:35` sug: T-bills 48% −10%
+- `07:01:35` sug: Ether 5% 15%
+- `07:01:35` sug: BTBT 3% 14%
+- `07:01:35` sug: MSTR 3% 12%
+- `07:01:35` sug: Bitcoin 3% 8%
+- `07:01:35` sug: BMNR 2% 8%
+- `07:01:35` wide: S&P 500 24% 27%
+- `07:01:35` wide: 20+ year Treasuries TLT 18% −2%
+- `07:01:35` wide: Nasdaq 100 QQQ 14% 23%
+- `07:01:35` wide: Gold GLD 13% 4%
+- `07:01:35` wide: Crash insurance TAIL 7% −9%
+- `07:01:35` wide: T-bills 7% −1%
+- `07:01:35` wide: Bitcoin 6% 17%
+- `07:01:35` wide: Ether 4% 13%
+- `07:01:35` wide: MSTR 3% 12%
+- `07:01:35` wide: BTBT 3% 11%
+- `07:01:35` wide: BMNR 2% 6%
+- `07:01:35` ways: Suggested mix ? 36% 48% 3% 5% 3% 2% 3% +9.3% −20% 0.25 0.49 1.13
+- `07:01:35` ways: Resampled ? 29% 52% 3% 7% 4% 2% 3% +9.4% −20% 0.26 0.32 1.08
+- `07:01:35` ways: Equal risk by family ? 43% 44% 3% 2% 2% 2% 3% +9.1% −20% 0.24 0.68 1.02
+- `07:01:35` ways: Risk by family ? 58% 37% 3% 1% 1% 1% 0% +8.2% −20% 0.20 0.67 0.51
+- `07:01:35` ways: Black-Litterman ? 59% 37% 0% 2% 2% 0% 0% +8.1% −20% 0.20 0.22 0.80
+- `07:01:35` ways: Loss-limited best case ? 41% 47% 1% 4% 3% 1% 3% +9.0% −19% 0.25 0.27 0.45
+- `07:01:35` ways: Fall-limited ? 31% 60% 1% 3% 2% 1% 2% +7.8% −13% 0.27 0.28 0.45
+- `07:01:35` ways: Equal weights ? 18% 18% 18% 18% 10% 10% 10% +16.9% −54% 0.23 0.36 1.21
+- `07:01:35` ways: S&P 500, for comparison 100% 0% 0% 0% 0% 0% 0% +9.7% −33% 0.16 0.14 0.77
+- `07:01:35` scen: S&P 500 −25% −29% −52% +59% +23% −11% −4%
+- `07:01:35` scen: My mix −45% −62% to +10% −52% −59% to −40% −69% −74% to −34% +215% +152% to +346% +86% +54% to +141% −41% −48% to −15% −42% −52% to +8%
+- `07:01:35` scen: Suggested −17% −21% to −4% −21% −23% to −18% −30% −31% to −22% +69% +56% to +98% +28% +20% to +40% −11% −13% to −6% −9% −11% to +2%
+- `07:01:35` scen: With hedges −15% −19% to −3% −21% −23% to −18% −15% −18% to −7% +73% +62% to +96% +30% +23% to +40% −16% −18% to −12% −14% −16% to −5%
+- `07:01:35` scen: Each holding
+- `07:01:35` scen: T-bills +3% +1% +6% +4% +2% +4% +4%
+- `07:01:35` scen: Bitcoin −54%* −78% to −2% −58%* −70% to −44% −85%* −95% to −59% +194% +101% −39% −56%
+- `07:01:35` scen: Ether −61%* −86% to +7% −66%* −77% to −48% −90%* −95% to −61% +234% +101%* +43% to +185% −62% −64%
+- `07:01:35` scen: MSTR −83%* −97% to +7% −86%* −94% to −64% −98%* −99% to −87% +285% +141% to +522% +148% +78% to +249% −64% −81% to −30% −86% −93% to −71%
+- `07:01:35` scen: BMNR −60%* −88% to +39% −65%* −79% to −42% −88%* −96% to −45% +237% +113% to +450% +104%* +21% to +234% −61% −79% to −23% −64% −82% to −22%
+- `07:01:35` scen: BTBT −68%* −94% to +81% −64%* −81% to −28% −94%* −99% to +40% +406% +104% to +1249% +96%* +3% to +308% −68% −94% to +98% −45% −93% to +308%
+- `07:01:35` replay: Dot-com bust Mar 24, 2000 to Oct 4, 2002 −46% −59% −24% −12% 29%
+- `07:01:35` replay: Financial crisis Oct 12, 2007 to Mar 6, 2009 −55% −66% −32% −21% 29%
+- `07:01:35` replay: Euro debt scare Apr 29, 2011 to Sep 30, 2011 −16% +11% −3% +8% 43%
+- `07:01:35` replay: 2018 coin winter Dec 15, 2017 to Dec 21, 2018 −8% −51% −13% −15% 57%
+- `07:01:35` replay: Covid shutdown Feb 14, 2020 to Mar 20, 2020 −32% −43% −20% −17% 57%
+- `07:01:35` replay: Fed cash flood Mar 20, 2020 to Mar 19, 2021 +73% +804% +205% +207% 57%
+- `07:01:35` replay: 2022 rate rises Jan 7, 2022 to Oct 14, 2022 −22% −46% −17% −26% 71%
+- `07:01:35` replay: AI rally Jan 6, 2023 to Jan 5, 2024 +22% +113% +35% +38% 71%
+- `07:01:35` replay: This fall in coins Oct 3, 2025 to Dec 21, 2026 +11% −52% −6% −10% 100%
+- `07:01:35` ideas: Move 10% from MSTR to 20+ year Treasuries TLT NOW AFTER Average year +18.9% +17.4% Average bad year −59.5% −49.4% Reward for risk 0.246 0.266 Try it in my mix
+- `07:01:35` ideas: Move 10% from MSTR to Gold GLD NOW AFTER Average year +18.9% +17.4% Average bad year −59.5% −50.2% Reward for risk 0.246 0.262 Try it in my mix
+- `07:01:35` ideas: Move 10% from MSTR to Crash insurance TAIL NOW AFTER Average year +18.9% +16.9% Average bad year −59.5% −48.3% Reward for risk 0.246 0.261 Try it in my mix
+- `07:01:35` ideas: Move 7.2% from BMNR to T-bills NOW AFTER Average year +18.9% +17.9% Average bad year −59.5% −53.5% Reward for risk 0.246 0.253 Try it in my mix
+- `07:01:35` ideas: Move 7.2% from Bitcoin to T-bills NOW AFTER Average year +18.9% +18.1% Average bad year −59.5% −54.4% Reward for risk 0.246 0.253 Try it in my mix
+- `07:01:35` ideas: Move 7.2% from MSTR to T-bills NOW AFTER Average year +18.9% +17.6% Average bad year −59.5% −52.6% Reward for risk 0.246 0.252 Try it in my mix
+- `07:01:35` eras: S&P 500 +3.6% 19.6% 0.14 −55% −46%
+- `07:01:35` eras: Suggested mix +6.6% 8.3% 0.49 −14% −11%
+- `07:01:35` eras: Equal risk by family +7.1% 6.4% 0.68 −12% −5%
+- `07:01:35` eras: Resampled +5.9% 11.2% 0.32 −26% −19%
+- `07:01:35` eras: Black-Litterman +5.0% 14.9% 0.22 −35% −33%
+- `07:01:35` eras: Risk by family +6.8% 6.0% 0.67 −7% −6%
+- `07:01:35` eras: Loss-limited best case +5.5% 12.6% 0.27 −31% −24%
+- `07:01:35` eras: Fall-limited +5.4% 11.3% 0.28 −27% −21%
+- `07:01:35` eras: Equal weights +5.5% 8.3% 0.36 −21% −18%
+- `07:01:35` eras: 60% stocks, 40% Treasuries +5.2% 11.3% 0.26 −32% −27%
+- `07:01:35` eras: S&P 500 +13.5% 16.2% 0.77 −32% −19%
+- `07:01:35` eras: Suggested mix +11.8% 8.8% 1.13 −24% −22%
+- `07:01:35` eras: Equal risk by family +9.2% 7.3% 1.02 −21% −20%
+- `07:01:35` eras: Resampled +13.8% 11.0% 1.08 −25% −23%
+- `07:01:35` eras: Black-Litterman +11.3% 12.4% 0.80 −25% −24%
+- `07:01:35` eras: Risk by family +4.5% 5.8% 0.51 −19% −17%
+- `07:01:35` eras: Loss-limited best case +5.2% 8.5% 0.45 −23% −22%
+- `07:01:35` eras: Fall-limited +4.6% 7.1% 0.45 −20% −19%
+- `07:01:35` eras: Equal weights +29.8% 22.3% 1.21 −39% −34%
+- `07:01:35` eras: 60% stocks, 40% Treasuries +9.1% 9.5% 0.80 −21% −18%
+- `07:01:35` eras: S&P 500 +9.0% 17.8% 0.46 −55% −46%
+- `07:01:35` eras: Suggested mix +9.4% 8.6% 0.85 −24% −22%
+- `07:01:35` eras: Equal risk by family +8.3% 6.9% 0.88 −21% −20%
+- `07:01:35` eras: Resampled +10.2% 11.1% 0.74 −26% −23%
+- `07:01:35` eras: Black-Litterman +8.4% 13.5% 0.51 −35% −33%
+- `07:01:35` eras: Risk by family +5.5% 5.9% 0.58 −19% −17%
+- `07:01:35` eras: Loss-limited best case +5.3% 10.5% 0.35 −31% −24%
+- `07:01:35` eras: Fall-limited +5.0% 9.2% 0.35 −27% −21%
+- `07:01:35` eras: Equal weights +18.3% 17.5% 0.93 −39% −34%
+- `07:01:35` eras: 60% stocks, 40% Treasuries +7.4% 10.3% 0.54 −32% −27%
+- `07:01:35` fore: S&P 500 81% 84% 90% better by 2% worse by 4% worse by 5% worse by 3% worse by 6% worse by 18%
+- `07:01:35` fore: Nasdaq 100 89% 89% 92% same same better by 6% worse by 3% worse by 6% worse by 11%
+- `07:01:35` fore: Treasuries 80% 81% 83% better by 4% better by 4% better by 13% same better by 3% better by 14%
+- `07:01:35` fore: Gold 77% 81% 82% same better by 2% better by 23% same better by 3% better by 27%
+- `07:01:35` fore: Bitcoin 72% 64% 47% worse by 7% worse by 14% worse by 67% worse by 19% worse by 19% worse by 65%
+- `07:01:35` fore: Ether 80% 80% 83% better by 6% better by 11% better by 32% same same better by 30%
+- `07:01:35` comp: Strategy (MicroStrategy) MSTR 5% above what it owns 855,000 bitcoin, as of Dec 20, 2026. Each 10% move in bitcoin moves what a share owns by about 15%. Coins $38.5B Cash and loans made $4.7B Debt −$6.7B Preferred stock −$11.6B Left for shareholders $24.9B Mark
+- `07:01:35` comp: Bitmine Immersion BMNR 14% below what it owns 6,115,953 ether, as of Dec 20, 2026. Each 10% move in ether moves what a share owns by about 10%. Coins $9.1B Other stakes $285.0M Cash and loans made $211.0M Preferred stock −$350.0M Left for shareholders $9.2B Ma
+- `07:01:35` comp: Bit Digital BTBT 46% below what it owns 97,998 ether and 27.0 million WhiteFiber shares, as of Dec 5, 2026. Each 10% move in ether moves what a share owns by about 4%. Coins $145.6M Other stakes $267.5M Cash and loans made $105.0M Debt −$150.0M Preferred stock
+- `07:01:35` ✅ his seven, S&P 500 first: 7 rows
+- `07:01:35` ✅ eight ways + S&P 500, 7 scenarios, 9 past stretches
+- `07:01:35` ✅ changes 6, hedges 15, coin companies 3
+- `07:01:35` ✅ past-data test drawn
+- `07:01:35` ✅ no broken numbers ([])
+- `07:01:35` ✅ nothing off the side (0 px)
+- `07:01:41` ✅ a stock added by name: ['AAPL Added by you · $342 208 weeks of prices % −10% +1% +12% −17% +2% +23% −26% +8% +55% 48% · 45% · 39% $2.78 1% ×']
+- `07:01:42` ✅ best weights for the list: Weights set for the balanced goal, no holding above 30%. | Total 99.9%, the missing 0.1% is counted as T-bills
+- `07:01:43` ✅ saved in this browser: Saved as Proof mix on this device. A copy goes to your private account.
+- `07:01:47` ✅ an own scenario joins the table
+- `07:01:48` ✅ the saved mix comes back after a reload
+- `07:01:48` ✅ the mix goes nowhere but the private account store (128 requests, 3 not reads: ['POST https://justhodl.ai/cdn-cgi/rum', 'PUT https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'])
+- `07:01:48` ✅ no script errors ([])
+## 2. phone
+
+- `07:01:50` drawn in 1.5 s: Prices to Dec 21, 2026 · 5 million market paths run today, 10,000 more in your browser
+- `07:01:50` ✅ his seven, S&P 500 first: 7 rows
+- `07:01:50` ✅ eight ways + S&P 500, 7 scenarios, 9 past stretches
+- `07:01:50` ✅ changes 6, hedges 15, coin companies 3
+- `07:01:50` ✅ past-data test drawn
+- `07:01:50` ✅ no broken numbers ([])
+- `07:01:50` ✅ nothing off the side (0 px)
+- `07:01:54` ✅ a stock added by name: ['AAPL Added by you · $342 208 weeks of prices % 1 month −10% +1% +12% 3 months −17% +2% +23% 1 year −26% +8% +55% Odds of loss 48% · 45% · 39% Gain per $1 lost $2.78 Share of risk 1% ×']
+- `07:01:55` ✅ best weights for the list: Weights set for the balanced goal, no holding above 30%. | Total 99.9%, the missing 0.1% is counted as T-bills
+- `07:01:56` ✅ saved in this browser: Saved as Proof mix on this device. A copy goes to your private account.
+- `07:02:00` ✅ an own scenario joins the table
+- `07:02:01` ✅ the saved mix comes back after a reload
+- `07:02:01` ✅ the mix goes nowhere but the private account store (126 requests, 2 not reads: ['POST https://justhodl.ai/cdn-cgi/rum', 'PUT https://justhodl-data-proxy.raafouis.workers.dev/userdata/self'])
+- `07:02:01` ✅ no script errors ([])
+## 3. screenshots
+
+- `07:02:01` SHOT desktop_1_mix 125189
+- `07:02:01` SHOT desktop_2_year 93631
+- `07:02:01` SHOT desktop_3_weights 108099
+- `07:02:01` SHOT desktop_4_scenarios 102846
+- `07:02:01` SHOT desktop_5_changes 125660
+- `07:02:01` SHOT desktop_6_companies 146408
+- `07:02:01` SHOT desktop_7_record 107302
+- `07:02:01` SHOT desktop_8_own_mix 122881
+- `07:02:01` SHOT desktop_9_change_on_a_year 109001
+- `07:02:01` SHOT desktop_10_own_scenario 107966
+- `07:02:01` SHOT phone_1_mix 61585
+- `07:02:01` SHOT phone_2_year 63376
+- `07:02:01` SHOT phone_3_weights 64817
+- `07:02:01` SHOT phone_4_scenarios 53090
+- `07:02:01` SHOT phone_5_changes 71799
+- `07:02:01` SHOT phone_6_companies 96078
+- `07:02:01` SHOT phone_7_record 81513
+- `07:02:01` SHOT phone_8_own_mix 63520
+- `07:02:01` SHOT phone_9_change_on_a_year 81900
+- `07:02:01` SHOT phone_10_own_scenario 51928
+- `07:02:01` result: all good
