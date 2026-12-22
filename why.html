@@ -3157,7 +3157,7 @@ window.renderIndustryCompass=function(d){
             add('REVISIONS',er?(((up||0)>(dn||0)&&(evp==null||evp>=0))?'BULL':((dn||0)>(up||0))?'BEAR':'NEUT'):null,er?('revisions 30d: '+(up!=null?up:'-')+'\u2191 / '+(dn!=null?dn:'-')+'\u2193'+(evp!=null?' \u00b7 EPS est '+(evp>0?'+':'')+evp+'%':'')):'no coverage','/estimate-revisions.html');
             /* 10 best-setups */
             var bsr=anyArrays(DOCS.bs);
-            add('BEST-SETUPS',bsr?'BULL':null,bsr?('fused setup'+(bsr.score!=null?' \u00b7 score '+bsr.score:'')+(bsr.conviction?' \u00b7 '+bsr.conviction:'')):'not on board','/best-setups.html');
+            add('BEST-SETUPS',bsr?'BULL':null,bsr?('fused setup'+(bsr.score!=null?' \u00b7 score '+bsr.score:'')+(bsr.conviction?' \u00b7 '+bsr.conviction:'')):'not on board','/master-board.html');
             /* 11 capex (Sparkline caveat: heavy spenders derate; suppliers benefit) */
             var cpx=null;try{cpx=arguments;}catch(e5){}
             gj('data/capex-pulse.json').then(function(cpd){
@@ -4023,7 +4023,7 @@ async function composeFleetBoard(ticker){
           +(win!=null?' · <span title="historical win-rate of this verdict class (signal-backtest)">verdict hist win '+win+'%</span>':'')
           +(srow.reversal_conflict?'<br><span style="color:#ff6b6b">⚠ CONFLICT: '+E9(srow.reversal_conflict)+'</span>':'')
           +(srow.why?'<br><span style="color:#9aa3b2">'+E9(String(srow.why).slice(0,180))+'</span>':'')
-          +' <a href="/best-setups.html" style="color:#8fa3c0">board →</a></div>');
+          +' <a href="/master-board.html" style="color:#8fa3c0">board →</a></div>');
       } else lines.push('<div><b style="color:#e8ebf0">BEST-SETUPS</b> — not in the current top-50 (no forced narrative)</div>');
       var sector=(srow&&(srow.sector||srow.industry))||null;
       if(sector){var lg=(ib.league||[]);var hitI=null,su=String(sector).toUpperCase();
