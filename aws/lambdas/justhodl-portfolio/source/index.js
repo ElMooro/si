@@ -4,13 +4,13 @@
    1. reads weekly prices of his seven starting assets and about thirty hedges and additions (risk engine bank first, Financial Modeling
       Prep for the rest), Treasury yields, the dollar and oil from FRED, and the newest SEC filings of MSTR, BMNR and BTBT
    2. sets today's market: calm, normal or crisis, how large the swings are, and what the system's tested readings lean towards
-   3. runs over a million fresh market paths, reads 1, 3 and 12 month outcomes, compares eight ways of weighting, walks scenarios
+   3. runs five million fresh market paths, reads 1, 3 and 12 month outcomes, compares eight ways of weighting, walks scenarios
    4. keeps a month by month past-data test (one new month at a time once caught up) and a daily log of what it suggested
 
    Writes data/portfolio-engine.json, data/portfolio-engine/{weekly,test,rows,history,_state}.json. It places no trades and holds no one's
    portfolio: a reader's own holdings are worked out in the browser by the same math file and never come here. */
 const zlib = require('zlib'), M = require('./model.js'), B = require('./build.js'), co = require('./company.js'), C = M.C;
-const VERSION = '1.0.1', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
+const VERSION = '1.0.2', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
 const UA = 'JustHodl Research admin@justhodl.ai', FMP = 'https://financialmodelingprep.com/stable/', sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let s3, S3, ssm, SSM;
 function aws() { if (!s3) { S3 = require('@aws-sdk/client-s3'); SSM = require('@aws-sdk/client-ssm'); s3 = new S3.S3Client({ region: 'us-east-1' }); ssm = new SSM.SSMClient({ region: 'us-east-1' }); } }
@@ -111,7 +111,7 @@ async function run(event, context) {
   const base = { cash, erp: C.clamp((us.premium || 0.045) + d.termAt(t), 0.02, 0.08), term: d.termAt(t) }, x = M.calibrateAt(d.fw, d.cashW, d.weeks, base), cal = x.cal;
   cal.tilt = lean.map((l, i) => 0.15 * l.v * cal.vol[i]);                      // a full lean is worth 0.15 of yearly reward per unit of risk, fading by half in six months
   const coin = { BTC: d.px.BTCUSD, ETH: d.px.ETHUSD }, a = B.assets(d, cal, x.pm, sheets, coin), ctx = { cal, list: a.list, info: a.info };
-  const T = B.today(d, ctx, { seed: C.hash(day), paths: event.paths || 1000000, clock, stopAt: clock() + Math.min(300, left() * 0.45) });
+  const T = B.today(d, ctx, { seed: C.hash(day), paths: event.paths || 5000000, clock, stopAt: clock() + Math.min(420, left() * 0.55) });
   const mark = clock(), scen = B.scenarios(d), sr = B.scenarioReads(ctx, T, scen), wrong = B.wrongInputs(ctx, T, 'balanced');
   // suggested changes to seven equal parts, the starting point before he sets his own
   const seven = T.mine.map((i) => a.list[i]), hedge = a.list.map((p, i) => i).filter((i) => a.info[a.list[i].s].role === 'hedge' || ['QQQ', 'USMV'].includes(a.list[i].s)), sg = C.suggest(T.A, T.meta, T.eq, { cashG: Math.exp(cash), add: hedge });

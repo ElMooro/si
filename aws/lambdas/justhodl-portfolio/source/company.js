@@ -104,7 +104,7 @@ function sheet(sym, recs, facts, coinList) {
     o.lentNote = a.lentNote;
   }
   // a second source for coins: CoinGecko's public treasury list, used only when no filing could be read
-  const cg = coinList && coinList[sym]; if (cg) { for (const k of ['btc', 'eth']) if (!o[k] && cg[k.toUpperCase()]) { o[k] = cg[k.toUpperCase()]; o.asOf = cg.on; o.notes.push('Coin count from CoinGecko, because no filing with it could be read.'); } }
+  const cg = coinList && coinList[sym]; if (cg && !o.btc && !o.eth) { for (const k of ['btc', 'eth']) if (!o[k] && cg[k.toUpperCase()]) { o[k] = cg[k.toUpperCase()]; o.asOf = cg.on; o.notes.push('Coin count from CoinGecko, because no filing with it could be read.'); } }
   if (a.warn) o.warn = a.warn;
   if (facts && facts.quarter && facts.quarter.end > a.quarter) { o.check = facts.quarter; o.notes.push(`A newer report (${facts.quarter.form} for ${facts.quarter.end}) is out. Its debts have not been re-read yet, so they are still the ones from ${a.quarter}.`); }
   o.sources.push({ what: 'Debt, preferred stock and share count', on: a.quarter, acc: a.acc });
