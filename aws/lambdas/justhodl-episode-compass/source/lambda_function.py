@@ -59,14 +59,21 @@ def monthly(pts):
     return sorted(out.items())
 
 
+def _back(month, n):
+    k = int(month[:4]) * 12 + int(month[5:7]) - 1 - n
+    return "%04d-%02d" % (k // 12, k % 12 + 1)
+
+
 def yoy(mp):
-    return [(mp[i][0], (mp[i][1] / mp[i - 12][1] - 1) * 100)
-            for i in range(12, len(mp)) if mp[i - 12][1]]
+    """Change on the same month a year before, matched by month: the BLS never
+    published October 2025, so counting twelve rows back compared 13 months."""
+    at = dict(mp)
+    return [(m, (v / at[_back(m, 12)] - 1) * 100) for m, v in mp if at.get(_back(m, 12))]
 
 
 def d6(series):
-    return [(series[i][0], series[i][1] - series[i - 6][1])
-            for i in range(6, len(series))]
+    at = dict(series)
+    return [(m, v - at[_back(m, 6)]) for m, v in series if _back(m, 6) in at]
 
 
 def zmap(series):

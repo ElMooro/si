@@ -18,7 +18,7 @@ import os
 import json
 import statistics
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import boto3
 
@@ -49,6 +49,16 @@ def fred(sid, obs=180):
     return out
 
 
+def _year_ago(s):
+    """The reading for the same period a year before the latest one, found by date
+    (GDPNow is quarterly here, so counting thirteen rows back was three years)."""
+    y, m, d = (int(x) for x in s[-1][0][:10].split("-"))
+    target = date(y - 1, m, min(d, 28))
+    near = min(s, key=lambda r: abs((date(*(int(x) for x in r[0][:10].split("-"))) - target).days))
+    gap = abs((date(*(int(x) for x in near[0][:10].split("-"))) - target).days)
+    return near[1] if gap <= 20 else None
+
+
 def metric(sid, label, annualized_note=""):
     try:
         s = fred(sid)
@@ -56,7 +66,7 @@ def metric(sid, label, annualized_note=""):
             return {"label": label, "error": "no data"}
         cur = s[-1]
         prev = s[-2][1] if len(s) > 1 else None
-        yago = s[-13][1] if len(s) > 13 else None
+        yago = _year_ago(s)
         vals = [v for _, v in s]
         return {"label": label, "value": round(cur[1], 2), "asof": cur[0],
                 "chg": round(cur[1] - prev, 2) if prev is not None else None,
