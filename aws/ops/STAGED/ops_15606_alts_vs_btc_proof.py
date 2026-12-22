@@ -12,8 +12,10 @@ import base64
 import gzip
 import importlib.util
 import json
+import re
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -138,13 +140,33 @@ def main():
                     shot(s)
                 check(not errs, "%s: no script error%s" % (label, (": " + "; ".join(errs[:3])) if errs else ""))
                 ctx.close()
-            r.section("C. the main chart opens a new series")
-            ctx = browser.new_context(viewport={"width": 1440, "height": 900}, user_agent=UA)
-            page = ctx.new_page()
-            page.goto("%s/chart.html?s=%s&n=%d" % (BASE, "lib:altsbtc/breadth.1y.100", time.time()), wait_until="domcontentloaded", timeout=90000)
-            page.wait_for_timeout(15000)
-            r.log("chart title: %s" % page.title()[:160])
-            shots["desktop-main-chart"] = page.screenshot(type="jpeg", quality=60)
+            r.section("C. the main chart opens the new series")
+            for sym, tag, first in (("lib:altsbtc/breadth.1y.100", "breadth", "2017"), ("lib:cryptovenues/gate.oi", "venues", "2026"), ("CRYPTOCAP:OTHERS.D", "othersd", "2017"), ("CRYPTOCAP:TOTAL", "total", "2013")):
+                ctx = browser.new_context(viewport={"width": 1440, "height": 900}, user_agent=UA)
+                page = ctx.new_page()
+                got = []
+
+                def keep(resp, got=got, key=sym.split(":")[1].split("/")[-1]):
+                    try:
+                        if key.lower() in urllib.parse.unquote(resp.url).lower() and resp.status == 200:
+                            t = resp.text()
+                            d = re.findall(r"(?:19|20)\d\d-\d\d-\d\d", t)
+                            if len(d) > 50:
+                                got.append((len(d), min(d), max(d)))
+                    except Exception:  # noqa: BLE001
+                        pass
+                page.on("response", keep)
+                page.goto("%s/chart.html?s=%s&n=%d" % (BASE, urllib.parse.quote(sym, safe=":/"), time.time()), wait_until="domcontentloaded", timeout=90000)
+                body = ""
+                for _ in range(30):
+                    page.wait_for_timeout(1000)
+                    body = page.evaluate("() => document.body.innerText")
+                    if got and _ > 7:
+                        break
+                bad = [x for x in ("history unavailable", "no other series is substituted", "No data for") if x.lower() in body.lower()]
+                check(not bad, "main chart opens %s; answers read: %s %s" % (sym, got[:3], bad))
+                shots["desktop-chart-" + tag] = page.screenshot(type="jpeg", quality=60)
+                ctx.close()
             browser.close()
         for k, img in shots.items():
             b64 = base64.b64encode(img).decode()
