@@ -68,6 +68,11 @@
     ],
     "aws/lambdas/justhodl-best-ideas/source/lambda_function.py": [
       {
+        "start_line": 174,
+        "old": "    if key == \"data/options-flow-scanner.json\":\n",
+        "new": "    # A file whose engine stopped has no vote: the scorer that stopped on Aug 4 2026 still backed names here in December.\n    day = str(obj.get(\"generated_at\") or obj.get(\"as_of\") or \"\")[:10] if isinstance(obj, dict) else \"\"\n    if day[:2] == \"20\" and day < time.strftime(\"%Y-%m-%d\", time.gmtime(time.time() - 10 * 86400)):\n        return {}, \"stopped, last written \" + day\n    if key == \"data/options-flow-scanner.json\":\n"
+      },
+      {
         "start_line": 388,
         "old": "    # Cross-engine enrichment via ticker-360 hub (additive, fail-soft).\n    try:\n        t360 = (json.loads(s3.get_object(Bucket=S3_BUCKET,\n                    Key=\"data/ticker-360.json\")[\"Body\"].read()).get(\"tickers\") or {})\n    except Exception:\n        t360 = {}\n",
         "new": "    # Ticker-360 is diagnostic inventory, never another independent vote.\n    from ticker_coverage_context import load as load_coverage_context\n    t360_context = load_coverage_context(s3, S3_BUCKET)\n    t360 = t360_context['by_ticker']\n"

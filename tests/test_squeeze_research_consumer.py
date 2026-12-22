@@ -35,7 +35,7 @@ class Consumers(unittest.TestCase):
  def test_best_ideas_cannot_harvest_nested_descriptive_context_as_votes(self):
   client=Mock();p=packet();p['short_position_context']['by_ticker']={'TEST':{'short_interest_shares':100,'calls_eligible':False}}
   client.get_object.return_value={'Body':BytesIO(json.dumps(p).encode())}
-  scope={'s3':client,'S3_BUCKET':'invented','json':json,'momentum_guard':lambda key,value:value}
+  scope={'s3':client,'S3_BUCKET':'invented','json':json,'time':__import__('time'),'momentum_guard':lambda key,value:value}
   functions('best-ideas',{'harvest','dig','num'},scope)
   result=scope['harvest'](('squeeze','Squeeze Pre-Trigger','data/squeeze-pretrigger.json',['imminent_setups'],'symbol','score','RISK','invented',25))
   self.assertEqual(result[0],{});self.assertEqual(client.get_object.call_args.kwargs['Key'],'data/squeeze-pretrigger.json')
