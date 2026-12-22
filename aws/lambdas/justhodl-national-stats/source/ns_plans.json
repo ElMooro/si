@@ -5280,224 +5280,364 @@
 "home":null,
 "reads":[
 {
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/BR/1.0",
+"k":"boi",
 "t":"BR",
 "c":"rates",
-"n":"Bank of Israel interest rate",
-"x":"&format=csv",
-"key":"*",
-"v2":1
+"ids":[
+[
+"MNT_RIB_BOI_D",
+"Bank of Israel interest rate",
+"Percent",
+"rates"
+]
+]
 },
 {
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/PRI/1.0",
-"t":"PRI",
-"c":"prices",
-"n":"Price indices",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/LBM/1.0",
-"t":"LBM",
-"c":"jobs",
-"n":"Labor market",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/NA/1.0",
-"t":"NA",
-"c":"gdp",
-"n":"National accounts",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/BOP/1.0",
-"t":"BOP",
-"c":"trade",
-"n":"Balance of payments",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/FTR/1.0",
-"t":"FTR",
-"c":"trade",
-"n":"Foreign trade",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/MNF/1.0",
-"t":"MNF",
-"c":"output",
-"n":"Industry",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/ECON_IND/1.0",
+"k":"boi",
 "t":"ECON_IND",
 "c":"output",
-"n":"Economic activity indicators",
-"x":"&format=csv",
-"key":"*",
-"v2":1
+"ids":[
+[
+"BOI_EAI_M",
+"State of the economy composite index, monthly change",
+"Percent",
+"output"
+],
+[
+"BTS_SENTIMENT_NB_M_SA",
+"Business sentiment, net balance, seasonally adjusted",
+"Net balance",
+"confidence"
+],
+[
+"BOI_EAI_CMP_PCH_JOB_OPENINGS_M",
+"Job openings, monthly change",
+"Percent",
+"jobs"
+]
+]
 },
 {
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/MAG/1.0",
+"k":"boi",
+"t":"PRI",
+"c":"prices",
+"ids":[
+[
+"CP",
+"Consumer price index, all items (the base changes)",
+"Index",
+"prices"
+],
+[
+"CP_PCHYTY",
+"Consumer price index, change on a year earlier",
+"Percent",
+"prices"
+],
+[
+"CP_PCH",
+"Consumer price index, change on a month earlier",
+"Percent",
+"prices"
+],
+[
+"BI_CPI_NO_ENERGY_FOOD_TAX_REG_M",
+"Consumer prices without energy, food, taxes and regulation",
+"Index",
+"prices"
+],
+[
+"BI_CPI_NO_ENR_15_M",
+"Consumer prices without energy",
+"Index",
+"prices"
+]
+]
+},
+{
+"k":"boi",
+"t":"LBM",
+"c":"jobs",
+"ids":[
+[
+"UE_R_M_SA",
+"Unemployment rate, seasonally adjusted",
+"Percent",
+"jobs"
+],
+[
+"UE_M_SA",
+"Unemployed persons, seasonally adjusted",
+"Thousand persons",
+"jobs"
+],
+[
+"EM_M_SA",
+"Employed persons, seasonally adjusted",
+"Thousand persons",
+"jobs"
+],
+[
+"EM_R_M_SA",
+"Employment rate, seasonally adjusted",
+"Percent",
+"jobs"
+],
+[
+"LF_R_M_SA",
+"Labour force participation rate, seasonally adjusted",
+"Percent",
+"jobs"
+],
+[
+"AW_M_SA",
+"Average monthly wage, seasonally adjusted",
+"Shekels",
+"pay"
+],
+[
+"AW_BS_M_SA",
+"Average monthly wage in the business sector, seasonally adjusted",
+"Shekels",
+"pay"
+]
+]
+},
+{
+"k":"boi",
+"t":"NA",
+"c":"gdp",
+"ids":[
+[
+"GDP_Q_FP_SA",
+"Gross domestic product, fixed prices, seasonally adjusted",
+"Shekels, millions",
+"gdp"
+],
+[
+"GDP_Q_FP_SA_ANNPCH",
+"Gross domestic product, annualised quarterly growth",
+"Percent",
+"gdp"
+],
+[
+"GDP_Q_N",
+"Gross domestic product, current prices",
+"Shekels, millions",
+"gdp"
+],
+[
+"GDP_BS_Q_FP_SA",
+"Business sector product, fixed prices, seasonally adjusted",
+"Shekels, millions",
+"gdp"
+]
+]
+},
+{
+"k":"boi",
+"t":"FTR",
+"c":"trade",
+"ids":[
+[
+"BI_EX_NET_M",
+"Goods exports, net",
+"US dollars, millions",
+"trade"
+],
+[
+"BI_IM_C_M",
+"Imports of consumer goods",
+"US dollars, millions",
+"trade"
+],
+[
+"BI_IM_CAP_M",
+"Imports of capital goods",
+"US dollars, millions",
+"trade"
+]
+]
+},
+{
+"k":"boi",
+"t":"MNF",
+"c":"output",
+"ids":[
+[
+"CLS11_TPR_B_C_M_SA_CHAINED",
+"Industrial production index, seasonally adjusted",
+"Index",
+"output"
+],
+[
+"CLS11_TPR_B_C_M_CHAINED",
+"Industrial production index",
+"Index",
+"output"
+]
+]
+},
+{
+"k":"boi",
 "t":"MAG",
 "c":"money",
-"n":"Monetary aggregates",
-"x":"&format=csv",
-"key":"*",
-"v2":1
+"ids":[
+[
+"MAG_M1_SA_M",
+"Money supply M1, seasonally adjusted",
+"Shekels, millions",
+"money"
+],
+[
+"MAG_RDB_M2_MA",
+"Money supply M2, monthly average",
+"Shekels, millions",
+"money"
+],
+[
+"MAG_BROAD_MONEY_M_E",
+"Broad money",
+"Shekels, millions",
+"money"
+],
+[
+"MAG_MONETARY_BASE_S_B_ME",
+"Monetary base",
+"Shekels, millions",
+"money"
+],
+[
+"CIC_VAL_TOT_M",
+"Banknotes and coins in circulation",
+"Shekels, millions",
+"money"
+]
+]
 },
 {
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/BTS_7/1.0",
-"t":"BTS_7",
-"c":"confidence",
-"n":"Business tendency survey",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/EXR/1.0",
-"t":"EXR",
-"c":"fx",
-"n":"Exchange rates",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/DEBT_AGG/1.0",
-"t":"DEBT_AGG",
-"c":"credit",
-"n":"Debt and credit aggregates",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/ZCM/1.0",
-"t":"ZCM",
-"c":"rates",
-"n":"Inflation expectations and zero yield curve",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/PS/1.0",
-"t":"PS",
-"c":"gov",
-"n":"Public sector",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/CONS/1.0",
+"k":"boi",
 "t":"CONS",
 "c":"housing",
-"n":"Construction",
-"x":"&format=csv",
-"key":"*",
-"v2":1
+"ids":[
+[
+"IND_FLT_M",
+"House price index",
+"Index",
+"housing"
+]
+]
 },
 {
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/REV/1.0",
+"k":"boi",
 "t":"REV",
 "c":"retail",
-"n":"Revenue indices",
-"x":"&format=csv",
-"key":"*",
-"v2":1
+"ids":[
+[
+"BI_REVENUE_ST_M_FP_SA",
+"Trade and services revenue index, fixed prices, seasonally adjusted",
+"Index",
+"retail"
+]
+]
 },
 {
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/TLB/1.0",
-"t":"TLB",
+"k":"boi",
+"t":"EXR",
+"c":"fx",
+"ids":[
+[
+"RER_USD_ILS",
+"Shekels per US dollar",
+"Shekels",
+"fx"
+],
+[
+"RER_EUR_ILS",
+"Shekels per euro",
+"Shekels",
+"fx"
+],
+[
+"NER_ILS_BSK_IDX",
+"Shekel nominal effective exchange rate",
+"Index",
+"fx"
+],
+[
+"RER_ILS_BSK_IDX",
+"Shekel real effective exchange rate",
+"Index",
+"fx"
+]
+]
+},
+{
+"k":"boi",
+"t":"ZCM",
 "c":"rates",
-"n":"Telbor rates",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/ENR/1.0",
-"t":"ENR",
-"c":"energy",
-"n":"Energy",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/EXS/1.0",
-"t":"EXS",
-"c":"reserves",
-"n":"External statistics",
-"x":"&format=csv",
-"key":"*",
-"v2":1
-},
-{
-"k":"sdx",
-"base":"https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/",
-"flow":"BOI.STATISTICS/BMB_99/1.0",
-"t":"BMB_99",
-"c":"housing",
-"n":"Balances for housing",
-"x":"&format=csv",
-"key":"*",
-"v2":1
+"ids":[
+[
+"ZC_TSB_ZND_01Y_MA",
+"Government bond zero coupon yield, 1 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZND_02Y_MA",
+"Government bond zero coupon yield, 2 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZND_05Y_MA",
+"Government bond zero coupon yield, 5 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZND_07Y_MA",
+"Government bond zero coupon yield, 7 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZND_10Y_MA",
+"Government bond zero coupon yield, 10 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZND_15Y_MA",
+"Government bond zero coupon yield, 15 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZRD_01Y_MA",
+"Real government bond zero coupon yield, 1 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZRD_05Y_MA",
+"Real government bond zero coupon yield, 5 years",
+"Percent",
+"rates"
+],
+[
+"ZC_TSB_ZRD_10Y_MA",
+"Real government bond zero coupon yield, 10 years",
+"Percent",
+"rates"
+],
+[
+"EXP_EXB_ZD_10Y_MA",
+"Inflation expected over 10 years by the bond market",
+"Percent",
+"prices"
+]
+]
 }
 ]
 },
@@ -7628,7 +7768,63 @@
 "PN00869MM":"gov",
 "PN00870MM":"gov"
 },
-"names":{}
+"names":{
+"PN00021MM":"Liquidez de las sociedades creadoras de depósito (fin de periodo) - Liquidez - MN - Dinero - Depósitos a la Vista (millones S/)",
+"PN00023MM":"Liquidez de las sociedades creadoras de depósito (fin de periodo) - Liquidez - ME (millones S/)",
+"PN00025MM":"Liquidez de las sociedades creadoras de depósito (fin de periodo) - Coeficiente de Dolarización de la Liquidez (%)",
+"PN00074MM":"Liquidez del sistema financiero (fin de periodo) - Liquidez - MN - Cuasidinero (millones S/)",
+"PN00075MM":"Liquidez del sistema financiero (fin de periodo) - Liquidez - MN - Cuasidinero - Depósitos, Bonos y otras Obligaciones (millones S/)",
+"PN00077MM":"Liquidez del sistema financiero (fin de periodo) - Liquidez - ME (millones S/)",
+"PN00079MM":"Liquidez del sistema financiero (fin de periodo) - Coeficiente de Dolarización de la Liquidez (%)",
+"PN00100MM":"Liquidez del sistema bancario (fin de periodo) - Liquidez - MN - Dinero - Depósitos a la Vista (millones S/)",
+"PN00102MM":"Liquidez del sistema bancario (fin de periodo) - Liquidez - ME (millones S/)",
+"PN00104MM":"Liquidez del sistema bancario (fin de periodo) - Coeficiente de Dolarización de la Liquidez (%)",
+"PN00135MM":"Liquidez de las empresas bancarias - Liquidez (millones S/)",
+"PN00136MM":"Liquidez de las empresas bancarias - Liquidez - MN (millones S/)",
+"PN00137MM":"Liquidez de las empresas bancarias - Liquidez - MN - Obligaciones a la Vista (millones S/)",
+"PN00138MM":"Liquidez de las empresas bancarias - Liquidez - MN - Obligaciones de Ahorro (millones S/)",
+"PN00139MM":"Liquidez de las empresas bancarias - Liquidez - MN - Obligaciones a Plazo (millones S/)",
+"PN00140MM":"Liquidez de las empresas bancarias - Liquidez - MN - Otros Valores (millones S/)",
+"PN00141MM":"Liquidez de las empresas bancarias - Liquidez - ME (millones S/)",
+"PN00142MM":"Liquidez de las empresas bancarias - Liquidez - ME (millones US$)",
+"PN00171MM":"Liquidez del Banco de la Nación - Liquidez (millones S/)",
+"PN00172MM":"Liquidez del Banco de la Nación - Liquidez - MN (millones S/)",
+"PN00173MM":"Liquidez del Banco de la Nación - Liquidez - MN - Obligaciones a la Vista (millones S/)",
+"PN00174MM":"Liquidez del Banco de la Nación - Liquidez - MN - Obligaciones de Ahorro (millones S/)",
+"PN00175MM":"Liquidez del Banco de la Nación - Liquidez - MN - Obligaciones a Plazo (millones S/)",
+"PN00176MM":"Liquidez del Banco de la Nación - Liquidez - ME (millones S/)",
+"PN00177MM":"Liquidez del Banco de la Nación - Liquidez - ME (millones US$)",
+"PN00178MM":"Liquidez de las sociedades creadoras de depósito (fin de periodo) - Circulante (millones S/)",
+"PN00179MM":"Liquidez de las sociedades creadoras de depósito - fin de periodo (var% mensual) - Circulante",
+"PN00180MM":"Liquidez de las sociedades creadoras de depósito - fin de periodo (var% 12 meses) - Circulante",
+"PN00181MM":"Liquidez de las sociedades creadoras de depósito (fin de periodo) - Dinero (millones S/)",
+"PN00182MM":"Liquidez de las sociedades creadoras de depósito - fin de periodo (var% mensual) - Dinero",
+"PN00479MM":"Saldo de obligaciones internas de las empresas bancarias en ME por institución - Sector Público (millones US$) - Total",
+"PN00493MM":"Tasas de interés del Banco Central de Reserva - Tasa de Encaje",
+"PN00863MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - MN - Gobierno Nacional (millones S/)",
+"PN00864MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - MN - Gobiernos Regionales (millones S/)",
+"PN00865MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - MN - Gobiernos Locales (millones S/)",
+"PN00866MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - MN - Empresas Públicas (millones S/)",
+"PN00867MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - MN - Total Sector Público (millones S/)",
+"PN00868MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - ME - Gobierno Extranjera (millones US$)",
+"PN00869MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - ME - Gobiernos Regionales (millones US$)",
+"PN00870MM":"Obligaciones de las sociedades creadoras de depósito con el sector público - ME - Gobiernos Locales (millones US$)"
+},
+"labels":{
+"prices":"consumer prices, inflation",
+"gdp":"GDP, economic activity",
+"trade":"foreign trade, balance of payments",
+"reserves":"international reserves",
+"fx":"exchange rate",
+"rates":"interest rates",
+"jobs":"employment, unemployment",
+"pay":"wages, income",
+"money":"money supply, credit",
+"gov":"government finances, public debt",
+"confidence":"business expectations, confidence",
+"commodities":"commodity prices",
+"energy":"energy"
+}
 },
 {
 "k":"bcrp",
@@ -7719,7 +7915,63 @@
 "PN01366PM":"prices",
 "PN01367PM":"prices"
 },
-"names":{}
+"names":{
+"PN00878MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - MN (millones S/)",
+"PN00879MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - ME (millones S/)",
+"PN00880MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - ME (millones US$)",
+"PN00881MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - Total (millones S/)",
+"PN00882MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - Gobierno Central - MN (millones S/)",
+"PN00883MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - Gobierno Central - ME (millones S/)",
+"PN00884MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - Gobierno Central - ME (millones US$)",
+"PN00885MM":"Crédito neto al sector público de las sociedades creadoras de depósito - Total - Gobierno Central - Total (millones S/)",
+"PN01205PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Interbancario - Compra",
+"PN01206PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Interbancario - Venta",
+"PN01207PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Interbancario - Promedio",
+"PN01208PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Bancario - Compra",
+"PN01209PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Bancario - Venta",
+"PN01210PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Bancario - Promedio",
+"PN01211PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Informal - Compra",
+"PN01212PM":"Tipo de cambio - promedio del periodo (S/ por US$) - Informal - Venta",
+"PN01214PM":"Tipo de cambio - fin de periodo (S/ por US$) - Interbancario - Compra",
+"PN01215PM":"Tipo de cambio - fin de periodo (S/ por US$) - Interbancario - Venta",
+"PN01216PM":"Tipo de cambio - fin de periodo (S/ por US$) - Interbancario - Promedio",
+"PN01217PM":"Tipo de cambio - fin de periodo (S/ por US$) - Bancario - Compra",
+"PN01218PM":"Tipo de cambio - fin de periodo (S/ por US$) - Bancario - Venta",
+"PN01219PM":"Tipo de cambio - fin de periodo (S/ por US$) - Bancario - Promedio",
+"PN01220PM":"Tipo de cambio - fin de periodo (S/ por US$) - Informal - Compra",
+"PN01221PM":"Tipo de cambio - fin de periodo (S/ por US$) - Informal - Venta",
+"PN01223XM":"Tipo de cambio de las principales monedas - promedio del período - Euro (USD por E)",
+"PN01224XM":"Tipo de cambio de las principales monedas - promedio del período - Yen (¥ por USD)",
+"PN01225XM":"Tipo de cambio de las principales monedas - promedio del período - Real Brasileño (R por USD)",
+"PN01226XM":"Tipo de cambio de las principales monedas - promedio del período - Libra Esterlina (USD por £)",
+"PN01250PM":"Inflación de socios comerciales - Inflación USA",
+"PN01258PM":"Inflación de socios comerciales - Inflación Multilateral",
+"PN01296PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Bienes",
+"PN01297PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Bienes - Alimentos y Bebidas",
+"PN01298PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Bienes - Textiles y Calzado",
+"PN01299PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Bienes - Aparatos Electrodomésticos",
+"PN01300PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Bienes - Resto de Productos Industriales",
+"PN01301PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Servicios",
+"PN01302PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Servicios - Comidas Fuera del Hogar",
+"PN01303PM":"Índice de precios al consumidor Lima Metropolitana: clasificación sectorial (variación porcentual) - Inflación Subyacente - Servicios - Educación",
+"PN01366PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos Transables - Alimentos",
+"PN01367PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos Transables - Textil y Calzado"
+},
+"labels":{
+"prices":"consumer prices, inflation",
+"gdp":"GDP, economic activity",
+"trade":"foreign trade, balance of payments",
+"reserves":"international reserves",
+"fx":"exchange rate",
+"rates":"interest rates",
+"jobs":"employment, unemployment",
+"pay":"wages, income",
+"money":"money supply, credit",
+"gov":"government finances, public debt",
+"confidence":"business expectations, confidence",
+"commodities":"commodity prices",
+"energy":"energy"
+}
 },
 {
 "k":"bcrp",
@@ -7810,7 +8062,63 @@
 "PN02124PM":"pay",
 "PN02125PM":"pay"
 },
-"names":{}
+"names":{
+"PN01368PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos Transables - Combustibles",
+"PN01369PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos Transables - Aparatos Electrodomésticos",
+"PN01370PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos Transables - Otros Transables",
+"PN01372PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos No Transables - Alimentos",
+"PN01373PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos No Transables - Servicios",
+"PN01374PM":"Índice de precios al consumidor Lima Metropolitana: clasificación transables - no transables (variación porcentual) - Productos No Transables - Servicios - Servicios Públicos",
+"PN01649XM":"Cotizaciones de productos (promedio del periodo) - Harina de Pescado - Hamburgo (US$ por toneladas)",
+"PN01650XM":"Cotizaciones de productos (promedio del periodo) - Azúcar - Cont.14 (US$ por toneladas)",
+"PN01651XM":"Cotizaciones de productos (promedio del periodo) - Café - Otr. S. Aráb. (US$ por toneladas)",
+"PN01652XM":"Cotizaciones de productos (promedio del periodo) - Cobre - LME (¢US$ por libras)",
+"PN01653XM":"Cotizaciones de productos (promedio del periodo) - Estaño - LME (¢US$ por libras)",
+"PN01654XM":"Cotizaciones de productos (promedio del periodo) - Oro - LME (US$ por onzas troy)",
+"PN01655XM":"Cotizaciones de productos (promedio del periodo) - Plata - H. Harman (US$ por onzas troy)",
+"PN01656XM":"Cotizaciones de productos (promedio del periodo) - Plomo - LME (¢US$ por libras)",
+"PN01713AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Agropecuario",
+"PN01714AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Agropecuario - Agrícola",
+"PN01715AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Agropecuario - Pecuario",
+"PN01716AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Pesca",
+"PN01717AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Minería e Hidrocarburos",
+"PN01718AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Minería e Hidrocarburos - Minería Metálica",
+"PN01719AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Minería e Hidrocarburos - Hidrocarburos",
+"PN01720AM":"Producto bruto interno y demanda interna (variación porcentual interanual) - Manufactura",
+"PN01755AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Agropecuario",
+"PN01756AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Agropecuario - Agrícola",
+"PN01757AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Agropecuario - Pecuario",
+"PN01758AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Pesca",
+"PN01759AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Minería e Hidrocarburos",
+"PN01760AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Minería e Hidrocarburos - Minería Metálica",
+"PN01761AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Minería e Hidrocarburos - Hidrocarburos",
+"PN01762AM":"Producto bruto interno y demanda interna (índice 2007 = 100) - Manufactura",
+"PN01872AM":"Producción minera e hidrocarburos (variación porcentual interanual) - Minería Metálica",
+"PN01873AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Cobre (miles de toneladas)",
+"PN01874AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Estaño (miles de toneladas)",
+"PN01875AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Hierro (miles de toneladas)",
+"PN01876AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Oro (Kilogramos)",
+"PN01877AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Plata (Kilogramos)",
+"PN01878AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Plomo (miles de toneladas)",
+"PN01879AM":"Producción minera e hidrocarburos (miles de unidades recuperables) - Minería Metálica - Zinc (miles de toneladas)",
+"PN02124PM":"Remuneraciones - Remuneración Mínima Vital - Nominal (S/)",
+"PN02125PM":"Remuneraciones - Remuneración Mínima Vital - Índice Real (base 1994 = 100)"
+},
+"labels":{
+"prices":"consumer prices, inflation",
+"gdp":"GDP, economic activity",
+"trade":"foreign trade, balance of payments",
+"reserves":"international reserves",
+"fx":"exchange rate",
+"rates":"interest rates",
+"jobs":"employment, unemployment",
+"pay":"wages, income",
+"money":"money supply, credit",
+"gov":"government finances, public debt",
+"confidence":"business expectations, confidence",
+"commodities":"commodity prices",
+"energy":"energy"
+}
 },
 {
 "k":"bcrp",
@@ -7901,7 +8209,63 @@
 "PD38043AM":"confidence",
 "PD38044AM":"confidence"
 },
-"names":{}
+"names":{
+"PN02204FM":"Operaciones del sector público no financiero (millones S/) - Ingresos Corrientes del Gobierno General",
+"PN02205FM":"Operaciones del sector público no financiero (millones S/) - Ingresos Corrientes del Gobierno General - Ingresos Tributarios",
+"PN02206FM":"Operaciones del sector público no financiero (millones S/) - Ingresos Corrientes del Gobierno General - Ingresos No Tributarios",
+"PN02207FM":"Operaciones del sector público no financiero (millones S/) - Gasto No Financiero del Gobierno General",
+"PN02208FM":"Operaciones del sector público no financiero (millones S/) - Gasto No Financiero del Gobierno General - Corriente",
+"PN02209FM":"Operaciones del sector público no financiero (millones S/) - Gasto No Financiero del Gobierno General - Capital",
+"PN02210FM":"Operaciones del sector público no financiero (millones S/) - Gasto No Financiero del Gobierno General - Capital - Formación Bruta de Capital",
+"PN02211FM":"Operaciones del sector público no financiero (millones S/) - Gasto No Financiero del Gobierno General - Capital - Formación Bruta de Capital - Gobierno Nacional",
+"PD04722MM":"Tasas de interés del Banco Central de Reserva - Tasa de Referencia de la Política Monetaria",
+"PD04723MM":"Tasas de interés del Banco Central de Reserva - Tasa de los Créditos de Regulación Monetaria en MN",
+"PD04724MM":"Tasas de interés del Banco Central de Reserva - Tasa de los Depósitos Overnight en MN",
+"PN06503OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Tasa de ínteres - Saldo CD BCRP",
+"PN06504OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Tasa de ínteres - Colocación del mes CD BCRP",
+"PN06535OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Plazo - 1 día - 3 meses - mínima",
+"PN06536OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Plazo - 1 día - 3 meses - promedio ponderada",
+"PN06537OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Plazo - 1 día - 3 meses - máxima",
+"PN06538OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Plazo - 4 - 6 meses - mínima",
+"PN06539OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Plazo - 4 - 6 meses - promedio ponderada",
+"PN06540OM":"Tasas de interés de los Certificados de Depósito del BCRP - CD BCRP - Plazo - 4 - 6 meses - máxima",
+"PN07807NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en MN (términos efectivos anuales) - Activas - TAMN",
+"PN07811NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en MN (términos efectivos anuales) - Pasivas - Ahorro",
+"PN07816NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en MN (términos efectivos anuales) - Pasivas - TIPMN",
+"PN07819NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en MN (términos efectivos anuales) - Tasa Interbancaria Promedio",
+"PN07827NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en ME (términos efectivos anuales) - Activas - TAMEX",
+"PN07831NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en ME (términos efectivos anuales) - Pasivas - Ahorro",
+"PN07836NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en ME (términos efectivos anuales) - Pasivas - TIPMEX",
+"PN07839NM":"Tasas de interés activas y pasivas promedio de las empresas bancarias en ME (términos efectivos anuales) - Tasa Interbancaria Promedio",
+"PN07848NM":"Tasas de interés activas promedio de las empresas bancarias por modalidad (términos efectivos anuales) - MN - Hipotecario",
+"PN07857NM":"Tasas de interés activas promedio de las empresas bancarias por modalidad (términos efectivos anuales) - ME - Hipotecario",
+"PN09828PM":"Inflación de socios comerciales - IPC Externo Multilateral (base 2009=100)",
+"PN09830PM":"Inflación de socios comerciales - IPC Externo Multilateral (var% 12 meses)",
+"PD12912AM":"Expectativas macroeconómicas - Expectativa de Inflación a 12 meses",
+"PD31895MM":"Tasas de interés de bonos del gobierno peruano - Rendimiento del Bono del gobierno peruano a 10 años (en S/)",
+"PD31896MM":"Tasas de interés de bonos del gobierno peruano - Rendimiento del Bono del gobierno peruano a 10 años (en US$)",
+"PN37695PM":"Remuneraciones - Remuneración Mínima Vital - Real (S/ de 2009)",
+"PD37981AM":"Expectativas empresariales totales - Índice de expectativas de la economía a 12 meses",
+"PD38041AM":"Expectativas empresariales totales - Índice de venta respecto al mes anterior",
+"PD38042AM":"Expectativas empresariales totales - Índice de inventarios respecto al mes anterior",
+"PD38043AM":"Expectativas empresariales totales - Índice de órdenes de compra respecto al mes anterior",
+"PD38044AM":"Expectativas empresariales totales - Índice de la situación actual del negocio"
+},
+"labels":{
+"prices":"consumer prices, inflation",
+"gdp":"GDP, economic activity",
+"trade":"foreign trade, balance of payments",
+"reserves":"international reserves",
+"fx":"exchange rate",
+"rates":"interest rates",
+"jobs":"employment, unemployment",
+"pay":"wages, income",
+"money":"money supply, credit",
+"gov":"government finances, public debt",
+"confidence":"business expectations, confidence",
+"commodities":"commodity prices",
+"energy":"energy"
+}
 },
 {
 "k":"bcrp",
@@ -7992,7 +8356,63 @@
 "PN38919BM":"trade",
 "PN38920BM":"trade"
 },
-"names":{}
+"names":{
+"PD38045AM":"Expectativas empresariales totales - Índice de expectativas de la economía a 3 meses",
+"PD38046AM":"Expectativas empresariales totales - Índice de expectativas del sector a 3 meses",
+"PD38047AM":"Expectativas empresariales totales - Índice de expectativas de la demanda a 3 meses",
+"PD38048AM":"Expectativas macroeconómicas - Expectativa de PBI a 12 meses",
+"PD38049AM":"Expectativas macroeconómicas - Expectativa de TC a 12 meses",
+"PN38050GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA",
+"PN38051GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada",
+"PN38052GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada - Por Edad - 14 a 24 años",
+"PN38053GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada - Por Edad - 25 a 44 años",
+"PN38054GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada - Por Edad - 45 a más años",
+"PN38055GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada - Por Categoría Ocupacional - Independiente",
+"PN38056GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada - Por Categoría Ocupacional - Dependiente",
+"PN38057GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (miles de personas) - PEA Ocupada - Por Categoría Ocupacional - Trabajador no Remunerado",
+"PN38063GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (porcentaje) - Tasa de Desempleo (%)",
+"PN38064GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (porcentaje) - Tasa de Desempleo (%) - Por Género - Hombre",
+"PN38065GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (porcentaje) - Tasa de Desempleo (%) - Por Género - Mujer",
+"PN38066GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (porcentaje) - Tasa de Desempleo (%) - Por Grupos de Edad - 14 a 24 años",
+"PN38067GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (porcentaje) - Tasa de Desempleo (%) - Por Grupos de Edad - 25 a 44 años",
+"PN38068GM":"Empleo Mensual en Lima Metropolitana - Promedio móvil tres meses (porcentaje) - Tasa de Desempleo (%) - Por Grupos de Edad - 45 a más años",
+"PN38714BM":"Balanza comercial - valores FOB (millones US$) - Exportaciones",
+"PN38718BM":"Balanza comercial - valores FOB (millones US$) - Importaciones",
+"PN38724BM":"Balanza comercial (variación porcentual) - Índice de Precios de X",
+"PN38725BM":"Balanza comercial (variación porcentual) - Índice de Precios de M",
+"PN38726BM":"Balanza comercial (variación porcentual) - Términos de Intercambio",
+"PN38727BM":"Balanza comercial (variación porcentual) - Índice de Volumen de X",
+"PN38728BM":"Balanza comercial (variación porcentual) - Índice de Volumen de M",
+"PN38784BM":"Exportaciones de productos tradicionales (precios) - Mineros - Cobre - Precio (¢US$ por libras)",
+"PN38787BM":"Exportaciones de productos tradicionales (precios) - Mineros - Estaño - Precio (¢US$ por libras)",
+"PN38790BM":"Exportaciones de productos tradicionales (precios) - Mineros - Hierro - Precio (US$ por toneladas)",
+"PN38793BM":"Exportaciones de productos tradicionales (precios) - Mineros - Oro - Precio (US$ por onzas troy)",
+"PN38796BM":"Exportaciones de productos tradicionales (precios) - Mineros - Plata Refinada - Precio (US$ por onzas troy)",
+"PN38799BM":"Exportaciones de productos tradicionales (precios) - Mineros - Plomo - Precio (¢US$ por libras)",
+"PN38802BM":"Exportaciones de productos tradicionales (precios) - Mineros - Zinc - Precio (¢US$ por libras)",
+"PN38805BM":"Exportaciones de productos tradicionales (precios) - Mineros - Molibdeno - Precio (¢US$ por libras)",
+"PN38915BM":"Términos de intercambio de comercio exterior (índice 2007 = 100) - Índice de Precios Nominales - Exportaciones",
+"PN38916BM":"Términos de intercambio de comercio exterior (var% mensual) - Índice de Precios Nominales - Exportaciones",
+"PN38917BM":"Términos de intercambio de comercio exterior (var% acumulada) - Índice de Precios Nominales - Exportaciones",
+"PN38918BM":"Términos de intercambio de comercio exterior (var% 12 meses) - Índice de Precios Nominales - Exportaciones",
+"PN38919BM":"Términos de intercambio de comercio exterior (índice 2007 = 100) - Índice de Precios Nominales - Importaciones",
+"PN38920BM":"Términos de intercambio de comercio exterior (var% mensual) - Índice de Precios Nominales - Importaciones"
+},
+"labels":{
+"prices":"consumer prices, inflation",
+"gdp":"GDP, economic activity",
+"trade":"foreign trade, balance of payments",
+"reserves":"international reserves",
+"fx":"exchange rate",
+"rates":"interest rates",
+"jobs":"employment, unemployment",
+"pay":"wages, income",
+"money":"money supply, credit",
+"gov":"government finances, public debt",
+"confidence":"business expectations, confidence",
+"commodities":"commodity prices",
+"energy":"energy"
+}
 },
 {
 "k":"bcrp",
@@ -8031,7 +8451,37 @@
 "PD39760AM":"confidence",
 "PD39761AM":"confidence"
 },
-"names":{}
+"names":{
+"PN38921BM":"Términos de intercambio de comercio exterior (var% acumulada) - Índice de Precios Nominales - Importaciones",
+"PN38922BM":"Términos de intercambio de comercio exterior (var% 12 meses) - Índice de Precios Nominales - Importaciones",
+"PN38923BM":"Términos de intercambio de comercio exterior (índice 2007 = 100) - Términos de Intercambio",
+"PN38924BM":"Términos de intercambio de comercio exterior (var% mensual) - Términos de Intercambio",
+"PN38925BM":"Términos de intercambio de comercio exterior (var% acumulada) - Términos de Intercambio",
+"PN38926BM":"Términos de intercambio de comercio exterior (var% 12 meses) - Términos de Intercambio",
+"PD39753AM":"Expectativas empresariales sectoriales - Índice de expectativas de demanda por sus productos a 3 meses - Minería e Hidrocarburos",
+"PD39754AM":"Expectativas empresariales sectoriales - Índice de expectativas de la economía a 3 meses - Minería e Hidrocarburos",
+"PD39755AM":"Expectativas empresariales sectoriales - Índice de expectativas del sector a 3 meses - Minería e Hidrocarburos",
+"PD39757AM":"Expectativas empresariales sectoriales - Índice de expectativas de la economía a 12 meses - Minería e Hidrocarburos",
+"PD39758AM":"Expectativas empresariales sectoriales - Índice de expectativas del sector a 12 meses - Minería e Hidrocarburos",
+"PD39759AM":"Expectativas empresariales sectoriales - Índice de producción respecto al mes anterior - Minería e Hidrocarburos",
+"PD39760AM":"Expectativas empresariales sectoriales - Índice de ventas respecto al mes anterior - Minería e Hidrocarburos",
+"PD39761AM":"Expectativas empresariales sectoriales - Índice de órdenes de compra respecto al mes anterior - Minería e Hidrocarburos"
+},
+"labels":{
+"prices":"consumer prices, inflation",
+"gdp":"GDP, economic activity",
+"trade":"foreign trade, balance of payments",
+"reserves":"international reserves",
+"fx":"exchange rate",
+"rates":"interest rates",
+"jobs":"employment, unemployment",
+"pay":"wages, income",
+"money":"money supply, credit",
+"gov":"government finances, public debt",
+"confidence":"business expectations, confidence",
+"commodities":"commodity prices",
+"energy":"energy"
+}
 }
 ]
 },
@@ -8266,31 +8716,7 @@
 "ids":[
 [
 "148.3_INIVELNAL_DICI_M_26",
-"Consumer price index, national",
-"prices"
-]
-]
-},
-{
-"k":"ar_series",
-"t":"145.3_INGNACUAL_DICI_M_38",
-"c":"prices",
-"ids":[
-[
-"145.3_INGNACUAL_DICI_M_38",
-"Consumer price index, national, change on a year earlier",
-"prices"
-]
-]
-},
-{
-"k":"ar_series",
-"t":"145.3_INGNACNAL_DICI_M_15",
-"c":"prices",
-"ids":[
-[
-"145.3_INGNACNAL_DICI_M_15",
-"Consumer price index, national, change on a month earlier",
+"Consumer price index, national (December 2016 = 100)",
 "prices"
 ]
 ]
@@ -8340,18 +8766,6 @@
 "74.3_IIT_0_M_25",
 "Imports of goods",
 "trade"
-]
-]
-},
-{
-"k":"ar_series",
-"t":"174.1_RRVAS_IDOS_0_0_36",
-"c":"reserves",
-"ids":[
-[
-"174.1_RRVAS_IDOS_0_0_36",
-"International reserves",
-"reserves"
 ]
 ]
 }
@@ -9360,11 +9774,6 @@
 "k":"mospi",
 "t":"iip",
 "c":"output"
-},
-{
-"k":"mospi",
-"t":"wpi",
-"c":"ppi"
 }
 ]
 },

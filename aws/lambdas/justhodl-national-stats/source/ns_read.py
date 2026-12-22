@@ -192,17 +192,27 @@ def estat_dash(net, e):
     return N.finish(out)
 
 
+def _plain(t):
+    return re.sub(r"[^a-z0-9áéíóúñ]+", "", str(t or "").lower())
+
+
 def bcrp(net, e):
     """Peru's central bank: up to ten series in one address, whole history."""
     out = []
     ids = list(e["ids"])
     for i in range(0, len(ids), 10):
-        part = ids[i:i + 10]
+        part = sorted(ids[i:i + 10])                                 # the service answers in the order of the codes, not of the question
         f = e["f"]
         span = {"M": "1990-1/2100-12", "Q": "1980-1/2100-4", "A": "1950/2100", "D": "1995-1-1/2100-12-31"}[f]
         d = net.json("https://estadisticas.bcrp.gob.pe/estadisticas/series/api/%s/json/%s/ing" % ("-".join(part), span))
         names = [N.clean(s["name"]) for s in d["config"]["series"]]
+        if len(names) != len(part):
+            continue
+        want = {_plain(e["names"].get(c)): c for c in part if e["names"].get(c)}
+        part = [want.get(_plain(n), None if _plain(n) in want or len(want) == len(part) else c) for n, c in zip(names, part)]
         for k, code in enumerate(part):
+            if not code:
+                continue
             obs = []
             for r in d["periods"]:
                 nm = r["name"].replace("Set.", "Sep.").replace("Ene.", "Jan.").replace("Abr.", "Apr.").replace("Ago.", "Aug.").replace("Dic.", "Dec.")
@@ -215,7 +225,7 @@ def bcrp(net, e):
                 v = N.num(r["values"][k]) if k < len(r["values"]) else None
                 if p and p[0] and v is not None:
                     obs.append((p[0], v))
-            out.append({"id": code, "name": e["names"].get(code) or (names[k] if k < len(names) else code), "unit": e.get("units", {}).get(code), "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
+            out.append({"id": code, "name": "Peru, %s: %s" % (e["labels"].get(e["cats"].get(code), "statistics"), names[k]), "unit": e.get("units", {}).get(code), "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
     return N.finish(out)
 
 
@@ -364,6 +374,22 @@ def tw_cbc(net, e):
         nm = names[i] if i < len(names) else "column %d" % (i + 1)
         res.append({"id": "%s.%d" % (e["t"], i + 1), "name": "%s, %s" % (e["n"], nm), "unit": e.get("unit"), "freq": f, "cat": e["c"], "obs": obs})
     return _filter(N.finish(res), e)
+
+
+def boi(net, e):
+    """Bank of Israel: chosen series of one dataflow by their codes, whole history."""
+    names = {x[0]: x for x in e["ids"]}
+    raw = net.text("https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/%s/1.0/%s?format=csv" % (e["t"], ",".join(names)), wall=120)
+    import csv
+    acc = {}
+    for r in csv.DictReader(io.StringIO(raw)):
+        p, v = N.period(r.get("TIME_PERIOD")), N.num(r.get("OBS_VALUE"))
+        if r.get("SERIES_CODE") in names and p and v is not None:
+            acc.setdefault(r["SERIES_CODE"], [p[1], []])[1].append((p[0], v))
+    out = []
+    for c, (f, obs) in acc.items():
+        out.append({"id": c, "name": names[c][1], "unit": names[c][2], "freq": f, "cat": names[c][3], "obs": obs})
+    return N.finish(out)
 
 
 def il_cbs(net, e):
@@ -533,9 +559,8 @@ def cbr(net, e):
 
 MOSPI = {
     # India's statistics ministry: {read: [(path, fixed parameters, first year of the base)]}, newest base last so it wins
-    "cpi": ("cpi/getCPIIndex", [({"base_year": "2012", "series": "Current"}, 2013, 2025), ({"base_year": "2024", "series": "Current"}, 2025, 2100)]),
+    "cpi": ("cpi/getCPIIndex", [({"base_year": "2012", "series": "Current"}, 2013, 2025), ({"base_year": "2024"}, 2026, 2100)]),
     "iip": ("iip/getIIPMonthly", [({"base_year": "2011-12", "type": "General"}, 2012, 2100), ({"base_year": "2022-23", "type": "General"}, 2023, 2100)]),
-    "wpi": ("wpi/getWpiRecords", [({"base_year": "2011-12"}, 2012, 2100), ({"base_year": "2022-23"}, 2023, 2100)]),
 }
 
 
@@ -548,7 +573,7 @@ def mospi(net, e):
         for y in range(y0, min(y1, this) + 1):
             page = 1
             while page < 20:
-                q = dict(fixed, year=y, Format="JSON", limit=1000, page=page)
+                q = dict(fixed, year=y, Format="JSON", limit=100, page=page)
                 if e["t"] == "cpi":
                     q.update(sector_code=3)
                 try:
@@ -570,13 +595,12 @@ def mospi(net, e):
                         v = N.num(r.get(col))
                         if v is not None:
                             acc.setdefault((fixed["base_year"], nm, un, tuple(lab)), {})[p] = v
-                pages = int(((d.get("meta_data") or {}).get("totalPages")) or 1)
-                if page >= pages or not rows:
+                if len(rows) < 100:
                     break
                 page += 1
     if not acc:
         raise RuntimeError("no rows; " + "; ".join(bad[:3]))
-    ttl = {"cpi": "Consumer price index", "iip": "Index of industrial production", "wpi": "Wholesale price index"}[e["t"]]
+    ttl = {"cpi": "Consumer price index", "iip": "Index of industrial production"}[e["t"]]
     out = {}
     for (base, nm, un, lab), o in acc.items():
         key = (nm, lab) if un == "Percent" else (nm, lab, base)           # a yearly change joins across bases, an index does not
@@ -683,4 +707,4 @@ def pinksheet(net, e):
 
 READ = {k: v for k, v in list(globals().items()) if callable(v) and k in (
     "px", "dst", "cso", "sdmx", "insee", "ons", "estat_dash", "bcrp", "bcra", "ar_series", "ibge", "ipea", "opendosm", "singstat", "tw_cbc", "il_cbs", "flat",
-    "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi")}
+    "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi", "boi")}
