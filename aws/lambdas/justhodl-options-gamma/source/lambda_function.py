@@ -253,6 +253,33 @@ def interpret_gex(gex_total: float, zero_gamma: float, spot: float, vix: float) 
     return f"{regime}. {impact}{distance}"
 
 
+MARKERS = ("market_closed", "spot_unavailable", "no_options_feed")
+
+
+def last_reading(doc):
+    """(when, total GEX, regime) of the newest real reading a document holds, its own or the one it carries. A marker is not a reading:
+    each marker used to name the marker before it as the "last valid" one (2026-12-22)."""
+    doc = doc if isinstance(doc, dict) else {}
+    if doc.get("total_gex") is not None and doc.get("regime") not in MARKERS:
+        return doc.get("generated_at"), doc.get("total_gex"), doc.get("regime")
+    if doc.get("last_valid_total_gex") is not None and doc.get("last_valid_regime") not in MARKERS:
+        return doc.get("last_valid_at"), doc.get("last_valid_total_gex"), doc.get("last_valid_regime")
+    return None, None, None
+
+
+def empty_chain(existing, now):
+    """What an empty option chain means: the market is shut for the night, or no contract has come back for days (the feed is off)."""
+    at, _, _ = last_reading(existing)
+    try:
+        fresh = at is not None and (now - datetime.fromisoformat(str(at).replace("Z", "+00:00"))).total_seconds() < 5 * 86400
+    except (TypeError, ValueError):
+        fresh = False
+    if fresh:
+        return "market_closed", "Options market closed (weekend / holiday / outside regular hours). GEX cannot be computed live; last valid reading preserved."
+    return "no_options_feed", "No option contract could be read%s, so there is no dealer gamma reading. The options feed is off." % (
+        " since " + str(at)[:10] if at else "")
+
+
 def lambda_handler(event, context):
     s3 = boto3.client("s3")
     started = time.time()
@@ -283,9 +310,9 @@ def lambda_handler(event, context):
             "regime": "spot_unavailable",
             "interpretation": "Could not fetch SPY spot price from Polygon — likely transient API issue or rate limit. GEX cannot be computed; last valid reading preserved.",
             "spot_unavailable": True,
-            "last_valid_at": existing.get("generated_at") if existing else None,
-            "last_valid_total_gex": existing.get("total_gex") if existing else None,
-            "last_valid_regime": existing.get("regime") if existing else None,
+            "last_valid_at": last_reading(existing)[0],
+            "last_valid_total_gex": last_reading(existing)[1],
+            "last_valid_regime": last_reading(existing)[2],
             "polygon_errors": {"spot_err": market.get("spot_err"), "vix_err": market.get("vix_err")},
             "fetch_duration_s": round(time.time() - started, 1),
         }
@@ -312,27 +339,28 @@ def lambda_handler(event, context):
         except Exception:
             existing = {}
 
+        state, words = empty_chain(existing, datetime.now(timezone.utc))
         marker = {
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "underlying": UNDERLYING,
             "spot": spot,
             "vix": vix,
-            "regime": "market_closed",
-            "interpretation": "Options market closed (weekend / holiday / outside regular hours). GEX cannot be computed live; last valid reading preserved.",
-            "market_closed": True,
-            "last_valid_at": existing.get("generated_at") if existing else None,
-            "last_valid_total_gex": existing.get("total_gex") if existing else None,
-            "last_valid_regime": existing.get("regime") if existing else None,
+            "regime": state,
+            "interpretation": words,
+            "market_closed": state == "market_closed",
+            "last_valid_at": last_reading(existing)[0],
+            "last_valid_total_gex": last_reading(existing)[1],
+            "last_valid_regime": last_reading(existing)[2],
             "fetch_duration_s": round(time.time() - started, 1),
         }
         s3.put_object(Bucket=S3_BUCKET, Key=S3_KEY,
                       Body=json.dumps(marker).encode(),
                       ContentType="application/json", CacheControl="no-cache")
-        print(f"GEX: market closed — wrote marker (last valid: {marker['last_valid_at']})")
+        print(f"GEX: {state}, wrote marker (last valid: {marker['last_valid_at']})")
         return {
             "statusCode": 200,
             "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"},
-            "body": json.dumps({"ok": True, "market_closed": True}),
+            "body": json.dumps({"ok": True, "market_closed": state == "market_closed", "regime": state}),
         }
 
     gex = compute_gex(snapshot, spot)

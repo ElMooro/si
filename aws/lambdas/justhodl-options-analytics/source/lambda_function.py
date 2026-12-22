@@ -385,7 +385,8 @@ def lambda_handler(event=None, context=None):
                  if r["signal"] in ("GAMMA_SQUEEZE_SETUP", "SQUEEZE_PRIMED")][:20]
 
     payload = {
-        "engine": "justhodl-options-analytics", "version": "1.1.0", "ok": True,
+        "engine": "justhodl-options-analytics", "version": "1.1.0", "ok": bool(rows),
+        "status": "ok" if rows else "no option contract could be read: the options feed is off, so this is not a quiet market",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "thesis": ("Per-name options analytics on the Polygon options entitlement: dealer "
                    "gamma exposure (GEX/flip/walls), IV term structure + 25-delta skew + "

@@ -36,3 +36,21 @@ def test_no_contracts_is_no_gamma_warning():
     none = f(dict(strike_gamma={}, net=0, tcg=0, tpg=0, spy_price=700.0))
     assert none["regime"] == "NO_DATA" and none["total_gex"] is None and none["spy_price"] == 700.0
     assert f(dict(strike_gamma={700: -5.0}, net=-5, tcg=0, tpg=-5, spy_price=700.0))["regime"] == "NEGATIVE_GAMMA"
+
+
+def test_a_marker_is_never_the_last_reading():
+    from datetime import datetime, timezone
+    src = (SRC.parents[2] / "justhodl-options-gamma/source/lambda_function.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    ns = {"datetime": datetime}
+    exec(compile(ast.Module(body=[n for n in tree.body if getattr(n, "name", "") in ("last_reading", "empty_chain") or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "MARKERS")],
+                            type_ignores=[]), "gamma", "exec"), ns)
+    now = datetime(2026, 12, 22, 21, 0, tzinfo=timezone.utc)
+    real = {"generated_at": "2026-12-21T20:50:00+00:00", "total_gex": 1.2e9, "regime": "long_gamma"}
+    assert ns["last_reading"](real) == ("2026-12-21T20:50:00+00:00", 1.2e9, "long_gamma")
+    carried = {"generated_at": "2026-12-22T01:00:00+00:00", "regime": "market_closed", "last_valid_at": real["generated_at"], "last_valid_total_gex": 1.2e9, "last_valid_regime": "long_gamma"}
+    assert ns["last_reading"](carried)[0] == real["generated_at"] and ns["empty_chain"](carried, now)[0] == "market_closed"
+    marker = {"generated_at": "2026-12-21T21:50:29+00:00", "regime": "market_closed", "last_valid_at": "2026-12-21T21:45:29+00:00", "last_valid_total_gex": None, "last_valid_regime": "market_closed"}
+    assert ns["last_reading"](marker) == (None, None, None)
+    state, words = ns["empty_chain"](marker, now)
+    assert state == "no_options_feed" and "feed is off" in words
