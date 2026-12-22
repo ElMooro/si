@@ -1,20 +1,14 @@
-- `07:08:41` lambda 2026-12-22T06:13:58.000+0000, 3008 MB, 900 s, Successful
-- `07:11:03` took 142 s, status 200, error Unhandled
-**Status:** failure  
-**Duration:** 1950.4s  
-**Finished:** 2026-12-22T07:11:03+00:00  
-
-## Error
-
-```
-SystemExit: Lambda run failed or overran
-```
+- `07:14:20` lambda 2026-12-22T07:13:05.000+0000, 3008 MB, 900 s, Successful
+- `07:17:30` took 189 s, status 200, error None
+**Status:** success  
+**Duration:** 190.7s  
+**Finished:** 2026-12-22T07:17:30+00:00  
 
 ## Log
-- `07:11:03` answer: {"errorType":"Runtime.OutOfMemory","errorMessage":"RequestId: bd9b5487-83bc-4a21-ba50-d7e3f14db913 Error: Runtime exited with error: signal: killed"}
-- `07:11:03` data/beta-leaders/groups.json written 2026-12-22T05:37:26+00:00 (76593 bytes)
-- `07:11:03` data/beta-leaders/g/crypto.json written 2026-12-22T05:37:26+00:00 (205875 bytes)
-- `07:11:03` data/beta-leaders/g/semis.json written 2026-12-22T05:37:22+00:00 (401129 bytes)
-- `07:11:03` data/beta-leaders/g/gold.json written 2026-12-22T05:37:25+00:00 (415021 bytes)
-- `07:11:03` data/beta-leaders.json written 2026-12-22T05:37:21+00:00 (23933 bytes)
-- `07:11:03` groups.json version 2.0.0, 21 groups
+- `07:17:30` answer: {"ok": true, "as_of": "2026-12-21", "reading": {"date": "2026-12-21", "run_pts": 8.31, "pct": 90.9, "hb21": 10.73, "spx21": 2.42, "leaders": "sideways", "beta_state": "strong", "signal": "ON", "fresh_signal": false, "days_since_signal": 2, "last_signal": "2026-12-17", "text": "High-beta stocks are beating the S&P 500 by +8.3 points over 21 days (91st percentile of history) while the S&P 500 is sideways (+2.4% in 21 days). Signal conditions hold."}, "verdict": "Held up after 2010: better 3-month odds and shallower dips than an ordinary day.", "symbols": 64, "notes": {}, "group_notes": ["prices: 1508 of 1752 symbols ({\"bank\": 447, \"fmp\": 1305}); 1305 FMP calls", "S&P 500 since 1994: 1224 companies, 721 since removed; FMP has prices for 480 of the removed ones (the rest, mostly bankrupt or bought companies, are missing)", "Coin Metrics: 1100 of 1904 coin files have a daily price"], "groups": [{"id": "us", "reading": {"date": "2026-12-21", "pct": 90.9, "gap_pts": 8.31, "leaders_move": 2.42, "betas_move": 10.73, "sideways_band": 3.0, "leaders": "sideways", "signal": "ON", "strong": true, "fresh_signal": false, "last_signal": "2026-12-17", "days_since_signal": 2}, "edge": "tested", "record": {"train": {"from": "1996-01-01", "to": "2010-12-31", "n": 33, "sig63": 3.73, "up63": 69.7, "base63": 1.59, "baseup63": 62.2, "dip": -4.03, "basedip": -6.0, "bvl": 7.32}, "test": {"from": "2011-01-01", "to": "2026-12-21", "n": 12, "sig63": 5.55, "up63": 90.0, "base63": 3.04, "baseup63": 74.8, "dip": -2.52, "basedip": -4.45, "bvl": 1.87}, "all": {"from": "1996-01-01", "to": "2026-12-21", "n": 45, "sig63": 4.15, "up63": 74.4, "base63": 2.33, "baseup63": 68.7, "dip": -3.68, "basedip": -5.21, "bvl": 6.05}}, "seconds": null}, {"id": "crypto", "reading": {"date": "2026-12-20", "pct": 83.2, "gap_pts": 16.96, "leaders_move": -19.03, "betas_move": -2.07, "sideways_band": 7.13, "leaders": "falling", "signal": "OFF", "strong": false, "fresh_signal": false, "last_signal": "2026-09-20", "days_since_signal": 91}, "edge": "none", "record": {"train": {"from": "2016-12-21", "to": "2019-12-31", "n": 4, "sig63": 108.06, "up63": 50.0, "base63": 35.86, "baseup63": 55.5, "dip": -25.79, "basedip": -21.07, "bvl": 87.46}, "test": {"from": "2020-01-01", "to": "2026-12-20", "n": 9, "sig63": 19.92, "up63": 55.6, "base63": 15.31, "baseup63": 56.2, "dip": -16.39, "basedip": -16.35, "bvl": 14.2}, "all": {"from": "2016-12-21", "to": "2026-12-20", "n": 13, "sig63": 47.04, "up63": 53.8, "base63": 21.69, "baseup63": 56.0, "dip": -19.29, "basedip": -17.81, "bvl": 36.74}}, "seconds": null}, {"id": "semis", "reading": {"date": "2026-12-21", "pct": 39.4, "gap_pts": -1.96, "leaders_move": 6.55, "betas_move": 4.59, "sideways_band": 7.05, "leaders": "sideways", "signal": "OFF", "strong": false, "fresh_signal": false, "last_signal": "2026-12-07", "days_since_signal": 10}, "edge": "warning", "record": {"train": {"from": "1996-01-01", "to": "2010-12-31", "n": 37, "sig63": 2.04, "up63": 48.6, "base63": 3.83
+- `07:17:30` data/beta-leaders/groups.json written 2026-12-22T07:17:28+00:00 (76592 bytes)
+- `07:17:30` data/beta-leaders/g/crypto.json written 2026-12-22T07:17:28+00:00 (205875 bytes)
+- `07:17:30` data/beta-leaders/g/semis.json written 2026-12-22T07:17:26+00:00 (401129 bytes)
+- `07:17:30` data/beta-leaders/g/gold.json written 2026-12-22T07:17:27+00:00 (415021 bytes)
+- `07:17:30` data/beta-leaders.json written 2026-12-22T07:17:26+00:00 (23933 bytes)
+- `07:17:30` groups.json version 2.0.1, 21 groups
