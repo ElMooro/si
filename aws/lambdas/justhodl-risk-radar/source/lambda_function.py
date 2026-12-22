@@ -126,9 +126,9 @@ def load_value_traps():
     """symbol -> trap_reason from the asymmetric desk. Defensive."""
     out = {}
     try:
-        d = json.loads(s3.get_object(
+        d = __import__("current_document").current("data/asymmetric-scorer.json", json.loads(s3.get_object(
             Bucket=S3_BUCKET,
-            Key="data/asymmetric-scorer.json")["Body"].read())
+            Key="data/asymmetric-scorer.json")["Body"].read()))
         for r in d.get("value_traps", []) or []:
             if isinstance(r, dict) and r.get("symbol"):
                 out[r["symbol"].upper()] = r.get("trap_reason") or "value trap"

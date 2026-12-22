@@ -21,6 +21,9 @@ FILES = frozenset(('daily.json', 'measurements.json', 'composite.json',
 def covered(key):
     if not isinstance(key, str): return False
     normalized = key.removeprefix('data/')
+    # Retired with its last file from Aug 4 2026 still in the bucket: its August picks and prices kept
+    # voting in the ideas list and the master ranking until December.
+    if normalized in ('asymmetric-scorer.json', 'opportunities/asymmetric-equity.json'): return True
     return (normalized in ('provider-fund-flow-research.json', 'capital-flow-radar.json',
                            'flow-lookthrough.json', 'stealth-flow.json')
         or normalized.startswith('etf-flows/') and

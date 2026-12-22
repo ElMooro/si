@@ -86,7 +86,8 @@ def f2d(obj):
 def fs3(key):
     try:
         obj=s3.get_object(Bucket=S3_BUCKET,Key=key)
-        return json.loads(obj["Body"].read().decode("utf-8"))
+        # A call is logged only from a file someone still writes (three had stopped in September and November).
+        return __import__("current_document").current(key, json.loads(obj["Body"].read().decode("utf-8")))
     except Exception as e:
         print(f"[S3] {key}: {e}"); return {}
 

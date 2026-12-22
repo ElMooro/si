@@ -255,7 +255,7 @@ def lambda_handler(event, context):
     now = datetime.now(timezone.utc)
 
     # ─── 1. Load all inputs ─────────────────────────────────────────────
-    asym = get_s3_json("opportunities/asymmetric-equity.json", {})
+    asym = __import__("current_document").current("opportunities/asymmetric-equity.json", get_s3_json("opportunities/asymmetric-equity.json", {}))
     debate = get_s3_json("investor-debate/_index.json", {})
     regime = get_s3_json("regime/current.json", {})
     # audit 2026-09-08 FR-04: portfolio/state.json was never written by any engine (dead read);

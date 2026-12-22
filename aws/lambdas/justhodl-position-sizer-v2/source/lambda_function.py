@@ -243,7 +243,7 @@ def lambda_handler(event=None, context=None):
     open_positions = portfolio.get("open_positions") or []
 
     # 3. Load top asymmetric setups
-    asym = load_json("opportunities/asymmetric-equity.json", default={})
+    asym = __import__("current_document").current("opportunities/asymmetric-equity.json", load_json("opportunities/asymmetric-equity.json", default={}))
     setups = (asym.get("top_setups") or [])[:15]
 
     # 4. Only a valid, unexpired decision may modulate sizing. Zero risk caps

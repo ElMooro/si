@@ -97,6 +97,9 @@ def _read(key):
         return None
 
 
+MAX_SOURCE_DAYS = 10
+
+
 def list_outputs():
     keys = []
     # ops 5111: Delimiter="/" -- the undelimited walk over data/ (9.7M warehouse objects) timed out every run
@@ -107,6 +110,10 @@ def list_outputs():
                 continue
             low = k.lower()
             if any(sub in low for sub in SKIP_SUBSTR):
+                continue
+            # A pick is registered as made today only from a file written lately: a retired
+            # engine's August list was still being logged as new calls in December.
+            if o.get("LastModified") and (datetime.now(timezone.utc) - o["LastModified"]).days > MAX_SOURCE_DAYS:
                 continue
             keys.append(k)
     return keys

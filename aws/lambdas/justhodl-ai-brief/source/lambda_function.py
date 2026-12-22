@@ -683,7 +683,7 @@ def lambda_handler(event=None, context=None):
     sectors     = __import__('sector_research').decision_view(load_json("data/sector-rotation.json"))
     momentum    = load_json("data/momentum-scanner.json")
     allocator   = load_json("data/allocator.json")
-    asymmetric  = load_json("opportunities/asymmetric-equity.json")
+    asymmetric  = __import__("current_document").current("opportunities/asymmetric-equity.json", load_json("opportunities/asymmetric-equity.json"))
     risk_sizer  = load_json("risk/recommendations.json")
     auction     = load_json("data/auction-crisis.json")
     ed_stress   = load_json("data/eurodollar-stress.json")
