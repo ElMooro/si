@@ -170,3 +170,10 @@ test('the publish step leaves the tools\' own colours alone', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'jh-chart-drawpro.js'), 'utf8');
   assert.ok(src.includes('jh-reskin-skip'));
 });
+
+test('the icons over the chart keep their clicks while a tool is in hand', () => {
+  // the Windows app test of Dec 22: with a tool picked and nothing begun, every icon row on the chart was dead
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'jh-chart-drawpro.js'), 'utf8');
+  assert.match(src, /function onDown\(ev\) \{\s+if \(!C \|\| chartButton\(ev\)\) return;/);
+  assert.match(src, /if \(chartButton\(ev\)\) return;\s+\/\/ the engine never sees a click/);
+});

@@ -301,6 +301,16 @@ def desktop(t):
     t.page.keyboard.press("Delete")
     t.wait()
     t.ok("Delete removes the selected drawing", t.st()["n"] == n0)
+    # with a tool in hand the icons over the chart still work, and the tool stays in hand
+    t.tool("trend")
+    f0 = ev(t.page, "() => window.jhGetView().mode")
+    t.press("#legend [data-q='unit:pc1']")
+    t.wait(1500)
+    f1 = ev(t.page, "() => window.jhGetView().mode")
+    t.ok("an icon over the chart works with a tool in hand", f0 != f1 and t.st().get("tool") == "trend" and not t.st()["dbg"].get("place"), {"before": f0, "after": f1, "tool": t.st().get("tool")})
+    t.tool("cursor")
+    t.press("#legend [data-q='unit:pc1']")
+    t.wait(1500)
     # the lists beside the rail
     ev(t.page, "() => { document.documentElement.classList.add('jhrk-tools'); const e = document.querySelector('#rail'); if (e) e.dispatchEvent(new MouseEvent('mouseenter', {bubbles: true})); }")
     t.page.mouse.move(3, 420)
