@@ -606,6 +606,8 @@ def _http_error(code, msg):
     }
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     t0 = time.time()
 
@@ -716,7 +718,3 @@ def lambda_handler(event, context):
           f"signal={result['signal_label']} ({result['signal_score']}/100), "
           f"elapsed={result['elapsed_s']}s")
     return _http_ok(result)
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)

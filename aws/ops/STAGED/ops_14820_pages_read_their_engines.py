@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 from ops_report import report  # noqa: E402
 
-AFTER = datetime.fromisoformat("2026-12-22T04:29:32+00:00")
+AFTER = datetime.fromisoformat("2026-12-22T04:39:19+00:00")
 FN = {"tax-plan.html": "tax-plan", "wealth-plan.html": "wealth-plan", "flow.html": "options-flow", "screener/": "stock-screener", "edge.html": "edge-engine"}
 
 

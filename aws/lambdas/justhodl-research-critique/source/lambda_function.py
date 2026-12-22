@@ -389,6 +389,8 @@ def write_critique(ticker: str, critique: dict) -> str:
 # ═════════════════════════════════════════════════════════════════════
 # Handler
 # ═════════════════════════════════════════════════════════════════════
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     t0 = time.time()
     # Routing: HTTP query string OR direct invoke payload
@@ -570,7 +572,3 @@ def lambda_handler(event, context):
         },
         "body": json.dumps(out, default=str),
     }
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)

@@ -34,6 +34,8 @@ def weekly():
     return _STATE["weekly"]
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     qs = (event.get("queryStringParameters") or {})
     if qs.get("diag"):                      # ops 3276: client telemetry
@@ -57,7 +59,3 @@ def lambda_handler(event, context):
     return {"statusCode": 200, "headers": HDRS,
             "body": json.dumps({"sym": sym, "n": len(pts),
                                 "points": pts})}
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)

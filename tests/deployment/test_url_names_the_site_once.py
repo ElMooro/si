@@ -28,4 +28,4 @@ def test_every_engine_a_page_calls_at_its_own_address_names_the_site_once():
                'tax-plan', 'wealth-plan', 'research-critique'):
         code = text('aws', 'lambdas', 'justhodl-' + fn, 'source', 'lambda_function.py')
         assert re.search(r'Access-Control-Allow-Origin', code), fn
-        assert code.rstrip().endswith('lambda_handler = __import__("url_cors").once(lambda_handler)'), fn
+        assert '\n@__import__("url_cors").once\ndef lambda_handler(' in code, fn

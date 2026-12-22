@@ -589,6 +589,8 @@ def cors_response(status, body):
     }
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event=None, context=None):
     started = time.time()
     event = event if isinstance(event, dict) else {}
@@ -670,7 +672,3 @@ def lambda_handler(event=None, context=None):
         )
 
     return cors_response(200, result)
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)

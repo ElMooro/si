@@ -173,6 +173,8 @@ def engine_correlation():
             'signal': 'BREAKDOWN' if alerts else 'NORMAL'}
 
 @track_errors
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     cors = {
         'Access-Control-Allow-Origin': '*',
@@ -270,7 +272,3 @@ def lambda_handler(event, context):
         print('ERROR: ' + str(e))
         return {'statusCode': 500, 'headers': cors,
                 'body': json.dumps({'error': str(e), 'detail': err[:500]})}
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)

@@ -804,6 +804,8 @@ def _agent_for_token(tok):
 
 
 @track_errors
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     chain_guard.begin(event, context)  # trigger cap: continue the chain this run was started by (a root otherwise)
     event = event or {}
@@ -881,7 +883,3 @@ def lambda_handler(event, context):
             "headers": {"Content-Type": "application/json",
                         "Access-Control-Allow-Origin": "*"},
             "body": json.dumps(res, default=str)}
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)

@@ -287,6 +287,8 @@ def handle_send_test(body, headers, origin):
     ok, status = _send_to_subscription(item, payload)
     return _resp(200, {"ok": ok, "http_status": status}, origin)
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     method = (event.get("requestContext", {}).get("http", {}).get("method") or event.get("httpMethod") or "GET").upper()
     raw_path = event.get("rawPath") or event.get("path") or "/"
@@ -321,7 +323,3 @@ def lambda_handler(event, context):
             "vapid_configured": bool(_VAPID.get("public_b64")),
         }, origin)
     return _resp(404, {"error": "not_found", "path": raw_path}, origin)
-
-
-# The address pages call names the site itself; naming it here too made browsers refuse the answer.
-lambda_handler = __import__("url_cors").once(lambda_handler)
