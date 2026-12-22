@@ -54,3 +54,17 @@ def test_without_the_list_nothing_changes():
     asked = []
     out = _with(asked, lambda: F.bars(S3({}), "b", "NYSE:BK"))
     assert out["fmp_symbol"] == "BK" and asked == ["BK"]
+
+
+def test_a_new_ticker_that_starts_on_the_day_of_the_change_keeps_the_days_before():
+    day = lambda m, d, c: ["2026-%02d-%02d" % (m, d), c, c, c, c, None]  # noqa: E731
+    books = {"SKYD": [day(10, 6 + i, 10.0) for i in range(12)], "PSKY": [day(9, 10 + i, 9.8) for i in range(20)] + [day(10, 5, 9.8)]}
+    s3 = S3({F.CHANGES: json.dumps({"renamed": {"PSKY": {"to": "SKYD", "on": "2026-10-06"}}}).encode()})
+
+    def lane():
+        F.history = lambda sym, pages=4: books[sym]
+        return F.bars(s3, "b", "NASDAQ:PSKY")
+    out = _with([], lane)
+    assert out["fmp_symbol"] == "SKYD" and len(out["ohlc"]) == 33 and out["ohlc"][20][0] == "2026-10-05" and out["ohlc"][21][0] == "2026-10-06"
+    books["PSKY"][-1] = day(10, 5, 30.0)
+    assert len(_with([], lane)["ohlc"]) == 12, "a price that jumps is another company"

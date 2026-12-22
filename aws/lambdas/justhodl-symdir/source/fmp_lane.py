@@ -152,6 +152,21 @@ def now_called(s3, bucket, tv_id):
     return str(to).replace(".", "-") if to else None
 
 
+def _before_the_change(rows, old):
+    """FMP usually moves a listing's whole history to the new ticker; for some (PSKY to SKYD) the new one starts on the day of the
+    change.  Then the days before come from the old ticker, only when its last close sits next to the new ticker's first one."""
+    if not rows or rows[0][0] < _CHANGED["map"].get(old.replace("-", "."), {}).get("on", "9999"):
+        return rows
+    try:
+        older = [r for r in history(old) if r[0] < rows[0][0]]
+    except RuntimeError:
+        return rows
+    if not older:
+        return rows
+    away = (datetime.fromisoformat(rows[0][0]) - datetime.fromisoformat(older[-1][0])).days
+    return older + rows if away <= 7 and abs(rows[0][4] / older[-1][4] - 1) <= 0.25 else rows
+
+
 def key():
     return os.environ.get("FMP_KEY") or os.environ.get("FMP_API_KEY") or ""
 
@@ -281,6 +296,8 @@ def bars(s3, bucket, tv_id, refresh=False):
             if doc and doc.get("ohlc"):
                 return doc                              # FMP unreachable: the older bank still answers
             continue
+        if sym == to:
+            rows = _before_the_change(rows, tv_id.split(":", 1)[1].upper().replace(".", "-"))
         if len(rows) >= 8:
             new = {"tv_symbol": tv_id.upper(), "fmp_symbol": sym, "ohlc": rows, "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                    "version": VERSION, "source": "FMP daily history (%s)" % sym}
