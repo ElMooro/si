@@ -28,6 +28,7 @@ import json, os, time, gzip, urllib.request
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 import boto3
+import insider_hygiene
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -37,7 +38,7 @@ OUT_KEY = "data/insider-radar.json"
 UP_STATE = "data/_upside/state.json.gz"
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLYGON_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-VERSION = "1.2.2"
+VERSION = "1.3.0"
 DIAG = []
 RANK = (("CEO", 3.0), ("CHIEF EXECUTIVE", 3.0), ("CFO", 2.8), ("CHIEF FINANCIAL", 2.8),
          ("PRESIDENT", 2.4), ("COO", 2.2), ("CHAIR", 2.2), ("DIRECTOR", 1.8),
@@ -175,6 +176,21 @@ def normalize(raw):
     return out
 
 
+def believable(buys, refs):
+    """(rows whose price the tape can carry, rows set aside with the reason). A price five times off the tape is a filing
+    typed in pesos or with a slipped decimal point: 15.9 million shares "at $203" of a $0.15 stock led the list at $3.2bn."""
+    kept, aside, _ = insider_hygiene.screen([{**b, "insider_name": b.get("insider"), "txn_date": b.get("date")} for b in buys], refs)
+    aside = [{**a, "insider": a.get("insider_name"), "date": a.get("txn_date")} for a in aside]
+    good = []
+    for r in kept:
+        far = r.get("tape_ratio")
+        if r.get("price_check") == "off_tape" and far and (far >= 5 or far <= 0.2):
+            aside.append({**r, "reason": "the price in the filing is %s the market price" % insider_hygiene._times(far)})
+        else:
+            good.append(r)
+    return good, aside
+
+
 def weight(title):
     t = (title or "").upper()
     for k, w in RANK:
@@ -229,6 +245,11 @@ def lambda_handler(event=None, context=None):
             source = "s3_sec_briefs" if raw else "unavailable"
         rows = normalize(raw)
     buys = [r for r in rows if r["date"] >= cutoff and r["type"].upper().startswith("P")]
+    aside = []
+    if _book is not None and _book.available():
+        refs = {t: _book.lookup(t, list(insider_hygiene.REF_FIELDS)) for t in {b["ticker"] for b in buys}}
+        buys, aside = believable(buys, {t: r for t, r in refs.items() if r})
+        DIAG.append("prices the tape can't carry: %d of %d rows set aside" % (len(aside), len(aside) + len(buys)))
     sells_n = sum(1 for r in rows if r["date"] >= cutoff and r["type"].upper().startswith("S"))
     for b in buys:
         b["w"] = weight(b["title"])
@@ -357,6 +378,7 @@ def lambda_handler(event=None, context=None):
             "source_used": source, "n_raw": len(rows),
             "window_days": 30, "n_buys": len(buys), "n_sells": sells_n,
             "latest_buys": buys[:40],
+            "set_aside": [{k: a.get(k) for k in ("ticker", "date", "insider", "shares", "price", "value", "tape_price", "reason")} for a in aside[:40]],
             "clusters": clusters[:20],
             "finviz_buys": fv_buys, "finviz_sells": fv_sells, "finviz_buy_confirm": fv_confirm,
             "decline_buys": decline_buys,
