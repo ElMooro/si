@@ -7,6 +7,7 @@ import json
 import math
 import os
 import random
+import zlib  # the made-up market is the same on every run (hash() changes from run to run and failed one release)
 import sys
 import urllib.parse
 from datetime import date, timedelta
@@ -71,7 +72,7 @@ class World:
     def daily(self, sym):
         if sym in self.px:
             return self.px[sym]
-        r = random.Random(hash(sym) % 100000)
+        r = random.Random(zlib.crc32(str(sym).encode()) % 100000)
         c = self.co.get(sym)
         a = c["born"] if c else date(1994, 6, 1)
         b = (c["died"] if c and c["died"] else TODAY)
@@ -86,7 +87,7 @@ class World:
 
     def statements(self, t):
         c = self.co[t]
-        r = random.Random(hash(t) % 99991)
+        r = random.Random(zlib.crc32(str(t).encode()) % 99991)
         inc, bal, cfs = [], [], []
         y0 = max(1993, c["born"].year - 1)
         y1 = (c["died"].year - 1) if c["died"] else TODAY.year - 1
@@ -123,7 +124,7 @@ def changes():
 
 
 def fred_series(sid):
-    r = random.Random(hash(sid) % 1000)
+    r = random.Random(zlib.crc32(str(sid).encode()) % 1000)
     out = []
     d = date(1985, 1, 1)
     lvl = {"CPIAUCNS": 100.0, "DTB3": 4.0, "CFNAIMA3": 0.0}.get(sid, 100.0)
