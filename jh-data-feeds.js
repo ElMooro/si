@@ -90,6 +90,12 @@
           if (j.fields && j.fields.vix) bits.push("vix " + j.fields.vix.value);
           if (j.n != null) bits.push("n=" + j.n);
           card.querySelector(".jh-df-stat").textContent = bits.filter(Boolean).join(" \u00b7 ") || JSON.stringify(j).slice(0, 140);
+          // the day the file says it was written, in amber once it is more than ten days old
+          var day = String(j.generated_at || j.updated_at || j.as_of || j.generated || "").slice(0, 10);
+          if (/^20\d\d-\d\d-\d\d$/.test(day)) {
+            var old = (Date.now() - Date.parse(day)) / 864e5 > 10;
+            card.appendChild(el("div", "margin-top:4px;font-size:11px;color:" + (old ? "#ffb020" : "#6b7890"), (old ? "Stopped, last written " : "Written ") + day));
+          }
         })
         .catch(function (e) {
           card.querySelector(".jh-df-stat").textContent = "missing " + e;

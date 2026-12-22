@@ -131,3 +131,12 @@
   s.defer=true;
   document.head.appendChild(s);
 })();
+(function(){
+  /* 2026-12-22: a page that still loads a retired engine's last file says so at the top, with the day it stopped. */
+  if(window.__jhStoppedFilesHook)return;
+  window.__jhStoppedFilesHook=true;
+  var s=document.createElement("script");
+  s.src="/jh-stopped-files.js?v=20261222a";
+  s.defer=true;
+  document.head.appendChild(s);
+})();
