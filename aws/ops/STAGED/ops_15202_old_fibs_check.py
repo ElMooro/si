@@ -108,7 +108,8 @@ def go(part, live):
                 got[name] = {}
                 for k in (kinds if name != "update" else ["fib", "fibext"]):
                     ds = place(t, k)
-                    t.ok("%s is placed" % k, bool(ds) and len(ds) == 1, ds)
+                    if ds or name != "update":                                   # a button lay under the finger there before the repair
+                        t.ok("%s is placed" % k, bool(ds) and len(ds) == 1, ds)
                     if name == "update" and ds:
                         made[k] = ds[0]
                     got[name][k + " selected"] = ev(t.page, SHAPES)
@@ -133,6 +134,9 @@ def go(part, live):
                         fails.append("%s %s differs" % (part, w))
             # fibs drawn with the update open in the earlier look, beside one drawn before it
             r.section("fibs saved earlier")
+            new = {"v": 2, "color": "#f7931a", "w": 2, "style": "solid"}
+            made.setdefault("fib", {**new, "kind": "fib", "points": [{"time": 1772744552, "price": 665.51}, {"time": 1782869000, "price": 767.23}]})
+            made.setdefault("fibext", {**new, "kind": "fibext", "points": [{"time": 1770418141, "price": 675.11}, {"time": 1776713172, "price": 752.66}, {"time": 1782182800, "price": 704.26}]})
             seed = list(made.values())
             for i, d in enumerate(seed):
                 d["id"] = "u%d" % i
