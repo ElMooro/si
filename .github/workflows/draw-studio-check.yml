@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [stay-second, stay-secondphone, fib-second, second, secondphone, desktop, phone]
+        part: [fib-secondphone, stay-phone, stay-secondphone, stay-desktop]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
