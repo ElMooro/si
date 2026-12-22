@@ -1,23 +1,157 @@
-executing-against: 581a69ff3845cbe83badacbdbd360224b8a5ef4b
-── 1. code and runs ──
-[01:37:35] ✅ pick-models 1.2.0 published: {"engine": "justhodl-pick-models", "version": "1.2.0", "at": "2026-12-22T01:26:14+00:00", "as_of": "2026-12-21", "month_end": "2026-11-30", "counts": {"edge": 5, "risk": 7, "none": 14}, "stocks": 501, "sym_written": 497, "bytes": {"monthly": 37066, "doc": 22738, "record": 91869, "stocks": 68775}, "elapsed_seconds": 98.8}
-[01:37:38] tool-verdicts: {"headline": "24 tools are proven, 28 cut risk, 52 moved to reference and 21 were never tested.", "counts": {"edge": 24, "risk": 28, "weak": 6, "none": 46, "untested": 21}, "missing": [], "not_read": [], "changes": [{"date": "2026-12-22", "id": "pm_annprem", "name": "Picking model: Earnings-month premium", "from": "untested", "to": "edge"}, {"date": "2026-12-22", "id": "ddwarn", "name": "Default-risk warning", "from": "untested", "to": "risk"}, {"date": "2026-12-22", "id": "pm_dd", "name": "Picking model: Distance to default", "from": "untested", "to": "risk"}, {"date": "2026-12-22", "id": "pm
-── 2. documents ──
-[01:37:38] ✅ all nine new models published
-[01:37:38] ✅ default-risk warning: verdict risk, 79 flagged
-[01:37:38] ✅ tested-and-left-out list published
-[01:37:38] ✅ tool verdicts list every new tool
-── 3. live pages ──
-[01:37:38] ✅ justhodl.ai serves the new pick-models page and script
-[01:37:38] installing playwright
-[01:37:44] desktop: {"ready": "1", "tiles": 4, "tileText": "Flagged today79S&P 500 members in the riskiest fifth by distance to default | Crash odds 2011-20262.1xfell 15%+ the next month 6.5% of the time vs 3.1% for all members | Crash odds 1996-20101.9xwhen the rule was set: 9.7% vs 5.2% | VerdictCUTS RISKaverage month +0.00% vs all members since 2011 (t 0.01): a crash warning, not a return signal", "first": "SPY", "rows": 80, "ids": ["vmq", "bond_mom", "annprem", "bond", "season", "com_val", "high52", "def", "dd", "lowvol", "lowbeta", "lowcorr", "nsi", "resmom", "qmj", "indmom", "agr", "lowivol", "gpa", "sector", "strev", "magic", "lowdbeta", "country", "gem", "com_mom"], "head": ["#", "Stock", "Sector", "V+M+Q", "Defensive", "Resid mom", "52w high", "Industry mom", "Low beta", "Buybacks", "Asset growth", "Magic", "QMJ", "Earnings month", "Seasonal", "Default safety", "Low vol", "Low corr", "Traps"], "chips": 14, "left": 6, "nan": false, "wide": false}
-[01:37:44] ✅ desktop: default-risk warning (S&P 500 first, 80 rows), nine new models in the scorecard, new columns, left-out list
-[01:37:44] ✅ desktop: page fits the screen width
-[01:37:47] ✅ desktop: proven-tools.html lists the new tools
-[01:37:50] phone-390: {"ready": "1", "tiles": 4, "tileText": "Flagged today79S&P 500 members in the riskiest fifth by distance to default | Crash odds 2011-20262.1xfell 15%+ the next month 6.5% of the time vs 3.1% for all members | Crash odds 1996-20101.9xwhen the rule was set: 9.7% vs 5.2% | VerdictCUTS RISKaverage month +0.00% vs all members since 2011 (t 0.01): a crash warning, not a return signal", "first": "SPY", "rows": 80, "ids": ["vmq", "bond_mom", "annprem", "bond", "season", "com_val", "high52", "def", "dd", "lowvol", "lowbeta", "lowcorr", "nsi", "resmom", "qmj", "indmom", "agr", "lowivol", "gpa", "sector", "strev", "magic", "lowdbeta", "country", "gem", "com_mom"], "head": ["#", "Stock", "Sector", "V+M+Q", "Defensive", "Resid mom", "52w high", "Industry mom", "Low beta", "Buybacks", "Asset growth", "Magic", "QMJ", "Earnings month", "Seasonal", "Default safety", "Low vol", "Low corr", "Traps"], "chips": 14, "left": 6, "nan": false, "wide": false}
-[01:37:50] ✅ phone-390: default-risk warning (S&P 500 first, 80 rows), nine new models in the scorecard, new columns, left-out list
-[01:37:50] ✅ phone-390: page fits the screen width
-[01:37:53] ✅ phone-390: proven-tools.html lists the new tools
-[01:37:53] ✅ hf tools batch 4 live: engine, verdicts, pick-models page and proven tools, desktop and phone
+executing-against: 0513d78dc2c9983b97ad85f0207f393bfc0937d1
+ops 14811 - every page opened
+[03:18:53] desktop: 691 of 691 pages opened in 2736 s
+[03:19:58] pages 718; did not open 0; script errors 2; files missing 50; NaN or undefined 4; still loading 556; short 1; too wide on phone 0
+[03:19:58] ## load: 23 kinds
+[03:19:58] load 982 x jed-msg: Loading…: aaii.html, 10kq-filings.html, 8k-items.html
+[03:19:58] load 906 x jlh-wait: Loading the full history…: 13f.html, 13f.html, 13f.html
+[03:19:58] load 6 x wlbody dim: loading…: tradingview.html, tradingview.html, tradingview.html
+[03:19:58] load 2 x riskLevel: LOADING...: ny-fed.html, ofr.html
+[03:19:58] load 2 x ps-lbl: Reading: sell.html, phone:sell.html
+[03:19:58] load 1 x duck-status: loading wasm…: analytics.html
+[03:19:58] load 1 x SPAN: Reading International, Inc (Class B: borrow-cost.html
+[03:19:58] load 1 x l: Reading: credit-before-equity.html
+[03:19:58] load 1 x small dim: Loading cross-market flows…: data-census.html
+[03:19:58] load 1 x small dim: Loading the corporate-bid switch…: data-census.html
+[03:19:58] load 1 x small dim: Loading world map · crisis analogs · AI interpretation…: data-census.html
+[03:19:58] load 1 x small dim: Loading every canary mechanism…: data-census.html
+[03:19:58] load 1 x small dim: Loading X-Ray card map…: data-census.html
+[03:19:58] load 1 x small dim: Loading slow-money flows…: data-census.html
+[03:19:58] load 1 x SPAN: Reading International, Inc.: earnings.html
+[03:19:58] load 1 x t#-meta: loading…: engines-data.html
+[03:19:58] load 1 x statusMsg: Fetching # series... (# left): fred.html
+[03:19:58] load 1 x defcon-interp: Reading:: intelligence/index.html
+[03:19:58] load 1 x status: Loading quality, inventory and capex packets.: quality-cycle.html
+[03:19:58] load 1 x l sort: Reading of: sovereign-desk.html
+[03:19:58] load 1 x timestamp: Loading…: tax-plan.html
+[03:19:58] load 1 x metaLine: Loading…: watchlist.html
+[03:19:58] load 1 x SPAN: Reading: world-indices.html
+[03:19:58] ## err: 29 kinds
+[03:19:58] err 9 x no data: my-heatmap.html, my-heatmap.html, my-heatmap.html
+[03:19:58] err 6 x self-invoke analysis could not run: handler module lambda_function.lambda_handler not found in package (# file: integrity.html, integrity.html, integrity.html
+[03:19:58] err 4 x No data.: cross-asset.html, crypto-risk.html, earnings-whisper.html
+[03:19:58] err 2 x A tick passes, a cross fails, a question mark could not be checked (no fund flows on record, or too little his: buy-screener.html, phone:buy-screener.html
+[03:19:58] err 2 x NO DATA: canaries.html, desk-v2.html
+[03:19:58] err 2 x An unavailable comparison means the producer could not establish comparable statement windows. Inspect individ: cash-profitability.html, earnings-quality.html
+[03:19:58] err 2 x No data yet (first run needs #+ quarters cached): earnings/index.html, earnings/index.html
+[03:19:58] err 2 x Error: Failed to fetch: tax-plan.html, wealth-plan.html
+[03:19:58] err 2 x Could not load data/pm-decision.json. HTTP #: workspace.html, workspace.html
+[03:19:58] err 1 x Error loading predictions: Failed to fetch: ai_predictions.html
+[03:19:58] err 1 x The market rules are read every Friday since January # with only what had been published by then (monthly figu: buy-check.html
+[03:19:58] err 1 x Each row is one measure, most stressed now at the top. Each cell is that month's rank in the measure's own rec: crisis.html
+[03:19:58] err 1 x The balance of shares that failed to be delivered at the clearing house, for every security and every settleme: fails-to-deliver.html
+[03:19:58] err 1 x failed to deliver, outstanding: fails-to-deliver.html
+[03:19:58] err 1 x The New York Fed's Primary Dealer Statistics: what the primary dealers failed to deliver and failed to receive: fails-to-deliver.html
+[03:19:58] err 1 x A balance is the net number of shares that had failed to be delivered at the clearing house as of that settlem: fails-to-deliver.html
+[03:19:58] err 1 x { "calls_eligible": false, "contract": "geopolitical-news-research.v#", "entries": [ { "entry_id": "#c#cefae#a: geo-risk.html
+[03:19:58] err 1 x Billions of dollars a month, as first released. A gap is a month whose release the bank could not read; nothin: korea-trade.html
+[03:19:58] err 1 x not read: the bank could not read this month's release: korea-trade.html
+[03:19:58] err 1 x The reading could not be read.: manufacturing.html
+[03:19:58] err 1 x Unverified — catalyst exists, terms could not be priced (#): merger-arb.html
+[03:19:58] err 1 x Models funds use that could not be tested honestly on free data: pick-models.html
+[03:19:58] err 1 x Complete current private inputs could not be loaded. Missing data does not mean zero risk.: portfolio/index.html
+[03:19:58] err 1 x Failed to load: JSON source is unavailable: portfolio/index.html
+[03:19:58] err 1 x ⚠ Failed to load: HTTP #: risk-sizer.html
+[03:19:58] err 1 x GM Stock Just Did What Anthropic Couldn't: screener/index.html
+[03:19:58] err 1 x Test a trading rule on any stock, fund, index or coin from # to today, and see whether it beats simply holding: strategy-backtest.html
+[03:19:58] err 1 x PRICE MISSING: # tickers couldn't be priced: track-record.html
+[03:19:58] err 1 x The extension only reads your notes and sends them to your own JustHodl ingest endpoint. No data goes anywhere: tv-notes.html
+[03:19:58] ## files: 89 kinds
+[03:19:58] files 6 x # https://justhodl-data-proxy.raafouis.workers.dev/workspace/home: downloads.html, download.html, index.html
+[03:19:58] files 4 x # https://financialmodelingprep.com/image-stock/NDTH.png: chart-pro.html, chart.html, charts.html
+[03:19:58] files 4 x # https://financialmodelingprep.com/image-stock/NALO.png: chart-pro.html, chart.html, charts.html
+[03:19:58] files 4 x # https://financialmodelingprep.com/image-stock/NAHB.png: chart-pro.html, chart.html, charts.html
+[03:19:58] files 4 x # https://financialmodelingprep.com/image-stock/XAI.png: chart-pro.html, chart.html, charts.html
+[03:19:58] files 4 x # https://financialmodelingprep.com/image-stock/SWPT.png: chart-pro.html, chart.html, charts.html
+[03:19:58] files 4 x # https://financialmodelingprep.com/image-stock/VXN.png: chart-pro.html, chart.html, charts.html
+[03:19:58] files 3 x # https://financialmodelingprep.com/image-stock/TNX.png: chart-pro.html, chart.html, phone:chart.html
+[03:19:58] files 3 x # https://financialmodelingprep.com/image-stock/MMTH.png: chart-pro.html, chart.html, phone:chart.html
+[03:19:58] files 3 x # https://api.justhodl.ai/agent/cftc-positioning/futures: cftc.html, positioning/index.html, positioning.html
+[03:19:58] files 2 x # /data/warm/fundamentals-history/t/SPY.json.gz: buy-check.html, phone:buy-check.html
+[03:19:58] files 2 x # https://financialmodelingprep.com/image-stock/USNO.png: chart-pro.html, phone:chart.html
+[03:19:58] files 2 x # https://financialmodelingprep.com/image-stock/TOTAL.png: chart-pro.html, charts.html
+[03:19:58] files 2 x # https://financialmodelingprep.com/image-stock/IRUS.png: chart.html, charts.html
+[03:19:58] files 2 x # https://financialmodelingprep.com/image-stock/ICSA.png: charts.html, phone:chart.html
+[03:19:58] files 2 x # https://financialmodelingprep.com/image-stock/NCFI.png: charts.html, phone:chart.html
+[03:19:58] files 2 x # https://api.justhodl.ai/agent/cftc-positioning/cot/all: cftc/index.html, cftc.html
+[03:19:58] files 2 x # https://api.justhodl.ai/data/frontrun-sniffer-history.json: classic-dashboard.html, frontrun.html
+[03:19:58] files 2 x # https://api.justhodl.ai/data/frontrun-sniffer.json: classic-dashboard.html, frontrun.html
+[03:19:58] files 2 x # /portfolio/pnl-history.json: performance.html, portfolio.html
+[03:19:58] files 2 x # /portfolio/pnl-daily.json: performance.html, portfolio.html
+[03:19:58] files 1 x # /data/brain-constitution.json: ai-interpret.html
+[03:19:58] files 1 x # /api/v#/factory/view: ai.html
+[03:19:58] files 1 x # https://api.justhodl.ai/ai/inventory: ai.html
+[03:19:58] files 1 x # https://api.justhodl.ai/ai/read: ai.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/ai/inventory: ai.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/ai/read: ai.html
+[03:19:58] files 1 x # /api/v#/factory/chat: ai.html
+[03:19:58] files 1 x failed net::ERR_FAILED https://macro-data-lake.s#.amazonaws.com/predictions/ai_output.json: ai_predictions.html
+[03:19:58] files 1 x # https://api.justhodl.ai/brain: brain.html
+[03:19:58] files 1 x # https://financialmodelingprep.com/image-stock/NXTQ.png: chart.html
+[03:19:58] files 1 x # https://financialmodelingprep.com/image-stock/NDXL.png: chart.html
+[03:19:58] files 1 x # https://financialmodelingprep.com/image-stock/VIX.png: chart.html
+[03:19:58] files 1 x # https://api.justhodl.ai/agent/cftc-positioning/signals: cftc.html
+[03:19:58] files 1 x # /_partials/sidebar.html: desk-v2.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/userstore/chart-watchlist: econ-calendar.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/userstore/chart-files: econ-calendar.html
+[03:19:58] files 1 x # /data/ticker-#.json: engines-data.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__EFNL.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__UNH.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__WMT.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__HD.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__PG.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__BAC.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__ORCL.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__KO.json.gz: etf.html
+[03:19:58] files 1 x # /data/warm/tv-bars/universe/US__PEP.json.gz: etf.html
+[03:19:58] files 1 x # /factory-doctrine.json: factory-command.html
+[03:19:58] files 1 x # /feedback-url.json: feedback.html
+[03:19:58] files 1 x failed net::ERR_FAILED https://g#enkjk#uu#woaoy#ow#q#sppvg.lambda-url.us-east-#.on.aws/: flow.html
+[03:19:58] files 1 x # /liquidity-data.json: global-macro.html
+[03:19:58] files 1 x # /etf-flows/ai-analysis.json: global-macro.html
+[03:19:58] files 1 x # /data/insider-radar-decisive-call.json: insider.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/data/insider-radar-decisive-call.json: insider.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/journal: journal.html
+[03:19:58] files 1 x # /regime/current.json: lce.html
+[03:19:58] files 1 x # https://api.justhodl.ai/data/macro-frontrun-sniffer.json: macro-frontrun.html
+[03:19:58] files 1 x # https://api.justhodl.ai/data/macro-frontrun-sniffer-history.json: macro-frontrun.html
+[03:19:58] files 1 x # /data/etf-universe/f/AAPL.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/NVDA.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/MSFT.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/AMZN.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/GOOGL.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/META.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/AVGO.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/TSLA.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/JPM.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/LLY.json: my-heatmap.html
+[03:19:58] files 1 x # /data/etf-universe/f/V.json: my-heatmap.html
+[03:19:58] files 1 x # /data/alert-history.json: news.html
+[03:19:58] files 1 x # https://justhodl-dashboard-live.s#.amazonaws.com/data/warm/coinmetrics/a/tao.json.gz: onchain.html
+[03:19:58] files 1 x # /portfolio/state.json: performance.html
+[03:19:58] files 1 x # /data/liquidity-conditions-engine.json: screener/index.html
+[03:19:58] files 1 x # /style.css: signal-halflife.html
+[03:19:58] files 1 x # /opportunities/asymmetric-equity.json: signals.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/data/watchlist-insights/etf/AAPL.json: symbol.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/data/etf-flow-hist/AAPL.json: symbol.html
+[03:19:58] files 1 x failed net::ERR_FAILED https://a#orhvvfva#kh#r#jx#soijcbm#uecuw.lambda-url.us-east-#.on.aws/: tax-plan.html
+[03:19:58] files 1 x # https://api.justhodl.ai/owner-api/trades: trade-journal.html
+[03:19:58] files 1 x # /analytics/backtest_results.json: track-record.html
+[03:19:58] files 1 x # /data/tradingview-notes.json: tv-notes.html
+[03:19:58] files 1 x # /data/stock-valuations-decisive-call.json: valuations.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/data/stock-valuations-decisive-call.json: valuations.html
+[03:19:58] files 1 x # https://api.justhodl.ai/owner-api/watchlist: watchlist.html
+[03:19:58] files 1 x failed net::ERR_FAILED https://tgo#l#w#s#trxoizqowfwvo#wclyw.lambda-url.us-east-#.on.aws/: wealth-plan.html
+[03:19:58] files 1 x failed csp https://api.fontshare.com/v#/css: workspace.html
+[03:19:58] files 1 x # /data/pm-decision.json: workspace.html
+[03:19:58] files 1 x # https://justhodl-data-proxy.raafouis.workers.dev/data/pm-decision.json: workspace.html
+[03:19:58] files 1 x # /api/yahoo-fund: phone:chart.html
+[03:19:58] analytics.html: ["WebAssembly.instantiateStreaming(): Compiling or instantiating WebAssembly module violates the following Content Security policy directive because 'unsafe-eval' is not an allowed source of script in t"] []
+[03:19:58] bond-vol.html: [] ['probability or a forecast. A flat baseline has an undefined z-score. Observation age has ']
+[03:19:58] classic-dashboard.html: ['HTTP 404'] []
+[03:19:58] crypto-pressure.html: [] ['.8M -$6.3M +19.2% 11 sellers in control AXS Axie Infinity · #155 +$4k +$120k -$105k +$95', 'tConnect Token HEMI · Hemi XVG · Verge AXS · Axie Infinity ENS · Ethereum Name Service SUP']
+[03:19:58] phone:crypto-pressure.html: [] ['.8M -$6.3M +19.2% 11 sellers in control AXS Axie Infinity · #155 +$4k +$120k -$105k +$95', 'tConnect Token HEMI · Hemi XVG · Verge AXS · Axie Infinity ENS · Ethereum Name Service SUP']
+[03:19:58] retail/index.html: [] [' row 40 Zero baseline means percentage growth is undefined. Missing prior counts remain u']
+[03:19:58] short or not open stock/index.html: None 202 JustHodl.AI STOCK ANALYZER ANALYZE 📊 Stock Analyzer Enter a ticker symbol above for full institutional-grade analysis with 25 years of interactive historical c
 
-→ Report written to aws/ops/reports/latest/ops_15003_hf_tools4_run_proof.md
+→ Report written to aws/ops/reports/latest/ops_14811_pages_what_is_stuck.md
