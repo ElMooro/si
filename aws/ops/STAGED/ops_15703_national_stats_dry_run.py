@@ -17,7 +17,7 @@ import ns_build as B  # noqa: E402
 import ns_read as R  # noqa: E402
 
 s3 = boto3.client("s3", region_name="us-east-1")
-ONLY = [x for x in os.environ.get("NS_ONLY", "").split(",") if x]
+ONLY = [x for x in os.environ.get("NS_ONLY", "ns-netherlands,ns-france,ns-brazil,ns-riksbank,ns-india,ns-israel,ns-peru,ns-philippines,ns-georgia,ns-japan,ns-norges-bank,ns-chile,ns-pacific,ns-argentina,ns-armenia,ns-malaysia,ns-australia,ns-belgium").split(",") if x]
 
 
 def put(key, doc):
@@ -36,7 +36,7 @@ def one(p, deadline):
             log.append([e["t"].split("/")[-1], len(rows), round(time.time() - t, 1)])
         except Exception as ex:
             log.append([e["t"].split("/")[-1], "ERR %s %s" % (type(ex).__name__, str(ex)[:150]), round(time.time() - t, 1)])
-        if time.time() > deadline:
+        if time.time() > deadline - 20:
             break
     doc, st = B.merge({}, got, p)
     thin = [[s["id"], s["name"], s["unit"], s["freq"], s["cat"], len(s["obs"]), s["obs"][0][0], s["obs"][-1][0], [o[1] for o in s["obs"][-3:]]] for s in doc["series"]]
@@ -48,8 +48,8 @@ def one(p, deadline):
 with report("15703_national_stats_dry_run") as r:
     r.heading("ops 15703 national stats dry run")
     pl = [p for p in B.plans() if not ONLY or p["slug"] in ONLY]
-    end = time.time() + 45 * 60
-    with ThreadPoolExecutor(16) as ex:
+    end = time.time() + 13 * 60
+    with ThreadPoolExecutor(20) as ex:
         for f in as_completed([ex.submit(one, p, end) for p in pl]):
             try:
                 slug, st, log, raw, sec, calls = f.result()
