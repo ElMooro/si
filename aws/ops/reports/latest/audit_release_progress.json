@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-22T07:08:47.617434+00:00",
+  "observed_at": "2026-12-22T07:10:32.524723+00:00",
   "runs": [
     {
       "id": 50996526677,
@@ -77,25 +77,25 @@
             {
               "number": 8,
               "name": "Refresh engine manifest (fleet self-knowledge)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-22T07:06:04Z",
-              "completed_at": null
+              "completed_at": "2026-12-22T07:09:14Z"
             },
             {
               "number": 9,
               "name": "Preserve long verification connections on the ephemeral runner",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T07:09:14Z",
+              "completed_at": "2026-12-22T07:09:14Z"
             },
             {
               "number": 10,
               "name": "Run script(s)",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-22T07:09:14Z",
               "completed_at": null
             },
             {
