@@ -46,7 +46,7 @@ async def look(r, bad):
         await pg.wait_for_timeout(18000)
         await pg.evaluate("() => { const x = document.querySelector('.wl-row[data-id=\"NYSE:BK\"]'); if (x) x.scrollIntoView({block: 'center'}); }")
         await pg.wait_for_timeout(9000)
-        v = await pg.evaluate("() => [...document.querySelectorAll('.wl-row')].filter(x => /:(BK|WBD|PSKY|EQR)$/.test(x.getAttribute('data-id'))).map(x => x.getAttribute('data-id') + ' = ' + x.innerText.replace(/\s+/g, ' ').trim())")
+        v = await pg.evaluate("() => [...document.querySelectorAll('.wl-row')].filter(x => /:(BK|WBD|PSKY|EQR)$/.test(x.getAttribute('data-id'))).map(x => x.getAttribute('data-id') + ' = ' + x.innerText.replace(/\\s+/g, ' ').trim())")
         r.log("rows: %s" % v)
         ok = any("now BNY" in x for x in v)
         (r.ok if ok else r.warn)("a changed ticker says so in the watchlist")
