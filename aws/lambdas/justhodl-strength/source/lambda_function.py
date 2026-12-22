@@ -1679,7 +1679,10 @@ def build(s3, now, log=print, remaining_s=300.0):
         if not b:
             continue
         ev = confirm_recorded(b, poly.get(t))                                   # Polygon's reference first, only where the bars print the split
-        ev += [x for x in (recorded.get(t) or []) if not any(abs((datetime.fromisoformat(x["date"]) - datetime.fromisoformat(r["date"])).days) <= 3 for r in ev)]
+        # the corporate-actions record too only where the bars print it: Booking's April 25-for-1 was already inside them, and applied
+        # again (from the wrong side) it read -97% on a year for -28%
+        acts = [dict(x, source="corporate-actions") for x in confirm_recorded(b, [{"date": x["date"], "split_from": x.get("ratio_from"), "split_to": x.get("ratio_to")} for x in recorded.get(t) or []])]
+        ev += [x for x in acts if not any(abs((datetime.fromisoformat(x["date"]) - datetime.fromisoformat(r["date"])).days) <= 3 for r in ev)]
         adjusted = apply_splits(b, ev) if ev else b
         m_ = u.get(t) or {}
         is_fund = t == BENCH or (m_.get("kind") == "fund" and m_.get("asset_class") != "leveraged")
