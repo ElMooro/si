@@ -74,7 +74,9 @@ def words(rows, cal, n_calls, first_after_idx):
     return head + " %d have a steady lead, %d steadily lag." % (len(good), len(bad))
 
 
-def documents(state, readings, conclusion, cal, px, start, log, summary, gen, opened, closed, prices_to, notes):
+def documents(state, readings, conclusion, cal, px, start, log, summary, gen, prices_to, notes):
+    last = state["parts"][-1]["t"] if state["parts"] else None      # what the last entry added and dropped, also on a run that logged nothing
+    opened, closed = [e for e in state["eps"] if e["t0"] == last], [e for e in state["eps"] if last and e.get("t1") == last]
     known = {e["k"]: e["n"] for e in state["eps"] if e.get("n")}
     for e in state["eps"]:
         if not e.get("n") and known.get(e["k"]):
@@ -135,7 +137,9 @@ def documents(state, readings, conclusion, cal, px, start, log, summary, gen, op
 def calls_document(state, gen, prices_to):
     kind = {s[0]: s[3] for s in S.SOURCES}
     listed = [e for e in state["eps"] if kind.get(e["q"]) in ("buy", "sell") and not e.get("wd")]
-    listed.sort(key=lambda e: (e["t0"], -e["i"]), reverse=True)
+    order = {s[0]: i for i, s in enumerate(S.SOURCES)}
+    listed.sort(key=lambda e: (order.get(e["q"], 99), e.get("r0") or 999, e["i"]))
+    listed.sort(key=lambda e: e["t0"], reverse=True)         # newest first, then best trades, final decisions and the rest in page order
     rows = []
     for e in listed[:MAX_ROWS]:
         w = e.get("w") or {}

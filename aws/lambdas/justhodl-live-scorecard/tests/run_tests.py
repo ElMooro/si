@@ -389,6 +389,9 @@ def the_engine_logs_once_a_day_never_rewrites_and_grades_from_the_next_close():
     assert rows["opp"]["closed"] == 1 and rows["opp"]["verdict"]["status"] == "early" and rows["gate"]["kind"] == "timing"
     assert [r.get("lead") is None for r in d4["rows"]] == sorted(r.get("lead") is None for r in d4["rows"])
     c = json.loads(gzip.decompress(b.d[L.CALLS]))
+    assert outs[1]["doc"]["opened_n"] == d0["opened_n"] == d0["counts"]["calls"] and d3["closed_n"] == 1      # a second look the same day still shows what the last entry added
+    first = json.loads(gzip.decompress(b.d[L.CALLS]))["rows"][0]
+    assert first[1] in ("best_trades", "dec_buy", "dec_sell"), first          # best trades and final decisions lead the list
     assert c["fields"] == B.CALL_FIELDS and all(len(r) == len(c["fields"]) for r in c["rows"]) and not any(r[1] == "lean_buy" for r in c["rows"])
     # a changed log part is noticed
     k = L.LOG + "2026-12-22-1.json.gz"

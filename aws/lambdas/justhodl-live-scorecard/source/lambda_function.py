@@ -384,12 +384,9 @@ def lambda_handler(event=None, context=None):
         if state:
             notes.append("ledger rebuilt from the log")
         state = K.new_state(parts[0]["logged_at"] if parts else gen)
-    opened, closed = [], []
     for p in parts:
         if p["id"] not in {x["id"] for x in state["parts"]}:
-            o, c, _ch = K.apply_part(state, p, KINDS)
-            if p["day"] == day:
-                opened, closed = opened + o, closed + c
+            K.apply_part(state, p, KINDS)
 
     done = K.logged_today(parts, day)
     todo = {sid: r for sid, r in readings.items() if sid not in done}
@@ -418,8 +415,7 @@ def lambda_handler(event=None, context=None):
         part = json.loads(canon(part))
         sha = hashlib.sha256(canon(part)).hexdigest() if dry else write_part(client, part)
         part["sha"] = sha
-        o, c, _ch = K.apply_part(state, part, KINDS)
-        opened, closed = opened + o, closed + c
+        K.apply_part(state, part, KINDS)
         chain["checked"] += 1
     state["hist"] = {**(state.get("hist") or {}), **{i: r["hist"] for i, r in readings.items() if r.get("hist")}}
     if part is None and not parts:
@@ -431,7 +427,7 @@ def lambda_handler(event=None, context=None):
     K.grade_macro(state, cal, px, fr, day)
     summary, _ = get_obj(client, SUMMARY)
     log = dict(chain, parts=[{k: p.get(k) for k in ("id", "day", "t", "sha", "n")} for p in state["parts"][-40:]][::-1], total=len(state["parts"]))
-    doc, calls = B.documents(state, readings, conclusion, cal, px, start, log, summary, gen, opened, closed, cal[-1], notes)
+    doc, calls = B.documents(state, readings, conclusion, cal, px, start, log, summary, gen, cal[-1], notes)
     doc["version"], doc["source"] = VERSION, SOURCE
     doc["coverage"] = {"symbols": len(syms), "from_yahoo": len(P.yahoo_used), "yahoo": sorted(P.yahoo_used)[:60],
                        "problems": {k: v["problem"] for k, v in sorted(px.items()) if v.get("problem")}, "bank": P.bank.stats}

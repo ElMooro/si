@@ -19,7 +19,8 @@ body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-
 .container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
 header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
 h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
-h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:flex-start;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+h2 .sub,h2 .pm-seg{margin-left:auto}
 h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
 .subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
 nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
@@ -72,6 +73,9 @@ a{color:var(--acc)}
 .pm-det{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:10px 0;background:var(--panel)}
 @media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.pm-grid2{grid-template-columns:1fr}.pm-tile .big{font-size:20px}}
 .pm-chip.pos{border-color:#14532d}.pm-chip.neg{border-color:#7f1d1d}
+#ls-tiles .pm-tiles{grid-template-columns:repeat(3,1fr)}
+@media (min-width:1250px){#ls-tiles .pm-tiles{grid-template-columns:repeat(6,1fr)}#ls-tiles .pm-tile .big{font-size:20px}}
+.pm-score th{letter-spacing:.3px!important}.pm-score th,.pm-score td{padding-left:7px!important;padding-right:7px!important}.pm-score td{font-size:12px!important}
 .pm-score th[data-ls-sort]{cursor:pointer}.pm-score th.cur{color:var(--acc)}
 .pm-v.bad{color:var(--down);border-color:#7f1d1d}
 .ls-side{font:700 9.5px var(--mono);letter-spacing:.8px;color:var(--up);border:1px solid #14532d;border-radius:3px;padding:1px 4px;margin-right:2px}
@@ -95,7 +99,12 @@ a{color:var(--acc)}
 .ls-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
 .ls-find select,.ls-find input{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:5px;padding:5px 8px;font:12px var(--mono);max-width:100%}
 .pm-chip.pos{border-color:#14532d}.pm-chip.neg{border-color:#7f1d1d}.pm-chip[data-ls-find]{cursor:pointer}
-@media (max-width:760px){.ls-trow{grid-template-columns:130px 1fr 112px;gap:6px}.ls-bw{grid-template-columns:120px 1fr 74px}.ls-arow{grid-template-columns:110px 1fr 1fr}.ls-tn,.ls-an{font-size:11.5px}.ls-tv{font-size:10.5px}}
+@media (max-width:760px){.ls-trow{grid-template-columns:130px 1fr 112px;gap:6px}.ls-bw{grid-template-columns:120px 1fr 74px}.ls-arow{grid-template-columns:110px 1fr 1fr}.ls-tn,.ls-an{font-size:11.5px}.ls-tv{font-size:10.5px}.ls-tv .pm-dim{display:none}
+#ls-tiles .pm-tiles{grid-template-columns:1fr 1fr;gap:8px}#ls-tiles .pm-tile{padding:9px 10px}#ls-tiles .pm-tile .big{font-size:18px}#ls-tiles .pm-tile .say{font-size:11.5px}
+h2 .sub,h2 .pm-seg{margin-left:0;width:100%}h2 .pm-seg button{margin:2px 4px 2px 0}
+.pm-score th:first-child,.pm-score td:first-child{display:none}.pm-score td.nm{white-space:normal!important;min-width:150px;max-width:170px;line-height:1.35}.pm-score td.nm .ls-side{font-size:8.5px}
+.pm-score th:nth-child(3),.pm-score td:nth-child(3){white-space:normal!important;min-width:92px}
+.ls-heat td.nm{white-space:normal!important;min-width:120px;max-width:140px}}
 </style>
 </head>
 <body>
@@ -108,7 +117,7 @@ a{color:var(--acc)}
   </header>
   <section id="s-today" data-jh-sec="1"><div id="ls-tiles" style="margin-top:14px"></div></section>
   <section id="s-board" data-jh-sec="2"><h2>Scoreboard <span class="sub">S&amp;P 500 first, then whatever leads; press a list for its calls</span></h2>
-    <div id="ls-fams" class="pm-filters"></div><div id="ls-board"></div><div id="ls-detail"></div></section>
+    <div id="ls-fams" class="pm-filters" data-jh-chrome></div><div id="ls-board" data-jh-chrome></div><div id="ls-detail"></div></section>
   <section id="s-race" data-jh-sec="3"><h2>Following each list against the S&amp;P 500 <span class="pm-seg"><button type="button" data-ls-view="value" class="on">Growth of 100</button><button type="button" data-ls-view="lead">Lead over the S&amp;P 500</button><button type="button" data-ls-view="yoy">Change on a year</button></span></h2>
     <div id="ls-race" class="pm-chart"></div></section>
   <section id="s-timing" data-jh-sec="4"><h2>How much of the S&amp;P 500 each timing signal holds today</h2><div id="ls-timing"></div></section>
@@ -124,7 +133,7 @@ a{color:var(--acc)}
   <section id="s-older" data-jh-sec="11"><h2>Older signals already graded on real calls <span class="sub">average lead over the S&amp;P 500 per call</span></h2><div id="ls-older"></div></section>
   <section id="s-method" data-jh-sec="12"><h2>How it works</h2><div id="ls-method"></div></section>
 </div>
-<script src="/jh-live-scorecard.js?v=20261221"></script>
+<script src="/jh-live-scorecard.js?v=20261222"></script>
 <script>
   (function () { if (window.JHLiveScorecard) window.JHLiveScorecard.mount(window); })();
 </script>

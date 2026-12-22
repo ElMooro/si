@@ -8,7 +8,7 @@
   var VERSION = "1.0.0";
   var DOC = "/data/live-scorecard.json", CALLS = "/data/live-scorecard/calls.json";
   var COL = { spx: "#F0B429", bills: "#8c8c8c", up: "#22c55e", down: "#ef4444", grid: "#1c1c1c", txt: "#b8b8b8" };
-  var LINE = ["#38bdf8", "#a78bfa", "#f472b6", "#34d399", "#fb923c", "#e879f9", "#facc15", "#60a5fa", "#4ade80", "#f87171", "#2dd4bf", "#c084fc", "#fda4af", "#bef264"];
+  var LINE = ["#38bdf8", "#a78bfa", "#f472b6", "#34d399", "#f87171", "#e879f9", "#d6d3d1", "#60a5fa", "#a3e635", "#fb7185", "#2dd4bf", "#c084fc", "#fda4af", "#bef264"];  // no amber: that is the S&P 500
   var FAMS = ["Best trades", "Final decisions", "Market timing", "Buy checklist", "Combined score", "Pick models", "Opportunity finder", "Theme heat", "Asset picker", "Regime board", "Sell signals", "Portfolio builder"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -81,7 +81,7 @@
     host.innerHTML = ""; var W = Math.max(320, host.clientWidth || 900), H = W < 600 ? 300 : 420, dpr = win.devicePixelRatio || 1;
     var cv = doc.createElement("canvas"); cv.width = W * dpr; cv.height = H * dpr; cv.style.cssText = "width:" + W + "px;height:" + H + "px;display:block"; host.appendChild(cv); host.style.position = "relative";
     var g = cv.getContext("2d"); g.scale(dpr, dpr); g.font = "11px IBM Plex Mono,monospace";
-    var L = 8, R = W < 600 ? 60 : 200, T = 14, B = 24, lo = Infinity, hi = -Infinity;
+    var L = 8, R = W < 600 ? 60 : 290, T = 14, B = 24, lo = Infinity, hi = -Infinity;
     S.forEach(function (s) { s.v.forEach(function (x) { if (num(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); } }); });
     var pad = (hi - lo || 1) * 0.08; lo -= pad; hi += pad;
     var X = function (i) { return L + i / (n - 1) * (W - L - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
@@ -96,7 +96,7 @@
     var ends = S.map(function (s) { var i = s.v.length - 1; while (i >= 0 && !num(s.v[i])) i--; return i < 0 ? null : { s: s, v: s.v[i], y: Y(s.v[i]) }; }).filter(Boolean).sort(function (a, b) { return a.y - b.y; });
     ends.forEach(function (e, i) { if (i && e.y < ends[i - 1].y + 13) e.y = ends[i - 1].y + 13; });
     var over = ends.length ? ends[ends.length - 1].y - (H - B) : 0; if (over > 0) ends.forEach(function (e) { e.y -= over; });
-    ends.forEach(function (e) { g.fillStyle = e.s.c; var t = (view === "value" ? e.v.toFixed(1) : sgn(e.v) + Math.abs(e.v).toFixed(1) + "%"); g.fillText(W < 600 ? t : t + " " + (e.s.name.length > 22 ? e.s.name.slice(0, 21) + "\u2026" : e.s.name), W - R + 6, e.y + 4); });
+    ends.forEach(function (e) { g.fillStyle = e.s.c; var t = (view === "value" ? e.v.toFixed(1) : sgn(e.v) + Math.abs(e.v).toFixed(1) + "%"); g.fillText(W < 600 ? t : t + " " + (e.s.name.length > 34 ? e.s.name.slice(0, 33) + "\u2026" : e.s.name), W - R + 6, e.y + 4); });
     var tip = doc.createElement("div"); tip.className = "pm-tip"; tip.style.display = "none"; host.appendChild(tip);
     cv.addEventListener("mousemove", function (ev) {
       var bx = cv.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((ev.clientX - bx.left - L) / (W - L - R) * (n - 1))));
@@ -138,7 +138,7 @@
     if (!rows.length) return "";
     var got = rows.filter(function (r) { return num(r.expo); }), avg = got.length ? got.reduce(function (a, r) { return a + r.expo; }, 0) / got.length : null;
     var bar = function (nm, e, txt, k, id) { return "<div class='ls-trow" + (k ? " bench" : "") + "'" + (id ? " data-id='" + esc(id) + "'" : "") + "><span class='ls-tn'>" + nm + "</span><span class='ls-tt'><i style='width:" + (num(e) ? Math.max(0.6, 100 * e) : 0) + "%;background:" + (k ? COL.spx : !num(e) ? "#333" : e >= 1 ? "#15803d" : e > 0 ? "#b45309" : "#b91c1c") + "'></i></span><span class='ls-tv'>" + txt + "</span></div>"; };
-    return "<div class='ls-panel'>" + bar("S&amp;P 500, always held", 1, "100%", true) + rows.map(function (r) { return bar(esc(r.name), r.expo, (num(r.expo) ? Math.round(100 * r.expo) + "%" : "no call") + " <span class='pm-dim'>since " + day(r.since) + "</span>", false, r.id); }).join("") +
+    return "<div class='ls-panel'>" + bar("S&amp;P 500, always held", 1, "100%", true) + rows.map(function (r) { return bar(esc(r.name), r.expo, (num(r.expo) ? Math.round(100 * r.expo) + "%" : "no call") + (r.since ? " <span class='pm-dim'>since " + day(r.since) + "</span>" : ""), false, r.id); }).join("") +
       (avg == null ? "" : "<p class='pm-note'>On average they hold <b>" + Math.round(100 * avg) + "%</b> of the S&amp;P 500 and keep the rest in Treasury bills.</p>") + "</div>";
   }
 
@@ -172,7 +172,7 @@
     for (var i = 1; i < D.length; i++) { if (i === D.length - 1 || wk(D[i + 1]) !== wk(D[i])) { out.push([a, i]); a = i; } }
     return out.slice(-26);
   }
-  function shade(x, span) { if (!num(x)) return "#0f0f0f"; var t = Math.max(-1, Math.min(1, x / span)), a = 0.12 + 0.78 * Math.abs(t); return t >= 0 ? "rgba(34,197,94," + a.toFixed(2) + ")" : "rgba(239,68,68," + a.toFixed(2) + ")"; }
+  function shade(x, span) { if (!num(x) || Math.abs(x) < 0.0005) return "#0f0f0f"; var t = Math.max(-1, Math.min(1, x / span)), a = 0.12 + 0.78 * Math.abs(t); return t >= 0 ? "rgba(34,197,94," + a.toFixed(2) + ")" : "rgba(239,68,68," + a.toFixed(2) + ")"; }
   function heatHtml(d) {
     var W = weeks(d), D = d.dates || [], spx = d.spx || [];
     if (!W.length) return "<div class='pm-empty'>One column a week, green where a list did better than the S&amp;P 500 that week. The first column fills after the first two closes.</div>";
@@ -227,7 +227,8 @@
   }
   function lead(e) { return num(e.ret) && num(e.ben) ? (e.s === "sell" ? -1 : 1) * (e.ret - e.ben) : null; }
   function callsHtml(calls, names, limit, d) {
-    var L = calls.slice().sort(function (a, b) { var x = lead(a), y = lead(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return y - x; });
+    var ord = {}; ((d || {}).sources || []).forEach(function (s, i) { ord[s.id] = i + 1; });   // no results yet: best trades, then final decisions, then the rest in the page's own order
+    var L = calls.slice().sort(function (a, b) { var x = lead(a), y = lead(b); if (x == null && y == null) return (ord[a.q] || 0) - (ord[b.q] || 0) || (a.r0 || 999) - (b.r0 || 999); if (x == null) return 1; if (y == null) return -1; return y - x; });
     var b = (d || {}).bench || {};
     var h = "<div class='pm-scroll'><table class='pm-tbl'><tr><th></th><th>Name</th><th>List</th><th>Logged</th><th class='num'>Price then</th><th>In at</th><th class='num'>Now / out</th><th class='num'>Return</th><th class='num'>S&amp;P 500</th><th class='num'>Lead</th><th>Result</th></tr>" +
       "<tr class='bench'><td></td><td class='nm'>S&amp;P 500</td><td>The line to beat</td><td></td><td></td><td>" + ((d || {}).first_close ? day(d.first_close) : "next close") + "</td><td></td><td class='num " + cls(b.spx) + "'>" + pc(b.spx) + "</td><td class='num'>" + pc(b.spx) + "</td><td class='num'>0.0 pts</td><td></td></tr>";
@@ -254,7 +255,9 @@
     return h;
   }
   function changesHtml(d, names) {
-    var c = function (t, L, n) { return "<div class='ls-panel'><h3>" + t + " <span class='pm-dim'>" + Number(n || 0).toLocaleString("en-US") + "</span></h3>" + (L.length ? "<div class='pm-chips'>" + L.slice(0, 60).map(function (e) { return "<span class='pm-chip " + (e.s === "sell" ? "neg" : "pos") + "' data-ls-find='" + esc(e.k) + "' title='" + esc((names[e.q] || e.q) + (e.n ? ": " + e.n : "")) + "'>" + esc(e.k) + "</span>"; }).join("") + "</div>" : "<p class='pm-note'>None.</p>") + "</div>"; };
+    var first = (d.log || {}).total === 1;
+    var c = function (t, L, n) { return "<div class='ls-panel'><h3>" + t + " <span class='pm-dim'>" + Number(n || 0).toLocaleString("en-US") + "</span></h3>" + (L.length ? "<div class='pm-chips'>" + L.slice(0, 60).map(function (e) { return "<span class='pm-chip " + (e.s === "sell" ? "neg" : "pos") + "' data-ls-find='" + esc(e.k) + "' title='" + esc((names[e.q] || e.q) + (e.n ? ": " + e.n : "")) + "'>" + esc(e.k) + "</span>"; }).join("") + "</div>" : "<p class='pm-note'>" + "None." + "</p>") + "</div>"; };
+    if (first && !d.opened_n) return "<p class='pm-note'>This is the first entry, so all " + Number((d.counts || {}).calls || 0).toLocaleString("en-US") + " calls are new. From the next entry on, what each list added and dropped shows here.</p>";
     return "<div class='pm-grid2'>" + c("New calls in the last log", d.opened || [], d.opened_n) + c("Dropped in the last log", d.closed || [], d.closed_n) + "</div>";
   }
   function olderHtml(o) {
@@ -310,11 +313,11 @@
     function race() { drawRace($("ls-race"), st.doc, raceIds(), st.view, win); }
     function board() { $("ls-board").innerHTML = boardHtml(st.doc, st.fam, st.sort); }
     function detail() { var r = (st.doc.rows || []).filter(function (x) { return x.id === st.sel; })[0]; $("ls-detail").innerHTML = detailHtml(st.doc, r, st.calls, names(), (st.raw || {}).wide); }
-    function calls() { var L = filterCalls(st.calls, st.f); $("ls-calls").innerHTML = callsHtml(L, names(), st.limit, st.doc); $("ls-ncalls").textContent = L.length.toLocaleString("en-US") + " of " + st.calls.length.toLocaleString("en-US"); }
+    function calls() { var L = filterCalls(st.calls, st.f); $("ls-calls").innerHTML = callsHtml(L, names(), st.limit, st.doc); var wd = 0, W = (st.raw || {}).wide || {}; Object.keys(W).forEach(function (k) { wd += W[k].n || 0; }); $("ls-ncalls").textContent = L.length.toLocaleString("en-US") + " of " + st.calls.length.toLocaleString("en-US") + (wd ? ", plus " + wd.toLocaleString("en-US") + " in the two wide nets, judged as baskets" : ""); }
     function segs() { var on = function (sel, attr, v) { [].forEach.call(d.querySelectorAll(sel), function (b) { b.classList.toggle("on", b.getAttribute(attr) === v); }); }; on("[data-ls-fam]", "data-ls-fam", st.fam); on("[data-ls-view]", "data-ls-view", st.view); on("[data-ls-side]", "data-ls-side", st.f.side); on("[data-ls-state]", "data-ls-state", st.f.state); }
     function find(k) { st.f = { list: "all", side: "all", state: "all", q: k }; $("ls-q").value = k; $("ls-list").value = "all"; st.limit = 60; segs(); calls(); $("s-calls").scrollIntoView({ behavior: "smooth", block: "start" }); }
     function paint() {
-      var D = st.doc; $("ls-status").innerHTML = "<b>" + esc(D.headline) + "</b> Prices to " + day(D.as_of) + ", updated " + esc(String(D.generated_at || "").slice(0, 16).replace("T", " ")) + " UTC.";
+      var D = st.doc; $("ls-status").innerHTML = "<b>" + esc(D.headline) + "</b> " + (D.first_close ? "Prices to " + day(D.as_of) + ", updated " : "Updated ") + esc(String(D.generated_at || "").slice(0, 16).replace("T", " ")) + " UTC.";
       $("ls-tiles").innerHTML = tilesHtml(D); $("ls-timing").innerHTML = timingHtml(D); $("ls-heat").innerHTML = heatHtml(D); $("ls-dec").innerHTML = decisionsHtml(D); $("ls-macro").innerHTML = macroHtml(D);
       $("ls-changes").innerHTML = changesHtml(D, names()); $("ls-log").innerHTML = logHtml(D); $("ls-older").innerHTML = olderHtml(D.older); $("ls-method").innerHTML = methodHtml(D);
       var fams = FAMS.filter(function (f) { return (D.rows || []).some(function (r) { return r.family === f; }); });

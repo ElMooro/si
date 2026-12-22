@@ -57,7 +57,7 @@ with report(NAME) as r:
     live = False
     for _ in range(50):
         try:
-            if "bestWorstHtml" in p8040.get("/jh-live-scorecard.js") and "ls-agree" in p8040.get("/live-scorecard.html") and '"justhodl-live-scorecard"' in p8040.get("/data/live-scorecard.json") \
+            if "first entry, so all" in p8040.get("/jh-live-scorecard.js") and "ls-agree" in p8040.get("/live-scorecard.html") and '"justhodl-live-scorecard"' in p8040.get("/data/live-scorecard.json") \
                     and '"LIVE"' in p8040.get("/jh-chart-bbgo.js"):
                 live = True
                 break

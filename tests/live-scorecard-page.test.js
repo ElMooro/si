@@ -103,3 +103,11 @@ test("GO, the tools icons and the Windows app open it", () => {
   assert.strictEqual(read("jh-tool-cats.js"), read("desktop/src/shared/toolcats.js"));
   assert.match(read("desktop/registry.json"), /page:\/live-scorecard\.html\|/);
 });
+
+test("the first entry says every call is new, calls without a result keep the page's own order, and signals never read show no date", () => {
+  const n0 = Object.fromEntries(day0.rows.map((r) => [r.id, r.name]));
+  assert.match(LS.changesHtml({ ...day0, opened: [], opened_n: 0, log: { total: 1 } }, n0), /first entry, so all [\d,]+ calls are new/);
+  const ids = day0.sources.map((s) => s.id), seen = [...LS.callsHtml(day0Calls, Object.fromEntries(ids.map((i) => [i, "L:" + i])), 9999, day0).matchAll(/<td>L:(\w+)/g)].map((m) => ids.indexOf(m[1]));
+  assert.ok(seen.length > 10 && seen.every((x, i) => !i || seen[i - 1] <= x), "best trades, then final decisions, then the rest");
+  assert.doesNotMatch(LS.timingHtml({ rows: [{ id: "a", name: "A", kind: "timing", expo: null, since: null }] }), /since/);
+});
