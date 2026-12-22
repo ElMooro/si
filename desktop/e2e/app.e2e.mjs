@@ -71,9 +71,15 @@ const T = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a
 const shot = async (name, b64) => { if (b64) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(b64, 'base64')); };
 // Set once the app window is found: waits until the menu answers again after a picture (and logs how long it was busy).
 let afterShot = null;
+// Windows can refuse a picture while the page is still being put on screen (UnknownVizError, build of 2026-12-22): ask again.
+// A picture is only for reading later, so a run never ends because one could not be taken; the log says which.
+const picture = async (name, fn) => {
+  for (let i = 0; i < 4; i++) { try { return await T(fn); } catch (e) { if (!/VizError|capture/i.test(String(e))) throw e; await sleep(2000); } }
+  console.log('picture not taken: ' + name); return null;
+};
 const windowShot = async (name) => {
-  await shot(name, await T((t) => t.captureWindow()));
-  await shot(name + '-page', await T((t) => { const s = t.tabs(); return t.capture(s.active); }));
+  await shot(name, await picture(name, (t) => t.captureWindow()));
+  await shot(name + '-page', await picture(name + '-page', (t) => { const s = t.tabs(); return t.capture(s.active); }));
   if (afterShot) await afterShot(name);
 };
 const chartJs = (js) => T((t, src) => t.execInTab('chart', src), js);
