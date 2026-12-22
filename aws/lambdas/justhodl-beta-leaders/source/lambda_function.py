@@ -23,9 +23,10 @@ companies, developed vs emerging markets, investment-grade vs CCC junk bonds (IC
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 import gzip
+import gc
 import json
 import os
 import time
@@ -37,7 +38,7 @@ import bl_build as B
 import bg_build as G
 
 ENGINE = "justhodl-beta-leaders"
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/beta-leaders.json"
 SERIES = "data/beta-leaders/series.json"
@@ -389,7 +390,8 @@ def fred_series(key, sid):
 
 
 def coin_metrics(client, notes):
-    """{asset: (price rows, market value rows)} from the Coin Metrics bank the site already keeps."""
+    """(calendar, {asset: (price array, market value array, last price date)}) from the Coin Metrics bank the site
+    already keeps, each coin put straight onto bitcoin's daily calendar so the raw rows are not all held at once."""
     keys, tok = [], None
     while True:
         kw = {"Bucket": BUCKET, "Prefix": CM_ROOT}
@@ -401,18 +403,29 @@ def coin_metrics(client, notes):
             break
         tok = page["NextContinuationToken"]
 
-    def one(k):
-        a = k[len(CM_ROOT):-len(".json.gz")]
+    def raw(k):
         doc = get_obj(client, k) or {}
         m = doc.get("m") or {}
-        return a, m.get("PriceUSD") or [], m.get("CapMrktCurUSD") or m.get("CapMrktEstUSD") or []
+        return m.get("PriceUSD") or [], m.get("CapMrktCurUSD") or m.get("CapMrktEstUSD") or []
+    bp, _ = raw(CM_ROOT + "btc.json.gz")
+    cal = [str(r[0])[:10] for r in bp if str(r[0])[:10] >= "2010-07-18"]
+    if not cal:
+        notes.append("Coin Metrics: no bitcoin prices")
+        return [], {}
+
+    def one(k):
+        a = k[len(CM_ROOT):-len(".json.gz")]
+        p, c = raw(k)
+        if len(p) < 200:
+            return a, None
+        return a, (G.on_cal(p, cal), G.on_cal(c, cal) if c else None, str(p[-1][0])[:10])
     out = {}
     with ThreadPoolExecutor(max_workers=16) as pool:
-        for a, p, c in pool.map(one, keys):
-            if len(p) >= 200:
-                out[a] = (p, c)
+        for a, v in pool.map(one, keys):
+            if v:
+                out[a] = v
     notes.append("Coin Metrics: %d of %d coin files have a daily price" % (len(out), len(keys)))
-    return out
+    return cal, out
 
 
 def cmc_tags(notes):
@@ -482,17 +495,26 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                 wanted |= set(g[k])
     only = set(event.get("groups") or [])
     live = not event.get("bank_only")
-    px, how = {}, {}
+    # Each symbol's rows go straight onto the calendar as two float arrays (returns, dollars traded) and the rows are
+    # dropped: ~1,750 symbols x 9,000 days held as Python lists ran a 3 GB Lambda out of memory (2026-12-22).
+    cal = us_cal
+    R_cache, gold_rows, how = {}, None, {}
     with ThreadPoolExecutor(max_workers=int(event.get("workers", 10))) as pool:
-        for t, rows, h in pool.map(lambda t: refresh_px(client, api, t, today, budget_end, live), sorted(wanted)):
+        futs = {pool.submit(refresh_px, client, api, t, today, budget_end, live) for t in sorted(wanted)}
+        for f in as_completed(futs):                      # taken as each finishes, so finished rows never pile up
+            futs.discard(f)
+            t, rows, h = f.result()
+            f = None
             if rows:
-                px[t] = rows
+                R_cache[t] = daily(rows, cal)
+                if t == "GCUSD":
+                    gold_rows = [(r[0], r[1]) for r in rows]
             how[h.split(" ")[0]] = how.get(h.split(" ")[0], 0) + 1
-    notes.append("prices: %d of %d symbols (%s); %d FMP calls" % (len(px), len(wanted), json.dumps(how), api.calls))
+            rows = None
+    notes.append("prices: %d of %d symbols (%s); %d FMP calls" % (len(R_cache), len(wanted), json.dumps(how), api.calls))
     gone = sp_ever - set(meta.get("sp_now") or [])
     notes.append("S&P 500 since 1994: %d companies, %d since removed; FMP has prices for %d of the removed ones (the rest, "
-                 "mostly bankrupt or bought companies, are missing)" % (len(sp_ever), len(gone), sum(1 for t in gone if t in px)))
-    cal = us_cal
+                 "mostly bankrupt or bought companies, are missing)" % (len(sp_ever), len(gone), sum(1 for t in gone if t in R_cache)))
     me = G.month_ends(cal)
     mem_at = {i: at(cal[i]) for i in me}
     idx_of = {}
@@ -500,15 +522,12 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
     def eligible_sp(t, i):
         return t in mem_at.get(i, ())
     out_groups, series = [], {}
-    R_cache = {}
 
     def names_for(ts, extra_flag):
         out = {}
         for t in ts:
-            if t not in px:
-                continue
             if t not in R_cache:
-                R_cache[t] = daily(px[t], cal)
+                continue
             r, v = R_cache[t]
             if v is None:
                 continue
@@ -559,11 +578,10 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                              "fill in, and failed ones are missing there")
                 note += "."
             elif g["kind"] == "fixed":
-                lead = px.get(g["leader_sym"])
-                if not lead:
+                if g["leader_sym"] not in R_cache:
                     notes.append("%s: no %s prices" % (gid, g["leader_sym"]))
                     continue
-                lr0, _ = daily(lead, cal)
+                lr0 = R_cache[g["leader_sym"]][0]
                 if g.get("small"):
                     ts = [t for t in small[:300] if t not in sp_ever]
                 else:
@@ -584,12 +602,12 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                     def spl(syms):
                         rr = None
                         for sym in syms:
-                            rows = px.get(sym)
-                            if not rows:
+                            r = R_cache[sym][0] if sym in R_cache else None
+                            if r is None:
                                 _, got, _ = fetch(sym)            # an index fund FMP does not serve: proxy, then Yahoo
                                 rows = [[d_, c_] for d_, c_ in (got or [])]
-                            if rows:
-                                r = G.rets(G.on_cal(rows, cal))
+                                r = G.rets(G.on_cal(rows, cal)) if rows else None
+                            if r is not None:
                                 rr = r if rr is None else G.splice(rr, r)
                         return rr
                     lr, br = spl(g["leader_syms"]), spl(g["beta_syms"])
@@ -620,10 +638,12 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
         except Exception as e:  # noqa: BLE001
             notes.append("%s failed: %s" % (gid, str(e)[:160]))
 
-    # crypto on its own daily calendar
+    # crypto on its own daily calendar (stock arrays freed first)
+    R_cache.clear()
+    gc.collect()
     if not only or "crypto" in only:
         try:
-            o, ser = build_crypto(client, px, notes)
+            o, ser = build_crypto(client, gold_rows, notes)
             if o:
                 out_groups.append(o)
                 series["crypto"] = ser
@@ -647,32 +667,30 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
     return index, series
 
 
-def build_crypto(client, px, notes):
+def build_crypto(client, gold_rows, notes):
     g = G.GROUP["crypto"]
     rule = g["rule"]
-    cm = coin_metrics(client, notes)
+    cal, cm = coin_metrics(client, notes)
     if "btc" not in cm or "eth" not in cm:
         notes.append("crypto: bitcoin or ether missing from the Coin Metrics bank")
         return None, None
-    cal = [d for d, _ in cm["btc"][0] if d >= "2010-07-18"]
-    btc_px, eth_px = G.on_cal(cm["btc"][0], cal), G.on_cal(cm["eth"][0], cal)
-    gold = G.on_cal([(r[0], r[1]) for r in px.get("GCUSD") or []], cal) if px.get("GCUSD") else None
+    btc_px, eth_px = cm["btc"][0], cm["eth"][0]
+    gold = G.on_cal(gold_rows, cal) if gold_rows else None
     cmc = cmc_tags(notes)
     names, kinds, dead = {}, {}, 0
     last_day = cal[-1]
-    for a, (p, c) in cm.items():
-        pr = G.on_cal(p, cal)
+    for a, (pr, c, p_last) in cm.items():
         k = G.crypto_kind(a, pr, btc_px, eth_px, gold)
         if k == "alt" and "_" in a:
             k = "chain copy"                                      # the same token bridged to another chain
         if k == "alt" and not G.cmc_coin(cmc.get(a.upper())):
             k = "not a coin (CoinMarketCap tag)"
         kinds[k] = kinds.get(k, 0) + 1
-        if k not in ("alt", "leader") or not c:
+        if k not in ("alt", "leader") or c is None:
             continue
-        if a not in ("btc", "eth") and p[-1][0] < (datetime.fromisoformat(last_day) - timedelta(days=90)).date().isoformat():
+        if a not in ("btc", "eth") and p_last < (datetime.fromisoformat(last_day) - timedelta(days=90)).date().isoformat():
             dead += 1
-        names[a] = {"r": G.rets(pr), "size": G.on_cal(c, cal), "extra": False}
+        names[a] = {"r": G.rets(pr), "size": c, "extra": False}
     lr, br, months = G.pick(cal, names, rule, leaders_named={"btc", "eth"})
     a = G.analyze(cal, lr, br, rule)
     if not a:
