@@ -84,7 +84,7 @@ class StrictTransport(unittest.TestCase):
    # publisher has independent complete-read and atomic-publication tests.
    with patch.object(producer,'publish_network',return_value={'publication_id':'fixture','entity_count':1}) as network:
     result=producer.lambda_handler({},None);network.assert_called_once_with(s,producer.BUCKET,context=None)
-  self.assertTrue(result['ok']);self.assertEqual(len(s.writes),1);out=json.loads(s.writes[0]['Body']);self.assertEqual(out['tickers']['QAONLY']['domains']['good']['data'],{'value':0});self.assertEqual(set(out['tickers']['QAONLY']['domains']),{'good'});self.assertFalse(out['calls_eligible']);self.assertEqual(len(s.reads),2)
+  self.assertTrue(result['ok']);self.assertEqual(len([w for w in s.writes if not w['Key'].startswith('data/ticker-360/')]),1);out=json.loads(s.writes[0]['Body']);self.assertEqual(out['tickers']['QAONLY']['domains']['good']['data'],{'value':0});self.assertEqual(set(out['tickers']['QAONLY']['domains']),{'good'});self.assertFalse(out['calls_eligible']);self.assertEqual(len(s.reads),2)
  def test_invalid_primary_and_valid_fallback_preserve_actual_origin_and_cache(self):
   value={'by_ticker':{'QAONLY':{'value':0}}};s=Storage({'data/primary.json':b'{"value":NaN}','data/fallback.json':raw(value)})
   spec={'key':'data/primary.json','fallback_key':'data/fallback.json','context':None,'kind':'packet'};cache={}

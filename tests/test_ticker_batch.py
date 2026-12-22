@@ -138,10 +138,11 @@ class Batch(unittest.TestCase):
         self.assertEqual(next_result[0][1]['domains']['fixture']['ticker_data']['value'], 1)
 
     def test_complete_producer_output_matches_retained_predecessor(self):
-        from ticker_batch_preservation import preceding_source
+        from ticker_batch_preservation import preceding_source, before_page_files
         path = ROOT / 'aws/lambdas/justhodl-ticker-360/source/lambda_function.py'
         new = path.read_text(encoding='utf-8')
         old = preceding_source(path, new)
+        new = before_page_files(path, new)          # the page files have their own test below
         rows = [{'ticker': 'T' + str(n), 'value': n, 'extra': [0, {'nested': 'value'}]} for n in range(64)]
         values = {'fixture': {'stocks': rows, 'generated_at': '2020', 'as_of': '1999'}, 'market': {'score': None}}
         sources = {'fixture': source(), 'macro-regime': source('market')}
@@ -158,6 +159,31 @@ class Batch(unittest.TestCase):
                     network.assert_called_once_with(storage, module.BUCKET, context=None)
                 outputs.append((outcome, storage.writes, storage.reads))
         self.assertEqual(outputs[0], outputs[1])
+
+
+    def test_pages_get_small_files_that_hold_every_ticker_once(self):
+        path = ROOT / 'aws/lambdas/justhodl-ticker-360/source/lambda_function.py'
+        storage = Storage({'fixture': {'stocks': [{'ticker': t, 'value': 1} for t in ('A', 'AAPL', 'AAL', 'BRK-B', 'B', 'BRO')]}})
+        boto = types.ModuleType('boto3')
+        boto.client = lambda *a, **kw: storage
+        module = types.ModuleType('producer')
+        with patch.dict(sys.modules, boto3=boto), patch.object(hub, 'SOURCES', {'fixture': source()}):
+            exec(compile(path.read_text(encoding='utf-8'), str(path), 'exec'), module.__dict__)
+            with patch.object(module, 'publish_network', return_value={'publication_id': 'fixture', 'entity_count': 6}):
+                outcome = module.lambda_handler({}, None)
+        docs = {w['Key']: json.loads(w['Body']) for w in storage.writes}
+        full, summary = docs['data/ticker-360.json'], docs['data/ticker-360/summary.json']
+        self.assertEqual(storage.writes[-1]['Key'], 'data/ticker-360/summary.json')
+        self.assertEqual(sorted(summary['shards']), ['AA', 'A_', 'BR', 'B_'])
+        self.assertEqual((outcome['page_files'], summary['indexed_tickers'], summary['mean_reported_domains']), (4, 6, 1.0))
+        joined = {}
+        for shard in summary['shards']:
+            doc = docs['data/ticker-360/t/%s.json' % shard]
+            self.assertEqual(doc['generated_at'], full['generated_at'])
+            self.assertFalse(set(joined) & set(doc['tickers']))
+            joined.update(doc['tickers'])
+        self.assertEqual(joined, full['tickers'])
+        self.assertNotIn('tickers', summary)
 
 
 if __name__ == '__main__':

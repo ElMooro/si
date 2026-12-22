@@ -77,7 +77,7 @@ class Candidate(unittest.TestCase):
    producer=load('candidate_producer',R/'aws/lambdas/justhodl-ticker-360/source/lambda_function.py')
    with patch.object(producer,'publish_network',return_value={'publication_id':'fixture','entity_count':1}) as network:
     result=producer.lambda_handler({},None);network.assert_called_once_with(s3,producer.BUCKET,context=None)
-  self.assertTrue(result['ok']);self.assertEqual(len(s3.writes),1);published=json.loads(s3.writes[0]['Body']);row=published['tickers']['QAONLY'];self.assertEqual(row['coverage_count'],1);self.assertEqual(set(row['domains']),{'news-sentiment'});self.flags(published)
+  self.assertTrue(result['ok']);self.assertEqual(len([w for w in s3.writes if not w['Key'].startswith('data/ticker-360/')]),1);published=json.loads(s3.writes[0]['Body']);row=published['tickers']['QAONLY'];self.assertEqual(row['coverage_count'],1);self.assertEqual(set(row['domains']),{'news-sentiment'});self.flags(published)
   data=row['domains']['news-sentiment'];self.flags(data);self.assertEqual(data['data'],packet()['by_ticker']['QAONLY']);self.assertEqual(data['as_of'],'2020-01-01');self.assertEqual(data['generated_at'],'2026-10-02T00:00:00Z')
   import ticker_coverage_context
   consumer=ticker_coverage_context.context(published);self.assertEqual(consumer['by_ticker']['QAONLY']['coverage_count'],1);self.assertEqual(consumer['additional_independent_votes'],0)
