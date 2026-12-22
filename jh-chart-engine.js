@@ -5321,7 +5321,7 @@ else if(o.id==="rvol"){
     var sepOn=INDS.some(function(i){ return i.id==="sep"&&i.on&&!i.hide; });
     var proOn=INDS.some(function(i){ return (i.id==="xrng"||i.id==="anrt")&&i.on&&!i.hide; });
     var areaOn=!!window.jhSrAreasSvg && INDS.some(function(i){ return (i.id==="resarea"||i.id==="suparea")&&i.on&&!i.hide; });
-    var trOn=!!(window.JHSix&&window.JHSix.trendSvg) && INDS.some(function(i){ return i.id==="xtrend"&&i.on&&!i.hide; }); /* 2026-12-22 Trend: stretches + range boxes on the price chart */
+    var trOn=!!(window.JHSix&&window.JHSix.trendSvg) && OSC.some(function(o){ return o.id==="xtrend"&&o.on&&!o.hide; }); /* 2026-12-22 Trend: stretches + range boxes on the price chart */
     if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn && !proOn && !areaOn && !trOn) || !chart || !mainSeries){ svg.innerHTML=""; return; }
     var box=document.getElementById("chart");
     var w=box?box.clientWidth:0, h=box?box.clientHeight:0;

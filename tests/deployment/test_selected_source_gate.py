@@ -104,3 +104,22 @@ def test_source_gate_is_in_preflight_and_transaction_before_configuration():
     assert shell.index('scripts/validate_lambda_sources.py') < shell.index('scripts/validate_lambda_configs.py') < shell.index('lambda_config_environment.py')
     assert 'python3 scripts/validate_lambda_sources.py ${{ steps.detect.outputs.targets }}' in workflow
     assert "- 'scripts/validate_lambda_sources.py'" in workflow
+
+
+def node_fixture(root, source, handler='index.handler', name='nodefix'):
+    folder = root/'aws/lambdas'/name
+    (folder/'source').mkdir(parents=True, exist_ok=True)
+    (folder/'source/index.js').write_text(source, encoding='utf-8')
+    (folder/'config.json').write_text(json.dumps({'runtime': 'nodejs22.x', 'handler': handler}))
+    return name
+
+
+def test_a_node_engine_gets_the_same_static_questions():
+    pad = '// complete synthetic fixture\n'*25
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        assert not gate.validate_sources(root, [node_fixture(root, pad+'exports.handler = async () => ({});\n')])
+        for source, code in (('PLACEHOLDER', 'stub_body'), (pad+'const handler = 1;\n', 'module_level_callable_handler_required'),
+                             (pad+'exports.handler = async () => {;\n', 'invalid_source_or_configuration')):
+            assert gate.validate_sources(root, [node_fixture(root, source)])[0]['error_code'] == code
+        assert gate.validate_sources(root, [node_fixture(root, pad, handler='missing.handler')])[0]['error_code'] == 'handler_source_missing'

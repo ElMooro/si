@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws/shared"))      # what every engine carries with it
 MARKER = {'schema_version': 'public-default-scenario.v1', 'scope': 'PUBLIC_DEFAULT_MODEL', 'contains_caller_inputs': False}
 
 

@@ -606,6 +606,8 @@ def _http_error(code, msg):
     }
 
 
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     t0 = time.time()
 

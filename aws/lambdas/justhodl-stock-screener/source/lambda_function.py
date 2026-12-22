@@ -1214,6 +1214,8 @@ def process(args):
         return None
 
 # ── HANDLER ───────────────────────────────────────
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+@__import__("url_cors").once
 def lambda_handler(event, context):
     hdrs = {"Content-Type":"application/json","Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS"}
     if isinstance(event,dict) and event.get("requestContext",{}).get("http",{}).get("method")=="OPTIONS":

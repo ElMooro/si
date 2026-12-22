@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -44,6 +45,32 @@ def callable_bindings(tree):
     return names
 
 
+def node_source_errors(source, handler, root, base, override):
+    """The same static questions for a Node.js engine: is the entry file there, is it more than a stub, does every file parse, does
+    the entry export its handler, and did it shrink without review. Files are only parsed (node --check), never run."""
+    module, name = handler.rsplit('.', 1)
+    entry = next((source/(module+ext) for ext in ('.js', '.mjs', '.cjs') if (source/(module+ext)).is_file()), None)
+    if entry is None:
+        return [('handler_source_missing', {})]
+    raw = entry.read_bytes().replace(b'\r\n', b'\n')
+    if len(raw) < MIN_BYTES:
+        return [('stub_body', {'bytes': len(raw), 'minimum_bytes': MIN_BYTES})]
+    if not re.search(r'(?m)^(?:module\.)?exports\.%s\s*=|^export\s+(?:const|async function|function)\s+%s\b' % (re.escape(name), re.escape(name)), raw.decode('utf-8')):
+        return [('module_level_callable_handler_required', {'handler': name})]
+    errors = []
+    for path in sorted(p for p in source.rglob('*') if p.suffix in ('.js', '.mjs', '.cjs') and 'node_modules' not in p.parts):
+        try:
+            run = subprocess.run(['node', '--check', str(path)], capture_output=True, timeout=60)
+        except FileNotFoundError:
+            return [('node_not_available_to_check_source', {})]
+        if run.returncode:
+            errors.append(('invalid_source_or_configuration', {'file': path.name}))
+    previous = previous_size(entry.relative_to(root).as_posix(), base, root)
+    if previous and previous >= SHRINK_MIN_PREV and len(raw) < previous*(1-SHRINK_FRACTION) and not override:
+        errors.append(('unreviewed_source_shrink', {'previous_bytes': previous, 'bytes': len(raw)}))
+    return errors
+
+
 def validate_sources(root, targets, base=None):
     root = Path(root).resolve()
     base = base or os.environ.get('GUARD_BASE_SHA') or 'HEAD~1'
@@ -58,6 +85,10 @@ def validate_sources(root, targets, base=None):
         try:
             config = json.loads((folder/'config.json').read_bytes()) if (folder/'config.json').is_file() else {}
             identity = resolve_identity(config)
+            if str(config.get('runtime', '')).startswith('nodejs'):
+                for code, details in node_source_errors(folder/'source', identity['handler'], root, base, override):
+                    fail(code, **details)
+                continue
             if not str(config.get('runtime', 'python3.12')).startswith('python'):
                 fail('unsupported_runtime_requires_source_validator'); continue
             module, handler = identity['handler'].rsplit('.', 1)

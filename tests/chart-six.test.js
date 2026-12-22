@@ -156,6 +156,8 @@ test('trend draws on the price chart: stretches, the live range box with break l
   const eng = read('jh-chart-engine.js');
   assert.ok(eng.includes('if(trOn) parts.push(window.JHSix.trendSvg(lastBars, {w:w,h:h,xy:xy}));'));
   assert.ok(eng.includes('&& !areaOn && !trOn) || !chart'));
+  // Trend is an indicator window (OSC list), not a price-chart overlay (INDS list): the layer must look in OSC
+  assert.ok(eng.includes('OSC.some(function(o){ return o.id==="xtrend"&&o.on&&!o.hide; })'));
 });
 
 test('the ledger takes the Trend box layer off first', () => {
