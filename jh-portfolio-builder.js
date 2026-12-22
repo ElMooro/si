@@ -632,8 +632,8 @@
         else if (b.id === 'pb-load') { var h = riskHoldings(); if (h) { $('pb-hold').value = h.text; if (h.value) $('pb-hval2').value = h.value; renderHoldings(); } }
       });
       Array.prototype.forEach.call(doc.querySelectorAll('#s-limits input[type=range]'), function (r) { r.addEventListener('input', function () { showRange(r); }); });
-      $('pb-value').addEventListener('input', renderPick);
-      $('pb-hval').addEventListener('input', function () { renderHedge(current()); });
+      $('pb-value').addEventListener('input', function () { save({ value: $('pb-value').value }); renderPick(); }); // the amount typed stays, like the limits beside it (2026-12-22)
+      $('pb-hval').addEventListener('input', function () { save({ hedge_value: $('pb-hval').value }); renderHedge(current()); });
       $('pb-htarget').addEventListener('change', function () { renderHedge(current()); });
       $('pb-hold').addEventListener('input', renderHoldings);
       $('pb-hval2').addEventListener('input', renderHoldings);
@@ -647,6 +647,8 @@
         D.backtest.methods.forEach(function (m) { MS[m.id] = m; });
         var st = load();
         S.pick = st.pick && (st.pick !== 'custom') && (PICKS.some(function (p) { return p[0] === st.pick; })) ? st.pick : 'bl_balanced';
+        if (st.value) $('pb-value').value = st.value;
+        if (st.hedge_value) $('pb-hval').value = st.hedge_value;
         S.on = st.on || { spx: true, sixty40: true, bl_balanced: true, bl_growth: true, bl_hedged: true, hrp: true };
         if (st.holdings) { $('pb-hold').value = st.holdings; if (st.hvalue) $('pb-hval2').value = st.hvalue; }
         else { var rh = riskHoldings(); if (rh) { $('pb-hold').value = rh.text; if (rh.value) $('pb-hval2').value = rh.value; } }

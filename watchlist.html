@@ -244,10 +244,12 @@ async function reloadFromServer() {
     STATE = j.watchlist;
     DRAFT = JSON.parse(JSON.stringify(STATE));
     DIRTY = false;
+    LOADED = true;
     ind('saved', 'saved');
     $('saveBtn').disabled = true;
     render();
   } catch (e) {
+    if (LOADED) { ind('error', 'could not refresh'); return; } // keep the list on screen: one failed refresh used to blank it
     STATE = emptyState(); DRAFT = emptyState(); DIRTY = false;
     $('saveBtn').disabled = true; render(); ind('error', 'unavailable');
     showToast('Load failed: ' + e.message, 'error');
@@ -263,11 +265,19 @@ function emptyState() {
   };
 }
 
+// 2026-12-22: a change saves itself a moment later. It used to wait for Save All, and leaving the page lost it. A list that could not be
+// read is never written over: LOADED is set only by a good read.
+let LOADED = false, SAVE_T = null, SAVING = false, CHANGE = 0;
+function canSave() { return signedIn() && LOADED; }
 function markDirty() {
   DIRTY = true;
-  ind('dirty', 'unsaved');
-  $('saveBtn').disabled = !signedIn();
+  CHANGE++;
+  ind('dirty', canSave() ? 'saving soon' : signedIn() ? 'unsaved, list not loaded' : 'unsaved, sign in to keep it');
+  $('saveBtn').disabled = !canSave();
+  clearTimeout(SAVE_T);
+  if (canSave()) SAVE_T = setTimeout(() => saveWatchlist(true), 1200);
 }
+window.addEventListener('beforeunload', e => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
 
 function validateTicker(t) {
   if (!t) return null;
@@ -390,11 +400,16 @@ function attachDragHandlers() {
   });
 }
 
-async function saveWatchlist() {
+async function saveWatchlist(auto) {
   if (!signedIn()) {
     showToast('Sign in first', 'error');
     return;
   }
+  if (!LOADED) { showToast('Your list has not loaded yet, so nothing was saved over it. Press Reload.', 'error'); return; }
+  clearTimeout(SAVE_T);
+  if (SAVING) { SAVE_T = setTimeout(() => saveWatchlist(auto), 600); return; }
+  SAVING = true;
+  const at = CHANGE;
   ind('saving', 'saving…');
   try {
     const payload = {
@@ -413,16 +428,17 @@ async function saveWatchlist() {
     const j = await r.json();
     if (!r.ok || !j.ok) throw new Error(j.err || 'HTTP ' + r.status);
     STATE = j.watchlist;
+    if (CHANGE !== at) { SAVE_T = setTimeout(() => saveWatchlist(auto), 600); return; } // changed again while saving: that goes next
     DRAFT = JSON.parse(JSON.stringify(STATE));
     DIRTY = false;
     ind('saved', 'saved v' + STATE.version);
     $('saveBtn').disabled = true;
-    showToast('Saved successfully', 'success');
+    if (auto !== true) showToast('Saved successfully', 'success');
     render();
   } catch (e) {
-    ind('error', 'error');
+    ind('error', 'not saved');
     showToast('Save failed: ' + e.message, 'error');
-  }
+  } finally { SAVING = false; }
 }
 
 // Init
