@@ -28,7 +28,7 @@ TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TG_CHAT = os.environ.get("TELEGRAM_CHAT", "")
 SEND_HOUR_UTC = 21        # one big report per day, after US close + all engines
 PART_LIMIT = 3500
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 DIAG = []
 
 
@@ -93,7 +93,12 @@ def snapshot():
 
     # ops 3415: feed-freshness watch (newly-stale upstream feeds)
     fr = gj("data/feed-registry.json")
-    s["stale_feeds"] = sorted(x["key"] for x in (fr.get("stale") or []))[:40]
+    # Every stale feed the register marks. Its "stale" list holds only the 60
+    # oldest, so reading that (and the first 40 names of it) could never show
+    # a feed that went stale this week.
+    s["stale_feeds"] = sorted(x["key"] for x in (fr.get("feeds") or [])
+                              if x.get("stale") and not x.get("retired"))
+    s["stale_feeds_whole"] = True
 
     # ops 3394: Sovereign desk + GSSI watch
     sov = gj("data/sovereign-stress.json")
@@ -220,8 +225,10 @@ def snapshot():
 def diff(old, new):
     msgs = []
     # ops 3415: newly-stale feeds
+    # A first run against the older 40-name list would call every one new.
     new_stale = [k for k in (new.get("stale_feeds") or [])
-                 if k not in (old.get("stale_feeds") or [])]
+                 if k not in (old.get("stale_feeds") or [])] \
+        if old.get("stale_feeds_whole") else []
     if new_stale:
         msgs.append("🥀 Feeds newly STALE past SLA: " +
                      ", ".join(k.replace("data/", "") for k in new_stale[:8]) +
