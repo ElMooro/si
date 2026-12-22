@@ -82,3 +82,11 @@ test('blank submits invalidate older requests without issuing a new request',asy
 test('form submit uses the shared lookup path and prevents page navigation',async()=>{
  const h=harness();h.nodes['ticker-input'].value='QAONLY';let prevented=false;h.nodes['ticker-form'].events.submit({preventDefault(){prevented=true;}});assert.ok(prevented);assert.equal(h.pending.length,1);h.pending[0].resolve(packet());await new Promise(resolve=>setImmediate(resolve));assert.match(h.nodes['ticker-status'].textContent,/completed for QAONLY/);
 });
+test('a lookup reads one small file, never the 207 MB index, and an unknown start is no record',async()=>{
+ assert.ok(!raw.includes("get('data/ticker-360.json')"));const asked=[];
+ const script=raw.match(/<script>([\s\S]*?)<\/script>/)[1],from=script.indexOf('const tickerShard'),to=script.indexOf('const tickerSelection');
+ const context=vm.createContext({get:k=>{asked.push(k);return k.includes('ZZ')?Promise.reject(new Error('403')):k.includes('QQ')?Promise.reject(new Error('500')):Promise.resolve({tickers:{ok:1}});}});
+ vm.runInContext(script.slice(from,to)+'\nglobalThis.f=tickerFile;',context);
+ for(const t of ['A','AAPL','BRK-B','B.A'])await context.f(t);assert.deepEqual(asked,['A_','AA','BR','B_'].map(x=>'data/ticker-360/t/'+x+'.json'));
+ assert.equal(JSON.stringify(await context.f('ZZTOP')),'{"tickers":{}}');await assert.rejects(context.f('QQQ'),/500/);
+});

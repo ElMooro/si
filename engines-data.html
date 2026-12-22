@@ -178,6 +178,12 @@ get('data/options-confluence.json').then(d=>{
 
 // Ticker lookup: received JSON remains reported research, never investment authority.
 let tickerLookupGeneration = 0;
+// The full index is 207 MB and closed a phone's browser; a ticker's record sits in a small file named by its first two characters.
+const tickerShard = symbol => (symbol.replace(/[^A-Z0-9]/g, '_') + '__').slice(0, 2);
+const tickerFile = symbol => get('data/ticker-360/t/' + tickerShard(symbol) + '.json').catch(error => {
+  if (/^40[34]$/.test(error.message)) return { tickers: {} }; // no ticker starts with these characters
+  throw error;
+});
 const tickerSelection = () => document.getElementById('ticker-input').value.trim().toUpperCase();
 function tickerText(tag, text, className='') {
   const node = document.createElement(tag);
@@ -259,7 +265,7 @@ async function lookupTicker() {
   result.setAttribute('aria-busy', 'true');
   tickerStatus('Loading '+symbol+'…', 'loading');
   try {
-    const packet = await get('data/ticker-360.json');
+    const packet = await tickerFile(symbol);
     if (!current()) return;
     result.replaceChildren(tickerResult(packet, symbol));
     tickerStatus('Lookup completed for '+symbol+'.');
@@ -275,17 +281,13 @@ document.getElementById('ticker-input').addEventListener('input', invalidateTick
 
 
 // Ticker 360 summary
-get('data/ticker-360.json').then(d=>{
-  const tk = objectMap(d.tickers);
-  const names = Object.keys(tk);
-  let totalCov = 0, coverageOk = names.length>0;
-  names.forEach(k=>{ const row=tk[k],n=row?.coverage_count,domains=row?.domains; if(!Number.isSafeInteger(n)||n<0||!domains||typeof domains!=='object'||Array.isArray(domains)||Object.keys(domains).length!==n||!Number.isSafeInteger(totalCov+n)){coverageOk=false;return;} totalCov+=n; });
-  const average=coverageOk?totalCov/names.length:null;
+get('data/ticker-360/summary.json').then(d=>{
+  const average=Number.isFinite(d.mean_reported_domains)?d.mean_reported_domains:null;
   const averageLabel=average===null?'Unavailable':average>0&&average<.1?'<0.1':average.toFixed(1);
   document.getElementById('t360-ver').textContent = 'v'+(d.version||d.artifact_version||'');
   document.getElementById('t360-meta').textContent = `Packet timestamp ${ago(d.generated_at)}`;
   document.getElementById('t360-body').innerHTML =
-    `<p style="font-size:2rem;font-weight:700">${names.length}</p><p class="meta">tickers indexed</p>
+    `<p style="font-size:2rem;font-weight:700">${esc(countText(d.indexed_tickers))}</p><p class="meta">tickers indexed</p>
      <p style="font-size:1.2rem;margin-top:8px">${esc(averageLabel)}</p><p class="meta">mean reported domains per ticker; not independent votes</p>`;
   document.getElementById('t360-body').className = '';
 }).catch(e=>{ document.getElementById('t360-body').innerHTML = `<span class="err">${esc(e.message)}</span>`; });
