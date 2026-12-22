@@ -114,7 +114,8 @@ a{color:var(--acc)}
 .bc-gatehead{font:13px var(--mono);border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel);margin:8px 0}
 .bc-gatehead.open b{color:var(--up)}.bc-gatehead.closed b{color:var(--down)}
 .bc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.bc-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:8px;padding:10px 12px;cursor:pointer}
+.bc-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:8px;padding:10px 12px}
+.bc-card[data-bc-rule]{cursor:pointer}
 .bc-card.ok{border-left-color:var(--up)}.bc-card.no{border-left-color:var(--down)}.bc-card.na{border-left-color:#555}
 .bc-card:hover{border-color:var(--line2)}
 .bc-ch{font-size:13px;color:var(--txt);display:flex;gap:8px;align-items:baseline}.bc-ch b{font:700 16px var(--mono)}
