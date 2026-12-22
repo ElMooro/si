@@ -79,12 +79,11 @@ test('placing a drawing point by point is one undo step, and alert bookkeeping i
   assert.equal(H.d.length, 0);
 });
 
-test('the bar has undo and redo, and the engine hands them over', () => {
+test('undo and redo sit in the drawing\'s More menu and on the keys, and the engine hands them over', () => {
   assert.match(ENG, /undo:function\(\)\{ undoDraw\(\); \}, redo:function\(\)\{ redoDraw\(\); \}, history:function\(\)/);
   const dp = read('jh-chart-drawpro.js');
-  assert.match(dp, /data-a="undo" title="Undo \(Ctrl\+Z\)"/);
-  assert.match(dp, /data-a="redo" title="Redo \(Ctrl\+Y\)"/);
-  assert.match(dp, /if \(a === "undo" \|\| a === "redo"\)/);
+  assert.match(dp, /row\("undo", /);
+  assert.match(dp, /row\("redo", /);
   assert.match(read('chart.html'), /<script src="\/jh-chart-drawpro\.js\?v=20261217b"><\/script>/);
   assert.match(read('chart.html'), /&tq=20261217&dund=20261217&(rgy=20261217&)?(?:six=20261218&)?fit=/);
 });

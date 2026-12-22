@@ -26,10 +26,11 @@ _spec.loader.exec_module(p8040)
 
 BASE = "https://justhodl.ai"
 FILE = "jh-chart-drawpro.js"
+FILES = [FILE, "jh-draw-kit.js", "jh-chart-pro-dock.js", "jh-chart-pro-draw.js"]
 ev = p8040.safe_eval
 
 STATE = """() => {
-  const D = window.JHDrawPro, C = window.jhDrawCore, el = document.getElementById('chart');
+  const D = window.JHDrawPro, C = window.jhDrawCore, el = C && C.el ? C.el() : document.getElementById('chart');
   const out = {v: D && D.VERSION, ready: !!(D && D.ready && D.debug && C)};
   if (!C || !el) return out;
   const r = el.getBoundingClientRect();
@@ -42,28 +43,31 @@ STATE = """() => {
   out.bar = b && getComputedStyle(b).display !== 'none' ? [...b.querySelectorAll('button')].map(x => x.dataset.a) : null;
   return out;
 }"""
-LAST = "() => { const d = window.jhDrawCore.drawings() || []; return d.length ? JSON.parse(JSON.stringify(d[d.length - 1])) : null; }"
+LAST = "() => { const d = (window.jhDrawCore && window.jhDrawCore.drawings()) || []; return d.length ? JSON.parse(JSON.stringify(d[d.length - 1])) : null; }"
 ONE = "(id) => { const d = (window.jhDrawCore.drawings() || []).find(x => x.id === id); return d ? JSON.parse(JSON.stringify(d)) : null; }"
 CLEAR = "() => { const C = window.jhDrawCore; C.sel(null); (C.drawings() || []).map(d => d.id).forEach(id => C.remove(id)); C.setTool('cursor'); return C.drawings().length; }"
 SPOT = "(q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; }"
 XY = "(id) => { const C = window.jhDrawCore, D = window.JHDrawPro.debug, d = C.drawings().find(x => x.id === id); return d ? d.points.map(p => { const q = D.P(p); return q ? [q.x, q.y] : null; }) : null; }"
-STROKES = "(id) => { const e = document.querySelector('#chart svg [data-dp=\"' + id + '\"]'); return e ? {s: [...new Set([...e.querySelectorAll('[stroke]')].map(x => x.getAttribute('stroke')))], t: [...e.querySelectorAll('text')].map(x => x.textContent)} : null; }"
+STROKES = "(id) => { const e = document.querySelector('svg [data-dp=\"' + id + '\"]'); return e ? {s: [...new Set([...e.querySelectorAll('[stroke]')].map(x => x.getAttribute('stroke')))], t: [...e.querySelectorAll('text')].map(x => x.textContent)} : null; }"
 
 
 class Run:
-    def __init__(self, br, r, label, vp, js, fails, shots, sym="SPY", tf="1d"):
+    def __init__(self, br, r, label, vp, js, fails, shots, sym="SPY", tf="1d", url="%s/chart.html?s=%s&tf=%s&nocache=%d", old=None):
         self.r, self.label, self.fails, self.shots, self.touch = r, label, fails, shots, bool(vp.get("has_touch"))
         self.ctx = br.new_context(**vp)
         self.page = self.ctx.new_page()
         self.errs = []
         self.page.on("pageerror", lambda e: self.errs.append(str(e)[:300]))
-        if js:
-            self.page.route("**/%s*" % FILE, lambda route: route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=js))
+        for f, body in (js or {}).items():
+            self.page.route("**/%s*" % f, lambda route, request, body=body: route.fulfill(status=200, content_type="application/javascript; charset=utf-8", body=body))
         self.cdp = self.ctx.new_cdp_session(self.page) if self.touch else None
+        self.url = url
+        if old:
+            self.ctx.add_init_script("if (!localStorage.getItem('seeded')) { localStorage.setItem('seeded', '1'); const o = %s; for (const k in o) localStorage.setItem(k, o[k]); }" % json.dumps(old))
         self.open(sym, tf)
 
     def open(self, sym="SPY", tf="1d"):
-        self.page.goto("%s/chart.html?s=%s&tf=%s&nocache=%d" % (BASE, sym, tf, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
+        self.page.goto(self.url % (BASE, sym, tf, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
         s = {}
         for _ in range(90):
             self.page.wait_for_timeout(1000)
@@ -239,10 +243,11 @@ def look(t):
         t.wait()
     t.shot("07_rect_and_price_range")
     t.clear()
-    t.draw("channel", (0.10, 0.60), (0.40, 0.40))
-    s = t.st()
-    if s.get("dbg", {}).get("place"):
-        t.tap(*t.at(0.30, 0.70))
+    t.tool("channel")
+    t.wait(200)
+    a, b = t.at(0.10, 0.60), t.at(0.40, 0.40)
+    t.drag(a[0], a[1], b[0], b[1])
+    t.tap(*t.at(0.30, 0.70))
     d = ev(t.page, LAST)
     t.ok("the channel is finished", d and d["kind"] == "channel" and len(d["points"]) == 3, d)
     t.shot("08_channel")
@@ -304,6 +309,10 @@ def phone(t):
     if not common(t):
         return
     look(t)
+    t.tool("hline")
+    t.tap(*t.at(0.5, 0.75))
+    t.shot("10_hline")
+    t.clear()
     if t.press("#jhrk-tab"):
         t.wait(500)
         t.ok("the pencil tab opens the tool sheet", bool(t.st().get("dbg", {}).get("sheet")))
@@ -319,7 +328,45 @@ def phone(t):
     t.clear()
 
 
-def go(name, js, wait=None):
+OLD_KIT = {"jh-dk-v1:SPY": json.dumps([
+    {"id": "o1", "k": "trend", "pts": [{"t": 1785250000, "p": 720}, {"t": 1793000000, "p": 760}], "color": "#39ff14"},
+    {"id": "o2", "k": "fib", "pts": [{"t": 1780300000, "p": 700}, {"t": 1784000000, "p": 750}]},
+    {"id": "o3", "k": "longp", "pts": [{"t": 1794000000, "p": 730}, {"t": 1796000000, "p": 760}], "stop": 715},
+    {"id": "o4", "k": "reg", "pts": [{"t": 1786000000, "p": 700}, {"t": 1790000000, "p": 750}]},
+    {"id": "o5", "k": "note", "pts": [{"t": 1788000000, "p": 700}], "text": "Kept note", "color": "#ffb000"}])}
+
+
+def second(t):
+    """the second chart: the drawings kept there before, then the same steps as on the main one"""
+    ev(t.page, "() => { const e = window.jhDrawCore && window.jhDrawCore.el(); if (e) e.scrollIntoView({block: 'center'}); return 1; }")
+    t.wait(600)
+    old = ev(t.page, "() => ({d: (window.jhDrawCore && window.jhDrawCore.drawings() || []).map(d => [d.id, d.kind, d.label || '', d.color || '']), v1: !!localStorage.getItem('jh-dk-v1:SPY'), sym: window.jhDrawCore && window.jhDrawCore.opts().symbol, svg: document.querySelectorAll('.jhdk-svg [data-dp]').length})")
+    t.ok("drawings kept on the second chart before are still there", old and [d[0] for d in old["d"]] == ["o1", "o2", "o3", "o4", "o5"] and old["v1"] and old["svg"] == 5, old)
+    ev(t.page, "() => window.jhDrawCore.chart() && window.jhDrawCore.sel('o3')")
+    t.wait()
+    t.shot("00_old_drawings")
+    if not common(t):
+        return
+    look(t)
+    b = ev(t.page, "() => { const b = document.querySelector('#jhdk-rail [data-grp=\"tr\"]'); if (!b) return null; b.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true})); return document.querySelectorAll('#jhdk-fly .it').length; }")
+    t.wait()
+    t.shot("11_tool_list")
+    t.ok("the rail's list has the main chart's lines, channels and pitchforks", b == 18, b)
+    ev(t.page, "() => { const f = document.getElementById('jhdk-fly'); if (f) f.style.display = 'none'; }")
+    n = t.draw("rect", (0.2, 0.3), (0.4, 0.5))
+    t.tool("eraser")
+    x, y = t.at(0.2, 0.4)
+    t.tap(x, y)
+    t.ok("the eraser takes a drawing away", n and not ev(t.page, ONE, n["id"]))
+    t.tool("cursor")
+    if t.touch and t.press('#jhdk-bar [data-act="sheet"]'):
+        t.ok("Draw opens the tool sheet", bool(t.st().get("dbg", {}).get("sheet")))
+        t.shot("12_sheet")
+        t.press('#jhdp-sheet [data-o="x"]')
+    t.clear()
+
+
+def go(name, js, wait=None, out=None, part=None):
     shots, fails = {}, []
     with report(name) as r:
         if wait:
@@ -336,10 +383,14 @@ def go(name, js, wait=None):
         sp = p8040.ensure_playwright(r.log)
         with sp() as p:
             br = p8040.launch(p, r.log)
-            for label, fn, vp in (("desktop", desktop, {"viewport": {"width": 1440, "height": 900}}),
-                                  ("phone", phone, {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2})):
+            big = {"viewport": {"width": 1440, "height": 900}}
+            small = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2}
+            pro = {"url": "%s/chart-pro.html?s=%s&tf=%s&nocache=%d", "old": OLD_KIT}
+            for label, fn, vp, kw in (("desktop", desktop, big, {}), ("phone", phone, small, {}), ("second", second, big, pro), ("secondphone", second, small, pro)):
+                if part and part != label:
+                    continue
                 r.section(label)
-                t = Run(br, r, label, vp, js, fails, shots)
+                t = Run(br, r, label, vp, js, fails, shots, **kw)
                 try:
                     fn(t)
                 except Exception as e:  # noqa: BLE001
@@ -351,6 +402,9 @@ def go(name, js, wait=None):
                 t.close()
             br.close()
         for k, img in shots.items():
+            if out:
+                (out / (k + ".jpg")).write_bytes(img)
+                continue
             b64 = base64.b64encode(img).decode()
             r.lines.append("<!-- SHOT %s %d bytes" % (k, len(img)))
             for i in range(0, len(b64), 3000):
@@ -363,9 +417,18 @@ def go(name, js, wait=None):
         r.ok("Drawing tools version 2 work on desktop and phone")
 
 
+def local(js_file):
+    """the branch's own check (no report, pictures as files): python ops_15200... --local jh-chart-drawpro.js"""
+    out = Path("shots")
+    out.mkdir(exist_ok=True)
+    go("ops_15200_draw_studio_preview", {f: (Path(js_file).parent / f).read_text() for f in FILES}, out=out, part=(sys.argv + [None] * 4)[3])
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--local":
+        return local(sys.argv[2])
     subprocess.run(["git", "fetch", "-q", "origin", "draw-studio"], check=True, cwd=str(ROOT))
-    js = subprocess.run(["git", "show", "FETCH_HEAD:" + FILE], check=True, cwd=str(ROOT), capture_output=True).stdout.decode()
+    js = {f: subprocess.run(["git", "show", "FETCH_HEAD:" + f], check=True, cwd=str(ROOT), capture_output=True).stdout.decode() for f in FILES}
     go("ops_15200_draw_studio_preview", js)
 
 
