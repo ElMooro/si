@@ -8,13 +8,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load(monkeypatch):
+def load():
     boto = types.ModuleType("boto3")
     boto.client = lambda *a, **k: None
-    monkeypatch.setitem(sys.modules, "boto3", boto)
+    kept, sys.modules["boto3"] = sys.modules.get("boto3"), boto
     spec = importlib.util.spec_from_file_location("xflows", ROOT / "aws/lambdas/justhodl-crypto-exchange-flows/source/lambda_function.py")
     m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
+    try:
+        spec.loader.exec_module(m)
+    finally:
+        if kept is None:
+            del sys.modules["boto3"]
+        else:
+            sys.modules["boto3"] = kept
     return m
 
 
@@ -27,23 +33,23 @@ def series(jumps, n=400):
     return out
 
 
-def test_one_wallet_move_does_not_make_the_month(monkeypatch):
-    m = load(monkeypatch)
-    monkeypatch.setattr(m, "cm_series", lambda a, f: series({5: -213000}))
+def test_one_wallet_move_does_not_make_the_month():
+    m = load()
+    m.cm_series = lambda a, f: series({5: -213000})
     r = m.build("btc")
     assert abs(r["cum_30d"]) < 40000 and r["cum_30d_pctile"] is not None
     assert [x["coins"] < -200000 for x in r["own_wallet_moves_30d"]] == [True]
 
 
-def test_many_moves_leave_the_month_unranked(monkeypatch):
-    m = load(monkeypatch)
-    monkeypatch.setattr(m, "cm_series", lambda a, f: series({1: -144000, 9: 88000, 10: -193000, 11: -213000}))
+def test_many_moves_leave_the_month_unranked():
+    m = load()
+    m.cm_series = lambda a, f: series({1: -144000, 9: 88000, 10: -193000, 11: -213000})
     r = m.build("btc")
     assert r["cum_30d_pctile"] is None and r["regime"].startswith("NOT READABLE") and len(r["own_wallet_moves_30d"]) == 4
 
 
-def test_ordinary_months_keep_their_rank(monkeypatch):
-    m = load(monkeypatch)
-    monkeypatch.setattr(m, "cm_series", lambda a, f: series({}))
+def test_ordinary_months_keep_their_rank():
+    m = load()
+    m.cm_series = lambda a, f: series({})
     r = m.build("btc")
     assert r["own_wallet_moves_total"] == 0 and r["regime"]
