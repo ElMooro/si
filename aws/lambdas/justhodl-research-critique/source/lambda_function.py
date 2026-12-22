@@ -570,3 +570,7 @@ def lambda_handler(event, context):
         },
         "body": json.dumps(out, default=str),
     }
+
+
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+lambda_handler = __import__("url_cors").once(lambda_handler)

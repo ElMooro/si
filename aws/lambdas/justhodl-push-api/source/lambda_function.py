@@ -321,3 +321,7 @@ def lambda_handler(event, context):
             "vapid_configured": bool(_VAPID.get("public_b64")),
         }, origin)
     return _resp(404, {"error": "not_found", "path": raw_path}, origin)
+
+
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+lambda_handler = __import__("url_cors").once(lambda_handler)

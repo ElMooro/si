@@ -2055,3 +2055,7 @@ def build_history(max_days=30):
     print(f"[history] wrote {len(body)/1024:.1f} KB · "
           f"{len(by_symbol)} symbols × {len(dates_iso)} days · "
           f"rising={len(rising)} falling={len(falling)}")
+
+
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+lambda_handler = __import__("url_cors").once(lambda_handler)

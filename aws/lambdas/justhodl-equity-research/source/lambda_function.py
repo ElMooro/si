@@ -6399,3 +6399,7 @@ def _http_error(status: int, msg: str) -> dict:
         },
         "body": json.dumps({"error": msg}),
     }
+
+
+# The address pages call names the site itself; naming it here too made browsers refuse the answer.
+lambda_handler = __import__("url_cors").once(lambda_handler)
