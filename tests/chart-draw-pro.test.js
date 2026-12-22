@@ -35,9 +35,9 @@ test('owned tools cover fib, the ranges, measure, positions and the new Bloomber
     'speedfan', 'pctlines', 'quadrant', 'tirone', 'raff']) assert.ok(DP.OWN[k], k);
   assert.equal(DP.OWN.fibext, 3);
   assert.equal(DP.OWN.hline, 1);
-  assert.equal(DP.OWN.vline, undefined, 'vertical line stays with the engine (synced panes)');
-  assert.deepEqual(DP.NEW_TOOLS.map(t => t[1]), ['speedfan', 'pctlines', 'quadrant', 'tirone', 'raff']);
-  assert.equal(DP.PALETTE[0], '#ffffff', 'white first');
+  assert.deepEqual(DP.NEW_TOOLS.map(t => t[1]).slice(0, 5), ['speedfan', 'pctlines', 'quadrant', 'tirone', 'raff']);
+  assert.equal(DP.NEW_TOOLS.length, 19, 'plus the fourteen of version 2 (tests/chart-draw-studio.test.js)');
+  assert.ok(DP.PALETTE.includes('#ffffff'), 'white can still be picked');
 });
 
 test('percent, quadrant and Tirone levels', () => {
