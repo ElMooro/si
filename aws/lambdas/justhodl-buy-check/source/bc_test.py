@@ -81,7 +81,7 @@ def switch(days, closes, opened, bills):
     """weekly: in the S&P 500 while the gate is open (decided on the Friday), in bills otherwise; late years and whole span."""
     res = {}
     for per, cond in (("early", lambda d: d <= SPLIT), ("late", lambda d: d > SPLIT), ("all", lambda d: True)):
-        eq_s, eq_h, pk_s, pk_h, dd_s, dd_h, rs, rh, n = 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, [], [], 0
+        eq_s, eq_h, pk_s, pk_h, dd_s, dd_h, rs, rh, n, inside = 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, [], [], 0, 0
         for i in range(len(days) - 1):
             if not cond(days[i]) or closes[i] is None or closes[i + 1] is None:
                 continue
@@ -95,6 +95,7 @@ def switch(days, closes, opened, bills):
             rs.append(s - b)
             rh.append(m - b)
             n += 1
+            inside += bool(opened[i])
         if n < 52:
             res[per] = None
             continue
@@ -105,7 +106,7 @@ def switch(days, closes, opened, bills):
             sd = math.sqrt(sum((v - mu) ** 2 for v in x) / max(1, len(x) - 1))
             return mu / sd * math.sqrt(52) if sd else None
         res[per] = {"years": round(yrs, 1), "gate_cagr": eq_s ** (1 / yrs) - 1, "hold_cagr": eq_h ** (1 / yrs) - 1, "gate_worst": dd_s, "hold_worst": dd_h,
-                    "gate_sharpe": sharpe(rs), "hold_sharpe": sharpe(rh), "time_in": sum(1 for i in range(n) if opened[i]) / n}
+                    "gate_sharpe": sharpe(rs), "hold_sharpe": sharpe(rh), "time_in": inside / n}
     return res
 
 

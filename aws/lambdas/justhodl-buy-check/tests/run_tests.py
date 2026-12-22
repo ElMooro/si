@@ -14,6 +14,8 @@ import bc_macro as MAC  # noqa: E402
 import bc_rules as R  # noqa: E402
 import bc_tech as T  # noqa: E402
 import bc_test as BT  # noqa: E402
+import bc_screen as SC  # noqa: E402
+import lambda_function as LF  # noqa: E402
 
 TESTS = []
 
@@ -222,6 +224,66 @@ def lean_score_is_set_on_early_years_only():
     assert rec2["weights"] == rec["weights"] and rec2["threshold"] == rec["threshold"]   # 2011 on never moves the weights
     assert BT.lean_score({"a": 0.7, "b": 0.3}, {"a": True, "b": None}) == 100.0
     assert BT.lean_score({"a": 0.3, "b": 0.7}, {"a": True, "b": None}) is None          # under half the weight readable
+
+
+@test
+def a_dead_market_a_wrong_unit_and_an_alarm_word_are_caught():
+    d0 = date(2026, 12, 18)
+    live = [((d0 - timedelta(days=7 * i)).isoformat(), 100.0 + i) for i in range(80)]
+    dead = [((d0 - timedelta(days=400 + 7 * i)).isoformat(), 100.0 - i * 0.1) for i in range(80)]
+    M = MAC.Macro({"world": {"groups": {"emerging": {"A": live, "B": live, "C": dead}, "frontier": {}}},
+                   "fred": {"WALCL": [["2026-12-16", 6700000.0]], "RRPONTSYD": [["2026-12-16", 12.0]], "WTREGEN": [["2026-12-16", 800000.0]]},
+                   "live": {"canary": {"band": "HIGH RISK"}}})
+    assert M.group_read("emerging", d0.toordinal() + 1)["n"] == 2
+    assert M.rrp.at(d0.toordinal()) == 12000.0 and M.tga.at(d0.toordinal()) == 800000.0
+    M.nfci = MAC.Series([["2026-12-11", -0.4]], 5)
+    assert M.crisis_rule(d0.toordinal() + 1, live=True)["ok"] is False
+
+
+@test
+def auctions_count_reopenings_and_never_inflation_linked():
+    doc = {"auctions": [{"original_term": "10-Year", "instrument_kind": "NOMINAL_COUPON", "auction_date": "2026-12-08", "btc": 2.64, "pd": 1.5, "competitive_accepted": 38.0},
+                        {"original_term": "10-Year", "instrument_kind": "TIPS", "auction_date": "2026-11-19", "btc": 2.43, "pd": 1.1, "competitive_accepted": 18.0}]}
+    rows = LF.desk_auctions(doc, "10-Year")
+    assert [r[0] for r in rows] == ["2026-12-08"] and abs(rows[0][2] - 1.5 / 38) < 1e-9
+    src = open(LF.__file__, encoding="utf-8").read()
+    assert "original_security_term:eq" in src and "inflation_index_security" in src
+
+
+@test
+def bars_carry_the_exchanges_own_day():
+    day = lambda b: date.fromordinal(b[0]["time"] // 86400 + 719163).isoformat()  # noqa: E731
+    t = 1797811200                                                                  # 2026-12-21 00:00 UTC
+    assert day(LF._bar_list([(t, 1, 1, 1, 1, 0)], LF.session_zone("^N225"))) == "2026-12-21"
+    assert day(LF._bar_list([(t, 1, 1, 1, 1, 0)], LF.session_zone("BTC-USD"))) == "2026-12-21"
+    assert day(LF._bar_list([(t + 52200, 1, 1, 1, 1, 0)], LF.session_zone("^GSPC"))) == "2026-12-21"
+
+
+@test
+def geared_payout_and_note_names_are_told_apart():
+    g = lambda n: bool(SC.GEARED_RX.search(n))  # noqa: E731
+    assert g("iPath Series B S&P 500 VIX Short-Term Futures ETN") and g("DB Gold Double Long ETN") and g("ProShares - Short High Yield")
+    assert not g("VanEck Short High Yield Muni ETF") and not g("Invesco S&P 500 Low Volatility ETF") and not g("Schwab Short-Term U.S. Treasury ETF")
+    assert SC.PAYOUT_RX.search("YieldMax AMD Option Income Strategy ETF") and not SC.PAYOUT_RX.search("iShares MSCI Indonesia ETF")
+    n = lambda x: bool(SC.NOT_COMMON_NAME.search(x))  # noqa: E731
+    assert n("Southern Company (The) Series 2") and n("ABC Corp 5.75% Notes due 2061") and not n("Preferred Bank") and not n("Alphabet Inc.")
+
+
+@test
+def an_old_high_is_read_once_and_follows_later_splits():
+    mk = lambda d, c: {"time": (date.fromisoformat(d).toordinal() - 719163) * 86400, "open": c, "high": c, "low": c, "close": c, "volume": 0}  # noqa: E731
+    calls = []
+    keep = SC.wh_bars
+    SC.wh_bars = lambda _c, t: calls.append(t) or [mk("2007-10-01", 500.0), mk("2021-12-20", 100.0)]
+    try:
+        cache = {}
+        b = [mk("2021-12-20", 50.0), mk("2026-12-21", 40.0)]                           # the bank is on a 2-for-1 basis
+        assert SC.older_high(None, "X", b, None, cache, True) == {"high": 250.0, "since": "2007-10-01"}
+        b2 = [mk("2021-12-20", 25.0), mk("2026-12-21", 20.0)]                          # another 2-for-1 later
+        assert SC.older_high(None, "X", b2, None, cache, True)["high"] == 125.0 and calls == ["X"]
+        assert SC.older_high(None, "Y", b, "2015-01-01", {}, True) is None              # an older company behind a reused ticker
+    finally:
+        SC.wh_bars = keep
 
 
 if __name__ == "__main__":

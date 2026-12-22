@@ -84,18 +84,20 @@ def i2d(i):
 class Series:
     """dated values, readable as of a day: a value dated d is known from d + lag days."""
 
-    def __init__(self, pts, lag=1):
+    def __init__(self, pts, lag=1, max_age=None):
         pts = sorted((d2i(p[0]), float(p[1])) for p in pts or [] if p and p[1] is not None and T.fin(float(p[1])))
         self.d = [p[0] for p in pts]
         self.v = [p[1] for p in pts]
         self.lag = lag
+        self.max_age = max_age      # days after which the last value is no longer a reading (a market whose feed died)
 
     def __bool__(self):
         return bool(self.d)
 
     def idx(self, day):
         """index of the last value known on day (ordinal), or -1."""
-        return bisect.bisect_right(self.d, day - self.lag) - 1
+        i = bisect.bisect_right(self.d, day - self.lag) - 1
+        return -1 if i >= 0 and self.max_age and day - self.d[i] > self.max_age else i
 
     def at(self, day):
         i = self.idx(day)
@@ -198,6 +200,9 @@ class Macro:
         self.ytw, self.oas = mk("BAMLH0A0HYM2SYTW"), mk("BAMLH0A0HYM2")
         self.y10 = mk("DGS10")
         self.walcl, self.wsho, self.tga, self.rrp = mk("WALCL"), mk("WSHOSHO"), mk("WTREGEN"), mk("RRPONTSYD")
+        for s in (self.tga, self.rrp):               # FRED gives the reverse repo in $ billions and the balance sheet in $ millions
+            if s.v and max(s.v) < 20000:
+                s.v = [1000.0 * v for v in s.v]
         self.sofr, self.dff, self.tar, self.taru = mk("SOFR"), mk("DFF"), mk("DFEDTAR"), mk("DFEDTARU")
         self.cpi, self.core = mk("CPIAUCSL", lagm), mk("CPILFESL", lagm)
         self.ip, self.ipman = mk("INDPRO", lagm), mk("IPMAN", lagm)
@@ -218,8 +223,8 @@ class Macro:
             self.ciss_cut[k] = early[int(0.75 * (len(early) - 1))] if len(early) > 200 else None
         self.auctions = inp.get("auctions") or {}   # {"10y": [(date, btc, dealer_share)], "30y": [...]}
         W = inp.get("world") or {}                   # {"groups": {"emerging": {sym: [(date, close)]}, "frontier": {...}}, "dev": {"ES": [...], ...}}
-        self.groups = {g: {s: Series(p, 1) for s, p in (m or {}).items()} for g, m in (W.get("groups") or {}).items()}
-        self.dev = {c: Series(p, 1) for c, p in (W.get("dev") or {}).items()}
+        self.groups = {g: {s: Series(p, 1, 21) for s, p in (m or {}).items()} for g, m in (W.get("groups") or {}).items()}
+        self.dev = {c: Series(p, 1, 21) for c, p in (W.get("dev") or {}).items()}
         self.nikkei = Series(inp.get("nikkei"), 1)
         self.live = inp.get("live") or {}            # today's engine reads (crisis score, canary war room, auction desk, repo barometer)
 
@@ -436,7 +441,7 @@ class Macro:
                 val["crisis_score"] = cs
             cw = self.live.get("canary") or {}
             if cw.get("band"):
-                alarm = str(cw["band"]).upper() in ("SEVERE", "HIGH", "CRITICAL", "ALARM", "RED")
+                alarm = any(w in str(cw["band"]).upper() for w in ("HIGH", "CRISIS", "SEVERE", "CRITICAL", "ALARM"))    # its own top two bands
                 ok = ok and not alarm
                 parts.append("canary war room %s" % str(cw["band"]).lower())
                 val["canary"] = cw
@@ -505,9 +510,9 @@ class Macro:
             val["sahm"] = sh
         g = (self.live or {}).get("cycle") if live else None
         if g and g.get("phase"):
-            bad = "CONTRACT" in str(g["phase"]).upper()
+            bad = any(w in str(g["phase"]).upper() for w in ("CONTRACT", "RECESS"))
             ok = ok and not bad
-            parts.append("global business cycle engine: %s" % str(g["phase"]).lower())
+            parts.append("global business cycle engine: %s" % str(g["phase"]).replace("_", " ").lower())
             val["global"] = g
         return r(ok, "; ".join(parts), val)
 

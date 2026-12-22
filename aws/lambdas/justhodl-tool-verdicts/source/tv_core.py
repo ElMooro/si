@@ -16,7 +16,7 @@ beside the tool here turns them into the verdict; "study" = the record is kept i
 """
 import math
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 ORDER = ["edge", "risk", "weak", "none", "untested"]
 GROUP = {"edge": "proven", "risk": "risk", "weak": "ref", "none": "ref", "untested": "untested"}
 LABEL = {"edge": "Proven", "risk": "Cuts risk", "weak": "Weak edge", "none": "No edge", "untested": "Not tested"}
@@ -272,7 +272,7 @@ def asset_rule(rid):
         l, e = r.get("late") or {}, r.get("early") or {}
         t = ""
         if num(l.get("excess_3m")):
-            t = "Assets that pass beat the S&P 500 by %+.1f points over the next 3 months after 2010 (%s cases)" % (l["excess_3m"] * 100, "{:,}".format(l.get("picks") or 0))
+            t = "Stocks that pass beat the average of the test stocks by %+.1f points over the next 3 months after 2010 (%s cases)" % (l["excess_3m"] * 100, "{:,}".format(l.get("picks") or 0))
             t += ", and %+.1f in 1996-2010." % (e["excess_3m"] * 100) if num(e.get("excess_3m")) else "."
         return rec(r["verdict"], t)
     return f
@@ -578,7 +578,7 @@ def tools():
                       ("repo", "Repo market"), ("fails", "Fails to deliver"), ("infl", "Inflation"), ("ciss", "Euro area stress"), ("world", "World stocks"), ("lei", "Leading indicators"),
                       ("cycle", "Business cycle"), ("mfg", "Manufacturing"), ("jobs", "Jobs"), ("crisis", "Crisis score"), ("gate", "All rules together")):
         out.append(T("bm_" + rid, "Buy rule: " + name, "Buy checklist rules", "/buy-check.html#s-macro", BC, macro_rule(rid), kind="rule"))
-    for rid, name in (("own", "Own trend"), ("base", "Base breakout"), ("resil", "Resilience"), ("ath", "Near its record high"), ("tech", "Technicals"), ("sr3m", "3-month strength"), ("theme", "Hot theme")):
+    for rid, name in (("own", "Own trend"), ("base", "Base breakout"), ("resil", "Resilience"), ("ath", "50% or more under its record high"), ("tech", "Technicals"), ("sr3m", "At a 3-month support or resistance level"), ("theme", "Hot theme")):
         out.append(T("ba_" + rid, "Asset rule: " + name, "Buy checklist rules", "/buy-check.html#s-asset", BC, asset_rule(rid), kind="rule"))
     for mid, name in (("cheap_opt", "Cheap options"), ("analog", "Similar past setups"), ("trend", "Uptrend with calm volatility"), ("ml", "Machine learning odds"), ("washout", "Washout"),
                       ("drawdown", "Deepest fall in 5 years"), ("cot_short", "Speculators most short"), ("fear", "Fearful market"), ("vol_spike", "Volatility spike"), ("carry", "Pays you to hold"), ("value", "Cheap on its own history")):

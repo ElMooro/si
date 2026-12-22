@@ -40,7 +40,7 @@ import bc_tech as T
 import bc_test as BT
 
 ENGINE = "justhodl-buy-check"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/buy-check.json"
 HIST = "data/buy-check/history.json"
@@ -196,7 +196,22 @@ def merge_pts(*series):
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 
 
-def _bar_list(rows):
+def session_zone(sym, named=None):
+    """the time zone a symbol's trading day is dated in: the exchange's own, else by the kind of symbol."""
+    from zoneinfo import ZoneInfo
+    s = str(sym or "").upper()
+    guess = "UTC" if s.endswith("-USD") else "Europe/London" if s.endswith("=X") else {"^N225": "Asia/Tokyo", "^HSI": "Asia/Hong_Kong",
+             "^STOXX50E": "Europe/Berlin", "^BVSP": "America/Sao_Paulo"}.get(s, "America/New_York")
+    for z in (named, guess):
+        try:
+            if z:
+                return ZoneInfo(z)
+        except Exception:  # noqa: BLE001
+            continue
+    return timezone.utc
+
+
+def _bar_list(rows, zone=None):
     out = []
     for t, o, h, l, c, v in rows:
         if not (T.fin(c) and c > 0):
@@ -204,7 +219,9 @@ def _bar_list(rows):
         o = o if T.fin(o) and o > 0 else c
         h = max(x for x in (h, o, c) if T.fin(x))
         l = min(x for x in (l, o, c) if T.fin(x) and x > 0)
-        day = (int(t) - 5 * 3600) // 86400 * 86400   # the New York session day at 00:00 UTC
+        at = datetime.fromtimestamp(int(t), tz=timezone.utc)
+        off = at.astimezone(zone).utcoffset().total_seconds() if zone else -5 * 3600
+        day = int(int(t) + off) // 86400 * 86400   # the session's own calendar day, at 00:00 UTC
         bar = {"time": day, "open": o, "high": h, "low": l, "close": c, "volume": v or 0}
         if out and out[-1]["time"] == day:
             out[-1] = bar
@@ -229,7 +246,8 @@ def yahoo_bars(sym, rng="max"):
         ts = res.get("timestamp") or []
         q = res["indicators"]["quote"][0]
         col = {k: q.get(k) or [None] * len(ts) for k in ("open", "high", "low", "close", "volume")}
-        out = _bar_list([(t, col["open"][i], col["high"][i], col["low"][i], col["close"][i], col["volume"][i]) for i, t in enumerate(ts)])
+        out = _bar_list([(t, col["open"][i], col["high"][i], col["low"][i], col["close"][i], col["volume"][i]) for i, t in enumerate(ts)],
+                        session_zone(sym, (res.get("meta") or {}).get("exchangeTimezoneName")))
         if _is_daily(out):
             return out
     except Exception:  # noqa: BLE001 - the proxy below is the second source
@@ -244,7 +262,7 @@ def yahoo_bars(sym, rng="max"):
         elif isinstance(b_, (list, tuple)) and len(b_) >= 5:
             t = b_[0]
             rows.append((t / 1000 if t and t > 1e11 else t, b_[1], b_[2], b_[3], b_[4], b_[5] if len(b_) > 5 else 0))
-    return _bar_list(sorted((r for r in rows if r[0]), key=lambda r: r[0]))
+    return _bar_list(sorted((r for r in rows if r[0]), key=lambda r: r[0]), session_zone(sym))
 
 
 def ecb(key):
@@ -260,14 +278,17 @@ def ecb(key):
 
 
 def auctions(term, sec):
-    """(date, bid to cover, primary dealers' share of the accepted amount) for every auction of a term since 1990."""
+    """(date, bid to cover, primary dealers' share of the accepted amount) for every plain auction of an original term since 1990:
+    reopenings too (a 9-year 11-month note is the 10-year sold again), inflation-linked and floating notes never."""
     rows, page = [], 1
     while page < 20:
         u = ("https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?"
-             "filter=security_term:eq:%s,security_type:eq:%s&sort=auction_date&page[size]=1000&page[number]=%d" % (urllib.parse.quote(term), sec, page))
+             "filter=original_security_term:eq:%s,security_type:eq:%s&sort=auction_date&page[size]=1000&page[number]=%d" % (urllib.parse.quote(term), sec, page))
         d = json.loads(http(u, 60))
         data = d.get("data") or []
         for x in data:
+            if "yes" in (str(x.get("inflation_index_security")).lower(), str(x.get("floating_rate")).lower()):
+                continue
             try:
                 btc = float(x.get("bid_to_cover_ratio")) if x.get("bid_to_cover_ratio") not in (None, "", "null") else None
             except ValueError:
@@ -285,6 +306,19 @@ def auctions(term, sec):
         page += 1
     rows.sort()
     return rows
+
+
+def desk_auctions(doc, term):
+    """the auctions desk's own rows for the same term (same-day TreasuryDirect results): FiscalData can lag by weeks."""
+    out = []
+    for x in (doc or {}).get("auctions") or []:
+        if not isinstance(x, dict) or x.get("original_term") != term or x.get("instrument_kind") != "NOMINAL_COUPON" or not x.get("auction_date"):
+            continue
+        tot = x.get("competitive_accepted") or x.get("total_accepted")
+        share = x["pd"] / tot if T.fin(x.get("pd")) and T.fin(tot) and tot else None
+        if T.fin(x.get("btc")) or share is not None:
+            out.append((str(x["auction_date"])[:10], x["btc"] if T.fin(x.get("btc")) else None, share))
+    return out
 
 
 def wi_rows(client, sym):
@@ -424,8 +458,13 @@ def gather_macro(client):
             b = d.get("barometer") or {}
             inp["live"][name] = {"score": b.get("score"), "label": b.get("label"), "as_of": d.get("as_of")}
         elif name == "cycle":
-            inp["live"][name] = {"phase": d.get("phase"), "as_of": d.get("latest_date") or d.get("generated_at")}
+            inp["live"][name] = {"phase": d.get("phase") or (d.get("aggregate") or {}).get("global_phase"), "as_of": d.get("latest_date") or d.get("generated_at")}
         elif name == "auction_desk":
+            for k, term in (("10y", "10-Year"), ("30y", "30-Year")):
+                have = {r_[0]: r_ for r_ in inp["auctions"].get(k) or []}
+                for r_ in desk_auctions(d, term):
+                    have.setdefault(r_[0], r_)
+                inp["auctions"][k] = [have[x] for x in sorted(have)]
             inp["live"][name] = {"date": (d.get("today") or {}).get("date"), "headline": ((d.get("today") or {}).get("verdict") or {}).get("headline")}
         else:
             inp["live"][name] = {"head": d.get("head")}
@@ -529,7 +568,7 @@ def lambda_handler(event=None, context=None):
             put_json(client, ASSET_REC, arec)
         except Exception as e:  # noqa: BLE001
             notes.append("asset record not rebuilt (%s: %s)" % (type(e).__name__, str(e)[:120]))
-    screen, snotes = SC.build(client, M, live, g, now, lean=lean, lean_rules=((arec or {}).get("record") or {}).get("lean_rules") or [], deadline=t0 + (context.get_remaining_time_in_millis() / 1000.0 - 60 if context else 800))
+    screen, snotes = SC.build(client, M, live, g, now, put=None if event.get("dry") else put_json, lean=lean, lean_rules=((arec or {}).get("record") or {}).get("lean_rules") or [], deadline=t0 + (context.get_remaining_time_in_millis() / 1000.0 - 60 if context else 800))
     notes += snotes
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": gen, "as_of": now.date().isoformat(),
            "macro": {"rules": macro_rows, "gate": g, "min_read": MAC.MIN_READ, "live": inp["live"], "lean": lean},

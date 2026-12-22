@@ -412,7 +412,7 @@
     var unk = rules.filter(function (r) { return r.required && r.ok == null; });
     var last = d[d.length - 1];
     var h = "<div class='bc-verdict " + (buy ? "buy" : "no") + "'><div class=bc-vh><b>" + head + "</b> <span>" + esc(sym) + " \u00b7 " + esc(f2(last.close, last.close >= 100 ? 2 : 4)) + " on " + esc(ymd(last.time)) + "</span></div>" +
-      "<div class=bc-vs>Market rules: <b class='" + (g.open ? "pos" : "neg") + "'>" + (g.open ? "open" : "closed") + "</b> (" + (g.pass || 0) + " of " + (g.read || 0) + " pass) \u00b7 " + esc(sym) + "'s rules: <b class='" + (v.ok ? "pos" : "neg") + "'>" + v.pass + " of " + v.of + " pass</b>" + (v.unknown ? " (" + v.unknown + " could not be checked)" : "") + (v.preferred.length ? " \u00b7 plus: sits at 3-month support or resistance" : "") + "</div>";
+      "<div class=bc-vs>Market rules: <b class='" + (g.open ? "pos" : "neg") + "'>" + (g.open ? "open" : "closed") + "</b> (" + (g.pass || 0) + " of " + (g.read || 0) + " pass) \u00b7 " + esc(sym) + "'s rules: <b class='" + (v.ok ? "pos" : "neg") + "'>" + v.pass + " of " + v.of + " pass</b>" + (v.unknown ? " (" + v.unknown + " could not be checked)" : "") + (v.preferred.length ? " \u00b7 plus: " + rules.filter(function (r) { return !r.required && r.ok; }).map(function (r) { return esc(r.label); }).join("; ") : "") + "</div>";
     if (!buy) h += "<div class=bc-vw>" + (why.length ? "Why not:<ul>" + why.join("") + "</ul>" : "") + (unk.length ? "<div class=bc-dim>Could not check: " + unk.map(function (r) { return esc(r.label) + " (" + esc(r.why) + ")"; }).join("; ") + "</div>" : "") + "</div>";
     else h += "<div class=bc-vw>Every market rule and every rule for " + esc(sym) + " passes.</div>";
     return h + leanHtml(sym, rules) + "</div>";
