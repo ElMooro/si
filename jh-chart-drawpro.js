@@ -1046,6 +1046,7 @@
     });
   }
   function onOverlay(w, h) {
+    doc.documentElement.classList.toggle("jhdp-placing", !!(place && place.pts.length));
     var out = "";
     if (place && place.pts.length) {
       var pts = place.pts.slice();
@@ -1147,8 +1148,11 @@
     return ptAt(p.x, p.y, ev);
   }
   function capture(ev) { try { if (chartEl.setPointerCapture) chartEl.setPointerCapture(ev.pointerId); } catch (e) {} }
+  // the icons and buttons written over the chart keep working with a tool in hand; once a drawing is begun, and on a phone where
+  // they cover half the chart, a press there is the drawing's
+  function chartButton(ev) { return !!(!place && !docked() && ev.target && ev.target.closest && ev.target.closest("#legend button,#legend [data-q],#legend [data-act],#legend select")); }
   function onDown(ev) {
-    if (!C) return;
+    if (!C || chartButton(ev)) return;
     if (ev.target && ev.target.closest && ev.target.closest("#jhdp-text")) return;
     if (ev.type !== "pointerdown") { if (swallowDown) stop(ev); return; }
     swallowDown = false;
@@ -1279,6 +1283,7 @@
   }
   function onClick(ev) {
     if (ev.target && ev.target.closest && ev.target.closest("#jhdp-text")) return;
+    if (chartButton(ev)) return;
     // the engine never sees a click while one of these tools is placing, or right after a press this module handled
     if (isOwnTool() || (swallowClick && Date.now() - swallowClick < 1500)) { ev.stopPropagation(); ev.preventDefault(); swallowClick = 0; }
   }
@@ -1970,7 +1975,7 @@
       "#jhdp-bar .em{font-size:17px}#jhdp-bar input[data-tsz]{width:44px;height:26px;box-sizing:border-box;text-align:center;background:" + IN + ";border:1px solid " + LN + ";border-radius:6px;color:" + TX + ";font:13px " + F + ";-moz-appearance:textfield}" +
       "#jhdp-bar input::-webkit-inner-spin-button{display:none}" +
       "#jhdp-bar.dock{height:52px;gap:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 6px}#jhdp-bar.dock::-webkit-scrollbar{display:none}#jhdp-bar.dock button{min-width:42px;height:44px;flex:none}#jhdp-bar.dock .mo{position:sticky;right:-6px;margin-left:auto;background:" + BG + "}#jhdp-bar.dock.lt .mo{background:#fff}" +
-      "html.jhdp-draw #toast,html.jhdp-draw #jhwl-toast,html.jhdp-draw #jhdk-toast{pointer-events:none!important}html.jhdp-docked #toast,html.jhdp-docked #jhwl-toast,html.jhdp-docked #jhdk-toast{bottom:104px!important}html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw #toast,html.jhdp-draw #jhwl-toast,html.jhdp-draw #jhdk-toast{bottom:104px!important}html.jhdp-draw #legend,html.jhdp-docked #legend{opacity:.3}html.jhdp-docked #legend,html.jhdp-docked #legend *{pointer-events:none!important}}" +
+      "html.jhdp-draw #toast,html.jhdp-draw #jhwl-toast,html.jhdp-draw #jhdk-toast{pointer-events:none!important}html.jhdp-docked #toast,html.jhdp-docked #jhdk-toast{bottom:104px!important}html.jhdp-placing #legend,html.jhdp-placing #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}html.jhdp-draw #toast,html.jhdp-draw #jhdk-toast{bottom:104px!important}html.jhdp-draw #legend,html.jhdp-docked #legend{opacity:.3}html.jhdp-docked #legend,html.jhdp-docked #legend *{pointer-events:none!important}}" +
       // menus
       "#jhdp-pop{position:fixed;z-index:10020;padding:6px;min-width:150px;max-height:80vh;overflow:auto;box-sizing:border-box}" +
       "#jhdp-pop .row{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:0 10px;border-radius:7px;color:" + TX + "}#jhdp-pop .row:hover{background:#1c232d;color:#fff}#jhdp-pop .row.on{color:" + ACC + ";background:rgba(247,147,26,.12)}" +
