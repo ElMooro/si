@@ -1,4 +1,5 @@
-/* jh-chart-proviews.js 1.0.0 (2026-12-22)
+/* jh-chart-proviews.js 1.0.1 (2026-12-22; 1.0.1: the newest session's profile and label leave the newest bars clear, lighter cells,
+   fading rotation tails, regression box shows the benchmark it uses)
    Khalid, Dec 22 2026 04:33 UTC: "Any other charting tool that hedge funds and institutional investors , bloomberg terminal
    use that my system dont have add especially the popular ones".
    Five professional chart tools that chart.html did not have, all worked out from the chart's own daily and intraday bars:
@@ -15,7 +16,7 @@
    Analysis menu (beside Seasonals) and from GO (RRG, SEAG, HRA, TPO, SVP). The maths is pure and exported for tests. */
 (function () {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.0.1";
 
   /* ------------------------------------------------------------------ maths (pure) */
   function num(x) { return typeof x === "number" && isFinite(x); }
@@ -501,18 +502,23 @@
     g.beginPath(); g.moveTo(cx, pad.t); g.lineTo(cx, h - pad.b); g.moveTo(pad.l, cy); g.lineTo(w - pad.r, cy); g.stroke();
     g.fillStyle = C.dim; g.font = "10px 'IBM Plex Mono',monospace";
     var step = span > 6 ? 2 : span > 3 ? 1 : 0.5, v;
+    if (w < 520) step *= 2;
     for (v = Math.ceil((100 - span) / step) * step; v <= 100 + span + 1e-9; v += step) {
       g.fillText(v.toFixed(step < 1 ? 1 : 0), X(v) - 12, h - pad.b + 14);
       g.fillText(v.toFixed(step < 1 ? 1 : 0), 4, Y(v) + 3);
     }
-    g.fillText("RS-Ratio (vs " + benchName + ") →", w - pad.r - 150, h - 4);
-    g.save(); g.translate(11, pad.t + 110); g.rotate(-Math.PI / 2); g.fillText("RS-Momentum →", 0, 0); g.restore();
+    g.fillText("RS-Ratio vs " + benchName + " →", w - pad.r - g.measureText("RS-Ratio vs " + benchName + " →").width, h - 2);
+    g.fillText("↑ RS-Momentum", cx + 4, pad.t + 28);
     var hits = [];
     rows.forEach(function (r) {
-      g.strokeStyle = r.col; g.fillStyle = r.col; g.lineWidth = 1.5;
-      g.beginPath();
-      r.tail.forEach(function (p, i) { var x = X(p.r), y = Y(p.m); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
-      g.stroke();
+      g.strokeStyle = r.col; g.fillStyle = r.col;
+      r.tail.forEach(function (p, i) {
+        if (!i) return;
+        var q = r.tail[i - 1], f = i / (r.tail.length - 1);
+        g.globalAlpha = 0.2 + 0.8 * f; g.lineWidth = 0.8 + 1.4 * f;
+        g.beginPath(); g.moveTo(X(q.r), Y(q.m)); g.lineTo(X(p.r), Y(p.m)); g.stroke();
+      });
+      g.globalAlpha = 1;
       r.tail.forEach(function (p, i) {
         var x = X(p.r), y = Y(p.m), last = i === r.tail.length - 1;
         g.globalAlpha = last ? 1 : 0.35 + 0.65 * i / r.tail.length;
@@ -609,15 +615,19 @@
   }
 
   /* ------------------------------------------------------------------ Regression view */
+  function hraBench() {
+    var sym = activeSym(), bench = state.hra.bench || (compareList()[0] ? bare(compareList()[0]) : "SPY");
+    if (bare(bench) === bare(sym)) bench = bare(sym) === "SPY" ? "QQQ" : "SPY";
+    return bench;
+  }
   function hraControls() {
-    var s = state.hra, def = compareList()[0] ? bare(compareList()[0]) : "SPY";
-    return "Against <input data-pvk=hra.bench value='" + esc(s.bench || def) + "'>" +
+    var s = state.hra;
+    return "Against <input data-pvk=hra.bench value='" + esc(bare(hraBench())) + "'>" +
       "<select data-pvk=hra.freq><option value=w" + (s.freq === "w" ? " selected" : "") + ">Weekly</option><option value=d" + (s.freq === "d" ? " selected" : "") + ">Daily</option></select>" +
       "<select data-pvk=hra.years>" + [1, 2, 3, 5, 10].map(function (n) { return "<option value=" + n + (s.years === n ? " selected" : "") + ">" + n + "Y</option>"; }).join("") + "</select>";
   }
   function runHra(body, my) {
-    var sym = activeSym(), bench = state.hra.bench || (compareList()[0] ? bare(compareList()[0]) : "SPY");
-    if (bare(bench) === bare(sym)) bench = bare(sym) === "SPY" ? "QQQ" : "SPY";
+    var sym = activeSym(), bench = hraBench();
     return loadMany([sym, bench]).then(function (all) {
       if (my !== seq || !panel) return;
       if (!all[sym] || all[sym].err) throw new Error(bare(sym) + ": " + (all[sym] && all[sym].err || "no bars"));
@@ -722,7 +732,8 @@
     var priceW = 0; try { priceW = chart.priceScale("right").width(); } catch (e) {}
     var plotR = W - priceW, spacingPx = 6;
     try { var lr = ts.getVisibleLogicalRange(); if (lr) spacingPx = Math.max(1, (plotR) / Math.max(1, lr.to - lr.from)); } catch (e) {}
-    var out = { kind: kind, tick: tick, sessions: [] };
+    var out = { kind: kind, tick: tick, sessions: [] }, lastBarX = null;
+    try { lastBarX = ts.timeToCoordinate(d[d.length - 1].time); } catch (e) {}
     function xOf(t) { try { var x = ts.timeToCoordinate(t); return x == null ? null : x; } catch (e) { return null; } }
     function yOf(p) { try { var y = series.priceToCoordinate(p); return y == null ? null : y; } catch (e) { return null; } }
     ss.forEach(function (s, si) {
@@ -730,34 +741,39 @@
       if (xa == null && xb == null) return;
       if (xa == null) xa = 0; if (xb == null) xb = plotR;
       var x0 = Math.max(0, xa - spacingPx / 2), x1 = Math.min(plotR, xb + spacingPx / 2), width = x1 - x0;
+      /* the newest session's histogram stops short of the newest bars so they are never covered (its lines still run across) */
+      var isLast = si === ss.length - 1, cellW = width;
+      if (isLast && lastBarX != null) cellW = Math.max(0, Math.min(width, lastBarX - 4 * spacingPx - x0));
       if (width < 6) return;
       var rec = { key: s.key, x0: x0, x1: x1 };
       if (want.svp) {
         var V = volumeProfile(s.bars, tick);
-        if (V) { drawVol(g, V, x0, width, yOf); rec.svp = { poc: V.pocPrice, vah: V.vah, val: V.val }; }
+        if (V) { drawVol(g, V, x0, width, cellW, yOf); rec.svp = { poc: V.pocPrice, vah: V.vah, val: V.val }; }
       }
       if (want.tpo) {
         var T = tpoProfile(s.bars, tick, { ib: kind === "day" });
-        if (T) { drawTpo(g, T, x0, width, yOf, s.bars.length); rec.tpo = { poc: T.pocPrice, vah: T.vah, val: T.val, ibHi: T.ibHi, ibLo: T.ibLo, periods: T.periods }; }
+        if (T) { drawTpo(g, T, x0, width, cellW, yOf, s.bars.length); rec.tpo = { poc: T.pocPrice, vah: T.vah, val: T.val, ibHi: T.ibHi, ibLo: T.ibLo, periods: T.periods }; }
       }
-      if (si === ss.length - 1) labelLast(g, rec, x0, yOf, want);
+      rec.cellW = cellW;
+      if (isLast) labelLast(g, rec, x0, yOf, want, lastBarX);
       out.sessions.push(rec);
     });
     window.jhPvProfiles = out;
     host.setAttribute("data-sessions", String(out.sessions.length));
   }
   function rowY(P, k, yOf) { var top = yOf((P.base + k + 1) * P.tick), bot = yOf((P.base + k) * P.tick); return top == null || bot == null ? null : { y: Math.min(top, bot), h: Math.max(1, Math.abs(bot - top) - 0.5) }; }
-  function drawTpo(g, T, x0, width, yOf, periods) {
-    var maxN = Math.max.apply(null, T.counts), cw = Math.max(1, Math.min(12, width * 0.85 / maxN)), k, j;
+  function drawTpo(g, T, x0, width, cellW, yOf, periods) {
+    var maxN = Math.max.apply(null, T.counts), cw = Math.max(0.5, Math.min(12, cellW * 0.85 / maxN)), k, j;
+    if (cellW < 4) cw = 0;
     for (k = 0; k < T.counts.length; k++) {
       var r = rowY(T, k, yOf); if (!r) continue;
       var inVA = k >= T.vaLo && k <= T.vaHi;
-      for (j = 0; j < T.letters[k].length; j++) {
+      for (j = 0; cw > 0 && j < T.letters[k].length; j++) {
         var per = T.letters[k][j], hue = 260 - Math.round(200 * per / Math.max(1, periods - 1));
-        g.fillStyle = "hsla(" + hue + ",70%," + (inVA ? 62 : 45) + "%," + (inVA ? 0.42 : 0.24) + ")";
+        g.fillStyle = "hsla(" + hue + ",70%," + (inVA ? 62 : 45) + "%," + (inVA ? 0.3 : 0.16) + ")";
         g.fillRect(x0 + j * cw, r.y, Math.max(1, cw - 0.6), r.h);
         if (cw >= 8 && r.h >= 9) {
-          g.fillStyle = "rgba(255,255,255,.85)"; g.font = Math.min(10, r.h) + "px 'IBM Plex Mono',monospace";
+          g.fillStyle = "rgba(255,255,255,.7)"; g.font = Math.min(10, r.h) + "px 'IBM Plex Mono',monospace";
           g.fillText(String.fromCharCode(per < 26 ? 65 + per : 97 + (per - 26) % 26), x0 + j * cw + 1, r.y + r.h - 1.5);
         }
       }
@@ -767,11 +783,12 @@
     lineAt(g, T.val, x0, x0 + width, yOf, "rgba(167,139,250,.9)", true, 1);
     if (T.ibHi != null) { var a = yOf(T.ibHi), b = yOf(T.ibLo); if (a != null && b != null) { g.fillStyle = "rgba(240,180,41,.8)"; g.fillRect(x0, Math.min(a, b), 2, Math.abs(b - a)); } }
   }
-  function drawVol(g, V, x0, width, yOf) {
+  function drawVol(g, V, x0, width, cellW, yOf) {
     var maxV = Math.max.apply(null, V.counts) || 1, k;
     for (k = 0; k < V.counts.length; k++) {
       var r = rowY(V, k, yOf); if (!r) continue;
-      var inVA = k >= V.vaLo && k <= V.vaHi, len = V.counts[k] / maxV * width * 0.85;
+      var inVA = k >= V.vaLo && k <= V.vaHi, len = V.counts[k] / maxV * cellW * 0.85;
+      if (len < 1) continue;
       g.fillStyle = k === V.poc ? "rgba(240,180,41,.55)" : inVA ? "rgba(56,189,248,.30)" : "rgba(148,163,184,.16)";
       g.fillRect(x0, r.y, len, r.h);
     }
@@ -786,14 +803,16 @@
   }
   function fp(p) { var a = Math.abs(p); return p.toFixed(a >= 1000 ? 0 : a >= 10 ? 2 : a >= 1 ? 3 : 5); }
   /* The newest session's numbers sit at its left edge, above its value area, so they never cover the newest bars. */
-  function labelLast(g, rec, x0, yOf, want) {
+  function labelLast(g, rec, x0, yOf, want, lastBarX) {
     var P = want.tpo && rec.tpo ? rec.tpo : rec.svp; if (!P) return;
     var y = yOf(P.vah); if (y == null) return;
     var txt = (want.tpo && rec.tpo ? "TPO" : "VP") + "  POC " + fp(P.poc) + "  VA " + fp(P.val) + "-" + fp(P.vah);
     g.font = "10px 'IBM Plex Mono',monospace";
-    var tw = g.measureText(txt).width;
-    g.fillStyle = "rgba(10,10,10,.75)"; g.fillRect(x0, y - 15, tw + 8, 13);
-    g.fillStyle = "#e5e7eb"; g.fillText(txt, x0 + 4, y - 5);
+    var tw = g.measureText(txt).width, lx = x0;
+    if (lastBarX != null && lx + tw + 8 > lastBarX - 12) lx = Math.max(0, x0 - tw - 14);
+    rec.labelX = lx; rec.labelW = tw + 8;
+    g.fillStyle = "rgba(10,10,10,.75)"; g.fillRect(lx, y - 15, tw + 8, 13);
+    g.fillStyle = "#e5e7eb"; g.fillText(txt, lx + 4, y - 5);
   }
 
   function bindChart() {

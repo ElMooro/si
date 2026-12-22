@@ -1299,6 +1299,6 @@
 (function(){
   if(typeof document==="undefined"||typeof window==="undefined") return;
   if(window.jhProViews||document.querySelector('script[src*="jh-chart-proviews.js"]')) return;
-  var s=document.createElement("script"); s.src="/jh-chart-proviews.js?v=20261222a"; s.async=false;
+  var s=document.createElement("script"); s.src="/jh-chart-proviews.js?v=20261222b"; s.async=false;
   (document.head||document.documentElement).appendChild(s);
 })();
