@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-22T03:04:06.014523+00:00",
+  "observed_at": "2026-12-22T03:09:18.409839+00:00",
   "runs": [
     {
       "id": 50959626269,
@@ -29,49 +29,49 @@
             {
               "number": 2,
               "name": "Run actions/checkout@v4",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-22T03:03:58Z",
-              "completed_at": null
+              "completed_at": "2026-12-22T03:04:26Z"
             },
             {
               "number": 3,
               "name": "Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:04:26Z",
+              "completed_at": "2026-12-22T03:04:27Z"
             },
             {
               "number": 4,
               "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:04:27Z",
+              "completed_at": "2026-12-22T03:04:27Z"
             },
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:04:27Z",
+              "completed_at": "2026-12-22T03:05:24Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:05:24Z",
+              "completed_at": "2026-12-22T03:05:25Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-22T03:05:25Z",
               "completed_at": null
             },
             {
@@ -245,6 +245,22 @@
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 56,
+              "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 57,
+              "name": "Post Set up Node 22",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
@@ -505,33 +521,33 @@
             {
               "number": 7,
               "name": "Run deployment preflight tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-22T02:56:02Z",
-              "completed_at": null
+              "completed_at": "2026-12-22T03:07:48Z"
             },
             {
               "number": 8,
               "name": "Prime selected governed aliases before any code staging",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:07:48Z",
+              "completed_at": "2026-12-22T03:07:50Z"
             },
             {
               "number": 9,
               "name": "Preserve long validation connections on the ephemeral runner",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:07:50Z",
+              "completed_at": "2026-12-22T03:07:52Z"
             },
             {
               "number": 10,
               "name": "Deploy each changed Lambda",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-22T03:07:52Z",
               "completed_at": null
             },
             {
