@@ -147,9 +147,9 @@ test('the indicator windows follow the price chart by date when it shows other p
   assert.ok(/var pf = pidx\(tf\), pt = pidx\(tt\)/.test(SRC), 'maps the price chart dates to the windows by time');
   assert.ok(/minBarSpacing: Math\.max\(0\.001, need \* 0\.9\)/.test(SRC), 'windows may draw bars as thin as the price chart does in long views');
   assert.ok(/dense\.push\(onAt \?/.test(SRC), 'shading has a point on every bar of the window');
-  assert.ok(/o\.text = "";/.test(SRC), 'RS roll arrows without the words');
+  assert.ok(/if \(x\.text\) \{ if \(t - prev >= gap\) prev = t; else o\.text = ""; \}/.test(SRC), 'RS roll words kept, thinned only where they would overlap');
   const ui = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
-  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261221h'));
+  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261222a'));
 });
 
 test('the RS line hover keeps the market top warning the chart wrote, with the 100 line in front, once', async () => {
@@ -161,4 +161,16 @@ test('the RS line hover keeps the market top warning the chart wrote, with the 1
   assert.match(ve.title, /Market on 2026-12-21: S&P 500 -6\.2%/);
   assert.equal(ve.title.split('RS line = 100').length, 2);
   assert.match(ve.textContent, /^101\.50/);
+});
+
+test('the RS line window opens as the indicator: the red divergence is an add-on behind its own Div button, off until pressed', () => {
+  const store = {};
+  const box = { localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } } };
+  box.window = box; vm.runInNewContext(SRC, box);
+  const Y = box.JHIndYoY;
+  assert.equal(Y.divWanted('rsline'), false, 'off by default');
+  Y.setDiv('rsline', true); assert.equal(Y.divWanted('rsline'), true);
+  Y.setDiv('rsline', false); assert.equal(Y.divWanted('rsline'), false);
+  assert.ok(/if \(!divWanted\(id\)\) \{ divState\[id\] = \{ off: true \}; return; \}/.test(SRC), 'no shading unless asked for');
+  assert.ok(/db\.textContent = "Div"/.test(SRC) && /setDiv\(id, !divWanted\(id\)\); repaint\(id\);/.test(SRC), 'Div button toggles it');
 });

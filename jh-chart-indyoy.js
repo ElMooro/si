@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.3.2", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.4.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -210,11 +210,18 @@
     st.textContent = ".osc-head .jhiy-b{font:700 10px/16px ui-monospace,SFMono-Regular,Menlo,monospace;color:#9598a1;background:transparent;border:1px solid #2a2e39;border-radius:3px;padding:0 5px;margin:0 0 0 4px;cursor:pointer;white-space:nowrap}" +
       ".osc-head .jhiy-b:hover{color:#e0e3eb;border-color:#5d606b}.osc-head .jhiy-b.on{color:#000;background:#f0b429;border-color:#f0b429}" +
       ".osc-head .jhiy-r{color:#ff1744;border-color:#ff1744;font-weight:800}.osc-head .jhiy-r:hover{color:#fff;background:#ff1744;border-color:#ff1744}" +
+      ".osc-head .jhiy-dvb.on{color:#fff;background:rgba(255,23,68,.55);border-color:#ff1744}" +
       ".osc-head .jhiy-dv{font:700 10px ui-monospace,SFMono-Regular,Menlo,monospace;color:#ff1744;margin-left:6px;white-space:nowrap;cursor:help}" +
       ".osc-head .jhiy-v{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#f0b429;margin-left:6px;white-space:nowrap}" +
       "@media (max-width:760px){.osc-head .jhiy-b{padding:0 3px;font-size:9px;margin-left:2px}.osc-head .jhiy-v{font-size:10px;margin-left:3px}}";
     (document.head || document.documentElement).appendChild(st);
   }
+  /* 2026-12-22, Khalid: "On RS line vs SPY (rollover) you should bring back the indicator. The divergence is just an add on to the
+     indicator exactly as the YOY". The window opens as the indicator it always was (line, rollover arrows with their words, readout);
+     the red divergence shading is off until its Div button is pressed, like the year-ago buttons, and the choice is kept. */
+  var DIVKEY = "jh-ind-div", markState = {};
+  function divWanted(id) { try { var m = JSON.parse(localStorage.getItem(DIVKEY) || "{}"); return !!(m && m[id]); } catch (e) { return false; } }
+  function setDiv(id, on) { try { var m = JSON.parse(localStorage.getItem(DIVKEY) || "{}") || {}; if (on) m[id] = 1; else delete m[id]; localStorage.setItem(DIVKEY, JSON.stringify(m)); } catch (e) {} }
   function headFor(pane) {
     if (pane.__jhiyHead) return pane.__jhiyHead;
     var head = pane.querySelector(".osc-head"); if (!head) return null;
@@ -242,6 +249,13 @@
     rb.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
     rb.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); if (modeOf(id)) { setMode(id, ""); repaint(id); } });
     if (anchor) head.insertBefore(rb, anchor); else head.appendChild(rb);
+    if (id === "rsline") {
+      var db = document.createElement("button"); db.type = "button"; db.className = "jhiy-b jhiy-dvb" + (divWanted(id) ? " on" : ""); db.setAttribute("data-jhiy", "div"); db.textContent = "Div";
+      db.title = "Red shading where price rose while the RS line fell by more than the S&P 500's usual 4-month move. An add-on: the line stays as it is. Click again to hide it.\n\n" + DIV.record;
+      db.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
+      db.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); setDiv(id, !divWanted(id)); repaint(id); });
+      head.insertBefore(db, rb);
+    }
     pane.__jhiyHead = { head: head, tag: tag, id: id };
     return pane.__jhiyHead;
   }
@@ -302,6 +316,27 @@
       var was = String(ve.title || ""); if (was.indexOf(SAY100) !== 0) ve.title = SAY100 + (was ? " " + was : "");
     }, 0);
   }
+  function thinMarks(api, s) {
+    var mk0 = s.setMarkers.bind(s), all = [], lastKey = "";
+    function apply() {
+      var span = 0; try { var v = api.timeScale().getVisibleRange(); if (v) span = (tsec(v.to) - tsec(v.from)) / 86400; } catch (e) {}
+      var w = 0; try { w = api.timeScale().width(); } catch (e) {}
+      /* about 70 px of room per word */
+      var gap = span && w ? span * 70 / Math.max(200, w) : 0, prev = -Infinity, key = Math.round(gap);
+      if (key === lastKey) return; lastKey = key;
+      var out = all.map(function (x) {
+        var o = {}; for (var k in x) o[k] = x[k];
+        var t = tsec(x.time) / 86400;
+        if (x.text) { if (t - prev >= gap) prev = t; else o.text = ""; }
+        return o;
+      });
+      try { mk0(out); } catch (e) {}
+      markState.rsline = { arrows: out.length, words: out.filter(function (x) { return !!x.text; }).length, spanDays: Math.round(span) };
+    }
+    s.setMarkers = function (m) { all = (m || []).slice().sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); lastKey = ""; apply(); };
+    try { api.timeScale().subscribeVisibleLogicalRangeChange(function () { clearTimeout(s.__jhthin); s.__jhthin = setTimeout(apply, 80); }); } catch (e) {}
+    s.__jhThinMarks = function () { return all.length; };
+  }
   function shadeDiv(api, pane, data) {
     var bars = W.lastBars || [], h = headFor(pane); if (!h || !dailyish(bars) || !ORIG.addHistogramSeries) return;
     var dv = divergence(data, bars, DIV), on = dv.filter(function (x) { return x.on; });
@@ -333,6 +368,7 @@
     var divOn = id === "rsline";
     function divHook(data) {
       if (!divOn || pane.__jhdv || !Array.isArray(data) || isConstant(data)) return;
+      if (!divWanted(id)) { divState[id] = { off: true }; return; }
       var n = 0; for (var q = 0; q < data.length; q++) if (data[q] && num(data[q].value)) n++;
       if (n < 300) return;
       pane.__jhdv = true; try { shadeDiv(api, pane, data); } catch (e) {}
@@ -351,8 +387,9 @@
           }
           var r2 = set0(d); divHook(d); return r2;
         };
-        /* the level view's rollover arrows keep their place and colour; their "RS roll" words crowded the line, so they go */
-        if (id === "rsline" && s.setMarkers) { var mk0 = s.setMarkers.bind(s); s.setMarkers = function (m) { return mk0((m || []).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; o.text = ""; return o; })); }; }
+        /* the level view's rollover arrows keep their words; on long views, where they would sit on top of each other, a word goes on
+           an arrow only when the last worded arrow is far enough back (arrows themselves all stay) */
+        if (id === "rsline" && s.setMarkers) thinMarks(api, s);
       }
       return s;
     }
@@ -474,7 +511,7 @@
         if (!p || p.getAttribute("data-oid") !== id || !el.isConnected) return;
         try { var v = a.timeScale().getVisibleRange(); if (v) out = { from: iso(tsec(v.from)), to: iso(tsec(v.to)) }; } catch (e) {} });
       return out;
-    }, rebase: rebase, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
+    }, rebase: rebase, divWanted: divWanted, setDiv: setDiv, marks: function (id) { return markState[id] || null; }, divState: function (id) { return id ? divState[id] || null : JSON.parse(JSON.stringify(divState)); }, modes: modes, setMode: function (id, m) { setMode(id, m); repaint(id); },
     state: function (id) { return id ? state[id] || null : JSON.parse(JSON.stringify(state)); }, patched: function () { return patched; } };
   if (typeof document === "undefined" || !document.getElementById) return;
   if (!boot()) { var tries = 0, iv = setInterval(function () { if (boot() || ++tries > 240) clearInterval(iv); }, 250); }

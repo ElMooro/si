@@ -638,12 +638,19 @@ try {
     check('ETH daily history reaches its first trading month, August 2015 (was November 2017)', !!ev && ev.first <= '2015-08-31', ev);
     await windowShot('01x-eth-full-history');
     // red divergence shading in the RS line vs SPY window (Khalid, 2026-12-21 17:39: "the big divergence between price on chart and rs line should be highled in red")
-    await chartJs("(function(){if(window.jhToggleIndicator)window.jhToggleIndicator('rsline',true);return 1})()");
+    // 2026-12-22 (Khalid: "bring back the indicator. The divergence is just an add on to the indicator exactly as the YOY"): the window opens as the indicator, with its RS roll arrows and no shading; the Div button adds the shading
+    await chartJs("(function(){try{localStorage.removeItem('jh-ind-div')}catch(e){}if(window.jhToggleIndicator)window.jhToggleIndicator('rsline',true);return 1})()");
+    const plain = await until(() => chartJs("(function(){var p=document.querySelector('#oscwrap .osc[data-oid=\"rsline\"]');var b=p&&p.querySelector('.jhiy-b[data-jhiy=\"div\"]');if(!b||!window.JHIndYoY)return '';var st=window.JHIndYoY.divState('rsline');return JSON.stringify({div:b.textContent,lit:b.classList.contains('on'),shaded:!!p.querySelector('.jhiy-dv'),st:st,head:(p.querySelector('.osc-v')||{}).textContent||''})})()"), 30000);
+    const pv = plain ? JSON.parse(plain) : null;
+    await windowShot('01x1-rs-line-indicator-plain');
+    check('the RS line vs SPY window opens as the indicator, with a Div button and no red shading until it is pressed', !!pv && pv.div === 'Div' && !pv.lit && !pv.shaded && !!pv.st && pv.st.off === true && /^[\d.,]+/.test(pv.head), pv);
+    await chartJs("(function(){var b=document.querySelector('#oscwrap .osc[data-oid=\"rsline\"] .jhiy-b[data-jhiy=\"div\"]');if(b)b.click();return !!b})()");
     const dvs = await until(() => chartJs("(function(){var p=document.querySelector('#oscwrap .osc[data-oid=\"rsline\"]');var c=p&&p.querySelector('.jhiy-dv');var s=window.JHIndYoY&&window.JHIndYoY.divState?window.JHIndYoY.divState('rsline'):null;if(!c||!s)return '';return JSON.stringify({chip:c.textContent,tested:c.title.indexOf('Tested on 84')>=0,st:s})})()"), 30000);
     const dvv = dvs ? JSON.parse(dvs) : null;
     await sleep(1500);
     await windowShot('01x2-rs-divergence');
     check('the RS line vs SPY window shades big price vs RS line divergences red, with the tested record', !!dvv && dvv.tested && dvv.st.stretches >= 1, dvv);
+    await chartJs("(function(){try{localStorage.removeItem('jh-ind-div')}catch(e){}return 1})()");
     // the RS line window keeps the price chart's dates on Bitcoin's whole history, daily and W (Khalid, 2026-12-21 18:57: "Your RS line vs spy indicator is off look at the picture")
     {
       await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol('BTC-USD');return 1})()");
