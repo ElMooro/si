@@ -70,7 +70,7 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   if(window.__jhPhoneFitHook)return;
   window.__jhPhoneFitHook=true;
   var s=document.createElement("script");
-  s.src="/jh-phone-fit.js?v=20261222b";
+  s.src="/jh-phone-fit.js?v=20261222c";
   s.defer=true;
   document.head.appendChild(s);
 })();

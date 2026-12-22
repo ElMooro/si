@@ -34,6 +34,9 @@
     }
     set(p, "overflow-x", "auto"); set(p, "max-width", "100%"); set(p, "min-width", "0"); p.style.setProperty("-webkit-overflow-scrolling", "touch");
   }
+  function oneColumn(e, s, W) {
+    if (/grid/.test(s.display) && s.gridTemplateColumns.split(" ").some(function (c) { return parseFloat(c) > W - e.getBoundingClientRect().left; })) set(e, "grid-template-columns", "minmax(0,1fr)");
+  }
   function wrapRow(e, s) {
     if (!/flex/.test(s.display) || s.flexDirection.indexOf("row") !== 0 || s.flexWrap !== "nowrap" || s.overflowX !== "visible") return;
     set(e, "flex-wrap", "wrap");
@@ -53,7 +56,7 @@
     function (doc, list, W) {
       list.forEach(function (e) {
         var s = css(e), up = e.parentElement && css(e.parentElement);
-        if (/grid/.test(s.display) && s.gridTemplateColumns.split(" ").some(function (c) { return parseFloat(c) > W - e.getBoundingClientRect().left; })) set(e, "grid-template-columns", "minmax(0,1fr)");
+        oneColumn(e, s, W); if (e.parentElement && up) oneColumn(e.parentElement, up, W); // the grid ends at the edge while its fixed column runs past it
         wrapRow(e, s);
         for (var p = e.parentElement, n = 0; p && p !== doc.body && n < 3; p = p.parentElement, n++) wrapRow(p, css(p)); // the row itself can end at the edge while its last button runs past it
         if (up && /flex|grid/.test(up.display)) set(e, "min-width", "0");
