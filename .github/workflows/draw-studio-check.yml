@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [fib-secondphone, secondphone, phone]
+        part: [stay-desktop, stay-phone, fib-desktop, fib-phone]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,7 +26,7 @@ jobs:
           p=${{ matrix.part }}
           case $p in stay-*) python3 aws/ops/STAGED/ops_15203_drawings_stay_check.py ${p#stay-} $MODE;; fib-*) python3 aws/ops/STAGED/ops_15202_old_fibs_check.py ${p#fib-} $MODE;; *) python3 aws/ops/STAGED/ops_15200_draw_studio_preview.py --local ${MODE:-jh-chart-drawpro.js} $p;; esac
         env:
-          MODE: ''
+          MODE: live
       - if: always()
         name: Keep the pictures and the report on their own branch
         run: |
