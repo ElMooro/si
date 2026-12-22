@@ -159,6 +159,15 @@ async function load() {
     document.getElementById('status').textContent = 'live';
     document.getElementById('status').style.color = 'var(--pos)';
     document.getElementById('gen-time').textContent = (DATA.generated_at || '').substring(0, 16).replace('T', ' ') + ' UTC';
+    // The calls are read by a paid AI model that is switched off: say so instead of showing a neutral reading of nothing.
+    if (!(DATA.n_with_data > 0)) {
+      document.getElementById('status').textContent = 'no readings';
+      document.getElementById('status').style.color = 'var(--gold)';
+      document.getElementById('regime-banner-container').innerHTML = '<div style="padding:24px;color:var(--text)">No call has been read. This page needs a paid AI model to read each transcript, and that model is switched off, so there is no tone, guidance or ranking to show. <a href="/earnings.html" style="color:inherit;text-decoration:underline">Earnings calls</a> and <a href="/earnings-growth.html" style="color:inherit;text-decoration:underline">Earnings growth</a> are live.</div>';
+      ['tiles', 'improvers', 'deteriorators', 'most-bullish', 'most-bearish'].forEach(function (id) { const e = document.getElementById(id); if (e) e.innerHTML = '<div style="padding:30px;text-align:center;color:var(--text-mute)">No readings</div>'; });
+      const t = document.querySelector('table tbody'); if (t) t.innerHTML = '<tr><td colspan="10" class="loading">No readings</td></tr>';
+      return;
+    }
     renderRegime(); renderTiles(); renderRankings(); renderFullTable();
   } catch (e) {
     document.getElementById('status').textContent = 'offline';
