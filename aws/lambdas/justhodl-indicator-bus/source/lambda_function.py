@@ -129,7 +129,7 @@ def lambda_handler(event, context):
     doc = {"generated_at": datetime.now(timezone.utc).isoformat(),
            "marker": MARKER, "schema_version": "1.2", "n": len(bus), "origin": origin,
            "gaps": gaps, "aged_out": {"n": len(old), "rule": "price 14 days, positioning 35, policy rate 150, "
-                                      "monthly 215, yearly 760; undated copies of other files never count",
+                                      "monthly 215, yearly 760, Trading Economics 100 (165 at a quarter's end); undated copies of other files never count",
                                       "newest": sorted(((str(r.get("asof"))[:10], k) for k, r in old.items()
                                                         if str(r.get("src")).startswith("te")), reverse=True)[:40]}, "macro_contract": YOY_CONTRACT,
            "source_generated_at": v.get("generated_at"),

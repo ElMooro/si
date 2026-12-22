@@ -13,6 +13,7 @@ EURO = frozenset("AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES
 PRICE_SOURCES = ("yahoo", "fleet", "fmp", "finviz")
 MONTHLY = re.compile(r"(IPYY|IPMM|RSYY|RSMM|IRYY|IRMM|CIR|MPRYY|INBR|UR|UP|CCI|BCOI|MPMI|SPMI|CPMI|BM|LG|CBBS|M0|M1|M2|M3)$")
 MAX_PRICE, MAX_POLICY, MAX_WEEKLY, MAX_MONTHLY, MAX_YEARLY = 14, 150, 35, 215, 760
+MAX_TE_MONTH, MAX_TE_QUARTER = 100, 165
 
 
 def as_day(asof):
@@ -39,7 +40,7 @@ def as_day(asof):
         return None
 
 
-def limit_days(symbol, source):
+def limit_days(symbol, source, day=None):
     s, src = str(symbol), str(source or "").lower()
     if src.startswith(PRICE_SOURCES):
         return MAX_PRICE
@@ -49,6 +50,12 @@ def limit_days(symbol, source):
         return MAX_POLICY
     if src.startswith("wb:"):
         return MAX_YEARLY
+    if src.startswith("te:") and day is not None:
+        # This feed gives no frequency, only the day a period ends. It stopped at the end of July 2026 and its weekly and
+        # monthly readings (July's unemployment rate, continuing claims of Jul 18) went on counting as today's in December.
+        if (day.month, day.day) in ((12, 31), (12, 28)):
+            return MAX_YEARLY
+        return MAX_TE_QUARTER if (day.month, day.day) in ((3, 31), (6, 30), (9, 30)) else MAX_TE_MONTH
     return MAX_MONTHLY if MONTHLY.search(s) else MAX_YEARLY
 
 
@@ -58,7 +65,7 @@ def aged(symbol, source, asof, today):
     if day is None:
         # Central banks' own feeds and curated rows name themselves instead of a day.
         return str(source or "").lower().startswith(("fleet", "yahoo")), None
-    return (today - day).days > limit_days(symbol, source), day
+    return (today - day).days > limit_days(symbol, source, day), day
 
 
 def policy_rate(symbol, family, today):
