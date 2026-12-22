@@ -42,6 +42,35 @@ MULTPL_SLUGS = {
 }
 s3 = boto3.client("s3")
 _FLEET_CACHE = {}
+_HELD = {}          # this run's prefetched series
+
+
+def prefetch(syms, econ, dic, fred_budget, yh_budget, seconds=130):
+    """read the run's FRED and Yahoo series side by side before the symbol loop. One after another they took the whole five
+    minutes, so the engine was killed before it published. Two FRED readers (its limit is 120 a minute), four for Yahoo."""
+    from concurrent.futures import ThreadPoolExecutor
+    _HELD.clear()
+    stop = time.time() + seconds
+    fred, yh = [], []
+    for s in dict.fromkeys(syms):
+        sid = s.split(":", 1)[1] if s.startswith("FRED:") else (econ or {}).get(s)
+        alias = None
+        if not sid and not any(op in s for op in "-/+"):
+            sid, alias = dict_aliases(dic, s)
+        if sid:
+            fred.append(sid)
+        elif alias:
+            yh.append(alias)
+
+    def one(key, fn, *a):
+        if time.time() < stop:
+            _HELD[key] = fn(*a)
+    with ThreadPoolExecutor(max_workers=2) as a, ThreadPoolExecutor(max_workers=4) as b:
+        for sid in dict.fromkeys(fred):
+            a.submit(one, sid, fred_fallback, "FRED:" + sid, fred_budget)
+        for al in dict.fromkeys(yh):
+            b.submit(one, ("yh", al), yahoo_fallback, al, yh_budget)
+    return {"fred": len(fred), "yahoo": len(yh), "held": sum(1 for v in _HELD.values() if v)}
 TVC_MAP = {"US01MY": "DGS1MO", "US03MY": "DGS3MO",
            "US06MY": "DGS6MO", "US01Y": "DGS1", "US02Y": "DGS2",
            "US03Y": "DGS3", "US05Y": "DGS5", "US07Y": "DGS7",
@@ -297,9 +326,11 @@ def fleet_doc(key):
 def fred_fallback(sym, budget):
     """v1.1.0: FRED: members absent from the vault get real series
     (z + range basis) via a bounded, cached direct fetch."""
-    if not sym.startswith("FRED:") or budget["n"] <= 0:
+    if not sym.startswith("FRED:"):
         return None
     sid = sym.split(":", 1)[1]
+    if sid in _HELD:
+        return _HELD[sid]
     wkey = WARM + sid + ".json"
     cached = s3_json(wkey)
     if cached and cached.get("series"):
@@ -310,6 +341,8 @@ def fred_fallback(sym, budget):
                 return cached
         except Exception:
             pass
+    if budget["n"] <= 0:      # what is banked is always read; only a new request spends the budget
+        return None
     budget["n"] -= 1
     try:
         qs = urllib.parse.urlencode({
@@ -730,6 +763,8 @@ def yahoo_fallback(alias, budget, note=None, invert=False):
     pattern), bounded + cumulatively cached."""
     if not alias:
         return None
+    if note is None and not invert and ("yh", alias) in _HELD:
+        return _HELD[("yh", alias)]
     safe = re.sub(r"[^A-Za-z0-9._^=-]", "_", alias)
     wkey = WARM + "yh_" + safe + ".json"
     cached = s3_json(wkey)

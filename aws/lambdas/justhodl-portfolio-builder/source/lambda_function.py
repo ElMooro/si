@@ -355,7 +355,7 @@ def run(event=None, context=None):
             today_info = dict(info, mu=mu, picker=True)
         pv = dict(pv, views=used) if used else None
 
-    rf_y = cash.get(months[t_last], 0.0) * 12
+    rf_y = (cash[max(cash)] if cash else 0.0) * 12       # today's bill rate, not the one two months back
     cons = B.constraint_rows(syms, info["betas"], info["caps"])
     now = {}
     prev_targets = {mid: tg[max(tg)] for mid, tg in res["targets"].items() if tg}

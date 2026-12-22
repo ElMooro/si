@@ -43,7 +43,7 @@ import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 import blackswan_resolver as _bsr  # 2026-10-20: the shared resolver ladder (was a copy in each engine)
 from blackswan_resolver import (  # noqa: F401 - names the engine code below uses
-    BUCKET, WARM, TE_KEY, TE_DIRECT, MULTPL_SLUGS, s3, _FLEET_CACHE, TVC_MAP, _VIDX, cadence_label, cboe_fallback, columnar_zip, dict_aliases, dict_name, extract_latest, extract_series, find_row_table, fleet_column_series, fleet_doc, fred_fallback, leg_to_fred, ma200_series, multpl_fallback, nasdaq_fallback, s3_json, stoxx_fallback, tcbs_fallback, te_hist_fallback, timedelta_days, vault_index, vault_lookup, yahoo_fallback,
+    BUCKET, WARM, TE_KEY, TE_DIRECT, MULTPL_SLUGS, s3, _FLEET_CACHE, TVC_MAP, _VIDX, prefetch, cadence_label, cboe_fallback, columnar_zip, dict_aliases, dict_name, extract_latest, extract_series, find_row_table, fleet_column_series, fleet_doc, fred_fallback, leg_to_fred, ma200_series, multpl_fallback, nasdaq_fallback, s3_json, stoxx_fallback, tcbs_fallback, te_hist_fallback, timedelta_days, vault_index, vault_lookup, yahoo_fallback,
 )
 
 
@@ -888,7 +888,12 @@ def analyze(sym, node, name):
 SRC_OF = {}
 
 
+_FULL = [(b_, b_["n"]) for b_ in (YH_BUDGET, CUR_BUDGET, CB_BUDGET, MP_BUDGET, NQ_BUDGET, ST_BUDGET, VN_BUDGET, TE_BUDGET, COMP_BUDGET, CC_BUDGET, BN_BUDGET)]
+
+
 def lambda_handler(event, context):
+    for b_, n_ in _FULL:          # a reused container starts with full budgets again
+        b_["n"] = n_
     now = datetime.now(timezone.utc)
     wl = s3_json("data/tv-watchlists.json")
     vault = s3_json("data/tradingview.json")
@@ -926,7 +931,12 @@ def lambda_handler(event, context):
     rows = []
     budget = {"n": FRED_BUDGET}
     if list_name:
+        print("prefetch", prefetch(syms[:1100], ECON_FRED, dic, budget, YH_BUDGET))
+        t_stop = time.time() + 90      # after that only what is already banked is read, so the run always publishes
         for sym in syms[:1100]:
+            if time.time() > t_stop:
+                for b_ in [budget] + [x_[0] for x_ in _FULL]:
+                    b_["n"] = 0
             node = vault_lookup(vault, wb, list_name, sym)
             if (node is None or not extract_series(node)) \
                     and sym.startswith("FRED:"):
