@@ -1,0 +1,39 @@
+# Only on the portfolio-lab branch: runs the one ops script named in lab/run.txt and keeps its report on its own branch.
+name: Portfolio lab
+on:
+  push:
+    branches: [portfolio-lab]
+permissions:
+  contents: write
+concurrency:
+  group: portfolio-lab
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - run: |
+          python3 -m pip install -q boto3 requests playwright
+          mkdir -p lab/out
+          s=$(head -1 lab/run.txt)
+          python3 aws/ops/_preflight.py "$s"
+          python3 $(cat lab/run.txt) || echo "RC $?" >> lab/out/rc.txt
+      - if: always()
+        run: |
+          cp $(ls -t aws/ops/reports/latest/*.md | head -1) lab/out/report.md || true
+          mkdir /tmp/o && cp -r lab/out /tmp/o/ && cd /tmp/o && git init -q && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && git commit -q -m "report for ${{ github.sha }} [skip ci]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/portfolio-lab-out
