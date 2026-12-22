@@ -104,9 +104,19 @@ def _gj_bytes(url, tries=2):
     return None
 
 def fetch_bulk_universe():
-    """One call -> {SYMBOL: profile} for the whole market (Stage-1 of the funnel)."""
-    raw = _gj_bytes(f"https://financialmodelingprep.com/stable/profile-bulk?part=0&apikey={FMP}")
-    if not raw: return {}
+    """{SYMBOL: profile} for the whole market (Stage-1 of the funnel). FMP cuts the file into parts: part 0 alone left
+    Schwab at 22,783% of its industry, because the industry's other large names sit in the later parts."""
+    out = {}
+    for part in range(8):
+        raw = _gj_bytes(f"https://financialmodelingprep.com/stable/profile-bulk?part={part}&apikey={FMP}")
+        rows = _profile_rows(raw) if raw else {}
+        if not rows:
+            break
+        out.update(rows)
+    return out
+
+
+def _profile_rows(raw):
     out = {}
     try:
         rdr = csv.DictReader(io.StringIO(raw.decode("utf-8", "replace")))
@@ -383,6 +393,8 @@ def lambda_handler(event, context):
     # ---- v2 funnel: one bulk call -> high-margin-prone small/mid discovery candidates ----
     bulk = fetch_bulk_universe()
     diag.append("bulk_universe=%d" % len(bulk))
+    # a ticker a fund has taken over (ANSS: ANSYS, now a fund on Anthropic) must not wear the old company's margins
+    v1_pool = {s for s in v1_pool if not ((bulk.get(s) or {}).get("is_etf") or (bulk.get(s) or {}).get("is_fund"))}
     funnel = []
     for sym, p in bulk.items():
         if sym in v1_pool: continue

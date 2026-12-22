@@ -230,7 +230,7 @@ def lambda_handler(event, context):
         desk_pnl, sector_pnl = {}, {}
         contribs = []
         for nm in names:
-            ret = shocked_return(nm["betas"], shock)        # fractional
+            ret = max(-1.0, shocked_return(nm["betas"], shock))   # fractional; a share can't lose more than all of itself
             # firm P&L in % of book = net_pct * fractional return
             pnl = nm["net_pct"] * ret
             firm_pnl += pnl

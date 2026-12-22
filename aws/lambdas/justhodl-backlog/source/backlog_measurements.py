@@ -150,6 +150,9 @@ def compile_concept(payload, cik, tag, as_of):
         elif len(prior) == 1:
             value = percentage(latest['value'], prior[0]['value'])
             status = 'exact_calendar_pair' if value is not None else 'invalid_or_nonpositive_denominator'
+            # Rockwell's Sep 2025 filing tagged 1,415,000 for 1.415 billion: fifty times apart is a scale, not a change
+            if value is not None and latest['value'] and not 0.02 <= latest['value'] / prior[0]['value'] <= 50:
+                value, status = None, 'periods_in_different_scales'
         result[label] = value
         result['comparisons'][label] = {'status': status, 'value_pct': value, 'current': latest,
                                        'prior': prior[0] if len(prior) == 1 else None}

@@ -91,6 +91,7 @@ def _scan_segment(segment, total, cutoff_90d, deadline):
     stats = {}
     read, pages, complete = 0, 0, True
     last_key = None
+    table = __import__("graded_signals").wrap_client(ddb)
     while True:
         if time.time() > deadline:
             complete = False
@@ -100,7 +101,7 @@ def _scan_segment(segment, total, cutoff_90d, deadline):
                   "ExpressionAttributeNames": {"#c": "correct"}}
         if last_key:
             kwargs["ExclusiveStartKey"] = last_key
-        r = ddb.scan(**kwargs)
+        r = table.scan(**kwargs)
         pages += 1
         for raw in r.get("Items", []):
             read += 1

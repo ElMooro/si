@@ -241,7 +241,7 @@ def get_recent_outcomes_for_signal_type(signal_type, limit=30):
                   "ExpressionAttributeValues": {":s": {"S": signal_type}}}
         if last_key: kwargs["ExclusiveStartKey"] = last_key
         try:
-            r = ddb.scan(**kwargs)
+            r = __import__("graded_signals").wrap_client(ddb).scan(**kwargs)
             for raw in r.get("Items", []):
                 items.append({k: deci(v) for k, v in raw.items() if not isinstance(deci(v), dict)})
             last_key = r.get("LastEvaluatedKey")

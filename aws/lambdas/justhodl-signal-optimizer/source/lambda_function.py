@@ -64,10 +64,13 @@ def outcome(it):
 
 def lambda_handler(event=None, context=None):
     t0 = time.time()
-    tbl = ddb.Table("justhodl-signals")
+    # results come from the checked grades (graded_signals), and every call is read: the first 60,000 rows were a third
+    tbl = __import__("graded_signals").wrap(ddb.Table("justhodl-signals"))
     items = []
-    kw = {}
-    while len(items) < 60000:
+    kw = {"ProjectionExpression": "signal_id, signal_type, #md, #en, outcomes, horizon_days_primary, "
+          "predicted_direction, #st, regime_at_log, #sy",
+          "ExpressionAttributeNames": {"#st": "status", "#md": "metadata", "#sy": "symbol", "#en": "engine"}}
+    while True:
         resp = tbl.scan(**kw)
         items += resp.get("Items", [])
         if "LastEvaluatedKey" not in resp:
@@ -105,7 +108,7 @@ def lambda_handler(event=None, context=None):
     movers = sorted(by_er.items(),
                     key=lambda kv: -abs(kv[1]["lift"]))[:12]
     out = {"engine": "justhodl-signal-optimizer",
-           "version": "0.1",
+           "version": "0.2",
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "elapsed_s": round(time.time() - t0, 1),
            "rules": {"by_engine_min_n": 15,

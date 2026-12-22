@@ -87,7 +87,7 @@ def decimal_to_float(obj):
 
 def scan_table(table_name, filter_expr=None, max_items=50000):
     """Scan a DDB table fully (paginated)."""
-    table = ddb.Table(table_name)
+    table = __import__("graded_signals").wrap(ddb.Table(table_name))
     items = []
     kwargs = {}
     if filter_expr is not None:

@@ -49,7 +49,7 @@ def get_ssm_json(name):
 
 def scan_table(table_name, since_iso=None, max_items=10000):
     """Full scan of a table, optionally filtered by logged_at >= since_iso."""
-    t = dynamodb.Table(table_name)
+    t = __import__("graded_signals").wrap(dynamodb.Table(table_name))
     items = []
     kwargs = {}
     while True:

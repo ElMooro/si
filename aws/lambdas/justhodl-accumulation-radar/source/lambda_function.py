@@ -910,7 +910,7 @@ def lambda_handler(event=None, context=None):
                     "above and the grading clock starts from today's "
                     "signals; false-positive rate publishes as n accrues")}
     try:
-        otb = boto3.resource("dynamodb", "us-east-1").Table("justhodl-outcomes")
+        otb = __import__("graded_signals").wrap(boto3.resource("dynamodb", "us-east-1").Table("justhodl-outcomes"))
         items, lek, pages = [], None, 0
         while pages < 8:
             kw = {"FilterExpression": "signal_type IN (:a, :b)",

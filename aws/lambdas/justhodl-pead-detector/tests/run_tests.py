@@ -110,8 +110,8 @@ def test_bank_first_earnings_book_drift_candidates_and_labels():
     bank.earnings = {"AAA": quarters(5)}                                     # walker file: 5 beats with revenue
     book.docs = {"BBB": {"symbol": "BBB", "surprises": [{"date": d(-(20 + 91 * i)), "actualEarningResult": 1.2 - 0.05 * i, "estimatedEarning": 1.0} for i in range(4)],
                          "calendar": {"earnings": [{"date": d(40), "epsEstimated": 1.1, "revenueEstimated": 90.0}]}}}
-    book.rows = {"AAA": {"ret_5d": 0.01, "ret_21d": 0.12, "ret_63d": 0.2, "mcap": 5e9, "sector": "Technology", "altman_z": 4.1, "piotroski": 8, "short_pct_float": 2.5, "pt_upside_pct": 15.0, "pt_n_1m": 12, "consensus_score": 0.7, "beat_rate_4q": 1.0, "avg_surprise_pct_4q": 22.5, "composite_growth": 90.0, "composite_street": 80.0, "composite_quality": 85.0},
-                 "BBB": {"ret_5d": 0.0, "ret_21d": -0.08, "ret_63d": 0.0, "mcap": 400e6, "sector": "Healthcare", "beat_rate_4q": 1.0, "avg_surprise_pct_4q": 12.5, "is_adr": False},
+    book.rows = {"AAA": {"ret_5d": 1.0, "ret_21d": 12.0, "ret_63d": 20.0, "mcap": 5e9, "sector": "Technology", "altman_z": 4.1, "piotroski": 8, "short_pct_float": 2.5, "pt_upside_pct": 15.0, "pt_n_1m": 12, "consensus_score": 0.7, "beat_rate_4q": 1.0, "avg_surprise_pct_4q": 22.5, "composite_growth": 90.0, "composite_street": 80.0, "composite_quality": 85.0},
+                 "BBB": {"ret_5d": 0.0, "ret_21d": -8.0, "ret_63d": 0.0, "mcap": 400e6, "sector": "Healthcare", "beat_rate_4q": 1.0, "avg_surprise_pct_4q": 12.5, "is_adr": False},
                  "DDD": {"mcap": 9e9, "beat_rate_4q": 0.5, "avg_surprise_pct_4q": 30.0},                       # beat rate too low -> not a candidate
                  "EEE": {"mcap": 10e6, "beat_rate_4q": 1.0, "avg_surprise_pct_4q": 30.0}}                      # below the cap floor
     live = []

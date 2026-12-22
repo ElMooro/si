@@ -129,7 +129,7 @@ FOMC_DATES_2028 = [
 def fetch_treasury_auctions(window_days):
     """Pull announced + future auctions from Treasury Direct.
     Returns list of dicts: {date, type, term, size_billions, ...}"""
-    url = "https://www.treasurydirect.gov/TA_WS/securities/announced?format=json"
+    url = "https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "justhodl-catalyst/1.0"})
         with urllib.request.urlopen(req, timeout=20) as r:
@@ -141,7 +141,7 @@ def fetch_treasury_auctions(window_days):
     today = date.today()
     cutoff = today + timedelta(days=window_days)
     events = []
-    for entry in data:
+    for entry in map(__import__("td_fields").legacy, data):
         try:
             issue_date_str = entry.get("issueDate") or entry.get("auctionDate")
             if not issue_date_str:
@@ -155,10 +155,9 @@ def fetch_treasury_auctions(window_days):
         except (ValueError, TypeError):
             continue
 
-        # Size in millions → billions
-        size_offered = entry.get("offeringAmt") or "0"
+        # the offering is in dollars (blank until Treasury announces it)
         try:
-            size_b = float(size_offered) / 1000.0
+            size_b = float(entry.get("offeringAmount")) / 1e9
         except (ValueError, TypeError):
             size_b = None
 

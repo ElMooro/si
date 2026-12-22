@@ -197,18 +197,13 @@ def extract_realized_return(item: dict) -> tuple:
     if not isinstance(outcomes, dict):
         return None, None, None
     # Outcomes may be keyed as str or int
-    o = (outcomes.get(str(horizon))
+    o = (outcomes.get(f"day_{horizon}")
+         or outcomes.get(str(horizon))
          or outcomes.get(horizon)
          or outcomes.get(f"{horizon}d"))
     if not isinstance(o, dict):
-        # Some schemas key outcomes by the FULL date — fall back to any
-        # outcome value whose dict contains a return_pct.
-        for v in outcomes.values():
-            if isinstance(v, dict) and v.get("return_pct") is not None:
-                o = v
-                break
-        else:
-            return None, None, None
+        # a shorter window's return is not this horizon's: leave it out until the main window is graded
+        return None, None, None
     ret = _to_float(o.get("return_pct"))
     if ret is None:
         return None, None, None
@@ -260,7 +255,7 @@ def handler(event, context):
 
     dynamodb = boto3.resource("dynamodb", region_name=REGION)
     s3 = boto3.client("s3", region_name=REGION)
-    table = dynamodb.Table(SIGNALS_TABLE)
+    table = __import__("graded_signals").wrap(dynamodb.Table(SIGNALS_TABLE))
 
     items = scan_resolved_signals(table)
     print(f"[magdist] scanned {len(items)} resolved-status signals")

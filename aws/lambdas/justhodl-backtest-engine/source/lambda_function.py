@@ -391,7 +391,7 @@ def dir_sign(predicted_dir):
 def scan_scored_outcomes():
     """Pull every outcome where correct ∈ {True, False} & is_legacy != true.
     These are the only outcomes the calibrator counts."""
-    tbl = DDB.Table("justhodl-outcomes")
+    tbl = __import__("graded_signals").wrap(DDB.Table("justhodl-outcomes"))
     items = []
     last_key = None
     pages = 0

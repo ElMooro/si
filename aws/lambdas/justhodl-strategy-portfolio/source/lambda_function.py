@@ -370,7 +370,7 @@ def lambda_handler(event=None, context=None):
         cand.append(k)
 
     # ── scan outcomes, build per-engine pick list (date, signed net excess) ──
-    table = DDB.Table(OUTCOMES_TABLE)
+    table = __import__("graded_signals").wrap(DDB.Table(OUTCOMES_TABLE))
     picks = defaultdict(list)   # engine -> [(week, weekly_contribution)]
     npicks = defaultdict(int)   # engine -> distinct pick count
     names_seen = defaultdict(set)

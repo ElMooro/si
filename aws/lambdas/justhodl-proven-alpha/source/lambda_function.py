@@ -22,7 +22,9 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.1.0"
+import call_side
+
+VERSION = "1.2.0"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/proven-alpha.json"
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -61,7 +63,7 @@ def plain(v):
 def scan_rows(client, counter, table="justhodl-signals"):
     """Yield rows page by page; counter[0] counts them. Nothing is kept."""
     kw = {"TableName": table, "ProjectionExpression":
-          "signal_type,outcomes,#st,logged_at,check_timestamps",
+          "signal_type,outcomes,#st,logged_at,check_timestamps,signal_id,predicted_direction",
           "ExpressionAttributeNames": {"#st": "status"}}
     while True:
         r = client.scan(**kw)
@@ -74,15 +76,14 @@ def scan_rows(client, counter, table="justhodl-signals"):
         kw["ExclusiveStartKey"] = lek
 
 
-def excess_of(o):
-    """bps excess: relative rows carry excess_return (pct), directional
-    carry return_pct. Missing -> None (excluded from averages)."""
-    for k in ("excess_return", "return_pct"):
+def excess_of(o, side=1):
+    """bps over the benchmark in the direction called (a fall after a call
+    to fall counts as a gain): against the row's own benchmark, else the
+    S&P 500, else the plain move. Missing -> None (left out of averages)."""
+    for k in ("excess_return", "alpha_vs_spy_pct", "return_pct"):
         v = o.get(k)
-        if isinstance(v, (int, float)):
-            return float(v) * 100.0
         try:
-            return float(v) * 100.0
+            return float(v) * 100.0 * side
         except (TypeError, ValueError):
             continue
     return None
@@ -102,7 +103,8 @@ def build_families(rows, suppressed, invert_src):
         if d:
             f["first"] = min(f["first"] or d, d)
             f["last"] = max(f["last"] or d, d)
-        outs = it.get("outcomes") or {}
+        side = call_side.side(it.get("predicted_direction"), 0)
+        outs = (it.get("outcomes") or {}) if side else {}
         outs = {k: v for k, v in outs.items()
                 if isinstance(v, dict) and "correct" in v}
         if not outs:
@@ -117,7 +119,7 @@ def build_families(rows, suppressed, invert_src):
             w = f["windows"].setdefault(wk, {"n": 0, "hits": 0, "ex": []})
             w["n"] += 1
             w["hits"] += 1 if o.get("correct") in (True, 1, "true") else 0
-            e = excess_of(o)
+            e = excess_of(o, side)
             if e is not None:
                 w["ex"].append(e)
     out = []
@@ -130,13 +132,17 @@ def build_families(rows, suppressed, invert_src):
                         "avg_excess_bps": rnd(sum(ex) / len(ex), 1)
                         if ex else None,
                         "med_excess_bps": rnd(ex[len(ex) // 2], 1)
+                        if ex else None,
+                        "hit_over_benchmark": rnd(100.0 * sum(x > 0 for x in ex) / len(ex), 1)
                         if ex else None}
         primary = ("day_21" if "day_21" in wins else
                    (max(wins, key=lambda k: wins[k]["n"]) if wins else None))
         pw = wins.get(primary) or {}
         if st in suppressed:
             verdict = "SUPPRESSED"
-        elif pw.get("n", 0) >= 10 and (pw.get("hit") or 0) >= 60:
+        # right 60% of the time is not enough in a rising market: the call must also beat the benchmark
+        elif (pw.get("n", 0) >= 10 and (pw.get("hit") or 0) >= 60
+              and (pw.get("avg_excess_bps") or 0) > 0 and (pw.get("hit_over_benchmark") or 0) >= 55):
             verdict = "PROVEN"
         elif f["graded"] > 0:
             verdict = "EVALUATING"
@@ -168,7 +174,7 @@ def lambda_handler(event, context):
                 .startswith("INVERT"):
             invert_src.add(str(v.get("family") or v.get("name") or ""))
     counter = [0]
-    fams = build_families(scan_rows(DDB, counter),
+    fams = build_families(scan_rows(__import__("graded_signals").wrap_client(DDB), counter),
                           sup, invert_src)
     doc = {"ok": True, "version": VERSION,
            "generated_at": datetime.now(timezone.utc).isoformat(),

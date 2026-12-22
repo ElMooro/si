@@ -20,6 +20,8 @@ ALIASES = {'auctionDate':'auction_date', 'issueDate':'issue_date', 'securityType
            'securityTerm':'security_term', 'offeringAmount':'offering_amount',
            'floatingRate':'floating_rate', 'tips':'inflation_index_security',
            'originalSecurityTerm':'original_security_term'}
+# TreasuryDirect renamed these in October 2026; the old name still wins where a record carries it.
+RENAMED = {'auctionDate':('competitiveAuctionCloseDate',), 'tips':('inflationProtected', 'inflationIndexSecurity')}
 
 
 def source_day(value):
@@ -48,6 +50,9 @@ def normalize(record, index, today, end):
             entry['issues'].append('conflicting_alias:'+camel)
         elif camel not in record:
             values[camel] = record.get(snake)
+    for camel, names in RENAMED.items():
+        if camel not in record and ALIASES[camel] not in record:
+            values[camel] = next((record[name] for name in names if record.get(name) not in (None, '')), None)
     auctioned = source_day(values.get('auctionDate'))
     if auctioned is None:
         return {**entry, 'status':'invalid_auction_date'}

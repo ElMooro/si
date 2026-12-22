@@ -115,7 +115,7 @@ def lambda_handler(event=None, context=None):
     cal = (s3json("data/_skill/calibration-config.json") or {}).get("engine_overrides", {})
 
     # ── A) full graded scan → per-engine Kelly table ──
-    t = DDB.Table("justhodl-signals")
+    t = __import__("graded_signals").wrap(DDB.Table("justhodl-signals"))
     agg = {}
     lek = None
     scanned = 0

@@ -188,7 +188,8 @@ def _fetch_upcoming_auctions():
         return None
     out = []
     for x in rows if isinstance(rows, list) else []:
-        d = (x.get("auctionDate") or "")[:10]
+        # TreasuryDirect renamed auctionDate in October 2026: the slot kept showing Oct 19 as the next auction
+        d = (x.get("auctionDate") or x.get("competitiveAuctionCloseDate") or "")[:10]
         if not d:
             continue
         term = ((x.get("securityTerm") or "").upper()
@@ -198,7 +199,7 @@ def _fetch_upcoming_auctions():
                     "type": (x.get("securityType") or "").upper(),
                     "cusip": x.get("cusip"),
                     "offering": x.get("offeringAmount"),
-                    "reopening": x.get("reopening")})
+                    "reopening": x.get("reopening") or ("Yes" if (x.get("originalIssueDate") or x.get("issueDate")) != x.get("issueDate") else "No")})
     out.sort(key=lambda r: r["date"])
     if not out:
         return None

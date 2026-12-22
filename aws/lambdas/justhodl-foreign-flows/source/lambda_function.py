@@ -383,7 +383,7 @@ def auctions_block(doc):
         rows = []
         for typ in ("Note", "Bond"):
             try:
-                rows += [dict(r, _typ=typ) for r in
+                rows += [dict(__import__("td_fields").legacy(r), _typ=typ) for r in
                          http_json(TD_URL + typ) or []]
             except Exception:  # noqa: BLE001
                 continue

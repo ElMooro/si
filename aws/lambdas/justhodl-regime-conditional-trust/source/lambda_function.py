@@ -179,7 +179,7 @@ def lambda_handler(event=None, context=None):
         return best
 
     # ── scan outcomes ──
-    table = DDB.Table(OUTCOMES_TABLE)
+    table = __import__("graded_signals").wrap(DDB.Table(OUTCOMES_TABLE))
     rows, kw, scanned = [], {}, 0
     while True:
         r = table.scan(**kw)

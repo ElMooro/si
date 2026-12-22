@@ -31,6 +31,7 @@ except Exception:  # noqa: BLE001
 
 import price_bank as PB
 import grade_ledger as GL
+import graded_signals as GS
 from outcome_integrity import CONTRACT as OUTCOME_CONTRACT
 
 REGION = "us-east-1"
@@ -261,6 +262,8 @@ def run(budget_s=840.0, write=True, now=None):
                       CacheControl="no-cache")
         s3.put_object(Bucket=S3_BUCKET, Key=GL.HISTORY_ROOT + now.date().isoformat() + ".json.gz", Body=body,
                       ContentType="application/json", ContentEncoding="gzip")
+        s3.put_object(Bucket=S3_BUCKET, Key=GS.KEY, Body=GS.encode(rows, GL.IDX, now.isoformat()),
+                      ContentType="application/json", ContentEncoding="gzip", CacheControl="no-cache")
         writes = write_back(open_work, now, t0 + budget_s)
     else:
         writes = {"dry_run": True, "would_update_signals": len(open_work),

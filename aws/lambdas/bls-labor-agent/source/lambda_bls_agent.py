@@ -536,6 +536,8 @@ def publish_legacy(now):
     productivity = {}
     try:
         productivity, api3 = fetch_bls(PRODUCTIVITY)
+        for row in productivity.values():            # already percent changes at a yearly rate: a percent change of one is noise
+            row["mom_pct"] = row["yoy_pct"] = None
         api = api or api3
     except Exception as e:
         errs.append("productivity:" + str(e)[:100])

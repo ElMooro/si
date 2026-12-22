@@ -215,7 +215,7 @@ def book_drift(symbol, days_since_earnings):
     v = _num(row.get(field))
     if v is None:
         return None, None
-    return v * 100.0, "factor-book " + field
+    return v, "factor-book " + field             # the book's returns are already percentages
 
 
 def fetch_url(url, timeout=15):

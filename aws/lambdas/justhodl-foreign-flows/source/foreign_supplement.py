@@ -92,7 +92,7 @@ def auctions(refs,read,at):
         ref=refs[source];doc=native.strict_json(native.original(ref,read,url,at));kind='Note' if source=='auction_note' else 'Bond'
         if not isinstance(doc,list) or len(doc)>2000:raise ValueError('auction bounded response')
         newest=None
-        for index,row in enumerate(doc):
+        for index,row in enumerate(map(__import__('td_fields').legacy,doc)):
             day=date.fromisoformat(row['auctionDate'][:10]);cusip=row['cusip'];identity=(cusip,day.isoformat(),row['securityType'])
             if not re.fullmatch('[A-Z0-9]{9}',cusip) or row['securityType']!=kind or identity in seen:raise ValueError('auction identity differs')
             seen.add(identity)

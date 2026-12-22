@@ -56,6 +56,8 @@ def outcome(it):
     oc = it.get("outcomes")
     if not isinstance(oc, dict) or not oc:
         return (None, None)
+    if not __import__("call_side").side(it.get("predicted_direction"), 0):
+        return (None, None)                          # a neutral row is not a call
     prim = str(it.get("horizon_days_primary") or "")
     wkeys = sorted(oc.keys())
     wk = ("day_" + prim if ("day_" + prim) in oc
@@ -79,10 +81,13 @@ def outcome(it):
 
 def lambda_handler(event=None, context=None):
     t0 = time.time()
-    tbl = ddb.Table("justhodl-signals")
+    # results come from the checked grades (graded_signals), and every call is read: the first 60,000 rows were a third
+    tbl = __import__("graded_signals").wrap(ddb.Table("justhodl-signals"))
     items = []
-    kw = {}
-    while len(items) < 60000:
+    kw = {"ProjectionExpression": "signal_id, signal_type, #md, #en, outcomes, horizon_days_primary, "
+          "predicted_direction, #st, regime_at_log, #sy",
+          "ExpressionAttributeNames": {"#st": "status", "#md": "metadata", "#sy": "symbol", "#en": "engine"}}
+    while True:
         resp = tbl.scan(**kw)
         items += resp.get("Items", [])
         if "LastEvaluatedKey" not in resp:
@@ -122,7 +127,7 @@ def lambda_handler(event=None, context=None):
             sum(1 for x in wrs if b <= x < b + 10 or
                 (b == 90 and x == 100))
             for b in range(0, 100, 10)}
-    out = {"engine": "justhodl-engine-leaderboard", "version": "1.0",
+    out = {"engine": "justhodl-engine-leaderboard", "version": "1.1",
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "elapsed_s": round(time.time() - t0, 1),
            "source": "dynamodb:justhodl-signals",

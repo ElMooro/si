@@ -387,6 +387,8 @@ def khalid_five(row, us10y, kmiss):
                  "revenue_qoq_pct_chg", "revenue_yoy_pct_chg",
                  "rev_yoy_chg_pp")
     roic = _knum(row, "roic_pct", "roic")
+    if roic is not None and abs(roic) > 1000:
+        roic = None         # almost no invested capital to divide by: the ratio says nothing
     for nm, v in (("peg", peg), ("net_issuance", iss),
                   ("shares_qoq", shq), ("eps_accel", eacc),
                   ("rev_accel", racc), ("roic", roic)):
@@ -492,6 +494,8 @@ def lambda_handler(event=None, context=None):
                     or row.get("roic") or row.get("ROIC")
                     or row.get("roic_ttm")
                     or row.get("roicTTM"))
+        if roic is not None and abs(roic) > 1000:
+            roic = None     # almost no invested capital to divide by: the ratio says nothing
         pe = fnum(row.get("pe") or row.get("peTTM")
                   or row.get("pe_ttm") or row.get("pe_fwd")
                   or row.get("p_e"))

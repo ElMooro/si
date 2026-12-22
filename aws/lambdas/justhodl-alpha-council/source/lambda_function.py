@@ -86,8 +86,13 @@ def is_down(pd):
 def sym_of(it):
     md = it.get("metadata")
     md = md if isinstance(md, dict) else {}
-    for c in (it.get("symbol"), it.get("ticker"), md.get("symbol"),
-              md.get("ticker"), it.get("signal_value")):
+    # harvested picks name their stock in measure_against; "PICK" as a signal value is the harvester's word for a pick
+    # with no score, not the metals fund (which still counts when a row names it as its symbol)
+    against = str(it.get("measure_against") or "").upper()
+    sv = it.get("signal_value")
+    for c in (it.get("symbol"), it.get("ticker"), md.get("symbol"), md.get("ticker"),
+              None if against in ("TICKER", "TICKER_VS_BENCHMARK", "BASKET_VS_BENCHMARK", "NONE") else against,
+              None if sv == "PICK" else sv):
         cs = str(c or "").upper().strip()
         if cs and TICK_RX.match(cs) and cs not in ("UP", "DOWN",
                                                    "NONE", "TRUE",
@@ -103,6 +108,8 @@ def outcome(it):
     oc = it.get("outcomes")
     if not isinstance(oc, dict) or not oc:
         return (None, None)
+    if not __import__("call_side").side(it.get("predicted_direction"), 0):
+        return (None, None)                          # a neutral row is not a call
     prim = str(it.get("horizon_days_primary") or "")
     wkeys = sorted(oc.keys())
     wk = ("day_" + prim if ("day_" + prim) in oc
@@ -126,10 +133,14 @@ def outcome(it):
 
 def lambda_handler(event=None, context=None):
     t0 = time.time()
-    tbl = ddb.Table("justhodl-signals")
+    # results come from the checked grades (graded_signals), and every call is read: the first 60,000 rows were a third
+    tbl = __import__("graded_signals").wrap(ddb.Table("justhodl-signals"))
     items = []
-    kw = {}
-    while len(items) < 60000:
+    kw = {"ProjectionExpression": "signal_id, signal_type, #md, #en, outcomes, horizon_days_primary, "
+          "predicted_direction, #st, regime_at_log, #sy, ticker, signal_value, logged_epoch, logged_at, confidence, "
+          "predicted_magnitude_pct, measure_against",
+          "ExpressionAttributeNames": {"#st": "status", "#md": "metadata", "#sy": "symbol", "#en": "engine"}}
+    while True:
         resp = tbl.scan(**kw)
         items += resp.get("Items", [])
         if "LastEvaluatedKey" not in resp:
@@ -151,8 +162,7 @@ def lambda_handler(event=None, context=None):
             g0["mv"].append(mv)
             if w:
                 g0.setdefault("wins", []).append(mv)
-        if str(it.get("predicted_direction")
-               or "UP").upper() == "DOWN":
+        if is_down(it.get("predicted_direction")):
             g0["dn"] += 1
         else:
             g0["up"] += 1
@@ -242,13 +252,13 @@ def lambda_handler(event=None, context=None):
         if rf is not None and rf < 52.0:
             continue
         sym = sym_of(it)
-        if not sym:
+        if not sym or not __import__("call_side").side(it.get("predicted_direction"), 0):
             continue
         ep = F(it.get("logged_epoch")) or 0
         hz = F(it.get("horizon_days_primary")) or 21
         if now_ep - ep > hz * 86400:
             continue
-        pd = str(it.get("predicted_direction") or "UP").upper()
+        pd = "DOWN" if is_down(it.get("predicted_direction")) else "UP"
         conf = F(it.get("confidence")) or 0.0
         mag = F(it.get("predicted_magnitude_pct"))
         cand = {"symbol": sym, "direction": pd,
@@ -370,7 +380,7 @@ def lambda_handler(event=None, context=None):
         except Exception as e2:
             print("[council] log fail %s: %s"
                   % (c0["symbol"], e2))
-    out = {"engine": "justhodl-alpha-council", "version": "1.0",
+    out = {"engine": "justhodl-alpha-council", "version": "1.1",
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "elapsed_s": round(time.time() - t0, 1),
            "membership_rule": "wilson_lb>=55 & n>=10",

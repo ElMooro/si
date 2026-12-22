@@ -77,7 +77,7 @@ def scan_table(table_name, limit=20000):
         if last_key:
             kwargs["ExclusiveStartKey"] = last_key
         try:
-            r = ddb.scan(**kwargs)
+            r = __import__("graded_signals").wrap_client(ddb).scan(**kwargs)
         except ddb.exceptions.ResourceNotFoundException:
             return []
         for raw in r.get("Items", []):

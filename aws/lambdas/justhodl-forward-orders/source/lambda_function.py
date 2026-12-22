@@ -352,6 +352,8 @@ def score_rpo_growth(rpo_series) -> tuple:
                 break
     if not year_ago or not year_ago["value"]:
         return 0, None
+    if abs(latest["value"]) > 50 * abs(year_ago["value"]):
+        return 0, None      # fifty times a year ago is a filing in another scale or a first contract, not growth
     
     growth_pct = (latest["value"] - year_ago["value"]) / abs(year_ago["value"]) * 100
     
