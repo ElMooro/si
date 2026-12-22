@@ -159,12 +159,13 @@ def run(event=None):
     now = datetime.now(timezone.utc)
     today = now.strftime("%Y-%m-%d")
     lst = jget(LISTING) or {}
-    listing = [(str(c["id"]), c["symbol"], ((c.get("quote") or {}).get("USD") or {}).get("price"), c.get("name"), c.get("cmc_rank")) for c in lst.get("data") or []]
+    listing = [(str(c["id"]), c["symbol"], ((c.get("quote") or {}).get("USD") or {}).get("price"), c.get("name"), c.get("cmc_rank"),
+                ((c.get("quote") or {}).get("USD") or {}).get("volume_24h")) for c in lst.get("data") or []]
     if len(listing) < 500:
         raise RuntimeError("CoinMarketCap listing missing")
     g, errors = feeds()
     rows = parse(g, errors)
-    top = [s for _, s, _, _, _ in listing[:400]]
+    top = [x[1] for x in listing[:400]]
     gate = {t["contract"] for t in g.get("gate_perp") or []}
     want, seen = [], set()
     for s in top:                                                   # Binance lists small-priced coins by the thousand
@@ -172,8 +173,8 @@ def run(event=None):
             seen.add(s)
             want.append(("1000" + s if s in ("SHIB", "PEPE", "FLOKI", "BONK", "SATS", "LUNC", "XEC", "RATS", "CAT", "WHY", "CHEEMS") else s) + "USDT")
     bin_rows, bin_day = archive_day(want[:N_BINANCE], errors)
-    per, lost = B.coins(rows + bin_rows, [(a, b, c) for a, b, c, _, _ in listing])
-    info = {a: (b, d, e) for a, b, _, d, e in listing}
+    per, lost = B.coins(rows + bin_rows, [(x[0], x[1], x[2], x[5]) for x in listing])
+    info = {x[0]: (x[1], x[3], x[4]) for x in listing}
     # liquidations: Gate's daily record per contract, largest contracts first, kept and topped up
     bank = jget(BANK) or {"liq": {}, "tot": {}, "coin": {}}
     size = {}
@@ -181,7 +182,7 @@ def run(event=None):
         if v == "Gate" and t == "perp" and p and oi:
             size[b] = (oi * p, p)
     by = {}
-    for a, s, p, _, _ in listing:
+    for a, s, p, *_ in listing:
         by.setdefault(str(s).upper(), []).append((a, p))
     jobs = []
     for b, (_, p) in sorted(size.items(), key=lambda kv: -kv[1][0]):

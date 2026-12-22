@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 for p in ("aws/ops", "aws/shared", "aws/lambdas/justhodl-alts-vs-btc/source"):
     sys.path.insert(0, str(ROOT / p))
 NAME = "ops_15602_alts_vs_btc_dry"
+SITE_ALTDOM = {"2021-12": .4343, "2025-06": .1090, "2026-11": .1409}
 SITE = {"2017-06": (96, None), "2017-12": (None, 519.88), "2019-01": (6, -73.16), "2021-12": (87, 235.1), "2023-08": (14, None), "2024-05": (39, None),
         "2025-12": (13, -63.24), "2026-02": (22, -43.6), "2026-03": (26, -37.6), "2026-04": (27, -37.1), "2026-05": (30, -24.5), "2026-06": (37, -20.6),
         "2026-07": (30, -29.6), "2026-11": (35, -18.84), "2026-12": (49, 0)}
@@ -40,6 +41,7 @@ def main():
         r.section("breadth against the site (month end: site beat %, ours; site median, ours)")
         for m, (a, b) in SITE.items():
             r.log("%s site %s ours %s | site %s ours %s | t50 %s t250 %s" % (m, a, me("breadth.1y.100", m), b, me("median.1y.100", m), me("breadth.1y.50", m), me("breadth.1y.250", m)))
+        r.log("altdom site %s ours %s" % (SITE_ALTDOM, {m: me("altdom", m) for m in SITE_ALTDOM}))
         r.section("today")
         for s in d["breadth"]:
             r.log(json.dumps(s))

@@ -37,6 +37,12 @@ class T(unittest.TestCase):
         self.assertEqual(lost, {"MEXC": 1})
         self.assertNotIn("5", c)
 
+    def test_a_market_cannot_outtrade_its_coin(self):
+        rows = [("Bitget", "spot", "SOL", "USDT", 57.0, 2.7e11, None, None, None), ("Kraken", "spot", "SOL", "USD", 57.0, 1e7, None, None, None),
+                ("Binance", "spot", "BTC", "USDT", 50000.0, 1e9, None, None, None)]
+        c, lost = B.coins(rows, [("1", "BTC", 50000.0, 2e10), ("6", "SOL", 57.0, 1.9e9)])
+        self.assertEqual((c["6"]["spot"], lost), (1e7, {"Bitget": 1}))
+
     def test_exchange_shapes(self):
         r = list(B.rows_okx({"data": [{"instId": "BTC-USDC", "last": "45396.9", "volCcy24h": "35870729"}]},
                             {"data": [{"instId": "BTC-USDT-SWAP", "last": "45000", "volCcy24h": "100"}]},

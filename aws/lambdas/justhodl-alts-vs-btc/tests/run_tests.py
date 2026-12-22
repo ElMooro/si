@@ -72,6 +72,23 @@ class T(unittest.TestCase):
         self.assertEqual(B.match("x", p, [("x", {i: 2.02 for i in range(10)})]), "x")
         self.assertIsNone(B.match("x", p, [("x", {i: 3.0 for i in range(10)})]))
 
+    def test_copies_and_bogus_values(self):
+        import random
+        random.seed(1)
+        eth = [2000.0]
+        for _ in range(200):
+            eth.append(eth[-1] * (1 + random.gauss(0, .03)))
+        staked = [e * 1.2 * (1 + i * 1e-4) for i, e in enumerate(eth)]
+        self.assertTrue(B.pegged(staked, eth))
+        self.assertFalse(B.pegged([e * (1 + random.gauss(0, .02)) for e in eth], eth))
+        self.assertTrue(B.bogus(3e20, 1e5, 9e11))
+        self.assertTrue(B.bogus(6e11, 1e5, 9e11))
+        self.assertFalse(B.bogus(8e9, 9e5, 9e11))                                  # thinly traded, but real
+
+    def test_joined_market_values(self):
+        v = B.join_caps([100.0, 110.0, 120.0], [NAN, 55.0, 60.0])
+        self.assertEqual(v, [50.0, 55.0, 60.0])
+
     def test_risk_formula(self):
         r = B.risk_gauge([9.0], [54.89], [55.4], [70.0], [4400.0], [.03243], [5.5], [60.0])[0]
         self.assertAlmostEqual(r, (9 / 54.89 * 100 + 55.4 + 70 / 4.4 + 32.43 + 5.5 / 4400 * 1e4 + 70 / 60 * 10) / 6)

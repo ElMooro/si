@@ -173,7 +173,7 @@ def listings(event, notes, budget_end):
             add(day, rows)
     cap = int(event.get("backfill", 30))
     today = datetime.now(timezone.utc).date()
-    miss = [(today - timedelta(days=i)).isoformat() for i in range(1, 363)]
+    miss = [(today - timedelta(days=i)).isoformat() for i in range(1, 366)]
     miss = [d for d in miss if d not in have and d != newest][:cap] if cap else []
     if miss:
         key = secret(("CMC_KEY", "CMC_API_KEY", "COINMARKETCAP_API_KEY"), "/justhodl/cmc/api-key")
@@ -195,8 +195,8 @@ def listings(event, notes, budget_end):
                 got += 1
             except Exception as e:  # noqa: BLE001
                 notes.append("CoinMarketCap %s: %s" % (d, str(e)[-60:]))
-                if "HTTP 4" in str(e):
-                    break
+                if "HTTP 4" in str(e) and d > (today - timedelta(days=362)).isoformat():
+                    break                                          # the very oldest days may already be outside the free year
             time.sleep(max(0, 1.3 - (time.time() - t)))            # 50 calls a minute at most
         notes.append("CoinMarketCap history: %d days read, %d credits left this month" % (got, left))
     if not event.get("dry"):
@@ -213,27 +213,29 @@ def coin_metrics():
 
     def one(k):
         m = (jget(k) or {}).get("m") or {}
-        return k[len(CM):-8], m.get("PriceUSD") or [], m.get("CapMrktCurUSD") or m.get("CapMrktEstUSD") or []
+        return k[len(CM):-8], m.get("PriceUSD") or [], m.get("CapMrktCurUSD") or [], m.get("CapMrktEstUSD") or []
     with ThreadPoolExecutor(32) as ex:
-        for a, p, c in ex.map(one, ks):
+        for a, p, c, e in ex.map(one, ks):
             if len(p) >= 60:
-                yield a, p, c
+                yield a, p, c, e
 
 
 def assemble(notes, snaps, names):
     """One daily price and market value per coin: CoinMarketCap wherever a listing exists, Coin Metrics before that.
-    Coin Metrics counts coins the issuer still holds back, so its market value is scaled to CoinMarketCap's by the ratio of
-    their first common days."""
+    Coin Metrics' own record counts coins the issuer still holds back, so its circulating estimate is used where it has one
+    (since June 2019) and the older record is scaled to it, then to CoinMarketCap's first common days."""
     raw = {}
-    for a, p, c in coin_metrics():
-        raw[a] = (p, c)
+    for a, p, c, e in coin_metrics():
+        raw[a] = (p, c, e)
     cal = B.days_between(CAL0, max(max(snaps), raw["btc"][0][-1][0][:10]))
     idx, n = {d: i for i, d in enumerate(cal)}, len(cal)
     groups = {}
-    for a, (p, c) in raw.items():
+    for a, (p, c, e) in raw.items():
         base = a.split("_")[0]
         px = B.on_cal(p, idx, n)
-        mc = B.on_cal(c, idx, n) if c else array("d", [B.NAN] * n)
+        mc = B.on_cal(c or e, idx, n) if c or e else array("d", [B.NAN] * n)
+        if c and e:
+            mc = array("d", B.join_caps(mc, B.on_cal(e, idx, n)))
         g = groups.setdefault(base, {})
         g[a] = (px, mc)
     cm = {}
@@ -249,17 +251,22 @@ def assemble(notes, snaps, names):
                     mc[i] = m2[i]
         cm[base] = (px, mc)
     del raw, groups
-    s_px, s_mc = {}, {}
+    s_px, s_mc, odd = {}, {}, set()
     for d, rows in snaps.items():
         i = idx.get(d)
-        if i is None:
+        cap = next((r[2] for r in rows if r[0] == 1), None)
+        if i is None or not cap:
             continue
-        for cid, px, mc, _ in rows:
+        for cid, px, mc, vol in rows:
+            if cid != 1 and names.get(str(cid), ["", "", "", "alt"])[3] == "alt" and B.bogus(mc, vol or 0, cap):
+                odd.add(names.get(str(cid), ["?"])[0])
+                continue
             s_px.setdefault(cid, {})[i] = px
             s_mc.setdefault(cid, {})[i] = mc
     coins, used, scaled = {}, set(), 0
     first_snap = min(idx[d] for d in snaps if d in idx)
     btc, eth = cm["btc"][0], cm["eth"][0]
+    refs, copies = [cm[k][0] for k in ("btc", "eth", "sol", "bnb") if k in cm], []
     by_sym = {}
     for cid in s_px:
         by_sym.setdefault(str(names.get(str(cid), ["?"])[0]).lower(), []).append(cid)
@@ -285,7 +292,15 @@ def assemble(notes, snaps, names):
                 for i in range(max(1, first_snap), n):
                     if a[i] != a[i] and a[i - 1] == a[i - 1] and i - 1 in s_px[cid]:
                         a[i] = a[i - 1]
-            coins["cmc:%s" % cid] = {"kind": nm[3], "px": px, "mc": mc, "added": nm[2], "sym": nm[0], "cm": sym if hit else None}
+            kind = nm[3]
+            if kind == "alt" and cid != 1027:                      # a staked or wrapped copy moves with what it copies
+                k0 = max(0, n - 400)
+                if any(B.pegged(px[k0:], r[k0:]) for r in refs):
+                    kind = "copy"
+                    copies.append(nm[0])
+                elif B.kind_by_price(sym, px[k0:], [B.NAN] * (n - k0), [B.NAN] * (n - k0)) == "stable":
+                    kind = "stable"
+            coins["cmc:%s" % cid] = {"kind": kind, "px": px, "mc": mc, "added": nm[2], "sym": nm[0], "cm": sym if hit else None}
     old = 0
     for sym, (px, mc) in cm.items():                               # coins CoinMarketCap's top 1,000 no longer holds
         if sym in used:
@@ -296,6 +311,7 @@ def assemble(notes, snaps, names):
         old += 1
     notes.append("coins: %d listed by CoinMarketCap in the past year (%d joined to Coin Metrics, %d market values scaled), %d older ones "
                  "from Coin Metrics alone" % (len(s_px), len(used), scaled, old))
+    notes.append("left out as copies by their price: %s; listing values nobody trades at: %s" % (", ".join(copies[:40]) or "none", ", ".join(sorted(odd)[:40]) or "none"))
     return cal, coins, cal[first_snap]
 
 
@@ -443,7 +459,8 @@ def run(event=None):
     ethbtc = B.div(eth["px"], btc["px"])
     others = [t - x if B.fin(t) and B.fin(x) and t > x else B.NAN for t, x in zip(total, dom["top10"])]
     oth_d = B.div(others, total, 100)
-    stab_c = [min(a, b) if B.fin(a) and B.fin(b) else B.NAN for a, b in zip(B.carry(stab, cal), total)] if stab else [B.NAN] * n
+    mine = [sum(v) if v else B.NAN for v in ([c["mc"][i] for c in coins.values() if c["kind"] == "stable" and c["mc"][i] == c["mc"][i]] for i in range(n))]
+    stab_c = [max([x for x in (a, b) if B.fin(x)] or [B.NAN]) for a, b in zip(B.carry(stab, cal) if stab else [B.NAN] * n, mine)]
     totales = [t - s if B.fin(t) and B.fin(s) else B.NAN for t, s in zip(total, stab_c)]
 
     def coin_d(sym):
@@ -465,7 +482,8 @@ def run(event=None):
         h = http("https://api.blockchain.info/charts/hash-rate?timespan=all&format=json&sampled=false")
         hr = [[datetime.fromtimestamp(v["x"], timezone.utc).strftime("%Y-%m-%d"), v["y"]] for v in h.get("values") or [] if v.get("y")]
         hd, rib, buys = B.hash_ribbons(hr, {d: btc["px"][i] for d, i in idx.items() if btc["px"][i] == btc["px"][i]})
-        hash_doc = {"d": hd, "v": rib, "rate": [r[1] for r in hr], "buys": buys}
+        full = B.days_between(hd[0], hd[-1])                       # the source skips a few days: hold those at the last value
+        hash_doc = {"d": full, "v": B.carry([[a, b] for a, b in zip(hd, rib) if B.fin(b)], full), "rate": B.carry(hr, full), "buys": buys}
     except Exception as e:  # noqa: BLE001
         notes.append("hash rate: %s" % str(e)[:80])
     tm["macro"] = round(time.time() - t0, 1)

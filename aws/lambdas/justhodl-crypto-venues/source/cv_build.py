@@ -249,15 +249,17 @@ def identify(base, usd, by_sym, tol=.12):
 
 
 def coins(rows, listing):
-    """listing: [(id, symbol, price)] largest first.  -> {id: {"spot", "perp", "oi", "fund", "m": [[venue, type, quote, price, volume, oi, funding a year]]}}"""
-    by, btc = {}, None
-    for cid, s, p in listing:
+    """listing: [(id, symbol, price, 24h volume)] largest first.  -> {id: {"spot", "perp", "oi", "fund", "m": [[venue, type, quote, price, volume, oi, funding a year]]}}"""
+    by, btc, traded = {}, None, {}
+    for cid, s, p, *vol in listing:
         by.setdefault(str(s).upper(), []).append((cid, p))
+        traded[cid] = (vol or [None])[0]
         if str(cid) == "1":
             btc = p
     prices = {s: v[0][1] for s, v in by.items()}
     rows = [r for r in rows if r and r[4] and r[5] is not None]
-    rate = quote_rates(rows, btc, prices)
+    live = sorted(r[4] for r in rows if r[1] == "spot" and fix(r[2]) == "BTC" and r[3] in DOLLARS and btc and abs(r[4] / btc - 1) < .15)
+    rate = quote_rates(rows, live[len(live) // 2] if live else btc, prices)
     out, lost = {}, {}
     for v, t, b, q, p, vol, oi, fr, h in rows:
         r = rate.get(fix(q) if q not in rate else q)
@@ -270,6 +272,9 @@ def coins(rows, listing):
             lost[v] = lost.get(v, 0) + 1
             continue
         cid, k = hit
+        if t == "spot" and traded.get(cid) and vol * r > max(5e7, 5 * traded[cid]):
+            lost[v] = lost.get(v, 0) + 1                            # one market cannot trade five times the coin's whole volume
+            continue
         yr = fr * 8760 / h * 100 if fr is not None and h else None
         out.setdefault(cid, {"m": []})["m"].append([v, t, q, usd / k, vol * r, oi * usd if oi is not None else None, yr])
     for c in out.values():
@@ -281,7 +286,7 @@ def coins(rows, listing):
         w = [(x[5], x[6]) for x in o if x[6] is not None]
         c["fund"] = sum(a * b for a, b in w) / sum(a for a, _ in w) if w else None
         c["n"] = len({x[0] for x in c["m"]})
-        ps = sorted(x[3] for x in c["m"] if x[1] == "spot" and x[4] > 1e5)
+        ps = sorted(x[3] for x in c["m"] if x[1] == "spot" and x[4] > 2e5 and x[2] in DOLLARS)
         c["gap"] = (ps[-1] / ps[0] - 1) * 100 if len(ps) > 1 else None
     return out, lost
 

@@ -26,7 +26,7 @@ GOLD = {"paxg", "xaut", "dgx", "pmgt", "kau", "kag", "xaum"}
 STABLE_TAGS = {"stablecoin", "usd-stablecoin", "fiat-stablecoin", "algorithmic-stablecoin", "asset-backed-stablecoin",
                "eur-stablecoin", "yield-bearing-stablecoin", "rwa-stablecoin"}
 COPY_TAGS = {"tokenized-stock", "tokenized-stocks", "xstocks", "tokenized-gold", "tokenized-commodities", "tokenized-assets",
-             "wrapped-tokens", "liquid-staking-derivatives"}
+             "wrapped-tokens"}
 COPY_WORDS = ("tokenized", "xstock", "wrapped ", "staked ", "bridged ", "ondo tokenized")
 
 
@@ -97,6 +97,30 @@ def kind_by_price(sym, px, btc, eth):
                 if len(w) >= 60 and sum(1 for p, r in w if abs(p / r - 1) < tol) / len(w) > .8:
                     return "copy"
     return "alt"
+
+
+def pegged(px, ref, tol=.004):
+    """True when a coin only copies `ref`: the middle day's move against it is under 0.4% while ref itself moves more than 1%.
+    Catches staked and wrapped copies whatever their name, and leaves governance coins (LDO, JTO) alone."""
+    a, m = [], []
+    for i in range(1, len(px)):
+        if px[i] == px[i] and px[i - 1] == px[i - 1] and ref[i] == ref[i] and ref[i - 1] == ref[i - 1]:
+            r = ref[i] / ref[i - 1]
+            a.append(abs(px[i] / px[i - 1] / r - 1))
+            m.append(abs(r - 1))
+    return len(a) >= 30 and median(a) < tol and median(m) > .01
+
+
+def bogus(mc, vol, btc_mc):
+    """A listing's market value nobody trades at: more than bitcoin's, or over $500M with less than 0.001% changing hands."""
+    return mc > btc_mc or (mc > 5e8 and vol < mc * 1e-5)
+
+
+def join_caps(cur, est):
+    """One market value per day: the estimate with circulating supply where it exists, the all-supply record scaled to it before."""
+    r = [e / c for c, e in zip(cur, est) if c == c and e == e and c > 0][:30]
+    f = median(r) if r else 1.0
+    return [e if e == e else c * f for c, e in zip(cur, est)]
 
 
 def match(sym, cmc_px, candidates):
