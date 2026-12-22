@@ -5,7 +5,7 @@ import importlib.util
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "aws" / "shared")]
+sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "aws" / "shared"), str(ROOT / "aws/lambdas/justhodl-tv-bars/source")]
 from ops_report import report  # noqa: E402
 
 
