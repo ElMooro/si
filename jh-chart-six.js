@@ -22,14 +22,15 @@
                      Flag "big effort, small result" when volume >= 1.25x average and the range is <= 0.75x
                      average or the body is <= 35% of the range (small candle, big wick): absorbing after a 10-bar fall
                      closing in the bottom fifth of the 20-bar range, at highs after a 10-bar rise closing in the top fifth.
-   6 Trend          price against its 20, 50 and 200-bar averages and their slopes: +1 above a rising average,
-                     -1 below a falling one, 0 otherwise. Score -3..+3; +2 or more = UP, -2 or less = DOWN, else
-                     SIDEWAYS (also SIDEWAYS when Choppiness > 61.8 and the score is not a full 3). Slopes over 10, 20
-                     and 40 bars. A new state needs 10 bars in a row (about 5 changes a year on the S&P 500 since 2013). Strength = ADX 14.
+   6 Trend          (1.2.0) UP / DOWN / SIDEWAYS. SIDEWAYS = a range box: the last 40 closes stayed within 0.75x the span a
+                     trendless market of the same volatility covers in 40 bars and went nowhere net; it holds until a close
+                     beyond the box by 1.5 daily sigmas. UP / DOWN = a close out of the box, or the 20-bar move past 1 sigma
+                     unit against the trend. Weekly bars use 13 / 8 / 52 weeks. Drawn on the price chart as up / down
+                     stretches, range boxes with break levels and a history strip (trendSvg).
    Each pane's hover text gives that state's record on the symbol on screen: what followed over the next 21 bars. */
 (function(){
   "use strict";
-  var VERSION="1.1.0";
+  var VERSION="1.2.0";
   var IDS=["xrun","xvol","xchop","xspr","xpve","xtrend"];
   var NAMES={xrun:"Run",xvol:"Volatility",xchop:"Choppiness",xspr:"Spread",xpve:"Price vs effort",xtrend:"Trend"};
   var FWD=21;
@@ -50,8 +51,9 @@
       "Forecast of the next 5 bars' average range, typical miss 2013-2026: all assets 24% against 27% using the 20-bar average; S&P 500 31% against 37%."],
     pve:["Absorbing flags (all 85 assets): the 10-bar fall before them turned up over the next 10 bars 54% of the time in 1996-2012 and 58% in 2013-2026, against 50% for any fall; 21 bars later 0.8 and 0.6 points better than average (about 4,700-4,800 cases each).",
       "At-highs flags: the rise before them went on 55% of the time, so they are not a top signal. Mid-range flags carried no edge and were dropped; the volume bar for a flag was lowered from 1.5x to 1.25x average, which kept the edge and doubled the cases."],
-    trend:["S&P 500 2013-2026: after DOWN the next 21 bars averaged +3.6% against +0.8% after UP, but swings were 1.8x as wide (22% against 13% a year) and dips deeper (-3.7% against -2.7%).",
-      "Holding the S&P 500 only while Trend was not DOWN: worst fall -14% against -34% holding throughout, return per unit of risk 0.69 against 0.49 with the old 5-bar rule. Needing 10 bars cut state changes from 7.4 to 4.7 a year."]
+    trend:["Bitcoin, every day since 2014, against up, down and sideways stretches marked after the fact: right on 60% of days against 46% for the old Trend; it caught 16 of 17 downtrends (old 8 of 17), a median 9 days in (old 26); sideways calls were right 57% of the time (old 36%). 2021-2026, untouched while tuning: right on 51% of days against 39%, 7 of 8 downtrends caught, 5 days in.",
+      "Weekly Bitcoin bars: it caught 3 of 4 downtrends; the old Trend caught none. All 85 assets, later years (median asset): right on 59% of days against 48%, downtrends 13 days in against 32. State changes: about 9 a year on daily bars (old 8).",
+      "It describes the trend; it is not a buy or sell switch. Holding only while UP did better than the old Trend on Bitcoin since 2014 (worst fall -47% against -74%) but worse on the S&P 500 and on Bitcoin since 2021. DOWN came with wider swings: S&P 500 20% a year against 13% while UP."]
   };
 
   function num(x){ return typeof x==="number" && isFinite(x); }
@@ -245,29 +247,56 @@
     return {effort:eff, result:res, div:div, flag:flag};
   }
 
-  /* ---------- 6 Trend ---------- */
+  /* ---------- 6 Trend (1.2.0, Dec 22 2026: rebuilt and tested on Bitcoin's whole history) ----------
+     Three states, decided bar by bar from that bar and the ones before it (it never repaints):
+     SIDEWAYS = a range box: the last 40 closes stayed inside 0.75x the span a trendless market of the same volatility
+                would cover in 40 bars (1.6 sigma sqrt 40) and went nowhere net (at most 0.3 of that span). The box is the
+                high and low of those 40 bars; it holds until a close beyond it by 1.5 daily sigmas.
+     UP / DOWN   = a close out of the box, or the 20-bar move beyond 1 sigma-scaled unit against the current trend.
+     sigma = robust daily volatility (median absolute daily log move of the last 100 bars x 1.4826).
+     Tuned on Bitcoin 2014-2020 plus the early years of the S&P 500, Nasdaq 100, gold, bonds and large stocks;
+     checked on Bitcoin 2021-2026 and every asset's later years against up / down / sideways stretches marked after the fact. */
+  var TR={box:40, boxK:0.75, boxNet:0.3, brk:1.5, mom:20, zOn:1.0, volN:100};
+  function rollMedian(a,n,minN){
+    var out=new Array(a.length).fill(null), win=[];
+    for(var i=0;i<a.length;i++){
+      var v=a[i]; win.push(v); if(win.length>n) win.shift();
+      var s=[]; for(var k=0;k<win.length;k++) if(num(win[k])) s.push(win[k]);
+      if(s.length<minN) continue; s.sort(function(x,y){ return x-y; }); var m=s.length>>1;
+      out[i]=s.length%2?s[m]:(s[m-1]+s[m])/2;
+    }
+    return out;
+  }
+  /* weekly and monthly bars: the same idea on fewer, longer bars (weekly windows tested on the same 10 assets: 13 / 8 / 52 weeks) */
+  function barDays(d){ var g=[]; for(var i=Math.max(1,d.length-200);i<d.length;i++){ var x=(tsec(d[i].time)-tsec(d[i-1].time))/86400; if(x>0) g.push(x); } if(!g.length) return 1; g.sort(function(x,y){ return x-y; }); return g[g.length>>1]; }
+  var TRW={box:13, mom:8, volN:52}, TRM={box:6, mom:4, volN:24};
   function trend(d,o){
-    o=o||{}; var L=d.length, c=d.map(function(b){ return b.close; }), lens=[20,50,200], slopeN={20:10,50:20,200:40};
-    var mas=lens.map(function(n){ return sma(c,n); }), ch=chop(d,{p:14}).ci, ax=adx(d,14);
-    var score=new Array(L).fill(null), raw=new Array(L).fill(null), state=new Array(L).fill(null), since=new Array(L).fill(null), i;
-    for(i=0;i<L;i++){
-      var t=0, have=0;
-      for(var j=0;j<lens.length;j++){ var m=mas[j], sN=slopeN[lens[j]]; if(m[i]==null || i<sN || m[i-sN]==null) continue; have++; var rising=m[i]>m[i-sN], falling=m[i]<m[i-sN]; if(c[i]>m[i]&&rising) t++; else if(c[i]<m[i]&&falling) t--; }
-      if(have<2) continue;
-      score[i]=t;
-      var r=t>=2?"UP":t<=-2?"DOWN":"SIDEWAYS";
-      if(r!=="SIDEWAYS" && ch[i]!=null && ch[i]>61.8 && Math.abs(t)<3) r="SIDEWAYS";
-      raw[i]=r;
-    }
-    var cur=null, start=null, cand=null, cnt=0, hold=o.hold||10;
-    for(i=0;i<L;i++){
-      if(raw[i]==null){ continue; }
-      if(cur==null){ cur=raw[i]; start=i; }
-      else if(raw[i]!==cur){ if(raw[i]===cand) cnt++; else { cand=raw[i]; cnt=1; } if(cnt>=hold){ cur=cand; start=i-hold+1; cand=null; cnt=0; } }
-      else { cand=null; cnt=0; }
+    o=o||{}; var P={}, bd=barDays(d), sc=bd>=25?TRM:bd>=5?TRW:{}; for(var key in TR) P[key]=o[key]!=null?o[key]:(sc[key]!=null?sc[key]:TR[key]);
+    var L=d.length, lc=new Array(L), lh=new Array(L), ll=new Array(L), r=new Array(L).fill(null), i;
+    for(i=0;i<L;i++){ lc[i]=Math.log(d[i].close); lh[i]=Math.log(num(d[i].high)&&d[i].high>0?d[i].high:d[i].close); ll[i]=Math.log(num(d[i].low)&&d[i].low>0?d[i].low:d[i].close); if(i) r[i]=Math.abs(lc[i]-lc[i-1]); }
+    var med=rollMedian(r,P.volN,Math.min(40,Math.round(P.volN*0.8))), sg=med.map(function(m){ return num(m)?m*1.4826:null; });
+    var state=new Array(L).fill(null), since=new Array(L).fill(null), z=new Array(L).fill(null), boxHi=new Array(L).fill(null), boxLo=new Array(L).fill(null),
+        boxFrom=new Array(L).fill(null), upAt=new Array(L).fill(null), dnAt=new Array(L).fill(null), sig=new Array(L).fill(null);
+    var cur=null, start=null, hi=null, lo=null, bf=null, warm=Math.max(P.box,P.mom,Math.floor(P.volN/2))+1;
+    for(i=warm;i<L;i++){
+      var s=sg[i]; if(!(s>0)) continue;
+      var mx=-Infinity, mn=Infinity; for(var k=i-P.box+1;k<=i;k++){ if(lc[k]>mx) mx=lc[k]; if(lc[k]<mn) mn=lc[k]; }
+      var lim=P.boxK*1.6*s*Math.sqrt(P.box), boxNow=(mx-mn)<=lim && Math.abs(lc[i]-lc[i-P.box+1])<=P.boxNet*lim;
+      z[i]=(lc[i]-lc[i-P.mom])/(s*Math.sqrt(P.mom)); sig[i]=s;
+      var nx=cur;
+      if(cur==null) nx=boxNow?"SIDEWAYS":(z[i]>0?"UP":"DOWN");
+      else if(cur==="SIDEWAYS"){ if(lc[i]>hi+P.brk*s) nx="UP"; else if(lc[i]<lo-P.brk*s) nx="DOWN"; }
+      else if(boxNow) nx="SIDEWAYS";
+      else if(cur==="UP"&&z[i]<-P.zOn) nx="DOWN";
+      else if(cur==="DOWN"&&z[i]>P.zOn) nx="UP";
+      if(nx!==cur||cur==null){
+        if(nx==="SIDEWAYS"){ hi=-Infinity; lo=Infinity; for(k=i-P.box+1;k<=i;k++){ if(lh[k]>hi) hi=lh[k]; if(ll[k]<lo) lo=ll[k]; } bf=i-P.box+1; }
+        cur=nx; start=i;
+      }
       state[i]=cur; since[i]=start;
+      if(cur==="SIDEWAYS"){ boxHi[i]=Math.exp(hi); boxLo[i]=Math.exp(lo); boxFrom[i]=bf; upAt[i]=Math.exp(hi+P.brk*s); dnAt[i]=Math.exp(lo-P.brk*s); }
     }
-    return {score:score, state:state, since:since, adx:ax};
+    return {state:state, since:since, z:z, score:z, boxHi:boxHi, boxLo:boxLo, boxFrom:boxFrom, breakUp:upAt, breakDown:dnAt, adx:adx(d,14)};
   }
 
   function calc(d,o){ return {run:run(d,o), vol:vol(d,o), chop:chop(d,o), spread:spread(d,o), pve:pve(d,o), trend:trend(d,o)}; }
@@ -386,26 +415,83 @@
       calTxt(CAL.pve));
     return data;
   }
+  function commas(x,dp){ var s=x.toFixed(dp), p=s.split("."); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,","); return p.join("."); }
+  function fmtP(x){ if(!num(x)) return "—"; var a=Math.abs(x); return a>=1000?commas(x,0):a>=100?commas(x,1):a>=1?x.toFixed(2):x.toPrecision(3); }
+  var TRC={UP:"#26a69a",DOWN:"#ef5350",SIDEWAYS:"#f0b429"};
   function drawTrend(ctx){
-    var d=ctx.d, r=trend(d,ctx.o), i=last(r.score);
-    var data=pts(d,r.score,function(k,v){ var s=r.state[k]; return {time:d[k].time,value:v===0?0.15:v,color:s==="UP"?GREEN:s==="DOWN"?RED:GREY}; });
+    var d=ctx.d, r=trend(d,ctx.o), i=last(r.state);
+    var data=pts(d,r.z,function(k,v){ var s=r.state[k]; return {time:d[k].time,value:Math.max(-4,Math.min(4,v)),color:s?TRC[s]:GREY}; });
     var hs=hist(ctx,data,GREY,"Trend");
-    flat(ctx,2,"rgba(38,166,154,.45)",""); flat(ctx,-2,"rgba(239,83,80,.45)","");
-    var mk=[]; for(var k=1;k<d.length;k++){ if(r.state[k]&&r.state[k-1]&&r.state[k]!==r.state[k-1]){ var s=r.state[k]; mk.push({time:d[k].time,position:s==="DOWN"?"aboveBar":"belowBar",color:s==="UP"?GREEN:s==="DOWN"?RED:"#9598a1",shape:s==="UP"?"arrowUp":s==="DOWN"?"arrowDown":"circle",text:s==="SIDEWAYS"?"side":s.toLowerCase()}); } }
+    flat(ctx,TR.zOn,"rgba(38,166,154,.45)",""); flat(ctx,-TR.zOn,"rgba(239,83,80,.45)","");
+    var mk=[]; for(var k=1;k<d.length;k++){ if(r.state[k]&&r.state[k-1]&&r.state[k]!==r.state[k-1]){ var s=r.state[k]; mk.push({time:d[k].time,position:s==="DOWN"?"aboveBar":"belowBar",color:TRC[s],shape:s==="UP"?"arrowUp":s==="DOWN"?"arrowDown":"square",text:s==="SIDEWAYS"?"range":s.toLowerCase()}); } }
     marks(hs,mk);
-    if(i<0){ readout(ctx,"needs 50 bars"); return data; }
-    var st=r.state[i], since=r.since[i], ax=r.adx[i];
-    var sw=function(k,h){ var s=0,n=0; for(var j=k+1;j<=k+h;j++){ var x=Math.log(d[j].close/d[j-1].close); s+=x*x; n++; } return n?Math.sqrt(s/n*barsPerYear(d))*100:null; };
+    if(i<0){ readout(ctx,"needs 60 bars"); return data; }
+    var st=r.state[i], since=r.since[i], ax=r.adx[i], n=i-since+1, txt;
+    if(st==="SIDEWAYS") txt="SIDEWAYS since "+niceDay(d[since].time)+" ("+n+" bars) · range "+fmtP(r.boxLo[i])+"–"+fmtP(r.boxHi[i])+" since "+niceDay(d[r.boxFrom[i]].time)+" · breaks above "+fmtP(r.breakUp[i])+" or below "+fmtP(r.breakDown[i]);
+    else txt=st+" since "+niceDay(d[since].time)+" ("+n+" bars) · strength "+sgn(r.z[i],1)+(num(ax)?" · ADX "+Math.round(ax)+(ax>=25?" strong":ax<20?" weak":""):"");
+    var sw=function(k,h){ var s2=0,c=0; for(var j=k+1;j<=k+h;j++){ var x=Math.log(d[j].close/d[j-1].close); s2+=x*x; c++; } return c?Math.sqrt(s2/c*barsPerYear(d))*100:null; };
     var risk=function(name){ return fwdRecord(d,function(k){ return r.state[k]===name; },FWD,sw); };
-    var rk={UP:risk("UP"),DOWN:risk("DOWN"),SIDEWAYS:risk("SIDEWAYS")};
-    var rl=function(name){ var q=rk[name]; return q.n?name+": volatility over the next "+FWD+" bars "+q.avg.toFixed(1)+"% a year ("+q.n+" bars)":name+": no cases"; };
+    var rl=function(name){ var q=risk(name); return q.n?name+" "+q.avg.toFixed(1)+"% a year ("+q.n+" bars)":name+" no cases"; };
     var recs={UP:fwdRecord(d,function(k){ return r.state[k]==="UP"; }),DOWN:fwdRecord(d,function(k){ return r.state[k]==="DOWN"; }),SIDEWAYS:fwdRecord(d,function(k){ return r.state[k]==="SIDEWAYS"; })};
-    readout(ctx,st+" since "+niceDay(d[since].time)+" ("+(i-since+1)+" bars) · score "+sgn(r.score[i],0)+" of 3"+(num(ax)?" · ADX "+Math.round(ax)+(ax>=25?" strong":ax<20?" weak":""):""),
-      "Trend: price against its 20, 50 and 200-bar averages and their slopes. +2 or more = UP, -2 or less = DOWN, else SIDEWAYS (also sideways when Choppiness is above 61.8 and the score is not a full 3). A new state needs 10 bars in a row. ADX 14 = strength. Read it as a risk gauge: DOWN has meant wider swings and deeper dips ahead, not reliably lower prices.\n"+
-      "On this symbol: "+rl("UP")+"; "+rl("DOWN")+"; "+rl("SIDEWAYS")+".\n"+
+    readout(ctx,txt,
+      "Trend: SIDEWAYS = a range: the last 40 bars stayed inside a narrow band for this symbol's volatility and went nowhere net; the amber box on the price chart is that range, and it holds until a close beyond it (break levels on the box). UP / DOWN = a close out of the range, or a clear 20-bar move against the trend. Bars in this window = 20-bar move in volatility units, coloured by state; green / red / amber stretches on the price chart show the whole history. It reads each bar from that bar and the ones before it, so past colours never change.\n"+
+      "On this symbol, volatility over the next "+FWD+" bars: "+rl("UP")+"; "+rl("DOWN")+"; "+rl("SIDEWAYS")+".\n"+
       recTxt("UP",recs.UP)+"\n"+recTxt("DOWN",recs.DOWN)+"\n"+recTxt("SIDEWAYS",recs.SIDEWAYS)+
       calTxt(CAL.trend));
     return data;
+  }
+  /* price chart layer: up / down stretches, range boxes with break levels, history strip along the bottom.
+     ctx {w, h, xy(time, price) -> {x, y} | null}; returns SVG markup (empty when nothing to draw). */
+  var trCache={key:null,r:null};
+  function trendSvg(bars, ctx){
+    try{
+      var d=(bars||[]).filter(function(b){ return b&&num(b.close)&&num(b.high)&&num(b.low); });
+      if(d.length<60||!ctx||!ctx.xy) return "";
+      var key=d.length+"|"+tsec(d[d.length-1].time)+"|"+d[d.length-1].close+"|"+tsec(d[0].time);
+      var r=trCache.key===key?trCache.r:(trCache.r=trend(d,{}), trCache.key=key, trCache.r);
+      var W=ctx.w||800, H=ctx.h||400, base=Math.max(40,H-30), xs=new Array(d.length), out=[], i;
+      for(i=0;i<d.length;i++){ var q=ctx.xy(d[i].time,d[i].close); xs[i]=q&&num(q.x)?q.x:null; }
+      var step=0, cnt=0; for(i=1;i<d.length;i++) if(xs[i]!=null&&xs[i-1]!=null){ step+=xs[i]-xs[i-1]; cnt++; } step=cnt?Math.max(1,step/cnt):6;
+      var f1=function(v){ return Math.round(v*10)/10; };
+      /* stretches */
+      i=0;
+      while(i<d.length){
+        var s=r.state[i], j=i; while(j+1<d.length&&r.state[j+1]===s) j++;
+        if(s&&xs[i]!=null&&xs[j]!=null){
+          var x0=Math.max(0,xs[i]-step/2), x1=Math.min(W,xs[j]+step/2);
+          if(x1>0&&x0<W&&x1>x0){
+            if(s!=="SIDEWAYS") out.push('<rect x="'+f1(x0)+'" y="0" width="'+f1(x1-x0)+'" height="'+f1(base)+'" fill="'+(s==="UP"?"rgba(38,166,154,.05)":"rgba(239,83,80,.06)")+'"/>');
+            out.push('<rect x="'+f1(x0)+'" y="'+f1(base-4)+'" width="'+f1(x1-x0)+'" height="4" fill="'+TRC[s]+'" fill-opacity=".85"/>');
+          }
+        }
+        i=j+1;
+      }
+      /* range boxes */
+      var lastI=last(r.state);
+      i=0;
+      while(i<d.length){
+        if(r.state[i]!=="SIDEWAYS"){ i++; continue; }
+        var j2=i; while(j2+1<d.length&&r.state[j2+1]==="SIDEWAYS"&&r.boxFrom[j2+1]===r.boxFrom[i]) j2++;
+        var bf=r.boxFrom[i], live=j2===lastI;
+        var xa=xs[bf], xb=xs[j2];
+        if(xa!=null&&xb!=null){
+          var p1=ctx.xy(d[j2].time,r.boxHi[i]), p2=ctx.xy(d[j2].time,r.boxLo[i]);
+          var bx0=Math.max(0,xa-step/2), bx1=live?W:Math.min(W,xb+step/2);
+          if(p1&&p2&&bx1>0&&bx0<W){
+            var y0=Math.min(p1.y,p2.y), y1=Math.max(p1.y,p2.y);
+            out.push('<rect x="'+f1(bx0)+'" y="'+f1(y0)+'" width="'+f1(Math.max(2,bx1-bx0))+'" height="'+f1(Math.max(2,y1-y0))+'" fill="rgba(240,180,41,'+(live?'.11':'.08')+')" stroke="rgba(240,180,41,'+(live?'.85':'.5')+')" stroke-width="1"/>');
+            if(live){
+              var u=ctx.xy(d[j2].time,r.breakUp[j2]), dn=ctx.xy(d[j2].time,r.breakDown[j2]), lx=Math.max(4,Math.min(bx0+6,W-260));
+              if(u) out.push('<line x1="'+f1(bx0)+'" y1="'+f1(u.y)+'" x2="'+f1(W)+'" y2="'+f1(u.y)+'" stroke="#26a69a" stroke-opacity=".8" stroke-width="1" stroke-dasharray="4 4"/><text x="'+f1(lx)+'" y="'+f1(u.y-4)+'" fill="#26a69a" font-size="11" font-family="IBM Plex Mono">breaks up above '+fmtP(r.breakUp[j2])+'</text>');
+              if(dn) out.push('<line x1="'+f1(bx0)+'" y1="'+f1(dn.y)+'" x2="'+f1(W)+'" y2="'+f1(dn.y)+'" stroke="#ef5350" stroke-opacity=".8" stroke-width="1" stroke-dasharray="4 4"/><text x="'+f1(lx)+'" y="'+f1(dn.y+13)+'" fill="#ef5350" font-size="11" font-family="IBM Plex Mono">breaks down below '+fmtP(r.breakDown[j2])+'</text>');
+              out.push('<text x="'+f1(lx)+'" y="'+f1(Math.max(12,y0-5))+'" fill="#f0b429" font-size="11" font-family="IBM Plex Mono">SIDEWAYS '+(lastI-r.since[lastI]+1)+' bars · range '+fmtP(r.boxLo[i])+'–'+fmtP(r.boxHi[i])+'</text>');
+            }
+          }
+        }
+        i=j2+1;
+      }
+      return out.join("");
+    }catch(e){ return ""; }
   }
   var DRAW={xrun:drawRun,xvol:drawVol,xchop:drawChop,xspr:drawSpread,xpve:drawPve,xtrend:drawTrend};
   function draw(ctx){
@@ -429,7 +515,7 @@
       chop:{ci:c.chop.ci[i], noise:c.chop.noise[i], state:c.chop.state[i]},
       spread:{range:c.spread.range[i], body:c.spread.body[i], avg:c.spread.avg[i], tag:c.spread.tag[i], next5:c.spread.fc[i]},
       pve:pv.none?null:{effort:pv.effort[i], result:pv.result[i], flag:pv.flag[i], lastFlag:lf>=0?{date:dayStr(d[lf].time),kind:pv.flag[lf].kind,why:pv.flag[lf].why}:null},
-      trend:{state:c.trend.state[i], since:c.trend.since[i]!=null?dayStr(d[c.trend.since[i]].time):null, score:c.trend.score[i], adx:c.trend.adx[i]}
+      trend:{state:c.trend.state[i], since:c.trend.since[i]!=null?dayStr(d[c.trend.since[i]].time):null, strength:c.trend.z[i], score:c.trend.z[i], adx:c.trend.adx[i], range:c.trend.state[i]==="SIDEWAYS"?{low:c.trend.boxLo[i], high:c.trend.boxHi[i], from:dayStr(d[c.trend.boxFrom[i]].time), breakUp:c.trend.breakUp[i], breakDown:c.trend.breakDown[i]}:null}
     };
   }
   /* "Show all six" in the Indicators menu */
@@ -463,7 +549,7 @@
     }
     if(!watch()){ var tries=0, t=setInterval(function(){ if(watch()||++tries>120) clearInterval(t); },500); }
   }
-  var api={version:VERSION, ids:IDS, names:NAMES, shortRead:shortRead, calc:calc, run:run, vol:vol, chop:chop, spread:spread, pve:pve, trend:trend, adx:adx, atr:atr, barsPerYear:barsPerYear, expandingPct:expandingPct, fwdRecord:fwdRecord, draw:draw, summary:summary};
+  var api={version:VERSION, ids:IDS, names:NAMES, shortRead:shortRead, calc:calc, run:run, vol:vol, chop:chop, spread:spread, pve:pve, trend:trend, adx:adx, atr:atr, barsPerYear:barsPerYear, expandingPct:expandingPct, fwdRecord:fwdRecord, draw:draw, summary:summary, trendSvg:trendSvg};
   if(typeof window!=="undefined"){ window.JHSix=api; bindMenu(); }
   if(typeof module!=="undefined" && module.exports) module.exports=api;
 })();
