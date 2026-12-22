@@ -50,8 +50,14 @@ def main():
                 return ("VERSION" in z.read("lambda_function.py").decode()) and ver in z.read("lambda_function.py").decode()
             except Exception:  # noqa: BLE001
                 return False
+        # crypto-history-bank 1.1.0 was committed with a skip mark; it is put in place here, packed the same way (the normal deploy follows in the queue)
+        fn = "justhodl-crypto-history-bank"
+        if not deployed(fn, FNS[fn][1]):
+            import _lambda_deploy_helpers as H
+            lam.update_function_code(FunctionName=fn, ZipFile=H.build_zip(ROOT / "aws" / "lambdas" / fn / "source"))
+            lam.get_waiter("function_updated").wait(FunctionName=fn)
         for fn, (_, ver) in FNS.items():
-            while not deployed(fn, ver) and time.time() - T0 < 1500:
+            while not deployed(fn, ver) and time.time() - T0 < 120:
                 time.sleep(15)
             check(deployed(fn, ver), "%s %s is deployed" % (fn, ver))
         for fn in ("justhodl-crypto-venues", "justhodl-alts-vs-btc"):
@@ -80,7 +86,7 @@ def main():
             lam.invoke(FunctionName=fn, InvocationType="Event", Payload=b"{}")
         for fn, (key, _) in FNS.items():
             d = None
-            while time.time() - T0 < 2700:
+            while time.time() - T0 < 900:
                 try:
                     d, at = doc(key)
                     if at > started:
