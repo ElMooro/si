@@ -599,6 +599,16 @@ def lambda_handler(event, context):
             "message": f"Only {len(observations)} samples, need >=12 to fit",
         }
 
+    # The record this reads can stop (it did on Sep 18, 2026): the state it ended in is history, not today's.
+    last_day = history[-1][0] if history else None
+    if last_day is not None and last_day.tzinfo is None:
+        last_day = last_day.replace(tzinfo=timezone.utc)
+    if last_day is not None and (datetime.now(timezone.utc) - last_day).days > 14 and "state_label" in hmm_result:
+        hmm_result = {**hmm_result, "last_known_state": hmm_result["state_label"], "last_known_day": last_day.date().isoformat(),
+                      "current_state": None, "state_label": "NO CURRENT READING", "state_probabilities": {},
+                      "message": "The record this model reads ended on %s; the daily regime reading is data/quant-tools/regime.json."
+                                 % last_day.date().isoformat()}
+
     # 3. Anomaly detection
     signal_history = load_signal_history()
     per_signal = mahalanobis_per_signal(signal_history)

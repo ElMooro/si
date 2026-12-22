@@ -36,11 +36,13 @@ except Exception:  # noqa: BLE001 - the shim never blocks the engine
 import json
 import math
 import os
+import re
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import boto3
+import china_money_read
 
 S3 = boto3.client("s3")
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -192,63 +194,95 @@ def m_stock_bond_corr():
                     "break. NEGATIVE restores the classic hedge.", **out}
 
 
+def _month_mean(points):
+    by = {}
+    for d, v in points:
+        by.setdefault(d[:7], []).append(v)
+    return {m: sum(v) / len(v) for m, v in by.items()}
+
+
+def ecb_m2():
+    """Euro area M2, EUR million, seasonally adjusted: the ECB's own balance sheet items."""
+    txt = http("https://data-api.ecb.europa.eu/service/data/BSI/M.U2.Y.V.M20.X.1.U2.2300.Z01.E"
+               "?format=csvdata&startPeriod=2004-01", timeout=40)
+    rows = [r.split(",") for r in txt.splitlines() if r.strip()]
+    t, v = rows[0].index("TIME_PERIOD"), rows[0].index("OBS_VALUE")
+    return {r[t]: float(r[v]) for r in rows[1:] if len(r) > max(t, v) and re.match(r"^\d{4}-\d\d$", r[t]) and r[v]}
+
+
+def boj_m2(today):
+    """Japan M2, average amounts outstanding, 100 million yen: the Bank of Japan's own table."""
+    d = json.loads(http("https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=MD02"
+                        "&startDate=200401&endDate=%d%02d&code=MAM1NAM2M2MO" % (today.year, today.month), timeout=40,
+                        headers={"User-Agent": "Mozilla/5.0", "Accept-Encoding": "identity"}))
+    vals = ((d.get("RESULTSET") or [{}])[0].get("VALUES") or {})
+    out = {}
+    for day, v in zip(vals.get("SURVEY_DATES") or [], vals.get("VALUES") or []):
+        m = re.sub(r"[^0-9]", "", str(day))[:6]
+        if len(m) == 6 and v not in (None, ""):
+            out[m[:4] + "-" + m[4:]] = float(v)
+    return out
+
+
+def china_m2():
+    """China M2, trillion yuan, from the system's own bank of the People's Bank of China tables."""
+    book = china_money_read.load(S3)
+    h = (json.loads(S3.get_object(Bucket=BUCKET, Key=china_money_read.DOCUMENT)["Body"].read()).get("history") or {}) \
+        if book.get("ok") else {}
+    return {m: v for m, v in zip(h.get("months") or [], h.get("m2_trn") or []) if v}
+
+
+def global_m2_build(legs, today):
+    """{country: {month: USD bn}} -> the sum over the months every leg has, its change on the same month a year before."""
+    full = {m: sum(leg[m] for leg in legs.values())
+            for m in sorted(set.intersection(*(set(v) for v in legs.values())))}
+    back = lambda m: "%04d-%s" % (int(m[:4]) - 1, m[5:])
+    impulse = [(m, round(100.0 * (v / full[back(m)] - 1.0), 2)) for m, v in full.items() if full.get(back(m))]
+    if len(impulse) < 15:
+        return {"status": "DEGRADED", "note": "fewer than 15 months with every leg"}
+    m, yoy = impulse[-1]
+    behind = (today.year - int(m[:4])) * 12 + today.month - int(m[5:])
+    if behind > 3:
+        return {"status": "DEGRADED", "as_of_month": m, "note": "a source stopped at %s; not shown as today's" % m}
+    year_ago = dict(impulse).get(back(m))
+    return {"status": "OK", "as_of_month": m, "total_usd_bn": round(full[m], 0), "yoy_impulse_pct": yoy,
+            "yoy_a_year_earlier_pct": year_ago, "impulse_z_history": zscore(yoy, [v for _, v in impulse]),
+            "by_country_usd_bn": {k: round(v[m], 0) for k, v in legs.items()},
+            "by_country_yoy_pct": {k: round(100.0 * (v[m] / v[back(m)] - 1.0), 2) for k, v in legs.items() if v.get(back(m))},
+            "history_since": full and next(iter(full)),
+            "history": [[k, v] for k, v in impulse], "impulse_series_36m": [[k, v] for k, v in impulse][-36:]}
+
+
 def m_global_m2():
-    out = {"gap_id": "M14",
-           "source": "FRED M2SL + OECD broad money (EA/JP), FX-converted"}
+    out = {"gap_id": "M14", "source": "Federal Reserve (FRED M2SL), European Central Bank, Bank of Japan and "
+                                      "People's Bank of China M2, in dollars at each month's average rate (Federal Reserve H.10)"}
+    today = datetime.now(timezone.utc).date()
     legs, notes = {}, []
     try:
-        us = fred_series("M2SL", "2005-01-01")           # $B
-        legs["US"] = [(d, v) for d, v in us]
+        fx = {k: _month_mean(fred_series(sid, "2004-01-01")) for k, sid in
+              (("eur", "DEXUSEU"), ("jpy", "DEXJPUS"), ("cny", "DEXCHUS"))}
+        legs["US"] = {d[:7]: v for d, v in fred_series("M2SL", "2004-01-01")}
     except Exception as e:
-        notes.append("US M2SL failed: %s" % str(e)[:60])
-    fx_eu = fx_jp = None
-    try:
-        fx_eu = fred_series("DEXUSEU", "2005-01-01")     # USD per EUR
-        fx_jp = fred_series("DEXJPUS", "2005-01-01")     # JPY per USD
-    except Exception as e:
-        notes.append("FX legs failed: %s" % str(e)[:60])
-    for sid, name, conv in (("MABMM301EZM189S", "EA", "eur"),
-                            ("MABMM301JPM189S", "JP", "jpy")):
+        return {"status": "DEGRADED", "note": "Federal Reserve series failed: %s" % str(e)[:60], **out}
+    for name, read, usd_bn in (("EA", ecb_m2, lambda m, v: v / 1e3 * fx["eur"][m]),
+                               ("JP", lambda: boj_m2(today), lambda m, v: v / 10.0 / fx["jpy"][m]),
+                               ("CN", china_m2, lambda m, v: v * 1e3 / fx["cny"][m])):
         try:
-            s = fred_series(sid, "2005-01-01")
-            if s and conv == "eur" and fx_eu:
-                fxm = {d[:7]: v for d, v in fx_eu}
-                legs[name] = [(d, v * fxm.get(d[:7], list(fxm.values())[-1])
-                               / 1e9) for d, v in s]       # units→$B approx
-            elif s and conv == "jpy" and fx_jp:
-                fxm = {d[:7]: v for d, v in fx_jp}
-                legs[name] = [(d, v / fxm.get(d[:7],
-                                              list(fxm.values())[-1]) / 1e9)
-                              for d, v in s]
+            leg = {m: usd_bn(m, v) for m, v in read().items() if m in fx[{"EA": "eur", "JP": "jpy", "CN": "cny"}[name]]}
+            if len(leg) >= 27:
+                legs[name] = leg
+            else:
+                notes.append("%s: %d months only" % (name, len(leg)))
         except Exception as e:
             notes.append("%s leg failed: %s" % (name, str(e)[:60]))
-    if "US" not in legs or len(legs) < 2:
-        return {"status": "DEGRADED",
-                "note": "insufficient legs: %s" % list(legs), **out}
-    monthly = {}
-    for name, s in legs.items():
-        for d, v in s:
-            monthly.setdefault(d[:7], {})[name] = v
-    full = {m: sum(v.values()) for m, v in sorted(monthly.items())
-            if len(v) == len(legs)}
-    ms = sorted(full)
-    if len(ms) < 15:
-        return {"status": "DEGRADED", "note": "aligned months < 15", **out}
-    latest_m = ms[-1]
-    latest = full[latest_m]
-    yoy_m = ms[-13]
-    yoy = round(100.0 * (latest / full[yoy_m] - 1.0), 2)
-    impulse = [round(100.0 * (full[ms[i]] / full[ms[i - 12]] - 1.0), 2)
-               for i in range(12, len(ms))]
-    return {"status": "OK", "legs": sorted(legs), "as_of_month": latest_m,
-            "total_usd_bn": round(latest, 0), "yoy_impulse_pct": yoy,
-            "impulse_z_history": zscore(yoy, impulse),
-            "impulse_series_36m": [[ms[12 + i], v] for i, v in
-                                   enumerate(impulse)][-36:],
-            "notes": notes or None,
-            "read": "The USD liquidity tide behind risk assets. Rising "
-                    "impulse historically leads BTC and QQQ at cycle "
-                    "scale.", **out}
+    if len(legs) < 3:
+        return {"status": "DEGRADED", "note": "insufficient legs: %s %s" % (sorted(legs), "; ".join(notes)), **out}
+    r = global_m2_build(legs, today)
+    older = {k: v for k, v in legs.items() if k != "CN"}
+    if "CN" in legs and len(older) >= 2:       # China's own tables start in 2016; the other three go further back
+        r["history_without_china"] = global_m2_build(older, today).get("history")
+    return {**r, "legs": sorted(legs), "notes": notes or None,
+            "read": "How fast the money of the four largest currency areas grows, counted in dollars.", **out}
 
 
 def m_ofr_fsi():
