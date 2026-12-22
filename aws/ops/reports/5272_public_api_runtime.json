@@ -4,7 +4,7 @@
   "aws_sdk_calls": 0,
   "scope": "PUBLIC_HTTP_RESPONSE_AND_BROWSER_CORS_ONLY",
   "source_sha": "b5e236e7ef0729722c954c7631af86ad6bc4f4ca",
-  "observed_at": "2026-12-22T05:22:11.084593+00:00",
+  "observed_at": "2026-12-22T05:23:02.011242+00:00",
   "requests": [
     {
       "path": "/health",
@@ -21,7 +21,7 @@
       "quote_count": null,
       "sector_count": null,
       "provider_status": "HANDLER_READY",
-      "elapsed_s": 0.1
+      "elapsed_s": 0.2
     },
     {
       "path": "/",
@@ -38,7 +38,7 @@
       "quote_count": 24,
       "sector_count": 11,
       "provider_status": "READY",
-      "elapsed_s": 0.59
+      "elapsed_s": 0.24
     }
   ],
   "raw_response_bodies_reported": 0,
