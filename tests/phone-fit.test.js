@@ -39,3 +39,9 @@ test("a corner button moves above a button the page keeps in that corner", () =>
   assert.equal(win.jhPhoneFit.corner(win.document), 1); assert.equal(fab.bottom, 68); assert.equal(own.bottom, 20);
   assert.equal(win.jhPhoneFit.corner(win.document), 0);
 });
+test("wide desktop tables slide in their own box: the page itself fits a 1440 screen", () => {
+  const h = f => fs.readFileSync(path.join(root, f), "utf8");
+  assert.match(h("stock-buying.html"), /<div id="board" style="overflow:auto;max-height:86vh"><table>/); assert.doesNotMatch(h("stock-buying.html"), /querySelector\('table'\)\.before/);
+  assert.match(h("fundamental-census.html"), /\.cols>\*\{min-width:0\}/);
+  for (const f of ["top-signals.html", "bottom-signals.html"]) assert.match(h(f), /<div style="overflow-x:auto"><table><thead>/);
+});

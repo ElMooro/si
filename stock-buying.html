@@ -60,7 +60,7 @@ for the full why.html workup.</div>
 <div><div class="alarm dim" id="asof" style="font-size:13px">–</div>
 <div class="dim" style="font-size:11px">AS OF</div></div>
 </div>
-<table><thead><tr>
+<div id="board" style="overflow:auto;max-height:86vh"><table><thead><tr>
 <th data-k="score">Score<b class="q">?</b></th>
 <th data-k="tier">Tier<b class="q">?</b></th>
 <th data-k="symbol">Tkr<b class="q">?</b></th>
@@ -90,7 +90,7 @@ for the full why.html workup.</div>
 <th data-k="blq">BkQoQ%<b class="q">?</b></th>
 <th data-k="bly">BkYoY%<b class="q">?</b></th>
 <th data-k="cat">Catalysts / reasons<b class="q">?</b></th>
-</tr></thead><tbody id="R"></tbody></table>
+</tr></thead><tbody id="R"></tbody></table></div>
 <div id="tip"></div>
 <script>
 const DEFS={
@@ -290,7 +290,7 @@ REG.map((e,i)=>'<option value="'+i+'">'+e.label+'</option>')
 '#1b2735;color:#d7dee7;border:1px solid #2a3644;border-radius:'+
 '6px;padding:2px 10px;cursor:pointer">Add columns</button> '+
 '<span id="engMsg" class="dim"></span>';
-document.querySelector('table').before(sel);
+document.getElementById('board').before(sel);
 document.getElementById('engGo').onclick=async()=>{
 const e=REG[+document.getElementById('engSel').value];
 const msg=document.getElementById('engMsg');
@@ -340,7 +340,7 @@ h+='<span style="margin-right:8px">'+[...secs[s0]].sort()
 'data-ind="'+i0+'"> '+i0.slice(0,22)+'</label>').join('')+
 '</span><br>';}
 box.innerHTML=h;
-document.querySelector('table').before(box);
+document.getElementById('board').before(box);
 box.querySelectorAll('input[data-sec]').forEach(cb=>{
 cb.onchange=()=>{cb.checked?SECF.add(cb.dataset.sec):
 SECF.delete(cb.dataset.sec);render();};});
@@ -357,7 +357,7 @@ ib.innerHTML='<b style="color:#d7dee7">FILTER: INDEX / CAP</b> '+
 'type="checkbox" data-idx="'+k+'"> '+l+'</label>').join('')+
 '<span class="dim"> Russell: no in-fleet membership source '+
 '(armed, not faked)</span>';
-document.querySelector('table').before(ib);
+document.getElementById('board').before(ib);
 ib.querySelectorAll('input[data-idx]').forEach(cb=>{
 cb.onchange=()=>{cb.checked?IDXF.add(cb.dataset.idx):
 IDXF.delete(cb.dataset.idx);render();};});
@@ -377,7 +377,7 @@ pan.innerHTML='<b style="color:#d7dee7">RANK BY (confluence)'+
 ' <button id="confGo" style="background:#1b2735;color:#d7dee7;'+
 'border:1px solid #2a3644;border-radius:6px;padding:2px 10px;'+
 'cursor:pointer">Apply confluence</button>';
-document.querySelector('table').before(pan);
+document.getElementById('board').before(pan);
 pan.querySelectorAll('input[data-c]').forEach(cb=>{
 cb.onchange=()=>{cb.checked?CONF_ON.add(cb.dataset.c):
 CONF_ON.delete(cb.dataset.c);};});
