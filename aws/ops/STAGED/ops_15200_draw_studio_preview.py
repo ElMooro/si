@@ -338,6 +338,8 @@ OLD_KIT = {"jh-dk-v1:SPY": json.dumps([
 
 def second(t):
     """the second chart: the drawings kept there before, then the same steps as on the main one"""
+    ev(t.page, "() => { const e = window.jhDrawCore && window.jhDrawCore.el(); if (e) e.scrollIntoView({block: 'center'}); return 1; }")
+    t.wait(600)
     old = ev(t.page, "() => ({d: (window.jhDrawCore && window.jhDrawCore.drawings() || []).map(d => [d.id, d.kind, d.label || '', d.color || '']), v1: !!localStorage.getItem('jh-dk-v1:SPY'), sym: window.jhDrawCore && window.jhDrawCore.opts().symbol, svg: document.querySelectorAll('.jhdk-svg [data-dp]').length})")
     t.ok("drawings kept on the second chart before are still there", old and [d[0] for d in old["d"]] == ["o1", "o2", "o3", "o4", "o5"] and old["v1"] and old["svg"] == 5, old)
     ev(t.page, "() => window.jhDrawCore.chart() && window.jhDrawCore.sel('o3')")

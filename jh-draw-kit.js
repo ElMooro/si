@@ -224,7 +224,12 @@
     try { Hh = el.clientHeight - ts.height(); } catch (e) { Hh = el.clientHeight - 28; }
     return {
       T: T, W: W, H: Hh, left: left,
-      x: function (t) { var L = logicalAt(T, t); var x = ts.logicalToCoordinate(L); return x == null ? NaN : x + left; },
+      // the chart answers for whole bars only (0 for anything between two), so a point between two bars is worked out from both
+      x: function (t) {
+        var L = logicalAt(T, t); if (!isFinite(L)) return NaN;
+        var f = Math.floor(L), a = ts.logicalToCoordinate(f), b = L > f ? ts.logicalToCoordinate(f + 1) : a;
+        return a == null || b == null ? NaN : a + (b - a) * (L - f) + left;
+      },
       y: function (p) { var y = H.series.priceToCoordinate(p); return y == null ? NaN : y; },
       t: function (x) { var L = ts.coordinateToLogical(x - left); return timeAt(T, L); },
       p: function (y) { var v = H.series.coordinateToPrice(y); return v == null ? NaN : v; },
