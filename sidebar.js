@@ -64,3 +64,12 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   s.defer=true;
   document.head.appendChild(s);
 })();
+(function(){
+  /* 2026-12-22: on a phone, a table or row wider than the screen slides in its own box, not the whole page. */
+  if(window.__jhPhoneFitHook||Math.min(window.innerWidth||9999,(window.screen&&window.screen.width)||9999)>720)return;
+  window.__jhPhoneFitHook=true;
+  var s=document.createElement("script");
+  s.src="/jh-phone-fit.js?v=20261222a";
+  s.defer=true;
+  document.head.appendChild(s);
+})();
