@@ -79,9 +79,9 @@ GROUPS = [
      "leaders": "Largest communication companies", "betas": "High-beta communication companies", "rule": BASE},
     {"id": "gold", "name": "Gold", "kind": "fixed", "leader_sym": "GCUSD", "industries": ["Gold"], "extra_only": True,
      "leaders": "Gold", "betas": "High-beta gold miners", "rule": BASE},
-    {"id": "silver", "name": "Silver", "kind": "fixed", "leader_sym": "SIUSD",
-     "industries": ["Silver", "Other Precious Metals", "Other Precious Metals & Mining"], "extra_only": True,
-     "leaders": "Silver", "betas": "High-beta silver and precious metal miners", "rule": BASE},
+    {"id": "silver", "name": "Silver", "kind": "fixed", "leader_sym": "SIUSD", "industries": ["Silver"],
+     "pool_industries": ["Silver", "Gold"], "extra_only": True,
+     "leaders": "Silver", "betas": "Precious metal miners with the highest beta to silver", "rule": BASE},
     {"id": "small", "name": "Small caps", "kind": "fixed", "leader_sym": "^RUT", "small": True, "extra_only": True,
      "leaders": "Russell 2000", "betas": "High-beta small companies", "rule": dict(BASE, pool_n=100)},
     {"id": "world", "name": "World stocks", "kind": "pair", "leader_syms": ["EFA", "VTMGX"], "beta_syms": ["EEM", "VEIEX"],
@@ -581,6 +581,24 @@ def tracks(px, ref, tol):
         return False
     near = sum(1 for a, b in pairs if abs(a / b - 1) < tol) / len(pairs)
     return near > 0.8
+
+
+NOT_COIN_TAGS = {"stablecoin", "usd-stablecoin", "fiat-stablecoin", "algorithmic-stablecoin", "asset-backed-stablecoin",
+                 "eur-stablecoin", "tokenized-stock", "tokenized-stocks", "xstocks", "tokenized-gold", "tokenized-commodities",
+                 "tokenized-assets", "wrapped-tokens", "liquid-staking-derivatives", "yield-bearing-stablecoin", "rwa-stablecoin"}
+NOT_COIN_WORDS = ("tokenized", "xstock", "stablecoin", "wrapped ", "staked ")
+
+
+def cmc_coin(meta):
+    """False when CoinMarketCap tags the token as a stablecoin, tokenized stock or gold, wrapped or staked token. A coin
+    CoinMarketCap does not list today (an old or dead coin) counts as a coin."""
+    if not meta:
+        return True
+    tags = {str(t).lower() for t in (meta.get("tags") or [])}
+    if tags & NOT_COIN_TAGS:
+        return False
+    name = str(meta.get("name") or "").lower()
+    return not any(w in name for w in NOT_COIN_WORDS)
 
 
 def crypto_kind(name, px, btc, eth, gold=None):

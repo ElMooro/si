@@ -231,17 +231,26 @@ def membership(now, changes):
     return at
 
 
+US_EXCH = {"NASDAQ", "NYSE", "AMEX"}
+
+
 def screener(api, **kw):
+    """US-listed companies only (FMP's screener also returns the same company's listings in London, Frankfurt, ...)."""
     base = {"country": "US", "isEtf": "false", "isFund": "false", "isActivelyTrading": "true", "limit": 3000}
     base.update(kw)
     rows = api.get("company-screener", **base)
-    return [x for x in rows if isinstance(x, dict) and x.get("symbol")] if isinstance(rows, list) else []
+    out = []
+    for x in rows if isinstance(rows, list) else []:
+        sym = str((x or {}).get("symbol") or "")
+        if (x.get("exchangeShortName") or "").upper() in US_EXCH and sym and "." not in sym and len(sym) <= 6:
+            out.append(x)
+    return out
 
 
 def load_meta(client, api, today, notes, budget_end, force=False):
     """S&P 500 members + change history, screener lists for the industry pools, and every name's sector and industry.
     Kept in the private bank; lists read again once a week, profiles only for names not seen before."""
-    meta = get_obj(client, BANK2 + "meta.json.gz") or {}
+    meta = get_obj(client, BANK2 + "meta2.json.gz") or {}
     age = 99
     if meta.get("lists_at"):
         age = (datetime.fromisoformat(today) - datetime.fromisoformat(meta["lists_at"])).days
@@ -253,11 +262,6 @@ def load_meta(client, api, today, notes, budget_end, force=False):
                 meta["sp_now"] = sorted({norm(c.get("symbol")) for c in cons})
                 meta["sp_changes"] = [{"date": c.get("date"), "addedTicker": c.get("addedTicker"),
                                        "removedTicker": c.get("removedTicker")} for c in ch]
-                prof = meta.setdefault("profiles", {})
-                for c in cons:
-                    t = norm(c.get("symbol"))
-                    if c.get("sector") and t not in prof:
-                        prof[t] = [c.get("sector"), c.get("subSector") or c.get("industry") or ""]
             extra = {}
             for g in G.GROUPS:
                 if g.get("industries") and (g.get("extra") or g.get("extra_only")):
@@ -303,7 +307,7 @@ def load_meta(client, api, today, notes, budget_end, force=False):
                 else:
                     meta.setdefault("no_profile", []).append(t)
     meta["sp_ever"] = sorted(ever)
-    put_gz(client, BANK2 + "meta.json.gz", meta)
+    put_gz(client, BANK2 + "meta2.json.gz", meta)
     return meta, at, got
 
 
@@ -356,6 +360,21 @@ def refresh_px(client, api, t, today, budget_end, live):
 
 
 def fred_series(key, sid):
+    """Full history from the site's resolver (the warehouse keeps FRED's whole record; FRED itself now serves only the
+    last three years of ICE BofA indexes), FRED's own API if that fails."""
+    try:
+        doc = get_retry(PROXY + "/series?id=" + urllib.parse.quote("FRED:" + sid), timeout=90)
+        rows = []
+        for o in doc.get("obs") or []:
+            try:
+                d, v = (o[0], o[1]) if isinstance(o, (list, tuple)) else (o.get("date"), o.get("value"))
+                rows.append((str(d)[:10], float(v)))
+            except (TypeError, ValueError, KeyError, IndexError):
+                continue
+        if len(rows) > 2000:
+            return sorted(rows)
+    except Exception:  # noqa: BLE001
+        pass
     js = get_retry("%s?series_id=%s&api_key=%s&file_type=json" % (FRED, sid, key))
     out = []
     for o in js.get("observations", []):
@@ -383,13 +402,36 @@ def coin_metrics(client, notes):
         a = k[len(CM_ROOT):-len(".json.gz")]
         doc = get_obj(client, k) or {}
         m = doc.get("m") or {}
-        return a, m.get("PriceUSD") or [], m.get("CapMrktCurUSD") or []
+        return a, m.get("PriceUSD") or [], m.get("CapMrktCurUSD") or m.get("CapMrktEstUSD") or []
     out = {}
     with ThreadPoolExecutor(max_workers=16) as pool:
         for a, p, c in pool.map(one, keys):
             if len(p) >= 200:
                 out[a] = (p, c)
     notes.append("Coin Metrics: %d of %d coin files have a daily price" % (len(out), len(keys)))
+    return out
+
+
+def cmc_tags(notes):
+    """symbol -> {name, tags} for CoinMarketCap's 1,000 largest coins (one call, the key already in the system)."""
+    from managed_secret import managed_secret
+    key = managed_secret(("CMC_KEY", "CMC_API_KEY", "COINMARKETCAP_API_KEY"), ("/justhodl/cmc/api-key",))
+    if not key:
+        notes.append("crypto: no CoinMarketCap key; tokenized stocks are left out by name only")
+        return {}
+    try:
+        req = urllib.request.Request("https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/latest?limit=1000&convert=USD",
+                                     headers={"X-CMC_PRO_API_KEY": key, "Accept": "application/json", "User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001
+        notes.append("crypto: CoinMarketCap not read (%s)" % type(e).__name__)
+        return {}
+    out = {}
+    for c in (data or {}).get("data") or []:
+        sym = str(c.get("symbol") or "").upper()
+        if sym and sym not in out:
+            out[sym] = {"name": c.get("name") or sym, "tags": c.get("tags") or []}
     return out
 
 
@@ -443,6 +485,9 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                 px[t] = rows
             how[h.split(" ")[0]] = how.get(h.split(" ")[0], 0) + 1
     notes.append("prices: %d of %d symbols (%s); %d FMP calls" % (len(px), len(wanted), json.dumps(how), api.calls))
+    gone = sp_ever - set(meta.get("sp_now") or [])
+    notes.append("S&P 500 since 1994: %d companies, %d since removed; FMP has prices for %d of the removed ones (the rest, "
+                 "mostly bankrupt or bought companies, are missing)" % (len(sp_ever), len(gone), sum(1 for t in gone if t in px)))
     cal = us_cal
     me = G.month_ends(cal)
     mem_at = {i: at(cal[i]) for i in me}
@@ -516,7 +561,7 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                 if g.get("small"):
                     ts = [t for t in small[:300] if t not in sp_ever]
                 else:
-                    inds = set(g.get("industries") or [])
+                    inds = set(g.get("pool_industries") or g.get("industries") or [])
                     ts = [t for t, v in extra.items() if v[1] in inds]
                 pool = names_for(ts, True)
                 lr, br, months = G.pick(cal, pool, rule, fixed_leader_ret=lr0)
@@ -533,8 +578,12 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                     def spl(syms):
                         rr = None
                         for sym in syms:
-                            if sym in px:
-                                r, _ = daily(px[sym], cal)
+                            rows = px.get(sym)
+                            if not rows:
+                                _, got, _ = fetch(sym)            # an index fund FMP does not serve: proxy, then Yahoo
+                                rows = [[d_, c_] for d_, c_ in (got or [])]
+                            if rows:
+                                r = G.rets(G.on_cal(rows, cal))
                                 rr = r if rr is None else G.splice(rr, r)
                         return rr
                     lr, br = spl(g["leader_syms"]), spl(g["beta_syms"])
@@ -602,11 +651,16 @@ def build_crypto(client, px, notes):
     cal = [d for d, _ in cm["btc"][0] if d >= "2010-07-18"]
     btc_px, eth_px = G.on_cal(cm["btc"][0], cal), G.on_cal(cm["eth"][0], cal)
     gold = G.on_cal([(r[0], r[1]) for r in px.get("GCUSD") or []], cal) if px.get("GCUSD") else None
+    cmc = cmc_tags(notes)
     names, kinds, dead = {}, {}, 0
     last_day = cal[-1]
     for a, (p, c) in cm.items():
         pr = G.on_cal(p, cal)
         k = G.crypto_kind(a, pr, btc_px, eth_px, gold)
+        if k == "alt" and "_" in a:
+            k = "chain copy"                                      # the same token bridged to another chain
+        if k == "alt" and not G.cmc_coin(cmc.get(a.upper())):
+            k = "not a coin (CoinMarketCap tag)"
         kinds[k] = kinds.get(k, 0) + 1
         if k not in ("alt", "leader") or not c:
             continue

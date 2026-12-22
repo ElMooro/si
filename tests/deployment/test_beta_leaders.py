@@ -23,19 +23,24 @@ def text(*parts):
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=300)
     assert run.returncode == 0 and '10 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests_groups.py')], capture_output=True, text=True, timeout=600)
+    assert run.returncode == 0 and '10 group tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_starts_nothing_and_asks_only_known_hosts():
     src = text('aws', 'lambdas', 'justhodl-beta-leaders', 'source', 'lambda_function.py')
-    pure = text('aws', 'lambdas', 'justhodl-beta-leaders', 'source', 'bl_build.py')
+    pure = text('aws', 'lambdas', 'justhodl-beta-leaders', 'source', 'bl_build.py') + text('aws', 'lambdas', 'justhodl-beta-leaders', 'source', 'bg_build.py')
     hosts = set(re.findall(r'https?://([^/"\'?]+)', src))
-    assert hosts <= {'justhodl-data-proxy.raafouis.workers.dev', 'query1.finance.yahoo.com', 'justhodl.ai', 'www.invesco.com'}, hosts
+    assert hosts <= {'justhodl-data-proxy.raafouis.workers.dev', 'query1.finance.yahoo.com', 'justhodl.ai', 'www.invesco.com',
+                     'site.financialmodelingprep.com', 'financialmodelingprep.com', 'coinmetrics.io', 'fred.stlouisfed.org',
+                     'api.stlouisfed.org'}, hosts
     for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
         assert word not in pure, word
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):
         assert word not in src.lower(), word
     # the bank of raw closes stays private: never a .json key
-    assert 'BANK = "beta-leaders-bank/v1/closes.json.gz"' in src
+    assert 'BANK = "beta-leaders-bank/v1/closes.json.gz"' in src and 'BANK2 = "beta-leaders-bank/v2/"' in src
+    assert 'put_gz(client, pxkey(t)' in src and 'def pxkey(t):\n    return BANK2 + "px/"' in src
 
 
 def test_rule_was_fixed_before_the_test_years():
