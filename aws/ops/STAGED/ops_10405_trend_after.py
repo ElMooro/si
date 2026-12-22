@@ -43,7 +43,7 @@ with report(NAME) as r:
     if PHASE == "after":
         live = False
         for i in range(50):
-            if 'VERSION="1.2.0"' in p8040.get("/jh-chart-six.js") and 'OSC.some(function(o){ return o.id==="xtrend"' in p8040.get("/jh-chart-engine.js"):
+            if 'rgba(239,83,80,.09)' in p8040.get("/jh-chart-six.js") and 'OSC.some(function(o){ return o.id==="xtrend"' in p8040.get("/jh-chart-engine.js"):
                 live = True
                 break
             time.sleep(30)
