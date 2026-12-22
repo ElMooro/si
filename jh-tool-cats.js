@@ -110,6 +110,7 @@
       tip: "Allocation: risk parity, Black-Litterman on the score, portfolio builder, risk versus reward, strategy portfolios",
       note: "Black-Litterman on the score: 9.5% a year since 2011 with a worst fall of -18%.",
       links: [
+        ["/portfolio-engine.html", "Portfolio: weights, forecasts, scenarios, hedges"],
         ["/combined-score.html#s-alloc", "Risk parity and Black-Litterman on the score"],
         ["/portfolio-builder.html", "Portfolio builder: risk parity, risk budgets"],
         ["/risk-reward.html", "Risk versus reward meter"],

@@ -91,7 +91,7 @@ function assets(d, cal, pm, sheets, coin) {
   }
   return { list, info, wyfi: wy };
 }
-const slim = (p) => { const o = {}; for (const k in p) { const v = p[k]; o[k] = typeof v === 'number' ? +v.toPrecision(6) : Array.isArray(v) ? v.map((x) => (typeof x === 'number' ? +x.toPrecision(5) : x && typeof x === 'object' ? slim(x) : x)) : v && typeof v === 'object' && !Array.isArray(v) ? slim(v) : v; } return o; };
+const slim = (v) => (typeof v === 'number' ? +v.toPrecision(6) : Array.isArray(v) ? v.map(slim) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter((e) => e[1] !== undefined).map(([k, x]) => [k, slim(x)])) : v);
 const rd = (o) => { const r = {}; for (const k in o) r[k] = r4(o[k]); return r; };
 
 /* today: weights for every goal and method, then the long run on fresh paths */

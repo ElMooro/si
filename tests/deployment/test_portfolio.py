@@ -25,7 +25,7 @@ def src(name):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=300)
-    assert run.returncode == 0 and '25 tests passed of 25' in run.stdout, run.stdout[-1500:] + run.stderr[-800:]
+    assert run.returncode == 0 and '26 tests passed of 26' in run.stdout, run.stdout[-1500:] + run.stderr[-800:]
 
 
 def test_only_the_entry_file_touches_the_outside():

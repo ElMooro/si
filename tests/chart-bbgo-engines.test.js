@@ -38,6 +38,7 @@ const NAMED = {
   OPPF: '/opportunity-finder.html', OPPN: '/opportunity-finder.html#s-now', OPPM: '/opportunity-finder.html#s-methods',
   SARB: '/stat-arb.html', ZMAP: '/stat-arb.html#s-heat', EVDK: '/event-desk.html', MRGO: '/event-desk.html#s-deals', IDXA: '/event-desk.html#s-index',
   GEX: '/dealer-gamma.html', GEXL: '/dealer-gamma.html#s-board', VOLS: '/vol-desk.html', VIXT: '/vol-desk.html#s-curve', VSRF: '/vol-desk.html#s-surface', SKEW: '/vol-desk.html#s-skew', VRP: '/vol-desk.html#s-years',
+  PORT: '/portfolio-engine.html', PORTS: '/portfolio-engine.html#s-scen', PORTW: '/portfolio-engine.html#s-sug', PORTT: '/portfolio-engine.html#s-test',
   PBLD: '/portfolio-builder.html', PBLT: '/portfolio-builder.html#s-test', PHDG: '/portfolio-builder.html#s-hedge', REBL: '/portfolio-builder.html#s-rebal',
   FMOD: '/factor-model.html', FCRWD: '/factor-model.html#s-crowd', HFCR: '/hf-crowding.html', HFSQ: '/hf-crowding.html#s-short', HFSMAP: '/hf-crowding.html#s-sectors'
 };

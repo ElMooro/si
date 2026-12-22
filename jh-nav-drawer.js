@@ -249,7 +249,8 @@
   function queueSync(){ if (!sbToken()) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 1500); }
   /* Dec 17: page lists that follow the account to every device (my-heatmap.html). Each value is a JSON object with its own ts;
      the newer copy wins on both sides. Pages read window.__jhUserSync and listen for the "jh-usersync" event. */
-  var SYNC_EXTRA = { myheat: "jh_myheat", navicons: "jh_navicons" /* Khalid 2026-12-19: his icon order, shared with the Windows app */ };
+  var SYNC_EXTRA = { myheat: "jh_myheat", navicons: "jh_navicons" /* Khalid 2026-12-19: his icon order, shared with the Windows app */,
+    folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */ };
   function getExtras(){
     var o = {};
     for (var k in SYNC_EXTRA) { try { var v = JSON.parse(localStorage.getItem(SYNC_EXTRA[k]) || "null"); if (v && typeof v === "object") o[k] = v; } catch(e){} }

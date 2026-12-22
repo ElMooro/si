@@ -1168,6 +1168,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- portfolio engine (Khalid, Dec 22 "build an engine called portfolio"): menu entry opens the page drawn, his seven with ranges, scenarios and changes ----
+  { const href = '/portfolio-engine.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Portfolio is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-po-ready')!=='1'||document.body.getAttribute('data-po-test')!=='1'||!document.querySelector('.po-idea'))return '';var q=function(s){return document.querySelectorAll(s).length},r=document.querySelector('#po-hold .po-row:not(.po-head)');return JSON.stringify({spFirst:!!(r&&r.getAttribute('data-s')==='SPY'),holds:q('#po-hold .po-row')-1,tiles:q('#po-tiles .po-tile'),ways:q('#po-methods tbody tr'),scen:q('#po-scen thead th')-1,replays:q('#po-replay tbody tr'),ideas:q('.po-idea'),lines:q('#po-test path'),total:document.getElementById('po-total').textContent})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the Portfolio page works in the app: S&P 500 first, ranges, eight ways, scenarios, changes and the tested record', !!v && v.spFirst && v.holds >= 7 && v.tiles === 8 && v.ways >= 9 && v.scen >= 7 && v.replays >= 8 && v.ideas >= 3 && v.lines >= 4 && /100%/.test(v.total), v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19l-portfolio');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- factor risk model and hedge fund crowding (Khalid, Dec 17 "build all of them", items 1 + 6): menu entries open the pages drawn, market / S&P 500 first ----
   for (const [href, js, shot, label] of [
     ['/factor-model.html', "(function(){var A=window.jhFactorModel;if(!A||!A.state().loaded||!A.state().stocks)return '';var r=document.querySelector('#fm-ret tbody tr[data-f]');var s=document.querySelector('#fm-stocks tbody tr[data-t]');return JSON.stringify({first:r&&r.getAttribute('data-f'),styles:document.querySelectorAll('#fm-ret tr[data-f]').length,crowd:document.querySelectorAll('#fm-crowd svg').length,cum:document.querySelectorAll('#fm-cum path').length,spFirst:!!(s&&s.querySelector('.fm-badge')),years:document.querySelectorAll('#fm-years tbody tr').length})})()", '19p-factor-model', 'Factor risk model'],

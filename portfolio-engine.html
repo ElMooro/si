@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio · Weights, Forecasts, Scenarios and Hedges · JustHodl.AI</title>
+<meta name="description" content="Build a portfolio of stocks, funds and coins, see its 1-month, 3-month and 1-year range, its risk against its reward per holding and as a whole, how it does in a recession, a black swan, a financial crisis, a boom, Fed liquidity and Fed tightening, and which changes or hedges would improve it.">
+<meta name="jh-primary-engine" content="justhodl-portfolio">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9703;</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;--blue:#42a5f5;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1440px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:.5px;text-transform:none}
+h3{font-size:14px;margin:0 0 6px}h3 small{color:var(--dim);font-family:var(--mono);font-weight:400}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc)}
+a{color:var(--acc)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:var(--warn)!important}.po-dim{color:var(--dim)}
+.num{text-align:right;font-family:var(--mono)}
+.po-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:14px 0 0}
+.po-tile{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 12px}
+.po-tile .l{font-size:11.5px;color:var(--dim)}.po-tile .v{font-family:var(--mono);font-size:21px;font-weight:700;line-height:1.3}.po-tile .v small{font-size:12px;color:var(--mute);font-weight:400}.po-tile .n{font-size:11.5px;color:var(--mute);line-height:1.4}
+.po-verdict{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--panel);border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.po-verdict.good{border-left-color:var(--up)}.po-verdict b{color:var(--txt)}.po-verdict span{display:block;font-size:12.5px;margin-top:6px}
+.po-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+button{font:12px var(--mono);cursor:pointer;color:var(--txt);background:#0b0b0b;border:1px solid var(--line2);border-radius:5px;padding:6px 11px}
+button:hover{border-color:var(--acc);color:var(--acc)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}button.on{color:#000;background:var(--acc);border-color:var(--acc)}button[disabled]{opacity:.5}
+button.main{border-color:var(--acc);color:var(--acc)}
+input[type=text],input[type=number],select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:5px;font:12.5px var(--mono);padding:6px 9px}
+input[type=range]{accent-color:var(--acc)}
+.po-bar label{font-size:12px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.po-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.po-chips button{padding:4px 9px;font-size:11.5px;color:var(--mute)}
+.po-list{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.po-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(170px,1.1fr) 116px 124px minmax(150px,1.2fr) 118px 84px 74px 26px;gap:12px;padding:10px 14px;border-bottom:1px solid #1a1a1a;align-items:center}
+.po-row:last-child{border-bottom:0}.po-head{background:var(--panel);font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;color:var(--dim);padding:8px 14px}
+.po-row.bench{background:#16130a}
+.po-row .tk{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--txt);text-decoration:none}.po-row .tk:hover{color:var(--acc)}.po-row .nm{color:var(--mute);font-size:11.5px;line-height:1.35}
+.po-flag{font-size:11px;color:var(--warn);line-height:1.35}
+.c-w{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.c-w input[type=range]{flex:1 1 80px;min-width:70px}.c-w input[type=number]{width:62px;text-align:right;padding:4px 5px}.c-w label{font:12px var(--mono);color:var(--mute)}.po-amt{font:11.5px var(--mono);color:var(--dim)}
+.po-3{display:flex;gap:7px;font-family:var(--mono);font-size:12px;justify-content:space-between}.po-3 i{font-style:normal}.po-rb{display:block;width:100%;height:14px;margin-bottom:2px}
+.po-m{display:none;font:10px var(--mono);letter-spacing:.4px;color:var(--dim)}
+.po-x2{all:unset;cursor:pointer;color:var(--dim);font-size:18px;text-align:center}.po-x2:hover{color:var(--down)}.po-x2:focus-visible{outline:2px solid var(--acc)}
+.po-foot{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;color:var(--mute);font-size:12.5px;margin:10px 0}
+.po-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.po-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px}
+.po-box{border:1px solid var(--line);border-radius:8px;background:#050505;padding:12px 14px;min-width:0}.po-box>p{margin:0 0 8px;font-size:12.5px;color:var(--mute)}
+.po-svg,.po-svg2{display:block;width:100%;height:auto}.po-chart,#po-fan,#po-stack{position:relative}
+.po-tip{position:absolute;top:8px;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap;display:none}
+.po-key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:6px 0}.po-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.po-pairs{display:grid;gap:7px}.po-pair small,.po-idea small,#po-chips small{color:var(--dim);font-size:10.5px}.po-pair{display:grid;grid-template-columns:168px 1fr 1fr;gap:10px;align-items:center;font-size:12.5px}.po-pair>div{display:flex;align-items:center;gap:6px;min-width:0}.po-pair i{display:block;height:12px;border-radius:2px;min-width:1px;max-width:calc(100% - 42px)}.po-pair em{font:11.5px var(--mono);color:var(--mute);font-style:normal}
+.po-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.po-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.po-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:.3px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;vertical-align:bottom}
+.po-tbl th.num{text-align:right}.po-tbl td{padding:7px 10px;border-bottom:1px solid #161616;white-space:nowrap}
+.po-tbl tr.bench td{background:#16130a;font-weight:600}.po-tbl tr.sel td{background:#07130a}
+.po-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;color:var(--acc);background:#070707}
+.po-heat td.num{border-left:1px solid #000;line-height:1.25}.po-tbl small{color:var(--mute);font-weight:400;font-size:10.5px}
+.po-tbl td:first-child,.po-tbl tr:not(.h2) th:first-child{position:sticky;left:0;z-index:1;background:#000}.po-tbl tr.bench td:first-child{background:#16130a}.po-tbl tr.sel td:first-child{background:#07130a}.po-tbl tr:not(.h2) th:first-child{background:var(--panel)}
+.po-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0;max-width:1040px}.po-note b{color:var(--txt)}
+.po-ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.po-idea{border:1px solid var(--line);border-top:3px solid var(--up);border-radius:8px;background:var(--panel);padding:12px 14px}.po-idea .h{font-weight:600;margin-bottom:6px;min-height:42px}.po-idea table{width:100%;font-size:12.5px;margin-bottom:8px;border-collapse:collapse}.po-idea th{font:10.5px var(--mono);color:var(--dim);text-align:right}.po-idea td{padding:2px 0;color:var(--mute)}.po-idea td+td{text-align:right;font-family:var(--mono);color:var(--txt)}
+.po-cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.po-co{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px 16px}.po-co p{margin:6px 0;font-size:12.5px;color:var(--mute)}.po-big{font-family:var(--mono);font-size:17px;font-weight:700}
+.po-bal div{display:grid;grid-template-columns:140px 1fr 62px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.po-bal i{display:block;height:11px;border-radius:2px;min-width:1px}.po-bal em{font:11.5px var(--mono);font-style:normal;text-align:right}
+.po-co .po-warn{border-left:3px solid var(--down);padding-left:9px;color:var(--txt)}
+.po-sl{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:12.5px;color:var(--mute)}.po-sl output{font-family:var(--mono);text-align:right;color:var(--txt)}
+.po-cust{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:6px 24px;margin:8px 0}
+.po-seg button{padding:3px 10px;font-size:11px;margin-left:4px;color:var(--mute)}.po-seg button.on{color:#000}
+.po-q{display:inline-block;width:14px;height:14px;line-height:14px;text-align:center;border:1px solid var(--line2);border-radius:50%;font:9.5px/13px var(--mono);color:var(--dim);cursor:help;vertical-align:middle;position:relative}
+.po-q:focus:after{content:attr(data-tip);position:absolute;left:50%;top:18px;transform:translateX(-50%);width:210px;background:#050505;border:1px solid #444;border-radius:6px;padding:7px 9px;font:11.5px/1.45 'Inter',sans-serif;color:#ddd;z-index:9;text-align:left;white-space:normal;text-transform:none;letter-spacing:0}
+details{border:1px solid var(--line);border-radius:8px;margin-top:8px}summary{cursor:pointer;padding:9px 14px;font-size:12.5px;color:var(--mute)}details .po-scroll{border:0;border-top:1px solid var(--line);border-radius:0}
+.po-empty{padding:26px;color:var(--dim);text-align:center}
+.po-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.po-links a{display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:11px 13px;text-decoration:none;color:var(--txt)}.po-links a:hover{border-color:var(--acc)}.po-links span{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+@media (max-width:1240px){.po-row{grid-template-columns:minmax(130px,1fr) 170px 104px 112px minmax(130px,1fr) 108px 62px 58px 22px;gap:8px;padding:10px}}
+@media (max-width:1040px){.po-head{display:none}.po-row{grid-template-columns:1fr 1fr 1fr;gap:9px 14px}.po-row .c-n{grid-column:1/3}.po-row .po-x2{grid-column:3;grid-row:1;justify-self:end}.po-row .c-w{grid-column:1/-1}.po-m{display:block}.po-row .num{text-align:left}.po-row .c-l{white-space:nowrap;font-size:12px}.po-three{grid-template-columns:1fr}}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.po-two{grid-template-columns:1fr}.po-tiles{grid-template-columns:1fr 1fr}.po-tile .v{font-size:18px}.po-sl{grid-template-columns:120px 1fr 50px}.po-3{font-size:11.5px;gap:4px}.c-w input[type=number]{font-size:16px}input[type=text],select{font-size:16px}.po-pair{grid-template-columns:118px 1fr 1fr}.po-idea .h{min-height:0}.po-tbl td:first-child{white-space:normal;min-width:112px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Portfolio</h1>
+    <p class="subtitle">Build your mix, see what it can earn and lose, test it against bad and good times, and see which changes would help. It plans and advises, and places no trades.</p>
+    <nav class="crumbs"><a href="/chart.html">Chart</a><a href="#s-sug">Suggested weights</a><a href="#s-scen">Scenarios</a><a href="#s-ideas">Changes</a><a href="#s-test">Does it work?</a><a href="/risk-engine.html">Risk engine</a><a href="/portfolio-builder.html">Portfolio builder</a><a href="/decisions.html">Final decisions</a></nav>
+    <div id="po-market" class="po-tiles" data-jh-chrome></div>
+  </header>
+
+  <section id="s-mine" data-jh-sec="1"><h2>My mix <span class="sub" id="po-asof">Loading&hellip;</span></h2>
+    <div class="po-bar" data-jh-chrome><button type="button" data-from="even">Even split of the seven</button><button type="button" data-from="sug">Use suggested weights</button><button type="button" data-from="wide">Use suggested with hedges</button><button type="button" data-from="same">Even out my list</button>
+      <select id="po-books" aria-label="Saved mixes"></select><input type="text" id="po-name" placeholder="Name this mix" maxlength="40" size="14" aria-label="Name this mix"><button type="button" id="po-save" class="main">Save</button><button type="button" id="po-del" hidden>Delete saved</button></div>
+    <div id="po-hold" class="po-list" data-jh-chrome><div class="po-empty">Loading the engine&hellip;</div></div>
+    <div class="po-foot"><span id="po-total"></span><span id="po-msg" role="status"></span></div>
+    <div class="po-bar" data-jh-chrome><input type="text" id="po-sym" placeholder="Add a stock, fund or coin" size="28" aria-label="Add a symbol"><button type="button" id="po-addbtn">Add</button><label>Amount $ <input type="text" id="po-amount" inputmode="decimal" size="9" placeholder="optional"></label><label>No holding above <input type="number" id="po-cap" min="5" max="100" step="5" value="100" style="width:64px">%</label><button type="button" id="po-opt" class="main">Find the best weights for my list</button></div>
+    <div id="po-chips" class="po-chips" data-jh-chrome></div>
+    <p class="po-note">Your holdings, weights and amount stay on this device and, when you are signed in, in your private account. All results for your mix are worked out in your browser.</p>
+  </section>
+
+  <section id="s-read" data-jh-sec="2"><h2>What my mix can do in a year <span class="sub">S&amp;P 500 beside every number</span></h2>
+    <div id="po-say" class="po-verdict" data-jh-chrome></div>
+    <div id="po-tiles" class="po-tiles" data-jh-chrome></div>
+    <div class="po-two">
+      <div class="po-box"><h3>The next twelve months</h3><p>Dark band: half of all outcomes. Light band: 8 out of 10.</p><div id="po-fan"></div></div>
+      <div class="po-box"><h3>Where a year can end</h3><p><span style="color:#42a5f5">My mix</span> against the <span style="color:#F0B429">S&amp;P 500</span>. Left of zero is a loss.</p><div id="po-dist"></div></div>
+      <div class="po-box"><h3>Risk against reward</h3><p>Up is more return, right is a worse bad year. Up and to the left is better.</p><div id="po-scatter"></div></div>
+      <div class="po-box"><h3>Money against risk</h3><p>Grey: share of your money. Red: share of the loss in a bad year.</p><div id="po-shares"></div></div>
+    </div>
+    <div id="po-compare" style="margin-top:14px"></div>
+  </section>
+
+  <section id="s-sug" data-jh-sec="3"><h2>Suggested weights for today <span class="sub po-seg"><button type="button" data-goal="cautious">Cautious</button><button type="button" data-goal="balanced">Balanced</button><button type="button" data-goal="aggressive">Aggressive</button></span></h2>
+    <p class="po-note" id="po-goaltext"></p>
+    <div class="po-two" style="margin-top:0"><div class="po-box"><h3>Your seven holdings</h3><p id="po-sugsay"></p><div id="po-sug"></div></div><div class="po-box"><h3>With up to four additions</h3><p id="po-widesay"></p><div id="po-wide"></div></div></div>
+    <p class="po-note">Grey is the share of the money, red the share of the loss in a bad year. Single companies are capped at 10%.</p>
+    <h2>Eight ways of weighting, side by side</h2><div id="po-methods"></div>
+  </section>
+
+  <section id="s-scen" data-jh-sec="4"><h2>What if&hellip; <span class="sub"><label>Size of the shock <input type="range" id="po-size" min="0.5" max="2" step="0.25" value="1"> <b id="po-sizeout">as in the past</b></label></span></h2>
+    <div id="po-scen"></div>
+    <details><summary>Build my own scenario</summary><div style="padding:6px 14px 14px" data-jh-chrome><div id="po-cust" class="po-cust"></div><button type="button" id="po-custgo">Show it in the table</button> <button type="button" id="po-custclear">Take it out</button></div></details>
+    <h2>Real stretches of the past</h2><div id="po-replay"></div>
+    <h2>Where the scenario numbers come from</h2><div id="po-whyscen"></div>
+  </section>
+
+  <section id="s-ideas" data-jh-sec="5"><h2>Changes that would help my mix <span class="sub">each one tried on its own, best first</span></h2><div id="po-ideas" data-jh-chrome></div>
+    <h2>Do the hedges really help when it hurts?</h2><div id="po-hedge"></div>
+    <p class="po-note">Real prices. A dash means the fund did not exist yet. Treasuries helped in 2008 and 2020 and hurt in 2022, so no single hedge is enough.</p></section>
+
+  <section id="s-comp" data-jh-sec="6"><h2>Inside the coin companies</h2><div id="po-comp" data-jh-chrome></div></section>
+
+  <section id="s-links" data-jh-sec="7"><h2>How separate the seven really are</h2><div id="po-links"></div></section>
+
+  <section id="s-test" data-jh-sec="8"><h2>Does it work? <span class="sub po-seg"><button type="button" data-menu="wide" class="on">All markets</button><button type="button" data-menu="his">The seven only</button> &nbsp; <button type="button" data-view="lvl" class="on">Growth of $1</button><button type="button" data-view="yoy">Change on a year</button><button type="button" data-view="years">Year by year</button></span></h2>
+    <div id="po-verdict" class="po-verdict" data-jh-chrome></div>
+    <div id="po-test"></div>
+    <div id="po-eras"></div>
+    <p class="po-note">Re-weighted every month end since 1998 with only what was known then (prices from 1993 to 1997 are the first ones it learns from), after trading costs of 0.05% for funds, 0.25% for coins and coin companies and 0.5% for Bit Digital. Coins and companies join only once they exist. The seven were picked today, knowing how they did, so their own test flatters them.</p>
+    <h2>Suggested weights month by month</h2><div id="po-stack"></div>
+    <h2>How good were the forecasts?</h2><div id="po-fore"></div>
+    <h2>What if the inputs are wrong?</h2><div id="po-wrong"></div>
+  </section>
+
+  <section id="s-how" data-jh-sec="9"><h2>What it assumes</h2><div id="po-assume"></div>
+    <h2>What today&rsquo;s tested readings add</h2><div id="po-lean"></div>
+    <p class="po-note">Every path draws its own return guesses, swings in calm, normal or crisis size, has fat tails and lets falls cluster. Coins and stocks are tied together more closely in a crisis. Coin companies are worked out from what they own and owe, not from their old share prices. A push from today&rsquo;s readings fades by half every six months.</p>
+    <p class="po-note" id="po-src"></p>
+    <h2>Go deeper</h2><div class="po-links"><a href="/risk-engine.html">Risk engine<span>Replay any holdings through past crises, day by day</span></a><a href="/portfolio-builder.html">Portfolio builder<span>49 assets weighted by the system each month since 1996</span></a><a href="/risk-reward.html">Risk against reward<span>Stops and targets for each pick</span></a><a href="/live-scorecard.html">Live scorecard<span>Every suggestion graded on what happened next</span></a></div>
+    <p class="po-note">Past results do not promise future ones.</p></section>
+</div>
+<script src="/jh-portfolio-core.js?v=20261222"></script>
+<script src="/jh-portfolio-engine.js?v=20261222"></script>
+<script>
+  (function () { if (window.JHPortfolioEngine) window.JHPortfolioEngine.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

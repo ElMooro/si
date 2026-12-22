@@ -473,6 +473,20 @@ def builder(d):
     return rec("risk" if len(good) * 2 > len(rows) else "none", "%d of its %d mixes fell less than the S&P 500 in both halves. %s, %s" % (len(good), len(rows), best.get("n"), cmp_text(c)), c, "numbers")
 
 
+def folio(d):
+    """the Portfolio engine's suggested mix, re-weighted monthly since 1998 on stocks, Treasuries, gold and coins: it counts as cutting
+    risk when it fell less than the S&P 500 in both halves. Coins lifted the later half, so a better return for risk is not called an edge."""
+    e = get(d, "record.wide") or []
+    if len(e) < 2:
+        return None
+    a, b = e[0].get("s") or {}, e[1].get("s") or {}
+    c = cmp_of(side(a.get("steady"), 100), side(a.get("spx"), 100), side(b.get("steady"), 100), side(b.get("spx"), 100), periods=("1998-2010", "2011-2026"))
+    if not c:
+        return None
+    less = all(x["steady"]["mdd"] > x["spx"]["mdd"] for x in (a, b))
+    return rec("risk" if less else "none", "Its suggested mix %s the S&P 500 in both halves. %s" % ("fell less than" if less else "did not fall less than", cmp_text(c)), c, "numbers")
+
+
 def best_trades(d):
     """its own test against the S&P 500: proven only when its record says so, cuts risk when both halves fell
     less, weak when it was better for the risk in one half only"""
@@ -588,6 +602,7 @@ def tools():
         T("epsaccel", "Earnings growth speeding up", "Earnings", "/earnings-growth.html#s-eps", EG, gauge("eps_accel"), does="is profit growth accelerating"),
         T("erp", "Earnings yield over the 10-year", "Earnings", "/earnings-growth.html#s-gauges", EG, gauge("erp"), does="are stocks cheap next to bonds"),
 
+        T("folio", "Portfolio", "Allocation", "/portfolio-engine.html", "data/portfolio-engine.json", folio, links=["/portfolio-engine.html#s-sug", "/portfolio-engine.html#s-test"], does="weights, forecasts, scenarios and hedges for your own holdings"),
         T("builder", "Portfolio builder", "Allocation", "/portfolio-builder.html", "data/portfolio-builder.json", builder, links=["/portfolio-builder.html#s-test", "/combined-score.html#s-alloc"], does="risk parity and risk budgets"),
     ]
     seen = {t["id"] for t in out}

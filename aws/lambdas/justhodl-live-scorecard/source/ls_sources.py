@@ -51,7 +51,8 @@ PB = "data/portfolio-builder.json"
 RV = "data/regime-verdict.json"
 BT = "data/best-trades.json"
 TV = "data/tool-verdicts.json"
-DOCS = [DEC, SCR, BUY, CS, PM, PMS, OF, TH, SS, AI, RBP, PB, RV, BT, TV]
+PE = "data/portfolio-engine.json"
+DOCS = [DEC, SCR, BUY, CS, PM, PMS, OF, TH, SS, AI, RBP, PB, RV, BT, TV, PE]
 
 # id, name, family, kind, page, document. kind: buy / sell = a list; timing = share of the S&P 500 held; book = a fund mix;
 # wide = a wide net (hundreds of names: judged as one basket, names logged but not listed one by one)
@@ -113,6 +114,10 @@ SOURCES = [
     ("pb_bl_score", "Portfolio builder: combined score views", "Portfolio builder", "book", "/portfolio-builder.html", PB),
     ("pb_erc", "Portfolio builder: risk parity", "Portfolio builder", "book", "/portfolio-builder.html", PB),
     ("pb_hrp", "Portfolio builder: hierarchical risk parity", "Portfolio builder", "book", "/portfolio-builder.html", PB),
+    ("pe_balanced", "Portfolio: suggested mix, balanced", "Portfolio", "book", "/portfolio-engine.html#s-sug", PE),
+    ("pe_cautious", "Portfolio: suggested mix, cautious", "Portfolio", "book", "/portfolio-engine.html#s-sug", PE),
+    ("pe_aggressive", "Portfolio: suggested mix, aggressive", "Portfolio", "book", "/portfolio-engine.html#s-sug", PE),
+    ("pe_hedged", "Portfolio: balanced with hedges", "Portfolio", "book", "/portfolio-engine.html#s-sug", PE),
     ("macro", "Macro calls", "Macro calls", "macro", "/regime-verdict.html", RV),
 ]
 META = {s[0]: {"id": s[0], "name": s[1], "family": s[2], "kind": s[3], "page": s[4], "doc": s[5]} for s in SOURCES}
@@ -428,6 +433,25 @@ def read_best(d):
     return out
 
 
+def read_portfolio(d):
+    """The Portfolio engine's suggested mixes. What is not in a named holding sits in Treasury bills."""
+    goals = d.get("goals")
+    if not isinstance(goals, dict):
+        raise ValueError("no goals")
+    out = {}
+    for i, g, w in (("pe_balanced", "balanced", None), ("pe_cautious", "cautious", None), ("pe_aggressive", "aggressive", None), ("pe_hedged", "balanced", "wider")):
+        x = goals.get(g) or {}
+        x = x.get("wider") if w else (x.get("w") or {}).get("steady")
+        ws = {}
+        for s, v in (x or {}).items():
+            k = None if s == "BILL" else {"BTC": "BTC-USD", "ETH": "ETH-USD"}.get(s) or instrument(s, listed=True)
+            if k and num(v):
+                ws[k] = round(ws.get(k, 0) + num(v), 4)
+        if ws:
+            out[i] = {"weights": ws, "hist": None}
+    return out
+
+
 # a source here -> its tool on the proven tools page, whose own test gives the history verdict
 TOOL_OF = {"dec_spy": "decide", "sec_buy": "dd_sectors", "sec_sell": "dd_sectors", "rv_risk": "rv_risk", "gate": "bm_gate", "lean_mkt": "bc_market",
            "strict_now": "bc_asset", "strict_fit": "bc_asset", "lean_buy": "bc_asset", "cs_buy": "score", "cs_sell": "score", "score_spx": "score",
@@ -436,12 +460,13 @@ TOOL_OF = {"dec_spy": "decide", "sec_buy": "dd_sectors", "sec_sell": "dd_sectors
            "rb_stocks": "rb_stk", "sell_now": "sell", "sell_watch": "sell", "pm_vmq": "vmq"}
 TOOL_OF.update({"pm_" + m: "pm_" + m for m in STOCK_MODELS + ["com_val", "com_mom", "country", "sector", "gem"] if m != "vmq"})
 TOOL_OF.update({s[0]: "builder" for s in SOURCES if s[0].startswith("pb_")})
+TOOL_OF.update({s[0]: "folio" for s in SOURCES if s[0].startswith("pe_")})
 WORD = {"cuts risk": "risk", "no edge": "none", "weak edge": "weak", "no tested reading": "untested"}
 
 
 READERS = [(DEC, read_decisions), (RV, read_regime), (BUY, read_buy), (SCR, read_screener), (CS, read_combined), (PMS, read_pick_stocks),
            (PM, read_pick_models), (OF, read_opportunity), (TH, read_themes), (SS, read_sell), (AI, read_asset_picker), (RBP, read_regime_board),
-           (PB, read_books), (BT, read_best)]
+           (PB, read_books), (BT, read_best), (PE, read_portfolio)]
 
 
 def collect(docs, written, now=None):
