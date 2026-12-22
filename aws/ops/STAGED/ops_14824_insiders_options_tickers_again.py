@@ -18,7 +18,7 @@ def main():
     from ops_report import report
     with report("ops_14824_insiders_options_tickers_again") as r:
         r.heading("ops 14824 - insiders, options and the ticker index again")
-        bad, doc = run(r, [[J("insider-radar"), J("insider-sell-cluster"), J("options-flow", "flow-data.json"), J("options-gamma"), J("ticker-360", "data/ticker-360/summary.json")],
+        bad, doc = run(r, [[J("insider-radar"), J("insider-sell-cluster"), J("options-flow", "flow-data.json"), J("options-gamma")],
                            [J("insider-buyback-confluence")]], code_after="2026-12-22T05:50:00+00:00", same=("justhodl-options-flow", "justhodl-options-gamma"))
         d = doc("data/insider-radar.json")
         rows = [x for x in d.get("latest_buys") or [] if isinstance(x, dict)]
@@ -30,8 +30,6 @@ def main():
         r.log("options gamma: %s" % json.dumps({k: g.get(k) for k in ("regime", "last_valid_regime", "last_valid_at", "interpretation")}))
         f = doc("flow-data.json")
         r.log("options flow: %s" % json.dumps({k: v for k, v in (f.get("data") or {}).items() if k in ("sentiment", "put_call_ratios", "gamma_exposure", "gamma", "composite")}, default=str)[:900])
-        s = doc("data/ticker-360/summary.json")
-        r.log("ticker index: %s tickers, %d page files, mean %s" % (s.get("indexed_tickers"), len(s.get("shards") or {}), s.get("mean_reported_domains")))
         if twice:
             bad.append("insider lines listed twice")
         if bad:
