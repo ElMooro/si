@@ -186,9 +186,11 @@
   function regionOf(c) { for (var k in REGION) if (REGION[k].indexOf(c) >= 0) return k; return null; }
   function pctNum(v) { return ok(v) ? +v : ok(String(v || "").replace("%", "")) ? +String(v).replace("%", "") : null; }
 
-  // US cash-equity session status in New York time (weekends closed; exchange holidays are not modelled)
+  // US cash-equity session status in New York time; jh-us-session.js knows the exchange's holidays and 1 PM closes
+  if (root.document && root.document.querySelector && !root.jhUsSession && !root.document.querySelector('script[src*="jh-us-session.js"]')) { var uss = root.document.createElement("script"); uss.src = "/jh-us-session.js?v=20261222"; uss.async = true; (root.document.head || root.document.documentElement).appendChild(uss); }
   function usSession() {
     try {
+      if (root.jhUsSession) { var u = root.jhUsSession(); return [u.state === "open" ? "open" : u.state === "closed" ? "closed" : "ext", { open: "Market open", pre: "Pre-market", post: "Post-market", closed: "Market closed" }[u.state] + (u.why ? " · " + u.why : "")]; }
       var p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date());
       var g = {}; p.forEach(function (x) { g[x.type] = x.value; });
       var m = (+g.hour % 24) * 60 + +g.minute;

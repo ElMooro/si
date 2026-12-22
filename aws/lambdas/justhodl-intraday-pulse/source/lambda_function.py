@@ -5,7 +5,7 @@ Two modes on one Lambda:
   ARM   (daily 13:25 UTC, event {"arm": true}) — builds the armed watchlist
         (underlooked top + HP serious + hottest S&P heat tiles + SPY/QQQ/IWM)
         with trigger levels from the rings: 60d high, prev close.
-  PULSE (rate(1 minute), market hours 13:30–20:00 UTC Mon–Fri) — one Polygon
+  PULSE (rate(1 minute), market hours by New York's clock) — one Polygon
         snapshot call for the whole watchlist; detects: 60d-high breakouts
         (once per ticker per day), day moves <=-6% / >=+8%, SPY <=-1.8%.
         Events: -> alert-sentinel daily-report buffer (S3 state merge),
@@ -22,6 +22,7 @@ except Exception:  # noqa: BLE001 - the shim never blocks the engine
 import json, gzip, os, time, urllib.request, urllib.parse
 from datetime import datetime, timezone
 import boto3
+from factory_core import NY, session
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -33,7 +34,7 @@ ARMED_KEY = "data/_intraday/armed.json"
 STATE_KEY = "data/_intraday/state.json"
 SENT_STATE = "data/_alerts/last.json"
 OUT_KEY = "data/intraday-pulse.json"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 
 def jget(url, timeout=15):
@@ -109,11 +110,17 @@ def push_to_sentinel_buffer(lines):
         return False
 
 
+def market_hours(now):
+    """The New York session, 09:30 to 16:20 by New York's own clock (the tape runs 15 minutes late), on days the exchange
+    trades. A window fixed at 13:30-20:00 UTC fits summer only: in winter it left out the last hour before the close."""
+    local = now.astimezone(NY)
+    return session(local.date()) and 570 <= local.hour * 60 + local.minute < 980
+
+
 def pulse(force=False):
     now = datetime.now(timezone.utc)
     if not force:
-        if now.weekday() > 4 or not (13 <= now.hour < 20) \
-                or (now.hour == 13 and now.minute < 30):
+        if not market_hours(now):
             return {"skipped": "market closed"}
     armed = s3j(ARMED_KEY)
     levels = armed.get("levels") or {}

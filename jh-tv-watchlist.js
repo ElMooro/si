@@ -797,9 +797,11 @@
     return m[1];
   }
   function nyDate(ms) { try { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } }
-  // New York session phase: "pre" 04:00–09:30, "open" 09:30–16:00, "post" 16:00–20:00, else "closed" (weekends closed)
+  // New York session phase: "pre" 04:00–09:30, "open" 09:30–16:00, "post" 16:00–20:00, else "closed" (weekends, and with jh-us-session.js holidays)
+  if (doc && doc.querySelector && !root.jhUsSession && !doc.querySelector('script[src*="jh-us-session.js"]')) { var uss = doc.createElement("script"); uss.src = "/jh-us-session.js?v=20261222"; uss.async = true; (doc.head || doc.documentElement).appendChild(uss); }
   function nyPhase(ms) {
     try {
+      if (root.jhUsSession) return root.jhUsSession(ms || Date.now()).state;
       var p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date(ms || Date.now()));
       var g = {}; p.forEach(function (x) { g[x.type] = x.value; });
       if (g.weekday === "Sat" || g.weekday === "Sun") return "closed";

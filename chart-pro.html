@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <script src="/jh-design.js"></script>
+<script src="/jh-us-session.js?v=20261222"></script>
 <script src="/jh-capital-structure-context.js?v=capital-structure-v1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -13735,22 +13736,9 @@ async function init() {
 }
 
 function updateSessionStatus() {
-  const now = new Date();
-  const easternHour = (now.getUTCHours() - 4 + 24) % 24; // EDT
-  const easternMin = now.getUTCMinutes();
-  const dow = now.getUTCDay();
-  const isWeekday = dow >= 1 && dow <= 5;
-  
-  let status = 'CLOSED', cls = 'closed';
-  if (isWeekday) {
-    if (easternHour >= 9 && easternMin >= 30 || (easternHour > 9 && easternHour < 16)) {
-      status = 'MARKET OPEN'; cls = '';
-    } else if (easternHour >= 4 && easternHour < 9) {
-      status = 'PRE-MARKET'; cls = 'pre';
-    } else if (easternHour >= 16 && easternHour < 20) {
-      status = 'AFTER-HOURS'; cls = 'pre';
-    }
-  }
+  // New York's own clock with the exchange's holidays (jh-us-session.js). It was fixed to summer time, and any minute past :30 after 9 AM read "open".
+  const us = window.jhUsSession ? window.jhUsSession() : null;
+  const [status, cls] = !us ? ['', 'closed'] : { open: ['MARKET OPEN', ''], pre: ['PRE-MARKET', 'pre'], post: ['AFTER-HOURS', 'pre'], closed: [us.why ? 'CLOSED · ' + us.why.toUpperCase() : 'CLOSED', 'closed'] }[us.state];
   const dot = document.getElementById('session-dot');
   dot.className = 'status-dot ' + cls;
   document.getElementById('session-text').textContent = status;

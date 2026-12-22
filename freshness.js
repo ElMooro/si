@@ -106,6 +106,7 @@
   }
 
   function marketOpenNY(d) {
+    if (typeof window !== "undefined" && window.jhUsSession) return window.jhUsSession(d.getTime()).state === "open"; // knows the exchange's holidays
     var p = nyParts(d);
     return p.dow >= 1 && p.dow <= 5 && p.mins >= 570 && p.mins < 960;
   }

@@ -17,7 +17,7 @@ Watched (each extracted defensively; misses land in DIAG, never crash):
   • 200DMA reclaim/break          (data/ma-reversion.json if present)
 """
 import json, os, time, urllib.request, urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import boto3
 
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -26,9 +26,8 @@ STATE_KEY = "data/_alerts/last.json"
 OUT_KEY = "data/alert-sentinel.json"
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TG_CHAT = os.environ.get("TELEGRAM_CHAT", "")
-SEND_HOUR_UTC = 21        # one big report per day, after US close + all engines
 PART_LIMIT = 3500
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 DIAG = []
 
 
@@ -455,19 +454,21 @@ def lambda_handler(event=None, context=None):
     sent = False
     if first:
         sent = telegram("🛰 JustHodl Alert Sentinel v2 online — signals are captured all "
-                         "day and delivered as ONE daily report after the US close.")
+                         "day and delivered as ONE daily report.")
         changes = ["(seed)"]
     else:
         changes = diff(snap_old, new)
         for c in changes:
             buffer.append({"d": today[5:], "line": c[:220]})
     buffer = buffer[-400:]
-    # one big report per day (or forced flush)
-    hour = datetime.now(timezone.utc).hour
+    # One report a day (or forced flush), on the day's first run. It used to wait for 21:00 UTC, but the engine runs once a
+    # day at 15:11, so no report was ever tried.
     want_send = bool(buffer) and (bool((event or {}).get("flush"))
-                                    or (hour >= SEND_HOUR_UTC and last_sent != today))
+                                    or last_sent != today)
     if want_send:
-        parts = compose_report(buffer, today)
+        # Signals older than three days are no news: they stay on the page's record and out of the message.
+        fresh = {(datetime.now(timezone.utc).date() - timedelta(days=n)).isoformat()[5:] for n in range(4)}
+        parts = compose_report([x for x in buffer if x.get("d") in fresh] or buffer[-1:], today)
         ok = all(telegram(p_) for p_ in parts)
         if ok:
             sent = True
@@ -487,7 +488,7 @@ def lambda_handler(event=None, context=None):
             "first_run": first, "message_sent": sent, "state_saved": state_saved,
             "n_changes": len(changes), "buffer_n": len(buffer),
             "last_sent_date": last_sent,
-            "delivery": "one daily report >= 21:00 UTC (flush event to force)",
+            "delivery": "one report a day, on the day's run (flush event to force)",
             "changes": changes, "snapshot": new, "diagnostics": list(DIAG)}
     clean = json.loads(json.dumps(out, default=str), parse_constant=lambda c: None)
     S3.put_object(Bucket=BUCKET, Key=OUT_KEY, Body=json.dumps(clean).encode(),
