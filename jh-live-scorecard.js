@@ -8,7 +8,7 @@
   var VERSION = "1.0.0";
   var DOC = "/data/live-scorecard.json", CALLS = "/data/live-scorecard/calls.json";
   var COL = { spx: "#F0B429", bills: "#8c8c8c", up: "#22c55e", down: "#ef4444", grid: "#1c1c1c", txt: "#b8b8b8" };
-  var LINE = ["#38bdf8", "#a78bfa", "#f472b6", "#34d399", "#f87171", "#e879f9", "#d6d3d1", "#60a5fa", "#a3e635", "#fb7185", "#2dd4bf", "#c084fc", "#fda4af", "#bef264"];  // no amber: that is the S&P 500
+  var LINE = ["#38bdf8", "#a78bfa", "#f472b6", "#34d399", "#a3e635", "#e879f9", "#d6d3d1", "#60a5fa", "#5eead4", "#fb7185", "#2dd4bf", "#c084fc", "#fda4af", "#bef264"];  // no amber: that is the S&P 500
   var FAMS = ["Best trades", "Final decisions", "Market timing", "Buy checklist", "Combined score", "Pick models", "Opportunity finder", "Theme heat", "Asset picker", "Regime board", "Sell signals", "Portfolio builder"];
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

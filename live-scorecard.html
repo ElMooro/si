@@ -76,6 +76,7 @@ a{color:var(--acc)}
 #ls-tiles .pm-tiles{grid-template-columns:repeat(3,1fr)}
 @media (min-width:1250px){#ls-tiles .pm-tiles{grid-template-columns:repeat(6,1fr)}#ls-tiles .pm-tile .big{font-size:20px}}
 .pm-score th{letter-spacing:.3px!important}.pm-score th,.pm-score td{padding-left:7px!important;padding-right:7px!important}.pm-score td{font-size:12px!important}
+#ls-calls td.nm,#ls-detail td.nm{max-width:330px;overflow:hidden;text-overflow:ellipsis}#ls-calls th,#ls-calls td,#ls-detail th,#ls-detail td{padding-left:7px!important;padding-right:7px!important}
 .pm-score th[data-ls-sort]{cursor:pointer}.pm-score th.cur{color:var(--acc)}
 .pm-v.bad{color:var(--down);border-color:#7f1d1d}
 .ls-side{font:700 9.5px var(--mono);letter-spacing:.8px;color:var(--up);border:1px solid #14532d;border-radius:3px;padding:1px 4px;margin-right:2px}
@@ -133,7 +134,7 @@ h2 .sub,h2 .pm-seg{margin-left:0;width:100%}h2 .pm-seg button{margin:2px 4px 2px
   <section id="s-older" data-jh-sec="11"><h2>Older signals already graded on real calls <span class="sub">average lead over the S&amp;P 500 per call</span></h2><div id="ls-older"></div></section>
   <section id="s-method" data-jh-sec="12"><h2>How it works</h2><div id="ls-method"></div></section>
 </div>
-<script src="/jh-live-scorecard.js?v=20261222"></script>
+<script src="/jh-live-scorecard.js?v=20261222b"></script>
 <script>
   (function () { if (window.JHLiveScorecard) window.JHLiveScorecard.mount(window); })();
 </script>
