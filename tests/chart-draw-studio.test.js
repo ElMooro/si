@@ -93,7 +93,7 @@ test('fib: seven levels in one colour between the two points; 0 sits on the seco
   const p = page(); p.S.tool = 'fib'; p.drag(200, 300, 400, 100); const d = p.S.drawings[0];
   const svg = p.paint(d, false);
   for (const s of ['0 (125.00)', '0.236 (', '0.382 (', '0.5 (100.00)', '0.618 (', '0.786 (', '1 (75.00)']) assert.ok(svg.includes('>' + s), s);
-  assert.ok(!svg.includes('1.618')); assert.ok(!/#ff1744|#22d3ee/.test(svg));
+  assert.ok(!svg.includes('1.618')); assert.ok(!/#f23645|#33b5cf|#ff1744|#22d3ee/.test(svg));
   assert.doesNotMatch(svg, /stroke-dasharray="4 4"/); assert.match(p.paint(d, true), /stroke-dasharray="4 4"/, 'the line between the points shows when it is picked');
   d.fib = { rev: true, ext: 'right', fmt: 'pct', prices: false };
   const s2 = p.paint(d, false); assert.ok(s2.includes('>61.8%<')); assert.ok(s2.includes('x2="940.0"'));
@@ -113,7 +113,7 @@ test('drawings saved before 2.0 still load, keep their white and their fib colou
   ];
   const p = page({ drawings: old });
   const a = p.paint(old[0]); assert.match(a, /stroke="#ffffff"/); assert.doesNotMatch(a, /f7931a/);
-  const b = p.paint(old[1]); assert.match(b, /#ff1744/); assert.match(b, />2\.618 \(/); assert.match(b, /x2="940\.0"/);
+  const b = p.paint(old[1]); assert.match(b, /#f23645/); assert.match(b, />2\.618 \(/); assert.match(b, /x2="940\.0"/);
   assert.match(p.paint(old[3]), /stroke="#39ff14" stroke-width="3"/);
   assert.equal(p.paint(old[4]), null, 'an old arc keeps the engine\'s own shape');
   assert.match(p.paint(old[5]), />floor</);
@@ -163,4 +163,10 @@ test('copy and clone from the keys, delete stays with the engine; a phone gets a
   p.key('c', { ctrlKey: true }); p.key('v', { ctrlKey: true }); assert.equal(p.S.drawings.length, 3); assert.equal(new Set(p.S.drawings.map((d) => d.id)).size, 3);
   p.key('j', { altKey: true, code: 'KeyJ' }); assert.equal(p.S.tool, 'hray');
   p.key('Escape');
+});
+
+test('the publish step leaves the tools\' own colours alone', () => {
+  // scripts/reskin_site.py repaints every colour in a file without this mark (the orange went live as #f28c28 on Dec 22)
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'jh-chart-drawpro.js'), 'utf8');
+  assert.ok(src.includes('jh-reskin-skip'));
 });

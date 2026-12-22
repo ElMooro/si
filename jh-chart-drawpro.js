@@ -1,3 +1,4 @@
+/* jh-reskin-skip */
 /*
  * jh-chart-drawpro.js 2.0.0 (2026-12-22)
  *
@@ -26,8 +27,9 @@
   var UPC = "#2bdc5e", DNC = "#ff4d5e";
   var MONO = "'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace", SANS = "'IBM Plex Sans',Inter,system-ui,sans-serif";
   var FACES = { sans: SANS, serif: "Georgia,'Times New Roman',serif", mono: MONO };
-  var FIB_COL = { "0": "#ffffff", "0.236": "#ff1744", "0.382": "#ff9100", "0.5": "#ffeb3b", "0.618": "#39ff14", "0.786": "#22d3ee",
-    "1": "#ffffff", "1.272": "#b388ff", "1.414": "#b388ff", "1.618": "#ff4081", "2": "#ff9100", "2.618": "#d500f9", "3.618": "#22d3ee", "4.236": "#ffeb3b" };
+  // drawings from before 2.0: the shades they have been shown in on the live site
+  var FIB_COL = { "0": "#ffffff", "0.236": "#f23645", "0.382": "#f28c28", "0.5": "#f6c25a", "0.618": "#4cc5ab", "0.786": "#33b5cf",
+    "1": "#ffffff", "1.272": "#b9a6f0", "1.414": "#b9a6f0", "1.618": "#f23645", "2": "#f28c28", "2.618": "#6a4fd1", "3.618": "#33b5cf", "4.236": "#f6c25a" };
   var FIB_RET = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618, 2.618];           // drawings saved before 2.0
   var FIB_EXT = [0, 0.382, 0.618, 1, 1.272, 1.618, 2, 2.618];
   var FIB_ON = { fib: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], fibch: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], fibext: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618, 2.618] };
