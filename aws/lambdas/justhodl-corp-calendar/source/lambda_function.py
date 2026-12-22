@@ -28,10 +28,11 @@ except Exception:  # noqa: BLE001
     _book = None
 
 ENGINE = "justhodl-corp-calendar"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/corp-calendar.json"
 STATE = "data/corp-calendar/_state.json"
+PAYOUTS = "data/corp-calendar/payouts.json"
 WIDE = "data/strength-wide.json"
 UA = "JustHodl-CorpCalendar/1.0"
 BACK, AHEAD, EARN_AHEAD = 3, 35, 21
@@ -109,6 +110,16 @@ def trailing_yields():
         return {}
 
 
+def payouts(kept, raw, today, days=45):
+    """Every listed payout [symbol, ex-date, amount] of the last 45 days, small funds included: the alarm boards add them back so
+    that a fund paying its year-end distribution is not read as a fall (JOF, PIZ on Dec 21 2026). Pure."""
+    first, out = (today - timedelta(days=days)).isoformat(), {}
+    for t, ex, amt in list(kept or []) + [(x.get("symbol"), str(x.get("date") or "")[:10], x.get("adjDividend") or x.get("dividend")) for x in raw or []]:
+        if t and "." not in t and isinstance(amt, (int, float)) and amt > 0 and first <= ex <= (today + timedelta(days=1)).isoformat():
+            out[(t, ex)] = amt
+    return [[t, ex, amt] for (t, ex), amt in sorted(out.items())]
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     now = datetime.now(timezone.utc)
@@ -163,6 +174,9 @@ def lambda_handler(event=None, context=None):
                      "On each day S&P 500 members come first, then the largest companies."],
            "errors": errors}
     put_json(client, DOC, doc)
+    before = (get_json(client, PAYOUTS) or {}).get("rows")
+    older = [] if before else fetch(key, "dividends-calendar", start - timedelta(days=21), start)[0]      # the first run reaches further back
+    put_json(client, PAYOUTS, {"engine": ENGINE, "generated": doc["generated"], "columns": ["symbol", "ex_date", "amount"], "rows": payouts(before, older + divs, today)})
     put_json(client, STATE, {"engine": ENGINE, "version": VERSION, "at": doc["generated"], "seconds": round(time.time() - t0, 1),
                              "raw": {"dividends": len(divs), "splits": len(splits), "ipos": len(ipos), "earnings": len(earns)},
                              "counts": doc["counts"], "errors": errors})

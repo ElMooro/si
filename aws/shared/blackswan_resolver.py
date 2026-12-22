@@ -391,6 +391,9 @@ def paid_out(sym, se):
             for r in (day.get("rows") or []) if isinstance(day, dict) else []:
                 if r.get("t") and r.get("ex") and isinstance(r.get("amt"), (int, float)) and r["amt"] > 0:
                     out[(r["t"], str(r["ex"])[:10])] = float(r["amt"])
+        for r in (fleet_doc("data/corp-calendar/payouts.json") or {}).get("rows") or []:      # small funds too: the calendar page leaves them out
+            if isinstance(r, list) and len(r) == 3 and isinstance(r[2], (int, float)) and r[2] > 0:
+                out.setdefault((r[0], str(r[1])[:10]), float(r[2]))
         _HELD["paid"] = out
     paid, tk = _HELD["paid"], sym.split(":", 1)[1]
     vals = [o["value"] for o in se]
