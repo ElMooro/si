@@ -60,6 +60,19 @@
     });
     return h + "</tbody></table></div>";
   }
+  // Press a heading to sort; press again to turn it round. The S&P 500 keeps the first line.
+  function sortBoard(th) {
+    var tb = th.closest("table").tBodies[0], i = Array.prototype.indexOf.call(th.parentNode.children, th), num = th.classList.contains("num") || i === 0;
+    var down = th.getAttribute("aria-sort") !== "descending"; if (i <= 2 && !th.getAttribute("aria-sort")) down = false;
+    function val(tr) { var t = tr.cells[i].textContent.trim(); if (!num) return t.toLowerCase(); var v = parseFloat(t.replace("\u2212", "-").replace(/[^0-9.\-]/g, "")); return isFinite(v) ? v : null; }
+    Array.prototype.slice.call(tb.rows).sort(function (a, b) {
+      var pa = a.classList.contains("bench") ? 1 : 0, pb = b.classList.contains("bench") ? 1 : 0; if (pa !== pb) return pb - pa;
+      var x = val(a), y = val(b); if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * (down ? -1 : 1);
+    }).forEach(function (tr) { tb.appendChild(tr); });
+    Array.prototype.forEach.call(th.parentNode.children, function (h) { h.removeAttribute("aria-sort"); });
+    th.setAttribute("aria-sort", down ? "descending" : "ascending");
+  }
   function chartSym(id) {
     var m = { "UST10Y": "US10Y", "UST30Y": "US30Y", "FX:EUR": "EURUSD", "FX:JPY": "USDJPY", "FX:GBP": "GBPUSD", "FX:CHF": "USDCHF", "FX:AUD": "AUDUSD", "FX:CAD": "USDCAD", "FX:MXN": "USDMXN", "DX-Y.NYB": "DXY" };
     return m[id] || id;
@@ -297,6 +310,8 @@
       d.body.setAttribute("data-cs-ready", "1");
     }
     d.addEventListener("click", function (e) {
+      var th = e.target.closest && e.target.closest(".pm-board th");
+      if (th) { sortBoard(th); return; }
       var sr = e.target.closest && e.target.closest("tr[data-sym]");
       if (sr) { win.location.href = "/chart.html?symbol=" + encodeURIComponent(sr.getAttribute("data-sym")); return; }
       var vb = e.target.closest && e.target.closest("button[data-cs-view]");

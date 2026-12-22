@@ -72,3 +72,14 @@ test('page wiring: the HTML loads the module and every section it fills', () => 
     assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(html.includes('justhodl-combined-score'));
 });
+test("the board sorts by its headings and keeps the S&P 500 on top", () => {
+  const src = require("fs").readFileSync(require("path").join(__dirname, "..", "jh-combined-score.js"), "utf8"), html = require("fs").readFileSync(require("path").join(__dirname, "..", "combined-score.html"), "utf8");
+  assert.match(src, /closest\("\.pm-board th"\);\s*if \(th\) \{ sortBoard\(th\); return; \}/);
+  assert.match(html, /\.pm-board tr\[data-sym\]\{cursor:pointer\}/);
+  const fn = src.slice(src.indexOf("function sortBoard"), src.indexOf("function chartSym")), row = (n, s, b) => ({ n, cells: ["", n, "", s].map(t => ({ textContent: t })), classList: { contains: c => c === "bench" && b } });
+  const rows = [row("Gold", "7.9"), row("S&P 500", "26.3", true), row("Dollar", "77.9"), row("None", "—"), row("Loss", "−5")], body = { rows, out: [], appendChild(r) { this.out.push(r.n); } }, a = {};
+  const ths = [0, 1, 2, 3].map(() => ({ removeAttribute() {}, setAttribute(k, v) { a[k] = v; }, getAttribute: k => a[k] || null, classList: { contains: c => c === "num" } }));
+  const th = ths[3]; th.parentNode = { children: ths }; th.closest = () => ({ tBodies: [body] });
+  const sort = new Function(fn + "; return sortBoard;")();
+  sort(th); assert.deepEqual(body.out, ["S&P 500", "Dollar", "Gold", "Loss", "None"]); body.out = []; sort(th); assert.deepEqual(body.out, ["S&P 500", "Loss", "Gold", "Dollar", "None"]);
+});
