@@ -576,7 +576,7 @@
     var S = sim.size[0] / Math.sqrt(sim.months), own = (p.own || 0) * Math.sqrt(yr) * S;
     function scatter() { return clamp(mix[rng.i() >>> 21], 0, 2.5) * rng.n(); }
     if (p.kind !== 'treasury') {
-      for (k = 0; k < n; k++) { o = k * BLOCKS * K; var x = cash - 0.5 * own * own; for (i = 0; i < K; i++) if (p.b[i]) x += p.b[i] * f[o + i]; out[k] = Math.exp(clamp(x + own * scatter(), -8, 4)); }
+      for (k = 0; k < n; k++) { o = k * BLOCKS * K; var x = cash - 0.5 * own * own; for (i = 0; i < K; i++) if (p.b[i]) x += i < 2 && p.b[i] < 0 && f[o + i] < 0 ? Math.log(1 + p.b[i] * (Math.exp(f[o + i]) - 1)) : p.b[i] * f[o + i]; out[k] = Math.exp(clamp(x + own * scatter(), -8, 4)); } // a crash fund is paid on the size of the drop, its gain does not compound
       return out;
     }
     var cB = p.coins[0], cE = p.coins[1], net = p.cash - p.claims, oth = p.other || [], soft = 0.12 * (cB + cE + oth.reduce(function (a, x) { return a + x.w; }, 0));
