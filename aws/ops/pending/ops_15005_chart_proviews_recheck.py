@@ -89,7 +89,7 @@ with report(NAME) as r:
     live = False
     for _ in range(80):
         try:
-            if "proviews.js?v=20261222b" in p8040.get("/jh-chart-quant.js?x=%d" % time.time()) and "Seasonal years" in p8040.get("/jh-chart-proviews.js?v=20261222b&x=%d" % time.time()) \
+            if "proviews.js?v=2026122" in p8040.get("/jh-chart-quant.js?x=%d" % time.time()) and "Seasonal years" in p8040.get("/jh-chart-proviews.js?v=20261222b&x=%d" % time.time()) \
                     and 'id: "RRG"' in p8040.get("/jh-chart-bbgo.js?x=%d" % time.time()):
                 live = True
                 break

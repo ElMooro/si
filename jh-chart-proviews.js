@@ -1,5 +1,5 @@
 /* jh-chart-proviews.js 1.0.1 (2026-12-22; 1.0.1: the newest session's profile and label leave the newest bars clear, lighter cells,
-   fading rotation tails, regression box shows the benchmark it uses)
+   fading rotation tails, regression box shows the benchmark it uses; 1.0.2 adds the Analysis menu buttons as the menu opens)
    Khalid, Dec 22 2026 04:33 UTC: "Any other charting tool that hedge funds and institutional investors , bloomberg terminal
    use that my system dont have add especially the popular ones".
    Five professional chart tools that chart.html did not have, all worked out from the chart's own daily and intraday bars:
@@ -16,7 +16,7 @@
    Analysis menu (beside Seasonals) and from GO (RRG, SEAG, HRA, TPO, SVP). The maths is pure and exported for tests. */
 (function () {
   "use strict";
-  var VERSION = "1.0.1";
+  var VERSION = "1.0.2";
 
   /* ------------------------------------------------------------------ maths (pure) */
   function num(x) { return typeof x === "number" && isFinite(x); }
@@ -858,6 +858,15 @@
     }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
   addMenuButtons(document);
+  /* the menu's buttons are also added right as the menu opens, so they are there the moment it shows */
+  function wrapMenu() {
+    var f = window.jhChartMenu;
+    if (typeof f !== "function" || f.__jhPv) return;
+    var w = function () { var r = f.apply(this, arguments); try { addMenuButtons(document.getElementById("chartm") || document); } catch (e) {} return r; };
+    w.__jhPv = 1; window.jhChartMenu = w;
+  }
+  wrapMenu();
+  setInterval(wrapMenu, 1500);
 
   window.jhProViews = { open: open, close: close, VERSION: VERSION, math: MATH, record: RRG_RECORD, state: function () { return JSON.parse(JSON.stringify(state)); }, redraw: queueDraw };
   if (window.__jhPvPending) { var pend = window.__jhPvPending; window.__jhPvPending = null; setTimeout(function () { open(pend); }, 300); }
