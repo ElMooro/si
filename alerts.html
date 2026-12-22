@@ -30,7 +30,7 @@ h1{font-size:23px;margin:4px 0}.grad{background:linear-gradient(90deg,var(--red)
 <div class="wrap">
 <h1>Alert Sentinel — <span class="grad">live watch state</span></h1>
 <p class="sub">A stateful diff watcher: each session it snapshots the desk's actionable signals and pushes a Telegram alert <b>only when something changes</b> — new breakouts, an insider cluster after a decline, a rotation thrust firing, a breadth regime day, an altseason phase shift, a change in the top sizing call, or a crisis canary flipping RED (40+ early-warning metrics). No change, no noise.</p>
-<span class="tg" id="tg">📲 alerts delivered to Telegram</span>
+<span class="tg" id="tg">📲 reading when an alert last went out…</span>
 <div class="hero" id="hero"><span class="loading">Loading…</span></div>
 <div class="sec">Most recent change set</div>
 <div class="changes" id="changes"><span class="loading">…</span></div>
@@ -45,6 +45,8 @@ async function gj(p){try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.
 (async()=>{const D=await gj('data/alert-sentinel.json');
   if(!D){document.getElementById('hero').innerHTML='<span class="loading">first run pending</span>';return;}
   const s=D.snapshot||{};
+  // It said "delivered to Telegram" while Telegram had refused every message: say what the engine recorded.
+  document.getElementById('tg').textContent=D.last_sent_date?`📲 last sent to Telegram ${D.last_sent_date}`:'📲 no alert has reached Telegram; they show on this page';
   const liveThrusts=Object.entries(s.thrusts||{}).filter(([k,v])=>v).map(([k])=>k);
   document.getElementById('hero').innerHTML=
    `<div class="g" style="border-color:var(--green)"><b class="hi">${(s.breakouts||[]).length}</b><div class="m">breakouts watched</div></div>

@@ -31,3 +31,8 @@ test('one failed refresh leaves the list on screen',async()=>{
 test('the portfolio builder keeps the amounts typed into it',()=>{
   const s=read('jh-portfolio-builder.js'); assert.match(s,/save\(\{ value: \$\('pb-value'\)\.value \}\)/); assert.match(s,/if \(st\.value\) \$\('pb-value'\)\.value = st\.value;/); assert.match(s,/if \(st\.hedge_value\)/);
 });
+
+test("the alert page says what reached Telegram, not that alerts are delivered", () => {
+  const h = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "alerts.html"), "utf8");
+  assert.ok(!h.includes("alerts delivered to Telegram")); assert.match(h, /D\.last_sent_date\?/); assert.match(h, /no alert has reached Telegram/);
+});
