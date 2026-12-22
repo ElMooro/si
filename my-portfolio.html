@@ -70,6 +70,7 @@ td.tk:hover{color:var(--cyan)}
     <button class="btn" id="add-btn">+ Add holding</button>
     <button class="btn ghost" id="clear-btn">Clear all</button>
   </div>
+  <div class="note" id="add-say" role="status" aria-live="polite" style="min-height:1.4em"></div>
   <div class="holdings" id="holdings"></div>
   <div class="note">🔒 Stored only in your browser (localStorage) — nothing is uploaded. Add tickers; shares/cost are optional and only used for weighting &amp; P&amp;L context.</div>
   <div id="analysis"></div>
@@ -87,10 +88,13 @@ function renderHoldings(){
   el.querySelectorAll('.x').forEach(x=>x.onclick=()=>{HOLD.splice(+x.dataset.i,1);save();renderHoldings();analyze();});
 }
 document.getElementById('add-btn').onclick=()=>{
-  const tk=(document.getElementById('h-tk').value||'').trim().toUpperCase(); if(!tk)return;
+  const tk=(document.getElementById('h-tk').value||'').trim().toUpperCase(), say=document.getElementById('add-say');
+  if(!tk){say.textContent='Type a ticker first, for example NVDA.';document.getElementById('h-tk').focus();return;}
   const sh=parseFloat(document.getElementById('h-sh').value)||null;
   const pr=parseFloat(document.getElementById('h-pr').value)||null;
-  if(!HOLD.some(h=>h.tk===tk))HOLD.push({tk,sh,pr});
+  const had=HOLD.find(h=>h.tk===tk); // typed again: the new shares and price replace the old, they used to be dropped without a word
+  if(had){if(sh!=null)had.sh=sh;if(pr!=null)had.pr=pr;say.textContent=(sh!=null||pr!=null)?tk+' updated.':tk+' is already in your list.';}
+  else{HOLD.push({tk,sh,pr});say.textContent=tk+' added.';}
   save();renderHoldings();
   document.getElementById('h-tk').value='';document.getElementById('h-sh').value='';document.getElementById('h-pr').value='';
   analyze();

@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared"))      # insider_feed, the shared line counter
 os.environ["FMP_KEY"] = "test-key-not-real"
 os.environ["TELEGRAM_BOT_TOKEN"] = ""
 
@@ -110,7 +111,7 @@ def test_bank_feed_is_the_first_rung_with_the_strict_sale_filter_and_book_quotes
     rc = lf.lambda_handler({}, None)
     assert rc["statusCode"] == 200, rc
     out = stubs["s3"].written[lf.S3_KEY]
-    assert out["version"] == "1.1.0" and out["source_used"].startswith("fmp-walker bank (3 days, 10 feed rows)"), out["source_used"]
+    assert out["version"] == "1.2.0" and out["source_used"].startswith("fmp-walker bank (3 days, 10 feed rows)"), out["source_used"]
     assert out["feed_basis"]["bank_days"] == 3 and out["n_raw_sells_scanned"] == 6, out["feed_basis"]      # 3 BIG + 3 SMALL; purchases never leave the reader (filtered on read), 10b5-1 and the 20-day-old row dropped here
     assert [c["ticker"] for c in out["all_clusters"]] == ["BIG"], out["all_clusters"]
     big = out["all_clusters"][0]

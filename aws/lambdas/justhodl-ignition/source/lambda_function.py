@@ -45,6 +45,7 @@ try:  # v1.2.0 (2026-10-26, bank fusion): factor book = profile facts + squeeze 
     import bank_enrich as _book
 except Exception:  # noqa: BLE001
     _book = None
+import insider_feed
 try:  # v1.2.0: the banked whole-market insider feed (fmp-walker insider-trading-latest, per day)
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
@@ -58,7 +59,7 @@ OUT_KEY = "data/ignition.json"
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 UA = {"User-Agent": "JustHodl Research admin@justhodl.ai"}
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 DEFAULT_UNIVERSE = ["NVDA","AMD","AVGO","TSM","MU","SMCI","VRT","ETN","PWR","ANET","CLS","FLEX","JBL",
                     "COHR","LITE","MRVL","ARM","ASML","AMAT","LRCX","KLAC","TER","ONTO","CAMT","ACLS",
@@ -222,7 +223,7 @@ def load_insider_bank(days=None):
         print(f"[insider-bank] {str(e)[:60]}")
         return {}, 0
     buys, buyers = {}, {}
-    for _day, rows in days_rows:
+    for rows in [insider_feed.fold([r for _day, rows in days_rows for r in rows or []])]:      # a filing line sits in several day files: it counts once
         for r in rows:
             if not isinstance(r, dict):
                 continue

@@ -114,7 +114,7 @@ def test_book_profile_banked_insider_feed_and_squeeze_context():
     r = lf.lambda_handler({}, None)
     assert r["statusCode"] == 200, r
     out = s3.written[lf.OUT_KEY]
-    assert out["version"] == "1.2.0" and out["universe_n"] == 20 and out["book_as_of"]["tape"] == "2026-10-24"
+    assert out["version"] == "1.2.1" and out["universe_n"] == 20 and out["book_as_of"]["tape"] == "2026-10-24"
     assert out["insider_feed"] == "fmp-walker bank (7 days)" and out["probes"]["insider_fmp"] is False and out["probes"]["factor_book"] is True   # 7 (day, rows) entries in the fixture
     assert "insider-trading/search" not in calls, "the banked feed must replace every live insider call"
     assert calls.count("profile") == 2, calls                       # only the two names the book lacks reach the live profile

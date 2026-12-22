@@ -28,6 +28,7 @@ import json, os, time, gzip, urllib.request
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 import boto3
+import insider_feed  # one Form 4 line counts once: the banked day files repeat lines
 import insider_hygiene
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
@@ -38,7 +39,7 @@ OUT_KEY = "data/insider-radar.json"
 UP_STATE = "data/_upside/state.json.gz"
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLYGON_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 DIAG = []
 RANK = (("CEO", 3.0), ("CHIEF EXECUTIVE", 3.0), ("CFO", 2.8), ("CHIEF FINANCIAL", 2.8),
          ("PRESIDENT", 2.4), ("COO", 2.2), ("CHAIR", 2.2), ("DIRECTOR", 1.8),
@@ -82,6 +83,8 @@ try:  # v1.2.0 (2026-10-26, bank fusion): the FMP walker banks the WHOLE insider
     import fmp_bank as _bank  # (data/warm/fmp/insider-trading-latest/<YYYY>/<date>.json.gz) - 30 days of it beat one live page of 1,000 rows
 except Exception:  # noqa: BLE001
     _bank = None
+FEED_FIELDS = ("symbol", "ticker", "companyCik", "reportingName", "reportingCik", "insiderName", "typeOfOwner", "title", "transactionType", "type",
+               "transactionDate", "filingDate", "date", "securitiesTransacted", "shares", "price", "transactionPrice", "value", "securitiesOwned", "url", "link")
 BANK_FEED_DAYS = int(os.environ.get("INSIDER_BANK_FEED_DAYS", "31"))   # the desk window is 30 days; v1.2.2 streams day by day
 try:  # v1.2.1: the factor book's tape returns (ret_63d ~ 60 trading days) answer the decline join for every US-listed name
     import bank_enrich as _book  # in one matrix-index read per container; live Polygon is the last rung and is capped
@@ -91,6 +94,14 @@ LIVE_RET_CAP = int(os.environ.get("INSIDER_LIVE_RET_CAP", "40"))      # live Pol
 LIVE_RET_BUDGET_S = float(os.environ.get("INSIDER_LIVE_RET_BUDGET_S", "60"))
 
 
+def _trades(sym):
+    """Does the price book know this ticker? (the feed keeps a company's old tickers: MNK, MNKKQ, MNKPF)"""
+    try:
+        return bool(_book is not None and _book.available() and _book.lookup(sym, ["ret_63d"]))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def fetch_bank_feed(days=None, cutoff=None):
     """The banked insider feed for the last `days` calendar days, NORMALIZED day by day (newest first); only rows dated on
     or after `cutoff` (YYYY-MM-DD) are kept and each day's raw page is dropped before the next is read - the whole feed is
@@ -98,7 +109,7 @@ def fetch_bank_feed(days=None, cutoff=None):
     at 300 s).  ([] , 0) when the bank has none of them."""
     if _bank is None:
         return [], 0
-    rows, got, n_raw = [], 0, 0
+    held, got, n_raw = [], 0, 0
     today = datetime.now(timezone.utc).date()
     for i in range(days or BANK_FEED_DAYS):
         day = (today - timedelta(days=i)).isoformat()
@@ -109,10 +120,16 @@ def fetch_bank_feed(days=None, cutoff=None):
         if isinstance(page, list) and page:
             got += 1
             n_raw += len(page)
-            for r in normalize(page):
-                if cutoff is None or r["date"] >= cutoff:
-                    rows.append(r)
+            for r in page:                                  # purchases and sales in the window, with only the fields the desk uses
+                if not isinstance(r, dict) or str(r.get("transactionType") or r.get("type") or "")[:1].upper() not in ("P", "S"):
+                    continue
+                if cutoff is None or str(r.get("transactionDate") or r.get("filingDate") or r.get("date") or "")[:10] >= cutoff:
+                    held.append({k: r[k] for k in FEED_FIELDS if k in r})
             del page
+    lines = insider_feed.fold(held, _trades)
+    rows = normalize(lines)
+    if len(held) != len(lines):
+        DIAG.append(f"bank/insider-trading-latest: {len(held) - len(lines)} of {len(held)} lines were repeats of a filing already read")
     if got:
         DIAG.append(f"bank/insider-trading-latest: {n_raw} rows over {got} banked days (of {days or BANK_FEED_DAYS}); {len(rows)} in the window")
     else:
@@ -243,7 +260,7 @@ def lambda_handler(event=None, context=None):
         if not raw:
             raw = fetch_s3_fallback()
             source = "s3_sec_briefs" if raw else "unavailable"
-        rows = normalize(raw)
+        rows = normalize(insider_feed.fold(raw, _trades))
     buys = [r for r in rows if r["date"] >= cutoff and r["type"].upper().startswith("P")]
     aside = []
     if _book is not None and _book.available():

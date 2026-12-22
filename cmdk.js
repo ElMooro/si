@@ -133,11 +133,11 @@
       var tag = (e.target.tagName || "").toLowerCase();
       if (k === "/" && !open && tag !== "input" && tag !== "textarea" && !e.target.isContentEditable) { e.preventDefault(); open_(); }
     });
-    // optional floating hint button (bottom-right)
+    // optional floating hint button (bottom right, above the "Page explanation" button that every page has)
     var b = document.createElement("div");
     b.innerHTML = "⌘K";
     b.title = "Search (⌘K / Ctrl-K)";
-    b.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:9998;background:#0c1018;border:1px solid #2a3550;color:#6f7b91;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 11px;border-radius:8px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)";
+    b.style.cssText = "position:fixed;bottom:60px;right:16px;z-index:9998;background:#0c1018;border:1px solid #2a3550;color:#6f7b91;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 11px;border-radius:8px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)";
     b.onclick = open_;
     b.onmouseenter = function () { b.style.color = "#22d3ee"; b.style.borderColor = "#22d3ee"; };
     b.onmouseleave = function () { b.style.color = "#6f7b91"; b.style.borderColor = "#2a3550"; };

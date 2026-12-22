@@ -24,7 +24,7 @@
     if (document.getElementById('symbar-css')) return;
     const s = document.createElement('style'); s.id = 'symbar-css';
     s.textContent = [
-      '#symbar-fab{position:fixed;bottom:16px;right:70px;z-index:9997;background:#0c1018;border:1px solid #2a3550;color:#22d3ee;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;padding:7px 11px;border-radius:8px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}',
+      '#symbar-fab{position:fixed;bottom:60px;right:70px;z-index:9997;background:#0c1018;border:1px solid #2a3550;color:#22d3ee;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;padding:7px 11px;border-radius:8px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)}',
       '#symbar-fab:hover{border-color:#22d3ee}',
       '#symbar-ov{position:fixed;inset:0;background:rgba(4,6,10,0.6);backdrop-filter:blur(3px);z-index:99998;display:none;align-items:flex-start;justify-content:center}',
       '#symbar-ov.on{display:flex}',

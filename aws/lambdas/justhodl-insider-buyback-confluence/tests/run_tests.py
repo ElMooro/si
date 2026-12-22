@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared"))      # insider_feed, the shared line counter
 os.environ["FMP_KEY"] = "test-key-not-real"
 os.environ["TELEGRAM_BOT_TOKEN"] = ""
 
@@ -115,7 +116,7 @@ def test_bank_feed_widens_the_insider_side_and_the_book_answers_quotes():
     rc = lf.lambda_handler({}, None)
     assert rc["statusCode"] == 200, rc
     out = stubs["s3"].written[lf.S3_KEY]
-    assert out["version"] == "1.1.0" and out["feeders"]["insider_bank_days"] == 2 and out["feeders"]["insider_bank_feed_rows"] == 6   # the S-Sale row never leaves the reader (filtered on read)
+    assert out["version"] == "1.2.0" and out["feeders"]["insider_bank_days"] == 2 and out["feeders"]["insider_bank_feed_rows"] == 6   # the S-Sale row never leaves the reader (filtered on read)
     assert out["feeders"]["insider_feeder_tickers"] == 1 and out["feeders"]["insider_bank_tickers"] == 4 and out["feeders"]["insider_tickers_count"] == 4
     assert out["feeders"]["insider_source_used"].startswith("fmp-walker bank insider-trading-latest (2 days) + feeder")
     rows = {c["ticker"]: c for c in out["all_confluences"]}

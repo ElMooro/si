@@ -59,6 +59,7 @@ from datetime import datetime, timezone
 
 import boto3
 
+import insider_feed
 try:  # v1.1.0 bank fusion: the walker's whole insider feed per day (no key) and the factor book's bank close
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
@@ -68,7 +69,7 @@ try:
 except Exception:  # noqa: BLE001
     _book = None
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BANK_FEED_DAYS = int(os.environ.get("INSIDER_BANK_FEED_DAYS", "60"))      # the insider score's recency ladder ends at 60 days
 LIVE_QUOTE_CAP = int(os.environ.get("INSIDER_LIVE_QUOTE_CAP", "20"))
 BANK_CONTEXT_FIELDS = ["altman_z", "piotroski", "short_pct_float", "pt_upside_pct", "composite_quality", "composite_value", "ret_63d", "from_52w_high_pct"]
@@ -144,6 +145,14 @@ def extract_insider_tickers(insider_data):
     return out
 
 
+def _trades(sym):
+    """Does the price book know this ticker? (the feed keeps a company's old tickers: MNK, MNKKQ, MNKPF)"""
+    try:
+        return bool(_book is not None and _book.available() and _book.lookup(sym, ["ret_63d"]))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def bank_insider_tickers(days=None):
     """Insider stats per ticker from the banked whole-market feed (open-market purchases, last `days` calendar days),
     aggregated while read: distinct buyers, $ value, days since the last buy.  ({}, 0, 0) when nothing is banked."""
@@ -155,10 +164,9 @@ def bank_insider_tickers(days=None):
     except Exception:  # noqa: BLE001
         banked = []
     today = datetime.now(timezone.utc).date()
-    agg, n_rows = {}, 0
-    for _day, rows in banked:
+    agg, n_rows = {}, sum(len(rows or []) for _day, rows in banked)
+    for rows in [insider_feed.fold([r for _day, rows in banked for r in rows or []], _trades)]:      # a filing line sits in several day files: it counts once
         for r in rows:
-            n_rows += 1
             if not isinstance(r, dict):
                 continue
             tt = (r.get("transactionType") or "").upper().strip()

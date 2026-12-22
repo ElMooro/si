@@ -63,6 +63,7 @@ from datetime import datetime, timedelta
 
 import boto3
 
+import insider_feed
 try:  # v1.1.0 bank fusion: the walker's whole insider feed per day (no key) and the factor book's bank close
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
@@ -72,7 +73,7 @@ try:
 except Exception:  # noqa: BLE001
     _book = None
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BANK_FEED_DAYS = int(os.environ.get("INSIDER_BANK_FEED_DAYS", "16"))      # 14-day window + filing lag
 LIVE_QUOTE_CAP = int(os.environ.get("INSIDER_LIVE_QUOTE_CAP", "25"))      # live /stable/quote calls per run, at most
 BANK_CONTEXT_FIELDS = ["altman_z", "piotroski", "short_pct_float", "days_to_cover", "pt_upside_pct", "ret_21d", "ret_63d", "from_52w_high_pct", "composite_quality"]
@@ -119,6 +120,14 @@ def _is_sale(row):
     return tt.startswith("S-") or tt == "S" or tt == "SALE"
 
 
+def _trades(sym):
+    """Does the price book know this ticker? (the feed keeps a company's old tickers: MNK, MNKKQ, MNKPF)"""
+    try:
+        return bool(_book is not None and _book.available() and _book.lookup(sym, ["ret_63d"]))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def fetch_bank_sells(days=None):
     """First rung (v1.1.0): the banked whole-market insider feed, filtered as the live path filters (14-day window,
     non-10b5-1, sells only) while it is read so only the window's sells are retained.  ([] , 0, 0) when not banked."""
@@ -148,7 +157,7 @@ def fetch_bank_sells(days=None):
             if "10B5-1" in notes or "PLAN" in notes:
                 continue
             out.append(row)
-    return out, len(banked), n_rows
+    return insider_feed.fold(out, _trades), len(banked), n_rows      # a filing line sits in several day files: it counts once
 
 
 def fetch_insider_sells(from_date, page_limit=8):
@@ -191,7 +200,7 @@ def fetch_insider_sells(from_date, page_limit=8):
         if tt and "S" not in tt and "SALE" not in tt:
             continue
         filtered.append(row)
-    return filtered
+    return insider_feed.fold(filtered, _trades)
 
 
 def title_weight(title):
