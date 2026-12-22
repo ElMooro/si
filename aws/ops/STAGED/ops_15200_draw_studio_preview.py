@@ -319,7 +319,7 @@ def phone(t):
     t.clear()
 
 
-def go(name, js, wait=None, out=None):
+def go(name, js, wait=None, out=None, part=None):
     shots, fails = {}, []
     with report(name) as r:
         if wait:
@@ -338,6 +338,8 @@ def go(name, js, wait=None, out=None):
             br = p8040.launch(p, r.log)
             for label, fn, vp in (("desktop", desktop, {"viewport": {"width": 1440, "height": 900}}),
                                   ("phone", phone, {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2})):
+                if part and part != label:
+                    continue
                 r.section(label)
                 t = Run(br, r, label, vp, js, fails, shots)
                 try:
@@ -370,7 +372,7 @@ def local(js_file):
     """the branch's own check (no report, pictures as files): python ops_15200... --local jh-chart-drawpro.js"""
     out = Path("shots")
     out.mkdir(exist_ok=True)
-    go("ops_15200_draw_studio_preview", Path(js_file).read_text(), out=out)
+    go("ops_15200_draw_studio_preview", Path(js_file).read_text(), out=out, part=(sys.argv + [None] * 4)[3])
 
 
 def main():
