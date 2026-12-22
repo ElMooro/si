@@ -300,7 +300,7 @@ def load_meta(client, api, today, notes, budget_end, force=False):
             return t, None
     if need and time.time() < budget_end:
         with ThreadPoolExecutor(max_workers=10) as pool:
-            for t, v in pool.map(one, need[:900]):
+            for t, v in pool.map(one, need[:1500]):
                 if v and (v[0] or v[1]):
                     prof[t] = v
                     got += 1
@@ -451,9 +451,10 @@ def group_out(g, cal, a, months, as_of, rule, extra_note, members_text=None):
     if last and not members_text:
         mem = {"as_of": last[0], "leaders": [[t, w] for t, w in last[1]], "betas": [[t, b, x] for t, b, x in last[2]]}
     ser = G.series(cal, a, months, rule)
+    words = G.edge_words(rec, rule, e)
     out = {"id": g["id"], "name": g["name"], "leaders_label": g["leaders"], "betas_label": g["betas"], "as_of": as_of,
            "rule": {k: rule[k] for k in ("window", "pct", "strong", "k_side", "side_fixed", "gap", "h3m", "train_end")},
-           "reading": rd, "record": G.compact(rec, rule), "edge": e, "edge_text": G.EDGE_WORDS[e], "members_now": mem,
+           "reading": rd, "record": G.compact(rec, rule), "edge": e, "edge_text": words, "members_now": mem,
            "note": extra_note, "from": ser["d"][0] if ser["d"] else None}
     return out, ser
 
@@ -479,7 +480,7 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
     only = set(event.get("groups") or [])
     live = not event.get("bank_only")
     px, how = {}, {}
-    with ThreadPoolExecutor(max_workers=int(event.get("workers", 12))) as pool:
+    with ThreadPoolExecutor(max_workers=int(event.get("workers", 10))) as pool:
         for t, rows, h in pool.map(lambda t: refresh_px(client, api, t, today, budget_end, live), sorted(wanted)):
             if rows:
                 px[t] = rows
@@ -535,22 +536,24 @@ def build_groups(client, us_cal, us_lr, us_br, today, event, notes, budget_end):
                 inds, secs = set(g.get("industries") or []), set(g.get("sectors") or [])
                 sp_names = [t for t in sp_ever if t in prof and (prof[t][1] in inds or prof[t][0] in secs)]
                 pool = names_for(sp_names, False)
-                elig = {t: True for t in pool}
+                thin = {}
                 if g.get("extra"):
+                    # today's companies fill in only at month ends when fewer than 12 S&P 500 members of the group
+                    # traded (keeps the record on members as of each date wherever the index holds enough of them)
+                    for i in me:
+                        thin[i] = sum(1 for t, v in pool.items() if t in mem_at[i] and (G.fin(v["r"][i]) or G.fin(v["r"][i - 1]))) < 12
                     ex = [t for t, v in extra.items() if v[1] in inds or (secs and v[0] in secs)]
                     ex = [t for t in ex if t not in pool]
                     pool.update(names_for(ex, True))
-                for t in pool:
-                    elig[t] = pool[t]["extra"]
 
-                def eligible(t, i, _e=elig):
-                    return _e.get(t) or eligible_sp(t, i)
+                def eligible(t, i, _p=pool, _thin=thin):
+                    return _thin.get(i, False) if _p[t]["extra"] else eligible_sp(t, i)
                 lr, br, months = G.pick(cal, pool, rule, eligible=eligible)
                 note = ("Leaders and the beta pool: S&P 500 members of the group as of each date (companies later removed "
                         "are in where their prices exist)")
                 if g.get("extra"):
-                    note += ("; the beta pool also takes today's larger companies of the industry outside the S&P 500, so "
-                             "failed ones are missing there")
+                    note += ("; in months when the S&P 500 held fewer than 12 of them, today's larger companies of the industry "
+                             "fill in, and failed ones are missing there")
                 note += "."
             elif g["kind"] == "fixed":
                 lead = px.get(g["leader_sym"])

@@ -187,7 +187,8 @@ def edge_needs_both_halves():
     assert G.edge({"train": part(10, 3, 2), "test": part(8, 4, 2)}, r) == "tested"
     assert G.edge({"train": part(10, 1, 2), "test": part(8, 4, 2)}, r) == "later_only"
     assert G.edge({"train": part(10, 3, 2), "test": part(8, 1, 2)}, r) == "early_only"
-    assert G.edge({"train": part(10, 1, 2), "test": part(8, 1, 2)}, r) == "none"
+    assert G.edge({"train": part(10, 1, 2, 50, 55), "test": part(8, 1, 2, 50, 55)}, r) == "warning"
+    assert G.edge({"train": part(10, 1, 2, 60, 55), "test": part(8, 1, 2, 50, 55)}, r) == "none"
     assert G.edge({"train": part(2, 3, 2), "test": part(3, 4, 2)}, r) == "few"
 
 

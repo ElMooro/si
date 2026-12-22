@@ -447,8 +447,16 @@ def beats(rec_part, h3):
     return s["avg"] > b["avg"] and (s["up"] or 0) >= (b["up"] or 0)
 
 
+def worse(rec_part, h3):
+    s, b = rec_part["signal"]["h%d" % h3], rec_part["every_day"]["h%d" % h3]
+    if not s["n"] or s["avg"] is None or b["avg"] is None:
+        return None
+    return s["avg"] < b["avg"] and (s["up"] or 0) <= (b["up"] or 0)
+
+
 def edge(rec, rule, min_n=5):
-    """'tested' (beat an ordinary day at 3 months both early and later), 'later_only', 'early_only', 'none', 'few'."""
+    """'tested' (signals beat an ordinary day at 3 months both early and later), 'warning' (did worse than an ordinary day
+    in both), 'later_only', 'early_only', 'none', 'few'."""
     h3 = rule["h3m"]
     tr, te = rec["train"], rec["test"]
     ntr, nte = tr["signal"]["h%d" % h3]["n"], te["signal"]["h%d" % h3]["n"]
@@ -458,6 +466,8 @@ def edge(rec, rule, min_n=5):
     if ntr >= min_n and nte >= min_n:
         if a and b:
             return "tested"
+        if worse(tr, h3) and worse(te, h3):
+            return "warning"
         if b:
             return "later_only"
         if a:
@@ -469,12 +479,31 @@ def edge(rec, rule, min_n=5):
 
 
 EDGE_WORDS = {
-    "tested": "Tested edge: signals beat an ordinary day at three months both in the early years and the later years.",
-    "later_only": "Beat an ordinary day only in the later years (or too few early signals to judge them).",
-    "early_only": "Beat an ordinary day in the early years but not in the later years.",
-    "none": "No tested edge: signals did not beat an ordinary day at three months.",
+    "tested": "Tested edge: after signals the leaders did better than on an ordinary day over three months, both in the early "
+              "years and in the later years.",
+    "warning": "Tested warning: after signals the leaders did worse than on an ordinary day over three months, both in the "
+               "early years and in the later years.",
+    "later_only": "Beat an ordinary day only in the later years, so not a tested edge.",
+    "early_only": "Beat an ordinary day in the early years but not in the later years, so not a tested edge.",
+    "none": "No tested edge: signals were not followed by better or worse three months than an ordinary day in a steady way.",
     "few": "Too few signals to test.",
 }
+
+
+def edge_words(rec, rule, e):
+    """The class in words plus the numbers behind it, period by period."""
+    h3 = "h%d" % rule["h3m"]
+    hw = "90 days" if rule["h3m"] == 90 else "three months"
+    bits = [EDGE_WORDS[e]]
+    for name, label in (("train", "Early years"), ("test", "Later years")):
+        p = rec.get(name) or {}
+        s, b = (p.get("signal") or {}).get(h3) or {}, (p.get("every_day") or {}).get(h3) or {}
+        if s.get("n"):
+            bits.append("%s (%s to %s): %d signals, leaders %+.1f%% over %s on average (any day %+.1f%%)." % (
+                label, str(p.get("from"))[:4], str(p.get("to"))[:4], s["n"], s["avg"], hw, b.get("avg") or 0))
+        else:
+            bits.append("%s: no signals." % label)
+    return " ".join(bits)
 
 
 def compact(rec, rule):
