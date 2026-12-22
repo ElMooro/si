@@ -10,16 +10,16 @@ function page(W, SW) {
   win.window = win; vm.runInNewContext(src, win); return { win, heard };
 }
 
-test("a wide screen is left alone: no timer, no reading of the page", () => {
-  assert.deepEqual(page(1280, 2000).heard, []);
+test("a wide screen keeps its layout: only the two looks at the corner buttons are planned", () => {
+  assert.deepEqual(page(1280, 2000).heard, ["timer", "timer"]);
 });
 test("a phone page that fits is not touched, one that does not is worked on", () => {
   const ok = page(412, 412); assert.equal(ok.win.jhPhoneFit.fit(ok.win.document), 0); assert.ok(!ok.heard.includes("read the page"));
   const wide = page(412, 929); assert.ok(wide.win.jhPhoneFit.tooWide(wide.win.document)); assert.ok(wide.win.jhPhoneFit.fit(wide.win.document) > 0); assert.ok(wide.heard.includes("read the page"));
 });
-test("the sidebar every page loads brings it, on phones only", () => {
+test("the sidebar every page loads brings it", () => {
   const s = fs.readFileSync(path.join(root, "sidebar.js"), "utf8");
-  assert.match(s, />720\)return;\s*window\.__jhPhoneFitHook=true;/); assert.match(s, /\/jh-phone-fit\.js/);
+  assert.match(s, /__jhPhoneFitHook\)return;\s*window\.__jhPhoneFitHook=true;/); assert.match(s, /\/jh-phone-fit\.js/);
 });
 test("corner buttons do not share a corner: search and ticker sit above Page explanation", () => {
   assert.match(fs.readFileSync(path.join(root, "cmdk.js"), "utf8"), /position:fixed;bottom:60px;right:16px/);
@@ -29,4 +29,13 @@ test("corner buttons do not share a corner: search and ticker sit above Page exp
 test("My portfolio says what it did when a ticker is typed again or left out", () => {
   const h = fs.readFileSync(path.join(root, "my-portfolio.html"), "utf8");
   assert.match(h, /had\.sh=sh/); assert.match(h, /Type a ticker first/); assert.match(h, /id="add-say" role="status"/);
+});
+test("a corner button moves above a button the page keeps in that corner", () => {
+  const p = page(1280, 1280), win = p.win, H = 900; win.innerWidth = 1280; win.innerHeight = H;
+  const mk = (id, w, h, right, bottom) => { const e = { id, bottom, style: { setProperty(k, v) { if (k === "bottom") e.bottom = parseFloat(v); } }, getBoundingClientRect() { return { right: 1280 - right, left: 1280 - right - w, width: w, height: h, bottom: H - e.bottom, top: H - e.bottom - h }; } }; return e; };
+  const fab = mk("jhpai-fab", 137, 36, 16, 16), own = mk("refresh", 140, 40, 20, 20);
+  win.document.getElementById = id => (id === "jhpai-fab" ? fab : null); win.document.querySelectorAll = () => [own];
+  win.getComputedStyle = () => ({ position: "fixed", visibility: "visible", opacity: "1", display: "block", pointerEvents: "auto" });
+  assert.equal(win.jhPhoneFit.corner(win.document), 1); assert.equal(fab.bottom, 68); assert.equal(own.bottom, 20);
+  assert.equal(win.jhPhoneFit.corner(win.document), 0);
 });

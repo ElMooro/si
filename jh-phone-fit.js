@@ -1,7 +1,9 @@
 /* Keeps a page inside a phone's screen (2026-12-22, Khalid: "check my entire system for bugs").
    Measured on all 652 pages at 412 px: about 1 in 13 ran past the right edge, most because of one wide table, and the
    whole page then slid sideways or shrank. On a screen up to 720 px wide, and only when the page really is wider than
-   the screen, the part that sticks out gets its own sideways scroll and rows of links wrap. Wider screens are untouched. */
+   the screen, the part that sticks out gets its own sideways scroll and rows of links wrap. Wider screens keep their
+   layout. On any screen the site's own corner buttons (page explanation, search, ticker) move up when a page has a
+   button of its own in that corner: they lay on each other and one of the two could not be pressed. */
 (function (root) {
   "use strict";
   var MAX = 720, SLACK = 2;
@@ -90,9 +92,30 @@
     if (tooWide(doc)) { words(doc, width(doc)); done = steps.length + 1; }
     return done;
   }
-  root.jhPhoneFit = { fit: fit, bars: bars, tooWide: tooWide, MAX: MAX };
+  function box(e) { return e.getBoundingClientRect(); }
+  function corner(doc) {
+    var mine = ["jhpai-fab", "cmdk-fab", "symbar-fab"].map(function (id) { return doc.getElementById(id); }).filter(Boolean), moved = 0;
+    if (!mine.length) return 0;
+    var others = Array.prototype.filter.call(doc.querySelectorAll("a,button,[role=button],div,span"), function (e) {
+      var b = box(e); if (!(b.width > 8) || b.width > 320 || b.height > 90 || b.bottom < root.innerHeight * 0.4 || b.top > root.innerHeight || b.right < root.innerWidth * 0.4) return false;
+      var s = css(e); return s.position === "fixed" && s.visibility !== "hidden" && +s.opacity > 0 && s.pointerEvents !== "none" && mine.indexOf(e) < 0;
+    });
+    mine.forEach(function (m, i) {
+      if (css(m).display === "none") return;
+      var wall = others.concat(mine.slice(0, i));
+      for (var n = 0; n < 8; n++) {
+        var a = box(m), hit = null;
+        wall.forEach(function (o) { var b = box(o); if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) hit = !hit || b.top < hit.top ? b : hit; });
+        if (!hit) break;
+        m.style.setProperty("bottom", Math.round(root.innerHeight - hit.top + 8) + "px", "important"); moved++;
+      }
+    });
+    return moved;
+  }
+  root.jhPhoneFit = { corner: corner, fit: fit, bars: bars, tooWide: tooWide, MAX: MAX };
   if (!root.document || !root.document.documentElement) return;
   var doc = root.document;
+  [1500, 5000].forEach(function (ms) { root.setTimeout(function () { try { corner(doc); } catch (e) { /* they stay where they were */ } }, ms); });
   if (width(doc) > MAX) return;
   var due = 0, runs = 0;
   function soon(ms) { if (due || runs > 40) return; due = root.setTimeout(function () { due = 0; if (!tooWide(doc)) return; runs++; try { fit(doc); } catch (e) { /* the page stays as it was */ } }, ms); }
