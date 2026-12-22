@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install -q playwright requests boto3
-      - run: python3 aws/ops/STAGED/ops_15200_draw_studio_preview.py --local jh-chart-drawpro.js ${{ matrix.part }}
+      - run: python3 aws/ops/STAGED/ops_15200_draw_studio_preview.py --local live ${{ matrix.part }}
       - if: always()
         name: Keep the pictures and the report on their own branch
         run: |

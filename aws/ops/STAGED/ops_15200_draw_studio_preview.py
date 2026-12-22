@@ -445,7 +445,8 @@ def local(js_file):
     """the branch's own check (no report, pictures as files): python ops_15200... --local jh-chart-drawpro.js"""
     out = Path("shots")
     out.mkdir(exist_ok=True)
-    go("ops_15200_draw_studio_preview", {f: (Path(js_file).parent / f).read_text() for f in FILES}, out=out, part=(sys.argv + [None] * 4)[3])
+    js = None if js_file == "live" else {f: (Path(js_file).parent / f).read_text() for f in FILES}       # "live": the files the site serves
+    go("ops_15200_draw_studio_preview", js, out=out, part=(sys.argv + [None] * 4)[3])
 
 
 def main():
