@@ -130,13 +130,57 @@ def groups(inp):
         for m, r in C.rets_of(inp["closes"].get(s) or {}).items():
             acc.setdefault(m, []).append(r)
     out["score"] = {m: C.mean(v) for m, v in acc.items() if len(v) >= 10}
+    # the same fields without bitcoin and ether
+    acc = {}
+    for s in inp["cs_hist"]["assets"]:
+        if not s.startswith("FX:") and s not in SCORE_SKIP and not C.is_coin(s):
+            for m, r in C.rets_of(inp["closes"].get(s) or {}).items():
+                acc.setdefault(m, []).append(r)
+    out["score_nc"] = {m: C.mean(v) for m, v in acc.items() if len(v) >= 10}
+    acc = {}
+    for s in {s for x in inp["rb_hist"]["top"] for s in x["top"].get("assets") or []} - SCORE_SKIP:
+        if not C.is_coin(s):
+            for m, r in C.rets_of(inp["closes"].get(s) or {}).items():
+                acc.setdefault(m, []).append(r)
+    out["asset_nc"] = {m: C.mean(v) for m, v in acc.items() if len(v) >= 5}
     return {k: {m: v for m, v in d.items() if C.nxt(C.START) <= m <= last} for k, d in out.items()}
+
+
+def qualify(book, inp):
+    """every method on the shared yardstick, and the lists that may pick. Done first, with all of them picking, so what each one
+    contributed is what the rule would have taken from it."""
+    ms = C.months(C.START, C.nxt(inp["last"], -1))
+    grp = groups(inp)
+    taken = {k: {} for k in C.LISTS}
+    for m in ms:
+        for s, k, _, _ in C.take(book, m, 2):
+            taken[k].setdefault(m, []).append(s)
+    methods, curves = [], {}
+    for k in C.LISTS:
+        r, series = C.list_record(book, ms, k, grp[k])
+        t, _ = C.list_record(book, ms, k, grp[k], n=2, taken=taken[k])
+        nc = C.list_record(book, ms, k, grp[k + "_nc"], coins=False)[0] if k + "_nc" in grp else None
+        why = None
+        if not C.ahead(r):
+            why = "Its first five names have lagged its own field since 2011."
+        elif not C.ahead(t):
+            why = "The two names the rule takes from it have lagged its own field since 2011."
+        elif nc is not None and not C.ahead(nc):
+            why = "Its lead came from bitcoin and ether. Without them it lagged its own field."
+        methods.append(dict({"id": k, "may_pick": C.may_pick(r, t, nc), "why_not": why}, **META[k], record=r, took=t, no_coins=nc))
+        curves[k] = series
+    return methods, curves
 
 
 # ------------------------------------------------------------------------------------------------ the record
 def record(book, inp):
     last = inp["last"]
     ms = C.months(C.START, C.nxt(last, -1))
+    methods, curves = qualify(book, inp)
+    book.active = [m["id"] for m in methods if m["may_pick"]]
+    none = not book.active            # nothing passes: the lists are still shown, and the page says none of them earned it
+    if none:
+        book.active = list(C.LISTS)
     bench = {m: v for m, v in C.rets_of(inp["closes"]["SPY"]).items() if C.nxt(C.START) <= m <= last}
     lm = C.list_means(book, ms)
     rs, picks, turn = C.simulate(book, ms, C.RULE, lm=lm)
@@ -157,12 +201,7 @@ def record(book, inp):
     out["outcomes"] = C.outcomes(book, picks)
     out["bands"] = C.coverage_check(book, picks)
     out["order"] = C.order_check(book, picks, lm)
-    grp = groups(inp)
-    methods, curves = [], {}
-    for k in C.LISTS:
-        r, series = C.list_record(book, ms, k, grp[k])
-        methods.append(dict({"id": k, "may_pick": C.may_pick(r)}, **META[k], record=r))
-        curves[k] = series
+    out["active"], out["none_qualified"] = list(book.active), none
     cv = C.curve([rs, nog, bench])
     hist = {"columns": ["month", "best trades", "without the market switch", "S&P 500"], "curve": cv, "yoy": C.yoy(cv),
             "picks": [[m, 1 if book.risk_off(m) else 0, [[book.ticker(s), k, round(book.fwd(s, m), 4)] for s, k, _, _ in ps]] for m, ps in picks.items()],
@@ -194,7 +233,7 @@ def today_lists(inp):
     out["theme"] = ["T:" + t["id"] for t in ts[:10]]
     for i, t in enumerate(ts[:10]):
         names["T:" + t["id"]] = t["name"]
-        why[("theme", "T:" + t["id"])] = why_theme(t, i + 1)
+        why[("theme", "T:" + t["id"])] = why_theme(t, i + 1, (inp.get("th_funds") or {}).get(t.get("line")))
         con[("theme", "T:" + t["id"])] = against("theme", t)
     bd = [r for r in cs["board"] if not r["id"].startswith("FX:") and r["id"] not in SCORE_SKIP and C.finite(r.get("score"))]
     bd.sort(key=lambda r: (-r["score"], r["id"]))
@@ -262,11 +301,14 @@ def why_board(r):
     return out
 
 
-def why_theme(t, place):
+def why_theme(t, place, fund=None):
     out = ["The %s hottest theme on strength and volume." % ("1st 2nd 3rd 4th 5th 6th 7th 8th 9th 10th".split()[place - 1])]
     rel, ret = t.get("rel") or {}, t.get("ret") or {}
     if C.finite(rel.get("m6")):
-        out.append("%.0f points %s the S&P 500 in six months." % (abs(rel["m6"]), "ahead of" if rel["m6"] >= 0 else "behind"))
+        out.append("%.0f points %s the S&P 500 in six months, the middle of its funds." % (abs(rel["m6"]), "ahead of" if rel["m6"] >= 0 else "behind"))
+    own = (fund or {}).get("rel") or {}
+    if C.finite(own.get("m6")):
+        out.append("%s itself is %.0f points %s." % (fund["t"], abs(own["m6"]), "ahead" if own["m6"] >= 0 else "behind"))
     if C.finite(t.get("volume_surge_pct")):
         out.append("Trading volume is %.0f%% %s its usual level." % (abs(t["volume_surge_pct"]), "above" if t["volume_surge_pct"] >= 0 else "below"))
     f = t.get("flows") or {}
@@ -376,6 +418,11 @@ def attach(rows, inp):
             r["sell_signal"] = {"v": s["v"], "why": s.get("why"), "date": s.get("d0"), "ma200": (s.get("lv") or {}).get("ma200")}
             if s["v"] == "Sell":
                 r["against"].append("The sell signals say sell it (%s)." % (s.get("why") or "cut").lower())
+            elif s["v"] == "Watch" and s.get("why") == "Cut":
+                r["against"].append("The sell signals say watch it: a loss or trend rule fires on it.")
+        d = (inp.get("ranked_late") or {}).get(r["list"])
+        if d:
+            r["against"].append("Its method last ranked on prices of %s." % d)
         q = bc.get(r["t"])
         if q:
             r["checklist"] = q

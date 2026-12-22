@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ENGINE = ROOT / "aws/lambdas/justhodl-polygon-today/source/lambda_function.py"
 CONFIG = json.loads((ROOT / "aws/lambdas/justhodl-polygon-today/config.json").read_text(encoding="utf-8"))
 ROUTING = ROOT / "aws/lambdas/justhodl-symdir/source/warehouse_routing.py"
+sys.path.insert(0, str(ROUTING.parent))          # it reads stale_bank beside it
 NY = ZoneInfo("America/New_York")
 
 

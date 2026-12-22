@@ -37,7 +37,7 @@ import bt_build as B
 import bt_core as C
 
 ENGINE = "justhodl-best-trades"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/best-trades.json"
 HIST = "data/best-trades/history.json"
@@ -50,7 +50,7 @@ INPUTS = {"pm": "data/pick-models.json", "monthly_top": "data/pick-models/monthl
           "cs": "data/combined-score.json", "cs_hist": "data/combined-score/history.json", "rv": "data/regime-verdict.json",
           "rv_hist": "data/regime-verdict/history.json"}
 EXTRA = {"dd": "data/decision-desk.json", "bc": "data/buy-check.json", "screener": "data/buy-check/screener.json",
-         "sell": "data/sell-signals.json", "earn": "data/earnings.json"}
+         "sell": "data/sell-signals.json", "earn": "data/earnings.json", "th_etfs": "data/theme-heat/etfs.json"}
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "JustHodl-BestTrades/1.0"
 SOURCE = [
@@ -192,6 +192,10 @@ def run(event=None, context=None, log=print):
         raise RuntimeError("cannot build without: %s" % ", ".join(missing))
     inp = {k: got[k] for k in INPUTS}
     inp["dd"], inp["bc"] = got.get("dd"), got.get("bc")
+    inp["th_funds"] = {r["t"]: r for r in (got.get("th_etfs") or {}).get("etfs") or [] if isinstance(r, dict) and r.get("t")}
+    day = lambda d: d[:10] if isinstance(d, str) and len(d) >= 10 else None  # noqa: E731
+    ranked = {"vmq": day(inp["pm"].get("as_of")), "etf": day(inp["rb_picks"].get("as_of")), "asset": day(inp["rb_picks"].get("as_of")),
+                        "theme": day(inp["th"].get("as_of")), "score": day(inp["cs"].get("as_of"))}
     first = now.strftime("%Y-%m")
     last = min(C.nxt(first, -1), inp["rv_hist"]["months"][-1], inp["monthly_top"]["rows"][-1][0][:7])      # last finished month
     inp["last"] = last
@@ -228,8 +232,10 @@ def run(event=None, context=None, log=print):
     inp["earn"] = {}
     for r in (got.get("earn") or {}).get("upcoming") or []:
         inp["earn"].setdefault(r.get("t"), r.get("date"))
-    rows = B.attach(rows, inp)
     spy = inp["px"]["SPY"]
+    behind = lambda d: (datetime.fromisoformat(spy[0]) - datetime.fromisoformat(d)).days > 6  # noqa: E731
+    inp["ranked_late"] = {k: d for k, d in ranked.items() if d and behind(d)}      # methods whose own ranking is over a week old
+    rows = B.attach(rows, inp)
     index = get_json(client, INDEX) or {"schema": "best-trades-index.v1", "days": []}
     held = held_now(client, book, last, index)
     today = now.date().isoformat()

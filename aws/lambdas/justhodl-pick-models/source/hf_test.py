@@ -86,7 +86,11 @@ def one_month(rows, min_names=MIN_NAMES, top=TOP):
     return {"pick": pa, "all": aa, "ex": pa - aa, "ic": spearman([r[0] for r in rows], [r[1] for r in rows]), "n": len(rows)}
 
 
-def path_stats(rs):
+CASH = {}        # {signal month end: the Treasury bill return of the month after it}, set once a run
+
+
+def path_stats(rs, cash=None):
+    """growth, swing, worst fall, and the return over bills for the swing (cash: the bill return of each month in rs)"""
     g, peak, mdd = 1.0, 1.0, 0.0
     for r in rs:
         g *= 1 + r
@@ -94,15 +98,17 @@ def path_stats(rs):
         mdd = min(mdd, g / peak - 1)
     yrs = len(rs) / 12
     s = sd(rs)
+    ex = [r - c for r, c in zip(rs, cash)] if cash else rs
+    se = sd(ex)
     return {"cagr": g ** (1 / yrs) - 1 if yrs >= 1 else None, "vol": None if s is None else s * math.sqrt(12),
-            "mdd": mdd, "sharpe": None if not s else mean(rs) / s * math.sqrt(12)}
+            "mdd": mdd, "sharpe": None if not se else mean(ex) / se * math.sqrt(12)}
 
 
 def r4(x):
     return None if x is None else round(x, 4)
 
 
-def summarize(months, curve=False):
+def summarize(months, curve=False, funded=True):
     rs = [(d, m) for d, m in months if m]
     if len(rs) < 12:
         return None
@@ -110,7 +116,8 @@ def summarize(months, curve=False):
     pk = [m["pick"] for _, m in rs]
     al = [m["all"] for _, m in rs]
     ics = [m["ic"] for _, m in rs if m["ic"] is not None]
-    sp, sa = path_stats(pk), path_stats(al)
+    bills = [CASH.get(d, 0.0) for d, _ in rs] if funded and CASH else None
+    sp, sa = path_stats(pk, bills), path_stats(al, bills)
     sde = sd(ex)
     out = {"months": len(rs), "from": rs[0][0], "to": rs[-1][0],
            "hit_rate": r4(sum(1 for x in ex if x > 0) / len(ex)),
@@ -144,10 +151,10 @@ def years_table(months):
     return [[y, round(v[0] - 1, 4), round(v[1] - 1, 4)] for y, v in sorted(by.items()) if v[2] >= 3]
 
 
-def split(months, curve=True):
-    return {"all": summarize(months, curve=curve),
-            "early": summarize([(d, m) for d, m in months if d < SPLIT]),
-            "late": summarize([(d, m) for d, m in months if d >= SPLIT]),
+def split(months, curve=True, funded=True):
+    return {"all": summarize(months, curve=curve, funded=funded),
+            "early": summarize([(d, m) for d, m in months if d < SPLIT], funded=funded),
+            "late": summarize([(d, m) for d, m in months if d >= SPLIT], funded=funded),
             "years": years_table(months)}
 
 
@@ -166,10 +173,11 @@ def verdict(rec):
     return "none"
 
 
-def test_model(panel, name, sign=1, min_names=MIN_NAMES, top=TOP):
+def test_model(panel, name, sign=1, min_names=MIN_NAMES, top=TOP, funded=True):
+    """funded=False: the returns are already over cash (currency-hedged bonds)."""
     days = sorted(panel)
     months = [(d, one_month(month_rows(panel[d], name, "f1", sign), min_names, top)) for d in days]
-    rec = split(months)
+    rec = split(months, funded=funded)
     hz = {}
     for h in ("f3", "f12"):
         ex = []

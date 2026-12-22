@@ -105,6 +105,21 @@ def bad_case_good_case_and_reward_grow_with_the_swing():
 def a_method_may_pick_only_when_it_beat_its_own_group_after_2010():
     assert C.may_pick({"late": {"picks": {"cagr": 0.12}, "group": {"cagr": 0.11}}})
     assert not C.may_pick({"late": {"picks": {"cagr": 0.10}, "group": {"cagr": 0.11}}}) and not C.may_pick({})
+    good, bad = {"late": {"picks": {"cagr": 0.12}, "group": {"cagr": 0.11}}}, {"late": {"picks": {"cagr": 0.10}, "group": {"cagr": 0.11}}}
+    assert C.may_pick(good, good, good) and not C.may_pick(good, bad) and not C.may_pick(good, good, bad)
+
+
+@test
+def a_list_carried_by_one_coin_or_by_the_same_fund_twice_does_not_pass():
+    ms = C.months("2011-01", "2014-12")
+    cash = {m: 0.0 for m in ms}
+    rets = {"BTCUSD": {m: 0.2 for m in ms}, "GLD": {m: 0.0 for m in ms}, "IAU": {m: 0.0 for m in ms}, "UUP": {m: -0.01 for m in ms}}
+    b = C.Book({m: {"asset": ["BTCUSD", "GLD", "IAU", "UUP"]} for m in ms}, rets, cash, {})
+    grp = {m: 0.005 for m in ms}
+    a, _ = C.list_record(b, ms[:-1], "asset", grp)
+    n, rs = C.list_record(b, ms[:-1], "asset", grp, coins=False)
+    assert C.ahead(a) and not C.ahead(n)
+    assert abs(rs["2012-05"] + 0.005) < 1e-9        # GLD once (0%) and UUP (-1%), not GLD, IAU and UUP
 
 
 @test
@@ -197,7 +212,8 @@ def a_whole_run_publishes_the_page_the_history_and_the_dated_picks():
     assert st["ok"] and d["benchmark"]["t"] == "SPY" and d["market"]["action"] == "wait" and d["held"]["position"] == "cash"
     ps = d["picks"]
     assert len(ps) == 10 and len({p["t"] for p in ps}) == 10 and "SPY" not in [p["t"] for p in ps]
-    assert {p["list"] for p in ps} == set(C.LISTS) and [p["rank"] for p in ps] == list(range(1, 11))
+    act = w["data/best-trades.json"]["record"]["active"] if "data/best-trades.json" in w else None
+    assert {p["list"] for p in ps} <= set(C.LISTS) and [p["rank"] for p in ps] == list(range(1, len(ps) + 1)) and (act is None or {p["list"] for p in ps} == set(act))
     assert [p["reward_risk"] for p in ps] == sorted([p["reward_risk"] for p in ps], reverse=True)
     for p in ps:
         assert p["why"] and p["sell_rule"].startswith("Sell at the month end when") and p["bad_3m"] < 0 < p["good_3m"] and not p["t"].startswith(("^", "T:")), p

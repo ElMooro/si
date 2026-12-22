@@ -32,7 +32,7 @@ COUNTRIES = {
     "^BVSP": ("Brazil", "USDBRL", "per_usd", 0.0), "^MXX": ("Mexico", "USDMXN", "per_usd", 0.0),
     "^IBEX": ("Spain", "EURUSD", "usd_per", 0.035), "FTSEMIB.MI": ("Italy", "EURUSD", "usd_per", 0.035),
     "000001.SS": ("China", "USDCNY", "per_usd", 0.02), "^NSEI": ("India", "USDINR", "per_usd", 0.013),
-    "^TWII": ("Taiwan", None, None, 0.03),
+    "^TWII": ("Taiwan", "DEXTAUS", "per_usd", 0.03),
 }
 COMMODITIES = {"GCUSD": "Gold", "SIUSD": "Silver", "PLUSD": "Platinum", "PAUSD": "Palladium", "HGUSD": "Copper",
                "CLUSD": "Crude oil (WTI)", "BZUSD": "Brent", "NGUSD": "Natural gas", "HOUSD": "Heating oil",
@@ -146,7 +146,7 @@ def bond_signals(y10, y3m, levels):
     def carry(m, d):
         a = y10.get(d)
         b = None
-        for k in range(0, 12):          # a short rate published a few months late is carried forward up to a year
+        for k in range(0, 4):           # a short rate published up to three months late is carried forward; an older one is no reading
             b = y3m.get(shift(d, -k))
             if b is not None:
                 break

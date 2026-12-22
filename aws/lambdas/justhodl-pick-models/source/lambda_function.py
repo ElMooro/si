@@ -69,7 +69,7 @@ MARKETS = ["^GSPC", "^FTSE", "^GDAXI", "^FCHI", "^N225", "^HSI", "^GSPTSE", "^AX
            "USDBRL", "USDMXN", "USDCNY", "USDINR", "GCUSD", "SIUSD", "PLUSD", "PAUSD", "HGUSD", "CLUSD", "BZUSD", "NGUSD", "HOUSD",
            "RBUSD", "ZCUSX", "ZSUSX", "KEUSX", "KCUSX", "SBUSX", "CCUSD", "CTUSX", "LEUSX"]
 BOND_CC = ["US", "DE", "GB", "JP", "CA", "AU", "FR", "IT", "ES", "NL", "SE", "CH", "NZ", "NO", "DK", "BE", "AT", "KR", "IE", "PT"]
-FRED = ["TB3MS", "GS10"] + ["IRLTLT01%sM156N" % c for c in BOND_CC] + ["IR3TIB01%sM156N" % c for c in BOND_CC]
+FRED = ["TB3MS", "GS10", "DEXTAUS", "IUDSOIA"] + ["IRLTLT01%sM156N" % c for c in BOND_CC] + ["IR3TIB01%sM156N" % c for c in BOND_CC]
 SOURCE = [
     {"name": "Financial Modeling Prep: S&P 500 members and changes, dividend-adjusted closes, market values, yearly statements with filing days (banked by the asset picker)", "url": "https://site.financialmodelingprep.com/"},
     {"name": "FRED: OECD 10-year and 3-month interest rates by country, 3-month bill, 10-year Treasury", "url": "https://fred.stlouisfed.org/"},

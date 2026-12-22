@@ -127,7 +127,8 @@ def stock_side(inp, log):
     stocks = {}
     for t, b in inp["stocks"].items():
         stocks[t] = H.Stock(t, b.get("m"), b.get("mc"), b.get("years"), b.get("sector"), b.get("dead_day"), b.get("ann"))
-    last_me = inp["last_me"]
+    last_me = H.Stock.last_me = inp["last_me"]
+    T.CASH = {H.shift(d, -1): v for d, v in cash_from(X.monthly(inp["fred"].get("TB3MS"), last_me)).items()}
     days = H.month_days(START, last_me)
     panel, mkt = H.build_panel(stocks, days, at)
     for nm, ns in [(k, v[3]) for k, v in BLENDS.items()] + list(EXTRA_BLENDS.items()):
@@ -309,6 +310,7 @@ def asset_side(inp, log):
     bond_proxy = dict(X.bond_from_yields(gs10, 10))
     fx = {k: M.get(k) or {} for k in ("GBPUSD", "EURUSD", "USDJPY", "USDCAD", "AUDUSD", "USDKRW", "USDCHF", "USDBRL",
                                       "USDMXN", "USDCNY", "USDINR")}
+    fx["DEXTAUS"] = R.get("DEXTAUS") or {}
     cty = {}
     for s, (nm, pair, q, dy) in X.COUNTRIES.items():
         if s in M and M[s]:
@@ -350,6 +352,7 @@ def asset_side(inp, log):
         src = Mlive.get(s)
         if src:
             fxl = {k: Mlive.get(k) or {} for k in fx}
+            fxl["DEXTAUS"] = X.monthly(inp["fred"].get("DEXTAUS"), key_live)
             ctyl[s] = X.in_usd(src, fxl.get(pair) if pair else None, q, dy)
     rows = rank_rows(ctyl, {"mom": X.mom12_1, "rev": X.rev60}, {k: v[0] for k, v in X.COUNTRIES.items()}, ["mom", "rev"])
     rows.sort(key=lambda r: (r.get("score") is None, -(r.get("score") or 0)))
@@ -366,7 +369,9 @@ def asset_side(inp, log):
     bl, sg, ylast = {}, {}, {}
     for cc in X.BOND_CC:
         y10 = R.get("IRLTLT01%sM156N" % cc) or {}
-        y3 = R.get("IR3TIB01%sM156N" % cc) or {}
+        y3 = dict(R.get("IR3TIB01%sM156N" % cc) or {})
+        if cc == "GB" and y3:           # the OECD stopped the pound's 3-month rate in January 2026: the Bank of England's SONIA carries it on
+            y3.update({d: v for d, v in (R.get("IUDSOIA") or {}).items() if d > max(y3)})
         if len(y10) < 60 or len(y3) < 60:
             continue
         lv = X.bond_levels(y10, y3)
@@ -389,8 +394,8 @@ def asset_side(inp, log):
         for k, row in month.items():
             row["sig"]["cvm"] = sc.get(k)
         p[d] = month
-    recs["bond"] = T.test_model(p, "cvm", min_names=10, top=1 / 3)
-    recs["bond_mom"] = T.test_model(p, "mom", min_names=10, top=1 / 3)
+    recs["bond"] = T.test_model(p, "cvm", min_names=10, top=1 / 3, funded=False)
+    recs["bond_mom"] = T.test_model(p, "mom", min_names=10, top=1 / 3, funded=False)
     recs["bond_parts"] = {n: T.test_model(p, n, min_names=10, top=1 / 3)["verdict"] for n in ("carry", "value")}
     # today's bond ranks use each country's latest month (some publish a month late)
     rows = []
@@ -459,6 +464,7 @@ def build(inp, generated, log=print):
                              flagged=dd_flagged(rows, inp.get("mcaps") or {})),
         "tested_left_out": TESTED_LEFT_OUT,
         "bench": today["bench"], "stocks": rows[:60], "stocks_total": len(rows),
+        "top_def": [{k: x.get(k) for k in ("t", "name", "sector", "def")} for x in sorted([x for x in rows if x.get("def") is not None], key=lambda x: -x["def"])[:15]],
         "sector": today["sector"], "gem": today["gem"], "country": today["country"], "commodity": today["commodity"],
         "bond": today["bond"], "bond_parts": arec["bond_parts"], "country_parts": arec["country_parts"],
         "spx_note": spx["name"],

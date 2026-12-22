@@ -7,6 +7,8 @@ import re
 import time
 from datetime import datetime, timezone
 
+import stale_bank
+
 # 2026-11-10 (Khalid: "SPY is delayed almost 24 hours ... I want all the stocks and ETFs data to be accurate"): every bank is
 # end-of-day, so during the session the last daily bar was yesterday's close.  justhodl-polygon-today writes the forming
 # day bar of every US stock / ETF from ONE Polygon all-tickers snapshot every 5 minutes (15-minute delayed on the Stocks
@@ -71,6 +73,8 @@ def with_forming_bar(result, symbol, banks, overlay, span, mult):
         last_day = datetime.fromtimestamp(int(bars[-1][0]), tz=timezone.utc).date()
         if last_day >= session_day:
             return result                                               # the bank already holds this session
+        if not stale_bank.fits(result, session_day):
+            return result                                               # sessions are missing between: joined on, the gap would read as one day's move
     vol = row[4] if len(row) > 4 and row[4] is not None and math.isfinite(float(row[4])) else None
     result = dict(result)
     result["bars"] = bars + [[t_open, float(row[0]), float(row[1]), float(row[2]), float(row[3]), vol]]
@@ -85,6 +89,13 @@ def banked_ohlc(s3, bucket, symbol, span="day", mult=1):
     if span in ("day", "week", "month") and not result.get("warehouse_empty") and result.get("source_span") == "day" and int(result.get("source_mult") or 1) == 1:
         banks = _banks_for(str(symbol).upper())
         overlay = today_overlay(s3, bucket)
+        t = us_ticker(symbol, banks) if overlay else None
+        if t:
+            try:
+                day = datetime.fromisoformat(str(overlay["session"])).date()
+                result = stale_bank.split_today(s3, bucket, stale_bank.catch_up(s3, bucket, result, t, day), t, day, (overlay.get("rows") or {}).get(t))
+            except (TypeError, ValueError):
+                pass
         return with_forming_bar(result, symbol, banks, overlay, span, mult)
     return result
 

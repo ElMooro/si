@@ -87,6 +87,7 @@ class Book:
 
     def __init__(self, lists, rets, cash, risk, trade=None):
         self.lists, self.rets, self.cash_, self.risk, self.trade = lists, rets, cash, risk, trade or {}
+        self.active = list(LISTS)       # the lists allowed to pick
         self._vol = {}
         self._last_cash = cash[max(cash)] if cash else 0.0
 
@@ -131,8 +132,8 @@ def take(book, m, n_each, need_fwd=True):
     [(sym, list id, place in its list, [every list that has it in its own first five])]."""
     ls = book.lists.get(m) or {}
     seen, out = set(), []
-    fam5 = {k: {book.family(s) for s in (ls.get(k) or [])[:5]} for k in LISTS}
-    for k in LISTS:
+    fam5 = {k: {book.family(s) for s in (ls.get(k) or [])[:5]} for k in book.active}
+    for k in book.active:
         got = 0
         for i, s in enumerate(ls.get(k) or []):
             f = book.family(s)
@@ -141,7 +142,7 @@ def take(book, m, n_each, need_fwd=True):
             if need_fwd and book.fwd(s, m) is None:
                 continue
             seen.add(f)
-            out.append((s, k, i + 1, [q for q in LISTS if q == k or f in fam5[q]]))
+            out.append((s, k, i + 1, [q for q in book.active if q == k or f in fam5[q]]))
             got += 1
             if got == n_each:
                 break
@@ -262,15 +263,24 @@ def grid(book, ms):
     return rows
 
 
-def list_record(book, ms, k, group=None):
-    """one method on the shared yardstick: its first five names held a month (after costs) against its own group and SPY."""
+def is_coin(s):
+    return s.endswith("USD") and s[:-3] in ("BTC", "ETH", "SOL", "XRP", "BNB", "ADA", "DOGE", "LTC") or s in ("IBIT", "ETHA", "FBTC")
+
+
+def list_record(book, ms, k, group=None, n=5, coins=True, taken=None):
+    """one method on the shared yardstick: its first n names held a month (after costs) against its own group. The same
+    exposure counts once (GLD and IAU are one name). coins=False leaves bitcoin and ether out; taken = {month: names}
+    judges the names the rule really took from this list instead."""
     prev, rs = set(), {}
     for m in ms:
-        ss = []
-        for s in (book.lists.get(m) or {}).get(k) or []:
-            if book.fwd(s, m) is not None and s not in BENCH_SAME:
-                ss.append(s)
-            if len(ss) == 5:
+        ss, fam = [], set()
+        for s in (book.lists.get(m) or {}).get(k) or [] if taken is None else taken.get(m) or []:
+            f = book.family(s)
+            if book.fwd(s, m) is None or s in BENCH_SAME or book.ticker(s) in BENCH_SAME or f in fam or (not coins and is_coin(s)):
+                continue
+            fam.add(f)
+            ss.append(s)
+            if len(ss) == n:
                 break
         if not ss:
             continue
@@ -290,12 +300,18 @@ def list_record(book, ms, k, group=None):
     return out, rs
 
 
-def may_pick(rec):
-    """a method may pick when its own engine's test passed and, on this shared yardstick from 2011 on, its first five names
-    grew faster than its own group."""
-    l = rec.get("late") or {}
+def ahead(rec):
+    """the picks grew faster than their own group from 2011 on"""
+    l = (rec or {}).get("late") or {}
     p, g = l.get("picks"), l.get("group")
     return bool(p and g and p["cagr"] > g["cagr"])
+
+
+def may_pick(rec, took=None, no_coins=None):
+    """a method may pick when its own engine's test passed and, on this shared yardstick from 2011 on, it grew faster than its
+    own group three ways: its first five names, the two names the rule really takes from it, and without bitcoin and ether
+    (one coin's run is not a method)."""
+    return ahead(rec) and (took is None or ahead(took)) and (no_coins is None or ahead(no_coins))
 
 
 def outcomes(book, picks, lo=TEST_FROM):

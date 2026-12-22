@@ -158,7 +158,7 @@
   function todayHtml(doc) {
     var b = doc.bench || {}, vmq = find(doc, "vmq") || {}, def = find(doc, "def") || {}, bond = find(doc, "bond") || {}, cv = find(doc, "com_val") || {};
     var st = (doc.stocks || []).slice(0, 5).map(function (r) { return "<b>" + esc(r.t) + "</b>"; }).join(", ");
-    var ds = (doc.stocks || []).slice().sort(function (x, y) { return (y.def || 0) - (x.def || 0); }).slice(0, 5).map(function (r) { return "<b>" + esc(r.t) + "</b>"; }).join(", ");
+    var ds = (doc.top_def || (doc.stocks || []).slice().sort(function (x, y) { return (y.def || 0) - (x.def || 0); })).slice(0, 5).map(function (r) { return "<b>" + esc(r.t) + "</b>"; }).join(", ");
     var bd = (doc.bond || []).slice(0, 3).map(function (r) { return "<b>" + esc(r.name) + "</b>"; }).join(", ");
     var cm = (doc.commodity || []).slice(0, 3).map(function (r) { return "<b>" + esc(r.name) + "</b>"; }).join(", ");
     var g = doc.gem || {};

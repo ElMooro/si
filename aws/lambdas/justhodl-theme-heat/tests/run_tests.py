@@ -94,6 +94,29 @@ def backtest_finds_a_planted_edge_and_judges_it_later():
 
 
 @test
+def returns_are_read_by_date_not_by_bar_count():
+    ds = days(date(2026, 6, 1), 140)
+    spx = [(d, 100.0, 1.0) for d in ds]
+    gap = [(d, 100.0 if i < 90 else 110.0, 1.0) for i, d in enumerate(ds) if i < 95 or i >= 130]       # 35 sessions missing
+    assert B.drel(gap, spx, 21) is None         # that day sits in the hole
+    assert abs(B.dret(gap, 63, spx) - 0.10) < 1e-9
+    stopped = [r for r in gap if r[0] < ds[95]]
+    assert B.drel(stopped, spx, 21) is None and B.dret(stopped, 63, spx) is None
+
+
+@test
+def splits_spin_offs_and_flow_jumps_are_not_read_as_moves():
+    f = [("2026-11-04", 450.41, 10.0), ("2026-11-05", 131.9, 30.0), ("2026-11-06", 136.5, 30.0)]        # SOXX, 3 for 1 on a day it fell 12%
+    out, n = B.split_fix(f)
+    assert n == 1 and abs(out[0][1] - 450.41 / 3) < 1e-6 and abs(out[1][1] / out[0][1] - 1 + 0.1215) < 0.001
+    assert B.corporate_action([("a", 60.0, 1), ("b", 6.0, 1)]) == "b" and B.corporate_action([("a", 60.0, 1), ("b", 30.0, 1)]) is None
+    s = [["2026-12-%02d" % i, 1e6, 1e6, 100.0, "etfg"] for i in range(1, 22)]
+    assert B.window_flows(s, 20, 5, "2026-12-21") == (20e6, 20) and B.window_flows(s, 20, 5, "2026-12-10") == (10e6, 10)
+    s[15] = ["2026-12-16", 9e7, 1e6, 100.0, "etfg"]
+    assert B.window_flows(s, 20, 5, "2026-12-21") == (None, 0)
+
+
+@test
 def heat_weights_keep_a_third_for_inflows_and_renormalise_missing_parts():
     w = B.heat_weights(0.25)
     assert abs(sum(w.values()) - 1) < 1e-12 and abs(w["inflows"] - 1 / 3) < 1e-12

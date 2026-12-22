@@ -141,6 +141,7 @@ def membership(members_now, changes):
 # ------------------------------------------------------------------------------------------------ one stock
 class Stock:
     """One company's monthly closes, returns, market values and statements."""
+    last_me = None              # the last finished month end, set once a run
 
     def __init__(self, t, m, mc, years, sector=None, dead_day=None, ann=None):
         self.t = t
@@ -179,11 +180,12 @@ class Stock:
         return cur, prev, old
 
     def forward(self, d, n):
-        """Return over n months from month end d; a company whose prices stop inside the window counts at its last close."""
+        """Return over n months from month end d; a company whose prices stop inside the window counts at its last close.
+        The running month is no outcome: its "month end" price is only the latest close."""
         a = self.close.get(d)
-        if not a:
-            return None
         e = shift(d, n)
+        if not a or (self.last_me and e > self.last_me):
+            return None
         b = self.close.get(e)
         if b:
             return b / a - 1

@@ -37,7 +37,7 @@ import th_build as B
 from th_catalog import BENCH, THEMES
 
 ENGINE = "justhodl-theme-heat"
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/theme-heat.json"
 HIST = "data/theme-heat/history.json"
@@ -111,8 +111,8 @@ def day(ts):
     return datetime.fromtimestamp(ts / 1000 if ts > 1e11 else ts, tz=timezone.utc).strftime("%Y-%m-%d")
 
 
-def fetch_bars(sym):
-    q = "&nowarehouse=1" if sym.startswith("^") or sym.endswith("=F") else ""
+def fetch_bars(sym, again="", held=None):
+    q = again or ("&nowarehouse=1" if sym.startswith("^") or sym.endswith("=F") else "")
     try:
         js = get_json("%s/yf-ohlc?symbol=%s&range=max&interval=1d%s" % (PROXY, urllib.parse.quote(sym), q), timeout=45)
         rows = []
@@ -124,12 +124,19 @@ def fetch_bars(sym):
             if t is not None and c is not None:
                 rows.append((day(t) if isinstance(t, (int, float)) else str(t)[:10], c, v))
         rows = B.clean_daily(rows)
+        old = (datetime.now(timezone.utc) - timedelta(days=8)).strftime("%Y-%m-%d")
+        if rows and rows[-1][0] < old and not q:     # a stopped bank: ask for the provider's own bars once
+            return fetch_bars(sym, "&nowarehouse=1", rows)
+        if held and (not rows or rows[-1][0] <= held[-1][0]):
+            rows = held
         if sym in FUND_SET:
             rows, _ = B.split_fix(rows)    # funds only: a stock can truly halve in a day
         if len(rows) < 30:
             return sym, None, "%d bars" % len(rows)
         return sym, rows, "proxy"
     except Exception as e:  # noqa: BLE001
+        if held and len(held) >= 30:
+            return sym, held, "proxy"
         return sym, None, str(e)[:80]
 
 
@@ -425,6 +432,8 @@ def run(event=None):
            "boards": boards(themes_out, etf_rows, stock_out),
            "coverage": {"symbols": len(daily), "of": len(syms), "from_bank": sorted(s for s, h in src.items() if h == "bank"),
                         "missing": sorted(s for s in syms if s not in daily), "fund_files": len(fdocs), "wiki_articles": len(arts),
+                        "corporate_actions": {k: d for k, d in ((x, B.corporate_action(daily[x])) for x in sorted(daily) if x not in etf_set and not x.startswith("^")) if d},
+                        "behind": {k: v[-1][0] for k, v in sorted(daily.items()) if B.close_on(v, last_day) is None},
                         "notes": {k: v for k, v in list(notes.items())[:80]}},
            "files": {"history": "/" + HIST, "stocks": "/" + STOCKS, "etfs": "/" + ETFS, "lookup": "/" + LOOKUP},
            "method": method_text(variant, att_w, wiki_w)}
@@ -507,28 +516,36 @@ def flow_monthly(fdocs, cur_month):
     return out
 
 
-def fund_flows(t, fdocs, funds, back=0):
-    """A fund's net creations over 5, 20 and 60 sessions. The ETF universe's own sums come first; where it has none (its
-    daily file is shorter than the window), the sum over the days the file has (at least 5 of 20, 30 of 60)."""
+def fund_flows(t, fdocs, funds, spx_days, back=0):
+    """A fund's net creations over 5, 20 and 60 sessions up to the last S&P 500 session (or `back` sessions before it). The ETF
+    universe's own sums come first; where it has none (its daily file is shorter than the window), the sum over the days the
+    file has (at least 5 of 20, 30 of 60). A fund whose creations stopped more than FLOW_FRESH sessions earlier has no reading:
+    ETF Global's feed ended on Dec 9, and "the last 20 days" of a series that stopped is not the last 20 days."""
     d = fdocs.get(t) or {}
     f = funds.get(t) or {}
     series = d.get("series")
-    s = series_flows(series, end_back=back)
+    end = spx_days[-1 - back]
+    dated = [str(r[0])[:10] for r in series or [] if isinstance(r, list) and len(r) >= 2 and str(r[0])[:10] <= end]
+    as_of = max(dated + ([str(d.get("as_of") or f.get("as_of") or "")[:10]] if back == 0 else []) or [""])
+    s = series_flows([r for r in series or [] if isinstance(r, list) and str(r[0])[:10] <= end])
     aum = (d.get("aum") or f.get("aum")) if back == 0 else (s.get("aum") or d.get("aum") or f.get("aum"))
+    late = sum(1 for x in spx_days if as_of < x <= end)
+    if late > B.FLOW_FRESH:
+        return {"aum": aum or s.get("aum"), "w5": None, "w20": None, "w60": None, "run": None, "days20": 0, "days60": 0, "as_of": as_of or None}
     w5 = d.get("w5", f.get("w5")) if back == 0 else None
     w20 = d.get("w20", f.get("w20")) if back == 0 else None
     w60 = d.get("w60", f.get("w60")) if back == 0 else None
     run_ = d.get("run", f.get("run")) if back == 0 else s.get("run")
     days20, days60 = (20 if w20 is not None else 0), (60 if w60 is not None else 0)
     if w5 is None:
-        w5, _ = B.window_flows(series, 5, 3, back)
+        w5, _ = B.window_flows(series, 5, 3, end)
     if w20 is None:
-        w20, days20 = B.window_flows(series, 20, 5, back)
+        w20, days20 = B.window_flows(series, 20, 5, end)
     if w60 is None:
-        w60, days60 = B.window_flows(series, 60, 30, back)
+        w60, days60 = B.window_flows(series, 60, 30, end)
     if run_ is None:
         run_ = s.get("run")
-    return {"aum": aum or s.get("aum"), "w5": w5, "w20": w20, "w60": w60, "run": run_, "days20": days20, "days60": days60}
+    return {"aum": aum or s.get("aum"), "w5": w5, "w20": w20, "w60": w60, "run": run_, "days20": days20, "days60": days60, "as_of": as_of}
 
 
 def cut(rows, back):
@@ -538,6 +555,7 @@ def cut(rows, back):
 def today_rows(themes, members, daily, spx_rows, fdocs, funds, wiki, variant, back):
     spx = cut(spx_rows, back)
     end_day = spx[-1][0]
+    spx_days = [r[0] for r in spx_rows]
     out = {}
     for th in themes:
         fsyms = [e for e in th["etfs"] if e in daily and len(daily[e]) > 300]
@@ -548,7 +566,7 @@ def today_rows(themes, members, daily, spx_rows, fdocs, funds, wiki, variant, ba
         for e in fsyms:
             rws = [r for r in daily[e] if r[0] <= end_day]
             if len(rws) > 300:
-                per.append((B.dmeasures(rws, spx), B.dret(rws, 21), B.dret(rws, 63), B.dret(rws, 252)))
+                per.append((B.dmeasures(rws, spx), B.dret(rws, 21, spx), B.dret(rws, 63, spx), B.dret(rws, 252, spx)))
         mm = {k: B.median_of([p[0].get(k) for p in per]) for k in ("m1", "m3", "m6", "m12_1")} if per else {}
         r1m, r3m, r12m = (B.median_of([p[i] for p in per]) for i in (1, 2, 3)) if per else (None, None, None)
         names = [n for n in members[th["id"]]["names"] if n in daily] or [e for e in th["etfs"] if e in daily]
@@ -566,7 +584,7 @@ def today_rows(themes, members, daily, spx_rows, fdocs, funds, wiki, variant, ba
                     if d <= end_day:
                         tot[d] = tot.get(d, 0) + v
             reads = B.wiki_surge_daily(sorted(tot.items()))
-        flows = [fund_flows(e, fdocs, funds, back) for e in th["etfs"]]
+        flows = [fund_flows(e, fdocs, funds, spx_days, back) for e in th["etfs"]]
         aum = sum(f["aum"] or 0 for f in flows)
         def share(k):
             ok = [f for f in flows if f.get(k) is not None and f.get("aum")]
@@ -581,6 +599,8 @@ def today_rows(themes, members, daily, spx_rows, fdocs, funds, wiki, variant, ba
                          "mm": mm, "vol": vs, "reads": reads,
                          "aum": aum or None, "w5": w5, "w20": w20, "w60": w60, "p5": p5, "p20": p20, "p60": p60,
                          "r1m": r1m, "r3m": r3m, "r12m": r12m, "names": len(names),
+                         "flow_as_of": max([f["as_of"] for f in flows if f.get("w20") is not None] or [""]) or None,
+                         "flow_funds": [sum(1 for f in flows if f.get("w20") is not None), len(flows)],
                          "flow_days": min([f["days20"] for f in flows if f.get("w20") is not None] or [0])}
     return out
 
@@ -634,7 +654,7 @@ def rank_today(now, ago, W, wiki_w, variant):
                     "reads_surge_pct": _p(math.exp(r["reads"]) - 1) if r["reads"] is not None else None,
                     "aum": _r0(r["aum"]), "flows": {"w5": _r0(r["w5"]), "w20": _r0(r["w20"]), "w60": _r0(r["w60"]),
                                                     "p5": r["p5"], "p20": r["p20"], "p60": r["p60"]},
-                    "names": r["names"], "flow_days": r.get("flow_days")})
+                    "names": r["names"], "flow_days": r.get("flow_days"), "flow_as_of": r.get("flow_as_of"), "flow_funds": r.get("flow_funds")})
     out.sort(key=lambda x: -(x["heat"] if x["heat"] is not None else -1))
     for i, r in enumerate(out):
         r["rank"] = i + 1
@@ -643,19 +663,20 @@ def rank_today(now, ago, W, wiki_w, variant):
 
 def etf_today(themes, daily, spx_rows, fdocs, funds, variant, W, themes_out):
     tmap = {r["id"]: r for r in themes_out}
+    spx_days = [r[0] for r in spx_rows]
     rows = {}
     for th in themes:
         for e in th["etfs"]:
             if e not in daily or e in rows:
                 continue
             d = daily[e]
-            f = fund_flows(e, fdocs, funds, 0)
+            f = fund_flows(e, fdocs, funds, spx_days)
             meta = funds.get(e) or {}
             rows[e] = {"t": e, "name": meta.get("name") or (fdocs.get(e) or {}).get("name"), "theme": th["id"], "theme_name": th["name"],
                        "kind": th["kind"], "mm": B.dmeasures(d, spx_rows), "vol": B.dvol_surge(d), "reads": None,
-                       "aum": f["aum"], "w5": f["w5"], "w20": f["w20"], "w60": f["w60"], "run": f["run"], "days20": f["days20"],
+                       "aum": f["aum"], "w5": f["w5"], "w20": f["w20"], "w60": f["w60"], "run": f["run"], "days20": f["days20"], "flow_as_of": f["as_of"],
                        "p20": B.flow_share(f["w20"], f["aum"]), "p60": B.flow_share(f["w60"], f["aum"]),
-                       "r1m": B.dret(d, 21), "r3m": B.dret(d, 63), "r12m": B.dret(d, 252), "inception": meta.get("inception") or (fdocs.get(e) or {}).get("inception")}
+                       "r1m": B.dret(d, 21, spx_rows), "r3m": B.dret(d, 63, spx_rows), "r12m": B.dret(d, 252, spx_rows), "inception": meta.get("inception") or (fdocs.get(e) or {}).get("inception")}
     sc = pillar_scores(rows, variant, W, 0.0)
     out = []
     for k, r in rows.items():
@@ -666,7 +687,7 @@ def etf_today(themes, daily, spx_rows, fdocs, funds, variant, W, themes_out):
                     "ret": {"1m": _p(r["r1m"]), "3m": _p(r["r3m"]), "12m": _p(r["r12m"])},
                     "volume_surge_pct": _p(math.exp(r["vol"]) - 1) if r["vol"] is not None else None,
                     "aum": _r0(r["aum"]), "flows": {"w5": _r0(r["w5"]), "w20": _r0(r["w20"]), "w60": _r0(r["w60"]),
-                                                    "p20": r["p20"], "p60": r["p60"], "run": r["run"], "days20": r["days20"]}})
+                                                    "p20": r["p20"], "p60": r["p60"], "run": r["run"], "days20": r["days20"], "as_of": r["flow_as_of"]}})
     out.sort(key=lambda x: -(x["heat"] if x["heat"] is not None else -1))
     for i, r in enumerate(out):
         r["rank"] = i + 1
@@ -688,13 +709,15 @@ def stocks_today(themes, members, daily, spx_rows, stock_rows, variant, W, theme
         if n not in daily or len(daily[n]) < 300:
             continue
         d = daily[n]
+        if B.corporate_action(d):
+            continue                # a spin-off or merger payout: the price fell, the holder's money did not
         s = stock_rows.get(n) or stock_rows.get(n.replace("-", ".")) or {}
         cap = s.get("cap")
         lt20 = s.get("lt20")
         rows[n] = {"mm": B.dmeasures(d, spx_rows), "vol": B.dvol_surge(d), "reads": None,
                    "p20": round(1e4 * lt20 / cap, 2) if (lt20 is not None and cap) else None,
                    "p60": s.get("lt5_bp"), "cap": cap, "lt20": lt20, "name": s.get("n"), "sector": s.get("sec"), "industry": s.get("ind"),
-                   "r1m": B.dret(d, 21), "r3m": B.dret(d, 63), "r12m": B.dret(d, 252), "close": d[-1][1]}
+                   "r1m": B.dret(d, 21, spx_rows), "r3m": B.dret(d, 63, spx_rows), "r12m": B.dret(d, 252, spx_rows), "close": d[-1][1]}
     sc = pillar_scores(rows, variant, W, 0.0)
     out = []
     for k, r in rows.items():
@@ -715,14 +738,14 @@ def stocks_today(themes, members, daily, spx_rows, stock_rows, variant, W, theme
 
 def bench_row(daily, spx_rows, fdocs, funds, variant):
     d = daily.get(BENCH["fund"]) or spx_rows
-    fl = [fund_flows(t, fdocs, funds) for t in BENCH["funds"]]
+    fl = [fund_flows(t, fdocs, funds, [r[0] for r in spx_rows]) for t in BENCH["funds"]]
     ok = [f for f in fl if f["w20"] is not None and f["aum"]]
     w20 = sum(f["w20"] for f in ok) if ok else None
     aum = sum(f["aum"] for f in ok) if ok else None
     ok60 = [f for f in fl if f["w60"] is not None and f["aum"]]
     w60 = sum(f["w60"] for f in ok60) if ok60 else None
     return {"id": "spx", "name": "S&P 500", "t": BENCH["fund"], "funds": BENCH["funds"],
-            "ret": {"1m": _p(B.dret(spx_rows, 21)), "3m": _p(B.dret(spx_rows, 63)), "12m": _p(B.dret(spx_rows, 252))},
+            "ret": {"1m": _p(B.dret(spx_rows, 21, spx_rows)), "3m": _p(B.dret(spx_rows, 63, spx_rows)), "12m": _p(B.dret(spx_rows, 252, spx_rows))},
             "volume_surge_pct": _p(math.exp(B.dvol_surge(d)) - 1) if B.dvol_surge(d) is not None else None,
             "flows": {"w20": _r0(w20), "w60": _r0(w60), "p20": B.flow_share(w20, aum), "p60": B.flow_share(w60, aum)},
             "aum": _r0(aum), "close": round(spx_rows[-1][1], 2), "as_of": spx_rows[-1][0]}
@@ -762,7 +785,7 @@ def method_text(variant, att_w, wiki_w):
         "Momentum = %s return against the S&P 500, ranked across themes." % names.get(variant, variant),
         "Attention = how much more the theme's stocks are traded than usual (dollar volume of the last 21 sessions against the 252 before, median name)%s." %
         ("" if wiki_w <= 0 else ", blended with readers of its Wikipedia articles (last 30 days against the year before, weight %s)" % wiki_w),
-        "Inflows = net creations into the theme's funds over the last 20 and 60 sessions as a share of their assets (issuer shares x NAV).",
+        "Inflows = net creations into the theme's funds over the last 20 and 60 sessions as a share of their assets (issuer shares x NAV). A fund whose creations are more than %d sessions behind prices has no reading." % B.FLOW_FRESH,
         "Heat = momentum x %.0f%% + attention x %.0f%% + inflows x 33%%, each ranked 0-100 against every theme." % (100 * (1 - B.FLOW_WEIGHT) * (1 - att_w), 100 * (1 - B.FLOW_WEIGHT) * att_w),
         "The momentum measure and the volume weight were picked on signal months 1996-2010 (best t of the hottest five against the average theme, next month) and judged on 2011 onward; readership was tried on 2016-2020 and judged 2021 on.",
         "Stocks: the same three parts on each stock (inflows = funds' net creations looked through to the stock, as basis points of its market value).",

@@ -92,7 +92,9 @@
     var b = doc.benchmark || {}, r = doc.record || {}, o = r.order || {}, q = r.bands || {};
     var better = (doc.picks || []).filter(function (p) { return num(p.reward_risk) && num(b.reward_risk) && p.reward_risk > b.reward_risk; }).length;
     var a = [];
+    if (r.none_qualified) a.push("None of the methods passes its own test since 2011, so read this list as ideas, not as tested trades.");
     a.push(better ? better + " of " + doc.picks.length + " trades show more reward for risk than the S&P 500." : "None of these trades shows more reward for risk than the S&P 500 itself.");
+    a.push("Within a method, reward for risk mostly says how calm a name is: the expected gain is sized to its own swings.");
     a.push("The bad case is what 1 in 10 past picks did or worse, the good case what 1 in 10 did or better, sized to each name's own swings." + (num(q.below_bad_pct) ? " Checked after 2010, " + q.below_bad_pct.toFixed(0) + "% ended below the bad case." : ""));
     if (o.first_half && o.second_half) a.push(o.first_half.sharpe > o.second_half.sharpe ? "The top half of the list did better for its risk than the bottom half since 2011." : "The order is by reward for risk, but since 2011 the top half has not done better than the bottom half. The test held all of them equally.");
     a.push("The 15% stop is optional: across stocks it cut the worst losses by more than half and cost part of the average gain.");
@@ -148,7 +150,7 @@
       "<tr class='bench'><td>S&amp;P 500</td><td>benchmark</td><td class='num'>" + pp(spx.cagr) + "</td><td></td><td></td><td></td><td class='num'>" + f2(spx.sharpe) + "</td><td class='num'>" + pp(spx.mdd) + "</td><td class='note'>Held all the time, dividends in.</td></tr>";
     h += ms.map(function (m) {
       var l = m.record.late, g = l.picks.cagr - l.group.cagr;
-      return "<tr><td><a href='" + esc(m.page) + "'>" + esc(m.name) + "</a></td><td class='" + (m.may_pick ? "pos" : "neg") + "'>" + (m.may_pick ? "Yes" : "No") + "</td><td class='num'>" + pp(l.picks.cagr) + "</td><td class='num'>" + pp(l.group.cagr) + "</td><td class='num " + cls(g) + "'>" + pc(g) + "</td><td class='num'>" + f2(l.t_group) + "</td><td class='num'>" + f2(l.picks.sharpe) + "</td><td class='num'>" + pp(l.picks.mdd) + "</td><td class='note'>" + esc(cap(m.what)) + ".</td></tr>";
+      return "<tr><td><a href='" + esc(m.page) + "'>" + esc(m.name) + "</a></td><td class='" + (m.may_pick ? "pos" : "neg") + "'>" + (m.may_pick ? "Yes" : "No") + "</td><td class='num'>" + pp(l.picks.cagr) + "</td><td class='num'>" + pp(l.group.cagr) + "</td><td class='num " + cls(g) + "'>" + pc(g) + "</td><td class='num'>" + f2(l.t_group) + "</td><td class='num'>" + f2(l.picks.sharpe) + "</td><td class='num'>" + pp(l.picks.mdd) + "</td><td class='note'>" + esc(cap(m.what)) + "." + (m.may_pick || !m.why_not ? "" : " <b>Left out:</b> " + esc(m.why_not)) + "</td></tr>";
     }).join("");
     h += "<tr class='grp'><td colspan='9'>Tested the same way and left out</td></tr>" + (doc.not_picking || []).map(function (x) {
       return "<tr><td><a href='" + esc(x[1]) + "'>" + esc(x[0]) + "</a></td><td class='neg'>No</td><td class='num'>" + pp(x[2]) + "</td><td class='num'>" + pp(x[3]) + "</td><td class='num neg'>" + pc(x[2] - x[3]) + "</td><td></td><td></td><td></td><td class='note'>" + esc(x[4]) + "</td></tr>";
@@ -156,7 +158,7 @@
     return h + "</tbody></table></div>";
   }
   function nextHtml(doc) {
-    return (doc.methods || []).map(function (m) {
+    return (doc.methods || []).filter(function (m) { return m.may_pick !== false; }).map(function (m) {
       return "<div class='bt-card'><h3><a href='" + esc(m.page) + "'>" + esc(m.name) + "</a></h3><p>" + esc(cap(m.what)) + ".</p><ol>" + ((doc.lists || {})[m.id] || []).map(function (x) { return "<li><b>" + esc(x.t) + "</b> " + esc(x.name) + "</li>"; }).join("") + "</ol></div>";
     }).join("");
   }

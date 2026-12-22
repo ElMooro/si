@@ -12,6 +12,8 @@ so its weight (a third) is fixed and said so.
 """
 from __future__ import annotations
 
+from bisect import bisect_right
+from datetime import date
 import math
 from statistics import mean, median, pstdev
 
@@ -52,8 +54,9 @@ SPLITS = (2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100)
 
 
 def split_fix(rows):
-    """Undo share splits a bar source left unadjusted: a one-day move within 3% of an exact split ratio (1:2, 3:1 ...)
-    and larger than 45% rescales every earlier close (volume the other way). -> (rows, number of fixes)"""
+    """Undo share splits a bar source left unadjusted, for unleveraged funds: a one-day move larger than 45% is a split, and it
+    is the one whose ratio is nearest once the day's own market move is allowed for (15%: SOXX went 3-for-1 on a day it fell
+    12%). Every earlier close is rescaled, volume the other way. -> (rows, number of fixes)"""
     if len(rows) < 2:
         return rows, 0
     out = list(rows)
@@ -65,18 +68,25 @@ def split_fix(rows):
         r = b / a
         if 0.55 < r < 1.8:
             continue
-        hit = None
-        for k in SPLITS:
-            for target in (1.0 / k, float(k)):
-                if abs(r / target - 1) <= 0.03:
-                    hit = target
-        if hit is None:
+        hit = min((t for k in SPLITS for t in (1.0 / k, float(k))), key=lambda t: abs(math.log(r / t)))
+        if abs(math.log(r / hit)) > math.log(1.15):
             continue
         fixes += 1
         for j in range(i):
             d, c, v = out[j]
             out[j] = (d, c * hit, (v / hit) if v else v)
     return out, fixes
+
+
+CORP_DROP = 0.4   # a stock that closes 60% lower in a day has nearly always handed part of itself to its holders
+
+
+def corporate_action(rows, days=300):
+    """the day of a one-session loss over 60% in the last `days` sessions, or None: its returns are not what a holder made"""
+    for i in range(max(1, len(rows) - days), len(rows)):
+        if rows[i][1] / rows[i - 1][1] < CORP_DROP:
+            return rows[i][0]
+    return None
 
 
 def to_monthly(rows):
@@ -359,13 +369,15 @@ def plausible(row):
     return abs(row[1]) <= MAX_DAY_SHARE * aum
 
 
-def window_flows(series, n, min_days, end_back=0):
-    """sum of the last n daily net creations (or as many as exist, at least min_days) and the days used"""
-    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 2 and r[1] is not None and plausible(r)]
-    if end_back:
-        rows = rows[:-end_back] if len(rows) > end_back else []
+FLOW_FRESH = 5         # sessions a fund's creations may trail the prices before they stop counting as "the last 20 days"
+
+
+def window_flows(series, n, min_days, end_day=None):
+    """sum of the last n daily net creations up to end_day (or as many as exist, at least min_days) and the days used; None when
+    a day in the window is a data jump, because the day that undoes it may fall outside the window"""
+    rows = [r for r in series or [] if isinstance(r, list) and len(r) >= 2 and r[1] is not None and (not end_day or str(r[0])[:10] <= end_day)]
     part = rows[-n:]
-    if len(part) < min_days:
+    if len(part) < min_days or not all(plausible(r) for r in part):
         return None, 0
     return sum(r[1] for r in part), len(part)
 
@@ -384,28 +396,24 @@ def pick_rule(panel, fwd, months_train):
 
 
 # ---------------------------------------------------------------- today (daily)
-def drel(rows, spx_rows, k, skip=0):
-    """Daily: return over k sessions (ending `skip` sessions back) minus the S&P 500's over the same dates."""
-    if len(rows) < k + skip + 1:
+def close_on(rows, d, slack=7):
+    """the last close on or before day d, None when the newest one is more than `slack` calendar days older"""
+    i = bisect_right(rows, d, key=lambda r: r[0]) - 1
+    if i < 0 or (date.fromisoformat(d) - date.fromisoformat(rows[i][0])).days > slack:
         return None
-    end, start = rows[-1 - skip], rows[-1 - k]
-    sd = {d: c for d, c, _ in spx_rows[-(k + skip + 400):]}
-    a, b = sd.get(start[0]), sd.get(end[0])
-    if a is None or b is None:
-        a, b = _near(spx_rows, start[0]), _near(spx_rows, end[0])
+    return rows[i][1]
+
+
+def drel(rows, spx_rows, k, skip=0):
+    """Return over k S&P 500 sessions (ending `skip` sessions back) minus the S&P 500's over the same dates. Dates, not bar
+    counts: a missing stretch, a stopped series or a coin that trades at weekends would otherwise be compared over other days."""
+    if len(spx_rows) < k + 1:
+        return None
+    end, start = spx_rows[-1 - skip], spx_rows[-1 - k]
+    a, b = close_on(rows, start[0]), close_on(rows, end[0])
     if not (a and b):
         return None
-    return (end[1] / start[1]) / (b / a) - 1
-
-
-def _near(rows, d):
-    best = None
-    for dd, c, _ in rows[-1500:]:
-        if dd <= d:
-            best = c
-        else:
-            break
-    return best
+    return (b / a) / (end[1] / start[1]) - 1
 
 
 def dmeasures(rows, spx_rows):
@@ -413,10 +421,12 @@ def dmeasures(rows, spx_rows):
             "m12_1": drel(rows, spx_rows, 252, skip=21)}
 
 
-def dret(rows, k):
-    if len(rows) < k + 1:
+def dret(rows, k, spx_rows):
+    """return over the last k S&P 500 sessions, by date"""
+    if len(spx_rows) < k + 1:
         return None
-    return rows[-1][1] / rows[-1 - k][1] - 1
+    a, b = close_on(rows, spx_rows[-1 - k][0]), close_on(rows, spx_rows[-1][0])
+    return b / a - 1 if a and b else None
 
 
 def dvol_surge(rows, recent=21, base=252):
