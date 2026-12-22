@@ -260,7 +260,7 @@ def look(t):
     t.page.keyboard.type("Buy zone", delay=25)
     t.wait()
     t.shot("09_text_typing")
-    t.tap(*t.at(0.75, 0.80))
+    t.tap(*t.at(0.75, 0.62))                                        # above the phone's bar
     d = ev(t.page, LAST)
     t.ok("text is typed on the chart itself", d and d["kind"] == "text" and (d.get("label") or d.get("text")) == "Buy zone", d)
     t.clear()
