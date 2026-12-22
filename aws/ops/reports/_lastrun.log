@@ -1,25 +1,23 @@
-executing-against: 67acdc3c33a4af3c1e3566e62b42fe1a4237e889
-[01:31:56] INIT_START Runtime Version: python:3.12.mainlinev2.v88	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:c559a5e0257dabe85f1b7074e33b24bd98079da6b7f49a199748340fcba88509
-[01:31:56] START RequestId: fbbf65ff-3a92-4447-885b-f4bc7f4605cc Version: $LATEST
-[01:31:56] [ERROR] RuntimeError: missing key: FMP False, FRED False
-Traceback (most recent call last):
-  File "/var/task/lambda_function.py", line 261, in lambda_handler
-    return run(event, context)
-  File "/var/task/lambda_function.py", line 230, in run
-    raise RuntimeError("missing key: FMP %s, FRED %s" % (bool(fmp), bool(fkey)))
-[01:31:56] END RequestId: fbbf65ff-3a92-4447-885b-f4bc7f4605cc
-[01:31:56] REPORT RequestId: fbbf65ff-3a92-4447-885b-f4bc7f4605cc	Duration: 297.77 ms	Billed Duration: 438 ms	Memory Size: 3008 MB	Max Memory Used: 92 MB	Init Duration: 140.17 ms	
-XRAY TraceId: 1-6b29ce16-1d7912d22f8758de40149ed7	SegmentId: 6c5ccd0b18248a33	Sampled: true
-[01:31:56] INIT_START Runtime Version: python:3.12.mainlinev2.v88	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:c559a5e0257dabe85f1b7074e33b24bd98079da6b7f49a199748340fcba88509
-[01:31:56] START RequestId: 9a6b29d1-6c5f-4cf3-9827-e451d821d6cf Version: $LATEST
-[01:31:56] stocks: 943 of 1182 members since 1996 read from the asset picker's bank; report dates for 1012
-[01:31:56] inputs: 14 funds, 46 markets, 42 FRED series; latest close 2026-12-21, last finished month 2026-11-30
-[01:31:56] stocks: 371 months, 501 members scored today (2026-12-31)
-[01:31:56] assets: sectors 11, countries 17, commodities 18, bonds 20, dual momentum holds us
-[01:31:56] wrote {'monthly': 37066, 'doc': 22738, 'record': 91869, 'stocks': 68775}, 497 symbol files in 98.8 s
-[01:31:56] END RequestId: 9a6b29d1-6c5f-4cf3-9827-e451d821d6cf
-[01:31:56] REPORT RequestId: 9a6b29d1-6c5f-4cf3-9827-e451d821d6cf	Duration: 99000.87 ms	Billed Duration: 99164 ms	Memory Size: 3008 MB	Max Memory Used: 799 MB	Init Duration: 163.00 ms	
-XRAY TraceId: 1-6b29d196-28e28b5260929d7845a5c848	SegmentId: b1f43ea27969bdf2	Sampled: true
-[01:31:56] ✅ read 14 log lines
+executing-against: 581a69ff3845cbe83badacbdbd360224b8a5ef4b
+── 1. code and runs ──
+[01:37:35] ✅ pick-models 1.2.0 published: {"engine": "justhodl-pick-models", "version": "1.2.0", "at": "2026-12-22T01:26:14+00:00", "as_of": "2026-12-21", "month_end": "2026-11-30", "counts": {"edge": 5, "risk": 7, "none": 14}, "stocks": 501, "sym_written": 497, "bytes": {"monthly": 37066, "doc": 22738, "record": 91869, "stocks": 68775}, "elapsed_seconds": 98.8}
+[01:37:38] tool-verdicts: {"headline": "24 tools are proven, 28 cut risk, 52 moved to reference and 21 were never tested.", "counts": {"edge": 24, "risk": 28, "weak": 6, "none": 46, "untested": 21}, "missing": [], "not_read": [], "changes": [{"date": "2026-12-22", "id": "pm_annprem", "name": "Picking model: Earnings-month premium", "from": "untested", "to": "edge"}, {"date": "2026-12-22", "id": "ddwarn", "name": "Default-risk warning", "from": "untested", "to": "risk"}, {"date": "2026-12-22", "id": "pm_dd", "name": "Picking model: Distance to default", "from": "untested", "to": "risk"}, {"date": "2026-12-22", "id": "pm
+── 2. documents ──
+[01:37:38] ✅ all nine new models published
+[01:37:38] ✅ default-risk warning: verdict risk, 79 flagged
+[01:37:38] ✅ tested-and-left-out list published
+[01:37:38] ✅ tool verdicts list every new tool
+── 3. live pages ──
+[01:37:38] ✅ justhodl.ai serves the new pick-models page and script
+[01:37:38] installing playwright
+[01:37:44] desktop: {"ready": "1", "tiles": 4, "tileText": "Flagged today79S&P 500 members in the riskiest fifth by distance to default | Crash odds 2011-20262.1xfell 15%+ the next month 6.5% of the time vs 3.1% for all members | Crash odds 1996-20101.9xwhen the rule was set: 9.7% vs 5.2% | VerdictCUTS RISKaverage month +0.00% vs all members since 2011 (t 0.01): a crash warning, not a return signal", "first": "SPY", "rows": 80, "ids": ["vmq", "bond_mom", "annprem", "bond", "season", "com_val", "high52", "def", "dd", "lowvol", "lowbeta", "lowcorr", "nsi", "resmom", "qmj", "indmom", "agr", "lowivol", "gpa", "sector", "strev", "magic", "lowdbeta", "country", "gem", "com_mom"], "head": ["#", "Stock", "Sector", "V+M+Q", "Defensive", "Resid mom", "52w high", "Industry mom", "Low beta", "Buybacks", "Asset growth", "Magic", "QMJ", "Earnings month", "Seasonal", "Default safety", "Low vol", "Low corr", "Traps"], "chips": 14, "left": 6, "nan": false, "wide": false}
+[01:37:44] ✅ desktop: default-risk warning (S&P 500 first, 80 rows), nine new models in the scorecard, new columns, left-out list
+[01:37:44] ✅ desktop: page fits the screen width
+[01:37:47] ✅ desktop: proven-tools.html lists the new tools
+[01:37:50] phone-390: {"ready": "1", "tiles": 4, "tileText": "Flagged today79S&P 500 members in the riskiest fifth by distance to default | Crash odds 2011-20262.1xfell 15%+ the next month 6.5% of the time vs 3.1% for all members | Crash odds 1996-20101.9xwhen the rule was set: 9.7% vs 5.2% | VerdictCUTS RISKaverage month +0.00% vs all members since 2011 (t 0.01): a crash warning, not a return signal", "first": "SPY", "rows": 80, "ids": ["vmq", "bond_mom", "annprem", "bond", "season", "com_val", "high52", "def", "dd", "lowvol", "lowbeta", "lowcorr", "nsi", "resmom", "qmj", "indmom", "agr", "lowivol", "gpa", "sector", "strev", "magic", "lowdbeta", "country", "gem", "com_mom"], "head": ["#", "Stock", "Sector", "V+M+Q", "Defensive", "Resid mom", "52w high", "Industry mom", "Low beta", "Buybacks", "Asset growth", "Magic", "QMJ", "Earnings month", "Seasonal", "Default safety", "Low vol", "Low corr", "Traps"], "chips": 14, "left": 6, "nan": false, "wide": false}
+[01:37:50] ✅ phone-390: default-risk warning (S&P 500 first, 80 rows), nine new models in the scorecard, new columns, left-out list
+[01:37:50] ✅ phone-390: page fits the screen width
+[01:37:53] ✅ phone-390: proven-tools.html lists the new tools
+[01:37:53] ✅ hf tools batch 4 live: engine, verdicts, pick-models page and proven tools, desktop and phone
 
-→ Report written to aws/ops/reports/latest/ops_15002_pick_models_logs.md
+→ Report written to aws/ops/reports/latest/ops_15003_hf_tools4_run_proof.md
