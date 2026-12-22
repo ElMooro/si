@@ -38,7 +38,8 @@ async def look(r, bad):
         pg = await ctx.new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)[:160]))
-        await pg.goto(B + "why.html?ticker=KO", wait_until="domcontentloaded", timeout=45000)
+        await pg.goto(B + "downloads.html", wait_until="domcontentloaded", timeout=45000)
+        await pg.wait_for_timeout(5000)
         await pg.evaluate("() => localStorage.setItem('justhodl_watchlist_v1', JSON.stringify(['BK','PSKY','WBD','KO']))")
         await pg.goto(B + "chart.html?symbol=SPY", wait_until="domcontentloaded", timeout=45000)
         await pg.wait_for_timeout(15000)
@@ -66,8 +67,12 @@ def main():
     bad = []
     with report(NAME) as r:
         r.heading("ops 14840 - changed tickers on the live site")
-        ren = get(P + "/data/ticker-changes.json").get("renamed") or {}
-        ids = sorted({x for li in get(P + "/data/tv-watchlists.json").get("lists", []) for x in li.get("symbols") or []})
+        S = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com"
+        for u in (P + "/data/ticker-changes.json", P + "/data/tv-watchlists.json", "https://justhodl.ai/data/ticker-changes.json"):
+            d = get(u)
+            r.log("%s: %s" % (u.split("/", 3)[2] + "/" + u.split("/", 3)[3], d.get("http") or list(d)[:4]))
+        ren = get(S + "/data/ticker-changes.json").get("renamed") or {}
+        ids = sorted({x for li in get(S + "/data/tv-watchlists.json").get("lists", []) for x in li.get("symbols") or []})
         good = 0
         for s in [x for x in ids if x.count(":") == 1 and x.split(":")[0] in VEN and x.split(":")[1] in ren]:
             j = get(P + "/series?id=" + urllib.parse.quote(s, safe="") + "&nocache=1")
