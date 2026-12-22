@@ -975,6 +975,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- hedge fund tools batch 4 (Khalid, Dec 22 "Do deep research and add any tools taht hedge funds and institutional investors use that arent in my system yet"):
+  // the picking models page shows the default-risk warning (distance to default), S&P 500 first, and the new models in its scorecard
+  { const href = '/pick-models.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-pm-ready')!=='1')return '';var r=document.getElementById('pm-risk');if(!r)return '';var rows=[].slice.call(r.querySelectorAll('tr[data-sym]'));var sc=document.querySelectorAll('#pm-score tr[data-id]');var ids=[].map.call(sc,function(x){return x.getAttribute('data-id')});if(!r.querySelector('.pm-tile'))return JSON.stringify({waiting:true,ids:ids.length});return JSON.stringify({first:rows.length?rows[0].getAttribute('data-sym'):null,rows:rows.length,tiles:r.querySelectorAll('.pm-tile').length,dd:ids.indexOf('dd')>=0,ann:ids.indexOf('annprem')>=0,lowvol:ids.indexOf('lowvol')>=0,left:document.querySelectorAll('#pm-leftout li').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('picking models show the default-risk warning (S&P 500 first) and the new hedge fund models in the scorecard', !!v && !v.waiting && v.first === 'SPY' && v.rows >= 10 && v.tiles === 4 && v.dd && v.ann && v.lowvol && v.left >= 5, v || (st && st.title));
+    await T((t, a) => t.execInTab(a[0], a[1]), [st && st.id, "(function(){var s=document.getElementById('s-risk');if(s)s.scrollIntoView();return 1})()"]).catch(() => {});
+    await sleep(2000);
+    await windowShot('19k2-default-risk');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
