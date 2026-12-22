@@ -9382,91 +9382,91 @@
 "k":"wb_gem",
 "t":"CORENS",
 "c":"prices",
-"n":"Core CPI,not seas.adj"
+"n":"Core consumer price index, not seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"CORESA",
 "c":"prices",
-"n":"Core CPI,seas.adj"
+"n":"Core consumer price index, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"CPTOTNSXN",
 "c":"prices",
-"n":"CPI Price, nominal"
+"n":"Consumer price index"
 },
 {
 "k":"wb_gem",
 "t":"CPTOTSAXMZGY",
 "c":"prices",
-"n":"CPI Price, % y-o-y, median weighted, seas. adj."
+"n":"Consumer price inflation, change on a year earlier, median weighted, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"CPTOTSAXN",
 "c":"prices",
-"n":"CPI Price, nominal, seas. adj."
+"n":"Consumer price index, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"CPTOTSAXNZGY",
 "c":"prices",
-"n":"CPI Price, % y-o-y, nominal, seas. adj."
+"n":"Consumer price inflation, change on a year earlier, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"DMGSRMRCHNSCD",
 "c":"trade",
-"n":"Imports Merchandise, Customs, current US$, millions"
+"n":"Imports of goods, customs, current US$, millions"
 },
 {
 "k":"wb_gem",
 "t":"DMGSRMRCHNSKD",
 "c":"trade",
-"n":"Imports Merchandise, Customs, constant US$, millions"
+"n":"Imports of goods, customs, constant US$, millions"
 },
 {
 "k":"wb_gem",
 "t":"DMGSRMRCHNSXD",
 "c":"trade",
-"n":"Imports Merchandise, Customs, Price, US$"
+"n":"Imports of goods, price index, US$"
 },
 {
 "k":"wb_gem",
 "t":"DMGSRMRCHSACD",
 "c":"trade",
-"n":"Imports Merchandise, Customs, current US$, millions, seas. adj."
+"n":"Imports of goods, customs, current US$, millions, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"DMGSRMRCHSAKD",
 "c":"trade",
-"n":"Imports Merchandise, Customs, constant US$, millions, seas. adj."
+"n":"Imports of goods, customs, constant US$, millions, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"DMGSRMRCHSAXD",
 "c":"trade",
-"n":"Imports Merchandise, Customs, Price, US$, seas. adj."
+"n":"Imports of goods, price index, US$, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"DPANUSLCU",
 "c":"fx",
-"n":"Official exchange rate, LCU per USD, period average"
+"n":"Official exchange rate, local currency per US dollar, period average"
 },
 {
 "k":"wb_gem",
 "t":"DPANUSSPB",
 "c":"fx",
-"n":"Exchange rate, new LCU per USD extended backward, period average"
+"n":"Exchange rate, new local currency per US dollar extended backward, period average"
 },
 {
 "k":"wb_gem",
 "t":"DPANUSSPF",
 "c":"fx",
-"n":"Exchange rate, old LCU per USD extended forward, period average"
+"n":"Exchange rate, old local currency per US dollar extended forward, period average"
 },
 {
 "k":"wb_gem",
@@ -9478,49 +9478,49 @@
 "k":"wb_gem",
 "t":"DSTKMKTXN",
 "c":"money",
-"n":"Stock Markets, LCU"
+"n":"Stock Markets, local currency"
 },
 {
 "k":"wb_gem",
 "t":"DXGSRMRCHNSCD",
 "c":"trade",
-"n":"Exports Merchandise, Customs, current US$, millions"
+"n":"Exports of goods, customs, current US$, millions"
 },
 {
 "k":"wb_gem",
 "t":"DXGSRMRCHNSKD",
 "c":"trade",
-"n":"Exports Merchandise, Customs, constant US$, millions"
+"n":"Exports of goods, customs, constant US$, millions"
 },
 {
 "k":"wb_gem",
 "t":"DXGSRMRCHNSXD",
 "c":"trade",
-"n":"Exports Merchandise, Customs, Price, US$"
+"n":"Exports of goods, price index, US$"
 },
 {
 "k":"wb_gem",
 "t":"DXGSRMRCHSACD",
 "c":"trade",
-"n":"Exports Merchandise, Customs, current US$, millions, seas. adj."
+"n":"Exports of goods, customs, current US$, millions, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"DXGSRMRCHSAKD",
 "c":"trade",
-"n":"Exports Merchandise, Customs, constant US$, millions, seas. adj."
+"n":"Exports of goods, customs, constant US$, millions, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"DXGSRMRCHSAXD",
 "c":"trade",
-"n":"Exports Merchandise, Customs, Price, US$, seas. adj."
+"n":"Exports of goods, price index, US$, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"IMPCOV",
 "c":"trade",
-"n":"Foreign Reserves, Months Import Cover, Goods"
+"n":"Foreign reserves, months of import cover"
 },
 {
 "k":"wb_gem",
@@ -9532,37 +9532,41 @@
 "k":"wb_gem",
 "t":"IPTOTSAKD",
 "c":"output",
-"n":"Industrial Production, constant US$, seas. adj."
+"n":"Industrial Production, constant US$, seasonally adjusted"
 },
 {
 "k":"wb_gem",
 "t":"NEER",
 "c":"fx",
-"n":"Nominal Effecive Exchange Rate"
+"n":"Nominal Effective Exchange Rate"
 },
 {
 "k":"wb_gem",
 "t":"NYGDPMKTPSACD",
 "c":"gdp",
-"n":"GDP,current US$,millions,seas. adj."
+"n":"GDP, current US$,millions,seasonally adjusted",
+"q":1
 },
 {
 "k":"wb_gem",
 "t":"NYGDPMKTPSACN",
 "c":"gdp",
-"n":"GDP,current LCU,millions,seas. adj."
+"n":"GDP, current local currency,millions,seasonally adjusted",
+"q":1
 },
 {
 "k":"wb_gem",
 "t":"NYGDPMKTPSAKD",
 "c":"gdp",
-"n":"GDP,constant 2010 US$,millions,seas. adj."
+"n":"GDP, constant 2010 US$,millions,seasonally adjusted",
+"q":1
 },
 {
 "k":"wb_gem",
 "t":"NYGDPMKTPSAKN",
 "c":"gdp",
-"n":"GDP,constant 2010 LCU,millions,seas. adj."
+"n":"GDP, constant 2010 local currency,millions,seasonally adjusted",
+"q":1
 },
 {
 "k":"wb_gem",
@@ -9574,7 +9578,7 @@
 "k":"wb_gem",
 "t":"RETSALESSA",
 "c":"retail",
-"n":"Retail Sales Volume,Index"
+"n":"Retail Sales Volume, index"
 },
 {
 "k":"wb_gem",
@@ -9592,7 +9596,7 @@
 "k":"wb_gem",
 "t":"UNEMPSA_",
 "c":"jobs",
-"n":"Unemployment rate,Percent"
+"n":"Unemployment rate"
 }
 ]
 },

@@ -487,16 +487,13 @@ def cbs_nl(net, e):
     base = "https://opendata.cbs.nl/ODataApi/odata/%s/" % e["t"]
     props = net.json(base + "DataProperties?$format=json")["value"]
     topics = {p["Key"]: (N.clean(p["Title"]), N.clean(p.get("Unit"))) for p in props if p.get("Type") == "Topic" and p.get("Key")}
+    props_title = {p["Key"]: N.clean(p["Title"]) for p in props if p.get("Key")}
     dims = [p["Key"] for p in props if p.get("Type") in ("Dimension", "GeoDimension", "GeoDetail")]
     lab = {d: {r["Key"]: N.clean(r["Title"]) for r in net.json(base + d + "?$format=json&$select=Key,Title")["value"]} for d in dims}
-    f = ("&$filter=" + urllib.parse.quote(e["filter"])) if e.get("filter") else ""
-    rows, skip = [], 0
-    while True:
-        part = net.json(base + "TypedDataSet?$format=json&$top=10000&$skip=%d%s" % (skip, f), wall=100)["value"]
-        rows += part
-        skip += len(part)
-        if len(part) < 10000 or skip >= 60000:
-            break
+    pick = N.choose([(d, props_title.get(d, d), list(lab[d]), list(lab[d].values())) for d in dims if lab[d]], e.get("smax", 24), e.get("home"))
+    cond = ["(%s)" % " or ".join("%s eq '%s'" % (d, k.replace("'", "''")) for k in ks) for d, ks in pick.items() if len(ks) < len(lab[d])]
+    cond.append("(substringof('MM',Periods) or substringof('KW',Periods) or substringof('JJ',Periods))")
+    rows = net.json(base + "TypedDataSet?$format=json&$filter=" + urllib.parse.quote(" and ".join(cond)), wall=100)["value"]
     acc = {}
     for r in rows:
         p = r.get("Periods") or ""
@@ -601,7 +598,7 @@ def wb_gem(net, e):
     out, page = {}, 1
     names = {}
     while page < 30:
-        d = net.json("https://api.worldbank.org/v2/country/all/indicator/%s?source=15&format=json&per_page=20000&page=%d&date=1987M01:2100M12" % (e["t"], page), wall=120)
+        d = net.json("https://api.worldbank.org/v2/country/all/indicator/%s?source=15&format=json&per_page=20000&page=%d&date=%s" % (e["t"], page, "1987Q1:2100Q4" if e.get("q") else "1987M01:2100M12"), wall=120)
         for r in d[1] or []:
             v, p = N.num(r.get("value")), N.period(r.get("date"))
             if v is not None and p:
@@ -611,7 +608,7 @@ def wb_gem(net, e):
         if page >= int(d[0].get("pages") or 1):
             break
         page += 1
-    return N.finish([{"id": "%s.%s" % (e["t"], c), "name": "%s, %s" % (e["n"], names[c]), "unit": e.get("unit"), "freq": "M", "cat": e["c"], "obs": o} for c, o in out.items()])
+    return N.finish([{"id": "%s.%s" % (e["t"], c), "name": "%s, %s" % (e["n"], names[c]), "unit": e.get("unit"), "freq": "Q" if e.get("q") else "M", "cat": e["c"], "obs": o} for c, o in out.items()])
 
 
 def xlsx_rows(raw, sheet=None):
