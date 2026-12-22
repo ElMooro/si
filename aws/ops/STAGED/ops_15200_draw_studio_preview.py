@@ -319,7 +319,7 @@ def phone(t):
     t.clear()
 
 
-def go(name, js, wait=None):
+def go(name, js, wait=None, out=None):
     shots, fails = {}, []
     with report(name) as r:
         if wait:
@@ -351,6 +351,9 @@ def go(name, js, wait=None):
                 t.close()
             br.close()
         for k, img in shots.items():
+            if out:
+                (out / (k + ".jpg")).write_bytes(img)
+                continue
             b64 = base64.b64encode(img).decode()
             r.lines.append("<!-- SHOT %s %d bytes" % (k, len(img)))
             for i in range(0, len(b64), 3000):
@@ -363,7 +366,16 @@ def go(name, js, wait=None):
         r.ok("Drawing tools version 2 work on desktop and phone")
 
 
+def local(js_file):
+    """the branch's own check (no report, pictures as files): python ops_15200... --local jh-chart-drawpro.js"""
+    out = Path("shots")
+    out.mkdir(exist_ok=True)
+    go("ops_15200_draw_studio_preview", Path(js_file).read_text(), out=out)
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--local":
+        return local(sys.argv[2])
     subprocess.run(["git", "fetch", "-q", "origin", "draw-studio"], check=True, cwd=str(ROOT))
     js = subprocess.run(["git", "show", "FETCH_HEAD:" + FILE], check=True, cwd=str(ROOT), capture_output=True).stdout.decode()
     go("ops_15200_draw_studio_preview", js)

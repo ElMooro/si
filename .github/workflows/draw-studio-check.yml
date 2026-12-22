@@ -1,0 +1,28 @@
+# Only on the draw-studio branch: opens the live chart with this branch's drawing tools served in place and keeps the pictures.
+name: Draw studio check
+on:
+  push:
+    branches: [draw-studio]
+permissions:
+  contents: read
+concurrency:
+  group: draw-studio
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install -q playwright requests boto3
+      - run: python3 aws/ops/STAGED/ops_15200_draw_studio_preview.py --local jh-chart-drawpro.js
+      - if: always()
+        run: mkdir -p shots && cp aws/ops/reports/latest/15200* shots/ 2>/dev/null || cp $(ls -t aws/ops/reports/latest/* | head -1) shots/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
