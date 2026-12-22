@@ -562,6 +562,27 @@ try {
     await chartJs("(function(){" + JSON.stringify(allQ) + ".forEach(function(id){window.jhToggleIndicator(id,false)});return 1})()");
   }
 
+  // ---- Bloomberg chart views (Khalid, 2026-12-22: "Any other charting tool that hedge funds and institutional investors , bloomberg terminal use that my system dont have add"): RRG, SEAG, HRA from the Analysis menu; Market Profile + session volume profile rows ----
+  {
+    const menu = await until(() => chartJs("(function(){if(!window.jhProViews||!window.jhChartMenu)return '';var a=document.querySelector('#legend .leg-dia')||document.body;window.jhChartMenu(a);var m=document.getElementById('chartm');var b=m?[].map.call(m.querySelectorAll('[data-pv]'),function(x){return x.textContent}):[];if(m)m.className='';return b.length?JSON.stringify(b):''})()"), 120000, 3000);
+    check('Analysis menu lists Rotation graph, Seasonal years and Regression', !!menu && /Rotation graph/.test(menu) && /Seasonal years/.test(menu) && /Regression/.test(menu), menu);
+    const views = [['rrg', '01m-rrg', "document.querySelectorAll('#jh-pv [data-pv-table=rrg] tr[data-sym]').length>=3&&+document.querySelector('#jh-pv canvas').getAttribute('data-pv-points')>=10"],
+      ['seag', '01m2-seag', "document.querySelectorAll('#jh-pv [data-pv-tiles=seag] .pvtile').length>=4&&+document.querySelector('#jh-pv canvas').getAttribute('data-pv-lines')>=2"],
+      ['hra', '01m3-hra', "document.querySelectorAll('#jh-pv [data-pv-tiles=hra] .pvtile').length>=6&&+document.querySelector('#jh-pv canvas').getAttribute('data-pv-points')>=20"]];
+    for (const [v, shot, ok] of views) {
+      const r = await until(() => chartJs("(function(){var p=document.getElementById('jh-pv');if(!p||p.getAttribute('data-view')!=='" + v + "')window.jhProViews.open('" + v + "');p=document.getElementById('jh-pv');if(!p)return '';var st=p.getAttribute('data-ready');if(st==='err')return 'err:'+p.textContent.slice(0,200);if(st!=='1')return '';return (" + ok + ")?'ok':'thin:'+p.textContent.slice(0,200)})()"), 120000, 2000);
+      check('Chart view ' + v.toUpperCase() + ' draws from real bars in the app', r === 'ok', r);
+      await sleep(1200);
+      await windowShot(shot);
+    }
+    await chartJs("(function(){if(window.jhProViews)window.jhProViews.close();return 1})()");
+    const prof = await until(() => chartJs("(function(){if(!window.jhToggleIndicator)return '';window.jhToggleIndicator('tpo',true);window.jhToggleIndicator('svp',true);var P=window.jhPvProfiles;if(!P||!P.sessions.length)return '';var L=P.sessions[P.sessions.length-1];return L.tpo&&L.svp&&L.tpo.vah>=L.tpo.poc&&L.tpo.poc>=L.tpo.val?JSON.stringify({n:P.sessions.length,kind:P.kind,tpo:L.tpo,svp:L.svp}):''})()"), 90000, 1500);
+    check('Market Profile (TPO) and session volume profile draw on the chart with POC inside the value area', !!prof, prof);
+    await sleep(1500);
+    await windowShot('01m4-market-profile');
+    await chartJs("(function(){window.jhToggleIndicator('tpo',false);window.jhToggleIndicator('svp',false);return 1})()");
+  }
+
   // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----
   {
     const band = await until(() => chartJs("(function(){var b=document.getElementById('jh-topband'),st=document.getElementById('stage');if(!b||!st||b.style.display==='none')return '';var it=[].slice.call(b.querySelectorAll('.tbrow')[0]?b.querySelectorAll('.tbrow')[0].querySelectorAll('.tbi'):[]);if(it.length<20)return '';var r=b.getBoundingClientRect(),s=st.getBoundingClientRect();var a=b.querySelector('.tbtrack');var an=a&&a.getAnimations?a.getAnimations():[];return JSON.stringify({n:it.length,first:it[0].getAttribute('data-id'),bkx:!!b.querySelector(\"[data-id='bkx']\"),above:r.bottom<=s.top+2,h:Math.round(r.height),moving:an.length>0&&an[0].playState==='running'})})()"), 120000, 1500);
