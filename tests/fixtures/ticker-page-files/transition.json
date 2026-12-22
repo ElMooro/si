@@ -25,5 +25,15 @@
     "    return {\"ok\": True, \"out\": OUT_KEY, \"universe\": len(tickers),\n            \"indexed\": len(indexed), \"bytes\": n_bytes, \"page_files\": n_shards,\n            \"research_publication_id\": network[\"publication_id\"],\n"
    ]
   ]
+ },
+ "tests/test_ticker_context_guard.py": {
+  "before_sha256": "4ccd311eadcdaf9af1d8808bcfa3396e1a6cae938006cf8c7df922645709059a",
+  "after_sha256": "eb239a3e2ef66e16eec3dbe7c4c1eeff113cca6ddbc6074c950626f8a3c86c20",
+  "edits": [
+   [
+    "self.assertEqual(len(s3.writes),1);published=",
+    "self.assertEqual(len([w for w in s3.writes if not w['Key'].startswith('data/ticker-360/')]),1);published="
+   ]
+  ]
  }
 }
