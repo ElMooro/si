@@ -10,7 +10,7 @@ KEYS = ["data/quant-tools.json", "data/regime-map.json", "data/systematic-flows.
         "data/sell-signals.json", "data/crypto-etf-flows.json", "data/crypto-exchange-flows.json", "data/crypto-funding.json",
         "data/crypto-dvol.json", "data/crypto-options.json", "data/crypto-liquidity.json", "data/crypto-miners.json",
         "data/crypto-positioning.json", "data/crypto-pressure.json", "data/crypto-basis.json", "data/crypto-cycle-risk.json",
-        "data/crypto-confluence.json", "data/commodity-curves.json", "data/vol-desk.json", "data/vol-radar.json",
+        "data/crypto-confluence.json", "data/alts-vs-btc.json", "data/crypto-venues.json", "data/commodity-curves.json", "data/vol-desk.json", "data/vol-radar.json",
         "data/vvix-vov-regime.json", "data/breadth-thrust.json", "data/breadth-divergence.json", "data/revision-breadth.json",
         "data/macro-surprise.json", "data/nowcast-desk.json", "data/fx-decomposition.json", "data/carry-trade.json",
         "data/stock-bond-corr.json", "data/equity-risk-premium.json", "data/leaders.json", "data/momentum-scanner.json",
@@ -309,6 +309,14 @@ def rows(docs):
             add("data/crypto-confluence.json", "Crypto confluence", "/crypto/index.html",
                 "%s coins with any bullish signal, %s with several, %s bearish" % (c.get("bullish_any"), c.get("bullish_multi"), c.get("bearish_any")),
                 {"btc": "up" if (c.get("bullish_multi") or 0) >= 3 else "flat"})
+        d = docs.get("data/alts-vs-btc.json") or {}                 # 2026-12-22: shown, leans no way: its effect on bitcoin is not tested
+        if d.get("read"):
+            add("data/alts-vs-btc.json", "Altcoins against bitcoin (breadth)", "/alts-vs-btc.html", d["read"], {"btc": "flat"}, d.get("as_of"))
+        d = docs.get("data/crypto-venues.json") or {}
+        t = d.get("totals") or {}
+        if t.get("oi"):
+            add("data/crypto-venues.json", "Crypto futures across eleven exchanges", "/alts-vs-btc.html#s-venues",
+                "$%s billion of futures open, funding %s a year" % (_f(t["oi"] / 1e9, 0), _f(t.get("fund"), 1, True)), {"btc": "flat"}, d.get("as_of"))
     safe(crypto)
 
     def macro():

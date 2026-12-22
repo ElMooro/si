@@ -981,6 +981,20 @@ try {
     await windowShot('19e-sector-exposure');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- altcoins against bitcoin (Khalid, Dec 22): the Heatmaps entry opens alts-vs-btc.html with its coins drawn, bitcoin and ether first ----
+  { const href = '/alts-vs-btc.html';
+    const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
+    check('Altcoins against Bitcoin is in the Heatmaps group', heat.includes(href), heat.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.documentElement.getAttribute('data-av-ready')!=='1')return '';var n=document.querySelectorAll('#av-board g[data-c]').length;window.JHAltsVsBtc.setView('list');var r=[].slice.call(document.querySelectorAll('#av-board tr[data-c]'),0,2).map(function(x){return x.getAttribute('data-c')});window.JHAltsVsBtc.setView('bubbles');return JSON.stringify({bubbles:n,first:r,line:!!document.querySelector('#av-chart path'),venues:document.querySelectorAll('#av-venues tbody tr').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Altcoins against Bitcoin draws in the app with bitcoin and ether first', !!v && v.bubbles >= 90 && v.first[0] === '1' && v.first[1] === '1027' && v.line && v.venues >= 9, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19i-alts-vs-btc');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
   // ---- hottest themes heat map (Khalid, Dec 21): the Heatmaps entry opens theme-heat.html with the theme, fund and stock heat maps drawn, S&P 500 first ----
   { const href = '/theme-heat.html';
     const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);

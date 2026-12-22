@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altcoins against Bitcoin — breadth, 1,000 coins, dominance, exchanges, liquidations — JustHodl AI</title>
+<meta name="description" content="Which altcoins beat bitcoin and how many: breadth and the median coin since 2017, 1,000 coins over seven windows, bitcoin dominance by market size, altcoin risk gauges, eleven exchanges' volume, open interest, funding and liquidations, DEX volume by blockchain.">
+<meta name="jh-primary-engine" content="justhodl-alts-vs-btc">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🫧</text></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#7a8190;--acc:#f7931a;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.av-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:28px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
+#av-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}#av-read{font-size:14px;margin:4px 0 10px;line-height:1.5;max-width:1100px}
+#av-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.av-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono);cursor:pointer;text-align:left;color:inherit;font-size:12px}
+.av-tile.on{border-color:var(--acc)}.av-tile h3{margin:0 0 4px;font-size:11px;color:var(--tx2);font-weight:600;line-height:1.35;min-height:30px}.av-tile b{font-size:21px;display:block}.av-tile div{font-size:11px;color:var(--tx3);margin-top:3px}
+.av-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.av-bar label{font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:var(--tx3);margin:0 4px 0 6px}
+.av-chips{display:flex;flex-wrap:wrap;gap:4px}.av-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.av-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.av-find{font-family:var(--mono);font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg1);color:var(--tx);width:190px}
+.av-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:760px}
+table.av-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.av-t th,.av-t td{padding:5px 8px;text-align:right;white-space:nowrap}.av-t thead th{font-size:10.5px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3;cursor:pointer}
+.av-t thead th.on{color:var(--acc)}.av-t th.av-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.av-t thead th.av-n{z-index:4}.av-t tr.bench th.av-n{color:var(--acc)}.av-t td.c{border-radius:4px;font-weight:700}.av-t tbody tr{cursor:pointer}.av-t tbody tr:hover td{background-color:#14161c}
+.av-svg{width:100%;height:340px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
+.av-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.av-svg .g{stroke:#1a1d24;stroke-width:1}.av-svg .z{stroke:#5d6472;stroke-width:1.2}
+#av-board svg{width:100%;display:block;background:#000;border:1px solid var(--line);border-radius:10px}
+#av-board svg text{font-family:var(--mono);fill:#fff;pointer-events:none}#av-board g.b{cursor:pointer}#av-board g.b:hover circle{stroke:#fff;stroke-width:2}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.av-cell{border-radius:6px;padding:8px 6px;text-align:center;font-family:var(--mono);cursor:pointer;min-height:54px}
+.av-cell b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.av-cell i{font-style:normal;font-size:12px}
+#av-coin{background:var(--bg1);border:1px solid rgba(247,147,26,.5);border-radius:12px;padding:12px 14px;margin:10px 0;display:none}#av-coin.open{display:block}
+#av-coin h3{margin:0 0 6px;font-size:16px}#av-coin .x{float:right;background:none;border:1px solid var(--line);color:var(--tx2);border-radius:8px;padding:5px 11px;cursor:pointer}
+.av-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;font-family:var(--mono);font-size:12px;margin:6px 0}.av-facts div{border:1px solid var(--line);border-radius:8px;padding:7px 9px}.av-facts span{display:block;color:var(--tx3);font-size:10.5px;margin-bottom:2px}
+.av-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.av-two>*{min-width:0}
+.av-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}#av-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.av-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#av-tiles{grid-template-columns:1fr 1fr}.av-tile b{font-size:17px}.av-svg{height:250px}.av-two{grid-template-columns:1fr}.av-grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.av-t th.av-n{max-width:120px}.av-find{width:100%}.av-scroll{max-height:560px}}
+</style></head><body>
+<header class="av-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/alts-vs-btc.html" class="on">Altcoins against Bitcoin</a><a href="/crypto-positioning.html">Crypto leverage</a><a href="/crypto-pressure.html">Crypto buy/sell pressure</a><a href="/dex.html">DEX tokens</a><a href="/crypto/">Crypto intelligence</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Altcoins against Bitcoin</h1>
+<p class="sub">Every return here is measured against bitcoin: a coin that rose 30% while bitcoin rose 50% shows as a loss. Breadth counts how many of the largest altcoins, ranked as they stood on each day, beat bitcoin. Bitcoin and ether come first in every list.</p>
+<div id="av-status">Reading the document…</div>
+<div id="av-read"></div>
+<div id="av-tiles"></div>
+
+<section id="s-board" data-jh-sec="1">
+  <h2>Every coin <span id="av-board-sub"></span></h2>
+  <div class="av-bar"><div class="av-chips" id="av-view"></div><label>Over</label><div class="av-chips" id="av-win"></div></div>
+  <div class="av-bar"><label>Against</label><div class="av-chips" id="av-vs"></div><label>Coins</label><div class="av-chips" id="av-top"></div><label>Kind</label><div class="av-chips" id="av-theme"></div><input class="av-find" id="av-find" type="search" placeholder="Find a coin" aria-label="Find a coin"></div>
+  <div id="av-coin"></div>
+  <div id="av-board"></div>
+</section>
+
+<section id="s-breadth" data-jh-sec="2">
+  <h2>How many beat bitcoin <span>percent of the largest altcoins ahead of bitcoin, and the middle coin's return against it</span></h2>
+  <div class="av-scroll" id="av-breadth"></div>
+</section>
+
+<section id="s-hist" data-jh-sec="3">
+  <h2>History <span id="av-hist-sub">daily, with the change on a year to spot turns</span></h2>
+  <div class="av-bar"><div class="av-chips" id="av-group"></div></div>
+  <div class="av-bar"><div class="av-chips" id="av-series"></div></div>
+  <div class="av-bar"><label>Range</label><div class="av-chips" id="av-range"></div><label>View</label><div class="av-chips" id="av-mode"></div></div>
+  <svg class="av-svg" id="av-chart" viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="History"></svg>
+  <p class="av-note" id="av-chart-note"></p>
+</section>
+
+<section id="s-markets" data-jh-sec="4">
+  <h2>Every gauge and ratio <span>the reading, its change, and where it stands in its own past (100 = the highest ever)</span></h2>
+  <div class="av-scroll" id="av-markets"></div>
+</section>
+
+<section id="s-venues" data-jh-sec="5">
+  <h2>Exchanges <span id="av-ven-sub"></span></h2>
+  <div class="av-two"><div><div class="av-scroll" id="av-venues"></div></div><div><div class="av-scroll" id="av-liq"></div></div></div>
+  <div class="av-bar"><label>Liquidations by day on Gate</label></div>
+  <svg class="av-svg" id="av-liqchart" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Liquidations by day" style="height:230px"></svg>
+  <p class="av-note" id="av-ven-note"></p>
+</section>
+
+<section id="s-dex" data-jh-sec="6">
+  <h2>DEX volume by blockchain <span id="av-dex-sub"></span></h2>
+  <div class="av-two"><div class="av-scroll" id="av-dex" style="max-height:420px"></div><div><svg class="av-svg" id="av-dexchart" viewBox="0 0 1000 340" preserveAspectRatio="none" role="img" aria-label="DEX volume history"></svg><p class="av-note" id="av-dex-note"></p></div></div>
+</section>
+
+<section id="s-method" data-jh-sec="9"><h2>Method and sources</h2><div id="av-method"></div></section>
+</div>
+<script src="/jh-alts-vs-btc.js?v=20261222a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
