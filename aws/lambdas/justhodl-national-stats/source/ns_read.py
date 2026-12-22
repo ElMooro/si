@@ -130,19 +130,23 @@ def sdmx(net, e):
 def sdx(net, e):
     """An SDMX dataflow in two questions: the newest value of every series (which names them), then the whole history of the ones kept."""
     acc = e.get("a") or "application/vnd.sdmx.data+csv;version=1.0.0;labels=both"
-    raw = net.text(e["base"] + e["flow"] + "/" + e.get("key", "all") + "?lastNObservations=1" + e.get("x", ""), headers={"Accept": acc}, wall=150, cap=60_000_000)
-    dims = N.csv_dims(raw)
-    if not dims:
+
+    def ask(key, q, cap):
+        raw = net.text(e["base"] + e["flow"] + "/" + key + ("?" + (q + e.get("x", "")).lstrip("&") if q or e.get("x") else ""), headers={"Accept": acc}, wall=150, cap=cap)
+        return N.semicolons(raw) if raw[:400].split("\n")[0].count(";") > 3 else raw
+    raw = ask(e.get("key", "all"), "lastNObservations=1", 60_000_000)
+    dims, keys = N.csv_dims(raw)
+    if not keys:
         raise RuntimeError("no series in " + raw[:80])
-    order = [d for d in dims if d[0].upper() not in ("OBS_STATUS",)]
-    pick = N.choose([d for d in order], e.get("smax", 40), e.get("home"))
-    for d in order:
-        w = (e.get("w") or {}).get(d[0])
-        if w:
-            pick[d[0]] = [c for c, x in zip(d[2], d[3]) if re.fullmatch(w, c, re.I) or re.search(w, x, re.I)] or pick[d[0]]
-    key = ".".join("" if len(pick[d[0]]) == len(d[2]) and len(d[2]) > 1 else "+".join(pick[d[0]]) for d in order)
-    full = net.text(e["base"] + e["flow"] + "/" + urllib.parse.quote(key, safe="+.:_-") + ("?" + e["x"].lstrip("&") if e.get("x") else ""), headers={"Accept": acc}, wall=150, cap=90_000_000)
-    return _filter(N.sdmx_csv(full, title=e["n"], cat=e["c"], prefix=e["t"] + "."), e)
+    pick, live = N.choose_series(dims, keys, e.get("smax", 40), e.get("home"), e.get("w"))
+    if e.get("v2"):                                                  # SDMX REST 2: whole series keys side by side
+        key = ",".join(".".join(k) for k in live[:60])
+    else:
+        key = ".".join("" if len(p) == len(d[2]) and len(p) > 1 else "+".join(p) for p, d in zip(pick, dims))
+    full = ask(urllib.parse.quote(key, safe="+.:_-,"), "", 90_000_000)
+    keep = set(live)
+    rows = N.sdmx_csv(full, title=e["n"], cat=e["c"], prefix=e["t"] + ".", only=(len(dims), keep))
+    return _filter(rows, e)
 
 
 def insee(net, e):
@@ -184,7 +188,7 @@ def estat_dash(net, e):
         for (f, kind, sa, unit), obs in by.items():
             tag = {"A": " (fiscal years)" if kind == "FY" else "", "M": "", "Q": ""}[f]
             out.append({"id": "%s.%s%s%s" % (code, f, "F" if kind == "FY" else "", "SA" if sa == "2" else ""), "name": nm + (", seasonally adjusted" if sa == "2" else "") + tag,
-                        "unit": e["units"].get(str(unit)) or None, "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
+                        "unit": str(unit) if unit else None, "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
     return N.finish(out)
 
 

@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from datetime import date
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source"))
 import ns_build as B  # noqa: E402
@@ -51,21 +52,45 @@ class Read(unittest.TestCase):
         self.assertEqual(s[0]["freq"], "M")
 
 
+DAY = date(2025, 4, 1)
+
+
+class Sdmx(unittest.TestCase):
+    CSV = "DATAFLOW,FREQ: Frequency,AREA_REF: ,M: Measure,TIME_PERIOD: Time,OBS_VALUE\nX,M: Monthly,CL: ,1: Index,2025-01,1\nX,M: Monthly,CL: ,1: Index,2025-02,2\nX,M: Monthly,CL: ,2: Change,2025-02,3\n"
+
+    def test_dims_and_series_that_exist(self):
+        dims, keys = N.csv_dims(self.CSV)
+        self.assertEqual([d[0] for d in dims], ["FREQ", "AREA_REF", "M"])
+        pick, live = N.choose_series(dims, keys, 1, "Chile")
+        self.assertEqual((len(live), pick[2]), (1, ["1"]))
+        s = N.sdmx_csv(self.CSV, "Wages", "pay", min_obs=1, only=(3, set(live)))
+        self.assertEqual([(x["id"], len(x["obs"])) for x in s], [("M.CL.1", 2)])
+
+    def test_semicolons(self):
+        raw = "FREQ;Frequency;TENOR;Tenor;TIME_PERIOD;OBS_VALUE\nB;Business;3M;3 months;2025-01-02;4.5\n"
+        self.assertEqual(N.semicolons(raw).splitlines()[1], "B: Business,3M: 3 months,2025-01-02,4.5")
+
+
 class Bank(unittest.TestCase):
     PUB = {"slug": "x", "name": "Office", "country": "Norway", "link": "l", "terms": "t", "reads": []}
 
     def test_merge_keeps_what_did_not_come_and_older_dates(self):
         a, _ = B.merge({}, [{"id": "1", "name": "cpi", "unit": None, "freq": "M", "cat": "prices", "obs": [["2025-01-01", 1.0], ["2025-02-01", 2.0]]},
-                            {"id": "2", "name": "ppi", "unit": None, "freq": "M", "cat": "ppi", "obs": [["2025-01-01", 9.0]]}], self.PUB)
-        b, st = B.merge(a, [{"id": "1", "name": "cpi", "unit": None, "freq": "M", "cat": "prices", "obs": [["2025-02-01", 2.5], ["2025-03-01", 3.0]]}], self.PUB)
+                            {"id": "2", "name": "ppi", "unit": None, "freq": "M", "cat": "ppi", "obs": [["2025-01-01", 9.0]]}], self.PUB, DAY)
+        b, st = B.merge(a, [{"id": "1", "name": "cpi", "unit": None, "freq": "M", "cat": "prices", "obs": [["2025-02-01", 2.5], ["2025-03-01", 3.0]]}], self.PUB, DAY)
         self.assertEqual(b["series"][0]["obs"], [["2025-01-01", 1.0], ["2025-02-01", 2.5], ["2025-03-01", 3.0]])
         self.assertEqual((st["series"], st["fresh"]), (2, 1))
         self.assertEqual(b["series"][0]["name"], "Norway: Cpi")
 
     def test_same_answer_same_content(self):
         g = [{"id": "1", "name": "cpi", "unit": None, "freq": "M", "cat": "prices", "obs": [["2025-01-01", 1.0]]}]
-        a, _ = B.merge({}, g, self.PUB)
-        self.assertEqual(B.content(a), B.content(B.merge(a, g, self.PUB)[0]))
+        a, _ = B.merge({}, g, self.PUB, DAY)
+        self.assertEqual(B.content(a), B.content(B.merge(a, g, self.PUB, DAY)[0]))
+
+    def test_ended_series_and_forecasts_stay_out(self):
+        g = [{"id": "old", "name": "a", "unit": None, "freq": "M", "cat": "prices", "obs": [["2015-01-01", 1.0]]}, {"id": "new", "name": "b", "unit": None, "freq": "Q", "cat": "gdp", "obs": [["2025-01-01", 1.0], ["2027-01-01", 5.0]]}]
+        doc, _ = B.merge({}, g, self.PUB, DAY)
+        self.assertEqual([(x["id"], x["obs"]) for x in doc["series"]], [("new", [["2025-01-01", 1.0]])])
 
 
 class Plans(unittest.TestCase):

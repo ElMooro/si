@@ -1,6 +1,7 @@
 """ns_build - pure bookkeeping for justhodl-national-stats: plans, merging a day's answers into the bank, the status document."""
 import json
 import os
+from datetime import date, timedelta
 
 CATS = {"prices": "Consumer prices", "ppi": "Producer and trade prices", "gdp": "GDP and national accounts", "output": "Production and activity", "jobs": "Jobs and unemployment", "pay": "Wages",
         "trade": "Trade and balance of payments", "retail": "Retail and spending", "housing": "Housing and construction", "confidence": "Confidence and surveys", "gov": "Government finances",
@@ -22,12 +23,24 @@ def full_name(pub, name):
     return n if c in ("World", "Pacific islands") or c.lower() in n.lower() else "%s: %s" % (c, n)
 
 
-def merge(old, got, pub, keep_days=0):
+OLD = {"D": 400, "W": 400, "M": 730, "Q": 900, "S": 1100, "A": 1500}      # days since its last date after which a series counts as ended
+
+
+def alive(s, today=None):
+    t = today or date.today()
+    return (t - date.fromisoformat(s["obs"][-1][0])).days <= OLD.get(s.get("freq"), 900)
+
+
+def merge(old, got, pub, today=None):
     """Yesterday's bank + today's answers -> the new bank.  A series that did not come today stays as it was; a date the publisher
     dropped stays; a value it revised is taken."""
     have = {s["id"]: s for s in (old or {}).get("series") or []}
     fresh = 0
+    far = ((today or date.today()) + timedelta(days=31)).isoformat()    # a forecast is no reading
     for s in got:
+        s = dict(s, obs=[o for o in s["obs"] if o[0] <= far])
+        if not s["obs"] or (s["id"] not in have and not alive(s, today)):
+            continue
         o = {d: v for d, v in (have.get(s["id"]) or {}).get("obs") or []}
         new = {d: v for d, v in s["obs"]}
         prev = have.get(s["id"])

@@ -97,6 +97,29 @@ def period(p):
     return None
 
 
+def part_of_year(t):
+    """A month or quarter with no year ("January", "Jan.", "I quarter", "Quarter 3") -> ("M", 1..12) / ("Q", 1..4)."""
+    x = re.sub(r"\s+", " ", str(t or "")).strip().rstrip(".").lower()
+    if x in MONTHS and MONTHS[x]:
+        return "M", MONTHS[x]
+    m = re.fullmatch(r"(?:q|quarter|qtr)\s?([1-4])", x) or re.fullmatch(r"([1-4])(?:st|nd|rd|th)?\.? ?(?:q|quarter|qtr)", x)
+    if m:
+        return "Q", int(m.group(1))
+    m = re.fullmatch(r"(i{1,3}|iv)[ -]*(?:q|quarter|qtr)", x) or re.fullmatch(r"(?:q|quarter) ?(i{1,3}|iv)", x) or re.fullmatch(r"(first|second|third|fourth) quarter", x)
+    if m:
+        return "Q", {"i": 1, "ii": 2, "iii": 3, "iv": 4, "first": 1, "second": 2, "third": 3, "fourth": 4}[m.group(1)]
+    return None
+
+
+def splits_year(labels):
+    """"M" or "Q" when a dimension's values are the months or quarters of a year (an average or total beside them is fine)."""
+    got = [part_of_year(x) for x in labels]
+    for f, n in (("M", 12), ("Q", 4)):
+        if len({g[1] for g in got if g and g[0] == f}) == n and sum(1 for g in got if g and g[0] == f) == n:
+            return f
+    return None
+
+
 def num(v):
     if v is None or isinstance(v, bool):
         return None
@@ -174,8 +197,9 @@ def jsonstat(doc, title=None, cat="", min_obs=6, total=None, name=None, prefix="
             tdim = ids.index(i)
     if tdim is None:
         for n, i in enumerate(ids):
-            if TIME_DIM.match(i) or TIME_DIM.match(clean(dim[i].get("label"))):
+            if (TIME_DIM.match(i) or TIME_DIM.match(clean(dim[i].get("label")))) and any(period(x) or period(y) for x, y in list(zip(cats[n], labs[n]))[:3]):
                 tdim = n
+                break
     if tdim is None or not any(period(x) or period(y) for x, y in list(zip(cats[tdim], labs[tdim]))[:3]):
         for n in range(len(ids)):
             pairs = list(zip(cats[n], labs[n]))
@@ -199,22 +223,28 @@ def jsonstat(doc, title=None, cat="", min_obs=6, total=None, name=None, prefix="
     for n in range(len(size) - 2, -1, -1):
         stride[n] = stride[n + 1] * size[n + 1]
     others = [n for n in range(len(size)) if n != tdim]
+    steps = [(t * stride[tdim], p) for t, p in enumerate(per) if p]
+    sub = next((n for n in others if splits_year(labs[n])), None) if all(p[1] == "A" for _, p in steps) else None
+    if sub is not None:                                              # years down one side, months along the other
+        kind = splits_year(labs[sub])
+        parts = [(i, part_of_year(x)) for i, x in enumerate(labs[sub])]
+        steps = [(off + i * stride[sub], (ymd(p[0][:4], q[1] if kind == "M" else q[1] * 3 - 2), kind)) for off, p in steps for i, q in parts if q and q[0] == kind]
+        others.remove(sub)
     title = clean(title or doc.get("label"))
     out = []
     units = {}
     for n in others:
         for k, u in ((dim[ids[n]]["category"].get("unit")) or {}).items():
             units[(n, k)] = clean((u or {}).get("base") or (u or {}).get("label"))
-    freq = max((x[1] for x in per if x), key=[x[1] for x in per if x].count, default=None)
+    fs = [p[1] for _, p in steps]
+    freq = max(set(fs), key=fs.count) if fs else None
 
     def walk(k, base, code, lab, un):
         if k == len(others):
             obs = []
-            for t, p in enumerate(per):
-                if not p:
-                    continue
-                v = num(get(base + t * stride[tdim]))
-                if v is not None:
+            for off, p in steps:
+                v = num(get(base + off))
+                if v is not None and p[1] == freq:
                     obs.append((p[0], v))
             if obs:
                 nm = name(title, lab) if name else ", ".join([title] + [x for x in lab if x and x.lower() not in title.lower()])
@@ -239,7 +269,7 @@ def px_time(meta):
         if v.get("time"):
             return v["code"]
     for v in vs:
-        if TIME_DIM.match(v["code"]) or TIME_DIM.match(clean(v.get("text"))):
+        if (TIME_DIM.match(v["code"]) or TIME_DIM.match(clean(v.get("text")))) and any(period(a) or period(b) for a, b in list(zip(v["values"], v.get("valueTexts") or v["values"]))[:3]):
             return v["code"]
     for v in vs:
         x = v.get("valueTexts") or v["values"]
@@ -285,6 +315,8 @@ def px_select(meta, want=None, cap=90000, smax=40, home=None):
         w = want.get(v["code"], want.get(clean(v.get("text"))))
         if v["code"] == t:
             pick[t] = list(codes)
+        elif splits_year(texts):
+            pick[v["code"]] = [c for c, x in zip(codes, texts) if (part_of_year(x) or "?")[0] == splits_year(texts)]
         elif w:
             sel = [c for c in codes if c in w] if isinstance(w, list) else [c for c, x in zip(codes, texts) if re.search(w, x, re.I) or re.fullmatch(w, c, re.I)]
             pick[v["code"]] = sel or list(codes[:1])
@@ -312,13 +344,15 @@ def _split(v):
     """SDMX-CSV with labels writes "CODE: Label"; without, only the code."""
     v = (v or "").strip()
     a, sep, b = v.partition(": ")
-    return (a, b) if sep and " " not in a else (v, "")
+    if sep and " " not in a:
+        return a, b
+    return (v[:-1], "") if v.endswith(":") and " " not in v else (v, "")
 
 
 SKIPCOL = re.compile(r"^(dataflow|structure|structure_id|structure_name|action|obs_status.*|obs_conf.*|decimals.*|obs_comment.*|obs_flag|conf_status.*|obs_pre_break|comment.*|note.*|last_update|time_format.*|collection.*|title.*)$", re.I)
 
 
-def sdmx_csv(raw, title="", cat="", keep=None, min_obs=6, prefix="", skip=(), namer=None):
+def sdmx_csv(raw, title="", cat="", keep=None, min_obs=6, prefix="", only=None, namer=None):
     """SDMX-CSV (with or without labels) -> series by every dimension column.  keep: {column: regex on code or label}."""
     rd = csv.reader(io.StringIO(raw))
     head = next(rd, None)
@@ -350,6 +384,8 @@ def sdmx_csv(raw, title="", cat="", keep=None, min_obs=6, prefix="", skip=(), na
         if not p or v is None:
             continue
         key = tuple(row[i] for i in dims)
+        if only and tuple(_split(row[i])[0] for i in dims[:only[0]]) not in only[1]:
+            continue
         a = acc.get(key)
         if a is None:
             a = acc[key] = {"obs": [], "f": p[1], "u": row[un] if un is not None and un < len(row) else "", "m": row[um] if um is not None and um < len(row) else ""}
@@ -370,23 +406,79 @@ def sdmx_csv(raw, title="", cat="", keep=None, min_obs=6, prefix="", skip=(), na
     return finish(out, min_obs)
 
 
+def semicolons(raw):
+    """Norges Bank's CSV ("CODE;Label;CODE;Label;...", label columns after their code) -> the usual labelled SDMX-CSV."""
+    rd = csv.reader(io.StringIO(raw), delimiter=";")
+    head = next(rd, None) or []
+    cols = []
+    for i, h in enumerate(head):
+        if re.fullmatch(r"[A-Z][A-Z0-9_]*", h.strip("\ufeff")):
+            cols.append([i, None])
+        elif cols:
+            cols[-1][1] = i
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow([head[i].strip("\ufeff") + (": " + head[j] if j else "") for i, j in cols])
+    for row in rd:
+        if len(row) >= len(head):
+            w.writerow([row[i] + (": " + row[j] if j and row[j] else "") for i, j in cols])
+    return out.getvalue()
+
+
 def csv_dims(raw):
-    """The dimension columns of an SDMX-CSV answer -> [(column, label, codes, texts)] in the order of the series key."""
+    """The dimension columns of an SDMX-CSV answer -> ([(column, label, {code: label})], [the codes of each series]) in key order."""
     rd = csv.reader(io.StringIO(raw))
     head = next(rd, None) or []
     pairs = [_split(h.lstrip("\ufeff")) for h in head]
     up = [a.strip().upper() for a, _ in pairs]
     if "TIME_PERIOD" not in up:
-        return []
+        return [], []
     it = up.index("TIME_PERIOD")
     cols = [i for i in range(it) if not SKIPCOL.match(up[i])]
-    seen = [dict() for _ in cols]
+    names, keys = [dict() for _ in cols], {}
     for row in rd:
         if len(row) > it:
+            k = []
             for n, i in enumerate(cols):
                 a, b = _split(row[i])
-                seen[n].setdefault(a, b or a)
-    return [(pairs[i][0].strip(), pairs[i][1] or pairs[i][0], list(seen[n]), list(seen[n].values())) for n, i in enumerate(cols)]
+                names[n].setdefault(a, b or a)
+                k.append(a)
+            keys[tuple(k)] = max(keys.get(tuple(k), ""), (period(_split(row[it])[0]) or ("",))[0])
+    return [(pairs[i][0].strip(), pairs[i][1] or pairs[i][0], names[n]) for n, i in enumerate(cols)], keys
+
+
+def choose_series(dims, keys, smax=40, home=None, want=None):
+    """Like choose(), but over the series that exist: after each dimension is settled only the series that still fit are looked at."""
+    newest = max(keys.values()) if keys else ""
+    live = [k for k, d in keys.items() if not d or not newest or int(newest[:4]) - int(d[:4] or 0) <= 2]
+    want = want or {}
+    left = set(range(len(dims)))
+    pick = {}
+
+    def codes(n):
+        seen = {}
+        for k in live:
+            seen.setdefault(k[n], 0)
+        return [c for c in dims[n][2] if c in seen]
+    who = [n for n in left if BYWHO.search(dims[n][1]) or BYWHO.search(dims[n][0]) or dims[n][0].upper() in ("AREA_REF", "REF_AREA", "REGION")]
+    budget = max(1, smax)
+    order = [n for n in range(len(dims)) if dims[n][0] in want] + [n for n in who if dims[n][0] not in want]
+    while left:
+        n = order.pop(0) if order else min(left, key=lambda n: len(codes(n)))
+        left.discard(n)
+        cs = codes(n)
+        name, lab, tx = dims[n]
+        if name in want:
+            sel = [c for c in cs if re.fullmatch(want[name], c, re.I) or re.search(want[name], tx[c], re.I)] or cs[:1]
+        elif n in who:
+            sel = choose([("sex", "sex", cs, [tx[c] for c in cs])], 1, home)["sex"] if home is not None or len(cs) == 1 else cs
+        else:
+            sel = choose([(name, "x", cs, [tx[c] for c in cs])], budget, home)[name]
+        budget = max(1, budget // max(1, len(sel)))
+        pick[n] = sel
+        live = [k for k in live if k[n] in set(sel)]
+        order = [m for m in order if m in left]
+    return [pick[n] for n in range(len(dims))], [k for k in live]
 
 
 def sdmx_xml(raw, title="", cat="", min_obs=6, prefix="", labels=None):
