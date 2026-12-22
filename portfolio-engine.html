@@ -58,7 +58,7 @@ input[type=range]{accent-color:var(--acc)}
 .po-svg,.po-svg2{display:block;width:100%;height:auto}.po-chart,#po-fan,#po-stack{position:relative}
 .po-tip{position:absolute;top:8px;z-index:5;background:#050505;border:1px solid #333;border-radius:6px;padding:6px 8px;font:11px/1.5 var(--mono);color:#ddd;pointer-events:none;white-space:nowrap;display:none}
 .po-key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:6px 0}.po-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.po-pairs{display:grid;gap:7px}.po-pair{display:grid;grid-template-columns:92px 1fr 1fr;gap:10px;align-items:center;font-size:12.5px}.po-pair>div{display:flex;align-items:center;gap:6px;min-width:0}.po-pair i{display:block;height:12px;border-radius:2px;min-width:1px;max-width:calc(100% - 42px)}.po-pair em{font:11.5px var(--mono);color:var(--mute);font-style:normal}
+.po-pairs{display:grid;gap:7px}.po-pair small,.po-idea small,#po-chips small{color:var(--dim);font-size:10.5px}.po-pair{display:grid;grid-template-columns:168px 1fr 1fr;gap:10px;align-items:center;font-size:12.5px}.po-pair>div{display:flex;align-items:center;gap:6px;min-width:0}.po-pair i{display:block;height:12px;border-radius:2px;min-width:1px;max-width:calc(100% - 42px)}.po-pair em{font:11.5px var(--mono);color:var(--mute);font-style:normal}
 .po-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .po-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .po-tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:.3px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;vertical-align:bottom}
@@ -66,9 +66,9 @@ input[type=range]{accent-color:var(--acc)}
 .po-tbl tr.bench td{background:#16130a;font-weight:600}.po-tbl tr.sel td{background:#07130a}
 .po-tbl tr.grp td{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;color:var(--acc);background:#070707}
 .po-heat td.num{border-left:1px solid #000;line-height:1.25}.po-tbl small{color:var(--mute);font-weight:400;font-size:10.5px}
-.po-tbl td:first-child,.po-tbl th:first-child{position:sticky;left:0;z-index:1;background:#000}.po-tbl tr.bench td:first-child{background:#16130a}.po-tbl tr.sel td:first-child{background:#07130a}.po-tbl th:first-child{background:var(--panel)}
+.po-tbl td:first-child,.po-tbl tr:not(.h2) th:first-child{position:sticky;left:0;z-index:1;background:#000}.po-tbl tr.bench td:first-child{background:#16130a}.po-tbl tr.sel td:first-child{background:#07130a}.po-tbl tr:not(.h2) th:first-child{background:var(--panel)}
 .po-note{color:var(--dim);font-size:12px;line-height:1.6;margin:8px 0;max-width:1040px}.po-note b{color:var(--txt)}
-.po-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.po-ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
 .po-idea{border:1px solid var(--line);border-top:3px solid var(--up);border-radius:8px;background:var(--panel);padding:12px 14px}.po-idea .h{font-weight:600;margin-bottom:6px;min-height:42px}.po-idea table{width:100%;font-size:12.5px;margin-bottom:8px;border-collapse:collapse}.po-idea th{font:10.5px var(--mono);color:var(--dim);text-align:right}.po-idea td{padding:2px 0;color:var(--mute)}.po-idea td+td{text-align:right;font-family:var(--mono);color:var(--txt)}
 .po-cos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.po-co{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px 16px}.po-co p{margin:6px 0;font-size:12.5px;color:var(--mute)}.po-big{font-family:var(--mono);font-size:17px;font-weight:700}
 .po-bal div{display:grid;grid-template-columns:140px 1fr 62px;gap:8px;align-items:center;font-size:12px;margin:3px 0}.po-bal i{display:block;height:11px;border-radius:2px;min-width:1px}.po-bal em{font:11.5px var(--mono);font-style:normal;text-align:right}
@@ -83,7 +83,7 @@ details{border:1px solid var(--line);border-radius:8px;margin-top:8px}summary{cu
 .po-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.po-links a{display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:11px 13px;text-decoration:none;color:var(--txt)}.po-links a:hover{border-color:var(--acc)}.po-links span{display:block;color:var(--dim);font-size:12px;margin-top:3px}
 @media (max-width:1240px){.po-row{grid-template-columns:minmax(130px,1fr) 170px 104px 112px minmax(130px,1fr) 108px 62px 58px 22px;gap:8px;padding:10px}}
 @media (max-width:1040px){.po-head{display:none}.po-row{grid-template-columns:1fr 1fr 1fr;gap:9px 14px}.po-row .c-n{grid-column:1/3}.po-row .po-x2{grid-column:3;grid-row:1;justify-self:end}.po-row .c-w{grid-column:1/-1}.po-m{display:block}.po-row .num{text-align:left}.po-three{grid-template-columns:1fr}}
-@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.po-two{grid-template-columns:1fr}.po-tiles{grid-template-columns:1fr 1fr}.po-tile .v{font-size:18px}.po-sl{grid-template-columns:120px 1fr 50px}.po-3{font-size:11.5px;gap:4px}.c-w input[type=number]{font-size:16px}input[type=text],select{font-size:16px}.po-chart .po-svg,#po-stack .po-svg{min-width:680px}.po-chart,#po-stack{overflow-x:auto}.po-idea .h{min-height:0}.po-tbl td:first-child{white-space:normal;min-width:112px}}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:18px}.po-two{grid-template-columns:1fr}.po-tiles{grid-template-columns:1fr 1fr}.po-tile .v{font-size:18px}.po-sl{grid-template-columns:120px 1fr 50px}.po-3{font-size:11.5px;gap:4px}.c-w input[type=number]{font-size:16px}input[type=text],select{font-size:16px}.po-pair{grid-template-columns:118px 1fr 1fr}.po-idea .h{min-height:0}.po-tbl td:first-child{white-space:normal;min-width:112px}}
 </style>
 </head>
 <body>
@@ -143,7 +143,7 @@ details{border:1px solid var(--line);border-radius:8px;margin-top:8px}summary{cu
     <div id="po-verdict" class="po-verdict" data-jh-chrome></div>
     <div id="po-test"></div>
     <div id="po-eras"></div>
-    <p class="po-note">Re-weighted every month end since 1998 with only what was known then, after trading costs of 0.05% for funds, 0.25% for coins and coin companies and 0.5% for Bit Digital. Coins and companies join only once they exist. The seven were picked today, knowing how they did, so their own test flatters them.</p>
+    <p class="po-note">Re-weighted every month end since 1998 with only what was known then (prices from 1993 to 1997 are the first ones it learns from), after trading costs of 0.05% for funds, 0.25% for coins and coin companies and 0.5% for Bit Digital. Coins and companies join only once they exist. The seven were picked today, knowing how they did, so their own test flatters them.</p>
     <h2>Suggested weights month by month</h2><div id="po-stack"></div>
     <h2>How good were the forecasts?</h2><div id="po-fore"></div>
     <h2>What if the inputs are wrong?</h2><div id="po-wrong"></div>
