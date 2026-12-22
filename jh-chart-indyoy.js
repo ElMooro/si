@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.3.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.3.2", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -292,12 +292,14 @@
   }
   var REBASE = { rsline: 1, rsl: 1 };
   function fmtLevel(v) { return Math.abs(v) >= 100 ? v.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : v.toFixed(2); }
+  var SAY100 = "RS line = 100 where it stood a year before the last bar: above 100 means ahead of the S&P 500 over the last year.";
   function fixReadout(pane, v) {
     setTimeout(function () {
       var ve = pane.querySelector(".osc-v"); if (!ve || !num(v)) return;
       var t = ve.textContent || "", m = t.match(/^[\s\d.,\u2212-]+/);
       ve.textContent = fmtLevel(v) + (m ? t.slice(m[0].length).replace(/^\s*/, t.slice(m[0].length) ? " " : "") : (t ? " " + t : ""));
-      ve.title = "RS line = 100 where it stood a year before the last bar: above 100 means ahead of the S&P 500 over the last year.";
+      /* in front of the engine's own words, which hold the market top warning (until Dec 21 this replaced them) */
+      var was = String(ve.title || ""); if (was.indexOf(SAY100) !== 0) ve.title = SAY100 + (was ? " " + was : "");
     }, 0);
   }
   function shadeDiv(api, pane, data) {
@@ -465,7 +467,7 @@
     return true;
   }
 
-  W.JHIndYoY = { version: VERSION, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
+  W.JHIndYoY = { version: VERSION, fixReadout: fixReadout, yoy: yoy, yearBack: yearBack, isConstant: isConstant, tops: tops, prep: prep, TOPS: TOPS, divergence: divergence, DIV: DIV, align: function () { alignPanes(); return alignState; },
     paneRange: function (id) {
       var out = null;
       oscApis.forEach(function (a) { var el = null; try { el = a.chartElement(); } catch (e) {} var p = el && el.closest && el.closest("#oscwrap .osc[data-oid]");

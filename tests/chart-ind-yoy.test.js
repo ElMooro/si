@@ -151,3 +151,14 @@ test('the indicator windows follow the price chart by date when it shows other p
   const ui = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
   assert.ok(ui.includes('jh-chart-indyoy.js?v=20261221h'));
 });
+
+test('the RS line hover keeps the market top warning the chart wrote, with the 100 line in front, once', async () => {
+  const box = { setTimeout: (f, ms) => (ms === 0 ? setTimeout(f, 0) : 0) }; box.window = box; vm.runInNewContext(SRC, box);
+  const Y = box.JHIndYoY, ve = { textContent: '68.14', title: 'RS Line: Broad market vs S&P 500. Market on 2026-12-21: S&P 500 -6.2% from its 1-year high.' };
+  const pane = { querySelector: () => ve };
+  Y.fixReadout(pane, 101.5); await new Promise((r) => setTimeout(r, 5)); Y.fixReadout(pane, 101.5); await new Promise((r) => setTimeout(r, 5));
+  assert.match(ve.title, /^RS line = 100 where it stood a year before the last bar/);
+  assert.match(ve.title, /Market on 2026-12-21: S&P 500 -6\.2%/);
+  assert.equal(ve.title.split('RS line = 100').length, 2);
+  assert.match(ve.textContent, /^101\.50/);
+});
