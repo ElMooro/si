@@ -867,7 +867,7 @@
   function start() {
     if (started) return; css();
     /* 2026-12-21: change from a year ago and % on a year in every indicator window of the main chart (jh-chart-indyoy.js) */
-    if (!PRO && !D.querySelector("script[src*='jh-chart-indyoy']")) { var iy = D.createElement("script"); iy.src = "/jh-chart-indyoy.js?v=20261222b"; (D.head || D.documentElement).appendChild(iy); }
+    if (!PRO && !D.querySelector("script[src*='jh-chart-indyoy']")) { var iy = D.createElement("script"); iy.src = "/jh-chart-indyoy.js?v=20261222c"; (D.head || D.documentElement).appendChild(iy); }
     var ok = PRO ? proChart() : mainChart();
     if (ok) started = true;
     return ok;

@@ -149,7 +149,7 @@ test('the indicator windows follow the price chart by date when it shows other p
   assert.ok(/dense\.push\(onAt \?/.test(SRC), 'shading has a point on every bar of the window');
   assert.ok(/if \(x\.text\) \{ if \(t - prev >= gap\) prev = t; else o\.text = ""; \}/.test(SRC), 'RS roll words kept, thinned only where they would overlap');
   const ui = fs.readFileSync(path.join(R, 'jh-fred-ui.js'), 'utf8');
-  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261222b'));
+  assert.ok(ui.includes('jh-chart-indyoy.js?v=20261222c'));
 });
 
 test('the RS line hover keeps the market top warning the chart wrote, with the 100 line in front, once', async () => {
