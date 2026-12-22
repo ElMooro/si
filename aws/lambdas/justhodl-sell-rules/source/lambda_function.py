@@ -174,7 +174,8 @@ def load_one(client, key, sym, today, deadline, fetch=True):
     date from FMP. A symbol whose last close is over a month old (it stopped trading) is asked again only weekly."""
     own = get_json(client, BANK + quoted(sym))
     rows = [tuple(r) for r in (own or {}).get("rows") or []]
-    if own and own.get("at") == today and (rows or own.get("missing")):
+    rounded = bool(rows) and MS.plain_close(sym) and (own or {}).get("src") != "plain"     # banked to the cent before Dec 22
+    if own and own.get("at") == today and (rows or own.get("missing")) and not rounded:
         return sym, rows, "kept"
     risk = get_json(client, RISK_BANK + quoted(sym))
     if risk and risk.get("rows") and (risk.get("src") == "plain" or not MS.plain_close(sym)) and (risk.get("at") or "") >= (date.fromisoformat(today) - timedelta(days=3)).isoformat():
