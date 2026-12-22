@@ -222,7 +222,7 @@ def bcrp(net, e):
 def bcra(net, e):
     """Argentina's central bank, monetary statistics v4: each variable's whole history, 3,000 rows a page."""
     out = []
-    for vid, name, cat in e["ids"]:
+    for vid, name, cat, unit in e["ids"]:
         obs, off = [], 0
         while True:
             d = net.json("https://api.bcra.gob.ar/estadisticas/v4.0/Monetarias/%s?limit=3000&offset=%d" % (vid, off))
@@ -232,7 +232,7 @@ def bcra(net, e):
             off += len(det)
             if len(det) < 3000 or off > 30000:
                 break
-        out.append({"id": str(vid), "name": name, "unit": None, "freq": "D" if len(obs) > 600 else "M", "cat": cat, "obs": obs})
+        out.append({"id": str(vid), "name": name, "unit": unit, "freq": "D" if len(obs) > 600 else "M", "cat": cat, "obs": obs})
     return N.finish(out)
 
 

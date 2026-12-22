@@ -16410,6 +16410,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(20 20 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-national-stats-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-national-stats",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }

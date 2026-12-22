@@ -954,277 +954,277 @@
 "k":"dst",
 "t":"PRIS07",
 "c":"prices",
-"n":"EU-harmonized consumer price index (HICP) by commodity group, unit, time"
+"n":"EU-harmonized consumer price index (HICP)"
 },
 {
 "k":"dst",
 "t":"PRIS01",
 "c":"prices",
-"n":"Consumer price index by commodity group, unit, time"
+"n":"Consumer price index"
 },
 {
 "k":"dst",
 "t":"PRIS08",
 "c":"prices",
-"n":"EU-harmonized consumer price index with constant taxes (HICP-CT) by commodity group, unit, time"
+"n":"EU-harmonized consumer price index with constant taxes (HICP-CT)"
 },
 {
 "k":"dst",
 "t":"PRIS1121",
 "c":"ppi",
-"n":"Price index for Domestic Supply by commodity group, unit, time"
+"n":"Price index for Domestic Supply"
 },
 {
 "k":"dst",
 "t":"EJ5",
 "c":"ppi",
-"n":"Price index for sales of property by category of real property, unit, time"
+"n":"Price index for sales of property"
 },
 {
 "k":"dst",
 "t":"PRIS04",
 "c":"ppi",
-"n":"Net price index by commodity group, unit, time"
+"n":"Net price index"
 },
 {
 "k":"dst",
 "t":"EJENEU1",
 "c":"ppi",
-"n":"House Price Index (HPI) by urbanisation, type of expenses, time"
+"n":"House Price Index (HPI)"
 },
 {
 "k":"dst",
 "t":"PRIS4221",
 "c":"ppi",
-"n":"Producer price index for commodities by industry standard industrial groupings, unit, time"
+"n":"Producer price index for commodities"
 },
 {
 "k":"dst",
 "t":"EJ56",
 "c":"ppi",
-"n":"Price index for sales of property by region, category of real property, unit, time"
+"n":"Price index for sales of property"
 },
 {
 "k":"dst",
 "t":"NKHO2",
 "c":"gdp",
-"n":"1-2.1.1 Production, GDP and generation of income (summary table) by transaction, price unit, seasonal adjustment, time"
+"n":"1-2.1.1 Production, GDP and generation of income (summary table)"
 },
 {
 "k":"dst",
 "t":"NKHFK",
 "c":"gdp",
-"n":"National accounts by balance sheets, account entry, financial instrument, time"
+"n":"National accounts"
 },
 {
 "k":"dst",
 "t":"NKSFK",
 "c":"gdp",
-"n":"National accounts by sector, balance sheets, account entry, financial instrument, counterpart sector, time"
+"n":"National accounts"
 },
 {
 "k":"dst",
 "t":"NKHB",
 "c":"jobs",
-"n":"Employment and population by socioeconomic status, seasonal adjustment, time"
+"n":"Employment and population"
 },
 {
 "k":"dst",
 "t":"NKBB10",
 "c":"jobs",
-"n":"Employment (10a3-grouping) by socioeconomic status, industry, seasonal adjustment, time"
+"n":"Employment (10a3-grouping)"
 },
 {
 "k":"dst",
 "t":"AKU100K",
 "c":"jobs",
-"n":"Seasonally adjusted labour force status by employment status, time"
+"n":"Seasonally adjusted labour force status"
 },
 {
 "k":"dst",
 "t":"AKU101K",
 "c":"jobs",
-"n":"Seasonally adjusted labour force status in percentage by employment status, time"
+"n":"Seasonally adjusted labour force status in percentage"
 },
 {
 "k":"dst",
 "t":"AKU510K",
 "c":"jobs",
-"n":"ILO-unemployment composition by status for unemployment, sex, time"
+"n":"ILO-unemployment composition"
 },
 {
 "k":"dst",
 "t":"AULK09",
 "c":"jobs",
-"n":"Unemployment spells by duration, unit, type of benefits, sex, time"
+"n":"Unemployment spells"
 },
 {
 "k":"dst",
 "t":"BBM",
 "c":"trade",
-"n":"Balance of payments monthly by items, receipts/expenditure, country, unit, seasonal adjustment, time"
+"n":"Balance of payments monthly"
 },
 {
 "k":"dst",
 "t":"VBBM",
 "c":"trade",
-"n":"Versionstable BBM - Balance of payments monthly by version, items, receipts/expenditure, country, unit, seasonal adjustment, time"
+"n":"Versionstable BBM - Balance of payments monthly"
 },
 {
 "k":"dst",
 "t":"UHM",
 "c":"trade",
-"n":"External trade monthly by items, imports and exports, country, unit, seasonal adjustment, time"
+"n":"External trade monthly"
 },
 {
 "k":"dst",
 "t":"VUHM",
 "c":"trade",
-"n":"Versionstable UHM - External trade monthly by version, items, imports and exports, country, unit, seasonal adjustment, time"
+"n":"Versionstable UHM - External trade monthly"
 },
 {
 "k":"dst",
 "t":"UHTX",
 "c":"trade",
-"n":"International trade in services, quarterly by imports and exports, items, country, time"
+"n":"International trade in services, quarterly"
 },
 {
 "k":"dst",
 "t":"UHQ",
 "c":"trade",
-"n":"External trade quarterly by items, imports and exports, country, seasonal adjustment, time"
+"n":"External trade quarterly"
 },
 {
 "k":"dst",
 "t":"BOLRD",
 "c":"housing",
-"n":"Occupied dwellings by tenure, time"
+"n":"Occupied dwellings"
 },
 {
 "k":"dst",
 "t":"BYG62",
 "c":"housing",
-"n":"Construction cost indices for civil engineering projects by index type, unit, time"
+"n":"Construction cost indices for civil engineering projects"
 },
 {
 "k":"dst",
 "t":"BYGV80",
 "c":"housing",
-"n":"Total floor area (adjusted for delays) by phase of construction, use, time"
+"n":"Total floor area (adjusted for delays)"
 },
 {
 "k":"dst",
 "t":"BYG43",
 "c":"housing",
-"n":"Construction cost index for residential buildings by main index, sub index, kind, unit, time"
+"n":"Construction cost index for residential buildings"
 },
 {
 "k":"dst",
 "t":"BYGV90",
 "c":"housing",
-"n":"Residential construction (adjusted for delays) by phase of construction, use, time"
+"n":"Residential construction (adjusted for delays)"
 },
 {
 "k":"dst",
 "t":"FORV1",
 "c":"confidence",
-"n":"Consumer confidence indicator by indicator, time"
+"n":"Consumer confidence indicator"
 },
 {
 "k":"dst",
 "t":"ETILLID",
 "c":"confidence",
-"n":"Sentiment indicators for businesses by indicator, time"
+"n":"Sentiment indicators for businesses"
 },
 {
 "k":"dst",
 "t":"DNSOST",
 "c":"gov",
-"n":"Central government finance and debt, transactions by item, time"
+"n":"Central government finance and debt, transactions"
 },
 {
 "k":"dst",
 "t":"DNSOSB",
 "c":"gov",
-"n":"Central government finance and debt by item, time"
+"n":"Central government finance and debt"
 },
 {
 "k":"dst",
 "t":"NKOF1",
 "c":"gov",
-"n":"Real expenditure by general government by transaction, price unit, seasonal adjustment, time"
+"n":"Real expenditure"
 },
 {
 "k":"dst",
 "t":"DNVALM",
 "c":"money",
-"n":"Monthly exchange rates by currency, type, methodology, time"
+"n":"Monthly exchange rates"
 },
 {
 "k":"dst",
 "t":"DNVALQ",
 "c":"money",
-"n":"Quarterly exchange rates by currency, type, methodology, time"
+"n":"Quarterly exchange rates"
 },
 {
 "k":"dst",
 "t":"DNRENTD",
 "c":"money",
-"n":"Interest rates by item, country, methodology, time"
+"n":"Interest rates"
 },
 {
 "k":"dst",
 "t":"MPK3",
 "c":"money",
-"n":"Interest rates, by type by type, time"
+"n":"Interest rates,"
 },
 {
 "k":"dst",
 "t":"DNRIURQ",
 "c":"money",
-"n":"Mortgage banks outstanding domestic mortgage loans - Quarterly payments by data type, domestic sector, currency, time"
+"n":"Mortgage banks outstanding domestic mortgage loans - Quarterly payments"
 },
 {
 "k":"dst",
 "t":"DNVALD",
 "c":"money",
-"n":"Daily exchange rates by currency, type, time"
+"n":"Daily exchange rates"
 },
 {
 "k":"dst",
 "t":"BIL10",
 "c":"tourism",
-"n":"Stock of passenger cars as per 1 January by propellant, tare, time"
+"n":"Stock of passenger cars as per 1 January"
 },
 {
 "k":"dst",
 "t":"BIL14",
 "c":"tourism",
-"n":"Stock of buses as per 1 January by use, number of passengers, unit, time"
+"n":"Stock of buses as per 1 January"
 },
 {
 "k":"dst",
 "t":"FLYV91",
 "c":"tourism",
-"n":"Departing passengers from major airports by airport, type of transport, flight, time"
+"n":"Departing passengers from major airports"
 },
 {
 "k":"dst",
 "t":"KONK9",
 "c":"business",
-"n":"Bankruptcies (historical summary) by seasonal adjustment, time"
+"n":"Bankruptcies (historical summary)"
 },
 {
 "k":"dst",
 "t":"BIL5",
 "c":"business",
-"n":"New registration of motor vehicles by type of vehicle, time"
+"n":"New registration of motor vehicles"
 },
 {
 "k":"dst",
 "t":"BANE52",
 "c":"business",
-"n":"Seats and load capacity in railway vehicles ad per 1 January by type of railway vehicle, unit, time"
+"n":"Seats and load capacity in railway vehicles ad per 1 January"
 },
 {
 "k":"dst",
@@ -5246,14 +5246,6 @@
 {
 "k":"sdx",
 "base":"https://nsidisseminate-stat.nbb.be/rest/data/",
-"flow":"BE2,DF_MIR",
-"t":"DF_MIR",
-"c":"money",
-"n":"MFI interest rates"
-},
-{
-"k":"sdx",
-"base":"https://nsidisseminate-stat.nbb.be/rest/data/",
 "flow":"BE2,DF_BOPBPM6",
 "t":"DF_BOPBPM6",
 "c":"trade",
@@ -7264,25 +7256,7 @@
 },
 {
 "k":"singstat",
-"t":"M450991",
-"c":"trade",
-"max":60
-},
-{
-"k":"singstat",
-"t":"M700121",
-"c":"reserves",
-"max":60
-},
-{
-"k":"singstat",
 "t":"M700071",
-"c":"money",
-"max":60
-},
-{
-"k":"singstat",
-"t":"M700061",
 "c":"money",
 "max":60
 },
@@ -7315,21 +7289,69 @@
 "t":"cpi_headline",
 "c":"prices",
 "n":"Consumer price index",
-"max":80
+"max":80,
+"lab":{
+"overall":"all groups",
+"01":"food and beverages",
+"02":"alcoholic beverages and tobacco",
+"03":"clothing and footwear",
+"04":"housing, water, electricity and gas",
+"05":"furnishings and household equipment",
+"06":"health",
+"07":"transport",
+"08":"information and communication",
+"09":"recreation, sport and culture",
+"10":"education",
+"11":"restaurants and accommodation",
+"12":"insurance and financial services",
+"13":"personal care and other"
+}
 },
 {
 "k":"opendosm",
 "t":"cpi_core",
 "c":"prices",
 "n":"Core consumer price index",
-"max":80
+"max":80,
+"lab":{
+"overall":"all groups",
+"01":"food and beverages",
+"02":"alcoholic beverages and tobacco",
+"03":"clothing and footwear",
+"04":"housing, water, electricity and gas",
+"05":"furnishings and household equipment",
+"06":"health",
+"07":"transport",
+"08":"information and communication",
+"09":"recreation, sport and culture",
+"10":"education",
+"11":"restaurants and accommodation",
+"12":"insurance and financial services",
+"13":"personal care and other"
+}
 },
 {
 "k":"opendosm",
 "t":"cpi_headline_inflation",
 "c":"prices",
 "n":"Inflation",
-"max":80
+"max":80,
+"lab":{
+"overall":"all groups",
+"01":"food and beverages",
+"02":"alcoholic beverages and tobacco",
+"03":"clothing and footwear",
+"04":"housing, water, electricity and gas",
+"05":"furnishings and household equipment",
+"06":"health",
+"07":"transport",
+"08":"information and communication",
+"09":"recreation, sport and culture",
+"10":"education",
+"11":"restaurants and accommodation",
+"12":"insurance and financial services",
+"13":"personal care and other"
+}
 },
 {
 "k":"opendosm",
@@ -7343,7 +7365,15 @@
 "t":"ppi_1d",
 "c":"ppi",
 "n":"Producer price index by sector",
-"max":80
+"max":80,
+"lab":{
+"overall":"all sectors",
+"A":"agriculture",
+"B":"mining",
+"C":"manufacturing",
+"D":"electricity and gas",
+"E":"water"
+}
 },
 {
 "k":"opendosm",
@@ -7357,7 +7387,15 @@
 "t":"ipi_1d",
 "c":"output",
 "n":"Industrial production index by sector",
-"max":80
+"max":80,
+"lab":{
+"overall":"all sectors",
+"A":"agriculture",
+"B":"mining",
+"C":"manufacturing",
+"D":"electricity and gas",
+"E":"water"
+}
 },
 {
 "k":"opendosm",
@@ -7399,27 +7437,46 @@
 "t":"trade_headline",
 "c":"trade",
 "n":"External trade",
-"max":80
+"max":80,
+"lab":{
+"overall":"total",
+"0":"food and live animals",
+"1":"beverages and tobacco",
+"2":"crude materials",
+"3":"mineral fuels",
+"4":"animal and vegetable oils and fats",
+"5":"chemicals",
+"6":"manufactured goods by material",
+"7":"machinery and transport equipment",
+"8":"miscellaneous manufactured articles",
+"9":"other"
+}
 },
 {
 "k":"opendosm",
 "t":"trade_sitc_1d",
 "c":"trade",
 "n":"External trade by section",
-"max":80
+"max":80,
+"lab":{
+"overall":"total",
+"0":"food and live animals",
+"1":"beverages and tobacco",
+"2":"crude materials",
+"3":"mineral fuels",
+"4":"animal and vegetable oils and fats",
+"5":"chemicals",
+"6":"manufactured goods by material",
+"7":"machinery and transport equipment",
+"8":"miscellaneous manufactured articles",
+"9":"other"
+}
 },
 {
 "k":"opendosm",
 "t":"iowrt",
 "c":"retail",
 "n":"Wholesale and retail trade",
-"max":80
-},
-{
-"k":"opendosm",
-"t":"iowrt_3d",
-"c":"retail",
-"n":"Wholesale and retail trade by group",
 "max":80
 },
 {
@@ -7431,23 +7488,9 @@
 },
 {
 "k":"opendosm",
-"t":"bop_qtr",
-"c":"trade",
-"n":"Balance of payments",
-"max":80
-},
-{
-"k":"opendosm",
 "t":"fdi_flows",
 "c":"trade",
 "n":"Foreign direct investment flows",
-"max":80
-},
-{
-"k":"opendosm",
-"t":"services_qtr",
-"c":"output",
-"n":"Services revenue",
 "max":80
 },
 {
@@ -7456,29 +7499,6 @@
 "c":"energy",
 "n":"Electricity consumption",
 "max":80
-},
-{
-"k":"opendosm",
-"t":"construction_qtr",
-"c":"housing",
-"n":"Construction work done",
-"max":80
-},
-{
-"k":"opendosm",
-"api":"data-catalogue",
-"t":"exchangerates_monthly",
-"c":"fx",
-"n":"Exchange rates",
-"max":60
-},
-{
-"k":"opendosm",
-"api":"data-catalogue",
-"t":"interestrates_monthly",
-"c":"rates",
-"n":"Interest rates",
-"max":60
 },
 {
 "k":"opendosm",
@@ -7499,18 +7519,13 @@
 {
 "k":"opendosm",
 "api":"data-catalogue",
-"t":"international_reserves",
-"c":"reserves",
-"n":"International reserves",
-"max":60
-},
-{
-"k":"opendosm",
-"api":"data-catalogue",
 "t":"arrivals",
 "c":"tourism",
 "n":"Arrivals",
-"max":60
+"max":60,
+"where":{
+"country":"ALL|Overall|overall|all"
+}
 }
 ]
 },
@@ -8037,43 +8052,51 @@
 "ids":[
 [
 1,
-"Reservas internacionales",
-"money"
+"International reserves",
+"reserves",
+"US dollars, millions"
 ],
 [
 4,
-"Tipo de cambio minorista (promedio vendedor)",
-"money"
+"Retail exchange rate, pesos per dollar (seller average)",
+"fx",
+"Pesos per dollar"
 ],
 [
 5,
-"Tipo de cambio mayorista de referencia",
-"money"
+"Wholesale reference exchange rate, pesos per dollar",
+"fx",
+"Pesos per dollar"
 ],
 [
 7,
-"Tasa de interés BADLAR de bancos privados",
-"money"
+"BADLAR deposit rate, private banks",
+"rates",
+"Percent a year"
 ],
 [
 8,
-"Tasa de interés TM20 de bancos privados ",
-"money"
+"TM20 deposit rate, private banks",
+"rates",
+"Percent a year"
 ],
 [
 11,
-"Tasa de interés de préstamos entre entidades financiera privadas (BAIBAR)  ",
-"money"
+"Interbank rate (BAIBAR), private banks",
+"rates",
+"Percent a year"
 ],
 [
 12,
-"Tasa de interés de depósitos a 30 días de plazo en entidades financieras ",
-"money"
+"30-day time deposit rate",
+"rates",
+"Percent a year"
 ],
 [
 13,
-"Tasa de interés por adelantos en cuenta corriente ",
-"money"
+"Overdraft rate",
+"rates",
+"Percent a year"
 ]
 ]
 },
@@ -8084,43 +8107,51 @@
 "ids":[
 [
 14,
-"Tasa de interés de préstamos personales ",
-"money"
+"Personal loan rate",
+"rates",
+"Percent a year"
 ],
 [
 15,
-"Base monetaria",
-"money"
+"Monetary base",
+"money",
+"Argentine pesos, millions"
 ],
 [
 16,
-"Circulación monetaria ",
-"money"
+"Currency in circulation",
+"money",
+"Argentine pesos, millions"
 ],
 [
 17,
-"Billetes y monedas en poder del público",
-"money"
+"Banknotes and coins held by the public",
+"money",
+"Argentine pesos, millions"
 ],
 [
 18,
-"Efectivo en entidades financieras.",
-"money"
+"Cash held by banks",
+"money",
+"Argentine pesos, millions"
 ],
 [
 19,
-"Depósitos de las entidades financieras en cuenta corriente en el BCRA",
-"money"
+"Bank reserves at the central bank",
+"money",
+"Argentine pesos, millions"
 ],
 [
 21,
-"Depósitos en efectivo en las entidades financieras ",
-"money"
+"Cash deposits at banks",
+"money",
+"Argentine pesos, millions"
 ],
 [
 22,
-"Depósitos en efectivo en las entidades financieras en cuentas corrientes(neto de utilización FUCO)",
-"money"
+"Current account deposits",
+"money",
+"Argentine pesos, millions"
 ]
 ]
 },
@@ -8131,43 +8162,51 @@
 "ids":[
 [
 23,
-"Depósitos en efectivo en las entidades financieras en cajas de ahorro",
-"money"
+"Savings deposits",
+"money",
+"Argentine pesos, millions"
 ],
 [
 24,
-"Depósitos a plazo en efectivo en las entidades financieras (incluye inversiones y excluye CEDROs) ",
-"money"
+"Time deposits",
+"money",
+"Argentine pesos, millions"
 ],
 [
 25,
-"Variación interanual del promedio móvil de 30 días del M2 privado.",
-"money"
+"Private M2, change on a year earlier (30-day average)",
+"money",
+"Percent"
 ],
 [
 26,
-"Préstamos de las entidades financieras al sector privado",
-"money"
+"Bank loans to the private sector",
+"money",
+"Argentine pesos, millions"
 ],
 [
 27,
-"Inflación mensual.",
-"money"
+"Inflation, monthly",
+"prices",
+"Percent"
 ],
 [
 28,
-"Inflación interanual.",
-"money"
+"Inflation, change on a year earlier",
+"prices",
+"Percent"
 ],
 [
 29,
-"Mediana de la variación interanual próximos 12 meses del índice de precios al consumidor del relevamiento de expectativas de mercado",
-"money"
+"Expected inflation over the next 12 months (survey median)",
+"prices",
+"Percent"
 ],
 [
 30,
-"Coeficiente de estabilización de referencia (base 2.2.02=1)",
-"money"
+"CER reference index",
+"prices",
+"Index"
 ]
 ]
 },
@@ -8178,38 +8217,45 @@
 "ids":[
 [
 31,
-"Unidad de valor adquisitivo (base 31.3.16=14.05)",
-"money"
+"UVA inflation-linked unit",
+"prices",
+"Index"
 ],
 [
 32,
-"Unidad de vivienda (base 31.3.16=14.05)",
-"money"
+"UVI housing unit",
+"prices",
+"Index"
 ],
 [
 35,
-"Tasa de interés BADLAR de bancos privados",
-"money"
+"BADLAR deposit rate, private banks, effective annual",
+"rates",
+"Percent a year"
 ],
 [
 40,
-"Índice para Contratos de Locación (base 30.6.20=1)",
-"money"
+"Rental contract index (ICL)",
+"prices",
+"Index"
 ],
 [
 43,
-"Tasa de interés Comunicado P 14.290 (Uso de justicia)",
-"money"
+"Court interest rate",
+"rates",
+"Percent"
 ],
 [
 44,
-"Tasa de interes TAMAR de bancos privados ",
-"money"
+"TAMAR deposit rate, private banks",
+"rates",
+"Percent a year"
 ],
 [
 45,
-"Tasa de interés TAMAR de bancos privados",
-"money"
+"TAMAR deposit rate, private banks, effective annual",
+"rates",
+"Percent a year"
 ]
 ]
 },

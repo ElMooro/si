@@ -1181,6 +1181,54 @@ ADAPTERS["occ"] = dict(series_doc_adapter("OCC (Options Clearing Corporation)", 
                                           "Options and futures cleared each day through OCC, from OCC's own daily volume totals: all options, "
                                           "equity options and index options, market total and every exchange, with calls, puts, put/call ratio "
                                           "and market share; futures by exchange."), need=60)
+# National statistics offices and central banks read at the source by justhodl-national-stats (one bank document each).  The names here
+# are the ones in that engine's plans; tests/deployment/test_national_stats.py keeps the two lists the same.
+NATSTATS = {
+    "ns-norway": "Statistics Norway",
+    "ns-sweden": "Statistics Sweden",
+    "ns-finland": "Statistics Finland",
+    "ns-denmark": "Statistics Denmark",
+    "ns-iceland": "Statistics Iceland",
+    "ns-greenland": "Statistics Greenland",
+    "ns-ireland": "Central Statistics Office Ireland",
+    "ns-netherlands": "Statistics Netherlands (CBS)",
+    "ns-estonia": "Statistics Estonia",
+    "ns-latvia": "Official statistics of Latvia",
+    "ns-slovenia": "Statistical Office of Slovenia",
+    "ns-croatia": "Croatian Bureau of Statistics",
+    "ns-cyprus": "Statistical Service of Cyprus",
+    "ns-north-macedonia": "State Statistical Office of North Macedonia",
+    "ns-moldova": "National Bureau of Statistics of Moldova",
+    "ns-armenia": "Statistical Committee of Armenia",
+    "ns-georgia": "National Statistics Office of Georgia",
+    "ns-philippines": "Philippine Statistics Authority",
+    "ns-kosovo": "Kosovo Agency of Statistics",
+    "ns-australia": "Australian Bureau of Statistics",
+    "ns-belgium": "National Bank of Belgium",
+    "ns-israel": "Bank of Israel",
+    "ns-norges-bank": "Norges Bank (more series)",
+    "ns-chile": "INE Chile",
+    "ns-pacific": "Pacific Community (SPC)",
+    "ns-france": "INSEE France",
+    "ns-uk-ons": "UK Office for National Statistics",
+    "ns-japan": "Japan Statistics Dashboard (Statistics Bureau)",
+    "ns-singapore": "Singapore Department of Statistics",
+    "ns-malaysia": "OpenDOSM, Department of Statistics Malaysia",
+    "ns-peru": "Central Reserve Bank of Peru",
+    "ns-argentina": "Central Bank of Argentina and open time series",
+    "ns-brazil": "IBGE and Ipeadata Brazil",
+    "ns-rba": "Reserve Bank of Australia",
+    "ns-riksbank": "Sveriges Riksbank",
+    "ns-india": "MOSPI India",
+    "ns-world-gem": "World Bank Global Economic Monitor",
+    "ns-pink-sheet": "World Bank commodity prices (Pink Sheet)",
+}
+for _slug, _name in NATSTATS.items():
+    ADAPTERS[_slug] = dict(series_doc_adapter(_name, "data/warm/natstats/%s/series.json.gz" % _slug,
+                                              "Official statistics read each day at the publisher's own free service: prices, output, jobs, trade, money and more, "
+                                              "each series with its whole published history.", freq="M"), need=60)
+
+
 def coinmetrics_adapter():
     """justhodl-coinmetrics writes an index (data/warm/coinmetrics/series.json.gz) naming parts of about 1.5M points each."""
     key = "data/warm/coinmetrics/series.json.gz"

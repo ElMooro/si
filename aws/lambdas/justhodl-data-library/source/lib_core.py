@@ -30,12 +30,17 @@ GROUPS = [
 GROUP_OF = {}
 for _g, _slugs in {
     "central-banks": "fed-board nyfed nyfed-research nyfed-hhdc nyfed-cmdi ecb boj boe snb bcb banxico china-money kr-ecos "
-                     "atlantafed chicagofed clevelandfed regionalfed official-yields",
+                     "atlantafed chicagofed clevelandfed regionalfed official-yields "
+                     "ns-belgium ns-israel ns-norges-bank ns-peru ns-argentina ns-rba ns-riksbank",
     "us-official": "fred bls census census-us bea treasury tic eia eia-bank dol usaspending fdic-bankfind occ ofr ofr-hfm ofr-bsrm "
                    "ofr-fsi ofr-site fhfa-hpi cftc finra regsho uspto-patents nasa",
     "international": "eurostat oecd imf worldbank worldbank-wgi bis statcan eiopa eba-risk-dashboard esma-ratings hk-data taiwan-moea "
                      "taiwan-revenue korea-trade cl-datos peru-copper fao-food-price-index fragile-states-index "
-                     "world-uncertainty-index epu",
+                     "world-uncertainty-index epu "
+                     "ns-norway ns-sweden ns-finland ns-denmark ns-iceland ns-greenland ns-ireland ns-netherlands ns-estonia "
+                     "ns-latvia ns-slovenia ns-croatia ns-cyprus ns-north-macedonia ns-moldova ns-armenia ns-georgia ns-philippines "
+                     "ns-kosovo ns-australia ns-chile ns-pacific ns-france ns-uk-ons ns-japan ns-singapore ns-malaysia ns-brazil "
+                     "ns-india ns-world-gem ns-pink-sheet",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
                "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets",
@@ -56,6 +61,44 @@ NAMES = {
     "ofr-bsrm": "OFR Bank Systemic Risk Monitor", "ofr-fsi": "OFR Financial Stress Index", "nyfed": "New York Fed",
     "instrument": "Stocks, ETFs and funds", "tv": "TradingView symbols", "regionalfed": "Regional Federal Reserve Banks",
     "defillama": "DefiLlama", "altsbtc": "Altcoins against Bitcoin", "cryptovenues": "Crypto exchanges", "cboeindex": "Cboe indexes", "cboe": "Cboe", "cftc": "CFTC (Commitments of Traders)",
+    "ns-norway": "Statistics Norway",
+    "ns-sweden": "Statistics Sweden",
+    "ns-finland": "Statistics Finland",
+    "ns-denmark": "Statistics Denmark",
+    "ns-iceland": "Statistics Iceland",
+    "ns-greenland": "Statistics Greenland",
+    "ns-ireland": "Central Statistics Office Ireland",
+    "ns-netherlands": "Statistics Netherlands (CBS)",
+    "ns-estonia": "Statistics Estonia",
+    "ns-latvia": "Official statistics of Latvia",
+    "ns-slovenia": "Statistical Office of Slovenia",
+    "ns-croatia": "Croatian Bureau of Statistics",
+    "ns-cyprus": "Statistical Service of Cyprus",
+    "ns-north-macedonia": "State Statistical Office of North Macedonia",
+    "ns-moldova": "National Bureau of Statistics of Moldova",
+    "ns-armenia": "Statistical Committee of Armenia",
+    "ns-georgia": "National Statistics Office of Georgia",
+    "ns-philippines": "Philippine Statistics Authority",
+    "ns-kosovo": "Kosovo Agency of Statistics",
+    "ns-australia": "Australian Bureau of Statistics",
+    "ns-belgium": "National Bank of Belgium",
+    "ns-israel": "Bank of Israel",
+    "ns-norges-bank": "Norges Bank (more series)",
+    "ns-chile": "INE Chile",
+    "ns-pacific": "Pacific Community (SPC)",
+    "ns-france": "INSEE France",
+    "ns-uk-ons": "UK Office for National Statistics",
+    "ns-japan": "Japan Statistics Dashboard (Statistics Bureau)",
+    "ns-singapore": "Singapore Department of Statistics",
+    "ns-malaysia": "OpenDOSM, Department of Statistics Malaysia",
+    "ns-peru": "Central Reserve Bank of Peru",
+    "ns-argentina": "Central Bank of Argentina and open time series",
+    "ns-brazil": "IBGE and Ipeadata Brazil",
+    "ns-rba": "Reserve Bank of Australia",
+    "ns-riksbank": "Sveriges Riksbank",
+    "ns-india": "MOSPI India",
+    "ns-world-gem": "World Bank Global Economic Monitor",
+    "ns-pink-sheet": "World Bank commodity prices (Pink Sheet)",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page

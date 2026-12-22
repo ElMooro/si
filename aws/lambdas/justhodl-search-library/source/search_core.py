@@ -36,6 +36,7 @@ WEIGHT = {"headline": 1000, "instrument": 4, "fred": 2.5, "official-yields": 3, 
           "census-us": 0.3, "snb": 0.3, "boj": 0.4, "worldbank": 0.3, "statcan": 0.4, "eurostat": 0.5, "fed-board": 0.6,
           "regionalfed": 1, "te-mirror": 1.5, "ofr-fsi": 2, "nyfed": 0.8, "bea": 0.8, "census": 0.5}
 DATASET_WEIGHT = 0.2
+NATSTATS_WEIGHT = 1.1          # national statistics offices and central banks read at the source (justhodl-national-stats)
 
 CRYPTO_PROV = {"coinmetrics", "cryptoquant", "defillama", "coinbase", "altsbtc", "cryptovenues"}
 OPTION_PROV = {"occ", "deribit"}
@@ -134,7 +135,7 @@ def collect(library_index, read_page, headlines=(), instrument_names=None):
         slug = p["slug"]
         head = read_page(slug, None, None) or {}
         pos = 0
-        w = WEIGHT.get(slug, 0.7)
+        w = WEIGHT.get(slug, NATSTATS_WEIGHT if slug.startswith("ns-") else 0.7)
         for c in head.get("categories", []) or []:
             for n in range(c.get("pages") or 0):
                 for row in read_page(slug, c["id"], n) or []:
