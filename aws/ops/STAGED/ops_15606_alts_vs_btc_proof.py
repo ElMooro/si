@@ -97,10 +97,13 @@ def main():
                 page.goto("%s/alts-vs-btc.html?n=%d" % (BASE, time.time()), wait_until="domcontentloaded", timeout=90000)
                 x = {}
                 for _ in range(60):
-                    x = page.evaluate(STATE_JS)
+                    try:                                       # the site's menu reloads a brand-new browser once
+                        page.wait_for_timeout(1500)
+                        x = page.evaluate(STATE_JS)
+                    except Exception:  # noqa: BLE001
+                        x = {}
                     if x.get("ready"):
                         break
-                    page.wait_for_timeout(1000)
                 r.log("%s: %s" % (label, json.dumps(x)[:1500]))
                 q = 60 if label == "desktop" else 45
 
@@ -160,7 +163,10 @@ def main():
                 body = ""
                 for _ in range(30):
                     page.wait_for_timeout(1000)
-                    body = page.evaluate("() => document.body.innerText")
+                    try:
+                        body = page.evaluate("() => document.body.innerText")
+                    except Exception:  # noqa: BLE001
+                        continue
                     if got and _ > 7:
                         break
                 bad = [x for x in ("history unavailable", "no other series is substituted", "No data for") if x.lower() in body.lower()]
