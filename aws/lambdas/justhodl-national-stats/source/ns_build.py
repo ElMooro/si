@@ -1,0 +1,65 @@
+"""ns_build - pure bookkeeping for justhodl-national-stats: plans, merging a day's answers into the bank, the status document."""
+import json
+import os
+
+CATS = {"prices": "Consumer prices", "ppi": "Producer and trade prices", "gdp": "GDP and national accounts", "output": "Production and activity", "jobs": "Jobs and unemployment", "pay": "Wages",
+        "trade": "Trade and balance of payments", "retail": "Retail and spending", "housing": "Housing and construction", "confidence": "Confidence and surveys", "gov": "Government finances",
+        "money": "Money and banks", "credit": "Credit", "rates": "Interest rates and yields", "fx": "Exchange rates", "reserves": "Reserves", "tourism": "Tourism and travel", "energy": "Energy",
+        "business": "Companies and vehicles", "commodities": "Commodity prices", "commodity-indexes": "Commodity indexes"}
+ORDER = list(CATS)
+
+
+def plans():
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ns_plans.json"), encoding="utf-8") as h:
+        return json.load(h)["publishers"]
+
+
+def full_name(pub, name):
+    """The country first, unless the publisher covers many or the name already says it."""
+    c = pub["country"]
+    n = name.strip(" ,")
+    n = n[:1].upper() + n[1:]
+    return n if c in ("World", "Pacific islands") or c.lower() in n.lower() else "%s: %s" % (c, n)
+
+
+def merge(old, got, pub, keep_days=0):
+    """Yesterday's bank + today's answers -> the new bank.  A series that did not come today stays as it was; a date the publisher
+    dropped stays; a value it revised is taken."""
+    have = {s["id"]: s for s in (old or {}).get("series") or []}
+    fresh = 0
+    for s in got:
+        o = {d: v for d, v in (have.get(s["id"]) or {}).get("obs") or []}
+        new = {d: v for d, v in s["obs"]}
+        prev = have.get(s["id"])
+        if prev and prev.get("freq") == s.get("freq"):
+            first = min(new)
+            o = {d: v for d, v in o.items() if d < first}             # only what lies before today's answer
+        else:
+            o = {}
+        o.update(new)
+        c = s["cat"] if s["cat"] in CATS else "output"
+        have[s["id"]] = {"id": s["id"], "name": full_name(pub, s["name"]), "unit": s.get("unit"), "freq": s.get("freq"), "cat": c, "cat_name": CATS[c], "obs": [[d, o[d]] for d in sorted(o)]}
+        fresh += 1
+    rank = {c: i for i, c in enumerate(ORDER)}
+    keep = list(have.values())
+    keep.sort(key=lambda s: (rank.get(s["cat"], 99), s["id"]))
+    doc = {"source": pub["name"], "country": pub["country"], "link": pub["link"], "terms": pub["terms"], "series": keep}
+    firsts = [s["obs"][0][0] for s in keep]
+    lasts = [s["obs"][-1][0] for s in keep]
+    by = {}
+    for s in keep:
+        by[s["cat"]] = by.get(s["cat"], 0) + 1
+    return doc, {"series": len(keep), "fresh": fresh, "observations": sum(len(s["obs"]) for s in keep), "first": min(firsts) if firsts else None, "last": max(lasts) if lasts else None,
+                 "since_1996": sum(1 for d in firsts if d <= "1996-12-31"), "by_category": by}
+
+
+def content(doc):
+    return json.dumps((doc or {}).get("series") or [], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+def status(pl, rows, version, stamp):
+    out = [rows[p["slug"]] for p in pl if p["slug"] in rows]
+    ok = [r for r in out if r.get("series")]
+    return {"engine": "justhodl-national-stats", "version": version, "generated_at": stamp, "what": "Official statistics read at the publishers behind TradingView's economic series, free and without a key",
+            "publishers_planned": len(pl), "publishers_live": len(ok), "countries": sorted({r["country"] for r in ok if r["country"] not in ("World", "Pacific islands")}),
+            "series": sum(r.get("series") or 0 for r in out), "observations": sum(r.get("observations") or 0 for r in out), "publishers": out}
