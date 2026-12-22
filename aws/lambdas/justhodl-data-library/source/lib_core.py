@@ -55,7 +55,7 @@ NAMES = {
     "boe": "Bank of England", "ofr": "OFR (Office of Financial Research)", "ofr-hfm": "OFR Hedge Fund Monitor",
     "ofr-bsrm": "OFR Bank Systemic Risk Monitor", "ofr-fsi": "OFR Financial Stress Index", "nyfed": "New York Fed",
     "instrument": "Stocks, ETFs and funds", "tv": "TradingView symbols", "regionalfed": "Regional Federal Reserve Banks",
-    "defillama": "DefiLlama", "cboeindex": "Cboe indexes", "cboe": "Cboe", "cftc": "CFTC (Commitments of Traders)",
+    "defillama": "DefiLlama", "altsbtc": "Altcoins against Bitcoin", "cryptovenues": "Crypto exchanges", "cboeindex": "Cboe indexes", "cboe": "Cboe", "cftc": "CFTC (Commitments of Traders)",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page
