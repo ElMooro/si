@@ -43,6 +43,11 @@
     { id: "GPF", n: "Fundamentals overlay (FA)", g: "Chart", tab: "val" },
     { id: "TRA", n: "Total return (indexed 100)", g: "Chart", osc: "tra" },
     { id: "BETA", n: "Beta vs S&P 500", g: "Chart", osc: "beta" },
+    { id: "RRG", n: "Relative rotation graph · this symbol and its compares, S&P sectors, asset classes, world markets or style factors against a benchmark, weekly tails", g: "Chart", pv: "rrg" },
+    { id: "SEAG", n: "Seasonal years · every year's path, the 5 to 30-year average and this year", g: "Chart", pv: "seag" },
+    { id: "HRA", n: "Regression · beta, adjusted beta, alpha, R squared against any benchmark, weekly or daily", g: "Chart", pv: "hra" },
+    { id: "TPO", n: "Market Profile (TPO) · time at price, point of control, value area, initial balance", g: "Studies", ind: "tpo" },
+    { id: "SVP", n: "Session volume profile · volume at price per session, point of control, value area", g: "Studies", ind: "svp" },
     { id: "CORR", n: "Correlation", g: "Market", ws: "corr" },
     { id: "CMP", n: "Compare (add overlay)", g: "Chart" },
     { id: "MAGS", n: "Magnificent 7 vs this name", g: "Chart" },
@@ -728,6 +733,16 @@
       else if (opts.page) location.href = spec.href;
       else openPage(spec.href, spec.n);
       return { ok: true, fn: fn, sym: sym || activeSym() };
+    }
+    if (spec.pv) {
+      /* 2026-12-22 Bloomberg-style chart views (jh-chart-proviews.js) open over the chart; GO's own page opens the chart first */
+      if (ctx.jhProViews) { ctx.jhProViews.open(spec.pv); return { ok: true, fn: fn }; }
+      if (ctx.jhGoSymbol || ctx.INDS || /chart\.html/.test(String(ctx.location && ctx.location.pathname || location.pathname))) { ctx.__jhPvPending = spec.pv; return { ok: true, fn: fn }; }
+      location.href = "/chart.html?s=" + encodeURIComponent(sym || activeSym() || "SPY") + "&fn=" + encodeURIComponent(fn);
+      return { ok: true, fn: fn };
+    }
+    if (spec.ind && (spec.ind === "tpo" || spec.ind === "svp") && ctx.INDS && !ctx.INDS.some(function (i) { return i && i.id === spec.ind; })) {
+      ctx.INDS.push({ id: spec.ind, n: spec.n.split(" · ")[0], on: 0, cat: "Volume", c: spec.ind === "tpo" ? "#a78bfa" : "#38bdf8" });
     }
     if (spec.ind) { (ctx.toggleInd || toggleInd)(spec.ind, true); return { ok: true, fn: fn }; }
     if (spec.osc) { toggleOsc(spec.osc); return { ok: true, fn: fn }; }

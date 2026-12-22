@@ -175,6 +175,15 @@ def default_risk(d):
            "no worse on average, so a crash warning, not a return signal.") % (l["fall_share"] * 100, l["fall_share_all"] * 100, e["fall_share"] * 100, e["fall_share_all"] * 100)
     return rec(r["verdict"], txt, None)
 
+def rrg_record(d):
+    """Rotation graph quadrants (jh-chart-proviews.js, 2026-12-22): nine S&P sector funds against SPY, weekly 14-week RS-Ratio and
+    RS-Momentum, monthly rebalance, equal weight, against holding all nine; rules set 1999-2010, judged 2011-2026. The study is fixed,
+    so the record is written here; d is read only so the row shows once the quant tools document exists."""
+    if not d:
+        return None
+    return rec("none", "Buying the Leading quadrant lost to holding all nine sector funds: -1.0% vs 5.0% a year 1999-2010 and 9.0% vs 12.4% "
+               "from 2011. Lagging sectors beat them both times (10.7% vs 5.0%, then 13.3% vs 12.4%) but weakly after 2011 (t 0.6). A map, not a buy signal.", None)
+
 def path_verdict(path, text=None, cmp=None, t_at=None):
     def f(d):
         v = get(d, path)
@@ -568,6 +577,7 @@ def tools():
         T("betalead", "High beta against leaders", "Warnings", "/chart.html", "data/beta-leaders.json", beta, "xbeta", does="risky stocks running while leaders rest"),
         T("ddwarn", "Default-risk warning", "Warnings", "/pick-models.html#s-risk", PM, default_risk, does="flags stocks with the highest odds of a crash month"),
 
+        T("rrg", "Rotation graph quadrants (RRG)", "Turns and cycles", "/chart.html?fn=RRG", QT, rrg_record, does="maps where strength moves between sectors, funds and markets"),
         T("industry", "Strong and weak industries", "Turns and cycles", "/industry-cycle.html", "data/industry-cycle.json", industry, does="which industries boom or bust next"),
         T("trendturns", "Trend turns breadth", "Turns and cycles", "/trend-turns.html", "data/trend-turns.json", turns_breadth, links=["/trend-turns.html#s-test"], does="who is turning up or down"),
         T("outlook", "Return outlook", "Turns and cycles", "/return-outlook.html", "data/return-outlook.json", outlook, does="S&P 500 return over the next year"),

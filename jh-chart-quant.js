@@ -1294,3 +1294,11 @@
   if(typeof window!=="undefined") window.JHQuant=api;
   if(typeof module!=="undefined" && module.exports) module.exports=api;
 })();
+/* 2026-12-22: Bloomberg-style chart views (rotation graph, seasonal years, regression, Market Profile, session volume profile)
+   live in jh-chart-proviews.js; loaded from here so chart.html's bytes stay as they are. */
+(function(){
+  if(typeof document==="undefined"||typeof window==="undefined") return;
+  if(window.jhProViews||document.querySelector('script[src*="jh-chart-proviews.js"]')) return;
+  var s=document.createElement("script"); s.src="/jh-chart-proviews.js?v=20261222a"; s.async=false;
+  (document.head||document.documentElement).appendChild(s);
+})();
