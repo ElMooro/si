@@ -667,7 +667,7 @@
   // Stored in the watchlist document (D.notes) so they are kept in this browser and, when signed in, in the account
   // with the lists. Shape: D.notes[KEY] = [{ id, d: "YYYY-MM-DD", at: created ms, u: updated ms, text, del? }].
   // Deletes keep a tombstone so a second device cannot resurrect them; mergeNotes() joins two copies note by note.
-  function noteKey(id) { return String(infoTarget(id) || id || "").toUpperCase(); }
+  function noteKey(id) { return String((infoTarget(id) && usTicker(id)) || id || "").toUpperCase(); }   // his notes stay under the ticker he wrote them for
   function todayNY() { try { return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
   function notesOf(id) { var a = (D.notes || {})[noteKey(id)] || []; return a.filter(function (n) { return !n.del; }).sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : y.at - x.at; }); }
   function mergeNotes(a, b) {
@@ -794,7 +794,7 @@
     var m = /^(?:(?:US|NASDAQ|NYSE|AMEX|ARCA|NYSEARCA|BATS|CBOE|OTC):)?([A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?)$/.exec(String(id || "").toUpperCase());
     if (!m) return null;
     if (id.indexOf(":") < 0) { var nm = (root.JH_WL_NAMES || {})[id]; if (nm && !/^(stock|fund|dr)$/.test(nm[1])) return null; }
-    return m[1];
+    return nowCalled(m[1]);
   }
   function nyDate(ms) { try { return new Date(ms).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (e) { return new Date(ms).toISOString().slice(0, 10); } }
   // New York session phase: "pre" 04:00–09:30, "open" 09:30–16:00, "post" 16:00–20:00, else "closed" (weekends, and with jh-us-session.js holidays)
@@ -1290,9 +1290,12 @@
   var EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
   // "D" like TradingView's delayed-data mark: a market symbol whose newest daily bar is older than the last weekday session
   function delayTag(id) {
+    var ch = TCH[usTicker(id) || id];
+    if (ch && ch.to && infoTarget(id)) return '<sup title="' + esc((ch.name || "This listing") + " changed its ticker to " + ch.to + " on " + ch.on) + '">now ' + esc(ch.to) + "</sup>";
     var q = Q[id]; if (!q || !q.ok || !q.last_date || !infoTarget(id) || q.live) return "";
     var d = new Date(), k = 0; d.setUTCHours(12, 0, 0, 0);
     do { d.setUTCDate(d.getUTCDate() - 1); k++; } while ((d.getUTCDay() === 0 || d.getUTCDay() === 6) && k < 5);
+    if (Date.now() - Date.parse(q.last_date) > 30 * 864e5 && (q.freq || "D") === "D") return '<sup title="No longer trading under this ticker: last bar ' + esc(q.last_date) + '">ended</sup>';
     return q.last_date < d.toISOString().slice(0, 10) ? '<sup title="Delayed: newest bar is ' + esc(q.last_date) + '">D</sup>' : "";
   }
   // TradingView colours the digits that changed on the last tick
@@ -1497,9 +1500,19 @@
   function setFlag(id, color) { if (color) D.flags[id] = color; else delete D.flags[id]; save(); render(); }
   // TradingView ids → the chart's routes: spreads/ratios go to the expression engine (jh-chart-expr.js); plain US listings
   // drop their exchange prefix (the chart resolves AAPL, not NASDAQ:AAPL); everything else uses the reviewed watchlist route.
-  function chartTarget(id) {
+  function usTicker(id) {
     var m = /^(NASDAQ|NYSE|AMEX|ARCA|BATS|NYSEARCA|NYSEMKT|CBOE):([A-Z][A-Z0-9.]{0,6})$/i.exec(id);
-    return m ? m[2].toUpperCase() : id;
+    return m ? m[2].toUpperCase() : null;
+  }
+  function chartTarget(id) { var t = usTicker(id); return t ? nowCalled(t) : nowCalled(id); }
+  // A stock or fund that changed its ticker (BK is BNY since May 2026) keeps its row; prices, chart and overview follow the new one.
+  // data/ticker-changes.json holds only old tickers nobody else trades under today.
+  var TCH = {};
+  function nowCalled(t) { var x = TCH[t]; return x && x.to ? x.to : t; }
+  function changesBoot() {
+    getJSON("/data/ticker-changes.json").catch(function () { return getJSON(PROXY + "/data/ticker-changes.json"); }).then(function (d) {
+      TCH = d && d.renamed || {}; if (body && Object.keys(TCH).length) render();
+    }).catch(function () {});
   }
   var navAt = 0, lastSeen = "";
   function route(id) {
@@ -1940,7 +1953,7 @@
     (function tryMount() {
       if (!mount()) { if (++tries < 120) setTimeout(tryMount, 250); return; }
       render();
-      seed().then(function () { takeStars(); render(); return topUpTV(); });
+      seed().then(function () { takeStars(); render(); changesBoot(); return topUpTV(); });
     })();
     railHook(); trackActive(); keys();
     // tags written by another page or frame of the site (the economic calendar): join them into the open copy

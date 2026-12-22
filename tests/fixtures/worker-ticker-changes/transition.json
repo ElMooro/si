@@ -1,0 +1,20 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-22 (Khalid: \"Yes turn it back on so symbols load new history\"): a stock or fund that changed its ticker stopped on the chart at the day of the change (BK 2026-05-21, now BNY; PSKY 2026-10-05, now SKYD; ops 14838). Its days since come from Yahoo under the new ticker, read and checked in src/ticker-changes.js against data/ticker-changes.json. Hunks: the import, the daily bank on /yf-ohlc, and a ticker with no bank and no Yahoo bars of its own; nothing else in the Worker changes.",
+ "before_sha256": "380ce8aa257af2a3412e41cac96f3860cdf40857b125f964c7b53b7b22afb33e",
+ "after_sha256": "1f26bdc46af77e90d2d0007bd74cbb591d6c0178a15b02534a5f46b599293658",
+ "replacements": [
+  {
+   "before": "import {staleTail} from './stale-tail.js';\n",
+   "after": "import {staleTail} from './stale-tail.js';\nimport {carryOn} from './ticker-changes.js';\n"
+  },
+  {
+   "before": "            const ext = interval === \"1d\" ? await staleTail(symbol, await extendCryptoDaily(symbol, warm)) : warm;\n",
+   "after": "            /* 2026-12-22: a stock or fund that changed its ticker (BK is BNY since 2026-05-21) goes on under the new one (src/ticker-changes.js). */\n            const ext = await carryOn(BUCKET_BASE, symbol, interval === \"1d\" ? await staleTail(symbol, await extendCryptoDaily(symbol, warm)) : warm, interval);\n"
+  },
+  {
+   "before": "        const bars = yahooResultToBars(data);\n        const out = JSON.stringify({ symbol, bars, count: bars.length, source: \"yahoo\" });\n",
+   "after": "        let bars = yahooResultToBars(data), changed = null;\n        if (bars.length < 2 && !forceYahoo) { changed = await carryOn(BUCKET_BASE, symbol, null, interval); if (changed) bars = changed.bars; }\n        const out = JSON.stringify({ symbol, ...(changed || {}), bars, count: bars.length, source: \"yahoo\" });\n"
+  }
+ ]
+}

@@ -9,6 +9,7 @@ import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, merg
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
 import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace, olderCoinRows} from './massive-standin.js';
 import {staleTail} from './stale-tail.js';
+import {carryOn} from './ticker-changes.js';
 import {deepCryptoHistory} from './crypto-deep.js';
 /**
  * justhodl-data-proxy v2.1.0
@@ -2126,7 +2127,8 @@ export default {
               return new Response(JSON.stringify({symbol, bars:[], count:0, source:"no intraday bars on this route", asked_interval:askedInterval}), {headers:{"Content-Type":"application/json", "Cache-Control":"no-store", "X-Source":"no intraday bars on this route", ...corsHeaders()}});
             }
             /* 2026-12-15: a currency, future or index bank that stopped (EURUSD=X at 2026-10-02) gets the newer days from Yahoo when Yahoo matches it (src/stale-tail.js). */
-            const ext = interval === "1d" ? await staleTail(symbol, await extendCryptoDaily(symbol, warm)) : warm;
+            /* 2026-12-22: a stock or fund that changed its ticker (BK is BNY since 2026-05-21) goes on under the new one (src/ticker-changes.js). */
+            const ext = await carryOn(BUCKET_BASE, symbol, interval === "1d" ? await staleTail(symbol, await extendCryptoDaily(symbol, warm)) : warm, interval);
             return new Response(JSON.stringify({symbol, ...ext, count:ext.bars.length}), {headers:{"Content-Type":"application/json", "X-Source":ext.source || "warehouse", ...corsHeaders()}});
           }
         } catch (e) {
@@ -2146,8 +2148,9 @@ export default {
           cf: { cacheTtl: 300, cacheEverything: true },
         });
         const data = await resp.json();
-        const bars = yahooResultToBars(data);
-        const out = JSON.stringify({ symbol, bars, count: bars.length, source: "yahoo" });
+        let bars = yahooResultToBars(data), changed = null;
+        if (bars.length < 2 && !forceYahoo) { changed = await carryOn(BUCKET_BASE, symbol, null, interval); if (changed) bars = changed.bars; }
+        const out = JSON.stringify({ symbol, ...(changed || {}), bars, count: bars.length, source: "yahoo" });
         const finalResp = new Response(out, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300", "X-Cache": "MISS", "X-Source": "yahoo", ...corsHeaders() } });
         ctx.waitUntil(yc.put(yCacheKey, new Response(out, { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } })));
         return finalResp;

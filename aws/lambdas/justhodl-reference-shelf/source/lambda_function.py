@@ -10,6 +10,7 @@ and cheap sources to get these".  Once a day this engine keeps, from what the wa
     data/warm/massive-standin/ticker-details/<TICKER>.json.gz         {"results": {...}} in Massive's own shape
     data/warm/massive-standin/_index/reference-state.json.gz          each ticker's share counts, fingerprints, filings seen
     data/warm/massive-standin/_index/reference-manifest.json          what is kept and what the last run did
+    data/ticker-changes.json                                          old ticker -> the one the same listing trades under now
 
 THE LIST   While Massive feeds the Polygon bank, the list is Massive's own rows.  Once the bank's list has gone
            unwritten for three days, Nasdaq Trader's symbol directory (free; justhodl-us-eod keeps it daily) says who
@@ -18,6 +19,10 @@ DETAILS    Massive's last document of the ticker, with its share counts brought 
            monthly files), and a NEWER count taken from the company's own filing with the SEC (free;
            justhodl-xbrl-fundamentals keeps them) or, for a fund, from the funds' ledger (justhodl-etf-assets) -
            whenever that count is newer than the one kept and within a tenth of it.
+
+CHANGES    A company or fund that changes its ticker (Bank of New York, BK to BNY on 2026-05-21) keeps its history under the
+           new one.  FMP's list of changes (justhodl-fmp-walker banks the newest hundred) is added to the ones already kept,
+           and the chart, the series lane and the watchlist read the answer, so an old ticker goes on instead of stopping.
 
 No provider is asked: this engine reads the bucket only.  No identifier (CIK, FIGI, CUSIP, ISIN) is kept on the shelf.
 A run that reads too short a list, an old directory, or too few of Massive's documents writes nothing in their place.
@@ -51,6 +56,9 @@ LEDGER = "data/warm/etf-assets/ledger.json.gz"                 # the funds' net 
 SEC = "data/xbrl-fundamentals/"                                # companies' own filed figures, kept by justhodl-xbrl-fundamentals
 STATE = SHELF + "_index/reference-state.json.gz"
 MANIFEST = SHELF + "_index/reference-manifest.json"
+CHANGES_KEPT = SHELF + "_index/symbol-changes.json.gz"         # every change seen so far, FMP's own rows
+CHANGES_NEW = FMP_BANK + "symbol-change/latest.json.gz"        # the newest hundred, kept by justhodl-fmp-walker
+CHANGES = "data/ticker-changes.json"
 READERS, WRITERS, SEC_READERS = 32, 24, 12
 SEC_BUDGET_S = 300              # filings are read until this many seconds into the run; the rest wait for the next run
 SEC_CHUNK = 300
@@ -136,6 +144,26 @@ def _filings(tickers, kinds, state, started):
     return sec, seen, account
 
 
+def _ticker_changes(listed, now, dry):
+    """Keep every change seen, and publish who trades under which ticker now.  A list that could not be read leaves the last answer."""
+    kept, recent = _doc(CHANGES_KEPT)[0] or [], _doc(CHANGES_NEW)[0] or []
+    rows = B.merge_changes(kept, recent)
+    out = {"kept_before": len(kept), "read": len(recent), "changes": len(rows)}
+    if len(rows) < B.CHANGES_MIN or len(rows) < len(kept) or len(listed) < B.MIN_LISTED:
+        out["refused"] = "%d changes and %d listings read: the last answer stands" % (len(rows), len(listed))
+        return out
+    renamed = B.now_called(rows, listed)
+    out["renamed"] = len(renamed)
+    if not dry:
+        if len(rows) > len(kept):
+            _put(CHANGES_KEPT, json.dumps(rows, separators=(",", ":")).encode())
+        _put(CHANGES, json.dumps({"schema": "ticker-changes.v1", "engine": ENGINE, "version": B.VERSION, "generated_at": now.isoformat(timespec="seconds"),
+                                  "source": "Financial Modeling Prep, list of symbol changes; listed today per the US listings kept on the shelf",
+                                  "newest_change": rows[-1]["date"], "since": B.CHANGES_FROM, "count": len(renamed),
+                                  "renamed": dict(sorted(renamed.items()))}, separators=(",", ":")).encode(), gz=False)
+    return out
+
+
 def lambda_handler(event, context):
     event = event if isinstance(event, dict) else {}
     dry, started = bool(event.get("dry_run")), time.time()
@@ -159,6 +187,7 @@ def lambda_handler(event, context):
         summary["not_written"].append("list")
         rows = shelf_rows                              # the documents are still kept for the list as it stands
     summary["list"] = account
+    summary["ticker_changes"] = _ticker_changes({r["ticker"] for r in rows}, now, dry)
     if dry and event.get("list_only"):
         summary["seconds"] = round(time.time() - started, 1)
         return summary

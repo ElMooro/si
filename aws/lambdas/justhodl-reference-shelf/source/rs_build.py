@@ -8,7 +8,7 @@ import hashlib
 import json
 import re
 
-VERSION = "1.0.0"               # dry run ops 7161 (2026-12-02): 13,271 documents; the stand-in's answers from them equal Massive's live ones on 8 of 8
+VERSION = "1.1.0"               # dry run ops 7161 (2026-12-02): 13,271 documents; the stand-in's answers from them equal Massive's live ones on 8 of 8
 FREEZE_DAYS = 3                 # Massive's list unwritten this many days: the directory makes the list
 MIN_LISTED = 10000              # a list shorter than this is not the list (13,271 on 2026-12-02)
 MAX_MOVE = 0.05                 # the list may not grow or shrink by more than this in one run
@@ -338,4 +338,44 @@ def months(first, last):
     while (y, m) <= (int(last[:4]), int(last[5:7])):
         out.append("%04d-%02d" % (y, m))
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+# ---------------------------------------------------------------- tickers that changed
+CHANGES_FROM = "2022-01-01"     # an older change is history: the old letters have often been given to someone else since
+CHANGES_MIN = 1000              # the kept list holds thousands of changes; fewer means it was not read
+
+
+def merge_changes(kept, recent):
+    """Every change FMP has listed, once each, oldest first.  FMP's own list shows the last hundred only, so the ones already
+    seen are kept.  Pure."""
+    seen = {}
+    for x in list(kept or []) + list(recent or []):
+        if not isinstance(x, dict):
+            continue
+        old, new, on = (str(x.get(k) or "").strip().upper() for k in ("oldSymbol", "newSymbol", "date"))
+        old, new = (t[:-2] + "." + t[-1] if len(t) > 2 and t[-2] == "-" else t for t in (old, new))      # FMP writes BRK-B, the listings BRK.B
+        if old and new and old != new and len(on) >= 10:
+            seen[(on[:10], old, new)] = {"date": on[:10], "oldSymbol": old, "newSymbol": new, "companyName": x.get("companyName")}
+    return [seen[k] for k in sorted(seen)]
+
+
+def now_called(changes, listed, since=CHANGES_FROM):
+    """{old ticker: {to, on, name}} for listings that only changed their letters: nobody trades under the old ticker today, somebody
+    does under the new one.  A ticker that changed twice is followed to its last.  Where the old letters were given to another company, or
+    the new listing has gone too, there is no answer.  Pure."""
+    last = {}
+    for x in changes:
+        if x["date"] >= since:
+            last[x["oldSymbol"]] = x                      # oldest first: the newest change of a ticker stays
+    out = {}
+    for old, x in last.items():
+        if old in listed:
+            continue
+        to, on, name, walked = x["newSymbol"], x["date"], x.get("companyName"), {old}
+        while to not in listed and to in last and to not in walked and last[to]["date"] >= on:
+            walked.add(to)
+            on, name, to = last[to]["date"], last[to].get("companyName"), last[to]["newSymbol"]
+        if to in listed and to != old:
+            out[old] = {"to": to, "on": x["date"], "name": name}
     return out

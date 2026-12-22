@@ -372,6 +372,39 @@ def test_a_dry_run_writes_nothing_and_can_rehearse_the_day_massive_stops():
     assert run({"as_if_frozen": True})["list"]["from"] == "massive", "only a dry run can pretend"
 
 
+def _ch(on, old, new, name="N"):
+    return {"date": on, "oldSymbol": old, "newSymbol": new, "companyName": name}
+
+
+def test_a_changed_ticker_is_followed_and_a_reused_or_gone_one_is_not():
+    rows = B.merge_changes([_ch("2026-05-21", "BK", "BNY", "Bank of New York Mellon"), _ch("2014-12-31", "BTOP", "FUBO")],
+                           [_ch("2026-05-21", "BK", "BNY", "Bank of New York Mellon"), _ch("2024-01-02", "AAA", "BBB"), _ch("2025-01-02", "BBB", "CCC"),
+                            _ch("2026-05-01", "ETHM", "DYNC"), _ch("2025-03-01", "GOLDX", "B"), _ch("2025-04-01", "BF-B", "BFB"), {"date": None}, "x"])
+    assert len(rows) == 7 and rows[0]["oldSymbol"] == "BTOP" and any(x["oldSymbol"] == "BF.B" for x in rows)
+    got = B.now_called(rows, {"BNY", "CCC", "FUBO", "GOLDX", "B", "BFB"})
+    assert got["BK"] == {"to": "BNY", "on": "2026-05-21", "name": "Bank of New York Mellon"}
+    assert got["AAA"]["to"] == "CCC" and got["BBB"]["to"] == "CCC" and got["BF.B"]["to"] == "BFB", "a second change is followed"
+    assert "ETHM" not in got, "the new listing has gone too"
+    assert "GOLDX" not in got, "somebody trades under the old letters today"
+    assert "BTOP" not in got, "an old change is not used"
+
+
+def test_changes_are_kept_and_a_short_read_leaves_the_last_answer():
+    world()
+    FAKE.keep(L.CHANGES_KEPT, [_ch("2023-01-%02d" % (1 + i % 28), "OLD%d" % i, "NEW%d" % i) for i in range(1200)])
+    FAKE.keep(L.CHANGES_NEW, [_ch("2026-12-01", "OLDAAPL", "AAPL", "Apple")])
+    was, L.B.MIN_LISTED = B.MIN_LISTED, 3
+    try:
+        out = run()["ticker_changes"]
+        assert out == {"kept_before": 1200, "read": 1, "changes": 1201, "renamed": 1}
+        doc = FAKE.read(L.CHANGES)
+        assert doc["renamed"] == {"OLDAAPL": {"to": "AAPL", "on": "2026-12-01", "name": "Apple"}} and len(FAKE.read(L.CHANGES_KEPT)) == 1201
+        FAKE.keep(L.CHANGES_KEPT, [])
+        assert "refused" in run()["ticker_changes"] and FAKE.read(L.CHANGES) == doc
+    finally:
+        B.MIN_LISTED = was
+
+
 def test_it_reads_the_bucket_only_starts_nothing_and_deletes_nothing():
     src = open(os.path.join(HERE, "..", "source", "lambda_function.py"), encoding="utf-8").read()
     pure = open(os.path.join(HERE, "..", "source", "rs_build.py"), encoding="utf-8").read()

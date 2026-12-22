@@ -54,7 +54,7 @@ test('the Worker change is three ledgered hunks on top of the coin history layer
  const fs=require('node:fs'),crypto=require('node:crypto'),hash=s=>crypto.createHash('sha256').update(s).digest('hex');
  const t=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worker-crypto-deep/transition.json'),'utf8'));
  const below=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worker-coin-history/transition.json'),'utf8'));
- const raw=fs.readFileSync(path.join(__dirname,'..',t.path),'utf8');
+ const raw=require('./helpers/worker-userstore-preservation.cjs').peelTickerChanges(fs.readFileSync(path.join(__dirname,'..',t.path),'utf8'),t.path);   // 2026-12-22: the changed-ticker layer sits on top
  assert.equal(hash(raw),t.after_sha256);assert.equal(t.replacements.length,3);
  assert.equal(hash(require('./helpers/worker-userstore-preservation.cjs').peelCryptoDeep(raw,t.path)),t.before_sha256);assert.equal(t.before_sha256,below.after_sha256);
 });

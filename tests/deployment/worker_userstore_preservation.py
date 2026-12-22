@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_ticker_changes(raw, file):
+    """2026-12-22: a changed ticker goes on under the new one on /yf-ohlc; same peel as peelTickerChanges in the .cjs helper (the newest layer, taken off inside peel_crypto_deep)."""
+    t = json.loads((R/'tests/fixtures/worker-ticker-changes/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "ticker changes hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_crypto_deep(raw, file):
-    """2026-12-17: a coin's days before Yahoo from data/crypto-deep; same peel as peelCryptoDeep in the .cjs helper (the newest layer, taken off inside peel_coin_history)."""
+    """2026-12-17: a coin's days before Yahoo from data/crypto-deep; same peel as peelCryptoDeep in the .cjs helper (taken off inside peel_coin_history, after peel_ticker_changes)."""
+    raw = peel_ticker_changes(raw, file)
     t = json.loads((R/'tests/fixtures/worker-crypto-deep/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw

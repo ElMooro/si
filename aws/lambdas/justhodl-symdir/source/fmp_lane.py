@@ -132,6 +132,26 @@ def candidates(tv_id):
     return uniq
 
 
+CHANGES = "data/ticker-changes.json"     # old ticker -> the one the same listing trades under now (justhodl-reference-shelf, daily)
+_CHANGED = {"at": 0.0, "map": {}}
+
+
+def now_called(s3, bucket, tv_id):
+    """The ticker a US listing trades under today when it only changed its letters (NYSE:BK -> BNY since 2026-05-21), else None."""
+    ex, _, bare = str(tv_id or "").upper().partition(":")
+    if ex not in US_VENUES or not bare:
+        return None
+    if time.time() - _CHANGED["at"] > 3600:
+        _CHANGED["at"] = time.time()
+        try:
+            raw = s3.get_object(Bucket=bucket, Key=CHANGES)["Body"].read()
+            _CHANGED["map"] = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).get("renamed") or {}
+        except Exception:  # noqa: BLE001 - without the list an id is asked under its own letters, as before
+            pass
+    to = (_CHANGED["map"].get(bare) or {}).get("to")
+    return str(to).replace(".", "-") if to else None
+
+
 def key():
     return os.environ.get("FMP_KEY") or os.environ.get("FMP_API_KEY") or ""
 
@@ -239,7 +259,12 @@ def bars(s3, bucket, tv_id, refresh=False):
     cands = candidates(tv_id)
     if not cands:
         return None
+    to = now_called(s3, bucket, tv_id)
+    if to:
+        cands = [to] + [c for c in cands if c != to]    # the same company or fund: its whole history now sits under the new letters
     doc, age = _read(s3, bucket, tv_id)
+    if doc is not None and to and doc.get("fmp_symbol") != to:
+        age = None                                      # banked under the old letters, where it stopped
     if doc is not None and age is not None and not refresh:
         if doc.get("ohlc") and age < FRESH_S:
             return doc
