@@ -163,7 +163,7 @@ test('trend draws on the price chart: stretches, the live range box with break l
 test('the ledger takes the Trend box layer off first', () => {
   const L = require('./fixtures/chart-trend-box/pairs.json'), W = require('./fixtures/chart-rsl-wait/pairs.json');
   const eng = read('jh-chart-engine.js');
-  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelKeeps(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].after);   // Dec 22: the chart keeps its settings (layer on top)
   assert.equal(sha(ledger.peelTrendBox(eng, 'jh-chart-engine.js')), W['jh-chart-engine.js'].after);
   assert.equal(ledger.peelTrendBox(read('chart.html'), 'chart.html'), read('chart.html'));
 });

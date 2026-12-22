@@ -191,7 +191,7 @@
       host.style.cssText = "position:absolute;inset:0;z-index:4;pointer-events:none";
       el.appendChild(host);
       var bar = document.createElement("div");
-      bar.style.cssText = "position:absolute;left:8px;bottom:36px;display:flex;gap:4px;pointer-events:auto;z-index:12";
+      bar.style.cssText = "position:absolute;left:var(--jh-struct-w,8px);bottom:var(--jh-struct-b,36px);display:flex;gap:4px;pointer-events:auto;z-index:12";
       [["avwap", "AVWAP"], ["vp", "VP"], ["ref", "PDH/OR"]].forEach(function (pair) {
         var b = document.createElement("button");
         b.type = "button"; b.textContent = pair[1]; b.dataset.k = pair[0];
@@ -208,6 +208,7 @@
         bar.appendChild(b);
       });
       host.appendChild(bar);
+      try { document.documentElement.style.setProperty("--jh-desk-w", bar.offsetWidth + 6 + "px"); } catch (eW) {}
     }
     var keep = host.querySelector("div");
     host.replaceChildren(keep);

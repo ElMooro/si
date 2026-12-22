@@ -1,0 +1,57 @@
+{
+ "$comment": "Khalid, Dec 22 2026 04:44 UTC (\"Also check my entire system for bugs\"): TSI draws, CryptoQuant windows say where they end, the time frame / change view / scale stay after leaving, indicators switched on from the search box stay, short axis tags. chart.html is unchanged. Peeled first inside peelTrendBox.",
+ "jh-chart-engine.js": {
+  "after": "cb85bf5c2f5bab8aa1f612cc0e8d56d093ccd66b1fd4f9cfe75b9c38461c5940",
+  "before": "c219bc5ba3a3076cd85ff48e4edd2a4ee85cc0a7f075a197a5600fa380f16e78",
+  "pairs": [
+   [
+    "box.style.cssText=\"position:absolute;left:calc(var(--jh-struct-w,8px) + var(--jh-desk-w,0px));bottom:var(--jh-struct-b,36px);z-index:8;",
+    "box.style.cssText=\"position:absolute;right:72px;bottom:30px;z-index:8;"
+   ],
+   [
+    "  /* 2026-12-22: a long name on the price axis (\"Vol MA 20 · complete windows\") lay over the newest bars. The tag keeps the short name; the\n     window's own heading and the legend carry the whole one. */\n  function axisTag(t){ t=String(t); if(t.length<=14) return t; t=t.split(/ · | vs | on a year| change on|, | \\(/)[0]; if(t.length<=14) return t; var w=t.split(\" \"), o=w[0].slice(0,14); for(var i=1;i<w.length&&(o+\" \"+w[i]).length<=14;i++) o+=\" \"+w[i]; return o; }\n  function xsBind(c){\n    if(!c||c.__jhXs) return;",
+    "  function xsBind(c){\n    if(!c||c.__jhXs) return;"
+   ],
+   [
+    "      c[m]=function(opt){ if(opt&&typeof opt.title===\"string\"&&opt.title.length>14) opt=Object.assign({},opt,{title:axisTag(opt.title)}); var s=orig.call(c,opt); try{ xsTrack(c,s); }catch(e){} return s; };",
+    "      c[m]=function(){ var s=orig.apply(c,arguments); try{ xsTrack(c,s); }catch(e){} return s; };"
+   ],
+   [
+    "push(\"osc\", o.n, function(){ window.jhToggleIndicator(o.id); }",
+    "push(\"osc\", o.n, function(){ o.on=!o.on; if(lastBars.length) paint(lastBars); }"
+   ],
+   [
+    "push(\"ind\", ind.n, function(){ window.jhToggleIndicator(ind.id); }",
+    "push(\"ind\", ind.n, function(){ ind.on=!ind.on; if(lastBars.length) paint(lastBars); }"
+   ],
+   [
+    "      if(s) active=(typeof fmIs===\"function\")&&fmIs(s)?fmNorm(s):observationId(s)?String(s):String(s).toUpperCase();\n      if(s && !pick(\"m\")) mode=\"price\"; /* a link from another page opens the price, whatever view was left here */\n      if(pick(\"tf\")) tf=pick(\"tf\");\n      if(pick(\"k\")) kind=pick(\"k\");\n      if(pick(\"m\")) mode=pick(\"m\");\n      if(pick(\"th\")===\"d\") dark=true;\n      if(TABS.indexOf(bare(active))<0) TABS.unshift(bare(active));\n    }catch(e){}\n    document.documentElement",
+    "      if(s) active=(typeof fmIs===\"function\")&&fmIs(s)?fmNorm(s):observationId(s)?String(s):String(s).toUpperCase();\n      if(pick(\"tf\")) tf=pick(\"tf\");\n      if(pick(\"k\")) kind=pick(\"k\");\n      if(pick(\"m\")) mode=pick(\"m\");\n      if(pick(\"th\")===\"d\") dark=true;\n      if(TABS.indexOf(bare(active))<0) TABS.unshift(bare(active));\n    }catch(e){}\n    document.documentElement"
+   ],
+   [
+    "if(lay.tf) tf=lay.tf; if(typeof lay.mode===\"string\") mode=lay.mode; if(lay.scale===1||lay.scale===2||lay.scale===3) scaleMode=compare.length?2:lay.scale; if(compare.length&&scaleBeforeCmp==null&&lay.scale!=null) scaleBeforeCmp=+lay.scale||0; if(lay.invert",
+    "if(lay.tf) tf=lay.tf; if(lay.invert"
+   ],
+   [
+    "    paintMini(d);\n    writeState();\n    if(typeof keepView===\"function\") keepView();\n",
+    "    paintMini(d);\n    writeState();\n"
+   ],
+   [
+    "  /* 2026-12-22 (Khalid: \"check my entire system for bugs\"): the time frame, the change view and the Log / % scale were lost on leaving the\n     chart and coming back. They are kept now; a scale the chart picked by itself (compare, the All range) is not. */\n  function keptScale(){ return compare.length?(scaleBeforeCmp||0):scaleBeforeAll!=null?scaleBeforeAll:scaleMode; }\n  var keptSig=null;\n  function keepView(){ var sig=[tf,mode,keptScale(),kind].join(\"|\"); if(keptSig===null){ keptSig=sig; return; } if(sig!==keptSig){ keptSig=sig; saveLay(); } }\n  function saveLay(){\n    function snap(arr){",
+    "  function saveLay(){\n    function snap(arr){"
+   ],
+   [
+    "stayTool:stayTool,mode:mode,scale:keptScale(),volOn:volOn",
+    "stayTool:stayTool,volOn:volOn"
+   ],
+   [
+    "          loadCqOsc(ck);\n          if(head.querySelector(\".osc-v\")) head.querySelector(\".osc-v\").textContent=cqOscCache[ck]&&cqOscCache[ck]!==\"pending\"?\"CryptoQuant has no history for this one\":\"CryptoQuant EOD — loading…\";\n        } else {\n          addO(pts, o.c||\"#f0b429\");\n          var cqEnd=pts[pts.length-1].time, cqGap=(Date.now()/1000-cqEnd)/86400, cqV=head.querySelector(\".osc-v\");\n          if(cqV&&cqGap>7){ cqV.textContent=\"ends \"+new Date(cqEnd*1000).toLocaleDateString(\"en-US\",{month:\"short\",day:\"numeric\",year:\"numeric\",timeZone:\"UTC\"})+\": CryptoQuant stopped answering, not a current reading\"; cqV.style.color=\"#f0b429\"; }\n        }",
+    "          loadCqOsc(ck);\n          if(head.querySelector(\".osc-v\")) head.querySelector(\".osc-v\").textContent=\"CryptoQuant EOD — loading…\";\n        } else {\n          addO(pts, o.c||\"#f0b429\");\n        }"
+   ],
+   [
+    "var again=function(x){ return ema(ema(x,25).map(function(p){return {time:p.time,close:p.value};}),13); }; /* 2026-12-22: the second smoothing was given lines without closes, so TSI drew nothing */ var ds=again(mom), abs=again(mom.map(function(p){return {time:p.time,close:Math.abs(p.close)};})), map={},o=[];",
+    "var ds=ema(ema(mom,25),13), abs=ema(ema(mom.map(function(p){return {time:p.time,close:Math.abs(p.close)};}),25),13), map={},o=[];"
+   ]
+  ]
+ }
+}

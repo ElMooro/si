@@ -196,6 +196,17 @@
     if (ntry === 2 || ntry === 6) kick();
     if (ntry > 16) clearInterval(iv);
   }, 400);
+  // 2026-12-22, on a phone: an indicator window's heading is one line that slides sideways (a long name used to wrap over the chart above),
+  // and its close button stays in reach at the right end.
+  (function () {
+    var css = document.createElement("style"); css.id = "jh-osc-head-phone";
+    css.textContent = "@media(max-width:760px){#oscwrap .osc-head{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}" +
+      "#oscwrap .osc-head::-webkit-scrollbar{display:none}#oscwrap .osc-head>*{flex:none}#oscwrap .osc-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}" +
+      "#oscwrap .osc-v{white-space:nowrap}#oscwrap .osc-head .leg-ops{display:contents}" +
+      "#oscwrap .osc-head [data-act=x]{position:sticky;right:-8px;order:99;margin-left:auto;padding:0 10px;font-size:18px;background:#000;color:#d1d4dc}" +
+      "html[data-theme=light] #oscwrap .osc-head [data-act=x]{background:#fff;color:#131722}}";
+    (document.head || document.documentElement).appendChild(css);
+  })();
   function legend() {
     if (document.getElementById("jh-struct")) return;
     var host = document.getElementById("host");
@@ -203,25 +214,48 @@
     var bar = document.createElement("div");
     bar.id = "jh-struct";
     bar.style.cssText = "position:absolute;z-index:20;left:8px;bottom:32px;display:flex;flex-wrap:wrap;gap:3px;max-width:78%;padding:3px 4px;background:#12110Cee;border:1px solid #2B2820;font:11px monospace;color:#b5ad99";
-    var cap = document.createElement("span");
-    cap.textContent = "STRUCT";
-    cap.style.cssText = "padding:0 4px;letter-spacing:.04em";
+    /* 2026-12-22 (Khalid: boxes lay over the chart): folded to its name until it is wanted. The nine buttons covered the newest bars on a
+       phone. Open or folded is remembered; with a mark switched on, the name shows how many. */
+    var cap = document.createElement("button"), btns = [], open = 0;
+    try { open = localStorage.getItem(K + ".open") === "1" ? 1 : 0; } catch (e) {}
+    cap.type = "button";
+    cap.style.cssText = "border:0;background:none;color:inherit;font:inherit;padding:2px 4px;letter-spacing:.04em;cursor:pointer";
+    function fold() {
+      var n = Object.keys(baseOn).filter(function (k) { return on[k]; }).length;
+      cap.textContent = "STRUCT" + (n ? " " + n : "") + (open ? " \u25be" : " \u25b8");
+      cap.setAttribute("aria-expanded", open ? "true" : "false");
+      cap.title = open ? "Fold the structure marks" : "Structure marks: double tops and bottoms, accumulation, distribution, springs, upthrusts, thrusts, climaxes";
+      bar.style.background = open ? "#12110Cee" : "transparent";
+      bar.style.borderColor = open ? "#2B2820" : "transparent";
+      btns.forEach(function (b) { b.style.display = open ? "" : "none"; });
+      // The AVWAP / VP / PDH chips sat underneath this box and could not be pressed: they stand beside it, or above it when it is open.
+      var room = function () {
+        var st = document.documentElement.style;
+        st.setProperty("--jh-struct-w", open ? "8px" : (bar.offsetWidth ? bar.offsetWidth + 12 : 74) + "px");
+        st.setProperty("--jh-struct-b", open ? (bar.offsetHeight || 28) + 38 + "px" : "36px");
+      };
+      if (bar.isConnected) room(); else setTimeout(room, 0);
+    }
+    cap.onclick = function () { open = open ? 0 : 1; try { localStorage.setItem(K + ".open", open ? "1" : "0"); } catch (e) {} fold(); };
     bar.appendChild(cap);
     [["t2", "2T"], ["b2", "2B"], ["ac", "AC"], ["dist", "DIST"], ["spr", "SPR"], ["ut", "UT"], ["thr", "THR"], ["sc", "SC"], ["bc", "BC"]].forEach(function (pair) {
       var b = document.createElement("button");
       b.type = "button";
       b.textContent = pair[1];
       b.style.cssText = "border:1px solid #2B2820;background:#12110C;color:#b5ad99;border-radius:3px;padding:2px 6px;cursor:pointer";
-      function paint() { b.style.opacity = on[pair[0]] ? "1" : "0.35"; }
+      function paint() { b.style.opacity = on[pair[0]] ? "1" : "0.55"; b.style.color = on[pair[0]] ? "#f0b429" : "#b5ad99"; b.setAttribute("aria-pressed", on[pair[0]] ? "true" : "false"); }
       paint();
       b.onclick = function () {
         on[pair[0]] = on[pair[0]] ? 0 : 1;
         save();
         paint();
+        fold();
         kick();
       };
+      btns.push(b);
       bar.appendChild(b);
     });
+    fold();
     host.parentNode.appendChild(bar);
     window.jhStructure = { on: on };
   }

@@ -995,7 +995,7 @@
       "#jhwl-dlg .ft button.sec{background:none;border:1px solid #434651;color:inherit}",
       "#jhwl-dlg .sw{width:12px;height:12px;border-radius:3px;flex:0 0 12px}",
       /* 2026-12-22: at the top of the screen, over the toolbars; at the bottom it sat on the newest bars of the indicator window on a phone */
-      "#jhwl-toast{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);max-width:calc(100vw - 24px);background:#2a2e39;color:#fff;padding:8px 14px;border-radius:4px;font:13px sans-serif;z-index:10060;box-shadow:0 4px 18px rgba(0,0,0,.4);display:none}",
+      "#jhwl-toast{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:none;max-width:calc(100vw - 24px);background:#2a2e39;color:#fff;padding:8px 14px;border-radius:4px;font:13px sans-serif;z-index:10060;box-shadow:0 4px 18px rgba(0,0,0,.4);display:none}",
       "#jhwl-toast.on{display:block}",
       "#jhwl .wl-sum{display:flex;align-items:center;gap:8px;padding:3px 10px 4px;font-size:11px;color:var(--mut);border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}#jhwl .wl-sum .up,#jhwl .wl-sum em.up{color:#089981}#jhwl .wl-sum .dn,#jhwl .wl-sum em.dn{color:#f23645}#jhwl .wl-sum em{font-style:normal}",
       "#jhwl .wl-c.hot{color:#ff9800;font-weight:600}",

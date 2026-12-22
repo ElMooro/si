@@ -1075,7 +1075,7 @@
   function force(d,n){
     if(!completeVolumes(d))return []; n=n||13; var raw=[],i; for(i=1;i<d.length;i++) raw.push({time:d[i].time,close:(d[i].close-d[i-1].close)*d[i].volume}); return ema(raw,n); }
   function ppo(d){ var e12=ema(d,12), e26=ema(d,26), map={},i,o=[]; for(i=0;i<e26.length;i++) map[e26[i].time]=e26[i].value; for(i=0;i<e12.length;i++) if(map[e12[i].time]) o.push({time:e12[i].time,value:(e12[i].value-map[e12[i].time])/map[e12[i].time]*100}); return o; }
-  function tsi(d){ var mom=[],i; for(i=1;i<d.length;i++) mom.push({time:d[i].time,close:d[i].close-d[i-1].close}); var ds=ema(ema(mom,25),13), abs=ema(ema(mom.map(function(p){return {time:p.time,close:Math.abs(p.close)};}),25),13), map={},o=[]; for(i=0;i<abs.length;i++) map[abs[i].time]=abs[i].value; for(i=0;i<ds.length;i++) if(map[ds[i].time]) o.push({time:ds[i].time,value:100*ds[i].value/map[ds[i].time]}); return o; }
+  function tsi(d){ var mom=[],i; for(i=1;i<d.length;i++) mom.push({time:d[i].time,close:d[i].close-d[i-1].close}); var again=function(x){ return ema(ema(x,25).map(function(p){return {time:p.time,close:p.value};}),13); }; /* 2026-12-22: the second smoothing was given lines without closes, so TSI drew nothing */ var ds=again(mom), abs=again(mom.map(function(p){return {time:p.time,close:Math.abs(p.close)};})), map={},o=[]; for(i=0;i<abs.length;i++) map[abs[i].time]=abs[i].value; for(i=0;i<ds.length;i++) if(map[ds[i].time]) o.push({time:ds[i].time,value:100*ds[i].value/map[ds[i].time]}); return o; }
   function dpo(d,n){ n=n||20; var m=sma(d,n), shift=Math.floor(n/2)+1, o=[],i; for(i=0;i<m.length;i++){ var idx=i+(n-1)-shift; if(idx>=0 && idx<d.length) o.push({time:d[idx].time,value:d[idx].close-m[i].value}); } return o; }
   function dema(d,n){ var e1=ema(d,n), e2=ema(e1.map(function(p){return {time:p.time,close:p.value};}),n), map={},i,o=[]; for(i=0;i<e2.length;i++) map[e2[i].time]=e2[i].value; for(i=0;i<e1.length;i++) if(map[e1[i].time]!=null) o.push({time:e1[i].time,value:2*e1[i].value-map[e1[i].time]}); return o; }
   function tema(d,n){ var e1=ema(d,n), e2=ema(e1.map(function(p){return {time:p.time,close:p.value};}),n), e3=ema(e2.map(function(p){return {time:p.time,close:p.value};}),n), m2={},m3={},i,o=[]; for(i=0;i<e2.length;i++) m2[e2[i].time]=e2[i].value; for(i=0;i<e3.length;i++) m3[e3[i].time]=e3[i].value; for(i=0;i<e1.length;i++) if(m2[e1[i].time]!=null&&m3[e1[i].time]!=null) o.push({time:e1[i].time,value:3*e1[i].value-3*m2[e1[i].time]+m3[e1[i].time]}); return o; }
@@ -2829,7 +2829,7 @@
 
   (function bootLay(){
     var lay=loadJSON(LAY_KEY,null);
-    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; /* 2026-12-16 a saved navigator setting is ignored */ if(lay.leftOn!=null) leftOn=lay.leftOn; }
+    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(typeof lay.mode==="string") mode=lay.mode; if(lay.scale===1||lay.scale===2||lay.scale===3) scaleMode=compare.length?2:lay.scale; if(compare.length&&scaleBeforeCmp==null&&lay.scale!=null) scaleBeforeCmp=+lay.scale||0; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; /* 2026-12-16 a saved navigator setting is ignored */ if(lay.leftOn!=null) leftOn=lay.leftOn; }
     if(!lay) dark=true;
     volOn=!(lay&&lay.volOff===true); volHide=!!(lay&&lay.volHide===true); vpOn=true;
     magnet=magnetMode>0;
@@ -2861,6 +2861,7 @@
       function pick(k){ return qs.get(k) || hs.get(k); }
       var s=pick("s")||pick("symbol");
       if(s) active=(typeof fmIs==="function")&&fmIs(s)?fmNorm(s):observationId(s)?String(s):String(s).toUpperCase();
+      if(s && !pick("m")) mode="price"; /* a link from another page opens the price, whatever view was left here */
       if(pick("tf")) tf=pick("tf");
       if(pick("k")) kind=pick("k");
       if(pick("m")) mode=pick("m");
@@ -2934,11 +2935,14 @@
     for(i=0;i<list.length;i++) if(list[i].m.has(k)) return {s:list[i].s,v:list[i].m.get(k)};
     return null;
   }
+  /* 2026-12-22: a long name on the price axis ("Vol MA 20 · complete windows") lay over the newest bars. The tag keeps the short name; the
+     window's own heading and the legend carry the whole one. */
+  function axisTag(t){ t=String(t); if(t.length<=14) return t; t=t.split(/ · | vs | on a year| change on|, | \(/)[0]; if(t.length<=14) return t; var w=t.split(" "), o=w[0].slice(0,14); for(var i=1;i<w.length&&(o+" "+w[i]).length<=14;i++) o+=" "+w[i]; return o; }
   function xsBind(c){
     if(!c||c.__jhXs) return; c.__jhXs=[];
     ["addLineSeries","addAreaSeries","addBaselineSeries","addHistogramSeries","addCandlestickSeries","addBarSeries"].forEach(function(m){
       var orig=c[m]; if(typeof orig!=="function") return;
-      c[m]=function(){ var s=orig.apply(c,arguments); try{ xsTrack(c,s); }catch(e){} return s; };
+      c[m]=function(opt){ if(opt&&typeof opt.title==="string"&&opt.title.length>14) opt=Object.assign({},opt,{title:axisTag(opt.title)}); var s=orig.call(c,opt); try{ xsTrack(c,s); }catch(e){} return s; };
     });
     var rm=c.removeSeries;
     if(typeof rm==="function") c.removeSeries=function(s){ c.__jhXs=c.__jhXs.filter(function(r){ return r.s!==s; }); return rm.apply(c,arguments); };
@@ -3850,6 +3854,7 @@
     }
     paintMini(d);
     writeState();
+    if(typeof keepView==="function") keepView();
     if(window.jhTvChips) window.jhTvChips(compare, COLORS);
     try{ window.compare=compare; window.jhActive=active; window.tf=tf; }catch(e){}
     var st=document.getElementById("stat");
@@ -3987,7 +3992,7 @@
     if(!box){
       box=document.createElement("div");
       box.id="vol-tools";
-      box.style.cssText="position:absolute;right:72px;bottom:30px;z-index:8;display:none;gap:4px;align-items:center";
+      box.style.cssText="position:absolute;left:calc(var(--jh-struct-w,8px) + var(--jh-desk-w,0px));bottom:var(--jh-struct-b,36px);z-index:8;display:none;gap:4px;align-items:center";
       box.innerHTML="<button type=button id=vol-vline title='Vertical line. Click the volume bars. The line is drawn on the price chart and every indicator.'>|</button><button type=button id=vol-sr title='Volume support and resistance. POC, value area, high-volume and low-volume nodes.'>S/R</button>";
       pane.appendChild(box);
       document.getElementById("vol-vline").onclick=function(ev){
@@ -4676,9 +4681,11 @@ else if(o.id==="rvol"){
         var pts=cqOscPoints(ck);
         if(!pts.length){
           loadCqOsc(ck);
-          if(head.querySelector(".osc-v")) head.querySelector(".osc-v").textContent="CryptoQuant EOD — loading…";
+          if(head.querySelector(".osc-v")) head.querySelector(".osc-v").textContent=cqOscCache[ck]&&cqOscCache[ck]!=="pending"?"CryptoQuant has no history for this one":"CryptoQuant EOD — loading…";
         } else {
           addO(pts, o.c||"#f0b429");
+          var cqEnd=pts[pts.length-1].time, cqGap=(Date.now()/1000-cqEnd)/86400, cqV=head.querySelector(".osc-v");
+          if(cqV&&cqGap>7){ cqV.textContent="ends "+new Date(cqEnd*1000).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"})+": CryptoQuant stopped answering, not a current reading"; cqV.style.color="#f0b429"; }
         }
       }
       if(oscSrOn(o.id) && railPts && railPts.length>24) drawOscRails(c, d, railPts, o);
@@ -8290,13 +8297,18 @@ else if(o.id==="rvol"){
       saveLay(); m.className=""; applyTheme(true); renderTf();
     };
   }
+  /* 2026-12-22 (Khalid: "check my entire system for bugs"): the time frame, the change view and the Log / % scale were lost on leaving the
+     chart and coming back. They are kept now; a scale the chart picked by itself (compare, the All range) is not. */
+  function keptScale(){ return compare.length?(scaleBeforeCmp||0):scaleBeforeAll!=null?scaleBeforeAll:scaleMode; }
+  var keptSig=null;
+  function keepView(){ var sig=[tf,mode,keptScale(),kind].join("|"); if(keptSig===null){ keptSig=sig; return; } if(sig!==keptSig){ keptSig=sig; saveLay(); } }
   function saveLay(){
     function snap(arr){
       return arr.filter(function(i){ return i.on || i.hide || i.ob!=null || i.os!=null || i.p2!=null; }).map(function(i){
         return {id:i.id,on:!!i.on,hide:!!i.hide,p:i.p,p2:i.p2,p3:i.p3,ob:i.ob,os:i.os,mult:i.mult,c:i.c,c2:i.c2,c3:i.c3,w:i.w,h:i.h};
       });
     }
-    saveJSON(LAY_KEY,{kindV:3,gridV:2,gridOn:gridOn,watermark:watermark,magnet:magnet,magnetMode:magnetMode,layout:layout,kind:kind,tf:tf,invert:invert,hiLo:hiLo,crossMode:crossMode,tzName:tzName,tzOff:tzOff,stayTool:stayTool,volOn:volOn,volOff:!volOn,volHide:volHide,dark:dark,liveOn:liveOn,dwinOn:dwinOn,miniOn:miniOn,leftOn:leftOn,inds:snap(INDS),osc:snap(OSC)});
+    saveJSON(LAY_KEY,{kindV:3,gridV:2,gridOn:gridOn,watermark:watermark,magnet:magnet,magnetMode:magnetMode,layout:layout,kind:kind,tf:tf,invert:invert,hiLo:hiLo,crossMode:crossMode,tzName:tzName,tzOff:tzOff,stayTool:stayTool,mode:mode,scale:keptScale(),volOn:volOn,volOff:!volOn,volHide:volHide,dark:dark,liveOn:liveOn,dwinOn:dwinOn,miniOn:miniOn,leftOn:leftOn,inds:snap(INDS),osc:snap(OSC)});
     mirrorStudio(null);
   }
   function openCtx(x,y,s){
@@ -8330,8 +8342,8 @@ else if(o.id==="rvol"){
       var scan=q?arr:arr.slice(0,16);
       scan.forEach(function(s){ if(out.length>=80) return; push("sym", s, function(){ if(TABS.indexOf(bare(s))<0) TABS.push(bare(s)); active=bare(s); loadDraw(); renderTabs(); load(); }, lists[i].name); });
     }
-    INDS.forEach(function(ind){ push("ind", ind.n, function(){ ind.on=!ind.on; if(lastBars.length) paint(lastBars); }, "indicator · "+ind.cat); });
-    OSC.forEach(function(o){ push("osc", o.n, function(){ o.on=!o.on; if(lastBars.length) paint(lastBars); }, "oscillator · "+o.cat); });
+    INDS.forEach(function(ind){ push("ind", ind.n, function(){ window.jhToggleIndicator(ind.id); }, "indicator · "+ind.cat); });
+    OSC.forEach(function(o){ push("osc", o.n, function(){ window.jhToggleIndicator(o.id); }, "oscillator · "+o.cat); });
     if(window.jhBbGo && window.jhBbGo.catalog){
       window.jhBbGo.catalog().forEach(function(f){
         push("go", f.id+"  "+f.n, function(){ window.jhBbGo.run(f.id, active); }, "GO · "+f.g);
