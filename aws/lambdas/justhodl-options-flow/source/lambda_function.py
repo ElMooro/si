@@ -1943,7 +1943,10 @@ def get_options_data():
 
 
 
-    if tpc > 1.2: result['pc_signal']='EXTREME_FEAR'; result['pc_description']='Very high put buying - contrarian buy'; result['pc_color']='#ef4444'
+    if not (total_cv or total_pv):  # 2026-12-22: no contract was read (the options feed is off). Zeros here said "COMPLACENCY".
+        result.update({k: None for k in ('total_put_call_ratio','total_call_volume','total_put_volume','total_call_premium','total_put_premium','net_premium')})
+        result['pc_signal']='NO_DATA'; result['pc_description']='No option contracts could be read, so there is no put/call reading'; result['pc_color']='#64748b'
+    elif tpc > 1.2: result['pc_signal']='EXTREME_FEAR'; result['pc_description']='Very high put buying - contrarian buy'; result['pc_color']='#ef4444'
 
 
 
@@ -2333,7 +2336,10 @@ def get_gamma_exposure():
 
 
 
-    if net > 0: result['regime']='POSITIVE_GAMMA'; result['description']='Dealers long gamma - suppressing vol'; result['color']='#22c55e'
+    if not sorted_s:  # no contract was read: an empty chain said "dealers short gamma" and raised a warning
+        result.update({'total_gex': None, 'call_gex': None, 'put_gex': None})
+        result['regime']='NO_DATA'; result['description']='No option contracts could be read, so there is no gamma reading'; result['color']='#64748b'
+    elif net > 0: result['regime']='POSITIVE_GAMMA'; result['description']='Dealers long gamma - suppressing vol'; result['color']='#22c55e'
 
 
 
@@ -4143,7 +4149,7 @@ def generate_signals(vix, skew, pc, gex, sentiment, ff):
 
 
 
-    tpc = pc.get('total_put_call_ratio', 0)
+    tpc = pc.get('total_put_call_ratio') or 0
 
 
 

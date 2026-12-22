@@ -107,6 +107,7 @@ const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const fmt=(n,d=1)=>n!=null?Number(n).toFixed(d):'—';
 const fmtM=n=>{if(!n&&n!==0)return'—';let a=Math.abs(n);return(n<0?'-':'+')+' $'+(a>=1e9?(a/1e9).toFixed(1)+'B':a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(0)+'K':'$'+a.toFixed(0))};
 const fmtN=n=>{if(!n&&n!==0)return'—';return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'K':n.toFixed(0)};
+const word=t=>t==='NO_DATA'?'No options data':t||'—';
 const cc=v=>v>0?'pos':v<0?'neg':'neu';
 const bc=l=>{const m={'BULLISH':'green','BEARISH':'red','NEUTRAL':'yellow','INFLOW':'green','OUTFLOW':'red','FLAT':'yellow','RISK_ON':'green','RISK_OFF':'red'};return m[l]||'blue'};
 const sparkline=(vals,h=32)=>{if(!vals||!vals.length)return'';const mx=Math.max(...vals),mn=Math.min(...vals),r=mx-mn||1;return`<div class="sparkline">${vals.map(v=>{const ht=Math.max(2,((v-mn)/r)*h);const c=v>=vals[0]?'#22c55e':'#ef4444';return`<div class="bar" style="height:${ht}px;background:${c}"></div>`}).join('')}</div>`};
@@ -118,8 +119,8 @@ return`
 <div class="grid4">
 <div class="card" style="--accent:${v.regime_color||'#3b82f6'}"><h3>VIX</h3><div class="stat">${fmt(v.current,2)}</div><div class="sublabel"><span class="${cc(v.change)}">${v.change>0?'+':''}${fmt(v.change,2)} (${v.change>0?'+':''}${fmt(v.change_pct,1)}%)</span></div><span class="badge ${v.current>25?'red':v.current>20?'yellow':'green'}">${v.regime||'—'}</span></div>
 <div class="card" style="--accent:${s.color||'#f59e0b'}"><h3>Sentiment</h3><div class="stat">${fmt(s.score,0)}<span style="font-size:14px;color:var(--dim)">/100</span></div><span class="badge ${s.score<30?'red':s.score>70?'green':'yellow'}">${s.label||'—'}</span></div>
-<div class="card" style="--accent:${pc.pc_color||'#3b82f6'}"><h3>Put/Call Ratio</h3><div class="stat">${fmt(pc.total_put_call_ratio,3)}</div><div class="sublabel">Calls: ${fmtN(pc.total_call_volume)} | Puts: ${fmtN(pc.total_put_volume)}</div><span class="badge ${pc.total_put_call_ratio>1?'red':pc.total_put_call_ratio<0.6?'green':'yellow'}">${pc.pc_signal||'—'}</span></div>
-<div class="card" style="--accent:${gex.color||'#22c55e'}"><h3>Gamma Exposure</h3><div class="stat">${fmtN(gex.total_gex)}</div><div class="sublabel">Max Strike: $${gex.max_gamma_strike||'—'}</div><span class="badge ${gex.regime==='POSITIVE_GAMMA'?'green':'red'}">${gex.regime||'—'}</span></div>
+<div class="card" style="--accent:${pc.pc_color||'#3b82f6'}"><h3>Put/Call Ratio</h3><div class="stat">${fmt(pc.total_put_call_ratio,3)}</div><div class="sublabel">Calls: ${fmtN(pc.total_call_volume)} | Puts: ${fmtN(pc.total_put_volume)}</div><span class="badge ${pc.total_put_call_ratio==null?'blue':pc.total_put_call_ratio>1?'red':pc.total_put_call_ratio<0.6?'green':'yellow'}">${word(pc.pc_signal)}</span></div>
+<div class="card" style="--accent:${gex.color||'#22c55e'}"><h3>Gamma Exposure</h3><div class="stat">${fmtN(gex.total_gex)}</div><div class="sublabel">Max Strike: ${gex.max_gamma_strike?'$'+gex.max_gamma_strike:'—'}</div><span class="badge ${gex.total_gex==null?'blue':gex.regime==='POSITIVE_GAMMA'?'green':'red'}">${word(gex.regime)}</span></div>
 </div>
 <div class="grid2" style="margin-top:16px">
 <div class="card" style="--accent:#06b6d4"><h3>💰 Net Options Premium</h3>
@@ -184,10 +185,10 @@ function renderOptions(d){
 const pc=d.put_call||{},flows=pc.options_flow||[];
 return`
 <div class="grid4">
-<div class="card" style="--accent:${pc.pc_color||'#3b82f6'}"><h3>Total P/C Ratio</h3><div class="stat">${fmt(pc.total_put_call_ratio,3)}</div><span class="badge ${bc(pc.pc_signal==='COMPLACENCY'?'BULLISH':'NEUTRAL')}">${pc.pc_signal||'—'}</span></div>
+<div class="card" style="--accent:${pc.pc_color||'#3b82f6'}"><h3>Total P/C Ratio</h3><div class="stat">${fmt(pc.total_put_call_ratio,3)}</div><span class="badge ${pc.total_put_call_ratio==null?'blue':bc(pc.pc_signal==='COMPLACENCY'?'BULLISH':'NEUTRAL')}">${word(pc.pc_signal)}</span></div>
 <div class="card" style="--accent:#22c55e"><h3>Total Call Volume</h3><div class="stat pos">${fmtN(pc.total_call_volume)}</div><div class="sublabel">Premium: ${fmtM(pc.total_call_premium)}</div></div>
 <div class="card" style="--accent:#ef4444"><h3>Total Put Volume</h3><div class="stat neg">${fmtN(pc.total_put_volume)}</div><div class="sublabel">Premium: ${fmtM(pc.total_put_premium)}</div></div>
-<div class="card" style="--accent:#06b6d4"><h3>Net Premium</h3><div class="stat ${cc(pc.net_premium)}">${fmtM(pc.net_premium)}</div><div class="sublabel">${pc.net_premium>0?'Call':'Put'}-Dominant Market</div></div>
+<div class="card" style="--accent:#06b6d4"><h3>Net Premium</h3><div class="stat ${cc(pc.net_premium)}">${fmtM(pc.net_premium)}</div><div class="sublabel">${pc.net_premium==null?'No options feed':(pc.net_premium>0?'Call':'Put')+'-Dominant Market'}</div></div>
 </div>
 <div class="section-title"><span class="icon">📋</span>Options Flow by Ticker (Real Contract Data)</div>
 <div class="card"><table><thead><tr><th>Ticker</th><th>Price</th><th>Call Vol</th><th>Put Vol</th><th>P/C Ratio</th><th>Call Premium</th><th>Put Premium</th><th>Net Premium</th><th>Contracts</th><th>Sentiment</th></tr></thead><tbody>
@@ -206,7 +207,7 @@ function renderGamma(d){
 const g=d.gamma_exposure||{},levels=g.strike_levels||[];
 return`
 <div class="grid3">
-<div class="card" style="--accent:${g.color||'#22c55e'}"><h3>Net GEX</h3><div class="stat">${fmtN(g.total_gex)}</div><span class="badge ${g.regime==='POSITIVE_GAMMA'?'green':'red'}">${g.regime||'—'}</span></div>
+<div class="card" style="--accent:${g.color||'#22c55e'}"><h3>Net GEX</h3><div class="stat">${fmtN(g.total_gex)}</div><span class="badge ${g.total_gex==null?'blue':g.regime==='POSITIVE_GAMMA'?'green':'red'}">${word(g.regime)}</span></div>
 <div class="card" style="--accent:#22c55e"><h3>Call Gamma</h3><div class="stat pos">${fmtN(g.call_gex)}</div></div>
 <div class="card" style="--accent:#ef4444"><h3>Put Gamma</h3><div class="stat neg">${fmtN(g.put_gex)}</div></div>
 </div>
