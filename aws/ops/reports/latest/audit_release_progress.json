@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-22T03:17:44.592529+00:00",
+  "observed_at": "2026-12-22T03:19:15.931495+00:00",
   "runs": [
     {
       "id": 50961312389,
@@ -53,25 +53,25 @@
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-22T03:17:07Z",
-              "completed_at": null
+              "completed_at": "2026-12-22T03:18:02Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-22T03:18:02Z",
+              "completed_at": "2026-12-22T03:18:03Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-22T03:18:03Z",
               "completed_at": null
             },
             {
