@@ -29,6 +29,7 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
             Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
+            v2.13 (2026-12-22): OTHERS, OTHERS.D, TOTALES and its share, and TOTAL3 reach back to 2017 from justhodl-alts-vs-btc's file.
             v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
             econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
             economic calendar, banked by JustHodl since 2014, for rows whose figures equal TradingView's.
@@ -102,7 +103,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.12"
+VERSION = "free-lanes.v2.13"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -402,6 +403,22 @@ def _cmc_value(how, r):
     return None
 
 
+CMC_LONG_KEY = "data/warm/alts-vs-btc/cryptocap.json.gz"
+
+
+def _cmc_long(s3, bucket, how):
+    """[(day, value)] since 2017 for OTHERS, OTHERS.D, TOTALES, the stablecoin share and TOTAL3, worked out by justhodl-alts-vs-btc from the
+    ten largest coins of each day; used only before CoinMarketCap's own days begin."""
+    if how == "total_es_d":
+        return [(d, 100.0 - v) for d, v in _cmc_long(s3, bucket, "stable_d")]
+    if how not in ("others", "others_d", "total_es", "stable_d", "total3"):
+        return []
+    if _CMCG.get("long") is None or time.time() - _CMCG.get("long_t", 0) > FRESH_S:
+        doc, _ = _get(s3, bucket, CMC_LONG_KEY)
+        _CMCG.update({"long": (doc or {}).get("days") or {}, "long_t": time.time()})
+    return [(str(r[0])[:10], float(r[1])) for r in _CMCG["long"].get(how) or [] if isinstance(r, (list, tuple)) and len(r) == 2 and r[1] is not None]
+
+
 def cmc_global(s3, bucket, tv_id):
     spec = CMC_IDS.get((tv_id or "").upper())
     if not spec:
@@ -413,6 +430,8 @@ def cmc_global(s3, bucket, tv_id):
         v = _cmc_value(how, days[d])
         if v is not None and v == v:
             pts.append((d, round(v, 4) if unit == "percent" else round(v, 6) if unit == "ratio" else round(v)))
+    first = pts[0][0] if pts else "9999"
+    pts = [(d, round(v, 4) if unit == "percent" else round(v)) for d, v in _cmc_long(s3, bucket, how) if d < first] + pts
     if len(pts) < 20:
         return None
     out = _doc(_rows(pts), "CoinMarketCap whole-market figures kept in JustHodl's provider bank", "CoinMarketCap",

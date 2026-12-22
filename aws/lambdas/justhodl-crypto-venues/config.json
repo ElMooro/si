@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Every coin across eleven exchanges (data/crypto-venues.json + /history): spot and futures volume, open interest, funding, liquidations, long/short; exchanges' public market data, no key",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-crypto-venues-daily",
+  "cron": "cron(20 22 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Crypto exchanges, daily 22:20 UTC: after CoinMarketCap's daily listing (21:53), which tells coins with the same ticker apart"
+ }
+}

@@ -1167,8 +1167,14 @@ def series_doc_adapter(name, key, note, freq="D"):
 
 ADAPTERS["defillama"] = dict(series_doc_adapter("DefiLlama", "data/warm/defillama/series.json.gz",
                                                 "DefiLlama's daily histories: total DeFi value locked since 2018, the 40 largest chains and 30 largest "
-                                                "protocols, stablecoin supply by peg and for the 25 largest coins, and DEX, fee, revenue, options and "
+                                                "protocols, stablecoin supply by peg and for the 25 largest coins, DEX volume on the 40 busiest chains, and DEX, fee, revenue, options and "
                                                 "perpetuals totals."), need=60)
+ADAPTERS["altsbtc"] = dict(series_doc_adapter("Altcoins against Bitcoin (JustHodl)", "data/warm/alts-vs-btc/series.json.gz",
+                                              "Altcoin breadth and the median coin against bitcoin since 2017, bitcoin dominance by market size, equal-weight "
+                                              "baskets, altcoin risk gauges, hash ribbons and the macro ratios around crypto."), need=60)
+ADAPTERS["cryptovenues"] = dict(series_doc_adapter("Crypto exchanges (public market data)", "data/warm/crypto-venues/series.json.gz",
+                                                   "Volume, open interest and funding summed over eleven exchanges each day, and Gate's daily record of "
+                                                   "liquidations, open interest and long/short ratios for the largest coins."), need=60)
 ADAPTERS["deribit"] = dict(series_doc_adapter("Deribit", "data/warm/deribit/series.json.gz",
                                               "Deribit's DVOL implied volatility indexes, daily close, high and low since 2021."), need=30)
 ADAPTERS["occ"] = dict(series_doc_adapter("OCC (Options Clearing Corporation)", "data/warm/occ/series.json.gz",

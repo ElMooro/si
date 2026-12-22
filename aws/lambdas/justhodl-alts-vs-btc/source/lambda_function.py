@@ -14,6 +14,7 @@ this engine reads the same snapshots with the free CoinMarketCap key already in 
            data/alts-vs-btc/history.json    every series, daily
            data/alts-vs-btc/ratios.json     300 largest coins priced in bitcoin, weekly
            data/warm/alts-vs-btc/series.json.gz   the same series for search and charts (provider "altsbtc")
+           data/warm/alts-vs-btc/cryptocap.json.gz   long history behind OTHERS, OTHERS.D, TOTALES and TOTAL3 on the main chart
            alts-vs-btc-bank/v1/             private: listings by month, coin list, ISM
   Runs once a day, starts nothing, logs no signal.
 """
@@ -37,6 +38,7 @@ CM, CMC = "data/warm/coinmetrics/a/", "data/warm/provider-bank/cmc/"
 CLOSES = ("asset-performance-bank/v2/", "asset-performance-bank/")
 PRIV = "alts-vs-btc-bank/v1/"
 DOC, ROOT, LIB = "data/alts-vs-btc.json", "data/alts-vs-btc/", "data/warm/alts-vs-btc/series.json.gz"
+CAP = "data/warm/alts-vs-btc/cryptocap.json.gz"
 UA = "Mozilla/5.0 (compatible; JustHodl-research/1.0)"
 CAL0, START, MACRO0 = "2014-01-01", "2017-01-01", "1990-01-01"
 KEEP_CREDITS, PER_DAY = 3000, 1000
@@ -457,6 +459,7 @@ def run(event=None):
     C = {k: v[off:] for k, v in L.items()}
     pmi = B.carry([[r[0], r[1]] for r in pmi_rows], cal) if pmi_rows else [B.NAN] * n
     btc, eth = coins["cmc:1"], coins["cmc:1027"]
+    eth_d = [a if B.fin(a) else m / t * 100 if B.fin(m) and B.fin(t) else B.NAN for a, m, t in zip(eth_d, eth["mc"], total)]   # CoinMarketCap's own share starts Oct 2020
     ethbtc = B.div(eth["px"], btc["px"])
     others = [t - x if B.fin(t) and B.fin(x) and t > x else B.NAN for t, x in zip(total, dom["top10"])]
     oth_d = B.div(others, total, 100)
@@ -586,9 +589,12 @@ def run(event=None):
            "series": [{"id": sid, "name": s["name"], "unit": s["unit"], "freq": "D", "cat": s["g"], "cat_name": {
                "breadth": "Altcoin breadth", "gauges": "Gauges", "totals": "Market value", "dominance": "Dominance", "ratios": "Crypto ratios", "macro": "Macro ratios"}[s["g"]],
                "obs": [[d, B.rnd(v, 7)] for d, v in zip(s["_d"], s["v"]) if B.fin(v)]} for sid, s in S.items()]}
+    cap = {k: [[d, B.rnd(v, 7)] for d, v in zip(S[s]["_d"], S[s]["v"]) if B.fin(v) and d >= "2017-01-01"] for k, s in (
+        ("others", "others"), ("others_d", "others.d"), ("total_es", "totales"), ("stable_d", "stable.d"), ("total3", "total3")) if s in S}
     ratios = weekly_ratios(cal, coins, rows[:300], i0)
     out = {DOC: doc, ROOT + "board.json": {"as_of": as_of, "listing_day": newest, "generated_at": generated, "windows": [w for w, _ in B.WINDOWS], "rows": rows},
-           ROOT + "history.json": hist, ROOT + "ratios.json": dict(ratios, as_of=as_of), LIB: lib}
+           ROOT + "history.json": hist, ROOT + "ratios.json": dict(ratios, as_of=as_of), LIB: lib,
+           CAP: {"generated_at": generated, "note": "longer history for the TradingView CRYPTOCAP names the chart search answers", "days": cap}}
     if event.get("dry"):
         return out
     sizes = {k: jput(k, v) for k, v in out.items()}

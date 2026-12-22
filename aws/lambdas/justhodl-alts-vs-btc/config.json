@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 3008,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Which altcoins beat bitcoin (data/alts-vs-btc.json + /board, /history, /ratios): breadth and median since 2017 on as-of ranks, dominance by size, risk gauges, macro ratios; CoinMarketCap daily listings + Coin Metrics",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-alts-vs-btc-daily",
+  "cron": "cron(10 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Altcoins against bitcoin, daily 23:10 UTC: after CoinMarketCap's daily listing (21:53) and the closes bank (22:45), before provider series (23:45)"
+ }
+}

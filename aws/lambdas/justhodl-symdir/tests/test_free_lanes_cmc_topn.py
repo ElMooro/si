@@ -40,6 +40,23 @@ class TopN(unittest.TestCase):
         finally:
             free_lanes._cmc_days = orig
 
+    def test_history_before_the_listings_is_joined(self):
+        from datetime import datetime, timezone
+        s3 = ListS3()
+        s3.store[free_lanes.CMC_LONG_KEY] = (gzip.compress(json.dumps({"days": {"others_d": [["2021-01-%02d" % i, 20.0 + i] for i in range(1, 31)] + [["2026-11-02", 99.0]],
+                                                                                "stable_d": [["2021-01-01", 4.0]]}}).encode()), datetime.now(timezone.utc))
+        orig = free_lanes._cmc_days
+        try:
+            free_lanes._CMCG.pop("long", None)
+            free_lanes._cmc_days = lambda s, b: {"2026-11-%02d" % i: {"total": 1000.0, "t10": 900.0} for i in range(1, 5)}
+            o = free_lanes.cmc_global(s3, "b", "CRYPTOCAP:OTHERS.D")
+            self.assertEqual([r[4] for r in o["ohlc"]][:2] + [r[4] for r in o["ohlc"]][-4:], [21.0, 22.0, 10.0, 10.0, 10.0, 10.0])   # the listings win on their own days
+            self.assertEqual(free_lanes._cmc_long(s3, "b", "total_es_d"), [("2021-01-01", 96.0)])
+            self.assertEqual(free_lanes._cmc_long(s3, "b", "total"), [])
+        finally:
+            free_lanes._cmc_days = orig
+            free_lanes._CMCG.pop("long", None)
+
     def test_long_listing_uses_its_own_tail(self):
         r = {"total": 1000.0, "t100": 999.5, "n": 2000, "r100": 4.0, "r50": 20.0}
         self.assertEqual(free_lanes._cmc_value("e100", r), 4.0)
