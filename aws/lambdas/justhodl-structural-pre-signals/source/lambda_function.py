@@ -120,8 +120,9 @@ def enrich(ticker):
     """Sector/industry/market-cap context, best-effort — never blocks the core signal."""
     if not ticker:
         return {}
-    d = _fmp(f"company-screener?symbol={urllib.parse.quote(ticker)}")
-    if isinstance(d, list) and d:
+    # the screener has no symbol filter: it answered with the largest company, so every row carried Apple's size and industry
+    d = _fmp(f"profile?symbol={urllib.parse.quote(ticker)}")
+    if isinstance(d, list) and d and str(d[0].get("symbol") or "").upper() == str(ticker).upper():
         return {"sector": d[0].get("sector"), "industry": d[0].get("industry"),
                 "market_cap": d[0].get("marketCap")}
     return {}
