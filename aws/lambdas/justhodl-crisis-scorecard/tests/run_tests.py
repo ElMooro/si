@@ -13,6 +13,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "source"))
+sys.path.append(str(Path(__file__).resolve().parents[3] / "shared"))
 import cs_inputs as I  # noqa: E402
 import cs_replay as R  # noqa: E402
 import cs_study as T  # noqa: E402

@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 
 import canary_record as R
+import spx_tail
 
 OUT_KEY = "data/canary-record.json"
 RESOLVER = "https://justhodl-data-proxy.raafouis.workers.dev/series?id="
@@ -192,7 +193,13 @@ def gather(s3, bucket, defs, ask=None, sleep=time.sleep, log=print):
             missing.append(sid)
             log("[record] warehouse did not answer for %s: %s" % (sid, type(exc).__name__))
         sleep(PAUSE)
-    raw_closes = closes_from_bars(kept(SPX_KEY, gz=True))
+    def spx_now(bank):
+        try:
+            return spx_tail.carry_on(bank, kept(spx_tail.DOC))
+        except Exception as exc:  # noqa: BLE001 - the long history alone, as before
+            log("[record] the S&P 500's newest closes were not read: %s" % type(exc).__name__)
+            return bank
+    raw_closes = closes_from_bars(spx_now(kept(SPX_KEY, gz=True)))
     closes, dropped = R.clean_closes(raw_closes)
     ciss_doc = kept("data/ciss-stress.json")
     ciss, live = ciss_from(ciss_doc)

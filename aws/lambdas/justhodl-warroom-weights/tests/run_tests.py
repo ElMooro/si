@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 SRC = ROOT / "aws/lambdas/justhodl-warroom-weights/source"
 sys.path.insert(0, str(SRC))
+sys.path.append(str(Path(__file__).resolve().parents[3] / "shared"))
 import canary_record as R  # noqa: E402
 import record_io as IO  # noqa: E402
 

@@ -22,9 +22,10 @@ import time
 import cs_inputs
 import cs_replay as R
 import cs_study as T
+import spx_tail
 from cs_series import fridays, iso, ordinal
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CARD, SCORE, HIST = "data/crisis-scorecard.json", "data/crisis-score.json", "data/crisis-scorecard-history.json"
 START = date(2000, 1, 7).toordinal()
@@ -232,12 +233,12 @@ def gather(client, deadline):
         ofr, errors["OFR_FSI"] = {}, type(exc).__name__
     docs = {}
     for name, key in (("ciss", "data/ciss-sovereign-history.json"), ("spx", "data/warm/tv-bars/universe/I__SPX.json.gz"),
-                      ("canary", "data/canary-record.json")):
+                      ("spx_now", spx_tail.DOC), ("canary", "data/canary-record.json")):
         try:
             docs[name] = cs_inputs.s3_json(client, BUCKET, key)
         except Exception as exc:  # noqa: BLE001
             docs[name], errors[key] = None, type(exc).__name__
-    return S, ofr, cs_inputs.ciss(docs["ciss"]), cs_inputs.spx(docs["spx"]), ((docs["canary"] or {}).get("barometer") or {}).get("months") or [], errors
+    return S, ofr, cs_inputs.ciss(docs["ciss"]), cs_inputs.spx(spx_tail.carry_on(docs["spx"], docs["spx_now"])), ((docs["canary"] or {}).get("barometer") or {}).get("months") or [], errors
 
 
 def lambda_handler(event, context):

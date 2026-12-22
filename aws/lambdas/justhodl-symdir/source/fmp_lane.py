@@ -54,6 +54,8 @@ FX_VENUES = {"FX", "FX_IDC", "OANDA", "FOREXCOM", "SAXO", "FXCM", "PEPPERSTONE",
              "SWISSQUOTE", "IBKR", "EASYMARKETS", "TVC", "SPREADEX", "MARKETSCOM", "KRAKEN"}
 # the same index under TradingView's code and FMP's symbol (checked against FMP's index list)
 INDEX = {
+    # ids whose chart bank stopped on 2026-12-15 with the held TradingView engine; their newer days come from FMP
+    "I:SPX": "^GSPC", "I:NDX": "^NDX", "TVC:US10Y": "^TNX", "US:^TNX": "^TNX", "US:^TYX": "^TYX", "US:^IRX": "^IRX", "US:^MOVE": "^MOVE",
     "SP:SPX": "^GSPC", "SPCFD:SPX": "^GSPC", "TVC:SPX": "^GSPC", "CBOE:SPX": "^GSPC", "INDEX:SPX": "^GSPC",
     "DJ:DJI": "^DJI", "TVC:DJI": "^DJI", "DJCFD:DJI": "^DJI", "DJ:DJT": "^DJT", "DJ:DJU": "^DJU",
     "NASDAQ:NDX": "^NDX", "TVC:NDX": "^NDX", "NASDAQ:IXIC": "^IXIC", "TVC:IXIC": "^IXIC",
