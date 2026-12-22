@@ -204,7 +204,7 @@ function updateCard(engineName,summary,deltaReason){
   const det=document.getElementById('det_'+e.name);
   const rows=[];
   Object.keys(summary).forEach(k=>{
-    if(k===e.headline_field||k===e.flip_field||k==='engine'||k==='as_of')return;
+    if(k===e.headline_field||k===e.flip_field||k==='engine'||k==='as_of'||(summary[k]&&typeof summary[k]==='object'))return;
     rows.push('<span><b>'+esc(k)+'</b> '+esc(summary[k])+'</span>');
   });
   if(summary.as_of)rows.push('<span><b>as_of</b> '+esc(String(summary.as_of).slice(11,19))+'</span>');

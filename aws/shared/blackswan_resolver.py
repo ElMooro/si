@@ -377,6 +377,34 @@ def leg_to_fred(leg):
         return TVC_MAP[leg.split(":", 1)[1]]
     return None
 
+def paid_out(sym, se):
+    """The series with its latest payouts added back, so a fund going ex-dividend is not read as a fall.
+
+    On Dec 18 2026 the year-end payouts made ECON (-10%), VNQI, IGOV and BNDX the biggest "moves" on the alarm boards and set
+    them red, though nobody had sold. Ex-dates and amounts come from the system's own corporate calendar; closes before an
+    ex-date come down by what was paid, and the latest close stays as printed."""
+    if not se or len(se) < 2 or not re.fullmatch(r"(NASDAQ|NYSE|AMEX|BATS|CBOE|ARCA):[A-Z]{1,5}", str(sym)):
+        return se
+    if "paid" not in _HELD:
+        out = {}
+        for day in ((fleet_doc("data/corp-calendar.json") or {}).get("dividends") or []):
+            for r in (day.get("rows") or []) if isinstance(day, dict) else []:
+                if r.get("t") and r.get("ex") and isinstance(r.get("amt"), (int, float)) and r["amt"] > 0:
+                    out[(r["t"], str(r["ex"])[:10])] = float(r["amt"])
+        _HELD["paid"] = out
+    paid, tk = _HELD["paid"], sym.split(":", 1)[1]
+    vals = [o["value"] for o in se]
+    f = 1.0
+    out = [dict(o) for o in se]
+    for i in range(len(se) - 1, 0, -1):
+        amt = paid.get((tk, se[i]["date"]))
+        if amt and vals[i - 1] > amt:
+            f *= 1 - amt / vals[i - 1]
+        if f != 1.0:
+            out[i - 1]["value"] = vals[i - 1] * f
+    return out if f != 1.0 else se
+
+
 def ma200_series(sym):
     """Plain exchange-prefixed tickers from the ma200 closes buffer
     (daily closes for ~700 names)."""

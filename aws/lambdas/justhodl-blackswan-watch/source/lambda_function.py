@@ -246,7 +246,7 @@ def eval_composite(sym, budget):
 
 
 def analyze(sym, node, name):
-    se = extract_series(node)
+    se = __import__("blackswan_resolver").paid_out(sym, extract_series(node))
     if se and len(se) >= 15:
         vals = [o["value"] for o in se]
         last, prev = vals[-1], vals[-2]

@@ -203,16 +203,16 @@ function boardTable(rows){
       return '<div class="card" style="margin-bottom:8px">'+
         '<div style="font-size:15px"><b>'+esc(p.ticker)+'</b> '+
         '<span class="mono" style="color:'+MUT+';font-size:12px">'+esc(tierShort(p.tier))+
-        ' via '+esc(p.catalyst_ticker)+'</span>'+
-        '<span style="float:right" class="mono">score '+esc(String(p.catch_up_score))+'</span></div>'+
+        ' via '+esc(p.catalyst_ticker||p.catalyst||'')+'</span>'+
+        '<span style="float:right" class="mono">score '+esc(String(p.catch_up_score!=null?p.catch_up_score:(p.score!=null?p.score:'—')))+'</span></div>'+
         '<div class="mono" style="font-size:12px;margin-top:4px">'+
-        'mechanism '+pc(p.expected_move_pct)+' · realized ex-β '+pc(p.realized_ex_beta_pct)+
-        ' · gap '+pc(p.gap_pts)+
+        (p.expected_move_pct!=null?'mechanism '+pc(p.expected_move_pct)+' · realized ex-β '+pc(p.realized_ex_beta_pct)+' · ':'')+
+        'gap '+pc(p.gap_pts!=null?p.gap_pts:p.residual_pct)+
         (p.materiality!=null?' · materiality '+p.materiality.toFixed(3)+'×':'')+
         '</div>'+
         (p.materiality_note?'<div class="mono" style="font-size:11.5px;color:'+MUT+'">'+esc(p.materiality_note)+'</div>':'')+
         (p.quadrant_note?'<div class="mono" style="font-size:11.5px;color:'+MUT+'">'+esc(p.quadrant_note)+'</div>':'')+
-        (p.thesis?'<div style="font-size:12.5px;margin-top:6px;color:var(--text-dim)">'+esc(p.thesis)+'</div>':'')+
+        ((p.thesis||p.note)?'<div style="font-size:12.5px;margin-top:6px;color:var(--text-dim)">'+esc(p.thesis||p.note)+'</div>':'')+
         consensusChips(f)+
         '</div>';
     }).join('') :
@@ -251,7 +251,7 @@ function boardTable(rows){
   var tiers=d.tiers||{};
   document.getElementById('method').innerHTML=
     Object.keys(tiers).map(function(k){var t=tiers[k];return '<div style="padding:2px 0"><b style="color:var(--text)">'+esc(k)+'</b> — '+esc(t.label)+
-      ' · transmit weight '+t.weight+' · order-capture share '+(t.capture*100).toFixed(0)+'%</div>';}).join('')+
+      ' · transmit weight '+t.weight+' · order-capture share '+((t.capture!=null?t.capture:t.capture_share)*100).toFixed(0)+'%</div>';}).join('')+
     '<div style="margin-top:10px">expected = catalyst move × tier weight × edge confidence × materiality × propagation. '+
     'realized ex-β = move since catalyst − β × SPY move. gap = expected − realized. '+
     'capture &lt;0.33 → UNPRICED · &gt;1.5 → OVERSHOT.</div>'+

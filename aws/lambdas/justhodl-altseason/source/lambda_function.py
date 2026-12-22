@@ -790,10 +790,10 @@ def lambda_handler(event=None, context=None):
     """cq_ssr — CryptoQuant rail (core untouched)."""
     r = _orig_handler_4222(event, context)
     try:
-        _cq = json.loads(S3.get_object(
+        # the feed stopped on Dec 3 2026: a reading that is no longer refreshed is not shown as today's
+        _cq = __import__("current_document").current("data/cq-feed.json", json.loads(S3.get_object(
             Bucket=BUCKET,
-            Key="data/cq-feed.json")["Body"].read()
-        ).get("metrics") or {}
+            Key="data/cq-feed.json")["Body"].read()), max_days=3).get("metrics") or {}
         def _f(slug, field):
             return ((_cq.get(slug) or {}).get("fields")
                     or {}).get(field)
