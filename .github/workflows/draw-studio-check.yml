@@ -11,11 +11,11 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 9
     strategy:
       fail-fast: false
       matrix:
-        part: [stay-desktop, stay-phone, stay-second, stay-secondphone, fib-second]
+        part: [stay-second, stay-secondphone, second, secondphone, fib-second, fib-secondphone, desktop, phone]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

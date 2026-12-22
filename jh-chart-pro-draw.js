@@ -56,7 +56,7 @@
   // lightweight-charts takes this chart's times as dates or seconds; the tools want seconds, exact between two bars
   function bars() {
     var L = lay(); if (!L.H) return [];
-    var T = K._geom.times(L.H), n = T.bars.length, z = n && T.bars[n - 1], sig = T.sig + "|" + (z ? [z.close, z.high, z.low, z.value].join() : "");
+    var T = geom().T, n = T.bars.length, z = n && T.bars[n - 1], sig = T.sig + "|" + (z ? [z.close, z.high, z.low, z.value].join() : "");
     if (barsOf.sig === sig) return barsOf.out;
     barsOf = { sig: sig, out: T.bars.map(function (b, i) {
       var c = b.close != null ? b.close : b.value;
@@ -64,11 +64,18 @@
     }).filter(function (b) { return b.close != null; }) };
     return barsOf.out;
   }
+  // reading every bar is slow, and one paint asks for hundreds of places: the bars read once serve until this piece of work is done
+  var memo = null;
+  function geom() {
+    var H = lay().H;
+    if (!memo || memo.H !== H) { memo = { H: H, g: N.geom(H) }; Promise.resolve().then(function () { memo = null; }); }
+    return memo.g;
+  }
   var scale = {
-    width: function () { var g = N.geom(lay().H); return g.W + g.left; },
+    width: function () { var g = geom(); return g.W + g.left; },
     options: function () { return lay().H.chart.timeScale().options(); },
-    timeToCoordinate: function (t) { var x = N.geom(lay().H).x(+t); return isFinite(x) ? x : null; },
-    coordinateToTime: function (x) { var t = N.geom(lay().H).t(x); return isFinite(t) ? t : null; }
+    timeToCoordinate: function (t) { var x = geom().x(+t); return isFinite(x) ? x : null; },
+    coordinateToTime: function (x) { var t = geom().t(x); return isFinite(t) ? t : null; }
   };
   function setTool(t) { closeZoom(); return K.setTool(t); }
   function home() { setTool("cursor"); }
@@ -98,7 +105,7 @@
   };
   // one of this chart's earlier fibs, painted by the kit; a colour, thickness, dash or background picked on the bar goes over it
   function oldFib(d) {
-    var H = lay().H, g = N.geom(H), MUTED = "#8a8f98", pts = (d.points || []).map(function (q) { return { t: q.time, p: q.price }; }), out = { svg: "", segs: [], boxes: [], hp: [] };
+    var H = lay().H, g = geom(), MUTED = "#8a8f98", pts = (d.points || []).map(function (q) { return { t: q.time, p: q.price }; }), out = { svg: "", segs: [], boxes: [], hp: [] };
     if (pts.length < 2) { pts.forEach(function (q) { out.hp.push({ x: g.x(q.t), y: g.y(q.p), k: 0 }); }); return out.hp.length && isFinite(out.hp[0].x) && isFinite(out.hp[0].y) ? out : null; }
     var s = N.paint({ id: "", k: FIBK[d.kind], pts: pts, color: d.cl ? d.color : "" }, g, H, true); if (!s) return null;
     s = s.replace(/^<g data-k="[a-z]+" opacity="\.85">/, "").replace(/<\/g>$/, "");
