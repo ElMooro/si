@@ -55,7 +55,7 @@ def main():
             hit = sorted(set.intersection(*[term(w) for w in q.split()]))
             rows = []
             for n in hit[:3]:
-                rows.append(str(g(base + "d/%d.json" % (n // m["chunk"]))[n % m["chunk"]])[:140])
+                rows.append(str(g(base + "d/%d.json" % (n // m["chunk"]))["r"][n % m["chunk"]])[:140])
             good = any("lib:" in x for x in rows)
             bad += not good
             (r.ok if good else r.fail)("search '%s': %d found, %s" % (q, len(hit), rows))
