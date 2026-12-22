@@ -48,6 +48,7 @@ OUT = "data/warm/ecb/data"
 BUDGET_S = int(os.environ.get("DEEP_BUDGET_S", "820"))
 TMP_CAP = int(3.5 * 1024 * 1024 * 1024)   # /tmp stream guard
 REFRESH_PER_RUN = 4
+REFRESH_START_S = 420       # no new refresh window after this: pull + zip + upload can take 400 s
 WINDOWS = [("1900", "1979"), ("1980", "1989"), ("1990", "1994"),
            ("1995", "1999"), ("2000", "2004"), ("2005", "2009"),
            ("2010", "2014"), ("2015", "2019"), ("2020", "2022"),
@@ -346,9 +347,13 @@ def lambda_handler(event, context):
         rot = int(state.get("rot") or 0)
         order = state["flow_order"]
         for i in range(REFRESH_PER_RUN):
-            if time.time() - t0 >= BUDGET_S:
+            if time.time() - t0 >= REFRESH_START_S:
                 break
             flow = order[(rot + i) % max(1, len(order))]
+            # The place is kept before the pull: a window that runs out of
+            # time is passed over next run instead of stopping every run.
+            state["rot"] = rot + i + 1
+            _put_json(STATE_KEY, state)
             fl = state["flows"].get(flow) or {}
             wids = [k for k, v in (fl.get("windows") or {}).items()
                     if v.get("status") == "done"]
@@ -367,7 +372,6 @@ def lambda_handler(event, context):
                     refreshed_at=_now())
                 _write_manifest(flow, fl)
                 did.append(f"refresh:{flow}:{wid}")
-        state["rot"] = rot + REFRESH_PER_RUN
         # ECB revises HISTORY too (BSI/ICP esp.) -- one rotating
         # historical window per run walks the entire back catalog
         # on a slow loop, so revisions land without a full re-crawl.
@@ -375,8 +379,10 @@ def lambda_handler(event, context):
                 for wid, v in (state["flows"].get(f, {})
                                .get("windows") or {}).items()
                 if v.get("status") == "done"]
-        if allw and time.time() - t0 < BUDGET_S:
+        if allw and time.time() - t0 < REFRESH_START_S:
             hr = int(state.get("hrot") or 0)
+            state["hrot"] = hr + 1
+            _put_json(STATE_KEY, state)
             f, wid = allw[hr % len(allw)]
             sp, ep = wid.split("_")
             status, nraw, head = _stream_window(
@@ -389,7 +395,6 @@ def lambda_handler(event, context):
                     raw_bytes=nraw, gz_bytes=gz, key=key,
                     refreshed_at=_now())
                 did.append(f"hist-refresh:{f}:{wid}")
-            state["hrot"] = hr + 1
 
     n_complete = sum(1 for f in state["flows"].values()
                      if f.get("complete"))
