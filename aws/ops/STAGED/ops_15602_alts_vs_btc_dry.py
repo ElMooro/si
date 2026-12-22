@@ -42,6 +42,13 @@ def main():
         for m, (a, b) in SITE.items():
             r.log("%s site %s ours %s | site %s ours %s | t50 %s t250 %s" % (m, a, me("breadth.1y.100", m), b, me("median.1y.100", m), me("breadth.1y.50", m), me("breadth.1y.250", m)))
         r.log("altdom site %s ours %s" % (SITE_ALTDOM, {m: me("altdom", m) for m in SITE_ALTDOM}))
+        a, z = L.jget(L.PRIV + "cmc/2025-12.json.gz")["2025-12-22"], L.jget(L.PRIV + "cmc/2026-12.json.gz")["2026-12-21"]
+        kd = {x["id"]: x["k"] for x in o[L.ROOT + "board.json"]["rows"]}
+        old = {x[0]: x[1] for x in a}
+        top = [x for x in z if kd.get(str(x[0])) == "alt"][:100]
+        rb = z[0][1] / old[1]
+        v = sorted(x[1] / old[x[0]] / rb - 1 for x in top if x[0] in old)
+        r.log("one year on CoinMarketCap prices alone (2025-12-22 to 2026-12-21): %d of %d with a price beat, %d of 100, median %.4f; first row id %s" % (sum(1 for x in v if x > 0), len(v), sum(1 for x in v if x > 0), v[len(v) // 2], z[0][0]))
         r.section("today")
         for s in d["breadth"]:
             r.log(json.dumps(s))

@@ -112,8 +112,8 @@ def pegged(px, ref, tol=.004):
 
 
 def bogus(mc, vol, btc_mc):
-    """A listing's market value nobody trades at: more than bitcoin's, or over $500M with less than 0.001% changing hands."""
-    return mc > btc_mc or (mc > 5e8 and vol < mc * 1e-5)
+    """A listing's market value nobody trades at: more than bitcoin's, or over $500M with less than 0.0001% changing hands."""
+    return mc > btc_mc or (mc > 5e8 and vol < mc * 1e-6)
 
 
 def join_caps(cur, est):

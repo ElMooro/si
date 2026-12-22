@@ -267,6 +267,7 @@ def assemble(notes, snaps, names):
     first_snap = min(idx[d] for d in snaps if d in idx)
     btc, eth = cm["btc"][0], cm["eth"][0]
     refs, copies = [cm[k][0] for k in ("btc", "eth", "sol", "bnb") if k in cm], []
+    originals = {1, 1027, 5426, 1839}                              # bitcoin, ether, Solana and BNB copy nobody
     by_sym = {}
     for cid in s_px:
         by_sym.setdefault(str(names.get(str(cid), ["?"])[0]).lower(), []).append(cid)
@@ -293,7 +294,7 @@ def assemble(notes, snaps, names):
                     if a[i] != a[i] and a[i - 1] == a[i - 1] and i - 1 in s_px[cid]:
                         a[i] = a[i - 1]
             kind = nm[3]
-            if kind == "alt" and cid != 1027:                      # a staked or wrapped copy moves with what it copies
+            if kind == "alt" and cid not in originals:                      # a staked or wrapped copy moves with what it copies
                 k0 = max(0, n - 400)
                 if any(B.pegged(px[k0:], r[k0:]) for r in refs):
                     kind = "copy"
@@ -479,8 +480,11 @@ def run(event=None):
     netliq = [w / 1000 - t / 1000 - r if B.fin(w) and B.fin(t) and B.fin(r) else B.NAN for w, t, r in zip(L["WALCL"], L["WTREGEN"], L["RRPONTSYD"])]
     hash_doc = None
     try:
-        h = http("https://api.blockchain.info/charts/hash-rate?timespan=all&format=json&sampled=false")
-        hr = [[datetime.fromtimestamp(v["x"], timezone.utc).strftime("%Y-%m-%d"), v["y"]] for v in h.get("values") or [] if v.get("y")]
+        got = {}
+        for span in ("all", "60days"):                             # the long record can end two weeks early
+            h = http("https://api.blockchain.info/charts/hash-rate?timespan=%s&format=json&sampled=false" % span)
+            got.update({datetime.fromtimestamp(v["x"], timezone.utc).strftime("%Y-%m-%d"): v["y"] for v in h.get("values") or [] if v.get("y")})
+        hr = [[d, got[d]] for d in sorted(got)]
         hd, rib, buys = B.hash_ribbons(hr, {d: btc["px"][i] for d, i in idx.items() if btc["px"][i] == btc["px"][i]})
         full = B.days_between(hd[0], hd[-1])                       # the source skips a few days: hold those at the last value
         hash_doc = {"d": full, "v": B.carry([[a, b] for a, b in zip(hd, rib) if B.fin(b)], full), "rate": B.carry(hr, full), "buys": buys}
