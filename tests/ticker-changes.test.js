@@ -51,6 +51,10 @@ test('a watchlist row follows the new ticker while its notes stay where he wrote
   assert.equal(x.chartTarget('NASDAQ:AAPL'), 'AAPL'); assert.equal(x.noteKey('NASDAQ:AAPL'), 'AAPL'); assert.equal(x.chartTarget('TVC:DXY'), 'TVC:DXY');
   assert.match(x.delayTag('NASDAQ:WBD'), /ended/);
 });
+test('a changed row is quoted under the new ticker', () => {
+  const w = fs.readFileSync(path.join(ROOT, 'jh-tv-watchlist.js'), 'utf8');
+  assert.match(w, /function quoteRoute\(id\) \{ var ut = usTicker\(id\); if \(ut && TCH\[ut\]\) return/);
+});
 test('the worker change is three ledgered hunks and both preservation chains know it', () => {
   const hash = s => require('node:crypto').createHash('sha256').update(s).digest('hex');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-ticker-changes/transition.json'), 'utf8'));

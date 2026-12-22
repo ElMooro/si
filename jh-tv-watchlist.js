@@ -605,7 +605,7 @@
      long list of ECONOMICS: rows used to send hundreds of single-series requests at the series service, enough to trip the spend
      governor's hourly sentinel. Exchange routes (NASDAQ:BKX) and calculated series keep the old path. */
   var QR = {};
-  function quoteRoute(id) {
+  function quoteRoute(id) { var ut = usTicker(id); if (ut && TCH[ut]) return id.slice(0, id.indexOf(":") + 1).toUpperCase() + nowCalled(ut);
     if (Object.prototype.hasOwnProperty.call(QR, id)) return QR[id];
     var rt = RT[id] || "";
     if (!rt && typeof root.jhWatchlistRoute === "function" && String(id).indexOf(":") > 0 && !isExprId(id)) { try { rt = root.jhWatchlistRoute(id) || ""; } catch (e) { rt = ""; } }
@@ -1511,7 +1511,9 @@
   function nowCalled(t) { var x = TCH[t]; return x && x.to ? x.to : t; }
   function changesBoot() {
     getJSON("/data/ticker-changes.json").catch(function () { return getJSON(PROXY + "/data/ticker-changes.json"); }).then(function (d) {
-      TCH = d && d.renamed || {}; if (body && Object.keys(TCH).length) render();
+      TCH = d && d.renamed || {}; if (!Object.keys(TCH).length) return;
+      Object.keys(Q).forEach(function (id) { if (TCH[usTicker(id)]) { delete Q[id]; delete QT[id]; } });   // quoted before the list came: ask again under the new ticker
+      if (body) render();
     }).catch(function () {});
   }
   var navAt = 0, lastSeen = "";
