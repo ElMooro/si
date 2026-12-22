@@ -1,6 +1,6 @@
 /* jh-reskin-skip */
 /*
- * jh-chart-drawpro.js 2.0.0 (2026-12-22)
+ * jh-chart-drawpro.js 2.1.0 (2026-12-22)
  *
  * Main chart drawing tools. Khalid, Dec 22 2026 01:51 UTC: his charting site's drawing tools "are much better. Make my drawing
  * tools on the chart just like them". 2.0 rebuilds the feel, the look and the editing in our own code (nothing is copied):
@@ -22,15 +22,19 @@
  */
 (function (root) {
   "use strict";
-  var VERSION = "2.0.0";
+  var VERSION = "2.1.0";
   var OLD_DEF = "#2962ff", DEF_COL = "#f7931a", ACC = "#f7931a";
   var UPC = "#2bdc5e", DNC = "#ff4d5e";
   var MONO = "'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace", SANS = "'IBM Plex Sans',Inter,system-ui,sans-serif";
   var FACES = { sans: SANS, serif: "Georgia,'Times New Roman',serif", mono: MONO };
-  // drawings from before 2.0: the shades they have been shown in on the live site
+  // 2.1.0 (2026-12-22, Khalid: "i like old Fib extension retracement better. The ones you had before the update but keep every new
+  // drawing tool just revert the Fibs back"): the fib tools that were here before 2.0 look, place and select as they did in 1.1.0.
+  // Such a drawing carries no "v". On the second chart its own earlier fibs do the painting (core.fib, jh-chart-pro-draw.js).
+  var CLASSIC = { fib: 1, fibext: 1, fibch: 1, fibfan: 1, fibtz: 1, fibarc: 1, fibwedge: 1 };
+  // the shades the live site showed them in
   var FIB_COL = { "0": "#ffffff", "0.236": "#f23645", "0.382": "#f28c28", "0.5": "#f6c25a", "0.618": "#4cc5ab", "0.786": "#33b5cf",
     "1": "#ffffff", "1.272": "#b9a6f0", "1.414": "#b9a6f0", "1.618": "#f23645", "2": "#f28c28", "2.618": "#6a4fd1", "3.618": "#33b5cf", "4.236": "#f6c25a" };
-  var FIB_RET = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618, 2.618];           // drawings saved before 2.0
+  var FIB_RET = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618, 2.618];
   var FIB_EXT = [0, 0.382, 0.618, 1, 1.272, 1.618, 2, 2.618];
   var FIB_ON = { fib: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], fibch: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], fibext: [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618, 2.618] };
   var FIB_ALL = [-0.618, -0.382, -0.236, 0, 0.236, 0.382, 0.5, 0.618, 0.65, 0.707, 0.786, 0.886, 1, 1.272, 1.414, 1.618, 2, 2.272, 2.414, 2.618, 3.618, 4.236];
@@ -271,11 +275,23 @@
     arr.splice(i, 1); arr.splice(j, 0, item);
     return true;
   }
-  var STYLE_KEYS = ["color", "cpick", "w", "wpick", "style", "op", "fill", "fillOp", "glow", "glowS", "ext", "al", "ar", "mid", "plab", "stats", "fib", "tsz", "tb", "ti", "tf", "ta", "pos"];
+  var STYLE_KEYS = ["color", "cpick", "w", "wpick", "style", "op", "fill", "fillOp", "glow", "glowS", "ext", "al", "ar", "mid", "plab", "stats", "fib", "tsz", "tb", "ti", "tf", "ta", "pos", "cl"];
   function styleOf(d) { var o = {}; STYLE_KEYS.forEach(function (k) { if (d[k] !== undefined) o[k] = JSON.parse(JSON.stringify(d[k])); }); return o; }
   function putStyle(d, s) {
+    var old = CLASSIC[d.kind] && !d.v;
     STYLE_KEYS.forEach(function (k) { if (s && s[k] !== undefined) d[k] = JSON.parse(JSON.stringify(s[k])); else delete d[k]; });
     d.v = 2;
+    if (old) toClassic(d);
+    return d;
+  }
+  // a fib drawn with 2.0 goes back to the earlier look; one whose levels were set by hand, or a channel with a third point, stays as made
+  function toClassic(d) {
+    if (!d.v || !CLASSIC[d.kind] || d.fib || (d.kind === "fibch" && (d.points || []).length > 2)) return d;
+    var c = String(d.color || "").toLowerCase();
+    if (!d.cpick && (!c || c === DEF_COL)) { delete d.color; delete d.cpick; } else d.cpick = true;
+    if (!d.wpick && (d.w == null || +d.w === 2)) delete d.w; else d.wpick = true;
+    if (d.style === "solid") delete d.style;
+    delete d.v;
     return d;
   }
   // the engine's flat tool list put into the rail's groups; a tool nobody placed goes to the last matching group, none is lost
@@ -302,7 +318,7 @@
     pctLevels: pctLevels, rangeStats: rangeStats, quadrantLevels: quadrantLevels, tironeLevels: tironeLevels,
     raffChannel: raffChannel, speedPrices: speedPrices, fibPrices: fibPrices, change: change, riskReward: riskReward, posSize: posSize,
     medianStep: medianStep, segDist: segDist, fmtNum: fmtNum, spanText: spanText, unitOf: unitOf, visibleAt: visibleAt, brighten: brighten,
-    reorder: reorder, railGroups: railGroups, styleOf: styleOf, putStyle: putStyle, legRatio: legRatio
+    CLASSIC: CLASSIC, toClassic: toClassic, reorder: reorder, railGroups: railGroups, styleOf: styleOf, putStyle: putStyle, legRatio: legRatio
   };
   if (typeof module === "object" && module.exports) { module.exports = api; if (!root.__jhdpTest) return; }
   root.JHDrawPro = api;
@@ -333,7 +349,13 @@
     if (!d.cpick && (lc === OLD_DEF || lc === "#ffffff" || lc === "#131722" || lc === "#d1d4dc")) return themeDef();
     return c;
   }
-  function wOf(d) { return d.v || d.wpick ? (+d.w || 2) : 2; }
+  function wOf(d) { return d.v || d.wpick ? (+d.w || 2) : ownFib(d.kind) ? 1 : 2; }
+  function classic(d) { return !!(d && CLASSIC[d.kind] && !d.v); }
+  function ownFib(k) { return !!(C && C.fib && C.fib.kinds[k]); }                           // the second chart's own earlier fib
+  function classicKind(k) { return !!CLASSIC[k] && (!(C && C.fib) || ownFib(k)); }          // what this chart had before 2.0
+  function needOf(k) { return k === "fibch" && classicKind(k) ? 2 : OWN[k]; }
+  // the fib in hand: being placed, dragged, or picked on the bar
+  function classicNow() { return drag ? classic(drag.d) : classicKind(place ? place.kind : isOwnTool() ? C.tool() : ""); }
   // level colours: the white ones turn black on the light theme
   function lvCol(col) { return (!dark() && String(col).toLowerCase() === "#ffffff") ? themeDef() : col; }
   function dashOf(d) { return d.style === "dash" ? "7 5" : d.style === "dot" ? "1.5 4.5" : ""; }
@@ -362,10 +384,17 @@
     if (xb == null || b.time === a.time) return xa;
     return xa + (t - a.time) / (b.time - a.time) * (xb - xa);
   }
-  // time under a pixel, kept exact between two bars (a point stays where it was put, it does not jump to a bar)
+  // time under a pixel, kept exact between two bars (a point stays where it was put, it does not jump to a bar); an earlier fib's goes on a bar
   function xToT(x) {
     var B = bars(), n = B.length, t = null;
     if (!n) return null;
+    if (classicNow()) {
+      try { t = ts().coordinateToTime(x); } catch (e) {}
+      if (typeof t === "number") return t;
+      var q = X(B[n - 1].time), z = X(B[0].time);
+      if (q != null && x > q) return B[n - 1].time + Math.round((x - q) / spacing()) * step();
+      return z != null && x < z ? B[0].time - Math.round((z - x) / spacing()) * step() : null;
+    }
     var sp = spacing(), iv = step(), xl = X(B[n - 1].time), xf = X(B[0].time);
     if (xl != null && x >= xl) return Math.round(B[n - 1].time + (x - xl) / sp * iv);
     if (xf != null && x <= xf) return Math.round(B[0].time - (xf - x) / sp * iv);
@@ -395,12 +424,14 @@
   }
   // the magnet: 0 off (the start), 1 weak (only close to a bar's open, high, low or close), 2 strong; Ctrl or Cmd held turns it round
   function magnet() { return Math.max(0, Math.min(2, +lsGet("jh-dp-magnet", 0) || 0)); }
+  // the earlier fibs snap to a price close by unless the magnet was switched off by hand
+  function fibMagnet() { var m = lsGet("jh-dp-magnet", null); return m != null || (C && C.fib) ? magnet() : opts().magnetMode ? 1 : 0; }
   function ptAt(x, y, ev) {
     var t = xToT(x), p = yToP(y);
     snapDot = null;
     if (t == null || p == null) return null;
-    var mm = magnet(), key = !!(ev && (ev.ctrlKey || ev.metaKey));
-    var mode = key ? (mm ? 0 : 2) : mm;
+    var old = classicNow(), mm = old ? fibMagnet() : magnet(), key = !!(ev && (ev.ctrlKey || ev.metaKey));
+    var mode = old ? (ev && ev.altKey ? 0 : key ? 2 : mm) : key ? (mm ? 0 : 2) : mm;
     if (mode && !(place && FREE[place.kind])) {
       var b = nearestBar(t);
       if (b && Math.abs(b.time - t) <= step() * 0.75) {
@@ -409,7 +440,7 @@
           var yy = pToY(v); if (yy == null) return;
           var dd = Math.abs(yy - y); if (dd < bd) { bd = dd; best = v; }
         });
-        if (best != null && (mode === 2 || bd <= (coarse ? 26 : 18))) { p = best; t = b.time; snapDot = { time: t, price: p }; }
+        if (best != null && (mode === 2 || bd <= (old ? (coarse ? 22 : 14) : coarse ? 26 : 18))) { p = best; t = b.time; snapDot = { time: t, price: p }; }
       }
     }
     return { time: Number(t), price: Number(p) };
@@ -492,6 +523,7 @@
     var g = { svg: "", segs: [], boxes: [], hp: [] }, s = [];
     var A = pts[0], B = pts[1], Cc = pts[2];
     if (!A) return null;
+    if (classic(d)) { g = ownFib(k) ? C.fib.paint(d) : paintClassic(d, w, h); if (g && d.glow) g.glow = [baseCol(d), +d.glowS || 5]; return g; }
     function seg(a, b, col, wid, dash) { s.push(L(a.x, a.y, b.x, b.y, col || c, wid || sw, dash === undefined ? ds : dash)); g.segs.push([a.x, a.y, b.x, b.y]); }
     function hline(y, x0, x1, col, wid, dash) { seg({ x: x0, y: y }, { x: x1, y: y }, col, wid, dash); }
     function box(x0, y0, x1, y1) { g.boxes.push([Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]); }
@@ -682,7 +714,6 @@
       hpAll();
     } else if (FIBISH[k]) {
       if (!B) hpAll();
-      else if (old) paintOldFib();
       else {
         var f = d.fib || {}, lvA = fibLevels(d).filter(function (q) { return q.on; }).sort(function (p, q) { return p.r - q.r; }), size = +f.size || 12, fw = f.bold ? 700 : 400;
         if (k === "fibch") {
@@ -737,7 +768,7 @@
       if (B) {
         var dxF = B.x - A.x, dyF = B.y - A.y, rays = [];
         var one = !old || d.cpick;
-        if (k === "fibfan") [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach(function (r) { if (old && r === 0) return; rays.push({ n: String(r), x: B.x, y: A.y + dyF * r, col: lvCol(FIB_COL[String(r)]) }); });
+        if (k === "fibfan") [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach(function (r) { rays.push({ n: String(r), x: B.x, y: A.y + dyF * r, col: c }); });
         else if (k === "fibwedge") [0.382, 0.5, 0.618, 1, 1.618].forEach(function (r) { rays.push({ n: String(r), x: B.x, y: A.y + dyF * r, col: c }); });
         else if (k === "speedfan") [[1 / 3, "1/3"], [2 / 3, "2/3"], [1, "1"]].forEach(function (r) { rays.push({ n: r[1] + " speed", x: B.x, y: A.y + dyF * r[0], col: r[0] === 1 ? c : (r[0] < 0.5 ? "#ffeb3b" : "#22d3ee") }); });
         else [[1, 8], [1, 4], [1, 3], [1, 2], [1, 1], [2, 1], [3, 1], [4, 1], [8, 1]].forEach(function (r) {
@@ -760,9 +791,8 @@
         if (k === "cyclic") { list = []; if (Math.abs(dpx) >= 3) for (ci = 0; ci * Math.abs(dpx) <= w + Math.abs(A.x) + 40 && ci < 600; ci++) list.push(ci); }
         list.forEach(function (n, i) {
           var xx = k === "cyclic" ? A.x + dpx * n : tToX(pA.time + dt * n); if (xx == null || xx > pw || xx < -5) return;
-          var col = old && k === "fibtz" && !d.cpick ? (i % 2 ? "#22d3ee" : "#ffeb3b") : c;
-          seg({ x: xx, y: 0 }, { x: xx, y: h }, col, sw, k === "cyclic" && old ? "3 5" : ds);
-          if (k === "fibtz") s.push(T(xx + 4, h - 32, String(n), old && !d.cpick ? col : tc, 11));
+          seg({ x: xx, y: 0 }, { x: xx, y: h }, c, sw, k === "cyclic" && old ? "3 5" : ds);
+          if (k === "fibtz") s.push(T(xx + 4, h - 32, String(n), tc, 11));
         });
         guide(A, B);
       }
@@ -791,7 +821,7 @@
         var rr0 = Math.hypot(B.x - A.x, B.y - A.y), upArc = A.y < B.y, ctr = k === "fibcirc" ? A : B;
         guide(A, B);
         (k === "fibcirc" ? [0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618] : [0.382, 0.5, 0.618, 1]).forEach(function (r) {
-          var rad2 = rr0 * r, col = old && !d.cpick ? lvCol(FIB_COL[String(r)]) : c, q5;
+          var rad2 = rr0 * r, col = c, q5;
           if (k === "fibcirc") s.push('<circle cx="' + n1(ctr.x) + '" cy="' + n1(ctr.y) + '" r="' + n1(rad2) + '" fill="' + (d.fillOp ? fa(0.05) : "none") + '" stroke="' + col + '" stroke-width="' + sw + '"' + (ds ? ' stroke-dasharray="' + ds + '"' : "") + "/>");
           else s.push(PH("M" + n1(B.x - rad2) + " " + n1(B.y) + " A" + n1(rad2) + " " + n1(rad2) + " 0 0 " + (upArc ? 1 : 0) + " " + n1(B.x + rad2) + " " + n1(B.y), col, sw, "none", ds));
           for (q5 = 0; q5 < 24; q5++) {
@@ -799,7 +829,7 @@
             if (k === "fibarc" && (upArc ? Math.sin(a5 + 0.01) > 0 : Math.sin(a5 + 0.01) < 0)) continue;
             g.segs.push([ctr.x + rad2 * Math.cos(a5), ctr.y + rad2 * Math.sin(a5), ctr.x + rad2 * Math.cos(b5), ctr.y + rad2 * Math.sin(b5)]);
           }
-          s.push(T(ctr.x + 4, ctr.y + (k === "fibcirc" || upArc ? -rad2 - 4 : rad2 + 14), String(r), old && !d.cpick ? col : tc, 11));
+          s.push(T(ctr.x + 4, ctr.y + (k === "fibcirc" || upArc ? -rad2 - 4 : rad2 + 14), String(r), tc, 11));
         });
       }
       hpAll();
@@ -976,31 +1006,81 @@
     } else {
       return null;
     }
-    // fibs saved before 2.0: their own nine levels and colours, running to the right edge
-    function paintOldFib() {
-      var lv = fibPrices(k, raw), xL = Math.min(A.x, B.x, Cc ? Cc.x : Infinity), xR = k === "fibch" ? Math.max(A.x, B.x) : pw;
-      if (k === "fibext" && Cc) xL = Cc.x;
-      seg(A, B, c, 1, "5 4");
-      if (k === "fibext" && Cc) seg(B, Cc, c, 1, "5 4");
-      var ys = lv.map(function (q) { return pToY(q.price); }), li, used = [];
-      for (li = 0; li + 1 < lv.length; li++) {
-        if (ys[li] == null || ys[li + 1] == null) continue;
-        s.push(R(xL, ys[li], xR - xL, ys[li + 1] - ys[li], "none", alpha(lvCol(FIB_COL[String(lv[li + 1].r)] || base), hot ? 0.12 : 0.07), 0));
-      }
-      for (li = 0; li < lv.length; li++) {
-        var yy = ys[li]; if (yy == null) continue;
-        var col = d.cpick ? c : lvCol(FIB_COL[String(lv[li].r)] || base);
-        hline(yy, xL, xR, col, sw, ds);
-        var ty = yy - 4, gi;
-        for (gi = 0; gi < used.length; gi++) if (Math.abs(used[gi] - ty) < 13) ty = used[gi] + 13;
-        used.push(ty);
-        s.push(T(xL + 4, ty, String(lv[li].r) + " (" + fmtP(lv[li].price) + ")", col, 12));
-      }
-      hpAll();
-    }
     g.svg = s.join("");
     if (d.glow && !hot) g.glow = [base, +d.glowS || 5];
     return g;
+  }
+  // the fib tools of 1.1.0, line for line; colour, thickness, dash, opacity and background only change them once picked on the bar
+  function paintClassic(d, w, h) {
+    var k = d.kind, pts = (d.points || []).map(P), op = d.op != null ? +d.op : 1, c = baseCol(d), sw = wOf(d), ds = dashOf(d), pw = plotW(w), far = (w + h) * 3;
+    var g = { svg: "", segs: [], boxes: [], hp: [], old: true }, s = [], A = pts[0], B = pts[1], Cc = pts[2];
+    function sh(col) { return col === "#131722" ? "#15181f" : col; }
+    function ink(col) { return op < 1 ? alpha(sh(col), op) : sh(col); }
+    function seg(a, b, col, wid, dash) { s.push(L(a.x, a.y, b.x, b.y, ink(col), wid, dash)); g.segs.push([a.x, a.y, b.x, b.y]); }
+    function box(x0, y0, x1, y1) { g.boxes.push([Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]); }
+    // bold labels with a dark edge
+    function txt(x, y, str, col, size, weight) {
+      s.push('<text x="' + n1(x) + '" y="' + n1(y) + '" fill="' + ink(col) + '" font-size="' + size + '" font-weight="' + (weight || 600) + '" font-family="Inter,Segoe UI,Arial,sans-serif" stroke="' + (dark() ? "#000" : "#fff") +
+        '" stroke-width="3" paint-order="stroke" style="pointer-events:none">' + esc(str) + "</text>");
+    }
+    function lv1(r) { return d.cpick ? c : lvCol(FIB_COL[String(r)] || c); }
+    pts.forEach(function (p, i) { if (p) g.hp.push({ x: p.x, y: p.y, k: i }); });
+    if (!B) return g;
+    if (k === "fib" || k === "fibch" || k === "fibext") {
+      var lv = fibPrices(k, d.points), xL = Math.min(A.x, B.x, Cc ? Cc.x : Infinity), xR = k === "fibch" ? Math.max(A.x, B.x) : pw;
+      if (k === "fibext" && Cc) xL = Cc.x;
+      seg(A, B, c, 1, "5 4");
+      if (k === "fibext" && Cc) seg(B, Cc, c, 1, "5 4");
+      var ys = lv.map(function (q) { return pToY(q.price); }), li, used = [], seen = ys.filter(function (v) { return v != null; });
+      for (li = 0; li + 1 < lv.length; li++) {
+        if (ys[li] == null || ys[li + 1] == null) continue;
+        s.push(R(xL, ys[li], xR - xL, ys[li + 1] - ys[li], "none", alpha(sh(d.fill || lvCol(FIB_COL[String(lv[li + 1].r)] || c)), d.fillOp != null ? +d.fillOp : 0.07), 0));
+      }
+      for (li = 0; li < lv.length; li++) {
+        var yy = ys[li]; if (yy == null) continue;
+        var r = lv[li].r, col = lv1(r);
+        seg({ x: xL, y: yy }, { x: xR, y: yy }, col, r === 0.618 || r === 0.5 ? Math.max(sw, 2) : Math.max(1.5, sw - 0.5), ds);
+        var ty = yy - 4, gi;
+        for (gi = 0; gi < used.length; gi++) if (Math.abs(used[gi] - ty) < 13) ty = used[gi] + 13;
+        used.push(ty);
+        txt(xL + 4, ty, String(r) + "  (" + fmtP(lv[li].price) + ")", col, 12, 700);
+      }
+      if (seen.length) box(xL, Math.min.apply(null, seen), xR, Math.max.apply(null, seen));
+    } else if (k === "fibfan") {
+      var dyF = B.y - A.y;
+      [0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach(function (q) {
+        var to = { x: B.x, y: A.y + dyF * q }, cl = lv1(q);
+        seg(A, extendPt(A, to, far), cl, sw, ds);
+        var lx = Math.min(pw - 50, Math.max(A.x, to.x) + 6), ly = lineAt(A, to, lx);
+        if (ly != null && isFinite(ly)) txt(lx, ly - 4, String(q), cl, 11);
+      });
+    } else if (k === "fibtz") {
+      var t0 = d.points[0].time, dt = d.points[1].time - t0;
+      FIB_TZ.forEach(function (n, i) {
+        var xx = tToX(t0 + dt * n); if (xx == null || xx > pw) return;
+        var cl = d.cpick ? c : i % 2 ? "#33b5cf" : "#f6c25a";
+        seg({ x: xx, y: 0 }, { x: xx, y: h }, cl, Math.max(1.5, sw - 0.5), ds);
+        txt(xx + 4, h - 26, String(n), cl, 11);
+      });
+    } else if (k === "fibarc") {
+      var rr = Math.hypot(B.x - A.x, B.y - A.y), up = A.y < B.y;
+      seg(A, B, c, 1, "5 4");
+      [0.382, 0.5, 0.618, 1].forEach(function (q) {
+        var ra = rr * q, cl = lv1(q), i, a0 = up ? Math.PI : 0;
+        s.push('<path d="M' + n1(B.x - ra) + " " + n1(B.y) + " A" + n1(ra) + " " + n1(ra) + " 0 0 " + (up ? 1 : 0) + " " + n1(B.x + ra) + " " + n1(B.y) + '" fill="none" stroke="' + ink(cl) + '" stroke-width="' + Math.max(1.5, sw - 0.5) + '"' + (ds ? ' stroke-dasharray="' + ds + '"' : "") + "/>");
+        for (i = 0; i < 12; i++) { var a = a0 + i * Math.PI / 12, b = a + Math.PI / 12; g.segs.push([B.x + ra * Math.cos(a), B.y + ra * Math.sin(a), B.x + ra * Math.cos(b), B.y + ra * Math.sin(b)]); }
+        txt(B.x + 4, B.y + (up ? -ra - 4 : ra + 14), String(q), cl, 11);
+      });
+    } else {
+      [0.382, 0.5, 0.618, 1, 1.618].forEach(function (q) { seg(A, extendPt(A, { x: B.x, y: A.y + (B.y - A.y) * q }, far), c, 1, "4 3"); });
+    }
+    g.svg = s.join("");
+    return g;
+  }
+  // white dots with a blue ring; faint ones while the pointer is over an unselected fib
+  function classicHandles(g, c, faint) {
+    if (g.handles) return faint ? "" : g.handles;
+    return g.hp.map(function (p) { return '<circle cx="' + n1(p.x) + '" cy="' + n1(p.y) + '" r="' + (coarse ? 7 : 5.5) + '" fill="' + (faint ? "rgba(0,0,0,.6)" : "#fff") + '" stroke="' + (faint ? c : "#2962ff") + '" stroke-width="2"/>'; }).join("");
   }
   function handlesSvg(g, c) {
     var r = coarse ? 7 : 5, col = brighten(c);
@@ -1020,9 +1100,10 @@
     }
     return g;
   }
-  function engineOwned(d) { return !OWN[d.kind] || ENGINE_PAINTS[d.kind] || (!d.v && OLD_SHAPE[d.kind]); }
+  function engineOwned(d) { return !OWN[d.kind] || ENGINE_PAINTS[d.kind] || (!d.v && OLD_SHAPE[d.kind] && !(C.fib && CLASSIC[d.kind])); }
   function onPaint(d, info) {
     if (!d) return null;
+    if (d.v && classicKind(d.kind)) toClassic(d);
     if (!visibleAt(d, step())) { delete geo[d.id]; return ""; }
     if (engineOwned(d)) {
       // engine-painted tools: their old blue default turns into the theme's bright colour
@@ -1035,6 +1116,10 @@
     try { g = paint(d, info.w, info.h, hot); } catch (e) { g = null; }
     if (!g) { delete geo[d.id]; return ""; }
     geo[d.id] = g;
+    if (classic(d)) {
+      var gf = g.glow ? "drop-shadow(0 0 " + g.glow[1] + "px " + g.glow[0] + ")" : "";
+      return '<g data-dp="' + esc(d.id) + '"><g' + (gf ? ' style="--jg:' + gf + '">' + glowing(g.svg) : ">" + g.svg) + "</g>" + (hot ? classicHandles(g, baseCol(d), !sel) : "") + "</g>";
+    }
     var gl = sel ? "drop-shadow(0 0 3px " + alpha(brighten(baseCol(d)), 0.85) + ")" : g.glow ? "drop-shadow(0 0 " + g.glow[1] + "px " + g.glow[0] + ")" : "";
     return '<g data-dp="' + esc(d.id) + '"><g' + (gl ? ' style="--jg:' + gl + '"' : "") + ">" + (gl ? glowing(g.svg) : g.svg) + "</g>" + (sel ? handlesSvg(g, baseCol(d)) : "") + "</g>";
   }
@@ -1055,11 +1140,12 @@
       var g = null;
       if (ENGINE_PAINTS[place.kind]) { g = looseGeo(tmp); g.svg = g.segs.map(function (q) { return L(q[0], q[1], q[2], q[3], DEF_COL, 1.5, "5 4"); }).join("") + g.boxes.map(function (b) { return R(b[0], b[1], b[2], b[3], DEF_COL, alpha(DEF_COL, 0.1), 1); }).join(""); }
       else { try { g = paint(tmp, w, h, false); } catch (e) {} }
-      if (g) out += "<g>" + g.svg + "</g>";
+      if (g && classic(tmp)) out += '<g opacity="' + (ownFib(tmp.kind) ? ".85" : ".9") + '">' + g.svg + (ownFib(tmp.kind) ? "" : classicHandles({ hp: g.hp.slice(0, place.pts.length) }, "", false)) + "</g>";
+      else if (g) out += "<g>" + g.svg + "</g>";
     }
     if (snapDot && (place || drag || isOwnTool())) {
       var q = P(snapDot);
-      if (q) out += '<circle cx="' + n1(q.x) + '" cy="' + n1(q.y) + '" r="4" fill="none" stroke="' + DEF_COL + '" stroke-width="1.5"/>';
+      if (q) out += '<circle cx="' + n1(q.x) + '" cy="' + n1(q.y) + '" r="4" ' + (classicNow() ? 'fill="#f6c25a" stroke="#000" stroke-width="1"/>' : 'fill="none" stroke="' + DEF_COL + '" stroke-width="1.5"/>');
     }
     try { layoutBar(); } catch (e) {}
     return out;
@@ -1089,6 +1175,8 @@
     }
     var sd = sel && ds.filter(function (z) { return z.id === sel; })[0], sg = sd && geo[sd.id];
     if (sg && !sd.hide) for (j = 0; j < sg.hp.length; j++) if (Math.hypot(sg.hp[j].x - x, sg.hp[j].y - y) <= tol + 4) return { d: sd, key: sg.hp[j].k === "none" ? null : sg.hp[j].k };
+    // an earlier fib's ends can be taken hold of without selecting it first
+    for (i = ds.length - 1; i >= 0; i--) { var gc = classic(ds[i]) && !ds[i].hide && geo[ds[i].id]; if (gc && gc.old) for (j = 0; j < gc.hp.length; j++) if (Math.hypot(gc.hp[j].x - x, gc.hp[j].y - y) <= tol + 3) return { d: ds[i], key: gc.hp[j].k }; }
     if (sd && byLine(sd)) return { d: sd, key: null };
     for (i = ds.length - 1; i >= 0; i--) if (byLine(ds[i])) return { d: ds[i], key: null };
     if (sd && byBody(sd)) return { d: sd, key: null };
@@ -1099,6 +1187,7 @@
 
   /* ---------------- new drawings and styles ---------------- */
   function factory(kind) {
+    if (classicKind(kind)) return { kind: kind };
     var d = { kind: kind, v: 2, color: DEF_COL, w: 2, style: "solid" };
     if (kind === "path") d.ar = true;
     if (TEXTISH[kind]) d.tsz = kind === "text" ? 16 : 13;
@@ -1107,12 +1196,25 @@
   // a new drawing: the tool's usual look, then the last colour, width and line style used with it, then your own default for it
   function fresh(kind) {
     var d = factory(kind), def = (lsGet("jh-dp-def", {}) || {})[kind], last = (lsGet("jh-dp-last", {}) || {})[kind], k;
+    if (classicKind(kind)) {
+      if (def && def.old) return putStyle(d, def.old);
+      var ls1 = ownFib(kind) ? {} : lsGet("jh-dp-style", {}) || {};                          // the colour and width last picked, as 1.1.0 kept them
+      if (ls1.color) { d.color = ls1.color; d.cpick = true; }
+      if (ls1.w) { d.w = ls1.w; d.wpick = true; }
+      return d;
+    }
     if (def) { for (k in def) d[k] = JSON.parse(JSON.stringify(def[k])); }
     else if (last) { for (k in last) d[k] = last[k]; }
     d.v = 2;
     return d;
   }
   function keepLast(d) {
+    if (classic(d)) {
+      if (ownFib(d.kind)) return;
+      var o1 = lsGet("jh-dp-style", {}) || {};
+      if (d.cpick) o1.color = d.color; if (d.wpick) o1.w = d.w;
+      lsSet("jh-dp-style", o1); return;
+    }
     var o = lsGet("jh-dp-last", {}) || {}, s = {};
     ["color", "w", "style", "op", "fill", "fillOp", "tsz", "tb", "ti", "tf"].forEach(function (k) { if (d[k] !== undefined) s[k] = d[k]; });
     o[d.kind] = s; lsSet("jh-dp-last", o);
@@ -1144,7 +1246,7 @@
     return { x: from.x + Math.cos(a) * len, y: from.y + Math.sin(a) * len, r: p.r };
   }
   function pointAt(p, ev) {
-    if (place && place.pts.length && !FREE[place.kind]) p = square(P(place.pts[place.pts.length - 1]), p, ev);
+    if (place && place.pts.length && !FREE[place.kind] && !classicKind(place.kind)) p = square(P(place.pts[place.pts.length - 1]), p, ev);
     return ptAt(p.x, p.y, ev);
   }
   function capture(ev) { try { if (chartEl.setPointerCapture) chartEl.setPointerCapture(ev.pointerId); } catch (e) {} }
@@ -1167,7 +1269,7 @@
       if (o.lock) { toast("Drawings locked"); return; }
       stop(ev); swallowDown = true; swallowClick = Date.now(); capture(ev);
       var kind = C.tool();
-      if (!place || place.kind !== kind) place = { kind: kind, pts: [], need: OWN[kind] };
+      if (!place || place.kind !== kind) place = { kind: kind, pts: [], need: needOf(kind) };
       var pt = pointAt(p, ev);
       if (!pt) return;
       if (FREE[kind]) { place.pts = [pt]; place.px = [{ x: p.x, y: p.y }]; press = { x: p.x, y: p.y, count: 1, moved: false }; redraw(); return; }
@@ -1252,7 +1354,7 @@
       redraw();
       return;
     }
-    if (isOwnTool()) { if (magnet() || ev.ctrlKey || ev.metaKey) { ptAt(p.x, p.y, ev); redraw(); } else if (snapDot) { snapDot = null; redraw(); } return; }
+    if (isOwnTool()) { if ((classicNow() ? fibMagnet() : magnet()) || ev.ctrlKey || ev.metaKey) { ptAt(p.x, p.y, ev); redraw(); } else if (snapDot) { snapDot = null; redraw(); } return; }
     if (isCursor() && !(ev.buttons & 1) && ev.pointerType !== "touch") {
       var hit = inPlot(p) ? hitTest(p.x, p.y) : null, nid = hit ? hit.d.id : null;
       chartEl.classList.toggle("jhdp-grab", !!hit && hit.key == null);
@@ -1521,7 +1623,7 @@
     doneBtn();
   }
   // a style change is finished: one undo step, remembered for the next drawing of this tool
-  function done(d, noKeep) { save(); if (!noKeep && d.v) keepLast(d); barKey = ""; fitEditor(); redraw(); }
+  function done(d, noKeep) { save(); if (!noKeep && (d.v || classic(d))) keepLast(d); barKey = ""; fitEditor(); redraw(); }
   function onBarClick(e) {
     var d = selected(); if (!d) return;
     var b = e.target.closest && e.target.closest("button[data-a]"); if (!b) return;
@@ -1582,11 +1684,11 @@
     var ks = p.split("."), o = d, i;
     for (i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = {}; o = o[ks[i]]; }
     if (v === undefined || v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
-    if (p === "color") d.cpick = true;
+    if (p === "color") { d.cpick = true; if (classic(d)) d.cl = 1; }
     if (p === "w") d.wpick = true;
   }
   function opPath(t) { return t === "color" ? "op" : t === "fill" ? "fillOp" : null; }
-  function dfltFill(d) { return d.kind === "xabcd" || /^(rect|rrect|ellipse|circle|triangle|arc|prange|drange|dprange|measure)$/.test(d.kind) ? 0.15 : 0.12; }
+  function dfltFill(d) { return classic(d) ? 0.07 : d.kind === "xabcd" || /^(rect|rrect|ellipse|circle|triangle|arc|prange|drange|dprange|measure)$/.test(d.kind) ? 0.15 : 0.12; }
   function popHtml(what, d, target) {
     var h = "";
     if (what === "color" || what === "fill" || what === "path") {
@@ -1623,7 +1725,7 @@
   }
   function fmtInt(v) { try { return Math.round(v).toLocaleString("en-US"); } catch (e) { return String(Math.round(v)); } }
   function popD() { return dlg ? dlg.d : selected(); }
-  function applied(d) { if (dlg) { if (dlg.d.v) dlg.keep = true; dlgPaint(); redraw(); } else done(d); }
+  function applied(d) { if (dlg) { if (dlg.d.v || classic(dlg.d)) dlg.keep = true; dlgPaint(); redraw(); } else done(d); }
   function onPopClick(e) {
     var d = popD(), t = e.target, q = function (s) { return t.closest ? t.closest(s) : null; }, b;
     if ((b = q("[data-mag]"))) { setMagnet(+b.getAttribute("data-mag")); closePop(); return; }
@@ -1639,9 +1741,10 @@
     if (q("[data-tsave]")) { saveTpl((doc.getElementById("jhdp-tname") || {}).value); return; }
     if ((b = q("button[data-a]"))) {
       var a = b.getAttribute("data-a");
-      if (a === "t-def") { var o = lsGet("jh-dp-def", {}) || {}; o[d.kind] = styleOf(d); lsSet("jh-dp-def", o); closePop(); toast("New " + nameOf(d.kind).toLowerCase() + " drawings will look like this one"); return; }
+      if (a === "t-def") { var o = lsGet("jh-dp-def", {}) || {}; o[d.kind] = classic(d) ? { old: styleOf(d) } : styleOf(d); lsSet("jh-dp-def", o); closePop(); toast("New " + nameOf(d.kind).toLowerCase() + " drawings will look like this one"); return; }
       if (a === "t-reset") {
         var o2 = lsGet("jh-dp-def", {}) || {}, o3 = lsGet("jh-dp-last", {}) || {}; delete o2[d.kind]; delete o3[d.kind]; lsSet("jh-dp-def", o2); lsSet("jh-dp-last", o3);
+        if (classic(d) && !ownFib(d.kind)) { var o4 = lsGet("jh-dp-style", {}) || {}; delete o4.color; delete o4.w; lsSet("jh-dp-style", o4); }
         putStyle(d, styleOf(factory(d.kind))); closePop();
         if (dlg) applied(d); else { save(); barKey = ""; redraw(); }
         return;
@@ -1698,7 +1801,7 @@
     var g = dlg; dlg = null; closePop();
     if (g.el.parentNode) g.el.parentNode.removeChild(g.el);
     if (!ok) { var o = JSON.parse(g.was); Object.keys(g.d).forEach(function (k) { if (k !== "xside" && k !== "xfired") delete g.d[k]; }); Object.keys(o).forEach(function (k) { g.d[k] = o[k]; }); }
-    else { save(); if (g.d.v && g.keep) keepLast(g.d); }
+    else { save(); if ((g.d.v || classic(g.d)) && g.keep) keepLast(g.d); }
     barKey = ""; redraw();
   }
   function ck(f, on, label) { return '<label class="ck"><input type="checkbox" data-f="' + f + '"' + (on ? " checked" : "") + "><span>" + label + "</span></label>"; }
@@ -1785,7 +1888,7 @@
   function onDlgField(e) {
     var f = e.target.getAttribute && e.target.getAttribute("data-f"); if (!f || !dlg) return;
     var d = dlg.d, el = e.target, v = el.type === "checkbox" ? el.checked : el.value;
-    if (d.v) dlg.keep = true;
+    if (d.v || classic(d)) dlg.keep = true;
     if (/%$/.test(f)) { d[f.slice(0, -1)] = +v / 100; redraw(); return; }
     if (/\.time$/.test(f)) { var ms = Date.parse(v + "Z"); if (isFinite(ms)) setPath(d, f, Math.round(ms / 1000)); redraw(); return; }
     if (/^vis\./.test(f)) {
@@ -2094,7 +2197,7 @@
     try { C.redraw(); } catch (e) {}
     api.ready = true; api.openSheet = openSheet; api.setMagnet = setMagnet; api.magnet = magnet;
     api.openSettings = function (id) { var d = (C.drawings() || []).filter(function (z) { return z.id === id; })[0]; if (d) { C.sel(id); openDialog(d); } };
-    api.debug = { geo: geo, hitTest: hitTest, tToX: tToX, xToT: xToT, P: P, paint: paint, fresh: fresh, state: function () { return { place: place, drag: !!drag, hover: hoverId, tool: C.tool(), sel: C.sel(), pop: pop && pop.what, dlg: !!dlg, editing: !!editor, sheet: !!sheet, magnet: magnet() }; } };
+    api.debug = { geo: geo, setPath: setPath, hitTest: hitTest, tToX: tToX, xToT: xToT, P: P, paint: paint, fresh: fresh, state: function () { return { place: place, drag: !!drag, hover: hoverId, tool: C.tool(), sel: C.sel(), pop: pop && pop.what, dlg: !!dlg, editing: !!editor, sheet: !!sheet, magnet: magnet() }; } };
     return true;
   }
   (function wait(n) {

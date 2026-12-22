@@ -56,7 +56,7 @@ function page(opt) {
     jhDrawCore: core,
   });
   win.window = win; win.globalThis = win;
-  vm.runInNewContext(fs.readFileSync(path.join(R, 'jh-chart-drawpro.js'), 'utf8'), win);
+  vm.runInNewContext(opt.code || fs.readFileSync(path.join(R, 'jh-chart-drawpro.js'), 'utf8'), win);
   const ev = (type, x, y, extra) => Object.assign({ type, clientX: x, clientY: y, button: 0, buttons: 1, pointerType: 'mouse', pointerId: 1, cancelable: true, target: chartEl, stopPropagation() {}, preventDefault() {} }, extra || {});
   const fire = (list, e) => (list || []).forEach((f) => f(e));
   const down = (x, y, m) => fire(chartEl.listeners.pointerdown, ev('pointerdown', x, y, m));
@@ -71,6 +71,7 @@ function page(opt) {
     paint(d, sel) { return win.jhDrawPaint(d, { w: 1000, h: 500, sel: !!sel }); },
     paintAll() { S.drawings.forEach((d) => win.jhDrawPaint(d, { w: 1000, h: 500, sel: S.sel === d.id })); return win.jhDrawOverlay(1000, 500); },
     at: (d, i) => { const q = D.debug.P(d.points[i]); return [Math.round(q.x), Math.round(q.y)]; },
+    at0: (d, i) => [bars.findIndex((b) => b.time === d.points[i].time) * SP, (150 - d.points[i].price) * 4],
     tick() { win.__tick(); },
   };
 }

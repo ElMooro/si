@@ -1,5 +1,5 @@
 /* jh-reskin-skip */
-/* jh-chart-pro-draw.js 1.0.0 (2026-12-22) -- the main chart's drawing tools on the second chart (chart-pro.html).
+/* jh-chart-pro-draw.js 1.1.0 (2026-12-22) -- the main chart's drawing tools on the second chart (chart-pro.html).
  *
  * Khalid, 2026-12-22 01:51 UTC, on his charting site's drawing tools: "are much better. Make my drawing tools on the chart just like them".
  * jh-chart-drawpro.js holds the tools; on the main chart it runs on the chart engine through window.jhDrawCore. This file gives it the
@@ -9,10 +9,13 @@
  * Drawings made here before (localStorage "jh-dk-v1:<SYMBOL>") are read once into the new form ("jh-dk-v2:<SYMBOL>"), with the colours
  * they had; the old copy is left as it was. Left out here: anchored VWAP and the fixed range volume profile (this chart's bars carry
  * no volume of their own), price alerts on a level.
+ *
+ * 1.1.0 (2026-12-22, Khalid: "i like old Fib extension retracement better ... just revert the Fibs back"): this chart's own earlier Fib
+ * retracement, extension, time zone and speed fan are painted by jh-draw-kit.js again, exactly as before; the bar still edits them.
  */
 (function (root) {
   "use strict";
-  var doc = root.document, VERSION = "1.0.0";
+  var doc = root.document, VERSION = "1.1.0";
   // the names jh-draw-kit.js used -> the main chart's
   var KIND = { cross: "cross", dot: "dot", arrowc: "cursor", eraser: "eraser", trend: "trend", ray: "ray", ext: "extended", info: "infoline", arrow: "arrow", hline: "hline",
     hray: "hray", vline: "vline", crossl: "crossline", chan: "channel", reg: "regtrend", fork: "pitchfork", schiff: "schiff", fib: "fib", fibx: "fibext", ftz: "fibtz",
@@ -20,11 +23,12 @@
     text: "text", note: "note", plabel: "pricelbl", flag: "flag", callout: "callout", sticker: "sticker", xabcd: "xabcd", abcd: "abcd", hs: "hs", ell5: "elliott",
     longp: "longpos", shortp: "shortpos", prange: "prange", drange: "drange", dprange: "dprange", measure: "measure", brush: "brush", hl: "highlight", zoomt: "zoom" };
   var LEFT_OUT = { avwap: 1, frvp: 1 };
+  var FIBK = { fib: "fib", fibext: "fibx", fibtz: "ftz", fibfan: "ffan" };
   function convert(d) {
     if (!d || d.kind) return d || null;
     var kind = KIND[d.k]; if (!kind || !d.pts || !d.pts.length) return null;
     var n = { id: d.id, kind: kind, points: d.pts.map(function (q) { return { time: Math.round(q.t), price: q.p }; }) };
-    if (d.color) { n.color = d.color; n.cpick = true; }
+    if (d.color) { n.color = d.color; if (!FIBK[kind]) n.cpick = true; }
     if (d.text) n.label = d.text;
     if (d.stop != null) n.stop = d.stop;
     return n.points.every(function (q) { return isFinite(q.time) && isFinite(q.price); }) ? n : null;
@@ -88,9 +92,32 @@
     opts: function () { return { dark: true, lock: S.lock, hide: S.hide, stay: S.stay, symbol: lay().H ? lay().H.sym : "" }; },
     name: function (k) { return K.TOOLS[k] ? K.TOOLS[k][0] : k; }, fmt: N_fmt, uid: function () { return N.newId(); }, toast: function (s) { N.toast(s); },
     groups: function () { return groups; }, rail: railGroups,
+    fib: { kinds: FIBK, paint: oldFib },
     undo: function () { K.undo(); }, redo: function () { K.redo(); }, history: function () { return { undo: S.undo.length, redo: S.redo.length }; },
     act: function (a) { if (a === "clr") K.clear(); else K.toggle(a); }
   };
+  // one of this chart's earlier fibs, painted by the kit; a colour, thickness, dash or background picked on the bar goes over it
+  function oldFib(d) {
+    var H = lay().H, g = N.geom(H), MUTED = "#8a8f98", pts = (d.points || []).map(function (q) { return { t: q.time, p: q.price }; }), out = { svg: "", segs: [], boxes: [], hp: [] };
+    if (pts.length < 2) { pts.forEach(function (q) { out.hp.push({ x: g.x(q.t), y: g.y(q.p), k: 0 }); }); return out.hp.length && isFinite(out.hp[0].x) && isFinite(out.hp[0].y) ? out : null; }
+    var s = N.paint({ id: "", k: FIBK[d.kind], pts: pts, color: d.cl ? d.color : "" }, g, H, true); if (!s) return null;
+    s = s.replace(/^<g data-k="[a-z]+" opacity="\.85">/, "").replace(/<\/g>$/, "");
+    var dash = d.style === "dash" ? "7 5" : d.style === "dot" ? "1.5 4.5" : "", guide = 'stroke="' + MUTED + '" stroke-width="1" stroke-dasharray';
+    s = s.replace(/<line [^>]*>/g, function (m) {
+      var xy = /x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/.exec(m); out.segs.push([+xy[1], +xy[2], +xy[3], +xy[4]]);
+      if (m.indexOf(guide) >= 0) return m;
+      if (d.cl && d.color) m = m.replace(/stroke="[^"]*"/, 'stroke="' + d.color + '"');
+      if (d.wpick) m = m.replace(/stroke-width="[^"]*"/, 'stroke-width="' + d.w + '"');
+      return dash ? m.replace(/\/>$/, ' stroke-dasharray="' + dash + '"/>') : m;
+    });
+    if (d.cl && d.color) s = s.replace(/(<text [^>]*fill=")[^"]*/g, "$1" + d.color);
+    if (d.fill) s = s.replace(/(<rect [^>]*fill=")[^"]*/g, "$1" + d.fill);
+    if (d.fillOp != null) s = s.replace(/ opacity="\.07"/g, ' opacity="' + d.fillOp + '"');
+    out.svg = d.op != null && d.op < 1 ? '<g opacity="' + d.op + '">' + s + "</g>" : s;
+    pts.forEach(function (q, i) { out.hp.push({ x: g.x(q.t), y: g.y(q.p), k: i }); });
+    out.handles = out.hp.map(function (q) { return '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="5" fill="#000" stroke="#39ff14" stroke-width="1.6"/>'; }).join("");
+    return out;
+  }
   function N_fmt(p) { return N.fmtP(p); }
   // the groups jh-chart-drawpro.js worked out, in the shape the kit's rail and lists read
   function railGroups() {
