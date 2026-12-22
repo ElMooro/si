@@ -53,7 +53,7 @@ function card(b,bear){const[c,bgc,lbl]=bear?['var(--red)','rgba(248,113,113,.12)
     +(ctx.liquidity?`<span class="m">liquidity <b>${esc(ctx.liquidity)}</b></span>`:'')
     +(ctx.dump_risk!=null?`<span class="m">dump-risk <b>${esc(ctx.dump_risk)}</b> ${esc(ctx.dump_risk_level||'')}</span>`:'')
     +(ctx.stablecoin_flow?`<span class="m">stablecoins <b>${esc(ctx.stablecoin_flow)}</b></span>`:'')
-    +(ctx.altseason_composite!=null?`<span class="m">altseason <b>${esc(ctx.altseason_composite)}</b></span>`:'')
+    +(ctx.altseason_composite!=null?`<span class="m">altseason <b>${esc(typeof ctx.altseason_composite==='object'?`${ctx.altseason_composite.phase||''} ${ctx.altseason_composite.score??''}`.trim():ctx.altseason_composite)}</b></span>`:'')
     +(ctx.narrative_stance?`<span class="m">narratives <b>${esc(ctx.narrative_stance)}</b></span>`:'')
     +`</div><div class="note">${esc(ctx.note||'')}</div></div>`;
   h+=`<div class="counts"><span class="chip" style="color:var(--grn)"><b>${c.bullish_multi||0}</b> multi-dimension</span><span class="chip"><b>${c.bullish_any||0}</b> bullish</span><span class="chip" style="color:var(--red)"><b>${c.bearish_any||0}</b> deteriorating</span></div>`;

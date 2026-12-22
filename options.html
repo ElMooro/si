@@ -197,11 +197,11 @@ Promise.all([Promise.resolve(null),F('options-gamma.json'),F('options-confluence
  setFresh('f-opex',opex&&opex.as_of,12); }catch(_e){console.error('opt-section',_e);} 
 
  const skewList=(arr,cls,lab)=>{if(!arr||!arr.length)return '';return '<div class="mute" style="font-size:10px;margin:4px 0 2px">'+lab+'</div><div class="chip-list">'+arr.slice(0,6).map(x=>'<span class="tag '+cls+'">'+(x.ticker||x.symbol||x)+'</span>').join('')+'</div>';};
- try{ if(cat){document.getElementById('catalyst').innerHTML=('<div class="dim" style="font-size:11px;margin-bottom:6px">'+(cat.summary||cat.state_description||cat.state||'')+'</div>'+skewList(cat.bull_skew_setups,'pB','Bull skew (calls bid)')+skewList(cat.bear_skew_setups,'pb','Bear skew (puts bid)'))||'<div class="err">no setups</div>';}
+ try{ if(cat){document.getElementById('catalyst').innerHTML=('<div class="dim" style="font-size:11px;margin-bottom:6px">'+(typeof cat.summary==='string'&&cat.summary||cat.state_description||cat.state||'')+'</div>'+skewList(cat.bull_skew_setups,'pB','Bull skew (calls bid)')+skewList(cat.bear_skew_setups,'pb','Bear skew (puts bid)'))||'<div class="err">no setups</div>';}
  else document.getElementById('catalyst').innerHTML='<div class="err">unavailable</div>';
  setFresh('f-cat',cat&&(cat.as_of||cat.generated_at),24); }catch(_e){console.error('opt-section',_e);} 
 
- try{ if(eiv){document.getElementById('eiv').innerHTML=('<div class="dim" style="font-size:11px;margin-bottom:6px">'+(eiv.summary||eiv.state_description||'')+'</div>'+skewList(eiv.top_rich,'pb','Rich IV (sell / crush)')+skewList(eiv.top_cheap,'pB','Cheap IV (buy)'))||'<div class="err">—</div>';}
+ try{ if(eiv){document.getElementById('eiv').innerHTML=('<div class="dim" style="font-size:11px;margin-bottom:6px">'+(typeof eiv.summary==='string'&&eiv.summary||eiv.state_description||'')+'</div>'+skewList(eiv.top_rich,'pb','Rich IV (sell / crush)')+skewList(eiv.top_cheap,'pB','Cheap IV (buy)'))||'<div class="err">—</div>';}
  else document.getElementById('eiv').innerHTML='<div class="err">unavailable</div>';
  setFresh('f-eiv',eiv&&(eiv.as_of||eiv.generated_at),48); }catch(_e){console.error('opt-section',_e);} 
 
