@@ -25,7 +25,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhFredUi) return;
-  window.__jhFredUi = "1.6.0";
+  window.__jhFredUi = "1.7.0";
   var W = window, D = document;
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
@@ -185,12 +185,36 @@
       ".jhfu-t .jhfu-rt{all:unset;box-sizing:border-box;cursor:pointer;margin:0 3px 0 6px;padding:0 6px!important;width:auto!important;border:1px dashed #3a3a3a;border-radius:3px;font-size:10px;color:#9a9a9a;white-space:nowrap}.jhfu-t .jhfu-rt:hover,.jhfu-t .jhfu-rt:focus-visible{color:#e8e8e8;border-color:#6a6a6a}" +
       ".jhfu-q.jhfu-t .jhfu-b.jhfu-rf:not(.on){color:#8f8f8f}.jhfu-rfc>.jhfu-rf:not(.on){display:none!important}.jhfu-t.jhfu-hid>.jhfu-gl,.jhfu-t.jhfu-hid>.jhfu-rt{display:none!important}" +
       ".jhfu-t.jhfu-hid>.jhfu-b,.jhfu-t.jhfu-hid>.jhfu-fc,.jhfu-t.jhfu-hid>.jhfu-sep,.jhfu-f.jhfu-hidf>.jhfu-b,.jhfu-f.jhfu-hidf>.jhfu-p,.jhfu-f.jhfu-hidf>.jhfu-v{display:none!important}" +
+      ".jhfu-fold{display:none!important}@media(max-width:620px){.jhfu-fold{display:inline-flex!important}.jhfu-folded #legend .jhfu-ql,.jhfu-folded #legend .jhfu-f{display:none!important}" +
+      "html:not(.jhfu-folded) #legend .jhfu-f,html:not(.jhfu-folded) #legend .jhfu-ql{background:rgba(0,0,0,.82)}html[data-theme=light]:not(.jhfu-folded) #legend .jhfu-f,html[data-theme=light]:not(.jhfu-folded) #legend .jhfu-ql{background:rgba(255,255,255,.88)}}" +
       ".jhfu-m{position:fixed;z-index:2147483000;min-width:230px;max-width:min(92vw,380px);max-height:70vh;overflow:auto;background:#050505;border:1px solid #2f2f2f;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:4px;font:12px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:#e6e6e6}" +
       ".jhfu-m .h{font:600 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7a7a;padding:8px 8px 4px}" +
       ".jhfu-m button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:4px;color:#e6e6e6}" +
       ".jhfu-m button:hover{background:#151515}.jhfu-m button.on{color:#22d3ee}.jhfu-m button.on:before{content:'\\2713  '}" +
       ".jhfu-m .note{padding:6px 8px;color:#8a8a8a;font-size:11px}.jhfu-m input{background:#0d0d0d;color:#eee;border:1px solid #333;border-radius:4px;padding:3px 6px;font:12px 'IBM Plex Mono',monospace}";
     (D.head || D.documentElement).appendChild(st);
+  }
+  /* 1.7.0 (2026-12-22): on a phone the icon rows lay over half of the candles. They fold into one "Tools" button beside the units menu;
+     a tap opens every row in its usual order and the choice is remembered on this device. Wider screens are as they were. */
+  var FOLD_KEY = "jhfu_phone_open";
+  function foldOpen() { try { return (W.localStorage && W.localStorage.getItem(FOLD_KEY)) === "1"; } catch (e) { return false; } }
+  function foldButton() {
+    var b = D.createElement("button"), root = D.documentElement, n = 0; b.type = "button"; b.className = "jhfu-b jhfu-fold";
+    function show() {
+      var open = foldOpen();
+      if (root && root.classList) root.classList.toggle("jhfu-folded", !open);
+      var h = "Tools" + (n ? " " + n : "") + " <i>" + (open ? "&#9652;" : "&#9662;") + "</i>";
+      if (b.__h !== h) { b.__h = h; b.innerHTML = h; b.title = open ? "Fold the icon rows" : "Open the Turns, Quant and Frequency icons"; b.setAttribute("aria-expanded", open ? "true" : "false"); }
+    }
+    ["mousedown", "pointerdown", "touchstart", "dblclick"].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { W.localStorage && W.localStorage.setItem(FOLD_KEY, foldOpen() ? "0" : "1"); } catch (e2) {}
+      show();
+    });
+    b.lit = function (k) { if (k !== n) { n = k; show(); } };
+    show();
+    return b;
   }
   var ROWS_KEY = "jhfu_rows";
   function rowsHidden() { try { return JSON.parse((W.localStorage && W.localStorage.getItem(ROWS_KEY)) || "{}") || {}; } catch (e) { return {}; } }
@@ -332,8 +356,9 @@
     var wrap = D.createElement("span"); wrap.className = "jhfu-u"; wrap.setAttribute("data-jhfu", "1");
     var ub = D.createElement("button"); ub.type = "button"; ub.className = "jhfu-b"; ub.title = "Units (FRED): Levels, Change, Percent Change, from Year Ago, annual rates, Index";
     wrap.appendChild(ub);
-    var qs = null, qb = [];
+    var qs = null, qb = [], fold = null;
     if (quick) {
+      fold = foldButton(); wrap.appendChild(fold);
       qs = D.createElement("span"); qs.className = "jhfu-q"; qs.setAttribute("data-jhfu", "1");
       var mk = function (kind, q) {
         var b = D.createElement("button"); b.type = "button"; b.className = "jhfu-b"; b.title = q[2]; b.textContent = q[1];
@@ -442,6 +467,7 @@
         var tt = ok ? t.replace(", Ending", ", ending") : t + " (not available: " + (nat && nat.intraday ? "pick a daily or longer time frame" : "this series is already " + (nat ? nat.label.toLowerCase() : "at this frequency") + " or lower") + ")";
         if (b.title !== tt) b.title = tt;
       });
+      if (fold) fold.lit(qb.filter(function (b) { return b.classList.contains("on"); }).length);
     }
     return { unit: wrap, row: row, paint: paint, quick: qs };
   }

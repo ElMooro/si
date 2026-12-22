@@ -999,6 +999,7 @@
       "#jhwl-toast.on{display:block}",
       "#jhwl .wl-sum{display:flex;align-items:center;gap:8px;padding:3px 10px 4px;font-size:11px;color:var(--mut);border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}#jhwl .wl-sum .up,#jhwl .wl-sum em.up{color:#089981}#jhwl .wl-sum .dn,#jhwl .wl-sum em.dn{color:#f23645}#jhwl .wl-sum em{font-style:normal}",
       "#jhwl .wl-c.hot{color:#ff9800;font-weight:600}",
+      "#jhwl .wl-shut{display:none!important}@media(max-width:720px){#jhwl .wl-shut{display:inline-flex!important;font-size:20px}}",
       "#jhwl{container-type:inline-size}@container (max-width:360px){#jhwl.wl-many .wl-logo{display:none!important}}",
       "#jhwl .wl-rng{display:flex;align-items:center}#jhwl .wl-rng i{position:relative;display:block;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,#f2364566,#78788055,#08998166)}#jhwl .wl-rng b{position:absolute;top:-3px;width:2px;height:10px;margin-left:-1px;border-radius:1px;background:var(--fg)}"
     ].join("\n");
@@ -1022,7 +1023,8 @@
       '<button type="button" class="wl-ib" data-a="add" title="Add symbol" aria-label="Add symbol">+</button>' +
       '<button type="button" class="wl-ib wl-acct" data-a="acct" title="Account" aria-label="Account and sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>' +
       '<button type="button" class="wl-ib wl-bell" data-a="alerts" title="Signal alerts" aria-label="Signal alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><em></em></button>' +
-      '<button type="button" class="wl-ib" data-a="settings" title="Columns & view settings" aria-label="Watchlist settings">⋯</button></div>' +
+      '<button type="button" class="wl-ib" data-a="settings" title="Columns & view settings" aria-label="Watchlist settings">⋯</button>' +
+      '<button type="button" class="wl-ib wl-shut" data-a="shut" title="Close the watchlist" aria-label="Close the watchlist">×</button></div>' +
       '<div class="wl-exp" role="tablist" aria-label="Favourite watchlists"></div>' +
       '<div class="wl-cols" role="row"></div>' +
       '<div class="wl-sum" aria-label="Up and down count for this list"></div>' +
@@ -1722,6 +1724,7 @@
       if (act === "listmenu") { listMenu(a); return; }
       if (act === "add") { openAdd(); return; }
       if (act === "settings") { settingsMenu(a); return; }
+      if (act === "shut") { if (root.jhWatchUnpin) root.jhWatchUnpin(); else if (root.jhWatchSet) root.jhWatchSet(false); return; } // on a phone the list lies over the button that opened it
       if (act === "alerts") { alertsMenu(a); return; }
       if (act === "star") { toggleStar(D.active); return; }
       if (act === "acct") { acctMenu(a); return; }

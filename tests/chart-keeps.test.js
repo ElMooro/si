@@ -47,3 +47,9 @@ test('the structure box is folded until wanted and leaves the chips beside it fr
   assert.match(a,/left:var\(--jh-struct-w,8px\);bottom:var\(--jh-struct-b,36px\)/); assert.match(eng,/left:calc\(var\(--jh-struct-w,8px\) \+ var\(--jh-desk-w,0px\)\)/);
   assert.match(read('jh-tv-watchlist.js'),/#jhwl-toast\{[^}]*pointer-events:none/);
 });
+test('on a phone the icon rows fold into one button, and the watchlist has its own way out',()=>{
+  const ui=read('jh-fred-ui.js'), w=read('jh-tv-watchlist.js');
+  assert.match(ui,/@media\(max-width:620px\)\{\.jhfu-fold\{display:inline-flex!important\}\.jhfu-folded #legend \.jhfu-ql,\.jhfu-folded #legend \.jhfu-f\{display:none!important\}/);
+  assert.match(ui,/"\.jhfu-fold\{display:none!important\}@media/,'nothing changes on a wider screen');
+  assert.match(w,/act === "shut"\) \{ if \(root\.jhWatchUnpin\) root\.jhWatchUnpin\(\);/); assert.match(w,/#jhwl \.wl-shut\{display:none!important\}@media\(max-width:720px\)/);
+});
