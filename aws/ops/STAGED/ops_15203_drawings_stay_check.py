@@ -20,8 +20,8 @@ ev, report, p8040 = b.ev, b.report, b.p8040
 
 # is the drawing on the chart: its own group of shapes has a size and touches the chart. Two tools are drawn by the chart itself without
 # a name on them: there the chart's picture has to change when the drawing's points are taken away for a moment.
-SEEN = """(ids) => { const C = window.jhDrawCore, box = C.el().getBoundingClientRect(), out = {};
-  const pic = () => { C.redraw(); return [...C.el().querySelectorAll('svg')].map(s => s.innerHTML).join('').length; };
+SEEN = """(ids) => { const C = window.jhDrawCore, EL = C.el ? C.el() : document.getElementById('chart'), box = EL.getBoundingClientRect(), out = {};
+  const pic = () => { C.redraw(); return [...EL.querySelectorAll('svg')].map(s => s.innerHTML).join('').length; };
   (C.drawings() || []).filter(d => !ids || ids.includes(d.id)).forEach(d => {
     const g = [...document.querySelectorAll('svg [data-dp="' + d.id + '"]')].filter(e => e.querySelector('line,path,rect,polygon,polyline,ellipse,circle,text,image'));
     if (!g.length && (d.kind === 'frvp' || d.kind === 'regtrend')) { const a = pic(), p = d.points; d.points = []; const z = pic(); d.points = p; pic(); out[d.id] = a - z > 60 ? 'on' : 'gone'; return; }
@@ -32,7 +32,7 @@ SEEN = """(ids) => { const C = window.jhDrawCore, box = C.el().getBoundingClient
   return out; }"""
 ALL = "() => (window.jhDrawCore.drawings() || []).map(d => ({id: d.id, kind: d.kind, points: d.points, v: d.v, label: d.label, text: d.text}))"
 BARS = "() => { const q = window.jhDrawCore.bars(); return q.length ? [q.length, q[0].time, q[q.length - 1].time, q[q.length - 1].close].join() : ''; }"
-UNDER = "([x, y]) => { const e = document.elementFromPoint(x, y), el = window.jhDrawCore.el(); return e ? {on: e.tagName + '.' + (e.getAttribute('class') || '') + '#' + e.id, up: e.closest('[id]') && e.closest('[id]').id, inside: el.contains(e)} : null; }"
+UNDER = "([x, y]) => { const e = document.elementFromPoint(x, y), C = window.jhDrawCore, el = C.el ? C.el() : document.getElementById('chart'); return e ? {on: e.tagName + '.' + (e.getAttribute('class') || '') + '#' + e.id, up: e.closest('[id]') && e.closest('[id]').id, inside: el.contains(e)} : null; }"
 # a new price for the bar that is still open, the way a live quote changes it
 PRICE = """() => { const C = window.jhDrawCore, q = C.bars(), z = q[q.length - 1], s = C.series(); let how = 'redraw';
   try { s.update({time: z.time, open: z.open, high: Math.max(z.high, z.close * 1.004), low: z.low, close: z.close * 1.004}); how = 'new price'; } catch (e) {}
@@ -101,12 +101,12 @@ class Stay(b.Run):
             q = {"1wk": "[data-span=week][data-days='1825']", "1d": "[data-span=day][data-days='250']", "1h": "[data-span=hour]"}[name]
             ev(self.page, "(q) => document.querySelector('.tf-btn' + q).click()", q)
         else:
-            ev(self.page, "(t) => window.jhSetTf(t)", name)
+            ev(self.page, "(t) => window.jhSetTf(t)", {"1wk": "1w", "1d": "1d", "1h": "1h"}[name])
         self.settle(was)
 
     def symbol(self, pro, s):
         was = ev(self.page, BARS)
-        ev(self.page, "(s) => { window.ChartController ? ChartController.loadTicker(s) : 0; }" if False else "([p, s]) => { if (p) ChartController.loadTicker(s); else window.jhGoSymbol(s); }", [pro, s])
+        ev(self.page, "([p, s]) => { if (p) ChartController.loadTicker(s); else window.jhGoSymbol(s); }", [pro, s])
         self.settle(was)
 
     def zoom(self):
@@ -172,6 +172,15 @@ def go(part, live):
                 t.shot("areas")
                 t.close()
             r.section("now")
+            if small and pro:
+                t = start(br, r, part, vp, now, [], shots, pro)
+                t.tool("trend")
+                t.page.wait_for_timeout(400)
+                for y in (0.1, 0.16, 0.2, 0.24, 0.3, 0.36, 0.5, 0.66, 0.8):
+                    q = t.at(0.42, y)
+                    r.log("under the finger at %.2f (%d,%d): %s" % (y, q[0], q[1], json.dumps(ev(t.page, UNDER, list(q)))))
+                t.shot("tool_in_hand")
+                t.ctx.close()
             t = start(br, r, part, vp, now, fails, shots, pro)
             own = ev(t.page, "() => { const D = window.JHDrawPro, bar = window.JHDrawKit && window.JHProDraw ? Object.keys(window.JHDrawKit.TOOLS) : null; return Object.entries(D.OWN).filter(q => !bar || bar.includes(q[0])); }") or []
             r.kv(version=t.st().get("v"), tools=len(own))

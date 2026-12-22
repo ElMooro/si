@@ -93,7 +93,10 @@ def go(part, live):
         sp = p8040.ensure_playwright(r.log)
         with sp() as p:
             br = p8040.launch(p, r.log)
-            for name, js in sets:
+            for name, js in sets + (sets[:1] + sets[2:] if pro else []):      # the second chart can open with a few bars more or fewer: a second try then
+                if name in got and not any(same(got["before"].get(w), got["restored"].get(w)) for k in kinds for w in (k, k + " selected")):
+                    break
+                again = name in got
                 r.section(name)
                 t = make(br, r, "%s_%s" % (part, name), vp, js, fails, shots, pro, name != "before")
                 r.kv(**{name: t.st()})
@@ -113,7 +116,7 @@ def go(part, live):
                     got[name][k] = ev(t.page, SHAPES)
                     ev(t.page, WIPE)
                     t.wait(200)
-                if name == "restored":
+                if name == "restored" and not again:
                     after(t, pro, kinds)
                 t.close()
             for k in kinds:
