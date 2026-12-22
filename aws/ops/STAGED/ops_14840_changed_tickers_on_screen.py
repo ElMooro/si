@@ -60,7 +60,7 @@ async def look(r, bad):
             bad.append("press")
         await pg.goto(B + "chart.html?symbol=PSKY", wait_until="domcontentloaded", timeout=45000)
         await pg.wait_for_timeout(15000)
-        r.log("chart opened on PSKY: %s" % await pg.evaluate("() => [document.title, (document.body.innerText.match(/PSKY[^\n]{0,120}/) || [''])[0]]"))
+        r.log("chart opened on PSKY: %s" % await pg.evaluate("() => location.hash"))
         r.log("page errors %s" % errs[:4])
         await br.close()
 
