@@ -5,6 +5,7 @@ Waits for the 1.0.2 deploy (by its description, "five million fresh market paths
 once and reads the portfolio line and checks the live scorecard code is out. Changes nothing else.
 """
 from pathlib import Path
+import gzip
 import json
 import sys
 import time
@@ -63,7 +64,8 @@ with report(NAME) as r:
     started = time.time()
     x = lam.invoke(FunctionName="justhodl-tool-verdicts", InvocationType="RequestResponse", Payload=b"{}")
     r.log("tool verdicts: %s %s" % (x["StatusCode"], x["Payload"].read()[:300]))
-    v = json.loads(s3.get_object(Bucket=BUCKET, Key="data/tool-verdicts.json")["Body"].read())
+    raw = s3.get_object(Bucket=BUCKET, Key="data/tool-verdicts.json")["Body"].read()
+    v = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
     row = [t for t in (v.get("tools") or []) if t.get("id") == "folio"]
     check(bool(row), "portfolio in tool verdicts: %s" % json.dumps(row)[:900])
     if fails:
