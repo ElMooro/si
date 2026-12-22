@@ -27,7 +27,7 @@
   "use strict";
   var W = typeof window !== "undefined" ? window : this;
   if (W.JHIndYoY && W.JHIndYoY.version) return;
-  var VERSION = "1.4.0", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
+  var VERSION = "1.4.1", KEY = "jh-ind-yoy", DAY = 86400, GAP_DAYS = 31;
 
   /* ---------- pure math (tested in tests/chart-ind-yoy.test.js) ---------- */
   function tsec(t) {
@@ -317,7 +317,7 @@
     }, 0);
   }
   function thinMarks(api, s) {
-    var mk0 = s.setMarkers.bind(s), all = [], lastKey = "";
+    var mk0 = s.setMarkers.bind(s), all = [], lastKey = "", got = false; /* the dashed 100 line shares the window and gets no arrows: only the RS line reports */
     function apply() {
       var span = 0; try { var v = api.timeScale().getVisibleRange(); if (v) span = (tsec(v.to) - tsec(v.from)) / 86400; } catch (e) {}
       var w = 0; try { w = api.timeScale().width(); } catch (e) {}
@@ -331,9 +331,9 @@
         return o;
       });
       try { mk0(out); } catch (e) {}
-      markState.rsline = { arrows: out.length, words: out.filter(function (x) { return !!x.text; }).length, spanDays: Math.round(span) };
+      if (got) markState.rsline = { arrows: out.length, words: out.filter(function (x) { return !!x.text; }).length, spanDays: Math.round(span) };
     }
-    s.setMarkers = function (m) { all = (m || []).slice().sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); lastKey = ""; apply(); };
+    s.setMarkers = function (m) { got = true; all = (m || []).slice().sort(function (a, b) { return tsec(a.time) - tsec(b.time); }); lastKey = ""; apply(); };
     try { api.timeScale().subscribeVisibleLogicalRangeChange(function () { clearTimeout(s.__jhthin); s.__jhthin = setTimeout(apply, 80); }); } catch (e) {}
     s.__jhThinMarks = function () { return all.length; };
   }
