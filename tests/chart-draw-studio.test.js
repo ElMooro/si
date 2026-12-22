@@ -89,14 +89,26 @@ test('brush is thinned, path ends on a second press of its last point or Enter',
   p.S.tool = 'polyline'; p.tick(); p.click(100, 100); p.click(200, 200); p.click(300, 100); p.click(101, 101);
   assert.equal(p.S.drawings[3].closed, true);
 });
-test('fib: seven levels in one colour between the two points; 0 sits on the second', () => {
+test('the earlier fibs are back: same shapes, same clicks, same handles as on the live chart before 2.0', () => {
+  const was = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/chart-old-fibs/shapes.json'), 'utf8')), now = require('./helpers/old-fibs.cjs').run();
+  assert.ok(Object.keys(was).length >= 58);
+  for (const k of Object.keys(was)) assert.deepEqual(now[k], was[k], k);
+});
+test('fib: two clicks or one drag, nine levels in their own colours; the bar can still restyle it', () => {
   const p = page(); p.S.tool = 'fib'; p.drag(200, 300, 400, 100); const d = p.S.drawings[0];
-  const svg = p.paint(d, false);
-  for (const s of ['0 (125.00)', '0.236 (', '0.382 (', '0.5 (100.00)', '0.618 (', '0.786 (', '1 (75.00)']) assert.ok(svg.includes('>' + s), s);
-  assert.ok(!svg.includes('1.618')); assert.ok(!/#f23645|#33b5cf|#ff1744|#22d3ee/.test(svg));
-  assert.doesNotMatch(svg, /stroke-dasharray="4 4"/); assert.match(p.paint(d, true), /stroke-dasharray="4 4"/, 'the line between the points shows when it is picked');
-  d.fib = { rev: true, ext: 'right', fmt: 'pct', prices: false };
-  const s2 = p.paint(d, false); assert.ok(s2.includes('>61.8%<')); assert.ok(s2.includes('x2="940.0"'));
+  assert.equal(d.v, undefined); assert.equal(d.color, undefined);
+  let svg = p.paint(d, false); for (const c of ['#f23645', '#f28c28', '#f6c25a', '#4cc5ab', '#33b5cf', '#6a4fd1']) assert.ok(svg.includes(c), c);
+  p.D.debug.setPath(d, 'color', '#2962ff'); p.D.debug.setPath(d, 'w', 4); d.style = 'dash'; d.fillOp = 0.2;
+  svg = p.paint(d, false); assert.doesNotMatch(svg, /stroke="#f23645"/); assert.match(svg, /stroke="#2962ff" stroke-width="4" stroke-dasharray="7 5"/); assert.match(svg, /,0\.2/);
+  const s = DP.styleOf(d), n = DP.putStyle({ id: 'q', kind: 'fib', points: d.points }, s); assert.equal(n.v, undefined); assert.equal(n.color, '#2962ff'); assert.equal(n.w, 4);
+});
+test('fibs drawn with 2.0 come back in the earlier look; one with its own levels, and a sloped channel, stay as made', () => {
+  const T = 1700006400, D = 86400, pt = (i, price) => ({ time: T + i * D, price }), f = (o) => Object.assign({ id: 'z', kind: 'fib', v: 2, color: '#f7931a', w: 2, style: 'solid', points: [pt(10, 80), pt(40, 130)] }, o);
+  const p = page(), was = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/chart-old-fibs/shapes.json'), 'utf8')), shapes = require('./helpers/old-fibs.cjs').shapes;
+  const a = f({}); assert.deepEqual(shapes(p.paint(a)), was.fib); assert.deepEqual(a, { id: 'z', kind: 'fib', points: a.points });
+  const b = f({ color: '#22d3ee', w: 3 }); p.paint(b); assert.equal(b.cpick, true); assert.equal(b.wpick, true); assert.equal(b.color, '#22d3ee');
+  const own = f({ fib: { rev: true, ext: 'right', fmt: 'pct', prices: false } }), s2 = p.paint(own); assert.equal(own.v, 2); assert.ok(s2.includes('>61.8%<')); assert.ok(s2.includes('x2="940.0"'));
+  const ch = f({ kind: 'fibch', points: [pt(10, 80), pt(40, 130), pt(30, 90)] }); p.paint(ch); assert.equal(ch.v, 2);
   assert.equal(DP.fibPrices('fib', [{ price: 200 }, { price: 100 }], [0.618], true)[0].price.toFixed(1), '138.2');
   assert.equal(DP.fibPrices('fib', [{ price: 100 }, { price: 400 }], [0.5], false, true)[0].price.toFixed(0), '200');
 });
@@ -113,13 +125,41 @@ test('drawings saved before 2.0 still load, keep their white and their fib colou
   ];
   const p = page({ drawings: old });
   const a = p.paint(old[0]); assert.match(a, /stroke="#ffffff"/); assert.doesNotMatch(a, /f7931a/);
-  const b = p.paint(old[1]); assert.match(b, /#f23645/); assert.match(b, />2\.618 \(/); assert.match(b, /x2="940\.0"/);
+  const b = p.paint(old[1]); assert.match(b, /#f23645/); assert.match(b, />2\.618 {2}\(/); assert.match(b, /x2="940\.0"/);
   assert.match(p.paint(old[3]), /stroke="#39ff14" stroke-width="3"/);
-  assert.equal(p.paint(old[4]), null, 'an old arc keeps the engine\'s own shape');
+  assert.match(p.paint(old[4]), /A56\.6 56\.6 0 0 1 106\.6 40\.0" fill="none" stroke="#ffffff"/, 'an old arc keeps the half circle the engine gave it');
   assert.match(p.paint(old[5]), />floor</);
   assert.match(p.paint(old[2]), /R:R 2\.00/);
   p.paintAll(); p.drag(150, 140, 180, 140);
   assert.deepEqual(p.at(old[0], 0), [130, 120]); assert.equal(old[0].v, undefined);
+});
+// Khalid, 2026-12-22 04:43 UTC: "The support area and resistence area tools draw on the chart but dont stay on the chart".
+// They were saved, but painted by the engine, which finds a point only when it sits exactly on a bar.
+test('every tool stays on the chart: put down between two bars, moved, on another interval, after a reload', () => {
+  const weekly = []; for (let i = 0; i < 40; i++) weekly.push({ time: 1700006400 + (i * 7 - 60) * 86400 + 43200, open: 100, high: 125, low: 80, close: 110, volume: 9 });
+  const eng = Object.keys(DP.OWN).filter((k) => page().paint({ id: 'q', kind: k, v: 2, points: [{ time: 1700006400, price: 100 }, { time: 1700870400, price: 110 }] }) === null);
+  assert.deepEqual(eng.sort(), ['frvp', 'regtrend'], 'only the two the engine puts on the nearest bar itself');
+  assert.match(ENG, /if\(\(k==="frvp"\|\|k==="regtrend"\)|\(k==="frvp"\|\|k==="regtrend"\) && \(d\.points/); assert.match(ENG, /cpt=proSnapPts\(d\.points\)/);
+  for (const k of Object.keys(DP.OWN)) {
+    const p = page(); p.S.tool = k; p.tick();
+    const n = DP.OWN[k], xy = [[203, 301], [264, 187], [327, 263], [381, 146], [446, 241], [503, 122], [568, 224]];
+    if (k === 'brush' || k === 'highlight') p.drag(203, 301, 407, 203); else { for (let i = 0; i < Math.min(n, 7); i++) p.click(xy[i][0], xy[i][1]); if (n === 99) p.key('Enter'); }
+    const d = p.S.drawings[0]; assert.ok(d, k); if (/^(text|note|callout)$/.test(k)) d.label = 'Hello';
+    const seen = (q, w) => { const s = q.paint(w); if (eng.includes(k)) return assert.equal(s, null); assert.ok(s && /<(line|path|rect|polygon|text|circle|ellipse|polyline)/.test(s), k + ' is on the chart'); assert.doesNotMatch(s, /NaN|undefined/, k); };
+    seen(p, d);
+    if (k !== 'avwap') { d.points = d.points.map((z) => ({ time: z.time + 40000, price: z.price })); if (k === 'fib') assert.equal(d.v, undefined); seen(p, d); }
+    const again = JSON.parse(JSON.stringify(d));
+    seen(page({ drawings: [again] }), again);
+    seen(page({ drawings: [again], bars: weekly }), again);
+  }
+});
+test('areas: resistance red, support green, taken hold of by the body, restyled from the bar; a full storage says so', () => {
+  const p = page(); p.S.tool = 'resz'; p.drag(203, 101, 303, 143); const d = p.S.drawings[0];
+  let s = p.paint(d); assert.match(s, /#ff1744/); assert.match(s, /Resistance area/); assert.match(s, /width="7\d\d\.\d"/);
+  p.paintAll(); p.drag(600, 120, 600, 160); assert.equal(p.at(d, 0)[1], 141);
+  p.D.debug.setPath(d, 'color', '#2962ff'); p.D.debug.setPath(d, 'w', 4); s = p.paint(d); assert.equal(d.color, '#2962ff'); assert.match(s, /stroke-width="4"/); assert.doesNotMatch(s, /#ff1744/);
+  const g = page(); g.S.tool = 'supz'; g.click(203, 301); g.click(303, 343); assert.match(g.paint(g.S.drawings[0]), /#39ff14/);
+  assert.equal(p.S.toasts.length, 0); const f = page({ full: true }); f.S.tool = 'supz'; f.drag(203, 301, 303, 343); assert.match(f.S.toasts.join(), /storage is full/);
 });
 test('every tool paints with finite numbers, placed the way a hand would, and none is lost from the rail', () => {
   const all = Object.keys(DP.OWN);

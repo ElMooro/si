@@ -754,10 +754,25 @@ try {
       await chartJs("(function(){window.jhDrawCore.sel(null);window.jhDrawCore.setTool('fib');return 1})()");
       const f1 = at(0.62, 0.70), f2 = at(0.80, 0.25);
       await mouse([...click(f1), { type: 'mouseMove', x: f2.x, y: f2.y }, ...click(f2), { wait: 500 }]);
-      const fib = JSON.parse(await chartJs("(function(){var C=window.jhDrawCore,d=C.drawings(),z=d[d.length-1];if(!z||z.kind!=='fib')return 'null';C.setTool('cursor');C.sel(z.id);var el=document.querySelector('#chart svg [data-dp=\"'+z.id+'\"]');var t=el?[].slice.call(el.querySelectorAll('text')).length:0;return JSON.stringify({id:z.id,labels:t})})()"));
+      const fib = JSON.parse(await chartJs("(function(){var C=window.jhDrawCore,d=C.drawings(),z=d[d.length-1];if(!z||z.kind!=='fib')return 'null';C.setTool('cursor');C.sel(z.id);var el=document.querySelector('#chart svg [data-dp=\"'+z.id+'\"]');var t=el?[].slice.call(el.querySelectorAll('text')).length:0;var c={};if(el)[].forEach.call(el.querySelectorAll('line'),function(x){c[x.getAttribute('stroke')]=1});return JSON.stringify({id:z.id,labels:t,colours:Object.keys(c).length})})()"));
       await sleep(600);
-      check('two clicks place a fib with its level labels', !!fib && fib.labels >= 5, fib);
+      // Khalid, 2026-12-22 04:32 UTC: "i like old Fib extension retracement better ... just revert the Fibs back": nine levels, each in its own colour
+      check('two clicks place the earlier fib: its nine level labels, each level in its own colour', !!fib && fib.labels >= 9 && fib.colours >= 6, fib);
       await windowShot('01d3-fib');
+      // Khalid, 2026-12-22 04:43 UTC: "The support area and resistence area tools draw on the chart but dont stay on the chart. They kinda like vanish"
+      const areaIds = [];
+      for (const [k, p1, p2] of [['resz', at(0.46, 0.22), at(0.60, 0.30)], ['supz', at(0.47, 0.60), at(0.61, 0.70)]]) {
+        await chartJs("(function(){window.jhDrawCore.sel(null);window.jhDrawCore.setTool('" + k + "');return 1})()"); await sleep(300);
+        await mouse([...click(p1), { type: 'mouseMove', x: p2.x, y: p2.y }, ...click(p2), { wait: 400 }]);
+        const id = await chartJs("(function(){var d=window.jhDrawCore.drawings(),z=d[d.length-1];return z&&z.kind==='" + k + "'?z.id:''})()"); if (id) areaIds.push(id);
+      }
+      const areasOn = () => chartJs("(function(){window.jhDrawCore.sel(null);window.jhDrawCore.redraw();return " + JSON.stringify(areaIds) + ".filter(function(i){var e=document.querySelector('#chart svg [data-dp=\"'+i+'\"] rect');return e&&e.getBoundingClientRect().width>20}).length})()");
+      await sleep(4000);
+      const on1 = await areasOn(); await windowShot('01d5-areas');
+      await chartJs("window.jhSetTf('1w')"); await sleep(6000); const on2 = await areasOn(); await windowShot('01d6-areas-weekly');
+      await chartJs("window.jhSetTf('1d')"); await sleep(6000); const on3 = await areasOn();
+      check('a resistance area and a support area stay on the chart, on weekly bars and back on daily ones too', areaIds.length === 2 && on1 === 2 && on2 === 2 && on3 === 2, { areaIds, on1, on2, on3 });
+      if (areaIds.length) await chartJs("(function(){" + JSON.stringify(areaIds) + ".forEach(function(i){window.jhDrawCore.remove(i)});return 1})()");
       await chartJs("(function(){var C=window.jhDrawCore;C.remove('" + placed.id + "');" + (fib ? "C.remove('" + fib.id + "');" : "") + "C.sel(null);return 1})()");
     }
   }

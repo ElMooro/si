@@ -26,7 +26,8 @@ function page(opt) {
   const byId = {}, chartEl = el('div'); chartEl.id = 'chart'; byId.chart = chartEl;
   const store = Object.assign({}, opt.store || {}), body = el('body'), win = {};
   const DAY = 86400, bars = [];
-  for (let i = 0; i < 100; i++) bars.push({ time: 1700006400 + i * DAY, open: 100 + i * 0.2, high: 102 + i * 0.2, low: 99 + i * 0.2, close: 101 + i * 0.2, volume: 1000 });
+  if (opt.bars) opt.bars.forEach((b) => bars.push(b));
+  else for (let i = 0; i < 100; i++) bars.push({ time: 1700006400 + i * DAY, open: 100 + i * 0.2, high: 102 + i * 0.2, low: 99 + i * 0.2, close: 101 + i * 0.2, volume: 1000 });
   const SP = 10;   // 10 px a bar, one price unit = 4 px, 150 at the top
   const ts = {
     options: () => ({ barSpacing: SP }), width: () => 940,
@@ -40,7 +41,7 @@ function page(opt) {
     chart: () => ({ timeScale: () => ts }), series: () => ({ priceToCoordinate: (p) => (150 - p) * 4, coordinateToPrice: (y) => 150 - y / 4 }), bars: () => bars,
     drawings: () => S.drawings, tool: () => S.tool, setTool: (t) => { S.tool = t; return true; }, finish: () => { if (!S.stay) S.tool = 'cursor'; },
     sel(id) { if (arguments.length) S.sel = id || null; return S.sel; },
-    add: (d) => { S.drawings.push(d); S.undo++; S.saves++; return d; }, remove: (id) => { S.drawings.splice(S.drawings.findIndex((x) => x.id === id), 1); if (S.sel === id) S.sel = null; },
+    add: (d) => { S.drawings.push(d); S.undo++; S.saves++; store['jh-chart-drawings'] = opt.full ? '{}' : JSON.stringify({ SPY: S.drawings }); return d; }, remove: (id) => { S.drawings.splice(S.drawings.findIndex((x) => x.id === id), 1); if (S.sel === id) S.sel = null; },
     save: () => { S.saves++; }, redraw: () => {}, opts: () => ({ dark: S.dark, lock: S.lock, hide: S.hide, stay: S.stay, magnetMode: 2, symbol: 'SPY' }),
     name: (k) => k, fmt: (p) => (+p).toFixed(2), uid: () => 'u' + (++seq), toast: (s) => S.toasts.push(s), alert: () => {}, groups: () => S.groups, rail: () => {}, undo() {}, redo() {}, history: () => ({ undo: S.undo, redo: 0 }),
   };
@@ -56,7 +57,8 @@ function page(opt) {
     jhDrawCore: core,
   });
   win.window = win; win.globalThis = win;
-  vm.runInNewContext(fs.readFileSync(path.join(R, 'jh-chart-drawpro.js'), 'utf8'), win);
+  vm.runInNewContext(fs.readFileSync(path.join(R, 'jh-chart-arcs.js'), 'utf8'), win);
+  vm.runInNewContext(opt.code || fs.readFileSync(path.join(R, 'jh-chart-drawpro.js'), 'utf8'), win);
   const ev = (type, x, y, extra) => Object.assign({ type, clientX: x, clientY: y, button: 0, buttons: 1, pointerType: 'mouse', pointerId: 1, cancelable: true, target: chartEl, stopPropagation() {}, preventDefault() {} }, extra || {});
   const fire = (list, e) => (list || []).forEach((f) => f(e));
   const down = (x, y, m) => fire(chartEl.listeners.pointerdown, ev('pointerdown', x, y, m));
@@ -71,6 +73,7 @@ function page(opt) {
     paint(d, sel) { return win.jhDrawPaint(d, { w: 1000, h: 500, sel: !!sel }); },
     paintAll() { S.drawings.forEach((d) => win.jhDrawPaint(d, { w: 1000, h: 500, sel: S.sel === d.id })); return win.jhDrawOverlay(1000, 500); },
     at: (d, i) => { const q = D.debug.P(d.points[i]); return [Math.round(q.x), Math.round(q.y)]; },
+    at0: (d, i) => [bars.findIndex((b) => b.time === d.points[i].time) * SP, (150 - d.points[i].price) * 4],
     tick() { win.__tick(); },
   };
 }

@@ -929,7 +929,7 @@
     _geom: { toNum: toNum, times: times, timeAt: timeAt, logicalAt: logicalAt, extendTo: extendTo, clockText: clockText }, _render: render, _state: S,
     // for jh-chart-pro-draw.js
     _takeover: function (h, home, favKey) { HOST = h; HOME = home; FAVK = favKey; S.tool = home; S.sel = S.pending = S.measureTmp = null; S.undo = []; S.redo = []; S.key = ""; },
-    _in: { layer: function () { return L; }, ensureLayer: ensureLayer, geom: geom, ls: ls, toast: toast, renderRail: renderRail, renderBottom: renderBottom, closeFly: closeFly, applyMode: applyMode, savePrefs: savePrefs, newId: newId, fmtP: fmtP, paintReg: paintReg }
+    _in: { layer: function () { return L; }, ensureLayer: ensureLayer, geom: geom, ls: ls, toast: toast, renderRail: renderRail, renderBottom: renderBottom, closeFly: closeFly, applyMode: applyMode, savePrefs: savePrefs, newId: newId, fmtP: fmtP, paintReg: paintReg, paint: paint }
   };
 
   /* rounding top / bottom and support / resistance areas live in jh-chart-arcs.js, shared with the main chart */
