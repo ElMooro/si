@@ -37,7 +37,7 @@ import ls_core as K
 import ls_sources as S
 
 ENGINE = "justhodl-live-scorecard"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/live-scorecard.json"
 CALLS = "data/live-scorecard/calls.json"

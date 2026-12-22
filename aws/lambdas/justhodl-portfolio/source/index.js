@@ -10,7 +10,7 @@
    Writes data/portfolio-engine.json, data/portfolio-engine/{weekly,test,rows,history,_state}.json. It places no trades and holds no one's
    portfolio: a reader's own holdings are worked out in the browser by the same math file and never come here. */
 const zlib = require('zlib'), M = require('./model.js'), B = require('./build.js'), co = require('./company.js'), C = M.C;
-const VERSION = '1.0.0', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
+const VERSION = '1.0.1', TEST_V = 1, W = 52, BUCKET = process.env.S3_BUCKET || 'justhodl-dashboard-live', MAIN = 'data/portfolio-engine.json', DIR = 'data/portfolio-engine/';
 const UA = 'JustHodl Research admin@justhodl.ai', FMP = 'https://financialmodelingprep.com/stable/', sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let s3, S3, ssm, SSM;
 function aws() { if (!s3) { S3 = require('@aws-sdk/client-s3'); SSM = require('@aws-sdk/client-ssm'); s3 = new S3.S3Client({ region: 'us-east-1' }); ssm = new SSM.SSMClient({ region: 'us-east-1' }); } }

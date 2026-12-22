@@ -16,7 +16,7 @@ beside the tool here turns them into the verdict; "study" = the record is kept i
 """
 import math
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 ORDER = ["edge", "risk", "weak", "none", "untested"]
 GROUP = {"edge": "proven", "risk": "risk", "weak": "ref", "none": "ref", "untested": "untested"}
 LABEL = {"edge": "Proven", "risk": "Cuts risk", "weak": "Weak edge", "none": "No edge", "untested": "Not tested"}

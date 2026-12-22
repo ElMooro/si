@@ -33,7 +33,7 @@ def test_it_starts_nothing_and_asks_only_known_hosts():
     hosts = set(re.findall(r'https?://([^/"\'?]+)', src))
     assert hosts <= {'justhodl-data-proxy.raafouis.workers.dev', 'query1.finance.yahoo.com', 'justhodl.ai', 'www.invesco.com',
                      'site.financialmodelingprep.com', 'financialmodelingprep.com', 'coinmetrics.io', 'fred.stlouisfed.org',
-                     'api.stlouisfed.org'}, hosts
+                     'api.stlouisfed.org', 'pro-api.coinmarketcap.com'}, hosts
     for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
         assert word not in pure, word
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):
