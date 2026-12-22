@@ -87,7 +87,7 @@ def go(part, live):
     read = lambda d: {f.name: f.read_text() for f in sorted((ROOT / d).glob("jh-*.js"))}
     now = None if live else {f: (ROOT / f).read_text() for f in b.FILES}
     sets = [("before", read("checks/before")), ("update", read("checks/update")), ("restored", now)]
-    kinds = ["fib", "fibext", "fibfan", "fibtz"] + ([] if pro else ["fibch", "fibarc", "fibwedge"])
+    kinds = ["fib", "fibext", "fibfan", "fibtz"] + ([] if pro else ["fibch", "fibarc"])
     shots, fails, got, made = {}, [], {}, {}
     with report("ops_15202_old_fibs_check") as r:
         sp = p8040.ensure_playwright(r.log)

@@ -53,8 +53,12 @@
     text: 1, note: 1, callout: 2, pricelbl: 1, flag: 1, sticker: 1,
     xabcd: 5, cypher: 5, gartley: 5, abcd: 4, hs: 7, tripat: 4, drives3: 7, elliott: 6, ellcor: 4, cyclic: 2, timecyc: 2, sine: 2
   };
-  var ENGINE_PAINTS = { regtrend: 1, avwap: 1, frvp: 1, rtop: 1, rbot: 1, resz: 1, supz: 1 };
-  // drawn by the engine in a shape of its own before 2.0: an older drawing of these keeps that shape
+  var ENGINE_PAINTS = { regtrend: 1, frvp: 1 };
+  // 2.1.0 (2026-12-22, Khalid: "The support area and resistence area tools draw on the chart but dont stay on the chart. They kinda like
+  // vanish"): the engine only finds a point that sits exactly on a bar of the interval on screen, and 2.0 keeps points between bars, so
+  // an area, a rounding top or an anchored VWAP was saved but not shown. Everything that hangs on such a point is painted here now.
+  var AREA = { resz: "#ff1744", rtop: "#ff1744", supz: "#39ff14", rbot: "#39ff14" };
+  // a shape of its own before 2.0: an older drawing of these keeps that shape
   var OLD_SHAPE = { arc: 1, curve: 1, disjoint: 1, flattop: 1, fibwedge: 1 };
   var FREE = { brush: 1, highlight: 1 }, MANY = { path: 1, polyline: 1 };
   var LINEISH = { trend: 1, ray: 1, extended: 1, infoline: 1, angle: 1, arrow: 1 };
@@ -343,6 +347,7 @@
   function themeDef() { return dark() ? "#ffffff" : "#131722"; }
   function baseCol(d) {
     var c = d.color;
+    if (AREA[d.kind] && !d.cpick && (d.v ? !c || c === DEF_COL : !!(C && C.fib))) return AREA[d.kind];     // resistance red, support green
     if (d.v) return c || DEF_COL;
     if (!c) return themeDef();
     var lc = String(c).toLowerCase();
@@ -523,7 +528,7 @@
     var g = { svg: "", segs: [], boxes: [], hp: [] }, s = [];
     var A = pts[0], B = pts[1], Cc = pts[2];
     if (!A) return null;
-    if (classic(d)) { g = ownFib(k) ? C.fib.paint(d) : paintClassic(d, w, h); if (g && d.glow) g.glow = [baseCol(d), +d.glowS || 5]; return g; }
+    if (classic(d) && k !== "fibwedge") { g = ownFib(k) ? C.fib.paint(d) : paintClassic(d, w, h); if (g && d.glow) g.glow = [baseCol(d), +d.glowS || 5]; return g; }
     function seg(a, b, col, wid, dash) { s.push(L(a.x, a.y, b.x, b.y, col || c, wid || sw, dash === undefined ? ds : dash)); g.segs.push([a.x, a.y, b.x, b.y]); }
     function hline(y, x0, x1, col, wid, dash) { seg({ x: x0, y: y }, { x: x1, y: y }, col, wid, dash); }
     function box(x0, y0, x1, y1) { g.boxes.push([Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)]); }
@@ -539,6 +544,9 @@
     }
     var pA = raw[0], pB = raw[1];
 
+    if (AREA[k]) return paintArea(d, w, h, hot);
+    if (k === "avwap") return paintAvwap(d, w, h, line, sw, ds);
+    if (old && OLD_SHAPE[k]) return paintOldShape(d, w, h);
     if (LEVELISH[k]) {
       if (k !== "vline") {
         hline(A.y, k === "hray" ? A.x : 0, pw);
@@ -1010,6 +1018,59 @@
     if (d.glow && !hot) g.glow = [base, +d.glowS || 5];
     return g;
   }
+  // support / resistance areas and rounding tops / bottoms: jh-chart-arcs.js draws them, here with points that may sit between two bars
+  function paintArea(d, w, h, hot) {
+    var A = root.JHArcAreas, raw = d.points || [], ps = [], pw = plotW(w), g = { svg: "", segs: [], boxes: [], hp: [] }, i;
+    raw.forEach(function (q, j) { var s = P(q); if (s) { ps.push({ x: s.x, y: s.y, t: q.time, p: q.price }); g.hp.push({ x: s.x, y: s.y, k: j }); } });
+    if (!ps.length) return null;
+    var col = hot ? brighten(baseCol(d)) : baseCol(d), ds = dashOf(d);
+    if (A) g.svg = A.paint(d.kind, ps, { w: pw, h: h, color: col, bars: bars(), xy: function (t, p) { var x = tToX(+t), y = pToY(+p); return x == null || y == null ? null : { x: x, y: y }; } });
+    else if (ps.length > 1) g.svg = R(ps[0].x, ps[0].y, pw - ps[0].x, ps[1].y - ps[0].y, col, alpha(col, 0.15), 1.2);
+    if (d.wpick) g.svg = g.svg.replace(/(<(?:line|path) [^>]*stroke-width=")[^"]*/g, "$1" + d.w);
+    if (ds) g.svg = g.svg.replace(/(<(?:line|path) [^>]*stroke-width="[^"]*")(?![^>]*stroke-dasharray)/g, '$1 stroke-dasharray="' + ds + '"');
+    if (d.op != null && d.op < 1) g.svg = '<g opacity="' + d.op + '">' + g.svg + "</g>";
+    if (d.kind === "resz" || d.kind === "supz") {
+      if (ps.length < 2) return g;
+      var x0 = Math.min(ps[0].x, ps[1].x), y0 = Math.min(ps[0].y, ps[1].y), y1 = Math.max(ps[0].y, ps[1].y);
+      g.segs.push([x0, y0, pw, y0], [x0, y1, pw, y1]); g.boxes.push([x0, y0, Math.max(0, pw - x0), y1 - y0]);
+    } else if (ps.length === 3 && A) {
+      var L3 = ps[0], M3 = ps[1], R3 = ps[2], px, py; if (R3.x < L3.x) { L3 = ps[2]; R3 = ps[0]; }
+      for (i = 0; i <= 24; i++) { var ax = L3.x + (R3.x - L3.x) * i / 24, ay = A.arcY(L3, M3, R3, ax); if (i) g.segs.push([px, py, ax, ay]); px = ax; py = ay; }
+      g.segs.push([R3.x, R3.y, pw, R3.y]);
+    } else for (i = 1; i < ps.length; i++) g.segs.push([ps[i - 1].x, ps[i - 1].y, ps[i].x, ps[i].y]);
+    return g;
+  }
+  // average price paid since the anchor, weighted by volume
+  function paintAvwap(d, w, h, c, sw, ds) {
+    var q = d.points[0], A = P(q), g = { svg: "", segs: [], boxes: [], hp: [{ x: A.x, y: A.y, k: 0 }] }, pv = 0, vv = 0, path = "", lx, ly;
+    bars().forEach(function (b) {
+      if (b.time < q.time && b.time + step() <= q.time) return;
+      var v = +b.volume || 0; pv += (b.high + b.low + b.close) / 3 * v; vv += v; if (!vv) return;
+      var x = X(b.time), y = pToY(pv / vv); if (x == null || y == null) return;
+      path += (path ? "L" : "M") + n1(x) + " " + n1(y) + " "; if (lx != null) g.segs.push([lx, ly, x, y]); lx = x; ly = y;
+    });
+    g.svg = (path ? PH(path, c, sw, "none", ds) : "") + T(A.x + 5, A.y - 7, path ? "AVWAP" : "AVWAP: no volume here", baseCol(d), 11);
+    return g;
+  }
+  // arcs, curves, channels and wedges saved before 2.0, in the engine's shapes
+  function paintOldShape(d, w, h) {
+    var k = d.kind, ps = (d.points || []).map(P).filter(Boolean), c = baseCol(d), sw = +d.w || 2, g = { svg: "", segs: [], boxes: [], hp: [] }, s = [], i, a = ps[0], b = ps[1], e = ps[2];
+    ps.forEach(function (p, j) { g.hp.push({ x: p.x, y: p.y, k: j }); });
+    function seg(p, q, wid, dash) { s.push(L(p.x, p.y, q.x, q.y, c, wid, dash)); g.segs.push([p.x, p.y, q.x, q.y]); }
+    if (k === "curve") { s.push(PH(ps.map(function (p, j) { return (j ? "L" : "M") + n1(p.x) + " " + n1(p.y); }).join(" "), c, sw)); for (i = 1; i < ps.length; i++) g.segs.push([ps[i - 1].x, ps[i - 1].y, ps[i].x, ps[i].y]); }
+    else if (!b) return g;
+    else if (k === "arc") {
+      var r = Math.hypot(b.x - a.x, b.y - a.y);
+      s.push(PH("M" + n1(a.x - r) + " " + n1(a.y) + " A" + n1(r) + " " + n1(r) + " 0 0 1 " + n1(a.x + r) + " " + n1(a.y), c, 1));
+      for (i = 0; i < 16; i++) g.segs.push([a.x - r * Math.cos(i * Math.PI / 16), a.y - r * Math.sin(i * Math.PI / 16), a.x - r * Math.cos((i + 1) * Math.PI / 16), a.y - r * Math.sin((i + 1) * Math.PI / 16)]);
+    } else if (k === "fibwedge") [0.382, 0.5, 0.618, 1, 1.618].forEach(function (q) { seg(a, extendPt(a, { x: b.x, y: a.y + (b.y - a.y) * q }, w), 1, "4 3"); });
+    else {
+      seg(a, b, sw, "");
+      if (e) { var dy = e.y - a.y, dx = k === "disjoint" ? (e.x - a.x) * 0.15 : 0; seg({ x: a.x + dx, y: a.y + dy }, { x: b.x + dx, y: b.y + dy }, sw, "4 3"); }
+    }
+    g.svg = s.join("");
+    return g;
+  }
   // the fib tools of 1.1.0, line for line; colour, thickness, dash, opacity and background only change them once picked on the bar
   function paintClassic(d, w, h) {
     var k = d.kind, pts = (d.points || []).map(P), op = d.op != null ? +d.op : 1, c = baseCol(d), sw = wOf(d), ds = dashOf(d), pw = plotW(w), far = (w + h) * 3;
@@ -1071,8 +1132,6 @@
         for (i = 0; i < 12; i++) { var a = a0 + i * Math.PI / 12, b = a + Math.PI / 12; g.segs.push([B.x + ra * Math.cos(a), B.y + ra * Math.sin(a), B.x + ra * Math.cos(b), B.y + ra * Math.sin(b)]); }
         txt(B.x + 4, B.y + (up ? -ra - 4 : ra + 14), String(q), cl, 11);
       });
-    } else {
-      [0.382, 0.5, 0.618, 1, 1.618].forEach(function (q) { seg(A, extendPt(A, { x: B.x, y: A.y + (B.y - A.y) * q }, far), c, 1, "4 3"); });
     }
     g.svg = s.join("");
     return g;
@@ -1100,7 +1159,7 @@
     }
     return g;
   }
-  function engineOwned(d) { return !OWN[d.kind] || ENGINE_PAINTS[d.kind] || (!d.v && OLD_SHAPE[d.kind] && !(C.fib && CLASSIC[d.kind])); }
+  function engineOwned(d) { return !OWN[d.kind] || ENGINE_PAINTS[d.kind]; }
   function onPaint(d, info) {
     if (!d) return null;
     if (d.v && classicKind(d.kind)) toClassic(d);
@@ -1147,6 +1206,9 @@
       var q = P(snapDot);
       if (q) out += '<circle cx="' + n1(q.x) + '" cy="' + n1(q.y) + '" r="4" ' + (classicNow() ? 'fill="#f6c25a" stroke="#000" stroke-width="1"/>' : 'fill="none" stroke="' + DEF_COL + '" stroke-width="1.5"/>');
     }
+    // the engine shows no ends for the two it paints when they sit between two bars
+    var pick = !opts().hide && selected();
+    if (pick && OWN[pick.kind] && engineOwned(pick) && !pick.hide && geo[pick.id]) out += handlesSvg(geo[pick.id], baseCol(pick));
     try { layoutBar(); } catch (e) {}
     return out;
   }
@@ -1460,6 +1522,9 @@
     }
     if (kind === "sticker") d.label = lsGet("jh-dp-emoji", "🚀");
     C.add(d);
+    // a browser whose storage is full keeps nothing: say so, a drawing must not go missing in silence
+    var kept = d.id; try { kept = root.localStorage.getItem("jh-chart-drawings") || ""; } catch (e) {}
+    if (!C.fib && kept.indexOf(d.id) < 0) toast("This browser's storage is full: this drawing will be gone after a reload");
     try { C.finish(); } catch (e) {}
     barOff = null;
     var staying = isOwnTool();
@@ -2078,7 +2143,7 @@
       "#jhdp-bar .em{font-size:17px}#jhdp-bar input[data-tsz]{width:44px;height:26px;box-sizing:border-box;text-align:center;background:" + IN + ";border:1px solid " + LN + ";border-radius:6px;color:" + TX + ";font:13px " + F + ";-moz-appearance:textfield}" +
       "#jhdp-bar input::-webkit-inner-spin-button{display:none}" +
       "#jhdp-bar.dock{height:52px;gap:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 6px}#jhdp-bar.dock::-webkit-scrollbar{display:none}#jhdp-bar.dock button{min-width:42px;height:44px;flex:none}#jhdp-bar.dock .mo{position:sticky;right:-6px;margin-left:auto;background:" + BG + "}#jhdp-bar.dock.lt .mo{background:#fff}" +
-      "html.jhdp-draw #toast,html.jhdp-draw #jhwl-toast,html.jhdp-draw #jhdk-toast{pointer-events:none!important}html.jhdp-docked #toast,html.jhdp-docked #jhdk-toast{bottom:104px!important}html.jhdp-placing #legend,html.jhdp-placing #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}html.jhdp-draw #toast,html.jhdp-draw #jhdk-toast{bottom:104px!important}html.jhdp-draw #legend,html.jhdp-docked #legend{opacity:.3}html.jhdp-docked #legend,html.jhdp-docked #legend *{pointer-events:none!important}}" +
+      "html.jhdp-draw #toast,html.jhdp-draw #jhwl-toast,html.jhdp-draw #jhdk-toast{pointer-events:none!important}html.jhdp-docked #toast,html.jhdp-docked #jhdk-toast{bottom:104px!important}html.jhdp-placing #legend,html.jhdp-placing #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw .jhb-box *{pointer-events:none!important}html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}html.jhdp-draw #toast,html.jhdp-draw #jhdk-toast{bottom:104px!important}html.jhdp-draw #legend,html.jhdp-docked #legend{opacity:.3}html.jhdp-docked #legend,html.jhdp-docked #legend *{pointer-events:none!important}}" +
       // menus
       "#jhdp-pop{position:fixed;z-index:10020;padding:6px;min-width:150px;max-height:80vh;overflow:auto;box-sizing:border-box}" +
       "#jhdp-pop .row{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:0 10px;border-radius:7px;color:" + TX + "}#jhdp-pop .row:hover{background:#1c232d;color:#fff}#jhdp-pop .row.on{color:" + ACC + ";background:rgba(247,147,26,.12)}" +

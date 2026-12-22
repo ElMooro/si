@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [desktop, phone, second, secondphone, fib-desktop, fib-phone, fib-second, fib-secondphone]
+        part: [desktop, phone, second, secondphone, fib-desktop, fib-phone, fib-second, fib-secondphone, stay-desktop, stay-phone, stay-second, stay-secondphone]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,7 +24,7 @@ jobs:
       - run: python3 -m pip install -q playwright requests boto3
       - run: |
           p=${{ matrix.part }}
-          case $p in fib-*) python3 aws/ops/STAGED/ops_15202_old_fibs_check.py ${p#fib-} $MODE;; *) python3 aws/ops/STAGED/ops_15200_draw_studio_preview.py --local ${MODE:-jh-chart-drawpro.js} $p;; esac
+          case $p in stay-*) python3 aws/ops/STAGED/ops_15203_drawings_stay_check.py ${p#stay-} $MODE;; fib-*) python3 aws/ops/STAGED/ops_15202_old_fibs_check.py ${p#fib-} $MODE;; *) python3 aws/ops/STAGED/ops_15200_draw_studio_preview.py --local ${MODE:-jh-chart-drawpro.js} $p;; esac
         env:
           MODE: ''
       - if: always()
