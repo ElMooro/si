@@ -7,6 +7,10 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 AFTER = "2026-12-22T02:38:30+00:00"
 
 
+# engines that only read corrected files: no new code of their own
+SAME = ("crypto-confluence", "allocator", "canary-warroom", "regime-conditional-router", "domain-barometers")
+
+
 def J(fn, key=None):
     return ("justhodl-" + fn, {}, "data/%s.json" % (key or fn))
 
@@ -20,7 +24,7 @@ def main():
         bad, doc = run(r, [
             [J("crypto-exchange-flows"), J("coinbase-premium"), J("altseason"), J("strength")],
             [J(b) for b in boards[:4]], [J(b) for b in boards[4:]],
-            [J("crypto-confluence")]], code_after=AFTER)
+            [J("crypto-confluence")] + [J(x) for x in SAME[1:]]], code_after=AFTER, same=["justhodl-" + x for x in SAME])
         x = doc("data/crypto-exchange-flows.json")
         for c in ("btc", "eth"):
             r.log("%s: %s" % (c, {k: (x.get(c) or {}).get(k) for k in ("cum_30d", "cum_30d_pctile", "regime", "own_wallet_moves_30d", "own_wallet_moves_total")}))
