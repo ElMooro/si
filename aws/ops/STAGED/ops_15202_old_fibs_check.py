@@ -64,7 +64,12 @@ def place(t, k):
             t.page.mouse.move(x - 9, y - 5)
         t.tap(x, y)
     t.wait(250)
-    return ev(t.page, LIST)
+    ds = ev(t.page, LIST)
+    if not ds:
+        t.shot("not_placed")
+        t.r.log("not placed: " + json.dumps(ev(t.page, """(q) => ({q, st: window.JHDrawPro && JHDrawPro.debug.state(), tool: window.jhDrawCore && jhDrawCore.tool(), cls: document.documentElement.className, y: scrollY,
+          under: q.map(p => { const e = document.elementFromPoint(p[0], p[1]); return e && (e.tagName + '.' + (e.getAttribute('class') || '') + '#' + e.id + ' in ' + ((e.closest('[id]') || {}).id)); })})""", [list(t.at(*q)) for q in WAYS[k]]))[:900])
+    return ds
 
 
 def same(a, c):
@@ -194,6 +199,9 @@ def after(t, pro, kinds):
     ev(t.page, WIPE)
     ev(t.page, "() => localStorage.removeItem('jh-dp-style')")
     ds = place(t, "fib")
+    if not ds:
+        t.ok("a fib is placed after the settings window", False)
+        return
     i = ds[0]["id"]
     if t.touch:
         t.press('#jhdp-bar [data-a="more"]')
