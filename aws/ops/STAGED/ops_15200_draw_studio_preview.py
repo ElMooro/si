@@ -239,10 +239,11 @@ def look(t):
         t.wait()
     t.shot("07_rect_and_price_range")
     t.clear()
-    t.draw("channel", (0.10, 0.60), (0.40, 0.40))
-    s = t.st()
-    if s.get("dbg", {}).get("place"):
-        t.tap(*t.at(0.30, 0.70))
+    t.tool("channel")
+    t.wait(200)
+    a, b = t.at(0.10, 0.60), t.at(0.40, 0.40)
+    t.drag(a[0], a[1], b[0], b[1])
+    t.tap(*t.at(0.30, 0.70))
     d = ev(t.page, LAST)
     t.ok("the channel is finished", d and d["kind"] == "channel" and len(d["points"]) == 3, d)
     t.shot("08_channel")
@@ -304,6 +305,10 @@ def phone(t):
     if not common(t):
         return
     look(t)
+    t.tool("hline")
+    t.tap(*t.at(0.5, 0.75))
+    t.shot("10_hline")
+    t.clear()
     if t.press("#jhrk-tab"):
         t.wait(500)
         t.ok("the pencil tab opens the tool sheet", bool(t.st().get("dbg", {}).get("sheet")))

@@ -419,14 +419,18 @@
     return '<line x1="' + n1(x1) + '" y1="' + n1(y1) + '" x2="' + n1(x2) + '" y2="' + n1(y2) + '" stroke="' + c + '" stroke-width="' + w + '"' +
       (dash ? ' stroke-dasharray="' + dash + '"' : "") + ' style="stroke-linecap:round"' + (extra || "") + "/>";
   }
+  function both(a, b) { return a && a !== "none" && b && b !== "none"; }                    // filled and outlined: two shapes, so only the outline glows
   function R(x, y, w, h, stroke, fill, sw, rx, dash) {
+    if (both(stroke, fill)) return R(x, y, w, h, "none", fill, 0, rx) + R(x, y, w, h, stroke, "none", sw, rx, dash);
     return '<rect x="' + n1(Math.min(x, x + w)) + '" y="' + n1(Math.min(y, y + h)) + '" width="' + n1(Math.abs(w)) + '" height="' + n1(Math.abs(h)) + '"' +
       (rx ? ' rx="' + rx + '"' : "") + ' fill="' + (fill || "none") + '" stroke="' + (stroke || "none") + '" stroke-width="' + (sw || 0) + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>";
   }
   function PG(ps, fill, stroke, sw, dash) {
+    if (both(stroke, fill)) return PG(ps, fill, "none", 0) + PG(ps, "none", stroke, sw, dash);
     return '<polygon points="' + ps.map(function (q) { return n1(q.x) + "," + n1(q.y); }).join(" ") + '" fill="' + (fill || "none") + '" stroke="' + (stroke || "none") + '" stroke-width="' + (sw || 0) + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + "/>";
   }
   function PH(d, stroke, sw, fill, dash, extra) {
+    if (both(stroke, fill)) return PH(d, "none", 0, fill, "", extra) + PH(d, stroke, sw, "none", dash, extra);
     return '<path d="' + d + '" fill="' + (fill || "none") + '" stroke="' + (stroke || "none") + '" stroke-width="' + (sw || 0) + '" stroke-linejoin="round" stroke-linecap="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : "") + (extra || "") + "/>";
   }
   // a label in the drawing's own colour, with a thin dark edge so it reads over candles
@@ -1030,7 +1034,14 @@
     if (!g) { delete geo[d.id]; return ""; }
     geo[d.id] = g;
     var gl = sel ? "drop-shadow(0 0 3px " + alpha(brighten(baseCol(d)), 0.85) + ")" : g.glow ? "drop-shadow(0 0 " + g.glow[1] + "px " + g.glow[0] + ")" : "";
-    return '<g data-dp="' + esc(d.id) + '"><g' + (gl ? ' style="filter:' + gl + '"' : "") + ">" + g.svg + "</g>" + (sel ? handlesSvg(g, baseCol(d)) : "") + "</g>";
+    return '<g data-dp="' + esc(d.id) + '"><g' + (gl ? ' style="--jg:' + gl + '"' : "") + ">" + (gl ? glowing(g.svg) : g.svg) + "</g>" + (sel ? handlesSvg(g, baseCol(d)) : "") + "</g>";
+  }
+  // the glow goes on lines and outlines, never on a fill or a label (it would thicken the fill and blur the words)
+  function glowing(svg) {
+    return svg.replace(/<(line|path|rect|polygon|ellipse|circle)( [^>]*)\/>/g, function (m, tag, at) {
+      if ((tag === "circle" || tag === "ellipse") && !/ fill="none"/.test(at) && / stroke="[^n]/.test(at)) return "<" + tag + at.replace(/ stroke="[^"]*"/, ' stroke="none"') + "/><" + tag + ' class="jg"' + at.replace(/ fill="[^"]*"/, ' fill="none"') + "/>";
+      return (tag === "line" || / fill="none"/.test(at)) && !/ stroke="none"/.test(at) ? "<" + tag + ' class="jg"' + at + "/>" : m;
+    });
   }
   function onOverlay(w, h) {
     var out = "";
@@ -1433,7 +1444,7 @@
   function canAlert(d) { return LINEISH[d.kind] || d.kind === "hline" || d.kind === "hray" || d.kind === "crossline"; }
   function barHtml(d) {
     var sep = '<span class="sep"></span>', st = d.style || "solid", h = docked() ? "" : '<span class="grip" data-a="grip" title="Move this bar">' + ICO.grip + "</span>";
-    h += btn("tpl", "Templates", ICO.tpl + ICO.down, "wide") + sep;
+    if (!docked()) h += btn("tpl", "Templates", ICO.tpl + ICO.down, "wide") + sep;
     if (d.kind === "sticker") h += btn("emoji", "Pick another icon", '<span class="em">' + esc(d.label || "☺") + "</span>" + ICO.down, "wide");
     else if (d.kind !== "buy" && d.kind !== "sell") h += btn("color", "Colour", under(ICO.pen, baseCol(d)));
     if (FILLABLE[d.kind] && !(d.kind === "path" && !d.closed)) h += btn("fill", "Background colour", under(ICO.fill, alpha(d.fill || baseCol(d), d.fillOp != null ? Math.max(0.15, d.fillOp) : 0.3)));
@@ -1448,7 +1459,7 @@
     if (POSISH[d.kind]) h += btn("size", "Position size", "Size", "wide");
     h += sep + btn("set", "Settings", ICO.gear);
     if (canAlert(d)) h += btn("alert", LINEISH[d.kind] ? "Alert when price crosses this line" : "Price alert at this level", ICO.bell, d.xalert ? "on" : "");
-    h += btn("lock", d.lock ? "Unlock" : "Lock", d.lock ? ICO.lock : ICO.unlock, d.lock ? "on" : "") + btn("del", "Delete (Del)", ICO.trash) + btn("more", "More", ICO.more);
+    if (!docked() || d.lock) h += btn("lock", d.lock ? "Unlock" : "Lock", d.lock ? ICO.lock : ICO.unlock, d.lock ? "on" : "") + btn("del", "Delete (Del)", ICO.trash) + btn("more", "More", ICO.more, "mo");
     return h;
   }
   function ensureBar() {
@@ -1474,10 +1485,11 @@
     var d = selected();
     if (editor) fitEditor();
     // no bar while a new drawing is being placed, so a tap never lands on it
-    if (!d || !chartEl || opts().hide || place || (isOwnTool() && !editor) || d.hide || !visibleAt(d, step())) { if (bar) bar.style.display = "none"; barKey = ""; if (pop && pop.forBar) closePop(); doneBtn(); return; }
+    if (!d || !chartEl || opts().hide || place || (isOwnTool() && !editor) || d.hide || !visibleAt(d, step())) { if (bar) bar.style.display = "none"; doc.documentElement.classList.remove("jhdp-docked"); barKey = ""; if (pop && pop.forBar) closePop(); doneBtn(); return; }
     ensureBar();
     var hk = hist(), key = [d.id, JSON.stringify(styleOf(d)), !!d.lock, !!d.xalert, d.label, docked(), hk.undo, hk.redo].join("|");
     if (key !== barKey) { bar.innerHTML = barHtml(d); barKey = key; }
+    doc.documentElement.classList.toggle("jhdp-docked", docked());
     bar.classList.toggle("dock", docked()); bar.classList.toggle("lt", !dark());
     bar.style.display = "flex";
     var r = chartEl.getBoundingClientRect();
@@ -1938,7 +1950,7 @@
     var P0 = "#jhdp-bar,#jhdp-pop,#jhdp-dlg .dx,#jhdp-fav";
     st.id = "jhdp-css";
     st.textContent =
-      "#props{display:none!important}" +
+      "#props{display:none!important}.jg{filter:var(--jg)}" +
       "#chart.jhdp-tool,#chart.jhdp-tool *{cursor:crosshair!important}#chart.jhdp-tool{touch-action:none}" +
       "#chart.jhdp-grab *{cursor:move!important}#chart.jhdp-handle *{cursor:pointer!important}" +
       P0 + "{background:" + BG + ";border:1px solid " + LN + ";border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);color:" + TX + ";font:13px " + F + ";user-select:none;-webkit-user-select:none}" +
@@ -1953,7 +1965,8 @@
       "#jhdp-bar .uc{position:relative;display:inline-flex;padding-bottom:4px}#jhdp-bar .uc i{position:absolute;left:2px;right:2px;bottom:0;height:3px;border-radius:2px}" +
       "#jhdp-bar .em{font-size:17px}#jhdp-bar input[data-tsz]{width:44px;height:26px;box-sizing:border-box;text-align:center;background:" + IN + ";border:1px solid " + LN + ";border-radius:6px;color:" + TX + ";font:13px " + F + ";-moz-appearance:textfield}" +
       "#jhdp-bar input::-webkit-inner-spin-button{display:none}" +
-      "#jhdp-bar.dock{height:52px;gap:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 6px}#jhdp-bar.dock::-webkit-scrollbar{display:none}#jhdp-bar.dock button{min-width:42px;height:44px;flex:none}" +
+      "#jhdp-bar.dock{height:52px;gap:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;padding:0 6px}#jhdp-bar.dock::-webkit-scrollbar{display:none}#jhdp-bar.dock button{min-width:42px;height:44px;flex:none}#jhdp-bar.dock .mo{position:sticky;right:-6px;margin-left:auto;background:" + BG + "}#jhdp-bar.dock.lt .mo{background:#fff}" +
+      "html.jhdp-docked #toast{bottom:96px!important}html.jhdp-draw #legend,html.jhdp-draw #legend *{pointer-events:none!important}@media(max-width:720px){html.jhdp-draw #legend{opacity:.3}}" +
       // menus
       "#jhdp-pop{position:fixed;z-index:10020;padding:6px;min-width:150px;max-height:80vh;overflow:auto;box-sizing:border-box}" +
       "#jhdp-pop .row{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:0 10px;border-radius:7px;color:" + TX + "}#jhdp-pop .row:hover{background:#1c232d;color:#fff}#jhdp-pop .row.on{color:" + ACC + ";background:rgba(247,147,26,.12)}" +
@@ -2013,6 +2026,7 @@
     if (t !== lastTool) {
       lastTool = t;
       chartEl.classList.toggle("jhdp-tool", !!OWN[t]);
+      doc.documentElement.classList.toggle("jhdp-draw", !!OWN[t]);                          // the chart's own buttons don't take a press meant for a drawing
       if (place && place.kind !== t) cancelPlace();
       if (OWN[t]) { hoverId = null; if (C.sel() && !editor) C.sel(null); } else { snapDot = null; }
       redraw(); paintFavs();
@@ -2046,8 +2060,13 @@
     regroup();
     watch("rail", function () { setTimeout(dressRail, 0); }); watch("fly", function () { setTimeout(dressFly, 0); });
     dressRail(); paintFavs();
-    var tab = doc.getElementById("jhrk-tab");
-    if (tab) tab.onclick = function () { if (doc.documentElement.classList.contains("jhrk-tools")) { doc.documentElement.classList.remove("jhrk-tools"); try { root.dispatchEvent(new Event("resize")); } catch (e) {} } openSheet(); };
+    doc.addEventListener("click", function (e) {
+      if (!(e.target.closest && e.target.closest("#jhrk-tab"))) return;
+      stop(e);
+      var h = doc.documentElement;
+      if (h.classList.contains("jhrk-tools")) { h.classList.remove("jhrk-tools"); try { root.dispatchEvent(new Event("resize")); } catch (er) {} }
+      openSheet();
+    }, true);
     setInterval(tick, 120);
     setInterval(checkLineAlerts, 15000);
     try { C.redraw(); } catch (e) {}
