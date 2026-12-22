@@ -422,7 +422,8 @@
   function drawTrend(ctx){
     var d=ctx.d, r=trend(d,ctx.o), i=last(r.state);
     var data=pts(d,r.z,function(k,v){ var s=r.state[k]; return {time:d[k].time,value:Math.max(-4,Math.min(4,v)),color:s?TRC[s]:GREY}; });
-    var hs=hist(ctx,data,GREY,"Trend");
+    var i0=last(r.state), ttl=i0>=0?r.state[i0]+" "+(i0-r.since[i0]+1)+"b":"Trend"; /* the axis label carries the state, so a phone sees it when the header is full */
+    var hs=hist(ctx,data,GREY,ttl);
     flat(ctx,TR.zOn,"rgba(38,166,154,.45)",""); flat(ctx,-TR.zOn,"rgba(239,83,80,.45)","");
     var mk=[]; for(var k=1;k<d.length;k++){ if(r.state[k]&&r.state[k-1]&&r.state[k]!==r.state[k-1]){ var s=r.state[k]; mk.push({time:d[k].time,position:s==="DOWN"?"aboveBar":"belowBar",color:TRC[s],shape:s==="UP"?"arrowUp":s==="DOWN"?"arrowDown":"square",text:s==="SIDEWAYS"?"range":s.toLowerCase()}); } }
     marks(hs,mk);
@@ -461,7 +462,7 @@
         if(s&&xs[i]!=null&&xs[j]!=null){
           var x0=Math.max(0,xs[i]-step/2), x1=Math.min(W,xs[j]+step/2);
           if(x1>0&&x0<W&&x1>x0){
-            if(s!=="SIDEWAYS") out.push('<rect x="'+f1(x0)+'" y="0" width="'+f1(x1-x0)+'" height="'+f1(base)+'" fill="'+(s==="UP"?"rgba(38,166,154,.05)":"rgba(239,83,80,.06)")+'"/>');
+            if(s!=="SIDEWAYS") out.push('<rect x="'+f1(x0)+'" y="0" width="'+f1(x1-x0)+'" height="'+f1(base)+'" fill="'+(s==="UP"?"rgba(38,166,154,.07)":"rgba(239,83,80,.09)")+'"/>');
             out.push('<rect x="'+f1(x0)+'" y="'+f1(base-4)+'" width="'+f1(x1-x0)+'" height="4" fill="'+TRC[s]+'" fill-opacity=".85"/>');
           }
         }
