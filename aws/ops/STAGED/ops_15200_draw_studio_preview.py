@@ -266,7 +266,26 @@ def look(t):
     t.clear()
 
 
+def old_main(t):
+    """drawings saved on the main chart before version 2: still there, same look, and they can be moved and changed"""
+    q = ev(t.page, "() => window.jhDrawCore.drawings().map(d => [d.id, d.kind, d.v || 1])")
+    t.ok("drawings saved on the main chart before are still there", [x[0] for x in q or []] == [d["id"] for d in OLD_MAIN], q)
+    t.shot("00_old_drawings")
+    i = OLD_MAIN[0]["id"]
+    s = ev(t.page, STROKES, i)
+    t.ok("an old line keeps its own colour", s and "#39ff14" in s["s"], s)
+    a, b = ev(t.page, XY, i), t.st()["box"]
+    x, y = b["x"] + (a[0][0] + a[1][0]) / 2, b["y"] + (a[0][1] + a[1][1]) / 2
+    t.drag(x, y, x, y + 40)
+    c = ev(t.page, XY, i)
+    t.ok("an old line can be moved", abs(c[0][1] - a[0][1] - 40) < 4 and t.st().get("sel") == i, {"from": a, "to": c})
+    t.press('#jhdp-bar [data-a="width"]')
+    t.press('#jhdp-pop [data-w="4"]')
+    t.ok("and changed from the bar", (ev(t.page, ONE, i) or {}).get("w") == 4)
+
+
 def desktop(t):
+    old_main(t)
     if not common(t):
         return
     look(t)
@@ -328,6 +347,11 @@ def phone(t):
     t.clear()
 
 
+OLD_MAIN = [
+    {"id": "m1", "kind": "trend", "points": [{"time": 1785250000, "price": 700}, {"time": 1793000000, "price": 745}], "color": "#39ff14", "cpick": True, "w": 2},
+    {"id": "m2", "kind": "fib", "points": [{"time": 1780300000, "price": 715}, {"time": 1784000000, "price": 755}]},
+    {"id": "m3", "kind": "longpos", "points": [{"time": 1794000000, "price": 730}, {"time": 1796000000, "price": 760}], "stop": 715},
+    {"id": "m4", "kind": "text", "points": [{"time": 1788000000, "price": 770}], "label": "Saved text"}]
 OLD_KIT = {"jh-dk-v1:SPY": json.dumps([
     {"id": "o1", "k": "trend", "pts": [{"t": 1785250000, "p": 720}, {"t": 1793000000, "p": 760}], "color": "#39ff14"},
     {"id": "o2", "k": "fib", "pts": [{"t": 1780300000, "p": 700}, {"t": 1784000000, "p": 750}]},
@@ -386,7 +410,7 @@ def go(name, js, wait=None, out=None, part=None):
             big = {"viewport": {"width": 1440, "height": 900}}
             small = {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2}
             pro = {"url": "%s/chart-pro.html?s=%s&tf=%s&nocache=%d", "old": OLD_KIT}
-            for label, fn, vp, kw in (("desktop", desktop, big, {}), ("phone", phone, small, {}), ("second", second, big, pro), ("secondphone", second, small, pro)):
+            for label, fn, vp, kw in (("desktop", desktop, big, {"old": {"jh-chart-drawings": json.dumps({"SPY": OLD_MAIN})}}), ("phone", phone, small, {}), ("second", second, big, pro), ("secondphone", second, small, pro)):
                 if part and part != label:
                     continue
                 r.section(label)
