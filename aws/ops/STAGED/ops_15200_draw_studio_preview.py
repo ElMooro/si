@@ -171,6 +171,7 @@ def common(t):
     i = d["id"]
     s = t.st()
     t.ok("the new line is selected with its bar open and the tool put down", s.get("sel") == i and bool(s.get("bar")) and s.get("tool") == "cursor", {"sel": s.get("sel"), "bar": s.get("bar"), "tool": s.get("tool")})
+    t.ok("the line is the orange it was made in", d.get("color") == "#f7931a", d.get("color"))
     t.shot("01_trend_selected")
     p0 = ev(t.page, XY, i)
     b = s["box"]
@@ -275,7 +276,7 @@ def old_main(t):
     s = ev(t.page, STROKES, i)
     t.ok("an old line keeps its own colour", s and "#39ff14" in s["s"], s)
     a, b = ev(t.page, XY, i), t.st()["box"]
-    x, y = b["x"] + (a[0][0] + a[1][0]) / 2, b["y"] + (a[0][1] + a[1][1]) / 2
+    x, y = b["x"] + a[0][0] + (a[1][0] - a[0][0]) * 0.2, b["y"] + a[0][1] + (a[1][1] - a[0][1]) * 0.2      # clear of the fib's lines
     t.drag(x, y, x, y + 40)
     c = ev(t.page, XY, i)
     t.ok("an old line can be moved", abs(c[0][1] - a[0][1] - 40) < 4 and t.st().get("sel") == i, {"from": a, "to": c})
