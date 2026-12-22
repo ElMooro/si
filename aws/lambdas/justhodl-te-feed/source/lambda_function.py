@@ -189,6 +189,7 @@ def lambda_handler(event, context):
         done = []
     swept = []
     hit403 = False
+    refused = {}
     for cty in todo[:25]:
         if time.time() - t0 > 230 or hit403:
             break
@@ -201,6 +202,7 @@ def lambda_handler(event, context):
             with urllib.request.urlopen(req, timeout=20) as r:
                 rows = json.loads(r.read().decode())
         except urllib.error.HTTPError as e9:
+            refused[str(e9.code)] = refused.get(str(e9.code), 0) + 1
             if e9.code == 403:
                 hit403 = True
             continue
@@ -222,6 +224,11 @@ def lambda_handler(event, context):
         swept.append([cty, n0])
         done.append(cty)
         time.sleep(0.35)
+    if not swept and prices:
+        # Nothing new came in: the file keeps the date of its last real reading, so
+        # it reads as old instead of as written today (the key was refused since July).
+        print("[te-feed] no country answered, file left as it stands: %s" % json.dumps(refused))
+        return {"n": len(prices), "swept": 0, "refused": refused}
     out = {"generated_at": datetime.now(timezone.utc).isoformat(),
            "marker": MARKER, "prices": prices,
            "countries_done": done, "swept_now": swept, "quota_403": hit403,

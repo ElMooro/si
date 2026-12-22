@@ -48,6 +48,7 @@ from fred_level_io import Collector, body as fred_body, publish as publish_vault
 from fred_level_model import series_for, merge_observation, mark_unavailable
 from price_io import Collector as PriceCollector, refresh_public as refresh_public_prices
 import price_model
+from indicator_age import aged, policy_rate
 from macro_observations import CURATED_YOY, YOY_CONTRACT, calendar_yoy, valid_yoy_row
 
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
@@ -103,7 +104,8 @@ ALIASES = {
     "CNGDPYY": "yoy:CHNGDPNQDSMEI", "JPGDPYY": "yoy:JPNRGDPEXP",
     "EUGDPYY": "yoy:CLVMNACSCAB1GQEA19", "FIGDPYY": "yoy:CLVMNACSCAB1GQFI",
     "CLGDPYY": "yoy:CLVMNACSAB1GQCL", "CNPPIYY": "none:NBS series not on FRED",
-    "JPPPIYY": "yoy:PITGCG01JPM661N",
+    "JPPPIYY": "yoy:PITGCG01JPM661N", "USIPYY": "yoy:INDPRO", "USRSYY": "yoy:RSAFS",
+    "USUR": "fred:UNRATE",
     "USIJC": "fred:ICSA", "USJC": "fred:ICSA", "USCFNAI": "fred:CFNAI",
     "USLEI": "fred:USSLIND", "USNFP": "fred:PAYEMS", "USHST": "fred:HOUST",
     "USNHS": "fred:HSN1F", "USCBBS": "fred:WALCL", "USM0": "fred:BOGMBASE",
@@ -1962,6 +1964,25 @@ def lambda_handler(event, context):
             price_model.merge_observation(row, _PRICE_LEVELS.memo[identity], {**_gen, **ALIASES})
             row['cached'] = identity in _PRICE_LEVELS.reused
             row['native_price_attempted_at'] = _PRICE_LEVELS.now.isoformat()
+    # Policy rates come from the BIS (bond yields stood in for GB, DE and IT), and
+    # a reading too old for its kind is shown as old, not as live.
+    _intr = (_families() or {}).get("INTR") or {}
+    for row in rows:
+        hit = policy_rate(row.get("symbol"), _intr, now.date())
+        if hit:
+            for k in ("series_id", "definition", "source_url", "observation_date", "replay", "resolved_via", "prev",
+                      "change", "exact", "previous_observation_date", "provider_history_count", "provider_updated_at",
+                      "provider_rows_in_window", "chg_pct", "comparison_gap_days", "evidence", "contract_version",
+                      "comparison_basis", "change_unit", "frequency", "seasonal_adjustment", "vintage", "quality"):
+                row.pop(k, None)
+            row.update(value=hit[0], asof=hit[1], source=hit[2], unit="Percent", source_unit="Percent",
+                       adapter="family:INTR", status="LIVE")
+        elif row.get("status") == "LIVE" and row.get("symbol") not in CURATED_YOY:
+            gone, day = aged(row.get("symbol"), row.get("source"), row.get("asof"), now.date())
+            if gone and day is not None:
+                row["status"] = "STALE"
+                row["resolution_note"] = "last reading is from %s, too old to count as today's" % day.isoformat()
+                n_live -= 1
     rows.sort(key=lambda r: (-r["n_notes"], r["symbol"]))
     by_cat = defaultdict(list)
     by_status = defaultdict(int)

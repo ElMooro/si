@@ -76,6 +76,30 @@ def eodhd_price(code):
 
 
 
+def quotes(batch):
+    """{symbol: (price, day the market last traded it)} for up to 20 symbols in one call."""
+    url = ("https://query1.finance.yahoo.com/v7/finance/spark?symbols="
+           + ",".join(urllib.request.quote(s) for s in batch) + "&range=1d&interval=1d")
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=15) as r:
+        doc = json.loads(r.read().decode("utf-8", "ignore"))
+    out = {}
+    for row in ((doc.get("spark") or {}).get("result") or []):
+        meta = ((row.get("response") or [{}])[0] or {}).get("meta") or {}
+        px, at = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+        if isinstance(px, (int, float)) and px and isinstance(at, (int, float)):
+            out[row.get("symbol")] = (float(px), datetime.fromtimestamp(at, timezone.utc).isoformat()[:16])
+    return out
+
+
+def order(tg, store):
+    """Never tried first, then whoever was tried longest ago: a symbol that fails
+    goes to the back, so dead tickers can't hold the queue (they did from July)."""
+    def last(k):
+        r = store.get(k) or {}
+        return str(r.get("tried") or r.get("asof") or "")
+    return sorted(tg, key=last)
+
+
 def chart_price(ysym):
     try:
         req = urllib.request.Request(
@@ -164,14 +188,43 @@ def lambda_handler(event, context):
                 tg[s9] = cands9
     except Exception:
         pass
-    todo = [k for k in tg if k not in store]
-    if not todo:
-        todo = sorted(tg, key=lambda k: str(
-            (store.get(k) or {}).get("asof")))[:300]
-    ok = err = 0
-    for full in todo[:500]:
+    todo = order(tg, store)
+    ok = err = walls = 0
+    # Twenty symbols a call: the whole list is read every day in about 230 calls.
+    pairs = [(full, y) for full in todo for y in (tg[full] if (store.get(full) or {}).get("ysym") not in tg[full]
+                                                  else [(store.get(full) or {})["ysym"]])]
+    done, stamp = set(), datetime.now(timezone.utc).isoformat()[:16]
+    for i in range(0, len(pairs), 20):
+        if time.time() - t0 > 170 or walls >= 4:
+            break
+        chunk = [p for p in pairs[i:i + 20] if p[0] not in done]
+        if not chunk:
+            continue
+        try:
+            got = quotes(sorted({y for _, y in chunk}))
+            walls = 0
+        except Exception as e:
+            walls += 1
+            err += 1
+            if err <= 3:
+                print("[symbol-feed] batch refused: %s" % str(e)[:90])
+            time.sleep(4 * walls)
+            continue
+        for full, y in chunk:
+            bare = full.split(":", 1)[1] if ":" in full else full
+            if y in got and full not in done:
+                done.add(full)
+                ok += 1
+                store[full] = {"value": round(got[y][0], 4), "ysym": y, "asof": got[y][1], "tried": stamp}
+                store[bare] = store[full]
+            elif full not in done:
+                store.setdefault(full, {"miss": True})["tried"] = stamp
+        time.sleep(0.25)
+    print("[symbol-feed] batches: %d prices, %d refused" % (ok, err))
+    singles = [k for k in todo if k not in done and (store.get(k) or {}).get("tried") != stamp]
+    for full in singles[:500]:
         time.sleep(_D["ms"] / 1000.0)
-        if time.time() - t0 > 250:
+        if time.time() - t0 > 215:
             break
         # ops4210 admits bare futures roots ("ES1!") with no EXCHANGE: prefix; splitting on ":"
         # raised IndexError on the first such key and killed every daily run (21/21 errors, Oct 2026).
@@ -185,13 +238,13 @@ def lambda_handler(event, context):
                 break
         if pv is None:
             err += 1
-            store.setdefault(full, {"miss": True})
+            store.setdefault(full, {"miss": True})["tried"] = stamp
             store.setdefault(bare, {"miss": True})
             continue
         ok += 1
         store[full] = {"value": round(pv, 4), "ysym": used,
                        "asof": datetime.now(timezone.utc)
-                       .isoformat()[:16]}
+                       .isoformat()[:16], "tried": stamp}
         store[bare] = store[full]
     # ops4200 EODHD miss-retry tier
     retried = 0

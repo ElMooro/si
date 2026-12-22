@@ -5,9 +5,10 @@ import time
 from datetime import datetime, timezone
 
 import boto3
+from indicator_age import EURO, aged, policy_rate
 from macro_observations import CURATED_YOY, YOY_CONTRACT, finite, valid_yoy_row
 
-MARKER = "indicator-bus v1.1 source-definition-preserving macro contract"
+MARKER = "indicator-bus v1.2 aged-out source-definition-preserving macro contract"
 S3 = boto3.client("s3")
 BUCKET = "justhodl-dashboard-live"
 
@@ -54,6 +55,35 @@ def lambda_handler(event, context):
             gaps[sy] = {"reason": "curated_source_row_missing", "series_id": CURATED_YOY[sy]}
     origin["vault"] = len(bus)
 
+    # A policy rate comes from the BIS, which follows every central bank daily:
+    # the vault had bond yields for GB, DE, IT and July readings for twenty more.
+    fams = load("data/families.json").get("families") or {}
+    for cc in set(fams.get("INTR") or {}) | EURO | {k[:-4] for k in bus if k.endswith("INTR")}:
+        k = str(cc) + "INTR"
+        hit = policy_rate(k, fams.get("INTR"), now.date())
+        if hit:
+            bus[k] = {"v": hit[0], "asof": str(hit[1]).split(":")[-1], "src": hit[2], "unit": "Percent"}
+    old = {}
+
+    def age_out():
+        """Readings too old for their kind leave the bus, kept with their date."""
+        for k in list(bus):
+            gone, day = aged(k, bus[k].get("src"), bus[k].get("asof"), now.date())
+            if gone and k not in CURATED_YOY:
+                old[k] = bus.pop(k)
+    age_out()
+
+    # FRED series by their own ids, from the cache every day's report refills.
+    n0 = len(bus)
+    for sid, obs in (load("data/fred-cache.json") or {}).items():
+        if sid in bus or sid in CURATED_YOY or not isinstance(obs, list):
+            continue
+        rows = [o for o in obs if isinstance(o, dict) and finite(o.get("value")) is not None and o.get("date")]
+        if rows:
+            last = max(rows, key=lambda o: o["date"])
+            bus[sid] = {"v": last["value"], "asof": last["date"], "src": "fred:" + sid}
+    origin["fred_cache"] = len(bus) - n0
+
     te = load("data/te-feed.json").get("prices") or {}
     n0 = len(bus)
     for k, r in te.items():
@@ -61,8 +91,8 @@ def lambda_handler(event, context):
             bus[k] = {"v": r["value"], "asof": r.get("asof"),
                       "src": "te:" + str(r.get("cat", ""))[:30]}
     origin["te_extra"] = len(bus) - n0
+    age_out()
 
-    fams = load("data/families.json").get("families") or {}
     n0 = len(bus)
     for fam, d2 in fams.items():
         if not isinstance(d2, dict):
@@ -94,10 +124,14 @@ def lambda_handler(event, context):
                                              or r.get("src_key")
                                              or "")[:32]}
         origin[tag + "_extra"] = len(bus) - n0
+    age_out()
 
     doc = {"generated_at": datetime.now(timezone.utc).isoformat(),
-           "marker": MARKER, "schema_version": "1.1", "n": len(bus), "origin": origin,
-           "gaps": gaps, "macro_contract": YOY_CONTRACT,
+           "marker": MARKER, "schema_version": "1.2", "n": len(bus), "origin": origin,
+           "gaps": gaps, "aged_out": {"n": len(old), "rule": "price 14 days, positioning 35, policy rate 150, "
+                                      "monthly 215, yearly 760; undated copies of other files never count",
+                                      "newest": sorted(((str(r.get("asof"))[:10], k) for k, r in old.items()
+                                                        if str(r.get("src")).startswith("te")), reverse=True)[:40]}, "macro_contract": YOY_CONTRACT,
            "source_generated_at": v.get("generated_at"),
            "indicators": bus,
            "elapsed_s": round(time.time() - t0, 1)}
