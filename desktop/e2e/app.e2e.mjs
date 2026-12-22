@@ -427,11 +427,23 @@ try {
   {
     const row = await until(() => chartJs("(function(){if(!window.JHBetaLead||!window.jhToggleIndicator)return '';window.jhToggleIndicator('xbeta',false);var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0&&m.querySelector(\"[data-tog='xbeta']\"))){var b=document.getElementById('btn-ind');if(b)b.click();m=document.getElementById('menu');}var r=m&&m.querySelector(\"[data-tog='xbeta']\");if(!r)return '';var t=r.textContent.trim();r.click();var b2=document.getElementById('btn-ind');if(m.className.indexOf('on')>=0&&b2)b2.click();return t})()"), 120000, 3000);
     check('Indicators menu lists Beta vs leaders with the core six', /Beta vs leaders/.test(row || ''), row);
-    const read = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('xbeta'))window.jhToggleIndicator('xbeta',true);var v=document.querySelector(\".osc[data-oid='xbeta'] .osc-v\");return v&&/^Beta run /.test(v.textContent)?JSON.stringify({read:v.textContent,rec:/Rule set on 1996-2010/.test(v.title||''),tip:(v.title||'').slice(0,300)}):''})()"), 90000, 1000);
+    // 2026-12-22 (Khalid: "make sure you are comparing the real betas to the leaders for ex in crypto you will be comparing bitcoin and ethereum to altcoins"): each symbol reads its own market's leaders vs betas
+    const read = await until(() => chartJs("(function(){if(!window.jhIndicatorOn('xbeta'))window.jhToggleIndicator('xbeta',true);var v=document.querySelector(\".osc[data-oid='xbeta'] .osc-v\");return v&&/ · gap \\d+/.test(v.textContent)?JSON.stringify({read:v.textContent,rec:/Early years/.test(v.title||'')&&/Later years/.test(v.title||''),tip:(v.title||'').slice(0,300)}):''})()"), 90000, 1000);
     const bv = read ? JSON.parse(read) : null;
     check('Beta vs leaders pane draws with a reading and its tested record in the app', !!bv && bv.rec === true, bv);
     await sleep(2500);
     await windowShot('01j-beta-leaders');
+    const prevB = await chartJs("String(window.jhActive||'')");
+    const seen = {};
+    for (const [sym, want] of [['BTC-USD', 'Crypto'], ['SOL-USD', 'Crypto'], ['NVDA', 'Chips'], ['GLD', 'Gold'], ['SPY', 'US market']]) {
+      await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol(" + JSON.stringify(sym) + ");return 1})()");
+      const rv = await until(() => chartJs("(function(){if(String(window.jhActive||'')!==" + JSON.stringify(sym) + "||(window.lastBars||[]).length<200)return '';if(!window.jhIndicatorOn('xbeta'))window.jhToggleIndicator('xbeta',true);var v=document.querySelector(\".osc[data-oid='xbeta'] .osc-v\");return v&&/ · gap \\d+/.test(v.textContent)?v.textContent:''})()"), 90000, 1500);
+      seen[sym] = rv;
+      await sleep(2000);
+      await windowShot('01j-beta-leaders-' + sym.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    }
+    check('Beta vs leaders reads each market\'s own leaders vs betas: bitcoin + ether vs altcoins on coins, chips on NVDA, gold vs miners on GLD', /^Crypto · /.test(seen['BTC-USD'] || '') && /^Crypto · /.test(seen['SOL-USD'] || '') && /^Chips · /.test(seen['NVDA'] || '') && /^Gold · /.test(seen['GLD'] || '') && /^US market · /.test(seen['SPY'] || ''), seen);
+    if (prevB && prevB !== 'SPY') await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol(" + JSON.stringify(prevB) + ");return 1})()");
     await chartJs("(function(){window.jhToggleIndicator('xbeta',false);return 1})()");
   }
 

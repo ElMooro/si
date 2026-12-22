@@ -238,6 +238,7 @@ def screener(api, **kw):
     """US-listed companies only (FMP's screener also returns the same company's listings in London, Frankfurt, ...)."""
     base = {"country": "US", "isEtf": "false", "isFund": "false", "isActivelyTrading": "true", "limit": 3000}
     base.update(kw)
+    base = {k: v for k, v in base.items() if v != ""}
     rows = api.get("company-screener", **base)
     out = []
     for x in rows if isinstance(rows, list) else []:
@@ -266,8 +267,10 @@ def load_meta(client, api, today, notes, budget_end, force=False):
             for g in G.GROUPS:
                 if g.get("industries") and (g.get("extra") or g.get("extra_only")):
                     cap = 300000000 if g.get("extra_only") else 1000000000
+                    # miners are mostly Canadian, South African or Australian companies listed in New York: US listing, any home
+                    kw = {"country": ""} if g.get("extra_only") else {}
                     for ind in g["industries"]:
-                        for x in screener(api, industry=ind, marketCapMoreThan=cap):
+                        for x in screener(api, industry=ind, marketCapMoreThan=cap, **kw):
                             extra[norm(x["symbol"])] = [x.get("sector") or "", x.get("industry") or ind,
                                                         round((x.get("marketCap") or 0) / 1e9, 2)]
             small = screener(api, marketCapMoreThan=300000000, marketCapLowerThan=3000000000)
