@@ -162,7 +162,7 @@
     try { root.localStorage.setItem(storeKey(), JSON.stringify(D)); } catch (e) {}
     applying = false; QT = {}; render();
     try { root.dispatchEvent(new CustomEvent("jh-tvwl-changed")); } catch (e) {}
-    setTimeout(function () { topUpTV(); }, 0);
+    setTimeout(function () { if (takeStars()) render(); topUpTV(); }, 0);
   }
   function onAccount(u) {
     var uid = u && u.id ? u.id : null;
@@ -543,6 +543,21 @@
       D.tvAt = at; save(); render();
       if (added || made) toast("TradingView update: " + added + " new symbols" + (made ? ", " + made + " new lists" : ""));
     });
+  }
+  // The star on a stock's research page (why.html) saves to an older list of this browser that only one old page still shows.
+  // Each starred ticker comes into a list "Starred" once; one that is already in a list, or was taken out here, stays as it is.
+  function takeStars() {
+    if (!D.seeded) return 0;
+    var st = []; try { st = JSON.parse(root.localStorage.getItem("justhodl_watchlist_v1") || "[]"); } catch (e) {}
+    if (!Array.isArray(st) || !st.length) return 0;
+    var took = D.starTaken = D.starTaken || [], fresh = [], all = {};
+    Object.keys(D.lists).forEach(function (k) { (D.lists[k].items || []).forEach(function (x) { all[String(x).toUpperCase().replace(/^[A-Z]+:/, "")] = 1; }); });
+    st.forEach(function (t) {
+      t = String(t || "").trim().toUpperCase(); if (!/^[A-Z0-9][A-Z0-9.\-]{0,11}$/.test(t) || took.indexOf(t) >= 0) return;
+      took.push(t); if (!all[t]) fresh.push(t);
+    });
+    if (fresh.length) { if (D.lists.stars) D.lists.stars.items = D.lists.stars.items.concat(fresh); else addList("Starred", fresh, { id: "stars", front: true }); save(); }
+    return fresh.length;
   }
   function noteTvDrop(L, items) {
     if (!L || !items.length) return;
@@ -1923,7 +1938,7 @@
     (function tryMount() {
       if (!mount()) { if (++tries < 120) setTimeout(tryMount, 250); return; }
       render();
-      seed().then(function () { render(); return topUpTV(); });
+      seed().then(function () { takeStars(); render(); return topUpTV(); });
     })();
     railHook(); trackActive(); keys();
     // tags written by another page or frame of the site (the economic calendar): join them into the open copy

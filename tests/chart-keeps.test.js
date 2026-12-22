@@ -53,3 +53,12 @@ test('on a phone the icon rows fold into one button, and the watchlist has its o
   assert.match(ui,/"\.jhfu-fold\{display:none!important\}@media/,'nothing changes on a wider screen');
   assert.match(w,/act === "shut"\) \{ if \(root\.jhWatchUnpin\) root\.jhWatchUnpin\(\);/); assert.match(w,/#jhwl \.wl-shut\{display:none!important\}@media\(max-width:720px\)/);
 });
+
+test('a stock starred on its research page reaches the chart watchlist, once',()=>{
+  const w=read('jh-tv-watchlist.js'), body=w.slice(w.indexOf('  function takeStars() {'), w.indexOf('  function noteTvDrop('));
+  const D={seeded:true,order:['a'],lists:{a:{items:['NASDAQ:NVDA','SPY']}}}, saved=[];
+  const run=new Function('D','root','addList','save',body+'return takeStars;')(D,{localStorage:{getItem:()=>JSON.stringify(['NVDA','KO','bad ticker!','ko'])}},(n,i,o)=>{D.lists[o.id]={name:n,items:i};},()=>saved.push(1));
+  assert.equal(run(),1); assert.deepEqual(D.lists.stars.items,['KO']); assert.equal(run(),0);
+  D.lists.stars.items=[]; assert.equal(run(),0,'taken out here stays out'); assert.equal(saved.length,1);
+  assert.match(read('why.html'),/justhodl_watchlist_v1/); assert.match(w,/takeStars\(\); render\(\)/);
+});
