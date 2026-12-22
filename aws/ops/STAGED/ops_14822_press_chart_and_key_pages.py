@@ -16,9 +16,9 @@ import _press as P  # noqa: E402
 NAME = "ops_14822_press_chart_and_key_pages"
 KEY = [("chart.html?symbol=SPY", 170, 5), ("chart-pro.html?symbol=SPY", 90, 2)]
 PAGES = ["index.html", "decisions.html", "sell.html", "best-trades.html", "buy-check.html", "buy-screener.html", "pick-models.html", "proven-tools.html", "proven-portfolio.html",
-         "live-scorecard.html", "theme-heat.html", "custom-heatmap.html", "market-map.html", "portfolio.html", "portfolio-risk.html", "portfolio-builder.html", "risk-reward.html", "asset-picker.html",
+         "live-scorecard.html", "theme-heat.html", "my-heatmap.html", "heatmap.html", "universe-heatmap.html", "market-map.html", "portfolio.html", "my-portfolio.html", "portfolio-lab.html", "portfolio-manager.html", "risk-engine.html", "risk-sizer.html", "factor-risk.html", "portfolio-builder.html", "risk-reward.html", "asset-picker.html",
          "opportunity-finder.html", "combined-score.html", "regime-board.html", "quant-tools.html", "alarm-board.html", "crisis-score.html", "watchlist.html", "watchlists.html", "screener.html",
-         "bb-go.html", "alerts.html", "engine-data.html", "earnings.html", "econ-calendar.html", "crypto-pressure.html", "smart-money-footprints.html", "data.html", "workspace.html", "why.html?ticker=NVDA",
+         "bb-go.html", "tv-watchlist-tape.html", "alerts.html", "engine-data.html", "earnings.html", "econ-calendar.html", "crypto-pressure.html", "smart-money-footprints.html", "data.html", "workspace.html", "why.html?ticker=NVDA",
          "sector-tilt.html", "etf-holdings-desk.html", "retail-flow.html", "momentum-map.html", "money-flow-map.html", "dollar-indexes.html", "securities-held-outright.html", "unemployment.html", "institutional-money.html"]
 
 
