@@ -26,22 +26,31 @@ def _rows(n):
     return [["2026-01-%02d" % (i + 1), 1.0, 1.0, 1.0, 1.0, None] for i in range(n)]
 
 
-def test_the_new_ticker_is_asked_first_and_an_old_bank_is_replaced(monkeypatch):
+def _with(asked, run, forget=False):
+    """The lane with FMP answered here, put back as it was afterwards (this suite calls tests with no fixtures)."""
+    was = F.history, F.key, dict(F._CHANGED)
+    F.history, F.key = (lambda sym, pages=4: asked.append(sym) or _rows(20)), (lambda: "k")
+    F._CHANGED.update({"at": 0.0, "map": {}})
+    try:
+        return run()
+    finally:
+        F.history, F.key = was[:2]
+        F._CHANGED.update(was[2])
+
+
+def test_the_new_ticker_is_asked_first_and_an_old_bank_is_replaced():
     old = gzip.compress(json.dumps({"fmp_symbol": "BK", "ohlc": _rows(9)}).encode())
     s3 = S3({F.CHANGES: json.dumps({"renamed": {"BK": {"to": "BNY"}, "ZZ": {"to": "BF.B"}}}).encode(), F._s3_key("NYSE:BK"): old})
     asked = []
-    monkeypatch.setattr(F, "history", lambda sym, pages=4: asked.append(sym) or _rows(20))
-    monkeypatch.setattr(F, "key", lambda: "k")
-    monkeypatch.setitem(F._CHANGED, "at", 0.0)
-    out = F.bars(s3, "b", "NYSE:BK")
-    assert asked == ["BNY"] and out["fmp_symbol"] == "BNY" and len(out["ohlc"]) == 20
-    assert F.now_called(s3, "b", "NYSE:ZZ") == "BF-B" and F.now_called(s3, "b", "NASDAQ:AAPL") is None and F.now_called(s3, "b", "XETR:BK") is None
+
+    def run():
+        out = F.bars(s3, "b", "NYSE:BK")
+        assert asked == ["BNY"] and out["fmp_symbol"] == "BNY" and len(out["ohlc"]) == 20
+        assert F.now_called(s3, "b", "NYSE:ZZ") == "BF-B" and F.now_called(s3, "b", "NASDAQ:AAPL") is None and F.now_called(s3, "b", "XETR:BK") is None
+    _with(asked, run)
 
 
-def test_without_the_list_nothing_changes(monkeypatch):
+def test_without_the_list_nothing_changes():
     asked = []
-    monkeypatch.setattr(F, "history", lambda sym, pages=4: asked.append(sym) or _rows(20))
-    monkeypatch.setattr(F, "key", lambda: "k")
-    monkeypatch.setitem(F._CHANGED, "at", 0.0)
-    monkeypatch.setitem(F._CHANGED, "map", {})
-    assert F.bars(S3({}), "b", "NYSE:BK")["fmp_symbol"] == "BK" and asked == ["BK"]
+    out = _with(asked, lambda: F.bars(S3({}), "b", "NYSE:BK"))
+    assert out["fmp_symbol"] == "BK" and asked == ["BK"]
