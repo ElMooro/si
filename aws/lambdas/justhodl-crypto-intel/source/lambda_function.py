@@ -2985,7 +2985,7 @@ def risk(fg,fn,st,gl,tech):
     # Reported stock snapshots do not establish mint/burn transactions or cash flow.
     # No stablecoin flow vote is admissible, including legacy packet labels.
 
-    mc=(gl.get('mcap_change_24h') or 0) if isinstance(gl,dict) else 0
+    mc=gl.get('mcap_change_24h',0) if isinstance(gl,dict) else 0
 
 
 
