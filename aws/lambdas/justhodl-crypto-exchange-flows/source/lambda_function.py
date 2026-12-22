@@ -23,6 +23,8 @@ s3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/crypto-exchange-flows.json"
 HIST_KEY = "data/crypto-exchange-flows-history.json"
+MOVE_X = 10        # a day this many times the usual daily size is an exchange moving its own coins
+MAX_MOVES = 3      # more such days than this in 30 and the month is not ranked
 CM = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
 
 
@@ -59,6 +61,23 @@ def cm_series(asset, metrics, start="2023-01-01"):
     return out
 
 
+def wallet_moves(netf):
+    """The days an exchange moved its own coins, by date.
+
+    Coin Metrics counts coins by the wallets it knows. When an exchange shifts its own cold storage to wallets not yet tagged,
+    the day reads as an enormous outflow (213,000 bitcoin on Dec 10 2026, more than any whole month before it). Customers did
+    not do that, so a day more than 10 times the usual size of the year before it is set aside, and listed."""
+    out, dates = {}, sorted(netf)
+    for i, d in enumerate(dates):
+        past = [abs(netf[x]) for x in dates[max(0, i - 365):i] if x not in out]
+        if len(past) < 60:
+            continue
+        usual = sorted(past)[len(past) // 2]
+        if usual > 0 and abs(netf[d]) > MOVE_X * usual:
+            out[d] = round(netf[d], 1)
+    return out
+
+
 def _cum(series_map, dates, end_i, window):
     lo = max(0, end_i - window + 1)
     return sum(series_map[dates[i]] for i in range(lo, end_i + 1))
@@ -80,7 +99,9 @@ def build(asset):
     ndates = sorted(netf)
     if len(ndates) < 90:
         return {"_err": "insufficient netflow history"}
-    nvals = [netf[d] for d in ndates]
+    moves = wallet_moves(netf)
+    for d in moves:
+        netf[d] = 0.0          # not a customer flow: the day adds nothing either way
     cur = ndates[-1]
     ci = len(ndates) - 1
     cum7 = _cum(netf, ndates, ci, 7)
@@ -104,6 +125,11 @@ def build(asset):
         regime = ("HEAVY DISTRIBUTION (inflow)" if pct >= 80 else "DISTRIBUTION" if pct >= 60
                   else "HEAVY ACCUMULATION (outflow)" if pct <= 20 else "ACCUMULATION" if pct <= 40
                   else "BALANCED")
+
+    recent = [{"date": d, "coins": moves[d]} for d in ndates[-30:] if d in moves]
+    if len(recent) > MAX_MOVES:
+        # too much of the month is the exchanges' own housekeeping to say what customers did
+        pct, regime, trend = None, "NOT READABLE (exchanges moved their own wallets on %d of 30 days)" % len(recent), None
 
     # ── event study: 30d cum netflow vs forward price (point-in-time percentile) ──
     es = {}
@@ -148,6 +174,7 @@ def build(asset):
 
     return {"netflow_today": round(netf[cur], 1), "cum_7d": round(cum7, 1), "cum_30d": round(cum30, 1),
             "cum_30d_pctile": pct, "regime": regime, "trend": trend,
+            "own_wallet_moves_30d": recent, "own_wallet_moves_total": len(moves),
             "flow_in_today": round(s[cur].get("FlowInExNtv", 0), 1) if cur in s else None,
             "flow_out_today": round(s[cur].get("FlowOutExNtv", 0), 1) if cur in s else None,
             "price": round(price.get(cur, 0), 1), "event_study": es}
@@ -155,7 +182,7 @@ def build(asset):
 
 def lambda_handler(event, context):
     t0 = time.time()
-    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "version": "1.0"}
+    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "version": "1.1"}
     diag = []
     for a in ("btc", "eth"):
         try:
@@ -167,8 +194,9 @@ def lambda_handler(event, context):
     btc = out.get("btc") or {}
     out["regime"] = btc.get("regime")
     out["cum_30d_btc"] = btc.get("cum_30d")
-    out["interpretation"] = (("BTC 30d exchange netflow %s BTC (%sth pctile) — %s"
-                              % (btc.get("cum_30d"), btc.get("cum_30d_pctile"), btc.get("regime")))
+    out["interpretation"] = (("BTC 30d exchange netflow %s BTC (%s) — %s"
+                              % (btc.get("cum_30d"), ("%sth pctile" % btc["cum_30d_pctile"]) if btc.get("cum_30d_pctile") is not None
+                                 else "not ranked", btc.get("regime")))
                              if btc.get("regime") else None)
 
     try:
