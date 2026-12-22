@@ -97,6 +97,24 @@ class T(unittest.TestCase):
         lla = {s["id"] for s in self.s3.j(E.OUT["defillama"])["series"]}
         self.assertIn("tvl.protocol.aave", lla)
 
+    def test_dex_volume_by_chain(self):
+        t0 = 1609459200
+
+        def chains(url):
+            if "/overview/dexs?" in url and "excludeTotalDataChart=true" in url:
+                return {"allChains": ["Chain %d" % i for i in range(12)]}
+            if "/overview/dexs/" in url:
+                k = int(url.split("Chain%20")[1].split("?")[0])
+                return {"totalDataChart": [[t0 + i * DAY, 100.0 * (k + 1)] for i in range(400)]}
+            return fake(url)
+        E.lambda_handler({"sources": ["defillama"]}, None, fetch=chains)
+        d = self.s3.j(E.DEX)
+        self.assertEqual(d["chains"][0]["chain"], "Chain 11")
+        self.assertEqual((d["chains"][0]["d1"], d["chains"][0]["d7"], d["chains"][0]["y30"]), (1200, 8400, 36000))
+        self.assertEqual(d["chains"][0]["w"][-1][1], 8400)
+        self.assertIn("dex.chain.chain-11", {s["id"] for s in self.s3.j(E.OUT["defillama"])["series"]})
+        self.assertIn("activity.dexs.dailyvolume", {s["id"] for s in self.s3.j(E.OUT["defillama"])["series"]})
+
     def test_day(self):
         self.assertEqual(E.day("1511913600"), "2017-11-29")
         self.assertEqual(E.day(1511913600000), "2017-11-29")

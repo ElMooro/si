@@ -1,4 +1,4 @@
-"""justhodl-crypto-history-bank 1.0.0 - DefiLlama and Deribit histories as named series.
+"""justhodl-crypto-history-bank 1.1.0 - DefiLlama and Deribit histories as named series.
 
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart. DefiLlama and
 Deribit feed several crypto desks, but those engines keep only today's figures, so their provider pages had nothing to list.
@@ -9,12 +9,14 @@ This engine keeps their free public daily histories:
     TVL of the 30 largest protocols
     stablecoins: all USD-pegged supply, each peg type, and the 25 largest coins
     DEX volume, fees, revenue, options and perpetuals volume (daily totals)
+    DEX volume on each blockchain (1.1.0, 2026-12-22): 24 hours, 7 and 30 days for the 120 busiest, daily history for the 40 largest
   Deribit (www.deribit.com public API; free, no key)
     DVOL implied volatility index for bitcoin and ether (and any other currency Deribit answers for), daily close, high, low
 
   FILES  data/warm/defillama/series.json.gz   every DefiLlama series (read by provider series as "defillama")
          data/warm/deribit/series.json.gz     every Deribit series (provider "deribit")
          data/crypto-history-bank.json        summary
+         data/dex-by-chain.json               DEX volume by blockchain, with weekly history
          data/warm/crypto-history-bank/_state.json  lease, errors
   Each source is asked once per run; a source that fails keeps its last good series.
 """
@@ -29,16 +31,18 @@ import urllib.request
 from datetime import datetime, timezone
 
 ENGINE = "justhodl-crypto-history-bank"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BUDGET_S = int(os.environ.get("CHB_BUDGET_S", "800") or 800)
 ROOT = "data/warm/crypto-history-bank/"
 STATE = ROOT + "_state.json"
 OUT = {"defillama": "data/warm/defillama/series.json.gz", "deribit": "data/warm/deribit/series.json.gz"}
 SUMMARY = "data/crypto-history-bank.json"
+DEX = "data/dex-by-chain.json"
 UA = {"User-Agent": "JustHodl research crypto-history-bank/" + VERSION, "Accept": "application/json"}
 LLAMA, STABLE, DERIBIT = "https://api.llama.fi", "https://stablecoins.llama.fi", "https://www.deribit.com/api/v2/public"
 N_CHAINS, N_PROTOCOLS, N_STABLES = 40, 30, 25
+N_DEX, N_DEX_HIST = 120, 40
 DVOL_CCY = ("BTC", "ETH", "SOL", "XRP")
 OVERVIEWS = (("dexs", "dailyVolume", "DEX trading volume"), ("fees", "dailyFees", "Fees paid by users"),
              ("fees", "dailyRevenue", "Protocol revenue"), ("options", "dailyNotionalVolume", "Options notional volume"),
@@ -219,6 +223,58 @@ def llama(fetch, errors):
     return out
 
 
+def dex_chains(fetch, errors):
+    """DEX volume on each chain: (series for the 40 largest, table rows for the 120 busiest)."""
+    from concurrent.futures import ThreadPoolExecutor
+    q = "excludeTotalDataChart=%s&excludeTotalDataChartBreakdown=true&dataType=dailyVolume"
+    try:
+        names = (fetch(LLAMA + "/overview/dexs?" + q % "true") or {}).get("allChains") or []
+    except Exception as e:  # noqa: BLE001
+        errors.append("DEX chains: %s" % str(e)[:160])
+        return [], []
+
+    def one(c):
+        if left() < 60:
+            return None
+        try:
+            return c, fetch(LLAMA + "/overview/dexs/" + urllib.parse.quote(str(c)) + "?" + q % "false")
+        except Exception as e:  # noqa: BLE001
+            errors.append("DEX volume on %s: %s" % (c, str(e)[:80]))
+            return None
+    with ThreadPoolExecutor(4) as ex:                               # DefiLlama lists the busiest chains first
+        got = [x for x in ex.map(one, names[:N_DEX]) if x and isinstance(x[1], dict)]
+    rows = []
+    for c, d in got:
+        o = obs_of((r[0], r[1]) for r in d.get("totalDataChart") or [] if isinstance(r, (list, tuple)) and len(r) >= 2)
+        if o and o[-1][0] == now().strftime("%Y-%m-%d"):
+            o = o[:-1]                                              # today is not over
+        if len(o) < 3:
+            continue
+        v = [x[1] for x in o]
+        yr = sum(v[-395:-365]) if len(v) >= 395 else None
+        m30 = sum(v[-30:])
+        rows.append({"chain": c, "d1": v[-1], "d7": sum(v[-7:]), "d30": m30, "p30": sum(v[-60:-30]) if len(v) >= 60 else None, "y30": yr or None,
+                     "date": o[-1][0], "from": o[0][0], "obs": o})
+    rows.sort(key=lambda r: -r["d30"])
+    out = [series("dex.chain." + slug(r["chain"]), "DEX trading volume on %s, daily" % r["chain"], "US dollars", "dex-chains", "DEX volume by chain", r["obs"])
+           for r in rows[:N_DEX_HIST]]
+    return out, rows
+
+
+def dex_doc(rows):
+    """The page's document: every chain's totals, and 7-day volume each Sunday for the 40 largest."""
+    from datetime import date
+    out = []
+    for i, r in enumerate(rows):
+        w = []
+        if i < N_DEX_HIST:
+            o = r["obs"]
+            w = [[o[k][0], round(sum(x[1] for x in o[k - 6:k + 1]))] for k in range(6, len(o)) if date.fromisoformat(o[k][0]).weekday() == 6 or k == len(o) - 1]
+        out.append(dict({k: (round(v) if isinstance(v, float) else v) for k, v in r.items() if k != "obs"}, w=w))
+    return {"engine": ENGINE, "version": VERSION, "generated_at": now().isoformat(timespec="seconds"), "source": "DefiLlama", "link": "https://defillama.com/dexs/chains",
+            "total30": round(sum(r["d30"] for r in rows)), "chains": out}
+
+
 # ---------------------------------------------------------------- Deribit DVOL
 def deribit(fetch, errors):
     out = []
@@ -268,6 +324,11 @@ def lambda_handler(event=None, context=None, fetch=None):
         errors = []
         try:
             got = fn(fetch, errors)
+            if name == "defillama":
+                more, rows = dex_chains(fetch, errors)
+                got += more
+                if len(rows) >= 10:
+                    jput(DEX, dex_doc(rows))
         except Exception as e:  # noqa: BLE001
             got, errors = [], errors + ["%s" % str(e)[:200]]
         old = jget(OUT[name]) or {}
