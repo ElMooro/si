@@ -334,6 +334,10 @@ try {
     await chartJs("(function(){var b=document.querySelector(\"#rngbar [data-view='screen']\");if(b)b.click();return 1})()");
     await chartJs("(function(){var b=document.querySelector('#jhcs > button');if(b)b.click();var g=document.querySelector('#jhcs-m [data-go=pro]');if(g)g.click();return 1})()");
     const tb = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}if(!d)return '';var r=d.getElementById('jhdk-rail'),b=d.getElementById('jhdk-bar'),s=d.getElementById('jhcs');return r&&b&&s?JSON.stringify({src:f.getAttribute('src'),rail:r.querySelectorAll('button').length,bar:b.querySelectorAll('[data-tool]').length,menu:s.innerText}):''})()"), 120000, 1000);
+    // 2026-12-22: the second chart draws with the main chart's tools (jh-chart-pro-draw.js)
+    const sdr = await until(() => chartJs("(function(){var f=document.querySelector('#jh-second iframe');var w=null;try{w=f&&f.contentWindow}catch(e){}if(!w||!w.JHProDraw||!w.JHDrawPro||!w.JHDrawPro.ready||!w.jhDrawCore)return '';var C=w.jhDrawCore,b=C.bars();if(b.length<50)return '';var n=C.drawings().length,d={id:C.uid(),kind:'trend',v:2,color:'#f7931a',w:2,points:[{time:b[b.length-40].time,price:b[b.length-40].close},{time:b[b.length-5].time,price:b[b.length-5].close}]};C.add(d);var g=[].slice.call(w.document.querySelectorAll('.jhdk-svg [data-dp]')).filter(function(e){return e.getAttribute('data-dp')===d.id})[0];var out={n:C.drawings().length-n,drawn:!!g,lines:w.document.querySelectorAll('#jhdk-rail [data-grp]').length,v:w.JHDrawPro.VERSION};C.remove(d.id);return JSON.stringify(out)})()"), 60000, 1000);
+    const sdv = sdr ? JSON.parse(sdr) : null;
+    check('the second chart draws with the main chart\'s tools', !!sdv && sdv.n === 1 && sdv.drawn && sdv.lines >= 10, sdv);
     const tv = tb ? JSON.parse(tb) : null;
     check('chart menu opens the second chart with its left tool bar and bottom bar', !!tv && tv.rail >= 15 && tv.bar >= 10 && /Second chart/.test(tv.menu), tv);
     await sleep(5000);
@@ -673,13 +677,14 @@ try {
     if (prevSym && prevSym !== 'ETH-USD') await chartJs("(function(){if(window.jhGoSymbol)window.jhGoSymbol(" + JSON.stringify(prevSym) + ");var s=document.querySelector(\"#rngbar [data-view='screen']\");if(s)s.click();return 1})()");
     await sleep(2500);
   }
-  // ---- Drawing tools like TradingView (Khalid, 2026-12-17): white lines, two clicks to place, drag, edit bar, undo / redo cover moves and style edits ----
+  // 2026-12-22 (Khalid: "Make my drawing tools on the chart just like them"): version 2, one orange look, press-drag-release, thickness from a list, undo on the keys and under More
+  // ---- Drawing tools like TradingView (Khalid, 2026-12-17): two clicks to place, drag, edit bar, undo / redo cover moves and style edits ----
   {
     const T2 = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a), [fn.toString(), arg]);
     const mouse = (steps) => T2((t, st) => t.mouseInTab('chart', st), steps);
     const ready = await until(() => chartJs("(function(){var C=window.jhDrawCore,D=window.JHDrawPro;if(!C||!D||!D.debug||!C.history)return '';var b=C.bars();if(!b||b.length<50)return '';var r=document.getElementById('chart').getBoundingClientRect();return JSON.stringify({l:r.left,t:r.top,w:r.width,h:r.height,v:D.VERSION,n:C.drawings().length})})()"), 120000, 1500);
     const R0 = ready ? JSON.parse(ready) : null;
-    check('drawing tools load in the app (version 1.1 or later)', !!R0 && /^1\.[1-9]/.test(R0.v), R0);
+    check('drawing tools load in the app (version 2 or later)', !!R0 && /^([2-9]|\d\d)\./.test(R0.v), R0);
     if (R0) {
       const at = (fx, fy) => ({ x: R0.l + R0.w * fx, y: R0.t + R0.h * fy });
       const click = (q) => [{ type: 'mouseMove', x: q.x, y: q.y }, { type: 'mouseDown', x: q.x, y: q.y }, { type: 'mouseUp', x: q.x, y: q.y }];
@@ -689,7 +694,7 @@ try {
       await mouse([...click(a), { type: 'mouseMove', x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, ...click(b), { wait: 400 }]);
       const placed = JSON.parse(await chartJs("(function(){var C=window.jhDrawCore,d=C.drawings(),z=d[d.length-1];if(!z)return 'null';var el=document.querySelector('#chart svg [data-dp=\"'+z.id+'\"]');var st=el?[].slice.call(el.querySelectorAll('[stroke]')).filter(function(e){return e.tagName!=='circle'}).map(function(e){return (e.getAttribute('stroke')||'').toLowerCase()}):[];return JSON.stringify({n:d.length,id:z.id,kind:z.kind,pts:z.points,strokes:st})})()"));
       const h1 = await hist();
-      check('two clicks place a white trend line (one undo step)', !!placed && placed.n === R0.n + 1 && placed.kind === 'trend' && placed.strokes.indexOf('#ffffff') >= 0 && placed.strokes.indexOf('#2962ff') < 0 && h1.last === 'add', { placed, h1 });
+      check('two clicks place a trend line in the one look every tool has (one undo step)', !!placed && placed.n === R0.n + 1 && placed.kind === 'trend' && placed.strokes.some((c) => c === '#f7931a' || c === '#ffc428') && placed.strokes.indexOf('#2962ff') < 0 && h1.last === 'add', { placed, h1 });
       // drag the line by its body
       await chartJs("window.jhDrawCore.setTool('cursor')");
       const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -700,19 +705,29 @@ try {
       const movedOk = !!dragged.pts && JSON.stringify(dragged.pts) !== JSON.stringify(placed.pts);
       check('dragging the line moves it and shows the edit bar (one undo step)', movedOk && dragged.bar && h2.undo === h1.undo + 1 && h2.last === 'edit', { dragged, h2 });
       // style edit from the bar: width
-      const w = JSON.parse(await chartJs("(function(){var b=document.querySelector('#jhdp-bar button[data-a=width]');if(!b)return 'null';b.click();var z=window.jhDrawCore.drawings().filter(function(x){return x.id==='" + placed.id + "'})[0];return JSON.stringify({w:z.w,undoBtn:!!document.querySelector('#jhdp-bar button[data-a=undo]')})})()"));
+      const w = JSON.parse(await chartJs("(function(){var b=document.querySelector('#jhdp-bar button[data-a=width]');if(!b)return 'null';b.click();var o=document.querySelector('#jhdp-pop [data-w=\"3\"]');if(!o)return 'null';o.click();var z=window.jhDrawCore.drawings().filter(function(x){return x.id==='" + placed.id + "'})[0];return JSON.stringify({w:z.w,btns:[].slice.call(document.querySelectorAll('#jhdp-bar button')).map(function(q){return q.dataset.a})})})()"));
       const h3 = await hist();
-      check('width from the bar is its own undo step, and the bar has undo / redo', !!w && w.undoBtn && h3.undo === h2.undo + 1, { w, h3 });
+      check('thickness from the bar is its own undo step, and the bar has settings, alert, lock, delete and more', !!w && w.w === 3 && ['tpl', 'color', 'width', 'style', 'set', 'alert', 'lock', 'del', 'more'].every((q) => w.btns.indexOf(q) >= 0) && h3.undo === h2.undo + 1, { w, h3 });
       await windowShot('01d2-drawing-tools');
       // Ctrl+Z twice: width back, then the drag back
       await mouse([{ type: 'mouseMove', x: at(0.8, 0.8).x, y: at(0.8, 0.8).y }, { key: 'z', mods: ['control'] }, { wait: 300 }]);
       const u1 = JSON.parse(await chartJs("JSON.stringify(window.jhDrawCore.drawings().filter(function(x){return x.id==='" + placed.id + "'})[0]||null)"));
-      await chartJs("(function(){var b=document.querySelector('#jhdp-bar button[data-a=undo]');if(b&&!b.disabled){b.click();return 'bar'}window.jhDrawCore.undo();return 'core'})()");
+      await chartJs("(function(){window.jhDrawCore.undo();return 'core'})()");
       const u2 = JSON.parse(await chartJs("JSON.stringify(window.jhDrawCore.drawings().filter(function(x){return x.id==='" + placed.id + "'})[0]||null)"));
       check('Ctrl+Z undoes the width, then undo puts the line back where it was placed', !!u1 && u1.w !== w.w && !!u2 && JSON.stringify(u2.points) === JSON.stringify(placed.pts), { u1w: u1 && u1.w, u2: u2 && u2.points, placed: placed.pts });
       await mouse([{ key: 'y', mods: ['control'] }, { wait: 300 }]);
       const r1 = JSON.parse(await chartJs("JSON.stringify(window.jhDrawCore.drawings().filter(function(x){return x.id==='" + placed.id + "'})[0]||null)"));
       check('Ctrl+Y redoes the drag', !!r1 && JSON.stringify(r1.points) === JSON.stringify(dragged.pts), { r1: r1 && r1.points });
+      // press, drag, release places a rectangle; the settings window opens and Cancel leaves it as it was
+      await chartJs("(function(){window.jhDrawCore.sel(null);window.jhDrawCore.setTool('rect');return 1})()");
+      const q1 = at(0.20, 0.62), q2 = at(0.40, 0.80), qm = [];
+      for (let i = 1; i <= 8; i++) qm.push({ type: 'mouseMove', x: q1.x + (q2.x - q1.x) * i / 8, y: q1.y + (q2.y - q1.y) * i / 8 });
+      await mouse([{ type: 'mouseMove', x: q1.x, y: q1.y }, { type: 'mouseDown', x: q1.x, y: q1.y }, ...qm, { type: 'mouseUp', x: q2.x, y: q2.y }, { wait: 500 }]);
+      const box = JSON.parse(await chartJs("(function(){var C=window.jhDrawCore,d=C.drawings(),z=d[d.length-1];if(!z||z.kind!=='rect')return 'null';var n=document.querySelectorAll('#chart svg [data-dp=\"'+z.id+'\"] .jhdp-h').length;window.JHDrawPro.openSettings(z.id);var g=!!document.querySelector('#jhdp-dlg .dx');return JSON.stringify({id:z.id,pts:z.points.length,handles:n,dialog:g})})()"));
+      await windowShot('01d4-rect-settings');
+      await chartJs("(function(){var x=document.querySelector('#jhdp-dlg [data-x]');if(x)x.click();return 1})()");
+      check('one press, drag and release draws a rectangle with eight handles, and its settings window opens', !!box && box.pts === 2 && box.handles === 8 && box.dialog, box);
+      if (box) await chartJs("window.jhDrawCore.remove('" + box.id + "')");
       // a fib, placed with two clicks, selected so its levels and bar show
       await chartJs("(function(){window.jhDrawCore.sel(null);window.jhDrawCore.setTool('fib');return 1})()");
       const f1 = at(0.62, 0.70), f2 = at(0.80, 0.25);
