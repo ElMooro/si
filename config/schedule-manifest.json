@@ -16142,6 +16142,21 @@
    ]
   },
   {
+   "expr": "cron(15 6 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-portfolio-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-portfolio",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(15 23 * * ? *)",
    "group": "default",
    "kind": "scheduler",
