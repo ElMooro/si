@@ -227,8 +227,7 @@ def boj_m2(today):
 def china_m2():
     """China M2, trillion yuan, from the system's own bank of the People's Bank of China tables."""
     book = china_money_read.load(S3)
-    h = (json.loads(S3.get_object(Bucket=BUCKET, Key=china_money_read.DOCUMENT)["Body"].read()).get("history") or {}) \
-        if book.get("ok") else {}
+    h = ((book.get("doc") or {}).get("history") or {}) if book.get("ok") else {}
     return {m: v for m, v in zip(h.get("months") or [], h.get("m2_trn") or []) if v}
 
 

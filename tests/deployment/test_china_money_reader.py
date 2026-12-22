@@ -118,7 +118,8 @@ def test_only_the_bank_writes_the_reading_and_every_other_engine_reads_it_throug
         if "china-money.json" in text or "china_money_read" in text:
             named.append((path.parts[-3], path.name, "china_money_read" in text))
     engines = {e for e, _, _ in named}
-    assert engines == {"justhodl-china-money", "justhodl-china-liquidity", "justhodl-boom-stage", "justhodl-global-tide"}, engines
+    assert engines == {"justhodl-china-money", "justhodl-china-liquidity", "justhodl-boom-stage", "justhodl-global-tide",
+                       "justhodl-gap-metrics"}, engines      # Dec 22 2026: China's M2 in the world money supply
     for engine, name, through_reader in named:
         assert engine == "justhodl-china-money" or through_reader, (engine, name)
     bank = "\n".join(src("justhodl-china-money", n) for n in ("lambda_function.py", "china_money.py", "pboc_tables.py"))
