@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 15609 - what the site's series address answers for the new crypto series (Khalid, 2026-12-22). Read only; prints no keys."""
+"""ops 15609 - what the site's series address answers for the new crypto series (Khalid, 2026-12-22). Asks past the 6-hour copy once, which also renews that copy; prints no keys."""
 from pathlib import Path
 import json
 import sys
@@ -17,7 +17,7 @@ def main():
     bad = 0
     with report("ops_15609_alts_series_answers") as r:
         for i, first in IDS.items():
-            u = "https://justhodl-data-proxy.raafouis.workers.dev/series?id=%s" % urllib.parse.quote(i, safe="")
+            u = "https://justhodl-data-proxy.raafouis.workers.dev/series?id=%s&nocache=1" % urllib.parse.quote(i, safe="")
             try:
                 with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 jh-ops", "Origin": "https://justhodl.ai"}), timeout=60) as x:
                     d, h = json.loads(x.read()), dict(x.headers)
