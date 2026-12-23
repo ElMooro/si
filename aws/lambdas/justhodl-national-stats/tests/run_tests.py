@@ -71,6 +71,7 @@ class Sdmx(unittest.TestCase):
         self.assertEqual(N.splits_year(rom), "M")
         self.assertEqual(N.year_parts(rom)[8], ("M", 9))
         self.assertEqual(N.splits_year(["Total", "I", "II", "III", "IV"]), "Q")
+        self.assertEqual(N.year_parts(["March", "June", "September", "December"])[3], ("Q", 4))
         self.assertEqual(N.splits_year(["QM1", "QM2", "QM3", "QM4"]), "Q")
         self.assertEqual(N.splits_year(["Total"] + ["%02d" % n for n in range(1, 13)]), "M")
         self.assertIsNone(N.splits_year(["I", "II", "III"]))

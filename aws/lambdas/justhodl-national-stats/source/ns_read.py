@@ -89,7 +89,9 @@ def px(net, e):
             err = ex
     else:
         raise err
-    return N.jsonstat(doc, title=e.get("n") or meta.get("title"), cat=e["c"], prefix=_tid(e) + ".")
+    out = N.jsonstat(doc, title=e.get("n") or meta.get("title"), cat=e["c"], prefix=_tid(e) + ".")
+    # one January a year is no yearly series: a table whose months could not be put in line stays out
+    return [x for x in out if x["freq"] != "A" or not any(N.part_of_year(b) for b in x["name"].split(", ")[1:])]
 
 
 def dst(net, e):

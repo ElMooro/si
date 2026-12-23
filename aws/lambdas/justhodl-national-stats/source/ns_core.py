@@ -115,7 +115,8 @@ def splits_year(labels):
     """"M" or "Q" when a dimension's values are the months or quarters of a year (an average or total beside them is fine)."""
     got = year_parts(labels)
     for f, n in (("M", 12), ("Q", 4)):
-        if len({g[1] for g in got if g and g[0] == f}) == n and sum(1 for g in got if g and g[0] == f) == n:
+        mine = [g[1] for g in got if g and g[0] == f]
+        if len(mine) == len(set(mine)) and len(mine) >= (9 if n == 12 else 4):      # a misspelt month costs that month, not the table
             return f
     return None
 
@@ -126,6 +127,8 @@ ROMAN = "i ii iii iv v vi vii viii ix x xi xii".split()
 def year_parts(labels):
     """part_of_year() for a whole dimension.  Bare Roman numerals say nothing alone: all twelve are months, just I to IV are quarters."""
     got = [part_of_year(x) for x in labels]
+    if {g for g in got if g} == {("M", 3), ("M", 6), ("M", 9), ("M", 12)}:      # the state at the end of each quarter
+        return [("Q", g[1] // 3) if g else None for g in got]
     if any(got):
         return got
     low = [str(x or "").strip().rstrip(".").lower() for x in labels]
