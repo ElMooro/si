@@ -8,6 +8,7 @@ CBC = {
     "EF01M01": ("money", B, {"準備貨幣": "Reserve money", "通貨淨額": "Currency in circulation", "貨幣總計數-M1A": "Money supply M1A", "貨幣總計數-M1B": "Money supply M1B", "貨幣總計數-M2": "Money supply M2"}, {"日平均": "daily average", "期底": "end of month"}, True),
     "EF10M01": ("money", M, {"通貨淨額-日平均": "Currency in circulation, seasonally adjusted", "準備貨幣-日平均": "Reserve money, seasonally adjusted", "貨幣總計數-M1A-日平均": "Money supply M1A, seasonally adjusted", "貨幣總計數-M1B-日平均": "Money supply M1B, seasonally adjusted",
                              "貨幣總計數-M2-日平均": "Money supply M2, seasonally adjusted", "主要金融機構存款-日平均": "Deposits at major financial institutions, seasonally adjusted", "主要金融機構放款與投資-日平均": "Loans and investments of major financial institutions, seasonally adjusted"}, {}, False),
+    "EF12M01": ("money", M, {"其他貨幣機構準備金-計": "Bank reserves, end of month", "全體貨幣機構以外各部門持有通貨-計": "Currency held outside banks, end of month", "準備貨幣": "Reserve money, end of month"}, {}, False),
     "EF03M01": ("money", B, {"貨幣機構存款-合計": "Deposits, total", "貨幣機構存款-企業及個人存款-活期性存款": "Demand deposits of companies and persons", "貨幣機構存款-企業及個人存款-定期及定期儲蓄存款": "Time deposits of companies and persons",
                              "貨幣機構存款-企業及個人存款-外匯存款": "Foreign currency deposits of companies and persons", "貨幣機構存款-郵政儲金": "Postal savings", "貨幣機構存款-政府存款": "Government deposits"}, {}, False),
     "EFA4M01": ("credit", B, {"貨幣機構放款與投資(性質別)-合計": "Bank loans and investments, total", "貨幣機構放款與投資(性質別)-放款": "Bank loans", "貨幣機構放款與投資(性質別)-對非金融機構證券投資": "Bank holdings of securities",
