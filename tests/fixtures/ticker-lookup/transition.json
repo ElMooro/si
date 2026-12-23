@@ -1,7 +1,7 @@
 {
   "before_sha256": "152d923a76f7faa8d856c2e605ef34570662d672689409f193d2f9ffbb6eacab",
   "before_peer_sha256": "f350ba1b3838cef1f3799d3edcde3055ea5605da0c1930b5ed45b1f09848f86c",
-  "after_sha256": "3150ac2d5ea117fa06c91642f63beaa327540847bc39142cc7b595d9be5c2b02",
+  "after_sha256": "03c74455f0e891d2313145356ede02748a5dfe31a284413dd3ed2ad547efa183",
   "changes": [
     {
       "before": ".audit pre{white-space:pre-wrap",
@@ -34,6 +34,10 @@
     {
       "before": "${names.length}</p><p class=\"meta\">tickers indexed",
       "after": "${esc(countText(d.indexed_tickers))}</p><p class=\"meta\">tickers indexed"
+    },
+    {
+      "before": "</script>\n</body>",
+      "after": "</script>\n<script src=\"/sidebar.js\" defer></script>\n</body>"
     }
   ],
   "peer_commit": "ac57118083c5ee2a4a72136132cd9c9f42f970e5",

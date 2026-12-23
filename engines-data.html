@@ -292,5 +292,6 @@ get('data/ticker-360/summary.json').then(d=>{
   document.getElementById('t360-body').className = '';
 }).catch(e=>{ document.getElementById('t360-body').innerHTML = `<span class="err">${esc(e.message)}</span>`; });
 </script>
+<script src="/sidebar.js" defer></script>
 </body>
 </html>
