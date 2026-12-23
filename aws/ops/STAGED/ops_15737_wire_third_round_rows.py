@@ -36,7 +36,7 @@ def main():
         x = lam.invoke(FunctionName="justhodl-national-stats", LogType="Tail", Payload=json.dumps(ev).encode())
         tail = base64.b64decode(x.get("LogResult") or "").decode("utf-8", "replace")
         print(x["Payload"].read()[:300], tail[tail.find("REPORT"):][50:260])
-    for fn, ev in (("justhodl-provider-series", {"providers": NEW, "no_chain": True})):
+    for fn, ev in (("justhodl-provider-series", {"providers": NEW, "no_chain": True}),):
         print(fn, lam.invoke(FunctionName=fn, Payload=json.dumps(ev).encode())["Payload"].read()[:500])
     spec = iu.spec_from_file_location("w70", ROOT / "aws/ops/STAGED/ops_10370_wire_econ_matches.py")
     W = iu.module_from_spec(spec)
