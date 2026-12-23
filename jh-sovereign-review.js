@@ -120,7 +120,7 @@
     const say=(id,value)=>{doc.getElementById(id).textContent=value;};
     function changes(){const value=current&&daily?calendarChanges(current,daily.rows):{seven:null,thirty:null};
       for(const [key,id] of [['seven','change-seven'],['thirty','change-thirty']])say(id,value[key]?fmt(value[key].value,1)+' points · '+value[key].from+' → '+value[key].to:'Unavailable: exact matching snapshot dates required');}
-    const columns=[['yield_10y_pct','Reported 10Y yield (%)',2],['cds_bp','Reported CDS (bp)',1],['spread_vs_bund_bp','Provider spread field (bp; benchmark unverified)',1],
+    const columns=[['yield_10y_pct','Reported 10Y yield (%)',2],['cds_bp','Reported CDS (bp)',1],['spread_vs_bund_bp','Gap to the German 10Y yield (bp)',1],
       ['cb_rate_pct','Reported policy rate (%)',2],['cds_default_prob_pct','Provider default probability (%; unverified)',2]];
     function renderCountries(){
       const filtered=rows.filter(r=>(region==='All'||r.region===region)&&r.country.toLowerCase().includes(query.toLowerCase()));

@@ -35,6 +35,7 @@ from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+import split_heal
 
 S3 = boto3.client("s3", "us-east-1")
 DDB = boto3.resource("dynamodb", "us-east-1")
@@ -42,7 +43,7 @@ BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/ma200-reclaim.json"
 BUF_KEY = "data/_ma200/closes.json"
 POLY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 KEEP = 235            # closes retained per ticker (enough for 200-dma + retest path)
 MAX_NAMES = 1200      # liquidity-bounded universe cap (by dollar volume)
@@ -141,6 +142,11 @@ def lambda_handler(event=None, context=None):
         for T in series:
             series[T] = series[T][cut:]
 
+    # each session is fetched once, so a later split leaves the earlier closes on the old share count
+    recorded = split_heal.load_recorded(S3, BUCKET)
+    healed = [dict(ev, ticker=T) for T in sorted(series)
+              for ev in split_heal.heal_closes(T, dates, series[T], recorded=recorded)]
+
     S3.put_object(Bucket=BUCKET, Key=BUF_KEY,
                   Body=json.dumps({"dates": dates, "series": series}).encode(),
                   ContentType="application/json")
@@ -150,6 +156,7 @@ def lambda_handler(event=None, context=None):
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "buffer_sessions": n, "universe": len(series), "fetched_this_run": fetched,
            "duration_s": round(time.time() - t0, 1),
+           "splits_adjusted_this_run": healed,
            "params": {"fresh_bars": FRESH, "retest_band_pct": RETEST_BAND * 100,
                       "retest_lookback": RETEST_LOOKBACK, "min_px": MIN_PX, "min_dollar_vol": MIN_DVOL}}
 

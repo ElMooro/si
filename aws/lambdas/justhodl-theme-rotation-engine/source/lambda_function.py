@@ -42,6 +42,7 @@ import io, json, os, time, urllib.request, urllib.error, statistics
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+import split_heal
 
 REGION = "us-east-1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -52,6 +53,7 @@ N_WORKERS = int(os.environ.get("N_WORKERS", "12"))
 TIMEOUT_BUDGET_S = int(os.environ.get("TIMEOUT_BUDGET_S", "260"))
 
 S3 = boto3.client("s3", region_name=REGION)
+RECORDED_SPLITS = None  # the banked split calendar, read once per run
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -241,6 +243,10 @@ def fetch_history(symbol, days=120):
                     "volume": float(r.get("volume") or 0),
                 })
         out.sort(key=lambda x: x["date"])
+        closes, volumes = [h["close"] for h in out], [h["volume"] for h in out]
+        if split_heal.heal_closes(symbol, [h["date"] for h in out], closes, volumes, RECORDED_SPLITS):
+            for h, c, v in zip(out, closes, volumes):
+                h["close"], h["volume"] = c, v
         return out
     except Exception:
         return None
@@ -403,6 +409,8 @@ def lambda_handler(event=None, context=None):
     started = time.time()
     deadline_at = started + TIMEOUT_BUDGET_S
     print("[theme-rot] starting v1.0")
+    global RECORDED_SPLITS
+    RECORDED_SPLITS = split_heal.load_recorded(S3, BUCKET)
 
     # Fetch SPY first (benchmark)
     print("[theme-rot] fetching SPY benchmark...")

@@ -74,7 +74,7 @@ def test_bank_discovery_and_bank_performance_with_live_capped():
     lf.LIVE_FILER_CAP = 2
     rc = lf.lambda_handler({}, None)
     out = s3.written[lf.S3_KEY]
-    assert out["version"] == "2.1.0" and out["source_used"].startswith("fmp-walker bank institutional-ownership-latest (2026-10-25, 5 rows)"), out["source_used"]
+    assert out["version"] == "2.1.1" and out["source_used"].startswith("fmp-walker bank institutional-ownership-latest (2026-10-25, 5 rows)"), out["source_used"]
     fb = out["feed_basis"]
     assert fb["n_targets"] == 6 and fb["bank_feed_rows"] == 5, fb                             # 3 curated + 3 distinct discovered
     by_cik = {f["cik"]: f for f in out["filers"]}
@@ -109,9 +109,17 @@ def test_live_ladder_stands_when_the_bank_is_empty():
     assert {f["cik"] for f in out["filers"]} == {"0001067983", "0005555555"} and all(f["source"] == "fmp live" for f in out["filers"])
 
 
+def test_every_filer_number_has_its_real_name():
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "tests"))
+    import test_manager_rosters
+    test_manager_rosters.check("justhodl-smart-money-tracker")
+
+
 if __name__ == "__main__":
     test_bank_discovery_and_bank_performance_with_live_capped()
     print("ok test_bank_discovery_and_bank_performance_with_live_capped")
     test_live_ladder_stands_when_the_bank_is_empty()
     print("ok test_live_ladder_stands_when_the_bank_is_empty")
-    print("2 tests passed")
+    test_every_filer_number_has_its_real_name()
+    print("ok test_every_filer_number_has_its_real_name")
+    print("3 tests passed")

@@ -23,7 +23,7 @@ from http.cookiejar import CookieJar
 
 import boto3
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/congress-direct.json"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -132,6 +132,14 @@ def senate_fetch(days=30, max_reports=25):
     return txns, reports, err
 
 
+def filing_day(text):
+    """The Clerk writes month/day/year without leading zeros, so as text 9/9/2026 sorts above 12/1/2026."""
+    try:
+        return datetime.strptime((text or "").strip(), "%m/%d/%Y")
+    except ValueError:
+        return datetime.min
+
+
 def house_fetch(year=None):
     year = year or datetime.now(timezone.utc).year
     url = (f"https://disclosures-clerk.house.gov/public_disc/"
@@ -155,7 +163,7 @@ def house_fetch(year=None):
                 "filing_date": g("FilingDate"), "doc_id": doc,
                 "pdf": (f"https://disclosures-clerk.house.gov/public_disc/"
                         f"ptr-pdfs/{year}/{doc}.pdf") if doc else None})
-        filings.sort(key=lambda x: x.get("filing_date") or "", reverse=True)
+        filings.sort(key=lambda x: filing_day(x.get("filing_date")), reverse=True)
     except Exception as e:
         err = str(e)[:140]
         print(f"[house] {err}")

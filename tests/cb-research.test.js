@@ -42,3 +42,7 @@ test('page has source evidence and no unqualified page-AI narrative route',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../cb-injection.html'),'utf8');assert.ok(!html.includes('jh-page-ai'));assert.match(html,/jh-cb-research.js/);assert.match(html,/id="fails"/);
  const js=fs.readFileSync(path.join(__dirname,'../jh-cb-page.js'),'utf8');assert.match(js,/setInterval\(refresh,60000\)/);
 });
+test('yesterday\'s source stays usable until the next daily run replaces it, and no longer (2026-12-23)',()=>{
+ const p=packet(),m=p.measurements.RATE,at=h=>Date.parse(stamp)+h*3600000;
+ for(const [hours,usable] of [[25,true],[46,true],[50,true],[51,false]])assert.equal(api.fresh(m,p,at(hours)),usable,hours+' hours');
+});

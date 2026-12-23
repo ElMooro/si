@@ -118,7 +118,7 @@ def test_bank_first_earnings_book_drift_candidates_and_labels():
     lf.fetch_url = lambda url, timeout=15: live.append(url) or (quarters(3, rev=False) if "symbol=CCC" in url else [])
     lf.lambda_handler({}, None)
     out = s3.written[lf.S3_KEY]
-    assert out["version"] == "1.1.0" and out["method"] == "pead_detector_v1.1" and out["book_as_of"]["fmp-bank"] == "2026-10-25"
+    assert out["version"] == "1.1.1" and out["method"] == "pead_detector_v1.1" and out["book_as_of"]["fmp-bank"] == "2026-10-25"
     assert out["stats"]["n_universe_file"] == 2 and out["stats"]["n_book_candidates"] == 1 and out["stats"]["n_universe"] == 3, out["stats"]
     assert "factor book beat-streak candidates (1" in out["universe_basis"], out["universe_basis"]
     basis = out["stats"]["earnings_basis"]
@@ -128,7 +128,8 @@ def test_bank_first_earnings_book_drift_candidates_and_labels():
     assert set(rows) == {"AAA", "BBB", "CCC"}, set(rows)
     aaa = rows["AAA"]
     assert aaa["earnings_basis"] == "fmp-walker earnings" and aaa["metrics"]["streak"] == 5 and aaa["flags"][0] == "STREAK_5Q+"
-    assert aaa["drift_basis"] == "factor-book ret_5d" and aaa["metrics"]["post_earnings_drift_pct"] == 1.0      # 20 days after the report - 35 -> 0 days -> ret_5d
+    assert aaa["metrics"]["days_since_earnings"] == 20      # the row's date is the report date: nothing is taken off
+    assert aaa["drift_basis"] == "factor-book ret_21d" and aaa["metrics"]["post_earnings_drift_pct"] == 12.0      # 20 days = 14 sessions, nearest horizon 21
     assert aaa["bank_context"]["altman_z"] == 4.1 and aaa["bank_context"]["source"] == "factor-book"
     assert aaa["metrics"]["next_earnings_date"] == d(45) and 40 <= aaa["metrics"]["days_to_next_earnings"] <= 45
     assert any(h["actual"] == 1.3 for h in aaa["history"])

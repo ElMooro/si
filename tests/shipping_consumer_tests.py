@@ -89,7 +89,8 @@ class Tests(unittest.TestCase):
         source=ROOT/'aws/lambdas/justhodl-katlin/source/lambda_function.py'
         previous=ROOT/'tests/fixtures/pre-shipping-qualification-katlin.py.txt'
         old={n.name:n for n in ast.parse(previous.read_text(encoding='utf-8')).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
-        new={n.name:n for n in ast.parse(source.read_text(encoding='utf-8')).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
+        from katlin_average_preservation import preceding_source as before_average  # the 2026-12-23 average repair, byte-exact
+        new={n.name:n for n in ast.parse(before_average(source,source.read_text(encoding='utf-8'))).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
         for name,node in old.items():
             if name == 'war_room':
                 # Funding and optional-vote repairs have native matrices; bind this

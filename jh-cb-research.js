@@ -30,7 +30,7 @@
   }
   const out=value(0);ws();if(i!==source.length)throw Error('Trailing JSON content');return out;
  }
- function recent(stamp,now,hours=26){const parsed=clock(stamp),age=now-parsed;return Number.isFinite(now)&&parsed!==null&&age>=0&&age<=hours*3600000;}
+ function recent(stamp,now,hours=50){const parsed=clock(stamp),age=now-parsed;return Number.isFinite(now)&&parsed!==null&&age>=0&&age<=hours*3600000;}
  function observed(value,now,days){const parsed=day(value);if(parsed===null||!Number.isFinite(now)||!Number.isSafeInteger(days)||days<0)return false;const age=Math.floor(now/86400000)-Math.floor(parsed/86400000);return age>=0&&age<=days;}
  function fresh(m,p,now){const q=m?.quality||{};return number(m?.latest)!==null&&q.status==='fresh'&&recent(p.generated_at,now)&&recent(q.source_generated_at,now)&&recent(q.acquired_at,now)&&observed(q.observation_date,now,q.max_age_days);}
  function table(headers,rows){return `<div class="table"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;}

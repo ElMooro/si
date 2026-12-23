@@ -15,7 +15,7 @@ from datetime import datetime, timezone, timedelta
 
 import boto3
 
-VERSION = "1.4.2"
+VERSION = "1.4.3"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/global-sovereign.json"
 HIST_KEY = "data/global-sovereign-history.json"
@@ -87,7 +87,7 @@ def clamp(v, lo, hi):
 
 def stress_score(cds, spread, y):
     """0-100 sovereign stress. CDS-weighted (direct default pricing is the best gauge),
-    then spread-vs-Bund, then absolute yield. Falls back gracefully when CDS absent."""
+    then the provider's spread field (benchmark unverified), then absolute yield. Falls back gracefully when CDS absent."""
     cds_s = clamp((cds / 250.0) * 90.0, 0, 100) if cds is not None else None
     spr_s = clamp(30.0 + (spread / 150.0) * 50.0, 0, 100) if spread is not None else None
     yld_s = clamp(5.0 + (y / 12.0) * 80.0, 0, 100) if y is not None else None
@@ -96,6 +96,15 @@ def stress_score(cds, spread, y):
     if not live:
         return None
     return round(sum(s * w for s, w in live) / sum(w for _, w in live), 1)
+
+
+def fill_bund_spreads(rows):
+    """The gap to Germany's ten-year yield, from the yields of this run. The provider's own spread field is measured
+    against something else (it gave Germany 16.8 bp and Turkey -368 bp under a 34.66% yield); it stays as
+    provider_spread_bp and, unchanged, inside the review score."""
+    bund = next((r["yield_10y_pct"] for r in rows if r["country"] == "Germany"), None)
+    for r in rows:
+        r["spread_vs_bund_bp"] = None if bund is None else round((r["yield_10y_pct"] - bund) * 100, 1)
 
 
 def regime_from(score):
@@ -130,7 +139,8 @@ def lambda_handler(event=None, context=None):
             "yield_10y_pct": d.get("bond10y_pct"),
             "cds_bp": d.get("cds_bp"),
             "cds_default_prob_pct": d.get("cds_default_prob_pct"),
-            "spread_vs_bund_bp": d.get("spread_vs_bund_bp"),
+            "spread_vs_bund_bp": None,  # filled below, once Germany's yield is known
+            "provider_spread_bp": d.get("spread_vs_bund_bp"),
             "rating": d.get("rating"),
             "cb_rate_pct": d.get("cb_rate_pct"),
             "stress_0_100": score,
@@ -139,6 +149,7 @@ def lambda_handler(event=None, context=None):
         })
         time.sleep(0.3)  # be polite to the source
 
+    fill_bund_spreads(rows)
     rows.sort(key=lambda r: (r["stress_0_100"] is None, -(r["stress_0_100"] or 0)))
 
     # regional aggregates (mean stress, mean CDS)
@@ -229,7 +240,7 @@ def lambda_handler(event=None, context=None):
         "highest_cds": max(with_cds, key=lambda r: r["cds_bp"]) if with_cds else None,
         "countries": rows,
         "regions": region_agg,
-        "source": "World Government Bonds (worldgovernmentbonds.com) — provider-reported 10Y yield, CDS, spread field (benchmark unverified), rating and central-bank rate.",
+        "source": "World Government Bonds (worldgovernmentbonds.com) — provider-reported 10Y yield, CDS, rating and central-bank rate. spread_vs_bund_bp is the gap to the German 10Y yield, computed here; provider_spread_bp is the provider's own field (benchmark unverified).",
     }
 
     # ── HISTORICAL SNAPSHOTTING — accumulate a daily time-series of the barometer so it

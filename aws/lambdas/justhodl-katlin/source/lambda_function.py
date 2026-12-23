@@ -88,7 +88,7 @@ from bottom_context import context_rows
 
 VALIDATION_ONLY = False
 
-VERSION = "2.5.2"   # Required funding hold and optional research-vote qualification; schema unchanged.
+VERSION = "2.5.3"   # Required funding hold and optional research-vote qualification; schema unchanged.
 ENGINE = "justhodl-katlin"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/katlin.json"
@@ -355,7 +355,7 @@ def ema_series(vals, n):
     e = sum(vals[:n]) / n
     out = [None] * (n - 1) + [e]
     for v in vals[n:]:
-        e = v + k * (e - v)
+        e += k * (v - e)  # weight k on the new value; the two were swapped until 2026-12-23, so the line sat on the price
         out.append(e)
     return out
 

@@ -53,7 +53,7 @@ import boto3
 # Sequential = ~5 min and a dropped runner connection. Pool them.
 WORKERS = int(os.environ.get("CANARY_WORKERS", "16"))
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/import-canary.json"
 HIST_KEY = "data/import-canary-history.json"
@@ -356,6 +356,32 @@ def zscore(hist_vals, cur):
     return round((cur - mu) / sd, 2)
 
 
+def roll_industries(lines):
+    """Industry rollup — value-weighted YoY, the bridge to industry-boom. A
+    six-digit line is already inside the four-digit line it starts with, so it
+    is counted only when that wider line has no figure (each dollar once);
+    the lines left out are named in `codes_within`."""
+    rows = [a for a in lines if a.get("yoy_pct") is not None and a.get("level")]
+    have = {a["code"] for a in rows}
+    roll = {}
+    for a in rows:
+        r = roll.setdefault(a["industry"], {"w": 0.0, "wy": 0.0, "n": 0,
+                                            "codes": [], "within": []})
+        if any(a["code"][:n] in have for n in range(1, len(a["code"]))):
+            r["within"].append(a["code"])
+            continue
+        r["w"] += a["level"]
+        r["wy"] += a["level"] * a["yoy_pct"]
+        r["n"] += 1
+        r["codes"].append(a["code"])
+    return sorted(
+        [{"industry": k, "import_yoy_pct": round(v["wy"] / v["w"], 2),
+          "import_usd_mo": round(v["w"], 0), "n_lines": v["n"],
+          "codes": v["codes"], "codes_within": v["within"]}
+         for k, v in roll.items() if v["w"] > 0],
+        key=lambda x: -x["import_yoy_pct"])
+
+
 def lambda_handler(event, context):
     started = datetime.now(timezone.utc)
     degraded = []
@@ -467,23 +493,7 @@ def lambda_handler(event, context):
              "SURGE_RAW": 4, "CONTRACTION_RAW": 5}
     signals.sort(key=lambda s: (order.get(s["tier"], 9), -abs(s["yoy_pct"] or 0)))
 
-    # industry rollup — value-weighted YoY, the bridge to industry-boom
-    roll = {}
-    for a in lines_out:
-        if a.get("yoy_pct") is None or not a.get("level"):
-            continue
-        r = roll.setdefault(a["industry"], {"w": 0.0, "wy": 0.0, "n": 0,
-                                            "codes": []})
-        r["w"] += a["level"]
-        r["wy"] += a["level"] * a["yoy_pct"]
-        r["n"] += 1
-        r["codes"].append(a["code"])
-    industry_rollup = sorted(
-        [{"industry": k, "import_yoy_pct": round(v["wy"] / v["w"], 2),
-          "import_usd_mo": round(v["w"], 0), "n_lines": v["n"],
-          "codes": v["codes"]}
-         for k, v in roll.items() if v["w"] > 0],
-        key=lambda x: -x["import_yoy_pct"])
+    industry_rollup = roll_industries(lines_out)
 
     out = {
         "version": VERSION,

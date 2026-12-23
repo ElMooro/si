@@ -89,7 +89,7 @@ def _scan_segment(segment, total, cutoff_90d, deadline):
     """Scan one parallel segment, projecting only the five fields used, and fold every item into
     running sums per (signal_type, window_key). Memory stays O(groups), not O(items)."""
     stats = {}
-    read, pages, complete = 0, 0, True
+    read, pages, complete, unjudged = 0, 0, True, 0
     last_key = None
     table = __import__("graded_signals").wrap_client(ddb)
     while True:
@@ -109,10 +109,14 @@ def _scan_segment(segment, total, cutoff_90d, deadline):
             wkey = _attr(raw.get("window_key"))
             if not sig or not wkey:
                 continue
+            verdict = _attr(raw.get("correct"))
+            if verdict is None:  # not judged yet, or it can't be: neither right nor wrong
+                unjudged += 1
+                continue
             g = stats.get((sig, wkey))
             if g is None:
                 g = stats[(sig, wkey)] = [0, 0, 0.0, 0, 0, 0, 0, 0]
-            ok = _attr(raw.get("correct")) is True
+            ok = verdict is True
             g[0] += 1
             g[1] += ok
             outcome = (raw.get("outcome") or {}).get("M") or {}
@@ -131,7 +135,7 @@ def _scan_segment(segment, total, cutoff_90d, deadline):
         last_key = r.get("LastEvaluatedKey")
         if not last_key:
             break
-    return stats, read, pages, complete
+    return stats, read, pages, complete, unjudged
 
 
 def scan_outcome_stats(context=None):
@@ -143,12 +147,13 @@ def scan_outcome_stats(context=None):
     remaining = (context.get_remaining_time_in_millis() / 1000.0) if context else 600.0
     deadline = time.time() + max(30.0, remaining - SCAN_RESERVE_S)
     stats = {}
-    read, pages, complete = 0, 0, True
+    read, pages, complete, unjudged = 0, 0, True, 0
     with ThreadPoolExecutor(max_workers=SCAN_SEGMENTS) as pool:
         futs = [pool.submit(_scan_segment, seg, SCAN_SEGMENTS, cutoff_90d, deadline)
                 for seg in range(SCAN_SEGMENTS)]
         for f in futs:
-            part, n, p, done = f.result()
+            part, n, p, done, waiting = f.result()
+            unjudged += waiting
             read += n
             pages += p
             complete = complete and done
@@ -160,7 +165,7 @@ def scan_outcome_stats(context=None):
                     for i in range(8):
                         tot[i] += g[i]
     meta = {"items_read": read, "pages": pages, "segments": SCAN_SEGMENTS, "complete": complete,
-            "groups": len(stats)}
+            "not_judged": unjudged, "groups": len(stats)}
     if not complete:
         logger.warning(f"scan_incomplete: stopped at deadline after {read} items")
     return stats, meta

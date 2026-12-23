@@ -119,6 +119,15 @@ def yoy_monthly(pts):
     return out
 
 
+def value_months_ago(pts, months):
+    """The last reading on or before the day `months` before the newest one. By the calendar and not by a count of rows:
+    63 rows are three months of a daily series and five years of a monthly one. None when the record is too short."""
+    last = (pts[-1][0] + "-01")[:10]
+    m = int(last[:4]) * 12 + int(last[5:7]) - 1 - months
+    then = "%04d-%02d-%s" % (m // 12, m % 12 + 1, last[8:10])
+    return next((v for d, v in reversed(pts) if (d + "-01")[:10] <= then), None)
+
+
 def stats(pts, freq_days):
     vals = [v for _, v in pts]
     if not vals:
@@ -128,8 +137,7 @@ def stats(pts, freq_days):
     mean = sum(vals) / n
     sd = (sum((v - mean) ** 2 for v in vals) / n) ** 0.5
     z = round((latest - mean) / sd, 2) if sd else 0.0
-    look = max(1, min(n - 1, freq_days))
-    prior = vals[-look - 1] if n > look else vals[0]
+    prior = value_months_ago(pts, 3)
     chg_pct = round((latest / prior - 1) * 100, 2) if prior else None
     return {"latest": latest, "min": round(smin, 4), "max": round(smax, 4),
             "pctile": pctile, "zscore": z, "chg_3m": chg_pct,

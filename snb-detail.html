@@ -172,7 +172,7 @@ async function main(){
     card("Franc Crosses",fxC,
       "EUR/CHF "+num(F.eur_chf,3),
       F.strength||"—",fxC,
-      `USD/CHF ${num(F.usd_chf,3)} · 3m ${sgn(F.franc_3m_change_pct,1)}% · ${esc(F.momentum||"")}`,
+      `USD/CHF ${num(F.usd_chf,3)} · ${F.franc_3m_basis?String(F.franc_3m_basis).slice(0,7):"EUR/CHF"} 3m ${sgn(F.franc_3m_change_pct,1)}% · ${esc(F.momentum||"")}`,
       F.read||""),
     card("Swiss Inflation",cpiC,
       sgn(I.cpi_yoy_pct,1)+"%",

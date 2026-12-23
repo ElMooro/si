@@ -364,7 +364,8 @@ async function load() {
     const r = await fetch(FEED_URL + '?_=' + Date.now());
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
-    const clusters = d.clusters || [];
+    // the scanner keeps the price figures one level down, under fundamentals
+    const clusters = (d.clusters || []).map(c => ({ ...(c.fundamentals || {}), ...c }));
     // Enrich with conviction score + tier
     CLUSTERS = clusters.map(c => ({
       ...c,

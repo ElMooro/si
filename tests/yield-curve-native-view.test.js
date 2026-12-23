@@ -27,7 +27,7 @@ test('invalid authority, definitions, clocks and source coordinates withhold cur
  for(const change of [r=>r.unit='Index',r=>r.acquired_at='2026-09-01T00:00:00Z',r=>r.latest_date='2026-13-99',r=>r.source_definition.id='DGS10',r=>r.calls_eligible=true,r=>r.current.exact_decimal='123',r=>r.evidence.observations.key='data/portfolio.json']){
   const p=packet();change(p.series.DGS2);assert.equal(ui.view(p,now).rows.find(r=>r.sid==='DGS2').value,'Unavailable');assert.equal(ui.derived(p,'2s10s',now),null);assert.equal(ui.curve(p,'nominal',now).length,0);assert.equal(ui.curve(p,'real',now).length,5);
  }
- assert.equal(ui.view(packet(),now+27*3600000).available,0);
+ assert.equal(ui.view(packet(),now+51*3600000).available,0);
 });
 test('zero and negative yields survive; matched observation steps disclose actual endpoints',()=>{
  const p=packet(),r=p.series.DGS2;r.current={value:0,exact_decimal:'0'};assert.equal(ui.view(p,now).rows.find(r=>r.sid==='DGS2').value,'0');
@@ -90,4 +90,8 @@ test('failed refreshes clear every current native view and late old verification
  let release;const barrier=new Promise(resolve=>{release=resolve;});win.fetch=async(...args)=>{await barrier;return f.fetcher(...args);};
  const pending=win.JHYieldCurveResearch.accept(f.p);await win.JHYieldCurveResearch.accept(null);
  release();await pending;assert.equal(renders.at(-1),null);
+});
+test('yesterday\'s source stays usable until the next daily run replaces it, and no longer (2026-12-23)',()=>{
+ const p=packet(),from=Math.min(Date.parse(p.source_generated_at),...Object.values(p.series).map(r=>Date.parse(r.acquired_at))),at=h=>from+h*3600000;
+ assert.equal(ui.view(p,at(46)).available,23);assert.equal(ui.view(p,at(51)).available,0);
 });

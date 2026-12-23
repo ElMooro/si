@@ -686,8 +686,8 @@ document.addEventListener('DOMContentLoaded',function(){
     h+='<div style="color:#6b7280;font:12px Inter;margin:4px 0 10px">'+(d.note||'')+'</div>';
     h+='<table style="width:100%;border-collapse:collapse;font:13px JetBrains Mono,monospace;color:#e5e7eb"><tr style="color:#6b7280;text-align:left"><th style="padding:6px 8px">Thesis</th><th>Status</th><th>z</th></tr>';
     ps.forEach(function(x){
-      var st=String(x.status||'—'); var col=/LIVE|FIRING|AWAKE|CONFIRM/i.test(st)?'#34d399':/FAIL|MISS|DEAD/i.test(st)?'#f87171':'#9ca3af';
-      h+='<tr style="border-top:1px solid #1f2937"><td style="padding:6px 8px">'+(x.name||x.thesis||'—')+'</td><td style="color:'+col+'">'+st+'</td><td>'+(x.z!=null?(+x.z).toFixed(2):'—')+'</td></tr>';
+      var st=String(x.status||x.current_call||'—'); var col=/LIVE|FIRING|AWAKE|CONFIRM/i.test(st)?'#34d399':/FAIL|MISS|DEAD/i.test(st)?'#f87171':'#9ca3af';
+      h+='<tr style="border-top:1px solid #1f2937"><td style="padding:6px 8px">'+(x.name||x.thesis||'—')+'</td><td style="color:'+col+'">'+st+'</td><td>'+((x.z!=null?x.z:x.predictor_z_now)!=null?(+(x.z!=null?x.z:x.predictor_z_now)).toFixed(2):'—')+'</td></tr>';
     });
     h+='</table><div style="color:#6b7280;font:12px Inter;margin-top:10px">The demo charts previously on this page were synthetic and are retired. Everything above is the live graded thesis engine.</div></div>';
     sec.innerHTML=h; host.parentNode.insertBefore(sec,host);

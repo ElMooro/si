@@ -7,7 +7,7 @@
   const FLAGS=['calls_eligible','sizing_eligible','execution_eligible','forecast_qualified','point_in_time_backtest_qualified'];
   const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s?Date.parse(s+'T00:00:00Z'):NaN;
   const clock=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(s)&&Number.isFinite(day(s.slice(0,10)))&&Number.isFinite(Date.parse(s))?Date.parse(s):NaN;
-  const recent=(s,now)=>Number.isFinite(clock(s))&&clock(s)<=now&&now-clock(s)<=26*3600000;
+  const recent=(s,now)=>Number.isFinite(clock(s))&&clock(s)<=now&&now-clock(s)<=50*3600000;
   const number=v=>typeof v==='number'&&Number.isFinite(v);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const exact=s=>typeof s==='string'&&/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s)&&Number.isFinite(Number(s));
@@ -126,7 +126,7 @@
   }
   function panelHTML(packet,now=Date.now(),query='',group='',horizon='5'){
     const v=view(packet,now),rows=v.rows.filter(r=>(!group||r.group===group)&&(r.sid+' '+r.label).toLowerCase().includes(query.toLowerCase()));
-    return '<p class="yc-status">'+v.available+' / '+v.rows.length+' series within declared age ceilings · '+esc(v.generated||'No native publication')+'</p><p>All changes use matched numeric observations, not calendar periods. Observation age (seven-day ceiling) and acquisition age (26-hour ceiling) are separate. Release-calendar freshness and historical point-in-time validity remain unverified. WAIT means abstain; these measurements provide no position size.</p>'+
+    return '<p class="yc-status">'+v.available+' / '+v.rows.length+' series within declared age ceilings · '+esc(v.generated||'No native publication')+'</p><p>All changes use matched numeric observations, not calendar periods. Observation age (seven-day ceiling) and acquisition age (50-hour ceiling) are separate. Release-calendar freshness and historical point-in-time validity remain unverified. WAIT means abstain; these measurements provide no position size.</p>'+
       '<div class="yc-scroll" tabindex="0" role="region" aria-label="Yield source measurements"><table><thead><tr><th>Series / definition</th><th>Current / native unit</th><th>Observation</th><th>Availability</th><th>Observation-step change</th><th>Evidence</th></tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.sid)+'<small>'+esc(r.label)+'</small></th><td>'+esc(r.value)+'<small>'+esc(r.unit)+'</small></td><td>'+esc(r.date)+'<small>'+esc(r.row.source_definition?.frequency||'Unreviewed period')+'</small></td><td>'+esc(r.quality)+'<small>'+esc(r.age===null?'':r.age+' days from period date')+'</small></td><td>'+esc(r.eligible?comparison(r.row,horizon):'Unavailable')+'</td><td><button type="button" data-series="'+r.sid+'">Inspect</button></td></tr>').join('')+'</tbody></table></div><p>'+rows.length+' series shown; all '+v.rows.length+' remain in the complete packet.</p>';
   }
   function historyHTML(full,page=0){

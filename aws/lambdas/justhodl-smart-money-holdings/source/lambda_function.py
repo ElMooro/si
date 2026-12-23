@@ -73,7 +73,7 @@ try:  # v1.1.0 bank fusion: the walker's 13F extract files (no key)
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
     _bank = None
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 LIVE_FUND_CAP = int(os.environ.get("SMH_LIVE_FUND_CAP", "20"))      # funds fetched live (paginated) per run, at most
 _live_budget = {"n": 0}
 _live_lock = threading.Lock()
@@ -83,29 +83,30 @@ _live_lock = threading.Lock()
 # against /institutional-ownership/holder-performance-summary?cik=X.
 # Excludes pure index trackers (Vanguard / BlackRock / State Street / FMR) —
 # they hold 4-5k stocks each and saying "Vanguard holds AAPL" is signal-free.
+# Filer numbers checked against data/institutions/managers.json on 2026-12-23 (nine entries corrected).
 # Sorted roughly by name fame + concentration density (most-concentrated first).
 CONCENTRATED_FUNDS = [
     # ── Ultra-concentrated activists & value (≤50 holdings) ──
     ("0001067983", "Berkshire Hathaway"),          # Buffett · 42 · flagship value
-    ("0001336528", "Pershing Square Capital"),     # Ackman · 11 · most-concentrated big fund
+    ("0002026053", "Pershing Square Capital"),     # Ackman · 11 · most-concentrated big fund
     ("0000921669", "Icahn Capital Management"),    # Icahn · 13 · NEW · activist legend
     ("0001517137", "Starboard Value"),             # Smith · 22 · NEW · activist
-    ("0001345471", "Anchorage Capital"),           # 7 · NEW · ultra-concentrated
+    ("0001300714", "Anchorage Capital"),           # 3 · NEW · ultra-concentrated
     # ("0001047644", "Davidson Kempner"),          # DROPPED Stage 16.6 — FMP stale (last 2015)
     # ("0001321655", "Discovery Capital Mgmt"),    # DROPPED Stage 16.6 — FMP stale (2023) + mislabeled in source
     ("0001112520", "Akre Capital Management"),    # 18 pos · $9.1B · concentrated value · CORRECTED (was mislabeled "Maverick Capital")
-    ("0001541617", "Millennium Management"),       # Englander · 18
+    ("0001273087", "Millennium Management"),       # Englander · 3905
     ("0001418814", "ValueAct Capital"),            # Ubben activist · 16
-    ("0001061768", "Lone Pine Capital"),           # Mandel · 22
+    ("0001061165", "Lone Pine Capital"),           # Mandel · 31
     ("0001167483", "Tiger Global Management"),     # Coleman · 54 · tech growth
-    ("0001031972", "Baupost Group"),               # Klarman · 41 · value legend
+    ("0001061768", "Baupost Group"),               # Klarman · 21 · value legend
     ("0001040273", "Third Point"),                 # Loeb · 44 · activist
     # ("0001079114", "Greenlight Capital"),        # DROPPED Stage 16.6 — FMP last has 2023 Q4 (Einhorn still files but FMP gap)
     # ── Concentrated active (50-150 holdings) ──
     ("0001135730", "Coatue Management"),           # Laffont · 52 · tech
     ("0001103804", "Viking Global Investors"),     # Halvorsen Tiger cub · 76
     # ("0001048445", "Elliott Investment Mgmt"),   # DROPPED Stage 16.6 — FMP last has 2019 Q4 (Singer still files but FMP gap)
-    ("0001346824", "ARK Investment Management"),   # Cathie Wood · 71 · NEW · disruptive innovation
+    ("0001697748", "ARK Investment Management"),   # Cathie Wood · 180 · NEW · disruptive innovation
     ("0001020066", "Sands Capital Management"),    # 67 · NEW · correct CIK · growth
     ("0001536411", "Duquesne Family Office"),      # Druckenmiller · 62 · CORRECTED (was mislabeled "Canyon Capital")
     ("0000732905", "Tweedy, Browne"),              # 93 · NEW · legendary value
@@ -117,10 +118,10 @@ CONCENTRATED_FUNDS = [
     ("0001037389", "Renaissance Technologies"),    # Simons · 3184 · quant
     ("0001179392", "Two Sigma Investments"),       # quant · 4041
     ("0001009207", "D.E. Shaw"),                   # quant · 4558
-    ("0000820027", "Tudor Investment"),            # PTJ macro · 4071
+    ("0000923093", "Tudor Investment"),            # PTJ macro · 1719
     ("0001423053", "Citadel Advisors"),            # Griffin · 12508
     ("0001167557", "AQR Capital Management"),      # Asness quant · 3562 · NEW
-    ("0001603466", "Schonfeld Strategic"),         # 3862 · NEW · multi-mgr quant
+    ("0001665241", "Schonfeld Strategic"),         # 2392 · NEW · multi-mgr quant
     ("0000902219", "Wellington Management"),       # 1912 · NEW · classic active mgr
     ("0001374170", "Norges Bank Investment Mgmt"), # Norway sovereign · 1577 · NEW
     # ── Stage 16.3: 17 funds resolved via SEC EDGAR full-text search ──
@@ -140,7 +141,7 @@ CONCENTRATED_FUNDS = [
     ("0001512857", "Brevan Howard Capital Mgmt"),  # Alan Howard · 1714 · $9.2B · macro
     ("0001448574", "Moore Capital Management"),    # Louis Bacon · 665 · $6.9B · macro
     ("0002051323", "Caxton Associates"),           # Bruce Kovner · 752 · $5.1B · macro
-    ("0001562230", "Capital Research / Cap Group"), # Capital Group · 454 · $638B (large but kept)
+    ("0001562230", "Capital International Investors"), # Capital Group · 454 · $638B (large but kept)
     ("0002054122", "Balyasny / Longaeva Partners"), # Balyasny pod · 119 · $1.2B · multi-mgr
     # ── Stage 16.4: 6 funds added via second-pass SEC EDGAR (probe 461) ──
     # Name-match filter (display_name must contain core token) eliminated

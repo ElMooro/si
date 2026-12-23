@@ -387,7 +387,7 @@ RELATIONSHIPS = [
 
     # ─── H. CROSS-CURRENCY DEPTH ──────────────────────────────────────────
     ("eur_jpy_dxy", "EUR/USD vs JPY/USD (DXY components)",
-     ("fred", "DEXUSEU"), ("fred", "DEXJPUS"), +1, "fx",
+     ("fred", "DEXUSEU"), ("fred", "DEXJPUS"), -1, "fx",      # dollars per euro against yen per dollar: one dollar move pushes them apart
      "Both major DXY components; divergence = single-currency idiosyncratic shock",
      60),
     ("yield_curve_dollar", "Yield Curve (T10Y2Y) vs Broad Dollar",
@@ -527,7 +527,7 @@ RELATIONSHIPS = [
      "Korea = Samsung/SK Hynix; memory cycle vs broad semis",
      60),
     ("krw_semis", "KRW/USD vs Semiconductors (SOXX)",
-     ("fred", "DEXKOUS"), ("etf", "SOXX"), +1, "asia_tech",
+     ("fred", "DEXKOUS"), ("etf", "SOXX"), -1, "asia_tech",   # won per dollar: a rising figure is a weaker won
      "Won weakness usually accompanies semi cycle bottom",
      60),
 
@@ -645,7 +645,16 @@ def latest_z_score(series, window):
         return None
 
 
-def compute_divergence(rel, data_cache):
+def leg_age(series, today):
+    """(days since the last reading, days allowed). A leg is stale when its last reading is older than four of its own
+    usual intervals (median gap of its last 24 readings) plus a month for publication: about 5 weeks for a daily
+    series, 5 months for a monthly one, 13 months for a quarterly one."""
+    days = [datetime.strptime(s["date"][:10], "%Y-%m-%d").date() for s in series[-25:]]
+    usual = statistics.median([(b - a).days for a, b in zip(days, days[1:])]) if len(days) > 1 else 1
+    return (today - days[-1]).days, round(4 * usual + 30)
+
+
+def compute_divergence(rel, data_cache, today=None):
     """Compute divergence z-score for one relationship."""
     rel_id, name, sa, sb, polarity, category, desc, window = rel
 
@@ -686,6 +695,16 @@ def compute_divergence(rel, data_cache):
     else:
         status = "normal"
 
+    # A series that stopped is not a market reading: the numbers stay, the pair leaves the ranking and the index
+    today = today or datetime.now(timezone.utc).date()
+    stale = []
+    for (_, key), series in ((sa, series_a), (sb, series_b)):
+        age, allowed = leg_age(series, today)
+        if age > allowed:
+            stale.append({"series": key, "as_of": series[-1]["date"], "age_days": age, "allowed_days": allowed})
+    if stale:
+        status = "stale"
+
     direction = "above" if divergence > 0 else "below"
     return {
         "id": rel_id,
@@ -703,6 +722,7 @@ def compute_divergence(rel, data_cache):
         "as_of_a": series_a[-1]["date"] if series_a else None,
         "as_of_b": series_b[-1]["date"] if series_b else None,
         "window_days": window,
+        "stale_legs": stale,
     }
 
 
@@ -769,7 +789,7 @@ def lambda_handler(event, context):
         results.append(result)
 
     # Aggregate stats
-    by_status = {"normal": 0, "flagged": 0, "extreme": 0, "no_data": 0, "insufficient_data": 0}
+    by_status = {"normal": 0, "flagged": 0, "extreme": 0, "no_data": 0, "insufficient_data": 0, "stale": 0}
     by_category = {}
     extreme_alerts = []
     flagged = []
@@ -786,10 +806,10 @@ def lambda_handler(event, context):
 
     # Sort each category by abs(divergence_z) descending
     for cat, items in by_category.items():
-        items.sort(key=lambda x: abs(x.get("divergence_z", 0)), reverse=True)
+        items.sort(key=lambda x: (x.get("status") != "stale", abs(x.get("divergence_z", 0))), reverse=True)
 
     # Composite divergence index (0-100): % of relationships flagged or extreme
-    n_total = len([r for r in results if r.get("status") not in ("no_data", "insufficient_data")])
+    n_total = len([r for r in results if r.get("status") not in ("no_data", "insufficient_data", "stale")])
     n_flagged_or_extreme = by_status["flagged"] + by_status["extreme"]
     composite_index = round(100 * n_flagged_or_extreme / max(n_total, 1), 1)
 
@@ -799,6 +819,7 @@ def lambda_handler(event, context):
         "version": "v2",
         "n_relationships": len(RELATIONSHIPS),
         "n_with_data": n_total,
+        "n_stale": by_status["stale"],
         "n_flagged": by_status["flagged"],
         "n_extreme": by_status["extreme"],
         "composite_divergence_index": composite_index,

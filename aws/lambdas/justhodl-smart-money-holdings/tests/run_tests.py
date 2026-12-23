@@ -69,7 +69,7 @@ def test_bank_quarter_files_first_with_fallback_and_capped_live():
     lf.LIVE_FUND_CAP = 1
     rc = lf.lambda_handler({}, None)
     out = s3.written[lf.S3_KEY]
-    assert out["version"] == "1.1.0" and out["source_used"].startswith("fmp-walker bank institutional-ownership-extract first"), out["source_used"]
+    assert out["version"] == "1.1.1" and out["source_used"].startswith("fmp-walker bank institutional-ownership-extract first"), out["source_used"]
     funds = {f["cik"]: f for f in out["funds"]}
     assert set(funds) == {"0001067983", "0001336528", "0007777777"}, funds.keys()
     assert funds["0001067983"]["n_holdings"] == 3 and funds["0001067983"]["source"] == "fmp-walker bank"          # dupe + call option dropped, TINY kept here (noise filter is on the index)
@@ -92,9 +92,17 @@ def test_live_extract_stands_when_the_bank_has_nothing():
     assert out["source_used"].startswith("fmp live extract") and out["funds"][0]["source"] == "fmp live" and out["n_symbols"] == 1
 
 
+def test_every_filer_number_has_its_real_name():
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "tests"))
+    import test_manager_rosters
+    test_manager_rosters.check("justhodl-smart-money-holdings")
+
+
 if __name__ == "__main__":
     test_bank_quarter_files_first_with_fallback_and_capped_live()
     print("ok test_bank_quarter_files_first_with_fallback_and_capped_live")
     test_live_extract_stands_when_the_bank_has_nothing()
     print("ok test_live_extract_stands_when_the_bank_has_nothing")
-    print("2 tests passed")
+    test_every_filer_number_has_its_real_name()
+    print("ok test_every_filer_number_has_its_real_name")
+    print("3 tests passed")

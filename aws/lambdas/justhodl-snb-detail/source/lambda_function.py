@@ -287,8 +287,9 @@ def lambda_handler(event, context):
         fx_strength = "FIRM"
     else:
         fx_strength = "SOFT"
-    franc_up_3m = eurchf_3m if eurchf_3m is not None else (
-        -usdchf_3m if usdchf_3m is not None else None)
+    # CHF per euro (per dollar when the euro leg is missing): NEGATIVE = the franc rose
+    franc_up_3m = eurchf_3m if eurchf_3m is not None else usdchf_3m
+    franc_basis = "EUR/CHF" if eurchf_3m is not None else "USD/CHF"
     if franc_up_3m is None:
         fx_mom = "UNKNOWN"
     elif franc_up_3m <= -2.5:
@@ -303,7 +304,7 @@ def lambda_handler(event, context):
     reer_6m = pct_change(fr["reer"], 182)
     fx_read = (
         f"EUR/CHF {eurchf} · USD/CHF {usdchf:.3f} — franc {fx_strength.lower()}"
-        + (f", {fx_mom.lower()} ({franc_up_3m:+.1f}% / 3m)."
+        + (f", {fx_mom.lower()} against the {'euro' if franc_basis == 'EUR/CHF' else 'dollar'} ({franc_basis} {franc_up_3m:+.1f}% / 3m)."
            if franc_up_3m is not None else ".")
         + " A cheap-to-borrow franc that is also appreciating is a costly "
         "funding leg — the currency move erodes the carry."
@@ -474,6 +475,9 @@ def lambda_handler(event, context):
             "eur_chf": eurchf,
             "usd_chf": round(usdchf, 4) if usdchf is not None else None,
             "franc_3m_change_pct": franc_up_3m,
+            "franc_3m_basis": franc_basis + " (francs per unit; negative = stronger franc)",
+            "eur_chf_3m_change_pct": eurchf_3m,
+            "usd_chf_3m_change_pct": usdchf_3m,
             "reer_index": round(reer, 2) if reer is not None else None,
             "reer_change_6m_pct": reer_6m,
             "strength": fx_strength,

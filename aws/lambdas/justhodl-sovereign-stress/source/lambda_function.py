@@ -54,7 +54,7 @@ s3 = boto3.client("s3")
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/sovereign-stress.json"
 HIST_KEY = "data/sovereign-stress-history.json"
-VERSION = "2.6.0"
+VERSION = "2.6.1"
 FRED_KEY = managed_secret(('FRED_API_KEY', 'FRED_KEY'), ("/justhodl/fred/api-key",))
 
 ECB_API = "https://data-api.ecb.europa.eu/service/data"
@@ -248,6 +248,12 @@ def pct_rank(obs):
 
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
+
+
+def ordinal(p):
+    """23.43 -> '23rd': a percentile as it is read aloud."""
+    n = int(round(p))
+    return "%d%s" % (n, "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
 
 
 def status_from_pct(p):
@@ -879,7 +885,7 @@ def lambda_handler(event, context):
         "Sovereign-bond stress is read from the SovCISS and the cds-proxy "
         "spread panel; "
         + (f"the most-stressed euro sovereign is {most_stressed_sov} "
-           f"(SovCISS {sov.get(most_stressed_sov, {}).get('percentile_5y')}th "
+           f"(SovCISS {ordinal(sov[most_stressed_sov]['percentile_5y'])} "
            "percentile)."
            if most_stressed_sov else "SovCISS data is partial."))
 
@@ -1007,7 +1013,8 @@ def lambda_handler(event, context):
         + (f" ({europe_score:.0f}/100)" if europe_score is not None else "")
         + ". "
         + (f"Euro-area CISS {ea_ciss_stat.lower()}"
-           f" ({ea_ciss.get('percentile_3y')}th pct)"
+           + (f" ({ordinal(ea_ciss['percentile_3y'])} pct)"
+              if ea_ciss.get("percentile_3y") is not None else "")
            if ea_ciss else "CISS partial")
         + (f"; most-stressed sovereign {most_stressed_sov}"
            if most_stressed_sov else "")

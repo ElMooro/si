@@ -125,7 +125,7 @@
   .status-pill.normal { background: rgba(113,113,122,0.15); color: var(--gray); }
   .status-pill.flagged { background: rgba(245,158,11,0.15); color: var(--amber); }
   .status-pill.extreme { background: rgba(220,38,38,0.18); color: var(--crimson); }
-  .status-pill.no_data, .status-pill.insufficient_data {
+  .status-pill.no_data, .status-pill.insufficient_data, .status-pill.stale {
     background: rgba(113,113,122,0.1); color: var(--text-muted); font-style: italic;
   }
   .arrow-up { color: var(--green); }
@@ -251,7 +251,7 @@ function fmtN(n) {
 
 function statusClass(s) {
   return ({normal:'normal', flagged:'flagged', extreme:'extreme',
-           no_data:'no_data', insufficient_data:'insufficient_data'})[s] || 'normal';
+           no_data:'no_data', insufficient_data:'insufficient_data', stale:'stale'})[s] || 'normal';
 }
 
 function renderRelationship(r) {

@@ -24,3 +24,10 @@ if __name__=="__main__":
     assert pd['combined_bn']==2 and pd['ftd_bn']==0 and pd['ust_ex_tips']['combined_bn']==1
     assert pd['calls_eligible'] is False and doc['most_stressed_sovereign']=='france'
     print('Sovereign settlement publication preserves separate scopes and canonical ranking')
+    # 2026-12-23: the headline printed "23.431498079385403th pct"
+    import re
+    assert [e.ordinal(p) for p in (23.431498079385403,1,2,11,12.4,99.6,0,91)]==['23rd','1st','2nd','11th','12th','100th','0th','91st']
+    for text in (doc['headline'],json.dumps(doc)):
+        assert not re.search(r'\d\.\d+th |Noneth',text),text[:300]
+    assert re.search(r'Euro-area CISS \w+ \(\d+(st|nd|rd|th) pct\)',doc['headline']),doc['headline']
+    print('Sovereign headline rounds its percentile:',doc['headline'])

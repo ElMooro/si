@@ -308,8 +308,12 @@ def verify_publication(packet, read, countries):
         slug, region = countries[name]
         if rows[name]['region'] != region:
             raise ValueError('Published country region differs')
+        # since 1.4.3 spread_vs_bund_bp is computed from the yields; the provider's own field is provider_spread_bp
+        published = {'bond10y_pct': 'yield_10y_pct'}
+        if 'provider_spread_bp' in rows[name]:
+            published['spread_vs_bund_bp'] = 'provider_spread_bp'
         for field, value in results[slug].items():
-            if rows[name].get('yield_10y_pct' if field == 'bond10y_pct' else field) != value:
+            if rows[name].get(published.get(field, field)) != value:
                 raise ValueError('Published provider field differs')
     return {'countries_with_reported_fields': len(selected), 'countries_with_gaps': len(countries) - len(selected),
             'retained_requests_checked': len(manifest['requests']), 'direct_provider_fields_replayed': sum(len(results[countries[name][0]]) for name in selected),

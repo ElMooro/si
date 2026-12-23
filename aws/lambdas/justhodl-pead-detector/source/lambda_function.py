@@ -73,7 +73,7 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 N_WORKERS = int(os.environ.get("N_WORKERS", "12"))
 MAX_TICKERS = int(os.environ.get("MAX_TICKERS", "1500"))
 TIMEOUT_BUDGET_S = int(os.environ.get("TIMEOUT_BUDGET_S", "550"))
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BOOK_CANDIDATES = int(os.environ.get("PEAD_BOOK_CANDIDATES", "600"))       # whole-market beat-streak names added to the universe
 BOOK_MIN_MCAP = float(os.environ.get("PEAD_BOOK_MIN_MCAP", "50000000"))   # $50M: the engine scans every cap bucket
 BANK_CONTEXT_FIELDS = ("mcap", "sector", "industry", "altman_z", "piotroski", "short_pct_float", "pt_upside_pct", "pt_n_1m", "consensus_score",
@@ -424,15 +424,12 @@ def evaluate_ticker(stock):
     latest_beat_pct = latest_beat["beat_pct"] if latest_beat else 0
     latest_qtr_end = latest_beat["quarter_end"] if latest_beat else None
 
-    # Days since latest earnings announcement (proxy: quarter end + ~30 days)
-    days_since_qtr_end = None
+    # Days since the latest report. Both sources date a row by the day the company reported, not by its quarter's end
     days_since_earnings = None
     if latest_qtr_end:
         try:
             qe_dt = datetime.strptime(latest_qtr_end, "%Y-%m-%d")
-            days_since_qtr_end = (datetime.now() - qe_dt).days
-            # Earnings announcement is typically 25-50 days after quarter end
-            days_since_earnings = max(0, days_since_qtr_end - 35)
+            days_since_earnings = max(0, (datetime.now() - qe_dt).days)
         except Exception:
             pass
 

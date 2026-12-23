@@ -1,0 +1,18 @@
+{
+ "sources": {
+  "aws/lambdas/justhodl-katlin/source/lambda_function.py": {
+   "before_sha256": "c1ce0b54682992f0b44ecdec4bb605dd5e9b35ef313ca0bb567cb98c2a805f70",
+   "after_sha256": "c10822c9db1939d836dd6cc7d4d73efea2f75eba473700ae9791e47f9294a61f",
+   "edits": [
+    [
+     "VERSION = \"2.5.2\"   # Required funding hold and optional research-vote qualification; schema unchanged.\n",
+     "VERSION = \"2.5.3\"   # Required funding hold and optional research-vote qualification; schema unchanged.\n"
+    ],
+    [
+     "        e = v + k * (e - v)\n",
+     "        e += k * (v - e)  # weight k on the new value; the two were swapped until 2026-12-23, so the line sat on the price\n"
+    ]
+   ]
+  }
+ }
+}

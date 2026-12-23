@@ -12,7 +12,8 @@ drift doesn't masquerade as flow), NEW accumulation / full EXIT
 classification, buyer & seller names per stock, dollar leaderboards.
 
 Roster = the 30-fund validated CONCENTRATED_FUNDS list (copied verbatim
-from smart-money-holdings incl its dropped-CIK annotations) + a BANKS
+from smart-money-holdings incl its dropped-CIK annotations; filer numbers
+checked against data/institutions/managers.json 2026-12-23) + a BANKS
 tier (Morgan Stanley et al) flagged custodial=True -- bank 13Fs mix
 client custody and market-making with prop, so their flows display
 separately and honestly. 13F facts of life, stated in the output: 45-day
@@ -47,20 +48,20 @@ FMP = (os.environ.get("FMP_KEY") or os.environ.get("FMP_API_KEY") or "")
 # summary; DROPPED lines = FMP-stale filers, kept as documentation) ──
 WHALES = [
     ("0001067983", "Berkshire Hathaway"),
-    ("0001336528", "Pershing Square Capital"),
+    ("0002026053", "Pershing Square Capital"),
     ("0000921669", "Icahn Capital Management"),
     ("0001517137", "Starboard Value"),
-    ("0001345471", "Anchorage Capital"),
+    ("0001300714", "Anchorage Capital"),
     ("0001112520", "Akre Capital Management"),
-    ("0001541617", "Millennium Management"),
+    ("0001273087", "Millennium Management"),
     ("0001418814", "ValueAct Capital"),
-    ("0001061768", "Lone Pine Capital"),
+    ("0001061165", "Lone Pine Capital"),
     ("0001167483", "Tiger Global Management"),
-    ("0001031972", "Baupost Group"),
+    ("0001061768", "Baupost Group"),
     ("0001040273", "Third Point"),
     ("0001135730", "Coatue Management"),
     ("0001103804", "Viking Global Investors"),
-    ("0001346824", "ARK Investment Management"),
+    ("0001697748", "ARK Investment Management"),
     ("0001020066", "Sands Capital Management"),
     ("0001536411", "Duquesne Family Office"),
     ("0000732905", "Tweedy, Browne"),
@@ -71,10 +72,10 @@ WHALES = [
     ("0001037389", "Renaissance Technologies"),
     ("0001179392", "Two Sigma Investments"),
     ("0001009207", "D.E. Shaw"),
-    ("0000820027", "Tudor Investment"),
+    ("0000923093", "Tudor Investment"),
     ("0001423053", "Citadel Advisors"),
     ("0001167557", "AQR Capital Management"),
-    ("0001603466", "Schonfeld Strategic"),
+    ("0001665241", "Schonfeld Strategic"),
     # DROPPED (FMP-stale, per smart-money-holdings Stage 16.6):
     # Davidson Kempner 0001047644 (2015), Discovery 0001321655 (2023),
     # Greenlight 0001079114 (2023Q4), Elliott 0001048445 (2019Q4)

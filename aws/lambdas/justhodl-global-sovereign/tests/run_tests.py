@@ -61,6 +61,16 @@ class Tests(unittest.TestCase):
         self.assertEqual(m.rows[record['predecessors'][pub.HISTORY]['key']],pub.encode(history))
         self.assertEqual(pub.sha(pub.encode({k:v for k,v in out.items() if k!='publication_record'})),out['publication_record']['output_sha256'])
 
+    def test_the_bund_spread_is_the_gap_to_the_german_yield(self):
+        m,_=fixture();env=handler(m);yields={'germany':3.232,'turkey':34.66,'china':1.505,'poland':6.052}
+        env['wgb_country']=lambda slug,capture:{'bond10y_pct':yields.get(slug,3.0),'cds_bp':40,'spread_vs_bund_bp':16.8}
+        env['lambda_handler']();rows={r['country']:r for r in json.loads(m.rows[pub.HEAD])['countries']}
+        self.assertEqual([rows[c]['spread_vs_bund_bp'] for c in ('Germany','Turkey','China','Poland')],[0.0,3142.8,-172.7,282.0])
+        self.assertEqual({r['provider_spread_bp'] for r in rows.values()},{16.8})
+        m,_=fixture();env=handler(m)
+        env['wgb_country']=lambda slug,capture:None if slug=='germany' else {'bond10y_pct':3,'cds_bp':40,'spread_vs_bund_bp':20}
+        env['lambda_handler']();self.assertEqual({r['spread_vs_bund_bp'] for r in json.loads(m.rows[pub.HEAD])['countries']},{None})
+
     def test_missing_calendar_target_is_not_replaced_by_positional_history(self):
         m,history=fixture(100);history=[r for r in history if r['date']!=(NOW.date()-timedelta(days=7)).isoformat()]
         m.seed(pub.HISTORY,pub.encode(history));env=handler(m)
@@ -136,7 +146,9 @@ class Tests(unittest.TestCase):
         sys.path.insert(0,str(HERE.parents[3]/'scripts'));from normalize_lambda_config import normalize_config
         conf=json.loads((HERE.parent/'config.json').read_bytes());normalized=normalize_config(conf)
         self.assertNotIn('schedule',normalized);self.assertEqual(normalized['release_schedule_note']['binding_action'],'PRESERVE_EXISTING')
-        self.assertEqual(conf['schedule'],conf['preserved_schedule_reference']['cron'])
+        # the old twice-a-day rule stays as a reference only (tests/deployment/test_cadence_floor.py); once a day since the cadence floor
+        self.assertEqual(conf['schedule'],'cron(15 18 * * ? *)')
+        self.assertEqual(conf['preserved_schedule_reference']['cron'],'cron(15 6,18 * * ? *)')
 
 if __name__=='__main__':
     import test_sources

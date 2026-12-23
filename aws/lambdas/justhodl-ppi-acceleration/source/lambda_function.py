@@ -47,7 +47,7 @@ import boto3
 import urllib.request
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = "justhodl-dashboard-live"
 LINES_KEY = "config/ppi-lines.json"
 OUT_KEY = "data/ppi-acceleration.json"
@@ -93,6 +93,24 @@ def _pct(a, b):
     if b in (None, 0):
         return None
     return round(100 * (a / b - 1), 2)
+
+
+def drop_repeats(rows):
+    """One row per price line. FRED carries some lines under two codes (a
+    group and its only member, or an industry and its commodity code): every
+    rate and the z over five years agree. The longer code stays and names the
+    others in `also_listed_as`. Returns (rows, removed ids)."""
+    kept, removed = {}, []
+    for r in sorted(rows, key=lambda r: (-len(r["series_id"]), r["series_id"])):
+        rates = (r["yoy_pct"], r["prior_yoy_pct"], r["m3_ann_pct"],
+                 r["z_vs_own_history"])
+        key = (r["period"],) + rates if None not in rates else r["series_id"]
+        if key in kept:
+            kept[key].setdefault("also_listed_as", []).append(r["series_id"])
+            removed.append(r["series_id"])
+        else:
+            kept[key] = r
+    return list(kept.values()), removed
 
 
 def lambda_handler(event=None, context=None):
@@ -216,6 +234,9 @@ def lambda_handler(event=None, context=None):
                         "INSUFFICIENT_HISTORY, excluded from ranking rather "
                         "than silently dropped" % drop["short_history"])
 
+    n_answered = len(rows)
+    rows, repeats = drop_repeats(rows)
+
     order = {"ACCELERATING_CONFIRMED": 0, "ACCELERATING_RAW": 1,
              "INFLECTING_UP": 2, "FLAT": 3, "COOLING": 4,
              "DECELERATING_RAW": 5, "DECELERATING_CONFIRMED": 6,
@@ -234,7 +255,9 @@ def lambda_handler(event=None, context=None):
         "n_decelerating": len(decelerating),
         "n_base_rate_ready": sum(1 for r in rows if r["base_rate_ready"]),
         "n_universe": len(lines),
-        "coverage_pct": round(100 * len(rows) / len(lines), 1) if lines else 0,
+        "coverage_pct": round(100 * n_answered / len(lines), 1) if lines else 0,
+        "n_repeats": len(repeats),
+        "repeated_ids": sorted(repeats),
         "drop_reasons": drop,
         "error_messages": err_msgs,
         "dropped_ids": dropped_ids[:40],

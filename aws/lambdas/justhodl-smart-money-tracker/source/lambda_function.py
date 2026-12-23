@@ -57,16 +57,17 @@ try:  # v2.1.0 bank fusion: the walker's 13F feeds (no key)
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
     _bank = None
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 BANK_DISCOVER_TARGET = int(os.environ.get("SM_BANK_DISCOVER_TARGET", "200"))     # filers discovered from the banked feed
 LIVE_DISCOVER_TARGET = 80                                                          # the v2 live discovery, unchanged
 LIVE_FILER_CAP = int(os.environ.get("SM_LIVE_FILER_CAP", "40"))                    # live holder-performance-summary calls per run, at most
 
 # Curated list of well-known hedge funds / asset managers (CIK numbers).
-# Some CIKs may be wrong/missing — invalid ones just return no data + are skipped.
+# Filer numbers checked against data/institutions/managers.json on 2026-12-23: twelve belonged to another manager or
+# to a filer that stopped (BlackRock, Pershing Square and Elliott now file under new numbers).
 WELL_KNOWN_FUNDS = [
     ("0001067983", "BERKSHIRE HATHAWAY INC"),
-    ("0001364742", "BLACKROCK INC"),
+    ("0002012383", "BLACKROCK INC"),
     ("0000102909", "VANGUARD GROUP INC"),
     ("0001350694", "BRIDGEWATER ASSOCIATES"),
     ("0001037389", "RENAISSANCE TECHNOLOGIES LLC"),
@@ -75,26 +76,25 @@ WELL_KNOWN_FUNDS = [
     ("0001009207", "D.E. SHAW & CO INC"),
     ("0001167483", "TIGER GLOBAL MANAGEMENT LLC"),
     ("0001029160", "SOROS FUND MANAGEMENT LLC"),
-    ("0001336528", "PERSHING SQUARE CAPITAL"),
+    ("0002026053", "PERSHING SQUARE CAPITAL"),
     ("0001079114", "GREENLIGHT CAPITAL INC"),
     ("0001040273", "THIRD POINT LLC"),
-    ("0001048445", "ELLIOTT INVESTMENT MGMT"),
+    ("0001791786", "ELLIOTT INVESTMENT MGMT"),
     ("0001418814", "VALUEACT HOLDINGS LP"),
-    ("0001061768", "LONE PINE CAPITAL LLC"),
+    ("0001061165", "LONE PINE CAPITAL LLC"),
     ("0001135730", "COATUE MANAGEMENT LLC"),
-    ("0001031972", "BAUPOST GROUP LLC"),
-    ("0001296958", "POINT72 ASSET MANAGEMENT"),
+    ("0001061768", "BAUPOST GROUP LLC"),
+    ("0001603466", "POINT72 ASSET MANAGEMENT"),
     ("0001103804", "VIKING GLOBAL INVESTORS LP"),
-    ("0001541617", "MILLENNIUM MANAGEMENT LLC"),
-    ("0000820027", "TUDOR INVESTMENT CORP ET AL"),
-    ("0001167274", "GLENVIEW CAPITAL MGMT LLC"),
-    ("0001512699", "SANDS CAPITAL MANAGEMENT"),
-    ("0001275148", "WHALE ROCK CAPITAL MGMT"),
+    ("0001273087", "MILLENNIUM MANAGEMENT LLC"),
+    ("0000923093", "TUDOR INVESTMENT CORP ET AL"),
+    ("0001138995", "GLENVIEW CAPITAL MGMT LLC"),
+    ("0001020066", "SANDS CAPITAL MANAGEMENT"),
+    ("0001387322", "WHALE ROCK CAPITAL MGMT"),
     ("0001000275", "ROYAL BANK OF CANADA"),
     ("0000093751", "STATE STREET CORP"),
     ("0000315066", "FIDELITY MANAGEMENT & RESEARCH"),
-    ("0001137518", "BRIDGEWATER PURE ALPHA"),
-    ("0001112520", "MAVERICK CAPITAL LTD"),
+    ("0000934639", "MAVERICK CAPITAL LTD"),
 ]
 
 
