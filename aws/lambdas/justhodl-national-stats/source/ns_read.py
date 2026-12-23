@@ -436,7 +436,7 @@ def tw_cbc(net, e):
 def tw_dgbas(net, e):
     """Taiwan's statistics office: chosen columns of one table, both sexes together, whole history."""
     cat, want = T.DGBAS[e["t"]]
-    d = net.json("https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/%s/%s.1+2+3+4..M.&startTime=1950" % (e["t"], "+".join(sorted(want, key=int))), wall=90)["data"]
+    d = net.json("https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/%s/%s.1+2+3+4..M.&startTime=1950&endTime=%d" % (e["t"], "+".join(sorted(want, key=int)), date.today().year), wall=90)["data"]
     dims = d["structure"]["dimensions"]
     ser, when = dims["series"], [N.period(x["id"].replace("-M", "M")) for x in dims["observation"][0]["values"]]
     out = []
