@@ -1220,6 +1220,19 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- the proven tools held together (Khalid, Dec 23 17:39 UTC "Get creative..."): index 60/40 first, then the mixes, a curve ----
+  { const href = '/proven-tools.html#s-mix';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes('/proven-tools.html') ? x : null; }, 60000, 1000);
+    const js = "(function(){var b=document.getElementById('pt-mix');if(!b)return '';if(/not been published/.test(b.textContent))return JSON.stringify({waiting:true});var r=[].slice.call(b.querySelectorAll('tr[data-mix]'));if(r.length<4)return '';return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-mix'),lines:b.querySelectorAll('svg polyline.mixline').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the proven tools held together draw in the app: the index 60/40 first, four mixes and their curves (or the first run is still to come)', !!v && (v.waiting || (v.first === 'index' && v.rows === 4 && v.lines === 4)), v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19k8-proven-mix');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

@@ -111,3 +111,16 @@ test('strict test: a chip beside each verdict that trades, strongest first, the 
   assert.match(P.strictTiles(s), /data-st='pass'[^]*data-st='risk_gone'/);
   assert.match(read('proven-tools.html'), /id="s-strict"[^]*id="pt-strict"[^]*id="s-map"/);
 });
+
+test('the proven tools held together: the index 60/40 first, then the mixes by return per swing, and a line each', () => {
+  const ser = (n, g) => Array.from({ length: n }, (_, i) => ['20' + String(10 + Math.floor(i / 12)).padStart(2, '0') + '-' + String(i % 12 + 1).padStart(2, '0'), Math.pow(1 + g, i)]);
+  const mk = (id, name, ratio) => ({ id, name, what: name, periods: { late: { ann: 0.08, vol: 0.09, worst: -0.17, ratio }, early: { ann: 0.07, worst: -0.3 } }, years: { '2024': 0.1, '2025': 0.05 }, curve: ser(60, 0.006), strict: id === 'index' ? undefined : { verdict: 'weak', label: 'Weak after costs' } });
+  const mx = { best_late: 'three', mixes: [mk('index', 'Index 60/40', 0.83), mk('proven6040', 'Proven 60/40', 0.96), mk('three', 'Proven three', 1.07), mk('balanced', 'Risk balanced', 1.1)] };
+  const html = P.mixTable(mx);
+  const ids = [...html.matchAll(/data-mix='([a-z0-9]+)'/g)].map((m) => m[1]);
+  assert.deepStrictEqual(ids, ['index', 'balanced', 'three', 'proven6040']);
+  assert.strictEqual((P.mixCurve(mx, 900).match(/class='mixline'/g) || []).length, 4);
+  assert.match(P.mixYears(mx), /2025/);
+  assert.match(read('proven-tools.html'), /id="s-mix"[\s\S]*id="pt-mix"/);
+  assert.match(read('jh-chart-bbgo.js'), /id: "PMIX".*\/proven-tools\.html#s-mix/);
+});

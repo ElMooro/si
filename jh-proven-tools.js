@@ -9,7 +9,7 @@
  * lists: proven, cuts risk, reference (tested, no edge), not tested. The S&P 500 bought and held is the first row of every list. */
 (function (root) {
   "use strict";
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
   var COL = { edge: "#22c55e", risk: "#38bdf8", weak: "#8a8a8a", none: "#8a8a8a" };
   var WORD = { edge: "PROVEN", risk: "CUTS RISK", weak: "WEAK EDGE", none: "NO EDGE", untested: "NOT TESTED" };
   var BASIS = { engine: "the tool's own record", numbers: "read from its test numbers", study: "the chart module's own study", none: "" };
@@ -180,6 +180,11 @@
       put("pt-changes", changesHtml(doc));
       put("pt-method", "<ul class='pt-list'>" + (doc.method || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>");
       drawMap();
+      win.fetch("/data/proven-mix.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (mx) {
+        var box = $("pt-mix"); if (!box) return;
+        box.innerHTML = mixTable(mx) + mixCurve(mx, Math.max(320, Math.min(1100, box.clientWidth || 900))) + mixNote(mx) + mixYears(mx);
+        d.body.setAttribute("data-pt-mix", "1");
+      }).catch(function () { put("pt-mix", "<div class='pt-empty'>The mix has not been published yet.</div>"); });
       if (win.location.hash) { var e = $(win.location.hash.slice(1)); if (e) setTimeout(function () { e.scrollIntoView(); }, 60); }
     }
     [].forEach.call(d.querySelectorAll("[data-pt-half]"), function (b) {
@@ -189,7 +194,50 @@
     win.fetch("/data/tool-verdicts.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (x) { doc = x; paint(); })
       .catch(function (e) { put("pt-status", "The tool list could not be read right now (" + esc(e.message) + "). Every tool still works from its own page."); });
   }
-  var api = { version: VERSION, mount: mount, strictTable: strictTable, strictTiles: strictTiles, stag: stag, fallCell: fallCell, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
+  /* 2026-12-23 the proven tools held together (justhodl-proven-mix; Khalid, Dec 23 17:39 UTC "Get creative...") */
+  var MIXC = { index: "#8c8c8c", proven6040: "#F0B429", three: "#22c55e", balanced: "#38bdf8" };
+  function mixP(x, nd) { return num(x) ? (x * 100).toFixed(nd == null ? 1 : nd) + "%" : "\u2014"; }
+  function mixTable(mx) {
+    var ms = (mx && mx.mixes) || [];
+    if (!ms.length) return "<div class='pt-empty'>The mix has not been published yet.</div>";
+    var bench = ms.filter(function (m) { return m.id === "index"; }), rest = ms.filter(function (m) { return m.id !== "index"; });
+    rest.sort(function (a, b) { return (((b.periods || {}).late || {}).ratio || -9) - (((a.periods || {}).late || {}).ratio || -9); });
+    function row(m) {
+      var L = (m.periods || {}).late || {}, E = (m.periods || {}).early || {}, st = m.strict;
+      return "<tr data-mix='" + esc(m.id) + "' class='" + (m.id === "index" ? "bench" : m.id === mx.best_late ? "best" : "") + "'><td class='nm'><i style='display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:" + (MIXC[m.id] || "#666") + "'></i><b>" + esc(m.name) + "</b><div class='pt-dim'>" + esc(m.what) + "</div></td>" +
+        "<td class='num' data-l='2011 on, a year'>" + mixP(L.ann) + "</td><td class='num' data-l='Swings a year'>" + mixP(L.vol) + "</td><td class='num' data-l='Worst fall'>" + mixP(L.worst, 0) + "</td><td class='num' data-l='Return per unit of swing'>" + (num(L.ratio) ? L.ratio.toFixed(2) : "\u2014") + "</td>" +
+        "<td class='num' data-l='1997-2010'>" + mixP(E.ann) + " <span class='pt-dim'>(" + mixP(E.worst, 0) + ")</span></td><td data-l='Against the 60/40'>" + (st ? stag({ v: st.verdict, label: st.label }) : "<span class='pt-dim'>the yardstick</span>") + "</td></tr>";
+    }
+    return "<div class='pt-scroll'><table class='pt-tbl pt-mixt'><thead><tr><th>Mix</th><th class='num'>2011 on, a year</th><th class='num'>Swings a year</th><th class='num'>Worst fall</th><th class='num'>Return per swing</th><th class='num'>1997-2010 (worst)</th><th>Against the 60/40</th></tr></thead><tbody>" +
+      bench.concat(rest).map(row).join("") + "</tbody></table></div>";
+  }
+  function mixCurve(mx, W) {
+    var ms = (mx && mx.mixes) || [], H = W < 560 ? 240 : 300, L = 44, R = 10, T = 10, B = 24;
+    var all = []; ms.forEach(function (m) { (m.curve || []).forEach(function (p) { all.push(p[1]); }); });
+    if (all.length < 24) return "";
+    var lo = Math.log(Math.min.apply(null, all)), hi = Math.log(Math.max.apply(null, all)), n = (ms[0].curve || []).length;
+    function X(i) { return L + i * (W - L - R) / Math.max(1, n - 1); }
+    function Y(v) { return T + (hi - Math.log(v)) / (hi - lo || 1) * (H - T - B); }
+    var s = "<svg viewBox='0 0 " + W + " " + H + "'>";
+    [1, 2, 4, 8].forEach(function (g) { if (Math.log(g) >= lo && Math.log(g) <= hi) s += "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(g).toFixed(1) + "' y2='" + Y(g).toFixed(1) + "' stroke='#1c1c1c'/><text x='" + (L - 6) + "' y='" + (Y(g) + 3).toFixed(1) + "' text-anchor='end'>" + g + "\u00d7</text>"; });
+    (ms[0].curve || []).forEach(function (p, i) { if (p[0].slice(5, 7) === "01" && +p[0].slice(0, 4) % 4 === 0) s += "<text x='" + X(i).toFixed(1) + "' y='" + (H - 7) + "' text-anchor='middle'>" + p[0].slice(0, 4) + "</text>"; });
+    ms.forEach(function (m) { var c = m.curve || []; var off = n - c.length; s += "<polyline class='mixline' fill='none' stroke='" + (MIXC[m.id] || "#666") + "' stroke-width='" + (m.id === "index" ? 1.4 : 1.8) + "' points='" + c.map(function (p, i) { return X(i + off).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + "'/>"; });
+    return "<div class='pt-mixkey'>" + ms.map(function (m) { return "<span><i style='background:" + (MIXC[m.id] || "#666") + "'></i>" + esc(m.name) + "</span>"; }).join("") + "<span class='pt-dim'>growth of 1 since 1997, log scale</span></div><div class='pt-mixcv'>" + s + "</svg></div>";
+  }
+  function mixYears(mx) {
+    var ms = (mx && mx.mixes) || [], yrs = Object.keys((ms[0] || {}).years || {}).sort().reverse();
+    if (!yrs.length) return "";
+    return "<details><summary class='pt-dim'>Every year since 1997, with the change on the year before</summary><div class='pt-scroll'><table class='pt-tbl pt-mixt pt-yrs'><thead><tr><th>Year</th>" + ms.map(function (m) { return "<th class='num'>" + esc(m.name) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      yrs.map(function (y) { return "<tr><td>" + y + "</td>" + ms.map(function (m) { var v = (m.years || {})[y], p = (m.years || {})[String(+y - 1)]; return "<td class='num' style='color:" + (v > 0 ? "var(--up)" : v < 0 ? "var(--down)" : "inherit") + "'>" + mixP(v) + (num(v) && num(p) ? " <span class='pt-dim'>" + ((v - p) >= 0 ? "+" : "") + ((v - p) * 100).toFixed(0) + "</span>" : "") + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></details>";
+  }
+  function mixNote(mx) {
+    var ms = (mx && mx.mixes) || [], ix = ms.filter(function (m) { return m.id === "index"; })[0], best = ms.filter(function (m) { return m.id === mx.best_late; })[0];
+    if (!ix || !best) return "";
+    var a = best.periods.late, b = ix.periods.late;
+    return "<p class='pt-note'>From 2011, <b>" + esc(best.name) + "</b> made " + mixP(a.ann) + " a year with a worst fall of " + mixP(a.worst, 0) + ", against " + mixP(b.ann) + " and " + mixP(b.worst, 0) + " for the index 60/40. " +
+      esc((mx.notes || []).join(" ")) + "</p>";
+  }
+  var api = { version: VERSION, mount: mount, mixTable: mixTable, mixCurve: mixCurve, mixYears: mixYears, strictTable: strictTable, strictTiles: strictTiles, stag: stag, fallCell: fallCell, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
   root.JHProvenTools = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);

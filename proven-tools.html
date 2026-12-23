@@ -64,6 +64,11 @@ a{color:var(--acc)}
 .pt-list li{color:var(--mute);font-size:13px;margin:5px 0;line-height:1.6}
 @media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.pt-tiles{grid-template-columns:1fr 1fr}.pt-tbl td.nm{min-width:150px}.pt-tbl td.note{min-width:240px}.pt-seg button:first-child{margin-left:0}h2>span:last-child{margin-left:0;flex-basis:100%}
 .pt-tbl thead{display:none}.pt-tbl,.pt-tbl tbody,.pt-tbl tr{display:block}.pt-tbl tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}.pt-tbl td,.pt-tbl td.nm,.pt-tbl td.note{display:block;min-width:0;padding:2px 0;border:0;background:none!important;text-align:left}.pt-tbl tr.bench{background:#16130a}.pt-tbl tr.hit{background:#1c1a10}.pt-tbl tr.grp{padding:8px 12px 5px}.pt-tbl .num{display:inline-block!important;margin-right:18px}.pt-tbl .num.mt{display:none!important}.pt-tbl .num::before{content:attr(data-l) ' ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
+.pt-mixt td.num,.pt-mixt th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt-mixt tr.bench td{background:#0d0d0d}.pt-mixt tr.best td.nm b{color:var(--acc)}
+.pt-mixcv{border:1px solid var(--line);background:var(--panel);margin:10px 0}.pt-mixcv svg{display:block;width:100%;height:auto}
+.pt-mixcv text{fill:var(--dim);font:11px var(--mono)}.pt-mixkey{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin:6px 0}.pt-mixkey i{display:inline-block;width:14px;height:3px;margin-right:5px;vertical-align:middle}
+.pt-yrs{font-size:12px}.pt-yrs td,.pt-yrs th{padding:5px 8px}
 </style>
 </head>
 <body>
@@ -76,18 +81,19 @@ a{color:var(--acc)}
   </header>
   <section id="s-counts" data-jh-sec="1"><div id="pt-tiles"></div></section>
   <section id="s-strict" data-jh-sec="2"><h2>Strict test <span class="sub">what a fund's risk officer asks before trusting a record: after trading costs, with the names as they were at the time, and past the luck bar</span></h2><div id="pt-strict"></div></section>
-  <section id="s-map" data-jh-sec="3"><h2>More return, or smaller falls? <span class="pt-seg"><button type="button" data-pt-half="late" class="on">Years it had not seen (2011 on)</button><button type="button" data-pt-half="early">1996-2010</button></span></h2>
+  <section id="s-mix" data-jh-sec="3"><h2>The proven tools held together <span class="sub">each proven tool as one part of a portfolio, against the plain 60/40 a fund would hold; weights set before the test, after costs</span></h2><div id="pt-mix"></div></section>
+  <section id="s-map" data-jh-sec="4"><h2>More return, or smaller falls? <span class="pt-seg"><button type="button" data-pt-half="late" class="on">Years it had not seen (2011 on)</button><button type="button" data-pt-half="early">1996-2010</button></span></h2>
     <div id="pt-map"></div>
     <p class="pt-note">Right of the line, the tool earned more a year than simply holding. Above the line, its worst fall was smaller. Press a mark to jump to its row.</p></section>
-  <section id="s-proven" data-jh-sec="4"><h2>Proven <span class="sub">one bar for every tool: it led in the years its rule was set and again after 2010, by a t of 2 or more (about 1 chance in 40 of luck). A t of 1 to 2 is a weak edge, under 1 no edge</span></h2><div id="pt-proven"></div></section>
-  <section id="s-risk" data-jh-sec="5"><h2>Cuts risk <span class="sub">smaller falls in testing, no extra return</span></h2><div id="pt-risk"></div></section>
-  <section id="s-ref" data-jh-sec="6"><h2>Reference: tested, no edge <span class="sub">kept to look at, not to rely on</span></h2><div id="pt-ref"></div></section>
-  <section id="s-untested" data-jh-sec="7"><h2>Not tested yet <span class="sub">no test exists, so neither proven nor failed</span></h2><div id="pt-untested"></div></section>
-  <section id="s-rules" data-jh-sec="8"><h2>Single rules behind the tools <span class="sub">each decision topic, buy rule and opportunity setup on its own</span></h2><div id="pt-rules"></div></section>
-  <section id="s-changes" data-jh-sec="9"><h2>Tools that changed group</h2><div id="pt-changes"></div></section>
-  <section id="s-method" data-jh-sec="10"><h2>How it works</h2><div id="pt-method"></div></section>
+  <section id="s-proven" data-jh-sec="5"><h2>Proven <span class="sub">one bar for every tool: it led in the years its rule was set and again after 2010, by a t of 2 or more (about 1 chance in 40 of luck). A t of 1 to 2 is a weak edge, under 1 no edge</span></h2><div id="pt-proven"></div></section>
+  <section id="s-risk" data-jh-sec="6"><h2>Cuts risk <span class="sub">smaller falls in testing, no extra return</span></h2><div id="pt-risk"></div></section>
+  <section id="s-ref" data-jh-sec="7"><h2>Reference: tested, no edge <span class="sub">kept to look at, not to rely on</span></h2><div id="pt-ref"></div></section>
+  <section id="s-untested" data-jh-sec="8"><h2>Not tested yet <span class="sub">no test exists, so neither proven nor failed</span></h2><div id="pt-untested"></div></section>
+  <section id="s-rules" data-jh-sec="9"><h2>Single rules behind the tools <span class="sub">each decision topic, buy rule and opportunity setup on its own</span></h2><div id="pt-rules"></div></section>
+  <section id="s-changes" data-jh-sec="10"><h2>Tools that changed group</h2><div id="pt-changes"></div></section>
+  <section id="s-method" data-jh-sec="11"><h2>How it works</h2><div id="pt-method"></div></section>
 </div>
-<script src="/jh-proven-tools.js?v=20261223"></script>
+<script src="/jh-proven-tools.js?v=20261223b"></script>
 <script>
   (function () { if (window.JHProvenTools) window.JHProvenTools.mount(window); })();
 </script>

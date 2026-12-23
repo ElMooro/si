@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 120,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "What JustHodl's proven tools make held together (data/proven-mix.json): picks, bond momentum and currency carry against a plain 60/40, set before the test, after costs",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-proven-mix-daily",
+  "cron": "cron(40 2 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Proven mix, daily 02:40 UTC: after the picking models (01:25) and the quant tools (23:15) have published"
+ }
+}

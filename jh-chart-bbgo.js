@@ -311,6 +311,7 @@
     { id: "VBND", n: "Valuation bands · P/E, P/S, P/FCF against each company's own ten years, S&P 500 first, tested", g: "Ideas & discovery", href: "/value-bands.html" },
     { id: "DDIS", n: "Debt due within a year · S&P 500 and your holdings against cash and a year of operating cash, tested", g: "Ideas & discovery", href: "/debt-due.html" },
     { id: "SOD", n: "Start of day · your book, what needs you today, what changed, pre-trade check", g: "Ideas & discovery", href: "/start-of-day.html" },
+    { id: "PMIX", n: "Proven mix · the proven tools held together against a plain 60/40, after costs", g: "Ideas & discovery", href: "/proven-tools.html#s-mix" },
     { id: "STRICT", n: "Strict test · every tool after trading costs, survivors and the luck bar", g: "Ideas & discovery", href: "/proven-tools.html#s-strict" },
     { id: "LIVE", n: "Live scorecard · every pick and final decision logged the day it is made and graded against the S&P 500", g: "Ideas & discovery", href: "/live-scorecard.html" },
     { id: "LIVEC", n: "Every logged call · open, closed, right and wrong, with price, date and lead over the S&P 500", g: "Ideas & discovery", href: "/live-scorecard.html#s-calls" },
