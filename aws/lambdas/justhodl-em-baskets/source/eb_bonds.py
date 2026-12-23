@@ -17,6 +17,7 @@ import eb_core as C
 LOW_PRICE = 50.0
 TENORS = (("1M", 1 / 12), ("3M", 0.25), ("6M", 0.5), ("1Y", 1.0), ("2Y", 2.0), ("3Y", 3.0), ("5Y", 5.0), ("7Y", 7.0), ("10Y", 10.0), ("20Y", 20.0), ("30Y", 30.0))
 MIN_COUNTRIES = 5          # a basket of fewer countries is not shown
+LONGEST_HOLE = 7           # months
 
 
 def by_country(rows, seen=None):
@@ -106,13 +107,11 @@ def country_yield(bonds, day, ust):
             "px": tp / pw if pw else None, "mv": pw}
 
 
-def build(banks, curve_rows, today_banks=1):
+def build(banks, curve_rows):
     """Everything per country and day.  -> {days, idx {country: (days, level)}, y {country: {day: reading}}}.
     A country's level runs on across the days it is held; where it leaves the funds and comes back it starts again from the
     level it had, and the month it came back in is not counted (nothing was held at the start of it)."""
-    days = sorted(set().union(*[set(b) for b in banks]))
-    main = banks[0]
-    days = [d for d in days if d in main]             # the big fund decides which days exist
+    days = sorted(banks[0])                           # the big fund decides which days exist
     cd = sorted(curve_rows)
 
     def ust(day, yrs):
@@ -131,32 +130,57 @@ def build(banks, curve_rows, today_banks=1):
     return {"days": days, "idx": idx, "y": ys}
 
 
-def spells(table):
-    """{country: set of months} in which a return can be read: held at the end of the month before and at the end of this one"""
-    out = {}
-    for iso, (d, _v) in table["idx"].items():
-        out[iso] = {x[:7] for x in d}
+def steps(days, daily_from):
+    """[(from day, to day)] a basket is worked out over: month end to month end (the last day held in each month), then day by
+    day.  BlackRock has no holdings for some months.  Over a hole of up to seven months the bonds held on both sides give one
+    real return, with nothing in between; a longer hole ends the older history, and the line begins after the last one."""
+    last = {}
+    for d in days:
+        last[d[:7]] = d
+    ms = sorted(last)
+    cut = 0
+    for i in range(1, len(ms)):
+        if len(C.months_between(ms[i - 1], ms[i])) - 1 > LONGEST_HOLE:
+            cut = i
+    out, prev = [], last[ms[cut]] if ms else None
+    for m in ms[cut + 1:]:
+        q = [d for d in days if d[:7] == m] if m >= daily_from else [last[m]]
+        out.append((prev, q))
+        prev = last[m]
     return out
 
 
 def bond_basket(table, member, daily_from):
-    """The index of one group.  member(country, month) -> is it in the group.  Starts when 5 countries can be read."""
-    held = spells(table)
-    ms = sorted({d[:7] for d in table["days"]})
-
-    def members(m):
-        p = C.month_add(m, -1)
-        return [c for c in held if member(c, m) and p in held[c] and m in held[c]]
-    first = next((C.month_add(m, -1) for m in ms[1:] if len(members(m)) >= MIN_COUNTRIES), None)
-    if not first:
-        return None
-    return dict(C.basket(table["idx"], members, first, table["days"][-1], daily_from, table["days"]), members=members)
+    """The index of one group.  member(country, month) -> is it in the group.  Starts when 5 countries can be read; equal
+    weights at the start of every step."""
+    lv = {c: dict(zip(*x)) for c, x in table["idx"].items()}
+    out = None
+    for start, days in steps(table["days"], daily_from):
+        m = days[-1][:7]
+        want = [c for c in lv if member(c, m) and days[-1] in lv[c]]
+        live = [c for c in want if start in lv[c]]
+        if out is None:
+            if len(live) < MIN_COUNTRIES:
+                continue
+            out = {"d": [start], "v": [100.0], "n": [len(live)], "missing": [0]}
+        level = out["v"][-1]
+        for d in days:
+            r = [(lv[c][d] if d in lv[c] else C.at(sorted(lv[c]), [lv[c][x] for x in sorted(lv[c])], d, 10)) / lv[c][start] for c in live]
+            out["d"].append(d)
+            out["v"].append(level * sum(r) / len(r))
+            out["n"].append(len(live))
+            out["missing"].append(len(want) - len(live))
+    return out
 
 
 def group_yields(table, member, need=MIN_COUNTRIES):
     """[(day, {y, s, ymed, smed, n, low})]: the average and the middle country, and how many are in distress"""
     out = []
+    first = steps(table["days"], "9999-12")
+    first = first[0][0] if first else "9999"
     for d in table["days"]:
+        if d < first:
+            continue
         q = [table["y"][c][d] for c in table["y"] if d in table["y"][c] and member(c, d[:7])]
         y = sorted(x["y"] for x in q if x["y"] is not None)
         s = sorted(x["s"] for x in q if x["s"] is not None)

@@ -116,20 +116,23 @@ def main():
                 check(not errs, "%s: no script error %s" % (label, errs[:3]))
                 ctx.close()
             r.section("B. search, chart, GO")
-            for q, sid in (("emerging market currencies", "EMFX"), ("frontier market currencies", "FMFX"), ("emerging market dollar bonds", "EMUSD"), ("frontier market dollar bonds", "FMUSD")):
+            for sid in ("EMFX", "FMFX", "EMUSD", "FMUSD"):
                 ctx, page, errs = open_page({"width": 1440, "height": 900}, "/chart.html?s=%s&n=%d" % (urllib.parse.quote("lib:embaskets/" + sid, safe=":/"), time.time()),
                                             "() => /baskets?|Emerging|Frontier/i.test(document.body.innerText)", 1, 30)
                 page.wait_for_timeout(6000)
                 body = page.evaluate("() => document.body.innerText")
                 bad = [w for w in ("history unavailable", "no other series is substituted", "No data for") if w.lower() in body.lower()]
                 check(not bad and re.search(r"(emerging|frontier) market", body, re.I), "main chart opens %s %s" % (sid, bad))
+                shots["chart-" + sid] = page.screenshot(type="jpeg", quality=60)
+                ctx.close()
+            ctx, page, errs = open_page({"width": 1440, "height": 900}, "/my-heatmap.html?n=%d" % time.time(), "() => !!window.JHSearchLib", 1, 30)
+            for q in ("emerging market currencies", "frontier market currencies", "emerging market dollar bonds", "frontier market dollar bonds"):
                 try:
-                    found = page.evaluate("async q => { const o = await window.JHSearchLib.search(q, {limit: 40}); return (o.rows || []).filter(x => String(x.id).includes('embaskets')).map(x => x.name).slice(0, 4); }", q)
+                    found = page.evaluate("async q => { const o = await window.JHSearchLib.search(q, {limit: 40}); return (o.rows || []).filter(x => String(x.id).includes('embaskets')).map(x => x.name).slice(0, 3); }", q)
                 except Exception as e:  # noqa: BLE001
                     found = str(e)[:160]
                 check(isinstance(found, list) and found, "search '%s' finds %s" % (q, found))
-                shots["chart-" + sid] = page.screenshot(type="jpeg", quality=60)
-                ctx.close()
+            ctx.close()
             go = text("%s/jh-chart-bbgo.js?n=%d" % (BASE, time.time()))
             check(all('id: "%s"' % i in go for i in ("EMFX", "EMBD", "FMFX", "FMBD")), "GO commands EMFX, EMBD, FMFX, FMBD are live")
             ctx, page, errs = open_page({"width": 1440, "height": 900}, "/bonds.html?n=%d" % time.time(), "() => !!document.querySelector(\".nav-links a[href^='/em-baskets.html']\")", 1, 25)
