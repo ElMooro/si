@@ -21,6 +21,18 @@ def main():
     logs = boto3.client("logs", region_name="us-east-1")
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=900, retries={"max_attempts": 0}))
     with report("ops_15734_national_stats_memory") as r:
+        import io
+        import urllib.request
+        import zipfile
+        want, t0 = (ROOT / "aws/lambdas/justhodl-national-stats/source/lambda_function.py").read_bytes(), time.time()
+        while True:                                                            # the live code must be this commit's
+            g = lam.get_function(FunctionName=FN)
+            z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(g["Code"]["Location"], timeout=60).read()))
+            if g["Configuration"].get("LastUpdateStatus") == "Successful" and z.read("lambda_function.py") == want:
+                break
+            if time.time() - t0 > 1700:
+                sys.exit("not deployed yet")
+            time.sleep(20)
         t0 = time.time()
         heavy = [p["slug"] for p in json.loads((ROOT / "aws/lambdas/justhodl-national-stats/source/ns_plans.json").read_text())["publishers"]]   # a whole ordinary day
         x = lam.invoke(FunctionName=FN, LogType="Tail", Payload=json.dumps({"only": heavy}).encode())

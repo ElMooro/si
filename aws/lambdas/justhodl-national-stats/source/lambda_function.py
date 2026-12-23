@@ -26,11 +26,11 @@ import ns_build as B
 import ns_core as N
 import ns_read as R
 
-VERSION = "1.2.3"
+VERSION = "1.2.4"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")
-WORKERS = int(os.environ.get("NS_WORKERS", "8"))
+WORKERS = int(os.environ.get("NS_WORKERS", "13"))                         # twelve light publishers side by side (each keeps its own pause) and one large: all 71 in one run
 HEAVY = {"imf", "unna", "ilo", "buba"}                                    # hundreds of thousands of readings at a time: one of these after another
 HEAVY_SLUGS = {"ns-world-gem", "ns-uk-ons"}
 HEAVY_WORKERS = 1
