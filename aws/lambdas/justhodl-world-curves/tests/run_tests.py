@@ -189,9 +189,11 @@ def what_a_carry_trade_paid():
     gap = months("2000-01", "2026-11", lambda d: 5.0)
     px = [[C.month_end(x[0][:7]), 100.0 if x[0] < "2008-09" else 80.0] for x in gap]
     p = B.paid(gap, px, TODAY)
-    assert p["now"] == 5.0 and p["worst"] == [-15.0, "2008-09"] and p["best"][0] == 5.0 and p["from"] == "2001-01"
+    assert p["now"] == 5.0 and p["worst"] == [-16.0, "2008-09"] and p["best"][0] == 5.0 and p["from"] == "2001-01"
     near(p["won"], 96, 1)
     assert B.paid(gap[:30], px, TODAY) is None
+    pair, q = B.fx_line({"TRY": [["2000-04-28", 1.0], ["2000-04-30", 2.0]], "JPY": [["2000-04-28", 0.01], ["2000-05-20", 0.01]]}, "TR", "JP")
+    assert pair == "TRY/JPY" and q == [["2000-04-28", 100.0], ["2000-04-30", 200.0]], "a weekend month-end takes the Friday"
     s = B.stocks_row([[x[0], 100.0 + i] for i, x in enumerate(days("2024-01-01", "2026-12-22", lambda d: 0))])
     assert s["date"] == "2026-12-22" and s["moves"]["1Y"] > 0 and s["moves"]["1D"] > 0
 

@@ -33,7 +33,7 @@ import wc_catalog as K
 import wc_core as C
 import wc_read as R
 
-ENGINE, VERSION = "justhodl-world-curves", "1.0.1"
+ENGINE, VERSION = "justhodl-world-curves", "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, SPARK, LIB = "data/world-curves.json", "data/world-curves/spark.json", "data/warm/world-curves/series.json.gz"
 HIST = "data/world-curves/h/%s.json"
@@ -56,10 +56,10 @@ SNB = "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en"
 BOC = "https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD,BD.CDN.5YR.DQ.YLD,BD.CDN.10YR.DQ.YLD,BD.CDN.LONG.DQ.YLD/csv?start_date=2001-01-01"
 STATCAN = "https://www150.statcan.gc.ca/n1/tbl/csv/10100145-eng.zip"
 HKMA = "https://api.hkma.gov.hk/public/market-data-and-statistics/monthly-statistical-bulletin/%s&pagesize=1000&offset=%d"
-HK_TABLES = ("efbn/efbn-yield-daily?sortby=end_of_day", "gov-bond/instit-bond-price-yield-daily?segment=Benchmark")
+HK_TABLES = ("efbn/efbn-yield-daily?", "gov-bond/instit-bond-price-yield-daily?segment=Benchmark")
 IMF = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR/KOR+MYS.S13BOND_RT_PT_A_PT.M"
 FRED = "https://api.stlouisfed.org/fred/series/observations?file_type=json&series_id=%s&api_key=%s"
-YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=-315619200&period2={}&interval=1mo"
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=-315619200&period2={}&interval=1d"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Encoding": "gzip"}
 TENORS = ("3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y")
 MUST = ("US2S10S", "US3M10Y", "BTPBUND", "OATBUND", "BONOBUND", "GILTBUND", "CUSJP10", "CUSJP2", "NUSJP", "DE2S10S", "GB2S10S", "JP2S10S", "WINV")
@@ -310,8 +310,8 @@ class Inputs:
             v = json.loads(http(YAHOO.format(int(self.now.timestamp())), 40))["chart"]["result"][0]
             out = {}
             for t, p in zip(v["timestamp"], v["indicators"]["quote"][0]["close"]):
-                if C.fin(p) and p > 0:                             # the stamp is the first of the month in New York
-                    out[(datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=t + 43200)).strftime("%Y-%m")] = round(p, 2)
+                if C.fin(p) and p > 0:                             # the month keeps its last close
+                    out[(datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=t)).strftime("%Y-%m")] = round(p, 2)
             return [[C.month_end(m), v_] for m, v_ in sorted(out.items())]
         old = self.kept("gspc_monthly", monthly, 6, lambda v: len(v) > 700) or []
         q = get_json(self.s3, SPX) or {}

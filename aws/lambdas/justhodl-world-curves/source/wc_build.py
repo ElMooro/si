@@ -1,6 +1,7 @@
 """World yield curves: the document, the history files and the library series, from yields that were already read.
 
 build(sources, fx, spx, recessions, now) -> (doc, history files, small charts, library).  Pure: no network, no clock of its own."""
+import bisect
 import wc_catalog as K
 import wc_core as C
 
@@ -69,7 +70,7 @@ def share_down(curves, today):
 
 
 def fx_line(fx, a, b):
-    """how many of currency b one unit of currency a buys (a strong a = up), on the days both have a price"""
+    """how many of currency b one unit of currency a buys (a strong a = up), on the days both have a price (up to three days old)"""
     ca, cb = K.CCY[a], K.CCY[b]
     if ca == cb:
         return None, []
@@ -79,8 +80,11 @@ def fx_line(fx, a, b):
     elif cb == "USD":
         q = [[d, v] for d, v in ua or []]
     else:
-        o = dict(ub or [])
-        q = [[d, v / o[d]] for d, v in ua or [] if o.get(d)]
+        days, q = [x[0] for x in ub or []], []
+        for d, v in ua or []:
+            k = bisect.bisect_right(days, d) - 1                   # a month that ends on a weekend takes the Friday before it
+            if k >= 0 and ub[k][1] and C.gap_days(days[k], d) <= 3:
+                q.append([d, v / ub[k][1]])
     return ca + "/" + cb, [[d, float("%.6g" % v)] for d, v in q]
 
 
@@ -124,8 +128,8 @@ def fx_move(px, days):
 
 
 def paid(gap, px, today):
-    """what holding currency a against currency b paid over each twelve months: the overnight gap earned plus the currency's own
-    move.  -> {now, share of twelve-month stretches that paid, worst and best with their month, how many}"""
+    """what holding currency a against currency b paid over each twelve months: the overnight gap earned, in what currency a is
+    worth at the end, plus the currency's own move.  -> {now, share of twelve-month stretches that paid, worst and best with their month, how many}"""
     g, p = dict(C.month_line(gap, today)), month_last(px)
     out = []
     for m in sorted(set(p)):
@@ -135,7 +139,7 @@ def paid(gap, px, today):
             out.append([m, sum(rate) / len(rate), (p[m] / p[back] - 1) * 100])
     if len(out) < 60:
         return None
-    tot = [(r + f, m) for m, r, f in out]
+    tot = [(r * (1 + f / 100) + f, m) for m, r, f in out]
     lo, hi = min(tot), max(tot)
     return {"now": round(tot[-1][0], 1), "rate": round(out[-1][1], 2), "fx": round(out[-1][2], 1), "month": out[-1][0], "won": round(100.0 * sum(1 for x in tot if x[0] > 0) / len(tot)), "worst": [round(lo[0], 1), lo[1]],
             "best": [round(hi[0], 1), hi[1]], "mean": round(sum(x[0] for x in tot) / len(tot), 1), "n": len(tot), "from": out[0][0]}
