@@ -12752,7 +12752,8 @@
       ]
      },
      "n": "Consumer prices",
-     "c": "prices"
+     "c": "prices",
+     "un": "index"
     },
     {
      "k": "saudi",
@@ -12771,7 +12772,8 @@
       ]
      },
      "n": "Producer prices",
-     "c": "ppi"
+     "c": "ppi",
+     "un": "index"
     },
     {
      "k": "saudi",
@@ -12790,7 +12792,8 @@
       ]
      },
      "n": "Industrial production",
-     "c": "output"
+     "c": "output",
+     "un": "index"
     },
     {
      "k": "saudi",
@@ -12809,7 +12812,8 @@
       ]
      },
      "n": "Industrial production (yearly change table)",
-     "c": "output"
+     "c": "output",
+     "un": "index"
     },
     {
      "k": "saudi",
@@ -12857,7 +12861,8 @@
       ]
      },
      "n": "Real GDP",
-     "c": "gdp"
+     "c": "gdp",
+     "un": "riyals, millions"
     },
     {
      "k": "saudi",
@@ -12891,7 +12896,8 @@
       ]
      },
      "n": "GDP, oil, non-oil and government",
-     "c": "gdp"
+     "c": "gdp",
+     "un": "riyals, millions"
     },
     {
      "k": "saudi",
@@ -13047,8 +13053,14 @@
      "y": "Month",
      "by": [],
      "m": {
-      "Number of Transactions": "number",
-      "Sales": "value"
+      "Number of Transactions": [
+       "number",
+       "transactions"
+      ],
+      "Sales": [
+       "value",
+       "riyals"
+      ]
      },
      "n": "Card payments in shops",
      "c": "retail"
@@ -13065,7 +13077,8 @@
       "Sales": ""
      },
      "n": "Card payments in shops by sector",
-     "c": "retail"
+     "c": "retail",
+     "un": "riyals"
     },
     {
      "k": "saudi",
@@ -13103,7 +13116,8 @@
       ]
      },
      "n": "House and land prices",
-     "c": "housing"
+     "c": "housing",
+     "un": "index"
     },
     {
      "k": "saudi",
@@ -13122,7 +13136,8 @@
       ]
      },
      "n": "Construction costs",
-     "c": "housing"
+     "c": "housing",
+     "un": "index"
     },
     {
      "k": "saudi",
@@ -15170,42 +15185,47 @@
     {
      "k": "uz",
      "t": "4689",
-     "n": "Consumer prices, same month a year earlier = 100",
+     "n": "Consumer prices, change on a year earlier",
      "c": "prices",
      "f": "M",
-     "un": "index"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
      "t": "1286",
-     "n": "Consumer prices, previous month = 100",
+     "n": "Consumer prices, change on a month earlier",
      "c": "prices",
      "f": "M",
-     "un": "index"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
      "t": "1581",
-     "n": "Producer prices, previous month = 100",
+     "n": "Producer prices, change on a month earlier",
      "c": "ppi",
      "f": "M",
-     "un": "index"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
      "t": "1314",
-     "n": "Export prices, previous month = 100",
+     "n": "Export prices, change on a month earlier",
      "c": "ppi",
      "f": "M",
-     "un": "index"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
      "t": "1320",
-     "n": "Import prices, previous month = 100",
+     "n": "Import prices, change on a month earlier",
      "c": "ppi",
      "f": "M",
-     "un": "index"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15218,10 +15238,11 @@
     {
      "k": "uz",
      "t": "4726",
-     "n": "House prices, same quarter a year earlier = 100",
+     "n": "House prices, change on a year earlier",
      "c": "housing",
      "f": "Q",
-     "un": "index"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15235,18 +15256,20 @@
     {
      "k": "uz",
      "t": "577",
-     "n": "Industrial output volume since January, same period a year earlier = 100",
+     "n": "Industrial output volume since January, change on a year earlier",
      "c": "output",
      "f": "M",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
      "t": "562",
-     "n": "Industrial output volume by industry since January, same period a year earlier = 100",
+     "n": "Industrial output volume by industry since January, change on a year earlier",
      "c": "output",
      "f": "M",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15260,10 +15283,11 @@
     {
      "k": "uz",
      "t": "2700",
-     "n": "Retail trade volume since January, same period a year earlier = 100",
+     "n": "Retail trade volume since January, change on a year earlier",
      "c": "retail",
      "f": "M",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15286,10 +15310,11 @@
     {
      "k": "uz",
      "t": "2406",
-     "n": "Construction work volume since January, same period a year earlier = 100",
+     "n": "Construction work volume since January, change on a year earlier",
      "c": "housing",
      "f": "M",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15330,18 +15355,20 @@
     {
      "k": "uz",
      "t": "2413",
-     "n": "Exports since January, same period a year earlier = 100",
+     "n": "Exports since January, change on a year earlier",
      "c": "trade",
      "f": "M",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
      "t": "2415",
-     "n": "Imports since January, same period a year earlier = 100",
+     "n": "Imports since January, change on a year earlier",
      "c": "trade",
      "f": "M",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15363,10 +15390,11 @@
     {
      "k": "uz",
      "t": "1331",
-     "n": "Fixed investment volume since January, same period a year earlier = 100",
+     "n": "Fixed investment volume since January, change on a year earlier",
      "c": "gdp",
      "f": "Q",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15380,10 +15408,11 @@
     {
      "k": "uz",
      "t": "3698",
-     "n": "GDP volume since January, same period a year earlier = 100",
+     "n": "GDP volume since January, change on a year earlier",
      "c": "gdp",
      "f": "Q",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15397,10 +15426,11 @@
     {
      "k": "uz",
      "t": "3699",
-     "n": "Value added volume by industry since January, same period a year earlier = 100",
+     "n": "Value added volume by industry since January, change on a year earlier",
      "c": "gdp",
      "f": "Q",
-     "un": "percent, since January, same period a year earlier = 100"
+     "un": "percent",
+     "less": 100
     },
     {
      "k": "uz",
@@ -15436,18 +15466,18 @@
      "t": "701625",
      "q": 4,
      "f": "M",
-     "d": "68%20%2B%204303%20%2B%20848",
+     "d": "68,4303,848",
      "c": "output",
      "m": [
       [
        "741880,3079117,2695732",
-       "Industrial output volume, same month a year earlier = 100",
-       "index, same period a year earlier = 100",
+       "Industrial output volume, change on a year earlier",
+       "index, change on a year earlier",
        1
       ],
       [
        "741880,3079117,2695730",
-       "Industrial output volume, previous month = 100",
+       "Industrial output volume, change on a month earlier",
        "index, previous period = 100",
        1
       ]
@@ -15458,17 +15488,17 @@
      "t": "702041",
      "q": 4,
      "f": "M",
-     "d": "67%20%2B%20316%20%2B%20848",
+     "d": "67,316,848",
      "c": "retail",
      "m": [
       [
        "741880,741879,2695732",
-       "Retail trade volume, same month a year earlier = 100",
-       "index, same period a year earlier = 100"
+       "Retail trade volume, change on a year earlier",
+       "index, change on a year earlier"
       ],
       [
        "741880,741879,2695730",
-       "Retail trade volume, previous month = 100",
+       "Retail trade volume, change on a month earlier",
        "index, previous period = 100"
       ]
      ]
@@ -15478,7 +15508,7 @@
      "t": "702038",
      "q": 4,
      "f": "M",
-     "d": "67%20%2B%2090",
+     "d": "67,90",
      "c": "retail",
      "m": [
       [
@@ -15510,18 +15540,18 @@
      "t": "703076",
      "q": 4,
      "f": "M",
-     "d": "67%20%2B%20848%20%2B%202753",
+     "d": "67,848,2753",
      "c": "prices",
      "m": [
       [
        "741880,2695732,4772381",
-       "Consumer prices, same month a year earlier = 100",
-       "index, same period a year earlier = 100",
+       "Consumer prices, change on a year earlier",
+       "index, change on a year earlier",
        2
       ],
       [
        "741880,2695730,4772381",
-       "Consumer prices, previous month = 100",
+       "Consumer prices, change on a month earlier",
        "index, previous period = 100"
       ]
      ],
@@ -15532,17 +15562,17 @@
      "t": "703039",
      "q": 4,
      "f": "M",
-     "d": "68%20%2B%20848%20%2B%202513%20%2B%202854%20%2B%203068",
+     "d": "68,848,2513,2854,3068",
      "c": "ppi",
      "m": [
       [
        "741880,2695732,4150464,15698719,18716910",
-       "Producer prices, same month a year earlier = 100",
-       "index, same period a year earlier = 100"
+       "Producer prices, change on a year earlier",
+       "index, change on a year earlier"
       ],
       [
        "741880,2695730,4150464,15698719,18716910",
-       "Producer prices, previous month = 100",
+       "Producer prices, change on a month earlier",
        "index, previous period = 100"
       ]
      ],
@@ -15553,7 +15583,7 @@
      "t": "702943",
      "q": 5,
      "f": "Q",
-     "d": "67%20%2B%20749%20%2B%20576%20%2B%201773%20%2B%201793",
+     "d": "67,749,576,1773,1793",
      "c": "jobs",
      "m": [
       [
@@ -15568,13 +15598,13 @@
      "t": "702944",
      "q": 5,
      "f": "Q",
-     "d": "67%20%2B%20749%20%2B%20576%20%2B%201773%20%2B%201793",
+     "d": "67,749,576,1773,1793",
      "c": "jobs",
      "m": [
       [
        "741880,741917,741935,3805694,4197331",
        "Unemployment rate",
-       "percent"
+       "percent of the labour force"
       ]
      ]
     },
@@ -15583,13 +15613,13 @@
      "t": "702945",
      "q": 5,
      "f": "Q",
-     "d": "67%20%2B%20749%20%2B%20576",
+     "d": "67,749,576",
      "c": "jobs",
      "m": [
       [
        "741880,741917,741935",
        "Youth unemployment rate (15-24)",
-       "percent"
+       "percent of the labour force"
       ]
      ]
     },
@@ -15598,7 +15628,7 @@
      "t": "702972",
      "q": 5,
      "f": "Q",
-     "d": "68%20%2B%20859%20%2B%20681",
+     "d": "68,859,681",
      "c": "pay",
      "m": [
       [
@@ -15619,8 +15649,8 @@
      "m": [
       [
        "741880",
-       "Real money income, same quarter a year earlier = 100",
-       "index, same period a year earlier = 100"
+       "Real money income, change on a year earlier",
+       "index, change on a year earlier"
       ]
      ]
     },
@@ -15634,8 +15664,8 @@
      "m": [
       [
        "741880",
-       "GDP volume since January, same period a year earlier = 100",
-       "index, same period a year earlier = 100"
+       "GDP volume since January, change on a year earlier",
+       "index, change on a year earlier"
       ]
      ]
     },
@@ -15665,8 +15695,8 @@
      "m": [
       [
        "741880",
-       "GDP volume, previous year = 100, yearly",
-       "index, same period a year earlier = 100"
+       "GDP volume growth, full year",
+       "index, change on a year earlier"
       ]
      ],
      "one": 0
@@ -15693,7 +15723,7 @@
      "t": "701885",
      "q": 4,
      "f": "M",
-     "d": "68%20%2B%2059%20%2B%202987",
+     "d": "68,59,2987",
      "c": "housing",
      "m": [
       [
@@ -15709,13 +15739,13 @@
      "t": "701892",
      "q": 8,
      "f": "M",
-     "d": "68%20%2B%2059%20%2B%20848",
+     "d": "68,59,848",
      "c": "housing",
      "m": [
       [
        "741880,741907,2695732",
-       "Construction work volume since January, same period a year earlier = 100",
-       "index, same period a year earlier = 100"
+       "Construction work volume since January, change on a year earlier",
+       "index, change on a year earlier"
       ]
      ]
     }
@@ -15848,7 +15878,7 @@
       ],
       "11007": [
        "Unemployment rate",
-       "percent",
+       "percent of the labour force",
        "jobs"
       ],
       "11157": [
@@ -15964,13 +15994,21 @@
      "t": "BBNZ1",
      "c": "gdp",
      "w": "^Q[.]DE",
-     "max": 300
+     "max": 300,
+     "say": {
+      ".G.0025.A": "Net national income",
+      "G.0026.A": "Entrepreneurial and property income (corporate profits)",
+      ".G.0032.A": "Compensation of employees",
+      ".G.0034.A": "Gross wages and salaries",
+      ".G.0036.A": "Net wages and salaries",
+      ".G.0082.A": "Employers' social contributions"
+     }
     },
     {
      "k": "buba",
      "t": "BBWCAF1",
      "c": "pay",
-     "w": "^[MQA]"
+     "w": "."
     },
     {
      "k": "buba",

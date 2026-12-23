@@ -7,6 +7,7 @@ import json
 import re
 import urllib.parse
 import zipfile
+from datetime import date
 
 import ns_core as N
 from ns_french import french
@@ -141,7 +142,7 @@ def nz(net, e):
         raw = z.read(name)
     out = nz_rows(raw.decode("utf-8-sig", "replace"), e)
     if not out:
-        raise RuntimeError("no series fits in %s; files %s" % (raw[:120], names[:8]))
+        raise RuntimeError("no series fits; files %s; second line %s" % (names[:6], raw.split(b"\n")[1][:160]))
     return sorted(out, key=lambda s: "DWMQSA".find(s["freq"]))[:e.get("max", 300)]                # yearly tables of the same figures come last
 
 
@@ -361,6 +362,8 @@ def uz_rows(d, e):
             c = {d: v for d, v in obs if v is not None}
             step = 1 if e["f"] == "M" else 3
             obs = [(d, v if d[5:7] == "01" else v - c[b]) for d, v in sorted(c.items()) for b in [d[:5] + "%02d-01" % (int(d[5:7]) - step)] if d[5:7] == "01" or b in c]
+        if e.get("less"):                                                 # 104.2 with a year earlier at 100 is a change of 4.2 percent
+            obs = [(d, None if v is None else round(v - e["less"], 6)) for d, v in obs]
         lab = N.clean(r.get("Klassifikator_en") or r.get("Klassifikator") or "")
         whole = rep or i == 0
         out.append({"id": N.slugid("%s.%s" % (e["t"], "T" if whole else (r.get("Code") or lab))), "name": e["n"] if whole else "%s, %s" % (e["n"], lab[:1].upper() + lab[1:].lower() if lab.isupper() else lab), "unit": e.get("un"),
@@ -397,7 +400,7 @@ def kz(net, e):
             for r in (net.json(u, timeout=60) or [])[:1 if not at else 40]:
                 lab = N.clean(r.get("text"))
                 out.append({"id": N.slugid("%s.%s%s" % (e["t"], terms[-1] if len(e["m"]) > 1 else "T", "." + str(r.get("id")) if at else "")) + ("" if e.get("one", 1) else "." + e["f"]),
-                            "name": m[1] + (", " + lab[:1].lower() + lab[1:] if at else ""), "unit": m[2], "freq": e["f"], "cat": e["c"], "obs": [(d, v / e.get("by", 1)) for d, v in kz_obs(r, e["f"])]})
+                            "name": m[1] + (", " + lab[:1].lower() + lab[1:] if at else ""), "unit": m[2], "freq": e["f"], "cat": e["c"], "obs": [(d, round(v / e.get("by", 1) - (100 if m[2] == "percent" and v > 40 else 0), 6)) for d, v in kz_obs(r, e["f"])]})
     return N.finish(out, 6)
 
 
@@ -443,7 +446,7 @@ def buba_obs(x):
     return out
 
 
-DE_UNIT = {"Anzahl": "number", "Prozent": "percent", "%": "percent", "Anteil": "percent", "% p.a.": "percent", "vH": "percent", "Mrd EUR": "euros, billions", "Mio EUR": "euros, millions", "EUR": "euros", "Durchschnitt=100": "index",
+DE_UNIT = {"Anzahl": "number", "Prozent": "percent", "%": "percent", "Anteil": "percent", "% p.a.": "percent", "vH": "percent", "Mrd EUR": "euros, billions", "Mio EUR": "euros, millions", "EUR": "euros", "EURO": "euros", "Euro": "euros", "eur": "euros", "euro": "euros", "Durchschnitt=100": "index",
            "Tsd": "thousands", "Tsd Personen": "people, thousands", "Personen": "people", "Stunden": "hours"}
 DROP = {"germany", "absolute value", "total", "all", "s1", "calculation method not applicable"}
 
@@ -472,7 +475,15 @@ def buba_rows(x, e):
         if not key or not name or not want.search(key + " " + name) or (drop and drop.search(key + " " + name)):
             continue
         u = html.unescape(head.get("BBK_UNIT_ENG") or head.get("BBK_UNIT") or "")
-        out.append({"id": N.slugid(e["t"] + "." + key), "name": name[:290], "unit": DE_UNIT.get(u) or (re.sub(r"\s*=\s*100", " = 100", u) if u else None), "freq": {"H": "S"}.get(key[0], key[0]), "cat": e["c"], "obs": buba_obs(s)})
+        u = DE_UNIT.get(u) or (re.sub(r"\s*=\s*100", " = 100", u) if u else None)
+        if u and head.get("BBK_UNIT_MULT", "0") != "0":                   # the values were made whole: so is the unit
+            u = u.replace(", billions", "").replace(", millions", "").replace(", thousands", "").replace("thousands", "number")
+        for tail, said in (e.get("say") or {}).items():                   # rows the office titles only by their chapter
+            if key.endswith(tail):
+                name = said + (", seasonally adjusted" if ".S." in key or ".Y." in key else "")
+        name = re.sub(r"^Germany/", "", name) + (", long series" if key.endswith(".L") else "")
+        name = re.sub(r", SU[A-Z]?\d{2,4}\w*$", "", name)
+        out.append({"id": N.slugid(e["t"] + "." + key), "name": name[:290], "unit": u, "freq": {"H": "S"}.get(key[0], key[0]), "cat": e["c"], "obs": buba_obs(s)})
     out.sort(key=lambda s: ("WMQSA".find(s["freq"]), "unadj" in s["name"]))
     return N.finish(out, 6)[:e.get("max", 400)]
 

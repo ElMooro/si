@@ -271,6 +271,28 @@ class RoundThree(unittest.TestCase):
         out = W.cepal_rows(dim, dat, {"t": "12", "n": "Growth", "c": "gdp"})
         self.assertEqual([(s["id"], s["name"], s["unit"], s["obs"][0]) for s in out], [("CUB.12.A", "Cuba: Growth", "Percentage", ["2020-01-01", 20.0])])
 
+    def test_a_share_is_told_as_percent_and_a_quarter_by_its_last_month(self):
+        import ns_more as M
+        rows = [{"q": "%d-%02d" % (y, m), "g": 0.05} for y in (2024, 2025) for m in (3, 6, 9, 12)]
+        s = M.recs_rows(rows, {"t": "GDP", "y": "q", "f": "Q", "m": {"g": ["change on a year earlier", "percent", 100]}, "n": "GDP", "c": "gdp"})[0]
+        self.assertEqual((s["unit"], s["freq"], s["obs"][0], s["obs"][-1]), ("percent", "Q", ["2024-01-01", 5.0], ["2025-10-01", 5.0]))
+
+    def test_french_labels_are_said_in_english(self):
+        import ns_french as F
+        self.assertEqual([F.french(x) for x in ("Produit int\u00e9rieur brut", "Importations de biens et services", "(06) SANT\u00c9", "45 et plus", "Exportation des biens, (reel)", "Zzz")],
+                         ["GDP", "Imports of goods and services", "Health", "45 and over", "Exports of goods, constant prices", "Zzz"])
+
+    def test_kazakh_rows_and_bundesbank_titles(self):
+        import ns_more as M
+        self.assertEqual(M.kz_obs({"id": "1", "y032026": "4.5", "032026": "1099", "y062026": "4,6"}, "Q"), [("2026-01-01", 4.5), ("2026-04-01", 4.6)])
+        self.assertEqual(M.buba_name("Employed persons / Germany / Total / Absolute value / Calendar and seasonally adjusted"), "Employed persons, seasonally adjusted")
+
+    def test_series_the_office_calls_alike_are_told_apart(self):
+        pub = {"slug": "ns-t", "name": "T", "country": "Chad", "link": "l", "terms": "t"}
+        got = [{"id": "x." + k, "name": "Prices", "unit": "index", "freq": "A", "cat": "prices", "obs": [["%d-01-01" % y, 1.0] for y in range(date.today().year - 9, date.today().year)]} for k in ("a", "b")]
+        doc, _ = B.merge({}, got, pub)
+        self.assertEqual(sorted(s["name"] for s in doc["series"]), ["Chad: Prices [a]", "Chad: Prices [b]"])
+
     def test_an_unchanged_bank_file_is_not_read_twice(self):
         sys.modules.setdefault("boto3", type(sys)("boto3"))
         sys.modules["boto3"].client = lambda *a, **k: None
