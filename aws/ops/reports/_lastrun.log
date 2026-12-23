@@ -1,18 +1,19 @@
-executing-against: 953647c27b564b1c57733b05a3a1c0996b19a10b
-[07:43:53] ✅ justhodl.ai serves Start of day 1.4.0
-[07:43:53] installing playwright
-[07:44:08] desktop: ["Your book, 1 day +1.6% S&P 500 \u22120.4%, ahead by 2.0%; most drag BTBT \u22120.1%; most help Bitcoin +0.8%", "Your book, 3 months \u221222.8% S&P 500 \u22125.5%, behind by 17.3%; most drag MSTR \u22126.3%; most help T-bills +0.3%", "Your book, 1 year \u221218.9% S&P 500 +7.6%, behind by 26.5%; most drag MSTR \u22126.3%; most help S&P 500 +2.3%"] | Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.
-[07:44:08] ✅ desktop: three tiles of what moved the book
-[07:44:08] desktop asks: ["topic: Bitcoin: the final decision says reduce (grade C, weak edge).", "macro: US releases in the next two days: Core PCE Price Index YoY (Nov) (Dec 23), PCE Price Index YoY (Nov) (Dec 23), Core PCE Price Index MoM (Nov) (Dec 23), PCE Price Index MoM (Nov) (Dec 23)."]
-[07:44:08] ✅ desktop: asks read cleanly (2)
-[07:44:08] ✅ desktop: every holding has a price record (MSTR, BMNR, BTBT included)
-[07:44:08] ✅ desktop: page fits the screen width
-[07:44:10] phone-390: ["Your book, 1 day +1.6% S&P 500 \u22120.4%, ahead by 2.0%; most drag BTBT \u22120.1%; most help Bitcoin +0.8%", "Your book, 3 months \u221222.8% S&P 500 \u22125.5%, behind by 17.3%; most drag MSTR \u22126.3%; most help T-bills +0.3%", "Your book, 1 year \u221218.9% S&P 500 +7.6%, behind by 26.5%; most drag MSTR \u22126.3%; most help S&P 500 +2.3%"] | Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.
-[07:44:10] ✅ phone-390: three tiles of what moved the book
-[07:44:10] phone-390 asks: ["topic: Bitcoin: the final decision says reduce (grade C, weak edge).", "macro: US releases in the next two days: Core PCE Price Index YoY (Nov) (Dec 23), PCE Price Index YoY (Nov) (Dec 23), Core PCE Price Index MoM (Nov) (Dec 23), PCE Price Index MoM (Nov) (Dec 23)."]
-[07:44:10] ✅ phone-390: asks read cleanly (2)
-[07:44:10] ✅ phone-390: every holding has a price record (MSTR, BMNR, BTBT included)
-[07:44:10] ✅ phone-390: page fits the screen width
-[07:44:10] ✅ what moved the book live on desktop and phone
+executing-against: 747bfdc37d29eefdd20f9e813e4e1a911a243088
+[13:26:43] ✅ buy-check carries the new code
+[13:35:14] ✅ buy-check 1.2.0 published with six required asset rules
+[13:35:14] installing playwright
+[13:35:22] desktop ath card: ✗
+At least 50% below its all-time high optional: failed the strict test
+-44.6% from its all-time high 243 (history since 1999-01-22)
+edge since 2011: 653 picks, +1.5% vs the test stocks over 3 months, beat 49% of the time
+gone in the strict test on S&P 500 members as they were each month, 2011 on, after costs: deepest fifth under its high 8.9% a year against 12.2% for all members, worst fall −44.4
+[13:35:22] ✅ desktop: the 50% rule still shows on NVDA, marked optional
+[13:35:26] phone-390 ath card: ✗
+At least 50% below its all-time high optional: failed the strict test
+-44.6% from its all-time high 243 (history since 1999-01-22)
+edge since 2011: 653 picks, +1.5% vs the test stocks over 3 months, beat 49% of the time
+gone in the strict test on S&P 500 members as they were each month, 2011 on, after costs: deepest fifth under its high 8.9% a year against 12.2% for all members, worst fall −44.4
+[13:35:26] ✅ phone-390: the 50% rule still shows on NVDA, marked optional
+[13:35:27] ✅ 50% rule optional and still shown; screener rerun
 
-→ Report written to aws/ops/reports/latest/ops_15012_start_of_day_14_check.md
+→ Report written to aws/ops/reports/latest/ops_15013_buy_check_ath_optional.md
