@@ -35,6 +35,8 @@ def main():
         if time.time() - t > 1500:
             sys.exit("not deployed yet")
         time.sleep(20)
+    with urllib.request.urlopen(urllib.request.Request(P.PROXY + "/series?id=ECONOMICS:MNMPRYY&nocache=1", headers={"User-Agent": "Mozilla/5.0"}), timeout=90) as h:   # its saved answer, still inside its hours, is read anew
+        print("read anew", (json.loads(h.read()).get("ohlc") or [None])[-1])
     picks = {}
     for n in PICKS:
         picks.update(json.loads((ROOT / ("aws/ops/STAGED/%s.json" % n)).read_text()))
