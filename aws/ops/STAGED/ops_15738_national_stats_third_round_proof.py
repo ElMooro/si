@@ -88,7 +88,7 @@ def main():
                         ids = ev("() => [...document.querySelectorAll('#dl-results .dl-id')].map(x => x.textContent)") or []
                         check(any(want in i for i in ids), "search '%s': %s results, first %s" % (q, x.get("results"), [i for i in ids if want in i][:2] or ids[:4]))
                 want = [("lib:%s/%s" % (s, t[0]), t[1], t[7][-1]) for s, t in tail.items()][:2 if phone else 9]
-                want += [(k, v["name"], None) for k, v in list(picks.items())[:2 if phone else 60]]
+                want += [(k, v["name"], None) for k, v in list(picks.items())[:2 if phone else 80]]
                 for sid, nm, last in want:
                     page.goto("%s/chart.html?s=%s&nocache=%d" % (BASE, sid.replace("/", "%2F"), time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
                     x = until(BARS, lambda x: x.get("n", 0) > 5, 60)

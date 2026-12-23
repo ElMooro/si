@@ -1,15 +1,37 @@
 #!/usr/bin/env python3
-"""ops 15737 - wire the blank ECONOMICS watchlist rows the third round of publishers answers (reviewed by hand, ops_15737_picks.json) with
-ops_10370's own routine: alias map backed up, rows read back, silent ones out."""
+"""ops 15737 - read the four publishers changed since the first run (Kazakhstan, Latin America, the Bundesbank, New Zealand), rebuild their provider
+series, then wire the blank ECONOMICS watchlist rows the third round answers (reviewed by hand, ops_15737_picks.json) with ops_10370's own
+routine: alias map backed up, rows read back, silent ones out."""
 import importlib.util as iu
+import io
+import json
 import pathlib
 import sys
+import time
+import urllib.request
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
+NEW = ["ns-kazakhstan", "ns-latin-america", "ns-germany-bundesbank", "ns-new-zealand"]
 
 
 def main():
+    import boto3
+    from botocore.config import Config
+    lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=905, retries={"max_attempts": 0}))
+    src = ROOT / "aws/lambdas/justhodl-national-stats/source"
+    t = time.time()
+    while True:
+        g = lam.get_function(FunctionName="justhodl-national-stats")
+        z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(g["Code"]["Location"], timeout=60).read()))
+        if g["Configuration"].get("LastUpdateStatus") == "Successful" and all(z.read(f.name) == f.read_bytes() for f in src.glob("ns_*")):
+            break
+        if time.time() - t > 900:
+            sys.exit("the function is not the committed one yet")
+        time.sleep(20)
+    for fn, ev in (("justhodl-national-stats", {"only": NEW}), ("justhodl-provider-series", {"providers": NEW, "no_chain": True})):
+        print(fn, lam.invoke(FunctionName=fn, Payload=json.dumps(ev).encode())["Payload"].read()[:500])
     spec = iu.spec_from_file_location("w70", ROOT / "aws/ops/STAGED/ops_10370_wire_econ_matches.py")
     W = iu.module_from_spec(spec)
     spec.loader.exec_module(W)
