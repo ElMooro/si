@@ -1,8 +1,8 @@
-executing-against: e6295ccf8ba92a590b5e6ae8abcbc8c35a05462b
+executing-against: 4ac63702951af51f66c4ad4310d21828fc71c91c
 ::add-mask::lsU_g8ZyRRtM7VhoL2L7FwXZ-9b5N4ThWfMOlnshGvo
 ::add-mask::BfTKc7GlZmaKwQqHNktzYNJwTmU8rGjL2gZx1sDu_3M
 ::add-mask::HoF5wIj81PIx2ARw8pB5qFJ1bWFxD2ATBFmqocEuzXo
-16007 - the same read, asked directly and through the door
-[18:59:08] done, findings sealed
+16004 - every page, signed in, with the lock rehearsed
+[19:07:45] rehearsed, findings sealed, the door is still off
 
-→ Report written to aws/ops/reports/latest/ops_16007_sign_in_lock_read_times.md
+→ Report written to aws/ops/reports/latest/ops_16004_sign_in_lock_every_page.md
