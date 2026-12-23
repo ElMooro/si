@@ -32,7 +32,7 @@ import vb_build as B
 import strict_test as S
 
 ENGINE = "justhodl-value-bands"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/value-bands.json"
 IDX = "data/value-bands/sp500.json"

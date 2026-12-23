@@ -109,6 +109,12 @@ def test_rule_fixed():
     assert B.RULE == {"squeeze": 1.0, "tight": 1.5, "fitted": False, "max_age_days": 200}
 
 
+def test_renamed_tag_counts_from_the_quarters_own_filing():
+    c = {"quarters": [{"end": "2017-03-31", "filed": "2017-05-01"}], "items": {"cash": {"q": [[50, "2018-11-05"]]}, "debt_current": {"q": [[100, "2017-05-01"]]}}}
+    rows = B.quarter_rows(c, "2017-06-30")
+    assert rows and rows[-1].get("cash") == 50 and rows[-1].get("debt_current") == 100
+
+
 def test_credit_wide_has_no_look_ahead_and_switches_rows():
     pts = []
     for i in range(24):

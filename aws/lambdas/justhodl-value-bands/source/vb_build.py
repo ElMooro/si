@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import date
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 RULE = {"cheap": 0.2, "dear": 0.8, "window_months": 120, "min_months": 36, "fitted": False}
 ITEMS = ("revenue", "net_income", "operating_cash_flow", "capex")
 MULTS = ("pe", "ps", "pfcf")
@@ -23,13 +23,16 @@ def is_financial(sector):
     return bool(sector) and any(f.lower() in sector.lower() for f in FINANCIAL)
 
 
+LATE_TAG_DAYS = 120
+
+
 def quarter_flows(company, first=True):
     """company {'quarters', 'items'} -> [(quarter end, filed day, {item: value})] in order, flows as filed (first or newest)"""
     qs = company.get("quarters") or []
     items = company.get("items") or {}
     out = []
     for i, q in enumerate(qs):
-        row, filed = {}, None
+        row, filed, fk = {}, None, {}
         for k in ITEMS:
             cells = (items.get(k) or {}).get("q") or []
             c = cells[i] if i < len(cells) else None
@@ -39,8 +42,15 @@ def quarter_flows(company, first=True):
             if v is None:
                 continue
             row[k] = v
+            qf = q.get("filed")
+            # a figure first seen a season or more after the quarter's own filing is a renamed tag (the company filed it on time
+            # under its old name, e.g. Apple's revenue in 2017-18): count it from the quarter's own filing day
+            if f and qf and (date.fromisoformat(f[:10]) - date.fromisoformat(qf[:10])).days > LATE_TAG_DAYS:
+                f = qf
+            fk[k] = f or qf or q.get("end")
             filed = f if filed is None or (f and f > filed) else filed
         if row and q.get("end"):
+            row["_f"] = fk      # each figure counts from the day it was itself filed (a quarter's capex can first appear a year later)
             out.append((q["end"], filed or q.get("filed") or q["end"], row))
     return out
 
@@ -48,7 +58,7 @@ def quarter_flows(company, first=True):
 def ttm_at(flows, day, item):
     """the sum of the last four quarters of `item` known on `day` (filed on or before it, four quarters within ~13 months,
     the newest ending within 200 days), else None"""
-    xs = [(e, r[item]) for e, f, r in flows if f <= day and e <= day and r.get(item) is not None]
+    xs = [(e, r[item]) for e, f, r in flows if (r.get("_f") or {}).get(item, f) <= day and e <= day and r.get(item) is not None]
     if len(xs) < 4:
         return None
     last4 = xs[-4:]
