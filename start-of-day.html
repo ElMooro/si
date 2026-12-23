@@ -40,9 +40,10 @@ a{color:var(--acc)}
 .sd-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.sd-form input,.sd-form select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:14px var(--mono)}
 .sd-form input#sd-sym{width:130px;text-transform:uppercase}.sd-form input#sd-add{width:80px}.sd-form button{background:var(--acc);color:#000;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}.sd-form button:disabled{opacity:.4;cursor:default}
 .sd-ages{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.sd-age{font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:1px 7px}.sd-age.late{color:#fcd34d;border-color:#713f12}
+.sd-perf{grid-template-columns:repeat(3,1fr);margin-bottom:10px}.sd-perf .big{font-size:22px}
 .sd-h3{font-size:13px;color:var(--mute);margin:16px 0 6px;font-weight:500}
 .sd-verdict{font-size:15px;font-weight:600;margin:4px 0 10px}.sd-ck td:first-child{color:var(--mute)}
-@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.sd-tiles{grid-template-columns:1fr 1fr}.sd-two{grid-template-columns:1fr}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.sd-tiles{grid-template-columns:1fr 1fr}.sd-perf{grid-template-columns:1fr}.sd-two{grid-template-columns:1fr}
 .sd-tbl:not(.sd-ck) thead{display:none}.sd-tbl:not(.sd-ck),.sd-tbl:not(.sd-ck) tbody,.sd-tbl:not(.sd-ck) tr{display:block}.sd-tbl:not(.sd-ck) tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
 .sd-tbl:not(.sd-ck) td{display:block;padding:2px 0;border:0;text-align:left}.sd-tbl:not(.sd-ck) .num{display:inline-block;margin-right:16px}.sd-tbl:not(.sd-ck) td[data-l]:not(.nm)::before{content:attr(data-l) ': ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
 </style>
@@ -69,7 +70,7 @@ a{color:var(--acc)}
 </div>
 <script src="/jh-portfolio-core.js?v=20261222"></script>
 <script src="/jh-portfolio-engine.js?v=20261222"></script>
-<script src="/jh-start-of-day.js?v=20261223c"></script>
+<script src="/jh-start-of-day.js?v=20261223d"></script>
 <script>
   (function () { if (window.JHStartOfDay) window.JHStartOfDay.mount(window); })();
 </script>

@@ -95,3 +95,12 @@ test('pre-trade check: the stress scenarios, book now against the book with the 
   const h = S.stressHtml('GLD', rows); assert.match(h, /Financial crisis/); assert.match(h, /\+8\.0%/); assert.doesNotMatch(h, /NaN|undefined/);
   assert.strictEqual(S.stressHtml('GLD', []), '');
 });
+
+test('what moved the book: today weights over 1 day, 3 months, a year, against the S&P 500, biggest drag and help', () => {
+  const rs = [{ s: 'SPY', w: 0.5, sell: { r1d: 0.01, r3m: -0.05, r12m: 0.08 } }, { s: 'BILL', w: 0.3, cash: true }, { s: 'BTC', w: 0.2, sell: { r1d: 0.05, r3m: -0.4, r12m: -0.45 } }];
+  const p = S.perf(rs, 0.04, { r1d: 0.01, r3m: -0.05, r12m: 0.08 });
+  assert.ok(Math.abs(p.spans.r3m.book - (0.5 * -0.05 + 0.3 * (Math.pow(1.04, 0.25) - 1) + 0.2 * -0.4)) < 1e-12);
+  assert.strictEqual(p.spans.r3m.drag.s, 'BTC'); assert.strictEqual(p.spans.r1d.lift.s, 'BTC');
+  const h = S.perfHtml(p); assert.match(h, /Your book, 3 months/); assert.match(h, /behind by/); assert.match(h, /most drag Bitcoin/); assert.doesNotMatch(h, /NaN|undefined/);
+  const m = S.perf([{ s: 'XYZ', w: 1, sell: null }], 0.04, null); assert.deepStrictEqual(m.missing, ['XYZ']); assert.match(S.perfHtml(m), /No price record for XYZ/);
+});

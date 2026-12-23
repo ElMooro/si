@@ -1,4 +1,4 @@
-/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is; 1.2.0 stress scenarios in the pre-trade check) jh-reskin-skip - the page behind /start-of-day.html.
+/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is; 1.2.0 stress scenarios in the pre-trade check; 1.3.0 what moved the book) jh-reskin-skip - the page behind /start-of-day.html.
  *
  * Khalid, 2026-12-23 03:36 UTC: "Keep working in improving my system and adding features to it to get it exactly how would hedge
  * funds and institutional investors want it". A fund's morning meeting starts from the book: what the house thinks today, what in the
@@ -12,7 +12,7 @@
  * "Since your last visit" compares with a snapshot this page keeps on this device (one a day, last 10 days). */
 (function (root) {
   "use strict";
-  var VERSION = "1.2.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
+  var VERSION = "1.3.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
   var NAMES = { SPY: "S&P 500", BILL: "T-bills", BTC: "Bitcoin", ETH: "Ether", QQQ: "Nasdaq 100", TLT: "20+ year Treasuries", GLD: "Gold" };
   /* portfolio symbol -> the symbol the sell rules use, and -> the decision topic that speaks for it */
   var SELL = { BTC: "BTCUSD", ETH: "ETHUSD" };
@@ -55,10 +55,36 @@
     var fits = {}, scr = (docs.bc || {}).screener || {}; (scr.top || []).forEach(function (s) { fits[s] = "fits"; }); (scr.near || []).forEach(function (s) { if (!fits[s]) fits[s] = "one rule away"; });
     return bk.list.map(function (s) {
       var sr = sell[SELL[s] || s] || null, tp = top[TOPIC[s]] || null, e = earn[s] || null;
-      return { s: s, n: name(s), w: bk.w[s], sell: sr ? { v: sr.v, why: sr.why, r1d: sr.r1d, r3m: sr.r3m, stop: sr.lv && sr.lv.stop8, recheck: sr.recheck } : null,
+      return { s: s, n: name(s), w: bk.w[s], sell: sr ? { v: sr.v, why: sr.why, r1d: sr.r1d, r3m: sr.r3m, r12m: sr.r12m, stop: sr.lv && sr.lv.stop8, recheck: sr.recheck } : null,
         topic: tp ? { id: tp.id, label: tp.label, grade: tp.grade, verdict: tp.verdict, call: tp.call } : null, earn: e ? { date: e.date, time: e.time } : null,
         fit: fits[s] || null, cash: s === "BILL" };
     });
+  }
+
+  /* ------------------------------------------------------------ what moved the book (today's weights held over each span) */
+  function perf(rs, billAnn, spy) {
+    var b = num(billAnn) ? billAnn : 0.04, H = [["r1d", 1 / 252], ["r3m", 0.25], ["r12m", 1]], out = { spans: {}, missing: [] };
+    H.forEach(function (h) {
+      var tot = 0, cov = 0, parts = [];
+      rs.forEach(function (r) {
+        var x = r.cash ? Math.pow(1 + b, h[1]) - 1 : (r.sell && num(r.sell[h[0]]) ? r.sell[h[0]] : null);
+        if (x === null) { if (h[0] === "r3m" && out.missing.indexOf(r.s) < 0) out.missing.push(r.s); return; }
+        tot += r.w * x; cov += r.w; parts.push({ s: r.s, c: r.w * x });
+      });
+      parts.sort(function (p, q) { return p.c - q.c; });
+      out.spans[h[0]] = { book: cov > 0 ? tot / cov : null, cover: cov, spy: spy && num(spy[h[0]]) ? spy[h[0]] : null, drag: parts[0] || null, lift: parts.length ? parts[parts.length - 1] : null };
+    });
+    return out;
+  }
+  function perfHtml(p) {
+    var L = { r1d: "1 day", r3m: "3 months", r12m: "1 year" };
+    var h = "<div class='sd-tiles sd-perf'>" + ["r1d", "r3m", "r12m"].map(function (k) {
+      var x = p.spans[k] || {}, d = num(x.book) && num(x.spy) ? x.book - x.spy : null;
+      return "<div class='sd-tile' data-span='" + k + "'><span class='lbl'>Your book, " + L[k] + "</span><span class='big " + (num(x.book) ? (x.book >= 0 ? "pos" : "neg") : "") + "'>" + pc(x.book) + "</span><span class='say'>S&amp;P 500 " + pc(x.spy) + (num(d) ? ", " + (d >= 0 ? "ahead by " : "behind by ") + pp(Math.abs(d)) : "") +
+        (x.drag && x.drag.c < 0 ? "; most drag " + esc(name(x.drag.s)) + " " + pc(x.drag.c) : "") + (x.lift && x.lift.c > 0 ? "; most help " + esc(name(x.lift.s)) + " " + pc(x.lift.c) : "") + "</span></div>";
+    }).join("") + "</div>";
+    if (p.missing.length) h += "<p class='sd-dim'>No price record for " + esc(p.missing.join(", ")) + "; the book's figures leave " + (p.missing.length > 1 ? "them" : "it") + " out.</p>";
+    return h + "<p class='sd-dim'>Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.</p>";
   }
 
   /* ------------------------------------------------------------ what needs a decision today */
@@ -211,7 +237,8 @@
         "<p class='sd-line'>" + esc(c.text || "") + "</p>");
       var a = asks(rs, docs, today);
       put("sd-asks", asksHtml(a));
-      put("sd-hold", holdHtml(rs, bk));
+      var spyRow = ((docs.sell || {}).rows || []).filter(function (r) { return r.t === "SPY"; })[0] || null;
+      put("sd-hold", perfHtml(perf(rs, null, spyRow)) + holdHtml(rs, bk));
       var snap = snapOf(rs, docs, today), k = keepSnap(safe(SNAP), snap); try { win.localStorage.setItem(SNAP, k.raw); } catch (e) { }
       var ch = changes(k.prev, snap, (docs.dd || {}).topics);
       put("sd-changes", ch === null ? "<p class='sd-dim'>This is the first visit kept on this device; tomorrow this lists what moved since today.</p>" : ch.length ? "<p class='sd-dim'>Since your last visit on " + esc(day(k.prev.d)) + ":</p><ul class='sd-list'>" + ch.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p class='sd-ok'>Nothing moved since your last visit on " + esc(day(k.prev.d)) + ".</p>");
@@ -258,7 +285,7 @@
     var i = $("sd-sym"); if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
   }
 
-  var api = { version: VERSION, mount: mount, stress: stress, stressHtml: stressHtml, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
+  var api = { version: VERSION, mount: mount, perf: perf, perfHtml: perfHtml, stress: stress, stressHtml: stressHtml, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
   root.JHStartOfDay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);
