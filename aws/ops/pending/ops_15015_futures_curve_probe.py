@@ -7,6 +7,7 @@ import gzip
 import json
 import sys
 import urllib.request
+import time
 
 import boto3
 
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 from ops_report import report  # noqa: E402
 
-NAME = "ops_15014_futures_curve_probe"
+NAME = "ops_15015_futures_curve_probe"
 BUCKET = "justhodl-dashboard-live"
 MON = "FGHJKMNQUVXZ"
 
@@ -24,12 +25,13 @@ with report(NAME) as r:
     for pre in ("data/warm/eia-bank/petroleum/pri/fut/", "data/warm/eia-bank/natural-gas/pri/fut/"):
         tok = None
         while True:
-            kw = dict(Bucket=BUCKET, Prefix=pre, MaxKeys=1000)
+            kw = dict(Bucket=BUCKET, Prefix=pre, MaxKeys=300)
             if tok:
                 kw["ContinuationToken"] = tok
             p = s3.list_objects_v2(**kw)
             keys += [(o["Key"], o["Size"], str(o["LastModified"])[:16]) for o in p.get("Contents", [])]
-            if not p.get("IsTruncated"):
+            r.log("listed %s %d" % (pre, len(keys)))
+            if not p.get("IsTruncated") or len(keys) > 900:
                 break
             tok = p["NextContinuationToken"]
     r.kv(n_keys=len(keys), keys=json.dumps(keys[:60]))
@@ -53,14 +55,20 @@ with report(NAME) as r:
              "ZC": "CBT", "ZW": "CBT", "ZS": "CBT", "ZM": "CBT", "ZL": "CBT", "KE": "CBT", "KC": "NYB", "SB": "NYB", "CC": "NYB", "CT": "NYB",
              "OJ": "NYB", "LE": "CME", "HE": "CME", "GF": "CME"}
     out = {}
+    t0 = time.time()
     for root, ex in roots.items():
+        if time.time() - t0 > 600:
+            break
         got = []
-        for yy in (26, 27, 28):
+        fails = 0
+        for yy in (27,):
             for m in MON:
+                if fails >= 4:
+                    break
                 t = "%s%s%02d.%s" % (root, m, yy, ex)
                 try:
                     req = urllib.request.Request("https://query1.finance.yahoo.com/v8/finance/chart/%s?range=5d&interval=1d" % t, headers={"User-Agent": "Mozilla/5.0"})
-                    d = json.loads(urllib.request.urlopen(req, timeout=10).read())
+                    d = json.loads(urllib.request.urlopen(req, timeout=6).read())
                     res = (d.get("chart") or {}).get("result") or []
                     if res:
                         q = res[0]["indicators"]["quote"][0]
@@ -69,8 +77,8 @@ with report(NAME) as r:
                         if c:
                             got.append([t, round(c[-1], 4), (vol or [0])[-1]])
                 except Exception as e:  # noqa: BLE001
-                    if "429" in str(e):
-                        got.append([t, "429"])
+                    fails += 1
+                    got.append([t, str(e)[:40]])
         out[root] = got
         r.log("%s %d contracts %s" % (root, len(got), json.dumps(got)[:700]))
     r.kv(yahoo=json.dumps({k: len(v) for k, v in out.items()}))
