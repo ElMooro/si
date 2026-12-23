@@ -1,4 +1,4 @@
-/* jh-world-curves.js 1.0.0 — world-curves.html. Reads data/world-curves.json, data/world-curves/spark.json and, for the line on
+/* jh-world-curves.js 1.0.1 — world-curves.html. Reads data/world-curves.json, data/world-curves/spark.json and, for the line on
    the big chart, data/world-curves/h/<ID>.json (justhodl-world-curves). Every line has a history chart and a change-on-a-year
    view; a missing stretch is left open, and the note under the chart says where one publisher hands over to the next. */
 (function () {
@@ -167,7 +167,7 @@
     $('wc-add').onchange = function () { add($('wc-add').value); };
     $('wc-keys').innerHTML = S.on.map(function (x) { var l = S.by[x.id]; return '<button type="button" class="wc-key" data-k="' + x.id + '"' + (S.on.length > 1 ? ' title="Take this line off"' : '') + '><i style="background:' + COLORS[x.c] + '"></i>' + esc(l.s) + ' <b>' + lvl(l, l.v) + '</b><span>' + (S.on.length > 1 ? '×' : '') + '</span></button>'; }).join('');
     $('wc-keys').onclick = function (e) { var t = near(e, '[data-k]'); if (t && S.on.length > 1) { S.on = S.on.filter(function (x) { return x.id !== t.getAttribute('data-k'); }); history(); } };
-    chart(); note();
+    tip(null); chart(); note();
   }
   function mode(k) { S.mode = k; history(); all(); }
   function maker(j) { var w = { par: 'US Treasury', fred: 'FRED', buba: 'the Bundesbank', riks: 'Sweden’s Riksbank', bde: 'the Bank of Spain', oecd: 'the OECD', ecb: 'the ECB', boe: 'the Bank of England', mof: 'Japan’s Ministry of Finance', sc: 'Statistics Canada', boc: 'the Bank of Canada', rba: 'the Reserve Bank of Australia', snb: 'the Swiss National Bank', hk: 'the Hong Kong Monetary Authority', sg: 'Singapore’s statistics office', za: 'the South African Reserve Bank', imf: 'the IMF', te: 'Trading Economics', tv: 'TradingView closes' }; return w[String(j.src).split(':')[0]] || j.src; }
@@ -182,7 +182,7 @@
       n.push('Published ' + h.spans.map(function (s) { return KIND[s[2]] + ' ' + mon(s[0]) + ' to ' + (s === h.spans[h.spans.length - 1] ? 'now' : mon(s[1])); }).join(', ') + '.');
       var by = {}, joins = [];
       (h.joins || []).forEach(function (j) { (by[j.y] = by[j.y] || []).push(j); });
-      Object.keys(by).forEach(function (y) { if (by[y].length > 1) joins.push(yieldName(y) + ': ' + by[y].map(function (j, i) { return (i ? 'from ' + mon(j.from) + ' ' : '') + maker(j); }).join(', ')); });
+      Object.keys(by).forEach(function (y) { by[y] = by[y].filter(function (j, i) { return !by[y].slice(i + 1).some(function (z) { return z.from <= j.from; }); }); if (by[y].length > 1) joins.push(yieldName(y) + ': ' + by[y].map(function (j, i) { return (i ? 'from ' + mon(j.from) + ' ' : '') + maker(j); }).join(', ')); });
       if (joins.length) n.push('Joined where the publishers agree. ' + esc(joins.join('. ')) + '.');
       if (l.src) n.push('Source: ' + esc(l.src.join(', ')) + '.');
       if (l.fx) n.push('When this gap moved over three months, ' + esc(l.fx.pair) + ' ' + follows(l.fx.follow) + (ok(l.fx.follow) ? ' (' + num(l.fx.follow, 2) + ' over its history' + (ok(l.fx.follow5) ? ', ' + num(l.fx.follow5, 2) + ' in the last five years' : '') + '; 1 = always together)' : '') + '.');
@@ -285,12 +285,12 @@
     var who = [['JP', 'Yen'], ['CH', 'Swiss franc'], ['EA', 'Euro'], ['US', 'US dollar'], ['all', 'All pairs']], q = S.doc.carry.filter(function (r) { return S.fund === 'all' || r.b === S.fund; });
     chips('wc-fund', who, S.fund, function (k) { S.fund = k; carry(); });
     var cell = function (g) { return g ? '<td class="c" data-l="' + g[0] + '" style="background:' + heat(g[1], 5) + '" title="year ' + esc(dlt(null, g[2])) + '">' + lvl(null, g[1]) + '</td>' : '<td class="mut">–</td>'; };
-    $('wc-carry').innerHTML = '<table class="wc-t"><thead><tr><th class="n">Hold against</th><th>Overnight gap</th><th>2-year gap</th><th>10-year gap</th><th>Currency, 3M</th><th>Currency, 1Y</th><th>Paid over the last year</th><th>Average year</th><th>Years that paid</th><th>Worst year</th></tr></thead><tbody>' + q.map(function (r) {
+    $('wc-carry').innerHTML = '<table class="wc-t"><thead><tr><th class="n">' + (S.fund === 'all' ? 'Hold, against' : 'Hold') + '</th><th>Overnight gap</th><th>2-year gap</th><th>10-year gap</th><th>Currency, 3M</th><th>Currency, 1Y</th><th>Paid over the last year</th><th>Average year</th><th>Years that paid</th><th>Worst year</th></tr></thead><tbody>' + q.map(function (r) {
       var p = r.paid, id = (r.gaps.on || r.gaps.y2 || r.gaps.y10)[0];
-      return '<tr data-l="' + id + '"><th class="n">' + esc(r.n) + '</th>' + cell(r.gaps.on) + cell(r.gaps.y2) + cell(r.gaps.y10) + '<td class="' + cls(r.m3) + '">' + pct(r.m3) + '</td><td class="' + cls(r.y1) + '">' + pct(r.y1) + '</td>' + (p ? '<td class="c" style="background:' + heat(p.now, 20) + '">' + pct(p.now) + '</td><td>' + pct(p.mean) + '</td><td>' + p.won + '%</td><td>' + pct(p.worst[0]) + ' <span class="mut">' + mon(p.worst[1]) + '</span></td>' : '<td class="mut">–</td><td class="mut">–</td><td class="mut">–</td><td class="mut">–</td>') + '</tr>';
+      return '<tr data-l="' + id + '"><th class="n">' + esc(S.fund === 'all' ? r.n : r.n.split(' against ')[0]) + '</th>' + cell(r.gaps.on) + cell(r.gaps.y2) + cell(r.gaps.y10) + '<td class="' + cls(r.m3) + '">' + pct(r.m3) + '</td><td class="' + cls(r.y1) + '">' + pct(r.y1) + '</td>' + (p ? '<td class="c" style="background:' + heat(p.now, 20) + '">' + pct(p.now) + '</td><td>' + pct(p.mean) + '</td><td>' + p.won + '%</td><td>' + pct(p.worst[0]) + ' <span class="mut">' + mon(p.worst[1]) + '</span></td>' : '<td class="mut">–</td><td class="mut">–</td><td class="mut">–</td><td class="mut">–</td>') + '</tr>';
     }).join('') + '</tbody></table>';
     $('wc-carry').onclick = pick;
-    $('wc-carry-note').textContent = 'Paid = the average overnight gap of the twelve months plus the currency’s own move, before costs. Average year, years that paid and worst year look at every twelve-month stretch' + (q.some(function (r) { return r.paid; }) ? ' since ' + mon(q.filter(function (r) { return r.paid; }).map(function (r) { return r.paid.from; }).sort()[0]) + ' at the earliest' : '') + '. Tap a gap to see its history with the currency under it.';
+    $('wc-carry-note').textContent = 'Paid = the average overnight gap of the twelve months (worth what the currency is at the end) plus the currency’s own move, before costs. Average year, years that paid and worst year look at every twelve-month stretch' + (q.some(function (r) { return r.paid; }) ? ' since ' + mon(q.filter(function (r) { return r.paid; }).map(function (r) { return r.paid.from; }).sort()[0]) + ' at the earliest' : '') + '. Tap a gap to see its history with the currency under it.';
   }
 
   /* ---------- whole curves ---------- */
@@ -301,7 +301,7 @@
       var X = function (y) { return 6 + (W - 40) * T(y); }, Y = function (v) { return 8 + (H - 28) * (hi - v) / r; }, d = function (p) { return p.map(function (x, i) { return (i ? 'L' : 'M') + X(x[0]).toFixed(1) + ' ' + Y(x[1]).toFixed(1); }).join(''); }, end = c.now[c.now.length - 1], one = c.now[0];
       return '<div class="wc-card" data-c="' + c.cc + '"><h4>' + esc(c.n) + '</h4><div class="v"><span>' + ten(one[0]) + ' <b style="font-size:13px">' + num(one[1], 2) + '%</b></span><span>' + ten(end[0]) + ' <b style="font-size:13px">' + num(end[1], 2) + '%</b></span></div><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(c.n) + ' yield curve">' +
         [2, 10, 30].map(function (y) { return '<line x1="' + X(y).toFixed(1) + '" x2="' + X(y).toFixed(1) + '" y1="4" y2="' + (H - 16) + '" stroke="#1f232c"/><text x="' + X(y).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + y + 'Y</text>'; }).join('') +
-        '<text x="' + (W - 30) + '" y="13">' + num(hi, 1) + '</text><text x="' + (W - 30) + '" y="' + (H - 20) + '">' + num(lo, 1) + '</text>' + (c.ago.length ? '<path d="' + d(c.ago) + '" fill="none" stroke="#79808f" stroke-width="1.5"/>' : '') + '<path data-shape="' + c.cc + '" d="' + d(c.now) + '" fill="none" stroke="' + COLORS[0] + '" stroke-width="2"/>' + c.now.map(function (x) { return '<circle cx="' + X(x[0]).toFixed(1) + '" cy="' + Y(x[1]).toFixed(1) + '" r="2.3" fill="' + COLORS[0] + '"/>'; }).join('') + '</svg><div class="f">' + (c.ago.length ? 'blue today, grey a year ago' : 'today; no whole curve kept a year ago') + '</div></div>';
+        '<text x="' + (W - 30) + '" y="13">' + num(hi, 1) + '</text><text x="' + (W - 30) + '" y="' + (H - 20) + '">' + num(lo, 1) + '</text>' + (c.ago.length ? '<path d="' + d(c.ago) + '" fill="none" stroke="#79808f" stroke-width="1.5"/>' : '') + '<path data-shape="' + c.cc + '" d="' + d(c.now) + '" fill="none" stroke="' + COLORS[0] + '" stroke-width="2"/>' + c.now.map(function (x) { return '<circle cx="' + X(x[0]).toFixed(1) + '" cy="' + Y(x[1]).toFixed(1) + '" r="2.3" fill="' + COLORS[0] + '"/>'; }).join('') + '</svg><div class="f">' + (c.ago.length ? 'blue today, grey a year ago' : 'today; none kept a year ago') + '</div></div>';
     }).join('');
     var el = $('wc-shapes');
     el.onpointermove = function (e) { var t = near(e, '[data-c]'); if (!t) { tip(null); return; } var c = S.doc.curves.filter(function (x) { return x.cc === t.getAttribute('data-c'); })[0], ago = {}; c.ago.forEach(function (x) { ago[x[0]] = x[1]; }); tip('<b>' + esc(c.n) + '</b>' + c.now.map(function (x) { return '<br>' + ten(x[0]) + ' <b>' + num(x[1], 2) + '%</b>' + (ok(ago[x[0]]) ? ' <span class="mut">year ' + sg(x[1] - ago[x[0]], 2) + '</span>' : ''); }).join('') + '<br><span class="mut">' + esc(c.src.join(', ')) + '</span>', e); };

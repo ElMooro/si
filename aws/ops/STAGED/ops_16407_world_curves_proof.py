@@ -108,7 +108,7 @@ def main():
                     check(x.get("years", 0) >= 28 and x.get("carry", 0) >= 10 and x.get("shapes", 0) >= 25 and x.get("tests", 0) >= 6, "%s: years %s, carry %s, whole curves %s, record %s" % (label, x.get("years"), x.get("carry"), x.get("shapes"), x.get("tests")))
                     check((x.get("wide") or 0) <= 0, "%s: nothing off the side (%s px)" % (label, x.get("wide")))
                     shot("top")
-                    for s in ("hist", "all", "years", "carry", "shape", "rec", "method"):
+                    for s in ("today", "hist", "all", "years", "carry", "shape", "rec", "method"):
                         page.evaluate("s => document.getElementById('s-' + s).scrollIntoView()", s)
                         shot(s)
                     page.evaluate("async () => { const J = window.JHWorldCurves; J.setGroup('bund'); await J.show('BTPBUND'); }")
@@ -152,9 +152,11 @@ def main():
                     ctx.close()
                 if icon:
                     r.section("B. icon, GO, links")
-                    ctx, page, errs = open_page({"width": 1440, "height": 900}, "/index.html?n=%d" % time.time(), "() => !!window.JHToolCats && document.querySelectorAll('.jhnav-tile').length > 5", 1, 30)
+                    ctx, page, errs = open_page({"width": 1440, "height": 900}, "/carry-trade.html?n=%d" % time.time(), "() => !!window.JHToolCats && document.querySelectorAll('.jhnav-tile').length > 5", 1, 30)
                     tiles = page.evaluate("() => [...document.querySelectorAll('.jhnav-tile')].map(x => (x.getAttribute('data-icon') || x.getAttribute('data-id') || '') + ' ' + x.textContent.trim().slice(0, 24))")
                     check(any("Yield curves" in t for t in tiles[:4]), "side menu icons: %s" % tiles[:6])
+                    page.evaluate("() => { const b = document.querySelector('.jhnav-handle'); if (b) b.click(); }")
+                    page.wait_for_timeout(1500)
                     shots["icon"] = page.screenshot(type="jpeg", quality=60)
                     ctx.close()
                     go = text("%s/jh-chart-bbgo.js?n=%d" % (BASE, time.time()))

@@ -91,8 +91,8 @@ def pace(rs):
 
 
 def misprints(rs):
-    """Days a publisher clearly mistyped: a yield that leaps away and is back where it was within three days (by more than 1
-    point and a quarter of the yield), or a monthly average that more than doubles for one month and returns.  -> (clean, dropped)"""
+    """Days a publisher clearly mistyped: a yield that leaps away and is back where it was within three days (one day: by
+    more than 0.6 point and 15% of the yield; two or three days: by more than 1 point and a quarter of it), or a monthly average that more than doubles for one month and returns.  -> (clean, dropped)"""
     out, bad, i, n = [], [], 0, len(rs)
     while i < n:
         hit = 0
@@ -104,7 +104,7 @@ def misprints(rs):
             mid_ = (a + b) / 2
             d = [x[1] - mid_ for x in rs[i:j]]
             day = rs[i][2] in ("D", "W")
-            floor = max(1.0, 0.25 * abs(mid_)) if day else max(5.0, abs(mid_))
+            floor = (max(0.6, 0.15 * abs(mid_)) if run == 1 else max(1.0, 0.25 * abs(mid_))) if day else max(5.0, abs(mid_))
             if (min(d) > 0 or max(d) < 0) and min(abs(x) for x in d) > floor and abs(a - b) < 0.15 * min(abs(x) for x in d) and gap_days(rs[i - 1][0], rs[j][0]) <= (14 if day else 70):
                 hit = run
                 break

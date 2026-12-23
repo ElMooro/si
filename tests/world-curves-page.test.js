@@ -90,7 +90,7 @@ test('an address opens its line, says where publishers hand over, and a carry li
   assert.match(q.els['wc-fx'].innerHTML, /USD\/JPY/);
   assert.equal(q.els['wc-fx'].hidden, false);
   assert.match(q.els['wc-chart-note'].innerHTML, /USD\/JPY usually moved the same way/);
-  assert.match(q.els['wc-carry'].innerHTML, /US dollar against Japanese yen[\s\S]*62%[\s\S]*−30\.5%/);
+  assert.match(q.els['wc-carry'].innerHTML, /<th class="n">US dollar<\/th>[\s\S]*62%[\s\S]*−30\.5%/);
 });
 
 test('four lines at most, and percent never shares a scale with points', async () => {
