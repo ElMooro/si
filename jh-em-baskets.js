@@ -1,4 +1,4 @@
-/* jh-em-baskets.js 1.0.0 — em-baskets.html. Reads data/em-baskets.json and data/em-baskets/history.json (justhodl-em-baskets).
+/* jh-em-baskets.js 1.0.1 — em-baskets.html. Reads data/em-baskets.json and data/em-baskets/history.json (justhodl-em-baskets).
    S&P 500 first in the table; every line has a change-on-a-year view. The map is the shared kit (jh-world-map.js). */
 (function () {
   'use strict';
@@ -169,17 +169,18 @@
   function members() {
     chips('em-set', SETS.filter(function (x) { return (S.doc.members[x[0]] || []).length; }), S.set, function (k) { S.set = k; S.sort = null; members(); });
     var C = columns(), rows = (S.doc.members[S.set] || []).slice(), def = S.set.indexOf('local') === 0 ? 'y' : '1Y', srt = S.sort || [def, -1], c = C.filter(function (x) { return x[0] === srt[0]; })[0];
+    if (window.innerWidth <= 760) C = [c].concat(C.filter(function (x) { return x !== c; }));      // a phone shows two or three columns: the one it is sorted by comes first
     rows.sort(function (a, b) {
       if (!!a.peg !== !!b.peg) return a.peg ? 1 : -1;
       var x = c[2](a), y = c[2](b), nx = x == null, ny = y == null;
       return nx && ny ? 0 : nx ? 1 : ny ? -1 : (x > y ? 1 : x < y ? -1 : 0) * srt[1];
     });
-    $('em-members').innerHTML = '<table class="em-t"><thead><tr><th class="em-n">Country</th>' + C.map(function (x) { return '<th data-sort="' + x[0] + '"' + (x[0] === srt[0] ? ' class="on"' : '') + '>' + x[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
+    $('em-members').innerHTML = '<table class="em-t"><thead><tr><th class="em-n">Country</th>' + C.map(function (x) { return '<th data-sort="' + x[0] + '"' + ' class="' + (x[0] === srt[0] ? 'on' : '') + (x[5] ? ' l' : '') + '">' + x[1] + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
       return '<tr data-iso="' + r.iso + '"><th class="em-n">' + esc(r.name) + '</th>' + C.map(function (x) { var v = x[2](r); return '<td' + (x[4] ? ' class="c" style="background:' + heat(v, x[4]) + '"' : x[5] ? ' class="l"' : '') + '>' + x[3](v, r) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
     $('em-members').onclick = function (e) { var t = near(e, 'th[data-sort]'); if (t) { var k = t.getAttribute('data-sort'); S.sort = srt[0] === k ? [k, -srt[1]] : [k, -1]; members(); } };
     var n = rows.filter(function (r) { return !r.peg; }).length, note = { fx: 'Pegged currencies are listed last and are not in the headline line: a peg shows no move until it breaks.', us: 'A country counts through its government bonds in two BlackRock funds. “In distress” means every bond trades under 50 cents on the dollar, so its yield says nothing; its price still counts in the return.', lo: S.set === 'local_fm' ? 'From the IMF, monthly and some months late. No free price index exists country by country; the return line uses two funds.' : 'Yields of the government bonds in a local currency bond fund (LEMB).' };
-    $('em-mem-sub').textContent = n + ' in the basket' + (rows.length > n ? ', ' + (rows.length - n) + ' pegged' : '') + ', best first';
+    $('em-mem-sub').textContent = n + (S.set === 'local_fm' ? ' countries' : ' in the basket') + (rows.length > n ? ', ' + (rows.length - n) + ' pegged' : '') + (S.sort ? '' : def === 'y' ? ', highest yield first' : ', best first');
     $('em-mem-note').textContent = note[S.set.slice(0, 2)];
   }
 
