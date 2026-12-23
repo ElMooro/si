@@ -176,6 +176,8 @@ def lambda_handler(event, context):
 
     worst_scenario = fs_summary.get("worst_scenario")
     worst_loss = num(fs_summary.get("worst_loss_pct"))
+    if worst_loss == 0:          # every scenario at exactly zero is an empty book: no reading, not a book that cannot lose
+        worst_loss = None
     median_pnl = num(fs_summary.get("median_scenario_pnl_pct"))
     n_losing = fs_summary.get("n_losing_scenarios")
     n_scen = fs_summary.get("n_scenarios")
@@ -395,7 +397,8 @@ def lambda_handler(event, context):
         "regime_score": regime_score,
         "regime_stance": stance,
     }
-    snapshots = [s for s in snapshots if s.get("date") != today]
+    # a worst loss of exactly zero is a day with an empty book, not a book that cannot lose
+    snapshots = [s for s in snapshots if s.get("date") != today and s.get("worst_loss_pct") != 0]
     snapshots.append(snapshot)
     snapshots = snapshots[-HIST_CAP:]
 

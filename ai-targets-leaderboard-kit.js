@@ -53,14 +53,15 @@
     return Math.max(0, Math.round(ms / 86400000));
   }
 
-  function renderBoard(boardClass, title, entries, keyField, maxN) {
+  function renderBoard(boardClass, title, entries, keyField, maxN, src) {
     if (!entries || !entries.length) {
       return '<div class="jhtg-board ' + boardClass + '">' +
                '<div class="jhtg-board-hdr">' +
                  '<div class="jhtg-board-title">' + esc(title) + '</div>' +
                  '<div class="jhtg-board-count">0 targets tracked</div>' +
                '</div>' +
-               '<div class="jhtg-empty">No targets accumulated yet — the leaderboard fills in as digests run.<br>Each daily digest contributes one observation per top-targeted asset/instrument.</div>' +
+               '<div class="jhtg-empty">' + (src && src.is_fresh === false ? 'The engine that names these targets has written nothing since ' + esc(src.last_snapshot || "an unknown date") + ', so no target has been seen in the last 30 days.' :
+                 'No targets accumulated yet — the leaderboard fills in as digests run.<br>Each daily digest contributes one observation per top-targeted asset/instrument.') + '</div>' +
              '</div>';
     }
 
@@ -136,8 +137,8 @@
       // Two leaderboards side-by-side
       html += '<div class="jhtg-section-h">🏆 Sustained-Target Leaderboards · ranked by appearance count</div>';
       html += '<div class="jhtg-cols">';
-      html += renderBoard("equity", "🎯 EQUITY · most-flagged assets", eq, "asset", maxEq);
-      html += renderBoard("macro",  "🏛 MACRO · most-flagged instruments", mc, "instrument", maxMc);
+      html += renderBoard("equity", "🎯 EQUITY · most-flagged assets", eq, "asset", maxEq, (idx.sources || {}).equity);
+      html += renderBoard("macro",  "🏛 MACRO · most-flagged instruments", mc, "instrument", maxMc, (idx.sources || {}).macro);
       html += '</div>';
 
       // Legend

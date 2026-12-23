@@ -58,6 +58,20 @@ def parse_daily(text):
     return pts
 
 
+def rank_countries(grid):
+    """grid rows [name, latest, month, 12m avg, rank, change]. Series that have stopped go last and never lead;
+    'Mainland China' repeats 'China' month for month and is shown once."""
+    names = {r[0]: r for r in grid}
+    if "China" in names and "Mainland China" in names and names["China"][1:3] == names["Mainland China"][1:3]:
+        grid = [r for r in grid if r[0] != "Mainland China"]
+    newest = max((r[2] for r in grid), default="")
+    def months(day):
+        return int(day[:4]) * 12 + int(day[5:7])
+    ended = [r for r in grid if months(newest) - months(r[2]) > 3]
+    live = sorted((r for r in grid if r not in ended), key=lambda r: -(r[4] or 0))
+    return live, [["%s (ended)" % r[0]] + r[1:] for r in sorted(ended, key=lambda r: -(r[4] or 0))]
+
+
 def rolling_mean(pts, n):
     out, buf, s = [], [], 0.0
     for d, v in pts:
@@ -95,8 +109,8 @@ def build(event):
             yoy = next((v for d, v in s["_points"] if d[:7] == f"{int(s['date'][:4]) - 1}-{s['date'][5:7]}"), None)
             grid.append([name, round(s["latest"], 1), s["date"], avg12, s["pct_rank"],
                          round(100.0 * (s["latest"] / yoy - 1), 1) if yoy else None])
-    grid.sort(key=lambda r: -(r[4] or 0))
-    pk.add_table("countries", ["Country", "Latest", "Month", "12m avg", "Pct rank (own history)", "Δ y/y %"], grid,
+    grid, ended = rank_countries(grid)
+    pk.add_table("countries", ["Country", "Latest", "Month", "12m avg", "Pct rank (own history)", "Δ y/y %"], grid + ended,
                  title="National EPU indices", note="Percentile rank is against each country's own full history; indices are not comparable in level across countries.")
     try:
         txt = RS.http_text(DAILY, timeout=90)

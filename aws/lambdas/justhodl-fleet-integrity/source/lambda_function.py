@@ -21,7 +21,7 @@ CHECKS
   D4  orphan schedules (target function does not exist)
   D6  scheduled but zero invocations
   D7  reserved concurrency low enough to drop runs
-  D8  error-rate and throttle outliers
+  D8  error-rate outliers (a fifth of runs or more)
   D9  scheduled + failing + no DLQ or on-failure destination
   D10 deprecated runtimes
   D11 account code-storage headroom (at 100% every deploy fleet-wide dies)
@@ -52,8 +52,8 @@ from datetime import datetime, timedelta, timezone
 import boto3
 from botocore.config import Config
 
-VERSION = "1.2.1"
-MARKER = "fleet-integrity v1.2.1 alias-aware schedule map"
+VERSION = "1.2.2"
+MARKER = "fleet-integrity v1.2.2 alias-aware schedule map"
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -528,7 +528,7 @@ DEPRECATED = {"python3.6", "python3.7", "python3.8", "nodejs12.x",
 SEV = {
     "D11_code_storage": 1, "D4_orphan_rule": 1, "D6_scheduled_never_ran": 1,
     "D1_recursion": 1, "D2_timeout_clipped": 1, "D3_double_fire": 1,
-    "D8_errors": 2, "D7_concurrency_drop": 2, "D9_no_dlq": 2,
+    "D8_errors": 2, "D7_concurrency_drop": 2, "D15_held_back": 3, "D9_no_dlq": 2,
     "D12_stale_env": 2, "D14_unscanned": 2, "D10_runtime": 3, "D13_dead": 3,
 }
 
@@ -741,7 +741,9 @@ def audit():
                            "every run is being cut off"
                            % (m["davg"] / 1000, to_ms / 1000)})
         er = (100.0 * m.get("err", 0) / m["inv"]) if m.get("inv") else 0
-        if m.get("inv", 0) >= 5 and (er >= 20 or m.get("thr", 0) > 0):
+        # Held back when too much ran at once is not an error: only a run that failed counts here. Runs that were
+        # really lost are listed once, as D7 below.
+        if m.get("inv", 0) >= 5 and er >= 20:
             add("D8_errors",
                 {"id": fn, "detail": "%.0f%% error rate (%d/%d), %d throttles"
                                      % (er, m.get("err", 0), m["inv"],
@@ -757,6 +759,10 @@ def audit():
                     {"id": fn, "detail": "reserved=%s with %d throttled "
                                          "runs — those runs were DROPPED, "
                                          "not delayed" % (rc, m["thr"])})
+            elif er < 20:
+                add("D15_held_back",
+                    {"id": fn, "detail": "%d runs held back when too much ran at once, %d of %d runs failed"
+                                         % (m["thr"], m.get("err", 0), m.get("inv", 0))})
         if fns[fn].get("Runtime") in DEPRECATED:
             add("D10_runtime", {"id": fn,
                                 "detail": "runtime %s is deprecated"

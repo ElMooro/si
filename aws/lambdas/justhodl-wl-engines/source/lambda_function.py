@@ -230,6 +230,15 @@ def bh_fdr(pv, q=0.10):
     return keep
 
 
+def extremeness_pctile(valid, cur):
+    """How unusual the average z is against the panel's own past, counting far below normal as unusual as far above.
+    None where the members cancel out (a spread and its mirror image): then the average is rounding noise, and its
+    largest speck once read as the 100th percentile."""
+    if cur is None or max(abs(v) for v in valid) < 0.05:
+        return None
+    return round(100 * sum(1 for v in valid if abs(v) <= abs(cur)) / len(valid), 1)
+
+
 def lambda_handler(event, context):
     t0 = time.time()
     now = datetime.now(timezone.utc)
@@ -395,8 +404,7 @@ def lambda_handler(event, context):
         if len(valid) < MIN_COMPOSITE_WEEKS:
             return False
         cur = dz[-1] if dz[-1] == dz[-1] else None
-        pct = (round(100 * sum(1 for v in valid if v <= cur)
-                     / len(valid), 1) if cur is not None else None)
+        pct = extremeness_pctile(valid, cur)
         firing = bool(cur is not None
                       and abs(cur) >= COMPOSITE_FIRE_Z)
         study = {}
@@ -436,6 +444,8 @@ def lambda_handler(event, context):
                                if cur is not None else None),
             "activation_pctile": pct,
             "fire_threshold_abs_z": COMPOSITE_FIRE_Z,
+            "pctile_note": ("place of the distance from normal, either way" if pct is not None else
+                            "no reading: the members mirror each other, so their average is always near zero"),
             "firing": firing,
             "lit_indicators": [
                 {"symbol": sm, "z": z,
@@ -666,7 +676,7 @@ def lambda_handler(event, context):
                         "own feed (data/engines/<id>.json), its own "
                         "signal_type graded by the outcome-checker, and its "
                         "own scorecard row. They share ONE runtime and ONE "
-                        "series cache — 207 engines, not 207 Lambdas."),
+                        "series cache — %d engines, not %d Lambdas." % (len(rows), len(rows))),
         "engines": sorted(rows, key=lambda r: (r.get("state") != "ACTIVE",
                                                -(r.get("activation_pctile")
                                                  or 0))),

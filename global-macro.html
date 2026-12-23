@@ -229,7 +229,7 @@ function renderTable() {
         <td><span class="composite-cell ${reg}">${r.composite_score !== null && r.composite_score !== undefined ? r.composite_score.toFixed(0) : '—'}</span></td>
         <td><span class="regime-pill ${reg}">${reg}</span></td>
         <td>${fmtCell(r.unemployment, 'value', '%')}</td>
-        <td>${fmtCell(r.pmi, 'value', (r.pmi && r.pmi.unit) ? '%' : '')}</td>
+        <td>${fmtCell(r.pmi && r.pmi.stale ? null : r.pmi, 'value', (r.pmi && r.pmi.unit) ? '%' : '')}</td>
         <td>${fmtCell(r.ip_yoy, 'value', '%')}</td>
         <td>${fmtCell(r.equity_3m, 'return_pct', '%')}</td>
         <td>${fmtCell(r.currency_3m, 'change_pct', '%')}</td>

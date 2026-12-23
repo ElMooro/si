@@ -32,7 +32,7 @@ from census_lib import (tech_series, beta_vs, momentum, mom_12_1,
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 import split_heal
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 BUCKET = "justhodl-dashboard-live"
 S3 = boto3.client("s3", region_name="us-east-1")
 FMP_KEY = __import__("os").environ.get(
@@ -199,9 +199,9 @@ def lambda_handler(event, context):
             rec["aum_usd_m"] = round(aum / 1e6, 1) if \
                 isinstance(aum, (int, float)) and aum > 0 else None
             er = i0.get("expenseRatio")
-            rec["expense_pct"] = round(er * 100, 2) if \
-                isinstance(er, (int, float)) and er < 1 else \
-                (round(er, 2) if isinstance(er, (int, float)) else None)
+            # the provider answers in percent already (SPY 0.0945 is 0.09%, not 9%)
+            rec["expense_pct"] = round(er, 4) if \
+                isinstance(er, (int, float)) and 0 <= er < 20 else None
             rec["nav"] = i0.get("nav")
             av = i0.get("avgVolume")
             rec["avg_volume"] = av if isinstance(av, (int, float)) \

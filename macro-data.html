@@ -240,7 +240,7 @@ function renderMetricsTable(targetId, dataDict, opts){
     if(cur != null){
       curDisp = Math.abs(cur) >= 1000 ? fmtNum(cur, 0) : fmtNum(cur, 2);
     }
-    html += `<tr><td class="metric-name">${escHtml(k.replace(/_/g,' '))}<div style="font-size:9px;color:var(--fg-3)">${escHtml(v.date||'')} · ${escHtml(v.unit||'source units')}</div></td><td class="r">${curDisp}</td>`;
+    html += `<tr><td class="metric-name">${escHtml(v.name||k.replace(/_/g,' '))}<div style="font-size:9px;color:var(--fg-3)">${escHtml(v.date||'')} · ${escHtml(v.unit||'source units')}</div></td><td class="r">${curDisp}</td>`;
     for(const c of cols){
       const x = ch[c];
       html += `<td class="r">${escHtml(fmtMeasuredChange(x,v.change_unit))}</td>`;

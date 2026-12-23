@@ -9,7 +9,8 @@ calls mispriced, that is the highest-conviction confluence available.
 
 Pulls each fund's latest Form 13F-HR holdings straight from SEC EDGAR (FREE, no key,
 just a declared User-Agent), parses the information table (longs + puts), resolves
-tickers, maps each long to its AI-infra layer, and surfaces:
+tickers, maps each long to its AI-infra layer, and surfaces (v1.1.0: a long is shares held; call options are listed
+by themselves under `calls`, never as longs, and a fund counts once per name however many lines it files):
   • LONGS by layer (power / compute / silicon / memory / optics / miners-to-AI / ...)
   • PUTS = "what the smart money is shorting" (the overpriced side — currently the
     mega-cap AI chips). A put that overlaps one of YOUR bullish picks = a contrarian
@@ -35,7 +36,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/smart-money-13f.json"
 UA = {"User-Agent": "JustHodl Research contact@justhodl.ai"}
@@ -70,7 +71,13 @@ def _get(url, raw=False):
         return None
 
 
-def resolve_ticker(name):
+CUSIP_MAP_KEY = "data/13f-cusip-map.json"   # the site's own CUSIP -> ticker map (justhodl-13f-positions)
+
+
+def resolve_ticker(name, cusip=None, cusip_map=None):
+    row = (cusip_map or {}).get((cusip or "").strip().upper())
+    if isinstance(row, dict) and row.get("ticker"):
+        return str(row["ticker"]).upper()
     u = re.sub(r"[^A-Z0-9 ]", " ", (name or "").upper())
     for key, tk in NAME_TICKER.items():
         if key in u:
@@ -78,7 +85,7 @@ def resolve_ticker(name):
     return None
 
 
-def latest_13f(cik):
+def latest_13f(cik, cusip_map=None):
     """Return (report_date, filing_date, holdings[]) from the latest 13F-HR."""
     subs = _get(f"https://data.sec.gov/submissions/CIK{cik}.json")
     if not subs:
@@ -109,6 +116,8 @@ def latest_13f(cik):
             nm = re.search(r"<nameOfIssuer>(.*?)</nameOfIssuer>", b, re.S)
             val = re.search(r"<value>(.*?)</value>", b, re.S)
             sh = re.search(r"<sshPrnamt>(.*?)</sshPrnamt>", b, re.S)
+            cu = re.search(r"<cusip>(.*?)</cusip>", b, re.S)
+            cusip = cu.group(1).strip() if cu else None
             pc = re.search(r"<putCall>(.*?)</putCall>", b, re.S)
             if not nm:
                 continue
@@ -118,7 +127,8 @@ def latest_13f(cik):
                 value = 0.0
             holdings.append({
                 "issuer": nm.group(1).strip(),
-                "ticker": resolve_ticker(nm.group(1)),
+                "ticker": resolve_ticker(nm.group(1), cusip, cusip_map),
+                "cusip": cusip,
                 "value": value,
                 "shares": (sh.group(1).strip() if sh else None),
                 "put_call": (pc.group(1).strip().upper() if pc else None),
@@ -159,32 +169,43 @@ def lambda_handler(event, context):
                                   "growth_pct": r.get("growth_pct")}
 
     funds_out = []
-    all_long, all_put = {}, {}
+    all_long, all_call, all_put = {}, {}, {}      # ticker -> the set of funds, so one fund's many lines count once
+    cusip_map = _read_s3(CUSIP_MAP_KEY) or {}
     for fund in FUNDS:
-        rdate, fdate, holdings = latest_13f(fund["cik"])
-        longs = [h for h in holdings if h["put_call"] != "PUT"]
+        rdate, fdate, holdings = latest_13f(fund["cik"], cusip_map)
+        longs = [h for h in holdings if not h["put_call"]]
+        calls = [h for h in holdings if h["put_call"] == "CALL"]
         puts = [h for h in holdings if h["put_call"] == "PUT"]
         longs.sort(key=lambda h: h["value"], reverse=True)
+        calls.sort(key=lambda h: h["value"], reverse=True)
         puts.sort(key=lambda h: h["value"], reverse=True)
+        for h in calls:
+            if h["ticker"]:
+                h["layer"] = lm.get(h["ticker"])
+                all_call.setdefault(h["ticker"], set()).add(fund["cik"])
         for h in longs:
             if h["ticker"]:
                 h["layer"] = lm.get(h["ticker"])
-                all_long[h["ticker"]] = all_long.get(h["ticker"], 0) + 1
+                all_long.setdefault(h["ticker"], set()).add(fund["cik"])
         for h in puts:
             if h["ticker"]:
-                all_put[h["ticker"]] = all_put.get(h["ticker"], 0) + 1
+                all_put.setdefault(h["ticker"], set()).add(fund["cik"])
         funds_out.append({
             "fund": fund["name"], "manager": fund["manager"], "cik": fund["cik"],
             "report_date": rdate, "filing_date": fdate,
-            "n_longs": len(longs), "n_puts": len(puts),
-            "top_longs": longs[:20], "puts": puts[:20],
+            "n_longs": len(longs), "n_calls": len(calls), "n_puts": len(puts),
+            "value_shares": sum(h["value"] for h in longs) if holdings else None,
+            "value_calls": sum(h["value"] for h in calls) if holdings else None,
+            "value_puts": sum(h["value"] for h in puts) if holdings else None,
+            "top_longs": longs[:20], "calls": calls[:20], "puts": puts[:20],
         })
 
     # CONFLUENCE: smart-money longs that your radar also calls cheap
     confluence = []
-    for tk, n in all_long.items():
+    for tk, funds_long in all_long.items():
         if tk in cheap:
-            confluence.append({"ticker": tk, "n_funds_long": n, "layer": lm.get(tk),
+            confluence.append({"ticker": tk, "n_funds_long": len(funds_long),
+                               "n_funds_call": len(all_call.get(tk, ())), "layer": lm.get(tk),
                                "your_discount_pct": cheap[tk]["discount_pct"],
                                "your_growth_pct": cheap[tk]["growth_pct"],
                                "note": "smart thematic money is long AND your re-rating radar calls it cheap"})
@@ -206,13 +227,15 @@ def lambda_handler(event, context):
                   "bottleneck layers, and flag where their longs overlap your own cheap-for-growth names.",
         "funds": funds_out,
         "smart_money_long_by_layer": layer_book,
+        "call_options_on": sorted(all_call.keys()),
         "shorting_signal": sorted(all_put.keys()),
         "confluence_cheap_and_backed": confluence,
-        "interpretation": "LONGS by layer mirror the buildout bottlenecks; PUTS are the overpriced side they're "
+        "interpretation": "LONGS (shares held) by layer mirror the buildout bottlenecks; CALL options are bets with a time "
+                          "limit, shown at the value of the shares behind them and never counted as longs; PUTS are the overpriced side they're "
                           "fading (currently mega-cap AI chips). Confluence = your radar + their capital agree.",
         "caveats": "13F is stale up to 45 days, discloses only long equity + listed options (no short stock, no "
-                   "option strikes/expiries), and a copycat always sees the book late. Tickers resolved by issuer "
-                   "name; unmapped names show issuer only. Idea-generation & confirmation, not entry timing — and "
+                   "option strikes/expiries), and a copycat always sees the book late. Tickers resolved by CUSIP, "
+                   "then issuer name; unmapped names show issuer only. Idea-generation & confirmation, not entry timing — and "
                    "past positioning is not predictive. Real SEC EDGAR data, research only, not investment advice.",
         "source": "SEC EDGAR Form 13F-HR (free, public)",
         "elapsed_s": round(time.time() - t0, 2),

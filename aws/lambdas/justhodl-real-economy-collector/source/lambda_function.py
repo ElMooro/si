@@ -358,6 +358,9 @@ def leg_indeed():
                            and "new" not in k.lower()), None)
                 if not dk or not vk:
                     break
+                # the file holds two indexes under one column: all postings, and new postings alone
+                if row.get("variable") and row["variable"].strip().lower() != "total postings":
+                    continue
                 try:
                     se.append({"date": row[dk][:10],
                                "value": float(row[vk])})
@@ -367,7 +370,7 @@ def leg_indeed():
                 se.sort(key=lambda o: o["date"])
                 return land("indeed_postings", "tier1",
                             "Indeed Hiring Lab (GitHub)", "OK",
-                            series=se, detail="daily US job postings "
+                            series=se, detail="all US job postings, daily "
                             "index, Feb-2020=100")
             last = "parsed %d rows" % len(se)
         except Exception as e:

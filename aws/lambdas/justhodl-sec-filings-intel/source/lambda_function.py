@@ -76,6 +76,8 @@ MAX_RESULTS_PER_QUERY = 50
 
 # Signal queries — each ties a keyword + form combination to a signal type
 # Each signal has a polarity (bullish/bearish/material), severity, and weight
+# No brackets in a query: the search answers a bracketed AND (.. OR ..) with 0 filings and HTTP 200, which reads as
+# "none happened" (four topics read 0 in 60 days until 2026-12-23). Use quoted phrases, joined by one kind of word.
 SIGNAL_QUERIES = [
     # ═══ HIGH-RISK / BEARISH ═══
     {
@@ -110,7 +112,7 @@ SIGNAL_QUERIES = [
     },
     {
         "id":       "auditor_change",
-        "query":    '"auditor" AND ("resignation" OR "dismissed")',
+        "query":    '"certifying accountant"',  # the Item 4.01 heading
         "forms":    ["8-K"],
         "polarity": "bearish",
         "severity": "high",
@@ -120,7 +122,7 @@ SIGNAL_QUERIES = [
     },
     {
         "id":       "cfo_departure",
-        "query":    '"Chief Financial Officer" AND ("resigned" OR "terminated" OR "departure")',
+        "query":    '"resigned as Chief Financial Officer" OR "resignation as Chief Financial Officer"',
         "forms":    ["8-K"],
         "polarity": "bearish",
         "severity": "medium",
@@ -151,7 +153,7 @@ SIGNAL_QUERIES = [
     # ═══ BULLISH / OPPORTUNITY ═══
     {
         "id":       "definitive_agreement",
-        "query":    '"definitive agreement" AND ("acquire" OR "merger")',
+        "query":    '"definitive merger agreement" OR "definitive agreement to acquire"',
         "forms":    ["8-K"],
         "polarity": "bullish",
         "severity": "high",
@@ -202,7 +204,7 @@ SIGNAL_QUERIES = [
     # ═══ DILUTION RISK ═══
     {
         "id":       "atm_shelf",
-        "query":    '"at-the-market" AND ("offering" OR "issuance")',
+        "query":    '"at-the-market offering" OR "at-the-market issuance"',
         "forms":    ["S-3", "8-K", "424B5"],
         "polarity": "bearish",
         "severity": "medium",

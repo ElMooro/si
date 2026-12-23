@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 import boto3
 import portwatch_acquisition as acquisition
 
-VERSION = "1.6.8"
+VERSION = "1.6.9"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/portwatch.json"
 UA = {"User-Agent": "JustHodl research admin@justhodl.ai"}
@@ -594,7 +594,7 @@ def _native_calculation(event=None, context=None):
     out["exporters_slowing"] = [x["country"] for x in out["exporters"]
                                 if x["verdict"] == "SLOWING"]
 
-    worst = out["chokepoints"][0] if out["chokepoints"] else None
+    worst = worst_lane(out["chokepoints"])
     out["worst"] = ({"name": worst["name"], "z": worst["z"],
                      "vs_baseline_pct": worst["vs_baseline_pct"],
                      "status": worst["status"]} if worst else None)
@@ -647,6 +647,14 @@ def _native_calculation(event=None, context=None):
           f"worst={out['worst']}")
     return {"ok": out["ok"], "chokepoints": len(out["chokepoints"]),
             "worst": out["worst"], "rows": len(rows)}
+
+
+def worst_lane(chokepoints, least_ships=5):
+    """The sea lane furthest below its own usual traffic. The list is in z order, and a lane that swings a lot has a
+    small z even when it is almost empty, so its first row can be a lane in normal state (Cape of Good Hope while the
+    Kerch and Hormuz straits were 94% and 80% down). A lane with under five ships a day is too thin to judge."""
+    known = [c for c in chokepoints if c.get("vs_baseline_pct") is not None and (c.get("baseline_1y") or 0) >= least_ships]
+    return min(known, key=lambda c: c["vs_baseline_pct"]) if known else None
 
 
 def lambda_handler(event=None, context=None):

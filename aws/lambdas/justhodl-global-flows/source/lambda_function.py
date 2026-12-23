@@ -45,7 +45,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/global-flows.json"
 BANK_FMT = "data/providers/bcrp/%s.json"
@@ -548,7 +548,8 @@ def japan_block(doc):
             ser[name] = {"status": "MISSING"}
             continue
         ser[name] = {"latest": vals[-1],
-                     "sum_4q": round(sum(vals[-4:]), 1),
+                     "sum_4w": round(sum(vals[-4:]), 1),   # these rows are weekly
+                     "sum_4q": round(sum(vals[-4:]), 1),   # older name, same figure; the page reads it under "4w sum"
                      "z_all": zlast(vals)}
     jp["series"] = ser
     jp["tic_concordance"] = concordance(rows)

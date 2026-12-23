@@ -633,6 +633,11 @@ def analyze(sym, node, name):
             row["move_state"] = "STALE"
             row["reversal_state"] = None
             row["trend_state"] = None
+            # an ended series has a last level, not a move, a turn or a place in its range today
+            row["reversal"] = row["reversal_conf"] = "NONE"
+            row["liquidity_reversal_dir"] = None
+            row["move_z"] = row["slope_now_pct"] = None
+            row["range_state"] = "STALE"
         row.setdefault("reversal_state", row.get("reversal"))
         return row
     if se:  # 1..14 obs: honest level row (self-building routes)

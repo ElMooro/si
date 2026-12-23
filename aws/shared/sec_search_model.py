@@ -186,7 +186,10 @@ def build(inputs, read):
         duration_s=round((generated-started).total_seconds(), 3), lookback_days=recipe['lookback_days'],
         n_signal_queries=len(recipe['queries']), n_events_total=len(events), n_tickers_with_signals=len(records),
         n_unique_tickers=len(ticker_ciks), n_entity_ticker_associations=len(records),
-        events_by_signal={q['id']: sum(e['signal_id'] == q['id'] for e in events) for q in recipe['queries']},
+        # a search that failed is unknown (null), never 0
+        events_by_signal={q['id']: sum(e['signal_id'] == q['id'] for e in events) if any(
+            r.get('query_id') == q['id'] and r.get('parse_status') == 'complete_response_parsed' for r in source_responses) else None
+            for q in recipe['queries']},
         signal_definitions=deepcopy(recipe['queries']), all_tickers=records, search_matches=matches,
         source_responses=source_responses,
         highlights={'risks': [r for r in records if r['bearish_signals'] > 0],

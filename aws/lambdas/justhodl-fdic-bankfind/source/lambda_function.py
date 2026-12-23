@@ -87,7 +87,8 @@ def bank_metrics(r):
         "brokered_share": round(100.0 * _f(r.get("BRO")) / dep, 1) if dep else None,
         "wholesale_to_assets": round(100.0 * (_f(r.get("OTHBFHLB")) + _f(r.get("OTHBOR"))) / asset, 1) if asset else None,
         "noncurrent_ratio": _r2(r.get("NCLNLSR")),
-        "cet1_ratio": _r2(r.get("IDT1CER")),
+        # a bank on the community bank leverage ratio reports no risk-based ratio and the feed fills it with 0: not a capital of 0%
+        "cet1_ratio": _r2(r.get("IDT1CER")) or None,
         "roa": _r2(r.get("ROA")),
         "equity_to_assets": round(100.0 * eq / asset, 1) if asset else None,
     }
@@ -224,7 +225,7 @@ def build(event):
     pk.kpi("CRE / Tier 1", f"{a['cre_to_tier1']}%", f"{a['n_cre_gt300_tier1']} banks above 300%", "info")
     pk.kpi("Banks HTM loss > 50% equity", str(a["n_htm_loss_gt50_equity"]), "SVB was 98% in 2022Q4", "warning" if a["n_htm_loss_gt50_equity"] else "pos")
     pk.note("Values are from the FDIC's quarterly Call Report extract (RIS). HTM unrealised loss = amortised cost (SCHA) minus fair value (SCHF). "
-            "Uninsured deposits are the FDIC's estimate (DEPUNA). Totals are simple sums across all filers, so they are dominated by the largest banks.")
+            "Uninsured deposits are the FDIC's estimate (DEPUNA). A blank CET1 means that the bank reports no risk-based capital ratio (the community bank leverage ratio option), not that it has none. Totals are simple sums across all filers, so they are dominated by the largest banks.")
     pk.extra["latest_quarter"] = iso(latest)
     pk.extra["aggregates"] = {iso(q): v for q, v in per_q.items()}
     return pk

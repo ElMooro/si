@@ -512,10 +512,22 @@ def fetch_bls(series_map):
         except Exception:
             pass
         out[name] = {"series_id": sid, "value": val,
-                     "period": "%s-%s" % (ly, lp[-2:]),
+                     "period": period_month(ly, lp),
                      "period_name": latest.get("periodName"),
                      "mom_pct": mom, "yoy_pct": yoy}
     return out, api
+
+
+# Series that are already a percent change: a percent change of one means nothing.
+RATE_SERIES = {"eci_compensation": "12-month percent change (not a level)"}
+
+
+def period_month(year, period):
+    """BLS period to year-month. A quarter (Q03) is its last month (September), not month 03."""
+    n = int(period[-2:])
+    if period.startswith("Q"):
+        return "%s-%02d" % (year, n * 3) if 1 <= n <= 4 else "%s-12" % year
+    return "%s-%02d" % (year, n)
 
 
 def publish_legacy(now):
@@ -529,6 +541,9 @@ def publish_legacy(now):
         labor = {}
     try:
         inflation, api2 = fetch_bls(INFLATION)
+        for name, unit in RATE_SERIES.items():
+            if inflation.get(name):
+                inflation[name].update(mom_pct=None, yoy_pct=None, unit=unit)
         api = api or api2
     except Exception as e:
         errs.append("inflation:" + str(e)[:100])

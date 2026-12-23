@@ -34,7 +34,7 @@ test('changed assumptions invalidate old scenario output',()=>{
  try{api.bindScenario();form.onsubmit({preventDefault(){}});assert.match(out.textContent,/\$10,000.00/);form.elements.shock.value='0';form.oninput();assert.match(out.textContent,/Assumptions changed/);form.onsubmit({preventDefault(){}});assert.match(out.textContent,/\$0.00/);}finally{globalThis.document=prior;}
 });
 test('real pages remove unsupported attention score displays and link research',()=>{
- const html=fs.readFileSync(path.join(__dirname,'../retail/index.html'),'utf8');assert.match(html,/jh-retail-research.js\?v=20260920-native1/);assert.match(html,/id="retail-scenario"/);
+ const html=fs.readFileSync(path.join(__dirname,'../retail/index.html'),'utf8');assert.match(html,/jh-retail-research.js\?v=20261223-words1/);assert.match(html,/id="retail-scenario"/);
  for(const name of ['classic-dashboard.html','digest-trends.html','chart-pro.html'])assert.match(fs.readFileSync(path.join(__dirname,'..',name),'utf8'),/href="\/retail\/"/);
  const chart=fs.readFileSync(path.join(__dirname,'../chart-pro.html'),'utf8');assert.match(chart,/State.retail = \{research_context: retail, biggest_velocity_surges: \[\]/);
  const ws=fs.readFileSync(path.join(__dirname,'../assets/jh-workspaces.js'),'utf8');assert.match(ws,/k === 'retail' \? \{research_context: values\[i\], biggest_velocity_surges: \[\]/);

@@ -105,7 +105,7 @@ main{padding:20px;max-width:1500px;margin:0 auto;}
     <li><code>fed_attention</code>: mean of "fed rate hike", "fomc meeting", "powell speech"</li>
     <li><code>ai_hype</code>: mean of "ai stocks", "nvidia stock", "openai"</li>
   </ul>
-  <p><strong>Delta (Δpp)</strong> = current value minus 7-days-ago value. The change in retail attention is more informative than the absolute level — a +30pp spike is the alpha signal.</p>
+  <p><strong>Delta (Δpp)</strong> = the average of the last seven days minus the average of the seven days before. One day is never used alone, because searches swing with the day of the week. The change in retail attention is more informative than the absolute level — a +30pp spike is the alpha signal.</p>
   <p><strong>Regime thresholds:</strong> <code>TRANQUIL</code> &lt;30 · <code>WATCHING</code> 30-55 · <code>ELEVATED</code> ≥55 OR Δ≥15pp · <code>SPIKE</code> ≥75 OR Δ≥30pp.</p>
   <p><strong>Composite regime</strong> aggregates the indices:</p>
   <ul style="margin:6px 0;padding-left:20px">
@@ -176,7 +176,7 @@ function renderIndices() {
     return `<div class="idx-tile ${regCls}">
       <div class="name">${k.replace(/_/g, ' ')}</div>
       <div class="val">${idx.current}</div>
-      <div class="delta ${dcls}">${dsign}${idx.delta_pp}pp vs 7d ago</div>
+      <div class="delta ${dcls}">${dsign}${idx.delta_pp}pp vs the week before</div>
       <div class="regime">${idx.regime}</div>
       <div class="terms">${terms}</div>
     </div>`;

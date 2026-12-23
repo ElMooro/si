@@ -37,7 +37,7 @@ from datetime import datetime, timezone, timedelta
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/universe-discovery.json"
 SNAPSHOT_KEY = "state/universe-discovery-snapshot.json"   # persisted between runs
@@ -190,7 +190,12 @@ def lambda_handler(event=None, context=None):
                   "waiting for a human to notice a ticker exists.",
         "ipo_calendar": {"n": len(ipos), "items": ipos[:60],
                          "window": {"from": ipo_from, "to": ipo_to}, "source": "FMP ipos-calendar"},
-        "new_registrants": {"n": len(new_registrants), "items": new_registrants[:60],
+        # a failed search is unknown, never 0; with one of the two forms missing the count covers only the other
+        "new_registrants": {"n": len(new_registrants) if (s1_data or reg10_data) else None,
+                            "status": ("ok" if (s1_data and reg10_data) else "search_failed" if not (s1_data or reg10_data)
+                                       else "partial_search_failed"),
+                            "forms_missing": [f for f, x in (("S-1", s1_data), ("10-12G", reg10_data)) if not x],
+                            "items": new_registrants[:60],
                             "window": {"start": startdt, "end": enddt},
                             "source": "SEC EDGAR full-text search, Form S-1 (IPO registration) + "
                                     "Form 10-12G (registration without a traditional IPO — spin-offs, "

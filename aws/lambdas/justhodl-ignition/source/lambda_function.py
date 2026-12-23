@@ -59,7 +59,7 @@ OUT_KEY = "data/ignition.json"
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 UA = {"User-Agent": "JustHodl Research admin@justhodl.ai"}
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 
 DEFAULT_UNIVERSE = ["NVDA","AMD","AVGO","TSM","MU","SMCI","VRT","ETN","PWR","ANET","CLS","FLEX","JBL",
                     "COHR","LITE","MRVL","ARM","ASML","AMAT","LRCX","KLAC","TER","ONTO","CAMT","ACLS",
@@ -257,7 +257,9 @@ def obv_divergence(ticker):
         den = sum((i - xb) ** 2 for i in range(n))
         return sum((i - xb) * (y - yb) for i, y in enumerate(xs)) / den if den else 0
     w = 30
-    obv_s = slope(obv[-w:]) / (abs(mean(obv[-w:])) + 1e-9)
+    # on-balance volume starts at an arbitrary zero, so its own average can sit near nothing: dividing by that gave VST
+    # 24,802 against 883 for the next name and flattened the whole test. Its scale is the shares traded in a day.
+    obv_s = slope(obv[-w:]) / (mean(r["v"] for r in rows[-w:]) + 1e-9)
     px_s = slope(closes[-w:]) / (mean(closes[-w:]) + 1e-9)
     return {"obv_slope_n": round(obv_s * 1e3, 3), "px_slope_n": round(px_s * 1e3, 3),
             "divergence": round(obv_s * 1e3 - px_s * 1e3, 3), "px": closes[-1],

@@ -28,7 +28,7 @@ from census_lib import (tech_series, beta_vs, momentum, mom_12_1,
                         cross_pct)
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = "justhodl-dashboard-live"
 S3 = boto3.client("s3", region_name="us-east-1")
 FMP_KEY = os.environ.get("FMP_API_KEY",
@@ -213,8 +213,9 @@ def lambda_handler(event, context):
             rec["aum_usd_m"] = round(aum / 1e6, 1) if \
                 isinstance(aum, (int, float)) and aum > 0 else None
             er = i0.get("expenseRatio")
-            rec["expense_pct"] = round(er * 100, 2) if \
-                isinstance(er, (int, float)) and er < 1 else None
+            # the provider answers in percent already (AGG 0.03 is 0.03%, not 3%)
+            rec["expense_pct"] = round(er, 4) if \
+                isinstance(er, (int, float)) and 0 <= er < 20 else None
             rec["name"] = i0.get("name")
         except Exception as e:  # noqa: BLE001
             print(f"[info] {sym}: {str(e)[:50]}")

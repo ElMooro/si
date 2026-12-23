@@ -119,29 +119,42 @@ def build_index(registry):
         parts = set()
         for k in kfull:
             parts.update(p for p in k.split("_") if len(p) >= 2)
-        blob = (eng + " " + meta.get("doc", "") + " " + " ".join(meta.get("outs", []))).lower()
-        idx.append((eng, fred, parts, kfull, blob))
+        # An engine name is hyphenated (justhodl-term-premium) and a concept is written with spaces, so both
+        # sides are reduced to plain words; padding makes " oil " match the word and never "foil".
+        name = plain_words(re.sub(r"^justhodl-", "", eng))
+        text = plain_words(" ".join([eng, meta.get("doc") or "", " ".join(meta.get("outs") or [])]))
+        idx.append((eng, fred, parts, kfull, name, text))
     return idx
+
+
+# Words too wide to name a concept by themselves: a stock-lending engine does not watch bank lending standards.
+WIDE = {"lending", "curve", "credit", "spread", "foreign", "custody", "fails"}
+
+
+def plain_words(text):
+    return " " + re.sub(r"[^a-z0-9]+", " ", str(text).lower()).strip() + " "
 
 
 def match_engines(concept_names, index):
     """Score engines against the claim's concepts: FRED prefix (HQMCB->HQMCB10YR),
     semantic key parts (sahm -> sahm_rule), full snake_case keys (swap_line ->
-    swap_line_usage), then doc/name substring."""
+    swap_line_usage), the words of the engine's own name, then its description."""
     want = set()
     for c in concept_names:
         want.update(t.lower() for t in CONCEPTS[c][1])
     scores = defaultdict(int)
-    for eng, fred, parts, kfull, blob in index:
+    for eng, fred, parts, kfull, name, text in index:
         for t in want:
-            T = t.upper()
+            T, w = t.upper(), plain_words(t)
             if any(f.startswith(T) for f in fred):
                 scores[eng] += 2                      # series-level match is strong
             elif t in parts:
                 scores[eng] += 2                      # engine has a field named after the concept
             elif "_" in t and any(t in k for k in kfull):
                 scores[eng] += 2                      # snake_case token inside a full key
-            elif len(t) >= 4 and t in blob:
+            elif w in name:
+                scores[eng] += 1 if t in WIDE else 2  # the engine is named after the concept
+            elif w in text or (len(t) >= 4 and w.strip() in text):
                 scores[eng] += 1
     ranked = sorted(scores.items(), key=lambda kv: -kv[1])[:4]
     return [{"engine": e, "score": sc} for e, sc in ranked if sc > 0]
@@ -221,7 +234,7 @@ def lambda_handler(event=None, context=None):
                             "new engine or a new block inside the closest existing engine."}
                    for cn, v in sorted(gap_by_concept.items(), key=lambda kv: -len(kv[1]))]
     claims.sort(key=lambda c: ({"GAP": 0, "PARTIAL": 1, "COVERED": 2}[c["status"]], not c["pinned"]))
-    out = {"engine": "justhodl-brain-compiler", "version": "1.0",
+    out = {"engine": "justhodl-brain-compiler", "version": "1.0.1",
            "generated_at": now.isoformat(),
            "summary": {"n_notes": len(notes), "n_claims": len(claims),
                        "covered": n_cov, "partial": n_part, "gaps": n_gap,

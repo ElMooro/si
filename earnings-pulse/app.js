@@ -68,11 +68,17 @@ function render() {
   document.getElementById('stat-raised').textContent = g.raised || 0;
   document.getElementById('stat-lowered').textContent = g.lowered || 0;
   document.getElementById('stat-maintained').textContent = g.maintained || 0;
-  const gen = new Date(DATA.generated_at);
+  // the file is rewritten every day; what counts is when a call was last read
+  const gen = new Date(DATA.last_scored_at || txs.reduce(function(m, r){ return r.scored_at > m ? r.scored_at : m; }, '') || DATA.generated_at);
   const ageMin = Math.round((Date.now() - gen.getTime()) / 60000);
   document.getElementById('stat-fresh').textContent =
     ageMin < 60 ? (ageMin + 'm') : (ageMin < 1440 ? Math.round(ageMin/60) + 'h' : Math.round(ageMin/1440) + 'd');
-  document.getElementById('gen-time').textContent = gen.toUTCString().substring(5, 22);
+  document.getElementById('gen-time').textContent = 'last call read ' + gen.toUTCString().substring(5, 22);
+  if (ageMin > 14 * 1440) {
+    document.getElementById('status').textContent = 'no new calls';
+    document.getElementById('status').style.color = 'var(--neg)';
+    document.getElementById('stat-new').textContent = 'none read for ' + Math.round(ageMin/1440) + ' days';
+  }
 
   document.getElementById('bullish').innerHTML =
     (summary.most_bullish || []).slice(0, 8).map(function(r){

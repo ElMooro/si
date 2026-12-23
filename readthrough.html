@@ -143,6 +143,8 @@ function consensusChips(f){
   if(f.book_to_bill_spread_pct!=null) c.push('<span class="mono" style="font-size:11px;color:'+MUT+'">B:B spread '+f.book_to_bill_spread_pct+'%</span>');
   return c.length?'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+c.join('')+'</div>':'';
 }
+/* a company reached by two pieces of news stands once, with its strongest row and both sources */
+function once(rows){var m={},o=[];rows.forEach(function(r){var k=m[r.ticker];if(k){if(k.catalyst_ticker.split(', ').indexOf(r.catalyst_ticker)<0)k.catalyst_ticker+=', '+r.catalyst_ticker;}else{o.push(m[r.ticker]=Object.assign({},r));}});return o;}
 function boardTable(rows){
   var h='<tr><th>Ticker</th><th>Tier</th><th>Catalyst</th><th>Expected</th><th>Realized ex-β</th><th>Gap</th><th>Capture</th><th>Materiality</th><th>Edge</th><th>Age</th><th>Status</th><th>Score</th></tr>';
   return h+rows.map(function(r){
@@ -172,7 +174,7 @@ function boardTable(rows){
     var un=(d.unpriced||[]).length, ev=(d.events||[]).length;
     var top=(d.unpriced||[])[0];
     hero.innerHTML='<div style="font-size:15px"><b>'+ev+'</b> propagating catalyst'+(ev===1?'':'s')+
-      ' · <b>'+(d.n_beneficiaries||0)+'</b> beneficiaries mapped · <b style="color:'+GRN+'">'+un+'</b> un-priced</div>'+
+      ' · <b>'+new Set((d.beneficiaries||[]).map(function(r){return r.ticker;})).size+'</b> companies mapped · <b style="color:'+GRN+'">'+un+'</b> un-priced</div>'+
       (top?('<div style="margin-top:8px;font-size:13.5px">Widest gap: <b>'+esc(top.ticker)+'</b> — '+esc(top.thesis||'')+'</div>'):'')+
       '<div class="mono" style="font-size:11px;color:'+MUT+';margin-top:8px">'+esc(d.status)+
       ((d.degraded||[]).length?(' · degraded: '+esc(d.degraded.join(' | '))):'')+'</div>';
@@ -193,7 +195,7 @@ function boardTable(rows){
       esc(tierShort(r.tier))+' via '+esc(r.catalyst_ticker)+' — realized '+pc(r.realized_ex_beta_pct)+
       ' vs mechanism '+pc(r.expected_move_pct)+' (capture '+(r.capture_ratio==null?'—':r.capture_ratio.toFixed(1))+'×)</div>';}).join(''):
     '<div class="mono" style="font-size:12px;color:'+MUT+'">Nothing has overshot its mechanism.</div>';
-  document.getElementById('board').innerHTML=boardTable(d.beneficiaries||[]);
+  document.getElementById('board').innerHTML=boardTable(once(d.beneficiaries||[]));
 
   // ── top picks ───────────────────────────────────────────────────────────
   var picks=d.top_picks||[];

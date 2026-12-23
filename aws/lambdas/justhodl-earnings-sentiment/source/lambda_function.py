@@ -247,7 +247,10 @@ def find_new_transcripts(state):
         dates = fmp("earning-call-transcript-dates", f"&symbol={sym}")
         if not isinstance(dates, list) or not dates:
             continue
-        # Pick most recent transcript
+        # Pick most recent transcript; a date in the future is a typing error at the source
+        dates = [r for r in dates if str(r.get("date") or "")[:10] <= end]
+        if not dates:
+            continue
         dates.sort(key=lambda r: r.get("date", ""), reverse=True)
         latest = dates[0]
         year = latest.get("fiscalYear") or latest.get("year")
@@ -322,6 +325,40 @@ def score_one(candidate):
     }
 
 
+def listing_order(symbol):
+    """The company's main US line first, then US over-the-counter lines, then preferred shares, then foreign listings."""
+    s = str(symbol or "")
+    return ("." in s, "-P" in s or (len(s) == 5 and s.endswith("P")), len(s) == 5 and s[-1] in "FY", len(s) == 5 and s.endswith("F"), len(s), s)
+
+
+def believable(r, today):
+    """A call can't have been held in the future; the source once dated a 2010 call to the year 3009."""
+    try:
+        return datetime.strptime(str(r.get("transcript_date"))[:10], "%Y-%m-%d").date() <= today + timedelta(days=1)
+    except ValueError:
+        return False
+
+
+def one_per_call(records, today):
+    """One record per call. A bank with fifteen listed preferred shares held one call, not sixteen."""
+    calls, order, bad = {}, [], 0
+    for r in records:
+        if not believable(r, today):
+            bad += 1
+            continue
+        k = (" ".join(str(r.get("name") or r.get("symbol")).lower().split()), r.get("fiscal_year"), r.get("quarter"))
+        if k not in calls:
+            calls[k] = []
+            order.append(k)
+        calls[k].append(r)
+    out = []
+    for k in order:
+        rows = sorted(calls[k], key=lambda r: listing_order(r.get("symbol")))
+        others = {x for r in rows for x in [r.get("symbol")] + list(r.get("also_listed_as") or [])} - {rows[0].get("symbol")}
+        out.append({**rows[0], "also_listed_as": sorted(x for x in others if x)})
+    return out, len(records) - bad - len(out), bad
+
+
 def build_summary(results):
     valid = [r for r in results if r.get("overall_sentiment") is not None]
     most_bullish = sorted(valid, key=lambda r: -(r.get("overall_sentiment") or 0))[:10]
@@ -381,13 +418,20 @@ def lambda_handler(event, context):
             continue
         seen_keys.add(k)
         deduped.append(r)
+    deduped, n_repeats, n_bad_date = one_per_call(deduped, datetime.now(timezone.utc).date())
     deduped = deduped[:MAX_RECORDS]
+    last_scored = max((r.get("scored_at") or "" for r in deduped), default="") or None
 
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "elapsed_seconds": round(time.time() - started, 1),
         "n_new_this_run": len(new_results),
         "n_candidates": len(candidates),
+        "last_scored_at": last_scored,
+        "newest_call_date": max((str(r.get("transcript_date") or "") for r in deduped), default="") or None,
+        "scoring_status": "ok" if new_results or not candidates else "stopped: %d calls were waiting and none could be scored" % len(candidates),
+        "n_other_listings_merged": sum(len(r.get("also_listed_as") or []) for r in deduped),
+        "n_bad_dates_dropped": n_bad_date,
         "summary": build_summary(deduped),
         "transcripts": deduped,
     }

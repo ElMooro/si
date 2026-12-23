@@ -29,7 +29,7 @@ import boto3
 from holdings_derived_boundary import DIRECT, CLUSTER, exclusions
 from capital_research_boundary import context as capital_context
 
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/flow-confluence.json"
 s3 = boto3.client("s3", "us-east-1")
@@ -46,6 +46,12 @@ def _tk(x):
     if isinstance(x, dict): return (x.get("ticker") or x.get("symbol") or "").upper()
     if isinstance(x, str): return x.strip().upper()
     return ""
+
+
+def preferred_share(ticker):
+    """Nasdaq's fifth letter M, N, O or P marks a preferred issue (FCNCO, FCNCP). The buyback yield of the common stock
+    beside it says nothing about that share."""
+    return isinstance(ticker, str) and len(ticker) == 5 and ticker.isalpha() and ticker[-1] in "MNOP"
 
 
 def lambda_handler(event, context):
@@ -141,7 +147,7 @@ def lambda_handler(event, context):
         for it in (bb.get(bk) or []):
             if isinstance(it, dict):
                 ny = it.get("ttm_buyback_yield_net_pct") or 0
-                if ny > 1:
+                if ny > 1 and not preferred_share(_tk(it)):
                     add(_tk(it), "buyback", min(0.7, 0.3 + 0.05 * ny), tag=f"buyback yield {ny:.1f}%")
     ibc = _read("data/insider-buyback-confluence.json")
     for bk in ("top_confluences", "all_confluences", "high_conviction"):
@@ -196,10 +202,11 @@ def lambda_handler(event, context):
         book.append(a)
 
     book.sort(key=lambda x: (-x["n_engines"], -abs(x["score"])))
-    by_posture = {}
+    by_posture, n_posture = {}, {}
     for p in ("SHORT_SQUEEZE_SETUP", "ACCUMULATION", "DISTRIBUTION", "STEALTH_ACCUMULATION",
               "ACCUMULATION_LEAN", "DISTRIBUTION_LEAN"):
-        by_posture[p] = [b for b in book if b["posture"] == p][:25]
+        every = [b for b in book if b["posture"] == p]
+        by_posture[p], n_posture[p] = every[:25], len(every)      # the list stops at 25, the count does not
     multi = [b for b in book if b["n_engines"] >= 2]
 
     # Ticker-360 is diagnostic inventory, never another independent vote.
@@ -221,7 +228,7 @@ def lambda_handler(event, context):
            "alpha_gate": "ALPHA_NEGATIVE flow engines dropped (e.g. etf_rotation) via engine-trust.",
            "counts": {"names": len(book), "multi_engine": len(multi),
                       "t360_indexed": t360_context["indexed_rows"], "cross_validated": len(cross_validated),
-                      **{p.lower(): len(v) for p, v in by_posture.items()}},
+                      **{p.lower(): v for p, v in n_posture.items()}},
            "multi_engine_confluence": multi[:40],
            "by_posture": by_posture,
            "ticker_map": {b["ticker"]: {"posture": b["posture"], "score": b["score"], "n_engines": b["n_engines"], "engines": b["engines"],

@@ -910,7 +910,7 @@
         value: function (iso) { var c = by[iso]; return c && isNum(c.composite_score) ? { v: c.composite_score - 50, text: M.fmtNum(c.composite_score, 0), note: c.regime + " · " + c.n_components + " components" } : null; } },
       { key: "regime", label: "Regime", kind: "cat", cats: [{ k: "HOT", label: "Hot (65 or more)", t: 1 }, { k: "MIXED", label: "Mixed", t: 0, flat: true }, { k: "COLD", label: "Cold (under 45)", t: -1 }],
         title: "Each country's regime, as the engine names it", note: "From the composite score: hot at 65 or more, cold under 45, mixed between.",
-        value: function (iso) { var c = by[iso]; return c && c.regime ? { cat: c.regime, text: isNum(c.composite_score) ? M.fmtNum(c.composite_score, 0) : "" } : null; } }
+        value: function (iso) { var c = by[iso]; return c && c.regime && c.regime !== "UNKNOWN" ? { cat: c.regime, text: isNum(c.composite_score) ? M.fmtNum(c.composite_score, 0) : "" } : null; } }
     ].concat(MACRO.map(function (m) {
       return { key: m[0], label: m[1], kind: "div", span: 50, legend: function (v) { return "score " + M.fmtNum(50 + v, 0); }, title: m[4], note: scoreNote + (m[0] === "pmi" ? " Five countries have the series." : ""),
                value: function (iso) { var r = by[iso] && by[iso][m[0]]; return r && isNum(r[m[2]]) && isNum(r.score_0_100) ? { v: r.score_0_100 - 50, text: shown(r, m[2], m[3]), note: "score " + M.fmtNum(r.score_0_100, 0) + (r.ticker ? " · " + r.ticker : "") + (r.pair ? " · " + r.pair : "") } : null; } };

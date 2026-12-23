@@ -103,6 +103,8 @@ h2.section{font-size:13px;font-weight:600;margin:18px 0 10px;}
 .verdict-BUY{background:rgba(0,230,118,.18);color:var(--verdict-buy);}
 .verdict-HOLD{background:rgba(251,191,36,.18);color:var(--verdict-hold);}
 .verdict-SELL{background:rgba(239,68,68,.18);color:var(--verdict-sell);}
+.consensus-NO_READING{background:rgba(91,100,121,.18);color:var(--text-mute);}
+.verdict-NO_READING{background:rgba(91,100,121,.18);color:var(--text-mute);}
 .verdict-ERROR{background:rgba(91,100,121,.18);color:var(--text-mute);}
 
 .persona-thesis{font-size:11.5px;line-height:1.5;color:var(--text);margin:6px 0 4px;}
@@ -225,7 +227,7 @@ function render(){
 
     const personasHtml = personas.map(p => {
       const name = p.name || '';
-      const verdict = p.verdict || 'HOLD';
+      const verdict = p.verdict || 'NO_READING';   // an empty answer is not a vote to hold
       const conv = p.conviction;
       const thesis = p.thesis || '';
       const concerns = p.concerns;
@@ -241,7 +243,7 @@ function render(){
           <div class="persona-name">${esc(p.icon || '')} ${esc(name)}</div>
           <div>
             ${conv != null ? `<span class="persona-detail" style="margin-right:6px">conv ${conv}</span>` : ''}
-            <span class="verdict-chip verdict-${esc(verdict)}">${esc(verdict)}</span>
+            <span class="verdict-chip verdict-${esc(verdict)}">${esc(verdict.replace('_', ' '))}</span>
           </div>
         </div>
         <div class="persona-thesis">${esc(thesis)}</div>
@@ -250,7 +252,9 @@ function render(){
       </div>`;
     }).join('');
 
-    const counts = synth.verdict_counts || {};
+    const voted = personas.some(p => ['BUY', 'HOLD', 'SELL'].includes(p.verdict));
+    const counts = voted ? synth.verdict_counts || {} : {};
+    const consensus = voted ? synth.consensus_verdict || 'NO_READING' : 'NO_READING';
     const bearFlagsHtml = (synth.red_flags || []).slice(0,5).map(f =>
       `<span class="bear-flag-chip">${esc(f)}</span>`).join('');
 
@@ -266,7 +270,7 @@ function render(){
         </div>
         <div class="debate-meta">
           BUY ${counts.BUY || 0} · HOLD ${counts.HOLD || 0} · SELL ${counts.SELL || 0}
-          <span class="consensus-chip consensus-${esc(synth.consensus_verdict)}">${esc(synth.consensus_verdict || 'HOLD')}</span>
+          <span class="consensus-chip consensus-${esc(consensus)}">${esc(consensus.replace('_', ' '))}</span>
         </div>
       </div>
 

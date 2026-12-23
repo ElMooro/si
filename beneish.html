@@ -64,7 +64,7 @@ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);color:v
 <div class="container">
 <header>
   <h1>🚩 Beneish M-Score Fraud Detector</h1>
-  <p class="subtitle">Messod Beneish's 8-variable earnings-manipulation composite. Flagged Enron 2 years before collapse. Now a <strong>GuruFocus, Bloomberg, and academic standard</strong> for quality screening. Universe: top-50 S&amp;P 500 by market cap. M &gt; -1.78 = likely manipulator. M &lt; -2.22 = unlikely.</p>
+  <p class="subtitle">Messod Beneish's 8-variable earnings-manipulation composite. Flagged Enron 2 years before collapse. Now a <strong>GuruFocus, Bloomberg, and academic standard</strong> for quality screening. The tiles cover the 50 largest companies; the last table covers every US company over $500 million. The test does not suit banks, insurers, property companies or royalty trusts. M &gt; -1.78 = likely manipulator. M &lt; -2.22 = unlikely.</p>
   <nav class="crumbs"><a href="/">← Home</a><a href="/retail-edges.html">Retail Edges</a><a href="/gf-value.html">GF Value</a><a href="/magic-formula.html">Magic Formula</a><a href="/starmine.html">StarMine</a></nav>
 </header>
 
@@ -103,21 +103,21 @@ function render(d){
   const stCls = 'state-' + d.universe_state;
   const html = `
     <div class="callout">
-      <strong>UNIVERSE STATE</strong>
+      <strong>THE 50 LARGEST</strong>
       <span class="mono ${stCls}" style="font-size:20px;font-weight:700">${d.universe_state.replace(/_/g,' ')}</span>
       &nbsp;·&nbsp; <span class="dn"><strong>${d.n_likely_manipulator}</strong> red flags</span>
       &nbsp;·&nbsp; <span style="color:var(--yellow)"><strong>${d.n_watch_list}</strong> on watch</span>
       &nbsp;·&nbsp; <span class="up"><strong>${d.n_unlikely_manipulator}</strong> clean</span>
-      &nbsp;·&nbsp; median M=<span class="mono">${d.median_m_score?.toFixed(2)}</span>
+      &nbsp;·&nbsp; median M=<span class="mono">${(d.n_core_analyzed?d.median_m_score:null)?.toFixed(2)??"—"}</span>${d.market?.where_the_test_fits?` &nbsp;·&nbsp; whole market, where the test fits: ${d.market.where_the_test_fits.pct_red}% flagged, median ${d.market.where_the_test_fits.median_m_score}`:""}
     </div>
 
     <div class="kpis">
-      <div class="kpi"><h3>Risk State</h3><div class="v ${stCls}">${d.universe_state.replace(/_/g,' ')}</div><div class="vsub">universe</div></div>
+      <div class="kpi"><h3>Risk State</h3><div class="v ${stCls}">${d.universe_state.replace(/_/g,' ')}</div><div class="vsub">50 largest</div></div>
       <div class="kpi"><h3>Red Flags</h3><div class="v dn">${d.n_likely_manipulator}</div><div class="vsub">M &gt; -1.78</div></div>
       <div class="kpi"><h3>Watch List</h3><div class="v" style="color:var(--yellow)">${d.n_watch_list}</div><div class="vsub">ambiguous</div></div>
       <div class="kpi"><h3>Clean</h3><div class="v up">${d.n_unlikely_manipulator}</div><div class="vsub">M &lt; -2.22</div></div>
-      <div class="kpi"><h3>Median M</h3><div class="v">${d.median_m_score?.toFixed(2)}</div><div class="vsub">universe</div></div>
-      <div class="kpi"><h3>Worst M</h3><div class="v dn">${d.max_m_score?.toFixed(2)}</div><div class="vsub">${d.red_flags[0]?.ticker || '—'}</div></div>
+      <div class="kpi"><h3>Median M</h3><div class="v">${(d.n_core_analyzed?d.median_m_score:null)?.toFixed(2)??"—"}</div><div class="vsub">50 largest</div></div>
+      <div class="kpi"><h3>Worst M</h3><div class="v dn">${(d.n_core_analyzed?d.max_m_score:d.red_flags[0]?.m_score)?.toFixed(2)??"—"}</div><div class="vsub">${d.max_ticker || d.red_flags[0]?.ticker || '—'}, of the 50 largest</div></div>
     </div>
 
     <div class="tabs">

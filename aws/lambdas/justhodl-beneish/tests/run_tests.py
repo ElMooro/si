@@ -91,7 +91,7 @@ def test_market_is_scored_from_the_bank_and_the_top50_desk_keeps_its_meaning():
     out = lf.lambda_handler({}, None)
     assert out["statusCode"] == 200, out
     doc = json.loads(stub.store[lf.S3_KEY])
-    assert doc["version"] == "1.1.0" and doc["universe_state_scope"].startswith("STATIC_TOP50_SPX (2 scored)")
+    assert doc["version"] == "1.1.1" and doc["universe_state_scope"].startswith("STATIC_TOP50_SPX (2 scored)")
     assert live_calls == ["LIVE1"], live_calls                           # AAPL came from the bank; only the book-less static name went live
     tick = {t["ticker"]: t for t in doc["all_tickers"]}
     assert set(tick) == {"AAPL", "LIVE1", "MKT1", "MKT2"}, tick.keys()   # NOSTMT has no bank statements; TINYCO below $500M

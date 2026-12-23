@@ -67,8 +67,11 @@ WATCHLIST = {
     "TWO_SIGMA":      "0001179392",   # Two Sigma Investments
     "CITADEL":        "0001423053",   # Citadel Advisors
     "MILLENNIUM":     "0001273087",   # Millennium Management
-    "PERSHING":       "0001336528",   # Pershing Square Capital
-    "GREENLIGHT":     "0001079114",   # Greenlight Capital
+    # 2026-12-23: Pershing files as PERSHING SQUARE INC. since the 2026-06-30 quarter (0001336528 stopped at 2026-03-31) and
+    # Greenlight's book is filed by DME Capital Management, LP since 2023-12-31 (same Green Brick stake on top, Nuvation
+    # line of the same 34,995 shares): both numbers and quarters are in data/institutions/managers.json. Scion stopped.
+    "PERSHING":       "0002026053",   # Pershing Square Inc.
+    "GREENLIGHT":     "0001489933",   # Greenlight (DME Capital Management, LP)
     "SOROS":          "0001029160",   # Soros Fund Management
     "TIGER_GLOBAL":   "0001167483",   # Tiger Global Management
     "COATUE":         "0001135730",   # Coatue Management
@@ -213,6 +216,8 @@ def lambda_handler(event, context):
             except Exception:
                 _age_d = None
             _ost = (cik_ovr.get(name) or {}).get("status")
+            if _ost == "deregistered" and _age_d is not None and _age_d <= 210:
+                _ost = None            # the note was written about an older filer number; this one files
             if _ost:
                 result["fund_status"] = _ost
             elif _age_d is not None and _age_d > 210:

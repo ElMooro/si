@@ -128,6 +128,12 @@ class Tests(unittest.TestCase):
         self.assertEqual(out['filings'][0]['source_evidence'][0]['requested_form'], '10-K')
         self.assertFalse(out['calls_eligible']); self.assertIsNone(out['call'])
 
+    def test_a_full_answer_says_that_the_day_is_cut(self):
+        full = build([entry(i) for i in range(1, 101)])['quality']
+        self.assertTrue(full['latest_feed_cut']); self.assertEqual(full['feed_limit_per_request'], 100)
+        self.assertIn('busy days are cut', full['coverage_note'])
+        self.assertFalse(build([entry(1)])['quality']['latest_feed_cut'])
+
     def test_bad_future_naive_and_old_dates_never_become_current(self):
         rows = [entry(i, stamp=s) for i, s in enumerate(('bad', '2026-09-27T17:00:00Z', '2026-09-25',
                     '2026-09-26T14:00:00', '2026-02-30T12:00:00Z', '2025-01-01T12:00:00Z'), 1)]

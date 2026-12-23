@@ -136,6 +136,12 @@ def test_compact_source_cache_keeps_every_attribution_input_and_row(mod):
     assert len(docs[history]['narrative'])>500000, 'source payload must remain unchanged'
 
 
+def test_one_failed_spy_quote_does_not_blank_the_benchmark(mod):
+    h={'2026-10-09':660.0,'2026-10-10':661.5}
+    assert mod.benchmark_now(662.0,h)==(662.0,'quote')
+    assert mod.benchmark_now(None,h)==(661.5,'close of 2026-10-10') and mod.benchmark_now(None,{})==(None,None)
+
+
 if __name__ == "__main__":
     mod = _load()
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

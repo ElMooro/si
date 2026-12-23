@@ -151,7 +151,9 @@ LEADING_INDICATORS: tuple = (
             Leg("china_tsf_flow_yoy_pct", "China PBoC financing (TSF) 12-month flow, % on the year (PBoC tables, china-liquidity official_money)",
                 "fleet:data/china-liquidity.json:official_money.financing.flow_12m_yoy_pct"),
             Leg("china_credit_impulse_pboc", "China credit impulse, pp (PBoC tables, china-liquidity official_money)",
-                "fleet:data/china-liquidity.json:official_money.credit_impulse.pp"),
+                "fleet:data/china-liquidity.json:official_money.credit_impulse.pp", voting=False,
+                note="The credit impulse is worked out from the same financing flow as the leg above, so the "
+                     "two always move together: shown for reference, one vote between them."),
         ),
         candidate_industries=("industrials_broad", "materials_broad", "china_exposed_discretionary"),
     ),

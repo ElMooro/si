@@ -51,7 +51,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/structural-pre-signals.json"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
@@ -197,6 +197,7 @@ def lambda_handler(event=None, context=None):
         s = r.get("sector") or "?"
         sector_counts[s] = sector_counts.get(s, 0) + 1
 
+    n_terms_ok = sum(1 for r in debug_info["buildout_per_term"] if r["raw_hits"] is not None)
     out = {
         "engine": "structural-pre-signals", "version": VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -213,12 +214,16 @@ def lambda_handler(event=None, context=None):
                        "more work to discover a stable report endpoint. Documented as a real future "
                        "enhancement, not fabricated here.",
         "restructuring": {
-            "n": len(restructuring), "items": restructuring[:60],
+            # a failed search is unknown, never 0
+            "n": len(restructuring) if debug_info["restructuring_raw_hit_count"] is not None else None,
+            "status": "ok" if debug_info["restructuring_raw_hit_count"] is not None else "search_failed", "items": restructuring[:60],
             "source": "SEC EDGAR full-text search, 8-K Item 2.05 (Costs Associated with Exit or "
                      "Disposal Activities)",
         },
         "buildout": {
-            "n": len(buildout_raw), "items": buildout_raw[:60],
+            "n": len(buildout_raw) if n_terms_ok else None,
+            "status": ("ok" if n_terms_ok == len(BUILDOUT_TERMS) else "partial_search_failed" if n_terms_ok else "search_failed"),
+            "items": buildout_raw[:60],
             "by_sector": sector_counts,
             "source": "SEC EDGAR full-text search, data-center/power-capacity language in 8-K/10-Q/10-K",
         },

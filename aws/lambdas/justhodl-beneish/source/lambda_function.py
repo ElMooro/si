@@ -52,7 +52,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/beneish.json"
 FMP_BASE = "https://financialmodelingprep.com/stable"
@@ -79,6 +79,14 @@ try:
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
     _bank = None
+
+
+ROYALTY_TRUSTS = {"SBR", "PBT", "PRT", "PVL", "SJT", "CRT", "MVO", "NRT", "MTR", "MSB", "VOC", "SDT", "PER", "MARPS", "ECT", "CHKR", "BPT"}
+
+
+def fits_the_test(t):
+    """False where the score means nothing: Financial Services, Real Estate, and the oil and mineral royalty trusts."""
+    return t.get("sector") not in ("Financial Services", "Financials", "Real Estate") and t.get("ticker") not in ROYALTY_TRUSTS
 
 
 def book_universe():
@@ -466,7 +474,7 @@ def lambda_handler(event, context):
 
     # Classify + aggregate (the top-50 state keeps its original meaning; the whole market is reported separately)
     core = [t for t in per_ticker if t["ticker"] in top50]
-    m_scores = [t["m_score"] for t in per_ticker]
+    m_scores = [t["m_score"] for t in core] or [t["m_score"] for t in per_ticker]   # same scope as the counts beside them
     n_red = sum(1 for t in core if t["verdict"] == "LIKELY_MANIPULATOR")
     n_watch = sum(1 for t in core if t["verdict"] == "WATCH_LIST")
     n_clean = sum(1 for t in core if t["verdict"] == "UNLIKELY_MANIPULATOR")
@@ -483,6 +491,17 @@ def lambda_handler(event, context):
               "by_sector": {k: {"n": v["n"], "red": v["red"], "pct_red": round(100.0 * v["red"] / v["n"], 1)} for k, v in sorted(by_sector.items())},
               "top_red_flags": [{"ticker": t["ticker"], "sector": t.get("sector"), "m_score": t["m_score"], "fiscal_year_t": t.get("fiscal_year_t"), "bank_context": t.get("bank_context")}
                                 for t in sorted(mkt_red, key=lambda x: -x["m_score"])[:50]]}
+
+    # The test was built on makers and sellers of goods. Banks, insurers, property companies and royalty trusts have no
+    # receivables, margins or plant in its sense, so the market's middle and worst are taken without them.
+    fits = [t for t in per_ticker if fits_the_test(t)]
+    if fits:
+        worst = max(fits, key=lambda t: t["m_score"])
+        n_fit_red = sum(1 for t in fits if t["verdict"] == "LIKELY_MANIPULATOR")
+        market["where_the_test_fits"] = {"n": len(fits), "n_red": n_fit_red, "pct_red": round(100.0 * n_fit_red / len(fits), 1),
+                                         "median_m_score": round(statistics.median(t["m_score"] for t in fits), 3),
+                                         "max_m_score": worst["m_score"], "max_ticker": worst["ticker"],
+                                         "left_out": "banks, insurers, property companies and royalty trusts"}
 
     red_flags = sorted(
         [t for t in core if t["verdict"] == "LIKELY_MANIPULATOR"],         # the top-50 desk, as before; the market is in `market`
@@ -514,6 +533,9 @@ def lambda_handler(event, context):
         "universe_state": universe_state,
         "universe_state_scope": "STATIC_TOP50_SPX (%d scored)" % len(core),
         "n_universe_analyzed": len(per_ticker),
+        "n_core_analyzed": len(core),
+        "scores_scope": "counts, median, highest and lowest score are all of the 50 largest; the whole market is in `market`",
+        "max_ticker": max(core or per_ticker, key=lambda t: t["m_score"])["ticker"],
         "market": market,
         "n_likely_manipulator": n_red,
         "n_watch_list": n_watch,

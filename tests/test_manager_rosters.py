@@ -62,6 +62,7 @@ FILERS = {
     1418814: "ValueAct Holdings, L.P.",
     1423053: "CITADEL ADVISORS LLC",
     1448574: "MOORE CAPITAL MANAGEMENT, LP",
+    1489933: "DME Capital Management, LP",
     1510387: "Gotham Asset Management, LLC",
     1512857: "Brevan Howard Capital Management LP",
     1517137: "Starboard Value LP",
@@ -82,13 +83,15 @@ FILERS = {
     1993888: "Pictet Asset Management Holding SA",
     2012383: "BlackRock, Inc.",
     2026053: "PERSHING SQUARE INC.",
+    2100119: "VANGUARD CAPITAL MANAGEMENT LLC",
+    2100121: "VANGUARD PORTFOLIO MANAGEMENT LLC",
     2051323: "CAXTON ASSOCIATES LLP",
     2054122: "Longaeva Partners L.P.",
 }
 # no filing for that quarter under these numbers, so the bank cannot confirm them
-UNCONFIRMED = {102909: "Vanguard Group", 1079114: "Greenlight Capital", 1478735: "Two Sigma Advisers", 1835549: "Engine No. 1"}
+UNCONFIRMED = {1478735: "Two Sigma Advisers", 1835549: "Engine No. 1"}
 # the roster shows the person or the fund family instead of the filing name
-SHOWN_AS = {898382: "Cooperman", 921669: "Icahn", 315066: "Fidelity", 807985: "Longleaf", 2054122: "Longaeva"}
+SHOWN_AS = {1489933: "Greenlight", 898382: "Cooperman", 921669: "Icahn", 315066: "Fidelity", 807985: "Longleaf", 2054122: "Longaeva"}
 
 
 def roster(engine):

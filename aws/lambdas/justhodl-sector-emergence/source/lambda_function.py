@@ -52,6 +52,7 @@ SECTORS = {
     "XLC": ("Communications", ["META", "GOOGL", "NFLX", "DIS", "TMUS", "CMCSA"]),
     "XLRE": ("Real Estate", ["PLD", "AMT", "EQIX", "WELL", "SPG", "O"]),
 }
+MIN_MEMBERS = 4         # of the six largest that are read per sector
 CYCLICAL = {"XLK", "XLY", "XLF", "XLI", "XLB"}
 DEFENSIVE = {"XLP", "XLU", "XLV"}
 
@@ -95,10 +96,11 @@ def lambda_handler(event=None, context=None):
     fmap = {m.get("ticker"): m for m in (flows.get("metrics") or []) if m.get("ticker")}
     rev = _read("data/eps-revision-velocity.json")
 
-    out = []
+    out, missing = [], {}
     for etf, (name, cons) in SECTORS.items():
         c = px.get(etf, [])
         if len(c) < 210:
+            missing[etf] = "%d daily prices, 210 needed" % len(c)
             continue
         price = c[-1]
         ma50, ma150, ma200 = ma(c, 50), ma(c, 150), ma(c, 200)
@@ -131,8 +133,11 @@ def lambda_handler(event=None, context=None):
                 above += 1
             if sc[-22] > ma(sc[:-21], 50):
                 above_prev += 1
-        pct50 = 100 * above / npos if npos else 50
-        pct50_prev = 100 * above_prev / npos if npos else 50
+        if npos < MIN_MEMBERS:           # too few members priced: no breadth, so no score and no stage
+            missing[etf] = "only %d of %d members have prices" % (npos, len(cons))
+            continue
+        pct50 = 100 * above / npos
+        pct50_prev = 100 * above_prev / npos
         thrust = pct50 - pct50_prev
         breadth_score = clamp(0.7 * pct50 + 25 + thrust * 0.6)
         # ── 4. momentum, not extended (early) ──
@@ -197,7 +202,7 @@ def lambda_handler(event=None, context=None):
         out.append({"ticker": etf, "name": name, "emergence_score": emergence, "stage": stage,
                     "rs_score": round(rs_score), "trend_score": round(trend_score),
                     "breadth_score": round(breadth_score), "momentum_score": mom_score, "ext_score": round(ext),
-                    "rs_slope_50d_pct": round(rs_slope * 100, 1), "pct_above_50dma": round(pct50),
+                    "rs_slope_50d_pct": round(rs_slope * 100, 1), "pct_above_50dma": round(pct50), "n_members_read": npos,
                     "breadth_thrust_pt": round(thrust), "ret_3m_pct": round(m3 * 100, 1),
                     "dist_from_52w_low_pct": round(dist_low * 100), "price": round(price, 2),
                     "ma150": round(ma150, 2), "signals": signals, "falsifier": falsifier})
@@ -210,13 +215,13 @@ def lambda_handler(event=None, context=None):
                  for o in out if o["stage"] == "EMERGING"][:5]
 
     payload = {
-        "engine": "justhodl-sector-emergence", "version": "1.0.0", "ok": True,
+        "engine": "justhodl-sector-emergence", "version": "1.0.1", "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "thesis": "Early-innings bull detection for equity sectors — staged RS-inflection → Stage-2 reclaim → "
                   "breadth broadening, weighted toward leading signals, with an explicit falsifier per sector.",
         "regime_context": regime,
         "emerging_now": [o["ticker"] for o in emerging],
-        "sectors": out, "top_picks": top_picks,
+        "sectors": out, "sectors_missing": missing, "top_picks": top_picks,
         "legend": {"DECLINING": "Stage 4 downtrend — avoid", "BASING": "Stage 1 — bottoming, watch (not yet)",
                    "EMERGING": "early Stage 2 — the target: RS turning + reclaiming rising 150d + breadth building",
                    "CONFIRMED": "Stage 2 underway — works but less early", "EXTENDED": "late Stage 2/3 — don't chase",

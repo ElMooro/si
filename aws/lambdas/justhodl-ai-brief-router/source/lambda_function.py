@@ -2323,13 +2323,25 @@ def _events_in_last_24h(events_list):
     return recent
 
 
+def _sniffer_last_seen(history):
+    """(day of the sniffer's newest snapshot, whether that is within the last 7 days)."""
+    h = history if isinstance(history, dict) else {}
+    days = [str(x.get("ts") or "")[:10] for x in (h.get("snapshots") or []) if isinstance(x, dict)]
+    last = max(days + [str(h.get("generated_at") or "")[:10]]) or None
+    return last, bool(last and last >= (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d"))
+
+
 def _update_targets_index(equity_history, macro_history, session, today_str):
     """Maintain a rolling 30-day targets leaderboard from each digest's
     'most_targeted_assets' / 'most_targeted_instruments' snapshots.
 
     Each digest run upserts the current top-N targets into a persistent
-    index. Targets whose last_seen is older than 30 days drop off. Sorted
-    by n_digest_appearances DESC (which names KEEP showing up = sustained
+    index. An appearance is one digest slot (a day's open or close) in the
+    last 30 days, so 60 is the most there can be, however often the digest is
+    re-run; a target with none left drops off. A sniffer that has written no
+    snapshot for 7 days adds no appearances: its last list is not a new
+    sighting. Counts kept before slots were recorded cannot be dated and are
+    not carried over. Sorted by n_digest_appearances DESC (which names KEEP showing up = sustained
     front-running pattern, vs. one-off flags).
 
     Returns the updated index object.
@@ -2345,8 +2357,11 @@ def _update_targets_index(equity_history, macro_history, session, today_str):
         # Current top targets from history files (already rolling 7-day stats)
         eq_stats = (equity_history or {}).get("stats_7d") or {}
         mc_stats = (macro_history  or {}).get("stats_7d") or {}
-        eq_today = eq_stats.get("most_targeted_assets") or []
-        mc_today = mc_stats.get("most_targeted_instruments") or []
+        eq_seen, eq_fresh = _sniffer_last_seen(equity_history)
+        mc_seen, mc_fresh = _sniffer_last_seen(macro_history)
+        eq_today = (eq_stats.get("most_targeted_assets") or []) if eq_fresh else []
+        mc_today = (mc_stats.get("most_targeted_instruments") or []) if mc_fresh else []
+        cutoff_30d = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d")
 
         # Build name → entry maps from existing index
         eq_map = {(e.get("asset") or ""): e for e in eq_idx if e.get("asset")}
@@ -2364,21 +2379,35 @@ def _update_targets_index(equity_history, macro_history, session, today_str):
                 "last_seen_session":     session,
                 "sessions":              {"open": 0, "close": 0},
             }
-            existing["n_digest_appearances"] = existing.get("n_digest_appearances", 0) + 1
+            slot = today_str + "|" + str(session)
+            if slot not in (existing.get("slots") or []):
+                existing["slots"] = (existing.get("slots") or []) + [slot]
             existing["max_n_times_in_window"] = max(existing.get("max_n_times_in_window", 0), n_times)
             existing["last_seen"] = today_str
             existing["last_seen_session"] = session
             if not existing.get("first_seen"): existing["first_seen"] = today_str
-            sess = existing.get("sessions") or {"open": 0, "close": 0}
-            sess[session] = sess.get(session, 0) + 1
-            existing["sessions"] = sess
             map_[name] = existing
+
+        def _settle(e, source_seen, source_fresh):
+            """Count the slots inside the window, and never call a target seen after its source last wrote."""
+            e["slots"] = sorted(x for x in (e.get("slots") or []) if x[:10] > cutoff_30d)
+            e["n_digest_appearances"] = len(e["slots"])
+            sess = {"open": 0, "close": 0}
+            for x in e["slots"]:
+                k = x.split("|", 1)[1]
+                sess[k] = sess.get(k, 0) + 1
+            e["sessions"] = sess
+            if not source_fresh and (e.get("last_seen") or "") > (source_seen or ""):
+                e["last_seen"] = source_seen
+            return e
 
         for t in eq_today: _upsert(eq_map, t, "asset")
         for t in mc_today: _upsert(mc_map, t, "instrument")
 
+        for e in eq_map.values(): _settle(e, eq_seen, eq_fresh)
+        for e in mc_map.values(): _settle(e, mc_seen, mc_fresh)
+
         # Drop entries whose last_seen is older than 30 days
-        cutoff_30d = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d")
         eq_filt = [e for e in eq_map.values() if (e.get("last_seen") or "") >= cutoff_30d]
         mc_filt = [e for e in mc_map.values() if (e.get("last_seen") or "") >= cutoff_30d]
 
@@ -2400,6 +2429,9 @@ def _update_targets_index(equity_history, macro_history, session, today_str):
             "version":           "1.0",
             "updated_at":        datetime.now(timezone.utc).isoformat(),
             "lookback_days":     30,
+            "max_possible_appearances": 60,
+            "sources":           {"equity": {"last_snapshot": eq_seen, "is_fresh": eq_fresh},
+                                  "macro":  {"last_snapshot": mc_seen, "is_fresh": mc_fresh}},
             "n_equity_targets":  len(eq_filt),
             "n_macro_targets":   len(mc_filt),
             "n_equity_recent":   sum(1 for e in eq_filt if e.get("is_recent")),
@@ -3488,6 +3520,7 @@ def generate_opportunity_ranker(ctx_id, cfg, episode_ref):
         # 1) Read skill index for per-engine hit rates
         skill = s3io.get_json("data/_skill/frontrun-skill-index.json", default={}) or {}
         engine_hit_rates = {}
+        unknown_hit_rates = {}
         for engine, m in (skill.get("by_engine") or {}).items():
             hr = m.get("hit_rate")
             # Use 30d rolling if we have it (more responsive to recent skill drift)
@@ -3498,8 +3531,10 @@ def generate_opportunity_ranker(ctx_id, cfg, episode_ref):
             elif hr is not None and n_scored >= 5:
                 engine_hit_rates[engine] = hr
             else:
-                # Default to claimed avg or 0.5 (neutral) if not enough data
-                engine_hit_rates[engine] = m.get("avg_claimed_confidence") or 0.50
+                # Under 5 graded calls there is no hit rate. What the engine claims about itself is not a result, so
+                # the score takes the neutral 0.50 and the published hit rate stays empty.
+                unknown_hit_rates[engine] = {"n_scored": n_scored, "n_correct": m.get("n_correct"),
+                                             "avg_claimed_confidence": m.get("avg_claimed_confidence")}
 
         # 2) Collect active opportunities from both sniffers
         opps = []
@@ -3540,7 +3575,8 @@ def generate_opportunity_ranker(ctx_id, cfg, episode_ref):
                         "rank":                None,
                         "opportunity_id":      f"eq_{ticker}_{direction[:4]}_{int(now.timestamp())}",
                         "engine":              engine,
-                        "engine_hit_rate":     round(hit_rate, 4),
+                        "engine_hit_rate":     round(hit_rate, 4) if engine in engine_hit_rates else None,
+                        "hit_rate_in_score":   round(hit_rate, 4),
                         "asset":               ticker,
                         "direction":           direction,
                         "setup_type":          sx.get("setup_type"),
@@ -3594,7 +3630,8 @@ def generate_opportunity_ranker(ctx_id, cfg, episode_ref):
                         "rank":                None,
                         "opportunity_id":      f"mac_{ticker}_{direction[:4]}_{int(now.timestamp())}",
                         "engine":              engine,
-                        "engine_hit_rate":     round(hit_rate, 4),
+                        "engine_hit_rate":     round(hit_rate, 4) if engine in engine_hit_rates else None,
+                        "hit_rate_in_score":   round(hit_rate, 4),
                         "asset":               ticker,
                         "direction":           direction,
                         "setup_type":          sx.get("setup_type"),
@@ -3621,7 +3658,8 @@ def generate_opportunity_ranker(ctx_id, cfg, episode_ref):
             "version":              "1.0",
             "generated_at":         now.isoformat(),
             "n_total":              len(opps),
-            "engine_hit_rates":     engine_hit_rates,
+            "engine_hit_rates":     {**engine_hit_rates, **{k: None for k in unknown_hit_rates}},
+            "too_few_graded_calls": unknown_hit_rates,
             "ranked_opportunities": opps[:25],   # top 25
             "ranking_formula":      "score = engine_hit_rate × claimed_confidence × recency_decay × (0.5 + 0.5 × signal_richness)",
             "skill_data_age_h":     None,

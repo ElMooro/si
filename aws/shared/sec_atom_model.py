@@ -16,6 +16,7 @@ from urllib.parse import urlencode
 CONTRACT = 'sec-atom-research.v1'
 FORMS = {'8k': ('8-K',), '10kq': ('10-K', '10-Q', '10-K/A', '10-Q/A')}
 ALLOWED_FORMS = {'8-K', '8-K/A', '10-K', '10-Q', '10-K/A', '10-Q/A'}
+FEED_COUNT = 100
 HEADS = {'8k': 'data/8k-filings.json', '10kq': 'data/10kq-filings.json'}
 NS = '{http://www.w3.org/2005/Atom}'
 FLAGS = {'call': None, 'calls_eligible': False, 'forecast_qualified': False,
@@ -32,7 +33,7 @@ def sha(raw):
 
 def feed_url(form):
     if form not in ALLOWED_FORMS: raise ValueError('Unreviewed SEC form')
-    return 'https://www.sec.gov/cgi-bin/browse-edgar?' + urlencode({'action': 'getcurrent', 'type': form, 'output': 'atom', 'count': 100})
+    return 'https://www.sec.gov/cgi-bin/browse-edgar?' + urlencode({'action': 'getcurrent', 'type': form, 'output': 'atom', 'count': FEED_COUNT})
 
 
 def strict(raw):
@@ -278,7 +279,12 @@ def build(inputs, read):
         'history': 'No arbitrary row cap. Complete prior packets and acquired responses are retained in the publication manifest.',
         'amendments': 'An amendment is not automatically a restatement.',
         'item_tags': 'Regex matches in Atom summary/title; full filing text and market impact are unverified.',
-        'source_limit': '200 most recent entries per requested feed; no claim of complete window acquisition.'}
+        'source_limit': '100 most recent entries per requested feed and run; a day with more filings is cut at the newest 100. No claim of complete window acquisition.'}
+    # The feed answers with its newest FEED_COUNT entries. A full answer means older filings of that day were never seen.
+    cut = [r['requested_form'] for r in responses if (r.get('returned_entries') or 0) >= FEED_COUNT]
+    out['quality'].update(feed_limit_per_request=FEED_COUNT, latest_feed_cut=bool(cut), latest_feed_cut_forms=cut,
+        coverage_note=('The last request came back full: only the newest ' + str(FEED_COUNT) + ' filings were seen, so busy days are cut and counts are a floor, not a total.'
+                       if cut else 'The last request came back with room to spare; earlier days in the window may still be cut at ' + str(FEED_COUNT) + '.'))
     failures = [r['requested_form'] + ': ' + r.get('parse_status', r['status']) for r in responses if r.get('parse_status') != 'complete_response_parsed']
     stats = deepcopy(prior.get('stats', {})) if isinstance(prior.get('stats'), dict) else {}
     stats.update(fetch_errors=failures, fetch_duration_s=round((at - started).total_seconds(), 3))

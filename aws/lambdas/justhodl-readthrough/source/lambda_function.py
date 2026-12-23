@@ -68,7 +68,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 REGION = "us-east-1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/readthrough.json"
@@ -221,6 +221,11 @@ STRUCTURAL_EXCLUDE = (
     "special dividend", "spin-off completion", "dividend declaration",
 )
 
+# A deal that falls apart is the opposite of a takeover: nothing is being bought, so nothing reaches a supply chain.
+DEAL_OFF_RE = re.compile(r"\b(unwind\w*|unwound|terminat\w+ (?:of )?(?:the |its |their )?(?:\w+ ){0,3}(?:merger|acquisition|deal|agreement)|"
+                         r"(?:merger|acquisition|deal|takeover)(?: \w+){0,3} (?:terminated|collapses?|collapsed|falls? through|fell through|"
+                         r"called off|scrapped|abandoned|cancell?ed)|calls? off|walks? away from)\b", re.I)
+
 MONEY_RE = re.compile(
     r"\$\s?([\d][\d,]*\.?\d*)\s*(trillion|billion|bn\b|b\b|million|mm\b|m\b)", re.I)
 MONEY_MULT = {"trillion": 1e12, "billion": 1e9, "bn": 1e9, "b": 1e9,
@@ -357,6 +362,8 @@ def fmp_news(sym):
 
 def classify(text):
     t = (text or "").lower()
+    if DEAL_OFF_RE.search(t):
+        return "UNCLASSIFIED", 0.30
     for name, prop, keys in CATALYST_TYPES:
         if any(k in t for k in keys):
             return name, prop
@@ -636,11 +643,14 @@ def fmp_days_to_earnings(sym):
     if not FMP:
         return sym, None
     try:
-        d = jget("https://financialmodelingprep.com/stable/earnings-calendar"
+        # by company: earnings-calendar ignores `symbol` and lists every company, so each name seemed to report today
+        d = jget("https://financialmodelingprep.com/stable/earnings"
                  f"?symbol={urllib.parse.quote(sym)}&apikey={FMP}", timeout=15)
         today = date.today()
         best = None
-        for r in (d or []):
+        for r in (d if isinstance(d, list) else []):
+            if str(r.get("symbol") or "").upper() != sym.upper():
+                continue
             ds = (r.get("date") or "")[:10]
             try:
                 dd = (date.fromisoformat(ds) - today).days
@@ -1214,7 +1224,7 @@ def lambda_handler(event=None, context=None):
                    "market beta, and ranks what the tape has NOT yet paid for."),
         "params": {"gap_min_pct": GAP_MIN_PCT, "min_price": MIN_PRICE,
                    "min_dollar_vol": MIN_DOLLAR_VOL, "history_sessions": len(hist)},
-        "n_events": len(events), "n_beneficiaries": len(all_rows), "n_unpriced": len(unpriced),
+        "n_events": len(events), "n_beneficiaries": len(all_rows), "n_companies": len({r["ticker"] for r in all_rows}), "n_unpriced": len(unpriced),
         "events": events,
         "unpriced": unpriced[:60],
         "beneficiaries": all_rows[:200],

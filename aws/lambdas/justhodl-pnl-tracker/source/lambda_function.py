@@ -260,9 +260,10 @@ def execute_exits(portfolio: dict, executed_today: Dict[str, List[str]],
             exit_events.append({"ticker": ticker, "exit": exit_record})
 
         # If position fully closed, move to closed
-        if pos.get("shares_remaining") and pos["shares_remaining"] <= 0:
+        # (0 shares left is falsy: testing it for truth first kept every sold-out position open for good)
+        if pos.get("exits") and pos.get("shares_remaining") is not None and pos["shares_remaining"] <= 0:
             pos["status"] = "CLOSED"
-            pos["close_date"] = today
+            pos["close_date"] = pos["exits"][-1].get("date") or today
             new_closed.append(pos)
         else:
             new_open.append(pos)

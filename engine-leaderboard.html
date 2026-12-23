@@ -20,7 +20,8 @@ h2{font-family:Fraunces,serif;margin:22px 0 4px}
 </style></head><body><div class="wrap">
 <div class="sub"><a href="/" style="text-decoration:none">← JUSTHODL·AI</a></div>
 <h1>Engine Leaderboard</h1>
-<div class="sub">Every engine's logged calls, graded per-window against real prices by the fleet signals loop — the system judging itself, daily. Extremes mislead; the distribution is the truth.</div>
+<div class="sub">Every engine's logged calls, graded against real prices by the fleet signals loop — the system judging itself, daily. Extremes mislead; the distribution is the truth.</div>
+<div class="note">How this board counts: <b>one result per call</b>, taken at the call's own horizon, or at its longest check so far. The <a href="/accuracy.html">Accuracy</a> page counts <b>every check</b> of a call (after 7, 14, 30 days and so on), so the same engine can show another figure there. The last two columns give that count for comparison.</div>
 <div class="hero" id="hero"></div>
 <h2>Win-rate distribution (engines, n≥5)</h2>
 <div class="hist" id="hist"></div>
@@ -32,8 +33,8 @@ h2{font-family:Fraunces,serif;margin:22px 0 4px}
 <div class="sub" style="margin-top:14px">Artifact: <a href="https://justhodl.ai/data/engine-leaderboard.json">engine-leaderboard.json</a> · regenerates daily from dynamodb:justhodl-signals · min n=5.</div>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const row=x=>`<tr><td><a href="${esc(x.link)}" target="_blank">${esc(x.engine)}</a></td><td style="color:${x.win_pct>=55?"var(--buy)":x.win_pct<=45?"var(--avd)":"var(--tx)"}">${x.win_pct}%</td><td>${x.n}</td><td>${x.avg_move_pct??""}</td></tr>`;
-const HDR="<tr><th>engine</th><th>win%</th><th>n</th><th>avg move %</th></tr>";
+const row=x=>`<tr><td><a href="${esc(x.link)}" target="_blank">${esc(x.engine)}</a></td><td style="color:${x.win_pct>=55?"var(--buy)":x.win_pct<=45?"var(--avd)":"var(--tx)"}">${x.win_pct}%</td><td>${x.n}</td><td>${x.avg_move_pct??""}</td><td>${x.every_check_win_pct!=null?x.every_check_win_pct+"%":"—"}</td><td>${x.every_check_n??"—"}</td></tr>`;
+const HDR="<tr><th>engine</th><th>win%, one per call</th><th>calls</th><th>avg move %</th><th>win%, every check</th><th>checks</th></tr>";
 (async()=>{const d=await (await fetch("https://justhodl.ai/data/engine-leaderboard.json?ts="+Date.now(),{cache:"no-store"})).json();
 const D=d.distribution||{};
 document.getElementById("hero").innerHTML=`
@@ -47,7 +48,7 @@ document.getElementById("top").innerHTML=HDR+(d.top||[]).map(row).join("");
 document.getElementById("bot").innerHTML=HDR+(d.bottom||[]).map(row).join("");
 const all=(d.board||[]);document.getElementById("all").innerHTML=HDR+all.map(row).join("");
 document.getElementById("cnt").textContent=all.length+" engines";
-document.getElementById("csv").onclick=()=>{const cs=["engine,win_pct,n,avg_move_pct,link"].concat(all.map(x=>[x.engine,x.win_pct,x.n,x.avg_move_pct,x.link].join(","))).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([cs],{type:"text/csv"}));a.download="engine-leaderboard.csv";a.click();};
+document.getElementById("csv").onclick=()=>{const cs=["engine,win_pct,n,avg_move_pct,every_check_win_pct,every_check_n,link"].concat(all.map(x=>[x.engine,x.win_pct,x.n,x.avg_move_pct,x.every_check_win_pct,x.every_check_n,x.link].join(","))).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([cs],{type:"text/csv"}));a.download="engine-leaderboard.csv";a.click();};
 })();
 </script></div><script src="/sidebar.js" defer></script>
 </body></html>

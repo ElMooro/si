@@ -48,6 +48,19 @@ def test_actual_concurrent_handlers_preserve_versions_and_newest_model():
     assert s3.objects['calibration/latest.json'] == report
 
 
+def test_the_weekly_copy_follows_the_calibrators_file_not_the_frozen_parameter():
+    s3 = suite.MemoryS3()
+    s3.objects['calibration/weights.json'] = json.dumps({'generated_at': '2026-09-05T22:00:00+00:00', 'weights': {'sig': 0.7, 'new': 1.1},
+        'accuracy_by_type': {'sig': {'accuracy': 0.55, 'n': 300}, 'new': {'accuracy': 0.6, 'n': 12}}}).encode()
+    producer(s3, 10).lambda_handler()
+    doc = json.loads(s3.objects['calibration/model-latest.json'])
+    assert doc['weights'] == {'sig': 0.7, 'new': 1.1} and doc['weights_source']['generated_at'].startswith('2026-09-05')
+    assert doc['summary']['n_signals_calibrated_n30'] == 1 and doc['accuracy_meta']['sig']['n'] == 300
+    s3 = suite.MemoryS3()
+    producer(s3, 10).lambda_handler()
+    assert json.loads(s3.objects['calibration/model-latest.json'])['weights_source']['key'].startswith('ssm:')
+
+
 def test_unindexed_version_is_recovered_without_destroying_read_failure():
     s3 = suite.MemoryS3()
     first = producer(s3, 10)

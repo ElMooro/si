@@ -583,7 +583,7 @@ def gov_contract_events():
     return out
 
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 KEPT = {  # the kept documents the calendar draws on, and how old each may be before it is left out
     "econ": ("data/econ-calendar.json", 48),
     "earnings_wide": ("data/finviz-earnings-calendar.json", 96),
@@ -686,7 +686,7 @@ def build(today=None, now=None):
 
     # Compute days_to + sort
     valid = []
-    for e in CS.dedupe(all_events):
+    for e in CS.dedupe(CS.drop_guessed_bank_day(all_events)):
         try:
             ed = datetime.strptime(e["date"], "%Y-%m-%d").date()
             e["days_to"] = (ed - today).days

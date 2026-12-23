@@ -40,7 +40,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/talent-migration.json"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
@@ -185,6 +185,14 @@ def lambda_handler(event=None, context=None):
         s = r.get("sector") or "?"
         sector_counts[s] = sector_counts.get(s, 0) + 1
 
+    # a search that failed is not a quiet ten days: its counts are unknown, never 0 (2026-12-23: HTTP errors read as "0 filings")
+    ok = isinstance(d, dict) and isinstance((d.get("hits") or {}).get("hits"), list)
+    reported = ((d.get("hits") or {}).get("total") or {}).get("value") if ok else None
+    search = {"status": "ok" if ok else "failed", "error": None if ok else (err or "unreadable answer"),
+              "reported_matches": reported, "matches_read": len(d["hits"]["hits"]) if ok else None,
+              "note": ("No reading: the SEC search did not answer, so the number of executive changes is unknown."
+                       if not ok else "Counts come from the matches the search returned (it returns 100 at most), so they are a floor.")}
+
     out = {
         "engine": "talent-migration", "version": VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -197,8 +205,9 @@ def lambda_handler(event=None, context=None):
                            "recent 25 filings — NOT NLP, and not certain. Read the filing before "
                            "concluding anything. Older filings in this window are metadata-only "
                            "(classification='not_checked').",
-        "n_total": len(moves), "n_classified": len(to_classify),
-        "n_departures": len(departures), "n_appointments": len(appointments),
+        "search": search,
+        "n_total": len(moves) if ok else None, "n_classified": len(to_classify) if ok else None,
+        "n_departures": len(departures) if ok else None, "n_appointments": len(appointments) if ok else None,
         "by_sector": sector_counts,
         "recent_moves": moves[:60],
         "departures": departures[:30], "appointments": appointments[:30],
@@ -212,5 +221,5 @@ def lambda_handler(event=None, context=None):
                   ContentType="application/json", CacheControl="public, max-age=1800")
     print(f"[talent] total={len(moves)} departures={len(departures)} appointments={len(appointments)} "
           f"{out['elapsed_s']}s")
-    return {"statusCode": 200, "body": json.dumps({"ok": True, "n_total": len(moves),
+    return {"statusCode": 200, "body": json.dumps({"ok": ok, "n_total": len(moves) if ok else None,
             "n_departures": len(departures), "n_appointments": len(appointments)})}

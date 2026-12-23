@@ -146,6 +146,17 @@ def bank_rows(weeks=WEEKS_KEPT, limit=WEEKS_KEPT, contracts=None, bank=None):
     return found
 
 
+def class_rows(weeks=WEEKS_KEPT, limit=WEEKS_KEPT, contracts=None, bank=None):
+    """{contract: {report date: legacy row}} - the CFTC's own large-speculator (non-commercial) and commercial groups.
+
+    Only the legacy report carries those two groups. Until 2026-12-23 this agent built its own from the detailed reports
+    (asset managers + leveraged funds, managed money + swap dealers), which turned the S&P 500 and gold signs round."""
+    contracts = contracts or COT_CONTRACTS
+    after = (datetime.now(timezone.utc) - timedelta(weeks=weeks)).strftime("%Y-%m-%d")
+    rows = (bank or _bank()).recent("legacy", [info["cftc_code"] for info in contracts.values()], after=after, limit=limit)
+    return {key: {r.get("report_date_as_yyyy_mm_dd", "")[:10]: r for r in rows.get(info["cftc_code"]) or []} for key, info in contracts.items()}
+
+
 def fetch_cftc_cot_data():
     """Every contract's last eight weekly reports, read from the warehouse's CFTC bank (data/warm/cftc/history/).
 
@@ -153,7 +164,8 @@ def fetch_cftc_cot_data():
     same rows, checked against the CFTC's own count; nothing here reaches outside the bucket."""
     results = {}
     try:
-        found = bank_rows()
+        bank = _bank()
+        found, classes = bank_rows(bank=bank), class_rows(bank=bank)
     except BankUnavailable as e:
         print(f"[BANK] unavailable: {e}")
         return results
@@ -164,7 +176,11 @@ def fetch_cftc_cot_data():
             continue
         records, report_type = hit
         try:
-            results[contract_key] = parse_cot_records(contract_key, contract_info, records, report_type)
+            results[contract_key] = parse_cot_records(contract_key, contract_info, records, report_type, classes.get(contract_key))
+            if not results[contract_key]["weekly_reports"]:      # no week with the CFTC's own groups: no reading, never a guess
+                del results[contract_key]
+                print(f"[MISS] {contract_key}: no legacy report for its weeks")
+                continue
             print(f"[OK] {contract_key} ({contract_info['name']}): {len(records)} weeks via {report_type}")
         except Exception as e:
             print(f"[WARN] {contract_key}: {e}")
@@ -181,13 +197,26 @@ def refresh_cache():
     _save_cot_all_cache(result)
     newest = sorted({(v.get("current") or {}).get("report_date") or "" for v in cot_data.values()})
     return {"refreshed": True, "contracts": len(cot_data), "newest_report": newest[-1] if newest else None}
-def parse_cot_records(contract_key, contract_info, records, report_type="unknown"):
-    parsed = {"contract": contract_key, "name": contract_info["name"], "category": contract_info["category"], "cftc_code": contract_info["cftc_code"], "report_type": report_type, "weekly_reports": [], "current": {}, "signals": {}}
+
+
+def parse_cot_records(contract_key, contract_info, records, report_type="unknown", classes=None):
+    """`classes` is {report date: legacy row}; a week without the CFTC's own speculator group is left out."""
+    parsed = {"contract": contract_key, "name": contract_info["name"], "category": contract_info["category"], "cftc_code": contract_info["cftc_code"], "report_type": report_type,
+              "speculator_group": "CFTC non-commercial (large speculators), legacy report, futures only", "commercial_group": "CFTC commercial, legacy report, futures only",
+              "weekly_reports": [], "current": {}, "signals": {}}
     weekly_data = []
 
     for rec in records:
         report_date = rec.get("report_date_as_yyyy_mm_dd", "")[:10]
         open_interest = get_field(rec, "open_interest_all", "oi_all", "open_interest")
+        own = rec if report_type not in ("tff", "disagg") else (classes or {}).get(report_date)
+        if own is None or own.get("noncomm_positions_long_all") is None or own.get("noncomm_positions_short_all") is None:
+            continue
+        noncomm_long = get_field(own, "noncomm_positions_long_all")
+        noncomm_short = get_field(own, "noncomm_positions_short_all")
+        comm_long = get_field(own, "comm_positions_long_all")
+        comm_short = get_field(own, "comm_positions_short_all")
+        groups = {}
 
         if report_type == "tff":
             # TFF: Dealer, Asset Manager, Leveraged Money, Other
@@ -197,15 +226,7 @@ def parse_cot_records(contract_key, contract_info, records, report_type="unknown
             asset_mgr_short = get_field(rec, "asset_mgr_positions_short_all", "asset_mgr_positions_short")
             lev_long = get_field(rec, "lev_money_positions_long_all", "lev_money_positions_long")
             lev_short = get_field(rec, "lev_money_positions_short_all", "lev_money_positions_short")
-            other_long = get_field(rec, "other_rept_positions_long_all", "other_rept_positions_long")
-            other_short = get_field(rec, "other_rept_positions_short_all", "other_rept_positions_short")
-
-            # Speculators = Asset Managers + Leveraged Money
-            noncomm_long = asset_mgr_long + lev_long
-            noncomm_short = asset_mgr_short + lev_short
-            # Commercials = Dealers
-            comm_long = dealer_long
-            comm_short = dealer_short
+            groups = {"net_dealer": dealer_long - dealer_short, "net_asset_manager": asset_mgr_long - asset_mgr_short}
             mm_long = lev_long
             mm_short = lev_short
 
@@ -217,20 +238,10 @@ def parse_cot_records(contract_key, contract_info, records, report_type="unknown
             swap_short = get_field(rec, "swap__positions_short_all", "swap_positions_short_all", "swap_positions_short")
             mm_long = get_field(rec, "m_money_positions_long_all", "m_money_positions_long")
             mm_short = get_field(rec, "m_money_positions_short_all", "m_money_positions_short")
-            other_long = get_field(rec, "other_rept_positions_long_all", "other_rept_positions_long")
-            other_short = get_field(rec, "other_rept_positions_short_all", "other_rept_positions_short")
-
-            noncomm_long = mm_long + swap_long
-            noncomm_short = mm_short + swap_short
-            comm_long = prod_long
-            comm_short = prod_short
+            groups = {"net_producer_merchant": prod_long - prod_short, "net_swap_dealer": swap_long - swap_short}
 
         else:
-            # Legacy: Non-Commercial, Commercial
-            noncomm_long = get_field(rec, "noncomm_positions_long_all", "noncl_positions_long_all")
-            noncomm_short = get_field(rec, "noncomm_positions_short_all", "noncl_positions_short_all")
-            comm_long = get_field(rec, "comm_positions_long_all")
-            comm_short = get_field(rec, "comm_positions_short_all")
+            # Legacy only: no managed-money split
             mm_long = noncomm_long
             mm_short = noncomm_short
 
@@ -252,7 +263,8 @@ def parse_cot_records(contract_key, contract_info, records, report_type="unknown
             "managed_money_long": mm_long,
             "managed_money_short": mm_short,
             "net_managed_money": net_managed_money,
-            "speculator_long_ratio": round(spec_ratio, 1)
+            "speculator_long_ratio": round(spec_ratio, 1),
+            **groups
         }
         weekly_data.append(week_data)
 
@@ -422,7 +434,7 @@ def lambda_handler(event, context):
             return respond(200, {"contract": contract, "cftc_code": cftc_code, "category": cat, "is_financial": is_fin, "raw_responses": raw}, headers)
 
         elif "/health" in path:
-            return respond(200, {"status": "healthy", "agent": "CFTC Futures Positioning Agent", "version": "1.4.0", "data_sources": ["CFTC (TFF+Disagg+Legacy), read from the warehouse's CFTC bank", PRICE_SOURCE], "contracts_tracked": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"status": "healthy", "agent": "CFTC Futures Positioning Agent", "version": "1.4.1", "data_sources": ["CFTC (TFF+Disagg+Legacy), read from the warehouse's CFTC bank", PRICE_SOURCE], "contracts_tracked": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
         elif "/cot/all" in path or "/positioning/all" in path:
             # Try S3 cache first (prevents timeout)
             cached = _get_cached_cot_all()
@@ -465,7 +477,7 @@ def lambda_handler(event, context):
         elif "/contracts" in path:
             return respond(200, {"contracts": {k: {"name": v["name"], "category": v["category"]} for k, v in COT_CONTRACTS.items()}, "total": len(COT_CONTRACTS)}, headers)
         else:
-            return respond(200, {"agent": "CFTC Futures Positioning Agent", "version": "1.4.0", "endpoints": {"/health": "Health", "/cot/all": "All COT", "/cot/{CONTRACT}": "Single", "/cot/category/{CAT}": "By category", "/futures": "Prices", "/analysis": "Full analysis", "/signals": "Signals", "/debug/{CONTRACT}": "Raw CFTC fields"}, "contracts": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"agent": "CFTC Futures Positioning Agent", "version": "1.4.1", "endpoints": {"/health": "Health", "/cot/all": "All COT", "/cot/{CONTRACT}": "Single", "/cot/category/{CAT}": "By category", "/futures": "Prices", "/analysis": "Full analysis", "/signals": "Signals", "/debug/{CONTRACT}": "Raw CFTC fields"}, "contracts": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
     except Exception as e:
         return respond(500, {"error": str(e), "trace": traceback.format_exc()}, headers)
 

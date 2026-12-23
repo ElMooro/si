@@ -134,10 +134,13 @@ J("data/paper-book.json").then(function(pb){
   var excess = pb.excess_vs_spy_pct;
   var k = document.getElementById("k-excess");
   k.textContent = fmtPct(excess); k.className = "v " + (excess>=0?"up":"down");
-  document.getElementById("k-days").textContent = pb.n_days + " trading days since " + pb.inception;
+  /* n_days counts every calendar day the book was marked; a trading day is one on which the S&P 500 mark moved */
+  var hist = pb.history || [], nTrade = pb.n_trading_days != null ? pb.n_trading_days :
+    hist.filter(function(h, i){ return i && h.bench !== hist[i - 1].bench; }).length;
+  document.getElementById("k-days").textContent = nTrade + " trading days since " + pb.inception;
   document.getElementById("pb-stamp").textContent = "as of " + (pb.last_rebalance||"");
   document.getElementById("pb-honest").innerHTML =
-    "<b>" + (excess>=0 ? "Ahead of SPY" : "Behind SPY") + " so far.</b> " + pb.n_days +
+    "<b>" + (excess>=0 ? "Ahead of SPY" : "Behind SPY") + " so far.</b> " + nTrade +
     " trading days is a very small sample — not enough to draw conclusions either way, and we're not " +
     "going to pretend otherwise. This number gets harder to game the longer it runs, which is the point.";
   document.getElementById("pb-row").innerHTML =

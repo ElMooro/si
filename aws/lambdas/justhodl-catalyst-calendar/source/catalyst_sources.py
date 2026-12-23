@@ -50,6 +50,23 @@ def _fmt(v, unit):
     return text + (unit if len(unit) <= 2 else " " + unit)   # the document's own unit: 2%, 4K, 1.2 EUR bn
 
 
+GERMAN_STATES = ("Baden", "Bavaria", "Brandenburg", "Hesse", "North Rhine", "Saxony")
+
+
+def is_state_print(country, name):
+    """German states publish the same month's inflation hours before the national figure: twelve lines, one event."""
+    return country == "Germany" and name.startswith(GERMAN_STATES)
+
+
+BIG_BANKS = {"JPM", "BAC", "C", "WFC"}
+
+
+def drop_guessed_bank_day(events):
+    """The rule's usual bank-earnings day gives way in a month where a calendar already dates those banks."""
+    dated = {str(e.get("date"))[:7] for e in events if e.get("type") == "EARNINGS" and e.get("ticker") in BIG_BANKS}
+    return [e for e in events if e.get("type") != "BANK_EARNINGS" or str(e.get("date"))[:7] not in dated]
+
+
 def econ_events(doc, today, window_days):
     """Economic releases and central-bank events from the kept economic calendar, every country it lists."""
     cutoff = today + timedelta(days=window_days)
@@ -67,6 +84,8 @@ def econ_events(doc, today, window_days):
         seen.add(key)
         impact = str(row.get("impact") or "").upper()
         impact = "HIGH" if row.get("tier1") else impact if impact in IMPACTS else "LOW"
+        if impact == "HIGH" and is_state_print(row.get("country"), name):
+            impact = "MEDIUM"
         unit = row.get("unit")
         parts = [row.get("country") or ""]
         cons, prev = _fmt(row.get("consensus"), unit), _fmt(row.get("previous"), unit)

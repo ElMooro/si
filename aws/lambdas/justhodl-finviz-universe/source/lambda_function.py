@@ -208,6 +208,7 @@ def lambda_handler(event=None, context=None):
 
     s3.put_object(Bucket=BUCKET, Key="data/finviz-etf-flows.json",
                   Body=json.dumps({"generated_at": now, "n_etfs": len(_etfs),
+                                   "etf_flow_status": "OK" if _etfs else "NO_READING: the export held no fund with assets and flows",
                                    "sector_etfs": sector_flows,
                                    "top_inflows": [_ef(tk, r) for tk, r in _ranked[:25]],
                                    "top_outflows": [_ef(tk, r) for tk, r in _ranked[-25:][::-1]],

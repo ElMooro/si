@@ -68,7 +68,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 S3_BUCKET = "justhodl-dashboard-live"
 ALPHA_KEY = "screener/alpha-score.json"
@@ -301,7 +301,7 @@ def parse_persona_json(text):
         if start >= 0 and end > start:
             try: return json.loads(text[start:end + 1])
             except Exception: pass
-        return {"verdict": "HOLD", "thesis": text[:300], "parse_error": True}
+        return {"verdict": "NO_READING", "thesis": text[:300], "parse_error": True}
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -383,6 +383,10 @@ def build_stock_context(symbol, alpha_row, screener_row, confluence_row,
     return ctx
 
 
+VOTES = ("BUY", "HOLD", "SELL")
+MIN_VOTES = 3        # of five: fewer answers than a majority is no reading
+
+
 def run_persona(name, persona_cfg, stock_context):
     """Single persona evaluation for one stock."""
     user_msg = (
@@ -396,6 +400,11 @@ def run_persona(name, persona_cfg, stock_context):
         return {"name": name, "icon": persona_cfg["icon"], "verdict": "ERROR",
                 "error": err[:200]}
     parsed = parse_persona_json(text)
+    if not isinstance(parsed, dict):
+        parsed = {}
+    if parsed.get("verdict") not in VOTES:      # an empty or broken answer is not a vote to hold
+        parsed["verdict"] = "NO_READING"
+        parsed.setdefault("error", "the model gave no verdict")
     parsed["name"] = name
     parsed["icon"] = persona_cfg["icon"]
     return parsed
@@ -417,14 +426,16 @@ def debate_stock(symbol, stock_context):
 
 def synthesize(symbol, alpha_row, personas):
     """Build consensus verdict + bear case + synthesis."""
-    verdicts = [p.get("verdict", "HOLD") for p in personas]
+    verdicts = [p.get("verdict") for p in personas]
     buy_count = sum(1 for v in verdicts if v == "BUY")
     sell_count = sum(1 for v in verdicts if v == "SELL")
     hold_count = sum(1 for v in verdicts if v == "HOLD")
     error_count = sum(1 for v in verdicts if v == "ERROR")
+    votes = buy_count + sell_count + hold_count
 
     # Determine consensus
-    if buy_count >= 4:        consensus = "STRONG_BUY"
+    if votes < MIN_VOTES:      consensus = "NO_READING"
+    elif buy_count >= 4:       consensus = "STRONG_BUY"
     elif buy_count == 3:       consensus = "BUY"
     elif sell_count >= 3:      consensus = "SELL"
     elif sell_count == 2 and buy_count == 2:  consensus = "DIVIDED"
@@ -432,15 +443,15 @@ def synthesize(symbol, alpha_row, personas):
 
     # Bear case = short persona's thesis (always present)
     short_persona = next((p for p in personas if p.get("name") == "SHORT"), None)
-    bear_case = (short_persona or {}).get("thesis", "Short persona unavailable.")
+    bear_case = (short_persona or {}).get("thesis") or "Short persona unavailable."
     red_flags = (short_persona or {}).get("red_flags") or []
     downside_pct = (short_persona or {}).get("downside_target_pct")
 
     # Dissent: any persona whose verdict differs from consensus
     dissenters = []
-    consensus_direction = "BUY" if buy_count >= 3 else "SELL" if sell_count >= 3 else "HOLD"
+    consensus_direction = None if votes < MIN_VOTES else "BUY" if buy_count >= 3 else "SELL" if sell_count >= 3 else "HOLD"
     for p in personas:
-        if p.get("verdict") == "ERROR": continue
+        if p.get("verdict") not in VOTES or consensus_direction is None: continue
         if p.get("verdict") != consensus_direction and p.get("verdict") != "HOLD":
             dissenters.append({
                 "name": p.get("name"),
@@ -458,7 +469,8 @@ def synthesize(symbol, alpha_row, personas):
         "consensus_verdict": consensus,
         "consensus_direction": consensus_direction,
         "verdict_counts": {"BUY": buy_count, "HOLD": hold_count,
-                            "SELL": sell_count, "ERROR": error_count},
+                            "SELL": sell_count, "ERROR": error_count,
+                            "NO_READING": len(verdicts) - votes - error_count},
         "avg_conviction": avg_conviction,
         "bear_case": bear_case,
         "red_flags": red_flags,
@@ -576,6 +588,7 @@ def lambda_handler(event, context):
             "n_hold": sum(1 for d in debates if d["synthesis"]["consensus_verdict"] == "HOLD"),
             "n_divided": sum(1 for d in debates if d["synthesis"]["consensus_verdict"] == "DIVIDED"),
             "n_sell": sum(1 for d in debates if d["synthesis"]["consensus_verdict"] == "SELL"),
+            "n_no_reading": sum(1 for d in debates if d["synthesis"]["consensus_verdict"] == "NO_READING"),
             "top_consensus": [d["symbol"] for d in debates
                                  if d["synthesis"]["consensus_verdict"] in ("STRONG_BUY", "BUY")][:5],
         },

@@ -86,11 +86,12 @@ def block_gdp_nowcast():
 
 
 def block_underlying_inflation():
+    # M159 in these identities is the change from a year ago (the 1-month annualized versions end in M158).
     series = {
-        "sticky_cpi": ("STICKCPIM159SFRBATL", "Sticky-Price CPI (1m ann.)"),
-        "core_sticky_cpi": ("CORESTICKM159SFRBATL", "Core Sticky-Price CPI (1m ann.)"),
-        "median_cpi": ("MEDCPIM159SFRBCLE", "Cleveland Median CPI (1m ann.)"),
-        "trimmed_mean_cpi": ("TRMMEANCPIM159SFRBCLE", "16% Trimmed-Mean CPI (1m ann.)"),
+        "sticky_cpi": ("STICKCPIM159SFRBATL", "Sticky-Price CPI (12m %)"),
+        "core_sticky_cpi": ("CORESTICKM159SFRBATL", "Core Sticky-Price CPI (12m %)"),
+        "median_cpi": ("MEDCPIM159SFRBCLE", "Cleveland Median CPI (12m %)"),
+        "trimmed_mean_cpi": ("TRMMEANCPIM159SFRBCLE", "16% Trimmed-Mean CPI (12m %)"),
         "trimmed_mean_pce": ("PCETRIM12M159SFRBDAL", "Dallas Trimmed-Mean PCE (12m %)"),
     }
     out = {}
@@ -167,8 +168,8 @@ def block_wage_tracker():
     out = {}
     for k, (sid, label) in {
         "overall": ("FRBATLWGT3MMAUMHWGO", "Wage Growth Tracker — overall (3m MA, %)"),
-        "job_switchers": ("FRBATLWGTJSUMHWGO", "Wage Growth — job switchers (%)"),
-        "job_stayers": ("FRBATLWGTSAUMHWGO", "Wage Growth — job stayers (%)"),
+        "job_switchers": ("FRBATLWGT12MMUMHWGJSW", "Wage Growth — job switchers, 12m MA (%)"),
+        "job_stayers": ("FRBATLWGT12MMUMHWGJST", "Wage Growth — job stayers, 12m MA (%)"),
     }.items():
         m = metric(sid, label)
         if "value" in m or "error" in m:

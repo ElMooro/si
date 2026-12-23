@@ -25,6 +25,8 @@
 #  let observed misses tighten it later.
 # ═══════════════════════════════════════════════════════════════════
 
+import re
+
 EXPECTATIONS = {
 
     # ─── S3 critical path files ──────────────────────────────────────
@@ -161,7 +163,7 @@ EXPECTATIONS = {
         "name": "justhodl-daily-report-v3",
         "max_error_rate": 0.10,   # 10% errors over 1h is alarming
         "min_invocations_24h": 200,  # Should fire ~288×/day (every 5 min)
-        "note": "Writes data/report.json every 5min. Most-frequent Lambda.",
+        "note": "Writes data/report.json every 5min.",
         "severity": "critical",
     },
     "lambda:justhodl-signal-logger": {
@@ -850,6 +852,29 @@ EXPECTATIONS = {
 # ═══════════════════════════════════════════════════════════════════
 #  Status helpers — used by the monitor Lambda
 # ═══════════════════════════════════════════════════════════════════
+
+# Since the autumn of 2026 every engine runs about once a day (the owner's rule), while many limits above date from when they
+# ran every few minutes. An engine is judged on one run a day, and its file may be 50 hours old before it counts as late
+# (one missed day), 74 before it is red. Limits that were already wider are kept.
+RUNS_A_DAY, DAY_FRESH, DAY_WARN = 1, 50 * 3600, 74 * 3600
+
+
+def once_a_day(spec):
+    """The same expectation on a daily rhythm; the old limits stay in the list above for reference."""
+    out = dict(spec)
+    if spec.get("type") == "lambda" and (spec.get("min_invocations_24h") or 0) > RUNS_A_DAY:
+        out["min_invocations_24h"] = RUNS_A_DAY
+    elif spec.get("type") == "s3_file" and spec.get("fresh_max") is not None and spec["fresh_max"] < DAY_FRESH:
+        out["fresh_max"], out["warn_max"] = DAY_FRESH, max(spec.get("warn_max") or DAY_WARN, DAY_WARN)
+    else:
+        return out
+    out["note"] = re.sub(r"(?i)\b(~?hourly|every ~?\d+ ?-?(?:min(?:utes?)?|hours?|hrs?|h))\b|\b\d+-?(?:min|h) (?=EB schedule|tracker|run)",
+                         lambda m: "once a day" if m.group(1) else "daily ", spec.get("note", ""))
+    return out
+
+
+EXPECTATIONS = {key: once_a_day(spec) for key, spec in EXPECTATIONS.items()}
+
 
 def status_for_age(age_sec, fresh_max, warn_max, schedule=None):
     """Return 'green' | 'yellow' | 'red' | 'unknown'.

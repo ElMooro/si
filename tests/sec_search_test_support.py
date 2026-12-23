@@ -138,6 +138,7 @@ class Tests(unittest.TestCase):
         self.publish(opener=source); packet = self.packet()
         self.assertEqual(len(self.calls), 14)
         self.assertEqual(packet['quality']['queries_parsed'], 1)
+        self.assertEqual([k for k, v in packet['events_by_signal'].items() if v is not None], [QUERIES[0]['id']])
         self.assertEqual(packet['quality']['status'], 'partial')
         self.assertFalse(packet['calls_eligible'])
         self.assertEqual(sum(r.get('parse_status') == 'http_error_body_retained' for r in packet['source_responses']), 13)
@@ -211,6 +212,11 @@ class Tests(unittest.TestCase):
         result = self.publish(event={'requestContext': {}})
         self.assertEqual(result['statusCode'], 409); self.assertEqual(self.memory.reads, [])
         self.assertEqual(self.calls, []); self.assertEqual(self.memory.writes, [])
+
+    def test_no_query_uses_brackets_which_the_search_answers_with_nothing(self):
+        for query in QUERIES:
+            self.assertNotRegex(query['query'], r'[()]', query['id'])
+            self.assertFalse(' AND ' in query['query'] and ' OR ' in query['query'], query['id'])
 
     def test_attempt_clocks_query_recipe_and_previous_schema_validated(self):
         for alter in (lambda i: i['attempts'].pop(), lambda i: i['attempts'][0].update(url='https://example.com/'),

@@ -43,7 +43,7 @@ import zipfile
 import mf_catalog as C
 
 ENGINE = "justhodl-manufacturing"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/manufacturing.json"
 HISTORY = "data/manufacturing/history.json"
@@ -135,6 +135,11 @@ def lg(a, b):
     if a is None or b is None or a <= 0 or b <= 0:
         return None
     return math.log(a / b)
+
+
+def pc(g, times=1):
+    """A log change as the percent change it stands for (0.1129 is 11.95%, not 11.3%), at a yearly rate when times is 4."""
+    return None if g is None else (math.exp(g * times) - 1) * 100
 
 
 def zscores(series, min_hist=MIN_HIST, clip=CLIP):
@@ -333,11 +338,11 @@ def stats(pts, kind):
     v = s[i]
     out = {"month": ms(i), "value": rnd(v, 3 if kind == "ratio" else 2)}
     if kind in ("idx", "usd"):
-        out["chg_1m_pct"] = rnd((lg(v, s.get(i - 1)) or 0) * 100, 2) if s.get(i - 1) else None
+        out["chg_1m_pct"] = rnd(pc(lg(v, s.get(i - 1))), 2)
         g3 = lg(avg(s, i, 3), avg(s, i - 3, 3))
-        out["ann_3m_pct"] = rnd(g3 * 400, 1) if g3 is not None else None
+        out["ann_3m_pct"] = rnd(pc(g3, 4), 1)
         y = lg(v, s.get(i - 12))
-        out["yoy_pct"] = rnd(y * 100, 1) if y is not None else None
+        out["yoy_pct"] = rnd(pc(y), 1)
         hi = max(s[j] for j in s if j > i - 120)
         out["vs_10y_high_pct"] = rnd((v / hi - 1) * 100, 1) if hi else None
     elif kind in ("pct", "ratio"):
@@ -525,7 +530,7 @@ def world_rows(kei):
         if im:
             i = max(im)
             g = lg(avg(im, i, 3), avg(im, i - 3, 3))
-            three = rnd(g * 400, 1) if g is not None else None
+            three = rnd(pc(g, 4), 1)
         rows.append({"area": area, "name": C.KEI_NAMES.get(area, area), "month": last[0] if last else (idx[-1][0] if idx else None),
                      "yoy_pct": rnd(last[1], 1) if last else None, "ann_3m_pct": three,
                      "yoy_6m_ago": rnd(dict(yoy).get(ms(mi(last[0]) - 6)), 1) if last else None})
@@ -617,7 +622,7 @@ def build(src, now, log=print, market=None):
     for i in range(mi(HISTORY_FROM), max(ip) + 1 if ip else 0):
         def yoy(s):
             g = lg(s.get(i), s.get(i - 12))
-            return rnd(g * 100, 2) if g is not None else None
+            return rnd(pc(g), 2)
         hist.append({"m": ms(i), "ip": rnd(ip.get(i), 2), "ip_yoy": yoy(ip), "cu": rnd(cu.get(i), 2), "tcu": rnd(tcu.get(i), 2),
                      "orders_yoy": yoy(nom), "capital_orders_yoy": yoy(cap_o),
                      "book_to_bill": rnd(m["book_to_bill"].get(i), 2), "regional": rnd(reg_level.get(i), 1),

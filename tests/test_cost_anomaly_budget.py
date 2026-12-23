@@ -39,8 +39,8 @@ class CE:
 
 class Tests(unittest.TestCase):
     def test_declared_and_default_budget_agree(self):
-        self.assertEqual(json.loads(CONFIG.read_text(encoding='utf-8'))['env']['MONTHLY_BUDGET_USD'],'150')
-        self.assertEqual(load().MONTHLY_BUDGET_USD,150)
+        self.assertEqual(json.loads(CONFIG.read_text(encoding='utf-8'))['env']['MONTHLY_BUDGET_USD'],'600')
+        self.assertEqual(load().MONTHLY_BUDGET_USD,600)
         self.assertEqual(load({'MONTHLY_BUDGET_USD':'321'}).MONTHLY_BUDGET_USD,321)
 
     def test_complete_synthetic_ce_result_only_changes_budget_percentage(self):
@@ -51,7 +51,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(before,after)
         self.assertEqual(old.ce.calls,new.ce.calls)
         self.assertEqual(len(new.ce.calls),1)
-        self.assertAlmostEqual(new_pct,old_pct*2,delta=0.1)
+        self.assertAlmostEqual(new_pct,old_pct/2,delta=0.1)
 
     def test_existing_alert_boundary_and_output_contract_preserved(self):
         for pct,expected in ((100,False),(110,False),(110.1,True)):
@@ -67,7 +67,7 @@ class Tests(unittest.TestCase):
                 self.assertEqual(bool(messages),expected)
                 self.assertEqual(len(writes),2)
                 self.assertEqual(writes[0]['Key'],'data/cost-anomaly.json')
-                self.assertEqual(json.loads(writes[0]['Body'])['monthly_budget_usd'],150)
+                self.assertEqual(json.loads(writes[0]['Body'])['monthly_budget_usd'],600)
                 self.assertEqual(json.loads(writes[0]['Body'])['aws_spend']['projected_vs_budget_pct'],pct)
 
     def test_daily_schedule_unchanged(self):

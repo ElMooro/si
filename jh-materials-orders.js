@@ -7,14 +7,20 @@
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function day(x){if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x))return '';const n=Date.parse(x+'T00:00:00Z');return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===x?x:'';}
  function nextMonth(x){if(!day(x)||!x.endsWith('-01'))return '';const year=Number(x.slice(0,4)),month=Number(x.slice(5,7));return String(year+(month===12?1:0)).padStart(4,'0')+'-'+String(month===12?1:month+1).padStart(2,'0')+'-01';}
- function official(packet,today){
+ const FACTORY={AMTMNO:1,AMTMUO:1,AMTMTI:1,DGORDER:1};
+ function official(packet,today,factory){
   const n=object(packet?.NEWORDER)?packet.NEWORDER:{},date=day(n.as_of),previous=day(n.prev_date);
   const valid=n.source?.series_id==='NEWORDER'&&n.series==='NEWORDER'&&n.unit==='Millions of U.S. dollars'&&n.frequency==='M'&&n.seasonal_adjustment==='SA'&&n.data_unavailable===false&&date&&date<=today&&(!n.observation_period||n.observation_period===date);
   const value=valid?V.number(n.value):null,base=valid?V.number(n.prev):null;
   const pair=Boolean(valid&&date.endsWith('-01')&&nextMonth(previous)===date&&value!==null&&value>=0&&base!==null&&base>0);
   const growth=pair?V.number(100*(value/base-1)):null;
-  const definitions=[['AMTMNO','Total manufacturing new orders','USD millions'],['AMTMUO','Total manufacturing unfilled orders','USD millions'],['UMTMTI','Manufacturing inventories','USD millions'],['DGORDER','Durable-goods new orders','USD millions'],['NEWORDER','Nondefense capital-goods new orders excluding aircraft','USD millions'],['ISM_NO_INV','ISM new orders minus inventories','index points']];
-  return definitions.map(([id,label,unit])=>({id,label,unit,level:id==='NEWORDER'?value:null,mom:id==='NEWORDER'?growth:null,asof:id==='NEWORDER'?date:'',previous:id==='NEWORDER'?previous:'',status:id==='NEWORDER'?(valid?(pair?'Adjacent reported monthly pair; original not replayed':'Reported level; adjacent monthly pair unavailable'):'Definition or source observation unavailable'):'Not supplied by these publications'}));
+  const definitions=[['AMTMNO','Total manufacturing new orders','USD millions'],['AMTMUO','Total manufacturing unfilled orders','USD millions'],['AMTMTI','Manufacturing inventories','USD millions'],['DGORDER','Durable-goods new orders','USD millions'],['NEWORDER','Nondefense capital-goods new orders excluding aircraft','USD millions'],['ISM_NO_INV','ISM new orders minus inventories','index points']];
+  const lines=object(factory)&&Array.isArray(factory.orders)?factory.orders:[];
+  return definitions.map(([id,label,unit])=>{
+   const f=FACTORY[id]&&lines.find(r=>object(r)&&r.series===id&&r.kind==='usd'),fd=f&&/^\d{4}-\d{2}$/.test(f.month)?day(f.month+'-01'):'';
+   if(fd&&fd<=today&&V.number(f.value)!==null)return {id,label,unit,level:V.number(f.value),mom:V.number(f.chg_1m_pct),asof:fd,previous:'',status:'Census figure as published by the factory desk'};
+   return {id,label,unit,level:id==='NEWORDER'?value:null,mom:id==='NEWORDER'?growth:null,asof:id==='NEWORDER'?date:'',previous:id==='NEWORDER'?previous:'',status:id==='NEWORDER'?(valid?(pair?'Adjacent reported monthly pair; original not replayed':'Reported level; adjacent monthly pair unavailable'):'Definition or source observation unavailable'):'Not supplied by these publications'};
+  });
  }
  function records(packets){
   const sectors=[],firms=[],issues=[];
@@ -51,15 +57,15 @@
   V.bindSort(doc.querySelectorAll('#'+id+' th[data-k]'),key,direction,onSort);
  }
  async function start(){
-  const doc=root.document,packets={},paths={inventory:'/data/inventory-drawdown.json',backlog:'/data/backlog.json',capex:'/data/capex-pulse.json',macro:'/data/canary-macro.json'};
+  const doc=root.document,packets={},paths={inventory:'/data/inventory-drawdown.json',backlog:'/data/backlog.json',capex:'/data/capex-pulse.json',macro:'/data/canary-macro.json',factory:'/data/manufacturing.json'};
   const states=await Promise.all(Object.entries(paths).map(async([name,path])=>{
-   try{const received=await V.load(path);packets[name]=received.packet;doc.getElementById('original-'+name).textContent=received.raw;return path+' generated '+(text(received.packet.generated_at)||'not supplied');}
-   catch(error){doc.getElementById('original-'+name).textContent=typeof error.original_text==='string'?error.original_text:'Unavailable: '+error.message;return path+' unavailable';}
+   try{const received=await V.load(path);packets[name]=received.packet;const box=doc.getElementById('original-'+name);if(box)box.textContent=received.raw;return path+' generated '+(text(received.packet.generated_at)||'not supplied');}
+   catch(error){const box=doc.getElementById('original-'+name);if(box)box.textContent=typeof error.original_text==='string'?error.original_text:'Unavailable: '+error.message;return path+' unavailable';}
   }));
-  const data=records(packets),orders=official(packets.macro,new Date().toISOString().slice(0,10));
+  const data=records(packets),orders=official(packets.macro,new Date().toISOString().slice(0,10),packets.factory);
   doc.getElementById('kpis').textContent=data.sectors.length+' sector records · '+data.firms.length+' company source occurrences · '+data.issues.length+' source issues. '+states.join(' · ');
   doc.getElementById('secStatus').textContent='Every received sector row is shown. An I/S ratio can fall when sales rise; the ratio alone cannot prove physical inventory depletion. Source theme tags are not verified ETF exposures.';
-  doc.getElementById('m3Status').textContent='NEWORDER requires its explicit monthly, seasonally adjusted USD definition. MoM also requires adjacent observation months and a positive prior value. Other identities are unavailable in these packets.';
+  doc.getElementById('m3Status').textContent='NEWORDER requires its explicit monthly, seasonally adjusted USD definition. MoM also requires adjacent observation months and a positive prior value. The other Census lines come from the factory desk with its own monthly change. The ISM spread is licensed and stays blank.';
   const filter=doc.getElementById('q'),sorts={secBoard:['sector',1],m3Board:['id',1],firmBoard:['ticker',1]};
   function render(id,columns,rows){const [key,dir]=sorts[id];paint(doc,id,columns,rows,key,dir,k=>{sorts[id]=[k,k===key?-dir:columns.find(c=>c[0]===k)[2]==='text'?1:-1];refresh();});}
   function refresh(){

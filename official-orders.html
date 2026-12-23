@@ -17,12 +17,12 @@ th{font-size:10px;color:var(--fg3);text-transform:uppercase}
 <body>
 <div class="wrap">
 <h1>Official orders</h1>
-<p class="sub">Official new-order prints that exist on canary-macro. Census M3 levels and the ISM new-orders minus inventories spread stay blank because those series are not published as /data JSON.</p>
+<p class="sub">New orders, unfilled orders and stock at US factories, from the Census Bureau's monthly survey, in millions of dollars. The ISM survey's own numbers are licensed and stay blank.</p>
 <div id="kpis"></div>
-<div id="board" class="table-region">Loading canary-macro.</div>
-<div class="foot"><b>Built for:</b> official orders without inventing Census M3 or ISM diffusion values.<br>
-<b>Data:</b> /data/canary-macro.json NEWORDER and ACOGNO (value + prev when present).<br>
-<b>Blank:</b> AMTMNO, AMTMUO, UMTMTI, DGORDER, ISM new orders, ISM inventories, ISM spread.<br>
+<div id="board" class="table-region">Loading orders.</div>
+<div class="foot"><b>Built for:</b> official orders without inventing survey values.<br>
+<b>Data:</b> /data/canary-macro.json NEWORDER and ACOGNO; /data/manufacturing.json for the other Census lines.<br>
+<b>Blank:</b> ISM new orders, ISM inventories, ISM spread.<br>
 <b>Related:</b> <a href="/materials-orders.html">materials orders</a> · <a href="/inventory-drawdown.html">inventory</a>. Research only.</div>
 </div>
 <script>
@@ -40,18 +40,22 @@ function val(s){if(!s)return {v:null,p:null,d:""};return {v:num(s.value!=null?s.
 (async function(){
   var packet=null;
   try{var r=await fetch("/data/canary-macro.json?t="+Date.now(),{cache:"no-store"});if(r.ok)packet=await r.json();}catch(e){}
+  var mf=null;
+  try{var q=await fetch("/data/manufacturing.json?t="+Date.now(),{cache:"no-store"});if(q.ok)mf=await q.json();}catch(e){}
+  /* the factory desk's row: this month's level and its change on the month */
+  function m3(id,label){var s=(mf&&Array.isArray(mf.orders)?mf.orders:[]).filter(function(r){return r&&r.series===id;})[0]||{};var v=num(s.value),c=num(s.chg_1m_pct);return {id:id,label:label,v:v,p:null,chg:v==null?null:c,d:v==null?"":s.month||""};}
   var no=val(pick(packet,"NEWORDER"));var ac=val(pick(packet,"ACOGNO"));
   function chg(o){if(o.v==null||o.p==null||o.p===0)return null;return 100*(o.v-o.p)/Math.abs(o.p);}
   var rows=[
-    {id:"NEWORDER",label:"Manufacturers new orders",v:no.v,p:no.p,chg:chg(no),d:no.d},
-    {id:"ACOGNO",label:"Construction new orders",v:ac.v,p:ac.p,chg:chg(ac),d:ac.d},
-    {id:"AMTMNO",label:"Census M3 manufacturers new orders",v:null,p:null,chg:null,d:""},
-    {id:"AMTMUO",label:"Census M3 unfilled orders",v:null,p:null,chg:null,d:""},
-    {id:"UMTMTI",label:"Census M3 total inventories",v:null,p:null,chg:null,d:""},
-    {id:"DGORDER",label:"Durable goods new orders",v:null,p:null,chg:null,d:""},
+    {id:"NEWORDER",label:"Core capital goods orders (nondefense, no aircraft)",v:no.v,p:no.p,chg:chg(no),d:no.d},
+    {id:"ACOGNO",label:"Consumer goods new orders",v:ac.v,p:ac.p,chg:chg(ac),d:ac.d},
+    m3("AMTMNO","New orders, all factories"),
+    m3("AMTMUO","Unfilled orders, all factories"),
+    m3("AMTMTI","Inventories, all factories"),
+    m3("DGORDER","Durable goods new orders"),
     {id:"ISM_SPREAD",label:"ISM new-orders minus inventories",v:null,p:null,chg:null,d:""}
   ];
-  document.getElementById("kpis").innerHTML="<span class='chip'>live series "+rows.filter(function(r){return r.v!=null;}).length+"</span><span class='chip'>M3/ISM tagged 0</span>";
+  document.getElementById("kpis").innerHTML="<span class='chip'>live series "+rows.filter(function(r){return r.v!=null;}).length+"</span><span class='chip'>blank "+rows.filter(function(r){return r.v==null;}).length+"</span>";
   var h="<table><thead><tr><th>Series</th><th>Label</th><th class='r'>Latest</th><th class='r'>Prev</th><th class='r'>Change</th><th>As of</th></tr></thead><tbody>";
   rows.forEach(function(r){var c=r.chg==null?"":r.chg.toFixed(1)+"%";h+="<tr><td>"+esc(r.id)+"</td><td>"+esc(r.label)+"</td><td class='r'>"+esc(r.v==null?"":r.v)+"</td><td class='r'>"+esc(r.p==null?"":r.p)+"</td><td class='r "+(r.chg==null?"":(r.chg>0?"pos":"neg"))+"'>"+esc(c)+"</td><td>"+esc(r.d)+"</td></tr>";});
   document.getElementById("board").innerHTML=h+closeTbl();

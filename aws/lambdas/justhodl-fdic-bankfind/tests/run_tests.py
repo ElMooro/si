@@ -21,6 +21,11 @@ def test_svb_metrics():
     assert m["cre_to_tier1"] == 16.0 and m["wholesale_to_assets"] == 14.4 and m["noncurrent_ratio"] == 0.19
 
 
+def test_unreported_cet1_is_blank_not_zero():
+    assert L.bank_metrics(SVB)["cet1_ratio"] == 15.26
+    assert L.bank_metrics({**SVB, "IDT1CER": 0})["cet1_ratio"] is None and L.bank_metrics({**SVB, "IDT1CER": None})["cet1_ratio"] is None
+
+
 def test_aggregate_uses_reporting_base_for_uninsured():
     a = L.aggregate([SVB, SMALL])
     assert a["n_banks"] == 2 and a["uninsured_share"] == 86.44  # SMALL (< $1bn) does not report DEPUNA

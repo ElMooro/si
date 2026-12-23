@@ -44,9 +44,9 @@ const esc=s=>String(s==null?'—':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').
 const PX='https://justhodl-data-proxy.raafouis.workers.dev';
 async function gj(p){try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`${PX}/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}return null;}
 const f=(x,p)=>x==null?'—':(x>0?'+':'')+x+(p===false?'':'%');
-function liveCard(name,lv){if(!lv)return '';
+function liveCard(name,lv,need){need=need||25;if(!lv)return '';
   return `<div class="card ${lv.thrust_live?'armed':''}"><h3>${esc(name)} ${lv.thrust_live?'⚡ THRUST ARMED':''}</h3>
-  <div class="kv"><span>off 180d low</span><b class="${lv.off_180d_low_pct>=25?'hi':''}">${f(lv.off_180d_low_pct)}</b></div>
+  <div class="kv"><span>off 180d low</span><b class="${lv.off_180d_low_pct>=need?'hi':''}">${f(lv.off_180d_low_pct)}</b></div>
   <div class="kv"><span>days since low</span><b>${lv.days_since_180d_low}</b></div>
   <div class="kv"><span>vs 365d high</span><b>${f(lv.vs_365d_high_pct)}</b></div>
   <div class="kv"><span>20d momentum</span><b class="${(lv.mom_20d_pct||0)>0?'hi':'lo'}">${f(lv.mom_20d_pct)}</b></div>
@@ -58,13 +58,13 @@ async function load(){
   const sc=D.scores||{};
   document.getElementById('hero').innerHTML=
    `<div class="g" style="border-color:var(--orange)"><b style="color:var(--orange)">${sc.crypto_altseason??'—'}</b><span style="color:var(--fg3)">/100</span><div class="m">ALTSEASON IGNITION<br>ETH/BTC season-starter state</div></div>
-    <div class="g" style="border-color:var(--violet)"><b style="color:var(--violet)">${sc.equity_rotation??'—'}</b><span style="color:var(--fg3)">/100</span><div class="m">EQUITY ROTATION<br>avg across 5 appetite ratios</div></div>`;
+    <div class="g" style="border-color:var(--violet)"><b style="color:var(--violet)">${sc.equity_rotation??'—'}</b><span style="color:var(--fg3)">/100</span><div class="m">EQUITY ROTATION<br>average of ${Object.keys(((D.equity||{}).ratios)||{}).length} appetite ratios</div></div>`;
   const ai=D.ai_brief||{};let h='';
   if(ai.verdict)h+=`<div style="font-size:15px;font-weight:700;color:var(--fg-1);margin-bottom:8px">${esc(ai.verdict)}</div>`;
   for(const[k,l]of[['altseason_read','Altseason read'],['equity_rotation_read','Equity rotation'],['what_confirms','What confirms'],['what_kills','What kills']]){
     if(ai[k])h+=`<div style="margin:7px 0"><b style="color:var(--violet);font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase">${l}</b><div style="font-size:12.5px;line-height:1.65">${esc(ai[k])}</div></div>`;}
   if(Array.isArray(ai.watch_next))h+=`<div style="margin:7px 0"><b style="color:var(--violet);font-family:var(--mono);font-size:10px">WATCH NEXT</b>${ai.watch_next.map(x=>`<div style="font-size:12.5px">• ${esc(x)}</div>`).join('')}</div>`;
-  document.getElementById('ai').innerHTML=h||`<span class="loading">${esc(ai.error||'…')}</span>`;
+  document.getElementById('ai').innerHTML=h||'<span class="loading">No written comment on this run. The measured tables below do not depend on it.</span>';
   const C=D.crypto||{};
   document.getElementById('clive').innerHTML=liveCard('ETH/BTC',(C.live||{}).ethbtc)+liveCard('Alt basket / BTC',(C.live||{}).alt_basket_btc);
   const ev=(C.event_study||{}).events||[];
@@ -75,7 +75,7 @@ async function load(){
    <tr style="background:var(--bg2)"><td><b>SEQUEL STATS</b></td><td></td><td>${st(tb.alts_in_btc?.['30'])}</td><td>${st(tb.alts_in_btc?.['90'])}</td><td>${st(tb.alts_in_btc?.['180'])}</td><td>${st(tb.eth_usd?.['90'])}</td><td></td></tr></tbody></table>`
    :'<div class="loading">crypto study unavailable</div>';
   const E=(D.equity||{}).ratios||{};
-  document.getElementById('elive').innerHTML=Object.entries(E).map(([k,v])=>liveCard(k.replace(/_/g,'/'),v.live)).join('');
+  document.getElementById('elive').innerHTML=Object.entries(E).map(([k,v])=>liveCard(k.replace(/_/g,'/'),v.live,12)).join('');
   document.getElementById('etables').innerHTML=`<table><thead><tr><th>Ratio</th><th>Thrusts (n)</th><th>IWM/SPY +30d</th><th>+90d</th><th>+180d</th><th>XBI +90d</th><th>Latest thrust</th></tr></thead><tbody>${
    Object.entries(E).map(([k,v])=>{const ev2=v.events||[];return `<tr><td><b>${esc(k.replace(/_/g,'/'))}</b></td><td>${ev2.length}</td><td>${st(v.iwm_rel?.['30'])}</td><td>${st(v.iwm_rel?.['90'])}</td><td>${st(v.iwm_rel?.['180'])}</td><td>${st(v.xbi_90)}</td><td>${esc(ev2.length?ev2[ev2.length-1].thrust_date:'—')}</td></tr>`;}).join('')}</tbody></table>`;
   document.getElementById('note').textContent=`${D.methodology} · ${D.signals_logged} logged today · v${D.version} · ${D.generated_at} · Research, not advice.`;

@@ -163,6 +163,23 @@ def test_content_addressed_ledger_reader_rejects_tampering_and_preserves_publica
     assert mod.load_research_capital_ledger("2026-09-09T00:00:00Z")["status"]=="BLOCKED"
 
 
+def test_weights_come_from_the_calibrators_report_not_the_frozen_parameters(mod):
+    import json
+    mod=_load()                      # the handler tests above replace the two readers on the shared module
+    saved=mod.S3
+    class R:
+        def get_object(self,Bucket,Key):
+            import io
+            assert Key=="calibration/latest.json"
+            return {"Body":io.BytesIO(json.dumps({"generated_at":"2026-12-22","weights":{"a":0.9,"bad":None},"window_weights":{"a":{"day_7":0.4,"day_30":1.2},"b":{"day_7":0.6}}}).encode())}
+    mod.S3=R()
+    try:
+        assert mod.get_weights()=={"a":0.9} and mod.get_horizon_weights()=={"day_7":{"a":0.4,"b":0.6},"day_30":{"a":1.2}}
+        assert mod.WEIGHTS_FROM["flat"]["generated_at"]=="2026-12-22"
+    finally:
+        mod.S3=saved
+
+
 if __name__ == "__main__":
     mod = _load()
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

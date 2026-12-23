@@ -120,7 +120,7 @@ function kpi(label,val,sub,color){
        <p class="read" style="margin:8px 0 0">These records have missing or incompatible price evidence. They remain available in the ledger. Re-admission requires evidence and a reproducible evaluation; an engine refresh alone does not validate old outcomes.</p>`;
   }
 
-  const rows=(d.scorecard||[]).map(r=>{
+  const rows=(d.scorecard||[]).filter(r=>!r.is_copy_of).map(r=>{
     const edge=r.n_scored ? r.edge_vs_coinflip_pct : null;
     const ec=edge>0?'var(--green)':edge<0?'var(--red)':'var(--dim)';
     const lbpct=Math.round((r.wilson_lb||0)*100);
@@ -128,10 +128,11 @@ function kpi(label,val,sub,color){
     const bc=r.wilson_lb>=0.57?'var(--green)':r.wilson_lb>=0.47?'var(--cyan)':r.wilson_lb>=0.4?'var(--orange)':'var(--red)';
     const ret=r.avg_return_pct;
     return `<tr class="${r.status==='DEPRECATED'?'deprecated':''}">
-      <td>${esc(r.signal_type)}</td>
+      <td>${esc(r.signal_type)}${(r.same_record_as||[]).length?`<div style="color:var(--dim);font-size:10px;white-space:normal">same calls as ${esc(r.same_record_as.join(", "))}</div>`:''}</td>
       <td><span class="grade ${gcls(r.grade)}">${esc(r.grade)}</span></td>
       <td><span class="st s${esc(r.status)}">${esc(r.status)}</span></td>
       <td class="num">${r.n_scored}${(r.n_neutral+r.n_legacy+r.n_unresolved)?` <span style="color:var(--dim)" title="${r.n_neutral} neutral · ${r.n_legacy} legacy · ${r.n_unresolved} unresolved — excluded from grading">−${r.n_neutral+r.n_legacy+r.n_unresolved}</span>`:''}</td>
+      <td class="num" title="${r.first_call?esc(`calls made ${r.first_call} to ${r.last_call}`):''}">${r.n_separate_periods||'—'}</td>
       <td class="num">${r.n_scored?(r.hit_rate*100).toFixed(1)+'%':'—'}</td>
       <td>${r.n_scored ? lbpct+"% to "+(r.wilson_ub == null ? "?" : Math.round(r.wilson_ub*100)+"%") : "—"}</td>
       <td class="num" style="color:${ec}">${edge == null ? "—" : (edge>0?'+':'')+edge+"%"}</td>
@@ -141,7 +142,7 @@ function kpi(label,val,sub,color){
   }).join("");
   document.getElementById("board").innerHTML=
     `<table><thead><tr>
-      <th>Signal type</th><th>Grade</th><th>Status</th><th class="num">Scored n</th>
+      <th>Signal type</th><th>Grade</th><th>Status</th><th class="num">Scored n</th><th class="num" title="How many check windows fit side by side among the days the calls were made">Separate periods</th>
       <th class="num">Hit rate</th><th>Descriptive Wilson interval</th>
       <th class="num">Lower-bound margin vs 50%</th><th class="num">Avg return</th><th class="num">Weight</th>
     </tr></thead><tbody>${rows}</tbody></table>`;

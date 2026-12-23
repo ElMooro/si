@@ -145,3 +145,14 @@ class Tests(unittest.TestCase):
         with contextlib.redirect_stdout(t.BytesIOText()),self.assertRaises(t.store.CaptureError):
             t.store.run(t.native,opener=transport,at=t.NOW.isoformat())
         self.assertEqual(len(failed),1);self.assertEqual({k:m.data[k] for k in before},before)
+
+
+class WorstLane(unittest.TestCase):
+    def test_worst_is_the_emptiest_lane_not_the_first_by_z(self):
+        import ast
+        from pathlib import Path
+        src=(Path(__file__).resolve().parents[1]/'source/lambda_function.py').read_text(encoding='utf-8');ns={}
+        exec(compile(ast.Module([n for n in ast.parse(src).body if getattr(n,'name','')=='worst_lane'],[]),'pw','exec'),ns);f=ns['worst_lane']
+        rows=[{'name':'Cape of Good Hope','z':-1.08,'vs_baseline_pct':-18.2,'baseline_1y':60},{'name':'Kerch Strait','z':-0.88,'vs_baseline_pct':-93.9,'baseline_1y':7.0},
+              {'name':'Hormuz','z':-0.56,'vs_baseline_pct':-79.9,'baseline_1y':18.5},{'name':'Thin','z':0,'vs_baseline_pct':-100,'baseline_1y':1.3},{'name':'?','z':None,'vs_baseline_pct':None,'baseline_1y':9}]
+        self.assertEqual(f(rows)['name'],'Kerch Strait');self.assertIsNone(f([]))

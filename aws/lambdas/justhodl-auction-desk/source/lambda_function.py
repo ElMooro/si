@@ -66,7 +66,7 @@ try:
 except Exception:  # pragma: no cover
     crisis_scoring = None
 
-VERSION = "1.6.1"
+VERSION = "1.6.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/auction-desk.json"
 HIST_KEY = "data/warm/treasury-auctions/history.json.gz"
@@ -819,6 +819,29 @@ def fetch_fred_daily(series, obs=12000):
         return {}
 
 
+SMALL_SALE = 1e9   # contingency-test reopenings sell about $25 million to dealers alone; an ordinary note or bond sale is in the billions
+
+
+def comparison_rows(full_norm, records, today):
+    """Rows for the since-1996 comparisons: the FiscalData bank, completed by the desk's own bank where FiscalData has
+    not published yet (it stood at 22 October while sales ran to 22 December), without test-size coupon sales."""
+    merged = {rec_key(r): r for r in full_norm}
+    for r in records:
+        if not r.get("auction_date") or r["auction_date"] > today or r.get("btc") is None:
+            continue
+        old = merged.get(rec_key(r))
+        if old is None or old.get("btc") is None:
+            merged[rec_key(r)] = r
+    return [r for r in merged.values()
+            if r.get("instrument_kind") != "NOMINAL_COUPON" or r.get("total_accepted") is None or r["total_accepted"] >= SMALL_SALE]
+
+
+def term_key(a):
+    """A term's own list: inflation-linked and floating-rate sales are quoted on another basis and stand apart."""
+    kind = {"TIPS": " (inflation-linked)", "FRN": " (floating rate)"}.get(a.get("instrument_kind"), "")
+    return "%s %s%s" % (a["type"], a["term"], kind)
+
+
 def build_composite_history(full_rows, ff_by_date, live_point=None, population_coverage=()):
     """Detector-faithful composite (0.7*max + 0.3*avg per auction, size-weighted over a 14-day window,
     + up to 13.5 points of complete dated bill-issuance overlay), sampled weekly from 1996 and daily for the last 60 days."""
@@ -1189,6 +1212,7 @@ def lambda_handler(event, ctx):
         composite = build_composite_history(full.get("rows") or {}, fetch_fred_daily("DFF"), live, population_coverage=full.get("population_coverage") or [])
         try:
             full_norm = [norm_fd(r) for r in (full.get("rows") or {}).values() if isinstance(r, dict)]
+            full_norm = comparison_rows(full_norm, records.values(), today)
             fingerprints = auction_interpretation.crisis_fingerprints(full_norm, today)
             # percentile context from the complete 1996-> bank beats the 3-year desk bank
             population = auction_interpretation.build_population(full_norm)
@@ -1211,7 +1235,7 @@ def lambda_handler(event, ctx):
     # per-term trailing stats (for charts)
     by_term = {}
     for a in analyzed:
-        k = "%s %s" % (a["type"], a["term"])
+        k = term_key(a)
         by_term.setdefault(k, []).append({"d": a["auction_date"], "btc": a.get("btc"), "indirect": a.get("indirect_pct"), "pd": a.get("pd_pct"),
                                           "tail": a.get("tail_bp"), "hy": a.get("high_yield"), "size": a.get("total_accepted"), "grade": a["grade"]})
 

@@ -22,7 +22,7 @@ try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the war
     _fmp_bankfirst_install()
 except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
-import json, os, time, math
+import hashlib, json, os, time, math
 from datetime import datetime, timezone
 from urllib import request
 import boto3
@@ -122,15 +122,77 @@ def alpha_stats(excess):
     mean = sum(excess) / n
     var = sum((x - mean) ** 2 for x in excess) / (n - 1) if n > 1 else 0.0
     sd = math.sqrt(var)
-    se = sd / math.sqrt(n) if sd > 0 else 0.0
-    t = mean / se if se > 0 else 0.0
-    ir = mean / sd if sd > 0 else 0.0          # per-observation information ratio
-    p_one = norm_sf(t) if t > 0 else (1.0 - norm_sf(-t))  # H1: mean > 0
     hit = sum(1 for x in excess if x > 0) / n   # share of picks that beat SPY
+    if sd < 1e-9:
+        # no spread at all (rounding dust): a t-value or p-value would be a division by zero, not evidence
+        return {"alpha_n": n, "alpha_mean_excess_pct": round(mean, 3), "alpha_sd_pct": 0.0, "alpha_t_stat": None,
+                "info_ratio": None, "alpha_hit_rate": round(hit, 3), "alpha_p_value": None}
+    se = sd / math.sqrt(n)
+    t = mean / se
+    ir = mean / sd                              # per-observation information ratio
+    p_one = norm_sf(t) if t > 0 else (1.0 - norm_sf(-t))  # H1: mean > 0
     return {"alpha_n": n, "alpha_mean_excess_pct": round(mean, 3),
             "alpha_sd_pct": round(sd, 3), "alpha_t_stat": round(t, 2),
             "info_ratio": round(ir, 3), "alpha_hit_rate": round(hit, 3),
             "alpha_p_value": round(p_one, 5)}
+
+
+def separate_periods(days, span):
+    """How many windows of `span` days fit side by side among the days calls were made: calls that share one stretch of
+    market are one test, however many there are."""
+    n, last = 0, None
+    for d in sorted(days):
+        o = _day_number(d)
+        if o is not None and (last is None or o - last >= max(1, span)):
+            n, last = n + 1, o
+    return n
+
+
+def record_periods(windows):
+    """Separate periods behind the whole record: those of its longest window with at least half as many checks as its
+    fullest one. Short windows of the same calls would count one stretch of market several times."""
+    full = max((w["n"] for w in windows.values()), default=0)
+    main = [(_span(k), w["n_separate_periods"]) for k, w in windows.items() if w["n"] * 2 >= full]
+    return max(main)[1] if main else 0
+
+
+def _day_number(day):
+    try:
+        return datetime.fromisoformat(str(day)[:10]).toordinal()
+    except ValueError:
+        return None
+
+
+def lately(checked, today):
+    """Hit rate of the checks whose closing price falls in the last 30, 60 and 90 days."""
+    out = {}
+    for d in (30, 60, 90):
+        c = [ok for day, ok in checked if today - day <= d]
+        out[str(d)] = {"n": len(c), "hit_rate": round(sum(c) / len(c), 4) if c else None}
+    return out
+
+
+def _span(window_key):
+    tail = str(window_key).rsplit("_", 1)[-1]
+    return int(tail) if tail.isdigit() else 1
+
+
+def mark_same_records(scorecard, calls):
+    """Several names can hold one and the same set of calls (same instrument, day, direction and window). Each such row
+    names the others and one of them is the record; the rest are copies of it, not further evidence."""
+    groups = {}
+    for r in scorecard:
+        r["same_record_as"], r["is_copy_of"] = [], None
+        c = calls.get(r["signal_type"])
+        if c:
+            key = hashlib.sha256(json.dumps(sorted(c)).encode()).hexdigest()
+            groups.setdefault(key, []).append(r)
+    for g in groups.values():
+        names = sorted(r["signal_type"] for r in g)
+        for r in g:
+            r["same_record_as"] = [n for n in names if n != r["signal_type"]]
+            r["is_copy_of"] = names[0] if r["signal_type"] != names[0] else None
+    return sum(len(g) - 1 for g in groups.values())
 
 
 def _spy_history():
@@ -367,7 +429,7 @@ def lambda_handler(event, context):
         g = by_sig.setdefault(st, {"n": 0, "n_neutral": 0, "n_legacy": 0,
                                    "n_unresolved": 0, "n_quarantined": 0, "quarantine_reasons": {}, "n_scored": 0, "hits": 0,
                                    "stored_agree": 0, "rets": [], "excess": [], "windows": {},
-                                   "by_regime": {}})
+                                   "by_regime": {}, "calls": [], "n_up": 0, "n_self": 0, "checked": []})
         g["n"] += 1
         pd = predicted_dir(o)
         if not pd:
@@ -417,12 +479,22 @@ def lambda_handler(event, context):
         sx = None
         ex = assessment['excess_return']
         benchmark_id = ((oc.get('entry_marks') or {}).get('benchmark') or {}).get('instrument_id')
-        if ex is not None and benchmark_id == 'equity:US:SPY':
+        asset_id = ((oc.get('entry_marks') or {}).get('asset') or {}).get('instrument_id')
+        if ex is not None and asset_id == benchmark_id:
+            g["n_self"] += 1          # a call on the S&P 500 itself has no excess over it: blank, not zero
+        elif ex is not None and benchmark_id == 'equity:US:SPY':
             sx = ex if pd in UP_DIRS else -ex
             g["excess"].append(sx)
         wk = o.get("window_key") or "all"
-        w = g["windows"].setdefault(wk, {"n": 0, "hits": 0})
+        day = str(o.get("logged_at") or "")[:10]
+        g["calls"].append("%s|%s|%s|%s" % (asset_id, day, wk, "U" if pd in UP_DIRS else "D"))
+        g["n_up"] += pd in UP_DIRS
+        checked = _day_number(((oc.get("marks") or {}).get("asset") or {}).get("observed_at"))
+        if checked is not None:
+            g["checked"].append((checked, bool(correct)))
+        w = g["windows"].setdefault(wk, {"n": 0, "hits": 0, "days": set()})
         w["n"] += 1
+        w["days"].add(day)
         if correct:
             w["hits"] += 1
         # regime-conditioned tally (institutional: edges are not stationary)
@@ -437,6 +509,7 @@ def lambda_handler(event, context):
             rgd["excess"].append(sx)
 
     scorecard = []
+    today = datetime.now(timezone.utc).toordinal()
     for st, g in by_sig.items():
         n_scored = g["n_scored"]
         hits = g["hits"]
@@ -456,8 +529,10 @@ def lambda_handler(event, context):
         astats_net = alpha_stats([x - COST_RT_PCT for x in g["excess"]])
         windows = {wk: {"n": w["n"],
                         "hit_rate": round(w["hits"] / w["n"], 3) if w["n"] else None,
-                        "wilson_lb": round(wilson_lower(w["hits"], w["n"]), 3)}
+                        "wilson_lb": round(wilson_lower(w["hits"], w["n"]), 3),
+                        "n_separate_periods": separate_periods(w["days"], _span(wk))}
                    for wk, w in g["windows"].items()}
+        call_days = sorted(set().union(*(w["days"] for w in g["windows"].values())) - {""}) if g["windows"] else []
         row = {
             "signal_type": st,
             "n_total": g["n"],
@@ -494,6 +569,14 @@ def lambda_handler(event, context):
             "net_alpha_mean_excess_pct": (astats_net or {}).get("alpha_mean_excess_pct"),
             "net_alpha_t_stat": (astats_net or {}).get("alpha_t_stat"),
             "net_info_ratio": (astats_net or {}).get("info_ratio"),
+            # what stands behind the hit rate: when the calls were made and how many side-by-side periods they cover
+            "first_call": call_days[0] if call_days else None,
+            "last_call": call_days[-1] if call_days else None,
+            "n_call_days": len(call_days),
+            "n_separate_periods": record_periods(windows),
+            "n_up_calls": g["n_up"], "n_down_calls": n_scored - g["n_up"],
+            "calls_on_benchmark_itself": g["n_self"],
+            "checked_lately": lately(g["checked"], today),
             "by_window": windows,
             "by_regime": {rg: {"n": v["n"],
                                "hit_rate": round(v["hits"] / v["n"], 3) if v["n"] else None,
@@ -504,6 +587,8 @@ def lambda_handler(event, context):
                           if v["n"] >= 3},
         }
         scorecard.append(row)
+
+    n_copies = mark_same_records(scorecard, {st: g["calls"] for st, g in by_sig.items()})
 
     # ── Multiple-testing control: Benjamini-Hochberg FDR across all engines ──
     # Testing ~100+ engines at once, some clear any single threshold by chance.
@@ -529,8 +614,9 @@ def lambda_handler(event, context):
 
     alpha_proven = [r["signal_type"] for r in scorecard if r["alpha_status"] == "ALPHA_PROVEN"]
     alpha_negative = [r["signal_type"] for r in scorecard if r["alpha_status"] == "ALPHA_NEGATIVE"]
-    alpha_tested = sum(1 for r in scorecard if r["alpha_status"] in
-                       ("ALPHA_PROVEN", "ALPHA_NEGATIVE", "NO_ALPHA"))
+    # alpha_status is held at INSUFFICIENT for every engine (no out-of-sample proof yet), so the engines that were in the
+    # test are counted by their descriptive result; counting by alpha_status always gave 0
+    alpha_tested = len(alpha_rows)
 
     # rank: proven alpha first (by net t-stat), then directional status, then Wilson LB
     order = {"PROMOTED": 0, "ACTIVE": 1, "INSUFFICIENT": 2, "DEPRECATED": 3}
@@ -560,7 +646,7 @@ def lambda_handler(event, context):
                                       else "outcome-checker cannot resolve a realised move")})
 
     out = {
-        "schema_version": "2.3",
+        "schema_version": "2.4",
         "method": "verified_mark_lineage_descriptive_scorecard",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "elapsed_s": round(time.time() - t0, 1),
@@ -579,6 +665,7 @@ def lambda_handler(event, context):
                       "reason": "Only identified, dated, comparable entry/exit marks are scored; independent out-of-sample validation is not yet established"},
         "n_signals_tracked": len(scorecard),
         "n_signals_graded": len(graded),
+        "n_same_record_copies": n_copies,
         "n_promoted": len(promoted),
         "n_deprecated": len(deprecated),
         "n_insufficient": len(insufficient),
@@ -592,6 +679,9 @@ def lambda_handler(event, context):
             "min_alpha_n": MIN_ALPHA_N,
             "round_trip_cost_pct": COST_RT_PCT,
             "n_engines_tested": alpha_tested,
+            "n_descriptive_ahead": sum(1 for r in scorecard if r["alpha_descriptive_status"] == "ALPHA_PROVEN"),
+            "n_descriptive_behind": sum(1 for r in scorecard if r["alpha_descriptive_status"] == "ALPHA_NEGATIVE"),
+            "proven_requires": "an out-of-sample test, which no engine has had yet; ahead and behind describe the past record",
             "n_alpha_proven": len(alpha_proven),
             "n_alpha_negative": len(alpha_negative),
             "alpha_proven_signals": alpha_proven,

@@ -55,7 +55,7 @@ def native(memory=None):
     ns={'S3':memory or Memory(),'BUCKET':'fixture','S3_KEY':m.HEAD,'MAX_TICKERS':600,'N_WORKERS':12,'TIMEOUT_BUDGET_S':260,'MIN_DOLLAR_VOL':5000000.0,
         'FMP_KEY':'SYNTHETIC_SECRET_ONLY','time':time,'datetime':datetime,'timezone':timezone,'Path':Path,
         '__file__':str(SRC/'lambda_function.py'),'urllib':urllib,'json':json,'threading':threading,'ThreadPoolExecutor':ThreadPoolExecutor}
-    ns.update({name:getattr(m,name) for name in ('CONTRACT','HEAD','FLAGS','sha','encode','strict','clock','symbol','endpoint','source_ref','validate_ref','content','universe','history','build','acquisition_plan','acquisition_progress','validate_acquisition_progress','UNATTEMPTED')})
+    ns.update({name:getattr(m,name) for name in ('CONTRACT','HEAD','FLAGS','sha','encode','strict','clock','symbol','endpoint','source_ref','validate_ref','content','universe','history','build','acquisition_plan','acquisition_progress','validate_acquisition_progress','carry_earlier','UNATTEMPTED')})
     tree=ast.parse((SRC/'lambda_function.py').read_bytes())
     nodes=[n for n in tree.body if isinstance(n,(ast.FunctionDef,ast.ClassDef)) and (n.name.startswith('_momentum_') or n.name in ('_MomentumSources','lambda_handler'))]
     exec(compile(ast.Module(body=nodes,type_ignores=[]),'<isolated native price functions>','exec'),ns);return ns
@@ -213,6 +213,20 @@ class Tests(unittest.TestCase):
         self.assertEqual(db.data[second['previous_publication']['key']],old)
         third,calls=resumed_publication(db);self.assertEqual(calls,['SPY','TEST','SECOND'])
         self.assertEqual(third['acquisition_progress']['plan_reason'],'previous_cycle_complete_or_retired')
+    def test_resumed_run_keeps_what_the_earlier_run_measured(self):
+        db=Memory();db.data['data/universe.json']=m.encode({'stocks':[{'symbol':s,'cap_bucket':'small'} for s in ('TEST','SECOND','THIRD')]})
+        first,_=resumed_publication(db);measured=[r['ticker'] for r in first['request_records'] if r['acquisition']['status']=='received' and r['observations']['status']=='parsed_completed_observations']
+        self.assertTrue(measured)
+        second,calls=resumed_publication(db,denied=None)
+        kept={r['ticker']:r for r in second['earlier_observations']}
+        self.assertTrue(kept);self.assertEqual(set(kept),{t for t in measured if t not in calls})
+        for r in kept.values():
+            self.assertEqual(second['request_records'][r['request_index']]['acquisition']['status'],m.UNATTEMPTED)
+            self.assertEqual(r['published_at'],first['generated_at']);self.assertIsNotNone(r['observations']['measurements'])
+        self.assertEqual(first['earlier_observations'],[])
+        # the next run that does not visit it carries the same reading on, until it is a week old
+        self.assertEqual({r['ticker'] for r in m.carry_earlier(second['request_records'],second,{},second['generated_at'])},set(kept))
+        self.assertEqual(m.carry_earlier(second['request_records'],second,{},(m.clock(first['generated_at'])+timedelta(days=9)).isoformat()),[])
     def test_bootstrap_from_complete_preprogress_outcomes_and_changed_membership(self):
         db=Memory();db.data['data/universe.json']=m.encode({'stocks':[{'symbol':s,'cap_bucket':'small'} for s in ('TEST','SECOND','THIRD')]})
         old,_=resumed_publication(db);old.pop('acquisition_progress');old['version']='2.0.0';db.data[m.HEAD]=m.encode(old)

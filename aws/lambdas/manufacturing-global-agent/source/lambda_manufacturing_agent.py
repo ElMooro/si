@@ -52,7 +52,7 @@ def lambda_handler(event, context):
         # Orders and Inventories
         'DURABLE_GOODS_ORDERS': 'DGORDER',
         'NEW_ORDERS': 'NEWORDER',
-        'UNFILLED_ORDERS': 'AMTUNO',
+        'UNFILLED_ORDERS': 'AMTMUO',  # AMTUNO, read here before, is new orders of industries that keep a backlog
         'INVENTORIES_TO_SALES': 'ISRATIO',
         'MANUFACTURING_INVENTORIES': 'MNFCTRIMSA'
     }
@@ -70,6 +70,8 @@ def lambda_handler(event, context):
                          'quality':{'status':'unavailable','reason':type(exc).__name__}}
     with ThreadPoolExecutor(max_workers=5) as pool:
         results=dict(pool.map(fetch,manufacturing_indicators.items()))
+    for name,label in PLAIN_NAMES.items():
+        if name in results:results[name]['name']=label
     analysis=analyze_global_manufacturing(results)
     now=datetime.now(timezone.utc).isoformat()
     response_body={
@@ -100,6 +102,11 @@ def lambda_handler(event, context):
         },
         'body': json.dumps(response_body, cls=DecimalEncoder)
     }
+
+# what a series is where the key alone reads as something wider
+PLAIN_NAMES={'NEW_ORDERS':'Core capital goods orders (nondefense, excluding aircraft)',
+             'UNFILLED_ORDERS':'Unfilled orders, all manufacturing','DURABLE_GOODS_ORDERS':'Durable goods new orders'}
+
 
 def measure_monthly(name,series_id,observations):
     values={}

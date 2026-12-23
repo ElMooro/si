@@ -129,7 +129,7 @@ function applyFilters() {
     const naStr = ((f.net_activity || 0) > 0 ? '+' : '') + (f.net_activity || 0);
     return '<tr>' +
       '<td><span style="font-family:var(--font-mono);color:var(--text-mute)">#' + (i+1) + '</span></td>' +
-      '<td><span class="f-name">' + shortName(f.investor_name) + '</span></td>' +
+      '<td><span class="f-name">' + shortName(f.investor_name) + '</span>' + (f.current === false ? ' <span style="color:var(--neg);font-size:10px" title="Not in the rankings above">old filing, ' + String(f.date || '').slice(0, 7) + '</span>' : f.first_filing ? ' <span style="color:var(--text-mute);font-size:10px">first filing</span>' : '') + '</td>' +
       '<td class="f-mv">' + fmtMv(f.market_value) + '</td>' +
       '<td class="f-num ' + qoqClass + '">' + fmtPct(f.qoq_change_pct) + '</td>' +
       '<td class="f-num">' + (f.portfolio_size || '-') + '</td>' +

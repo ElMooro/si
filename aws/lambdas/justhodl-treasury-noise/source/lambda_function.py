@@ -241,6 +241,7 @@ def lambda_handler(event=None, context=None):
         hist = json.loads(S3.get_object(Bucket=BUCKET, Key=HIST_KEY)["Body"].read())
     except Exception:
         hist = []
+    hist = [r for r in hist if r.get("date") != "2026-06-17"]   # its 65.0 came from the method before v1.2; the same spreads score 14.9
     if not hist or hist[-1].get("date") != latest_date:
         hist.append({"date": latest_date, "noise_bps": latest_noise,
                      "noise_pct": noise_pct, "fund_spread_bps": fund_spread,
@@ -257,7 +258,7 @@ def lambda_handler(event=None, context=None):
     spike_days = sorted(noise_series, key=lambda x: x[1], reverse=True)[:5]
 
     payload = {
-        "engine": "justhodl-treasury-noise", "version": "1.2.0", "ok": True,
+        "engine": "justhodl-treasury-noise", "version": "1.2.1", "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(), "as_of_date": latest_date,
         "thesis": ("Treasury & funding stress: clean, stress-sensitive money-market spreads "
                    "(bill−SOFR flight-to-quality, SOFR−EFFR repo squeeze, CP−bill credit premium) "

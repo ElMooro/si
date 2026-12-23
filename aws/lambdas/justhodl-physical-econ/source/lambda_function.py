@@ -212,7 +212,11 @@ def t_copper(env):
 
 
 def t_indeed(env):
-    se = env["series"]
+    # a copy written before Dec 23 2026 holds two indexes a day, all postings first and new postings second
+    days = {}
+    for o in env["series"]:
+        days.setdefault(o["date"], o)
+    se = [days[d] for d in sorted(days)]
     m = mom_pct(se, 7, 30)
     if m is None:
         return None, "insufficient history"
@@ -390,8 +394,8 @@ def fleet_legs():
                 return None
             v = wf(fp)
         if v is not None:
-            sup = (clamp(v, 0, 100) if 1.5 < abs(v) <= 100
-                   else 50 + 25 * math.tanh(v))
+            # the freight engine's composite runs from -100 to +100 around zero
+            sup = clamp(50 + v / 2.0, 0, 100)
             out.append(leg_row("freight_pulse", "trade_transport",
                                "Freight pulse", round(sup, 1),
                                "engine reading %s" % v, "tier1",

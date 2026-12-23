@@ -358,7 +358,7 @@ from datetime import datetime, timezone
 import threading
 from momentum_observations import (CONTRACT, HEAD, FLAGS, sha, encode, strict, clock,
     symbol, endpoint, source_ref, validate_ref, content, universe, history, build,
-    acquisition_plan, acquisition_progress, validate_acquisition_progress, UNATTEMPTED)
+    acquisition_plan, acquisition_progress, validate_acquisition_progress, carry_earlier, UNATTEMPTED)
 
 
 def _momentum_source_identity():
@@ -476,11 +476,12 @@ def lambda_handler(event=None,context=None):
         raise ValueError('No received market observations; preserve current')
     validate_acquisition_progress(selected,research['request_records'],progress)
     prior_ref=_momentum_archive(previous_raw) if previous_raw is not None else None
+    carried=carry_earlier(research['request_records'],previous,prior_ref,finished)
     packet={'engine':'justhodl-momentum-breakout','version':'2.1.0','schema_version':2,
         'measurement_contract':CONTRACT,'method':'dated_momentum_compression_observations','status':'RESEARCH_ONLY',
         'generated_at':finished,'acquisition_started_at':checked.isoformat(),'source_files':_momentum_source_identity(),
         'universe_acquisition':capture,'acquisition_limits':{'MAX_TICKERS':MAX_TICKERS,'N_WORKERS':N_WORKERS,'TIMEOUT_BUDGET_S':TIMEOUT_BUDGET_S,'active_workers':workers,'MIN_DOLLAR_VOL':MIN_DOLLAR_VOL},
-        'previous_publication':prior_ref,'retained_unique_source_bytes':sources.bytes,'acquisition_progress':progress,**research,
+        'previous_publication':prior_ref,'retained_unique_source_bytes':sources.bytes,'acquisition_progress':progress,'earlier_observations':carried,**research,
         'stats':{'n_universe':len(selected),'n_evaluated':None,'n_no_data':None,'n_tier_a':None,'n_tier_b':None,'n_parabolic':None,'n_no_history':None,'n_no_signal':None},
         'summary':{'top_25_overall':[],'tier_a':[],'parabolic':[]},'spy_returns':{},'all_qualifying':[],
         'call':None,**FLAGS,'signals_logged':0,'notifications_sent':0,'duration_s':round(time.monotonic()-started,2),

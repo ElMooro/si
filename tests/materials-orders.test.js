@@ -26,6 +26,12 @@ test('every company occurrence survives without merging conflicting ticker perio
  assert.equal(data.firms[3].original.deferred_rev,500);assert.equal(data.firms[4].window_start,'2025-07-01');assert.equal(data.firms[5].ticker,'');
  assert.ok(data.firms.every(r=>r.po===undefined));
 });
+test('Census lines come from the factory desk under their own identities, and only when dated and in the past',()=>{
+ const doc=(series,month)=>({orders:[{series,kind:'usd',month,value:5,chg_1m_pct:-1}]});
+ const row=(id,f)=>M.official(null,'2026-09-27',f).find(r=>r.id===id);
+ assert.equal(row('DGORDER',doc('DGORDER','2026-08')).level,5);assert.equal(row('DGORDER',doc('DGORDER','2026-08')).asof,'2026-08-01');
+ assert.equal(row('DGORDER',doc('DGORDER','2026-10')).level,null);assert.equal(row('DGORDER',doc('ACOGNO','2026-08')).level,null);assert.equal(row('ISM_NO_INV',doc('ISM_NO_INV','2026-08')).level,null);
+});
 test('display typing does not turn false or empty strings into zero',()=>{
  for(const v of [false,true,'', ' ',Infinity,{},[]])assert.equal(M.formatted(v,'number'),'');
  assert.equal(M.formatted(0,'number'),'0');assert.equal(M.formatted(0,'percent'),'0.00%');assert.equal(M.formatted(false,'text'),'');
@@ -33,13 +39,13 @@ test('display typing does not turn false or empty strings into zero',()=>{
 });
 async function render(packets,failed){
  const nodes=new Map(),calls=[];function get(id){if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',innerHTML:''});return nodes.get(id);}
- const map={'/data/inventory-drawdown.json':'inventory','/data/backlog.json':'backlog','/data/capex-pulse.json':'capex','/data/canary-macro.json':'macro'};
+ const map={'/data/inventory-drawdown.json':'inventory','/data/backlog.json':'backlog','/data/capex-pulse.json':'capex','/data/canary-macro.json':'macro','/data/manufacturing.json':'factory'};
  const context=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[]},JHTableValues:{...V,load:async p=>{calls.push(p);if(map[p]===failed){const e=Error('Malformed source');e.original_text='{"x":0,"x":1}';throw e;}const packet=packets[map[p]];return {packet,raw:JSON.stringify(packet)};}}});
  vm.runInContext(fs.readFileSync(path.join(root,'jh-materials-orders.js'),'utf8'),context);await vm.runInContext('JHMaterialsOrders.start()',context);return{get,calls};
 }
 test('all four full sources remain inspectable and one failed feed does not hide others',async()=>{
- const p={inventory:{sector_drawdown:[{sector:'<img src=x>',latest_ratio:0}],stock_drawdown_board:[{ticker:'A',dio_latest:0}]},backlog:{by_ticker:{A:{ticker:'A',rpo:10}}},capex:{rows:[{ticker:'B',capex_ttm_b:null}]},macro:macro()};
- const s=await render(p);assert.equal(s.calls.length,4);assert.equal(new Set(s.calls).size,4);for(const name of Object.keys(p))assert.equal(s.get('original-'+name).textContent,JSON.stringify(p[name]));
+ const p={inventory:{sector_drawdown:[{sector:'<img src=x>',latest_ratio:0}],stock_drawdown_board:[{ticker:'A',dio_latest:0}]},backlog:{by_ticker:{A:{ticker:'A',rpo:10}}},capex:{rows:[{ticker:'B',capex_ttm_b:null}]},macro:macro(),factory:{orders:[{series:'AMTMUO',kind:'usd',month:'2026-08',value:1637408,chg_1m_pct:0.81}]}};
+ const s=await render(p);assert.equal(s.calls.length,5);assert.equal(new Set(s.calls).size,5);assert.match(s.get('m3Board').innerHTML,/1,637,408/);for(const name of Object.keys(p).filter(k=>k!=='factory'))assert.equal(s.get('original-'+name).textContent,JSON.stringify(p[name]));
  assert.ok(!s.get('secBoard').innerHTML.includes('<img'));assert.match(s.get('secBoard').innerHTML,/&lt;img/);assert.match(s.get('firmStatus').textContent,/3 of 3/);
  assert.match(s.get('firmBoard').innerHTML,/<a href="\/ticker.html\?symbol=A">A<\/a>/);
  s.get('q').value='capex';s.get('q').oninput();assert.match(s.get('firmStatus').textContent,/1 of 3/);

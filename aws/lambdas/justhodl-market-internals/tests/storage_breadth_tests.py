@@ -1,7 +1,7 @@
 """Fault-injection tests using synthetic sources and a conditional in-memory S3."""
 from pathlib import Path
 from datetime import datetime
-import copy, io, json, sys, time, unittest
+import copy, importlib.util, io, json, sys, time, types, unittest
 from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT/'aws/shared'))
@@ -159,6 +159,28 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(result, {'error': 'unsafe_provider_reflection'})
         self.assertNotIn('private-value', opener.request.full_url)
         self.assertEqual(opener.request.get_header('Authorization'), 'Bearer private-value')
+
+    def test_a_few_refused_sessions_are_asked_for_once_more_and_an_outage_is_not(self):
+        original = s.collect
+        fake = {'boto3': types.SimpleNamespace(client=None), 'massive': types.SimpleNamespace(get_massive_key=None), 'polygon_bankfirst': types.SimpleNamespace(install=lambda: None),
+                'botocore': types.ModuleType('botocore'), 'botocore.config': types.SimpleNamespace(Config=None)}
+        with patch.dict(sys.modules, fake):
+            spec = importlib.util.spec_from_file_location('breadth_entry', Path(s.__file__).with_name('lambda_function.py'))
+            retry = importlib.util.module_from_spec(spec); spec.loader.exec_module(retry)
+        self.addCleanup(setattr, s, 'collect', original); self.assertIs(s.collect, retry.collect)
+        def collect(refused, seconds=300, days=DAYS[:30]):
+            asked, waits = [], []
+            def fetch(day, token, deadline):
+                asked.append(day)
+                if day in refused and asked.count(day) == 1: return {'error': 'provider_http_429'}
+                return {'error': 'provider_http_404'}
+            return retry.collect(None, 'test', days, 'x', time.monotonic()+seconds, waits.append, fetch=fetch), asked, waits
+        found, asked, waits = collect(DAYS[2:7])
+        self.assertEqual(asked[30:], DAYS[2:7]); self.assertEqual(waits[0], retry.RETRY_PAUSE)
+        self.assertEqual({v['error'] for v in found.values()}, {'provider_http_404'})
+        self.assertEqual(len(collect(DAYS[:20])[1]), 30)            # more than a burst
+        self.assertEqual(len(collect(DAYS[2:7], seconds=20)[1]), 30)  # no time left
+        self.assertEqual(len(collect([])[1]), 30)
 
     def test_missing_key_or_expired_budget_never_fetches(self):
         with patch('urllib.request.build_opener', side_effect=AssertionError('no provider call')):

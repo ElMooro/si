@@ -77,6 +77,12 @@ def target_weights(rmap):
     return w
 
 
+def trading_rows(history):
+    """The first row and every row on which the benchmark's mark moved: one per market session. (A row can carry the
+    previous day's close, so a Friday's move can stand on the Saturday row; the calendar date alone can't tell.)"""
+    return history[:1] + [h for prev, h in zip(history, history[1:]) if h["bench"] != prev["bench"]]
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -152,11 +158,14 @@ def lambda_handler(event=None, context=None):
     book["history"] = book["history"][-400:]
 
     # stats
+    # The book is marked every calendar day; on weekends and holidays the S&P 500 does not move and neither does the book.
+    # Those rows are not trading days, and counting them as days with a 0% return makes the Sharpe ratio too small.
+    sessions = trading_rows(book["history"])
     navs = [h["nav"] for h in book["history"]]
     benchs = [h["bench"] for h in book["history"]]
     def series_rets(s):
         return [(s[i] / s[i - 1] - 1) for i in range(1, len(s)) if s[i - 1]]
-    rets = series_rets(navs)
+    rets = series_rets([h["nav"] for h in sessions])
     import statistics as st
     sharpe = None
     if len(rets) > 5 and st.pstdev(rets) > 0:
@@ -170,7 +179,7 @@ def lambda_handler(event=None, context=None):
     weights = {t: round(book["positions"][t]["shares"] * book["positions"][t].get("last", 0) / nav, 3)
                for t in book["positions"]} if nav else {}
     out = {
-        "engine": "justhodl-paper-book", "version": "1.0.0", "ok": True,
+        "engine": "justhodl-paper-book", "version": "1.0.1", "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "thesis": "Systematic paper book — trades the system's read (buy booming sleeves, avoid destroyed, "
                   "regime-tilt), realistic slippage, marked to market daily vs SPY. Research → honest track record.",
@@ -178,7 +187,7 @@ def lambda_handler(event=None, context=None):
         "total_return_pct": round(total_ret * 100, 2), "benchmark_return_pct": round(bench_ret * 100, 2),
         "excess_vs_spy_pct": round((total_ret - bench_ret) * 100, 2),
         "sharpe": sharpe, "max_drawdown_pct": round(mdd * 100, 2),
-        "n_days": len(book["history"]), "last_rebalance": book["last_rebalance"], "cash_pct": round(book["cash"] / nav * 100, 1) if nav else 0,
+        "n_days": len(book["history"]), "n_trading_days": max(0, len(sessions) - 1), "last_rebalance": book["last_rebalance"], "cash_pct": round(book["cash"] / nav * 100, 1) if nav else 0,
         "positions": [{"ticker": t, "weight_pct": round(weights[t] * 100, 1),
                        "shares": book["positions"][t]["shares"], "px": book["positions"][t].get("last")}
                       for t in sorted(weights, key=lambda x: -weights[x])],

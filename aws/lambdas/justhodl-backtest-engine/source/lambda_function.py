@@ -147,7 +147,26 @@ def to_float(v):
         return None
 
 
+WEIGHTS_FROM = {}
+
+
+def _calibrator_doc():
+    """The calibrator's own report. An SSM parameter holds 8 KB at most; the flat weights and those of the 7, 14 and 30
+    day windows outgrew it in September 2026, so their SSM copies have been frozen since. The report has them all."""
+    try:
+        doc = json.loads(S3.get_object(Bucket=BUCKET, Key="calibration/latest.json")["Body"].read())
+        return doc if isinstance(doc.get("weights"), dict) and doc["weights"] else {}
+    except Exception as e:
+        print(f"[weights] calibration/latest.json unreadable: {str(e)[:120]}")
+        return {}
+
+
 def get_weights():
+    doc = _calibrator_doc()
+    if doc:
+        WEIGHTS_FROM["flat"] = {"key": "calibration/latest.json", "generated_at": doc.get("generated_at")}
+        return {k: to_float(v) for k, v in doc["weights"].items() if to_float(v) is not None}
+    WEIGHTS_FROM["flat"] = {"key": "ssm", "generated_at": None}
     try:
         v = SSM.get_parameter(Name="/justhodl/calibration/weights")["Parameter"]["Value"]
         d = json.loads(v)
@@ -163,6 +182,14 @@ def get_horizon_weights():
     Returns: dict[window] -> dict[signal_type] -> weight
     """
     out = {}
+    for stype, windows in (_calibrator_doc().get("window_weights") or {}).items():
+        for window, v in (windows or {}).items():
+            if to_float(v) is not None:
+                out.setdefault(window, {})[stype] = to_float(v)
+    if out:
+        WEIGHTS_FROM["per_horizon"] = {"key": "calibration/latest.json"}
+        return out
+    WEIGHTS_FROM["per_horizon"] = {"key": "ssm"}
     try:
         # GetParametersByPath pulls everything under the prefix in one call.
         paginator = SSM.get_paginator("get_parameters_by_path")
@@ -1300,6 +1327,7 @@ def lambda_handler(event=None, context=None):
             "spy_return_pct": round(spy_return_pct, 4) if spy_return_pct is not None else None,
             "alpha_vs_spy_pct": round(alpha_pct, 4) if alpha_pct is not None else None,
             "skipped_no_weight": skipped_no_weight,
+            "weights_from": dict(WEIGHTS_FROM),
             "skipped_no_return": skipped_no_return,
             # Horizon attribution (v1.1)
             "n_horizon_weighted": n_horizon_weighted,

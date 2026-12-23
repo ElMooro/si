@@ -47,8 +47,8 @@ th:first-child,td:first-child{text-align:left}td{padding:8px 9px;border-bottom:1
 <nav><a href="/">Desk</a><a href="/ignition.html">Ignition</a><a href="/ma-reversion.html" class="on">📐 MA Reversion</a><a href="/confluence.html">Confluence</a><a href="/skill.html">Skill</a></nav></header>
 <div class="wrap">
 <h1>MA Mean-Reversion — <span class="grad">measured, not believed</span></h1>
-<p class="sub">The crowd watches the 20/50/100/200-day moving averages and assumes "that's where buying liquidity comes in." This page measures that belief on <b>five decades of data</b>: every touch, breakdown and reclaim, split bull/bear, with real n, hit rates and <b>shelf depth</b> (how far below the MA the dip actually goes before the bid shows up). Stock setups require an uptrend and are ranked by each name's <b>own</b> historical bounce rate — folklore gets no free conviction here.</p>
-<div class="bigtabs" id="bigtabs"><span data-p="cross" class="on">🚦 Crossings</span><span data-p="lab">🌀 Reversion Lab</span><span data-p="tables">📊 50y Tables</span><span data-p="setups">🎯 Setups</span></div>
+<p class="sub">The crowd watches the 20/50/100/200-day moving averages and assumes "that's where buying liquidity comes in." This page measures that belief on <b>every daily close on file since <span class="since">the start of the record</span></b>: every touch, breakdown and reclaim, split bull/bear, with real n, hit rates and <b>shelf depth</b> (how far below the MA the dip actually goes before the bid shows up). Stock setups require an uptrend and are ranked by each name's <b>own</b> historical bounce rate — folklore gets no free conviction here.</p>
+<div class="bigtabs" id="bigtabs"><span data-p="cross" class="on">🚦 Crossings</span><span data-p="lab">🌀 Reversion Lab</span><span data-p="tables">📊 Tables</span><span data-p="setups">🎯 Setups</span></div>
 <div id="pane-cross">
 <div class="sec">🤖 AI DESK BRIEFING</div>
 <div id="aibrief" style="background:var(--bg1,#10151f);border:1px solid #a78bfa55;border-radius:12px;padding:13px 16px;margin-bottom:6px;color:var(--fg2,#a8b3c7)"><span style="color:#5d6b82">loading…</span></div>
@@ -59,7 +59,7 @@ th:first-child,td:first-child{text-align:left}td{padding:8px 9px;border-bottom:1
 </div>
 <div id="pane-lab" style="display:none">
 <div class="sec">The two-layer model — rules in plain English</div><div class="rules" id="rules"></div>
-<div class="sec">Proof — SPX 1971+, in-sample vs out-of-sample</div><div class="statrow" id="proof"></div>
+<div class="sec">Proof — SPX since <span class="since">the start of the record</span>, in-sample vs out-of-sample</div><div class="statrow" id="proof"></div>
 <div class="sec">Regime layer, measured (where mean-reversion lives and dies)</div><div id="regimes"></div>
 <div class="sec">Parameter heatmap — MA × z-entry (win% / expectancy / n)</div><div class="hm" id="hm"></div>
 <div class="sec">SMA vs EMA · QQQ check</div><div id="matype"></div>
@@ -98,10 +98,11 @@ function stat(t,x,extra){if(!x||!x.n)return `<div class="stat"><h5>${t}</h5><div
 function renderLab(){
   const L=D.reversion_lab; if(!L){return;}
   document.getElementById('rules').textContent=L.rules;
-  const H=L.headline||{};
+  const H=L.headline||{},y0=String(L.first_date||(D.spx||{}).first_date||'').slice(0,4);
+  document.querySelectorAll('.since').forEach(e=>{e.textContent=y0});
   document.getElementById('proof').innerHTML=
-    stat(`FULL 1971+ · ${H.ma}DMA z≤−${H.z_entry}`,H.full)+
-    stat('IN-SAMPLE 1971-09',H.in_sample_71_09)+
+    stat(`FULL ${y0}+ · ${H.ma}DMA z≤−${H.z_entry}`,H.full)+
+    stat(`IN-SAMPLE ${y0}-09`,H.in_sample_71_09)+
     stat('OUT-OF-SAMPLE 2010+',H.out_of_sample_10_now);
   const R=L.regime_breakdown||{};
   document.getElementById('regimes').innerHTML=`<table><thead><tr><th>Regime filter</th><th>n</th><th>Win%</th><th>Expectancy</th><th>Median</th><th>Hold</th></tr></thead><tbody>${
@@ -117,7 +118,7 @@ function renderLab(){
   const M=L.ema_vs_sma||{},Q=L.qqq_headline;
   document.getElementById('matype').innerHTML=`<table><thead><tr><th>Variant</th><th>n</th><th>Win%</th><th>Expectancy</th><th>Hold</th></tr></thead><tbody>${
     Object.entries(M).map(([t,x])=>`<tr><td>${t} ${H.ma}DMA z≤−${H.z_entry} (SPX)</td><td>${x.n??0}</td><td>${x.win_pct??'—'}%</td><td>${x.expectancy_pct>0?'+':''}${x.expectancy_pct??'—'}%</td><td>${x.avg_hold_d??'—'}d</td></tr>`).join('')}
-    ${Q?`<tr><td>SMA ${H.ma}DMA z≤−${H.z_entry} (QQQ 1999+)</td><td>${Q.n}</td><td>${Q.win_pct}%</td><td>${Q.expectancy_pct>0?'+':''}${Q.expectancy_pct}%</td><td>${Q.avg_hold_d}d</td></tr>`:''}</tbody></table>`;
+    ${Q?`<tr><td>SMA ${H.ma}DMA z≤−${H.z_entry} (QQQ ${String((D.qqq||{}).first_date||'').slice(0,4)}+)</td><td>${Q.n}</td><td>${Q.win_pct}%</td><td>${Q.expectancy_pct>0?'+':''}${Q.expectancy_pct}%</td><td>${Q.avg_hold_d}d</td></tr>`:''}</tbody></table>`;
   const E=L.trade_examples||{};
   const exr=(t,arr,cls)=>(arr||[]).map(x=>`<div class="xrow"><span><b class="${cls}">${t}</b> ${esc(x[0])} → ${esc(x[1])}</span><span>${x[2]>0?'+':''}${x[2]}% in ${x[3]}d · MAE ${x[4]}%</span></div>`).join('');
   document.getElementById('examples').innerHTML=exr('WIN',E.best,'hi')+exr('LOSS',E.worst,'lo')||'<div class="loading">—</div>';

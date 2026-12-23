@@ -34,7 +34,7 @@ td:first-child,th:first-child{text-align:left;white-space:normal}
 <script>
 const PX=['','https://s3.amazonaws.com/justhodl-dashboard-live/'];
 async function getJSON(k){for(const p of PX){try{const r=await fetch(p+k,{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}return null}
-const bn=v=>v==null?'—':(v/1e9).toFixed(2)+'B';
+const bn=v=>v==null?'no reading':'$'+(v/1e9).toFixed(2)+'B';
 const hc=v=>v>0.15?'g':v<-0.15?'r':'c';
 (async()=>{
  const d=await getJSON('data/rebalance-radar.json');
@@ -42,29 +42,30 @@ const hc=v=>v>0.15?'g':v<-0.15?'r':'c';
  if(!d||!d.calendar){app.textContent='Feed unavailable.';return}
  const C=d.calendar,RR=d.rotation_risk||{},W=d.window_forensics||{},L=W.cross_asset_legs||{},ES=d.event_study||{},Q=d.qtd_proxies||{};
  document.getElementById('sub').innerHTML=`${ES.n_quarters} quarters studied · ${W.n_complexes} complexes tracked · ${(d.generated_at||'').slice(0,16).replace('T',' ')} UTC`;
+ const noFlow=RR.flag==null||!W.n_complexes; if(noFlow){Object.keys(L).forEach(k=>{if(!W.n_complexes)L[k]=null});}
  const esCols=Object.keys(ES.assets||{});
  const offs=[-5,-4,-3,-2,-1,0,1,2,3,4,5];
  const esHead='<tr><th>T-offset</th>'+esCols.map(s=>`<th>${s}</th>`).join('')+'</tr>';
  const esRows=offs.map(o=>'<tr><td>T'+(o>=0?'+':'')+o+'</td>'+esCols.map(s=>{
    const r=((ES.assets[s]||{}).table||[]).find(x=>x.offset===o);
    return `<td class="heat ${r?hc(r.mean_pct):''}">${r?(r.mean_pct>0?'+':'')+r.mean_pct.toFixed(2):'—'}</td>`;}).join('')+'</tr>').join('');
- const fl=(rows)=>rows.map(r=>`<tr><td>${r.complex}</td><td class="${r.net_flow_5d_usd<0?'r':'g'}">$${bn(r.net_flow_5d_usd)}</td><td>${r.price_5d_pct==null?'—':(r.price_5d_pct>0?'+':'')+r.price_5d_pct+'%'}</td><td>${r.qtd_vs_spy_pp==null?'—':(r.qtd_vs_spy_pp>0?'+':'')+r.qtd_vs_spy_pp+'pp'}</td><td>${(r.classification||r.mechanical_expectation||'—').replace(/_/g,' ')}</td></tr>`).join('');
+ const fl=(rows)=>rows.map(r=>`<tr><td>${r.complex}</td><td class="${r.net_flow_5d_usd<0?'r':'g'}">${bn(r.net_flow_5d_usd)}</td><td>${r.price_5d_pct==null?'—':(r.price_5d_pct>0?'+':'')+r.price_5d_pct+'%'}</td><td>${r.qtd_vs_spy_pp==null?'—':(r.qtd_vs_spy_pp>0?'+':'')+r.qtd_vs_spy_pp+'pp'}</td><td>${(r.classification||r.mechanical_expectation||'—').replace(/_/g,' ')}</td></tr>`).join('');
  app.className='';app.innerHTML=`
  <div class="hero">
    <div class="phase ${C.in_rebalance_window?'a':'c'}">${C.in_rebalance_window?'WINDOW OPEN':'WINDOW CLOSED'}</div>
    <div class="phase">Q-end ${C.quarter_end} · T−${C.bdays_to_qtr_end}bd</div>
    <div class="phase">prev Q-end ${C.prev_quarter_end} · T+${C.bdays_since_prev_qtr_end}bd</div>
  </div>
- <div class="risk ${RR.flag?'':'ok'}"><h2 class="${RR.flag?'r':'g'}">${RR.flag?'⚠️ ROTATION RISK — '+RR.severity:'✓ NO ROTATION SIGNATURE'}</h2>
-   <div style="font-size:12.5px;color:var(--fg-2);margin-bottom:6px">${RR.read||''}</div>
+ <div class="risk ${RR.flag?'':noFlow?'':'ok'}"><h2 class="${RR.flag?'r':noFlow?'':'g'}">${RR.flag?'⚠️ ROTATION RISK — '+RR.severity:noFlow?'NO READING — FUND FLOWS MISSING':'✓ NO ROTATION SIGNATURE'}</h2>
+   <div style="font-size:12.5px;color:var(--fg-2);margin-bottom:6px">${noFlow&&RR.flag!=null?'No fund group has a readable five-day flow, so no verdict can be given.':RR.read||''}</div>
    <ul>${(RR.evidence||[]).map(e=>`<li>• ${e}</li>`).join('')}</ul>
    <div class="note">${RR.historical_context||''}</div></div>
  <div class="grid">
   <div class="card"><h3>CROSS-ASSET LEGS (5d)</h3>
-    <div class="kv"><span>AI / Semis / Tech</span><b class="${L.ai_semis_5d_usd<0?'r':'g'}">$${bn(L.ai_semis_5d_usd)}</b></div>
-    <div class="kv"><span>Bonds / Credit</span><b class="${L.bonds_5d_usd<0?'r':'g'}">$${bn(L.bonds_5d_usd)}</b></div>
-    <div class="kv"><span>Crypto</span><b class="${L.crypto_5d_usd<0?'r':'g'}">$${bn(L.crypto_5d_usd)}</b></div>
-    <div class="kv"><span>Gold</span><b class="${L.gold_5d_usd<0?'r':'g'}">$${bn(L.gold_5d_usd)}</b></div>
+    <div class="kv"><span>AI / Semis / Tech</span><b class="${L.ai_semis_5d_usd==null?'':L.ai_semis_5d_usd<0?'r':'g'}">${bn(L.ai_semis_5d_usd)}</b></div>
+    <div class="kv"><span>Bonds / Credit</span><b class="${L.bonds_5d_usd==null?'':L.bonds_5d_usd<0?'r':'g'}">${bn(L.bonds_5d_usd)}</b></div>
+    <div class="kv"><span>Crypto</span><b class="${L.crypto_5d_usd==null?'':L.crypto_5d_usd<0?'r':'g'}">${bn(L.crypto_5d_usd)}</b></div>
+    <div class="kv"><span>Gold</span><b class="${L.gold_5d_usd==null?'':L.gold_5d_usd<0?'r':'g'}">${bn(L.gold_5d_usd)}</b></div>
     <div class="note">The rotation matrix behind the flag.</div></div>
   <div class="card"><h3>QTD vs SPY (proxies)</h3>
     ${Object.entries(Q).slice(0,8).map(([s,q])=>`<div class="kv"><span>${s}</span><b>${q.qtd_pct>0?'+':''}${q.qtd_pct}% · 5d ${q.d5_pct>0?'+':''}${q.d5_pct??'—'}%</b></div>`).join('')}

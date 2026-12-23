@@ -55,21 +55,24 @@
    if(p.call!==null)throw Error('Research call must abstain');
    const members=obj(p.universe_membership),u=source(obj(p.universe_acquisition).original_ref);
    if(!Array.isArray(p.request_records)||!Array.isArray(members.occurrences)||!Array.isArray(members.selected)||members.selected.length!==p.request_records.length)throw Error('Complete acquisition and membership populations required');
+   const earlier=new Map(),earlierAt=new Map();(Array.isArray(p.earlier_observations)?p.earlier_observations:[]).forEach((v,at)=>{const i=obj(v).request_index;if(p.request_records[i]&&p.request_records[i].ticker===v.ticker){earlier.set(i,v);earlierAt.set(i,at);}});
    p.request_records.forEach((r,i)=>{
     if(r.request_index!==i||!Number.isInteger(r.universe_index)||r.universe_index<0||r.universe_index>=members.occurrences.length||members.selected[i].universe_index!==r.universe_index||members.selected[i].ticker!==r.ticker)throw Error('Request membership coordinate invalid');
-    const a=obj(r.acquisition),o=obj(r.observations),s=source(a.original_ref),m=obj(o.measurements),pointer='/request_records/'+i;
+    const a=obj(r.acquisition),s=source(a.original_ref),base='/request_records/'+i,e=obj(earlier.get(i)),carried=!s&&Object.keys(e).length>0;
+    // a request this run did not make keeps the reading an earlier run of the cycle took, under its own date
+    const o=obj(r.observations),mo=carried?obj(e.observations):o,ms=carried?source(obj(e.acquisition).original_ref):s,m=obj(mo.measurements),pointer=carried?'/earlier_observations/'+earlierAt.get(i):base,when=carried?'; measured '+text(obj(e.acquisition).received_at).slice(0,10)+' by an earlier run':'';
     if(a.status==='received'&&!s||a.status!=='received'&&s)throw Error('Received source identity required');
-    add('requests',{ticker:text(r.ticker),date:text(a.received_at),name:text(a.status),value:o.source_records??null,unit:'received source records',status:text(o.status)},r,[s,u],pointer);
+    add('requests',{ticker:text(r.ticker),date:text(a.received_at),name:text(a.status),value:o.source_records??null,unit:'received source records',status:text(o.status)+when},r,[s,u],base);
     if(Object.keys(m).length){
-     add('windows',{ticker:text(r.ticker),date:text(m.first_date)+' → '+text(m.last_date),name:'Selected observation window',value:m.observations??null,unit:'reported observations',status:text(m.status)+'; currency and session calendar unverified'},o,[s],pointer+'/observations');
+     add('windows',{ticker:text(r.ticker),date:text(m.first_date)+' → '+text(m.last_date),name:'Selected observation window',value:m.observations??null,unit:'reported observations',status:text(m.status)+'; currency and session calendar unverified'+when},mo,[ms],pointer+'/observations');
      if(m.status==='descriptive_observations')for(const [key,v]of Object.entries(m)){
       if(['status','observations','first_date','last_date','method_notes'].includes(key))continue;
-      const metric=obj(v);add('measurements',{ticker:text(r.ticker),date:text(m.last_date),name:key,value:number(metric.value),unit:text(metric.unit),status:typeof metric.value==='boolean'?'Reported descriptive predicate: '+String(metric.value):metric.value===null?'Unavailable denominator/window; inspect details':'Descriptive only; inspect definition and window'},v,[s],pointer+'/observations/measurements/'+key);
+      const metric=obj(v);add('measurements',{ticker:text(r.ticker),date:text(m.last_date),name:key,value:number(metric.value),unit:text(metric.unit),status:typeof metric.value==='boolean'?'Reported descriptive predicate: '+String(metric.value):metric.value===null?'Unavailable denominator/window; inspect details':'Descriptive only; inspect definition and window'+when},v,[ms],pointer+'/observations/measurements/'+key);
      }
     }
-    for(const [length,v]of Object.entries(obj(o.benchmark_comparisons))){
-     const b=source(obj(obj(p.benchmark).acquisition).original_ref),metric=obj(v);
-     add('measurements',{ticker:text(r.ticker),date:text(metric.start_date)+' → '+text(metric.end_date),name:'Stock minus SPY local-price change: '+length+' observation intervals',value:number(metric.value),unit:text(metric.unit),status:text(metric.status)+'; not verified tradable excess return'},v,[s,b],pointer+'/observations/benchmark_comparisons/'+length);
+    for(const [length,v]of Object.entries(obj(mo.benchmark_comparisons))){
+     const b=source((carried?e.benchmark_original_ref:obj(obj(p.benchmark).acquisition).original_ref)??undefined),metric=obj(v);
+     add('measurements',{ticker:text(r.ticker),date:text(metric.start_date)+' → '+text(metric.end_date),name:'Stock minus SPY local-price change: '+length+' observation intervals',value:number(metric.value),unit:text(metric.unit),status:text(metric.status)+'; not verified tradable excess return'+when},v,[ms,b],pointer+'/observations/benchmark_comparisons/'+length);
     }
     if(o.selected_indices!==undefined){if(!Array.isArray(o.selected_indices)||!o.selected_indices.every(n=>Number.isInteger(n)&&n>=0&&n<o.source_records))throw Error('Selected source coordinate invalid');}
    });

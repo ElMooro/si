@@ -37,7 +37,7 @@ OUT_KEY = "data/bottleneck-boom.json"
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 SIGNALS_TABLE = os.environ.get("SIGNALS_TABLE", "justhodl-signals")
-VERSION = "2.17.1"
+VERSION = "2.17.2"
 
 # FRED series per pressure group (probe-tolerant: failures are skipped + reported)
 GROUPS = {
@@ -456,7 +456,8 @@ def commercial_positioning():
         if len(wr) < 4:
             continue
         def cnet(r):
-            nc = r.get("net_commercial")
+            nc = r.get("net_producer_merchant")    # producers, merchants, processors and users: the physical side
+            nc = r.get("net_commercial") if nc is None else nc
             if nc is not None:
                 return nc
             cl, cs = r.get("commercial_long"), r.get("commercial_short")

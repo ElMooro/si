@@ -34,8 +34,9 @@ SCHEDULE 3x/day 14/18/21 UTC — the 21:00 run lands post-close (EDT) so the
 breadth-history upsert settles on end-of-day values. Real data only.
 """
 import json, time, boto3
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import finviz as FV
+from factory_core import session   # the exchange calendar: weekends and full holidays
 
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/finviz-signals.json"
@@ -50,8 +51,8 @@ SLEEP_S = 3
 # quarantine guard backstops every code against silent-unfiltered returns.
 SCREENS = [
     # ── moving-average crosses (MA x MA and price x MA, BOTH directions) ──
-    ("golden_cross",   "f=ta_sma50_cross200a", 200),
-    ("death_cross",    "f=ta_sma50_cross200b", 200),
+    ("golden_cross",   "f=ta_sma50_cross200a", 600),
+    ("death_cross",    "f=ta_sma50_cross200b", 600),
     ("sma20_cross50a", "f=ta_sma20_cross50a",  150),
     ("sma20_cross50b", "f=ta_sma20_cross50b",  150),
     ("price_cross200a","f=ta_sma200_pca",      150),
@@ -63,8 +64,10 @@ SCREENS = [
     # ── highs / lows across every horizon ──
     ("new_high_alltime","f=ta_alltime_nh",     150),  # v2 — NEW ALL-TIME HIGH
     ("new_low_alltime", "f=ta_alltime_nl",     150),  # v2 — NEW ALL-TIME LOW
-    ("new_high_52w",   "s=ta_newhigh",         150),
-    ("new_low_52w",    "s=ta_newlow",          150),
+    # The ready-made signals (s=ta_newhigh / s=ta_newlow) stop at 200 names; the filters list every one, as the
+    # all-time, 50-day and 20-day screens beside them do, so all horizons cover the same listings (2026-12-23).
+    ("new_high_52w",   "f=ta_highlow52w_nh",   150),
+    ("new_low_52w",    "f=ta_highlow52w_nl",   150),
     ("new_high_50d",   "f=ta_highlow50d_nh",   150),  # v2 — FILTER not signal (ops 2696)
     ("new_low_50d",    "f=ta_highlow50d_nl",   150),  # v2
     ("new_high_20d",   "f=ta_highlow20d_nh",   150),  # latent v1 bug: was s= (ops 2696)
@@ -179,6 +182,29 @@ def _wyckoff_phases(doc):
     return phases
 
 
+SIGNAL_CAP = 200                        # a ready-made FinViz signal (s=...) never returns more
+HL_BASIS = "every listing, by filter"
+
+
+def clean_history(rows):
+    """The daily record without days the exchange was closed (they repeated the session before), and without 52-week
+    counts that had stopped at the screen's 200 names: those days had at least 200, how many is not known."""
+    out = []
+    for r in rows:
+        try:
+            if not session(date.fromisoformat(str(r.get("date")))):
+                continue
+        except ValueError:
+            continue
+        r = dict(r)
+        if r.get("hl_basis") != HL_BASIS:
+            for k in ("nh52", "nl52"):
+                if (r.get(k) or 0) >= SIGNAL_CAP:
+                    r[k], r["net_hl_52w"], r[k + "_at_least"] = None, None, SIGNAL_CAP
+        out.append(r)
+    return out
+
+
 PINNED = 0.7                            # per cent a day
 
 
@@ -218,7 +244,7 @@ def lambda_handler(event, context):
                 print("  %-20s %d (raw %d)" % (name, counts[name], len(full)))
         except Exception as e:
             print("  %-20s FAIL %s" % (name, str(e)[:70]))
-            signals[name], counts[name], counts_raw[name], tset[name] = [], 0, 0, set()
+            signals[name], counts[name], counts_raw[name], tset[name] = [], 0, None, set()
         time.sleep(SLEEP_S)
 
     uni = FV.load_universe()
@@ -432,19 +458,25 @@ def lambda_handler(event, context):
     pct = lambda n, d: round(100.0 * n / d, 1) if d else None
     raw_ok = lambda n: None if n in quarantined else counts_raw.get(n, 0)
     pa200 = pct(a200, tot)
-    regime = ("STRONG_BULL" if (pa200 or 0) >= 70 else "BULL" if (pa200 or 0) >= 55
+    regime = (None if pa200 is None else "STRONG_BULL" if (pa200 or 0) >= 70 else "BULL" if (pa200 or 0) >= 55
               else "NEUTRAL" if (pa200 or 0) >= 45 else "BEAR" if (pa200 or 0) >= 30 else "WASHOUT")
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    nh52, nl52 = raw_ok("new_high_52w"), raw_ok("new_low_52w")
+    # a price at its best or worst ever is at its best or worst of the year too
+    def year_count(year, ever):
+        return None if raw_ok(year) is None else len(_tks(year) | _tks(ever))
+    nh52, nl52 = year_count("new_high_52w", "new_high_alltime"), year_count("new_low_52w", "new_low_alltime")
     entry = {"date": today, "pa200": pa200, "pa50": pct(a50, tot), "pa20": pct(a20, tot),
              "adv_pct": pct(adv, tot), "sp500_pa200": pct(sp_a200, sp_tot),
              "nh52": nh52, "nl52": nl52,
              "net_hl_52w": (nh52 - nl52) if (nh52 is not None and nl52 is not None) else None,
-             "nh_ath": raw_ok("new_high_alltime"), "nl_atl": raw_ok("new_low_alltime")}
+             "nh_ath": raw_ok("new_high_alltime"), "nl_atl": raw_ok("new_low_alltime"),
+             "hl_basis": HL_BASIS}
     prior = _get_json(OUT_KEY)
-    hist = [h for h in ((prior.get("breadth") or {}).get("history") or []) if h.get("date") != today]
-    hist.append(entry)
-    breadth = {"universe_n": tot, "pct_above_sma200": pa200, "pct_above_sma50": pct(a50, tot),
+    hist = [h for h in clean_history((prior.get("breadth") or {}).get("history") or []) if h.get("date") != today]
+    if session(date.fromisoformat(today)):       # a closed day repeats the session before: it is not a new row
+        hist.append(entry)
+    # the averages come from the stored universe file, pulled an hour after this run the day before
+    breadth = {"universe_n": tot, "averages_from": "data/finviz-universe.json, the latest stored pull", "pct_above_sma200": pa200, "pct_above_sma50": pct(a50, tot),
                "pct_above_sma20": pct(a20, tot), "sp500_pct_above_sma200": pct(sp_a200, sp_tot),
                "advancers_pct": pct(adv, tot), "regime": regime,
                "counts": {k: entry[k] for k in ("nh52","nl52","net_hl_52w","nh_ath","nl_atl")},

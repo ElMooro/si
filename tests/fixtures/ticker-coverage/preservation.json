@@ -38,7 +38,27 @@
       {
         "start_line": 31,
         "old": "VERSION = \"1.3\"\n",
-        "new": "VERSION = \"1.3.1\"\n"
+        "new": "VERSION = \"1.3.2\"\n"
+      },
+      {
+        "start_line": 48,
+        "old": "",
+        "new": "\n\ndef preferred_share(ticker):\n    \"\"\"Nasdaq's fifth letter M, N, O or P marks a preferred issue (FCNCO, FCNCP). The buyback yield of the common stock\n    beside it says nothing about that share.\"\"\"\n    return isinstance(ticker, str) and len(ticker) == 5 and ticker.isalpha() and ticker[-1] in \"MNOP\"\n"
+      },
+      {
+        "start_line": 143,
+        "old": "                if ny > 1:\n",
+        "new": "                if ny > 1 and not preferred_share(_tk(it)):\n"
+      },
+      {
+        "start_line": 198,
+        "old": "    by_posture = {}\n",
+        "new": "    by_posture, n_posture = {}, {}\n"
+      },
+      {
+        "start_line": 201,
+        "old": "        by_posture[p] = [b for b in book if b[\"posture\"] == p][:25]\n",
+        "new": "        every = [b for b in book if b[\"posture\"] == p]\n        by_posture[p], n_posture[p] = every[:25], len(every)      # the list stops at 25, the count does not\n"
       },
       {
         "start_line": 204,
@@ -54,6 +74,11 @@
         "start_line": 227,
         "old": "                      \"t360_indexed\": len(t360), \"cross_validated\": len(cross_validated),\n",
         "new": "                      \"t360_indexed\": t360_context[\"indexed_rows\"], \"cross_validated\": len(cross_validated),\n"
+      },
+      {
+        "start_line": 228,
+        "old": "                      **{p.lower(): len(v) for p, v in by_posture.items()}},\n",
+        "new": "                      **{p.lower(): v for p, v in n_posture.items()}},\n"
       },
       {
         "start_line": 233,

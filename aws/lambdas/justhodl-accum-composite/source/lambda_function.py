@@ -120,7 +120,7 @@ def extract_insider(j):
     out = {}
     if not isinstance(j, dict):
         return out
-    rows = j.get("clusters") or j.get("rows") or j.get("buys") or []
+    rows = j.get("clusters") or j.get("top_setups") or j.get("rows") or j.get("buys") or []
     if isinstance(rows, dict):
         rows = list(rows.values())
     for c in rows:
@@ -129,7 +129,7 @@ def extract_insider(j):
         tk = (c.get("ticker") or c.get("symbol") or "").upper()
         if not tk:
             continue
-        val = c.get("total_value") or c.get("value_usd") or c.get("total_usd") or 0
+        val = c.get("total_value") or c.get("total_value_usd") or c.get("value_usd") or c.get("total_usd") or 0
         n = c.get("n_insiders") or c.get("cluster_size") or 1
         routine = bool(c.get("routine") or c.get("is_routine"))
         opp = c.get("opportunistic")
@@ -283,9 +283,9 @@ def extract_activist(j):
     for r in rows if isinstance(rows, list) else []:
         if not isinstance(r, dict):
             continue
-        tk = (r.get("ticker") or r.get("symbol") or "").upper()
+        tk = (r.get("ticker") or r.get("symbol") or r.get("target_ticker") or "").upper()
         v = (r.get("score") or r.get("setup_score") or r.get("conviction")
-             or r.get("stake_pct") or 0)
+             or r.get("stake_pct") or r.get("pct_owned") or 0)      # activist-13d 2.0: the stake, % of the company
         if not tk:
             continue
         try:
@@ -308,20 +308,26 @@ def extract_radar(j):
     out = {}
     if not isinstance(j, dict):
         return out
-    rows = j.get("accumulation") or j.get("names") or j.get("rows") or []
-    if isinstance(rows, dict):
-        rows = list(rows.values())
+    rows = j.get("accumulating") or j.get("accumulation") or j.get("names") or j.get("rows") or []
+    if isinstance(rows, dict):                # accumulation-radar groups its rows: {stocks: [...], etfs: [...], countries: [...]}
+        rows = rows["stocks"] if isinstance(rows.get("stocks"), list) else list(rows.values())
     for c in rows:
         if not isinstance(c, dict):
             continue
         tk = (c.get("ticker") or c.get("symbol") or "").upper()
-        v = c.get("score") or c.get("composite") or c.get("accumulation_score")
+        v = next((c[k] for k in ("score", "composite", "accumulation_score", "bottom_score") if c.get(k) is not None), None)
         if tk and v is not None:
             try:
                 out[tk] = float(v)
             except Exception:
                 continue
     return out
+
+
+def zero_rows_reason(j):
+    """A feed republished as descriptive research (calls_eligible false) gives this composite no vote on purpose."""
+    withheld = isinstance(j, dict) and j.get("calls_eligible") is False
+    return "withheld_upstream_descriptive_research_no_vote" if withheld else "read_ok_but_zero_rows"
 
 
 def lambda_handler(event=None, context=None):
@@ -358,7 +364,7 @@ def lambda_handler(event=None, context=None):
     for name, m in (("insider", insider), ("finra_short", svr), ("inst_13f", inst),
                     ("radar", radar), ("congress", congress), ("activist", activist)):
         if raw.get(name if name != "finra_short" else "finra_short") is not None and not m:
-            feeds_missing.append({"feed": name, "reason": "read_ok_but_zero_rows"})
+            feeds_missing.append({"feed": name, "reason": zero_rows_reason(raw.get(name))})
     if dark_mode == "unavailable" and raw["dark_pool"] is not None:
         gaps.append("dark-pool payload lacks dark_share_map/block_share_map "
                     "(needs the BUG-6 patch live) — composition leg skipped")
@@ -398,7 +404,7 @@ def lambda_handler(event=None, context=None):
     state = "OK" if n_live >= 2 else "INSUFFICIENT_DATA"
 
     names = []
-    for tk in tickers:
+    for tk in (tickers if state == "OK" else ()):      # too little evidence is no reading, not a short list
         parts, wsum, score = [], 0.0, 0.0
         for k, w in eff_w.items():
             if tk in norm.get(k, {}):
@@ -474,7 +480,7 @@ def lambda_handler(event=None, context=None):
                    % weights_meta["overall_basis"])
 
     out = {
-        "engine": "accum-composite", "version": "1.1",
+        "engine": "accum-composite", "version": "1.1.1",
         "engine_class": "accumulation_evidence_composite",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - t0, 1),

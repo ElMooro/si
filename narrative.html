@@ -108,7 +108,7 @@ async function load(){
 
 function fmtAccel(v){
   if(v===null||v===undefined||isNaN(v))return "—";
-  return (v>=1?"+":"")+v.toFixed(2)+"x";
+  return v.toFixed(2)+"x";
 }
 function accelClass(v){
   if(v===null||v===undefined)return "";
@@ -122,7 +122,7 @@ function render(d){
   const themes=d.all_themes||(d.summary?.top_15_themes)||[];
   document.getElementById("content").innerHTML=`
     <div class="hero">
-      <div class="stat-card"><div class="stat-label">Articles scanned</div><div class="stat-value">${(stats.n_articles_total||0).toLocaleString()}</div><div class="stat-sub">over last 30 days</div></div>
+      <div class="stat-card"><div class="stat-label">Articles scanned</div><div class="stat-value">${(stats.n_articles_total||0).toLocaleString()}</div><div class="stat-sub">${stats.days_covered?`over the last ${Math.round(stats.days_covered)} days`:"newest first, up to 30 days"}</div></div>
       <div class="stat-card"><div class="stat-label">Themes tracked</div><div class="stat-value">${stats.n_themes_total||0}</div><div class="stat-sub">narrative dictionary</div></div>
       <div class="stat-card"><div class="stat-label">Tier A · Breaking</div><div class="stat-value ${stats.n_tier_a>0?'red':''}">${stats.n_tier_a||0}</div><div class="stat-sub">5x+ baseline today</div></div>
       <div class="stat-card"><div class="stat-label">Tier B · Building</div><div class="stat-value amber">${stats.n_tier_b||0}</div><div class="stat-sub">2-5x baseline</div></div>
@@ -137,9 +137,9 @@ function render(d){
       <table>
         <thead><tr>
           <th>#</th><th>Theme</th><th>Tickers</th><th>Tier</th>
-          <th class="right">Score</th><th class="right">Today</th>
-          <th class="right">7d avg</th><th class="right">30d avg</th>
-          <th>Accel today vs 7d</th><th>Flags</th>
+          <th class="right">Score</th><th class="right">Yesterday and today</th>
+          <th class="right">Average a day, week before</th><th class="right">Average a day, ${stats.days_covered?`${Math.round(stats.days_covered)} days`:"month"}</th>
+          <th>Pace now against the week before</th><th>Flags</th>
         </tr></thead>
         <tbody>${themes.map((t,i)=>renderRow(t,i)).join("")}</tbody>
       </table>
@@ -156,8 +156,8 @@ function render(d){
 }
 
 function renderRow(t,i){
-  const tier=(t.tier||"").replace("TIER_","").replace("_BREAKING","").replace("_BUILDING","");
-  const tierCls=t.tier==="TIER_A_BREAKING"?"tier-A":t.tier==="TIER_B_BUILDING"?"tier-B":"tier-C";
+  const tier=(t.tier||"").replace("TIER_","").replace(/_(BREAKING|BUILDING|HOT)$/,"");
+  const tierCls=/^TIER_A/.test(t.tier||"")?"tier-A":/^TIER_B/.test(t.tier||"")?"tier-B":"tier-C";
   const tickers=(t.tickers||[]).slice(0,4).map(tk=>`<span class="ticker-pill">${tk}</span>`).join("")+
     ((t.tickers||[]).length>4?` <span style="color:var(--text-muted)">+${t.tickers.length-4}</span>`:"");
   const m=t.metrics||{};

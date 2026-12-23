@@ -40,7 +40,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 S3_BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "data/google-trends.json"
@@ -196,21 +196,28 @@ def regime_of(cur, delta):
     return "TRANQUIL"
 
 
+def week_mean(tl, back=0):
+    """Mean of seven complete days ending `back` days before the last one. Search interest swings with the day of the
+    week (recession read 56 on a weekday and 17 on a Sunday), so one day never stands for the level."""
+    days = [v for _, v in (tl[-7 - back:len(tl) - back])]
+    return sum(days) / len(days)
+
+
 def fetch_index_data(session, index_name, terms):
-    """Mean across the terms that loaded of the last complete day and the day a week earlier."""
+    """Mean across the terms that loaded: the last seven complete days, and the seven days before them."""
     per_term, errors = {}, {}
     for term in terms:
         tl, err = session.timeline(term)
-        if tl and len(tl) >= 8:
+        if tl and len(tl) >= 14:
             per_term[term] = tl
         else:
-            errors[term] = err or "fewer than 8 days"
+            errors[term] = err or "fewer than 14 days"
         time.sleep(TERM_PAUSE_S)
     if not per_term:
         return {"current": None, "prior_7d": None, "delta_pp": None, "regime": None, "err": "no term loaded",
                 "n_terms_loaded": 0, "terms": terms, "term_errors": errors}
-    cur = sum(tl[-1][1] for tl in per_term.values()) / len(per_term)
-    prior = sum(tl[-8][1] for tl in per_term.values()) / len(per_term)
+    cur = sum(week_mean(tl) for tl in per_term.values()) / len(per_term)
+    prior = sum(week_mean(tl, 7) for tl in per_term.values()) / len(per_term)
     delta = cur - prior
     return {
         "current": round(cur, 1),
@@ -220,7 +227,9 @@ def fetch_index_data(session, index_name, terms):
         "as_of": max(tl[-1][0] for tl in per_term.values()),
         "n_terms_loaded": len(per_term),
         "terms": terms,
-        "per_term_current": {t: tl[-1][1] for t, tl in per_term.items()},
+        "per_term_current": {t: round(week_mean(tl), 1) for t, tl in per_term.items()},
+        "basis": "mean of the last 7 complete days against the 7 days before",
+        "last_day": round(sum(tl[-1][1] for tl in per_term.values()) / len(per_term), 1),
         "per_term_last_30d": {t: [v for _, v in tl[-30:]] for t, tl in per_term.items()},
         "term_errors": errors,
     }

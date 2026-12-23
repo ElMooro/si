@@ -131,6 +131,17 @@ def test_taiwan_monthly_sales():
     check(CS.taiwan_sales_events(taiwan(), date(2026, 12, 7), 60, back_days=10)[0]["date"] == "2026-12-10", "a month that became whole long ago is not listed again")
 
 
+def test_bank_day_and_german_states():
+    rule = {"date": "2027-01-08", "type": "BANK_EARNINGS"}
+    jpm = {"date": "2027-01-14", "type": "EARNINGS", "ticker": "JPM"}
+    check(CS.drop_guessed_bank_day([rule, jpm]) == [jpm], "a dated bank report replaces the rule's usual day")
+    check(CS.drop_guessed_bank_day([rule]) == [rule], "with no dated report the usual day stays")
+    row = {"date": "2027-01-05", "country": "Germany", "event": "Bavaria CPI YoY (Dec)", "impact": "HIGH"}
+    doc = {"upcoming": [row, dict(row, event="Inflation Rate YoY Prel (Dec)")]}
+    got = {e["title"]: e["impact"] for e in CS.econ_events(doc, date(2026, 12, 23), 60)}
+    check(got == {"Bavaria CPI YoY (Dec)": "MEDIUM", "Inflation Rate YoY Prel (Dec)": "HIGH"}, str(got))
+
+
 def test_dedupe():
     a = {"date": "2026-12-18", "type": "EARNINGS", "title": "X earnings", "ticker": "X", "source": "one"}
     b = dict(a, source="two")

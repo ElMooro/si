@@ -177,7 +177,7 @@ tr:hover td{background:rgba(255,255,255,.015);}
   <div class="tab-pane" id="pane-stress">
     <div class="kpi-grid" id="stress-kpis"><div class="loading spin">loading stress-scenarios</div></div>
     <div class="panel">
-      <h3>Scenarios <span class="tag">probability-weighted</span></h3>
+      <h3>Scenarios <span class="tag">by share of signs met</span></h3>
       <div id="stress-table"></div>
     </div>
     <div class="panel">
@@ -527,10 +527,10 @@ function renderStress(d) {
   const second = sorted[1] || [];
 
   document.getElementById('stress-kpis').innerHTML = `
-    <div class="kpi pos"><div class="label">Top scenario</div><div class="val">${top.probability_pct}%</div><div class="sub">${top.name}</div></div>
+    <div class="kpi pos"><div class="label">Top scenario</div><div class="val">${top.key?top.probability_pct+'%':'—'}</div><div class="sub">${top.name||'no sign is met'}</div></div>
     <div class="kpi info"><div class="label">Runner-up</div><div class="val info">${second[1]?second[1].probability_pct:0}%</div><div class="sub">${second[1]?second[1].name:'—'}</div></div>
     <div class="kpi gold"><div class="label">Scenarios tracked</div><div class="val gold">${Object.keys(scenarios).length}</div><div class="sub">probe-weighted against live data</div></div>
-    <div class="kpi accent"><div class="label">Top winner</div><div class="val pos">${(d.top_winners||['—'])[0]||'—'}</div><div class="sub">prob-weighted return</div></div>
+    <div class="kpi accent"><div class="label">Top winner</div><div class="val pos">${((impact.top_5_winners||[])[0]||{}).ticker||'—'}</div><div class="sub">prob-weighted return</div></div>
   `;
 
   const rows = sorted.map(([k,s])=>{
@@ -539,19 +539,19 @@ function renderStress(d) {
     return `<tr>
       <td><b>${s.name||k}</b></td>
       <td><span class="pill ${cls}">${p}%</span></td>
-      <td class="t-mute">${s.probes_triggered||0}/${s.total_probes||0} probes</td>
-      <td class="t-info">${(s.top_winners||[]).slice(0,3).join(', ')}</td>
-      <td class="t-neg">${(s.top_losers||[]).slice(0,3).join(', ')}</td>
+      <td class="t-mute">${s.n_probes_matched||0} of ${s.n_probes_total||0} signs${s.n_probes_measured!=null&&s.n_probes_measured<s.n_probes_total?`, ${s.n_probes_total-s.n_probes_measured} without a reading`:''}</td>
+      <td class="t-info">${(s.winners||[]).slice(0,3).map(x=>x.ticker).join(', ')}</td>
+      <td class="t-neg">${(s.losers||[]).slice(0,3).map(x=>x.ticker).join(', ')}</td>
     </tr>`;
   }).join('');
   document.getElementById('stress-table').innerHTML = `
     <table>
-      <thead><tr><th>Scenario</th><th>Probability</th><th>Probes</th><th>Winners</th><th>Losers</th></tr></thead>
+      <thead><tr><th>Scenario</th><th>Signs met, by weight</th><th>Signs</th><th>Winners</th><th>Losers</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
 
   // Impact table — top 8 winners and losers
-  const impacts = Object.entries(impact)
+  const impacts = (impact.all||[]).map(r=>[r.ticker,r.expected_return_pct])
     .filter(([k,v])=>typeof v==='number')
     .sort((a,b)=>b[1]-a[1]);
   const winners = impacts.slice(0,8);

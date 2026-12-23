@@ -526,8 +526,27 @@
         let summaryData = {};
         let liquidityData = {};
 
+        // The gateway behind the panels below is retired. The bid-to-cover chart reads the auction desk's own file:
+        // the newest ordinary sale of each maturity (inflation-linked and floating-rate notes are left out).
+        async function loadLatestCover() {
+            try {
+                const r = await fetch('/data/auction-desk.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!r.ok) return;
+                const rows = ((await r.json()).auctions || []).filter(a => a && typeof a.btc === 'number' &&
+                    (a.instrument_kind === 'BILL' || a.instrument_kind === 'NOMINAL_COUPON'));
+                rows.sort((a, b) => String(b.auction_date).localeCompare(String(a.auction_date)));
+                const latest = {};
+                rows.forEach(a => {
+                    const term = a.instrument_kind === 'BILL' ? a.term : (a.original_term || a.term);
+                    if (ALL_INSTRUMENTS.includes(term) && !latest[term]) latest[term] = { latest_auction: { bid_to_cover_ratio: a.btc, auction_date: a.auction_date } };
+                });
+                if (!Object.keys(instrumentsData).length) { instrumentsData = latest; updateBTCComparisonChart(); instrumentsData = {}; }
+            } catch (e) { /* the chart stays empty */ }
+        }
+
         // Initialize Dashboard
         async function init() {
+            loadLatestCover();
             console.log('Initializing Treasury Multi-Instrument Dashboard with REAL DATA...');
             
             // Start clock

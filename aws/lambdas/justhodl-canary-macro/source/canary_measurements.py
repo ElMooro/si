@@ -21,7 +21,7 @@ DEFINITIONS = {
     "GDP": ("Billions of U.S. dollars", "Q", 200, "SAAR"),
     "DTWEXBGS": ("Index January 2006=100", "D", 11, "NSA"),
     "NEWORDER": ("Millions of U.S. dollars", "M", 100, "SA"),
-    "INDPRO": ("Index 2017=100", "M", 75, "SA"),
+    "INDPRO": ("Index 2022=100", "M", 75, "SA"),
     "DRTSCILM": ("Percent", "Q", 200, "NSA"),
     "NFCI": ("Index", "W", 21, "NSA"),
     "RECPROUSM156N": ("Percent", "M", 120, "NSA"),

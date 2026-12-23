@@ -56,7 +56,7 @@ from collections import defaultdict
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 S3_BUCKET = "justhodl-dashboard-live"
 JOURNAL_KEY = "data/trade-journal.json"
@@ -310,8 +310,10 @@ def build_journal_sidecar(all_calls):
                         if c.get("outcome_30d") and isinstance(c["outcome_30d"].get("return_pct"), (int, float))
                         and days_since(c.get("call_date", "")) <= 60]
     eval_30d_recent.sort(key=lambda c: -c["outcome_30d"]["return_pct"])
-    best = eval_30d_recent[:10]
-    worst = eval_30d_recent[-10:]
+    # A best call made money and a worst call lost it. With few calls the two ends of one list are the same calls,
+    # and four losses stood under "best" and "worst" alike.
+    best = [c for c in eval_30d_recent if c["outcome_30d"]["return_pct"] > 0][:10]
+    worst = [c for c in eval_30d_recent if c["outcome_30d"]["return_pct"] < 0][-10:]
     worst.reverse()  # show worst first
 
     # Compact ledger for /trades/ page

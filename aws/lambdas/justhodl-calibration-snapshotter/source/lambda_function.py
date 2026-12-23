@@ -4,8 +4,8 @@ Snapshots the live calibration state every Sunday 00:00 UTC into a versioned led
 so we can chart how each signal's weight and accuracy evolves week-over-week.
 
 Reads:
-  - SSM /justhodl/calibration/weights      → {signal: weight}
-  - SSM /justhodl/calibration/accuracy     → {signal: accuracy}
+  - calibration/weights.json               → {weights, accuracy_by_type} as the calibrator last wrote them
+    (SSM /justhodl/calibration/weights and /accuracy only when that file can't be read)
   - DynamoDB justhodl-outcomes (last 60d)  → outcome counts per signal type
 
 Writes:
@@ -68,6 +68,23 @@ def safe_get_ssm(name):
         return None
 
 
+def current_weights():
+    """(weights, accuracy, where they came from).
+
+    calibration/weights.json is the calibrator's whole output. An SSM parameter holds 8 KB at most; the weights outgrew
+    that in September 2026, the calibrator's SSM write has failed since, and the weekly copies taken from SSM repeated
+    one frozen set of 260 weights. SSM stays as the fallback, and the copy says which it is.
+    """
+    try:
+        doc = json.loads(S3.get_object(Bucket=BUCKET, Key="calibration/weights.json")["Body"].read())
+        if isinstance(doc.get("weights"), dict) and doc["weights"] and doc.get("generated_at"):
+            return doc["weights"], doc.get("accuracy_by_type") or {}, {"key": "calibration/weights.json", "generated_at": doc["generated_at"]}
+    except Exception as e:
+        print(f"[snapshotter] calibration/weights.json unreadable: {str(e)[:120]}")
+    return (safe_get_ssm("/justhodl/calibration/weights") or {}, safe_get_ssm("/justhodl/calibration/accuracy") or {},
+            {"key": "ssm:/justhodl/calibration/weights", "generated_at": None})
+
+
 def count_outcomes_60d():
     """Count non-legacy outcomes per signal_type over last 60 days."""
     cutoff = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat()
@@ -89,7 +106,7 @@ def count_outcomes_60d():
         last_key = resp.get("LastEvaluatedKey")
         pages += 1
         if not last_key or pages > 12:
-            break
+            break                        # past 12 pages the count is a sample: see outcome_counts_60d_complete
     return dict(counts), pages
 
 
@@ -181,9 +198,8 @@ def lambda_handler(event=None, context=None):
     now = datetime.now(timezone.utc)
     print(f"[snapshotter] starting at {now.isoformat()}")
 
-    # 1. Pull SSM
-    weights = safe_get_ssm("/justhodl/calibration/weights") or {}
-    accuracy_raw = safe_get_ssm("/justhodl/calibration/accuracy") or {}
+    # 1. The calibrator's weights as it last wrote them
+    weights, accuracy_raw, source = current_weights()
     excluded_weights = {k:v for k,v in weights.items() if __import__("plumbing_authority").legacy_signal(k)}
     weights = __import__("plumbing_authority").eligible_weights(weights)
     accuracy_raw = __import__("plumbing_authority").eligible_weights(accuracy_raw)
@@ -216,7 +232,10 @@ def lambda_handler(event=None, context=None):
 
     # 3. Build summary
     n_weights = len(weights)
-    n_calibrated_n30 = sum(1 for k, v in outcome_counts.items() if k in weights and v >= 30)
+    # Signals with 30 checked calls, by the calibrator's own counts. The scan above stops after 12 pages, so as the
+    # outcomes table grew it saw ever fewer of them (130 signals in August, 9 in December, 300 and more in truth).
+    graded_n = {k: m["n"] for k, m in accuracy_meta.items() if m.get("n") is not None}
+    n_calibrated_n30 = sum(1 for k, v in (graded_n or outcome_counts).items() if k in weights and v >= 30)
     weight_pairs = sorted(weights.items(), key=lambda x: -float(x[1]))
     median_weight = sorted([float(v) for v in weights.values()])[n_weights // 2] if n_weights else None
 
@@ -243,10 +262,11 @@ def lambda_handler(event=None, context=None):
         "calibrated_at": now.isoformat(),
         "available_at": now.isoformat(),
         "training_end_at": now.isoformat(),
-        "model_version": "calibrator-ssm-weights",
+        "model_version": "calibrator-weights",
+        "weights_source": source,
         "excluded_legacy_weights": excluded_weights,
         "exclusion_reason": "Crisis Plumbing historical buckets are audit-only, not qualified forecasting weights.",
-        "code_version": "snapshotter-2.0",
+        "code_version": "snapshotter-2.1",
         "point_in_time_rule": "usable for a decision only when available_at <= decision timestamp",
         "iso_week": label,
         "iso_year": iso_year,
@@ -257,6 +277,7 @@ def lambda_handler(event=None, context=None):
         "accuracy": {k: float(v) for k, v in accuracy.items()},
         "accuracy_meta": accuracy_meta,
         "outcome_counts_60d": outcome_counts,
+        "outcome_counts_60d_complete": pages <= 12,
         "summary": {
             "n_weights_total": n_weights,
             "n_accuracy_keys": len(accuracy),

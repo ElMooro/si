@@ -54,14 +54,14 @@ import urllib.parse
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import boto3
 
 from impact_mapper import (build as impact_build,
                            structural_row, beta_impact)
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/grid-queue.json"
 HIST_KEY = "data/grid-queue-history.json"
@@ -170,6 +170,14 @@ def _f(v):
         return float(s)
     except (TypeError, ValueError):
         return None
+
+
+def sheet_day(v):
+    """A spreadsheet stores a date as days since 1899-12-30 (42856.29 is 2017-05-01). Other text is kept as it is."""
+    n = _f(v)
+    if n is None or not 20000 <= n <= 80000:
+        return str(v or "").strip()[:24]
+    return (datetime(1899, 12, 30) + timedelta(days=int(n))).date().isoformat()
 
 
 def _find_header(rows, needles, scan=30):
@@ -298,7 +306,7 @@ def parse_caiso(gaps):
                 "fuel": (" + ".join(fuels[:3]) if fuels else "Unspecified")[:44],
                 "status": (r[c_stat] if c_stat is not None and c_stat < len(r) else "").strip()[:40],
                 "ia": (r[c_ia] if c_ia is not None and c_ia < len(r) else "").strip()[:40],
-                "online": (r[c_date] if c_date is not None and c_date < len(r) else "").strip()[:24],
+                "online": sheet_day(r[c_date] if c_date is not None and c_date < len(r) else ""),
             })
         return out
 
@@ -471,6 +479,11 @@ def _mk_iso(iso, rows, src, ia_detect, gaps, note=None):
     ia_mw = None
     if ia_detect != "none":
         ia_mw = round(sum((r.get("mw") or 0) for r in rows if _classify_ia(r)), 1)
+        if not ia_mw:
+            # not one signed project in a whole market means the file doesn't say, not that nobody signed
+            ia_mw, ia_detect = None, "not_readable"
+            if rows:
+                gaps.append("%s: which projects have a signed agreement can't be read from its file" % iso)
     if not rows:
         gaps.append("%s adapter parsed 0 rows" % iso)
     by_fuel = {}
@@ -1018,9 +1031,12 @@ def lambda_handler(event, context):
     # honest, no invented pp) + beta-estimated sectors once history earns n.
     _shock = velocity.get("national_ia_mw_per_month") \
         if velocity.get("status") == "LIVE" else 0
+    # the sector betas are measured on the RELATIVE change of the signed megawatts, so the shock is one too
+    _base = ia_nat - (_shock or 0)
+    _shock = (_shock or 0) / _base if _base > 0 else 0
     est_rows, est_missing = beta_impact(
         ["Utilities", "Industrials", "Energy"], "grid_executed_mw",
-        _shock or 0, kind="industry")
+        _shock, kind="industry")
     struct = [
         structural_row("Electrical Equipment (transformers/switchgear)",
                        "industry", "per-MW interconnection buildout demand "
@@ -1094,7 +1110,8 @@ def lambda_handler(event, context):
         "active_projects": queue["active_projects"],
         "withdrawn_mw": queue["withdrawn_mw"],
     })
-    hist["snapshots"] = hist["snapshots"][-400:]
+    # the very first run read 2 projects of 272; a book that small is a failed read, never a level
+    hist["snapshots"] = [h for h in hist["snapshots"] if (h.get("active_projects") or 0) >= 20][-400:]
     S3.put_object(Bucket=BUCKET, Key=HIST_KEY,
                   Body=json.dumps(hist, separators=(",", ":")),
                   ContentType="application/json")

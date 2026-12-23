@@ -198,17 +198,17 @@ function structuralCard(r, kind){
 
 function renderStructural(j){
   if(!j){ document.getElementById('restructGrid').innerHTML = '<div class="empty">Failed to load</div>'; return; }
-  const rest = j.restructuring||{}, bo = j.buildout||{};
-  document.getElementById('jumpStructural').textContent = (rest.n||0)+(bo.n||0);
+  const rest = j.restructuring||{}, bo = j.buildout||{}, dash = v => v==null?'—':v;
+  document.getElementById('jumpStructural').textContent = rest.n==null&&bo.n==null?'—':(rest.n||0)+(bo.n||0);
   document.getElementById('structuralStats').innerHTML = `
-    <div class="stat"><div class="n rd">${rest.n||0}</div><div class="l">Restructuring Filings</div></div>
-    <div class="stat"><div class="n gr">${bo.n||0}</div><div class="l">Buildout Filings</div></div>
+    <div class="stat"><div class="n rd">${dash(rest.n)}</div><div class="l">Restructuring Filings</div></div>
+    <div class="stat"><div class="n gr">${dash(bo.n)}</div><div class="l">Buildout Filings</div></div>
     <div class="stat"><div class="n">${j.window?j.window.days:''}d</div><div class="l">Lookback Window</div></div>
   `;
-  document.getElementById('restructCount').textContent = rest.n||0;
-  document.getElementById('buildoutCount').textContent = bo.n||0;
-  document.getElementById('restructGrid').innerHTML = (rest.items||[]).map(r=>structuralCard(r)).join('') || '<div class="empty">No Item 2.05 filings in this window</div>';
-  document.getElementById('buildoutGrid').innerHTML = (bo.items||[]).map(r=>structuralCard(r)).join('') || '<div class="empty">No buildout-language filings in this window</div>';
+  document.getElementById('restructCount').textContent = dash(rest.n);
+  document.getElementById('buildoutCount').textContent = dash(bo.n);
+  document.getElementById('restructGrid').innerHTML = (rest.items||[]).map(r=>structuralCard(r)).join('') || (rest.n==null?'<div class="empty">No reading: the SEC search did not answer</div>':'<div class="empty">No Item 2.05 filings in this window</div>');
+  document.getElementById('buildoutGrid').innerHTML = (bo.items||[]).map(r=>structuralCard(r)).join('') || (bo.n==null?'<div class="empty">No reading: the SEC search did not answer</div>':'<div class="empty">No buildout-language filings in this window</div>');
 }
 
 function renderDiscovery(j){
@@ -217,12 +217,12 @@ function renderDiscovery(j){
   document.getElementById('jumpDiscovery').textContent = (ipo.n||0)+(reg.n||0)+(tc.n||0);
   document.getElementById('discoveryStats').innerHTML = `
     <div class="stat"><div class="n cy">${ipo.n||0}</div><div class="l">IPOs (Filtered)</div></div>
-    <div class="stat"><div class="n vi">${reg.n||0}</div><div class="l">New Registrants</div></div>
+    <div class="stat"><div class="n vi">${reg.n==null?"—":reg.n}</div><div class="l">New Registrants${(reg.forms_missing||[]).length?" (no answer for "+esc(reg.forms_missing.join(", "))+")":""}</div></div>
     <div class="stat"><div class="n gr">${tc.n||0}</div><div class="l">Threshold Crossers</div></div>
     <div class="stat"><div class="n">${(j.coverage||{}).n_current_broad_universe||'—'}</div><div class="l">Broad Universe</div></div>
   `;
   document.getElementById('ipoCount').textContent = ipo.n||0;
-  document.getElementById('regCount').textContent = reg.n||0;
+  document.getElementById('regCount').textContent = reg.n==null?'—':reg.n;
   document.getElementById('crossCount').textContent = tc.n||0;
 
   document.getElementById('ipoTable').innerHTML = (ipo.items||[]).slice(0,25).map(r=>`
@@ -231,7 +231,7 @@ function renderDiscovery(j){
 
   document.getElementById('regTable').innerHTML = (reg.items||[]).slice(0,25).map(r=>`
     <tr><td class="sym">${esc(r.ticker||'TBD')}</td><td>${esc(r.company)}</td><td>${esc(r.registration_type)}</td><td>${esc(r.file_date)}</td></tr>
-  `).join('') || '<tr><td colspan="4" class="empty">No new registrants in this window</td></tr>';
+  `).join('') || (reg.n==null?'<tr><td colspan="4" class="empty">No reading: the SEC search did not answer</td></tr>':'<tr><td colspan="4" class="empty">No new registrants in this window</td></tr>');
 
   document.getElementById('crossNote').textContent = tc.note || '';
   if((tc.items||[]).length){
@@ -260,17 +260,18 @@ function talentCard(r){
 
 function renderTalent(j){
   if(!j){ document.getElementById('depGrid').innerHTML = '<div class="empty">Failed to load</div>'; return; }
-  document.getElementById('jumpTalent').textContent = j.n_total||0;
+  const dash = v => v==null?'—':v, none = t => j.n_total==null?'<div class="empty">No reading: the SEC search did not answer</div>':'<div class="empty">'+t+'</div>';
+  document.getElementById('jumpTalent').textContent = dash(j.n_total);
   document.getElementById('talentStats').innerHTML = `
-    <div class="stat"><div class="n">${j.n_total||0}</div><div class="l">Total 5.02 Filings</div></div>
-    <div class="stat"><div class="n rd">${j.n_departures||0}</div><div class="l">Departures</div></div>
-    <div class="stat"><div class="n gr">${j.n_appointments||0}</div><div class="l">Appointments</div></div>
-    <div class="stat"><div class="n cy">${j.n_classified||0}</div><div class="l">Text-Classified</div></div>
+    <div class="stat"><div class="n">${dash(j.n_total)}</div><div class="l">Total 5.02 Filings</div></div>
+    <div class="stat"><div class="n rd">${dash(j.n_departures)}</div><div class="l">Departures</div></div>
+    <div class="stat"><div class="n gr">${dash(j.n_appointments)}</div><div class="l">Appointments</div></div>
+    <div class="stat"><div class="n cy">${dash(j.n_classified)}</div><div class="l">Text-Classified</div></div>
   `;
-  document.getElementById('depCount').textContent = j.n_departures||0;
-  document.getElementById('appCount').textContent = j.n_appointments||0;
-  document.getElementById('depGrid').innerHTML = (j.departures||[]).map(talentCard).join('') || '<div class="empty">No departures classified in this window</div>';
-  document.getElementById('appGrid').innerHTML = (j.appointments||[]).map(talentCard).join('') || '<div class="empty">No appointments classified in this window</div>';
+  document.getElementById('depCount').textContent = dash(j.n_departures);
+  document.getElementById('appCount').textContent = dash(j.n_appointments);
+  document.getElementById('depGrid').innerHTML = (j.departures||[]).map(talentCard).join('') || none('No departures classified in this window');
+  document.getElementById('appGrid').innerHTML = (j.appointments||[]).map(talentCard).join('') || none('No appointments classified in this window');
 }
 
 async function loadAll(){

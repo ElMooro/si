@@ -20,9 +20,10 @@ this measures the FACTORS themselves. Output data/factor-returns.json +
 history data/history/factor-returns.json. Consumers: signal-board, page.
 """
 import json, math, time, statistics as st
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import boto3
 import finviz as FV
+from factory_core import session   # the exchange calendar: weekends and full holidays
 
 BUCKET, OUT = "justhodl-dashboard-live", "data/factor-returns.json"
 HIST = "data/history/factor-returns.json"
@@ -36,6 +37,17 @@ def _z(vals):
     if len(xs)<50: return {}
     mu, sd = st.fmean(xs), (st.pstdev(xs) or 1)
     return {"mu":mu,"sd":sd}
+
+def last_session(day):
+    """The newest exchange session on or before `day`: a run on a closed day measures that session again, not a new one."""
+    while not session(day):
+        day -= timedelta(days=1)
+    return day.isoformat()
+
+def sessions_only(hist):
+    """The stored days that were exchange sessions. Until 2026-12-23 a holiday was kept as a copy of the day before
+    (2026-07-03, 09-07, 11-26), so every total over it counted that day twice."""
+    return {d:v for d,v in hist.items() if session(date.fromisoformat(d))}
 
 def lambda_handler(event=None, context=None):
     t0=time.time()
@@ -109,8 +121,8 @@ def lambda_handler(event=None, context=None):
                 out[name]["top_decile_median_pe"]=round(sorted(pes)[len(pes)//2],1)
                 out[name]["universe_median_pe"]=round(sorted(upe)[len(upe)//2],1)
 
-    hist=_s3json(HIST,{}) or {}
-    today=datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    hist=sessions_only(_s3json(HIST,{}) or {})
+    today=last_session(datetime.now(timezone.utc).date())
     hist[today]={k:v.get("ls_ret_1d_pct") for k,v in out.items() if v.get("status")=="OK"}
     hist=dict(sorted(hist.items())[-750:])
     s3.put_object(Bucket=BUCKET,Key=HIST,Body=json.dumps(hist,separators=(",",":")).encode(),
@@ -133,15 +145,16 @@ def lambda_handler(event=None, context=None):
             "ranking":[k for k,_ in lead],"flags":flags,
             "read":"%s leading / %s lagging%s"%(lead[0][0],lead[-1][0]," · "+" ".join(flags) if flags else "") if lead else "n/a"}
 
-    doc={"engine":"justhodl-factor-returns","version":"1.0.0",
+    doc={"engine":"justhodl-factor-returns","version":"1.0.1",
          "generated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-         "universe_n":n,"factors":out,"deciles":deciles,"regime":regime,
+         "session":today,"universe_n":n,"factors":out,"deciles":deciles,"regime":regime,
          "history_days":len(hist),
          "chart":{k:[{"date":d,"value":round(sum(x[1].get(k) or 0 for x in days[:i+1]),2)} for i,(d,_) in enumerate(days)] for k in ("MOMENTUM","VALUE")} if len(days)>=2 else {},
          "method":("Daily long-short decile returns on the full FinViz Elite cross-section "
                    "(views 111/121/141/161 joined, %d investable after px>=3/mc>=300M/vol>=200k). "
                    "Characteristics exclude today's move; today's %%change measures the factor. "
-                   "History self-accumulates (z@40d). MOM crowding = top-decile $vol share + "
+                   "History self-accumulates over exchange sessions only (z@40d); 5 and 21-day totals and the "
+                   "chart are sums of daily spreads, not compounded returns. MOM crowding = top-decile $vol share + "
                    "valuation stretch. Distinct from factor-risk loadings & smart-beta scores."%n)}
     s3.put_object(Bucket=BUCKET,Key=OUT,Body=json.dumps(doc,separators=(",",":")).encode(),
                   ContentType="application/json",CacheControl="public, max-age=1800")

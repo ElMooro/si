@@ -80,7 +80,7 @@ class ConsumerCases(unittest.TestCase):
         class Clock(datetime):
             @classmethod
             def now(cls,tz=None):return datetime.fromisoformat(STAMP)
-        for loss in (-25,-5,None):
+        for loss in (-25,-5,0,None):
             written={}
             fixtures={'data/firm-stress.json':{'summary':{'worst_scenario':'GFC','worst_loss_pct':loss,'n_scenarios':15},'loss_limits':{'soft_pct':-12,'hard_pct':-20}},
                 'data/factor-risk.json':{'firm':{'net_market_beta':1,'var_99_1d_pct':2}},
@@ -98,6 +98,7 @@ class ConsumerCases(unittest.TestCase):
             self.assertIsNone(out['hedge_sleeve']['annualised_carry_pct'])
             self.assertIsNone(out['cost_benefit']['insurance_ratio']);self.assertIsNone(out['deltas']['annualised_carry_pp'])
             self.assertEqual(out['regime']['stance'],'WAIT')
+            if not loss:self.assertEqual(out['hedge_posture'],'NO STRESS FEED')     # an empty book is no reading, not a safe one
             self.assertNotIn('protection is cheap',out['cro_brief'])
 
     def test_every_consumer_packages_boundary(self):

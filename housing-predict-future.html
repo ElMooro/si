@@ -23,7 +23,7 @@ a{color:var(--cyan);text-decoration:none}
 <div id="board" class="table-region">Loading.</div>
 <div class="foot"><b>Built for:</b> the TV list Housing Predict Future, without inventing lumber, payroll, or delinquency levels.<br>
 <b>Data:</b> /data/construction-housing.json series[] for PERMIT and CSUSHPISA.<br>
-<b>Blank on purpose:</b> WPU081, RPONMBSD, USCONS, IPG321S, DRSFRMACBS, USHMI, USPHSIYY, XHGX, HGX.<br>
+<b>Blank on purpose:</b> WPU081, RPONMBSD, USCONS, IPG321S, DRSFRMACBS, XHGX, HGX.<br>
 <b>Not:</b> a replacement of construction-housing.html. Research only.</div>
 </div>
 <script>
@@ -32,13 +32,15 @@ function num(v){if(v==null||v==="")return null;var n=Number(v);return isFinite(n
 async function load(p){try{var r=await fetch(p,{cache:"no-store"});if(!r.ok)return null;return await r.json();}catch(e){return null;}}
 (async function(){
   var ch=await load("/data/construction-housing.json");
-  var by={};
+  var by={},cal=await load("/data/econ-calendar.json");
+  /* the newest US figure of one release in the economic calendar */
+  function released(name){return ((cal&&cal.recent)||[]).filter(function(e){return e&&e.country==="US"&&e.released&&String(e.event||"").indexOf(name)===0&&num(e.actual)!=null;}).sort(function(a,b){return a.date<b.date?1:-1;})[0]||null;}
   ((ch&&ch.series)||[]).forEach(function(s){if(s&&s.series_id)by[s.series_id]=s;});
   var rows=[
     {tv:"ECONOMICS:USBP",fred:"PERMIT",label:"Building permits (TV USBP)",map:true},
     {tv:"ECONOMICS:USCSHPIYY",fred:"CSUSHPISA",label:"Case-Shiller YoY (TV USCSHPIYY)",map:true,useYoy:true},
-    {tv:"ECONOMICS:USHMI",fred:"",label:"NAHB Housing Market Index",why:"TV vendor tag, no /data"},
-    {tv:"ECONOMICS:USPHSIYY",fred:"",label:"Pending home sales YoY",why:"TV vendor tag, no /data"},
+    {tv:"ECONOMICS:USHMI",fred:"",label:"NAHB Housing Market Index",why:"no release in the calendar's last 12 days",cal:"NAHB Housing Market Index"},
+    {tv:"ECONOMICS:USPHSIYY",fred:"",label:"Pending home sales YoY",why:"no release in the calendar's last 12 days",cal:"Pending Home Sales YoY",useYoy:true},
     {tv:"FRED:WPU081",fred:"WPU081",label:"PPI lumber and wood (WPU081)",why:"not on housing packet or canary"},
     {tv:"FRED:RPONMBSD",fred:"RPONMBSD",label:"RPONMBSD",why:"not on /data"},
     {tv:"FRED:USCONS",fred:"USCONS",label:"Construction payroll (USCONS)",why:"not on /data"},
@@ -55,6 +57,8 @@ async function load(p){try{var r=await fetch(p,{cache:"no-store"});if(!r.ok)retu
       if(r.useYoy){lvl=yoy;yoy=yoy;}
       if(lvl!=null)filled++;
     }
+    var c=r.cal?released(r.cal):null;
+    if(c){lvl=num(c.actual);yoy=r.useYoy?lvl:null;asof=c.date+(/\(([^)]+)\)/.test(c.event)?" ("+c.event.match(/\(([^)]+)\)/)[1]+")":"");st="economic calendar";filled++;}
     h+="<tr><td>"+esc(r.tv)+"</td><td>"+esc(r.fred||"")+"</td><td>"+esc(r.label)+"</td>";
     h+="<td class='r'>"+esc(lvl==null?"":String(lvl))+"</td><td class='r'>"+esc(yoy==null?"":yoy.toFixed(1)+"%")+"</td>";
     h+="<td>"+esc(asof)+"</td><td>"+esc(st)+"</td></tr>";

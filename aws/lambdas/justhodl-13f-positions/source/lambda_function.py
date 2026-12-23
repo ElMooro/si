@@ -92,7 +92,7 @@ import urllib.parse
 import urllib.request
 import urllib.error
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from collections import defaultdict
 
@@ -121,8 +121,11 @@ WATCHLIST = {
     "TWO_SIGMA":      "0001179392",
     "CITADEL":        "0001423053",
     "MILLENNIUM":     "0001273087",
-    "PERSHING":       "0001336528",
-    "GREENLIGHT":     "0001079114",
+    # 2026-12-23: Pershing files as PERSHING SQUARE INC. since the 2026-06-30 quarter (0001336528 stopped at 2026-03-31) and
+    # Greenlight's book is filed by DME Capital Management, LP since 2023-12-31 (same Green Brick stake on top, Nuvation
+    # line of the same 34,995 shares): both numbers and quarters are in data/institutions/managers.json. Scion stopped.
+    "PERSHING":       "0002026053",
+    "GREENLIGHT":     "0001489933",
     "SOROS":          "0001029160",
     "TIGER_GLOBAL":   "0001167483",
     "COATUE":         "0001135730",
@@ -1773,6 +1776,9 @@ def legacy_lambda_handler(event, context):
     # so the page can label a FINAL filing instead of it looking broken.
     for _f in successful:
         _st = (_cik_ovr.get(_f.get("fund_key")) or {}).get("status")
+        _per = str(_f.get("period_of_report") or "")[:10]
+        if _st == "deregistered" and _per >= (datetime.now(timezone.utc) - timedelta(days=210)).strftime("%Y-%m-%d"):
+            _st = None                 # the note was written about an older filer number; this one files
         if _st:
             _f["fund_status"] = _st
     successful = resolve_missing_tickers(successful)  # ops 3278b

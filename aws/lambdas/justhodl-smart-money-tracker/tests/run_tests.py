@@ -74,7 +74,7 @@ def test_bank_discovery_and_bank_performance_with_live_capped():
     lf.LIVE_FILER_CAP = 2
     rc = lf.lambda_handler({}, None)
     out = s3.written[lf.S3_KEY]
-    assert out["version"] == "2.1.1" and out["source_used"].startswith("fmp-walker bank institutional-ownership-latest (2026-10-25, 5 rows)"), out["source_used"]
+    assert out["version"] == "2.2.0" and out["source_used"].startswith("fmp-walker bank institutional-ownership-latest (2026-10-25, 5 rows)"), out["source_used"]
     fb = out["feed_basis"]
     assert fb["n_targets"] == 6 and fb["bank_feed_rows"] == 5, fb                             # 3 curated + 3 distinct discovered
     by_cik = {f["cik"]: f for f in out["filers"]}
@@ -109,6 +109,25 @@ def test_live_ladder_stands_when_the_bank_is_empty():
     assert {f["cik"] for f in out["filers"]} == {"0001067983", "0005555555"} and all(f["source"] == "fmp live" for f in out["filers"])
 
 
+def test_old_and_first_filings_are_in_no_ranking():
+    lf, bank, s3 = boot()
+    lf.WELL_KNOWN_FUNDS = [("0000000001", "NOW"), ("0000000002", "OLD"), ("0000000003", "FIRST"), ("0000000004", "ONE BEHIND")]
+    bank.latest = (None, None)
+
+    def row(date, mv, prev, pct):
+        return [{"date": date, "marketValue": mv, "previousMarketValue": prev, "changeInMarketValuePercentage": pct, "securitiesAdded": 9, "securitiesRemoved": 1, "performancePercentage": pct}]
+    bank.perf = {"0000000001": row("2026-09-30", 2e9, 1.9e9, 5.0), "0000000002": row("2023-12-31", 9e9, 1e9, 800.0),
+                 "0000000003": row("2026-09-30", 1e9, 0, 100), "0000000004": row("2026-06-30", 3e9, 2.9e9, 3.0)}
+    lf.fmp = lambda *a, **k: None
+    lf.lambda_handler({}, None)
+    out = s3.written[lf.S3_KEY]
+    assert [r["cik"] for r in out["summary"]["biggest_gainers"]] == ["0000000001", "0000000004"]
+    assert all("0000000002" not in [r["cik"] for r in v] for k, v in out["summary"].items() if k != "n_filers")
+    assert out["n_filers"] == 4 and out["n_filers_current"] == 3 and [r["cik"] for r in out["older_filings_left_out"]] == ["0000000002"]
+    first = next(f for f in out["filers"] if f["cik"] == "0000000003")
+    assert first["first_filing"] and first["qoq_change_pct"] is None
+
+
 def test_every_filer_number_has_its_real_name():
     sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "tests"))
     import test_manager_rosters
@@ -122,4 +141,5 @@ if __name__ == "__main__":
     print("ok test_live_ladder_stands_when_the_bank_is_empty")
     test_every_filer_number_has_its_real_name()
     print("ok test_every_filer_number_has_its_real_name")
-    print("3 tests passed")
+    test_old_and_first_filings_are_in_no_ranking()
+    print("4 tests passed")

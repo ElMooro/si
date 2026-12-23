@@ -243,7 +243,7 @@ INFLECTION_SIGNALS = {
         "category": "industrial_input",
     },
     # ── MACRO MANUFACTURING (FRED) ──
-    "ISM_PMI": {
+    "FACTORY_JOBS": {
         "src": "fred", "symbol": "MANEMP",
         "direction": "up_is_tight",
         "themes": ["XLI", "PAVE", "AIRR"],
@@ -319,14 +319,7 @@ INFLECTION_SIGNALS = {
         "src": "fred", "symbol": "MHHNGSP", "direction": "up_is_tight",
         "themes": ["XLE", "AMLP"],
         "description": "Henry Hub natural gas spot (real, monthly)", "category": "spot_energy"},
-    "PPI_SEMIS": {
-        "src": "fred", "symbol": "PCU33443344", "direction": "up_is_tight",
-        "themes": ["SMH", "SOXX"],
-        "description": "PPI semiconductors — producer pricing power, leads chip equities", "category": "ppi_tech"},
-    "PPI_STEEL": {
-        "src": "fred", "symbol": "WPU101", "direction": "up_is_tight",
-        "themes": ["SLX", "PICK"],
-        "description": "PPI metals & metal products (steel pricing)", "category": "ppi_base"},
+    # PPI_SEMIS and PPI_STEEL stood here: the same two series as SEMI_PPI and STEEL_PPI above, counted twice.
     "PPI_GRID_EQUIPMENT": {
         "src": "fred", "symbol": "WPU117409", "direction": "up_is_tight",
         "themes": ["GRID", "XLU"],
@@ -348,6 +341,10 @@ INFLECTION_SIGNALS = {
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# Survey balances run from -100 to +100 around zero: a percent change of one means nothing, a change in points does.
+BALANCES = {"DELIVERY_TIME_NY", "PRICES_PAID_PHILLY", "PRICES_PAID_NY"}
+
+
 # DATA FETCHERS
 # ─────────────────────────────────────────────────────────────────────────────
 def fetch_polygon_aggs(ticker, days_back=400):
@@ -462,6 +459,14 @@ def pct_change(series, days_back):
     return (latest["close"] / base["close"] - 1.0) * 100
 
 
+def point_change(series, days_back):
+    """Change in points over `days_back` calendar days, from the latest reading on or before that day."""
+    if not series or len(series) < 2:
+        return None
+    base = [b for b in series if b["date"] <= series[-1]["date"] - timedelta(days=days_back)]
+    return series[-1]["close"] - base[-1]["close"] if base else None
+
+
 def percentile_rank(series, lookback_days, current_value):
     """What percentile is current_value in vs last `lookback_days` of values?"""
     if not series:
@@ -494,11 +499,23 @@ def realized_vol(series, lookback_days=90):
     return std * (252 ** 0.5) * 100  # %
 
 
-def compute_metrics(bars):
-    """Compute all metric snapshots from bar history."""
+def compute_metrics(bars, balance=False):
+    """Compute all metric snapshots from bar history. A survey balance gets changes in points, not percent."""
     if not bars:
         return None
     latest = bars[-1]
+    if balance:
+        return {
+            "latest_value": round(latest["close"], 4),
+            "latest_date": latest["date"].isoformat(),
+            "n_bars": len(bars),
+            "change_unit": "points",
+            **{"pct_change_%dd" % n: None for n in (30, 90, 180, 365)},
+            **{"change_%dd_points" % n: _round(point_change(bars, n)) for n in (30, 90, 180, 365)},
+            "percentile_90d": percentile_rank(bars, 90, latest["close"]),
+            "percentile_365d": percentile_rank(bars, 365, latest["close"]),
+            "realized_vol_90d": None,
+        }
     return {
         "latest_value": round(latest["close"], 4),
         "latest_date": latest["date"].isoformat(),
@@ -537,9 +554,11 @@ def score_inflection(metrics, direction):
     if not metrics:
         return 0, "no_data"
 
-    pct_30 = metrics.get("pct_change_30d") or 0
-    pct_90 = metrics.get("pct_change_90d") or 0
-    pct_180 = metrics.get("pct_change_180d") or 0
+    # a balance is scored on its points (15 points earn what a 15% price move earns)
+    move = "change_%dd_points" if metrics.get("change_unit") == "points" else "pct_change_%dd"
+    pct_30 = metrics.get(move % 30) or 0
+    pct_90 = metrics.get(move % 90) or 0
+    pct_180 = metrics.get(move % 180) or 0
     pctl_365 = metrics.get("percentile_365d")
 
     # Sign multiplier — "up_is_tight" means positive moves contribute positively
@@ -679,7 +698,7 @@ def lambda_handler(event=None, context=None):
     signal_results = {}
     for name, bars in raw_bars.items():
         spec = INFLECTION_SIGNALS[name]
-        metrics = compute_metrics(bars)
+        metrics = compute_metrics(bars, balance=name in BALANCES)
         score, flag = score_inflection(metrics, spec["direction"])
         signal_results[name] = {
             "name": name,

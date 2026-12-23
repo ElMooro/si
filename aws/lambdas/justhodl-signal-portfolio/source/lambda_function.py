@@ -112,6 +112,26 @@ def make_signal_id(source, ticker, direction, signal_type, generated_at_date=Non
     return hashlib.sha1(raw.encode()).hexdigest()[:16]
 
 
+def pead_rationale(r):
+    """Why the name was bought, from the fields the earnings tracker writes. The two older names it no longer writes
+    read as "beat +0.0%, 1d +0.0%" for every company; a figure that is missing is now left out."""
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    bits = []
+    beat, eps, prior = num(r.get("eps_surprise_pct")), num(r.get("eps_actual")), num(r.get("eps_prior_quarter"))
+    if beat is not None:
+        bits.append(f"beat {beat:+.1f}%")
+    elif eps is not None and prior is not None and prior > 0:
+        bits.append(f"EPS {(eps / prior - 1) * 100:+.1f}% on the quarter before (no estimate to beat)")
+    elif eps is not None:
+        bits.append(f"EPS {eps:.2f} (no estimate to beat)")
+    move = num(r.get("return_1d_pct"))
+    if move is None:
+        move = num((r.get("returns") or {}).get("1d"))
+    if move is not None:
+        bits.append(f"1d {move:+.1f}%")
+    return "PEAD: " + (", ".join(bits) or "earnings figures missing from the feed")
+
+
 def harvest_signals():
     """Pull current signals from across the system and normalize to common schema."""
     signals = []
@@ -206,7 +226,7 @@ def harvest_signals():
                 "direction": "LONG",
                 "signal_type": "post_earnings_drift",
                 "score": r.get("pead_score", 80),
-                "rationale": f"PEAD: beat {r.get('eps_surprise_pct', 0):+.1f}%, 1d {r.get('return_1d_pct', 0):+.1f}%",
+                "rationale": pead_rationale(r),
                 "priority": 4,
             })
 

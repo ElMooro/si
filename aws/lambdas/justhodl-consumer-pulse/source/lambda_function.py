@@ -58,6 +58,10 @@ SERIES = [
     ("BABATOTALSAUS", "Business Applications (Census BFS)", "Labour Demand",  "m", False, 0.9),
 ]
 
+# Dollar totals that rise in nearly every year: their level always looks high against its own past,
+# so what is scored is the growth over a year, not the level.
+GROWS = {"RSAFS", "PCEC96", "DSPIC96"}
+
 FREQ = {
     "d": {"limit": 700, "zwin": 260, "mom": 20},
     "w": {"limit": 260, "zwin": 156, "mom": 4},
@@ -124,6 +128,17 @@ def to_index(z):
     return int(clamp(round(50 + 16.7 * z), 0, 100))
 
 
+def year_growth(obs):
+    """Newest-first (date, value) to newest-first (date, percent change on the same month a year before)."""
+    by_month = {d[:7]: v for d, v in obs}
+    out = []
+    for d, v in obs:
+        base = by_month.get("%04d-%s" % (int(d[:4]) - 1, d[5:7]))
+        if base:
+            out.append((d, (v / base - 1) * 100))
+    return out
+
+
 def process(series_id, name, group, freq, invert, weight):
     p = FREQ.get(freq, FREQ["m"])
     obs = fred(series_id, p["limit"])
@@ -131,6 +146,15 @@ def process(series_id, name, group, freq, invert, weight):
         return None
     vals = [v for _, v in obs]
     latest, latest_date = vals[0], obs[0][0]
+    growth = None
+    level_prior = vals[p["mom"]] if len(vals) > p["mom"] else vals[-1]
+    level_latest = latest
+    if series_id in GROWS:
+        grown = year_growth(obs)
+        if len(grown) < 24 or grown[0][0] != latest_date:
+            return None
+        vals = [v for _, v in grown]
+        latest = growth = vals[0]
     zwin = vals[:min(len(vals), p["zwin"])]
     sd = std(zwin)
     z = (latest - mean(zwin)) / sd if sd > 0 else 0.0
@@ -143,15 +167,19 @@ def process(series_id, name, group, freq, invert, weight):
     mc = clamp(mom_z * sign, -3.0, 3.0)
     contribution = 0.55 * zc + 0.45 * mc
     sig = five_state(contribution)
-    arrow = ("rising" if (latest - prior) > 0 else
-             "falling" if (latest - prior) < 0 else "flat")
+    latest = level_latest
+    arrow = ("rising" if (latest - level_prior) > 0 else
+             "falling" if (latest - level_prior) < 0 else "flat")
     return {
         "series": series_id, "name": name, "group": group, "frequency": freq,
         "latest": round(latest, 4), "latest_date": latest_date, "arrow": arrow,
         "level_z": round(zc, 2), "momentum_z": round(mc, 2),
         "contribution": round(contribution, 3), "weight": weight,
         "signal": sig, "signal_label": SIG_LABEL[sig],
-        "read": f"{name} {latest:g} ({arrow})",
+        "scored_on": "growth over a year" if growth is not None else "level",
+        "growth_yoy_pct": round(growth, 2) if growth is not None else None,
+        "read": (f"{name} {growth:+.1f}% on the year" if growth is not None
+                 else f"{name} {latest:g} ({arrow})"),
     }
 
 

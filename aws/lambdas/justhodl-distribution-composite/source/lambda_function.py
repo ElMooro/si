@@ -58,6 +58,7 @@ SIGNAL_TYPE_MAP = {
     "dark_distribution": "dist_dark",
     "radar_distributing": "dist_radar",
 }
+MIN_WEIGHT = 0.40       # evidence a name needs before it is ranked
 HALF_LIFE_D = {"insider_sell_cluster": 21, "svr_high": 10,
                "dark_distribution": 14, "radar_distributing": 7}
 SELL_WORDS = ("sell", "s", "sale", "d", "disposition", "s-sale")
@@ -181,13 +182,13 @@ def extract_radar_dist(j):
     if not isinstance(j, dict):
         return out
     rows = j.get("distributing") or []
-    if isinstance(rows, dict):
-        rows = list(rows.values())
+    if isinstance(rows, dict):                # accumulation-radar groups its rows: {stocks: [...], etfs: [...], countries: [...]}
+        rows = rows["stocks"] if isinstance(rows.get("stocks"), list) else list(rows.values())
     for c in rows if isinstance(rows, list) else []:
         if not isinstance(c, dict):
             continue
         tk = (c.get("ticker") or c.get("symbol") or "").upper()
-        v = c.get("score") or c.get("distribution_score") or c.get("composite")
+        v = next((c[k] for k in ("score", "distribution_score", "composite", "top_score") if c.get(k) is not None), None)
         if tk and v is not None:
             try:
                 out[tk] = float(v)
@@ -210,7 +211,8 @@ def lambda_handler(event=None, context=None):
     for name, m in (("insider_trades", sells), ("finra_short", svr),
                     ("dark_pool", darkd), ("radar", radard)):
         if raw.get(name) is not None and not m:
-            feeds_missing.append({"feed": name, "reason": "read_ok_but_zero_rows"})
+            withheld = raw[name].get("calls_eligible") is False if isinstance(raw[name], dict) else False
+            feeds_missing.append({"feed": name, "reason": "withheld_upstream_descriptive_research_no_vote" if withheld else "read_ok_but_zero_rows"})
 
     learned_w, weights_meta = ew_blend(WEIGHTS, SIGNAL_TYPE_MAP)
     FEED_OF = {"insider_sell_cluster": "insider_trades", "svr_high": "finra_short",
@@ -245,9 +247,11 @@ def lambda_handler(event=None, context=None):
     for m in norm.values():
         tickers |= set(m)
 
-    n_live_t1 = sum(1 for k in ("insider_sell_cluster", "svr_high") if norm.get(k))
-    state = "OK" if n_live_t1 >= 1 and len(norm.get("svr_high", {})) + \
-        len(norm.get("insider_sell_cluster", {})) > 0 else "INSUFFICIENT_DATA"
+    # A name needs tier-1 evidence and MIN_WEIGHT in all. When the live feeds together cannot reach that, an empty
+    # list is no reading; it is not a quiet market.
+    live = [k for k in eff_w if norm.get(k)]
+    state = "OK" if any(TIER[k].startswith("tier_1") for k in live) and \
+        sum(eff_w[k] for k in live) >= MIN_WEIGHT else "INSUFFICIENT_DATA"
 
     names = []
     for tk in tickers:
@@ -260,7 +264,7 @@ def lambda_handler(event=None, context=None):
                               "residualized": bool(resid_applied.get(k))})
                 score += w * v
                 wsum += w
-        if wsum < 0.40:
+        if wsum < MIN_WEIGHT:
             continue
         if not [p for p in parts if p["evidence_tier"].startswith("tier_1")]:
             continue
@@ -328,7 +332,7 @@ def lambda_handler(event=None, context=None):
         print("signal emit: %s" % e)
 
     out = {
-        "engine": "distribution-composite", "version": "1.0",
+        "engine": "distribution-composite", "version": "1.0.1",
         "engine_class": "distribution_evidence_composite",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - t0, 1),

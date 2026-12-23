@@ -53,7 +53,7 @@ a{color:var(--cyan);text-decoration:none}
 </div>
 <div id="feed" aria-live="polite"></div>
 <h2>Received source evidence</h2>
-<p>Complete packets up to 4 MiB each are retained in this tab. A denied, malformed, oversized or unavailable packet is not an empty result. Packet clocks are reported verbatim; explicit event clocks sort changes, with undated entries last. These research records do not establish investment authority.</p>
+<p>Complete packets up to 4 MiB each, and up to 24 MiB for the setups, are retained in this tab. A denied, malformed, oversized or unavailable packet is not an empty result. Packet clocks are reported verbatim; explicit event clocks sort changes, with undated entries last. These research records do not establish investment authority.</p>
 <div id="research-sources"></div>
 </main>
 <script src="/jh-evidence-io.js"></script>
@@ -69,7 +69,7 @@ a{color:var(--cyan);text-decoration:none}
   };
   const status = document.getElementById('research-status');
   try {
-    const receipts = Object.fromEntries(await Promise.all(Object.entries(URLS).map(async ([k,u]) => [k, await R.receive(u)])));
+    const receipts = Object.fromEntries(await Promise.all(Object.entries(URLS).map(async ([k,u]) => [k, await R.receive(u, k === 'bestSetups' ? {limit:24*1024*1024, timeoutMs:30000} : {})])));
     const model = R.nowModel(receipts);
     status.textContent = R.receivedSummary(receipts);
     R.showSources(document.getElementById('research-sources'), receipts);

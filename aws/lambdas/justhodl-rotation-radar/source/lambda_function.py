@@ -33,7 +33,7 @@ BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/rotation-radar.json"
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 ANTHROPIC_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 UA = {"User-Agent": "JustHodl Research admin@justhodl.ai"}
 
 
@@ -201,11 +201,13 @@ def stats(xs):
     if not xs:
         return None
     xs.sort()
-    return {"n": len(xs), "median_pct": xs[len(xs) // 2],
+    return {"n": len(xs), "median_pct": round((xs[(len(xs) - 1) // 2] + xs[len(xs) // 2]) / 2, 1),
             "pos_pct": round(100 * sum(1 for x in xs if x > 0) / len(xs), 1)}
 
 
-def live_state(series):
+def live_state(series, thrust_pct=25.0):
+    """Same rule as thrust_events: `thrust_pct` off a 180-day low that is at most 60 sessions old. The appetite ratios of
+    stocks use 12, so their live flag must too (it stayed off after the 2026-12-01 high-beta signal)."""
     d = [x for x, _ in series]
     v = [x for _, x in series]
     if len(v) < 200:
@@ -218,7 +220,7 @@ def live_state(series):
             "days_since_180d_low": len(v) - 1 - lo_idx,
             "vs_365d_high_pct": round((v[-1] / hi365 - 1) * 100, 1),
             "mom_20d_pct": round((v[-1] / v[-21] - 1) * 100, 1) if len(v) > 21 else None,
-            "thrust_live": bool((v[-1] / lo180 - 1) * 100 >= 25
+            "thrust_live": bool((v[-1] / lo180 - 1) * 100 >= thrust_pct
                                  and len(v) - 1 - lo_idx <= 60)}
 
 
@@ -297,7 +299,7 @@ def lambda_handler(event=None, context=None):
                      "iwm_rel": {str(w): stats([r["iwm_rel_fwd"][w] for r in rows])
                                   for w in (30, 90, 180)},
                      "xbi_90": stats([r["xbi_fwd_90"] for r in rows]),
-                     "live": live_state(ser)}
+                     "live": live_state(ser, 12.0)}
     out["equity"] = {"definition": "ratio makes 180d low then ≥12% off-low within "
                                      "60 sessions; sequels on IWM/SPY relative + XBI",
                       "ratios": eq}

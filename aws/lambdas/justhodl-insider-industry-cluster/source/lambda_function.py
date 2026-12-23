@@ -46,7 +46,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/insider-industry-cluster.json"
 HIST_KEY = "data/insider-industry-cluster-history.json"
@@ -60,6 +60,22 @@ HIST_MIN = 8               # observations before z activates
 # cluster. Participation floor is what separates a real peer signal from
 # the permanent background hum of large, retail-dense industries.
 MIN_PARTICIPATION_PCT = 4.0
+# 2026-12-23: the feed behind the counts grew several fold (regional banks 11 companies on Oct 2, 86 on Dec 23), so
+# a count from a smaller feed is no base rate for today's. Only days on which the feed saw a comparable number of
+# buying companies count; with too few of them z is unknown and nothing is confirmed.
+COMPARABLE_FEED = (2 / 3, 3 / 2)
+
+
+def comparable_days(obs, today, now_total):
+    """Days whose buying companies over all listed industries are within COMPARABLE_FEED of today's."""
+    totals = defaultdict(int)
+    for rec in obs.values():
+        for day, v in rec.items():
+            if isinstance(v, (int, float)):
+                totals[day] += v
+    if not now_total:
+        return set()
+    return {d for d, n in totals.items() if d != today and COMPARABLE_FEED[0] <= n / now_total <= COMPARABLE_FEED[1]} | {today}
 
 
 def _load(key):
@@ -139,6 +155,9 @@ def lambda_handler(event, context):
     hist = _load(HIST_KEY) or {"obs": {}}
     today = started.strftime("%Y-%m-%d")
 
+    now_total = sum(n for n in (len(set(a["companies"])) for a in agg.values()) if n >= MIN_COMPANIES)
+    same_feed = comparable_days(hist["obs"], today, now_total)
+
     out_rows = []
     for ind, a in agg.items():
         comps = sorted(set(a["companies"]))
@@ -157,7 +176,7 @@ def lambda_handler(event, context):
         # self-building base rate: is this industry unusual FOR ITSELF?
         rec = hist["obs"].setdefault(ind, {})
         rec[today] = n_co
-        vals = [v for v in rec.values() if isinstance(v, (int, float))]
+        vals = [v for d, v in rec.items() if d in same_feed and isinstance(v, (int, float))]
         z = None
         if len(vals) >= HIST_MIN:
             mu = sum(vals) / len(vals)
@@ -250,6 +269,10 @@ def lambda_handler(event, context):
             "strong_companies": STRONG_COMPANIES,
             "min_listed_for_rate": MIN_LISTED,
             "min_participation_pct": MIN_PARTICIPATION_PCT,
+            "buying_companies_counted": now_total,
+            "comparable_history_days": len(same_feed),
+            "history_basis": "z compares only with days on which the feed saw a comparable number of buying companies; "
+                             "z is empty until there are %d of them." % HIST_MIN,
         },
         "method": ("Breadth is DISTINCT COMPANIES, not transactions or dollars — "
                    "counting transactions rewards one insider filing five times "

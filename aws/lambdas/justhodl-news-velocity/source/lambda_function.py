@@ -47,7 +47,7 @@ import io, json, os, time, urllib.request, urllib.error
 from datetime import datetime, timezone
 import boto3
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 
 S3_BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "data/news-velocity.json"
@@ -62,6 +62,7 @@ REQUEST_INTERVAL_SEC = 10.0  # GDELT actual rolling-window limit is stricter tha
 GDELT_BASE = "https://api.gdeltproject.org/api/v2/doc/doc"
 
 # Trimmed to top 15 by mkt cap — full universe + 6s throttle = 90s, fits hourly schedule
+MIN_FOR_REGIME = 8   # half of the list: fewer says nothing about attention as a whole
 UNIVERSE = [
     "AAPL", "MSFT", "GOOGL", "AMZN", "NVDA", "META", "TSLA", "AVGO",
     "JPM", "WMT", "LLY", "V", "UNH", "XOM", "MA",
@@ -253,10 +254,18 @@ def analyze_ticker(ticker):
 # COMPOSITE
 # ═══════════════════════════════════════════════════════════════════════════
 
+def usable_prior(prior, today):
+    """A company the source did not answer for keeps its last reading for up to three days, never longer."""
+    try:
+        return prior.get("z_score_30d") is not None and (today - datetime.strptime(prior["current_date"], "%Y-%m-%d").date()).days <= 3
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return False
+
+
 def classify_regime(results):
     valid = [r for r in results if not r.get("err")]
-    if not valid:
-        return "UNKNOWN", "No data"
+    if len(valid) < MIN_FOR_REGIME:
+        return "UNKNOWN", f"No reading: the source answered for {len(valid)} companies, and {MIN_FOR_REGIME} are needed"
 
     surges = [r for r in valid if r.get("velocity_flag") == "SURGE"]
     elevated = [r for r in valid if r.get("velocity_flag") in ("SURGE", "ELEVATED")]
@@ -341,18 +350,9 @@ def lambda_handler(event, context):
     n_recovered = 0
     for r in errored:
         prior = prior_by_ticker.get(r["ticker"])
-        # Only merge if prior exists, is recent (<6h old), and has real data
-        if prior and prior.get("z_score_30d") is not None:
-            prior_age_hr = None
-            try:
-                prior_date = prior.get("current_date", "")
-                if prior_date:
-                    # Just check we have a value — assume prior is valid if exists
-                    merged = {**prior, "ticker": r["ticker"], "from_prior_cache": True,
-                              "current_err": r.get("err")}
-                    merged_results.append(merged)
-                    n_recovered += 1
-            except Exception: pass
+        if usable_prior(prior, datetime.now(timezone.utc).date()):
+            merged_results.append({**prior, "ticker": r["ticker"], "from_prior_cache": True, "current_err": r.get("err")})
+            n_recovered += 1
     print(f"  recovered {n_recovered} tickers from prior sidecar")
     valid = merged_results  # rebuild valid set after merge
 
@@ -385,11 +385,12 @@ def lambda_handler(event, context):
         ],
     }
 
-    regime, signal = classify_regime(results)
-    regime_changed = (prior_regime != regime) if prior_regime else False
+    regime, signal = classify_regime(valid)
+    regime_changed = bool(prior_regime and prior_regime != regime and "UNKNOWN" not in (prior_regime, regime))
 
     by_ticker = {r["ticker"]: {k: v for k, v in r.items() if k != "started_at"}
                   for r in results}
+    by_ticker.update({r["ticker"]: {k: v for k, v in r.items() if k != "started_at"} for r in valid})   # one list for tiles, table and ranking
 
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -401,6 +402,8 @@ def lambda_handler(event, context):
         "n_tickers": len(UNIVERSE),
         "n_with_data": len(valid),
         "n_with_err": len(results) - len(valid),
+        "n_fresh": len(valid) - n_recovered,
+        "n_from_earlier_run": n_recovered,
         "n_surge": sum(1 for r in valid if r.get("velocity_flag") == "SURGE"),
         "n_elevated": sum(1 for r in valid if r.get("velocity_flag") == "ELEVATED"),
         "n_subdued": sum(1 for r in valid if r.get("velocity_flag") == "SUBDUED"),

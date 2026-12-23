@@ -93,15 +93,29 @@ footer{text-align:center;padding:32px;color:var(--dim);font-size:12px;border-top
 <div class="logo"><a href="/" class="nb">Back</a><h1>ML Predictions Engine</h1><span>v2.0</span></div>
 <div class="hmeta"><span><span class="dot"></span><span id="as">Loading...</span></span><span id="lu"></span></div>
 </header>
-<div class="ctr" id="app"><div class="ld"><div class="sp"></div>Loading predictions from 19+ agents...</div></div>
-<footer>JustHodl.AI ML Predictions Engine | 23 agents | 650+ indicators | Auto-refreshes every 5 min</footer>
+<div class="ctr" id="app"><div class="ld"><div class="sp"></div>Loading predictions...</div></div>
+<footer>JustHodl.AI ML Predictions Engine; its age stands at the top</footer>
 <script>
 var DATA_URL="https://justhodl-dashboard-live.s3.amazonaws.com/predictions.json";
 function cc(s){return s>=75?"#56d364":s>=60?"#3fb950":s>=45?"#d29922":s>=30?"#f85149":"#ff7b72"}
 function sc(s){return s>=75?"sb2":s>=60?"bu":s>=45?"ne":s>=30?"be":"sbr"}
 function fmt(n){if(!n||n===0)return"-";if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1)+"M";if(Math.abs(n)>=1e3)return(n/1e3).toFixed(1)+"K";return typeof n==="number"?n.toFixed(2):n}
 
+/* The engine behind this page stopped. A file older than three days is shown as history: its age, no live mark, no calls. */
+function daysOld(d){var t=Date.parse(d&&d.generated_at);return isFinite(t)?(Date.now()-t)/864e5:null;}
+function showOld(d,n){
+var mark=document.querySelector(".logo span"),dot=document.querySelector(".dot");
+if(mark){mark.textContent=n==null?"NO DATE":"STOPPED";mark.style.background="var(--red)";mark.style.color="#fff";}
+if(dot){dot.style.background="var(--red)";dot.style.boxShadow="none";}
+var day=n==null?"an unknown day":new Date(d.generated_at).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
+document.getElementById("as").textContent=n==null?"Date of the file unknown":Math.floor(n)+" days old";
+document.getElementById("lu").textContent="Last written "+day;
+var L=[["/decisions.html","Final decisions","the verdict per topic, drawn from all engines"],["/signals.html","Signal scorecard","which signals have a record"],["/liquidity.html","Liquidity","the Fed\u2019s balance sheet, the Treasury\u2019s cash and reverse repo"],["/risk.html","Risk","volatility, credit and the curve today"],["/rotation/index.html","Sectors","who leads and who lags the S&P 500"]].filter(function(x){return ["/decisions.html", "/signals.html", "/liquidity.html", "/risk.html", "/rotation/index.html"].indexOf(x[0])>=0;});
+document.getElementById("app").innerHTML="<div class='sec'><div class='st'>This engine has stopped</div><p style='font-size:15px;line-height:1.6;max-width:70ch'>Its last file was written on "+day+(n==null?"":", "+Math.floor(n)+" days ago")+". The trades, targets and scores in it were worked out from prices of that day, so none of them is shown here.</p><p style='font-size:14px;line-height:1.7;color:var(--dim);margin-top:14px'>Current readings are on these pages:</p><ul style='margin:8px 0 0 20px;line-height:1.9;font-size:14px'>"+L.map(function(x){return "<li><a href='"+x[0]+"' style='color:var(--cyan)'>"+x[1]+"</a> \u2014 "+x[2]+"</li>";}).join("")+"</ul></div>";
+}
+
 function render(d){
+var age=daysOld(d);if(age==null||age>3){showOld(d,age);return;}
 var app=document.getElementById("app");
 var es=d.executive_summary||{};
 var liq=d.liquidity||{};
@@ -128,7 +142,7 @@ h+="</div>";
 var lp=liq.predictions||{};
 h+="<div class='sec'><div class='st'>Liquidity Analysis</div><div class='g4'>";
 h+="<div class='m'><div class='ml2'>Score</div><div class='mv' style='color:"+cc(liq.score||0)+"'>"+(liq.score||0)+"</div><div class='sb'><div class='sf' style='width:"+(liq.score||0)+"%;background:"+cc(liq.score||0)+"'></div></div></div>";
-h+="<div class='m'><div class='ml2'>Net Liquidity</div><div class='mv'>"+fmt(liq.net_liquidity)+"</div></div>";
+h+="<div class='m'><div class='ml2'>Net Liquidity</div><div class='mv'>"+(liq.tga?fmt(liq.net_liquidity):"No reading (Treasury cash missing)")+"</div></div>";
 h+="<div class='m'><div class='ml2'>Fed Balance Sheet</div><div class='mv'>"+fmt(liq.fed_balance_sheet)+"</div></div>";
 h+="<div class='m'><div class='ml2'>Reverse Repo</div><div class='mv'>"+fmt(liq.reverse_repo)+"</div></div>";
 h+="</div><div class='g4' style='margin-top:12px'>";

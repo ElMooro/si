@@ -171,7 +171,7 @@ footer a{color:var(--t2)}
 
   <div class="section" style="margin-top:32px">
     <h2>All signals</h2>
-    <p class="sub">Every signal type the system tracks, best grade first. "Likely at least" is the lower edge of the 95% range for the hit rate (Wilson), so a small sample cannot look better than it is.</p>
+    <p class="sub">Every signal type the system tracks, best grade first. "Likely at least" is the lower edge of the 95% range for the hit rate (Wilson), so a small sample cannot look better than it is. It treats every check as a separate test: where the calls cover only one or two separate periods, the row says so. A signal on the S&amp;P 500 itself has no excess over it (—). The <a href="/engine-leaderboard.html" style="color:var(--cyan)">Engine leaderboard</a> counts one check per call, so its figures can differ.</p>
     <div class="tbl-wrap">
       <div class="tbl-head"><h3>Signal by signal</h3><p>Click column headers to sort.</p></div>
       <table id="all-signals">
@@ -230,7 +230,10 @@ async function load(){
   if(upd) document.getElementById("meta-updated").innerHTML = `<b>Updated</b> ${upd.toLocaleString()}`;
 
   const minN = (sc.thresholds || {}).min_sample || 15;
-  const rows = sc.scorecard.map(x => ({
+  /* a name that repeats another's calls (is_copy_of) is not a second record: it is named on the row it copies */
+  const all = sc.scorecard, copies = all.filter(x => x.is_copy_of);
+  const rows = all.filter(x => !x.is_copy_of).map(x => ({
+    also: x.same_record_as || [], side: x.n_scored && x.n_up_calls === x.n_scored ? "up" : x.n_scored && x.n_down_calls === x.n_scored ? "down" : null, first: x.first_call, last: x.last_call, periods: x.n_separate_periods,
     signal_type: x.signal_type, grade: x.grade && x.grade !== "—" ? x.grade : null, hit: x.hit_rate, lb: x.wilson_lb,
     n: x.n_scored || 0, ret: x.avg_return_pct, ex: x.net_alpha_mean_excess_pct, status: x.status, hits: x.hits || 0,
   }));
@@ -241,14 +244,14 @@ async function load(){
   document.getElementById("kpi-outcomes").textContent = num(sc.n_outcomes_scored);
   document.getElementById("kpi-acc").innerHTML = nScored ? `${(nHits / nScored * 100).toFixed(1)}<span style="font-size:18px;color:var(--t3)">%</span>` : "—";
   document.getElementById("kpi-rated").textContent = num(sc.n_signals_graded);
-  document.getElementById("kpi-rated-sub").textContent = `≥${minN} scored outcomes`;
+  document.getElementById("kpi-rated-sub").textContent = `≥${minN} scored outcomes` + (copies.length ? ` · ${copies.length} names repeat the same calls as another and are shown with it` : "");
   document.getElementById("foot-n").textContent = `${num(sc.n_outcomes_scored)} scored outcomes across ${num(sc.n_signals_tracked)} signal types.`;
 
   const byLb = graded.slice().sort((a, b) => (b.lb ?? -1) - (a.lb ?? -1) || b.n - a.n);
   document.getElementById("top-perfs").innerHTML = renderPerfList(byLb.slice(0, 8));
   document.getElementById("worst-perfs").innerHTML = renderPerfList(byLb.slice().reverse().slice(0, 8));
   drawAll(rows);
-  document.getElementById("portfolio-block").innerHTML = renderAlpha((sc.alpha || {}).leaderboard || [], (sc.alpha || {}).round_trip_cost_pct);
+  document.getElementById("portfolio-block").innerHTML = renderAlpha(((sc.alpha || {}).leaderboard || []).filter(v => !copies.some(c => c.signal_type === v.signal_type)), (sc.alpha || {}).round_trip_cost_pct);
 }
 
 function drawAll(rows){
@@ -289,6 +292,15 @@ function bar(v, kind){
   return `<div class="bar-bg"><div class="bar ${kind||""}" style="width:${pct}%"></div></div><span style="font-size:12px;color:var(--t2)">${pct.toFixed(1)}%</span>`;
 }
 
+/* a hit rate belongs to its own calls: when they were made, and whether that was one stretch of market */
+function whenMade(s){
+  const day = v => new Date(v + "T12:00:00Z").toLocaleDateString("en-US", {month: "short", day: "numeric", timeZone: "UTC"});
+  const bits = [];
+  if(s.periods && s.periods < 3 && s.first) bits.push(s.first === s.last ? `all calls made on ${day(s.first)}` : `all calls made ${day(s.first)} to ${day(s.last)}, ${s.periods} separate period${s.periods === 1 ? "" : "s"}` + (s.side ? `, every one of them ${s.side}` : ""));
+  if(s.also.length) bits.push("same calls as " + s.also.join(", "));
+  return bits.length ? `<div style="color:var(--t3);font-size:10px;font-weight:400;white-space:normal">${bits.join(" · ")}</div>` : "";
+}
+
 function renderPerfList(list){
   if(!list.length) return `<div class="empty">No graded signals yet.</div>`;
   return `<table style="margin-top:6px"><thead><tr>
@@ -297,7 +309,7 @@ function renderPerfList(list){
     list.map(s=>{
       const cls = s.hit>=.55 ? "up" : s.hit<=.45 ? "down" : "flat";
       return `<tr>
-        <td class="tname">${s.signal_type}</td>
+        <td class="tname">${s.signal_type}${whenMade(s)}</td>
         <td>${s.grade||"—"}</td>
         <td class="num ${cls}">${pct(s.hit)}</td>
         <td class="num">${pct(s.lb)}</td>
@@ -314,7 +326,7 @@ function renderAllSignals(rows){
     const cls = s.grade==="A"||s.grade==="B" ? "row-good" : s.grade==="F" ? "row-bad" : "row-okay";
     const tag = s.status==="ACTIVE" ? `<span class="tag cyan">graded</span>` : `<span class="tag">too few outcomes</span>`;
     return `<tr class="${cls}">
-      <td class="tname">${s.signal_type}</td>
+      <td class="tname">${s.signal_type}${whenMade(s)}</td>
       <td>${s.grade||"—"}</td>
       <td class="num ${accColor(s.hit)}"><b>${pct(s.hit)}</b></td>
       <td class="num">${pct(s.lb)}</td>

@@ -24,7 +24,7 @@ try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/
     _polygon_bankfirst_install()
 except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
-import io, json, os, time, urllib.request, urllib.error, urllib.parse
+import calendar, io, json, os, time, urllib.request, urllib.error, urllib.parse
 from collections import defaultdict
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
@@ -284,6 +284,31 @@ def keyword_match(text, variants):
     return matches
 
 
+def window_days(articles, now, complete):
+    """Days the collected articles really cover, up to 30. The page cap stops the list early when news is dense
+    (6,000 articles were about 11 days in December 2026), so the oldest article sets the length, not the request."""
+    if complete:
+        return 30.0
+    oldest = min((a.get("published_utc") or "" for a in articles if a.get("published_utc")), default="")
+    try:
+        seen = calendar.timegm(time.strptime(oldest[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return None
+    return min(30.0, max((now - seen) / 86400, 0.1))
+
+
+def paces(n_today, n_7d, n_all, covered, now):
+    """Articles per day on each window, and the two ratios. `n_today` counts yesterday and today (UTC), so it spans
+    one day plus the part of today that has passed; the six days before it are the yardstick."""
+    part = (now % 86400) / 86400
+    recent = n_today / (1 + part)
+    avg7 = (n_7d - n_today) / 6 if n_7d > n_today else 0
+    avg_all = n_all / covered if covered else None
+    # with less than two weeks in hand the "month" is mostly this very week, so there is nothing to compare
+    accel_month = (n_7d / (7 + part)) / max(avg_all, 0.3) if covered and covered >= 14 and avg_all else None
+    return {"avg7": avg7, "avg30": avg_all, "today": recent / max(avg7, 0.5), "month": accel_month}
+
+
 def lambda_handler(event=None, context=None):
     started = time.time()
     deadline_at = started + TIMEOUT_BUDGET_S
@@ -302,6 +327,7 @@ def lambda_handler(event=None, context=None):
         else:
             articles, cursor = fetch_news_page(published_gte=thirty_days_ago)
         if not articles:
+            cursor = cursor or "stopped"      # a refused or empty page is not the end of the 30 days
             break
         articles_all.extend(articles)
         page += 1
@@ -311,6 +337,8 @@ def lambda_handler(event=None, context=None):
 
     if not articles_all:
         return {"statusCode": 200, "body": json.dumps({"n": 0, "reason": "no articles"})}
+
+    covered = window_days(articles_all, started, complete=not cursor)
 
     # Build date buckets
     today_str = time.strftime("%Y-%m-%d")
@@ -364,12 +392,9 @@ def lambda_handler(event=None, context=None):
         n_30d = tc["last_30d"]
 
         # Average per day
-        avg_per_day_30d = n_30d / 30
-        avg_per_day_7d_excl_today = (n_7d - n_today) / 6 if n_7d > n_today else 0
-
-        # Acceleration ratios
-        accel_today_vs_7d = n_today / max(avg_per_day_7d_excl_today, 0.5)
-        accel_7d_vs_30d = (n_7d / 7) / max(avg_per_day_30d, 0.3) if avg_per_day_30d > 0 else 0
+        pace = paces(n_today, n_7d, n_30d, covered, started)
+        avg_per_day_30d, avg_per_day_7d_excl_today = pace["avg30"], pace["avg7"]
+        accel_today_vs_7d, accel_7d_vs_30d = pace["today"], pace["month"]
 
         # Score 0-100
         score = 0
@@ -387,7 +412,9 @@ def lambda_handler(event=None, context=None):
         elif accel_today_vs_7d > 1.5:
             score += 8
 
-        if accel_7d_vs_30d > 3:
+        if accel_7d_vs_30d is None:
+            pass
+        elif accel_7d_vs_30d > 3:
             score += 25
             flags.append("7D_3X_30D_BASELINE")
         elif accel_7d_vs_30d > 2:
@@ -439,9 +466,9 @@ def lambda_handler(event=None, context=None):
                 "n_7d": n_7d,
                 "n_30d": n_30d,
                 "avg_per_day_7d_excl_today": round(avg_per_day_7d_excl_today, 2),
-                "avg_per_day_30d": round(avg_per_day_30d, 2),
+                "avg_per_day_30d": round(avg_per_day_30d, 2) if avg_per_day_30d is not None else None,
                 "accel_today_vs_7d": round(accel_today_vs_7d, 2),
-                "accel_7d_vs_30d": round(accel_7d_vs_30d, 2),
+                "accel_7d_vs_30d": round(accel_7d_vs_30d, 2) if accel_7d_vs_30d is not None else None,
             },
             "top_co_mentioned_tickers": [{"ticker": t, "n": n} for t, n in top_tickers],
             "sample_titles": theme_samples[theme_id][:3],
@@ -454,7 +481,7 @@ def lambda_handler(event=None, context=None):
 
     out = {
         "schema_version": 2,
-        "method": "narrative_density_polygon_v2",
+        "method": "narrative_density_polygon_v2", "version": "2.0.1",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
         "duration_s": round(time.time() - started, 1),
         "stats": {
@@ -463,6 +490,11 @@ def lambda_handler(event=None, context=None):
             "n_tier_a": len(tier_a),
             "n_tier_b": len(tier_b),
             "pages_fetched": page,
+            "days_covered": round(covered, 1) if covered else None,
+            "days_requested": 30,
+            "today_span_days": round(1 + (started % 86400) / 86400, 2),
+            "window_note": "n_today counts yesterday and today (UTC). The 30-day average divides by the days the "
+                           "articles really cover; 7 days against 30 is blank when they cover under 14 days.",
         },
         "summary": {
             "top_15_themes": results[:15],

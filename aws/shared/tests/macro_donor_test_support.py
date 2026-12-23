@@ -188,7 +188,7 @@ class ReceiverBuilders(unittest.TestCase):
     else:out=ns['build_audit_donor_context'](NOW)
     self.assertTrue(reads);self.assertIsInstance(out,dict)
  def test_actual_capacity_handler_retains_offset_gross_and_never_inflates_volume(self):
-  ns=extract('justhodl-liquidity-capacity',['lambda_handler','build_audit_donor_context','num','tier_of'])
+  ns=extract('justhodl-liquidity-capacity',['lambda_handler','build_audit_donor_context','num','tier_of','average_volumes'])
   f=firm();f['generated_at']=datetime.now(timezone.utc).isoformat()
   docs={'data/firm-book.json':f,REPO:repo()};written=[]
   class S3:
@@ -200,7 +200,14 @@ class ReceiverBuilders(unittest.TestCase):
   self.assertFalse(out['execution_eligible'])
   ns['fetch_volume_universe']=lambda:{};ns['lambda_handler']({},None)
   self.assertIsNone(written[-1]['positions'][0]['comfortable_position_usd'])
-  self.assertEqual(written[-1]['firm']['pct_liquidatable_1d'],0)
+  self.assertEqual(written[-1]['firm']['pct_liquidatable_1d'],0);self.assertIsNone(written[-1]['positions'][0]['volume_basis'])
+  # a name the screener gives no volume is read from the stored average day, in thousands of shares; an old file gives nothing
+  ns['fetch_volume_universe']=lambda:{'XYZ':{'dollar_vol':0,'price':2}}
+  short={'generated_at':datetime.now(timezone.utc).isoformat(),'by_ticker':{'XYZ':{'avg_volume':500}}};docs['data/finviz-short.json']=short
+  ns['lambda_handler']({},None);p=written[-1]['positions'][0]
+  self.assertEqual(p['volume_basis'],'average day (FinViz)');self.assertGreater(p['dollar_volume_usd'],0)
+  short['generated_at']='2026-01-01T00:00:00+00:00';ns['lambda_handler']({},None)
+  self.assertIsNone(written[-1]['positions'][0]['days_to_liquidate'])
  def test_actual_matched_spread_history_rejects_mismatched_latest(self):
   ns=extract('justhodl-euro-fragmentation',['matched_spread_history'])
   out=ns['matched_spread_history']([('2026-09-08',5),('2026-08-31',4)],[('2026-09-07',2),('2026-08-31',3)])

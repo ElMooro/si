@@ -171,6 +171,27 @@ def normalize_score(value, low, high, invert=False):
     return round(100 - pct if invert else pct, 1)
 
 
+MAX_AGE_DAYS = 240   # monthly figures come out up to half a year late; an older one is an ended series
+
+
+def too_old(day, today=None):
+    """True for a reading whose series has stopped (several OECD mirrors on FRED ended in 2023 and 2024)."""
+    today = today or datetime.now(timezone.utc).date()
+    return (today - datetime.fromisoformat(day[:10]).date()).days > MAX_AGE_DAYS
+
+
+def dated(part, day):
+    """Give a figure its date, and take the vote from one whose series has ended."""
+    part["date"] = day
+    if too_old(day):
+        part["stale"] = True
+        part["score_0_100"] = None
+    return part
+
+
+ECONOMIC = ("unemployment", "pmi", "ip_yoy")
+
+
 def assemble_country(spec):
     code, name, unemp_id, pmi_id, ip_id, etf, fx_id, fx_invert = spec
     out = {"code": code, "name": name}
@@ -184,11 +205,11 @@ def assemble_country(spec):
             delta_3m = latest - prior if prior else None
             # Lower unemployment = better score (invert range 1-12% → 100-0)
             score = normalize_score(latest, 1.0, 12.0, invert=True)
-            out["unemployment"] = {
+            out["unemployment"] = dated({
                 "value": round(latest, 2),
                 "delta_3m": round(delta_3m, 2) if delta_3m is not None else None,
                 "score_0_100": score,
-            }
+            }, obs[-1]["date"])
 
     # PMI (>50 = expansion)
     # 2026-12-14: these FRED series are OECD manufacturing production INDEXES (base 100), not PMIs - scoring
@@ -199,9 +220,9 @@ def assemble_country(spec):
             latest = obs[-1]["value"]
             yoy_m = (latest / obs[-13]["value"] - 1) * 100
             score = normalize_score(yoy_m, -10, 10)
-            out["pmi"] = {"value": round(yoy_m, 2), "level": round(latest, 1), "unit": "% y/y",
-                          "label": "Manufacturing output, year on year", "series": pmi_id,
-                          "score_0_100": score}
+            out["pmi"] = dated({"value": round(yoy_m, 2), "level": round(latest, 1), "unit": "% y/y",
+                                "label": "Manufacturing output, year on year", "series": pmi_id,
+                                "score_0_100": score}, obs[-1]["date"])
 
     # Industrial Production YoY
     if ip_id:
@@ -211,7 +232,7 @@ def assemble_country(spec):
             year_ago = obs[-13]["value"]
             yoy_pct = (latest - year_ago) / year_ago * 100 if year_ago else 0
             score = normalize_score(yoy_pct, -10, 10)
-            out["ip_yoy"] = {"value": round(yoy_pct, 2), "score_0_100": score}
+            out["ip_yoy"] = dated({"value": round(yoy_pct, 2), "score_0_100": score}, obs[-1]["date"])
 
     # Equity ETF 3M return
     if etf:
@@ -255,7 +276,15 @@ def assemble_country(spec):
     for c in components:
         if out.get(c) and out[c].get("score_0_100") is not None:
             scores.append(out[c]["score_0_100"])
-    if scores:
+    out["n_economic"] = sum(1 for c in ECONOMIC if (out.get(c) or {}).get("score_0_100") is not None)
+    if scores and not out["n_economic"]:
+        # shares and a currency alone say nothing about the economy: no reading, and no place in the ranking
+        out["composite_score"] = None
+        out["markets_only_score"] = round(statistics.mean(scores), 1)
+        out["regime"] = "UNKNOWN"
+        out["regime_note"] = "No economic figure for this country here: only its shares and currency were read."
+        out["n_components"] = len(scores)
+    elif scores:
         composite = round(statistics.mean(scores), 1)
         out["composite_score"] = composite
         out["n_components"] = len(scores)

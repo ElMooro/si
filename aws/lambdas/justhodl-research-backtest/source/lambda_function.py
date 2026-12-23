@@ -407,6 +407,17 @@ def build_spy_history(start_date: str, end_date: str) -> dict:
     return out
 
 
+def benchmark_now(quote: Optional[float], spy_history: dict) -> tuple:
+    """The S&P 500 price to measure against. One failed SPY quote used to blank the comparison of every call; the latest
+    close is already in the history this run fetched."""
+    if quote:
+        return quote, "quote"
+    if spy_history:
+        last = max(spy_history)
+        return spy_history[last], "close of " + last
+    return None, None
+
+
 def get_spy_then(spy_history: dict, target_date: str) -> Optional[float]:
     """Find SPY price closest to target_date (going backward to nearest trading day)."""
     d = target_date[:10]
@@ -558,6 +569,7 @@ def lambda_handler(event, context):
     start_date = min(historical_dates + [(earliest_gen or "2025-01-01")[:10]])
     end_date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     spy_history = build_spy_history(start_date, end_date)
+    spy_now, spy_basis = benchmark_now(spy_now, spy_history)
     print(f"[backtest] SPY history: {len(spy_history)} days from {start_date} to {end_date}")
 
     # 4. Build per-call attribution
@@ -615,6 +627,7 @@ def lambda_handler(event, context):
         "avg_days_held": avg_days_held,
         "earliest_research": earliest_gen,
         "spy_current_price": spy_now,
+        "spy_price_basis": spy_basis,
         "caveats": caveats,
         "per_call": per_call,
         "rating_summary": rating_summary,

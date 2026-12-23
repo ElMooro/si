@@ -375,8 +375,8 @@
     <div class="main-container">
         <!-- Header -->
         <div class="header-section">
-            <h1 class="page-title">🤖 AI Market Predictions</h1>
-            <p class="page-subtitle">Machine learning signals updated daily with crisis detection</p>
+            <h1 class="page-title">Theses as Predictions</h1>
+            <p class="page-subtitle">His market theses, tested as predictions on their full history</p>
         </div>
         
         <!-- Status Section -->
@@ -660,11 +660,8 @@
             Plotly.newPlot('confidenceChart', [confidenceTrace], confidenceLayout, { responsive: true });
         }
         
-        // Initialize
-        loadPredictions();
-        
-        // Auto-refresh every 5 minutes
-        refreshInterval = setInterval(loadPredictions, 5 * 60 * 1000);
+        // The old model's file (macro-data-lake) no longer answers, so its panel is off; the table below is the live record.
+        ['.status-section', '#loadingState', '#signalOverview', '#errorMessage'].forEach(q => { const el = document.querySelector(q); if (el) el.style.display = 'none'; });
         
         // Cleanup on page unload
         window.addEventListener('beforeunload', () => {
@@ -684,12 +681,14 @@ document.addEventListener('DOMContentLoaded',function(){
     var ps=(d.predictions||[]).slice(0,40);
     var h='<div style="padding:16px"><div style="color:#22d3ee;font:800 16px Inter">Live Prediction Layer — '+(d.n_theses||ps.length)+' theses · horizon '+(d.horizon_weeks||'—')+'w'+(d.generated_at?' · '+String(d.generated_at).slice(0,10):'')+'</div>';
     h+='<div style="color:#6b7280;font:12px Inter;margin:4px 0 10px">'+(d.note||'')+'</div>';
-    h+='<table style="width:100%;border-collapse:collapse;font:13px JetBrains Mono,monospace;color:#e5e7eb"><tr style="color:#6b7280;text-align:left"><th style="padding:6px 8px">Thesis</th><th>Status</th><th>z</th></tr>';
+    h+='<table style="width:100%;border-collapse:collapse;font:13px JetBrains Mono,monospace;color:#e5e7eb"><tr style="color:#6b7280;text-align:left"><th style="padding:6px 8px">Thesis</th><th>Call today</th><th>Right when it spoke</th><th>Weeks tested</th><th>Rises, all weeks</th><th>Signal strength (z)</th></tr>';
     ps.forEach(function(x){
-      var st=String(x.status||x.current_call||'—'); var col=/LIVE|FIRING|AWAKE|CONFIRM/i.test(st)?'#34d399':/FAIL|MISS|DEAD/i.test(st)?'#f87171':'#9ca3af';
-      h+='<tr style="border-top:1px solid #1f2937"><td style="padding:6px 8px">'+(x.name||x.thesis||'—')+'</td><td style="color:'+col+'">'+st+'</td><td>'+((x.z!=null?x.z:x.predictor_z_now)!=null?(+(x.z!=null?x.z:x.predictor_z_now)).toFixed(2):'—')+'</td></tr>';
+      var hit=x.extreme_hit_pct, weak=hit==null||hit<=55||!(x.extreme_n>=50);
+      var st=!x.current_call||x.current_call==='NEUTRAL'?'No call':x.current_call.replace('LIQUIDITY_THEME','Liquidity').replace('YIELDS10Y','10-year yield').replace('SPY','S&P 500').replace(' UP ',' up ').replace(' DOWN ',' down ').replace(/within (\d+)w/,'within $1 weeks')+(weak?' (weak record)':'');
+      var col=st==='No call'||weak?'#9ca3af':/ up /.test(st)?'#34d399':'#f87171';
+      h+='<tr style="border-top:1px solid #1f2937"><td style="padding:6px 8px">'+(x.name||x.thesis||'—')+'</td><td style="color:'+col+'">'+st+'</td><td>'+(hit==null?'—':hit+'%')+'</td><td>'+(x.extreme_n==null?'—':x.extreme_n)+'</td><td>'+(x.base_up_pct==null?'—':x.base_up_pct+'%')+'</td><td>'+(x.predictor_z_now==null?'—':(+x.predictor_z_now).toFixed(2))+'</td></tr>';
     });
-    h+='</table><div style="color:#6b7280;font:12px Inter;margin-top:10px">The demo charts previously on this page were synthetic and are retired. Everything above is the live graded thesis engine.</div></div>';
+    h+='</table><div style="color:#6b7280;font:12px Inter;margin-top:10px">"Rises, all weeks" is how often the target rose in any 13 weeks: a call for a rise has to beat it, a call for a fall has to beat 100 less it. Overlapping weeks mean far fewer separate tests than weeks. A record of 55% or less, or under 50 weeks, is marked weak.</div></div>';
     sec.innerHTML=h; host.parentNode.insertBefore(sec,host);
   }).catch(function(e){ sec.innerHTML='<div style="background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:22px;margin:14px;color:#9ca3af;font:14px Inter,system-ui;line-height:1.55">Prediction feed unavailable: '+e.message+'</div>'; host.parentNode.insertBefore(sec,host); });
 });</script>

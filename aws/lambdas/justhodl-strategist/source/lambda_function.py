@@ -9,8 +9,8 @@ saying, and where does it contradict itself?" This engine does that.
 PIPELINE
   1. ASSEMBLE the full fleet: read engine-manifest.json (~430 engines → feeds) + core
      feeds, thread-fetch every data/*.json, and distill each to a headline VERDICT via a
-     generic extractor that handles heterogeneous schemas (verdict-vocabulary strings +
-     score/z numbers + top_picks). Freshness from S3 LastModified.
+     generic extractor that handles heterogeneous schemas (verdict words an engine states +
+     scores whose scale has a known good side + top_picks). Freshness from S3 LastModified.
   2. TRUST-WEIGHT every read by the engine's earned effective_trust (engine-trust.json) —
      proven-alpha engines count; net-negative ones are discounted.
   3. COMPUTE fleet consensus (trust-weighted risk-on vs risk-off vs crisis tally),
@@ -69,15 +69,10 @@ VERDICT_KEYS = ["regime", "posture", "composite_signal", "signal", "verdict", "s
                 "sentiment", "stress_regime", "risk_level", "alert_level", "consensus"]
 TEXT_KEYS = ["interpretation", "summary", "headline", "brief_md", "narrative", "thesis",
              "commentary", "note", "regime_headline", "takeaway", "read"]
-# distinctive phrases only — safe to substring-scan inside narrative text
-TEXT_POS = {"RISK ON": 1, "RISK-ON": 1, "BULLISH": .7, "REFLATION": .8, "EXPANDING": .6,
-            "EXPANSION": .6, "ACCUMULATION": .7, "OVERWEIGHT": .7, "GOLDILOCKS": .8, "MELT-UP": .9, "BROAD TREND": .7, "NET LONG": .6, "RISK ON": 1.0}
-TEXT_NEG = {"RISK OFF": 1, "RISK-OFF": 1, "BEARISH": .7, "RECESSION": .9, "CONTRACTING": .7,
-            "CONTRACTION": .7, "SLOWDOWN": .6, "SLOWING": .6, "DISTRIBUTION": .7, "UNDERWEIGHT": .7,
-            "DETERIORATING": .7, "STRESSED": .8, "FLIGHT TO QUALITY": 1, "DELEVERAGING": .8,
-            "STAGFLATION": .8, "DEFENSIVE": .6, "BROAD TREND": .0}
-SCORE_KEYS = ["risk_regime_score", "composite_score", "master_crisis_score", "treasury_stress",
-              "plumbing_health", "composite", "score", "gauge", "z_score", "z", "net", "percentile"]
+# Bare numbers count only where the scale has a known good side (+1: high is good, -1: high is stress). A percentile, a z or a
+# composite without one says how unusual a thing is, not which way it points: it is shown and takes no side.
+SCORE_KEYS = {"risk_regime_score": 1, "plumbing_health": 1, "master_crisis_score": -1, "treasury_stress": -1,
+              "composite_score": 0, "composite": 0, "score": 0, "gauge": 0, "z_score": 0, "z": 0, "net": 0, "percentile": 0}
 PICK_KEYS = ["top_picks", "picks", "top_setups", "board", "top_next_up", "top_consensus_25",
              "strongest_upgrades_30d", "high_impact", "leaderboard", "all_qualifying", "candidates",
              "red_flags", "recommended_weights_pct", "asset_scores", "top_names", "winners", "longs", "top_tickers"]
@@ -100,19 +95,17 @@ def classify(val):
 
 
 def scan_text(s):
-    """Direction from distinctive macro phrases inside a narrative string."""
+    """The verdict a line of text opens with ("SNB: NEUTRAL. Franc ...", "Risk off. Disinflation ..."), or None.
+
+    Words inside a sentence are not a verdict: "Taiwan's hardware chain billed ..., growth slowing" describes sales, and counting
+    such words made news about one industry a defensive vote."""
     if not isinstance(s, str) or len(s) < 8:
         return None
-    u = " " + s.upper() + " "
-    p = sum(u.count(w) * wt for w, wt in TEXT_POS.items())
-    n = sum(u.count(w) * wt for w, wt in TEXT_NEG.items())
-    if p == 0 and n == 0:
-        return None
-    if p > n:
-        return (1, min(1.0, 0.3 + (p - n) / 4.0), "bullish-lean")
-    if n > p:
-        return (-1, min(1.0, 0.3 + (n - p) / 4.0), "bearish-lean")
-    return (0, 0.2, "mixed-lean")
+    for part in re.split(r"[.:;,(|\u2014\u2013]| - ", s)[:2]:
+        c = classify(part)
+        if c:
+            return (c[0], c[1], part.strip())
+    return None
 
 
 def _verdict_from(obj):
@@ -174,15 +167,10 @@ def extract(d):
     if verdict is None:
         for k in SCORE_KEYS:
             if k in d and isinstance(d[k], (int, float)):
-                val = float(d[k])
-                if k in ("z", "z_score"):
-                    extremity = min(1.0, abs(val) / 3.0)
-                    direction = 1 if val > 0 else (-1 if val < 0 else 0)
-                elif 0 <= val <= 100:
+                val, side = float(d[k]), SCORE_KEYS[k]
+                if side and 0 <= val <= 100:
                     extremity = abs(val - 50) / 50.0
-                    direction = 1 if val > 55 else (-1 if val < 45 else 0)
-                else:
-                    extremity = min(1.0, abs(val) / 100.0)
+                    direction = side * (1 if val > 55 else (-1 if val < 45 else 0))
                 verdict = f"{k}={round(val, 1)}"
                 break
     # nested containers (summary/snapshot/composite/…)
@@ -270,6 +258,7 @@ def lambda_handler(event=None, context=None):
         print(f"[strat] manifest err {str(ex)[:60]}")
     for c in CORE:
         feeds.setdefault(c, c.replace("data/", "").replace(".json", ""))
+    feeds = {k: e for k, e in feeds.items() if k != OUT_KEY and e != "strategist"}   # its own last verdict is no second voice
 
     # trust map
     trust = {}
@@ -394,7 +383,7 @@ def lambda_handler(event=None, context=None):
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     payload = {
-        "engine": "justhodl-strategist", "version": "1.0.0", "ok": True,
+        "engine": "justhodl-strategist", "version": "1.0.1", "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(), "model": model_used,
         "thesis": "Whole-fleet interpretation: reasons across all ~430 engines weighted by earned trust, not one engine.",
         "fleet": {"n_feeds_read": len(items), "n_fresh": len(fresh_items),
@@ -412,6 +401,8 @@ def lambda_handler(event=None, context=None):
         "caveats": [
             "Generic extractor distills ~430 heterogeneous feeds to a headline verdict — robust at fleet scale "
             "but a single engine's nuance may be flattened; the loudest/highest-trust reads dominate by design.",
+            "A direction is taken only from a verdict word an engine states or from a score with a known good side. Words inside a "
+            "headline, and numbers without a good side, count as neither way. The strategist's own last verdict is left out.",
             "Paid model commentary is disabled. No model request or automatic paid fallback was attempted.",
             "Interpretation is MEASURE-BEFORE-TRUST: key_claims + falsifiers are logged daily for forward grading "
             "(the interpretation scorecard) — until that matures, treat the read as a rigorous hypothesis, not gospel.",

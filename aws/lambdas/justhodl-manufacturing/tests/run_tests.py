@@ -36,6 +36,11 @@ class Readings(unittest.TestCase):
         self.assertAlmostEqual(st["yoy_pct"], 3.0, places=0)
         self.assertGreater(st["ann_3m_pct"], 0)
 
+    def test_changes_are_percent_changes_not_log_changes(self):
+        pts = [["2025-%02d" % m, 100.0] for m in range(11, 13)] + [["2026-%02d" % m, 100.0] for m in range(1, 11)] + [["2026-11", 111.95]]
+        st = E.stats(pts, "usd")
+        self.assertEqual((st["yoy_pct"], st["chg_1m_pct"]), (11.9, 11.95))
+
     def test_pct_stats_vs_long_run(self):
         pts = [["2020-%02d" % m, 80.0] for m in range(1, 13)] + [["2021-01", 77.0]]
         st = E.stats(pts, "pct")

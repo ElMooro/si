@@ -84,6 +84,8 @@ function renderBLS(d){
   document.getElementById('blsTable').innerHTML=t;
   if(d.key_valid===false){document.getElementById('foot').innerHTML='BLS running on the free public (v1) API — register a free BLS key at data.bls.gov/registrationEngine to unlock higher limits &amp; inline calculations. · '+(d.source||'');}
 }
+/* the file holds billions; a copy made before 23 December 2026 held millions under the same names */
+function trn(v,dp){return v==null?'\u2014':((v>1e6?v/1e6:v/1e3).toFixed(dp)+'T');}
 function renderBEA(d){
   if(!d){document.getElementById('beaCards').innerHTML='<div class="err">BEA feed unavailable</div>';return;}
   var g=d.gdp||{},p=d.pce_inflation||{},inc=d.income||{};
@@ -91,10 +93,10 @@ function renderBEA(d){
   h+=card('Real GDP · QoQ (SAAR)',(g.real_gdp_qoq_saar_pct!=null?g.real_gdp_qoq_saar_pct.toFixed(1)+'%':'—'),(g.real_gdp_qoq_saar_pct>=2?'pos':'gold'),(g.quarter||'')+' · '+(g.signal||''));
   var core=p.core_pce_yoy_pct;
   h+=card('Core PCE · the Fed\u2019s gauge',(core!=null?core.toFixed(2)+'%':'—'),(core>2.3?'neg':'pos'),(p.vs_fed_target_bps!=null?(p.vs_fed_target_bps>0?'+':'')+p.vs_fed_target_bps+'bps vs 2% target':'')+' '+(p.read?'<span class="badge '+(/ABOVE/.test(p.read)?'b-hot':'b-cool')+'">'+p.read+'</span>':''));
-  h+=card('Personal saving rate',(inc.saving_rate_pct!=null?inc.saving_rate_pct.toFixed(1)+'%':'—'),'cyan','income $'+(inc.personal_income_bil!=null?(inc.personal_income_bil/1e6).toFixed(1)+'T':'—'));
+  h+=card('Personal saving rate',(inc.saving_rate_pct!=null?inc.saving_rate_pct.toFixed(1)+'%':'—'),'cyan','income $'+trn(inc.personal_income_bil,1));
   var gg=d.gdp_gdi||{},cp=d.corporate_profits||{},comp=d.gdp_contributions_pp||{};
   if(gg.gap_pct!=null)h+=card('GDP\u2013GDI gap',(gg.gap_pct>0?'+':'')+gg.gap_pct+'pp',(Math.abs(gg.gap_pct)>1?'gold':'pos'),'GDP '+(gg.real_gdp_pct!=null?gg.real_gdp_pct+'%':'\u2014')+' vs GDI '+(gg.real_gdi_pct!=null?gg.real_gdi_pct+'%':'\u2014')+' \u00b7 '+(gg.signal||''));
-  if(cp.yoy_pct!=null)h+=card('Corporate profits \u00b7 YoY',(cp.yoy_pct>0?'+':'')+cp.yoy_pct.toFixed(1)+'%',(cp.yoy_pct>0?'pos':'neg'),'$'+(cp.level_bil!=null?(cp.level_bil/1e6).toFixed(2)+'T':'\u2014')+' \u00b7 '+(cp.quarter||''));
+  if(cp.yoy_pct!=null)h+=card('Corporate profits \u00b7 YoY',(cp.yoy_pct>0?'+':'')+cp.yoy_pct.toFixed(1)+'%',(cp.yoy_pct>0?'pos':'neg'),'$'+trn(cp.level_bil,2)+' \u00b7 '+(cp.quarter||''));
   if(comp.consumption!=null)h+=card('Growth drivers \u00b7 QoQ (pp)','\u2192',' ','C '+comp.consumption+' \u00b7 I '+comp.investment+' \u00b7 NX '+comp.net_exports+' \u00b7 G '+comp.government);
   document.getElementById('beaCards').innerHTML=h;
 }

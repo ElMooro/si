@@ -106,6 +106,22 @@ def num(v):
         return None
 
 
+def vote_split(v):
+    """Votes on a rate committee arrive with the slash lost: 49 is 4 of 9, and a bare 9 is 0 of 9.
+    Returns (votes, members), or None when the figure can't be such a split."""
+    n = num(v)
+    if n is None or n != int(n) or not 1 <= n <= 99:
+        return None
+    votes, members = divmod(int(n), 10)
+    return (votes, members) if members and votes <= members else None
+
+
+def is_weekly_adp(name, country, day):
+    """ADP's weekly average comes out on Tuesdays under the monthly report's name; the monthly report never does."""
+    return (country == "US" and name.lower().startswith("adp employment change")
+            and datetime.fromisoformat(day).weekday() == 1)
+
+
 def norm_impact(v):
     s = str(v or "").strip().lower()
     if s in ("high", "3"):
@@ -190,12 +206,26 @@ def lambda_handler(event, context):
         est = num(row.get("estimate"))
         act = num(row.get("actual"))
         released = act is not None
+        raw = [row.get("previous"), row.get("estimate"), row.get("actual")]
+        note = None
+        votes = " vote " in " %s " % name.lower()
+        if votes:
+            split = [vote_split(v) for v in raw]
+            prev, est, act = [s[0] if s else None for s in split]
+            raw = ["%d of %d" % s if s else None for s in split]
+            note = "Members voting this way. A vote split is not scored against the forecast."
+        elif is_weekly_adp(name, country, day):
+            est = raw[1] = None
+            note = ("ADP's weekly average of jobs added, not the monthly report. "
+                    "The forecast listed with it is for the month, so it is left out.")
 
         surprise = None
         vs_consensus = None
         if released and est is not None:
             surprise = round(act - est, 4)
-            if surprise > 1e-9:
+            if votes:
+                pass
+            elif surprise > 1e-9:
                 vs_consensus = "ABOVE"
             elif surprise < -1e-9:
                 vs_consensus = "BELOW"
@@ -217,10 +247,11 @@ def lambda_handler(event, context):
             "previous": prev, "consensus": est, "actual": act,
             "released": released, "surprise": surprise,
             "vs_consensus": vs_consensus, "vs_prior": vs_prior,
-            "raw_previous": row.get("previous"),
-            "raw_estimate": row.get("estimate"),
-            "raw_actual": row.get("actual"),
+            "raw_previous": raw[0],
+            "raw_estimate": raw[1],
+            "raw_actual": raw[2],
             "unit": row.get("unit"),
+            **({"note": note} if note else {}),
         })
 
     today_iso = today.isoformat()
@@ -303,7 +334,7 @@ def lambda_handler(event, context):
             "this_week_tier1": n_week_t1,
         },
         "this_week": this_week,
-        "upcoming": upcoming[:80],
+        "upcoming": upcoming[:400],   # the whole window: a cut at 80 rows ended before the monthly jobs report
         "recent": recent[:60],
 
         "recent_surprise_tally": tally,

@@ -21,6 +21,12 @@ def test_parse_daily_and_rolling():
     assert L.rolling_mean(pts, 2) == [["1985-01-02", 200.13], ["1985-01-03", 176.25]]
 
 
+def test_ended_and_repeated_series_do_not_lead():
+    live, ended = L.rank_countries([["SCMP China", 889.8, "2026-01-31", 1, 99.6, 1], ["China", 362.3, "2026-11-30", 1, 91.5, 1],
+                                    ["Mainland China", 362.3, "2026-11-30", 1, 90.6, 1], ["France", 504.2, "2026-11-30", 1, 97.8, 1]])
+    assert [r[0] for r in live] == ["France", "China"] and [r[0] for r in ended] == ["SCMP China (ended)"]
+
+
 def test_packet_doctrine():
     pk = RS.Packet(L.SLUG, "EPU", "t", "d", {"provider": "BBD"})
     pk.add_series("GEPU_CURRENT", "g", [["2026-06-30", 240.0], ["2026-07-31", 242.0]], unit="index")

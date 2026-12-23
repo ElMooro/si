@@ -156,18 +156,27 @@
   function sourceState(p, at=Date.now()) {
     return Date.parse(p.generated_at) <= at && at < Date.parse(p.source_valid_until) ? 'Dated research; units remain unqualified' : 'Retained research; source check overdue';
   }
+  // A collection can return two whole books under one processing date (SPY: 505 lines of 4 December and 506 of
+  // 8 December). Read together every holding counts twice, so the newest book is shown and the older one set aside.
+  function newestBook(doc) {
+    const days = Object.entries(doc.effective_dates || {}).sort(), last = days[days.length - 1];
+    if (days.length < 2 || !doc.row_index.length || last[1] < doc.row_index.length * 0.4) return null;
+    return {date: last[0], rows: last[1], aside: doc.row_index.length - last[1], other: days.slice(0, -1).map(d => d[0]).join(', ')};
+  }
   function searchRows(doc, query) {
-    const q = query.trim().toLowerCase();
-    return doc.row_index.filter(r => [r.constituent_ticker, r.constituent_name, r.isin, r.figi, r.us_code, r.sedol, r.asset_class, r.security_type].join(' ').toLowerCase().includes(q));
+    const q = query.trim().toLowerCase(), book = newestBook(doc);
+    return doc.row_index.filter(r => !book || r.effective_date === book.date).filter(r => [r.constituent_ticker, r.constituent_name, r.isin, r.figi, r.us_code, r.sedol, r.asset_class, r.security_type].join(' ').toLowerCase().includes(q));
   }
   function searchSecurities(doc, query) {
     const q = query.trim().toLowerCase();
     return doc.securities.filter(r => [...r.names, ...r.tickers, ...Object.values(r.identifiers || {})].join(' ').toLowerCase().includes(q));
   }
   function snapshotView(doc, role, at=Date.now()) {
-    const q = doc.quality, age = q.effective_age_days || {};
+    const q = doc.quality, age = q.effective_age_days || {}, book = newestBook(doc);
     return '<h3>' + esc(doc.ticker) + ' · ' + esc(role === 'current' ? 'current collection' : role === 'prior' ? 'earlier query cutoff' : 'previous retained snapshot') + '</h3>' +
       '<p>Holdings effective ' + esc(dates(doc.effective_dates)) + '. Processed ' + esc(doc.processed_date) + '. Original acquisition ' + esc(doc.source_acquired_at) + '.</p>' +
+      (book ? '<p><b>Two whole books came back together. The table shows the ' + book.rows + ' lines of ' + esc(book.date) + '; the ' + book.aside + ' lines of ' + esc(book.other) + ' are set aside.</b></p>' : '') +
+      '<p>Newer daily files for most funds: <a href="/etf-holdings-desk.html">ETF holdings desk</a>.</p>' +
       '<p>' + esc(q.status) + ' · ' + doc.indexed_rows + ' reconstructed rows. Missing ticker: ' + (q.missing_ticker_rows ?? 'unknown') +
       '; missing identity: ' + (q.missing_identity_rows ?? 'unknown') + '; duplicate identity rows: ' + (q.duplicate_identity_rows ?? 'unknown') +
       '; rows with rejected fields: ' + esc(Number.isSafeInteger(q.rows_with_field_errors) && q.rows_with_field_errors >= 0 ? q.rows_with_field_errors : 'Unavailable') + '.</p>' +
@@ -515,7 +524,7 @@
         if (token !== rowEpoch || generation !== epoch || current !== snap) return;
         const byId = new Map(pages.flat().map(r => [r.row_id, r]));displayed = visible.map(r => byId.get(r.row_id));
         if (displayed.some(r => !r)) throw Error('Selected holding is missing from its retained row page');
-        q('[data-hd-table]').innerHTML = '<p>' + found.length + ' of ' + current.indexed_rows + ' rows match. Page ' + (page + 1) + ' of ' + count + '.</p>' + rowTable(displayed);
+        q('[data-hd-table]').innerHTML = '<p>' + found.length + ' of ' + (newestBook(current)?.rows ?? current.indexed_rows) + ' rows match. Page ' + (page + 1) + ' of ' + count + '.</p>' + rowTable(displayed);
         q('[data-hd-table]').querySelectorAll('[data-hd-row]').forEach(button => {button.onclick = () => {
           selected = displayed.find(r => r.row_id === button.dataset.hdRow);invalidate();
           q('[data-hd-comparison]').textContent = '';

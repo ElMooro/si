@@ -57,18 +57,20 @@ try:  # v2.1.0 bank fusion: the walker's 13F feeds (no key)
     import fmp_bank as _bank
 except Exception:  # noqa: BLE001
     _bank = None
-VERSION = "2.1.1"
+VERSION = "2.2.0"
 BANK_DISCOVER_TARGET = int(os.environ.get("SM_BANK_DISCOVER_TARGET", "200"))     # filers discovered from the banked feed
 LIVE_DISCOVER_TARGET = 80                                                          # the v2 live discovery, unchanged
 LIVE_FILER_CAP = int(os.environ.get("SM_LIVE_FILER_CAP", "40"))                    # live holder-performance-summary calls per run, at most
 
 # Curated list of well-known hedge funds / asset managers (CIK numbers).
 # Filer numbers checked against data/institutions/managers.json on 2026-12-23: twelve belonged to another manager or
-# to a filer that stopped (BlackRock, Pershing Square and Elliott now file under new numbers).
+# to a filer that stopped (BlackRock, Pershing Square and Elliott now file under new numbers). Same day: Vanguard Group
+# stopped after 2025-12-31 and files as two companies, and Greenlight's book is filed by DME Capital Management, LP.
 WELL_KNOWN_FUNDS = [
     ("0001067983", "BERKSHIRE HATHAWAY INC"),
     ("0002012383", "BLACKROCK INC"),
-    ("0000102909", "VANGUARD GROUP INC"),
+    ("0002100119", "VANGUARD CAPITAL MANAGEMENT LLC"),
+    ("0002100121", "VANGUARD PORTFOLIO MANAGEMENT LLC"),
     ("0001350694", "BRIDGEWATER ASSOCIATES"),
     ("0001037389", "RENAISSANCE TECHNOLOGIES LLC"),
     ("0001423053", "CITADEL ADVISORS LLC"),
@@ -77,7 +79,7 @@ WELL_KNOWN_FUNDS = [
     ("0001167483", "TIGER GLOBAL MANAGEMENT LLC"),
     ("0001029160", "SOROS FUND MANAGEMENT LLC"),
     ("0002026053", "PERSHING SQUARE CAPITAL"),
-    ("0001079114", "GREENLIGHT CAPITAL INC"),
+    ("0001489933", "GREENLIGHT (DME CAPITAL MANAGEMENT)"),
     ("0001040273", "THIRD POINT LLC"),
     ("0001791786", "ELLIOTT INVESTMENT MGMT"),
     ("0001418814", "VALUEACT HOLDINGS LP"),
@@ -179,6 +181,17 @@ _live_budget = {"n": 0}
 _live_lock = threading.Lock()
 
 
+STALE_QUARTERS = 2
+
+
+def quarters_behind(date, as_of):
+    try:
+        a, b = [int(x[:4]) * 4 + (int(x[5:7]) - 1) // 3 for x in (date, as_of)]
+        return b - a
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def fetch_filer(cik_name):
     cik, fallback_name = cik_name
     data = bank_performance(cik)
@@ -274,9 +287,22 @@ def lambda_handler(event, context):
     # 4. Sort by AUM desc
     filers.sort(key=lambda f: -(f.get("market_value") or 0))
 
-    # 5. Build summary
+    # 5. Build summary from current filings only: a filing two quarters or more behind the newest one is listed with its
+    # date but is in no ranking, and a first filing has no earlier book, so its change is unknown (it read +100%).
+    as_of = max((f.get("date") or "" for f in filers), default="")
+    for f in filers:
+        f["quarters_behind"] = quarters_behind(f.get("date"), as_of)
+        f["current"] = f["quarters_behind"] is not None and f["quarters_behind"] < STALE_QUARTERS
+        f["first_filing"] = not f.get("previous_market_value")
+        if f["first_filing"]:
+            f["qoq_change_pct"] = None
+            f["change_in_market_value"] = None
+    every, filers_now = filers, [f for f in filers if f["current"]]
+    old = [{"cik": f["cik"], "name": f["investor_name"], "date": f["date"], "mv": f["market_value"]} for f in every if not f["current"]]
+
     def slim(f):
         return {
+            "date": f.get("date"),
             "cik": f["cik"],
             "name": f["investor_name"],
             "mv": f["market_value"],
@@ -288,26 +314,25 @@ def lambda_handler(event, context):
         }
 
     summary = {
-        "n_filers": len(filers),
+        "n_filers": len(filers_now),
         "most_active": [slim(f) for f in sorted(
-            filers, key=lambda f: -(f.get("activity_score") or 0))[:15]],
+            filers_now, key=lambda f: -(f.get("activity_score") or 0))[:15]],
         "biggest_gainers": [slim(f) for f in sorted(
-            [f for f in filers if f.get("qoq_change_pct") is not None],
+            [f for f in filers_now if f.get("qoq_change_pct") is not None],
             key=lambda f: -(f.get("qoq_change_pct") or -999))[:15]],
         "biggest_decliners": [slim(f) for f in sorted(
-            [f for f in filers if f.get("qoq_change_pct") is not None],
+            [f for f in filers_now if f.get("qoq_change_pct") is not None],
             key=lambda f: (f.get("qoq_change_pct") or 999))[:15]],
         "biggest_increasers": [slim(f) for f in sorted(
-            filers, key=lambda f: -(f.get("securities_added") or 0))[:15]],
+            filers_now, key=lambda f: -(f.get("securities_added") or 0))[:15]],
         "biggest_reducers": [slim(f) for f in sorted(
-            filers, key=lambda f: -(f.get("securities_removed") or 0))[:15]],
+            filers_now, key=lambda f: -(f.get("securities_removed") or 0))[:15]],
         "best_performers": [slim(f) for f in sorted(
-            [f for f in filers if f.get("performance_pct") is not None],
+            [f for f in filers_now if f.get("performance_pct") is not None],
             key=lambda f: -(f.get("performance_pct") or -999))[:15]],
     }
 
     # Derive quarter label from as_of_date
-    as_of = max((f.get("date") or "" for f in filers), default="")
     quarter_label = "—"
     if as_of and len(as_of) >= 10:
         try:
@@ -328,6 +353,8 @@ def lambda_handler(event, context):
         "as_of_date": as_of,
         "as_of_quarter": quarter_label,
         "n_filers": len(filers),
+        "n_filers_current": len(filers_now),
+        "older_filings_left_out": old,
         "filers": filers,
         "summary": summary,
     }

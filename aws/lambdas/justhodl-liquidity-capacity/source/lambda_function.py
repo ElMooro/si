@@ -133,6 +133,25 @@ def fetch_volume_universe():
     return rows
 
 
+def average_volumes(now, max_age_days=5):
+    """{symbol: average shares a day} from the site's own FinViz short file, for names the live screener gives no volume.
+
+    The file states average volume in thousands of shares. An old or missing file gives nothing."""
+    doc = get_json("data/finviz-short.json") or {}
+    try:
+        age = (now - datetime.fromisoformat(str(doc.get("generated_at")))).total_seconds() / 86400
+    except (TypeError, ValueError):
+        return {}
+    if not 0 <= age <= max_age_days:
+        return {}
+    out = {}
+    for sym, r in (doc.get("by_ticker") or {}).items():
+        v = num((r or {}).get("avg_volume")) if isinstance(r, dict) else None
+        if v is not None and v > 0:
+            out[sym] = v * 1000.0
+    return out
+
+
 def tier_of(days):
     if days is None:
         return "UNKNOWN"
@@ -168,6 +187,7 @@ def lambda_handler(event, context):
 
     equity_book = firm.get("equity_book") or []
     vol_map = fetch_volume_universe()
+    avg_map = average_volumes(now)
 
     positions = []
     n_unknown = 0
@@ -184,6 +204,11 @@ def lambda_handler(event, context):
         # price preference: firm book price, else screener price
         price = num(b.get("price")) or (vinfo or {}).get("price")
         dollar_vol = (vinfo or {}).get("dollar_vol")
+        volume_basis = "latest session"
+        if (dollar_vol is None or dollar_vol <= 0) and price and avg_map.get(sym):
+            dollar_vol, volume_basis = price * avg_map[sym], "average day (FinViz)"
+        if dollar_vol is None or dollar_vol <= 0:
+            volume_basis = None
         if dollar_vol is None or dollar_vol <= 0:
             days = None
             n_unknown += 1
@@ -197,6 +222,7 @@ def lambda_handler(event, context):
             "name": b.get("name"),
             "sector": b.get("sector") or "Unknown",
             "side": b.get("side"),
+            "volume_basis": volume_basis,
             "net_pct": round(net, 4),
             "gross_pct": round(gross, 4),
             "net_position_usd": round(net_usd, 0),

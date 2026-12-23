@@ -2859,7 +2859,12 @@ def get_fund_flows():
 
 
 
-    etf_flows.sort(key=lambda x: x['flow_5d'], reverse=True)
+    # The flow source answered for some funds only, or for none: a fund it left out has no reading, not a flow of zero.
+    for e in etf_flows:
+        if not e['flow_history']:
+            e.update(flow_1d=None, flow_5d=None, flow_20d=None, nav=e['nav'] or None, shares_outstanding=e['shares_outstanding'] or None, flow_direction='NO_DATA')
+    etf_flows.sort(key=lambda x: (x['flow_5d'] is not None, x['flow_5d'] or 0), reverse=True)
+    all_flows, etf_flows = etf_flows, [e for e in etf_flows if e['flow_5d'] is not None]
 
 
 
@@ -2869,7 +2874,14 @@ def get_fund_flows():
 
 
 
-    result = {'etf_flows': etf_flows}
+    result = {'etf_flows': all_flows, 'n_with_flow': len(etf_flows), 'n_funds': len(all_flows)}
+    if not etf_flows:
+        note = 'No fund flow could be read, so no sector leads or lags'
+        result['sector_rotation'] = {'top_inflow':None,'top_inflow_name':None,'top_inflow_flow':None,'top_outflow':None,'top_outflow_name':None,
+            'top_outflow_flow':None,'rotation_signal':{'phase':None,'scores':{},'description':note}}
+        result['risk_appetite'] = {'risk_on_flow':None,'risk_off_flow':None,'net_flow':None,'regime':'NO_DATA'}
+        result['market_flow'] = {'total_inflow_5d':None,'total_outflow_5d':None,'net_5d':None}
+        return result
 
 
 

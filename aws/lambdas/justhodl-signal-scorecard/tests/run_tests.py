@@ -170,6 +170,57 @@ def test_scorecard_reads_the_grade_ledger_and_counts_refused_windows_without_cal
     assert eng['n_scored']==0 and eng['n_quarantined']==1 and eng['quarantine_reasons']=={'ungraded_no_price_history':1}, eng
 
 
+def _call(st, day, exit_day, up=True, entry=100, end=120, ident='equity:US:AAA', bench=None, window='day_7'):
+    at=lambda px,d,i: dict(mark(px,2,i),observed_at=d+'T20:00:00+00:00')
+    ret=(end/entry-1)*100
+    o={'signal_type':st,'predicted_dir':'UP' if up else 'DOWN','prediction_origin':'explicit_direction','logged_at':day+'T12:00:00+00:00',
+       'window_key':window,'outcome':{'lineage_contract':'outcome-lineage.v1','return_pct':ret,
+       'entry_marks':{'asset':at(entry,day,ident)},'marks':{'asset':at(end,exit_day,ident)}}}
+    if bench:
+        o['outcome']['entry_marks']['benchmark']=at(bench[0],day,'equity:US:SPY'); o['outcome']['marks']['benchmark']=at(bench[1],exit_day,'equity:US:SPY')
+    return o
+
+
+def _card(rows):
+    mod,s3=load(rows,allow_fixture_evidence=True); mod.lambda_handler({'suppress_alerts':True},None)
+    doc=json.loads(s3.objects['data/signal-scorecard.json'])
+    return doc,{r['signal_type']:r for r in doc['scorecard']}
+
+
+def test_a_signal_on_the_index_itself_has_no_excess_and_no_t_value():
+    rows=[_call('on_spy','2026-04-%02d'%(1+i%20),'2026-05-%02d'%(1+i%20),ident='equity:US:SPY',entry=100,end=101+i%3,bench=(100,101+i%3)) for i in range(40)]
+    doc,c=_card(rows); r=c['on_spy']
+    assert r['n_scored']==40 and r['hit_rate']==1.0 and r['calls_on_benchmark_itself']==40
+    assert r['alpha_n']==0 and r['alpha_mean_excess_pct'] is None and r['alpha_hit_rate'] is None and r['net_alpha_t_stat'] is None, r
+    mod,_=load(); a=mod.alpha_stats([-0.3+1e-17*i for i in range(40)])
+    assert a['alpha_t_stat'] is None and a['info_ratio'] is None and a['alpha_p_value'] is None
+
+
+def test_engines_in_the_excess_test_are_counted_though_none_is_proven():
+    rows=[_call('picks','2026-04-%02d'%(1+i%20),'2026-05-%02d'%(1+i%20),end=105+i%4,bench=(100,101)) for i in range(40)]
+    doc,c=_card(rows)
+    assert doc['alpha']['n_engines_tested']==1 and doc['alpha']['n_alpha_proven']==0 and doc['alpha']['n_descriptive_ahead']==1
+
+
+def test_one_set_of_calls_under_several_names_is_named_as_one_record():
+    base=[('2026-04-%02d'%(1+i),'2026-05-%02d'%(1+i),i%3>0) for i in range(20)]
+    rows=[_call(n,a,b,up=u) for n in ('b-call','a-call') for a,b,u in base]
+    rows+=[_call('other',a,b,up=not u,end=80) for a,b,u in base]      # same tally, different calls
+    doc,c=_card(rows)
+    assert c['a-call']['same_record_as']==['b-call'] and c['a-call']['is_copy_of'] is None and c['b-call']['is_copy_of']=='a-call'
+    assert c['other']['hits']==c['a-call']['hits'] and c['other']['same_record_as']==[] and doc['n_same_record_copies']==1
+
+
+def test_calls_that_share_one_stretch_of_market_are_one_period():
+    rows=[_call('spring','2026-04-%02d'%(1+i%20),'2026-05-%02d'%(5+i%20),window='day_30') for i in range(180)]
+    r=_card(rows)[1]['spring']
+    assert r['by_window']['day_30']['n']==180 and r['by_window']['day_30']['n_separate_periods']==1
+    assert r['n_separate_periods']==1
+    mod,_=load(); w=lambda n,p:{'n':n,'n_separate_periods':p}
+    assert mod.record_periods({'day_7':w(183,7),'day_30':w(183,2)})==2 and mod.record_periods({'day_7':w(200,9),'day_90':w(12,1)})==9 and mod.record_periods({})==0
+    assert (r['first_call'],r['last_call'],r['n_call_days'],r['n_up_calls'],r['n_down_calls'])==('2026-04-01','2026-04-20',20,180,0)
+
+
 if __name__=='__main__':
     tests=[(n,f) for n,f in sorted(globals().items()) if n.startswith('test_') and callable(f)]
     for name,fn in tests: fn();print('ok',name)

@@ -1,0 +1,47 @@
+{
+ "reviewed": "2026-12-23",
+ "sources": {
+  "aws/lambdas/justhodl-strategist/source/lambda_function.py": {
+   "before_sha256": "f2ae4127dd2933d5bb973645e14f0442ae9a481ce65e0055cc010c6c7829d0d0",
+   "after_sha256": "9b92c50cfa627c89f6e985fd42a6e2cffaf794d4567960dd83fd6a1787d0f97d",
+   "edits": [
+    [
+     "     generic extractor that handles heterogeneous schemas (verdict-vocabulary strings +\n     score/z numbers + top_picks). Freshness from S3 LastModified.\n",
+     "     generic extractor that handles heterogeneous schemas (verdict words an engine states +\n     scores whose scale has a known good side + top_picks). Freshness from S3 LastModified.\n"
+    ],
+    [
+     "# distinctive phrases only — safe to substring-scan inside narrative text\nTEXT_POS = {\"RISK ON\": 1, \"RISK-ON\": 1, \"BULLISH\": .7, \"REFLATION\": .8, \"EXPANDING\": .6,\n            \"EXPANSION\": .6, \"ACCUMULATION\": .7, \"OVERWEIGHT\": .7, \"GOLDILOCKS\": .8, \"MELT-UP\": .9, \"BROAD TREND\": .7, \"NET LONG\": .6, \"RISK ON\": 1.0}\nTEXT_NEG = {\"RISK OFF\": 1, \"RISK-OFF\": 1, \"BEARISH\": .7, \"RECESSION\": .9, \"CONTRACTING\": .7,\n            \"CONTRACTION\": .7, \"SLOWDOWN\": .6, \"SLOWING\": .6, \"DISTRIBUTION\": .7, \"UNDERWEIGHT\": .7,\n            \"DETERIORATING\": .7, \"STRESSED\": .8, \"FLIGHT TO QUALITY\": 1, \"DELEVERAGING\": .8,\n            \"STAGFLATION\": .8, \"DEFENSIVE\": .6, \"BROAD TREND\": .0}\nSCORE_KEYS = [\"risk_regime_score\", \"composite_score\", \"master_crisis_score\", \"treasury_stress\",\n              \"plumbing_health\", \"composite\", \"score\", \"gauge\", \"z_score\", \"z\", \"net\", \"percentile\"]\n",
+     "# Bare numbers count only where the scale has a known good side (+1: high is good, -1: high is stress). A percentile, a z or a\n# composite without one says how unusual a thing is, not which way it points: it is shown and takes no side.\nSCORE_KEYS = {\"risk_regime_score\": 1, \"plumbing_health\": 1, \"master_crisis_score\": -1, \"treasury_stress\": -1,\n              \"composite_score\": 0, \"composite\": 0, \"score\": 0, \"gauge\": 0, \"z_score\": 0, \"z\": 0, \"net\": 0, \"percentile\": 0}\n"
+    ],
+    [
+     "    \"\"\"Direction from distinctive macro phrases inside a narrative string.\"\"\"\n",
+     "    \"\"\"The verdict a line of text opens with (\"SNB: NEUTRAL. Franc ...\", \"Risk off. Disinflation ...\"), or None.\n\n    Words inside a sentence are not a verdict: \"Taiwan's hardware chain billed ..., growth slowing\" describes sales, and counting\n    such words made news about one industry a defensive vote.\"\"\"\n"
+    ],
+    [
+     "    u = \" \" + s.upper() + \" \"\n    p = sum(u.count(w) * wt for w, wt in TEXT_POS.items())\n    n = sum(u.count(w) * wt for w, wt in TEXT_NEG.items())\n    if p == 0 and n == 0:\n        return None\n    if p > n:\n        return (1, min(1.0, 0.3 + (p - n) / 4.0), \"bullish-lean\")\n    if n > p:\n        return (-1, min(1.0, 0.3 + (n - p) / 4.0), \"bearish-lean\")\n    return (0, 0.2, \"mixed-lean\")\n",
+     "    for part in re.split(r\"[.:;,(|\\u2014\\u2013]| - \", s)[:2]:\n        c = classify(part)\n        if c:\n            return (c[0], c[1], part.strip())\n    return None\n"
+    ],
+    [
+     "                val = float(d[k])\n                if k in (\"z\", \"z_score\"):\n                    extremity = min(1.0, abs(val) / 3.0)\n                    direction = 1 if val > 0 else (-1 if val < 0 else 0)\n                elif 0 <= val <= 100:\n",
+     "                val, side = float(d[k]), SCORE_KEYS[k]\n                if side and 0 <= val <= 100:\n"
+    ],
+    [
+     "                    direction = 1 if val > 55 else (-1 if val < 45 else 0)\n                else:\n                    extremity = min(1.0, abs(val) / 100.0)\n",
+     "                    direction = side * (1 if val > 55 else (-1 if val < 45 else 0))\n"
+    ],
+    [
+     "        feeds.setdefault(c, c.replace(\"data/\", \"\").replace(\".json\", \"\"))\n\n",
+     "        feeds.setdefault(c, c.replace(\"data/\", \"\").replace(\".json\", \"\"))\n    feeds = {k: e for k, e in feeds.items() if k != OUT_KEY and e != \"strategist\"}   # its own last verdict is no second voice\n\n"
+    ],
+    [
+     "        \"engine\": \"justhodl-strategist\", \"version\": \"1.0.0\", \"ok\": True,\n",
+     "        \"engine\": \"justhodl-strategist\", \"version\": \"1.0.1\", \"ok\": True,\n"
+    ],
+    [
+     "            \"but a single engine's nuance may be flattened; the loudest/highest-trust reads dominate by design.\",\n            \"Paid model commentary is disabled. No model request or automatic paid fallback was attempted.\",\n",
+     "            \"but a single engine's nuance may be flattened; the loudest/highest-trust reads dominate by design.\",\n            \"A direction is taken only from a verdict word an engine states or from a score with a known good side. Words inside a \"\n            \"headline, and numbers without a good side, count as neither way. The strategist's own last verdict is left out.\",\n            \"Paid model commentary is disabled. No model request or automatic paid fallback was attempted.\",\n"
+    ]
+   ]
+  }
+ }
+}

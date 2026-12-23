@@ -41,7 +41,7 @@
   }
   // Numeric tokens stay available verbatim in the original. Reject false zero and
   // unsafe integral projections before using JSON numbers in the displayed model.
-  function checkedDecode(raw, io) {
+  function checkedDecode(raw, io, limit) {
     const source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(raw);
     const tokens = /"(?:[^"\\]|\\.)*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
     for (const m of source.matchAll(tokens)) {
@@ -50,7 +50,7 @@
       if (n === 0 && /[1-9]/.test(mantissa)) throw Error('Numeric underflow: original retained, projection unavailable');
       if (Number.isInteger(n) && !Number.isSafeInteger(n)) throw Error('Unsafe integer: original retained, projection unavailable');
     }
-    const data = io.decode(raw);
+    const data = limit ? io.decode(raw, limit) : io.decode(raw);
     if (!object(data)) throw Error('Expected a packet object; original retained');
     return {data, source};
   }
@@ -65,11 +65,11 @@
         const response = await fetcher(target.href, {cache:'no-store', signal});
         receipt.http_status = response.status;
         return response;
-      }, {timeoutMs:options.timeoutMs || 12000});
+      }, {timeoutMs:options.timeoutMs || 12000, ...(options.limit ? {limit:options.limit} : {})});
       receipt.received_at = new Date().toISOString();
       if (root.crypto?.subtle) receipt.sha256 = Array.from(new Uint8Array(await root.crypto.subtle.digest('SHA-256', receipt.raw)), b => b.toString(16).padStart(2, '0')).join('');
       receipt.source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(receipt.raw);
-      Object.assign(receipt, checkedDecode(receipt.raw, io), {status:'received'});
+      Object.assign(receipt, checkedDecode(receipt.raw, io, options.limit), {status:'received'});
     } catch (error) { receipt.reason = String(error.message || error); }
     return receipt;
   }

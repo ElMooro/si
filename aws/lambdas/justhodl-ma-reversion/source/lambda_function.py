@@ -4,7 +4,7 @@ justhodl-ma-reversion v1.0 — MA Mean-Reversion / Liquidity-Shelf Engine
 The crowd watches the 20/50/100/200 DMAs and believes "that's where buying
 liquidity comes in." This engine MEASURES that belief instead of assuming it:
 
-  • 1971+ deep SPX base + QQQ (1999+): every TOUCH-from-above, BREAKDOWN and
+  • SPX closes on file (since 2006) + QQQ (1999+): every TOUCH-from-above, BREAKDOWN and
     RECLAIM of each MA → real forward 5/21/63d distributions with n, split by
     bull/bear regime (above/below the 200). Folklore vs measured edge.
   • Stretch tables: % distance from the 200DMA bucketed → forward returns
@@ -37,7 +37,7 @@ DDB = boto3.resource("dynamodb", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/ma-reversion.json"
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 MAS = (20, 50, 100, 200)
 UNIVERSE = ["NVDA","AMD","AVGO","TSM","MU","SMCI","VRT","ETN","PWR","ANET","CLS","FLEX","JBL",
             "COHR","LITE","MRVL","ARM","ASML","AMAT","LRCX","KLAC","TER","ONTO","CAMT","ACLS",
@@ -184,12 +184,9 @@ def study_index(dates, closes, label):
                 # ENTRY regime: yesterday's state — at the touch itself price sits
                 # on/below the line, so judging regime on day i destroys 200DMA events
                 reg_bull = ma[200][i - 1] is not None and closes[i - 1] > ma[200][i - 1]
-                if regime == "bull" and not reg_bull:
-                    above_run = below_run = 0
-                    continue
-                if regime == "bear" and reg_bull:
-                    above_run = below_run = 0
-                    continue
+                # the runs and the pause after an event are the market's own; the regime only sorts the events, so
+                # bull and bear add up to all (they did not: 18 bull touches of the 200-day against 17 in all)
+                counts = regime == "all" or (regime == "bull") == reg_bull
                 prev_above = above_run
                 if c > mi * 1.005:
                     above_run += 1; below_run = 0
@@ -200,18 +197,21 @@ def study_index(dates, closes, label):
                     continue
                 # TOUCH: dips into MA zone after ≥10 sessions above
                 if prev_above >= 10 and mi * 0.99 <= c <= mi * 1.003:
-                    touches.append(i)
-                    lo = min(closes[i:i + 6])
-                    shelf_mae.append((lo / mi - 1) * 100)
+                    if counts:
+                        touches.append(i)
+                        lo = min(closes[i:i + 6])
+                        shelf_mae.append((lo / mi - 1) * 100)
                     cooldown = 15
                 # BREAKDOWN: closes >1% below after ≥10 above
                 elif prev_above >= 10 and c < mi * 0.99:
-                    breaks.append(i)
+                    if counts:
+                        breaks.append(i)
                     cooldown = 15
                 # RECLAIM: closes >0.5% above after ≥10 below
                 elif below_run == 0 and above_run == 1 and c > mi * 1.005:
                     # above_run just flipped to 1 from a below streak
-                    reclaims.append(i)
+                    if counts:
+                        reclaims.append(i)
                     cooldown = 15
             key = f"ma{m}_{regime}"
             events[key] = {
@@ -397,20 +397,22 @@ def lambda_handler(event=None, context=None):
     t0 = time.time()
     spx_doc = json.loads(S3.get_object(Bucket=BUCKET, Key="data/spx-history-deep.json")["Body"].read())
     sp = [(d, float(v)) for d, v in (spx_doc.get("points") or []) if v is not None]
-    spx = study_index([d for d, _ in sp], [v for _, v in sp], "SPX (deep base 1971+)")
+    spx = study_index([d for d, _ in sp], [v for _, v in sp], "SPX (%s+)" % sp[0][0][:4])
     qq = poly("QQQ", "1999-03-10")
-    qqq = (study_index([d for d, _ in qq], [v for _, v in qq], "QQQ (1999+)")
+    qqq = (study_index([d for d, _ in qq], [v for _, v in qq], "QQQ (%s+)" % qq[0][0][:4])
            if len(qq) > 1000 else None)
 
-    # ── MEAN-REVERSION LAB (server-computed proof, 50y) ──
+    # ── MEAN-REVERSION LAB (server-computed proof over the closes on file) ──
     sd, sc = [d for d, _ in sp], [v for _, v in sp]
     cut = next(i for i, d_ in enumerate(sd) if d_ >= "2010-01-01")
     H = dict(m=50, z=2.0)  # headline rules
     lab = {
+        # the field names below are kept for readers; the closes on file start on first_date, not in 1971
+        "first_date": sd[0], "in_sample_from": sd[0], "in_sample_to": sd[cut - 1] if cut else None,
         "rules": ("LONG-ONLY stretch-buy. Enter: z(price vs MA) crosses ≤ −Z "
                    "(z-window 60d). Exit: z back ≥ 0 (mean) or 21-session time stop. "
                    "Regime layer: bull = above 200DMA; chop = efficiency-ratio<0.30; "
-                   "trend = ER>0.45 (the measured don't-fade zone). No shorts: the 50y "
+                   "trend = ER>0.45 (the measured don't-fade zone). No shorts: the "
                    "tables show fading bull-regime MA breaks loses."),
         "headline": {"ma": H["m"], "z_entry": H["z"], "ma_type": "SMA",
                       "full": z_backtest(sd, sc, H["m"], H["z"], keep_examples=True),
@@ -568,7 +570,7 @@ def lambda_handler(event=None, context=None):
                           "lookback_sessions": 3},
            "signals_logged": n_logged,
            "methodology": ("The crowd's MA-liquidity belief, measured: every touch/breakdown/"
-                           "reclaim of the 20/50/100/200 DMA on the 1971+ SPX base and QQQ, "
+                           "reclaim of the 20/50/100/200 DMA on the SPX closes on file (since " + sp[0][0] + ") and QQQ, "
                            "split bull/bear (vs 200DMA), with real n, medians, hit rates and "
                            "shelf depth (median max excursion below the MA at touches). Stock "
                            "setups require uptrend + within 1.5% above a major MA, ranked by "

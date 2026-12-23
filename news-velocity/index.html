@@ -179,7 +179,7 @@ function renderTiles() {
     {lbl:"Top 7d Avg", val: t7.ticker || '-', sub: `7d: ${t7.avg_7d ? t7.avg_7d.toFixed(4) : '-'}`},
     {lbl:"Total Surges", val: DATA.n_surge || 0, sub: `${DATA.n_elevated} elevated`, cls: DATA.n_surge >= 2 ? 'neg' : (DATA.n_surge >= 1 ? 'gold' : '')},
     {lbl:"Total Subdued", val: DATA.n_subdued || 0, sub: `< -1σ`},
-    {lbl:"Coverage", val: `${DATA.n_with_data}/${DATA.n_tickers}`, sub: `${DATA.n_with_err || 0} errors`},
+    {lbl:"Coverage", val: `${DATA.n_with_data}/${DATA.n_tickers}`, sub: `${DATA.n_with_err || 0} without data${DATA.n_from_earlier_run ? ', ' + DATA.n_from_earlier_run + ' from an earlier run' : ''}`},
   ];
   document.getElementById('tiles').innerHTML = tiles.map(t => `
     <div class="tile ${t.cls || ''}">

@@ -27,7 +27,8 @@ def preceding_source(path, text=None):
 
 def _signed_in(relative, text):
     from sign_in_door_preservation import following_source as after_sign_in_door
-    return after_sign_in_door(relative, text)
+    from pages_audit_preservation import following_source as after_pages_audit
+    return after_pages_audit(relative, after_sign_in_door(relative, text))
 
 
 def following_source(path, text):

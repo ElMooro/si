@@ -25,7 +25,7 @@ import json, time, urllib.request
 from datetime import datetime, timezone
 import boto3
 
-VERSION = "1.0"
+VERSION = "1.0.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/hot-stocks-digest.json"
 SES_SENDER = "reports@justhodl.ai"
@@ -93,12 +93,24 @@ def build_hot_list(retail, stwt, buzz):
     for r in (ranked.get("most_bullish_stwt") or [])[:12]:
         r = _d(r); tk = _tk(r); bump(tk, 8, bull_pct=r.get("bull_pct"))
         if tk in heat: heat[tk]["venues"].add("stwt-bull")
+    # StockTwits lists the trending names as bare symbols; the share marked bullish sits in its message samples
+    tags = {str(k).upper(): v for k, v in ((stwt or {}).get("sentiment") or {}).items() if isinstance(v, dict)}
+    for r in (stwt or {}).get("top_bullish_buzz") or []:
+        if isinstance(r, dict) and _tk(r): tags.setdefault(_tk(r), r)
     for i, r in enumerate(((stwt or {}).get("trending_equities") or [])[:20]):
-        r = _d(r); tk = _tk(r); bump(tk, 12 - i*0.4, bull_pct=r.get("bull_pct"))
-        if tk in heat: heat[tk]["venues"].add("stwt-trending")
+        r = _d(r); tk = _tk(r); t = tags.get(tk) or {}
+        bump(tk, 12 - i*0.4, bull_pct=r.get("bull_pct") if r.get("bull_pct") is not None else t.get("bull_pct"))
+        if tk in heat:
+            heat[tk]["venues"].add("stwt-trending"); heat[tk]["why"].append("number %d on StockTwits' trending list" % (i + 1))
+            if t.get("bullish") is not None and t.get("bearish") is not None:
+                heat[tk]["tagged"] = {"bullish": t["bullish"], "bearish": t["bearish"], "messages": t.get("n_msgs")}
     for r in ((buzz or {}).get("all_results") or [])[:20]:
-        r = _d(r); tk = _tk(r); bump(tk, min(10, (r.get("velocity") or r.get("score") or 0)))
-        if tk in heat: heat[tk]["venues"].add("buzz")
+        # score runs 0 to 100 (weights in the document), so it earns 0 to 10 points; taken whole, every name got the same 10
+        r = _d(r); tk = _tk(r); v = r.get("composite_velocity") or r.get("velocity")
+        bump(tk, max(0, min(10, (r.get("score") or 0) / 10)), velocity=v)
+        if tk in heat:
+            heat[tk]["venues"].add("buzz")
+            if v is not None: heat[tk]["why"].append("news and Reddit talk at %.1f times its usual pace" % v)
 
     # multi-venue confirmation bonus
     for tk, h in heat.items():
@@ -165,15 +177,18 @@ def _fallback_brief(h, warned):
     """Deterministic analyst read when the LLM is unavailable — the brief is never empty."""
     tk = h["ticker"]; bp = h.get("bull_pct"); vc = h.get("venue_count", 0)
     gn = len(h.get("good_news", [])); bn = len(h.get("bad_news", []))
-    why = ("confirmed across %d venues" % vc) if vc >= 3 else "retail mention spike"
+    why = ("confirmed across %d venues" % vc) if vc >= 3 else "; ".join(h.get("why") or []) or "on one of the lists read here"
     if tk in warned: net = "crowded / fade risk"
-    elif bp and bp >= 70 and gn >= bn: net = "crowd bullish"
+    elif bp and bp >= 70 and gn >= bn and sum((h.get("tagged") or {"bullish": 10, "bearish": 0}).get(k) or 0 for k in ("bullish", "bearish")) >= 10: net = "crowd bullish"
     elif bn > gn and bn: net = "news cutting against it"
     else: net = "watch"
-    bull = (("%s%% bullish on StockTwits; " % bp) if bp else "") + (
-        ("%d supportive headline(s)" % gn) if gn else ("rising mentions across %d venues" % vc))
+    tg = h.get("tagged") or {}
+    bull = "; ".join([x for x in [
+        ("%d of %d marked StockTwits messages bullish" % (tg["bullish"], tg["bullish"] + tg["bearish"])) if tg and tg["bullish"] + tg["bearish"]
+        else ("%s%% bullish on StockTwits" % bp) if bp is not None else "",
+        ("%d supportive headline(s)" % gn) if gn else ""] if x]) or "nothing measured"
     bear = (("%d negative headline(s); " % bn) if bn else "") + (
-        "flagged crowded/fading — late-cycle chase risk" if tk in warned else "no price/news confirmation yet")
+        "flagged crowded/fading — late-cycle chase risk" if tk in warned else "" if bn else "nothing measured")
     return {"ticker": tk, "why_hot": why, "bull": bull, "bear": bear, "net": net, "rule_based": True}
 
 
@@ -184,12 +199,12 @@ def render_email_html(out):
         net = (b.get("net") or "").upper()
         col = "#2e7d32" if "early" in net.lower() or "long" in net.lower() else "#b71c1c" if "fade" in net.lower() or "short" in net.lower() else "#555"
         rows += ("<tr><td style='padding:8px 6px;border-bottom:1px solid #eee'><b>%s</b><br>"
-                 "<span style='color:#888;font-size:11px'>heat %.0f · %d venues · bull %s%%</span></td>"
+                 "<span style='color:#888;font-size:11px'>heat %.0f · %d venue(s)%s</span></td>"
                  "<td style='padding:8px 6px;border-bottom:1px solid #eee;font-size:12px'>%s"
                  "<br><span style='color:#2e7d32'>+ %s</span>"
                  "<br><span style='color:#b71c1c'>− %s</span>"
                  "<br><b style='color:%s'>NET: %s</b></td></tr>") % (
-            h["ticker"], h["score"], h.get("venue_count", 0), h.get("bull_pct"),
+            h["ticker"], h["score"], h.get("venue_count", 0), (" · bull %s%%" % h["bull_pct"]) if h.get("bull_pct") is not None else "",
             b.get("why_hot", h.get("why", [""])[0] if h.get("why") else ""), b.get("bull", "—"),
             b.get("bear", "—"), col, b.get("net", "—"))
     warn = ", ".join(w["ticker"] for w in out.get("warnings", [])[:8]) or "none"
@@ -237,8 +252,10 @@ def lambda_handler(event, context):
         h["bad_news"] = [{"title": n["title"], "url": n.get("url")} for n in nws if (n.get("sentiment") or 0) < 0][:3]
 
     rd = (retail or {}).get("market_regime_data") or {}
-    market_ctx = "retail mentions %s vs prior (%s%% delta), regime %s" % (
-        rd.get("total_mentions"), rd.get("delta_pct"), (retail or {}).get("regime"))
+    have = rd.get("total_mentions") is not None and rd.get("delta_pct") is not None
+    market_ctx = ("retail mentions %s vs prior (%s%% delta), regime %s" % (
+        rd.get("total_mentions"), rd.get("delta_pct"), (retail or {}).get("regime") or "not given")) if have else \
+        "No reading of total Reddit mentions: that sample may be used only for two hours after it is taken."
     ai = analyst_pass(market_ctx, hot, nbt)
     briefs = {b.get("ticker", "").upper(): b for b in (ai.get("briefs") or [])}
     warned = set()
@@ -259,7 +276,9 @@ def lambda_handler(event, context):
     _mkt_fb = ("Retail chatter %s vs prior (%s%%). %s" % (
         ("rising" if (_delta or 0) > 5 else "cooling" if (_delta or 0) < -5 else "steady"),
         _delta, "Risk appetite elevated — watch for crowding." if (_delta or 0) > 15 else
-        "Mixed retail flow." )) if rd else "Retail sentiment summary building."
+        "Mixed retail flow." )) if have else (
+        "No reading of the crowd's mood today. The names below come from StockTwits' trending list and from the pace of news; "
+        "the order is a place on those lists, not a forecast.")
     out = {"engine": "hot-stocks-digest", "version": VERSION, "generated_at": datetime.now(timezone.utc).isoformat(),
            "duration_s": round(time.time() - t0, 1),
            "title": "Retail Flow & Sentiment Brief",

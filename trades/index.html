@@ -266,9 +266,12 @@ function render(){
   }
 
   // Best/worst tables
-  function renderBestWorst(rows, tbody){
+  function renderBestWorst(all, tbody, side){
+    const ret = c => c.outcome_30d && c.outcome_30d.return_pct;
+    const rows = all.filter(c => side * ret(c) > 0);
     if(!rows.length){
-      tbody.innerHTML = `<tr><td colspan="5" style="padding:14px;text-align:center;color:var(--text-mute);font-size:11px;">No evaluations yet.</td></tr>`;
+      const any = (data.best_calls_60d || []).length + (data.worst_calls_60d || []).length;
+      tbody.innerHTML = `<tr><td colspan="5" style="padding:14px;text-align:center;color:var(--text-mute);font-size:11px;">${any ? (side > 0 ? 'No call of the last 60 days made money after 30 days.' : 'No call of the last 60 days lost money after 30 days.') : 'No call of the last 60 days is 30 days old yet.'}</td></tr>`;
       return;
     }
     tbody.innerHTML = rows.map(c => {
@@ -282,8 +285,8 @@ function render(){
       </tr>`;
     }).join('');
   }
-  renderBestWorst(data.best_calls_60d || [], document.getElementById('best-body'));
-  renderBestWorst(data.worst_calls_60d || [], document.getElementById('worst-body'));
+  renderBestWorst(data.best_calls_60d || [], document.getElementById('best-body'), 1);
+  renderBestWorst(data.worst_calls_60d || [], document.getElementById('worst-body'), -1);
 
   // Full ledger
   const ledger = data.ledger || [];

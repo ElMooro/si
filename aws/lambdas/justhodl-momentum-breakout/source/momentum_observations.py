@@ -337,6 +337,34 @@ def validate_acquisition_progress(selected,records,progress):
     return plan
 
 
+EARLIER_MAX_DAYS=7
+
+
+def carry_earlier(records,previous,publication,checked_at):
+    """What earlier runs of the visit cycle measured, for each request this run did not make.
+
+    A run that resumes a cycle visits only the rest of it. Before this, the document it wrote held that rest alone and
+    the names measured the day before were gone. The request keeps its own not-attempted outcome; the earlier reading
+    stands apart, with its own dates and publication, and is dropped once it is a week old."""
+    if not isinstance(previous,dict) or previous.get('measurement_contract')!=CONTRACT:return []
+    old=previous.get('request_records')
+    held={r.get('request_index'):r for r in previous.get('earlier_observations') or [] if isinstance(r,dict)}
+    by_key=dict(zip(occurrence_keys(previous['universe_membership']['selected']),old))
+    keys=occurrence_keys([{k:r[k] for k in ('ticker','request_index','universe_index')} for r in records]);out=[]
+    for key,row in zip(keys,records):
+        was=by_key.get(key)
+        if row['acquisition'].get('status')!=UNATTEMPTED or not isinstance(was,dict):continue
+        earlier=held.get(was['request_index'])
+        if was['acquisition'].get('status')=='received' and (was.get('observations') or {}).get('status')=='parsed_completed_observations':
+            earlier={'publication':publication,'published_at':previous.get('generated_at'),'acquisition':was['acquisition'],'observations':was['observations'],
+                     'benchmark_original_ref':((previous.get('benchmark') or {}).get('acquisition') or {}).get('original_ref')}
+        if not isinstance(earlier,dict):continue
+        received=clock((earlier.get('acquisition') or {}).get('received_at'))
+        if received is None or not 0<=(clock(checked_at)-received).total_seconds()<=EARLIER_MAX_DAYS*86400:continue
+        out.append({**earlier,'ticker':row['ticker'],'request_index':row['request_index']})
+    return out
+
+
 def acquisition_plan(selected,previous):
     keys=occurrence_keys(selected);eligible=[k for k,row in zip(keys,selected) if symbol(row['ticker']) is not None]
     reason='initial_population';pending=eligible

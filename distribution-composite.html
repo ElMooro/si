@@ -55,7 +55,7 @@ document.getElementById('board').innerHTML=(p.names||[]).slice(0,40).map(functio
  +'<div style="flex:1;padding-left:14px">'+(n.components||[]).map(function(x){return '<span class="chip '+(TC[x.evidence_tier]||'t3')+'" title="rank '+x.rank+' · w '+x.weight+(x.residualized?' · residualized':'')+'">'+(TL[x.component]||x.component)+'</span>';}).join('')
  +(n.insider_sell_usd?('<span class="chip t1">'+n.n_sellers+' sellers · $'+(n.insider_sell_usd/1e6).toFixed(1)+'M</span>'):'')+'</div>'
  +'<div style="width:90px;text-align:right;color:'+MUT+'">w '+n.weight_covered+'</div></div>';
-}).join('')||'<span class="mono" style="color:'+MUT+'">no names pass the tier-1 gate — a quiet tape is a real reading when feeds are live</span>';
+}).join('')||'<span class="mono" style="color:'+MUT+'">no names pass the tier-1 gate — '+(st==='OK'?'a quiet tape is a real reading when feeds are live':'too few feeds are live to rank any name: this is no reading')+'</span>';
 if(window.jhImpactStrip){window.jhImpactStrip(document.getElementById('impact'),p.impact_map);}else{
 document.getElementById('impact').innerHTML='<span class="mono" style="color:'+MUT+'">impact renderer loading…</span>';}
 document.getElementById('foot').textContent='Method: '+(p.method||'')+' Generated '+(p.generated_at||'');

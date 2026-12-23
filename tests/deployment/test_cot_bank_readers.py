@@ -224,7 +224,15 @@ def test_the_positioning_agent_reads_the_bank_and_its_daily_rule_rebuilds_the_ca
     week = 215
     am = figure("13874A", week, "asset_mgr_positions_long", False) - figure("13874A", week, "asset_mgr_positions_short", False)
     lf = figure("13874A", week, "lev_money_positions_long", False) - figure("13874A", week, "lev_money_positions_short", False)
-    assert es["current"]["net_speculator"] == am + lf and es["current"]["net_managed_money"] == lf
+    group = lambda code, name: figure(code, week, name + "_positions_long_all", False) - figure(code, week, name + "_positions_short_all", False)
+    # "speculator" is the CFTC's own non-commercial group, never asset managers or swap dealers added to the funds
+    for key, code in (("ES", "13874A"), ("CL", "067651"), ("ZW", "001602")):
+        assert data[key]["current"]["net_speculator"] == group(code, "noncomm") and data[key]["current"]["net_commercial"] == group(code, "comm")
+        assert "non-commercial" in data[key]["speculator_group"]
+    assert es["current"]["net_asset_manager"] == am and es["current"]["net_managed_money"] == lf and am + lf != es["current"]["net_speculator"]
+    # a week the legacy report does not hold gives no reading
+    rows, report = agent.bank_rows()["ES"]
+    assert agent.parse_cot_records("ES", agent.COT_CONTRACTS["ES"], rows, report, {})["weekly_reports"] == []
     assert es["current"]["open_interest"] == figure("13874A", week, "open_interest_all", False) and s3.puts == []
     out = agent.lambda_handler({"source": "aws.events", "detail-type": "Scheduled Event"}, None)
     assert json.loads(out["body"]) == {"refreshed": True, "contracts": 3, "newest_report": LAST.isoformat()} and s3.puts == ["data/cftc-all-cache.json"]

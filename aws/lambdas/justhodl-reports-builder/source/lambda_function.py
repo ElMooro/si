@@ -79,93 +79,50 @@ def parse_iso(s):
         return None
 
 
-def compute_scorecard(signals, outcomes):
-    """Group outcomes by signal_type and compute metrics.
+def get_s3_json(key):
+    try:
+        return json.loads(s3.get_object(Bucket=S3_BUCKET, Key=key)["Body"].read())
+    except Exception as e:
+        print(f"[reports-builder] {key} unreadable: {str(e)[:120]}")
+        return {}
 
-    Critical: hit_rate is computed over SCORED outcomes only (those
-    where correct is True or False). Unscored outcomes (correct=None)
-    are not yet eligible for scoring and shouldn't drag the rate down.
+
+def compute_scorecard(card):
+    """The report's rows, taken from the one graded record (data/signal-scorecard.json, daily).
+
+    This table used to join the first 15,000 rows of the outcomes table to the first 15,000 signals: two arbitrary cuts
+    of tables with hundreds of thousands of rows, which matched on about 950 and disagreed with every other page.
+    hit_rate is over SCORED checks only; a name that repeats another's calls says so in same_record_as.
     """
-    # Build signal_id -> signal map
-    sig_by_id = {s.get("signal_id"): s for s in signals if s.get("signal_id")}
-
-    # Group outcomes by signal_type
-    by_type = defaultdict(list)
-    for o in outcomes:
-        sid = o.get("signal_id")
-        sig = sig_by_id.get(sid)
-        if not sig:
+    out = []
+    for r in card.get("scorecard") or []:
+        n = r.get("n_scored") or 0
+        total = (r.get("n_total") or 0) - (r.get("n_neutral") or 0)     # a neutral row is not a call
+        if total <= 0:
             continue
-        st = signal_type_of(sig)
-        by_type[st].append({**o, "signal": sig})
-
-    now = datetime.now(timezone.utc)
-    scorecard = []
-    for st, items in by_type.items():
-        total = len(items)
-        # Filter to scored outcomes (correct is explicitly True or False).
-        # correct=None means not yet scored or unscoreable.
-        scored_items = [i for i in items if i.get("correct") in (True, False)]
-        scored = len(scored_items)
-        correct = sum(1 for i in scored_items if i.get("correct") is True)
-        hit_rate = (correct / scored) if scored else None
-
-        # Magnitude error — only over scored items, requires both
-        # predicted_magnitude and actual_change.
-        mag_errors = []
-        for i in scored_items:
-            pred = i.get("signal", {}).get("predicted_magnitude_pct")
-            actual = i.get("actual_change_pct") or i.get("actual_pct")
-            if pred is not None and actual is not None:
-                try:
-                    mag_errors.append(abs(float(pred) - float(actual)))
-                except Exception:
-                    pass
-        avg_mag_err = (sum(mag_errors) / len(mag_errors)) if mag_errors else None
-
-        # By horizon — also filter to scored only
-        by_horizon = defaultdict(lambda: {"total": 0, "correct": 0, "scored": 0})
-        for i in items:
-            h = i.get("horizon_days") or i.get("signal", {}).get("horizon_days_primary")
-            try: h = int(h) if h is not None else None
-            except Exception: h = None
-            if h is None:
-                continue
-            by_horizon[h]["total"] += 1
-            if i.get("correct") in (True, False):
-                by_horizon[h]["scored"] += 1
-                if i.get("correct") is True:
-                    by_horizon[h]["correct"] += 1
-        for h in by_horizon:
-            sc = by_horizon[h]["scored"]
-            by_horizon[h]["hit_rate"] = (by_horizon[h]["correct"] / sc) if sc else None
-
-        # Trend over time windows (using scored_at) — scored items only
-        def window_hit_rate(days):
-            cutoff = now - timedelta(days=days)
-            in_window = [i for i in scored_items
-                         if (parse_iso(i.get("scored_at") or i.get("checked_at") or i.get("logged_at"))
-                             or datetime(1970, 1, 1, tzinfo=timezone.utc)) >= cutoff]
-            if not in_window: return None
-            c = sum(1 for i in in_window if i.get("correct") is True)
-            return c / len(in_window) if in_window else None
-
-        scorecard.append({
-            "signal_type": st,
-            "total": total,           # all outcomes
-            "scored": scored,         # only correct in {True, False}
-            "correct": correct,       # only correct=True
-            "hit_rate": round(hit_rate, 4) if hit_rate is not None else None,
-            "avg_magnitude_error_pct": round(avg_mag_err, 3) if avg_mag_err is not None else None,
-            "by_horizon": dict(by_horizon),
-            "trend_30d": window_hit_rate(30),
-            "trend_60d": window_hit_rate(60),
-            "trend_90d": window_hit_rate(90),
+        by_horizon = {}
+        for wk, w in (r.get("by_window") or {}).items():
+            tail = str(wk).rsplit("_", 1)[-1]
+            if tail.isdigit() and w.get("n"):
+                c = round(w["n"] * (w.get("hit_rate") or 0))
+                by_horizon[int(tail)] = {"total": w["n"], "correct": c, "scored": w["n"], "hit_rate": w.get("hit_rate")}
+        late = r.get("checked_lately") or {}
+        out.append({
+            "signal_type": r.get("signal_type"),
+            "total": total,
+            "scored": n,
+            "correct": r.get("hits") or 0,
+            "hit_rate": round(r["hits"] / n, 4) if n else None,
+            "avg_magnitude_error_pct": None,      # no engine records a predicted size of the move
+            "by_horizon": by_horizon,
+            "trend_30d": (late.get("30") or {}).get("hit_rate"),
+            "trend_60d": (late.get("60") or {}).get("hit_rate"),
+            "trend_90d": (late.get("90") or {}).get("hit_rate"),
+            "same_record_as": r.get("same_record_as") or [],
+            "is_copy_of": r.get("is_copy_of"),
         })
-
-    # Sort by total desc (most data first)
-    scorecard.sort(key=lambda x: -x["total"])
-    return scorecard
+    out.sort(key=lambda x: -x["total"])
+    return out
 
 
 def compute_khalid_timeline(signals):
@@ -324,17 +281,23 @@ def compute_morning_archive(s3_client, days=30):
 def lambda_handler(event, context):
     """Build scorecard.json from SSM + DynamoDB and write to S3."""
     # 1. SSM calibration data
-    weights = get_ssm_json("/justhodl/calibration/weights") or {}
-    accuracy = get_ssm_json("/justhodl/calibration/accuracy") or {}
+    # The calibrator's full weights are in S3. The SSM copies stopped in September, when they outgrew the 8 KB an SSM
+    # parameter can hold, so they are only the fallback.
+    cal_doc = get_s3_json("calibration/weights.json")
+    weights = cal_doc.get("weights") or get_ssm_json("/justhodl/calibration/weights") or {}
+    accuracy = cal_doc.get("accuracy_by_type") or get_ssm_json("/justhodl/calibration/accuracy") or {}
     calib_report = get_ssm_json("/justhodl/calibration/report") or {}
 
     # 2. DDB scans
     signals = scan_table("justhodl-signals", max_items=15000)
-    outcomes = scan_table("justhodl-outcomes", max_items=15000)
-    print(f"signals={len(signals)} outcomes={len(outcomes)}")
+    card = get_s3_json("data/signal-scorecard.json")
+    if not card.get("scorecard"):
+        raise RuntimeError("data/signal-scorecard.json missing or empty; the last report is left in place")
+    n_outcomes = card.get("n_outcomes_scanned") or 0
+    print(f"signals={len(signals)} outcomes={n_outcomes}")
 
     # 3. Compute scorecard
-    scorecard = compute_scorecard(signals, outcomes)
+    scorecard = compute_scorecard(card)
     # Merge calibrator weight + accuracy if available
     for row in scorecard:
         st = row["signal_type"]
@@ -359,9 +322,12 @@ def lambda_handler(event, context):
         # calibrated weight to be more than noise).
         "meta": (lambda: {
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "signals_total": len(signals),
-            "outcomes_total": len(outcomes),
-            "scored_outcomes": sum(1 for o in outcomes if o.get("correct") is not None),
+            "signals_total": (card.get("outcome_source") or {}).get("signals_scanned") or len(signals),
+            "outcomes_total": n_outcomes,
+            "scored_outcomes": sum(r["scored"] for r in scorecard),
+            "scorecard_source": {"key": "data/signal-scorecard.json", "generated_at": card.get("generated_at")},
+            "weights_source": {"key": "calibration/weights.json" if cal_doc.get("weights") else "ssm (stale since Sep 2026)",
+                               "generated_at": cal_doc.get("generated_at")},
             "has_calibration": bool(weights and accuracy),
             "calibration_summary": {
                 "weights_count": len(weights) if isinstance(weights, dict) else 0,
@@ -370,12 +336,12 @@ def lambda_handler(event, context):
             },
             # ─── Loop 1 status (the actually-useful flag) ─────────────
             "is_meaningful": (lambda acc=accuracy: any(
-                isinstance(e, dict) and (e.get("n_correct", 0) + e.get("n_wrong", 0)) >= 30
+                isinstance(e, dict) and (e.get("n") or 0) >= 30      # the calibrator writes n, not n_correct / n_wrong
                 for e in (acc.values() if isinstance(acc, dict) else [])
             ))(),
             "n_calibrated_signals": (lambda acc=accuracy: sum(
                 1 for e in (acc.values() if isinstance(acc, dict) else [])
-                if isinstance(e, dict) and (e.get("n_correct", 0) + e.get("n_wrong", 0)) >= 30
+                if isinstance(e, dict) and (e.get("n") or 0) >= 30
             ))(),
             "n_signals_with_outcomes": (lambda acc=accuracy: sum(
                 1 for e in (acc.values() if isinstance(acc, dict) else [])
@@ -408,6 +374,6 @@ def lambda_handler(event, context):
             "timeline_points": len(timeline),
             "morning_archive_days": len(morning_archive),
             "signals_seen": len(signals),
-            "outcomes_seen": len(outcomes),
+            "outcomes_seen": n_outcomes,
         }),
     }

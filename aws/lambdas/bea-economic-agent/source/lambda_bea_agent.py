@@ -54,6 +54,11 @@ def line_series(data, match, exact=False):
     return ser
 
 
+def bil(v):
+    """BEA answers these tables in millions of dollars; the fields named _bil hold billions."""
+    return None if v is None else round(v / 1000.0, 1)
+
+
 def latest_and_yoy(ser):
     if not ser:
         return None, None, None
@@ -125,7 +130,7 @@ def lambda_handler(event=None, context=None):
     try:
         d = bea_table("T11200", "Q")   # corporate profits
         cv, cq, cy = latest_and_yoy(line_series(d, "corporate profits with iva and ccadj", exact=True))
-        out["corporate_profits"] = {"level_bil": cv, "yoy_pct": cy, "quarter": cq}
+        out["corporate_profits"] = {"level_bil": bil(cv), "yoy_pct": cy, "quarter": cq}
     except Exception as e:
         errs.append("profits:" + str(e)[:70])
 
@@ -155,9 +160,9 @@ def lambda_handler(event=None, context=None):
         piv, pip, piy = latest_and_yoy(pi)
         pcev, pcep, pcey = latest_and_yoy(pce)
         sv, sp, _ = latest_and_yoy(sav)
-        out["income"] = {"personal_income_bil": piv, "personal_income_yoy_pct": piy,
-                         "disposable_income_bil": latest_and_yoy(dpi)[0],
-                         "pce_level_bil": pcev, "pce_yoy_pct": pcey,
+        out["income"] = {"personal_income_bil": bil(piv), "personal_income_yoy_pct": piy,
+                         "disposable_income_bil": bil(latest_and_yoy(dpi)[0]),
+                         "pce_level_bil": bil(pcev), "pce_yoy_pct": pcey,
                          "saving_rate_pct": sv, "month": pip or sp}
     except Exception as e:
         errs.append("income:" + str(e)[:80])

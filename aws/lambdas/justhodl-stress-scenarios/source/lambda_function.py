@@ -59,11 +59,11 @@ SCENARIOS = [
             # Higher Khalid Index = more risk-on = goldilocks-like
             ("khalid_index", "score", "gte", 60, 0.30),
             # Tight credit (low HY OAS) = no stress brewing
-            ("credit_stress", "summary.hy_oas_bps", "lte", 350, 0.25),
+            ("credit_stress", "current_bps.BAMLH0A0HYM2", "lte", 350, 0.25),
             # No regime change = consensus holds
             ("regime_composite", "composite_score", "gte", 30, 0.20),
             # Low VIX = complacency = late-stage goldilocks
-            ("report", "vix.value", "lte", 22, 0.15),
+            ("report", "research_brief.scores.vix", "lte", 22, 0.15),
             # Eurodollar stress low
             ("eurodollar_stress", "composite_score", "lte", 30, 0.10),
         ],
@@ -85,7 +85,7 @@ SCENARIOS = [
         "name": "Fed Pivot / QE Restart",
         "narrative": "Aggressive rate cuts (50bp+) and/or QE balance-sheet expansion. Steepener trade, risk-on broadly, dollar weakens, gold rallies. Defensive duration suffers (paradoxically) as long-end sells on growth re-pricing.",
         "probes": [
-            ("credit_stress", "summary.hy_oas_bps", "gte", 500, 0.25),
+            ("credit_stress", "current_bps.BAMLH0A0HYM2", "gte", 500, 0.25),
             ("eurodollar_stress", "composite_score", "gte", 60, 0.20),
             ("regime_composite", "composite_score", "lte", -10, 0.20),
             ("khalid_index", "score", "lte", 30, 0.20),
@@ -109,8 +109,8 @@ SCENARIOS = [
         "name": "Credit Event / HY Spike",
         "narrative": "HY +200bp, IG +50bp. Liquidation cascade, correlations to 1, vol explodes. Treasuries rally on flight-to-quality. Everything risk gets hit including gold for first 5 trading days, then gold separates.",
         "probes": [
-            ("credit_stress", "summary.hy_oas_bps", "gte", 600, 0.30),
-            ("credit_stress", "summary.ccc_oas_bps", "gte", 1100, 0.20),
+            ("credit_stress", "current_bps.BAMLH0A0HYM2", "gte", 600, 0.30),
+            ("credit_stress", "current_bps.BAMLH0A3HYC", "gte", 1100, 0.20),
             ("divergence", "composite_score", "gte", 70, 0.15),
             ("regime_composite", "composite_score", "lte", -30, 0.15),
             ("eurodollar_stress", "composite_score", "gte", 65, 0.20),
@@ -136,10 +136,10 @@ SCENARIOS = [
         "narrative": "DXY -10%, cross-currency basis -50bp, EM relief rally. Inflation fears reignite, commodities spike, US Treasuries reprice higher (yields up). Foreign demand for UST weakens.",
         "probes": [
             ("eurodollar_stress", "composite_score", "gte", 70, 0.35),
-            ("report", "dxy.value", "lte", 95, 0.20),
-            ("correlation_breaks", "n_breaks", "gte", 5, 0.20),
+            ("dollar_desk", "dxy", "lte", 95, 0.20),
+            ("correlation_breaks", "n_pairs_above_3sigma", "gte", 5, 0.20),
             ("divergence", "composite_score", "gte", 50, 0.15),
-            ("credit_stress", "summary.hy_oas_bps", "gte", 450, 0.10),
+            ("credit_stress", "current_bps.BAMLH0A0HYM2", "gte", 450, 0.10),
         ],
         "winners": [
             {"ticker": "GLD", "expected_pct": +15.0, "rationale": "currency debasement hedge"},
@@ -161,11 +161,11 @@ SCENARIOS = [
         "name": "China Slowdown / Global Disinflation",
         "narrative": "CNY -15%, commodities -20%, global supply chain stress, deflationary impulse. Winners: USD assets, Treasuries, defensives. Losers: materials, EM, German exporters.",
         "probes": [
-            ("report", "dxy.value", "gte", 110, 0.25),
+            ("dollar_desk", "dxy", "gte", 110, 0.25),
             ("regime_composite", "composite_score", "gte", 30, 0.15),  # if US regime stays strong while China weakens
             ("divergence", "composite_score", "gte", 40, 0.20),
-            ("credit_stress", "summary.hy_oas_bps", "gte", 400, 0.15),
-            ("correlation_breaks", "n_breaks", "gte", 3, 0.25),
+            ("credit_stress", "current_bps.BAMLH0A0HYM2", "gte", 400, 0.15),
+            ("correlation_breaks", "n_pairs_above_3sigma", "gte", 3, 0.25),
         ],
         "winners": [
             {"ticker": "TLT", "expected_pct": +10.0, "rationale": "deflationary impulse rallies duration"},
@@ -269,8 +269,18 @@ def evaluate_probe(state, sidecar_key, json_path, comparator, threshold):
     return matched, val_f
 
 
+def dollar_index(desk):
+    """The ICE dollar index from the dollar desk's own table. report.json carries only the broad trade-weighted index,
+    which stands near 118 when the ICE index stands near 106, so the 95 and 110 marks can't be read against it."""
+    for row in (desk or {}).get("currencies") or []:
+        if isinstance(row, dict) and row.get("ccy") == "USD" and row.get("pair") == "DXY":
+            return {"dxy": row.get("quote"), "as_of": row.get("date"), "generated_at": desk.get("generated_at")}
+    return {}
+
+
 def compute_scenario_probability(scenario, state):
-    """Returns dict with probability + per-probe detail."""
+    """Share of the scenario's signs that hold, by weight. A sign without a reading counts as not met and is named as
+    unmeasured, so the share is a floor; it is not a chance, and the five shares need not add to 100."""
     matched_weight = 0.0
     total_weight = 0.0
     probe_results = []
@@ -283,7 +293,7 @@ def compute_scenario_probability(scenario, state):
         probe_results.append({
             "sidecar": sidecar_key, "path": json_path,
             "test": f"{comp} {threshold}", "actual": actual,
-            "matched": matched, "weight": weight,
+            "matched": matched, "measured": actual is not None, "weight": weight,
         })
 
     if total_weight == 0:
@@ -299,6 +309,8 @@ def compute_scenario_probability(scenario, state):
         "probability_pct": round(prob * 100, 1),
         "n_probes_matched": sum(1 for p in probe_results if p["matched"]),
         "n_probes_total": len(probe_results),
+        "n_probes_measured": sum(1 for p in probe_results if p["measured"]),
+        "measured_weight_pct": round(100 * sum(p["weight"] for p in probe_results if p["measured"]) / total_weight, 1) if total_weight else 0.0,
         "probes": probe_results,
         "winners": scenario["winners"],
         "losers": scenario["losers"],
@@ -334,6 +346,7 @@ def lambda_handler(event, context):
         "regime_composite": get_s3_json("data/regime-composite.json", {}),
         "eurodollar_stress": __import__("eurodollar_research").decision_view(get_s3_json("data/eurodollar-stress.json", {})),
         "divergence": get_s3_json("data/divergence.json", {}),
+        "dollar_desk": dollar_index(get_s3_json("data/dollar-desk.json", {})),
         "correlation_breaks": get_s3_json("data/correlation-breaks.json", {}),
         "khalid_index": get_s3_json("data/report.json", {}).get("khalid_index", {})
                           if isinstance(get_s3_json("data/report.json", {}).get("khalid_index"), dict)
@@ -353,7 +366,7 @@ def lambda_handler(event, context):
     scenarios_out.sort(key=lambda x: -x["probability"])
 
     # Top scenario summary
-    top = scenarios_out[0] if scenarios_out else None
+    top = scenarios_out[0] if scenarios_out and scenarios_out[0]["probability"] > 0 else None   # no sign met: no leading scenario
 
     # Probability-weighted expected return for each universe asset
     asset_impact = {}  # ticker -> {weighted_pct, scenarios_count, by_scenario}
@@ -410,7 +423,8 @@ def lambda_handler(event, context):
     output = {
         "schema_version": "1.0",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "method": "stress_scenarios_v1",
+        "method": "stress_scenarios_v1", "version": "1.0.1",
+        "probability_means": "share of the scenario's signs that hold today, by weight; a floor where a sign has no reading; not a chance",
         "n_scenarios": len(scenarios_out),
         "top_scenario": {
             "key": top["key"] if top else None,

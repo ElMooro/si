@@ -92,6 +92,7 @@ def boot(book_on=True, bank_days=None):
     # two synthetic pillars (OBV divergence from the tape, EDGAR cadence) so names clear the engine's 35% coverage floor
     lf.load_cik_map = lambda: {t: "%010d" % i for i, t in enumerate(UNIVERSE)}
     lf.edgar_profile = lambda t, cik: {"n30": int(t[1:]) % 5, "base30": 2.0, "cadence_ratio": (int(t[1:]) % 5) / 2.0, "shelf_active": False}
+    lf.real_obv_divergence = lf.obv_divergence
     lf.obv_divergence = lambda t: {"obv_slope_n": (int(t[1:]) % 7) * 0.1, "px_slope_n": 0.05, "divergence": (int(t[1:]) % 7) * 0.1 - 0.05, "px": 10.0 + int(t[1:]), "adv30": 1e6}
     return lf, book, bank, s3
 
@@ -114,7 +115,7 @@ def test_book_profile_banked_insider_feed_and_squeeze_context():
     r = lf.lambda_handler({}, None)
     assert r["statusCode"] == 200, r
     out = s3.written[lf.OUT_KEY]
-    assert out["version"] == "1.2.1" and out["universe_n"] == 20 and out["book_as_of"]["tape"] == "2026-10-24"
+    assert out["version"] == "1.2.2" and out["universe_n"] == 20 and out["book_as_of"]["tape"] == "2026-10-24"
     assert out["insider_feed"] == "fmp-walker bank (7 days)" and out["probes"]["insider_fmp"] is False and out["probes"]["factor_book"] is True   # 7 (day, rows) entries in the fixture
     assert "insider-trading/search" not in calls, "the banked feed must replace every live insider call"
     assert calls.count("profile") == 2, calls                       # only the two names the book lacks reach the live profile
@@ -151,7 +152,21 @@ def test_banks_absent_keep_the_old_live_path_and_say_so():
     assert row["profile_source"] == "fmp-live" and row["insider_source"] == "fmp-live" and "squeeze" not in row
 
 
+def test_volume_slope_is_scaled_by_the_shares_traded_not_by_a_mean_near_zero():
+    lf = boot()[0]
+    def rows(flip):          # on-balance volume that swings around zero: the old divisor was almost nothing
+        out, px = [], 100.0
+        for i in range(60):
+            px += 1 if (i // flip) % 2 == 0 else -1
+            out.append({"c": px, "v": 1e6})
+        return out
+    for flip in (2, 15, 30):
+        lf.http_json = lambda url, flip=flip: {"results": rows(flip)}
+        assert abs(lf.real_obv_divergence("VST")["obv_slope_n"]) <= 1000.001, flip
+
+
 if __name__ == '__main__':
+    test_volume_slope_is_scaled_by_the_shares_traded_not_by_a_mean_near_zero()
     suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests'), pattern='test_offexchange_consumers.py')
     ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
     if not ok:
