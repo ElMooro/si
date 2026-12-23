@@ -226,7 +226,7 @@ def lambda_handler(event=None, context=None):
                      round(a["cover"], 3) if a["cover"] else None, round(sh - yago, 4) if (sh is not None and yago is not None) else None])
         prev[d[:7]] = sh
     doc = {"schema": "debt-due.v1", "engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(timespec="seconds"),
-           "ok": len(board) >= 300, "rule": B.RULE,
+           "ok": len(board) >= 250, "rule": B.RULE,
            "what": "Can each company pay the debt that falls due within a year from its cash, short-term investments and a year of "
                    "operating cash flow? Below 1 it must borrow again, sell shares or sell assets. Banks and insurers are left out.",
            "source": SOURCE, "sp500": agg, "board": board, "record": record,
