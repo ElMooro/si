@@ -109,7 +109,7 @@
       }
       $("dd-rec").innerHTML = "<thead><tr><th>Rule</th><th class='num'>2011 on, after costs</th><th class='num'>Every member</th><th class='num'>t</th><th class='num'>Worst fall</th><th>Verdict</th></tr></thead><tbody>" + row("avoid", "Leave the squeezed out", R.avoid) + row("squeezed", "The squeezed alone", R.squeezed) + row("avoid_credit", "Leave them out only while credit spreads widen", R.avoid_credit) + row("squeezed_credit", "The squeezed alone while credit spreads widen", R.squeezed_credit) + "</tbody>";
       $("dd-rsay").innerHTML = R.avoid ? (esc(R.avoid.words) + (num(R.squeezed_lag_m) ? " The squeezed names did " + esc(pc(R.squeezed_lag_m, 2)) + " a month against every member on average, and beat them in " + pp(R.squeezed_beat_share, 0) + " of months." : "")) : "The record is not published yet."
-      if (R.avoid_credit) $("dd-rsay").innerHTML += " The last two rows test one idea of ours: a squeeze only hurts while Baa credit spreads sit above their own past year (they " + (R.credit_wide_now ? "do" : "do not") + " today). " + esc(R.avoid_credit.words);
+      if (R.avoid_credit) $("dd-rsay").innerHTML += " The rows on credit spreads test one idea of ours: a squeeze only hurts while Baa credit spreads sit above their own past year (they " + (R.credit_wide_now ? "do" : "do not") + " today). " + esc(R.avoid_credit.words);
     }
     doc.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-f],[data-m]") : null;
