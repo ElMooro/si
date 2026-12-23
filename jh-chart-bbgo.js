@@ -306,6 +306,8 @@
     { id: "RGMENG", n: "Every regime engine today · crisis score, alarms, cycle, liquidity, credit, S&P 500 first", g: "Ideas & discovery", href: "/regime-verdict.html#s-engines" },
     { id: "DECIDE", n: "Final decisions · one graded call per topic from every engine and one conclusion: stocks, bonds, gold, oil, bitcoin, sectors, macro", g: "Ideas & discovery", href: "/decisions.html" },
     { id: "PROVEN", n: "Proven tools · every tool by its test since 1996: proven, cuts risk, tested with no edge, never tested", g: "Ideas & discovery", href: "/proven-tools.html" },
+    { id: "SOD", n: "Start of day · your book, what needs you today, what changed, pre-trade check", g: "Ideas & discovery", href: "/start-of-day.html" },
+    { id: "STRICT", n: "Strict test · every tool after trading costs, survivors and the luck bar", g: "Ideas & discovery", href: "/proven-tools.html#s-strict" },
     { id: "LIVE", n: "Live scorecard · every pick and final decision logged the day it is made and graded against the S&P 500", g: "Ideas & discovery", href: "/live-scorecard.html" },
     { id: "LIVEC", n: "Every logged call · open, closed, right and wrong, with price, date and lead over the S&P 500", g: "Ideas & discovery", href: "/live-scorecard.html#s-calls" },
     { id: "LIVEA", n: "Where the lists agree · names several picking lists call at once, buy against sell", g: "Ideas & discovery", href: "/live-scorecard.html#s-agree" },

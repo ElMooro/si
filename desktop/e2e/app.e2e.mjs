@@ -1082,6 +1082,37 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- strict test (Khalid, Dec 23 03:36 UTC "...exactly how would hedge funds and institutional investors want it"): Proven tools shows
+  // what is left of each record after trading costs, survivors and the luck bar, strongest first, with a chip beside every verdict
+  { const href = '/proven-tools.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var b=document.getElementById('pt-strict');if(!b)return '';var h=document.getElementById('pt-shead');var r=[].map.call(b.querySelectorAll('tr[data-st]'),function(x){return x.getAttribute('data-st')});if(!h||r.length<5)return '';return JSON.stringify({head:h.textContent.slice(0,160),rows:r.length,first:r[0],tiles:b.querySelectorAll('.pt-stile').length,chips:document.querySelectorAll('#pt-proven .pt-st,#pt-risk .pt-st').length,luck:/by luck alone/.test(h.textContent)})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Proven tools shows the strict test: costs, survivors and the luck bar beside each verdict, strongest first', !!v && v.luck && v.tiles === 6 && v.rows >= 5 && ['pass', 'after_costs', 'still_risk'].includes(v.first) && v.chips >= 5, v || (st && st.title));
+    await T((t, a) => t.execInTab(a[0], a[1]), [st && st.id, "(function(){var s=document.getElementById('s-strict');if(s)s.scrollIntoView();return 1})()"]).catch(() => {});
+    await sleep(2000);
+    await windowShot('19k3-strict-test');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
+  // ---- start of day (Khalid, Dec 23 03:36 UTC): the book, what needs a decision, and the pre-trade check on the portfolio engine's math ----
+  { const href = '/start-of-day.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Start of day is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.body.getAttribute('data-sd-ready')!=='1'||document.body.getAttribute('data-sd-check')!=='1')return '';if(!document.body.getAttribute('data-sd-checked')){var i=document.getElementById('sd-sym');i.value='GLD';document.getElementById('sd-add').value='10';document.getElementById('sd-run').click();return ''}var r=[].map.call(document.querySelectorAll('#sd-hold tr[data-s]'),function(x){return x.getAttribute('data-s')});var v=document.getElementById('sd-verdict');return JSON.stringify({first:r[0],rows:r.length,tiles:document.querySelectorAll('#sd-house .sd-tile').length,verdict:v?v.getAttribute('data-v'):null,ck:document.querySelectorAll('#sd-ckout tbody tr').length,nan:/NaN|undefined/.test(document.querySelector('.container').textContent)})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Start of day draws the book (S&P 500 first), the house view and a pre-trade check of adding gold', !!v && v.first === 'SPY' && v.rows >= 3 && v.tiles === 4 && !!v.verdict && v.ck === 6 && !v.nan, v || (st && st.title));
+    await T((t, a) => t.execInTab(a[0], a[1]), [st && st.id, "(function(){var s=document.getElementById('s-check');if(s)s.scrollIntoView();return 1})()"]).catch(() => {});
+    await sleep(1500);
+    await windowShot('19k4-start-of-day');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

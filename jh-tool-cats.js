@@ -40,6 +40,7 @@
       note: "Read every day from each tool's own test record, so a tool changes group by itself when its test changes.",
       links: [
         ["/proven-tools.html#s-proven", "Proven tools: held up in testing"],
+        ["/proven-tools.html#s-strict", "Strict test: after costs, survivors, luck bar"],
         ["/proven-tools.html#s-risk", "Tools that cut risk"],
         ["/proven-tools.html#s-ref", "Reference: tested, no edge"],
         ["/proven-tools.html#s-untested", "Not tested yet"],
@@ -111,6 +112,7 @@
       note: "Black-Litterman on the score: 9.5% a year since 2011 with a worst fall of -18%.",
       links: [
         ["/portfolio-engine.html", "Portfolio: weights, forecasts, scenarios, hedges"],
+        ["/start-of-day.html", "Start of day: your book, what needs you, pre-trade check"],
         ["/combined-score.html#s-alloc", "Risk parity and Black-Litterman on the score"],
         ["/portfolio-builder.html", "Portfolio builder: risk parity, risk budgets"],
         ["/risk-reward.html", "Risk versus reward meter"],
