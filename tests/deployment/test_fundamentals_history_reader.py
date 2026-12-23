@@ -131,7 +131,9 @@ def test_nobody_else_names_the_banks_folder_and_no_engine_reads_it_yet():
         engine = path.parts[-3]
         text = path.read_text(encoding="utf-8", errors="replace")
         # 2026-12-17: justhodl-factor-model reads the as-filed panel on purpose (point-in-time book, earnings, cash flow)
-        if engine not in ("justhodl-fundamentals-history", "justhodl-stock-compare", "justhodl-factor-model"):
+        # 2026-12-23: justhodl-debt-due reads each company's quarters on purpose (debt due within a year, cash and operating
+        # cash flow as first filed and from the day filed, for the squeeze test)
+        if engine not in ("justhodl-fundamentals-history", "justhodl-stock-compare", "justhodl-factor-model", "justhodl-debt-due"):
             assert "data/warm/fundamentals-history" not in text, engine
         if re.search(r"^\s*(import fundamentals_read|from fundamentals_read)", text, re.M):
             importers.append(engine)
