@@ -44,8 +44,9 @@ import rb_universe as U
 import rb_signals as S
 
 ENGINE = "justhodl-regime-board"
-VERSION = "1.1.3"
-METHOD = "1.1"          # ranking rule shown in the tables ("1.0" look-alike averages, "1.1" regime-weighted signal blend)
+VERSION = "1.2.0"
+METHOD = "1.2"          # ranking rule shown in the tables ("1.0" look-alike averages, "1.1" signal blend from the group's
+                        # average, "1.2" the same blend from each asset's own usual result)
 BLEND_FROM = "1996-01"  # months whose look-alike reads feed the blend's record of each signal's skill
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/regime-board.json"
@@ -389,10 +390,6 @@ def r4(v, n=4):
     return round(v, n) if C.is_num(v) else None
 
 
-def phi(x):
-    return 0.5 * (1 + math.erf(x / math.sqrt(2)))
-
-
 GROUP_WORDS = {"assets": "asset classes", "sectors": "sectors", "industries": "industries", "etfs": "ETFs", "stocks": "S&P 500 stocks"}
 
 
@@ -439,10 +436,11 @@ def edge_of(test, words):
     return out
 
 
-def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, bill=None):
+def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, bill=None, log_sd=None):
     """One ranked row for the page and the feed. row: the look-alike read (1.0); blend: the signal blend's read
-    (1.1), which then sets the score, the hold and the expected return; the look-alikes still give the worst fall.
-    bill: {h: Treasury bill return over h months at today's rate}."""
+    (1.1, 1.2), which then sets the score, the hold and the expected return; the look-alikes still give the worst fall.
+    bill: {h: Treasury bill return over h months at today's rate}; log_sd: function(h) -> the asset's own usual spread of
+    h-month results in logs, for the bad and good case and the chance of beating bills."""
     lead = blend if blend is not None else row
     best = lead.get("best") if lead else None
     reads = (row or {}).get("reads") or {}
@@ -468,11 +466,10 @@ def read_row(sym, name, group, cls, row, last_px_month, note=None, blend=None, b
                 e["x"] = e["tot"] = e["p10"] = e["hit"] = e["sc"] = None
             else:
                 cash = (bill or {}).get(h) or 0.0
+                bad, good, beat = C.outcome_range(b["exp_excess"] + cash, cash, log_sd(h) if log_sd else None)
                 e.update({"x": r4(b["exp_excess"]), "z": r4(b["z"], 3), "sd": r4(b["sd"]), "sc": r4(b["score"], 3),
                           "rr": r4(b.get("ratio"), 3),
-                          "tot": r4(b["exp_excess"] + cash), "p10": r4(b["exp_excess"] + cash - 1.2816 * b["sd"]),
-                          "p90": r4(b["exp_excess"] + cash + 1.2816 * b["sd"]),
-                          "hit": r4(phi(b["exp_excess"] / b["sd"]), 3) if b["sd"] > 0 else None,
+                          "tot": r4(b["exp_excess"] + cash), "p10": r4(bad), "p90": r4(good), "hit": r4(beat, 3),
                           "la": r4(r["exp_excess"]) if r else None})
         hz[str(h)] = e
     out["h"] = hz
@@ -665,7 +662,7 @@ def run(event=None, context=None):
         if BLEND_FROM <= m <= test_to and m != t:
             reads[m] = C.slim(C.read_month(zb, paths, usual, m, allsyms))
     mem_fns = {"stocks": member_at} if member_at else {}
-    blends, per = S.build(paths, usual, groups, reads, members=mem_fns, start=BLEND_FROM, last=t)
+    blends, per = S.build(paths, usual, groups, reads, members=mem_fns, start=BLEND_FROM, last=t, rule=method)
     tb = (raw.get("tb3") or {}).get(t) or (cash.get(C.add_months(t, -1)) if cash else None) or 0.0
     bill = {h: (1 + tb / 100.0 / 12.0) ** h - 1 for h in C.HORIZONS}
     spy_blend = (per.get(t, {}).get("assets") or ({}, {}))[0].get("SPY")
@@ -684,19 +681,23 @@ def run(event=None, context=None):
         tables_as_of[g] = t
         return {}
 
+    def spread_at(s, m):
+        """The asset's own usual spread in logs, from outcomes known at month m."""
+        return (lambda h: usual.log_sd(s, h, paths.pos[m] - h)) if s in paths.L else None
+
     def table(g, cls_of):
         rows = []
-        brows = blend_rows(g) if method == "1.1" else None
+        brows = blend_rows(g) if method != "1.0" else None
         for s in groups[g]:
             if g == "stocks" and current and s not in current:
                 continue
             row = rd["rows"].get(s)
             rows.append(read_row(s, names.get(s, s), g, cls_of(s), row, last_px.get(s), splice_notes.get(s),
-                                 blend=(brows.get(s) or {}) if brows is not None else None, bill=bill))
+                                 blend=(brows.get(s) or {}) if brows is not None else None, bill=bill, log_sd=spread_at(s, tables_as_of.get(g, t))))
         # same expected return: less risk first (ties are common where the blend has no skill, e.g. sectors)
         rows.sort(key=lambda r: (r["avoid"], -(r["score"] if r["score"] is not None else -99), -(r.get("rr") if r.get("rr") is not None else -99)))
         spy = read_row("SPY", "S&P 500", g, "Benchmark", rd["rows"].get("SPY"), last_px.get("SPY"), splice_notes.get("SPY"),
-                       blend=(spy_blend or {}) if method == "1.1" else None, bill=bill)
+                       blend=(spy_blend or {}) if method != "1.0" else None, bill=bill, log_sd=spread_at("SPY", t))
         spy["bench"] = True
         rows = [spy] + [r for r in rows if r["s"] != "SPY"]
         return rows
@@ -739,9 +740,12 @@ def run(event=None, context=None):
                                    bench="SPY", members=mem_arg, reads=reads)
         b11, tl11 = C.walk_forward(zb, paths, usual, groups, test_from=C.TEST_FROM, test_to=test_to, top_n=C.TOP_N,
                                    bench="SPY", members=mem_arg, reads=reads,
-                                   rows_fn=lambda m, g: (per.get(m, {}).get(g) or ({}, {}))[0])
-        bt, timeline = (b11, tl11) if method == "1.1" else (b10, tl10)
-        for name, bb in (("1.0", b10), ("1.1", b11)):
+                                   rows_fn=lambda m, g: S.rows_from((per.get(m, {}).get(g) or ({}, {}))[1], "1.1"))
+        b12, tl12 = C.walk_forward(zb, paths, usual, groups, test_from=C.TEST_FROM, test_to=test_to, top_n=C.TOP_N,
+                                   bench="SPY", members=mem_arg, reads=reads,
+                                   rows_fn=lambda m, g: S.rows_from((per.get(m, {}).get(g) or ({}, {}))[1], "1.2"))
+        bt, timeline = {"1.0": (b10, tl10), "1.1": (b11, tl11)}.get(method, (b12, tl12))
+        for name, bb in (("1.0", b10), ("1.1", b11), ("1.2", b12)):
             for g, r in bb.items():
                 port = {k: v for k, v in (r["portfolio"] or {}).items() if k != "series"}
                 compare.setdefault(g, {})[name] = {
@@ -751,7 +755,7 @@ def run(event=None, context=None):
     blend_now = {}
     for g, (rows_, rdb) in (per.get(t) or {}).items():
         blend_now[g] = {str(h): {"weights": {k: r4(w, 3) for k, w in x["weights"].items()}, "skill": r4(x["skill"], 3),
-                                 "base": r4(x["base"]), "spread": r4(x["spread"])} for h, x in rdb.items()}
+                                 "base": r4(x["base"]), "usual": r4(x["usual"]), "spread": r4(x["spread"])} for h, x in rdb.items()}
     test = {}
     curves = {}
     for g, r in bt.items():
@@ -784,7 +788,7 @@ def run(event=None, context=None):
     doc = {
         "engine": ENGINE, "version": VERSION, "generated_at": generated, "as_of": t, "prices_to": last_px.get("SPY"),
         "pillars": pillars, "readings": readings, "analogs": an, "tables": tables, "test": test,
-        "method_used": method, "tables_as_of": tables_as_of, "edge": edge, "compare": compare, "blend": blend_now, "signals": [[k, n] for k, n in S.SIGNALS],
+        "method_used": method, "tested_method": method if bt else None, "tables_as_of": tables_as_of, "edge": edge, "compare": compare, "blend": blend_now, "signals": [[k, n] for k, n in S.SIGNALS],
         "desks": desk_reads(client),
         "settings": {"horizons": list(C.HORIZONS), "analogs": C.K, "gap_months": C.GAP, "shrink": C.SHRINK,
                      "min_analogs": C.MIN_ANALOGS, "test_from": C.TEST_FROM, "top_n": C.TOP_N, "readings_from": C.FEATURE_FROM},
@@ -801,21 +805,29 @@ def run(event=None, context=None):
             "later revised, so the test saw slightly cleaner numbers than investors had at the time.",
             "The %d past months closest to now, at least %d months apart, are the look-alikes; for a hold of h months only "
             "months whose h-month outcome was already known count." % (C.K, C.GAP),
-            "Method 1.1 (used in the tables): six price signals per asset (12-month and 3-month momentum, price against its "
+            "Method 1.2 (used in the tables): six price signals per asset (12-month and 3-month momentum, price against its "
             "10-month average, low volatility, long-term reversal, and what the asset did after the look-alike months). For "
             "every past month whose result was known, the engine measured how well each signal ranked each group over the "
             "next 1, 3, 6 and 12 months. A signal's weight today = its skill in the look-alike months, pulled toward its "
             "skill in all months; signals that did not help get no weight.",
-            "Expected return over bills = the group's average in the look-alike months (pulled toward its usual average) + "
-            "the blend's past skill x the usual spread of results across the group x the asset's blended score. Risk = the "
-            "asset's usual spread of results over the hold. Chance of beating bills and the bad case (1 in 10) come from "
-            "that expected return and spread; the worst fall is the deepest drop seen after the look-alike months.",
+            "Expected return over bills = the asset's own usual result, shifted by two things: what the look-alike months did "
+            "to the whole group against its usual average, and the blend's past skill x the asset's blended score. The shift "
+            "is scaled by the asset's own usual spread, so months that lift stocks by ten points can move short Treasuries "
+            "by a fraction of a point. An asset whose own record is short or wild (coins, young companies) leans on the "
+            "group's middle usual result.",
+            "The bad and good case (1 in 10 each) and the chance of beating bills spread the results evenly in logs around the "
+            "expected return, with the asset's own usual spread, so a loss never reads as more than all of the money. For very "
+            "wild assets the average is lifted by a few huge years, so the chance of beating bills can be under half while "
+            "the expected return is above bills. The worst fall is the deepest drop seen after the look-alike months.",
             "Score = expected return over bills per year. Risk (spread, bad case, worst fall) is shown beside it, not inside it: "
             "dividing by risk floated cash-like funds to the top and lost to simply holding the group in the monthly test. "
             "The hold is the horizon with the best yearly expected return that beats bills; none = avoid.",
+            "Method 1.1 (used until December 23, 2026) started every asset from the group's average instead of its own usual "
+            "result, which made the expected return of quiet assets far too high. Its record is kept beside the others and does "
+            "not describe today's tables: the record shown for the tables is method 1.2's own, run the same way.",
             "Method 1.0 (the first version, still tested beside it): each asset's own average after the %d look-alike "
             "months, pulled toward its usual result. Its test showed no reliable ranking power, so it no longer sets the "
-            "tables; both records are shown." % C.K,
+            "tables; all records are shown." % C.K,
             "The same rule ran every month since %s using only what was known then; its record is shown as it came out, "
             "good or bad." % C.TEST_FROM,
             "Asset classes are real funds: long-lived index mutual funds before the ETF listed (see each row's sources).",
@@ -836,7 +848,7 @@ def run(event=None, context=None):
     feed = {"engine": ENGINE, "as_of": t, "generated_at": generated, "regime": {p["p"]: {"z": p["z"], "words": p["words"]} for p in pillars},
             "contract": "one row per asset: s symbol (FF:<code> is a Kenneth French industry), g group, hold months (null = avoid), "
                         "x expected return over bills for that hold (fraction), tot expected total return, p10 bad case (1 in 10), hit chance of "
-                        "beating bills, wdd worst fall during the hold after the look-alike months, score (method 1.1: expected return over bills per year, fraction), "
+                        "beating bills, wdd worst fall during the hold after the look-alike months, score (methods 1.1 and 1.2: expected return over bills per year, fraction), "
                         "rec the rule's own record on this asset since 2001, edge whether the ranking in this group held up in the "
                         "monthly test since 2001 (tested: rank power t of 2 or more at a 1 to 6 month hold and its top picks beat the "
                         "group's equal weight; weak: t of 1 or more and beat the group; none: no reliable ranking power, use as context only)",

@@ -361,7 +361,7 @@ function render(){
         {label:'Sortino', val: fmtNum(s.sortino_annualized, 2)},
         {label:'Expectancy', val: fmtPct(s.expectancy_pct, 2)},
         {label:'Profit Factor', val: fmtNum(s.profit_factor, 2)},
-        {label:'Max DD', val: fmtPct(s.max_drawdown_pct, 1)},
+        {label:'Worst pick', val: fmtPct(s.worst_pick_30d_pct, 1)},
         {label:'t-stat', val: fmtNum(s.t_stat, 2)},
         {label:'p-value', val: fmtNum(s.p_value, 4)},
       ];

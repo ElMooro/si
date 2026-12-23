@@ -24,7 +24,7 @@ For each ticker (SPY, QQQ, IWM, DIA, GLD, TLT, IBIT, VXX + watchlist top 20):
       USO → OVXCLS    (oil ETF implied vol)
       TLT → no direct vol index → null (use RV only)
       IBIT → no direct vol index → null (use RV only)
-      VXX → uses VIXCLS itself (it's a VIX product)
+      VXX → none (the VIX is S&P 500 volatility, not VXX's own)
 
   TERM STRUCTURE (where available)
     SPY: VXVCLS (3-month VIX) - VIXCLS (30-day VIX)
@@ -90,8 +90,8 @@ IV_FRED_SERIES = {
     "DIA":  "VXDCLS",   # DJIA vol
     "GLD":  "GVZCLS",   # gold ETF vol
     "USO":  "OVXCLS",   # oil ETF vol
-    "VXX":  "VIXCLS",   # VXX is a VIX product
-    # No direct vol index for: TLT, IBIT, single stocks
+    # No direct vol index for: TLT, IBIT, VXX, single stocks. The VIX is what S&P 500 options expect of the S&P 500; it is
+    # not VXX's own implied volatility (17 against a realized 89), so VXX has none here (2026-12-23).
 }
 
 # Term structure pairs: (front-month series, longer-month series)

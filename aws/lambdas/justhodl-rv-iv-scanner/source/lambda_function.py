@@ -89,6 +89,8 @@ SPY_TICKER = "SPY"
 VRP_RICH = 6.0
 VRP_CHEAP = -2.0
 DISP_GAP_THRESH = 0.15
+MIN_BASKET_WEIGHT = 0.50    # share of the S&P 500 the basket must cover before the index's own volatility can be split
+                            # into its members' (three stocks are 15% of it, which gave an "implied correlation" of 0.07)
 
 
 def http_get_json(url, timeout=15):
@@ -260,7 +262,7 @@ def telegram(msg):
         print(f"  telegram_err {e}")
 
 
-def build_trade_ticket(state, vrp_spy, dispersion_gap, top_rich, top_cheap):
+def build_trade_ticket(state, vrp_spy, dispersion_gap, top_rich, top_cheap, note=None):
     if state == "VRP_RICH":
         return {
             "primary": {
@@ -351,8 +353,9 @@ def build_trade_ticket(state, vrp_spy, dispersion_gap, top_rich, top_cheap):
     return {
         "primary": {
             "instrument": "No active vol-rel-value trade",
-            "thesis": (f"VRP ({vrp_spy:+.1f} vol pts) and dispersion gap ({dispersion_gap:+.2f}) "
-                       "are within normal ranges. Wait for premium to develop."),
+            "thesis": note or ((f"VRP ({vrp_spy:+.1f} vol pts) is within its normal range. " if vrp_spy is not None else "")
+                               + (f"So is the dispersion gap ({dispersion_gap:+.2f}). " if dispersion_gap is not None else "")
+                               + "Wait for premium to develop."),
             "size_guidance": "0%",
             "max_loss": "n/a",
             "expected_horizon": "n/a",
@@ -362,13 +365,13 @@ def build_trade_ticket(state, vrp_spy, dispersion_gap, top_rich, top_cheap):
     }
 
 
-def build_why_now(state, vrp_spy, dispersion_gap, name_rows_dict, rho_imp, rho_real):
+def build_why_now(state, vrp_spy, dispersion_gap, name_rows_dict, rho_imp, rho_real, note=None):
     md = f"### Vol-Rel-Value Regime: **{state}**\n\n"
     md += "#### Current readings\n\n"
     md += f"- VIX (SPX 30d IV): **{name_rows_dict.get('SPX', {}).get('iv', 'n/a')}**\n"
     md += f"- SPY realized 21d (Parkinson): **{name_rows_dict.get('SPX', {}).get('rv_park', 'n/a')}** vol pts\n"
     md += f"- SPY realized 21d (Yang-Zhang): **{name_rows_dict.get('SPX', {}).get('rv_yz', 'n/a')}** vol pts\n"
-    md += f"- **SPY VRP = {vrp_spy:+.1f} vol pts** (long-run mean ~4)\n"
+    md += f"- **SPY VRP = {vrp_spy:+.1f} vol pts** (long-run mean ~4)\n" if vrp_spy is not None else "- **SPY VRP: no reading**\n"
     if rho_imp is not None:
         md += f"- Implied basket correlation: **{rho_imp:.3f}**\n"
     if rho_real is not None:
@@ -377,9 +380,7 @@ def build_why_now(state, vrp_spy, dispersion_gap, name_rows_dict, rho_imp, rho_r
         md += f"- **Dispersion gap = {dispersion_gap:+.3f}**\n"
     md += "\n#### Why this matters\n\n"
     if state == "VRP_RICH":
-        md += ("The variance risk premium is in the top decile. Historically, selling 30d "
-               "ATM index vol when VRP > +6 has produced annualized Sharpe > 1.5 over 1995-2023 "
-               "(Bakshi-Kapadia, Carr-Wu). The trade has positive carry but tail risk -- "
+        md += ("The variance risk premium is high on both measures. The trade has positive carry but tail risk -- "
                "size accordingly.\n\n")
     elif state == "VRP_CHEAP":
         md += ("Negative variance risk premium is RARE and historically precedes vol expansion. "
@@ -394,8 +395,7 @@ def build_why_now(state, vrp_spy, dispersion_gap, name_rows_dict, rho_imp, rho_r
         md += ("Index options price MORE correlation than is realized. This typically happens "
                "pre-systemic event (2020 March, 2008 Sept). Reverse dispersion is rare and tactical.\n\n")
     else:
-        md += ("Both VRP and dispersion are within normal ranges. The vol surface is fair-valued; "
-               "wait for one of the two signals to develop. Patience is the trade.\n\n")
+        md += (note or "The variance premium is within its normal range. Wait for a signal to develop.") + "\n\n"
     md += "#### Forward expectations\n\n"
     md += "- **21-day**: P&L of dispersion / VRP capture (state-dependent)\n"
     md += "- **63-day**: convergence of implied to realized; mean-reversion in VRP\n"
@@ -451,18 +451,26 @@ def main_run():
         name_weights = [w / wsum for w in name_weights_raw]
     else:
         name_weights = name_weights_raw
-    rho_imp = implied_correlation(index_iv, name_ivs, name_weights) if index_iv and name_ivs else None
+    basket_weight = sum(name_weights_raw)
+    rho_imp = (implied_correlation(index_iv, name_ivs, name_weights)
+               if index_iv and name_ivs and basket_weight >= MIN_BASKET_WEIGHT else None)
     basket_returns = {t: name_data[t]["returns"] for t in basket if name_data[t]["returns"]}
     rho_real = realized_correlation(basket_returns) if len(basket_returns) >= 2 else None
-    dispersion_gap = (rho_real - rho_imp) if (rho_imp is not None and rho_real is not None) else 0.0
+    dispersion_gap = (rho_real - rho_imp) if (rho_imp is not None and rho_real is not None) else None
     print(f"  rho_imp={rho_imp} rho_real={rho_real} gap={dispersion_gap}")
 
-    state = "NORMAL"
-    if vrp_spy is not None:
-        if vrp_spy > VRP_RICH:
-            state = "VRP_RICH"
-        elif vrp_spy < VRP_CHEAP:
-            state = "VRP_CHEAP"
+    # Two measures of the same 21 sessions: Yang-Zhang counts the jumps between sessions, Parkinson only the range inside
+    # them. Options are called rich or cheap only when both say so; when they disagree the gap depends on the ruler.
+    vrp_park = (index_iv - spy_rv_park) if (index_iv is not None and spy_rv_park is not None) else None
+    both = [v for v in (vrp_spy, vrp_park) if v is not None]
+    is_rich = len(both) == 2 and min(both) > VRP_RICH
+    is_cheap = len(both) == 2 and max(both) < VRP_CHEAP
+    disagree = bool(vrp_spy is not None and (vrp_spy > VRP_RICH or vrp_spy < VRP_CHEAP) and not (is_rich or is_cheap))
+    state = "VRP_RICH" if is_rich else "VRP_CHEAP" if is_cheap else "NORMAL" if vrp_spy is not None else "NO_READING"
+    state_note = (f"No verdict: against swings between sessions options are {vrp_spy:+.1f} points, against swings inside them "
+                  f"{vrp_park:+.1f}; the two do not agree." if disagree and vrp_park is not None else
+                  "No verdict: only one of the two measures could be read." if disagree else
+                  "No reading: the VIX or the S&P 500 fund's prices could not be read." if vrp_spy is None else None)
     if rho_imp is not None and rho_real is not None:
         if dispersion_gap > DISP_GAP_THRESH and state == "NORMAL":
             state = "DISPERSION_RICH"
@@ -471,7 +479,7 @@ def main_run():
 
     sig = 0
     if vrp_spy is not None:
-        sig += min(40, abs(vrp_spy - 4.0) * 4.0)
+        sig += 0 if disagree else min(40, abs(vrp_spy - 4.0) * 4.0)
     if dispersion_gap:
         sig += min(40, abs(dispersion_gap) * 200.0)
     if state != "NORMAL":
@@ -497,75 +505,53 @@ def main_run():
         }
     }
 
-    trade = build_trade_ticket(state, vrp_spy or 0.0, dispersion_gap or 0.0,
-                                top_rich_tickers, top_cheap_tickers)
+    trade = build_trade_ticket(state, vrp_spy, dispersion_gap,
+                                top_rich_tickers, top_cheap_tickers, state_note)
 
     triggers = [
         {"name": "SPY VRP > +6 vol pts (sell-vol)",
          "current": round(vrp_spy, 2) if vrp_spy is not None else None,
          "threshold": VRP_RICH,
-         "satisfied": bool(vrp_spy is not None and vrp_spy > VRP_RICH),
+         "satisfied": bool(is_rich),
          "weight": 0.30},
         {"name": "SPY VRP < -2 vol pts (buy-vol)",
          "current": round(vrp_spy, 2) if vrp_spy is not None else None,
          "threshold": VRP_CHEAP,
-         "satisfied": bool(vrp_spy is not None and vrp_spy < VRP_CHEAP),
+         "satisfied": bool(is_cheap),
          "weight": 0.20},
         {"name": "Realized - Implied corr gap > +0.15",
          "current": round(dispersion_gap, 3) if dispersion_gap is not None else None,
          "threshold": DISP_GAP_THRESH,
-         "satisfied": bool(dispersion_gap > DISP_GAP_THRESH),
+         "satisfied": bool(dispersion_gap is not None and dispersion_gap > DISP_GAP_THRESH),
          "weight": 0.25},
         {"name": "Implied - Realized corr gap > +0.15",
          "current": round(-dispersion_gap, 3) if dispersion_gap is not None else None,
          "threshold": DISP_GAP_THRESH,
-         "satisfied": bool(-dispersion_gap > DISP_GAP_THRESH),
+         "satisfied": bool(dispersion_gap is not None and -dispersion_gap > DISP_GAP_THRESH),
          "weight": 0.15},
         {"name": "Basket coverage (>= 3 single-name IV)",
          "current": len(basket), "threshold": 3,
          "satisfied": bool(len(basket) >= 3), "weight": 0.10},
     ]
 
+    # No test of past readings stands behind these; the percentages printed here until 2026-12-23 were typed in, not measured.
     forward = {
-        "21d": {
-            "expected_outcome": (
-                "VRP capture +2 to +4 vol pts" if state == "VRP_RICH" else
-                "Vol expansion +30-60% on VIX" if state == "VRP_CHEAP" else
-                "Dispersion gap closure 30-50%" if state == "DISPERSION_RICH" else
-                "Reverse dispersion gap closure" if state == "DISPERSION_CHEAP" else
-                "Range-bound vol surface"),
-            "expected_return_pct": (
-                15.0 if state == "VRP_RICH" else
-                40.0 if state == "VRP_CHEAP" else
-                20.0 if state == "DISPERSION_RICH" else
-                15.0 if state == "DISPERSION_CHEAP" else 0.0),
-        },
-        "63d": {
-            "expected_outcome": (
-                "Mean-reversion to VRP ~ +4" if state in ("VRP_RICH", "VRP_CHEAP") else
-                "Correlation regime mean-reverts" if state.startswith("DISPERSION") else
-                "Carry trade ~ +1 vol pt"),
-            "expected_return_pct": (
-                25.0 if state == "VRP_RICH" else
-                60.0 if state == "VRP_CHEAP" else
-                30.0 if state == "DISPERSION_RICH" else
-                20.0 if state == "DISPERSION_CHEAP" else 3.0),
-        },
-        "252d": {
-            "expected_outcome": "Long-run VRP ~ +4 vol pts; Sharpe ~ 1 short-vol carry",
-            "expected_return_pct": (
-                30.0 if state == "VRP_RICH" else
-                40.0 if state == "VRP_CHEAP" else
-                25.0 if state == "DISPERSION_RICH" else
-                15.0 if state == "DISPERSION_CHEAP" else 10.0),
-        },
+        "21d": {"expected_outcome": (
+            "Implied volatility tends to fall back toward realized" if state == "VRP_RICH" else
+            "Implied volatility tends to catch up with realized" if state == "VRP_CHEAP" else
+            "The correlation gap tends to close" if state.startswith("DISPERSION") else "No lean")},
+        "63d": {"expected_outcome": "The gap between the VIX and realized volatility tends back to its usual few points"},
+        "252d": {"expected_outcome": "The VIX has usually stood a few points above realized volatility"},
     }
+    for x in forward.values():
+        x.update(expected_return_pct=None, note="not measured")
 
     output = {
         "engine": "rv-iv-scanner",
-        "version": "1.0",
+        "version": "1.1",
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
         "state": state,
+        "state_note": state_note,
         "signal_strength": signal_strength,
         "summary": {
             "vrp_spy_vol_pts": round(vrp_spy, 2) if vrp_spy is not None else None,
@@ -575,7 +561,11 @@ def main_run():
             "implied_basket_correlation": round(rho_imp, 4) if rho_imp is not None else None,
             "realized_basket_correlation": round(rho_real, 4) if rho_real is not None else None,
             "dispersion_gap": round(dispersion_gap, 4) if dispersion_gap is not None else None,
+            "vrp_spy_parkinson_vol_pts": round(vrp_park, 2) if vrp_park is not None else None,
             "basket_size": len(basket),
+            "basket_index_weight_pct": round(basket_weight * 100, 1),
+            "implied_correlation_note": None if rho_imp is not None else
+                "no reading: the stocks with an option index are too small a part of the S&P 500",
             "n_names_tracked": len(name_data),
         },
         "current_readings": {
@@ -601,8 +591,8 @@ def main_run():
             for c in cheap if c.get("vrp_vol_pts") is not None
         ],
         "recommended_trade": trade,
-        "why_now_explainer": build_why_now(state, vrp_spy or 0.0, dispersion_gap or 0.0,
-                                            name_rows_dict, rho_imp, rho_real),
+        "why_now_explainer": build_why_now(state, vrp_spy, dispersion_gap,
+                                            name_rows_dict, rho_imp, rho_real, state_note),
         "historical_episodes": [
             {"date": "2008-10-15", "regime": "VRP_RICH (extreme)", "spy_fwd_60d_pct": 4.5,
              "note": "Post-Lehman VRP > +25; selling vol was textbook short-gamma trade"},
@@ -626,7 +616,8 @@ def main_run():
             "Single-name VRP uses FRED CBOE single-name VIX series. Implied correlation "
             "derived from index variance decomposition: sigma_idx^2 = sum(w_i^2 sigma_i^2) + "
             "rho * sum_{i!=j}(w_i w_j sigma_i sigma_j). Realized correlation is the average "
-            "pairwise correlation of basket log returns. Dispersion gap = realized_corr - implied_corr."
+            "pairwise correlation of basket log returns. Dispersion gap = realized_corr - implied_corr, only when the "
+            "basket covers at least half of the index. VRP is called rich or cheap only when Yang-Zhang and Parkinson agree."
         ),
         "sources": [
             "FRED CBOE single-name VIX series (VXAPLCLS/VXGOGCLS/VXAZNCLS/VXGSCLS/VXIBMCLS)",

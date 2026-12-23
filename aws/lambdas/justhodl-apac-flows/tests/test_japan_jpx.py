@@ -71,5 +71,22 @@ class Tests(unittest.TestCase):
         self.assertEqual(out["weeks"], stored)
 
 
+class TradingDays(unittest.TestCase):
+    def test_weekend_copies_of_friday_are_not_trading_days(self):
+        from datetime import datetime, timezone
+        mod = load()
+        at = lambda d: datetime(2026, 12, d, 9, 30, tzinfo=timezone.utc)
+        self.assertEqual([mod.last_weekday(at(d)) for d in (18, 19, 20, 21)], ["2026-12-18", "2026-12-18", "2026-12-18", "2026-12-21"])
+        self.assertEqual(list(mod.without_weekends({"2026-12-18": 1, "2026-12-19": 1, "2026-12-20": 1, "2026-12-21": 2})), ["2026-12-18", "2026-12-21"])
+
+    def test_hong_kong_total_is_labelled_in_millions(self):
+        from unittest.mock import patch as p
+        mod = load()
+        rows = {"result": {"data": [{"MUTUAL_TYPE": "006", "NET_DEAL_AMT": -1408.48, "TRADE_DATE": "2026-12-22 00:00:00"}]}}
+        with p.object(mod, "_get_json", return_value=rows):
+            hk = mod.eastmoney_southbound()
+        self.assertEqual((hk["southbound_net_total"], hk["unit"].split()[0]), (-1408, "million"))
+
+
 if __name__ == "__main__":
     unittest.main()

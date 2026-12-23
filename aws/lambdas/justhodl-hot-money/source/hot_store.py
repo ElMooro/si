@@ -173,7 +173,7 @@ def run(client, bucket, event=None, context=None):
             if board == 'twse': updates.append(('twse', row['date'], descriptor)); latest['twse'] = row['date']
             else:
                 probe = descriptor; descriptor, dated = acquire(client, bucket, 'tpex', row['date'])
-                if any(dated[k] != row[k] for k in ('buy_twd', 'sell_twd', 'net_twd')): raise ValueError('TPEx source copies disagree')
+                if dated['net_twd'] != row['net_twd']: raise ValueError('TPEx source copies disagree')
                 updates.append(('tpex', dated['date'], descriptor)); latest['tpex'] = dated['date']
         except Exception as exc: errors['twse' if board == 'twse' else 'tpex'] = error_label(exc)
     interim = merge(state, updates, refs, legacy_rows, now())

@@ -127,7 +127,7 @@
   function csv(rows) {
     var cols = ["ticker", "name", "read", "flags", "sh_yoy_pct", "sh_dil_yoy_pct", "sh_qoq_pct", "sh_3y_cagr_pct", "buyback_ttm_usd", "issuance_ttm_usd", "sbc_ttm_usd", "tax_withheld_ttm_usd", "div_ttm_usd",
       "buyback_yield_pct", "issuance_pct_mcap", "buyback_net_yield_pct", "sbc_pct_mcap", "div_yield_pct", "total_shareholder_yield_pct", "price", "market_cap", "shares_outstanding",
-      "insider_buy_usd", "insider_n_buyers", "insider_sell_usd", "insider_n_sellers", "ocf_ttm_usd", "through", "filed", "late", "old"];
+      "insider_buy_usd", "insider_n_buyers", "insider_sell_usd", "insider_n_sellers", "ocf_ttm_usd", "through", "filed", "late", "old", "cash_suspect"];
     var cell = function (v) { v = Array.isArray(v) ? v.join(" ") : v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     return cols.join(",") + "\n" + rows.map(function (r) { return cols.map(function (c) { return cell(r[c]); }).join(","); }).join("\n") + "\n";
   }
@@ -151,7 +151,7 @@
     if (kind === "read") return readHtml(v);
     if (kind === "flags") return flagsHtml(v, true);
     if (kind === "count") return esc(fmtCount(v)) + (r.data_suspect ? '<span class="sfd-mark" title="The year-ago count comes from another filing: a split between them is not ruled out">*</span>' : "");
-    if (kind === "usd" || kind === "net") return esc(fmtUsd(v)) + (kind === "usd" && (r.late || []).indexOf(k === "buyback_ttm_usd" ? "buybacks" : k === "issuance_ttm_usd" ? "issuance" : "-") >= 0 ? '<span class="sfd-mark" title="The last full year: the newest quarterly filing does not break this line out">†</span>' : "");
+    if (kind === "usd" || kind === "net") return esc(fmtUsd(v)) + (kind === "usd" && (r.cash_suspect || []).indexOf(k === "buyback_ttm_usd" ? "buybacks" : k === "issuance_ttm_usd" ? "issuance" : "-") >= 0 ? '<span class="sfd-mark" title="The company’s own reports contradict each other on this line, so no figure is given">?</span>' : "") + (kind === "usd" && (r.late || []).indexOf(k === "buyback_ttm_usd" ? "buybacks" : k === "issuance_ttm_usd" ? "issuance" : "-") >= 0 ? '<span class="sfd-mark" title="The last full year: the newest quarterly filing does not break this line out">†</span>' : "");
     if (kind === "signed") return esc(fmtSigned(v));
     if (kind === "pct") return esc(fmtSigned(v, 2));
     return esc(fmtPct(v));
@@ -291,6 +291,7 @@
           ["Cash from operations", fmtUsd(r.ocf_ttm_usd)], ["Twelve months to", day(r.through)], ["Newest filing", day(r.filed)]].map(function (x) { return "<span>" + esc(x[0]) + " <b>" + esc(x[1]) + "</b></span>"; }).join("") + "</div>" +
         '<div class="sfd-tiles">' + tiles.map(function (t) { return '<div class="sfd-tile"><div class="sfd-tl">' + esc(t[0]) + '</div><div class="sfd-tv">' + esc(t[1]) + '</div><div class="sfd-ts">' + esc(t[2]) + "</div></div>"; }).join("") + "</div>" +
         '<div class="sfd-chartwrap"><div class="sfd-capt"><span><i style="background:' + INK.out + '"></i>new stock handed out</span><span><i style="background:' + INK.back + '"></i>cash handed back</span><em>last twelve months, each against the market value</em></div>' + cashSvg(r) + "</div>" +
+        ((r.cash_suspect || []).length ? '<p class="sfd-fine">No figure for ' + esc(r.cash_suspect.join(", ").replace("stock_comp", "stock pay").replace("tax_withheld", "tax withheld on vesting").replace("issuance", "stock sold")) + ": the company’s own reports contradict each other on it (a minus sign, or a year smaller than its own nine months).</p>" : "") +
         ((r.late || []).length ? '<p class="sfd-fine">† ' + esc(r.late.join(", ").replace("stock_comp", "stock pay").replace("tax_withheld", "tax withheld on vesting")) + ": the last full year, because the newest quarterly filing does not break the line out.</p>" : "") +
         (isNum(r.tax_withheld_ttm_usd) ? '<p class="sfd-fine">Also paid: ' + fmtUsd(r.tax_withheld_ttm_usd) + " of tax withheld when employees' shares vested (shares kept back instead of issued; not counted in the buyback).</p>" : "") +
         (r.old ? '<p class="sfd-fine"><b>Old figures:</b> the twelve months ended more than 200 days ago; the company is kept off the boards.</p>' : "");

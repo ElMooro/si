@@ -277,6 +277,19 @@ def save_state(state_obj):
 # ---------------------------------------------------------------------
 # Identify migration candidates
 # ---------------------------------------------------------------------
+MIN_RANKED = 2900       # fewer companies than this cannot show who is inside the first 3,000
+
+
+def comparison_problem(ranked, prior_ranks):
+    """Why today's ranks cannot be set against an earlier snapshot, or None. Without one every company read as new, so
+    AAPL and MSFT stood as additions to the Russell 3000."""
+    if len(prior_ranks) < MIN_RANKED:
+        return "the earlier rank snapshot holds %d companies of the 3,000 needed" % len(prior_ranks)
+    if len(ranked) < MIN_RANKED:
+        return "only %d companies could be ranked of the 3,000 needed" % len(ranked)
+    return None
+
+
 def find_migrations(ranked, prior_ranks):
     """
     Compare current rank vs prior snapshot. Identify:
@@ -679,6 +692,9 @@ def lambda_handler(event, context):
     prior_ranks = prior.get("prior_ranks", {})
 
     migrations = find_migrations(ranked, prior_ranks)
+    no_reading = comparison_problem(ranked, prior_ranks)
+    if no_reading:
+        migrations = {k: [] for k in migrations}
 
     cal = get_calendar_phase()
     priors = forward_expectations_priors()
@@ -719,6 +735,8 @@ def lambda_handler(event, context):
     signal_strength = int(50 + 40 * cal["confidence_multiplier"])
     if migrations["adds_r3000"]:
         signal_strength = min(95, signal_strength + min(15, len(migrations["adds_r3000"])))
+    if no_reading:
+        signal_strength = 0
 
     trade = build_trade_ticket(None, migrations["adds_r3000"], migrations["deletes_r3000"],
                                 cal["days_to_rebal"], cal["phase"])
@@ -726,6 +744,9 @@ def lambda_handler(event, context):
                              len(migrations["adds_r3000"]),
                              len(migrations["deletes_r3000"]),
                              top_add, top_del)
+
+    if no_reading:
+        why_now = "**No reading.** Nobody can be named as joining or leaving: " + no_reading + ". " + why_now
 
     # Phase-conditional forward expectations (1m/3m/12m structure for canonical schema).
     # Russell rebal alpha is event-driven: peak return setup in PRE_ANNOUNCEMENT
@@ -754,7 +775,9 @@ def lambda_handler(event, context):
 
     output = {
         "engine": "russell-recon-frontrun",
-        "version": "1.0",
+        "version": "1.0.1",
+        "reading": "NO_READING" if no_reading else "OK",
+        "no_reading_reason": no_reading,
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
         "calendar_phase": cal["phase"],
         "rebal_friday": cal["rebal_day"],

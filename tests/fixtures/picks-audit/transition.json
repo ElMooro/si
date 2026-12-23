@@ -1,0 +1,42 @@
+{
+ "sources": {
+  "aws/lambdas/justhodl-master-ranker/source/lambda_function.py": {
+   "before_sha256": "472562226f1fb5976ea0ba4b65bfb89dc1e4b4c7c9ec2a7f5df6a114df5b2b65",
+   "after_sha256": "5168d3d997059c684162e668f7794f0caf633ecfea9003d879717feac6c07354",
+   "edits": [
+    [
+     "",
+     "def scoring_systems(systems_dict):\n    \"\"\"The engines that may add points. `compound` is itself worked out from other engines' scores: where one of those\n    already scores this ticker on its own, compound would count the same evidence twice, so it is shown and not added.\"\"\"\n    compound = systems_dict.get(\"compound\")\n    if not isinstance(compound, dict):\n        return systems_dict\n    parts = compound.get(\"systems\") or []\n    if any(isinstance(systems_dict.get(p), dict) and systems_dict[p].get(\"score\") is not None for p in parts if p != \"compound\"):\n        return {k: v for k, v in systems_dict.items() if k != \"compound\"}\n    return systems_dict\n\n\n"
+    ],
+    [
+     "    calculation = ranker_numeric.evidence(systems_dict, calibration_weights,\n",
+     "    calculation = ranker_numeric.evidence(scoring_systems(systems_dict), calibration_weights,\n"
+    ],
+    [
+     "def synthesize_rationale(ticker, systems_dict, score):\n",
+     "def synthesize_rationale(ticker, systems_dict, score, voters=None):\n"
+    ],
+    [
+     "    n = len(systems_dict)\n    sys_names = sorted(systems_dict.keys())\n",
+     "    sys_names = sorted(systems_dict.keys()) if voters is None else voters\n    n = len(sys_names)\n"
+    ],
+    [
+     "        base = ranker_numeric.evidence(systems_dict, calibration,\n",
+     "        base = ranker_numeric.evidence(scoring_systems(systems_dict), calibration,\n"
+    ],
+    [
+     "            n_sys = len(systems_dict)\n",
+     "            voters = sorted(c[\"system\"] for c in base[\"components\"] if c[\"status\"] == \"usable\")   # engines that score it, not every engine that names it\n            n_sys = len(voters)\n"
+    ],
+    [
+     "            rationale = synthesize_rationale(ticker, systems_dict, score)\n",
+     "            rationale = synthesize_rationale(ticker, systems_dict, score, voters)\n"
+    ],
+    [
+     "                \"systems\": sorted(systems_dict.keys()),\n",
+     "                \"systems\": voters,\n"
+    ]
+   ]
+  }
+ }
+}

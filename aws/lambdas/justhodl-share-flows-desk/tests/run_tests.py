@@ -330,5 +330,35 @@ class Handler(unittest.TestCase):
         self.assertEqual((r["buyback_ttm_usd"], r["sh_yoy_pct"], r["read"], r["market_cap"], r["buyback_yield_pct"], r["flags"]), (430e6, -5.0, "BUYBACK_HEAVY", None, None, []))
 
 
+
+class ContradictingFilings(unittest.TestCase):
+    """Wrong signs and sizes in a filer's own tags (JBTM, DJT, CCI, BANC on 2026-12-23)."""
+
+    def per(self, fy, nine, now):
+        return {("2025-01-01", "2025-12-31"): (fy, "2026-02-20", "10-K"), ("2025-01-01", "2025-09-30"): (nine, "2026-11-04", "10-Q"), ("2026-01-01", "2026-09-30"): (now, "2026-11-04", "10-Q")}
+
+    def test_a_year_smaller_than_its_own_nine_months_is_a_clash(self):
+        self.assertTrue(B.twelve_months(self.per(0.0, 1395e6, 0.0))[3])
+        self.assertTrue(B.twelve_months(self.per(-2497.8e6, 2498e6, 0.0))[3])
+        self.assertFalse(B.twelve_months(self.per(100e6, 104e6, 90e6))[3])                          # a small reclassification is not
+        self.assertEqual(B.twelve_months(self.per(200e6, 150e6, 90e6)), (140e6, "2026-09-30", "2026-11-04", False))
+
+    def facts(self, tag, fy, nine, now):
+        rows = [{"start": a, "end": b, "val": v[0], "filed": v[1], "accn": v[1], "form": v[2]} for (a, b), v in self.per(fy, nine, now).items()]
+        cash = [{"start": a, "end": b, "val": 1e9, "filed": v[1], "accn": v[1], "form": v[2]} for (a, b), v in self.per(1, 1, 1).items()]
+        return {"entityName": "x", "facts": {"us-gaap": {tag: {"units": {"USD": rows}}, "NetCashProvidedByUsedInOperatingActivities": {"units": {"USD": cash}}}}}
+
+    def test_a_dividend_with_a_minus_sign_is_still_a_dividend(self):
+        c = B.company(self.facts("PaymentsOfDividendsCommonStock", -2080e6, 1615e6, 1384e6))
+        self.assertEqual((c["dividends"], c["suspect"]), (1849e6, []))
+
+    def test_stock_sold_with_a_minus_sign_has_no_figure_and_no_yield(self):
+        c = B.company(self.facts("ProceedsFromIssuanceOfCommonStock", -2497.8e6, 2498e6, 0.0))
+        self.assertEqual((c["issuance"], c["suspect"]), (None, ["issuance"]))
+        r = B.row("JBTM", dict(c, buybacks=120e6), "2026-12-23", price=100.0, shares_out=50e6)
+        self.assertEqual((r["issuance_ttm_usd"], r["buyback_net_yield_pct"], r["total_shareholder_yield_pct"], r["cash_suspect"]), (None, None, None, ["issuance"]))
+        self.assertEqual(r["buyback_yield_pct"], 2.4)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -63,6 +63,7 @@ NAME = {"DE": "Germany", "FR": "France", "IT": "Italy", "ES": "Spain",
 FRED_10Y = {cc: f"IRLTLT01{cc}M156N" for cc in COUNTRIES}
 
 
+ECB_STORED = {"DE", "FR", "IT", "ES", "PT", "GR"}    # kept in data/ecb-hist/lt10y_<cc>.json
 # ───────────────────────── data fetch ─────────────────────────
 def build_audit_donor_context(countries, now=None):
     from macro_donor_inputs import fragmentation_context
@@ -152,6 +153,21 @@ def fred(series_id, limit=400, cached=None):
     return out
 
 
+def add_newer_months(rows, stored, now):
+    """FRED repeats the ECB's monthly 10-year yields and can be a month late for one country. Add
+    the finished months the platform already holds from the ECB itself; newest first."""
+    from donor_contract import numeric
+    if not rows:
+        return rows
+    last, this = rows[0][0][:7], now.strftime("%Y-%m")
+    extra = []
+    for p in (stored or {}).get("points") or []:
+        month = str(p[0])[:7] if p else ""
+        if len(month) == 7 and last < month < this and numeric(p[1]) is not None:
+            extra.append((month + "-01", numeric(p[1])))
+    return sorted(extra, reverse=True) + rows
+
+
 # ───────────────────────── helpers ─────────────────────────
 def val_days_ago(obs, days):
     if not obs:
@@ -233,6 +249,8 @@ def lambda_handler(event, context):
         if not sov[cc]: errors.append("SovCISS/"+cc+": current warehouse observation unavailable")
         try:
             y10[cc] = fred(FRED_10Y[cc], cached=yield_cache.get(FRED_10Y[cc]))
+            if cc in ECB_STORED:
+                y10[cc] = add_newer_months(y10[cc], read_existing(f"data/ecb-hist/lt10y_{cc.lower()}.json"), now)
             if not y10[cc]:
                 errors.append(f"10Y/{cc}: empty")
         except Exception as e:
@@ -321,8 +339,11 @@ def lambda_handler(event, context):
               if c != BENCH and countries[c]["spread_vs_bund_bp"]
               is not None}
     widest_bp = max(all_sp.values()) if all_sp else None
-    sp_moms = [countries[c]["spread_change_1m_bp"] for c in COUNTRIES
-               if countries[c]["spread_change_1m_bp"] is not None]
+    # the pace compares one month: a country still on an older month is not this month's move
+    newest = max((countries[c]["spread_as_of"] for c in all_sp), default=None)
+    sp_moms = [countries[c]["spread_change_1m_bp"] for c in all_sp
+               if countries[c]["spread_change_1m_bp"] is not None
+               and countries[c]["spread_as_of"] == newest]
     fastest_widening = max(sp_moms) if sp_moms else None
     sov_levels = [countries[c]["sovciss"] for c in COUNTRIES
                   if c != BENCH and countries[c]["sovciss"] is not None]

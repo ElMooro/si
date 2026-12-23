@@ -127,7 +127,7 @@
 
   function render(d) {
     const container = document.getElementById('main-content');
-    const score = d.composite_score || d.edge_score || d.score || 0;
+    const score = [d.composite_score, d.edge_score, d.score].find(v => typeof v === 'number') ?? null;
     const regime = d.regime || d.market_regime || 'CALCULATING';
     const alerts = d.alerts || [];
 
@@ -135,9 +135,9 @@
 
     // Composite score
     html += `<div class="composite-score" style="max-width:300px;margin:0 auto 20px">
-      <div class="big-num ${scoreColor(score)}">${typeof score === 'number' ? score.toFixed(0) : score}</div>
+      <div class="big-num ${scoreColor(score)}">${typeof score === 'number' ? score.toFixed(0) : 'No reading'}</div>
       <div class="regime">EDGE SCORE — ${regime}</div>
-      <div class="score-bar"><div class="score-fill" style="width:${score}%;background:${score >= 70 ? '#00ff88' : score >= 40 ? '#ffcc00' : '#ff4444'}"></div></div>
+      <div class="score-bar"><div class="score-fill" style="width:${score ?? 0}%;background:${score >= 70 ? '#00ff88' : score >= 40 ? '#ffcc00' : '#ff4444'}"></div></div>
     </div>`;
 
     // Alerts
@@ -153,10 +153,10 @@
     html += '<div class="grid">';
 
     const sections = [
-      ['OPTIONS FLOW & POSITIONING', d.options_flow || d.options],
-      ['FUND FLOW & SENTIMENT',      d.fund_flow    || d.sentiment],
-      ['EARNINGS MOMENTUM',          d.earnings     || d.earnings_momentum],
-      ['GLOBAL LIQUIDITY',           d.liquidity    || d.global_liquidity],
+      ['VOLATILITY (VIX)',           d.options_flow || d.options],
+      ['CREDIT SPREADS',             d.fund_flow    || d.sentiment],
+      ['YIELD CURVE & FIVE LEADERS',  d.earnings     || d.earnings_momentum],
+      ['FED NET LIQUIDITY',          d.liquidity    || d.global_liquidity],
       ['CORRELATION BREAKDOWN',      d.correlation  || d.correlations],
     ];
 

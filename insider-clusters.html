@@ -155,7 +155,7 @@ body{background-image:radial-gradient(ellipse at 80% -10%,rgba(0,230,118,.04),tr
 <script>if(window.JHAINameBrief)JHAINameBrief.mount("ai-names-mount","insider-clusters-names");</script>
     <p class="hero-blurb">Cluster scoring across 7,000+ daily Form 4 filings. Filters for executive coalitions, CEO-CFO smart-money pairs, and contrarian buying into deep drawdowns. The single highest-conviction signal in equity research literature.</p>
     <div class="kpi-strip" id="kpi-strip">
-      <div class="kpi"><span class="kpi-label">Filings scanned</span><span class="kpi-val skel" id="kpi-scanned">—</span><span class="kpi-sub">last 7 biz days</span></div>
+      <div class="kpi"><span class="kpi-label">Form 4 lines read</span><span class="kpi-val skel" id="kpi-scanned">—</span><span class="kpi-sub">30 days</span></div>
       <div class="kpi"><span class="kpi-label">Real buys</span><span class="kpi-val skel" id="kpi-buys">—</span><span class="kpi-sub">open-market only</span></div>
       <div class="kpi"><span class="kpi-label">Clusters</span><span class="kpi-val skel" id="kpi-clusters">—</span><span class="kpi-sub">≥2 insiders / 30d</span></div>
       <div class="kpi"><span class="kpi-label">Strong signals</span><span class="kpi-val skel" id="kpi-strong">—</span><span class="kpi-sub">score ≥ 70</span></div>
@@ -322,9 +322,9 @@ async function load() {
     const stats = data.stats || {};
     const clusters = data.clusters || [];
 
-    document.getElementById('kpi-scanned').textContent = fmtN(stats.n_form4_filings_scanned);
+    document.getElementById('kpi-scanned').textContent = fmtN(stats.n_form4_filings_scanned || stats.n_bank_feed_rows);
     document.getElementById('kpi-buys').textContent = fmtN(stats.n_buy_transactions);
-    document.getElementById('kpi-clusters').textContent = fmtN(stats.n_clusters);
+    document.getElementById('kpi-clusters').textContent = fmtN(clusters.filter(c => (c.n_insiders||0) >= 2).length);
     document.getElementById('kpi-strong').textContent = fmtN(stats.n_strong_signals);
     [...document.querySelectorAll('.kpi-val')].forEach(e => e.classList.remove('skel'));
 

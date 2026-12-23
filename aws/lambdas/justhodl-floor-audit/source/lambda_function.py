@@ -27,6 +27,11 @@ Real data only:
 
 Output: data/floor-audit.json (alerts + per-ticker why_block fusion contract
 for why.html) + data/floor-audit/history/YYYY-MM-DD.json snapshots.
+2026-12-23 (2.1.2): every leg must belong to the current balance sheet
+(within LEG_MAX_AGE_DAYS of it): an old asset is not counted, an old debt
+figure is kept in the sum but no longer passes for a known debt, and only the
+part due within a year is not taken for the whole debt. A bank or an insurer
+owes its deposits or policy money: they are taken off and it gets no call.
 G0 schema gate runs before any S3 put. Verdict ladder:
   BELOW_LIQUID_FLOOR > SENSELESS_DRAWDOWN > STRETCHED > ASSET_DRIVEN > IN_LINE
 """
@@ -46,7 +51,7 @@ from datetime import datetime, timezone, timedelta
 
 import boto3
 
-VERSION = "2.1.1"
+VERSION = "2.1.2"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/floor-audit.json"
 CFG_KEY = "data/floor-audit/config.json"
@@ -174,21 +179,84 @@ def pick_latest(entries, allowed_forms=("10-Q", "10-K", "20-F", "40-F",
     return best
 
 
-def xbrl_usd(facts, tags):
+LEG_MAX_AGE_DAYS = 200
+
+
+def is_old(end, asof, days=LEG_MAX_AGE_DAYS):
+    """True when a figure's date is more than `days` before the current
+    balance sheet's. Without a balance-sheet date nothing is called old."""
+    if not end or not asof:
+        return False
+    try:
+        return (datetime.fromisoformat(asof)
+                - datetime.fromisoformat(end)).days > days
+    except ValueError:
+        return True
+
+
+def balance_sheet_date(facts):
+    """The date of the newest balance sheet in the filings."""
+    gaap = (facts.get("facts") or {}).get("us-gaap") or {}
+    ends = []
+    for tag in ("Assets", "LiabilitiesAndStockholdersEquity",
+                "StockholdersEquity", "Liabilities",
+                "CashAndCashEquivalentsAtCarryingValue",
+                "CashCashEquivalentsRestrictedCashAndRestricted"
+                "CashEquivalents"):
+        e = pick_latest(((gaap.get(tag) or {}).get("units") or {})
+                        .get("USD"))
+        if e:
+            ends.append(e["end"])
+    return max(ends) if ends else None
+
+
+def xbrl_usd(facts, tags, asof=None):
     """First tag in ladder with a latest USD instant. Returns
     (value, provenance) or (None, None). Provenance is auditable:
-    tag, end, form, filed."""
+    tag, end, form, filed. With `asof` (the balance-sheet date) a tag the
+    company stopped using is passed over for one it still reports; when
+    every tag is old the newest comes back marked "old"."""
     gaap = (facts.get("facts") or {}).get("us-gaap") or {}
+    old = None
     for tag in tags:
         node = gaap.get(tag)
         if not node:
             continue
         best = pick_latest((node.get("units") or {}).get("USD"))
         if best:
-            return float(best["val"]), {"tag": tag, "end": best["end"],
-                                        "form": best.get("form"),
-                                        "filed": best.get("filed")}
-    return None, None
+            got = float(best["val"]), {"tag": tag, "end": best["end"],
+                                       "form": best.get("form"),
+                                       "filed": best.get("filed")}
+            if not is_old(best["end"], asof):
+                return got
+            if old is None or best["end"] > old[1]["end"]:
+                got[1]["old"] = True
+                old = got
+    return old or (None, None)
+
+
+CUSTOMER_MONEY_TAGS = ("Deposits", "InterestBearingDepositLiabilities",
+                       "PolicyholderContractDeposits",
+                       "LiabilityForFuturePolicyBenefits",
+                       "LiabilityForClaimsAndClaimsAdjustmentExpense")
+
+
+def customer_money(facts, asof=None):
+    """What a bank owes its depositors or an insurer its policyholders:
+    (amount, provenance), or (None, None) for any other company. The
+    largest of the tags is taken (they overlap), and only when it is a
+    tenth or more of total assets."""
+    assets, _ = xbrl_usd(facts, ["Assets"], asof)
+    best = (None, None)
+    for tag in CUSTOMER_MONEY_TAGS:
+        v, p = xbrl_usd(facts, [tag], asof)
+        if v is None or p.get("old") or v <= 0:
+            continue
+        if best[0] is None or v > best[0]:
+            best = (v, p)
+    if best[0] is None or not assets or best[0] < 0.10 * assets:
+        return None, None
+    return best
 
 
 def shares_series(facts):
@@ -359,13 +427,15 @@ def floor_stack(facts, ar_haircut, crypto_mark, crypto_prov):
     """Assemble the liquid floor from XBRL legs + the LIVE crypto mark
     passed in. Pure. Returns dict with legs[], totals, nlav.
     Every leg carries provenance; absent legs are honest zeros with
-    bind=None (never guessed)."""
+    bind=None (never guessed). An asset that the current balance sheet no
+    longer shows keeps its old figure in raw and counts for nothing."""
     legs = []
+    asof = balance_sheet_date(facts)
 
     def leg(name, tags, sign=1, haircut=1.0):
-        v, p = xbrl_usd(facts, tags)
+        v, p = xbrl_usd(facts, tags, asof)
         legs.append({"name": name, "raw": v,
-                     "value": (None if v is None
+                     "value": (None if v is None or p.get("old")
                                else round(v * haircut * sign, 2)),
                      "haircut": haircut, "sign": sign, "bind": p})
 
@@ -385,14 +455,16 @@ def floor_stack(facts, ar_haircut, crypto_mark, crypto_prov):
                         "ReceivablesNetCurrent"], haircut=ar_haircut)
     # Debt: prefer split (noncurrent+current); else total. Sum distinct
     # concepts only -- never both split AND total (double count).
-    gaap = (facts.get("facts") or {}).get("us-gaap") or {}
-    d_non, p_non = xbrl_usd(facts, ["LongTermDebtNoncurrent"])
-    d_cur, p_cur = xbrl_usd(facts, ["LongTermDebtCurrent"])
-    if d_non is not None or d_cur is not None:
-        dv = (d_non or 0.0) + (d_cur or 0.0)
+    # Only figures from the current balance sheet prove the debt; the
+    # part due within a year is not the whole of it.
+    d_non, p_non = xbrl_usd(facts, ["LongTermDebtNoncurrent"], asof)
+    d_cur, p_cur = xbrl_usd(facts, ["LongTermDebtCurrent"], asof)
+    if d_cur is not None and p_cur.get("old"):
+        d_cur, p_cur = None, None
+    if d_non is not None and not p_non.get("old"):
+        dv = d_non + (d_cur or 0.0)
         dprov = {"tag": "LongTermDebtNoncurrent+Current",
-                 "end": max([x["end"] for x in (p_non, p_cur) if x]),
-                 "form": (p_non or p_cur).get("form")}
+                 "end": p_non["end"], "form": p_non.get("form")}
     else:
         dv, dprov = xbrl_usd(facts, [
             "LongTermDebt",
@@ -400,21 +472,55 @@ def floor_stack(facts, ar_haircut, crypto_mark, crypto_prov):
             "DebtLongtermAndShorttermCombinedAmount",
             "DebtInstrumentCarryingAmount",
             "LineOfCreditFacilityAmountOutstanding",
-            "NotesPayable", "LoansPayable"])
-    stb, pstb = xbrl_usd(facts, ["ShortTermBorrowings", "CommercialPaper"])
+            "NotesPayable", "LoansPayable"], asof)
+        if dv is None or dprov.get("old"):
+            # nothing current names the whole debt: keep the largest
+            # figure there is, so the floor is not overstated, and say
+            # that it does not settle the question
+            cands = [(v, p) for v, p in ((dv, dprov), (d_non, p_non),
+                                         (d_cur, p_cur))
+                     if v is not None]
+            if cands:
+                dv, dprov = max(cands, key=lambda c: c[0])
+                dprov = dict(dprov)
+                if dprov.get("tag") == "LongTermDebtCurrent":
+                    dprov["part_only"] = True
+    stb, pstb = xbrl_usd(facts, ["ShortTermBorrowings",
+                                 "CommercialPaper"], asof)
+    dropped = None
+    if pstb and pstb.get("old") and dprov and not (
+            dprov.get("old") or dprov.get("part_only")):
+        # a short loan that the current sheet no longer shows, beside a
+        # current long-term figure: it is gone
+        dropped = {"tag": pstb["tag"], "period": pstb["end"], "usd": stb}
+        stb, pstb = None, None
+    proven = [p for p in (dprov, pstb) if p]
+    bound = bool(proven) and not any(p.get("old") or p.get("part_only")
+                                     for p in proven)
     debt_total = (dv or 0.0) + (stb or 0.0)
+    dbind = {"long_term": dprov, "short_term": pstb, "bound": bound,
+             "note": "leases excluded v1.0"}
+    if proven and not bound:
+        dbind["why_not_bound"] = ("the filings give no debt figure for "
+                                  "the current balance sheet; the one "
+                                  "used is old or only a part")
+    if dropped:
+        dbind["no_longer_reported"] = dropped
     legs.append({"name": "debt", "raw": debt_total,
                  "value": round(-debt_total, 2), "haircut": 1.0,
-                 "sign": -1,
-                 "bind": {"long_term": dprov, "short_term": pstb,
-                          "bound": bool(dprov or pstb),
-                          "note": "leases excluded v1.0"}})
-    _ = gaap  # (kept for future preferred/lease legs)
+                 "sign": -1, "bind": dbind})
+    cust, cprov = customer_money(facts, asof)
+    if cust is not None:
+        legs.append({"name": "customer_money", "raw": cust,
+                     "value": round(-cust, 2), "haircut": 1.0,
+                     "sign": -1, "bind": cprov})
     assets = sum(x["value"] for x in legs
                  if x["sign"] > 0 and x["value"] is not None)
-    nlav = assets - debt_total
+    nlav = assets - debt_total - (cust or 0.0)
     return {"legs": legs, "gross_liquid_assets": round(assets, 2),
-            "debt_total": round(debt_total, 2), "nlav": round(nlav, 2)}
+            "debt_total": round(debt_total, 2), "nlav": round(nlav, 2),
+            "balance_sheet_date": asof,
+            "customer_money": None if cust is None else round(cust, 2)}
 
 
 # ------------------------------------------------- pure: price math ----
@@ -852,8 +958,9 @@ def recommend(ctx, th):
                           "SUSPECT_INPUTS": "The filed share count or "
                           "the price bind is implausible here, so any "
                           "number this desk produced would be noise.",
-                          "BROKER_BALANCE_SHEET": "A broker holds "
-                          "customer assets on its balance sheet. That "
+                          "BROKER_BALANCE_SHEET": "A bank, insurer or "
+                          "broker holds customers' money on its balance "
+                          "sheet. That "
                           "is not shareholder value and this model "
                           "does not apply.",
                           "NO_FLOOR_DATA": "No usable balance-sheet "
@@ -884,8 +991,8 @@ def recommend(ctx, th):
                        "holdings")
     if not ctx.get("debt_bound", True) and (cov or 0) >= 0.60:
         vetoes.append("debt_unbound")
-        risks.append("no debt figure could be bound from the filings, "
-                     "so this floor may be overstated -- treat the "
+        risks.append("the filings give no current figure for all of the "
+                     "debt, so this floor may be overstated -- treat the "
                      "coverage number as an upper bound")
     adv = ctx.get("adv_usd")
     thin = adv is not None and adv < th.get("min_adv_usd", 250000.0)
@@ -1188,7 +1295,10 @@ def audit_ticker(tk, cik, cfg, crypto, backlog, notes):
         decomp[str(w)] = decompose(dd[str(w)], crypto_cov, aret)
     # backlog / RPO leg (field-asserted join + direct XBRL RPO)
     rpo, rpo_prov = xbrl_usd(
-        facts, ["RevenueRemainingPerformanceObligation"])
+        facts, ["RevenueRemainingPerformanceObligation"],
+        floor.get("balance_sheet_date"))
+    if rpo_prov and rpo_prov.get("old"):
+        rpo = None  # an order book that is no longer reported
     bl_val, bl_status = None, None
     bj = cfg["backlog_join"]
     if backlog is None:
@@ -1225,7 +1335,14 @@ def audit_ticker(tk, cik, cfg, crypto, backlog, notes):
     is_fund = tk in set(cfg.get("fund_blocklist") or []) or \
         (not in_watchlist and coverage is not None and
          0.94 <= coverage <= 1.08 and crypto_cov >= 0.90)
-    if broker_hits and not in_watchlist:
+    if floor.get("customer_money") and not in_watchlist:
+        vd = {"verdict": "BROKER_BALANCE_SHEET", "severity": "NONE",
+              "triggered_windows": vd.get("triggered_windows", []),
+              "worst_window": None, "sense_score": None,
+              "note": "a bank or an insurer: it owes $%.0fM of deposits "
+                      "or policy money, so its cash is not a floor for "
+                      "shareholders" % (floor["customer_money"] / 1e6)}
+    elif broker_hits and not in_watchlist:
         vd = {"verdict": "BROKER_BALANCE_SHEET", "severity": "NONE",
               "triggered_windows": vd.get("triggered_windows", []),
               "worst_window": None, "sense_score": None,

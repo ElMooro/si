@@ -121,7 +121,7 @@ table.dt td.warn{color:var(--yellow);font-weight:600}
 <div class="top">
   <div>
     <h1>VIX Backwardation Capitulation Trigger</h1>
-    <div class="sub">The once-per-cycle institutional buy signal. Fires when the VIX term structure inverts into full backwardation (VIX9D &gt; VIX &gt; VIX3M) while VVIX is in panic territory. Historically: an 86-95% win rate over 3-12 month horizons across 15+ episodes since 2008.</div>
+    <div class="sub">The once-per-cycle institutional buy signal. Fires when the VIX term structure inverts into full backwardation (VIX9D &gt; VIX &gt; VIX3M) while VVIX is in panic territory. What followed past weekly closes that met all three tests is in the table below; there are few.</div>
   </div>
   <div class="right">
     <a class="btn" href="vix-curve.html">Vol Term Structure</a>
@@ -220,7 +220,7 @@ function renderForward(f){
   return '<table class="dt fwd-table">'+
     '<thead><tr><th>Horizon</th><th class="num">Avg return</th><th class="num">Median</th><th class="num">Win rate</th><th class="num">Best</th><th class="num">Worst</th><th class="num">N</th></tr></thead>'+
     '<tbody>'+rows+'</tbody></table>'+
-    '<div style="color:var(--dim);font-size:11px;margin-top:8px">SPY forward returns computed live from 20y FMP history at each historical trigger date. The basis is calendar-day forwards (not trading-day).</div>';
+    '<div style="color:var(--dim);font-size:11px;margin-top:8px">'+(f.since?'Every weekly close since '+esc(f.since)+' at which all three tests were met, at most one a month. S&amp;P 500 price change after 30, 90 and 365 days. Few cases: read it as a hint.':'SPY returns after hand-picked dates.')+'</div>';
 }
 
 function renderTrade(t){
@@ -309,7 +309,7 @@ function build(d){
     renderExplainer(d.why_now_explainer)+
     '<div class="sechead">Recommended Trade</div>'+
     renderTrade(d.recommended_trade||{})+
-    '<div class="sechead">Historical Episodes</div>'+
+    '<div class="sechead">Known panics, picked by hand (not the trigger&#39;s record)</div>'+
     '<div class="panel">'+renderHistory(d.historical_episodes||[])+'</div>'+
     '<div class="foot">'+
       '<div class="meta-row"><b>Schedule:</b> '+esc(d.schedule||'n/a')+'</div>'+

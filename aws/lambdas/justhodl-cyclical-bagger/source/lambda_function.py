@@ -52,7 +52,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.0"
+VERSION = "1.0.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/cyclical-bagger.json"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
@@ -181,7 +181,7 @@ def lambda_handler(event, context):
         v = supply.get(cand_key)
         if isinstance(v, dict):
             for k, val in v.items():
-                sc = val.get("score") if isinstance(val, dict) else val
+                sc = val.get("composite_inflection_score", val.get("score")) if isinstance(val, dict) else val   # by_theme gives the first name, signals the second
                 if isinstance(sc, (int, float)): theme_score[str(k).upper()] = sc
         elif isinstance(v, list):
             for it in v:
@@ -259,10 +259,13 @@ def lambda_handler(event, context):
         if not d: return None
         # ---- calibrated scores (0..1) ----
         coil = clamp((-d["om_trough"]) / 50.0) if d["om_trough"] < 0 else clamp((5 - d["gm_trough"]) / 30.0) * 0.4
-        violence = clamp((d["om_swing_pp"] - 20) / 80.0)        # 20pp=0, 100pp=1.0
+        # beyond 350 points the swing is a division by almost no sales, the rule of the gate below: no violence is read from it
+        artifact = d["om_swing_pp"] > 350
+        violence = 0.0 if artifact else clamp((d["om_swing_pp"] - 20) / 80.0)        # 20pp=0, 100pp=1.0
         eps_turn = 1.0 if d["eps_neg_to_pos"] else (0.4 if d["ttmEPS_now"] > d["ttmEPS_trough"] else 0.0)
         scaling = clamp((d["rev_scaling_x"] - 1.2) / 4.0)
-        accel = clamp((racc_meta.get(sym, {}).get("score", 0)) / 100.0)
+        has_accel = isinstance(racc_meta.get(sym, {}).get("score"), (int, float))      # not on the acceleration list: no reading, no points
+        accel = clamp(racc_meta[sym]["score"] / 100.0) if has_accel else 0.0
         rrr = rr.get(sym, {})
         mcap = rrr.get("market_cap") or racc_meta.get(sym, {}).get("metrics", {}).get("market_cap")
         sector = rrr.get("sector") or ""
@@ -336,9 +339,10 @@ def lambda_handler(event, context):
             "full_20x": full_20x, "survived": survived, "secular_class": secular_class,
             "survival_detail": surv_detail,
             "coil_score": round(coil, 2), "violence_score": round(violence, 2),
-            "acceleration_score": round(accel, 2), "secular_catalyst_score": round(catalyst, 2),
+            "acceleration_score": round(accel, 2) if has_accel else None, "secular_catalyst_score": round(catalyst, 2),
             "cheap_score": round(cheap, 2), "room_score": round(room, 2),
             "om_trough": d["om_trough"], "om_now": d["om_now"], "om_swing_pp": d["om_swing_pp"],
+            "om_swing_on_tiny_sales": artifact,
             "gm_trough": d["gm_trough"], "gm_now": d["gm_now"],
             "eps_neg_to_pos": d["eps_neg_to_pos"], "ttmEPS_trough": d["ttmEPS_trough"], "ttmEPS_now": d["ttmEPS_now"],
             "rev_scaling_x": d["rev_scaling_x"], "gm_rising_streak": d["gm_rising_streak"],
@@ -356,6 +360,13 @@ def lambda_handler(event, context):
                 if r: results.append(r)
             except Exception: pass
     diag.append("evaluated=%d" % len(results))
+
+    # a name with no price in 900 days no longer trades (LTHM, NOVA and PLL were merged or wound up): it cannot be bought.
+    # Only where the price source answered for nearly every other name, so an outage empties nothing.
+    unpriced = [r["ticker"] for r in results if r["price_now"] is None]
+    if unpriced and len(unpriced) <= 0.1 * len(results):
+        results = [r for r in results if r["price_now"] is not None]
+        diag.append("no price, left out: " + ", ".join(sorted(unpriced)))
 
     results.sort(key=lambda r: r["cyclical_20x_score"], reverse=True)
     shape_book = [r for r in results if r["twenty_x_shape"] and r["stage"] in ("EARLY", "CONFIRMING")]

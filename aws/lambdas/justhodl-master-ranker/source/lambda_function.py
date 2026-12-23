@@ -702,17 +702,29 @@ def normalize_signal_score(system_name, system_data):
         return None
 
 
+def scoring_systems(systems_dict):
+    """The engines that may add points. `compound` is itself worked out from other engines' scores: where one of those
+    already scores this ticker on its own, compound would count the same evidence twice, so it is shown and not added."""
+    compound = systems_dict.get("compound")
+    if not isinstance(compound, dict):
+        return systems_dict
+    parts = compound.get("systems") or []
+    if any(isinstance(systems_dict.get(p), dict) and systems_dict[p].get("score") is not None for p in parts if p != "compound"):
+        return {k: v for k, v in systems_dict.items() if k != "compound"}
+    return systems_dict
+
+
 def compute_conviction(systems_dict, calibration_weights):
     """Compatibility adapter; the handler publishes the complete calculation."""
-    calculation = ranker_numeric.evidence(systems_dict, calibration_weights,
+    calculation = ranker_numeric.evidence(scoring_systems(systems_dict), calibration_weights,
         (lambda name: engine_trust.trust(name, default=1.0)) if engine_trust else None)
     return calculation["score"], calculation["contributions"]
 
 
-def synthesize_rationale(ticker, systems_dict, score):
+def synthesize_rationale(ticker, systems_dict, score, voters=None):
     """One-sentence rationale string for the master rank list."""
-    n = len(systems_dict)
-    sys_names = sorted(systems_dict.keys())
+    sys_names = sorted(systems_dict.keys()) if voters is None else voters
+    n = len(sys_names)
     sys_str = ", ".join(sys_names[:5]) + ("…" if len(sys_names) > 5 else "")
 
     # Highlight notable signals
@@ -1295,7 +1307,7 @@ def lambda_handler(event, context):
     ticker_ranks = []
     unranked_tickers = []
     for ticker, systems_dict in ticker_idx.items():
-        base = ranker_numeric.evidence(systems_dict, calibration,
+        base = ranker_numeric.evidence(scoring_systems(systems_dict), calibration,
             (lambda name: engine_trust.trust(name, default=1.0)) if engine_trust else None)
         if base["status"] != "usable":
             unranked_tickers.append(ranker_numeric.unavailable(ticker, base))
@@ -1303,7 +1315,8 @@ def lambda_handler(event, context):
         score, contributions = base["score"], base["contributions"]
         calculation = {"base": base, "adjustments": []}
         try:
-            n_sys = len(systems_dict)
+            voters = sorted(c["system"] for c in base["components"] if c["status"] == "usable")   # engines that score it, not every engine that names it
+            n_sys = len(voters)
             score, cf_mult, cf_note = ranker_numeric.adjustment(
                 calculation, "capital_flow", _cf_overlay(ticker, score))
             _sector = _ticker_sector(systems_dict, ticker)
@@ -1337,7 +1350,7 @@ def lambda_handler(event, context):
             if _rf:
                 score = round(score * 0.80, 2)
             ranker_numeric.adjustment(calculation, "red_flags", (score, 0.80 if _rf else 1.0, None))
-            rationale = synthesize_rationale(ticker, systems_dict, score)
+            rationale = synthesize_rationale(ticker, systems_dict, score, voters)
             if cf_note:
                 rationale += " · " + cf_note
             if roro_note:
@@ -1356,7 +1369,7 @@ def lambda_handler(event, context):
                 "ticker": ticker,
                 "score": score,
                 "n_systems": n_sys,
-                "systems": sorted(systems_dict.keys()),
+                "systems": voters,
                 "contributions": contributions,
                 "capital_flow_mult": cf_mult,
                 "risk_regime_mult": roro_mult,

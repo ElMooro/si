@@ -66,6 +66,11 @@ def percentage(current, prior):
     return round(result, 1) if math.isfinite(result) else None
 
 
+# A balance whose period ended longer ago than this is kept with its value and date, and gets no growth: its change up to
+# 2018 or 2020 says nothing about now (the same 200 days as justhodl-forward-orders).
+MAX_AGE_DAYS = 200
+
+
 def compile_concept(payload, cik, tag, as_of):
     today = day(as_of)
     if not today or tag not in TAGS or not isinstance(payload, dict): raise ValueError('Reviewed concept and clock required')
@@ -146,7 +151,8 @@ def compile_concept(payload, cik, tag, as_of):
         prior = [r for r in periods if r['end'] == expected_end.isoformat() and r['start'] == expected_start and r['period_kind'] == latest['period_kind']]
         status = 'exact_calendar_pair_missing'
         value = None
-        if not allowed: status = 'duration_not_qualified_for_comparison'
+        if (today - day(latest['end'])).days > MAX_AGE_DAYS: status = 'latest_period_out_of_date'
+        elif not allowed: status = 'duration_not_qualified_for_comparison'
         elif len(prior) == 1:
             value = percentage(latest['value'], prior[0]['value'])
             status = 'exact_calendar_pair' if value is not None else 'invalid_or_nonpositive_denominator'

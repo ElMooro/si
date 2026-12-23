@@ -31,8 +31,10 @@ FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key
 s3 = boto3.client("s3", region_name=REGION)
 
 # Lowest Comfortable Level of Reserves — the floor the Fed tries not to breach.
-# Estimated ~3.0T (Brookings/JPMorgan range 2.7-3.4T). Tunable.
+# Estimated ~3.0T (Brookings/JPMorgan range 2.7-3.4T). Tunable. It is this engine's own midpoint, not a published figure:
+# only reserves under the lowest estimate are called below the floor (2026-12-23).
 LCLOR_USD = 3.0e12
+LCLOR_LOW_USD, LCLOR_HIGH_USD = 2.7e12, 3.4e12
 
 SERIES = {
     "walcl": "WALCL",          # Fed total assets (balance sheet), $M, weekly
@@ -99,13 +101,13 @@ def lambda_handler(event=None, context=None):
         # WALCL in $M; ~$20B/8wk ≈ meaningful
         if chg < -20000:
             bs_dir, bs_stress = "DRAINING", 75
-            bs_note = f"Fed balance sheet SHRINKING ({chg/1e6:+.0f}B over 8wk) — QT still draining liquidity"
+            bs_note = f"Fed balance sheet SHRINKING ({chg/1e3:+.0f}B over 8wk) — QT still draining liquidity"
         elif chg > 20000:
             bs_dir, bs_stress = "EXPANDING", 20
-            bs_note = f"Fed balance sheet GROWING ({chg/1e6:+.0f}B over 8wk) — genuine liquidity injection (QE-like)"
+            bs_note = f"Fed balance sheet GROWING ({chg/1e3:+.0f}B over 8wk) — genuine liquidity injection (QE-like)"
         else:
             bs_dir, bs_stress = "FLAT", 55
-            bs_note = (f"Fed balance sheet FLAT ({chg/1e6:+.0f}B over 8wk) — QT may have ended, but this is "
+            bs_note = (f"Fed balance sheet FLAT ({chg/1e3:+.0f}B over 8wk) — QT may have ended, but this is "
                        f"NOT QE. No new liquidity is being added; with RRP empty, issuance still drains reserves.")
     sig["balance_sheet"] = {"direction": bs_dir, "latest_usd_t": round(walcl[0][1]/1e6, 2) if walcl else None,
                             "chg_8wk_usd_b": round((walcl[0][1]-walcl[8][1])/1e3, 0) if len(walcl) >= 9 else None,
@@ -119,10 +121,12 @@ def lambda_handler(event=None, context=None):
         ratio = res_usd / LCLOR_USD
         # ratio < 1.1 = approaching the comfortable floor; < 1.0 = below = danger
         res_stress = max(0, min(100, (1.25 - ratio) / (1.25 - 0.95) * 100))
-        zone = ("BELOW LCLoR — danger (2019-style repo blowup risk)" if ratio < 1.0
-                else "approaching LCLoR" if ratio < 1.1 else "ample")
+        zone = ("BELOW every estimate of the comfortable floor — danger (2019-style repo blowup risk)" if res_usd < LCLOR_LOW_USD
+                else "inside the range of estimates for the comfortable floor, so no longer clearly ample" if res_usd <= LCLOR_HIGH_USD
+                else "above every estimate of the comfortable floor")
         sig["reserves"] = {"reserves_usd_t": round(res_usd/1e12, 2), "lclor_usd_t": round(LCLOR_USD/1e12, 2),
-                           "ratio": round(ratio, 2), "note": f"Reserves ${res_usd/1e12:.2f}T vs ~${LCLOR_USD/1e12:.1f}T floor — {zone}"}
+                           "lclor_range_usd_t": [round(LCLOR_LOW_USD/1e12, 2), round(LCLOR_HIGH_USD/1e12, 2)], "lclor_basis": "the engine's own midpoint of outside estimates, not a published figure",
+                           "ratio": round(ratio, 2), "note": f"Reserves ${res_usd/1e12:.2f}T; outside estimates of the floor run from ${LCLOR_LOW_USD/1e12:.1f}T to ${LCLOR_HIGH_USD/1e12:.1f}T — {zone}"}
     else:
         res_stress = 50; sig["reserves"] = {"note": "reserves data unavailable"}
     stress.append(("reserves", res_stress, 0.24))
@@ -192,7 +196,7 @@ def lambda_handler(event=None, context=None):
             # historically ~stress when reserves fall below ~13% of the balance sheet
             share_stress = max(0, min(100, (35 - res_share) / (35 - 22) * 100))
             sig["reserves_share"] = {"reserves_pct_of_balance_sheet": round(res_share, 1),
-                                     "note": f"Reserves {res_share:.0f}% of Fed balance sheet ({'SCARCE' if res_share < 25 else 'thinning' if res_share < 32 else 'ample'})"}
+                                     "note": f"Reserves {res_share:.0f}% of Fed balance sheet ({'SCARCE' if res_share < 25 else 'thinning' if res_share < 32 else 'ample by this share alone'})"}
             stress.append(("reserves_share", share_stress, 0.08))
 
 
@@ -223,7 +227,7 @@ def lambda_handler(event=None, context=None):
     drivers = sorted([{"signal": k, "stress": s, "weight": w} for k, s, w in stress], key=lambda x: -x["stress"] * x["weight"])[:4]
 
     out = {
-        "engine": "funding-plumbing", "version": "1.0",
+        "engine": "funding-plumbing", "version": "1.0.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - t0, 1),
         "plumbing_stress_score": composite, "regime": regime, "action": action,

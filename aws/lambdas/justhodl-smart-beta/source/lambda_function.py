@@ -78,7 +78,7 @@ except Exception:  # noqa: BLE001
     _peod = None
 
 # ---------- Constants ----------
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 MARKET_MIN_MCAP_USD = 2_000_000_000
 MARKET_CANDIDATES = int(os.environ.get("SMART_BETA_MARKET_CANDIDATES", "1500"))
 BOOK_FIELDS = ["pe", "pb", "roic", "gross_margin", "ret_252d", "ret_21d", "volatility_20d", "mcap", "sector"]
@@ -396,7 +396,7 @@ def market_pass():
     except Exception as e:  # noqa: BLE001
         return {"available": False, "reason": "factor book screen failed: %s" % str(e)[:80]}
     rows.sort(key=lambda r: -(r.get("mcap") or 0))
-    rows = rows[:MARKET_CANDIDATES]
+    rows = one_per_company(rows[:MARKET_CANDIDATES], "symbol")
     per = []
     for r in rows:
         facts = facts_from_row(r)
@@ -421,7 +421,7 @@ def market_pass():
         x["momentum"]["pct"] = percentile_rank(x["momentum"]["twelve_minus_one_pct"], mom_raws)
         x["low_vol"]["pct"] = percentile_rank(x["low_vol"]["raw"], lv_raws)
         pcts = [p for p in (x["value"]["pct"], x["quality"]["pct"], x["momentum"]["pct"], x["low_vol"]["pct"]) if p is not None]
-        x["composite"] = round(sum(pcts) / len(pcts), 1) if pcts else None
+        x["composite"] = composite_score(pcts)
         x["n_factors_valid"] = len(pcts)
     medians = {}
     for f in ("value", "quality", "momentum", "low_vol"):
@@ -453,6 +453,23 @@ def market_pass():
         "factor_leaders": {f: [slim(x) for x in sorted([x for x in per if x[f]["pct"] is not None], key=lambda x: -x[f]["pct"])[:10]]
                            for f in ("value", "quality", "momentum", "low_vol")},
     }
+
+
+N_FACTORS = 4
+SECOND_CLASS = {"GOOG": "GOOGL", "FOX": "FOXA", "NWS": "NWSA", "BRK-A": "BRK-B", "LBRDA": "LBRDK", "UAA": "UA", "HEI-A": "HEI", "LEN-B": "LEN", "CWEN-A": "CWEN"}
+
+
+def one_per_company(rows, symbol="ticker"):
+    """Without the second share class of a company that is in the list already."""
+    held = {r.get(symbol) for r in rows}
+    return [r for r in rows if SECOND_CLASS.get(r.get(symbol)) not in held]
+
+
+def composite_score(pcts):
+    """Equal-weight score over the four factors. A factor without a figure counts as the middle (50): leaving it out
+    would let a company with no value figure rank on its three best counts."""
+    known = [p for p in pcts if p is not None]
+    return round((sum(known) + 50.0 * (N_FACTORS - len(known))) / N_FACTORS, 1) if known else None
 
 
 def percentile_rank(value, all_values):
@@ -493,7 +510,8 @@ def lambda_handler(event, context):
 
     # 1. Per-ticker raw factor values
     per_ticker = []
-    for t in STATIC_TOP50_SPX:
+    universe = one_per_company(STATIC_TOP50_SPX, "symbol")
+    for t in universe:
         try:
             row = analyze_ticker(t["symbol"], t["sector"])
             per_ticker.append(row)
@@ -517,11 +535,11 @@ def lambda_handler(event, context):
         r["momentum"]["pct"] = percentile_rank(
             r["momentum"]["twelve_minus_one_pct"], mom_raws)
         r["low_vol"]["pct"] = percentile_rank(r["low_vol"]["raw"], lv_raws)
-        # Composite = equal-weight avg of 4 pct ranks (skip None)
+        # Composite = equal-weight avg of 4 pct ranks (a missing one counts as 50)
         pcts = [p for p in (r["value"]["pct"], r["quality"]["pct"],
                             r["momentum"]["pct"], r["low_vol"]["pct"])
                 if p is not None]
-        r["composite"] = round(sum(pcts) / len(pcts), 1) if pcts else None
+        r["composite"] = composite_score(pcts)
         r["n_factors_valid"] = len(pcts)
 
     facts_counts, price_counts = {}, {}
@@ -535,17 +553,11 @@ def lambda_handler(event, context):
     except Exception as e:  # noqa: BLE001
         market = {"available": False, "reason": "market pass failed: %s" % str(e)[:100]}
 
-    # 3. Market factor regime: which factor has highest median pct
+    # 3. Median rank of each factor (50 by construction; published for the readers of the field)
     factor_medians = {}
     for f in ("value", "quality", "momentum", "low_vol"):
         pcts = [r[f]["pct"] for r in per_ticker if r[f]["pct"] is not None]
         factor_medians[f] = round(statistics.median(pcts), 1) if pcts else None
-    leading_factor = max(
-        (f for f in factor_medians if factor_medians[f] is not None),
-        key=lambda f: factor_medians[f] or 0, default=None)
-    lagging_factor = min(
-        (f for f in factor_medians if factor_medians[f] is not None),
-        key=lambda f: factor_medians[f] or 100, default=None)
 
     # 4. Rankings
     valid = [r for r in per_ticker
@@ -610,22 +622,17 @@ def lambda_handler(event, context):
             })
         return out
 
-    # 9. Regime label
-    factor_spread = max(factor_medians.values()) - min(
-        v for v in factor_medians.values() if v is not None) \
-        if all(v is not None for v in factor_medians.values()) else 0
-    if factor_spread >= 25:
-        regime_label = f"STRONG_{leading_factor.upper()}_LEADERSHIP"
-    elif factor_spread >= 15:
-        regime_label = f"MODERATE_{leading_factor.upper()}_TILT"
-    else:
-        regime_label = "BALANCED_MULTI_FACTOR"
+    # 9. Regime label. The middle of a set of percentile ranks is 50 whatever the market does, so these medians cannot
+    # tell which factor leads: there is no reading, and there never was one.
+    leading_factor = lagging_factor = None
+    factor_spread = 0.0
+    regime_label = "NO_READING"
 
     out = {
         "ok": True,
         "version": VERSION,
         "generated_at": started.isoformat(),
-        "n_universe": len(STATIC_TOP50_SPX),
+        "n_universe": len(universe),
         "universe_basis": "STATIC_TOP50_SPX; TTM facts %s; prices %s" % (
             "from the factor book (bank close) where held, live FMP otherwise" if book_ok() else "live FMP (factor book unavailable)",
             "from the Polygon EOD bank where held, live FMP otherwise"),
@@ -663,13 +670,13 @@ def lambda_handler(event, context):
                              "(high rank = low vol)"),
             },
             "composite": ("Equal-weight average of 4 percentile ranks "
-                           "(0-100 scale)"),
+                           "(0-100 scale); a factor without a figure "
+                           "counts as 50"),
             "diversified_leader_threshold": ("All 4 factor percentiles >= 60 "
                                               "AND composite top-decile"),
             "regime_classification": {
-                "STRONG_*_LEADERSHIP": "Factor spread >= 25 pp - clear rotation",
-                "MODERATE_*_TILT":      "Factor spread 15-25 pp",
-                "BALANCED_MULTI_FACTOR": "Factor spread < 15 pp - no single tilt",
+                "NO_READING": ("The median of percentile ranks is always 50, "
+                               "so these ranks cannot name a leading factor"),
             },
             "universe": "STATIC_TOP50_SPX (shared with #4 #7)",
         },
@@ -702,19 +709,6 @@ def lambda_handler(event, context):
         return {"statusCode": 500,
                 "body": json.dumps({"ok": False,
                                     "error": f"s3 put failed: {str(e)[:200]}"})}
-
-    # 11. Alert on strong factor leadership
-    if "STRONG_" in regime_label:
-        top_3 = top_25[:3]
-        names = ", ".join(f"{t['ticker']}({t['composite']:.0f})" for t in top_3)
-        telegram_notify(
-            f"📊 *Smart Beta {regime_label.replace('_', ' ')}*\n"
-            f"Leading factor: *{leading_factor}* (median pct: "
-            f"{factor_medians[leading_factor]:.0f}, spread: "
-            f"{factor_spread:.0f}pp)\n"
-            f"Top diversified: {names}\n"
-            f"justhodl.ai/smart-beta.html"
-        )
 
     return {
         "statusCode": 200,

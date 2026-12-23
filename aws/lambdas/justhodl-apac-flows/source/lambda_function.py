@@ -529,7 +529,9 @@ def eastmoney_southbound():
                 return {"status": "LIVE", "source": "Eastmoney Southbound (settled)",
                         "as_of": d3 or d1 or d2, "southbound_net_total": round(total),
                         "markets": {"港股通(沪) SH→HK": sh, "港股通(深) SZ→HK": sz},
-                        "unit": "亿元 (CNY, Eastmoney net)",
+                        # NET_DEAL_AMT is in millions: read as hundred millions, a usual day would be
+                        # hundreds of billions, more than the whole market trades
+                        "unit": "million (net, Eastmoney)",
                         "note": "Southbound = mainland buying HK via Stock Connect (net buy−sell)"}
             dump["daily_no_sb_%d" % attempt] = True
         except Exception as e:
@@ -557,9 +559,20 @@ def eastmoney_southbound():
     return {"status": "PENDING", "note": "eastmoney unreachable this run", "_dump": dump}
 
 
+def last_weekday(now):
+    """The day itself, or the Friday before a Saturday or Sunday: Asian exchanges are shut then and
+    their feeds repeat Friday."""
+    return (now - timedelta(days=max(0, now.weekday() - 4))).strftime("%Y-%m-%d")
+
+
+def without_weekends(days):
+    """Older runs stored Friday again under Saturday and Sunday; those copies are not trading days."""
+    return {d: v for d, v in days.items() if datetime.strptime(d, "%Y-%m-%d").weekday() < 5}
+
+
 def lambda_handler(event=None, context=None):
     now = datetime.now(timezone.utc)
-    doc = {"engine": "justhodl-apac-flows", "version": "1.2.1",
+    doc = {"engine": "justhodl-apac-flows", "version": "1.2.2",
            "generated_at": now.isoformat(timespec="seconds"), "status": "LIVE",
            "thesis": "Taiwan/Korea foreign-flow leadership as an early read on US sectors",
            "sources": {}}
@@ -570,7 +583,7 @@ def lambda_handler(event=None, context=None):
             t86.update(taiwan_bfi())
         except Exception as e:
             t86["bfi_err"] = str(e)[:80]
-        t86["as_of"] = now.strftime("%Y-%m-%d")
+        t86["as_of"] = last_weekday(now)
         doc["taiwan"] = t86
         doc["sources"]["twse_t86"] = True
         doc["sources"]["twse_bfi"] = "foreign_net_twd" in t86 and t86.get("foreign_net_twd") is not None
@@ -699,10 +712,12 @@ def lambda_handler(event=None, context=None):
         kr_day["kr_%s_individual_net_krw_bn" % mkt.lower()] = krw_bn(m.get("individual_value"))
         kr_day["kr_%s_as_of" % mkt.lower()] = m.get("as_of")
     kr_day["kr_foreign_net_krw_bn"] = krw_bn(krm.get("total_foreign_value"))
-    hist["days"][day] = {"tw_foreign_net_twd": doc.get("taiwan", {}).get("foreign_net_twd"),
+    row = {"tw_foreign_net_twd": doc.get("taiwan", {}).get("foreign_net_twd"),
                          "tw_sector_flows": doc.get("taiwan", {}).get("sector_flows_shares"),
                          "tw_tracked": doc.get("taiwan", {}).get("tracked"), **kr_day}
-    hist["days"] = dict(sorted(hist["days"].items())[-400:])
+    if now.weekday() < 5:
+        hist["days"][day] = row
+    hist["days"] = dict(sorted(without_weekends(hist["days"]).items())[-400:])
     if doc["japan"].get("weeks"):
         hist["jp_weeks"] = doc["japan"]["weeks"]
         hist["jp_unit"] = "JPY billions, net purchases by investor type (Value basis), JPX weekly"

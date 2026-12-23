@@ -95,3 +95,14 @@ def test_the_reader_that_adds_scores_takes_an_unscored_row_as_absent():
     fi, _ = load("justhodl-future-intelligence")
     doc = {"all_results": [{"ticker": "OLDB", "composite": None, "data": {"rpo_yield_pct": None}}, {"ticker": "NEWB", "composite": 70.0, "data": {}}]}
     assert fi.score_forward(doc, "OLDB") == (0, None) and fi.score_forward(doc, "NEWB")[0] == 70.0
+
+
+def test_revenue_is_a_full_year_of_the_tag_still_in_use():
+    lf, _ = load("justhodl-forward-orders")
+    a, b = lf.REVENUE_TAGS[0], lf.REVENUE_TAGS[1]
+    u = lambda s, e, v, **k: dict({"start": s, "end": e, "val": v, "form": "10-K", "fp": "FY", "fy": 2025, "filed": "2026-02-01"}, **k)
+    doc = {"facts": {"us-gaap": {a: {"units": {"USD": [u("2024-01-01", "2024-12-31", 80.0)]}},
+                                 b: {"units": {"USD": [u("2025-10-01", "2025-12-31", 24.0), u("2025-01-01", "2025-12-31", 88.0), u("2024-01-01", "2024-12-31", 80.0)]}}}}}
+    got = lf.extract_revenue_series(doc)
+    assert [(r["value"], r["start"], r["end"]) for r in got] == [(88.0, "2025-01-01", "2025-12-31"), (80.0, "2024-01-01", "2024-12-31")]
+    assert lf.extract_revenue_series({}) == []

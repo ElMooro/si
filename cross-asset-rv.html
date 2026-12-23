@@ -152,7 +152,7 @@ function renderBoard(d){
       continue;
     }
     h+=`<tr>
-      <td><b style="color:var(--txt)">${esc(r.label)}</b><br><span class="st s${esc(r.state)}">${esc(r.state)}</span></td>
+      <td><b style="color:var(--txt)">${esc(r.label)}</b><br><span class="st s${esc(r.state)}">${esc((r.state||"").replace(/_/g," "))}</span></td>
       <td class="num" style="color:${stateColor(r.state)};font-weight:700">${r.residual_z}</td>
       <td>${zbar(r.residual_z)}</td>
       <td class="num">${r.fit_r2}</td>

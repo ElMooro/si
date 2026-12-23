@@ -34,6 +34,7 @@ except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 import json
 import os
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -42,7 +43,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/ipo-pipeline.json"
 
@@ -84,6 +85,16 @@ def get_ipos_window(from_date, to_date):
     if not isinstance(data, list):
         return []
     return data
+
+
+MIN_FOR_REGIME = 5        # fewer priced listings than this say nothing about the IPO market
+_FUND_NAME = re.compile(r"\b(etf|etn|etp|exchange[- ]traded|index fund|mutual fund|select sector|spdr|ishares|proshares|direxion|"
+                        r"closed[- ]end|(series|etf|fund|funds|(?<!real estate )investment|sector|listed funds?|advisors?|tidal|index) trust( [ivx]+)?)\b", re.I)
+
+
+def is_fund(row):
+    """True for a fund that lists shares: it comes to market at any price it likes and is not an IPO of a company."""
+    return bool(_FUND_NAME.search(str(row.get("company") or row.get("companyName") or "")))
 
 
 def get_quote(symbol):
@@ -180,6 +191,11 @@ def lambda_handler(event, context):
         recent_to = today.isoformat()
         recent_raw = get_ipos_window(recent_from, recent_to)
 
+        n_funds = {"upcoming": sum(1 for r in upcoming_raw if isinstance(r, dict) and is_fund(r)),
+                   "recent": sum(1 for r in recent_raw if isinstance(r, dict) and is_fund(r))}
+        upcoming_raw = [r for r in upcoming_raw if isinstance(r, dict) and not is_fund(r)]
+        recent_raw = [r for r in recent_raw if isinstance(r, dict) and not is_fund(r)]
+
         # Normalize upcoming
         upcoming = []
         for r in upcoming_raw:
@@ -230,7 +246,7 @@ def lambda_handler(event, context):
         worst = recent_perf[-1] if recent_perf else None
 
         # IPO regime tag
-        if avg_ret is None:
+        if avg_ret is None or len(returns) < MIN_FOR_REGIME:
             regime = "NO_DATA"
         elif avg_ret >= 25:
             regime = "IPO_BOOM"
@@ -246,6 +262,8 @@ def lambda_handler(event, context):
             "generated_at": started,
             "regime": regime,
             "n_upcoming_60d": len(upcoming),
+            "n_funds_left_out": n_funds,
+            "min_for_regime": MIN_FOR_REGIME,
             "n_recent_90d_with_perf": len(recent_perf),
             "performance_summary": {
                 "avg_return_pct": avg_ret,

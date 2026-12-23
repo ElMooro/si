@@ -205,7 +205,7 @@ fetch(DATA_URL).then(r => r.json()).then(d => {
   document.getElementById("banner-sub").textContent =
     "VRP " + fmt(summary.vrp_spy_vol_pts, 2) + " vol pts | "
     + "Dispersion gap " + fmt(summary.dispersion_gap, 3) + " | "
-    + "Basket size " + (summary.basket_size ?? "?");
+    + "Basket size " + (summary.basket_size ?? "?") + (d.state_note ? " | " + d.state_note : "");
   const vrp = summary.vrp_spy_vol_pts;
   const vrpEl = document.getElementById("vrp-spy");
   vrpEl.textContent = fmt(vrp, 2);

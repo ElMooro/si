@@ -132,23 +132,6 @@ function render(d){
   };
 
   const html = `
-    <div class="regime-banner">
-      <div class="label">Current Factor Regime</div>
-      <div class="v">${d.factor_regime.replace(/_/g,' ')}</div>
-      <div class="vsub">Leading factor: <span class="up">${factorNames[d.leading_factor]||d.leading_factor}</span> (median pct: ${d.factor_medians?.[d.leading_factor]?.toFixed(0)||'—'}) · Lagging: <span class="dn">${factorNames[d.lagging_factor]||d.lagging_factor}</span> (median pct: ${d.factor_medians?.[d.lagging_factor]?.toFixed(0)||'—'}) · Spread: ${d.factor_spread_points?.toFixed(0)||'—'}pp</div>
-    </div>
-
-    <h2>Factor Medians (Universe-Wide)</h2>
-    <div class="factor-grid">
-      ${['value','quality','momentum','low_vol'].map(f=>`
-        <div class="factor-card ${f} ${f===d.leading_factor?'leader':f===d.lagging_factor?'laggard':''}">
-          <h3>${factorNames[f]} ${f===d.leading_factor?'· LEADER':f===d.lagging_factor?'· LAGGARD':''}</h3>
-          <div class="v">${d.factor_medians?.[f]?.toFixed(1)||'—'}</div>
-          <div class="vsub">Median percentile · ${factorHelp[f]}</div>
-        </div>
-      `).join('')}
-    </div>
-
     <div class="kpis">
       <div class="kpi"><h3>Universe Analyzed</h3><div class="v">${d.n_valid||0}</div><div class="vsub">of ${d.n_universe||'—'} tickers</div></div>
       <div class="kpi"><h3>Diversified Leaders</h3><div class="v up">${d.n_diversified_leaders||0}</div><div class="vsub">all 4 factors ≥60</div></div>

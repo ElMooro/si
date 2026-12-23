@@ -30,6 +30,14 @@ def observation(end, val, **extra):
     return {'end': end, 'val': val, 'filed': '2026-09-15', 'accn': '0000000001-26-000001', 'form': '10-Q', **extra}
 
 
+def recent_pair():
+    """Two quarter ends a quarter apart, the newer one old enough to be filed and well inside the 200 days."""
+    today = datetime.now(timezone.utc).date()
+    ends = [d for y in (today.year - 1, today.year) for d in ('%d-03-31' % y, '%d-06-30' % y, '%d-09-30' % y, '%d-12-31' % y)
+            if d < (today - timedelta(days=5)).isoformat()]
+    return [observation(ends[-2], 100, filed=today.isoformat()), observation(ends[-1], 110, filed=today.isoformat())]
+
+
 def payload(rows, tag=TAG, **units):
     return {'cik': 1, 'tag': tag, 'taxonomy': 'us-gaap', 'units': {('USD/shares' if tag == EPS else 'USD'): rows, **units}}
 
@@ -91,7 +99,7 @@ def captured_handler():
             raw=b'{"0":{"ticker":"TEST","cik_str":1,"title":"Synthetic issuer"}}';code=200;encoding=''
         elif '/companyconcept/' in url:
             tag=url.rsplit('/',1)[-1][:-5]
-            raw=json.dumps(payload([observation('2025-12-31',100),observation('2026-03-31',110)]),ensure_ascii=False).encode() if tag==TAG else b'<html>missing concept</html>'
+            raw=json.dumps(payload(recent_pair()),ensure_ascii=False).encode() if tag==TAG else b'<html>missing concept</html>'
             code=200 if tag==TAG else 404;encoding='gzip';raw=gzip.compress(raw,mtime=0)
         else:
             raw=b'[ {"symbol":"TEST", "unknown_field":"whole original preserved", "revenue":900} ]';code=200;encoding='deflate';raw=zlib.compress(raw)
@@ -110,9 +118,9 @@ class Tests(unittest.TestCase):
         self.assertEqual(decode(b'{"val":0,"other":null}'),{'val':0,'other':None})
 
     def test_annual_observation_is_not_array_position_quarterly_growth(self):
-        c=compile([observation('2024-12-31',100), observation('2025-12-31',120)])
+        c=compile([observation('2025-03-31',100), observation('2026-03-31',120)])
         self.assertEqual(c['yoy'],20);self.assertIsNone(c['qoq'])
-        self.assertEqual(c['comparisons']['yoy']['prior']['end'],'2024-12-31')
+        self.assertEqual(c['comparisons']['yoy']['prior']['end'],'2025-03-31')
 
     def test_exact_calendar_pairs_survive_unsorted_and_duplicate_observations(self):
         rows=[observation('2026-06-30',120),observation('2025-06-30',80),observation('2026-03-31',100)]
@@ -138,8 +146,13 @@ class Tests(unittest.TestCase):
         c=compile([observation('2026-06-30',100),observation('2026-06-30',120,accn='0000000001-26-000002')])
         self.assertIsNone(c['latest']);self.assertEqual(c['status'],'ambiguous_latest_period_or_value')
 
+    def test_an_out_of_date_period_keeps_its_value_and_gets_no_growth(self):
+        c=compile([observation('2019-06-30',100),observation('2020-06-30',163)])
+        self.assertEqual(c['latest']['value'],163);self.assertIsNone(c['yoy']);self.assertIsNone(c['qoq'])
+        self.assertEqual(c['comparisons']['yoy']['status'],'latest_period_out_of_date')
+
     def test_eps_annual_is_not_quarterly_and_mixed_ytd_periods_are_ambiguous(self):
-        c=compile([observation('2024-12-31',5,start='2024-01-01'),observation('2025-12-31',6,start='2025-01-01')],EPS)
+        c=compile([observation('2025-03-31',5,start='2024-04-01'),observation('2026-03-31',6,start='2025-04-01')],EPS)
         self.assertIsNone(c['qoq']);self.assertEqual(c['yoy'],20)
         c=compile([observation('2026-06-30',2,start='2026-04-01'),observation('2026-06-30',4,start='2026-01-01')],EPS)
         self.assertIsNone(c['latest'])
@@ -193,7 +206,7 @@ class Tests(unittest.TestCase):
         def http(url):
             requests.append(url);tag=url.rsplit('/',1)[-1][:-5]
             if tag!=TAG:return {'_source_status':404}
-            return payload([observation('2025-12-31',100),observation('2026-03-31',110)])
+            return payload(recent_pair())
         def fmp(symbol,endpoint):
             enrich.append(endpoint);return [{'symbol':symbol,'unknown_provider_field':123,'revenue':900}]
         ns=native(http_json=http,fetch_fmp=fmp)

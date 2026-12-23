@@ -578,7 +578,13 @@ def _ba_closes(sym):
     req = urllib.request.Request(
         url, headers={"User-Agent": "Mozilla/5.0 (jh-allocator)"})
     j = json.loads(urllib.request.urlopen(req, timeout=20).read())
-    cl = j["chart"]["result"][0]["indicators"]["quote"][0]["close"]
+    ind = j["chart"]["result"][0]["indicators"]
+    cl = ind["quote"][0]["close"]
+    # The same answer carries closes with dividends and interest in. A bill fund pays its interest out, so its bare price
+    # stands still and any asset seemed to beat cash (2026-12-23).
+    adj = ((ind.get("adjclose") or [{}])[0] or {}).get("adjclose") or []
+    if sum(1 for c in adj if c is not None) >= sum(1 for c in cl if c is not None) - 2:
+        cl = adj
     return [c for c in cl if c is not None]
 
 
@@ -666,6 +672,7 @@ def _best_asset_now():
                       "score": r["score"]} for r in pool[:3]],
             "ranked": ranked,
             "cash_hurdle_score": hscore,
+            "return_basis": "dividends and interest in",
             "risk_override": {"active": override, "reasons": reasons},
             "sentinel_context": sent,
             "methodology": (
@@ -715,6 +722,7 @@ def lambda_handler(event, context):
 
     # rationale: top contributing signals per asset
     deltas = {a: round(target[a] - BENCHMARK[a], 2) for a in ASSETS}
+    wanted_bps, active_bps = active_bps, sum(abs(target[a] - BENCHMARK[a]) for a in ASSETS)   # asked for, then what is left
 
     # confidence: how many signals contributed, weighted by IC
     contributing = sum(1 for s in signals if s in TILT_MAGNITUDES)
@@ -751,7 +759,9 @@ def lambda_handler(event, context):
         "compass_bridge": compass_info,
         "posture": posture,
         "confidence": confidence,
+        "confidence_basis": "%d of %d signals read today; the scale starts at 30 with none" % (contributing, len(TILT_MAGNITUDES)),
         "active_risk_bps": round(active_bps * 100, 0),
+        "active_risk_requested_bps": round(wanted_bps * 100, 0),
         "risk_budget_clipped": budget_clipped,
         "horizon": "1-month tactical",
         "benchmark": BENCHMARK,

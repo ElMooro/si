@@ -47,6 +47,10 @@ Per-ticker computation:
     invalid lenses redistribute weight to others.
     Winsorize composite: clip to [low_5yr * 0.7, high_5yr * 1.5].
 
+  v1.2.1: a bank, an insurer, a broker or a lender gets no DCF and no EV/EBIT, because deposits and borrowed money are
+  its raw material; only the Graham number is left. A company with fewer than MIN_LENSES valid lenses keeps its figures
+  but gets no margin of safety, no rating and no place in the two lists.
+
 Margin of Safety = (GF Value - current_price) / GF Value * 100
 
 Rating bands:
@@ -82,7 +86,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/gf-value.json"
 
@@ -147,6 +151,22 @@ def discounting_summary(valid):
             "fixed_until_v1_1": WACC_DEFAULT, "industry_table_as_of": getattr(ind, "as_of", None), "companies_he_places": getattr(ind, "companies", 0)}
 TERMINAL_MULTIPLE = 15.0
 PROJECTION_YEARS = 10
+MIN_LENSES = 2            # one method alone is not a verdict
+# Damodaran's industries whose companies live on deposits, premiums or borrowed money, and the lenders, trust banks and
+# insurers he files under his two mixed financial industries.
+BALANCE_SHEET_INDUSTRIES = ("bank", "insurance", "reinsurance", "brokerage")
+BALANCE_SHEET_LENDERS = {"AXP", "COF", "SYF", "DFS", "ALLY", "SOFI", "RKT", "APO", "STT", "NTRS", "BK", "BNY"}
+
+
+def lives_on_its_balance_sheet(symbol, industry):
+    """True for a bank, an insurer, a broker or a lender: its cash flow and its operating profit before interest do not
+    say what it is worth."""
+    if str(symbol or "").upper() in BALANCE_SHEET_LENDERS:
+        return True
+    name = str(industry or "").lower()
+    return name.startswith(BALANCE_SHEET_INDUSTRIES)
+
+
 GROWTH_CAP_MIN = 0.03
 GROWTH_CAP_MAX = 0.15
 COMP_WEIGHTS = {"dcf": 0.40, "evebit": 0.35, "graham": 0.25}
@@ -448,11 +468,15 @@ def analyze_ticker(symbol):
             return None
 
         rate, rate_source, industry = discount_rate(symbol)
-        dcf_val, dcf_meta = compute_dcf(
-            d.get("income"), d.get("cashflow"), d.get("balance"),
-            quote, d.get("metrics"), rate, rate_source, industry)
-        evebit_val, evebit_meta = compute_evebit(
-            d.get("income"), d.get("balance"), quote, d.get("metrics"))
+        if lives_on_its_balance_sheet(symbol, industry):
+            dcf_val = evebit_val = None
+            dcf_meta = evebit_meta = "not_for_a_bank_insurer_broker_or_lender"
+        else:
+            dcf_val, dcf_meta = compute_dcf(
+                d.get("income"), d.get("cashflow"), d.get("balance"),
+                quote, d.get("metrics"), rate, rate_source, industry)
+            evebit_val, evebit_meta = compute_evebit(
+                d.get("income"), d.get("balance"), quote, d.get("metrics"))
         graham_val, graham_meta = compute_graham(
             d.get("income"), d.get("balance"), quote)
 
@@ -471,6 +495,11 @@ def analyze_ticker(symbol):
         mos_pct = round((gf_value - price) / gf_value * 100, 1)
         # v1.0.1 bounds: clip MoS to [-95%, +95%] for display sanity
         mos_pct = max(-95.0, min(95.0, mos_pct))
+        not_rated = None
+        if n_lenses < MIN_LENSES:
+            mos_pct = None
+            not_rated = ("a bank, insurer, broker or lender: only the Graham number applies"
+                         if lives_on_its_balance_sheet(symbol, industry) else "only one method gives a value")
         rate = rating(mos_pct)
 
         return {
@@ -479,6 +508,8 @@ def analyze_ticker(symbol):
             "gf_value": gf_value,
             "margin_of_safety_pct": mos_pct,
             "rating": rate,
+            "not_rated_reason": not_rated,
+            "price_to_gf_value": round(price / gf_value, 3),
             "n_lenses": n_lenses,
             "lenses_used": lenses_used,
             "dcf_fair_value": dcf_val,
@@ -542,11 +573,14 @@ def lambda_handler(event, context):
                                         "error": "no_valuations"})}
 
         # Sort/segment
-        valid = [r for r in results if r.get("gf_value")]
+        valued = [r for r in results if r.get("gf_value")]
+        valid = [r for r in valued if r.get("margin_of_safety_pct") is not None]
+        unrated = sorted((r for r in valued if r.get("margin_of_safety_pct") is None),
+                         key=lambda x: str(x.get("ticker")))
         deepest_value = sorted(
             valid, key=lambda x: -x["margin_of_safety_pct"])[:25]
         most_overvalued = sorted(
-            valid, key=lambda x: x["margin_of_safety_pct"])[:25]
+            valid, key=lambda x: (-(x.get("price_to_gf_value") or 0), x["margin_of_safety_pct"]))[:25]   # the margin stops at -95%, price against value does not
 
         # Stats
         mos_list = [r["margin_of_safety_pct"] for r in valid]
@@ -587,9 +621,11 @@ def lambda_handler(event, context):
             "n_significantly_overvalued": n_sig_over,
             "deepest_value": deepest_value,
             "most_overvalued": most_overvalued,
+            "n_not_rated": len(unrated),
+            "min_lenses": MIN_LENSES,
             "all_tickers": sorted(valid,
-                                  key=lambda x: -x["margin_of_safety_pct"]),
-            "discounting": discounting_summary(valid),
+                                  key=lambda x: (-x["margin_of_safety_pct"], x.get("price_to_gf_value") or 0)) + unrated,
+            "discounting": discounting_summary(valued),
             "methodology": {
                 "wacc": "the cost of capital of each company's industry, and the industry's cost of equity for a financial company (Damodaran's table, data/industry-benchmarks.json); see discounting",
                 "terminal_multiple": TERMINAL_MULTIPLE,
@@ -597,8 +633,8 @@ def lambda_handler(event, context):
                 "growth_cap_min": GROWTH_CAP_MIN,
                 "growth_cap_max": GROWTH_CAP_MAX,
                 "composite_weights": COMP_WEIGHTS,
-                "lenses": ["DCF (10yr FCF + 15x terminal, discounted at the industry's cost of capital; a financial company at its industry's cost of equity)",
-                           "EV/EBIT (10yr median multiple, outlier-pruned)",
+                "lenses": ["DCF (10yr FCF + 15x terminal, discounted at the industry's cost of capital; a financial company at its industry's cost of equity; not for a bank, insurer, broker or lender)",
+                           "EV/EBIT (10yr median multiple, outlier-pruned; not for a bank, insurer, broker or lender)",
                            "Graham Number (sqrt(22.5 * EPS * BVPS))"],
                 "rating_bands": {
                     "DEEP_VALUE": ">= +50%",

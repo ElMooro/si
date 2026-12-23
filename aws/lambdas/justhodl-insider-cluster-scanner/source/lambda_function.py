@@ -78,7 +78,7 @@ try:
 except Exception:  # noqa: BLE001
     _book = None
 import insider_hygiene as hygiene
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 BANK_FEED_DAYS = int(os.environ.get("INSIDER_BANK_FEED_DAYS", str(LOOKBACK_DAYS + 3)))      # window + filing lag
 BANK_CONTEXT_FIELDS = ["altman_z", "piotroski", "short_pct_float", "days_to_cover", "pt_upside_pct", "ret_21d", "ret_63d", "composite_quality", "composite_value"]
 _ACCESSION_RE = re.compile(r"(\d{10}-\d{2}-\d{6})")
@@ -335,23 +335,33 @@ def _role_from_owner(type_of_owner):
     return ", ".join(parts) or "Unknown"
 
 
-def bank_feed_transactions(days=None):
+def bank_feed_transactions(days=None, sales=None):
     """First rung: open-market purchases (P-Purchase, acquired) from the banked feed, in the parser's transaction shape,
-    filtered while read so only the window's purchases >= MIN_BUY_VALUE are retained.  Returns (txns, n_days, n_rows)."""
+    filtered while read so only the window's purchases >= MIN_BUY_VALUE are retained.  Returns (txns, n_days, n_rows).
+    `sales`, a list, is filled with the open-market sales of the same feed (who, which day, how many): a purchase beside
+    an equal sale by the same person is a transfer (insider_hygiene.not_trades)."""
     if _bank is None or not hasattr(_bank, "walker_days"):
         return [], 0, 0
     try:
         banked = _bank.walker_days("insider-trading-latest", days=days or BANK_FEED_DAYS,
-                                   where=lambda r: isinstance(r, dict) and ((r.get("transactionType") or "").upper().strip().startswith("P-") or (r.get("transactionType") or "").upper().strip() == "P"))   # purchases only, on read
+                                   where=lambda r: isinstance(r, dict) and ((r.get("transactionType") or "").upper().strip()[:2] in (("P-", "P") if sales is None else ("P-", "P", "S-", "S"))))   # purchases (and, where asked, sales) only, on read
     except Exception:  # noqa: BLE001
         banked = []
     txns, n_rows = [], 0
     for _day, rows in banked:
         for r in rows:
+            tt = (r.get("transactionType") or "").upper().strip() if isinstance(r, dict) else ""
+            if sales is not None and tt[:2] in ("S-", "S"):
+                try:
+                    sales.append({"ticker": (r.get("symbol") or "").strip().upper(), "cik": str(r.get("companyCik") or ""), "insider_name": (r.get("reportingName") or "Unknown").strip(),
+                                  "txn_date": (r.get("transactionDate") or r.get("filingDate") or "")[:10], "shares": int(float(r.get("securitiesTransacted") or 0)),
+                                  "price": round(float(r.get("price") or 0), 4), "accession": str(r.get("url") or r.get("link") or "")})
+                except (TypeError, ValueError):
+                    pass
+                continue
             n_rows += 1
             if not isinstance(r, dict):
                 continue
-            tt = (r.get("transactionType") or "").upper().strip()
             if not (tt.startswith("P-") or tt == "P"):
                 continue
             ad = (r.get("acquisitionOrDisposition") or r.get("acquisitionDisposition") or "A").upper().strip()
@@ -648,7 +658,8 @@ def lambda_handler(event, context):
     deadline = t0 + (context.get_remaining_time_in_millis() / 1000) - 60 if context else t0 + 540
 
     # 0. BANKED FEED FIRST (v2.1.0): every open-market purchase in the window from the walker's whole feed
-    all_txns, bank_days, bank_rows = bank_feed_transactions()
+    sales = []
+    all_txns, bank_days, bank_rows = bank_feed_transactions(sales=sales)
     all_filings, sampled = [], []
     idx_errors = n_parsed = n_no_purchase = n_parse_error = 0
     if all_txns:
@@ -723,17 +734,26 @@ def lambda_handler(event, context):
         lines = hygiene.unique(all_txns)
         refs = tape_reference(sorted({t["ticker"] for t in lines}))
         lines, merged_filings = hygiene.merge_same_filing(lines, lambda s: s in refs)
+        lines_in = len(lines)
+        lines, no_trades = hygiene.not_trades(lines, hygiene.unique(sales))
         counted, set_aside, checks = hygiene.screen(lines, refs)
+        for t, why in no_trades:
+            set_aside.append({**{k: t.get(k) for k in ("ticker", "company", "cik", "insider_name", "role", "security", "shares", "price", "value", "txn_date", "accession")},
+                              "tape_price": None, "tape_ratio": None, "market_value": None, "reason": why})
+            checks["n_checked"] += 1
+            checks["n_set_aside"] += 1
+            checks["usd_set_aside"] = round(checks["usd_set_aside"] + float(t.get("value") or 0), 2)
         hygiene_block = {
-            "applied": True, "n_feed_purchase_rows": n_feed_rows, "n_filing_lines": len(lines), **checks,
+            "applied": True, "n_feed_purchase_rows": n_feed_rows, "n_filing_lines": lines_in, **checks,
             "tickers_on_the_tape": len(refs), "merged_filings": merged_filings, "set_aside": set_aside,
             "rule": ("A purchase is set aside only when its price is off the stock's tape by 5x or more AND it is worth more than the "
-                     "whole company (no market value on the book: 100x or more off the last price). A price outside "
+                     "whole company, or 100x or more off the tape (another currency, a preferred issue or a slip), or when the line is no trade "
+                     "of its own (an equal sale by the same person that day, a block a related holder also reports, a date after the filing). A price outside "
                      "0.5 x the 52-week low .. 1.5 x the 52-week high but possible is counted and labelled off_tape."),
             "tape": "factor-book (bank close, not a live tick)", "tape_as_of": (_book.as_of() if (_book is not None and refs) else None),
         }
         all_txns = counted
-        print(f"[insider-cluster] hygiene: {n_feed_rows} feed rows -> {len(lines)} filing lines; "
+        print(f"[insider-cluster] hygiene: {n_feed_rows} feed rows -> {lines_in} filing lines; "
               f"{checks['n_off_tape']} off the tape (counted), {checks['n_no_tape']} without a tape, "
               f"{checks['n_set_aside']} set aside (${checks['usd_set_aside']:,.0f}); merged {len(merged_filings)} multi-ticker filings")
         for a in set_aside[:10]:
@@ -833,6 +853,7 @@ def lambda_handler(event, context):
             "n_buy_transactions": len(all_txns),
             "n_unique_tickers": len(by_ticker),
             "n_clusters": len(final_clusters),
+            "n_multi_insider_clusters": sum(1 for c in final_clusters if c["n_insiders"] >= 2),
             "n_strong_signals": n_strong,
             "n_smart_money_dual": n_smart_money,
             "n_ceo_conviction": n_ceo_conv,

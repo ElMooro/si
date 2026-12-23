@@ -83,6 +83,24 @@ DEFENSIVE = {"Utilities", "Consumer Defensive", "Consumer Staples",
 
 CAP = 50.0  # max |under/over-valued %| the engine will report
 
+# 2026-12-23: the Altman score was made for companies that are not financial (a bank's deposits read as debt and pushed
+# JPM, WFC and GS to HIGH RISK), so it is not read for the finance sector. A cash flow value is not read for a lender,
+# an insurer, a broker or an asset manager either; a payment network, an exchange or an insurance agent keeps it.
+FINANCE = {"Financial Services", "Financials", "Financial"}
+CASH_FLOW_FITS = {"Financial - Data & Stock Exchanges", "Insurance - Brokers"}
+PAYMENT_NETWORKS = {"V", "MA", "PYPL", "GPN", "FISV", "FI", "FIS", "CPAY", "JKHY", "XYZ", "WU", "EEFT", "TOST"}
+NO_VALUE_VERDICT = "NO READING"   # no fair value from any method: the engine has nothing to judge the price against
+
+
+def altman_fits(s):
+    return (s.get("sector") or "") not in FINANCE
+
+
+def cash_flow_value_fits(s):
+    if (s.get("sector") or "") not in FINANCE:
+        return True
+    return (s.get("industry") or "") in CASH_FLOW_FITS or str(s.get("symbol") or s.get("ticker") or "").upper() in PAYMENT_NETWORKS
+
 
 # ───────────────────────────── helpers ──────────────────────────────
 def load(key):
@@ -461,7 +479,7 @@ def score_stock(s, mr, fund, short_state, bench, weights, sflow=None, foren=None
 
     # ── 3-method valuation ──
     methods = [
-        ("DCF", num(s.get("dcfFairValue"))),
+        ("DCF", num(s.get("dcfFairValue")) if cash_flow_value_fits(s) else None),
         ("Reversion", num((mr or {}).get("mr_price"))),
         ("Analyst", num(s.get("priceTargetMean")) or num(s.get("priceTargetMedian"))),
     ]
@@ -482,7 +500,7 @@ def score_stock(s, mr, fund, short_state, bench, weights, sflow=None, foren=None
     beats = num(s.get("beatStreak"))
     fcfy = num(s.get("fcfYieldCalc"))
     grades = s.get("gradesConsensus")
-    altman = num((fund or {}).get("altman_z")) or num(s.get("altmanZ"))
+    altman = (num((fund or {}).get("altman_z")) or num(s.get("altmanZ"))) if altman_fits(s) else None
     piotroski = num((fund or {}).get("piotroski")) or num(s.get("piotroski"))
 
     # ── sub-scores (0-100) ──
@@ -615,7 +633,7 @@ def score_stock(s, mr, fund, short_state, bench, weights, sflow=None, foren=None
     if under is not None and under >= 12 and not val["capped"]:
         ops.append(f"Trading ~{under:.0f}% below estimated fair value")
     if conf == "high" and under is not None and under > 0:
-        ops.append("Three valuation methods agree it looks cheap")
+        ops.append(("Three" if val["n_methods"] >= 3 else "Two") + " valuation methods agree it looks cheap")
     if cyc_tag == "EARLY CYCLE":
         ops.append("Looks like an early-cycle turn — earnings outlook improving")
     if rev_g is not None and rev_g > 10:
@@ -641,6 +659,8 @@ def score_stock(s, mr, fund, short_state, bench, weights, sflow=None, foren=None
 
     if distress or value_trap:
         verdict, vcolor = "HIGH RISK", "red"
+    elif under is None:
+        verdict, vcolor = NO_VALUE_VERDICT, "dim"
     elif under is not None and under <= -15:
         verdict, vcolor = "EXPENSIVE", "orange"
     elif strong_ok and opp >= 70 and (under or 0) > 12:
@@ -666,6 +686,7 @@ def score_stock(s, mr, fund, short_state, bench, weights, sflow=None, foren=None
         "company": s.get("companyName") or s.get("name") or sym,
         "sector": sec, "industry": s.get("industry"),
         "peer_val": peer_val,
+        "altman_z": altman, "debt_to_equity": d2e,
         "price": price,
         "fair_value_low": val["low"], "fair_value_mid": val["mid"],
         "fair_value_high": val["high"],
@@ -724,6 +745,8 @@ def build_bottom_line(sym, verdict, under, conf, cyc, guru, distress,
                 f"revenue makes this a likely value trap.")
     if verdict == "FAIR VALUE":
         return f"{sym} looks roughly fairly priced — no clear edge either way right now."
+    if verdict == NO_VALUE_VERDICT:
+        return f"{sym} has no fair value estimate here, so there is no reading on its price."
     return f"{sym} is neutral right now — no strong opportunity or obvious risk."
 
 
@@ -744,7 +767,7 @@ def compute_changes(prev, rows):
             new_opp.append({"ticker": t, "from": ov, "to": v})
         if v == "HIGH RISK" and ov != "HIGH RISK":
             new_risk.append({"ticker": t, "from": ov, "to": v})
-        if v != ov:
+        if v != ov and NO_VALUE_VERDICT not in (v, ov):
             flips.append({"ticker": t, "from": ov, "to": v})
     return {"baseline": False,
             "newly_opportunity": new_opp[:20],

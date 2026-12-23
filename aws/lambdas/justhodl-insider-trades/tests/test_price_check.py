@@ -66,10 +66,31 @@ def test_a_row_set_aside_is_checked_again_next_run():
 def test_the_store_and_the_copy():
     src = (SRC / "lambda_function.py").read_text(encoding="utf-8")
     check('body.get("set_aside_as_filed", []))' in src and '"set_aside": set_aside,' in src and '"price_check": price_check,' in src, "the document carries the rows set aside and the tally")
-    check('output["version"] = "3.1"' in src, "version 3.1")
+    check('output["version"] = "3.2"' in src, "version 3.2")
     mine = hashlib.sha256((SRC / "insider_hygiene.py").read_bytes()).hexdigest()
     theirs = hashlib.sha256((SRC.parents[1] / "justhodl-insider-cluster-scanner" / "source" / "insider_hygiene.py").read_bytes()).hexdigest()
     check(mine == theirs, "insider_hygiene.py is a byte copy of the cluster scanner's")
+
+
+def test_lines_that_are_no_trade_of_their_own():
+    nni, cut = row("AAPL", 230.0, 1000, acc="t-1"), row("AAPL", 230.0, 1000, side="sell", acc="t-1")
+    bx = dict(row("BH", 362.0, 14236, side="sell", acc="m-1"), insider="BX Mozart", role="10% Owner")
+    bcp = dict(bx, insider="BCP 8 Holdings", accession="m-2")
+    fund = row("N/A", 10.0, 100000, acc="f-1")
+    late = dict(row("AAPL", 229.0, 77, acc="d-1"), txn_date="2026-12-24")
+    real = row("AAPL", 231.0, 500, acc="r-1")
+    two = [dict(row("AAPL", 230.0, 200, acc="x-%d" % i), insider="Director %d" % i) for i in (1, 2)]
+    counted, as_filed, aside = L.screen_not_trades([nni, cut, bx, bcp, fund, late, real] + two)
+    check(counted == [bx, real] + two, "one block once, the real purchase, and two directors who each bought the same small lot")
+    check(len(as_filed) == len(aside) == 5 and all(a["reason"] for a in aside), "the rest set aside with a reason")
+    check("transfer" in aside[0]["reason"] and "BX Mozart" in next(a for a in aside if a["insider"] == "BCP 8 Holdings")["reason"], "which reason")
+
+
+def test_a_hundred_times_off_the_tape_is_not_the_listed_share():
+    book = {"LOMA": {"price": 9.97, "high_52w": 14.0, "low_52w": 7.0, "mcap": 1.1e9}, "BRK-B": {"price": 500.0, "high_52w": 540.0, "low_52w": 440.0, "mcap": 1e12}}
+    counted, _, aside, _ = L.screen_against_tape([row("LOMA", 90900.0, 319), row("BRK-B", 750000.0, 10, acc="b")], lookup=book.get)
+    check([a["ticker"] for a in aside] == ["LOMA"] and "another currency" in aside[0]["reason"], "pesos are not dollars")
+    check([t["ticker"] for t in counted] == ["BRK-B"], "Berkshire class A is a real purchase")
 
 
 def main():

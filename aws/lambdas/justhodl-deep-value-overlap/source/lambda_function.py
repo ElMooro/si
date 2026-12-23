@@ -108,7 +108,8 @@ def lambda_handler(event=None, context=None):
         # ── Risk filter ──
         altman = sf(o.get("altman_z") or o.get("altmanZ"))
         de = sf(o.get("debt_to_equity") or o.get("debtToEquity"))
-        distress = (altman is not None and altman < 1.8) or (de is not None and de > 3)
+        distress = (altman is not None and altman < 1.8) or (de is not None and de > 3
+                                                             and "inanc" not in str(o.get("sector") or ""))   # a lender's debt is its raw material
 
         # ── Need cheap + at least one catalyst; skip pure-rich or no-catalyst ──
         if n_cheap < 1 or n_cat < 1:
@@ -143,7 +144,7 @@ def lambda_handler(event=None, context=None):
     elite = [r for r in prime if r["n_catalysts"] >= 2][:15]
 
     out = {
-        "engine": "deep-value-overlap", "version": "1.0",
+        "engine": "deep-value-overlap", "version": "1.0.1",
         "capital_flow_exclusion": capital_context(cf),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - t0, 1),

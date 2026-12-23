@@ -60,6 +60,7 @@ try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars a
 except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 
+import gzip
 import json
 import math
 import os
@@ -70,9 +71,10 @@ from datetime import date, datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/rotation-dashboard.json"
+TOTAL_RETURN_BANK = "risk-engine-bank/v1/%s.json.gz"   # daily closes with dividends and interest in (justhodl-risk-engine)
 HIST_KEY = "data/rotation-dashboard-history.json"
 POLY_KEY = os.environ.get("POLYGON_API_KEY", "")
 
@@ -273,6 +275,22 @@ def fetch_closes(ticker, days=560):
             out.append((datetime.fromtimestamp(b["t"] / 1000, timezone.utc)
                         .strftime("%Y-%m-%d"), float(c)))
     return out
+
+
+def total_return_12m(ticker, last_date):
+    """Return over the last 252 sessions with dividends and interest in, from the risk engine's bank, or None when the
+    bank has no year of closes or stopped more than a week before last_date (YYYY-MM-DD)."""
+    try:
+        raw = s3.get_object(Bucket=BUCKET, Key=TOTAL_RETURN_BANK % ticker)["Body"].read()
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.decompress(raw)
+        rows = sorted((str(r[0])[:10], float(r[1])) for r in (json.loads(raw).get("rows") or []) if r and len(r) > 1 and r[1])
+        if not rows or not last_date or rows[-1][0] < (date.fromisoformat(last_date) - timedelta(days=7)).isoformat():
+            return None
+        return ret_over([c for _, c in rows], 252)
+    except Exception as e:  # noqa: BLE001 - no bank, no total return
+        print(f"[total return] {ticker} -> {str(e)[:80]}")
+        return None
 
 
 def sma(closes, n):
@@ -535,10 +553,10 @@ def cot_for(ticker, cot_idx):
 
 def layer34(hist, flows, cot_idx, prior, prev_ranks):
     bench = [c for _, c in hist.get(BENCH, [])]
-    cash = [c for _, c in hist.get(CASH, [])]
-    cash_12m = ret_over(cash, 252) if len(cash) > 253 else 0.0
-    if cash_12m is None:
-        cash_12m = 0.0
+    # A bill fund pays its interest out, so its price stands still: cash is its return with the interest in (2026-12-23;
+    # the price alone read -0.02% for a year in which bills paid over 4%). Every asset is measured the same way.
+    bench_last = (hist.get(BENCH) or [(None, 0)])[-1][0]
+    cash_12m = total_return_12m(CASH, bench_last)
 
     # Probe 3818: containers are inflows[] / outflows[] / by_etf, and the flow
     # field is net_flow_20d_usd | net_flow_5d_usd | net_flow_1d_usd — NOT
@@ -569,7 +587,9 @@ def layer34(hist, flows, cot_idx, prior, prev_ranks):
 
         px = closes[-1]
         sma200 = sma(closes, 200)
-        r12 = ret_over(closes, 252)
+        r12_price = ret_over(closes, 252)
+        r12_total = total_return_12m(ticker, series[-1][0])
+        r12 = r12_total if r12_total is not None else r12_price
         r12_1 = ret_over(closes[:-21], 231) if len(closes) > 253 else None
         r6 = ret_over(closes, 126)
         r3 = ret_over(closes, 63)
@@ -577,12 +597,14 @@ def layer34(hist, flows, cot_idx, prior, prev_ranks):
 
         # ── LAYER 3: the trend gate. Drawdown control lives HERE, not in rank ──
         above_ma = (px > sma200) if sma200 else None
-        excess_12m = round(r12 - cash_12m, 2) if r12 is not None else None
+        excess_12m = round(r12 - cash_12m, 2) if r12 is not None and cash_12m is not None else None
         eligible = bool(above_ma) and (excess_12m or 0) > 0
         gate_reason = []
         if above_ma is False:
             gate_reason.append("below 200d SMA")
-        if (excess_12m or 0) <= 0:
+        if cash_12m is None:
+            gate_reason.append("the return on cash could not be read today")
+        elif (excess_12m or 0) <= 0:
             gate_reason.append(f"12m excess vs cash {excess_12m}pp <= 0")
 
         # ── LAYER 4a: RS line vs benchmark → RS-Ratio / RS-Momentum → quadrant ─
@@ -685,6 +707,7 @@ def layer34(hist, flows, cot_idx, prior, prev_ranks):
                 "sma_200d": round(sma200, 2) if sma200 else None,
                 "pct_vs_200d": pct(px, sma200),
                 "ret_12m_pct": r12,
+                "ret_12m_basis": "dividends in" if r12_total is not None else "price only",
                 "cash_12m_pct": cash_12m,
                 "excess_vs_cash_pp": excess_12m,
                 "fail_reasons": gate_reason or None,
@@ -764,6 +787,8 @@ def lambda_handler(event, context):
         degraded.append("etf-true-flows unavailable — flow confirmation skipped")
     if not cot_idx:
         degraded.append("cftc-all-cache unmapped — crowding cap skipped")
+    if rows and rows[0]["trend_gate"]["cash_12m_pct"] is None:
+        degraded.append("no return on cash with its interest — the 12-month test cannot be passed today")
     if failed:
         degraded.append(f"no price history: {','.join(failed)}")
 
@@ -783,6 +808,7 @@ def lambda_handler(event, context):
             "n_eligible": len(eligible),
             "n_failed_gate": len(rows) - len(eligible),
             "cash_12m_pct": rows[0]["trend_gate"]["cash_12m_pct"] if rows else None,
+            "cash_12m_basis": "Treasury bill fund (BIL) with its interest in",
         },
         "overweight": [
             {"rank": r["rank"], "ticker": r["ticker"], "label": r["label"],
@@ -803,7 +829,7 @@ def lambda_handler(event, context):
         "degraded": degraded,
         "methodology": {
             "trend_gate": ("price > 200d SMA AND 12m total return > 12m cash "
-                           "(BIL) return. Faber/Antonacci dual momentum — the "
+                           "(BIL) return, dividends and interest in. Faber/Antonacci dual momentum — the "
                            "GATE controls drawdowns, the ranking does not."),
             "rs_ratio": "3-month return of the asset/benchmark relative-strength line",
             "rs_momentum": "current 3m RS minus prior 3m RS (acceleration; turns first)",

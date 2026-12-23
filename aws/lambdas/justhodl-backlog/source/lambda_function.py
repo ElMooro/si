@@ -377,7 +377,7 @@ def lambda_handler(event=None, context=None):
     print(f"[backlog] ledger {len(_prev)} + slice {len(results)} -> {len(ledger)}")
 
     out = {
-        "engine": "backlog", "version": "1.3.0", "measurement_contract": CONTRACT,
+        "engine": "backlog", "version": "1.3.1", "max_age_days_for_growth": 200, "measurement_contract": CONTRACT,
         "call": None, "calls_eligible": False, "forecast_qualified": False, "sizing_eligible": False,
         "quality": {"status": "partial", "provider_originals_replayed": False,
                     "point_in_time_availability_verified": False,

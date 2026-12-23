@@ -27,6 +27,10 @@ reads, one after another at 40 s each, used up the whole Lambda time and nothing
 (3 timeouts, a dead letter). Every outside read now takes its timeout from what is left of the
 run and is skipped once less than 90 s is left, so the brief is always written; the Lambda
 timeout is 900 s.
+v3.4.1 (2026-12-23): the euro short-term rate is set against the deposit rate of its own day (a rate
+decided for the next day made a false 30 bp gap); inflation, output, confidence, wages and real
+money use the current series this platform stores, because the old codes stopped a year ago; any
+country over the 150 bp line counts, not Italy alone.
 v2.2 (2026-12-17): the ECB series named in this file are read six at a time at the start of a run
 (Dec 17 the ECB was slow again and the one-after-another reads skipped part of the brief).
 """
@@ -172,6 +176,41 @@ def fred_series(sid):
         print(f"[ecb-derived] fred {sid} err: {str(e)[:50]}"); return []
 
 
+def _hist_points(hid):
+    """[(period, value)] of one series this platform already stores under data/ecb-hist/ (no outside
+    read). Holds the euro-area series the ECB and FRED moved to new codes after January 2026."""
+    try:
+        d = json.loads(s3.get_object(Bucket=BUCKET, Key=f"data/ecb-hist/{hid}.json")["Body"].read())
+        return sorted((str(p[0]), float(p[1])) for p in d.get("points", []) if p[1] is not None)
+    except Exception as e:  # noqa: BLE001
+        print(f"[ecb-derived] hist {hid}: {str(e)[:50]}")
+        return []
+
+
+def extend_with(pts, newer):
+    """pts plus the months of `newer` that come after its last month (same measure, newer code)."""
+    last = pts[-1][0][:7] if pts else ""
+    return list(pts) + [(d, v) for d, v in newer if d[:7] > last]
+
+
+def quarter_no(period):
+    """A running quarter number for '2026-Q3' or '2026-10', so the two can be compared."""
+    q = int(period[-1]) if "Q" in period else (int(period[5:7]) + 2) // 3
+    return int(period[:4]) * 4 + q
+
+
+def rate_on(pts, day):
+    """The policy rate in force on `day`: the newest row dated on or before it, else None. The ECB
+    publishes a decided rate from its first day, which can be later than the market rate beside it."""
+    got = None
+    for d, v in pts:
+        if d <= day:
+            got = v
+        else:
+            break
+    return got
+
+
 def zscore(vals, lookback=260):
     if len(vals) < 10: return None
     w = vals[-lookback:] if len(vals) >= lookback else vals
@@ -185,7 +224,7 @@ def lambda_handler(event=None, context=None):
     except Exception:  # noqa: BLE001  (local runs have no context)
         _DEADLINE[0] = None
     _ecb_prefetch()
-    t0 = time.time(); out = {"engine": "ecb-derived", "version": "3.4.0",
+    t0 = time.time(); out = {"engine": "ecb-derived", "version": "3.4.1",
                              "generated_at": datetime.now(timezone.utc).isoformat(), "indicators": {}}
 
     # ── #8 CISS Acceleration — read the history file we already build ──
@@ -298,14 +337,17 @@ def lambda_handler(event=None, context=None):
         nfc = ecb_csv("MIR/M.U2.B.A2A.A.R.A.2240.EUR.N", last_n=18)   # NFC new-business lending rate
         dfr = ecb_csv("FM/D.U2.EUR.4F.KR.DFR.LEV", last_n=200)         # deposit facility rate (daily)
         if nfc and dfr:
-            nfc_now = nfc[-1][1]; dfr_now = dfr[-1][1]
+            # each lending rate is compared with the deposit rate of its own month (lending rates
+            # come about two months late, so today's deposit rate belongs to another period)
+            nfc_now = nfc[-1][1]; dfr_now = rate_on(dfr, nfc[-1][0][:7] + "-28")
+            if dfr_now is None:
+                raise ValueError("no deposit rate for the lending month")
             premium = round(nfc_now - dfr_now, 2)
             # 3-month change in the premium (NFC is monthly → 3 obs back)
             prem_3m_ago = None
             if len(nfc) > 3:
-                # match DFR ~3 months back (≈63 trading days)
-                dfr_3m = dfr[-64][1] if len(dfr) > 64 else dfr[0][1]
-                prem_3m_ago = round(nfc[-4][1] - dfr_3m, 2)
+                dfr_3m = rate_on(dfr, nfc[-4][0][:7] + "-28")
+                prem_3m_ago = round(nfc[-4][1] - dfr_3m, 2) if dfr_3m is not None else None
             widening_3m = round(premium - prem_3m_ago, 2) if prem_3m_ago is not None else None
             sig = "CREDIT_STRESS" if (widening_3m is not None and widening_3m > 0.50) else "NORMAL"
             out["indicators"]["bank_pass_through_premium"] = {
@@ -438,7 +480,8 @@ def lambda_handler(event=None, context=None):
             return None
         s3m_, s1y, s2y, s5y, s10y = _yc("SR_3M"), _yc("SR_1Y"), _yc("SR_2Y"), _yc("SR_5Y"), _yc("SR_10Y")
         e_now = estr[-1][1] if estr else None
-        d_now = dfr_d[-1][1] if dfr_d else None
+        # the deposit rate in force on the €STR day, not a decided rate that starts later
+        d_now = rate_on(dfr_d, estr[-1][0]) if (dfr_d and estr) else (dfr_d[-1][1] if dfr_d else None)
         spread_bp = round((e_now - d_now) * 100, 1) if (e_now is not None and d_now is not None) else None
         # market-implied path from AAA spot-curve forwards (public OIS proxy)
         f1y1y = round(((1 + s2y / 100) ** 2 / (1 + s1y / 100) - 1) * 100, 2) if (s1y is not None and s2y is not None) else None
@@ -455,6 +498,9 @@ def lambda_handler(event=None, context=None):
             "estr_pct": round(e_now, 3) if e_now is not None else None,
             "estr_as_of": estr[-1][0] if estr else None,
             "dfr_pct": round(d_now, 2) if d_now is not None else None,
+            "dfr_as_of": estr[-1][0] if estr else (dfr_d[-1][0] if dfr_d else None),
+            "dfr_latest_pct": round(dfr_d[-1][1], 2) if dfr_d else None,
+            "dfr_latest_date": dfr_d[-1][0] if dfr_d else None,
             "estr_dfr_spread_bp": spread_bp,
             "euribor_3m_pct": round(eur3m[-1][1], 3) if eur3m else None,
             "euribor_as_of": eur3m[-1][0] if eur3m else None,
@@ -542,6 +588,18 @@ def lambda_handler(event=None, context=None):
                     icp[base] = icp[base] + add
             except Exception:
                 continue
+        # Both of those feeds stopped at December 2025. The ECB's current HICP series (same yearly
+        # change, same area) are stored by this platform: add their later months.
+        HIST_MAP = {"000000": "hicp_headline", "XEF000": "hicp_core", "SERV00": "hicp_services",
+                    "NRGY00": "hicp_energy", "FOOD00": "hicp_food", "IGXE00": "hicp_goods_ex_energy"}
+        hist_used = False
+        for ecb_code, hid in HIST_MAP.items():
+            base = next((k for k in icp if f".{ecb_code}." in k), f"ICP.M.U2.N.{ecb_code}.4.ANR")
+            old = icp.get(base) or []
+            new = extend_with(old, _hist_points(hid))
+            if len(new) > len(old):
+                icp[base] = new
+                hist_used = True
 
         def _icp(code):
             for k, pts in icp.items():
@@ -551,8 +609,10 @@ def lambda_handler(event=None, context=None):
         Hd, Co, Sv = _icp("000000"), _icp("XEF000"), _icp("SERV00")
         En, Fd, Gd, Ig = _icp("NRGY00"), _icp("FOOD00"), _icp("GOODS0"), _icp("IGXE00")
 
-        def _L(p): return round(p[-1][1], 2) if p else None
-        def _m3(p): return round(p[-1][1] - p[-4][1], 2) if len(p) > 3 else None
+        # a part that ends before the headline month is not a current reading: leave it empty
+        ref = Hd[-1][0] if Hd else None
+        def _L(p): return round(p[-1][1], 2) if p and p[-1][0] == ref else None
+        def _m3(p): return round(p[-1][1] - p[-4][1], 2) if len(p) > 3 and p[-1][0] == ref else None
         h, c_, sv = _L(Hd), _L(Co), _L(Sv)
         sticky = (sv is not None and sv > 3.0 and (c_ or 0) > 2.4)
         read = None
@@ -570,7 +630,8 @@ def lambda_handler(event=None, context=None):
             "vs_target_pp": round(h - 2.0, 2) if h is not None else None,
             "sticky_services": sticky,
             "as_of": Hd[-1][0] if Hd else None, "read": read,
-            "latest_source": ("Eurostat " + es_geo_used) if es_geo_used else "ECB ICP (U2)",
+            "latest_source": ("ECB HICP (U2)" if hist_used else
+                              ("Eurostat " + es_geo_used) if es_geo_used else "ECB ICP (U2)"),
         }
     except Exception as e:
         out["inflation"] = {"err": str(e)[:60]}
@@ -581,8 +642,12 @@ def lambda_handler(event=None, context=None):
         trk = ecb_csv("EWT/Q.U2.N.WT.INWR._T.4F0.GY", last_n=10)          # wage tracker incl one-offs (extends fwd)
         trx = ecb_csv("EWT/Q.U2.N.WT.INWX._T.4F0.GY", last_n=4)           # ex one-off payments
         cov = ecb_csv("EWT/Q.U2.N.WT.COVR._T.4F0._Z", last_n=2)           # agreement coverage %
+        year_back = 5                                                     # quarterly rows
+        cur_w = _hist_points("wages_negotiated")                          # the ECB's current monthly series
+        if cur_w and (not off or quarter_no(cur_w[-1][0]) >= quarter_no(off[-1][0])):
+            off, year_back = cur_w, 13                                    # monthly rows
         o_now = round(off[-1][1], 2) if off else None
-        o_1y = round(off[-5][1], 2) if len(off) > 4 else None
+        o_1y = round(off[-year_back][1], 2) if len(off) >= year_back else None
         t_fwd = round(trk[-1][1], 2) if trk else None
         t_fwd_d = trk[-1][0] if trk else None
         x_fwd = round(trx[-1][1], 2) if trx else None
@@ -607,7 +672,7 @@ def lambda_handler(event=None, context=None):
                 "official_yoy": o_now, "tracker_fwd_yoy": t_fwd,
                 "tracker_ex_oneoffs_yoy": x_fwd,
                 "coverage_pct": round(cov[-1][1], 1) if cov else None,
-                "as_of": off[-1][0] if off else t_fwd_d,
+                "as_of": off[-1][0] if off else None, "tracker_fwd_to": t_fwd_d,
                 "signal": "WATCH" if persist else "NORMAL",
                 "interpretation": (f"Negotiated wages {o_now}% YoY, ECB tracker projects "
                                     f"{t_fwd}% ({x_fwd}% ex one-offs). ~3% is the "
@@ -732,23 +797,25 @@ def lambda_handler(event=None, context=None):
             "spreads_bp": frag, "as_of": de[0] if de else None, "cadence": "monthly avg",
             "tpi_watch_bp": 150,
             "read": (f"IT−DE {frag.get('IT', '—')}bp · FR−DE {frag.get('FR', '—')}bp · ES−DE {frag.get('ES', '—')}bp "
-                     f"(monthly convergence yields). TPI-watch threshold 150bp on IT." if frag else None),
+                     f"(monthly convergence yields). TPI-watch threshold 150bp on the widest spread." if frag else None),
         }
         if frag.get("IT") is not None:
             itbp = frag["IT"]
-            fsig = "CRITICAL" if itbp >= 250 else "WATCH" if itbp >= 150 else "NORMAL"
+            wide = max(frag, key=frag.get)          # any country over the line counts, not Italy alone
+            wbp = frag[wide]
+            fsig = "CRITICAL" if wbp >= 250 else "WATCH" if wbp >= 150 else "NORMAL"
             out["indicators"]["fragmentation_stress"] = {
                 "name": "Fragmentation / TPI Watch (periphery vs Bund)",
-                "it_de_bp": itbp, "spreads_bp": frag,
+                "it_de_bp": itbp, "spreads_bp": frag, "widest": wide, "widest_bp": wbp,
                 "as_of": de[0] if de else None,
                 "signal": fsig,
                 "interpretation": (f"IT−DE {itbp}bp · FR−DE {frag.get('FR','—')}bp · "
                                     f"ES−DE {frag.get('ES','—')}bp · GR−DE "
                                     f"{frag.get('GR','—')}bp (monthly convergence yields). "
-                                    + ("≥250bp — TPI-activation territory; periphery "
+                                    + (f"{wide}−DE ≥250bp — TPI-activation territory; "
                                         "funding stress acute." if fsig == "CRITICAL" else
-                                        "≥150bp — TPI-chatter zone." if fsig == "WATCH" else
-                                        "Below the 150bp TPI-watch line — periphery "
+                                        f"{wide}−DE ≥150bp — TPI-chatter zone." if fsig == "WATCH" else
+                                        "All below the 150bp TPI-watch line — periphery "
                                         "funding calm; the 2011/2022 dump channel is "
                                         "closed for now.")),
                 "thresholds": {"watch": 150, "critical": 250}}
@@ -932,6 +999,11 @@ def lambda_handler(event=None, context=None):
             ip, sid = eurostat_series("sts_inpr_m", dims, n=240)
             if ip:
                 break  # noqa: indented under the fallback guard
+        # The codes above stop at September 2025; the ECB's current index of the same measure is
+        # stored by this platform. A yearly change needs one index base, so take it whole.
+        ip_new = _hist_points("indprod_total")
+        if len(ip_new) > 30 and (not ip or ip_new[-1][0][:7] > ip[-1][0][:7]):
+            ip, sid = ip_new, "ecb-hist:indprod_total"
         if len(ip) > 14:
             yoy = [(ip[i][0], round((ip[i][1] / ip[i - 12][1] - 1) * 100, 2))
                    for i in range(12, len(ip)) if ip[i - 12][1]]
@@ -949,10 +1021,16 @@ def lambda_handler(event=None, context=None):
     except Exception as e:
         out["indicators"]["ea_industrial_production"] = {"err": str(e)[:60]}
 
-    # Business + consumer confidence (OECD MEI, monthly, amplitude-adjusted ~100)
+    # Business + consumer confidence (monthly survey balances)
     try:
         _, bc = _probe(["BSCICP02EZM460S", "BSCICP03EZM665S"])
         _, cc = _probe(["CSCICP02EZM460S", "CSCICP03EZM665S"])
+        # FRED's copies end in January 2026; the European Commission's own balances run on
+        bc_new, cc_new = _hist_points("conf_industrial"), _hist_points("conf_consumer")
+        if len(bc_new) > 40 and (not bc or bc_new[-1][0][:7] > bc[-1][0][:7]):
+            bc = bc_new
+        if len(cc_new) > 40 and (not cc or cc_new[-1][0][:7] > cc[-1][0][:7]):
+            cc = cc_new
         if bc:
             bvals = [v for _, v in bc]
             bz = zscore(bvals, 240)
@@ -968,7 +1046,7 @@ def lambda_handler(event=None, context=None):
                                     f"{cc[-1][1] if cc else '—'} (z {cz}). Either leg ≤−1.2z "
                                     "WATCH, ≤−2z CRITICAL — soft data leads hard data 2-4m."),
                 "thresholds": {"watch_z": -1.2, "critical_z": -2}}
-            macro_series["business_confidence"] = ("EA business confidence (OECD, ~100)",
+            macro_series["business_confidence"] = ("EA business confidence (survey balance, 0 = neutral)",
                                                     bc, {})
     except Exception as e:
         out["indicators"]["ea_confidence"] = {"err": str(e)[:60]}
@@ -982,6 +1060,7 @@ def lambda_handler(event=None, context=None):
         icp = [(icx[i][0], round((icx[i][1] / icx[i - 12][1] - 1) * 100, 2))
                for i in range(12, len(icx)) if icx[i - 12][1]] if len(icx) > 14 else \
               ecb_csv("ICP/M.U2.N.000000.4.ANR", start="1999-01")
+        icp = extend_with(icp, _hist_points("hicp_headline"))   # the code above stops at December 2025
         if len(m1) > 40 and len(icp) > 40:
             di = dict(icp)
             real = [(d_, round(v_ - di[d_], 2)) for d_, v_ in m1 if d_ in di]
@@ -1293,7 +1372,9 @@ def lambda_handler(event=None, context=None):
         if ed_:
             zs_.append(("eu_us_div", max(-3, min(3, (50 - ed_["pctile"]) / 17.0)), 0.20))
         tw = sum(w_ for _, _, w_ in zs_)
-        zbar = sum(z_ * w_ for _, z_, w_ in zs_) / tw if tw else 0
+        if not tw:
+            raise ValueError("no component has data: no reading")
+        zbar = sum(z_ * w_ for _, z_, w_ in zs_) / tw
         score = round(max(0, min(100, 50 + 18 * zbar)), 1)
         out["dump_score"] = {"score_0_100": score,
                               "level": ("ACUTE" if score >= 75 else "ELEVATED" if score >= 60
@@ -1349,6 +1430,9 @@ def lambda_handler(event=None, context=None):
         if blsH:
             spark_src["bls_credit_standards"] = blsH
         wg = ecb_csv("STS/Q.U2.N.INWR.000000.3.ANR", start="2000-01")
+        wm = _hist_points("wages_negotiated")
+        if wm and (not wg or quarter_no(wm[-1][0]) >= quarter_no(wg[-1][0])):
+            wg = wm
         if wg:
             spark_src["wage_persistence"] = wg
         nfcL = ecb_csv("BSI/M.U2.Y.U.A20T.A.I.U2.2240.Z01.A", start="2004-01")
@@ -1468,6 +1552,8 @@ def lambda_handler(event=None, context=None):
             resp = json.loads(urllib.request.urlopen(req, timeout=_tmo(60)).read())
             txt = "".join(b_.get("text", "") for b_ in resp.get("content", []))
             txt = txt.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+            if not txt:
+                raise ValueError("No written briefing today: the AI writer returned nothing. The figures do not depend on it.")
             def _salvage(t):
                 t = "".join(c if (c >= " " or c == "\t") else " " for c in t)
                 try:

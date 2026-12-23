@@ -17,9 +17,20 @@ s3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 
 
+def blank_impossible_floats(uni):
+    """More than 100% of the free shares sold short means the count of free shares is wrong (RUM read 286%). Both
+    figures become null; what the source sent stays beside them."""
+    for r in uni.values():
+        v = r.get("short_float_pct")
+        if isinstance(v, (int, float)) and v > 100:
+            r["short_float_rejected_pct"], r["float_shares_rejected"] = v, r.get("float_shares")
+            r["short_float_pct"] = r["float_shares"] = None
+    return uni
+
+
 def lambda_handler(event=None, context=None):
     started = time.time()
-    uni = FV.build_universe()
+    uni = blank_impossible_floats(FV.build_universe())
     n = len(uni)
     n_short = sum(1 for r in uni.values() if r.get("short_float_pct") is not None)
     n_relvol = sum(1 for r in uni.values() if r.get("rel_volume") is not None)

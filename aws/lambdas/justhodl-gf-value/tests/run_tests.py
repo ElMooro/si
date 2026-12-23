@@ -86,7 +86,7 @@ def test_the_run_says_which_rate_each_company_got():
     e = G.discounting_summary(valid + [{"dcf_meta": {"wacc": 0.0827, "discount_source": "industry equity"}}])
     assert e["counts"] == {"industry": 2, "market": 1, "industry equity": 1} and e["n"] == 4
     assert G.discounting_summary([])["median"] is None
-    assert G.VERSION == "1.2.0"
+    assert G.VERSION == "1.2.1"
 
 
 def test_the_reader_takes_the_map_gzipped_from_the_key_the_bucket_does_not_serve():
@@ -128,6 +128,42 @@ def test_a_run_asked_for_by_hand_sends_no_message_and_the_engines_own_run_does()
     assert len(sent) == 1 and "6 DEEP_VALUE picks" in sent[0]
     G.lambda_handler(None, None)
     assert len(sent) == 2, "the engine's own run of the day messages as it always did"
+
+
+def test_a_bank_gets_no_cash_flow_value_and_one_method_is_not_a_verdict():
+    G = boot()
+    co = {"map": {"BNK": "Bank (Money Center)", "INS": "Insurance (Life)", "MKR": "Software (System & Application)", "V": "Financial Svcs. (Non-bank & Insurance)",
+                  "SYF": "Financial Svcs. (Non-bank & Insurance)"}, "financial": ["BNK", "INS", "V", "SYF"]}
+    G._INDUSTRIES["obj"] = G._ind.Industries(BENCH, co)
+    income = [{"date": "%d-12-31" % (2025 - i), "operatingIncome": 150.0, "eps": 8.0} for i in range(5)]
+    data = {"quote": QUOTE, "income": income, "cashflow": CASH, "metrics": [{"date": "%d-12-31" % (2025 - i), "enterpriseValue": 1500.0} for i in range(5)],
+            "balance": [{"totalDebt": 300.0, "cashAndShortTermInvestments": 100.0, "totalStockholdersEquity": 900.0}], "price52": [{"price": 5.0}, {"price": 400.0}]}
+    G.get_ticker_data = lambda s: data
+    for t in ("BNK", "INS", "SYF"):
+        r = G.analyze_ticker(t)
+        assert r["dcf_fair_value"] is None and r["evebit_fair_value"] is None and r["graham_number"] > 0 and r["lenses_used"] == ["graham"], t
+        assert r["margin_of_safety_pct"] is None and r["rating"] == "NO_VALUE" and "Graham" in r["not_rated_reason"] and r["gf_value"] == r["graham_number"]
+    for t in ("MKR", "V"):
+        r = G.analyze_ticker(t)
+        assert r["n_lenses"] == 3 and r["margin_of_safety_pct"] is not None and r["not_rated_reason"] is None, t
+    data = dict(data, income=[{"operatingIncome": -1.0, "eps": -1.0}])
+    r = G.analyze_ticker("MKR")
+    assert r["lenses_used"] == ["dcf"] and r["rating"] == "NO_VALUE" and r["not_rated_reason"] == "only one method gives a value"
+
+
+def test_the_dearest_are_ordered_by_price_against_value_and_the_unrated_are_in_no_list():
+    import json
+    G = boot()
+    G.FMP_KEY = "x"
+    held = {}
+    G.s3 = types.SimpleNamespace(put_object=lambda **kw: held.update(json.loads(kw["Body"])), get_object=lambda **kw: (_ for _ in ()).throw(KeyError("x")))
+    rows = {"A": (-95.0, 3.0), "B": (-95.0, 9.0), "C": (-95.0, 5.0), "D": (60.0, 0.4), "E": (None, 0.1)}
+    G.get_sp500 = lambda: list(rows)
+    G.analyze_ticker = lambda t: {"ticker": t, "price": 10.0, "gf_value": 10.0, "margin_of_safety_pct": rows[t][0], "price_to_gf_value": rows[t][1], "rating": G.rating(rows[t][0]), "dcf_meta": None}
+    G.lambda_handler({"no_alert": True}, None)
+    assert [r["ticker"] for r in held["most_overvalued"]][:3] == ["B", "C", "A"]
+    assert "E" not in [r["ticker"] for r in held["deepest_value"] + held["most_overvalued"]]
+    assert [r["ticker"] for r in held["all_tickers"]] == ["D", "A", "C", "B", "E"] and held["n_not_rated"] == 1 and held["n_valid"] == 4 and held["n_deep_value"] == 1
 
 
 if __name__ == "__main__":

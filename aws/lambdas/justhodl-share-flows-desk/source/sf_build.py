@@ -19,16 +19,18 @@ What is measured, and from what:
   against size  each cash figure as a share of the market value: the newest close times shares outstanding (the
                 reference shelf's count, else the count on the cover of the newest filing).
 
-Nothing is imputed: a line the company does not report is "not reported", never zero.
+Nothing is imputed: a line the company does not report is "not reported", never zero. A line whose filed figures contradict
+each other (stock sold filed with a minus sign, or a year smaller than its own nine months) gives no figure either: it is named under "suspect", and no yield is worked from it.
 """
 from datetime import date
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT")     # a foreign filer's 20-F is in another money or period
 LOOK_BACK = 800                 # days: a cash-flow period that ended longer before the newest one is not read
 OLD_AFTER = 200                 # days since the twelve months ended: the row is marked old and kept off the boards
 MAX_AGE = 460                   # ... and after this many days there is no row
 STALE_LINE = 460                # a cash-flow line whose own twelve months ended this long before the company's: not reported
+SLACK = 0.9                     # a year may be up to a tenth smaller than the stretch another report gives inside it (small reclassifications)
 BOARD = 60
 MIN_CAP = 250e6                 # the boards of yields list companies of at least this market value ...
 MIN_CASH = 10e6                 # ... and a buyback of at least this many dollars
@@ -41,6 +43,7 @@ ISSUANCE_TOTAL = ("ProceedsFromIssuanceOrSaleOfEquity",)             # a total o
 STOCK_COMP = ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense")
 TAX_WITHHELD = ("PaymentsRelatedToTaxWithholdingForShareBasedCompensation",)
 DIVIDENDS = ("PaymentsOfDividendsCommonStock", "PaymentsOfDividends")
+PAYMENTS = BUYBACKS + TAX_WITHHELD + DIVIDENDS     # lines that are payments by name: some filers write them with a minus sign in one report and without in the next
 SHARE_TAGS = (("basic", "WeightedAverageNumberOfSharesOutstandingBasic"), ("diluted", "WeightedAverageNumberOfDilutedSharesOutstanding"))
 OPERATING = ANCHOR[:2]
 COMMON = ("CS", "OS", "ADRC")   # listing types that are a company's own shares; a fund, a note, a preferred, a warrant or a unit is not a row
@@ -117,49 +120,70 @@ def ttm(per):
     (None, None, None). The newest full year, plus the year so far, less the same stretch a year before - or, where a
     company reports only single quarters, the newest full year plus each later quarter less the same quarter a year
     before; a missing quarter makes no figure. (justhodl-sec-ratios' own arithmetic.)"""
+    return twelve_months(per)[:3]
+
+
+def twelve_months(per):
+    """ttm() and whether the filed figures behind it can be believed. Stock sold or paid out cannot be negative, and a year cannot be smaller than a stretch inside it (more than SLACK): either way a report has the wrong sign or scale."""
+    def told(year, now, before, end, filed):
+        clash = min([year] + now + before) < 0 or sum(before) * SLACK > year
+        return year + sum(now) - sum(before), end, filed, clash
     years = [k for k in per if 350 <= days(*k) <= 380]
     if not years:
-        return None, None, None
+        return None, None, None, False
     fy = max(years, key=lambda k: k[1])
     later = [k for k in per if k[1] > fy[1] and abs(days(fy[1], k[0]) - 1) <= 7 and days(*k) <= 290]
     if not later:
-        return per[fy][0], fy[1], per[fy][1]
+        return told(per[fy][0], [], [], fy[1], per[fy][1])
     cur = max(later, key=lambda k: (k[1], days(*k)))
     same = [k for k in per if abs(days(k[0], cur[0]) - 365) <= 10 and abs(days(k[1], cur[1]) - 365) <= 10]
     if same:
-        return per[fy][0] + per[cur][0] - per[same[0]][0], cur[1], max(per[cur][1], per[fy][1])
-    total, last, filed = per[fy][0], None, per[fy][1]
+        return told(per[fy][0], [per[cur][0]], [per[same[0]][0]], cur[1], max(per[cur][1], per[fy][1]))
+    now, then, last, filed = [], [], None, per[fy][1]
     for q in sorted((k for k in per if 80 <= days(*k) <= 100 and k[1] > fy[1]), key=lambda k: k[1]):
         before = [k for k in per if 80 <= days(*k) <= 100 and abs(days(k[1], q[1]) - 365) <= 10]
         if not before or abs(days(last or fy[1], q[0]) - 1) > 7:
-            return None, None, None
-        total, last, filed = total + per[q][0] - per[before[0]][0], q[1], max(filed, per[q][1])
-    return (total, last, filed) if last else (None, None, None)
+            return None, None, None, False
+        now, then, last, filed = now + [per[q][0]], then + [per[before[0]][0]], q[1], max(filed, per[q][1])
+    return told(per[fy][0], now, then, last, filed) if last else (None, None, None, False)
 
 
 def line(facts, tags):
     """The last twelve months of a cash-flow line the company may report under one of several tags: the tag whose
     twelve months end latest. -> (value, end, filed, tag) or (None, None, None, None)."""
-    best = (None, None, None, None)
+    return told_line(facts, tags)[:4]
+
+
+def told_line(facts, tags):
+    """line() and whether the figures behind it contradict each other. A tag that holds together is taken before one
+    that does not and ends within ten days of it."""
+    best = (None, None, None, None, False)
     for tag in tags:
-        v, e, f = ttm(by_period(observations(facts, tag)))
-        if v is not None and (best[1] is None or e > best[1]):
-            best = (v, e, f, tag)
+        per = by_period(observations(facts, tag))
+        if tag in PAYMENTS:                                                      # money paid out is money paid out, whichever sign a report writes it with
+            per = {k: (abs(x[0]),) + tuple(x[1:]) for k, x in per.items()}
+        v, e, f, clash = twelve_months(per)
+        if v is None:
+            continue
+        near = best[1] is not None and abs(days(best[1], e)) <= 10
+        if best[1] is None or (best[4] and not clash and near) or (e > best[1] and not (clash and not best[4] and near)):
+            best = (v, e, f, tag, clash)
     return best
 
 
 def issuance(facts):
     """Stock sold for cash over the last twelve months: the sum of the separate lines a company reports (common stock
     issued, options exercised, purchase plans, an offering, a private placement, treasury stock sold) that end on the
-    newest day any of them ends; where it reports none of those, the one total line. -> (value, end, filed, n lines)."""
-    parts = [line(facts, (t,)) for t in ISSUANCE_PARTS]
+    newest day any of them ends; where it reports none of those, the one total line.
+    -> (value, end, filed, n lines, whether any of them contradicts itself)."""
+    parts = [told_line(facts, (t,)) for t in ISSUANCE_PARTS]
     parts = [p for p in parts if p[0] is not None]
     if not parts:
-        v, e, f, _ = line(facts, ISSUANCE_TOTAL)
-        return (v, e, f, 1 if v is not None else 0)
+        v, e, f, _, clash = told_line(facts, ISSUANCE_TOTAL)
+        return (v, e, f, 1 if v is not None else 0, clash)
     end = max(p[1] for p in parts)
     now = [p for p in parts if abs(days(p[1], end)) <= 10]
-    return sum(p[0] for p in now), end, max(p[2] for p in now), len(now)
+    return sum(p[0] for p in now), end, max(p[2] for p in now), len(now), any(p[4] for p in now)
 
 
 def share_change(facts):
@@ -233,18 +257,23 @@ def company(facts):
 
     {"name", "through", "filed", "operating_cash_flow", "buybacks", "issuance", "issuance_lines", "stock_comp",
      "tax_withheld", "dividends", "late": [lines whose own twelve months end earlier than the company's],
+     "suspect": [lines whose filed figures contradict each other: no figure is given],
      "shares": share_change() or None}"""
     anchor = line(facts, ANCHOR)
     if anchor[0] is None:
         return None
     through, filed = anchor[1], anchor[2]
-    out = {"name": str((facts or {}).get("entityName") or "")[:80], "through": through, "late": [],
+    out = {"name": str((facts or {}).get("entityName") or "")[:80], "through": through, "late": [], "suspect": [],
            "operating_cash_flow": anchor[0] if anchor[3] in OPERATING else None}
-    for name, got in (("buybacks", line(facts, BUYBACKS)), ("issuance", issuance(facts)), ("stock_comp", line(facts, STOCK_COMP)),
-                      ("tax_withheld", line(facts, TAX_WITHHELD)), ("dividends", line(facts, DIVIDENDS))):
+    for name, got in (("buybacks", told_line(facts, BUYBACKS)), ("issuance", issuance(facts)), ("stock_comp", told_line(facts, STOCK_COMP)),
+                      ("tax_withheld", told_line(facts, TAX_WITHHELD)), ("dividends", told_line(facts, DIVIDENDS))):
         v, e, f = got[0], got[1], got[2]
         if v is None or days(e, through) > STALE_LINE:
             out[name] = None                                                     # not reported: never a zero
+            continue
+        if got[4]:
+            out[name] = None                                                     # the filings contradict each other: no figure, and it says so
+            out["suspect"].append(name)
             continue
         out[name] = v
         if abs(days(e, through)) > 10:
@@ -284,8 +313,9 @@ def row(ticker, c, today, price=None, shares_out=None, insider=None):
     market_cap = price * shares_out if price and shares_out else None
     cap = market_cap if market_cap and market_cap >= 1e6 else None
     bb, iss, sbc, div = c.get("buybacks"), c.get("issuance"), c.get("stock_comp"), c.get("dividends")
-    net = None if bb is None and iss is None else (bb or 0.0) - (iss or 0.0)
-    total = None if net is None and div is None else (net or 0.0) + (div or 0.0)
+    doubt = c.get("suspect") or []
+    net = None if (bb is None and iss is None) or "buybacks" in doubt or "issuance" in doubt else (bb or 0.0) - (iss or 0.0)
+    total = None if (net is None and div is None) or {"buybacks", "issuance", "dividends"} & set(doubt) else (net or 0.0) + (div or 0.0)
     ins = insider or {}
     bought, sold = number(ins.get("bought")), number(ins.get("sold"))
     out = {"ticker": ticker, "name": c.get("name") or "", "read": read_of(yoy), "flags": [],
@@ -298,7 +328,7 @@ def row(ticker, c, today, price=None, shares_out=None, insider=None):
            "price": price, "market_cap": None if cap is None else round(cap, 2), "shares_outstanding": None if not shares_out else int(shares_out),
            "insider_buy_usd": bought or None, "insider_n_buyers": ins.get("buyers") or None, "insider_sell_usd": sold or None, "insider_n_sellers": ins.get("sellers") or None,
            "through": c["through"], "filed": c.get("filed"), "late": c.get("late") or [],
-           "extreme": bool(yoy is not None and yoy >= EXTREME), "data_suspect": bool(sh and not sh.get("one_filing")), "old": age > OLD_AFTER}
+           "extreme": bool(yoy is not None and yoy >= EXTREME), "data_suspect": bool(sh and not sh.get("one_filing")), "old": age > OLD_AFTER, "cash_suspect": doubt}
     out["flags"] = flags_of(out)
     return out
 
@@ -357,7 +387,7 @@ COLS = ("ticker", "name", "read", "flags", "sh_yoy_pct", "sh_qoq_pct", "sh_3y_ca
         "buyback_ttm_usd", "issuance_ttm_usd", "sbc_ttm_usd", "tax_withheld_ttm_usd", "div_ttm_usd",
         "buyback_yield_pct", "issuance_pct_mcap", "buyback_net_yield_pct", "sbc_pct_mcap", "div_yield_pct", "total_shareholder_yield_pct",
         "price", "market_cap", "shares_outstanding", "insider_buy_usd", "insider_n_buyers", "insider_sell_usd", "insider_n_sellers",
-        "ocf_ttm_usd", "through", "filed", "late", "extreme", "data_suspect", "old")
+        "ocf_ttm_usd", "through", "filed", "late", "extreme", "data_suspect", "old", "cash_suspect")
 
 
 def table(rows):

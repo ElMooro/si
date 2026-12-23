@@ -63,6 +63,10 @@ WORKERS = 8
 # royalty / major / producer / developer. lev = operating-leverage class
 # multiple applied to metal moves (royalty steady ~1.3x, majors ~2x,
 # producers ~2.4x, developers ~3x, basket ETFs ~1.8x, metal ETF 1.0x).
+# 2026-12-23: Barrick trades as B since 2025 (GOLD is now Gold.com, a coin
+# dealer); Sandstorm (SAND), MAG Silver (MAG), Gatos Silver (GATO) and
+# Piedmont Lithium (PLL) were taken over and stopped trading in 2025, New
+# Gold (NGD) in March 2026.
 COMPLEXES = {
     "gold": {
         "label": "Gold", "proxy": "GLD",
@@ -72,13 +76,11 @@ COMPLEXES = {
             ("GDXJ", "etf_basket", 2.5),
             ("FNV", "royalty", 1.3), ("WPM", "royalty", 1.3),
             ("RGLD", "royalty", 1.3), ("OR", "royalty", 1.4),
-            ("SAND", "royalty", 1.5),
-            ("NEM", "major", 2.0), ("GOLD", "major", 2.1),
+            ("NEM", "major", 2.0), ("B", "major", 2.1),
             ("AEM", "major", 1.9), ("KGC", "producer", 2.4),
             ("AU", "producer", 2.5), ("GFI", "producer", 2.4),
             ("HMY", "producer", 2.9), ("EGO", "producer", 2.6),
             ("BTG", "producer", 2.6), ("IAG", "producer", 2.8),
-            ("NGD", "developer", 3.0),
         ],
     },
     "silver": {
@@ -89,8 +91,7 @@ COMPLEXES = {
             ("SILJ", "etf_basket", 2.8),
             ("PAAS", "producer", 2.4), ("AG", "producer", 2.9),
             ("HL", "producer", 2.7), ("CDE", "producer", 2.8),
-            ("EXK", "developer", 3.1), ("MAG", "developer", 2.6),
-            ("GATO", "producer", 2.8),
+            ("EXK", "developer", 3.1),
         ],
     },
     "copper": {
@@ -121,7 +122,7 @@ COMPLEXES = {
         "members": [
             ("LIT", "etf_basket", 1.0),
             ("ALB", "major", 2.3), ("SQM", "major", 2.1),
-            ("LAC", "developer", 3.0), ("PLL", "developer", 3.1),
+            ("LAC", "developer", 3.0),
         ],
     },
 }
@@ -132,15 +133,14 @@ NAMES = {
     "GLD": "SPDR Gold Shares", "GDX": "VanEck Gold Miners ETF",
     "GDXJ": "VanEck Junior Gold Miners ETF", "FNV": "Franco-Nevada",
     "WPM": "Wheaton Precious Metals", "RGLD": "Royal Gold",
-    "OR": "Osisko Gold Royalties", "SAND": "Sandstorm Gold",
-    "NEM": "Newmont", "GOLD": "Barrick Gold", "AEM": "Agnico Eagle Mines",
+    "OR": "Osisko Gold Royalties",
+    "NEM": "Newmont", "B": "Barrick Mining", "AEM": "Agnico Eagle Mines",
     "KGC": "Kinross Gold", "AU": "AngloGold Ashanti", "GFI": "Gold Fields",
     "HMY": "Harmony Gold", "EGO": "Eldorado Gold", "BTG": "B2Gold",
-    "IAG": "IAMGOLD", "NGD": "New Gold", "SLV": "iShares Silver Trust",
+    "IAG": "IAMGOLD", "SLV": "iShares Silver Trust",
     "SIL": "Global X Silver Miners ETF", "SILJ": "Amplify Junior Silver ETF",
     "PAAS": "Pan American Silver", "AG": "First Majestic Silver",
     "HL": "Hecla Mining", "CDE": "Coeur Mining", "EXK": "Endeavour Silver",
-    "MAG": "MAG Silver", "GATO": "Gatos Silver",
     "CPER": "US Copper Index Fund", "COPX": "Global X Copper Miners ETF",
     "FCX": "Freeport-McMoRan", "SCCO": "Southern Copper", "TECK": "Teck Resources",
     "BHP": "BHP Group", "RIO": "Rio Tinto", "VALE": "Vale",
@@ -150,7 +150,7 @@ NAMES = {
     "DNN": "Denison Mines", "UUUU": "Energy Fuels", "URG": "Ur-Energy",
     "LEU": "Centrus Energy", "LIT": "Global X Lithium & Battery ETF",
     "ALB": "Albemarle", "SQM": "Sociedad Quimica y Minera",
-    "LAC": "Lithium Americas", "PLL": "Piedmont Lithium",
+    "LAC": "Lithium Americas",
 }
 
 GAIN_CEIL = 42.0   # implied-gain cap on a price target (%)

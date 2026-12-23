@@ -177,35 +177,29 @@ def extract_rpo_series(facts: dict) -> list:
 
 
 def extract_revenue_series(facts: dict) -> list:
-    """Find recent annual revenue. Used for RPO/Revenue ratio."""
+    """The last five full years of revenue, newest first, each with its own start and end.  Only periods of 350 to 380 days
+    count (a 10-K also carries quarters that end on the same day), and of the revenue tags the one with the newest year is
+    read: RTX stopped using the first tag after 2024."""
     if not facts:
         return []
     us_gaap = facts.get("facts", {}).get("us-gaap", {})
+    best = []
     for tag in REVENUE_TAGS:
-        node = us_gaap.get(tag)
-        if not node:
-            continue
-        units = node.get("units", {}).get("USD") or []
-        # Keep only annual (full-year) entries
-        annual = []
-        for u in units:
-            if u.get("fp") == "FY" or (u.get("form", "").startswith("10-K")):
-                if "end" in u and "val" in u:
-                    annual.append({
-                        "value": u["val"],
-                        "end":   u["end"],
-                        "fy":    u.get("fy"),
-                    })
-        annual.sort(key=lambda r: r["end"], reverse=True)
-        # Dedupe by fy
-        seen = set()
-        dedup = []
-        for r in annual:
-            if r["fy"] not in seen:
-                seen.add(r["fy"])
-                dedup.append(r)
-        return dedup[:5]
-    return []
+        years = {}
+        for u in ((us_gaap.get(tag) or {}).get("units", {}).get("USD") or []):
+            try:
+                days = (datetime.fromisoformat(u["end"]) - datetime.fromisoformat(u["start"])).days + 1
+            except (KeyError, TypeError, ValueError):
+                continue
+            if u.get("val") is None or not 350 <= days <= 380:
+                continue
+            held = years.get(u["end"])
+            if held is None or str(u.get("filed") or "") >= held["filed"]:
+                years[u["end"]] = {"value": u["val"], "start": u["start"], "end": u["end"], "fy": u.get("fy"), "filed": str(u.get("filed") or "")}
+        rows = [{k: r[k] for k in ("value", "start", "end", "fy")} for r in sorted(years.values(), key=lambda r: r["end"], reverse=True)]
+        if rows and (not best or rows[0]["end"] > best[0]["end"]):
+            best = rows
+    return best[:5]
 
 
 # ─── FMP: universe + market cap ──────────────────────────────────────────

@@ -113,7 +113,10 @@ class Tests(unittest.TestCase):
             self.assertNotIn('eventbridge_scheduler', normalized)
             self.assertEqual(normalized['release_schedule_note']['binding_action'], 'PRESERVE_EXISTING')
             ref = config.get('preserved_schedule_reference') or config['preserved_eventbridge_scheduler_reference']
-            self.assertEqual(normalized['release_schedule_note']['configured_expression'], ref['cron'])
+            # Since the once-a-day rule the config also names the daily clock; the reference keeps the older binding's record.
+            daily = config.get('schedule'); daily = daily.get('cron') if isinstance(daily, dict) else daily
+            self.assertEqual(normalized['release_schedule_note']['configured_expression'], daily or ref['cron'])
+            if daily: self.assertRegex(daily, r'^cron\(\d+ \d+ \* \* \? \*\)$')
 
 
 if __name__ == '__main__': unittest.main(verbosity=2)

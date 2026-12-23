@@ -385,7 +385,8 @@ def build_setup(subject, members):
         "net_signal": round(net, 2), "n_engines": n_eng,
         "corroboration_capped": capped,"donor_confidence_factor":round(donor_confidence_factor,4),
         "n_agree": max(n_pos, n_neg), "n_disagree": min(n_pos, n_neg),
-        "agreement_pct": round(agree * 100), "n_families": n_fam,
+        "agreement_pct": round(agree * 100) if len(dirs) > 1 else None,   # one engine agrees with nobody
+        "n_families": n_fam,
         "thesis": thesis, "invalidation": inv,
         "contributing_engines": [
             {"engine": m["engine"], "family": m["family"],
@@ -409,7 +410,7 @@ def single_names():
             "company": r.get("company"),
             "verdict": r.get("verdict"),
             "score": r.get("opportunity_score") or r.get("score"),
-            "upside_pct": r.get("under_pct") or r.get("upside_pct"),
+            "upside_pct": next((r[k] for k in ("undervalued_pct", "under_pct", "upside_pct") if r.get(k) is not None), None),   # undervalued_pct is the name the opportunity engine gives it
             "source": "opportunity",
         })
     # next-shortage radar: surface PRIME setups (fall back to strongest CANDIDATEs when none PRIME)

@@ -15,6 +15,13 @@ if __name__=="__main__":
     with patch.object(engine,'_get',return_value=b'{"observations": [{"date":"2026-08-01","value":"3.2"}]}') as live:
         assert engine.fred('IRLTLT01DEM156N',cached=[{'date':'2000-01-01','value':8}])[0][1] == 3.2
         assert live.call_count==1
+    # A country whose FRED copy is a month late takes the month the platform holds from the ECB.
+    rows=[('2026-10-01',4.68),('2026-09-01',4.36)]
+    stored={'points':[['2026-10',4.7],['2026-11',4.497],['2026-12',4.4]]}
+    from datetime import datetime, timezone
+    joined=engine.add_newer_months(rows,stored,datetime(2026,12,23,tzinfo=timezone.utc))
+    assert joined==[('2026-11-01',4.497)]+rows, joined
+    assert engine.add_newer_months(rows,None,NOW)==rows and engine.add_newer_months([],stored,NOW)==[]
     from ciss_vintage_test_support import run as run_ciss
     run_ciss()
     run()

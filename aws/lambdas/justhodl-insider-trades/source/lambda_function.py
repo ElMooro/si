@@ -829,7 +829,7 @@ def screen_against_tape(transactions: list, lookup=None):
     prices near $3 and values in the millions. The cluster scanner has set such rows aside since 2026-11-17
     (insider_hygiene.tape_check, the same file, kept here as a byte copy); this engine now does too. Every row is
     compared with the factor book's tape; only a price that cannot be (five times off the tape AND worth more than
-    the whole company, or a hundred times off where the book has no market value) is set aside, and it is published
+    the whole company, or a hundred times off) is set aside, and it is published
     with its reason. `as_filed` keeps those rows as filed so the next run checks them again. With no factor book
     every row is counted and labelled no_tape - nothing is dropped on a guess."""
     import insider_hygiene as H
@@ -876,6 +876,22 @@ def screen_against_tape(transactions: list, lookup=None):
     summary["usd_set_aside_buys"] = round(summary["usd_set_aside_buys"], 2)
     summary["usd_set_aside_sells"] = round(summary["usd_set_aside_sells"], 2)
     return counted, as_filed, set_aside, summary
+
+
+def screen_not_trades(transactions: list):
+    """(counted, as_filed, set_aside) - the lines that are no trade of their own (insider_hygiene.not_trades): transfers,
+    one block reported by related holders, funds with no ticker, dates after the filing. Kept as filed, like the price check."""
+    import insider_hygiene as H
+    sides = {s: [t for t in transactions if (t.get("side") == "sell") == (s == "sell")] for s in ("buy", "sell")}
+    out, as_filed, aside = {}, [], []
+    for side, opposite in (("buy", "sell"), ("sell", "buy")):
+        kept, dropped = H.not_trades(sides[side], sides[opposite])
+        out[side] = {id(t) for t in kept}
+        for t, why in dropped:
+            as_filed.append({k: v for k, v in t.items() if k not in ("price_check", "tape_ratio")})
+            aside.append({**{k: t.get(k) for k in ("ticker", "company", "cik", "insider", "role", "side", "shares", "price", "value", "txn_date", "filed_at", "accession")},
+                          "tape_price": None, "tape_ratio": None, "market_value": None, "reason": why})
+    return [t for t in transactions if id(t) in out["sell" if t.get("side") == "sell" else "buy"]], as_filed, aside
 
 
 # ─── Lambda entry point ───────────────────────────────────────────────────
@@ -1096,7 +1112,10 @@ def lambda_handler(event, context):
     # 3c. v3.1 price check against the factor book's tape: a price that cannot be is set aside, never counted
     as_filed, set_aside, price_check = [], [], {}
     try:
+        all_txns, as_filed0, aside0 = screen_not_trades(all_txns)
         all_txns, as_filed, set_aside, price_check = screen_against_tape(all_txns)
+        as_filed, set_aside = as_filed0 + as_filed, aside0 + set_aside
+        price_check["n_not_a_trade"] = len(aside0)
         print(f"price check: {json.dumps(price_check)}")
     except Exception as e:
         price_check = {"error": str(e)[:120]}
@@ -1155,7 +1174,7 @@ def lambda_handler(event, context):
             output["sell_transactions"].append({"_truncated": len(sells_all)})
         surf, surf_cut = _trim_v3(build_full_surface(all_txns), collect=True)
         output["surface"] = surf
-        output["version"] = "3.1"
+        output["version"] = "3.2"
         prev_doc, _ = _s3_json_v2(s3, S3_KEY)
         prev_leaves = ((prev_doc or {}).get("coverage") or {}).get("total_leaves")
         cov_leaves = {k: _leaves_v3(v) for k, v in output.items()

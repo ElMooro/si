@@ -28,6 +28,7 @@ from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 import boto3
 from decimal import Decimal
+import split_heal   # aws/shared: closes put on the newest share count
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -52,8 +53,9 @@ def live_note(stamp):
     return "today's session still trading: prices about 15 minutes delayed"
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-VERSION = "1.4.1"
+VERSION = "1.4.2"   # 1.4.2 (2026-12-23): sector and industry funds put on today's share count (ITA, 3 for 1 on 2026-11-05, read -65%); volume compared on finished sessions only
 DIAG = []
+SPLITS = {"recorded": None, "found": []}
 SECTOR_ETFS = [("XLK", "Technology"), ("XLF", "Financials"), ("XLV", "Health Care"),
                 ("XLY", "Consumer Discretionary"), ("XLC", "Communication Services"),
                 ("XLI", "Industrials"), ("XLP", "Consumer Staples"), ("XLE", "Energy"),
@@ -246,16 +248,31 @@ def poly_closes(t, days=420):
     try:
         j = jget(f"https://api.polygon.io/v2/aggs/ticker/{t}/range/1/day/{start}/{end}"
                   f"?adjusted=true&sort=asc&limit=50000&apiKey={POLY_KEY}", timeout=40)
-        return [(datetime.fromtimestamp(r["t"] / 1000, tz=timezone.utc).date().isoformat(),
+        rows = [(datetime.fromtimestamp(r["t"] / 1000, tz=NY).date().isoformat(),
                  float(r["c"]), float(r.get("v") or 0)) for r in (j.get("results") or [])]
+        days, closes, vols = [r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows]
+        for ev in split_heal.heal_closes(t, days, closes, vols, SPLITS["recorded"]):
+            SPLITS["found"].append(dict(ev, ticker=t))
+        return list(zip(days, closes, vols))
     except Exception as e:
         DIAG.append(f"poly {t}: {str(e)[:40]}")
         return []
 
 
+def vol_x_20d(rows, now=None):
+    """The last finished session's volume over the 20 sessions before it. A session still trading holds part of a day's
+    volume (0.14 to 0.42 of normal at midday for every fund), so it is left out until 16:20 New York."""
+    now = (now or datetime.now(timezone.utc)).astimezone(NY)
+    if rows and rows[-1][0] == now.date().isoformat() and (now.hour, now.minute) < (16, 20):
+        rows = rows[:-1]
+    vols = [r[2] for r in rows]
+    return round(vols[-1] / (sum(vols[-21:-1]) / 20), 2) if len(vols) > 25 and sum(vols[-21:-1]) else None
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     DIAG.clear()
+    SPLITS.update(recorded=split_heal.load_recorded(S3, BUCKET), found=[])
     sec = constituents()
     rings = {}
     as_of = None
@@ -439,8 +456,7 @@ def lambda_handler(event=None, context=None):
     for etf, name in SECTOR_ETFS:
         ser3 = trim(poly_closes(etf))
         ser = [(row[0], row[1]) for row in ser3]
-        vols = [row[2] for row in ser3]
-        vol_x = round(vols[-1] / (sum(vols[-21:-1]) / 20), 2) if len(vols) > 25 and sum(vols[-21:-1]) else None
+        vol_x = vol_x_20d(ser3)
         if len(ser) < 260:
             continue
         d = dict(ser)
@@ -471,8 +487,7 @@ def lambda_handler(event=None, context=None):
         for key, off in WINDOWS:
             if len(ser) > off:
                 perf[key] = round((c / ser[-1 - off][1] - 1) * 100, 2)
-        vols = [row[2] for row in ser3]
-        vol_x = round(vols[-1] / (sum(vols[-21:-1]) / 20), 2) if len(vols) > 25 and sum(vols[-21:-1]) else None
+        vol_x = vol_x_20d(ser3)
         rs63 = None
         if len(ser) > 63 and len(spy_ser) > 64:
             rs63 = round(perf.get("m3", 0) - (spy[spy_ser[-1][0]] / spy[spy_ser[-64][0]] - 1) * 100, 2)
@@ -489,6 +504,7 @@ def lambda_handler(event=None, context=None):
     grp_out = {"engine": "sector-groups", "version": VERSION,
                 "generated_at": map_out["generated_at"], "as_of_session": as_of,
                 "groups": groups, "industries": industries,
+                "splits_adjusted": SPLITS["found"],
                 "leadership": {"top_1m": groups[0]["sector"] if groups else None,
                                 "bottom_1m": groups[-1]["sector"] if groups else None},
                 "methodology": ("11 SPDR sector ETFs, performance across 1D/1W/1M/3M/"

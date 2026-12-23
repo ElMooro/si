@@ -21,6 +21,7 @@ ALGORITHM (per pair A, B)
         |z| 1-2 → STRETCHED
         |z| > 2 → EXTENDED  (mean-reversion candidate)
         |z| > 3 → EXTREME   (high-conviction trade)
+        |z| > 2 with a 252d correlation of zero or less → NOT_TIED (no trade)
 
 PAIR UNIVERSE (curated, ~30 pairs across 7 categories)
 ──────────────────────────────────────────────────────
@@ -66,8 +67,10 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 
 import boto3
+import split_heal  # aws/shared: closes put on the newest share count
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 REGION = "us-east-1"
@@ -76,6 +79,10 @@ S3_KEY_OUT = os.environ.get("S3_KEY_OUT", "data/pairs-scanner.json")
 POLYGON_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 
 S3 = boto3.client("s3", region_name=REGION)
+VERSION = "1.0.1"
+NY = ZoneInfo("America/New_York")
+BANK_MAX_AGE_DAYS = 5   # a banked series that stops earlier is not today's price
+MIN_CORRELATION = 0.0   # a pair that does not even move the same way has no gap that ought to close
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -146,30 +153,49 @@ PAIRS = [
 # ─────────────────────────────────────────────────────────────────────────────
 # DATA FETCHING (Polygon)
 # ─────────────────────────────────────────────────────────────────────────────
-def fetch_polygon_closes(ticker, days=300):
-    """Fetch daily closes for last N trading days. Returns list of floats (oldest→newest)."""
+def banked_closes(ticker, start):
+    """The site's own end-of-day bank, for a ticker the provider did not answer
+    (16 of 65 in one run). No provider request. [] when it is behind."""
+    try:
+        import polygon_bankfirst
+        rows = [(d["date"], float(d["c"]), d.get("v") or 0)
+                for d in polygon_bankfirst.bars(ticker, start=start, complete_only=False)]
+    except Exception as e:
+        print(f"[pairs] bank fail {ticker}: {str(e)[:80]}")
+        return []
+    oldest = (datetime.now(timezone.utc).date() - timedelta(days=BANK_MAX_AGE_DAYS)).isoformat()
+    return rows if rows and rows[-1][0] >= oldest else []
+
+
+def fetch_polygon_closes(ticker, days=300, recorded=None):
+    """Daily closes for last N trading days on today's share count: [(date, close)], oldest→newest."""
     end = datetime.now(timezone.utc).date().isoformat()
     start = (datetime.now(timezone.utc).date() - timedelta(days=days + 60)).isoformat()
     url = (
         f"https://api.polygon.io/v2/aggs/ticker/{ticker}/range/1/day/{start}/{end}"
         f"?adjusted=true&sort=asc&limit=400&apiKey={POLYGON_KEY}"
     )
+    rows = []
     try:
         with urllib.request.urlopen(url, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        results = data.get("results") or []
-        closes = [r["c"] for r in results if r.get("c") is not None]
-        return closes
+        rows = [(datetime.fromtimestamp(r["t"] / 1000, NY).date().isoformat(), float(r["c"]), r.get("v") or 0)
+                for r in data.get("results") or [] if r.get("c") is not None]
     except Exception as e:
         print(f"[pairs] Polygon fail {ticker}: {e}")
-        return []
+    if len(rows) < 80:
+        rows = banked_closes(ticker, start) or rows
+    dates, closes = [r[0] for r in rows], [r[1] for r in rows]
+    split_heal.heal_closes(ticker, dates, closes, [r[2] for r in rows], recorded)
+    return list(zip(dates, closes))
 
 
 def fetch_all_tickers_parallel(tickers):
     """Parallelize fetches."""
     results = {}
+    recorded = split_heal.load_recorded(S3, BUCKET)
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futures = {ex.submit(fetch_polygon_closes, t): t for t in tickers}
+        futures = {ex.submit(fetch_polygon_closes, t, recorded=recorded): t for t in tickers}
         for fut in as_completed(futures):
             t = futures[fut]
             try:
@@ -254,10 +280,12 @@ def analyze_pair(name, ticker_a, ticker_b, category, prices):
             "n_a": len(closes_a), "n_b": len(closes_b),
         }
 
-    # Align lengths
-    n = min(len(closes_a), len(closes_b))
-    a = closes_a[-n:]
-    b = closes_b[-n:]
+    # Same days on both sides (one side may end a session earlier)
+    on_b = dict(closes_b)
+    both = [(c, on_b[d]) for d, c in closes_a if on_b.get(d)]
+    n = len(both)
+    a = [x[0] for x in both]
+    b = [x[1] for x in both]
 
     # Compute ratios
     ratios = [a[i] / b[i] for i in range(n) if b[i] > 0]
@@ -296,9 +324,17 @@ def analyze_pair(name, ticker_a, ticker_b, category, prices):
     else:
         state = "NORMAL"
 
+    # Two names that did not move together over the year have nothing that pulls
+    # the gap closed: the gap is shown, but it is not a mean-reversion candidate.
+    tied = corr is not None and corr > MIN_CORRELATION
+    if abs_z >= 2 and not tied:
+        state = "NOT_TIED"
+
     # Trade direction
     trade = None
-    if abs_z >= 2:
+    if abs_z >= 2 and not tied:
+        trade_label = "NO_TRADE"
+    elif abs_z >= 2:
         if z > 0:
             trade = f"SHORT {ticker_a} / LONG {ticker_b}"
             trade_label = f"SHORT_{ticker_a}_LONG_{ticker_b}"
@@ -310,7 +346,7 @@ def analyze_pair(name, ticker_a, ticker_b, category, prices):
         trade_label = "NO_TRADE"
 
     # Risk-reward estimate (target = revert to mean, stop = +/- 1 sigma further)
-    if abs_z >= 2 and std_60 > 0 and cur_ratio > 0:
+    if abs_z >= 2 and tied and std_60 > 0 and cur_ratio > 0:
         target_pct = abs(cur_ratio - mean_60) / cur_ratio * 100  # to mean
         stop_pct = std_60 / cur_ratio * 100  # 1 std further out = stop
         rr_estimate = round(target_pct / stop_pct, 1) if stop_pct > 0 else None
@@ -318,7 +354,12 @@ def analyze_pair(name, ticker_a, ticker_b, category, prices):
         rr_estimate = None
 
     # Rationale
-    if state in ("EXTREME", "EXTENDED"):
+    if state == "NOT_TIED":
+        rationale = (
+            f"{name} ratio is {abs_z:.2f}σ from 60d mean, but the two did not move together "
+            f"over the year (correlation {'unknown' if corr is None else f'{corr:.2f}'}). No trade offered."
+        )
+    elif state in ("EXTREME", "EXTENDED"):
         rationale = (
             f"{name} ratio is {abs_z:.2f}σ from 60d mean "
             f"({cur_ratio:.4f} vs μ={mean_60:.4f}). "
@@ -405,6 +446,7 @@ def lambda_handler(event, context):
 
     payload = {
         "schema_version": "1.0",
+        "version": VERSION,
         "method": "pairs_scanner_v1",
         "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "duration_s": round(time.time() - started, 2),

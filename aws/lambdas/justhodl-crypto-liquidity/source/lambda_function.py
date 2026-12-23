@@ -30,7 +30,7 @@ BTC/ETH market cap = price × deterministic issuance model (halving schedule).
 import json, time, urllib.request
 from datetime import datetime, timezone, date
 
-VERSION = "1.0"
+VERSION = "1.0.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/crypto-liquidity.json"
 
@@ -106,6 +106,13 @@ def _pctile_of(window, val):
         return None
     below = sum(1 for w in window if w <= val)
     return round(100 * below / len(window), 1)
+
+
+def share_of_all(stablecoins_usd, total_crypto_usd):
+    """All stablecoins as a percent of the whole crypto market, or None when either is missing."""
+    if not stablecoins_usd or not total_crypto_usd:
+        return None
+    return round(100 * stablecoins_usd / total_crypto_usd, 2)
 
 
 def lambda_handler(event, context):
@@ -311,8 +318,13 @@ def lambda_handler(event, context):
                 "interpretation": ("dry powder LARGE vs BTC (bullish)" if (ssr_pctile or 50) <= 35
                                    else "powder scarce vs BTC (bearish)" if (ssr_pctile or 50) >= 65
                                    else "mid-range")},
-        "stablecoin_dominance": {"now_pct": dom_now, "percentile_2y": dom_pctile,
-                                  "live_coingecko_pct": stbl_dom_now},
+        # Three shares with three bottoms: each says what it is a share of. The percentile belongs to now_pct.
+        "stablecoin_dominance": {"now_pct": round(dom_now, 2) if dom_now is not None else None,
+                                  "percentile_2y": dom_pctile,
+                                  "now_pct_basis": "all stablecoins as a share of Bitcoin + Ether + stablecoins",
+                                  "share_of_all_crypto_pct": share_of_all(stbl[sdates[-1]] if sdates else None, total_mcap_now),
+                                  "live_coingecko_pct": stbl_dom_now,
+                                  "live_coingecko_basis": "only the stablecoins CoinGecko lists among the ten largest coins, as a share of all crypto"},
         "fear_greed": {"value": fng_now,
                        "classification": ("Extreme Fear" if (fng_now or 50) <= 25 else
                                           "Fear" if (fng_now or 50) < 45 else

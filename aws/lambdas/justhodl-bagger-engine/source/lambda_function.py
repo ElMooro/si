@@ -470,11 +470,11 @@ def _load_future_intel():
 def score_future_intelligence(sym):
     """Forward-looking pillar: RPO + rotation + buzz composite.
     Returns (score 0-100, note). When the ticker has no future-intel
-    signal, returns 50 (neutral) so it doesn't dominate backward pillars."""
+    signal, returns None: the total then counts 50 (neutral), and the pillar is published as no reading, not as 50."""
     fi = _load_future_intel()
     rec = fi.get(sym)
     if not rec:
-        return 50, "no future signal"
+        return None, "no future signal"
     score = rec.get("future_intel_score", 50)
     n_sigs = rec.get("n_independent_signals", 0)
     
@@ -534,7 +534,7 @@ def analyze_stock(stock):
     raw_score = (p1 * WEIGHTS["small_base"] + p2 * WEIGHTS["revenue"]
                  + p3 * WEIGHTS["roic"] + p4 * WEIGHTS["reinvestment"]
                  + p5 * WEIGHTS["margins"] + p6 * WEIGHTS["alignment"]
-                 + p7 * WEIGHTS["valuation"] + p8 * WEIGHTS["future_intel"])
+                 + p7 * WEIGHTS["valuation"] + (50 if p8 is None else p8) * WEIGHTS["future_intel"])
 
     survives, surv_note = survival_check(km, ratios)
     score = raw_score
@@ -571,7 +571,7 @@ def analyze_stock(stock):
             "margin_moat": {"score": round(p5, 1), "note": n5},
             "owner_alignment": {"score": round(p6, 1), "note": n6},
             "entry_valuation": {"score": round(p7, 1), "note": n7},
-            "future_intelligence": {"score": round(p8, 1), "note": n8},
+            "future_intelligence": {"score": None if p8 is None else round(p8, 1), "note": n8},
         },
         "twin_engine": twin,
         "key_stats": {

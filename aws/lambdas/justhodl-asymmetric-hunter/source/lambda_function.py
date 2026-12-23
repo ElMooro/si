@@ -208,12 +208,11 @@ def score_theme_attribution(theme):
 
 def score_primary_inflated(theme_stats):
     """Layer 3 theme stats: median P/S → 0-100 inflation score.
-    High = primary leg expensive, money will rotate to tier-2/3."""
-    if not theme_stats:
-        return 50.0
-    median_ps = theme_stats.get("median_p_s") or theme_stats.get("p_s_median")
+    High = primary leg expensive, money will rotate to tier-2/3.
+    Layer 3 publishes the median under p_s_mu. None = no median: no reading."""
+    median_ps = (theme_stats or {}).get("p_s_mu")
     if median_ps is None:
-        return 50.0
+        return None
     for cap, score in PS_INFLATION_BANDS:
         if median_ps <= cap:
             return float(score)
@@ -221,14 +220,11 @@ def score_primary_inflated(theme_stats):
 
 
 def score_supply_inflection(theme_etf, supply_data):
-    """Layer 2 by_theme[etf].composite_inflection_score (already 0-100)."""
-    if not supply_data:
-        return 0.0
-    by_theme = (supply_data.get("by_theme") or {})
-    rec = by_theme.get(theme_etf)
-    if not rec:
-        return 0.0
-    return float(rec.get("composite_inflection_score", 0.0))
+    """Layer 2 by_theme[etf].composite_inflection_score (already 0-100).
+    None = Layer 2 follows no input of this theme: no reading, which is not the same as slack supply."""
+    rec = ((supply_data or {}).get("by_theme") or {}).get(theme_etf) or {}
+    score = rec.get("composite_inflection_score")
+    return None if score is None else float(score)
 
 
 def score_valuation_asymmetry(ticker_data):
@@ -314,8 +310,8 @@ def score_candidate(cand, supply_data, fetch_earnings=True):
 
     raw = (
         W_THEME_ATTRIBUTION * f1
-        + W_PRIMARY_INFLATED * f2
-        + W_SUPPLY_INFLECTION * f3
+        + W_PRIMARY_INFLATED * (50.0 if f2 is None else f2)   # no reading: the middle
+        + W_SUPPLY_INFLECTION * (f3 or 0.0)                   # no reading: no points, supply has to be shown
         + W_VALUATION_ASYM * f4
         + W_CATALYST_PROX * f5
     )
@@ -328,8 +324,8 @@ def score_candidate(cand, supply_data, fetch_earnings=True):
 
     factors = {
         "theme_attribution": round(f1, 1),
-        "primary_inflated":  round(f2, 1),
-        "supply_inflection": round(f3, 1),
+        "primary_inflated":  None if f2 is None else round(f2, 1),
+        "supply_inflection": None if f3 is None else round(f3, 1),
         "valuation_asym":    round(f4, 1),
         "catalyst_prox":     round(f5, 1),
         "tier_multiplier":   tier_mult,
@@ -373,7 +369,7 @@ def _supply_detail(theme_etf, supply_data):
     if not rec:
         return []
     # Top 3 driving signals for this theme
-    sigs = rec.get("signals", [])
+    sigs = rec.get("top_signals") or []
     return [
         {
             "signal": s.get("signal"),

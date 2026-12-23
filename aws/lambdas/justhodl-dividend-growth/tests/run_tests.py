@@ -123,7 +123,7 @@ def test_book_payers_bank_history_and_labels():
     r = lf.lambda_handler({}, None)
     assert json.loads(r["body"])["ok"] is True
     out = s3.puts["data/dividend-growth.json"]
-    assert out["version"] == "1.1.0" and out["schema_version"] == "dividend-growth-1.0" and out["ok"] is True
+    assert out["version"] == "1.1.1" and out["schema_version"] == "dividend-growth-1.0" and out["ok"] is True
     # universe: JNJ, BOOK, TRAP from the book (TOKEN below the band, NOPAY no dividend, ETFX excluded) + SCRN from the screener
     assert out["n_book_candidates"] == 3 and out["n_evaluated"] == 4 and out["universe_basis"].startswith("factor book: US common dividend payers 0.5-9.0% yield (3 in the book, 3 in the top 700)")
     assert out["facts_source_counts"] == {"factor-book": 3, "stock-screener": 1}
@@ -157,7 +157,20 @@ def test_without_the_banks_the_screener_live_path_runs_unchanged():
     assert r["statusCode"] == 500 and r["body"].startswith("screener read failed")
 
 
+def test_a_flat_year_ends_the_growth_streak():
+    lf, *_ = boot()
+    year = datetime.now(timezone.utc).year
+    hist = lambda vals: [{"date": "%d-06-01" % (year - len(vals) + i), "adjDividend": v} for i, v in enumerate(vals)]
+    m = lf.analyse_history(hist([0.0152, 0.016, 0.016, 0.016, 0.016, 0.034, 0.04]))
+    assert m["streak"] == 2 and m["years_without_cut"] == 6, m
+    m = lf.analyse_history(hist([3.23, 3.43, 3.48, 3.49, 3.55, 3.68]))
+    assert m["streak"] == 5 and m["years_without_cut"] == 5
+    assert lf.analyse_history(hist([1.0, 1.1, 1.2, 1.2]))["streak"] == 0
+
+
 if __name__ == "__main__":
+    test_a_flat_year_ends_the_growth_streak()
+    print("ok test_a_flat_year_ends_the_growth_streak")
     test_book_payers_bank_history_and_labels()
     print("ok test_book_payers_bank_history_and_labels")
     test_without_the_banks_the_screener_live_path_runs_unchanged()

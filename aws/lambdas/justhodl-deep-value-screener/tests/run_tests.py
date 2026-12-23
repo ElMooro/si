@@ -113,6 +113,20 @@ def test_without_the_book_the_seed_universe_and_live_quotes_stand():
     assert calls == [("quote", "RICH")]
 
 
+def test_accounts_in_another_currency_are_not_deep_value():
+    lf, stub, book, calls = boot()
+    far = lf.time.time() + 60
+    assert lf.evaluate_ticker("CASHCO", far)["flag"] == "DEEP_VALUE_TIER_A"
+    plain = lf.fetch_balance
+    lf.fetch_balance = lambda s: dict(plain(s), reportedCurrency="BRL")
+    r = lf.evaluate_ticker("CASHCO", far)
+    assert r["flag"] == "NOT_COMPARABLE_EXCLUDED" and r["score"] == 0 and r["accounts_currency"] == "BRL"
+    lf.fetch_balance = lambda s: dict(plain(s), cashAndCashEquivalents=5e9)
+    assert lf.evaluate_ticker("CASHCO", far)["flag"] == "NOT_COMPARABLE_EXCLUDED"
+    lf.fetch_balance = lambda s: dict(plain(s), reportedCurrency="USD")
+    assert lf.evaluate_ticker("CASHCO", far)["flag"] == "DEEP_VALUE_TIER_A"
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in sorted(globals().items()):

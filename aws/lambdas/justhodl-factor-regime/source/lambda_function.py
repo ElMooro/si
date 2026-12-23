@@ -34,12 +34,17 @@ import os
 import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import boto3
+
+import split_heal  # aws/shared: closes put on the newest share count
 
 S3 = boto3.client("s3")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/factor-regime.json"
+VERSION = "1.0.1"
+NY = ZoneInfo("America/New_York")
 POLY = (os.environ.get("POLYGON_API_KEY")
         or os.environ.get("POLYGON_KEY") or "")
 
@@ -81,14 +86,26 @@ def _http(url, timeout=25, tries=2):
     return None
 
 
-def polygon_daily(tkr, days=560):
+def polygon_daily(tkr, days=560, recorded=None, splits=None):
+    """Daily closes, oldest first. A close stored before a share split is put
+    on today's share count (MTUM and QUAL, 4 for 1 on 2026-11-05, read as a
+    75% fall); splits found are added to `splits`."""
     to = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     frm = (datetime.now(timezone.utc) - timedelta(days=days)
            ).strftime("%Y-%m-%d")
     d = _http("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/"
               "%s/%s?adjusted=true&sort=asc&limit=5000&apiKey=%s"
               % (tkr, frm, to, POLY))
-    return [float(b["c"]) for b in (d or {}).get("results") or []]
+    rows = [b for b in (d or {}).get("results") or [] if b.get("c")]
+    closes = [float(b["c"]) for b in rows]
+    dates = [datetime.fromtimestamp(b["t"] / 1000, NY).strftime("%Y-%m-%d")
+             for b in rows]
+    for ev in split_heal.heal_closes(tkr, dates, closes,
+                                     [b.get("v") or 0 for b in rows],
+                                     recorded):
+        if splits is not None:
+            splits.append(dict(ev, ticker=tkr))
+    return closes
 
 
 def sma(v, n):
@@ -144,9 +161,10 @@ def pair_row(num, den, label, sign, note, closes):
 
 def lambda_handler(event=None, context=None):
     tickers = sorted({t for p in PAIRS for t in (p[0], p[1])})
-    closes = {}
+    closes, splits = {}, []
+    recorded = split_heal.load_recorded(S3, BUCKET)
     for t in tickers:
-        closes[t] = polygon_daily(t)
+        closes[t] = polygon_daily(t, recorded=recorded, splits=splits)
         time.sleep(0.14)
     if len(closes.get("SPY") or []) < 140:
         raise RuntimeError("SPY short: %d (poly_key=%s)"
@@ -161,7 +179,7 @@ def lambda_handler(event=None, context=None):
                for r in ok if r.get("thrust")]
     leading = [r["label"] for r in ok if r["state"] == "LEADING"]
     out = {
-        "engine": "justhodl-factor-regime", "version": "1.0",
+        "engine": "justhodl-factor-regime", "version": VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "doctrine": "factors themselves trend; a style ratio bottoming "
                     "below its 50d MA then thrusting above it can mark "
@@ -176,6 +194,7 @@ def lambda_handler(event=None, context=None):
         "thrusts": thrusts,
         "leading_styles": leading,
         "pairs": rows,
+        "splits_adjusted": splits,
         "method": {
             "state": "above/below ratio 50dMA x 20d slope -> "
                      "LEADING/FADING/BASING/LAGGING",

@@ -73,7 +73,7 @@ function studyTable(s,lowLabel,highLabel){
   const fgc=fg.value<=25?'var(--green)':fg.value>=75?'var(--red)':'var(--fg-1)';
   h+=`<div class="chips">
     <div class="chip"><b>SSR</b>${ssr.value==null?'—':ssr.value}<small>${ssr.percentile_2y==null?'':'pctile '+ssr.percentile_2y+' · '+esc(ssr.interpretation)}</small></div>
-    <div class="chip"><b>Stablecoin dom.</b>${dom.live_coingecko_pct==null?(dom.now_pct==null?'—':dom.now_pct+'%'):dom.live_coingecko_pct+'%'}<small>${dom.percentile_2y==null?'':'pctile '+dom.percentile_2y+' (vs complex)'}</small></div>
+    <div class="chip"><b>Stablecoin dom.</b>${dom.now_pct==null?'—':dom.now_pct.toFixed(1)+'%'}<small>of BTC + ETH + stablecoins${dom.percentile_2y==null?'':' · pctile '+dom.percentile_2y}${dom.share_of_all_crypto_pct==null?'':' · '+dom.share_of_all_crypto_pct.toFixed(1)+'% of all crypto'}</small></div>
     <div class="chip"><b>Fear &amp; Greed</b><span style="color:${fgc}">${fg.value==null?'—':fg.value}</span><small>${esc(fg.classification||'')}</small></div>
     <div class="chip"><b>Stablecoin supply</b>$${sup.total_usd==null?'—':(sup.total_usd/1e9).toFixed(0)+'B'}<small>30d ${sup.chg_30d_pct==null?'—':(sup.chg_30d_pct>0?'+':'')+sup.chg_30d_pct+'%'} (context)</small></div>
     ${sup.total_crypto_mcap_usd?`<div class="chip"><b>Total crypto mcap</b>$${(sup.total_crypto_mcap_usd/1e12).toFixed(2)}T</div>`:''}

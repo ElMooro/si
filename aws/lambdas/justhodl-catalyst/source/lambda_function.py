@@ -89,6 +89,18 @@ def g(row, *names):
     return None
 
 
+MAX_AGE_DAYS = 200      # an order book or EPS figure older than this is no catalyst today
+
+
+def current(day, today=None):
+    """True when the period a figure covers ended within MAX_AGE_DAYS."""
+    try:
+        end = datetime.fromisoformat(str(day)[:10]).date()
+    except ValueError:
+        return False
+    return ((today or datetime.now(timezone.utc).date()) - end).days <= MAX_AGE_DAYS
+
+
 def lambda_handler(event=None, context=None):
     now = datetime.now(timezone.utc).isoformat(
         timespec="seconds")
@@ -138,8 +150,9 @@ def lambda_handler(event=None, context=None):
 
     # 2) backlog engine: major backlog + earnings inflection
     for t, x in bx.items():
-        ryoy = g(x, "rpo_yoy")
-        rq = g(x, "rpo_qoq")
+        fresh = current(x.get("rpo_asof"))
+        ryoy = g(x, "rpo_yoy") if fresh else None
+        rq = g(x, "rpo_qoq") if fresh else None
         if ryoy is not None and ryoy >= 15:
             add(t, "MAJOR_BACKLOG",
                 "RPO +%.1f%% YoY (XBRL %s)"
@@ -147,9 +160,11 @@ def lambda_handler(event=None, context=None):
                 "backlog engine", 2.2)
         elif rq is not None and rq >= 8:
             add(t, "BACKLOG_ACCEL",
-                "RPO +%.1f%% QoQ" % rq, "backlog engine", 1.6)
-        eq = g(x, "eps_qoq")
-        ey = g(x, "eps_yoy")
+                "RPO +%.1f%% QoQ (XBRL %s)"
+                % (rq, x.get("rpo_asof") or ""), "backlog engine", 1.6)
+        fresh = current(x.get("eps_asof"))
+        eq = g(x, "eps_qoq") if fresh else None
+        ey = g(x, "eps_yoy") if fresh else None
         if eq is not None and eq >= 20 and (ey or 0) >= 0:
             add(t, "EARNINGS_INFLECTION",
                 "EPS +%.1f%% QoQ (XBRL diluted)" % eq,

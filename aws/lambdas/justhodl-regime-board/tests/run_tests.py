@@ -241,6 +241,50 @@ def t_edge_levels():
     assert e["a"]["h"] == 1 and "14.0% a year" in e["a"]["words"] and e["d"]["t"] is None
 
 
+def t_expected_starts_from_the_assets_own_usual():
+    """Method 1.2: a quiet asset is not lifted to the group's average, no loss is larger than the money put in, and the
+    record is run with the same rule the tables use."""
+    import lambda_function as L
+    import rb_signals as S
+    grid, raw, px = synth(seed=7)
+    rnd = random.Random(1)
+    v, w = 100.0, 100.0
+    px["QUIET"], px["WILD"] = {}, {}
+    for m in grid:
+        v *= 1 + raw["tb3"][m] / 1200.0 + 0.0005 + rnd.gauss(0, 0.002)      # bills and half a point a year
+        px["QUIET"][m] = v
+        if m >= "2016-01":
+            w *= math.exp(0.02 + rnd.gauss(0, 0.45))
+            px["WILD"][m] = w
+    feats, zb, paths, usual = build(grid, raw, px)
+    syms, t = sorted(px), "2026-10"
+    reads = {m: C.read_month(zb, paths, usual, m, syms) for m in grid if "2008-01" <= m <= t}
+    _, per = S.build(paths, usual, {"g": syms}, reads, start="2008-01", last=t)
+    rows, rd = per[t]["g"]
+    old = S.rows_from(rd, "1.1")
+    _, own, sd = usual.upto("QUIET", 12, paths.pos[t] - 12)
+    new12, old12 = rows["QUIET"]["reads"][12]["exp_excess"], old["QUIET"]["reads"][12]["exp_excess"]
+    assert abs(new12 - own) < 0.01 < old12 - own, (own, new12, old12)
+    assert abs(rows["QUIET"]["score"]) < 0.02
+    assert set(rows) == set(old)
+    for s in rows:
+        for h, b in rows[s]["reads"].items():
+            ls = usual.log_sd(s, h, paths.pos[t] - h)
+            bad, good, beat = C.outcome_range(b["exp_excess"] + 0.04, 0.04, ls)
+            assert -1 < bad < b["exp_excess"] + 0.04 < good or s == "WILD", (s, h, bad, good)
+            assert bad > -1 and 0 < beat < 1
+    r = L.read_row("WILD", "Wild", "assets", "Coin", reads[t]["rows"].get("WILD"), t, blend=rows["WILD"], bill={h: 0.04 * h / 12 for h in C.HORIZONS},
+                   log_sd=lambda h: usual.log_sd("WILD", h, paths.pos[t] - h))
+    assert all(x["p10"] is not None and x["p10"] > -1 and x["p90"] > x["p10"] for x in r["h"].values()), r["h"]
+    assert C.outcome_range(0.05, 0.04, None) == (None, None, None) and C.outcome_range(-1.0, 0.04, 0.2) == (None, None, None)
+    # a narrow spread reads as before: mean 10%, spread 10%, bills 4%
+    bad, good, beat = C.outcome_range(0.10, 0.04, 0.0909)
+    assert abs(bad + 0.025) < 0.01 and abs(good - 0.23) < 0.01 and abs(beat - 0.72) < 0.02, (bad, good, beat)
+    assert L.METHOD == "1.2"
+    src = (Path(__file__).resolve().parents[1] / "source" / "lambda_function.py").read_text(encoding="utf-8")
+    assert '"tested_method": method' in src
+
+
 for name, fn in list(globals().items()):
     if name.startswith("t_") and callable(fn):
         check(name, fn)

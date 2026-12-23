@@ -179,6 +179,16 @@ def _wyckoff_phases(doc):
     return phases
 
 
+PINNED = 0.7                            # per cent a day
+
+
+def is_pinned(atr_pct, volatility_m):
+    """A stock whose average day's range and whose month both stay under PINNED per cent is held at a price, as after an
+    agreed takeover: it has nothing left to break out to. (2026-12-23: twelve of 76 coils moved 0.2 to 0.6% a day, the
+    next one 0.9%; VRNS led the list.)"""
+    return atr_pct is not None and volatility_m is not None and atr_pct < PINNED and volatility_m < PINNED
+
+
 def _is_stock(u):
     if not u:
         return False
@@ -305,7 +315,7 @@ def lambda_handler(event, context):
 
     # ── consolidation: volatility-contraction coils near highs ──────────
     hsr, hsr_s, tls = _tks("horizontal_sr"), _tks("horizontal_sr_strong"), _tks("tl_support")
-    coils = []
+    coils, pinned = [], []
     dg = {"universe": len(uni), "stock": 0, "px_vol": 0, "have_vol": 0, "contract": 0,
           "av_median_raw": _av_med, "av_unit_mult": AV_MULT}
     for tk, u in uni.items():
@@ -323,6 +333,9 @@ def lambda_handler(event, context):
             continue
         dg["have_vol"] += 1
         if vm <= 0 or vw > vm * 0.85 or atrp > 0.035 or offh < -15:
+            continue
+        if is_pinned(atrp * 100, vm):
+            pinned.append({"ticker": tk, "company": u.get("company"), "price": price, "atr_pct": round(atrp * 100, 2), "volatility_m": vm})
             continue
         dg["contract"] += 1
         score = min(40.0, 40 * (1 - vw / vm) / 0.5)     # contraction depth
@@ -360,6 +373,7 @@ def lambda_handler(event, context):
             dist_watch.append({"ticker": tk, "company": u.get("company"), "sector": u.get("sector"),
                                "price": u.get("price"), "off_52w_high_pct": u.get("off_52w_high_pct"),
                                "rsi": u.get("rsi"), "perf_m": u.get("perf_m"), "why": why})
+    dg["pinned_left_out"] = len(pinned)
     print("  coil gates:", dg, "-> coiled", len(coils))
     # ── quality boards (ops 2705): built entirely from previously-idle Elite
     #    fields already in the paid universe export — zero extra API calls.
@@ -389,7 +403,7 @@ def lambda_handler(event, context):
     smart_accum = [c for c in coils if "INST_ACCUMULATING" in c["tags"] and "INSIDER_BUYING_6M" in c["tags"]][:40]
     quality = {"momo_12_1": momo, "consensus_gap": gaps, "smart_accum_coils": smart_accum,
                "note": "built from FinViz Elite fields previously fetched-but-unconsumed (ops 2705 utilization audit)"}
-    consolidation = {"coiled": coils, "distribution_watch": dist_watch[:60], "diag": dg,
+    consolidation = {"coiled": coils, "pinned": sorted(pinned, key=lambda x: x["atr_pct"])[:60], "distribution_watch": dist_watch[:60], "diag": dg,
                      "criteria": "wk-vol <= 0.85x mo-vol · ATR <= 3.5% of price · within 15% of 52w high · >=$3 · >=300k avg vol"}
 
     # ── whole-market breadth (FinViz cut: per-sector) + daily history ────

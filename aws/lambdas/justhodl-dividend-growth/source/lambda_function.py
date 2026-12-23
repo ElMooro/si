@@ -70,7 +70,7 @@ s3 = boto3.client("s3")
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/dividend-growth.json"
 SCHEMA = "dividend-growth-1.0"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BOOK_FIELDS = ["dividend_yield", "mcap", "price", "fcf_yield", "pe", "piotroski", "altman_z", "debt_to_equity", "sector", "industry",
                "payout_ratio", "short_pct_float", "pt_upside_pct", "composite_quality"]
 
@@ -237,17 +237,18 @@ def analyse_history(records):
     cagr5 = cagr(5)
     cagr3 = cagr(3)
 
-    # consecutive growth streak (most-recent years, small noise tolerated)
-    streak = 0
+    # Consecutive years with a RAISE. A year with the same dividend ends it (NVIDIA paid 0.016 a share from 2019 to
+    # 2023 and showed 13 years of growth); a change under a tenth of a percent is rounding. The years without a cut are counted on their own.
+    streak = years_without_cut = 0
+    raising = True
     for i in range(len(series) - 1, 0, -1):
         prev = series[i - 1][1]
         cur = series[i][1]
-        if prev <= 0:
+        if prev <= 0 or cur < prev * 0.995:
             break
-        if cur >= prev * 0.995:
-            streak += 1
-        else:
-            break
+        years_without_cut += 1
+        raising = raising and cur > prev * 1.001
+        streak += 1 if raising else 0
 
     # sustained cut: a real drop, not a special rolling off
     had_cut = False
@@ -264,6 +265,7 @@ def analyse_history(records):
         "cagr5": cagr5,
         "cagr3": cagr3,
         "streak": streak,
+        "years_without_cut": years_without_cut,
         "had_cut": had_cut,
         "n_years": len(series),
         "history": hist,
@@ -330,6 +332,7 @@ def score_name(row, m):
         "div_cagr_5y_pct": round(cagr5, 1) if cagr5 is not None else None,
         "div_cagr_3y_pct": round(cagr3, 1) if cagr3 is not None else None,
         "growth_streak_years": streak,
+        "years_without_cut": m.get("years_without_cut"),
         "had_cut": had_cut,
         "years_history": m["n_years"],
         "fcf_coverage": round(fcf_cov, 2) if fcf_cov is not None else None,

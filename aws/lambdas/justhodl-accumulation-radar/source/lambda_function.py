@@ -40,7 +40,7 @@ BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/accumulation-radar.json"
 BUF_KEY = "data/_cycle/pv.json"
 POLY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 MAXDAYS = 235          # buffer depth (v1.4: +35 so the 50/200 cross scan has a 15-session window)
 MIN_PTS = 60           # minimum history to score a name
 N_STOCKS = 420         # liquid US stocks in the universe (+ ETFs below)
@@ -156,6 +156,22 @@ def _sma(xs, n):
     return sum(xs[-n:]) / n if n else None
 
 
+def with_funds(cls):
+    """The universe takes the most traded names of the whole tape, funds included, and called every one a stock (BTCZ
+    among the leading stocks, QID among the fading ones). The factor book knows which are funds: those are
+    filed under "etf", beside the sector funds. Country funds keep their class; without the book nothing changes. 1.5.1."""
+    try:
+        import bank_enrich
+        idx = bank_enrich.index() or {}
+        ident = idx.get("identity") or {}
+        flags = {s: bool(e or f) for s, e, f in zip(idx.get("symbols") or [], ident.get("is_etf") or [],
+                                                     ident.get("is_fund") or [])}
+    except Exception as e:  # noqa: BLE001
+        print("[funds] factor book not read: %s" % str(e)[:80])
+        flags = {}
+    return {t: ("etf" if k == "stock" and flags.get(t) else k) for t, k in cls.items()}
+
+
 def build_universe(latest_results):
     """Top liquid US stocks by dollar volume + the curated ETF maps."""
     stocks = []
@@ -199,7 +215,7 @@ def lambda_handler(event=None, context=None):
         buf["universe"] = uni
         buf["classmap"] = cls
     uni = set(buf["universe"])
-    cls = buf["classmap"]
+    cls = with_funds(buf["classmap"])
 
     # ── backfill missing trading days (oldest-first, time-budgeted) + latest ──
     have = set(buf["dates"])
@@ -432,7 +448,8 @@ def lambda_handler(event=None, context=None):
 
     market_leaders = [enrich(r) for r in sorted(
         [r for r in rows if r["class"] in ("stock", "etf") and r["is_leader"]],
-        key=lambda r: -r["leadership_score"])[:25]]
+        # the score stops at 100, where a strong market puts dozens of names: ties go to the bigger six-month lead
+        key=lambda r: (-r["leadership_score"], -(r.get("rs_126d") or 0)))[:25]]
     leaders_fading = [enrich(r) for r in sorted(
         [r for r in rows if r["class"] == "stock" and (r.get("rs_126d") or 0) > 5
          and (r["phase"] == "DISTRIBUTION" or ((r.get("pct_vs_50dma") or 0) < 0 and r["obv_trend"] < 0))],

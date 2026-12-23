@@ -130,10 +130,44 @@ def yq_prev(year, quarter):
     return (year - 1, 4) if quarter == 1 else (year, quarter - 1)
 
 
+def one_book(rows):
+    """{symbol: {shares, value}} from a filer-quarter's rows. A put or a call is not a holding of the shares, so option
+    lines are left out. A filer that amends its report has two filings in the same quarter: an amendment that repeats
+    most of the earlier one restates it (the newer is used alone), one that does not adds holdings to it."""
+    filings = {}
+    for h in rows:
+        sym = h.get("symbol")
+        if not sym or len(sym) > 6:
+            continue
+        if str(h.get("putCallShare") or h.get("putCall") or "").strip().upper() in ("PUT", "CALL"):
+            continue
+        sh = h.get("shares") or h.get("sharesNumber") or 0
+        val = h.get("value") or h.get("marketValue") or 0
+        try:
+            sh, val = float(sh), float(val)
+        except (TypeError, ValueError):
+            continue
+        filed = str(h.get("acceptedDate") or h.get("filingDate") or "")
+        book = filings.setdefault((filed, str(h.get("finalLink") or h.get("link") or "")), {})
+        at = book.setdefault(sym, {"shares": 0.0, "value": 0.0})   # multiple lots -> sum
+        at["shares"] += sh
+        at["value"] += val
+    out = {}
+    for key in sorted(filings):
+        book = filings[key]
+        if out and len(set(out) & set(book)) >= 0.5 * len(out):
+            out = {}
+        for sym, v in book.items():
+            at = out.setdefault(sym, {"shares": 0.0, "value": 0.0})
+            at["shares"] += v["shares"]
+            at["value"] += v["value"]
+    return out
+
+
 def fetch_positions(cik, year, quarter):
     """{symbol: {shares, value}} for one filer-quarter, paginated.
     Empty dict = no filing found for that quarter."""
-    out = {}
+    got = []
     prev_sig = None
     for page in range(MAX_PAGES):
         url = ("https://financialmodelingprep.com/stable/"
@@ -152,24 +186,10 @@ def fetch_positions(cik, year, quarter):
         if sig == prev_sig:
             break
         prev_sig = sig
-        for h in rows:
-            sym = h.get("symbol")
-            if not sym or len(sym) > 6:
-                continue
-            sh = h.get("shares") or h.get("sharesNumber") or 0
-            val = h.get("value") or h.get("marketValue") or 0
-            try:
-                sh, val = float(sh), float(val)
-            except (TypeError, ValueError):
-                continue
-            if sym in out:            # multiple lots -> sum
-                out[sym]["shares"] += sh
-                out[sym]["value"] += val
-            else:
-                out[sym] = {"shares": sh, "value": val}
+        got.extend(h for h in rows if isinstance(h, dict))
         if len(rows) < 100:      # short page = last page (any size)
             break
-    return out
+    return one_book(got)
 
 
 def fund_diff(args):
@@ -412,7 +432,9 @@ def lambda_handler(event=None, context=None):
            "method": ("Flow $ = Delta-shares x latest quarter price-per-"
                       "share (value/shares), so price drift is not "
                       "counted as trading. Conviction flow excludes the "
-                      "custodial bank tier. Moves under $%dM ignored."
+                      "custodial bank tier. Moves under $%dM ignored. Option "
+                      "lines are not shares and are left out. A "
+                      "restated filing replaces the first one."
                       % (MIN_FLOW_USD // 1_000_000)),
            "honesty": ("13F: 45-day lag, long-only US-listed equity, "
                        "quarterly resolution. Bank 13Fs (Morgan Stanley "

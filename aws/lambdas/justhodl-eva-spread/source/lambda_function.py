@@ -100,7 +100,7 @@ try:  # the FMP statement bulks (aws/shared/fmp_bank) - the 3-year EVA series wi
 except Exception:  # noqa: BLE001
     _bank = None
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 MARKET_MIN_MCAP_USD = 2_000_000_000
 MARKET_CANDIDATES = int(os.environ.get("EVA_MARKET_CANDIDATES", "1500"))
 MARKET_MOMENTUM_TOP = int(os.environ.get("EVA_MARKET_MOMENTUM_TOP", "60"))
@@ -316,6 +316,30 @@ BETA_LOW, BETA_HIGH = 0.2, 3.0
 BETA_LIST = 400            # the companies whose beta was set aside that the document lists, largest first
 _INDUSTRIES = {"obj": None}
 _SECTOR_BETA = {}
+
+
+SECOND_CLASS = {"GOOG": "GOOGL", "FOX": "FOXA", "NWS": "NWSA", "BRK-A": "BRK-B"}
+BALANCE_SHEET_INDUSTRIES = ("bank", "insurance", "reinsurance", "brokerage")
+MIN_CAPITAL_TO_VALUE = 0.01      # invested capital under 1% of the company's value: the return on it is a ratio of nothing
+MAX_ROIC = 2.0                   # 200% a year either way
+
+
+def one_per_company(pairs):
+    """Without the second share class of a company that is in the list already."""
+    held = {p[0] for p in pairs}
+    return [p for p in pairs if SECOND_CLASS.get(p[0]) not in held]
+
+
+def not_comparable(industry, roic, invested_capital, market_cap):
+    """Why a company's return on invested capital cannot be set against others', or None.  The measure is made for
+    companies without deposits or policy money, and says nothing when there is next to no capital."""
+    if str(industry or "").lower().startswith(BALANCE_SHEET_INDUSTRIES):
+        return "a bank, insurer or broker: return on invested capital does not fit its balance sheet"
+    if market_cap and invested_capital < MIN_CAPITAL_TO_VALUE * market_cap:
+        return "invested capital is under 1% of the company's value"
+    if abs(roic) > MAX_ROIC:
+        return "a return above 200% either way: the invested capital figure is not one to compare with"
+    return None
 
 
 def usable(beta):
@@ -538,6 +562,9 @@ def analyze_ticker(symbol, sector, rf_pct, ig_spread_pct, bank_only=False, row=N
             invested_capital <= 0 or market_cap is None):
         return {"ticker": symbol, "sector": sector, "ok": False,
                 "reason": "missing core fields (roic/ic/mcap)", "source": labels.get("source")}
+    why_not = not_comparable(his_industry or (row or {}).get("industry"), roic_ttm, invested_capital, market_cap)
+    if why_not:
+        return {"ticker": symbol, "sector": sector, "ok": False, "reason": why_not, "source": labels.get("source")}
 
     wacc_pct, wacc_comp = compute_wacc(
         market_cap, total_debt, beta, eff_tax, rf_pct, ig_spread_pct)
@@ -669,6 +696,9 @@ def _eva_spread_only(symbol, sector, rf_pct, ig_spread_pct, row):
     total_debt = max(0.0, ev - market_cap) if (ev is not None and market_cap is not None) else None
     if roic_ttm is None or invested_capital is None or invested_capital <= 0 or market_cap is None:
         return {"ticker": symbol, "sector": sector, "ok": False, "reason": "missing core fields (roic/ic/mcap)", "source": "factor-book (bank close)"}
+    why_not = not_comparable(his_industry or row.get("industry"), roic_ttm, invested_capital, market_cap)
+    if why_not:
+        return {"ticker": symbol, "sector": sector, "ok": False, "reason": why_not, "source": "factor-book (bank close)"}
     wacc_pct, wacc_comp = compute_wacc(market_cap, total_debt, beta, eff_tax, rf_pct, ig_spread_pct)
     beta_note(wacc_comp, own_beta, beta_source, his_industry)
     if wacc_pct is None:
@@ -763,7 +793,7 @@ def lambda_handler(event, context):
     _SECTOR_BETA.clear()
 
     results = []
-    for sym, sector in STATIC_TOP50_SPX:
+    for sym, sector in one_per_company(STATIC_TOP50_SPX):
         try:
             r = analyze_ticker(sym, sector, rf_pct, ig_oas_pct)
         except Exception as e:

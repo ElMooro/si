@@ -296,7 +296,19 @@ def compute_fwd_returns(rv_series, crossings, horizons_days):
     return out
 
 
-def summarize_horizon(episodes, key):
+def record_words(episodes, key, days, side):
+    """The trigger's own record in words, and whether it backs the trade. side: "fall" (puts) or "rise" (calls)."""
+    vals = [e[key] for e in episodes or [] if e.get(key) is not None]
+    if len(vals) < 5:
+        return "Fewer than five past crossings to judge by.", False
+    avg = sum(vals) / len(vals)
+    right = 100.0 * sum(1 for v in vals if (v < 0 if side == "fall" else v > 0)) / len(vals)
+    text = (f"After {len(vals)} past crossings SPY moved {avg:+.2f}% on average over the next {days} sessions and "
+            f"{'fell' if side == 'fall' else 'rose'} {right:.0f}% of the time.")
+    return text, (avg < 0 if side == "fall" else avg > 0) and right > 50
+
+
+def summarize_horizon(episodes, key, since=None):
     vals = [e[key] for e in episodes if e.get(key) is not None]
     if not vals:
         return {"return_pct": None, "win_rate_pct": None, "n": 0,
@@ -312,7 +324,7 @@ def summarize_horizon(episodes, key):
         "median_pct": round(statistics.median(vals), 2),
         "best_pct": round(max(vals), 2),
         "worst_pct": round(min(vals), 2),
-        "basis": f"{n} historical analog crossings, SPY since 2000",
+        "basis": f"{n} historical analog crossings" + (f", SPY since {since}" if since else ""),
     }
 
 
@@ -380,7 +392,24 @@ def determine_state(rv21, prior_state):
 # ----------------------------------------------------------------------
 # Trade ticket builder
 # ----------------------------------------------------------------------
-def build_trade_ticket(state, spy_close, current_rv21):
+def build_trade_ticket(state, spy_close, current_rv21, up_episodes=None, down_episodes=None):
+    side, eps, key, days = (("fall", up_episodes, "fwd_1w_pct", 5) if state in ("FIRED_UP", "PANIC")
+                            else ("rise", down_episodes, "fwd_2w_pct", 10))
+    words, backed = record_words(eps, key, days, side)
+    if state in ("FIRED_UP", "PANIC", "FIRED_DOWN") and not backed:
+        return {
+            "primary": {
+                "instrument": "NO TRADE",
+                "direction": "WAIT",
+                "thesis": f"The line was crossed, but the record does not back a trade on it. {words}",
+                "size_guidance": "0%",
+                "expected_horizon": "monitor",
+                "expected_return_basis": words,
+            },
+            "defined_risk_alt": None,
+            "leveraged_alt": None,
+            "exit_rules": [f"RV21 currently {current_rv21:.1f}% (lines at 20% and 16%)."],
+        }
     if state in ("FIRED_UP", "PANIC"):
         otm_pct = 1.5
         target_strike = round(spy_close * (1 - otm_pct / 100), 1)
@@ -389,13 +418,12 @@ def build_trade_ticket(state, spy_close, current_rv21):
                 "instrument": f"SPY {target_strike} put, 5-7 DTE",
                 "direction": "LONG PUT (short equity exposure)",
                 "thesis": "Vol-targeting funds are mechanically de-leveraging into "
-                          "the 20% RV threshold. Historical follow-through over next "
-                          "5 sessions averages -2.4% with 76% win-rate. Position "
+                          f"the 20% RV threshold. {words} Position "
                           "exits when RV peaks or 5 days elapse.",
                 "size_guidance": "1-2% of book in premium",
                 "max_loss": "100% of premium paid",
                 "expected_horizon": "3-5 trading days",
-                "expected_return_basis": "Historical analog mean fwd-5d return -2.4%",
+                "expected_return_basis": words,
             },
             "defined_risk_alt": {
                 "instrument": f"SPY put debit spread {target_strike}/{round(target_strike-10,1)}, 7 DTE",
@@ -425,12 +453,11 @@ def build_trade_ticket(state, spy_close, current_rv21):
                 "instrument": f"SPY {target_strike} call, 30-45 DTE",
                 "direction": "LONG CALL (long equity exposure)",
                 "thesis": "Vol-targeting funds are mechanically RE-LEVERING as RV "
-                          "drops below 16% threshold. Historical 10-session forward "
-                          "return averages +2.8% with 78% win-rate.",
+                          f"drops below 16% threshold. {words}",
                 "size_guidance": "1-3% of book in premium",
                 "max_loss": "100% of premium paid",
                 "expected_horizon": "10-15 trading days",
-                "expected_return_basis": "Historical analog mean fwd-10d return +2.8%",
+                "expected_return_basis": words,
             },
             "defined_risk_alt": {
                 "instrument": f"SPY call debit spread {target_strike}/{round(target_strike+15,1)}, 45 DTE",
@@ -469,8 +496,10 @@ def build_trade_ticket(state, spy_close, current_rv21):
         }
 
 
-def build_why_now(state, rv21, rv5, spy_close, vix, aum_at_risk_bn):
+def build_why_now(state, rv21, rv5, spy_close, vix, aum_at_risk_bn, up_episodes=None, down_episodes=None):
     """Retail-readable narrative."""
+    fall_words, fall_ok = record_words(up_episodes, "fwd_1w_pct", 5, "fall")
+    rise_words, rise_ok = record_words(down_episodes, "fwd_2w_pct", 10, "rise")
     if state in ("FIRED_UP", "PANIC"):
         return (
             f"**Vol-target unwind is firing.** SPY 21-day realized vol is currently "
@@ -478,15 +507,10 @@ def build_why_now(state, rv21, rv5, spy_close, vix, aum_at_risk_bn):
             f"threshold. This is the trigger level that risk-parity funds, vol-control "
             f"strategies, and managed-futures CTAs use as a mechanical de-leveraging "
             f"signal.\n\n"
-            f"**Why this is a trade:** an estimated **${aum_at_risk_bn:.0f}B** in "
-            f"institutional AUM is now mechanically selling equity exposure to "
-            f"restore vol targets. This is not discretionary — it's algorithmic "
-            f"and it completes within 5-10 sessions.\n\n"
-            f"**Historical pattern (Feb 2018, Mar 2020, Jun 2022, Aug 2024):** SPY "
-            f"declined an additional -2% to -8% within 5 sessions of the trigger.\n\n"
-            f"**The retail edge:** front-running this mechanical flow with short-"
-            f"dated puts or inverse SPY exposure has produced 76% win-rates on "
-            f"historical 5-session windows."
+            f"**How large it could be:** the engine assumes **${aum_at_risk_bn:.0f}B** "
+            f"of these funds may cut. That is a fixed share of a hand-set total, not a measurement.\n\n"
+            f"**What followed before:** {fall_words} "
+            + ("" if fall_ok else "That does not back a bet on a further fall.")
         )
     elif state == "FIRED_DOWN":
         return (
@@ -496,12 +520,10 @@ def build_why_now(state, rv21, rv5, spy_close, vix, aum_at_risk_bn):
             f"mechanically buying back equity exposure.\n\n"
             f"**Why this is a trade:** vol-targeting strategies hold a fixed *risk "
             f"budget*. When realized vol drops, position weights mechanically "
-            f"increase. ${aum_at_risk_bn:.0f}B in AUM rebalancing higher into SPY "
-            f"over the following 10-15 sessions.\n\n"
-            f"**Historical pattern:** SPY averaged +2.8% over the 10 sessions "
-            f"following down-crosses since 2010, with 78% win-rate.\n\n"
-            f"**The retail edge:** 30-45 DTE call exposure captures the "
-            f"mechanical buying flow before retail prices it in."
+            f"increase. The engine assumes ${aum_at_risk_bn:.0f}B may buy: a fixed share "
+            f"of a hand-set total, not a measurement.\n\n"
+            f"**What followed before:** {rise_words} "
+            + ("" if rise_ok else "That does not back a bet on a further rise.")
         )
     elif state == "ARMED_UP":
         return (
@@ -592,9 +614,11 @@ def lambda_handler(event, context):
 
     horizons = {"1w": 5, "1m": 21, "3m": 63, "12m": 252}
     up_crossings = find_up_crossings(rv_series, THRESH_DE_LEVER)
-    up_episodes = compute_fwd_returns(rv_series, up_crossings, horizons)
+    spans = dict(horizons, **{"2w": 10})       # two weeks are used by the re-lever trade's own record
+    since = str(rv_series[0][0])[:4]
+    up_episodes = compute_fwd_returns(rv_series, up_crossings, spans)
     down_crossings = find_down_crossings(rv_series, THRESH_RE_LEVER)
-    down_episodes = compute_fwd_returns(rv_series, down_crossings, horizons)
+    down_episodes = compute_fwd_returns(rv_series, down_crossings, spans)
 
     if state in ("FIRED_UP", "PANIC"):
         active_episodes = up_episodes
@@ -606,7 +630,7 @@ def lambda_handler(event, context):
         active_episodes = up_episodes  # show forward expectations for the live setup
         regime_label = "monitoring"
 
-    forward = {h: summarize_horizon(active_episodes, f"fwd_{h}_pct") for h in horizons}
+    forward = {h: summarize_horizon(active_episodes, f"fwd_{h}_pct", since) for h in horizons}
 
     signal_strength = 0
     if rv21:
@@ -631,7 +655,7 @@ def lambda_handler(event, context):
 
     output = {
         "engine": "vol-target-unwind-trigger",
-        "version": "1.0",
+        "version": "1.1",
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
         "state": state,
         "prior_state": new_state_obj.get("prior_state"),
@@ -669,10 +693,11 @@ def lambda_handler(event, context):
             "panic_pct": THRESH_PANIC,
         },
         "aum_at_risk_usd_bn": round(aum_at_risk, 0),
+        "aum_at_risk_basis": "a fixed share of a hand-set total; no source measures it",
         "aum_breakdown_bn": AUM_VOL_TARGET_BN,
         "forward_expectations": forward,
-        "recommended_trade": build_trade_ticket(state, spy_close, rv21),
-        "why_now_explainer": build_why_now(state, rv21, rv5 or 0, spy_close, vix or 0, aum_at_risk),
+        "recommended_trade": build_trade_ticket(state, spy_close, rv21, up_episodes, down_episodes),
+        "why_now_explainer": build_why_now(state, rv21, rv5 or 0, spy_close, vix or 0, aum_at_risk, up_episodes, down_episodes),
         "historical_episodes_up": up_episodes[-25:],
         "historical_episodes_down": down_episodes[-25:],
         "methodology": (
@@ -680,10 +705,10 @@ def lambda_handler(event, context):
             "Identify dates where vol crossed 20% from below (de-lever events) or "
             "16% from above (re-lever events). For each, compute SPY forward "
             "returns at 5/21/63/252 sessions. Forward expectations are the empirical "
-            "mean of all historical analogs since 2000. State machine persists in SSM."
+            f"mean of all crossings in the prices read, which start in {since}. State machine persists in SSM."
         ),
         "sources": [
-            "SPY OHLC daily history (FMP /stable/historical-price-eod/full, 25y)",
+            "SPY OHLC daily history (FMP /stable/historical-price-eod/full, as far back as it answers)",
             "VIX spot (FMP /stable/quote ^VIX)",
             "AUM estimates: JPM Global Markets (Q4 2024), eVestment, BarclayHedge",
         ],

@@ -80,6 +80,9 @@ def chg(snap):
     pp   = prev.get('c', 1)
     return round(((p - pp) / pp * 100), 2) if pp else 0
 
+# A part whose inputs did not arrive has no score: it is left out of the average, never counted as a calm 50.
+NO_READING = 'NO_READING'
+
 def engine_options():
     vix   = fred('VIXCLS')
     vix3m = fred('VXVCLS')
@@ -91,31 +94,25 @@ def engine_options():
         elif vix < 15: score += 15
     if term and term < -2: score -= 10
     return {'vix': vix, 'vix_3m': vix3m, 'term_structure': term,
-            'regime': 'BACKWARDATION' if (term and term < 0) else 'CONTANGO',
-            'score': max(0, min(100, score)),
-            'signal': 'BEARISH' if score < 40 else ('BULLISH' if score > 60 else 'NEUTRAL')}
+            'regime': None if term is None else ('BACKWARDATION' if term < 0 else 'CONTANGO'),
+            'score': None if vix is None else max(0, min(100, score)),
+            'signal': NO_READING if vix is None else 'BEARISH' if score < 40 else ('BULLISH' if score > 60 else 'NEUTRAL')}
 
 def engine_sentiment():
     hy  = fred('BAMLH0A0HYM2')
     ig  = fred('BAMLC0A0CM')
-    ted = fred('TEDRATE')
-    fg_val, fg_label = None, None
-    fg = hget('https://api.alternative.me/fng/?limit=1')
-    if fg and fg.get('data'):
-        fg_val   = int(fg['data'][0]['value'])
-        fg_label = fg['data'][0]['value_classification']
     score = 50
     if hy:
         if hy > 6: score -= 20
         elif hy > 4: score -= 10
         elif hy < 3: score += 10
-    if fg_val:
-        if fg_val < 25: score -= 15
-        elif fg_val > 75: score += 15
-    return {'hy_spread': hy, 'ig_spread': ig, 'ted_spread': ted,
-            'fear_greed': fg_val, 'fear_greed_label': fg_label,
-            'score': max(0, min(100, score)),
-            'signal': 'RISK_OFF' if score < 40 else ('RISK_ON' if score > 60 else 'NEUTRAL')}
+    # ted_spread: FRED ended the series in January 2022, so there is no current figure.
+    # fear_greed: the only free index this engine could reach (alternative.me) measures crypto, not stocks.
+    return {'hy_spread': hy, 'ig_spread': ig, 'ted_spread': None,
+            'fear_greed': None, 'fear_greed_label': None,
+            'measures': 'Junk bond spread only. No stock fear and greed index is connected.',
+            'score': None if hy is None else max(0, min(100, score)),
+            'signal': NO_READING if hy is None else 'RISK_OFF' if score < 40 else ('RISK_ON' if score > 60 else 'NEUTRAL')}
 
 def engine_earnings():
     t10 = fred('GS10')
@@ -125,15 +122,19 @@ def engine_earnings():
     for tk in ['AAPL', 'MSFT', 'NVDA', 'GOOGL', 'META']:
         snap = poly(tk)
         if snap: bells[tk] = {'price': snap.get('day',{}).get('c'), 'change_pct': chg(snap)}
-    avg = sum(v['change_pct'] for v in bells.values()) / len(bells) if bells else 0
+    avg = sum(v['change_pct'] for v in bells.values()) / len(bells) if bells else None
+    has = avg is not None or yc is not None
     score = 50
-    if avg > 1: score += 15
+    if avg is None: pass
+    elif avg > 1: score += 15
     elif avg < -1: score -= 15
     if yc and yc > 0: score += 5
-    elif yc and yc and yc < -0.5: score -= 10
+    elif yc and yc < -0.5: score -= 10
     return {'yield_curve': yc, 't10y': t10, 't2y': t2, 'bellwethers': bells,
-            'avg_change': round(avg, 2), 'score': max(0, min(100, score)),
-            'signal': 'IMPROVING' if score > 60 else ('DETERIORATING' if score < 40 else 'STABLE')}
+            'avg_change': None if avg is None else round(avg, 2),
+            'measures': 'Yield curve and the day change of five large stocks. It holds no earnings data.',
+            'score': max(0, min(100, score)) if has else None,
+            'signal': NO_READING if not has else 'IMPROVING' if score > 60 else ('DETERIORATING' if score < 40 else 'STABLE')}
 
 def engine_liquidity():
     fed  = fred('WALCL')
@@ -141,15 +142,18 @@ def engine_liquidity():
     rrp  = fred('RRPONTSYD')
     sofr = fred('SOFR')
     ff   = fred('FEDFUNDS')
-    net  = round(fed / 1000 - rrp, 1) if fed and rrp else None
+    tga  = fred('WTREGEN')  # Treasury's cash at the Fed, $ millions (the leg liquidity-flow uses too)
+    # Net liquidity = Fed assets - Treasury's cash - overnight reverse repos. A missing leg means no figure.
+    net  = round(fed / 1000 - tga / 1000 - rrp, 1) if None not in (fed, tga, rrp) else None
     score = 50
     if net:
         if net > 6000: score += 15
         elif net < 4000: score -= 15
     return {'fed_assets_b': round(fed/1000, 1) if fed else None, 'm2_b': m2,
-            'rrp_b': rrp, 'net_liquidity_b': net, 'sofr': sofr, 'ff_rate': ff,
-            'score': max(0, min(100, score)),
-            'signal': 'EXPANSIVE' if score > 60 else ('CONTRACTING' if score < 40 else 'NEUTRAL')}
+            'rrp_b': rrp, 'tga_b': round(tga/1000, 1) if tga is not None else None,
+            'net_liquidity_b': net, 'sofr': sofr, 'ff_rate': ff,
+            'score': None if net is None else max(0, min(100, score)),
+            'signal': NO_READING if net is None else 'EXPANSIVE' if score > 60 else ('CONTRACTING' if score < 40 else 'NEUTRAL')}
 
 def engine_correlation():
     tickers = {'SPY': None, 'TLT': None, 'GLD': None, 'UUP': None, 'USO': None}
@@ -169,8 +173,8 @@ def engine_correlation():
         alerts.append('RISK-OFF: Equity selloff + Gold bid')
     score = max(0, min(100, 50 - len(alerts)*10 + (5 if spy > 0.5 else -5 if spy < -0.5 else 0)))
     return {'changes': {k: v for k, v in tickers.items() if v is not None},
-            'alerts': alerts, 'score': score,
-            'signal': 'BREAKDOWN' if alerts else 'NORMAL'}
+            'alerts': alerts, 'score': score if tickers.get('SPY') is not None else None,
+            'signal': NO_READING if tickers.get('SPY') is None else 'BREAKDOWN' if alerts else 'NORMAL'}
 
 @track_errors
 # The address pages call names the site itself; naming it here too made browsers refuse the answer.
@@ -212,9 +216,10 @@ def lambda_handler(event, context):
             e3 = f3.result(timeout=25)
             e4 = f4.result(timeout=25)
             e5 = f5.result(timeout=25)
-        scores = [e.get('score', 50) for e in [e1, e2, e3, e4, e5]]
-        composite = round(sum(scores) / len(scores))
-        regime = 'RISK_ON' if composite >= 65 else ('RISK_OFF' if composite <= 35 else 'NEUTRAL')
+        scores = [e.get('score') for e in [e1, e2, e3, e4, e5]]
+        read = [x for x in scores if x is not None]
+        composite = round(sum(read) / len(read)) if len(read) >= 3 else None  # fewer than three parts is no composite
+        regime = NO_READING if composite is None else 'RISK_ON' if composite >= 65 else ('RISK_OFF' if composite <= 35 else 'NEUTRAL')
 
         # ─── Loop 1: calibration-weighted composite ─────────────────────
         # Sub-engine score names aren't currently tracked signal types,
@@ -230,7 +235,7 @@ def lambda_handler(event, context):
         _loop1_meta = {
             'is_meaningful': _loop1_blend['is_calibrated'],
             'n_calibrated': _loop1_blend['n_calibrated'],
-            'n_signals': len(scores),
+            'n_signals': len(read),
             'contributions': _loop1_blend['contributions'],
         }
         alerts = list(e5.get('alerts', []))
@@ -241,8 +246,8 @@ def lambda_handler(event, context):
         output = {
             'generated_at': datetime.now(timezone.utc).isoformat(),
             'composite_score': composite,
-            'calibrated_composite': round(_loop1_blend['value'], 2),
-            'raw_composite': round(_loop1_blend['raw_value'], 2),
+            'calibrated_composite': round(_loop1_blend['value'], 2) if composite is not None else None,
+            'raw_composite': round(_loop1_blend['raw_value'], 2) if composite is not None else None,
             'calibration': _loop1_meta,
             'regime': regime,
             'engine_scores': {

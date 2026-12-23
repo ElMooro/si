@@ -102,12 +102,12 @@ main{padding:20px;max-width:1600px;margin:0 auto;}
 <main>
 
 <div class="stats-bar">
-  <div class="stat gold"><div class="label">Clusters</div><div class="val" id="s-clusters">—</div><div class="sub">30-day lookback</div></div>
+  <div class="stat gold"><div class="label">Clusters</div><div class="val" id="s-clusters">—</div><div class="sub">2+ insiders, 30 days</div></div>
   <div class="stat pos"><div class="label">Total $ Bought</div><div class="val" id="s-value">—</div><div class="sub">aggregate</div></div>
   <div class="stat info"><div class="label">CEO Conviction</div><div class="val" id="s-ceo">—</div><div class="sub">CEO bought</div></div>
   <div class="stat purple"><div class="label">Strong Signals</div><div class="val" id="s-strong">—</div><div class="sub">score ≥ 70</div></div>
   <div class="stat info"><div class="label">Smart-Money Dual</div><div class="val" id="s-smart">—</div><div class="sub">2+ C-suite</div></div>
-  <div class="stat"><div class="label">F4 Scanned</div><div class="val" id="s-scanned">—</div><div class="sub">past 30d</div></div>
+  <div class="stat"><div class="label">Form 4 lines read</div><div class="val" id="s-scanned">—</div><div class="sub">past 30d</div></div>
 </div>
 
 <div class="filter-bar">
@@ -122,7 +122,7 @@ main{padding:20px;max-width:1600px;margin:0 auto;}
 
 <div class="method">
 <h3>Methodology · SEC Form 4 Insider Cluster Scanner v2</h3>
-<p>Every business day at 14:30 UTC we scan all SEC Form 4 filings from the past 30 days, parse open-market <code>P</code>-code transactions (the highest-signal type — Lakonishok &amp; Lee 2001 showed insider buys outperform market by ~11%/year), and group them into <strong>clusters</strong> when 2+ insiders independently buy the same stock.</p>
+<p>Every business day at 14:30 UTC we scan all SEC Form 4 filings from the past 30 days, parse open-market <code>P</code>-code transactions (the highest-signal type — Lakonishok &amp; Lee 2001 showed insider buys outperform market by ~11%/year), and group them into <strong>clusters</strong> when 2+ insiders independently buy the same stock. One person buying two or more times is listed too, but not counted as a cluster.</p>
 <p><strong>Score (0–100)</strong> combines: number of distinct insiders, total dollar value, presence of CEO/CFO/Chairman buys (highest <code>role_tier</code>), buy-to-52-week-high distance (stronger signal when stock is down), and time concentration. Score ≥ 70 = "strong_signal".</p>
 <p><strong>Signal types:</strong></p>
 <p><code>ceo_conviction</code> — CEO personally bought (rarest, highest-conviction).</p>
@@ -214,12 +214,12 @@ function render() {
   const stats = DATA.stats || {};
   const clusters = (DATA.clusters||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0));
   const totalValue = clusters.reduce((s,c)=>s+(c.total_value||0),0);
-  document.getElementById('s-clusters').textContent = fmtN(stats.n_clusters);
+  document.getElementById('s-clusters').textContent = fmtN(clusters.filter(c=>(c.n_insiders||0)>=2).length);
   document.getElementById('s-value').textContent = fmt$(totalValue);
   document.getElementById('s-ceo').textContent = fmtN(stats.n_ceo_conviction);
   document.getElementById('s-strong').textContent = fmtN(stats.n_strong_signals);
   document.getElementById('s-smart').textContent = fmtN(stats.n_smart_money_dual);
-  document.getElementById('s-scanned').textContent = fmtN(stats.n_form4_filings_scanned);
+  document.getElementById('s-scanned').textContent = fmtN(stats.n_form4_filings_scanned || stats.n_bank_feed_rows);
 
   document.getElementById('ct-all').textContent = clusters.length;
   document.getElementById('ct-ceo').textContent = clusters.filter(c=>c.signal_type==='ceo_conviction').length;

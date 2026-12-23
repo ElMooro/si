@@ -4,7 +4,7 @@ justhodl-crypto-emergence — EARLY-INNINGS BULL DETECTION (crypto)
 The crypto-specific version of the sector emergence detector. Crypto trades as its own complex with
 its own internal benchmark — BITCOIN — so the framework adapts:
   • RS-vs-BTC (the alt-season tell): an altcoin's coin/BTC ratio turning up = risk appetite rotating
-    down the curve. BTC itself is scored on absolute trend.
+    down the curve. BTC itself has no such part: its score is the other four parts, reweighted.
   • The 200-DAY RECLAIM is the canonical crypto trend trigger (far more decisive than in equities).
   • BREADTH across the coin universe (% above 50d / 200d) separates a real broad bull from a BTC-only bounce.
   • CONTEXT from the crypto-cycle-risk and funding feeds: washed-out funding + low cycle-risk = early/fuel;
@@ -134,7 +134,9 @@ def lambda_handler(event=None, context=None):
                             + (10 if price > m50 else -8) + (8 if base_break else 0) + (-18 if below_falling else 0))
         # RS vs BTC (alts); BTC uses absolute as its own RS
         if t == "BTCUSD":
-            rs_score = clamp(50 + (20 if reclaim200 else -20) + (16 if m200_up else -12))
+            # Bitcoin is the yardstick: it has no strength against itself, so that part of the
+            # score is left out below and its stage uses its own 50-day price change instead.
+            rs_score = None
             rs_slope = round((btc[-1] / btc[-50] - 1) * 100, 1)
             rs_new_low = btc[-1] <= min(btc[-63:]) * 1.01
         else:
@@ -166,8 +168,9 @@ def lambda_handler(event=None, context=None):
             ctx += 6 if cf < 0 else (-10 if cf > 30 else 0)                    # negative funding = washed-out fuel; very hot = crowded
         ctx = clamp(ctx + (8 if breadth50 > 50 else -6))
 
-        emergence = round(0.25 * rs_score + 0.30 * trend_score + 0.18 * (breadth50 * 0.6 + breadth200 * 0.4)
-                          + 0.15 * mom_score + 0.12 * ctx, 1)
+        rest = (0.30 * trend_score + 0.18 * (breadth50 * 0.6 + breadth200 * 0.4)
+                + 0.15 * mom_score + 0.12 * ctx)
+        emergence = round(rest / 0.75 if rs_score is None else 0.25 * rs_score + rest, 1)
         if below_falling and rs_new_low:
             stage = "DECLINING"
         elif not reclaim200 and abs(m3) < 0.12 and not rs_new_low:
@@ -194,8 +197,8 @@ def lambda_handler(event=None, context=None):
         if cf is not None and cf < -5:
             sigs.append("funding negative (squeeze fuel)")
         out.append({"ticker": t.replace("USD", ""), "name": name, "sector": sect, "emergence_score": emergence,
-                    "stage": stage, "rs_score": round(rs_score), "trend_score": round(trend_score),
-                    "rs_vs_btc_slope_pct": rs_slope, "ret_3m_pct": round(m3 * 100, 1),
+                    "stage": stage, "rs_score": round(rs_score) if rs_score is not None else None, "trend_score": round(trend_score),
+                    "rs_vs_btc_slope_pct": 0.0 if t == "BTCUSD" else rs_slope, "ret_3m_pct": round(m3 * 100, 1),
                     "funding_annualized_pct": round(cf, 1) if cf is not None else None,
                     "dist_from_low_pct": round(dist_low * 100), "price": round(price, 4),
                     "ma200": round(m200, 4), "signals": sigs, "falsifier": falsifier})
@@ -256,7 +259,7 @@ def lambda_handler(event=None, context=None):
                  for o in out if o["stage"] in ("EMERGING",)][:5]
 
     payload = {
-        "engine": "justhodl-crypto-emergence", "version": "1.0.0", "ok": True,
+        "engine": "justhodl-crypto-emergence", "version": "1.0.1", "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "wl_research": __import__("wl_fusion").block(('CRYPTO',)),
         "thesis": "Early-innings bull detection for crypto — RS-vs-BTC, the 200-day reclaim, coin-universe breadth, "

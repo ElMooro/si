@@ -245,6 +245,9 @@ def fetch_quote(symbol):
     return None
 
 
+MAX_NET_CASH_RATIO = 3.0
+
+
 def evaluate_ticker(symbol, deadline_at):
     """Return dict with all relevant fields, or None if can't qualify."""
     if time.time() > deadline_at:
@@ -344,8 +347,14 @@ def evaluate_ticker(symbol, deadline_at):
         or "trust" in industry_lower and "estate" in industry_lower
     )
 
+    # The market value is in dollars. Accounts in another currency (PicS in reais, CYD and SVA in yuan) cannot be set
+    # against it, and no operating company is worth a third of its net cash.
+    currency = str(b.get("reportedCurrency") or "").upper() or None
     flag = "MONITOR"
-    if is_financial_book:
+    if (currency and currency != "USD") or (net_cash_pct > MAX_NET_CASH_RATIO and not is_financial_book and not is_reit):
+        flag = "NOT_COMPARABLE_EXCLUDED"
+        score = 0
+    elif is_financial_book:
         flag = "FINANCIAL_BOOK_EXCLUDED"
         score = score * 0.2
     elif is_reit:
@@ -368,6 +377,7 @@ def evaluate_ticker(symbol, deadline_at):
         "status": "ok",
         "price_source": price_source,
         "bank_context": q.get("bank_context"),
+        "accounts_currency": currency,
         "fundamentals": {
             "market_cap": mcap,
             "price": price,

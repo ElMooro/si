@@ -19,8 +19,15 @@ Three things were wrong with the raw list on 2026-11-17 (ops 6831 read the banke
                    a split since the trade (BH's class A at $1,768 against BH at $362)  -> counted, labelled
        impossible  off the tape by 5x or more AND worth more than the whole company (no market value on the book:
                    100x or more off the last price)                                -> set aside, never counted
+                   ... or 100x or more off the tape whatever it is worth (2026-12-23: LOMA "at $90,900" is pesos, MFM
+                   at $100,000 is a preferred issue): not a purchase of the listed share. Berkshire is excepted, whose
+                   class A is 1,500 of the class B.
        no_tape     the book does not carry the ticker                              -> counted, labelled
    A row is only ever set aside for being impossible, and every row set aside is published with its reason.
+
+4. A LINE THAT IS NOT A TRADE OF ITS OWN (2026-12-23, `not_trades`): a transfer (NNI: one person bought and sold the same
+   1,148,747 shares on one day), one block reported by two related holders (MDLN: two Blackstone and two Carlyle
+   entities), a fund with no listed ticker, a trade dated after the day it was filed.
 """
 from __future__ import annotations
 
@@ -28,6 +35,7 @@ BAND_LOW, BAND_HIGH = 0.5, 1.5        # around the 52-week range
 REF_BAND = 3.0                        # around the last price, when the tape has no range
 FAR = 5.0                             # "far off the tape": 5x either way
 FAR_NO_MCAP = 100.0                   # without a market value to compare with: two orders of magnitude
+JOINT_MIN_USD = 1e6                   # two 10% owners, one day, the same shares at the same price: from this size it is one block
 REF_FIELDS = ("name", "price", "close", "high_52w", "low_52w", "mcap")
 
 
@@ -112,7 +120,11 @@ def tape_check(txn, ref):
     if inside:
         return {"status": "in_range", "tape_price": anchor, "ratio": round(ratio, 4), "market_value": mcap, "reason": ""}
     far = ratio >= FAR or ratio <= 1.0 / FAR
-    if mcap and mcap > 0:
+    wild = (ratio >= FAR_NO_MCAP or ratio <= 1.0 / FAR_NO_MCAP) and not str(txn.get("ticker") or "").upper().startswith("BRK")
+    if mcap and mcap > 0 and wild and not (value is not None and value > mcap):
+        impossible = True
+        why = "priced at %s the tape: another currency, a preferred issue or a slip, not the listed share" % _times(ratio)
+    elif mcap and mcap > 0:
         impossible = far and value is not None and value > mcap
         why = "priced at %s the tape and worth more than the whole company (%s of its market value)" % (_times(ratio), _pct(value / mcap)) if impossible else ""
     else:
@@ -130,6 +142,43 @@ def _times(ratio):
 
 def _pct(x):
     return "{:,.0f}%".format(x * 100)
+
+
+def _who(t):
+    return str(t.get("insider_name") or t.get("insider") or "").strip()
+
+
+def not_trades(txns, opposite=()):
+    """(rows kept, [(row, reason)]).  `txns` are rows of one side; `opposite` the rows of the other side (sales beside
+    purchases).  Rows need ticker, cik, insider, txn_date, shares, price, value, role and filed_date or filed_at."""
+    def lot(t):
+        return (str(t.get("cik") or "") or t.get("ticker"), _who(t), str(t.get("txn_date") or "")[:10], int(_num(t.get("shares")) or 0))
+    other = {}
+    for t in opposite or []:
+        other.setdefault(lot(t), []).append(_num(t.get("price")) or 0)
+    kept, aside, blocks = [], [], {}
+    for t in txns or []:
+        day, filed = str(t.get("txn_date") or "")[:10], str(t.get("filed_date") or t.get("filed_at") or "")[:10]
+        if str(t.get("ticker") or "").strip().upper() in ("", "N/A", "NA", "NONE"):
+            aside.append((t, "the filer has no listed ticker: not a stock anyone can buy"))
+            continue
+        if day and filed and day > filed:
+            aside.append((t, "dated %s, after the day it was filed (%s): the date is wrong" % (day, filed)))
+            continue
+        k, px = lot(t), _num(t.get("price")) or 0
+        twin = next((i for i, p in enumerate(other.get(k) or []) if abs(p - px) <= 0.01 * px), None)
+        if twin is not None:
+            other[k].pop(twin)
+            aside.append((t, "the same person bought and sold the same number of shares at the same price on the same day: a transfer"))
+            continue
+        if "10% OWNER" in str(t.get("role") or "").upper() and (_num(t.get("value")) or 0) >= JOINT_MIN_USD:
+            b = (k[0], k[2], k[3], round(_num(t.get("price")) or 0, 2))
+            first = blocks.setdefault(b, _who(t))
+            if first != _who(t):
+                aside.append((t, "the same block is already counted under %s: related holders each report it" % first))
+                continue
+        kept.append(t)
+    return kept, aside
 
 
 def screen(txns, refs):

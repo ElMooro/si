@@ -21,13 +21,19 @@ from boto3.dynamodb.conditions import Attr
 
 from signals_emit import log_signal, yprice
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SRC_KEY = "data/congress-direct.json"
 OUT_KEY = "data/congress-alpha.json"
 SKILL_KEY = "data/congress-filer-skill.json"
 s3 = boto3.client("s3", "us-east-1")
 ddb = boto3.resource("dynamodb", "us-east-1")
+
+
+# Early signals were logged with the filer's name cut before the surname. Only
+# names that fit one senator are completed; "John" fits several and stays as is.
+CUT_NAMES = {"Sheldon": "Sheldon Whitehouse", "Gary C": "Gary C Peters",
+             "A. Mitchell": "A. Mitchell McConnell, Jr."}
 
 
 def plan(txns):
@@ -64,6 +70,7 @@ def build_skill(tbl):
     sk = {}
     for x in rows:
         f = ((x.get("metadata") or {}).get("filer")) or "UNKNOWN"
+        f = CUT_NAMES.get(f, f)
         e = sk.setdefault(f, {"n_signals": 0, "n_scored": 0, "hits": 0,
                               "sum_excess": 0.0})
         e["n_signals"] += 1

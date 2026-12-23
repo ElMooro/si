@@ -56,6 +56,7 @@ s3 = boto3.client("s3", region_name="us-east-1")
 
 WINDOW_DAYS = 520          # ~2 trading years
 DISLOCATED, STRETCHED = 2.0, 1.3
+MIN_R2 = 0.20              # below this the driver explains too little of A for a gap to mean anything (2026-12-23)
 
 
 def _get_json(url, timeout=20, retries=3):
@@ -265,14 +266,19 @@ def lambda_handler(event, context):
         state = ("DISLOCATED" if az >= DISLOCATED else
                  "STRETCHED" if az >= STRETCHED else "NEUTRAL")
         pos = z > 0
+        linked = rz["r2"] >= MIN_R2
+        if not linked:
+            state = "NO_LINK"
         results.append({
             "key": rel["key"], "label": rel["label"],
             "residual_z": z, "abs_z": round(az, 2), "state": state,
             "direction": "A_RICH" if pos else "A_CHEAP",
             "fit_r2": rz["r2"], "fit_beta": rz["beta"], "n_obs": rz["n"],
             "as_of": dates[-1] if dates else None,
-            "read": rel["pos"] if pos else rel["neg"],
-            "trade": rel["pos_trade"] if pos else rel["neg_trade"],
+            "read": (rel["pos"] if pos else rel["neg"]) if linked else
+                    (f"No read: over the past two years the second explained only {rz['r2'] * 100:.0f}% of the first, "
+                     f"so this gap says nothing about which one is mispriced."),
+            "trade": (rel["pos_trade"] if pos else rel["neg_trade"]) if linked else None,
         })
         print(f"[rv] {rel['key']}: z={z} {state} r2={rz['r2']}")
 
@@ -299,6 +305,9 @@ def lambda_handler(event, context):
     else:
         rv_state = "ALIGNED"
         rv_read = "Cross-asset relationships are broadly in line — no RV edge right now."
+    if not [r for r in scored if r["state"] != "NO_LINK"]:
+        rv_state = "NO_DATA"
+        rv_read = "No reading: none of the pairs has data and a link strong enough to judge today."
 
     out = {
         "schema_version": "1.0",
@@ -311,12 +320,15 @@ def lambda_handler(event, context):
         "rv_read": rv_read,
         "n_dislocated": n_dis,
         "n_stretched": n_str,
+        "n_no_link": sum(1 for r in results if r.get("state") == "NO_LINK"),
+        "min_r2": MIN_R2,
         "relationships": results,
         "dislocations": dislocations,
         "interpretation": (
             "Each relationship regresses asset A on driver B over ~2 years; the "
             "residual z-score is how rich (z>0) or cheap (z<0) A is vs what B "
-            "implies. |z|>=2 dislocated, >=1.3 stretched. Dislocations are "
+            "implies. |z|>=2 dislocated, >=1.3 stretched, counted only where the "
+            "driver explains at least 20% of A (r2 0.20). Dislocations are "
             "mean-reversion opportunities and a tell that some asset class is "
             "mispricing macro risk."
         ),

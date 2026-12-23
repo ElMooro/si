@@ -29,5 +29,23 @@ def test_a_crash_stays_a_crash():
     assert load()(r) == [] and r["c"] == c
 
 
+def test_a_fund_is_not_a_stock():
+    import sys, types
+    tree = ast.parse(SRC.read_text(encoding="utf-8"))
+    ns = {}
+    exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "with_funds"], type_ignores=[]), str(SRC), "exec"), ns)
+    kept, book = sys.modules.get("bank_enrich"), types.ModuleType("bank_enrich")
+    book.index = lambda: {"symbols": ["META", "BTCZ", "EWZ"], "identity": {"is_etf": [False, True, True], "is_fund": [False, False, False]}}
+    sys.modules["bank_enrich"] = book
+    try:
+        cls = {"META": "stock", "BTCZ": "stock", "EWZ": "country", "NEWCO": "stock"}
+        assert ns["with_funds"](cls) == {"META": "stock", "BTCZ": "etf", "EWZ": "country", "NEWCO": "stock"}
+        book.index = lambda: None
+        assert ns["with_funds"](cls) == cls
+    finally:
+        sys.modules.pop("bank_enrich") if kept is None else sys.modules.__setitem__("bank_enrich", kept)
+
+
 if __name__ == "__main__":
+    test_a_fund_is_not_a_stock()
     test_a_split_is_adjusted_once(); test_a_crash_stays_a_crash(); print("ok")

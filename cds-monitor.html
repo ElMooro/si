@@ -131,7 +131,7 @@ function cell(x){
   return `<div class="cell" style="border-top-color:${c}">
     <div class="cc">${esc(x.ticker)} <span class="rg" style="color:${c}">${esc(x.regime||"")}</span></div>
     <div class="nm">${esc(x.name)}</div>
-    <div class="bp" style="color:${c}">${num(x.synthetic_cds_bp,0)}<span style="font-size:10px;color:var(--dim)"> bp</span></div>
+    <div class="bp" style="color:${c}">${x.at_tilt_cap?"≥ ":""}${num(x.synthetic_cds_bp,0)}<span style="font-size:10px;color:var(--dim)"> bp</span></div>
     <div class="pl">synthetic 5Y CDS</div>
     <div class="dt">5y PD ${num(x.default_prob_5y_pct,2)}% · DD ${num(x.distance_to_default,2)} · vol ${num(x.equity_vol_pct,0)}%</div>
   </div>`;
@@ -168,8 +168,9 @@ async function main(){
       <div><div class="k">IG OAS</div><div class="v">${num(BD.ig_oas,2)}%</div></div>
       <div><div class="k">regime</div><div class="v" style="color:${regColor(BD.regime)}">${esc(BD.regime||"—")}</div></div></div></div>
     <div class="panel" style="border-left-color:${regColor(SY.regime)}">
-      <div class="t">ECB Systemic Stress (CISS)</div>
+      <div class="t">Systemic Stress (site composite)</div>
       <div class="row"><div><div class="k">composite</div><div class="v" style="color:${regColor(SY.regime)}">${num(SY.ciss_composite,0)}/100</div></div>
+      <div><div class="k">ECB CISS</div><div class="v">${SY.ecb_ciss_value==null?"—":num(SY.ecb_ciss_value,3)}</div></div>
       <div><div class="k">regime</div><div class="v" style="color:${regColor(SY.regime)}">${esc(SY.regime||"—")}</div></div></div></div>
     <div class="panel" style="border-left-color:${regColor(CY.state)}">
       <div class="t">Canary Grid — Ex-US Early Warning</div>

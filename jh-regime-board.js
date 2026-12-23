@@ -15,7 +15,7 @@
   else root.JHRegimeBoard = api;
 })(typeof window === 'object' ? window : this, function () {
   'use strict';
-  var VERSION = '1.1.3';
+  var VERSION = '1.2.0';
   var PX = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var GROUPS = [['assets', 'Asset classes'], ['sectors', 'US sectors'], ['industries', 'US industries since 1926'], ['etfs', 'Largest ETFs'], ['stocks', 'S&P 500 stocks']];
   var HZ = [['best', 'Best hold'], ['1', '1 month'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']];
@@ -194,7 +194,8 @@
       ['n', 'Asset', 1], ['c', 'Kind', 1], ['hold', 'Hold'], ['x', 'Expected over bills'], ['ax', 'Same, a year'], ['tot', 'Average total'], ['p10', 'Bad case (1 in 10)'], ['p90', 'Good case (1 in 10)'],
       ['hit', 'Beat bills'], ['dd', 'Average fall in the hold'], ['wdd', 'Worst fall'], ['score', 'Score'], ['nn', 'Look-alikes'], ['rec', 'Tested: picked / beat bills']
     ];
-    function blendOn() { return D && D.method_used === '1.1'; }
+    function blendOn() { return !!D && !!D.method_used && D.method_used !== '1.0'; }
+    function ownBase() { return blendOn() && D.method_used !== '1.1'; }   // 1.2 on: each asset starts from its own usual result
     function colName(c) {
       if (!blendOn()) return c[1];
       return { tot: 'Expected total', p10: 'Bad case (1 in 10)', p90: 'Good case (1 in 10)', dd: 'Average fall after look-alikes', wdd: 'Worst fall after look-alikes', nn: 'Look-alikes said (over bills)', score: 'Score (over bills a year)' }[c[0]] || c[1];
@@ -237,9 +238,11 @@
       Array.prototype.forEach.call($('rb-table').querySelectorAll('th.ps-sort'), function (th) { th.onclick = function () { var key = th.getAttribute('data-k'); if (S.sort === key) S.dir = -S.dir; else { S.sort = key; S.dir = (key === 'n' || key === 'c') ? 1 : -1; } table(); }; });
       var t = D.test[S.g];
       $('rb-table-note').innerHTML = (blendOn() ?
-        'Expected over bills: the group\'s average in look-alike months plus what the signal blend adds for this asset (its past skill x the usual spread across the group x the asset\'s blended score). ' +
+        (ownBase() ? 'Expected over bills: what the asset itself usually makes over bills, moved up or down by the look-alike months and the signal blend, never by more than its own usual spread allows. ' :
+          'Expected over bills: the group\'s average in look-alike months plus what the signal blend adds for this asset (its past skill x the usual spread across the group x the asset\'s blended score). ') +
         'Bad and good case: 1 in 10 either way given that expected return and the asset\'s usual spread over the hold. Falls: the deepest drops after the look-alike months. Score: expected over bills per year, the order of the table (equal scores: less risk first); risk sits beside it rather than inside it, because dividing by risk floated cash-like funds to the top and lost to the group in the monthly test. ' +
-        'Hold: the horizon with the best score whose expected return beats bills. "Look-alikes said": the first method\'s read (the asset\'s own average after the look-alikes), shown for comparison.' :
+        'Hold: the horizon with the best score whose expected return beats bills. "Look-alikes said": the first method\'s read (the asset\'s own average after the look-alikes), shown for comparison.' +
+        (ownBase() ? ' For very wild assets, such as coins, a few huge years lift the average, so the chance of beating bills can be under half while the expected return is above bills.' : '') :
         'Expected over bills: what the asset made over Treasury bills after the ' + D.settings.analogs + ' look-alike months, pulled toward its usual result so one lucky stretch cannot dominate. ' +
         'Bad and good case: the 1-in-10 worst and best total returns in those months. Falls are the deepest drop from a high while held. Score: expected return over bills divided by how widely outcomes spread, on a yearly scale. ' +
         'Hold: the horizon with the best score that also beat bills at least half the time.') + ' "Tested" counts how often the asset was a top-' + D.settings.top_n + ' pick in the monthly test since ' + D.settings.test_from.slice(0, 4) + ' and how often those picks beat bills.' +
@@ -334,10 +337,10 @@
     function compare() {
       var c = (D.compare || {})[S.g];
       if (!c) { $('rb-compare').innerHTML = ''; return; }
-      var names = { '1.0': 'First method: each asset\'s own average after look-alike months', '1.1': 'Signal blend tuned to the regime' };
+      var names = { '1.0': 'First method: each asset\'s own average after look-alike months', '1.1': 'Signal blend from the group\'s average', '1.2': 'Signal blend from each asset\'s own usual result' };
       var h = '<table class="ps-t"><thead><tr><th class="l">Rule</th><th>Rank power 3 mo (t)</th><th>Rank power 12 mo (t)</th><th>Top-' + D.settings.top_n + ' a year</th><th>Deepest fall</th><th>Picks beat the group\'s middle</th><th>Made / expected over bills per pick</th></tr></thead><tbody>';
       var any = null;
-      ['1.1', '1.0'].forEach(function (k) {
+      ['1.2', '1.1', '1.0'].forEach(function (k) {
         var x = c[k]; if (!x) return; any = x;
         var p = x.portfolio || {}, r = x.record || {}, i3 = (x.ic || {})['3'] || {}, i12 = (x.ic || {})['12'] || {};
         h += '<tr' + (k === D.method_used ? ' class="ps-pin"' : '') + '><td class="l">' + esc(names[k]) + (k === D.method_used ? ' <span class="ps-dim">(used in the tables)</span>' : '') + '</td>' +
@@ -398,7 +401,7 @@
     Promise.all([gj('data/regime-board.json'), gj('data/regime-board/history.json')]).then(function (x) {
       D = x[0]; H = x[1];
       var top = (D.tables.assets || []).filter(function (r) { return !r.bench && !r.avoid; }).slice(0, 3).map(function (r) { return '<b>' + esc(r.n) + '</b> (' + r.hold + ' mo)'; });
-      status('Regime for <b>' + monthName(D.as_of) + '</b>. ' + D.pillars.map(function (p) { return esc(p.name) + ' ' + snum(p.z, 1); }).join(' · ') + '. ' + (top.length ? 'Best asset classes for the risk ' + (D.method_used === '1.1' ? 'now' : 'in look-alike months') + ': ' + top.join(', ') + '.' : ''));
+      status('Regime for <b>' + monthName(D.as_of) + '</b>. ' + D.pillars.map(function (p) { return esc(p.name) + ' ' + snum(p.z, 1); }).join(' · ') + '. ' + (top.length ? 'Best asset classes for the risk ' + (blendOn() ? 'now' : 'in look-alike months') + ': ' + top.join(', ') + '.' : ''));
       draw();
     }).catch(function (e) { status('<span class="ps-warn">Could not read the regime board (' + esc(e && e.message) + ').</span> The engine writes it every day after the close.'); });
   }

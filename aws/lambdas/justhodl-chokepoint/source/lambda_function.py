@@ -45,7 +45,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "5.1"
+VERSION = "5.1.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/chokepoint.json"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
@@ -82,6 +82,14 @@ def _gj(url, tries=2):
             with urllib.request.urlopen(url, timeout=22) as r: return json.loads(r.read())
         except Exception: time.sleep(1)
     return None
+
+def usd_multiple(row, field):
+    """A price multiple of a scored company, or None where its accounts are not in dollars: market value is in dollars,
+    so dividing it by won or Taiwan dollars gave SK Hynix a P/E of 0 and TSMC one of 1, the cheapest of their industry."""
+    if (row.get("revenue_currency") or "USD") != "USD":
+        return None
+    return row.get(field)
+
 
 def clamp(v, lo=0.0, hi=1.0): return max(lo, min(hi, v))
 
@@ -239,14 +247,15 @@ def evaluate(sym, centrality, rerate_lookup, bulk):
                 _g_cagr = round(100.0 * ((_rev_series[0] / _rev_series[3]) ** (1.0 / 3.0) - 1.0), 1)
             except Exception:
                 _g_cagr = None
-        if mcap and _rev_ttm and _rev_ttm > 0:
+        _in_usd = (_rev_ccy or "USD") == "USD"
+        if mcap and _rev_ttm and _rev_ttm > 0 and _in_usd:
             ev_sales = round(mcap / _rev_ttm, 3)
         _ni = None
         for _r in inc:
             if _r.get("netIncome") is not None:
                 _ni = _r["netIncome"]
                 break
-        if mcap and _ni and _ni > 0:
+        if mcap and _ni and _ni > 0 and _in_usd:
             pe_ratio = round(mcap / _ni, 2)
     except Exception:
         pass
@@ -674,8 +683,8 @@ def lambda_handler(event, context):
                     # ops 3771: evaluate() emits these; the hand-written field list
                     # above dropped them, so every catch-up number was silently None.
                     "rd_intensity": _r.get("rd_intensity"),
-                    "ev_sales": _r.get("ev_sales"),
-                    "pe": _r.get("pe"),
+                    "ev_sales": usd_multiple(_r, "ev_sales"),
+                    "pe": usd_multiple(_r, "pe"),
                     "revenue_ttm": _r.get("revenue_ttm"),
                     "revenue_currency": _r.get("revenue_currency"),
                     "revenue_growth_yoy": _r.get("revenue_growth_yoy"),

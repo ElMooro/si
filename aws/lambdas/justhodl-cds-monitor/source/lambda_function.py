@@ -197,6 +197,12 @@ def dd_regime(dd):
     return "DISTRESSED"
 
 
+def corp_oas_pct(doc, name):
+    """The index spread in percent from data/cds-proxy.json, where it sits under corporate.<name>.oas_pct."""
+    v = ((((doc or {}).get("corporate") or {}).get(name)) or {}).get("oas_pct")
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 def read_existing(key):
     try:
         return json.loads(s3.get_object(Bucket=S3_BUCKET,
@@ -305,6 +311,7 @@ def lambda_handler(event, context):
     _cdspe = read_existing("data/cds-proxy.json") or {}
     ig_oas_pct = (_crst.get("ig_oas_pct") or _crst.get("ig_oas")
                   or _cdspe.get("ig_oas_pct") or _cdspe.get("ig_oas")
+                  or corp_oas_pct(_cdspe, "ig_oas")
                   or (_crst.get("spreads") or {}).get("ig_oas"))
     try:
         ig_oas_pct = float(ig_oas_pct)
@@ -336,6 +343,8 @@ def lambda_handler(event, context):
                 continue
             tilt = clamp((med / dd) ** tilt_k, tilt_lo, tilt_hi)
             x["synthetic_cds_bp"] = round(anchor * tilt, 1)
+            # at the ceiling the tilt no longer tells names apart: the figure is "at least this much"
+            x["at_tilt_cap"] = (med / dd) ** tilt_k >= tilt_hi
         return round(anchor, 1)
 
     bank_anchor_bp = market_anchor_cds(banks, 58.0)
@@ -427,9 +436,11 @@ def lambda_handler(event, context):
         "source": "cds-proxy (10Y sovereign spread proxy)",
     }
     hy_oas = (crst.get("hy_oas") or cdsp.get("hy_oas")
-              or (crst.get("spreads") or {}).get("hy_oas"))
+              or (crst.get("spreads") or {}).get("hy_oas")
+              or corp_oas_pct(cdsp, "hy_oas"))
     ig_oas = (crst.get("ig_oas") or cdsp.get("ig_oas")
-              or (crst.get("spreads") or {}).get("ig_oas"))
+              or (crst.get("spreads") or {}).get("ig_oas")
+              or corp_oas_pct(cdsp, "ig_oas"))
     bond_stress = {
         "hy_oas": hy_oas, "ig_oas": ig_oas,
         "regime": crst.get("regime") or crst.get("status"),
@@ -437,15 +448,18 @@ def lambda_handler(event, context):
     }
     canary = {
         "state": (cgrid.get("state") or cgrid.get("regime")
-                  or cgrid.get("posture") or cgrid.get("grid_state")),
+                  or cgrid.get("posture") or cgrid.get("grid_state")
+                  or cgrid.get("band")),
         "score": (cgrid.get("score") or cgrid.get("composite")
-                  or cgrid.get("grid_score")),
+                  or cgrid.get("grid_score") or cgrid.get("early_warning_level")),
         "source": "canary-grid (ex-US early-warning grid)",
     }
     systemic = {
         "ciss_composite": (ssj.get("composite") or {}).get("score_0_100"),
         "regime": (ssj.get("composite") or {}).get("regime"),
-        "source": "systemic-stress (ECB CISS/SovCISS)",
+        "ecb_ciss_value": ((ssj.get("systemic_stress") or {}).get("euro_area") or {}).get("value"),
+        "ecb_ciss_percentile": ((ssj.get("systemic_stress") or {}).get("euro_area") or {}).get("percentile"),
+        "source": "systemic-stress: the site's own 0-100 composite of ECB CISS and sovereign stress, not the CISS itself",
     }
 
     # ── 3. CONSOLIDATED GLOBAL CREDIT-STRESS COMPOSITE (0-100) ──
@@ -521,7 +535,11 @@ def lambda_handler(event, context):
     if isinstance(systemic["ciss_composite"], (int, float)) \
             and systemic["ciss_composite"] >= 55:
         add("WATCH", "Systemic stress elevated",
-            f"CISS composite {systemic['ciss_composite']:.0f}/100")
+            f"site's systemic-stress composite {systemic['ciss_composite']:.0f}/100"
+            + (f"; the ECB's own CISS for the euro area is {systemic['ecb_ciss_value']:.3f}, higher than "
+               f"{systemic['ecb_ciss_percentile']:.0f}% of its past"
+               if isinstance(systemic["ecb_ciss_value"], (int, float))
+               and isinstance(systemic["ecb_ciss_percentile"], (int, float)) else ""))
     if (canary["state"] or "").upper() in ("WARNING", "ALERT", "RED",
                                            "ELEVATED"):
         add("WATCH", "Canary grid tripped",
@@ -578,7 +596,9 @@ def lambda_handler(event, context):
                 "bank_anchor_bp": bank_anchor_bp,
                 "corporate_anchor_bp": corp_anchor_bp,
                 "note": "structural_cds_raw_bp on each name is the "
-                        "un-anchored model output, retained for transparency",
+                        "un-anchored model output, retained for transparency; "
+                        "at_tilt_cap marks names held at the ceiling, where the "
+                        "figure means at least this much",
             },
             "risk_free_1y_pct": round(r * 100, 2),
             "recovery_assumption": CG_R,

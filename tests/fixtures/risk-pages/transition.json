@@ -1,0 +1,57 @@
+{
+ "reviewed": "2026-12-23",
+ "sources": {
+  "aws/lambdas/justhodl-allocator/source/lambda_function.py": {
+   "before_sha256": "5900d9b58991b9a4de04b9664dc999be254184e193b2a8d60a3fea2be98bdbd9",
+   "after_sha256": "9841169656968e341abbd2e81bd21f4d7bf2302c997f693d5c693e02759333a8",
+   "edits": [
+    [
+     "        try:\n            before = sum(abs(v) for v in scores.values())\n            result = fn(scores, evidence)\n",
+     "        try:\n            before = dict(scores)\n            result = fn(scores, evidence)\n"
+    ],
+    [
+     "            result = fn(scores, evidence)\n            after = sum(abs(v) for v in scores.values())\n            rule_results[name] = {\"applied\": True, \"tilt_added\": round(after - before, 2)}\n            if isinstance(result, dict) and result.get(\"contract\") == \"synthetic-cycle-consumer-context.v1\":\n",
+     "            result = fn(scores, evidence)\n            # points this rule moved, asset by asset: a +5 on an asset already at -10 is +5, not a loss of 5\n            moved = {a: round(scores[a] - before.get(a, 0.0), 2) for a in scores if scores[a] != before.get(a, 0.0)}\n            rule_results[name] = {\"applied\": True, \"tilt_added\": round(sum(abs(v) for v in moved.values()), 2),\n                                  \"tilt_by_asset\": moved}\n            if isinstance(result, dict) and result.get(\"contract\") == \"synthetic-cycle-consumer-context.v1\":\n"
+    ],
+    [
+     "\n    # Top regime synthesis: pick most-supported call across all assets\n",
+     "\n    # What the split rests on, in words: with no asset at the engine's own OVERWEIGHT mark it is only the list of what was\n    # not marked down, never a strong view (2026-12-23: 80% in long Treasuries came from one +5 rule).\n    n_silent = sum(1 for r in rule_results.values() if r.get(\"applied\") and not r.get(\"tilt_added\"))\n    n_applied = sum(1 for r in rule_results.values() if r.get(\"applied\"))\n    best = max([a[\"score\"] for a in positives] + [0])\n    weights_conviction = conviction_label(best)\n    weights_note = (f\"Rests on {sum(a['n_signals'] for a in positives)} signal(s) for {len(positives)} asset(s), the strongest \"\n                    f\"+{best:.0f} points ({weights_conviction.lower()} conviction); {n_silent} of {n_applied} rules moved nothing. \"\n                    + (\"Not a reason to hold these weights.\" if best < 20 else \"At least one asset is an outright overweight.\"))\n\n    # Top regime synthesis: pick most-supported call across all assets\n"
+    ],
+    [
+     "    out = {\n        \"version\": \"1.0\",\n        \"generated_at\": datetime.now(timezone.utc).isoformat(),\n",
+     "    out = {\n        \"version\": \"1.0.1\",\n        \"generated_at\": datetime.now(timezone.utc).isoformat(),\n"
+    ],
+    [
+     "        \"recommended_weights_pct\": weights,\n        \"cash_buffer_pct\": cash_pct,\n",
+     "        \"recommended_weights_pct\": weights,\n        \"weights_conviction\": weights_conviction,\n        \"weights_note\": weights_note,\n        \"cash_buffer_pct\": cash_pct,\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-master-allocator/source/lambda_function.py": {
+   "before_sha256": "f4b1965439dfe3029722fb6cc96fe970a13c075c7014855c933b748925cd769b",
+   "after_sha256": "95ad5e0c3e46df8e7dae0e9aca6f943d3b02fe26459d5646ffcf3a11ff720db0",
+   "edits": [
+    [
+     "    j = json.loads(urllib.request.urlopen(req, timeout=20).read())\n    cl = j[\"chart\"][\"result\"][0][\"indicators\"][\"quote\"][0][\"close\"]\n    return [c for c in cl if c is not None]\n",
+     "    j = json.loads(urllib.request.urlopen(req, timeout=20).read())\n    ind = j[\"chart\"][\"result\"][0][\"indicators\"]\n    cl = ind[\"quote\"][0][\"close\"]\n    # The same answer carries closes with dividends and interest in. A bill fund pays its interest out, so its bare price\n    # stands still and any asset seemed to beat cash (2026-12-23).\n    adj = ((ind.get(\"adjclose\") or [{}])[0] or {}).get(\"adjclose\") or []\n    if sum(1 for c in adj if c is not None) >= sum(1 for c in cl if c is not None) - 2:\n        cl = adj\n    return [c for c in cl if c is not None]\n"
+    ],
+    [
+     "            \"cash_hurdle_score\": hscore,\n            \"risk_override\": {\"active\": override, \"reasons\": reasons},\n",
+     "            \"cash_hurdle_score\": hscore,\n            \"return_basis\": \"dividends and interest in\",\n            \"risk_override\": {\"active\": override, \"reasons\": reasons},\n"
+    ],
+    [
+     "    deltas = {a: round(target[a] - BENCHMARK[a], 2) for a in ASSETS}\n\n",
+     "    deltas = {a: round(target[a] - BENCHMARK[a], 2) for a in ASSETS}\n    wanted_bps, active_bps = active_bps, sum(abs(target[a] - BENCHMARK[a]) for a in ASSETS)   # asked for, then what is left\n\n"
+    ],
+    [
+     "        \"confidence\": confidence,\n        \"active_risk_bps\": round(active_bps * 100, 0),\n",
+     "        \"confidence\": confidence,\n        \"confidence_basis\": \"%d of %d signals read today; the scale starts at 30 with none\" % (contributing, len(TILT_MAGNITUDES)),\n        \"active_risk_bps\": round(active_bps * 100, 0),\n"
+    ],
+    [
+     "        \"active_risk_bps\": round(active_bps * 100, 0),\n        \"risk_budget_clipped\": budget_clipped,\n",
+     "        \"active_risk_bps\": round(active_bps * 100, 0),\n        \"active_risk_requested_bps\": round(wanted_bps * 100, 0),\n        \"risk_budget_clipped\": budget_clipped,\n"
+    ]
+   ]
+  }
+ }
+}

@@ -113,7 +113,7 @@ def test_book_facts_bank_history_market_pass_and_labels():
     r = lf.lambda_handler({}, None)
     assert json.loads(r["body"])["ok"] is True
     out = s3.puts["data/eva-spread.json"]
-    assert out["version"] == "1.3.0" and out["universe"].startswith("STATIC_TOP50_SPX") and out["book_as_of"]["tape"] == "2026-10-24"
+    assert out["version"] == "1.3.1" and out["universe"].startswith("STATIC_TOP50_SPX") and out["book_as_of"]["tape"] == "2026-10-24"
     by = {x["ticker"]: x for x in out["all_tickers"]}
     a = by["AAPL"]
     assert a["ok"] and a["source"] == "factor-book (bank close)" and a["history_source"] == "fmp-bank statements"
@@ -258,6 +258,14 @@ def test_a_beta_is_the_companys_own_only_when_a_cost_of_equity_can_be_built_on_i
     lf._SECTOR_BETA.clear()
 
 
+def test_a_bank_and_a_company_without_capital_are_not_compared():
+    lf, s3, book, bank = boot()
+    assert "bank" in lf.not_comparable("Bank (Money Center)", 0.29, 5e11, 4e11) and lf.not_comparable("Insurance (General)", 0.1, 5e9, 4e9)
+    assert "under 1%" in lf.not_comparable("Trucking", 16.0, 4e5, 3e9) and "200%" in lf.not_comparable("R.E.I.T.", 2.64, 1e9, 2e10)
+    assert lf.not_comparable("Computers/Peripherals", 0.6, 1.6e11, 3.9e12) is None and lf.not_comparable(None, 0.2, 1e10, 5e10) is None
+    assert lf.one_per_company([("GOOGL", "x"), ("GOOG", "x"), ("KO", "y")]) == [("GOOGL", "x"), ("KO", "y")]
+
+
 def test_the_output_says_where_every_beta_came_from():
     lf, s3, book, bank = boot()
     s3.gets[lf._ind.BENCH_KEY], s3.gets[lf._ind.MAP_KEY] = BENCH, COMPANIES
@@ -294,7 +302,7 @@ def test_the_companies_whose_beta_was_set_aside_are_listed_largest_first():
 
 
 if __name__ == "__main__":
-    tests = [test_a_beta_is_the_companys_own_only_when_a_cost_of_equity_can_be_built_on_it, test_the_output_says_where_every_beta_came_from,
+    tests = [test_a_bank_and_a_company_without_capital_are_not_compared, test_a_beta_is_the_companys_own_only_when_a_cost_of_equity_can_be_built_on_it, test_the_output_says_where_every_beta_came_from,
              test_the_companies_whose_beta_was_set_aside_are_listed_largest_first,
              test_book_facts_bank_history_market_pass_and_labels, test_without_the_banks_the_live_path_runs_unchanged,
              test_the_premium_is_read_from_the_warehouse_and_only_a_fresh_one_is_used, test_cost_of_equity_is_built_on_the_premium_of_the_run,

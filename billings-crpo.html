@@ -32,7 +32,7 @@ td.l,th.l{text-align:left}.pos{color:var(--grn)}.neg{color:var(--red)}.tk{font-w
   <div id="board" role="region" aria-label="All reported billings source fields; scroll for columns" tabindex="0"><div class="loading">Loading backlog and forward-orders feeds.</div></div>
   <div class="foot"><b>Built for:</b> inspecting reported backlog and measurement gaps; no verified next-year sales forecast.<br>
   <b>Data:</b> /data/backlog.json (RPO, deferred, deferred YoY) and /data/forward-orders.json (dated revenue history + book-to-bill when tagged).<br>
-  <b>Formulas:</b> Revenue requires one explicitly dated 350–380-day period or four contiguous 70–105-day periods spanning 350–380 days. The current forward-orders history omits start dates, so it cannot establish this denominator; coverage years = RPO / TTM; billings = TTM + (deferred - deferred / (1 + deferred_yoy/100)) only when TTM, deferred, and deferred_yoy are all present. Empty cells mean required fields, durations or valid calculations are unavailable. Deferred balance alignment, reported growth and RPO comparability remain unverified. Research, not advice.</div>
+  <b>Formulas:</b> Revenue requires one explicitly dated 350–380-day period or four contiguous 70–105-day periods spanning 350–380 days. Forward-orders gives the start and end of each full year of revenue; coverage years = RPO / TTM; billings = TTM + (deferred - deferred / (1 + deferred_yoy/100)) only when TTM, deferred, and deferred_yoy are all present. Empty cells mean required fields, durations or valid calculations are unavailable. Deferred balance alignment, reported growth and RPO comparability remain unverified. Research, not advice.</div>
 </div>
 <script src="/jh-growth-stack.js"></script>
 <script>

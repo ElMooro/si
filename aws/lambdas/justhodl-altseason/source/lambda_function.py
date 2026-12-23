@@ -34,7 +34,7 @@ DDB = boto3.resource("dynamodb", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/altseason.json"
 ANTHROPIC_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-VERSION = "1.2.3"
+VERSION = "1.2.4"
 UA = {"User-Agent": "JustHodl Research admin@justhodl.ai"}
 CG_KEY = os.environ.get("COINGECKO_KEY", "")
 CGH = dict(UA, **({"x-cg-demo-api-key": CG_KEY} if CG_KEY else {}))
@@ -361,7 +361,7 @@ def lambda_handler(event=None, context=None):
                      "btc_d": {"now": None, "ma90": None, "chg_30d_pts": None,
                                  "history_src": bd_src, "history_n": 0},
                      "total2": {"now_usd": None, "ma200": None, "mom_90d_pct": None,
-                                  "above_200dma": False, "history_src": bd_src,
+                                  "above_200dma": None, "history_src": bd_src,
                                   "history_n": 0}}
     try:
     # ── BTC.D / TOTAL2: live + accrual + proxy history ──
@@ -399,7 +399,8 @@ def lambda_handler(event=None, context=None):
                           "history_src": bd_src, "history_n": len(bd_ser)},
                          "total2": {"now_usd": t2_now, "ma200": round(t2_200, 0) if t2_200 else None,
                           "mom_90d_pct": round(t2_m90, 1) if t2_m90 is not None else None,
-                          "above_200dma": bool(t2_200 and t2_now and t2_now > t2_200),
+                          # unknown until 200 days of history exist: not the same as "below"
+                          "above_200dma": (t2_now > t2_200) if (t2_200 and t2_now) else None,
                           "history_src": bd_src, "history_n": len(t2_ser)}}
     except Exception as e:
         DIAG.append(f"global-block degraded: {type(e).__name__} {str(e)[:80]}")
@@ -768,7 +769,9 @@ def lambda_handler(event=None, context=None):
         from llm_router import complete as _llm_complete
         txt = _llm_complete(prompt, tier="reason", max_tokens=2100,
                             system="You are a disciplined crypto-rotation analyst. Output one minified JSON object only — no preamble, no markdown fences.")
-        txt = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", txt)
+        txt = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", txt or "")
+        if "{" not in txt:
+            raise ValueError("No written ruling today: the AI writer is switched off. The votes above stand on their own.")
         ai.update(json.loads(txt[txt.find("{"):txt.rfind("}") + 1]))
     except Exception as e:
         ai["error"] = str(e)[:140]

@@ -14,6 +14,10 @@ def preceding_source(path, text=None):
     if not path.is_absolute(): path = ROOT / path
     relative = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding='utf-8') if text is None else text
+    from picks_audit_preservation import preceding_source as before_picks_audit
+    text = before_picks_audit(path, text)
+    from risk_pages_preservation import preceding_source as before_risk_pages
+    text = before_risk_pages(path, text)
     from katlin_average_preservation import preceding_source as before_average
     text = before_average(path, text)
     from sign_in_door_preservation import preceding_source as before_sign_in_door

@@ -724,10 +724,12 @@ def lambda_handler(event=None, context=None):
 
     for name, fn in RULES:
         try:
-            before = sum(abs(v) for v in scores.values())
+            before = dict(scores)
             result = fn(scores, evidence)
-            after = sum(abs(v) for v in scores.values())
-            rule_results[name] = {"applied": True, "tilt_added": round(after - before, 2)}
+            # points this rule moved, asset by asset: a +5 on an asset already at -10 is +5, not a loss of 5
+            moved = {a: round(scores[a] - before.get(a, 0.0), 2) for a in scores if scores[a] != before.get(a, 0.0)}
+            rule_results[name] = {"applied": True, "tilt_added": round(sum(abs(v) for v in moved.values()), 2),
+                                  "tilt_by_asset": moved}
             if isinstance(result, dict) and result.get("contract") == "synthetic-cycle-consumer-context.v1":
                 rule_results[name].update(applied=False, abstained=True, research_context=result,
                                           reason=result["note"], qualified_investment_votes=0)
@@ -770,6 +772,16 @@ def lambda_handler(event=None, context=None):
             weights[a["ticker"]] = round(a["score"] / total_pos * deployable, 1)
     weights["CASH"] = round(cash_pct, 1)
 
+    # What the split rests on, in words: with no asset at the engine's own OVERWEIGHT mark it is only the list of what was
+    # not marked down, never a strong view (2026-12-23: 80% in long Treasuries came from one +5 rule).
+    n_silent = sum(1 for r in rule_results.values() if r.get("applied") and not r.get("tilt_added"))
+    n_applied = sum(1 for r in rule_results.values() if r.get("applied"))
+    best = max([a["score"] for a in positives] + [0])
+    weights_conviction = conviction_label(best)
+    weights_note = (f"Rests on {sum(a['n_signals'] for a in positives)} signal(s) for {len(positives)} asset(s), the strongest "
+                    f"+{best:.0f} points ({weights_conviction.lower()} conviction); {n_silent} of {n_applied} rules moved nothing. "
+                    + ("Not a reason to hold these weights." if best < 20 else "At least one asset is an outright overweight."))
+
     # Top regime synthesis: pick most-supported call across all assets
     overweights = [a for a in asset_views if a["call"] == "OVERWEIGHT"]
     underweights = [a for a in asset_views if a["call"] == "UNDERWEIGHT"]
@@ -788,7 +800,7 @@ def lambda_handler(event=None, context=None):
         regime_headline = "BALANCED_NEUTRAL"
 
     out = {
-        "version": "1.0",
+        "version": "1.0.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - started, 2),
         "regime_headline": regime_headline,
@@ -796,6 +808,8 @@ def lambda_handler(event=None, context=None):
         "n_rules_total": len(RULES),
         "asset_scores": asset_views,
         "recommended_weights_pct": weights,
+        "weights_conviction": weights_conviction,
+        "weights_note": weights_note,
         "cash_buffer_pct": cash_pct,
         "overweights": [a["ticker"] for a in overweights],
         "underweights": [a["ticker"] for a in underweights],

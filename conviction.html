@@ -141,7 +141,7 @@ function setupCard(s){
     </div>
     <div class="thesis">${esc(s.thesis)}</div>
     <div class="ev">${chips}</div>
-    <div class="stats">${s.n_engines} engine(s) · ${s.n_families} independent famil(y/ies) · ${s.agreement_pct}% agreement · net signal ${s.net_signal}</div>
+    <div class="stats">${s.n_engines} engine(s) · ${s.n_families} independent famil(y/ies) · ${s.agreement_pct==null?"no second engine to agree":s.agreement_pct+"% agreement"} · net signal ${s.net_signal}</div>
     <div class="inv"><b>⚠ Invalidation:</b> ${esc(s.invalidation)}</div>
   </div>`;
 }

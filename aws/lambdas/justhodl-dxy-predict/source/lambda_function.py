@@ -1,4 +1,4 @@
-"""justhodl-dxy-predict v1.1.0 (ops 4645)
+"""justhodl-dxy-predict v1.1.1 (ops 4645)
 
 Khalid's TradingView GLOBAL LIQUIDITY list as a TREND-REVERSAL
 engine — doctrine #1: liquidity rules over earnings over
@@ -694,7 +694,71 @@ def trend_block(vals, lab):
             "reversal": rev, "reversal_conf": conf}
 
 
+# Currencies fixed to the US dollar by their own authority: a small move in one is quote noise,
+# not news, and says nothing about the dollar. HKD is held inside a 1.3% wide band.
+USD_PEGGED = {"AED", "ANG", "AWG", "BBD", "BHD", "BMD", "BSD", "BZD", "CUC", "DJF", "ERN",
+              "HKD", "JOD", "KYD", "OMR", "PAB", "QAR", "SAR", "XCD"}
+PEG_BREAK_PCT = 5.0    # a move this large in one step is a broken peg and is scored like any other
+
+
+def fx_pair(sym):
+    """'FX_IDC:KYDUSD' -> 'KYDUSD' when one side is the dollar, else None."""
+    if ":" not in sym or any(op in sym for op in "-/+"):
+        return None
+    p = sym.split(":", 1)[1]
+    return p if len(p) == 6 and p.isalpha() and "USD" in (p[:3], p[3:]) else None
+
+
+def is_pegged(sym):
+    p = fx_pair(sym)
+    return bool(p) and (p[:3] if p[3:] == "USD" else p[3:]) in USD_PEGGED
+
+
+def quiet_peg(row):
+    """A fixed currency that has not broken its peg: shown with its level, never scored."""
+    if is_pegged(row.get("symbol") or "") and row.get("resolved") \
+            and abs(row.get("dod_pct") or 0) < PEG_BREAK_PCT:
+        row.update(pegged=True, move_z=None, move_state="PEGGED",
+                   range_pos_pct=None, range_state="PEGGED",
+                   detail="fixed to the US dollar: small moves are quote noise")
+        for k in ("polarity", "liquidity_reversal_dir", "reversal", "reversal_state",
+                  "reversal_conf", "trend_state"):
+            if k in row:
+                row[k] = None
+    return row
+
+
+def one_vote_each(rows):
+    """The rows that count, one per gauge. The lists hold the same series under two names and the
+    same currency pair both ways round; later copies stay in the table with `same_as` set."""
+    seen, out = {}, []
+    for r in rows:
+        sym, sig = r.get("symbol") or "", r.pop("_sig", None)
+        p = fx_pair(sym)
+        keys = [k for k in (("fx", frozenset((p[:3], p[3:]))) if p else None,
+                            ("inv", sym[2:] if sym.startswith("1/") else sym),
+                            ("vals", sig) if sig else None) if k]
+        first = next((seen[k] for k in keys if k in seen), None)
+        if first is not None:
+            r["same_as"] = first
+            continue
+        for k in keys:
+            seen[k] = sym
+        out.append(r)
+    return out
+
+
 def analyze(sym, node, name):
+    row = quiet_peg(score_row(sym, node, name))
+    se = extract_series(node)
+    if row.get("resolved") and se and len(se) >= 15:
+        sig = tuple(round(float(o["value"]), 6) for o in se[-15:])
+        if len(set(sig)) > 3:      # two flat policy rates can be equal without being one series
+            row["_sig"] = sig
+    return row
+
+
+def score_row(sym, node, name):
     se = __import__("blackswan_resolver").paid_out(sym, extract_series(node))
     if se and len(se) >= 15:
         vals = [o["value"] for o in se]
@@ -1017,7 +1081,10 @@ def lambda_handler(event, context):
     resolved = [r for r in rows if r.get("resolved")]
     resolved = [r for r in resolved
                 if not r.get("stale")]
-    with_hist = [r for r in resolved
+    counted = one_vote_each(resolved)
+    for r in rows:
+        r.pop("_sig", None)
+    with_hist = [r for r in counted
                  if r.get("move_state") in ("CALM", "AMBER", "RED")]
     n_red = sum(1 for r in with_hist if r["move_state"] == "RED")
     n_amber = sum(1 for r in with_hist if r["move_state"] == "AMBER")
@@ -1031,8 +1098,8 @@ def lambda_handler(event, context):
         alarm = "CALM"
     top = sorted(with_hist,
                  key=lambda r: -(r.get("move_z") or 0))[:5]
-    z_rows = [r for r in resolved if r.get("move_z") is not None]
-    rng = [r for r in resolved
+    z_rows = [r for r in counted if r.get("move_z") is not None]
+    rng = [r for r in counted
            if r.get("range_pos_pct") is not None]
     shock_b = (100.0 * sum(1 for r in z_rows
                            if r["move_z"] >= 2) / len(z_rows)
@@ -1068,7 +1135,7 @@ def lambda_handler(event, context):
                     "of 1y range extremes (40%) + stretched (15%) "
                     "across the whole Black Swan strip"}
     # ── LIQUIDITY DIALS ──────────────────────────────────────────
-    pol_rows = [r for r in resolved if r.get("polarity")
+    pol_rows = [r for r in counted if r.get("polarity")
                 and r.get("trend_state")]
     def liq_sign(r):
         return (1 if r["trend_state"] == "UP" else -1) \
@@ -1135,6 +1202,7 @@ def lambda_handler(event, context):
         "n_members": len(syms),
         "n_resolved": len(resolved),
         "n_with_history": len(with_hist),
+        "n_gauges": len(counted),
         "barometer": barometer,
         "strip": {"alarm": alarm, "n_red": n_red,
                   "n_amber": n_amber, "n_range_extreme": n_extreme,

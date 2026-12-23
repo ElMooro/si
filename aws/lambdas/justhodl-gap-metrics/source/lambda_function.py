@@ -555,7 +555,8 @@ def m_revision_breadth():
                     "cycle.", **out}
 
 
-MINERS = ["NEM", "GOLD", "AEM", "WPM", "FNV", "KGC", "GFI", "RGLD"]
+# Barrick files as B since 2025; GOLD is now Gold.com, a coin dealer.
+MINERS = ["NEM", "B", "AEM", "WPM", "FNV", "KGC", "GFI", "RGLD"]
 
 
 def m_miner_margin():

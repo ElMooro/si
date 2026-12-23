@@ -65,8 +65,10 @@ import time
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 
 from proposed_book_risk import export_model
+import split_heal  # aws/shared: closes put on the newest share count
 
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
@@ -77,6 +79,11 @@ FIRM_KEY = "data/firm-book.json"
 CACHE_KEY = "data/factor-loadings-cache.json"
 POLYGON_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 SCHEMA = "1.0"
+NY = ZoneInfo("America/New_York")
+# Loadings regressed before 2026-12-23 used MTUM and QUAL returns that still
+# held their 4-for-1 splits (a 75% one-day fall); they are not served again.
+PRICE_BASIS = "split-healed-1"
+SPLITS = {"recorded": None, "found": []}
 
 FACTOR_NAMES = ["MKT", "SIZE", "VALUE", "MOM", "QUALITY", "LOWVOL"]
 # each factor = primary leg minus hedge leg (hedge None -> raw leg)
@@ -160,12 +167,19 @@ def poly_daily_closes(ticker, retries=1):
                 body = json.loads(r.read().decode("utf-8"))
             results = body.get("results") or []
             if results:
-                out = {}
+                bars = {}
                 for bar in results:
-                    d = datetime.fromtimestamp(
-                        bar["t"] / 1000, timezone.utc).date().isoformat()
-                    out[d] = bar.get("c")
-                return out
+                    if bar.get("c"):
+                        d = datetime.fromtimestamp(
+                            bar["t"] / 1000, NY).date().isoformat()
+                        bars[d] = (float(bar["c"]), bar.get("v") or 0)
+                days = sorted(bars)
+                closes = [bars[d][0] for d in days]
+                for ev in split_heal.heal_closes(
+                        ticker, days, closes, [bars[d][1] for d in days],
+                        SPLITS["recorded"]):
+                    SPLITS["found"].append(dict(ev, ticker=ticker))
+                return dict(zip(days, closes))
         except urllib.error.HTTPError as e:
             if e.code == 429 and attempt < retries:
                 time.sleep(2.0)
@@ -294,6 +308,7 @@ def lambda_handler(event, context):
         return {"statusCode": 200, "body": json.dumps(out)}
 
     # ---- 1) factor return series from the 7 ETFs ----
+    SPLITS.update(recorded=split_heal.load_recorded(s3, S3_BUCKET), found=[])
     etf_closes = {}
     for t in ALL_ETFS:
         etf_closes[t] = poly_daily_closes(t, retries=1)
@@ -332,7 +347,8 @@ def lambda_handler(event, context):
 
     # ---- 2) per-name loadings (cache + fetch + regress) ----
     cache = get_json(CACHE_KEY) or {"schema": SCHEMA, "loadings": {}}
-    loadings = cache.get("loadings", {})
+    loadings = {s: e for s, e in (cache.get("loadings") or {}).items()
+                if e.get("price_basis") == PRICE_BASIS}
     today = datetime.now(timezone.utc).date()
 
     def cache_fresh(sym):
@@ -372,6 +388,7 @@ def lambda_handler(event, context):
             "resid_var": rvar,
             "n_obs": len(aligned),
             "asof": today.isoformat(),
+            "price_basis": PRICE_BASIS,
             "observed_from":aligned[0],"observed_through":aligned[-1],
         }
         n_fetched += 1
@@ -583,6 +600,7 @@ def lambda_handler(event, context):
             "served_from_cache": n_cached,
             "failed_history": n_failed,
             "factor_history_days": len(common),
+            "splits_adjusted": SPLITS["found"],
             "note": ("names without enough Polygon history use "
                      "sector-average loadings; the cache warms over "
                      "successive runs"),

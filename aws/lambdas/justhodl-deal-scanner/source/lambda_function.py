@@ -49,7 +49,7 @@ from email.utils import parsedate_to_datetime
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "3.2.1"
+VERSION = "3.2.2"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/deal-scanner.json"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
@@ -109,6 +109,9 @@ DEAL_NEG = (
     "is it ", "what to know", " vs ", "approval", "yesterday", "rating", "earnings",
     "here's what", "here's why", "means for", "could mean", "going public", " ipo", "to ipo",
     "investment", "closing of", "buying", "to buy", "what it means",
+    # a law firm's notice, or a company adding up what it owns, is not an order
+    "shareholder notice", "shareholder alert", "investor alert", "investigation", "law firm", "class action", "fiduciary",
+    "holdings reach", "holdings of $", "securities holdings",
 )
 SIZE_RE = re.compile(r'\$\s?([\d][\d,]*(?:\.\d+)?)\s*(billion|bn|million|mn|b|m)\b', re.I)
 MULT = {"billion": 1e9, "bn": 1e9, "b": 1e9, "million": 1e6, "mn": 1e6, "m": 1e6}
@@ -221,9 +224,16 @@ def fetch_polygon_window(days, limit=1000, max_pages=250):
     return out
 
 
+# "with potential value of $300 Million", "worth up to $1 billion": a ceiling, not what was ordered
+_CEILING_RE = re.compile(r"(?:potential(?:ly)?|up to|as much as|ceiling|could (?:reach|total|exceed))[^$]{0,30}$", re.I)
+
+
 def _largest(blob):
+    """The largest dollar figure of a text. A ceiling counts only where the text gives no firm figure beside it."""
     best, bstr = 0.0, None
-    for m in SIZE_RE.finditer(blob or ""):
+    found = list(SIZE_RE.finditer(blob or ""))
+    firm = [m for m in found if not _CEILING_RE.search(blob[max(0, m.start() - 60):m.start()])]
+    for m in firm or found:
         val = _num(m.group(1).replace(",", ""))
         if val is None:
             continue
@@ -425,7 +435,13 @@ _CP_MEGA = ["apple", "boeing", "lockheed", "raytheon", "rtx", "northrop", "gener
             "airbus", "toyota", "volkswagen", "salesforce", "ibm", "dell", "cisco"]
 
 
+# in the headline itself these words say the news is money raised, whatever contract backs it
+_FINANCING_TITLE_RE = re.compile(r"\bfinancings?\b|royalty monetization|equity settlement|bond allocation", re.I)
+
+
 def classify_event(title, text):
+    if _FINANCING_TITLE_RE.search(title or ""):
+        return "capital_structure"
     blob = (title or "") + " " + (text or "")[:400]
     for ev, rx in _EV_PATTERNS:
         if rx.search(blob):

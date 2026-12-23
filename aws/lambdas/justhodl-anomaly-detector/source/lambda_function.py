@@ -74,7 +74,7 @@ except Exception:
 # CONSTANTS
 # ═══════════════════════════════════════════════════════════════════════
 
-VERSION = "3.0.0"  # institutional expansion: +15 FRED detectors (NFCI/ANFCI/STLFSI4/real yields/inflation expectations/recession nowcasts/balance-sheet liquidity/CNY/VXN/GVZ/OVX/mortgage rates) + Net Liquidity composite detector
+VERSION = "3.0.1"  # institutional expansion: +15 FRED detectors (NFCI/ANFCI/STLFSI4/real yields/inflation expectations/recession nowcasts/balance-sheet liquidity/CNY/VXN/GVZ/OVX/mortgage rates) + Net Liquidity composite detector
 
 S3_BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "signals/anomalies.json"
@@ -85,6 +85,9 @@ POLY_KEY = os.environ.get("POLY_KEY", "")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
+RANK_YEARS = 5
+RANK_DAYS = RANK_YEARS * 366                 # the window of every five-year rank
+FRED_LOOKBACK_DAYS = RANK_DAYS + 170         # so a monthly series has the 60 readings the detector needs
 SEVERITY_TIERS = [("EXTREME", 5.0), ("HIGH", 3.5), ("MEDIUM", 2.5), ("LOW", 2.0)]
 DEDUPE_HOURS = 12
 
@@ -144,7 +147,7 @@ def fetch_polygon_ohlcv(symbol, lookback_days=120):
     end = datetime.now(timezone.utc).date()
     start = end - timedelta(days=lookback_days)
     url = (f"https://api.polygon.io/v2/aggs/ticker/{symbol}/range/1/day/"
-           f"{start}/{end}?adjusted=true&sort=asc&limit=500&apiKey={POLY_KEY}")
+           f"{start}/{end}?adjusted=true&sort=asc&limit=5000&apiKey={POLY_KEY}")
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "JustHodl-AD/2.0"})
         with urllib.request.urlopen(req, timeout=10) as r:
@@ -198,6 +201,32 @@ def percentile_rank(value, history):
     if not history: return None
     below = sum(1 for h in history if h < value)
     return round(100 * below / len(history), 1)
+
+
+def _day(d):
+    return datetime.strptime(str(d)[:10], "%Y-%m-%d").date()
+
+
+def since_days(data, days):
+    """The values of [{"date", "value"}] from the last `days` days, counted from the newest reading."""
+    if not data: return []
+    end = _day(data[-1]["date"])
+    return [d["value"] for d in data if (end - _day(d["date"])).days <= days]
+
+
+def rank_years(data):
+    """How many years the five-year rank really covers (some series are only served for three)."""
+    if len(data) < 2: return None
+    return round(min(RANK_YEARS, (_day(data[-1]["date"]) - _day(data[0]["date"])).days / 365.25), 1)
+
+
+def week_step(data):
+    """How many readings make one week: 5 for a daily series, 1 for a weekly one, None for a monthly one."""
+    tail = [_day(d["date"]) for d in data[-12:]]
+    gaps = sorted((b - a).days for a, b in zip(tail, tail[1:]))
+    if not gaps: return None
+    mid = gaps[len(gaps) // 2]
+    return 5 if mid <= 4 else 1 if mid <= 10 else None
 
 
 def classify_severity(abs_z):
@@ -276,7 +305,7 @@ FRED_DETECTORS = [
      "interp_pos": "TGA building — Treasury draining liquidity from markets.",
      "interp_neg": "TGA drawing down — Treasury releasing liquidity into markets."},
     {"id": "RRPONTSYD", "category": "funding",
-     "name": "Reverse Repo Operations", "unit": "$mn",
+     "name": "Reverse Repo Operations", "unit": "$bn",
      "interp_pos": "RRP rising — money market funds parking cash at Fed, liquidity drain.",
      "interp_neg": "RRP falling — cash leaving Fed RRP, market liquidity returning."},
 
@@ -355,14 +384,15 @@ def run_fred_detector(cfg, data):
 
     week_change = None
     change_z = None
-    if len(values) >= 6:
-        week_change = values[-1] - values[-6]
-        changes = [values[i] - values[i-5] for i in range(5, len(values) - 1)]
+    step = week_step(data)
+    if step and len(values) >= step + 1:
+        week_change = values[-1] - values[-1 - step]
+        changes = [values[i] - values[i-step] for i in range(step, len(values) - 1)]
         if changes:
             change_z, _, _, _ = z_score(changes + [week_change], lookback=min(180, len(changes)))
 
-    pct_1y = percentile_rank(current, values[-min(252, len(values)):])
-    pct_5y = percentile_rank(current, values)
+    pct_1y = percentile_rank(current, since_days(data, 366))
+    pct_5y = percentile_rank(current, since_days(data, RANK_DAYS))
 
     inverted = cfg.get("watch_inversion") and current < 0
     just_inverted = False
@@ -377,7 +407,7 @@ def run_fred_detector(cfg, data):
         "mean60": _round(mean60),
         "1w_change": _round(week_change),
         "1w_change_z": _round(change_z, 2),
-        "pct_rank_1y": pct_1y, "pct_rank_5y": pct_5y,
+        "pct_rank_1y": pct_1y, "pct_rank_5y": pct_5y, "pct_rank_years": rank_years(data),
         "inverted": inverted, "just_inverted": just_inverted,
     }
 
@@ -412,7 +442,7 @@ def run_fred_detector(cfg, data):
             "series_id": cfg["id"], "severity": severity,
             "z_score": _round(max_abs_z, 2),
             "current_value": _round(current),
-            "details": f"{cfg['name']} = {current:.3f}{cfg.get('unit','')} · " + " · ".join(triggers),
+            "details": f"{cfg['name']} = " + (f"{current / 1000:,.0f}k" if cfg.get("unit") == "k" else f"{current:.3f}{cfg.get('unit','')}") + " · " + " · ".join(triggers),
             "implication": implication,
             "pct_rank_5y": pct_5y,
         }
@@ -490,7 +520,7 @@ def run_ratio_detector(cfg, bars_num, bars_den):
         "z60": _round(z60, 2), "z180": _round(z180, 2),
         "1w_change_pct": _round(week_change, 2),
         "1w_change_z": _round(change_z, 2),
-        "pct_rank_5y": pct_5y,
+        "pct_rank_5y": pct_5y, "pct_rank_years": round(min(RANK_YEARS, len(ratios) / 252.0), 1),
         "numerator": cfg["numerator"], "denominator": cfg["denominator"],
     }
 
@@ -563,6 +593,7 @@ def detect_cross_asset_divergence():
         "asset_returns_1w": returns,
         "spy_tlt_corr_30d": _round(spy_tlt_corr, 3),
         "signs_aligned": all_up or all_down,
+        "checked": True,      # read and judged: no flag then means calm, not "no reading"
     }
 
     # Sign alignment anomaly
@@ -731,7 +762,7 @@ def detect_vix_skew():
 
 def detect_credit_spreads():
     SPREADS = [("BAMLH0A0HYM2", "HY OAS"), ("BAMLC0A4CBBB", "BBB OAS")]
-    series_data = batch_fetch_fred([s[0] for s in SPREADS], 500)
+    series_data = batch_fetch_fred([s[0] for s in SPREADS], FRED_LOOKBACK_DAYS)
     anomalies, metrics = [], {}
     for series_id, short_name in SPREADS:
         data = series_data.get(series_id, [])
@@ -751,20 +782,23 @@ def detect_credit_spreads():
             "level_z": _round(level_z, 2),
             "1w_change": _round(week_change, 3),
             "1w_change_z": _round(change_z, 2),
-            "pct_rank_5y": percentile_rank(values[-1], values),
+            "pct_rank_5y": percentile_rank(values[-1], since_days(data, RANK_DAYS)),
+            "pct_rank_years": rank_years(data),
             "as_of": data[-1]["date"],
         }
 
-        max_z = 0
+        max_z, lead_z = 0, 0
         triggers = []
         if level_z is not None and abs(level_z) >= 2.0:
             triggers.append(f"level z={level_z:.2f}")
-            max_z = max(max_z, abs(level_z))
+            max_z, lead_z = abs(level_z), level_z
         if change_z is not None and abs(change_z) >= 2.0:
             triggers.append(f"1w chg z={change_z:.2f}")
-            max_z = max(max_z, abs(change_z))
+            if abs(change_z) > max_z:
+                max_z, lead_z = abs(change_z), change_z
         if max_z >= 2.0:
-            direction = "Blowout" if ((change_z or 0) > 0 or (level_z or 0) > 0) else "Compression"
+            # the reading that raised the flag names it: a spread that fell fast is not a blowout because it is still wide
+            direction = "Blowout" if lead_z > 0 else "Compression"
             sev = classify_severity(max_z)
             if sev:
                 anomalies.append({
@@ -815,7 +849,7 @@ def detect_bond_volatility():
 
 
 def detect_crypto_signal():
-    bars = fetch_polygon_ohlcv("X:BTCUSD", 90) or fetch_polygon_ohlcv("BITO", 90) or fetch_polygon_ohlcv("GBTC", 90)
+    bars = fetch_polygon_ohlcv("X:BTCUSD", 200) or fetch_polygon_ohlcv("BITO", 200) or fetch_polygon_ohlcv("GBTC", 200)
     if len(bars) < 30: return None, {"err": "no BTC data"}
     closes = [b["c"] for b in bars]
     returns = [(closes[i] / closes[i-1] - 1) for i in range(1, len(closes))]
@@ -934,7 +968,7 @@ def detect_net_liquidity():
 
     Returns 1w change z-score over 180-day history of weekly changes.
     """
-    series = batch_fetch_fred(["WALCL", "WTREGEN", "RRPONTSYD"], 600)
+    series = batch_fetch_fred(["WALCL", "WTREGEN", "RRPONTSYD"], RANK_DAYS)
     walcl = series.get("WALCL", [])
     tga = series.get("WTREGEN", [])
     rrp = series.get("RRPONTSYD", [])
@@ -947,14 +981,15 @@ def detect_net_liquidity():
     common = sorted(set(walcl_by) & set(tga_by) & set(rrp_by))
     if len(common) < 50: return None, {"err": f"common dates {len(common)}"}
 
-    # Compute net liquidity timeseries (in $bn for readability)
-    net_liq = [(walcl_by[d] - tga_by[d] - rrp_by[d]) / 1000.0 for d in common]
+    # Net liquidity in $bn. FRED serves WALCL and WTREGEN in millions and RRPONTSYD in billions; the dates common to all
+    # three are the weekly Wednesdays, so one step back is one week.
+    net_liq = [(walcl_by[d] - tga_by[d]) / 1000.0 - rrp_by[d] for d in common]
     current = net_liq[-1]
-    prior_week = net_liq[-6] if len(net_liq) >= 6 else net_liq[0]
+    prior_week = net_liq[-2]
     w_change = current - prior_week
     # Weekly changes for z-score
-    weekly_changes = [net_liq[i] - net_liq[i-5] for i in range(5, len(net_liq))]
-    z, mean, _, _ = z_score(weekly_changes + [w_change])
+    weekly_changes = [net_liq[i] - net_liq[i-1] for i in range(1, len(net_liq))]
+    z, mean, _, _ = z_score(weekly_changes)
     # Also percentile rank current level over 5y
     pct_5y = percentile_rank(current, net_liq)
     metric = {
@@ -964,7 +999,7 @@ def detect_net_liquidity():
         "pct_rank_5y": pct_5y,
         "walcl_bn": _round(walcl_by[common[-1]] / 1000, 1),
         "tga_bn": _round(tga_by[common[-1]] / 1000, 1),
-        "rrp_bn": _round(rrp_by[common[-1]] / 1000, 1),
+        "rrp_bn": _round(rrp_by[common[-1]], 1),
         "as_of": common[-1],
     }
     if z is None: return None, metric
@@ -1018,17 +1053,23 @@ def compute_stress_score(metrics_by_cat, anomalies):
                 if isinstance(z, (int, float)):
                     zs.append(abs(z))
         if not zs:
-            contributions[category] = 0.0
+            # judged and nothing found = calm (0); nothing could be read = no reading, and its weight is left out
+            judged = any(isinstance(m, dict) and m.get("checked") for m in (metrics_by_cat.get(category) or {}).values())
+            contributions[category] = 0.0 if judged else None
             continue
         max_z = max(zs)
         # Convert max z to 0-100 contribution
         cat_stress = min(100, max_z * 18 + (max_z ** 2) * 1.5)
         contributions[category] = round(cat_stress, 1)
-    weighted = sum(contributions[c] * STRESS_WEIGHTS[c] for c in STRESS_WEIGHTS)
-    return round(weighted, 1), contributions
+    read = [c for c in STRESS_WEIGHTS if contributions[c] is not None]
+    used = sum(STRESS_WEIGHTS[c] for c in read)
+    if used < 0.5:      # less than half of the score could be read
+        return None, contributions
+    return round(sum(contributions[c] * STRESS_WEIGHTS[c] for c in read) / used, 1), contributions
 
 
 def stress_interp(score):
+    if score is None: return "No reading — too few categories could be measured."
     if score < 20: return "Goldilocks — markets calm across the board."
     if score < 40: return "Normal — typical market noise, no warnings."
     if score < 60: return "Elevated — multiple metrics showing stress, watch closely."
@@ -1128,7 +1169,7 @@ def lambda_handler(event, context):
 
     # ─── Config-driven FRED detectors ───
     t0 = time.time()
-    fred_data = batch_fetch_fred([c["id"] for c in FRED_DETECTORS], lookback_days=600)
+    fred_data = batch_fetch_fred([c["id"] for c in FRED_DETECTORS], lookback_days=FRED_LOOKBACK_DAYS)
     for cfg in FRED_DETECTORS:
         try:
             anomaly, metric = run_fred_detector(cfg, fred_data.get(cfg["id"], []))
@@ -1143,7 +1184,7 @@ def lambda_handler(event, context):
     # ─── Ratio detectors ───
     t0 = time.time()
     ratio_symbols = list({s for c in RATIO_DETECTORS for s in (c["numerator"], c["denominator"])})
-    ratio_bars = batch_fetch_polygon(ratio_symbols, 120)
+    ratio_bars = batch_fetch_polygon(ratio_symbols, RANK_DAYS)
     for cfg in RATIO_DETECTORS:
         try:
             anomaly, metric = run_ratio_detector(cfg,
@@ -1211,8 +1252,8 @@ def lambda_handler(event, context):
 
     if chat_id and TELEGRAM_TOKEN:
         # Crisis cluster
-        if len(high_or_above) >= 3 or stress_score >= 60:
-            crisis_key = f"crisis_bucket_{int(stress_score // 10)}"
+        if len(high_or_above) >= 3 or (stress_score or 0) >= 60:
+            crisis_key = f"crisis_bucket_{int((stress_score or 0) // 10)}"
             if should_alert(history, crisis_key):
                 if send_telegram(format_crisis(high_or_above, stress_score), chat_id):
                     history[crisis_key] = now_iso

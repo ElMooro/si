@@ -135,8 +135,12 @@ def build(inputs, originals):
         api = native.parse('tpex_openapi', originals[probe['evidence']['key']], probe)
         matching = points['tpex'].get(api['date'])
         if matching:
-            same = all(api[k] == matching[k] for k in ('buy_twd', 'sell_twd', 'net_twd'))
+            # The figure this engine publishes is the net. The two copies can count the same crossed trades
+            # on both sides (seen 2026-12-23), which moves buys and sells equally and leaves the net as it is.
+            same = api['net_twd'] == matching['net_twd']
+            gross = int(matching['buy_twd']) - int(api['buy_twd'])
             comparison = {'status': 'agree' if same else 'disagree', 'date': api['date'],
+                'compared': 'net_twd', 'buy_and_sell_difference_twd': str(gross),
                 'openapi_original': api['original'], 'daily_report_original': matching['original'],
                 'independent_evidence': False, 'note': 'Two copies of the same TPEx report, one evidence family.'}
     tw, otc = [board_view(b, points[b], inputs['legacy_rows'].get(b, {}), stamp,

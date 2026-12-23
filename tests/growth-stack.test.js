@@ -115,5 +115,5 @@ test("growth gaps are not book-to-bill and whole predecessor files remain preser
   for(const [name,hash] of [['jh-growth-stack.js','3b164cf329593212a8e41f67d7cf013e40737d11f202284019ed1298162972b4'],['billings-crpo.html','6e80cea745ac4e841f5535327f4342a6f3b9dae086b93d71974b82c227561e45']]){
     const raw=fs.readFileSync(path.join(__dirname,'fixtures/pre-billings-integrity-'+name+'.txt'));assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),hash);
   }
-  const html=fs.readFileSync(path.join(__dirname,'../billings-crpo.html'),'utf8');assert.match(html,/RPO–revenue growth gap/);assert.match(html,/history omits start dates/);assert.match(html,/unqualified estimate/);assert.doesNotMatch(html,/next-year sales path/);
+  const html=fs.readFileSync(path.join(__dirname,'../billings-crpo.html'),'utf8');assert.match(html,/RPO–revenue growth gap/);assert.match(html,/start and end of each full year of revenue/);assert.match(html,/unqualified estimate/);assert.doesNotMatch(html,/next-year sales path/);
 });

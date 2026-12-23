@@ -31,9 +31,10 @@ from decimal import Decimal
 
 import boto3
 
+import split_heal  # aws/shared: the recorded split calendar
 from signals_emit import log_signal
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/equity-ftd.json"
 UA = {"User-Agent": "JustHodl research admin@justhodl.ai"}
@@ -124,6 +125,26 @@ def fetch_history(max_files=6):
         except Exception as e:  # noqa: BLE001
             print(f"[ftd] {tag}: {str(e)[:60]}")
         time.sleep(0.3)
+    return files
+
+
+def on_todays_shares(files, recorded, today=None):
+    """Fails settled before a recorded split are counted in the old shares: put them on today's count, in place, so a
+    split is not read as a jump in fails (SNDK, 8 for 1 on 2026-11-20: 89 times the usual level, really about 11).
+    Dollar values keep each day's own price and quantity. v1.1.1."""
+    today = today or datetime.now(timezone.utc).date().isoformat()
+    for sym, events in ((recorded or {}).get("by") or {}).items():
+        events = [(day[:10].replace("-", ""), f) for day, f in events if day[:10] <= today and f > 0]
+        for fl in files if events else []:
+            e = fl["per"].get(sym)
+            if not e:
+                continue
+            for d in e["days"]:
+                for day, f in events:
+                    if d.replace("-", "") < day:
+                        e["days"][d] = e["days"][d] / f
+            e["days"] = {d: int(round(q)) for d, q in e["days"].items()}
+            e["q"] = sum(e["days"].values())
     return files
 
 
@@ -268,6 +289,7 @@ def lambda_handler(event, context):
                "generated_at": datetime.now(timezone.utc).isoformat()}
         print(json.dumps(out))
         return out
+    on_todays_shares(files, split_heal.load_recorded(S3, BUCKET))
     rows, quals = evaluate(files, lambda s: vol_price(s, key), ctx_fn=book_context)
     logged, sigs = 0, []
     tbl = ddb.Table("justhodl-signals")

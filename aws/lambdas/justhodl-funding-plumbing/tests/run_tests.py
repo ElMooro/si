@@ -34,8 +34,8 @@ def series(values):
     return [("2026-12-%02d" % (28 - i), v) for i, v in enumerate(values)]
 
 
-def run(tga_millions):
-    base = {"walcl": [6.6e6] * 10, "reserves": [3.0e6] * 10, "rrp": [5.0] * 10, "sofr": [3.9] * 10,
+def run(tga_millions, reserves=3.0e6, walcl=None):
+    base = {"walcl": walcl or [6.6e6] * 10, "reserves": [reserves] * 10, "rrp": [5.0] * 10, "sofr": [3.9] * 10,
             "sofr99": [4.0] * 10, "sofr75": [3.92] * 10, "iorb": [3.9] * 10, "effr": [3.88] * 10, "tga": tga_millions}
     ids = {v: k for k, v in L.SERIES.items()}
     L.fred = lambda sid, n=80: series(base[ids[sid]])
@@ -55,6 +55,16 @@ class TgaTests(unittest.TestCase):
         doc = run([900000.0, 860000.0, 820000.0, 790000.0, 750000.0])       # +$150B over four weeks
         self.assertIn("rising", doc["signals"]["tga"]["note"].lower())
         self.assertEqual(doc["signals"]["tga"]["chg_4wk_usd_b"], 150)
+
+    def test_reserves_are_judged_against_the_range_of_estimates(self):
+        note = lambda r: run([962000.0] * 5, reserves=r)["signals"]["reserves"]["note"]
+        self.assertIn("inside the range", note(2.996e6))          # $3.00T was called "BELOW LCLoR, danger"
+        self.assertIn("BELOW every estimate", note(2.6e6))
+        self.assertIn("above every estimate", note(3.6e6))
+
+    def test_the_balance_sheet_change_is_written_in_billions(self):
+        doc = run([962000.0] * 5, walcl=[6.556e6] + [6.6e6] * 9)
+        self.assertIn("(-44B over 8wk)", doc["signals"]["balance_sheet"]["note"])
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ Reads the trade journal weekly and:
      - Win rate + Wilson 95% confidence interval
      - Mean / median / std / skew / kurtosis of returns
      - Sharpe + Sortino (annualized)
-     - Expectancy + profit factor + max drawdown
+     - Expectancy + profit factor + worst pick
      - t-statistic + p-value for return ≠ 0
      - Hit rate premium vs SPY base rate (same window)
      - Regime-stratified breakdown (NORMAL / ELEVATED / HIGH / CRISIS)
@@ -104,7 +104,7 @@ from collections import defaultdict
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # ─── S3 keys ───
 S3_BUCKET = "justhodl-dashboard-live"
@@ -216,16 +216,6 @@ def wilson_ci(wins, n, confidence=0.95):
     center = (p + z * z / (2 * n)) / denom
     half = z * math.sqrt((p * (1 - p) / n) + (z * z / (4 * n * n))) / denom
     return (max(0, center - half), min(1, center + half))
-
-def max_drawdown(returns):
-    if not returns: return None
-    equity = 1.0; peak = 1.0; max_dd = 0
-    for r in returns:
-        equity *= (1 + r / 100.0) if abs(r) > 1 else (1 + r)
-        if equity > peak: peak = equity
-        dd = (equity / peak) - 1
-        if dd < max_dd: max_dd = dd
-    return max_dd
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -397,8 +387,11 @@ def analyze_strategy(strategy, calls, spy_returns):
     sum_losses = abs(sum(losses)) if losses else 0
     base["profit_factor"] = round(sum_wins / sum_losses, 3) if sum_losses > 0 else None
 
-    md = max_drawdown(returns_30d)
-    if md is not None: base["max_drawdown_pct"] = round(md * 100, 2)
+    # The 30-day holds overlap, so chaining them one after another is no portfolio anyone could have held (it printed
+    # falls of -99% to -100%). No drawdown can be known from this list; the worst single pick can.
+    base["max_drawdown_pct"] = None
+    base["max_drawdown_note"] = "not measurable: the 30-day holds overlap"
+    base["worst_pick_30d_pct"] = round(min(returns_30d), 2)
 
     if sigma and sigma > 0:
         t_stat = mu / (sigma / math.sqrt(n_eval))
@@ -532,11 +525,15 @@ def factor_attribution_regression(calls, horizon=30):
     return out
 
 
-def compute_proposed_weights(current_weights, attribution, n_obs):
+def compute_proposed_weights(current_weights, attribution, n_obs, ic=None):
     if not attribution.get("data_implied_weights"):
         return None, None, ["no_attribution_regression"]
     implied = attribution["data_implied_weights"]
     lam = min(n_obs / SHRINKAGE_DIVISOR, MAX_SHRINKAGE)
+    # 2026-12-23: a factor whose own scores came before significantly worse 30-day returns is never raised, whatever its
+    # coefficient in the joint regression says (insiders was proposed at 15% from 11% with a 30-day match of -0.09).
+    wrong_way = {c for c in current_weights if ((ic or {}).get(c) or {}).get("30d", {}).get("significant_05")
+                 and (ic[c]["30d"].get("ic") or 0) < 0}
     proposed = {}
     for comp, current in current_weights.items():
         if comp not in implied:
@@ -549,13 +546,17 @@ def compute_proposed_weights(current_weights, attribution, n_obs):
         proposed[comp] = round(new_w, 4)
     total = sum(proposed.values())
     if total > 0:
-        proposed = {c: round(w / total, 4) for c, w in proposed.items()}
+        held = {c: min(proposed[c], current_weights[c]) for c in wrong_way}
+        rest = sum(w for c, w in proposed.items() if c not in held)
+        room = 1.0 - sum(held.values())
+        proposed = {c: round(held[c] if c in held else (w / rest * room if rest > 0 else w), 4) for c, w in proposed.items()}
     deltas = {c: round(proposed[c] - current_weights[c], 4) for c in current_weights}
     guardrails = {
         "shrinkage_lambda": round(lam, 4), "n_obs_used": n_obs,
         "shrinkage_divisor": SHRINKAGE_DIVISOR,
         "max_shift_pp": MAX_WEIGHT_SHIFT,
         "floor": WEIGHT_FLOOR, "ceiling": WEIGHT_CEILING,
+        "not_raised_wrong_way_30d": sorted(wrong_way),
         "renormalized": abs(sum(proposed.values()) - 1.0) < 0.01,
     }
     return proposed, deltas, guardrails
@@ -661,7 +662,7 @@ def lambda_handler(event, context):
     proposed_weights, deltas, guardrails = None, None, None
     if n_for_update >= MIN_OBS_FOR_WEIGHT_UPDATE:
         proposed_weights, deltas, guardrails = compute_proposed_weights(
-            current_weights, attribution, n_for_update)
+            current_weights, attribution, n_for_update, ic_results)
         print(f"  proposed weights computed (n={n_for_update}, λ={guardrails['shrinkage_lambda']})")
     else:
         guardrails = {"insufficient_obs": True, "n_obs": n_for_update,

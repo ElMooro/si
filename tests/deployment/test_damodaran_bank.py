@@ -40,8 +40,8 @@ def _served_to_anyone(key):
 
 def test_the_three_engine_suites_pass():
     assert "22 tests passed" in _run(BANK / "tests/run_tests.py")
-    assert "8 tests passed" in _run(EVA / "tests/run_tests.py")
-    assert "5 tests passed" in _run(GFV / "tests/run_tests.py")
+    assert "9 tests passed" in _run(EVA / "tests/run_tests.py")
+    assert "7 tests passed" in _run(GFV / "tests/run_tests.py")
 
 
 def test_the_bank_runs_once_a_day_and_starts_nothing():
@@ -90,7 +90,7 @@ def test_the_eva_engine_reads_the_premium_from_the_warehouse_and_says_so():
     eva = (EVA / "source/lambda_function.py").read_text()
     key = re.search(r'PREMIUM_KEY = os\.environ\.get\("PREMIUM_KEY", "([^"]+)"\)', bank).group(1)
     assert 'ERP_KEY = "%s"' % key in eva, "the engine reads the key the bank writes"
-    assert 'VERSION = "1.3.0"' in eva and "set_premium(premium_from_bank())" in eva and "erp_pct=None" in eva and 'erp_pct = _ERP["pct"]' in eva
+    assert 'VERSION = "1.3.1"' in eva and "set_premium(premium_from_bank())" in eva and "erp_pct=None" in eva and 'erp_pct = _ERP["pct"]' in eva
     assert "ERP_MAX_AGE_DAYS = 75" in eva and "not 1.0 <= pct <= 12.0" in eva, "a stale or impossible figure is not used"
     assert '"equity_risk_premium_pct": _ERP["pct"]' in eva and '"erp_fixed": bool(_ERP.get("fixed"))' in eva and '"source_erp": premium_words()' in eva
     assert "(hardcoded)" not in eva and "Damodaran 2026 implied equity risk premium" not in eva, "no fixed figure carries his name any more"
@@ -158,7 +158,7 @@ def test_a_beta_no_cost_of_equity_can_be_built_on_is_replaced_and_the_output_say
 
 def test_gf_value_discounts_at_the_industry_cost_of_capital_and_keeps_the_flat_rate_only_as_a_fallback():
     gfv = (GFV / "source/lambda_function.py").read_text()
-    assert 'VERSION = "1.2.0"' in gfv and "WACC_DEFAULT = 0.09" in gfv and "RATE_LOW, RATE_HIGH = 0.03, 0.20" in gfv and "import dam_industry as _ind" in gfv
+    assert 'VERSION = "1.2.1"' in gfv and "WACC_DEFAULT = 0.09" in gfv and "RATE_LOW, RATE_HIGH = 0.03, 0.20" in gfv and "import dam_industry as _ind" in gfv
     order = [gfv.index(x) for x in ('if ind.is_financial(symbol):', 'ind.figure(industry, "cost_of_equity", RATE_LOW, RATE_HIGH)', 'return round(r, 4), "industry equity", industry',
                                     'ind.figure(industry, "cost_of_capital", RATE_LOW, RATE_HIGH)', 'ind.market("cost_of_capital", RATE_LOW, RATE_HIGH)', 'return WACC_DEFAULT, "fixed", None')]
     assert order == sorted(order), "a financial company's cost of equity, then the industry's cost of capital, then the whole market's, then the flat rate"

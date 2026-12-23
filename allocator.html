@@ -289,7 +289,11 @@ async function load(){
       <div class="pct">${w.toFixed(1)}%</div>
     </div>`;
   }).join("");
+  const wNote = document.createElement("div");
+  wNote.style.cssText = "margin-top:10px;font-size:12px;line-height:1.5;color:var(--yellow)";
+  wNote.textContent = snap.weights_note || "";
   document.getElementById("weights").innerHTML = weightsHtml;
+  if(snap.weights_note) document.getElementById("weights").appendChild(wNote);
 
   // Rules
   const ruleResults = snap.rule_results || {};

@@ -66,6 +66,7 @@ STATE MACHINE
   ELEVATED_CHANGES         3+ NEW risks across the universe OR 1 >=70
   ROUTINE_UPDATES          NEW risks present but all <70 severity
   STATIC                   no material changes detected
+  NO_READING               fewer than half of the filings could be read
 
 OUTPUT
 ──────
@@ -100,7 +101,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/sec-filing-diff.json"
 S3_CACHE_PREFIX = "sec-filings-cache/"
@@ -494,7 +495,9 @@ def lambda_handler(event=None, context=None):
 
     high_severity_alerts.sort(key=lambda x: -(x.get("severity") or 0))
 
-    if n_critical >= 1 or any(a["severity"] >= 80
+    if n_ok < 0.5 * len(RESEARCH_UNIVERSE):
+        state = "NO_READING"        # most filings could not be read: finding nothing in them is not "no change"
+    elif n_critical >= 1 or any(a["severity"] >= 80
                                  for a in high_severity_alerts):
         state = "CRITICAL_FILING_CHANGE"
     elif n_elevated >= 1 or len(high_severity_alerts) >= 3:

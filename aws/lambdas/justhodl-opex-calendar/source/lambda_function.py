@@ -10,8 +10,6 @@ to round levels.
 ACADEMIC BASIS:
  - Lakonishok et al. (2007), Bollen-Whaley (2004): persistent OPEX-week
    anomaly with directional bias in S&P 500
- - Goldman GS Macro 2023: post-quarterly-OPEX week shows +0.9% mean
-   return (1989-2023), win-rate 65%
  - Brogaard-Han-Won (2023): 0DTE pinning to max-pain strike on expiry day
  - Spotgamma / SqueezeMetrics: dealer gamma flips bracket OPEX
  - Goldman Sachs (Rubner 2023): roughly $750B notional rolls in monthly OPEX;
@@ -23,7 +21,7 @@ STATE MACHINE (per trading session):
    OPEX_WEEK         T-1, T (3rd Friday)
                      Bias = SHORT_VOL (long iron condors at max-pain)
    POST_OPEX         T+1 to T+5 trading days after
-                     Bias = LONG_BIAS (unpin release; historical +0.4%/week)
+                     Bias = LONG_BIAS only when the engine's own test backs it
    QUAD_WITCHING     Mar/Jun/Sep/Dec OPEX weeks
                      Bias = MAX_CAUTION (size-down, double-checked exits)
    NORMAL            All other sessions
@@ -32,7 +30,7 @@ INSTRUMENTS:
    PRE_OPEX                 Iron condor SPY at 0.10/0.10 deltas
    OPEX_DAY                 0DTE iron condor at max-pain +/- 2 strikes
    POST_OPEX                SPY 1M calls, SPXL/UPRO (leveraged)
-   QUAD_WITCHING POST       Same but full size; historically best week
+   QUAD_WITCHING POST       As POST_OPEX, judged on quarterly expiries alone
    POST_OPEX_FAILURE        Quick reversal -- buy puts on first red close
 
 INPUT DATA (real, no fake):
@@ -96,9 +94,31 @@ def third_friday(year, month):
     return fridays[2]  # third
 
 
+def good_friday(year):
+    """Easter Sunday (Gregorian computus) minus two days: the US market is closed."""
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    m = (32 + 2 * e + 2 * i - h - k) % 7
+    n = (a + 11 * h + 22 * m) // 451
+    month, day = divmod(h + m - 7 * n + 114, 31)
+    return dt.date(year, month, day + 1) - dt.timedelta(days=2)
+
+
+def opex_day(year, month):
+    """The monthly expiry: the third Friday, or the Thursday before it when the market is closed that Friday (Good
+    Friday; Juneteenth, a market holiday since 2022)."""
+    fri = third_friday(year, month)
+    if fri == good_friday(year) or (year >= 2022 and month == 6 and fri.day == 19):
+        return fri - dt.timedelta(days=1)
+    return fri
+
+
 def is_quad_witching(d):
-    """Quad witching = 3rd Fri of Mar/Jun/Sep/Dec."""
-    return d.month in (3, 6, 9, 12) and d == third_friday(d.year, d.month)
+    """Quad witching = the monthly expiry of Mar/Jun/Sep/Dec."""
+    return d.month in (3, 6, 9, 12) and d == opex_day(d.year, d.month)
 
 
 def trading_days_between(d1, d2):
@@ -120,7 +140,7 @@ def classify_state(today=None):
         today = dt.datetime.utcnow().date()
 
     # Find next OPEX (this month if before, else next month)
-    this_opex = third_friday(today.year, today.month)
+    this_opex = opex_day(today.year, today.month)
     if today <= this_opex:
         next_opex = this_opex
         next_year, next_month = today.year, today.month
@@ -130,7 +150,7 @@ def classify_state(today=None):
             next_year, next_month = today.year + 1, 1
         else:
             next_year, next_month = today.year, today.month + 1
-        next_opex = third_friday(next_year, next_month)
+        next_opex = opex_day(next_year, next_month)
 
     days_to_opex = trading_days_between(today, next_opex)
     is_quad = is_quad_witching(next_opex)
@@ -140,7 +160,7 @@ def classify_state(today=None):
         prior_year, prior_month = today.year - 1, 12
     else:
         prior_year, prior_month = today.year, today.month - 1
-    prior_opex = third_friday(prior_year, prior_month)
+    prior_opex = opex_day(prior_year, prior_month)
     # check if this month's OPEX is already passed
     if today > this_opex:
         prior_opex = this_opex
@@ -148,7 +168,7 @@ def classify_state(today=None):
     days_since_prior = trading_days_between(prior_opex, today)
 
     # State logic
-    if days_to_opex == 0 and today.weekday() == 4:
+    if days_to_opex == 0 and today == next_opex:
         state = "OPEX_DAY"
     elif 1 <= days_to_opex <= 1:
         state = "OPEX_WEEK"
@@ -308,7 +328,7 @@ def backtest_opex_weeks(hist):
     for y in years:
         for m in range(1, 13):
             try:
-                fri = third_friday(y, m)
+                fri = opex_day(y, m)
             except IndexError:
                 continue
             fri_s = fri.isoformat()
@@ -359,59 +379,44 @@ def backtest_opex_weeks(hist):
 # =====================================================================
 # Trade ticket (state-aware)
 # =====================================================================
-STATE_PRIORS = {
-    "NORMAL": {
-        "bias": "neutral",
-        "1m": {"return_pct": 0.6, "win_rate_pct": 56, "basis": "S&P 500 baseline drift"},
-        "3m": {"return_pct": 2.0, "win_rate_pct": 60, "basis": "S&P 500 baseline drift"},
-        "12m": {"return_pct": 9.0, "win_rate_pct": 70, "basis": "Long-run equity premium"},
-    },
-    "PRE_OPEX": {
-        "bias": "pin_to_max_pain",
-        "1m": {"return_pct": 0.3, "win_rate_pct": 52, "basis": "Pin compression suppresses range"},
-        "3m": {"return_pct": 2.0, "win_rate_pct": 60, "basis": "Resolves to baseline post-OPEX"},
-        "12m": {"return_pct": 9.0, "win_rate_pct": 70, "basis": "Long-run equity premium"},
-    },
-    "OPEX_WEEK": {
-        "bias": "pin_to_max_pain",
-        "1m": {"return_pct": 0.3, "win_rate_pct": 50, "basis": "Compression in expiry week"},
-        "3m": {"return_pct": 1.8, "win_rate_pct": 60, "basis": "Post-OPEX week historically +0.4%"},
-        "12m": {"return_pct": 9.0, "win_rate_pct": 70, "basis": "Equity premium"},
-    },
-    "OPEX_DAY": {
-        "bias": "pin_to_max_pain",
-        "1m": {"return_pct": 0.8, "win_rate_pct": 60, "basis": "Post-OPEX unpinning + drift"},
-        "3m": {"return_pct": 2.5, "win_rate_pct": 64, "basis": "Post-OPEX week effect"},
-        "12m": {"return_pct": 9.0, "win_rate_pct": 70, "basis": "Equity premium"},
-    },
-    "POST_OPEX": {
-        "bias": "long_drift",
-        "1m": {"return_pct": 1.2, "win_rate_pct": 64, "basis": "Post-OPEX week S&P 500 +0.4% mean (1989-2023)"},
-        "3m": {"return_pct": 2.7, "win_rate_pct": 66, "basis": "Post-OPEX drift compounds"},
-        "12m": {"return_pct": 9.5, "win_rate_pct": 70, "basis": "Equity premium + post-OPEX edge"},
-    },
-    "QUAD_WITCHING_PRE_OPEX": {
-        "bias": "max_caution_pin",
-        "1m": {"return_pct": 0.2, "win_rate_pct": 50, "basis": "Quad witching highest pin pressure"},
-        "3m": {"return_pct": 2.5, "win_rate_pct": 65, "basis": "Post-quad rebound bias"},
-        "12m": {"return_pct": 9.0, "win_rate_pct": 70, "basis": "Equity premium"},
-    },
-    "QUAD_WITCHING_OPEX_WEEK": {
-        "bias": "max_caution_pin",
-        "1m": {"return_pct": 0.2, "win_rate_pct": 50, "basis": "Quad witching peak pin"},
-        "3m": {"return_pct": 2.7, "win_rate_pct": 67, "basis": "Post-quad week historically best (+0.9%)"},
-        "12m": {"return_pct": 9.0, "win_rate_pct": 70, "basis": "Equity premium"},
-    },
-    "QUAD_WITCHING_OPEX_DAY": {
-        "bias": "post_quad_long",
-        "1m": {"return_pct": 1.5, "win_rate_pct": 66, "basis": "Best post-OPEX week historically"},
-        "3m": {"return_pct": 3.2, "win_rate_pct": 68, "basis": "Post-quad drift"},
-        "12m": {"return_pct": 9.5, "win_rate_pct": 70, "basis": "Equity premium"},
-    },
-}
+HORIZONS = (("1m", 21), ("3m", 63), ("12m", 252))
 
 
-def build_trade_ticket(state, mp, calendar):
+def forward_after_state(hist, state):
+    """What SPY did after past days in the same state, measured on the price history the engine reads. Replaces a table of
+    typed-in averages that carried the count of another test (2026-12-23)."""
+    rows = sorted((h for h in hist or [] if h.get("date") and h.get("close")), key=lambda h: h["date"])
+    hits, runs, prev = [], 0, None
+    for i, h in enumerate(rows):
+        try:
+            same = classify_state(dt.date.fromisoformat(h["date"][:10]))["state"] == state
+        except ValueError:
+            continue
+        if same:
+            hits.append(i)
+            runs += 1 if prev != i - 1 else 0
+            prev = i
+    out = {}
+    for name, n in HORIZONS:
+        vals = [(rows[i + n]["close"] / rows[i]["close"] - 1) * 100 for i in hits if i + n < len(rows)]
+        out[name] = {"return_pct": round(sum(vals) / len(vals), 2) if vals else None,
+                     "win_rate_pct": round(100.0 * sum(1 for v in vals if v > 0) / len(vals), 1) if vals else None,
+                     "n": len(vals),
+                     "basis": (f"SPY over the next {n} sessions after {len(vals)} past days in this state since {rows[hits[0]]['date'][:4]}, "
+                               f"in {runs} separate stretches" if vals else "no past days to measure")}
+    return out
+
+
+def record_after_expiry(backtest, quad):
+    """(words, whether it backs a buy) from the engine's own test of the week after an expiry."""
+    r = (backtest or {}).get("post_quad_witch_5d" if quad else "post_opex_5d") or {}
+    if not r.get("n") or r.get("mean") is None:
+        return "The week after past expiries could not be measured today.", False
+    return (f"In the week after {r['n']} past {'quarterly ' if quad else ''}expiries SPY moved {r['mean']:+.2f}% on average and rose "
+            f"{r['win_rate_pct']:.0f}% of the time.", r["mean"] > 0 and r["win_rate_pct"] > 50)
+
+
+def build_trade_ticket(state, mp, calendar, backtest=None):
     """State-aware trade ticket."""
     pin = mp.get("max_pain") if mp else None
     cur = mp.get("current_price") if mp else None
@@ -463,19 +468,24 @@ def build_trade_ticket(state, mp, calendar):
                 "Roll 30d calls if SPY +2% post-OPEX",
             ],
         }
+    words, backed = record_after_expiry(backtest, is_quad_witching(dt.date.fromisoformat(calendar["prior_opex"])))
+    if state == "POST_OPEX" and not backed:
+        return {
+            "primary": {"instrument": "Wait. The record does not back a buy after this expiry.", "thesis": words,
+                        "size_guidance": "n/a", "max_loss": "n/a", "expected_horizon": "n/a", "expected_return_basis": words},
+            "exit_rules": ["Re-engage at PRE_OPEX state (T-5 to OPEX)"],
+        }
     if state in ("POST_OPEX",):
         return {
             "primary": {
                 "instrument": "SPY shares OR SPXL 2x long",
                 "thesis": (
-                    "Post-OPEX unpinning + historical post-OPEX week effect. "
-                    "1989-2023 average +0.4% next 5 days, 64% win rate. "
-                    "Quad-witching weeks: +0.9% next 5 days."
+                    "Options that held prices in place have expired. " + words
                 ),
-                "size_guidance": "1.0-2.0% NAV; full size if post-quad",
+                "size_guidance": "1.0-2.0% NAV",
                 "max_loss": "10% trailing stop",
                 "expected_horizon": "5 trading days",
-                "expected_return_basis": "Goldman/Rubner 2023 post-OPEX week study",
+                "expected_return_basis": words,
             },
             "options_alt": {
                 "instrument": "SPY weekly 0.30-delta calls",
@@ -514,22 +524,22 @@ def build_why_now(state, calendar, mp, priors, backtest):
     s = f"### OPEX Calendar State: **{state.replace('_', ' ').title()}**\n\n"
     s += f"**Next OPEX:** {calendar['next_opex']} ({calendar['days_to_next_opex_trading']} trading days away)\n\n"
     if calendar["is_next_quad_witching"]:
-        s += "**This is QUAD-WITCHING** -- the strongest OPEX setup of the quarter. "
-        s += "Roughly $1.5T+ in notional rolls; post-quad week historically the best.\n\n"
+        s += "**This is QUAD-WITCHING**: index futures, index options and stock options expire together.\n\n"
     s += "**Why this matters:**\n"
     s += ("Options dealers hedge gamma exposure by buying/selling SPY around the expiry. "
-          "This creates predictable pin behaviour into expiry and predictable release after. "
-          "Goldman, Rubner, and SpotGamma all publish this same edge institutionally; "
-          "it's the most reliable monthly calendar anomaly in markets.\n\n")
+          "That can hold prices near a strike into expiry and let them go after it. "
+          "What the engine measured itself is below; it is a lean, not a rule.\n\n")
     if mp and mp.get("max_pain"):
         s += f"**Live max-pain (next expiry):** ${mp['max_pain']} (current SPY ${mp.get('current_price','?'):.2f}, "
         s += f"{abs(mp.get('pin_distance_pct',0) or 0):.2f}% "
         s += "above" if (mp.get("pin_distance_pct") or 0) > 0 else "below"
         s += f" pin). {mp.get('n_contracts',0)} contracts analyzed.\n\n"
     s += "**Forward expectations by horizon:**\n"
-    s += f"- **Next 1 month:** {priors['1m']['return_pct']:+.1f}% SPY ({priors['1m']['win_rate_pct']:.0f}% win)\n"
-    s += f"- **Next quarter:** {priors['3m']['return_pct']:+.1f}% ({priors['3m']['win_rate_pct']:.0f}% win)\n"
-    s += f"- **Next year:** {priors['12m']['return_pct']:+.1f}% ({priors['12m']['win_rate_pct']:.0f}% win)\n\n"
+    for key, name in (("1m", "Next 1 month"), ("3m", "Next quarter"), ("12m", "Next year")):
+        p = priors.get(key) or {}
+        s += (f"- **{name}:** {p['return_pct']:+.1f}% SPY ({p['win_rate_pct']:.0f}% win, {p['n']} past days in this state)\n"
+              if p.get("return_pct") is not None else f"- **{name}:** not measured\n")
+    s += "\n"
     if backtest and backtest.get("post_opex_5d", {}).get("n"):
         po = backtest["post_opex_5d"]
         s += "**Live backtest (5y SPY):**\n"
@@ -602,10 +612,10 @@ def lambda_handler(event, context):
     backtest = backtest_opex_weeks(hist)
 
     # Forward priors
-    priors = STATE_PRIORS.get(state, STATE_PRIORS["NORMAL"])
+    priors = forward_after_state(hist, state)
 
     # Trade
-    trade = build_trade_ticket(state, mp, calendar)
+    trade = build_trade_ticket(state, mp, calendar, backtest)
 
     # Signal strength: weight on regime intensity
     intensity = 0
@@ -643,11 +653,7 @@ def lambda_handler(event, context):
          "weight": 0.10},
     ]
 
-    forward = {
-        "1m": dict(priors["1m"], n=backtest.get("post_opex_5d", {}).get("n", 0)),
-        "3m": dict(priors["3m"], n=backtest.get("post_opex_5d", {}).get("n", 0)),
-        "12m": dict(priors["12m"], n=backtest.get("post_opex_5d", {}).get("n", 0)),
-    }
+    forward = priors
 
     historical_episodes = [
         {"date": e["fri"], "label": "post-OPEX 5d", "fwd_5d_pct": e["ret_pct"],
@@ -663,7 +669,9 @@ def lambda_handler(event, context):
     # when spot dislocates from pin in the final OPEX day (pin breaks =
     # volatility-amplifying flow). NEUTRAL otherwise.
     _pin_dist = abs(mp.get("pin_distance_pct") or 0) if mp else 0
-    if state in ("OPEX_WEEK", "QUAD_WITCHING") and _pin_dist <= 0.5:
+    if not (mp and mp.get("n_contracts")):
+        dealer_gex_proxy = None          # no contracts read: no reading of how dealers stand
+    elif state in ("OPEX_WEEK", "QUAD_WITCHING_OPEX_WEEK") and _pin_dist <= 0.5:
         dealer_gex_proxy = "LONG_GAMMA"
     elif state in ("OPEX_DAY", "QUAD_WITCHING_OPEX_DAY") and _pin_dist > 1.0:
         dealer_gex_proxy = "SHORT_GAMMA"
@@ -674,7 +682,7 @@ def lambda_handler(event, context):
 
     output = {
         "engine": "opex-calendar",
-        "version": "1.1",
+        "version": "1.2",
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
         "state": state,
         "previous_state": prev_state,
@@ -684,6 +692,7 @@ def lambda_handler(event, context):
         "days_to_next_opex": calendar.get("days_to_next_opex_trading"),
         "max_pain": (mp.get("max_pain") if mp else None),
         "dealer_gex_proxy": dealer_gex_proxy,
+        "dealer_gex_note": None if dealer_gex_proxy else "no reading: no option contracts were read",
         "calendar": calendar,
         "current_readings": {
             "next_opex": calendar["next_opex"],
@@ -714,7 +723,6 @@ def lambda_handler(event, context):
         "sources": [
             "Polygon options chain (real OI + max-pain calculation)",
             "FMP /stable/ SPY OHLC 5y for backtest",
-            "Goldman Sachs / Rubner 2023 post-OPEX week study",
             "Lakonishok et al. 2007; Bollen-Whaley 2004 OPEX anomalies",
             "SpotGamma / SqueezeMetrics dealer gamma research",
         ],

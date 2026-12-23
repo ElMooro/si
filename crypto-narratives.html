@@ -49,7 +49,7 @@ nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
 <div class="container">
   <header>
     <h1>🧬 Crypto Narratives</h1>
-    <p class="subtitle">Crypto trades by <b>narrative</b> — AI, RWA, DePIN, L2s, restaking, memecoins — not by individual coin. This ranks every CoinMarketCap sector by 24h aggregate momentum, so you see what's rotating in and out. <b>Breadth</b> — the share of narratives in the green — tells you whether it's a broad bid or a selective, rotational tape.</p>
+    <p class="subtitle">Crypto trades by <b>narrative</b> — AI, RWA, DePIN, L2s, restaking, memecoins — not by individual coin. This ranks every CoinMarketCap sector by the 24h change in its total value, so you see what's rotating in and out. <b>Breadth</b> — the share of narratives whose value rose — tells you whether it's a broad bid or a selective, rotational tape.</p>
     <nav class="crumbs">
       <a href="/index.html">desk</a>
       <a href="/intelligence/">intelligence</a>
@@ -77,11 +77,11 @@ function stColor(s){return s==="RISK-ON ROTATION"?"var(--green)":s==="RISK-OFF"?
 function rows(list){
   if(!list||!list.length)return `<div class="loading">no data</div>`;
   return list.map(c=>{
-    const v=c.avg_price_change_24h, col=v>0?"var(--green)":v<0?"var(--red)":"var(--mute)";
+    const v=c.market_cap_change_24h, a=c.avg_price_change_24h, col=v>0?"var(--green)":v<0?"var(--red)":"var(--mute)";
     return `<div class="row">
       <div>
         <div class="nm">${esc(c.name)}</div>
-        <div class="meta">${c.num_tokens} tokens · ${mc(c.market_cap)} · vol ${c.volume_change_24h>0?"+":""}${c.volume_change_24h}%</div>
+        <div class="meta">${c.num_tokens} tokens · ${mc(c.market_cap)} · vol ${c.volume_change_24h>0?"+":""}${c.volume_change_24h}%${a!=null?` · average coin ${a>0?"+":""}${a}%`:""}</div>
       </div>
       <div class="chg" style="color:${col}">${v>0?"+":""}${v}%</div>
     </div>`;

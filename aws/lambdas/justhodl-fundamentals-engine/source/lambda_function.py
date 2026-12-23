@@ -84,6 +84,15 @@ def _first(x):
     return {}
 
 
+def _regions(record):
+    """The geographic record without the business segments some filers put in it (Prologis' "Real Estate Operations
+    Segment" is not a region)."""
+    rec = dict(_first(record))
+    if isinstance(rec.get("data"), dict):
+        rec["data"] = {k: v for k, v in rec["data"].items() if not str(k).strip().lower().endswith("segment")}
+    return rec
+
+
 def _mix(record):
     """Turn an FMP segmentation record into {label: pct} + metadata."""
     rec = _first(record)
@@ -115,6 +124,10 @@ def analyse(ticker):
         price = (dcf.get("price") or dcf.get("Stock Price")
                  or dcf.get("stockPrice"))
         dcf_val = dcf.get("dcf") or dcf.get("dcfValue")
+        # The model carries today's cash losses forward for ever: a worth below zero is not a value of the shares.
+        dcf_raw, dcf_note = dcf_val, None
+        if dcf_val is not None and float(dcf_val) <= 0:
+            dcf_val, dcf_note = None, "no value: the model gives a worth below zero for a company that is losing cash"
         gap = None
         if price and dcf_val:
             gap = round((float(dcf_val) - float(price)) / float(price) * 100, 1)
@@ -135,13 +148,15 @@ def analyse(ticker):
         else:
             q_label = None
 
-        geo_mix, top_region, top_region_pct, n_regions, fy = _mix(geo)
+        geo_mix, top_region, top_region_pct, n_regions, fy = _mix(_regions(geo))
         prod_mix, top_product, top_product_pct, n_products, _ = _mix(prod)
 
         return {
             "ticker": ticker,
             "price": round(float(price), 2) if price else None,
             "dcf": round(float(dcf_val), 2) if dcf_val else None,
+            "dcf_model_raw": round(float(dcf_raw), 2) if dcf_raw is not None else None,
+            "dcf_note": dcf_note,
             "dcf_gap_pct": gap,
             "valuation_label": val_label,
             "altman_z": az,
@@ -199,6 +214,7 @@ def lambda_handler(event, context):
                                if c["quality_label"] == "DISTRESS RISK"),
         "n_strong_quality": sum(1 for c in companies
                                 if c["quality_label"] == "STRONG"),
+        "n_without_dcf_value": sum(1 for c in companies if c["dcf_gap_pct"] is None),
         "avg_dcf_gap_pct": round(sum(gaps) / len(gaps), 1) if gaps else None,
     }
 

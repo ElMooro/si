@@ -30,7 +30,8 @@ from decimal import Decimal
 S3 = boto3.client("s3", "us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/crypto-confluence.json"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
+MAX_AGE_DAYS = 2.5    # every source runs at least daily; an older reading is not today's signal
 
 # (file, dimension, [lists], score_key|None, score_div, filter|None, base_strength)
 BULL = [
@@ -69,6 +70,21 @@ def _idof(it):
     return norm(it.get("ticker") or it.get("coin") or it.get("symbol") or it.get("name"))
 
 
+def _stamp(d):
+    return str((d or {}).get("generated_at") or (d or {}).get("as_of") or "")
+
+
+def _too_old(d, now=None):
+    """True when the document says when it was made and that is over MAX_AGE_DAYS ago."""
+    try:
+        t = datetime.fromisoformat(_stamp(d).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    return ((now or datetime.now(timezone.utc)) - t).total_seconds() > MAX_AGE_DAYS * 86400
+
+
 def collect(spec):
     hits, seen = {}, []
     for fn, dim, lists, skey, sdiv, filt, base in spec:
@@ -76,8 +92,12 @@ def collect(spec):
         if not d:
             seen.append({"engine": fn[:-5], "dimension": dim, "ok": False})
             continue
+        if _too_old(d):
+            seen.append({"engine": fn[:-5], "dimension": dim, "ok": False, "asof": _stamp(d)[:10],
+                         "reason": "older than %s days, not counted" % MAX_AGE_DAYS})
+            continue
         seen.append({"engine": fn[:-5], "dimension": dim, "ok": True,
-                     "asof": str(d.get("generated_at") or "")[:10]})
+                     "asof": _stamp(d)[:10]})
         for L in lists:
             for it in (d.get(L) or []):
                 if not isinstance(it, dict):
@@ -113,6 +133,9 @@ def market_context():
     sbf = _read("data/stablecoin-flow.json") or {}
     alt = _read("data/altseason.json") or {}
     nar = _read("data/crypto-narratives.json") or {}
+    nar_asof = _stamp(nar)[:16]
+    if _too_old(nar):
+        nar = {}
     tilt = 0
     liq_regime = str(liq.get("regime") or "")
     if "DRY-POWDER" in liq_regime.upper() or "LOADED" in liq_regime.upper():
@@ -197,6 +220,7 @@ def market_context():
         "liquidity": liq.get("regime"), "dump_risk": dump, "dump_risk_level": cyc.get("risk_level"),
         "stablecoin_flow": sbf.get("state"), "altseason_composite": alt.get("composite"),
         "narrative_stance": nar.get("stance"), "narrative_breadth_pct": nar.get("narrative_breadth_pct"),
+        "narrative_as_of": nar_asof or None,
         "vol_regime": (dvol.get("btc") or {}).get("regime"), "vol_trend": (dvol.get("btc") or {}).get("trend"),
         "options_skew": (opts.get("btc") or {}).get("interpretation"),
         "vol_term": ((opts.get("btc") or {}).get("term_structure") or {}).get("regime"),

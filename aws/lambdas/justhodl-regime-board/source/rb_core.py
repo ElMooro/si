@@ -372,6 +372,26 @@ class Usual:
         mu = s1 / n
         return int(n), mu, math.sqrt(max(s2 / n - mu * mu, 0.0))
 
+    def log_sd(self, sym, h, i):
+        """Standard deviation of the log total return over h months, start months 0..i (None when fewer than 2)."""
+        if i < 0:
+            return None
+        xs = [math.log(1.0 + x[1]) for x in self.p.fwd(sym, h)[: i + 1] if x is not None and x[1] > -1.0]
+        if len(xs) < 2:
+            return None
+        m = sum(xs) / len(xs)
+        return math.sqrt(sum((x - m) ** 2 for x in xs) / len(xs))
+
+
+def outcome_range(total, cash, log_sd):
+    """(bad case 1 in 10, good case 1 in 10, chance of beating bills) for an expected total return, with outcomes spread
+    evenly in logs around it, so a loss can never be larger than the money put in."""
+    if not (is_num(total) and is_num(log_sd)) or total <= -1.0 or log_sd <= 0:
+        return None, None, None
+    mid = math.log(1.0 + total) - log_sd * log_sd / 2.0
+    beat = 0.5 * (1 + math.erf((mid - math.log(1.0 + cash)) / log_sd / math.sqrt(2)))
+    return math.exp(mid - 1.2816 * log_sd) - 1.0, math.exp(mid + 1.2816 * log_sd) - 1.0, beat
+
 
 def quantile(xs, q):
     xs = sorted(xs)

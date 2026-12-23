@@ -31,7 +31,7 @@ def publication(raw,prior_raw=None):
         return {'status':'pending_original_schedule_archived_publication','generated_at':p.get('generated_at'),
                 'version':p.get('version'),'bytes':len(raw),'sha256':store.reference(raw)['sha256'],
                 'publication_history_verified':False,'investment_authority':False}
-    if p.get('version') not in ('1.2.0','1.3.0') or not original.same(p.get('source_files'),store.source_identity()):
+    if p.get('version') not in ('1.2.0','1.3.0','1.3.1') or not original.same(p.get('source_files'),store.source_identity()):
         raise ValueError('Exact publication compiler required')
     prior=store.decode(prior_raw) if prior_raw is not None else None
     if prior_raw is not None and (not isinstance(prior,dict) or not isinstance(prior.get('by_ticker'),dict)):

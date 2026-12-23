@@ -42,8 +42,8 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.3.2"
-MARKER = "spx-beaters v1.3.2 descriptive research, forecasts unqualified"
+VERSION = "1.3.3"
+MARKER = "spx-beaters v1.3.3 descriptive research, forecasts unqualified"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/spx-beaters.json"
 LEDGER_KEY = "spx-beaters/weekly-closes.json"
@@ -474,14 +474,14 @@ def scan():
     diag["feeds"]["stock_buying"] = len(sb_map)
 
     bs = _g("data/best-setups.json") or {}
-    bs_rows = rows_of(bs, "setups", "rows", "top", "best_setups")
+    bs_rows = rows_of(bs, "top_setups", "setups", "rows", "top", "best_setups")
     bs_rank = {tick_of(r): i + 1 for i, r in enumerate(bs_rows)
                if tick_of(r)}
     diag["feeds"]["best_setups"] = len(bs_rank)
 
     mr = _g("data/master-ranker.json") or {}
-    mr_rows = rows_of(mr, "rankings", "top", "rows", "tickers",
-                      "results")
+    mr_rows = rows_of(mr, "top_tickers", "rankings", "top", "rows",
+                      "tickers", "results")
     mr_rank = {tick_of(r): i + 1 for i, r in enumerate(mr_rows)
                if isinstance(r, dict) and tick_of(r)}
     diag["feeds"]["master_ranker"] = len(mr_rank)
@@ -497,7 +497,7 @@ def scan():
 
     ca = _g("data/congress-alpha.json") or {}
     ca_set = set()
-    for r in rows_of(ca, "signals", "rows", "buys"):
+    for r in rows_of(ca, "plans", "signals", "rows", "buys"):
         if isinstance(r, dict) and tick_of(r):
             ca_set.add(tick_of(r))
     diag["feeds"]["congress_alpha"] = len(ca_set)
@@ -1183,10 +1183,8 @@ def scan():
                              if isinstance(rg.get("verdict"), dict)
                              else rg.get("sizing")),
         "risk_gate_state": rg.get("state") or rg.get("regime"),
-        "rotation_regime": (rot.get("regime")
-                            or (rot.get("l1") or {}).get("regime")
-                            if isinstance(rot.get("l1"), dict)
-                            else rot.get("regime")),
+        "rotation_regime": (((rot.get("layer1_regime") or {}).get("quadrant") or {}).get("regime")
+                            or rot.get("regime")),
         "spx_erp_ttm_pct": ((sp.get("macro_cross") or {})
                             .get("erp_ttm_pct")),
         "spx_rule_of_20": ((sp.get("macro_cross") or {})

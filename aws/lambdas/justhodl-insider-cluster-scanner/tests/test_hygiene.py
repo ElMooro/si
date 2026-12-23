@@ -136,7 +136,7 @@ def test_the_rule_at_its_edges():
 def test_the_engine_publishes_the_cleaned_list_and_says_what_it_set_aside():
     out = run()
     h, s = out["hygiene"], out["stats"]
-    assert out["version"] == "2.2.0" and h["applied"] is True and h["n_feed_purchase_rows"] == 175 and h["n_filing_lines"] == 52
+    assert out["version"] == "2.2.1" and h["applied"] is True and h["n_feed_purchase_rows"] == 175 and h["n_filing_lines"] == 52
     assert [a["ticker"] for a in sorted(h["set_aside"], key=lambda a: a["ticker"])] == ["AASP", "LONA"] and h["n_set_aside"] == 2
     assert h["merged_filings"] == [{"cik": "0001567892", "kept": "MNK", "also_filed_as": ["MNKKQ", "MNKPF"], "n_transactions": 4}]
     assert s["n_feed_purchase_rows"] == 175 and s["n_buy_transactions"] == 50, "filing lines counted once (it counted feed rows)"
@@ -157,6 +157,14 @@ def test_the_engine_publishes_the_cleaned_list_and_says_what_it_set_aside():
     assert bh["n_off_tape"] == 2 and sorted((t["price_check"], t["security"]) for t in bh["transactions"]) == [("in_range", "Class B common stock"), ("off_tape", "Class A common stock"), ("off_tape", "Class A common stock")]
     assert all("price_check" in t for c in out["clusters"] for t in c["transactions"])
     assert out["schema_version"] == "2.1" and out["method"] == "insider_cluster_scanner_v2" and "tape" in h and "rule" in h
+
+
+def test_lines_that_are_no_trade_of_their_own():
+    buy = {"ticker": "NNI", "cik": "1258602", "insider_name": "DUNLAP MICHAEL S", "role": "Director", "shares": 16054, "price": 108.115, "value": 1735678.21, "txn_date": "2026-12-17", "filed_date": "2026-12-21", "accession": "a"}
+    late = dict(buy, ticker="BGDE", cik="2", txn_date="2026-12-24")
+    kept, aside = hygiene.not_trades([buy, dict(buy, shares=500), late], [dict(buy, accession="b")])
+    assert [t["shares"] for t in kept] == [500] and [w[:8] for _, w in aside] == ["the same", "dated 20"]
+    assert hygiene.not_trades([buy], [dict(buy, price=36.0)])[1] == [], "another price is another trade"
 
 
 def test_hygiene_never_blocks_the_engine_and_needs_no_book():

@@ -62,11 +62,12 @@ except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 import json
 import os
+import re
 import time
 import urllib.request
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
@@ -88,6 +89,11 @@ BAND_PCT = 0.025        # FTSE banding: 2.5% of R3000E cumulative cap each side
 AUM_R2000 = 2.6e12
 AUM_R1000 = 2.4e12
 AUM_SP500 = 1.15e13
+# Assets that follow the Russell 2000 by rule are measured, not assumed: the funds below, as our fund census holds them.
+# (The $2.6T above is money measured against the index, active managers included; using it as tracking money made every
+# forced flow 72% of the company.) Index mandates outside funds are not in it, so the flow is a lower bound.
+R2000_TRACKERS = ("IWM", "VTWO", "IWN", "IWO", "VTWV", "VTWG", "RSSL")
+ETF_CENSUS_KEY = "data/etf-census-matrix.json"
 # approximate total float-adjusted market cap of each index (USD)
 IDXCAP_R2000 = 3.6e12
 IDXCAP_R1000 = 5.6e13
@@ -114,6 +120,15 @@ def num(v):
         return f if f == f else None
     except (TypeError, ValueError):
         return None
+
+
+def sp500_type_ok(r):
+    """False for what the S&P 500 does not take: a limited partnership (EPD, MPLX, ET), or the second share class of a
+    member (BRK-A)."""
+    name = str(r.get("name") or "").strip()
+    if re.search(r"(\bL\.?\s?P\.?|\bpartners(hip)?,? (l\.?p\.?)?)$", name, re.I):
+        return False
+    return not re.match(r"^BRK", str(r.get("symbol") or ""))
 
 
 # ---- 1. pull the full eligible US equity universe -------------------------
@@ -187,10 +202,37 @@ def fetch_1y(sym):
 
 
 # ---- 3. forced-flow edge scoring ------------------------------------------
+def r2000_tracking_assets():
+    """(assets in dollars of the Russell 2000 funds the census holds, their tickers), or (None, []) when it has none."""
+    try:
+        m = json.loads(s3.get_object(Bucket=S3_BUCKET, Key=ETF_CENSUS_KEY)["Body"].read())
+        aum = dict(zip(m["tickers"], m["cols"]["aum_usd_m"]))
+    except Exception:  # noqa: BLE001
+        return None, []
+    held = {t: num(aum.get(t)) for t in R2000_TRACKERS if (num(aum.get(t)) or 0) > 0}
+    if "IWM" not in held:
+        return None, []
+    return sum(held.values()) * 1e6, sorted(held)
+
+
+def next_reconstitution(today):
+    """The next date Russell index changes take effect: the fourth Friday of June or, since 2026, the second Friday of
+    December (FTSE Russell notice of November 5, 2025)."""
+    out = []
+    for year in (today.year, today.year + 1):
+        for month, nth in ((6, 4), (12, 2)):
+            first = date(year, month, 1)
+            out.append(first + timedelta(days=(4 - first.weekday()) % 7 + 7 * (nth - 1)))
+    return min(d for d in out if d >= today)
+
+
 def flow_edge(cap, dollar_adv, aum, idx_cap, move_abs):
     """Estimate the passive rebalance flow into/out of a name as a multiple
     of its daily dollar volume, then fold in how decisively it has moved."""
-    weight = cap / idx_cap if idx_cap > 0 else 0.0
+    if not aum or not idx_cap:                   # tracking money not known: no flow, score on the other two parts
+        thin = 1.0 if dollar_adv < 3e6 else (0.6 if dollar_adv < 1.5e7 else 0.25)
+        return round(100.0 * (0.30 * min(move_abs / 0.6, 1.0) + 0.15 * thin) / 0.45, 1), None, None
+    weight = cap / idx_cap
     flow_usd = weight * aum
     adv = max(dollar_adv, 5e5)
     days = flow_usd / adv                       # days of ADV to absorb
@@ -281,7 +323,7 @@ def lambda_handler(event, context):
     if fv_sp500:
         sp_members |= fv_sp500  # Finviz ground-truth S&P 500 members
     sp_cand = [r for r in uni
-               if r["market_cap"] >= SP500_MIN_CAP
+               if r["market_cap"] >= SP500_MIN_CAP and sp500_type_ok(r)
                and r["symbol"] not in sp_members
                and r["dollar_adv"] >= 1.5e7][:60]
 
@@ -294,6 +336,8 @@ def lambda_handler(event, context):
     n_with_chg = sum(1 for v in chg.values() if v is not None)
 
     promotions, demotions, adds, deletes = [], [], [], []
+    aum_r2000, tracker_funds = r2000_tracking_assets()
+    idxcap_r2000 = sum(r["market_cap"] for r in uni[R1000_N:R3000_N])
 
     for r in cand:
         sym = r["symbol"]
@@ -315,7 +359,7 @@ def lambda_handler(event, context):
                 # fell out of large-cap land -> demotion into the R2000
                 sc, days, flow = flow_edge(
                     r["market_cap"], r["dollar_adv"],
-                    AUM_R2000, IDXCAP_R2000, abs(mv))
+                    aum_r2000, idxcap_r2000, abs(mv))
                 base.update({
                     "event": "DEMOTION  Russell 1000 -> 2000",
                     "direction": "BULLISH",
@@ -332,7 +376,7 @@ def lambda_handler(event, context):
                 # rallied up into large-cap land -> graduation out of R2000
                 sc, days, flow = flow_edge(
                     r["market_cap"], r["dollar_adv"],
-                    AUM_R2000, IDXCAP_R2000, abs(mv))
+                    aum_r2000, idxcap_r2000, abs(mv))
                 base.update({
                     "event": "GRADUATION  Russell 2000 -> 1000",
                     "direction": "BEARISH",
@@ -349,7 +393,7 @@ def lambda_handler(event, context):
             if mv <= MOVE_DN and rank > R3000_N - 250:
                 sc, days, flow = flow_edge(
                     r["market_cap"], r["dollar_adv"],
-                    AUM_R2000, IDXCAP_R2000, abs(mv))
+                    aum_r2000, idxcap_r2000, abs(mv))
                 base.update({
                     "event": "DELETION  dropping out of the Russell 2000",
                     "direction": "BEARISH",
@@ -364,7 +408,7 @@ def lambda_handler(event, context):
             elif mv >= MOVE_UP and R3000_N - 120 <= rank <= R3000_N + 320:
                 sc, days, flow = flow_edge(
                     r["market_cap"], r["dollar_adv"],
-                    AUM_R2000, IDXCAP_R2000, abs(mv))
+                    aum_r2000, idxcap_r2000, abs(mv))
                 base.update({
                     "event": "ADDITION  entering the Russell 2000",
                     "direction": "BULLISH",
@@ -478,12 +522,12 @@ def lambda_handler(event, context):
         "headline": headline,
         "reconstitution": {
             "index_family": "FTSE Russell US indices",
-            "next_effective_date": "2026-06-26",
-            "note": ("Rank day for the 2026 reconstitution has already "
-                     "passed (first Friday of May); FTSE Russell publishes "
-                     "preliminary add/delete lists through June with the "
-                     "reconstitution effective after the close on the last "
-                     "Friday of June. Index membership below is reconstructed "
+            "next_effective_date": next_reconstitution(datetime.now(timezone.utc).date()).isoformat(),
+            "note": ("Changes to the Russell US indexes take effect after "
+                     "the close on the fourth Friday of June and, since "
+                     "2026, the second Friday of December; FTSE Russell "
+                     "publishes the preliminary lists in the weeks before. "
+                     "Index membership below is reconstructed "
                      "from live total market caps as a forward projection, "
                      "not the official list."),
         },
@@ -494,6 +538,12 @@ def lambda_handler(event, context):
             "russell_1000_breakpoint_cap_bil": round(bp_1000_cap / 1e9, 3),
             "russell_3000_breakpoint_cap_bil": round(bp_3000_cap / 1e9, 3),
             "ftse_band_pct_each_side": BAND_PCT * 100,
+        },
+        "tracking_money": {
+            "russell_2000_funds_usd": aum_r2000, "funds": tracker_funds,
+            "russell_2000_value_usd": round(idxcap_r2000),
+            "share_of_each_company_pct": (round(aum_r2000 / idxcap_r2000 * 100, 2) if aum_r2000 and idxcap_r2000 else None),
+            "note": "Funds only: index mandates outside funds are not counted, so the forced flow is a lower bound.",
         },
         "n_additions": len(adds),
         "n_demotions": len(demotions),

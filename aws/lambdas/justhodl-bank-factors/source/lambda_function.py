@@ -68,9 +68,10 @@ from botocore.config import Config
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fmp_bank  # noqa: E402  (aws/shared, bundled)
+import split_heal  # noqa: E402  (aws/shared: the recorded split calendar)
 import other_issues  # noqa: E402  (this engine: a second security of an issuer is not its common stock)
 
-VERSION = "1.0.10"
+VERSION = "1.0.11"   # 1.0.11 (2026-12-23): sessions filed before a recorded split are put on the newest share count (SNDK 21-day return read -88.6%)
 SCHEMA = "factor-book/1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/factor-book/"
@@ -731,6 +732,22 @@ def thin_floor(counts, fraction=None):
     return med * (THIN_SESSION_FRACTION if fraction is None else fraction)
 
 
+def split_in_force(seen, events, day, c):
+    """The price factor that puts a session's row on the newest share count. A session is filed once, so a split
+    executed after it is not in it. `seen` is [the newer session's day, its raw close, the factor so far] for one symbol
+    and is updated; `events` are the calendar's (execution date, price factor). A split counts only when the two raw
+    closes really step by about its factor (nearer to it than to no split), so a file already adjusted is not changed
+    twice; splits smaller than 5 for 4 are inside ordinary moves and are left."""
+    newer, c_new, factor = seen
+    for when, f in events:
+        if day < when <= newer and f > 0 and abs(math.log(f)) >= math.log(1.25) and c > 0 and c_new > 0:
+            r = math.log(c_new / c)
+            if abs(r - math.log(f)) < abs(r):
+                factor *= f
+    seen[:] = [day, c, factor]
+    return factor
+
+
 def returns_from_tape(uni, deadline, budget_s=None):
     """One pass over the newest RETURNS_SESSIONS grouped sessions of the Polygon tape (polygon-full, complete days):
     close at 0/1/5/21/63/126/252 sessions back, 52-week high/low, 20-session dollar volume and realised volatility.
@@ -751,6 +768,8 @@ def returns_from_tape(uni, deadline, budget_s=None):
         docs[key] = _grouped_rows(_get_json(key))
     floor = thin_floor([len(r) for r in docs.values() if r is not None])
     thin_skipped, last_date = [], None
+    recorded = ((split_heal.load_recorded(s3, BUCKET) or {}).get("by")) or {}
+    seen = {}                         # split symbols only: [newer day, its raw close, factor so far]
     for key in reversed(keys):                            # newest first
         if read >= RETURNS_SESSIONS:
             break
@@ -772,6 +791,12 @@ def returns_from_tape(uni, deadline, budget_s=None):
             if not sym:
                 continue
             c, h, l, v, vw = r.get("c"), r.get("h"), r.get("l"), r.get("v"), r.get("vw")
+            if sym in recorded and c:
+                f = split_in_force(seen.setdefault(sym, [day, c, 1.0]), recorded[sym], day, c)
+                if f != 1.0:
+                    c = c * f
+                    h, l, vw = (None if x is None else x * f for x in (h, l, vw))
+                    v = v / f if v else v
             if i in want and c is not None:
                 closes.setdefault(sym, {})[i] = c
             if h is not None and l is not None:
@@ -814,6 +839,7 @@ def returns_from_tape(uni, deadline, budget_s=None):
     info = {"sessions": read, "last_session": last_date, "symbols": len(out), "seconds": round(time.time() - t_start, 1), "thin_floor": floor}
     if thin_skipped:
         info["thin_skipped"] = thin_skipped[:10]
+    info["splits_adjusted"] = sorted(s for s, x in seen.items() if x[2] != 1.0)
     return out, info
 
 

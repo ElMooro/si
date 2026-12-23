@@ -65,6 +65,20 @@ def inputs(client):
 
 
 class ExchangeResearch(unittest.TestCase):
+    def test_copies_that_differ_only_in_crossed_trades_keep_the_net_live(self):
+        for net_moves, status, live in ((False, 'agree', 'LIVE'), (True, 'disagree', 'DEGRADED')):
+            c = Storage(); i = inputs(c); copy = fixture('tpex_openapi')
+            for row in copy:
+                if row['Investor'].strip() in ('外資及陸資合計', '外資及陸資(不含自營商)'):
+                    row['PurchaseAmount'] = str(int(row['PurchaseAmount']) - 1000)
+                    row['SaleAmount'] = str(int(row['SaleAmount']) - (900 if net_moves else 1000))
+                    row['Net'] = str(int(row['PurchaseAmount']) - int(row['SaleAmount']))
+            i['openapi'], _ = descriptor(c, 'tpex_openapi', copy)
+            out = model.build(i, store.originals_for(i['state'], i['openapi'], store.raw_reader(c, 'fixture')))
+            self.assertEqual(out['source_comparisons']['tpex']['status'], status)
+            self.assertEqual(out['source_comparisons']['tpex']['buy_and_sell_difference_twd'], '1000')
+            self.assertEqual(out['countries']['taiwan']['otc']['status'], live)
+
     def test_actual_original_categories_units_and_openapi_copy_reconcile(self):
         c = Storage(); i = inputs(c); out = model.build(i, store.originals_for(i['state'], i['openapi'], store.raw_reader(c, 'fixture')))
         tw = out['countries']['taiwan']; self.assertEqual(tw['latest']['net_twd'], '86994361942')

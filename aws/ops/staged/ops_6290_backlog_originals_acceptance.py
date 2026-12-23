@@ -16,7 +16,7 @@ FN=history.FN;KEY=history.KEY;BUCKET=history.BUCKET;store=history.store
 def publication(raw,s3):
     packet=store.decode(raw)
     if not isinstance(packet,dict):raise ValueError('Whole public Backlog packet required')
-    if packet.get('version')!='1.3.0':
+    if packet.get('version') not in ('1.3.0','1.3.1'):
         return {'status':'pending_original_schedule_source_capture','version':packet.get('version'),
                 'generated_at':packet.get('generated_at'),'bytes':len(raw),'sha256':store.reference(raw)['sha256'],
                 'whole_provider_http_replay_verified':False,'investment_authority':False}

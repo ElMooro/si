@@ -115,7 +115,7 @@ def test_book_facts_bank_prices_market_pass_and_labels():
     r = lf.lambda_handler({}, None)
     assert json.loads(r["body"])["ok"] is True
     out = s3.puts["data/smart-beta.json"]
-    assert out["version"] == "1.1.0" and out["book_as_of"]["tape"] == "2026-10-24" and out["n_universe"] == 3
+    assert out["version"] == "1.1.1" and out["book_as_of"]["tape"] == "2026-10-24" and out["n_universe"] == 3
     by = {x["ticker"]: x for x in out["all_tickers"]}
     a = by["AAPL"]
     assert a["facts_source"] == "factor-book (bank close)" and a["price_source"].startswith("polygon-eod bank (last session ")
@@ -167,9 +167,21 @@ def test_without_the_book_the_live_path_runs_unchanged():
     assert raw is None or (raw["twelve_minus_one_pct"] is not None and raw["annualized_vol_pct"] is not None)
 
 
+def test_a_missing_figure_does_not_help_and_a_company_counts_once():
+    lf, s3, book = boot()
+    assert lf.composite_score([90.0, 90.0, 90.0, None]) == 80.0 and lf.composite_score([90.0] * 4) == 90.0 and lf.composite_score([None] * 4) is None
+    assert [r["ticker"] for r in lf.one_per_company([{"ticker": "GOOGL"}, {"ticker": "GOOG"}, {"ticker": "KO"}])] == ["GOOGL", "KO"]
+    assert lf.one_per_company([{"ticker": "GOOG"}]) == [{"ticker": "GOOG"}]
+    lf.lambda_handler({}, None)
+    out = s3.puts["data/smart-beta.json"]
+    assert out["factor_regime"] == "NO_READING" and out["leading_factor"] is None
+
+
 if __name__ == "__main__":
+    test_a_missing_figure_does_not_help_and_a_company_counts_once()
+    print("ok test_a_missing_figure_does_not_help_and_a_company_counts_once")
     test_book_facts_bank_prices_market_pass_and_labels()
     print("ok test_book_facts_bank_prices_market_pass_and_labels")
     test_without_the_book_the_live_path_runs_unchanged()
     print("ok test_without_the_book_the_live_path_runs_unchanged")
-    print("2 tests passed")
+    print("3 tests passed")

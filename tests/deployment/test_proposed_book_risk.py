@@ -6,6 +6,7 @@ import math
 import runpy
 import sys
 import time
+import types
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -86,11 +87,12 @@ def test_actual_factor_handler_publishes_full_model_and_all_contributors():
     names=[f'S{i}' for i in range(25)]
     dates=[(NOW-timedelta(days=i)).date().isoformat() for i in range(80,0,-1)]
     cache={'loadings':{symbol:{'betas':{f:1.0 if f=='MKT' else 0.0 for f in factors},'resid_var':.0001,
-           'n_obs':70,'asof':TS,'observed_from':dates[0],'observed_through':dates[-1]} for symbol in names}}
+           'n_obs':70,'asof':TS,'price_basis':'split-healed-1','observed_from':dates[0],'observed_through':dates[-1]} for symbol in names}}
     scope=producer_functions('factor-risk',['lambda_handler','returns_from_closes','cov_matrix','matvec','quantile'],
         {'datetime':Clock,'timezone':timezone,'time':time,'math':math,'json':json,'MIN_OBS':60,'SCHEMA':'1.0','CACHE_KEY':'cache','OUT_KEY':'out',
          'ALL_ETFS':etfs,'FACTOR_NAMES':factors,'TRADING_DAYS':252,'Z95':1.645,'Z99':2.326,'ES95_MULT':2.063,'CACHE_STALE_DAYS':10,'FETCH_BUDGET_S':720,
-         'SCENARIOS':[{'name':'Stress','shock':{f:-.1 for f in factors}}],'FACTOR_HEDGE_ETF':dict(zip(factors,etfs)),'export_model':export_model})
+         'SCENARIOS':[{'name':'Stress','shock':{f:-.1 for f in factors}}],'FACTOR_HEDGE_ETF':dict(zip(factors,etfs)),'export_model':export_model,
+         'PRICE_BASIS':'split-healed-1','SPLITS':{'recorded':None,'found':[]},'s3':None,'S3_BUCKET':'b','split_heal':types.SimpleNamespace(load_recorded=lambda *a:None)})
     writes={}
     scope.update(load_equity_book=lambda:([{'symbol':symbol,'weight':.01,'sector':'Tech','name':symbol} for symbol in names],TS),
                  poly_daily_closes=lambda *a,**k:{date:100+i+math.sin(i) for i,date in enumerate(dates)},

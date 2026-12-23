@@ -51,6 +51,7 @@ from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no litera
 # ---- infrastructure constants -------------------------------------------
 S3_BUCKET = "justhodl-dashboard-live"
 REPORT_KEY = "data/vix-backwardation-trigger.json"
+RECORD_KEY = "data/vol-desk/history.json"    # weekly closes of the S&P 500, VIX, VIX9D, VIX3M and VVIX (justhodl-gamma-vol)
 STATE_SSM = "/justhodl/vix-backwardation/state"
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 TELEGRAM_TOKEN = managed_secret(('TELEGRAM_TOKEN', 'TELEGRAM_BOT_TOKEN'), ("/justhodl/telegram/bot_token",))
@@ -60,10 +61,11 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "8678089260")
 VVIX_PANIC_FLOOR = 130
 COOLDOWN_DAYS = 30
 
-# ---- curated historical backwardation events ----------------------------
-# Each event represents a documented full VIX term-structure inversion.
-# Forward SPY returns at each are computed live from FMP history -- this
-# list is just the firing dates, not the returns.
+# ---- hand-picked panics, for reference only ------------------------------
+# Known market lows, chosen after the fact. They show what followed famous
+# panics; they are NOT the trigger's record (several never met its tests) and
+# since 2026-12-23 no average or win rate is taken from them. The record is
+# read from every week's close, see rule_record().
 HISTORICAL_TRIGGER_DATES = [
     ("2008-10-24", "Lehman / GFC peak panic"),
     ("2010-05-20", "Flash Crash week"),
@@ -166,6 +168,31 @@ def compute_forward_returns(history, trigger_dates):
     return rows
 
 
+def rule_record(hist):
+    """[{date, fwd_1m_pct, ...}] for every weekly close at which the trigger's own three tests were all met, at most one
+    per cooldown. Uses only what was known that week; nothing is chosen by hand."""
+    fields = (hist or {}).get("fields") or []
+    weeks = [dict(zip(fields, r)) for r in (hist or {}).get("weekly") or []]
+    weeks = sorted((w for w in weeks if w.get("date") and w.get("spx")), key=lambda w: w["date"])
+    out, last, first = [], None, None
+    for i, w in enumerate(weeks):
+        v9, v, v3, vv = (w.get(k) for k in ("vix9d", "vix", "vix3m", "vvix"))
+        if None in (v9, v, v3, vv):
+            continue
+        first = first or w["date"]
+        d0 = datetime.strptime(w["date"], "%Y-%m-%d")
+        if evaluate_state(v9, v, v3, vv)[0] != "FIRED" or (last and (d0 - last).days < COOLDOWN_DAYS):
+            continue
+        last = d0
+        row = {"date": w["date"], "spx": w["spx"]}
+        for key, days in (("fwd_1m_pct", 30), ("fwd_3m_pct", 90), ("fwd_12m_pct", 365)):
+            end = (d0 + timedelta(days=days)).strftime("%Y-%m-%d")
+            px = next((x["spx"] for x in weeks[i + 1:] if x["date"] >= end), None)
+            row[key] = round((px / w["spx"] - 1) * 100, 2) if px else None
+        out.append(row)
+    return out, first
+
+
 def summarise_forwards(rows):
     def stats(key):
         vals = [r[key] for r in rows if r.get(key) is not None]
@@ -184,11 +211,11 @@ def summarise_forwards(rows):
         }
     return {
         "1m": dict(stats("fwd_1m_pct"),
-                   basis="next 30 calendar days SPY total return"),
+                   basis="S&P 500 price change over the next 30 days, after every weekly close that met all three tests"),
         "3m": dict(stats("fwd_3m_pct"),
-                   basis="next 90 calendar days SPY total return"),
+                   basis="S&P 500 price change over the next 90 days, after every weekly close that met all three tests"),
         "12m": dict(stats("fwd_12m_pct"),
-                    basis="next 365 calendar days SPY total return"),
+                    basis="S&P 500 price change over the next 365 days, after every weekly close that met all three tests"),
     }
 
 
@@ -271,8 +298,8 @@ def build_trade_ticket(state, spy_price, fwd):
                 "size_guidance": "5-8% of total risk capital",
                 "max_loss": "premium paid (fully defined)",
                 "expected_horizon": "30-90 days",
-                "expected_return_basis": ("Historical 3-month average "
-                                          "SPY +%s%% post-firing"
+                "expected_return_basis": ("3-month average after the same "
+                                          "setup at past weekly closes: %s%%"
                                           % (fwd_3m if fwd_3m else "?")),
             },
             "defined_risk_alt": {
@@ -348,7 +375,8 @@ def build_why_now(state, current, fwd):
     vix = current.get("vix")
     vix3m = current.get("vix3m")
     vvix = current.get("vvix")
-    n = fwd.get("3m", {}).get("n", 0)
+    n = fwd.get("1m", {}).get("n", 0)
+    since = fwd.get("since") or "2011"
 
     if state == "FIRED":
         f1 = fwd["1m"]
@@ -360,10 +388,9 @@ def build_why_now(state, current, fwd):
             "more for front-month vol (%(vix9d).1f) than for "
             "30-day (%(vix).1f) or 3-month vol (%(vix3m).1f), with "
             "VVIX at panic level %(vvix).0f.\n\n"
-            "**WHY THIS IS THE BUY:** Across %(n)d historical "
-            "backwardation events (GFC, Flash Crash, COVID, vol-"
-            "mageddon 1 + 2, SVB, gilt crisis, Aug 2024 yen carry), "
-            "SPY forward returns averaged:\n\n"
+            "**WHAT FOLLOWED BEFORE:** All three tests were met at a "
+            "week's close %(n)d times since %(since)s, which is few. "
+            "The S&P 500 then moved on average:\n\n"
             "  * **1 month**: %(f1)+0.1f%% (win rate %(wr1).0f%%)\n"
             "  * **3 months**: %(f3)+0.1f%% (win rate %(wr3).0f%%)\n"
             "  * **12 months**: %(f12)+0.1f%% (win rate %(wr12).0f%%)\n\n"
@@ -375,7 +402,7 @@ def build_why_now(state, current, fwd):
             "which means buying back the underlying. That's the price "
             "recovery."
             % {"vix9d": vix9d or 0, "vix": vix or 0, "vix3m": vix3m or 0,
-               "vvix": vvix or 0, "n": n,
+               "vvix": vvix or 0, "n": n, "since": since,
                "f1": f1.get("return_pct", 0) or 0,
                "f3": f3.get("return_pct", 0) or 0,
                "f12": f12.get("return_pct", 0) or 0,
@@ -410,13 +437,11 @@ def build_why_now(state, current, fwd):
         "**NULL -- no setup.** The VIX term structure is in normal "
         "contango (VIX9D %(vix9d).2f < VIX %(vix).2f < VIX3M "
         "%(vix3m).2f). No capitulation, no signal.\n\n"
-        "This trigger has fired %(n)d times in the last 17 years. "
-        "When it does, forward returns are extraordinary "
-        "(see Forward Expectations table). Until then, this "
-        "dashboard waits. **This is a feature, not a bug** -- "
-        "the rarity is what makes the edge real."
+        "All three tests were met at a week's close %(n)d times since "
+        "%(since)s, so what followed (see the Forward Expectations "
+        "table) rests on few cases."
         % {"vix9d": vix9d or 0, "vix": vix or 0, "vix3m": vix3m or 0,
-           "n": n})
+           "n": n, "since": since})
 
 
 def send_telegram(message):
@@ -510,14 +535,21 @@ def lambda_handler(event, context):
     spy_hist = fetch_history("SPY", years=20)
     history_rows = compute_forward_returns(
         spy_hist, HISTORICAL_TRIGGER_DATES)
-    forward_expectations = summarise_forwards(history_rows)
+    try:
+        record = json.loads(s3.get_object(Bucket=S3_BUCKET, Key=RECORD_KEY)["Body"].read())
+    except Exception as e:
+        print("record fail: %s" % e)
+        record = {}
+    record_rows, record_from = rule_record(record)
+    forward_expectations = summarise_forwards(record_rows)
+    forward_expectations["since"] = (record_from or "")[:4] or None
 
     trade_ticket = build_trade_ticket(state, spy_price, forward_expectations)
     why_now = build_why_now(state, current_readings, forward_expectations)
 
     body = {
         "engine": "vix-backwardation-trigger",
-        "version": "1.0",
+        "version": "1.1",
         "as_of": as_of,
         "state": state,
         "prev_state": prev_state,
@@ -530,13 +562,17 @@ def lambda_handler(event, context):
         "forward_expectations": forward_expectations,
         "recommended_trade": trade_ticket,
         "why_now_explainer": why_now,
+        "rule_record": record_rows,
         "historical_episodes": history_rows,
+        "historical_episodes_note": ("picked by hand after the fact: what followed known panics, not the trigger's record; "
+                                     "no average is taken from them"),
         "methodology": (
             "Spot VIX9D, VIX, VIX3M, VIX6M, VVIX read from FMP /stable/. "
             "Trigger state machine: NULL -> WARM (VIX9D >= VIX) -> "
             "ARMED (+ VVIX > %d) -> FIRED (+ VIX > VIX3M). "
-            "Forward expectations computed live from 20y SPY history "
-            "at curated trigger dates. 30-day cooldown after firing "
+            "Forward expectations: every weekly close since 2011 at which all "
+            "three tests were met, at most one per 30 days, against the "
+            "S&P 500's price 30, 90 and 365 days later. 30-day cooldown after firing "
             "prevents re-triggering during a single capitulation "
             "episode." % VVIX_PANIC_FLOOR),
         "sources": [
@@ -560,7 +596,7 @@ def lambda_handler(event, context):
             "Full term-structure inversion confirmed.\n"
             "VIX9D %(vix9d).2f > VIX %(vix).2f > VIX3M %(vix3m).2f\n"
             "VVIX %(vvix).0f\n\n"
-            "Historical fwd 3m: +%(r3)s%% (win %(w3)s%%, "
+            "Fwd 3m after past weekly fires: %(r3)s%% (win %(w3)s%%, "
             "N=%(n)s)\n\n"
             "Once-per-cycle setup. Dashboard: "
             "https://justhodl.ai/vix-capitulation.html"

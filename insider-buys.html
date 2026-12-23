@@ -169,8 +169,8 @@ function renderSetup(s){
 
   // forward expectations strip
   html+='<div class="fwd-strip">'+
-    fwdCell('1 month', fmtPct(e1.return_pct), 'expected SPY-relative')+
-    fwdCell('3 months', fmtPct(e3.return_pct), 'win rate '+(e3.win_rate_pct||'?')+'%', 'win')+
+    fwdCell('1 month', fmtPct(e1.return_pct), 'average in published studies, against the S&P 500')+
+    fwdCell('3 months', fmtPct(e3.return_pct), 'studies: '+(e3.win_rate_pct||'?')+'% won, not this engine\u2019s record', 'win')+
     fwdCell('12 months', fmtPct(e12.return_pct), 'Lakonishok horizon')+
     fwdCell('Size tier', trade.conviction_tier, (trade.primary&&trade.primary.size_guidance)||'', 'tier')+
   '</div>';

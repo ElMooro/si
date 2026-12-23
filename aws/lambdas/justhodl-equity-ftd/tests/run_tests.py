@@ -10,6 +10,7 @@ import types
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "source")
 sys.path.insert(0, SRC)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))
 
 
 class FakeBook(types.ModuleType):
@@ -72,6 +73,18 @@ def test_rows_carry_squeeze_context_and_fall_back_to_the_books_volume_when_fmp_i
     # legacy two-tuple vol_fn and no ctx_fn still work (the decision core's old contract)
     rows3, _ = lf.evaluate(fs, lambda s: (1_000_000, 10.0))
     assert all(r["vol_source"] == "fmp" and "squeeze" not in r for r in rows3)
+
+
+def test_fails_before_a_split_are_counted_in_todays_shares():
+    """v1.1.1: SNDK split 8 for 1 on 2026-11-20; its fails read 89 times the usual level, all of it the split."""
+    lf, _ = boot()
+    fs = [{"tag": "202611b", "per": {"SNDK": {"q": 900_000, "usd": 1.0, "days": {"20261119": 100_000, "20261120": 800_000}, "desc": "SANDISK"}}}] + [
+        {"tag": t, "per": {"SNDK": {"q": 50_000, "usd": 1.0, "days": {d: 50_000}, "desc": "SANDISK"}}} for t, d in (("202611a", "20261105"), ("202610b", "20261020"), ("202610a", "20261005"))]
+    rec = {"by": {"SNDK": [("2026-11-20", 1 / 8.0)], "FUTR": [("2099-01-01", 0.5)]}}
+    lf.on_todays_shares(fs, rec, "2026-12-17")
+    assert fs[0]["per"]["SNDK"]["days"] == {"20261119": 800_000, "20261120": 800_000} and fs[0]["per"]["SNDK"]["q"] == 1_600_000
+    assert lf.spike_map(fs)["SNDK"] == (4.0, 400_000.0) and fs[0]["per"]["SNDK"]["usd"] == 1.0
+    lf.on_todays_shares(fs, None)
 
 
 def test_without_the_book_nothing_is_attached_and_the_fallback_is_honest():

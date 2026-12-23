@@ -31,7 +31,7 @@ async function load(p){try{var r=await fetch(p,{cache:"no-store"});if(!r.ok)retu
 (async function(){
   var cap=await load("/data/capex-pulse.json"),inv=await load("/data/inventory-drawdown.json"),bk=await load("/data/backlog.json");
   var by={};
-  function g(sec){sec=String(sec||"").trim()||"Unspecified";if(!by[sec])by[sec]={sec:sec,capex:[],dio:[],rpo:[],nC:0,nD:0,nR:0};return by[sec];}
+  function g(sec){sec=String(sec||"").trim()||"Unspecified";if(sec==="Financial")sec="Financial Services";if(sec==="Health Care")sec="Healthcare";if(!by[sec])by[sec]={sec:sec,capex:[],dio:[],rpo:[],nC:0,nD:0,nR:0};return by[sec];}
   ((cap&&cap.rows)||[]).forEach(function(r){var x=g(r.sector);x.nC++;x.capex.push(num(r.yoy_pct));});
   ((inv&&inv.stock_drawdown_board)||[]).forEach(function(r){var x=g(r.sector||r.industry);x.nD++;x.dio.push(num(r.dio_chg_pct));});
   var bt=(bk&&bk.by_ticker)||{};

@@ -59,6 +59,9 @@ LOSS_LIMIT_HARD = -15.0     # RED at or below
 P_BREAK_FLOOR = 0.02
 P_BREAK_CEIL = 0.60
 
+# below this share of the sleeve with a measured fall, the sleeve has no loss reading and no posture (2026-12-23)
+MIN_MEASURED_SHARE = 0.50
+
 s3 = boto3.client("s3", region_name="us-east-1")
 
 
@@ -172,18 +175,18 @@ def lambda_handler(event, context):
         carry_if_closes = round(arb_pos * spread / 100.0, 3)
         # break loss: a deal breaking can only HURT a long arb leg -- the
         # premium evaporates and the target falls to the unaffected price.
-        # It is capped at zero: if the unaffected-price estimate implies the
-        # target would rise on a break (target already below unaffected),
-        # that "gain" is a reference-price artifact and must not offset real
-        # break losses elsewhere in a downside-tail scenario.
+        # When the unaffected-price estimate sits at or above today's price
+        # it cannot be the price the target would fall back to, so the loss
+        # is unknown, not zero.
         break_loss = None
-        if downside is not None:
-            break_loss = round(min(0.0, arb_pos * downside / 100.0), 3)
+        if downside is not None and downside < 0:
+            break_loss = round(arb_pos * downside / 100.0, 3)
         # market-implied break probability  p = s / (s + |d|) -- only defined
-        # for a positive gross spread; a non-positive spread is a bump /
-        # over-completion story, not a break-probability one
+        # for a positive gross spread and a real fall on a break; a
+        # non-positive spread is a bump / over-completion story, not a
+        # break-probability one
         implied_break = None
-        if (downside is not None and spread > 0
+        if (downside is not None and downside < 0 and spread > 0
                 and (spread + abs(downside)) > 1e-6):
             implied_break = round(spread / (spread + abs(downside)), 3)
         # model break probability from the desk's deal-risk score
@@ -204,6 +207,8 @@ def lambda_handler(event, context):
             "reward_risk": d.get("reward_risk"),
             "carry_if_closes_pct": carry_if_closes,
             "break_loss_pct": break_loss,
+            "break_loss_note": (None if break_loss is not None else
+                                "not measured: no price from before the deal below today's price"),
             "implied_break_prob": implied_break,
             "model_break_prob": (round(p_break_model, 3)
                                  if p_break_model is not None else None),
@@ -217,7 +222,12 @@ def lambda_handler(event, context):
     def s(v):
         return v if isinstance(v, (int, float)) else 0.0
 
-    cluster_break = round(sum(s(p.get("break_loss_pct")) for p in live), 2)
+    live_abs = sum(abs(p["position_pct"]) for p in live)
+    measured_abs = sum(abs(p["position_pct"]) for p in live if p.get("break_loss_pct") is not None)
+    measured_share = (measured_abs / live_abs) if live_abs else 0.0
+    enough = measured_share >= MIN_MEASURED_SHARE
+    cluster_measured = round(sum(s(p.get("break_loss_pct")) for p in live), 2)
+    cluster_break = cluster_measured if enough else None
     full_close = round(sum(s(p.get("carry_if_closes_pct")) for p in live), 2)
 
     # worst-quartile: isolate the loss if just the riskiest 25% of deals
@@ -229,7 +239,7 @@ def lambda_handler(event, context):
     q = max(1, len(ranked) // 4) if ranked else 0
     worst_q_break = ranked[:q]
     worst_quartile = round(
-        sum(s(p.get("break_loss_pct")) for p in worst_q_break), 2)
+        sum(s(p.get("break_loss_pct")) for p in worst_q_break), 2) if enough else None
 
     # model-expected: probability-weighted by the desk's deal-risk score
     model_expected = 0.0
@@ -240,7 +250,7 @@ def lambda_handler(event, context):
         if pb is None or bl is None or cc is None:
             continue
         model_expected += pb * bl + (1.0 - pb) * cc
-    model_expected = round(model_expected, 3)
+    model_expected = round(model_expected, 3) if enough else None
 
     scenarios = [
         {"scenario": "Cluster break (every live deal breaks at once)",
@@ -268,7 +278,9 @@ def lambda_handler(event, context):
     top5 = by_break[:5]
 
     # ---- 5) posture -------------------------------------------------------
-    if cluster_break <= LOSS_LIMIT_HARD:
+    if cluster_break is None:
+        posture = "UNKNOWN"          # no reading: most of the sleeve has no measured loss
+    elif cluster_break <= LOSS_LIMIT_HARD:
         posture = "RED"
     elif cluster_break <= LOSS_LIMIT_SOFT:
         posture = "AMBER"
@@ -301,13 +313,20 @@ def lambda_handler(event, context):
     if risks:
         median_risk = risks[len(risks) // 2]
 
-    headline = (
-        "Merger-arb sleeve is %.1f%% of the firm book across %d live deal(s). "
-        "A full cluster break costs %.1f%% of book; the sleeve earns %.1f%% "
-        "if every deal closes. Posture %s (cluster-break limits: soft %.0f%%, "
-        "hard %.0f%%)."
-        % (sleeve_pct, n_live, cluster_break, full_close, posture,
-           LOSS_LIMIT_SOFT, LOSS_LIMIT_HARD))
+    if enough:
+        headline = (
+            "Merger-arb sleeve is %.1f%% of the firm book across %d live deal(s). "
+            "A full cluster break costs %.1f%% of book; the sleeve earns %.1f%% "
+            "if every deal closes. Posture %s (cluster-break limits: soft %.0f%%, "
+            "hard %.0f%%)."
+            % (sleeve_pct, n_live, cluster_break, full_close, posture,
+               LOSS_LIMIT_SOFT, LOSS_LIMIT_HARD))
+    else:
+        headline = (
+            "Merger-arb sleeve is %.1f%% of the firm book across %d live deal(s) and earns %.1f%% if every deal closes. "
+            "No reading of the loss if they break: a fall can be measured for only %.0f%% of the money (%.2f%% of book there), "
+            "because for the rest no price from before the deal is below today's."
+            % (sleeve_pct, n_live, full_close, measured_share * 100, cluster_measured))
 
     out = {
         "schema": SCHEMA,
@@ -326,6 +345,9 @@ def lambda_handler(event, context):
             "n_no_deal_data": n_nodata,
             "sleeve_pct_of_book": sleeve_pct,
             "cluster_break_pct": cluster_break,
+            "cluster_break_measured_pct": cluster_measured,
+            "break_loss_measured_share_pct": round(measured_share * 100, 1),
+            "n_break_loss_unmeasured": sum(1 for p in live if p.get("break_loss_pct") is None),
             "worst_quartile_pct": worst_quartile,
             "model_expected_pct": model_expected,
             "full_close_carry_pct": full_close,
@@ -353,8 +375,9 @@ def lambda_handler(event, context):
             "Merger-Arb desk, sized by that desk's own signed contribution "
             "(not the firm-net position), joined by ticker to the Merger-Arb "
             "Spread Desk's per-deal record. Break loss = the desk position "
-            "times the deal's downside-to-unaffected, capped at zero -- a "
-            "deal break can only hurt a long arb leg. Carry = the desk "
+            "times the deal's downside-to-unaffected, measured only where the "
+            "price from before the deal is below today's; elsewhere it is unknown, and with under half of the money measured the "
+            "sleeve has no break reading and no posture. Carry = the desk "
             "position times the gross spread (negative for a bump-watch name "
             "above deal value). The cluster-break scenario breaks every live "
             "deal at once -- the correct tail for a risk-arb book, where "

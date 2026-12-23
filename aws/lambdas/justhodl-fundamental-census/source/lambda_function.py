@@ -30,7 +30,7 @@ import boto3
 import chain_guard  # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
 from botocore.config import Config
 
-VERSION = "1.11.0"  # ops4229 recursion-break
+VERSION = "1.11.1"  # ops4229 recursion-break
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/fundamental-census.json"
 MATRIX_KEY = "data/fundamental-census-matrix.json"
@@ -277,6 +277,18 @@ def last_val(P, key):
     return None
 
 
+def without_false_altman(vals, sector):
+    """The Altman scores left out where they are not ones: a financial company's (deposits read as debt: WFC -0.2), and
+    one outside -100 to 1,000 (REGN read 4,663,786: statements in thousands against a value in dollars)."""
+    financial = "financ" in str(sector or "").lower()
+    out = dict(vals)
+    for k in ("altman_z", "altman_z_prime"):
+        v = out.get(k)
+        if isinstance(v, (int, float)) and (financial or not -100 <= v <= 1000):
+            out[k] = None
+    return out
+
+
 def extract(doc, sector, spx_map=None):
     """Pure per-ticker census row from a fundgraph doc."""
     V = doc.get("verdicts") or {}
@@ -288,7 +300,7 @@ def extract(doc, sector, spx_map=None):
     sev = sum(int(v.get("sev") or 1) for v in reds)
     score = 2 * len(elites) + len(greens) - sev
     P = doc.get("points") or {}
-    met = {k: rnd(last_val(P, k), 2) for k, _, _ in CORE_METRICS}
+    met = without_false_altman({k: rnd(last_val(P, k), 2) for k, _, _ in CORE_METRICS}, sector)
     dil = met.get("share_count_yoy_pct")
     flags = []
     if dil is not None and dil >= 8:
@@ -323,12 +335,12 @@ def extract(doc, sector, spx_map=None):
             "red3": red3[:4], "flags": flags,
             "flag_w": flag_w, "dilution_yoy": dil,
             "metrics": met, "_tr": tr,
-            "_lv": {**{mk: mv for mk, mv in moms.items()
+            "_lv": without_false_altman({**{mk: mv for mk, mv in moms.items()
                        if mv is not None},
                     **{k: rnd(last_val(P, k), 4) for k in P
                     if not any(k.startswith(pre)
                                for pre in MX_EXCLUDE_PRE)
-                    and last_val(P, k) is not None}},
+                    and last_val(P, k) is not None}}, sector),
             "vintage_days": doc.get("vintage_days")}
 
 

@@ -141,8 +141,8 @@ async function load(){
   const d=await gj('data/ecb-derived.json');
   if(!d||!d.indicators){document.getElementById('cards').innerHTML='<div class="loading">Radar data unavailable — runs daily.</div>';return;}
   const ind=d.indicators, nf=d.n_flashing||0, ds=d.dump_score||{};
-  const bclass=ds.level==='ACUTE'?'alert':ds.level==='ELEVATED'||nf>=3?'alert':ds.level==='WATCH'||nf>0?'warn':'calm';
-  document.getElementById('banner').innerHTML=`<div class="banner ${bclass}"><span class="dial">${ds.score_0_100??'—'}<span style="font-size:14px;color:var(--fg-3)">/100</span></span><span class="dialsub">EU DUMP SCORE · ${esc(ds.level||'')} · ${ds.coverage_pillars||0} pillars<br>${nf===0?'🟢':nf>=3?'🔴':'🟠'} ${esc(d.headline||'')}</span></div>`;
+  const bclass={ACUTE:'alert',ELEVATED:'alert',WATCH:'warn',CALM:'calm'}[ds.level]||'';
+  document.getElementById('banner').innerHTML=`<div class="banner ${bclass}"><span class="dial">${ds.score_0_100??'—'}<span style="font-size:14px;color:var(--fg-3)">/100</span></span><span class="dialsub">EU DUMP SCORE · ${esc(ds.level||'NO READING')} · ${ds.coverage_pillars||0} pillars<br>${nf===0?'🟢':nf>=3?'🔴':'🟠'} ${esc(d.headline||'')}</span></div>`;
   const ct=d.changes_today||{};
   if(ct.signal_changes||ct.score_delta!=null){
     const items=(ct.signal_changes||[]).map(c=>`<b>${esc(c.indicator)}</b> ${esc(c.from)}→${esc(c.to)}`).join(' · ');

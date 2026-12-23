@@ -429,6 +429,31 @@ def test_a_thin_grouped_file_is_not_a_session():
     assert out["returns"]["thin_skipped"] == [{"day": sat.isoformat(), "rows": 1}] and out["returns"]["sessions"] == 30, out["returns"]
 
 
+def test_a_recorded_split_is_not_a_fall():
+    """v1.0.11: a session is filed once, so the sessions before a split stay on the old share count (SNDK's 21-day return
+    read -88.6% after 8 for 1 on 2026-11-20). A split already inside the files is not applied twice."""
+    lf, s3 = boot()
+    stocks, sessions = seed(lf, s3, date(2026, 10, 26))
+    cut = sessions[-10]
+    key = lambda d: lf.GROUPED_ROOT + "%d/%s.json.gz" % (d.year, d.isoformat())
+    before, _ = lf.returns_from_tape(None, 9e18)
+    s3.store["data/warm/katlin/splits.json"] = json.dumps({"since": "2026-08-29", "banked_at": "2026-10-26", "splits": [
+        {"ticker": t, "execution_date": cut.isoformat(), "split_from": 1.0, "split_to": 4.0} for t in ("AAPL", "MSFT")]}).encode()
+    for d in sessions:
+        doc = json.loads(gzip.decompress(s3.store[key(d)]))
+        for r in doc["results"]:
+            if r["T"] == "AAPL" and d < cut:
+                for k in ("o", "h", "l", "c", "vw"):
+                    r[k] *= 4
+                r["v"] /= 4
+        s3.store[key(d)] = jgz(doc)
+    after, info = lf.returns_from_tape(None, 9e18)
+    assert info["splits_adjusted"] == ["AAPL"], info
+    for k, v in before["AAPL"].items():
+        assert after["AAPL"][k] == v or abs(after["AAPL"][k] - v) <= 1e-3 * max(1, abs(v)), (k, v, after["AAPL"][k])
+    assert after["MSFT"] == before["MSFT"]
+
+
 def test_a_second_issue_of_an_issuer_is_not_its_common_stock():
     """v1.0.9 (ops 6852 / 6859): names, types and dollar volumes as the live book and Polygon's reference list carry
     them on 2026-11-20. Polygon types every one of these "CS"."""
@@ -482,7 +507,7 @@ def test_a_second_issue_of_an_issuer_is_not_its_common_stock():
     assert all(uni[s]["is_common"] is True and not uni[s]["is_preferred"] and not uni[s]["is_debt_or_structured"] for s, v in rows.items() if v[6] is None)
     assert oi.find(list(uni.values()), dv, ref) == {}                                  # a second pass finds nothing left
     lf, _ = boot()
-    assert lf.VERSION == "1.0.10" and callable(lf.load_polygon_names) and lf.other_issues is not None
+    assert lf.VERSION == "1.0.11" and callable(lf.load_polygon_names) and lf.other_issues is not None
 
 
 
