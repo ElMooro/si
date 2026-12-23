@@ -15,6 +15,7 @@ basis: "engine" = the tool's own document says the verdict; "numbers" = its docu
 beside the tool here turns them into the verdict; "study" = the record is kept inside the chart's own module (tv_studies.py).
 """
 import math
+import tv_strict as TS
 
 VERSION = "1.0.4"
 ORDER = ["edge", "risk", "weak", "none", "untested"]
@@ -689,6 +690,12 @@ def read_all(docs, studies, prev=None):
                     "verdict": "untested", "said": None, "record": why, "cmp": None, "basis": "none", "as_of": None})
     for r in out:
         r["group"] = GROUP[r["verdict"]]
+        try:
+            st = TS.summary(r, docs)
+        except (KeyError, TypeError, IndexError, ValueError, ZeroDivisionError, AttributeError):
+            st = None
+        if st:
+            r["strict"] = st
     rank = {v: i for i, v in enumerate(ORDER)}
     pos = {r["id"]: i for i, r in enumerate(out)}
     out.sort(key=lambda r: (r["kind"] != "tool", rank[r["verdict"]], pos[r["id"]]))
@@ -741,6 +748,8 @@ def bench(docs):
 
 def build(docs, studies, prev, now):
     rows, missing = read_all(docs, studies, prev)
+    tested = sum(1 for r in rows if r["kind"] == "tool" and r["verdict"] in ("edge", "weak", "none", "risk"))
+    luck = {"tests": tested, "by_chance": round(tested * 0.5 * math.erfc(2 / math.sqrt(2)), 1), "t": 2.0}
     today = now[:10]
     heads = [r for r in rows if r["kind"] == "tool"]
     count = {v: sum(1 for r in heads if r["verdict"] == v) for v in ORDER}
@@ -754,7 +763,11 @@ def build(docs, studies, prev, now):
             "order": ORDER, "labels": LABEL, "meaning": MEANING, "group_of": GROUP,
             "tools": rows, "icons": icons, "links": link_map(rows), "changes": changes(rows, prev, today),
             "missing": missing,
+            "strict": {"headline": TS.headline(rows, luck), "counts": TS.counts(rows), "labels": TS.LABEL, "order": TS.ORDER, "luck": luck,
+                       "costs": "Stocks 0.25% a side to 2000, 0.10% 2001-2010, 0.05% from 2011; broad funds 0.10/0.05/0.03%; theme and country funds 0.15/0.10%; coins 0.50/0.25%.",
+                       "bar": "Pass = still ahead of its field after costs in 2011 on with t 2 or more, a t of 3 on its whole record (Harvey, Liu and Zhu, 2016), and names as they were at the time."},
             "method": ["Each verdict is read every day from the tool's own record, so a tool changes group by itself when its test changes.",
                        "Most tools were set on 1996-2010 and judged on 2011 onward, years they had not seen.",
                        "Proven: it held up in both halves. Cuts risk: smaller falls without more return. Weak edge: a little help, or one half only. No edge: it did not beat the plain alternative. Not tested: no record yet, which is not a failure.",
-                       "A past record is no promise: a proven tool can stop working, and it moves to reference when its own test says so."]}
+                       "A past record is no promise: a proven tool can stop working, and it moves to reference when its own test says so.",
+                       "The strict test beside each verdict re-runs picking rules after trading costs, flags tests that used today's names back in time, and asks for a t of 3 on the whole record, because some of %d tests pass by luck." % tested]}
