@@ -1,112 +1,112 @@
-- `07:56:50` ECONOMICS:ARMGDPYY 260 dates, last ('2026-08-01', -1.744291), library ends 2026-08-01
-- `07:56:53` ECONOMICS:AULG 272 dates, last ('2026-11-01', 8.0); library 272, last ('2026-11-01', 8.0); 0 differ []
+- `08:12:50` ECONOMICS:ARMGDPYY 260 dates, last ('2026-08-01', -1.744291), library ends 2026-08-01
+- `08:12:50` ECONOMICS:AULG 272 dates, last ('2026-11-01', 8.0); library 272, last ('2026-11-01', 8.0); 0 differ []
 **Status:** failure  
-**Duration:** 87.5s  
-**Finished:** 2026-12-23T07:57:36+00:00  
+**Duration:** 36.7s  
+**Finished:** 2026-12-23T08:13:26+00:00  
 
 ## Log
-- `07:56:55` ECONOMICS:AUM0 622 dates, last ('2026-11-01', 296200000000.0); library 622, last ('2026-11-01', 296.2); 0 differ []
-- `07:56:55` ECONOMICS:AUUP 586 dates, last ('2026-11-01', 747800.0); library 586, last ('2026-11-01', 747.8); 0 differ []
-- `07:57:13` ECONOMICS:DKBR 575 dates, last ('2026-11-01', 820.0); library 575, last ('2026-11-01', 820.0); 0 differ []
-- `07:57:16` ECONOMICS:GEUP 35 dates, last ('2026-07-01', 202400.0); library 35, last ('2026-07-01', 202.4); 0 differ []
-- `07:57:18` ECONOMICS:JPMO 258 dates, last ('2026-10-01', 0.523375), library ends 2026-10-01
-- `07:57:18` ✗ ECONOMICS:JPUP silent
-- `07:57:36` ECONOMICS:MYIPMM 141 dates, last ('2026-10-01', 2.043); library 141, last ('2026-10-01', 2.043); 0 differ []
-- `07:57:36` ECONOMICS:MYLEI 427 dates, last ('2026-08-01', 0.172861), library ends 2026-08-01
-- `07:57:36` ECONOMICS:MYMPRYY 130 dates, last ('2026-10-01', 9.566); library 130, last ('2026-10-01', 9.566); 0 differ []
-- `07:57:36` ECONOMICS:PEBCOI 227 dates, last ('2026-11-01', 56.82656827); library 227, last ('2026-11-01', 56.82656827); 0 differ []
-- `07:57:36` ECONOMICS:PEM0 418 dates, last ('2026-10-01', 103506209414.0); library 418, last ('2026-10-01', 103506.209414); 0 differ []
-- `07:57:36` ECONOMICS:PHUP 133 dates, last ('2026-10-01', 3019635.0); library 133, last ('2026-10-01', 3019.635); 0 differ []
-- `07:57:36` ECONOMICS:RUM0 408 dates, last ('2026-11-01', 21270200000000.0); library 408, last ('2026-11-01', 21270.2); 0 differ []
-- `07:57:36` ECONOMICS:TWCBBS 474 dates, last ('2026-10-01', 21800082000000.0); library 474, last ('2026-10-01', 21800082.0); 0 differ []
-- `07:57:36` ECONOMICS:TWM0 358 dates, last ('2026-10-01', 3574468000000.0); library 358, last ('2026-10-01', 3574468.0); 0 differ []
-- `07:57:36` ECONOMICS:TWLG 474 dates, last ('2026-10-01', 11.7); library 474, last ('2026-10-01', 11.7); 0 differ []
-- `07:57:36` ECONOMICS:TWFI 539 dates, last ('2026-11-01', 2.480868), library ends 2026-11-01
-- `07:57:36` ECONOMICS:AEM0 299 dates, last ('2026-10-01', 184233872933.93); library 299, last ('2026-10-01', 184233872933.93); 0 differ []
-- `07:57:36` ECONOMICS:AZM0 297 dates, last ('2026-08-01', 19166774652.37); library 297, last ('2026-08-01', 19166774652.37); 0 differ []
-- `07:57:36` ECONOMICS:BAM0 299 dates, last ('2026-10-01', 9092307607.7); library 299, last ('2026-10-01', 9092307607.7); 0 differ []
-- `07:57:36` ECONOMICS:BFM0 297 dates, last ('2026-08-01', 1978135061159.0); library 297, last ('2026-08-01', 1978135061159.0); 0 differ []
-- `07:57:36` ECONOMICS:BGM0 282 dates, last ('2025-05-01', 28004830000.0); library 282, last ('2025-05-01', 28004830000.0); 0 differ []
-- `07:57:36` ECONOMICS:BJM0 297 dates, last ('2026-08-01', 1212622791146.0); library 297, last ('2026-08-01', 1212622791146.0); 0 differ []
-- `07:57:36` ECONOMICS:BNM0 296 dates, last ('2026-07-01', 1351508919.77); library 296, last ('2026-07-01', 1351508919.77); 0 differ []
-- `07:57:36` ECONOMICS:CIM0 297 dates, last ('2026-08-01', 7068006308585.0); library 297, last ('2026-08-01', 7068006308585.0); 0 differ []
-- `07:57:36` ECONOMICS:CZM0 281 dates, last ('2025-05-01', 694969000000.0); library 281, last ('2025-05-01', 694969000000.0); 0 differ []
-- `07:57:36` ECONOMICS:DKM0 282 dates, last ('2025-05-01', 47904380000.0); library 282, last ('2025-05-01', 47904380000.0); 0 differ []
-- `07:57:36` ECONOMICS:DOM0 297 dates, last ('2026-08-01', 272404108708.202); library 297, last ('2026-08-01', 272404108708.202); 0 differ []
-- `07:57:36` ECONOMICS:GEM0 307 dates, last ('2026-07-01', 6381625000.0); library 307, last ('2026-07-01', 6381625000.0); 0 differ []
-- `07:57:36` ECONOMICS:GWM0 298 dates, last ('2026-09-01', 307762195010.0); library 298, last ('2026-09-01', 307762195010.0); 0 differ []
-- `07:57:36` ECONOMICS:HKM0 265 dates, last ('2026-03-01', 642177504000.0); library 265, last ('2026-03-01', 642177504000.0); 0 differ []
-- `07:57:36` ECONOMICS:HNM0 295 dates, last ('2026-06-01', 65407288763.5035); library 295, last ('2026-06-01', 65407288763.5035); 0 differ []
-- `07:57:36` ECONOMICS:IDM0 295 dates, last ('2026-06-01', 1204056461790820.0); library 295, last ('2026-06-01', 1204056461790820.0); 0 differ []
-- `07:57:36` ECONOMICS:KRM0 287 dates, last ('2025-10-01', 197265576000000.0); library 287, last ('2025-10-01', 197265576000000.0); 0 differ []
-- `07:57:36` ECONOMICS:KZM0 272 dates, last ('2026-07-01', 4881557891133.85); library 272, last ('2026-07-01', 4881557891133.85); 0 differ []
-- `07:57:36` ECONOMICS:MDM0 289 dates, last ('2025-12-01', 50135830698.49); library 289, last ('2025-12-01', 50135830698.49); 0 differ []
-- `07:57:36` ECONOMICS:MKM0 273 dates, last ('2025-09-01', 59183519531.25); library 273, last ('2025-09-01', 59183519531.25); 0 differ []
-- `07:57:36` ECONOMICS:MYM0 297 dates, last ('2026-08-01', 172159900132.04); library 297, last ('2026-08-01', 172159900132.04); 0 differ []
-- `07:57:36` ECONOMICS:NZM0 300 dates, last ('2026-11-01', 10122199000.0); library 300, last ('2026-11-01', 10122199000.0); 0 differ []
-- `07:57:36` ECONOMICS:PYM0 300 dates, last ('2026-11-01', 22263652947450.0); library 300, last ('2026-11-01', 22263652947450.0); 0 differ []
-- `07:57:36` ECONOMICS:ROM0 293 dates, last ('2026-04-01', 138816560627.0); library 293, last ('2026-04-01', 138816560627.0); 0 differ []
-- `07:57:36` ECONOMICS:RSM0 261 dates, last ('2025-08-01', 401485865000.0); library 261, last ('2025-08-01', 401485865000.0); 0 differ []
-- `07:57:36` ECONOMICS:SEM0 282 dates, last ('2025-05-01', 56313000000.0); library 282, last ('2025-05-01', 56313000000.0); 0 differ []
-- `07:57:36` ECONOMICS:SNM0 297 dates, last ('2026-08-01', 3743064841624.0); library 297, last ('2026-08-01', 3743064841624.0); 0 differ []
-- `07:57:36` ECONOMICS:TGM0 297 dates, last ('2026-08-01', 445166920638.0); library 297, last ('2026-08-01', 445166920638.0); 0 differ []
-- `07:57:36` ECONOMICS:THM0 282 dates, last ('2025-05-01', 2284116327322.9); library 282, last ('2025-05-01', 2284116327322.9); 0 differ []
-- `07:57:36` ECONOMICS:UAM0 295 dates, last ('2026-06-01', 914723085850.7); library 295, last ('2026-06-01', 914723085850.7); 0 differ []
-- `07:57:36` ECONOMICS:UYM0 299 dates, last ('2026-10-01', 90920816337.64); library 299, last ('2026-10-01', 90920816337.64); 0 differ []
-- `07:57:36` ECONOMICS:NGM0 406 dates, last ('2026-11-01', 5971338810000.0); library 406, last ('2026-11-01', 5971338.81); 0 differ []
-- `07:57:36` ECONOMICS:HKLPS 95 dates, last ('2026-10-01', 10926239947000.0); library 95, last ('2026-10-01', 10926239.947); 0 differ []
-- `07:57:36` ECONOMICS:HKM1 355 dates, last ('2026-10-01', 3474062053000.0); library 355, last ('2026-10-01', 3474062.053); 0 differ []
-- `07:57:36` ECONOMICS:HKM2 355 dates, last ('2026-10-01', 22362388844000.0); library 355, last ('2026-10-01', 22362388.844); 0 differ []
-- `07:57:36` ECONOMICS:MAM3 298 dates, last ('2026-09-01', 2237946350494.84); library 298, last ('2026-09-01', 2237946350494.84); 0 differ []
-- `07:57:36` ECONOMICS:MACPIHU 237 dates, last ('2026-09-01', 111.0); library 237, last ('2026-09-01', 111.0); 0 differ []
-- `07:57:36` ECONOMICS:MAGDPMAN 12 dates, last ('2025-01-01', 192355000000.0); library 12, last ('2025-01-01', 192355.0); 0 differ []
-- `07:57:36` ECONOMICS:CLCF 142 dates, last ('2026-04-01', -3421607354.5); library 142, last ('2026-04-01', -3421607354.5); 0 differ []
-- `07:57:36` ECONOMICS:DZIC 98 dates, last ('2025-04-01', 884135000000.0); library 98, last ('2025-04-01', 884135000000.0); 0 differ []
-- `07:57:36` ECONOMICS:QAIPMM 120 dates, last ('2026-01-01', 6.321929), library ends 2026-01-01
-- `07:57:36` ECONOMICS:QAIPYY 109 dates, last ('2026-01-01', 0.657283), library ends 2026-01-01
-- `07:57:36` ECONOMICS:NGCIR 287 dates, last ('2026-11-01', 11.49); library 287, last ('2026-11-01', 11.49); 0 differ []
-- `07:57:36` ECONOMICS:PGLG 284 dates, last ('2026-07-01', 2.799842), library ends 2026-07-01
-- `07:57:36` ECONOMICS:XKUR 52 dates, last ('2024-10-01', 11.266); library 52, last ('2024-10-01', 11.266); 0 differ []
-- `07:57:36` ECONOMICS:DEUC 419 dates, last ('2026-11-01', 9000.0), library ends 2026-11-01
-- `07:57:36` ECONOMICS:DECPR 143 dates, last ('2026-07-01', 244529000000.0); library 143, last ('2026-07-01', 244529000000.0); 0 differ []
-- `07:57:36` ECONOMICS:UZRSYY 82 dates, last ('2026-10-01', 19.4); library 82, last ('2026-10-01', 19.4); 0 differ []
-- `07:57:36` ECONOMICS:ALUP 52 dates, last ('2024-10-01', 108987.0); library 52, last ('2024-10-01', 108987.0); 0 differ []
-- `07:57:36` ECONOMICS:BDUP 16 dates, last ('2024-10-01', 2620444.0); library 16, last ('2024-10-01', 2620444.0); 0 differ []
-- `07:57:36` ECONOMICS:BOUP 39 dates, last ('2026-01-01', 174829.0); library 39, last ('2026-01-01', 174829.0); 0 differ []
-- `07:57:36` ECONOMICS:EGUP 76 dates, last ('2024-10-01', 2033646.0); library 76, last ('2024-10-01', 2033646.0); 0 differ []
-- `07:57:36` ECONOMICS:MNUP 64 dates, last ('2025-10-01', 82232.0); library 64, last ('2025-10-01', 82232.0); 0 differ []
-- `07:57:36` ECONOMICS:PYUP 39 dates, last ('2026-07-01', 135610.0); library 39, last ('2026-07-01', 135610.0); 0 differ []
-- `07:57:36` ECONOMICS:ISUP 103 dates, last ('2026-07-01', 13000.0); library 103, last ('2026-07-01', 13000.0); 0 differ []
-- `07:57:36` ECONOMICS:BRTVS 442 dates, last ('2026-11-01', 219616.0); library 442, last ('2026-11-01', 219616.0); 0 differ []
-- `07:57:36` ECONOMICS:TWNO 60 dates, last ('2026-10-01', 123820000000.0); library 60, last ('2026-10-01', 123820.0); 0 differ []
-- `07:57:36` ECONOMICS:KZUP 66 dates, last ('2026-04-01', 444627.0); library 66, last ('2026-04-01', 444627.0); 0 differ []
-- `07:57:36` ECONOMICS:KZRSYY 166 dates, last ('2026-11-01', 7.77587); library 166, last ('2026-11-01', 7.77587); 0 differ []
-- `07:57:36` ECONOMICS:KZMPRYY 154 dates, last ('2026-10-01', 15.6); library 154, last ('2026-10-01', 15.6); 0 differ []
-- `07:57:36` ECONOMICS:MOIPMM 63 dates, last ('2024-10-01', -23.391813), library ends 2024-10-01
-- `07:57:36` ECONOMICS:MOIPYY 60 dates, last ('2024-10-01', 36.993464), library ends 2024-10-01
-- `07:57:36` ECONOMICS:MOMPRYY 60 dates, last ('2024-10-01', 33.913702), library ends 2024-10-01
-- `07:57:36` ECONOMICS:MOUP 123 dates, last ('2026-07-01', 6800.0); library 123, last ('2026-07-01', 6.8); 0 differ []
-- `07:57:36` ECONOMICS:SABCOI 47 dates, last ('2026-11-01', 55.68208571); library 47, last ('2026-11-01', 55.68208571); 0 differ []
-- `07:57:36` ECONOMICS:CASBSI 214 dates, last ('2026-12-01', 61.38790036); library 214, last ('2026-12-01', 61.38790036); 0 differ []
-- `07:57:36` ECONOMICS:SAIPYY 34 dates, last ('2026-10-01', 2.06595129); library 34, last ('2026-10-01', 2.06595129); 0 differ []
-- `07:57:36` ECONOMICS:SAIPMM 45 dates, last ('2026-10-01', 17.22974625); library 45, last ('2026-10-01', 17.22974625); 0 differ []
-- `07:57:36` ECONOMICS:CNM0 131 dates, last ('2026-11-01', 15127612000000.0); library 131, last ('2026-11-01', 151276.12); 0 differ []
-- `07:57:36` ECONOMICS:DEBBS 917 dates, last ('2026-10-01', 11722116000000.0); library 917, last ('2026-10-01', 11722116000000.0); 0 differ []
-- `07:57:36` ✗ ECONOMICS:MNMPRYY 65 dates, last ('2026-11-01', 100.66778); library 77, last ('2026-11-01', 9.8); 77 differ ['2020-07-01', '2020-08-01']
-- `07:57:36` ECONOMICS:CLGDPMAN 66 dates, last ('2025-01-01', 19645599079800.5)
-- `07:57:36` ECONOMICS:FIGDPMAN 51 dates, last ('2025-01-01', 32098548000.0)
-- `07:57:36` ECONOMICS:USGDPU 86 dates, last ('2026-04-01', 395700000000.0)
-- `07:57:36` ECONOMICS:USGDPS 86 dates, last ('2026-04-01', 17905600000000.0)
-- `07:57:36` ECONOMICS:USGDPT 86 dates, last ('2026-04-01', 704000000000.0)
-- `07:57:36` ECONOMICS:USCPIT 1006 dates, last ('2026-11-01', 287.552)
-- `07:57:36` ECONOMICS:BRCOP 509 dates, last ('2026-06-01', 4474806.243767174)
-- `07:57:36` ECONOMICS:CACOP 641 dates, last ('2026-06-01', 4951660.366666666)
-- `07:57:36` ECONOMICS:CNCOP 641 dates, last ('2026-06-01', 4420892.751182991)
-- `07:57:36` ECONOMICS:RUCOP 413 dates, last ('2026-06-01', 9582001.071273463)
-- `07:57:36` ECONOMICS:USCOP 1278 dates, last ('2026-09-01', 13991000.0)
-- `07:57:36` ECONOMICS:GBNHPI 431 dates, last ('2026-11-01', 546.4620426); library 431, last ('2026-11-01', 546.4620426); 0 differ []
-- `07:57:36` ECONOMICS:GBNHPMM 430 dates, last ('2026-11-01', -0.191873), library ends 2026-11-01
-- `07:57:36` ECONOMICS:GBNHPYY 419 dates, last ('2026-11-01', 0.038744), library ends 2026-11-01
-- `07:57:36` ECONOMICS:UACIR 201 dates, last ('2026-10-01', 9.7); library 201, last ('2026-10-01', 9.7); 0 differ []
-- `07:57:36` not in the map: []
-- `07:57:36` 105 rows, 2 wrong
+- `08:12:50` ECONOMICS:AUM0 622 dates, last ('2026-11-01', 296200000000.0); library 622, last ('2026-11-01', 296.2); 0 differ []
+- `08:12:50` ECONOMICS:AUUP 586 dates, last ('2026-11-01', 747800.0); library 586, last ('2026-11-01', 747.8); 0 differ []
+- `08:12:50` ECONOMICS:DKBR 575 dates, last ('2026-11-01', 820.0); library 575, last ('2026-11-01', 820.0); 0 differ []
+- `08:12:50` ECONOMICS:GEUP 35 dates, last ('2026-07-01', 202400.0); library 35, last ('2026-07-01', 202.4); 0 differ []
+- `08:12:50` ECONOMICS:JPMO 258 dates, last ('2026-10-01', 0.523375), library ends 2026-10-01
+- `08:13:26` ✗ ECONOMICS:JPUP silent
+- `08:13:26` ECONOMICS:MYIPMM 141 dates, last ('2026-10-01', 2.043); library 141, last ('2026-10-01', 2.043); 0 differ []
+- `08:13:26` ECONOMICS:MYLEI 427 dates, last ('2026-08-01', 0.172861), library ends 2026-08-01
+- `08:13:26` ECONOMICS:MYMPRYY 130 dates, last ('2026-10-01', 9.566); library 130, last ('2026-10-01', 9.566); 0 differ []
+- `08:13:26` ECONOMICS:PEBCOI 227 dates, last ('2026-11-01', 56.82656827); library 227, last ('2026-11-01', 56.82656827); 0 differ []
+- `08:13:26` ECONOMICS:PEM0 418 dates, last ('2026-10-01', 103506209414.0); library 418, last ('2026-10-01', 103506.209414); 0 differ []
+- `08:13:26` ECONOMICS:PHUP 133 dates, last ('2026-10-01', 3019635.0); library 133, last ('2026-10-01', 3019.635); 0 differ []
+- `08:13:26` ECONOMICS:RUM0 408 dates, last ('2026-11-01', 21270200000000.0); library 408, last ('2026-11-01', 21270.2); 0 differ []
+- `08:13:26` ECONOMICS:TWCBBS 474 dates, last ('2026-10-01', 21800082000000.0); library 474, last ('2026-10-01', 21800082.0); 0 differ []
+- `08:13:26` ECONOMICS:TWM0 358 dates, last ('2026-10-01', 3574468000000.0); library 358, last ('2026-10-01', 3574468.0); 0 differ []
+- `08:13:26` ECONOMICS:TWLG 474 dates, last ('2026-10-01', 11.7); library 474, last ('2026-10-01', 11.7); 0 differ []
+- `08:13:26` ECONOMICS:TWFI 539 dates, last ('2026-11-01', 2.480868), library ends 2026-11-01
+- `08:13:26` ECONOMICS:AEM0 299 dates, last ('2026-10-01', 184233872933.93); library 299, last ('2026-10-01', 184233872933.93); 0 differ []
+- `08:13:26` ECONOMICS:AZM0 297 dates, last ('2026-08-01', 19166774652.37); library 297, last ('2026-08-01', 19166774652.37); 0 differ []
+- `08:13:26` ECONOMICS:BAM0 299 dates, last ('2026-10-01', 9092307607.7); library 299, last ('2026-10-01', 9092307607.7); 0 differ []
+- `08:13:26` ECONOMICS:BFM0 297 dates, last ('2026-08-01', 1978135061159.0); library 297, last ('2026-08-01', 1978135061159.0); 0 differ []
+- `08:13:26` ECONOMICS:BGM0 282 dates, last ('2025-05-01', 28004830000.0); library 282, last ('2025-05-01', 28004830000.0); 0 differ []
+- `08:13:26` ECONOMICS:BJM0 297 dates, last ('2026-08-01', 1212622791146.0); library 297, last ('2026-08-01', 1212622791146.0); 0 differ []
+- `08:13:26` ECONOMICS:BNM0 296 dates, last ('2026-07-01', 1351508919.77); library 296, last ('2026-07-01', 1351508919.77); 0 differ []
+- `08:13:26` ECONOMICS:CIM0 297 dates, last ('2026-08-01', 7068006308585.0); library 297, last ('2026-08-01', 7068006308585.0); 0 differ []
+- `08:13:26` ECONOMICS:CZM0 281 dates, last ('2025-05-01', 694969000000.0); library 281, last ('2025-05-01', 694969000000.0); 0 differ []
+- `08:13:26` ECONOMICS:DKM0 282 dates, last ('2025-05-01', 47904380000.0); library 282, last ('2025-05-01', 47904380000.0); 0 differ []
+- `08:13:26` ECONOMICS:DOM0 297 dates, last ('2026-08-01', 272404108708.202); library 297, last ('2026-08-01', 272404108708.202); 0 differ []
+- `08:13:26` ECONOMICS:GEM0 307 dates, last ('2026-07-01', 6381625000.0); library 307, last ('2026-07-01', 6381625000.0); 0 differ []
+- `08:13:26` ECONOMICS:GWM0 298 dates, last ('2026-09-01', 307762195010.0); library 298, last ('2026-09-01', 307762195010.0); 0 differ []
+- `08:13:26` ECONOMICS:HKM0 265 dates, last ('2026-03-01', 642177504000.0); library 265, last ('2026-03-01', 642177504000.0); 0 differ []
+- `08:13:26` ECONOMICS:HNM0 295 dates, last ('2026-06-01', 65407288763.5035); library 295, last ('2026-06-01', 65407288763.5035); 0 differ []
+- `08:13:26` ECONOMICS:IDM0 295 dates, last ('2026-06-01', 1204056461790820.0); library 295, last ('2026-06-01', 1204056461790820.0); 0 differ []
+- `08:13:26` ECONOMICS:KRM0 287 dates, last ('2025-10-01', 197265576000000.0); library 287, last ('2025-10-01', 197265576000000.0); 0 differ []
+- `08:13:26` ECONOMICS:KZM0 272 dates, last ('2026-07-01', 4881557891133.85); library 272, last ('2026-07-01', 4881557891133.85); 0 differ []
+- `08:13:26` ECONOMICS:MDM0 289 dates, last ('2025-12-01', 50135830698.49); library 289, last ('2025-12-01', 50135830698.49); 0 differ []
+- `08:13:26` ECONOMICS:MKM0 273 dates, last ('2025-09-01', 59183519531.25); library 273, last ('2025-09-01', 59183519531.25); 0 differ []
+- `08:13:26` ECONOMICS:MYM0 297 dates, last ('2026-08-01', 172159900132.04); library 297, last ('2026-08-01', 172159900132.04); 0 differ []
+- `08:13:26` ECONOMICS:NZM0 300 dates, last ('2026-11-01', 10122199000.0); library 300, last ('2026-11-01', 10122199000.0); 0 differ []
+- `08:13:26` ECONOMICS:PYM0 300 dates, last ('2026-11-01', 22263652947450.0); library 300, last ('2026-11-01', 22263652947450.0); 0 differ []
+- `08:13:26` ECONOMICS:ROM0 293 dates, last ('2026-04-01', 138816560627.0); library 293, last ('2026-04-01', 138816560627.0); 0 differ []
+- `08:13:26` ECONOMICS:RSM0 261 dates, last ('2025-08-01', 401485865000.0); library 261, last ('2025-08-01', 401485865000.0); 0 differ []
+- `08:13:26` ECONOMICS:SEM0 282 dates, last ('2025-05-01', 56313000000.0); library 282, last ('2025-05-01', 56313000000.0); 0 differ []
+- `08:13:26` ECONOMICS:SNM0 297 dates, last ('2026-08-01', 3743064841624.0); library 297, last ('2026-08-01', 3743064841624.0); 0 differ []
+- `08:13:26` ECONOMICS:TGM0 297 dates, last ('2026-08-01', 445166920638.0); library 297, last ('2026-08-01', 445166920638.0); 0 differ []
+- `08:13:26` ECONOMICS:THM0 282 dates, last ('2025-05-01', 2284116327322.9); library 282, last ('2025-05-01', 2284116327322.9); 0 differ []
+- `08:13:26` ECONOMICS:UAM0 295 dates, last ('2026-06-01', 914723085850.7); library 295, last ('2026-06-01', 914723085850.7); 0 differ []
+- `08:13:26` ECONOMICS:UYM0 299 dates, last ('2026-10-01', 90920816337.64); library 299, last ('2026-10-01', 90920816337.64); 0 differ []
+- `08:13:26` ECONOMICS:NGM0 406 dates, last ('2026-11-01', 5971338810000.0); library 406, last ('2026-11-01', 5971338.81); 0 differ []
+- `08:13:26` ECONOMICS:HKLPS 95 dates, last ('2026-10-01', 10926239947000.0); library 95, last ('2026-10-01', 10926239.947); 0 differ []
+- `08:13:26` ECONOMICS:HKM1 355 dates, last ('2026-10-01', 3474062053000.0); library 355, last ('2026-10-01', 3474062.053); 0 differ []
+- `08:13:26` ECONOMICS:HKM2 355 dates, last ('2026-10-01', 22362388844000.0); library 355, last ('2026-10-01', 22362388.844); 0 differ []
+- `08:13:26` ECONOMICS:MAM3 298 dates, last ('2026-09-01', 2237946350494.84); library 298, last ('2026-09-01', 2237946350494.84); 0 differ []
+- `08:13:26` ECONOMICS:MACPIHU 237 dates, last ('2026-09-01', 111.0); library 237, last ('2026-09-01', 111.0); 0 differ []
+- `08:13:26` ECONOMICS:MAGDPMAN 12 dates, last ('2025-01-01', 192355000000.0); library 12, last ('2025-01-01', 192355.0); 0 differ []
+- `08:13:26` ECONOMICS:CLCF 142 dates, last ('2026-04-01', -3421607354.5); library 142, last ('2026-04-01', -3421607354.5); 0 differ []
+- `08:13:26` ECONOMICS:DZIC 98 dates, last ('2025-04-01', 884135000000.0); library 98, last ('2025-04-01', 884135000000.0); 0 differ []
+- `08:13:26` ECONOMICS:QAIPMM 120 dates, last ('2026-01-01', 6.321929), library ends 2026-01-01
+- `08:13:26` ECONOMICS:QAIPYY 109 dates, last ('2026-01-01', 0.657283), library ends 2026-01-01
+- `08:13:26` ECONOMICS:NGCIR 287 dates, last ('2026-11-01', 11.49); library 287, last ('2026-11-01', 11.49); 0 differ []
+- `08:13:26` ECONOMICS:PGLG 284 dates, last ('2026-07-01', 2.799842), library ends 2026-07-01
+- `08:13:26` ECONOMICS:XKUR 52 dates, last ('2024-10-01', 11.266); library 52, last ('2024-10-01', 11.266); 0 differ []
+- `08:13:26` ECONOMICS:DEUC 419 dates, last ('2026-11-01', 9000.0), library ends 2026-11-01
+- `08:13:26` ECONOMICS:DECPR 143 dates, last ('2026-07-01', 244529000000.0); library 143, last ('2026-07-01', 244529000000.0); 0 differ []
+- `08:13:26` ECONOMICS:UZRSYY 82 dates, last ('2026-10-01', 19.4); library 82, last ('2026-10-01', 19.4); 0 differ []
+- `08:13:26` ECONOMICS:ALUP 52 dates, last ('2024-10-01', 108987.0); library 52, last ('2024-10-01', 108987.0); 0 differ []
+- `08:13:26` ECONOMICS:BDUP 16 dates, last ('2024-10-01', 2620444.0); library 16, last ('2024-10-01', 2620444.0); 0 differ []
+- `08:13:26` ECONOMICS:BOUP 39 dates, last ('2026-01-01', 174829.0); library 39, last ('2026-01-01', 174829.0); 0 differ []
+- `08:13:26` ECONOMICS:EGUP 76 dates, last ('2024-10-01', 2033646.0); library 76, last ('2024-10-01', 2033646.0); 0 differ []
+- `08:13:26` ECONOMICS:MNUP 64 dates, last ('2025-10-01', 82232.0); library 64, last ('2025-10-01', 82232.0); 0 differ []
+- `08:13:26` ECONOMICS:PYUP 39 dates, last ('2026-07-01', 135610.0); library 39, last ('2026-07-01', 135610.0); 0 differ []
+- `08:13:26` ECONOMICS:ISUP 103 dates, last ('2026-07-01', 13000.0); library 103, last ('2026-07-01', 13000.0); 0 differ []
+- `08:13:26` ECONOMICS:BRTVS 442 dates, last ('2026-11-01', 219616.0); library 442, last ('2026-11-01', 219616.0); 0 differ []
+- `08:13:26` ECONOMICS:TWNO 60 dates, last ('2026-10-01', 123820000000.0); library 60, last ('2026-10-01', 123820.0); 0 differ []
+- `08:13:26` ECONOMICS:KZUP 66 dates, last ('2026-04-01', 444627.0); library 66, last ('2026-04-01', 444627.0); 0 differ []
+- `08:13:26` ECONOMICS:KZRSYY 166 dates, last ('2026-11-01', 7.77587); library 166, last ('2026-11-01', 7.77587); 0 differ []
+- `08:13:26` ECONOMICS:KZMPRYY 154 dates, last ('2026-10-01', 15.6); library 154, last ('2026-10-01', 15.6); 0 differ []
+- `08:13:26` ECONOMICS:MOIPMM 63 dates, last ('2024-10-01', -23.391813), library ends 2024-10-01
+- `08:13:26` ECONOMICS:MOIPYY 60 dates, last ('2024-10-01', 36.993464), library ends 2024-10-01
+- `08:13:26` ECONOMICS:MOMPRYY 60 dates, last ('2024-10-01', 33.913702), library ends 2024-10-01
+- `08:13:26` ECONOMICS:MOUP 123 dates, last ('2026-07-01', 6800.0); library 123, last ('2026-07-01', 6.8); 0 differ []
+- `08:13:26` ECONOMICS:SABCOI 47 dates, last ('2026-11-01', 55.68208571); library 47, last ('2026-11-01', 55.68208571); 0 differ []
+- `08:13:26` ECONOMICS:CASBSI 214 dates, last ('2026-12-01', 61.38790036); library 214, last ('2026-12-01', 61.38790036); 0 differ []
+- `08:13:26` ECONOMICS:SAIPYY 34 dates, last ('2026-10-01', 2.06595129); library 34, last ('2026-10-01', 2.06595129); 0 differ []
+- `08:13:26` ECONOMICS:SAIPMM 45 dates, last ('2026-10-01', 17.22974625); library 45, last ('2026-10-01', 17.22974625); 0 differ []
+- `08:13:26` ECONOMICS:CNM0 131 dates, last ('2026-11-01', 15127612000000.0); library 131, last ('2026-11-01', 151276.12); 0 differ []
+- `08:13:26` ECONOMICS:DEBBS 917 dates, last ('2026-10-01', 11722116000000.0); library 917, last ('2026-10-01', 11722116000000.0); 0 differ []
+- `08:13:26` ECONOMICS:MNMPRYY 77 dates, last ('2026-11-01', 9.8); library 77, last ('2026-11-01', 9.8); 0 differ []
+- `08:13:26` ECONOMICS:CLGDPMAN 66 dates, last ('2025-01-01', 19645599079800.5)
+- `08:13:26` ECONOMICS:FIGDPMAN 51 dates, last ('2025-01-01', 32098548000.0)
+- `08:13:26` ECONOMICS:USGDPU 86 dates, last ('2026-04-01', 395700000000.0)
+- `08:13:26` ECONOMICS:USGDPS 86 dates, last ('2026-04-01', 17905600000000.0)
+- `08:13:26` ECONOMICS:USGDPT 86 dates, last ('2026-04-01', 704000000000.0)
+- `08:13:26` ECONOMICS:USCPIT 1006 dates, last ('2026-11-01', 287.552)
+- `08:13:26` ECONOMICS:BRCOP 509 dates, last ('2026-06-01', 4474806.243767174)
+- `08:13:26` ECONOMICS:CACOP 641 dates, last ('2026-06-01', 4951660.366666666)
+- `08:13:26` ECONOMICS:CNCOP 641 dates, last ('2026-06-01', 4420892.751182991)
+- `08:13:26` ECONOMICS:RUCOP 413 dates, last ('2026-06-01', 9582001.071273463)
+- `08:13:26` ECONOMICS:USCOP 1278 dates, last ('2026-09-01', 13991000.0)
+- `08:13:26` ECONOMICS:GBNHPI 431 dates, last ('2026-11-01', 546.4620426); library 431, last ('2026-11-01', 546.4620426); 0 differ []
+- `08:13:26` ECONOMICS:GBNHPMM 430 dates, last ('2026-11-01', -0.191873), library ends 2026-11-01
+- `08:13:26` ECONOMICS:GBNHPYY 419 dates, last ('2026-11-01', 0.038744), library ends 2026-11-01
+- `08:13:26` ECONOMICS:UACIR 201 dates, last ('2026-10-01', 9.7); library 201, last ('2026-10-01', 9.7); 0 differ []
+- `08:13:26` not in the map: []
+- `08:13:26` 105 rows, 1 wrong
