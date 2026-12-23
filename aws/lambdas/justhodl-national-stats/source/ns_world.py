@@ -189,6 +189,8 @@ def ilo_rows(texts, e, today=None):
     groups = {}
     for (c, k, fr), src in by.items():
         obs = max((sorted(o) for o in src.values()), key=lambda o: (o[-1][0][:4], len(o)))
+        if fr == "A":                                                     # the office's own estimates run into next year: a forecast is no reading
+            obs = [o for o in obs if int(o[0][:4]) < (today or date.today()).year]
         groups.setdefault((c, k), []).append({"freq": fr, "obs": obs})
     out = []
     for (c, k), cands in groups.items():
@@ -245,6 +247,11 @@ STEP = {"A": 12, "S": 6, "H": 6, "Q": 3, "M": 1}
 
 
 def english(t):
+    from ns_french import french, plain
+    if re.search(r"[^\x00-\x7f]|\b(de|des|du|et|la|le|les|en|aux?|sante|enseignement|urbain|hors)\b|\bd'", plain(t) if t.isascii() else t, re.I):
+        e = french(t)
+        if e != t:
+            return e
     for a, b in FR_EN:
         t = t.replace(a, b)
     return t
@@ -276,11 +283,10 @@ def africa_rows(doc, e):
         labs = [english(N.clean((s.get(k) or {}).get("name"))) for k in dims if k in vary or len(dims) == 1]
         labs = [x for x in labs if x and x.lower() not in ("not applicable", "total")]
         n = "%s: %s" % (e["p"], ", ".join([e["n"]] + [x for x in labs if x.lower() != e["n"].lower()]))
-        sc = N.num(s.get("scale")) or 1
-        u = N.clean(s.get("unit") or "")
-        if sc not in (0, 1):
-            u = ("%s, %s" % (u, {1e3: "thousands", 1e6: "millions", 1e9: "billions"}.get(sc, "x%g" % sc))).strip(", ")
+        u = N.clean(s.get("unit") or "")                                  # `scale` is how the page shows it: the values come whole
         code = "-".join(str((s.get(k) or {}).get("id") or (s.get(k) or {}).get("key")) for k in (vary or dims[:1]))
+        if re.search(r"(^|[_.-])WT(-|$|_)", code) or re.search(r"\b(weights?|pond[ée]ration)\b", n + " " + u, re.I):
+            continue                                                      # an index's weights are no economic series
         out.append({"id": N.slugid("%s.%s.%s" % (e["t"], code, f)), "name": n[:300], "unit": u or None, "freq": f, "cat": e["c"], "obs": obs})
     return N.finish(out, 6)[:e.get("max", 150)]
 
@@ -309,7 +315,7 @@ def cepal_rows(dim, dat, e):
                 iso[m["id"]] = m["iso3"]
     label = {d["id"]: N.clean(d["name"]) for d in ds}
     place = next((i for i, n in label.items() if re.search(r"^countr|countries", n, re.I)), None)
-    year = next((i for i, n in label.items() if re.search(r"^years?\b", n, re.I)), None)
+    year = next((i for i, n in label.items() if re.search(r"^years?", n, re.I)), None)
     parts = [i for i in label if i not in (place, year) and N.splits_year([x for x in names[i].values()])]
     rest = [i for i in label if i not in (place, year) and i not in parts]
     unit = N.clean(((dat["body"].get("metadata") or {}).get("unit")) or "")

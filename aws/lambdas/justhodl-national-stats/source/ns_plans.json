@@ -10643,6 +10643,18 @@
      "c": "money",
      "m": [
       [
+       "DCORP_L_F22_IBM.XDC",
+       "Demand deposits (in broad money)",
+       "national currency",
+       "money"
+      ],
+      [
+       "DCORP_L_F29_IBM.XDC",
+       "Savings and time deposits (in broad money)",
+       "national currency",
+       "money"
+      ],
+      [
        "DCORP_L_BM.XDC",
        "Broad money",
        "national currency",
@@ -10733,6 +10745,19 @@
        "Gold held in reserves",
        "fine troy ounces",
        "reserves"
+      ]
+     ]
+    },
+    {
+     "k": "imf",
+     "t": "MFS_ODC",
+     "c": "credit",
+     "m": [
+      [
+       "ODCORP_A_T_ASEC_ODC2SR.XDC",
+       "Banks' balance sheet, total assets",
+       "national currency",
+       "credit"
       ]
      ]
     },
@@ -11444,6 +11469,24 @@
      "t": "PI",
      "c": "output",
      "m": [
+      [
+       "IND.POP_PCH_PT",
+       "Industrial production, change on the period before",
+       "percent",
+       "output"
+      ],
+      [
+       "B.IX",
+       "Mining production index",
+       "index",
+       "output"
+      ],
+      [
+       "B.YOY_PCH_PT",
+       "Mining production, change on a year earlier",
+       "percent",
+       "output"
+      ],
       [
        "IND.IX",
        "Industrial production index",
@@ -12458,14 +12501,6 @@
      "k": "africa",
      "h": "somalia",
      "p": "Somalia",
-     "t": "zlclkyg",
-     "n": "Central Government Operations",
-     "c": "gov"
-    },
-    {
-     "k": "africa",
-     "h": "somalia",
-     "p": "Somalia",
      "t": "nahidkd",
      "n": "External Debt",
      "c": "gov"
@@ -12704,13 +12739,17 @@
      "k": "saudi",
      "t": "CPI",
      "cube": "gastat_inflation",
-     "y": "Date Only Month",
+     "y": "Month",
      "by": [
       "Main Division"
      ],
      "m": {
       "Inflation": "index",
-      "Inflation rate": "change on a year earlier"
+      "Inflation rate": [
+       "change on a year earlier",
+       "percent",
+       100
+      ]
      },
      "n": "Consumer prices",
      "c": "prices"
@@ -12719,13 +12758,17 @@
      "k": "saudi",
      "t": "PPI",
      "cube": "producer_price_index_monthly",
-     "y": "Date Only Month",
+     "y": "Month",
      "by": [
       "Economic Activity"
      ],
      "m": {
       "Producer Price Index": "index",
-      "Producer Price Index Growth Rate (YoY)": "change on a year earlier"
+      "Producer Price Index Growth Rate (YoY)": [
+       "change on a year earlier",
+       "percent",
+       100
+      ]
      },
      "n": "Producer prices",
      "c": "ppi"
@@ -12740,7 +12783,11 @@
      ],
      "m": {
       "Industrial Production Index": "index",
-      "Percentage change": "change on a month earlier"
+      "Percentage change": [
+       "change on a month earlier",
+       "percent",
+       100
+      ]
      },
      "n": "Industrial production",
      "c": "output"
@@ -12749,13 +12796,17 @@
      "k": "saudi",
      "t": "IPY",
      "cube": "gastat_ipi_index_economic_activity",
-     "y": "Date Month",
+     "y": "Month",
      "by": [
       "Economic Sectors"
      ],
      "m": {
       "Industrial Production Index": "index",
-      "Percentage change": "change on a year earlier"
+      "Percentage change": [
+       "change on a year earlier",
+       "percent",
+       100
+      ]
      },
      "n": "Industrial production (yearly change table)",
      "c": "output"
@@ -12764,9 +12815,9 @@
      "k": "saudi",
      "t": "BCI",
      "cube": "business_confidence_index_monthly",
-     "y": "Date Only Month",
+     "y": "Month",
      "by": [
-      "Sector"
+      "Sector Name"
      ],
      "m": {
       "Business Confidence Index": ""
@@ -12793,13 +12844,17 @@
      "k": "saudi",
      "t": "GDPR",
      "cube": "gastat_real_gdp_by_economic_activity",
-     "y": "Date Only Quarter",
+     "y": "Quarter",
      "by": [
       "Economic Sectors"
      ],
      "m": {
       "Real GDP": "",
-      "Real GDP Growth Rate (YoY)": "change on a year earlier"
+      "Real GDP Growth Rate (YoY)": [
+       "change on a year earlier",
+       "percent",
+       100
+      ]
      },
      "n": "Real GDP",
      "c": "gdp"
@@ -12808,7 +12863,7 @@
      "k": "saudi",
      "t": "GDPN",
      "cube": "gastat_nominal_gdp_by_economic_activity",
-     "y": "Date Only Quarter",
+     "y": "Quarter",
      "by": [
       "Economic Sectors"
      ],
@@ -12823,13 +12878,17 @@
      "k": "saudi",
      "t": "GDPM",
      "cube": "gastat_gdp_by_main_activities_quarterly",
-     "y": "Date Only Quarter",
+     "y": "Quarter",
      "by": [
       "Main Economic Activities"
      ],
      "m": {
       "Real GDP": "real",
-      "Real GDP Growth": "real, change on a year earlier"
+      "Real GDP Growth Rate (YoY)": [
+       "real, change on a year earlier",
+       "percent",
+       100
+      ]
      },
      "n": "GDP, oil, non-oil and government",
      "c": "gdp"
@@ -12838,9 +12897,9 @@
      "k": "saudi",
      "t": "GDPE",
      "cube": "gastat_gdp_by_expenditure_components_quarterly",
-     "y": "Date Only Quarter",
+     "y": "Quarter",
      "by": [
-      "Expenditure Components"
+      "Main Component"
      ],
      "m": {
       "Nominal GDP": "current prices",
@@ -12854,7 +12913,7 @@
      "k": "saudi",
      "t": "TB",
      "cube": "gastat_trade_balance",
-     "y": "Date Month",
+     "y": "Month",
      "by": [],
      "m": {
       "Exports": "exports",
@@ -12943,13 +13002,11 @@
      "t": "MS",
      "cube": "sama_money_supply_month",
      "y": "Month",
-     "by": [
-      "Category"
-     ],
+     "by": [],
      "m": {
       "Million SAR": ""
      },
-     "n": "Money supply",
+     "n": "Money supply M3",
      "c": "money",
      "un": "riyals, millions"
     },
@@ -12972,7 +13029,7 @@
      "k": "saudi",
      "t": "RES",
      "cube": "sama_reserve_assets",
-     "y": "Date Month",
+     "y": "Month",
      "by": [
       "Reserve Assets"
      ],
@@ -12987,7 +13044,7 @@
      "k": "saudi",
      "t": "POS",
      "cube": "sama_pos_transactions_mada",
-     "y": "Date Month",
+     "y": "Month",
      "by": [],
      "m": {
       "Number of Transactions": "number",
@@ -13000,7 +13057,7 @@
      "k": "saudi",
      "t": "POSS",
      "cube": "sama_pos_sectors",
-     "y": "Date Month",
+     "y": "Month",
      "by": [
       "Economic Sectors"
      ],
@@ -13012,6 +13069,44 @@
     },
     {
      "k": "saudi",
+     "t": "UNE",
+     "cube": "gastat_unemployment_rate",
+     "y": "Quarter",
+     "by": [
+      "Nation",
+      "Nationality"
+     ],
+     "m": {
+      "Unemployment Rate": [
+       "",
+       "percent",
+       100
+      ]
+     },
+     "n": "Unemployment rate",
+     "c": "jobs"
+    },
+    {
+     "k": "saudi",
+     "t": "RE",
+     "cube": "gastat_real_estate",
+     "y": "Quarter",
+     "by": [
+      "Nation"
+     ],
+     "m": {
+      "Price Index": "index",
+      "Growth": [
+       "change on a year earlier",
+       "percent",
+       100
+      ]
+     },
+     "n": "House and land prices",
+     "c": "housing"
+    },
+    {
+     "k": "saudi",
      "t": "CCOST",
      "cube": "construction_cost_index_by_sector",
      "y": "Month",
@@ -13020,7 +13115,11 @@
      ],
      "m": {
       "Construction Cost Index": "index",
-      "Construction Cost Index YoY Growth": "change on a year earlier"
+      "Construction Cost Index YoY Growth": [
+       "change on a year earlier",
+       "percent",
+       100
+      ]
      },
      "n": "Construction costs",
      "c": "housing"
@@ -13104,7 +13203,7 @@
     },
     {
      "k": "recs",
-     "u": "https://www.data.gov.qa/api/explore/v2.1/catalog/datasets/monthly-weighted-average-interest-rates-on-customers-deposits-in-qatari-riy/exports/json",
+     "u": "https://www.data.gov.qa/api/explore/v2.1/catalog/datasets/monthly-weighted-average-interest-rates-on-customers-deposits-in-qatari-riyal/exports/json",
      "t": "DR",
      "y": "year",
      "by": [
@@ -13120,7 +13219,7 @@
     },
     {
      "k": "recs",
-     "u": "https://www.data.gov.qa/api/explore/v2.1/catalog/datasets/monthly-weighted-average-interest-rates-on-credit-facilities-in-qatari-riya/exports/json",
+     "u": "https://www.data.gov.qa/api/explore/v2.1/catalog/datasets/monthly-weighted-average-interest-rates-on-credit-facilities-in-qatari-riyal/exports/json",
      "t": "LR",
      "y": "year",
      "by": [
@@ -13165,22 +13264,6 @@
      "c": "tourism",
      "p": "month",
      "un": "persons"
-    },
-    {
-     "k": "recs",
-     "u": "https://www.data.gov.qa/api/explore/v2.1/catalog/datasets/building-completion-certificates-issued-by-type-of-certificate-and-month-al/exports/json",
-     "t": "BLD",
-     "y": "year",
-     "by": [
-      "type_of_certificate"
-     ],
-     "m": {
-      "number": ""
-     },
-     "n": "Building completion certificates",
-     "c": "housing",
-     "p": "month",
-     "un": "number"
     },
     {
      "k": "recs",
@@ -14477,28 +14560,6 @@
     },
     {
      "k": "grid",
-     "t": "T4_1",
-     "u": "https://www.bi.go.id/SEKI/tabel/TABEL4_1.xls",
-     "n": "Government revenue",
-     "c": "gov",
-     "f": "M",
-     "sheet": "^(?!Th)",
-     "auto": 1,
-     "un": "rupiah, billions"
-    },
-    {
-     "k": "grid",
-     "t": "T4_2",
-     "u": "https://www.bi.go.id/SEKI/tabel/TABEL4_2.xls",
-     "n": "Government spending",
-     "c": "gov",
-     "f": "M",
-     "sheet": "^(?!Th)",
-     "auto": 1,
-     "un": "rupiah, billions"
-    },
-    {
-     "k": "grid",
      "t": "T4_4",
      "u": "https://www.bi.go.id/SEKI/tabel/TABEL4_4.xls",
      "n": "Government securities outstanding",
@@ -14614,6 +14675,7 @@
       1
      ],
      "un": "index",
+     "fr": 1,
      "w": "^National, \\((GR|\\d\\d)\\)"
     },
     {
@@ -14625,7 +14687,8 @@
      "f": "M",
      "h": 1,
      "lab": 0,
-     "un": "index"
+     "un": "index",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14639,7 +14702,8 @@
       0,
       1
      ],
-     "un": "percent"
+     "un": "percent",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14653,7 +14717,8 @@
       0,
       1
      ],
-     "un": "percent"
+     "un": "percent",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14667,7 +14732,8 @@
       0,
       1
      ],
-     "un": "percent"
+     "un": "percent",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14678,7 +14744,8 @@
      "f": "Q",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14689,7 +14756,8 @@
      "f": "Q",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14700,7 +14768,8 @@
      "f": "Q",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14711,7 +14780,8 @@
      "f": "A",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14722,7 +14792,8 @@
      "f": "A",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14733,7 +14804,8 @@
      "f": "A",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     },
     {
      "k": "grid",
@@ -14744,7 +14816,8 @@
      "f": "A",
      "h": 1,
      "lab": 0,
-     "un": "dirhams, millions"
+     "un": "dirhams, millions",
+     "fr": 1
     }
    ]
   },
@@ -15156,23 +15229,24 @@
      "n": "Industrial output",
      "c": "output",
      "f": "M",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "577",
-     "n": "Industrial output volume, same period a year earlier = 100",
+     "n": "Industrial output volume since January, same period a year earlier = 100",
      "c": "output",
      "f": "M",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
      "t": "562",
-     "n": "Industrial output volume by industry, same period a year earlier = 100",
+     "n": "Industrial output volume by industry since January, same period a year earlier = 100",
      "c": "output",
      "f": "M",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15180,15 +15254,16 @@
      "n": "Retail trade",
      "c": "retail",
      "f": "M",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "2700",
-     "n": "Retail trade volume, same period a year earlier = 100",
+     "n": "Retail trade volume since January, same period a year earlier = 100",
      "c": "retail",
      "f": "M",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15196,7 +15271,8 @@
      "n": "Wholesale trade",
      "c": "retail",
      "f": "M",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
@@ -15204,15 +15280,16 @@
      "n": "Construction work",
      "c": "housing",
      "f": "M",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "2406",
-     "n": "Construction work volume, same period a year earlier = 100",
+     "n": "Construction work volume since January, same period a year earlier = 100",
      "c": "housing",
      "f": "M",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15220,7 +15297,8 @@
      "n": "Foreign trade turnover",
      "c": "trade",
      "f": "M",
-     "un": "US dollars, millions"
+     "un": "US dollars, millions",
+     "cum": 1
     },
     {
      "k": "uz",
@@ -15228,7 +15306,8 @@
      "n": "Exports",
      "c": "trade",
      "f": "M",
-     "un": "US dollars, millions"
+     "un": "US dollars, millions",
+     "cum": 1
     },
     {
      "k": "uz",
@@ -15236,7 +15315,8 @@
      "n": "Imports",
      "c": "trade",
      "f": "M",
-     "un": "US dollars, millions"
+     "un": "US dollars, millions",
+     "cum": 1
     },
     {
      "k": "uz",
@@ -15244,23 +15324,24 @@
      "n": "Trade balance",
      "c": "trade",
      "f": "M",
-     "un": "US dollars, millions"
+     "un": "US dollars, millions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "2413",
-     "n": "Exports, same period a year earlier = 100",
+     "n": "Exports since January, same period a year earlier = 100",
      "c": "trade",
      "f": "M",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
      "t": "2415",
-     "n": "Imports, same period a year earlier = 100",
+     "n": "Imports since January, same period a year earlier = 100",
      "c": "trade",
      "f": "M",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15276,15 +15357,16 @@
      "n": "Fixed investment",
      "c": "gdp",
      "f": "Q",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "1331",
-     "n": "Fixed investment volume, same period a year earlier = 100",
+     "n": "Fixed investment volume since January, same period a year earlier = 100",
      "c": "gdp",
      "f": "Q",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15292,15 +15374,16 @@
      "n": "GDP, current prices",
      "c": "gdp",
      "f": "Q",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "3698",
-     "n": "GDP volume, same period a year earlier = 100",
+     "n": "GDP volume since January, same period a year earlier = 100",
      "c": "gdp",
      "f": "Q",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15308,15 +15391,16 @@
      "n": "Value added by industry, current prices",
      "c": "gdp",
      "f": "Q",
-     "un": "soums, billions"
+     "un": "soums, billions",
+     "cum": 1
     },
     {
      "k": "uz",
      "t": "3699",
-     "n": "Value added volume by industry, same period a year earlier = 100",
+     "n": "Value added volume by industry since January, same period a year earlier = 100",
      "c": "gdp",
      "f": "Q",
-     "un": "percent, same period a year earlier = 100"
+     "un": "percent, since January, same period a year earlier = 100"
     },
     {
      "k": "uz",
@@ -15333,6 +15417,611 @@
      "c": "gdp",
      "f": "A",
      "un": "soums, billions"
+    }
+   ]
+  },
+  {
+   "slug": "ns-kazakhstan",
+   "name": "Bureau of National Statistics of Kazakhstan",
+   "country": "Kazakhstan",
+   "link": "https://taldau.stat.gov.kz/en/",
+   "terms": "Free to use with the source named",
+   "gap": 0.6,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "kz",
+     "t": "701625",
+     "q": 4,
+     "f": "M",
+     "d": "68%20%2B%204303%20%2B%20848",
+     "c": "output",
+     "m": [
+      [
+       "741880,3079117,2695732",
+       "Industrial output volume, same month a year earlier = 100",
+       "index, same period a year earlier = 100",
+       1
+      ],
+      [
+       "741880,3079117,2695730",
+       "Industrial output volume, previous month = 100",
+       "index, previous period = 100",
+       1
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "702041",
+     "q": 4,
+     "f": "M",
+     "d": "67%20%2B%20316%20%2B%20848",
+     "c": "retail",
+     "m": [
+      [
+       "741880,741879,2695732",
+       "Retail trade volume, same month a year earlier = 100",
+       "index, same period a year earlier = 100"
+      ],
+      [
+       "741880,741879,2695730",
+       "Retail trade volume, previous month = 100",
+       "index, previous period = 100"
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "702038",
+     "q": 4,
+     "f": "M",
+     "d": "67%20%2B%2090",
+     "c": "retail",
+     "m": [
+      [
+       "741880,741927",
+       "Retail trade",
+       "tenge, billions"
+      ]
+     ],
+     "by": 1000000000.0
+    },
+    {
+     "k": "kz",
+     "t": "4023005",
+     "q": 4,
+     "f": "M",
+     "d": "67",
+     "c": "output",
+     "m": [
+      [
+       "741880",
+       "Output of the main industries (short-term economic indicator)",
+       "tenge, billions"
+      ]
+     ],
+     "by": 1000000000.0
+    },
+    {
+     "k": "kz",
+     "t": "703076",
+     "q": 4,
+     "f": "M",
+     "d": "67%20%2B%20848%20%2B%202753",
+     "c": "prices",
+     "m": [
+      [
+       "741880,2695732,4772381",
+       "Consumer prices, same month a year earlier = 100",
+       "index, same period a year earlier = 100",
+       2
+      ],
+      [
+       "741880,2695730,4772381",
+       "Consumer prices, previous month = 100",
+       "index, previous period = 100"
+      ]
+     ],
+     "one": 0
+    },
+    {
+     "k": "kz",
+     "t": "703039",
+     "q": 4,
+     "f": "M",
+     "d": "68%20%2B%20848%20%2B%202513%20%2B%202854%20%2B%203068",
+     "c": "ppi",
+     "m": [
+      [
+       "741880,2695732,4150464,15698719,18716910",
+       "Producer prices, same month a year earlier = 100",
+       "index, same period a year earlier = 100"
+      ],
+      [
+       "741880,2695730,4150464,15698719,18716910",
+       "Producer prices, previous month = 100",
+       "index, previous period = 100"
+      ]
+     ],
+     "one": 0
+    },
+    {
+     "k": "kz",
+     "t": "702943",
+     "q": 5,
+     "f": "Q",
+     "d": "67%20%2B%20749%20%2B%20576%20%2B%201773%20%2B%201793",
+     "c": "jobs",
+     "m": [
+      [
+       "741880,741917,741935,3805694,4197331",
+       "Unemployed people",
+       "people"
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "702944",
+     "q": 5,
+     "f": "Q",
+     "d": "67%20%2B%20749%20%2B%20576%20%2B%201773%20%2B%201793",
+     "c": "jobs",
+     "m": [
+      [
+       "741880,741917,741935,3805694,4197331",
+       "Unemployment rate",
+       "percent"
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "702945",
+     "q": 5,
+     "f": "Q",
+     "d": "67%20%2B%20749%20%2B%20576",
+     "c": "jobs",
+     "m": [
+      [
+       "741880,741917,741935",
+       "Youth unemployment rate (15-24)",
+       "percent"
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "702972",
+     "q": 5,
+     "f": "Q",
+     "d": "68%20%2B%20859%20%2B%20681",
+     "c": "pay",
+     "m": [
+      [
+       "741880,741885,808076",
+       "Average monthly wage",
+       "tenge",
+       1
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "704449",
+     "q": 5,
+     "f": "Q",
+     "d": "67",
+     "c": "pay",
+     "m": [
+      [
+       "741880",
+       "Real money income, same quarter a year earlier = 100",
+       "index, same period a year earlier = 100"
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "2979005",
+     "q": 9,
+     "f": "Q",
+     "d": "67",
+     "c": "gdp",
+     "m": [
+      [
+       "741880",
+       "GDP volume since January, same period a year earlier = 100",
+       "index, same period a year earlier = 100"
+      ]
+     ]
+    },
+    {
+     "k": "kz",
+     "t": "2709379",
+     "q": 9,
+     "f": "Q",
+     "d": "67",
+     "c": "gdp",
+     "m": [
+      [
+       "741880",
+       "GDP since January, current prices",
+       "tenge, billions"
+      ]
+     ],
+     "by": 1000000000.0
+    },
+    {
+     "k": "kz",
+     "t": "2979005",
+     "q": 7,
+     "f": "A",
+     "d": "67",
+     "c": "gdp",
+     "m": [
+      [
+       "741880",
+       "GDP volume, previous year = 100, yearly",
+       "index, same period a year earlier = 100"
+      ]
+     ],
+     "one": 0
+    },
+    {
+     "k": "kz",
+     "t": "2709379",
+     "q": 7,
+     "f": "A",
+     "d": "67",
+     "c": "gdp",
+     "m": [
+      [
+       "741880",
+       "GDP, current prices, yearly",
+       "tenge, billions"
+      ]
+     ],
+     "by": 1000000000.0,
+     "one": 0
+    },
+    {
+     "k": "kz",
+     "t": "701885",
+     "q": 4,
+     "f": "M",
+     "d": "68%20%2B%2059%20%2B%202987",
+     "c": "housing",
+     "m": [
+      [
+       "741880,741907,18753820",
+       "Construction work done",
+       "tenge, billions"
+      ]
+     ],
+     "by": 1000000000.0
+    },
+    {
+     "k": "kz",
+     "t": "701892",
+     "q": 8,
+     "f": "M",
+     "d": "68%20%2B%2059%20%2B%20848",
+     "c": "housing",
+     "m": [
+      [
+       "741880,741907,2695732",
+       "Construction work volume since January, same period a year earlier = 100",
+       "index, same period a year earlier = 100"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "ns-macau",
+   "name": "Statistics and Census Service of Macau",
+   "country": "Macau",
+   "link": "https://www.dsec.gov.mo/en-US/",
+   "terms": "Free to use with the source named",
+   "gap": 1,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "macau",
+     "t": "M",
+     "f": "M",
+     "c": "trade",
+     "m": {
+      "1175": [
+       "Foreign exchange reserves",
+       "patacas, millions",
+       "reserves"
+      ],
+      "6021": [
+       "Inflation, change on a year earlier",
+       "percent",
+       "prices"
+      ],
+      "1053": [
+       "Government revenue from gaming",
+       "patacas, millions",
+       "gov"
+      ],
+      "67090": [
+       "Fiscal reserve",
+       "patacas, millions",
+       "gov"
+      ],
+      "50007": [
+       "Net foreign assets",
+       "patacas, millions",
+       "money"
+      ],
+      "50006": [
+       "Banks' loan-to-deposit ratio",
+       "percent",
+       "credit"
+      ],
+      "1075": [
+       "Non-residents' deposits",
+       "patacas, millions",
+       "money"
+      ],
+      "55183": [
+       "Electricity output",
+       "million kWh",
+       "energy"
+      ],
+      "3004": [
+       "Electricity use",
+       "million kWh",
+       "energy"
+      ],
+      "50009": [
+       "Savings deposit rate",
+       "percent",
+       "rates"
+      ],
+      "50010": [
+       "3-month deposit rate",
+       "percent",
+       "rates"
+      ],
+      "50012": [
+       "Patacas per US dollar",
+       "patacas",
+       "fx"
+      ],
+      "50014": [
+       "Patacas per 100 Chinese yuan",
+       "patacas",
+       "fx"
+      ],
+      "11136": [
+       "Employees in the gaming industry",
+       "people",
+       "jobs"
+      ],
+      "55246": [
+       "Home loans (real estate mortgages)",
+       "patacas, millions",
+       "housing"
+      ]
+     }
+    },
+    {
+     "k": "macau",
+     "t": "Q",
+     "f": "Q",
+     "c": "output",
+     "m": {
+      "31001": [
+       "Industrial output index",
+       "index",
+       "output"
+      ],
+      "31002": [
+       "Industrial output index, manufacturing",
+       "index",
+       "output"
+      ],
+      "31003": [
+       "Industrial output index, electricity, gas and water",
+       "index",
+       "output"
+      ],
+      "11155": [
+       "Unemployed people",
+       "people, thousands",
+       "jobs"
+      ],
+      "11154": [
+       "Employed people",
+       "people, thousands",
+       "jobs"
+      ],
+      "11007": [
+       "Unemployment rate",
+       "percent",
+       "jobs"
+      ],
+      "11157": [
+       "Unemployment rate, local residents",
+       "percent",
+       "jobs"
+      ],
+      "11003": [
+       "Labour force participation rate",
+       "percent",
+       "jobs"
+      ],
+      "11010": [
+       "Underemployment rate",
+       "percent",
+       "jobs"
+      ],
+      "11116": [
+       "Median monthly pay",
+       "patacas",
+       "pay"
+      ],
+      "55057": [
+       "Median monthly pay, local residents",
+       "patacas",
+       "pay"
+      ],
+      "1224": [
+       "Casino revenue (gross gaming revenue)",
+       "patacas, millions",
+       "retail"
+      ],
+      "1225": [
+       "Casino revenue, gaming tables",
+       "patacas, millions",
+       "retail"
+      ],
+      "1226": [
+       "Casino revenue, slot machines",
+       "patacas, millions",
+       "retail"
+      ],
+      "7002": [
+       "Retail sales",
+       "patacas, millions",
+       "retail"
+      ],
+      "7021": [
+       "Retail sales volume index",
+       "index",
+       "retail"
+      ],
+      "7011": [
+       "Retail sales value index",
+       "index",
+       "retail"
+      ],
+      "7006": [
+       "Retail sales, watches, clocks and jewellery",
+       "patacas, millions",
+       "retail"
+      ],
+      "55422": [
+       "Terms of trade index",
+       "index",
+       "trade"
+      ],
+      "6501": [
+       "Tourist price index",
+       "index",
+       "prices"
+      ],
+      "50053": [
+       "Domestic demand, real change on a year earlier",
+       "percent",
+       "gdp"
+      ],
+      "50056": [
+       "GDP deflator (2024 = 100)",
+       "index",
+       "gdp"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "slug": "ns-germany-bundesbank",
+   "name": "Deutsche Bundesbank",
+   "country": "Germany",
+   "link": "https://www.bundesbank.de/en/statistics/time-series-databases",
+   "terms": "Free to use with the source named",
+   "gap": 1.5,
+   "group": "central-banks",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "buba",
+     "t": "BBDL1",
+     "c": "jobs",
+     "w": "^[WMQ]"
+    },
+    {
+     "k": "buba",
+     "t": "BBDE1",
+     "c": "output",
+     "w": "^[MQ][.]DE[.]Y",
+     "max": 350
+    },
+    {
+     "k": "buba",
+     "t": "BBNZ1",
+     "c": "gdp",
+     "w": "^Q[.]DE",
+     "max": 300
+    },
+    {
+     "k": "buba",
+     "t": "BBWCAF1",
+     "c": "pay",
+     "w": "^[MQA]"
+    },
+    {
+     "k": "buba",
+     "t": "BBIN1",
+     "c": "rates",
+     "w": "^[DM]"
+    },
+    {
+     "k": "buba",
+     "t": "BBSEI",
+     "c": "rates",
+     "w": "^[WMQ]"
+    },
+    {
+     "k": "buba",
+     "t": "BBXE1",
+     "c": "confidence",
+     "w": "^[WMQ]"
+    },
+    {
+     "k": "buba",
+     "t": "BBDP1",
+     "c": "prices",
+     "w": "^[WMQ]"
+    },
+    {
+     "k": "buba",
+     "t": "BBIM1",
+     "c": "rates",
+     "w": "^M",
+     "max": 260
+    },
+    {
+     "k": "buba",
+     "t": "BBDR1",
+     "c": "housing",
+     "w": "^[QM]|^A[.]DE",
+     "max": 120
+    },
+    {
+     "k": "buba",
+     "t": "BBDY1",
+     "c": "housing",
+     "w": "^[WMQ]"
+    },
+    {
+     "k": "buba",
+     "t": "BBGFS1",
+     "c": "gov",
+     "w": "^[QA]",
+     "max": 200
     }
    ]
   }

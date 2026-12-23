@@ -42,9 +42,11 @@ def merge(old, got, pub, today=None):
     dropped stays; a value it revised is taken."""
     have = {s["id"]: s for s in (old or {}).get("series") or []}
     fresh = 0
-    far = ((today or date.today()) + timedelta(days=31)).isoformat()    # a forecast is no reading
+    now_ = today or date.today()
+    far = {k: now_.isoformat() for k in "ASQM"}                           # a period that has not begun is a forecast, no reading
+    week = (now_ + timedelta(days=8)).isoformat()
     for s in got:
-        s = dict(s, obs=[o for o in s["obs"] if o[0] <= far])
+        s = dict(s, obs=[o for o in s["obs"] if o[0] <= far.get(s.get("freq"), week)])
         if not s["obs"] or (s["id"] not in have and not alive(s, today)):
             continue
         o = {d: v for d, v in (have.get(s["id"]) or {}).get("obs") or []}
@@ -62,6 +64,13 @@ def merge(old, got, pub, today=None):
     rank = {c: i for i, c in enumerate(ORDER)}
     keep = list(have.values())
     keep.sort(key=lambda s: (rank.get(s["cat"], 99), s["id"]))
+    same = {}
+    for s in keep:
+        same.setdefault((s["name"], s["freq"], s["unit"]), []).append(s)
+    for group in same.values():                                           # two series the office calls alike: its own code tells them apart
+        if len(group) > 1:
+            for s in group:
+                s["name"] = "%s [%s]" % (s["name"][:260], s["id"].split(".", 1)[-1][:36])
     doc = {"source": pub["name"], "country": pub["country"], "link": pub["link"], "terms": pub["terms"], "series": keep}
     firsts = [s["obs"][0][0] for s in keep]
     lasts = [s["obs"][-1][0] for s in keep]

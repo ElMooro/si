@@ -34,7 +34,7 @@ for _g, _slugs in {
                      "ns-belgium ns-israel ns-norges-bank ns-peru ns-argentina ns-rba ns-riksbank "
                      "ns-ukraine ns-russia ns-taiwan "
                      # round three
-                     "ns-south-africa ns-nigeria ns-dominican-republic ns-indonesia ns-hong-kong-hkma",
+                     "ns-south-africa ns-nigeria ns-dominican-republic ns-indonesia ns-hong-kong-hkma ns-germany-bundesbank",
     "us-official": "fred bls census census-us bea treasury tic eia eia-bank dol usaspending fdic-bankfind occ ofr ofr-hfm ofr-bsrm "
                    "ofr-fsi ofr-site fhfa-hpi cftc finra regsho uspto-patents nasa",
     "international": "eurostat oecd imf worldbank worldbank-wgi bis statcan eiopa eba-risk-dashboard esma-ratings hk-data taiwan-moea "
@@ -47,7 +47,7 @@ for _g, _slugs in {
                      # round three
                      "ns-imf-prices ns-imf-money ns-imf-trade ns-imf-gdp ns-un-accounts ns-ilo ns-tax-foundation ns-africa "
                      "ns-latin-america ns-saudi ns-qatar ns-bahrain ns-new-zealand ns-mongolia ns-luxembourg ns-azerbaijan "
-                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan",
+                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan ns-kazakhstan ns-macau",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
                "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets",
@@ -135,6 +135,9 @@ NAMES = {
     "ns-eu-oil-bulletin": "European Commission weekly oil bulletin",
     "ns-hong-kong-hkma": "Hong Kong Monetary Authority",
     "ns-uzbekistan": "National Statistics Committee of Uzbekistan",
+    "ns-kazakhstan": "Bureau of National Statistics of Kazakhstan",
+    "ns-macau": "Statistics and Census Service of Macau",
+    "ns-germany-bundesbank": "Deutsche Bundesbank",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page

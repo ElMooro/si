@@ -211,6 +211,86 @@ class SecondRound(unittest.TestCase):
             R.tw_cbc(self.net(doc), {"t": "EF01M01"})
 
 
+class RoundThree(unittest.TestCase):
+    """The every-country files and the record services added on December 23, 2026."""
+
+    def test_imf_stream_reads_only_what_is_asked_and_keeps_the_finest(self):
+        import zlib
+        import ns_world as W
+        def ser(key, fr, obs, c="USA"):
+            return '<Series COUNTRY="%s" INDEX_TYPE="%s" TYPE="IX" FREQUENCY="%s" SCALE="0">%s</Series>' % (c, key, fr, "".join('<Obs TIME_PERIOD="%s" OBS_VALUE="%s"/>' % o for o in obs))
+        months = [("2025-M%02d" % m, m) for m in range(1, 13)]
+        x = "<Data>" + ser("CPI", "M", months) + ser("CPI", "A", [(str(y), y) for y in range(1990, 2026)]) + ser("CPI", "Q", [("2025-Q%d" % q, q) for q in range(1, 5)]) + ser("PPI", "M", months) + ser("CPI", "M", months, "ZZZ") + "</Data>"
+        z = zlib.compressobj(9, zlib.DEFLATED, 31)
+        raw = z.compress(x.encode()) + z.flush()
+        got = list(W.imf_stream([raw[i:i + 37] for i in range(0, len(raw), 37)], {"CPI.IX"}))
+        self.assertEqual([(g[0], g[1], g[2], len(g[4])) for g in got], [("USA", "CPI.IX", "M", 12), ("USA", "CPI.IX", "A", 36), ("USA", "CPI.IX", "Q", 4), ("ZZZ", "CPI.IX", "M", 12)])
+        rows = W.imf_rows(got, {"m": [["CPI.IX", "Consumer price index", "index", "prices"]]}, date(2026, 2, 1))
+        self.assertEqual([(s["id"], s["name"], s["freq"], s["obs"][0][0]) for s in rows], [("USA.CPI_IX.M", "United States: Consumer price index", "M", "2025-01-01"), ("USA.CPI_IX.A", "United States: Consumer price index", "A", "1990-01-01")])
+        out = W.imf_rows(got, {"actual": 1, "m": [["CPI.IX", "x", "index", "prices"]]}, date(2025, 2, 1))
+        self.assertEqual(max(o[0] for s in out for o in s["obs"]), "2024-01-01")
+
+    def test_records_with_year_and_month_columns(self):
+        import ns_more as M
+        rows = [{"y": 2026, "m": m, "k": k, "v": 10 * m + i} for m in range(1, 8) for i, k in enumerate(("Total", "Food"))]
+        out = M.recs_rows(rows, {"t": "CPI", "y": "y", "p": "m", "by": ["k"], "m": {"v": ""}, "n": "Prices", "c": "prices", "un": "index"})
+        self.assertEqual(sorted((s["id"], s["name"], s["freq"], len(s["obs"])) for s in out), [("CPI.Food", "Prices, Food", "M", 7), ("CPI.Total", "Prices, Total", "M", 7)])
+
+    def test_a_grid_down_and_a_grid_across(self):
+        import ns_more as M
+        down = [["", "Enero", 1], ["", "Febrero", 2], ["", "Diciembre", 3], ["Promedio 2007", "", 2], ["", "Enero", 4], ["", "Febrero", "5*"], ["", "Marzo", 6]]
+        s = M.grid_down(down, {"t": "X", "f": "M", "y0": 2007, "p": 1, "cols": [[2, "V", "Activity", "index", "output", 10]]})[0]
+        self.assertEqual((s["obs"][0], s["obs"][3], s["obs"][-1]), (["2007-01-01", 10.0], ["2008-01-01", 40.0], ["2008-03-01", 60.0]))
+        across = [["Table", None], ["", 2025] + [None] * 11 + [2026]] + [[""] + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan*"]] + [["Narrow money"] + list(range(1, 14))]
+        s = M.grid_across(across, {"t": "X", "n": "Money", "c": "money", "f": "M", "h": 1, "h2": 2, "lab": 0})[0]
+        self.assertEqual((s["name"], s["obs"][-1]), ("Money, Narrow money", ["2026-01-01", 13.0]))
+
+    def test_uzbek_files_keep_the_republic(self):
+        import ns_more as M
+        rows = [{"Code": c, "Klassifikator_en": n, **{"2026-\u041c%02d" % m: m + i for m in range(1, 8)}} for i, (c, n) in enumerate((("1700", "Republic of Uzbekistan"), ("1703", "Andijan region")))]
+        out = M.uz_rows([{"data": rows}], {"t": "556", "n": "Industrial output", "c": "output", "f": "M", "un": "soums"})
+        self.assertEqual([(s["id"], s["name"], s["obs"][-1]) for s in out], [("556.T", "Industrial output", ["2026-07-01", 7.0])])
+        out = M.uz_rows([{"data": rows}], {"t": "556", "n": "Industrial output", "c": "output", "f": "M", "un": "soums", "cum": 1})
+        self.assertEqual([o[1] for o in out[0]["obs"]], [1.0] * 7)
+
+    def test_bundesbank_values_carry_their_power_of_ten(self):
+        import ns_more as M
+        x = '<generic:Value id="BBK_UNIT_MULT" value="3"></generic:Value>' + "".join('<generic:Obs><generic:ObsDimension value="2026-0%d"></generic:ObsDimension><generic:ObsValue value="%s"></generic:ObsValue></generic:Obs>' % (m, m / 2) for m in (1, 2))
+        self.assertEqual(M.buba_obs(x), [("2026-01-01", 500.0), ("2026-02-01", 1000.0)])
+
+    def test_un_accounts_name_places_plainly(self):
+        import ns_world as W
+        rows = [["note"], ["CountryID", "Country", "IndicatorName"] + [str(y) for y in range(1985, 1995)], [704, "Viet Nam", "Gross Domestic Product (GDP)"] + list(range(10)), [230, "Ethiopia (Former)", "Gross Domestic Product (GDP)"] + list(range(10))]
+        out = W.unna_rows(rows, {"s": "USD", "n": "US dollars", "u": "US dollars"})
+        self.assertEqual([(s["id"], s["name"], s["obs"][-1]) for s in out], [("VNM.GDP.USD", "Vietnam: GDP, US dollars", ["1994-01-01", 9.0])])
+
+    def test_cepal_years_and_places(self):
+        import ns_world as W
+        dim = {"body": {"dimensions": [{"id": 208, "name": "Country__ESTANDAR", "members": [{"id": 1, "name": "Cuba", "iso3": "CUB"}]}, {"id": 29117, "name": "Years__ESTANDAR", "members": [{"id": y, "name": str(2000 + y)} for y in range(20, 27)]}]}}
+        dat = {"body": {"metadata": {"unit": "Percentage"}, "data": [{"value": str(y), "iso3": "CUB", "dim_208": 1, "dim_29117": y} for y in range(20, 27)]}}
+        out = W.cepal_rows(dim, dat, {"t": "12", "n": "Growth", "c": "gdp"})
+        self.assertEqual([(s["id"], s["name"], s["unit"], s["obs"][0]) for s in out], [("CUB.12.A", "Cuba: Growth", "Percentage", ["2020-01-01", 20.0])])
+
+    def test_an_unchanged_bank_file_is_not_read_twice(self):
+        sys.modules.setdefault("boto3", type(sys)("boto3"))
+        sys.modules["boto3"].client = lambda *a, **k: None
+        sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "shared"))
+        import lambda_function as L
+        keep = (L.get_json, L.put_json, R.stamp, R.READ.get("imf"))
+        read, bank = [], {}
+        try:
+            L.get_json = lambda k: bank.get(k)
+            L.put_json = lambda k, d, gz=False: bank.__setitem__(k, d)
+            R.stamp = lambda e: "v1"
+            R.READ["imf"] = lambda net, e: (read.append(e["t"]), [{"id": "USA.X.A", "name": "x", "unit": "", "freq": "A", "cat": "gdp", "obs": [["%d-01-01" % y, 1.0 * y] for y in range(2000, date.today().year)]}])[1]
+            pub = {"slug": "ns-t", "name": "T", "country": "World", "link": "https://x", "terms": "t", "gap": 0, "group": "international", "reads": [{"k": "imf", "t": "WEO", "c": "gdp"}]}
+            first = L.one(pub, 9e12)
+            second = L.one(pub, 9e12, first)
+            self.assertEqual((read, second["tables_unchanged"], second["series"]), (["WEO"], 1, first["series"]))
+        finally:
+            L.get_json, L.put_json, R.stamp, R.READ["imf"] = keep
+
+
 class Plans(unittest.TestCase):
     def test_every_read_has_a_reader_and_a_category(self):
         slugs = set()

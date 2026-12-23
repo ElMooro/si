@@ -1251,6 +1251,9 @@ NATSTATS = {
     "ns-eu-oil-bulletin": "European Commission weekly oil bulletin",
     "ns-hong-kong-hkma": "Hong Kong Monetary Authority",
     "ns-uzbekistan": "National Statistics Committee of Uzbekistan",
+    "ns-kazakhstan": "Bureau of National Statistics of Kazakhstan",
+    "ns-macau": "Statistics and Census Service of Macau",
+    "ns-germany-bundesbank": "Deutsche Bundesbank",
 }
 for _slug, _name in NATSTATS.items():
     ADAPTERS[_slug] = dict(series_doc_adapter(_name, "data/warm/natstats/%s/series.json.gz" % _slug,

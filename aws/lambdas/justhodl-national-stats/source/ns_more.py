@@ -3,11 +3,13 @@ Qatar, Nigeria), New Zealand's long CSV files, South Africa's code service, and 
 import csv
 import html
 import io
+import json
 import re
 import urllib.parse
 import zipfile
 
 import ns_core as N
+from ns_french import french
 
 
 # ---------------------------------------------------------------- records with a year and a month or quarter beside it
@@ -23,7 +25,7 @@ def when(y, p=None):
     if re.fullmatch(r"\d{1,2}(\.0)?", t):
         q = ("M", int(float(t)))
     else:
-        q = N.part_of_year(re.sub(r"\s*\d{4}$", "", t))
+        q = N.part_of_year(re.sub(r"\s*\d{4}$", "", re.sub(r"^\d{1,2}[\s.-]+(?=[A-Za-z])", "", t)))
     if not q or not 1 <= q[1] <= 12:
         return None
     return N.ymd(m.group(1), q[1] if q[0] == "M" else q[1] * 3 - 2), q[0]
@@ -42,18 +44,18 @@ def recs_rows(rows, e):
         if not t or not t[0]:
             continue
         fr = e.get("f") or t[1]
+        if fr == "Q" and t[1] == "M" and t[0][5:7] in ("03", "06", "09", "12"):          # a quarter named by its last month
+            t = ("%s-%02d-01" % (t[0][:4], int(t[0][5:7]) - 2), "Q")
         cls = tuple(N.clean(r.get(b)) for b in e.get("by") or [])
         for col, nm in e["m"].items():
             v = N.num(r.get(col))
-            if v is not None:
-                acc.setdefault((cls, col, nm, fr), {})[t[0]] = v
+            if v is not None:                                             # [name, unit, factor] where one measure is a share or a change
+                acc.setdefault((cls, col, nm if isinstance(nm, str) else nm[0], fr), {})[t[0]] = v if isinstance(nm, str) or len(nm) < 3 else v * nm[2]
     vary = [i for i in range(len(e.get("by") or [])) if len({k[0][i] for k in acc}) > 1]
     out = []
     for (cls, col, nm, fr), o in acc.items():
         labs = [cls[i] for i in vary if cls[i]]
-        unit = e.get("un")
-        if isinstance(unit, dict):
-            unit = unit.get(col)
+        unit = e.get("un") if isinstance(e["m"][col], str) else e["m"][col][1]
         out.append({"id": N.slugid(".".join([e["t"]] + [N.slugid(x)[:40] for x in labs] + ([col] if len(e["m"]) > 1 else []))), "name": ", ".join([e["n"]] + ([nm] if nm else []) + labs)[:300], "unit": unit,
                     "freq": fr, "cat": e["c"], "obs": list(o.items())})
     return N.finish(out, e.get("min", 6))[:e.get("max", 300)]
@@ -131,13 +133,16 @@ def nz(net, e):
     links = [x for x in dict.fromkeys(re.findall(r'(?:DocumentLink"\s*:\s*"|href=")([^"]+\.(?:csv|zip))', page)) if re.search(e["l"], x, re.I)]
     if not links:
         raise RuntimeError("no file like %s on the page" % e["l"])
-    raw = net.get(urllib.parse.urljoin(NZ_PAGE, links[0]), wall=200)
+    raw, names = net.get(urllib.parse.urljoin(NZ_PAGE, links[0]), wall=200), []
     if raw[:2] == b"PK":
         z = zipfile.ZipFile(io.BytesIO(raw))
         names = [x for x in z.namelist() if x.lower().endswith(".csv")]
         name = next((x for x in names if re.search(e.get("f") or ".", x, re.I)), names[0])
         raw = z.read(name)
-    return nz_rows(raw.decode("utf-8-sig", "replace"), e)[:e.get("max", 300)]
+    out = nz_rows(raw.decode("utf-8-sig", "replace"), e)
+    if not out:
+        raise RuntimeError("no series fits in %s; files %s" % (raw[:120], names[:8]))
+    return sorted(out, key=lambda s: "DWMQSA".find(s["freq"]))[:e.get("max", 300)]                # yearly tables of the same figures come last
 
 
 # ---------------------------------------------------------------- South African Reserve Bank: one code at a time
@@ -293,7 +298,10 @@ def grid_across(rows, e):
         if (want and not want.search(full)) or full.lower() in seen:
             continue
         seen.add(full.lower())
-        out.append({"id": N.slugid(e["t"] + "." + full[:70]), "name": e["n"] + ", " + full, "unit": e.get("un"), "freq": e["f"], "cat": e["c"], "obs": obs})
+        said = ", ".join(french(N.clean(r[i])) for i in cols if i < len(r) and r[i] not in (None, "")) if e.get("fr") else full
+        if said.isupper() and len(said) > 5:
+            said = said[:1] + said[1:].lower()
+        out.append({"id": N.slugid(e["t"] + "." + full[:70]), "name": e["n"] + ", " + said, "unit": e.get("un"), "freq": e["f"], "cat": e["c"], "obs": obs})
     return N.finish(out)[:e.get("max", 80)]
 
 
@@ -349,6 +357,10 @@ def uz_rows(d, e):
             mth = 1 if q is None else (q if e["f"] == "M" else 3 * q - 2)
             if 1 <= mth <= 12:
                 obs.append(("%s-%02d-01" % (m.group(1), mth), N.num(v)))
+        if e.get("cum"):                                                  # the office counts from January: each period alone is the step
+            c = {d: v for d, v in obs if v is not None}
+            step = 1 if e["f"] == "M" else 3
+            obs = [(d, v if d[5:7] == "01" else v - c[b]) for d, v in sorted(c.items()) for b in [d[:5] + "%02d-01" % (int(d[5:7]) - step)] if d[5:7] == "01" or b in c]
         lab = N.clean(r.get("Klassifikator_en") or r.get("Klassifikator") or "")
         whole = rep or i == 0
         out.append({"id": N.slugid("%s.%s" % (e["t"], "T" if whole else (r.get("Code") or lab))), "name": e["n"] if whole else "%s, %s" % (e["n"], lab[:1].upper() + lab[1:].lower() if lab.isupper() else lab), "unit": e.get("un"),
@@ -359,6 +371,115 @@ def uz_rows(d, e):
 def uz(net, e):
     """Uzbekistan's statistics office: one indicator's file, the whole republic."""
     return uz_rows(net.json("https://api.siat.stat.uz/media/uploads/sdmx/sdmx_data_%s.json" % e["t"], timeout=60), e)
+
+
+def kz_obs(row, f):
+    """Kazakhstan's row: y<month><year> holds the value of the period that ends in that month."""
+    out = []
+    for k, v in row.items():
+        m = re.fullmatch(r"y(\d{2})(\d{4})", k)
+        x = N.num(v)
+        if m and x is not None and 1 <= int(m.group(1)) <= 12:
+            mm = int(m.group(1))
+            out.append(("%s-%02d-01" % (m.group(2), 1 if f == "A" else mm - 2 if f == "Q" else mm), x))
+    return [o for o in out if o[0][5:7] > "00"]
+
+
+def kz(net, e):
+    """Kazakhstan's bureau of statistics (its own service): the whole republic, and with `kids` the parts of one classification.
+    `m` = [[terms joined with commas, name, unit(, place of the classification to open)], ...]."""
+    out = []
+    for m in e["m"]:
+        terms = m[0].split(",")
+        base = "https://taldau.stat.gov.kz/en/Api/GetIndexTreeData?p_measure_id=1&p_index_id=%s&p_period_id=%s&p_terms=%s&p_dicIds=%s" % (e["t"], e["q"], m[0], e["d"])
+        for at in [0] + ([m[3]] if len(m) > 3 else []):
+            u = base + "&p_term_id=%s&idx=%d&p_parent_id=%s" % (terms[at], at, terms[at] if at else "")
+            for r in (net.json(u, timeout=60) or [])[:1 if not at else 40]:
+                lab = N.clean(r.get("text"))
+                out.append({"id": N.slugid("%s.%s%s" % (e["t"], terms[-1] if len(e["m"]) > 1 else "T", "." + str(r.get("id")) if at else "")) + ("" if e.get("one", 1) else "." + e["f"]),
+                            "name": m[1] + (", " + lab[:1].lower() + lab[1:] if at else ""), "unit": m[2], "freq": e["f"], "cat": e["c"], "obs": [(d, v / e.get("by", 1)) for d, v in kz_obs(r, e["f"])]})
+    return N.finish(out, 6)
+
+
+def macau_rows(doc, m, f):
+    """`m` = {number: [name, unit(, factor)]}."""
+    out = []
+    for g in doc.get("Value") or []:
+        k = str(g.get("indicatorId"))
+        if k not in m:
+            continue
+        obs = []
+        for o in g.get("dsecIndicatorData") or []:
+            p, v = o.get("PeriodID"), N.num(o.get("IndicatorValue"))
+            if v is None or not o.get("Year") or any("No figure" in str(x.get("DescriptionEngl") or "") or "\u6c92\u6709\u6578\u5b57" in str(x.get("Description") or "") for x in o.get("AssociatedRemark") or []):
+                continue
+            mm = 1 if f == "A" and p is None else p if f == "M" and p and p <= 12 else (p - 21) * 3 + 1 if f == "Q" and p and 21 <= p <= 24 else None
+            if mm:
+                obs.append(("%s-%02d-01" % (o["Year"], mm), v))
+        out.append({"id": k, "name": m[k][0], "unit": m[k][1], "freq": f, "cat": m[k][2], "obs": obs})
+    return N.finish(out, 6)
+
+
+def macau(net, e):
+    """Macau's statistics office (the service behind its own time series page)."""
+    ids, out = [int(k) for k in e["m"]], []
+    for i in range(0, len(ids), 8):
+        body = {"indicator_ids": ids[i:i + 8], "language": "en-US", "types": ["VAL"] * len(ids[i:i + 8]), "dataPeriods": [{"M": "Monthly", "Q": "Quarterly", "A": "Yearly"}[e["f"]]], "fromYear": 1980,
+                "toYear": date.today().year}
+        out += macau_rows(net.json("https://www.dsec.gov.mo/TimeSeriesApi/App/IndicatorValue/LatestSameEndPeriodv3", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}, timeout=90), e["m"], e["f"])
+    return out
+
+
+def buba_obs(x):
+    """The Bundesbank's SDMX answer: dates and values in the unit the series names (its power of ten applied)."""
+    ml = re.search(r'id="BBK_UNIT_MULT" value="(\d+)"', x)
+    f = 10 ** int(ml.group(1)) if ml else 1
+    out = []
+    for o in re.findall(r"<generic:Obs(?:\s[^>]*)?>(.*?)</generic:Obs>", x, re.S):
+        d, v = re.search(r'ObsDimension[^>]*? value="([^"]+)"', o), re.search(r'ObsValue[^>]*? value="([^"]+)"', o)
+        q, n = N.period(d.group(1)) if d else None, N.num(v.group(1)) if v else None
+        if q and n is not None:
+            out.append((q[0], n * f))
+    return out
+
+
+DE_UNIT = {"Anzahl": "number", "Prozent": "percent", "%": "percent", "Anteil": "percent", "% p.a.": "percent", "vH": "percent", "Mrd EUR": "euros, billions", "Mio EUR": "euros, millions", "EUR": "euros", "Durchschnitt=100": "index",
+           "Tsd": "thousands", "Tsd Personen": "people, thousands", "Personen": "people", "Stunden": "hours"}
+DROP = {"germany", "absolute value", "total", "all", "s1", "calculation method not applicable"}
+
+
+def buba_name(t):
+    """'Employed persons / Germany / Absolute value / Calendar and seasonally adjusted' -> 'Employed persons, seasonally adjusted'."""
+    parts, out = [N.clean(x) for x in html.unescape(t).split(" / ")], []
+    for x in parts:
+        low = x.lower()
+        if not x or low in DROP or low.startswith("unadjusted") or low.startswith("neither seasonally"):
+            continue
+        x = "seasonally adjusted" if "seasonally" in low and "adjust" in low else x
+        if x.lower() not in [y.lower() for y in out]:
+            out.append(x)
+    return ", ".join(out).replace(" pursuant to section 16 Social Security Code III", "").replace(", Social Security Code III and Social Security Code II", "")
+
+
+def buba_rows(x, e):
+    want, drop = re.compile(e.get("w") or "."), re.compile(e["not"]) if e.get("not") else None
+    out = []
+    for m in re.finditer(r"<generic:Series\b.*?</generic:Series>", x, re.S):
+        s = m.group(0)
+        head = dict(re.findall(r'<generic:Value id="(\w+)" value="([^"]*)"', s[:s.find("<generic:Obs")]))
+        key = head.get("BBK_ID", "").split(".", 1)[-1]
+        name = buba_name(head.get("BBK_TITLE_ENG") or head.get("BBK_TITLE") or "")
+        if not key or not name or not want.search(key + " " + name) or (drop and drop.search(key + " " + name)):
+            continue
+        u = html.unescape(head.get("BBK_UNIT_ENG") or head.get("BBK_UNIT") or "")
+        out.append({"id": N.slugid(e["t"] + "." + key), "name": name[:290], "unit": DE_UNIT.get(u) or (re.sub(r"\s*=\s*100", " = 100", u) if u else None), "freq": {"H": "S"}.get(key[0], key[0]), "cat": e["c"], "obs": buba_obs(s)})
+    out.sort(key=lambda s: ("WMQSA".find(s["freq"]), "unadj" in s["name"]))
+    return N.finish(out, 6)[:e.get("max", 400)]
+
+
+def buba(net, e):
+    """Bundesbank: a whole open data flow, or the part of it a series key names."""
+    return buba_rows(net.text("https://api.statistiken.bundesbank.de/rest/data/%s%s" % (e["t"], "/" + e["key"] if e.get("key") else ""), timeout=120, wall=280), e)
 
 
 def grid(net, e):
@@ -379,4 +500,4 @@ def grid(net, e):
     return grid_down(rows, e) if e.get("cols") else grid_across(rows, e)
 
 
-READ = {"oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}
+READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}
