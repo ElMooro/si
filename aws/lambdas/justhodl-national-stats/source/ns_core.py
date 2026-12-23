@@ -212,7 +212,7 @@ def jsonstat(doc, title=None, cat="", min_obs=6, total=None, name=None, prefix="
     # time: the declared role, else a familiar name, else the dimension whose codes all read as periods
     tdim = None
     for i in role.get("time") or []:
-        if i in ids:
+        if i in ids and not splits_year(labs[ids.index(i)]):       # "Quarter" marked as time beside a "Year" is only the part of the year
             tdim = ids.index(i)
     if tdim is None:
         for n, i in enumerate(ids):
@@ -285,7 +285,7 @@ HEAD = re.compile(r"^(total|totals?\b.*|all\b.*|overall.*|whole country.*|genera
 def px_time(meta):
     vs = meta["variables"]
     for v in vs:
-        if v.get("time"):
+        if v.get("time") and not splits_year(v.get("valueTexts") or v["values"]):
             return v["code"]
     for v in vs:
         if (TIME_DIM.match(v["code"]) or TIME_DIM.match(clean(v.get("text")))) and any(period(a) or period(b) for a, b in list(zip(v["values"], v.get("valueTexts") or v["values"]))[:3]):
@@ -326,6 +326,26 @@ def choose(dims, smax=40, home=None):
             out[k] = [c for c in codes if c in pick]
         budget = max(1, budget // max(1, len(out[k])))
     return out
+
+
+def px_rows(meta, q, doc):
+    """PxWeb's own JSON (rows of {key, values}) -> a JSON-stat 2 dataset, for an office whose JSON-stat answers hold no values."""
+    text = {v["code"]: dict(zip(v["values"], v.get("valueTexts") or v["values"])) for v in meta["variables"]}
+    name = {v["code"]: v.get("text") or v["code"] for v in meta["variables"]}
+    want = {x["code"]: x["selection"]["values"] for x in q["query"]}
+    ids = [c["code"] for c in doc["columns"] if c.get("type") != "c" and c["code"] in want]
+    at = {i: {c: n for n, c in enumerate(want[i])} for i in ids}
+    value = {}
+    for r in doc["data"]:
+        k = 0
+        for i, c in zip(ids, r["key"]):
+            if c not in at[i]:
+                break
+            k = k * len(at[i]) + at[i][c]
+        else:
+            value[str(k)] = num(r["values"][0])
+    return {"id": ids, "size": [len(at[i]) for i in ids], "value": value, "label": meta.get("title"),
+            "dimension": {i: {"label": name[i], "category": {"index": at[i], "label": {c: text[i].get(c, c) for c in at[i]}}} for i in ids}}
 
 
 def px_select(meta, want=None, cap=90000, smax=40, home=None):

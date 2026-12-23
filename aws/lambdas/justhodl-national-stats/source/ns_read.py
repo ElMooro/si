@@ -82,6 +82,8 @@ def px(net, e):
         q["response"]["format"] = f
         try:
             doc = json.loads(net.get(url, data=json.dumps(q).encode("utf-8"), headers={"Content-Type": "application/json"}, wall=100).decode("utf-8-sig", "replace"))
+            if f == "json":
+                doc = N.px_rows(meta, q, doc)
             break
         except RuntimeError as ex:
             err = ex
@@ -158,26 +160,9 @@ def insee(net, e):
 
 
 def _insee(net, e):
-    """INSEE's BDM: a whole dataflow, or series by their number (idbank).  A dataflow too large to be sent whole (HTTP 413) is asked for its
-    list of series first, and the ones that fit are then read by number."""
-    base = "https://bdm.insee.fr/series/sdmx/data/"
-    try:
-        u = base + ("SERIES_BDM/" + "+".join(e["ids"]) if e.get("ids") else e["t"] + (("/" + e["key"]) if e.get("key") else ""))
-        return _filter(N.sdmx_xml(net.text(u, wall=150), title=e.get("n", ""), cat=e["c"]), e)
-    except RuntimeError as ex:
-        if "HTTP 413" not in str(ex) or e.get("ids"):
-            raise
-    raw = net.text(base + e["t"] + "?detail=nodata", wall=150)
-    rows = []
-    for m in re.finditer(r"<(?:\w+:)?Series\b([^>]*)>", raw):
-        at = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
-        if at.get("IDBANK") and at.get("SERIE_ARRETEE", "FALSE").upper() != "TRUE":
-            rows.append({"name": N.clean(N.html_unescape(at.get("TITLE_EN") or at.get("TITLE_FR") or "")), "id": at["IDBANK"]})
-    ids = [r["id"] for r in _filter(rows, e)]
-    out = []
-    for i in range(0, len(ids), 40):
-        out += N.sdmx_xml(net.text(base + "SERIES_BDM/" + "+".join(ids[i:i + 40]), wall=150), title=e.get("n", ""), cat=e["c"])
-    return out
+    """INSEE's BDM: a whole dataflow, or series by their number (idbank)."""
+    u = "https://bdm.insee.fr/series/sdmx/data/" + ("SERIES_BDM/" + "+".join(e["ids"]) if e.get("ids") else e["t"] + (("/" + e["key"]) if e.get("key") else ""))
+    return _filter(N.sdmx_xml(net.text(u, wall=150), title=e.get("n", ""), cat=e["c"]), e)
 
 
 # ---------------------------------------------------------------- one-off services
@@ -615,7 +600,7 @@ def mospi(net, e):
             while page < 20:
                 q = dict(fixed, year=y, Format="JSON", limit=100, page=page)
                 if e["t"] == "cpi":
-                    q.update(sector_code=3)
+                    q.update(sector_code=3, state_code=99)
                 try:
                     d = net.json("https://api.mospi.gov.in/api/%s?%s" % (path, urllib.parse.urlencode(q)), tries=2)
                 except (RuntimeError, ValueError) as ex:

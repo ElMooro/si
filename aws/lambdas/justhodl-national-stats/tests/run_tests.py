@@ -76,6 +76,18 @@ class Sdmx(unittest.TestCase):
         self.assertIsNone(N.splits_year(["I", "II", "III"]))
         self.assertIsNone(N.splits_year(rom[:8]))                    # eight numbered groups are no months
 
+    def test_quarter_marked_as_time_and_rows_answer(self):
+        meta = {"title": "GDP", "variables": [{"code": "I", "text": "Industry", "values": ["0"], "valueTexts": ["GDP"]},
+                                              {"code": "Y", "text": "Year", "values": ["0", "1"], "valueTexts": ["2024", "2025"]},
+                                              {"code": "P", "text": "Period", "time": True, "values": ["0", "1", "2", "3"], "valueTexts": ["Q1", "Q2", "Q3", "Q4"]}]}
+        self.assertEqual(N.px_time(meta), "Y")
+        q, n = N.px_select(meta)
+        self.assertEqual(n, 8)
+        rows = {"columns": [{"code": "I", "type": "d"}, {"code": "Y", "type": "t"}, {"code": "P", "type": "t"}, {"code": "v", "type": "c"}],
+                "data": [{"key": ["0", y, p], "values": [str(int(y) * 4 + int(p))]} for y in "01" for p in "0123"] }
+        s = N.jsonstat(dict(N.px_rows(meta, q, rows), role={"time": ["P"]}), min_obs=2)
+        self.assertEqual([(x["freq"], x["obs"][0], x["obs"][-1]) for x in s], [("Q", ["2024-01-01", 0.0], ["2025-10-01", 7.0])])
+
     def test_error_measures_are_left_out(self):
         self.assertEqual(N.choose([("m", "measure", ["1", "2"], ["Job vacancies", "Standard Error of Job Vacancies"])], 10)["m"], ["1"])
         self.assertEqual(N.choose([("m", "measure", ["2"], ["Standard error"])], 10)["m"], ["2"])

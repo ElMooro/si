@@ -4388,301 +4388,344 @@
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"3K/E1/0063K3E1060.px",
 "c":"prices",
-"n":"Inflation Rate"
+"n":"Inflation Rate",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"3K/E7/0633K3E7050.px",
 "c":"prices",
-"n":"Consumer Price Index"
+"n":"Consumer Price Index",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/23QNAP/PRD/0982B5BQPQ1.px",
 "c":"gdp",
-"n":"Quarterly Gross Domestic Product Series by Industry, Q1 1981 to Q1 2026"
+"n":"Quarterly Gross Domestic Product Series by Industry",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/23QNAP/EXP/0952B5BQEQ1.px",
 "c":"gdp",
-"n":"Gross Domestic Product by Expenditure Shares, Q1 1981 to Q1 2026"
+"n":"Gross Domestic Product by Expenditure Shares",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/23QNAP/EXP/0962B5BQEQ2.px",
 "c":"gdp",
-"n":"Quarterly Gross Domestic Product Series by Expenditure Shares, Q1 1981 to Q1 2026, Growth Rates"
+"n":"Quarterly Gross Domestic Product Series by Expenditure Shares, Growth Rates",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/10MFG/0462B5BMFQ1.px",
 "c":"output",
-"n":"Gross Value Added in Manufacturing by Industry"
+"n":"Gross Value Added in Manufacturing by Industry",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2G/MNFG/MISSI/2000/0032G4CMPO0.px",
 "c":"output",
-"n":"Volume of Production Index (VoPI), Year-on-Year Growth Rates for Manufacturing Sector (2000=100)"
+"n":"Volume of Production Index (VoPI), Year-on-Year Growth Rates for Manufacturing Sector (2000=100)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0091B3FEMP1.px",
 "c":"jobs",
-"n":"Number of Employed Persons (April 2005 to July 2011) by Year, Quarter and Major Industry Group (1994 PSIC Code)"
+"n":"Number of Employed Persons (April 2005 to July 2011) by Year, Quarter and Major Industry Group (1994 PSIC Code)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"3K/E2/0193K3E2020.px",
 "c":"jobs",
-"n":"Unemployment Rate"
+"n":"Unemployment Rate",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2L/IMT/SUM/0012L4DFTS0.px",
 "c":"trade",
-"n":"Philippine Total Trade, Imports, Exports, and Balance of Trade in Goods by Month and Year:"
+"n":"Philippine Total Trade, Imports, Exports, and Balance of Trade in Goods by Month and Year",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2L/IMT/SAV/0012L4DVSA0.px",
 "c":"trade",
-"n":"Seasonally Adjusted Value of Total Exports, Total Imports, and Major Types of Goods in the Philippines"
+"n":"Seasonally Adjusted Value of Total Exports, Total Imports, and Major Types of Goods in the Philippines",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/SA/MST/0052I5CECT0.px",
 "c":"energy",
-"n":"Energy Consumption of Tourism - Electricity and Petroleum and Other Fuel Products, Levels"
+"n":"Energy Consumption of Tourism - Electricity and Petroleum and Other Fuel Products, Levels",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP22.px",
 "c":"prices",
-"n":"Consumer Price Index for All Income Households by Commodity Group (2018=100): January 2018 - November 2026"
+"n":"Consumer Price Index for All Income Households by Commodity Group (2018=100): January 2018 - November 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP23.px",
 "c":"prices",
-"n":"Year-on-Year Changes of the Consumer Price Index in Percent by Commodity Group (2018=100): January 2019 - November 2026"
+"n":"Year-on-Year Changes of the Consumer Price Index in Percent by Commodity Group (2018=100): January 2019 - November 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP26.px",
 "c":"prices",
-"n":"Consumer Price Index for All Income Households, All Items (2018=100): January 1957 - December 1993 (Backcasted Values)"
+"n":"Consumer Price Index for All Income Households, All Items (2018=100): January 1957 - December 1993 (Backcasted Values)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP27.px",
 "c":"prices",
-"n":"Year-on-Year Changes of the Consumer Price Index in Percent for All Items (2018=100): January 1958 - December 1994 (Backcasted Values)"
+"n":"Year-on-Year Changes of the Consumer Price Index in Percent for All Items (2018=100): January 1958 - December 1994 (Backcasted Values)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP28.px",
 "c":"prices",
-"n":"Consumer Price Index for All Income Households by Commodity Group (2018=100): January 1994 - December 2017 (Backcasted Values)"
+"n":"Consumer Price Index for All Income Households by Commodity Group (2018=100): January 1994 - December 2017 (Backcasted Values)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP30.px",
 "c":"prices",
-"n":"Core Consumer Price Index for All Income Households by Commodity Group (2018=100) in the Philippines: January 2018 - November 2026"
+"n":"Core Consumer Price Index for All Income Households by Commodity Group (2018=100) in the Philippines: January 2018 - November 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP31.px",
 "c":"prices",
-"n":"Year-on-Year Changes of the Core Consumer Price Index in Percent by Commodity Group (2018=100) in the Philippines: January 2019 - November 2026"
+"n":"Year-on-Year Changes of the Core Consumer Price Index in Percent by Commodity Group (2018=100) in the Philippines: January 2019 - November 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP33.px",
 "c":"prices",
-"n":"Core Consumer Price Index for All Income Households for All Items in the Philippines (2018=100): January 1994 - December 2017 (Backcasted Values)"
+"n":"Core Consumer Price Index for All Income Households for All Items in the Philippines (2018=100): January 1994 - December 2017 (Backcasted Values)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2M/PI/CPI/2018NEW/0012M4ACP34.px",
 "c":"prices",
-"n":"Year-on-Year Changes of the Core Consumer Price Index in Percent for All Items in the Philippines (2018=100): January 1995 - December 2017 (Backcasted Values)"
+"n":"Year-on-Year Changes of the Core Consumer Price Index in Percent for All Items in the Philippines (2018=100): January 1995 - December 2017 (Backcasted Values)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/1SUM/0012B5BEXQ1.px",
 "c":"gdp",
-"n":"Gross National Income and Gross Domestic Product by Expenditure"
+"n":"Gross National Income and Gross Domestic Product by Expenditure",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/1SUM/0022B5BEXQ2.px",
 "c":"gdp",
-"n":"Gross National Income and Gross Domestic Product by Expenditure Shares, Growth Rates"
+"n":"Gross National Income and Gross Domestic Product by Expenditure Shares, Growth Rates",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/1SUM/0032B5BEXQ3.px",
 "c":"gdp",
-"n":"Gross National Income and Gross Domestic Product by Expenditure, Implicit Price Index"
+"n":"Gross National Income and Gross Domestic Product by Expenditure, Implicit Price Index",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/1SUM/0042B5BEXQ4.px",
 "c":"gdp",
-"n":"Gross National Income and Gross Domestic Product by Expenditure, Percent Share to GDP and GNI"
+"n":"Gross National Income and Gross Domestic Product by Expenditure, Percent Share to GDP and GNI",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/1SUM/0052B5BPRQ1.px",
 "c":"gdp",
-"n":"Gross National Income and Gross Domestic Product by Industry"
+"n":"Gross National Income and Gross Domestic Product by Industry",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2B/NA/QT/1SUM/0062B5BPRQ2.px",
 "c":"gdp",
-"n":"Gross National Income and Gross Domestic Product by Industry, Growth Rates"
+"n":"Gross National Income and Gross Domestic Product by Industry, Growth Rates",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2G/MNFG/MISSI/2018/0012G4CMCU2.px",
 "c":"output",
-"n":"Average Capacity Utilization Rate by Industry Division"
+"n":"Average Capacity Utilization Rate by Industry Division",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2G/MNFG/MISSI/2018/0022G4CMPA2.px",
 "c":"output",
-"n":"Value of Production Index (VaPI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)"
+"n":"Value of Production Index (VaPI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2G/MNFG/MISSI/2018/0032G4CMPO2.px",
 "c":"output",
-"n":"Volume of Production Index (VoPI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)"
+"n":"Volume of Production Index (VoPI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2G/MNFG/MISSI/2018/0042G4CMSA2.px",
 "c":"output",
-"n":"Value of Net Sales Index (VaNSI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)"
+"n":"Value of Net Sales Index (VaNSI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"2G/MNFG/MISSI/2018/0052G4CMSO2.px",
 "c":"output",
-"n":"Volume of Net Sales Index (VoNSI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)"
+"n":"Volume of Net Sales Index (VoNSI), Year-on-Year Growth Rates for Manufacturing Sector (2018=100)",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0011B3FKEI1.px",
 "c":"jobs",
-"n":"Levels of Key Employment Indicators: April 2005 to October 2026"
+"n":"Levels of Key Employment Indicators: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0021B3FKEI2.px",
 "c":"jobs",
-"n":"Rates Key Employment Indicators: April 2005 to October 2026"
+"n":"Rates Key Employment Indicators: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0031B3FKEI3.px",
 "c":"jobs",
-"n":"Population 15 Years Old and Over by Sex and by Age Group: April 2005 to October 2026"
+"n":"Population 15 Years Old and Over by Sex and by Age Group: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0041B3FKEI4.px",
 "c":"jobs",
-"n":"Persons in the Labor Force by Sex and by Age Group: April 2005 to October 2026"
+"n":"Persons in the Labor Force by Sex and by Age Group: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0051B3FKEI5.px",
 "c":"jobs",
-"n":"Employed Persons by Sex and by Age Group: April 2005 to October 2026"
+"n":"Employed Persons by Sex and by Age Group: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0061B3FKEI6.px",
 "c":"jobs",
-"n":"Unemployed Persons by Sex and by Age Group: April 2005 to October 2026"
+"n":"Unemployed Persons by Sex and by Age Group: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0071B3FKEI7.px",
 "c":"jobs",
-"n":"Persons Not in the Labor Force by Sex and by Age Group: April 2005 to October 2026"
+"n":"Persons Not in the Labor Force by Sex and by Age Group: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0081B3FKEI8.px",
 "c":"jobs",
-"n":"Underemployed Persons by Sex and by Age Group: April 2005 to October 2026"
+"n":"Underemployed Persons by Sex and by Age Group: April 2005 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0101B3FEMP2.px",
 "c":"jobs",
-"n":"Number of Employed Persons by Major Industry Group (2009 PSIC Code): January 2012 to October 2026"
+"n":"Number of Employed Persons by Major Industry Group (2009 PSIC Code): January 2012 to October 2026",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0111B3FEMP3.px",
 "c":"jobs",
-"n":"Number of Employed Persons by Major Occupation Group (1992 PSOC Code): April 2005 - January 2016"
+"n":"Number of Employed Persons by Major Occupation Group (1992 PSOC Code): April 2005 - January 2016",
+"fmt":"json"
 },
 {
 "k":"px",
 "base":"https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/",
 "t":"1B/LFS/0121B3FEMP4.px",
 "c":"jobs",
-"n":"Number of Employed Persons by Major Occupation Group (2012 PSOC Code): April 2016 to October 2026"
+"n":"Number of Employed Persons by Major Occupation Group (2012 PSOC Code): April 2016 to October 2026",
+"fmt":"json"
 }
 ]
 },
@@ -5962,14 +6005,6 @@
 },
 {
 "k":"insee",
-"t":"COM-EXT",
-"c":"trade",
-"n":"",
-"max":60,
-"re":null
-},
-{
-"k":"insee",
 "t":"IPPMP-NF",
 "c":"commodities",
 "n":"",
@@ -5991,14 +6026,6 @@
 "n":"",
 "max":40,
 "re":null
-},
-{
-"k":"insee",
-"t":"IPC-2025",
-"c":"prices",
-"n":"",
-"max":60,
-"re":"ensemble|all items|All households"
 },
 {
 "k":"insee",
