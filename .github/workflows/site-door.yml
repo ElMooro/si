@@ -48,3 +48,17 @@ jobs:
           put door:mode "$MODE"
           [ "$(curl -fsS -H "Authorization: Bearer $CF" "$KV/door:mode")" = "$MODE" ]
           echo "The door is **$MODE** (it reaches every page within about a minute)." >> "$GITHUB_STEP_SUMMARY"
+      # The engines that answer at an address of their own read the same switch (aws/shared/door_guard.py). The site's
+      # own switch above has already worked by now, so trouble here never keeps the door shut.
+      - name: Reach the engines too
+        id: aws
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Set the engines' switch
+        env:
+          MODE: ${{ inputs.mode }}
+        run: aws ssm put-parameter --name /justhodl/door/mode --type String --overwrite --value "$MODE" > /dev/null

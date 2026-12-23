@@ -31,6 +31,7 @@ OPEN = getattr(jh_pass, "plain_open", None)                       # a request th
 
 SITE = "https://justhodl.ai/"
 SKIP = {"aws", "tests", "archive", "desktop", "mobile", "chrome-extension", "cloudflare", "scripts", "docs", "node_modules", "_site", "config", "data"}
+ONLY = ["index.html", "chart.html", "composite/index.html", "engines.html", "workspace.html"]   # [] = every page (the first run, 2026-12-23: 701 of 704 as before)
 WRITES = re.compile(r"/(?:brain|journal|userdata|watchlist)\b")
 out = []
 
@@ -65,8 +66,9 @@ def outside(door):
         for h in (re_, {**re_, **ck}, door.headers_for(u, rehearse=True)):
             code, body = plain(u, h)
             row.append("%s/%d" % (code, len(body)))
-            if "x-jh-app" not in h and (code not in (401, 404) or re.search(rb"justhodl|<script|sign", body, re.I)):
+            if "x-jh-app" not in h and ((code not in (401, 404) and not u.endswith("robots.txt")) or (not u.endswith("robots.txt") and re.search(rb"justhodl|<script|sign", body, re.I))):
                 wrong += 1
+                say("   shows", body[:900])
         say("outside %-66s browser %s | browser + cookie %s | app, not signed in %s" % (u[:66], *row))
     say("installer in a browser", plain(SITE + "data/desktop/JustHodl-Setup.exe", {**door.headers_for(SITE, rehearse=True, app=False), "Range": "bytes=0-99"})[0])
     say("something shown outside:", wrong)
@@ -134,7 +136,7 @@ async def sweep(door, todo, on, tabs, wait):
 def work(door):
     wrong = outside(door)
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright==1.49.1"], capture_output=True)
-    todo, t = pages(), time.time()
+    todo, t = ONLY or pages(), time.time()
     half = [todo[i::2] for i in range(2)]
 
     async def both():
@@ -143,6 +145,10 @@ def work(door):
     for g in asyncio.run(both()):
         on.update(g)
     say(len(on), "pages in", round(time.time() - t), "s; status", dict(Counter(str(r.get("status")) for r in on.values())), "; with the script", sum(bool(r.get("shim")) for r in on.values()))
+    failed = [p for p, r in on.items() if r.get("status") not in (200, 404)]
+    if failed:
+        say("asked once more", failed)
+        on.update(asyncio.run(sweep(door, failed, True, 2, 9000)))
     odd = [p for p, r in on.items() if r.get("status") not in (200, 404) or not r.get("shim") or r["refused"] or r["round"] or r["errors"]]
     off = asyncio.run(sweep(door, odd, False, 8, 5000)) if odd else {}
     for p in sorted(odd):

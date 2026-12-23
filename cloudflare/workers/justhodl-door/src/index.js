@@ -33,9 +33,10 @@ const opensPage = (request) => (request.method === 'GET' || request.method === '
 
 // What the website is to everybody outside the app: nothing.
 const NOTHING = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title><link rel="icon" href="data:,"><style>html,body{background:#000;margin:0;height:100%}</style></head><body></body></html>';
+// no-transform: Cloudflare would otherwise add its own counting script to the empty page.
 function nothing(request) {
   const page = opensPage(request);
-  return new Response(request.method === 'HEAD' || !page ? null : NOTHING, { status: 404, headers: { 'Content-Type': page ? 'text/html; charset=utf-8' : 'text/plain', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+  return new Response(request.method === 'HEAD' || !page ? null : NOTHING, { status: 404, headers: { 'Content-Type': page ? 'text/html; charset=utf-8' : 'text/plain', 'Cache-Control': 'no-store, no-transform', 'X-Robots-Tag': 'noindex, nofollow' } });
 }
 
 function signInPage() {

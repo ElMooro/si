@@ -1,6 +1,12 @@
 # The sign-in door of justhodl.ai
 
-Khalid, 2026-12-23: "Yes, add a sign-in". The site is one person's; nobody else opens its pages or the data behind them.
+Khalid, 2026-12-23: "Yes, add a sign-in", then "nothing should show up on the website. You can only see the syetem in the
+desktop app". The site is one person's. Once the door is on, a browser gets an empty page from every address, also with the
+owner's cookie; the pages open in the Windows app only, after a sign-in.
+
+The app makes a random key on its first start and sends it with every request to justhodl.ai (`X-JH-App`,
+`desktop/src/main/door.js`). Signing in inside the app gives it a cookie that carries that key's digest, so the cookie opens
+nothing anywhere else. The update feed and the installer stay open, so that a copy that is not updated yet can update.
 
 | Piece | Where |
 |---|---|
@@ -9,14 +15,19 @@ Khalid, 2026-12-23: "Yes, add a sign-in". The site is one person's; nobody else 
 | Pages' own calls | `/_door/shim.js`, put first in every page by the Worker: calls to the proxies, the bucket and engine addresses go through `/_door/` on justhodl.ai |
 | One-time code by e-mail | Lambda `justhodl-door-relay` (needs nothing from the sign-in service) |
 | Engines and runner scripts | `import jh_pass` (`aws/shared/jh_pass.py`) |
-| Off / watch / on | KV `door:mode`; workflow **Site sign-in door** |
+| Engines with an address of their own | `aws/shared/door_guard.py` in front of the engine (`"handler": "door_guard.<module>"`) |
+| Off / watch / on | KV `door:mode` for the site, SSM `/justhodl/door/mode` for the engines; workflow **Site sign-in door** sets both |
 
-**Locked out?** (1) "E-mail me a code" on the sign-in page. (2) GitHub → Actions → *Site sign-in door* → Run workflow → `off`.
+**Locked out?** (1) "E-mail me a code" on the sign-in page, in the app. (2) GitHub → Actions → *Site sign-in door* → Run workflow → `off`.
 
 **New work**
 - An engine or script that reads justhodl.ai, a proxy or the bucket over the web: `import jh_pass`. Reading S3 with boto3 needs nothing.
-- A browser proof: open the page with the cookie from `aws/ops/checks/door_browser.py`; send the pass only to our own addresses.
+- A browser proof: `aws/ops/checks/door_browser.py`: its cookie in the context and its `headers_for(url)` on each request (the app key and,
+  for our own addresses only, the pass).
 - A page that calls a new engine address: add its id to `ENGINES` in all three copies of `door-pass.js` (a test finds it), and give the engine the entry point `door_guard.lambda_function` (`aws/shared/door_guard.py`).
 
 **The service secret** (`/justhodl/api-admin/token`) makes the door key, the pass and the bucket value. Changing it means, in one step:
 re-run deploy-workers for all three Workers, write the bucket policy's value again, and everyone signs in again.
+
+**Switching on** also means: `UNREAD = "on"` in `door_guard.py` and `DEFAULT_MODE = 'on'` in the three `door-pass.js` (a test
+keeps the two together), and the bucket policy.
