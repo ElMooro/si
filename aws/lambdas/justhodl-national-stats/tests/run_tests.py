@@ -89,6 +89,13 @@ class Sdmx(unittest.TestCase):
         s = N.jsonstat(dict(N.px_rows(meta, q, rows), role={"time": ["P"]}), min_obs=2)
         self.assertEqual([(x["freq"], x["obs"][0], x["obs"][-1]) for x in s], [("Q", ["2024-01-01", 0.0], ["2025-10-01", 7.0])])
 
+    def test_roman_quarters_with_a_year(self):
+        self.assertEqual([N.period(x) for x in ("2026-II", "II 2026", "2026 III", "II 26*", "I  10")],
+                         [("2026-04-01", "Q"), ("2026-04-01", "Q"), ("2026-07-01", "Q"), ("2026-04-01", "Q"), ("2010-01-01", "Q")])
+        m = N.px_growth_years({"variables": [{"code": "Y", "text": "Year", "values": ["0", "1"], "valueTexts": ["2023-2024", "2024-2025"]},
+                                             {"code": "P", "text": "Period", "values": ["0", "1", "2", "3"], "valueTexts": ["Q1", "Q2", "Q3", "Q4"]}]})
+        self.assertEqual((m["variables"][0]["valueTexts"], N.px_time(m)), (["2024", "2025"], "Y"))
+
     def test_error_measures_are_left_out(self):
         self.assertEqual(N.choose([("m", "measure", ["1", "2"], ["Job vacancies", "Standard Error of Job Vacancies"])], 10)["m"], ["1"])
         self.assertEqual(N.choose([("m", "measure", ["2"], ["Standard error"])], 10)["m"], ["2"])

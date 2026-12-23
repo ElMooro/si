@@ -13,7 +13,7 @@ for _i, _names in enumerate((
         "jan january januari janvier enero janeiro januar ene janv januarie gennaio", "feb february februari fevrier février febrero fevereiro februar fev fév febbraio",
         "mar march mars marzo março marts mrt märz mär", "apr april avril abril avr abr aprile", "may mai mayo maio maj mei maggio",
         "jun june juni juin junio junho giugno", "jul july juli juillet julio julho juil luglio", "aug august augusti aout août agosto ago augustus",
-        "sep sept september septembre septiembre setembro set sett settembre", "oct okt october oktober octobre octubre outubro out ott ottobre",
+        "sep sept september septembre septiembre setembro set sett settembre", "oct okt october octomber oktober octobre octubre outubro out ott ottobre",
         "nov november novembre noviembre novembro", "dec dez dic december décembre decembre diciembre dezembro déc des desember dicembre")):
     for _n in _names.split():
         MONTHS[_n] = _i + 1
@@ -86,6 +86,9 @@ def period(p):
     if m and m.group(1).lower() in MONTHS:
         y = int(m.group(2))
         return ymd(2000 + y if y < 60 else 1900 + y, MONTHS[m.group(1).lower()]), "M"
+    m = re.fullmatch(r"(I{1,3}|IV)[ ']+(\d{2})", s)                     # Georgia's "II 26*"
+    if m:
+        return ymd(2000 + int(m.group(2)), {"I": 1, "II": 4, "III": 7, "IV": 10}[m.group(1)]), "Q"
     m = re.fullmatch(r"([1-4])[-\s./]+(\d{4})", s)
     if m:
         return ymd(m.group(2), int(m.group(1)) * 3 - 2), "Q"
@@ -121,7 +124,7 @@ def splits_year(labels):
     return None
 
 
-ROMAN = "i ii iii iv v vi vii viii ix x xi xii".split()
+NUMERALS = "i ii iii iv v vi vii viii ix x xi xii".split()
 
 
 def year_parts(labels):
@@ -132,13 +135,13 @@ def year_parts(labels):
     if any(got):
         return got
     low = [str(x or "").strip().rstrip(".").lower() for x in labels]
-    seen = [x for x in low if x in ROMAN]
-    if sorted(seen) == sorted(ROMAN):
-        return [("M", ROMAN.index(x) + 1) if x in ROMAN else None for x in low]
+    seen = [x for x in low if x in NUMERALS]
+    if sorted(seen) == sorted(NUMERALS):
+        return [("M", NUMERALS.index(x) + 1) if x in NUMERALS else None for x in low]
     if sorted(x for x in low if re.fullmatch(r"\d\d", x)) == ["%02d" % n for n in range(1, 13)] and len(low) <= 14:
         return [("M", int(x)) if x.isdigit() else None for x in low]
-    if sorted(seen) == sorted(ROMAN[:4]) and len(low) <= 7:
-        return [("Q", ROMAN.index(x) + 1) if x in ROMAN else None for x in low]
+    if sorted(seen) == sorted(NUMERALS[:4]) and len(low) <= 7:
+        return [("Q", NUMERALS.index(x) + 1) if x in NUMERALS else None for x in low]
     return got
 
 
@@ -329,6 +332,17 @@ def choose(dims, smax=40, home=None):
             out[k] = [c for c in codes if c in pick]
         budget = max(1, budget // max(1, len(out[k])))
     return out
+
+
+def px_growth_years(meta):
+    """Growth tables beside quarters name the two years compared ("2024-2025"): the reading is the second year's."""
+    vs = meta["variables"]
+    if any(splits_year(v.get("valueTexts") or v["values"]) for v in vs):
+        for v in vs:
+            m = [re.fullmatch(r"(\d{4})-(\d{4})", x.strip()) for x in v.get("valueTexts") or v["values"]]
+            if m and all(x and int(x.group(2)) == int(x.group(1)) + 1 for x in m):
+                v["valueTexts"] = [x.group(2) for x in m]
+    return meta
 
 
 def px_rows(meta, q, doc):

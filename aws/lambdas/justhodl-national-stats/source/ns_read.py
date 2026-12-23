@@ -75,6 +75,8 @@ def _tid(e):
 def px(net, e):
     url = e["base"] + "/".join(urllib.parse.quote(p, safe="%") for p in e["t"].split("/"))
     meta = net.json(url)
+    if e.get("fmt") == "json":
+        meta = N.px_growth_years(meta)
     q, cells = N.px_select(meta, e.get("w"), e.get("cap", 60000), e.get("smax", 40), e.get("home"))
     fmts = [e["fmt"]] if e.get("fmt") else ["json-stat2", "json-stat"]
     err = None
