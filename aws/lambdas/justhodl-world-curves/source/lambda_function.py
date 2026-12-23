@@ -33,7 +33,7 @@ import wc_catalog as K
 import wc_core as C
 import wc_read as R
 
-ENGINE, VERSION = "justhodl-world-curves", "1.0.0"
+ENGINE, VERSION = "justhodl-world-curves", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, SPARK, LIB = "data/world-curves.json", "data/world-curves/spark.json", "data/warm/world-curves/series.json.gz"
 HIST = "data/world-curves/h/%s.json"

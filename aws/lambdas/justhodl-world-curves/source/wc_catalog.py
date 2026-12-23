@@ -69,6 +69,9 @@ FX = {"JPY": ("DEXJPUS", 1), "GBP": ("DEXUSUK", -1), "EUR": ("DEXUSEU", -1), "AU
       "TRY": ("bis:TR", 1), "IDR": ("bis:ID", 1), "PLN": ("bis:PL", 1), "MYR": ("DEXMAUS", 1), "HUF": ("bis:HU", 1)}          # units for a dollar (1) or dollars for one (-1)
 CCY = {"US": "USD", "EA": "EUR", "DE": "EUR", "GB": "GBP", "JP": "JPY", "CH": "CHF", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "NO": "NOK", "SE": "SEK", "PL": "PLN", "HU": "HUF", "KR": "KRW",
        "CN": "CNY", "IN": "INR", "MY": "MYR", "ID": "IDR", "MX": "MXN", "BR": "BRL", "ZA": "ZAR", "TR": "TRY"}
+MONEY = {"USD": "US dollar", "EUR": "Euro", "GBP": "British pound", "JPY": "Japanese yen", "CHF": "Swiss franc", "CAD": "Canadian dollar", "AUD": "Australian dollar", "NZD": "New Zealand dollar", "NOK": "Norwegian krone",
+         "SEK": "Swedish krona", "PLN": "Polish zloty", "HUF": "Hungarian forint", "KRW": "South Korean won", "CNY": "Chinese yuan", "INR": "Indian rupee", "MYR": "Malaysian ringgit", "IDR": "Indonesian rupiah",
+         "MXN": "Mexican peso", "BRL": "Brazilian real", "ZAR": "South African rand", "TRY": "Turkish lira"}
 LEAD = ["US2S10S", "US3M10Y", "BTPBUND", "OATBUND", "CUSJP10", "CUSJP2", "CUSDE10", "DE2S10S", "GB2S10S", "JP2S10S"]
 
 

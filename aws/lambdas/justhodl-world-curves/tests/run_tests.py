@@ -184,6 +184,18 @@ def the_currency_follows_or_it_does_not():
     assert B.fx_line({}, "DE", "EA") == (None, [])
 
 
+@test
+def what_a_carry_trade_paid():
+    gap = months("2000-01", "2026-11", lambda d: 5.0)
+    px = [[C.month_end(x[0][:7]), 100.0 if x[0] < "2008-09" else 80.0] for x in gap]
+    p = B.paid(gap, px, TODAY)
+    assert p["now"] == 5.0 and p["worst"] == [-15.0, "2008-09"] and p["best"][0] == 5.0 and p["from"] == "2001-01"
+    near(p["won"], 96, 1)
+    assert B.paid(gap[:30], px, TODAY) is None
+    s = B.stocks_row([[x[0], 100.0 + i] for i, x in enumerate(days("2024-01-01", "2026-12-22", lambda d: 0))])
+    assert s["date"] == "2026-12-22" and s["moves"]["1Y"] > 0 and s["moves"]["1D"] > 0
+
+
 # ------------------------------------------------------------------------------------------------ the lists
 @test
 def every_line_has_its_yields_and_every_yield_a_known_publisher():
@@ -281,6 +293,8 @@ def the_build_draws_every_line_and_marks_what_it_is_made_of():
     h = hist["BTPBUND"]
     assert h["joins"] and h["spans"][-1][2] == "D" and [p[0] for p in h["p"]] == sorted({p[0] for p in h["p"]})
     assert x["WINV"]["unit"] == "%" and "countries" in x["WINV"]["state"] and set(doc["tests"]) == {"US3M10Y", "US2S10S", "USNTFS"}
+    y = {q["a"] + q["b"]: q for q in doc["carry"]}
+    assert set(y["USJP"]["gaps"]) == {"on", "y2", "y10"} and y["USJP"]["n"] == "US dollar against Japanese yen" and y["USJP"]["paid"]["n"] > 300 and "USEA" in y
     assert len(doc["read"]) == 4 and all("—" not in s and "nan" not in s.lower() for s in doc["read"])
     json.dumps([doc, hist, spark, lib], allow_nan=False)
 

@@ -123,6 +123,50 @@ def fx_move(px, days):
     return round((px[-1][1] / old - 1) * 100, 2) if old else None
 
 
+def paid(gap, px, today):
+    """what holding currency a against currency b paid over each twelve months: the overnight gap earned plus the currency's own
+    move.  -> {now, share of twelve-month stretches that paid, worst and best with their month, how many}"""
+    g, p = dict(C.month_line(gap, today)), month_last(px)
+    out = []
+    for m in sorted(set(p)):
+        back = add_months(m, -12)
+        rate = [g[x] for x in (add_months(m, -k) for k in range(1, 13)) if x in g]
+        if back in p and p[back] and len(rate) >= 11:
+            out.append([m, sum(rate) / len(rate), (p[m] / p[back] - 1) * 100])
+    if len(out) < 60:
+        return None
+    tot = [(r + f, m) for m, r, f in out]
+    lo, hi = min(tot), max(tot)
+    return {"now": round(tot[-1][0], 1), "rate": round(out[-1][1], 2), "fx": round(out[-1][2], 1), "month": out[-1][0], "won": round(100.0 * sum(1 for x in tot if x[0] > 0) / len(tot)), "worst": [round(lo[0], 1), lo[1]],
+            "best": [round(hi[0], 1), hi[1]], "mean": round(sum(x[0] for x in tot) / len(tot), 1), "n": len(tot), "from": out[0][0]}
+
+
+def carry(rows, made, fx, today):
+    """one row for each pair of currencies: every gap this page has for it, the currency, and what the trade paid"""
+    out = {}
+    for x in rows:
+        if not x.get("fx"):
+            continue
+        a, b = ("EA" if c == "DE" else c for c in (x["a"], x["b"]))
+        r = out.setdefault(a + b, {"a": a, "b": b, "n": "%s against %s" % (K.MONEY[K.CCY[a]], K.MONEY[K.CCY[b]]), "pair": x["fx"]["pair"], "m3": x["fx"]["m3"], "y1": x["fx"]["y1"], "gaps": {}, "paid": None})
+        r["gaps"][{"gapon": "on", "gap2": "y2", "gap10": "y10"}[x["kind"]]] = [x["id"], x["v"], x["moves"].get("1Y"), x["date"]]
+        if x["kind"] == "gapon":
+            _pair, px = fx_line(fx, x["a"], x["b"])
+            r["paid"] = paid(made[x["id"]], px, today)
+    return sorted(out.values(), key=lambda r: -(r["gaps"].get("on") or r["gaps"].get("y2") or r["gaps"].get("y10"))[1])
+
+
+def stocks_row(spx):
+    """the S&P 500 on the same windows, for the top of the table"""
+    if len(spx) < 300:
+        return None
+    rs = [[d, v, "D"] for d, v in spx]
+    d, v = rs[-1][0], rs[-1][1]
+    mv = {w: C.at(rs, C.add_days(d, -n), 45) for w, n in C.WINDOWS.items()}
+    mv["1D"] = rs[-2][1]
+    return {"v": v, "date": d, "moves": {w: None if not o else round((v / o - 1) * 100, 2) for w, o in mv.items()}}
+
+
 def episodes(rs, recessions, spx, today):
     """every time the monthly average of the line went under zero after at least 6 months above it, and what followed"""
     m = [(a, b) for a, b in C.month_line(rs, today) if a < today[:7]]
@@ -297,7 +341,7 @@ def build(src, fx, spx, recessions, now):
     test = {i: episodes(made[i], recessions, spx, today) for i in ("US3M10Y", "US2S10S", "USNTFS") if made.get(i)}
     late = [[x["id"], x["n"], x["from"]] for x in out if x["from"] > OLD_OK]
     doc = {"schema": "world-curves.v1", "generated_at": now, "as_of": max(x["date"] for x in out if x["freq"] == "D"), "groups": K.GROUPS, "lead": [i for i in K.LEAD if i in hist], "lines": out, "curves": curve_now(src, today),
-           "tests": test, "recessions": recessions, "late": late, "count": {"lines": len(out), "since96": len(out) - len(late), "countries": len({c for x in all_lines for c in (x.get("cc"), x.get("a"), x.get("b")) if c})},
+           "tests": test, "recessions": recessions, "carry": carry(out, made, fx, today), "spx": stocks_row(spx), "late": late, "count": {"lines": len(out), "since96": len(out) - len(late), "countries": len({c for x in all_lines for c in (x.get("cc"), x.get("a"), x.get("b")) if c})},
            "build_notes": notes, "read": read(out, count)}
     return doc, hist, {"generated_at": now, "s": spark}, {"source": "justhodl-world-curves", "generated_at": now, "series": lib}
 
