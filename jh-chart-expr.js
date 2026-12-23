@@ -108,9 +108,39 @@
       var n = 0, t = setInterval(function () { if (typeof root.jhWatchlistRoute === "function" || ++n > 26) { clearInterval(t); done(); } }, 150);
     });
   }
+  // 2026-12-23: a leg is read the way its own watchlist row is read when /series has nothing under the TradingView id: the
+  // reviewed economic map first (ECONOMICS:ARFER -> fred:TRESEGARM052N), then a routed provider id, then the chart's resolver
+  // for the id itself (free lanes, alias map, banked yields), then the bare symbol for exchanges a row also reads bare.
+  // 102 blank spreads had every leg showing on its own row; the evaluator asked /series for the TradingView id only.
+  var BARE_OK = /^(TVC|BOATS|CFI|BMV|BIVA|CAPITALCOM|BINANCE|BINANCEUS|COINBASE|BITSTAMP|KRAKEN|BYBIT|GEMINI|BITFINEX|OKX|KUCOIN|CRYPTO)$/;
+  function barsLeg(id, sym) {
+    return Promise.resolve().then(function () { return root.jhKlines(sym, "1d"); }).then(function (bars) {
+      var b = Array.isArray(bars) ? bars : bars && (bars.bars || bars.data || bars.d) || [], obs = [];
+      b.forEach(function (x) { if (x && x.time != null && x.close != null && isFinite(x.close)) obs.push([isoDay(x.time), +x.close]); });
+      if (obs.length < 2) throw new Error(sym + ": no bars");
+      return { id: id, name: id, freq: "D", obs: obs, via: sym };
+    });
+  }
+  function rowLeg(id, first) {
+    var tries = [], m = null, rt = "", cut = id.indexOf(":"), ns = cut > 0 ? id.slice(0, cut).toUpperCase() : "";
+    try { m = root.JHTvWatchlist && typeof root.JHTvWatchlist.mapped === "function" ? root.JHTvWatchlist.mapped(id) : null; } catch (e) { m = null; }
+    if (typeof root.jhWatchlistRoute === "function") { try { rt = String(root.jhWatchlistRoute(id) || ""); } catch (e) { rt = ""; } }
+    var hasBars = typeof root.jhKlines === "function";
+    if (m && m.id) { if (hasBars) tries.push(function () { return barsLeg(id, m.id); }); tries.push(function () { return seriesLeg(m.id).then(function (p) { return { id: id, name: p.name, freq: p.freq, obs: p.obs, via: m.id }; }); }); }
+    if (rt && rt !== id && rt.indexOf(":") > 0) tries.push(function () { return seriesLeg(rt).then(function (p) { return { id: id, name: p.name, freq: p.freq, obs: p.obs, via: rt }; }); });
+    if (hasBars) tries.push(function () { return barsLeg(id, id); });
+    if (hasBars && BARE_OK.test(ns)) tries.push(function () { return barsLeg(id, id.slice(cut + 1)); });
+    var k = 0;
+    function next() { if (k >= tries.length) return Promise.reject(first); return tries[k++]().catch(next); }
+    return next();
+  }
   function loadLeg(id) {
     var target = typeof root.jhKlines === "function" ? chartTarget(id) : "";
-    if (!target) return seriesLeg(id);
+    var em = null;
+    try { em = root.JHTvWatchlist && typeof root.JHTvWatchlist.mapped === "function" ? root.JHTvWatchlist.mapped(id) : null; } catch (e) { em = null; }
+    // a row the economic map reviewed reads that series; the leg reads the same one before anything else
+    if (!target && em && em.id) return rowLeg(id, new Error(id + ": mapped series unavailable")).catch(function () { return seriesLeg(id); });
+    if (!target) return seriesLeg(id).catch(function (e) { return rowLeg(id, e); });
     // not kept in the leg cache: the chart's bar resolver holds its own short one, so a reopened spread sees today's bar
     return Promise.resolve().then(function () { return root.jhKlines(target, "1d"); }).then(function (bars) {
       var obs = [];

@@ -176,3 +176,22 @@ test('the details card writes the history line of a non-ticker symbol from the l
  assert.ok(src.includes('fdate(day(b[0].time)) + " \u2192 " + fdate(day(L0.time)) + "</span><span>Observations</span>'));
  assert.ok(!src.includes('fdate(day(b[0].time)) + " \u2192 " + fdate(day(L.time))'));
 });
+test('a spread leg /series cannot serve is read the way its own watchlist row is (economic map, routed provider id, the chart resolver)',async()=>{
+ // ECONOMICS:ARFER: /series refuses the TradingView id; the row reads the reviewed econ-map series through the chart's resolver
+ const {E,calls}=exprScope({'ECONOMICS:ARGDP':[['2025-01-01',600],['2026-01-01',640]]},{'fred:TRESEGARM052N':[['2025-12-01',30],['2026-06-01',33]],'TVC:NDQ':[['2026-11-18',100],['2026-11-19',110]]},{'ECONOMICS:ARFER':'worldbank:FI.RES.TOTL.CD:AR'});
+ const c2=exprScope({'worldbank:FI.RES.TOTL.CD:AT':[['2024-01-01',20],['2025-01-01',22]],'ECONOMICS:ATGDP':[['2024-01-01',500],['2025-01-01',510]]},{},{'ECONOMICS:ATFER':'worldbank:FI.RES.TOTL.CD:AT'});
+ // econ map lives on the watchlist module; the harness has none, so give it one
+ const ctxMap={'ECONOMICS:ARFER':{id:'fred:TRESEGARM052N'}};
+ const vm2=require('vm');
+ const c={setInterval,clearInterval,setTimeout,Promise,JSON,Math,Date,encodeURIComponent,isFinite,fetch:async u=>{const id=decodeURIComponent(new URL(u).searchParams.get('id'));const s={'ECONOMICS:ARGDP':[['2025-01-01',600],['2026-01-01',640]]};return{json:async()=>s[id]?{id,name:id,freq:'A',obs:s[id]}:{error:'Invalid warehouse symbol'}};}};
+ c.window=c;c.jhKlines=async(sym)=>{const k={'fred:TRESEGARM052N':[['2025-12-01',30],['2026-06-01',33]]}[sym]||[];return k.map(([d,v])=>({time:Date.parse(d+'T00:00:00Z')/1000,close:v}));};
+ c.jhWatchlistRoute=id=>({'ECONOMICS:ARFER':'worldbank:FI.RES.TOTL.CD:AR'})[id]||'';c.JHTvWatchlist={mapped:id=>ctxMap[id]||null};
+ vm2.createContext(c);vm2.runInContext(read('jh-chart-expr.js'),c);
+ const r=await c.JHChartExpr.evaluate('ECONOMICS:ARFER/ECONOMICS:ARGDP');
+ assert.equal(r.legs[0].via,'fred:TRESEGARM052N');assert.ok(r.d.length>=1);assert.equal(r.d[r.d.length-1].close,33/640);
+ // a routed provider id (no econ map) is read from /series under the route
+ const r2=await c2.E.evaluate('ECONOMICS:ATFER/ECONOMICS:ATGDP');assert.equal(r2.legs[0].via,'worldbank:FI.RES.TOTL.CD:AT');assert.equal(r2.d[r2.d.length-1].close,22/510);
+ // a leg only the chart's resolver knows (free lanes, alias map) is read from its bars
+ const r3=await E.evaluate('1/TVC:NDQ');assert.equal(r3.legs[0].via,'TVC:NDQ');assert.equal(r3.d[r3.d.length-1].close,1/110);
+ void calls;
+});
