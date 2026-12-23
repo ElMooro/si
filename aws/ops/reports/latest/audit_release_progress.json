@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-23T23:22:31.896193+00:00",
+  "observed_at": "2026-12-23T23:23:16.212359+00:00",
   "runs": [
     {
       "id": 51456916636,
@@ -401,49 +401,49 @@
             {
               "number": 2,
               "name": "Checkout",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-23T23:22:09Z",
-              "completed_at": null
+              "completed_at": "2026-12-23T23:22:44Z"
             },
             {
               "number": 3,
               "name": "Use the Lambda runtime's Python for every gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-23T23:22:44Z",
+              "completed_at": "2026-12-23T23:22:44Z"
             },
             {
               "number": 4,
               "name": "Pin exact recovery checkout",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-23T23:22:44Z",
+              "completed_at": "2026-12-23T23:22:44Z"
             },
             {
               "number": 5,
               "name": "Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-23T23:22:44Z",
+              "completed_at": "2026-12-23T23:22:44Z"
             },
             {
               "number": 6,
               "name": "Detect changed Lambdas",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-23T23:22:44Z",
+              "completed_at": "2026-12-23T23:22:46Z"
             },
             {
               "number": 7,
               "name": "Run deployment preflight tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-23T23:22:46Z",
               "completed_at": null
             },
             {
@@ -497,6 +497,22 @@
             {
               "number": 14,
               "name": "Summary",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 27,
+              "name": "Post Use the Lambda runtime's Python for every gate",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
