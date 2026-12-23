@@ -104,3 +104,11 @@ test('what moved the book: today weights over 1 day, 3 months, a year, against t
   const h = S.perfHtml(p); assert.match(h, /Your book, 3 months/); assert.match(h, /behind by/); assert.match(h, /most drag Bitcoin/); assert.doesNotMatch(h, /NaN|undefined/);
   const m = S.perf([{ s: 'XYZ', w: 1, sell: null }], 0.04, null); assert.deepStrictEqual(m.missing, ['XYZ']); assert.match(S.perfHtml(m), /No price record for XYZ/);
 });
+
+test('a holding the buy checklist or the final decision favors while the sell rules say sell or watch is named as a split', () => {
+  const d2 = JSON.parse(JSON.stringify(docs)); d2.dd.topics.push({ id: 'gold', name: 'Gold', label: 'Hold more', grade: 'B', verdict: 'edge', call: 'up' });
+  d2.sell.rows.push({ t: 'GLD', v: 'Watch', why: 'Cut', r1d: 0, r3m: 0, lv: {} }); d2.bc.screener.top.push('GLD');
+  const b = S.book(JSON.stringify({ name: 'A', books: { A: [['SPY', 50], ['GLD', 20]] } }));
+  const a = S.asks(S.rows(b, d2), d2, '2026-12-23'), sp = a.filter((x) => x.k === 'split');
+  assert.strictEqual(sp.length, 1); assert.match(sp[0].t, /^Gold: the tools disagree\. The buy checklist \(fits\) and the final decision \(hold more\) point to buying, the sell rules say watch/);
+});

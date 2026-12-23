@@ -1,4 +1,4 @@
-/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is; 1.2.0 stress scenarios in the pre-trade check; 1.3.0 what moved the book) jh-reskin-skip - the page behind /start-of-day.html.
+/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is; 1.2.0 stress scenarios in the pre-trade check; 1.3.0 what moved the book; 1.4.0 says where the tools disagree on a holding) jh-reskin-skip - the page behind /start-of-day.html.
  *
  * Khalid, 2026-12-23 03:36 UTC: "Keep working in improving my system and adding features to it to get it exactly how would hedge
  * funds and institutional investors want it". A fund's morning meeting starts from the book: what the house thinks today, what in the
@@ -12,7 +12,7 @@
  * "Since your last visit" compares with a snapshot this page keeps on this device (one a day, last 10 days). */
 (function (root) {
   "use strict";
-  var VERSION = "1.3.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
+  var VERSION = "1.4.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
   var NAMES = { SPY: "S&P 500", BILL: "T-bills", BTC: "Bitcoin", ETH: "Ether", QQQ: "Nasdaq 100", TLT: "20+ year Treasuries", GLD: "Gold" };
   /* portfolio symbol -> the symbol the sell rules use, and -> the decision topic that speaks for it */
   var SELL = { BTC: "BTCUSD", ETH: "ETHUSD" };
@@ -93,6 +93,11 @@
     rs.forEach(function (r) {
       if (r.sell && r.sell.v === "Sell") out.push({ k: "sell", p: 1, s: r.s, t: name(r.s) + ": the sell rules that worked in testing say sell (" + esc(r.sell.why || "two or more fired") + ")." });
       if (r.earn && r.earn.date >= today && r.earn.date <= soon) out.push({ k: "earn", p: 2, s: r.s, t: name(r.s) + " reports earnings " + day(r.earn.date) + (r.earn.time === "BMO" ? " before the open" : r.earn.time === "AMC" ? " after the close" : "") + "." });
+      /* where the system's own tools disagree on a holding: say so once, with which way each points */
+      if (r.sell && (r.fit || (r.topic && r.topic.call === "up")) && (r.sell.v === "Sell" || r.sell.v === "Watch")) {
+        var pro = [r.fit ? "the buy checklist (" + r.fit + ")" : null, r.topic && r.topic.call === "up" ? "the final decision (" + r.topic.label.toLowerCase() + ")" : null].filter(Boolean).join(" and ");
+        out.push({ k: "split", p: 2.5, s: r.s, t: name(r.s) + ": the tools disagree. " + pro.charAt(0).toUpperCase() + pro.slice(1) + " point" + (pro.indexOf(" and ") > 0 ? "" : "s") + " to buying, the sell rules say " + r.sell.v.toLowerCase() + ". The tested records decide which to lean on: see Proven tools." });
+      }
       if (r.topic && r.topic.call === "down" && r.topic.verdict !== "no edge" && r.w >= 0.05) out.push({ k: "topic", p: 3, s: r.s, t: name(r.s) + ": the final decision says " + esc(r.topic.label.toLowerCase()) + " (grade " + esc(r.topic.grade) + ", " + esc(r.topic.verdict) + ")." });
     });
     var cs = docs.crisis || {};
