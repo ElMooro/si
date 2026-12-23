@@ -259,6 +259,7 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
                  "dollar": ("/securities-held-outright.html", "Held outright"), "soma": ("/dollar-indexes.html", "Dollar indexes"), "bofa": ("/dollar-indexes.html", "Dollar indexes")}[which]
         third = {"heatmap": ("/inflows-outflows.html", "Inflows &amp; outflows"), "macro": ("/inflows-outflows.html", "Inflows &amp; outflows"), "flows": ("/universe-heatmap.html", "Universe Heatmap"),
                  "dollar": ("/ice-bofa-indices.html", "ICE BofA"), "soma": ("/ice-bofa-indices.html", "ICE BofA"), "bofa": ("/securities-held-outright.html", "Held outright")}[which]
+        more = '\n    <a href="/em-baskets.html">Emerging &amp; frontier baskets</a>' if which == "dollar" else ""
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -276,7 +277,7 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
   <span class="ws-crumb">{crumb}</span>
   <div class="ws-links">
     <a href="{other[0]}">{other[1]}</a>
-    <a href="{third[0]}">{third[1]}</a>
+    <a href="{third[0]}">{third[1]}</a>{more}
     <a href="/chart-pro.html" title="Open the full terminal">Chart Pro ↗</a>
     <span data-auth-slot></span>
   </div>

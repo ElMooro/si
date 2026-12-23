@@ -995,6 +995,20 @@ try {
     await windowShot('19i-alts-vs-btc');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- emerging and frontier baskets (Khalid, Dec 23): the Global macro entry opens em-baskets.html with the four baskets, S&P 500 on top ----
+  { const href = '/em-baskets.html';
+    const macro = (indexFull.sections.find(s => s.id === 'global') || { items: [] }).items.map(i => i.href);
+    check('Emerging and frontier baskets is in the Global macro group', macro.includes(href), macro.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){if(document.documentElement.getAttribute('data-em-ready')!=='1')return '';return JSON.stringify({tiles:[].slice.call(document.querySelectorAll('.em-tile'),0,4).map(function(x){return x.getAttribute('data-s')}),top:document.querySelector('#em-board tr[data-s]').getAttribute('data-s'),lines:document.querySelectorAll('#em-chart path[data-line]').length,map:document.querySelectorAll('#em-map .jwm-land.has').length,members:document.querySelectorAll('#em-members tr[data-iso]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Emerging and frontier baskets draws in the app with the S&P 500 on top', !!v && v.tiles.join() === 'EMFX,EMUSD,FMFX,FMUSD' && v.top === 'SPX' && v.lines >= 5 && v.map >= 30 && v.members >= 20, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19j-em-baskets');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
   // ---- hottest themes heat map (Khalid, Dec 21): the Heatmaps entry opens theme-heat.html with the theme, fund and stock heat maps drawn, S&P 500 first ----
   { const href = '/theme-heat.html';
     const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);

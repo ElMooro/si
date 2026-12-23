@@ -172,4 +172,12 @@
   }
 
   w.JHBonds = { CATS: CATS, run: run };
+  /* emerging and frontier bond baskets have their own page: one link in this page's own row of links */
+  function link() {
+    var nav = w.document && w.document.querySelector ? w.document.querySelector(".topbar .nav-links") : null, a;
+    if (!nav || nav.querySelector("a[href^='/em-baskets.html']")) return;
+    a = w.document.createElement("a"); a.href = "/em-baskets.html#s=EMUSD"; a.textContent = "Emerging and frontier bonds";
+    nav.appendChild(a);
+  }
+  if (w.document) { if (w.document.readyState === "loading") w.document.addEventListener("DOMContentLoaded", link); else link(); }
 })(window);
