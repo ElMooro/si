@@ -9,9 +9,11 @@ opened once more the ordinary way to tell the door's faults from faults the page
 from collections import Counter
 from pathlib import Path
 import asyncio
+import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import traceback
 import urllib.error
@@ -31,7 +33,8 @@ OPEN = getattr(jh_pass, "plain_open", None)                       # a request th
 
 SITE = "https://justhodl.ai/"
 SKIP = {"aws", "tests", "archive", "desktop", "mobile", "chrome-extension", "cloudflare", "scripts", "docs", "node_modules", "_site", "config", "data"}
-ONLY = ["index.html", "chart.html", "composite/index.html", "engines.html", "workspace.html"]   # [] = every page (the first run, 2026-12-23: 701 of 704 as before)
+ONLY = ["index.html", "chart.html", "composite/index.html", "engines.html", "workspace.html", "futures-curves.html", "debt-due.html", "value-bands.html", "world-curves.html"]   # [] = every page (the first run, 2026-12-23: 701 of 704 as before)
+LIMIT = 170 if ONLY else 1500                                       # seconds
 WRITES = re.compile(r"/(?:brain|journal|userdata|watchlist)\b")
 out = []
 
@@ -172,15 +175,26 @@ def main():
     bad = False
     with report("ops_16004_sign_in_lock_every_page") as rep:
         rep.heading("16004 - every page, signed in, with the lock rehearsed")
-        try:
-            bad = bool(work(door))
-        except Exception:
-            bad = True
-            say("stopped", traceback.format_exc()[-1500:])
+        # the look runs beside this one with a limit: a browser that never closes must not hold the shared lane
+        end = {}
+
+        def look():
+            try:
+                end["bad"] = bool(work(door))
+            except Exception:
+                end["bad"] = True
+                say("stopped", traceback.format_exc()[-1500:])
+        t = threading.Thread(target=look, daemon=True)
+        t.start()
+        t.join(LIMIT)
+        if "bad" not in end:
+            say("stopped at the limit of", LIMIT, "seconds; what was read before it stands above")
+            subprocess.run(["pkill", "-9", "-u", str(os.getuid()), "-f", "google-chrome|/chrome/chrome|playwright/driver"], capture_output=True)   # this throwaway runner's own browser
+        bad = end.get("bad", True)
         rep.lines.append("```\n" + sealed_report.seal("\n".join(out)) + "```\n")
         rep.log("rehearsed, findings sealed, the door is still off")
-    if bad:
-        sys.exit(1)
+    sys.stdout.flush()
+    os._exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
