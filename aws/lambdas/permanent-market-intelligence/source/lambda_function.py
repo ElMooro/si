@@ -8,6 +8,7 @@ Self-maintaining, zero errors
 import json
 import boto3
 import urllib3
+import jh_pass  # the site's sign-in door: our own addresses are told who is asking
 from datetime import datetime
 import logging
 
@@ -41,7 +42,7 @@ class FinalMarketIntelligence:
                 'POST',
                 self.orchestrator_url,
                 body=json.dumps({"operation": "data"}),
-                headers={'Content-Type': 'application/json'}
+                headers={'Content-Type': 'application/json', **jh_pass.headers(self.orchestrator_url)}
             )
             data = json.loads(response.data.decode('utf-8'))
             logger.info("Fetched orchestrator data")

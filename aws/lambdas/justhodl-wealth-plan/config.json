@@ -2,7 +2,8 @@
   "function_name": "justhodl-wealth-plan",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "lambda_function.lambda_handler",
+  "handler": "door_guard.lambda_function",
+  "update_handler": true,
   "memory": 1024,
   "timeout": 60,
   "architectures": [

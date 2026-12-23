@@ -1,7 +1,8 @@
 {
   "name": "global-liquidity-agent-v2",
   "runtime": "python3.11",
-  "handler": "khalid_no_email.lambda_handler",
+  "handler": "door_guard.global_liquidity_fixed",
+  "update_handler": true,
   "memory_mb": 1024,
   "timeout_s": 300,
   "code_size_bytes": 744,

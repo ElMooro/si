@@ -30,7 +30,7 @@ def following_source(relative, text):
     plan = json.loads((ROOT/'tests/fixtures/sign-in-door-engines/transition.json').read_text(encoding='utf-8'))['sources'].get(str(relative))
     if not plan or hashlib.sha256(text.encode()).hexdigest() != plan['before_sha256']:
         return text
-    for _, new in plan['edits']:
-        text = text.replace(plan['before_line'], new + plan['before_line'], 1)
+    for old, new in plan['edits']:
+        text = text.replace(old, new, 1) if old else text.replace(plan['before_line'], new + plan['before_line'], 1)
     assert hashlib.sha256(text.encode()).hexdigest() == plan['after_sha256'], relative
     return text

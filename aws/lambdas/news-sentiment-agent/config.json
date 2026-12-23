@@ -2,7 +2,8 @@
   "function_name": "news-sentiment-agent",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "lambda_news_agent.lambda_handler",
+  "handler": "door_guard.lambda_news_agent",
+  "update_handler": true,
   "timeout": 30,
   "architectures": [
     "x86_64"

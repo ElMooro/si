@@ -2,7 +2,8 @@
   "function_name": "bea-economic-agent",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "lambda_bea_agent.lambda_handler",
+  "handler": "door_guard.lambda_bea_agent",
+  "update_handler": true,
   "timeout": 60,
   "architectures": [
     "x86_64"

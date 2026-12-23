@@ -1,7 +1,11 @@
 // The sign-in door, the part every Worker shares (Khalid, 2026-12-23: "Yes, add a sign-in").
 //
-// justhodl.ai is one person's website. When the door is on, a request is answered only if it carries one of:
-//   * the door's cookie     - given by the justhodl-door Worker to the owner's own signed-in account, signed with the door key
+// justhodl.ai is one person's system, and it opens in the desktop app only (Khalid, 2026-12-23: "nothing should show up on
+// the website. You can only see the syetem in the desktop app"). When the door is on, a request is answered only if it
+// carries one of:
+//   * the door's cookie with the app's own key (X-JH-App). The cookie is given by the justhodl-door Worker to the owner's
+//     signed-in account, is signed with the door key, and names the one installed app it was given to: that app keeps a
+//     random key of its own and sends it with every request, so the cookie opens nothing in a browser
 //   * X-JH-Door             - one of our Workers handing a request on after it has checked it (the door key)
 //   * X-JH-Pass             - our own engines, scheduled checks and proofs (the pass)
 //   * X-JH-Service-Token    - the service role that already existed (ADMIN_TOKEN)
@@ -53,8 +57,8 @@ export async function doorKeys(env) {
 }
 
 // A cookie value: what it says, then its signature. `ep` is the round: raising door:epoch in KV signs every device out.
-export async function mint(env, { uid, days = 180, now = Date.now(), epoch = 0 }) {
-  const body = b64(te.encode(JSON.stringify({ v: 1, uid, iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + days * 86400, ep: epoch })));
+export async function mint(env, { uid, app, days = 180, now = Date.now(), epoch = 0 }) {
+  const body = b64(te.encode(JSON.stringify({ v: 1, uid, d: await appMark(app), iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + days * 86400, ep: epoch })));
   return body + '.' + await sign('door:' + body, (await doorKeys(env)).key);
 }
 export async function read(env, value, { now = Date.now(), epoch = 0 } = {}) {
@@ -67,6 +71,9 @@ export async function read(env, value, { now = Date.now(), epoch = 0 } = {}) {
     return t && t.v === 1 && t.uid && t.exp * 1000 > now && (t.ep || 0) >= epoch ? t : null;
   } catch (_) { return null; }
 }
+// The installed app's own key, as it is sent, and the mark of it a cookie carries.
+export function appOf(request) { const a = request.headers.get('X-JH-App') || ''; return /^[A-Za-z0-9_-]{43}$/.test(a) ? a : ''; }
+export async function appMark(app) { return app ? b64(await crypto.subtle.digest('SHA-256', te.encode('jh-app:' + app))) : ''; }
 export function cookieOf(request) {
   for (const part of String(request.headers.get('Cookie') || '').split(';')) {
     const i = part.indexOf('=');
@@ -96,8 +103,10 @@ export async function known(request, env, state) {
   if (k.key && same(h.get('X-JH-Door'), k.key)) return { how: 'door' };
   if (k.pass && same(h.get('X-JH-Pass'), k.pass)) return { how: 'pass' };
   if (env.ADMIN_TOKEN && same(h.get('X-JH-Service-Token'), env.ADMIN_TOKEN)) return { how: 'service' };
+  const app = appOf(request);
+  if (!app) return null;
   const t = await read(env, cookieOf(request), { epoch: (state && state.epoch) || 0 });
-  return t ? { how: 'cookie', ...t } : null;
+  return t && same(t.d, await appMark(app)) ? { how: 'cookie', ...t } : null;
 }
 
 // The mode as this one request sees it: a holder of the pass may rehearse "on" while the door is still off.
@@ -107,8 +116,8 @@ export async function modeFor(request, env, state) {
 }
 
 export function refusal(extra) {
-  return new Response(JSON.stringify({ error: 'sign in', reason: 'This is a personal website for personal use.' }), {
-    status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...(extra || {}) } });
+  return new Response(null, {
+    status: 401, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...(extra || {}) } });
 }
 
 // While watching: a count per isolate, written at most once every five minutes. Kinds of caller only: no address, no query.
@@ -155,7 +164,7 @@ kzwn6o5kbm7kqdqoioiw32hd4m0rzzsr mjqyipzzwjcmx44irtvijecswm0nkikf mxfefd5s3l4kp7
 nu4umjskc25osscrbmqh3o2gte0utlkx nwjtcrf4xwkc6n5r6u3vw7ub6m0wgpiv obcsgkzlvicwc6htdmj5wg6yae0tfmya qgmut34alss5bvacffyklqqs3a0ckday
 rtfrjcj43osvg4u4vza5bhf4pm0udfmo ru3djltl3oucvsocjrih37sowu0fxgkm s57bexwijusq7jukyxishguffe0nukpw s6ascg5dntry5w5elqedee77na0fcljz
 sajhxaiui7tijd54pbqzeibzee0xgxho tgo66l3w3s2trxoizqowfwvo240wclyw us3uynmi23u676v3szd27ldwuq0jeqee vsxv2775x5aojiuwaoqb7wipam0rmuln
-w4bvakowhpbkvy3mqkzp66xfaa0kpfqi zh3c6izcbzcqwcia4m6dmjnupy0dbnns zmwuxvqqwexxzzgrw7g2ayql6i0fqrpi zsgb72zf4ayw6ajw7phbyq6wzq0haobh`.trim().split(/\s+/));
+w4bvakowhpbkvy3mqkzp66xfaa0kpfqi zh3c6izcbzcqwcia4m6dmjnupy0dbnns zmwuxvqqwexxzzgrw7g2ayql6i0fqrpi zsgb72zf4ayw6ajw7phbyq6wzq0haobh kin3erhrht63e6j7iwbckozy4u0lxsga`.trim().split(/\s+/));
 export async function openBucket(env) {
   const g = globalThis;
   if (g.fetch.__jhBucket) return;

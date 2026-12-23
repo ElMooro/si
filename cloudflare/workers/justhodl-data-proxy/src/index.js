@@ -749,7 +749,7 @@ export default {
     // 2026-12-23 (Khalid: "Yes, add a sign-in"): the site is one person's. When the door is on, only the owner's cookie,
     // our own Workers, engines and the service role are answered (door-pass.js). Stripe's calls carry their own signature.
     await openBucket(env);
-    const shut = await doorCheck(request, env, ctx, { name: "data", open: ["/stripe-webhook"], headers: corsHeaders() });
+    const shut = await doorCheck(request, env, ctx, { name: "data", open: ["/stripe-webhook", "/data/desktop/JustHodl-Setup.exe"], headers: corsHeaders() });
     if (shut) return shut;
     if (url.pathname.startsWith('/api/v1/factory/')) return factoryGateway(request, env, url, { resolveIdentity, aiLambdaUrl, corsHeaders, boundedBody, jsonResp });
     // ops 5215: JustHodl Intelligence Network read API (fusion / signals / regime / opportunities)

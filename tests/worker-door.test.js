@@ -14,7 +14,7 @@ const pass = () => import(asData(read('justhodl-door', 'door-pass.js')));
 const ADMIN = 'test-admin-secret-0123456789', OWNER = 'owner@example.test', SITE = 'https://justhodl.ai';
 class KV { constructor(o) { this.m = new Map(Object.entries(o || {})); } async get(k) { return this.m.has(k) ? this.m.get(k) : null; } async put(k, v) { this.m.set(k, String(v)); } async delete(k) { this.m.delete(k); } }
 const env = (kv) => ({ ADMIN_TOKEN: ADMIN, DOOR_OWNER: OWNER, SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'k', USER_DATA: new KV(kv), DATA_PROXY: { fetch: async (r) => new Response(r.url + '|' + (r.headers.get('X-JH-Door') ? 'vouched' : 'bare') + '|' + r.headers.get('Cookie')) }, AI_PROXY: { fetch: async (r) => new Response(r.url + '|' + r.headers.get('Origin')) } });
-globalThis.HTMLRewriter = globalThis.HTMLRewriter || class { on(_, h) { this.h = h; return this; } transform(r) { let put = ''; this.h.element({ prepend: (t) => { put = t; } }); return new Response(r.body.pipeThrough(new TransformStream({ transform(c, k) { k.enqueue(new TextEncoder().encode(new TextDecoder().decode(c).replace('<head>', '<head>' + put))); } })), r); } };
+globalThis.HTMLRewriter = globalThis.HTMLRewriter || class { on(s, h) { if (s === 'head') this.h = h; return this; } transform(r) { let put = ''; this.h.element({ prepend: (t) => { put = t; } }); return new Response(r.body.pipeThrough(new TransformStream({ transform(c, k) { k.enqueue(new TextEncoder().encode(new TextDecoder().decode(c).replace('<head>', '<head>' + put))); } })), r); } };
 const USERS = { ['owner'.padEnd(24, 'a')]: { id: 'u1', email: OWNER, email_confirmed_at: 'x' }, ['guest'.padEnd(24, 'a')]: { id: 'u2', email: 'a@b.c', email_confirmed_at: 'x' }, ['loose'.padEnd(24, 'a')]: { id: 'u3', email: OWNER } };
 function world(t, { signInDown = false, mails = [] } = {}) {
   const real = globalThis.fetch;
@@ -27,8 +27,9 @@ function world(t, { signInDown = false, mails = [] } = {}) {
   globalThis.__jhDoor = undefined;
   t.after(() => { globalThis.fetch = real; });
 }
-const nav = (p, h) => new Request(SITE + p, { headers: { Accept: 'text/html', ...(h || {}) } });
-const post = (p, b, h) => new Request(SITE + '/_door/' + p, { method: 'POST', body: JSON.stringify(b || {}), headers: { Origin: SITE, ...(h || {}) } });
+const APP = { 'X-JH-App': 'k'.repeat(43) };                               // what the installed app sends
+const nav = (p, h) => new Request(SITE + p, { headers: { Accept: 'text/html', ...APP, ...(h || {}) } });
+const post = (p, b, h) => new Request(SITE + '/_door/' + p, { method: 'POST', body: JSON.stringify(b || {}), headers: { Origin: SITE, ...APP, ...(h || {}) } });
 
 test('every Worker carries the same door', () => {
   const one = read('justhodl-door', 'door-pass.js');
@@ -36,14 +37,33 @@ test('every Worker carries the same door', () => {
   for (const w of ['justhodl-data-proxy', 'justhodl-ai-proxy']) assert.match(read(w, 'index.js'), /const shut = await doorCheck\(request, env, ctx, \{ name:/, w + ' asks');
 });
 
-test('off changes nothing; on shows a stranger the sign-in page and gives no data, script or page away', async (t) => {
+test('off changes nothing; on shows the app the sign-in page until somebody signed in and gives no data, script or page away', async (t) => {
   world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'off' });
   assert.equal(await (await door.fetch(nav('/chart.html'), e)).text(), '<html><head></head><body>desk</body></html>');
   globalThis.__jhDoor = undefined; e.USER_DATA.m.set('door:mode', 'on');
   const page = await door.fetch(nav('/chart.html'), e), text = await page.text();
   assert.equal(page.status, 401); assert.match(text, /\/_door\/door\.js/); assert.ok(!text.includes('desk')); assert.match(page.headers.get('Cache-Control'), /no-store/);
-  for (const p of ['/jh-chart.js', '/build-manifest.json', '/_door/p/data/x.json', '/_door/b/data/x.json']) assert.equal((await door.fetch(new Request(SITE + p), e)).status, 401, p);
-  assert.equal((await door.fetch(new Request(SITE + '/jh-landing.js'), e)).status, 200);
+  for (const p of ['/jh-chart.js', '/build-manifest.json', '/_door/p/data/x.json', '/_door/b/data/x.json']) assert.equal((await door.fetch(new Request(SITE + p, { headers: APP }), e)).status, 401, p);
+  assert.equal((await door.fetch(new Request(SITE + '/jh-landing.js', { headers: APP }), e)).status, 200);
+});
+
+test('a browser gets nothing at all, signed in or not', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'on' }), p = await pass();
+  const Cookie = (await door.fetch(post('session', { access_token: 'owner'.padEnd(24, 'a') }), e)).headers.get('Set-Cookie').split(';')[0];
+  for (const extra of [{}, { Cookie }, { Cookie, 'X-JH-App': 'z'.repeat(43) }, { Cookie, 'X-JH-App': 'short' }]) {
+    for (const path of ['/', '/chart.html', '/_door/', '/no-such-page']) {
+      const r = await door.fetch(new Request(SITE + path, { headers: { Accept: 'text/html', ...extra } }), e), body = await r.text();
+      if (/^z/.test(extra['X-JH-App'] || '')) { assert.equal(r.status, path === '/_door/' ? 401 : 401); assert.ok(!body.includes('desk')); continue; }  // another app: its own sign-in page
+      assert.equal(r.status, 404, path); assert.ok(!/justhodl|sign|desk|script/i.test(body), 'an empty page'); assert.match(r.headers.get('X-Robots-Tag'), /noindex/);
+    }
+    for (const path of ['/jh-landing.js', '/jh-chart.js', '/robots.txt', '/_door/shim.js', '/_door/door.js', '/_door/status']) if (!/^z/.test(extra['X-JH-App'] || '')) {
+      const r = await door.fetch(new Request(SITE + path, { headers: extra }), e); assert.equal(r.status, 404, path); assert.equal(await r.text(), '');
+    }
+    globalThis.__jhDoor = undefined;
+    const q = await p.doorCheck(new Request(SITE + '/data/x.json', { headers: extra }), e, { waitUntil() {} }); assert.equal(q.status, 401); assert.equal(await q.text(), '');
+  }
+  const noApp = new Request(SITE + '/_door/session', { method: 'POST', body: JSON.stringify({ access_token: 'owner'.padEnd(24, 'a') }), headers: { Origin: SITE } });
+  const r = await door.fetch(noApp, e); assert.equal(r.status, 404); assert.equal(r.headers.get('Set-Cookie'), null, 'no cookie outside the app');
 });
 
 test('only the owner\'s own confirmed account is given the cookie, and the cookie opens the site', async (t) => {
@@ -55,9 +75,9 @@ test('only the owner\'s own confirmed account is given the cookie, and the cooki
   const set = ok.headers.get('Set-Cookie'); assert.match(set, /^__Secure-jh_door=.*; Path=\/; Max-Age=15552000; Secure; HttpOnly; SameSite=Lax$/);
   const Cookie = set.split(';')[0];
   assert.match(await (await door.fetch(nav('/chart.html', { Cookie }), e)).text(), /<head><script src="\/_door\/shim\.js"><\/script>/);
-  assert.equal(await (await door.fetch(new Request(SITE + '/_door/p/series?id=a', { headers: { Cookie } }), e)).text(), 'https://justhodl-data-proxy.raafouis.workers.dev/series?id=a|vouched|null');
-  assert.equal(await (await door.fetch(new Request(SITE + '/_door/a/agent/bea', { headers: { Cookie } }), e)).text(), 'https://api.justhodl.ai/agent/bea|https://justhodl.ai');
-  assert.equal((await door.fetch(new Request(SITE + '/_door/f/' + 'a'.repeat(32) + '/', { headers: { Cookie } }), e)).status, 404, 'no relay to an address that is not ours');
+  assert.equal(await (await door.fetch(new Request(SITE + '/_door/p/series?id=a', { headers: { Cookie, ...APP } }), e)).text(), 'https://justhodl-data-proxy.raafouis.workers.dev/series?id=a|vouched|null');
+  assert.equal(await (await door.fetch(new Request(SITE + '/_door/a/agent/bea', { headers: { Cookie, ...APP } }), e)).text(), 'https://api.justhodl.ai/agent/bea|https://justhodl.ai');
+  assert.equal((await door.fetch(new Request(SITE + '/_door/f/' + 'a'.repeat(32) + '/', { headers: { Cookie, ...APP } }), e)).status, 404, 'no relay to an address that is not ours');
   assert.equal((await door.fetch(nav('/', { Cookie: Cookie.slice(0, -3) + 'abc' }), e)).status, 401);
   globalThis.__jhDoor = undefined; e.USER_DATA.m.set('door:epoch', '1');
   assert.equal((await door.fetch(nav('/', { Cookie }), e)).status, 401, 'signing out everywhere');
@@ -110,6 +130,15 @@ test('the page script sends our own addresses through the door and leaves everyo
   ctx.fetch('/data/x.json', { credentials: 'omit' }); ctx.fetch('https://elsewhere.example/x', { credentials: 'omit' }); ctx.fetch('https://justhodl-data-proxy.raafouis.workers.dev/quotes');
   assert.deepEqual(calls, [['/data/x.json', 'same-origin'], ['https://elsewhere.example/x', 'omit'], [SITE + '/_door/p/quotes', undefined]]);
   assert.equal(new ctx.WebSocket('wss://justhodl-data-proxy.raafouis.workers.dev/stream').u, 'wss://justhodl.ai/_door/p/stream');
+});
+
+test('files a page names in its markup come through the door too, and nobody else\'s do', () => {
+  const src = read('justhodl-door', 'index.js'), part = src.slice(src.indexOf('const PLACES'), src.indexOf('// The page from the site')).replace('export ', '');
+  const through = new Function(part + '; return through;')();
+  assert.equal(through('https://justhodl-data-proxy.raafouis.workers.dev/data/lightweight-charts.js'), '/_door/p/data/lightweight-charts.js');
+  assert.equal(through('//justhodl-dashboard-live.s3.us-east-1.amazonaws.com/a.png?x=1'), '/_door/b/a.png?x=1');
+  assert.equal(through('https://s3.amazonaws.com/justhodl-dashboard-live/a.png'), '/_door/b/a.png');
+  for (const u of [null, '', '/a.js', 'https://cdn.example/a.js', 'https://justhodl-data-proxy.raafouis.workers.dev.evil.example/a.js']) assert.equal(through(u), null);
 });
 
 test('every engine address a page names is known to the door', () => {

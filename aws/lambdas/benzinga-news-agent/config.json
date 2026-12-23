@@ -1,7 +1,8 @@
 {
   "name": "benzinga-news-agent",
   "runtime": "python3.12",
-  "handler": "lambda_function.lambda_handler",
+  "handler": "door_guard.lambda_function",
+  "update_handler": true,
   "memory_mb": 512,
   "timeout_s": 60,
   "description": "Analyst ratings + earnings/economic calendars + market news for benzinga.html (FMP-sourced; Benzinga retired 2026-07-15)",

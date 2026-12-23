@@ -2,7 +2,8 @@
   "function_name": "fedliquidityapi",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "lambda_function.lambda_handler",
+  "handler": "door_guard.lambda_function",
+  "update_handler": true,
   "timeout": 120,
   "architectures": [
     "arm64"

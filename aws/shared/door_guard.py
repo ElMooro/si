@@ -9,7 +9,8 @@ config.json:  "handler": "door_guard.lambda_function"      the engine's own lamb
               "handler": "door_guard.massive_door"         an engine that already starts through another module
 
 The mode is SSM /justhodl/door/mode (off / watch / on), read at most once a minute and written by the "Site sign-in
-door" workflow together with the Workers' own switch. Unreadable: the last mode this copy saw, else on.
+door" workflow together with the Workers' own switch. Unreadable: the last mode this copy saw, else UNREAD, which only
+watches for as long as the site's door is off and becomes "on" when the door is switched on.
 To take it out: the handler in config.json back to what it was."""
 import hmac
 import importlib
@@ -20,6 +21,7 @@ import time
 import jh_pass
 
 MODE_PARAM = "/justhodl/door/mode"
+UNREAD = "watch"
 _mode = {"at": 0.0, "is": None}
 
 
@@ -30,11 +32,11 @@ def mode(now=None):
     try:
         import boto3
         got = boto3.client("ssm", region_name="us-east-1").get_parameter(Name=MODE_PARAM)["Parameter"]["Value"].strip()
-        _mode.update({"at": now, "is": got if got in ("off", "watch", "on") else "on"})
-    except Exception as exc:  # noqa: BLE001 - an answer that cannot be checked is not given
+        _mode.update({"at": now, "is": got if got in ("off", "watch", "on") else UNREAD})
+    except Exception as exc:  # noqa: BLE001
         print("[door] mode not read: %s" % type(exc).__name__)
         _mode["at"] = now - 50
-        _mode["is"] = _mode["is"] or "on"
+        _mode["is"] = _mode["is"] or UNREAD
     return _mode["is"]
 
 
@@ -42,6 +44,8 @@ def from_the_web(event):
     if not isinstance(event, dict):
         return False
     ctx = event.get("requestContext")
+    if isinstance(ctx, dict) and ctx.get("eventType"):                       # a push channel: asked once, when it opens
+        return ctx["eventType"] == "CONNECT"
     return isinstance(ctx, dict) and ("http" in ctx or "httpMethod" in ctx or "httpMethod" in event or "routeKey" in event)
 
 

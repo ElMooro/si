@@ -452,6 +452,7 @@ def build(root=ROOT):
         keys,reads,proofs,unresolved,defaults=set(),set(),{},[],{};output_roles=[];other_writes=[]
         handler=cfg.get('handler') or cfg.get('Handler')
         runtime=cfg.get('runtime') or cfg.get('Runtime')
+        if str(handler or '').startswith('door_guard.'): handler=str(handler).split('.',1)[1]+'.lambda_handler'  # the guard (aws/shared) hands on to this module
         module=str(handler or '').rsplit('.',1)[0].replace('.','/')
         entrypoint=next((module+ext for ext in ('.py','.js','.mjs','.cjs') if module and (d/'source'/str(module+ext)).is_file()),None)
         if handler and entrypoint is None:unresolved.append({'file':'config.json','reason':'configured handler module missing from source'})

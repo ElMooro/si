@@ -1,7 +1,8 @@
 {
   "name": "google-trends-agent",
   "runtime": "python3.11",
-  "handler": "lambda_function_enhanced.lambda_handler",
+  "handler": "door_guard.lambda_function_enhanced",
+  "update_handler": true,
   "memory_mb": 1024,
   "timeout_s": 30,
   "code_size_bytes": 2279,

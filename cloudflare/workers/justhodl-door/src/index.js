@@ -1,7 +1,9 @@
 // justhodl-door: the sign-in in front of every page of justhodl.ai (Khalid, 2026-12-23: "Yes, add a sign-in").
 //
-// Off: hands every request to the site exactly as it came. On: a request without the door's cookie gets the sign-in
-// page (or a short "sign in" answer when it is not a page being opened); one with it gets the page, with one script put
+// Khalid, 2026-12-23: "nothing should show up on the website. You can only see the syetem in the desktop app".
+//
+// Off: hands every request to the site exactly as it came. On: a browser gets an empty page, whatever it asks for. The
+// desktop app (it sends a key of its own, X-JH-App) gets the sign-in page until its owner has signed in; then the page, with one script put
 // first in its head (src/shim.js) that sends the page's own data calls through here.
 //
 // Ways in, all ending in the same cookie (180 days, renewed as the site is used):
@@ -10,7 +12,7 @@
 //   POST /_door/code/send   a one-time code e-mailed to the owner by AWS - needs nothing from the sign-in service, so the
 //   POST /_door/code/check  site opens even when that service is paused or down
 // Way out: POST /_door/out. Off switch: .github/workflows/site-door.yml, or KV door:mode = off.
-import { COOKIE, ENGINES, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
+import { COOKIE, ENGINES, appOf, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
 import { SHIM } from './shim.js';
 import { DOOR_JS, PAGE } from './page.js';
 
@@ -24,8 +26,17 @@ const TAG = '-door1';
 const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
 const script = (text) => new Response(text, { headers: { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' } });
 const setCookie = (value, seconds) => `${COOKIE}=${value}; Path=/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=Lax`;
+// A page opened through the site's own service worker arrives as a plain read (Sec-Fetch-Mode same-origin), so what it
+// accepts counts too.
 const opensPage = (request) => (request.method === 'GET' || request.method === 'HEAD') &&
-  (request.headers.get('Sec-Fetch-Mode') === 'navigate' || (!request.headers.get('Sec-Fetch-Mode') && /text\/html/.test(request.headers.get('Accept') || '')));
+  (request.headers.get('Sec-Fetch-Mode') === 'navigate' || /text\/html/.test(request.headers.get('Accept') || ''));
+
+// What the website is to everybody outside the app: nothing.
+const NOTHING = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title><link rel="icon" href="data:,"><style>html,body{background:#000;margin:0;height:100%}</style></head><body></body></html>';
+function nothing(request) {
+  const page = opensPage(request);
+  return new Response(request.method === 'HEAD' || !page ? null : NOTHING, { status: 404, headers: { 'Content-Type': page ? 'text/html; charset=utf-8' : 'text/plain', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+}
 
 function signInPage() {
   return new Response(PAGE, { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'same-origin' } });
@@ -59,7 +70,7 @@ async function session(request, env, state) {
   if (!r.ok) return json({ error: 'sign-in service did not answer' }, 503);
   const user = await r.json().catch(() => null);
   if (!await isOwner(env, user)) return json({ error: 'not this site\'s owner' }, 403);
-  return json({ ok: true }, 200, { 'Set-Cookie': setCookie(await mint(env, { uid: user.id, days: DAYS, epoch: state.epoch }), DAYS * 86400) });
+  return json({ ok: true }, 200, { 'Set-Cookie': setCookie(await mint(env, { uid: user.id, app: appOf(request), days: DAYS, epoch: state.epoch }), DAYS * 86400) });
 }
 
 // ---- the code by e-mail. The relay (justhodl-door-relay) only ever writes to the owner's address it was set up with.
@@ -95,16 +106,16 @@ async function checkCode(request, env, state) {
     return json({ error: 'wrong code' }, 401);
   }
   await env.USER_DATA.delete('door:code:' + id);
-  return json({ ok: true }, 200, { 'Set-Cookie': setCookie(await mint(env, { uid: 'code', days: DAYS, epoch: state.epoch }), DAYS * 86400) });
+  return json({ ok: true }, 200, { 'Set-Cookie': setCookie(await mint(env, { uid: 'code', app: appOf(request), days: DAYS, epoch: state.epoch }), DAYS * 86400) });
 }
 
 // ---- handing the pages' own calls on, once the caller is known
 async function handOn(request, env, url) {
-  const m = /^\/_door\/([pabf])(\/.*)$/.exec(url.pathname);
+  const m = /^\/_door\/([pabfw])(\/.*)$/.exec(url.pathname);
   if (!m) return json({ error: 'not found' }, 404);
   let [, kind, path] = m;
   const headers = new Headers(request.headers);
-  for (const h of ['Cookie', 'Host', 'X-JH-Rehearse', 'X-JH-Pass', 'X-JH-Door']) headers.delete(h);
+  for (const h of ['Cookie', 'Host', 'X-JH-App', 'X-JH-Rehearse', 'X-JH-Pass', 'X-JH-Door']) headers.delete(h);
   const init = { method: request.method, headers, redirect: 'manual' };
   if (request.method !== 'GET' && request.method !== 'HEAD') init.body = request.body;
   if (kind === 'p' || kind === 'a') {
@@ -112,6 +123,11 @@ async function handOn(request, env, url) {
     if (kind === 'a') headers.set('Origin', SITE);                         // a page of this site asking: what it says cross-site today
     const to = (kind === 'p' ? 'https://justhodl-data-proxy.raafouis.workers.dev' : 'https://api.justhodl.ai') + path + url.search;
     return (kind === 'p' ? env.DATA_PROXY : env.AI_PROXY).fetch(new Request(to, init));
+  }
+  if (kind === 'w') {                                                       // the push channel (live.html)
+    if (headers.get('Upgrade') !== 'websocket') return json({ error: 'not found' }, 404);
+    headers.set('X-JH-Door', (await doorKeys(env)).key); headers.set('Origin', SITE);
+    return fetch('https://q7vco36knh.execute-api.us-east-1.amazonaws.com/prod' + url.search, { headers });
   }
   if (kind === 'b') {
     if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'read only' }, 405);
@@ -140,13 +156,24 @@ async function own(request, env, url, state, who) {
   return who ? handOn(request, env, url) : refusal();
 }
 
+// What the shim does for a page's calls, for the files a page names in its own markup.
+const PLACES = [
+  [/^(?:https:)?\/\/justhodl-data-proxy\.raafouis\.workers\.dev(?=\/)/i, '/_door/p'],
+  [/^(?:https:)?\/\/api\.justhodl\.ai(?=\/)/i, '/_door/a'],
+  [/^(?:https:)?\/\/(?:justhodl-dashboard-live\.s3(?:[.-]us-east-1)?\.amazonaws\.com|s3(?:[.-]us-east-1)?\.amazonaws\.com\/justhodl-dashboard-live)(?=\/)/i, '/_door/b'],
+];
+export function through(src) {
+  for (const [from, to] of PLACES) if (from.test(src || '')) return String(src).replace(from, to);
+  return null;
+}
+
 // The page from the site, with the script in front. Its version tag changes, so a copy a browser kept from before the
 // door (without the script) is not confirmed as current.
 async function page(request, plain) {
   if (plain) return fetch(request);
   const headers = new Headers(request.headers), asked = headers.get('If-None-Match') || '';
   const ours = asked.includes(TAG);
-  headers.delete('X-JH-Rehearse');
+  headers.delete('X-JH-Rehearse'); headers.delete('X-JH-App');
   if (opensPage(request)) {
     headers.delete('If-Modified-Since');
     if (ours) headers.set('If-None-Match', asked.split(TAG).join('')); else headers.delete('If-None-Match');
@@ -158,7 +185,10 @@ async function page(request, plain) {
   if (etag) out.headers.set('ETag', etag.replace(/"$/, TAG + '"'));
   out.headers.set('Cache-Control', 'private, no-cache');
   if (!html || r.status === 304 || request.method === 'HEAD') return out;
-  return new HTMLRewriter().on('head', { element(e) { e.prepend('<script src="/_door/shim.js"></script>', { html: true }); } }).transform(out);
+  return new HTMLRewriter()
+    .on('head', { element(e) { e.prepend('<script src="/_door/shim.js"></script>', { html: true }); } })
+    .on('script[src], img[src], iframe[src], video[src], audio[src], source[src], embed[src]', { element(e) { const to = through(e.getAttribute('src')); if (to) e.setAttribute('src', to); } })
+    .transform(out);
 }
 
 async function handle(request, env) {
@@ -168,6 +198,7 @@ async function handle(request, env) {
   if (url.hostname === 'www.justhodl.ai' && mode === 'on' && request.method === 'GET') { url.hostname = 'justhodl.ai'; return Response.redirect(url.href, 301); }
   await openBucket(env);
   const who = await known(request, env, state);
+  if (!who && !appOf(request)) return nothing(request);
   if (mine) return own(request, env, url, state, who);
   if (!who) {
     if (PUBLIC.has(url.pathname)) return fetch(request);
@@ -177,7 +208,7 @@ async function handle(request, env) {
   const answer = await page(request, who.how !== 'cookie');
   if (who.how === 'cookie' && Date.now() / 1000 - who.iat > RENEW_AFTER_S && opensPage(request)) {
     const renewed = new Response(answer.body, answer);
-    renewed.headers.append('Set-Cookie', setCookie(await mint(env, { uid: who.uid, days: DAYS, epoch: state.epoch }), DAYS * 86400));
+    renewed.headers.append('Set-Cookie', setCookie(await mint(env, { uid: who.uid, app: appOf(request), days: DAYS, epoch: state.epoch }), DAYS * 86400));
     return renewed;
   }
   return answer;

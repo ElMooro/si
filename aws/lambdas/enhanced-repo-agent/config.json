@@ -2,7 +2,8 @@
   "function_name": "enhanced-repo-agent",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "update_repo_agent.lambda_handler",
+  "handler": "door_guard.update_repo_agent",
+  "update_handler": true,
   "timeout": 60,
   "architectures": [
     "x86_64"

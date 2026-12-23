@@ -92,6 +92,8 @@ def validate_sources(root, targets, base=None):
             if not str(config.get('runtime', 'python3.12')).startswith('python'):
                 fail('unsupported_runtime_requires_source_validator'); continue
             module, handler = identity['handler'].rsplit('.', 1)
+            if module == 'door_guard':                       # aws/shared/door_guard.py asks who is calling, then this module answers
+                module, handler = handler, 'lambda_handler'
             path = folder/'source'/Path(*module.split('.')).with_suffix('.py')
             if not path.is_file():
                 fail('handler_source_missing'); continue

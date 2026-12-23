@@ -2,7 +2,7 @@
   "function_name": "justhodl-financial-secretary",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "massive_door.lambda_handler",
+  "handler": "door_guard.massive_door",
   "update_handler": true,
   "timeout": 300,
   "architectures": [

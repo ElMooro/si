@@ -2,14 +2,19 @@
 // The app's own reads and the site's sign-in (Khalid, 2026-12-23: "Yes, add a sign-in").
 const test = require('node:test');
 const assert = require('node:assert');
-const { Door, COOKIE } = require('../src/main/door');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { Door, deviceKey, COOKIE } = require('../src/main/door');
+const APP = 'k'.repeat(43);
 const SITE = 'https://justhodl.ai', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev', BUCKET = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 
 function make(first) {
   let changed, jar = first ? [{ name: COOKIE, value: first }] : [], signed = 0;
-  const ses = { cookies: { on: (_n, f) => { changed = f; }, get: async () => jar } };
-  const d = new Door({ ses, site: SITE, proxy: PROXY, bucket: BUCKET, onSignIn: () => signed++ });
-  return { d, set: (v) => { jar = v ? [{ name: COOKIE, value: v }] : []; changed(null, { name: COOKIE, value: v || 'x' }, 'explicit', !v); }, signed: () => signed };
+  let hook;
+  const ses = { webRequest: { onBeforeSendHeaders: (f, g) => { hook = { f, g }; } }, cookies: { on: (_n, f) => { changed = f; }, get: async () => jar } };
+  const d = new Door({ ses, site: SITE, proxy: PROXY, bucket: BUCKET, app: APP, onSignIn: () => signed++ });
+  return { d, hook: () => hook, set: (v) => { jar = v ? [{ name: COOKIE, value: v }] : []; changed(null, { name: COOKIE, value: v || 'x' }, 'explicit', !v); }, signed: () => signed };
 }
 test('without a sign-in a read goes where it always went', async () => {
   const { d } = make(); await d.start();
@@ -33,4 +38,21 @@ test('the cookie goes to nobody else, and the update feed stays open', async () 
 test('signing out goes back to asking without a cookie', async () => {
   const { d, set } = make('abc.def'); await d.start(); set('');
   assert.equal(d.pass(BUCKET + '/data/a.json')[0], BUCKET + '/data/a.json');
+});
+test('every request of the app to the site says which app it is, with or without a sign-in', async () => {
+  const { d, hook } = make(); await d.start();
+  assert.deepEqual(hook().f, { urls: [SITE + '/*'] });
+  hook().g({ requestHeaders: { A: '1' } }, (r) => assert.deepEqual(r.requestHeaders, { A: '1', 'X-JH-App': APP }));
+  assert.deepEqual(d.pass(SITE + '/build-manifest.json')[1].headers, { 'X-JH-App': APP });
+});
+test('the app key is made once, kept on this computer, and locked when Windows can', () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jh-key-')), 'app-key');
+  const safe = { isEncryptionAvailable: () => true, encryptString: (t) => Buffer.from('L' + Buffer.from(t).toString('hex')), decryptString: (b) => Buffer.from(b.toString().slice(1), 'hex').toString() };
+  const a = deviceKey(file, safe);
+  assert.match(a, /^[A-Za-z0-9_-]{43}$/);
+  assert.ok(!fs.readFileSync(file, 'utf8').includes(a));
+  assert.equal(deviceKey(file, safe), a);
+  fs.writeFileSync(file, 'damaged');
+  const b = deviceKey(file, { isEncryptionAvailable: () => false, decryptString: () => { throw new Error('no'); } });
+  assert.notEqual(b, a); assert.equal(deviceKey(file, null), b);
 });

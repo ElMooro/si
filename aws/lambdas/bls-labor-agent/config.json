@@ -1,7 +1,8 @@
 {
   "name": "bls-labor-agent",
   "runtime": "python3.12",
-  "handler": "lambda_bls_agent.lambda_handler",
+  "handler": "door_guard.lambda_bls_agent",
+  "update_handler": true,
   "memory_mb": 512,
   "timeout_s": 180,
   "code_size_bytes": 2158,

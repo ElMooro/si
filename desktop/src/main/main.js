@@ -2,13 +2,13 @@
 // JustHodl desktop app — main process.
 // Layout: [sidebar | tabs (WebContentsView per page)] under a top bar, status bar at the bottom.
 // The chart (chart.html) is the first tab and the home of the app; chart desks open inside it.
-const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, powerMonitor } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, powerMonitor, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 const zlib = require('zlib');
 const { SITE, LAYOUT, dataUrls, S3_ROOT, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
-const { Door, COOKIE: DOOR_COOKIE } = require('./door');
+const { Door, deviceKey, COOKIE: DOOR_COOKIE } = require('./door');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
 const ToolCats = require('../shared/toolcats');   // Khalid 2026-12-19: icon order record (shared with the site's jh-tool-cats.js)
@@ -838,7 +838,8 @@ app.whenReady().then(async () => {
     cb(ok);
   });
 
-  door = new Door({ ses, site: SITE, proxy: PROXY, bucket: S3_ROOT, log, onSignIn: afterSignIn });
+  const appKey = process.env.JH_E2E === '1' && process.env.JH_DOOR_APP ? process.env.JH_DOOR_APP : deviceKey(path.join(app.getPath('userData'), 'app-key'), safeStorage, log);
+  door = new Door({ ses, site: SITE, proxy: PROXY, bucket: S3_ROOT, app: appKey, log, onSignIn: afterSignIn });
   // Tests only: the owner's cookie for a run, made by the build from the service secret.
   if (process.env.JH_E2E === '1' && process.env.JH_DOOR_COOKIE) {
     await ses.cookies.set({ url: SITE, name: DOOR_COOKIE, value: process.env.JH_DOOR_COOKIE, path: '/', secure: true, httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 7200 }).catch((e) => log(`door cookie ${e && e.message}`));

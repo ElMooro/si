@@ -11,6 +11,7 @@ var RULES=[
  [/^https?:\\/\\/(?:api\\.justhodl\\.ai|justhodl-ai-proxy\\.raafouis\\.workers\\.dev)(?=[\\/?#]|$)/i,"/_door/a"],
  [/^https?:\\/\\/justhodl-dashboard-live\\.s3(?:[.-]us-east-1)?\\.amazonaws\\.com(?=[\\/?#]|$)/i,"/_door/b"],
  [/^https?:\\/\\/s3(?:[.-]us-east-1)?\\.amazonaws\\.com\\/justhodl-dashboard-live(?=[\\/?#]|$)/i,"/_door/b"],
+ [/^wss:\\/\\/q7vco36knh\\.execute-api\\.us-east-1\\.amazonaws\\.com\\/prod(?=[\\/?#]|$)/i,"/_door/w"],
  [/^https?:\\/\\/([a-z0-9]{20,64})\\.lambda-url\\.us-east-1\\.on\\.aws(?=[\\/?#]|$)/i,"/_door/f/$1"],
  [/^https?:\\/\\/www\\.justhodl\\.ai(?=[\\/?#]|$)/i,""]
 ];

@@ -2,7 +2,7 @@
   "function_name": "justhodl-ai-chat",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "massive_door.lambda_handler",
+  "handler": "door_guard.massive_door",
   "update_handler": true,
   "timeout": 60,
   "architectures": [

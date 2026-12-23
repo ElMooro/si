@@ -1,7 +1,8 @@
 {
   "name": "census-economic-agent",
   "runtime": "python3.12",
-  "handler": "lambda_census_agent.lambda_handler",
+  "handler": "door_guard.lambda_census_agent",
+  "update_handler": true,
   "memory_mb": 256,
   "timeout_s": 30,
   "code_size_bytes": 1597,

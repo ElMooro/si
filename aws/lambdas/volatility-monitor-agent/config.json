@@ -1,7 +1,8 @@
 {
   "name": "volatility-monitor-agent",
   "runtime": "python3.12",
-  "handler": "lambda_volatility_agent.lambda_handler",
+  "handler": "door_guard.lambda_volatility_agent",
+  "update_handler": true,
   "memory_mb": 512,
   "timeout_s": 60,
   "code_size_bytes": 2770,

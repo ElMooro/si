@@ -2,7 +2,7 @@
   "function_name": "justhodl-symdir",
   "region": "us-east-1",
   "runtime": "python3.12",
-  "handler": "lists_door.lambda_handler",
+  "handler": "door_guard.lists_door",
   "update_handler": true,
   "memory": 6144,
   "timeout": 900,

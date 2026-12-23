@@ -61,7 +61,8 @@ def test_each_engines_config_names_the_door_and_its_own_file_is_untouched():
     for engine in DOORED:
         folder = os.path.join(ROOT, "aws", "lambdas", engine)
         cfg = json.load(open(os.path.join(folder, "config.json"), encoding="utf-8"))
-        assert cfg.get("handler") == "massive_door.lambda_handler" and cfg.get("update_handler") is True, engine
+        # door_guard (2026-12-23, the site's sign-in) asks who is calling, then hands on to this same door
+        assert cfg.get("handler") in ("massive_door.lambda_handler", "door_guard.massive_door") and cfg.get("update_handler") is True, engine
         own = open(os.path.join(folder, "source", "lambda_function.py"), encoding="utf-8", errors="replace").read()
         assert "\ndef lambda_handler(" in own, engine
         assert "massive_standin" not in own and "polygon_bankfirst" not in own, "%s: the door is the only way in" % engine
@@ -74,11 +75,12 @@ def test_a_config_another_lanes_ledger_holds_is_reversed_exactly_for_that_ledger
     sys.path.insert(0, os.path.join(ROOT, "tests"))
     import massive_door_preservation as door
     import research_network_preservation as chain
+    import sign_in_door_preservation as signed_in
     plans = json.load(open(os.path.join(ROOT, "tests", "fixtures", "massive-door", "transition.json"), encoding="utf-8"))["sources"]
     assert sorted(plans) == ["aws/lambdas/justhodl-financial-secretary/config.json"], "only a ledger-held config is recorded"
     for rel, plan in plans.items():
-        now = open(os.path.join(ROOT, rel), encoding="utf-8").read()
-        before = door.preceding_source(rel)
+        now = signed_in.preceding_source(rel, open(os.path.join(ROOT, rel), encoding="utf-8").read())
+        before = door.preceding_source(rel, now)
         assert hashlib.sha256(now.encode()).hexdigest() == plan["after_sha256"] and hashlib.sha256(before.encode()).hexdigest() == plan["before_sha256"]
         assert '"handler": "lambda_function.lambda_handler"' in before and "update_handler" not in before and "massive_door" not in before
         assert chain.preceding_source(rel) == before, "the older gates' chain reverses the door first"

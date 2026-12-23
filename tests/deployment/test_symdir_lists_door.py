@@ -185,7 +185,8 @@ def test_the_door_is_small_and_the_config_names_it():
     for word in ("urlopen", "boto3", "apiKey", "os.environ", "MASSIVE_STANDIN_MODE"):
         assert word not in code, "%s: the door sets no mode and asks nobody - the fleet's switch decides" % word
     cfg = json.load(open(os.path.join(ENGINE, "config.json"), encoding="utf-8"))
-    assert cfg["handler"] == "lists_door.lambda_handler" and cfg["update_handler"] is True
+    # door_guard (2026-12-23, the site's sign-in) asks who is calling, then hands on to this same door
+    assert cfg["handler"] == "door_guard.lists_door" and cfg["update_handler"] is True
     assert (cfg["memory"], cfg["timeout"], cfg["ephemeral_storage"]) == (6144, 900, 2048), "nothing else of the function changes"
     own = open(os.path.join(ENGINE, "source", "lambda_function.py"), encoding="utf-8", errors="replace").read()
     assert "\ndef lambda_handler(" in own and "massive_standin" not in own and "polygon_bankfirst" not in own, "the door is the only way in"

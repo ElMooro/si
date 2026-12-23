@@ -2,6 +2,7 @@
 import contextlib
 import json
 import os
+import re
 import sys
 import types
 
@@ -46,6 +47,9 @@ def test_a_stranger_is_refused_and_ours_are_answered():
 
 def test_runs_from_inside_aws_are_never_asked():
     with door():
+        assert ask({"requestContext": {"eventType": "CONNECT", "routeKey": "$connect"}, "headers": {}}) == 401
+        for kind in ("MESSAGE", "DISCONNECT"):                                # no headers after the opening, and none needed
+            assert ask({"requestContext": {"eventType": kind, "routeKey": "$default"}}) == 200
         for event in ({}, None, {"source": "aws.events"}, {"Records": []}, {"action": "warm"}, []):
             assert ask(event) == 200
 
@@ -65,13 +69,16 @@ def test_without_the_secret_nobody_from_the_web_gets_in():
         jh_pass._service_secret = kept
 
 
-def test_an_unreadable_mode_shuts():
+def test_an_unreadable_mode_only_watches_until_the_door_is_switched_on():
+    """The site's own switch decides: once cloudflare's DEFAULT_MODE is "on", an engine that cannot read the mode shuts too."""
+    front = re.search(r"DEFAULT_MODE = '(\w+)'", open(os.path.join(ROOT, "cloudflare/workers/justhodl-door/src/door-pass.js")).read())[1]
+    assert door_guard.UNREAD == ("on" if front == "on" else "watch")
     kept = sys.modules.get("boto3")
     with door():
         door_guard._mode.update({"at": 0.0, "is": None})
         sys.modules["boto3"] = types.SimpleNamespace(client=lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
         try:
-            assert door_guard.mode(now=100.0) == "on"
+            assert door_guard.mode(now=100.0) == door_guard.UNREAD
         finally:
             sys.modules.pop("boto3")
             if kept is not None:

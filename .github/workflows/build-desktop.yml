@@ -108,10 +108,10 @@ jobs:
       - name: Sign the test in (the site opens for its owner only; a cookie for this run, never printed)
         run: |
           python -m pip install -q boto3
-          C=$(python -c "import sys; sys.path.insert(0, '../aws/ops/checks'); import door_browser as d; print(d.cookie_value(7200))" | tail -1 | tr -d '\r')
-          echo "::add-mask::$C"
-          [ ${#C} -gt 60 ]
-          echo "JH_DOOR_COOKIE=$C" >> "$GITHUB_ENV"
+          read -r C A <<< "$(python -c "import sys; sys.path.insert(0, '../aws/ops/checks'); import door_browser as d; print(d.cookie_value(7200), d.APP)" | tail -1 | tr -d '\r')"
+          echo "::add-mask::$C"; echo "::add-mask::$A"
+          [ ${#C} -gt 60 ] && [ ${#A} -eq 43 ]
+          { echo "JH_DOOR_COOKIE=$C"; echo "JH_DOOR_APP=$A"; } >> "$GITHUB_ENV"
       - name: End-to-end test of the built app against justhodl.ai
         timeout-minutes: 28
         env:

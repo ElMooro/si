@@ -22,6 +22,16 @@
      "try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking\n    import jh_pass  # noqa: F401\nexcept Exception:  # noqa: BLE001 - never blocks the engine\n    pass\n"
     ]
    ]
+  },
+  "aws/lambdas/justhodl-financial-secretary/config.json": {
+   "before_sha256": "4c0cdeabf970875257c4bd3c48459e60939fb8411435842e09556183958aec6c",
+   "after_sha256": "c598818930511d60b4fce320b3ee50e11eec4c41d6e0707221c908c1710d7f02",
+   "edits": [
+    [
+     "\"massive_door.lambda_handler\"",
+     "\"door_guard.massive_door\""
+    ]
+   ]
   }
  }
 }
