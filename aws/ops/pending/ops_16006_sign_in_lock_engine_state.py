@@ -64,7 +64,7 @@ def look(name):
 
 def main():
     import sealed_report
-    out = []
+    out, stopped = [], False
     with report("ops_16006_sign_in_lock_engine_state") as rep:
         rep.heading("16006 - engines with an address of their own, read only")
         try:
@@ -77,9 +77,12 @@ def main():
             out.append("guarded %d of %d" % (sum(r.get("entry", "").startswith("door_guard.") for r in rows), len(rows)))
             out += [" | ".join("%s=%s" % kv for kv in r.items() if kv[1] not in ([], 0)) for r in rows]
         except Exception:  # noqa: BLE001
+            stopped = True
             out.append("stopped " + traceback.format_exc()[-1200:])
         rep.lines.append("```\n" + sealed_report.seal("\n".join(out)) + "```\n")
         rep.log("done, findings sealed")
+    if stopped:
+        sys.exit(1)
 
 
 if __name__ == "__main__":
