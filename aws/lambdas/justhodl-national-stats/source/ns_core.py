@@ -197,6 +197,8 @@ def finish(rows, min_obs=6):
         if len(set(d.values())) == 1 and next(iter(d.values())) == 0:
             continue
         seen.add(s["id"])
+        if not re.search(r"[\w%$€£¥]", str(s.get("unit") or "")):   # "." and "-" say nothing
+            s["unit"] = None
         s["obs"] = no_filler([[k, round(d[k], 8)] for k in sorted(d)])
         out.append(s)
     return out

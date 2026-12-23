@@ -216,7 +216,7 @@ def estat_dash(net, e):
         nm = jp_name(e["names"].get(code, code))
         for (f, kind, sa, unit), obs in by.items():
             tag = {"A": " (fiscal years)" if kind == "FY" else "", "M": "", "Q": ""}[f]
-            out.append({"id": "%s.%s%s%s" % (code, f, "F" if kind == "FY" else "", "SA" if sa == "2" else ""), "name": nm + (", seasonally adjusted" if sa == "2" else "") + tag,
+            out.append({"id": "%s.%s%s%s" % (code, f, "F" if kind == "FY" else "", "SA" if sa == "2" else ""), "name": (re.sub(r"on the (?:month|quarter) before", "on a year", nm) if f == "A" else nm) + (", seasonally adjusted" if sa == "2" else "") + tag,
                         "unit": JP_UNITS.get(str(unit)), "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
     return N.finish(out)
 
