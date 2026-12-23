@@ -1,0 +1,42 @@
+{
+ "ECONOMICS:CNM0": {
+  "kind": "route",
+  "target": "lib:china-money/PBoC-tables.money.m0",
+  "name": "China Money Supply M0",
+  "why": "People's Bank of China, M0 (matched TradingView's Dec 20 value, ops 15736)",
+  "scale": 100000000.0
+ },
+ "ECONOMICS:DEBBS": {
+  "kind": "route",
+  "target": "lib:ns-germany-bundesbank/BBBK1.M.OU0308",
+  "name": "Germany Banks Balance Sheet",
+  "why": "Bundesbank, balance sheet total of all banks in Germany (matched TradingView's Dec 20 value, ops 15736)"
+ },
+ "ECONOMICS:MNMPRYY": {
+  "kind": "route",
+  "target": "lib:ns-mongolia/DT_NSO_1100_015V12.0.6",
+  "name": "Mongolia Manufacturing Production YoY",
+  "why": "National Statistics Office of Mongolia, manufacturing output, change on a year earlier (same measure as TradingView's, since revised, ops 15734)"
+ },
+ "ECONOMICS:CLGDPMAN": {
+  "kind": "worldbank",
+  "iso3": "CHL",
+  "ind": "NV.IND.MANF.KN",
+  "name": "Chile GDP From Manufacturing",
+  "why": "World Bank, manufacturing value added at constant prices (matched TradingView's Dec 20 value, ops 15735)"
+ },
+ "ECONOMICS:FIGDPMAN": {
+  "kind": "worldbank",
+  "iso3": "FIN",
+  "ind": "NV.IND.MANF.KN",
+  "name": "Finland GDP From Manufacturing",
+  "why": "World Bank, manufacturing value added at constant prices (matched TradingView's Dec 20 value, ops 15735)"
+ },
+ "ECONOMICS:USGDPU": {
+  "kind": "route",
+  "target": "fred:RVAU",
+  "name": "United States GDP From Utilities",
+  "why": "Bureau of Economic Analysis through FRED, real value added by utilities (matched TradingView's Dec 20 value, ops 15735)",
+  "scale": 1000000000.0
+ }
+}

@@ -277,13 +277,6 @@
   "name": "Kosovo Unemployment Rate",
   "why": "ILO labour force figures, unemployment rate (matched TradingView's Dec 20 value, ops 15731)"
  },
- "ECONOMICS:MNMPRYY": {
-  "kind": "route",
-  "target": "lib:ns-mongolia/DT_NSO_1100_015V12.2.11",
-  "name": "Mongolia Manufacturing Production YoY",
-  "why": "National Statistics Office of Mongolia, manufacturing output (matched TradingView's Dec 20 value, ops 15731)",
-  "transform": "yoy"
- },
  "ECONOMICS:DEUC": {
   "kind": "route",
   "target": "lib:ns-germany-bundesbank/BBDL1.M.DE.Y.UNE.UBA000.A0000.A01.D00.0.ABA.A",
@@ -344,19 +337,6 @@
   "target": "lib:ns-ilo/ISL.UP.Q",
   "name": "Iceland Unemployed Persons",
   "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
- },
- "ECONOMICS:CNM0": {
-  "kind": "route",
-  "target": "lib:china-money/PBoC-tables.money.m0",
-  "name": "China Money Supply M0",
-  "why": "People's Bank of China, M0 (matched TradingView's Dec 20 value, ops 15736)",
-  "scale": 100000000.0
- },
- "ECONOMICS:DEBBS": {
-  "kind": "route",
-  "target": "lib:ns-germany-bundesbank/BBBK1.M.OU0308",
-  "name": "Germany Banks Balance Sheet",
-  "why": "Bundesbank, balance sheet total of all banks in Germany (matched TradingView's Dec 20 value, ops 15736)"
  },
  "ECONOMICS:BRTVS": {
   "kind": "route",
