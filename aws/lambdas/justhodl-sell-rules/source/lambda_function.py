@@ -42,7 +42,7 @@ import sr_rules as R
 import sr_universe as U
 
 ENGINE = "justhodl-sell-rules"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/sell-rules.json"
 SIG = "data/sell-signals.json"
@@ -335,9 +335,31 @@ NOT_TICKERS = {"CASH"}      # the portfolio builder's cash line, not the bank wh
 SERIES_ID = re.compile(r"^(DGS|DTB|DTWEX|DCOIL|BAML|T10Y|VIXCLS|SP500$|NASDAQCOM$|WALCL|RRP)")
 
 
-def pick_symbols(client):
-    """Symbols the buy-side documents list (any row with a ticker), so each pick gets a sell signal."""
+PORTFOLIO_DOC = "data/portfolio-engine.json"
+PORTFOLIO_MAP = {"BTC": "BTCUSD", "ETH": "ETHUSD", "BILL": None}   # the portfolio engine's coins and its T-bill line
+
+
+def portfolio_syms(doc):
+    """The portfolio engine's assets (his starting holdings and the ones it suggests: MSTR, BMNR, BTBT, COIN...), so every
+    holding on the Start of day page gets a sell signal (2026-12-23). Coins map to the crypto symbols here; T-bills are cash."""
     out = []
+    for a in (doc or {}).get("assets") or []:
+        s = str((a or {}).get("s") or "").upper()
+        if not s:
+            continue
+        s = PORTFOLIO_MAP.get(s, s)
+        if s and TICKER.match(s) and s not in out:
+            out.append(fmp_sym(s))
+    return out
+
+
+def pick_symbols(client):
+    """Symbols the buy-side documents list (any row with a ticker), so each pick gets a sell signal; the portfolio engine's
+    assets come first."""
+    out = []
+    pdoc = get_json(client, PORTFOLIO_DOC)
+    out.extend(portfolio_syms(pdoc))
+    n_port = len(out)
 
     def walk(x, depth=0):
         if depth > 5 or len(out) > 5000:
@@ -354,7 +376,7 @@ def pick_symbols(client):
         elif isinstance(x, list):
             for v in x:
                 walk(v, depth + 1)
-    found = {}
+    found = {PORTFOLIO_DOC: n_port} if pdoc is not None else {}
     for key in U.PICK_DOCS:
         doc = get_json(client, key)
         if doc is not None:

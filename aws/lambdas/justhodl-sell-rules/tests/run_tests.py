@@ -178,5 +178,9 @@ check("ust10y carry with flat yield", abs(L.ust10y([("2000-01-03", 5.0)] * 1 + [
 mem = L.membership({"A", "B"}, [{"date": "2010-05-01", "add": "B", "rem": "C"}])
 check("membership walks back", mem("2009-01-01") == {"A", "C"} and mem("2011-01-01") == {"A", "B"})
 
+ps = L.portfolio_syms({"assets": [{"s": "SPY"}, {"s": "BILL"}, {"s": "BTC"}, {"s": "ETH"}, {"s": "MSTR"}, {"s": "BRK.B"}, {"s": "MSTR"}, {"s": ""}]})
+check("portfolio engine assets get sell signals (coins as crypto, T-bills left out)", ps == ["SPY", "BTCUSD", "ETHUSD", "MSTR", "BRK-B"], ps)
+check("no portfolio document reads as none", L.portfolio_syms(None) == [])
+
 print("%d failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)
