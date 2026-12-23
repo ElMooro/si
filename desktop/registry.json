@@ -113,7 +113,7 @@
       "title": "Rates, credit & plumbing",
       "icon": "bank",
       "items": [
-        "desk:bonds", "desk:auction", "desk:credit", "desk:heldby", "desk:corpbonds", "desk:cds",
+        "desk:bonds", "page:/world-curves.html|Yield curves worldwide: US, BTP-Bund, Europe, carry trade", "desk:auction", "desk:credit", "desk:heldby", "desk:corpbonds", "desk:cds",
         "desk:bofa", "desk:repo", "desk:soma", "page:/treasury-buyers.html|Treasury buyers", "desk:plumbing", "desk:liquidity", "desk:sov",
         "desk:eurodollar", "desk:dollar", "desk:canaries", "page:/crisis-score.html|Crisis score", "page:/crisis.html|Crisis plumbing research", "page:/alarm-board.html|Alarm board"
       ]

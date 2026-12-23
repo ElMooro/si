@@ -172,12 +172,15 @@
   }
 
   w.JHBonds = { CATS: CATS, run: run };
-  /* emerging and frontier bond baskets have their own page: one link in this page's own row of links */
+  /* emerging and frontier bond baskets and the world's yield curves have their own pages: one link each in this page's own row of links */
   function link() {
-    var nav = w.document && w.document.querySelector ? w.document.querySelector(".topbar .nav-links") : null, a;
-    if (!nav || nav.querySelector("a[href^='/em-baskets.html']")) return;
-    a = w.document.createElement("a"); a.href = "/em-baskets.html#s=EMUSD"; a.textContent = "Emerging and frontier bonds";
-    nav.appendChild(a);
+    var nav = w.document && w.document.querySelector ? w.document.querySelector(".topbar .nav-links") : null;
+    if (!nav) return;
+    [["/em-baskets.html", "#s=EMUSD", "Emerging and frontier bonds"], ["/world-curves.html", "", "World yield curves"]].forEach(function (x) {
+      if (nav.querySelector("a[href^='" + x[0] + "']")) return;
+      var a = w.document.createElement("a"); a.href = x[0] + x[1]; a.textContent = x[2];
+      nav.appendChild(a);
+    });
   }
   if (w.document) { if (w.document.readyState === "loading") w.document.addEventListener("DOMContentLoaded", link); else link(); }
 })(window);

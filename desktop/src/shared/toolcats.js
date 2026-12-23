@@ -31,6 +31,7 @@
     scale: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
     decide: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12.5l3.2 3.2L17 9"/>',
     buy: '<path d="M4 5h2l2.2 10h9.6L20 8H7.2"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M11 11l1.8 1.8L16 9.6"/>',
+    curves: '<path d="M4 4v16h16"/><path d="M7 16.5C9.5 10.5 13.5 8 20 7"/><path d="M7 8.5c4 3.6 8 5.4 13 6"/>',
   };
   var CATS = [
     /* Khalid, 2026-12-21 22:02 UTC: "Build all three": proven tools first, the ones that showed no edge in a reference group
@@ -207,7 +208,24 @@
         ["/buy-screener.html#s-list", "Buy screener: every stock, ETF and asset that fits"],
         ["/buy-screener.html#s-head", "Screener today: what fits and what is one rule away"],
         ["/decisions.html", "Final decisions"],
-        ["/crisis-score.html", "Crisis score"]] }];
+        ["/crisis-score.html", "Crisis score"]] },
+    /* Khalid, 2026-12-23 19:31 UTC: "Add another engine for yield curves it should cover all important yields curves worlwide ...
+       and make sure you ads an icon forit belowe go". */
+    { id: "t-curves", label: "Yield curves", icon: "curves", rgb: "192,132,252", top: true,
+      tip: "Yield curves worldwide: US slopes, BTP-Bund and every European gap, carry trade gaps, each country's own curve",
+      note: "Every line has its full history, most of it from 1996 or earlier, and its change on a year.",
+      links: [
+        ["/world-curves.html", "World yield curves: today in four sentences"],
+        ["/world-curves.html#s-hist", "Any curve or gap, full history, compare up to four"],
+        ["/world-curves.html#s-all", "Every line: US, Europe, carry trade, 40 countries"],
+        ["/world-curves.html#s-years", "When each country's curve turned upside down"],
+        ["/world-curves.html#s-carry", "What the carry trade paid, by currency"],
+        ["/world-curves.html#s-shape", "Whole curves today against a year ago"],
+        ["/world-curves.html#s-rec", "What followed when the US curve turned upside down"],
+        ["/yield-curve.html", "US yield curve in depth"],
+        ["/carry-trade.html", "Carry trade desk"],
+        ["/bonds.html", "Bond desk"],
+        ["/bond-map.html", "Bond map"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";
