@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import date
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 RULE = {"cheap": 0.2, "dear": 0.8, "window_months": 120, "min_months": 36, "fitted": False}
 ITEMS = ("revenue", "net_income", "operating_cash_flow", "capex")
 MULTS = ("pe", "ps", "pfcf")

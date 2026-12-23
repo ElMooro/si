@@ -32,7 +32,7 @@ import vb_build as B
 import strict_test as S
 
 ENGINE = "justhodl-value-bands"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/value-bands.json"
 IDX = "data/value-bands/sp500.json"
@@ -201,6 +201,11 @@ def lambda_handler(event=None, context=None):
         a = B.aggregate([((mcaps.get(t) or {}).get(d), first.get(t) or []) for t in mem], d)
         if a and a["n"] >= 200:
             idx.append([d[:7], r4(a["pe"]), r4(a["ps"]), r4(a["pfcf"]), a["n"]])
+    for i in range(len(idx) - 1, 0, -1):     # start after the last month the index could not be read, so the line has no holes
+        a0, b0 = idx[i - 1][0], idx[i][0]
+        if (int(b0[:4]) - int(a0[:4])) * 12 + int(b0[5:7]) - int(a0[5:7]) > 1:
+            idx = idx[i:]
+            break
     iser = {r[0] + "-28": {"pe": r[1], "ps": r[2], "pfcf": r[3]} for r in idx}
     sp = {"now": dict(zip(("pe", "ps", "pfcf"), idx[-1][1:4])) if idx else None, "as_of": idx[-1][0] if idx else None,
           "bands": {k: B.bands(iser, max(iser), k) for k in B.MULTS} if iser else None,
