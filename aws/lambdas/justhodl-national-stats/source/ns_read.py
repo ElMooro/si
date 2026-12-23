@@ -884,3 +884,9 @@ def pinksheet(net, e):
 READ = {k: v for k, v in list(globals().items()) if callable(v) and k in (
     "px", "dst", "cso", "sdmx", "insee", "ons", "estat_dash", "bcrp", "bcra", "ar_series", "ibge", "ipea", "opendosm", "singstat", "tw_cbc", "il_cbs", "flat",
     "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi", "boi", "nbu", "tw_dgbas")}
+
+import ns_more as M  # noqa: E402 - they use this module's workbook reader
+import ns_world as WD  # noqa: E402
+READ.update(M.READ)
+READ.update(WD.READ)
+stamp = WD.stamp

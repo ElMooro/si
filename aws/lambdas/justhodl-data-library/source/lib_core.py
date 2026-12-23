@@ -32,7 +32,9 @@ for _g, _slugs in {
     "central-banks": "fed-board nyfed nyfed-research nyfed-hhdc nyfed-cmdi ecb boj boe snb bcb banxico china-money kr-ecos "
                      "atlantafed chicagofed clevelandfed regionalfed official-yields "
                      "ns-belgium ns-israel ns-norges-bank ns-peru ns-argentina ns-rba ns-riksbank "
-                     "ns-ukraine ns-russia ns-taiwan",
+                     "ns-ukraine ns-russia ns-taiwan "
+                     # round three
+                     "ns-south-africa ns-nigeria ns-dominican-republic ns-indonesia ns-hong-kong-hkma",
     "us-official": "fred bls census census-us bea treasury tic eia eia-bank dol usaspending fdic-bankfind occ ofr ofr-hfm ofr-bsrm "
                    "ofr-fsi ofr-site fhfa-hpi cftc finra regsho uspto-patents nasa",
     "international": "eurostat oecd imf worldbank worldbank-wgi bis statcan eiopa eba-risk-dashboard esma-ratings hk-data taiwan-moea "
@@ -41,7 +43,11 @@ for _g, _slugs in {
                      "ns-norway ns-sweden ns-finland ns-denmark ns-iceland ns-greenland ns-ireland ns-netherlands ns-estonia "
                      "ns-latvia ns-slovenia ns-croatia ns-cyprus ns-north-macedonia ns-moldova ns-armenia ns-georgia ns-philippines "
                      "ns-kosovo ns-australia ns-chile ns-pacific ns-france ns-uk-ons ns-japan ns-singapore ns-malaysia ns-brazil "
-                     "ns-india ns-world-gem ns-pink-sheet ns-taiwan-stats",
+                     "ns-india ns-world-gem ns-pink-sheet ns-taiwan-stats "
+                     # round three
+                     "ns-imf-prices ns-imf-money ns-imf-trade ns-imf-gdp ns-un-accounts ns-ilo ns-tax-foundation ns-africa "
+                     "ns-latin-america ns-saudi ns-qatar ns-bahrain ns-new-zealand ns-mongolia ns-luxembourg ns-azerbaijan "
+                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
                "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets",
@@ -104,6 +110,31 @@ NAMES = {
     "ns-russia": "Bank of Russia",
     "ns-taiwan": "Central Bank of the Republic of China (Taiwan)",
     "ns-taiwan-stats": "Statistics office of Taiwan (DGBAS)",
+    "ns-imf-prices": "IMF consumer and producer prices, every country",
+    "ns-imf-money": "IMF money, credit, reserves and rates, every country",
+    "ns-imf-trade": "IMF trade and balance of payments, every country",
+    "ns-imf-gdp": "IMF GDP, government accounts and activity, every country",
+    "ns-un-accounts": "United Nations national accounts",
+    "ns-ilo": "International Labour Organization, jobs and pay",
+    "ns-tax-foundation": "Tax Foundation corporate tax rates",
+    "ns-africa": "African national data pages (21 countries)",
+    "ns-latin-america": "CEPALSTAT, UN commission for Latin America and the Caribbean",
+    "ns-saudi": "Saudi Arabia, DataSaudi (statistics authority and central bank)",
+    "ns-qatar": "Qatar open data (planning council and central bank)",
+    "ns-bahrain": "Bahrain open data (statistics authority and central bank)",
+    "ns-new-zealand": "Stats NZ",
+    "ns-mongolia": "National Statistics Office of Mongolia",
+    "ns-luxembourg": "STATEC Luxembourg",
+    "ns-south-africa": "South African Reserve Bank",
+    "ns-nigeria": "Central Bank of Nigeria",
+    "ns-dominican-republic": "Central Bank of the Dominican Republic",
+    "ns-azerbaijan": "State Statistical Committee of Azerbaijan",
+    "ns-indonesia": "Bank Indonesia",
+    "ns-morocco": "High Commission for Planning, Morocco",
+    "ns-canada-cfib": "CFIB small business survey",
+    "ns-eu-oil-bulletin": "European Commission weekly oil bulletin",
+    "ns-hong-kong-hkma": "Hong Kong Monetary Authority",
+    "ns-uzbekistan": "National Statistics Committee of Uzbekistan",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page

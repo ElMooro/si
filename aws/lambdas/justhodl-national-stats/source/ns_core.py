@@ -10,9 +10,9 @@ from datetime import date
 
 MONTHS = {}
 for _i, _names in enumerate((
-        "jan january januari janvier enero janeiro januar ene janv januarie gennaio", "feb february februari fevrier février febrero fevereiro februar fev fév febbraio",
+        "jan january januari janvier enero janeiro januar ene janv januarie gennaio", "feb february februari fevrier février febrero fevereiro februar fev fév févr fevr febbraio",
         "mar march mars marzo março marts mrt märz mär", "apr april avril abril avr abr aprile", "may mai mayo maio maj mei maggio",
-        "jun june juni juin junio junho giugno", "jul july juli juillet julio julho juil luglio", "aug august augusti aout août agosto ago augustus",
+        "jun june juni juin junio junho giugno", "jul july juli juillet julio julho juil juill luglio", "aug august augusti aout août agosto ago augustus",
         "sep sept september septembre septiembre setembro set sett settembre", "oct okt october octomber oktober octobre octubre outubro out ott ottobre",
         "nov november novembre noviembre novembro", "dec dez dic december décembre decembre diciembre dezembro déc des desember dicembre")):
     for _n in _names.split():

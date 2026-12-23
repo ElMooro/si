@@ -23,7 +23,7 @@ import chain_guard
 import ns_build as B
 import ns_read as R
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")
@@ -57,11 +57,13 @@ def put_json(key, doc, gz=False, cache="public, max-age=300"):
     return len(raw)
 
 
-def one(pub, deadline):
-    """Read one publisher and bank it.  Returns its status row."""
+def one(pub, deadline, before=None, force=False):
+    """Read one publisher and bank it.  Returns its status row.  `before` is its last row: a file of our own bank that has not changed
+    since is not read again."""
     t0 = time.time()
     net = R.Net(gap=pub["gap"], deadline=deadline)
-    got, errs, left = [], [], 0
+    got, errs, left, same = [], [], 0, 0
+    stamps = dict((before or {}).get("stamps") or {}) if not force else {}
     key = PREFIX + pub["slug"] + "/series.json.gz"
     old = get_json(key) or {}
     held = {s["id"].split(".")[0] for s in old.get("series") or []}
@@ -70,9 +72,17 @@ def one(pub, deadline):
             left += 1
             continue
         try:
+            mark = R.stamp(e)
+            if mark:
+                mark += ":" + hashlib.md5(json.dumps(e, sort_keys=True).encode()).hexdigest()[:8]
+                if stamps.get(e["t"]) == mark and old.get("series"):
+                    same += 1
+                    continue
             rows = R.READ[e["k"]](net, dict(e, home=pub.get("home"), have=e["t"] in held))
             if rows:
                 got += [dict(s, src=e["t"].split("/")[-1]) for s in rows]
+                if mark:
+                    stamps[e["t"]] = mark
             else:
                 errs.append([e["t"].split("/")[-1], "no series"])
         except Exception as ex:
@@ -85,7 +95,9 @@ def one(pub, deadline):
         put_json(key, doc, gz=True)
         stat["written"] = True
     stat.update(slug=pub["slug"], name=pub["name"], country=pub["country"], link=pub["link"], terms=pub["terms"], bank=key, read_at=now(), seconds=round(time.time() - t0),
-                calls=net.calls, tables=len(pub["reads"]), tables_failed=len(errs), tables_left=left, errors=errs[:12])
+                calls=net.calls, tables=len(pub["reads"]), tables_failed=len(errs), tables_left=left, tables_unchanged=same, errors=errs[:12])
+    if stamps:
+        stat["stamps"] = stamps
     return stat
 
 
@@ -115,7 +127,7 @@ def lambda_handler(event=None, context=None):
     with ThreadPoolExecutor(WORKERS) as ex:
         fut = {}
         for p in todo:
-            fut[ex.submit(lambda q: one(q, deadline) if time.time() < deadline - 60 else None, p)] = p
+            fut[ex.submit(lambda q: one(q, deadline, rows.get(q["slug"]), bool(event.get("force"))) if time.time() < deadline - 60 else None, p)] = p
         for f in as_completed(fut):
             p = fut[f]
             try:

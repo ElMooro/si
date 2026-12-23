@@ -16,12 +16,15 @@ def plans():
         return json.load(h)["publishers"]
 
 
+MANY = ("World", "Pacific islands", "Africa", "Latin America", "Europe")        # publishers whose series name their own country
+
+
 def full_name(pub, name):
     """The country first, unless the publisher covers many or the name already says it."""
     c = pub["country"]
     n = name.strip(" ,")
     n = n[:1].upper() + n[1:]
-    return n if c in ("World", "Pacific islands") or c.lower() in n.lower() else "%s: %s" % (c, n)
+    return n if c in MANY or c.lower() in n.lower() else "%s: %s" % (c, n)
 
 
 OLD = {"D": 400, "W": 400, "M": 730, "Q": 900, "S": 1100, "A": 1500}      # days since its last date after which a series counts as ended
@@ -66,7 +69,8 @@ def merge(old, got, pub, today=None):
     for s in keep:
         by[s["cat"]] = by.get(s["cat"], 0) + 1
     return doc, {"series": len(keep), "fresh": fresh, "observations": sum(len(s["obs"]) for s in keep), "first": min(firsts) if firsts else None, "last": max(lasts) if lasts else None,
-                 "since_1996": sum(1 for d in firsts if d <= "1996-12-31"), "by_category": by}
+                 "since_1996": sum(1 for d in firsts if d <= "1996-12-31"), "by_category": by,
+                 "places": len({s["name"].split(": ")[0] for s in keep if ": " in s["name"]}) if pub["country"] in MANY else 1}
 
 
 def content(doc):
@@ -77,5 +81,5 @@ def status(pl, rows, version, stamp):
     out = [rows[p["slug"]] for p in pl if p["slug"] in rows]
     ok = [r for r in out if r.get("series")]
     return {"engine": "justhodl-national-stats", "version": version, "generated_at": stamp, "what": "Official statistics read at the publishers behind TradingView's economic series, free and without a key",
-            "publishers_planned": len(pl), "publishers_live": len(ok), "countries": sorted({r["country"] for r in ok if r["country"] not in ("World", "Pacific islands")}),
+            "publishers_planned": len(pl), "publishers_live": len(ok), "countries": sorted({r["country"] for r in ok if r["country"] not in MANY}),
             "series": sum(r.get("series") or 0 for r in out), "observations": sum(r.get("observations") or 0 for r in out), "publishers": out}
