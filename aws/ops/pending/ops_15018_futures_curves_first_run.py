@@ -113,7 +113,7 @@ with report(NAME) as r:
             check(v.get("rows", 0) >= 18 and v.get("curves", 0) >= 18 and v.get("hist") and v.get("rec", 0) >= 4 and v.get("stocks", 0) >= 4, "%s: board, curves, history, energy stocks and record draw" % name)
             shots["%s-top" % name] = page.screenshot(type="jpeg", quality=60)
             for sec in ("s-curve", "s-hist", "s-stocks", "s-record"):
-                page.evaluate("(id) => { const e = document.getElementById(id); if (e) e.scrollIntoView({block:'start'}); }", sec)
+                safe_eval(page, "() => { const e = document.getElementById('%s'); if (e) e.scrollIntoView({block:'start'}); return 1; }" % sec)
                 page.wait_for_timeout(500)
                 shots["%s-%s" % (name, sec)] = page.screenshot(type="jpeg", quality=60)
             if errs:

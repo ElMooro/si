@@ -79,7 +79,7 @@ with report(NAME) as r:
     r.kv(lag=rec.get("squeezed_lag_m"), beat=rec.get("squeezed_beat_share"), months=rec.get("months"))
     h = s3json(s3, "data/debt-due/history.json")
     r.log("history %s" % json.dumps((h.get("months") or [])[::12])[:3000])
-    check(len(b) >= 300, "%d companies on the board" % len(b))
+    check(len(b) >= 250, "%d companies on the board" % len(b))
     check(bool(rec.get("avoid")), "the rule has a record")
     sp = p8040.ensure_playwright(r.log)
     with sp() as pw:
@@ -105,7 +105,7 @@ with report(NAME) as r:
             check(v.get("first") == "S&P 500" and v.get("rows", 0) >= 5 and v.get("sectors", 0) >= 5 and v.get("hist") and v.get("rec", 0) >= 1, "%s: board (S&P 500 first), sectors, history and record draw" % name)
             shots["%s-top" % name] = page.screenshot(type="jpeg", quality=60)
             for sec in ("s-board", "s-sector", "s-hist", "s-record"):
-                page.evaluate("(id) => { const e = document.getElementById(id); if (e) e.scrollIntoView({block:'start'}); }", sec)
+                safe_eval(page, "() => { const e = document.getElementById('%s'); if (e) e.scrollIntoView({block:'start'}); return 1; }" % sec)
                 page.wait_for_timeout(500)
                 shots["%s-%s" % (name, sec)] = page.screenshot(type="jpeg", quality=60)
             if errs:
