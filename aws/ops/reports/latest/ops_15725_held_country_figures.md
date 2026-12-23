@@ -1,0 +1,259 @@
+- `02:31:57` BOP.xml.gz                                                   102.9 MB
+- `02:31:57` PIP.xml.gz                                                   102.0 MB
+**Status:** success  
+**Duration:** 91.5s  
+**Finished:** 2026-12-23T02:33:28+00:00  
+
+## Data
+
+| files | mb | not_snapshots |
+|---|---|---|
+| 234 | 894 | 108 |
+
+## Log
+- `02:31:57` GFS_SOO.xml.gz                                               68.3 MB
+- `02:31:57` DIP.xml.gz                                                   42.9 MB
+- `02:31:57` CPI.xml.gz                                                   42.3 MB
+- `02:31:57` GFS_COFOG.xml.gz                                             39.4 MB
+- `02:31:57` FA.xml.gz                                                    37.3 MB
+- `02:31:57` MFS_NSRF.xml.gz                                              37.1 MB
+- `02:31:57` MFS_DC.xml.gz                                                34.8 MB
+- `02:31:57` GFS_BS.xml.gz                                                33.0 MB
+- `02:31:57` IL.xml.gz                                                    27.0 MB
+- `02:31:57` ER.xml.gz                                                    24.2 MB
+- `02:31:57` IIP.xml.gz                                                   21.6 MB
+- `02:31:57` CTOT.xml.gz                                                  16.1 MB
+- `02:31:57` MFS_ODC.xml.gz                                               15.7 MB
+- `02:31:57` IRFCL.xml.gz                                                 15.3 MB
+- `02:31:57` MFS_CBS.xml.gz                                               14.7 MB
+- `02:31:57` GFS_SSUC.xml.gz                                              14.6 MB
+- `02:31:57` GFS_SFCP.xml.gz                                              14.4 MB
+- `02:31:57` TEG.xml.gz                                                   14.0 MB
+- `02:31:57` UNFCCC.xml.gz                                                13.6 MB
+- `02:31:57` FSIBSIS.xml.gz                                               11.6 MB
+- `02:31:57` FSIC.xml.gz                                                  11.3 MB
+- `02:31:57` QGFS.xml.gz                                                  8.9 MB
+- `02:31:57` FSI_COUNTRY_METADATA_TABLE_2.xml.gz                          8.7 MB
+- `02:31:57` GS_LI.xml.gz                                                 8.5 MB
+- `02:31:57` MFS_FC.xml.gz                                                7.4 MB
+- `02:31:57` EQ.xml.gz                                                    7.4 MB
+- `02:31:57` PI.xml.gz                                                    7.1 MB
+- `02:31:57` TAXFIT.xml.gz                                                5.5 MB
+- `02:31:57` ITG.xml.gz                                                   5.2 MB
+- `02:31:57` AI_HUB_AI_ADOPTION.xml.gz                                    4.9 MB
+- `02:31:57` QNEA.xml.gz                                                  4.5 MB
+- `02:31:57` LS.xml.gz                                                    4.2 MB
+- `02:31:57` AEA.xml.gz                                                   3.6 MB
+- `02:31:57` MFS_IR.xml.gz                                                3.4 MB
+- `02:31:57` WEO.xml.gz                                                   3.3 MB
+- `02:31:57` PCPS.xml.gz                                                  3.1 MB
+- `02:31:57` GS_SDO.xml.gz                                                2.7 MB
+- `02:31:57` MFS_OFC.xml.gz                                               2.7 MB
+- `02:31:57` ISORA_LATEST_DATA_PUB.xml.gz                                 2.6 MB
+- `02:31:57` EER.xml.gz                                                   2.5 MB
+- `02:31:57` PPI.xml.gz                                                   2.4 MB
+- `02:31:57` FAS.xml.gz                                                   2.2 MB
+- `02:31:57` MFS_MA.xml.gz                                                2.1 MB
+- `02:31:57` BOP_AGG.xml.gz                                               1.8 MB
+- `02:31:57` FFS.xml.gz                                                   1.8 MB
+- `02:31:57` NSDP.xml.gz                                                  1.8 MB
+- `02:31:57` WPFXI.xml.gz                                                 1.6 MB
+- `02:31:57` IIPCC.xml.gz                                                 1.6 MB
+- `02:31:57` CO2EEIEM.xml.gz                                              1.6 MB
+- `02:31:57` GFS_SOEF.xml.gz                                              1.5 MB
+- `02:31:57` ICSD.xml.gz                                                  1.4 MB
+- `02:31:57` ANEA.xml.gz                                                  1.4 MB
+- `02:31:57` FD.xml.gz                                                    1.3 MB
+- `02:31:57` CCI.xml.gz                                                   1.3 MB
+- `02:31:57` ITS.xml.gz                                                   1.3 MB
+- `02:31:57` PSBS.xml.gz                                                  1.3 MB
+- `02:31:57` FLTRI.xml.gz                                                 1.2 MB
+- `02:31:57` ISORA_2018_DATA_PUB.xml.gz                                   1.2 MB
+- `02:31:57` GS_ED.xml.gz                                                 1.0 MB
+- `02:31:57` AI_HUB_AI_INFRASTRUCTURE.xml.gz                              1.0 MB
+- `02:31:57` GS_HEALTH.xml.gz                                             0.9 MB
+- `02:31:57` ISORA_2016_DATA_PUB.xml.gz                                   0.9 MB
+- `02:31:57` NA_MAIN.xml.gz                                               0.9 MB
+- `02:31:57` SPE.xml.gz                                                   0.8 MB
+- `02:31:57` MFS_FMP.xml.gz                                               0.7 MB
+- `02:31:57` FM.xml.gz                                                    0.7 MB
+- `02:31:57` RSUI.xml.gz                                                  0.7 MB
+- `02:31:57` WORLD.xml.gz                                                 0.6 MB
+- `02:31:57` GDD.xml.gz                                                   0.6 MB
+- `02:31:57` AI_HUB_AI_JOBS.xml.gz                                        0.6 MB
+- `02:31:57` AFRREO.xml.gz                                                0.6 MB
+- `02:31:57` GS_LGRGHTS.xml.gz                                            0.6 MB
+- `02:31:57` FDI.xml.gz                                                   0.6 MB
+- `02:31:57` SDG.xml.gz                                                   0.6 MB
+- `02:31:57` GS_ATF.xml.gz                                                0.5 MB
+- `02:31:57` CSR.xml.gz                                                   0.4 MB
+- `02:31:57` SRD.xml.gz                                                   0.3 MB
+- `02:31:57` RE.xml.gz                                                    0.3 MB
+- `02:31:57` FSICDM.xml.gz                                                0.3 MB
+- `02:31:57` MCDREO.xml.gz                                                0.2 MB
+- `02:31:57` ED.xml.gz                                                    0.2 MB
+- `02:31:57` NDGAIN.xml.gz                                                0.2 MB
+- `02:31:57` ENVTX.xml.gz                                                 0.1 MB
+- `02:31:57` WHDREO.xml.gz                                                0.1 MB
+- `02:31:57` GENENVPROEXP.xml.gz                                          0.1 MB
+- `02:31:57` APDREO.xml.gz                                                0.1 MB
+- `02:31:57` ECFIE.xml.gz                                                 0.1 MB
+- `02:31:57` HPD.xml.gz                                                   0.1 MB
+- `02:31:57` GS_CGI.xml.gz                                                0.1 MB
+- `02:31:57` WPAIAX.xml.gz                                                0.1 MB
+- `02:31:57` WPCPER.xml.gz                                                0.1 MB
+- `02:31:57` GS_LEPM.xml.gz                                               0.1 MB
+- `02:31:57` CRBRATE.xml.gz                                               0.1 MB
+- `02:31:57` MPFT.xml.gz                                                  0.1 MB
+- `02:31:57` CO2E.xml.gz                                                  0.1 MB
+- `02:31:57` COFER.xml.gz                                                 0.0 MB
+- `02:31:57` CPI_WCA.xml.gz                                               0.0 MB
+- `02:31:57` INFORMRISK.xml.gz                                            0.0 MB
+- `02:31:57` PI_WCA.xml.gz                                                0.0 MB
+- `02:31:57` QGDP_WCA.xml.gz                                              0.0 MB
+- `02:31:57` GPT.xml.gz                                                   0.0 MB
+- `02:31:57` CFBL.xml.gz                                                  0.0 MB
+- `02:31:57` ESG_FINANCE.xml.gz                                           0.0 MB
+- `02:31:57` ESG_FINANCE_CURRENCY.xml.gz                                  0.0 MB
+- `02:31:57` ESG_FINANCE_ISSUER.xml.gz                                    0.0 MB
+- `02:31:57` AI_HUB_AI_INVESTMENT.xml.gz                                  0.0 MB
+- `02:31:57` AI_HUB_AI_INVESTMENT.xml.gz              8 series, 8 places, whole
+- `02:31:57` AI_HUB_AI_INFRASTRUCTURE.xml.gz          3326 series, 253 places, whole
+- `02:31:57` AEA.xml.gz                               5435 series, 23 places, whole
+- `02:31:58` AI_HUB_AI_JOBS.xml.gz                    10630 series, 129 places, whole
+- `02:31:59` ANEA.xml.gz                              13493 series, 199 places, whole
+- `02:31:59` BOP_AGG.xml.gz                           7855 series, 208 places, whole
+- `02:31:59` CFBL.xml.gz                              160 series, 40 places, whole
+- `02:31:59` CO2E.xml.gz                              402 series, 67 places, whole
+- `02:32:00` COFER.xml.gz                             140 series, 3 places, whole
+- `02:32:01` CO2EEIEM.xml.gz                          8910 series, 66 places, whole
+- `02:32:01` CPI_WCA.xml.gz                           30 series, 10 places, whole
+- `02:32:01` CRBRATE.xml.gz                           2530 series, 89 places, whole
+- `02:32:02` CSR.xml.gz                               80895 series, 17 places, whole
+- `02:32:05` AI_HUB_AI_ADOPTION.xml.gz                331699 series, 196 places, whole
+- `02:32:06` ECFIE.xml.gz                             120 series, 40 places, whole
+- `02:32:06` ED.xml.gz                                567 series, 189 places, whole
+- `02:32:07` EER.xml.gz                               729 series, 100 places, whole
+- `02:32:08` ENVTX.xml.gz                             1055 series, 132 places, whole
+- `02:32:10` CTOT.xml.gz                              4368 series, 182 places, whole
+- `02:32:11` EQ.xml.gz                                24578 series, 166 places, whole
+- `02:32:11` ESG_FINANCE.xml.gz                       363 series, 109 places, whole
+- `02:32:11` ESG_FINANCE_CURRENCY.xml.gz              342 series, 1 places, whole
+- `02:32:11` ESG_FINANCE_ISSUER.xml.gz                27 series, 1 places, whole
+- `02:32:21` CPI.xml.gz                               28668 series, 202 places, whole
+- `02:32:21` ER.xml.gz                                10730 series, 227 places, whole
+- `02:32:22` FDI.xml.gz                               1728 series, 192 places, whole
+- `02:32:22` FD.xml.gz                                8398 series, 86 places, whole
+- `02:32:23` FFS.xml.gz                               13418 series, 186 places, whole
+- `02:32:23` FLTRI.xml.gz                             8786 series, 53 places, whole
+- `02:32:23` GPT.xml.gz                               1099 series, 5 places, whole
+- `02:32:23` GENENVPROEXP.xml.gz                      1572 series, 133 places, whole
+- `02:32:24` GS_CGI.xml.gz                            852 series, 193 places, whole
+- `02:32:24` GS_ATF.xml.gz                            12057 series, 194 places, whole
+- `02:32:25` GS_ED.xml.gz                             3762 series, 211 places, whole
+- `02:32:25` GS_HEALTH.xml.gz                         3367 series, 217 places, whole
+- `02:32:25` GS_LEPM.xml.gz                           999 series, 193 places, whole
+- `02:32:25` GS_LGRGHTS.xml.gz                        8084 series, 188 places, whole
+- `02:32:28` GS_SDO.xml.gz                            7599 series, 188 places, whole
+- `02:32:28` ICSD.xml.gz                              3195 series, 194 places, whole
+- `02:32:28` FA.xml.gz                                16811 series, 208 places, whole
+- `02:32:30` GS_LI.xml.gz                             80398 series, 233 places, whole
+- `02:32:31` IIPCC.xml.gz                             10724 series, 23 places, whole
+- `02:32:31` INFORMRISK.xml.gz                        764 series, 191 places, whole
+- `02:32:43` IRFCL.xml.gz                             58866 series, 96 places, whole
+- `02:32:43` IIP.xml.gz                               135799 series, 184 places, whole
+- `02:32:45` ISORA_2016_DATA_PUB.xml.gz               131000 series, 131 places, whole
+- `02:32:46` ISORA_2018_DATA_PUB.xml.gz               128241 series, 155 places, whole
+- `02:32:47` IL.xml.gz                                9581 series, 210 places, whole
+- `02:32:47` ISORA_LATEST_DATA_PUB.xml.gz             104361 series, 182 places, whole
+- `02:32:49` ITG.xml.gz                               5403 series, 196 places, whole
+- `02:32:49` ITS.xml.gz                               7412 series, 160 places, whole
+- `02:32:49` LS.xml.gz                                4751 series, 194 places, whole
+- `02:32:53` BOP.xml.gz                               405686 series, 213 places, whole
+- `02:32:53` MFS_FC.xml.gz                            8493 series, 54 places, whole
+- `02:32:53` MFS_FMP.xml.gz                           279 series, 70 places, whole
+- `02:32:54` MFS_MA.xml.gz                            3019 series, 156 places, whole
+- `02:32:55` MFS_IR.xml.gz                            3413 series, 171 places, whole
+- `02:32:55` MFS_CBS.xml.gz                           16685 series, 179 places, whole
+- `02:32:57` MFS_OFC.xml.gz                           4827 series, 80 places, whole
+- `02:32:57` MPFT.xml.gz                              1924 series, 53 places, whole
+- `02:32:58` NA_MAIN.xml.gz                           1972 series, 130 places, whole
+- `02:32:58` NDGAIN.xml.gz                            3072 series, 192 places, whole
+- `02:32:59` NSDP.xml.gz                              1671 series, 106 places, whole
+- `02:33:01` PCPS.xml.gz                              1270 series, 1 places, whole
+- `02:33:01` MFS_ODC.xml.gz                           16379 series, 181 places, whole
+- `02:33:01` PI_WCA.xml.gz                            16 series, 8 places, whole
+- `02:33:02` PPI.xml.gz                               1157 series, 105 places, whole
+- `02:33:03` MFS_DC.xml.gz                            37247 series, 181 places, whole
+- `02:33:03` PSBS.xml.gz                              14018 series, 86 places, whole
+- `02:33:03` QGDP_WCA.xml.gz                          40 series, 10 places, whole
+- `02:33:03` PI.xml.gz                                3826 series, 118 places, whole
+- `02:33:04` RE.xml.gz                                3708 series, 247 places, whole
+- `02:33:04` RSUI.xml.gz                              266 series, 133 places, whole
+- `02:33:05` SDG.xml.gz                               2577 series, 201 places, whole
+- `02:33:05` QNEA.xml.gz                              14831 series, 123 places, whole
+- `02:33:05` SPE.xml.gz                               12328 series, 31 places, whole
+- `02:33:08` QGFS.xml.gz                              21386 series, 125 places, whole
+- `02:33:11` MFS_NSRF.xml.gz                          28906 series, 192 places, whole
+- `02:33:14` WEO.xml.gz                               8202 series, 210 places, whole
+- `02:33:15` WORLD.xml.gz                             3245 series, 195 places, whole
+- `02:33:15` TEG.xml.gz                               118704 series, 212 places, whole
+- `02:33:15` WPAIAX.xml.gz                            1601 series, 198 places, whole
+- `02:33:15` WPCPER.xml.gz                            164 series, 64 places, whole
+- `02:33:17` TAXFIT.xml.gz                            1048575 series, 19 places, whole
+- `02:33:17` WPFXI.xml.gz                             2326 series, 124 places, whole
+- `02:33:17` UNFCCC.xml.gz                            42808 series, 239 places, whole
+- `02:33:25` World Bank NY.GDP.MKTP.CD           261 places, newest 2025
+- `02:33:25` World Bank NY.GDP.MKTP.KD           260 places, newest 2025
+- `02:33:25` World Bank NY.GDP.MKTP.KD.ZG        260 places, newest 2025
+- `02:33:25` World Bank NY.GDP.PCAP.CD           261 places, newest 2025
+- `02:33:25` World Bank NY.GDP.PCAP.KD           260 places, newest 2025
+- `02:33:25` World Bank NY.GDP.PCAP.PP.KD        247 places, newest 2025
+- `02:33:25` World Bank NY.GNP.MKTP.CN           205 places, newest 2025
+- `02:33:25` World Bank NY.GDP.DEFL.ZS           212 places, newest 2025
+- `02:33:25` World Bank NV.AGR.TOTL.KN           196 places, newest 2025
+- `02:33:25` World Bank NV.IND.MANF.KN           188 places, newest 2025
+- `02:33:25` World Bank NV.SRV.TOTL.KN           199 places, newest 2025
+- `02:33:25` World Bank NE.GDI.FTOT.KN           163 places, newest 2025
+- `02:33:25` World Bank NE.CON.PRVT.KN           174 places, newest 2025
+- `02:33:25` World Bank NE.CON.GOVT.KN           171 places, newest 2025
+- `02:33:25` World Bank SP.POP.TOTL              265 places, newest 2025
+- `02:33:25` World Bank SL.UEM.TOTL.ZS           235 places, newest 2025
+- `02:33:25` World Bank SL.UEM.TOTL.NE.ZS        226 places, newest 2025
+- `02:33:25` World Bank SL.UEM.1524.ZS           235 places, newest 2025
+- `02:33:25` World Bank SL.TLF.CACT.ZS           235 places, newest 2025
+- `02:33:25` World Bank SL.EMP.TOTL.SP.ZS        235 places, newest 2025
+- `02:33:25` World Bank SP.DYN.LE00.IN           265 places, newest 2024
+- `02:33:25` World Bank BX.TRF.PWKR.CD.DT        236 places, newest 2025
+- `02:33:25` World Bank BX.KLT.DINV.CD.WD        252 places, newest 2025
+- `02:33:25` World Bank DT.DOD.DECT.CD           135 places, newest 2025
+- `02:33:25` World Bank GC.DOD.TOTL.GD.ZS        77 places, newest 2025
+- `02:33:25` World Bank GC.XPN.TOTL.CN           150 places, newest 2024
+- `02:33:25` World Bank GC.REV.XGRT.CN           150 places, newest 2025
+- `02:33:25` World Bank ST.INT.ARVL              243 places, newest 2020
+- `02:33:25` World Bank ST.INT.RCPT.CD           214 places, newest 2020
+- `02:33:25` World Bank FP.CPI.TOTL              190 places, newest 2025
+- `02:33:25` World Bank FP.CPI.TOTL.ZG           239 places, newest 2025
+- `02:33:25` World Bank FR.INR.LEND              139 places, newest 2025
+- `02:33:25` World Bank FR.INR.DPST              143 places, newest 2025
+- `02:33:25` World Bank FR.INR.RINR              139 places, newest 2025
+- `02:33:25` World Bank FM.LBL.BMNY.CN           158 places, newest 2025
+- `02:33:25` World Bank FM.AST.PRVT.GD.ZS        227 places, newest 2025
+- `02:33:25` World Bank BN.CAB.XOKA.CD           195 places, newest 2025
+- `02:33:25` World Bank NE.EXP.GNFS.CD           233 places, newest 2025
+- `02:33:25` World Bank NE.IMP.GNFS.CD           234 places, newest 2025
+- `02:33:25` World Bank TT.PRI.MRCH.XD.WD        208 places, newest 2025
+- `02:33:25` World Bank MS.MIL.XPND.CD           207 places, newest 2025
+- `02:33:25` World Bank EN.GHG.CO2.MT.CE.AR5     251 places, newest 2024
+- `02:33:25` World Bank EN.ATM.CO2E.KT           list index out of range
+- `02:33:25` World Bank SH.MED.BEDS.ZS           197 places, newest 2023
+- `02:33:25` World Bank SH.MED.PHYS.ZS           237 places, newest 2023
+- `02:33:25` World Bank AG.LND.PRCP.MM           182 places, newest 2022
+- `02:33:25` World Bank EG.USE.ELEC.KH.PC        194 places, newest 2025
+- `02:33:25` World Bank FI.RES.TOTL.CD           178 places, newest 2025
+- `02:33:25` World Bank EP.PMP.SGAS.CD           list index out of range
+- `02:33:25` World Bank SL.TLF.TOTL.IN           235 places, newest 2025
+- `02:33:25` World Bank SL.EMP.WORK.ZS           235 places, newest 2025
+- `02:33:25` World Bank SG.GEN.PARL.ZS           241 places, newest 2025
+- `02:33:25` World Bank IC.TAX.TOTL.CP.ZS        list index out of range
+- `02:33:28` ✅ 86 IMF flows and 53 World Bank measures read in 91s
