@@ -34,7 +34,7 @@ def main():
         if out:
             s3.put_object(Bucket=p.BUCKET, Key=p.MAP_KEY, Body=json.dumps(cur, indent=1).encode(), ContentType="application/json", CacheControl="no-store")
         r.log("taken out: %s" % json.dumps(out))
-        for f in ("Germany", "Manufacturing", "Construction", "Services"):
+        for f in ():                                                     # read at 05:39 UTC: the files end in December 2025
             try:
                 b = get("https://www.ifo.de/sites/default/files/facts/vintage/%s-ifo-vintage.xlsx" % f)
                 for s in ("Climate", "Situation", "Expect"):
@@ -44,7 +44,7 @@ def main():
                 r.log("%s %s %s" % (f, type(e).__name__, str(e)[:200]))
         for f in ("monthly", "quarterly", "uk-house-price-since-1952", "uk-house-prices-adjusted-for-inflation"):
             try:
-                b = get("https://www.nationwidehousepriceindex.co.uk/media/hpi/download/" + f)
+                b = get("https://www.nationwide.co.uk/media/hpi/download/" + f)
                 if b[:2] == b"PK":
                     R = xlsx_rows(b)
                 elif b[:4] == b"\xd0\xcf\x11\xe0":
@@ -59,15 +59,6 @@ def main():
                     r.log("   %s" % str(x[:9])[:400])
             except Exception as e:  # noqa: BLE001
                 r.log("%s %s %s" % (f, type(e).__name__, str(e)[:200]))
-        key = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/fred/api-key", WithDecryption=True)["Parameter"]["Value"]
-        for q in ("Real Value Added by Industry: Transportation and Warehousing", "Real Value Added by Industry: Private Services-Producing Industries", "Consumer Price Index for All Urban Consumers: Transportation in U.S. City Average"):
-            try:
-                x = json.loads(get("https://api.stlouisfed.org/fred/series/search?search_text=%s&limit=8&file_type=json&api_key=%s" % (urllib.request.quote(q), key)))
-                for s in x["seriess"]:
-                    o = json.loads(get("https://api.stlouisfed.org/fred/series/observations?series_id=%s&file_type=json&sort_order=desc&limit=3&api_key=%s" % (s["id"], key)))["observations"]
-                    r.log("%s | %s | %s %s | %s" % (s["id"], s["title"], s["units_short"], s["seasonal_adjustment_short"], [(v["date"], v["value"]) for v in o]))
-            except Exception as e:  # noqa: BLE001
-                r.log("%s %s" % (q, re.sub(r"api_key=\w+", "", str(e))[:200]))
         r.ok("done")
 
 

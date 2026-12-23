@@ -38,5 +38,25 @@
   "name": "United States GDP From Utilities",
   "why": "Bureau of Economic Analysis through FRED, real value added by utilities (matched TradingView's Dec 20 value, ops 15735)",
   "scale": 1000000000.0
+ },
+ "ECONOMICS:USGDPS": {
+  "kind": "route",
+  "target": "fred:RVASPI",
+  "name": "United States GDP From Services",
+  "why": "Bureau of Economic Analysis through FRED, real value added by private services (matched TradingView's Dec 20 value, ops 15739)",
+  "scale": 1000000000.0
+ },
+ "ECONOMICS:USGDPT": {
+  "kind": "route",
+  "target": "fred:RVAT",
+  "name": "United States GDP From Transport",
+  "why": "Bureau of Economic Analysis through FRED, real value added by transport and warehousing (matched TradingView's Dec 20 value, ops 15739)",
+  "scale": 1000000000.0
+ },
+ "ECONOMICS:USCPIT": {
+  "kind": "route",
+  "target": "fred:CPITRNNS",
+  "name": "United States CPI Transportation",
+  "why": "Bureau of Labor Statistics through FRED, consumer prices, transportation, not seasonally adjusted (matched TradingView's Dec 20 value, ops 15739)"
  }
 }
