@@ -108,7 +108,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13.5"
+VERSION = "free-lanes.v2.13.6"   # v2.13.6: CRYPTOCAP:BTC / CRYPTOCAP:ETH from Coin Metrics market cap (equal to TradingView within 0.07% at the same moment, ops 10721)
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -527,10 +527,15 @@ CM_MEASURE = {
 }
 CM_ASSET = {"BTC": "btc", "ETH": "eth", "USDT": "usdt", "USDC": "usdc", "MATIC": "matic", "CRV": "crv"}
 CM_PREFIX = ("GLASSNODE:", "INTOTHEBLOCK:")
+# v2.13.6: TradingView's bitcoin and ether market value are price x circulating supply; Coin Metrics' daily CapMrktCurUSD
+# read at the same moment agreed within 0.07%, daily closes within 0.3% (ops 10721, 2026-12-23)
+CM_SAME = {"CRYPTOCAP:BTC": ("btc", "MARKETCAP"), "CRYPTOCAP:ETH": ("eth", "MARKETCAP")}
 
 
 def _cm_parts(tv_id):
     t = (tv_id or "").upper()
+    if t in CM_SAME:
+        return CM_SAME[t]
     if not t.startswith(CM_PREFIX):
         return None
     body = t.split(":", 1)[1]
