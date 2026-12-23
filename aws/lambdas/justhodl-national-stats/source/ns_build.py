@@ -1,4 +1,5 @@
 """ns_build - pure bookkeeping for justhodl-national-stats: plans, merging a day's answers into the bank, the status document."""
+import re
 import json
 import os
 from datetime import date, timedelta
@@ -27,6 +28,8 @@ OLD = {"D": 400, "W": 400, "M": 730, "Q": 900, "S": 1100, "A": 1500}      # days
 
 
 def alive(s, today=None):
+    if re.search(r"stopped series|discontinued|série arrêtée", s.get("name") or "", re.I):
+        return False
     t = today or date.today()
     return (t - date.fromisoformat(s["obs"][-1][0])).days <= OLD.get(s.get("freq"), 900)
 

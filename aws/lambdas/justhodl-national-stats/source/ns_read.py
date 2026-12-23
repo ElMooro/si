@@ -11,6 +11,7 @@ import zipfile
 from datetime import date
 
 import ns_core as N
+import ns_words as W
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; JustHodl personal research; statistics reader)", "Accept": "*/*", "Accept-Language": "en"}
 
@@ -149,10 +150,34 @@ def sdx(net, e):
     return _filter(rows, e)
 
 
+FR_UNITS = {"SO": None, "POURCENT": "percent", "UNITE": "number", "EUROS": "euros", "POINT": "points", "INDICE": "index", "PERSONNES": "persons", "INDIVIDUS": "persons", "ENTREPRISES": "companies", "LOGEMENTS": "dwellings", "HEURES": "hours", "TAUX": "rate", "CENT_US": "US cents", "METRES_CARRES": "square metres", "COUR_NORV": "Norwegian kroner"}
+
+
 def insee(net, e):
-    """INSEE's BDM: a whole dataflow, or series by their number (idbank)."""
-    u = "https://bdm.insee.fr/series/sdmx/data/" + ("SERIES_BDM/" + "+".join(e["ids"]) if e.get("ids") else e["t"] + (("/" + e["key"]) if e.get("key") else ""))
-    return _filter(N.sdmx_xml(net.text(u, wall=150), title=e.get("n", ""), cat=e["c"]), e)
+    return [dict(s, unit=FR_UNITS.get(s["unit"], s["unit"])) for s in _insee(net, e)]
+
+
+def _insee(net, e):
+    """INSEE's BDM: a whole dataflow, or series by their number (idbank).  A dataflow too large to be sent whole (HTTP 413) is asked for its
+    list of series first, and the ones that fit are then read by number."""
+    base = "https://bdm.insee.fr/series/sdmx/data/"
+    try:
+        u = base + ("SERIES_BDM/" + "+".join(e["ids"]) if e.get("ids") else e["t"] + (("/" + e["key"]) if e.get("key") else ""))
+        return _filter(N.sdmx_xml(net.text(u, wall=150), title=e.get("n", ""), cat=e["c"]), e)
+    except RuntimeError as ex:
+        if "HTTP 413" not in str(ex) or e.get("ids"):
+            raise
+    raw = net.text(base + e["t"] + "?detail=nodata", wall=150)
+    rows = []
+    for m in re.finditer(r"<(?:\w+:)?Series\b([^>]*)>", raw):
+        at = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        if at.get("IDBANK") and at.get("SERIE_ARRETEE", "FALSE").upper() != "TRUE":
+            rows.append({"name": N.clean(N.html_unescape(at.get("TITLE_EN") or at.get("TITLE_FR") or "")), "id": at["IDBANK"]})
+    ids = [r["id"] for r in _filter(rows, e)]
+    out = []
+    for i in range(0, len(ids), 40):
+        out += N.sdmx_xml(net.text(base + "SERIES_BDM/" + "+".join(ids[i:i + 40]), wall=150), title=e.get("n", ""), cat=e["c"])
+    return out
 
 
 # ---------------------------------------------------------------- one-off services
@@ -160,6 +185,21 @@ def insee(net, e):
 def ons(net, e):
     raw = net.text("https://www.ons.gov.uk/file?uri=" + e["u"], wall=200, timeout=60, enc="utf-8")
     return N.ons_csv(raw, cat=e["c"], want=e.get("re"), drop=e.get("not"))[:e.get("max", 4000)]
+
+
+JP_UNITS = {"000": "index", "001": "percent", "002": "percent a year", "003": "points", "061": "cases", "066": "dwellings", "081": "hours", "090": "persons", "093": "persons, ten thousands", "100": "vehicles",
+            "104": "ratio", "112": "yen per US dollar", "116": "yen", "120": "yen, millions", "121": "yen, hundred millions", "122": "yen, billions", "134": "guest nights"}
+
+
+def jp_name(n):
+    """The dashboard puts the kind of change first: "(Changes from same month of previous year (%)) Money stock" -> "Money stock, % change on a year"."""
+    n = N.clean(n)
+    n = n.replace("Active opening rate", "Job openings to applicants ratio").replace("New opening rate", "New job openings to applicants ratio").replace("\uff0f", ", ")
+    m = re.match(r"\((Annualized rate of )?changes from (same month of previous year|previous month|previous quarter)( \(%\))?\) ?(.*)$", n, re.I)
+    if m:
+        return "%s, %schange on %s%s" % (m.group(4), "% " if m.group(3) else "", {"same": "a year"}.get(m.group(2)[:4].lower(), "the month before" if "month" in m.group(2).lower() else "the quarter before"), ", annualized" if m.group(1) else "")
+    m = re.match(r"\((Contributions?[^)]*(?:\([^)]*\))?[^)]*)\) ?(.*)$", n)
+    return "%s, %s" % (m.group(2), m.group(1)[:1].lower() + m.group(1)[1:]) if m else n
 
 
 def estat_dash(net, e):
@@ -184,11 +224,11 @@ def estat_dash(net, e):
             x = N.num(v.get("$"))
             if p and x is not None:
                 by.setdefault((f, tail[:2] if f == "A" else "", str(v.get("@isSeasonal") or "1"), v.get("@unit")), []).append((p, x))
-        nm = e["names"].get(code, code)
+        nm = jp_name(e["names"].get(code, code))
         for (f, kind, sa, unit), obs in by.items():
             tag = {"A": " (fiscal years)" if kind == "FY" else "", "M": "", "Q": ""}[f]
             out.append({"id": "%s.%s%s%s" % (code, f, "F" if kind == "FY" else "", "SA" if sa == "2" else ""), "name": nm + (", seasonally adjusted" if sa == "2" else "") + tag,
-                        "unit": str(unit) if unit else None, "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
+                        "unit": JP_UNITS.get(str(unit)), "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
     return N.finish(out)
 
 
@@ -225,7 +265,7 @@ def bcrp(net, e):
                 v = N.num(r["values"][k]) if k < len(r["values"]) else None
                 if p and p[0] and v is not None:
                     obs.append((p[0], v))
-            out.append({"id": code, "name": "Peru, %s: %s" % (e["labels"].get(e["cats"].get(code), "statistics"), names[k]), "unit": e.get("units", {}).get(code), "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
+            out.append({"id": code, "name": "Peru, %s: %s" % (e["labels"].get(e["cats"].get(code), "statistics"), W.spanish(names[k])), "unit": e.get("units", {}).get(code), "freq": f, "cat": e["cats"].get(code, e["c"]), "obs": obs})
     return N.finish(out)
 
 
@@ -282,7 +322,7 @@ def ibge(net, e):
                     if p and x is not None:
                         obs.append((p[0], x))
                         f = p[1]
-                out.append({"id": ".".join([str(e["t"]), str(var["id"])] + codes), "name": ", ".join([e["n"], N.clean(var["variavel"])] + lab)[:300], "unit": var.get("unidade"), "freq": f, "cat": e["c"], "obs": obs})
+                out.append({"id": ".".join([str(e["t"]), str(var["id"])] + codes), "name": W.portuguese(", ".join([e["n"], N.clean(var["variavel"])] + lab))[:300], "unit": W.portuguese(var.get("unidade") or "") or None, "freq": f, "cat": e["c"], "obs": obs})
     return _filter(N.finish(out), e)
 
 

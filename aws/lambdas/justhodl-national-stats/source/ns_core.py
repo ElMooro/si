@@ -102,7 +102,7 @@ def part_of_year(t):
     x = re.sub(r"\s+", " ", str(t or "")).strip().rstrip(".").lower()
     if x in MONTHS and MONTHS[x]:
         return "M", MONTHS[x]
-    m = re.fullmatch(r"(?:q|quarter|qtr)\s?([1-4])", x) or re.fullmatch(r"([1-4])(?:st|nd|rd|th)?\.? ?(?:q|quarter|qtr)", x)
+    m = re.fullmatch(r"(?:q[mt]?|quarter|qtr)\s?([1-4])", x) or re.fullmatch(r"([1-4])(?:st|nd|rd|th)?\.? ?(?:q|quarter|qtr)", x)
     if m:
         return "Q", int(m.group(1))
     m = re.fullmatch(r"(i{1,3}|iv)[ -]*(?:q|quarter|qtr)", x) or re.fullmatch(r"(?:q|quarter) ?(i{1,3}|iv)", x) or re.fullmatch(r"(first|second|third|fourth) quarter", x)
@@ -113,11 +113,30 @@ def part_of_year(t):
 
 def splits_year(labels):
     """"M" or "Q" when a dimension's values are the months or quarters of a year (an average or total beside them is fine)."""
-    got = [part_of_year(x) for x in labels]
+    got = year_parts(labels)
     for f, n in (("M", 12), ("Q", 4)):
         if len({g[1] for g in got if g and g[0] == f}) == n and sum(1 for g in got if g and g[0] == f) == n:
             return f
     return None
+
+
+ROMAN = "i ii iii iv v vi vii viii ix x xi xii".split()
+
+
+def year_parts(labels):
+    """part_of_year() for a whole dimension.  Bare Roman numerals say nothing alone: all twelve are months, just I to IV are quarters."""
+    got = [part_of_year(x) for x in labels]
+    if any(got):
+        return got
+    low = [str(x or "").strip().rstrip(".").lower() for x in labels]
+    seen = [x for x in low if x in ROMAN]
+    if sorted(seen) == sorted(ROMAN):
+        return [("M", ROMAN.index(x) + 1) if x in ROMAN else None for x in low]
+    if sorted(x for x in low if re.fullmatch(r"\d\d", x)) == ["%02d" % n for n in range(1, 13)] and len(low) <= 14:
+        return [("M", int(x)) if x.isdigit() else None for x in low]
+    if sorted(seen) == sorted(ROMAN[:4]) and len(low) <= 7:
+        return [("Q", ROMAN.index(x) + 1) if x in ROMAN else None for x in low]
+    return got
 
 
 def num(v):
@@ -227,7 +246,7 @@ def jsonstat(doc, title=None, cat="", min_obs=6, total=None, name=None, prefix="
     sub = next((n for n in others if splits_year(labs[n])), None) if all(p[1] == "A" for _, p in steps) else None
     if sub is not None:                                              # years down one side, months along the other
         kind = splits_year(labs[sub])
-        parts = [(i, part_of_year(x)) for i, x in enumerate(labs[sub])]
+        parts = list(enumerate(year_parts(labs[sub])))
         steps = [(off + i * stride[sub], (ymd(p[0][:4], q[1] if kind == "M" else q[1] * 3 - 2), kind)) for off, p in steps for i, q in parts if q and q[0] == kind]
         others.remove(sub)
     title = clean(title or doc.get("label"))
@@ -281,11 +300,16 @@ def px_time(meta):
 BYWHO = re.compile(r"\b(sex|gender|age|ages|region|regions|county|counties|municipalit|province|district|marz|oblast|geolocation|territor|education|origin|citizenship|nationality|legal form|size)", re.I)
 
 
+ERRORS = re.compile(r"standard error|sampling error|sampling variab|coefficient of variation|confidence (?:interval|limit)|margin of error|number of observations|lower bound|upper bound", re.I)
+
+
 def choose(dims, smax=40, home=None):
     """Which codes of each dimension to keep so that at most `smax` series come back.
 
     `dims` = [(key, label, codes, texts)].  A dimension about who or where is cut to its total; the short ones (measure, unit,
     adjustment) stay whole; the long ones give their totals first and then their upper levels (shortest codes)."""
+    dims = [(k, lab, *zip(*([(c, x) for c, x in zip(codes, texts) if not ERRORS.search(str(x))] or list(zip(codes, texts))))) if codes else (k, lab, codes, texts)
+            for k, lab, codes, texts in dims]
     head = re.compile(HEAD.pattern[:-2] + ("|" + home if home else "") + ")$", re.I)
     out, budget = {}, max(1, smax)
     who = [d for d in dims if BYWHO.search(clean(d[1])) or BYWHO.search(str(d[0]))]
@@ -316,7 +340,7 @@ def px_select(meta, want=None, cap=90000, smax=40, home=None):
         if v["code"] == t:
             pick[t] = list(codes)
         elif splits_year(texts):
-            pick[v["code"]] = [c for c, x in zip(codes, texts) if (part_of_year(x) or "?")[0] == splits_year(texts)]
+            pick[v["code"]] = [c for c, g in zip(codes, year_parts(texts)) if (g or "?")[0] == splits_year(texts)]
         elif w:
             sel = [c for c in codes if c in w] if isinstance(w, list) else [c for c, x in zip(codes, texts) if re.search(w, x, re.I) or re.fullmatch(w, c, re.I)]
             pick[v["code"]] = sel or list(codes[:1])

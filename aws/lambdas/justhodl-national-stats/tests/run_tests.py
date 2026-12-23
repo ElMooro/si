@@ -66,6 +66,26 @@ class Sdmx(unittest.TestCase):
         s = N.sdmx_csv(self.CSV, "Wages", "pay", min_obs=1, only=(3, set(live)))
         self.assertEqual([(x["id"], len(x["obs"])) for x in s], [("M.CL.1", 2)])
 
+    def test_roman_months_and_quarters(self):
+        rom = "I II III IV V VI VII VIII IX X XI XII".split()
+        self.assertEqual(N.splits_year(rom), "M")
+        self.assertEqual(N.year_parts(rom)[8], ("M", 9))
+        self.assertEqual(N.splits_year(["Total", "I", "II", "III", "IV"]), "Q")
+        self.assertEqual(N.splits_year(["QM1", "QM2", "QM3", "QM4"]), "Q")
+        self.assertEqual(N.splits_year(["Total"] + ["%02d" % n for n in range(1, 13)]), "M")
+        self.assertIsNone(N.splits_year(["I", "II", "III"]))
+        self.assertIsNone(N.splits_year(rom[:8]))                    # eight numbered groups are no months
+
+    def test_error_measures_are_left_out(self):
+        self.assertEqual(N.choose([("m", "measure", ["1", "2"], ["Job vacancies", "Standard Error of Job Vacancies"])], 10)["m"], ["1"])
+        self.assertEqual(N.choose([("m", "measure", ["2"], ["Standard error"])], 10)["m"], ["2"])
+
+    def test_english_names(self):
+        import ns_words as W
+        self.assertEqual(W.spanish("Balanza comercial - valores FOB (millones US$) - Exportaciones"), "Trade balance - FOB values (US$ millions) - Exports")
+        self.assertEqual(W.spanish("Producto bruto interno y demanda interna (índice 2007 = 100) - Pesca"), "GDP and domestic demand (index, 2007 = 100) - Fishing")
+        self.assertEqual(W.portuguese("IPCA - Variação acumulada em 12 meses, 2.Habitação"), "IPCA - % change over 12 months, 2.Housing")
+
     def test_semicolons(self):
         raw = "FREQ;Frequency;TENOR;Tenor;TIME_PERIOD;OBS_VALUE\nB;Business;3M;3 months;2025-01-02;4.5\n"
         self.assertEqual(N.semicolons(raw).splitlines()[1], "B: Business,3M: 3 months,2025-01-02,4.5")

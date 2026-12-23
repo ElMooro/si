@@ -3951,20 +3951,6 @@
 {
 "k":"px",
 "base":"https://statbank.statistica.md/PxWeb/api/v1/en/40%20Statistica%20economica/",
-"t":"05%20PRE/PRE040/PRE040300.px",
-"c":"ppi",
-"n":"Price indices for construction-assembly works"
-},
-{
-"k":"px",
-"base":"https://statbank.statistica.md/PxWeb/api/v1/en/40%20Statistica%20economica/",
-"t":"05%20PRE/PRE040/PRE040200.px",
-"c":"ppi",
-"n":"Price indices in construction, by quarters and periods"
-},
-{
-"k":"px",
-"base":"https://statbank.statistica.md/PxWeb/api/v1/en/40%20Statistica%20economica/",
 "t":"05%20PRE/PRE020/serii%20lunare/PRE023100.px",
 "c":"ppi",
 "n":"Producer price index, by types of activities, market, Previous month=100"
@@ -4003,27 +3989,6 @@
 "t":"21%20EXT/EXT010/serii%20anuale/EXT010100.px",
 "c":"trade",
 "n":"External trade of the Republic of Moldova, structured by groups of countries"
-},
-{
-"k":"px",
-"base":"https://statbank.statistica.md/PxWeb/api/v1/en/40%20Statistica%20economica/",
-"t":"18%20CON/CON010/serii%20infraanuale/CON010800.px",
-"c":"housing",
-"n":"Construction works, by quarters and periods"
-},
-{
-"k":"px",
-"base":"https://statbank.statistica.md/PxWeb/api/v1/en/40%20Statistica%20economica/",
-"t":"18%20CON/CON010/serii%20infraanuale/CON011000.px",
-"c":"housing",
-"n":"Construction works, by construction objects, quarters and periods"
-},
-{
-"k":"px",
-"base":"https://statbank.statistica.md/PxWeb/api/v1/en/40%20Statistica%20economica/",
-"t":"18%20CON/CON010/serii%20infraanuale/CON010900.px",
-"c":"housing",
-"n":"Construction works, by structure elements of the works, quarters and periods"
 },
 {
 "k":"px",
@@ -6093,7 +6058,7 @@
 "t":"mm23",
 "c":"prices",
 "re":"all items|^CPI|^CPIH|^RPI|annual rate",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":300
 },
 {
@@ -6102,7 +6067,7 @@
 "t":"ppi",
 "c":"ppi",
 "re":"all manufactur|all materials|output|input|crude|import|export",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":250
 },
 {
@@ -6111,7 +6076,7 @@
 "t":"diop",
 "c":"output",
 "re":"IOP|production|manufactur|mining|electric",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":200
 },
 {
@@ -6120,7 +6085,7 @@
 "t":"ios1",
 "c":"output",
 "re":"index of services|IOS|total service",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":80
 },
 {
@@ -6129,7 +6094,7 @@
 "t":"mgdp",
 "c":"gdp",
 "re":".",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":120
 },
 {
@@ -6138,7 +6103,7 @@
 "t":"pn2",
 "c":"gdp",
 "re":"gross domestic|GDP|household|gross fixed|exports|imports|government",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":250
 },
 {
@@ -6147,7 +6112,7 @@
 "t":"drsi",
 "c":"retail",
 "re":"all retail|predominantly|non-store|internet|all business",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":200
 },
 {
@@ -6156,7 +6121,7 @@
 "t":"lms",
 "c":"jobs",
 "re":"unemploy|employment rate|vacanc|claimant|redundan|total weekly|average weekly|AWE|inactiv|in employment",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":350
 },
 {
@@ -6165,7 +6130,7 @@
 "t":"pusf",
 "c":"gov",
 "re":"net debt|net borrowing|current budget|total|receipts|expenditure|interest",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":250
 },
 {
@@ -6174,7 +6139,7 @@
 "t":"mret",
 "c":"trade",
 "re":"whole world|total trade|balance",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":250
 },
 {
@@ -6183,7 +6148,7 @@
 "t":"pnbp",
 "c":"trade",
 "re":"current account|balance|total|net",
-"not":"contribution|weights|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
+"not":"contribution|weights?\\b|\\bwts\\b|: ?[0-9]{2}\\.[0-9]\\.[0-9]|SITC [0-9]{2}|standard error|sampling",
 "max":200
 }
 ]
