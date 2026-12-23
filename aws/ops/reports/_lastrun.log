@@ -1,8 +1,5 @@
-executing-against: 4ac63702951af51f66c4ad4310d21828fc71c91c
-::add-mask::lsU_g8ZyRRtM7VhoL2L7FwXZ-9b5N4ThWfMOlnshGvo
-::add-mask::BfTKc7GlZmaKwQqHNktzYNJwTmU8rGjL2gZx1sDu_3M
-::add-mask::HoF5wIj81PIx2ARw8pB5qFJ1bWFxD2ATBFmqocEuzXo
-16004 - every page, signed in, with the lock rehearsed
-[19:07:45] rehearsed, findings sealed, the door is still off
+executing-against: 60aaa1388ac1af439b53bd4d7ff2c53fe92e3ff4
+16008 - engines ask who is calling (watching only)
+[19:38:47] done, findings sealed; the guard only watches
 
-→ Report written to aws/ops/reports/latest/ops_16004_sign_in_lock_every_page.md
+→ Report written to aws/ops/reports/latest/ops_16008_sign_in_lock_guard_says_who.md

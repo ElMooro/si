@@ -2213,6 +2213,13 @@
    "sha256": "e7dae6f05c0bf8c9d4c9cdbd806bf68c22ebf768cd032a582cf424478bde7724",
    "status": "success"
   },
+  "aws/ops/pending/ops_16008_sign_in_lock_guard_says_who.py": {
+   "commit": "60aaa1388ac1af439b53bd4d7ff2c53fe92e3ff4",
+   "recorded_at": "2026-12-23T19:38:48Z",
+   "run_id": "51419770261",
+   "sha256": "42655ef7098bce77f3702132f96dcc37d9592c82f42f5fd9d9d5d4d9c34828b5",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
