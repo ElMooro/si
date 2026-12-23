@@ -110,6 +110,7 @@ NEX_BOTH = ("MDV CMR PNG RWA TJK SUR MOZ NAM ETH GEO IRQ ARM GAB BOL MNG HND ZMB
 NEX_ADDED = "ARG EGY KAZ MAR UKR ECU VEN LBN BEN MNE".split()          # from May 2025
 NEX_GONE = "BRB CRI".split()                                           # to April 2025
 NEX_CHANGE = "2025-05"
+NEX_LATER = {"KGZ": "2026-03"}      # on the list of 31 March 2026 (Aberdeen, "Frontier Market Bonds: the next chapter", May 2026)
 
 
 def frontier_bond(iso, month):
@@ -117,6 +118,8 @@ def frontier_bond(iso, month):
     older list is published free, and the page says so."""
     if iso in NEX_BOTH:
         return True
+    if iso in NEX_LATER:
+        return month >= NEX_LATER[iso]
     return iso in NEX_ADDED if month >= NEX_CHANGE else iso in NEX_GONE
 
 # The BIS lists an economy that has since taken the euro in euros all the way back, at the fixed rate; times that rate it is
