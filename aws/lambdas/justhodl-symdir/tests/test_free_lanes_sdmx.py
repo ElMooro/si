@@ -55,6 +55,17 @@ class Sdmx(unittest.TestCase):
             out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:CNM0")
         self.assertAlmostEqual(out["ohlc"][-1][4], 15127612000000.0, delta=1)
 
+    def test_a_kept_copy_of_another_series_is_not_served(self):
+        from datetime import datetime, timezone
+        e = {"kind": "route", "target": "lib:ns-mongolia/B", "name": "Mongolia Manufacturing Production YoY"}
+        rows = lambda v: [["2026-%02d-01" % m, v, v, v, v, 0] for m in range(1, 11)]
+        free_lanes._AM["map"]["ECONOMICS:MNMPRYY"] = e
+        for kept, want in ((dict(e, target="lib:ns-mongolia/A"), 9.8), (dict(e, name="the same series under an older name"), 1.0)):
+            with patch.object(free_lanes, "_get", return_value=({"entry": kept, "ohlc": rows(1.0)}, datetime.now(timezone.utc))), \
+                    patch.object(free_lanes, "_kind2_points", return_value=[("2026-%02d-01" % m, 9.8) for m in range(1, 11)]):
+                out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:MNMPRYY")
+            self.assertEqual(out["ohlc"][-1][4], want)
+
     def test_route_reads_observations(self):
         free_lanes._AM["map"]["ECONOMICS:USGDPMAN"] = {"kind": "route", "target": "fred:USMANRQGSP", "scale": 1000000, "name": "x"}
         body = json.dumps({"id": "fred:USMANRQGSP", "obs": [["2024-%02d-01" % m, 2400000.0 + m] for m in range(1, 13)]}).encode()

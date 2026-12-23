@@ -32,6 +32,7 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             v2.13 (2026-12-22): OTHERS, OTHERS.D, TOTALES and its share, and TOTAL3 reach back to 2017 from justhodl-alts-vs-btc's file.
             v2.13.1: CoinMarketCap's history rows are stamped 00:00 UTC, so each one is the close of the day before.
             v2.13.3: a route may count in 100 million (the unit of China's money tables).
+            v2.13.4: a kept copy of an id that now reads another series is not served.
             v2.13.2: a listed value nobody trades at, or above bitcoin's, no longer counts among the largest coins.
             v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
             econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
@@ -106,7 +107,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13.3"
+VERSION = "free-lanes.v2.13.4"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -1506,6 +1507,9 @@ def alias_lane(s3, bucket, tv_id):
         return None
     key = ROOT + "alias/" + re.sub(r"[^A-Za-z0-9_.\-!]", "__", tv_id.upper()) + ".json.gz"
     bank, mod = _get(s3, bucket, key)
+    said = lambda x: {k: v for k, v in (x or {}).items() if k not in ("name", "why")}
+    if bank and bank.get("entry") and said(bank["entry"]) != said(e):  # v2.13.4: the id was pointed at another series since
+        bank = None
     rows = None
     if bank and mod and (datetime.now(timezone.utc) - mod).total_seconds() < FRESH_S:
         rows = bank.get("ohlc")
