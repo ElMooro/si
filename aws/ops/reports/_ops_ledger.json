@@ -2108,6 +2108,13 @@
    "sha256": "61a5cb3f229030e382c29b9729f418e5136a5a48aa242c3e183fde7691f065cc",
    "status": "failure"
   },
+  "aws/ops/pending/ops_15008_strict_on_decision_pages.py": {
+   "commit": "575fc2de34c8c22cdf9debf3ff1e1c79e92d1c80",
+   "recorded_at": "2026-12-23T05:22:59Z",
+   "run_id": "51253461920",
+   "sha256": "d5a4d6906f1f53362f12ac011e00168e5504d65d08761f251fdf6c3e69165e58",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
