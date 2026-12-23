@@ -295,6 +295,7 @@
         tile('Top-' + D.settings.top_n + ' portfolio a year', '<span class="' + cls((port.top || {}).cagr - (port.bench || {}).cagr) + '">' + pct((port.top || {}).cagr) + '</span>', 'S&P 500 ' + pct((port.bench || {}).cagr) + ' · whole group ' + pct((port.group || {}).cagr) + (port.from ? ' · ' + port.from.slice(0, 4) + ' to ' + port.to.slice(0, 4) : '')) +
         tile('Deepest fall of that portfolio', '<span class="ps-bad">' + pct((port.top || {}).max_dd, 0) + '</span>', 'S&P 500 ' + pct((port.bench || {}).max_dd, 0) + ' · volatility ' + pct((port.top || {}).vol, 0) + ' vs ' + pct((port.bench || {}).vol, 0)) +
         tile('Ranking power, 3-month hold', snum(ic3.ic, 3), 't = ' + num(ic3.t, 1) + ' · above 2 is unlikely to be luck · positive in ' + pct(ic3.positive, 0) + ' of months');
+      if (window.JHStrictNote) $('rb-test-tiles').insertAdjacentHTML('beforeend', '<div style="grid-column:1/-1">' + window.JHStrictNote.html(t.strict, 'Top picks in ' + name) + '</div>');
       var cs = (H.curves || {})[S.g] || [];
       if (cs.length) {
         var series = [{ name: 'Top ' + D.settings.top_n + ' picks, rebalanced monthly', color: '#F0B429', pts: cs.map(function (r) { return [mi(r[0]), Math.log(r[1])]; }), width: 2 },

@@ -188,6 +188,8 @@
       row("Worst fall: hottest five", s.top_worst_pct, j.top_worst_pct, function (x) { return pct(x); }) +
       row("Worst fall: S&amp;P 500", s.spx_worst_pct, j.spx_worst_pct, function (x) { return pct(x); }) +
       "</tbody></table></div>";
+    var SN = typeof window !== "undefined" && window.JHStrictNote, st = R.strict || {};
+    if (SN) h += SN.html(st.published, "The published rule") + SN.html(st.fund_only, "On fund prices only, where the fund existed");
     var al = R.alone || {};
     h += "<h3 class='pm-sub'>Each part alone (hottest five against the average theme, next month)</h3><div class='pm-scroll'><table class='pm-tbl'><thead><tr><th>Measure</th><th>Set: a month</th><th>t</th><th>Judged: a month</th><th>t</th><th>Verdict</th></tr></thead><tbody>";
     Object.keys(al).forEach(function (k) { var a = al[k]; h += "<tr><td class='nm'>" + esc(k) + "</td><td class='num " + cls(a.set.spread_pct) + "'>" + pct(a.set.spread_pct, 2) + "</td><td class='num'>" + (num(a.set.t) ? a.set.t.toFixed(2) : "&ndash;") + "</td><td class='num " + cls(a.judged.spread_pct) + "'>" + pct(a.judged.spread_pct, 2) + "</td><td class='num'>" + (num(a.judged.t) ? a.judged.t.toFixed(2) : "&ndash;") + "</td><td>" + esc(a.verdict) + "</td></tr>"; });

@@ -1,4 +1,4 @@
-/* jh-pick-models.js 1.0.0 (2026-12-19) - the page behind /pick-models.html.
+/* jh-pick-models.js 1.0.0 (2026-12-19; 1.2.0 2026-12-23 adds the strict test column) - the page behind /pick-models.html.
    Khalid, 2026-12-19 06:27 UTC: "Next batch is hedge funds and institutional investors tools to pick up stock and etfs and
    different asset classes".
    Reads /data/pick-models.json, /data/pick-models/record.json and (on "show all") /data/pick-models/stocks.json from engine
@@ -8,7 +8,7 @@
    rankings. Pure helpers are exported for tests/pick-models-page.test.js. */
 (function () {
   "use strict";
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var COL = { up: "#22c55e", dn: "#ef4444", amber: "#f59e0b", blue: "#42a5f5", grey: "#8c8c8c", acc: "#F0B429" };
   var STOCK_COLS = [["vmq", "V+M+Q"], ["def", "Defensive"], ["resmom", "Resid mom"], ["high52", "52w high"], ["indmom", "Industry mom"],
     ["lowbeta", "Low beta"], ["nsi", "Buybacks"], ["agr", "Asset growth"], ["magic", "Magic"], ["qmj", "QMJ"],
@@ -62,24 +62,33 @@
     lines.push(m.note);
     return lines.join("\n");
   }
+  /* 2026-12-23 strict test (aws/shared/strict_test.py): after trading costs, survivors and the luck bar */
+  var SW = { pass: "PASSES STRICT", after_costs: "HOLDS AFTER COSTS", weak: "WEAK AFTER COSTS", fails: "GONE AFTER COSTS", untested: "NOT CHECKED" };
+  function strictCell(m) {
+    var st = (m.record || {}).strict, l = st && st.late;
+    if (!st || !st.verdict) return "<span class='pm-dim'>\u2014</span>";
+    var v = st.verdict, risk = graded(m) === "risk";
+    var word = risk ? (st.cuts_risk ? "STILL CUTS RISK" : "NO SMALLER FALL") : (SW[v] || v), cl = risk ? (st.cuts_risk ? "pass" : "fails") : v;
+    return "<span class='pm-st " + esc(cl) + "' title='" + esc(st.words || "") + "'>" + word + "</span>" + (l ? "<div class='pm-dim'>" + pp(l.net_ann) + " vs " + pp(l.base_ann) + ", t " + f2(l.t) + "</div>" : "");
+  }
   function scorecard(doc) {
     var ms = modelOrder(doc.models || []);
     var b = ((doc.models || [])[0] || { record: {} }).record || {};
     var be = b.early || {}, bl = b.late || {};
     var h = "<div class='pm-scroll'><table class='pm-tbl pm-score'><thead><tr><th>Model</th><th>Picks from</th><th>Verdict</th>" +
       "<th class='num'>1996-2010 picks</th><th class='num'>vs all</th><th class='num'>t</th><th class='num'>2011-2026 picks</th><th class='num'>vs all</th>" +
-      "<th class='num'>Worst fall since 2011</th><th class='num'>vs all</th><th class='num'>Sharpe</th><th>What it says</th></tr></thead><tbody>";
+      "<th class='num'>Worst fall since 2011</th><th class='num'>vs all</th><th class='num'>Sharpe</th><th title='The stricter bar a fund applies: trading costs from the names replaced each month, survivors, and the luck bar (t 2 from 2011, t 3 on the whole record)'>After costs, from 2011</th><th>What it says</th></tr></thead><tbody>";
     h += "<tr class='bench'><td class='nm'>S&amp;P 500 members, all held equally</td><td>S&amp;P 500</td><td>benchmark</td><td class='num'>" + pp(be.cagr_all) +
       "</td><td class='num'>\u2014</td><td class='num'>\u2014</td><td class='num'>" + pp(bl.cagr_all) + "</td><td class='num'>\u2014</td><td class='num'>" + pp(bl.mdd_all) +
-      "</td><td class='num'>\u2014</td><td class='num'>" + f2((b.all || {}).sharpe_all) + "</td><td class='note'>What every stock model is measured against.</td></tr>";
+      "</td><td class='num'>\u2014</td><td class='num'>" + f2((b.all || {}).sharpe_all) + "</td><td>\u2014</td><td class='note'>What every stock model is measured against.</td></tr>";
     var fam = null;
     ms.forEach(function (m) {
-      if (graded(m) !== fam) { fam = graded(m); h += "<tr class='grp'><td colspan='12'>" + (fam === "edge" ? "Tested edge" : fam === "weak" ? "Weak edge: ahead after 2010 too, but by little enough to be partly luck" : (fam === "risk" ? "Cuts risk" : "No edge")) + "</td></tr>"; }
+      if (graded(m) !== fam) { fam = graded(m); h += "<tr class='grp'><td colspan='13'>" + (fam === "edge" ? "Tested edge" : fam === "weak" ? "Weak edge: ahead after 2010 too, but by little enough to be partly luck" : (fam === "risk" ? "Cuts risk" : "No edge")) + "</td></tr>"; }
       var e = m.record.early || {}, l = m.record.late || {}, a = m.record.all || {};
       h += "<tr data-id='" + esc(m.id) + "' title='" + esc(recordTip(m)) + "'><td class='nm'>" + esc(m.name) + "<div class='pm-dim'>" + esc(m.who) + "</div></td><td>" + esc(m.universe) +
         "</td><td>" + verdictTag(graded(m)) + "</td><td class='num " + cls((e.cagr || 0) - (e.cagr_all || 0)) + "'>" + pp(e.cagr) + "</td><td class='num'>" + pp(e.cagr_all) +
         "</td><td class='num'>" + f2(e.t) + "</td><td class='num " + cls((l.cagr || 0) - (l.cagr_all || 0)) + "'>" + pp(l.cagr) + "</td><td class='num'>" + pp(l.cagr_all) +
-        "</td><td class='num'>" + pp(l.mdd) + "</td><td class='num'>" + pp(l.mdd_all) + "</td><td class='num'>" + f2(a.sharpe) + "</td><td class='note'>" + esc(m.note) + "</td></tr>";
+        "</td><td class='num'>" + pp(l.mdd) + "</td><td class='num'>" + pp(l.mdd_all) + "</td><td class='num'>" + f2(a.sharpe) + "</td><td>" + strictCell(m) + "</td><td class='note'>" + esc(m.note) + "</td></tr>";
     });
     return h + "</tbody></table></div>";
   }
@@ -328,7 +337,7 @@
     }).catch(function (e) { $("pm-status").innerHTML = "Could not load the picking models (" + esc(e && e.message) + ")."; });
   }
 
-  var API = { VERSION: VERSION, mount: mount, scorecard: scorecard, stocksHtml: stocksHtml, sortWithBench: sortWithBench, modelOrder: modelOrder, tables: tables,
+  var API = { VERSION: VERSION, mount: mount, scorecard: scorecard, strictCell: strictCell, stocksHtml: stocksHtml, sortWithBench: sortWithBench, modelOrder: modelOrder, tables: tables,
     todayHtml: todayHtml, statusHtml: statusHtml, riskHtml: riskHtml, gemHtml: gemHtml, blendsHtml: blendsHtml, yoyGap: yoyGap, yearGaps: yearGaps, recordTip: recordTip };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof window !== "undefined") window.JHPickModels = API;

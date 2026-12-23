@@ -304,7 +304,7 @@
       $("cs-status").innerHTML = statusHtml(doc);
       $("cs-board").innerHTML = boardHtml(doc);
       $("cs-tools").innerHTML = toolsHtml(doc);
-      $("cs-record").innerHTML = recordHtml(doc.record || {}) + "<h3 class='pm-sub'>Used for timing each market on its own</h3>" + timingHtml(doc.record || {});
+      $("cs-record").innerHTML = recordHtml(doc.record || {}) + (win.JHStrictNote ? win.JHStrictNote.html((doc.record || {}).strict, "Top third of markets each month") : "") + "<h3 class='pm-sub'>Used for timing each market on its own</h3>" + timingHtml(doc.record || {});
       $("cs-stocks").innerHTML = stocksHtml(doc, (doc.stocks || {}).top || []);
       drawCurve();
       d.body.setAttribute("data-cs-ready", "1");

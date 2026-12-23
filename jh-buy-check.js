@@ -364,7 +364,7 @@
   }
 
   // ---------------------------------------------------------------- drawing
-  var DOC = null, HIST = null;
+  var DOC = null, HIST = null, STRICT = null;   // STRICT: data/tool-verdicts.json rows by id (strict test, 2026-12-23)
   var MACRO_SERIES = {
     spx: [["spx", "S&P 500", "level"]], dxy: [["dxy", "Dollar index (DXY)", "level"]], credit: [["ytw", "HY yield to worst %", "rate"], ["oas", "HY spread %", "rate"]],
     rates: [["y10", "US 10-year %", "rate"]], fed: [["assets", "Fed total assets $M", "level"], ["held", "Securities held outright $M", "level"], ["net_liq", "Net liquidity $M", "level"]],
@@ -397,9 +397,21 @@
       return "<div class='bc-card " + (r.ok === true ? "ok" : r.ok === false ? "no" : "na") + "'><div class=bc-ch>" + mark(r.ok) + " <span>" + esc(r.label) + (r.required ? "" : " <i class=bc-pref>preferred</i>") + "</span></div><div class=bc-why>" + esc(r.why) + "</div>" + assetRec(r.id) + "</div>";
     }).join("") + "</div>";
   }
+  /* 2026-12-23 strict test: the 50%-under-the-record-high rule re-tested on S&P 500 members as they were each month (no survivors) */
+  function strictAth() {
+    var t = STRICT && STRICT.ba_ath, st = t && t.strict;
+    if (!st || st.net_ann == null || st.base_ann == null) return "";
+    var gone = st.v === "fails";
+    return "<div class=bc-rec data-bc-strict='" + esc(st.v) + "'><span class='pm-v " + (gone ? "none" : "edge") + "'>" + (gone ? "gone in the strict test" : "holds in the strict test") + "</span> <span class=bc-dim>on S&amp;P 500 members as they were each month, 2011 on, after costs: deepest fifth under its high " +
+      pc(st.net_ann).replace("+", "") + " a year against " + pc(st.base_ann).replace("+", "") + " for all members, worst fall " + pc(st.net_worst) + " against " + pc(st.base_worst) + (gone ? ". The edge in the test above comes from stocks that survived." : ".") + "</span></div>";
+  }
   function assetRec(id) {
     var A_ = ((DOC.record || {}).asset || {})[id];
     if (!A_ || !A_.late) return id === "sector" || id === "flows" ? "<div class=bc-rec><span class=bc-dim>no history to test (fund flows are kept only from 2024; sector funds start in 1998)</span></div>" : "";
+    if (id === "ath" && STRICT) return assetRecBase(A_) + strictAth();
+    return assetRecBase(A_);
+  }
+  function assetRecBase(A_) {
     return "<div class=bc-rec><span class='pm-v " + vCls(A_.verdict) + "'>" + esc(A_.verdict) + "</span> <span class=bc-dim>since 2011: " + A_.late.picks + " picks, " + pc(A_.late.excess_3m) + " vs the test stocks over 3 months, beat " + pc(A_.late.beat, 0).replace("+", "") + " of the time</span></div>";
   }
   function verdictHtml(sym, d, rules) {
@@ -632,6 +644,11 @@
       $("bc-macro").innerHTML = macroCards();
       $("bc-mchips").innerHTML = ruleChips();
       $("bc-record").innerHTML = recordHtml();
+      getJSON("/data/tool-verdicts.json").then(function (tv) {
+        if (!tv || !tv.tools) return; STRICT = {}; tv.tools.forEach(function (t) { STRICT[t.id] = t; });
+        var x = strictAth(); if (x && $("bc-record")) $("bc-record").insertAdjacentHTML("beforeend", "<h3 class=bc-h3>Strict re-test of the 50% rule</h3>" + x);
+        doc.body.setAttribute("data-bc-strict", "1");
+      });
       if (d.inputs_missing && d.inputs_missing.length) $("bc-notes").textContent = "Inputs not read on the last run: " + d.inputs_missing.join("; ");
       $("bc-ready") && $("bc-ready").setAttribute("data-bc-ready", "1");
       doc.body.setAttribute("data-bc-ready", "1");

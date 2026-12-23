@@ -77,7 +77,7 @@ test('today strip and status read the verdicts; change on a year from the growth
 test('the page loads the module, names the engine and keeps its own order', () => {
   const html = fs.readFileSync(path.join(ROOT, 'pick-models.html'), 'utf8');
   assert.ok(html.includes('<meta name="jh-primary-engine" content="justhodl-pick-models">'));
-  assert.ok(html.includes('<script src="/jh-pick-models.js?v=20261222"></script>'));
+  assert.ok(html.includes('<script src="/jh-pick-models.js?v=20261223"></script>'));
   assert.ok(html.includes('data-jh-own-order'));
   for (const id of ['pm-today', 'pm-score', 'pm-chart', 'pm-years', 'pm-stocks', 'pm-sector', 'pm-gem', 'pm-country', 'pm-commodity', 'pm-bond', 'pm-method', 'pm-risk', 'pm-leftout']) assert.ok(html.includes('id="' + id + '"'), id);
 });
@@ -104,4 +104,13 @@ test('batch 4: new stock models scored, default-risk warning with its record, S&
   const s = P.stocksHtml(doc.stocks, doc.bench);
   assert.ok(s.includes('Default safety') && s.includes('Earnings month'));
   assert.ok(doc.tested_left_out.length >= 5);
+});
+
+test('strict test column: after costs from 2011, a chip and the numbers (Dec 23 2026)', () => {
+  const P = require('../jh-pick-models.js');
+  const m = { id: 'x', verdict: 'edge', record: { strict: { verdict: 'weak', words: 'w', late: { net_ann: 0.138, base_ann: 0.122, t: 1.41 } } } };
+  const c = P.strictCell(m); assert.match(c, /pm-st weak/); assert.match(c, /WEAK AFTER COSTS/); assert.match(c, /13\.8%/);
+  const r = { id: 'y', verdict: 'risk', record: { strict: { verdict: 'fails', cuts_risk: true, late: { net_ann: 0.12, base_ann: 0.12, t: -0.2 } } } };
+  assert.match(P.strictCell(r), /STILL CUTS RISK/);
+  assert.match(P.strictCell({ record: {} }), /\u2014/);
 });
