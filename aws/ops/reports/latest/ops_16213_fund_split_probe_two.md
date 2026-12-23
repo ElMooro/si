@@ -1,0 +1,53 @@
+- `23:31:43` ✅ QID: 5000 rows, ('2007-02-09', 340351.92) to ('2026-12-23', 58.57), jumps []
+- `23:31:43` QID: [('2025-12-10', 78.84), ('2025-12-17', 86.16), ('2025-12-22', 80.8), ('2025-12-23', 80.08), ('2026-11-18', 65.08), ('2026-11-19', 67.91), ('2026-11-20', 75.39), ('2026-11-24', 67.79), ('2026-11-25', 68.71)]
+**Status:** success  
+**Duration:** 4.6s  
+**Finished:** 2026-12-23T23:31:46+00:00  
+
+## Log
+- `23:31:43` ✅ MZZ: 5000 rows, ('2007-02-09', 14566.4) to ('2026-12-23', 26.3), jumps []
+- `23:31:43` MZZ: [('2025-12-10', 31.04), ('2025-12-17', 32.16), ('2025-12-22', 30.8), ('2025-12-23', 30.96), ('2026-11-18', 26.56), ('2026-11-19', 27.62), ('2026-11-20', 27.62), ('2026-11-24', 27.21), ('2026-11-25', 26.6)]
+- `23:31:44` ✅ ZSL: 4542 rows, ('2008-12-03', 423360.16) to ('2026-12-23', 50.05), jumps []
+- `23:31:44` ZSL: [('2025-12-10', 78.8), ('2025-12-17', 66.9), ('2025-12-22', 62.3), ('2025-12-23', 57.4), ('2026-11-18', 46.91), ('2026-11-19', 49.29), ('2026-11-20', 56.02), ('2026-11-24', 55.65), ('2026-11-25', 54.77)]
+- `23:31:46` ✅ ITA: 5000 rows, ('2007-02-09', 9.43) to ('2026-12-23', 75.31), jumps []
+- `23:31:46` ITA: [('2025-12-10', 68.15), ('2025-12-17', 68.27), ('2025-12-22', 73.12), ('2025-12-23', 73.23), ('2026-11-18', 69.39), ('2026-11-19', 68.2), ('2026-11-20', 66.17), ('2026-11-24', 68.12), ('2026-11-25', 68.77)]
+- `23:31:46` [split-heal] AGQ 2026-01-30: close moved x0.4009, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] BERZ 2025-04-09: close moved x0.5569, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] BIB 2026-10-26: close moved x0.5034, left as it is (no split recorded)
+- `23:31:46` [split-heal] BITI 2026-10-26: close moved x2.0342, left as it is (no split recorded)
+- `23:31:46` [split-heal] BITO 2026-10-26: close moved x1.9668, left as it is (no split recorded)
+- `23:31:46` [split-heal] BOIL 2026-02-02: close moved x0.4947, left as it is (no split recorded)
+- `23:31:46` [split-heal] BRZU 2017-05-18: close moved x0.5162, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] BRZU 2020-03-12: close moved x0.4980, left as it is (no split recorded)
+- `23:31:46` [split-heal] BRZU 2020-03-16: close moved x0.4599, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] CONI 2025-05-13: close moved x0.5222, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] CWEB 2022-03-16: close moved x1.8034, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] DPST 2020-03-09: close moved x0.5406, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] DRIP 2020-03-09: close moved x1.9873, left as it is (no split recorded)
+- `23:31:46` [split-heal] DUST 2020-03-16: close moved x0.5468, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] DUST 2020-03-24: close moved x0.5292, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] ERX 2020-03-09: close moved x0.3989, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] ERY 2020-03-24: close moved x0.5233, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] FAZ 2009-03-23: close moved x0.5486, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] GUSH 2020-03-09: close moved x0.1877, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] JDST 2020-03-16: close moved x0.4121, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] JDST 2020-03-17: close moved x0.3390, left as it is (no split recorded)
+- `23:31:46` [split-heal] JDST 2020-03-24: close moved x0.4453, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] JNUG 2020-03-12: close moved x0.3836, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] JNUG 2020-03-13: close moved x0.3381, left as it is (no split recorded)
+- `23:31:46` [split-heal] JNUG 2020-03-16: close moved x1.8345, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] JNUG 2020-03-18: close moved x0.3908, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] MSTU 2024-11-18: close moved x0.1257, left as it is (no split recorded)
+- `23:31:46` [split-heal] MSTZ 2024-11-11: close moved x0.4897, left as it is (no split recorded)
+- `23:31:46` [split-heal] MSTZ 2025-04-09: close moved x0.5151, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] MSTZ 2026-02-06: close moved x0.4774, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] MTUM 2026-10-16: close moved x0.2431, left as it is (no split recorded)
+- `23:31:46` [split-heal] MUD 2026-03-05: close moved x0.1010, left as it is (no split recorded)
+- `23:31:46` [split-heal] MZZ 2026-10-16: close moved x4.0743, left as it is (no split recorded)
+- `23:31:46` [split-heal] NAIL 2020-03-16: close moved x0.4574, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] NUGT 2020-03-13: close moved x0.5365, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] NUGT 2020-03-18: close moved x0.5066, left as it is (no split recorded)
+- `23:31:46` [split-heal] NVDS 2026-11-23: close moved x0.5261, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] QID 2026-10-16: close moved x4.2023, left as it is (not a common split ratio)
+- `23:31:46` [split-heal] QUAL 2026-10-16: close moved x0.2480, left as it is (no split recorded)
+- `23:31:46` [split-heal] REW 2026-10-16: close moved x2.1195, left as it is (not a common split ratio)
