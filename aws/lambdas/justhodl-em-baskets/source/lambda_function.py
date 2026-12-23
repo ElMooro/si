@@ -35,7 +35,7 @@ import eb_core as C
 import eb_holdings as H
 import eb_lists as L
 
-ENGINE, VERSION = "justhodl-em-baskets", "1.2.0"
+ENGINE, VERSION = "justhodl-em-baskets", "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, LIB = "data/em-baskets.json", "data/em-baskets/history.json", "data/warm/em-baskets/series.json.gz"
 BANK = "em-baskets-bank/v1/"
@@ -49,6 +49,7 @@ IMF = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR/%s.%s.M"
 IMF_KINDS = {"bill": "GSTBILY_RT_PT_A_PT", "bond": "S13BOND_RT_PT_A_PT"}
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=0&period2=%d&interval=1d&events=div"
 FUNDS = E.EARLY_FUNDS + ("EMB", E.LOCAL_OLD, E.LOCAL_NEW, "CEW") + E.FRONTIER_LOCAL + (E.FRONTIER_FUND,)
+RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.workers.dev")      # the site's own door to FRED
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Encoding": "gzip"}
 
 
@@ -261,8 +262,8 @@ class Inputs:
 
     def dtwexem(self):
         def make():
-            txt = http("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXEMEGS", 40).decode()
-            return [[r.split(",")[0], float(r.split(",")[1])] for r in txt.splitlines()[1:] if r.split(",")[1] not in (".", "")]
+            obs = json.loads(http(RESOLVER + "/series?id=FRED%3ADTWEXEMEGS", 60, headers={"User-Agent": "JustHodl/1.0"})).get("obs") or []
+            return sorted([str(o[0])[:10], float(o[1])] for o in obs if o[1] is not None)
         return self.kept("dtwexemegs", make, 6, lambda v: len(v) > 1000) or []
 
 

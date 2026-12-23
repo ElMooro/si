@@ -24,7 +24,7 @@ def test_engine_tests_pass():
 
 def test_known_hosts_and_pure_parts():
     code = text(SRC, 'source', 'lambda_function.py').split('"""', 2)[2].split('SOURCES = [')[0]
-    assert set(re.findall(r'https?://([^/"\'{?%]+)', code)) <= {'stats.bis.org', 'cdn.bancentral.gov.do', 'api.imf.org', 'query1.finance.yahoo.com', 'fred.stlouisfed.org'}
+    assert set(re.findall(r'https?://([^/"\'{?%]+)', code)) <= {'stats.bis.org', 'cdn.bancentral.gov.do', 'api.imf.org', 'query1.finance.yahoo.com', 'justhodl-data-proxy.raafouis.workers.dev'}
     for f in ('eb_core.py', 'eb_bonds.py', 'eb_lists.py', 'eb_holdings.py', 'eb_build.py'):
         for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
             assert word not in text(SRC, 'source', f), (f, word)

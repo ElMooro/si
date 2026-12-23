@@ -151,21 +151,25 @@ def local_yields(lemb):
 FM_LOCAL = sorted({c for c, _k, s in L.FM if s[-1][1] is None} | set(L.NEX_BOTH) | set(L.NEX_ADDED))
 
 
-def frontier_local(imf, slack=8):
+def frontier_local(imf, need=10, late=18):
     """(rows, line): each frontier country's own government yield from the IMF (long bonds where it publishes them, bills
-    where not), and the middle one of all that have a figure for the month; a month needs eight countries."""
+    where not), and the middle one of all that have a figure for the month; a month needs ten countries.  Figures under 0.1% are
+    another unit, not a yield.  A country with nothing in the last 18 months before the newest is not listed."""
     rows, by = [], {}
     for iso in FM_LOCAL:
         q = (imf or {}).get(iso) or {}
         kind = "bond" if len(q.get("bond") or []) >= 24 and (not q.get("bill") or q["bond"][-1][0] >= q["bill"][-1][0]) else "bill"
-        s = [(m, v) for m, v in q.get(kind) or [] if C.fin(v)]
+        s = [(m, v) for m, v in q.get(kind) or [] if C.fin(v) and v >= 0.1]
         if not s:
             continue
         rows.append({"iso": iso, "name": L.COUNTRY[iso], "kind": kind, "y": C.rnd(s[-1][1], 4), "date": s[-1][0], "from": s[0][0],
                      "ago": C.rnd(dict(s).get(C.month_add(s[-1][0], -12)), 4)})
         for m, v in s:
             by.setdefault(m, []).append(v)
-    line = [(C.month_end(m), B.mid(sorted(v))) for m, v in sorted(by.items()) if len(v) >= slack]
+    line = [(C.month_end(m), B.mid(sorted(v))) for m, v in sorted(by.items()) if len(v) >= need]
+    if rows:
+        first = C.month_add(max(r["date"] for r in rows), -late)
+        rows = [r for r in rows if r["date"] >= first]
     return sorted(rows, key=lambda r: -r["y"]), line
 
 
