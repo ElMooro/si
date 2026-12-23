@@ -164,6 +164,32 @@ def pick(mid):
     return f
 
 
+STRICT_RAW = {"pass": "edge", "after_costs": "edge", "weak": "weak", "untested": "untested"}
+
+
+def strict_rec(path, base_words):
+    """a record that is itself an aws/shared/strict_test block (futures curves, debt due, valuation bands, 2026-12-23): its own
+    verdict, after costs, with the years before 2011 beside the years after"""
+    def f(d):
+        r = get(d, path)
+        if not isinstance(r, dict) or not r.get("verdict"):
+            return None
+        v = r["verdict"]
+        raw = STRICT_RAW.get(v) or ("risk" if r.get("cuts_risk") else "none")
+        e, l = r.get("early") or {}, r.get("late") or {}
+
+        def sides(x):
+            if not (num(x.get("net_ann")) and num(x.get("base_ann"))):
+                return None, None
+            return ([round(x["net_ann"] * 100, 1), round(-abs(x["net_worst"]) * 100, 1) if num(x.get("net_worst")) else None],
+                    [round(x["base_ann"] * 100, 1), round(-abs(x["base_worst"]) * 100, 1) if num(x.get("base_worst")) else None])
+        er, eh = sides(e)
+        lr, lh = sides(l)
+        c = cmp_of(er, eh, lr, lh, vs=base_words, periods=("%s-2010" % (e.get("from") or "")[:4] if e.get("from") else "before 2011", "2011 on"))
+        return rec(raw, r.get("words") or cmp_text(c), c, t=l.get("t"))
+    return f
+
+
 def default_risk(d):
     """The picking models' default-risk warning: crash odds of the riskiest fifth by distance to default vs all members."""
     r = get(d, "default_risk.record")
@@ -516,6 +542,7 @@ def replica(d):
 # ------------------------------------------------------------------ the tools
 QT, PM, CS, EG = "data/quant-tools.json", "data/pick-models.json", "data/combined-score.json", "data/earnings-growth.json"
 RV, DD, BC, OF = "data/regime-verdict.json", "data/decision-desk.json", "data/buy-check.json", "data/opportunity-finder.json"
+FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-bands.json"
 
 
 def T(id, name, family, href, doc, read, icon=None, links=(), kind="tool", does=""):
@@ -603,6 +630,17 @@ def tools():
         T("epsaccel", "Earnings growth speeding up", "Earnings", "/earnings-growth.html#s-eps", EG, gauge("eps_accel"), does="is profit growth accelerating"),
         T("erp", "Earnings yield over the 10-year", "Earnings", "/earnings-growth.html#s-gauges", EG, gauge("erp"), does="are stocks cheap next to bonds"),
 
+        # 2026-12-23 Bloomberg rounds (Khalid, Dec 23 16:53 UTC): records kept by the engines with the strict test itself
+        T("fcback", "Energy futures backwardation", "Timing", "/futures-curves.html#s-record", FC, strict_rec("record.equal", "all four energy contracts held"),
+          does="holds crude, heating oil, gasoline and gas only while the nearest contract is above the next"),
+        T("fcstock", "Energy stocks below their 5-year average", "Timing", "/futures-curves.html#s-record", FC, strict_rec("record.stocks_equal", "the energy contracts held"),
+          does="holds an energy contract while its weekly stocks are below the 5-year average"),
+        T("ddavoid", "Leave out companies that must borrow again", "Picks", "/debt-due.html#s-record", DDUE, strict_rec("record.avoid", "every S&P 500 member"),
+          does="drops members whose cash and a year of cash flow do not cover the debt due within a year"),
+        T("ddcredit", "Leave them out only while credit spreads widen", "Picks", "/debt-due.html#s-record", DDUE, strict_rec("record.avoid_credit", "every S&P 500 member"),
+          does="the same, only while Baa spreads are above their own past year"),
+        T("vbcheap", "Cheapest against its own ten years", "Picks", "/value-bands.html#s-record", VB, strict_rec("record.cheap", "every S&P 500 member"),
+          does="holds members whose P/E, P/S and P/FCF sit in the cheapest fifth of their own ten years"),
         T("folio", "Portfolio", "Allocation", "/portfolio-engine.html", "data/portfolio-engine.json", folio, links=["/portfolio-engine.html#s-sug", "/portfolio-engine.html#s-test"], does="weights, forecasts, scenarios and hedges for your own holdings"),
         T("builder", "Portfolio builder", "Allocation", "/portfolio-builder.html", "data/portfolio-builder.json", builder, links=["/portfolio-builder.html#s-test", "/combined-score.html#s-alloc"], does="risk parity and risk budgets"),
     ]

@@ -110,6 +110,20 @@ def private_notes_never_reach_the_list():
     assert "11 of 131 rules" in one(out, "brain")["record"] and "SECRET NOTE" not in json.dumps(out)
 
 
+@test
+def strict_blocks_of_the_bloomberg_rounds_read_as_their_own_verdict():
+    d = docs()
+    blk = {"verdict": "fails", "cuts_risk": True, "words": "After costs, 2011 on: 1.4% a year against -2.1%.",
+           "early": {"from": "1986-01", "net_ann": .05, "base_ann": .04, "net_worst": -.3, "base_worst": -.6},
+           "late": {"net_ann": .014, "base_ann": -.021, "net_worst": -.31, "base_worst": -.81, "t": -.03}}
+    d[C.FC] = {"generated_at": "2026-12-23T22:00:00+00:00", "record": {"equal": blk}}
+    d[C.VB] = {"generated_at": "2026-12-23T22:00:00+00:00", "record": {"cheap": dict(blk, cuts_risk=False)}}
+    out = C.build(d, S.STUDIES, None, "2026-12-23T22:10:00+00:00")
+    fc, vb = one(out, "fcback"), one(out, "vbcheap")
+    assert fc["verdict"] == "risk" and fc["strict"]["v"] == "still_risk" and fc["cmp"]["late"] == [[1.4, -31.0], [-2.1, -81.0]]
+    assert vb["verdict"] == "none" and vb["strict"]["v"] == "fails"
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

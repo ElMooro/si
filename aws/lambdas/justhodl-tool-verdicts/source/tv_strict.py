@@ -16,6 +16,10 @@ LABEL = {"pass": "Passes the strict test", "after_costs": "Holds after costs, no
 ORDER = ["pass", "after_costs", "still_risk", "weak", "fails", "risk_gone", "no_trades", "not_checked", "untested"]
 GOOD = {"pass", "after_costs", "still_risk"}
 
+OWN = {"fcback": ("data/futures-curves.json", "record.equal"), "fcstock": ("data/futures-curves.json", "record.stocks_equal"),
+       "ddavoid": ("data/debt-due.json", "record.avoid"), "ddcredit": ("data/debt-due.json", "record.avoid_credit"),
+       "vbcheap": ("data/value-bands.json", "record.cheap")}
+OWN_FROM = {"fcback": "futures curves", "fcstock": "futures curves", "ddavoid": "debt due", "ddcredit": "debt due", "vbcheap": "valuation bands"}
 RB_GROUP = {"rb_assets": "assets", "rb_etfs": "etfs", "rb_ind": "industries", "rb_sec": "sectors", "rb_stk": "stocks"}
 
 FORECAST = {"garch", "cvar", "corr", "volfc", "sprfc", "yoyf", "c3y", "rv_infl", "rv_growth", "industry", "run", "pve", "trendturns",
@@ -50,6 +54,9 @@ def _strict_for(tid, docs):
         return (st.get("fund_only") if isinstance(st, dict) else None), "hottest themes, fund prices only"
     if tid == "score":
         return _get(docs.get(CS), "record.strict"), "combined score, top third of markets"
+    if tid in OWN:
+        k, path = OWN[tid]
+        return _get(docs.get(k), path), OWN_FROM[tid]
     if tid in RB_GROUP:
         return _get(docs.get(RB), "test.%s.strict" % RB_GROUP[tid]), "regime board"
     return None, None

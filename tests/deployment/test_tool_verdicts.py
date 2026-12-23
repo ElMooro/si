@@ -19,7 +19,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=120)
-    assert run.returncode == 0 and '7 tests passed of 7' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '8 tests passed of 8' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_reads_only_the_bucket_and_writes_one_document():
