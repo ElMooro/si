@@ -271,6 +271,14 @@ class RoundThree(unittest.TestCase):
         out = W.cepal_rows(dim, dat, {"t": "12", "n": "Growth", "c": "gdp"})
         self.assertEqual([(s["id"], s["name"], s["unit"], s["obs"][0]) for s in out], [("CUB.12.A", "Cuba: Growth", "Percentage", ["2020-01-01", 20.0])])
 
+    def test_cepal_quarters_beside_the_years_make_one_series(self):
+        import ns_world as W
+        dim = {"body": {"dimensions": [{"id": 208, "name": "Country", "members": [{"id": 1, "name": "Cuba", "iso3": "CUB"}]}, {"id": 5, "name": "Quarters", "members": [{"id": 510 + q, "name": "Quarterly %d" % q} for q in range(1, 5)]},
+                                       {"id": 29117, "name": "Years", "members": [{"id": y, "name": str(2000 + y)} for y in range(20, 27)]}]}}
+        dat = {"body": {"metadata": {"unit": "in National Currencies"}, "data": [{"value": str(y * 10 + q), "iso3": "CUB", "dim_208": 1, "dim_5": 510 + q, "dim_29117": y} for y in range(20, 26) for q in range(1, 5)]}}
+        out = W.cepal_rows(dim, dat, {"t": "12", "n": "GDP", "c": "gdp"})
+        self.assertEqual([(s["id"], s["name"], len(s["obs"]), s["obs"][-1]) for s in out], [("CUB.12.Q", "Cuba: GDP", 24, ["2025-10-01", 254.0])])
+
     def test_a_share_is_told_as_percent_and_a_quarter_by_its_last_month(self):
         import ns_more as M
         rows = [{"q": "%d-%02d" % (y, m), "g": 0.05} for y in (2024, 2025) for m in (3, 6, 9, 12)]

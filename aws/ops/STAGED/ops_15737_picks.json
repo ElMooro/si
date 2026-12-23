@@ -1,0 +1,348 @@
+{
+ "ECONOMICS:AEM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/ARE.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "United Arab Emirates Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:AZM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/AZE.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Azerbaijan Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BAM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/BIH.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Bosnia and Herzegovina Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BFM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/BFA.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Burkina Faso Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BGM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/BGR.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Bulgaria Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BJM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/BEN.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Benin Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BNM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/BRN.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Brunei Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:CIM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/CIV.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Ivory Coast Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:CZM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/CZE.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Czech Republic Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:DKM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/DNK.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Denmark Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:DOM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/DOM.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Dominican Republic Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:GEM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/GEO.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Georgia Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:GWM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/GNB.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Guinea Bissau Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:HKM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/HKG.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Hong Kong Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:HNM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/HND.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Honduras Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:IDM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/IDN.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Indonesia Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:KRM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/KOR.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "South Korea Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:KZM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/KAZ.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Kazakhstan Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MDM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/MDA.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Moldova Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MKM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/MKD.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Macedonia Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MYM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/MYS.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Malaysia Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:NZM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/NZL.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "New Zealand Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:PYM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/PRY.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Paraguay Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:ROM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/ROU.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Romania Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:RSM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/SRB.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Serbia Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:SEM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/SWE.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Sweden Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:SNM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/SEN.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Senegal Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:TGM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/TGO.S121_L_CIC_IMB_CBS_XDC.M",
+  "name": "Togo Money Supply M0",
+  "why": "IMF monthly money statistics, currency in circulation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:THM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/THA.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Thailand Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:UAM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/UKR.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Ukraine Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:UYM0": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/URY.CIC_OUTDCORP_MAI_XDC.M",
+  "name": "Uruguay Money Supply M0",
+  "why": "IMF monthly money statistics, currency held outside banks (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:NGM0": {
+  "kind": "route",
+  "target": "lib:ns-nigeria/MON.currencyInCirculation",
+  "name": "Nigeria Money Supply M0",
+  "why": "Central Bank of Nigeria, currency in circulation (matched TradingView's Dec 20 value, ops 15731)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:HKLPS": {
+  "kind": "route",
+  "target": "lib:ns-hong-kong-hkma/LOAN.total_loans",
+  "name": "Hong Kong Loans To Private Sector",
+  "why": "Hong Kong Monetary Authority, total loans (matched TradingView's Dec 20 value, ops 15731)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:HKM1": {
+  "kind": "route",
+  "target": "lib:ns-hong-kong-hkma/MS.m1_total",
+  "name": "Hong Kong Money Supply M1",
+  "why": "Hong Kong Monetary Authority, M1 (matched TradingView's Dec 20 value, ops 15731)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:HKM2": {
+  "kind": "route",
+  "target": "lib:ns-hong-kong-hkma/MS.m2_total",
+  "name": "Hong Kong Money Supply M2",
+  "why": "Hong Kong Monetary Authority, M2 (matched TradingView's Dec 20 value, ops 15731)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:MAM3": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/MAR.BM_MAI_XDC.M",
+  "name": "Morocco Money Supply M3",
+  "why": "IMF monthly money statistics, broad money (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MACPIHU": {
+  "kind": "route",
+  "target": "lib:ns-imf-prices/MAR.CPI_CP04_IX.M",
+  "name": "Morocco CPI Housing Utilities",
+  "why": "IMF consumer prices, housing and utilities (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MAGDPMAN": {
+  "kind": "route",
+  "target": "lib:ns-morocco/I4274.Industries_manufacturi_res",
+  "name": "Morocco GDP From Manufacturing",
+  "why": "High Commission for Planning, manufacturing value added (matched TradingView's Dec 20 value, ops 15731)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:CLCF": {
+  "kind": "route",
+  "target": "lib:ns-imf-trade/CHL.NNAFANIL_T_FAB_USD.Q",
+  "name": "Chile Capital Flows",
+  "why": "IMF balance of payments, financial account (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:DZIC": {
+  "kind": "route",
+  "target": "lib:ns-imf-gdp/DZA.P52_V_NSA_XDC.Q",
+  "name": "Algeria Changes In Inventories",
+  "why": "IMF national accounts, changes in inventories (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:QAIPMM": {
+  "kind": "route",
+  "target": "lib:ns-imf-gdp/QAT.IND00_AIP_IX.M",
+  "name": "Qatar Industrial Production MoM",
+  "why": "Industrial production index, change on the month (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "mom"
+ },
+ "ECONOMICS:QAIPYY": {
+  "kind": "route",
+  "target": "lib:ns-imf-gdp/QAT.IND00_AIP_IX.M",
+  "name": "Qatar Industrial Production YoY",
+  "why": "Industrial production index, change on a year (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "yoy"
+ },
+ "ECONOMICS:NGCIR": {
+  "kind": "route",
+  "target": "lib:ns-nigeria/INF.allItemsLessFrmProdAndEnergyYearOn",
+  "name": "Nigeria Core Inflation Rate YoY",
+  "why": "Central Bank of Nigeria, core inflation (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:PGLG": {
+  "kind": "route",
+  "target": "lib:ns-imf-money/PNG.DCORP_A_ACO_PS_XDC.M",
+  "name": "Papua New Guinea Loan Growth YoY",
+  "why": "IMF monthly money statistics, bank credit to the private sector (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "yoy"
+ },
+ "ECONOMICS:XKUR": {
+  "kind": "route",
+  "target": "lib:ns-ilo/KOS.UR.YGE15.Q",
+  "name": "Kosovo Unemployment Rate",
+  "why": "ILO labour force figures, unemployment rate (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MNMPRYY": {
+  "kind": "route",
+  "target": "lib:ns-mongolia/DT_NSO_1100_015V12.2.11",
+  "name": "Mongolia Manufacturing Production YoY",
+  "why": "National Statistics Office of Mongolia, manufacturing output (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "yoy"
+ },
+ "ECONOMICS:DEUC": {
+  "kind": "route",
+  "target": "lib:ns-germany-bundesbank/BBDL1.M.DE.Y.UNE.UBA000.A0000.A01.D00.0.ABA.A",
+  "name": "Germany Unemployment Change",
+  "why": "Bundesbank, unemployed people, change on the month (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "chg"
+ },
+ "ECONOMICS:DECPR": {
+  "kind": "route",
+  "target": "lib:ns-germany-bundesbank/BBNZ1.Q.DE.S.G.0026.A",
+  "name": "Germany Corporate Profits",
+  "why": "Bundesbank, entrepreneurial and property income (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:UZRSYY": {
+  "kind": "route",
+  "target": "lib:ns-uzbekistan/2700.T",
+  "name": "Uzbekistan Retail Sales YoY",
+  "why": "Uzbekistan statistics, retail trade (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:ALUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/ALB.UP.Q",
+  "name": "Albania Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BDUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/BGD.UP.Q",
+  "name": "Bangladesh Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:BOUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/BOL.UP.Q",
+  "name": "Bolivia Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:EGUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/EGY.UP.Q",
+  "name": "Egypt Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MNUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/MNG.UP.Q",
+  "name": "Mongolia Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:PYUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/PRY.UP.Q",
+  "name": "Paraguay Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:ISUP": {
+  "kind": "route",
+  "target": "lib:ns-ilo/ISL.UP.Q",
+  "name": "Iceland Unemployed Persons",
+  "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ }
+}

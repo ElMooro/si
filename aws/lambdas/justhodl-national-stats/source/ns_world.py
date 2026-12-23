@@ -313,12 +313,14 @@ def cepal_rows(dim, dat, e):
         for m in d["members"]:
             if m.get("iso3"):
                 iso[m["id"]] = m["iso3"]
+    unit = N.clean(((dat["body"].get("metadata") or {}).get("unit")) or "")
+    if re.fullmatch(r"in national currenc(y|ies)", unit, re.I):
+        unit = "national currency, in the unit the country publishes"
     label = {d["id"]: N.clean(d["name"]) for d in ds}
     place = next((i for i, n in label.items() if re.search(r"^countr|countries", n, re.I)), None)
     year = next((i for i, n in label.items() if re.search(r"^years?", n, re.I)), None)
     parts = [i for i in label if i not in (place, year) and N.splits_year([x for x in names[i].values()])]
     rest = [i for i in label if i not in (place, year) and i not in parts]
-    unit = N.clean(((dat["body"].get("metadata") or {}).get("unit")) or "")
     by = {}
     for r in dat["body"]["data"]:
         c = names[place].get(r.get("dim_%s" % place))

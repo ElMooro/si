@@ -12564,7 +12564,7 @@
    "country": "Latin America",
    "link": "https://statistics.cepal.org/portal/cepalstat/",
    "terms": "Free to use with the source named",
-   "gap": 1,
+   "gap": 2,
    "group": "international",
    "home": null,
    "round": 3,
@@ -12572,25 +12572,25 @@
     {
      "k": "cepal",
      "t": "294",
-     "n": "Quarterly GDP by spending, current prices",
+     "n": "GDP by spending, current prices",
      "c": "gdp"
     },
     {
      "k": "cepal",
      "t": "286",
-     "n": "Quarterly GDP by spending, constant prices",
+     "n": "GDP by spending, constant prices",
      "c": "gdp"
     },
     {
      "k": "cepal",
      "t": "299",
-     "n": "Quarterly GDP by industry, current prices",
+     "n": "GDP by industry, current prices",
      "c": "gdp"
     },
     {
      "k": "cepal",
      "t": "311",
-     "n": "Quarterly GDP by industry, constant prices",
+     "n": "GDP by industry, constant prices",
      "c": "gdp"
     },
     {
@@ -12656,7 +12656,7 @@
     {
      "k": "cepal",
      "t": "547",
-     "n": "Quarterly balance of payments",
+     "n": "Balance of payments",
      "c": "trade",
      "max": 500
     },
@@ -15177,7 +15177,7 @@
    "country": "Uzbekistan",
    "link": "https://siat.stat.uz/",
    "terms": "Open data, free to use with the source named",
-   "gap": 0.8,
+   "gap": 2,
    "group": "international",
    "home": null,
    "round": 3,

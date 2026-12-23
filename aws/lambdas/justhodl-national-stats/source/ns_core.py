@@ -105,7 +105,7 @@ def part_of_year(t):
     x = re.sub(r"\s+", " ", str(t or "")).strip().rstrip(".").lower()
     if x in MONTHS and MONTHS[x]:
         return "M", MONTHS[x]
-    m = re.fullmatch(r"(?:q[mt]?|quarter|qtr)\s?([1-4])", x) or re.fullmatch(r"([1-4])(?:st|nd|rd|th)?\.? ?(?:q|quarter|qtr)", x)
+    m = re.fullmatch(r"(?:q[mt]?|quarter(?:ly)?|qtr)\s?([1-4])", x) or re.fullmatch(r"([1-4])(?:st|nd|rd|th)?\.? ?(?:q|quarter|qtr)", x)
     if m:
         return "Q", int(m.group(1))
     m = re.fullmatch(r"(i{1,3}|iv)[ -]*(?:q|quarter|qtr)", x) or re.fullmatch(r"(?:q|quarter) ?(i{1,3}|iv)", x) or re.fullmatch(r"(first|second|third|fourth) quarter", x)
