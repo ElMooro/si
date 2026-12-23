@@ -16,6 +16,7 @@ import hmac
 import importlib
 import json
 import os
+import re
 import time
 
 import jh_pass
@@ -59,6 +60,12 @@ def known(event):
     return False
 
 
+def caller(event):
+    """What kind of caller, for the log while watching: the site it says it comes from and its program, never an address."""
+    given = {str(k).lower(): str(v) for k, v in (event.get("headers") or {}).items()}
+    return "%s | %s" % (re.sub(r"^https?://", "", given.get("origin") or given.get("referer") or "-")[:40], re.sub(r"[\d.]+", "#", given.get("user-agent") or "-")[:60])
+
+
 def refused():
     return {"statusCode": 401, "headers": {"Content-Type": "application/json", "Cache-Control": "no-store"},
             "body": json.dumps({"error": "sign in", "reason": "This is a personal website for personal use."})}
@@ -71,7 +78,7 @@ def _entry(module):
             if now == "on":
                 return refused()
             if now == "watch":
-                print("[door] would be refused")
+                print("[door] would be refused: " + caller(event))
         return importlib.import_module(module).lambda_handler(event, context)
     return handler
 
