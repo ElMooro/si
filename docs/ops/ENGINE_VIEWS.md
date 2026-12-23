@@ -32,7 +32,7 @@ Kit `jh-engine-view.js` (`window.JHEngineView`), views in `jh-ev-<bundle>.js`, t
 - S&P 500 first and amber, then leaders. `E.spxFirst(rows)`; quads take `spx: true`.
 - History as far back as the document has it (1996 or before where it exists) and a year change. The kit writes "This record
   starts in ..." when a record starts after 1996. A public FRED series or Yahoo symbol may be added as `FRED:<ID>` / `YF:<SYM>`
-  when it IS the measure on the page; the view must still work when it does not load.
+  when it IS the measure on the page; the view must still work when it does not load. `YF:` series are monthly bars, never daily.
 - `read` is one or two plain sentences with the finding and its figures, true for whatever the document says tomorrow: build it
   from the data, handle zero, one and many. `sub` holds a warning about the data. No field names, no jargon left unexplained,
   no dashes as punctuation, no advice to buy or sell.

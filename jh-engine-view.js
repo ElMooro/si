@@ -54,7 +54,9 @@
     tape: "/jh-ev-tape.js?v=1",
     signals: "/jh-ev-signals.js?v=1",
     views: "/jh-ev-views.js?v=1",
-    system: "/jh-ev-system.js?v=1"
+    system: "/jh-ev-system.js?v=1",
+    again: "/jh-ev-again.js?v=1",
+    official: "/jh-ev-official.js?v=1"
   };
   var PAGES = {};
   function pages(file, names) { names.split(' ').forEach(function (n) { PAGES[n + '.html'] = file; }); }
@@ -74,6 +76,8 @@
   pages('signals', 'top-signals signals signal-replay signal-scorecard signal-halflife signal-intelligence signal-genealogy bottom-signals compound-signals confluence convergence-desk conviction/index proven-alpha proven-portfolio alpha/index alpha-families calibration/index weights backtest backtests proof performance scorecard track-public retail-edges event-study predictability ai_predictions horizons');
   pages('views', 'quantum-desk fusion brief today read dossier desk desk-allocator allocator master-allocator sizing theses ka/index research reports intel/index intelligence intelligence/index web/intel/index future-intel market-measurements regime why-now');
   pages('system', 'news gdelt sentiment aaii positioning/index cot/index retail/index trades/index data-census data-quality data-sources engines-data gov-sources dep-graph integrity observability system vintages polygon fmp nasdaq-datalink canaries tv-workbench tv-watchlist-tape fleet-map fleet-edge fleet-health');
+  pages('again', 'bottleneck-boom resilience compounders stock-buying tape-reader theme-tiers trend-reversal dividend-growth industry-rotation patterns lobbying rv-iv-scanner news-velocity/index alerts global/index crypto/index stablecoin-flow composite/index');
+  pages('official', 'eu-dump-radar fdic-bankfind esma-ratings worldbank-wgi eba-risk-dashboard treasury-rehypo macro-nowcast cycle-clock leverage global-cycle/index global-macro epu world-uncertainty-index fao-food-price-index fhfa-hpi nyfed-cmdi nyfed-hhdc systematic-flows');
 
   /* ---------- numbers and words ---------- */
   function num(v) { if (typeof v === 'string' && v !== '' && /^[-+]?[\d.]+(e[-+]?\d+)?$/i.test(v)) v = +v; return typeof v === 'number' && isFinite(v) ? v : null; }
