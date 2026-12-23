@@ -94,3 +94,20 @@ test('the page: counts add up, the S&P 500 held is the first row of every list, 
   assert.doesNotMatch(P.mapSvg(doc, 'late', 1200) + P.mapSvg(doc, 'late', 340), /NaN|undefined/);
   assert.match(P.changesHtml({ changes: [] }), /No tool has changed/);
 });
+
+// 2026-12-23 strict test (Khalid, Dec 23 03:36 UTC: "...exactly how would hedge funds and institutional investors want it"):
+// every verdict carries what is left after trading costs, survivors and the luck bar (doc-strict.json: a build of Dec 23 2026)
+test('strict test: a chip beside each verdict that trades, strongest first, the field explained, no luck claims', () => {
+  const s = require('./fixtures/tool-verdicts/doc-strict.json');
+  assert.ok(s.strict && /would look proven by luck alone/.test(s.strict.headline));
+  const c = s.strict.counts, n = Object.keys(c).reduce((a, k) => a + c[k], 0);
+  assert.strictEqual(n, s.tools.filter((t) => t.strict && t.kind === 'tool').length);
+  const h = P.strictTable(s), rows = h.match(/data-st='([a-z_]+)'/g).map((x) => x.slice(9, -1));
+  const ord = ['pass', 'after_costs', 'still_risk', 'weak', 'fails', 'risk_gone'];
+  for (let i = 1; i < rows.length; i++) assert.ok(ord.indexOf(rows[i - 1]) <= ord.indexOf(rows[i]), rows.join());
+  assert.strictEqual(rows[0], 'pass'); assert.match(h, /<tr class='bench'>/); assert.doesNotMatch(h, /NaN|undefined/);
+  const t = P.table(s, P.by(s, ['edge']), { family: true });
+  assert.match(t, /pt-st pass/); assert.doesNotMatch(t, /pt-st no_trades/);
+  assert.match(P.strictTiles(s), /data-st='pass'[^]*data-st='risk_gone'/);
+  assert.match(read('proven-tools.html'), /id="s-strict"[^]*id="pt-strict"[^]*id="s-map"/);
+});

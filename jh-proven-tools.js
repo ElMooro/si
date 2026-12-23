@@ -1,4 +1,5 @@
-/* jh-proven-tools.js 1.1.0 (2026-12-21) jh-reskin-skip - the page behind /proven-tools.html.
+/* jh-proven-tools.js 1.2.0 (2026-12-23; 1.2.0 adds the strict test: costs, survivors and the luck bar beside every verdict, section
+ * s-strict) jh-reskin-skip - the page behind /proven-tools.html.
  *
  * Khalid, 2026-12-21 22:02 UTC: "Build all three" - the third: "Proven tools first: many tools showed no edge in testing, so move
  * those into a reference group".
@@ -8,7 +9,7 @@
  * lists: proven, cuts risk, reference (tested, no edge), not tested. The S&P 500 bought and held is the first row of every list. */
 (function (root) {
   "use strict";
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var COL = { edge: "#22c55e", risk: "#38bdf8", weak: "#8a8a8a", none: "#8a8a8a" };
   var WORD = { edge: "PROVEN", risk: "CUTS RISK", weak: "WEAK EDGE", none: "NO EDGE", untested: "NOT TESTED" };
   var BASIS = { engine: "the tool's own record", numbers: "read from its test numbers", study: "the chart module's own study", none: "" };
@@ -40,6 +41,34 @@
   }
   /* a difference under half a point is the same fall */
   function fallCell(g) { return !g ? "" : Math.abs(g.y) < 0.5 ? "the same" : Math.abs(g.y).toFixed(0) + " pts " + (g.y > 0 ? "smaller" : "bigger"); }
+  /* 2026-12-23 strict test (Khalid, Dec 23 03:36 UTC: "...exactly how would hedge funds and institutional investors want it") */
+  var SV = { pass: "PASSES STRICT", after_costs: "HOLDS AFTER COSTS", still_risk: "STILL CUTS RISK", weak: "WEAK AFTER COSTS", fails: "GONE AFTER COSTS",
+    risk_gone: "NO LESS FALL AFTER COSTS", no_trades: "FORECAST", not_checked: "NOT CHECKED", untested: "NOT CHECKED" };
+  var SURV = { free: "names as they were at the time", partly: "some early names missing", risk: "today's names used back in time" };
+  function stag(st) { return st ? "<span class='pt-st " + esc(st.v) + "' title='" + esc(st.label + ". " + (st.words || "")) + "'>" + esc(SV[st.v] || st.v) + "</span>" : ""; }
+  function strictTiles(doc) {
+    var c = (doc.strict || {}).counts || {};
+    function t(v, n, say) { return "<div class='pt-stile " + v + "' data-st='" + v + "'><span class='lbl'>" + n + "</span><span class='big'>" + (c[v] || 0) + "</span><span class='say'>" + say + "</span></div>"; }
+    return "<div class='pt-stiles'>" + t("pass", "Passes the strict test", "after costs, names as they were, t 3 on the whole record") + t("after_costs", "Holds after costs", "ahead after costs from 2011 with t 2, but not the full bar") +
+      t("still_risk", "Still cuts risk after costs", "falls a fifth less, gives up under 1.5 points a year") + t("weak", "Weak after costs", "still ahead, t 1 to 2") +
+      t("fails", "Gone after costs", "no lead once costs or survivors are counted") + t("risk_gone", "No smaller fall after costs", "sold on smaller falls, not after costs") + "</div>";
+  }
+  function strictTable(doc) {
+    var rows = (doc.tools || []).filter(function (t) { return t.strict && ["pass", "after_costs", "still_risk", "weak", "fails", "risk_gone"].indexOf(t.strict.v) >= 0; });
+    var ord = { pass: 0, after_costs: 1, still_risk: 2, weak: 3, fails: 4, risk_gone: 5 };
+    rows.sort(function (a, b) { return ord[a.strict.v] - ord[b.strict.v] || (b.strict.late_t || -9) - (a.strict.late_t || -9); });
+    if (!rows.length) return "<div class='pt-empty'>The engines have not published their strict test yet.</div>";
+    var h = "<div class='pt-scroll'><table class='pt-tbl pt-stbl'><thead><tr><th>Tool</th><th>Its verdict</th><th>Strict test</th><th class='num' title='After costs, 2011 on, a year'>After costs</th><th class='num' title='The field it is compared with, 2011 on, a year'>Field</th><th class='num' title='t of the lead after costs, 2011 on (2 needed)'>t from 2011</th><th class='num' title='t of the lead after costs on the whole record (3 needed)'>t whole</th><th class='num' title='What trading costs took, a year'>Costs</th><th>Data</th></tr></thead><tbody>";
+    h += "<tr class='bench'><td class='nm'>The field</td><td colspan='8' class='note'>Each rule is compared with what it picks from, held equally: S&amp;P 500 members, all themes, all markets or all government bonds.</td></tr>";
+    rows.forEach(function (t) {
+      var s = t.strict, f = function (x) { return num(x) ? pct(x * 100) : "\u2014"; };
+      h += "<tr data-id='" + esc(t.id) + "' data-st='" + esc(s.v) + "'><td class='nm'><a href='" + esc(where(t)) + "'>" + esc(t.name) + "</a><div class='pt-dim'>" + esc(s.words || "") + "</div></td><td>" + tag(t.verdict) + "</td><td>" + stag(s) + "</td>" +
+        "<td class='num" + (num(s.net_ann) && num(s.base_ann) ? (s.net_ann >= s.base_ann ? " pos" : " neg") : "") + "' data-l='After costs'>" + f(s.net_ann) + "</td><td class='num' data-l='Field'>" + f(s.base_ann) + "</td>" +
+        "<td class='num' data-l='t from 2011'>" + (num(s.late_t) ? s.late_t.toFixed(1) : "\u2014") + "</td><td class='num' data-l='t whole'>" + (num(s.whole_t) ? s.whole_t.toFixed(1) : "\u2014") + "</td>" +
+        "<td class='num' data-l='Costs'>" + f(s.cost_ann) + "</td><td data-l='Data'>" + esc(SURV[s.survivor] || "") + "</td></tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
   function where(t) {
     if (t.href === "/chart.html") return "/chart.html";
     return t.href;
@@ -54,7 +83,7 @@
       if (opts.family && t.family !== fam) { fam = t.family; h += "<tr class='grp'><td colspan='" + (opts.plain ? 3 : 5) + "'>" + esc(fam) + "</td></tr>"; }
       var g = gain(t, "late");
       h += "<tr data-id='" + esc(t.id) + "' data-v='" + esc(t.verdict) + "'><td class='nm'><a href='" + esc(where(t)) + "'>" + esc(t.name) + "</a>" + (t.does ? "<div class='pt-dim'>" + esc(t.does) + "</div>" : "") + "</td><td>" + tag(t.verdict) +
-        (t.stale ? "<div class='pt-dim'>last read " + esc(t.as_of || "earlier") + "</div>" : "") + "</td><td class='note' title='" + esc((t.basis && BASIS[t.basis] ? "Source: " + BASIS[t.basis] : "") + (t.as_of ? ", " + t.as_of : "")) + "'>" + esc(t.record || "") + "</td>" +
+        (t.stale ? "<div class='pt-dim'>last read " + esc(t.as_of || "earlier") + "</div>" : "") + (t.strict && t.strict.v !== "no_trades" ? "<div>" + stag(t.strict) + "</div>" : "") + "</td><td class='note' title='" + esc((t.basis && BASIS[t.basis] ? "Source: " + BASIS[t.basis] : "") + (t.as_of ? ", " + t.as_of : "")) + "'>" + esc(t.record || "") + "</td>" +
         (opts.plain ? "" : "<td class='num" + (g ? (g.x >= 0 ? " pos" : " neg") : " mt") + "' data-l='Return vs holding'>" + (g ? sg(g.x) + " pts" : "") + "</td><td class='num" + (g ? (Math.abs(g.y) < 0.5 ? "" : g.y > 0 ? " pos" : " neg") : " mt") + "' data-l='Worst fall'>" + fallCell(g) + "</td>") + "</tr>";
     });
     return h + "</tbody></table></div>";
@@ -140,6 +169,9 @@
     function paint() {
       put("pt-status", "<b>" + esc(doc.headline) + "</b> Read " + esc(String(doc.generated_at || "").slice(0, 10)) + " from each tool's own test record" + ((doc.missing || []).length ? "; " + doc.missing.length + " could not be read today and keep their last verdict" : "") + ".");
       put("pt-tiles", tiles(doc));
+      var st = doc.strict || {};
+      put("pt-strict", "<p class='pt-shead' id='pt-shead'>" + esc(st.headline || "") + "</p>" + strictTiles(doc) + strictTable(doc) +
+        "<ul class='pt-list'><li>" + esc(st.bar || "") + "</li><li>Trading costs: " + esc(st.costs || "") + "</li><li>A forecast (volatility, a call on inflation) makes no trades, so costs do not apply; a switch between the market and cash trades a few times a year and is marked not checked until its engine counts it.</li></ul>");
       put("pt-proven", table(doc, by(doc, ["edge"]), { family: true }));
       put("pt-risk", table(doc, by(doc, ["risk"]), { family: true }));
       put("pt-ref", table(doc, by(doc, ["weak", "none"]), { family: true }));
@@ -157,7 +189,7 @@
     win.fetch("/data/tool-verdicts.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (x) { doc = x; paint(); })
       .catch(function (e) { put("pt-status", "The tool list could not be read right now (" + esc(e.message) + "). Every tool still works from its own page."); });
   }
-  var api = { version: VERSION, mount: mount, fallCell: fallCell, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
+  var api = { version: VERSION, mount: mount, strictTable: strictTable, strictTiles: strictTiles, stag: stag, fallCell: fallCell, tiles: tiles, table: table, mapSvg: mapSvg, mapPoints: mapPoints, gain: gain, by: by, changesHtml: changesHtml, benchRow: benchRow };
   root.JHProvenTools = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);
