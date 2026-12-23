@@ -1879,19 +1879,19 @@ try {
     await T((t) => t.openPalette('unemployment rate')).catch(() => {});
     // A filter button that can't be clicked fails its own check below instead of stopping the whole run.
     const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { const lines = String(e.message).split('\n'); console.log(`palette click ${sel}: ${lines[0]} | ${lines.filter(l => /intercepts|detached|stable|visible|enabled|retrying/i.test(l)).slice(-4).join(' | ')}`, JSON.stringify(await palState())); return false; } };
-    await palClick('#filters button[data-m="economy"]');
+    if (!await palClick('#filters button[data-m="economy"]')) { await sleep(3000); await palClick('#filters button[data-m="economy"]'); }   // a busy machine can miss the first press
     const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 45000, 500);
     const ueCount = await palL?.locator('#count').textContent().catch(() => '');
     report.searchEconomy = { rows: ue && ue.slice(0, 5).map(x => x.t), count: ueCount };
     check('the Economy filter keeps to economic series and counts every match', !!ue && /of [\d,]{4,}/.test(ueCount), report.searchEconomy);
     await windowShot('18-search-every-series');
     await T((t) => t.openPalette('gold')).catch(() => {});
-    await palClick('#filters button[data-m="futures"]');
+    if (!await palClick('#filters button[data-m="futures"]')) { await sleep(3000); await palClick('#filters button[data-m="futures"]'); }   // a busy machine can miss the first press
     const gu = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^GC=F · /.test(x.t)) ? r : null; }, 45000, 500);
     report.searchFutures = gu && gu.slice(0, 5).map(x => `${x.t} [${x.k}]`);
     check('the Futures filter finds gold futures', !!gu && gu.every(x => x.k === 'Future'), report.searchFutures);
     await T((t) => t.openPalette('unemployment rate')).catch(() => {});
-    await palClick('#filters button[data-m="economy"]');
+    if (!await palClick('#filters button[data-m="economy"]')) { await sleep(3000); await palClick('#filters button[data-m="economy"]'); }   // a busy machine can miss the first press
     // The second lookup can wait behind a file download like the first one, so it gets the same patience.
     const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 60000, 500);
     let chose = null;
