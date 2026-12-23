@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World yield curves — US, BTP-Bund, Europe and carry trade gaps — JustHodl AI</title>
+<meta name="description" content="Every yield curve that matters: US Treasury slopes since 1962, BTP-Bund and every European country against Germany, gaps between European countries, the yield gaps the carry trade lives on beside their currencies, and each country's own curve. Every line has its full history and its change on a year.">
+<meta name="jh-primary-engine" content="justhodl-world-curves">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M14 78C30 34 52 26 88 22' fill='none' stroke='%234da3ff' stroke-width='10' stroke-linecap='round'/><path d='M14 40C34 52 58 60 88 62' fill='none' stroke='%23e76624' stroke-width='10' stroke-linecap='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.wc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:30px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}h3.wc-h3{font-size:13px;color:var(--tx2);margin:16px 0 6px;font-weight:600}
+a{color:var(--acc)}.mut{color:var(--tx3)}.wc-up{color:#6fb2ff}.wc-dn{color:#ff9458}.wc-neg{color:#ff9458;font-weight:700}
+#wc-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}#wc-read{font-size:14px;margin:4px 0 12px;line-height:1.5;max-width:1100px}#wc-read p{margin:0 0 4px}
+.wc-tiles,.wc-cards,.wc-shapes{display:grid;gap:8px}.wc-tiles{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.wc-cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.wc-shapes{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.wc-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:9px 10px 6px;text-align:left;color:inherit;font-family:var(--mono);cursor:pointer;display:block;width:100%;min-width:0}
+.wc-card:hover{border-color:#39404e}.wc-card.on{border-color:var(--acc)}.wc-card h4{margin:0;font-size:11.5px;color:var(--tx);font-weight:600;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-card .v{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 3px;font-size:11px;color:var(--tx3)}.wc-card .v b{font-size:17px;color:var(--tx)}.wc-card .v b.wc-neg{color:#ff9458}.wc-tiles .v b{font-size:21px}
+.wc-card svg{display:block;width:100%;height:56px}.wc-tiles .wc-card svg{height:44px}.wc-shapes .wc-card{cursor:default}.wc-shapes svg{height:96px}.wc-card .f{font-size:10.5px;color:var(--tx3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}.wc-bar label{font-family:var(--mono);font-size:10px;letter-spacing:.6px;color:var(--tx3);margin:0 4px 0 6px}
+.wc-chips{display:flex;flex-wrap:wrap;gap:4px}.wc-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.wc-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.wc-key{font-family:var(--mono);font-size:12px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--tx);background:var(--bg1);cursor:pointer}.wc-key i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}.wc-key span{color:var(--tx3);margin-left:7px}
+.wc-pick{font-family:var(--mono);font-size:12px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--tx);background:var(--bg1);max-width:100%;min-width:0}
+.wc-svg{width:100%;height:380px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}.wc-svg.fx{height:130px;margin-top:6px}.wc-svg[hidden]{display:none}
+.wc-svg text,.wc-card svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.wc-card svg text{font-size:9.5px}.wc-svg .g{stroke:#1a1d24;stroke-width:1}.wc-svg .z{stroke:#79808f;stroke-width:1.2}.wc-svg .rec{fill:#ffffff;opacity:.07}
+.wc-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.55}
+.wc-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:760px}
+table.wc-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.wc-t th,.wc-t td{padding:5px 8px;text-align:right;white-space:nowrap}.wc-t thead th{font-size:10.5px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3}
+.wc-t th[data-sort]{cursor:pointer}.wc-t thead th.on{color:var(--acc)}.wc-t th.n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;max-width:270px;overflow:hidden;text-overflow:ellipsis}
+.wc-t thead th.n{z-index:4}.wc-t tr.bench th.n{color:var(--acc)}.wc-t td.c{border-radius:4px;font-weight:600;color:var(--tx)}.wc-t tbody tr[data-l]{cursor:pointer}.wc-t tbody tr[data-l]:hover td{background-color:#14161c}.wc-t td.l,.wc-t th.l{text-align:left}
+.wc-t tr.grp th{text-align:left;color:var(--tx3);font-size:11px;padding-top:12px;background:#000}
+.wc-years td{padding:0;width:26px;min-width:22px;height:20px;border-radius:3px}.wc-years thead th{padding:4px 1px;text-align:center;font-size:10px}.wc-years th.n{max-width:130px}.wc-years td[data-i]{cursor:pointer}
+#wc-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:11.5px;color:var(--tx);max-width:300px;line-height:1.5}#wc-tip[hidden]{display:none}#wc-tip b{color:#fff}#wc-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.wc-scale{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--tx3)}.wc-scale i{width:120px;height:9px;border-radius:3px;background:linear-gradient(90deg,#c4500f,#3a2418 42%,#23262e 50%,#17293f 58%,#1f6fc4)}
+#wc-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.wc-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}.wc-tiles,.wc-cards,.wc-shapes{grid-template-columns:1fr 1fr}.wc-card{padding:8px 8px 5px}.wc-card h4{font-size:10.5px;white-space:normal;min-height:28px}.wc-card .v{flex-wrap:wrap;gap:0 8px}.wc-tiles .v b{font-size:17px}.wc-svg{height:280px}.wc-svg.fx{height:110px}.wc-t th.n{max-width:134px;white-space:normal;font-size:11px;line-height:1.3}.wc-scroll{max-height:560px}.wc-years th.n{max-width:84px}.wc-shapes svg{height:84px}#wc-pick,#wc-add,#wc-find{width:100%}}
+</style></head><body data-jh-no-view="1">
+<header class="wc-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/world-curves.html" class="on">World yield curves</a><a href="/yield-curve.html">US curve in depth</a><a href="/bonds.html">Bonds</a><a href="/carry-trade.html">Carry trade</a><a href="/global-markets.html">Global markets</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>World yield curves</h1>
+<p class="sub">A curve is the long rate minus the short rate of one country; below zero it is upside down, and in the US that has come before recessions. A gap is one country’s yield minus another’s: it shows stress inside Europe and what the carry trade earns. All figures are percentage points.</p>
+<div id="wc-status">Reading the document…</div>
+<div id="wc-read"></div>
+<div id="wc-tiles" class="wc-tiles"></div>
+
+<section id="s-hist" data-jh-sec="1">
+  <h2>History <span id="wc-hist-sub"></span></h2>
+  <div class="wc-bar"><select id="wc-pick" class="wc-pick" aria-label="Choose a line"></select><select id="wc-add" class="wc-pick" aria-label="Add a line to compare"></select></div>
+  <div class="wc-bar"><label>View</label><div class="wc-chips" id="wc-mode"></div><label>Range</label><div class="wc-chips" id="wc-range"></div></div>
+  <div id="wc-keys" class="wc-bar"></div>
+  <svg class="wc-svg" id="wc-chart" viewBox="0 0 1000 380" preserveAspectRatio="none" role="img" aria-label="History of the chosen line"></svg>
+  <svg class="wc-svg fx" id="wc-fx" viewBox="0 0 1000 130" preserveAspectRatio="none" role="img" aria-label="The currency on the same dates" hidden></svg>
+  <p class="wc-note" id="wc-chart-note"></p>
+</section>
+
+<section id="s-all" data-jh-sec="2">
+  <h2>Every line, with its history <span id="wc-all-sub"></span></h2>
+  <div class="wc-bar"><div class="wc-chips" id="wc-group"></div></div>
+  <div class="wc-bar"><div class="wc-chips" id="wc-form"></div><label>View</label><div class="wc-chips" id="wc-mode2"></div><label>From</label><div class="wc-chips" id="wc-from"></div><input id="wc-find" class="wc-pick" type="search" placeholder="Find a country or a line" aria-label="Find a country or a line"></div>
+  <div id="wc-all"></div>
+</section>
+
+<section id="s-years" data-jh-sec="3">
+  <h2>When each country’s curve turned upside down <span>10-year minus 3-month, average of each year; tap a square</span></h2>
+  <div class="wc-bar"><span class="wc-scale">−3 <i></i> +3 points, orange = upside down</span></div>
+  <div class="wc-scroll" id="wc-years"></div>
+  <p class="wc-note" id="wc-years-note"></p>
+</section>
+
+<section id="s-carry" data-jh-sec="4">
+  <h2>What the carry trade paid <span>borrow the second currency, hold the first</span></h2>
+  <div class="wc-bar"><label>Borrow in</label><div class="wc-chips" id="wc-fund"></div></div>
+  <div class="wc-scroll" id="wc-carry"></div>
+  <p class="wc-note" id="wc-carry-note"></p>
+</section>
+
+<section id="s-shape" data-jh-sec="5">
+  <h2>Whole curves today <span>every maturity of each country; grey = a year ago</span></h2>
+  <div id="wc-shapes" class="wc-shapes"></div>
+</section>
+
+<section id="s-rec" data-jh-sec="6">
+  <h2>What followed when the US curve turned upside down</h2>
+  <div class="wc-bar"><div class="wc-chips" id="wc-test"></div></div>
+  <div class="wc-scroll" id="wc-tests"></div>
+  <p class="wc-note" id="wc-tests-note"></p>
+</section>
+
+<section id="s-method" data-jh-sec="9"><h2>Method, limits and sources</h2><div id="wc-method"></div></section>
+</div>
+<div id="wc-tip" hidden></div>
+<script src="/jh-world-curves.js?v=20261223a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
