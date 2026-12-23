@@ -31,7 +31,7 @@ STOP = set("the of and for in on to by a an with from at per all its as or be is
 
 # Rank weight per provider: higher comes earlier when names tie in a search.
 WEIGHT = {"headline": 1000, "instrument": 4, "fred": 2.5, "official-yields": 3, "tv": 0.8, "bls": 0.6, "eia": 0.6,
-          "coinmetrics": 1.2, "cryptoquant": 1.5, "defillama": 1.2, "altsbtc": 2.5, "embaskets": 3, "cryptovenues": 1.5, "coinbase": 1.5, "deribit": 2, "occ": 1.5,
+          "coinmetrics": 1.2, "cryptoquant": 1.5, "defillama": 1.2, "altsbtc": 2.5, "embaskets": 3, "worldcurves": 3, "cryptovenues": 1.5, "coinbase": 1.5, "deribit": 2, "occ": 1.5,
           "cboe": 1.2, "dtcc": 1.2, "cftc": 1.2, "treasury": 1, "boe": 1.2, "ecb": 1, "imf": 0.8, "oecd": 0.8,
           "census-us": 0.3, "snb": 0.3, "boj": 0.4, "worldbank": 0.3, "statcan": 0.4, "eurostat": 0.5, "fed-board": 0.6,
           "regionalfed": 1, "te-mirror": 1.5, "ofr-fsi": 2, "nyfed": 0.8, "bea": 0.8, "census": 0.5}
@@ -40,7 +40,7 @@ NATSTATS_WEIGHT = 1.1          # national statistics offices and central banks r
 
 CRYPTO_PROV = {"coinmetrics", "cryptoquant", "defillama", "coinbase", "altsbtc", "cryptovenues"}
 OPTION_PROV = {"occ", "deribit"}
-BOND_PROV = {"official-yields", "tic", "dtcc", "eiopa"}
+BOND_PROV = {"official-yields", "worldcurves", "tic", "dtcc", "eiopa"}
 BOND_RE = re.compile(r"\b(yields?|treasur\w*|bonds?|gilts?|bunds?|jgbs?|t-bills?|notes? rate|term premium|cds|credit default|"
                      r"option-adjusted spread|corporate index|high yield|govt|government securities|coupon|maturity)\b", re.I)
 FX_RE = re.compile(r"\b(exchange rates?|foreign exchange|per u\.?s\.? dollar|against usd|to u\.?s\.? dollar|tipo de cambio|"

@@ -1175,6 +1175,9 @@ ADAPTERS["altsbtc"] = dict(series_doc_adapter("Altcoins against Bitcoin (JustHod
 ADAPTERS["embaskets"] = dict(series_doc_adapter("Emerging and frontier market baskets (JustHodl)", "data/warm/em-baskets/series.json.gz",
                                                 "Emerging and frontier market currencies as equal-weight baskets against the dollar since 1994, dollar and "
                                                 "local currency bond baskets with interest, their yields and their spreads over US Treasuries."), need=60)
+ADAPTERS["worldcurves"] = dict(series_doc_adapter("World yield curves (JustHodl)", "data/warm/world-curves/series.json.gz",
+                                                  "Yield curves and yield gaps of 40 countries in percentage points: US Treasury slopes, every European country "
+                                                  "against Germany, the gaps the carry trade lives on, each country's own curve and the share of curves upside down."), need=100)
 ADAPTERS["cryptovenues"] = dict(series_doc_adapter("Crypto exchanges (public market data)", "data/warm/crypto-venues/series.json.gz",
                                                    "Volume, open interest and funding summed over eleven exchanges each day, and Gate's daily record of "
                                                    "liquidations, open interest and long/short ratios for the largest coins."), need=60)
