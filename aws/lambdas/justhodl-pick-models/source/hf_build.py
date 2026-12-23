@@ -20,6 +20,8 @@ STOCK_MODELS = {
     "resmom": ("Residual momentum", "Momentum", "Blitz, Huij and Martens, 2011",
                "the last 12 months minus the latest month of the move the market does not explain, over its swing (36 months)"),
     "high52": ("52-week high", "Momentum", "George and Hwang, 2004", "how close the price is to its highest month-end close of the past year"),
+    "athdeep": ("Far under the record high", "Value", "JustHodl buy checklist rule, re-tested on S&P 500 members of each month",
+                "how far the price sits under its highest month-end close so far (the buy checklist asks for 50% or more)"),
     "indmom": ("Industry momentum", "Momentum", "Moskowitz and Grinblatt, 1999", "the 12-1 month momentum of the stock's sector"),
     "lowbeta": ("Betting against beta", "Low risk", "Frazzini and Pedersen, 2014", "low beta to the average S&P 500 member over 36 months"),
     "nsi": ("Buybacks (net share issuance)", "Payout", "Pontiff and Woodgate, 2008", "shares outstanding shrinking over the last year"),
@@ -299,7 +301,7 @@ def asset_side(inp, log):
     # sector funds
     sec = {s: F[s] for s in X.SECTORS if s in F and F[s]}
     p = X.panel_from(sec, days, {"mom": X.mom12_1})
-    recs["sector"] = T.test_model(p, "mom", min_names=8, top=1 / 3)
+    recs["sector"] = T.test_model(p, "mom", min_names=8, top=1 / 3, kind="funds", survivor="free")
     rows = rank_rows({s: Flive[s] for s in sec if s in Flive}, {"mom": X.mom12_1}, X.SECTOR_NAMES)
     rows.sort(key=lambda r: (r["sig"]["mom"] is None, -(r["sig"]["mom"] or 0)))
     today["sector"] = rows
@@ -345,7 +347,7 @@ def asset_side(inp, log):
         sc = T.composite(p[d], ["mom", "rev"])
         for k, row in p[d].items():
             row["sig"]["vm"] = sc.get(k)
-    recs["country"] = T.test_model(p, "vm", min_names=10, top=1 / 3)
+    recs["country"] = T.test_model(p, "vm", min_names=10, top=1 / 3, kind="theme", survivor="free")
     recs["country_parts"] = {n: T.test_model(p, n, min_names=10, top=1 / 3)["verdict"] for n in ("mom", "rev")}
     ctyl = {}
     for s, (nm, pair, q, dy) in X.COUNTRIES.items():
@@ -360,8 +362,8 @@ def asset_side(inp, log):
     # commodities
     com = {s: M[s] for s in X.COMMODITIES if s in M and M[s]}
     p = X.panel_from(com, days, {"mom": X.mom12_1, "rev": X.rev60})
-    recs["com_val"] = T.test_model(p, "rev", min_names=10, top=1 / 3)
-    recs["com_mom"] = T.test_model(p, "mom", min_names=10, top=1 / 3)
+    recs["com_val"] = T.test_model(p, "rev", min_names=10, top=1 / 3, kind="funds", survivor="free")
+    recs["com_mom"] = T.test_model(p, "mom", min_names=10, top=1 / 3, kind="funds", survivor="free")
     rows = rank_rows({s: Mlive[s] for s in com if s in Mlive}, {"mom": X.mom12_1, "rev": X.rev60}, X.COMMODITIES)
     rows.sort(key=lambda r: (r["sig"]["rev"] is None, -(r["sig"]["rev"] or 0)))
     today["commodity"] = rows
@@ -394,8 +396,8 @@ def asset_side(inp, log):
         for k, row in month.items():
             row["sig"]["cvm"] = sc.get(k)
         p[d] = month
-    recs["bond"] = T.test_model(p, "cvm", min_names=10, top=1 / 3, funded=False)
-    recs["bond_mom"] = T.test_model(p, "mom", min_names=10, top=1 / 3, funded=False)
+    recs["bond"] = T.test_model(p, "cvm", min_names=10, top=1 / 3, funded=False, kind="funds", survivor="free")
+    recs["bond_mom"] = T.test_model(p, "mom", min_names=10, top=1 / 3, funded=False, kind="funds", survivor="free")
     recs["bond_parts"] = {n: T.test_model(p, n, min_names=10, top=1 / 3)["verdict"] for n in ("carry", "value")}
     # today's bond ranks use each country's latest month (some publish a month late)
     rows = []

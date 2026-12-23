@@ -762,6 +762,7 @@ def run(event=None, context=None):
                    "record": r["record"] and {k: (r4(v) if not isinstance(v, list) else [{kk: (r4(vv) if C.is_num(vv) else vv) for kk, vv in e.items()} for e in v])
                                               for k, v in r["record"].items()},
                    "portfolio": {k: ({kk: r4(vv) for kk, vv in v.items()} if isinstance(v, dict) else v) for k, v in port.items()} or None,
+                   "strict": r.get("strict"),
                    "most_picked": [{"s": s, "n": names.get(s, s), "picked": a["picked"], "beat_bills": r4(a["beat_bills"], 3),
                                     "avg_excess": r4(a["avg_excess"]), "beat_group": r4(a["beat_group"], 3)} for s, a in best_assets]}
         for row in tables.get(g, []):

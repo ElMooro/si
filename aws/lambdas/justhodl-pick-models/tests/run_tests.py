@@ -8,6 +8,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "source")
 sys.path.insert(0, SRC)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))
 
 
 def load(name):
@@ -263,6 +264,46 @@ def monthly_top_keeps_the_leavers_and_what_came_next():
     doc, record, full, hist = B.build(synth_inputs(), "2026-12-19T00:00:00+00:00", log=lambda *_: None)
     assert full["monthly_top"][-1][0] == "2026-11-30" and len(full["monthly_top"][100][1]) == 10
 
+
+
+@test
+def strict_record_counts_costs_from_the_names_replaced():
+    rows = [(i, i / 1000, "T%d" % i) for i in range(50)]
+    m = T.one_month(rows)
+    assert sorted(m["names"]) == sorted("T%d" % i for i in range(40, 50))
+    months, d = [], []
+    for y in range(1996, 2026):
+        for mo in range(1, 13):
+            d.append("%04d-%02d-28" % (y, mo))
+    for k, day in enumerate(d):
+        base = 0.008 + (0.02 if k % 2 else -0.02)
+        months.append((day, {"pick": base + 0.003 + (0.004 if k % 3 == 0 else -0.002), "all": base,
+                             "names": ["A", "B", "C", "D"] if k % 12 else ["A", "B", "C", "E"]}))
+    st = T.strict_of(months, "funds", "free")
+    assert st["verdict"] in ("pass", "after_costs") and st["late"]["turnover_m"] < 0.1 and st["late"]["cost_ann"] < 0.001
+    churn = [(day, dict(m, names=["N%d" % k])) for k, (day, m) in enumerate(months)]
+    assert T.strict_of(churn, "stocks", "partly")["late"]["cost_ann"] > st["late"]["cost_ann"]
+
+
+@test
+def depth_under_record_high_needs_three_years():
+    class Sx:
+        def __getattr__(self, k):
+            if k.startswith("_"):
+                raise AttributeError(k)
+            return {}
+    s = Sx()
+    s.close = {}
+    s.vol = {}
+    s.ret = {}
+    days = []
+    for y in range(2000, 2005):
+        for mo in range(1, 13):
+            days.append("%04d-%02d-28" % (y, mo))
+    for k, day in enumerate(days):
+        s.close[day] = 100.0 if k < 30 else 50.0
+    assert H.price_signals(s, days[20], {}).get("athdeep") is None
+    assert abs(H.price_signals(s, days[40], {})["athdeep"] - 0.5) < 1e-9
 
 if __name__ == "__main__":
     ok = 0

@@ -234,6 +234,21 @@ def pct_ranks(vals):
     return out
 
 
+def fund_only_line(ln):
+    """A theme's line from its own fund prices only (strict test, 2026-12-23): the unbroken run of fund-priced months at the end of
+    the line, with the month before its first fund return as the starting level. Before the fund existed the line came from today's
+    basket of stocks, which only holds the names that lasted, so a test on it meets survivors."""
+    ks = sorted(ln)
+    start = None
+    for i in range(len(ks) - 1, 0, -1):
+        if ln[ks[i]][1] != "fund" or months_between(ks[i - 1], ks[i]) != 1:
+            break
+        start = i - 1
+    if start is None:
+        return {}
+    return {k: ln[k] for k in ks[start:]}
+
+
 def momentum_measures(line, spx, ym):
     m = {"m1": rel(line, spx, ym, 1), "m3": rel(line, spx, ym, 3), "m6": rel(line, spx, ym, 6),
          "m12_1": rel(line, spx, ym, 12, skip=1)}

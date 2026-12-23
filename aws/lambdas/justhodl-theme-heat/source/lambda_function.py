@@ -24,6 +24,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import gzip
+import strict_test as S
 import json
 import math
 import os
@@ -295,13 +296,14 @@ def run(event=None):
             time.sleep(0.2)
         wiki[art] = {"m": m, "d": dd}
     # ---- monthly panel (history)
-    lines, vols, wsurge = {}, {}, {}
+    lines, vols, wsurge, etf_ms = {}, {}, {}, {}
     for th in THEMES:
         etf_m = [{k: v for k, v in monthly[e].items() if k < cur_month} for e in th["etfs"] if e in monthly]
         bas_m = [{k: v for k, v in monthly[n].items() if k < cur_month} for n in th["basket"] if n in monthly]
         prox = th.get("proxy")
         prox_m = {k: v for k, v in monthly[prox].items() if k < cur_month} if prox and prox in monthly else None
         lines[th["id"]] = B.theme_line(etf_m, bas_m, prox_m)
+        etf_ms[th["id"]] = etf_m
         vsrc = bas_m if len(bas_m) >= 3 else etf_m
         vols[th["id"]] = B.vol_surge_monthly(vsrc, min_names=3 if len(bas_m) >= 3 else 1)
         if th["wiki"]:
@@ -370,6 +372,37 @@ def run(event=None):
         a_w = sum(f[k] for k in worst) / len(worst)
         cold["spreads"][ym], cold["top"][ym], cold["all"][ym] = a_w - a_all, a_w, a_all
     rec["coldest"] = {"set": B.period_stats(cold, B.TEST_FROM, B.TRAIN_END), "judged": B.period_stats(cold, B.JUDGE_FROM, "9999")}
+    # strict test (2026-12-23, aws/shared/strict_test.py): the same rule after trading costs, and again on fund prices only
+    try:
+        rows_pub = [(ym, bt["picks"][ym], bt["top"][ym], bt["all"][ym]) for ym in sorted(bt["top"])]
+        pub = S.strict_record(rows_pub, kind="theme", survivor="risk", set_from=B.TEST_FROM,
+                              note="as published: before each theme's fund existed its line is today's basket of stocks")
+        panel_f, fwd_f = {}, {}
+        for th in THEMES:
+            if th["kind"] != "theme":
+                continue
+            lf = B.fund_only_line(lines[th["id"]])
+            if not lf:
+                continue
+            vf = B.vol_surge_monthly(etf_ms.get(th["id"]) or [], min_names=1)
+            for ym in months:
+                if ym not in lf:
+                    continue
+                m = B.momentum_measures(lf, spx_m, ym)
+                if m["m12_1"] is None:
+                    continue
+                m["vol"] = vf.get(ym)
+                nx = B.add_months(ym, 1)
+                panel_f.setdefault(ym, {})[th["id"]] = m
+                fwd_f.setdefault(ym, {})[th["id"]] = (lf[nx][0] / lf[ym][0] - 1) if nx in lf else None
+        btf = B.backtest(panel_f, fwd_f, variant, att_w, train + judge)
+        rows_f = [(ym, btf["picks"][ym], btf["top"][ym], btf["all"][ym]) for ym in sorted(btf["top"])]
+        fo = S.strict_record(rows_f, kind="theme", survivor="free", set_from=B.TEST_FROM,
+                             note="fund prices only: a theme counts from its own fund's first full year, signal and returns alike")
+        fo["themes_by_month"] = round(sum(len(panel_f.get(k, {})) for k in btf["picks"]) / max(1, len(btf["picks"])), 1)
+        rec["strict"] = {"version": S.VERSION, "published": pub, "fund_only": fo, "verdict": fo["verdict"], "words": fo["words"]}
+    except Exception as e:  # noqa: BLE001 - the strict test must never stop the daily file
+        rec["strict"] = {"error": str(e)[:200]}
     # readership: added on top of the rule, set 2016-07..2020-12, judged 2021 on
     wtrain = [m for m in months if "2016-07" <= m <= B.WIKI_TRAIN_END]
     wjudge = [m for m in months if m > B.WIKI_TRAIN_END]

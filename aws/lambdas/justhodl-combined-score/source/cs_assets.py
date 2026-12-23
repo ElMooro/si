@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 
 import cs_core as C
+import strict_test as S
 import cs_universe as U
 from short_rates import carry_forward
 
@@ -221,6 +222,27 @@ def top_third_curve(scores, rets, months, last_full):
     return curve, [[y, round(v[0] - 1, 4), round(v[1] - 1, 4)] for y, v in sorted(yrs.items())]
 
 
+def strict_top_third(scores, rets, months, last_full):
+    """The fund risk officer's bar (aws/shared/strict_test.py, 2026-12-23) on the top third of markets: trading costs from the
+    markets replaced each month (fund cost table), markets as they traded at the time (no survivors), and the luck bar."""
+    rows = []
+    for k in months:
+        if not (C.TRAIN_START <= k <= last_full):
+            continue
+        nk = C.next_month(k)
+        live = [(scores[a][k], rets[a][nk], a) for a in scores if C.finite(scores[a].get(k)) and C.finite(rets[a].get(nk))]
+        if len(live) < 9:
+            continue
+        live.sort(key=lambda x: (-x[0], x[2]))
+        n3 = max(3, len(live) // 3)
+        rows.append((k, [a for _, _, a in live[:n3]], C.mean([r for _, r, _ in live[:n3]]), C.mean([r for _, r, _ in live])))
+    try:
+        return S.strict_record(rows, kind="funds", survivor="free", set_from=C.TRAIN_START,
+                               note="markets, funds, bonds, commodities and coins as they traded each month")
+    except Exception as e:  # noqa: BLE001 - never stop the daily file
+        return {"error": str(e)[:200]}
+
+
 def test_record(pct, scores, fwd, rets, rf, months, last_full, classes):
     out = {}
     for name, lo, hi in (("train", C.TRAIN_START, C.TRAIN_END), ("test", "2011-01", last_full)):
@@ -292,6 +314,7 @@ def test_record(pct, scores, fwd, rets, rf, months, last_full, classes):
                      "ic_pos_pct": round(100.0 * sum(1 for x in ics if x > 0) / len(ics)) if ics else None,
                      "buy_minus_sell_t": r3(C.tstat(spread_m)), "buckets": b, "long_or_cash": lfo, "spx": sp,
                      "top_third": C.excess_perf(top, None), "all_equal": C.excess_perf(allm, None)}
+    out["strict"] = strict_top_third(scores, rets, months, last_full)
     te = out.get("test") or {}
     ok_ic = C.finite(te.get("ic_t")) and te["ic_t"] >= 2.0
     bk = te.get("buckets") or {}

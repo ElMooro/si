@@ -9,6 +9,7 @@ from datetime import date, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))
 import th_build as B  # noqa: E402
 import th_catalog as C  # noqa: E402
 
@@ -27,6 +28,17 @@ def days(start, n):
             out.append(d.isoformat())
         d += timedelta(days=1)
     return out
+
+
+@test
+def fund_only_line_keeps_the_unbroken_run_of_fund_months():
+    ln = {"2001-01": (1.0, "basket"), "2001-02": (1.1, "basket"), "2001-03": (1.2, "fund"), "2001-04": (1.3, "fund"),
+          "2001-05": (1.25, "fund")}
+    fo = B.fund_only_line(ln)
+    assert sorted(fo) == ["2001-02", "2001-03", "2001-04", "2001-05"]
+    assert B.fund_only_line({"2001-01": (1.0, "basket"), "2001-02": (1.1, "basket")}) == {}
+    gap = {"2001-01": (1.0, "fund"), "2001-03": (1.1, "fund"), "2001-04": (1.2, "fund")}
+    assert sorted(B.fund_only_line(gap)) == ["2001-03", "2001-04"]
 
 
 @test
@@ -197,6 +209,7 @@ def whole_run_on_made_up_bars():
     assert look["tickers"] and look["themes"]
     json.loads(gzip.decompress(store[L.BANK]))
     assert doc["record"]["inflows"]["verdict"] == "too short to test"
+    assert "fund_only" in doc["record"]["strict"] and doc["record"]["strict"]["published"]["survivor"] == "risk"
 
 
 if __name__ == "__main__":

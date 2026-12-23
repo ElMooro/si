@@ -223,6 +223,20 @@ def price_signals(s, d, mkt):
     hi = [s.close.get(shift(d, -k)) for k in range(0, 12)]
     hi = [x for x in hi if x]
     out["high52"] = c / max(hi) if len(hi) >= 10 else None
+    # strict check of the buy checklist's "50% or more under its record high" rule (2026-12-23) on members of each month:
+    # depth under the highest month-end close so far (needs 3 years of closes); deeper ranks higher
+    rm = getattr(s, "_runmax", None)
+    if rm is None:
+        rm, top, n = {}, 0.0, 0
+        for m in sorted(s.close):
+            x = s.close[m]
+            if x:
+                top = max(top, x)
+                n += 1
+                rm[m] = (top, n)
+        s._runmax = rm
+    hv = rm.get(d)
+    out["athdeep"] = (1 - c / hv[0]) if hv and hv[1] >= 36 and hv[0] > 0 else None
     v = s.vol.get(d)
     out["lowvol"] = -v if v else None
     # 36-month regression on the average member's monthly move: beta and residual momentum

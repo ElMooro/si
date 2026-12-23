@@ -29,6 +29,7 @@ top-pick portfolio rebalanced monthly against the S&P 500.
 from __future__ import annotations
 
 import math
+import strict_test as S
 
 HORIZONS = (1, 3, 6, 12)
 K = 24                 # look-alike months kept
@@ -584,7 +585,7 @@ def walk_forward(zb, paths, usual, groups, test_from=TEST_FROM, test_to=None, to
             r_all = [x for x in r_all if x is not None]
             r_b = paths.ret1(bench, ti) if bench in paths.L else None
             if r_top and r_all and r_b is not None:
-                res[g]["curve"].append((t, sum(r_top) / len(r_top), sum(r_all) / len(r_all), r_b))
+                res[g]["curve"].append((t, sum(r_top) / len(r_top), sum(r_all) / len(r_all), r_b, list(top)))
         timeline.append(tl)
     out = {}
     for g in groups:
@@ -641,7 +642,16 @@ def walk_forward(zb, paths, usual, groups, test_from=TEST_FROM, test_to=None, to
                       "group": {"cagr": cagr(ga[-1]), "max_dd": mdd(ga), "vol": vol(2)},
                       "bench": {"cagr": cagr(gb[-1]), "max_dd": mdd(gb), "vol": vol(3)},
                       "series": [[r[0], round(a, 4), round(b, 4), round(c, 4)] for r, a, b, c in zip(curve, gt, ga, gb)]}
-        out[g] = {"ic": summ, "record": rec, "portfolio": cstats,
+        # strict test (2026-12-23, aws/shared/strict_test.py): costs from the names replaced each month, survivors, luck
+        try:
+            kind = "stocks" if g in ("stocks", "industries") else "funds"
+            surv = "free" if g in ("assets", "sectors") else "partly"
+            strict = S.strict_record([(c[0], c[4], c[1], c[2]) for c in curve], kind=kind, survivor=surv, set_from="2001-01",
+                                     note="top picks each month against the group's equal weight; ETFs and stocks are today's list "
+                                          "(stocks: members of each month), so names that closed early are missing")
+        except Exception as e:  # noqa: BLE001
+            strict = {"error": str(e)[:200]}
+        out[g] = {"ic": summ, "record": rec, "portfolio": cstats, "strict": strict,
                   "asset": {s: {"picked": a["n"], "beat_bills": a["hit"] / a["n"], "avg_excess": a["sum"] / a["n"],
                                 "beat_group": (a["beat"] / a["beat_n"]) if a["beat_n"] else None}
                             for s, a in R["asset"].items()},

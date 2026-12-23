@@ -23,6 +23,7 @@ def text(*parts):
 
 def load(name):
     sys.path.insert(0, os.path.join(ENGINE, 'source'))
+    sys.path.insert(0, os.path.join(ENGINE, '..', '..', 'shared'))
     spec = importlib.util.spec_from_file_location(name + '_under_test', os.path.join(ENGINE, 'source', name + '.py'))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

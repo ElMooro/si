@@ -17,6 +17,7 @@ The composite is the average rank of the models judged "edge" on 1996-2010 alone
 from __future__ import annotations
 
 import math
+import strict_test as S
 
 SPLIT = "2011-01-01"
 TOP = 0.2
@@ -83,7 +84,8 @@ def one_month(rows, min_names=MIN_NAMES, top=TOP):
     picks = [r[1] for r in rows[:k]]
     allr = [r[1] for r in rows]
     pa, aa = mean(picks), mean(allr)
-    return {"pick": pa, "all": aa, "ex": pa - aa, "ic": spearman([r[0] for r in rows], [r[1] for r in rows]), "n": len(rows)}
+    return {"pick": pa, "all": aa, "ex": pa - aa, "ic": spearman([r[0] for r in rows], [r[1] for r in rows]), "n": len(rows),
+            "names": [r[2] for r in rows[:k]]}
 
 
 CASH = {}        # {signal month end: the Treasury bill return of the month after it}, set once a run
@@ -173,11 +175,19 @@ def verdict(rec):
     return "none"
 
 
-def test_model(panel, name, sign=1, min_names=MIN_NAMES, top=TOP, funded=True):
-    """funded=False: the returns are already over cash (currency-hedged bonds)."""
+def strict_of(months, kind="stocks", survivor="partly"):
+    """the fund risk officer's bar (aws/shared/strict_test.py): costs from the names replaced each month, survivors, luck"""
+    rows = [(d, m.get("names"), m["pick"], m["all"]) for d, m in months if m]
+    return S.strict_record(rows, kind=kind, survivor=survivor)
+
+
+def test_model(panel, name, sign=1, min_names=MIN_NAMES, top=TOP, funded=True, kind="stocks", survivor="partly"):
+    """funded=False: the returns are already over cash (currency-hedged bonds). kind / survivor: the strict test's cost table
+    and how the names were chosen (stocks: S&P 500 members of each month, early years missing part of the leavers)."""
     days = sorted(panel)
     months = [(d, one_month(month_rows(panel[d], name, "f1", sign), min_names, top)) for d in days]
     rec = split(months, funded=funded)
+    rec["strict"] = strict_of(months, kind, survivor)
     hz = {}
     for h in ("f3", "f12"):
         ex = []

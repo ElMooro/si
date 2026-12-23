@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "source"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 import rb_core as C  # noqa: E402
 import rb_universe as U  # noqa: E402
 
@@ -184,6 +185,7 @@ def t_walk_forward_finds_a_planted_link():
     # UP is picked more often after wide spreads; its picks beat bills more often than DOWN's
     assert a.get("UP", {}).get("picked", 0) > 0
     assert g["portfolio"] and g["portfolio"]["months"] > 200
+    assert g["strict"]["kind"] == "funds" and g["strict"]["survivor"] == "partly" and g["strict"]["late"]["months"] > 150
     assert tl[0]["m"] == "2001-01" and "test" in tl[0]["top"]
     assert time.time() - t0 < 120
 

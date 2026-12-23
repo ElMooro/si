@@ -86,6 +86,8 @@ def build_assets_on_random_walks():
     # random walks: no tool should look strong out of sample on average, and weights are frozen numbers that sum to one
     assert abs(sum(out["weights"].values()) - 1.0) < 1e-6 or not out["weights"]
     assert out["record"]["test"]["months"] > 150
+    st = out["record"]["strict"]
+    assert st["kind"] == "funds" and st["survivor"] == "free" and st["verdict"] in ("pass", "after_costs", "weak", "fails", "untested")
 
 
 @test
