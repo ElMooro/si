@@ -39,6 +39,14 @@ def test_the_recorded_split_explains_a_wider_ratio():
     assert sh.heal_closes("SITM", ["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"], c, **QUIET) == [] and c[0] == 420.0
 
 
+def test_a_stored_file_joined_to_newer_closes_breaks_before_the_split_day():
+    c = [450.0, 453.0, 151.5, 152.0]                          # stored before the split; the join stands four weeks ahead of it
+    assert [(e["date"], e["factor"]) for e in sh.heal_closes("SOXX", days(10, 4), c, recorded=REC, **QUIET)] == [("2026-10-03", 0.333333)]
+    assert c == [150.0, 151.0, 151.5, 152.0]
+    # the split came first: a later move of the same size is no split
+    assert sh.heal_closes("ETHA", days(12, 4), [60.0, 60.0, 181.0, 182.0], recorded=REC, **QUIET) == []
+
+
 def test_a_crash_stays_a_crash():
     said = []
     for month, close, volumes, rec, why in (

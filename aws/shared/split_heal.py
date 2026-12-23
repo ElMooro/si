@@ -5,7 +5,7 @@ count and reads as a 50 to 98% fall: SOXX, MTUM, SNDK and CRWD all carried one. 
 heal_splits; these callers keep closes, not volumes, so the test is stricter:
 
   * the one-session ratio must land within 3% of a common split ratio (2:1 to 50:1, either way), or within 10% when the
-    warehouse has recorded a split of that ratio for the ticker within a week (the price moves on split days too);
+    warehouse has recorded a split of that ratio for the ticker within a week, or soon after (see _near);
   * where the recorded list covers the day and names no such split, the move is real and nothing is touched;
   * where volumes are given, trading that rose far more than the split explains is a crash.
 
@@ -19,6 +19,7 @@ RATIOS = [float(x) for x in (2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50
 COMMON_RATIOS = [1 / x for x in RATIOS] + RATIOS
 TOL, TOL_RECORDED = math.log(1.03), math.log(1.10)
 NEAR_DAYS = 7
+JOIN_DAYS = 120         # how long before a recorded split a stored file may have ended
 MAX_GAP = 5             # rows further apart may be two different listings of one ticker
 RECORDED_KEY = "data/warm/katlin/splits.json"
 
@@ -43,8 +44,11 @@ def load_recorded(s3, bucket):
         return None
 
 
-def _near(a, b):
-    return abs((date.fromisoformat(a[:10]) - date.fromisoformat(b[:10])).days) <= NEAR_DAYS
+def _near(split_day, jump_day):
+    """The jump stands on the split's day, or before it: a stored history joined to newer closes changes its share count
+    where the two meet, not on the split day (MTUM's 4:1 of Nov 5 stood at Oct 16, the last day of the stored file)."""
+    after = (date.fromisoformat(split_day[:10]) - date.fromisoformat(jump_day[:10])).days
+    return -NEAR_DAYS <= after <= JOIN_DAYS
 
 
 def _crash(volumes, i, j, factor):

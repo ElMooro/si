@@ -32,7 +32,7 @@ from census_lib import (tech_series, beta_vs, momentum, mom_12_1,
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 import split_heal
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 BUCKET = "justhodl-dashboard-live"
 S3 = boto3.client("s3", region_name="us-east-1")
 FMP_KEY = __import__("os").environ.get(
