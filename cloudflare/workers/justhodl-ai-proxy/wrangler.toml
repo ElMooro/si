@@ -45,3 +45,8 @@ new_sqlite_classes = ["AiRequestGuard"]
 
 # AI_CHAT_TOKEN and portfolio credentials remain encrypted Worker Secrets set
 # by the GitHub Actions deploy workflow from AWS SSM.
+
+# The site's sign-in door (src/door-pass.js): its mode is read from KV; DOOR_KEY and DOOR_PASS are secrets from AWS SSM.
+[[kv_namespaces]]
+binding = "USER_DATA"
+id = "43a046649f05407dac2b9e50a489e2e9"

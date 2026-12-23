@@ -58,7 +58,7 @@ test('a changed row is quoted under the new ticker', () => {
 test('the worker change is three ledgered hunks and both preservation chains know it', () => {
   const hash = s => require('node:crypto').createHash('sha256').update(s).digest('hex');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-ticker-changes/transition.json'), 'utf8'));
-  const raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
+  const raw = require('./helpers/worker-userstore-preservation.cjs').peelSignInDoor(fs.readFileSync(path.join(ROOT, t.path), 'utf8'), t.path);   // 2026-12-23: the sign-in door is the newest layer
   assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 3);
   assert.equal(hash(require('./helpers/worker-userstore-preservation.cjs').peelTickerChanges(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /peel_ticker_changes\(raw, file\)/);

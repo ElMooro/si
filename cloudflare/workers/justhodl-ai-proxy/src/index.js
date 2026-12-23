@@ -28,6 +28,8 @@
  * CORS preflight (OPTIONS) handled at the Worker; never reaches Lambda.
  */
 
+import { doorCheck, doorKeys } from './door-pass.js';
+
 const LAMBDA_AI_CHAT     = 'https://zh3c6izcbzcqwcia4m6dmjnupy0dbnns.lambda-url.us-east-1.on.aws/';
 const LAMBDA_AI_RESEARCH = 'https://obcsgkzlvicwc6htdmj5wg6yae0tfmya.lambda-url.us-east-1.on.aws/';
 const LAMBDA_INVESTOR_AGENTS = 'https://7qufoauxzhqwnrsmdjjwt46wy40zzdyp.lambda-url.us-east-1.on.aws/';
@@ -708,7 +710,7 @@ async function handleAgent(request, env, origin, agentKey, subPath) {
 // Forward /brain and /journal to the data-proxy worker (server-side, so browser
 // adblock/extension filters on *.workers.dev don't apply). Passes through method,
 // body, query string, and the brain pin header. Re-adds CORS for the browser.
-async function handleDataProxy(request, origin, path, search) {
+async function handleDataProxy(request, origin, path, search, env) {
   try {
     const upstream = DATA_PROXY + path + (search || '');
     const init = { method: request.method, headers: {} };
@@ -718,6 +720,7 @@ async function handleDataProxy(request, origin, path, search) {
     // Supabase Bearer token (or the service secret). Forward both so the bridge is not an auth bypass.
     const az = request.headers.get('Authorization'); if (az) init.headers['Authorization'] = az;
     const st = request.headers.get('X-JH-Service-Token'); if (st) init.headers['X-JH-Service-Token'] = st;
+    const { key } = await doorKeys(env || {}); if (key) init.headers['X-JH-Door'] = key;      // checked here already
     if (request.method !== 'GET' && request.method !== 'HEAD') init.body = await request.text();
     const r = await fetch(upstream, init);
     const text = await r.text();
@@ -901,6 +904,10 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
+    // 2026-12-23 (Khalid: "Yes, add a sign-in"): when the site's door is on, only its owner is answered (door-pass.js).
+    const shut = await doorCheck(request, env, ctx, { name: 'api', headers: corsHeaders(origin) });
+    if (shut) return shut;
+
     // AI control routes authenticate independently of Origin. CORS determines
     // whether browser JavaScript can read the response, never who may act.
     if (path === '/ai' || path.startsWith('/ai/')) {
@@ -925,7 +932,7 @@ export default {
     // api.justhodl.ai is on the user's own domain and never blocked. Worker→worker
     // server-side fetch is unaffected by browser filters.
     if (['/brain', '/journal', '/brain-debug', '/brain-purge', '/private-artifact', '/plan/self', '/plan/service', '/create-checkout', '/billing-portal', '/ask'].includes(path) || path.startsWith('/owner-api/')) {
-      return handleDataProxy(request, origin, path, url.search);
+      return handleDataProxy(request, origin, path, url.search, env);
     }
 
     // /agent/<key>[/<subpath>]

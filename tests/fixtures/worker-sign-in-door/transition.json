@@ -1,0 +1,20 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-23 (Khalid: \"Yes, add a sign-in\"): when the site's door is on, the data proxy answers only the owner's cookie, our own Workers and engines and the service role (door-pass.js); its bucket reads carry the value the bucket policy asks for. Nothing else in the Worker changes.",
+ "before_sha256": "1f26bdc46af77e90d2d0007bd74cbb591d6c0178a15b02534a5f46b599293658",
+ "after_sha256": "d8fda36fea9493c65d9bc62fa7bf2088fddf6150a829fd4d0a9f79f3a7183615",
+ "replacements": [
+  {
+   "before": "import { crawlerGate } from \"./crawler-gate.js\";\n\n",
+   "after": "import { crawlerGate } from \"./crawler-gate.js\";\nimport { doorCheck, openBucket } from \"./door-pass.js\";\n\n"
+  },
+  {
+   "before": "    \"Access-Control-Allow-Headers\": \"Authorization, Content-Type, If-None-Match, If-Modified-Since, X-Brain-Pin, X-Requested-With, X-JH-Service-Token\",\n",
+   "after": "    \"Access-Control-Allow-Headers\": \"Authorization, Content-Type, If-None-Match, If-Modified-Since, X-Brain-Pin, X-Requested-With, X-JH-Service-Token, X-JH-Pass\",\n"
+  },
+  {
+   "before": "    if (refused) return refused;\n    if (url.pathname.startsWith('/api/v1/factory/')) return factoryGateway(request, env, url, { resolveIdentity, aiLambdaUrl, corsHeaders, boundedBody, jsonResp });\n",
+   "after": "    if (refused) return refused;\n    // 2026-12-23 (Khalid: \"Yes, add a sign-in\"): the site is one person's. When the door is on, only the owner's cookie,\n    // our own Workers, engines and the service role are answered (door-pass.js). Stripe's calls carry their own signature.\n    await openBucket(env);\n    const shut = await doorCheck(request, env, ctx, { name: \"data\", open: [\"/stripe-webhook\"], headers: corsHeaders() });\n    if (shut) return shut;\n    if (url.pathname.startsWith('/api/v1/factory/')) return factoryGateway(request, env, url, { resolveIdentity, aiLambdaUrl, corsHeaders, boundedBody, jsonResp });\n"
+  }
+ ]
+}

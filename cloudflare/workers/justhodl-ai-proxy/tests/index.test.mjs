@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const source = await readFile(new URL('../src/index.js', import.meta.url), 'utf8');
+const pass = await readFile(new URL('../src/door-pass.js', import.meta.url), 'utf8');
+const source = (await readFile(new URL('../src/index.js', import.meta.url), 'utf8'))
+  .replace("'./door-pass.js'", "'data:text/javascript;base64," + Buffer.from(pass).toString('base64') + "'");
 const moduleUrl = 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
 const { default: worker, AiRequestGuard } = await import(moduleUrl);
 

@@ -53,7 +53,17 @@ function peelMassiveStandin(raw,file){
 // layer, taken off first, inside peelCoinHistory.
 // 2026-12-22: peel the changed tickers on /yf-ohlc (hunks and hashes in fixtures/worker-ticker-changes); the newest layer, taken off
 // first, inside peelCryptoDeep.
+// 2026-12-23: peel the sign-in door's check (hunks and hashes in fixtures/worker-sign-in-door); the newest layer, taken off
+// first, inside peelTickerChanges.
+function peelSignInDoor(raw,file){
+ const t=require('../fixtures/worker-sign-in-door/transition.json');
+ if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'sign-in door hunk');raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelTickerChanges(raw,file){
+ raw=peelSignInDoor(raw,file);
  const t=require('../fixtures/worker-ticker-changes/transition.json');
  if(file!==t.path||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,'ticker changes hunk');raw=raw.replace(e.after,()=>e.before);}
@@ -94,4 +104,4 @@ function peelStaleTail(raw,file){
  return raw;
 }
 function normalize(raw,file){raw=peelStaleTail(raw,file);raw=peelMassiveStandin(raw,file);raw=peelCryptoTape(raw,file);raw=peelCrawlerGate(raw,file);raw=peelEdgeRevalidate(raw,file);raw=peelHeatRange(raw,file);const t=manifest.entries[file];if(!t)return raw;assert.equal(hash(raw),t.after_sha256,file);for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file);raw=raw.replace(e.after,e.before);}assert.equal(hash(raw),t.before_sha256,file);assert.equal(raw,fs.readFileSync(path.join(R,t.before_path),'utf8'),file);return raw;}
-module.exports={normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges};
+module.exports={normalize,manifest,peelDeepIntraday,peelCoinHistory,peelCryptoDeep,peelTickerChanges,peelSignInDoor};

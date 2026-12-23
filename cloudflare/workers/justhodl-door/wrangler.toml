@@ -1,0 +1,34 @@
+name = "justhodl-door"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# The sign-in door of justhodl.ai (Khalid, 2026-12-23: "Yes, add a sign-in"). It stands in front of every page. The more
+# specific routes of justhodl-data-proxy (/data/*, /api/v1/*, ...) still win over these two and ask the same question
+# themselves (src/door-pass.js). Off / watch / on is a value in KV, not a deploy: .github/workflows/site-door.yml.
+workers_dev = false
+routes = [
+  { pattern = "justhodl.ai/*", zone_name = "justhodl.ai" },
+  { pattern = "www.justhodl.ai/*", zone_name = "justhodl.ai" }
+]
+
+[observability]
+enabled = true
+
+[vars]
+SUPABASE_URL = "https://bdmjenqcyvzouusfcgow.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_W6V6OaQ9aXvpVVV9k4Lrpg_pCPuBLvB"
+
+[[kv_namespaces]]
+binding = "USER_DATA"
+id = "43a046649f05407dac2b9e50a489e2e9"
+
+[[services]]
+binding = "DATA_PROXY"
+service = "justhodl-data-proxy"
+
+[[services]]
+binding = "AI_PROXY"
+service = "justhodl-ai-proxy"
+
+# Secrets attached by deploy-workers.yml from AWS SSM: ADMIN_TOKEN (the door's own values are made from it) and
+# DOOR_OWNER (the owner's address, so that it is not written in this public repository).

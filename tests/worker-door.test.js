@@ -1,0 +1,121 @@
+'use strict';
+// The sign-in door (Khalid, 2026-12-23: "Yes, add a sign-in"; 2026-11-29: "i dont wanna get locked out of it").
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), { pathToFileURL } = require('node:url');
+const W = path.join(__dirname, '../cloudflare/workers');
+const read = (w, f) => fs.readFileSync(path.join(W, w, 'src', f), 'utf8');
+// The Worker's modules import each other by "./x.js": loaded here as one chain of data: modules.
+const asData = (s) => 'data:text/javascript;base64,' + Buffer.from(s).toString('base64');
+function load(worker) {
+  let s = read(worker, 'index.js');
+  for (const f of ['door-pass.js', 'engine-hosts.js', 'shim.js', 'page.js']) s = s.replace(`'./${f}'`, `'${asData(read(worker, f))}'`);
+  return import(asData(s));
+}
+const pass = () => import(asData(read('justhodl-door', 'door-pass.js')));
+const ADMIN = 'test-admin-secret-0123456789', OWNER = 'owner@example.test', SITE = 'https://justhodl.ai';
+class KV { constructor(o) { this.m = new Map(Object.entries(o || {})); } async get(k) { return this.m.has(k) ? this.m.get(k) : null; } async put(k, v) { this.m.set(k, String(v)); } async delete(k) { this.m.delete(k); } }
+const env = (kv) => ({ ADMIN_TOKEN: ADMIN, DOOR_OWNER: OWNER, SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'k', USER_DATA: new KV(kv), DATA_PROXY: { fetch: async (r) => new Response(r.url + '|' + (r.headers.get('X-JH-Door') ? 'vouched' : 'bare') + '|' + r.headers.get('Cookie')) }, AI_PROXY: { fetch: async (r) => new Response(r.url + '|' + r.headers.get('Origin')) } });
+globalThis.HTMLRewriter = globalThis.HTMLRewriter || class { on(_, h) { this.h = h; return this; } transform(r) { let put = ''; this.h.element({ prepend: (t) => { put = t; } }); return new Response(r.body.pipeThrough(new TransformStream({ transform(c, k) { k.enqueue(new TextEncoder().encode(new TextDecoder().decode(c).replace('<head>', '<head>' + put))); } })), r); } };
+const USERS = { ['owner'.padEnd(24, 'a')]: { id: 'u1', email: OWNER, email_confirmed_at: 'x' }, ['guest'.padEnd(24, 'a')]: { id: 'u2', email: 'a@b.c', email_confirmed_at: 'x' }, ['loose'.padEnd(24, 'a')]: { id: 'u3', email: OWNER } };
+function world(t, { signInDown = false, mails = [] } = {}) {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = String(input.url || input), h = new Headers((init && init.headers) || input.headers);
+    if (url.includes('supabase.co')) { if (signInDown) return new Response('', { status: 522 }); const u = USERS[h.get('Authorization').slice(7)]; return u ? Response.json(u) : new Response('{}', { status: 401 }); }
+    if (url.includes('relayrelay')) { mails.push(JSON.parse(init.body)); return Response.json({ ok: true }); }
+    return new Response('<html><head></head><body>desk</body></html>', { headers: { 'Content-Type': 'text/html', ETag: 'W/"p"' } });
+  };
+  globalThis.__jhDoor = undefined;
+  t.after(() => { globalThis.fetch = real; });
+}
+const nav = (p, h) => new Request(SITE + p, { headers: { Accept: 'text/html', ...(h || {}) } });
+const post = (p, b, h) => new Request(SITE + '/_door/' + p, { method: 'POST', body: JSON.stringify(b || {}), headers: { Origin: SITE, ...(h || {}) } });
+
+test('every Worker carries the same door', () => {
+  const one = read('justhodl-door', 'door-pass.js');
+  for (const w of ['justhodl-data-proxy', 'justhodl-ai-proxy']) assert.equal(read(w, 'door-pass.js'), one, w);
+  for (const w of ['justhodl-data-proxy', 'justhodl-ai-proxy']) assert.match(read(w, 'index.js'), /const shut = await doorCheck\(request, env, ctx, \{ name:/, w + ' asks');
+});
+
+test('off changes nothing; on shows a stranger the sign-in page and gives no data, script or page away', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'off' });
+  assert.equal(await (await door.fetch(nav('/chart.html'), e)).text(), '<html><head></head><body>desk</body></html>');
+  globalThis.__jhDoor = undefined; e.USER_DATA.m.set('door:mode', 'on');
+  const page = await door.fetch(nav('/chart.html'), e), text = await page.text();
+  assert.equal(page.status, 401); assert.match(text, /\/_door\/door\.js/); assert.ok(!text.includes('desk')); assert.match(page.headers.get('Cache-Control'), /no-store/);
+  for (const p of ['/jh-chart.js', '/build-manifest.json', '/_door/p/data/x.json', '/_door/b/data/x.json']) assert.equal((await door.fetch(new Request(SITE + p), e)).status, 401, p);
+  assert.equal((await door.fetch(new Request(SITE + '/jh-landing.js'), e)).status, 200);
+});
+
+test('only the owner\'s own confirmed account is given the cookie, and the cookie opens the site', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'on' });
+  const ask = (who) => door.fetch(post('session', { access_token: who.padEnd(24, 'a') }), e);
+  assert.equal((await ask('guest')).status, 403); assert.equal((await ask('loose')).status, 403); assert.equal((await ask('nobody')).status, 401);
+  assert.equal((await door.fetch(post('session', { access_token: 'owner'.padEnd(24, 'a') }, { Origin: 'https://evil.example' }), e)).status, 405);
+  const ok = await ask('owner'); assert.equal(ok.status, 200);
+  const set = ok.headers.get('Set-Cookie'); assert.match(set, /^__Secure-jh_door=.*; Path=\/; Max-Age=15552000; Secure; HttpOnly; SameSite=Lax$/);
+  const Cookie = set.split(';')[0];
+  assert.match(await (await door.fetch(nav('/chart.html', { Cookie }), e)).text(), /<head><script src="\/_door\/shim\.js"><\/script>/);
+  assert.equal(await (await door.fetch(new Request(SITE + '/_door/p/series?id=a', { headers: { Cookie } }), e)).text(), 'https://justhodl-data-proxy.raafouis.workers.dev/series?id=a|vouched|null');
+  assert.equal(await (await door.fetch(new Request(SITE + '/_door/a/agent/bea', { headers: { Cookie } }), e)).text(), 'https://api.justhodl.ai/agent/bea|https://justhodl.ai');
+  assert.equal((await door.fetch(new Request(SITE + '/_door/f/' + 'a'.repeat(32) + '/', { headers: { Cookie } }), e)).status, 404, 'no relay to an address that is not ours');
+  assert.equal((await door.fetch(nav('/', { Cookie: Cookie.slice(0, -3) + 'abc' }), e)).status, 401);
+  globalThis.__jhDoor = undefined; e.USER_DATA.m.set('door:epoch', '1');
+  assert.equal((await door.fetch(nav('/', { Cookie }), e)).status, 401, 'signing out everywhere');
+});
+
+test('with the sign-in service down an e-mailed code still opens the site, once', async (t) => {
+  const mails = []; world(t, { signInDown: true, mails }); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'on', 'door:relay': 'https://relayrelayrelay.lambda-url.us-east-1.on.aws/' });
+  assert.equal((await door.fetch(post('session', { access_token: 'owner'.padEnd(24, 'a') }), e)).status, 503);
+  const { id } = await (await door.fetch(post('code/send'), e)).json(), code = mails[0].code.replace('-', '');
+  assert.match(mails[0].code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/); assert.ok(![...e.USER_DATA.m.values()].some((v) => v.includes(code)), 'the code itself is not kept');
+  assert.equal((await door.fetch(post('code/check', { id, code: 'AAAAAAAA' }), e)).status, 401);
+  const ok = await door.fetch(post('code/check', { id, code }), e); assert.equal(ok.status, 200);
+  assert.equal((await door.fetch(nav('/', { Cookie: ok.headers.get('Set-Cookie').split(';')[0] }), e)).status, 200);
+  assert.equal((await door.fetch(post('code/check', { id, code }), e)).status, 401);
+  let last; for (let i = 0; i < 7; i++) last = await door.fetch(post('code/send'), e); assert.equal(last.status, 429);
+});
+
+test('a fault in the door never opens it', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default;
+  assert.equal((await door.fetch(nav('/', { Cookie: '__Secure-jh_door=%' }), env({ 'door:mode': 'on' }))).status, 401);
+  globalThis.__jhDoor = undefined;
+  const broken = env(); Object.defineProperty(broken, 'USER_DATA', { get() { throw new Error('gone'); } });
+  assert.equal((await door.fetch(nav('/'), broken)).status, 503);
+});
+
+test('the pass and the service role are let through; watching refuses nobody', async () => {
+  const p = await pass(), e = env(), k = await p.doorKeys(e), ctx = { waitUntil() {} };
+  const ask = async (mode, headers) => { globalThis.__jhDoor = undefined; e.USER_DATA.m.set('door:mode', mode); return p.doorCheck(new Request('https://justhodl-data-proxy.raafouis.workers.dev/data/x.json', { headers }), e, ctx); };
+  assert.equal((await ask('on', {})).status, 401);
+  for (const h of [{ 'X-JH-Pass': k.pass }, { 'X-JH-Door': k.key }, { 'X-JH-Service-Token': ADMIN }]) assert.equal(await ask('on', h), null);
+  assert.equal((await ask('on', { 'X-JH-Pass': k.key })).status, 401);
+  assert.equal(await ask('watch', {}), null); assert.equal(await ask('off', {}), null);
+  assert.equal((await ask('off', { 'X-JH-Rehearse': k.pass })).status, 401); assert.equal(await ask('off', { 'X-JH-Rehearse': 'x' }), null);
+  assert.equal(new Set(Object.values(k)).size, 3);
+});
+
+test('the page script sends our own addresses through the door and leaves everyone else\'s alone', async () => {
+  const { SHIM } = await import(asData(read('justhodl-door', 'shim.js'))), calls = [];
+  class Req { constructor(u, o) { this.url = u && u.url && !o ? u.url : (u.url || u); this.credentials = (o && o.credentials) || u.credentials || 'same-origin'; } }
+  const win = { fetch(u, o) { calls.push([u.url || u, (o && o.credentials) || u.credentials]); }, addEventListener() {} };
+  class WS { constructor(u) { this.u = u; } }
+  const ctx = vm.createContext(Object.assign(win, { window: win, location: { origin: SITE, href: SITE + '/a.html' }, document: { baseURI: SITE + '/a.html', addEventListener() {} }, navigator: {}, URL, Request: Req, Object, WebSocket: WS }));
+  vm.runInContext(SHIM, ctx); const to = ctx.__jhDoor.to;
+  assert.equal(to('https://justhodl-data-proxy.raafouis.workers.dev/series?id=a:b&x=1'), SITE + '/_door/p/series?id=a:b&x=1');
+  assert.equal(to('wss://justhodl-data-proxy.raafouis.workers.dev/stream'), 'wss://justhodl.ai/_door/p/stream');
+  assert.equal(to('https://api.justhodl.ai'), SITE + '/_door/a/'); assert.equal(to('https://www.justhodl.ai/a.html'), SITE + '/a.html'); assert.equal(to('https://api.justhodl.ai?x=1'), SITE + '/_door/a/?x=1');
+  for (const b of ['https://justhodl-dashboard-live.s3.amazonaws.com/screener/data.json', 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/screener/data.json', 'https://s3.amazonaws.com/justhodl-dashboard-live/screener/data.json']) assert.equal(to(b), SITE + '/_door/b/screener/data.json');
+  assert.equal(to('https://6nkrwmk2ntjx54okqvtzokosb40whvfb.lambda-url.us-east-1.on.aws/?ticker=A'), SITE + '/_door/f/6nkrwmk2ntjx54okqvtzokosb40whvfb/?ticker=A');
+  for (const o of ['https://cdn.jsdelivr.net/x.js', '/data/x.json', 'data/x.json', 'https://justhodl-data-proxy.raafouis.workers.dev.evil.example/x', 'https://x.supabase.co/auth']) assert.equal(to(o), null, o);
+  ctx.fetch('/data/x.json', { credentials: 'omit' }); ctx.fetch('https://elsewhere.example/x', { credentials: 'omit' }); ctx.fetch('https://justhodl-data-proxy.raafouis.workers.dev/quotes');
+  assert.deepEqual(calls, [['/data/x.json', 'same-origin'], ['https://elsewhere.example/x', 'omit'], [SITE + '/_door/p/quotes', undefined]]);
+  assert.equal(new ctx.WebSocket('wss://justhodl-data-proxy.raafouis.workers.dev/stream').u, 'wss://justhodl.ai/_door/p/stream');
+});
+
+test('every engine address a page names is known to the door', () => {
+  const root = path.join(__dirname, '..'), hosts = read('justhodl-door', 'engine-hosts.js'), skip = new Set(['aws', 'tests', 'desktop', 'scripts', 'chrome-extension', 'cloudflare', 'node_modules', '.git', '_site', 'docs', 'config', 'data', 'mobile']);
+  const files = fs.readdirSync(root, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? (skip.has(d.name) || d.name.startsWith('.') ? [] : fs.readdirSync(path.join(root, d.name)).map((f) => path.join(d.name, f))) : [d.name]).filter((f) => /\.(html|js)$/.test(f));
+  const missing = new Set();
+  for (const f of files) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/https:\/\/([a-z0-9]{20,64})\.lambda-url/g)) if (!hosts.includes(m[1])) missing.add(m[1] + ' in ' + f);
+  assert.deepEqual([...missing], []);
+});

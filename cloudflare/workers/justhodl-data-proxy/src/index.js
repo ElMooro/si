@@ -42,6 +42,7 @@ import {deepCryptoHistory} from './crypto-deep.js';
 import { handleFusionApi } from "./fusion_api.js";
 import { handleAccountState } from "./account_state.js";
 import { crawlerGate } from "./crawler-gate.js";
+import { doorCheck, openBucket } from "./door-pass.js";
 
 const BUCKET_BASE = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com";
 
@@ -71,7 +72,7 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin":  "*",
     "Access-Control-Allow-Methods": "GET, HEAD, PUT, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Content-Type, If-None-Match, If-Modified-Since, X-Brain-Pin, X-Requested-With, X-JH-Service-Token",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type, If-None-Match, If-Modified-Since, X-Brain-Pin, X-Requested-With, X-JH-Service-Token, X-JH-Pass",
     "Access-Control-Expose-Headers": "X-JH-Artifact-Key, Last-Modified, ETag",
     "Access-Control-Max-Age":       "86400",
     "Vary":                         "Accept-Encoding",
@@ -745,6 +746,11 @@ export default {
     // the runner's HeadlessChrome probes, scripts, engines, webhooks and user-initiated AI fetches pass unchanged.
     const refused = crawlerGate(request, url, corsHeaders());
     if (refused) return refused;
+    // 2026-12-23 (Khalid: "Yes, add a sign-in"): the site is one person's. When the door is on, only the owner's cookie,
+    // our own Workers, engines and the service role are answered (door-pass.js). Stripe's calls carry their own signature.
+    await openBucket(env);
+    const shut = await doorCheck(request, env, ctx, { name: "data", open: ["/stripe-webhook"], headers: corsHeaders() });
+    if (shut) return shut;
     if (url.pathname.startsWith('/api/v1/factory/')) return factoryGateway(request, env, url, { resolveIdentity, aiLambdaUrl, corsHeaders, boundedBody, jsonResp });
     // ops 5215: JustHodl Intelligence Network read API (fusion / signals / regime / opportunities)
     if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) { return handleFusionApi(request, env, ctx, url); }

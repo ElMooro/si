@@ -164,6 +164,14 @@ jobs:
             val=$(aws ssm get-parameter --name "$name" --with-decryption --region ${{ secrets.AWS_REGION }} --query 'Parameter.Value' --output text 2>/dev/null || true)
             if [ -n "$val" ] && [ "$val" != "None" ]; then echo "::add-mask::$val"; echo "$var=$val" >> $GITHUB_ENV; echo "ssm: $name -> $var"; else echo "::warning::ssm parameter $name absent -- $var not attached this run"; fi
           done
+          # The sign-in door (2026-12-23): its values are made from the service secret, the way src/door-pass.js makes them
+          # where that secret is held; justhodl-ai-proxy does not hold it and is given the two it needs.
+          if [ -n "${val_admin:=$(grep '^ADMIN_TOKEN=' "$GITHUB_ENV" | cut -d= -f2- || true)}" ]; then
+            for use in key pass; do
+              made=$(printf 'jh-door:%s:v1' "$use" | DOOR_FROM="$val_admin" python3 -c 'import base64,hashlib,hmac,os,sys; print(base64.urlsafe_b64encode(hmac.new(os.environ["DOOR_FROM"].encode(), sys.stdin.buffer.read(), hashlib.sha256).digest()).decode().rstrip("="))')
+              echo "::add-mask::$made"; echo "DOOR_$(echo "$use" | tr a-z A-Z)=$made" >> $GITHUB_ENV
+            done
+          fi
 
       - name: Deploy each changed Worker
         if: steps.detect.outputs.targets != ''
@@ -202,6 +210,12 @@ jobs:
               echo "$AI_CHAT_TOKEN" | wrangler secret put AI_CHAT_TOKEN
               echo "$PORTFOLIO_ADMIN_TOKEN" | wrangler secret put PORTFOLIO_ADMIN_TOKEN
               echo "$PORTFOLIO_MGR_PASS" | wrangler secret put PORTFOLIO_MGR_PASS
+              if [ -n "${DOOR_KEY:-}" ]; then echo "$DOOR_KEY" | wrangler secret put DOOR_KEY; echo "$DOOR_PASS" | wrangler secret put DOOR_PASS; fi
+            fi
+            # The door in front of the pages: the service secret and the owner's address (the data proxy's own setting).
+            if [ "$w" = "justhodl-door" ]; then
+              if [ -n "${ADMIN_TOKEN:-}" ]; then echo "$ADMIN_TOKEN" | wrangler secret put ADMIN_TOKEN; fi
+              sed -n 's/^OWNER_EMAILS = "\(.*\)"$/\1/p' ../justhodl-data-proxy/wrangler.toml | wrangler secret put DOOR_OWNER
             fi
             # Yahoo proxy uses the same shared token for simplicity
             if [ "$w" = "justhodl-yahoo-proxy" ]; then

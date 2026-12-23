@@ -1,0 +1,50 @@
+name: Site sign-in door (off / watch / on)
+
+# justhodl.ai's sign-in (Khalid, 2026-12-23: "Yes, add a sign-in"; 2026-11-29: "i dont wanna get locked out of it").
+# This is the switch that works when every other way in has failed: open this repository's Actions page signed in to
+# GitHub, pick this workflow, press "Run workflow", choose off. Every page opens without a sign-in within a minute;
+# choose on to close it again. Only somebody who can write to this repository can press it. Nothing is deployed.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'off = no sign-in asked, on = only the owner gets in, watch = open, counting who would be refused'
+        type: choice
+        options: ['off', 'on', 'watch']
+        default: 'off'
+        required: true
+      sign_out_everywhere:
+        description: 'Also sign every device out (each has to sign in again)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-door
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set the door
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MODE: ${{ inputs.mode }}
+          OUT: ${{ inputs.sign_out_everywhere }}
+        run: |
+          set -euo pipefail
+          KV="https://api.cloudflare.com/client/v4/accounts/$ACC/storage/kv/namespaces/43a046649f05407dac2b9e50a489e2e9/values"
+          put() { curl -fsS -X PUT -H "Authorization: Bearer $CF" --data-binary "$2" "$KV/$1" | jq -e '.success' > /dev/null; }
+          if [ "$OUT" = "true" ]; then
+            now=$(curl -s -H "Authorization: Bearer $CF" "$KV/door:epoch" | grep -xE '[0-9]+' || echo 0)
+            put door:epoch "$((now + 1))"
+            echo "every device is signed out"
+          fi
+          put door:mode "$MODE"
+          [ "$(curl -fsS -H "Authorization: Bearer $CF" "$KV/door:mode")" = "$MODE" ]
+          echo "The door is **$MODE** (it reaches every page within about a minute)." >> "$GITHUB_STEP_SUMMARY"
