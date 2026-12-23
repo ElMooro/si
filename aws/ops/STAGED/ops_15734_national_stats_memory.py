@@ -20,24 +20,16 @@ def main():
     logs = boto3.client("logs", region_name="us-east-1")
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=900, retries={"max_attempts": 0}))
     with report("ops_15734_national_stats_memory") as r:
-        try:
-            t = int((time.time() - 3 * 3600) * 1000)
-            ev = logs.filter_log_events(logGroupName="/aws/lambda/" + FN, startTime=t, filterPattern='"bec784c3-9e3f-41df-95c6-e767ce1e250b"').get("events") or []
-            for e in ev[:3]:
-                r.log("%s %s" % (e["logStreamName"], e["message"][:160]))
-            if ev:
-                for e in logs.get_log_events(logGroupName="/aws/lambda/" + FN, logStreamName=ev[0]["logStreamName"], startFromHead=True, limit=80)["events"]:
-                    r.log(e["message"].strip()[:260])
-        except Exception as x:  # noqa: BLE001
-            r.log("log not readable: %s" % str(x)[:200])
         t0 = time.time()
-        for slug in ("ns-germany-bundesbank", "ns-un-accounts", "ns-ilo", "ns-world-gem", "ns-uk-ons", "ns-imf-gdp", "ns-imf-prices", "ns-imf-money", "ns-imf-trade"):
-            if time.time() - t0 > 1000:
-                r.log("%s left out, time" % slug)
-                continue
-            x = lam.invoke(FunctionName=FN, LogType="Tail", Payload=json.dumps({"only": [slug], "force": True}).encode())
-            tail = base64.b64decode(x.get("LogResult") or "").decode("utf-8", "replace")
-            r.log("%s %s | %s" % (slug, x["Payload"].read()[:160], tail[tail.find("REPORT"):][50:210].replace("\t", " ")))
+        heavy = ["ns-germany-bundesbank", "ns-new-zealand", "ns-latin-america", "ns-mongolia", "ns-imf-prices", "ns-imf-money", "ns-imf-trade", "ns-imf-gdp",
+                 "ns-un-accounts", "ns-ilo", "ns-africa", "ns-world-gem", "ns-uk-ons"]                 # the call that was killed under 1.2.2
+        x = lam.invoke(FunctionName=FN, LogType="Tail", Payload=json.dumps({"only": heavy, "force": True}).encode())
+        tail = base64.b64decode(x.get("LogResult") or "").decode("utf-8", "replace")
+        out = x["Payload"].read()[:200]
+        r.log("%.0fs %s | %s" % (time.time() - t0, out, tail[tail.find("REPORT"):][50:210].replace("\t", " ")))
+        for line in tail.splitlines():
+            if "memory now" in line:
+                r.log(line[-120:])
         r.ok("done")
 
 
