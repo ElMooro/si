@@ -1,14 +1,18 @@
-executing-against: d544d0291494b9e430dec592d8f5a93284b1e2ca
-[07:29:45] ✅ justhodl.ai serves Start of day 1.3.0
-[07:29:45] installing playwright
-[07:29:50] desktop: ["Your book, 1 day +1.6% S&P 500 \u22120.4%, ahead by 2.0%; most drag BTBT \u22120.1%; most help Bitcoin +0.8%", "Your book, 3 months \u221222.8% S&P 500 \u22125.5%, behind by 17.3%; most drag MSTR \u22126.3%; most help T-bills +0.3%", "Your book, 1 year \u221218.9% S&P 500 +7.6%, behind by 26.5%; most drag MSTR \u22126.3%; most help S&P 500 +2.3%"] | Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.
-[07:29:50] ✅ desktop: three tiles of what moved the book
-[07:29:50] ✅ desktop: every holding has a price record (MSTR, BMNR, BTBT included)
-[07:29:50] ✅ desktop: page fits the screen width
-[07:29:52] phone-390: ["Your book, 1 day +1.6% S&P 500 \u22120.4%, ahead by 2.0%; most drag BTBT \u22120.1%; most help Bitcoin +0.8%", "Your book, 3 months \u221222.8% S&P 500 \u22125.5%, behind by 17.3%; most drag MSTR \u22126.3%; most help T-bills +0.3%", "Your book, 1 year \u221218.9% S&P 500 +7.6%, behind by 26.5%; most drag MSTR \u22126.3%; most help S&P 500 +2.3%"] | Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.
-[07:29:52] ✅ phone-390: three tiles of what moved the book
-[07:29:52] ✅ phone-390: every holding has a price record (MSTR, BMNR, BTBT included)
-[07:29:52] ✅ phone-390: page fits the screen width
-[07:29:52] ✅ what moved the book live on desktop and phone
+executing-against: 953647c27b564b1c57733b05a3a1c0996b19a10b
+[07:43:53] ✅ justhodl.ai serves Start of day 1.4.0
+[07:43:53] installing playwright
+[07:44:08] desktop: ["Your book, 1 day +1.6% S&P 500 \u22120.4%, ahead by 2.0%; most drag BTBT \u22120.1%; most help Bitcoin +0.8%", "Your book, 3 months \u221222.8% S&P 500 \u22125.5%, behind by 17.3%; most drag MSTR \u22126.3%; most help T-bills +0.3%", "Your book, 1 year \u221218.9% S&P 500 +7.6%, behind by 26.5%; most drag MSTR \u22126.3%; most help S&P 500 +2.3%"] | Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.
+[07:44:08] ✅ desktop: three tiles of what moved the book
+[07:44:08] desktop asks: ["topic: Bitcoin: the final decision says reduce (grade C, weak edge).", "macro: US releases in the next two days: Core PCE Price Index YoY (Nov) (Dec 23), PCE Price Index YoY (Nov) (Dec 23), Core PCE Price Index MoM (Nov) (Dec 23), PCE Price Index MoM (Nov) (Dec 23)."]
+[07:44:08] ✅ desktop: asks read cleanly (2)
+[07:44:08] ✅ desktop: every holding has a price record (MSTR, BMNR, BTBT included)
+[07:44:08] ✅ desktop: page fits the screen width
+[07:44:10] phone-390: ["Your book, 1 day +1.6% S&P 500 \u22120.4%, ahead by 2.0%; most drag BTBT \u22120.1%; most help Bitcoin +0.8%", "Your book, 3 months \u221222.8% S&P 500 \u22125.5%, behind by 17.3%; most drag MSTR \u22126.3%; most help T-bills +0.3%", "Your book, 1 year \u221218.9% S&P 500 +7.6%, behind by 26.5%; most drag MSTR \u22126.3%; most help S&P 500 +2.3%"] | Today's weights held over each span, so this shows what moved the book, not your own trades; drag and help are points of the book's return.
+[07:44:10] ✅ phone-390: three tiles of what moved the book
+[07:44:10] phone-390 asks: ["topic: Bitcoin: the final decision says reduce (grade C, weak edge).", "macro: US releases in the next two days: Core PCE Price Index YoY (Nov) (Dec 23), PCE Price Index YoY (Nov) (Dec 23), Core PCE Price Index MoM (Nov) (Dec 23), PCE Price Index MoM (Nov) (Dec 23)."]
+[07:44:10] ✅ phone-390: asks read cleanly (2)
+[07:44:10] ✅ phone-390: every holding has a price record (MSTR, BMNR, BTBT included)
+[07:44:10] ✅ phone-390: page fits the screen width
+[07:44:10] ✅ what moved the book live on desktop and phone
 
-→ Report written to aws/ops/reports/latest/ops_15011_book_moves_proof.md
+→ Report written to aws/ops/reports/latest/ops_15012_start_of_day_14_check.md
