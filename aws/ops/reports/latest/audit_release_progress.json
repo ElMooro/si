@@ -1,6 +1,26 @@
 {
-  "observed_at": "2026-12-23T20:01:35.238018+00:00",
+  "observed_at": "2026-12-23T20:07:08.765292+00:00",
   "runs": [
+    {
+      "id": 51426013140,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "8bf5cf80b0cafd9c20e04b35b0bfd908e77597a1",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-23T20:03:31Z",
+      "updated_at": "2026-12-23T20:03:32Z",
+      "jobs": []
+    },
+    {
+      "id": 51425710948,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "ac7017cd31a7551a9083a24dcb01b38561689edf",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-23T20:01:59Z",
+      "updated_at": "2026-12-23T20:02:00Z",
+      "jobs": []
+    },
     {
       "id": 51424914082,
       "path": ".github/workflows/deploy-lambdas.yml",
@@ -2395,217 +2415,6 @@
           "started_at": "2026-12-23T19:24:40Z",
           "completed_at": "2026-12-23T19:24:32Z",
           "steps": []
-        }
-      ]
-    },
-    {
-      "id": 51414852423,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "0ad0731e99d450afba345a0b56cacf88d9675d82",
-      "status": "completed",
-      "conclusion": "skipped",
-      "created_at": "2026-12-23T19:07:42Z",
-      "updated_at": "2026-12-23T19:07:52Z",
-      "jobs": [
-        {
-          "id": 158868255410,
-          "name": "Execute ops script",
-          "status": "completed",
-          "conclusion": "skipped",
-          "started_at": "2026-12-23T19:07:52Z",
-          "completed_at": "2026-12-23T19:07:51Z",
-          "steps": []
-        }
-      ]
-    },
-    {
-      "id": 51414736640,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "f970ae4340db2210cc745031398447637e351c1d",
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-23T19:07:08Z",
-      "updated_at": "2026-12-23T19:41:16Z",
-      "jobs": [
-        {
-          "id": 158886972620,
-          "name": "Deploy changed Lambdas",
-          "status": "completed",
-          "conclusion": "failure",
-          "started_at": "2026-12-23T19:34:59Z",
-          "completed_at": "2026-12-23T19:41:15Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:34:59Z",
-              "completed_at": "2026-12-23T19:35:01Z"
-            },
-            {
-              "number": 2,
-              "name": "Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:35:01Z",
-              "completed_at": "2026-12-23T19:35:34Z"
-            },
-            {
-              "number": 3,
-              "name": "Use the Lambda runtime's Python for every gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:35:34Z",
-              "completed_at": "2026-12-23T19:35:34Z"
-            },
-            {
-              "number": 4,
-              "name": "Pin exact recovery checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:35:34Z",
-              "completed_at": "2026-12-23T19:35:34Z"
-            },
-            {
-              "number": 5,
-              "name": "Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:35:34Z",
-              "completed_at": "2026-12-23T19:35:35Z"
-            },
-            {
-              "number": 6,
-              "name": "Detect changed Lambdas",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:35:35Z",
-              "completed_at": "2026-12-23T19:35:36Z"
-            },
-            {
-              "number": 7,
-              "name": "Run deployment preflight tests",
-              "status": "completed",
-              "conclusion": "failure",
-              "started_at": "2026-12-23T19:35:36Z",
-              "completed_at": "2026-12-23T19:41:03Z"
-            },
-            {
-              "number": 8,
-              "name": "Prime selected governed aliases before any code staging",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-12-23T19:41:03Z",
-              "completed_at": "2026-12-23T19:41:03Z"
-            },
-            {
-              "number": 9,
-              "name": "Preserve long validation connections on the ephemeral runner",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-12-23T19:41:03Z",
-              "completed_at": "2026-12-23T19:41:03Z"
-            },
-            {
-              "number": 10,
-              "name": "Deploy each changed Lambda",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-12-23T19:41:03Z",
-              "completed_at": "2026-12-23T19:41:03Z"
-            },
-            {
-              "number": 11,
-              "name": "Commit a redacted failure report to main (lanes cannot read job logs)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:41:03Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 12,
-              "name": "Preserve numbered candidate release evidence",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 13,
-              "name": "Commit Function URL patches back",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 14,
-              "name": "Summary",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 26,
-              "name": "Post Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 27,
-              "name": "Post Use the Lambda runtime's Python for every gate",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 28,
-              "name": "Post Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            },
-            {
-              "number": 29,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-23T19:41:12Z",
-              "completed_at": "2026-12-23T19:41:12Z"
-            }
-          ],
-          "failure_diagnostics": {
-            "available": true,
-            "function_failures": [],
-            "exception_types": [
-              "AssertionError",
-              "RuntimeError"
-            ],
-            "aws_error_codes": [],
-            "missing_modules": [],
-            "traceback_locations": [
-              {
-                "path": "tests/deployment/run_tests.py",
-                "line": 43
-              },
-              {
-                "path": "tests/deployment/test_fundamentals_history_reader.py",
-                "line": 135
-              }
-            ],
-            "failed_test_names": [],
-            "javascript_test_locations": [],
-            "failed_javascript_test_numbers": [],
-            "validation_failures": [],
-            "failed_functions": [],
-            "deployed_functions": []
-          }
         }
       ]
     },
