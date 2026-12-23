@@ -1,0 +1,646 @@
+{
+"rows": [
+[
+"BRCOP",
+"Brazil Crude Oil Production",
+4614856.674
+],
+[
+"BRLG",
+"Brazil Loan Growth YoY",
+0.4
+],
+[
+"BRSBSI",
+"Brazil Small Business Sentiment Index",
+46.8
+],
+[
+"BRTVS",
+"Brazil Total Vehicle Sales",
+219616
+],
+[
+"CLBBS",
+"Chile Banks Balance Sheet",
+222138000000
+],
+[
+"CLCCI",
+"Chile Consumer Confidence Index",
+27.1
+],
+[
+"CLCP",
+"Chile Copper Production",
+387870
+],
+[
+"CLEDTGDP",
+"Chile External Debt to GDP",
+14.8
+],
+[
+"CLEP",
+"Chile Export Prices",
+168
+],
+[
+"CLGDPMAN",
+"Chile GDP From Manufacturing",
+19645599079800.5
+],
+[
+"CLIC",
+"Chile Changes In Inventories",
+-588020000000
+],
+[
+"CLJV",
+"Chile Job Vacancies",
+8.7
+],
+[
+"CLLPS",
+"Chile Loans To Private Sector",
+155796000000000
+],
+[
+"CLMIP",
+"Chile Mining Production YoY",
+-8.7
+],
+[
+"CLSP",
+"Chile Steel Production",
+105000
+],
+[
+"CLTVS",
+"Chile Total Vehicle Sales",
+30989
+],
+[
+"CNCCR",
+"China Consumer Credit",
+55960597000000
+],
+[
+"CNCIR",
+"China Core Inflation Rate YoY",
+0.8
+],
+[
+"CNCOP",
+"China Crude Oil Production",
+4340000
+],
+[
+"CNCRR",
+"China Cash Reserve Ratio",
+7.5
+],
+[
+"CNEAI",
+"China Economic Activity Index",
+50.8
+],
+[
+"CNEP",
+"China Export Prices",
+115.1
+],
+[
+"CNGDPMAN",
+"China GDP From Manufacturing",
+38382230000000
+],
+[
+"CNHST",
+"China Housing Starts",
+401252000
+],
+[
+"CNIPMM",
+"China Industrial Production MoM",
+0.61
+],
+[
+"CNLB",
+"China Loans To Banks",
+280310885000000
+],
+[
+"CNLIVRR",
+"China Liquidity Injections Via Reverse Repo",
+187000000000
+],
+[
+"CNLPS",
+"China Loans to Households",
+82236911000000
+],
+[
+"CNM0",
+"China Money Supply M0",
+15127612000000
+],
+[
+"CNMPRYY",
+"China Manufacturing Production YoY",
+4.8
+],
+[
+"CNNO",
+"China New Orders",
+49.4
+],
+[
+"CNPPIMM",
+"China Producer Price Inflation MoM",
+-0.3
+],
+[
+"CNRRR",
+"China Reverse Repo Rate",
+1.4
+],
+[
+"CNRSMM",
+"China Retail Sales MoM",
+0.35
+],
+[
+"CNTVS",
+"China Total Vehicle Sales",
+3016000
+],
+[
+"CNUP",
+"China Unemployed Persons",
+11020000
+],
+[
+"GBESI",
+"United Kingdom ZEW Economic Sentiment Index",
+60.4
+],
+[
+"GBHS",
+"United Kingdom Home Loans",
+3987000000
+],
+[
+"GBHST",
+"United Kingdom Housing Starts",
+35910
+],
+[
+"GBIC",
+"United Kingdom Changes In Inventories",
+-4103000000
+],
+[
+"GBOIAR",
+"United Kingdom Overnight Interbank Average Rate",
+3.9487
+],
+[
+"GBSBSI",
+"United Kingdom Small Business Sentiment Index",
+-1
+],
+[
+"HKIC",
+"Hong Kong Changes In Inventories",
+22940000000
+],
+[
+"HKRSYY",
+"Hong Kong Retail Sales YoY",
+-1.7
+],
+[
+"KRUP",
+"South Korea Unemployed Persons",
+737000
+],
+[
+"MXMGDPYY",
+"Mexico Monthly GDP YoY",
+3
+],
+[
+"PECCI",
+"Peru Consumer Confidence Index",
+52.9
+],
+[
+"PECIR",
+"Peru Core Inflation Rate YoY",
+3.07
+],
+[
+"PEIPYY",
+"Peru Industrial Production YoY",
+2.9
+],
+[
+"PELEI",
+"Peru Leading Economic Index YoY",
+3.23
+],
+[
+"PEM1",
+"Peru Money Supply M1",
+118295080000
+],
+[
+"PEM2",
+"Peru Money Supply M2",
+167414280000
+],
+[
+"PEUP",
+"Peru Unemployed Persons",
+274900
+],
+[
+"TWBR",
+"Taiwan Bankruptcies",
+2355
+],
+[
+"TWCAG",
+"Taiwan Current Account To GDP",
+20.03
+],
+[
+"TWCIR",
+"Taiwan Core Inflation Rate YoY",
+2.31
+],
+[
+"TWEP",
+"Taiwan Export Prices",
+143
+],
+[
+"TWGDPQQ",
+"Taiwan GDP Growth Rate",
+3.21
+],
+[
+"TWINBR",
+"Taiwan Interbank Rate",
+1.68
+],
+[
+"TWIPMM",
+"Taiwan Industrial Production MoM",
+-1.98
+],
+[
+"TWIPRI",
+"Taiwan Import Prices",
+139.12
+],
+[
+"TWLEI",
+"Taiwan Leading Economic Index",
+143.21
+],
+[
+"TWMPRYY",
+"Taiwan Manufacturing Production YoY",
+20.21
+],
+[
+"TWNO",
+"Taiwan New Orders",
+114210000000
+],
+[
+"TWTOT",
+"Taiwan Terms Of Trade",
+102.79
+],
+[
+"TWUP",
+"Taiwan Unemployed Persons",
+401000
+],
+[
+"TWYUR",
+"Taiwan Youth Unemployment Rate",
+11.59
+],
+[
+"USCOP",
+"United States Crude Oil Production",
+13991000
+],
+[
+"USCOR",
+"United States Crude Oil Rigs",
+476
+],
+[
+"USCPIT",
+"United States CPI Transportation",
+287.552
+],
+[
+"USCSC",
+"United States API Crude Oil Stock Change",
+-1432000
+],
+[
+"USCSS",
+"United States Chain Store Sales",
+3060000000
+],
+[
+"USDFMNORDI",
+"United States Dallas Fed Manufacturing New Orders Index",
+9.3
+],
+[
+"USDS",
+"United States API Distillate Stocks",
+255000
+],
+[
+"USED",
+"United States External Debt",
+30467296000000
+],
+[
+"USGDPS",
+"United States GDP From Services",
+17905600000000
+],
+[
+"USGDPT",
+"United States GDP From Transport",
+704000000000
+],
+[
+"USGDPU",
+"United States GDP From Utilities",
+395700000000
+],
+[
+"USGSG",
+"United States Government Spending To GDP",
+33.8
+],
+[
+"USLMICI",
+"United States LMI Inventory Costs",
+88.8
+],
+[
+"USLMIF",
+"United States LMI Logistics Managers Index Future",
+69.1
+],
+[
+"USLMITP",
+"United States LMI Transportation Prices",
+88
+],
+[
+"USLMIWP",
+"United States LMI Warehouse Prices",
+80.7
+],
+[
+"USLTUR",
+"United States Long Term Unemployment Rate",
+1.13
+],
+[
+"USMMI",
+"United States MBA Mortgage Market Index",
+200.9
+],
+[
+"USMRI",
+"United States MBA Mortgage Refinance Index",
+502.7
+],
+[
+"USNYCBCI",
+"United States ISM New York Current Business Conditions Index",
+37.2
+],
+[
+"USOE",
+"United States Oil Exports",
+12114000000
+],
+[
+"USPDG",
+"United States Private Debt To GDP",
+142.2
+],
+[
+"USPIND",
+"United States MBA Purchase Index",
+148.7
+],
+[
+"USSBSI",
+"United States Small Business Sentiment Index",
+51.67
+],
+[
+"USSP",
+"United States Steel Production",
+7200000
+]
+],
+"words": [
+[
+"UP$",
+"unemploy|desemple|jobseek"
+],
+[
+"UR$",
+"unemploy"
+],
+[
+"YUR$",
+"unemploy|youth"
+],
+[
+"CIR$",
+"core|underlying|subyacente|excluding|trend"
+],
+[
+"FI$",
+"food"
+],
+[
+"IP(YY|MM)$",
+"industr|production"
+],
+[
+"MPRYY$",
+"manufact"
+],
+[
+"MIP$",
+"mining"
+],
+[
+"RSYY$",
+"retail|trade"
+],
+[
+"M0$",
+"base|M0|currency|notes|primaria"
+],
+[
+"M1$",
+"M1|dinero|circul"
+],
+[
+"M2$",
+"M2|liquidez"
+],
+[
+"M3$",
+"M3"
+],
+[
+"BR$",
+"bankrupt|insolv"
+],
+[
+"BLR$",
+"lending|loan"
+],
+[
+"BP$",
+"permit"
+],
+[
+"HST$",
+"start|dwelling|commenc"
+],
+[
+"EP$",
+"export"
+],
+[
+"IPRI$",
+"import"
+],
+[
+"TOT$",
+"terms"
+],
+[
+"IC$",
+"inventor|stock"
+],
+[
+"GDPMAN$",
+"manufact"
+],
+[
+"JV$",
+"vacan"
+],
+[
+"SP$",
+"steel"
+],
+[
+"WG$",
+"earning|wage|salar"
+],
+[
+"LG$|LPS$",
+"credit|loan|lending|pr\u00e9stam|cr\u00e9dito"
+],
+[
+"LEI$",
+"leading|l\u00edder"
+],
+[
+"BCOI$",
+"confiden|business|climate|industr|expectativ"
+],
+[
+"CCI$",
+"consumer|confiden|hogar|household"
+],
+[
+"MGDPYY$",
+"activity|GDP|EMAE|indicator"
+],
+[
+"DIR$",
+"deposit"
+],
+[
+"CU$",
+"capacity|utili"
+],
+[
+"TVS$",
+"vehicle|car"
+],
+[
+"MO$",
+"machinery"
+],
+[
+"TCPI",
+"tokyo"
+],
+[
+"TCCPI",
+"tokyo"
+],
+[
+"CF$",
+"capital|financial"
+],
+[
+"GDG$",
+"debt"
+],
+[
+"NO$",
+"orders"
+],
+[
+"INTR$",
+"rate"
+],
+[
+"SS$",
+"services"
+],
+[
+"INBR$|OIAR$",
+"interbank|overnight|rate"
+],
+[
+"ED$|EDTGDP$",
+"external debt"
+],
+[
+"LEI$",
+"leading"
+],
+[
+"BBS$",
+"assets|balance"
+]
+]
+}

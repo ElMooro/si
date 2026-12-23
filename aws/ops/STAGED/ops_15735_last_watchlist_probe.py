@@ -2,6 +2,7 @@
 import json
 import pathlib
 import sys
+import time
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -11,7 +12,15 @@ UA = {"User-Agent": "Mozilla/5.0 (compatible; JustHodl personal research; statis
 
 def get(u):
     try:
-        return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode("utf-8", "replace")
+        t = time.time()
+        f = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=15)
+        b = b""
+        while time.time() - t < 45:
+            c = f.read(65536)
+            if not c:
+                break
+            b += c
+        return b.decode("utf-8", "replace")
     except Exception as e:  # noqa: BLE001
         return "ERR %s" % e
 
