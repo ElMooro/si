@@ -17,8 +17,8 @@ _s = importlib.util.spec_from_file_location("p7696", str(ROOT / "aws/ops/STAGED/
 P = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(P)
 BASE = "https://justhodl.ai"
-PAGES = ["ns-uk-nationwide", "ns-germany-bundesbank", "ns-kazakhstan", "ns-imf-money"]
-FIND = [("Nationwide house price", "lib:ns-uk-nationwide/"), ("Germany unemployment registered", "lib:ns-germany-bundesbank/"), ("Hong Kong money supply M2", "lib:ns-hong-kong-hkma/"), ("Morocco broad money", "lib:ns-imf-money/")]
+PAGES = ["ns-ukraine", "ns-mongolia"]
+FIND = [("Ukraine core consumer prices", "lib:ns-ukraine/"), ("Mongolia industrial output", "lib:ns-mongolia/")]
 BARS = "() => { const b = window.lastBars || []; const l = b[b.length-1] || {}; return {n: b.length, first: (b[0]||{}).time || null, last: l.time || null, v: l.close === undefined ? l.value : l.close, title: document.title.slice(0, 120), quote: ((document.getElementById('quote')||{}).innerText || '').replace(/\\s+/g, ' ').slice(0, 220)}; }"
 
 
@@ -42,8 +42,8 @@ def main():
             except Exception as e:  # noqa: BLE001
                 r.log("tail %s: %s" % (s, e))
         picks = {}
-        for n in ("ops_15738_picks.json", "ops_15739_picks.json"):                 # second use: the last rows, those of the first list passed at 05:26 UTC
-            picks.update(json.loads((ROOT / "aws/ops/STAGED" / n).read_text()))
+        for n in ("ops_15723_ukraine_picks.json", "ops_15739_picks.json", "ops_15738_picks.json"):                 # third use: the last two rows, and two again
+            picks.update({k: v for k, v in json.loads((ROOT / "aws/ops/STAGED" / n).read_text()).items() if k[10:] in ("UACIR", "MNMPRYY", "BRCOP", "DEBBS")})
         A = P.load("ops_6846")
         with A.ensure_playwright(r.log)() as p:
             br = A.launch(p, r.log)
@@ -76,7 +76,7 @@ def main():
                         page.click('#dl-list [data-view="0"]')
                         y = until(P.LOOK, lambda y: y.get("svg"), 45)
                         check(y.get("svg"), "%s library %s: View draws %s, years %s" % (name, s, x.get("firstId"), y.get("years")))
-                    if s == "ns-uk-nationwide":
+                    if s == "ns-ukraine":
                         shots["round3-" + name + "-library"] = page.screenshot(type="jpeg", quality=55)
                 if not phone:
                     for q, want in FIND:
@@ -90,7 +90,9 @@ def main():
                 want += [(k, v["name"], None) for k, v in list(picks.items())[:2 if phone else 80]]
                 for sid, nm, last in want:
                     page.goto("%s/chart.html?s=%s&nocache=%d" % (BASE, sid.replace("/", "%2F"), time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
-                    x = until(BARS, lambda x: x.get("n", 0) > 5, 60)
+                    until(BARS, lambda x: x.get("n", 0) > 5, 60)
+                    page.wait_for_timeout(2500)                                # the line under the chart is written last
+                    x = ev(BARS) or {}
                     ok = x.get("n", 0) > 5 and (last is None or abs(float(x.get("v") or 0) - last[1]) <= abs(last[1]) * 1e-3 + 1e-6)
                     check(ok, "%s chart %s (%s): %s points from %s to %s, last %s%s | %s" % (name, sid, nm[:70], x.get("n"), x.get("first"), x.get("last"), x.get("v"), "" if last is None else ", publisher says %s on %s" % (last[1], last[0]), x.get("quote")))
                     if len(shots) < 6:
