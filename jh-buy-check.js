@@ -23,7 +23,7 @@
   function fin(v) { return typeof v === "number" && isFinite(v); }
 
   // ================================================================ the asset rules (pure; bc_rules.py is the same rules in Python)
-  var REQUIRED = ["own", "sector", "flows", "base", "resil", "ath", "tech"], PREFERRED = ["sr3m", "theme"];
+  var REQUIRED = ["own", "sector", "flows", "base", "resil", "tech"], PREFERRED = ["sr3m", "theme", "ath"];   // ath optional since 2026-12-23 (Khalid: "Make 50% under record high optional but still show it")
   var LABELS = { own: "Its own trend", sector: "Sector fund and its leaders in a clear uptrend", flows: "Institutional money coming in through ETFs",
     base: "In accumulation or just out of it, near the 250 or 200-day average, tight Bollinger band, not run from its base",
     sr3m: "Sitting at 3-month support or resistance", ath: "At least 50% below its all-time high", tech: "Technicals: RSI, MACD, Bollinger band and chart patterns",
@@ -394,7 +394,7 @@
   }
   function assetCards(rules) {
     return "<div class=bc-grid>" + rules.map(function (r) {
-      return "<div class='bc-card " + (r.ok === true ? "ok" : r.ok === false ? "no" : "na") + "'><div class=bc-ch>" + mark(r.ok) + " <span>" + esc(r.label) + (r.required ? "" : " <i class=bc-pref>preferred</i>") + "</span></div><div class=bc-why>" + esc(r.why) + "</div>" + assetRec(r.id) + "</div>";
+      return "<div class='bc-card " + (r.ok === true ? "ok" : r.ok === false ? "no" : "na") + "' data-bc-asset-rule='" + esc(r.id) + "'><div class=bc-ch>" + mark(r.ok) + " <span>" + esc(r.label) + (r.required ? "" : " <i class=bc-pref>" + (r.id === "ath" ? "optional: failed the strict test" : "preferred") + "</i>") + "</span></div><div class=bc-why>" + esc(r.why) + "</div>" + assetRec(r.id) + "</div>";
     }).join("") + "</div>";
   }
   /* 2026-12-23 strict test: the 50%-under-the-record-high rule re-tested on S&P 500 members as they were each month (no survivors) */

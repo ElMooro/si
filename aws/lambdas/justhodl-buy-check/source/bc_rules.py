@@ -17,7 +17,8 @@ the chart's browser math; tests/buy-check-parity.test.js holds the two to the sa
            sessions; no more than 25% above the 3-month low and 10% above the 50-day average
   sr3m     "preferably if that stock sits at 3M support or resistence" - within 3% of a 3-month support or resistance level
            (preferred, not required)
-  ath      "they have to be significantly down from their all time high at least 50%"
+  ath      "they have to be significantly down from their all time high at least 50%" (optional since 2026-12-23, at his word:
+           shown, not required)
   tech     "check technicals rsi, macd, bollinger band, double tops, double bottoms, head and shoulders, inverse head and shoulders"
            - RSI under 70 (not overbought), MACD above its signal line, price not above the upper Bollinger band, and no double top
            or head and shoulders on the daily or weekly bars; a double bottom or inverse head and shoulders is reported as a plus
@@ -33,8 +34,10 @@ from __future__ import annotations
 
 import bc_tech as T
 
-REQUIRED = ["own", "sector", "flows", "base", "resil", "ath", "tech"]
-PREFERRED = ["sr3m", "theme"]
+# 2026-12-23 Khalid: "Make 50% under record high optional but still show it" (it failed the strict re-test on S&P 500 members as they
+# were each month: 8.9% a year after costs against 12.2%, with deeper falls). Still read and shown on every asset, no longer blocking.
+REQUIRED = ["own", "sector", "flows", "base", "resil", "tech"]
+PREFERRED = ["sr3m", "theme", "ath"]
 LABELS = {"own": "Its own trend", "sector": "Sector fund and its leaders in a clear uptrend", "flows": "Institutional money coming in through ETFs",
           "base": "In accumulation or just out of it, near the 250 or 200-day average, tight Bollinger band, not run from its base",
           "sr3m": "Sitting at 3-month support or resistance", "ath": "At least 50% below its all-time high",

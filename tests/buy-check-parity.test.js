@@ -108,7 +108,7 @@ json.dump([R.asset_rules(x["d"], c) for c in x["ctx"]], sys.stdout, default=str)
     }
   });
   const v = ctxJ.JHBuyCheck.verdict(JSON.parse(JSON.stringify(ctxJ.JHBuyCheck.assetRules(d, ctx, ctxJ.JHDockTech))));
-  assert.equal(v.of, 7);
+  assert.equal(v.of, 6);   // six required since the 50% rule became optional (2026-12-23)
   assert.ok(v.failed.includes('flows'));
 });
 
@@ -136,7 +136,7 @@ json.dump({"wisdom": W}, sys.stdout)
   assert.match(h, /reward [0-9.]+ times the risk|no 3-month level/);
   assert.match(h, /Already read by a rule above/);
   assert.match(h, /Principles to keep in mind \(\d+\)/);
-  assert.equal(ctxJ.JHBuyCheck.verdict(rules).of, 7);
+  assert.equal(ctxJ.JHBuyCheck.verdict(rules).of, 6);
   assert.match(ctxJ.JHBuyCheck._brain({}, c.d, rules, 'XOM'), /once the brain notes engine publishes/);
 });
 

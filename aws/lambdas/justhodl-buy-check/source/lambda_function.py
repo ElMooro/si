@@ -40,7 +40,7 @@ import bc_tech as T
 import bc_test as BT
 
 ENGINE = "justhodl-buy-check"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/buy-check.json"
 HIST = "data/buy-check/history.json"

@@ -56,7 +56,7 @@ def test_every_rule_he_named_is_read():
     for sid in ('BAMLH0A0HYM2SYTW', 'WSHOSHO', 'WALCL', 'SOFR', 'CPIAUCSL', 'INDPRO', 'IPMAN', 'LASV832URN', 'CAUR', 'LNS14000031', 'NFCI', 'VIXCLS', 'BAMLHYH0A0HYM2TRIV', 'BAMLHYH0A1BBTRIV', 'GDPC1', 'SAHMREALTIME'):
         assert sid in m, sid
     r = text('aws', 'lambdas', 'justhodl-buy-check', 'source', 'bc_rules.py')
-    assert 'REQUIRED = ["own", "sector", "flows", "base", "resil", "ath", "tech"]' in r and 'PREFERRED = ["sr3m", "theme"]' in r
+    assert 'REQUIRED = ["own", "sector", "flows", "base", "resil", "tech"]' in r and 'PREFERRED = ["sr3m", "theme", "ath"]' in r
     assert "dd <= -0.5" in r
     t = text('aws', 'lambdas', 'justhodl-buy-check', 'source', 'bc_test.py')
     assert 'SPLIT = date(2010, 12, 31).toordinal()' in t
