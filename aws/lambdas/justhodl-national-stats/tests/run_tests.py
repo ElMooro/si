@@ -1,4 +1,5 @@
 """justhodl-national-stats: reading rules, selections and merging, on small invented tables (no network)."""
+import json
 import os
 import sys
 import unittest
@@ -105,6 +106,23 @@ class Sdmx(unittest.TestCase):
     def test_error_measures_are_left_out(self):
         self.assertEqual(N.choose([("m", "measure", ["1", "2"], ["Job vacancies", "Standard Error of Job Vacancies"])], 10)["m"], ["1"])
         self.assertEqual(N.choose([("m", "measure", ["2"], ["Standard error"])], 10)["m"], ["2"])
+
+    def test_a_table_renamed_with_the_quarter_is_found_again(self):
+        class Fake:
+            def json(self, u, **k):
+                if u.endswith("r_II__2026.px"):
+                    raise RuntimeError("HTTP 404")
+                if u.endswith("/LFS"):
+                    return [{"id": "other.px", "type": "t"}, {"id": "LFS_by_sex__Quarter_III__2026.px", "type": "t"}]
+                return {"title": "t", "variables": [{"code": "Y", "text": "Year", "values": [str(y) for y in range(2015, 2026)], "valueTexts": [str(y) for y in range(2015, 2026)]}]}
+
+            def get(self, u, **k):
+                self.asked = u
+                return json.dumps({"id": ["Y"], "size": [11], "value": list(range(1, 12)), "dimension": {"Y": {"label": "Year", "category": {"index": [str(y) for y in range(2015, 2026)]}}}}).encode()
+        net = Fake()
+        got = R.px(net, {"base": "https://x/", "t": "LFS/LFS_by_sex__Quarter_II__2026.px", "c": "jobs", "n": "n"})
+        self.assertTrue(net.asked.endswith("Quarter_III__2026.px"))
+        self.assertTrue(got[0]["id"].startswith("LFS_by_sex__Quarter_II__2026"))   # the series keeps its id
 
     def test_english_names(self):
         import ns_words as W

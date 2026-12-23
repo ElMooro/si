@@ -72,9 +72,22 @@ def _tid(e):
 
 # ---------------------------------------------------------------- PxWeb and the PxWeb-like
 
+def _stem(name):
+    return re.sub(r"quarter_[ivx]+|\d{4}|[^a-z]+", "", urllib.parse.unquote(name).lower())
+
+
 def px(net, e):
-    url = e["base"] + "/".join(urllib.parse.quote(p, safe="%") for p in e["t"].split("/"))
-    meta = net.json(url)
+    quote = lambda t: e["base"] + "/".join(urllib.parse.quote(p, safe="%") for p in t.split("/"))
+    url = quote(e["t"])
+    try:
+        meta = net.json(url)
+    except (RuntimeError, ValueError):                               # some offices put the quarter in the file's name: look in its folder for the new one
+        folder, _, last = e["t"].rpartition("/")
+        new = next((x["id"] for x in net.json(quote(folder)) if x.get("type") == "t" and x["id"] != last and _stem(x["id"]) == _stem(last)), None)
+        if not new:
+            raise
+        url = quote(folder + "/" + new)
+        meta = net.json(url)
     if e.get("fmt") == "json":
         meta = N.px_growth_years(meta)
     q, cells = N.px_select(meta, e.get("w"), e.get("cap", 60000), e.get("smax", 40), e.get("home"))
