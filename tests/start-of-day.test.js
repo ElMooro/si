@@ -79,3 +79,11 @@ test('the page: sections in order, the portfolio math loads before the desk, men
   assert.match(read('jh-tool-cats.js'), /\/start-of-day\.html/);
   assert.match(S.eventsHtml(docs, [{ s: 'NVDA' }], '2026-12-23'), /NVDA[^]*yours/);
 });
+
+test('how old each source is: hours or days, more than two days marked late', () => {
+  const now = Date.parse('2026-12-23T12:00:00Z');
+  const a = S.ages({ dd: { generated_at: '2026-12-23T05:00:00Z' }, sell: { as_of: '2026-12-20' }, crisis: null }, now);
+  const by = Object.fromEntries(a.map((x) => [x.k, x]));
+  assert.ok(Math.abs(by.dd.h - 7) < 1e-9 && !by.dd.late); assert.ok(by.sell.late); assert.ok(by.crisis.late && by.crisis.h === null);
+  const h = S.agesHtml(a); assert.match(h, /Final decisions: 7 hours old/); assert.match(h, /sd-age late' data-k='crisis'>Crisis score: not read/);
+});

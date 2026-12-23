@@ -1,4 +1,4 @@
-/* jh-start-of-day.js 1.0.0 (2026-12-23) jh-reskin-skip - the page behind /start-of-day.html.
+/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is) jh-reskin-skip - the page behind /start-of-day.html.
  *
  * Khalid, 2026-12-23 03:36 UTC: "Keep working in improving my system and adding features to it to get it exactly how would hedge
  * funds and institutional investors want it". A fund's morning meeting starts from the book: what the house thinks today, what in the
@@ -12,7 +12,7 @@
  * "Since your last visit" compares with a snapshot this page keeps on this device (one a day, last 10 days). */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
+  var VERSION = "1.1.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
   var NAMES = { SPY: "S&P 500", BILL: "T-bills", BTC: "Bitcoin", ETH: "Ether", QQQ: "Nasdaq 100", TLT: "20+ year Treasuries", GLD: "Gold" };
   /* portfolio symbol -> the symbol the sell rules use, and -> the decision topic that speaks for it */
   var SELL = { BTC: "BTCUSD", ETH: "ETHUSD" };
@@ -163,6 +163,22 @@
       "<p class='sd-dim'>" + esc(sym) + " would carry " + pp((b.share || {})[sym], 0) + " of the book's swings. Taken from " + (bk.from === "bill" ? "T-bills" : "everything else evenly") + ". Model paths, not a promise; the portfolio engine's own test is on its page.</p>";
   }
 
+  /* ------------------------------------------------------------ how old each source is (a desk acts only on fresh numbers) */
+  var SRC = [["dd", "Final decisions", "/decisions.html"], ["sell", "Sell rules", "/sell.html"], ["crisis", "Crisis score", "/crisis-score.html"], ["bc", "Buy checklist", "/buy-check.html"],
+    ["earn", "Earnings calendar", "/earnings.html"], ["econ", "Economic calendar", "/econ-calendar.html"], ["tv", "Tool verdicts", "/proven-tools.html"]];
+  function ages(docs, nowMs) {
+    return SRC.map(function (x) {
+      var d = docs[x[0]], g = d && (d.generated_at || d.as_of), t = g ? Date.parse(String(g).length <= 10 ? g + "T23:59:00Z" : g) : NaN, h = isFinite(t) ? (nowMs - t) / 36e5 : null;
+      return { k: x[0], n: x[1], href: x[2], at: g || null, h: h, late: h == null || h > 48 };
+    });
+  }
+  function agesHtml(a) {
+    return "<div class='sd-ages'>" + a.map(function (x) {
+      var w = x.h == null ? "not read" : x.h < 1 ? "under an hour old" : x.h < 48 ? Math.round(x.h) + " hours old" : Math.round(x.h / 24) + " days old";
+      return "<span class='sd-age" + (x.late ? " late" : "") + "' data-k='" + x.k + "'>" + esc(x.n) + ": " + w + "</span>";
+    }).join("") + "</div>";
+  }
+
   /* ------------------------------------------------------------ page */
   function mount(win) {
     var d = win.document, $ = function (id) { return d.getElementById(id); }, docs = {}, bk = null, bench = null, wk = null, E = win.JHPortfolioEngine;
@@ -190,6 +206,8 @@
       put("sd-changes", ch === null ? "<p class='sd-dim'>This is the first visit kept on this device; tomorrow this lists what moved since today.</p>" : ch.length ? "<p class='sd-dim'>Since your last visit on " + esc(day(k.prev.d)) + ":</p><ul class='sd-list'>" + ch.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p class='sd-ok'>Nothing moved since your last visit on " + esc(day(k.prev.d)) + ".</p>");
       put("sd-events", eventsHtml(docs, rs, today));
       put("sd-trust", trustHtml(docs.tv));
+      var ag = ages(docs, Date.now()), late = ag.filter(function (x) { return x.late; });
+      put("sd-ages", agesHtml(ag) + (late.length ? "<p class='sd-dim'>" + esc(late.map(function (x) { return x.n; }).join(", ")) + (late.length > 1 ? " are" : " is") + " more than two days old, so read " + (late.length > 1 ? "them" : "it") + " with care.</p>" : ""));
       d.body.setAttribute("data-sd-ready", "1");
       return Promise.all([gj("data/portfolio-engine.json"), gj("data/portfolio-engine/weekly.json")]);
     }).then(function (p) {
@@ -228,7 +246,7 @@
     var i = $("sd-sym"); if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
   }
 
-  var api = { version: VERSION, mount: mount, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
+  var api = { version: VERSION, mount: mount, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
   root.JHStartOfDay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);

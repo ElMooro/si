@@ -39,6 +39,7 @@ a{color:var(--acc)}
 .sd-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sd-two h3{font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:500}
 .sd-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.sd-form input,.sd-form select{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font:14px var(--mono)}
 .sd-form input#sd-sym{width:130px;text-transform:uppercase}.sd-form input#sd-add{width:80px}.sd-form button{background:var(--acc);color:#000;border:0;border-radius:6px;padding:8px 16px;font-weight:600;cursor:pointer}.sd-form button:disabled{opacity:.4;cursor:default}
+.sd-ages{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.sd-age{font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:1px 7px}.sd-age.late{color:#fcd34d;border-color:#713f12}
 .sd-verdict{font-size:15px;font-weight:600;margin:4px 0 10px}.sd-ck td:first-child{color:var(--mute)}
 @media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.sd-tiles{grid-template-columns:1fr 1fr}.sd-two{grid-template-columns:1fr}
 .sd-tbl:not(.sd-ck) thead{display:none}.sd-tbl:not(.sd-ck),.sd-tbl:not(.sd-ck) tbody,.sd-tbl:not(.sd-ck) tr{display:block}.sd-tbl:not(.sd-ck) tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
@@ -52,6 +53,7 @@ a{color:var(--acc)}
     <p class="subtitle">A fund's morning meeting for your own book: what the house thinks today, what in your holdings needs a decision, what changed since your last visit, what is coming this week, and a check of how a new buy would change the book before you make it.</p>
     <nav class="crumbs"><a href="/portfolio-engine.html">Portfolio</a><a href="/decisions.html">Final decisions</a><a href="/sell.html">Sell rules</a><a href="/buy-check.html">Buy checklist</a><a href="/proven-tools.html">Proven tools</a><a href="/live-scorecard.html">Live scorecard</a></nav>
     <div id="sd-status" class="sd-status">Loading&hellip;</div>
+    <div id="sd-ages"></div>
   </header>
   <section id="s-house" data-jh-sec="1"><h2>The house view today <span class="sub">one graded final decision per topic</span></h2><div id="sd-house"></div></section>
   <section id="s-asks" data-jh-sec="2"><h2>Needs you today <span class="sub">from your holdings, most pressing first</span></h2><div id="sd-asks"></div></section>
@@ -66,7 +68,7 @@ a{color:var(--acc)}
 </div>
 <script src="/jh-portfolio-core.js?v=20261222"></script>
 <script src="/jh-portfolio-engine.js?v=20261222"></script>
-<script src="/jh-start-of-day.js?v=20261223"></script>
+<script src="/jh-start-of-day.js?v=20261223b"></script>
 <script>
   (function () { if (window.JHStartOfDay) window.JHStartOfDay.mount(window); })();
 </script>
