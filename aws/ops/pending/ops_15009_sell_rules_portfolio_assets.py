@@ -55,7 +55,7 @@ with report(NAME) as r:
     ok = False
     for _ in range(40):
         c = lam.get_function_configuration(FunctionName=fn)
-        if c["LastModified"] >= "2026-12-23T05:25":
+        if c["LastModified"] >= "2026-12-23T05:40":
             ok = True
             break
         time.sleep(30)
@@ -100,6 +100,9 @@ with report(NAME) as r:
             info = safe_eval(page, "() => Object.fromEntries([].map.call(document.querySelectorAll('#sd-hold tr[data-s]'), x => [x.getAttribute('data-s'), (x.querySelector('[data-l=\\'Sell rules\\']') || {}).innerText || '']))") or {}
             r.log("%s: %s" % (name, json.dumps(info)[:1500]))
             check(all(info.get(s) and "not covered" not in info.get(s) for s in ("MSTR", "BMNR", "BTBT")), "%s: Start of day shows sell rules on MSTR, BMNR and BTBT" % name)
+            ag = safe_eval(page, "() => [].map.call(document.querySelectorAll('#sd-ages .sd-age'), x => x.innerText)") or []
+            r.log("%s ages: %s" % (name, json.dumps(ag)))
+            check(len(ag) == 7 and not any("NaN" in x for x in ag), "%s: Start of day shows how old each of its 7 sources is" % name)
             page.evaluate("() => { const e = document.getElementById('s-hold'); if (e) e.scrollIntoView({block:'start'}); }")
             page.wait_for_timeout(400)
             shots["%s-s-hold" % name] = page.screenshot(type="jpeg", quality=60)
