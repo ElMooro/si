@@ -35,7 +35,7 @@ LOOK = r"""async (todo) => {
     }
     return o; };
   const out = []; let i = 0; const work = async () => { while (i < todo.length) { const x = todo[i++]; out.push(await one(x)); } };
-  await Promise.all([work(), work(), work(), work()]); return out; }""".replace("%PROXY%", PROXY)
+  await Promise.all([work(), work()]); return out; }""".replace("%PROXY%", PROXY)
 
 
 def main():
