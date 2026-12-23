@@ -1,19 +1,6 @@
-executing-against: 747bfdc37d29eefdd20f9e813e4e1a911a243088
-[13:26:43] ✅ buy-check carries the new code
-[13:35:14] ✅ buy-check 1.2.0 published with six required asset rules
-[13:35:14] installing playwright
-[13:35:22] desktop ath card: ✗
-At least 50% below its all-time high optional: failed the strict test
--44.6% from its all-time high 243 (history since 1999-01-22)
-edge since 2011: 653 picks, +1.5% vs the test stocks over 3 months, beat 49% of the time
-gone in the strict test on S&P 500 members as they were each month, 2011 on, after costs: deepest fifth under its high 8.9% a year against 12.2% for all members, worst fall −44.4
-[13:35:22] ✅ desktop: the 50% rule still shows on NVDA, marked optional
-[13:35:26] phone-390 ath card: ✗
-At least 50% below its all-time high optional: failed the strict test
--44.6% from its all-time high 243 (history since 1999-01-22)
-edge since 2011: 653 picks, +1.5% vs the test stocks over 3 months, beat 49% of the time
-gone in the strict test on S&P 500 members as they were each month, 2011 on, after costs: deepest fifth under its high 8.9% a year against 12.2% for all members, worst fall −44.4
-[13:35:26] ✅ phone-390: the 50% rule still shows on NVDA, marked optional
-[13:35:27] ✅ 50% rule optional and still shown; screener rerun
+executing-against: f2e08db2c98f55045ca171e0a83617c3f5a2f7d2
+ops 16000 - survey before the sign-in lock (read-only)
+[16:03:28] 274 lines sealed; nothing changed
+[16:03:28] ✅ survey done
 
-→ Report written to aws/ops/reports/latest/ops_15013_buy_check_ath_optional.md
+→ Report written to aws/ops/reports/latest/ops_16000_sign_in_lock_survey.md
