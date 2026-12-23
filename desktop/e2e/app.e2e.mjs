@@ -1165,10 +1165,11 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
-  // ---- each engine's own picture (Khalid, Dec 23 17:39 UTC): the newest batch of pages opens in the app with its view drawn ----
+  // ---- each engine's own picture (Khalid, Dec 23 17:39 UTC): a page of every group opens in the app with its view drawn ----
   { const kit = fs.readFileSync(path.join(appDir, '..', 'jh-engine-view.js'), 'utf8');
     const batches = [...kit.matchAll(/^\s*pages\('([a-z0-9-]+)',\s*'([^']+)'\)/gm)].map(m => m[2].trim().split(/\s+/));
-    const pick = (batches[batches.length - 1] || []).slice(0, 8);
+    // one page out of every group of pictures, so each batch is seen drawn in the app itself
+    const pick = batches.map(b => b[0]).filter(Boolean);
     const seen = {};
     for (const name of pick) {
       const href = '/' + name + '.html';
@@ -1183,7 +1184,7 @@ try {
       if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
     }
     const good = pick.filter(n => seen[n] && seen[n].status === 'drawn' && seen[n].panels >= 1 && seen[n].marks > 5 && !seen[n].bad);
-    check('the newest engine pictures draw in the app', pick.length > 0 && good.length === pick.length, seen);
+    check('the engine pictures draw in the app, a page of every group', pick.length > 0 && good.length === pick.length, seen);
   }
 
   // ---- debt due within a year (Khalid, Dec 23 Bloomberg ask; DDIS read as a risk officer reads it): S&P 500 first, history, record ----
