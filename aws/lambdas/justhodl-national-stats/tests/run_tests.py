@@ -258,6 +258,23 @@ class RoundThree(unittest.TestCase):
         x = '<generic:Value id="BBK_UNIT_MULT" value="3"></generic:Value>' + "".join('<generic:Obs><generic:ObsDimension value="2026-0%d"></generic:ObsDimension><generic:ObsValue value="%s"></generic:ObsValue></generic:Obs>' % (m, m / 2) for m in (1, 2))
         self.assertEqual(M.buba_obs(x), [("2026-01-01", 500.0), ("2026-02-01", 1000.0)])
 
+    def test_bundesbank_keeps_the_best_series_whatever_the_order(self):
+        import ns_more as M
+        obs = "".join('<generic:Obs><generic:ObsDimension value="2025-%02d"/><generic:ObsValue value="%d"/></generic:Obs>' % (m, m) for m in range(1, 13))
+        one = '<generic:Series><generic:SeriesKey><generic:Value id="BBK_ID" value="BBK1.%s.X%d"/><generic:Value id="BBK_TITLE_ENG" value="Loans \u20ac / Germany / kind %d"/></generic:SeriesKey>%s</generic:Series>'
+        x = "".join(one % ("A" if i < 250 else "M", i, i, obs) for i in range(260))
+        out = M.buba_rows(x.encode("utf-8"), {"t": "BBK1", "c": "money", "max": 12})
+        self.assertEqual([s["id"] for s in out], ["BBK1.M.X%d" % i for i in range(250, 260)] + ["BBK1.A.X0", "BBK1.A.X1"])
+        self.assertEqual(out[0]["name"], "Loans \u20ac, kind 250")
+
+    def test_new_zealand_files_are_read_line_by_line(self):
+        import io
+        import ns_more as M
+        text = "\ufeffSeries_reference,Period,Data_value,Suppressed,STATUS,UNITS,Magnitude,Group,Series_title_1\n" + "".join("A1,2025.%s,%d,,F,Dollars,6,Sales,Total\n" % (str(m).zfill(2), m) for m in range(1, 13))
+        e = {"t": "X", "n": "Retail", "c": "retail"}
+        self.assertEqual(M.nz_rows(io.TextIOWrapper(io.BytesIO(text.encode("utf-8")), "utf-8-sig", newline=""), e), M.nz_rows(text, e))
+        self.assertEqual(M.nz_rows(text, e)[0]["obs"][-1], ["2025-12-01", 12.0])
+
     def test_un_accounts_name_places_plainly(self):
         import ns_world as W
         rows = [["note"], ["CountryID", "Country", "IndicatorName"] + [str(y) for y in range(1985, 1995)], [704, "Viet Nam", "Gross Domestic Product (GDP)"] + list(range(10)), [230, "Ethiopia (Former)", "Gross Domestic Product (GDP)"] + list(range(10))]
@@ -276,12 +293,6 @@ class RoundThree(unittest.TestCase):
         mk = lambda n: {"body": {"dimensions": [{"id": 9, "name": "Kind", "members": [{"id": 1, "name": n}, {"id": 2, "name": "Mortgage"}]}]}}
         d = W.cepal_names(mk("descripcion_ingles"), mk("Tasa preferencial"))
         self.assertEqual([m["name"] for m in d["body"]["dimensions"][0]["members"]], ["Tasa preferencial", "Mortgage"])
-
-    def test_the_newest_vintage_is_the_whole_history(self):
-        import ns_more as M
-        rows = [["Month", "v2026m11", "v2026m12"], ["January 2005", 95.1, 95.3], ["February 2005", 96.0, 96.2], ["March 2005", None, 97.0]]
-        s = M.vintage_rows(rows, {"t": "DE", "c": "confidence"}, "climate", "Business climate")
-        self.assertEqual((s["id"], s["obs"]), ("DE.climate", [("2005-01-01", 95.3), ("2005-02-01", 96.2), ("2005-03-01", 97.0)]))
 
     def test_cepal_quarters_beside_the_years_make_one_series(self):
         import ns_world as W

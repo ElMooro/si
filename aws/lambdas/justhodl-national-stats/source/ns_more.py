@@ -93,7 +93,7 @@ def nz_rows(raw, e, seen=None):
     want = re.compile(e["w"], re.I) if e.get("w") else None
     drop = re.compile(e["not"], re.I) if e.get("not") else None
     acc = {}
-    for r in csv.DictReader(io.StringIO(raw.lstrip("\ufeff"))):
+    for r in csv.DictReader(io.StringIO(raw.lstrip("\ufeff")) if isinstance(raw, str) else raw):   # a file is read line by line: some are far over 100 MB
         r = {k.strip().lower(): v for k, v in r.items() if k}
         sid, v, p = r.get("series_reference"), N.num(r.get("data_value")), nz_period(r.get("period") or "")
         if not sid or v is None or not p or r.get("suppressed") in ("Y", "y"):
@@ -134,15 +134,17 @@ def nz(net, e):
     links = [x for x in dict.fromkeys(re.findall(r'(?:DocumentLink"\s*:\s*"|href=")([^"]+\.(?:csv|zip))', page)) if re.search(e["l"], x, re.I)]
     if not links:
         raise RuntimeError("no file like %s on the page" % e["l"])
-    raw, names = net.get(urllib.parse.urljoin(NZ_PAGE, links[0]), wall=200), []
+    raw, names, z = net.get(urllib.parse.urljoin(NZ_PAGE, links[0]), wall=200), [], None
     if raw[:2] == b"PK":
         z = zipfile.ZipFile(io.BytesIO(raw))
         names = [x for x in z.namelist() if x.lower().endswith(".csv")]
         name = next((x for x in names if re.search(e.get("f") or ".", x, re.I)), names[0])
-        raw = z.read(name)
-    out = nz_rows(raw.decode("utf-8-sig", "replace"), e)
+    opened = lambda: z.open(name) if z else io.BytesIO(raw)
+    with opened() as h:
+        out = nz_rows(io.TextIOWrapper(h, "utf-8-sig", "replace", newline=""), e)
     if not out:
-        raise RuntimeError("no series fits; files %s; second line %s" % (names[:6], raw.split(b"\n")[1][:160]))
+        with opened() as h:
+            raise RuntimeError("no series fits; files %s; second line %s" % (names[:6], h.read(4000).split(b"\n")[1][:160]))
     return sorted(out, key=lambda s: "DWMQSA".find(s["freq"]))[:e.get("max", 300)]                # yearly tables of the same figures come last
 
 
@@ -465,10 +467,14 @@ def buba_name(t):
 
 
 def buba_rows(x, e):
+    """`x` the answer as it came (bytes, up to 160 MB) or as text.  One series is taken apart at a time, and only the best `max` are held."""
+    x = x.encode() if isinstance(x, str) else x
+    most = e.get("max", 400)
+    best = lambda rows: N.finish(sorted(rows, key=lambda s: ("WMQSA".find(s["freq"]), "unadj" in s["name"])), 6)[:most]
     want, drop = re.compile(e.get("w") or "."), re.compile(e["not"]) if e.get("not") else None
     out = []
-    for m in re.finditer(r"<generic:Series\b.*?</generic:Series>", x, re.S):
-        s = m.group(0)
+    for m in re.finditer(rb"<generic:Series\b.*?</generic:Series>", x, re.S):
+        s = m.group(0).decode("utf-8", "replace")
         head = dict(re.findall(r'<generic:Value id="(\w+)" value="([^"]*)"', s[:s.find("<generic:Obs")]))
         key = head.get("BBK_ID", "").split(".", 1)[-1]
         name = buba_name(head.get("BBK_TITLE_ENG") or head.get("BBK_TITLE") or "")
@@ -484,13 +490,14 @@ def buba_rows(x, e):
         name = re.sub(r"^Germany/", "", name) + (", long series" if key.endswith(".L") else "")
         name = re.sub(r", SU[A-Z]?\d{2,4}\w*$", "", name)
         out.append({"id": N.slugid(e["t"] + "." + key), "name": name[:290], "unit": u, "freq": {"H": "S"}.get(key[0], key[0]), "cat": e["c"], "obs": buba_obs(s)})
-    out.sort(key=lambda s: ("WMQSA".find(s["freq"]), "unadj" in s["name"]))
-    return N.finish(out, 6)[:e.get("max", 400)]
+        if len(out) >= 2 * most + 100:
+            out = best(out)
+    return best(out)
 
 
 def buba(net, e):
     """Bundesbank: a whole open data flow, or the part of it a series key names."""
-    return buba_rows(net.text("https://api.statistiken.bundesbank.de/rest/data/%s%s" % (e["t"], "/" + e["key"] if e.get("key") else ""), timeout=120, wall=280), e)
+    return buba_rows(net.get("https://api.statistiken.bundesbank.de/rest/data/%s%s" % (e["t"], "/" + e["key"] if e.get("key") else ""), timeout=120, wall=280), e)
 
 
 def grid(net, e):
@@ -511,22 +518,4 @@ def grid(net, e):
     return grid_down(rows, e) if e.get("cols") else grid_across(rows, e)
 
 
-def vintage_rows(rows, e, sid, name):
-    """A table with one column a publication date (v2026m12), oldest first: the newest column holds the whole history as it stands today."""
-    head = [N.clean(str(x or "")) for x in rows[0]]
-    at = max(i for i, x in enumerate(head) if re.search(r"(19|20)\d{2}", x))
-    obs = []
-    for r in rows[1:]:
-        q = cell_period(r[0], True) if r else None
-        v = cell(r[at]) if len(r) > at else None
-        if q and v is not None:
-            obs.append((q[0][:8] + "01", v))
-    return {"id": e["t"] + "." + sid, "name": name, "unit": e.get("un") or "index", "freq": "M", "cat": e["c"], "obs": obs}
-
-
-def vintage(net, e):
-    raw = net.get(e["u"], wall=120)
-    return N.finish([vintage_rows(book(raw, s), e, sid, e["n"] + ", " + n) for s, sid, n in e["m"]])
-
-
-READ = {"vintage": vintage, "kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}
+READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}

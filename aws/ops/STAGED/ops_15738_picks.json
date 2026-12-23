@@ -1,0 +1,63 @@
+{
+ "ECONOMICS:BRCOP": {
+  "kind": "route",
+  "target": "eia:international:1.BRA.c.57",
+  "scale": 1000,
+  "name": "Brazil Crude Oil Production",
+  "why": "US Energy Information Administration, the source TradingView names: crude oil including lease condensate, thousand barrels a day shown as barrels"
+ },
+ "ECONOMICS:CACOP": {
+  "kind": "route",
+  "target": "eia:international:1.CAN.c.57",
+  "scale": 1000,
+  "name": "Canada Crude Oil Production",
+  "why": "US Energy Information Administration, the source TradingView names: crude oil including lease condensate, thousand barrels a day shown as barrels"
+ },
+ "ECONOMICS:CNCOP": {
+  "kind": "route",
+  "target": "eia:international:1.CHN.c.57",
+  "scale": 1000,
+  "name": "China Crude Oil Production",
+  "why": "US Energy Information Administration, the source TradingView names: crude oil including lease condensate, thousand barrels a day shown as barrels"
+ },
+ "ECONOMICS:RUCOP": {
+  "kind": "route",
+  "target": "eia:international:1.RUS.c.57",
+  "scale": 1000,
+  "name": "Russia Crude Oil Production",
+  "why": "US Energy Information Administration, the source TradingView names: crude oil including lease condensate, thousand barrels a day shown as barrels"
+ },
+ "ECONOMICS:USCOP": {
+  "kind": "route",
+  "target": "eia:MCRFPUS2",
+  "scale": 1000,
+  "name": "United States Crude Oil Production",
+  "why": "US Energy Information Administration, monthly field production of crude oil (equal to TradingView's 13,991 thousand barrels a day)"
+ },
+ "ECONOMICS:GBNHPI": {
+  "kind": "route",
+  "target": "lib:ns-uk-nationwide/M.index_sa",
+  "name": "United Kingdom Nationwide House Price Index",
+  "why": "Nationwide Building Society's own monthly index, seasonally adjusted"
+ },
+ "ECONOMICS:GBNHPMM": {
+  "kind": "route",
+  "target": "lib:ns-uk-nationwide/M.index_sa",
+  "transform": "mom",
+  "name": "United Kingdom Nationwide Housing Prices MoM",
+  "why": "Nationwide Building Society's own monthly index, seasonally adjusted, change on the month"
+ },
+ "ECONOMICS:GBNHPYY": {
+  "kind": "route",
+  "target": "lib:ns-uk-nationwide/M.index",
+  "transform": "yoy",
+  "name": "United Kingdom Nationwide Housing Prices YoY",
+  "why": "Nationwide Building Society's own monthly index, change on a year"
+ },
+ "ECONOMICS:DEBBS": {
+  "kind": "route",
+  "target": "lib:ns-germany-bundesbank/BBBK1.M.OU0308",
+  "name": "Germany Banks Balance Sheet",
+  "why": "Bundesbank, balance sheet total of all banks in Germany (matched TradingView's Dec 20 value, ops 15736)"
+ }
+}

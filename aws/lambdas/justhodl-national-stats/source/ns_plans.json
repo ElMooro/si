@@ -16032,7 +16032,7 @@
      "t": "BBBK1",
      "c": "money",
      "w": "^M",
-     "max": 450
+     "key": "M.OU0308+OU0824"
     },
     {
      "k": "buba",
@@ -16053,6 +16053,116 @@
      "c": "gov",
      "w": "^[QA]",
      "max": 200
+    }
+   ]
+  },
+  {
+   "slug": "ns-uk-nationwide",
+   "name": "Nationwide house price index, United Kingdom",
+   "country": "United Kingdom",
+   "link": "https://www.nationwidehousepriceindex.co.uk/resources/f/uk-data-series",
+   "terms": "Free for personal use with the source named, no commercial use",
+   "gap": 1.5,
+   "group": "international",
+   "home": null,
+   "round": 3,
+   "reads": [
+    {
+     "k": "grid",
+     "t": "M",
+     "u": "https://www.nationwide.co.uk/media/hpi/download/monthly",
+     "n": "House prices",
+     "c": "housing",
+     "f": "M",
+     "d": 0,
+     "xl": 1,
+     "cols": [
+      [
+       1,
+       "price",
+       "Average house price",
+       "pounds",
+       "housing"
+      ],
+      [
+       2,
+       "index",
+       "House price index",
+       "1993 Q1 = 100",
+       "housing"
+      ],
+      [
+       3,
+       "index_sa",
+       "House price index, seasonally adjusted",
+       "1993 Q1 = 100",
+       "housing"
+      ]
+     ]
+    },
+    {
+     "k": "grid",
+     "t": "Q",
+     "u": "https://www.nationwide.co.uk/media/hpi/download/uk-house-price-since-1952",
+     "n": "House prices since 1952",
+     "c": "housing",
+     "f": "Q",
+     "d": 0,
+     "cols": [
+      [
+       1,
+       "all_index",
+       "House price index, all houses, since 1952",
+       "1952 Q4 = 100",
+       "housing"
+      ],
+      [
+       2,
+       "all_price",
+       "Average house price, all houses, since 1952",
+       "pounds",
+       "housing"
+      ],
+      [
+       4,
+       "new_index",
+       "House price index, new houses, since 1952",
+       "1952 Q4 = 100",
+       "housing"
+      ],
+      [
+       5,
+       "new_price",
+       "Average house price, new houses, since 1952",
+       "pounds",
+       "housing"
+      ]
+     ]
+    },
+    {
+     "k": "grid",
+     "t": "R",
+     "u": "https://www.nationwide.co.uk/media/hpi/download/uk-house-prices-adjusted-for-inflation",
+     "n": "House prices after inflation",
+     "c": "housing",
+     "f": "Q",
+     "d": 0,
+     "cols": [
+      [
+       2,
+       "real",
+       "Average house price in today's money (after inflation)",
+       "pounds",
+       "housing"
+      ],
+      [
+       3,
+       "trend",
+       "Trend in house prices after inflation",
+       "pounds",
+       "housing"
+      ]
+     ]
     }
    ]
   }

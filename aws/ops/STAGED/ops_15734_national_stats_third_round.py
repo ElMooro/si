@@ -4,6 +4,7 @@ reads the new publishers' whole history, then builds their provider series, the 
 from pathlib import Path
 import base64
 import gzip
+import importlib.util
 import io
 import json
 import sys
@@ -52,7 +53,7 @@ def main():
                     sys.exit(1)
                 if want:
                     time.sleep(20)
-        deployed({"justhodl-national-stats": "ns_*"}, 600)
+        deployed({"justhodl-national-stats": "[ln][as]*.*"}, 2100)
         left = list(slugs)
         for n in range(5):
             t = time.time()
@@ -95,7 +96,16 @@ def main():
             x = lam.invoke(FunctionName=fn, Payload=b"{}")
             b = x["Payload"].read().decode("utf-8", "replace")
             check(not x.get("FunctionError"), "%s %.0fs %s" % (fn, time.time() - t, b[:500]))
+        sys.argv = [sys.argv[0], "--picks", str(ROOT / "aws/ops/STAGED/ops_15738_picks.json")]                 # the rows that waited for these series
+        spec = importlib.util.spec_from_file_location("w70", ROOT / "aws/ops/STAGED/ops_10370_wire_econ_matches.py")
+        W = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(W)
         r.kv(problems=len(fails))
+    try:
+        W.main()
+    except SystemExit as e:
+        if e.code:
+            fails.append("wiring %s" % e.code)
     sys.exit(1 if fails else 0)
 
 

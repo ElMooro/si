@@ -1257,6 +1257,7 @@ NATSTATS = {
     "ns-kazakhstan": "Bureau of National Statistics of Kazakhstan",
     "ns-macau": "Statistics and Census Service of Macau",
     "ns-germany-bundesbank": "Deutsche Bundesbank",
+    "ns-uk-nationwide": "Nationwide house price index, United Kingdom",
 }
 for _slug, _name in NATSTATS.items():
     ADAPTERS[_slug] = dict(series_doc_adapter(_name, "data/warm/natstats/%s/series.json.gz" % _slug,

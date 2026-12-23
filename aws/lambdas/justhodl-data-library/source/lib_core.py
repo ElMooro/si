@@ -47,7 +47,7 @@ for _g, _slugs in {
                      # round three
                      "ns-imf-prices ns-imf-money ns-imf-trade ns-imf-gdp ns-un-accounts ns-ilo ns-tax-foundation ns-africa "
                      "ns-latin-america ns-saudi ns-qatar ns-bahrain ns-new-zealand ns-mongolia ns-luxembourg ns-azerbaijan "
-                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan ns-kazakhstan ns-macau",
+                     "ns-morocco ns-canada-cfib ns-eu-oil-bulletin ns-uzbekistan ns-kazakhstan ns-macau ns-uk-nationwide",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
                "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets embaskets",
@@ -138,6 +138,7 @@ NAMES = {
     "ns-kazakhstan": "Bureau of National Statistics of Kazakhstan",
     "ns-macau": "Statistics and Census Service of Macau",
     "ns-germany-bundesbank": "Deutsche Bundesbank",
+    "ns-uk-nationwide": "Nationwide house price index, United Kingdom",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page

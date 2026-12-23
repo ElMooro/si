@@ -26,7 +26,7 @@ import ns_build as B
 import ns_core as N
 import ns_read as R
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")
@@ -61,6 +61,17 @@ def put_json(key, doc, gz=False, cache="public, max-age=300"):
         kw = {"ContentEncoding": "gzip"} if not key.endswith(".gz") else {}
     s3.put_object(Bucket=BUCKET, Key=key, Body=raw, ContentType="application/json", CacheControl=cache, **kw)
     return len(raw)
+
+
+def memory():
+    """(in use now, the most so far) in MB."""
+    import resource
+    most = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+    try:
+        with open("/proc/self/statm") as h:
+            return int(h.read().split()[1]) * 4 // 1024, most
+    except OSError:
+        return most, most
 
 
 def mark_of(e):
@@ -185,7 +196,7 @@ def lambda_handler(event=None, context=None):
             if st:
                 rows[p["slug"]] = st
                 done.append(p["slug"])
-                print(json.dumps({k: st.get(k) for k in ("slug", "series", "fresh", "tables", "tables_failed", "tables_left", "seconds", "calls", "last_error")}))
+                print(json.dumps({k: st.get(k) for k in ("slug", "series", "fresh", "tables", "tables_failed", "tables_left", "seconds", "calls", "last_error")}), "memory now %d MB, most %d MB" % memory())
                 save()
     doc = save()
     left = [p["slug"] for p in todo if p["slug"] not in done or (rows[p["slug"]].get("tables_left") and not only)]
