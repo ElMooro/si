@@ -15,12 +15,25 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 from ops_report import report  # noqa: E402
 
-NAME = "ops_15015_futures_curve_probe"
+NAME = "ops_15016_futures_curve_probe"
 BUCKET = "justhodl-dashboard-live"
 MON = "FGHJKMNQUVXZ"
 
+import signal
+import socket
+socket.setdefaulttimeout(8)
+
+
+def _stop(*a):
+    raise TimeoutError("probe hard stop")
+
+
+signal.signal(signal.SIGALRM, _stop)
+signal.alarm(420)
+
 with report(NAME) as r:
-    s3 = boto3.client("s3", region_name="us-east-1")
+    from botocore.config import Config
+    s3 = boto3.client("s3", region_name="us-east-1", config=Config(connect_timeout=5, read_timeout=20, retries={"max_attempts": 1}))
     keys = []
     for pre in ("data/warm/eia-bank/petroleum/pri/fut/", "data/warm/eia-bank/natural-gas/pri/fut/"):
         tok = None
@@ -35,7 +48,9 @@ with report(NAME) as r:
                 break
             tok = p["NextContinuationToken"]
     r.kv(n_keys=len(keys), keys=json.dumps(keys[:60]))
-    for k, _, _ in [x for x in keys if "/pages/" in x[0]][:2] + [x for x in keys if "/latest/" in x[0]][-2:]:
+    for k, sz, _ in [x for x in keys if "/latest/" in x[0]][-2:]:
+        if sz > 3000000:
+            continue
         raw = s3.get_object(Bucket=BUCKET, Key=k)["Body"].read()
         d = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
         rows = d.get("rows") or d.get("data") or (d.get("response") or {}).get("data") or d
@@ -51,13 +66,13 @@ with report(NAME) as r:
             a[2] += 1
         r.log("%s rows %d sample %s" % (k, len(rows), json.dumps(rows[:1])[:600]))
         r.log("series %s" % json.dumps(series)[:3000])
-    roots = {"CL": "NYM", "NG": "NYM", "HO": "NYM", "RB": "NYM", "BZ": "NYM", "GC": "CMX", "SI": "CMX", "HG": "CMX", "PL": "NYM", "PA": "NYM",
+    roots = {"CL": "NYM", "NG": "NYM", "GC": "CMX", "SI": "CMX", "HG": "CMX", "PL": "NYM", "PA": "NYM",
              "ZC": "CBT", "ZW": "CBT", "ZS": "CBT", "ZM": "CBT", "ZL": "CBT", "KE": "CBT", "KC": "NYB", "SB": "NYB", "CC": "NYB", "CT": "NYB",
              "OJ": "NYB", "LE": "CME", "HE": "CME", "GF": "CME"}
     out = {}
     t0 = time.time()
     for root, ex in roots.items():
-        if time.time() - t0 > 600:
+        if time.time() - t0 > 200:
             break
         got = []
         fails = 0
