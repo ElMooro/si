@@ -51,7 +51,7 @@ def ukraine():
 
 
 def swiss():
-    base = "https://www.pxweb.bfs.ch/api/v1/en/"
+    base = "https://www.pxweb.bfs.admin.ch/api/v1/en/"
     b = one("ch|list", base, keep=100)
     for x in json.loads(b or b"[]"):
         i = x["dbid"]
