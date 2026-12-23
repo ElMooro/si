@@ -1,0 +1,22 @@
+{
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "3f0adb5d5e8cc4c9b987ab8878c731bfc62e76a2eaa566088c081154d8f28e6b",
+   "after_sha256": "95ac847ad12435854e582d46ff70e62c45da99f1911e33d2363df947b3deaa82",
+   "replacements": [
+    {
+     "before": "VERSION = \"1.10.3\"   # 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)",
+     "after": "VERSION = \"1.10.4\"   # 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)"
+    },
+    {
+     "before": "def _series_cache_topup(out, sym):",
+     "after": "def _library_row_bars(sym, saved):\n    \"\"\"A row wired to one of JustHodl's own library series (alias map, route to lib:...) carries the publisher's whole history on every\n    read, so it goes before the saved answer of an earlier opening, unless it came back with much less than that.\"\"\"\n    try:\n        import free_lanes\n        if not free_lanes.library_row(sym):\n            return None\n        fl = free_lanes.alias_lane(s3, BUCKET, sym)\n    except Exception:  # noqa: BLE001\n        return None\n    return fl if fl and len(fl.get(\"ohlc\") or []) >= max(8, 0.8 * saved) else None\n\n\ndef _series_cache_topup(out, sym):"
+    },
+    {
+     "before": "        if str(banked.get(\"warehouse_key\") or \"\").startswith((\"data/series-cache/\", \"data/",
+     "after": "        if str(banked.get(\"warehouse_key\") or \"\").startswith(\"data/series-cache/\"):\n            whole = _library_row_bars(sym, len(out.get(\"ohlc\") or []))        # the saved answer froze at the first opening: a revision\n            if whole:                                                         # or another unit at the publisher never reached the chart\n                return _fmp_result(sid, sym, name, whole)\n        if str(banked.get(\"warehouse_key\") or \"\").startswith((\"data/series-cache/\", \"data/"
+    }
+   ]
+  }
+ }
+}

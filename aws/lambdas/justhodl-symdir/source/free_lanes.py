@@ -33,6 +33,7 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             v2.13.1: CoinMarketCap's history rows are stamped 00:00 UTC, so each one is the close of the day before.
             v2.13.3: a route may count in 100 million (the unit of China's money tables).
             v2.13.4: a kept copy of an id that now reads another series is not served.
+            v2.13.5: library_row: rows read from the library go before the directory's saved answer.
             v2.13.2: a listed value nobody trades at, or above bitcoin's, no longer counts among the largest coins.
             v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
             econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
@@ -107,7 +108,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13.4"
+VERSION = "free-lanes.v2.13.5"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -1499,6 +1500,12 @@ def _cboe_vx_front(months=40, today=None):
         if r:
             rows.append([d] + r)
     return rows
+
+
+def library_row(tv_id):
+    """True when the reviewed map reads this id from JustHodl's own library (the publisher's whole history on every read)."""
+    e = _alias_entry(tv_id)
+    return bool(e and e.get("kind") == "route" and str(e.get("target") or "").startswith("lib:"))
 
 
 def alias_lane(s3, bucket, tv_id):

@@ -91,7 +91,7 @@ from directory_index import (descriptor as index_descriptor, refresh as refresh_
 from warehouse_cache import materialize as warehouse_materialize, evidence as warehouse_cache_evidence
 from directory_publication import publish as publish_directory
 
-VERSION = "1.10.3"   # 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
+VERSION = "1.10.4"   # 1.10.4: a row wired to the library is read from it, not from the saved answer of its first opening; 1.10.3: TVC:XX03Y (3-year yield) no longer falls back to the 3-month interbank rate; 1.10.2: standard trader names (US10Y, DXY, SPX, ES1!, ICE BofA YTW) from std-names.json, first in /search; 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 POLYGON_KEY = os.environ.get("POLYGON_KEY", "")
 FRED_KEY = os.environ.get("FRED_KEY", "")
@@ -2859,6 +2859,19 @@ def _fmp_result(sid, sym, name, fl):
     return out
 
 
+def _library_row_bars(sym, saved):
+    """A row wired to one of JustHodl's own library series (alias map, route to lib:...) carries the publisher's whole history on every
+    read, so it goes before the saved answer of an earlier opening, unless it came back with much less than that."""
+    try:
+        import free_lanes
+        if not free_lanes.library_row(sym):
+            return None
+        fl = free_lanes.alias_lane(s3, BUCKET, sym)
+    except Exception:  # noqa: BLE001
+        return None
+    return fl if fl and len(fl.get("ohlc") or []) >= max(8, 0.8 * saved) else None
+
+
 def _series_cache_topup(out, sym):
     """A data/series-cache/ copy is the directory's own saved answer, not a market bank, and warehouse_routing reads it (and a
     tv-bars universe bank, whose TradingView feed stopped in October) at any
@@ -2916,6 +2929,10 @@ def r_tvsym(sid, sym, d):
     if not banked["warehouse_empty"]:
         out = _bars_result(sid, "tv", banked, name, "warehouse:"+banked["warehouse_key"],
                            extra={"tv_symbol":sym,"last_modified":banked["last_modified"]})
+        if str(banked.get("warehouse_key") or "").startswith("data/series-cache/"):
+            whole = _library_row_bars(sym, len(out.get("ohlc") or []))        # the saved answer froze at the first opening: a revision
+            if whole:                                                         # or another unit at the publisher never reached the chart
+                return _fmp_result(sid, sym, name, whole)
         if str(banked.get("warehouse_key") or "").startswith(("data/series-cache/", "data/warm/tv-bars/universe/")):
             out = _series_cache_topup(out, sym)
         return out

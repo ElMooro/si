@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import free_lanes
+from test_library_rows import LibraryRows  # noqa: F401  (run with this module)
 from test_free_lanes_fred import FakeS3
 
 OECD_CSV = ("DATAFLOW,REF_AREA,FREQ,MEASURE,TIME_PERIOD,OBS_VALUE\n" +

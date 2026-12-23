@@ -1700,7 +1700,16 @@ function peelHeldByFundsHtml(raw,file){
 // 2026-12-18: peel the standard names from justhodl-symdir (std-names.json table: bare US10Y/DXY/SPX primary, failing-id fallback, std rows first in /search) first.
 // 2026-12-18 (fix found by the YoY turn forecast push, the first Pages run after it): peel symdir 1.10.3's tenor fix (TVC:XX03Y no longer
 // falls back to the 3-month interbank rate; tests/fixtures/symdir-tenor-fix, the same pairs tests/symdir_tenor_fix_preservation.py uses) first.
+// 2026-12-23: peel symdir 1.10.4's library rows (r_tvsym reads a row wired to lib:... from the library before its saved answer) first.
+function peelSymdirLibraryRows(raw,file){
+ const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-library-rows/transition.json'),'utf8')).changes[file];
+ if(!t||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' library rows: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelSymdirTenorFix(raw,file){
+ raw=peelSymdirLibraryRows(raw,file);
  const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-tenor-fix/transition.json'),'utf8')).changes[file];
  if(!t||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' tenor fix: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}
