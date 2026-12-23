@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Futures Curves · Backwardation, Contango, Roll Yield for 24 Commodities · JustHodl.AI</title>
+<meta name="description" content="Each commodity's futures prices by delivery month, the yearly roll a holder earns or pays, the curve against a month ago, and a backwardation rule tested on energy since the 1980s.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9776;</text></svg>">
+<style>
+
+:root{--bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--risk:#38bdf8}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;margin:0 0 8px;color:var(--acc)}
+h2{font-size:15px;color:var(--txt);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:60px}
+h2>span:last-child{margin-left:auto}
+h2 .sub{font-size:12px;color:var(--dim);font-weight:400}
+section{scroll-margin-top:50px}
+.subtitle{color:var(--mute);font-size:13px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-size:12.5px;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.fc-status{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}.fc-status b{color:var(--txt)}
+.fc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.fc-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.fc-tile span{display:block}.fc-tile .lbl{font-size:12.5px;color:var(--mute)}.fc-tile .big{font-family:var(--mono);font-size:19px;font-weight:700;margin:3px 0;color:var(--txt)}.fc-tile .say{font-size:12px;color:var(--dim)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:#fcd34d!important}
+.fc-line{color:var(--mute);font-size:13.5px;line-height:1.65;margin:10px 0 0;max-width:1100px}
+.fc-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.fc-chips button{background:#0b0b0b;color:var(--mute);border:1px solid var(--line2);border-radius:14px;padding:4px 12px;font-size:12.5px;cursor:pointer}.fc-chips button.on{color:#000;background:var(--acc);border-color:var(--acc)}
+.fc-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.fc-tbl{width:100%;border-collapse:collapse;font-size:13px}.fc-tbl th{font-size:11.5px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;font-weight:500}
+.fc-tbl td{padding:7px 10px;border-bottom:1px solid #161616;vertical-align:middle}.fc-tbl .num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.fc-tbl tr[data-r]{cursor:pointer}.fc-tbl tr[data-r]:hover td{background:#111}.fc-tbl tr.sel td{background:#16130a}.fc-tbl td.nm b{color:var(--txt);font-weight:600}.fc-tbl td.nm small{color:var(--dim);display:block}
+.fc-shape{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}.fc-shape.backwardation{color:var(--up);border-color:#14532d}.fc-shape.contango{color:var(--down);border-color:#7f1d1d}.fc-shape.mixed{color:#fcd34d;border-color:#713f12}
+.fc-bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.fc-v{font-size:11.5px;color:var(--dim)}.fc-v.pass,.fc-v.after_costs{color:var(--up)}.fc-v.fails{color:var(--down)}.fc-v.weak{color:#fcd34d}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.fc-curve{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}.fc-curve.sel{border-color:var(--acc)}
+.fc-curve .t{display:flex;justify-content:space-between;font-size:12.5px;gap:6px}.fc-curve .t b{color:var(--txt);font-weight:600}.fc-curve svg{display:block;width:100%;height:90px;margin-top:4px}
+.fc-big{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}.fc-big svg{display:block;width:100%;height:280px}
+.fc-key{font-size:12px;color:var(--dim);margin:6px 0 0}.fc-key i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin:0 5px 0 12px;background:var(--acc)}.fc-key i.ago{background:none;border-top:2px dashed #7c7c7c}
+.fc-hist svg{display:block;width:100%;height:300px}
+.fc-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fc-list{margin:4px 0;padding-left:20px}.fc-list li{margin:4px 0;font-size:13px;color:var(--mute);line-height:1.55}.fc-list li b{color:var(--txt)}
+svg text{font-family:var(--mono);font-size:10px;fill:#8c8c8c}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.fc-tiles{grid-template-columns:1fr 1fr}.fc-two{grid-template-columns:1fr}
+.fc-tbl thead{display:none}.fc-tbl,.fc-tbl tbody,.fc-tbl tr{display:block}.fc-tbl tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
+.fc-tbl td{display:block;padding:2px 0;border:0;text-align:left}.fc-tbl .num{display:inline-block;margin-right:16px}.fc-tbl td[data-l]:not(.nm)::before{content:attr(data-l) ': ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Futures curves</h1>
+    <p class="subtitle">Each commodity's futures prices by delivery month, like Bloomberg's curve screens. When the nearest month costs more than the next (backwardation) a holder of the futures earns the gap as the contract rolls; when it costs less (contango) the holder pays it. The rule below was set from that reasoning before any test, then checked on energy contracts back to the 1980s.</p>
+    <nav class="crumbs"><a href="/commodity-monitor.html">Commodity monitor</a><a href="/cot-extremes.html">COT positioning</a><a href="/vix-curve.html">VIX curve</a><a href="/proven-tools.html">Proven tools</a><a href="/start-of-day.html">Start of day</a></nav>
+    <div id="fc-status" class="fc-status">Loading&hellip;</div>
+  </header>
+  <section id="s-now" data-jh-sec="1"><h2>Today <span class="sub">how the curves lean</span></h2><div id="fc-tiles" class="fc-tiles"></div><p id="fc-say" class="fc-line"></p></section>
+  <section id="s-board" data-jh-sec="2"><h2>Every curve, most backwardated first <span class="sub">roll a year = what holding the nearest contract earns (+) or pays (&minus;) a year at today's gap to the next</span></h2><div id="fc-chips" class="fc-chips"></div><div class="fc-scroll"><table class="fc-tbl" id="fc-board"></table></div></section>
+  <section id="s-curve" data-jh-sec="3"><h2>The curve <span class="sub">price by delivery month, today against a month ago</span></h2><div id="fc-big" class="fc-big"></div><div id="fc-curves" class="fc-grid"></div></section>
+  <section id="s-hist" data-jh-sec="4"><h2>Energy curves since the 1980s <span class="sub">contract 1 against contract 2 each month (EIA)</span></h2><div id="fc-hchips" class="fc-chips"></div><div id="fc-hist" class="fc-big fc-hist"></div><p id="fc-hsay" class="fc-line"></p></section>
+  <section id="s-record" data-jh-sec="5"><h2>The tested record <span class="sub">hold while contract 1 is above contract 2; set before 2011, judged 2011 on, after costs</span></h2><div class="fc-scroll"><table class="fc-tbl" id="fc-rec"></table></div><p id="fc-rsay" class="fc-line"></p></section>
+  <section id="s-how" data-jh-sec="6"><h2>How to read it</h2><ul class="fc-list" id="fc-how"></ul></section>
+</div>
+<script src="/jh-futures-curves.js?v=20261223"></script>
+<script>
+  (function () { if (window.JHFuturesCurves) window.JHFuturesCurves.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

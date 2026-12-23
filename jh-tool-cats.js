@@ -60,6 +60,7 @@
         ["/quant-tools.html#s-rboard", "Every market, risk view"],
         ["/quant-tools.html#s-mom", "Time-series momentum portfolio"],
         ["/quant-tools.html#s-carry", "Carry across assets"],
+        ["/futures-curves.html", "Futures curves: backwardation, contango, roll yield"],
         ["/risk-engine.html", "Risk engine"],
         ["/crisis-score.html", "Crisis score"],
         ["/alarm-board.html", "Alarm board"],

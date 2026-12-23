@@ -1127,6 +1127,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- futures curves (Khalid, Dec 23 "keep adding features and tools and data from bloomberg that my system don't have"): curves of 24 commodities, tested rule ----
+  { const href = '/futures-curves.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Futures curves is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var w=document.getElementById('fc-status');if(w&&/not published/.test(w.textContent))return JSON.stringify({waiting:true});var r=[].slice.call(document.querySelectorAll('#fc-board tr[data-r]'));if(r.length<10)return '';var c=document.querySelectorAll('#fc-curves .fc-curve svg polyline.now').length;var h=!!document.querySelector('#fc-hist svg polyline');var k=document.querySelectorAll('#fc-rec tr[data-k]').length;return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-r'),curves:c,hist:h,rec:k,big:!!document.querySelector('#fc-big svg polyline.now')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the futures curves draw in the app: board, a curve per commodity, the energy history and the tested record (or the first run is still to come)', !!v && (v.waiting || (v.rows >= 10 && v.curves >= 10 && v.hist && v.rec >= 4 && v.big)), v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19k5-futures-curves');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

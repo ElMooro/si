@@ -106,6 +106,8 @@
     { id: "RRSK", n: "Risk against return · every asset class, 1 to 10 years", g: "Market", href: "/drawdowns.html#s-risk" },
     { id: "GLCO", n: "Commodity monitor · energy, metals, grains, softs, livestock futures", g: "Macro", href: "/commodity-monitor.html" },
     { id: "CSEA", n: "Commodity seasonality · each month's usual move since 1996", g: "Macro", href: "/commodity-monitor.html#s-season" },
+    { id: "CCRV", n: "Futures curves · 24 commodities by delivery month, backwardation vs contango, roll yield", g: "Macro", href: "/futures-curves.html" },
+    { id: "CTM", n: "Futures curve history · energy contract 1 vs 2 since 1983, tested rule", g: "Macro", href: "/futures-curves.html#s-hist" },
     { id: "ECFC", n: "Economic forecasts · IMF outlook for every economy, Fed projections", g: "Macro", href: "/econ-forecasts.html" },
     { id: "FEDP", n: "Fed projections · median path at every meeting since 2015", g: "Macro", href: "/econ-forecasts.html#s-fed" },
     { id: "CENB", n: "Central bank monitor · every policy rate, last move, real rate", g: "Macro", href: "/central-banks.html" },
