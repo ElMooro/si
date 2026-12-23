@@ -35,20 +35,24 @@ def main():
             b = s3.get_object(Bucket=BUCKET, Key=k)["Body"].read()
             return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
         slugs = [p["slug"] for p in json.loads((ROOT / "aws/lambdas/justhodl-national-stats/source/ns_plans.json").read_text())["publishers"] if p.get("round") == 3]
-        want = {"justhodl-national-stats": "ns_*", "justhodl-provider-series": "adapters.py", "justhodl-data-library": "lib_core.py"}
-        while want and time.time() - T0 < 1500:                      # the run must use exactly the code in this commit
-            for fn, pat in list(want.items()):
-                try:
-                    g = lam.get_function(FunctionName=fn)
-                    z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(g["Code"]["Location"], timeout=60).read()))
-                    if g["Configuration"].get("LastUpdateStatus") == "Successful" and all(z.read(f.name) == f.read_bytes() for f in (ROOT / "aws/lambdas" / fn / "source").glob(pat)):
-                        want.pop(fn)
-                except Exception as e:  # noqa: BLE001
-                    r.log("%s not yet: %s" % (fn, type(e).__name__))
-            if want:
-                time.sleep(20)
-        if not check(not want, "deployed: %s" % (list(want) or "all three")):
-            sys.exit(1)
+
+        def deployed(want, secs):                                    # the run must use exactly the code in this commit
+            t1 = time.time()
+            while want:
+                for fn, pat in list(want.items()):
+                    try:
+                        g = lam.get_function(FunctionName=fn)
+                        z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(g["Code"]["Location"], timeout=60).read()))
+                        if g["Configuration"].get("LastUpdateStatus") == "Successful" and all(z.read(f.name) == f.read_bytes() for f in (ROOT / "aws/lambdas" / fn / "source").glob(pat)):
+                            want.pop(fn)
+                    except Exception as e:  # noqa: BLE001
+                        r.log("%s not yet: %s" % (fn, type(e).__name__))
+                if want and time.time() - t1 > secs:
+                    check(False, "not deployed: %s" % list(want))
+                    sys.exit(1)
+                if want:
+                    time.sleep(20)
+        deployed({"justhodl-national-stats": "ns_*"}, 600)
         left = list(slugs)
         for n in range(5):
             t = time.time()
@@ -73,6 +77,7 @@ def main():
                 continue
             t = [[s["id"], s["name"], s["unit"], s["freq"], s["cat"], len(s["obs"]), s["obs"][0][0], s["obs"][-14:]] for s in b["series"]]
             s3.put_object(Bucket=BUCKET, Key="data/natstats/_dev/tail/%s.json" % k, Body=json.dumps(t, ensure_ascii=False, separators=(",", ":")).encode(), ContentType="application/json", CacheControl="no-store")
+        deployed({"justhodl-provider-series": "adapters.py", "justhodl-data-library": "lib_core.py"}, 1500)
         for n in range(10):
             t = time.time()
             a = json.loads(lam.invoke(FunctionName="justhodl-provider-series", Payload=json.dumps({"providers": slugs, "no_chain": True}).encode())["Payload"].read() or b"{}")
