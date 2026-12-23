@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-23T22:22:13.199276+00:00",
+  "observed_at": "2026-12-23T22:27:11.024413+00:00",
   "runs": [
     {
       "id": 51451931672,
@@ -79,17 +79,17 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-23T22:22:07Z",
-              "completed_at": null
+              "completed_at": "2026-12-23T22:27:01Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-23T22:27:01Z",
               "completed_at": null
             },
             {
