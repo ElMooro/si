@@ -46,10 +46,6 @@ API is the fallback (or the primary where the warehouse holds only metadata
 and the raw file is a multi-hundred-MB scan); never fabricate a name -- a
 series without a title shows its code.
 """
-try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
-    import jh_pass  # noqa: F401
-except Exception:  # noqa: BLE001 - never blocks the engine
-    pass
 import bisect
 import cftc_series
 import bis_policy_series
