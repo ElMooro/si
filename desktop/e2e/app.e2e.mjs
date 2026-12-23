@@ -229,11 +229,15 @@ try {
     await shell.evaluate(() => { const e = document.querySelector('#quick-items [data-icon="t-risk"]'); e.scrollIntoView({ block: 'center' }); });
     await sleep(300);
     const from = await box('#quick-items [data-icon="t-risk"]');
-    await shell.evaluate(() => document.getElementById('side-scroll').scrollTop = 0);
+    // the list is longer than a small window: scroll no further than Risk tools needs to be in sight, and let the drag scroll it back up
+    await shell.evaluate(() => { const s = document.getElementById('side-scroll'), e = document.querySelector('#quick-items [data-icon="t-risk"]'); s.scrollTop = 0; const out = e.getBoundingClientRect().bottom - s.getBoundingClientRect().bottom + 34; if (out > 0) s.scrollTop = out; });
     await sleep(200);
-    const from2 = await box('#quick-items [data-icon="t-risk"]'), to = await box('#go-item');
+    const from2 = await box('#quick-items [data-icon="t-risk"]'), top = await shell.evaluate(() => document.getElementById('side-scroll').getBoundingClientRect().top);
     await shell.mouse.move(from2.x, from2.y); await shell.mouse.down();
-    for (let i = 1; i <= 12; i++) { await shell.mouse.move(from2.x, from2.y + (to.y - to.h / 3 - from2.y) * i / 12); await sleep(30); }
+    for (let i = 1; i <= 12; i++) { await shell.mouse.move(from2.x, from2.y + (top + 20 - from2.y) * i / 12); await sleep(30); }
+    for (let i = 0; i < 60 && await shell.evaluate(() => document.getElementById('side-scroll').scrollTop > 0); i++) { await shell.mouse.move(from2.x + (i % 2), top + 20); await sleep(30); }
+    const to = await box('#go-item');
+    for (let i = 0; i < 3; i++) { await shell.mouse.move(from2.x + (i % 2), to.y - to.h / 3); await sleep(30); }
     await shell.mouse.up();
     const after = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 't-risk' ? b : null; }), 5000, 200)
       || await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon));
