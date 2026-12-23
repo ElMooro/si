@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valuation Bands · Each Company Against Its Own Ten Years · JustHodl.AI</title>
+<meta name="description" content="Price to earnings, sales and free cash flow for every S&P 500 company and the index, against their own last ten years, with the cheap-against-its-own-past rule tested on members as filed since 2010.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#8645;</text></svg>">
+<style>
+
+:root{--bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--risk:#38bdf8}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;margin:0 0 8px;color:var(--acc)}
+h2{font-size:15px;color:var(--txt);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:60px}
+h2>span:last-child{margin-left:auto}
+h2 .sub{font-size:12px;color:var(--dim);font-weight:400}
+section{scroll-margin-top:50px}
+.subtitle{color:var(--mute);font-size:13px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-size:12.5px;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.vb-status{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}.vb-status b{color:var(--txt)}
+.vb-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.vb-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.vb-tile span{display:block}.vb-tile .lbl{font-size:12.5px;color:var(--mute)}.vb-tile .big{font-family:var(--mono);font-size:19px;font-weight:700;margin:3px 0;color:var(--txt)}.vb-tile .say{font-size:12px;color:var(--dim)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:#fcd34d!important}
+.vb-line{color:var(--mute);font-size:13.5px;line-height:1.65;margin:10px 0 0;max-width:1100px}
+.vb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.vb-chips button{background:#0b0b0b;color:var(--mute);border:1px solid var(--line2);border-radius:14px;padding:4px 12px;font-size:12.5px;cursor:pointer}.vb-chips button.on{color:#000;background:var(--acc);border-color:var(--acc)}
+.vb-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.vb-tbl{width:100%;border-collapse:collapse;font-size:13px}.vb-tbl th{font-size:11.5px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;font-weight:500}
+.vb-tbl td{padding:7px 10px;border-bottom:1px solid #161616;vertical-align:middle}.vb-tbl .num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.vb-tbl tr[data-r]{cursor:pointer}.vb-tbl tr[data-r]:hover td{background:#111}.vb-tbl tr.sel td{background:#16130a}.vb-tbl td.nm b{color:var(--txt);font-weight:600}.vb-tbl td.nm small{color:var(--dim);display:block}
+.vb-shape{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}.vb-shape.backwardation{color:var(--up);border-color:#14532d}.vb-shape.contango{color:var(--down);border-color:#7f1d1d}.vb-shape.mixed{color:#fcd34d;border-color:#713f12}
+.vb-bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.vb-v{font-size:11.5px;color:var(--dim)}.vb-v.pass,.vb-v.after_costs{color:var(--up)}.vb-v.fails{color:var(--down)}.vb-v.weak{color:#fcd34d}
+.vb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.vb-curve{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}.vb-curve.sel{border-color:var(--acc)}
+.vb-curve .t{display:flex;justify-content:space-between;font-size:12.5px;gap:6px}.vb-curve .t b{color:var(--txt);font-weight:600}.vb-curve svg{display:block;width:100%;height:90px;margin-top:4px}
+.vb-big{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}.vb-big svg{display:block;width:100%;height:280px}
+.vb-key{font-size:12px;color:var(--dim);margin:6px 0 0}.vb-key i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin:0 5px 0 12px;background:var(--acc)}.vb-key i.ago{background:none;border-top:2px dashed #7c7c7c}
+.vb-hist svg{display:block;width:100%;height:300px}
+.vb-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vb-list{margin:4px 0;padding-left:20px}.vb-list li{margin:4px 0;font-size:13px;color:var(--mute);line-height:1.55}.vb-list li b{color:var(--txt)}
+svg text{font-family:var(--mono);font-size:10px;fill:#8c8c8c}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.vb-tiles{grid-template-columns:1fr 1fr}.vb-two{grid-template-columns:1fr}
+.vb-tbl thead{display:none}.vb-tbl,.vb-tbl tbody,.vb-tbl tr{display:block}.vb-tbl tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
+.vb-tbl td{display:block;padding:2px 0;border:0;text-align:left}.vb-tbl .num{display:inline-block;margin-right:16px}.vb-tbl td[data-l]:not(.nm)::before{content:attr(data-l) ': ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
+.vb-tbl tr.bench td{background:#16130a}.vb-tbl tr.held td.nm b{color:var(--acc)}.vb-flag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}.vb-flag.squeeze{color:var(--down);border-color:#7f1d1d}.vb-flag.tight{color:#fcd34d;border-color:#713f12}.vb-flag.ok{color:var(--up);border-color:#14532d}
+.vb-search{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;font:13px var(--mono);width:150px;text-transform:uppercase}
+.vb-sec{display:grid;grid-template-columns:170px 1fr 60px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}.vb-sec .b{height:12px;background:#1c1c1c;border-radius:2px;position:relative}.vb-sec .b i{position:absolute;left:0;top:0;bottom:0;background:var(--down);border-radius:2px}.vb-sec .b i.t{background:#a16207}
+.vb-st{display:inline-block;width:70px;height:8px;background:linear-gradient(90deg,#14532d,#3f3f46 50%,#7f1d1d);border-radius:4px;position:relative;vertical-align:middle;margin-left:6px}.vb-st i{position:absolute;top:-3px;width:3px;height:14px;background:#fff;border-radius:1px}
+.vb-one h3{font-size:14px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Valuation bands</h1>
+    <p class="subtitle">Bloomberg's valuation history with bands: each company's price to earnings, sales and free cash flow against its own last ten years, so you see whether today is cheap or dear for that company, not just against others. 0% is the cheapest it has been, 100% the dearest. Every figure is as first filed with the SEC and counted only from the day it was filed. Banks and insurers are left out.</p>
+    <nav class="crumbs"><a href="/gf-value.html">GF Value</a><a href="/fundamentals-history.html">Fundamentals as filed</a><a href="/debt-due.html">Debt due within a year</a><a href="/buy-check.html">Buy checklist</a><a href="/proven-tools.html">Proven tools</a></nav>
+    <div id="vb-status" class="vb-status">Loading&hellip;</div>
+  </header>
+  <section id="s-now" data-jh-sec="1"><h2>Today <span class="sub">the S&amp;P 500 as one company, and how many members sit at either end of their own range</span></h2><div id="vb-tiles" class="vb-tiles"></div><p id="vb-say" class="vb-line"></p></section>
+  <section id="s-index" data-jh-sec="2"><h2>The S&amp;P 500 since 2006 <span class="sub">total market value over the members' total earnings, sales and free cash flow; grey lines mark its ten-year 20th, 50th and 80th percentile</span></h2><div id="vb-ichips" class="vb-chips"></div><div id="vb-index" class="vb-big vb-hist"></div><p id="vb-isay" class="vb-line"></p></section>
+  <section id="s-board" data-jh-sec="3"><h2>Every company, cheapest against its own past first <span class="sub">tap a company for its band chart</span></h2><div class="vb-chips" id="vb-chips"></div><div class="vb-scroll"><table class="vb-tbl" id="vb-board"></table></div><p class="vb-line" id="vb-more"></p></section>
+  <section id="s-one" data-jh-sec="4"><h2>One company's bands <span class="sub">month-end multiple, with its own ten-year 20th, 50th and 80th percentile</span></h2><div id="vb-ochips" class="vb-chips"></div><div id="vb-one" class="vb-big vb-hist vb-one"></div></section>
+  <section id="s-record" data-jh-sec="5"><h2>The tested record <span class="sub">rule set before the test; members as of each month, figures from the day filed, after costs</span></h2><div class="vb-scroll"><table class="vb-tbl" id="vb-rec"></table></div><p id="vb-rsay" class="vb-line"></p></section>
+</div>
+<script src="/jh-value-bands.js?v=20261223"></script>
+<script>
+  (function () { if (window.JHValueBands) window.JHValueBands.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

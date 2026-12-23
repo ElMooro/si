@@ -308,6 +308,7 @@
     { id: "RGMENG", n: "Every regime engine today · crisis score, alarms, cycle, liquidity, credit, S&P 500 first", g: "Ideas & discovery", href: "/regime-verdict.html#s-engines" },
     { id: "DECIDE", n: "Final decisions · one graded call per topic from every engine and one conclusion: stocks, bonds, gold, oil, bitcoin, sectors, macro", g: "Ideas & discovery", href: "/decisions.html" },
     { id: "PROVEN", n: "Proven tools · every tool by its test since 1996: proven, cuts risk, tested with no edge, never tested", g: "Ideas & discovery", href: "/proven-tools.html" },
+    { id: "VBND", n: "Valuation bands · P/E, P/S, P/FCF against each company's own ten years, S&P 500 first, tested", g: "Ideas & discovery", href: "/value-bands.html" },
     { id: "DDIS", n: "Debt due within a year · S&P 500 and your holdings against cash and a year of operating cash, tested", g: "Ideas & discovery", href: "/debt-due.html" },
     { id: "SOD", n: "Start of day · your book, what needs you today, what changed, pre-trade check", g: "Ideas & discovery", href: "/start-of-day.html" },
     { id: "STRICT", n: "Strict test · every tool after trading costs, survivors and the luck bar", g: "Ideas & discovery", href: "/proven-tools.html#s-strict" },

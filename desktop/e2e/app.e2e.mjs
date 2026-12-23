@@ -1197,6 +1197,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- valuation bands (Khalid, Dec 23 Bloomberg ask; GF / FA history with bands): S&P 500 first, index bands, one company's bands, record ----
+  { const href = '/value-bands.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Valuation bands is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var w=document.getElementById('vb-status');if(w&&/not published/.test(w.textContent))return JSON.stringify({waiting:true});var r=[].slice.call(document.querySelectorAll('#vb-board tr[data-t]'));if(r.length<5)return '';return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-t'),index:!!document.querySelector('#vb-index svg polyline.now'),one:!!document.querySelector('#vb-one svg polyline.now'),rec:document.querySelectorAll('#vb-rec tr[data-k]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the valuation bands draw in the app: S&P 500 first, the index bands, one company\'s bands and the record (or the first run is still to come)', !!v && (v.waiting || (v.first === 'S&P 500' && v.rows >= 5 && v.index && v.one && v.rec >= 1)), v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19k7-value-bands');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
