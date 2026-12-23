@@ -39,6 +39,11 @@ Schedule: daily 22:45 UTC (after IPO Pipeline, GF Value).
 v1.1.0 (2026-10-26, bank fusion): universe = S&P 500 + the whole US market from the factor book (US common stocks >=
 $200M outside the excluded sectors, pre-ranked by the bank's earnings yield + ROIC, 1,200 candidates); prices and
 market caps come from the book's bank close (labelled per row), statements from the bank-first /stable path.
+
+v1.1.1 (2026-12-23): a foreign filer reports in its own currency while the market cap is in dollars, so EBIT / EV mixed
+the two (Ericsson read 165%).  Statement figures are now turned into dollars first, at the daily close the system
+publishes in data/fx-matrix.json; a company whose currency has no recent rate there gets no yield and no rank, and is
+listed in left_out_currency with the reason.
 """
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
@@ -57,7 +62,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/magic-formula.json"
 
@@ -67,6 +72,9 @@ TELEGRAM_TOKEN = (os.environ.get("TELEGRAM_BOT_TOKEN", "") or
 TELEGRAM_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "8678089260")
 
 s3 = boto3.client("s3")
+
+FX_KEY = "data/fx-matrix.json"        # justhodl-asset-returns: daily closes, units of each currency per US dollar
+FX_MAX_AGE_DAYS = 10                  # an older close is not used: the company is left out instead
 
 # Greenblatt's sector exclusions
 EXCLUDED_SECTORS = {"Financial Services", "Financials", "Utilities",
@@ -188,8 +196,43 @@ def get_ticker_data(symbol):
     return out
 
 
-def compute_magic(symbol, sector, industry):
-    """Compute earnings yield + ROIC for one ticker per Greenblatt."""
+def load_fx():
+    """{currency: (units per US dollar, date of the close)} from data/fx-matrix.json; closes that are flagged stale or
+    older than FX_MAX_AGE_DAYS are left out.  {} when the document can't be read (only dollar filers are ranked then)."""
+    try:
+        doc = json.loads(s3.get_object(Bucket=S3_BUCKET, Key=FX_KEY)["Body"].read())
+        rows = doc.get("currencies") or []
+    except Exception as e:  # noqa: BLE001
+        print("[magic] no exchange rates: %s" % str(e)[:120])
+        return {}
+    out, today = {}, datetime.now(timezone.utc).date()
+    for r in rows:
+        try:
+            rate, day = float(r["per_usd"]), str(r["date"])[:10]
+            age = (today - datetime.strptime(day, "%Y-%m-%d").date()).days
+        except (KeyError, TypeError, ValueError):
+            continue
+        if r.get("ccy") and rate > 0 and not r.get("stale") and age <= FX_MAX_AGE_DAYS:
+            out[str(r["ccy"]).upper()] = (rate, day)
+    return out
+
+
+def usd_basis(statement, country, fx):
+    """(currency, units per dollar, date, reason).  The rate is None, with a reason, when the statement can't be put in
+    dollars.  A row with no currency label counts as dollars unless the company is known to be foreign."""
+    ccy = str(statement.get("reportedCurrency") or "").strip().upper()
+    if ccy == "USD" or (not ccy and str(country or "US").upper() == "US"):
+        return "USD", 1.0, None, None
+    if not ccy:
+        return None, None, None, "the filing's currency is not given"
+    if ccy not in fx:
+        return ccy, None, None, "no recent %s to dollar rate in %s" % (ccy, FX_KEY)
+    return ccy, fx[ccy][0], fx[ccy][1], None
+
+
+def compute_magic(symbol, sector, industry, fx=None, left_out=None):
+    """Compute earnings yield + ROIC for one ticker per Greenblatt.  fx: load_fx(); left_out: a list that receives the
+    companies whose statements can't be put in dollars."""
     # Sector/industry filter
     if sector in EXCLUDED_SECTORS or industry in EXCLUDED_INDUSTRIES:
         return None
@@ -215,15 +258,28 @@ def compute_magic(symbol, sector, industry):
                 return None
             sector = psect
             industry = pind
+            country = p0.get("country")
+        else:
+            country = None
         # EBIT (TTM operating income proxy)
         ebit = i0.get("operatingIncome") or 0
         if ebit <= 0:
             return None
+        # The market cap is in dollars: put the statement figures in dollars too, or give no yield at all
+        ccy, rate, fx_date, why = usd_basis(i0, country, fx or {})
+        b_ccy, b_rate, _bd, b_why = usd_basis(b0, country, fx or {})
+        if why or b_why:
+            if left_out is not None:
+                left_out.append({"ticker": symbol, "currency": ccy or b_ccy, "earnings_yield_pct": None,
+                                 "reason": why or b_why})
+            return None
+        ebit_reported = ebit
+        ebit = ebit / rate
         # Enterprise Value
         mc = q0.get("marketCap") or 0
-        debt = b0.get("totalDebt") or 0
+        debt = (b0.get("totalDebt") or 0) / b_rate
         cash = (b0.get("cashAndShortTermInvestments") or
-                b0.get("cashAndCashEquivalents") or 0)
+                b0.get("cashAndCashEquivalents") or 0) / b_rate
         ev = mc + debt - cash
         if ev <= 0:
             return None
@@ -232,7 +288,7 @@ def compute_magic(symbol, sector, industry):
         # ROIC: EBIT / (Equity + Debt - Cash) - approximation of
         # Greenblatt's Net Working Capital + Net Fixed Assets
         equity = (b0.get("totalStockholdersEquity") or
-                  b0.get("stockholdersEquity") or 0)
+                  b0.get("stockholdersEquity") or 0) / b_rate
         invested_capital = equity + debt - cash
         if invested_capital <= 0:
             return None
@@ -257,6 +313,10 @@ def compute_magic(symbol, sector, industry):
             "roic": round(roic, 4),
             "roic_pct": round(roic * 100, 1),
             "invested_capital_usd": invested_capital,
+            "reported_currency": ccy,
+            "ebit_reported": ebit_reported,
+            "fx_per_usd": rate if ccy != "USD" else None,
+            "fx_date": fx_date,
         }
     except Exception:
         return None
@@ -290,9 +350,10 @@ def lambda_handler(event, context):
         universe_label = ("S&P 500 + US common stocks >= $%dM from the factor book (%d candidates, bank as of %s), ex-Financials/Utilities/REITs"
                           % (MIN_MCAP_USD / 1e6, n_book, (book_as_of or {}).get("fmp-bank", "?")[:10])) if n_book else "S&P 500 ex-Financials/Utilities/REITs (factor book unavailable)"
 
-        results = []
+        results, left_out = [], []
+        fx = load_fx()
         with ThreadPoolExecutor(max_workers=8) as ex:
-            futures = {ex.submit(compute_magic, sym, sec, ind):
+            futures = {ex.submit(compute_magic, sym, sec, ind, fx, left_out):
                        sym for sym, (sec, ind) in universe.items()}
             for f in as_completed(futures):
                 r = f.result()
@@ -363,6 +424,8 @@ def lambda_handler(event, context):
             "bottom_30": bottom_30,
             "sector_breakdown_top_30": sector_counts,
             "all_eligible": results,
+            "n_converted_currency": sum(1 for r in results if r["reported_currency"] != "USD"),
+            "left_out_currency": sorted(left_out, key=lambda r: r["ticker"]),
             "methodology": {
                 "earnings_yield_formula": "EBIT / Enterprise Value",
                 "roic_formula": ("EBIT / (Total Equity + Total Debt - Cash) "
@@ -372,6 +435,9 @@ def lambda_handler(event, context):
                 "excluded_industries": sorted(EXCLUDED_INDUSTRIES),
                 "universe": universe_label,
                 "price_basis": "factor-book bank close when the book holds the name (labelled per row in price_source), else live /quote",
+                "currency_basis": ("statement figures of foreign filers are turned into dollars at the latest daily close in "
+                                   "data/fx-matrix.json (source: Financial Modeling Prep; rate and date on each row); with no "
+                                   "close in the last %d days the company is left out, see left_out_currency" % FX_MAX_AGE_DAYS),
                 "regime_bands": {
                     "ABUNDANT_OPPORTUNITY": ("top10_avg_ey >= 15% AND "
                                              "top10_avg_roic >= 30%"),
@@ -389,6 +455,7 @@ def lambda_handler(event, context):
                         "FMP /stable/quote (only when the book lacks the name)", "FMP /stable/income-statement",
                         "FMP /stable/balance-sheet-statement",
                         "FMP /stable/profile",
+                        "data/fx-matrix.json (justhodl-asset-returns): daily exchange rates",
                         "FMP /stable/sp500-constituent"],
         }
         s3.put_object(Bucket=S3_BUCKET, Key=S3_KEY,

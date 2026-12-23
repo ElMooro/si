@@ -21,8 +21,12 @@ Pipeline per run:
   5. deal_value = cash + exchange_ratio * acquirer_price
      gross_spread = (deal_value - target_price) / target_price
      annualized   = gross_spread * 365 / est_close_days
-  6. Estimate downside-to-unaffected (target's pre-announcement price) and
-     a deal-risk score (acquirer can absorb target, cash vs stock, deal age).
+  6. Downside-to-unaffected: the target's close on the last trading day
+     before the deal was made public, as a deal filing names it (the event
+     desk's reading, else this S-4). An S-4 comes weeks after the news, so
+     no price near its own date is used. No date, or a price already below
+     that close: null, with downside_note saying why. Plus a deal-risk score
+     (acquirer can absorb target, cash vs stock, deal age).
   7. Tier: TIGHT CARRY / WIDE SPREAD / BUMP WATCH / UNVERIFIED.
   8. Write data/merger-arb.json.
 
@@ -51,6 +55,8 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 FMP_BASE = "https://financialmodelingprep.com/stable"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/merger-arb.json"
+VERSION = "1.1.0"
+EVENT_KEY = "data/event-desk.json"   # filing-named dates per deal (justhodl-event-desk)
 FEED_KEY = "screener/ma-latest.json"
 SEC_UA = "JustHodl Research raafouis@gmail.com"
 
@@ -74,6 +80,20 @@ ANCHOR_RE = re.compile(
     re.IGNORECASE)
 CASH_RE = re.compile(
     r"\$\s?([\d,]+(?:\.\d{1,2})?)\s+(?:in\s+cash|per\s+share)", re.IGNORECASE)
+# the holder picks cash or shares, and proration decides what each one gets
+ELECTION_RE = re.compile(
+    r"\bat\s+the\s+(?:election|option)\s+of\s+(?:the|each|such|a)\b"
+    r"[^.;]{0,120}?\b(?:holder|stockholder|shareholder|unitholder)",
+    re.IGNORECASE)
+MONTHS = {m: i + 1 for i, m in enumerate(
+    "january february march april may june july august september october "
+    "november december".split())}
+# same reading as the event desk: "<Month D, YYYY>, the last trading day
+# before the public announcement"
+UNAFFECTED_RE = re.compile(
+    r"([A-Z][a-z]+) (\d{1,2}), (20\d\d),? (?:which was )?the last (?:full |"
+    r"complete )?trading day (?:prior to|before|preceding) (?:the )?(?:first )?"
+    r"(?:public )?(?:announcement|disclosure)")
 # the exchange ratio must resolve to ACQUIRER COMMON stock - requiring the
 # word "common" shortly after "shares of" rejects preferred-series examples,
 # fractional-share illustrations and fee-table figures that fooled v1
@@ -209,32 +229,91 @@ def extract_consideration(flat):
         else:
             dtype = "ALL-STOCK"
         return {"cash": cash, "ratio": ratio, "deal_type": dtype,
+                "election": bool(ELECTION_RE.search(win[:300])),
                 "snippet": win.strip()[:240]}
     return None
 
 
 # ----- downside-to-unaffected ------------------------------------------------
-def unaffected_price(sym, announce_date):
-    """Target close ~1-2 weeks before announcement = unaffected price."""
+def filing_unaffected_date(flat):
+    """The last trading day before the announcement, as this S-4 names it."""
+    m = UNAFFECTED_RE.search(flat)
+    if not m or m.group(1).lower() not in MONTHS:
+        return None
     try:
-        d0 = datetime.strptime(announce_date[:10], "%Y-%m-%d")
-    except Exception:
+        return datetime(int(m.group(3)), MONTHS[m.group(1).lower()],
+                        int(m.group(2))).strftime("%Y-%m-%d")
+    except ValueError:
         return None
-    frm = (d0 - timedelta(days=24)).strftime("%Y-%m-%d")
-    to = (d0 - timedelta(days=3)).strftime("%Y-%m-%d")
+
+
+def close_on(sym, day):
+    """The target's close on `day`, or on the last session before it."""
+    d0 = datetime.strptime(day, "%Y-%m-%d")
+    frm = (d0 - timedelta(days=6)).strftime("%Y-%m-%d")
     data = fmp("historical-price-eod/light",
-               f"&symbol={sym}&from={frm}&to={to}")
+               f"&symbol={sym}&from={frm}&to={day}")
     rows = data if isinstance(data, list) else (data or {}).get("historical")
-    if not isinstance(rows, list) or not rows:
-        return None
-    closes = [r.get("price") if r.get("price") is not None else r.get("close")
-              for r in rows]
-    closes = [c for c in closes if isinstance(c, (int, float)) and c > 0]
-    if not closes:
-        return None
-    # the feed is newest-first; pre-announce window -> take the median
-    closes.sort()
-    return round(closes[len(closes) // 2], 2)
+    best = None
+    for r in rows if isinstance(rows, list) else []:
+        px = r.get("price") if r.get("price") is not None else r.get("close")
+        when = str(r.get("date") or "")[:10]
+        if (isinstance(px, (int, float)) and px > 0 and frm <= when <= day
+                and (best is None or when > best[0])):
+            best = (when, round(px, 2))
+    return best[1] if best else None
+
+
+def event_dates(doc):
+    """{target: the event desk's deal}, or {} when it can't be read."""
+    rows = doc.get("deals") if isinstance(doc, dict) else None
+    return {r["target"]: r for r in rows or []
+            if isinstance(r, dict) and r.get("target")}
+
+
+def unaffected(sym, filed, flat, ev, get_close=close_on):
+    """(date, price) before the deal was public, from a filing's own words."""
+    lo = (datetime.strptime(filed, "%Y-%m-%d")
+          - timedelta(days=400)).strftime("%Y-%m-%d")
+    if (ev and ev.get("unaffected_basis") == "filing"
+            and isinstance(ev.get("unaffected_price"), (int, float))
+            and lo <= str(ev.get("unaffected_date")) <= filed):
+        return ev["unaffected_date"], round(ev["unaffected_price"], 2)
+    day = filing_unaffected_date(flat)
+    if not day or not lo <= day <= filed:
+        return None, None
+    return day, get_close(sym, day)
+
+
+def downside_if_broken(unaff, price):
+    """(downside %, why it is missing)."""
+    if not unaff:
+        return None, ("no filing read here names the last trading day before "
+                      "the deal was announced")
+    if unaff >= price:
+        return None, (f"today's price is not above the ${unaff:.2f} it "
+                      "closed at before the deal, so that close says nothing "
+                      "about the fall if it breaks")
+    return round((unaff - price) / price * 100, 1), None
+
+
+def close_days(ev, days_out, now):
+    """(days to close, basis). A closing date a filing gives comes first; else
+    165 days from the S-4 is assumed, while that still leaves 45 or more."""
+    if ev and ev.get("expected_close") and ev.get("close_basis") not in (
+            None, "estimate"):
+        try:
+            n = (datetime.strptime(str(ev["expected_close"])[:10], "%Y-%m-%d")
+                 .replace(tzinfo=timezone.utc) - now).days + 1
+            if n >= 1:
+                return n, "filing"
+        except ValueError:
+            pass
+    n = 165 - days_out
+    if n >= 45:
+        return n, "assumed 165 days from the S-4"
+    return None, ("no closing date read, and the usual 165 days from the S-4 "
+                  "are nearly up or past")
 
 
 # ----- scoring ---------------------------------------------------------------
@@ -284,6 +363,13 @@ def lambda_handler(event, context):
             Bucket=S3_BUCKET, Key=FEED_KEY)["Body"].read())
     except Exception as e:
         return _fail(f"could not load {FEED_KEY}: {e}")
+
+    try:
+        events = event_dates(json.loads(s3.get_object(
+            Bucket=S3_BUCKET, Key=EVENT_KEY)["Body"].read()))
+    except Exception as e:  # noqa: BLE001 - dates then come from the S-4 alone
+        print(f"[merger-arb] {EVENT_KEY} not read: {e}")
+        events = {}
 
     raw_deals = feed.get("deals", [])
     cutoff = (now - timedelta(days=MAX_DEAL_AGE_DAYS)).strftime("%Y-%m-%d")
@@ -363,6 +449,16 @@ def lambda_handler(event, context):
             deals_out.append(rec)
             continue
 
+        if terms["election"]:
+            rec.update(tier="UNVERIFIED", deal_type="CASH-OR-SHARES",
+                       cash_per_share=terms["cash"],
+                       exchange_ratio=terms["ratio"],
+                       terms_snippet=terms["snippet"],
+                       note=("holders choose cash or shares and the split can "
+                             "be prorated, so one price can't be put on it"))
+            deals_out.append(rec)
+            continue
+
         # resolve acquirer common-stock price for stock/mixed deals
         acq = None
         if terms["ratio"] is not None:
@@ -394,13 +490,13 @@ def lambda_handler(event, context):
             continue
 
         n_parsed += 1
-        est_close = max(45, 165 - days_out)
-        annualized = gross * 365.0 / est_close
+        ev = events.get(tsym)
+        est_close, close_basis = close_days(ev, days_out, now)
+        annualized = (round(gross * 365.0 / est_close * 100, 1)
+                      if est_close else None)
         # downside if the deal breaks
-        unaff = unaffected_price(tsym, tdate)
-        downside = None
-        if unaff and tprice > 0:
-            downside = round((unaff - tprice) / tprice * 100, 1)
+        unaff_date, unaff = unaffected(tsym, tdate, flat, ev)
+        downside, downside_note = downside_if_broken(unaff, tprice)
         risk = deal_risk(terms["deal_type"], (acq or {}).get("mcap"),
                          tq_.get("mcap"), days_out)
         tier = classify(gross, risk, terms["deal_type"])
@@ -413,9 +509,12 @@ def lambda_handler(event, context):
         rec.update(
             gross_spread_pct=round(gross * 100, 2),
             est_close_days=est_close,
-            annualized_return_pct=round(annualized * 100, 1),
+            est_close_basis=close_basis,
+            annualized_return_pct=annualized,
             downside_to_unaffected_pct=downside,
             unaffected_price=unaff,
+            unaffected_date=unaff_date,
+            downside_note=downside_note,
             reward_risk=rr,
             deal_risk=risk,
             tier=tier,
@@ -432,7 +531,8 @@ def lambda_handler(event, context):
 
     # 5. rank + tier
     def sort_key(r):
-        return -(r.get("annualized_return_pct") or -999)
+        v = r.get("annualized_return_pct")
+        return -(v if v is not None else -999)
     priced = [r for r in deals_out if r.get("tier") != "UNVERIFIED"]
     unverified = [r for r in deals_out if r.get("tier") == "UNVERIFIED"]
     priced.sort(key=sort_key)
@@ -455,12 +555,14 @@ def lambda_handler(event, context):
     }
     if priced:
         headline = (f"{len(priced)} live merger-arb spreads priced - "
-                    f"{len(tight)} tight carry, {len(wide)} wide. "
-                    f"Best annualized {summary['best_annualized_pct']}%.")
+                    f"{len(tight)} tight carry, {len(wide)} wide."
+                    + (f" Best annualized {summary['best_annualized_pct']}%."
+                       if summary["best_annualized_pct"] is not None else ""))
     else:
         headline = "No verifiable merger-arb spreads in the current deal feed."
 
     payload = {
+        "version": VERSION,
         "generated_at": now.isoformat(),
         "elapsed_seconds": round(time.time() - started, 1),
         "headline": headline,
@@ -471,8 +573,11 @@ def lambda_handler(event, context):
         "all_priced": priced,
         "unverified": unverified,
         "method": ("Deal terms parsed from the SEC S-4 each deal links to; "
-                   "spread vs live FMP target price; annualized over an "
-                   "estimated close horizon. Every spread passes a sanity "
+                   "spread vs live FMP target price; annualized to the "
+                   "closing date a filing gives, else to 165 days from the "
+                   "S-4 while 45 or more are left. The fall if a deal breaks "
+                   "is to the last close before it was public. Deals where "
+                   "holders choose cash or shares are not priced. Every spread passes a sanity "
                    "gate - unparseable deals are quarantined, not guessed."),
     }
 

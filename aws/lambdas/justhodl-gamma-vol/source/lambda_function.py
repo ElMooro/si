@@ -38,7 +38,7 @@ from botocore.config import Config
 import gv_build as B
 
 ENGINE = "justhodl-gamma-vol"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 GAMMA_DOC = "data/dealer-gamma.json"
 GAMMA_HIST = "data/dealer-gamma/history.json"
@@ -525,6 +525,10 @@ def build(event, log):
         ser.append([day, u["spot"], g["net"], g.get("flip"), g.get("call_wall"), g.get("put_wall"), g.get("vanna"), g.get("charm"),
                     (u.get("surface") or {}).get("atm30"), u.get("rv21"), (u.get("surface") or {}).get("rr25")])
         ser.sort()
+    for key in ("SP500", "SPX"):    # rows stored while the closes held a weekend row
+        fixed = B.restate_rv21((hist["series"].get(key) or [])[:-1], spx_daily)
+        if fixed:
+            log("[history] %s: realised vol set again on %d stored rows" % (key, fixed))
     hist["as_of"] = day
     hist["fields"] = ["date", "spot", "net_gex", "flip", "call_wall", "put_wall", "vanna", "charm", "atm30", "rv21", "rr25"]
 

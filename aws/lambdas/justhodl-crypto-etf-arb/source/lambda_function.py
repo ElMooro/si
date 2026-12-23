@@ -20,7 +20,10 @@ INTRADAY DATA
 -------------
 - CMC API for spot BTC/ETH USD price
 - FMP /stable/quote for ETF prices
-- Issuer-published BTC-per-share (static config, refreshed quarterly)
+- Coins behind each share: the fund's own coin count over its share count of
+  the same day, both from data/etf-universe/f/{T}.json (read, not fetched
+  again). No figure is kept in this file: the old fixed ones went out of date
+  and showed gaps of 180%.
 
 OUTPUT data/crypto-etf-arb.json -- snapshots every 30 min during US market hours
 
@@ -36,6 +39,7 @@ try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the war
 except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 import datetime as dt
+import gzip
 import json
 import os
 import time
@@ -56,33 +60,36 @@ TELEGRAM_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "8678089260")
 
 UA = "JustHodlAI-CryptoETFArb/1.0"
 
-# Spot BTC ETFs and their approximate BTC-per-share (issuer-published, refreshed
-# quarterly via 13F/N-PORT). These are starting values calibrated to 2025-11
-# baselines and self-correct on price discovery.
+# The spot funds. Coins per share are read each run (see coins_per_share).
 BTC_ETFS = {
-    "IBIT":  {"name": "iShares Bitcoin Trust",        "btc_per_share": 0.000567, "issuer": "BlackRock"},
-    "FBTC":  {"name": "Fidelity Wise Origin Bitcoin", "btc_per_share": 0.001628, "issuer": "Fidelity"},
-    "ARKB":  {"name": "ARK 21Shares Bitcoin",         "btc_per_share": 0.001629, "issuer": "ARK"},
-    "BITB":  {"name": "Bitwise Bitcoin",              "btc_per_share": 0.000654, "issuer": "Bitwise"},
-    "HODL":  {"name": "VanEck Bitcoin",               "btc_per_share": 0.001627, "issuer": "VanEck"},
-    "BRRR":  {"name": "Valkyrie Bitcoin",             "btc_per_share": 0.001628, "issuer": "Valkyrie"},
-    "EZBC":  {"name": "Franklin Bitcoin",             "btc_per_share": 0.000326, "issuer": "Franklin Templeton"},
-    "GBTC":  {"name": "Grayscale Bitcoin Trust",      "btc_per_share": 0.000875, "issuer": "Grayscale"},
+    "IBIT":  {"name": "iShares Bitcoin Trust",        "issuer": "BlackRock"},
+    "FBTC":  {"name": "Fidelity Wise Origin Bitcoin", "issuer": "Fidelity"},
+    "ARKB":  {"name": "ARK 21Shares Bitcoin",         "issuer": "ARK"},
+    "BITB":  {"name": "Bitwise Bitcoin",              "issuer": "Bitwise"},
+    "HODL":  {"name": "VanEck Bitcoin",               "issuer": "VanEck"},
+    "BRRR":  {"name": "Valkyrie Bitcoin",             "issuer": "Valkyrie"},
+    "EZBC":  {"name": "Franklin Bitcoin",             "issuer": "Franklin Templeton"},
+    "GBTC":  {"name": "Grayscale Bitcoin Trust",      "issuer": "Grayscale"},
 }
 ETH_ETFS = {
-    "ETHA":  {"name": "iShares Ethereum Trust",       "eth_per_share": 0.008,  "issuer": "BlackRock"},
-    "FETH":  {"name": "Fidelity Ethereum",            "eth_per_share": 0.0093, "issuer": "Fidelity"},
-    "ETHE":  {"name": "Grayscale Ethereum Trust",     "eth_per_share": 0.008,  "issuer": "Grayscale"},
-    "ETH":   {"name": "Grayscale Ethereum Mini",      "eth_per_share": 0.011,  "issuer": "Grayscale"},
-    "ETHV":  {"name": "VanEck Ethereum",              "eth_per_share": 0.009,  "issuer": "VanEck"},
-    "ETHW":  {"name": "Bitwise Ethereum",             "eth_per_share": 0.011,  "issuer": "Bitwise"},
-    "QETH":  {"name": "Invesco Galaxy Ethereum",      "eth_per_share": 0.008,  "issuer": "Invesco/Galaxy"},
+    "ETHA":  {"name": "iShares Ethereum Trust",       "issuer": "BlackRock"},
+    "FETH":  {"name": "Fidelity Ethereum",            "issuer": "Fidelity"},
+    "ETHE":  {"name": "Grayscale Ethereum Trust",     "issuer": "Grayscale"},
+    "ETH":   {"name": "Grayscale Ethereum Mini",      "issuer": "Grayscale"},
+    "ETHV":  {"name": "VanEck Ethereum",              "issuer": "VanEck"},
+    "ETHW":  {"name": "Bitwise Ethereum",             "issuer": "Bitwise"},
+    "QETH":  {"name": "Invesco Galaxy Ethereum",      "issuer": "Invesco/Galaxy"},
 }
 
 # Signal thresholds
 PREMIUM_THRESHOLD = 0.4   # > +0.4% = sell ETF / buy spot
 DISCOUNT_THRESHOLD = -0.4  # < -0.4% = buy ETF / sell spot
 ALERT_THRESHOLD = 0.8      # >|0.8%| triggers Telegram alert
+
+FUND_KEY = "data/etf-universe/f/%s.json"
+MAX_COUNT_AGE_DAYS = 10     # fees shave coins per share slowly; past this it is stale
+IMPLAUSIBLE_GAP_PCT = 5.0   # a listed spot fund this far off means a wrong input
+COIN_NAMES = {"BTC": ("bitcoin",), "ETH": ("ether", "ethereum")}
 
 
 def http_json(url, headers=None, timeout=10):
@@ -151,6 +158,64 @@ def fmp_quotes(symbols):
     return out
 
 
+def coins_per_share(doc, asset, today):
+    """(coins per share, low, high, as_of) or (None, None, None, why not).
+
+    The coin count and the share count must be of the same day. A creation can
+    still reach one a day before the other, so low and high are what the share
+    counts of the sessions on either side would give."""
+    if not isinstance(doc, dict):
+        return None, None, None, "no fund document"
+    held = doc.get("holdings") or {}
+    day = str(held.get("as_of") or "")[:10]
+    coins = 0.0
+    for row in held.get("rows") or []:
+        name = str(row[1] or "").lower()
+        if any(w in name for w in COIN_NAMES[asset]) and isinstance(row[3], (int, float)):
+            coins += row[3]
+    if not day or coins <= 0:
+        return None, None, None, "its holdings file gives no coin count"
+    try:
+        age = (today - dt.date.fromisoformat(day)).days
+    except ValueError:
+        return None, None, None, "its holdings file has no date"
+    if age > MAX_COUNT_AGE_DAYS:
+        return None, None, None, f"its coin count is from {day}"
+    shares = [(str(x[0])[:10], x[2]) for x in doc.get("series") or [] if x[2]]
+    at = [i for i, x in enumerate(shares) if x[0] == day]
+    if not at:
+        last = shares[-1][0] if shares else "never"
+        return None, None, None, f"coins are of {day} but the last share count is of {last}"
+    near = [coins / x[1] for x in shares[max(0, at[0] - 1):at[0] + 2]]
+    return coins / shares[at[0]][1], min(near), max(near), day
+
+
+def signal_of(gap_pct):
+    if gap_pct >= PREMIUM_THRESHOLD:
+        return "PREMIUM"
+    if gap_pct <= DISCOUNT_THRESHOLD:
+        return "DISCOUNT"
+    return "FAIR"
+
+
+def read_gap(price, spot, doc, asset, today):
+    """{"per_share", "nav", "gap", "signal", "as_of"} or {"why": reason}. A gap
+    that is implausible, or that only one of the nearby share counts shows, is
+    not published."""
+    per, lo, hi, info = coins_per_share(doc, asset, today)
+    if per is None:
+        return {"why": info}
+    gap = (price / (per * spot) - 1) * 100
+    if abs(gap) > IMPLAUSIBLE_GAP_PCT:
+        return {"why": f"the gap works out at {gap:+.1f}%, too large to be real"}
+    sig = signal_of(gap)
+    if sig != "FAIR" and not all(
+            signal_of((price / (x * spot) - 1) * 100) == sig for x in (lo, hi)):
+        return {"why": ("its share count moved around the day of its coin count, "
+                        "by enough to make or undo the gap")}
+    return {"per_share": per, "nav": per * spot, "gap": gap, "signal": sig, "as_of": info}
+
+
 def build_trade_ticket(symbol, asset, side, premium_pct, etf_price, spot_price,
                        implied, ipv):
     """Build retail-friendly arb ticket."""
@@ -173,7 +238,7 @@ def build_trade_ticket(symbol, asset, side, premium_pct, etf_price, spot_price,
             "size": "1-3% of portfolio (limited tail risk if hedged precisely)",
             "timeframe": "1-3 trading days. Most premiums close intra-day.",
             "risks": [
-                "BTC-per-share figure is calibrated to issuer disclosure; can drift slightly",
+                "Coins per share come from the fund's last published counts, a session or more old",
                 "Short borrow rates on ETF can offset the arb",
                 "Funding costs on long-spot leg (perp funding or margin interest)",
                 "Spreads on the spot leg eat into thin arb edges -- size matters",
@@ -227,80 +292,46 @@ def lambda_handler(event, context):
 
         # 3. Compute premium/discount per ETF
         results = []
-        for sym, cfg in BTC_ETFS.items():
-            q = quotes.get(sym)
-            if not q:
-                continue
-            etf_price = q["price"]
-            implied_btc_per_share = cfg["btc_per_share"]
-            # Implied NAV per share = btc_per_share * btc_spot
-            nav_per_share = implied_btc_per_share * btc_spot
-            premium_pct = (etf_price - nav_per_share) / nav_per_share * 100 if nav_per_share else 0
-            if premium_pct >= PREMIUM_THRESHOLD:
-                side = "SELL_ETF_BUY_SPOT"
-                signal = "PREMIUM"
-            elif premium_pct <= DISCOUNT_THRESHOLD:
-                side = "BUY_ETF_SELL_SPOT"
-                signal = "DISCOUNT"
-            else:
-                side = "NEUTRAL"
-                signal = "FAIR"
-            ticket = build_trade_ticket(sym, "BTC", side, premium_pct,
-                                         etf_price, btc_spot,
-                                         implied_btc_per_share, nav_per_share)
-            results.append({
-                "symbol": sym,
-                "name": cfg["name"],
-                "asset": "BTC",
-                "issuer": cfg["issuer"],
-                "etf_price_usd": round(etf_price, 4),
-                "etf_volume": q.get("volume", 0),
-                "etf_change_pct_today": round(q.get("change_pct", 0), 2),
-                "spot_price_usd": round(btc_spot, 2),
-                "asset_per_share": implied_btc_per_share,
-                "implied_nav_per_share": round(nav_per_share, 4),
-                "premium_discount_pct": round(premium_pct, 3),
-                "signal": signal,
-                "side": side,
-                "trade_ticket": ticket,
-            })
-
-        for sym, cfg in ETH_ETFS.items():
-            q = quotes.get(sym)
-            if not q:
-                continue
-            etf_price = q["price"]
-            eth_per_share = cfg["eth_per_share"]
-            nav_per_share = eth_per_share * eth_spot
-            premium_pct = (etf_price - nav_per_share) / nav_per_share * 100 if nav_per_share else 0
-            if premium_pct >= PREMIUM_THRESHOLD:
-                side = "SELL_ETF_BUY_SPOT"
-                signal = "PREMIUM"
-            elif premium_pct <= DISCOUNT_THRESHOLD:
-                side = "BUY_ETF_SELL_SPOT"
-                signal = "DISCOUNT"
-            else:
-                side = "NEUTRAL"
-                signal = "FAIR"
-            ticket = build_trade_ticket(sym, "ETH", side, premium_pct,
-                                         etf_price, eth_spot,
-                                         eth_per_share, nav_per_share)
-            results.append({
-                "symbol": sym,
-                "name": cfg["name"],
-                "asset": "ETH",
-                "issuer": cfg["issuer"],
-                "etf_price_usd": round(etf_price, 4),
-                "etf_volume": q.get("volume", 0),
-                "etf_change_pct_today": round(q.get("change_pct", 0), 2),
-                "spot_price_usd": round(eth_spot, 2),
-                "asset_per_share": eth_per_share,
-                "implied_nav_per_share": round(nav_per_share, 4),
-                "premium_discount_pct": round(premium_pct, 3),
-                "signal": signal,
-                "side": side,
-                "trade_ticket": ticket,
-            })
+        withheld = []
+        today = dt.datetime.now(dt.timezone.utc).date()
+        sides = {"PREMIUM": "SELL_ETF_BUY_SPOT", "DISCOUNT": "BUY_ETF_SELL_SPOT", "FAIR": "NEUTRAL"}
+        for asset, funds, coin in (("BTC", BTC_ETFS, btc_spot), ("ETH", ETH_ETFS, eth_spot)):
+            for sym, cfg in funds.items():
+                q = quotes.get(sym)
+                if not q:
+                    continue
+                try:
+                    raw = s3.get_object(Bucket=S3_BUCKET, Key=FUND_KEY % sym)["Body"].read()
+                    doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+                except Exception as e:  # noqa: BLE001 - that fund then has no gap
+                    print(f"{sym}: fund document not read: {str(e)[:80]}")
+                    doc = None
+                etf_price = q["price"]
+                g = read_gap(etf_price, coin, doc, asset, today)
+                if "why" in g:
+                    withheld.append({"symbol": sym, "name": cfg["name"], "asset": asset,
+                                     "etf_price_usd": round(etf_price, 4),
+                                     "premium_discount_pct": None, "reason": g["why"]})
+                    continue
+                side = sides[g["signal"]]
+                results.append({
+                    "symbol": sym,
+                    "name": cfg["name"],
+                    "asset": asset,
+                    "issuer": cfg["issuer"],
+                    "etf_price_usd": round(etf_price, 4),
+                    "etf_volume": q.get("volume", 0),
+                    "etf_change_pct_today": round(q.get("change_pct", 0), 2),
+                    "spot_price_usd": round(coin, 2),
+                    "asset_per_share": round(g["per_share"], 9),
+                    "asset_per_share_as_of": g["as_of"],
+                    "implied_nav_per_share": round(g["nav"], 4),
+                    "premium_discount_pct": round(g["gap"], 3),
+                    "signal": g["signal"],
+                    "side": side,
+                    "trade_ticket": build_trade_ticket(sym, asset, side, g["gap"], etf_price, coin,
+                                                       g["per_share"], g["nav"]),
+                })
 
         # 4. Sort by absolute premium/discount
         results.sort(key=lambda x: -abs(x["premium_discount_pct"]))
@@ -322,7 +353,10 @@ def lambda_handler(event, context):
             state_desc = f"{n_actionable} actionable -- max |gap| {max_abs:.2f}%"
         else:
             state = "QUIET"
-            state_desc = f"All ETFs within ±0.4% of NAV"
+            state_desc = (f"{len(fair)} funds within ±0.4% of the coins they hold" if results
+                          else "No fund could be checked today")
+        if withheld:
+            state_desc += f"; {len(withheld)} not checked"
 
         # 6. Telegram on alert-grade gap
         try:
@@ -369,18 +403,19 @@ def lambda_handler(event, context):
 
         output = {
             "engine": "crypto-etf-arb",
-            "version": "1.0",
+            "version": "1.1.0",
             "as_of": dt.datetime.utcnow().isoformat() + "Z",
             "state": state,
             "previous_state": prev_state,
             "state_description": state_desc,
-            "signal_strength": min(100, int(max_abs * 70 + n_actionable * 10)),
+            "signal_strength": min(100, int(max_abs * 70 + n_actionable * 10)) if n_actionable else 0,
             "summary": {
                 "n_etfs_scanned": len(BTC_ETFS) + len(ETH_ETFS),
                 "n_quotes_received": len(quotes),
                 "n_premium": len(premiums),
                 "n_discount": len(discounts),
                 "n_fair": len(fair),
+                "n_withheld": len(withheld),
                 "max_abs_gap_pct": round(max_abs, 3),
                 "btc_spot_usd": round(btc_spot, 2),
                 "eth_spot_usd": round(eth_spot, 2),
@@ -393,6 +428,7 @@ def lambda_handler(event, context):
                                   for r in results if r["asset"] == "ETH"},
             },
             "etfs": results,
+            "withheld": withheld,
             "premium_setups": premiums[:6],
             "discount_setups": discounts[:6],
             "fair_priced": [{"symbol": r["symbol"], "asset": r["asset"],
@@ -425,24 +461,26 @@ def lambda_handler(event, context):
                 f"1-3 days, giving retail a clean mean-reversion edge.\n\n"
                 f"**Today**: max |gap| = {max_abs:.2f}%, {len(premiums)} premiums, {len(discounts)} discounts.\n"
                 f"BTC spot ${btc_spot:,.0f} | ETH spot ${eth_spot:,.0f}"
+                + ("\n\n**No gap is published for** " + "; ".join(
+                    f"{w['symbol']} ({w['reason']})" for w in withheld) + "." if withheld else "")
             ),
             "methodology": (
                 "Every 30 min during US market hours: (1) pull spot BTC/ETH from CMC API, "
                 "(2) bulk-quote 15 spot crypto ETFs via FMP /stable/quote, (3) compute implied "
-                "NAV per share = asset_per_share * spot_price, (4) gap = (etf_price - nav) / "
+                "NAV per share = coins per share (the fund's coin count over its share count of the same day) * spot_price, (4) gap = (etf_price - nav) / "
                 "nav * 100%, (5) classify PREMIUM/DISCOUNT/FAIR vs ±0.4% thresholds, "
                 "(6) generate retail arb ticket per gap. Telegram alert when |gap| > 0.8%."
             ),
             "asset_per_share_baselines": {
-                "btc_etfs": {k: v["btc_per_share"] for k, v in BTC_ETFS.items()},
-                "eth_etfs": {k: v["eth_per_share"] for k, v in ETH_ETFS.items()},
-                "note": ("Baselines from issuer N-PORT/13F. Drift slightly over time as expense "
-                          "ratios eat NAV. Refresh quarterly."),
+                "btc_etfs": {r["symbol"]: r["asset_per_share"] for r in results if r["asset"] == "BTC"},
+                "eth_etfs": {r["symbol"]: r["asset_per_share"] for r in results if r["asset"] == "ETH"},
+                "note": ("Each fund's coin count over its share count of the same day, read every run. "
+                         "A fund without both is listed under withheld."),
             },
             "sources": [
                 "CoinMarketCap /v1/cryptocurrency/quotes/latest (BTC, ETH)",
                 "FMP /stable/quote (bulk ETF quotes)",
-                "Issuer N-PORT / 13F (BTC-per-share / ETH-per-share)",
+                "data/etf-universe/f/{T}.json (coin count and share count per fund, by day)",
             ],
             "schedule": "Every 30 min during US market hours (13:30-21:00 UTC weekdays)",
             "run_duration_seconds": round(time.time() - started, 2),

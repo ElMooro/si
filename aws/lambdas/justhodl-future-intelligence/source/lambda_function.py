@@ -140,9 +140,9 @@ def score_forward(fwd_data: dict, ticker: str) -> tuple:
         return 0, None
     by_ticker = index_by_ticker(fwd_data.get("all_results"))
     rec = by_ticker.get(ticker)
-    if not rec:
+    if not rec or rec.get("composite") is None:      # null: its order book figure is too old to score
         return 0, None
-    return rec.get("composite", 0), {
+    return rec["composite"], {
         "rpo_yield_pct":    rec.get("data", {}).get("rpo_yield_pct"),
         "rpo_growth_pct":   rec.get("data", {}).get("rpo_growth_yoy_pct"),
         "contracts_total":  (rec.get("contracts") or {}).get("total_usd"),

@@ -56,10 +56,13 @@ th.r{text-align:right}td{padding:9px 6px;border-bottom:1px solid rgba(28,36,51,.
   <div id="hero" class="hero"><div class="loading">LOADING FORWARD ORDERS…</div></div>
   <h2>Top 30 by Composite</h2>
   <div class="card"><div id="table"><div class="loading">…</div></div></div>
+  <div id="old-books"></div>
   <p class="note" id="note">
     Composite weighting (v3): <b>RPO Yield 30%</b> (RPO/mcap) · <b>RPO Growth 25%</b> (YoY) ·
     <b>QoQ Acceleration 15%</b> (multi-quarter trend) · <b>Contracts 15%</b> (NewsAPI $100M+ wins) ·
     <b>Book-to-Bill 10%</b> (RPO growing faster than revenue) · <b>Peer Percentile 5%</b> (sector relative).
+    A part that isn't known is left out and the others carry its weight. An order book more than 200 days old is listed but not scored.
+    <span id="contracts-note"></span>
   </p>
   <p class="timestamp" id="ts"></p>
 </div>
@@ -107,10 +110,20 @@ function renderTable(d){
           ${(r.contracts?.n||0)>0?`<div class="contract">📰 $${((r.contracts.total_usd||0)/1e9).toFixed(1)}B in contracts</div>`:''}</td>
     </tr>`}).join("")}</tbody></table>`;
 }
+function renderOld(d){
+  const rows=(d.all_results||[]).filter(r=>r.composite==null&&r.not_scored_reason);
+  if(rows.length)document.getElementById("old-books").innerHTML=`<h2>Not scored: order book figure too old</h2><div class="card"><table><thead><tr>
+    <th>Ticker</th><th>Company</th><th class="r">RPO ($B)</th><th>For the period to</th><th>Why</th></tr></thead><tbody>${rows.map(r=>`<tr>
+      <td><span class="tick"><a href="/chart-pro.html?ticker=${esc(r.ticker)}">${esc(r.ticker)}</a></span></td><td>${esc((r.name||"").slice(0,40))}</td>
+      <td class="r">$${((r.data?.rpo_latest_usd||0)/1e9).toFixed(1)}B</td><td>${esc(r.data?.rpo_as_of||"—")}</td>
+      <td><div class="thesis">${esc(r.not_scored_reason)}</div></td></tr>`).join("")}</tbody></table></div>`;
+  const c=d.contracts_left_out||{};
+  if(c.n_companies)document.getElementById("contracts-note").textContent=`Contracts are not in the score today for ${c.n_companies} companies: the news source gave no answer${(c.reasons||[]).filter(Boolean).length?" ("+c.reasons.filter(Boolean).join("; ")+")":""}.`;
+}
 async function load(){
   const d=await fetchJson("forward-orders.json");
   if(!d){document.getElementById("hero").innerHTML='<div class="loading" style="color:var(--red)">FAILED to load forward-orders.json</div>';return}
-  renderHero(d);renderTable(d);
+  renderHero(d);renderTable(d);renderOld(d);
   document.getElementById("ts").innerHTML=`generated ${esc(d.generated_at||"?")} · ${esc(d.method||"?")} v${esc(d.schema_version||"?")}`;
 }
 load();

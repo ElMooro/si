@@ -23,6 +23,10 @@ Output:   s3://justhodl-dashboard-live/data/theme-tiers.json
 
 Downstream Layer 4 (asymmetric-hunter) consumes this for valuation_asymmetry_score
 in its 5-factor scorecard.
+
+2026-12-23: mcap_to_rev divided a dollar market value by sales in the filing's own currency (Honda read 0.002 against a
+P/S of 0.32).  Where the two don't agree the provider's P/S, which is the same measure in one currency, is used and the
+sales total is null (see one_currency_sales).  A ticker that now belongs to a fund is left out (see excluded_tickers).
 """
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
@@ -60,6 +64,7 @@ RETRY_BASE_DELAY = 0.8
 
 # Cache fundamentals across tickers that appear in multiple themes
 _FUNDAMENTAL_CACHE = {}
+_EXCLUDED = {}          # ticker -> why it is not scored as a company
 _CACHE_LOCK = Lock()
 
 S3 = boto3.client("s3", region_name=REGION)
@@ -108,6 +113,34 @@ def fmp_get(path, params=None, retries=FETCH_RETRIES):
     return None
 
 
+def is_fund(profile):
+    """True when the provider's profile says the ticker is a fund.  A theme's holdings are companies, so such a ticker is a
+    delisted company's symbol given to a new fund (ANSS was Ansys and is now a single-stock fund)."""
+    return any(str(profile.get(k)).strip().lower() in ("true", "1") for k in ("isEtf", "isFund"))
+
+
+def one_currency_sales(market_cap, revenue, p_s, country):
+    """(mcap_to_rev, revenue in dollars, note).
+
+    Market value is in dollars, sales per share in the filing's own currency, and neither answer names that currency.
+    P/S is the same measure worked out by the provider in one currency, so the two must agree.  A US company's pair may
+    differ by the price move since the ratio was struck (up to two times).  For a foreign company, whose currency can be
+    close to the dollar, only a gap under 3% counts as agreement."""
+    if not (market_cap and market_cap > 0 and revenue and revenue > 0):
+        return None, revenue, None
+    raw = market_cap / revenue
+    us = str(country or "").upper() == "US"
+    if not (p_s and p_s > 0):
+        if us:
+            return round(raw, 3), revenue, None
+        return None, None, "sales currency not known and no price to sales ratio to check it against"
+    gap = raw / p_s
+    if (0.5 <= gap <= 2.0) if us else (0.97 <= gap <= 1.03):
+        return round(raw, 3), revenue, None
+    return round(p_s, 3), None, ("sales total is not in dollars or does not match the ratio; market value to sales is the "
+                                 "provider's price to sales ratio")
+
+
 def fetch_fundamentals(ticker):
     """
     Pull profile + ratios-ttm + key-metrics-ttm from FMP /stable. Returns dict or None.
@@ -125,6 +158,10 @@ def fetch_fundamentals(ticker):
     profile = fmp_get("/profile", params={"symbol": ticker})
     if not profile or not isinstance(profile, list) or not profile:
         result = None
+    elif is_fund(profile[0]):
+        result = None
+        with _CACHE_LOCK:
+            _EXCLUDED[ticker] = "the ticker now belongs to a fund: %s" % (profile[0].get("companyName") or "name not given")
     else:
         p = profile[0]
         rtm = fmp_get("/ratios-ttm", params={"symbol": ticker})
@@ -168,10 +205,8 @@ def fetch_fundamentals(ticker):
             "fetched_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        if result["market_cap"] and result["revenue_ttm"]:
-            result["mcap_to_rev"] = round(result["market_cap"] / result["revenue_ttm"], 3)
-        else:
-            result["mcap_to_rev"] = None
+        result["mcap_to_rev"], result["revenue_ttm"], result["sales_note"] = one_currency_sales(
+            market_cap, revenue_ttm_total, result["p_s"], result["country"])
 
     with _CACHE_LOCK:
         _FUNDAMENTAL_CACHE[ticker] = result
@@ -406,6 +441,7 @@ def lambda_handler(event=None, context=None):
                     "gross_margin": f.get("gross_margin"),
                     "rev_growth_ttm": f.get("rev_growth_ttm"),
                     "mcap_to_rev": f.get("mcap_to_rev"),
+                    "sales_note": f.get("sales_note"),
                     "industry": f.get("industry"),
                     "sector": f.get("sector"),
                 },
@@ -463,6 +499,7 @@ def lambda_handler(event=None, context=None):
             "n_fundamentals_fail": n_fail,
             "fetch_duration_s": fetch_dur,
         },
+        "excluded_tickers": dict(sorted(_EXCLUDED.items())),
         "input_phases": sorted(PHASES_TO_CLASSIFY),
         "n_themes_classified": len(themes_out),
         "summary": {

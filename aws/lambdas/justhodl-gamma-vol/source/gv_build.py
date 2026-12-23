@@ -335,6 +335,20 @@ def realised(closes, n):
     return statistics.pstdev(rets) * math.sqrt(252)
 
 
+def restate_rv21(series, closes_by_day, col=9):
+    """Set the stored realised vol of index rows again from the dated closes. Runs come before the close, so a row holds
+    the 21 sessions up to the day before it. A row the closes don't reach keeps what it has. Returns rows changed."""
+    n = 0
+    for row in series:
+        if len(row) <= col or not closes_by_day or closes_by_day[-1][0] < row[0]:
+            continue
+        v = realised([c for d, c in closes_by_day if d < row[0]][-30:], 21)
+        if v and row[col] != round(v * 100, 2):
+            row[col] = round(v * 100, 2)
+            n += 1
+    return n
+
+
 def delta_strike_k(surf, T, r, q, target):
     """Log-moneyness k (vs forward) whose delta equals target (call delta > 0, put delta < 0)."""
     best, bd = None, None
@@ -426,7 +440,9 @@ def fmt_px(x):
 
 # ---------------------------------------------------------------- the long record from Cboe's index files
 def parse_cboe_csv(text):
-    """Cboe daily_prices CSV (DATE,OPEN,HIGH,LOW,CLOSE or DATE,<NAME>) -> [(iso, close)] oldest first."""
+    """Cboe daily_prices CSV (DATE,OPEN,HIGH,LOW,CLOSE or DATE,<NAME>) -> [(iso, close)] oldest first. Weekend rows are
+    dropped: no market trades then, and the S&P 500 file repeats a Friday close under Sunday 2026-12-06, which adds a
+    zero return and pushes a real one out of every 21-day window that holds it."""
     rows = [r.strip() for r in text.splitlines() if r.strip()]
     if not rows:
         return []
@@ -436,12 +452,12 @@ def parse_cboe_csv(text):
     for r in rows[1:]:
         p = r.split(",")
         try:
-            d = datetime.strptime(p[0].strip(), "%m/%d/%Y").date().isoformat()
+            d = datetime.strptime(p[0].strip(), "%m/%d/%Y").date()
             v = float(p[ci])
         except (ValueError, IndexError):
             continue
-        if v > 0:
-            out.append((d, v))
+        if v > 0 and d.weekday() < 5:
+            out.append((d.isoformat(), v))
     out.sort()
     dd = {}
     for d, v in out:

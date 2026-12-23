@@ -33,6 +33,10 @@ OUTPUT
 ══════
   data/forward-orders.json — per-ticker scores, rationale, raw RPO data
   Top-20 leaderboard for system-health.html
+
+2026-12-23: an order book whose period ended more than RPO_MAX_AGE_DAYS ago is shown with its date but gets no growth and
+no score (Southern's was from 2018, Amazon's from 2020).  When the news source refuses the contract search, the contract
+part is left out of the score and the other parts carry its weight, instead of counting as zero wins.
 """
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
@@ -88,6 +92,8 @@ CONTRACT_QUERY_TEMPLATE = (
 )
 CONTRACT_LOOKBACK_DAYS = 90
 CONTRACT_MIN_USD = 100_000_000  # only count contracts ≥ $100M
+
+RPO_MAX_AGE_DAYS = 200           # an order book older than this is shown but not scored
 
 HTTP_TIMEOUT = 15
 USER_AGENT = "JustHodlForwardOrders/1.0 (raafouis@gmail.com)"
@@ -283,7 +289,13 @@ def scan_contracts_for(ticker: str, name: str) -> dict:
     })
     data = _get_json(f"https://newsapi.org/v2/everything?{qp}")
     if not isinstance(data, dict) or data.get("status") != "ok":
-        return {"n": 0, "total_usd": 0, "headlines": [], "err": data.get("message", "")[:120]}
+        # refused or unreachable: the number of wins is not known, which is not the same as none
+        why = "no usable answer"
+        if isinstance(data, dict):
+            why = str(data.get("message") or data.get("_err") or why)
+        if NEWS_API_KEY:
+            why = why.replace(str(NEWS_API_KEY), "[key]")
+        return {"n": None, "total_usd": None, "headlines": [], "err": why[:120]}
     
     headlines_with_money = []
     total_usd = 0
@@ -370,9 +382,11 @@ def score_rpo_growth(rpo_series) -> tuple:
 
 def score_contracts(contracts, market_cap) -> float:
     """Recent contract win value as fraction of market cap."""
-    if not contracts or not market_cap:
+    if not contracts or contracts.get("total_usd") is None:
+        return None          # the search was refused: not known, so not scored
+    if not market_cap:
         return 0
-    total = contracts.get("total_usd", 0)
+    total = contracts["total_usd"]
     ratio = total / market_cap
     if ratio >= 0.25:  return 100  # contracts worth 25%+ of mcap is huge
     if ratio >= 0.10:  return 80
@@ -414,6 +428,54 @@ WEIGHTS = {
     "book_to_bill":       0.10,    # was 0.10
     "peer_percentile":    0.05,    # NEW — vs industry median
 }
+
+
+def composite_of(subscores):
+    """Weighted score 0-100 over the parts that are known; a part that is None gives its weight to the others."""
+    used = {k: w for k, w in WEIGHTS.items() if subscores.get(k) is not None}
+    total = sum(used.values())
+    if not total:
+        return None
+    return sum(subscores[k] * w for k, w in used.items()) / total
+
+
+def order_book_age_days(rpo_series, today=None):
+    """Days since the newest order book figure's period ended, or None when it has no readable date."""
+    try:
+        end = datetime.fromisoformat(str(rpo_series[0]["end"])[:10]).date()
+    except (IndexError, KeyError, TypeError, ValueError):
+        return None
+    return ((today or datetime.now(timezone.utc).date()) - end).days
+
+
+def unscored_row(stock, rpo_series, rev_series, reason):
+    """A company whose order book figure is too old: the figure and its date stay visible, everything worked out from it
+    is null."""
+    return {
+        "ticker":     stock["symbol"],
+        "name":       stock.get("name"),
+        "sector":     stock.get("sector"),
+        "industry":   stock.get("industry"),
+        "market_cap": stock.get("marketCap"),
+        "composite":  None,
+        "not_scored_reason": reason,
+        "subscores":  {k: None for k in WEIGHTS},
+        "data": {
+            "rpo_latest_usd":           rpo_series[0]["value"],
+            "rpo_yield_pct":            None,
+            "rpo_growth_yoy_pct":       None,
+            "rpo_qoq_acceleration_pp":  None,
+            "rpo_quarters_available":   0,
+            "book_to_bill_spread_pct":  None,
+            "peer_percentile":          None,
+            "rpo_tag":                  rpo_series[0].get("tag"),
+            "rpo_as_of":                rpo_series[0].get("end"),
+            "rpo_history":              rpo_series[:6],
+            "revenue_history":          rev_series[:3],
+        },
+        "contracts": {"n": None, "total_usd": None, "headlines": [], "err": "not searched: the company is not scored"},
+        "thesis":    reason,
+    }
 
 
 def compute_rpo_acceleration(rpo_series) -> tuple:
@@ -495,6 +557,12 @@ def analyze_ticker(stock):
         # aerospace, EVs typically do)
         return None
     
+    age = order_book_age_days(rpo_series)
+    if age is None or age > RPO_MAX_AGE_DAYS:
+        return unscored_row(stock, rpo_series, rev_series,
+                            "Not scored: the newest order book figure is for the period to %s%s" % (
+                                rpo_series[0].get("end"), "" if age is None else ", %d days ago" % age))
+    
     rpo_latest = rpo_series[0]["value"]
     s_yield = score_rpo_yield(rpo_latest, mcap)
     s_growth, growth_pct = score_rpo_growth(rpo_series)
@@ -511,14 +579,10 @@ def analyze_ticker(stock):
     my_yield_pct = (rpo_latest / mcap * 100) if mcap else None
     s_peer, peer_pct = compute_peer_percentile(stock.get("sector"), my_yield_pct)
     
-    composite = (
-        s_yield     * WEIGHTS["rpo_yield"] +
-        s_growth    * WEIGHTS["rpo_growth"] +
-        s_accel     * WEIGHTS["rpo_acceleration"] +
-        s_contracts * WEIGHTS["contracts"] +
-        s_b2b       * WEIGHTS["book_to_bill"] +
-        s_peer      * WEIGHTS["peer_percentile"]
-    )
+    composite = composite_of({
+        "rpo_yield": s_yield, "rpo_growth": s_growth, "rpo_acceleration": s_accel,
+        "contracts": s_contracts, "book_to_bill": s_b2b, "peer_percentile": s_peer,
+    })
     
     return {
         "ticker":         ticker,
@@ -531,7 +595,7 @@ def analyze_ticker(stock):
             "rpo_yield":         round(s_yield, 1),
             "rpo_growth":        round(s_growth, 1),
             "rpo_acceleration":  round(s_accel, 1),
-            "contracts":         round(s_contracts, 1),
+            "contracts":         round(s_contracts, 1) if s_contracts is not None else None,
             "book_to_bill":      round(s_b2b, 1),
             "peer_percentile":   round(s_peer, 1),
         },
@@ -564,7 +628,7 @@ def _build_thesis(s_yield, s_growth, s_contracts, s_b2b,
         bits.append(f"RPO growing {growth_pct:+.0f}% YoY")
     if accel_pp is not None and accel_pp >= 5:
         bits.append(f"acceleration +{accel_pp:.0f}pp QoQ")
-    if s_contracts >= 65:
+    if s_contracts is not None and s_contracts >= 65:
         bits.append(f"${contracts.get('total_usd',0)/1e9:.1f}B in 90d contract wins")
     if s_b2b >= 70:
         bits.append("RPO outpacing revenue → future accel")
@@ -594,10 +658,13 @@ def handler(event, context):
     # ─── 3. Analyze each ticker (single pass — peer percentile is iterative) ─
     # SEC rate limit is 10 requests/sec — pace ourselves
     results = []
+    too_old = []
     for i, stock in enumerate(universe):
         try:
             r = analyze_ticker(stock)
-            if r and r["composite"] >= 20:  # only keep meaningful scores
+            if r and r["composite"] is None:
+                too_old.append(r)
+            elif r and r["composite"] >= 20:  # only keep meaningful scores
                 results.append(r)
                 # As we score, accumulate yields per sector so subsequent
                 # tickers benefit from the peer-comparison signal
@@ -631,19 +698,14 @@ def handler(event, context):
             r["subscores"]["peer_percentile"] = round(s_peer, 1)
             r["data"]["peer_percentile"] = peer_pct
             # Recompute composite (since we changed one of the 6 subscores)
-            ss = r["subscores"]
-            r["composite"] = round(
-                ss["rpo_yield"] * WEIGHTS["rpo_yield"] +
-                ss["rpo_growth"] * WEIGHTS["rpo_growth"] +
-                ss["rpo_acceleration"] * WEIGHTS["rpo_acceleration"] +
-                ss["contracts"] * WEIGHTS["contracts"] +
-                ss["book_to_bill"] * WEIGHTS["book_to_bill"] +
-                ss["peer_percentile"] * WEIGHTS["peer_percentile"],
-                1,
-            )
+            r["composite"] = round(composite_of(r["subscores"]), 1)
     
     # Re-sort
     results.sort(key=lambda r: -r["composite"])
+    too_old.sort(key=lambda r: -(r.get("market_cap") or 0))
+    n_unknown = sum(1 for r in results if r["subscores"]["contracts"] is None)
+    contract_errs = sorted({(r["contracts"] or {}).get("err") or "" for r in results
+                            if r["subscores"]["contracts"] is None})
     
     # ─── 4. Emit composite output ───────────────────────────────────────
     out = {
@@ -652,12 +714,17 @@ def handler(event, context):
         "generated_at":       datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "duration_s":         round((datetime.now(timezone.utc) - started).total_seconds(), 1),
         "n_universe":         len(universe),
-        "n_with_rpo":         len(results),
+        "n_with_rpo":         len(results) + len(too_old),
+        "n_scored":           len(results),
+        "n_not_scored":       len(too_old),
+        "rpo_max_age_days":   RPO_MAX_AGE_DAYS,
         "weights":            WEIGHTS,
+        "contracts_left_out": {"n_companies": n_unknown, "reasons": contract_errs[:3]},
         "top_25_by_score":    results[:25],
-        "all_results":        results,
+        "all_results":        results + too_old,      # companies with a too-old order book last, composite null
         "notes": (
             "RPO = Remaining Performance Obligations (locked future revenue). "
+            "A part of the score that is not known is left out and the other parts carry its weight. "
             "RPO Yield = RPO/MarketCap. Book-to-bill spread = RPO growth - Revenue growth. "
             "Sectors most likely to disclose RPO: software (Salesforce), defense, "
             "aerospace, construction, EV-makers, telecom."
@@ -691,7 +758,8 @@ def handler(event, context):
     
     return {"statusCode": 200, "body": json.dumps({
         "ok": True,
-        "n_with_rpo": len(results),
+        "n_with_rpo": len(results) + len(too_old),
+        "n_scored": len(results),
         "top_score": results[0]["composite"] if results else None,
         "top_ticker": results[0]["ticker"] if results else None,
         "duration_s": out["duration_s"],

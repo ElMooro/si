@@ -96,7 +96,7 @@ def test_universe_is_sp500_plus_the_books_whole_market_candidates_and_prices_are
     out = lf.lambda_handler({}, None)
     assert out["statusCode"] == 200, out
     payload = json.loads(s3.store[lf.S3_KEY])
-    assert payload["version"] == "1.1.0" and payload["n_book_candidates"] == 3 and payload["n_universe"] == 4
+    assert payload["version"] == "1.1.1" and payload["n_book_candidates"] == 3 and payload["n_universe"] == 4
     assert "factor book" in payload["universe"] and "1,200" not in payload["universe"]
     tickers = {r["ticker"]: r for r in payload["all_eligible"]}
     assert "JPM" not in tickers                                            # Greenblatt's exclusion still applies to the S&P list
@@ -120,6 +120,47 @@ def test_without_the_book_the_engine_is_the_sp500_screen_with_live_quotes():
     assert payload["universe"].endswith("(factor book unavailable)") and payload["n_book_candidates"] == 0
     aapl = next(r for r in payload["all_eligible"] if r["ticker"] == "AAPL")
     assert aapl["price_source"] == "live quote" and aapl["price"] == 50.0 and any(c.startswith("quote") for c in calls)
+
+
+def _foreign(lf, ccy, country="SE", ebit=30e9, mcap=20e9):
+    """Statements in `ccy`, a market cap in dollars."""
+    def fake(path):
+        if path.startswith("income"):
+            return [{"operatingIncome": ebit, "reportedCurrency": ccy}]
+        if path.startswith("balance"):
+            return [{"totalDebt": 40e9, "cashAndShortTermInvestments": 60e9, "totalStockholdersEquity": 100e9, "reportedCurrency": ccy}]
+        if path.startswith("profile"):
+            return [{"sector": "Technology", "industry": "Communication Equipment", "country": country}]
+        return [{"price": 8.0, "marketCap": mcap}]
+    lf.fmp = fake
+
+
+def test_a_foreign_filer_is_put_in_dollars_or_left_out():
+    from datetime import datetime, timedelta, timezone
+    lf, s3, book, calls = boot()
+    day = lambda n: (datetime.now(timezone.utc) - timedelta(days=n)).strftime("%Y-%m-%d")
+
+    class Body:
+        def read(self):
+            return json.dumps({"currencies": [{"ccy": "SEK", "per_usd": 10.0, "date": day(1), "stale": False},
+                                              {"ccy": "DKK", "per_usd": 7.0, "date": day(1), "stale": True},
+                                              {"ccy": "BRL", "per_usd": 5.0, "date": day(40)}]}).encode()
+    s3.get_object = lambda Bucket, Key: {"Body": Body()} if Key == "data/fx-matrix.json" else None
+    fx = lf.load_fx()
+    assert set(fx) == {"SEK"}, fx                                    # a stale or 40-day-old close is not a rate
+    _foreign(lf, "SEK")
+    out = []
+    r = lf.compute_magic("ERIC", "Technology", None, fx, out)
+    # 3bn of profit on 20bn + 4bn - 6bn, all dollars; the return on capital has one currency on both sides
+    assert r["enterprise_value"] == 18e9 and r["earnings_yield_pct"] == 16.7 and r["roic_pct"] == 37.5 and not out, r
+    assert (r["reported_currency"], r["ebit_reported"], r["fx_per_usd"], r["fx_date"]) == ("SEK", 30e9, 10.0, day(1))
+    for ccy in ("DKK", "BRL", "ARS", None):                          # no usable rate, or a foreign filing with no currency label
+        _foreign(lf, ccy)
+        out = []
+        assert lf.compute_magic("X", "Technology", None, fx, out) is None and len(out) == 1, (ccy, out)
+        assert out[0]["reason"] and out[0]["currency"] == ccy and out[0]["earnings_yield_pct"] is None
+    _foreign(lf, "USD", mcap=90e9)
+    assert lf.compute_magic("US", "Technology", None, {}, out)["fx_per_usd"] is None
 
 
 if __name__ == "__main__":

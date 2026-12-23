@@ -214,6 +214,20 @@ def cboe_files_parse():
     assert [x[1] for x in vx] == ["VX/Z6", "VX/F7"]
 
 
+@test
+def weekend_row_leaves_the_realised_window():
+    rows = [("11/%02d/2026" % d, p) for d, p in ((18, 7323.63), (19, 7175.83), (20, 6910.39), (23, 7237.17), (24, 7201.09), (25, 7182.78), (27, 7297.49), (30, 7344.73))]
+    rows += [("12/%02d/2026" % d, p) for d, p in ((1, 7404.2), (2, 7401.26), (3, 7405.98), (4, 7297.07), (6, 7297.07), (7, 7222.54), (8, 7257.08), (9, 7258.07), (10, 7046.57), (11, 7066.17), (14, 6984.58), (15, 6893.46), (16, 6974.08), (17, 7196.6), (18, 7301.33), (21, 7349.16), (22, 7318.07))]
+    ser = B.parse_cboe_csv("DATE,CLOSE\n" + "\n".join("%s,%s" % r for r in rows))
+    assert "2026-12-06" not in dict(ser) and len(ser) == len(rows) - 1
+    last = B.daily_record({}, ser)[-1]
+    assert last["d"] == "2026-12-22" and round(last["rv"], 2) == 25.21          # was 19.94 with the Sunday row in
+    stored = [["2026-12-22"] + [0] * 8 + [25.11, 0], ["2026-12-23"] + [0] * 8 + [19.94, 0]]
+    assert B.restate_rv21(stored, ser + [("2026-12-23", 7340.0)]) == 2
+    assert [r[9] for r in stored] == [28.63, 25.21]
+    assert B.restate_rv21(stored, ser + [("2026-12-23", 7340.0)]) == 0
+
+
 def record(n=9000, seed=5):
     rnd = random.Random(seed)
     d = date(1990, 1, 2)

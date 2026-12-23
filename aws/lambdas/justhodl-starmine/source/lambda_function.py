@@ -70,7 +70,7 @@ except Exception:  # noqa: BLE001
     _bank = None
 
 # ---------- Constants ----------
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 BOOK_CANDIDATES = int(os.environ.get("STARMINE_BOOK_CANDIDATES", "150"))
 BOOK_MIN_MCAP = float(os.environ.get("STARMINE_BOOK_MIN_MCAP", "5000000000"))
 BOOK_MIN_PT_N = int(os.environ.get("STARMINE_BOOK_MIN_PT_N", "5"))
@@ -405,19 +405,34 @@ def live_call(fn, *args):
     return out
 
 
+def distinct_grades(rows):
+    """One row per grading firm, date and grade, in the order received (v1.1.2).  The walker's stored grades file repeats
+    every row ten times, so upgrades and downgrades came out in tens and swamped the other two factors."""
+    seen, out = set(), []
+    for r in rows:
+        if not isinstance(r, dict):
+            continue
+        key = tuple(str(r.get(k) or "").strip().lower()
+                    for k in ("gradingCompany", "date", "publishedDate", "action", "previousGrade", "newGrade"))
+        if key not in seen:
+            seen.add(key)
+            out.append(r)
+    return out
+
+
 def grades_for(symbol):
-    """(rows, basis): the walker's per-symbol grades file, else the live /stable/grades call."""
+    """(rows, basis): the walker's per-symbol grades file, else the live /stable/grades call; each action once."""
     if _bank is not None:
         try:
             rows = _bank.walker("grades", symbol)
         except Exception:  # noqa: BLE001
             rows = None
         if isinstance(rows, list) and rows:
-            return rows, "fmp-walker grades"
+            return distinct_grades(rows), "fmp-walker grades"
     rows = live_call(fmp_grades, symbol)
     if not _LIVE["off"]:
         time.sleep(FMP_SLEEP_SEC)
-    return rows, ("fmp live" if rows else "none")
+    return distinct_grades(rows or []), ("fmp live" if rows else "none")
 
 
 def pt_for(symbol):

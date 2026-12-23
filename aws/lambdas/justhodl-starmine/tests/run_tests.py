@@ -120,7 +120,7 @@ def test_book_universe_bank_first_inputs_and_labels():
     lf.http_json = lambda url, retries=2: live.append(url) or {"_error": "HTTP 429", "_code": 429}
     lf.lambda_handler({}, None)
     out = s3.written[lf.S3_KEY]
-    assert out["ok"] and out["version"] == "1.1.1" and out["n_book_candidates"] == 20 and out["book_as_of"] == {"fmp-bank": "2026-10-25"}
+    assert out["ok"] and out["version"] == "1.1.2" and out["n_book_candidates"] == 20 and out["book_as_of"] == {"fmp-bank": "2026-10-25"}
     # v1.1.1: live calls stop after LIVE_FAIL_STOP consecutive empty answers - 50 static names x 3 families never costs 150 live calls
     ls = out["live_state"]
     assert ls["stopped"] and "consecutive empty live answers" in ls["stopped"] and ls["calls"] == lf.LIVE_FAIL_STOP, ls
@@ -168,9 +168,25 @@ def test_book_off_is_the_old_live_engine_with_labels():
     assert len(out["top_25_conviction"]) == 25 and out["median_esp_hit_pct"] == 71.4      # the future report takes one of the 8 slots (pre-existing), 5 beats of 7 reported
 
 
+def test_a_stored_grades_file_that_repeats_every_row_counts_each_action_once():
+    lf, s3, book, bank = boot()
+    once = grades(2, 1)
+    bank.files = {("grades", "AMD"): [dict(r) for r in once for _ in range(10)]}
+    rows, basis = lf.grades_for("AMD")
+    assert basis == "fmp-walker grades" and rows == once
+    r = lf.compute_rrm(rows)
+    assert (r["n_upgrades"], r["n_downgrades"]) == (2, 1), r
+    assert r == lf.compute_rrm(once)
+    # two firms on one day, and one firm on two days, are separate actions
+    a = {"date": d(3), "gradingCompany": "UBS", "action": "upgrade", "newGrade": "Buy", "previousGrade": "Neutral"}
+    assert len(lf.distinct_grades([a, dict(a, gradingCompany="Citi"), dict(a, date=d(4)), dict(a)])) == 3
+
+
 if __name__ == "__main__":
+    test_a_stored_grades_file_that_repeats_every_row_counts_each_action_once()
+    print("ok test_a_stored_grades_file_that_repeats_every_row_counts_each_action_once")
     test_book_universe_bank_first_inputs_and_labels()
     print("ok test_book_universe_bank_first_inputs_and_labels")
     test_book_off_is_the_old_live_engine_with_labels()
     print("ok test_book_off_is_the_old_live_engine_with_labels")
-    print("2 tests passed")
+    print("3 tests passed")
