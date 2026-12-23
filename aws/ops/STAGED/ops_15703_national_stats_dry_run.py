@@ -17,7 +17,7 @@ import ns_build as B  # noqa: E402
 import ns_read as R  # noqa: E402
 
 s3 = boto3.client("s3", region_name="us-east-1")
-ONLY = [x for x in os.environ.get("NS_ONLY", "ns-philippines,ns-georgia,ns-india,ns-croatia,ns-moldova,ns-kosovo,ns-estonia,ns-greenland").split(",") if x]
+ONLY = [x for x in os.environ.get("NS_ONLY", "ns-georgia,ns-philippines,ns-moldova,ns-peru,ns-brazil,ns-japan,ns-armenia,ns-slovenia,ns-latvia,ns-north-macedonia").split(",") if x]
 
 
 def put(key, doc):
