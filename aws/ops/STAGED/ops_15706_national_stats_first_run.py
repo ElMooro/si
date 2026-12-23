@@ -5,9 +5,12 @@ follows the status document.  --tail only: write each publisher's newest values 
 from datetime import datetime, timezone
 from pathlib import Path
 import gzip
+import io
 import json
 import sys
 import time
+import urllib.request
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
@@ -27,12 +30,15 @@ def main():
             return ok
         s3, lam, sch = (boto3.client(x, region_name="us-east-1") for x in ("s3", "lambda", "scheduler"))
         ok = False
-        while time.time() - T0 < 420 and not ok:
+        while time.time() - T0 < 600 and not ok:                     # the run must use exactly the code in this commit
             try:
-                c = lam.get_function_configuration(FunctionName=FN)
-                ok = c.get("LastUpdateStatus") == "Successful" and c["State"] == "Active"
-            except Exception:  # noqa: BLE001
-                time.sleep(15)
+                g = lam.get_function(FunctionName=FN)
+                z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(g["Code"]["Location"], timeout=60).read()))
+                ok = g["Configuration"].get("LastUpdateStatus") == "Successful" and all(z.read(f.name) == f.read_bytes() for f in (ROOT / "aws/lambdas" / FN / "source").glob("ns_*"))
+            except Exception as e:  # noqa: BLE001
+                r.log("not yet: %s" % type(e).__name__)
+            if not ok:
+                time.sleep(20)
         if not check(ok, "the engine is deployed"):
             sys.exit(1)
         lam.put_function_event_invoke_config(FunctionName=FN, MaximumRetryAttempts=0)

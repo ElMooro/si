@@ -1,4 +1,4 @@
-"""ops 15707 - how the Philippine statistics office's tables answer (they came out empty).  Read only."""
+"""ops 15707 - how the Philippine statistics office's tables answer (they came out empty) and INSEE's two big dataflows.  Read only."""
 import json
 import os
 import re
@@ -59,4 +59,18 @@ with report("15707_philippines_format") as r:
                     r.log("   %s %s" % (type(e).__name__, str(e)[:200]))
                 break
             time.sleep(1.2)
+    I = "https://bdm.insee.fr/series/sdmx/data/"
+    for q in ("IPC-2025?detail=nodata", "IPC-2025?detail=serieskeysonly", "IPC-2025?lastNObservations=1", "COM-EXT?detail=nodata", "COM-EXT?lastNObservations=1"):
+        st, b = get(I + q)
+        n = len(re.findall("<Series ", b))
+        r.log("INSEE %s: %s %d bytes %d series" % (q, st, len(b), n))
+        if n:
+            for m in re.findall("<Series [^>]*>", b)[:: max(1, n // 6)][:6]:
+                r.log("   " + m[:700])
+            T_ = re.findall('TITLE_EN="([^"]*)"', b)
+            r.log("   all items: %s" % [x for x in T_ if re.search("all items|ensemble", x, re.I)][:25])
+            r.log("   totals: %s" % [x for x in T_ if re.search("total|ensemble|all products", x, re.I)][:25])
+        else:
+            r.log("   " + b[:300])
+        time.sleep(2.2)
     r.ok("done")
