@@ -57,7 +57,7 @@
       "predecessor": "tests/fixtures/short-position-display/opportunities.html.txt",
       "bytes": 46820,
       "previous_sha256": "0a8418ce54c1cb5b9ff9f716a89bf0e6c7e810fbf819490086c9888b239849ef",
-      "candidate_sha256": "58b530ef03e8d3d47cf2e1199be3c53e8f88d470621e3f13db039c885793449d",
+      "candidate_sha256": "04874889308c7262c75ee95a2c87820ae49b0f66b695666ce53298482e8656af",
       "edits": [
         [
           "</head>",
@@ -86,6 +86,10 @@
         [
           "  if(v.pe_pctile!=null)qb.push('<span class=\"'+(v.pe_pctile<40?'g':v.pe_pctile>80?'b':'')+'\">P/E own range <b>'+v.pe_pctile+'th</b> <i>pctile</i></span>');",
           "  qb.push(renderPERange(v));"
+        ],
+        [
+          "data-bars=\"top_opportunities:ticker:price\"",
+          "data-bars=\"top_opportunities:ticker:opportunity_score\""
         ]
       ]
     }

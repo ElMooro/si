@@ -43,7 +43,7 @@
     },
     "opportunities.html": {
       "predecessor_sha256": "215ac014e8dec3f717ba76c81a1cdab89842ec77812b25309dfb4aa3453f9c48",
-      "candidate_sha256": "58b530ef03e8d3d47cf2e1199be3c53e8f88d470621e3f13db039c885793449d",
+      "candidate_sha256": "04874889308c7262c75ee95a2c87820ae49b0f66b695666ce53298482e8656af",
       "edits": [
         [
           "function deepDrawer(tk){",
@@ -52,6 +52,10 @@
         [
           "  if(v.pe_pctile!=null)qb.push('<span class=\"'+(v.pe_pctile<40?'g':v.pe_pctile>80?'b':'')+'\">P/E own range <b>'+v.pe_pctile+'th</b> <i>pctile</i></span>');",
           "  qb.push(renderPERange(v));"
+        ],
+        [
+          "data-bars=\"top_opportunities:ticker:price\"",
+          "data-bars=\"top_opportunities:ticker:opportunity_score\""
         ]
       ],
       "predecessor": "tests/fixtures/pe-range-display/opportunities.html.txt",
