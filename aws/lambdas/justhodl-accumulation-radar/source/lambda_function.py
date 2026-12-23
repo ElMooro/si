@@ -98,6 +98,42 @@ def _mfv(o, h, l, c, v):
     return (((c - l) - (h - c)) / rng) * v
 
 
+COMMON_RATIOS = [1 / x for x in (2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50)] + [2 / 3, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 50, 100]
+
+
+def heal_splits(rec):
+    """Backward split adjustment of the buffer (2026-12-23). Each day is fetched once, so a split that happens later
+    leaves every earlier close on the old share count: SNDK's 10-for-1 on 2026-11-20 read as a 90% fall and put it at
+    the top of the bottoms list; SOXX, CRWD, APH, MTUM, QID and others carried the same break. The strength desk's
+    rule: a close-to-close ratio <= 0.56 or >= 1.8 is a split when the shares traded moved inversely by about the same
+    amount (within x1.6, five sessions each side), or when the ratio lands within 2% of a common split ratio and the
+    volume moved in its direction within x2.5. A crash multiplies volume and stays a crash. Changes rec in place and
+    returns the events; running it again on healed bars finds nothing. Pure."""
+    c, v, m, out = rec.get("c") or [], rec.get("v") or [], rec.get("m") or [], []
+    for i in range(1, len(c)):
+        if not (c[i - 1] and c[i] and c[i - 1] > 0 and c[i] > 0):
+            continue
+        r = c[i] / c[i - 1]
+        if 0.56 < r < 1.8:
+            continue
+        before, after = [x for x in v[max(0, i - 5):i] if x], [x for x in v[i:i + 5] if x]
+        if len(before) < 3 or len(after) < 3:
+            continue
+        vr = (sum(before) / len(before)) / (sum(after) / len(after))
+        snap = min(COMMON_RATIOS, key=lambda x: abs(math.log(x / r)))
+        off, voff = abs(math.log(snap / r)), abs(math.log(vr / r))
+        if off > math.log(1.15) or not (voff <= math.log(1.6) or (off <= math.log(1.02) and (vr > 1) == (r > 1) and voff <= math.log(2.5))):
+            continue
+        for j in range(i):
+            c[j] = round(c[j] * snap, 4)
+            if v[j]:
+                v[j] = int(v[j] / snap)
+            if j < len(m) and m[j]:
+                m[j] = round(m[j] / snap, 1)
+        out.append({"date": rec["d"][i], "factor": round(snap, 6), "ratio": round(r, 4)})
+    return out
+
+
 def _rsi(closes, n=14):
     if len(closes) <= n:
         return None
@@ -203,6 +239,7 @@ def lambda_handler(event=None, context=None):
     # ── self-heal: sort each ticker series by date; keep only retained dates ──
     buf["dates"] = sorted(set(buf["dates"]))[-MAXDAYS:]
     keep = set(buf["dates"])
+    splits_healed = {}
     for tk, rec in buf["tickers"].items():
         order = sorted(range(len(rec["d"])), key=lambda i: rec["d"][i])
         order = [i for i in order if rec["d"][i] in keep]
@@ -210,6 +247,11 @@ def lambda_handler(event=None, context=None):
         rec["c"] = [rec["c"][i] for i in order]
         rec["v"] = [rec["v"][i] for i in order]
         rec["m"] = [rec["m"][i] for i in order]
+        ev = heal_splits(rec)
+        if ev:
+            splits_healed[tk] = ev
+    if splits_healed:
+        print("[splits] adjusted: " + json.dumps(splits_healed)[:1500])
 
     S3.put_object(Bucket=BUCKET, Key=BUF_KEY, Body=json.dumps(buf, default=str).encode(),
                   ContentType="application/json")

@@ -42,7 +42,12 @@ test('a listed page loads the kit once; an unlisted page does nothing', () => {
   assert.equal(kit(a).length, 1); assert.equal(modes(a).length, 1); assert.equal(lf(a).length, 1); assert.equal(lh(a).length, 1);
   // 2026-12-13 (Khalid: "Keep working on both"): every page also gets jh-top-chart.js once; it draws only on the table pages it lists.
   const tc = (r) => r.added.filter((s) => /^\/jh-top-chart\.js\?v=/.test(s.src));
-  assert.equal(tc(a).length, 1); assert.equal(a.added.length, 5);
+  assert.equal(tc(a).length, 1);
+  // 2026-12-23 (Khalid: "think very deeply of the best visuals you need to implement"): every page also gets
+  // jh-engine-view.js once; it draws only on the pages its own map names.
+  const ev = (r) => r.added.filter((s) => /^\/jh-engine-view\.js\?v=/.test(s.src));
+  assert.equal(ev(a).length, 1); assert.equal(a.added.length, 6);
+  assert.equal(ev(run('/yield-curve.html', { __jhEngineViewHook: 1 })).length, 0, 'a page that already loads the picture does not load it twice');
   const b = run('/no-such-page.html');
   assert.equal(b.w.__jhEnginePages, undefined); assert.equal(kit(b).length, 0); assert.equal(modes(b).length, 1); assert.equal(lf(b).length, 1);
   const c = run('/crypto/');

@@ -1142,6 +1142,27 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- each engine's own picture (Khalid, Dec 23 17:39 UTC): the newest batch of pages opens in the app with its view drawn ----
+  { const kit = fs.readFileSync(path.join(appDir, '..', 'jh-engine-view.js'), 'utf8');
+    const batches = [...kit.matchAll(/^\s*pages\('([a-z0-9-]+)',\s*'([^']+)'\)/gm)].map(m => m[2].trim().split(/\s+/));
+    const pick = (batches[batches.length - 1] || []).slice(0, 8);
+    const seen = {};
+    for (const name of pick) {
+      const href = '/' + name + '.html';
+      await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href).catch(() => {});
+      const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 45000, 700);
+      const js = "(function(){var v=window.__jhEngineView;if(!v||/waiting|loading/.test(v.status||''))return '';var h=document.querySelector('.jev');return JSON.stringify({status:v.status,panels:(v.panels||[]).length,marks:h?h.querySelectorAll('svg circle,svg rect,svg path').length:0,bad:h?/NaN|undefined|Infinity/.test(h.textContent):null})})()";
+      const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 40000, 1000) : '';
+      seen[name] = got ? JSON.parse(got) : (st ? 'no view' : 'did not open');
+      await T((t, a) => t.execInTab(a[0], a[1]), [st && st.id, "(function(){var h=document.querySelector('.jev');if(h)window.scrollTo(0,h.getBoundingClientRect().top+scrollY-70);return 1})()"]).catch(() => {});
+      await sleep(1200);
+      await windowShot('19v-view-' + name.replace(/[^a-z0-9-]/g, '-'));
+      if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+    }
+    const good = pick.filter(n => seen[n] && seen[n].status === 'drawn' && seen[n].panels >= 1 && seen[n].marks > 5 && !seen[n].bad);
+    check('the newest engine pictures draw in the app', pick.length > 0 && good.length === pick.length, seen);
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
