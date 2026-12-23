@@ -87,3 +87,11 @@ test('how old each source is: hours or days, more than two days marked late', ()
   assert.ok(Math.abs(by.dd.h - 7) < 1e-9 && !by.dd.late); assert.ok(by.sell.late); assert.ok(by.crisis.late && by.crisis.h === null);
   const h = S.agesHtml(a); assert.match(h, /Final decisions: 7 hours old/); assert.match(h, /sd-age late' data-k='crisis'>Crisis score: not read/);
 });
+
+test('pre-trade check: the stress scenarios, book now against the book with the change', () => {
+  const bench = { doc: { scenarios: [{ id: 'crisis', n: 'Financial crisis', months: 17 }] }, scen: (sc, size, w) => ({ all: w.GLD ? [-0.41, -0.43, -0.27] : [-0.49, -0.52, -0.34] }) };
+  const rows = S.stress(bench, { SPY: 1 }, { SPY: 0.9, GLD: 0.1 });
+  assert.deepStrictEqual(rows.map((r) => [r.id, r.a, r.b]), [['crisis', -0.49, -0.41]]);
+  const h = S.stressHtml('GLD', rows); assert.match(h, /Financial crisis/); assert.match(h, /\+8\.0%/); assert.doesNotMatch(h, /NaN|undefined/);
+  assert.strictEqual(S.stressHtml('GLD', []), '');
+});

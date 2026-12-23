@@ -1,4 +1,4 @@
-/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is) jh-reskin-skip - the page behind /start-of-day.html.
+/* jh-start-of-day.js 1.1.0 (2026-12-23; 1.1.0 shows how old each source is; 1.2.0 stress scenarios in the pre-trade check) jh-reskin-skip - the page behind /start-of-day.html.
  *
  * Khalid, 2026-12-23 03:36 UTC: "Keep working in improving my system and adding features to it to get it exactly how would hedge
  * funds and institutional investors want it". A fund's morning meeting starts from the book: what the house thinks today, what in the
@@ -12,7 +12,7 @@
  * "Since your last visit" compares with a snapshot this page keeps on this device (one a day, last 10 days). */
 (function (root) {
   "use strict";
-  var VERSION = "1.1.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
+  var VERSION = "1.2.0", STORE = "jh-portfolio-mix", SNAP = "jh-sod-snap", PX = "https://justhodl-data-proxy.raafouis.workers.dev";
   var NAMES = { SPY: "S&P 500", BILL: "T-bills", BTC: "Bitcoin", ETH: "Ether", QQQ: "Nasdaq 100", TLT: "20+ year Treasuries", GLD: "Gold" };
   /* portfolio symbol -> the symbol the sell rules use, and -> the decision topic that speaks for it */
   var SELL = { BTC: "BTCUSD", ETH: "ETHUSD" };
@@ -179,6 +179,17 @@
     }).join("") + "</div>";
   }
 
+  /* stress scenarios (the portfolio engine's own shocks): middle outcome for the book now and with the change */
+  function stress(bench, w0, w1) {
+    return ((bench.doc || {}).scenarios || []).map(function (sc) { var a = bench.scen(sc, 1, w0), b = bench.scen(sc, 1, w1); return { id: sc.id, n: sc.n, months: sc.months, a: a.all[0], b: b.all[0], abad: a.all[1], bbad: b.all[1] }; });
+  }
+  function stressHtml(sym, rows) {
+    if (!rows.length) return "";
+    return "<h3 class='sd-h3'>In the portfolio engine's stress scenarios</h3><div class='sd-scroll'><table class='sd-tbl sd-ck sd-stress'><thead><tr><th>Scenario</th><th class='num'>Book now</th><th class='num'>With " + esc(sym) + "</th><th class='num'>Change</th><th class='num'>Bad case now / with</th></tr></thead><tbody>" +
+      rows.map(function (r) { var d = r.b - r.a; return "<tr data-sc='" + esc(r.id) + "'><td>" + esc(r.n) + " <span class='sd-dim'>" + esc(r.months) + " months</span></td><td class='num " + (r.a >= 0 ? "pos" : "neg") + "'>" + pc(r.a) + "</td><td class='num " + (r.b >= 0 ? "pos" : "neg") + "'>" + pc(r.b) + "</td><td class='num " + (Math.abs(d) < 0.0005 ? "" : d > 0 ? "pos" : "neg") + "'>" + (Math.abs(d) < 0.0005 ? "same" : pc(d)) + "</td><td class='num'>" + pc(r.abad) + " / " + pc(r.bbad) + "</td></tr>"; }).join("") +
+      "</tbody></table></div><p class='sd-dim'>Middle outcome over each scenario; the bad case is 1 in 10. Shocks and lengths are the portfolio engine's, set from past episodes.</p>";
+  }
+
   /* ------------------------------------------------------------ page */
   function mount(win) {
     var d = win.document, $ = function (id) { return d.getElementById(id); }, docs = {}, bk = null, bench = null, wk = null, E = win.JHPortfolioEngine;
@@ -238,7 +249,8 @@
         var sr = ((docs.sell || {}).rows || []).filter(function (r) { return r.t === (SELL[sym] || sym); })[0], tp = ((docs.dd || {}).topics || []).filter(function (t) { return t.id === TOPIC[sym]; })[0];
         var scr = (docs.bc || {}).screener || {}, fitw = (scr.top || []).indexOf(sym) >= 0 ? "fits the buy checklist" : (scr.near || []).indexOf(sym) >= 0 ? "one rule away from the buy checklist" : null;
         var extra = [sr ? "Sell rules on " + sym + " today: " + sr.v + (sr.why ? " (" + sr.why + ")" : "") : null, tp ? "Final decision: " + tp.label + ", grade " + tp.grade : null, fitw ? sym + " " + fitw : null].filter(Boolean);
-        put("sd-ckout", checkHtml(sym, a, b, j, bk) + (extra.length ? "<ul class='sd-list'>" + extra.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""));
+        var sx = []; try { sx = stress(bench, w0, w1); } catch (e) { sx = []; }
+        put("sd-ckout", checkHtml(sym, a, b, j, bk) + stressHtml(sym, sx) + (extra.length ? "<ul class='sd-list'>" + extra.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""));
         put("sd-ckmsg", ""); d.body.setAttribute("data-sd-checked", sym);
       });
     }
@@ -246,7 +258,7 @@
     var i = $("sd-sym"); if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
   }
 
-  var api = { version: VERSION, mount: mount, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
+  var api = { version: VERSION, mount: mount, stress: stress, stressHtml: stressHtml, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
   root.JHStartOfDay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);
