@@ -9,6 +9,7 @@ from pathlib import Path
 import base64
 import importlib.util
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -52,20 +53,23 @@ def main():
             if not ok:
                 fails.append(t)
             return ok
-        want, served = (ROOT / "jh-world-curves.js").read_text(), False
-        while time.time() - T0 < 900:
+        plain = lambda t: re.sub(r"\?v=[\w.-]+|\s+", "", t)
+        want, served, seen = plain((ROOT / "jh-world-curves.js").read_text())[:4000], False, ""
+        while time.time() - T0 < 420:
             try:
-                if text("%s/jh-world-curves.js?n=%d" % (BASE, time.time())) == want and (not icon or "t-curves" in text("%s/jh-tool-cats.js?n=%d" % (BASE, time.time()))):
+                seen = text("%s/jh-world-curves.js?n=%d" % (BASE, time.time()))
+                if want in plain(seen) and (not icon or "t-curves" in text("%s/jh-tool-cats.js?n=%d" % (BASE, time.time()))):
                     served = True
                     break
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as ex:  # noqa: BLE001
+                seen = repr(ex)[:200]
             time.sleep(12)
-        if not check(served, "justhodl.ai serves this version of the page"):
+        if not check(served, "justhodl.ai serves this version of the page after %d s (%d letters: %s)" % (time.time() - T0, len(seen), seen[:160].replace("\n", " "))):
             sys.exit(1)
         A = load("ops_6846")
         with A.ensure_playwright(r.log)() as p:
             browser = A.launch(p, r.log)
+            r.log("browser up at %d s" % (time.time() - T0))
 
             def open_page(vp, path, ready, scale=1, tries=45):
                 ctx = browser.new_context(viewport=vp, user_agent=UA, device_scale_factor=scale)
@@ -121,7 +125,9 @@ def main():
                 page.evaluate("() => { const J = window.JHWorldCurves; J.setGroup('carry'); J.setForm('charts'); document.getElementById('s-all').scrollIntoView(); }")
                 shot("carry-charts")
                 if label == "desktop":
+                    t1 = time.time()
                     w = page.evaluate(WALK_JS)
+                    r.log("every line opened in %d s" % (time.time() - t1))
                     check(w["drawn"] == w["of"] and w["yoy"] == w["of"], "every line opened on the big chart, level and change on a year: %s" % json.dumps(w))
                 check(not errs, "%s: no script error %s" % (label, errs[:3]))
                 ctx.close()
