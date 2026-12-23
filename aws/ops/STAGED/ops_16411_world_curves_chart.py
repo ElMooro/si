@@ -30,7 +30,8 @@ def main():
             ctx.add_cookies([D.cookie()])
             ctx.route("**/*", D.as_the_app())
             page = ctx.new_page()
-            for sid in ("BTPBUND", "US2S10S", "CUSJP2", "DE2S10S", "NUSJP", "WINV"):
+            page.on("response", lambda q: ("worldcurves" in q.url or "/series" in q.url) and r.log("%s %s" % (q.status, q.url[:170])))
+            for sid in ("NUSJP", "NAUJP", "NBRUS", "NUSCH", "DE3M10Y", "CMXUS10", "USFLY", "EASPLIT", "NUSJP"):
                 page.goto("https://justhodl.ai/chart.html?s=lib:worldcurves/%s&n=%d" % (sid, time.time()), wait_until="domcontentloaded", timeout=90000)
                 line = ""
                 for _ in range(20):
@@ -46,7 +47,8 @@ def main():
                 (r.ok if near else r.fail)("%s: engine %s on %s, chart says: %s" % (sid, v, d, line[:200]))
                 if not near:
                     bad.append(sid)
-                if sid == "CUSJP2":
+                    r.log("page says: " + " | ".join(page.evaluate("() => document.body.innerText").split("\n"))[:1500])
+                if not near or sid == "NAUJP":
                     img = page.screenshot(type="jpeg", quality=50)
                     b = base64.b64encode(img).decode()
                     r.lines += ["<!-- SHOT chart2 %d bytes" % len(img)] + [b[i:i + 3000] for i in range(0, len(b), 3000)] + ["SHOT-END -->"]
