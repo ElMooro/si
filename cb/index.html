@@ -164,12 +164,12 @@ function renderRegime() {
   document.getElementById('regime-banner-container').innerHTML = `
     <div class="regime-banner ${rcls}">
       <div>
-        <div class="regime-title ${tcls}">${regime.replace(/_/g, ' ')}</div>
+        <div class="regime-title ${tcls}">${regime === 'UNKNOWN' ? 'NO READING' : regime.replace(/_/g, ' ')}</div>
         <div class="regime-signal">${signal}</div>
       </div>
       <div class="regime-stats">
         <div><span class="label">Hawkish</span><span class="val">${fmtScore(latest.hawkish_score)}</span></div>
-        <div><span class="label">Δ vs prior</span><span class="val">${fmtScore(f.delta_hawkish_score)}</span></div>
+        <div><span class="label">Δ vs prior</span><span class="val">${fmtScore(f.delta_hawkish_score ?? f.last_scored_delta)}</span></div>
         <div><span class="label">Action</span><span class="val">${latest.policy_action || '-'}</span></div>
         <div><span class="label">Guidance</span><span class="val" style="font-size:13px;">${latest.forward_guidance || '-'}</span></div>
       </div>
@@ -180,8 +180,8 @@ function renderFacts() {
   const f = DATA.fed || {};
   const latest = f.latest_statement || {};
   const tiles = [
-    {lbl:'Latest FOMC Date', val: latest.date || '-', sub: 'YYYYMMDD format'},
-    {lbl:'Δ Hawkish vs Prior', val: fmtScore(f.delta_hawkish_score), sub: f.shift_classification || '-',
+    {lbl:(f.statements_not_scored || []).length ? 'Last Scored FOMC Date' : 'Latest FOMC Date', val: String(latest.date || '-').replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3'), sub: (f.statements_not_scored || []).length ? 'newer, not scored: ' + f.statements_not_scored.length : ''},
+    {lbl:'Δ Hawkish vs Prior', val: fmtScore(f.delta_hawkish_score ?? f.last_scored_delta), sub: (f.statements_not_scored || []).length ? 'at the last scored meeting' : f.shift_classification || '-',
       cls: (f.delta_hawkish_score > 5 ? 'neg' : (f.delta_hawkish_score < -5 ? 'pos' : ''))},
     {lbl:'Inflation Concern', val: latest.inflation_concern || '-', sub:''},
     {lbl:'Growth Concern', val: latest.growth_concern || '-', sub:''},

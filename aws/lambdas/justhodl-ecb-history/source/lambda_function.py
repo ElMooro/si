@@ -133,12 +133,20 @@ SPREADS = {"it_de_10y_bp": ("lt10y_it", "Italy"), "fr_de_10y_bp": ("lt10y_fr", "
            "pt_de_10y_bp": ("lt10y_pt", "Portugal"), "gr_de_10y_bp": ("lt10y_gr", "Greece")}
 
 
+FETCH_SECONDS = 460   # of the 600 the run may take; what is left writes the files
+_until = None         # set by the handler
+
+
 def fetch_csv(flow_key):
     url = BASE + flow_key + "?format=csvdata&startPeriod=1997-01-01"
     for attempt in range(2):
+        left = _until - time.monotonic() if _until is not None else 60
+        if left < 5:
+            print(f"[ecb-hist] {flow_key}: no time left"); break
         try:
             req = urllib.request.Request(url, headers=HEADERS)
-            raw = urllib.request.urlopen(req, timeout=25, context=_ctx).read()
+            # on a slow day the ECB needs 30 seconds and more for one series
+            raw = urllib.request.urlopen(req, timeout=min(50, left), context=_ctx).read()
             # handle gzip
             if raw[:2] == b"\x1f\x8b":
                 import gzip; raw = gzip.decompress(raw)
@@ -251,6 +259,18 @@ def derived_series(captured):
     return out
 
 
+def last_good(sid):
+    """The last published history of a series that could not be read today: same points, its own old
+    publication time, freshness judged today. None when there is none with recorded units."""
+    try:
+        doc=json.loads(s3.get_object(Bucket=BUCKET,Key=f'data/ecb-hist/{sid}.json')['Body'].read())
+        if doc.get('methodology_version')!=METHOD or not doc.get('source_metadata') or not doc.get('points'):return None
+        row=summarize(sid,doc.get('label',sid),doc['points'],doc['source_metadata'],doc.get('flow_key',''))
+        points=row.pop('points');row['cached_archive']=True;row['generated_at']=doc.get('generated_at')
+        return row,points
+    except Exception:return None
+
+
 def write_series(sid,label,pts,metadata,source):
     doc=summarize(sid,label,pts,metadata,source)
     s3.put_object(Bucket=BUCKET,Key=f'data/ecb-hist/{sid}.json',Body=json.dumps(doc,allow_nan=False).encode(),
@@ -259,7 +279,8 @@ def write_series(sid,label,pts,metadata,source):
 
 
 def lambda_handler(event=None,context=None):
-    started=time.monotonic();manifest=[];captured={};errors=[]
+    global _until
+    started=time.monotonic();manifest=[];captured={};errors=[];_until=started+FETCH_SECONDS
     def fetch_series(entry):
         return fetch_points(entry)
     with ThreadPoolExecutor(max_workers=6) as pool:
@@ -271,6 +292,13 @@ def lambda_handler(event=None,context=None):
                 manifest.append(write_series(sid,label,points,metadata,flow))
                 if sid in CAPTURE:captured[sid]=points
             except Exception as exc:
+                kept=last_good(sid)
+                if kept:
+                    row,points=kept;row['refresh_failed']=type(exc).__name__
+                    errors.append({'id':sid,'error':type(exc).__name__,'kept_from':row['generated_at']})
+                    manifest.append(row)
+                    if sid in CAPTURE:captured[sid]=points
+                    continue
                 errors.append({'id':sid,'error':type(exc).__name__})
                 manifest.append({'id':sid,'label':label,'latest':None,'methodology_version':METHOD,
                                  'quality':{'status':'unavailable','reason':type(exc).__name__},'flow_key':flow,
@@ -285,8 +313,10 @@ def lambda_handler(event=None,context=None):
                           'source':'Eurostat ei_bssi_m_r2 (geo %s)' % EUROSTAT_GEO,'source_unit_multipliers':[0]}
                 manifest.append(write_series(sid,label,points,metadata,'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table'))
             except Exception as exc:
-                errors.append({'id':sid,'error':type(exc).__name__})
-                manifest.append({'id':sid,'label':label,'latest':None,'quality':{'status':'unavailable'},'methodology_version':METHOD})
+                kept=last_good(sid)
+                errors.append({'id':sid,'error':type(exc).__name__,**({'kept_from':kept[0]['generated_at']} if kept else {})})
+                manifest.append({**kept[0],'refresh_failed':type(exc).__name__} if kept else
+                                {'id':sid,'label':label,'latest':None,'quality':{'status':'unavailable'},'methodology_version':METHOD})
     for row in derived_series(captured):
         manifest.append(write_series(*row))
     for base,label in PROD_YOY.items():

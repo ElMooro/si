@@ -354,8 +354,10 @@ const fmtMoney = (v) => v == null ? "—" : (v < 0 ? "-$" : "$") + Math.abs(Math
 const fmtSign = (v) => v == null ? "—" : (v >= 0 ? "+" : "−") + "$" + Math.abs(Math.round(v)).toLocaleString();
 
 let debounce = null;
+let changed = false;            // true once any figure on the form was altered
 function bind(id, fn) {
   document.getElementById(id).addEventListener("input", () => {
+    changed = true;
     clearTimeout(debounce);
     fn();
     debounce = setTimeout(refresh, 400);
@@ -390,6 +392,7 @@ async function refresh() {
     carryforward: document.getElementById("i-cf").value,
   });
 
+  const own = typeof changed === "undefined" || changed;
   try {
     const resp = await fetch(ENDPOINT, { method: "POST", cache: "no-store",
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.fromEntries(params)) });
@@ -397,6 +400,19 @@ async function refresh() {
     if (!resp.ok) throw new Error(data.error || "Server error");
     render(data);
   } catch (e) {
+    // The daily run publishes the same plan for the standard profile. It is shown only before any number was changed:
+    // it can't answer for figures typed in.
+    if (!own) {
+      try {
+        const file = await fetch("/data/tax-plan-snapshot.json?t=" + Date.now(), { cache: "no-store" });
+        const plan = file.ok ? await file.json() : null;
+        if (plan && plan.effective_rates && plan.generated_at) {
+          render(plan);
+          root.insertAdjacentHTML("afterbegin", `<div class="loading">The calculator did not answer. This is the daily plan for the standard profile of ${new Date(plan.generated_at).toLocaleString()}.</div>`);
+          return;
+        }
+      } catch (e2) { /* the message below stands */ }
+    }
     root.innerHTML = `<div class="loading" style="color:var(--avoid)">Error: ${e.message}</div>`;
   }
 }

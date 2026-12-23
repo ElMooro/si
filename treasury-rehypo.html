@@ -165,7 +165,7 @@ Promise.all([
   <div class="card"><div class="k">Interpretation</div><div class="v" style="font-size:16px;font-family:var(--mono)">Review only</div>
    <div class="vs">No calibrated trade call or crisis probability</div></div>`;
  document.getElementById("legs").innerHTML=Object.entries(legs).map(([k,v])=>`
-  <div class="leg"><b>${esc(k)}</b><div class="z">${v.latest_bps!=null?Number(v.latest_bps).toFixed(2)+" bps":(v.latest==null?"Unavailable":k==="fails"||k==="rrp_drain_4w"?"$"+Number(v.latest).toFixed(1)+"bn":k==="dvp_volume"?"$"+(v.latest/1e12).toFixed(2)+"tn":esc(String(v.latest)))} · z ${v.z>0?"+":""}${v.z??"—"}</div>
+  <div class="leg"><b>${esc(k)}</b><div class="z">${v.latest_bps!=null?Number(v.latest_bps).toFixed(2)+" bps":(v.latest==null?"Unavailable":k==="fails"||k==="rrp_drain_4w"?(Number(v.latest)<0?"\u2212$":"$")+(Math.abs(v.latest)<1&&Number(v.latest)!==0?Math.abs(v.latest*1000).toFixed(0)+" million":Math.abs(v.latest).toFixed(1)+"bn"):k==="dvp_volume"?"$"+(v.latest/1e12).toFixed(2)+"tn":esc(String(v.latest)))} · z ${v.z>0?"+":""}${v.z??"—"}</div>
    <div class="vs">n=${v.n??"—"} · as of ${esc(v.as_of||"—")}</div>
    <div class="vs">${esc(v.source||"")}</div><div class="vs">${esc(v.reason||v.interpretation||v.measurement_note||"")}</div>${v.keyids?`<div class="vs">${(v.keyids||[]).length} keyids</div>`:""}</div>`).join("")||"<div class='note'>no legs readable this run</div>";
  if(d.legs_missing?.length)document.getElementById("missing").innerHTML="Missing legs (disclosed): <span class='err'>"+d.legs_missing.map(esc).join(" · ")+"</span>";

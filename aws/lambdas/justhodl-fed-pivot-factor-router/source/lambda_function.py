@@ -87,7 +87,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/fed-pivot-factor-trades.json"
 
@@ -265,8 +265,9 @@ def lambda_handler(event=None, context=None):
     age_days = None
     try:
         if latest_date_str:
-            ld = datetime.strptime(latest_date_str[:10],
-                                     "%Y-%m-%d").replace(
+            # cb-stance writes 20260729; without this the 45-day check below never ran
+            ld = datetime.strptime(str(latest_date_str).replace("-", "")[:8],
+                                     "%Y%m%d").replace(
                 tzinfo=timezone.utc)
             age_days = (datetime.now(timezone.utc) - ld).days
     except (ValueError, TypeError):
@@ -280,7 +281,7 @@ def lambda_handler(event=None, context=None):
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "current_pivot_regime": pivot_regime,
         "current_recipe_name": recipe["name"],
-        "current_thesis": recipe["thesis"],
+        "current_thesis": (f"No reading: the last scored Fed statement is {age_days} days old." if stale_signal else recipe["thesis"]),
         "current_recipe": {
             "long": recipe["long"],
             "short": recipe["short"],

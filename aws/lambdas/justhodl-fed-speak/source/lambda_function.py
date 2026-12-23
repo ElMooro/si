@@ -165,6 +165,10 @@ def extract_speaker_from_title(title):
                    title)
     if m:
         return m.group(1)
+    # The Fed's own feed: "Bowman, A Coordinated Approach to ..."
+    m = re.match(r"([A-Z][A-Za-z'\-]+), ", title)
+    if m:
+        return m.group(1)
     # Other patterns
     m = re.search(r"by\s+([A-Z][a-zA-Z]+\s+[A-Z][a-zA-Z]+)", title)
     if m:
@@ -299,6 +303,13 @@ def lambda_handler(event, context):
         link = entry.get("link", "")
         if link in by_link:
             classified_recent.append(by_link[link])
+    for c in classified_recent:
+        c["speaker"] = c.get("speaker") or extract_speaker_from_title(c.get("title"))
+    # Speeches given but not read for tone: the reader is a paid AI and it is off. They are listed, never counted
+    # as neutral.
+    unscored = [{"title": e.get("title"), "speaker": e.get("speaker"), "pub_date": e.get("pub_date"), "link": e.get("link")}
+                for e in recent if e.get("link") and e["link"] not in by_link]
+    unscored.sort(key=lambda x: x.get("pub_date") or "", reverse=True)
     classified_recent.sort(key=lambda x: x.get("pub_date", ""), reverse=True)
 
     # Aggregate stats
@@ -309,7 +320,7 @@ def lambda_handler(event, context):
         dovish = sum(1 for s in scores if s <= -3)
         neutral = len(scores) - hawkish - dovish
     else:
-        avg_sentiment = 0
+        avg_sentiment = None
         hawkish = dovish = neutral = 0
 
     # By speaker
@@ -341,13 +352,18 @@ def lambda_handler(event, context):
         "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "n_speeches_30d": len(classified_recent),
         "n_new_classified_this_run": new_classified,
+        "n_published_30d": len(recent),
+        "n_unscored_30d": len(unscored),
+        "unscored": unscored[:20],
+        "feed_status": "ok" if entries else "the Fed's speech feed did not answer",
         "aggregate": {
             "avg_sentiment": avg_sentiment,
             "hawkish_count": hawkish,
             "dovish_count": dovish,
             "neutral_count": neutral,
             "interpretation":
-                "FED LEANING HAWKISH" if avg_sentiment >= 1.5
+                "NO READING" if avg_sentiment is None
+                else "FED LEANING HAWKISH" if avg_sentiment >= 1.5
                 else ("FED LEANING DOVISH" if avg_sentiment <= -1.5
                       else "FED NEUTRAL / DATA DEPENDENT"),
         },

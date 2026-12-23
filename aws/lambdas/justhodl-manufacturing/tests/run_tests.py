@@ -137,6 +137,12 @@ class Build(unittest.TestCase):
         s = self.doc["steel_week"]
         self.assertEqual(s["yoy_pct"], 11.5)
 
+    def test_history_score_stops_at_headline_month(self):
+        scored = [r["m"] for r in self.hist["months"] if r["score"] is not None]
+        self.assertEqual(max(scored), self.doc["data_month"])
+        import mf_catalog
+        self.assertEqual(mf_catalog.KEI_NAMES["HRV"], "Croatia")
+
     def test_history_months(self):
         ms = self.hist["months"]
         self.assertEqual(ms[0]["m"], "2000-01")

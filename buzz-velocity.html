@@ -63,7 +63,11 @@ th.r{text-align:right}td{padding:8px 6px;border-bottom:1px solid rgba(28,36,51,.
   <div id="panels" class="panels"><div class="loading">…</div></div>
   <h2>Top 30 by Score</h2>
   <div class="card"><div id="table"><div class="loading">…</div></div></div>
+  <h2>Reddit mentions, last 24 hours</h2>
+  <div class="card"><div id="today"><div class="loading">…</div></div></div>
   <p class="note">
+    A name neither source measured has no score and is not on the board. A score rests on whichever of the two sources answered.
+    The 24-hour counts come from ApeWisdom through the retail sentiment engine and do not enter the score.
     Sources: Reddit (5 subs weighted — WSB 40%, stocks 25%, investing 15%, options 15%, SecurityAnalysis 5%)
     + NewsAPI. Velocity = mentions_7d / (mentions_30d × 7/30). STEALTH means attention is rising but price
     hasn't moved yet (pre-pump alpha). DIVERGENCE means buzz up, price down (potential warning).
@@ -84,7 +88,7 @@ function renderHero(d){
   const divergent=all.filter(r=>r.divergence).length;
   const bullish=all.filter(r=>r.sentiment?.score>=0.3).length;
   document.getElementById("hero").innerHTML=`
-    <div class="stat"><div class="lab">Tracked tickers</div><div class="v">${d.n_results||all.length}</div><div class="n">US large/mid-caps + memes</div></div>
+    <div class="stat"><div class="lab">Tracked tickers</div><div class="v">${all.length}</div><div class="n">measured${d.n_no_reading?`; ${d.n_no_reading} more have no reading today`:""}</div></div>
     <div class="stat"><div class="lab">Extreme surge (≥4x)</div><div class="v">${extreme}</div><div class="n">4x+ baseline buzz</div></div>
     <div class="stat"><div class="lab">Spike (2.5-4x)</div><div class="v">${spike}</div><div class="n">notable acceleration</div></div>
     <div class="stat"><div class="lab">⚡ STEALTH</div><div class="v" style="color:var(--yellow)">${stealth}</div><div class="n">buzz up, price flat — pre-pump</div></div>
@@ -113,7 +117,7 @@ function renderPanels(d){
 }
 function renderTable(d){
   const rows=(d.top_30||d.all_results||[]).slice(0,30);
-  if(!rows.length){document.getElementById("table").innerHTML='<div class="loading">No data.</div>';return}
+  if(!rows.length){document.getElementById("table").innerHTML='<div class="loading">No reading today: neither Reddit nor the news service gave both windows for any name.</div>';return}
   document.getElementById("table").innerHTML=`<table><thead><tr>
     <th>Ticker</th><th class="r">Score</th><th class="r">Velocity</th><th>Reddit Interp</th>
     <th>News Interp</th><th class="r">7d Price</th><th>Sentiment</th><th>Thesis</th>
@@ -135,10 +139,16 @@ function renderTable(d){
     </tr>`;
   }).join("")}</tbody></table>`;
 }
+function renderToday(d){
+  const t=d.reddit_today||{},rows=(t.rows||[]).slice(0,20);
+  document.getElementById("today").innerHTML=rows.length?`<table><thead><tr><th>Ticker</th><th class="r">Mentions</th><th class="r">Day before</th><th class="r">Change</th></tr></thead><tbody>${rows.map(r=>{
+    const c=r.day_before>0?(r.mentions/r.day_before-1)*100:null;
+    return `<tr><td><span class="tick"><a href="/chart-pro.html?ticker=${esc(r.ticker)}">${esc(r.ticker)}</a></span></td><td class="r">${esc(r.mentions)}</td><td class="r">${r.day_before==null?"—":esc(r.day_before)}</td><td class="r">${c==null?"—":(c>=0?"+":"")+c.toFixed(0)+"%"}</td></tr>`;}).join("")}</tbody></table>`:'<div class="loading">No reading.</div>';
+}
 async function load(){
   const d=await fetchJson("buzz-velocity.json");
   if(!d){document.getElementById("hero").innerHTML='<div class="loading" style="color:var(--red)">FAILED</div>';return}
-  renderHero(d);renderPanels(d);renderTable(d);
+  renderHero(d);renderPanels(d);renderTable(d);renderToday(d);
   document.getElementById("ts").innerHTML=`generated ${esc(d.generated_at||"?")} · ${esc(d.method||"?")} v${esc(d.schema_version||"?")}`;
 }
 load();

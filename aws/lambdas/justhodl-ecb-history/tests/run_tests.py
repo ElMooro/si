@@ -73,6 +73,24 @@ class Measurements(unittest.TestCase):
         self.assertEqual(rows['old_assets']['quality']['status'],'unvalidated')
         self.assertEqual(manifest['quality']['status'],'partial')
 
+    def test_a_slow_day_keeps_the_last_published_history(self):
+        import json
+        writes={};day=date.today().isoformat()
+        good=summarize('eurusd','EUR/USD',[[day,1.17]],{'frequency':'daily','unit':'USD'},'EXR/D.test');good['generated_at']='2026-12-18T06:00:00+00:00'
+        fake=types.SimpleNamespace(
+            put_object=lambda **kw:writes.update({kw['Key']:json.loads(kw['Body'])}),
+            get_paginator=lambda *a:types.SimpleNamespace(paginate=lambda **kw:[{}]),
+            get_object=lambda **kw:{'Body':types.SimpleNamespace(read=lambda:json.dumps(good).encode())})
+        with patch.dict(sys.modules,{'boto3':types.SimpleNamespace(client=lambda *a,**kw:fake)}):
+            spec=importlib.util.spec_from_file_location('ecb_handler_test2',SOURCE/'lambda_function.py')
+            e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e)
+        with patch.object(e,'SERIES',[('EXR/D.test','eurusd','EUR/USD')]),patch.object(e,'EUROSTAT_CONF',[]),patch.object(e,'fetch_csv',return_value=None):
+            e.lambda_handler()
+        out=writes['data/ecb-hist/_manifest.json'];row=out['series'][0]
+        self.assertEqual((row['latest'],row['generated_at'],row['refresh_failed']),(1.17,good['generated_at'],'ValueError'))
+        self.assertNotIn('points',row);self.assertEqual(out['errors'][0]['kept_from'],good['generated_at'])
+        self.assertNotIn('data/ecb-hist/eurusd.json',writes)
+
     def test_declared_unit_and_growth_scale(self):
         text='TIME_PERIOD,OBS_VALUE,FREQ,UNIT,UNIT_MULT,OBS_STATUS\n2026-Q3,1.286,Q,,1,A\n'
         pts,meta=parse_csv(text,'MNA/Q.Y.I10.test','PCCH',True)

@@ -303,7 +303,13 @@ const MPAL=['#94a3b8','#cbd5e1','#e2e8f0'];
 let SECMED=null;
 async function ensureSecmed(){if(SECMED!==null)return;
   try{const r=await fetch(PX+'data/fundgraph/sector-medians.json?ts='+Math.floor(Date.now()/36e5));
-    SECMED=r.ok?await r.json():false;}catch(e){SECMED=false;}}
+    SECMED=r.ok?await r.json():false;}catch(e){SECMED=false;}
+  // that file withholds its accounting medians; the market scatter engine works out the S&P 500 members' medians from daily ratios
+  if(!SECMED||!Object.keys(SECMED.sectors||{}).length)try{const r=await fetch(PX+'data/market-scatter.json?ts='+Math.floor(Date.now()/36e5));
+    if(r.ok)SECMED={sectors:scatterMedians(await r.json())};}catch(e){}}
+function scatterMedians(d){const M={pe_ttm:'pe',ps_ttm:'ps',peg_ttm:'peg',fcf_yield_pct:'fcf_yield',gross_margin_pct:'gross_margin',operating_margin_pct:'op_margin'},out={};
+  for(const [sec,x] of Object.entries((d&&d.sector_medians)||{}))for(const k in M)if(x&&x.med&&x.med[M[k]]!=null)(out[sec]=out[sec]||{})[k]=x.med[M[k]];
+  return out;}
 function secMedFor(mk){if(!SECMED||!S.sec||S.syms.length!==1)return null;
   const doc=DCACHE[S.syms[0]+'_'+basePer()];const sec=doc&&doc.profile&&doc.profile.sector;
   const m2=sec&&SECMED.sectors&&SECMED.sectors[sec];return m2&&m2[mk]!=null?{sec,v:m2[mk]}:null;}

@@ -95,14 +95,21 @@ def build(event):
                 pk.add_series(f"KRI_{code.replace('.', '_')}_{cc}", f"{cc} — {label}", series[(code, cc)], unit="%", freq="quarterly", group="country", iso2=cc)
     latest_period = max(d for pts in series.values() for d, _ in pts)
     grid_cols = ["Country"] + [names[c] for c in HEADLINE] + ["NSFR", "Cost / income"]
+    # the table is titled with one quarter: a country that no longer reports is named below it, not shown beside the others
+    reported = {cc: max(pts[-1][0] for (_, c), pts in series.items() if c == cc) for cc in countries}
+    stopped = [cc for cc in countries if reported[cc] < latest_period]
     grid = []
     for cc in countries:
+        if cc in stopped:
+            continue
+
         def last(code):
             pts = series.get((code, cc))
-            return pts[-1][1] if pts and pts[-1][0] == latest_period else (pts[-1][1] if pts else None)
+            return pts[-1][1] if pts and pts[-1][0] == latest_period else None
         grid.append([cc] + [last(c) for c in HEADLINE] + [last("LIQ_20"), last("PFT_23")])
     pk.add_table("kri_grid", grid_cols, grid, title=f"Key risk indicators by country — {latest_period}",
-                 note="Weighted averages of the EBA sample banks headquartered in each country, in percent. EU = whole sample.")
+                 note="Weighted averages of the EBA sample banks headquartered in each country, in percent. EU = whole sample."
+                      + (" Left out, no figures for this quarter: " + ", ".join(f"{cc} (last {reported[cc]})" for cc in stopped) + "." if stopped else ""))
     # ── Sovereigns
     S = x.rows("Sovereigns")
     sov = {}
@@ -128,15 +135,22 @@ def build(event):
         pk.add_series(f"SOV_GCA_{cc}", f"{cc} banks — total sovereign exposure, gross carrying amount", pts, unit="€bn", freq="quarterly", group="sovereign", iso2=cc)
     sov_latest = max(d for pts in sov.values() for d, _ in pts)
     rows = []
+    sov_stopped = []
     for cc in sorted({c for (_, c) in sov}):
+        newest = max(pts[-1][0] for (_, c), pts in sov.items() if c == cc)
+        if newest < sov_latest:
+            sov_stopped.append(f"{cc} (last {newest})")
+            continue
+
         def lastv(lbl):
             pts = sov.get((lbl, cc))
-            return pts[-1][1] if pts else None
+            return pts[-1][1] if pts and pts[-1][0] == sov_latest else None
         rows.append([cc, lastv("T15_2"), lastv("T15_3"), lastv("T15_8"), lastv("T16_1"), lastv("T16_5"),
                      round(gca.get((cc, sov_latest), 0) / 1e9, 1) if gca.get((cc, sov_latest)) else None])
     pk.add_table("sovereign_grid", ["Banks of", "Home sovereign %", "Other EU/EEA %", "Amortised cost %", "0–3M %", "10Y+ %", "Total €bn"],
                  rows, title=f"Bank sovereign exposures — {sov_latest}",
-                 note="Share of each banking system's sovereign portfolio held in its own government (home bias), in other EU/EEA sovereigns, held at amortised cost (not marked to market) and by residual maturity. The bank–sovereign nexus, from the banks' side.")
+                 note="Share of each banking system's sovereign portfolio held in its own government (home bias), in other EU/EEA sovereigns, held at amortised cost (not marked to market) and by residual maturity. The bank–sovereign nexus, from the banks' side."
+                      + (" Left out, no figures for this quarter: " + ", ".join(sov_stopped) + "." if sov_stopped else ""))
     eu_npl = pk.series.get("KRI_AQT_3_2_EU"); eu_cet1 = pk.series.get("KRI_SVC_3_EU"); eu_home = pk.series.get("SOV_T15_2_EU")
     if eu_npl:
         pk.kpi("EU NPL ratio", f"{eu_npl['latest']:.2f}%", f"{eu_npl['date']} · {RS.ordinal(eu_npl['pct_rank'])} pct since 2014", "info")

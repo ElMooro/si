@@ -348,6 +348,13 @@ def _knum(row, *names):
     return None
 
 
+# year-over-year growth as the census names it today, then the names it used before
+EPS_YOY = ("eps_yoy_pct", "eps_yoy", "eps_g_yoy", "eps_growth_yoy")
+REV_YOY = ("revenue_yoy_pct", "rev_yoy", "revenue_yoy", "rev_g_yoy")
+FCF_YOY = ("fcf_yoy_pct", "fcf_yoy", "fcf_growth_yoy", "fcfps_yoy")
+DILUTION_YOY = ("share_count_yoy_pct", "shares_chg_1y_pct", "share_count_chg_yoy", "dilution_1y_pct")
+
+
 def khalid_five(row, us10y, kmiss):
     peg = _knum(row, "peg_ttm", "peg", "peg_ratio",
                 "forward_peg", "fwd_peg", "peg_fwd")
@@ -524,32 +531,32 @@ def lambda_handler(event=None, context=None):
         else:
             n_gate["below_sma"] += 1
         g_eps = None
+        eps_basis = "every quarter" if eps_q and len(eps_q) >= 5 else None
         if eps_q and len(eps_q) >= 5:
             last4 = eps_q[-4:]
             prev4 = eps_q[-5:-1]
             g_eps = all(last4[i] > prev4[i]
                         for i in range(4))
         if g_eps is None:
-            sg = fnum(row.get("eps_yoy")
-                      or row.get("eps_g_yoy")
-                      or row.get("eps_growth_yoy"))
+            sg = _knum(row, *EPS_YOY)
             if sg is not None:
                 g_eps = sg > 0
+                eps_basis = "last four quarters against the four before"
         gates["eps_up_every_q"] = bool(g_eps)
         if g_eps:
             n_gate["eps_seq"] += 1
         elif eps_q:
             reasons.append("EPS not up every quarter (y/y "
                            "by qtr)")
+        elif g_eps is not None:
+            reasons.append("EPS not up on the year before")
         else:
-            reasons.append("no quarterly EPS in census")
+            reasons.append("no EPS growth in census")
         dil = None
         if shares_q and len(shares_q) >= 5 and shares_q[-5]:
             dil = (shares_q[-1] / shares_q[-5] - 1) * 100
         if dil is None:
-            dil = fnum(row.get("shares_chg_1y_pct")
-                       or row.get("share_count_chg_yoy")
-                       or row.get("dilution_1y_pct"))
+            dil = _knum(row, *DILUTION_YOY)
         gates["dilution_ok"] = (dil is None) or dil <= 4.0
         if dil is not None and dil > 4.0:
             reasons.append("diluted shares +%.1f%%/yr" % dil)
@@ -576,11 +583,8 @@ def lambda_handler(event=None, context=None):
             pillars["revisions_beats"] = None
         acc = None
         if acc is None and not (eps_q and len(eps_q) >= 4):
-            sg = fnum(row.get("eps_yoy")
-                      or row.get("eps_g_yoy"))
-            rg = fnum(row.get("rev_yoy")
-                      or row.get("revenue_yoy")
-                      or row.get("rev_g_yoy"))
+            sg = _knum(row, *EPS_YOY)
+            rg = _knum(row, *REV_YOY)
             if sg is not None or rg is not None:
                 acc = round(clamp(
                     (clamp(sg or 0, -20, 60))
@@ -602,9 +606,7 @@ def lambda_handler(event=None, context=None):
         pillars["accel"] = acc
         f = None
         if not (fcfps_q and len(fcfps_q) >= 5):
-            fg2 = fnum(row.get("fcf_yoy")
-                       or row.get("fcf_growth_yoy")
-                       or row.get("fcfps_yoy"))
+            fg2 = _knum(row, *FCF_YOY)
             if fg2 is not None:
                 f = round(clamp(fg2 + 25, 0, 100), 1)
         if fcfps_q and len(fcfps_q) >= 5 and fcfps_q[-5]:
@@ -651,7 +653,9 @@ def lambda_handler(event=None, context=None):
         if acc and acc >= 60:
             cats.append({"class": "earnings-inflection",
                          "headline": "EPS/revenue growth "
-                                     "accelerating"})
+                                     "accelerating" if eps_q else
+                                     "EPS/revenue well above the "
+                                     "year before"})
         px = 0.0
         if rs is not None:
             px += clamp(50 + rs * 3)
@@ -730,6 +734,7 @@ def lambda_handler(event=None, context=None):
             "sector": sector, "industry": industry[:36],
             "score": score, "tier": tier,
             "gates": gates, "gate_reasons": reasons[:4],
+            "eps_gate_basis": eps_basis,
             "pillars": pillars,
             "peg": round(peg, 2) if peg else None,
             "pe": pe, "roic": roic, "dilution_yr_pct":

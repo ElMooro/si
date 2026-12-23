@@ -55,6 +55,15 @@ SDMX = ("eurostat", "oecd", "statcan", "bis", "ecb")
 
 
 DEAD_LANE_H = 48   # a data lane silent this long is not merely slow
+# Lanes that write their state less often by design, and how long they may be quiet (hours). fund-owners writes only when
+# the SEC posts a new quarterly archive; imf-full runs once a week; institutions waits for new filings, none at weekends.
+LANE_MAX_H = {"fund-owners": 110 * 24, "imf-full": 8 * 24, "institutions": 4 * 24}
+
+
+def lane_limit(name):
+    return LANE_MAX_H.get(name, DEAD_LANE_H)
+
+
 
 
 def read_json(key):
@@ -405,22 +414,23 @@ def lambda_handler(event=None, context=None):
                 continue
             checked += 1
             age_h = (now - newest).total_seconds() / 3600.0
-            if age_h > DEAD_LANE_H:
-                stale.append((pref.split("/")[-2], round(age_h, 1)))
+            lane = pref.split("/")[-2]
+            if age_h > lane_limit(lane):
+                stale.append((lane, round(age_h, 1)))
         stale.sort(key=lambda x: -x[1])
         if stale:
             pipelines.append({
                 "name": "dead-lanes",
                 "status": "ACTION_REQUIRED" if stale[0][1] > 168
                           else "STALE",
-                "detail": ("%d lane(s) have not written state in >%dh: %s"
+                "detail": ("%d lane(s) have not written state within their own limit (%dh unless slower by design): %s"
                            % (len(stale), DEAD_LANE_H,
                               ", ".join("%s %.0fh" % (n, a)
                                         for n, a in stale[:6])))})
         else:
             pipelines.append({
                 "name": "dead-lanes", "status": "OK",
-                "detail": "all %d lanes wrote state within %dh"
+                "detail": "all %d lanes wrote state within %dh, or within their own slower cycle"
                           % (checked, DEAD_LANE_H)})
     except Exception as e:
         pipelines.append({"name": "dead-lanes", "status": "UNKNOWN",
@@ -443,7 +453,7 @@ def lambda_handler(event=None, context=None):
                else ("DEGRADED" if order.get(worst["status"], 6) >= 2
                      else "ACTION_REQUIRED"))
 
-    out = {"engine": "import-sentinel", "version": "1.0",
+    out = {"engine": "import-sentinel", "version": "1.0.1",
            "generated_at": now_iso,
            "duration_s": round(time.time() - t0, 1),
            "overall": overall, "worst": worst["name"],

@@ -105,7 +105,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 REGION = "us-east-1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY_OUT = os.environ.get("S3_KEY_OUT", "data/earnings-whisper.json")
@@ -351,7 +351,8 @@ def build_transactions_idx(insider_data):
     if not insider_data:
         return {}
     out = {}
-    for t in (insider_data.get("transactions") or []):
+    # insider-trades 3.x keeps the sales in a list of their own; without them a name whose insiders only sold read as neutral
+    for t in (insider_data.get("transactions") or []) + (insider_data.get("sell_transactions") or []):
         sym = t.get("ticker") if isinstance(t, dict) else None
         if sym and sym != "N/A":
             out.setdefault(sym, []).append(_slim(t, TXN_FIELDS))
@@ -362,6 +363,8 @@ def build_filings_idx(filings_data):
     if not filings_data:
         return {}
     out = {}
+    for sym, rows in (filings_data.get("by_ticker") or {}).items():     # data/8k-by-ticker.json
+        out[sym] = [_slim(f, FILING_FIELDS) for f in rows if isinstance(f, dict)]
     for f in (filings_data.get("filings") or []):
         sym = f.get("ticker") if isinstance(f, dict) else None
         if sym and sym != "N/A":
@@ -394,6 +397,27 @@ def build_smart_idx(smart_data):
 # ─────────────────────────────────────────────────────────────────────────────
 # MAIN HANDLER
 # ─────────────────────────────────────────────────────────────────────────────
+COMPONENT_POINTS = {"eps_velocity": 25, "options_flow": 20, "insider_transactions": 20, "eight_k_filings": 15,
+                    "revenue_acceleration": 10, "smart_money": 10}
+CALENDAR_KEY = "data/estimate-revisions.json"   # calendar_rows: the whole FMP earnings calendar for the declared universe, daily
+
+
+def calendar_upcoming(doc, today, days=14):
+    """Companies reporting in the window, in the tracker's shape. The tracker's own calendar ended with its paid feed."""
+    out, seen = [], set()
+    for r in (doc or {}).get("calendar_rows") or []:
+        try:
+            left = (datetime.fromisoformat(str(r.get("date"))[:10]).date() - today).days
+        except (AttributeError, ValueError):
+            continue
+        t = r.get("ticker")
+        if t and t not in seen and 0 <= left <= days:
+            seen.add(t)
+            out.append({"ticker": t, "name": r.get("company"), "earnings_date": str(r["date"])[:10], "time": r.get("time"),
+                        "eps_consensus": r.get("estimated_eps"), "market_cap": r.get("market_cap")})
+    return out
+
+
 def tier_for_score(score):
     if score >= 70: return "S"
     if score >= 50: return "A"
@@ -411,7 +435,9 @@ def lambda_handler(event, context):
     eps_idx     = load_index("data/eps-revision-velocity.json", build_eps_idx)
     options_idx = load_index("data/options-flow-scanner.json", build_options_idx)
     txn_idx     = load_index("data/insider-trades.json", build_transactions_idx)
-    filings_idx = load_index("data/8k-filings.json", build_filings_idx)
+    # the 8-K file names companies by SEC number only; the enriched one is keyed by ticker
+    filings_idx = (load_index("data/8k-by-ticker.json", build_filings_idx)
+                   or load_index("data/8k-filings.json", build_filings_idx))
     rev_idx     = load_index("data/revenue-acceleration.json", build_revenue_idx)
     smart_idx   = load_index("data/smart-money-clusters.json", build_smart_idx)
     print(f"[whisper] inputs loaded in {time.time() - started:.1f}s: " + ", ".join(
@@ -427,9 +453,14 @@ def lambda_handler(event, context):
     }
     print(f"[whisper] Feed health: {feed_health}")
 
+    measurable = sum(p for k, p in COMPONENT_POINTS.items() if feed_health[k])
+    can_read = measurable >= 50        # with most inputs missing a low score says nothing about the company
+
     # Score each upcoming earnings name
-    upcoming = earnings_tracker.get("upcoming_14d") or []
     today = datetime.now(timezone.utc).date()
+    upcoming, calendar_source = earnings_tracker.get("upcoming_14d") or [], "earnings-tracker"
+    if not upcoming:
+        upcoming, calendar_source = calendar_upcoming(fetch_json(CALENDAR_KEY), today), "estimate-revisions calendar_rows"
     setups = []
     for u in upcoming:
         ticker = u.get("ticker")
@@ -450,7 +481,7 @@ def lambda_handler(event, context):
         c6, n6 = score_smart_money(ticker, smart_idx)
 
         total = c1 + c2 + c3 + c4 + c5 + c6
-        tier = tier_for_score(total)
+        tier = tier_for_score(total) if can_read else "NO_READING"
 
         # Aggregate flags for quick scanning
         flags = []
@@ -484,14 +515,19 @@ def lambda_handler(event, context):
                 "smart_money":   c6,
             },
             "flags": flags,
-            "rationale": "; ".join(rationale_parts)[:300],
+            "rationale": ("" if can_read else "No reading: only %d of 100 points can be measured today. " % measurable)
+                         + "; ".join(rationale_parts)[:300],
         })
 
     # Sort by whisper_score descending
     setups.sort(key=lambda s: s["whisper_score"], reverse=True)
 
+    # Without a reading a name is listed apart: the readers of top_setups / all_setups take every row there as a setup
+    unread = sorted((s for s in setups if s["tier"] == "NO_READING"), key=lambda s: (s["days_to_earnings"], -(s["market_cap"] or 0)))
+    setups = [s for s in setups if s["tier"] != "NO_READING"]
+
     # Tier counts
-    tier_counts = {"S": 0, "A": 0, "B": 0, "C": 0}
+    tier_counts = {"S": 0, "A": 0, "B": 0, "C": 0, "NO_READING": len(unread)}
     for s in setups:
         tier_counts[s["tier"]] += 1
 
@@ -499,9 +535,12 @@ def lambda_handler(event, context):
         "schema_version": "1.0",
         "method": "earnings_whisper_v1",
         "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "n_upcoming": len(setups),
+        "n_upcoming": len(setups) + len(unread),
         "tier_counts": tier_counts,
         "feed_health": feed_health,
+        "points_measurable": measurable,
+        "calendar_source": calendar_source,
+        "no_reading": unread,         # reporting soon, but too few inputs to score: not a setup for any reader
         "top_setups": setups[:30],   # top 30
         "all_setups": setups,         # full list for completeness
         "duration_s": round(time.time() - started, 2),
@@ -523,7 +562,7 @@ def lambda_handler(event, context):
         "statusCode": 200,
         "body": json.dumps({
             "ok": True,
-            "n_upcoming": len(setups),
+            "n_upcoming": payload["n_upcoming"],
             "tier_counts": tier_counts,
             "duration_s": payload["duration_s"],
         }),

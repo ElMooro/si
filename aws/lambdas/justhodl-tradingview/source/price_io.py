@@ -10,6 +10,7 @@ from evidence_store import capture, read_verified
 from fred_level_io import body, immutable, publish
 import daily_market_model
 import price_model as model
+import session_bars
 
 COMPILERS = {'price_model.py':model,'daily_market_model.py':daily_market_model}
 
@@ -162,12 +163,15 @@ def refresh_public(s3,bucket,key,collector,aliases,selected=None):
         chosen=list(dict.fromkeys(urgent+sorted(groups,key=lambda k:(attempted(k),k))))[:64]
         groups={k:groups[k] for k in chosen}
     collector.prefetch_fmp([s for p,s in groups if p=='fmp'])
-    updated=[]
+    updated=[];session=None
     for identity,subset in groups.items():
         observation=collector.get(*identity)
         for row in subset:
             if observation:model.merge_observation(row,observation,aliases)
-            else:model.mark_unavailable(row,identity)
+            else:
+                model.mark_unavailable(row,identity)
+                if session is None: session=session_bars.load(s3,bucket)
+                session_bars.apply(row,identity,session,collector.now)
             row['native_price_attempted_at']=collector.now.isoformat()
         if observation: updated.append(':'.join(identity))
     packet['price_observation_refresh']={'contract':model.CONTRACT,'generated_at':collector.clock().isoformat(),

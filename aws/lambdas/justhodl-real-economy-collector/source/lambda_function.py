@@ -1,4 +1,4 @@
-"""justhodl-real-economy-collector v1.3.1 (ops 4614)
+"""justhodl-real-economy-collector v1.3.2 (ops 4614)
 
 Institutional ingestion layer for the Physical/Real Economy signal —
 the Google/Microsoft separation: this Lambda ONLY fetches and lands
@@ -71,11 +71,26 @@ def land(leg_id, tier, source, status, series=None, metrics=None,
         env["n_obs"] = len(series)
     if metrics:
         env["metrics"] = metrics
+    if status != "OK":
+        # one refused day must not wipe the figures: the last good file
+        # stays, with its own fetch time, and says that today's try failed
+        try:
+            prev = json.loads(s3.get_object(
+                Bucket=BUCKET, Key=PREFIX + leg_id + ".json")[
+                    "Body"].read())
+        except Exception:
+            prev = None
+        if (isinstance(prev, dict) and prev.get("status") == "OK"
+                and prev.get("fetched_at") and prev.get("series")):
+            prev["last_failed_try"] = {"at": env["fetched_at"],
+                                       "status": status,
+                                       "detail": env["detail"]}
+            env = prev
     s3.put_object(Bucket=BUCKET, Key=PREFIX + leg_id + ".json",
                   Body=json.dumps(env).encode(),
                   ContentType="application/json",
                   CacheControl="max-age=300")
-    return env["status"]
+    return status
 
 
 # ── tier-1: EIA v2 ───────────────────────────────────────────────────
@@ -169,7 +184,63 @@ def leg_eia930(leg_id, respondent):
                     detail=e)
 
 
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
+          "Sep", "Oct", "Nov", "Dec"]
+
+
+def first_and_fourth(points):
+    """Prices of the first and fourth delivery month, or None when the
+    listed months aren't four in a row."""
+    try:
+        no = [MONTHS.index(m.split()[0]) + 12 * int(m.split()[1])
+              for m, _ in points[:4]]
+        if len(no) < 4 or no != list(range(no[0], no[0] + 4)):
+            return None
+        return float(points[0][1]), float(points[3][1])
+    except Exception:
+        return None
+
+
+def wti_from_board():
+    """EIA stopped its futures prices in April 2024; our own futures
+    board (data/futures-curves.json) holds today's WTI contracts."""
+    d = json.loads(s3.get_object(
+        Bucket=BUCKET, Key="data/futures-curves.json")["Body"].read())
+    cl = next(b for b in d.get("board") or [] if b.get("root") == "CL")
+    got = {}
+    try:
+        prev = json.loads(s3.get_object(
+            Bucket=BUCKET, Key=PREFIX + "wti_term.json")["Body"].read())
+        if "futures-curves" in str(prev.get("source")):
+            got = {o["date"]: o["value"] for o in prev["series"]}
+    except Exception:
+        pass
+    front = None
+    for day, block in ((cl.get("month_ago_day"), cl.get("month_ago")),
+                       (cl.get("as_of"), cl.get("today"))):
+        pair = first_and_fourth((block or {}).get("points") or [])
+        if day and pair:
+            got[day] = round(pair[0] - pair[1], 3)
+            front = pair[0] if day == cl.get("as_of") else None
+    if front is None:
+        raise RuntimeError("no WTI contracts on the futures board")
+    se = [{"date": k, "value": got[k]} for k in sorted(got)]
+    return land("wti_term", "tier1", "data/futures-curves.json (WTI "
+                "contracts, exchange closes)", "OK", series=se,
+                metrics={"latest_spread": got[cl["as_of"]],
+                         "state": ("BACKWARDATION"
+                                   if got[cl["as_of"]] > 0
+                                   else "CONTANGO"),
+                         "c1": front},
+                detail="c1 minus c4, $/bbl; >0 = backwardation. EIA's "
+                       "own futures prices ended in April 2024")
+
+
 def leg_wti_term():
+    try:
+        return wti_from_board()
+    except Exception:
+        pass
     if not EIA_KEY:
         return land("wti_term", "tier1", "EIA RCLC1/4", "FAILED",
                     detail="EIA_API_KEY not set")
@@ -182,6 +253,11 @@ def leg_wti_term():
               for o in c1 if o["date"] in m4]
         if not se:
             raise RuntimeError("no overlapping dates")
+        if (datetime.now(timezone.utc).date()
+                - datetime.fromisoformat(se[-1]["date"]).date()
+                ).days > 30:
+            raise RuntimeError("EIA futures prices end %s"
+                               % se[-1]["date"])
         state = "BACKWARDATION" if se[-1]["value"] > 0 else "CONTANGO"
         return land("wti_term", "tier1", "EIA NYMEX RCLC1-RCLC4",
                     "OK", series=se,

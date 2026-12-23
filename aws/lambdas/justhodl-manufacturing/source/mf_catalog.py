@@ -115,7 +115,7 @@ KEI_NAMES = {"USA": "United States", "CHN": "China", "DEU": "Germany", "JPN": "J
              "NLD": "Netherlands", "AUS": "Australia", "SWE": "Sweden", "AUT": "Austria", "BEL": "Belgium",
              "CHE": "Switzerland", "CZE": "Czechia", "HUN": "Hungary", "IRL": "Ireland", "DNK": "Denmark",
              "FIN": "Finland", "NOR": "Norway", "PRT": "Portugal", "GRC": "Greece", "SVK": "Slovakia",
-             "SVN": "Slovenia", "ISR": "Israel", "CHL": "Chile", "COL": "Colombia", "ZAF": "South Africa",
+             "SVN": "Slovenia", "HRV": "Croatia", "ISR": "Israel", "CHL": "Chile", "COL": "Colombia", "ZAF": "South Africa",
              "IDN": "Indonesia", "RUS": "Russia", "LTU": "Lithuania", "LVA": "Latvia", "EST": "Estonia",
              "LUX": "Luxembourg", "NZL": "New Zealand", "ISL": "Iceland", "CRI": "Costa Rica",
              "EA20": "Euro area", "EU27_2020": "European Union", "OECD": "OECD", "G7": "G7"}

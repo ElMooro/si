@@ -24,7 +24,7 @@ def src(name):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(SRC, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=300)
-    assert run.returncode == 0 and '20 tests passed of 20' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '21 tests passed of 21' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_pure_modules_known_hosts_and_own_writes():
@@ -52,7 +52,7 @@ def test_the_log_is_write_once_private_and_chained():
 def test_the_rules_were_fixed_before_the_first_call():
     core = src('ls_core.py')
     assert 'WINDOWS = (7, 30, 91, 182, 365)' in core and 'MIN_SESSIONS = 126' in core
-    assert 'return "BILL" if k == "SPY" else "SPY"' in core
+    assert 'return BILLS if k == "SPY" else "SPY"' in core and 'BILLS = "^BILLS"' in core   # "BILL" is a listed stock
 
 
 def test_every_list_the_other_engines_publish_is_read():

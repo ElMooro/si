@@ -85,6 +85,30 @@ def polygon_bars(ticker, days=300):
     return []
 
 
+try:
+    from zoneinfo import ZoneInfo
+    _NY = ZoneInfo("America/New_York")
+except Exception:  # noqa: BLE001
+    _NY = timezone(timedelta(hours=-5))
+FROM_BANK = {}          # ticker -> last session of the warehouse bars that stood in
+
+
+def bank_bars(ticker, days=300):
+    """The site's own price bank, for a fund whose bars the provider or its stand-in did not give (TLT and SHY came
+    back empty every day, so the stock-bond line, the first of the headline pairs, was blank)."""
+    try:
+        from polygon_bankfirst import bars as banked
+        start = (datetime.now(timezone.utc).date() - timedelta(days=days + 100)).isoformat()
+        rows = [r for r in banked(ticker, start=start, complete_only=False) or [] if r.get("t") and r.get("c")]
+    except Exception as e:  # noqa: BLE001
+        print(f"[bank] {ticker} not read: {type(e).__name__}")
+        return []
+    if not rows or (datetime.now(timezone.utc).timestamp() - rows[-1]["t"] / 1000) > 7 * 86400:
+        return []               # an old bank would set today's correlation on last month's prices
+    FROM_BANK[ticker] = datetime.fromtimestamp(rows[-1]["t"] / 1000, _NY).date().isoformat()
+    return [(r["t"], r["c"]) for r in rows]
+
+
 def log_returns(bars):
     """Convert (ts, close) tuples to date->log_return dict (skipping first day)."""
     out = {}
@@ -92,7 +116,8 @@ def log_returns(bars):
         ts, c = bars[i]
         prev = bars[i - 1][1]
         if prev > 0 and c > 0:
-            d = datetime.fromtimestamp(ts / 1000, timezone.utc).date().isoformat()
+            # the New York date: some sources stamp a session at 20:00 New York time, already the next day in UTC
+            d = datetime.fromtimestamp(ts / 1000, _NY).date().isoformat()
             out[d] = math.log(c / prev)
     return out
 
@@ -132,12 +157,13 @@ def lambda_handler(event=None, context=None):
     print(f"[correlation] start, universe={len(UNIVERSE)}")
 
     # 1. Fetch bars in parallel
+    FROM_BANK.clear()
     bars_by_ticker = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
         futs = {ex.submit(polygon_bars, t): t for t, _, _ in UNIVERSE}
         for f in as_completed(futs):
             t = futs[f]
-            bars = f.result()
+            bars = f.result() or bank_bars(t)
             if bars:
                 bars_by_ticker[t] = bars
             print(f"[correlation] {t}: {len(bars)} bars")
@@ -248,10 +274,13 @@ def lambda_handler(event=None, context=None):
     # 7. Avg cross-asset correlation (proxy for "macro all-on" regime)
     all_30d_corrs = [p["corr_30d"] for p in pairs if p["corr_30d"] is not None]
     avg_30d_corr = round(mean([abs(c) for c in all_30d_corrs]), 3) if all_30d_corrs else None
-    if avg_30d_corr is not None and avg_30d_corr > 0.5:
+    if avg_30d_corr is None:
+        macro_regime = "NO_READING"
+        macro_desc = "No price history reached this engine today, so there is no correlation reading"
+    elif avg_30d_corr > 0.5:
         macro_regime = "MACRO_ALL_ON"
         macro_desc = "Cross-asset correlations elevated — single-factor macro regime, diversification benefit reduced"
-    elif avg_30d_corr is not None and avg_30d_corr < 0.25:
+    elif avg_30d_corr < 0.25:
         macro_regime = "DIVERSIFIED"
         macro_desc = "Low cross-asset correlation — assets moving on idiosyncratic factors"
     else:
@@ -259,7 +288,7 @@ def lambda_handler(event=None, context=None):
         macro_desc = "Normal cross-asset correlation regime"
 
     out = {
-        "version": "1.0",
+        "version": "1.0.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - started, 2),
         "universe": [{"ticker": t, "category": c, "name": n} for t, c, n in UNIVERSE],
@@ -276,6 +305,7 @@ def lambda_handler(event=None, context=None):
         "n_regime_breaks": len(regime_breaks),
         "n_decouplings": len(decouplings),
         "data_sources": {"prices": "Polygon"},
+        "bars_from_own_bank": dict(FROM_BANK),
         "flag_definitions": {
             "REGIME_BREAK": "|Δ corr 30d vs 90d| ≥ 0.30",
             "DECOUPLING":   "|Δ corr 30d vs 252d| ≥ 0.40",

@@ -120,7 +120,7 @@ def documents(state, readings, conclusion, cal, px, start, log, summary, gen, pr
     i0 = min(start, len(cal))
     dates = cal[i0:]
     spx = px["SPY"]["tr"][i0:]
-    bill = px["BILL"]["tr"][i0:]
+    bill = px[K.BILLS]["tr"][i0:]
     base = lambda v: [round(x / v[0] * 100, 4) for x in v] if v else []  # noqa: E731
     live = [e for e in state["eps"] if not e.get("wd")]
     lite = lambda e: {k: e[k] for k in ("q", "k", "o", "n", "s", "c", "cd", "px", "r", "t0") if e.get(k) is not None}  # noqa: E731

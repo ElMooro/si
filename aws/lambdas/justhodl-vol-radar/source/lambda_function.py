@@ -245,8 +245,12 @@ def lambda_handler(event, context):
     exh_firing = [c["label"] for c in exh if c["firing"]]
 
     # ---- posture -------------------------------------------------------
-    feeds_seen = sum(1 for x in (vc, vrp, dix, credit, euro, capit, volreg)
-                     if x)
+    # a feed counts when it gives a figure the radar uses, not when its file merely exists
+    readings = {"VIX curve": vix, "volatility premium": vrp_30d if vrp_30d is not None else vrp_pctl if vrp_pctl is not None else rv_21d,
+                "dealer gamma": gex_b, "credit stress": cred_z, "dollar funding": euro_score,
+                "capitulation": capit_score, "volatility regime": volreg.get("composite_regime")}
+    feeds_seen = sum(1 for x in readings.values() if x is not None)
+    no_reading = [k for k, x in readings.items() if x is None]
     if vix_pctl is None or feeds_seen < 3:
         posture, pcolor = "INSUFFICIENT DATA", "dim"
         headline = ("Vol radar cannot resolve -- only %d of 7 canary "
@@ -324,6 +328,8 @@ def lambda_handler(event, context):
     bits = [headline]
     if precedes:
         bits.append(precedes)
+    if no_reading:
+        bits.append("No reading today from %s, so %s left out." % (", ".join(no_reading), "it is" if len(no_reading) == 1 else "they are"))
     dominant_firing = (spike_firing if spike_risk >= exhaustion
                        else exh_firing)
     if dominant_firing:
@@ -375,6 +381,7 @@ def lambda_handler(event, context):
             "eurodollar_severity": euro.get("severity"),
             "capitulation_signal": capit_signal,
             "feeds_available": "%d/7" % feeds_seen,
+            "feeds_without_reading": no_reading,
         },
         "how_to_read": (
             "A conditional volatility turning-point radar. Spike-risk "

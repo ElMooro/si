@@ -192,7 +192,7 @@ return`
 </div>
 <div class="section-title"><span class="icon">📋</span>Options Flow by Ticker (Real Contract Data)</div>
 <div class="card"><table><thead><tr><th>Ticker</th><th>Price</th><th>Call Vol</th><th>Put Vol</th><th>P/C Ratio</th><th>Call Premium</th><th>Put Premium</th><th>Net Premium</th><th>Contracts</th><th>Sentiment</th></tr></thead><tbody>
-${flows.map(f=>`<tr><td style="font-weight:700">${f.ticker}</td><td>$${fmt(f.stock_price,2)}</td>
+${flows.map(f=>f.contracts_analyzed?f:{ticker:f.ticker,stock_price:f.stock_price,contracts_analyzed:0,sentiment:'No reading'}).map(f=>`<tr><td style="font-weight:700">${f.ticker}</td><td>$${fmt(f.stock_price,2)}</td>
 <td class="pos">${fmtN(f.call_volume)}</td><td class="neg">${fmtN(f.put_volume)}</td>
 <td style="font-weight:600">${fmt(f.pc_ratio,3)}</td>
 <td class="pos">${fmtM(f.call_premium)}</td><td class="neg">${fmtM(f.put_premium)}</td>
@@ -257,7 +257,7 @@ ${sr.top_outflow?`<div style="margin-top:4px;padding:8px;background:rgba(239,68,
 <tr><td>Net Direction</td><td class="${cc(ra.net_flow)}" style="font-weight:700;font-size:16px">${fmtM(ra.net_flow)}</td></tr></table>
 <div class="sublabel" style="margin-top:8px">Risk-On: SPY, QQQ, IWM, XLK, XLF, EEM<br>Risk-Off: TLT, GLD, XLP, XLU, VXX</div>
 </div></div>
-<div class="section-title"><span class="icon">💰</span>Complete ETF Fund Flows (Real Data — Polygon ETF Global)</div>
+<div class="section-title"><span class="icon">💰</span>Fund flows, from each issuer’s share count and fund price</div>
 ${cats.map(cat=>{const items=etfs.filter(e=>e.category===cat);if(!items.length)return'';
 return`<div class="card" style="margin-bottom:12px;--accent:#3b82f6"><h3>${cat}</h3><table><thead><tr><th>ETF</th><th>Name</th><th>Price</th><th>1D Chg</th><th>5D Chg</th><th>1D Flow</th><th>5D Flow</th><th>20D Flow</th><th>Rel Vol</th><th>Direction</th></tr></thead><tbody>
 ${items.map(e=>`<tr><td style="font-weight:700">${e.ticker}</td><td style="color:var(--dim);font-size:11px">${e.name}</td><td>$${fmt(e.price,2)}</td>

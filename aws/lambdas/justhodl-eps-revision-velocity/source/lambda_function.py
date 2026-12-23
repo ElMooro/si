@@ -726,7 +726,7 @@ def lambda_handler(event=None,context=None):
     prior_ref = _eps_archive(previous_raw) if previous_raw is not None else None
     published_at=datetime.now(timezone.utc).isoformat()
     catalogue=merge_estimate_baselines(baselines,records,checked.isoformat(),published_at)
-    packet = {'engine':'justhodl-eps-revision-velocity','version':'1.4.0','schema_version':2,
+    packet = {'engine':'justhodl-eps-revision-velocity','version':'1.4.1','schema_version':2,
               'source_files':_eps_source_identity(),'source_imports':_eps_import_identity(),
               'transport':{'credential_location':'header','follow_redirects':False,'automatic_retries':False,
                            'timeout_seconds':10,'max_response_bytes':256*1024,'stop_after_authorization_error':True},

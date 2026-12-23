@@ -52,9 +52,17 @@
   for(const [key,values] of populations){if(!Array.isArray(values))throw Error('Malformed legacy population');values.forEach((v,i)=>{const r=obj(v);add('entries',{accession:text(r.accession),name:text(r.filer_name),cik:text(r.subject_cik),form:text(r.form_type),date:text(r.filing_date),ticker:text(r.subject_ticker)||text(r.ticker),status:'Legacy occurrence; roles, coverage, scores and intent unqualified'},v,[],'/'+key+'/'+i);});}
   return out;
  }
+ /* The SEC's feed gives no percent. The stakes feed read each filing itself: one row a filing, matched by its SEC number. */
+ function stakes(feed){
+  const f=obj(feed),c=Array.isArray(f.stake_columns)?f.stake_columns:[],at=k=>c.indexOf(k),out={};
+  if(!Array.isArray(f.stakes)||at('accession')<0||at('pct')<0)return out;
+  const twice=new Set();
+  f.stakes.forEach(v=>{if(!Array.isArray(v))return;const a=text(v[at('accession')]),pct=number(v[at('pct')]);if(!a||pct===null||pct<0||pct>100)return;if(out[a])twice.add(a);const was=number(v[at('pct_prev')]);out[a]={pct,label:pct.toLocaleString('en-US',{maximumFractionDigits:2})+'%'+(was===null||was===pct?'':', was '+was.toLocaleString('en-US',{maximumFractionDigits:2})+'%')};});
+  twice.forEach(a=>{delete out[a];});return out;
+ }
  function summary(p){const m=model(p);return{native:m.native,message:m.native?m.entries.length+' received Atom occurrences; '+m.groups.length+' accession groups; '+m.feeds.length+' feed outcomes. No qualified ownership or activist signal.':m.entries.length+' legacy occurrences retained. Feed success, identity and investment tiers are unqualified.',generated_at:text(p.generated_at)||'unavailable'};}
  function start(){
-  const api=root.JHTableValues,$=id=>root.document.getElementById(id);let data={entries:[],groups:[],feeds:[],mapping:[],universe:[]},page=0,key='index',direction=1,sourceRequest=0;
+  const api=root.JHTableValues,$=id=>root.document.getElementById(id);let data={entries:[],groups:[],feeds:[],mapping:[],universe:[]},page=0,key='index',direction=1,sourceRequest=0,held={};
   async function inspect(ref,pointer){
    const request=++sourceRequest;$('source-original').textContent='';$('source-status').textContent='Verifying whole original for '+pointer;$('source-status').scrollIntoView({block:'center'});
    try{const received=await loadSource(ref);if(request!==sourceRequest)return;$('source-status').textContent='Verified '+received.bytes+' bytes; SHA-256 '+received.sha256+'; '+pointer;$('source-original').textContent=received.raw;}
@@ -64,11 +72,13 @@
    sourceRequest++;$('source-status').textContent='Select Inspect whole original to verify the complete source file.';$('source-original').textContent='';const links=[];
    const mode=$('mode').value||'entries',all=data[mode]||[],query=$('q').value.trim().toLowerCase();
    const rows=all.filter(r=>[r.accession,r.name,r.cik,r.role,r.form,r.date,r.ticker,r.status,r.pointer].join(' ').toLowerCase().includes(query));
-   rows.sort((a,b)=>api.compare(a,b,key,direction,key==='index'?'number':'text')||a.index-b.index);
+   const withStake=(mode==='entries'||mode==='groups')&&Object.keys(held).length>0;if(withStake)all.forEach(r=>{const h=held[r.accession];r.stake=h?h.label:'';r.stakePct=h?h.pct:null;});
+   rows.sort((a,b)=>api.compare(a,b,key==='stake'?'stakePct':key,direction,key==='index'||key==='stake'?'number':'text')||a.index-b.index);
    const pages=Math.max(1,Math.ceil(rows.length/100));page=Math.min(Math.max(page,0),pages-1);const shown=rows.slice(page*100,(page+1)*100);
    $('rows').textContent=rows.length+' matching / '+all.length+' received '+mode+' occurrences. Page '+(page+1)+' of '+pages+'.';$('previous').disabled=page===0;$('next').disabled=page+1===pages;
    const cols=mode==='mapping'||mode==='universe'?[['index','Occurrence'],['ticker','Current literal ticker'],['cik','Reported CIK'],['name','Reported name'],['status','Scope']]:mode==='feeds'?[['index','Query'],['form','Requested form'],['date','Feed updated timestamp'],['status','Acquisition coverage']]:
     [['index','Occurrence'],['accession','Reported accession'],['form','Form'],['role','Explicit role'],['name','Reported names'],['cik','CIK'],['date','Atom updated / legacy date'],['ticker','Current ticker candidates'],['status','Identity and scope']];
+   if(withStake)cols.splice(3,0,['stake','Stake, from the filing']);
    $('board').innerHTML='<table><thead><tr>'+cols.map(([k,label])=>'<th data-k="'+k+'">'+label+'</th>').join('')+'<th scope="col">Complete source and record</th></tr></thead><tbody>'+shown.map(r=>'<tr>'+cols.map(([k])=>'<td>'+esc(k==='index'?r.index+1:r[k]||'Unavailable')+'</td>').join('')+'<td>'+r.sources.map(s=>'<button type="button" data-source-index="'+(links.push({ref:s.ref,pointer:r.pointer})-1)+'">Inspect whole original</button><details><summary>Source SHA-256</summary><code>'+s.sha256+'</code></details>').join('')+'<details><summary>Inspect '+esc(r.pointer)+'</summary><pre>'+esc(JSON.stringify(r.raw,null,2))+'</pre></details></td></tr>').join('')+'</tbody></table>';
    $('board').querySelectorAll('button[data-source-index]').forEach(button=>{button.onclick=()=>{const value=links[Number(button.dataset.sourceIndex)];if(value)inspect(value.ref,value.pointer);};});
    api.bindSort($('board').querySelectorAll('th[data-k]'),key,direction,k=>{direction=key===k?-direction:1;key=k;page=0;render();});
@@ -77,7 +87,8 @@
   (async()=>{try{const received=await api.load('/data/activist-filings.json'),p=received.packet;$('original').textContent=received.raw;data=model(p);const s=summary(p);
    $('status').textContent=s.message+' Generated '+s.generated_at+'. Collection time is not a filing acceptance or ownership-event timestamp.';
    $('coverage').textContent='Every received entry, co-filer, mapping and universe occurrence remains inspectable. Repeated entries, amendments and share classes do not create independent investors. A current-feed snapshot does not establish complete historical coverage.';render();
+   if(root.fetch)root.fetch('/data/ownership-feed/feed.json').then(x=>x.ok?x.json():null).then(f=>{held=stakes(f);if(Object.keys(held).length)render();}).catch(()=>{});
   }catch(e){$('status').textContent='Stored ownership research unavailable: '+e.message;$('board').textContent='No verified display population';$('rows').textContent='';$('previous').disabled=true;$('next').disabled=true;if(e.original_text!==undefined)$('original').textContent=e.original_text;}})();
  }
- const api={CONTRACT,model,summary,start,source,loadSource,escape:esc};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.JHActivistObservations=api;
+ const api={CONTRACT,model,summary,stakes,start,source,loadSource,escape:esc};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.JHActivistObservations=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

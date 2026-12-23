@@ -1,2 +1,2 @@
 """Arithmetic accepted against both whole original ICI releases by operation 6166."""
-QUALIFIED = {'ici_research.py': 'e17f4405b1da9fec153ddc812bc0d4da330599877e252d524b5a90f922dedb0d', 'verify_ici_research.py': 'c1dd99e4f08069c6451451171ef3ee770f3dd28f16e1a5ace7675aff4d088055'}
+QUALIFIED = {'ici_research.py': 'bf0cc271249c1c9dd48171e921fb7fcaff52aa00dea1bfa83dec304561d910e4', 'verify_ici_research.py': '671cee1306d6bf5a8130e014ca826296b5a0cbedfd58a811fdc0e359b9054ad2'}

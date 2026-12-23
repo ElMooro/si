@@ -122,6 +122,20 @@ def test_full_cycle():
     return lf, s3, fake
 
 
+def test_next_fiscal_year_is_asked_after_this_years_statements():
+    lf, s3, fake = boot()
+    jobs = [(ep, y, p) for ep, y, p, _ in lf._dated_jobs({"dated_done": {}, "today": "2026-12-23"}, 2026)]
+    assert len(jobs) == len(set(jobs)), "no job twice"
+    assert [j[:2] for j in jobs[:15]] == [(ep, 2026) for ep in ("income-statement-bulk", "balance-sheet-statement-bulk", "cash-flow-statement-bulk") for _ in range(5)]
+    assert {j[:2] for j in jobs[15:30]} == {(ep, 2027) for ep in ("income-statement-bulk", "balance-sheet-statement-bulk", "cash-flow-statement-bulk")}
+    done = {"ratios-bulk/2025/Q1": {"verdict": "ok", "day": "2026-12-22"}, "income-statement-bulk/2024/Q1": {"verdict": "ok", "day": "2026-12-22"}}
+    keys = [k for *_, k in lf._dated_jobs({"dated_done": dict(done), "today": "2026-12-23"}, 2026)]
+    assert "ratios-bulk/2025/Q1" in keys and "income-statement-bulk/2024/Q1" not in keys
+    out = lf.lambda_handler({}, None)
+    assert out["dated_pending"] == 0
+    assert lf.ROOT + "income-statement-bulk/%d/Q1.csv.gz" % (lf._now().year + 1) in s3.store
+
+
 def test_unchanged_snapshot_not_rewritten():
     lf, s3, fake = test_full_cycle()
     puts = s3.puts

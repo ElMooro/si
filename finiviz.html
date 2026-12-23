@@ -23,7 +23,7 @@ th.l,td.l{text-align:left}.pos{color:var(--pos)}.neg{color:var(--neg)}.dim{color
 <div class="wrap">
   <a href="/">← JustHodl.AI</a> · <a href="/finviz-signals.html">signals tables</a> · <a href="/data.html">data plane</a>
   <h1>Finiviz</h1>
-  <p class="sub">All Finviz Elite objects in the warehouse. Engine remains justhodl-finviz-signals + universe + news + groups — this page is the desk. Universe (~11k × 72 fields) is not dumped raw; institutional ranks and every signal screen are.</p>
+  <p class="sub">All Finviz Elite objects in the warehouse. Same desk as /finviz.html. Universe (~11k × 72 fields) is not dumped raw; institutional ranks and every signal screen are.</p>
   <div class="meta" id="meta">loading…</div>
   <div class="tabs" id="tabs"></div>
   <div id="view">loading warehouse…</div>
@@ -38,9 +38,24 @@ const FEEDS=[
   ["grp","data/finviz-groups.json"],
   ["short","data/finviz-short.json"]
 ];
-let D={}, tab="Institutions";
+let D={}, tab="Institutions", SM=null;
+const STALE_DAYS=7;
+function ageDays(j){const t=j&&(j.generated_at||j.as_of);const ms=t?Date.parse(t):NaN;return isNaN(ms)?null:(Date.now()-ms)/864e5}
+function fresh(j){const a=ageDays(j);return j&&a!=null&&a<=STALE_DAYS}
+function dayOf(j){const t=j&&(j.generated_at||j.as_of);return t?String(t).slice(0,10):"no date"}
+
+function smRows(want){
+  if(!SM||!SM.rows) return [];
+  const c=SM.columns, rows=SM.rows.map(r=>Object.fromEntries(c.map((k,i)=>[k,r[i]])));
+  return rows.filter(r=>want.indexOf(r.verdict)>=0).sort((a,b)=>(b.mcap||0)-(a.mcap||0));
+}
 const pct=v=>v==null||v===""?"—":((Number(v)>0?"+":"")+Number(v).toFixed(1)+"%");
 const cls=v=>v==null||isNaN(Number(v))?"dim":Number(v)>0?"pos":"neg";
+const SMC=[
+  {h:"Ticker",k:"t",l:1},{h:"Company",k:"n",l:1},{h:"Score",k:"score",fmt:v=>v==null?"—":(v>0?"+":"")+Number(v).toFixed(0),cls:cls},
+  {h:"Verdict",k:"verdict",l:1},{h:"13F net $M",k:"inst_net",fmt:v=>v==null?"—":(v/1e6>0?"+":"")+(v/1e6).toFixed(0),cls:cls},
+  {h:"Insider net $M",k:"ins_net",fmt:v=>v==null?"—":(v/1e6>0?"+":"")+(v/1e6).toFixed(1),cls:cls},{h:"Px",k:"px",fmt:v=>v==null?"—":Number(v).toFixed(2)}
+];
 function load(k){return fetch(S3+"/"+k+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null)}
 function tbl(rows, cols){
   if(!rows||!rows.length) return "<div style='padding:14px;color:var(--dim)'>empty</div>";
@@ -67,7 +82,11 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();});
   const f=D.flow||{}, s=D.sig||{}, i=D.ins||{}, n=D.news||{}, g=D.grp||{};
   let html="";
-  if(tab==="Institutions"){
+  if(tab==="Institutions" && !fresh(D.flow)){
+    html+="<div class='card' style='padding:12px'>Finviz institutional flow stopped on "+dayOf(D.flow)+". These boards come from the smart money footprints engine instead (13F, insiders, funds, tape and more), "+dayOf(SM)+", largest companies first. <a href='/smart-money-footprints.html'>Full desk</a></div>";
+    html+="<h2>Accumulating</h2><div class='card'>"+tbl(smRows(["STRONG BUYING","BUYING"]),SMC)+"</div>";
+    html+="<h2>Distributing</h2><div class='card'>"+tbl(smRows(["STRONG SELLING","SELLING"]),SMC)+"</div>";
+  } else if(tab==="Institutions"){
     html+="<h2>Accumulating</h2><div class='card'>"+tbl(f.accumulating,INST)+"</div>";
     html+="<h2>Distributing</h2><div class='card'>"+tbl(f.distributing,INST)+"</div>";
     html+="<h2>Inst + insider buying</h2><div class='card'>"+tbl(f.inst_and_insider_buying,INST)+"</div>";
@@ -88,7 +107,8 @@ function render(){
     if(g.countries) html+="<h2>Countries</h2><div class='card'>"+tbl(g.countries,gcols)+"</div>";
     if(g.mktcaps||g.capitalization) html+="<h2>Cap buckets</h2><div class='card'>"+tbl(g.mktcaps||g.capitalization,gcols)+"</div>";
   } else if(tab==="Insider"){
-    const sc=(i&&i.screens)||{};
+    const sc=(fresh(i)&&i.screens)||{};
+    html+="<div class='dim' style='margin:6px 0'>From Finviz screens, "+dayOf(fresh(i)?i:s)+"</div>";
     html+="<h2>Buys</h2><div class='card'>"+tbl(sc.insider_buys||(s.signals||{}).insider_buys,SIGC)+"</div>";
     html+="<h2>Sales</h2><div class='card'>"+tbl(sc.insider_sales||(s.signals||{}).insider_sales,SIGC)+"</div>";
   } else {
@@ -100,12 +120,13 @@ function render(){
   }
   document.getElementById("view").innerHTML=html;
 }
-Promise.all(FEEDS.map(p=>load(p[1]).then(j=>(D[p[0]]=j)))).then(()=>{
+Promise.all(FEEDS.map(p=>load(p[1]).then(j=>(D[p[0]]=j))).concat([load("data/smart-money-footprints/stocks.json").then(j=>(SM=j))])).then(()=>{
   const bits=[];
-  if(D.flow) bits.push("inst "+(D.flow.n_with_inst_trans||0));
-  if(D.sig) bits.push("screens "+Object.keys((D.sig.counts)||{}).length);
-  if(D.news) bits.push("news "+(D.news.n_news||0));
-  if(D.grp) bits.push("sectors "+((D.grp.sectors||[]).length));
+  const st=j=>" <span class='"+(fresh(j)?"dim":"neg")+"'>("+dayOf(j)+")</span>";
+  if(D.flow) bits.push("inst "+(D.flow.n_with_inst_trans||0)+st(D.flow));
+  if(D.sig) bits.push("screens "+Object.keys((D.sig.counts)||{}).length+st(D.sig));
+  if(D.news) bits.push("news "+(D.news.n_news||0)+st(D.news));
+  if(D.grp) bits.push("sectors "+((D.grp.sectors||[]).length)+st(D.grp));
   document.getElementById("meta").innerHTML=bits.map(x=>"<b>"+x+"</b>").join(" · ")||"feeds missing";
   render();
 });

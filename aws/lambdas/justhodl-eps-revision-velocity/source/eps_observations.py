@@ -157,22 +157,50 @@ def identity(row):
     return (row['ticker'],row['reported_cik'],row['reported_currency'],row['eps_basis'],row['target_period_end'],row['requested_period'])
 
 
+FIELDS_UNREPORTED='same_request_symbol_and_target_issuer_currency_basis_unreported'
+
+
+def comparison_key(row):
+    """identity(), or the request's own identity when the provider reports none of issuer, currency and EPS basis.
+
+    FMP's annual estimates carry only symbol and target date, so identity() alone never matched and no revision was ever
+    recorded. Two receipts of the same request for the same target are the same series; a field reported on one side
+    only, or reported differently, still never matches. comparison_scope says which rule was used."""
+    key=identity(row)
+    if key:return key,'issuer_currency_basis_reported'
+    if row.get('measurement_status')!='reported_forecast_observation' or any(k in (row.get('raw') or {}) for k in ('cik','reportedCurrency','currency','epsBasis')):return None,None
+    return (row['ticker'],None,row['target_period_end'],row['requested_period'],None,None),FIELDS_UNREPORTED
+
+
+def looks_like_split(now,old):
+    """The whole EPS range moved by one large factor while expected revenue did not: a share split, not a revision."""
+    def ratio(k):
+        a,b=now.get(k),old.get(k)
+        return a/b if a is not None and b is not None and a>0 and b>0 else None
+    r=ratio('epsAvg');revenue=ratio('revenueAvg');ends=[ratio('epsLow'),ratio('epsHigh')]
+    if r is None or 1/1.4<r<1.4 or None in ends:return False
+    return all(abs(x/r-1)<0.1 for x in ends) and (revenue is None or 0.9<revenue<1.1)
+
+
 def compare(current, previous):
     out = []
     for row in current:
-        key = identity(row); matches = [r for r in previous if key and identity(r) == key]
-        unique = sum(identity(r) == key for r in current) == 1 if key else False
+        key, scope = comparison_key(row); matches = [r for r in previous if key and comparison_key(r)[0] == key]
+        unique = sum(comparison_key(r)[0] == key for r in current) == 1 if key else False
         result = {'source_index': row['source_index'], 'prior_source_index': None, 'prior_received_at': None,
                   'eps_change': None, 'eps_change_pct_positive_base': None, 'analyst_count_change': None,
                   'status': 'no_unique_comparable_prior_target', 'same_analyst_panel_verified': False, 'corporate_actions_verified': False}
         if unique and len(matches) == 1:
             prior = matches[0]; first = clock(prior['received_at']); last = clock(row['received_at'])
             old = prior['values']['epsAvg']; new = row['values']['epsAvg']
-            if first and last and first < last and old is not None and new is not None:
+            if first and last and first < last and old is not None and new is not None and looks_like_split(row['values'], prior['values']):
+                result.update(status='possible_share_split_not_compared', prior_source_index=prior['source_index'], prior_received_at=prior['received_at'],
+                              comparison_scope=scope)
+            elif first and last and first < last and old is not None and new is not None:
                 delta = number(new-old)
                 if delta is not None:
                     a, b = row['values']['numAnalystsEps'], prior['values']['numAnalystsEps']
-                    result.update(status='observed_same_target_consensus_change', prior_source_index=prior['source_index'], prior_received_at=prior['received_at'],
+                    result.update(status='observed_same_target_consensus_change', prior_source_index=prior['source_index'], prior_received_at=prior['received_at'], comparison_scope=scope,
                                   eps_change=delta, eps_change_pct_positive_base=number(delta/old*100) if old > 0 else None,
                                   analyst_count_change=number(a-b) if a is not None and b is not None else None)
         out.append(result)

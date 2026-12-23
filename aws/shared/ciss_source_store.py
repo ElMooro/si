@@ -100,6 +100,16 @@ def acquire(client,bucket,url,deadline):
     return {**descriptor,'raw':raw}
 
 
+def last_good(client,bucket,url):
+    """The last answer kept for this address, with its own (older) acquisition time, or None."""
+    try:
+        cached,_,_=read(client,bucket,PREFIX+'cache/'+hashlib.sha256(url.encode()).hexdigest()+'.json')
+        if cached.get('request_url')!=url or cached['evidence']['source_url']!=public_source_url(url):return None
+        clock(cached['acquired_at'])
+        return cached
+    except Exception:return None
+
+
 def safe_error(exc):
     return 'HTTP_'+str(exc.code) if isinstance(exc,urllib.error.HTTPError) else type(exc).__name__
 
@@ -115,14 +125,23 @@ def collect(client,bucket,budget_seconds):
             except Exception as exc:errors[flow]=safe_error(exc)
     universe=set()
     for item in discoveries.values():universe.update(model.csv_series(item['raw']))
+    address=lambda key:BASE+key.replace('.', '/',1)+'?format=csvdata'
+    with ThreadPoolExecutor(max_workers=8) as pool:kept=dict(zip(sorted(universe),pool.map(lambda key:last_good(client,bucket,address(key)),sorted(universe))))
     def priority(key):
-        return (0 if key==model.HEAD else 1 if key.startswith('CISS.D.U2') else 2 if key.startswith(('CISS.D.DE','CISS.D.ES','CLIFS.M.AT')) else 3,key)
+        # After the first series, the ones whose last answer is oldest come first, so a slow day at the ECB starves none for long.
+        rank=0 if key==model.HEAD else 1 if key.startswith('CISS.D.U2') else 2 if key.startswith(('CISS.D.DE','CISS.D.ES','CISS.D.US','CLIFS.M.AT')) else 3
+        return (rank,(kept[key] or {}).get('acquired_at','') if rank==3 else '',key)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        futures={pool.submit(acquire,client,bucket,BASE+key.replace('.', '/',1)+'?format=csvdata',deadline):key for key in sorted(universe,key=priority)}
+        futures={pool.submit(acquire,client,bucket,address(key),deadline):key for key in sorted(universe,key=priority)}
         for future in as_completed(futures):
             key=futures[future]
             try:histories[key]=future.result()
-            except Exception as exc:errors[key]=safe_error(exc)
+            except Exception as exc:
+                errors[key]=safe_error(exc)
+                # A request that ran out of time keeps the last good answer, under its own older acquisition time.
+                if kept.get(key):
+                    try:histories[key]={**kept[key],'raw':original(client,bucket,kept[key]['evidence'])}
+                    except Exception:pass
     return started,discoveries,histories,errors
 
 

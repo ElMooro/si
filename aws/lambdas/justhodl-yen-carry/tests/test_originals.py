@@ -97,6 +97,20 @@ class Originals(unittest.TestCase):
         c=Storage();v=n.cftc(cot(c,[cot_record('2026-09-14')]),s.raw_reader(c,'b'),AT)
         self.assertEqual(v['as_of'],'2026-09-14')
 
+    def test_two_reports_in_one_week_leave_no_hole_but_a_missing_week_does(self):
+        from datetime import date,timedelta
+        def days(drop=None,extra=True):
+            first=[date(2026,9,15)-timedelta(weeks=i) for i in range(262)]
+            if drop:first.pop(drop)
+            if extra:first.append(date(2026,9,13))
+            return sorted(d.isoformat() for d in first)
+        c=Storage();v=n.cftc(cot(c,[cot_record(d) for d in days()]),s.raw_reader(c,'b'),AT)
+        self.assertTrue(v['statistics']['leveraged_funds']['contiguous_weekly_reports'])
+        self.assertIsNotNone(v['statistics']['leveraged_funds']['percentile'])
+        c=Storage();v=n.cftc(cot(c,[cot_record(d) for d in days(drop=30)]),s.raw_reader(c,'b'),AT)
+        self.assertFalse(v['statistics']['leveraged_funds']['contiguous_weekly_reports'])
+        self.assertIsNone(v['statistics']['leveraged_funds']['percentile'])
+
     def test_original_byte_corruption_cannot_replay(self):
         c=Storage();refs=cot(c);key=refs['rows']['evidence']['key'];c.objects[key]=gzip.compress(b'[]')
         with self.assertRaises(ValueError):n.cftc(refs,s.raw_reader(c,'b'),AT)

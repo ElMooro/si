@@ -13,7 +13,7 @@ test('legacy packet cannot render as current research and zero is data',()=>{
  const view=api.render(packet(),now);assert.match(view.summary,/<strong>0<\/strong>/);assert.match(view.status,/abstain/);
 });
 test('expiry prevents fresh headlines; a pinned snapshot is explicitly dated',()=>{
- const p=packet(),later=now+2*86400000;assert.equal(api.currentFresh(p,later),false);
+ const p=packet(),later=now+4*86400000;assert.equal(api.currentFresh(p,later),false);
  assert.ok(!api.render(p,later).summary.includes('<strong>0</strong>'));
  assert.match(api.render(p,later,true).status,/Pinned snapshot/);assert.match(api.render(p,later,true).summary,/Snapshot three-bank/);
  const c=p.three_bank_subtotal.components.WALCL;c.balance={...c.balance,selected:{effective_observation_date:'2026-09-08'}};
@@ -44,4 +44,14 @@ test('permanent snapshot validates manifest and full output bytes and refuses co
 test('artifact size guard cancels oversized stream rather than accepting a partial snapshot',async()=>{
  const fetcher=async()=>new Response(new Uint8Array(256*1024+1));
  await assert.rejects(api.loadSnapshot('a'.repeat(64),fetcher),/size bound/);
+});
+test('a weekday run stays current until the next weekday run; a missed run does not',()=>{
+ const at=(gen,src,when)=>{const p=packet();p.generated_at=gen;p.source_generated_at=src;
+  for(const row of Object.values(p.series)){row.acquired_at=src;row.date=gen.slice(0,10);}
+  for(const c of Object.values(p.three_bank_subtotal.components))for(const x of [c.balance,c.fx].filter(Boolean))x.selected={...x.selected,effective_observation_date:gen.slice(0,10)};
+  return api.currentFresh(p,Date.parse(when));};
+ assert.equal(at('2026-12-22T14:00:00Z','2026-12-21T15:37:00Z','2026-12-23T13:55:00Z'),true);
+ assert.equal(at('2026-12-22T14:00:00Z','2026-12-21T15:37:00Z','2026-12-23T17:00:00Z'),false);
+ assert.equal(at('2026-12-18T14:00:00Z','2026-12-17T15:37:00Z','2026-12-21T13:55:00Z'),true);
+ assert.equal(at('2026-12-18T14:00:00Z','2026-12-17T15:37:00Z','2026-12-21T17:00:00Z'),false);
 });

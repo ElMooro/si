@@ -137,6 +137,13 @@ def parse_quote(raw, sid):
              'date': str(datetime.fromtimestamp(t, timezone.utc).astimezone(zone).date()),
              'value': str(arrays['close'][i]) if arrays['close'][i] is not None else None}
             for i, t in enumerate(stamps)]
+    # The feed adds a live bar after the close beside an unfilled daily bar of
+    # the same local session. Only that empty duplicate is set aside.
+    filled = {r['date'] for r in rows if r['value'] is not None}
+    seen = {}
+    for r in rows:
+        seen[r['date']] = seen.get(r['date'], 0) + 1
+    rows = [r for r in rows if seen[r['date']] == 1 or r['value'] is not None or r['date'] not in filled]
     if len({r['date'] for r in rows}) != len(rows):
         raise ValueError('More than one returned daily row per local session')
     return rows, {'status': 'reviewed_source_identity' if identity else 'identity_mismatch',

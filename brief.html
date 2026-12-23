@@ -180,7 +180,7 @@ dialog pre{font-family:var(--mono);font-size:12px;color:var(--t2);white-space:pr
 <main>
   <header class="hero">
     <h1>Executive Brief</h1>
-    <p class="lede">A deterministic brief of public warehouse observations, with field IDs, units, observation dates and quality limits. No paid model calls. Updated every four hours at minute :05 UTC. WAIT means no new allocation guidance; fresh data alone does not qualify a trading decision. The account snapshot stays private.</p>
+    <p class="lede">A deterministic brief of public warehouse observations, with field IDs, units, observation dates and quality limits. No paid model calls. Updated once a day at 20:05 UTC. WAIT means no new allocation guidance; fresh data alone does not qualify a trading decision. The account snapshot stays private.</p>
     <div class="meta" id="meta">
       <span class="pill"><span class="dot"></span> <span id="status">loading…</span></span>
       <span><b id="model">—</b></span>
@@ -335,7 +335,7 @@ async function load(){
     const d = await r.json();
     if (d.visibility !== 'public_projection' || !['warehouse_deterministic_v1','warehouse_deterministic_v2'].includes(d.generation_method)) throw new Error('Invalid public brief contract');
     const age = Date.now() - Date.parse(d.generated_at);
-    const overdue = !Number.isFinite(age) || age < -300000 || age > 4.5*3600000;
+    const overdue = !Number.isFinite(age) || age < -300000 || age > 26*3600000;
     // Status
     if (d.error) {
       document.getElementById('status').textContent = 'error';
@@ -380,7 +380,7 @@ async function load(){
 
 document.getElementById('refresh-btn').onclick = load;
 load();
-// Auto-refresh every 5 min (the file updates every 4h, but this catches new ones quickly)
+// Auto-refresh every 5 min (the file updates once a day at 20:05 UTC, and this catches the new one quickly)
 setInterval(load, 5 * 60 * 1000);
 
 // ─── Macro Nowcast cross-link badge ──────────────────────────────

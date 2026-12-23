@@ -71,7 +71,7 @@ REGISTRY = [
      "score_path": ["dollar_pressure"], "direction": "stress",
      "label": "Dollar Radar"},
     {"name": "vol_radar",          "source_key": "data/vol-radar.json",
-     "score_path": ["composite_score"], "direction": "stress",
+     "score_path": ["scores", "spike_risk"], "direction": "stress",
      "label": "Vol Radar"},
     {"name": "eurodollar_stress",  "source_key": "data/eurodollar-stress.json",
      "score_path": ["composite_score"], "direction": "stress",
@@ -83,7 +83,7 @@ REGISTRY = [
      "score_path": ["composite"], "direction": "stress",
      "label": "Signal Board"},
     {"name": "systemic_stress",    "source_key": "data/systemic-stress.json",
-     "score_path": ["score"], "direction": "stress",
+     "score_path": ["composite", "score_0_100"], "direction": "stress",
      "label": "Systemic Stress (CISS)"},
     {"name": "vrp",                "source_key": "data/vrp.json",
      "score_path": ["score"], "direction": "stress",
@@ -271,6 +271,17 @@ def _unmarshal_dynamo(av):
 
 
 def lambda_handler(event, context):
+    def spy_closes_from_bank():
+        """{session: close} of SPY from the site's own daily price bank; {} when it can't be read.  The old source of these
+        closes, data/gsi-dim-history.json, carries none after 2026-04-20, so no newer score could be graded."""
+        try:
+            from polygon_bankfirst import bars
+            return {b["date"]: float(b["c"]) for b in bars("SPY", complete_only=False) or []
+                    if isinstance(b.get("c"), (int, float)) and b["c"] > 0}
+        except Exception as e:  # noqa: BLE001
+            print("[fleet] SPY bank not read: %s" % type(e).__name__)
+            return {}
+
     t0 = time.time()
     today_iso = datetime.now(timezone.utc).date().isoformat()
 
@@ -280,6 +291,8 @@ def lambda_handler(event, context):
     for s in gsi_hist.get("snapshots") or []:
         if isinstance(s.get("spy_close"), (int, float)):
             spy_by_date[s["date"]] = s["spy_close"]
+    # one source for the whole line: closes of two sources are not mixed inside one drawdown
+    spy_by_date = spy_closes_from_bank() or spy_by_date
 
     # ---- 2. read each registered engine's CURRENT score ----------------
     engine_status = []
@@ -305,6 +318,9 @@ def lambda_handler(event, context):
                   "spy_close": spy_by_date.get(today_iso),
                   "scores": current_scores})
     snaps = sorted(snaps, key=lambda s: s.get("date") or "")[-HIST_BARS:]
+    for s in snaps:                         # the day's close exists only after the run that wrote the row
+        if s.get("spy_close") is None and s.get("date") in spy_by_date:
+            s["spy_close"] = spy_by_date[s["date"]]
     write_json(HIST_KEY, {"snapshots": snaps}, cache_seconds=300)
 
     # ---- 4. build a unified pair-up against forward SPY drawdown -------
@@ -396,7 +412,9 @@ def lambda_handler(event, context):
                 "current_score": current_scores.get(name),
                 "note": ("accumulating forward-going history (need %d "
                          "more sessions)" % (MIN_N - n)) if name not in
-                        ("global_stress",) else "insufficient",
+                        ("global_stress",) and current_scores.get(name) is not None else
+                        "the source file publishes no such score now, so nothing is being collected"
+                        if current_scores.get(name) is None else "insufficient",
             })
             continue
 
@@ -524,6 +542,7 @@ def lambda_handler(event, context):
         },
         "history_snapshots": len(snaps),
         "spy_dates_available": len(spy_dated),
+        "spy_last_session": spy_dates_sorted[-1] if spy_dates_sorted else None,
         "duration_s": round(time.time() - t0, 1),
         "methodology": (
             "For every signal engine in the registry, we pair each "

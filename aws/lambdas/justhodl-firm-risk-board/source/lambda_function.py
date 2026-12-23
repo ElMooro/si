@@ -266,7 +266,7 @@ def lambda_handler(event, context):
     dom_w = None
     for d in (alloc.get("desks") or []):
         nm = d.get("name") or d.get("desk")
-        w = num(d.get("weight_pct") or d.get("capital_pct")
+        w = num(d.get("capital_weight_pct") or d.get("weight_pct") or d.get("capital_pct")
                 or d.get("alloc_pct") or d.get("weight"))
         if nm and nm == dom_desk and w is not None:
             dom_w = w
@@ -287,8 +287,9 @@ def lambda_handler(event, context):
     dimensions.append(dim(
         "CONCENTRATION", "Concentration", "firm-book + desk-allocator",
         c_sev, c_score,
-        ("top-10 %.1f%% of gross, %s %.1f%%"
-         % (top10 or 0, dom_desk or "lead desk", dom_w or 0)),
+        ("top-10 %s of gross, %s %s"
+         % ("%.1f%%" % top10 if top10 is not None else "not read", dom_desk or "lead desk",
+            "%.1f%% of capital" % dom_w if dom_w is not None else "weight not read")),
         ("Single-name top-10 watch %.0f%% / alert %.0f%%; dominant-desk "
          "watch %.0f%% / alert %.0f%%."
          % (TOP10_WATCH, TOP10_ALERT, DESK_WATCH, DESK_ALERT)),

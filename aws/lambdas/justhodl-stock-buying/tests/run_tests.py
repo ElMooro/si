@@ -106,6 +106,16 @@ def test_eps_beats_none_when_nothing_reported(mod):
     assert mod.eps_beats([{"epsActual": 1.0, "epsEstimated": 0.0}]) == (1, [])
 
 
+def test_growth_is_read_under_the_names_the_census_writes(mod):
+    census = (HERE.parents[1] / "justhodl-fundamental-census/source/lambda_function.py").read_text()
+    for names in (mod.EPS_YOY, mod.REV_YOY, mod.FCF_YOY, mod.DILUTION_YOY):
+        assert '"%s"' % names[0] in census, names[0]
+    row = {"eps_yoy_pct": 12.5, "revenue_yoy_pct": 0.0, "fcf_yoy_pct": -8.0, "share_count_yoy_pct": 5.1}
+    assert mod._knum(row, *mod.EPS_YOY) == 12.5 and mod._knum(row, *mod.REV_YOY) == 0.0
+    assert mod._knum(row, *mod.FCF_YOY) == -8.0 and mod._knum(row, *mod.DILUTION_YOY) == 5.1
+    assert mod._knum({"eps_yoy": 3}, *mod.EPS_YOY) == 3.0 and mod._knum({}, *mod.EPS_YOY) is None
+
+
 def test_reversal_native_source_boundary():
     sys.path.insert(0, str(HERE.parents[2] / "shared/tests"))
     from reversal_consumer_tests import run

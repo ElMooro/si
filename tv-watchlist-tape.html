@@ -38,21 +38,24 @@ function cmp(a,b,k,dir){var av=a[k],bv=b[k];if(av==null||av===""){if(bv==null||b
 async function load(p){try{var r=await fetch(p+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return null;return await r.json();}catch(e){return null;}}
 (async function(){
   var pkt=await load("/data/tv-watchlist-tracker.json");
-  var lists=((pkt&&pkt.lists)||[]).map(function(r){return {slug:r.slug||"",name:r.name||r.slug||"",n:num(r.n_symbols),priced:num(r.n_priced),r5:num(r.ret_5d),r21:num(r.ret_21d),r63:num(r.ret_63d),note:r.note||"",top:r.top||[],bottom:r.bottom||[]};});
+  var lists=((pkt&&pkt.lists)||[]).map(function(r){return {slug:r.slug||"",name:r.name||r.slug||"",n:num(r.n_symbols),priced:num(r.n_priced),r5:num(r.ret_5d),r21:num(r.ret_21d),r63:num(r.ret_63d),x21:num(r.excess_21d),note:r.note||"",top:r.top||[],bottom:r.bottom||[]};});
   var nP=lists.filter(function(r){return r.priced>0;}).length;
   document.getElementById("kpis").innerHTML="<span class='chip'>"+lists.length+" lists</span><span class='chip'>"+nP+" priced</span><span class='chip'>as of "+esc(pkt&&pkt.generated_at||"")+"</span><span class='chip'>status "+esc(pkt&&pkt.status||"")+"</span>";
   var sort="r21",dir=-1,qEl=document.getElementById("q");
   function paint(){
     var q=(qEl.value||"").toUpperCase();
     var rows=lists.filter(function(r){return !q||(r.name+" "+r.slug).toUpperCase().indexOf(q)>=0;}).slice().sort(function(a,b){return cmp(a,b,sort,dir);});
-    var h="<table><thead><tr>";[["name","List"],["n","Symbols"],["priced","Priced"],["r5","5d"],["r21","21d"],["r63","63d"],["note","Note"]].forEach(function(c){h+="<th class='"+(sort===c[0]?"on":"")+"' data-k='"+c[0]+"'>"+c[1]+(sort===c[0]?(dir>0?" \u2191":" \u2193"):"")+"</th>";});
+    var h="<table><thead><tr>";[["name","List"],["n","Symbols"],["priced","Priced"],["r5","5d"],["r21","21d"],["r63","63d"],["x21","21d vs S&amp;P 500"],["note","Note"]].forEach(function(c){h+="<th class='"+(sort===c[0]?"on":"")+"' data-k='"+c[0]+"'>"+c[1]+(sort===c[0]?(dir>0?" \u2191":" \u2193"):"")+"</th>";});
     h+="</tr></thead><tbody>";
+    var sp=(pkt&&pkt.spy)||{};
+    if(num(sp["21"])!=null)rows.unshift({name:"S&P 500 (SPY)",n:1,priced:1,r5:num(sp["5"]),r21:num(sp["21"]),r63:num(sp["63"]),x21:null,note:"the yardstick"});
     rows.forEach(function(r){
       var priced=r.priced>0;
       h+="<tr><td>"+esc(r.name)+"</td><td class='r'>"+esc(r.n==null?"":r.n)+"</td><td class='r'>"+esc(r.priced==null?"":r.priced)+"</td>";
       h+="<td class='r "+(priced?cls(r.r5):"")+"'>"+esc(priced?pct(r.r5):"")+"</td>";
       h+="<td class='r "+(priced?cls(r.r21):"")+"'>"+esc(priced?pct(r.r21):"")+"</td>";
       h+="<td class='r "+(priced?cls(r.r63):"")+"'>"+esc(priced?pct(r.r63):"")+"</td>";
+      h+="<td class='r "+(priced?cls(r.x21):"")+"'>"+esc(priced&&r.x21!=null?pct(r.x21):"")+"</td>";
       h+="<td>"+esc(r.note)+"</td></tr>";
     });
     document.getElementById("board").innerHTML=h+closeTbl();

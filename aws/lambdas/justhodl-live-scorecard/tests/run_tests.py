@@ -38,7 +38,7 @@ def ser(vals):
 
 
 def world():
-    return {"SPY": ser([100, 101, 102, 100, 101, 102, 103, 104, 105, 106]), "BILL": ser([100 + i * .01 for i in range(10)]),
+    return {"SPY": ser([100, 101, 102, 100, 101, 102, 103, 104, 105, 106]), K.BILLS: ser([100 + i * .01 for i in range(10)]),
             "AAA": ser([10, 10, 10, 10, 11, 12, 12, 12, 12, 13]), "BBB": ser([50, 50, 50, 50, 49, 48, 47, 46, 45, 44]),
             "CCC": ser([20, 20, 20, 20, 21, None, None, None, None, None])}
 
@@ -112,12 +112,23 @@ def a_fault_found_later_is_added_to_the_log_and_the_logged_calls_stay():
     fix = [{"id": "a", "part": "2026-12-21-1", "found": "2026-12-22", "lists": ["sell_now"], "text": "mixed up"}]
     K.apply_part(st, {"id": "2026-12-22-1", "day": "2026-12-22", "logged_at": "2026-12-22T13:20:00+00:00", "sources": src(["AAA"]), "corrections": fix}, kinds)
     cal = ["2026-12-18", "2026-12-21", "2026-12-22"]
-    K.grade_episodes(st, cal, {"SPY": {"tr": [1, 1, 1], "p": [1, 1, 1]}, "BILL": {"tr": [1, 1, 1], "p": [1, 1, 1]}, "AAA": {"tr": [1, 1, 1], "p": [1, 1, 1]}})
+    K.grade_episodes(st, cal, {"SPY": {"tr": [1, 1, 1], "p": [1, 1, 1]}, K.BILLS: {"tr": [1, 1, 1], "p": [1, 1, 1]}, "AAA": {"tr": [1, 1, 1], "p": [1, 1, 1]}})
     c = B.corrections(st)[0]
     assert c["calls"] == 2 and c["withdrawn"] == 1 and c["in_part"] == "2026-12-22-1" and c["day"] == "2026-12-21" and c["lists"] == ["Sell signals: sell"], c
     assert [e["k"] for e in st["eps"]] == ["NOKUSD=X", "AAA"]
     import ls_corrections as C
     assert C.pending({x["id"] for x in C.CORRECTIONS}) == [] and all(set(x["lists"]) <= set(S.META) and "\u2014" not in x["text"] for x in C.CORRECTIONS)
+
+
+@test
+def the_stock_named_bill_is_not_treasury_bills():
+    st = K.new_state("2026-12-21T22:30:00+00:00")
+    K.apply_part(st, {"id": "2026-12-21-1", "day": "2026-12-21", "logged_at": "2026-12-21T22:30:00+00:00",
+                      "sources": {"sell_now": {"status": "read", "calls": [{"k": "BILL", "s": "sell"}]}}}, {"sell_now": "sell"})
+    cal = ["2026-12-21", "2026-12-22", "2026-12-23"]
+    px = {"SPY": {"tr": [1, 1, 1], "p": [1, 1, 1]}, "BILL": {"tr": [1, 1, 0.9], "p": [50, 50, 45]}, K.BILLS: {"tr": [1, 1, 1], "p": [None] * 3}}
+    e = K.grade_episodes(st, cal, px)["eps"][0]
+    assert e["ep"] == 50 and e["ret"] == -0.1 and e["ok"] == 1 and K.bench_of("SPY") == K.BILLS != "BILL", e
 
 
 @test

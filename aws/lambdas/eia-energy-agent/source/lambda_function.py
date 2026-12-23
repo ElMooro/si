@@ -9,10 +9,11 @@ forecasts) is kept as a BONUS that only populates if a VALID EIA_API_KEY is set 
 otherwise it honestly reports that it needs a key. Writes data/eia-energy.json.
 Real data only. Also serves the same payload over its HTTP endpoint.
 """
-import json, os, urllib.request, traceback
+import json, os, urllib.error, urllib.request, traceback
 from datetime import date, datetime, timedelta
 
 import boto3
+from managed_secret import managed_secret
 
 FRED_KEY = os.environ.get("FRED_API_KEY", "")
 EIA_KEY = os.environ.get("EIA_API_KEY", "")
@@ -49,7 +50,7 @@ STEO = {"PAPR_OPEC": "OPEC Crude Production (Mb/d)", "PATC_WORLD": "World Petrol
 
 
 def _get(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "JustHodl/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (JustHodl energy feed)"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode()
 
@@ -99,20 +100,62 @@ def fred_metric(sid):
         return {"error": "%s: %s" % (type(e).__name__, str(e)[:80])}
 
 
-def eia_v2(series_id):
-    """Fetch a legacy EIA series id via the v2 /seriesid route (needs valid key)."""
-    if not EIA_KEY:
-        return {"error": "needs a valid EIA_API_KEY (free at eia.gov/opendata)"}
+# The same weekly series, already kept by the real-economy collector: read when the EIA refuses this engine.
+KEPT = {"PET.W_EPC0_SAX_YCUOK_MBBL.W": "eia_cushing", "PET.WGFUPUS2.W": "eia_gasoline",
+        "NG.NW2_EPG0_SWO_R48_BCF.W": "eia_ng_storage"}
+_keys = None      # the keys still worth trying in this run
+
+
+def eia_rows(series_id):
+    """The EIA's rows. A key it refuses (403: the copy in the environment can be an old one) is dropped for the rest
+    of the run and the one in the parameter store is tried once."""
+    global _keys
+    if _keys is None:
+        stored = managed_secret((), ("/justhodl/eia/api-key",))
+        _keys = [k for i, k in enumerate((EIA_KEY, stored)) if k and (i == 0 or k != EIA_KEY)]
+        if not _keys:
+            raise RuntimeError("needs a valid EIA_API_KEY (free at eia.gov/opendata)")
+    while _keys:
+        try:
+            return json.loads(_get("https://api.eia.gov/v2/seriesid/%s?api_key=%s" % (series_id, _keys[0]))
+                              ).get("response", {}).get("data", [])
+        except urllib.error.HTTPError as e:
+            if e.code != 403:
+                raise
+            _keys.pop(0)
+    raise RuntimeError("the EIA refuses the key (HTTP 403)")
+
+
+def kept_rows(series_id):
+    """Rows of the collector's own copy, or None."""
+    leg = KEPT.get(series_id)
+    if not leg:
+        return None
     try:
-        url = "https://api.eia.gov/v2/seriesid/%s?api_key=%s" % (series_id, EIA_KEY)
-        rows = json.loads(_get(url)).get("response", {}).get("data", [])
+        doc = json.loads(S3.get_object(Bucket=BUCKET, Key="data/warm/real-economy/%s.json" % leg)["Body"].read())
+        rows = [{"period": o["date"], "value": o["value"]} for o in doc.get("series") or []]
+        return rows if doc.get("status") == "OK" and rows else None
+    except Exception:
+        return None
+
+
+def eia_v2(series_id):
+    """A legacy EIA series id via the v2 /seriesid route, or the collector's copy of it when the EIA refuses."""
+    source = "EIA"
+    try:
+        try:
+            rows = eia_rows(series_id)
+        except Exception:
+            rows, source = kept_rows(series_id), "data/warm/real-economy/%s.json" % KEPT.get(series_id)
+            if not rows:
+                raise
         rows = sorted([r for r in rows if r.get("value") not in (None, "")], key=lambda r: r.get("period", ""), reverse=True)
         if not rows:
             return {"error": "empty"}
         cur = float(rows[0]["value"])
         prev = float(rows[1]["value"]) if len(rows) > 1 else None
         y = year_ago([(r.get("period"), float(r["value"])) for r in rows])
-        return {"period": rows[0].get("period"), "value": round(cur, 3),
+        return {"period": rows[0].get("period"), "value": round(cur, 3), "read_from": source,
                 "chg": round(cur - prev, 3) if prev is not None else None,
                 "chg_pct": round((cur - prev) / abs(prev) * 100, 2) if prev else None,
                 "yoy": round((cur - y) / abs(y) * 100, 2) if y else None,
@@ -122,6 +165,8 @@ def eia_v2(series_id):
 
 
 def build():
+    global _keys
+    _keys = None
     core = {}
     for key, (sid, label, unit) in FRED_ENERGY.items():
         d = fred_metric(sid)

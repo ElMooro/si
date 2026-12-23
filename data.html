@@ -92,7 +92,7 @@ function paint(d,c){
    '<div class="fr" style="color:'+fc+'">freshest '+(fh==null?'—':fh+'h')+'</div>';
   if(cv&&cv.verdict){
    var col=cv.verdict==='KEEP'?'#5fbf7f':(cv.verdict==='ORPHAN'?'#e0b552':'#e05252');
-   a.innerHTML += '<div style="font-size:9px;margin-top:4px;color:'+col+'">'+cv.verdict+'</div>';
+   a.innerHTML += '<div style="font-size:9px;margin-top:4px;color:'+col+'">'+cv.verdict+' · review of '+String(c.generated_at||'').slice(0,10)+'</div>';
   }
   g.appendChild(a);
  });

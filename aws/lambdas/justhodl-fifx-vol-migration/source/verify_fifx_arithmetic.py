@@ -128,6 +128,9 @@ def verify(output, raw, receipt, definition=None,requested_url=None):
         local_zone = zone(zone_name)
         expected_rows = [{'original_row': i, 'timestamp': t, 'date': str(datetime.fromtimestamp(t, timezone.utc).astimezone(local_zone).date()),
                           'value': res['indicators']['quote'][0]['close'][i]} for i, t in enumerate(stamps)]
+        # Independent rule: an empty bar beside a priced bar of the same local session is not an observation.
+        priced_days = {r['date'] for r in expected_rows if r['value'] is not None}
+        expected_rows = [r for r in expected_rows if r['value'] is not None or r['date'] not in priced_days]
         reviewed = (meta.get('symbol') == sid and meta.get('currency') == currency and meta.get('exchangeName') == exchange and
             meta.get('instrumentType') == 'INDEX' and meta.get('exchangeTimezoneName') == zone_name and meta.get('dataGranularity') == '1d' and
             all(' '.join(str(meta.get(k, '')).split()) in names for k in ('shortName', 'longName')))

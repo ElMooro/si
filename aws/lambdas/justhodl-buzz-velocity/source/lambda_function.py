@@ -77,6 +77,42 @@ MEME_CANDIDATES = [
 ]
 
 
+# Tickers that are everyday words, or too short to search for: the company's own name is searched instead ("META" also
+# matches every article with the word meta in it).
+WORD_TICKERS = {
+    "META": "Meta Platforms", "F": "Ford Motor", "ARM": "Arm Holdings", "OPEN": "Opendoor", "ROOT": "Root Insurance",
+    "NET": "Cloudflare", "SNOW": "Snowflake Inc", "ELF": "e.l.f. Beauty", "BB": "BlackBerry", "COIN": "Coinbase",
+    "HOOD": "Robinhood Markets", "NOW": "ServiceNow", "ALL": "Allstate", "LOW": "Lowe's", "COST": "Costco",
+    "CAT": "Caterpillar", "V": "Visa Inc", "MA": "Mastercard", "C": "Citigroup", "T": "AT&T", "KEY": "KeyCorp",
+    "ON": "onsemi", "SO": "Southern Company", "KO": "Coca-Cola", "MS": "Morgan Stanley", "GE": "GE Aerospace",
+    "PM": "Philip Morris", "MU": "Micron Technology", "LIN": "Linde plc", "SHOP": "Shopify",
+    "ANT": "Anthropic", "WELL": "Welltower", "DE": "John Deere", "RIOT": "Riot Platforms",
+}
+
+# A source that keeps refusing is left alone for the rest of the run, and what it did not answer is unknown, never zero.
+GIVE_UP_AFTER = 6
+_REFUSED = {"reddit": 0, "news": 0}
+_ANSWERED = {"reddit": 0, "news": 0}
+
+
+def _asleep(source):
+    return _REFUSED[source] >= GIVE_UP_AFTER
+
+
+def _heard(source, ok):
+    if ok:
+        _ANSWERED[source] += 1
+        _REFUSED[source] = 0
+    else:
+        _REFUSED[source] += 1
+
+
+def is_fund(row):
+    """Mutual funds and ETFs: nobody writes about VTSAX the way they do about a company."""
+    return bool(row.get("isFund") or row.get("isEtf") or re.fullmatch(r"[A-Z]{4}X", str(row.get("symbol") or ""))
+                or re.search(r"\b(ETF|Vanguard|Funds?|Trust, Series)\b", str(row.get("companyName") or "")))
+
+
 def _get_json(url, headers=None, timeout=HTTP_TIMEOUT):
     h = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if headers:
@@ -110,7 +146,7 @@ def get_universe():
         for r in data:
             t = r.get("symbol")
             # Post-filter: any ticker with a dot is a foreign listing
-            if t and "." not in t:
+            if t and "." not in t and not is_fund(r):
                 tickers.append({"symbol": t, "name": r.get("companyName", "")})
     # Union with meme candidates
     have = {t["symbol"] for t in tickers}
@@ -160,14 +196,18 @@ def count_reddit_mentions(ticker: str, name: str, subreddit: str,
     n_comments = 0  # we'll estimate from posts
     sample = []
     
+    if _asleep("reddit"):
+        return {"n_posts": None, "n_comments": None, "sample": []}
     for q in queries[:1]:  # use just the $TICKER for cleanliness
         url = (
             f"https://www.reddit.com/r/{subreddit}/search.json"
             f"?q={urllib.parse.quote(q)}&restrict_sr=1&t={time_filter}&limit=25&sort=new"
         )
         data = _get_json(url, headers={"User-Agent": USER_AGENT})
-        if not isinstance(data, dict) or "_err" in data:
-            continue
+        if not isinstance(data, dict) or "_err" in data or "data" not in data:
+            _heard("reddit", False)
+            return {"n_posts": None, "n_comments": None, "sample": []}
+        _heard("reddit", True)
         listing = data.get("data", {}).get("children") or []
         for child in listing:
             d = child.get("data") or {}
@@ -197,7 +237,9 @@ def count_reddit_mentions(ticker: str, name: str, subreddit: str,
 def count_news_mentions(ticker: str, name: str, days: int = 7) -> dict:
     """NewsAPI mention count for ticker/name in last N days."""
     # Compound query: ticker OR name (if distinctive)
-    q_parts = [f'"{ticker}"']
+    if _asleep("news"):
+        return {"total": None, "sample": []}
+    q_parts = [f'"{WORD_TICKERS.get(ticker, ticker)}"']
     if name and name.lower() != ticker.lower() and len(name.split()) >= 2:
         q_parts.append(f'"{name}"')
     q = " OR ".join(q_parts)
@@ -212,8 +254,10 @@ def count_news_mentions(ticker: str, name: str, days: int = 7) -> dict:
         "apiKey":    NEWS_API_KEY,
     })
     data = _get_json(f"https://newsapi.org/v2/everything?{qp}")
-    if not isinstance(data, dict) or data.get("status") != "ok":
-        return {"total": 0, "sample": []}
+    ok = isinstance(data, dict) and data.get("status") == "ok"
+    _heard("news", ok)
+    if not ok:                      # refused (the free plan's daily limit): unknown, not zero articles
+        return {"total": None, "sample": []}
     
     total = data.get("totalResults") or 0
     sample = []
@@ -236,12 +280,15 @@ def compute_velocity(short_window_count, long_window_count, window_ratio: float)
     Velocity = (short / long_baseline_per_unit_time)
              = (short / (long * window_ratio))
     
-    Velocity 1.0 = flat; 2.0 = 2x normal; 3.0+ = surge."""
+    Velocity 1.0 = flat; 2.0 = 2x normal; 3.0+ = surge.
+    A window that was not answered, or no mention in either window, gives no velocity (null), not a flat 1.0."""
+    if short_window_count is None or long_window_count is None:
+        return {"velocity": None, "interpretation": "NO_READING", "n_short": short_window_count}
     if long_window_count <= 0:
         # If long window is 0 but short isn't, that's also a "new" signal
         if short_window_count > 0:
             return {"velocity": 5.0, "interpretation": "FROM_ZERO", "n_short": short_window_count}
-        return {"velocity": 1.0, "interpretation": "NO_DATA", "n_short": 0}
+        return {"velocity": None, "interpretation": "NO_DATA", "n_short": 0}
     
     expected_short = long_window_count * window_ratio
     if expected_short <= 0.5:
@@ -323,6 +370,32 @@ def lightweight_sentiment(titles: list) -> dict:
     }
 
 
+def _weighted(by_sub):
+    """Weighted posts over the subreddits that answered; None when none did."""
+    got = {sr: (by_sub.get(sr) or {}).get("n_posts") for sr in SUBREDDITS}
+    got = {sr: n for sr, n in got.items() if n is not None}
+    if len(got) < len(SUBREDDITS):          # a part answer would compare unlike weeks and months
+        return None
+    return sum(n * SUBREDDIT_WEIGHTS[sr] for sr, n in got.items())
+
+
+def reddit_today(tickers):
+    """Reddit mentions of the last 24 hours and the 24 hours before, from the counts justhodl-retail-sentiment already
+    publishes (ApeWisdom). Shown beside the board; it does not enter the score, whose windows are 7 and 30 days."""
+    try:
+        doc = json.loads(s3.get_object(Bucket=BUCKET, Key="data/retail-sentiment.json")["Body"].read())
+        at = (doc.get("collection") or {}).get("completed_at")
+        if datetime.now(timezone.utc) - datetime.fromisoformat(str(at)) > timedelta(hours=48):
+            return {"as_of": at, "rows": []}
+        rows = ((doc.get("communities") or {}).get("all-stocks") or {}).get("rows") or []
+    except Exception as e:  # noqa: BLE001
+        print(f"[buzz] retail counts unavailable: {e}")
+        return {"as_of": None, "rows": []}
+    out = [{"ticker": r.get("symbol"), "mentions": r.get("mentions"), "day_before": r.get("mentions_24h_ago")}
+           for r in rows if r.get("symbol") in tickers and isinstance(r.get("mentions"), (int, float))]
+    return {"as_of": at, "source": "ApeWisdom counts kept by justhodl-retail-sentiment", "rows": sorted(out, key=lambda r: -r["mentions"])[:40]}
+
+
 def analyze_ticker(stock: dict) -> dict:
     ticker = stock["symbol"]
     name = stock.get("name") or ""
@@ -337,19 +410,14 @@ def analyze_ticker(stock: dict) -> dict:
             reddit_short[sr] = short
             reddit_long[sr] = long_
         except Exception as e:
-            reddit_short[sr] = {"n_posts": 0, "_err": str(e)[:100]}
-            reddit_long[sr] = {"n_posts": 0}
-        time.sleep(0.2)  # be polite to Reddit
+            reddit_short[sr] = {"n_posts": None, "_err": str(e)[:100]}
+            reddit_long[sr] = {"n_posts": None}
+        if not _asleep("reddit"):
+            time.sleep(0.2)  # be polite to Reddit
     
     # Weighted total
-    reddit_short_weighted = sum(
-        reddit_short.get(sr, {}).get("n_posts", 0) * SUBREDDIT_WEIGHTS[sr]
-        for sr in SUBREDDITS
-    )
-    reddit_long_weighted = sum(
-        reddit_long.get(sr, {}).get("n_posts", 0) * SUBREDDIT_WEIGHTS[sr]
-        for sr in SUBREDDITS
-    )
+    reddit_short_weighted = _weighted(reddit_short)
+    reddit_long_weighted = _weighted(reddit_long)
     reddit_velocity = compute_velocity(reddit_short_weighted,
                                           reddit_long_weighted,
                                           window_ratio=7/30)
@@ -359,16 +427,18 @@ def analyze_ticker(stock: dict) -> dict:
         news_7d = count_news_mentions(ticker, name, days=7)
         news_30d = count_news_mentions(ticker, name, days=30)
     except Exception:
-        news_7d = {"total": 0, "sample": []}
-        news_30d = {"total": 0, "sample": []}
-    news_velocity = compute_velocity(news_7d.get("total", 0),
-                                       news_30d.get("total", 0),
+        news_7d = {"total": None, "sample": []}
+        news_30d = {"total": None, "sample": []}
+    news_velocity = compute_velocity(news_7d.get("total"),
+                                       news_30d.get("total"),
                                        window_ratio=7/30)
     
     # ── Composite velocity (weighted)
-    composite_velocity = round(
-        reddit_velocity["velocity"] * 0.6 + news_velocity["velocity"] * 0.4, 2
-    )
+    parts = [(v["velocity"], w) for v, w in ((reddit_velocity, 0.6), (news_velocity, 0.4)) if v["velocity"] is not None]
+    if not parts:                   # neither source measured this name: no score, instead of the 25 every such name carried
+        return {"ticker": ticker, "name": name, "score": None, "composite_velocity": None, "status": "NO_READING",
+                "reddit_velocity": reddit_velocity, "news_velocity": news_velocity, "stealth_signal": False}
+    composite_velocity = round(sum(v * w for v, w in parts) / sum(w for _v, w in parts), 2)
     
     # ── v3 NEW: Sentiment scoring on sample titles
     # Pool Reddit + News titles
@@ -421,7 +491,7 @@ def analyze_ticker(stock: dict) -> dict:
         "stealth_signal":     stealth,
         "divergence":         divergence,
         "reddit_breakdown_7d": {
-            sr: reddit_short.get(sr, {}).get("n_posts", 0) for sr in SUBREDDITS
+            sr: reddit_short.get(sr, {}).get("n_posts") for sr in SUBREDDITS
         },
         "news_7d_count":      news_7d.get("total"),
         "news_30d_count":     news_30d.get("total"),
@@ -457,6 +527,8 @@ def _thesis(velocity, stealth, price_perf, reddit_v, news_v, sentiment=None, div
 @track_errors
 def handler(event, context):
     started = datetime.now(timezone.utc)
+    for k in _REFUSED:              # a reused container starts afresh
+        _REFUSED[k] = _ANSWERED[k] = 0
     
     universe = get_universe()
     # Dedupe by symbol
@@ -464,11 +536,13 @@ def handler(event, context):
     universe = [u for u in universe if not (u["symbol"] in seen or seen.add(u["symbol"]))]
     print(f"[buzz] universe size: {len(universe)}")
     
-    results = []
+    results, no_reading = [], []
     for i, stock in enumerate(universe):
         try:
             r = analyze_ticker(stock)
-            if r and (r["score"] >= 25 or r["stealth_signal"]):
+            if r and r["score"] is None:
+                no_reading.append(r["ticker"])
+            elif r and (r["score"] >= 25 or r["stealth_signal"]):
                 results.append(r)
         except Exception as e:
             print(f"[buzz] err on {stock['symbol']}: {e}")
@@ -491,6 +565,11 @@ def handler(event, context):
         "duration_s":     round((datetime.now(timezone.utc) - started).total_seconds(), 1),
         "n_universe":     len(universe),
         "n_results":      len(results),
+        "status":         "OK" if results else "NO_READING",
+        "n_no_reading":   len(no_reading),
+        "no_reading":     no_reading,
+        "sources":        {k: {"answered": _ANSWERED[k], "stopped_asking": _asleep(k)} for k in _ANSWERED},
+        "reddit_today":   reddit_today({u["symbol"] for u in universe}),
         "weights": {
             "reddit_in_composite":   0.6,
             "news_in_composite":     0.4,
@@ -502,6 +581,7 @@ def handler(event, context):
         "all_results":    results,
         "notes": (
             "Velocity = short_window_count / (long_window_count * 7/30). "
+            "A name neither source measured has no score and is listed under no_reading. "
             "STEALTH signal = composite velocity >= 2.5 + |7d price perf| < 5%. "
             "These are pre-pump alpha candidates: attention rising while "
             "price hasn't moved yet."

@@ -164,7 +164,8 @@ def cftc(refs,read,at):
     for name in CLASSES:
         values=[Decimal(r['categories'][name]['net_pct_oi_decimal']) for r in baseline]
         current=Decimal(latest['categories'][name]['net_pct_oi_decimal']);sd=None;mean=None
-        contiguous=all(4<=(date.fromisoformat(b['date'])-date.fromisoformat(a['date'])).days<=10 for a,b in zip([*baseline,latest],[*baseline,latest][1:]))
+        # No week may be missing. Two reports a few days apart (the CFTC's holiday calendar: 14 and 16 December 2026) leave no hole.
+        contiguous=all(1<=(date.fromisoformat(b['date'])-date.fromisoformat(a['date'])).days<=10 for a,b in zip([*baseline,latest],[*baseline,latest][1:]))
         if len(values)==260 and contiguous:
             mean=sum(values)/len(values);sd=(sum((x-mean)**2 for x in values)/(len(values)-1)).sqrt()
         stats[name]={'prior_reports':len(values),'current_excluded':True,'contiguous_weekly_reports':contiguous,

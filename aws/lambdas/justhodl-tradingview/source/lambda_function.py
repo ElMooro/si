@@ -52,6 +52,7 @@ from fred_level_io import Collector, body as fred_body, publish as publish_vault
 from fred_level_model import series_for, merge_observation, mark_unavailable
 from price_io import Collector as PriceCollector, refresh_public as refresh_public_prices
 import price_model
+import session_bars
 from indicator_age import aged, policy_rate
 from macro_observations import CURATED_YOY, YOY_CONTRACT, calendar_yoy, valid_yoy_row
 
@@ -60,7 +61,7 @@ FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 POLY_KEY = os.environ.get("POLYGON_KEY", "")
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/tradingview.json"
-MARKER = "tradingview-vault v3.33.0 replayable market observations and dated comparisons"
+MARKER = "tradingview-vault v3.33.1 replayable market observations and dated comparisons"
 JPLG_CONTRACT = "boj-loan-growth-yoy.v1"
 
 s3 = boto3.client("s3")
@@ -1167,7 +1168,7 @@ def _fleet_try(row):
            "source": "fleet:finviz", "adapter": "fleet:finviz",
            "asof": F.get("asof") or "finviz"}
     try:
-        out["chg_pct"] = round(float(fvr.get("change")), 2)
+        out["chg_pct"] = round(float(fvr["change_pct"] if fvr.get("change_pct") is not None else fvr.get("change")), 2)
     except Exception:
         pass
     return out
@@ -1317,8 +1318,10 @@ def boj_level(tgt):
     start = (now.year - 2) * 100 + 1   # 2y window: CO Tankan is QUARTERLY
     for pair in tgt.split("|"):
         db, _, code = pair.partition(":")
+        # quarterly databases (Tankan) take YYYYQQ, 01 to 04; a month such as 202612 is refused with HTTP 400
+        last = now.year * 100 + (now.month + 2) // 3 if db == "CO" else end
         url = (f"https://www.stat-search.boj.or.jp/api/v1/getDataCode"
-               f"?format=json&lang=en&db={db}&startDate={start}&endDate={end}"
+               f"?format=json&lang=en&db={db}&startDate={start}&endDate={last}"
                f"&code={code}")
         try:
             req = urllib.request.Request(url, headers={
@@ -1675,6 +1678,7 @@ def lambda_handler(event, context):
     fmp_vals = fmp_quotes(fmp_syms)
 
     PH("fmp-bulk-done n=%d" % len(fmp_vals))
+    _session = None         # the whole-market session file, read once and only if a quote was not reached
     n_live = n_cached = n_pending = 0
     attempted = 0
     out_of_time = False
@@ -1770,6 +1774,9 @@ def lambda_handler(event, context):
                 row['cached'] = price_identity in _PRICE_LEVELS.reused
             else:
                 price_model.mark_unavailable(row, price_identity)
+                if _session is None:
+                    _session = session_bars.load(s3, S3_BUCKET)
+                session_bars.apply(row, price_identity, _session, datetime.now(timezone.utc))
             row['native_price_attempted_at'] = _PRICE_LEVELS.now.isoformat()
             n_live += row.get('status') == 'LIVE'
             n_cached += row.get('cached') is True
@@ -1996,7 +2003,7 @@ def lambda_handler(event, context):
 
     out = {
         "engine": "justhodl-tradingview",
-        "version": "3.33.0",
+        "version": "3.33.1",
         "price_observation_refresh": {"contract": price_model.CONTRACT, "generated_at": _PRICE_LEVELS.clock().isoformat(),
             "updated_instruments": sorted(":".join(k) for k,v in _PRICE_LEVELS.memo.items() if v),
             "failures": _PRICE_LEVELS.failures, "source_requests": _PRICE_LEVELS.requests},

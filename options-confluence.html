@@ -45,7 +45,8 @@ function card(b){const[c,bgc,lbl]=POS[b.posture]||POS.MIXED;
   const c=d.counts||{};
   let h=`<div class="hd"><h1>⚡ Options Confluence</h1><div class="sub">The 21-engine options/dealer cluster, fused into one net posture per name. Cross-engine agreement is the signal.</div><div class="meta">${(d.generated_at||'').slice(0,16).replace('T',' ')}Z · v${esc(d.version||'')}</div></div>`;
   h+=`<div class="thesis">${esc(d.thesis||'')}</div>`;
-  h+=`<div class="counts"><span class="chip"><b>${c.names||0}</b> names</span><span class="chip"><b>${c.multi_engine||0}</b> multi-engine</span><span class="chip" style="color:var(--vio)"><b>${c.squeeze_fuel||0}</b> squeeze-fuel</span><span class="chip" style="color:var(--grn)"><b>${c.bullish_flow||0}</b> bullish</span><span class="chip" style="color:var(--red)"><b>${c.bearish_flow||0}</b> bearish</span></div>`;
+  if(!c.names)h+=`<div class="sec">No reading today</div><div class="thesis">None of the options engines passed on a name, so this says nothing about the market. The options feed stopped on 7 December 2026.</div>`;
+  else h+=`<div class="counts"><span class="chip"><b>${c.names||0}</b> names</span><span class="chip"><b>${c.multi_engine||0}</b> multi-engine</span><span class="chip" style="color:var(--vio)"><b>${c.squeeze_fuel||0}</b> squeeze-fuel</span><span class="chip" style="color:var(--grn)"><b>${c.bullish_flow||0}</b> bullish</span><span class="chip" style="color:var(--red)"><b>${c.bearish_flow||0}</b> bearish</span></div>`;
   const multi=d.multi_engine_confluence||[];
   if(multi.length){h+=`<div class="sec hero">🎯 Multi-engine confluence <span class="n">— ${multi.length} names where ≥2 options engines agree</span></div><div class="grid">${multi.map(card).join('')}</div>`;}
   const order=['SQUEEZE_FUEL','BULLISH_FLOW','BEARISH_FLOW','COILED','BULLISH_LEAN','BEARISH_LEAN'];

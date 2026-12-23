@@ -266,8 +266,11 @@ def lambda_handler(event, context):
 
     try:
         ts = _latest_batch_timestamp()
-        gkg_url = f"{GDELT_BASE}/{ts}.gkg.csv.zip"
-        rows = _fetch_csv_zip(gkg_url)
+        try:
+            rows = _fetch_csv_zip(f"{GDELT_BASE}/{ts}.gkg.csv.zip")
+        except Exception:  # noqa: BLE001 - the newest batch is listed before its file is served; the one before it is there
+            ts = (datetime.strptime(ts, "%Y%m%d%H%M%S") - timedelta(minutes=15)).strftime("%Y%m%d%H%M%S")
+            rows = _fetch_csv_zip(f"{GDELT_BASE}/{ts}.gkg.csv.zip")
     except Exception as e:
         return {"statusCode": 502, "body": json.dumps({"error": f"GDELT fetch failed: {e}"})}
 

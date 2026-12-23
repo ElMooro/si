@@ -154,6 +154,8 @@ function render(){
     pe.innerHTML=pl.length
       ? `<div class="sechead">Registered &mdash; Form 10-12B filed, not yet trading (${pl.length})</div><div class="grid">`+pl.map(pendCard).join("")+`</div>`
       : '<div class="loading">No pending registrations right now.</div>';
+    const al=DATA.already_listed||[];
+    if(al.length)pe.innerHTML+=`<div class="sechead">Registered, and trading by now (${al.length})</div><div class="grid">`+al.map(pendCard).join("")+`</div>`;
     return;
   }
   let list=[];

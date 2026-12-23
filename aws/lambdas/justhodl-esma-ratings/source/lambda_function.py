@@ -159,6 +159,21 @@ def fetch_actions(parent_ids):
     return acts
 
 
+def rating_paths(paths, cur):
+    """{iso3: {agency: {date: notch}}} from the records in the currency of the agency's current rating only. Foreign
+    and local currency ratings of one agency used to share a line, so it jumped and ended away from the table."""
+    hist = defaultdict(dict)
+    for (c, ag), recs in paths.items():
+        line = {}
+        for ccy, path in recs:
+            if ccy == cur[(c, ag)]["currency"]:
+                for dt, n in path.items():
+                    line.setdefault(dt, n)
+        if line:
+            hist[c][ag] = line
+    return hist
+
+
 def build(event):
     pk = RS.Packet(
         SLUG, "ESMA Rating Platform", "ESMA European Rating Platform — sovereign ratings and rating actions",
@@ -194,10 +209,11 @@ def build(event):
     cur = {}
     tape = []
     monthly_up, monthly_dn = defaultdict(int), defaultdict(int)
-    hist = defaultdict(lambda: defaultdict(dict))   # iso3 -> agency -> date -> notch
+    paths = defaultdict(list)                       # (iso3, agency) -> [(currency, {date: notch})], one per record
     for d in tracked:
         key = (d["_iso3"], d["_agency"])
         A = sorted(acts.get(d["id"], []), key=lambda a: a.get("actionsRacValidityDatetime") or "")
+        path = {}
         last_val, last_val_date, outlook, outlook_date, last_type, last_date = None, None, None, None, None, None
         for a in A:
             t = a.get("actionsActionTypeLabel") or ""
@@ -207,7 +223,7 @@ def build(event):
                 last_val, last_val_date = v, dt
                 n = notch(v)
                 if n is not None:
-                    hist[d["_iso3"]][d["_agency"]][dt] = n
+                    path[dt] = n
             if "outlook" in t.lower() or "watch" in t.lower():
                 outlook, outlook_date = t, dt
             last_type, last_date = t, dt
@@ -219,10 +235,12 @@ def build(event):
                "outlook": outlook or d.get("ratingStatusLabel"), "outlook_date": outlook_date,
                "last_action": last_type or d.get("lastActionTypeLabel"), "last_action_date": last_date,
                "currency": d.get("localForeignCurrencyCode"), "issuer": d.get("issuerName"), "n_actions": len(A)}
+        paths[key].append((rec["currency"], path))
         prev = cur.get(key)
         if prev is None or (rec["currency"] == "FC" and prev["currency"] != "FC") or \
            (rec["currency"] == prev["currency"] and (rec["rating_date"] or "") > (prev["rating_date"] or "")):
             cur[key] = rec
+    hist = rating_paths(paths, cur)
     # consensus per country
     by_c = defaultdict(list)
     for (c, ag), rec in cur.items():

@@ -22,7 +22,9 @@ from cot_universe import UNIVERSE
 
 S3_BUCKET = "justhodl-dashboard-live"
 S3_KEY = "screener/cot-latest.json"
-LOOKBACK_DAYS = 200
+LOOKBACK_DAYS = 1100          # three years of weekly reports for z_score_3y
+SHORT_DAYS = 200             # z_score, the extremes and n_weeks keep to the last half year
+MIN_WEEKS, MIN_WEEKS_3Y = 13, 100
 EXTREME_Z_THRESHOLD = 1.5
 
 s3 = boto3.client("s3", region_name="us-east-1")
@@ -52,6 +54,14 @@ def bank_reports(from_date, bank=None):
                         "commPositionsLongAll": whole(row.get("comm_positions_long_all")),
                         "commPositionsShortAll": whole(row.get("comm_positions_short_all"))})
     return out
+
+
+def zscore(value, nets, least):
+    """The value's distance from the mean of these weeks in standard deviations; None with too few weeks."""
+    if len(nets) < least:
+        return None
+    sd = stdev(nets)
+    return round((value - mean(nets)) / sd, 2) if sd > 0 else None
 
 
 def process_contract(symbol, name, sector, records):
@@ -94,7 +104,14 @@ def process_contract(symbol, name, sector, records):
 
     z_score = None
     extreme = None
-    if len(history) >= 4:
+    full = history
+    try:
+        floor = (datetime.strptime(history[0]["date"], "%Y-%m-%d") - timedelta(days=SHORT_DAYS)).strftime("%Y-%m-%d")
+    except (ValueError, IndexError):
+        floor = ""
+    history = [h for h in full if h["date"] >= floor]
+    z_score_3y = zscore(nc_net_pct_oi, [h["net_pct_oi"] for h in full[:156]], MIN_WEEKS_3Y)
+    if len(history) >= MIN_WEEKS:
         nets = [h["net_pct_oi"] for h in history]
         m = mean(nets)
         try:
@@ -130,8 +147,9 @@ def process_contract(symbol, name, sector, records):
         "comm_short": c_short,
         "comm_net": c_net,
         "z_score": z_score,
-        "z_score_3y": z_score,
+        "z_score_3y": z_score_3y,
         "n_weeks": len(history),
+        "n_weeks_3y": len(full[:156]),
         "extreme_signal": extreme,
         "history": history[:26],
         "history_30d": history[:5],

@@ -439,6 +439,13 @@ def _trim_v3(v, collect=False, _path="", _cut=None):
     return (out, _cut) if collect else out
 
 
+def _days_before(day, n):
+    try:
+        return (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=n)).strftime("%Y-%m-%d")
+    except ValueError:
+        return ""
+
+
 def build_full_surface(all_txns):
     """Emit the ENTIRE analytical surface — every rollup the store supports."""
     buys = [x for x in all_txns if x.get("side") == "buy"]
@@ -499,7 +506,10 @@ def build_full_surface(all_txns):
                               "sells": 0, "sell_value": 0.0})
     for x in all_txns:
         d = (x.get("txn_date") or x.get("filed_at") or "")[:10]
-        if not d:
+        filed = (x.get("filed_at") or "")[:10]
+        # a late or corrected form can report a trade of years ago: it stays in every total, but a chart of recent
+        # days starts no earlier than the window before its filing
+        if not d or (filed and d < _days_before(filed, WINDOW_DAYS)):
             continue
         r = bd[d]
         if x.get("side") == "buy":

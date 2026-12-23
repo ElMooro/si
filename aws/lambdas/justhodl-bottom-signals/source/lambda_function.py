@@ -1079,6 +1079,19 @@ def lambda_handler(event, context):
                              "range_state": "UNRESOLVED",
                              "detail": "analyze err: "
                              + str(_ae)[:90]})
+    # what no route above could read, or read only an old figure of, may be saved already by the symbol directory
+    need = {r["symbol"]: i for i, r in enumerate(rows)
+            if not r.get("resolved") or r.get("stale")}
+    for sym, node in _bsr.saved_copies(need).items():
+        i = need[sym]
+        try:
+            row = analyze(sym, node, rows[i].get("name") or sym)
+        except Exception:  # noqa: BLE001 - the row stays as it was
+            continue
+        if "(DoD)" in str(row.get("chg_str")) and (row.get("data_age_days") or 0) > 4:
+            row.update(stale=True, move_state="STALE", reversal_state=None, trend_state=None)   # a daily copy days behind is no move of today
+        if row.get("resolved") and (not rows[i].get("resolved") or not row.get("stale")):
+            rows[i] = dict(row, via=node["via"])
     resolved = [r for r in rows if r.get("resolved")]
     resolved = [r for r in resolved
                 if not r.get("stale")]

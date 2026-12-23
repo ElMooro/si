@@ -31,6 +31,8 @@
     "data/alpha-atlas.json": ["2026-08-02", "Alpha atlas", "/proven-tools.html", "Proven tools"],
     "data/alpha-triage.json": ["2026-08-04", "Signal triage", "/proven-tools.html", "Proven tools"],
     "data/catalyst-clusters.json": ["2026-09-27", "Catalyst clusters", "/catalyst-calendar.html", "Catalyst calendar"],
+    "investor-debate/_index.json": ["2026-07-14", "Investor debates on single names", null, null],
+    "data/auction-tenor-signals.json": ["2026-09-18", "Treasury auction measurements by maturity", "/auctions.html", "Treasury auctions"],
     "data/polygon-options-flow.json": ["2026-12-10", "Options flow", "/options.html", "Options desk"],
     "data/option-flow-research.json": ["2026-12-10", "Option chains", "/options.html", "Options desk"]
   };

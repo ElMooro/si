@@ -94,6 +94,22 @@ class Tests(unittest.TestCase):
         result=compare(current,old)[0];self.assertEqual(result['eps_change'],1);self.assertEqual(result['eps_change_pct_positive_base'],50)
         for field,value in [('target_period_end','2031-12-31'),('reported_currency','JPY'),('eps_basis','GAAP'),('reported_cik','2'),('reported_currency',None),('received_at',NOW+'T00:00:00Z')]:
             changed=deepcopy(current);changed[0][field]=value;self.assertIsNone(compare(changed,old)[0]['eps_change'],field)
+    def test_provider_that_reports_no_issuer_currency_or_basis_still_records_a_revision(self):
+        # FMP's annual estimates carry only symbol and target date: 1,672 of 1,672 comparisons were empty before 2026-12-23
+        def _obs(values,*stamp):return projection('TEST',acquisition(values,*stamp),NOW)
+        def bare(eps,revenue=100,**more):
+            a=rows(eps)
+            for r in a:
+                for k in ('cik','reportedCurrency','epsBasis'):r.pop(k,None)
+                r.update(epsAvg=eps,epsLow=eps*.9,epsHigh=eps*1.1,revenueLow=revenue*.9,revenueAvg=revenue,revenueHigh=revenue*1.1,**more)
+            return a
+        old=_obs(bare(4),NOW+'T00:00:00Z');new=_obs(bare(5));out=compare(new,old)[0]
+        self.assertEqual(out['status'],'observed_same_target_consensus_change');self.assertEqual(out['eps_change'],1);self.assertEqual(out['eps_change_pct_positive_base'],25)
+        self.assertEqual(out['comparison_scope'],'same_request_symbol_and_target_issuer_currency_basis_unreported')
+        for more in ({'reportedCurrency':'JPY'},{'cik':'2'},{'epsBasis':'GAAP'},{'reportedCurrency':'bad'}):
+            self.assertIsNone(compare(_obs(bare(5,**more)),old)[0]['eps_change'],more)
+        split=compare(_obs(bare(.4)),old)[0];self.assertEqual(split['status'],'possible_share_split_not_compared');self.assertIsNone(split['eps_change'])
+        self.assertEqual(compare(_obs(bare(8,200)),old)[0]['eps_change'],4)  # revenue moved too: a real revision
     def test_zero_and_negative_baselines_have_absolute_change_not_infinite_percent(self):
         for value in [0,-2]:
             a=rows(value);a[0]['epsLow']=-5
@@ -203,7 +219,7 @@ class Tests(unittest.TestCase):
             calls.append(symbol);return {'status':'authorization_unavailable','http_status':403} if len(calls)==1 else acquisition()
         ns['_estimate_fetch']=acquire;ns['lambda_handler']();p=strict(ns['S3'].data['data/estimate-revisions.json'])
         self.assertEqual(len(calls),10);self.assertEqual(p['source_files'],ns['_estimate_source_identity']());self.assertEqual(len(p['source_files']),4)
-        self.assertEqual(p['version'],'3.5.1');self.assertFalse(p['estimate_transport']['follow_redirects'])
+        self.assertEqual(p['version'],'3.5.2');self.assertFalse(p['estimate_transport']['follow_redirects'])
         self.assertEqual(p['estimate_transport'],{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':12,'max_response_bytes':1024*1024})
         self.assertEqual(p['bank_rung']['module'],'bank_originals');self.assertFalse(p['bank_rung']['network_attempted'])
         self.assertEqual((p['bank_rung']['n_bank_originals'],p['bank_rung']['n_live_originals'],p['bank_rung']['n_vintage_refused']),(0,9,0))
@@ -424,7 +440,7 @@ class Tests(unittest.TestCase):
         ns['_estimate_calendar_fetch']=lambda:fmp_calendar_capture(body,datetime.now(timezone.utc).isoformat(),NOW,(date.fromisoformat(NOW)+timedelta(days=75)).isoformat(),UNIVERSE)
         ns['_estimate_fetch']=lambda symbol:acquisition()
         ns['lambda_handler']();p=strict(memory.data['data/estimate-revisions.json'])
-        self.assertEqual(p['version'],'3.5.1');self.assertIn('FMP earnings-calendar',p['calendar_lineage'])
+        self.assertEqual(p['version'],'3.5.2');self.assertIn('FMP earnings-calendar',p['calendar_lineage'])
         self.assertEqual([r['ticker'] for r in p['request_records']],['BIGR','TEST']);self.assertEqual(p['n_tracked'],2)
 
     def test_calendar_errors_echoes_oversize_missing_universe_and_missing_key_cannot_publish_or_retry(self):

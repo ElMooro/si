@@ -3,7 +3,7 @@
  'use strict';
  const CONTRACT='estimate-observations.v1';
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
- const status=x=>({current_or_future_target:'Current or future target',past_target:'Historical target',unidentified:'Target date unavailable',reported_estimate_observation:'Reported estimate',unqualified_record:'Record needs verification',no_unique_comparable_prior_observation:'No unique comparable prior observation',observed_same_target_consensus_change:'Observed same-target consensus change',unavailable:'Provider unavailable',rate_limited:'Provider rate limit',not_attempted_runtime_rate_or_size_limit:'Not attempted: runtime, rate or size limit',invalid_symbol_not_requested:'Invalid symbol: not requested',received:'Empty received response'}[x]||'Unavailable');
+ const status=x=>({current_or_future_target:'Current or future target',past_target:'Historical target',unidentified:'Target date unavailable',reported_estimate_observation:'Reported estimate',unqualified_record:'Record needs verification',no_unique_comparable_prior_observation:'No unique comparable prior observation',observed_same_target_consensus_change:'Observed same-target consensus change',possible_share_split_not_compared:'Possible share split: not compared',unavailable:'Provider unavailable',rate_limited:'Provider rate limit',not_attempted_runtime_rate_or_size_limit:'Not attempted: runtime, rate or size limit',invalid_symbol_not_requested:'Invalid symbol: not requested',received:'Empty received response'}[x]||'Unavailable');
  function rows(packet){
   if(packet.measurement_contract!==CONTRACT){
    const out=[];

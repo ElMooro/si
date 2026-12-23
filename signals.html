@@ -508,6 +508,7 @@ async function loadAaii(){
   let stat='neutral', label='balanced';
   if(ext.is_bullish_extreme) { stat='warn'; label='bullish extreme'; }
   else if(ext.is_bearish_extreme) { stat='good'; label='bearish extreme'; }
+  else if(ext.is_bullish_extreme == null && ext.is_bearish_extreme == null) label='not judged';   // the engine publishes the survey without a verdict
   setStat('card-aaii', stat, label);
   const spread = l.bull_bear_spread || 0;
   set('aaii-headline', fmtSign(spread*100, 0) + '%');
@@ -565,7 +566,8 @@ async function loadOECD(){
   const cli = usa.cli;
   let stat='neutral', label='neutral';
   if(cli > 100.5) { stat='good'; label='expansion'; }
-  else if(cli < 99.5) { stat='warn'; label='slowdown'; }
+  else if(cli != null && cli < 99.5) { stat='warn'; label='slowdown'; }
+  if(cli == null) label='no data';
   setStat('card-oecd', stat, label);
   set('oecd-headline', cli != null ? cli.toFixed(1) : '—');
   setHTML('oecd-blurb', `${d.interpretation || 'OECD CLI fetched.'} <strong>Global avg: ${(d.global_avg_cli||0).toFixed(1)}</strong>.`);
@@ -604,7 +606,8 @@ async function loadOnchain(){
   const mvrv = btc.mvrv;
   let stat='neutral', label='fair value';
   if(mvrv > 2.5) { stat='warn'; label='overheated'; }
-  else if(mvrv < 1) { stat='good'; label='accumulation'; }
+  else if(mvrv != null && mvrv < 1) { stat='good'; label='accumulation'; }
+  if(mvrv == null) label='no data';
   setStat('card-onchain', stat, label);
   set('oc-headline', mvrv != null ? mvrv.toFixed(2) : '—');
   setHTML('oc-blurb', d.interpretation || 'On-chain ratios fetched.');
@@ -618,11 +621,12 @@ async function loadGex(){
   let stat = 'neutral', label = r;
   if(r === 'long_gamma') { stat='good'; label='long gamma'; }
   else if(r === 'short_gamma') { stat='warn'; label='short gamma'; }
-  setStat('card-gex', stat, label);
   const t = d.total_gex;
+  if(t == null) label = 'no data';   // the options feed is off: no reading, not a neutral market
+  setStat('card-gex', stat, label);
   set('gex-headline', t != null ? (t > 0 ? '+' : '') + (t/1e9).toFixed(2) + 'B' : '—');
   setHTML('gex-blurb', d.interpretation || 'GEX computed.');
-  set('gex-meta', `Spot ${(d.spot||0).toFixed(0)} · Zero-γ ${(d.zero_gamma_strike||0).toFixed(0)}`);
+  set('gex-meta', `Spot ${(d.spot||0).toFixed(0)}` + (d.zero_gamma_strike != null ? ` · Zero-γ ${d.zero_gamma_strike.toFixed(0)}` : ''));
   return d;
 }
 async function loadPrices(){
@@ -684,9 +688,13 @@ async function buildRotationMap(){
       if(s.symbol && s.sector) tickerSector[s.symbol] = s.sector;
     }
   }
+  // the setups list above stopped on Aug 4; every insider trade now carries its company's sector
+  for(const x of [].concat((insider && insider.transactions) || [], (insider && insider.big_buys) || [])){
+    if(x.ticker && x.sector) tickerSector[x.ticker] = x.sector;
+  }
   if(insider && insider.clusters){
     for(const c of insider.clusters){
-      const sec = tickerSector[c.ticker] || 'Unknown';
+      const sec = tickerSector[c.ticker] || 'Unknown';   // from the insider file's own rows
       add(sec, 'insider_cluster', Math.max(1, Math.min(3, c.insider_count - 2)));
     }
   }
@@ -777,15 +785,16 @@ async function loadExchangeFlows(){
 async function loadVixCurve(){
   const d = await fetchJSON('/data/vix-curve.json');
   if(!d) { setStat('card-vixcurve','neutral','no data'); set('vc-headline','—'); return null; }
-  const r = d.regime || 'unknown';
-  let stat='neutral', label=r.replace('_', ' ');
-  if(r === 'backwardation') { stat='bad'; label='backwardation'; }
-  else if(r === 'steep_contango') { stat='good'; label='steep contango'; }
-  else if(r === 'mild_contango') { stat='neutral'; label='mild contango'; }
+  // vix-curve 2.0 keeps the levels under `current` and names the regime composite_regime (NORMAL_CONTANGO and so on)
+  const cur = d.current || {}, v30 = d.vix_30d ?? cur.vix, v9 = d.vix_9d ?? cur.vix9d, v3m = d.vix_3m ?? cur.vix3m;
+  const r = String(d.regime || d.composite_regime || 'no data').toLowerCase();
+  let stat='neutral', label=r.replace(/_/g, ' ');
+  if(/backwardat|stress|spike/.test(r)) { stat='bad'; }
+  else if(/^steep_contango/.test(r)) { stat='good'; label='steep contango'; }
   setStat('card-vixcurve', stat, label);
-  set('vc-headline', d.vix_30d != null ? d.vix_30d.toFixed(1) : '—');
-  setHTML('vc-blurb', d.interpretation || 'VIX curve fetched.');
-  set('vc-meta', `9D ${d.vix_9d || '?'} · 30D ${d.vix_30d || '?'} · 3M ${d.vix_3m || '?'}`);
+  set('vc-headline', v30 != null ? v30.toFixed(1) : '—');
+  set('vc-blurb', d.interpretation || d.composite_signal || 'VIX curve fetched.');
+  set('vc-meta', `9D ${v9 ?? '?'} · 30D ${v30 ?? '?'} · 3M ${v3m ?? '?'}`);
   return d;
 }
 

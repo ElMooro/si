@@ -204,7 +204,7 @@ Promise.all([fetch(FEED,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("f
   const rows=(d.asset_ladder||[]).map(r=>{
     const L=r.legs||{},a=r.audit||{},cp=a.compass||{};
     const hotchips=[a.discount&&a.discount.pct_vs_trend!=null?`${a.discount.pct_vs_trend}% ${a.discount.basis||"vs trend"}`:null,
-      a.asymmetry_ratio!=null?`asym ${a.asymmetry_ratio}:1${a.asym_status?" ("+a.asym_status+")":""}`:null,
+      a.asymmetry_ratio>=25?"upside against downside: not measured":a.asymmetry_ratio!=null?`asym ${a.asymmetry_ratio}:1${a.asym_status?" ("+a.asym_status+")":""}`:null,
       a.dd_now_pct!=null?`dd ${a.dd_now_pct}%`:null,
       r.etf_flow?`ETF ${r.etf_flow}`:null,
       r.stress_er_pct!=null?`stress ${r.stress_er_pct>0?"+":""}${r.stress_er_pct}%`:null,
@@ -216,7 +216,7 @@ Promise.all([fetch(FEED,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("f
       return `<div class="leg"><span>${k} <b style="color:var(--tx)">${v==null?"ABSTAIN":pct(v)}</b> · w ${W[k]!=null?(W[k]*100).toFixed(0)+"%":"—"}</span>
         <div class="bar"><i style="width:${(v||0)*100}%"></i></div><span>${esc(desc)}</span></div>`}).join("");
     const audits=[["discount basis",a.discount?.basis],["vs trend",a.discount?.pct_vs_trend!=null?a.discount.pct_vs_trend+"%":null],
-      ["asymmetry",a.asymmetry_ratio!=null?a.asymmetry_ratio+":1":null],["asym status",a.asym_status],
+      ["asymmetry",a.asymmetry_ratio>=25?"not measured: the price is already below this asset's usual worst fall, so there is no downside to divide by. The score still counts it as full marks":a.asymmetry_ratio!=null?a.asymmetry_ratio+":1":null],["asym status",a.asym_status],
       ["drawdown now",a.dd_now_pct!=null?a.dd_now_pct+"%":null],["strategic pctile",a.strategic],
       ["liquidity",a.liquidity],["cycle",a.cycle],["price",cp.price],
       ["Reported annualized ER (unvalidated)",cp.er_1y_pct!=null?cp.er_1y_pct+"%":null],["excess vs cash",cp.excess_vs_cash_pp!=null?cp.excess_vs_cash_pp+"pp":null],

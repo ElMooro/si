@@ -493,7 +493,7 @@ def lambda_handler(event=None,context=None):
         records.append(record)
     selected_indices={index for index,_ in selected}
     prior_ref=_estimate_archive(previous_raw) if previous_raw is not None else None
-    out={'engine':'justhodl-estimate-revisions','version':'3.5.1','measurement_contract':CONTRACT,'source_files':_estimate_source_identity(),
+    out={'engine':'justhodl-estimate-revisions','version':'3.5.2','measurement_contract':CONTRACT,'source_files':_estimate_source_identity(),
          'generated_at':datetime.now(timezone.utc).isoformat(),'acquisition_started_at':checked.isoformat(),'checked_as_of':today,'status':'RESEARCH_ONLY',
          'estimate_transport':{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':12,'max_response_bytes':1024*1024},
          'bank_rung':{'module':'bank_originals','module_identity':_estimate_bank_rung_identity(),

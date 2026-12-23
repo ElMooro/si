@@ -314,16 +314,28 @@ def lambda_handler(event=None, context=None):
 
     # History index: lists every feed with snapshot count + newest 50 timestamps.
     # Powers /audit.html. Scanning DDB on every 5-min run is wasteful, so we
-    # fire once per hour at the top of the hour (when minute < 5). Total
+    # fire once per hour at the top of the hour (when minute < 5), or when the
+    # index is 20 hours old: the engine now runs once a day at 13:05, a minute
+    # that the first rule never meets, so the index stood still from Oct 12. Total
     # output is small (tens of KB) regardless of total snapshot count
     # because we cap recent_timestamps to 50 per feed.
     try:
-        if datetime.now(timezone.utc).minute < 5:
+        if datetime.now(timezone.utc).minute < 5 or _index_age_h() >= 20:
             _build_history_index()
     except Exception as e:
         print(f"[history] index build err: {e}")
 
     return {"statusCode": 200, "body": json.dumps(summary)}
+
+
+def _index_age_h():
+    """Hours since the index was written; a missing or unreadable one counts as old."""
+    try:
+        at = s3.head_object(Bucket=S3_BUCKET, Key="data/history-index.json")["LastModified"]
+        return (datetime.now(timezone.utc) - at).total_seconds() / 3600
+    except Exception as e:
+        print(f"[history] index age unknown: {type(e).__name__}")
+        return 999.0
 
 
 def _build_history_index():
@@ -390,7 +402,9 @@ def _build_history_index():
                     bucket["latest_hash"] = h  # most recent hash
                 bucket["_all_sks"].append(sk)
             last_key = resp.get("LastEvaluatedKey")
-            if not last_key or pages > 100:
+            # 100 pages stopped the scan at 22 of 45 feeds. Now once a day (it used to be meant hourly), so up to 400
+            # pages or 40 seconds; "complete" says whether the end was reached.
+            if not last_key or pages >= 400 or time.time() - started > 40:
                 break
     except Exception as e:
         print(f"[history-index] scan err: {e}")
@@ -414,6 +428,7 @@ def _build_history_index():
         "n_feeds": len(feeds_list),
         "n_snapshots_total": n_total,
         "ddb_pages_scanned": pages,
+        "complete": not last_key,
         "duration_s": round(time.time() - started, 2),
         "feeds": feeds_list,
     }

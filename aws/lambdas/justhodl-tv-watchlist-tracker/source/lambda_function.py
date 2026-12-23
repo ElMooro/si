@@ -40,7 +40,9 @@ POLY = os.environ.get("POLYGON_KEY", "")
 OUT_KEY = "data/tv-watchlist-tracker.json"
 STATE_KEY = "data/tv-watchlist-state.json"
 LISTS_KEY = "data/tv-watchlists.json"
-MAX_SYMBOLS = 250
+MAX_SYMBOLS = 520        # every US-listed name on the lists (487); the bars come from the site's own warehouse
+VERSION = "1.0.1"
+US_VENUES = {"NASDAQ", "NYSE", "AMEX", "ARCA", "NYSEARCA", "BATS", "CBOE", "OTC"}
 MAX_LISTS = 30
 
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -70,18 +72,23 @@ def bare(sym):
     s = str(sym).upper().strip()
     if ":" in s:
         ex, t = s.split(":", 1)
-        if ex in ("BINANCE", "COINBASE", "BITSTAMP", "FX", "OANDA",
-                  "FOREXCOM", "CRYPTO", "INDEX", "TVC", "FRED"):
+        if ex not in US_VENUES:      # ECONOMICS:CABR or LSE:BUYB is not the US share with the same letters
             return None
         s = t
     if not re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", s):
         return None
-    return s.replace(".", "")
+    return s                         # the bars are filed as BRK.B, with the dot
 
 
 def slug(name):
     s = re.sub(r"[^a-z0-9]+", "_", str(name).lower()).strip("_")[:32]
     return s or "list"
+
+
+def pick_symbols(members):
+    """SPY first: it is the yardstick of every list. An alphabetical cut at 250 left out SPY and all names after GAL."""
+    rest = sorted({s for m in members.values() for s in m["symbols"]} - {"SPY"})
+    return (["SPY"] + rest)[:MAX_SYMBOLS]
 
 
 def poly_range(tk, d0, d1):
@@ -119,8 +126,7 @@ def lambda_handler(event, context):
         if syms:
             members[slug(l["name"])] = {"name": l["name"],
                                         "symbols": syms[:80]}
-    uniq = sorted({s for m in members.values() for s in m["symbols"]}
-                  | {"SPY"})[:MAX_SYMBOLS]
+    uniq = pick_symbols(members)
 
     # ── price history: state + backfill + incremental ────────────────
     state = _get(STATE_KEY) or {"prices": {}}
@@ -235,7 +241,7 @@ def lambda_handler(event, context):
         except Exception as e:
             print(f"[tvwl] emit failed: {str(e)[:120]}")
 
-    doc = {"generated_at": now.isoformat(), "version": "1.0",
+    doc = {"generated_at": now.isoformat(), "version": VERSION,
            "status": "LIVE", "n_lists": len(rows),
            "spy": spy_r, "signals_logged": logged,
            "how_to_read": ("Each watchlist = equal-weight basket. "

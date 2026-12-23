@@ -50,6 +50,30 @@ def _tmap(doc, tick_keys=("ticker","symbol","sym","t"), depth=0, out=None):
         for v in doc[:20000]: _tmap(v,tick_keys,depth+1,out)
     return out
 
+def range_place(off_low,off_high):
+    """Where the price sits between the year's low (0) and high (100), from its distance to each in per cent.
+    low = price/(1+off_low/100), high = price/(1+off_high/100). A price outside the reported range has just set a new end of it."""
+    if off_low is None or off_high is None or off_low<=-100 or off_high<=-100: return None
+    low,high=1/(1+off_low/100),1/(1+off_high/100)
+    if high<=low: return None
+    return round(max(0,min(100,100*(1-low)/(high-low))),0)
+
+def revision_directions(*docs):
+    """{TICKER: UP/DOWN}: the newest received forecast for the nearest open year against the one received before it.
+    Estimate Revisions' direction_map is empty by contract; both engines record the comparison per target instead."""
+    out={}
+    for doc in docs:
+        for r in (doc or {}).get("request_records") or []:
+            obs=r.get("observations") or r.get("estimate_observations") or []
+            cmp={c.get("source_index"):c for c in (r.get("comparisons") or r.get("same_target_comparisons") or [])}
+            rows=sorted((o.get("target_period_end"),o.get("source_index")) for o in obs
+                        if o.get("target_status")=="current_or_future_target" and o.get("target_period_end"))
+            for _,i in rows[:2]:
+                p=(cmp.get(i) or {}).get("eps_change_pct_positive_base")
+                if p is not None and abs(p)>=0.5:
+                    out.setdefault(str(r.get("ticker") or "").upper(),{"direction":"UP" if p>0 else "DOWN"}); break
+    return out
+
 def _stage(a20,a50,a200,pos52,perf_h):
     if a200 and a50 and (pos52 or 0)>55: return "STAGE_2_ADVANCE"
     if a200 and not a50: return "STAGE_3_TOP"
@@ -91,6 +115,7 @@ def lambda_handler(event=None, context=None):
             for r in (erdoc.get(key) or []):
                 t=(r.get("ticker") or "").upper() if isinstance(r,dict) else (r if isinstance(r,str) else "")
                 if t: er.setdefault(t,{"direction":dr})
+    if not er: er=revision_directions(_j("data/eps-revision-velocity.json",{}),erdoc)
     bs=_tmap(_j("data/best-setups.json",{}) or {})
     bl=_tmap(_j("data/backlog.json",{}) or {})
     # factor decile memberships: prefer stored ranks file (any of 3 shapes),
@@ -147,7 +172,7 @@ def lambda_handler(event=None, context=None):
         if px<3 or mc_usd<2.5e8: continue
         a20=(r.get("sma20_pct") or 0)>0; a50=(r.get("sma50_pct") or 0)>0; a200=(r.get("sma200_pct") or 0)>0
         lo=r.get("off_52w_low_pct"); hi=r.get("off_52w_high_pct")
-        pos52=round(100*lo/(lo-hi),0) if (lo is not None and hi is not None and (lo-hi)) else None
+        pos52=range_place(lo,hi)
         pe=r.get("pe"); fpe=r.get("fwd_pe"); sec=r.get("sector") or ""
         vp=None
         if pe and 0<pe<400 and bysec.get(sec):
@@ -204,7 +229,7 @@ def lambda_handler(event=None, context=None):
      "laggards_watch": top(lambda c: (c["perf"]["q"] or 0)<-8 and any((cards.get(p) or {}).get("momo_12_1",0) and cards[p]["momo_12_1"]>25 for p in (c.get("peers") or [])),
                            lambda tc:-(tc[1]["perf"]["q"] or 0)),
     }
-    doc={"engine":"justhodl-stock-xray","version":"1.0.0",
+    doc={"engine":"justhodl-stock-xray","version":"1.0.1",
          "generated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
          "n_cards":n,"joins":joins,"boards":boards,"cards":cards,
          "method":("Nightly per-name X-Ray: FinViz 151-col backbone (MA stack/stage/52w/momentum/"

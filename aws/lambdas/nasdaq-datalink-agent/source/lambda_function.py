@@ -56,7 +56,12 @@ DATASETS = {
     },
 }
 
+# The first refusal or time-out of a run. Nasdaq is not asked again in that run: 24 failing calls, three seconds or more
+# apart, could use up the two minutes before anything was published. None outside a run.
+_RUN=None
+
 def fetch_nasdaq(code, limit=24):
+    if _RUN and _RUN.get('refusal'):return dict(_RUN['refusal'])
     try:  # every Nasdaq call goes through ndl_limit: spacing, a small daily cap, never while an engine holds the key
         import ndl_limit as NL
         NL.acquire("agent")
@@ -95,7 +100,9 @@ def fetch_nasdaq(code, limit=24):
                 NL.stop429("agent", "agent got 429")
             except Exception:  # noqa: BLE001
                 pass
-        return error_metadata(e)
+        failure=error_metadata(e)
+        if _RUN is not None and (e.http_status in (401,403,429) or e.reason=='PROVIDER_REQUEST_OR_JSON_FAILED'):_RUN['refusal']=failure
+        return failure
     except Exception:
         return {"error":"PROVIDER_SCHEMA_INVALID"}
 
@@ -139,6 +146,12 @@ def fetch(code,limit=24):
     return {**primary,'provider':'NASDAQ_DATA_LINK','fallback_used':False}
 
 def build_snapshot():
+    global _RUN
+    _RUN={}
+    try:return _build_snapshot()
+    finally:_RUN=None
+
+def _build_snapshot():
     stamp=datetime.now(timezone.utc).isoformat()
     result = {"agent": "nasdaq-datalink-agent", "ts":stamp, "generated_at":stamp, "categories": {},
               "execution_eligible":False}

@@ -153,12 +153,17 @@ def back(v, i, lo):
     return None
 
 
+# Treasury bills' own key beside the instruments. It was "BILL", which is also the ticker of Bill.com Holdings: that stock then had
+# no price, and the first close that printed stopped the whole run (nothing written on 2026-12-23).
+BILLS = "^BILLS"
+
+
 def bench_of(k):
-    return "BILL" if k == "SPY" else "SPY"
+    return BILLS if k == "SPY" else "SPY"
 
 
 def grade_episodes(state, cal, px):
-    """px: {symbol: {"tr": aligned total-return index, "p": aligned price on today's share basis}}, with "SPY" and "BILL".
+    """px: {symbol: {"tr": aligned total-return index, "p": aligned price on today's share basis}}, with "SPY" and BILLS.
     Fills e0/ep (entry), x (exit or latest), ret, ben, days, w (frozen windows), hit (stop or target)."""
     n = len(cal)
     for e in state["eps"]:
@@ -250,7 +255,7 @@ def follow(sid, kind, state, cal, px, rets, start):
     s0 = max(start, first_after(cal, seen["first"]))
     if s0 >= n:
         return {"from": None, "nav": [], "spx": []}
-    bill, spy = rets["BILL"], rets["SPY"]
+    bill, spy = rets[BILLS], rets["SPY"]
     nav, spx, held = [100.0], [100.0], []
     if kind in LISTS:
         eps = []
@@ -447,7 +452,7 @@ def grade_macro(state, cal, px, fred, today):
                 j = first_at_or_after(cal, datetime(due.year, due.month, due.day, 9, 0, tzinfo=ET))
                 if j < n:
                     z, done = j, True
-                s, b = px["SPY"]["tr"], px["BILL"]["tr"]
+                s, b = px["SPY"]["tr"], px[BILLS]["tr"]
                 chg, upto = ((s[z] / s[a]) - (b[z] / b[a])) * 100, cal[z]
                 m["unit"] = "pts over bills"
         elif m["a"] in AXES and m.get("base"):

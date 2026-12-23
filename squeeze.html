@@ -114,7 +114,7 @@ tr:hover td{background:var(--panel2)}
   <!-- TWO COLUMN: CROWDED SHORTS / SHORTS COVERING -->
   <div class="two" style="margin-top:18px">
     <div>
-      <h2 style="margin-top:0">TOP CROWDED SHORTS <span class="sub">FINRA bi-monthly</span></h2>
+      <h2 style="margin-top:0">TOP CROWDED SHORTS <span class="sub">short shares of the free float, 500K shares a day or more</span></h2>
       <div class="cardw"><div id="crowded"><div class="loading">…</div></div></div>
     </div>
     <div>
@@ -126,7 +126,7 @@ tr:hover td{background:var(--panel2)}
   <!-- TWO COLUMN: DTC / COVERING -->
   <div class="two" style="margin-top:18px">
     <div>
-      <h2 style="margin-top:0">HIGH DAYS-TO-COVER <span class="sub">capital trapped short</span></h2>
+      <h2 style="margin-top:0">HIGH DAYS-TO-COVER <span class="sub">days of normal trading to buy back, float 5% short or more</span></h2>
       <div class="cardw"><div id="highdtc"><div class="loading">…</div></div></div>
     </div>
     <div>
@@ -170,10 +170,10 @@ const cflag=(on,n)=>`<span class="cflag ${on?'on':''}" title="${n}">${on?'✓':'
 const stClean=s=>(s||"").replace(/\s+/g,'_');
 
 (async()=>{
-  const [pre,si,sp,fr,mc]=await Promise.all([
+  const [pre,si,sp,fr,mc,fv]=await Promise.all([
     J("squeeze-pretrigger.json"), J("short-interest.json"),
     J("short-pressure.json"), J("finra-short.json"),
-    J("microcap-float-squeeze.json")
+    J("microcap-float-squeeze.json"), J("finviz-short.json")
   ]);
 
   // Squeeze forecast stays unavailable for both legacy and research packets.
@@ -183,24 +183,29 @@ const stClean=s=>(s||"").replace(/\s+/g,'_');
 
   // ---------- CROWDED SHORTS ----------
   const renderSiTable=(rows,el,cols)=>{
-    if(!rows||!rows.length){el.innerHTML=`<div class="empty">no data</div>`;return;}
+    if(!rows||!rows.length){el.innerHTML=`<div class="empty">No reading. The FINRA file no longer publishes this list, and it is not worked out elsewhere. <a href="/short-interest-research.html">Short positions by stock</a></div>`;return;}
     let h=`<table><thead><tr><th>Ticker</th>`+cols.map(c=>`<th class="num">${c[0]}</th>`).join("")+`</tr></thead><tbody>`;
     for(const r of rows.slice(0,15)){
       h+=`<tr><td class="tk">${esc(r.ticker)}</td>`+cols.map(c=>`<td class="num" ${c[2]?`style="color:${c[2](r)};font-weight:700"`:""}>${c[1](r)}</td>`).join("")+`</tr>`;
     }
     el.innerHTML=h+`</tbody></table>`;
   };
-  renderSiTable(si?.top_crowded_shorts,document.getElementById("crowded"),[
+  // The FINRA document no longer publishes ranked lists. The daily market file has short shares of the float and days to buy back
+  // for 5,300 stocks: ranked here among well traded names; over 100% means the count of free shares is wrong, so it is left out.
+  const traded=Object.entries(fv?.by_ticker||{}).map(([ticker,r])=>({ticker,si_pct_float:r.short_float_pct,days_to_cover:r.short_ratio,vol:r.avg_volume}))
+    .filter(r=>r.vol>=500&&r.si_pct_float!=null&&r.si_pct_float<=100);
+  const crowded=si?.top_crowded_shorts||traded.slice().sort((a,b)=>b.si_pct_float-a.si_pct_float);
+  const longest=si?.top_high_dtc||traded.filter(r=>r.si_pct_float>=5&&r.days_to_cover!=null).sort((a,b)=>b.days_to_cover-a.days_to_cover);
+  renderSiTable(crowded,document.getElementById("crowded"),[
     ["SI/Float",r=>fmtPct(r.si_pct_float,1),r=>r.si_pct_float>=30?"var(--red)":r.si_pct_float>=20?"var(--orange)":"var(--txt)"],
     ["DTC",r=>fmtNum(r.days_to_cover,1)],
-    ["Short Vol Trend",r=>fmtZ(r.short_volume_trend)],
   ]);
   renderSiTable(si?.top_squeeze_risk,document.getElementById("squrisk"),[
     ["SI/Float",r=>fmtPct(r.si_pct_float,1),r=>r.si_pct_float>=20?"var(--red)":"var(--txt)"],
     ["DTC",r=>fmtNum(r.days_to_cover,1)],
     ["Risk Score",r=>fmtNum(r.squeeze_score||r.risk_score,1),r=>"var(--orange)"],
   ]);
-  renderSiTable(si?.top_high_dtc,document.getElementById("highdtc"),[
+  renderSiTable(longest,document.getElementById("highdtc"),[
     ["DTC",r=>fmtNum(r.days_to_cover,1),r=>r.days_to_cover>=10?"var(--red)":r.days_to_cover>=6?"var(--orange)":"var(--txt)"],
     ["SI/Float",r=>fmtPct(r.si_pct_float,1)],
   ]);

@@ -106,5 +106,22 @@ class CissStoreTests(unittest.TestCase):
             with self.assertRaises(TimeoutError):store.acquire(s3,'test',url,1)
         self.assertEqual(json.loads(s3.objects[key]),descriptor)
 
+    def test_a_slow_day_keeps_the_last_good_answer_and_still_reports_the_failure(self):
+        s3=MemoryS3();disc,hist=retained(s3);others=sorted(k for k in hist if k!=model.HEAD);slow=others[0]
+        for key,item in hist.items():
+            descriptor={k:v for k,v in item.items() if k!='raw'}
+            s3.objects[model.PREFIX+'cache/'+hashlib.sha256(item['request_url'].encode()).hexdigest()+'.json']=model.encoded(descriptor)
+        by_url={item['request_url']:item for item in [*disc.values(),*hist.values()]}
+        def acquire(client,bucket,url,deadline):
+            if url==hist[slow]['request_url']:raise TimeoutError
+            return by_url[url]
+        with patch.object(store,'acquire',side_effect=acquire):_,_,got,errors=store.collect(s3,'test',5)
+        self.assertEqual(errors[slow],'TimeoutError')
+        self.assertEqual((got[slow]['raw'],got[slow]['acquired_at']),(hist[slow]['raw'],NOW))
+        self.assertEqual(set(got)&set(hist),set(hist))
+        s3.objects={k:v for k,v in s3.objects.items() if '/cache/' not in k}
+        with patch.object(store,'acquire',side_effect=acquire):_,_,got,errors=store.collect(s3,'test',5)
+        self.assertNotIn(slow,got);self.assertEqual(errors[slow],'TimeoutError')
+
 
 if __name__=='__main__':unittest.main()

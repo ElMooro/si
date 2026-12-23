@@ -48,7 +48,7 @@ import json
 import os
 import re
 import time
-import gzip
+import zlib
 import urllib.request
 import urllib.error
 from datetime import datetime, timezone
@@ -114,9 +114,11 @@ def fetch_sec(url, cap=DOC_CAP_BYTES):
         with urllib.request.urlopen(req, timeout=35) as r:
             raw = r.read(cap)
         if raw[:2] == b"\x1f\x8b":
-            raw = gzip.decompress(raw)
+            # a Form 10 is often longer than the cap: a zipped answer cut there is still read as far as it goes
+            raw = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(raw)
         return raw.decode("utf-8", errors="ignore")
-    except Exception:
+    except Exception as e:
+        print(f"[spinoff-desk] filing not read ({type(e).__name__} {getattr(e, 'code', '')}): {url[-60:]}")
         return None
 
 
@@ -146,7 +148,7 @@ def pull_registrations():
         tm = TICK_RE.search(name0)
         ticker = tm.group(1) if tm else None
         # strip the trailing "(TICK) (CIK ...)" decoration from the name
-        clean = re.sub(r"\s*\([A-Z0-9.\-]+\)\s*\(CIK.*$", "", name0).strip()
+        clean = re.sub(r"\s*(?:\([A-Z0-9.\-]+\)\s*)?\(CIK.*$", "", name0).strip()
         # EFTS keeps CIKs in a list ("ciks"); EDGAR archive paths use the
         # CIK with leading zeros stripped.
         ciks = src.get("ciks") or []
@@ -195,12 +197,13 @@ def doc_url(cik, accession, primary):
             f"{cik}/{nodash}/{accession}.txt")
 
 
+# only the words around the name ignore case: the name itself starts with a capital, or "distribution by us" is a parent
 PARENT_RE = re.compile(
-    r"(?:distribution by|wholly[- ]owned subsidiary of|"
+    r"(?i:distribution by|wholly[- ]owned subsidiary of|"
     r"separation from|spin-?off (?:by|from))\s+"
-    r"([A-Z][A-Za-z0-9&.,'\- ]{2,55}?)"
-    r"(?:[,.]|\s+(?:of|will|intends|plc|inc|corp|company|ltd|holdings))",
-    re.IGNORECASE)
+    r"([A-Z][A-Za-z0-9&.'\- ]{2,55}?)"
+    r"(?:[,.;(]|\s+(?i:of|will|intends|plc|inc|corp|company|ltd|holdings)|\s+[a-z]+\s)")
+NOT_A_PARENT = {"parent", "remainco", "spinco", "we", "our", "its", "newco", "form", "company"}
 
 
 def inspect_filing(reg):
@@ -219,8 +222,54 @@ def inspect_filing(reg):
     if pm:
         cand = pm.group(1).strip(" ,.")
         # reject obvious non-names
-        if 3 <= len(cand) <= 55 and not cand.lower().startswith(("the ", "this ")):
+        if 3 <= len(cand) <= 55 and not cand.lower().startswith(("the ", "this ")) and cand.lower() not in NOT_A_PARENT:
             reg["parent"] = cand
+
+
+# ----- which registrations trade by now -----------------------------------------
+SUFFIX_RE = re.compile(r"\b(incorporated|inc|corporation|corp|company|co|limited|ltd|plc|llc|sa|nv|ag|class [ab])\b\.?")
+EXCHANGES = ("NYSE", "NASDAQ", "AMEX", "NYSE AMERICAN", "NYSE ARCA", "CBOE")
+
+
+def name_key(name):
+    s = re.sub(r"\s*\(CIK.*$", "", str(name or "")).lower()
+    s = re.sub(r"\s*/.*$", "", s)
+    return re.sub(r"[^a-z0-9]+", " ", SUFFIX_RE.sub(" ", s.replace(",", " "))).strip()
+
+
+def listings():
+    """{company name: (symbol, exchange)} for shares on a US exchange, from the system's own daily list of listed
+    companies (the factor book's index).  A name two listings share is left out.  {} when the list can't be read."""
+    try:
+        import bank_enrich
+        idx = bank_enrich.index() or {}
+        ident = idx.get("identity") or {}
+        out, twice = {}, set()
+        for i, sym in enumerate(idx.get("symbols") or []):
+            if ident["exchange"][i] not in EXCHANGES or any((ident.get(k) or {}) and ident[k][i] for k in (
+                    "is_etf", "is_otc", "is_fund", "is_preferred", "is_warrant_unit", "is_shell", "is_debt_or_structured")):
+                continue
+            k = name_key(ident["name"][i])
+            if k in out:
+                twice.add(k)
+            if k:
+                out[k] = (sym, ident["exchange"][i])
+        return {k: v for k, v in out.items() if k not in twice}
+    except Exception as e:
+        print(f"[spinoff-desk] list of listed companies not read: {type(e).__name__}")
+        return {}
+
+
+def split_listed(pending, listed):
+    """(still pending, already listed): a registration whose company now trades on a US exchange is not pending."""
+    still, trades = [], []
+    for r in pending:
+        hit = listed.get(name_key(r.get("name")))
+        if hit:
+            trades.append({**r, "ticker": hit[0], "exchange": hit[1]})
+        else:
+            still.append(r)
+    return still, trades
 
 
 # ----- FMP enrichment --------------------------------------------------------
@@ -461,6 +510,8 @@ def lambda_handler(event, context):
     pending = _dedup(
         pending, lambda r: r.get("cik") or (r.get("name") or "").strip().lower() or None)
 
+    pending, now_listed = split_listed(pending, listings())
+
     # inspect filings for the trading set (confirm spin-off + parent)
     for r in trading[:MAX_DOC_FETCH]:
         inspect_filing(r)
@@ -575,6 +626,12 @@ def lambda_handler(event, context):
         })
     pend_out.sort(key=lambda x: x["filed_date"], reverse=True)
 
+    already_listed = sorted(({
+        "name": r["name"], "symbol": r["ticker"], "exchange": r["exchange"], "cik": r["cik"], "filed_date": r["filed_date"],
+        "filing_url": doc_url(r["cik"], r["accession"], r.get("primary_doc", "")) or "",
+        "note": "Registered with the SEC and trading by now. The SEC's list gives no ticker or no price, so it is not scored.",
+    } for r in now_listed), key=lambda x: x["filed_date"], reverse=True)
+
     scores = [s["spinoff_score"] for s in spins]
     summary = {
         "n_filings_scanned": len(regs),
@@ -582,6 +639,7 @@ def lambda_handler(event, context):
         "n_fresh": len(fresh),
         "n_seasoned": len(seasoned),
         "n_pending": len(pend_out),
+        "n_already_listed": len(already_listed),
         "best_score": max(scores) if scores else None,
         "median_score": (round(sorted(scores)[len(scores) // 2], 1)
                          if scores else None),
@@ -605,6 +663,7 @@ def lambda_handler(event, context):
         "fresh_spinoffs": fresh,
         "seasoned_spinoffs": seasoned,
         "pending_registrations": pend_out,
+        "already_listed": already_listed,
         "method": ("Spin-offs sourced from SEC EDGAR Form 10-12B "
                    "registrations; tickers parsed from the filing index, "
                    "priced and screened on FMP, parent lifted from the "
@@ -613,7 +672,9 @@ def lambda_handler(event, context):
                    "size, analyst neglect, post-spin drawdown, insider "
                    "confirmation and fundamental health. No fabricated data; "
                    "filings whose ticker cannot be confirmed are listed as "
-                   "pending, never guessed."),
+                   "pending, never guessed; a registered company found in "
+                   "the system's list of exchange-listed companies moves to "
+                   "already_listed."),
     }
 
     try:

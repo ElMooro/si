@@ -68,10 +68,11 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from html.parser import HTMLParser
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 S3_BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "data/cb-stance.json"
+CALENDAR_KEY = "data/fomc-reaction.json"   # holds the Fed's published meeting calendar
 
 FED_MONETARY_RSS = "https://www.federalreserve.gov/feeds/press_monetary.xml"
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
@@ -334,6 +335,43 @@ def fetch_or_cache_statement(item):
 # COMPOSITE
 # ═══════════════════════════════════════════════════════════════════════════
 
+def earlier_scores(have, limit=6):
+    """Statements scored in the past that the Fed's short news feed no longer lists, from this engine's own cache."""
+    try:
+        doc = json.loads(s3.get_object(Bucket=S3_BUCKET, Key=CALENDAR_KEY)["Body"].read())
+        days = [str(m.get("end_date") or "").replace("-", "") for m in (doc.get("calendar") or {}).get("meetings") or []]
+    except Exception as e:
+        print(f"  calendar err: {str(e)[:80]}")
+        return []
+    today = datetime.now(timezone.utc).strftime("%Y%m%d")
+    out = []
+    for day in sorted({d for d in days if len(d) == 8 and d <= today and d not in have}, reverse=True)[:12]:
+        if len(out) >= limit:
+            break
+        try:
+            c = json.loads(s3.get_object(Bucket=S3_BUCKET, Key=cache_key_for(day))["Body"].read())
+        except Exception:
+            continue
+        sc = c.get("score") or {}
+        if sc.get("err") or sc.get("hawkish_score") is None:
+            continue
+        out.append({"date": day, "title": c.get("title"), "url": c.get("url"), "pubDate": None, **sc, "from_cache": True})
+    return out
+
+
+def nice_day(d):
+    try:
+        return datetime.strptime(str(d), "%Y%m%d").strftime("%b %d, %Y").replace(" 0", " ")
+    except ValueError:
+        return str(d)
+
+
+def unscored_since(statements, latest_date):
+    """Dates of statements published after the last one that has a score."""
+    return sorted({str(r.get("date")) for r in statements
+                   if r.get("hawkish_score") is None and str(r.get("date") or "") > str(latest_date or "")})
+
+
 def classify_shift(delta):
     if delta is None: return "NO_PRIOR"
     if delta >= 15: return "HAWKISH_PIVOT"
@@ -439,6 +477,7 @@ def lambda_handler(event, context):
                       f"action={r.get('policy_action')} guidance={r.get('forward_guidance')}")
 
     # Sort by date desc (most recent first)
+    statements.extend(earlier_scores({r.get("date") for r in statements if r.get("hawkish_score") is not None}))
     statements.sort(key=lambda r: r.get("date", ""), reverse=True)
     scored = [r for r in statements if r.get("hawkish_score") is not None]
 
@@ -455,6 +494,14 @@ def lambda_handler(event, context):
     delta = (latest["hawkish_score"] - prior_scored["hawkish_score"]) if prior_scored else None
     shift_cls = classify_shift(delta)
     regime, regime_signal = classify_regime(latest["hawkish_score"], shift_cls)
+    last_delta, awaiting = delta, unscored_since(statements, latest.get("date"))
+    if awaiting:
+        # A score of an older meeting is not today's stance.
+        regime = "UNKNOWN"
+        regime_signal = (f"No reading: {len(awaiting)} newer statement{'s' if len(awaiting) > 1 else ''} "
+                         f"(latest {nice_day(awaiting[-1])}) could not be scored. "
+                         f"The last one scored is from {nice_day(latest.get('date'))}.")
+        delta, shift_cls = None, "NO_READING"
 
     # ─── Build payload ───
     payload = {
@@ -486,6 +533,8 @@ def lambda_handler(event, context):
             "prior_hawkish_score": prior_scored.get("hawkish_score") if prior_scored else None,
             "delta_hawkish_score": delta,
             "shift_classification": shift_cls,
+            "last_scored_delta": last_delta,
+            "statements_not_scored": awaiting,
             "regime": regime,
             "regime_signal": regime_signal,
             "recent_statements": [
@@ -512,7 +561,7 @@ def lambda_handler(event, context):
 
     # ─── Telegram on regime change or new statement ───
     alert_sent = False
-    if payload["regime_changed_from_prior"] or payload["new_statement_since_last_run"]:
+    if not awaiting and (payload["regime_changed_from_prior"] or payload["new_statement_since_last_run"]):
         latest_info = payload["fed"]["latest_statement"]
         lines = [f"🏦 *Fed FOMC Stance · {datetime.now(timezone.utc).strftime('%b %d')}*\n",
                   f"⚡ {regime}",

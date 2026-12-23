@@ -72,7 +72,7 @@ import boto3
 from managed_secret import managed_secret
 
 ENGINE = "justhodl-fmp-bank"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/fmp-bank/"
 STATE_KEY = ROOT + "_state/state.json"
@@ -84,7 +84,8 @@ BUDGET_S = int(os.environ.get("FMP_BANK_BUDGET_S", "780") or 780)
 PACE_S = float(os.environ.get("FMP_BANK_PACE_S", "0.25") or 0.25)
 EOD_FLOOR = os.environ.get("FMP_EOD_FLOOR", "2000-01-01")
 YEAR_FLOOR = int(os.environ.get("FMP_YEAR_FLOOR", "1985") or 1985)
-REFRESH_YEARS = 2                      # newest N fiscal years are re-pulled every run
+REFRESH_YEARS = 2                      # this fiscal year and the one before (and next year's, already running for many companies) are re-pulled every run
+STATEMENT_BULKS = 3                    # the first three of DATED: income statement, balance sheet, cash flow
 MAX_BYTES = int(os.environ.get("FMP_BANK_MAX_BYTES", "3000000000") or 3_000_000_000)
 BANDWIDTH_HOLD_S = int(os.environ.get("FMP_BANK_BANDWIDTH_HOLD_S", "72000") or 72000)   # v1.3.0: a "Bandwidth Limit Reach" answer parks the bank for 20 h   # raw bytes; gz lands in /tmp (ephemeral 4 GB)
 TMP = "/tmp/fmp-bank.csv.gz"
@@ -340,9 +341,15 @@ def _dated_jobs(state, cur_year):
     for k in [k for k, d in done.items() if str(d.get("verdict", "")) not in ("ok", "empty", "http404", "http400")]:
         del done[k]                                                  # v1.2.0: transient verdicts recorded as done by v1.0/1.1 are re-queued
     jobs = []
-    for y in range(cur_year, YEAR_FLOOR - 1, -1):
+    # A company whose fiscal year closes in January to September files under NEXT year's number long before December
+    # (NVIDIA, Walmart, Microsoft: fiscal 2027 in calendar 2026), so that year is asked too: its three statements right
+    # after this year's, the rest after this year's. The run stays inside the same time and byte budget.
+    core = DATED[:STATEMENT_BULKS]
+    order = [(y, eps) for eps in (core, DATED[STATEMENT_BULKS:]) for y in (cur_year, cur_year + 1)]
+    order += [(y, DATED) for y in range(cur_year - 1, YEAR_FLOOR - 1, -1)]
+    for y, endpoints in order:
         refresh = y >= cur_year - REFRESH_YEARS + 1
-        for ep, has_period in DATED:
+        for ep, has_period in endpoints:
             for p in (PERIODS if has_period else ["year"]):
                 k = "%s/%d/%s" % (ep, y, p)
                 d = done.get(k)

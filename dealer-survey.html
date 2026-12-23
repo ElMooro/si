@@ -90,6 +90,7 @@ async function load(){
 function render(d){
   const latest=d.latest_survey||{};
   const history=d.history||[];
+  const yr=/\/markets\/survey\/(\d{4})\//.exec(latest.source_url||""),old=yr&&+yr[1]<new Date().getFullYear()-(new Date().getMonth()<3?1:0)?yr[1]:"";
   document.getElementById("content").innerHTML=`
     <div class="info-banner">
       <strong>What this tracks.</strong> The NY Fed surveys 25 primary dealers before each FOMC meeting, asking them to forecast policy rate paths, balance-sheet trajectory, and inflation expectations. Their consensus has historically pre-figured Fed actions. This Lambda discovers new survey PDFs as they're published; the detailed expectation extraction is currently a roadmap item (PDF parsing layer).
@@ -102,7 +103,7 @@ function render(d){
     </div>
 
     <div class="latest-card">
-      <h2>📄 Latest survey</h2>
+      <h2>📄 ${old?"Last survey found: "+old+". Nothing newer was found, so this is no current reading.":"Latest survey"}</h2>
       <div class="row">
         <div class="label">FOMC date</div>
         <div>${latest.fomc_date||"<em style='color:var(--text-muted)'>not extracted (PDF parsing pending)</em>"}</div>

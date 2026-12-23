@@ -425,7 +425,7 @@ def fetch_ecb_series(dataset, key):
 ECB_SERIES_MAP = {
     "ILM_CLAIMS_FX":  ("ILM",  "W.U2.C.A030000.U2.Z06"),
     "ILM_LIAB_EUR":   ("ILM",  "W.U2.C.L060000.U4.EUR"),
-    "CISS_US":        ("CISS", "D.US.Z0Z.4F.EC.SS_CI.IDX"),
+    "CISS_US":        ("CISS", "D.US.Z0Z.4F.EC.SS_CIN.IDX"),  # the old SS_CI ended 2025-05-02
     "CISS_EA":        ("CISS", "D.U2.Z0Z.4F.EC.SS_CIN.IDX"),  # NEW CISS for EA
     "CISS_CN":        ("CISS", "D.CN.Z0Z.4F.EC.SS_CIN.IDX"),  # NEW CISS for CN
 }

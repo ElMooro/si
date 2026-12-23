@@ -43,7 +43,7 @@ import zipfile
 import mf_catalog as C
 
 ENGINE = "justhodl-manufacturing"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/manufacturing.json"
 HISTORY = "data/manufacturing/history.json"
@@ -628,7 +628,8 @@ def build(src, now, log=print, market=None):
                      "book_to_bill": rnd(m["book_to_bill"].get(i), 2), "regional": rnd(reg_level.get(i), 1),
                      "payrolls": rnd(emp.get(i), 0), "hours": rnd(hrs.get(i), 1),
                      "metals_yoy": yoy(metal), "steel_price_yoy": yoy(steel),
-                     "score": rnd(to_score(fwd[i]), 1) if i in fwd else None,
+                     # a month past the headline month still lacks its orders, so its score is not comparable yet
+                     "score": rnd(to_score(fwd[i]), 1) if i in fwd and i_f is not None and i <= i_f else None,
                      "strength": rnd(to_score(strength[i]), 1) if i in strength else None,
                      "rec": int(rec.get(i) or 0)})
     world_hist = {}

@@ -6,21 +6,27 @@
  const num=v=>number(v)===null?'—':number(v).toLocaleString('en-US',{maximumFractionDigits:3});
  const path=k=>typeof k==='string'&&/^data\/(evidence|global-liquidity-research|report-research)\/[A-Za-z0-9_./-]+$/.test(k)&&!k.includes('..')?'/'+k:null;
  const link=(key,label)=>path(key)?`<a href="${esc(path(key))}" target="_blank" rel="noopener">${esc(label)}</a>`:'Unavailable';
- const age=(stamp,now)=>{const value=Date.parse(stamp);return Number.isFinite(value)?(now-value)/86400000:Infinity;};
- const recent=(stamp,now,days)=>age(stamp,now)>=0&&age(stamp,now)<=days;
+ // The engine runs once a weekday (14:00 UTC) on the inputs collected the afternoon before (15:31 UTC), so on time an
+ // input is up to 47 hours old just before the next run. Saturday and Sunday have no run and do not count.
+ const RUN_DAYS=26/24,INPUT_DAYS=48/24;
+ const inTime=(stamp,now,days)=>{
+  const start=Date.parse(stamp);if(!Number.isFinite(start)||start>now||now-start>5*86400000)return false;
+  let off=0;for(let t=start;t<now;t+=3600000)if([0,6].includes(new Date(t).getUTCDay()))off+=Math.min(3600000,now-t);
+  return now-start-off<=days*86400000;
+ };
  const dayFresh=(stamp,now,days)=>{const day=Date.parse(stamp);const elapsed=Math.floor(now/86400000)-Math.floor(day/86400000);return Number.isFinite(day)&&elapsed>=0&&elapsed<=days;};
  function currentFresh(p,now){
-  if(!recent(p.generated_at,now,26/24)||!recent(p.source_generated_at,now,26/24)||p.three_bank_subtotal?.status!=='descriptive')return false;
+  if(!inTime(p.generated_at,now,RUN_DAYS)||!inTime(p.source_generated_at,now,INPUT_DAYS)||p.three_bank_subtotal?.status!=='descriptive')return false;
   return ['WALCL','ECBASSETSW','JPNASSETS'].every(sid=>{
    const c=p.three_bank_subtotal.components?.[sid];if(!c)return false;
    return [c.balance,c.fx].filter(Boolean).every(r=>r.status==='descriptive'&&dayFresh(r.selected?.effective_observation_date,now,Number(r.max_carry_age_days)))&&
-    [sid,c.fx_series_id].filter(Boolean).every(id=>p.series?.[id]?.available===true&&recent(p.series[id].acquired_at,now,26/24));
+    [sid,c.fx_series_id].filter(Boolean).every(id=>p.series?.[id]?.available===true&&inTime(p.series[id].acquired_at,now,INPUT_DAYS));
   });
  }
  function rowFresh(row,p,now){
   row=row||{};
   const limits={D:10,W:21,BW:35,M:100,Q:200,SA:370,A:550};
-  return row.available===true&&recent(p.generated_at,now,26/24)&&recent(p.source_generated_at,now,26/24)&&recent(row.acquired_at,now,26/24)&&dayFresh(row.date,now,limits[row.frequency]||0);
+  return row.available===true&&inTime(p.generated_at,now,RUN_DAYS)&&inTime(p.source_generated_at,now,INPUT_DAYS)&&inTime(row.acquired_at,now,INPUT_DAYS)&&dayFresh(row.date,now,limits[row.frequency]||0);
  }
  function table(headers,rows){return `<div class="table"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;}
  function components(snapshot,packet){

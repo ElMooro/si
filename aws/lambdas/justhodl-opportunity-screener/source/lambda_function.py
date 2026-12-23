@@ -91,6 +91,21 @@ def extract_picks(jdata):
     return dedup
 
 
+def beat_streaks(doc):
+    """Serial beaters from the PEAD detector (data/pead-signals.json): four reported quarters or more in a row above the
+    forecast.  data/earnings-pead.json became a research record without picks, which left this test empty."""
+    out = []
+    for r in (doc.get("all_qualifying") if isinstance(doc, dict) else None) or []:
+        m = r.get("metrics") if isinstance(r, dict) else None
+        if not isinstance(m, dict) or (num(m.get("streak")) or 0) < 4:
+            continue
+        since, drift = num(m.get("days_since_earnings")), num(m.get("post_earnings_drift_pct"))
+        out.append({"symbol": r.get("symbol"), "sector": m.get("sector"), "market_cap": m.get("market_cap"),
+                    "beat_streak": m.get("streak"), "latest_surprise_pct": m.get("latest_beat_pct"),
+                    "drift_active": since is not None and since <= 60 and drift is not None and drift > 0})
+    return out
+
+
 def num(v):
     try:
         f = float(v)
@@ -188,6 +203,7 @@ def lambda_handler(event, context):
 
     bagger = read_json("data/bagger-engine.json") or {}
     pead = read_json("data/earnings-pead.json") or {}
+    pead_rows = extract_picks(pead) or beat_streaks(read_json("data/pead-signals.json"))
     epsrev = read_json("data/eps-revision-velocity.json") or {}
     revacc = read_json("data/revenue-acceleration.json") or {}
     mom = read_json("data/momentum-breakout.json") or {}
@@ -257,7 +273,7 @@ def lambda_handler(event, context):
         r["signals"].append(msg)
 
     # earnings-pead — serial estimate-beat streak + drift
-    for d in extract_picks(pead):
+    for d in pead_rows:
         sy = sym_of(d)
         if not sy:
             continue
@@ -391,8 +407,8 @@ def lambda_handler(event, context):
         if rg is not None:
             rg = rg * 100 if abs(rg) <= 5 else rg
             growth_bits.append(f"{rg:+.0f}% revenue growth")
-        why = (f"Confirmed by {n_eng} independent engine"
-               f"{'s' if n_eng != 1 else ''} ({', '.join(engines)}). "
+        why = ((f"Confirmed by {n_eng} engines" if n_eng > 1 else "Named by one engine")
+               + f" ({', '.join(engines)}). "
                + "; ".join(r["signals"][:3]).capitalize() + ". ")
         if tier != "unknown":
             why += f"A {fmt_b(mcap)} {tier}-cap"
@@ -491,7 +507,8 @@ def lambda_handler(event, context):
         "elapsed_s": round(time.time() - t0, 2),
         "ok": len(board) >= 5,
         "headline": (
-            f"Boom Board: {len(board)} cross-confirmed opportunities — "
+            f"Boom Board: {len(board)} names, "
+            f"{sum(b['n_engines_confirming'] > 1 for b in board)} confirmed by two engines or more — "
             f"{len(microcap_rockets)} micro-cap rockets, "
             f"{len(serial_beaters)} serial estimate-beaters, "
             f"{len(hidden_growth)} under-priced growers."),
@@ -520,7 +537,7 @@ def lambda_handler(event, context):
             "playbook": metals_note,
         },
         "housing": house,
-        "sources": ["bagger-engine", "earnings-pead",
+        "sources": ["bagger-engine", "pead-signals",
                     "eps-revision-velocity", "revenue-acceleration",
                     "momentum-breakout", "stock-screener",
                     "commodity-curves", "construction-housing"],

@@ -210,10 +210,24 @@ def _vec_at(seriesmap, date):
     except Exception as e:
         print("[vec]",date,str(e)[:50]); return None
 
+def _no_borrowed_returns(lib):
+    """An asset without prices on the day of a crisis took the returns of its first priced day instead
+    (bitcoin in 2008 and 2011). Two crises with the very same returns show it: both go."""
+    crises=lib.get("crises") or []
+    for sym in {k for c in crises for k in c.get("fwd") or {}}:
+        seen={}
+        for c in crises:
+            v=(c.get("fwd") or {}).get(sym)
+            if v: seen.setdefault(json.dumps(v,sort_keys=True),[]).append(c)
+        for same in seen.values():
+            if len(same)>1:
+                for c in same: c["fwd"].pop(sym,None)
+    return lib
+
 def _crisis_analogs():
     cached=_s3json(ANALOG_KEY)
     if cached and (datetime.now(timezone.utc)-datetime.fromisoformat(cached["computed_at"])).days<30:
-        return cached
+        return _no_borrowed_returns(cached)
     t0=time.time()
     sm={nm:_fred_hist(nm) for nm in ("BAA10Y","DGS10","VIXCLS","T10Y2Y","DTWEXBGS")}
     px={sym:dict(_fmp_hist(sym)) for sym in ("SPY","TLT","GLD","HYG","BTCUSD")}
@@ -221,6 +235,8 @@ def _crisis_analogs():
         ser=sorted(px[sym].items())
         i=next((k for k,(d,_) in enumerate(ser) if d>=date),None)
         if i is None or i>=len(ser): return {}
+        # no price within ten days of the crisis: the asset did not trade (or isn't recorded) then
+        if (datetime.fromisoformat(ser[i][0][:10])-datetime.fromisoformat(date)).days>10: return {}
         base=ser[i][1]; out={}
         for lbl,n in (("d21",21),("d63",63),("d126",126)):
             if i+n<len(ser): out[lbl]=round(100*(ser[i+n][1]/base-1),1)

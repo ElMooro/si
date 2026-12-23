@@ -629,6 +629,13 @@ def lambda_handler(event=None, context=None):
                       "factor4": f4, "factor4_note": note,
                       "context": {}})
 
+    # two rising figures do not conflict: they fall between the stage limits
+    for p in pairs:
+        up = (p["value"].get("yoy_pct"), p["volume"].get("vs_baseline_pct"))
+        if p["stage"] == "MIXED" and None not in up and min(up) >= 0:
+            p["why"] = ("value and volume both rise, but the two figures fall "
+                        "between the stage limits — watch next prints")
+
     # attach factor-4 to the original pairs
     F4MAP = {"KR-semis": "semis", "TW-semis": "semis",
              "AU-iron": "mining", "QA-lng": "gas_stocks",

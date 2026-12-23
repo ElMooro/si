@@ -1863,7 +1863,7 @@ def get_options_data():
 
 
 
-            'pc_ratio': pc, 'sentiment': 'BULLISH' if pc < 0.7 else ('BEARISH' if pc > 1.2 else 'NEUTRAL'),
+            'pc_ratio': pc, 'sentiment': 'NO_DATA' if not s['n'] else 'BULLISH' if pc < 0.7 else ('BEARISH' if pc > 1.2 else 'NEUTRAL'),
 
 
 
@@ -1883,6 +1883,9 @@ def get_options_data():
 
 
 
+    for f in flows:                                  # no contract read is no reading, and no call on it
+        if not f['contracts_analyzed']:
+            f['pc_ratio'] = None                     # the volume sums stay 0 beside contracts_analyzed 0: other engines divide by them
     flows.sort(key=lambda x: x['call_volume']+x['put_volume'], reverse=True)
 
 
@@ -2389,6 +2392,30 @@ def get_gamma_exposure():
 
 
 
+def issuer_flows(now=None):
+    """{ticker: flow fields} from data/etf-true-flows.json, for funds with a complete five-day window that ended in the
+    last ten days; {} when it can't be read."""
+    out = {}
+    try:
+        import boto3
+        raw = boto3.client('s3', region_name='us-east-1').get_object(Bucket=os.environ.get('S3_BUCKET') or 'justhodl-dashboard-live', Key='data/etf-true-flows.json')['Body'].read()
+        rows = json.loads(raw).get('by_etf') or {}
+        since = ((now or datetime.utcnow()) - timedelta(days=10)).strftime('%Y-%m-%d')
+        for t, r in rows.items():
+            w = {k: ((r.get('flow_windows') or {}).get(k) or {}) for k in ('1d', '5d', '20d')}
+            v = {k: float(x['value_decimal']) if x.get('status') == 'complete_descriptive_estimate' and x.get('value_decimal') is not None else None for k, x in w.items()}
+            end = str(w['5d'].get('end_date') or '')
+            if v['5d'] is None or end < since: continue
+            ident, f5 = r.get('identity') or {}, v['5d']
+            out[t] = {'flow_1d': None if v['1d'] is None else round(v['1d']), 'flow_5d': round(f5), 'flow_20d': None if v['20d'] is None else round(v['20d']),
+                'nav': round(float(ident['nav_decimal']), 2) if ident.get('nav_decimal') else None, 'shares_outstanding': r.get('shares_outstanding'),
+                'flow_direction': 'INFLOW' if f5 > 50000000 else ('OUTFLOW' if f5 < -50000000 else 'FLAT'),
+                'flow_as_of': end, 'flow_source': 'issuer share counts'}
+    except Exception as ex:
+        print('own fund flows not read:', type(ex).__name__)
+    return out
+
+
 def get_fund_flows():
 
 
@@ -2859,10 +2886,14 @@ def get_fund_flows():
 
 
 
-    # The flow source answered for some funds only, or for none: a fund it left out has no reading, not a flow of zero.
+    # The paid flow source stopped on Dec 9 2026. Funds it no longer answers for are read from the system's own daily fund
+    # flows (each issuer's reported shares x its own NAV); a fund neither covers has no reading, not a flow of zero.
+    own = None
     for e in etf_flows:
-        if not e['flow_history']:
-            e.update(flow_1d=None, flow_5d=None, flow_20d=None, nav=e['nav'] or None, shares_outstanding=e['shares_outstanding'] or None, flow_direction='NO_DATA')
+        if e['flow_history']: continue
+        own = issuer_flows() if own is None else own
+        if e['ticker'] in own: e.update(own[e['ticker']]); continue
+        e.update(flow_1d=None, flow_5d=None, flow_20d=None, nav=e['nav'] or None, shares_outstanding=e['shares_outstanding'] or None, flow_direction='NO_DATA')
     etf_flows.sort(key=lambda x: (x['flow_5d'] is not None, x['flow_5d'] or 0), reverse=True)
     all_flows, etf_flows = etf_flows, [e for e in etf_flows if e['flow_5d'] is not None]
 

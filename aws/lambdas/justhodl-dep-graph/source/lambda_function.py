@@ -72,6 +72,80 @@ def get_root_html_files():
         return []
 
 
+MANIFEST_KEY = "data/engine-manifest.json"
+
+# Outside suppliers an engine's source names (the same signatures as justhodl-provenance-rollup, which reads the result).
+PROVIDER_SIGS = {
+    "fred": r"stlouisfed\.org|FRED_API",
+    "polygon": r"polygon\.io",
+    "sec": r"sec\.gov|efts\.sec",
+    "nyfed": r"newyorkfed\.org",
+    "ecb": r"ecb\.europa\.eu",
+    "boj": r"stat-search\.boj\.or\.jp",
+    "cftc": r"cftc\.gov",
+    "treasury": r"fiscaldata\.treasury|treasurydirect|home\.treasury",
+    "bls": r"bls\.gov",
+    "imf": r"imf\.org|dataservices\.imf",
+    "yahoo": r"query1\.finance\.yahoo|finance\.yahoo",
+    "coinmetrics": r"coinmetrics\.io",
+    "census": r"census\.gov",
+    "eia": r"eia\.gov",
+    "ofr": r"financialresearch\.gov",
+    "bea": r"bea\.gov",
+    "fed-board": r"federalreserve\.gov",
+    "bis": r"stats\.bis\.org",
+    "gleif": r"gleif\.org",
+    "eurostat": r"ec\.europa\.eu/eurostat",
+    "oecd": r"sdmx\.oecd\.org",
+    "openfigi": r"openfigi\.com",
+    "worldbank": r"api\.worldbank\.org|worldbank\.org",
+    "dbnomics": r"db\.nomics\.world|dbnomics",
+    "snb": r"data\.snb\.ch|snb\.ch",
+    "bcb": r"api\.bcb\.gov\.br|bcb\.gov\.br",
+    "cboe": r"cdn\.cboe\.com|ww2\.cboe\.com|cboe\.com",
+    "statcan": r"statcan\.gc\.ca",
+    "banxico": r"banxico\.org\.mx",
+    "boe": r"bankofengland\.co\.uk",
+    "gdelt": r"gdeltproject\.org",
+    "eiopa": r"eiopa\.europa\.eu",
+    "nasa": r"power\.larc\.nasa\.gov",
+    "dol": r"oui\.doleta\.gov|doleta\.gov",
+    "occ": r"theocc\.com",
+    "llm-anthropic": r"api\.anthropic\.com|claude-",
+    "fleet-feed": r"justhodl-dashboard-live|justhodl\.ai/data",
+}
+
+
+def clean_key(tail):
+    """`tail` follows a base address that already ends in data/ on some pages and not on others: 'data/ai.json', '/x.json'
+    and 'x.json' all name one file.  Without this the same file was counted twice, as data/data/ai.json."""
+    tail = tail.lstrip("/")
+    while tail.startswith("data/"):
+        tail = tail[5:].lstrip("/")
+    return "data/" + tail
+
+
+ENGINE_PROVIDERS = {}
+
+
+def merge_manifest(lambda_io, manifest):
+    """Outputs from the engine manifest (built from the whole source, constants included) beside the text scan.
+
+    The scan only sees a file name written straight inside the save call; most engines keep it in a constant, so the
+    scan took 1,541 of 1,693 files for "no writer".  Returns the engines whose outputs only the manifest knows."""
+    only = set()
+    for row in (manifest or {}).get("engines") or []:
+        io = lambda_io.get(row.get("engine"))
+        keys = {k for k in row.get("keys") or [] if isinstance(k, str) and k.endswith(".json")}
+        if io is None or not keys:
+            continue
+        if not io.get("writes"):
+            only.add(row["engine"])
+        io["writes"] = sorted(set(io.get("writes") or []) | keys)
+        io["reads"] = sorted(set(io.get("reads") or []) - keys)      # its own output is not another engine's input
+    return only
+
+
 def scan_page_reads(filename):
     """Fetch one HTML page, return the set of data/*.json keys it references."""
     url = f"{REPO_RAW}/{filename}"
@@ -84,12 +158,12 @@ def scan_page_reads(filename):
     # Patterns to match: "data/foo.json", "/data/foo.json", ${S3}foo.json
     found = set()
     for m in re.finditer(r"['\"]?data/([a-zA-Z0-9_\-./]+\.json)['\"]?", body):
-        found.add(f"data/{m.group(1)}")
+        found.add(clean_key(m.group(1)))
     for m in re.finditer(r"\$\{S3\}([a-zA-Z0-9_\-./]+\.json)", body):
-        found.add(f"data/{m.group(1)}")
+        found.add(clean_key(m.group(1)))
     # Proxy URL references
     for m in re.finditer(r"justhodl-data-proxy\.[^/]+/([a-zA-Z0-9_\-./]+\.json)", body):
-        found.add(f"data/{m.group(1)}")
+        found.add(clean_key(m.group(1)))
     return {filename: sorted(found)}
 
 
@@ -104,6 +178,7 @@ def scan_lambda_source_reads(name):
             body = r.read(500_000).decode("utf-8", errors="replace")
     except Exception:
         return {name: {"reads": [], "writes": []}}
+    ENGINE_PROVIDERS[name] = sorted(k for k, rx in PROVIDER_SIGS.items() if re.search(rx, body))
     reads = set(); writes = set()
     # Look for get_object/get_json/head_object patterns with data/* keys
     for m in re.finditer(r"['\"](data/[a-zA-Z0-9_\-./]+\.json)['\"]", body):
@@ -124,6 +199,7 @@ def lambda_handler(event=None, context=None):
     lambdas = list_justhodl_lambdas()
     print(f"[dep-graph] {len(lambdas)} Lambdas to analyze")
 
+    ENGINE_PROVIDERS.clear()
     # Cap parallel scanning to be polite to GitHub raw
     lambda_io = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
@@ -131,6 +207,10 @@ def lambda_handler(event=None, context=None):
         for f in as_completed(futures):
             try: lambda_io.update(f.result())
             except Exception: pass
+
+    manifest = s3io.get_json(MANIFEST_KEY, default={}) or {}
+    manifest_only = merge_manifest(lambda_io, manifest)
+    print(f"[dep-graph] engine manifest of {manifest.get('generated_at')}: outputs of {len(manifest_only)} more engines")
 
     pages = get_root_html_files()
     print(f"[dep-graph] {len(pages)} pages to scan")
@@ -170,11 +250,13 @@ def lambda_handler(event=None, context=None):
             consumers |= set(feed_readers_lambda.get(k, []))
         consumers.discard(fn)
         blast_radius[fn] = sorted(consumers)
-        if not consumers:
+        # Many pages load their file from a script this scan does not open, so "nobody reads it" is said only of an
+        # engine whose own save call was seen here, as before.
+        if not consumers and fn not in manifest_only:
             orphan_lambdas.append(fn)
 
     orphan_feeds = sorted([k for k in all_feeds
-                           if k in feed_writers
+                           if any(fn not in manifest_only for fn in feed_writers.get(k, []))
                            and not feed_readers_page.get(k)
                            and not feed_readers_lambda.get(k)])
 
@@ -191,7 +273,7 @@ def lambda_handler(event=None, context=None):
     consumption.sort(key=lambda x: -x["n_consumers"])
 
     graph = {
-        "version": "1.0",
+        "version": "1.0.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - started, 2),
         "stats": {
@@ -201,14 +283,17 @@ def lambda_handler(event=None, context=None):
             "feeds_total": len(all_feeds),
             "orphan_lambdas": len(orphan_lambdas),
             "orphan_feeds": len(orphan_feeds),
+            "feeds_no_writer": len(feeds_no_writer),
         },
+        "engine_manifest_generated_at": manifest.get("generated_at"),
         "orphan_lambdas": sorted(orphan_lambdas),
         "orphan_feeds": orphan_feeds,
-        "feeds_no_writer": feeds_no_writer[:50],
+        "feeds_no_writer": feeds_no_writer,
         "top_consumed_feeds": consumption[:30],
         "blast_radius": blast_radius,     # lambda -> [pages/lambdas affected]
         "lambda_io": lambda_io,
         "page_reads": page_reads,
+        "engine_providers": dict(sorted(ENGINE_PROVIDERS.items())),
     }
 
     s3io.put_json("data/dependency-graph.json", graph, cache_control="public, max-age=3600")

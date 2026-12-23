@@ -33,7 +33,7 @@ import json, time
 from capital_research_boundary import context as capital_context, current_basis as capital_current_basis
 from datetime import datetime, timezone
 
-VERSION = "1.0"
+VERSION = "1.0.1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/equity-confluence.json"
 
@@ -66,6 +66,9 @@ SOURCES = [
     ("estimate-revisions.json","revision",   ["top_picks"],                                 "score",      100, None),
     ("analyst-actions.json",   "revision",   ["top_picks"],                                 "score",      40,  None),
     ("earnings-tracker.json",  "pead",       ["pead_signals"],                              "pead_score", 100, ("_eps_pos", True)),
+    # The tracker's beat-against-forecast field ended with its Benzinga feed (rows now carry only a change on the prior quarter);
+    # the PEAD detector measures reported earnings against the forecast for 2,000+ companies every day.
+    ("pead-signals.json",      "pead",       ["summary.top_30_overall"],                    "score",      100, None),
     ("options-analytics.json", "options",    ["top_picks"],                                 "score",      100, ("direction", "long")),
     ("supply-chain-graph.json","linkage",    ["top_picks"],                                 "score",      100, ("direction", "long")),
     # ── added independent dimensions: a valuation edge (fundamental) + insider buying (flow) ──
@@ -80,6 +83,12 @@ def _read(key):
         return __import__("sec_ftd_context").guard(key, __import__("offexchange_context").guard(key, __import__("provider_flow_research").guard(key, json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()))))
     except Exception:
         return None
+
+def _rows(d, path):
+    """A list in a source document; a dotted path reaches into a block ("summary.top_30_overall")."""
+    for part in path.split("."):
+        d = d.get(part) if isinstance(d, dict) else None
+    return d if isinstance(d, list) else []
 
 def clamp(v, lo=0.0, hi=1.0):
     return max(lo, min(hi, v))
@@ -145,7 +154,7 @@ def lambda_handler(event, context):
         engines_seen.append({"engine": fn[:-5], "family": fam, "asof": gen})
         n_here = 0
         for L in lists:
-            for it in (d.get(L) or []):
+            for it in _rows(d, L):
                 if not isinstance(it, dict):
                     continue
                 tk = it.get("ticker") or it.get("symbol")
@@ -249,7 +258,7 @@ def lambda_handler(event, context):
             "then. No weights are learned from immature data. This is a VIEW over other engines (no harvester "
             "logging, to avoid circular grading). Research, not investment advice."),
         "disclaimer": "Research tool. Not investment advice. Confluence is provisional until the scorecard proves the components.",
-        "diagnostics": diag[-12:],
+        "diagnostics": diag[-16:],
     }
     try:
         out["dollar_context"] = __import__("dollar_research_context").context(_read("data/dollar-radar.json"))

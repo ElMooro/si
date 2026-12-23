@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 from jhcore import s3io, notify
 
 # Critical pages with markers we expect to find in the rendered HTML.
+# A marker must be something the page cannot work without (the file it reads), not a helper script: six rebuilt pages
+# were called failed for months because they no longer load interp-kit.js, while each of them answered in full.
 # (Pages are HTML served by GitHub Pages so the body is the source HTML, not
 # post-JS DOM — but signature strings are still present in the source.)
 PAGES = [
@@ -35,14 +37,14 @@ PAGES = [
     {"path": "/yield-curve.html", "title": "Yield Curve", "must_contain": ["yield"]},
     {"path": "/vix-curve.html", "title": "VIX Curve", "must_contain": ["interp-kit.js"]},
     {"path": "/systemic-stress.html", "title": "Systemic Stress", "must_contain": ["interp-kit.js", "jh-mtx"]},
-    {"path": "/eurodollar.html", "title": "Eurodollar", "must_contain": ["interp-kit.js", "jh-mtx"]},
-    {"path": "/dollar.html", "title": "Dollar", "must_contain": ["interp-kit.js", "jh-mtx"]},
-    {"path": "/risk-radar.html", "title": "Risk Radar", "must_contain": ["interp-kit.js", "jh-mtx"]},
-    {"path": "/bond-vol.html", "title": "Bond Vol", "must_contain": ["interp-kit.js", "jh-mtx"]},
-    {"path": "/defcon.html", "title": "Defcon", "must_contain": ["interp-kit.js", "jh-mtx"]},
+    {"path": "/eurodollar.html", "title": "Eurodollar", "must_contain": ["eurodollar"]},
+    {"path": "/dollar.html", "title": "Dollar", "must_contain": ["dollar-research-verification.json"]},
+    {"path": "/risk-radar.html", "title": "Risk Radar", "must_contain": ["risk-radar.json"]},
+    {"path": "/bond-vol.html", "title": "Bond Vol", "must_contain": ["bond-vol.json"]},
+    {"path": "/defcon.html", "title": "Defcon", "must_contain": ["crisis-composite.json"]},
     # Moderate-tier pages on the kit
     {"path": "/divergence-v2.html", "title": "Divergence v2", "must_contain": ["interp-kit.js"]},
-    {"path": "/valuations.html", "title": "Valuations", "must_contain": ["interp-kit.js"]},
+    {"path": "/valuations.html", "title": "Valuations", "must_contain": ["stock-valuations.json"]},
     {"path": "/consumer-pulse.html", "title": "Consumer Pulse", "must_contain": ["interp-kit.js"]},
     {"path": "/trend-engine.html", "title": "Trend Engine", "must_contain": ["interp-kit.js"]},
     {"path": "/conviction.html", "title": "Conviction", "must_contain": ["interp-kit.js"]},

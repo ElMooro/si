@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-MARKER = "data-census v2.4 published-level listing"
+MARKER = "data-census v2.4.1 published-level listing"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/data-census.json"
 LEDGER_KEY = "data-census/paths-ledger.json"
@@ -141,7 +141,14 @@ def lambda_handler(event, context):
     freg = gj("data/feed-registry.json", {}) or {}
     fcat = gj("data/feed-catalog.json", {}) or {}
     vault = gj("data/tradingview.json", {}) or {}
-    stale_set = {f.get("key") for f in (freg.get("stale") or []) if isinstance(f, dict)}
+    # The registry's own "stale" list stops at 60 rows; every feed carries the flag, so the flag is what counts.
+    stale_set = {f.get("key") for f in (freg.get("stale") or []) + [x for x in (freg.get("feeds") or [])
+                 if isinstance(x, dict) and x.get("stale") is True] if isinstance(f, dict)}
+    # Pages come from the dependency map: the feed catalog never carried them, so the column was empty for every file.
+    page_readers = defaultdict(list)
+    for page, reads in sorted(((gj("data/dependency-graph.json", {}) or {}).get("page_reads") or {}).items()):
+        for k in reads or []:
+            page_readers[re.sub(r"^data/(?:/|data/)+", "data/", str(k))].append(page)
     writers = {}
     for it in (fcat.get("feeds") or fcat.get("catalog") or []):
         if isinstance(it, dict) and it.get("key"):
@@ -202,6 +209,8 @@ def lambda_handler(event, context):
         age_h = (now - lm).total_seconds() / 3600
         rec = {"key": key, "size": size, "age_h": round(age_h, 1),
                "stale": key in stale_set, **(writers.get(key) or {})}
+        if not rec.get("pages") and page_readers.get(key):
+            rec["pages"] = page_readers[key]
         if key.startswith(("data/archive/", "data/_archive/",
                            "data/_alerts/digest-", "data/archive/convergence",
                            "data/archive/auction")):
@@ -501,7 +510,10 @@ def lambda_handler(event, context):
         "totals": {"artifacts": len(arts), "artifacts_fresh_48h": fresh,
                    "artifacts_truncated_by_time_budget": truncated,
                    "artifacts_stale": sum(1 for a in arts if a.get("stale")),
-                   "scalar_paths": live_paths, "parse_errors": len(errors)},
+                   "scalar_paths": live_paths, "parse_errors": len(errors),
+                   # the lists below show the first 40 / 40 / 60 only; these are the full counts
+                   "mislabel_candidates": len(mislabels), "measure_conflicts": len(conflicts),
+                   "gap_fill_candidates": len(gaps)},
         "mislabel_candidates": mislabels[:40],
         "measure_conflicts": conflicts[:40],
         "gap_fill_candidates": gaps[:60],

@@ -33,6 +33,11 @@ def big_eps(n=3000):
                                 "narrative": "x" * 400} for i in range(n)]}
 
 
+def back(n):          # the scorers look 14 and 90 days back from today, so fixed dates expire
+    from datetime import datetime, timedelta, timezone
+    return (datetime.now(timezone.utc).date() - timedelta(days=n)).isoformat()
+
+
 DOCS = {
     "data/earnings-tracker.json": {"upcoming_14d": [
         {"ticker": "S0001", "name": "One", "earnings_date": "2026-11-02", "time": "amc", "eps_consensus": 1.2, "n_estimates": 9, "market_cap": 5e9},
@@ -41,9 +46,9 @@ DOCS = {
     ]},
     "data/eps-revision-velocity.json": big_eps(),
     "data/options-flow-scanner.json": {"all_qualifying": [{"symbol": "S0001", "score": 85, "tier": "TIER_A_BULLISH_FLOW", "flags": ["CPR_SURGING"], "chains": [1] * 5000}]},
-    "data/insider-trades.json": {"transactions": [{"ticker": "S0001", "txn_date": "2026-10-20", "side": "BUY", "code": "P", "role": "CEO", "filing_url": "u", "shares": 1000},
-                                                   {"ticker": "S0003", "txn_date": "2026-10-21", "side": "SELL", "code": "S", "role": "Director"}]},
-    "data/8k-filings.json": {"filings": [{"ticker": "S0001", "filed_at": "2026-10-24", "items": ["2.02", "9.01"], "body": "x" * 1000}]},
+    "data/insider-trades.json": {"transactions": [{"ticker": "S0001", "txn_date": back(6), "side": "BUY", "code": "P", "role": "CEO", "filing_url": "u", "shares": 1000},
+                                                   {"ticker": "S0003", "txn_date": back(5), "side": "SELL", "code": "S", "role": "Director"}]},
+    "data/8k-by-ticker.json": {"by_ticker": {"S0001": [{"filed_at": back(2), "items": ["2.02", "9.01"], "headline": "x" * 1000}]}},
     "data/revenue-acceleration.json": {"all_qualifying": [{"symbol": "S0003", "tier": "TIER_A_ACCELERATING", "quarters": [1] * 40}]},
     "data/smart-money-clusters.json": {"clusters": [{"ticker": "S0001", "score": 82, "legend_buyers": ["Buffett"], "holders": [1] * 300}]},
 }
@@ -54,6 +59,28 @@ class Whisper(unittest.TestCase):
         self.s3 = FakeS3(json.loads(json.dumps(DOCS)))
         engine.S3 = self.s3
 
+    def test_an_empty_tracker_calendar_falls_back_and_blind_inputs_give_no_reading(self):
+        from datetime import datetime, timedelta, timezone
+        day = lambda n: (datetime.now(timezone.utc).date() + timedelta(days=n)).isoformat()
+        docs = {"data/earnings-tracker.json": {"upcoming_14d": []}, "data/insider-trades.json": DOCS["data/insider-trades.json"],
+                "data/estimate-revisions.json": {"calendar_rows": [
+                    {"ticker": "STZ", "company": "Constellation", "date": day(10), "estimated_eps": 3.1, "market_cap": 2e10},
+                    {"ticker": "STZ", "company": "Constellation", "date": day(11)}, {"ticker": "OLD", "date": day(-1)},
+                    {"ticker": "FAR", "date": day(40)}, {"ticker": "BAD", "date": None}]}}
+        engine.S3 = FakeS3(docs)
+        engine.lambda_handler({}, None)
+        out = engine.S3.puts["data/earnings-whisper.json"]
+        self.assertEqual([(r["ticker"], r["days_to_earnings"], r["tier"]) for r in out["no_reading"]], [("STZ", 10, "NO_READING")])
+        self.assertEqual((out["points_measurable"], out["tier_counts"]["C"], out["tier_counts"]["NO_READING"]), (20, 0, 1))
+        self.assertIn("No reading", out["no_reading"][0]["rationale"])
+        self.assertEqual((out["n_upcoming"], out["top_setups"], out["all_setups"]), (1, [], []))
+
+    def test_sales_and_8k_by_ticker_are_read(self):
+        txn = engine.build_transactions_idx({"transactions": [], "sell_transactions": [{"ticker": "AFL", "txn_date": "2026-12-18", "side": "sell", "code": "S"}]})
+        self.assertEqual(txn["AFL"][0]["code"], "S")
+        idx = engine.build_filings_idx({"by_ticker": {"ARQT": [{"filed_at": "2026-12-22", "items": ["8.01"], "headline": "x"}]}})
+        self.assertEqual(idx, {"ARQT": [{"filed_at": "2026-12-22", "items": ["8.01"]}]})
+
     def test_indices_keep_only_the_scored_fields(self):
         eps = engine.build_eps_idx(DOCS["data/eps-revision-velocity.json"])
         self.assertEqual(len(eps), 3000)
@@ -62,7 +89,7 @@ class Whisper(unittest.TestCase):
         self.assertEqual(set(opt["S0001"]), {"score", "tier", "flags"})
         txn = engine.build_transactions_idx(DOCS["data/insider-trades.json"])
         self.assertEqual(set(txn["S0001"][0]), {"txn_date", "side", "code", "role"})
-        fil = engine.build_filings_idx(DOCS["data/8k-filings.json"])
+        fil = engine.build_filings_idx(DOCS["data/8k-by-ticker.json"])
         self.assertEqual(set(fil["S0001"][0]), {"filed_at", "items"})
         rev = engine.build_revenue_idx(DOCS["data/revenue-acceleration.json"])
         self.assertEqual(set(rev["S0003"]), {"tier"})

@@ -68,13 +68,13 @@ document.getElementById('counts').textContent=
 (s.n_red||0)+' RED · '+(s.n_amber||0)+' AMBER · '+
 (s.n_range_extreme||0)+' at range extremes';
 const R=document.getElementById('rows');
-const RS=x=>x.reversal_state||x.reversal||null;
+const RS=x=>x.stale?'OLD READING':(x.reversal_state||x.reversal||null);
 const RC=s=>(s&&s.indexOf('UP')>=0)?'g':((s&&s.indexOf('DOWN')>=0)
 ?'r':((s==='NONE'||s==='FLAT')?'dim':'a'));
 const TC=s=>s==='UP'?'g':(s==='DOWN'?'r':'dim');
 const rows=(d.rows||[]).slice().sort((a,b)=>{
 const ra=RS(a)||'',rb=RS(b)||'';
-const w=s=>s.indexOf('REVERSAL')>=0?0:(s.indexOf('TURN')>=0?1:
+const w=s=>s==='OLD READING'?4:s.indexOf('REVERSAL')>=0?0:(s.indexOf('TURN')>=0?1:
 (s?2:3));
 return w(ra)-w(rb)||((b.move_z||0)-(a.move_z||0));});
 for(const x of rows){
@@ -86,7 +86,7 @@ R.innerHTML+='<tr><td><b>'+x.symbol+'</b></td><td class="dim">'+
 TC(x.trend_state)+'">'+(x.trend_state||'–')+
 '</td><td class="'+RC(RS(x))+'">'+
 (RS(x)||(x.resolved?'—':'UNRESOLVED'))+
-'</td><td class="dim">'+(x.reversal_conf||'–')+
+'</td><td class="dim">'+(x.stale?(x.data_age_days+' days old'):(x.reversal_conf||'–'))+
 '</td><td>'+(x.range_pos_pct==null?'–':x.range_pos_pct+'%')+
 '</td></tr>';}
 }).catch(e=>{document.getElementById('counts').textContent=

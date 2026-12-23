@@ -74,7 +74,8 @@ def acquire(client,bucket,url,key=None,key_name='api_key',deadline=None):
             with _lock:
                 time.sleep(max(0,(.8 if provider=='fred' else .16)-(time.monotonic()-_last[provider])));_last[provider]=time.monotonic()
         try:
-            with urllib.request.build_opener().open(request,timeout=15) as response:raw=response.read(8*1024*1024+1)
+            # the ECB (no provider name) often needs more than 15 seconds to answer
+            with urllib.request.build_opener().open(request,timeout=15 if provider else 45) as response:raw=response.read(8*1024*1024+1)
             break
         except urllib.error.HTTPError as exc:
             if attempt==2 or exc.code not in (429,500,502,503,504):raise

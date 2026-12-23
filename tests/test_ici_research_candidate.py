@@ -22,6 +22,15 @@ def release(kind):
 def inputs():return {kind:{'raw':release(kind),'acquired_at':ACQUIRED} for kind in model.SOURCES}
 
 class Tests(unittest.TestCase):
+    def test_thanksgiving_week_dated_a_day_early_still_counts(self):
+        weeks=['2026-11-10','2026-11-18','2026-11-24','2026-12-02','2026-12-09']
+        self.assertEqual(model.weekly_window(weeks,'2026-12-09',4),weeks[1:])
+        self.assertEqual(independent.published_weeks(weeks,'2026-12-09',4),weeks[1:])
+        gap=['2026-11-04','2026-11-18','2026-12-02','2026-12-09']
+        exact=['2026-11-18','2026-11-25','2026-12-02','2026-12-09']
+        self.assertEqual(model.weekly_window(gap,'2026-12-09',4),exact)
+        self.assertEqual(independent.published_weeks(gap,'2026-12-09',4),exact)
+
     def test_full_table_population_units_dates_hierarchy_and_arithmetic(self):
         out=model.compile_releases(inputs(),GENERATED)
         self.assertEqual(len(out['sources']['mmf']['observations']),36)

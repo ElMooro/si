@@ -37,7 +37,7 @@ import ls_core as K
 import ls_sources as S
 
 ENGINE = "justhodl-live-scorecard"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/live-scorecard.json"
 CALLS = "data/live-scorecard/calls.json"
@@ -330,7 +330,7 @@ class Prices:
                 px[s] = {"problem": r["problem"], "tr": [None] * len(self.cal), "p": [None] * len(self.cal), "last": r.get("last")}
             else:
                 px[s] = {"tr": K.align(self.cal, r["days"], r["tr"]), "p": K.align(self.cal, r["days"], r["p"]), "problem": None, "last": r["last"], "src": r["src"]}
-        px["BILL"] = {"tr": B.bill_index(self.cal, dtb3), "p": [None] * len(self.cal), "problem": None}
+        px[K.BILLS] = {"tr": B.bill_index(self.cal, dtb3), "p": [None] * len(self.cal), "problem": None}
         return px
 
     def at_log(self, sym, px):

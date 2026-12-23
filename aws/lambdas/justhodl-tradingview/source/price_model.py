@@ -111,6 +111,13 @@ def yahoo(symbol, sources, compiled_at):
     current = dates[-1]; prior = dates[-2] if len(dates)>1 else None
     regular = epoch(meta['regularMarketTime']) if meta.get('regularMarketTime') is not None else None
     if regular and regular > acquired: raise ValueError('future regular-market timestamp')
+    # The newest bar can carry no close for hours after the session although the same response states the session's last
+    # price. That price is used only when its own stamp falls on that bar's date; otherwise the value stays empty.
+    filled = closes[-1] is None and regular is not None and number(meta.get('regularMarketPrice')) is not None \
+        and regular >= current and regular.astimezone(zone).date() == current.astimezone(zone).date()
+    if filled: closes = closes[:-1]+[meta['regularMarketPrice']]
+    if filled and kind in ('EQUITY','ETF','MUTUALFUND','CRYPTOCURRENCY') and number(closes[-1]) <= 0:
+        raise ValueError('nonpositive security/crypto price')
     name = meta.get('longName') or meta.get('shortName')
     # The provider currently labels ^MOVE as a different index. Preserve it, flag the conflict.
     conflict = symbol == '^MOVE' and not re.search(r'\bMOVE\b|Merrill.*Option.*Volatility',str(name),re.I)
@@ -123,7 +130,7 @@ def yahoo(symbol, sources, compiled_at):
         'observed_at':None, 'provider_regular_market_at':regular.isoformat() if regular else None,
         'age_reference_at':current.isoformat(), 'age_basis':'provider daily bar START; final close time is unverified',
         'comparison_basis':'adjacent provider daily bars, including missing values; latest bar may be in progress',
-        'price_kind':'provider daily bar close; finality unverified', 'period_completed_verified':False,
+        'price_kind':'provider regular-market price of the bar date; the bar itself carried no close' if filled else 'provider daily bar close; finality unverified', 'period_completed_verified':False,
         'adjustment':'provider chart close; corporate-action and futures-roll conventions unverified',
         'identity_conflict':conflict,
         'source_window':[{'period_start':t.isoformat(),'close':float(number(v)) if v is not None else None} for t,v in zip(dates,closes)],

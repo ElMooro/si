@@ -3711,6 +3711,10 @@ def _det_brief(ctx_id, cfg):
     # DET_PRIMARY_BFS (ops 3437): bounded search — first string under any
     # regime-ish key, up to depth 3, wherever the engine nested it.
     pstate = None
+    if cfg.get("primary_feed") == "data/regime.json" and isinstance(primary.get("current"), dict):
+        # the regime engine names its regime "quadrant"; the first state-like
+        # key in it is the liquidity overlay (EASY), which is not the regime
+        pstate = _det_state(primary["current"].get("quadrant"))
     _q = [(primary, 0)]
     while _q and pstate is None:
         _o, _d = _q.pop(0)

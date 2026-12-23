@@ -69,9 +69,40 @@ SIGS = {
 }
 
 
+def _read(key):
+    try:
+        doc = json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+        return doc if isinstance(doc, dict) else {}
+    except Exception as exc:
+        print("not read:", key, type(exc).__name__)
+        return {}
+
+
+def from_dependency_graph(doc):
+    """The daily dependency map in the shape of the old one-off graph: feeds -> producers, pages -> reads.
+    Empty when the map is missing or too small to be a whole scan."""
+    io, pages = doc.get("lambda_io") or {}, doc.get("page_reads") or {}
+    feeds = {}
+    for engine, rec in io.items():
+        for key in rec.get("writes") or []:
+            feeds.setdefault(key, {"producers": []})["producers"].append(engine)
+    if len(io) < 300 or len(pages) < 100 or len(feeds) < 300:
+        return {}
+    for reads in pages.values():
+        for key in reads or []:
+            feeds.setdefault(key, {"producers": []})
+    return {"engines": io, "feeds": feeds, "pages": {p: {"reads": r or []} for p, r in pages.items() if r}}
+
+
 def lambda_handler(event, context):
-    graph = json.loads(s3.get_object(
-        Bucket=BUCKET, Key="data/audit/lambda-graph.json")["Body"].read())
+    live = _read("data/dependency-graph.json")
+    graph = from_dependency_graph(live)
+    # the map of 2026-08-05 is the fallback only: nothing has renewed it since
+    map_date = live.get("generated_at") if graph else None
+    if not graph:
+        graph = json.loads(s3.get_object(
+            Bucket=BUCKET, Key="data/audit/lambda-graph.json")["Body"].read())
+        map_date = graph.get("generated_at")
     engines = graph.get("engines") or {}
     feeds = graph.get("feeds") or {}
     pages = graph.get("pages") or {}
@@ -86,6 +117,9 @@ def lambda_handler(event, context):
         ).get("map", {})
     except Exception:
         eng_prov = {}
+    # An engine written or changed after 2026-08-07 is not in that map, or not as it is now: the daily scan leads.
+    eng_prov.update({k: v for k, v in (live.get("engine_providers") or {}).items() if isinstance(v, list)})
+    unscanned = {e for e in engines if e not in eng_prov}
 
     def feed_providers(feed):
         provs = set()
@@ -94,7 +128,7 @@ def lambda_handler(event, context):
             got = eng_prov.get(name)
             if got:
                 provs.update(got)
-            elif name.startswith("("):
+            elif name.startswith("(") or name in unscanned:
                 provs.add("unmapped")
             else:
                 provs.add("computed/internal")
@@ -124,6 +158,7 @@ def lambda_handler(event, context):
            "global": global_mix,
            "global_feed_counts": global_counts,
            "by_page": by_page,
+           "map_generated_at": map_date,
            "n_feeds": len(feeds), "n_pages": len(pages),
            "unmapped_note": "unmapped = live feed whose writer the static "
                             "scan could not name; computed/internal = "

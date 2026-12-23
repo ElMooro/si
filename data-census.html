@@ -46,7 +46,7 @@ Generated <span id="gen" class="mono">—</span> by <span class="mono">justhodl-
 <div class="card" style="overflow-x:auto"><table id="mis"><thead><tr>
 <th>value</th><th>countries claimed</th><th>occurrences</th><th>where</th></tr></thead><tbody></tbody></table></div>
 
-<h2>Measure conflicts <span class="dim" style="text-transform:none;letter-spacing:0">— engines disagreeing on the same country + measure</span></h2>
+<h2>Measure conflicts <span class="dim" style="text-transform:none;letter-spacing:0">— engines disagreeing on the same country + measure; the 40 with most engines are listed</span></h2>
 <div class="card" style="overflow-x:auto"><table id="conf"><thead><tr>
 <th>country</th><th>measures</th><th>spread</th><th>engines</th><th>values</th></tr></thead><tbody></tbody></table></div>
 
@@ -146,9 +146,9 @@ async function load(){for(const u of SRC){try{const r=await fetch(u+'?v='+Date.n
   ['artifacts walked',t.artifacts],['fresh ≤48h',t.artifacts_fresh_48h],
   ['stale (SLA)',t.artifacts_stale],['scalar values indexed',t.scalar_paths],
   ['parse errors',t.parse_errors],
-  ['mislabel candidates',(D.mislabel_candidates||[]).length],
-  ['measure conflicts',(D.measure_conflicts||[]).length],
-  ['gap-fill candidates',(D.gap_fill_candidates||[]).length]]
+  ['mislabel candidates',t.mislabel_candidates??(D.mislabel_candidates||[]).length],
+  ['measure conflicts',t.measure_conflicts??(D.measure_conflicts||[]).length],
+  ['gap-fill candidates',t.gap_fill_candidates??(D.gap_fill_candidates||[]).length]]
   .map(([k,v])=>`<div class="card"><div class="dim small">${k}</div><div class="big">${v??'—'}</div></div>`).join('');
  document.querySelector('#mis tbody').innerHTML=(D.mislabel_candidates||[]).map(m=>
   `<tr><td class="mono"><b>${esc(m.value)}</b></td>

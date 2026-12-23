@@ -278,6 +278,19 @@ def detect():
     }
 
 
+def time_in_regime(snapshots, regime, now):
+    """(days, first reading) of the unbroken run of `regime` that ends now. The run can be older than the history kept."""
+    since = now
+    for row in sorted((s for s in snapshots if s.get("as_of")), key=lambda s: s["as_of"], reverse=True):
+        if row.get("regime") != regime:
+            break
+        try:
+            since = datetime.fromisoformat(row["as_of"].replace("Z", "+00:00"))
+        except ValueError:
+            break
+    return round(max(0.0, (now - since).total_seconds() / 86400), 2), since.isoformat()
+
+
 def lambda_handler(event, context):
     print("=== BOND REGIME DETECTOR v1 ===")
     now = datetime.now(timezone.utc)
@@ -294,16 +307,10 @@ def lambda_handler(event, context):
     snapshot["previous_regime"] = prior_regime
     snapshot["regime_changed"] = regime_changed
 
-    # 3. Track time-in-regime
-    if not regime_changed and prior.get("days_in_regime"):
-        try:
-            prior_as_of = datetime.fromisoformat(prior["as_of"].replace("Z", "+00:00"))
-            hours_diff = (now - prior_as_of).total_seconds() / 3600
-            snapshot["days_in_regime"] = round(prior.get("days_in_regime", 0) + hours_diff / 24, 2)
-        except Exception:
-            snapshot["days_in_regime"] = 0
-    else:
-        snapshot["days_in_regime"] = 0
+    # 3. Track time-in-regime, from the kept history. The old counter added to the last value only when that was not 0,
+    # and it starts at 0: it could never leave it, so the desks said "0.0 days" for a regime that had not changed in months.
+    history = get_s3_json("regime/history.json", {"v": "1.0", "snapshots": []})
+    snapshot["days_in_regime"], snapshot["regime_since"] = time_in_regime(history.get("snapshots", []), new_regime, now)
 
     print(f"  Regime: {prior_regime} → {new_regime} (changed: {regime_changed})")
     print(f"  Strength: {snapshot.get('regime_strength')}")
@@ -313,7 +320,6 @@ def lambda_handler(event, context):
     put_s3_json("regime/current.json", snapshot, cache="public, max-age=900")
 
     # 5. Append to history (rolling 365 days, max 1 entry per 4h)
-    history = get_s3_json("regime/history.json", {"v": "1.0", "snapshots": []})
     snapshots = history.get("snapshots", [])
     # Keep only condensed fields in history (signals can be large)
     history_entry = {

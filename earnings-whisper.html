@@ -272,7 +272,7 @@ function render() {
           <div class="name">${(r.name || '').slice(0, 26)}</div>
         </td>
         <td><span class="score-cell ${r.tier}">${r.whisper_score}</span></td>
-        <td><span class="tier-pill tier-${r.tier}">${r.tier}</span></td>
+        <td><span class="tier-pill tier-${r.tier}">${r.tier === 'NO_READING' ? 'No reading' : r.tier}</span></td>
         <td>${days}</td>
         <td>${shortDate(r.earnings_date)}</td>
         <td style="font-size:11px;color:var(--text-dim)">${r.time || '—'}</td>
@@ -300,11 +300,12 @@ async function load() {
     const r = await fetch(FEED_URL + '?_=' + Date.now());
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
-    SETUPS = d.top_setups || d.all_setups || [];
+    SETUPS = (d.top_setups || d.all_setups || []).concat(d.no_reading || []);
 
     document.getElementById('metaLine').innerHTML =
       `As of <strong>${new Date(d.as_of).toLocaleString()}</strong> · ` +
-      `${d.n_upcoming} names · ${d.duration_s}s`;
+      `${d.n_upcoming} names · ${d.duration_s}s` +
+      (d.points_measurable != null && d.points_measurable < 50 ? ` · No reading today: only ${d.points_measurable} of 100 points can be measured, because ${Object.values(d.feed_health || {}).filter(v => !v).length} of ${Object.keys(d.feed_health || {}).length} inputs are empty` : '');
 
     const tc = d.tier_counts || {};
     document.getElementById('nUpcoming').textContent = d.n_upcoming || 0;

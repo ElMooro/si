@@ -302,6 +302,8 @@ def projection(previous,native,review,at,compilers,context=None):
                      unit=row['unit'],frequency='M',seasonal_adjustment='NSA',measurement_status=row['status'],
                      definition_status=row['definition_status'],source_id=sid,**measurements.FLAGS)
         field['n_obs']=row['returned_rows']
+        # The first, older request may have failed; the reviewed one answered, so its error no longer describes this figure.
+        if row['status']=='measured':field.pop('error',None)
         field['history_24m_basis']='Preserved legacy last-24-observed-row view; complete exact-month rows are in measurement_review.'
         field['note']='Goods export value, not export orders, physical volume or semiconductor demand. Exact month comparisons; NSA growth is not annualized. Full observations and original values are in measurement_review.'
     for key in ('korea_flash','korea_flash_tape','taiwan_orders'):

@@ -213,8 +213,12 @@ def lambda_handler(event=None, context=None):
                           + list(capit_by_sector.keys())))
     board = []
     for sector in sectors:
-        f1_dir, f1_ev = _f1_stock_cluster(sector, capit_by_sector, stealth_by_sector)
-        f2_dir, f2_ev = _f2_sector_posture(sector, sfs_by_sector)
+        # An input that brought nothing is "no reading", never "0 names in capitulation": both feeds are held as
+        # research and give this engine no rows, and a zero looked like a calm sector.
+        f1_dir, f1_ev = (_f1_stock_cluster(sector, capit_by_sector, stealth_by_sector) if total_by_sector
+                         else (None, "no reading: no stock-by-stock fund-flow rows reach this engine"))
+        f2_dir, f2_ev = (_f2_sector_posture(sector, sfs_by_sector) if sfs_by_sector
+                         else (None, "no reading: the sector flow file gives this engine no sector rows"))
         f3_dir, f3_ev = _f3_rotation_dashboard(sector, avoid_tickers, overweight_tickers, priors)
         f4_dir, f4_ev = _f4_rebalance_radar(sector, window_forensics, qtd_proxies)
 
@@ -235,7 +239,7 @@ def lambda_handler(event=None, context=None):
             "theme": theme,
             "families": {k: {"direction": d, "evidence": e} for k, (d, e) in families.items()},
             "n_families_lit": len(dirs),
-            "stock_universe_n": total_by_sector.get(sector, 0),
+            "stock_universe_n": total_by_sector.get(sector, 0) if total_by_sector else None,
         })
 
     board.sort(key=lambda r: r["convergence_score"], reverse=True)
@@ -250,10 +254,12 @@ def lambda_handler(event=None, context=None):
                      " | ".join(f"[{k}] {top['families'][k]['evidence']}" for k in lit))
 
     doc = {
-        "version": "1.0",
+        "version": "1.0.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "regime_context": {"name": regime_name, "growth_prior_equity_growth": priors.get("equity_growth")},
         "rotation_risk_flag": rotation_risk.get("flag"),
+        "families_readable": 4 - (not total_by_sector) - (not sfs_by_sector) - (not (avoid_tickers or overweight_tickers)) - (not (window_forensics or qtd_proxies)),
+        "families_total": 4,
         "board": board,
         "high_convergence_sectors": [r["sector"] for r in high_convergence],
         "top_theme": top,

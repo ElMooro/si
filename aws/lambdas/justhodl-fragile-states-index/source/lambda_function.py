@@ -56,6 +56,23 @@ def parse(rows):
     return inds, out
 
 
+# One country, two spellings between editions. The first name is the one the newest edition uses. Israel is not
+# here: until 2020 the Fund scored "Israel and West Bank" together, since 2021 Israel and Palestine apart.
+SAME = {"Czechia": "Czech Republic", "Slovakia": "Slovak Republic", "North Macedonia": "Macedonia", "Cabo Verde": "Cape Verde",
+        "Côte d'Ivoire": "Cote d'Ivoire", "Kyrgyzstan": "Kyrgyz Republic", "Eswatini": "Swaziland"}
+
+
+def merge_renamed(by_country, newest):
+    """{country: points} with both spellings in one series, under the newest edition's name."""
+    out = {}
+    for country, pts in by_country.items():
+        pair = next(((a, b) for a, b in SAME.items() if country in (a, b)), None)
+        name = country if not pair or country in newest else next((x for x in pair if x in newest), pair[0])
+        have = {d for d, _ in out.get(name, [])}
+        out.setdefault(name, []).extend(p for p in pts if p[0] not in have)
+    return {k: sorted(v) for k, v in out.items()}
+
+
 def _sid(name):
     return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").upper()
 
@@ -88,6 +105,7 @@ def build(event):
             by_country.setdefault(r["country"], []).append([f"{r['year']}-12-31", r["total"]])
         if latest["year"] is None or year > latest["year"]:
             latest = {"year": year, "inds": inds, "rows": rows}
+    by_country = merge_renamed(by_country, {r["country"] for r in latest["rows"]})
     for country, pts in sorted(by_country.items()):
         pk.add_series("TOTAL_" + _sid(country), f"{country} — FSI total", pts, unit="score 0–120", freq="annual", group="total", country=country)
     grid = []

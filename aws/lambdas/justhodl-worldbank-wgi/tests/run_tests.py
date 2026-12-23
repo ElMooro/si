@@ -27,6 +27,43 @@ def test_hot_tail_override():
     assert RS.check_doctrine(p) == [] and p["decision"]["call"] is None and p["warm_prefix"] == "data/warm/worldbank-wgi/"
 
 
+def _new_rows(years=(2023, 2025), dims=None, n=185, scale=1.0):
+    head = ["Economy (name)", "Economy (code)", "Year", "Governance dimension", "Governance estimate (approx. -2.5 to +2.5)", "Governance score (0-100)"]
+    return [["WGI 2026"], head] + [["N%d" % i, "C%02d" % i, float(y), L.DIMS[d], (i - n / 2) / 60 * scale, 50.0]
+                                   for d in (dims or L.DIMS) for i in range(n) for y in years]
+
+
+def test_revised_workbook():
+    d = L.parse_new([("Read me", [["text"]]), ("Data", _new_rows())])
+    assert len(d) == 185 * 6 and d[("C00", "cc")]["est"][-1][0] == "2025-12-31" and d[("C00", "cc")]["name"] == "N0"
+    assert L.fill_ranks(d) and d[("C00", "cc")]["rank"][-1][1] == 0 and d[("C184", "cc")]["rank"][-1][1] == 100
+
+
+def test_revised_workbook_refused_when_unsure():
+    for rows in (_new_rows(n=20), _new_rows(dims=["cc"]), _new_rows(scale=30)):
+        try:
+            L.parse_new([("Data", rows)])
+        except RuntimeError:
+            continue
+        raise AssertionError("accepted a workbook it should not trust")
+
+
+def test_refusal_falls_back_to_the_older_zip():
+    calls = []
+    def get(url, **kw):
+        calls.append(url)
+        raise RuntimeError("403")
+    old, L.RS.http_get = L.RS.http_get, get
+    pk = RS.Packet(L.SLUG, "WGI", "t", "d", {"provider": "WB"})
+    try:
+        L.load(pk)
+    except RuntimeError:
+        pass
+    finally:
+        L.RS.http_get = old
+    assert calls == [L.NEW, L.ZIP] and any("older download" in str(n) for n in pk.build()["notes"])
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

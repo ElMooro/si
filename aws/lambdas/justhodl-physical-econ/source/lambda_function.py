@@ -1,4 +1,4 @@
-"""justhodl-physical-econ v2.1.6 (ops 4614)
+"""justhodl-physical-econ v2.1.7 (ops 4614)
 
 The Physical/Real Economy signal, institutional restructure: five
 weighted SUB-PILLARS computed purely from evidence landed by
@@ -124,6 +124,12 @@ def warm_leg(leg_id, sub, name, transform, stale_days, tier_hint=None):
     if st != "OK":
         return leg_row(leg_id, sub, name, None,
                        str(env.get("detail"))[:140], tier, st, dage)
+    if env.get("series") and series_last_date_age(env) > 150:
+        # fetched today, but the series itself ended
+        return leg_row(leg_id, sub, name, None,
+                       "stale: the last figure is of %s"
+                       % str(env["series"][-1].get("date"))[:10], tier,
+                       "STALE", series_last_date_age(env))
     if dage > stale_days:
         return leg_row(leg_id, sub, name, None,
                        "stale: data %.1fd old (gate %dd)"
@@ -324,8 +330,17 @@ def fleet_legs():
     out = []
     pjm = s3_json("data/pjm-grid.json")
     if pjm:
+        # the grid engine keeps its last answer; one days old is no vote
+        def pjm_live(block, field):
+            try:
+                return (datetime.now(timezone.utc) - datetime.fromisoformat(
+                    str(block.get(field))[:10]).replace(
+                        tzinfo=timezone.utc)).days <= 4
+            except Exception:
+                return False
         mom = ((pjm.get("load") or {}).get("momentum_8d_pct"))
-        if isinstance(mom, (int, float)):
+        if (isinstance(mom, (int, float))
+                and pjm_live(pjm.get("load") or {}, "current_ts_ept")):
             out.append(leg_row("pjm_momentum", "energy",
                                "PJM demand momentum (8d)",
                                round(clamp(50 + mom * 10, 0, 100), 1),
@@ -336,7 +351,8 @@ def fleet_legs():
         sh = ((pjm.get("lmp") or {}).get("shock_state")
               or ((pjm.get("canaries") or {}).get("lmp_spike")
                   or {}).get("state"))
-        if sh in ("CALM", "AMBER", "RED"):
+        if (sh in ("CALM", "AMBER", "RED")
+                and pjm_live(pjm.get("lmp") or {}, "latest_ts_ept")):
             out.append(leg_row("pjm_lmp_shock", "energy",
                                "PJM power-price shock canary",
                                {"CALM": 65, "AMBER": 35, "RED": 10}[sh],

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-MARKER = "gov-sources v2.0.1 TANKAN-HARDENED"
+MARKER = "gov-sources v2.0.2 SOURCE-DATES"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/gov-sources.json"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0"}
@@ -23,6 +23,17 @@ def _get(url, timeout=25, headers=None):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
+
+
+def _sdmx_time(doc):
+    """{observation index: period} of an SDMX-JSON answer (structure singular or plural)."""
+    data = doc.get("data") or doc
+    st = data.get("structure") or (data.get("structures") or [{}])[0] or {}
+    for dim in ((st.get("dimensions") or {}).get("observation")) or []:
+        if str(dim.get("id", "")).upper() in ("TIME_PERIOD", "TIME"):
+            return {str(i): str(v.get("id") or v.get("name") or "")[:10]
+                    for i, v in enumerate(dim.get("values") or [])}
+    return {}
 
 
 # ── flagship probes (each exercises the agency endpoint directly) ──
@@ -47,12 +58,15 @@ def p_treasury():
     return out
 
 
+EUROSTAT_GEO = {"GR": "EL"}   # Eurostat's own code for Greece
+
+
 def p_eurostat():
     out = []
     for geo in ("IT", "ES", "FR", "DE", "PT", "GR", "EA20"):
         url = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/"
                "data/gov_10dd_edpt1?format=JSON&na_item=GD&sector=S13"
-               "&unit=PC_GDP&geo=" + geo + "&lastTimePeriod=1")
+               "&unit=PC_GDP&geo=" + EUROSTAT_GEO.get(geo, geo) + "&lastTimePeriod=1")
         d = json.loads(_get(url, 30))
         v = list((d.get("value") or {}).values())
         t = list(((d.get("dimension") or {}).get("time") or {})
@@ -74,6 +88,7 @@ def p_norges():
             tenor_di = di
             tenor_names = {vi: str(v.get("id", v.get("name", "")))
                            for vi, v in enumerate(dim.get("values") or [])}
+    when = _sdmx_time(d)
     out, seen = [], set()
     for skey, sval in ((data.get("dataSets") or [{}])[0].get("series") or {}).items():
         pos = [int(x) for x in skey.split(":")]
@@ -82,12 +97,13 @@ def p_norges():
             continue
         obs = sval.get("observations") or {}
         try:
-            v = float(list(obs.values())[0][0])
+            k = max(obs, key=int)
+            v = float(obs[k][0])
         except Exception:
             continue
         seen.add(tn)
         out.append({"name": "Norway " + tn + " govt", "value": v, "unit": "%",
-                    "asof": "latest", "ok": True})
+                    "asof": when.get(k) or "latest", "ok": True})
     return sorted(out, key=lambda x: x["name"])
 
 
@@ -112,27 +128,33 @@ def p_bcrp():
     return out
 
 
+ECB_TENORS = ("2Y", "3Y", "5Y", "10Y")
+
+
 def p_ecb():
-    out = []
-    for tn in ("2Y", "3Y", "5Y", "10Y"):
-        try:
-            url = ("https://data-api.ecb.europa.eu/service/data/YC/"
-                   "B.U2.EUR.4F.G_N_A.SV_C_YM.SR_" + tn +
-                   "?lastNObservations=1&format=jsondata")
-            d = json.loads(_get(url, 25))
-            ser = ((d.get("dataSets") or [{}])[0].get("series") or {})
-            v = None
-            for sv in ser.values():
-                obs = sv.get("observations") or {}
-                v = float(list(obs.values())[0][0])
-                break
-            out.append({"name": "Euro area " + tn + " AAA yield",
-                        "value": round(v, 3) if v is not None else None,
-                        "unit": "%", "asof": "latest", "ok": v is not None})
-        except Exception:
-            out.append({"name": "Euro area " + tn + " AAA yield", "value": None,
-                        "unit": "%", "asof": None, "ok": False})
-    return out
+    """One request for all four tenors: four in a row took 37 seconds and two timed out."""
+    url = ("https://data-api.ecb.europa.eu/service/data/YC/"
+           "B.U2.EUR.4F.G_N_A.SV_C_YM." + "+".join("SR_" + tn for tn in ECB_TENORS) +
+           "?lastNObservations=1&format=jsondata")
+    got = {}
+    try:
+        d = json.loads(_get(url, 60))
+        when = _sdmx_time(d)
+        dims = ((d.get("structure") or {}).get("dimensions") or {}).get("series") or []
+        for skey, sv in (((d.get("dataSets") or [{}])[0].get("series")) or {}).items():
+            pos = [int(x) for x in skey.split(":")]
+            ids = [str((dim.get("values") or [{}])[p].get("id", "")) for dim, p in zip(dims, pos)]
+            tn = next((x[3:] for x in ids if x.startswith("SR_")), None)
+            obs = sv.get("observations") or {}
+            if tn and obs:
+                k = max(obs, key=int)
+                if obs[k] and obs[k][0] is not None:
+                    got[tn] = (round(float(obs[k][0]), 3), when.get(k) or "latest")
+    except Exception:
+        pass
+    return [{"name": "Euro area " + tn + " AAA yield", "value": got.get(tn, (None, None))[0],
+             "unit": "%", "asof": got.get(tn, (None, None))[1], "ok": tn in got}
+            for tn in ECB_TENORS]
 
 
 def p_mofjp():
@@ -193,11 +215,13 @@ def p_boj():
     out = [{"name": "Bank lending YoY (JPLG)", "value": yoy, "unit": "%",
             "asof": str(dates[i]), "ok": True}]
     err = None
+    # The Tankan is quarterly: this API takes YYYYQQ (01 to 04) there and answers 400 to a month such as 202612.
+    qend = now.year * 100 + (now.month + 2) // 3
     for tcode in ("TK99F1000601GCQ01000", "TK99F2000601GCQ01000"):
         try:
             u2 = ("https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json"
                   "&lang=en&db=CO&startDate=" + str((now.year - 1) * 100 + 1) +
-                  "&endDate=" + str(end) + "&code=" + tcode)
+                  "&endDate=" + str(qend) + "&code=" + tcode)
             d2 = json.loads(_get(u2, 25, {"Accept-Encoding": "identity"}))
             r2 = (d2.get("RESULTSET") or [{}])[0]
             v2 = ((r2.get("VALUES") or {}).get("VALUES")) or []
@@ -235,10 +259,12 @@ def p_snb():
 
 def p_imf():
     body = _get("https://api.imf.org/external/sdmx/2.1/dataflow", 30)
-    ok = b"IRFCL" in body
-    return [{"name": "sdmx 2.1 dataflow (IRFCL present)", "value": len(body),
+    ok = b"Dataflow" in body and len(body) > 1000
+    irfcl = b"IRFCL" in body
+    return [{"name": "sdmx 2.1 dataflow list" + (" (IRFCL present)" if irfcl else ""), "value": len(body),
              "unit": "bytes", "asof": "now", "ok": ok,
-             "note": "API LIVE; exact USA series key pending (USFER family queued)"}]
+             "note": (("API answers with its list of data sets" if ok else "the answer is not a list of data sets") +
+                      ("" if irfcl else "; the reserves data set (IRFCL) is not named in it"))}]
 
 
 def p_fred():
@@ -263,6 +289,7 @@ AGENCIES = [
               "db_table": "MD11 deposits/loans&bills (792 series) · MD01 mon base · MD02 money stock · MD12 by prefecture · LA01-03 loans by sector/BOJ/other · IR01-04 rates · FM01 call rate · CO Tankan (TK codes)"},
      "quirks": ["Launched 2026-02; send Accept-Encoding: identity",
                 "JPLG = MD11:DLCLAADBLTTO (avg amounts, banks+trust+overseas); fallback DLCLBADBLTTO",
+                "Quarterly databases (CO Tankan, FF flow of funds) take startDate/endDate as YYYYQQ, 01 to 04; a month such as 202612 gets HTTP 400",
                 "Latest month slot is null until published — walk back to last non-null; YoY = last vs -12",
                 "API base lives only in the PDF manuals' text layer (pypdf, not regex)"],
      "how_to_add": "getMetadata?db=<DB> lists every series+code; then alias 'boj:DB:CODE' in the vault"},
@@ -290,7 +317,7 @@ AGENCIES = [
               "endpoints": ["{dataset}?format=JSON&...&geo=..&lastTimePeriod=1"],
               "params": "gov debt: gov_10dd_edpt1?na_item=GD&sector=S13&unit=PC_GDP",
               "example": "gov_10dd_edpt1?format=JSON&na_item=GD&sector=S13&unit=PC_GDP&geo=IT&lastTimePeriod=1"},
-     "quirks": ["Euro-area aggregate: try geo=EA20 then EA19", "JSON-stat: value dict keyed by index"],
+     "quirks": ["Euro-area aggregate: try geo=EA20 then EA19", "Greece is geo=EL here, not GR", "JSON-stat: value dict keyed by index"],
      "how_to_add": "alias 'estat:<geo>' (debt/GDP) or extend estat_latest for other datasets"},
     {"id": "norges", "name": "Norges Bank", "country": "Norway", "flag": "🇳🇴",
      "auth": "none", "probe": p_norges,

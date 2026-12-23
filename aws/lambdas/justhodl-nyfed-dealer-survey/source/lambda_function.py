@@ -59,8 +59,36 @@ def _fetch(url: str, timeout: int = 30) -> bytes:
         return r.read()
 
 
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def _survey_month(url: str):
+    """(year, month) of a file under /markets/survey/<year>/<month>-<year>-..., or None."""
+    m = re.search(r"/markets/survey/(\d{4})/([^/]+)\.pdf", url or "", re.I)
+    if not m:
+        return None
+    word = re.search(r"(?<![a-z])(%s)[a-z]*(?![a-z])" % "|".join(MONTHS), m.group(2).lower())
+    return (int(m.group(1)), MONTHS.index(word.group(1)) + 1) if word else None
+
+
+def _newest_dated_survey(html: str):
+    """Newest survey file by the month in its address. The file names changed after 2020 (spd-results, then the
+    Survey of Market Expectations), so the name isn't asked for; a results file goes before a question sheet."""
+    best = None
+    for url in re.findall(r'href="([^"]*/markets/survey/\d{4}/[^"]+\.pdf)', html, re.I):
+        month = _survey_month(url)
+        if month:
+            rank = (month, bool(re.search(r"result|response", url, re.I)))
+            if best is None or rank > best[0]:
+                best = (rank, url)
+    return best[1] if best else None
+
+
 def _find_latest_survey_pdf(html: str):
     """Find the URL of the latest survey response PDF on the NY Fed page."""
+    dated = _newest_dated_survey(html)
+    if dated:
+        return "https://www.newyorkfed.org" + dated if dated.startswith("/") else dated
     # NY Fed typically links surveys with patterns like:
     #   /medialibrary/microsites/markets/files/survey-of-primary-dealers/2026/{date}/responses.pdf
     pattern = re.compile(
@@ -83,6 +111,9 @@ def _find_latest_survey_pdf(html: str):
 
 def _extract_fomc_date(url: str):
     """Try to derive FOMC date from the PDF URL path."""
+    month = _survey_month(url)
+    if month:
+        return "%04d-%02d" % month
     m = re.search(r"/(\d{4})/(\d{4}\d{2})/?", url)
     if m:
         try:
@@ -118,9 +149,10 @@ def lambda_handler(event, context):
     last_known = (existing.get("latest_survey") or {}).get("source_url")
 
     # If no new survey found, just refresh timestamp and return
-    if latest_pdf_url == last_known:
+    # (a page that shows no survey file at all must not replace the last one either)
+    if not latest_pdf_url or latest_pdf_url == last_known:
         existing["last_check"] = datetime.now(timezone.utc).isoformat()
-        existing["last_check_status"] = "no_new_survey"
+        existing["last_check_status"] = "no_new_survey" if latest_pdf_url else "no_survey_file_on_page"
         s3.put_object(Bucket=S3_BUCKET, Key=S3_KEY,
                       Body=json.dumps(existing).encode(),
                       ContentType="application/json", CacheControl="no-cache")

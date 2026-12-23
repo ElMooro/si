@@ -28,6 +28,24 @@ def test_latest_workbook_is_picked(monkeypatch=None):
     assert (y, q) == (2026, 1) and url.startswith("https://www.eba.europa.eu/sites/default/files/2026-06/")
 
 
+def test_a_country_that_stopped_reporting_leaves_this_quarters_table():
+    kri = [["period"]] + [[p, cc, "AQT_3.2", "NPL", v] for p, cc, v in ((202012, "GB", .013), (202606, "PL", .034), (202609, "PL", .035), (202609, "EU", .018), (202606, "EU", .0183))]
+    kri += [[202606, "PL", "SVC_3", "CET1", .15]] + [[202609, "EU", c, c, .1] for c in L.HEADLINE if c != "AQT_3.2"]
+    sov = [["period"]] + [[p, "T15_2", "x", cc, v, 5e9] for p, cc, v in ((202012, "GB", .2), (202606, "PL", .6), (202606, "EU", .43))]
+    keep = L.find_workbook, RS.http_get, RS.Xlsx
+    L.find_workbook = lambda: ("https://www.eba.europa.eu/x.xlsx", (2026, 3)); RS.http_get = lambda *a, **k: b"x"
+    RS.Xlsx = lambda blob: type("X", (), {"rows": lambda self, name: kri if name.startswith("KRI") else sov})()
+    raw = RS.Packet.raw; RS.Packet.raw = lambda self, *a, **k: None
+    try:
+        t = L.build({}).tables
+    finally:
+        L.find_workbook, RS.http_get, RS.Xlsx = keep; RS.Packet.raw = raw
+    grid = {r[0]: r for r in t["kri_grid"]["rows"]}
+    assert set(grid) == {"EU", "PL"} and grid["PL"][1] == 3.5 and grid["PL"][2] is None       # a ratio from the quarter before is not this quarter's
+    assert "GB (last 2020-12-31)" in t["kri_grid"]["note"]
+    assert {r[0] for r in t["sovereign_grid"]["rows"]} == {"EU", "PL"} and "GB (last 2020-12-31)" in t["sovereign_grid"]["note"]
+
+
 def test_doctrine():
     pk = RS.Packet(L.SLUG, "EBA", "t", "d", {"provider": "EBA"})
     pk.add_series("KRI_AQT_3_2_EU", "EU NPL", [["2026-03-31", 1.82], ["2026-06-30", 1.83]], unit="%")

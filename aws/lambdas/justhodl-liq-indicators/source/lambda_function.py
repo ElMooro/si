@@ -620,6 +620,10 @@ def analyze(sym, node, name):
         except Exception:
             age = None
         tb = trend_block(vals, lab) or {}
+        if diff_basis and tb:
+            # a slope in percent of the level means nothing for a series
+            # near or across zero; direction and turns stay
+            tb["slope_now_pct"] = tb["slope_prev_pct"] = None
         pol = POLARITY.get(sym, 0)
         liq_dir = None
         if pol and tb.get("reversal") in ("REVERSAL_UP",

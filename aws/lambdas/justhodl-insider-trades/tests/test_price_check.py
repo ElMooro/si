@@ -93,6 +93,14 @@ def test_a_hundred_times_off_the_tape_is_not_the_listed_share():
     check([t["ticker"] for t in counted] == ["BRK-B"], "Berkshire class A is a real purchase")
 
 
+def test_the_day_chart_leaves_out_trades_of_years_ago():
+    a = dict(row("AAA", 10.0, 1000), txn_date="2026-12-18", filed_at="2026-12-22T00:00:00+00:00", value=1e4)
+    b = dict(row("BBB", 10.0, 1000, side="sell"), txn_date="2022-07-11", filed_at="2026-12-20T00:00:00+00:00", value=95.0)
+    out = L.build_full_surface([a, b])
+    check([r["date"] for r in out["by_day"]] == ["2026-12-18"], "old trade on the day chart")
+    check({r["ticker"] for r in out["by_ticker"]} == {"AAA", "BBB"}, "the old trade stays in the totals")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

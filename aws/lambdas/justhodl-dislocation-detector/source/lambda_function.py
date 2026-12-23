@@ -84,6 +84,45 @@ def sf(v):
         return None
 
 
+FILL = (("rev_growth_pct", "revenue_growth", 100.0), ("eps_growth_pct", "eps_growth", 100.0), ("piotroski", "piotroski", 1.0), ("altman_z", "altman_z", 1.0))
+
+
+def fill_from_factor_book(recs, book):
+    """Growth, Piotroski and Altman Z for the names the screener does not hold, from the system's own factor book
+    (justhodl-bank-factors, daily): latest fiscal year against the one before, the same measure as the screener's.
+    Only blanks are filled, each filled field is named on the row, and a name the book lacks stays blank.  A bank's
+    or insurer's Altman Z means nothing and is not taken.  book: {symbol: {field: value}}; returns names filled."""
+    n = 0
+    for sym, rc in recs.items():
+        row = book.get(sym) or book.get(sym.replace(".", "-")) or {}
+        got = []
+        for ours, theirs, scale in FILL:
+            v = sf(row.get(theirs))
+            if rc.get(ours) is not None or v is None:
+                continue
+            if ours == "altman_z" and "financ" in str(rc.get("sector") or "").lower():
+                continue
+            rc[ours] = round(v * scale, 2)
+            got.append(ours)
+        if got:
+            rc["from_factor_book"] = got
+            n += 1
+    return n
+
+
+def factor_book():
+    """The factor book's four columns as {symbol: {field: value}}; {} when it cannot be read or has not been written for a week."""
+    try:
+        import bank_enrich
+        made = datetime.fromisoformat(str((bank_enrich.manifest() or {}).get("updated_at")).replace("Z", "+00:00"))
+        if (datetime.now(timezone.utc) - made).total_seconds() > 7 * 86400:
+            return {}
+        return {str(r.get("symbol") or "").upper(): r for r in bank_enrich.rows([f[1] for f in FILL])}
+    except Exception as e:  # noqa: BLE001
+        print(f"[dislocation] factor book not read: {str(e)[:80]}")
+        return {}
+
+
 def pctile_rank(value, arr, low_is_good):
     """Percentile rank of value within arr (0..1). If low_is_good, cheaper=higher."""
     vals = [x for x in arr if x is not None]
@@ -238,6 +277,9 @@ def lambda_handler(event=None, context=None):
                 sym, rc = fut.result()
                 if rc and (rc.get("ev_sales") is not None or rc.get("ps") is not None):
                     recs[sym] = rc
+
+    n_filled = fill_from_factor_book(recs, factor_book())
+    print(f"[dislocation] growth and quality scores filled from the factor book: {n_filled}")
 
     # cap-bucket fallback for screener names missing it
     for rc in recs.values():
@@ -441,9 +483,11 @@ def lambda_handler(event=None, context=None):
 
     output = {
         "engine": "dislocation-detector",
-        "version": "1.0",
+        "version": "1.0.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "universe_scored": len(scored),
+        "n_growth_known": sum(1 for x in scored if x.get("rev_growth_pct") is not None),
+        "n_filled_from_factor_book": n_filled,
         "n_cohorts": len([c for c in cohorts.values() if len(c) >= 5]),
         "methodology": (
             "Per name vs its INDUSTRY cohort (>=5 peers, cap-aware): cheapness "

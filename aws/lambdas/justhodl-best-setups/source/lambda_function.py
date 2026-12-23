@@ -301,6 +301,11 @@ def lambda_handler(event, context):
                (_ecal if isinstance(_ecal, list) else [])):
         if isinstance(_r, dict) and _r.get("ticker") and _r.get("date"):
             _edates.setdefault(_r["ticker"].upper(), _r["date"])
+    if not _edates:
+        # the Benzinga calendar ended on 2026-10-10; estimate-revisions keeps the whole FMP earnings calendar (75 days, daily)
+        for _r in sorted((r for r in (read_json("data/estimate-revisions.json") or {}).get("calendar_rows") or []
+                          if isinstance(r, dict) and r.get("ticker") and r.get("date")), key=lambda r: str(r["date"])):
+            _edates.setdefault(_r["ticker"].upper(), _r["date"])
     # ops 3171: KHALID'S OWN NOTES — his research is the highest-signal
     # proprietary input on the platform; a setup that contradicts his own
     # written thesis should say so out loud.

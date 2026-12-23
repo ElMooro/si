@@ -62,7 +62,7 @@ import boto3
 from ciss_readthrough import context as ciss_context, SERIES as CISS_SERIES
 from holdings_authority import context as holdings_context
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 REGION = "us-east-1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUTPUT_KEY = "data/regime-composite.json"
@@ -130,6 +130,8 @@ POLARITY_GLOBAL = {
     "GLOBAL_BULL": +1, "US_LED_BULL": +1, "INTL_LED_BULL": +1,
     "MIXED": 0, "NARROW_LEADERSHIP": 0,
     "GLOBAL_BEAR": -1, "DECOUPLING_DOWN": -1, "EM_DISTRESS": -1,
+    # the names the global markets file uses now for the same four states
+    "GLOBAL_BROAD_BULL": +1, "ROW_LED_BULL": +1, "GLOBAL_BROAD_BEAR": -1, "DIVERGENT": 0,
 }
 POLARITY_COMMOD = {
     # Commodity reflation = bullish for cyclicals/EM short-term but bearish for bonds & Fed-sensitive
@@ -137,6 +139,8 @@ POLARITY_COMMOD = {
     "INFLATIONARY_PUSH": +1, "REFLATION": +1, "STAGFLATION_RISK": -1,
     "DEFLATION": -1, "DEMAND_DESTRUCTION": -1,
     "BALANCED": 0, "MIXED": 0, "ENERGY_LED": +1,
+    # today's names for no push either way: a tight range, and groups that disagree
+    "SUBDUED": 0, "DIVERGENT": 0,
 }
 POLARITY_FINRA = {
     "NORMAL": +1, "LOW_SHORT_INTEREST": +1,
@@ -316,8 +320,13 @@ def derive_dix(payload):
 
 
 def derive_options_flow(payload):
-    """Options flow → tier_a count = signal density."""
+    """Options flow → tier_a count = signal density.
+
+    A file that grades no names (tier counts null) has no density: its empty list read "0 flows, quiet options market"
+    on every day since the option feed stopped."""
     try:
+        if "n_tier_a" in (payload.get("stats") or {}) and payload["stats"]["n_tier_a"] is None:
+            return None, "No reading: the options file grades no flows now.", None
         summary = payload.get("summary") or {}
         tier_a = summary.get("tier_a") or []
         n_tier_a = len(tier_a) if isinstance(tier_a, list) else 0

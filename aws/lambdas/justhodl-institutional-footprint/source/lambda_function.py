@@ -82,6 +82,47 @@ def _tick_list(doc, subs, depth=0, out=None):
         for v in doc[:40]: _tick_list(v, subs, depth + 1, out)
     return out
 
+def _class_flow_m(row):
+    """Five-day fund flow of one asset class in $ millions: the flow desk writes net_flow_5d_usd (dollars) since its
+    2.0; net_5d_usd_m was its earlier name.  None when no fund of the class had a reading."""
+    row = row if isinstance(row, dict) else {}
+    if _num(row.get("net_5d_usd_m")) is not None:
+        return _num(row["net_5d_usd_m"])
+    usd = _num(row.get("net_flow_5d_usd"))
+    return round(usd / 1e6, 1) if usd is not None else None
+
+def _board_rows(rows):
+    return [x for x in (rows or []) if isinstance(x, dict) and isinstance(x.get("t"), str) and x["t"] and not x.get("etf") and _num(x.get("net")) is not None]
+
+def _board_tickers(rows):
+    return [x["t"] for x in _board_rows(rows)]
+
+def _board_usd(rows):
+    return [{"t": x["t"], "usd_m": round(_num(x["net"]) / 1e6, 1)} for x in _board_rows(rows)[:12]]
+
+def _plain_brief(now_label, risk_now, risk_fwd, own_dix, now_parts, fwd_parts, top_buy, top_sell, treasury_specs, dealer_net, curve):
+    """The dossier without an AI: says only what has a reading today - a missing figure is left out, never written as zero."""
+    out = []
+    if risk_now is None:
+        out.append("There is no reading of what institutions hold today.")
+    else:
+        why = []
+        if "naaim_z" in now_parts: why.append("active managers hold %s stock than usual" % ("more" if now_parts["naaim_z"] > 0 else "less"))
+        if "leverage_cycle" in now_parts: why.append("borrowing is %s its middle" % ("above" if now_parts["leverage_cycle"] > 0 else "below"))
+        if own_dix is not None: why.append("off-exchange buying is at %.1f%%" % own_dix)
+        out.append("Institutions are %s on the tape (%+.1f%s)." % (now_label.replace("-", " ").lower(), risk_now, ": " + ", ".join(why) if why else ""))
+    if risk_fwd is not None:
+        why = []
+        if "tail_hedge_demand" in fwd_parts: why.append("crash protection is %s demand" % ("in" if fwd_parts["tail_hedge_demand"] < 0 else "out of"))
+        if "buyback_blackout" in fwd_parts: why.append("%s companies are barred from buying back shares now" % ("many" if fwd_parts["buyback_blackout"] < 0 else "few"))
+        out.append("For what comes next they are positioned %s (%+.1f%s)." % ("defensively" if risk_fwd < 0 else "constructively", risk_fwd, ": " + ", ".join(why) if why else ""))
+    if top_buy and top_sell and top_buy != top_sell:
+        out.append("Fund money moves out of %s and into %s." % (top_sell, top_buy))
+    if treasury_specs is not None:
+        out.append("In Treasury futures, speculators are net %s %s contracts%s." % ("long" if treasury_specs >= 0 else "short", "{:,.0f}".format(abs(treasury_specs)),
+                   " against a dealer book of $%.1fB" % dealer_net if dealer_net is not None else ""))
+    return (" ".join(out) + (curve or "")).strip()
+
 def _clip(v, lo=-100, hi=100):
     return max(lo, min(hi, v))
 
@@ -122,7 +163,7 @@ def _clean_brief(txt):
 
 def lambda_handler(event=None, context=None):
     F = {k: _j(k, {}) or {} for k in (
-        "data/13f-positions.json", "data/13f-aggregate.json", "data/13f-price-divergence.json",
+        "data/13f-positions.json", "data/institutions.json", "data/13f-price-divergence.json",
         "data/cftc-deep-view.json", "data/cftc-all-cache.json", "data/dealer-gex.json",
         "data/options-gamma.json", "data/skew-tail-hedging.json", "data/short-interest.json",
         "data/breadth-divergence.json", "data/naaim.json", "data/dark-pool.json",
@@ -145,7 +186,7 @@ def lambda_handler(event=None, context=None):
                "n_complexes": len(comp)}
 
     # ── ASSET CLASSES (gfd ladder + CFTC class biases) ──
-    classes = {k: (v or {}).get("net_5d_usd_m") for k, v in (gfd.get("asset_classes") or {}).items()}
+    classes = {k: _class_flow_m(v) for k, v in (gfd.get("asset_classes") or {}).items()}
     cftc_smart = _find(cftc, ("smart", "money")) or _find(cftc, ("smart_money",))
     cftc_risk = _find(cftc, ("risk", "appetite"))
     asset_classes = {"etf_net_5d_usd_m": classes,
@@ -158,7 +199,10 @@ def lambda_handler(event=None, context=None):
     exits = _tick_list(f13, ("exits", "top_sells", "closed", "decreas"))[:15]
     hi_conv = (dp.get("high_conviction") or _tick_list(dp, ("high_conviction",)))[:15]
     dis = (dp.get("distribution_into_strength") or _tick_list(dp, ("distribution_into",)))[:15]
-    div_marks = _tick_list(F["data/13f-aggregate.json"], ("diverg", "adding_into", "accumul"))[:12]
+    boards = F["data/institutions.json"].get("boards") or {}      # every 13F filer, both quarters (justhodl-institutions)
+    adds = adds or _board_tickers(boards.get("bought"))[:15]
+    exits = exits or _board_tickers(boards.get("sold"))[:15]
+    div_marks = []
     both_buy = [t for t in adds if t in (hi_conv or [])]
     stocks = {"institutions_buying_13f": adds, "institutions_selling_13f": exits,
               "dark_pool_accumulation": hi_conv, "distribution_into_strength": dis,
@@ -229,8 +273,8 @@ def lambda_handler(event=None, context=None):
                   "REAL_ESTATE": ("REAL_ESTATE",), "CRYPTO": ("CRYPTO",), "COMMODITIES": ("COMMODITIES",),
                   "CASH": ("CASH",)}
     asset_ledger = {}
-    dark_eq = round(sum(v["dark_daily_usd_m_est"] for s_, v in dark_by_sector.items() if SEC2CLASS.get(s_) == "EQUITY"), 1)
-    dark_re = round(sum(v["dark_daily_usd_m_est"] for s_, v in dark_by_sector.items() if SEC2CLASS.get(s_) == "REAL_ESTATE"), 1)
+    dark_eq = None if not dark_by_sector else round(sum(v["dark_daily_usd_m_est"] for s_, v in dark_by_sector.items() if SEC2CLASS.get(s_) == "EQUITY"), 1)
+    dark_re = None if not dark_by_sector else round(sum(v["dark_daily_usd_m_est"] for s_, v in dark_by_sector.items() if SEC2CLASS.get(s_) == "REAL_ESTATE"), 1)
     for cls, gkeys in LEDGER_MAP.items():
         lit = None
         for gk in gkeys:
@@ -271,6 +315,10 @@ def lambda_handler(event=None, context=None):
         return out
     stocks_usd = {"buys": _dedupe(_val_rows(f13, ("adds", "top_buys", "increas", "new_"))),
                   "sells": _dedupe(_val_rows(f13, ("exits", "top_sells", "decreas", "closed")))}
+    if not stocks_usd["buys"] and not stocks_usd["sells"]:
+        stocks_usd = {"buys": _board_usd(boards.get("bought")), "sells": _board_usd(boards.get("sold"))}
+    if boards:
+        stocks_usd["period"], stocks_usd["prior"] = F["data/institutions.json"].get("period"), F["data/institutions.json"].get("prior")
     _usd_map = {r0["t"]: r0.get("usd_m") for r0 in stocks_usd["buys"] + stocks_usd["sells"]}
     adds = list(dict.fromkeys(adds)); exits = list(dict.fromkeys(exits))
     # Exact typed dealer measurements; a fuzzy key search cannot supply a full Treasury book.
@@ -354,28 +402,21 @@ def lambda_handler(event=None, context=None):
     except Exception:
         brief = None
     if not brief or len(brief) < 90:
-        top_buy = sectors["buying"][0]["complex"] if sectors["buying"] else "—"
-        top_sell = sectors["selling"][0]["complex"] if sectors["selling"] else "—"
+        top_buy = sectors["buying"][0]["complex"] if sectors["buying"] else None
+        top_sell = sectors["selling"][0]["complex"] if sectors["selling"] else None
         curve = ""
         cbt = pd_block.get("coupons_by_tenor_b") or {}
         if len(cbt) >= 4:
             lo = max(cbt.items(), key=lambda kv: kv[1]); hi = min(cbt.items(), key=lambda kv: kv[1])
             curve = (" Dealer settled books run long %sy (+%.1fB) against short %sy (%.1fB) — an "
                      "intermediation steepener versus the futures duration bid." % (lo[0], lo[1], hi[0], hi[1]))
-        brief = ("Institutions are %s on the tape (risk-now %+.1f: managers near full exposure, dark-pool "
-                 "bid %.1f%%) while positioning %s forward (%+.1f: tail hedges bid, buyback blackout deepening). "
-                 "The rotation is out of %s and broad beta into %s. In cash treasuries the ledger shows futures "
-                 "specs net long %s contracts against a dealer settled book of $%.1fB.%s"
-                 % (now_label.replace("-", " ").title(), risk_now or 0, own_dix or 0,
-                    "defensively" if (risk_fwd or 0) < 0 else "constructively", risk_fwd or 0,
-                    top_sell, top_buy,
-                    ("{:+,.0f}".format(cftc_by_class.get("TREASURIES"))) if cftc_by_class.get("TREASURIES") is not None else "—",
-                    pd_block.get("net_treasury_b") or 0, curve))
+        brief = _plain_brief(now_label, risk_now, risk_fwd, own_dix, dict(parts_now), dict(parts_fwd), top_buy, top_sell,
+                             cftc_by_class.get("TREASURIES"), pd_block.get("net_treasury_b"), curve)
         brief_src = "deterministic"
     else:
         brief_src = "llm"
 
-    doc = {"engine": "justhodl-institutional-footprint", "version": "1.2.0",
+    doc = {"engine": "justhodl-institutional-footprint", "version": "1.2.1",
            "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "feeds_alive": n_alive, "feeds": fresh,
            "posture": {"risk_now": risk_now, "now_label": now_label, "now_components": dict(parts_now),

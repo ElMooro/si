@@ -171,10 +171,11 @@ function render(d) {
     `${d.n_speeches_30d} speeches indexed · ${d.n_new_classified_this_run} new this run · ${d.duration_s}s`;
 
   const agg = d.aggregate || {};
+  const none = !d.n_speeches_30d;   // no speech was read for tone: that is no neutral Fed
   const score = agg.avg_sentiment || 0;
-  document.getElementById('avgSentiment').textContent =
+  document.getElementById('avgSentiment').textContent = none ? '—' :
     (score >= 0 ? '+' : '') + score.toFixed(2);
-  document.getElementById('interpHeadline').textContent = agg.interpretation || '—';
+  document.getElementById('interpHeadline').textContent = none ? 'NO READING' : agg.interpretation || '—';
 
   const banner = document.getElementById('interpBanner');
   banner.className = 'interp-banner ' +
@@ -194,8 +195,10 @@ function render(d) {
   // Timeline
   const timeline = (d.timeline || []).slice(0, 15);
   if (!timeline.length) {
+    const wait = d.unscored || [], safe = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     document.getElementById('timelineHost').innerHTML =
-      '<div class="loader">No classified speeches yet — first run is scheduled at 11:15 UTC daily</div>';
+      '<div class="loader">No speech of the last 30 days has been read for tone. The reader is a paid AI and it is off.</div>' +
+      wait.map(s => `<div class="speech"><div class="speech-body"><div class="meta-line">${shortDate(s.pub_date)} · <span class="speaker">${safe(s.speaker || 'Unknown speaker')}</span></div><h3><a href="${/^https:/.test(s.link) ? safe(s.link) : '#'}" target="_blank" rel="noopener">${safe(s.title)}</a></h3></div></div>`).join('');
   } else {
     document.getElementById('timelineHost').innerHTML = timeline.map(s => {
       const cls = classifyClass(s.classification);

@@ -34,6 +34,7 @@ HIST_KEY = "data/pjm-grid-history.json"
 PJM_KEY = os.environ.get("PJM_API_KEY", "")
 BASE = "https://api.pjm.com/api/v1/"
 s3 = boto3.client("s3")
+FEED_ERRORS = {}   # what PJM answered to each request of this run
 
 
 def dm2(feed, params):
@@ -49,7 +50,19 @@ def dm2(feed, params):
             return d.get("items", d if isinstance(d, list) else [])
     except Exception as e:
         print(f"[pjm] {feed}: {e}")
+        FEED_ERRORS[feed] = ("HTTP %s" % e.code if hasattr(e, "code")
+                             else type(e).__name__)
         return []
+
+
+def too_old(block, field, now, days=3):
+    """True when a kept block's own reading is over `days` days old."""
+    ts = parse_ts(str(block.get(field) or "") + ":00"
+                  if len(str(block.get(field) or "")) == 16
+                  else str(block.get(field) or ""))
+    if ts is None:
+        return bool(block.get("stale"))
+    return (now.replace(tzinfo=None) - ts).total_seconds() > days * 86400
 
 
 def ept_range(days_back, field="datetime_beginning_ept"):
@@ -71,6 +84,7 @@ def parse_ts(s):
 
 def lambda_handler(event, context):
     now = datetime.now(timezone.utc)
+    FEED_ERRORS.clear()
     if not PJM_KEY:
         return {"statusCode": 200,
                 "body": json.dumps({"ok": False,
@@ -215,8 +229,14 @@ def lambda_handler(event, context):
     fuel = keep(fuel, "fuel_mix")
     lmp = keep(lmp, "lmp")
 
+    # a kept reading that is days old carries no verdict for today
+    load_old = bool(load) and too_old(load, "current_ts_ept", now)
+    lmp_old = bool(lmp) and too_old(lmp, "latest_ts_ept", now)
     ai_read = None
-    if load.get("momentum_8d_pct") is not None:
+    if load_old:
+        ai_read = ("no reading: PJM's demand feed has given nothing new "
+                   "since " + str(load.get("current_ts_ept"))[:10])
+    elif load.get("momentum_8d_pct") is not None:
         m = load["momentum_8d_pct"]
         ai_read = (f"RTO demand {'+' if m >= 0 else ''}{m}% over 8 days"
                    f" — {'expanding' if m > 1 else 'flat' if m > -1 else 'contracting'}"
@@ -225,9 +245,16 @@ def lambda_handler(event, context):
 
     canaries = {}
     if lmp:
+        if lmp_old:
+            lmp["shock_state"] = "NO_READING"
         canaries["lmp_spike"] = {"state": lmp["shock_state"],
                                  "dod_pct": lmp["daily_avg_dod_pct"]}
-    if forecast.get("current_vs_peak_pct") is not None:
+    if load_old and forecast:
+        # a night of last week against a later day's forecast is no ratio
+        forecast["current_vs_peak_pct"] = None
+        canaries["load_vs_forecast_peak"] = {"state": "NO_READING",
+                                             "pct": None}
+    elif forecast.get("current_vs_peak_pct") is not None:
         v = forecast["current_vs_peak_pct"]
         canaries["load_vs_forecast_peak"] = {
             "state": "RED" if v >= 100 else
@@ -241,6 +268,7 @@ def lambda_handler(event, context):
         "source": "PJM Data Miner 2 (non-member subscription)",
         "load": load, "forecast": forecast, "fuel_mix": fuel,
         "lmp": lmp, "ai_demand_read": ai_read, "canaries": canaries,
+        "feed_errors": dict(FEED_ERRORS),
         "thesis": "Electricity is the rate-limiter of the AI buildout; "
                   "PJM is the largest US grid and the first place "
                   "incremental data-center demand prints.",
@@ -257,12 +285,20 @@ def lambda_handler(event, context):
                 Bucket=BUCKET, Key=HIST_KEY)["Body"].read())
         except Exception:
             hist = {"points": []}
-        hist["points"].append({
-            "t": now.isoformat(timespec="seconds"),
-            "gw": load.get("current_gw"),
-            "lmp": lmp.get("daily_avg"),
-            "mom": load.get("momentum_8d_pct")})
-        hist["points"] = hist["points"][-400:]
+        # a kept reading is not a new point
+        if not (load.get("stale") and lmp.get("stale")):
+            hist["points"].append({
+                "t": now.isoformat(timespec="seconds"),
+                "gw": None if load.get("stale")
+                else load.get("current_gw"),
+                "lmp": None if lmp.get("stale") else lmp.get("daily_avg"),
+                "mom": None if load.get("stale")
+                else load.get("momentum_8d_pct")})
+        key = ("gw", "lmp", "mom")
+        hist["points"] = [
+            q for i, q in enumerate(hist["points"])
+            if i == 0 or [q.get(k) for k in key]
+            != [hist["points"][i - 1].get(k) for k in key]][-400:]
         s3.put_object(Bucket=BUCKET, Key=HIST_KEY,
                       Body=json.dumps(hist).encode(),
                       ContentType="application/json",

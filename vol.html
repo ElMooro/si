@@ -378,6 +378,7 @@ async function load(){
   // Flow table
   const flowList = pc.options_flow || [];
   document.querySelector("#flow-table tbody").innerHTML = flowList.slice(0, 15).map(f => {
+    if (!f.contracts_analyzed) return `<tr><td class="tname"><b>${f.ticker}</b></td><td class="num">$${f.stock_price?.toFixed(2) || '—'}</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="tag yellow">No reading</span></td></tr>`;
     const np = f.net_premium || 0;
     const cls = f.sentiment === "BULLISH" ? "green" : f.sentiment === "BEARISH" ? "red" : "yellow";
     return `<tr>

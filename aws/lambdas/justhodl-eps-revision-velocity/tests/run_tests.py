@@ -107,6 +107,22 @@ class Tests(unittest.TestCase):
             changed=deepcopy(last);changed[0][field]=value;self.assertIsNone(compare(changed,first)[0]['eps_change'],field)
         self.assertTrue(all(x['eps_change'] is None for x in compare(last+last,first)))
         self.assertIsNone(compare(last,first+first)[0]['eps_change'])
+    def test_provider_that_reports_no_issuer_currency_or_basis_still_records_a_revision(self):
+        # FMP's annual estimates carry only symbol and target date: 1,672 of 1,672 comparisons were empty before 2026-12-23
+        def _obs(values,stamp=None):return estimates('TEST',capture(values,stamp=stamp) if stamp else capture(values),TODAY)
+        def bare(eps,revenue=100,**more):
+            a=forecasts(eps)
+            for r in a:
+                for k in ('cik','reportedCurrency','epsBasis'):r.pop(k,None)
+                r.update(epsAvg=eps,epsLow=eps*.9,epsHigh=eps*1.1,revenueLow=revenue*.9,revenueAvg=revenue,revenueHigh=revenue*1.1,**more)
+            return a
+        old=_obs(bare(4),TODAY+'T00:00:00Z');new=_obs(bare(5));out=compare(new,old)[0]
+        self.assertEqual(out['status'],'observed_same_target_consensus_change');self.assertEqual(out['eps_change'],1);self.assertEqual(out['eps_change_pct_positive_base'],25)
+        self.assertEqual(out['comparison_scope'],'same_request_symbol_and_target_issuer_currency_basis_unreported')
+        for more in ({'reportedCurrency':'JPY'},{'cik':'2'},{'epsBasis':'GAAP'},{'reportedCurrency':'bad'}):
+            self.assertIsNone(compare(_obs(bare(5,**more)),old)[0]['eps_change'],more)
+        split=compare(_obs(bare(.4)),old)[0];self.assertEqual(split['status'],'possible_share_split_not_compared');self.assertIsNone(split['eps_change'])
+        self.assertEqual(compare(_obs(bare(8,200)),old)[0]['eps_change'],4)  # revenue moved too: a real revision
     def test_zero_negative_and_bool_counts_remain_distinct(self):
         for old in [0,-1]:
             first=estimates('TEST',capture(forecasts(old),stamp=TODAY+'T00:00:00Z'),TODAY);last=estimates('TEST',capture(forecasts(1)),TODAY)
@@ -213,7 +229,7 @@ class Tests(unittest.TestCase):
         ns['_eps_company']=company;ns['lambda_handler']();p=strict(m.data['data/eps-revision-velocity.json'])
         self.assertEqual(len(calls),2);self.assertEqual(len(p['request_records']),4)
         self.assertEqual([r['acquisitions'][0]['status'] for r in p['request_records']],['received','received','not_attempted_runtime_rate_or_size_limit','not_attempted_runtime_rate_or_size_limit'])
-        self.assertEqual(p['version'],'1.4.0');self.assertTrue(p['transport']['stop_after_authorization_error']);self.assertEqual(p['source_imports'],ns['_eps_import_identity']());self.assertTrue(all(b.closed for b in m.bodies))
+        self.assertEqual(p['version'],'1.4.1');self.assertTrue(p['transport']['stop_after_authorization_error']);self.assertEqual(p['source_imports'],ns['_eps_import_identity']());self.assertTrue(all(b.closed for b in m.bodies))
 
     def test_every_s3_body_closes_on_success_bounds_metadata_and_read_failure(self):
         for kind in ('ok','oversize','metadata','read_failure'):
@@ -489,7 +505,7 @@ class Tests(unittest.TestCase):
             self.assertEqual(a['bank'],{'object':obj,'pulled_at':pulled,'as_of':None});self.assertEqual(base64.b64decode(a['original_base64']),raw)
             self.assertIsNotNone(clock(a['received_at']));self.assertGreater(clock(a['received_at']),clock(pulled))
         self.assertTrue(all('quote' not in u for u in asked),'the bank is never asked for a quote');self.assertEqual(len(self.live_urls),1)
-        self.assertEqual(p['version'],'1.4.0');rung=p['bank_rung']
+        self.assertEqual(p['version'],'1.4.1');rung=p['bank_rung']
         self.assertEqual((rung['n_bank_originals'],rung['n_live_originals'],rung['n_vintage_refused'],rung['n_live_skipped_after_rate_limit']),(2,1,0,0))
         self.assertEqual(rung['gate_sources'],{'live_quote':1,'warehouse_bank_profile':0,'unavailable':0});self.assertEqual(rung['never_banked'],['quote'])
         self.assertFalse(rung['live_rate_limited']);self.assertFalse(rung['live_probe']['attempted'])

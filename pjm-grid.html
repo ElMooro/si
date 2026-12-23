@@ -62,7 +62,7 @@ first.</div>
 data/pjm-grid.json</a> · shock doctrine: |day-over-day LMP %| ≥50
 amber · ≥150 red.</div>
 <script>
-function cls(s){return s==='RED'?'r':(s==='AMBER'?'a':'g');}
+function cls(s){return s==='RED'?'r':(s==='AMBER'?'a':(s==='CALM'?'g':''));}
 fetch('data/pjm-grid.json?cb='+Date.now()).then(r=>r.json()).then(d=>{
   document.getElementById('asof').textContent='as of '+(d.as_of||'?');
   if(d.thesis)document.getElementById('thesis').textContent=d.thesis;
@@ -82,7 +82,7 @@ fetch('data/pjm-grid.json?cb='+Date.now()).then(r=>r.json()).then(d=>{
   le.className='big '+cls(M.shock_state);
   document.getElementById('lmpSub').textContent=
     'DoD '+(M.daily_avg_dod_pct!=null?((M.daily_avg_dod_pct>=0?'+':'')
-    +M.daily_avg_dod_pct+'%'):'?')+' · '+(M.shock_state||'')+
+    +M.daily_avg_dod_pct+'%'):'?')+' · '+(M.shock_state==='NO_READING'?'no reading today, last of '+String(M.latest_ts_ept||'').slice(0,10):(M.shock_state||''))+
     ' · spot $'+(M.latest_rt!=null?M.latest_rt:'?');
   const pe=document.getElementById('peak');
   pe.textContent=F.current_vs_peak_pct!=null?

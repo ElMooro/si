@@ -23,6 +23,13 @@ def test_agency_and_iso():
     assert L.iso3("IT") == "ITA" and L.iso3("US") == "USA" and L.iso3("XK") == "XKX"
 
 
+def test_history_keeps_to_the_currency_of_the_current_rating():
+    cur = {("GAB", "Fitch"): {"currency": "FC"}, ("GAB", "Moody's"): {"currency": "LC"}}
+    h = L.rating_paths({("GAB", "Fitch"): [("FC", {"2025-01-01": 4}), ("LC", {"2025-06-01": 5}), ("FC", {"2025-01-01": 9, "2024-01-01": 5})],
+                        ("GAB", "Moody's"): [("LC", {"2024-02-01": 4})]}, cur)
+    assert h["GAB"]["Fitch"] == {"2025-01-01": 4, "2024-01-01": 5} and h["GAB"]["Moody's"] == {"2024-02-01": 4}
+
+
 def test_short_outlook_and_doctrine():
     assert L._short_outlook("Placed under negative watch") == "neg watch" and L._short_outlook("Placed under stable outlook") == "stable"
     pk = RS.Packet(L.SLUG, "ESMA", "t", "d", {"provider": "ESMA"})

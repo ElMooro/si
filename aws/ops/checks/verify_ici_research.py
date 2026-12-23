@@ -4,6 +4,16 @@ from fractions import Fraction
 from html import unescape
 import hashlib,re
 
+def published_weeks(dates,end,n):
+    """Independent rule: walk back from the end, each step to the nearest published date 6, 7 or 8 days earlier."""
+    known={datetime.fromisoformat(d).date() for d in dates};at=datetime.fromisoformat(end).date();walk=[at]
+    while len(walk)<n:
+        step=next((at-timedelta(days=k) for k in (6,7,8) if at-timedelta(days=k) in known),None)
+        if step is None:return sorted((datetime.fromisoformat(end)-timedelta(days=7*i)).date().isoformat() for i in range(n))
+        at=step;walk.append(at)
+    return sorted(d.isoformat() for d in walk)
+
+
 def cells(raw):
     def text(value):return ' '.join(unescape(re.sub(r'<[^>]+>','',value)).split())
     return [[[text(c) for c in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]\s*>',row,re.I|re.S)]
@@ -78,11 +88,11 @@ def verify(originals,packet):
     if mmf['date']!=md or mmf['weeks_n']!=len(days) or [row['date'] for row in history]!=days:raise ValueError('Complete asset history required')
     for row in history:same(row['value'],stocks[(10,row['date'])])
     for key,r in [('total_b',10),('govt_b',1),('prime_b',4),('tax_exempt_b',7),('retail_b',11),('inst_b',12)]:same(mmf[key],stocks[(r,md)])
-    before=(datetime.fromisoformat(md)-timedelta(days=7)).date().isoformat();latest=stocks[(10,md)];previous=stocks.get((10,before));gov=stocks[(1,md)]
+    before=published_weeks(packet['sources']['mmf']['observation_dates'],md,2)[0];latest=stocks[(10,md)];previous=stocks.get((10,before));gov=stocks[(1,md)]
     same(mmf['wow_b'],latest-previous if latest is not None and previous is not None else None)
     same(mmf['govt_share_pct'],100*gov/latest if gov is not None and latest is not None and latest>0 else None)
     for key,r in [('eq_dom',2),('eq_world',3),('hybrid',4),('bond',5),('muni',7),('commodity',8),('total',9),('equity',1)]:
-        ds=sorted((datetime.fromisoformat(fd)-timedelta(days=7*i)).date().isoformat() for i in range(4))
+        ds=published_weeks(packet['sources']['combined_flows']['observation_dates'],fd,4)
         values=[flows.get((r,d)) for d in ds];total=sum(values) if all(v is not None for v in values) else None
         if key=='equity':same(packet['long_term']['equity_sum_4w_m'],total)
         else:

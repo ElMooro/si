@@ -202,7 +202,17 @@ def lambda_handler(event, context):
 
     # ---- verdict ---------------------------------------------------------
     maturity = "WARMING" if n_days < WARMING_DAYS else "ESTABLISHED"
-    if maturity == "WARMING":
+    if n_days == 0:
+        # nothing was ever held: no cost, no payoff and no track that could warm up
+        maturity = verdict = "NO HEDGE HELD"
+        vcolor = "dim"
+        headline = (
+            "No reading: no hedge was held on any of the %d days on record, "
+            "so there is no cost and no payoff to score.%s"
+            % (len(snaps), " The tail-hedge desk calls for none: the worst "
+               "modelled loss is %.1f%%." % worst_loss
+               if worst_loss is not None and not (tail.get("hedge_requirement") or {}).get("required") else ""))
+    elif maturity == "WARMING":
         verdict = "WARMING"
         vcolor = "dim"
         if n_stress:

@@ -235,6 +235,13 @@ def euclidean(v1, v2):
     return math.sqrt(sum((a - b) ** 2 for a, b in zip(v1, v2)))
 
 
+def novelty_note(pct):
+    """What today's distance from the past means for today, not the rule on its own."""
+    if pct >= 97:
+        return f"Further from the past than {pct}% of days: past playbooks are unreliable, so size down"
+    return f"Further from the past than {pct}% of days; past playbooks are treated as unreliable from 97%"
+
+
 def lambda_handler(event=None, context=None):
     started = time.time()
     print(f"[analogs] start")
@@ -336,7 +343,7 @@ def lambda_handler(event=None, context=None):
                               "pctile_vs_history": pct,
                               "regime": ("UNCHARTED" if pct >= 97 else "RARE" if pct >= 85
                                           else "FAMILIAR" if pct <= 50 else "NORMAL"),
-                              "note": "≥97th pct: analog playbooks unreliable — reduce size"}
+                              "note": novelty_note(pct)}
     except Exception as _e:
         unprecedentedness = {"error": str(_e)[:60]}
 
@@ -447,7 +454,7 @@ def lambda_handler(event=None, context=None):
         call_desc = "Could not compute 21d forward returns from analogs"
 
     out = {
-        "version": "2.4",
+        "version": "2.4.1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - started, 2),
         "today": today_snapshot,

@@ -146,6 +146,25 @@ def fetch_sleeves(today_iso, ask=None, fred=None, sleep=time.sleep, clock=time.m
     return rows, status, via
 
 
+def keep_last_sleeves(rows, status, prior, today_iso, limit_days=45):
+    """A sleeve that did not answer today keeps its last published row, with its own older date.
+    Its status still says that today's request failed; a row older than limit_days is dropped."""
+    have = {row["fred"] for row in rows}
+    old = {row.get("fred"): row for row in (prior.get("sleeves") or []) if isinstance(row, dict)}
+    for spec in core.SLEEVES:
+        row = old.get(spec["fred"])
+        if spec["fred"] in have or not row or not row.get("as_of"):
+            continue
+        age = (date.fromisoformat(today_iso) - date.fromisoformat(row["as_of"][:10])).days
+        if not 0 <= age <= limit_days:
+            continue
+        rows.append(dict(row, stale_days=age, kept_from=row.get("kept_from") or prior.get("generated_at")))
+        status[spec["fred"]] = "%s; the figure of %s stays" % (status.get(spec["fred"]) or "no answer", row["as_of"])
+    place = {spec["fred"]: i for i, spec in enumerate(core.SLEEVES)}
+    rows.sort(key=lambda row: place.get(row["fred"], len(place)))
+    return rows
+
+
 def fetch_ecb():
     """Prefer the filename the ECB index page is currently linking."""
     errors = []
@@ -244,6 +263,7 @@ def publish():
     issue_pool = ThreadPoolExecutor(max_workers=1)
     issue_future = issue_pool.submit(fetch_issues, prior_bonds)
     sleeves, sources["fred"], sources["sleeves_via"] = fetch_sleeves(today_iso)
+    sleeves = keep_last_sleeves(sleeves, sources["fred"], prior, today_iso)
     bonds, ecb_meta = fetch_ecb()
     sources["ecb"] = ecb_meta
     euro = core.euro_book(bonds, today_iso) if bonds else {

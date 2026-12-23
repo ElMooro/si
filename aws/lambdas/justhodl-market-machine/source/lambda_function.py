@@ -184,7 +184,7 @@ def pillar_profits():
                              round(clamp(v, 0, 100), 1),
                              f"{pe.get('composite_label')} · "
                              f"{sig.get('confidence')} confidence · "
-                             f"{pe.get('n_components')} engines"))
+                             f"{pe.get('n_live_legs') or pe.get('n_components')} readings"))
     rt = s3_json("data/readthrough.json")
     if rt is not None:
         v = walk_find(rt, ["forward_orders_z", "backlog_z", "composite",
@@ -288,11 +288,39 @@ def pillar_flow():
 
 # ── Pillar 4 — WHAT TRADERS ARE FORCED TO DO ─────────────────────────
 def pillar_forced():
+    def vol_target_pressure(vt, now=None):
+        """(0-100 pressure to sell, words) from the vol-target engine: once S&P 500 swings over a month pass its own
+        18% line, its signal strength is the pressure; below it nobody has to cut and pressure is its resting 15.
+        None when the document has no reading or is over a week old."""
+        cur = (vt or {}).get("current_readings")
+        rv = cur.get("spy_realized_vol_21d_pct") if isinstance(cur, dict) else None
+        if not isinstance(rv, (int, float)) or isinstance(rv, bool):
+            return None
+        try:
+            made = datetime.fromisoformat(str(vt.get("as_of")).replace("Z", "+00:00"))
+            if ((now or datetime.now(timezone.utc)) - made).days > 7:
+                return None
+        except (TypeError, ValueError):
+            return None
+        line = (vt.get("thresholds") or {}).get("normal_hi_pct") or 18.0
+        strength = vt.get("signal_strength")
+        if rv >= line and not isinstance(strength, (int, float)):
+            return None
+        p = float(clamp(strength, 0, 100)) if rv >= line else 15.0
+        return round(p, 1), (f"S&P 500 swings {rv:.1f}% over a month, "
+                             + (f"past the {line:g}% where these funds start to cut" if rv >= line
+                                else f"under the {line:g}% where these funds start to cut"))
+
     c = []
     vt, vtk = s3_json_multi(["data/vol-target-unwind.json",
                              "data/vol-target.json",
                              "data/vol-unwind.json"])
-    if vt is not None:
+    pressure = vol_target_pressure(vt)
+    if pressure is not None:
+        c.append(contrib("Vol-target fund unwind pressure "
+                         "(inverted)", "vol-target-unwind.json",
+                         100 - pressure[0], pressure[1]))
+    elif vt is not None and "current_readings" not in vt:
         v = walk_find(vt, ["unwind_score", "unwind_risk", "score",
                            "composite"])
         if v is not None:
@@ -318,7 +346,7 @@ def pillar_forced():
                              "data/spx-ma-command.json",
                              "data/spx-breadth.json"])
     if sm is not None:
-        v = walk_find(sm, ["pct_above_200dma", "pct_above_200",
+        v = walk_find(sm, ["above200_pct", "pct_above_200dma", "pct_above_200",
                            "breadth_200", "above_200_pct",
                            "pct200", "pctAbove200",
                            "pct_above_50dma", "pct_above_50"])

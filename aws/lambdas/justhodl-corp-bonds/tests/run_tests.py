@@ -120,7 +120,22 @@ def test_trace_and_packet():
     check(core.coverage_block()["not_issue_level"], "coverage is explicit")
 
 
+def test_a_sleeve_without_an_answer_keeps_its_last_row():
+    import ast
+    src = (Path(__file__).resolve().parent.parent / "source" / "lambda_function.py").read_text(encoding="utf-8")
+    ns = {"core": core, "date": date}
+    exec(compile(ast.Module(body=[n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "keep_last_sleeves"], type_ignores=[]), "n", "exec"), ns)
+    ids = [spec["fred"] for spec in core.SLEEVES]
+    prior = {"generated_at": "2026-12-21T20:00:00Z", "sleeves": [{"fred": ids[0], "as_of": "2026-12-17", "level": 90}, {"fred": ids[1], "as_of": "2026-12-17", "level": 40}, {"fred": ids[2], "as_of": "2026-09-01", "level": 50}]}
+    status = {ids[0]: "TimeoutError", ids[1]: "live", ids[2]: "TimeoutError"}
+    rows = ns["keep_last_sleeves"]([{"fred": ids[1], "as_of": "2026-12-18", "level": 41}], status, prior, "2026-12-22")
+    check([(r["fred"], r["level"]) for r in rows] == [(ids[0], 90), (ids[1], 41)], "the missing sleeve keeps its row, a live one its new figure, a row over 45 days old goes")
+    check(rows[0]["stale_days"] == 5 and rows[0]["kept_from"] == "2026-12-21T20:00:00Z", "the kept row says how old it is")
+    check("2026-12-17 stays" in status[ids[0]] and status[ids[1]] == "live", "the failed request stays visible")
+
+
 if __name__ == "__main__":
+    test_a_sleeve_without_an_answer_keeps_its_last_row()
     test_sleeves_come_from_the_warehouse_first()
     test_fred_and_sleeve()
     test_euro_book_and_cds()

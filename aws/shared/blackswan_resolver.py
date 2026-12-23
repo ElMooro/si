@@ -589,6 +589,32 @@ def s3_json(key):
     except Exception:
         return None
 
+def saved_copies(syms, seconds=45):
+    """{symbol: node} from the symbol directory's own saved answers (data/series-cache/, the rows the chart shows). Read
+    side by side from the store only, no provider is asked. A copy is used only when it names the very same symbol."""
+    import hashlib
+    from concurrent.futures import ThreadPoolExecutor
+    stop = time.time() + seconds
+
+    def one(sym):
+        for sid in (sym, "tv:" + sym):
+            if time.time() > stop:
+                return None
+            h = hashlib.sha1(sid.encode()).hexdigest()
+            doc = s3_json("data/series-cache/%s/%s.json" % (h[:2], h))
+            if not isinstance(doc, dict) or str(doc.get("id") or "") not in (sym, "tv:" + sym):
+                continue
+            se = extract_series({"series": doc.get("obs")})
+            if se:
+                return {"series": se, "via": "saved copy: " + str(doc.get("source") or "symbol directory")[:120]}
+        return None
+
+    syms = list(dict.fromkeys(syms))
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        got = list(ex.map(one, syms))
+    return {s: n for s, n in zip(syms, got) if n}
+
+
 def stoxx_fallback(budget):
     """EUREX:FVS* -> V2TX (VSTOXX index proxy) from STOXX's free
     historical txt (Date;Symbol;Value, DD.MM.YYYY)."""

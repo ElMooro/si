@@ -23,7 +23,7 @@ credit risk signals from working FRED + ICE BofA + Treasury data:
     +15  Single-A corporate spread vs Treasury 5Y > 150bp
 
 Output: data/cds-proxy.json
-  • sovereigns: {country: {spread_bp, change_5d_bp, change_30d_bp, status}}
+  • sovereigns: {country: {spread_vs_us_bp, change_30d_bp (one month), as_of, status}}
   • sectors: {sector: {oas, change_5d_bp, status}}
   • composite_credit_risk: 0-100
   • regime: TIGHT / ELEVATED / STRESS / CRISIS
@@ -129,6 +129,35 @@ def maybe_telegram(msg):
         print(f"[tg] err: {e}")
 
 
+def sovereign_row(s, us):
+    """One country's 10-year yield against the US one. Both are monthly averages (OECD, FRED), newest first:
+    the same month is compared, the change is over one month, and a change over 5 days can't be known."""
+    us_by_month = {o["date"][:7]: o["value"] for o in us}
+    now, month = s[0]["value"], s[0]["date"][:7]
+    if month not in us_by_month:
+        return None
+    y, m = int(month[:4]), int(month[5:7])
+    before = "%04d-%02d" % ((y, m - 1) if m > 1 else (y - 1, 12))
+    prior = next((o["value"] for o in s if o["date"][:7] == before), None)
+    spread_bp = round((now - us_by_month[month]) * 100, 1)
+    change = (round(spread_bp - (prior - us_by_month[before]) * 100, 1)
+              if prior is not None and before in us_by_month else None)
+    # Status thresholds (DM vs EM thresholds same for now)
+    status = "CALM"
+    if spread_bp >= 400: status = "CRISIS"
+    elif spread_bp >= 200: status = "STRESS"
+    elif spread_bp >= 100: status = "ELEVATED"
+    return {
+        "yield": round(now, 3),
+        "spread_vs_us_bp": spread_bp,
+        "change_5d_bp": None,
+        "change_30d_bp": change,
+        "as_of": month,
+        "frequency": "monthly average",
+        "status": status,
+    }
+
+
 def lambda_handler(event, context):
     t0 = time.time()
     print("[cds-proxy] starting")
@@ -149,29 +178,8 @@ def lambda_handler(event, context):
         s = series_data.get(label) or []
         if not s or not us_now:
             sovereigns[label] = {"err": "no_data"}; continue
-        now = s[0]["value"]
-        spread_bp = round((now - us_now) * 100, 1)  # both in %, convert to bp
-        # 5-day delta
-        d5 = s[5]["value"] if len(s) > 5 else None
-        d30 = s[30]["value"] if len(s) > 30 else None
-        # Need US lags too
-        us5 = us_10y[5]["value"] if len(us_10y) > 5 else None
-        us30 = us_10y[30]["value"] if len(us_10y) > 30 else None
-        chg_5d_bp = round(((now - d5) - (us_now - us5)) * 100, 1) if (d5 and us5) else None
-        chg_30d_bp = round(((now - d30) - (us_now - us30)) * 100, 1) if (d30 and us30) else None
-
-        # Status thresholds (DM vs EM thresholds same for now)
-        status = "CALM"
-        if spread_bp >= 400: status = "CRISIS"
-        elif spread_bp >= 200: status = "STRESS"
-        elif spread_bp >= 100: status = "ELEVATED"
-        sovereigns[label] = {
-            "yield": round(now, 3),
-            "spread_vs_us_bp": spread_bp,
-            "change_5d_bp": chg_5d_bp,
-            "change_30d_bp": chg_30d_bp,
-            "status": status,
-        }
+        row = sovereign_row(s, us_10y)
+        sovereigns[label] = row if row else {"err": "no_data"}
 
     # Corporate spreads
     corp = {}
@@ -266,11 +274,11 @@ def lambda_handler(event, context):
         # Italy spike
         prior_it = (prior.get("sovereigns") or {}).get("italy_10y", {})
         it_now = sovereigns.get("italy_10y", {})
-        if it_now.get("change_5d_bp", 0) and it_now["change_5d_bp"] > 30 \
-            and (prior_it.get("change_5d_bp") or 0) <= 30:
+        if (it_now.get("change_30d_bp") or 0) > 30 \
+            and (prior_it.get("change_30d_bp") or 0) <= 30:
             maybe_telegram(
                 f"⚠️ <b>ITALY 10Y SPREAD BLOWOUT</b>\n"
-                f"+{it_now['change_5d_bp']:.0f}bp in 5d · status {it_now.get('status')}\n"
+                f"+{it_now['change_30d_bp']:.0f}bp in a month · status {it_now.get('status')}\n"
                 f"Italy-Germany {(it_now.get('yield',0)-de.get('yield',0))*100:.0f}bp"
             )
     except Exception as e:

@@ -65,6 +65,18 @@ class Census(unittest.TestCase):
         self.assertEqual(doc["totals"]["artifacts_truncated_by_time_budget"], 0)
         self.assertIn("v2.4", lf.MARKER)
 
+    def test_stale_flags_pages_and_full_counts(self):
+        objs = {"data/f%02d.json" % i: json.dumps({"us_cpi": {"yoy_pct": 1.0 + i}}).encode() for i in range(70)}
+        objs["data/feed-registry.json"] = json.dumps({"stale": [{"key": "data/f00.json"}],
+            "feeds": [{"key": "data/f%02d.json" % i, "stale": i < 65} for i in range(70)]}).encode()
+        objs["data/dependency-graph.json"] = json.dumps({"page_reads": {"b.html": ["data/data/f01.json"], "a.html": ["data/f01.json"]}}).encode()
+        fake = FakeS3(objs)
+        load(fake).lambda_handler({}, None)
+        doc = json.loads(fake.puts["data/data-census.json"])
+        self.assertEqual(doc["totals"]["artifacts_stale"], 65)
+        self.assertEqual(next(a for a in doc["artifacts"] if a["key"] == "data/f01.json")["pages"], ["a.html", "b.html"])
+        self.assertGreaterEqual(doc["totals"]["measure_conflicts"], len(doc["measure_conflicts"]))
+
 
 if __name__ == "__main__":
     res = unittest.main(exit=False, verbosity=2).result

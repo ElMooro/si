@@ -165,6 +165,29 @@ def _history_from_file(page_html):
     return out, note
 
 
+MAX_SURVEY_AGE_DAYS = 21        # weekly survey: three missed weeks and the last number says nothing about today
+
+
+def verdict(cur, z, cur_date, today):
+    """(signal, state, age in days).  A survey that stopped is "no reading": the file named July 29 for five months
+    while the engine kept calling the managers neutral as if it were this week's answer."""
+    try:
+        age = (today - datetime.fromisoformat(cur_date).date()).days
+    except ValueError:
+        return None, "NO_READING", None
+    if age > MAX_SURVEY_AGE_DAYS:
+        return None, "NO_READING", age
+    if cur <= 25 or (z is not None and z <= -2.0):
+        return 2, "WASHED_OUT", age
+    if cur <= 40:
+        return 1, "DEFENSIVE", age
+    if cur >= 105 or (z is not None and z >= 2.2):
+        return -2, "LEVERED_EUPHORIA", age
+    if cur >= 95:
+        return -1, "EUPHORIC", age
+    return 0, "NEUTRAL", age
+
+
 def lambda_handler(event=None, context=None):
     html = _get(PAGE)
     today = datetime.now(timezone.utc).date()
@@ -243,22 +266,18 @@ def lambda_handler(event=None, context=None):
     pct = round(100.0 * sum(1 for v in look if v <= cur) / len(look), 1)
     n = len(vals)
     provisional = n < 52
-    if cur <= 25 or (z is not None and z <= -2.0):
-        sig, state = 2, "WASHED_OUT"
-    elif cur <= 40:
-        sig, state = 1, "DEFENSIVE"
-    elif cur >= 105 or (z is not None and z >= 2.2):
-        sig, state = -2, "LEVERED_EUPHORIA"
-    elif cur >= 95:
-        sig, state = -1, "EUPHORIC"
-    else:
-        sig, state = 0, "NEUTRAL"
+    sig, state, age_days = verdict(cur, z, cur_date, today)
+    last_z, last_pct = z, pct
+    if state == "NO_READING":
+        z = pct = None          # readers of z and pctile take them as today's
+        print("  newest survey is %s days old: no reading" % age_days)
     doc = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "source": "naaim.org exposure index (page + published history file)",
            "latest": {"date": cur_date, "value": cur}, "prior": prev,
            "change_w": round(cur - prev, 2) if prev is not None else None,
            "avg_4w": round(statistics.fmean(vals[-4:]), 2),
            "pctile": pct, "z": z, "signal": sig, "state": state,
+           "survey_age_days": age_days, "z_at_last_survey": last_z, "pctile_at_last_survey": last_pct,
            "provisional": provisional, "history_n": n, "column_mode": col_note,
            "latest_source": latest_source,
            "history": [{"date": d, "value": v} for d, v in series[-520:]]}

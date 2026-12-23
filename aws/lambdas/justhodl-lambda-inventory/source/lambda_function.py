@@ -48,6 +48,67 @@ def _put(key, obj):
                   ContentType="application/json", CacheControl="no-cache")
 
 
+DAYS = ("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")          # EventBridge counts Sunday as 1
+MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+
+def _field(text, low, high, names=()):
+    """One EventBridge cron field as a set of numbers; None when it uses a form this reader does not know."""
+    out = set()
+    for part in text.upper().split(","):
+        body, _, step = part.partition("/")
+        ends = body.split("-")
+        try:
+            nums = [names.index(e) + low if e in names else int(e) for e in ends if e not in ("*", "?")]
+            step = int(step) if step else 0
+        except ValueError:
+            return None
+        if body in ("*", "?"):
+            a, b = low, high
+        elif len(nums) == 2:
+            a, b = nums
+        elif len(nums) == 1:
+            a, b = nums[0], (high if step else nums[0])
+        else:
+            return None
+        if a > b or a < low or b > high:
+            return None
+        out.update(range(a, b + 1, step or 1))
+    return out
+
+
+def due_since(expression, since, now):
+    """Did this schedule have a start between `since` and `now` (UTC)?  A form that cannot be read counts as due, so
+    a silent engine is never excused by mistake."""
+    text = str(expression or "").strip()
+    m = re.fullmatch(r"rate\((\d+) (minute|hour|day)s?\)", text)
+    if m:                                       # the phase of a rate is not published: longer than the window = not known to be due
+        return int(m.group(1)) * {"minute": 1, "hour": 60, "day": 1440}[m.group(2)] <= (now - since).total_seconds() / 60
+    m = re.fullmatch(r"cron\((\S+) (\S+) (\S+) (\S+) (\S+) (\S+)\)", text)
+    if not m:
+        return True
+    mins, hours = _field(m.group(1), 0, 59), _field(m.group(2), 0, 23)
+    dom, month = _field(m.group(3), 1, 31), _field(m.group(4), 1, 12, MONTHS)
+    dow, year = _field(m.group(5), 1, 7, DAYS), _field(m.group(6), 1970, 2199)
+    if None in (mins, hours, dom, month, dow, year):
+        return True
+    t = since.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    while t <= now:
+        if (t.minute in mins and t.hour in hours and t.day in dom and t.month in month
+                and (t.isoweekday() % 7) + 1 in dow and t.year in year):
+            return True
+        t += timedelta(minutes=1)
+    return False
+
+
+def quiet_kind(schedules, since, now):
+    """Why a scheduled engine left no log line: 'switched_off', 'not_due' (weekly or set-day) or 'dead'."""
+    on = [r for r in schedules if r.get("state") != "DISABLED"]
+    if not on:
+        return "switched_off"
+    return "dead" if any(due_since(r.get("schedule"), since, now) for r in on) else "not_due"
+
+
 def lambda_handler(event, context):
     # ── D1: inventory ──
     fns, tok = [], None
@@ -130,8 +191,10 @@ def lambda_handler(event, context):
             issues.append({"name": name, "issues": probs})
 
     # ── D3: DEAD detection ──
-    since = int((_now() - timedelta(hours=26)).timestamp() * 1000)
-    dead, alive, unknown = [], 0, 0
+    checked_at = _now()
+    window = checked_at - timedelta(hours=26)
+    since = int(window.timestamp() * 1000)
+    dead, not_due, switched_off, alive, unknown = [], [], [], 0, 0
     for name, rec in inventory.items():
         if not rec["scheduled"]:
             continue
@@ -141,9 +204,15 @@ def lambda_handler(event, context):
             if e.get("events"):
                 alive += 1
             else:
-                dead.append({"name": name, "schedules": rec["schedules"],
-                             "last_modified": rec["last_modified"],
-                             "verdict": "DEAD — scheduled but no logs in 26h"})
+                # half an hour of grace: a start in the last minutes may not have written its first line yet
+                kind = quiet_kind(rec["schedules"], window, checked_at - timedelta(minutes=30))
+                row = {"name": name, "schedules": rec["schedules"], "last_modified": rec["last_modified"]}
+                if kind == "switched_off":
+                    switched_off.append(dict(row, verdict="Switched off — its schedule is disabled"))
+                elif kind == "not_due":
+                    not_due.append(dict(row, verdict="Not due — its schedule had no start in the last 26h"))
+                else:
+                    dead.append(dict(row, verdict="DEAD — scheduled but no logs in 26h"))
         except logs.exceptions.ResourceNotFoundException:
             dead.append({"name": name, "schedules": rec["schedules"],
                          "verdict": "DEAD — no log group (never ran)"})
@@ -164,8 +233,11 @@ def lambda_handler(event, context):
     _put("data/audit/lambda-health.json",
          {"generated_at": ts, "alive": alive, "dead": len(dead),
           "unknown": unknown, "dead_functions": dead,
-          "note": "SPEC D3 — a scheduled function with no logs in 26h is "
-                  "DEAD. This is the source of truth the restart guard (D5) "
+          "n_not_due": len(not_due), "not_due": not_due,
+          "n_switched_off": len(switched_off), "switched_off": switched_off,
+          "note": "SPEC D3 — a function that had a scheduled start in the last "
+                  "26h and wrote no log is DEAD; weekly ones that were not due "
+                  "and switched-off ones are listed apart. This is the source of truth the restart guard (D5) "
                   "checks so the mechanical bot cannot crash on ghosts."})
 
     res = {"ok": True, "n_functions": len(inventory),

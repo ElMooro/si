@@ -5,8 +5,20 @@
   var S3='https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/';
   function gj(k){return fetch(S3+k+'?_='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});}
   var D={};
-  var ready=Promise.all([gj('data/share-flows.json'),gj('data/forensic-screen.json')]).then(function(a){
-    D.sf=window.JHCapitalStructureContext ? window.JHCapitalStructureContext.decisionView(a[0]).tickers : {};
+  /* data/share-flows.json stopped on 2026-09-26. The Share Flows desk's own table (SEC filings, daily) now supplies the reported
+     share-count change, net buyback yield and market value. They are shown as facts; its contract keeps calls_eligible false. */
+  function deskRows(doc){
+    var out={};
+    if(!doc||doc.engine!=='justhodl-share-flows-desk'||!Array.isArray(doc.cols)||!Array.isArray(doc.rows))return out;
+    var at={};doc.cols.forEach(function(c,i){at[c]=i;});
+    if(at.ticker==null)return out;
+    doc.rows.forEach(function(r){
+      if(!Array.isArray(r)||r[at.old]||r[at.data_suspect])return;
+      var o={};['read','sh_yoy_pct','buyback_net_yield_pct','market_cap'].forEach(function(k){o[k]=at[k]==null?null:r[at[k]];});
+      out[r[at.ticker]]=o;});
+    return out;}
+  var ready=Promise.all([gj('data/share-flows-desk/table.json'),gj('data/forensic-screen.json')]).then(function(a){
+    D.sf=deskRows(a[0]);
     a[1]=window.JHStatementContext ? window.JHStatementContext.decisionView(a[1]) : {};
     D.fo={};((a[1]||{}).all_results||[]).forEach(function(r){if(r.symbol)D.fo[r.symbol]=r;});
     D.med=(a[1]||{}).sector_valuation_medians||{};
@@ -19,8 +31,8 @@
     if(f.peg!=null)b.push('PEG '+(+f.peg).toFixed(1));
     if(f.ps_ttm!=null)b.push('P/S '+(+f.ps_ttm).toFixed(1));
     if(f.fcf_yield_pct!=null)b.push('FCF '+(+f.fcf_yield_pct).toFixed(1)+'%');
-    if(f.sh_yoy_pct!=null)b.push('SHARES '+(f.sh_yoy_pct>0?'+':'')+f.sh_yoy_pct+'%');
-    if(f.buyback_net_yield_pct)b.push('NET BB '+f.buyback_net_yield_pct+'%');
+    if(f.sh_yoy_pct!=null)b.push('SHARES '+(f.sh_yoy_pct>0?'+':'')+(+f.sh_yoy_pct).toFixed(1)+'% 1y');
+    if(f.buyback_net_yield_pct)b.push('NET BB '+(+f.buyback_net_yield_pct).toFixed(1)+'%');
     if(o.strength_grade)b.push('FIN '+o.strength_grade);
     if(o.concern_score!=null&&o.concern_score>=40)b.push('⚑ CONCERN '+o.concern_score);
     if(!b.length)return'';
@@ -33,9 +45,9 @@
     if(o.industry_pctile!=null)p.push(o.industry_pctile+'th %ile in its sector');
     var m=D.med[o.sector]||{};
     if(o.pe_ttm!=null&&m.pe_ttm!=null)p.push('P/E '+(o.pe_ttm<m.pe_ttm?'below':'above')+' sector median ('+(+o.pe_ttm).toFixed(0)+' vs '+(+m.pe_ttm).toFixed(0)+')');
-    if(f.read==='EXTREME_DILUTION')p.push('☠️ death-spiral dilution');
-    else if(f.read&&f.read.indexOf('DILUT')>=0)p.push('diluting '+(f.sh_yoy_pct>0?'+':'')+f.sh_yoy_pct+'%/yr');
-    else if(f.read==='SHRINKING'||f.read==='BUYBACK_HEAVY')p.push('shrinking share count ('+f.sh_yoy_pct+'%/yr)');
+    if(f.read==='EXTREME_DILUTION')p.push('share count up '+f.sh_yoy_pct+'% in a year');
+    else if(f.read&&f.read.indexOf('DILUT')>=0)p.push('diluting '+(f.sh_yoy_pct>0?'+':'')+(+f.sh_yoy_pct).toFixed(1)+'%/yr');
+    else if(f.read==='SHRINKING'||f.read==='BUYBACK_HEAVY')p.push('shrinking share count ('+(+f.sh_yoy_pct).toFixed(1)+'%/yr)');
     if(o.m_flag)p.push('⚑ Beneish manipulation-pattern flag');
     if(o.m_deteriorating)p.push('⚑ earnings quality deteriorating q/q');
     if(!p.length)return'';

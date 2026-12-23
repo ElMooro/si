@@ -124,6 +124,22 @@ def extract_backlog(ticker):
     return hits[:3] if hits else None
 
 
+KEEP_DAYS = 30        # a price target written on an older price is not a reading any more
+
+
+def split_by_age(rows, now=None):
+    """(current, out of date): a write-up counts for KEEP_DAYS days; one without a date is out of date."""
+    now = time.time() if now is None else now
+    current, old = {}, {}
+    for tk, a in (rows or {}).items():
+        try:
+            age = now - datetime.fromisoformat(str(a.get("generated_at")).replace("Z", "+00:00")).timestamp()
+        except Exception:
+            age = None
+        (current if age is not None and age <= KEEP_DAYS * 86400 else old)[tk] = a
+    return current, old
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     disl = read_json("data/dislocations.json") or {}
@@ -196,6 +212,12 @@ def lambda_handler(event=None, context=None):
         }
         print(f"  ✓ {tk}: {parsed.get('cheap_verdict')} PT={parsed.get('price_target_12m')}")
 
+    # write-ups the AI has not renewed for a month move aside: kept, but not shown as today's reading
+    by_ticker, aged = split_by_age(by_ticker)
+    out_of_date = {**(cache.get("out_of_date") or {}), **aged}
+    out_of_date = {tk: a for tk, a in out_of_date.items() if tk not in by_ticker}
+    newest = max((str(a.get("generated_at") or "") for a in [*by_ticker.values(), *out_of_date.values()]), default="") or None
+
     # group by theme + industry
     by_theme, by_industry = {}, {}
     for tk, a in by_ticker.items():
@@ -203,7 +225,9 @@ def lambda_handler(event=None, context=None):
         by_industry.setdefault(a.get("industry") or "Other", []).append(tk)
 
     out = {
-        "engine": "dislocation-ai", "version": "1.0",
+        "engine": "dislocation-ai", "version": "1.0.1",
+        "status": "ok" if by_ticker else "no reading: the AI text service has not answered; the last write-up is from " + (newest or "")[:10] if newest else "no reading",
+        "newest_write_up": newest, "n_out_of_date": len(out_of_date), "out_of_date": out_of_date,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model": MODEL, "n_analyzed": len(by_ticker),
         "by_ticker": by_ticker,

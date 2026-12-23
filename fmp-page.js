@@ -21,9 +21,10 @@
     // columns instead of printing 'Unavailable' on every row (2026-09-15).
     const present = (rows, key) => rows.some(r => number(r[key]) !== null);
     for (const [name,title] of [['gainers','Gainers'],['losers','Losers'],['actives','Most active']]) {
-      const rows = data.movers[name] || [];
+      // US mutual funds (five letters ending in X) drop by a payout and are no price move: PAXLX read -58% (2026-12-23)
+      const all = data.movers[name] || [], rows = all.filter(r => !/^[A-Z]{4}X$/.test(String(r && r.symbol || ''))), funds = all.length - rows.length;
       const cols = columns.filter(([label]) => (label !== 'Volume' || present(rows, 'volume')) && (label !== 'Observation UTC' || present(rows, 'timestamp')));
-      html += table(title + (cols.length < columns.length ? ' · price/change only (this FMP feed has no volume or timestamp)' : ''), rows, cols);
+      html += table(title + (cols.length < columns.length ? ' · price/change only (this FMP feed has no volume or timestamp)' : '') + (funds ? ' · ' + funds + ' mutual funds left out' : ''), rows, cols);
     }
     const sources = Object.entries(data.source_health || {}).map(([name,value])=>({name,...value}));
     html += table('Source coverage',sources,[['Feed',r=>r.name],['Status',r=>r.status],['Rows',r=>r.row_count],['Reason',r=>r.reason || ''],['HTTP',r=>r.http_status ?? '']]);

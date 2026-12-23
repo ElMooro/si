@@ -151,6 +151,15 @@ def reconcile(parsed,kind):
             check(item['series']+' reported weekly asset change',dates[0],values,delta,3)
     return out
 
+def weekly_window(dates,last,count):
+    """The last `count` published weeks ending `last`. A holiday week is dated a day early (Thanksgiving week: Tuesday
+    Nov 24, not Wednesday Nov 25), so steps of 6 to 8 days count; a wider gap falls back to the exact calendar days."""
+    days=sorted(d for d in dates if d<=last)[-count:]
+    steps=[(date.fromisoformat(b)-date.fromisoformat(a)).days for a,b in zip(days,days[1:])]
+    if len(days)==count and all(6<=x<=8 for x in steps):return days
+    return sorted((date.fromisoformat(last)-timedelta(days=7*i)).isoformat() for i in range(count))
+
+
 def compile_releases(sources,generated_at):
     if set(sources)!=set(SOURCES):raise ValueError('Both complete official source records required')
     at=stamp(generated_at);parsed={};checks={}
@@ -163,19 +172,19 @@ def compile_releases(sources,generated_at):
     md=parsed['mmf']['observation_dates'][-1];fd=parsed['combined_flows']['observation_dates'][-1]
     value=lambda v:float(v) if v is not None else None
     mmf={name:value(get('mmf',series,md)) for name,series in [('total_b','total'),('govt_b','government'),('prime_b','prime'),('retail_b','retail'),('inst_b','institutional'),('tax_exempt_b','tax_exempt')]}
-    total=get('mmf','total',md);prior=get('mmf','total',(date.fromisoformat(md)-timedelta(days=7)).isoformat());gov=get('mmf','government',md)
+    total=get('mmf','total',md);prior=get('mmf','total',weekly_window(parsed['mmf']['observation_dates'],md,2)[0]);gov=get('mmf','government',md)
     mmf.update(date=md,wow_b=value(total-prior) if total is not None and prior is not None else None,
         govt_share_pct=value(100*gov/total) if gov is not None and total is not None and total>0 else None,
         chg_13w_b=None,z_13w=None,yoy_pct=None,weeks_n=len(parsed['mmf']['observation_dates']),
         history=[{'date':day,'value':value(get('mmf','total',day))} for day in parsed['mmf']['observation_dates']])
     classes={}
     for name,series in [('eq_dom','equity_domestic'),('eq_world','equity_world'),('hybrid','hybrid'),('bond','bond'),('muni','bond_municipal'),('commodity','commodity'),('total','total')]:
-        days=[(date.fromisoformat(fd)-timedelta(days=7*i)).isoformat() for i in range(4)]
+        days=weekly_window(parsed['combined_flows']['observation_dates'],fd,4)
         numbers=[get('combined_flows',series,d) for d in days]
         classes[name]={'date':fd,'latest_w_m':value(get('combined_flows',series,fd)),
             'sum_4w_m':value(sum(numbers)) if all(x is not None for x in numbers) else None,
             'window_dates':sorted(days),'z_4w':None,'weeks_n':len(parsed['combined_flows']['observation_dates'])}
-    equity=[get('combined_flows','equity',(date.fromisoformat(fd)-timedelta(days=7*i)).isoformat()) for i in range(4)]
+    equity=[get('combined_flows','equity',d) for d in weekly_window(parsed['combined_flows']['observation_dates'],fd,4)]
     bad=sum(x['status']!='within_reported_rounding' for rows in checks.values() for x in rows)
     return {'contract':'ici-research.v1','generated_at':generated_at,'version':'2.0.0','sources':parsed,'reconciliation':checks,
         'mmf':mmf,'long_term':{'classes':classes,'equity_sum_4w_m':value(sum(equity)) if all(x is not None for x in equity) else None,

@@ -18,3 +18,7 @@ test('successful response retains every raw field in the complete response view'
  vm.runInNewContext(fs.readFileSync('fmp-page.js','utf8'),{document:{getElementById:k=>ids.get(k),addEventListener:(name,callback)=>{load=callback}},FMP_API_URL:'https://fixture.invalid/',AbortSignal:{timeout:()=>({})},fetch:async()=>({ok:true,json:async()=>data}),setTimeout(){}});
  await load();assert.deepEqual(JSON.parse(ids.get('fmp-payload').textContent),data);assert.match(ids.get('sb').textContent,/PARTIAL/);
 });
+test('mutual funds after a payout are not movers',()=>{
+ const v=page.render({agent:'fmp-fundamentals-agent',watchlist_quotes:{},movers:{losers:[{symbol:'PAXLX',name:'Fund',price:5,changesPercentage:-58},{symbol:'ABC',name:'Stock',price:5,changesPercentage:-20}]}});
+ assert.ok(!v.html.includes('PAXLX')&&v.html.includes('ABC')&&v.html.includes('1 mutual funds left out'));
+});
