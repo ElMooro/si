@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import date
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 RULE = {"squeeze": 1.0, "tight": 1.5, "fitted": False, "max_age_days": 200}
 FINANCIAL = ("Financial", "Financials", "Financial Services", "Banks", "Insurance")
 ITEMS = ("debt_current", "cash", "short_term_investments", "operating_cash_flow", "interest_expense", "operating_income", "total_debt")
@@ -147,3 +147,37 @@ def sort_board(rows):
         c = r.get("cover")
         return (0 if r.get("squeeze") else 1 if r.get("tight") else 2, c if c is not None else 1e18)
     return sorted(rows, key=key)
+
+
+# ---- original idea O1 (2026-12-23): the squeeze only matters when credit is tightening. Set before the test, not fitted.
+CREDIT_RULE = {"series": "BAA10Y", "wide": "month-end spread above its own average of the prior 12 month-ends", "fitted": False}
+
+
+def credit_wide(points):
+    """points: [(YYYY-MM-DD, spread)] daily -> {YYYY-MM: True/False} using only month-ends up to that month (no look-ahead)"""
+    ends = {}
+    for d, v in points:
+        if v is not None:
+            ends[d[:7]] = v          # last reading of each month wins (points come in date order)
+    ms = sorted(ends)
+    out = {}
+    for i, m in enumerate(ms):
+        if i >= 12:
+            prior = [ends[x] for x in ms[i - 12:i]]
+            out[m] = ends[m] > sum(prior) / len(prior)
+    return out
+
+
+def credit_rows(rows, wide):
+    """leave the squeezed out only in months when credit is wide; otherwise hold every member (picks = base that month)"""
+    out = []
+    for m, picks, r, base in rows:
+        if m not in wide:
+            continue
+        out.append((m, picks, r, base) if wide[m] else (m, ["all"], base, base))
+    return out
+
+
+def squeeze_credit_rows(stats, wide):
+    """the squeezed basket only in months when credit is wide"""
+    return [x for x in squeeze_rows(stats) if wide.get(x[0])]

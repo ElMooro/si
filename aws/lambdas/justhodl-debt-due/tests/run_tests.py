@@ -109,6 +109,21 @@ def test_rule_fixed():
     assert B.RULE == {"squeeze": 1.0, "tight": 1.5, "fitted": False, "max_age_days": 200}
 
 
+def test_credit_wide_has_no_look_ahead_and_switches_rows():
+    pts = []
+    for i in range(24):
+        y, m = 2020 + i // 12, i % 12 + 1
+        pts.append(("%04d-%02d-15" % (y, m), 9.0))
+        pts.append(("%04d-%02d-28" % (y, m), 2.0 + (1.0 if i == 18 else 0.0)))
+    w = B.credit_wide(pts)
+    assert "2020-12" not in w and w["2021-01"] is False and w["2021-07"] is True and w["2021-08"] is False
+    rows = [("2021-07", ["A"], 0.02, 0.01), ("2021-08", ["A"], 0.03, 0.01), ("2019-01", ["A"], 0.5, 0.0)]
+    cr = B.credit_rows(rows, w)
+    assert cr == [("2021-07", ["A"], 0.02, 0.01), ("2021-08", ["all"], 0.01, 0.01)]
+    stats = [("2021-07", 300, 6, -0.05, 0.01, 0.02), ("2021-08", 300, 6, -0.05, 0.01, 0.02)]
+    assert [x[0] for x in B.squeeze_credit_rows(stats, w)] == ["2021-07"]
+
+
 for name, fn in list(globals().items()):
     if name.startswith("test_") and callable(fn):
         t(fn)

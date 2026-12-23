@@ -19,14 +19,14 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=300)
-    assert run.returncode == 0 and '10 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and '11 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_starts_nothing_and_asks_only_known_hosts():
     src = text('aws', 'lambdas', 'justhodl-debt-due', 'source', 'lambda_function.py')
     pure = text('aws', 'lambdas', 'justhodl-debt-due', 'source', 'dd_build.py')
     hosts = set(re.findall(r'https?://([^/"\'?]+)', src))
-    assert hosts <= {'financialmodelingprep.com', 'site.financialmodelingprep.com', 'www.sec.gov'}, hosts
+    assert hosts <= {'financialmodelingprep.com', 'site.financialmodelingprep.com', 'www.sec.gov', 'fred.stlouisfed.org'}, hosts
     for word in ('urllib', 'boto3', 'os.environ', 'requests', 'random'):
         assert word not in pure, word
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):

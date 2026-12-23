@@ -31,7 +31,7 @@ import dd_build as B
 import strict_test as S
 
 ENGINE = "justhodl-debt-due"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/debt-due.json"
 HIST = "data/debt-due/history.json"
@@ -70,6 +70,21 @@ def load(client, key):
 def put(client, key, obj):
     client.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(obj, separators=(",", ":"), allow_nan=False).encode(),
                       ContentType="application/json", CacheControl="no-cache")
+
+
+def fred_points(sid):
+    """[(date, value)] from FRED's public graph file (no key); BAA10Y daily since 1986"""
+    req = urllib.request.Request("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=2000-01-01" % sid)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        lines = r.read().decode().splitlines()[1:]
+    out = []
+    for ln in lines:
+        d, _, v = ln.partition(",")
+        try:
+            out.append((d, float(v)))
+        except ValueError:
+            pass
+    return out
 
 
 def http_json(url):
@@ -191,6 +206,18 @@ def lambda_handler(event=None, context=None):
         sq["label"] = S.LABEL.get(sq["verdict"])
         record["squeezed"] = sq
         late = [s for s in stats if s[0] >= "2011-01" and s[3] is not None]
+        try:   # original idea O1: leave the squeezed out only while credit spreads are wider than their own year
+            wide = B.credit_wide(fred_points(B.CREDIT_RULE["series"]))
+            for k, rr, note in (("avoid_credit", B.credit_rows(rows, wide), "every member except the squeezed only while Baa spreads are above their own past year, else every member"),
+                                ("squeezed_credit", B.squeeze_credit_rows(stats, wide), "the squeezed names alone, only while Baa spreads are above their own past year")):
+                if len(rr) >= 36:
+                    x = S.strict_record(rr, kind="stocks", survivor="partly", set_from="2010-01", note=note)
+                    x["label"] = S.LABEL.get(x["verdict"])
+                    record[k] = x
+            record["credit_rule"] = B.CREDIT_RULE
+            record["credit_wide_now"] = wide.get(max(wide)) if wide else None
+        except Exception as e:  # noqa: BLE001 - the idea is extra; the desk publishes without it
+            record["credit_error"] = str(e)[:200]
         record["months"] = len(rows)
         record["squeezed_lag_m"] = round(sum(s[3] - s[4] for s in late) / len(late), 5) if late else None
         record["squeezed_beat_share"] = round(sum(1 for s in late if s[3] > s[4]) / len(late), 3) if late else None

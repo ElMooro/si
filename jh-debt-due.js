@@ -6,7 +6,7 @@
  * (members squeezed each month since 2010, as filed at the time). S&P 500 first, then the most squeezed. */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function num(x) { return typeof x === "number" && isFinite(x); }
   function pc(x, nd) { if (!num(x)) return "\u2014"; var v = Math.abs(x * 100).toFixed(nd == null ? 1 : nd); return (+v === 0 ? "" : x > 0 ? "+" : "\u2212") + v + "%"; }
@@ -107,8 +107,9 @@
         var L = rec.late;
         return "<tr data-k='" + k + "'><td class='nm'><b>" + esc(nm) + "</b><small>" + esc(rec.note || "") + "</small></td><td class='num' data-l='2011 on, after costs'>" + esc(pc(L.net_ann)) + " a year</td><td class='num' data-l='Every member'>" + esc(pc(L.base_ann)) + "</td><td class='num' data-l='t'>" + esc(L.t == null ? "\u2014" : L.t) + "</td><td class='num' data-l='Worst fall'>" + esc(pc(L.net_worst)) + " vs " + esc(pc(L.base_worst)) + "</td><td data-l='Verdict'><span class='dd-v " + esc(rec.verdict) + "'>" + esc(rec.label) + "</span>" + (rec.cuts_risk ? " <span class='dd-v pass'>cuts risk</span>" : "") + "</td></tr>";
       }
-      $("dd-rec").innerHTML = "<thead><tr><th>Rule</th><th class='num'>2011 on, after costs</th><th class='num'>Every member</th><th class='num'>t</th><th class='num'>Worst fall</th><th>Verdict</th></tr></thead><tbody>" + row("avoid", "Leave the squeezed out", R.avoid) + row("squeezed", "The squeezed alone", R.squeezed) + "</tbody>";
-      $("dd-rsay").innerHTML = R.avoid ? (esc(R.avoid.words) + (num(R.squeezed_lag_m) ? " The squeezed names did " + esc(pc(R.squeezed_lag_m, 2)) + " a month against every member on average, and beat them in " + pp(R.squeezed_beat_share, 0) + " of months." : "")) : "The record is not published yet.";
+      $("dd-rec").innerHTML = "<thead><tr><th>Rule</th><th class='num'>2011 on, after costs</th><th class='num'>Every member</th><th class='num'>t</th><th class='num'>Worst fall</th><th>Verdict</th></tr></thead><tbody>" + row("avoid", "Leave the squeezed out", R.avoid) + row("squeezed", "The squeezed alone", R.squeezed) + row("avoid_credit", "Leave them out only while credit spreads widen", R.avoid_credit) + row("squeezed_credit", "The squeezed alone while credit spreads widen", R.squeezed_credit) + "</tbody>";
+      $("dd-rsay").innerHTML = R.avoid ? (esc(R.avoid.words) + (num(R.squeezed_lag_m) ? " The squeezed names did " + esc(pc(R.squeezed_lag_m, 2)) + " a month against every member on average, and beat them in " + pp(R.squeezed_beat_share, 0) + " of months." : "")) : "The record is not published yet."
+      if (R.avoid_credit) $("dd-rsay").innerHTML += " The last two rows test one idea of ours: a squeeze only hurts while Baa credit spreads sit above their own past year (they " + (R.credit_wide_now ? "do" : "do not") + " today). " + esc(R.avoid_credit.words);
     }
     doc.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-f],[data-m]") : null;
