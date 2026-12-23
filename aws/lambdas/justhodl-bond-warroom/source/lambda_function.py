@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/bond-warroom.json"
 TV_KEY = "data/warm/bond-warroom/tv-bank.json.gz"
@@ -195,13 +195,13 @@ def tv_scan(cache):
 # official-yields:{cc}-{n}y-tv.  A tenor the scanner does not carry gets no row and no bank.
 EXTRA_CC = ["DE", "GB", "JP", "FR", "IT", "ES", "CA", "AU", "CN", "IN", "KR", "BR", "MX", "CH", "NL", "PT", "GR", "AT", "BE", "IE", "SE", "NO",
             "DK", "NZ", "ZA", "TR", "ID", "SG", "HK", "PL", "CL", "CO", "RU", "TW", "FI", "CZ", "HU", "IL", "TH", "MY", "PH", "VN", "PE", "NG",
-            "EG", "SA"]
+            "EG", "SA", "IS", "RO"]   # v1.5.1 (2026-12-23): Iceland and Romania 2Y are parts of watchlist spreads
 # v1.5 (2026-12-18, Khalid 14:51 UTC "Make sure to map all the free ones"): the watchlist also holds 1-year and 1/3/6-month
 # bills (TVC:GB01Y, TVC:IT03MY, TVC:HK01MY ...), so those are banked too, as {cc}-1y-tv and {cc}-{n}m-tv.  The scan goes out in
 # requests of 200 tickers.
 EXTRA_N = (1, 2, 3, 5, 7, 10, 20, 30)
 EXTRA_M = (1, 3, 6)
-EXTRA_NAME = {"DE": "Germany", "GB": "UK", "JP": "Japan", "FR": "France", "IT": "Italy", "ES": "Spain", "CA": "Canada", "AU": "Australia", "CN": "China",
+EXTRA_NAME = {"IS": "Iceland", "RO": "Romania", "DE": "Germany", "GB": "UK", "JP": "Japan", "FR": "France", "IT": "Italy", "ES": "Spain", "CA": "Canada", "AU": "Australia", "CN": "China",
               "IN": "India", "KR": "South Korea", "BR": "Brazil", "MX": "Mexico", "CH": "Switzerland", "NL": "Netherlands", "PT": "Portugal", "GR": "Greece",
               "AT": "Austria", "BE": "Belgium", "IE": "Ireland", "SE": "Sweden", "NO": "Norway", "DK": "Denmark", "NZ": "New Zealand", "ZA": "South Africa",
               "TR": "Turkey", "ID": "Indonesia", "SG": "Singapore", "HK": "Hong Kong", "PL": "Poland", "CL": "Chile", "CO": "Colombia", "RU": "Russia",
