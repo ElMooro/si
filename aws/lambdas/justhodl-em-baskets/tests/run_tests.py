@@ -214,6 +214,28 @@ def holdings_reader_keeps_bonds_with_a_price():
     assert H.url("EMB", "2026-12-21").endswith("&asOfDate=20261221")
 
 
+@test
+def old_files_without_a_sector_are_read_by_the_later_label_or_the_issuers_name():
+    def col(*v):
+        return {"value": list(v)}
+    p = {"asOfDate": {"value": 20120629}, "issueName": col("KENYA REPUBLIC OF (GOVERNMENT)", "SINOPEC GROUP OVERSEAS", "BANCO DO BRASIL", "CASH"), "isin": col("K1", "C1", "B1", "U"),
+         "countryOfRisk": col("Kenya", "China", "Brazil", "United States"), "sectorName": col("Kenya", "China", "Government Related", "Cash"), "assetClass": col("Fixed Income", "Fixed Income", "Fixed Income", "Cash"),
+         "couponRate": col(8, 5, 5, 0), "maturityDate": col("20240101", "20240101", "20240101", ""), "unitPrice": col(97, 98, 99, 1), "yieldToMaturity": col(8, 5, 5, 0), "duration": col(5, 5, 5, 0), "marketValue": col(10, 10, 10, 10)}
+    q = {"componentsByNameMap": {"holdings": {"containersByNameMap": {"all": {"dataPointsByNameMap": p}}}}}
+    assert {r[0]: r[2] for r in H.read(q, H.labels([{"2016-01-29": [bond("B1", "BRA", 100)]}]))[1]} == {"K1": "S", "C1": "A", "B1": "S"}
+    p["asOfDate"] = {"value": 20260629}
+    assert H.read(q)[1] == []                                                         # a new file must carry its sector
+
+
+@test
+def a_short_hole_is_one_step_and_a_long_one_starts_the_line_again():
+    d = [C.month_end(m) for m in C.months_between("2015-01", "2016-12") + C.months_between("2017-07", "2018-03")]
+    s = B.steps(d, "2025-12")
+    assert ("2016-12-31", ["2017-07-31"]) in s and s[0][0] == "2015-01-31"
+    d = [C.month_end(m) for m in C.months_between("2008-01", "2008-08") + C.months_between("2015-01", "2015-04")]
+    assert B.steps(d, "2025-12")[0][0] == "2015-01-31"
+
+
 # ------------------------------------------------------------------------------------------------ readers
 def workbook(rows):
     words = sorted({v for r in rows for v in r if isinstance(v, str)})

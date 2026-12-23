@@ -144,5 +144,5 @@ COUNTRY = {
     "GHA": "Ghana", "GTM": "Guatemala", "HND": "Honduras", "IRQ": "Iraq", "JAM": "Jamaica", "LVA": "Latvia", "MDV": "Maldives", "MNG": "Mongolia", "MNE": "Montenegro",
     "MOZ": "Mozambique", "NAM": "Namibia", "PAN": "Panama", "PNG": "Papua New Guinea", "PRY": "Paraguay", "RWA": "Rwanda", "SEN": "Senegal", "SVK": "Slovakia",
     "SUR": "Suriname", "TJK": "Tajikistan", "TZA": "Tanzania", "UGA": "Uganda", "URY": "Uruguay", "UZB": "Uzbekistan", "ZMB": "Zambia", "BLR": "Belarus", "BLZ": "Belize",
-    "COG": "Congo", "BIH": "Bosnia and Herzegovina", "ALB": "Albania", "MKD": "North Macedonia", "MDA": "Moldova", "KGZ": "Kyrgyzstan", "LAO": "Laos",
+    "COG": "Congo", "BIH": "Bosnia and Herzegovina", "ALB": "Albania", "MKD": "North Macedonia", "MDA": "Moldova", "KGZ": "Kyrgyzstan", "LAO": "Laos", "HKG": "Hong Kong", "SGP": "Singapore", "MAC": "Macau",
 }

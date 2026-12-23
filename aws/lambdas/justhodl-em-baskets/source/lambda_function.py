@@ -35,7 +35,7 @@ import eb_core as C
 import eb_holdings as H
 import eb_lists as L
 
-ENGINE, VERSION = "justhodl-em-baskets", "1.1.0"
+ENGINE, VERSION = "justhodl-em-baskets", "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, LIB = "data/em-baskets.json", "data/em-baskets/history.json", "data/warm/em-baskets/series.json.gz"
 BANK = "em-baskets-bank/v1/"

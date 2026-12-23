@@ -1,7 +1,13 @@
-"""BlackRock's dated holdings of a fund, turned into compact rows.  Pure except nothing: the caller asks, this reads.
+"""BlackRock's dated holdings of a fund, turned into compact rows.  Pure: the caller asks, this reads.
 
 A day of a fund = [[bond, ISO3, sector, coupon, maturity, price, yield, duration, value], ...] for government bonds only.
-Cash, currency forwards and anything with no price are left out."""
+Cash, currency forwards and anything with no price are left out.
+
+From September 2008 to December 2014 the files give the country, or "Government Related", in place of the sector.  A bond
+those files share with the later ones keeps the later label; for the rest (48 issuers) the issuer's name says it: a republic,
+a government, a federation is the state itself, a company or a bank is not."""
+import re
+
 import eb_core as C
 
 API = ("https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v2/get-product-data?appType=PRODUCT_PAGE"
@@ -23,17 +29,33 @@ ISO = {
     "Senegal": "SEN", "Serbia": "SRB", "Slovak Republic": "SVK", "Slovenia": "SVN", "South Africa": "ZAF", "Sri Lanka": "LKA", "Suriname": "SUR",
     "Tajikistan": "TJK", "Tanzania": "TZA", "Thailand": "THA", "Trinidad and Tobago": "TTO", "Tunisia": "TUN", "Turkey": "TUR", "Uganda": "UGA",
     "Ukraine": "UKR", "United Arab Emirates": "ARE", "Uruguay": "URY", "Uzbekistan": "UZB", "Venezuela": "VEN", "Vietnam": "VNM", "Viet Nam": "VNM", "Zambia": "ZMB",
-    "Bosnia and Herzegovina": "BIH", "Albania": "ALB", "Macedonia": "MKD", "North Macedonia": "MKD", "Moldova": "MDA", "Kyrgyzstan": "KGZ", "Laos": "LAO", "Estonia": "EST",
+    "Bosnia and Herzegovina": "BIH", "Albania": "ALB", "Macedonia": "MKD", "North Macedonia": "MKD", "Moldova": "MDA", "Kyrgyzstan": "KGZ", "Laos": "LAO", "Estonia": "EST", "Hong Kong": "HKG", "Singapore": "SGP", "Macau": "MAC", "Macao": "MAC",
 }
 SKIP = {"United States", "European Union", "Cayman Islands", "Luxembourg", "Netherlands", "United Kingdom", "Supranational", "Ireland", "-", "", None}
+
+
+STATE = re.compile(r"REPUBLIC|GOVERNMENT|FEDERATION|UNITED MEXICAN STATES|KINGDOM|SULTANATE|MINISTRY OF FINANCE|^STATE OF|^HUNGARY|^UKRAINE", re.I)
+OLD_LABELS = "2015-01"             # files before this month carry no sector
+NOTHING = {"2011-01", "2011-02", "2017-01", "2017-02", "2017-03", "2017-04", "2017-05", "2017-06"}      # months with no file, or one without countries
+
+
+def labels(banks):
+    """{bond: S or A} from the days whose files do carry the sector"""
+    out = {}
+    for b in banks:
+        for d, rows in b.items():
+            if d >= OLD_LABELS:
+                for x in rows:
+                    out[x[0]] = x[2]
+    return out
 
 
 def url(fund, ymd=None):
     return API % FUNDS[fund] + ("&asOfDate=" + ymd.replace("-", "") if ymd else "")
 
 
-def read(payload):
-    """(day, rows, {country name not known: count})"""
+def read(payload, known=None):
+    """(day, rows, {country name not known: count}); known = labels() for the files that carry no sector"""
     p = payload["componentsByNameMap"]["holdings"]["containersByNameMap"]["all"]["dataPointsByNameMap"]
     day = str((p.get("asOfDate") or {}).get("value") or "")
     day = "%s-%s-%s" % (day[:4], day[4:6], day[6:8]) if len(day) == 8 else None
@@ -48,7 +70,11 @@ def read(payload):
         return cols[k][i] if i < len(cols[k]) else None
     for i in range(len(names)):
         s = SECTORS.get(g("sectorName", i))
-        if not s or g("assetClass", i) != "Fixed Income":
+        if g("assetClass", i) != "Fixed Income":
+            continue
+        if not s and day and day < OLD_LABELS:
+            s = (known or {}).get(g("isin", i) or g("cusip", i)) or ("S" if STATE.search(str(names[i] or "")) else "A")
+        if not s:
             continue
         name = g("countryOfRisk", i)
         iso = ISO.get(name)
