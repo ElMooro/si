@@ -10148,7 +10148,8 @@
 "p":14,
 "t":"29",
 "n":"Mortgage rate",
-"c":"rates"
+"c":"rates",
+"not":"foreign currency"
 },
 {
 "k":"cbr",
