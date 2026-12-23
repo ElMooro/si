@@ -33,7 +33,7 @@ import wc_catalog as K
 import wc_core as C
 import wc_read as R
 
-ENGINE, VERSION = "justhodl-world-curves", "1.0.2"
+ENGINE, VERSION = "justhodl-world-curves", "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, SPARK, LIB = "data/world-curves.json", "data/world-curves/spark.json", "data/warm/world-curves/series.json.gz"
 HIST = "data/world-curves/h/%s.json"
@@ -55,8 +55,7 @@ ECB_IRS = "https://data-api.ecb.europa.eu/service/data/IRS/M.GR.L.L40.CI.0000.EU
 SNB = "https://data.snb.ch/api/cube/rendeiduebd/data/csv/en"
 BOC = "https://www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD,BD.CDN.5YR.DQ.YLD,BD.CDN.10YR.DQ.YLD,BD.CDN.LONG.DQ.YLD/csv?start_date=2001-01-01"
 STATCAN = "https://www150.statcan.gc.ca/n1/tbl/csv/10100145-eng.zip"
-HKMA = "https://api.hkma.gov.hk/public/market-data-and-statistics/monthly-statistical-bulletin/%s&pagesize=1000&offset=%d"
-HK_TABLES = ("efbn/efbn-yield-daily?", "gov-bond/instit-bond-price-yield-daily?segment=Benchmark")
+HKMA = "https://api.hkma.gov.hk/public/market-data-and-statistics/monthly-statistical-bulletin/efbn/efbn-yield-daily?pagesize=1000&offset=%d"
 IMF = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR/KOR+MYS.S13BOND_RT_PT_A_PT.M"
 FRED = "https://api.stlouisfed.org/fred/series/observations?file_type=json&series_id=%s&api_key=%s"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1=-315619200&period2={}&interval=1d"
@@ -230,16 +229,13 @@ class Inputs:
             return R.boc(http(BOC))
 
         def hong_kong():
-            out = {}
-            for table in HK_TABLES:
-                recs = []
-                for k in range(14):                                # a thousand days to an answer
-                    q = ((json.loads(http(HKMA % (table, 1000 * k))) or {}).get("result") or {}).get("records") or []
-                    recs += q
-                    if len(q) < 1000:
-                        break
-                out.update(R.hkma(recs))
-            return {k: v for k, v in out.items() if k in ("91d", "2y", "10y", "g10y")}
+            recs = []
+            for k in range(14):                                    # a thousand days to an answer
+                q = ((json.loads(http(HKMA % (1000 * k))) or {}).get("result") or {}).get("records") or []
+                recs += q
+                if len(q) < 1000:
+                    break
+            return {k: v for k, v in R.hkma(recs).items() if k in ("91d", "2y")}
 
         jobs = {"oecd": ("oecd:", lambda: {"%s:%s" % k: v for k, v in R.oecd(http(OECD, 150)).items() if k[0] in set(K.ISO.values())}, 0, lambda v: len(v) > 80),
                 "bundesbank": ("buba:", buba, 0, lambda v: len(v) == 10 and all(v.values())), "banco_de_espana": ("bde:", tables, 0, lambda v: len(v) >= 20), "ecb": ("ecb:", ecb, 0, lambda v: len(v) >= 6),

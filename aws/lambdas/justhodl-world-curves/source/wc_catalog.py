@@ -41,7 +41,7 @@ Y = {                                                             # yield -> its
     "JP2Y": ["mof:2"], "JP10Y": ["mof:10", "oecd:JPN:IRLT"], "JP30Y": ["mof:30"],
     "CA2Y": ["boc:2", "sc:v80691322"], "CA10Y": ["boc:10", "sc:v80691326"], "CA30Y": ["boc:30", "sc:v80691327"],
     "AU2Y": ["rba:FCMYGBAG2D"], "AU10Y": ["rba:FCMYGBAG10D", "oecd:AUS:IRLT"], "NZ10Y": ["oecd:NZL:IRLT", "tv:nz-10y"],
-    "SG2Y": ["sg:M700071.13", "tv:sg-2y"], "SG10Y": ["sg:M700071.15", "tv:sg-10y"], "HK2Y": ["hk:2y", "tv:hk-2y"], "HK10Y": ["hk:10y", "hk:g10y", "tv:hk-10y"], "HK3M": ["hk:91d", "tv:hk-3m"],
+    "SG2Y": ["sg:M700071.13", "tv:sg-2y"], "SG10Y": ["sg:M700071.15", "tv:sg-10y"], "HK2Y": ["hk:2y", "tv:hk-2y"], "HK3M": ["hk:91d", "tv:hk-3m"],
     "ZA10Y": ["za:CMJD004A", "oecd:ZAF:IRLT"], "IL10Y": ["oecd:ISR:IRLT", "tv:il-10y"], "CZ10Y": ["oecd:CZE:IRLT", "tv:cz-10y"], "HU10Y": ["oecd:HUN:IRLT", "tv:hu-10y"],
     "RO10Y": ["oecd:ROU:IRLT", "tv:ro-10y"], "CL10Y": ["oecd:CHL:IRLT", "tv:cl-10y"], "CO10Y": ["oecd:COL:IRLT", "tv:co-10y"],
     "KR10Y": ["oecd:KOR:IRLT", "imf:KOR", "tv:kr-10y"], "MX10Y": ["oecd:MEX:IRLT", "tv:mx-10y"], "PL10Y": ["oecd:POL:IRLT", "tv:pl-10y"], "IN10Y": ["oecd:IND:IRLT", "tv:in-10y"],
@@ -110,17 +110,20 @@ def lines():
     for a, b in (("US", "JP"), ("US", "DE"), ("US", "GB"), ("US", "CH"), ("GB", "DE"), ("AU", "US"), ("CA", "US"), ("AU", "JP"), ("SE", "DE")):
         z = lambda c: "DE2Z" if c == "DE" else c + "2Y"
         add("C%s%s2" % (a, b), "carry", "%s minus %s, 2-year" % (NAMES[a], NAMES[b]), "%s − %s 2Y" % (NAMES[a], NAMES[b]), (z(a), z(b)), a=a, b=b, kind="gap2", fx=[a, b])
+    add("CUSHK2", "carry", "United States minus Hong Kong, 2-year", "United States − Hong Kong 2Y", ("US2Y", "HK2Y"), a="US", b="HK", kind="gap2")
     for b, who in (("JP", ("US", "EA", "GB", "CH", "AU", "NZ", "CA", "NO", "MX", "BR", "ZA", "TR", "IN", "ID")), ("CH", ("US", "EA", "AU")), ("US", ("MX", "BR", "ZA", "TR", "IN", "ID", "KR")), ("EA", ("PL", "HU", "NO"))):
         for a in who:
             add("N%s%s" % (a, b), "carry", "%s minus %s, overnight rate" % (NAMES[a], NAMES[b]), "%s − %s overnight" % (NAMES[a], NAMES[b]), (a + "ON", b + "ON"), a=a, b=b, kind="gapon", fx=[a, b])
 
-    for c in ("DE", "GB", "JP", "CA", "AU", "CH", "SE", "SG", "HK"):
+    for c in ("DE", "GB", "JP", "CA", "AU", "CH", "SE", "SG"):
         add(c + "2S10S", "home", "%s 10-year minus 2-year" % NAMES[c], "%s 10Y − 2Y" % NAMES[c], ("DE10Z", "DE2Z") if c == "DE" else (c + "10Y", c + "2Y"), cc=c, kind="slope")
     add("EA2S10S", "home", "Euro area 10-year minus 2-year", "Euro area 10Y − 2Y", ("EA10Y", "EA2Y"), cc="EA", kind="slope", swap=("EAA10", "EAA2"))
     for c in ("FR", "IT", "ES", "PT", "IE", "NL", "BE", "AT", "FI", "BR"):
         add(c + "3S10S", "home", "%s 10-year minus 3-year" % NAMES[c], "%s 10Y − 3Y" % NAMES[c], (c + "10Y", c + "3Y"), cc=c, kind="slope")
-    for c in BANK3 + ["HK"]:
-        add(c + "3M10Y", "home", "%s 10-year minus 3-month" % NAMES[c], "%s 10Y − 3M" % NAMES[c], ("HK10Y", "HK3M") if c == "HK" else (c + "10Y", c + "I3"), cc=c, kind="slope3m")
+    for c in BANK3:
+        add(c + "3M10Y", "home", "%s 10-year minus 3-month" % NAMES[c], "%s 10Y − 3M" % NAMES[c], (c + "10Y", c + "I3"), cc=c, kind="slope3m")
+    # Hong Kong's 10-year notes stopped in 2015 and its later government bond stands a quarter point away: the 2-year goes on every day
+    add("HK3M2Y", "home", "Hong Kong 2-year minus 3-month", "Hong Kong 2Y − 3M", ("HK2Y", "HK3M"), cc="HK", kind="front")
     for c, legs, t in (("DE", ("DE30Z", "DE10Z"), "30"), ("JP", ("JP30Y", "JP10Y"), "30"), ("CA", ("CA30Y", "CA10Y"), "30"), ("GB", ("GB25Y", "GB10Y"), "25")):
         add(c + "10S30S", "home", "%s %s-year minus 10-year" % (NAMES[c], t), "%s %sY − 10Y" % (NAMES[c], t), legs, cc=c, kind="long")
     add("WINV", "world", "Share of countries whose 10-year yield is below their 3-month rate", "World: curves upside down", (), kind="share", unit="%")
