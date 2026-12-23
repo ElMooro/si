@@ -1163,6 +1163,21 @@ try {
     check('the newest engine pictures draw in the app', pick.length > 0 && good.length === pick.length, seen);
   }
 
+  // ---- debt due within a year (Khalid, Dec 23 Bloomberg ask; DDIS read as a risk officer reads it): S&P 500 first, history, record ----
+  { const href = '/debt-due.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Debt due within a year is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var w=document.getElementById('dd-status');if(w&&/not published/.test(w.textContent))return JSON.stringify({waiting:true});var r=[].slice.call(document.querySelectorAll('#dd-board tr[data-t]'));if(r.length<5)return '';return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-t'),sectors:document.querySelectorAll('#dd-sectors .dd-sec').length,hist:!!document.querySelector('#dd-hist svg polyline'),rec:document.querySelectorAll('#dd-rec tr[data-k]').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the debt-due desk draws in the app: S&P 500 first, sectors, history since 2010 and the tested record (or the first run is still to come)', !!v && (v.waiting || (v.first === 'S&P 500' && v.rows >= 5 && v.sectors >= 5 && v.hist && v.rec >= 1)), v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19k6-debt-due');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- opportunity finder (Khalid, Dec 17 "build all of them", methods 1-7): the menu entry opens the page drawn, S&P 500 first ----
   { const href = '/opportunity-finder.html';
     const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);

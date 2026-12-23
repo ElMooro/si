@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debt Due Within a Year · Who Can Pay It, Who Must Borrow Again · JustHodl.AI</title>
+<meta name="description" content="Every S&P 500 company and your holdings: debt that falls due within a year against cash and a year of operating cash flow, the companies that must borrow again, and the rule tested on members as filed since 2010.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#9888;</text></svg>">
+<style>
+
+:root{--bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--risk:#38bdf8}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;margin:0 0 8px;color:var(--acc)}
+h2{font-size:15px;color:var(--txt);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:60px}
+h2>span:last-child{margin-left:auto}
+h2 .sub{font-size:12px;color:var(--dim);font-weight:400}
+section{scroll-margin-top:50px}
+.subtitle{color:var(--mute);font-size:13px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-size:12.5px;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.dd-status{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}.dd-status b{color:var(--txt)}
+.dd-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.dd-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.dd-tile span{display:block}.dd-tile .lbl{font-size:12.5px;color:var(--mute)}.dd-tile .big{font-family:var(--mono);font-size:19px;font-weight:700;margin:3px 0;color:var(--txt)}.dd-tile .say{font-size:12px;color:var(--dim)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:#fcd34d!important}
+.dd-line{color:var(--mute);font-size:13.5px;line-height:1.65;margin:10px 0 0;max-width:1100px}
+.dd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.dd-chips button{background:#0b0b0b;color:var(--mute);border:1px solid var(--line2);border-radius:14px;padding:4px 12px;font-size:12.5px;cursor:pointer}.dd-chips button.on{color:#000;background:var(--acc);border-color:var(--acc)}
+.dd-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.dd-tbl{width:100%;border-collapse:collapse;font-size:13px}.dd-tbl th{font-size:11.5px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;font-weight:500}
+.dd-tbl td{padding:7px 10px;border-bottom:1px solid #161616;vertical-align:middle}.dd-tbl .num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.dd-tbl tr[data-r]{cursor:pointer}.dd-tbl tr[data-r]:hover td{background:#111}.dd-tbl tr.sel td{background:#16130a}.dd-tbl td.nm b{color:var(--txt);font-weight:600}.dd-tbl td.nm small{color:var(--dim);display:block}
+.dd-shape{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}.dd-shape.backwardation{color:var(--up);border-color:#14532d}.dd-shape.contango{color:var(--down);border-color:#7f1d1d}.dd-shape.mixed{color:#fcd34d;border-color:#713f12}
+.dd-bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.dd-v{font-size:11.5px;color:var(--dim)}.dd-v.pass,.dd-v.after_costs{color:var(--up)}.dd-v.fails{color:var(--down)}.dd-v.weak{color:#fcd34d}
+.dd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.dd-curve{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}.dd-curve.sel{border-color:var(--acc)}
+.dd-curve .t{display:flex;justify-content:space-between;font-size:12.5px;gap:6px}.dd-curve .t b{color:var(--txt);font-weight:600}.dd-curve svg{display:block;width:100%;height:90px;margin-top:4px}
+.dd-big{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}.dd-big svg{display:block;width:100%;height:280px}
+.dd-key{font-size:12px;color:var(--dim);margin:6px 0 0}.dd-key i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin:0 5px 0 12px;background:var(--acc)}.dd-key i.ago{background:none;border-top:2px dashed #7c7c7c}
+.dd-hist svg{display:block;width:100%;height:300px}
+.dd-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dd-list{margin:4px 0;padding-left:20px}.dd-list li{margin:4px 0;font-size:13px;color:var(--mute);line-height:1.55}.dd-list li b{color:var(--txt)}
+svg text{font-family:var(--mono);font-size:10px;fill:#8c8c8c}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.dd-tiles{grid-template-columns:1fr 1fr}.dd-two{grid-template-columns:1fr}
+.dd-tbl thead{display:none}.dd-tbl,.dd-tbl tbody,.dd-tbl tr{display:block}.dd-tbl tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
+.dd-tbl td{display:block;padding:2px 0;border:0;text-align:left}.dd-tbl .num{display:inline-block;margin-right:16px}.dd-tbl td[data-l]:not(.nm)::before{content:attr(data-l) ': ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
+.dd-tbl tr.bench td{background:#16130a}.dd-tbl tr.held td.nm b{color:var(--acc)}.dd-flag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}.dd-flag.squeeze{color:var(--down);border-color:#7f1d1d}.dd-flag.tight{color:#fcd34d;border-color:#713f12}.dd-flag.ok{color:var(--up);border-color:#14532d}
+.dd-search{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;font:13px var(--mono);width:150px;text-transform:uppercase}
+.dd-sec{display:grid;grid-template-columns:170px 1fr 60px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}.dd-sec .b{height:12px;background:#1c1c1c;border-radius:2px;position:relative}.dd-sec .b i{position:absolute;left:0;top:0;bottom:0;background:var(--down);border-radius:2px}.dd-sec .b i.t{background:#a16207}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Debt due within a year</h1>
+    <p class="subtitle">Bloomberg's debt-distribution screen, read the way a fund's risk officer reads it: can each company pay what falls due in the next twelve months from the cash it holds plus a year of the cash its business brings in? Below 1 it has to borrow again at whatever rate the market asks that day, sell shares or sell assets. Banks and insurers are left out, since short-term debt is their business.</p>
+    <nav class="crumbs"><a href="/credit-before-equity.html">Credit before equity</a><a href="/fundamentals-history.html">Fundamentals as filed</a><a href="/buy-check.html">Buy checklist</a><a href="/start-of-day.html">Start of day</a><a href="/proven-tools.html">Proven tools</a></nav>
+    <div id="dd-status" class="dd-status">Loading&hellip;</div>
+  </header>
+  <section id="s-now" data-jh-sec="1"><h2>Today <span class="sub">cover = (cash + short-term investments + a year of operating cash) &divide; debt due within a year</span></h2><div id="dd-tiles" class="dd-tiles"></div><p id="dd-say" class="dd-line"></p></section>
+  <section id="s-held" data-jh-sec="2"><h2>Your holdings <span class="sub">from the portfolio engine's list</span></h2><div class="dd-scroll"><table class="dd-tbl" id="dd-held"></table></div></section>
+  <section id="s-board" data-jh-sec="3"><h2>Every company, the S&amp;P 500 first, then the most squeezed <span class="sub">figures as they stand in the newest filings</span></h2><div class="dd-chips" id="dd-chips"></div><div class="dd-scroll"><table class="dd-tbl" id="dd-board"></table></div><p class="dd-line" id="dd-more"></p></section>
+  <section id="s-sector" data-jh-sec="4"><h2>Where the squeeze sits <span class="sub">share of each sector's S&amp;P 500 companies below 1 (red) and below 1.5 (amber)</span></h2><div id="dd-sectors"></div></section>
+  <section id="s-hist" data-jh-sec="5"><h2>Since 2010 <span class="sub">S&amp;P 500 members squeezed each month, as filed at the time</span></h2><div id="dd-hchips" class="dd-chips"></div><div id="dd-hist" class="dd-big dd-hist"></div><p id="dd-hsay" class="dd-line"></p></section>
+  <section id="s-record" data-jh-sec="6"><h2>The tested record <span class="sub">rule set before the test; members as of each month, figures from the day filed, after costs</span></h2><div class="dd-scroll"><table class="dd-tbl" id="dd-rec"></table></div><p id="dd-rsay" class="dd-line"></p></section>
+</div>
+<script src="/jh-debt-due.js?v=20261223"></script>
+<script>
+  (function () { if (window.JHDebtDue) window.JHDebtDue.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
