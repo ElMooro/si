@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 15739 - READ-ONLY: how the ifo Institute's and Nationwide's free workbooks are laid out, and a few FRED values for blank watchlist rows."""
+"""ops 15739 - takes one wrongly matched row (Mongolia, manufacturing) out of the watchlist map, map backed up first; then read-only: how the ifo Institute's and Nationwide's free workbooks are laid out, and a few FRED values for blank watchlist rows."""
 import json
 import pathlib
 import re
@@ -22,6 +22,18 @@ def main():
     from ns_read import xlsx_rows
     from ops_report import report
     with report("ops_15739_ifo_nationwide_samples") as r:
+        import importlib.util as iu
+        import time
+        P = iu.spec_from_file_location("p79", ROOT / "aws/ops/STAGED/ops_7987_alias_map_build_warm.py")
+        p = iu.module_from_spec(P)
+        P.loader.exec_module(p)
+        s3 = boto3.client("s3", region_name="us-east-1")
+        cur = json.loads(s3.get_object(Bucket=p.BUCKET, Key=p.MAP_KEY)["Body"].read())
+        s3.put_object(Bucket=p.BUCKET, Key="data/backups/alias-map-before-15739-%d.json" % time.time(), Body=json.dumps(cur).encode(), ContentType="application/json")
+        out = cur["map"].pop("ECONOMICS:MNMPRYY", None)
+        if out:
+            s3.put_object(Bucket=p.BUCKET, Key=p.MAP_KEY, Body=json.dumps(cur, indent=1).encode(), ContentType="application/json", CacheControl="no-store")
+        r.log("taken out: %s" % json.dumps(out))
         for f in ("Germany", "Manufacturing", "Construction", "Services"):
             try:
                 b = get("https://www.ifo.de/sites/default/files/facts/vintage/%s-ifo-vintage.xlsx" % f)

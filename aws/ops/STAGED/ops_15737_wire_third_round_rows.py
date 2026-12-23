@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ops 15737 - read the four publishers changed since the first run (Kazakhstan, Latin America, the Bundesbank, New Zealand), rebuild their provider
-series, then wire the blank ECONOMICS watchlist rows the third round answers (reviewed by hand, ops_15737_picks.json) with ops_10370's own
+series, then wire the blank ECONOMICS watchlist rows the third round answers (reviewed by hand, ops_15737_picks.json, then ops_15739_picks.json) with ops_10370's own
 routine: alias map backed up, rows read back, silent ones out."""
 import base64
 import importlib.util as iu
@@ -14,7 +14,8 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-NEW = ["ns-kazakhstan", "ns-latin-america", "ns-germany-bundesbank", "ns-new-zealand"]
+NEW = ["ns-germany-bundesbank", "ns-new-zealand", "ns-latin-america", "ns-mongolia"]
+WRONG = ["ECONOMICS:MNMPRYY"]                                              # wired to grain mills, month on month, at 05:21 UTC on Dec 23
 HEAVY = ["ns-imf-prices", "ns-imf-money", "ns-imf-trade", "ns-imf-gdp", "ns-un-accounts", "ns-ilo", "ns-africa", "ns-world-gem", "ns-uk-ons"]
 
 
@@ -41,7 +42,16 @@ def main():
     spec = iu.spec_from_file_location("w70", ROOT / "aws/ops/STAGED/ops_10370_wire_econ_matches.py")
     W = iu.module_from_spec(spec)
     spec.loader.exec_module(W)
-    sys.argv = [sys.argv[0], "--picks", str(ROOT / "aws/ops/STAGED/ops_15737_picks.json")]
+    s3 = boto3.client("s3", region_name="us-east-1")
+    P = iu.spec_from_file_location("p79", ROOT / "aws/ops/STAGED/ops_7987_alias_map_build_warm.py")
+    p = iu.module_from_spec(P)
+    P.loader.exec_module(p)
+    cur = json.loads(s3.get_object(Bucket=p.BUCKET, Key=p.MAP_KEY)["Body"].read())
+    s3.put_object(Bucket=p.BUCKET, Key="data/backups/alias-map-before-15737-%d.json" % time.time(), Body=json.dumps(cur).encode(), ContentType="application/json")
+    for k in WRONG:
+        print("taken out", k, cur["map"].pop(k, None))
+    s3.put_object(Bucket=p.BUCKET, Key=p.MAP_KEY, Body=json.dumps(cur, indent=1).encode(), ContentType="application/json", CacheControl="no-store")
+    sys.argv = [sys.argv[0], "--picks", str(ROOT / "aws/ops/STAGED/ops_15739_picks.json")]
     W.main()
 
 
