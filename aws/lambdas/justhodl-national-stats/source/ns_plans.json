@@ -16043,6 +16043,13 @@
     },
     {
      "k": "buba",
+     "t": "BBBK1",
+     "c": "money",
+     "w": "^M",
+     "max": 450
+    },
+    {
+     "k": "buba",
      "t": "BBDR1",
      "c": "housing",
      "w": "^[QM]|^A[.]DE",
