@@ -3,6 +3,10 @@
 Original CSVs, exact definitions, source clocks and frozen compiler receipts are
 retained before publication. These measurements do not authorize a trade or size.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import os
 import sys

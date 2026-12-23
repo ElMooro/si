@@ -32,6 +32,10 @@ Outputs:
   data/warm/treasury-auctions/buybacks.json       buyback bank
   data/warm/treasury-auctions/daily/{date}.json   day archive (incl. AI note)
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import gzip
 import io
 import auction_buybacks

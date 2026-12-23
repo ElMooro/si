@@ -28,7 +28,7 @@
  * CORS preflight (OPTIONS) handled at the Worker; never reaches Lambda.
  */
 
-import { doorCheck, doorKeys } from './door-pass.js';
+import { doorCheck, openBucket, doorKeys } from './door-pass.js';
 
 const LAMBDA_AI_CHAT     = 'https://zh3c6izcbzcqwcia4m6dmjnupy0dbnns.lambda-url.us-east-1.on.aws/';
 const LAMBDA_AI_RESEARCH = 'https://obcsgkzlvicwc6htdmj5wg6yae0tfmya.lambda-url.us-east-1.on.aws/';
@@ -905,6 +905,7 @@ export default {
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     // 2026-12-23 (Khalid: "Yes, add a sign-in"): when the site's door is on, only its owner is answered (door-pass.js).
+    await openBucket(env);
     const shut = await doorCheck(request, env, ctx, { name: 'api', headers: corsHeaders(origin) });
     if (shut) return shut;
 

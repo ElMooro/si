@@ -8,6 +8,10 @@ bill rate and target, ICE BofA yields to worst) - and writes data/plumbing-gauge
 whose input is missing is left out and named; the document is not written with fewer than six gauges.
 {"dry_run": true} builds and writes nothing.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from datetime import datetime, timezone
 import gzip
 import json

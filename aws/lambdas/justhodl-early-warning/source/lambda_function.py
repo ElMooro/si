@@ -17,6 +17,10 @@ owner's own token in SSM (/justhodl/cloudflare-radar-token); until it exists tha
 Writes data/early-warning.json (every section's headline and flags), data/early-warning/<section>.json, and what a
 section must remember in data/warm/early-warning/<section>.json.gz. A file is written only when it changed.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from datetime import datetime, timezone
 import gzip
 import hashlib

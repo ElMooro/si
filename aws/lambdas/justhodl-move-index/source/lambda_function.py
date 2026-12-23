@@ -8,6 +8,10 @@ bond-vol can show the real implied bond vol (not just the synthetic proxy).
 
 OUTPUT: data/move-index.json · SCHEDULE: daily 13:20 UTC.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json, time, statistics
 import urllib.request
 from datetime import datetime, timezone

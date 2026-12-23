@@ -14,6 +14,10 @@ Outputs (daily, after the CISS warehouse and the FRED copies have refreshed):
   data/crisis-scorecard-history.json  weekly readings of every engine replayed and of the crisis score since 2000
 Real data only.  A record of what happened, not a forecast or advice.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from datetime import date, datetime, timezone
 import json
 import os

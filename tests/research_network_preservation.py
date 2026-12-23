@@ -14,6 +14,8 @@ def preceding_source(path, text=None):
     if not path.is_absolute(): path = ROOT / path
     relative = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding='utf-8') if text is None else text
+    from sign_in_door_preservation import preceding_source as before_sign_in_door
+    text = before_sign_in_door(path, text)
     from stopped_documents_preservation import preceding_source as before_stopped_documents
     text = before_stopped_documents(path, text)
     from stale_series_preservation import preceding_source as before_stale_series

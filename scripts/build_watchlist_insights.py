@@ -18,6 +18,13 @@ import sys
 import time
 import urllib.request
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+try:  # the site's sign-in door (aws/shared/jh_pass)
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "aws" / "shared"))
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001
+    pass
 
 BASE = os.environ.get("JH_BASE", "https://justhodl.ai/")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "watchlist-insights"

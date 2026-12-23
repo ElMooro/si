@@ -1,4 +1,8 @@
 """Private, reproducible portfolio holdings risk. No invented risk or sizing defaults."""
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
     from polygon_bankfirst import install as _polygon_bankfirst_install

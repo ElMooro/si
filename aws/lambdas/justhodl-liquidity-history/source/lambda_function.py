@@ -8,6 +8,10 @@ S&P 500 and Bitcoin through the resolver's /yf-ohlc, and the fails desk's dealer
 data/liquidity-history.json once a day. The document is not written when a required input (Fed balance sheet, Treasury
 account, reverse repo, S&P 500) cannot be read. {"dry_run": true} builds and writes nothing.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from datetime import datetime, timezone
 import gzip
 import json

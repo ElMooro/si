@@ -34,6 +34,10 @@ OUTPUT  data/canary-grid.json        SCHEDULE  daily 12:30 UTC
 
 Research / education only — not financial advice.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import os
 import time

@@ -18,6 +18,10 @@ them is asked here. What this engine reads:
 Kept: data/rents-housing.json (the reading); data/warm/rents-housing/ (the research indexes as read, the workbook as
 published, the state). No score, no advice.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from datetime import datetime, timezone
 import gzip
 import hashlib

@@ -21,6 +21,13 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
+
+try:  # the site's sign-in door (aws/shared/jh_pass): says who is asking, when this machine may read the service secret
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "aws" / "shared"))
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001
+    pass
 
 HOSTS = ("https://justhodl.ai", "https://justhodl-data-proxy.raafouis.workers.dev")
 UA = "justhodl-verify-release/1.0"

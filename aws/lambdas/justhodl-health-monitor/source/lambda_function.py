@@ -10,6 +10,10 @@ Also writes a state-transition log to _health/transitions.jsonl so
 the alerting layer can detect green→red transitions and only fire
 Telegram on flips (not every 15 min).
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import time
 from datetime import datetime, timezone, timedelta

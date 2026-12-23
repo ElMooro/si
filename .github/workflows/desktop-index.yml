@@ -45,4 +45,4 @@ jobs:
         run: aws s3 cp app-index.json s3://justhodl-dashboard-live/data/desktop/app-index.json --content-type application/json --cache-control "no-cache, max-age=0" --no-progress
       - name: Check
         run: |
-          curl -s https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/app-index.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.schema,j.generated_at,JSON.stringify(j.counts))})"
+          aws s3 cp s3://justhodl-dashboard-live/data/desktop/app-index.json - | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.schema,j.generated_at,JSON.stringify(j.counts))})"

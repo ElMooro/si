@@ -9,6 +9,10 @@ pre-formatted text block the AI engines can drop straight into a prompt.
 
 SCHEDULE: every 15 min.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json, time
 import urllib.request, os
 from datetime import datetime, timezone

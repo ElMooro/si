@@ -13,6 +13,10 @@ Reads only what the fleet already keeps plus FRED series the site's resolver ser
 Writes data/alarm-board.json (today) and data/alarm-board-history.json (weekly since 1996).
 {"dry_run": true} builds and writes nothing.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from datetime import datetime, timezone
 import gzip
 import json

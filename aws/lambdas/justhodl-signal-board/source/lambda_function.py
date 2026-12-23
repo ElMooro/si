@@ -1,4 +1,8 @@
 """Scheduled complete research inventory; public HTTP never runs acquisition."""
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json, os
 import boto3
 import chain_guard  # the fleet-wide trigger cap: every engine start is admitted, counted and stamped

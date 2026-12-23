@@ -277,6 +277,8 @@
 
   function start() {
     var held = heldSession(win.localStorage);
+    // Already let in at the site's door (justhodl-door Worker, 2026-12-23): the desk, whichever way in was used.
+    if (win.__jhDoor && !wantsNewPassword() && !arrived) return;
     if (held && !wantsNewPassword() && !arrived) return;                 // signed in: the desk, as always
     on();
     if (arrived) arrive();
@@ -286,7 +288,7 @@
   // Signing out on the desk brings the landing page back.
   function watch() {
     var s = win.JustHodlAuth;
-    if (!s || typeof s.onChange !== "function") return;
+    if (win.__jhDoor || !s || typeof s.onChange !== "function") return;   // the door shows its own page after a sign-out
     s.onChange(function () {
       win.setTimeout(function () {
         var held = heldSession(win.localStorage);

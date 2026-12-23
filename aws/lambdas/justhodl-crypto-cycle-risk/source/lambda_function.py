@@ -20,6 +20,10 @@ FACTORS (weighted):
 OUTPUT: data/crypto-cycle-risk.json — composite 0-100 dump-risk + factor breakdown.
 SCHEDULE: every 6h.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json, time
 import urllib.request, urllib.parse
 from datetime import datetime, timezone, date

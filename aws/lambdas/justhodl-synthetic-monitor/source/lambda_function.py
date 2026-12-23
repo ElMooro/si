@@ -12,6 +12,10 @@ can display a status grid.
 
 USES jhcore.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import os
 import re

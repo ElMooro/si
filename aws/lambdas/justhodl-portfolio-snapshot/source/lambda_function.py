@@ -25,6 +25,10 @@ Pipeline:
 Schedule: existing hourly :40 EventBridge rule and Scheduler, preserved.
 Uses the existing configured Polygon key; no new paid AI dependency.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 from private_artifact import private_http_denied
 from portfolio_snapshot_publication import encode_snapshot, SnapshotPublicationUnavailable

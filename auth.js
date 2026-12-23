@@ -166,6 +166,8 @@
       currentUser = null; this._resetTier();
       this._renderAuthUI(); notify();
       if (supabase) await supabase.auth.signOut();
+      // The site's door (justhodl-door Worker, 2026-12-23) keeps its own cookie: signing out gives that back too.
+      if (window.__jhDoor) { try { await fetch("/_door/out", { method: "POST" }); } finally { location.reload(); } }
     },
 
     getAccessToken() {

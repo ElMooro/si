@@ -10,6 +10,10 @@ the plumbing gauges' headline (data/plumbing-gauges.json). Writes data/crisis-pl
 series since 1996 with year-over-year change, the page's exact-date spreads since they exist, a stress rank for every
 measure with a clear stress direction, a heat map and a plain-words read. Free sources already in the system only; no
 paid provider and no AI. Nothing is filled in or carried forward."""
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import gzip

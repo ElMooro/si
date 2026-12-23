@@ -16,7 +16,7 @@ Khalid, 2026-12-23: "Yes, add a sign-in". The site is one person's; nobody else 
 **New work**
 - An engine or script that reads justhodl.ai, a proxy or the bucket over the web: `import jh_pass`. Reading S3 with boto3 needs nothing.
 - A browser proof: open the page with the cookie from `aws/ops/checks/door_browser.py`; send the pass only to our own addresses.
-- A page that calls a new engine address: add its id to `justhodl-door/src/engine-hosts.js` (a test finds it).
+- A page that calls a new engine address: add its id to `ENGINES` in all three copies of `door-pass.js` (a test finds it), and give the engine the entry point `door_guard.lambda_function` (`aws/shared/door_guard.py`).
 
 **The service secret** (`/justhodl/api-admin/token`) makes the door key, the pass and the bucket value. Changing it means, in one step:
 re-run deploy-workers for all three Workers, write the bucket policy's value again, and everyone signs in again.

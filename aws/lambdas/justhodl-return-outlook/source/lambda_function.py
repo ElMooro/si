@@ -14,6 +14,10 @@ Writes data/return-outlook.json (public), data/return-outlook/history.json (publ
 call since 1975 next to what happened) and data/return-outlook/_state.json. No signal is logged.
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone

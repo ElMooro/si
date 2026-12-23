@@ -35,6 +35,10 @@ for the page), data/quant-tools/regime.json (daily regime probabilities, read by
 starts nothing, logs no signal.
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

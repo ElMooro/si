@@ -17,6 +17,10 @@ Nothing is estimated: a member with no price is left out and counted.  Reads the
 S&P 500), asks BlackRock only for days it does not hold yet, and keeps every download in a private bank, em-baskets-bank/v1/.
 Writes data/em-baskets.json, data/em-baskets/history.json and data/warm/em-baskets/series.json.gz (search and chart).
 Starts nothing, logs no signal."""
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import gzip
 import json
 import os

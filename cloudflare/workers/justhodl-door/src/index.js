@@ -10,8 +10,7 @@
 //   POST /_door/code/send   a one-time code e-mailed to the owner by AWS - needs nothing from the sign-in service, so the
 //   POST /_door/code/check  site opens even when that service is paused or down
 // Way out: POST /_door/out. Off switch: .github/workflows/site-door.yml, or KV door:mode = off.
-import { COOKIE, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
-import { ENGINE_HOSTS } from './engine-hosts.js';
+import { COOKIE, ENGINES, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
 import { SHIM } from './shim.js';
 import { DOOR_JS, PAGE } from './page.js';
 
@@ -121,7 +120,7 @@ async function handOn(request, env, url) {
     return fetch(BUCKET + path + url.search, { method: request.method, headers: keep });
   }
   const f = /^\/([a-z0-9]{20,64})(\/.*)?$/.exec(path);
-  if (!f || !ENGINE_HOSTS.has(f[1])) return json({ error: 'not one of this site\'s engines' }, 404);
+  if (!f || !ENGINES.has(f[1])) return json({ error: 'not one of this site\'s engines' }, 404);
   headers.delete('Referer'); headers.set('Origin', SITE);
   return fetch(`https://${f[1]}.lambda-url.us-east-1.on.aws${f[2] || '/'}${url.search}`, init);
 }

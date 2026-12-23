@@ -9,6 +9,10 @@ to SPY, on the current best-setups basket. Real, fat-tail-honest risk numbers.
 
 OUTPUT: data/basket-var.json · SCHEDULE: daily 14:10 UTC.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json, time, math, statistics
 import urllib.request
 from datetime import datetime, timezone

@@ -23,6 +23,10 @@ Writes data/systematic-flows.json (everything the page draws), data/systematic-f
 and the inputs cache data/systematic-flows/_cache.json.gz. Logs one graded signal on SPY when trend followers sit at
 a maximum long with selling triggers close. Asks no paid provider and no AI.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import csv

@@ -13,6 +13,10 @@ proxy for the test. Writes data/surprise-index.json (public) and data/surprise-i
 v1.1.0: also writes the watchlist economic rows named in econ_cal_map.json (econ_cal.py) to data/warm/free-lanes/econ-calendar/.
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

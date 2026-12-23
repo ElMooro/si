@@ -143,18 +143,33 @@ export async function doorCheck(request, env, ctx, { open = [], headers, name } 
 
 // Our own addresses outside Cloudflare: the bucket is opened to the Workers by a value its policy asks for.
 const BUCKET = /^https:\/\/(?:justhodl-dashboard-live\.s3(?:\.us-east-1)?\.amazonaws\.com|s3\.amazonaws\.com\/justhodl-dashboard-live)\//;
+// Engines that answer at an address of their own are told who asks (aws/shared/door_guard.py), by the door key.
+// These are the ones a page or a Worker calls; no other address is ever given it.
+const ENGINE = /^https:\/\/([a-z0-9]{20,64})\.lambda-url\.us-east-1\.on\.aws(?=[/?#]|$)/;
+export const ENGINES = new Set(`
+35t3serkv4gn2hk7utwvp7t2sa0flbum 4dgpa7mv5dfipsh3gi2xim6uja0igozb 6nkrwmk2ntjx54okqvtzokosb40whvfb 7qufoauxzhqwnrsmdjjwt46wy40zzdyp
+a2orhvvfva3kh5r6jx5soijcbm0uecuw atjkdhikbinborcc2pujbs3jxm0iugqe bjr4vvgjakstv4juaxnhtcq7aq0xmaft c6bhlnugikpdjulunpf6qeu66q0ugtbg
+ch5q2v5shekw5cxa5juzio2cd40gcasn e726eujwijpeg2slgssddw2yee0stboa enxmdjjowjfwiydpslyykokjee0qdvml fqb6ztg7v6ax4qzylimqjiezmq0kqyyy
+g65enkjk3uu4woaoy764ow3q340sppvg hnqqkbf7y6avoda5v4rexwk3440ibbru iru4ado3aki625pnswcpycrniq0ctjba k6tl5hqdw6ajgw4kiwcnxhe4jm0ovcul
+kzwn6o5kbm7kqdqoioiw32hd4m0rzzsr mjqyipzzwjcmx44irtvijecswm0nkikf mxfefd5s3l4kp7ywx4ztlboqui0jrmkc nqzbtg3pnxhcyj4rdlmft2vu4y0xxfvk
+nu4umjskc25osscrbmqh3o2gte0utlkx nwjtcrf4xwkc6n5r6u3vw7ub6m0wgpiv obcsgkzlvicwc6htdmj5wg6yae0tfmya qgmut34alss5bvacffyklqqs3a0ckday
+rtfrjcj43osvg4u4vza5bhf4pm0udfmo ru3djltl3oucvsocjrih37sowu0fxgkm s57bexwijusq7jukyxishguffe0nukpw s6ascg5dntry5w5elqedee77na0fcljz
+sajhxaiui7tijd54pbqzeibzee0xgxho tgo66l3w3s2trxoizqowfwvo240wclyw us3uynmi23u676v3szd27ldwuq0jeqee vsxv2775x5aojiuwaoqb7wipam0rmuln
+w4bvakowhpbkvy3mqkzp66xfaa0kpfqi zh3c6izcbzcqwcia4m6dmjnupy0dbnns zmwuxvqqwexxzzgrw7g2ayql6i0fqrpi zsgb72zf4ayw6ajw7phbyq6wzq0haobh`.trim().split(/\s+/));
 export async function openBucket(env) {
   const g = globalThis;
   if (g.fetch.__jhBucket) return;
-  const value = (await doorKeys(env)).bucket;
-  if (!value || g.fetch.__jhBucket) return;
+  const { bucket, key } = await doorKeys(env);
+  if (!(bucket || key) || g.fetch.__jhBucket) return;
   const plain = g.fetch;
   const opened = function (input, init) {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input && input.url;
-    if (!BUCKET.test(String(url || ''))) return plain.call(g, input, init);
+    const url = String((typeof input === 'string' ? input : input instanceof URL ? input.href : input && input.url) || '');
+    const engine = ENGINE.exec(url), name = BUCKET.test(url) ? 'Referer' : 'X-JH-Door';
+    const value = name === 'Referer' ? bucket : engine && ENGINES.has(engine[1]) ? key : '';
+    if (!value) return plain.call(g, input, init);
     const given = (init && init.headers) || (typeof input === 'object' && !(input instanceof URL) && input.headers) || {};
-    const headers = given instanceof Headers || Array.isArray(given) ? new Headers(given) : { ...given, Referer: value };
-    if (headers instanceof Headers) headers.set('Referer', value);
+    const headers = given instanceof Headers || Array.isArray(given) ? new Headers(given) : { ...given, [name]: value };
+    if (headers instanceof Headers) headers.set(name, value);
     return plain.call(g, input, { ...(init || {}), headers });
   };
   opened.__jhBucket = true;

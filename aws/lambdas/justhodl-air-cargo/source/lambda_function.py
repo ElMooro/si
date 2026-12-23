@@ -24,6 +24,10 @@ Workbook facts, x-rayed in ops 3674 and proven in 3676 (HKIA May-2026 =
 stdlib only; never fabricates — a failed fetch or parse reports null with the
 error, and the page shows "building" rather than a made-up number.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import io
 import json
 import re

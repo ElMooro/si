@@ -19,6 +19,10 @@ engine's flows, the crisis score and the canary war room. Writes data/buy-check.
 data/buy-check/screener.json and data/buy-check/_state.json. Starts nothing, sends nothing.
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

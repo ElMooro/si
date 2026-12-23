@@ -7,7 +7,8 @@ const path = require('path');
 const fs = require('fs');
 
 const zlib = require('zlib');
-const { SITE, LAYOUT, dataUrls, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
+const { SITE, LAYOUT, dataUrls, S3_ROOT, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
+const { Door, COOKIE: DOOR_COOKIE } = require('./door');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
 const ToolCats = require('../shared/toolcats');   // Khalid 2026-12-19: icon order record (shared with the site's jh-tool-cats.js)
@@ -236,6 +237,7 @@ function toggleOnTop() {
 // Chromium's network service in the app's main process stalled every read for minutes in the Windows test of
 // 2026-12-19 (Watch and search alike). After two plain reads in a row run out of time, plain reads go through Node's
 // own HTTP client for 10 minutes, then back.
+let door = null; // the site's sign-in: the app's own reads carry the cookie its pages were given (door.js)
 let netStalls = 0, netNodeUntil = 0;
 const nodeFetchAll = typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null;
 function plainFetch(url, opts) {
@@ -253,7 +255,8 @@ async function limitedFetch(url, init, ms, fetcher) {
   }
   return limitedFetchOnce(url, init, ms, fetcher);
 }
-async function limitedFetchOnce(url, init, ms, fetcher) {
+async function limitedFetchOnce(address, options, ms, fetcher) {
+  const [url, init] = door ? door.pass(address, options) : [address, options];
   const ac = new AbortController(); let t;
   const late = new Promise((_, no) => { t = setTimeout(() => { ac.abort(); const e = new Error('The operation was aborted'); e.name = 'AbortError'; no(e); }, ms || 30000); });
   late.catch(() => {});
@@ -811,7 +814,19 @@ app.on('second-instance', (e, argv) => {
 });
 app.on('open-url', (e, url) => { e.preventDefault(); handleDeepLink(url); });
 
-app.whenReady().then(() => {
+// Signed in on one tab: read everything again and open the other tabs that were showing the sign-in page.
+function afterSignIn() {
+  for (const x of [catalog, smartBoards, sectorBoard, marketPulse, symbolIndex, dayMovers]) { try { if (x) Promise.resolve(x.refresh()).catch(() => {}); } catch (e) { /* its own timer reads again */ } }
+  if (watcher) for (const m of ['refreshTape', 'refreshWatch', 'refreshAlarms', 'refreshLeverage', 'refreshSpx', 'refreshMomentum', 'refreshCalendar', 'refreshFeeds']) Promise.resolve(watcher[m]()).catch(() => {});
+  if (tabQuotes) tabQuotes.check().catch(() => {});
+  for (const t of tabs ? tabs.tabs : []) {
+    if (t.id === tabs.activeId) continue; // the page they signed in on goes on by itself
+    const wc = t.view.webContents;
+    wc.executeJavaScript('!!document.querySelector("script[src^=\\"/_door/door.js\\"]")').then((shut) => { if (shut) wc.reload(); }).catch(() => {});
+  }
+}
+
+app.whenReady().then(async () => {
   nativeTheme.themeSource = 'dark';
   app.userAgentFallback = cleanUserAgent(app.userAgentFallback);
   store = new Store(app.getPath('userData'));
@@ -822,6 +837,13 @@ app.whenReady().then(() => {
     const ok = classify(details.requestingUrl || wc.getURL()) === 'app' && ['notifications', 'clipboard-sanitized-write', 'clipboard-read', 'fullscreen'].includes(permission);
     cb(ok);
   });
+
+  door = new Door({ ses, site: SITE, proxy: PROXY, bucket: S3_ROOT, log, onSignIn: afterSignIn });
+  // Tests only: the owner's cookie for a run, made by the build from the service secret.
+  if (process.env.JH_E2E === '1' && process.env.JH_DOOR_COOKIE) {
+    await ses.cookies.set({ url: SITE, name: DOOR_COOKIE, value: process.env.JH_DOOR_COOKIE, path: '/', secure: true, httpOnly: true, sameSite: 'lax', expirationDate: Date.now() / 1000 + 7200 }).catch((e) => log(`door cookie ${e && e.message}`));
+  }
+  await door.start().catch((e) => log(`door ${e && e.message}`));
 
   catalog = new Catalog({
     cacheDir: app.getPath('userData'), bundledFile: BUNDLED_INDEX, log,

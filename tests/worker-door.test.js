@@ -7,7 +7,7 @@ const read = (w, f) => fs.readFileSync(path.join(W, w, 'src', f), 'utf8');
 const asData = (s) => 'data:text/javascript;base64,' + Buffer.from(s).toString('base64');
 function load(worker) {
   let s = read(worker, 'index.js');
-  for (const f of ['door-pass.js', 'engine-hosts.js', 'shim.js', 'page.js']) s = s.replace(`'./${f}'`, `'${asData(read(worker, f))}'`);
+  for (const f of ['door-pass.js', 'shim.js', 'page.js']) s = s.replace(`'./${f}'`, `'${asData(read(worker, f))}'`);
   return import(asData(s));
 }
 const pass = () => import(asData(read('justhodl-door', 'door-pass.js')));
@@ -113,7 +113,7 @@ test('the page script sends our own addresses through the door and leaves everyo
 });
 
 test('every engine address a page names is known to the door', () => {
-  const root = path.join(__dirname, '..'), hosts = read('justhodl-door', 'engine-hosts.js'), skip = new Set(['aws', 'tests', 'desktop', 'scripts', 'chrome-extension', 'cloudflare', 'node_modules', '.git', '_site', 'docs', 'config', 'data', 'mobile']);
+  const root = path.join(__dirname, '..'), hosts = read('justhodl-door', 'door-pass.js'), skip = new Set(['aws', 'tests', 'desktop', 'scripts', 'chrome-extension', 'cloudflare', 'node_modules', '.git', '_site', 'docs', 'config', 'data', 'mobile']);
   const files = fs.readdirSync(root, { withFileTypes: true }).flatMap((d) => d.isDirectory() ? (skip.has(d.name) || d.name.startsWith('.') ? [] : fs.readdirSync(path.join(root, d.name)).map((f) => path.join(d.name, f))) : [d.name]).filter((f) => /\.(html|js)$/.test(f));
   const missing = new Set();
   for (const f of files) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/https:\/\/([a-z0-9]{20,64})\.lambda-url/g)) if (!hosts.includes(m[1])) missing.add(m[1] + ' in ' + f);

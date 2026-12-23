@@ -17,6 +17,10 @@ Writes data/trend-turns.json (public) and data/trend-turns/_state.json. Logs one
 when the economy's improving breadth is at or above 65% (UP) or below 35% (DOWN).
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone

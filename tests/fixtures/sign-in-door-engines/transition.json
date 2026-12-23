@@ -1,0 +1,27 @@
+{
+ "why": "Khalid 2026-12-23: \"Yes, add a sign-in\". The engine says who it is to the site's own addresses (aws/shared/jh_pass).",
+ "sources": {
+  "aws/lambdas/justhodl-crypto-cycle-risk/source/lambda_function.py": {
+   "before_sha256": "a2f64b5d1963f40b209f9ac914c2bf9d3930a07cac18e030f811d09ea8f2dc1f",
+   "after_sha256": "4741a6a8d7e2d43cd1907a34704062c58666ea6f653eed92d986b92d399981c8",
+   "before_line": "import json, time\n",
+   "edits": [
+    [
+     "",
+     "try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking\n    import jh_pass  # noqa: F401\nexcept Exception:  # noqa: BLE001 - never blocks the engine\n    pass\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-brain-sync/source/lambda_function.py": {
+   "before_sha256": "acbd4e0ea3aff644676e72eefc1f8d31d36f20f881a97e08a8e8a2b36c0e55d3",
+   "after_sha256": "37bc9439f6136f985b8ea54383791b9971f642f40564c2bbfdc787a502118363",
+   "before_line": "import json, time\n",
+   "edits": [
+    [
+     "",
+     "try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking\n    import jh_pass  # noqa: F401\nexcept Exception:  # noqa: BLE001 - never blocks the engine\n    pass\n"
+    ]
+   ]
+  }
+ }
+}

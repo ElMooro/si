@@ -20,6 +20,10 @@ RISK/REGIME signal — it feeds the crisis composites/canaries, not stock-pickin
 HONEST SCOPE: a documented PROXY for HPW noise (CMT-based), not the full bond-level
 measure. Combined with MOVE (separate engine) it covers Treasury-market systemic stress.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import os
 import time

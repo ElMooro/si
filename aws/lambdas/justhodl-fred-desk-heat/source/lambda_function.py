@@ -9,6 +9,10 @@ Reads only FRED series the warehouse keeps, through the site's resolver. Each do
 one desk failing never stops the other, and a document is not written when its required series cannot be read.
 Event {"desk": "soma" | "bofa" | "all", "dry_run": true} (default all, written).
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json

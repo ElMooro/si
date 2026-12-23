@@ -938,7 +938,7 @@ try {
   // A page added in the same push as its menu entry may still be on its way to the site: wait for it (up to 8 minutes), then open it once more.
   for (const b of bad.slice()) {
     if (!/not found/i.test(b.title || '')) continue;
-    const live = await until(async () => { try { const r = await fetch(report.site + b.href.split('?')[0] + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok; } catch (e) { return false; } }, 480000, 15000);
+    const live = await until(async () => { try { const r = await fetch(report.site + b.href.split('?')[0] + '?t=' + Date.now(), { cache: 'no-store', headers: process.env.JH_DOOR_COOKIE ? { cookie: '__Secure-jh_door=' + process.env.JH_DOOR_COOKIE } : {} }); return r.ok; } catch (e) { return false; } }, 480000, 15000);
     if (!live) continue;
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), b.href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(b.href.split('?')[0]) && !/not found/i.test(x.title) ? x : null; }, 60000, 1000);

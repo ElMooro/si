@@ -22,6 +22,10 @@ brief (data/audit/handoff.json) plus Perplexity's NEXT_ACTIONS lines tell
 Claude exactly where to continue each session; a daily Telegram nudge
 tells Khalid the loop is alive.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import hashlib
 import json
 import os

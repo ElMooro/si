@@ -37,4 +37,4 @@ jobs:
           cmp "$src" data/tv-symbol-resolver.json || { echo "::error::the two resolver copies differ"; exit 1; }
           (cd aws/lambdas/justhodl-symdir/source && python3 -c "import reviewed_symbol_config as r; r.reviewed_resolver(); print(r.evidence())")
           aws s3 cp "$src" s3://justhodl-dashboard-live/data/tv-symbol-resolver.json --content-type application/json --cache-control max-age=300 --only-show-errors
-          curl -fsS -o /dev/null -w "public copy: %{http_code}\n" https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/tv-symbol-resolver.json
+          aws s3api head-object --bucket justhodl-dashboard-live --key data/tv-symbol-resolver.json --query ContentLength

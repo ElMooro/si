@@ -23,6 +23,10 @@ sees the book after the fund traded into it. Idea-generation + confirmation, NOT
 
 OUTPUT data/smart-money-13f.json   SCHEDULE weekly Mon 11:00 UTC. Real SEC data, research only.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import re
 import time

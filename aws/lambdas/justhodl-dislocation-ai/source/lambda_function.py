@@ -14,6 +14,10 @@ Reads:  data/dislocations.json (the ranked list)
 Writes: data/dislocation-ai.json   { by_ticker: {TICKER: {...}}, by_theme: {...} }
 Schedule: daily 15:15 UTC (after dislocation-detector at 14:30).
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
     from fmp_bankfirst import install as _fmp_bankfirst_install

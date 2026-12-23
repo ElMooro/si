@@ -28,6 +28,10 @@ Writes data/smart-money-reads.json (everything the page draws), data/smart-money
 gauges and reads since 1990) and its cache data/smart-money-reads/_cache.json.gz. Logs one graded signal on SPY
 when the weeks-ahead read leans one way. Asks no paid provider and no AI.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import csv

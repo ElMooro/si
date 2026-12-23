@@ -2,6 +2,10 @@
 their own clock, decoupled from the vault's 900s ceiling.
 INTR=BIS CBPOL · FER=IMF IRFCL RAF_USD (WB fallback, USD mn) ·
 GDPYY/IRYY/UR=World Bank mrnev. Writes data/families.json."""
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 import json
 import re
 import time

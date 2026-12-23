@@ -23,6 +23,10 @@ once and never rewritten), data/best-trades/picks/index.json and data/best-trade
 Events: {} | {"dry": true} | {"rewrite": true} (replace today's own dated picks after a fix)
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone

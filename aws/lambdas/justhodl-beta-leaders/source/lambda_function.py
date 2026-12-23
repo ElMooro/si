@@ -22,6 +22,10 @@ companies, developed vs emerging markets, investment-grade vs CCC junk bonds (IC
   BANK beta-leaders-bank/v2/px/<T>.json.gz (daily close and dollars traded per symbol), v2/meta.json.gz (lists, profiles)
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone

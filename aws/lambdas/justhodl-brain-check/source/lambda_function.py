@@ -22,6 +22,10 @@ Writes data/brain-check.json (public) and data/brain-check/_state.json. Logs a g
 up in both halves switches on for the S&P 500, emerging markets or bitcoin.
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone

@@ -24,6 +24,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 import re
 
+try:  # the site's sign-in door (aws/shared/jh_pass): every ops script's own reads of our addresses say who is asking
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "shared"))
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks a script
+    pass
+
 # Engine logs sometimes echo a request URL with its key in the query string; reports are committed to a public repo,
 # so every logged line is scrubbed before it is kept or printed (ops 8301 echoed a provider key this way).
 _SECRET_QS = re.compile(r"(?i)\b((?:api[_-]?key|apikey|access[_-]?key|token|access_token|secret|key|password|sig|signature)=)[^&\s\"'<>]+")

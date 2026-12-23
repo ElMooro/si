@@ -18,6 +18,10 @@ Writes data/carry-trade.json (everything the page draws), data/carry-trade/histo
 inputs cache data/carry-trade/_cache.json.gz. Logs one graded signal on SPY when the unwind warning is on. Asks no
 paid provider and no AI.
 """
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import csv

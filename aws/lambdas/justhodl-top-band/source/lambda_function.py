@@ -16,6 +16,10 @@ yields fallback, ICE BofA US high yield yield to worst, Fed total assets) throug
 Everything else is read from documents other engines already publish; the big ones only when their ETag changes.
 """
 from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
