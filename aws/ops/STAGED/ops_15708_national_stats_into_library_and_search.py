@@ -39,7 +39,7 @@ def main():
                 time.sleep(60)
             elif not a.get("pending"):
                 break
-        ix = doc("data/warm/provider-series/index.json")["providers"]
+        ix = doc("data/library/x/index.json")["providers"]
         got = {k: (ix.get(k) or {}).get("series") for k in slugs}
         r.log(json.dumps({k: [(ix.get(k) or {}).get("status"), v, (ix.get(k) or {}).get("reason")] for k, v in got.items()})[:3000])
         check(sum(1 for v in got.values() if v) >= 34, "%d of %d new publishers have their series one by one, %d series" % (sum(1 for v in got.values() if v), len(slugs), sum(v or 0 for v in got.values())))
