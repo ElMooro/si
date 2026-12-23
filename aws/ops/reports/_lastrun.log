@@ -1,5 +1,5 @@
-executing-against: 60aaa1388ac1af439b53bd4d7ff2c53fe92e3ff4
-16008 - engines ask who is calling (watching only)
-[19:38:47] done, findings sealed; the guard only watches
+executing-against: 0d0b388c1cc09b8066a71776224bd20df9be2c5f
+16009 - who the lock would refuse (it only watches)
+[19:44:49] done, findings sealed
 
-→ Report written to aws/ops/reports/latest/ops_16008_sign_in_lock_guard_says_who.md
+→ Report written to aws/ops/reports/latest/ops_16009_sign_in_lock_who_asks.md
