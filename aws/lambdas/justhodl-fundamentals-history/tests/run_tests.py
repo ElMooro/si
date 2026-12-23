@@ -407,7 +407,8 @@ class RealFilers(unittest.TestCase):
     def test_apple_twenty_years_two_splits(self):
         d = self.docs["AAPL"]
         self.assertEqual([y["fy"] for y in d["years"]], list(range(2007, 2027)))
-        self.assertEqual(cell(d, "revenue", "y", fy=2018), [265595000000, "2019-10-31"])
+        # 1.4.0: fiscal 2018 revenue was filed on 2018-11-05 under Revenues; the newer tag repeats it only on 2019-10-31
+        self.assertEqual(cell(d, "revenue", "y", fy=2018), [265595000000, "2018-11-05"])
         self.assertEqual(cell(d, "revenue", "y", fy=2022), [394328000000, "2022-10-28"])
         self.assertEqual([(e["ratio"], e["after"], e["by"]) for e in d["splits"]], [(7.0, "2014-04-24", "2014-07-23"), (4.0, "2020-07-31", "2020-10-30")])
         self.assertEqual(cell(d, "eps_diluted", "y", fy=2012), [44.15, "2012-10-31", 6.31, "2014-10-27"])      # as filed; then on seven-for-one

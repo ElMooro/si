@@ -27,7 +27,7 @@ bank reads them).  No registration number and no filing number is read or kept: 
 from collections import Counter
 from datetime import date
 
-VERSION = "1.3.0"               # 1.3.0 (2026-12-08): tags and lines found by ops 7343 (which filed tag is the paid figure); 1.2.0: the statements block;
+VERSION = "1.4.0"               # 1.4.0 (2026-12-23): a renamed tag takes its first filing day from the old name (_renamed); 1.3.0 (2026-12-08): tags and lines found by ops 7343 (which filed tag is the paid figure); 1.2.0: the statements block;
                                 # 1.1.0 (2026-12-07): the lines the engines read from the paid statements, so those can be answered from here (ops 7335-)
 SCHEMA = "fundamentals-history.v1"
 SOURCE = "the company's own 10-K and 10-Q filings with the SEC (the SEC's company-facts data, public domain)"
@@ -347,7 +347,7 @@ class Book(object):
         f = (facts or {}).get("facts") if isinstance(facts, dict) else None
         f = f if isinstance(f, dict) else {}
         self.families = {"us-gaap": f.get("us-gaap") if isinstance(f.get("us-gaap"), dict) else {}, "dei": f.get("dei") if isinstance(f.get("dei"), dict) else {}}
-        self._tags, self._anchors = {}, None
+        self._tags, self._anchors, self._merged = {}, None, {}
 
     def tag(self, name, unit, family="us-gaap"):
         key = (family, name, unit)
@@ -608,10 +608,53 @@ class Basis(object):
 
 # ------------------------------------------------------------------------------------------------- one company
 def _tags_of(book, item):
-    """[(the name a tag goes by, its periods)] in the item's order."""
+    """[(the name a tag goes by, its periods)] in the item's order, each first filing dated by the earliest tag that
+    reported the same figure for the same period (see _renamed)."""
+    if item["key"] in book._merged:
+        return book._merged[item["key"]]
     out = [(t, book.tag(t, item["unit"])) for t in item["tags"]]
     if item["key"] == "revenue":
         out.append((" + ".join(BANK_REVENUE), book.together(BANK_REVENUE, "USD")))
+    out = _renamed(out)
+    book._merged[item["key"]] = out
+    return out
+
+
+RENAMED_CLOSE = 0.005           # two tags' figures for one period within half a percent are the same figure under two names
+
+
+def _close(a, b):
+    return a == b or (a * b > 0 and abs(a - b) <= RENAMED_CLOSE * max(abs(a), abs(b)))
+
+
+def _renamed(pairs):
+    """1.4.0 (2026-12-23): a company that renames a tag (Apple: SalesRevenueNet, then Revenues, then
+    RevenueFromContractWithCustomerExcludingAssessedTax) files the same quarter's figure under the old name on time and
+    under the new name only later, as a comparative. The new name's first filing day was then a year or more late, so a
+    reader of figures as first filed saw nothing for those quarters (2-10% of cells in a 60-company check, 60 of 61
+    companies). Where another of the line's tags filed the same figure for the same period earlier, that earlier day
+    is the figure's first filing day; the figures themselves stay as the chosen tag filed them."""
+    out = []
+    for name, tag in pairs:
+        per2 = None
+        for key, ser in tag.per.items():
+            first, best = ser[0], None
+            for _, other in pairs:
+                if other is tag:
+                    continue
+                for ent in other.per.get(key) or ():
+                    if ent[0] >= first[0]:
+                        break
+                    if _close(ent[1], first[1]):
+                        best = ent[0] if best is None or ent[0] < best else best
+                        break
+            if best:
+                if per2 is None:
+                    per2 = dict(tag.per)
+                new = [list(e) for e in ser]
+                new[0][0] = best
+                per2[key] = new
+        out.append((name, Tag(per2, tag.annual) if per2 else tag))
     return out
 
 
