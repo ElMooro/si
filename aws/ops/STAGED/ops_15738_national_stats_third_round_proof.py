@@ -17,8 +17,8 @@ _s = importlib.util.spec_from_file_location("p7696", str(ROOT / "aws/ops/STAGED/
 P = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(P)
 BASE = "https://justhodl.ai"
-PAGES = ["ns-imf-money", "ns-germany-bundesbank", "ns-hong-kong-hkma", "ns-un-accounts", "ns-imf-trade", "ns-kazakhstan", "ns-saudi", "ns-latin-america", "ns-africa", "ns-south-africa"]
-FIND = [("Germany unemployment registered", "lib:ns-germany-bundesbank/"), ("Hong Kong money supply M2", "lib:ns-hong-kong-hkma/"), ("Morocco broad money", "lib:ns-imf-money/")]
+PAGES = ["ns-uk-nationwide", "ns-germany-bundesbank", "ns-kazakhstan", "ns-imf-money"]
+FIND = [("Nationwide house price", "lib:ns-uk-nationwide/"), ("Germany unemployment registered", "lib:ns-germany-bundesbank/"), ("Hong Kong money supply M2", "lib:ns-hong-kong-hkma/"), ("Morocco broad money", "lib:ns-imf-money/")]
 BARS = "() => { const b = window.lastBars || []; const l = b[b.length-1] || {}; return {n: b.length, first: (b[0]||{}).time || null, last: l.time || null, v: l.close === undefined ? l.value : l.close, title: document.title.slice(0, 120), quote: ((document.getElementById('quote')||{}).innerText || '').replace(/\\s+/g, ' ').slice(0, 220)}; }"
 
 
@@ -42,9 +42,8 @@ def main():
             except Exception as e:  # noqa: BLE001
                 r.log("tail %s: %s" % (s, e))
         picks = {}
-        f = ROOT / "aws/ops/STAGED/ops_15737_picks.json"
-        if f.exists():
-            picks = json.loads(f.read_text())
+        for n in ("ops_15738_picks.json", "ops_15739_picks.json"):                 # second use: the last rows, those of the first list passed at 05:26 UTC
+            picks.update(json.loads((ROOT / "aws/ops/STAGED" / n).read_text()))
         A = P.load("ops_6846")
         with A.ensure_playwright(r.log)() as p:
             br = A.launch(p, r.log)
@@ -77,7 +76,7 @@ def main():
                         page.click('#dl-list [data-view="0"]')
                         y = until(P.LOOK, lambda y: y.get("svg"), 45)
                         check(y.get("svg"), "%s library %s: View draws %s, years %s" % (name, s, x.get("firstId"), y.get("years")))
-                    if s == "ns-imf-money":
+                    if s == "ns-uk-nationwide":
                         shots["round3-" + name + "-library"] = page.screenshot(type="jpeg", quality=55)
                 if not phone:
                     for q, want in FIND:
