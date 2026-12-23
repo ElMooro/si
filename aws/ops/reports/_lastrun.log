@@ -1,2 +1,16 @@
-executing-against: ba5c3e1d6b63b6590f393717113adc960287f581
-[05:48:33] ✗ sell-rules carries the new code
+executing-against: b3f5ac225e64d0807f9b4d90db06886d470ce5c6
+[06:30:12] ✅ sell-rules carries the new code
+[06:35:14] ✅ sell signals now cover MSTR, BMNR and BTBT
+[06:35:14] ✅ the portfolio engine's assets are read
+[06:35:14] installing playwright
+[06:35:19] desktop: {"SPY": "Watch Cut, 8% stop 670.40", "BILL": "cash", "BTC": "Watch Cut, 8% stop 44675.18", "ETH": "Watch Cut, 8% stop 1433.70", "MSTR": "Watch Cut, 8% stop 56.59", "BMNR": "Watch Cut, 8% stop 11.71", "BTBT": "Watch Cut, 8% stop 0.48"}
+[06:35:19] ✅ desktop: Start of day shows sell rules on MSTR, BMNR and BTBT
+[06:35:19] desktop ages: ["Final decisions: 1 hours old", "Sell rules: under an hour old", "Crisis score: 13 hours old", "Buy checklist: under an hour old", "Earnings calendar: 18 hours old", "Economic calendar: 20 hours old", "Tool verdicts: 1 hours old"]
+[06:35:19] ✅ desktop: Start of day shows how old each of its 7 sources is
+[06:35:20] phone-390: {"SPY": "Watch Cut, 8% stop 670.40", "BILL": "cash", "BTC": "Watch Cut, 8% stop 44675.18", "ETH": "Watch Cut, 8% stop 1433.70", "MSTR": "Watch Cut, 8% stop 56.59", "BMNR": "Watch Cut, 8% stop 11.71", "BTBT": "Watch Cut, 8% stop 0.48"}
+[06:35:20] ✅ phone-390: Start of day shows sell rules on MSTR, BMNR and BTBT
+[06:35:20] phone-390 ages: ["Final decisions: 1 hours old", "Sell rules: under an hour old", "Crisis score: 13 hours old", "Buy checklist: under an hour old", "Earnings calendar: 18 hours old", "Economic calendar: 20 hours old", "Tool verdicts: 1 hours old"]
+[06:35:20] ✅ phone-390: Start of day shows how old each of its 7 sources is
+[06:35:20] ✅ sell rules cover every portfolio-engine holding; Start of day shows them on desktop and phone
+
+→ Report written to aws/ops/reports/latest/ops_15009_sell_rules_portfolio_assets.md
