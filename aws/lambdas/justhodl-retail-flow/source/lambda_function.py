@@ -292,7 +292,7 @@ def _handler(event=None, context=None):
     if level != "paid" and not st.get("last_day"):
         RB.save_state(s3, st)
         note = ("Nasdaq has your Data Link account locked (it answers 'account temporarily disabled'), so the tracker "
-                "can't be read yet. The history since 2016 loads on the first daily run after Nasdaq lifts the lock."
+                "can't be read yet. The tracker's history loads on the first daily run after Nasdaq lifts the lock."
                 if "QELx06" in why or "429" in why else
                 "The Retail Trading Activity Tracker isn't open to the key yet (%s). It loads on the first daily run "
                 "after access works." % (why or level))

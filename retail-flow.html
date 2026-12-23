@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Retail Trading · What Retail Is Buying, Selling and Capitulating On · JustHodl.AI</title>
-<meta name="description" content="Nasdaq's Retail Trading Activity Tracker read every day since 2016: what retail investors are buying and selling in stocks, ETFs, crypto and metals, where they are capitulating or chasing, how concentrated their money is, and how it lines up with smart money.">
+<meta name="description" content="Nasdaq's Retail Trading Activity Tracker read every day: what retail investors are buying and selling in stocks, ETFs, crypto and metals, where they are capitulating or chasing, how concentrated their money is, and how it lines up with smart money.">
 <meta name="jh-primary-engine" content="justhodl-retail-flow">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🛒</text></svg>">
 <style>
@@ -125,7 +125,7 @@ table.ws-table tr.rf-pin td{background:var(--panel2);border-bottom:1px solid var
 <div class="container" id="rf-host" data-jh-own-order="1" data-jh-axis="1">
   <header>
     <h1>Retail Trading</h1>
-    <p class="subtitle">What retail investors are buying and selling every day, read from Nasdaq's Retail Trading Activity Tracker: each name's share of all retail dollars and its net retail buying over the last 10 trading days, for stocks, ETFs, crypto and metals, back to 2016. Where retail is capitulating, chasing, buying the dip or selling into strength, how concentrated retail money is, and how it lines up with smart money. The S&amp;P 500 is first and leaders are on top of every board.</p>
+    <p class="subtitle">What retail investors are buying and selling every day, read from Nasdaq's Retail Trading Activity Tracker: each name's share of all retail dollars and its net retail buying over the last 10 trading days, for stocks, ETFs, crypto and metals, <span data-rf-since>since the record began</span>. Where retail is capitulating, chasing, buying the dip or selling into strength, how concentrated retail money is, and how it lines up with smart money. The S&amp;P 500 is first and leaders are on top of every board.</p>
     <nav class="crumbs">
       <a href="/smart-money-footprints.html">smart money</a>
       <a href="/etf-holdings-desk.html">ETF holdings</a>
@@ -144,7 +144,7 @@ table.ws-table tr.rf-pin td{background:var(--panel2);border-bottom:1px solid var
       <li><b>Every group</b>: S&amp;P 500 stocks, all stocks, stock funds, leveraged and inverse funds, crypto, metals, bonds and cash funds, with the change against a year ago.</li>
       <li><b>Heat map</b>: every name retail trades most, sized by its share of retail dollars and coloured by net buying, by how far it is from its own normal, by state, or by retail against smart money.</li>
       <li><b>Where retail is capitulating</b>, buying the dip, chasing or selling into strength, and the boards for buying, selling, turning and surges, leaders first.</li>
-      <li><b>History since 2016</b>, month by month, with the change against a year ago; what happened to the market after heavy retail buying or selling; and each ticker's own page.</li>
+      <li><b>History <span data-rf-since>since the record began</span></b>, month by month, with the change against a year ago; what happened to the market after heavy retail buying or selling; and each ticker's own page.</li>
     </ul>
   </section>
 
@@ -181,12 +181,12 @@ table.ws-table tr.rf-pin td{background:var(--panel2);border-bottom:1px solid var
   </section>
 
   <section id="s-history" data-jh-sec="6" data-rf-live hidden>
-    <h2>History since 2016 <span class="sub">every group, month by month, with the change against a year ago</span></h2>
+    <h2>History <span data-rf-since>since the record began</span> <span class="sub">every group, month by month, with the change against a year ago</span></h2>
     <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-grid="sen" aria-pressed="true">Net buying</button><button type="button" class="ws-btn" data-rf-grid="sen_yoy" aria-pressed="false">Net buying vs a year ago</button><button type="button" class="ws-btn" data-rf-grid="share" aria-pressed="false">Share of retail dollars</button><button type="button" class="ws-btn" data-rf-grid="share_yoy" aria-pressed="false">Share vs a year ago</button><button type="button" class="ws-btn" data-rf-grid="z" aria-pressed="false">Against its own normal</button></div>
-    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-gspan="2" aria-pressed="false">2 years</button><button type="button" class="ws-btn" data-rf-gspan="5" aria-pressed="false">5 years</button><button type="button" class="ws-btn" data-rf-gspan="all" aria-pressed="true">Since 2016</button></div>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-gspan="2" aria-pressed="false">2 years</button><button type="button" class="ws-btn" data-rf-gspan="5" aria-pressed="false">5 years</button><button type="button" class="ws-btn" data-rf-gspan="all" aria-pressed="true">All history</button></div>
     <div class="ws-scroll" id="rf-hgrid" data-jh-chrome="1"></div>
     <div class="rf-pickrow rf-gap" data-jh-chrome="1"><label class="ws-count" for="rf-pick">Group</label><select id="rf-pick"></select>
-      <span class="mc-spans" role="group" aria-label="How much history the charts show"><button type="button" class="mc-btn" data-mc-span="5" aria-pressed="false">5 years</button><button type="button" class="mc-btn" data-mc-span="all" aria-pressed="true">Since 2016</button></span></div>
+      <span class="mc-spans" role="group" aria-label="How much history the charts show"><button type="button" class="mc-btn" data-mc-span="5" aria-pressed="false">5 years</button><button type="button" class="mc-btn" data-mc-span="all" aria-pressed="true">All history</button></span></div>
     <div class="ws-two">
       <div class="ws-chartwrap"><h3 class="ws-h4" id="rf-chart-sen-title">Net buying, month by month</h3><div id="rf-chart-sen"></div><div class="ws-tip" data-mc-tip="sen"></div></div>
       <div class="ws-chartwrap"><h3 class="ws-h4" id="rf-chart-share-title">Share of retail dollars</h3><div id="rf-chart-share"></div><div class="ws-tip" data-mc-tip="share"></div></div>
@@ -205,7 +205,7 @@ table.ws-table tr.rf-pin td{background:var(--panel2);border-bottom:1px solid var
   </section>
 
   <section id="s-ticker" data-jh-sec="9" data-rf-live hidden>
-    <h2>One name: <span id="rf-tk-title">SPY</span> <span class="sub">weekly since 2016 · type a ticker or click one anywhere on the page</span></h2>
+    <h2>One name: <span id="rf-tk-title">SPY</span> <span class="sub">weekly <span data-rf-since>since the record began</span> · type a ticker or click one anywhere on the page</span></h2>
     <form class="rf-tkform" id="rf-tk-form" data-jh-chrome="1"><input id="rf-tk-input" aria-label="Ticker" placeholder="TICKER" maxlength="12" autocomplete="off"><button type="submit" class="ws-btn">Show</button></form>
     <div id="rf-tk" data-jh-chrome="1"></div>
     <div class="ws-chartwrap rf-gap"><h3 class="ws-h4">Net buying and share of retail dollars, month by month</h3><div id="rf-chart-tk"></div><div class="ws-tip" data-mc-tip="tk"></div></div>
@@ -222,7 +222,7 @@ table.ws-table tr.rf-pin td{background:var(--panel2);border-bottom:1px solid var
   </section>
 </div>
 <script src="/jh-month-charts.js?v=20261216a"></script>
-<script src="/jh-retail-flow.js?v=20261216a"></script>
+<script src="/jh-retail-flow.js?v=20261223a"></script>
 <script>
   (function () { if (window.JHRetailFlow) window.JHRetailFlow.mount(window); })();
 </script>

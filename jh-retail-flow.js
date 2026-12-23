@@ -3,7 +3,7 @@
  * Reads data/retail-flow.json, data/retail-flow/history.json and data/retail-flow/t/<T>.json (justhodl-retail-flow,
  * built from Nasdaq's Retail Trading Activity Tracker) and draws: where retail stands today, every group with the
  * S&P 500 first, a heat map of what retail is buying and selling (sized by retail dollars), where retail is capitulating,
- * chasing, buying the dip or selling into strength, the boards (leaders first), month-by-month history since 2016 with
+ * chasing, buying the dip or selling into strength, the boards (leaders first), month-by-month history from the record's first day with
  * the change against a year earlier, how concentrated retail money is, retail against smart money, what happened next
  * in the past, and one ticker's own history. It sends nothing anywhere.
  */
@@ -403,6 +403,8 @@
     function drawGrid() { set("rf-hgrid", historyGrid(D, H, grid, gspan)); press("data-rf-grid", grid); press("data-rf-gspan", gspan); }
     function draw() {
       set("rf-status", statusHtml(D));
+      var since = (D && D.coverage && D.coverage.first_day) ? "since " + dayName(D.coverage.first_day) : "since the record began";
+      Array.prototype.forEach.call(doc.querySelectorAll("[data-rf-since]"), function (s) { s.textContent = since; });
       var on = live(D);
       Array.prototype.forEach.call(doc.querySelectorAll("[data-rf-live]"), function (s) { s.hidden = !on; });
       var w = $("rf-waiting"); if (w) w.hidden = on;
