@@ -34,7 +34,7 @@ import fc_build as B
 import strict_test as S
 
 ENGINE = "justhodl-futures-curves"
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/futures-curves.json"
 HIST = "data/futures-curves/history.json"
@@ -154,6 +154,42 @@ def eia_closes(client, now):
     return closes, now.isoformat(), errs
 
 
+STOCK_ROUTES = {"petroleum_stoc_wstk": ("WCESTUS1", "WGTSTUS1", "WDISTUS1"), "natural-gas_stor_wkly": ("NW2_EPG0_SWO_R48_BCF",)}
+
+
+def bank_series(client, route, ids):
+    """weekly values of a few series from the EIA bank's pages and its newest-rows file -> {series: {date: value}}"""
+    out = {i: {} for i in ids}
+    pre = "data/warm/eia-bank/%s/weekly/" % route
+    keys, tok = [], None
+    while True:
+        kw = {"Bucket": BUCKET, "Prefix": pre}
+        if tok:
+            kw["ContinuationToken"] = tok
+        p = client.list_objects_v2(**kw)
+        keys += [o["Key"] for o in p.get("Contents") or []]
+        if not p.get("IsTruncated"):
+            break
+        tok = p["NextContinuationToken"]
+    pages = sorted(k for k in keys if "/pages/" in k)
+    latest = sorted(k for k in keys if "/latest/" in k)[-1:]
+
+    def one(k):
+        d = load(client, k) or {}
+        return d.get("data") or ((d.get("response") or {}).get("data")) or []
+    with ThreadPoolExecutor(8) as pool:
+        for rows in pool.map(one, pages + latest):
+            for x in rows:
+                sid = x.get("series")
+                if sid in out:
+                    try:
+                        v = float(x.get("value"))
+                    except (TypeError, ValueError):
+                        continue
+                    out[sid][x["period"]] = v
+    return out
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     now = datetime.now(timezone.utc)
@@ -219,6 +255,49 @@ def lambda_handler(event=None, context=None):
             rec = S.strict_record(rows, kind=B.RULE["kind"], survivor="free", set_from="1986-01", note=note)
             rec["label"] = S.LABEL.get(rec["verdict"])
             record[key] = rec
+    # ---- energy stocks against their 5-year range (round 3) and the two stock rules ----
+    raw = {}
+    for route, ids in STOCK_ROUTES.items():
+        try:
+            raw.update(bank_series(client, route, ids))
+        except Exception as e:  # noqa: BLE001
+            eia_errs.append("stocks %s: %s" % (route, str(e)[:80]))
+    stocks, s_rows, sb_rows = {}, {}, {}
+    record["stocks"], record["stocks_back"] = {}, {}
+    for mk, (sid, nm, unit, div) in B.STOCKS.items():
+        ser = raw.get(sid) or {}
+        if len(ser) < 300:
+            continue
+        today = B.stock_today(ser)
+        if today:
+            stocks[mk] = {"series": sid, "name": nm, "unit": unit, "div": div, "week": today["week"], "value": today["value"],
+                          "avg5": today["avg5"], "lo5": today["lo5"], "hi5": today["hi5"], "surplus": B.r5(today["surplus"]), "band": today["band"],
+                          "from": min(ser)}
+        fy = B.five_year(ser)
+        mon = mons.get(mk) or []
+        if len(mon) >= 36 and fy:
+            s_rows[mk] = B.stock_rows(mon, fy)
+            sb_rows[mk] = B.stock_rows(mon, fy, need_back=True)
+            for key, rows, note in (("stocks", s_rows[mk], "hold while stocks are below their 5-year average for the week; cash otherwise"),
+                                    ("stocks_back", sb_rows[mk], "hold while stocks are below their 5-year average and contract 1 is above contract 2")):
+                if len(rows) >= 36:
+                    rec = S.strict_record(rows, kind=B.RULE["kind"], survivor="free", set_from="1986-01", note=note)
+                    rec["label"] = S.LABEL.get(rec["verdict"])
+                    rec["from"], rec["to"] = rows[0][0], rows[-1][0]
+                    if key == "stocks":
+                        rec["hits"] = B.stock_hits(mon, fy)
+                    record[key][mk] = rec
+    for key, src in (("stocks_equal", s_rows), ("stocks_back_equal", sb_rows)):
+        rows = B.combine(src)
+        if len(rows) >= 36:
+            rec = S.strict_record(rows, kind=B.RULE["kind"], survivor="free", set_from="1986-01",
+                                  note="the markets with stock figures, each timed by the rule, in equal parts")
+            rec["label"] = S.LABEL.get(rec["verdict"])
+            record[key] = rec
+    for row in board:
+        if row["root"] in stocks:
+            x = stocks[row["root"]]
+            row["stocks"] = {k: x[k] for k in ("name", "unit", "week", "value", "avg5", "surplus", "div")}
     hist = {mk: B.slope_history(mk, closes) for mk in B.TEST}
     days = sorted(snaps["days"])[-800:]
     snaps["days"] = {d: snaps["days"][d] for d in days}
@@ -237,7 +316,7 @@ def lambda_handler(event=None, context=None):
            "page": "/futures-curves.html", "seconds": round(time.time() - t0, 1)}
     put(client, HIST, {"engine": ENGINE, "version": VERSION, "generated_at": doc["generated_at"],
                        "fields": ["month", "slope c1/c2-1", "slope c1/c4-1", "contract 1", "slope change on a year"],
-                       "energy": hist, "daily": {d: snaps["days"][d] for d in days[-400:]}})
+                       "energy": hist, "stocks": stocks, "daily": {d: snaps["days"][d] for d in days[-400:]}})
     put(client, DOC, doc)
     return {"statusCode": 200, "body": json.dumps({"ok": doc["ok"], "commodities": counts["commodities"], "seconds": doc["seconds"],
                                                     "tested": list(record["markets"]), "eia_errors": len(eia_errs)})}

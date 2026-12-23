@@ -39,3 +39,11 @@ test("the page loads the desk, leaves its own order alone, and is in the menus a
   assert.match(fs.readFileSync(path.join(ROOT, "jh-chart-bbgo.js"), "utf8"), /id: "CCRV".*\/futures-curves\.html/);
   assert.match(fs.readFileSync(path.join(ROOT, "desktop", "registry.json"), "utf8"), /page:\/futures-curves\.html\|/);
 });
+
+test("energy stocks draw this year's line inside the 5-year band", () => {
+  const band = Array.from({ length: 20 }, (_, i) => ["2026-" + String(1 + Math.floor(i / 2)).padStart(2, "0") + "-0" + (1 + (i % 2) * 7), 420000 + i * 1000, 430000, 400000, 460000]);
+  const s = F.stocksSvg({ band, div: 1000 }, 300, 150);
+  assert.match(s, /<polygon/);
+  assert.match(s, /polyline class='now'/);
+  assert.strictEqual(F.stocksSvg({ band: band.slice(0, 3) }, 300, 150), "");
+});

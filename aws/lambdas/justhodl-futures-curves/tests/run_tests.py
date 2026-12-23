@@ -131,6 +131,49 @@ def test_rule_was_fixed_before_any_test():
     assert len(B.ROOTS) == 24 and len({r[0] for r in B.ROOTS}) == 24 and set(B.TEST) <= {r[0] for r in B.ROOTS}
 
 
+def _weekly(y0, y1, f):
+    from datetime import date, timedelta
+    d, out = date(y0, 1, 5), {}
+    while d.year <= y1:
+        out[d.isoformat()] = f(d)
+        d += timedelta(days=7)
+    return out
+
+
+def test_five_year_average_of_the_same_week():
+    ser = _weekly(2000, 2008, lambda d: 100.0 + (10 if d.year == 2008 else 0))
+    fy = B.five_year(ser)
+    last = max(fy)
+    v, avg, lo, hi = fy[last]
+    assert v == 110 and abs(avg - 100) < 1e-9 and lo == 100 and hi == 100
+    assert min(fy) >= "2004-01-01"           # needs four earlier years
+    t = B.stock_today(ser)
+    assert abs(t["surplus"] - 0.1) < 1e-9 and len(t["band"]) <= 53
+
+
+def test_stock_rule_holds_when_stocks_are_short():
+    ser = _weekly(1990, 2024, lambda d: 100.0 + (-10 if (d.year % 2) else 10))
+    fy = B.five_year(ser)
+    mon = [("%04d-%02d" % (y, m), 0.01 if y % 3 else -0.01, 0.02) for y in range(1996, 2024) for m in range(1, 13)]
+    rows = B.stock_rows(mon, fy)
+    held = [r for r in rows if r[1] == ["hold"]]
+    assert held and all(int(r[0][:4]) % 2 == 1 for r in held if r[0][5:] not in ("01",)), held[:3]
+    back = B.stock_rows(mon, fy, need_back=True)
+    assert all(int(r[0][:4]) % 3 != 0 for r in back if r[1] == ["hold"])
+    h = B.stock_hits(mon, fy)
+    assert h["late"]["below"]["n"] > 0 and h["late"]["above"]["n"] > 0
+    assert B.surplus_at(fy, "2023-06-30")[1] < 0
+
+
+def test_combine_markets():
+    a = [("2000-01", ["hold"], 0.04, 0.04), ("2000-02", ["cash"], 0.0, -0.02)]
+    b = [("2000-01", ["cash"], 0.0, 0.02), ("2000-02", ["hold"], 0.01, 0.01)]
+    c = [("2000-01", ["hold"], 0.01, 0.01), ("2000-02", ["hold"], 0.03, 0.03)]
+    rows = B.combine({"CL": a, "HO": b, "RB": c})
+    assert rows[0][1] == ["CL", "RB"] and abs(rows[0][2] - 0.05 / 3) < 1e-12 and abs(rows[0][3] - 0.07 / 3) < 1e-12
+    assert B.combine({"CL": a, "HO": b}) == []
+
+
 for name, fn in list(globals().items()):
     if name.startswith("test_") and callable(fn):
         t(fn)

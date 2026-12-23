@@ -5,7 +5,7 @@
  * data/futures-curves/history.json (energy curves month by month since the 1980s from the EIA). Most backwardated first. */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var NAMES = { CL: "Crude oil", HO: "Heating oil", RB: "Gasoline", NG: "Natural gas" };
   var GROUPS = ["All", "Energy", "Metals", "Grains", "Softs", "Meats"];
 
@@ -71,6 +71,26 @@
     return s + "</svg>";
   }
 
+  /* weekly stocks this year against the 5-year low-high band and the 5-year average of the same week */
+  function stocksSvg(st, w, h) {
+    var b = (st && st.band) || [];
+    if (b.length < 8) return "";
+    var div = st.div || 1, vals = [];
+    b.forEach(function (r) { [r[1], r[3], r[4]].forEach(function (v) { if (num(v)) vals.push(v / div); }); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    var L = 44, R = 6, T = 8, B = 20, n = b.length;
+    function X(i) { return L + i * (w - L - R) / (n - 1); }
+    function Y(v) { return T + (hi - v / div) / (hi - lo) * (h - T - B); }
+    var s = "<svg viewBox='0 0 " + w + " " + h + "' preserveAspectRatio='none'>";
+    for (var g = 0; g <= 3; g++) { var v = lo + (hi - lo) * g / 3, y = T + (hi - v) / (hi - lo) * (h - T - B); s += "<text x='" + (L - 4) + "' y='" + (y + 3).toFixed(1) + "' text-anchor='end'>" + esc(v >= 100 ? Math.round(v) : v.toFixed(1)) + "</text>"; }
+    var top = b.map(function (r, i) { return X(i).toFixed(1) + "," + Y(r[4]).toFixed(1); }), bot = b.map(function (r, i) { return X(i).toFixed(1) + "," + Y(r[3]).toFixed(1); }).reverse();
+    s += "<polygon points='" + top.concat(bot).join(" ") + "' fill='#38bdf8' opacity='.13'/>";
+    s += "<polyline fill='none' stroke='#7c7c7c' stroke-dasharray='4 3' stroke-width='1.2' points='" + b.map(function (r, i) { return X(i).toFixed(1) + "," + Y(r[2]).toFixed(1); }).join(" ") + "'/>";
+    s += "<polyline class='now' fill='none' stroke='#F0B429' stroke-width='2' points='" + b.map(function (r, i) { return X(i).toFixed(1) + "," + Y(r[1]).toFixed(1); }).join(" ") + "'/>";
+    [0, Math.floor(n / 2), n - 1].forEach(function (i) { s += "<text x='" + X(i).toFixed(1) + "' y='" + (h - 5) + "' text-anchor='" + (i === 0 ? "start" : i === n - 1 ? "end" : "middle") + "'>" + esc(b[i][0].slice(5)) + "</text>"; });
+    return s + "</svg>";
+  }
+
   /* ---------------------------------------------------------------- page */
   function mount(win) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); };
@@ -131,11 +151,19 @@
         $("fc-hsay").innerHTML = "<b>" + esc(NAMES[hm]) + "</b>: " + vals.length + " months from " + esc(vals[0][0]) + " to " + esc(vals[vals.length - 1][0]) + "; backwardated in " + Math.round(back / vals.length * 100) + "% of them. Above the line the nearest contract cost more than the next. EIA stopped publishing these prices after April 2024; the engine keeps its own daily curves from now on.";
       }
     }
+    function stocks() {
+      var st = (H && H.stocks) || {}, R = (D && D.record) || {};
+      $("fc-stocks").innerHTML = ["CL", "RB", "HO", "NG"].filter(function (k) { return st[k]; }).map(function (k) {
+        var x = st[k], rec = (R.stocks || {})[k], div = x.div || 1;
+        return "<div class='fc-curve' data-s='" + k + "'><div class='t'><b>" + esc(x.name) + "</b><span class='" + (x.surplus < 0 ? "pos" : "neg") + "'>" + esc(pc(x.surplus)) + " vs 5-year average</span></div>" + stocksSvg(x, 300, 150) +
+          "<div class='fc-v'>" + esc((x.value / div).toLocaleString("en-US", { maximumFractionDigits: 1 }) + " " + x.unit + ", week to " + day(x.week) + "; 5-year average " + (x.avg5 / div).toLocaleString("en-US", { maximumFractionDigits: 1 })) + (rec ? " \u00b7 rule: <span class='fc-v " + esc(rec.verdict) + "'>" + esc(rec.label) + "</span>" : "") + "</div></div>";
+      }).join("") || "<p class='fc-line'>The stock figures are not published yet.</p>";
+    }
     function record() {
-      var R = D.record || {}, M = R.markets || {}, h = "<thead><tr><th>Rule</th><th class='num'>2011 on, after costs</th><th class='num'>Always held</th><th class='num'>t</th><th class='num'>Worst fall</th><th class='num'>Up next month after backwardation</th><th class='num'>after contango</th><th>Verdict</th></tr></thead><tbody>";
+      var R = D.record || {}, M = R.markets || {}, h = "<thead><tr><th>Rule</th><th class='num'>2011 on, after costs</th><th class='num'>Always held</th><th class='num'>t</th><th class='num'>Worst fall</th><th class='num'>Up next month when the signal said hold</th><th class='num'>when it said out</th><th>Verdict</th></tr></thead><tbody>";
       function row(k, nm, rec) {
         if (!rec || !rec.late) return "";
-        var L = rec.late, hl = (rec.hits || {}).late || {}, b = hl.backwardation, c = hl.contango;
+        var L = rec.late, hl = (rec.hits || {}).late || {}, b = hl.backwardation || hl.below, c = hl.contango || hl.above;
         return "<tr data-k='" + esc(k) + "'><td class='nm'><b>" + esc(nm) + "</b><small>" + esc(rec.note || "") + (rec.from ? " \u00b7 " + esc(rec.from) + " to " + esc(rec.to) : "") + "</small></td>" +
           "<td class='num " + cls(L.net_ann - L.base_ann) + "' data-l='Rule'>" + esc(pc(L.net_ann)) + " a year</td><td class='num' data-l='Always held'>" + esc(pc(L.base_ann)) + "</td><td class='num' data-l='t'>" + esc(L.t == null ? "\u2014" : L.t) + "</td>" +
           "<td class='num' data-l='Worst fall'>" + esc(pc(L.net_worst)) + " vs " + esc(pc(L.base_worst)) + "</td><td class='num' data-l='After backwardation'>" + (b ? Math.round(b.up * 100) + "% (" + b.n + ")" : "\u2014") + "</td><td class='num' data-l='After contango'>" + (c ? Math.round(c.up * 100) + "% (" + c.n + ")" : "\u2014") + "</td>" +
@@ -143,6 +171,8 @@
       }
       ["CL", "HO", "RB", "NG"].forEach(function (k) { h += row(k, NAMES[k], M[k]); });
       h += row("equal", "All four, each timed", R.equal) + row("pick", "Most backwardated of the four", R.pick);
+      ["CL", "RB", "HO", "NG"].forEach(function (k) { h += row("stk-" + k, NAMES[k] + ": stocks below their 5-year average", (R.stocks || {})[k]); });
+      h += row("stk-eq", "Stocks below average, all markets", R.stocks_equal) + row("stkb-eq", "Stocks below average and the curve backwardated, all markets", R.stocks_back_equal);
       $("fc-rec").innerHTML = h + "</tbody>";
       var words = [];
       ["CL", "HO", "RB", "NG"].forEach(function (k) { if (M[k]) words.push("<b>" + NAMES[k] + "</b>: " + esc(M[k].words)); });
@@ -174,10 +204,10 @@
       doc.body.setAttribute("data-fc-ready", "1");
       draw();
     }).catch(function (e) { $("fc-status").textContent = "Could not read the futures curves (" + e.message + ")."; });
-    getJSON("/data/futures-curves/history.json").then(function (h) { H = h; hist(); }).catch(function () { $("fc-hist").innerHTML = "<p class='fc-line'>The history could not be read.</p>"; });
+    getJSON("/data/futures-curves/history.json").then(function (h) { H = h; hist(); stocks(); }).catch(function () { $("fc-hist").innerHTML = "<p class='fc-line'>The history could not be read.</p>"; });
   }
 
-  var api = { VERSION: VERSION, mount: mount, filter: filter, counts: counts, curveSvg: curveSvg, histSvg: histSvg };
+  var api = { VERSION: VERSION, mount: mount, filter: filter, counts: counts, curveSvg: curveSvg, histSvg: histSvg, stocksSvg: stocksSvg };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.JHFuturesCurves = api;
 })(typeof window !== "undefined" ? window : globalThis);

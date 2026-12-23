@@ -12,6 +12,7 @@ in April 2024), so it uses prices as they were at the time."""
 from __future__ import annotations
 
 import math
+from datetime import date
 
 VERSION = "1.0.0"
 MON = "FGHJKMNQUVXZ"
@@ -281,3 +282,142 @@ def signal_today(metrics):
     if not metrics or metrics.get("f1") is None or metrics.get("f2") is None:
         return None
     return "hold" if metrics["f1"] > metrics["f2"] else "out"
+
+
+# ---------------- energy stocks against their 5-year range (Bloomberg's DOE / NRG screens), round 3 ----------------
+# Khalid, 2026-12-23: Bloomberg's energy monitor shows U.S. stocks of crude, gasoline, distillate and gas in storage against the
+# range of the same week in the last five years. The rule tested (set from reasoning, nothing fitted): hold a market's futures
+# while its stocks are below their five-year average for that week (a shortage pays the holder), and the stricter form that
+# also wants the curve backwardated (stocks short and the market paying to have barrels now).
+STOCKS = {"CL": ("WCESTUS1", "Crude oil, excluding the reserve", "million barrels", 1000.0),
+          "RB": ("WGTSTUS1", "Gasoline", "million barrels", 1000.0),
+          "HO": ("WDISTUS1", "Distillate (diesel and heating oil)", "million barrels", 1000.0),
+          "NG": ("NW2_EPG0_SWO_R48_BCF", "Natural gas in storage (Lower 48)", "billion cubic feet", 1.0)}
+PUBLISH_LAG_DAYS = 5     # a week ending Friday is published the next Wednesday
+
+
+def _d(s):
+    return date.fromisoformat(s)
+
+
+def five_year(series):
+    """series: {date: value} weekly -> {date: (value, 5-year average of the same week, 5-year low, 5-year high)} for weeks with
+    at least four of the five earlier years found (the same week = that year's reading within six days of the same date)"""
+    from datetime import timedelta
+    days = sorted(series)
+    idx = {d: i for i, d in enumerate(days)}
+    out = {}
+    for d in days:
+        dd = _d(d)
+        past = []
+        for k in range(1, 6):
+            try:
+                target = dd.replace(year=dd.year - k)
+            except ValueError:            # 29 February
+                target = dd.replace(year=dd.year - k, day=28)
+            best = None
+            for off in (0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6):
+                c = (target + timedelta(days=off)).isoformat()
+                if c in idx and c[:4] == target.isoformat()[:4]:     # that year's reading, never the next year's
+                    best = series[c]
+                    break
+            if best is not None:
+                past.append(best)
+        if len(past) >= 4:
+            out[d] = (series[d], sum(past) / len(past), min(past), max(past))
+    return out
+
+
+def surplus_at(fy, day):
+    """the newest published reading on `day`: (week, surplus against the 5-year average) or None"""
+    from datetime import timedelta
+    cut = (_d(day) - timedelta(days=PUBLISH_LAG_DAYS)).isoformat()
+    best = None
+    for d in fy:
+        if d <= cut and (best is None or d > best):
+            best = d
+    if best is None or (_d(day) - _d(best)).days > 21:
+        return None
+    v, avg, lo, hi = fy[best]
+    return best, v / avg - 1
+
+
+def stock_rows(mon, fy, need_back=False):
+    """mon from monthly(); hold while stocks are below their 5-year average (and, with need_back, contract 1 above contract 2)"""
+    weeks = sorted(fy)
+    rows = []
+    for m, slope, r in mon:
+        rd = _roll_day_of(m)
+        s = _surplus_fast(weeks, fy, rd)
+        if s is None:
+            continue
+        hold = s < 0 and (slope > 0 if need_back else True)
+        rows.append((m, ["hold"] if hold else ["cash"], r if hold else 0.0, r))
+    return rows
+
+
+def _roll_day_of(m):
+    return m + "-%02d" % ROLL_DAY
+
+
+def _surplus_fast(weeks, fy, day):
+    import bisect
+    from datetime import timedelta
+    cut = (_d(day) - timedelta(days=PUBLISH_LAG_DAYS)).isoformat()
+    i = bisect.bisect_right(weeks, cut) - 1
+    if i < 0:
+        return None
+    w = weeks[i]
+    if (_d(day) - _d(w)).days > 21:
+        return None
+    v, avg, lo, hi = fy[w]
+    return v / avg - 1
+
+
+def stock_hits(mon, fy, split="2011-01"):
+    """how often the next month's return was above zero when stocks were below their 5-year average vs above it"""
+    weeks = sorted(fy)
+    tagged = []
+    for m, s, r in mon:
+        sp = _surplus_fast(weeks, fy, _roll_day_of(m))
+        if sp is not None:
+            tagged.append((m, sp, r))
+    f = lambda v: None if not v else {"n": len(v), "up": round(sum(1 for r in v if r > 0) / len(v), 3), "avg": round(sum(v) / len(v), 5)}
+
+    def part(xs):
+        return {"below": f([r for _, sp, r in xs if sp < 0]), "above": f([r for _, sp, r in xs if sp >= 0])}
+    return {"early": part([x for x in tagged if x[0] < split]), "late": part([x for x in tagged if x[0] >= split])}
+
+
+def stock_today(series):
+    """the newest week, its value, the 5-year average, low and high of that week, and this year's path against the 5-year
+    band by week of the year (for the chart)"""
+    fy = five_year(series)
+    if not fy:
+        return None
+    last = max(fy)
+    v, avg, lo, hi = fy[last]
+    yr = last[:4]
+    band = []
+    for d in sorted(fy):
+        if d[:4] == yr or (d > "%04d-%s" % (int(yr) - 1, last[5:]) ):
+            x = fy[d]
+            band.append([d, r5(x[0]), r5(x[1]), r5(x[2]), r5(x[3])])
+    return {"week": last, "value": v, "avg5": avg, "lo5": lo, "hi5": hi, "surplus": v / avg - 1, "band": band[-53:]}
+
+
+def combine(rows_by_market):
+    """several markets' timing rows -> one row a month: the average of each market's result (cash counts as 0) against the
+    average of always holding each, months with at least three markets"""
+    by = {}
+    for mk, rows in rows_by_market.items():
+        for m, picks, r, base in rows:
+            by.setdefault(m, []).append((mk, picks, r, base))
+    out = []
+    for m in sorted(by):
+        x = by[m]
+        if len(x) < 3:
+            continue
+        held = sorted(mk for mk, p, _, _ in x if p != ["cash"])
+        out.append((m, held or ["cash"], sum(v[2] for v in x) / len(x), sum(v[3] for v in x) / len(x)))
+    return out
