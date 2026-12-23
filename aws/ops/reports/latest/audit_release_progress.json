@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-23T20:07:08.765292+00:00",
+  "observed_at": "2026-12-23T20:08:12.219303+00:00",
   "runs": [
     {
       "id": 51426013140,
@@ -99,17 +99,17 @@
             {
               "number": 7,
               "name": "Run deployment preflight tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-23T19:58:50Z",
-              "completed_at": null
+              "completed_at": "2026-12-23T20:08:04Z"
             },
             {
               "number": 8,
               "name": "Prime selected governed aliases before any code staging",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-23T20:08:04Z",
               "completed_at": null
             },
             {
