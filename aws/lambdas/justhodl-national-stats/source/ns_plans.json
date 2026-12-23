@@ -15463,13 +15463,13 @@
       [
        "741880,3079117,2695732",
        "Industrial output volume, change on a year earlier",
-       "index, change on a year earlier",
+       "percent",
        1
       ],
       [
        "741880,3079117,2695730",
        "Industrial output volume, change on a month earlier",
-       "index, previous period = 100",
+       "percent",
        1
       ]
      ]
@@ -15485,12 +15485,12 @@
       [
        "741880,741879,2695732",
        "Retail trade volume, change on a year earlier",
-       "index, change on a year earlier"
+       "percent"
       ],
       [
        "741880,741879,2695730",
        "Retail trade volume, change on a month earlier",
-       "index, previous period = 100"
+       "percent"
       ]
      ]
     },
@@ -15537,13 +15537,13 @@
       [
        "741880,2695732,4772381",
        "Consumer prices, change on a year earlier",
-       "index, change on a year earlier",
+       "percent",
        2
       ],
       [
        "741880,2695730,4772381",
        "Consumer prices, change on a month earlier",
-       "index, previous period = 100"
+       "percent"
       ]
      ],
      "one": 0
@@ -15559,12 +15559,12 @@
       [
        "741880,2695732,4150464,15698719,18716910",
        "Producer prices, change on a year earlier",
-       "index, change on a year earlier"
+       "percent"
       ],
       [
        "741880,2695730,4150464,15698719,18716910",
        "Producer prices, change on a month earlier",
-       "index, previous period = 100"
+       "percent"
       ]
      ],
      "one": 0
@@ -15641,7 +15641,7 @@
       [
        "741880",
        "Real money income, change on a year earlier",
-       "index, change on a year earlier"
+       "percent"
       ]
      ]
     },
@@ -15656,7 +15656,7 @@
       [
        "741880",
        "GDP volume since January, change on a year earlier",
-       "index, change on a year earlier"
+       "percent"
       ]
      ]
     },
@@ -15687,7 +15687,7 @@
       [
        "741880",
        "GDP volume growth, full year",
-       "index, change on a year earlier"
+       "percent"
       ]
      ],
      "one": 0
@@ -15736,7 +15736,7 @@
       [
        "741880,741907,2695732",
        "Construction work volume since January, change on a year earlier",
-       "index, change on a year earlier"
+       "percent"
       ]
      ]
     }

@@ -344,5 +344,101 @@
   "target": "lib:ns-ilo/ISL.UP.Q",
   "name": "Iceland Unemployed Persons",
   "why": "ILO labour force figures, unemployed people, quarterly (within 5% of TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:CNM0": {
+  "kind": "route",
+  "target": "lib:china-money/PBoC-tables.money.m0",
+  "name": "China Money Supply M0",
+  "why": "People's Bank of China, M0 (matched TradingView's Dec 20 value, ops 15736)",
+  "scale": 100000000.0
+ },
+ "ECONOMICS:DEBBS": {
+  "kind": "route",
+  "target": "lib:ns-germany-bundesbank/BBBK1.M.OU0308",
+  "name": "Germany Banks Balance Sheet",
+  "why": "Bundesbank, balance sheet total of all banks in Germany (matched TradingView's Dec 20 value, ops 15736)"
+ },
+ "ECONOMICS:BRTVS": {
+  "kind": "route",
+  "target": "lib:bcb/sgs.7384",
+  "name": "Brazil Total Vehicle Sales",
+  "why": "Central Bank of Brazil, cars sold by dealers (matched TradingView's Dec 20 value, ops 15736)"
+ },
+ "ECONOMICS:TWNO": {
+  "kind": "route",
+  "target": "lib:taiwan-moea/MOEA.export-orders",
+  "name": "Taiwan New Orders",
+  "why": "Taiwan's economy ministry, export orders in US dollars (matched TradingView's Dec 20 value, ops 15736)",
+  "scale": 1000000.0
+ },
+ "ECONOMICS:KZUP": {
+  "kind": "route",
+  "target": "lib:ns-kazakhstan/702943.T",
+  "name": "Kazakhstan Unemployed Persons",
+  "why": "Kazakhstan's statistics bureau, unemployed people (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:KZRSYY": {
+  "kind": "route",
+  "target": "lib:ns-kazakhstan/702041.2695732",
+  "name": "Kazakhstan Retail Sales YoY",
+  "why": "Kazakhstan's statistics bureau, retail trade volume (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:KZMPRYY": {
+  "kind": "route",
+  "target": "lib:ns-kazakhstan/701625.2695732.3078734",
+  "name": "Kazakhstan Manufacturing Production YoY",
+  "why": "Kazakhstan's statistics bureau, manufacturing output (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:MOIPMM": {
+  "kind": "route",
+  "target": "lib:ns-macau/31001",
+  "name": "Macau Industrial Production MoM",
+  "why": "Macau's statistics office, industrial output index, change on the quarter (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "mom"
+ },
+ "ECONOMICS:MOIPYY": {
+  "kind": "route",
+  "target": "lib:ns-macau/31001",
+  "name": "Macau Industrial Production YoY",
+  "why": "Macau's statistics office, industrial output index, change on a year (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "yoy"
+ },
+ "ECONOMICS:MOMPRYY": {
+  "kind": "route",
+  "target": "lib:ns-macau/31002",
+  "name": "Macau Manufacturing Production YoY",
+  "why": "Macau's statistics office, manufacturing output index, change on a year (matched TradingView's Dec 20 value, ops 15731)",
+  "transform": "yoy"
+ },
+ "ECONOMICS:MOUP": {
+  "kind": "route",
+  "target": "lib:ns-macau/11155",
+  "name": "Macau Unemployed Persons",
+  "why": "Macau's statistics office, unemployed people (matched TradingView's Dec 20 value, ops 15731)",
+  "scale": 1000.0
+ },
+ "ECONOMICS:SABCOI": {
+  "kind": "route",
+  "target": "lib:ns-saudi/BCI.Business_Confidence_Index",
+  "name": "Saudi Arabia Business Confidence Index",
+  "why": "Saudi Arabia's statistics authority, business confidence index (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:CASBSI": {
+  "kind": "route",
+  "target": "lib:ns-canada-cfib/BB.Canada_-_outlook_on_12_months",
+  "name": "Canada Small Business Sentiment Index",
+  "why": "Canadian Federation of Independent Business, 12-month outlook (matched TradingView's Dec 20 value, ops 15731)"
+ },
+ "ECONOMICS:SAIPYY": {
+  "kind": "route",
+  "target": "lib:ns-saudi/IPY.Industrial_Production_Index.Percentage_change",
+  "name": "Saudi Arabia Industrial Production YoY",
+  "why": "Saudi Arabia's statistics authority, industrial production, change on a year (same figure as TradingView's, since revised, ops 15734)"
+ },
+ "ECONOMICS:SAIPMM": {
+  "kind": "route",
+  "target": "lib:ns-saudi/IPI.Industrial_Production_Index.Percentage_change",
+  "name": "Saudi Arabia Industrial Production MoM",
+  "why": "Saudi Arabia's statistics authority, industrial production, change on the month (same figure as TradingView's, since revised, ops 15734)"
  }
 }

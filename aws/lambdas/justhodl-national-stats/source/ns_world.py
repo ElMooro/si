@@ -351,9 +351,22 @@ def cepal_rows(dim, dat, e):
     return N.finish(out, 5)[:e.get("max", 400)]
 
 
+def cepal_names(dim, es):
+    """A member the office left without an English name (it says "descripcion_ingles") gets its Spanish one."""
+    own = {m["id"]: m["name"] for d in es["body"]["dimensions"] for m in d["members"]}
+    for d in dim["body"]["dimensions"]:
+        for m in d["members"]:
+            if "descripcion_" in str(m.get("name")):
+                m["name"] = own.get(m["id"]) or ""
+    return dim
+
+
 def cepal(net, e):
     base = "https://api-cepalstat.cepal.org/cepalstat/api/v1/indicator/%s/" % e["t"]
-    return cepal_rows(net.json(base + "dimensions?lang=en&format=json&in=1", timeout=90), net.json(base + "data?lang=en&format=json", timeout=120), e)
+    dim = net.json(base + "dimensions?lang=en&format=json&in=1", timeout=90)
+    if "descripcion_" in json.dumps(dim):
+        dim = cepal_names(dim, net.json(base + "dimensions?lang=es&format=json&in=1", timeout=90))
+    return cepal_rows(dim, net.json(base + "data?lang=en&format=json", timeout=120), e)
 
 
 READ = {"imf": imf, "unna": unna, "ilo": ilo, "taxf": taxf, "africa": africa, "cepal": cepal}

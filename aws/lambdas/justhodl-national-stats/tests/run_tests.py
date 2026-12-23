@@ -271,6 +271,12 @@ class RoundThree(unittest.TestCase):
         out = W.cepal_rows(dim, dat, {"t": "12", "n": "Growth", "c": "gdp"})
         self.assertEqual([(s["id"], s["name"], s["unit"], s["obs"][0]) for s in out], [("CUB.12.A", "Cuba: Growth", "Percentage", ["2020-01-01", 20.0])])
 
+    def test_cepal_member_without_an_english_name_gets_the_spanish_one(self):
+        import ns_world as W
+        mk = lambda n: {"body": {"dimensions": [{"id": 9, "name": "Kind", "members": [{"id": 1, "name": n}, {"id": 2, "name": "Mortgage"}]}]}}
+        d = W.cepal_names(mk("descripcion_ingles"), mk("Tasa preferencial"))
+        self.assertEqual([m["name"] for m in d["body"]["dimensions"][0]["members"]], ["Tasa preferencial", "Mortgage"])
+
     def test_cepal_quarters_beside_the_years_make_one_series(self):
         import ns_world as W
         dim = {"body": {"dimensions": [{"id": 208, "name": "Country", "members": [{"id": 1, "name": "Cuba", "iso3": "CUB"}]}, {"id": 5, "name": "Quarters", "members": [{"id": 510 + q, "name": "Quarterly %d" % q} for q in range(1, 5)]},
