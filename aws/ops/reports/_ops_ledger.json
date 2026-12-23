@@ -2122,6 +2122,13 @@
    "sha256": "5667326209d6e3b0625ca3017c7bc1efee5b5c4b9ce3754620e539f612beb305",
    "status": "success"
   },
+  "aws/ops/pending/ops_15010_pretrade_stress_proof.py": {
+   "commit": "605f5543990225a0e41324b025ba4f5917a7b939",
+   "recorded_at": "2026-12-23T06:57:14Z",
+   "run_id": "51267796589",
+   "sha256": "32b88cf3e8633ae53cd1d118e00bcd96e3c389344983d8ec9def4afe9eba4660",
+   "status": "success"
+  },
   "aws/ops/pending/ops_2709_ici_flows.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
