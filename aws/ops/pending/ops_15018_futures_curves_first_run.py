@@ -76,6 +76,17 @@ with report(NAME) as r:
     for k, v in list((rec.get("markets") or {}).items()) + [("equal", rec.get("equal")), ("pick", rec.get("pick"))]:
         if v:
             r.log("RECORD %s %s | %s | hits %s | early %s" % (k, v.get("verdict"), v.get("words"), json.dumps(v.get("hits")), json.dumps(v.get("early"))))
+    for grp in ("stocks", "stocks_back"):
+        for k, v in (rec.get(grp) or {}).items():
+            r.log("RECORD %s %s %s cuts %s | %s | hits %s" % (grp, k, v.get("verdict"), v.get("cuts_risk"), v.get("words"), json.dumps(v.get("hits"))))
+    for k in ("stocks_equal", "stocks_back_equal"):
+        v = rec.get(k)
+        if v:
+            r.log("RECORD %s %s cuts %s | %s | early %s" % (k, v.get("verdict"), v.get("cuts_risk"), v.get("words"), json.dumps(v.get("early"))))
+    h = s3json(s3, "data/futures-curves/history.json")
+    for k, x in (h.get("stocks") or {}).items():
+        r.log("STOCKS %s %s week %s value %s avg5 %s surplus %s from %s" % (k, x.get("name"), x.get("week"), x.get("value"), x.get("avg5"), x.get("surplus"), x.get("from")))
+    check(len(h.get("stocks") or {}) == 4, "energy stocks against their 5-year range for all four markets")
     check(len(b) >= 18, "%d commodities on the board" % len(b))
     check(len(rec.get("markets") or {}) == 4, "the rule tested on all four energy markets")
     sp = p8040.ensure_playwright(r.log)
@@ -91,7 +102,7 @@ with report(NAME) as r:
             page.on("pageerror", lambda e: errs.append(str(e)[:160]))
             page.goto("%s/futures-curves.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
             got = None
-            js = "() => { if (!document.body.getAttribute('data-fc-ready')) return null; const r = document.querySelectorAll('#fc-board tr[data-r]').length; return JSON.stringify({rows: r, curves: document.querySelectorAll('#fc-curves .fc-curve svg polyline.now').length, hist: !!document.querySelector('#fc-hist svg polyline'), rec: document.querySelectorAll('#fc-rec tr[data-k]').length}); }"
+            js = "() => { if (!document.body.getAttribute('data-fc-ready')) return null; const r = document.querySelectorAll('#fc-board tr[data-r]').length; return JSON.stringify({rows: r, curves: document.querySelectorAll('#fc-curves .fc-curve svg polyline.now').length, hist: !!document.querySelector('#fc-hist svg polyline'), rec: document.querySelectorAll('#fc-rec tr[data-k]').length, stocks: document.querySelectorAll('#fc-stocks svg polyline.now').length}); }"
             for _ in range(120):
                 got = safe_eval(page, js)
                 if got and json.loads(got).get("hist"):
@@ -99,9 +110,9 @@ with report(NAME) as r:
                 page.wait_for_timeout(500)
             r.log("%s %s url %s" % (name, got, page.url[:120]))
             v = json.loads(got) if got else {}
-            check(v.get("rows", 0) >= 18 and v.get("curves", 0) >= 18 and v.get("hist") and v.get("rec", 0) >= 4, "%s: board, curves, history and record draw" % name)
+            check(v.get("rows", 0) >= 18 and v.get("curves", 0) >= 18 and v.get("hist") and v.get("rec", 0) >= 4 and v.get("stocks", 0) >= 4, "%s: board, curves, history, energy stocks and record draw" % name)
             shots["%s-top" % name] = page.screenshot(type="jpeg", quality=60)
-            for sec in ("s-curve", "s-hist", "s-record"):
+            for sec in ("s-curve", "s-hist", "s-stocks", "s-record"):
                 page.evaluate("(id) => { const e = document.getElementById(id); if (e) e.scrollIntoView({block:'start'}); }", sec)
                 page.wait_for_timeout(500)
                 shots["%s-%s" % (name, sec)] = page.screenshot(type="jpeg", quality=60)
