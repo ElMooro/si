@@ -115,7 +115,7 @@ def at(series_d, series_v, day, slack=SLACK):
 
 # ------------------------------------------------------------------------------------------------ the basket
 def basket(prices, members, first, last_day, daily_from, calendar):
-    """prices {key: ([days], [value in dollars of one unit])}, members(month) -> [key]; calendar = the daily sessions.
+    """prices {country: ([days], [value in dollars of one unit])}, members(month) -> [country]; calendar = the daily sessions.
     -> {d, v, n (members used), missing (members with no quote)}: month ends up to `daily_from`, every session after it."""
     d, v, used, miss = [month_end(first)], [100.0], [None], [None]
     level = 100.0

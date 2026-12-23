@@ -118,3 +118,28 @@ def frontier_bond(iso, month):
     if iso in NEX_BOTH:
         return True
     return iso in NEX_ADDED if month >= NEX_CHANGE else iso in NEX_GONE
+
+# The BIS lists an economy that has since taken the euro in euros all the way back, at the fixed rate; times that rate it is
+# the national currency again.
+EURO_RATE = {"GRD": 340.75, "PTE": 200.482, "SIT": 239.64, "HRK": 7.5345, "EEK": 15.6466, "LTL": 3.4528, "BGN": 1.95583}
+AREA = {
+    "ARG": "AR", "BRA": "BR", "CHL": "CL", "CHN": "CN", "COL": "CO", "CZE": "CZ", "EGY": "EG", "GRC": "GR", "HUN": "HU", "IDN": "ID", "IND": "IN", "ISR": "IL",
+    "JOR": "JO", "KOR": "KR", "KWT": "KW", "LKA": "LK", "MAR": "MA", "MEX": "MX", "MYS": "MY", "PAK": "PK", "PER": "PE", "PHL": "PH", "POL": "PL", "PRT": "PT",
+    "QAT": "QA", "RUS": "RU", "SAU": "SA", "THA": "TH", "TUR": "TR", "TWN": "TW", "ARE": "AE", "VEN": "VE", "ZAF": "ZA", "BHR": "BH", "BGD": "BD", "BGR": "BG",
+    "HRV": "HR", "EST": "EE", "ISL": "IS", "KAZ": "KZ", "KEN": "KE", "LBN": "LB", "LTU": "LT", "MUS": "MU", "NGA": "NG", "OMN": "OM", "ROU": "RO", "SRB": "RS",
+    "SVN": "SI", "TTO": "TT", "TUN": "TN", "UKR": "UA", "VNM": "VN", "WAEMU": "SN",
+}
+COUNTRY = {
+    "ARG": "Argentina", "BRA": "Brazil", "CHL": "Chile", "CHN": "China", "COL": "Colombia", "CZE": "Czechia", "EGY": "Egypt", "GRC": "Greece", "HUN": "Hungary",
+    "IDN": "Indonesia", "IND": "India", "ISR": "Israel", "JOR": "Jordan", "KOR": "South Korea", "KWT": "Kuwait", "LKA": "Sri Lanka", "MAR": "Morocco", "MEX": "Mexico",
+    "MYS": "Malaysia", "PAK": "Pakistan", "PER": "Peru", "PHL": "Philippines", "POL": "Poland", "PRT": "Portugal", "QAT": "Qatar", "RUS": "Russia", "SAU": "Saudi Arabia",
+    "THA": "Thailand", "TUR": "Turkey", "TWN": "Taiwan", "ARE": "United Arab Emirates", "VEN": "Venezuela", "ZAF": "South Africa", "BHR": "Bahrain", "BGD": "Bangladesh",
+    "BGR": "Bulgaria", "HRV": "Croatia", "EST": "Estonia", "ISL": "Iceland", "KAZ": "Kazakhstan", "KEN": "Kenya", "LBN": "Lebanon", "LTU": "Lithuania", "MUS": "Mauritius",
+    "NGA": "Nigeria", "OMN": "Oman", "ROU": "Romania", "SRB": "Serbia", "SVN": "Slovenia", "TTO": "Trinidad and Tobago", "TUN": "Tunisia", "UKR": "Ukraine", "VNM": "Vietnam",
+    "WAEMU": "West African monetary union", "AGO": "Angola", "ARM": "Armenia", "AZE": "Azerbaijan", "BRB": "Barbados", "BEN": "Benin", "BOL": "Bolivia", "CMR": "Cameroon",
+    "CRI": "Costa Rica", "CIV": "Ivory Coast", "DOM": "Dominican Republic", "ECU": "Ecuador", "SLV": "El Salvador", "ETH": "Ethiopia", "GAB": "Gabon", "GEO": "Georgia",
+    "GHA": "Ghana", "GTM": "Guatemala", "HND": "Honduras", "IRQ": "Iraq", "JAM": "Jamaica", "LVA": "Latvia", "MDV": "Maldives", "MNG": "Mongolia", "MNE": "Montenegro",
+    "MOZ": "Mozambique", "NAM": "Namibia", "PAN": "Panama", "PNG": "Papua New Guinea", "PRY": "Paraguay", "RWA": "Rwanda", "SEN": "Senegal", "SVK": "Slovakia",
+    "SUR": "Suriname", "TJK": "Tajikistan", "TZA": "Tanzania", "UGA": "Uganda", "URY": "Uruguay", "UZB": "Uzbekistan", "ZMB": "Zambia", "BLR": "Belarus", "BLZ": "Belize",
+    "COG": "Congo", "BIH": "Bosnia and Herzegovina", "ALB": "Albania", "MKD": "North Macedonia", "MDA": "Moldova", "KGZ": "Kyrgyzstan", "LAO": "Laos",
+}
