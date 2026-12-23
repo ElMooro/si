@@ -102,7 +102,8 @@ def lambda_handler(event=None, context=None):
     todo = [p for p in plans if (not only or p["slug"] in only)]
     if not event.get("force") and not only:
         todo = [p for p in todo if (rows.get(p["slug"]) or {}).get("read_at", "")[:10] != today or (rows.get(p["slug"]) or {}).get("tables_left")]
-    todo.sort(key=lambda p: (rows.get(p["slug"]) or {}).get("read_at", ""))
+    # longest unread first; on the same day the slow ones lead, so that one run is enough for all
+    todo.sort(key=lambda p: ((rows.get(p["slug"]) or {}).get("read_at", "")[:10], -float((rows.get(p["slug"]) or {}).get("seconds") or 0)))
     done = []
 
     def save():
