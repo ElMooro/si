@@ -13,7 +13,7 @@ import report_observations
 import research_brief_model
 import evidence_store
 
-PREFIX=model.PREFIX;CURRENT=model.CURRENT;PRIVATE=model.PRIVATE;MAX=32*1024*1024
+PREFIX=model.PREFIX;CURRENT=model.CURRENT;PRIVATE=model.PRIVATE;MAX=64*1024*1024   # 64 MB: the earnings revision file passed 32 MB on 2026-12-21 (its engine publishes up to 64 MB)
 SOURCES=('data/report-measurements.json','data/cycle-clock.json','data/cycle-clock-history.json',*catalog.DEPENDENCIES)
 COMPILERS=(model,catalog,canonical_fred_replay,report_observations,research_brief_model,evidence_store,sys.modules[__name__])
 
