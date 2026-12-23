@@ -36,11 +36,13 @@ def jl(s3, k):
 
 with report(NAME) as r:
     s3 = boto3.client("s3", region_name="us-east-1", config=Config(connect_timeout=5, read_timeout=30, retries={"max_attempts": 2}))
+    seen_any = False
     for route in ("petroleum_stoc_wstk", "natural-gas_stor_wkly", "petroleum_sum_sndw"):
         p = s3.list_objects_v2(Bucket=BUCKET, Prefix="data/warm/eia-bank/" + route + "/", MaxKeys=200)
         keys = [(o["Key"], o["Size"]) for o in p.get("Contents", [])]
         r.log("%s: %d keys %s" % (route, len(keys), json.dumps(keys[:30])))
         pages = sorted(k for k, _ in keys if "/pages/" in k)
+        seen_any = seen_any or bool(pages)
         series = {}
         for k in pages:
             d = jl(s3, k)
@@ -59,4 +61,7 @@ with report(NAME) as r:
         r.log("library list %s" % json.dumps(lst)[:1500])
     except Exception as e:  # noqa: BLE001
         r.log("library list: %s" % e)
+    if not seen_any:
+        r.fail("no stock series found")
+        sys.exit(1)
     r.ok("probe done")
