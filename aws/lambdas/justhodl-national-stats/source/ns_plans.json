@@ -8808,21 +8808,24 @@
 "t":"8880",
 "v":"7169|7170|11708|11709|11711",
 "c":"retail",
-"n":"Retail sales volume"
+"n":"Retail sales volume",
+"cl":"11046[all]"
 },
 {
 "k":"ibge",
 "t":"8881",
 "v":"7169|7170|11708|11709|11711",
 "c":"retail",
-"n":"Broad retail sales volume"
+"n":"Broad retail sales volume",
+"cl":"11046[all]"
 },
 {
 "k":"ibge",
 "t":"5906",
 "v":"7167|7168|11623|11624|11626",
 "c":"output",
-"n":"Services volume"
+"n":"Services volume",
+"cl":"11046[all]"
 },
 {
 "k":"ibge",

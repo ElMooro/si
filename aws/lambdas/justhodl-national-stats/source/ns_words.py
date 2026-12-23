@@ -220,7 +220,13 @@ TAMEX=average lending rate
 TIPMN=average deposit rate
 TIPMEX=average deposit rate"""
 
-PT = """Número-índice com ajuste sazonal=Index, seasonally adjusted
+PT = """Índice de volume de vendas no comércio varejista ampliado=volume of sales, broad retail
+Índice de receita nominal de vendas no comércio varejista ampliado=nominal sales, broad retail
+Índice de volume de vendas no comércio varejista=volume of sales, retail
+Índice de receita nominal de vendas no comércio varejista=nominal sales, retail
+Índice de volume de serviços=volume of services
+Índice de receita nominal de serviços=nominal revenue of services
+Número-índice com ajuste sazonal=Index, seasonally adjusted
 Número-índice=Index
 dezembro de=December
 Variação acumulada em 12 meses=% change over 12 months

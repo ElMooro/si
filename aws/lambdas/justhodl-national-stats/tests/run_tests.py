@@ -96,6 +96,12 @@ class Sdmx(unittest.TestCase):
                                              {"code": "P", "text": "Period", "values": ["0", "1", "2", "3"], "valueTexts": ["Q1", "Q2", "Q3", "Q4"]}]})
         self.assertEqual((m["variables"][0]["valueTexts"], N.px_time(m)), (["2024", "2025"], "Y"))
 
+    def test_zero_fillers_at_the_end_go(self):
+        o = [["2025-%02d-01" % m, 100.0 + m] for m in range(1, 13)]
+        self.assertEqual(len(N.no_filler(o + [["2026-01-01", 0.0], ["2026-02-01", 0.0]])), 12)
+        r = [["2025-%02d-01" % m, 13.0 - m] for m in range(1, 13)]
+        self.assertEqual(len(N.no_filler(r + [["2026-01-01", 0.0]])), 13)        # a policy rate that reaches zero
+
     def test_error_measures_are_left_out(self):
         self.assertEqual(N.choose([("m", "measure", ["1", "2"], ["Job vacancies", "Standard Error of Job Vacancies"])], 10)["m"], ["1"])
         self.assertEqual(N.choose([("m", "measure", ["2"], ["Standard error"])], 10)["m"], ["2"])

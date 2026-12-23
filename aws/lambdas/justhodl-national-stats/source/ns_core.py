@@ -172,6 +172,18 @@ def slugid(t):
     return re.sub(r"[^A-Za-z0-9._-]+", "_", str(t)).strip("_")
 
 
+def no_filler(obs):
+    """Some offices write 0 for months not published yet.  A run of zeros at the end goes when the series never stood at zero before and was
+    nowhere near it (a rate that eases to zero stays)."""
+    n = len(obs)
+    while n and obs[n - 1][1] == 0:
+        n -= 1
+    if n == len(obs) or n < 12 or any(v == 0 for _, v in obs[:n]):
+        return obs
+    mid = sorted(abs(v) for _, v in obs[:n])[n // 2]
+    return obs[:n] if abs(obs[n - 1][1]) > 0.2 * mid else obs
+
+
 def finish(rows, min_obs=6):
     """Drop empty and dead-short series, sort observations, keep one value a date."""
     out, seen = [], set()
@@ -185,7 +197,7 @@ def finish(rows, min_obs=6):
         if len(set(d.values())) == 1 and next(iter(d.values())) == 0:
             continue
         seen.add(s["id"])
-        s["obs"] = [[k, round(d[k], 8)] for k in sorted(d)]
+        s["obs"] = no_filler([[k, round(d[k], 8)] for k in sorted(d)])
         out.append(s)
     return out
 
