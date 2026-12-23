@@ -373,7 +373,7 @@ def lib_name(l):
     nick = l["s"].replace(" − ", "-").rsplit(" ", 1)[0]
     if "Bund" in nick:
         return "%s (%s spread)" % (l["n"], nick)
-    return l["n"] + (" (yield curve)" if l["kind"] in ("slope", "slope3m", "long", "belly", "front", "fly") else " (yield spread)" if l["kind"].startswith("gap") else "")
+    return l["n"] + (" (yield curve)" if l["kind"] in ("slope", "slope3m", "long", "belly", "front", "fly") else (" (yield spread, carry trade)" if l["g"] == "carry" else " (yield spread)") if l["kind"].startswith("gap") else "")
 
 
 def bp(v):
