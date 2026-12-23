@@ -83,11 +83,11 @@
       var t = [
         ["In backwardation", c.backwardation + " of " + D.board.length, "holders earn the roll", "pos"],
         ["In contango", c.contango + " of " + D.board.length, (c.mixed ? c.mixed + " mixed" : "holders pay the roll"), "neg"],
-        ["Most backwardated", top ? top.name : "\u2014", top ? pc(top.today.roll_yield) + " a year at today's gap" : "", "pos"],
+        ["Most backwardated", top ? top.name : "\u2014", top ? pc(top.today.carry_1y) + " a year against the contract a year out" : "", "pos"],
         ["Crude oil rule today", cl ? (cl.signal === "hold" ? "Hold" : "Out") : "\u2014", cl ? (shapeWord(cl.today.shape) + " \u00b7 " + (rec ? rec.label : "record loading")) : "", cl && cl.signal === "hold" ? "pos" : "warn"]
       ];
       $("fc-tiles").innerHTML = t.map(function (x) { return "<div class='fc-tile'><span class='lbl'>" + esc(x[0]) + "</span><span class='big " + x[3] + "'>" + esc(x[1]) + "</span><span class='say'>" + esc(x[2]) + "</span></div>"; }).join("");
-      $("fc-say").innerHTML = bot ? ("Deepest contango: <b>" + esc(bot.name) + "</b> (" + esc(pc(bot.today.roll_yield)) + " a year). Seasonal markets such as natural gas, heating oil, gasoline and hogs swing between the two with the calendar, so their gap says more against the same month of past years than on its own.") : "";
+      $("fc-say").innerHTML = bot ? ("Deepest contango: <b>" + esc(bot.name) + "</b> (" + esc(pc(bot.today.carry_1y)) + " a year). The one-year carry compares the same month a year apart, so the seasons in gas, heating oil, gasoline and hogs mostly drop out of it.") : "";
     }
     function chips() {
       $("fc-chips").innerHTML = GROUPS.map(function (g) { return "<button type='button' data-g='" + g + "' class='" + (g === group ? "on" : "") + "'>" + g + "</button>"; }).join("");
@@ -98,14 +98,14 @@
       return rec ? "<span class='fc-v " + esc(rec.verdict) + "'>" + esc(rec.label) + "</span>" : "<span class='fc-v'>record loading</span>";
     }
     function board() {
-      var rows = filter(D.board, group), mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.today.roll_yield || 0); }).concat([0.01]));
-      var h = "<thead><tr><th>Commodity</th><th>Nearest contract</th><th class='num'>Price</th><th class='num'>Roll a year</th><th class='num'>A month ago</th><th class='num'>One-year carry</th><th>Shape</th><th>Rule</th></tr></thead><tbody>";
+      var rows = filter(D.board, group), mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.today.carry_1y || 0); }).concat([0.01]));
+      var h = "<thead><tr><th>Commodity</th><th>Nearest contract</th><th class='num'>Price</th><th class='num'>One-year carry</th><th class='num'>A month ago</th><th class='num'>Roll to the next contract</th><th>Shape</th><th>Rule</th></tr></thead><tbody>";
       rows.forEach(function (r) {
-        var t = r.today, a = r.month_ago || {}, w = Math.min(60, Math.abs(t.roll_yield || 0) / mx * 60);
+        var t = r.today, a = r.month_ago || {}, w = Math.min(60, Math.abs(t.carry_1y || 0) / mx * 60);
         h += "<tr data-r='" + esc(r.root) + "' class='" + (sel === r.root ? "sel" : "") + "'><td class='nm'><b>" + esc(r.name) + "</b><small>" + esc(r.group + " \u00b7 " + r.unit + (r.seasonal ? " \u00b7 seasonal (" + r.seasonal + ")" : "")) + "</small></td>" +
           "<td data-l='Nearest'>" + esc(t.front_label) + " / " + esc(t.second_label) + "</td><td class='num' data-l='Price'>" + esc(px(t.f1)) + "</td>" +
-          "<td class='num " + cls(t.roll_yield) + "' data-l='Roll a year'>" + esc(pc(t.roll_yield)) + "<span class='fc-bar' style='width:" + w.toFixed(0) + "px;background:" + (t.roll_yield >= 0 ? "#22c55e" : "#ef4444") + "'></span></td>" +
-          "<td class='num " + cls(a.roll_yield) + "' data-l='A month ago'>" + esc(pc(a.roll_yield)) + "</td><td class='num " + cls(t.carry_1y) + "' data-l='One-year carry'>" + esc(pc(t.carry_1y)) + (t.far_label ? " <small class='fc-v'>to " + esc(t.far_label) + "</small>" : "") + "</td>" +
+          "<td class='num " + cls(t.carry_1y) + "' data-l='One-year carry'>" + esc(pc(t.carry_1y)) + (t.far_label ? " <small class='fc-v'>to " + esc(t.far_label) + "</small>" : "") + "<span class='fc-bar' style='width:" + w.toFixed(0) + "px;background:" + (t.carry_1y >= 0 ? "#22c55e" : "#ef4444") + "'></span></td>" +
+          "<td class='num " + cls(a.carry_1y) + "' data-l='A month ago'>" + esc(pc(a.carry_1y)) + "</td><td class='num " + cls(t.roll_yield) + "' data-l='Roll to next'>" + esc(pc(t.roll_yield)) + "</td>" +
           "<td data-l='Shape'><span class='fc-shape " + esc(t.shape) + "'>" + esc(shapeWord(t.shape)) + "</span></td><td data-l='Rule'>" + (r.tested ? "<b class='" + (r.signal === "hold" ? "pos" : "warn") + "'>" + (r.signal === "hold" ? "Hold" : "Out") + "</b> \u00b7 " : "") + recCell(r) + "</td></tr>";
       });
       $("fc-board").innerHTML = h + "</tbody>";
@@ -115,9 +115,9 @@
       if (!sel || !rows.some(function (r) { return r.root === sel; })) sel = rows[0] && rows[0].root;
       var r = D.board.filter(function (x) { return x.root === sel; })[0];
       $("fc-big").innerHTML = r ? ("<div class='fc-curve-h'><b>" + esc(r.name) + "</b> <span class='fc-v'>" + esc(r.unit) + " \u00b7 " + r.contracts + " contracts \u00b7 closes of " + esc(day(r.as_of)) + "</span> <span class='fc-shape " + esc(r.today.shape) + "'>" + esc(shapeWord(r.today.shape)) + "</span></div>" + curveSvg(r, 900, 280, true) +
-        "<p class='fc-key'><i></i>today<i class='ago'></i>a month ago (" + esc(day(r.month_ago_day)) + "), same contracts \u00b7 roll a year " + esc(pc(r.today.roll_yield)) + " (a month ago " + esc(pc((r.month_ago || {}).roll_yield)) + ")</p>") : "";
+        "<p class='fc-key'><i></i>today<i class='ago'></i>a month ago (" + esc(day(r.month_ago_day)) + "), same contracts \u00b7 one-year carry " + esc(pc(r.today.carry_1y)) + " (a month ago " + esc(pc((r.month_ago || {}).carry_1y)) + ") \u00b7 roll to the next contract " + esc(pc(r.today.roll_yield)) + "</p>") : "";
       $("fc-curves").innerHTML = rows.map(function (x) {
-        return "<div class='fc-curve" + (x.root === sel ? " sel" : "") + "' data-r='" + esc(x.root) + "'><div class='t'><b>" + esc(x.name) + "</b><span class='" + cls(x.today.roll_yield) + "'>" + esc(pc(x.today.roll_yield)) + "</span></div>" + curveSvg(x, 230, 90, false) + "</div>";
+        return "<div class='fc-curve" + (x.root === sel ? " sel" : "") + "' data-r='" + esc(x.root) + "'><div class='t'><b>" + esc(x.name) + "</b><span class='" + cls(x.today.carry_1y) + "'>" + esc(pc(x.today.carry_1y)) + "</span></div>" + curveSvg(x, 230, 90, false) + "</div>";
       }).join("");
     }
     function hist() {
@@ -150,8 +150,8 @@
     }
     function how() {
       $("fc-how").innerHTML = [
-        "<b>Roll a year</b>: the nearest contract's price against the next one, turned into a yearly rate. Positive means backwardation: a holder of the futures (or of a fund that holds them, such as USO or DBC) earns that gap as the contract rolls. Negative means contango: the holder pays it, which is why oil and gas funds can lose money while the price stands still.",
-        "<b>One-year carry</b>: the nearest contract against the one about a year out, a steadier read of the same thing.",
+        "<b>One-year carry</b>: the nearest contract against the one about a year out, as a yearly rate; the list is sorted by it because the same month a year apart leaves the seasons out. Positive means backwardation: a holder of the futures (or of a fund that holds them, such as USO or DBC) earns that gap as the contract rolls. Negative means contango: the holder pays it, which is why oil and gas funds can lose money while the price stands still.",
+        "<b>Roll to the next contract</b>: the nearest contract against the next one, as a yearly rate. It moves with the seasons in gas, heating oil, gasoline, hogs and cattle, so a large figure there is often the calendar, not a shortage.",
         "<b>A month ago</b>: the same contracts' prices a month ago, so a curve that flips from contango to backwardation shows up here first.",
         "<b>The rule</b> was set from the reasoning above, with no number fitted: hold while contract 1 is above contract 2, else cash. It is judged only on 2011 on, after trading costs, on prices as they were at the time. Metals, grains, softs and meats have no free contract history before today, so their rows say no record of its own.",
         "Sources: exchange closes of each listed contract (Yahoo Finance); EIA daily prices of contracts 1-4 for the test."

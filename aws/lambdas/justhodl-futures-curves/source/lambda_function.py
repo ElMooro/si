@@ -133,10 +133,12 @@ def eia_series(key, route, sid):
 def eia_closes(client, now):
     bank = load(client, BANK_EIA) or {}
     fresh = bank.get("checked") and (now - datetime.fromisoformat(bank["checked"])).days < 30
-    if fresh and bank.get("closes"):
+    if fresh and bank.get("closes") and len(bank["closes"]) >= 12:
         return bank["closes"], bank.get("checked"), []
     from managed_secret import managed_secret
-    key = managed_secret(("EIA_API_KEY",), ("/justhodl/eia/api-key",))
+    key = managed_secret(("EIA_API_KEY",), ("/justhodl/eia/api-key",))   # the key comes in the environment (config inherit_env)
+    if not key:
+        return dict(bank.get("closes") or {}), bank.get("checked"), ["no EIA key in the environment"]
     closes, errs = dict(bank.get("closes") or {}), []
     for mk, spec in B.EIA.items():
         for sid in tuple(spec["c"]) + tuple(spec.get("old") or ()):
@@ -192,7 +194,10 @@ def lambda_handler(event=None, context=None):
                "tested": root in B.TEST, "signal": B.signal_today(today) if root in B.TEST else None}
         board.append(row)
         snaps["days"].setdefault(newest, {})[root] = [B.r5(today["roll_yield"]), B.r5(today["carry_1y"]), B.r5(today["f1"]), today["shape"]]
-    board.sort(key=lambda r: -(r["today"]["roll_yield"] if r["today"]["roll_yield"] is not None else -9))
+    # most backwardated first by the one-year carry (nearest contract against the one a year out: free of the seasons); the
+    # next-contract roll is shown beside it
+    board.sort(key=lambda r: -(r["today"]["carry_1y"] if r["today"]["carry_1y"] is not None else
+                               (r["today"]["roll_yield"] if r["today"]["roll_yield"] is not None else -9)))
     # ---- the test ----
     closes, checked, eia_errs = eia_closes(client, now)
     mons = {mk: B.monthly(mk, closes) for mk in B.TEST}

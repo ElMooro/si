@@ -39,6 +39,8 @@ def test_live_contracts_drop_expired():
     bars = {"CLF27": [["2026-12-10", 80, 1], ["2026-12-15", 81, 1]], "CLG27": [["2026-12-22", 79, 1]], "CLH27": [["2026-12-22", 78, 1]],
             "CLJ27": []}
     assert B.live_contracts(bars, "2026-12-22") == ["CLG27", "CLH27"]
+    bars["GCZ26"] = [["2026-12-22", 3600, 1]]
+    assert "GCZ26" not in B.live_contracts(bars, "2026-12-22")
     assert B.close_on(bars["CLF27"], "2026-12-12") == 80 and B.close_on(bars["CLF27"], "2026-12-01") is None
 
 

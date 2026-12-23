@@ -4,6 +4,14 @@
  "timeout": 600,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "inherit_env": [
+  {
+   "from_function": "justhodl-real-economy-collector",
+   "keys": [
+    "EIA_API_KEY"
+   ]
+  }
+ ],
  "description": "Futures curves (data/futures-curves.json): 24 commodities by delivery month, roll yield, backwardation rule tested on EIA energy contracts 1983-2024",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"

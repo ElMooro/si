@@ -91,7 +91,7 @@ def months_between(a, b):
 
 def live_contracts(bars, newest):
     """bars: {code: [[date, close, volume], ...]} -> the contracts still trading (a close within 6 days of the newest close
-    anywhere on the curve), in delivery order"""
+    anywhere on the curve) whose delivery month is still ahead, in delivery order"""
     if not newest:
         return []
     from datetime import date
@@ -102,8 +102,9 @@ def live_contracts(bars, newest):
         if not rows:
             continue
         last = date.fromisoformat(rows[-1][0])
-        if (ny - last).days <= 6:
-            out.append(code)
+        y, m = contract_month(code)
+        if (ny - last).days <= 6 and (y, m) > (ny.year, ny.month):
+            out.append(code)          # a contract in its own delivery month trades thinly and is left off the curve
     return sorted(out, key=contract_month)
 
 
