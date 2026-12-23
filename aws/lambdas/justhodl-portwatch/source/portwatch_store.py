@@ -82,6 +82,12 @@ def decode(raw,key):
     return p
 
 
+def layer_of(request):
+    # Only the layer name of a reviewed ArcGIS path, for the log.
+    parts=urllib.parse.urlsplit(request.get('url') or '').path.split('/')
+    return parts[5] if len(parts)>5 else '?'
+
+
 def identity(req,timeout):
     url=req.full_url if hasattr(req,'full_url') else req;parts=urllib.parse.urlsplit(url)
     body=getattr(req,'data',None);method=req.get_method() if hasattr(req,'get_method') else 'GET'
@@ -145,16 +151,19 @@ class Session:
             except urllib.error.HTTPError as e:response=e
             except (urllib.error.URLError,OSError,TimeoutError) as e:
                 row={'request':request,'acquired_at':at,'status':'transport_error','error_type':type(e).__name__}
-                row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.http.append(row);raise CaptureError('Provider transport failed')
+                row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.http.append(row)
+                print('[portwatch] provider transport failed: '+layer_of(request)+' '+type(e).__name__);raise CaptureError('Provider transport failed')
             headers=getattr(response,'headers',{}) or {};code=response.getcode()
             raw=whole(response,headers.get('Content-Length'))
             row={'request':request,'acquired_at':at,'status':'http_response','http_status':code,
                  'headers':{k:headers[k] for k in ('Content-Type','Content-Length','Content-Encoding','Date','Last-Modified','ETag','Retry-After') if k in headers},
                  'original':retain(self.s3,self.bucket,raw)}
             row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.http.append(row)
-            if code!=200:raise CaptureError('Provider HTTP failure; no retry publication')
+            if code!=200:
+                print('[portwatch] provider HTTP %s on %s retry-after=%s' % (code,layer_of(request),headers.get('Retry-After')));raise CaptureError('Provider HTTP failure; no retry publication')
             packet=strict(raw)
-            if not isinstance(packet,dict) or packet.get('error'):raise CaptureError('Provider data error')
+            if not isinstance(packet,dict) or packet.get('error'):
+                print('[portwatch] provider data error on '+layer_of(request)+': '+str((packet or {}).get('error') if isinstance(packet,dict) else type(packet).__name__)[:200]);raise CaptureError('Provider data error')
             return Response(raw,code,headers)
         except Exception:
             self.failure='Complete provider acquisition failed';raise
@@ -206,6 +215,7 @@ def run(module,event=None,context=None,opener=None,at=None):
     history_preserved(previous,history)
     calculation=decode(session.pending[HEAD],HEAD)
     if calculation.get('ok') is not True or calculation.get('errors') or (calculation.get('industry_exposure_summary') or {}).get('error'):
+        print('[portwatch] calculation errors: '+json.dumps([str(x)[:160] for x in (calculation.get('errors') or [])][:8])+' ok='+str(calculation.get('ok'))+' industry='+str((calculation.get('industry_exposure_summary') or {}).get('error'))[:120])
         raise CaptureError('Incomplete calculation cannot replace previous publication')
     inputs={k:{x:y for x,y in v.items() if x!='raw'} for k,v in session.inputs.items()}
     outputs={k:retain(s3,bucket,v) for k,v in session.pending.items()}

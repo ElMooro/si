@@ -656,8 +656,10 @@ def lambda_handler(event=None, context=None):
         result=run(sys.modules[__name__],event,context)
         return {"statusCode":200 if result["published"] else 409,"body":json.dumps(result)}
     except Exception as exc:
-        print("PortWatch preserved publication failed: "+type(exc).__name__)
-        return {"statusCode":503,"body":json.dumps({"ok":False,"error":type(exc).__name__})}
+        # The message says which check stopped the run (fixed wording, no keys).
+        detail=str(exc)[:240]
+        print("PortWatch preserved publication failed: "+type(exc).__name__+": "+detail)
+        return {"statusCode":503,"body":json.dumps({"ok":False,"error":type(exc).__name__,"detail":detail})}
 
 
 if __name__ == "__main__":
