@@ -34,7 +34,7 @@ import fc_build as B
 import strict_test as S
 
 ENGINE = "justhodl-futures-curves"
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/futures-curves.json"
 HIST = "data/futures-curves/history.json"
@@ -56,8 +56,9 @@ def s3():
     return boto3.client("s3")
 
 
-def get_json(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+def get_json(url, timeout=20, ua=True):
+    # EIA's gateway refuses a browser-style User-Agent with a 403 page (ops 15021); its API is asked with urllib's own
+    req = urllib.request.Request(url, headers={"User-Agent": UA} if ua else {})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
@@ -116,7 +117,7 @@ def eia_series(key, route, sid):
     while True:
         q = [("api_key", key), ("frequency", "daily"), ("data[0]", "value"), ("facets[series][]", sid),
              ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("offset", str(offset)), ("length", "5000")]
-        d = get_json(EIA_API + route + "/data/?" + urllib.parse.urlencode(q), timeout=40)
+        d = get_json(EIA_API + route + "/data/?" + urllib.parse.urlencode(q), timeout=40, ua=False)
         rows = ((d.get("response") or {}).get("data")) or []
         for x in rows:
             try:
