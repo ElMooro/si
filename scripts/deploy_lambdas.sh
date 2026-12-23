@@ -392,7 +392,7 @@ for fn in $DEPLOY_TARGETS; do
       --query 'FunctionUrl' --output text 2>/dev/null || echo "")
     if [ -z "$existing_url" ] || [ "$existing_url" = "None" ]; then
       # Build CORS JSON file (CLI shorthand for list values is brittle)
-      jq -n --argjson origins "$(jq '.function_url.cors_origins // ["*"]' "$config_file")" '{AllowOrigins: $origins, AllowMethods: ["GET","OPTIONS"], AllowHeaders: ["content-type"], MaxAge: 86400}' > /tmp/cors.json
+      jq -n --argjson origins "$(jq '.function_url.cors_origins // ["*"]' "$config_file")" '{AllowOrigins: $origins, AllowMethods: ["GET"], AllowHeaders: ["content-type"], MaxAge: 86400}' > /tmp/cors.json
       fn_url=$(aws lambda create-function-url-config \
         --function-name "$fn" \
         --auth-type NONE \
