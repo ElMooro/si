@@ -13591,15 +13591,6 @@
     },
     {
      "k": "nz",
-     "t": "BCI",
-     "l": "building-consents-issued",
-     "n": "Building consents",
-     "c": "housing",
-     "w": "new zealand|total",
-     "max": 60
-    },
-    {
-     "k": "nz",
      "t": "WPP",
      "l": "value-of-building-work",
      "n": "Value of building work",
@@ -16003,12 +15994,6 @@
       ".G.0036.A": "Net wages and salaries",
       ".G.0082.A": "Employers' social contributions"
      }
-    },
-    {
-     "k": "buba",
-     "t": "BBWCAF1",
-     "c": "pay",
-     "w": "."
     },
     {
      "k": "buba",
