@@ -52,10 +52,7 @@ def holdings(out):
              ("latest_asof", "latest-holdings.csv?asOfDate=20200131"),
              ("ajax", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund"),
              ("ajax_2020", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund&asOfDate=20200131"),
-             ("ajax_2015", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund&asOfDate=20150130"),
-             ("ajax_2012", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund&asOfDate=20120131"),
-             ("ajax_2008", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund&asOfDate=20080131"),
-             ("ajax_week", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund&asOfDate=20261216")]
+             ("ajax_2015", "1467271812596.ajax?fileType=csv&fileName=%s_holdings&dataType=fund&asOfDate=20150130")]
     api = ("https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appSubType=ISHARES"
            "&appType=PRODUCT_PAGE&component=holdings&locale=en_US&portfolioId=%d&targetSite=us-ishares&userType=individual&asOfDate=20200131")
     for t, pid in FUNDS.items():
@@ -67,6 +64,35 @@ def holdings(out):
         if t == "EMB":
             v = ask(api % pid)
             out["EMB:api_asof"] = {"s": v["s"], "ct": v.get("ct"), "n": v.get("n"), "e": v.get("e"), "h": text(v, 1500)}
+
+
+API2 = ("https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v2/get-product-data?appType=PRODUCT_PAGE"
+        "&appSubType=ISHARES&targetSite=us-ishares&locale=en_US&portfolioId=%d&userType=individual&component=holdings")
+
+
+def dated(out, days):
+    """the same product data by date: which dates it lists, which it answers, and its fields"""
+    def one(job):
+        t, day = job
+        v = ask(API2 % FUNDS[t] + ("&asOfDate=" + day if day else ""), timeout=60)
+        row = {"s": v["s"], "n": v.get("n"), "e": v.get("e")}
+        try:
+            pts = json.loads(v["b"])["componentsByNameMap"]["holdings"]["containersByNameMap"]["all"]["dataPointsByNameMap"]
+            row["asOf"] = (pts.get("asOfDate") or {}).get("value")
+            row["fields"] = {k: (x or {}).get("value")[:3] if isinstance((x or {}).get("value"), list) else (x or {}).get("value") for k, x in pts.items()}
+            row["rows"] = len((pts.get("issueName") or {}).get("value") or [])
+            row["dates"] = (pts.get("dateList") or {}).get("value")
+        except Exception as ex:  # noqa: BLE001
+            row["bad"] = repr(ex)[:100]
+            row["h"] = v["b"][:300].decode("utf-8", "replace")
+        return "%s:%s" % (t, day or "now"), row, v["b"]
+    keep_full = {}
+    with ThreadPoolExecutor(3) as ex:
+        for k, row, b in ex.map(one, [(t, d) for t in FUNDS for d in days]):
+            out[k] = row
+            if k in ("EMB:now", "EMB:20150130", "LEMB:now"):
+                keep_full[k] = json.loads(b) if b[:1] == b"{" else None
+    return keep_full
 
 
 def main():
@@ -89,6 +115,12 @@ def main():
         for k, v in out.items():
             r.log("%s %s %s %s" % (k, v["s"], v.get("ct"), v.get("n")))
         keep("p_holdings", out)
+        dd = {}
+        full = dated(dd, [None, "20071231", "20081231", "20101231", "20120131", "20130130", "20150130", "20180131", "20200131", "20200115", "20251231", "20261130"])
+        for k, v in dd.items():
+            r.log("%s %s bytes %s as of %s rows %s dates %s %s" % (k, v["s"], v.get("n"), v.get("asOf"), v.get("rows"), len(v.get("dates") or []), v.get("bad") or ""))
+        keep("p_dated", dd)
+        keep("p_dated_full", full)
 
         jobs = {
             "bis_d_keys": "https://stats.bis.org/api/v1/data/WS_XRU/D.../all?lastNObservations=1&format=csv",
