@@ -445,7 +445,7 @@ def tw_dgbas(net, e):
         if at[0] not in want or any(x != "1" for x in at[1:]):
             continue
         nm, unit = want[at[0]]
-        obs = [(when[int(i)][0], N.num(v[0])) for i, v in s["observations"].items() if when[int(i)]]
+        obs = [(when[int(i)][0], N.num(v[0] if v else None)) for i, v in s["observations"].items() if when[int(i)]]
         out.append({"id": "%s.%s" % (e["t"], at[0]), "name": nm, "unit": unit, "freq": "M", "cat": cat, "obs": [o for o in obs if o[1] is not None]})
     return _filter(N.finish(out), e)
 
@@ -665,7 +665,7 @@ def nbu_rows(t, rows):
     for r in rows:
         v, how, api = N.num(r.get("value")), r.get("tzep"), r.get("id_api") or ""
         nm = N.clean(r.get("txten")).rstrip(". ")
-        if v is None or not nm:
+        if v is None or v == -99 or not nm:                             # -99 stands where a figure is not out yet
             continue
         nm = nm[:1].upper() + nm[1:]
         if t == "inflation":
@@ -698,8 +698,8 @@ def nbu_rows(t, rows):
             if api == "lmss_fund_pay_wage" and how == "N_ONE" and r.get("mcrk110") == "TOTAL" and v > 0:
                 out.append((api, nm, "Hryvnias", v))
         elif t == "monetary":
-            if r.get("k076") == "Total":
-                out.append((api, nm, "Hryvnias, millions", v))
+            if r.get("k076") == "Total" and api in ("M0", "M1", "M2", "M3"):
+                out.append((api, nm if api == "M0" else "Money supply " + api, "Hryvnias, millions", v))
         elif t == "res":
             out.append((api, nm, "US dollars, millions", v))
         elif t == "key":
@@ -711,9 +711,10 @@ def nbu_rows(t, rows):
 
 
 NBU_ASK = {
-    # what we call it: (directory, its question, first year, months between dates, months a date is set back: a stock dated the 1st belongs to the month before)
-    "inflation": ("inflation?period=m&date=%Y%m", 2008, 1, 0), "activity": ("economicactivity?period=m&date=%Y%m", 2011, 1, 0), "gdp": ("economicactivity?period=q&date=%Y%m", 2010, 3, 0),
-    "wages": ("labormarket?period=m&date=%Y%m", 2010, 1, 0), "monetary": ("monetary?date=%Y%m01", 2003, 1, 1), "res": ("res?date=%Y%m", 2003, 1, 1), "key": ("key?date=%Y%m01", 2000, 1, 0), "survey": ("survey?period=m&date=%Y%m01", 2019, 1, 0)}
+    # what we call it: (directory, its question, first year, months between dates, months a date is set back).  The bank dates a month, a quarter and
+    # a stock by the first day after it (its January 2010 row holds December 2009's 12.3% inflation), so all but the policy rate go back.
+    "inflation": ("inflation?period=m&date=%Y%m", 2008, 1, 1), "activity": ("economicactivity?period=m&date=%Y%m", 2011, 1, 1), "gdp": ("economicactivity?period=q&date=%Y%m", 2010, 3, 3),
+    "wages": ("labormarket?period=m&date=%Y%m", 2010, 1, 1), "monetary": ("monetary?date=%Y%m01", 2003, 1, 1), "res": ("res?date=%Y%m", 2003, 1, 1), "key": ("key?date=%Y%m01", 2000, 1, 0), "survey": ("survey?period=m&date=%Y%m01", 2019, 1, 1)}
 
 
 def nbu(net, e, today=None):

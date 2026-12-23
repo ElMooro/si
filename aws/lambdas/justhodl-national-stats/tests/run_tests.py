@@ -196,7 +196,7 @@ class SecondRound(unittest.TestCase):
 
     def test_ukraine_keeps_the_whole_country_only(self):
         a = {"txten": "Consumer price indices ", "id_api": "prices_price_cpi_", "mcrd081": "Total", "ku": None, "tzep": "PCCM_", "value": 10}
-        self.assertEqual(R.nbu_rows("inflation", [a, dict(a, ku="5"), dict(a, tzep="DTPY_")]), [("CPI.YOY", "Consumer prices, change on a year earlier", "Percent", 10.0)])
+        self.assertEqual(R.nbu_rows("inflation", [a, dict(a, ku="5"), dict(a, tzep="DTPY_"), dict(a, id_api="prices_price_ci_", value=-99)]), [("CPI.YOY", "Consumer prices, change on a year earlier", "Percent", 10.0)])
         b = {"txten": "Retail turnover of enterprises", "id_api": "ea_trade_rte_", "mcr210i": "TOTAL", "mcrk110": "TOTAL", "tzep": "PCCM_", "value": 102.3}
         self.assertEqual(R.nbu_rows("activity", [b])[0][3], 2.3)
 
