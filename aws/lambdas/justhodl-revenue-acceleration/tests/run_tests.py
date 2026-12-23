@@ -175,7 +175,7 @@ class Tests(unittest.TestCase):
             return SimpleNamespace(open=open)
         with patch.object(urllib.request,'build_opener',opener):
             self.assertEqual(ns['_revenue_fetch']('TEST','income-statement')['status'],'received')
-        self.assertNotIn(ns['FMP_KEY'],requests[0].full_url);self.assertIn('period=quarter&limit=8',requests[0].full_url)
+        self.assertNotIn(ns['FMP_KEY'],requests[0].full_url);self.assertIn('period=quarter&limit=9',requests[0].full_url)
         for raw,status in [(b'x'*(512*1024+1),'response_exceeds_bound'),(ns['FMP_KEY'].encode(),'credential_echo_withheld')]:
             with patch.object(urllib.request,'build_opener',lambda *a:SimpleNamespace(open=lambda *a,**kw:Response(raw))):self.assertEqual(ns['_revenue_fetch']('TEST','income-statement')['status'],status)
         def rate(*a,**k):raise urllib.error.HTTPError('redacted',429,'slow',{},None)

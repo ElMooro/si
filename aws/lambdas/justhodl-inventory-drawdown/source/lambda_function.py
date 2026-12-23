@@ -32,7 +32,7 @@ from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no litera
 S3 = boto3.client("s3", "us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/inventory-drawdown.json"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 FRED_KEY = os.environ.get("FRED_API_KEY", "")
 FRED_BASE = "https://api.stlouisfed.org/fred"
@@ -318,7 +318,7 @@ def lambda_handler(event=None, context=None):
            "quality": {"status": "partial", "provider_originals_replayed": False,
                        "point_in_time_availability_verified": False, "universe_complete": False},
            "thesis": "Dated inventory-to-sales ratios and provider-reported days of inventory. A ratio can fall because sales rise; depletion and shortages require separate evidence.",
-           "method": "Exact monthly endpoints and comparable reported annual quarter pairs. Full received observations and source positions retained; missing latest values never fall back to older observations.",
+           "method": "Exact monthly endpoints and comparable reported annual quarter pairs (the same fiscal quarter one year earlier, of equal length). Full received observations and source positions retained; missing latest values never fall back to older observations.",
            "legend": {"measurement": "Research only; no shortage, demand, pricing-power or investment signal inferred."},
            "sources": list(FRED_SECTORS) + ["FMP quarterly key-metrics"] + list(keys),
            "disclaimer": "Original HTTP responses, first-release vintages, DIO calculation inputs, corporate actions and return predictability remain unverified."}

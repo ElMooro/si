@@ -540,7 +540,7 @@ function renderTable(){
     const psv=rv.ps,rg=r.rev_growth_yoy;
     let inorg='';
     if(rv.acq_driven)inorg=`<span class="tb" style="background:rgba(245,158,11,.13);color:var(--amber);border-color:var(--amber)" title="Acquisitions were ${rv.acq_pct}% of revenue — growth is partly inorganic (M&A), not pure bottleneck demand. Target growth is capped so it isn't extrapolated.">⚿ M&A ${rv.acq_pct!=null?rv.acq_pct+'%':''}</span>`;
-    else if(rg!=null&&rg>=60)inorg=`<span class="tb" style="background:rgba(245,158,11,.13);color:var(--amber);border-color:var(--amber)" title="+${r1(rg)}% revenue growth is too high to be organic demand capture — almost certainly M&A or a one-off (e.g. a recent large acquisition in a prior year). The price target caps growth at 60% so this isn't extrapolated into a fantasy valuation.">⚿ INORGANIC?</span>`;
+    else if(rg!=null&&rg>=60)inorg=`<span class="tb" style="background:rgba(245,158,11,.13);color:var(--amber);border-color:var(--amber)" title="+${r1(rg)}% revenue growth on the year. Growth this fast is sometimes a purchase or a one-off and not only demand, and the statements here cannot tell which. The price target caps growth at 60% so it isn't extrapolated.">⚿ OVER 60%</span>`;
     const peDist=(pe!=null&&pe>60&&psv!=null&&psv>0&&pe>50*psv);
     const peDistMark=peDist?` <span title="Earnings are temporarily depressed (P/E ${r1(pe)} but P/S only ${r1(psv)} — net margin near zero), so this P/E overstates how expensive the stock is. Judge valuation on P/S, not P/E." style="color:var(--amber);font-family:var(--mono);font-size:9px;font-weight:700">⚠DIST</span>`:'';
     const tim=entryTiming(rv);

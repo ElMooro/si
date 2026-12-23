@@ -30,8 +30,9 @@ _sys.path.insert(0, "/var/task")
 from census_lib import (tech_series, beta_vs, momentum, mom_12_1,
                         cross_pct)
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+import split_heal
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = "justhodl-dashboard-live"
 S3 = boto3.client("s3", region_name="us-east-1")
 FMP_KEY = __import__("os").environ.get(
@@ -78,20 +79,32 @@ def flow_records():
     return inventory(None)
 
 
-def price_weekly(sym):
+def price_weekly(sym, recorded=None, found=None):
     """Daily closes via FMP light (5000-row cap ⇒ 2006+), resampled
-    to Friday-ish weekly closes [[date, close], ...]."""
+    to Friday-ish weekly closes [[date, close], ...]. Closes from before
+    a share split are put on today's share count first; the splits found
+    are added to `found`."""
     try:
         px = fmp(f"historical-price-eod/light?symbol={sym}"
                  "&from=2004-01-01")
         if isinstance(px, dict):
             px = px.get("historical") or []
         rows = sorted(((str(x.get("date"))[:10],
-                        x.get("price") or x.get("close"))
+                        x.get("price") or x.get("close"),
+                        x.get("volume"))
                        for x in px if x.get("date")),
                       key=lambda z: z[0])
-        rows = [(d, float(v)) for d, v in rows
+        rows = [(d, float(v), q) for d, v, q in rows
                 if isinstance(v, (int, float)) and v > 0]
+        days = [d for d, _, _ in rows]
+        closes = [v for _, v, _ in rows]
+        vols = [q if isinstance(q, (int, float)) else 0
+                for _, _, q in rows]
+        for ev in split_heal.heal_closes(sym, days, closes, vols,
+                                         recorded):
+            if found is not None:
+                found.append(dict(ev, ticker=sym))
+        rows = list(zip(days, closes))
         wk, cur = [], None
         for d, v in rows:
             iso = datetime.strptime(d, "%Y-%m-%d").isocalendar()[:2]
@@ -162,7 +175,9 @@ def lambda_handler(event, context):
     uni = sorted(set(list(flows.keys()) + CORE))
     if event.get("limit"):
         uni = uni[: int(event["limit"])]
-    spx_rows = price_weekly("SPY")
+    recorded = split_heal.load_recorded(S3, BUCKET)
+    splits = []
+    spx_rows = price_weekly("SPY", recorded)
     spx_map = {d: v for d, v in spx_rows}
 
     rows = {}
@@ -201,7 +216,11 @@ def lambda_handler(event, context):
                 isinstance(fr.get("aum_b"), (int, float)):
             rec["aum_usd_m"] = round(fr["aum_b"] * 1000, 1)
 
-        wk = price_weekly(sym)
+        # A 2x or 3x fund really can halve in a day: only a recorded
+        # split is taken out of its prices.
+        wk = price_weekly(sym, dict(recorded, since="0000-00-00")
+                          if recorded and rec["leveraged"]
+                          else recorded, splits)
         lv = {"mom_6m_pct": momentum(wk, 26),
               "mom_12_1_pct": mom_12_1(wk)}
         lv.update(tech_series(wk))
@@ -372,6 +391,7 @@ def lambda_handler(event, context):
                       ("GLD/SPY", "GLD", "SPY", "gold vs equities"),
                       ("RSP/SPY", "RSP", "SPY", "equal-weight breadth"))
                      if wk_map.get(a) and wk_map.get(b)],
+           "splits_adjusted": splits,
            "coverage": {"n_info": n_info,
                         "flow_cols": [k for k in cols
                                       if k.startswith("f_")][:20]},

@@ -29,6 +29,12 @@ def test_parse_transposed_sheet():
     assert set(cols) == {"CA", "AZ"} and cols["AZ"][-1] == ["2007-06-30", 19.0] and cols["CA"][0] == ["2003-03-31", 0.0]
 
 
+def test_collections_page_mixes_percent_and_dollars():
+    assert L.column_unit("average collection amount per person with item", "Percent") == "$"
+    assert L.column_unit("proportion of consumers with collection", "Percent") == "Percent"
+    assert L.column_unit("Mortgage", "Trillions of $") == "Trillions of $"
+
+
 def test_packet_doctrine():
     pk = RS.Packet(L.SLUG, "HHDC", "t", "d", {"provider": "NY Fed"})
     pk.add_series("P3_TOTAL", "t", [["2026-03-31", 18.78], ["2026-06-30", 18.77]], unit="tn")

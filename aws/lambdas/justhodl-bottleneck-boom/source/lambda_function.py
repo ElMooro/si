@@ -37,7 +37,7 @@ OUT_KEY = "data/bottleneck-boom.json"
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 SIGNALS_TABLE = os.environ.get("SIGNALS_TABLE", "justhodl-signals")
-VERSION = "2.17.0"
+VERSION = "2.17.1"
 
 # FRED series per pressure group (probe-tolerant: failures are skipped + reported)
 GROUPS = {
@@ -947,13 +947,34 @@ def _ttm(rows, field, n=4, start=0):
     return sum(vals) if vals else None
 
 
+def year_growth(rows):
+    """Sales growth on the same fiscal quarter a year earlier, as fractions: (latest quarter, the quarter before it,
+    the latest quarter's end). None where the quarter to compare with is not in the statements.  The provider's own
+    growthRevenue on quarterly rows is growth on the quarter before, which mixes in the season."""
+    by = {}
+    for r in rows if isinstance(rows, list) else []:
+        if isinstance(r, dict) and r.get("period") in ("Q1", "Q2", "Q3", "Q4") and str(r.get("fiscalYear") or "").isdigit():
+            by[int(r["fiscalYear"]) * 4 + int(r["period"][1])] = r
+
+    def growth(k):
+        new, old = by.get(k), by.get(k - 4)
+        try:
+            days = (datetime.strptime(new["date"], "%Y-%m-%d") - datetime.strptime(old["date"], "%Y-%m-%d")).days
+            a, b = float(new["revenue"]), float(old["revenue"])
+        except (TypeError, KeyError, ValueError):
+            return None
+        return a / b - 1 if b > 0 and 350 <= days <= 380 else None
+    if not by:
+        return None, None, None
+    top = max(by, key=lambda k: str(by[k].get("date")))
+    return growth(top), growth(top - 1), by[top].get("date")
+
+
 def fetch_ticker(t):
-    g = fmp("income-statement-growth", {"symbol": t, "period": "quarter", "limit": 6}) or []
+    inc = fmp("income-statement", {"symbol": t, "period": "quarter", "limit": 6}) or []
     r = fmp("ratios-ttm", {"symbol": t}) or []
     p = fmp("profile", {"symbol": t}) or []
     cf = fmp("cash-flow-statement", {"symbol": t, "period": "quarter", "limit": 8}) or []
-    g0 = g[0] if g else {}
-    g1 = g[1] if len(g) > 1 else {}
     r0 = r[0] if isinstance(r, list) and r else (r if isinstance(r, dict) else {})
     p0 = p[0] if isinstance(p, list) and p else (p if isinstance(p, dict) else {})
     def pick(d, *names):
@@ -961,8 +982,7 @@ def fetch_ticker(t):
             if d.get(n) is not None:
                 return d[n]
         return None
-    lvl = pick(g0, "growthRevenue", "revenueGrowth")
-    prv = pick(g1, "growthRevenue", "revenueGrowth")
+    lvl, prv, rev_asof = year_growth(inc)
     ps = pick(r0, "priceToSalesRatioTTM", "priceToSalesTTM", "priceSalesRatioTTM")
     it = pick(r0, "inventoryTurnoverTTM", "inventoryTurnover")
     nm = pick(r0, "netProfitMarginTTM", "netProfitMarginTtm")
@@ -981,6 +1001,7 @@ def fetch_ticker(t):
     return {"ticker": t, "name": p0.get("companyName"), "sector": p0.get("sector"),
             "industry": p0.get("industry"), "mkt_cap": p0.get("mktCap") or p0.get("marketCap"),
             "rev_growth_yoy": round(lvl * 100, 1) if lvl is not None else None,
+            "rev_growth_basis": "same_fiscal_quarter_a_year_earlier", "rev_growth_as_of": rev_asof,
             "rev_accel_pp": round((lvl - prv) * 100, 1) if (lvl is not None and prv is not None) else None,
             "ps_ttm": round(ps, 2) if ps is not None else None,
             "rev_to_mcap_pct": round(100.0 / ps, 1) if ps else None,
@@ -1413,7 +1434,8 @@ def lambda_handler(event=None, context=None):
              "margin_inflecting": r.get("margin_inflecting", False)} for r in early],
         "early_sector_clusters": early_sector_clusters,
         "ranks": rows[:40],
-        "methodology": ("Boom = company capture (z-blend: 35% rev acceleration, 25% rev growth, "
+        "methodology": ("Revenue growth is on the same fiscal quarter a year earlier; acceleration is that growth less the same "
+                        "figure one quarter before. Boom = company capture (z-blend: 35% rev acceleration, 25% rev growth, "
                         "25% revenue-to-market-cap [inverse P/S], 15% inventory turnover) shaded by "
                         "industry bottleneck pressure (Census M3 backlog/shipments + new-orders YoY z, "
                         "FRED; semis IP strain bonus). Top calls logged to the closed loop "

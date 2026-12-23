@@ -24,6 +24,28 @@ s3=boto3.client('s3',region_name='us-east-1')
 def cors_response(status,body):
     return{'statusCode':status,'headers':{'Content-Type':'application/json','Cache-Control':'no-store'},'body':json.dumps(body,default=str)}
 
+# Labels saved in the bucket's configuration that name another series than the code beside them, with what FRED or the
+# ECB calls the series. A label is replaced only while it still reads exactly as the wrong one, so a name typed on the page stays.
+WRONG_LABELS={
+    'WSHOSHO':('Fed MBS Holdings','Fed Securities Held Outright (Total)'),
+    'WDTGAL':('Fed Agency Securities Holdings','Treasury General Account at the Fed'),
+    'WLRRAL':('Fed Lending to Depository Institutions','Fed Reverse Repurchase Agreements'),
+    'WORAL':('Fed Other Assets (Dealer Support)','Fed Repurchase Agreements'),
+    'TOTCI':('Total Consumer Credit','Commercial & Industrial Loans All Banks (Weekly)'),
+    'DRCLACBS':('Delinquency Rate Commercial Loans','Delinquency Rate on Consumer Loans'),
+    'DTBSPCKAM':('Discount Window Primary Credit','Asset-Backed Commercial Paper Outstanding'),
+    'ECB_IPI':('Euro Area Industrial Production YoY','Euro Area Industrial Production Index'),
+}
+
+def correct_labels(config):
+    """Put the right name on a known mislabelled series, in place. Returns the ids changed."""
+    changed=[]
+    for m in config.get('metrics',[]):
+        if not isinstance(m,dict):continue
+        wrong,right=WRONG_LABELS.get(m.get('id'),(None,None))
+        if wrong and m.get('name')==wrong:m['name']=right;changed.append(m['id'])
+    return changed
+
 def load_config():
     """Read KA's own configuration; seed from legacy only on confirmed absence.
 
@@ -43,8 +65,18 @@ def load_config():
         source='data/khalid-config.json'
     if not isinstance(config,dict) or not isinstance(config.get('metrics'),list):
         raise ValueError('Metrics configuration unavailable or malformed')
+    correct_labels(config)
     config['configuration_source']={'artifact':source,'legacy_read_only_fallback':source!='data/ka-config.json'}
     return config
+
+def store_corrected_labels():
+    """The page reads the names straight from the bucket, so a corrected configuration is written back, once. Only KA's
+    own file, and only when a name changed."""
+    try:
+        config=json.loads(s3.get_object(Bucket=S3_BUCKET,Key='data/ka-config.json')['Body'].read())
+        changed=correct_labels(config) if isinstance(config,dict) and isinstance(config.get('metrics'),list) else []
+        if changed:save_config(config);print(f"Labels corrected: {changed}")
+    except Exception as exc:print(f"Labels not stored: {type(exc).__name__}")
 
 def save_config(config):
     config['configuration_source']={'artifact':'data/ka-config.json','legacy_read_only_fallback':False}
@@ -413,6 +445,7 @@ def lambda_handler(event,context):
                 return cors_response(200,{'status':'saved','config':config,'data':result})
             except Exception as e:return cors_response(400,{'error':'invalid_configuration'})
     try:
+        store_corrected_labels()
         config=load_config();result=refresh_data(config)
         analysis=run_ai_analysis(config,result)
         grade=analysis.get('plumbing_health',{}).get('grade','?')if isinstance(analysis,dict)else'?'

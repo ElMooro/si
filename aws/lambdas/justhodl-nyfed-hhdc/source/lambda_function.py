@@ -42,6 +42,11 @@ def _sid(s):
     return re.sub(r"[^A-Za-z0-9]+", "_", str(s)).strip("_").upper()
 
 
+def column_unit(label, unit):
+    """The sheet states one unit for all its columns; the collections page (18) mixes a percent and an amount in dollars."""
+    return "$" if unit == "Percent" and re.search(r"\bamount\b", str(label), re.I) else unit
+
+
 def parse_sheet(rows):
     """-> (title, unit, {column_label: [[date, v], ...]}) or None if the sheet is not a quarterly table."""
     if len(rows) < 5 or not rows[0] or not rows[0][0]:
@@ -134,8 +139,9 @@ def build(event):
         title, unit, cols = parsed
         pno = int(m.group(1))
         for label, pts in cols.items():
-            pk.add_series(f"P{pno}_{_sid(label)}", f"{title} — {label}", pts, unit=unit, freq="quarterly", group=f"page{pno}", page_title=title)
-        pages.append([pno, title, unit, len(cols), max(p[-1][0] for p in cols.values())])
+            pk.add_series(f"P{pno}_{_sid(label)}", f"{title} — {label}", pts, unit=column_unit(label, unit), freq="quarterly", group=f"page{pno}", page_title=title)
+        units = sorted({column_unit(label, unit) for label in cols}, reverse=True)
+        pages.append([pno, title, " and ".join(units), len(cols), max(p[-1][0] for p in cols.values())])
     if not pages:
         raise RuntimeError("HHDC workbook parsed no quarterly tables (layout changed?)")
     pk.add_table("pages", ["Page", "Chart", "Unit", "Columns", "Last quarter"], pages, title=f"Charts parsed from the {y}Q{q} report workbook")

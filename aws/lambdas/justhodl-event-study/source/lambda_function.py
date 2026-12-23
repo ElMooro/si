@@ -6,8 +6,8 @@ required), find every historical occurrence and compute SPY forward returns
 at 1d/5d/21d/63d/126d.
 
 EVENT TYPES:
-  1. fed_first_cut        — first FFR cut after a hiking cycle peak
-  2. fed_first_hike       — first FFR hike after an easing cycle trough
+  1. fed_first_cut        — first cut of the Fed's target after a hike
+  2. fed_first_hike       — first hike of the Fed's target after a cut
   3. yield_curve_inverts  — 2s10s crosses below 0
   4. yield_curve_steepens — 2s10s crosses above 0 after being inverted
   5. vix_spike            — VIX crosses above 30 after 90+ days below 25
@@ -41,6 +41,9 @@ except Exception:
 S3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/event-study.json"
+VERSION = "1.0.1"
+SPX_KEY = "data/quant-tools/spx.json"            # S&P 500 closes since 1990, written every night by justhodl-quant-tools
+OLD_TARGET_KEY = "data/repo-history/DFEDTAR.json"  # the Fed's single target rate, a series that ended in December 2008
 
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 
@@ -110,51 +113,56 @@ def detect_threshold_crosses(series_dict, threshold, direction="up", min_gap_day
     return events
 
 
-def detect_first_change_after_period(series_dict, change_direction="up", min_period_days=180):
-    """Detect first 'increase' or 'decrease' after a sustained period of opposite
-    motion (used for first Fed cut after hiking cycle, etc.)."""
-    sorted_dates = sorted(series_dict.keys())
-    if len(sorted_dates) < 50:
-        return []
-    events = []
-    last_event_idx = -10000
-    for i in range(min_period_days, len(sorted_dates)):
-        d = sorted_dates[i]
-        cur = series_dict[d]
-        # Find the last value that was meaningfully different
-        prev_idx = i - 1
-        while prev_idx > 0 and series_dict.get(sorted_dates[prev_idx], cur) == cur:
-            prev_idx -= 1
-        prev = series_dict.get(sorted_dates[prev_idx], cur)
-        if change_direction == "down":
-            changed = cur < prev
-        else:
-            changed = cur > prev
-        if not changed:
+def bank_json(key):
+    """A document this system already holds, or None."""
+    try:
+        return json.loads(S3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+    except Exception as e:
+        print(f"[bank] {key} failed: {e}")
+        return None
+
+
+def spx_closes(bank, fred):
+    """({date: close}, source). The quant tools' S&P 500 closes since 1990 when they are readable, else FRED's SP500,
+    which holds ten years only. FRED's newer days are added only when both agree on the last day they share."""
+    d, c = (bank or {}).get("d") or [], (bank or {}).get("c") or []
+    longer = {k: float(v) for k, v in zip(d, c) if v} if d and len(d) == len(c) else {}
+    if not longer or (fred and min(longer) > min(fred)):
+        return dict(fred), "FRED SP500"
+    out, shared = dict(longer), max((k for k in fred if k in longer), default=None)
+    if shared and abs(fred[shared] / longer[shared] - 1) < 0.002:
+        out.update({k: v for k, v in fred.items() if k > max(longer)})
+    return out, SPX_KEY
+
+
+def fed_target(old_doc, upper):
+    """{date: percent}: the Fed's single target rate up to 2008-12-15 (from the bank), then the top of its range."""
+    out = {}
+    for k, v in zip((old_doc or {}).get("dates") or [], (old_doc or {}).get("values") or []):
+        if v is not None and k >= MIN_DATE:
+            out[k] = float(v)
+    first = min(upper) if upper else None
+    return {**{k: v for k, v in out.items() if first is None or k < first}, **upper}
+
+
+def detect_turning_points(target):
+    """(first cuts, first hikes): the days the Fed's target moved the other way from its move before.
+    The very first move of the record has nothing before it, so it is never called a turn."""
+    days, cuts, hikes, before = sorted(target), [], [], None
+    for a, b in zip(days, days[1:]):
+        if target[a] == target[b]:
             continue
-        # Look back over min_period_days to confirm trend was opposite (or flat)
-        window_start = max(0, i - min_period_days)
-        # Count how many days in window had monotonic trend opposite to current change
-        opposite_count = 0
-        for j in range(window_start + 1, i):
-            jd = sorted_dates[j]
-            jpd = sorted_dates[j - 1]
-            v1 = series_dict.get(jpd)
-            v2 = series_dict.get(jd)
-            if v1 is None or v2 is None:
-                continue
-            if change_direction == "down" and v2 > v1:
-                opposite_count += 1
-            elif change_direction == "up" and v2 < v1:
-                opposite_count += 1
-        if opposite_count >= 5:  # at least 5 opposite changes in lookback
-            if i - last_event_idx >= min_period_days:
-                events.append(d)
-                last_event_idx = i
-    return events
+        way = "up" if target[b] > target[a] else "down"
+        if before and way != before:
+            (hikes if way == "up" else cuts).append(b)
+        before = way
+    return cuts, hikes
 
 
 def forward_returns(start_date, sorted_spx_dates, spx_idx, spx_dict, horizons):
+    # An event before the first close has no return: the first close is not its price.
+    if not sorted_spx_dates or start_date < sorted_spx_dates[0]:
+        return {h: None for h in horizons}
     i = spx_idx.get(start_date)
     # If exact date not in spx series (weekend/holiday), find next available
     if i is None:
@@ -206,13 +214,11 @@ def lambda_handler(event=None, context=None):
 
     # Fetch all required series in parallel
     series_specs = {
-        "fed_funds": "FEDFUNDS",      # monthly series (1954-)
         "fed_target_upper": "DFEDTARU",  # daily Fed target upper (since 2008)
         "two_tens": "T10Y2Y",         # daily 10Y - 2Y (1976-)
         "vix": "VIXCLS",              # daily VIX (1990-)
         "hy_oas": "BAMLH0A0HYM2",     # daily HY OAS (1996-)
-        "spx": "SP500",               # daily S&P 500 (2015-)
-        "spx_alt": "WILL5000PR",      # alternative for older history (Wilshire 5000 — but daily and goes back further is harder)
+        "spx": "SP500",               # daily S&P 500 (FRED holds the last ten years; the long record is SPX_KEY)
     }
 
     raw = {}
@@ -224,7 +230,7 @@ def lambda_handler(event=None, context=None):
             raw[label] = obs
             print(f"[event-study] {label}: {len(obs)} obs")
 
-    spx = raw.get("spx", {})
+    spx, spx_source = spx_closes(bank_json(SPX_KEY), raw.get("spx", {}))
     if not spx:
         return {"statusCode": 500, "body": "no SPX data"}
 
@@ -236,13 +242,15 @@ def lambda_handler(event=None, context=None):
     # ----- Detect events -----
     event_classes = {}
 
-    # 1. fed_first_cut and 2. fed_first_hike — using monthly FEDFUNDS
-    fed_funds = raw.get("fed_funds", {})
-    if fed_funds:
-        cuts = detect_first_change_after_period(fed_funds, change_direction="down", min_period_days=180)
-        hikes = detect_first_change_after_period(fed_funds, change_direction="up", min_period_days=180)
-        event_classes["fed_first_cut"] = {"description": "First FFR cut after sustained period of holds/hikes", "dates": cuts}
-        event_classes["fed_first_hike"] = {"description": "First FFR hike after sustained period of holds/cuts", "dates": hikes}
+    # 1. fed_first_cut and 2. fed_first_hike — the Fed's own target, day by day. Until 1.0.1 this read the monthly
+    # average of the funds rate with a look-back of 180 "days" that were 180 months: nothing before 2005 could be found,
+    # and a one-basis-point wobble of the average (5.25 to 5.24 in December 2006) counted as a cut.
+    upper = raw.get("fed_target_upper", {})
+    if upper:
+        target = fed_target(bank_json(OLD_TARGET_KEY), upper)
+        cuts, hikes = detect_turning_points(target)
+        event_classes["fed_first_cut"] = {"description": "First cut of the Fed's target rate after a hike", "dates": cuts}
+        event_classes["fed_first_hike"] = {"description": "First hike of the Fed's target rate after a cut", "dates": hikes}
 
     # 3. yield_curve_inverts (2s10s crosses below 0)
     twos_tens = raw.get("two_tens", {})
@@ -331,7 +339,7 @@ def lambda_handler(event=None, context=None):
         expected_21d = None
 
     out = {
-        "version": "1.0",
+        "version": VERSION,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "duration_s": round(time.time() - started, 2),
         "as_of_date": today,
@@ -339,8 +347,10 @@ def lambda_handler(event=None, context=None):
         "studies": studies,
         "active_themes": active_themes,
         "expected_21d_return_from_active_pct": expected_21d,
-        "data_sources": {"all": "FRED API (free)"},
-        "methodology": "Algorithmic event detection from FRED time series + SPY forward returns at 1/5/21/63/126 trading days",
+        "data_sources": {"all": "FRED API (free)", "sp500": spx_source, "fed_target": OLD_TARGET_KEY + ", then FRED DFEDTARU"},
+        "price_history_from": sorted_spx_dates[0],
+        "methodology": "Algorithmic event detection from FRED time series + S&P 500 forward returns at 1/5/21/63/126 trading days; "
+                       "an event before the first close has no return and is left out of the averages and hit rates",
     }
 
     body = json.dumps(out, default=str).encode("utf-8")

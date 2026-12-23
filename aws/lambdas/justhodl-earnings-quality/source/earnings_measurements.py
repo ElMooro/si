@@ -46,6 +46,29 @@ def shift(d,months):
     return date(y,m,min(d.day,calendar.monthrange(y,m)[1])) if 1<=y<=9999 else None
 
 
+def quarter_starts(rows):
+    """First day of each quarter, when the source states no startDate on any row.
+
+    A quarter starts the day after the previous one ended, and only the row for the
+    previous fiscal quarter can prove that: next quarter label, right fiscal year, same
+    issuer, 11 to 18 weeks apart. Any other row stays without a start. A source that
+    states startDate anywhere is held to its own dates.
+    """
+    rows=rows if isinstance(rows,list) else [];count=len(rows);starts=[None]*count
+    if any(not isinstance(r,dict) or 'startDate' in r for r in rows):return starts
+    ends=[day(r.get('date')) for r in rows]
+    if any(e is None for e in ends) or len(set(ends))!=count:return starts
+    order=sorted(range(count),key=lambda i:ends[i],reverse=True)
+    for i,j in zip(order,order[1:]):
+        new,old=rows[i],rows[j];years=[str(r.get('fiscalYear','')) for r in (new,old)]
+        if any(r.get('period') not in ('Q1','Q2','Q3','Q4') for r in (new,old)) or any(not re.fullmatch(r'[0-9]{4}',y) for y in years):continue
+        q=int(old['period'][1])
+        if int(new['period'][1])!=q%4+1 or int(years[0])!=int(years[1])+(q==4):continue
+        if new.get('symbol')!=old.get('symbol') or new.get('cik')!=old.get('cik'):continue
+        if 77<=(ends[i]-ends[j]).days<=126:starts[i]=ends[j]+timedelta(days=1)
+    return starts
+
+
 def calculated(values,operation):
     if any(number(v) is None for v in values):return None
     try:
@@ -58,11 +81,11 @@ def calculated(values,operation):
     except (ArithmeticError,ValueError,OverflowError):return None
 
 
-def observation(symbol,endpoint,row,index,today):
+def observation(symbol,endpoint,row,index,today,derived_start=None):
     out={'source_row':index,'original':row,'date':None,'start_date':None,'identity':None,'issues':[],
          'values':{},'duration_verified':False}
     if not isinstance(row,dict):out['issues']=['row_not_object'];return out
-    end=day(row.get('date'));start=day(row.get('startDate'));filing=day(row.get('filingDate'))
+    end=day(row.get('date'));start=day(row.get('startDate')) or derived_start;filing=day(row.get('filingDate'))
     cik=str(row.get('cik','')).lstrip('0');unit=row.get('reportedCurrency');period=row.get('period')
     fiscal=str(row.get('fiscalYear',''));accepted=row.get('acceptedDate')
     try:
@@ -76,13 +99,14 @@ def observation(symbol,endpoint,row,index,today):
         out['issues'].append('filing_clock_missing_or_invalid')
     if period not in ('Q1','Q2','Q3','Q4') or not re.fullmatch(r'\d{4}',fiscal):out['issues'].append('fiscal_identity_missing')
     following=shift(start,3) if start else None
-    duration=bool(start and start.day==1 and following and end and following-timedelta(days=1)==end)
+    duration=bool(start and (derived_start or start.day==1 and following and end and following-timedelta(days=1)==end))
     if endpoint!='balance_sheet' and not duration:out['issues'].append('explicit_quarter_duration_missing')
     values={key:number(row.get(key)) for key in FIELDS[endpoint]}
     out.update(date=end.isoformat() if end else None,start_date=start.isoformat() if start else None,
                identity={'cik':cik,'currency':unit,'period':period,'fiscal_year':fiscal,
                          'filing_date':row.get('filingDate'),'accepted_at':accepted},
                values=values,duration_verified=duration)
+    if derived_start:out['start_date_basis']='day_after_previous_fiscal_quarter_end'
     if endpoint=='cash_flow':
         out['operating_cash_alias_residual']=calculated([values['operatingCashFlow'],values['netCashProvidedByOperatingActivities']],lambda a,b:a-b)
     return out
@@ -112,6 +136,13 @@ def window(rows,offset):
     return result
 
 
+def year_apart(new,old):
+    """Twelve months apart; or, for 52 and 53 week years, totals within eight days in length."""
+    if shift(day(new['start_date']),-12)==day(old['start_date']):return True
+    days=[(day(w['end_date'])-day(w['start_date'])).days for w in (new,old)]
+    return abs(days[0]-days[1])<=8
+
+
 def aligned_flows(income,cash,observations):
     if not income['aligned'] or not cash['aligned']:return False
     if any(income[k]!=cash[k] for k in ('start_date','end_date','currency','cik')):return False
@@ -136,7 +167,8 @@ def dossier(symbol,acquisitions,as_of):
     observations={}
     for endpoint in ENDPOINTS:
         source=acquisitions.get(endpoint,{}).get('response')
-        observations[endpoint]=[observation(symbol,endpoint,row,i,today) for i,row in enumerate(source)] if isinstance(source,list) else []
+        starts={} if endpoint=='balance_sheet' else dict(enumerate(quarter_starts(source)))
+        observations[endpoint]=[observation(symbol,endpoint,row,i,today,starts.get(i)) for i,row in enumerate(source)] if isinstance(source,list) else []
     windows={name:{endpoint:window(observations[endpoint],offset) for endpoint in ('income','cash_flow')} for name,offset in (('current',0),('prior',4))}
     for group in windows.values():group['aligned']=aligned_flows(group['income'],group['cash_flow'],observations)
     current,prior=windows['current'],windows['prior'];a=current['income'];b=current['cash_flow']
@@ -160,7 +192,7 @@ def dossier(symbol,acquisitions,as_of):
         metrics['cash_flow_accruals_pct_average_assets']=calculated([amounts['earnings_cash_gap'],average],lambda x,y:100*x/y) if average is not None and average>0 else None
         old=prior['income']
         annual=bool(prior['aligned'] and a['cik']==old['cik'] and a['currency']==old['currency']
-                    and shift(day(a['start_date']),-12)==day(old['start_date'])
+                    and year_apart(a,old)
                     and day(old['end_date'])+timedelta(days=1)==day(a['start_date']))
         if annual:
             old_row=observations['income'][old['source_rows'][0]]

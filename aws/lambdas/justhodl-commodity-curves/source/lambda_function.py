@@ -73,7 +73,7 @@ try:
 except Exception:
     pass
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 S3_BUCKET = "justhodl-dashboard-live"
 OUTPUT_KEY = "data/commodity-curves.json"
@@ -125,6 +125,21 @@ def _stdev(xs):
     if len(xs) < 2: return 0.0
     m = _mean(xs)
     return (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
+def year_end_value(rows, field):
+    """The value of the last session of last year, from rows sorted by date. None when the rows held do not reach that
+    session (a return measured from any later day is another number) or hold no day of this year yet."""
+    year = datetime.now(timezone.utc).year
+    if not rows or rows[-1]["date"][:4] != str(year):
+        return None
+    prior = str(year - 1)
+    before = [r for r in rows if r["date"][:4] <= prior and r.get(field)]
+    return before[-1][field] if before and before[-1]["date"] >= prior + "-12-20" else None
+
+
+def _pct(v):
+    return "n/a" if v is None else f"{v:+.2f}%"
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -179,13 +194,7 @@ def analyze_fred(series_id, rows, meta):
         if len(values) < n + 1: return None
         return round((values[-1] / values[-1-n] - 1) * 100, 2)
 
-    # YTD anchor
-    cur_year = datetime.now(timezone.utc).year
-    ytd_anchor = None
-    for r in rows:
-        if r["date"].startswith(str(cur_year)):
-            ytd_anchor = r["value"]
-            break
+    ytd_anchor = year_end_value(rows, "value")
     ret_ytd = round((latest["value"] / ytd_anchor - 1) * 100, 2) if ytd_anchor else None
 
     daily = []
@@ -224,7 +233,7 @@ def fetch_quote(sym):
     return None
 
 
-def fetch_history_etf(sym, days=180):
+def fetch_history_etf(sym, days=400):      # the answer holds the whole history; 400 sessions always reach the last year end
     url = (f"https://financialmodelingprep.com/stable/historical-price-eod/dividend-adjusted"      # a fund's payout is not a fall (PDBC pays once a year)
             f"?symbol={sym}&apikey={FMP_KEY}")
     try:
@@ -259,12 +268,7 @@ def analyze_etf(meta):
         if len(closes) < n + 1: return None
         return round((closes[-1] / closes[-1-n] - 1) * 100, 2)
 
-    cur_year = datetime.now(timezone.utc).year
-    ytd_anchor = None
-    for r in history:
-        if r["date"].startswith(str(cur_year)):
-            ytd_anchor = r["close"]
-            break
+    ytd_anchor = year_end_value(history, "close")
     ret_ytd = round((closes[-1] / ytd_anchor - 1) * 100, 2) if ytd_anchor else None
 
     daily = []
@@ -440,7 +444,7 @@ def lambda_handler(event, context):
             fred_metrics.append(r)
             if not r.get("err"):
                 print(f"  ✓ FRED {sid:20s} {meta['name']:18s} {r['current']:.2f} {meta['unit']:12s} "
-                      f"5d={r.get('ret_5d'):+.2f}% 20d={r.get('ret_20d'):+.2f}% ytd={r.get('ret_ytd'):+.2f}%")
+                      f"5d={_pct(r.get('ret_5d'))} 20d={_pct(r.get('ret_20d'))} ytd={_pct(r.get('ret_ytd'))}")
             else:
                 print(f"  ✗ FRED {sid}: {r.get('err')}")
 
@@ -450,8 +454,8 @@ def lambda_handler(event, context):
             etf_metrics.append(r)
             if not r.get("err"):
                 print(f"  ✓ ETF {r['sym']:5s} {r.get('name')[:25]:25s} {r.get('current'):>8.2f} "
-                      f"1d={r.get('change_1d_pct'):+.2f}% 5d={r.get('ret_5d'):+.2f}% "
-                      f"20d={r.get('ret_20d'):+.2f}% ytd={r.get('ret_ytd'):+.2f}%")
+                      f"1d={_pct(r.get('change_1d_pct'))} 5d={_pct(r.get('ret_5d'))} "
+                      f"20d={_pct(r.get('ret_20d'))} ytd={_pct(r.get('ret_ytd'))}")
             else:
                 print(f"  ✗ ETF {m['sym']}: {r.get('err')}")
 

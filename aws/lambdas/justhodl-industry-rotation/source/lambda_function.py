@@ -38,6 +38,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import boto3
+import split_heal
 
 S3 = boto3.client("s3")
 BUCKET = "justhodl-dashboard-live"
@@ -107,6 +108,22 @@ def _http(url, timeout=25, tries=2):
     return None
 
 
+SPLITS = {"recorded": None, "read": False, "found": []}
+
+
+def split_adjusted(tkr, bars):
+    """(closes, volumes, dates) of the daily bars, with every session on the newest share count: the bars arrive as they
+    were stored, so a later split leaves the earlier ones on the old count (ITA read as a two thirds fall)."""
+    if not SPLITS["read"]:
+        SPLITS.update(read=True, recorded=split_heal.load_recorded(S3, BUCKET))
+    closes, vols = [float(b["c"]) for b in bars], [float(b.get("v") or 0) for b in bars]
+    dates = [datetime.fromtimestamp(b["t"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d") for b in bars]
+    for ev in split_heal.heal_closes(tkr, dates, closes, vols, SPLITS["recorded"]):
+        if dict(ev, ticker=tkr) not in SPLITS["found"]:
+            SPLITS["found"].append(dict(ev, ticker=tkr))
+    return closes, vols, dates
+
+
 def polygon_daily(tkr, days=520):
     to = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     frm = (datetime.now(timezone.utc) - timedelta(days=days)
@@ -114,7 +131,7 @@ def polygon_daily(tkr, days=520):
     d = _http("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/"
               "%s/%s?adjusted=true&sort=asc&limit=5000&apiKey=%s"
               % (tkr, frm, to, POLY))
-    return [float(b["c"]) for b in (d or {}).get("results") or []]
+    return split_adjusted(tkr, (d or {}).get("results") or [])[0]
 
 
 def s3_json(key):
@@ -501,12 +518,7 @@ def polygon_daily_cv(tkr, days=560):
     d = _http("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/"
               "%s/%s?adjusted=true&sort=asc&limit=5000&apiKey=%s"
               % (tkr, frm, to, POLY))
-    bars = (d or {}).get("results") or []
-    return ([float(b["c"]) for b in bars],
-            [float(b.get("v") or 0) for b in bars],
-            [datetime.fromtimestamp(b["t"] / 1000, tz=timezone.utc
-                                    ).strftime("%Y-%m-%d")
-             for b in bars])
+    return split_adjusted(tkr, (d or {}).get("results") or [])
 
 
 def volume_metrics(closes, vols):
@@ -689,6 +701,7 @@ def industry_credit(etfs, holdings_by_etf, warns):
 
 def lambda_handler(event=None, context=None):
     warns = []
+    SPLITS.update(recorded=None, read=False, found=[])
     spy = polygon_daily("SPY")
     if len(spy) < 210:
         raise RuntimeError("SPY history short: %d (poly_key=%s)"
@@ -1591,7 +1604,8 @@ def lambda_handler(event=None, context=None):
                 "fund_flows": r.get("fund_flows")}
 
     out = {
-        "engine": "justhodl-industry-rotation", "version": "4.3",
+        "engine": "justhodl-industry-rotation", "version": "4.3.1",
+        "splits_adjusted": SPLITS["found"],
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "doctrine": "regime -> industry leadership -> strongest "
                     "soldiers; divergence under weakness = absorption "

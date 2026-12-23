@@ -45,6 +45,29 @@ def shift(value,months):
     return date(year,month,min(value.day,calendar.monthrange(year,month)[1]))
 
 
+def quarter_starts(rows):
+    """First day of each quarter, when the source states no startDate on any row.
+
+    A quarter starts the day after the previous one ended, and only the row for the
+    previous fiscal quarter can prove that: next quarter label, right fiscal year, same
+    issuer, 11 to 18 weeks apart. Any other row stays without a start. A source that
+    states startDate anywhere is held to its own dates.
+    """
+    rows=rows if isinstance(rows,list) else [];count=len(rows);starts=[None]*count
+    if any(not isinstance(r,dict) or 'startDate' in r for r in rows):return starts
+    ends=[day(r.get('date')) for r in rows]
+    if any(e is None for e in ends) or len(set(ends))!=count:return starts
+    order=sorted(range(count),key=lambda i:ends[i],reverse=True)
+    for i,j in zip(order,order[1:]):
+        new,old=rows[i],rows[j];years=[str(r.get('fiscalYear','')) for r in (new,old)]
+        if any(r.get('period') not in ('Q1','Q2','Q3','Q4') for r in (new,old)) or any(not re.fullmatch(r'[0-9]{4}',y) for y in years):continue
+        q=int(old['period'][1])
+        if int(new['period'][1])!=q%4+1 or int(years[0])!=int(years[1])+(q==4):continue
+        if new.get('symbol')!=old.get('symbol') or new.get('cik')!=old.get('cik'):continue
+        if 77<=(ends[i]-ends[j]).days<=126:starts[i]=ends[j]+timedelta(days=1)
+    return starts
+
+
 def reported_number(row,primary,alias=None):
     """Zero is present. A malformed primary cannot be replaced by another field."""
     if row.get(primary) is not None:return number(row[primary]),primary
@@ -52,10 +75,10 @@ def reported_number(row,primary,alias=None):
     return None,None
 
 
-def measure_cashflow(row,symbol,index,as_of):
+def measure_cashflow(row,symbol,index,as_of,derived_start=None):
     result={'source_row':index,'original':row,'eligible':False,'issues':[],'metrics':{}}
     if not isinstance(row,dict):result['issues']=['source_row_not_object'];return result
-    end=day(row.get('date'));start=day(row.get('startDate'));currency=row.get('reportedCurrency')
+    end=day(row.get('date'));start=day(row.get('startDate')) or derived_start;currency=row.get('reportedCurrency')
     if row.get('symbol')!=symbol:result['issues'].append('explicit_source_symbol_mismatch_or_missing')
     cik=str(row.get('cik','')).lstrip('0')
     if not cik.isdigit() or not cik or len(cik)>10:result['issues'].append('explicit_issuer_cik_missing')
@@ -64,11 +87,12 @@ def measure_cashflow(row,symbol,index,as_of):
     period=row.get('period')
     if period not in ('Q1','Q2','Q3','Q4'):result['issues'].append('reported_quarter_missing')
     next_start=shift(start,3) if start else None
-    aligned=bool(start and start.day==1 and end and next_start and next_start-timedelta(days=1)==end)
+    aligned=bool(derived_start or start and start.day==1 and end and next_start and next_start-timedelta(days=1)==end)
     if not aligned:result['issues'].append('reported_quarter_duration_unverified')
     result.update(date=end.isoformat() if end else None,start_date=start.isoformat() if start else None,
                   reported_currency=currency,period=period,cik=cik,eligible=not result['issues'],
                   reported_calendar_duration_aligned=aligned)
+    if derived_start:result['start_date_basis']='day_after_previous_fiscal_quarter_end'
     definitions=(('gross_common_repurchases','commonStockRepurchased',None,'magnitude'),
                  ('net_common_repurchases','netCommonStockIssuance',None,'negative'),
                  ('common_issuance','commonStockIssuance',None,'signed'),
@@ -156,7 +180,8 @@ def dossier(symbol,profile_response,cashflow_response,metrics_response,shares_re
     profiles=[r for r in profile_response if isinstance(r,dict) and r.get('symbol')==symbol] if isinstance(profile_response,list) else []
     profile=profiles[0] if len(profiles)==1 else {}
     cash=cashflow_response if isinstance(cashflow_response,list) else []
-    observations=[measure_cashflow(row,symbol,i,today) for i,row in enumerate(cash)]
+    starts=quarter_starts(cash)
+    observations=[measure_cashflow(row,symbol,i,today,starts[i]) for i,row in enumerate(cash)]
     window=cashflow_window(observations);shares=share_comparison(shares_response,symbol,today)
     if window['source_rows'] and str(profile.get('cik','')).lstrip('0')!=observations[window['source_rows'][0]]['cik']:
         window=dict(window,status='profile_and_statement_issuer_unaligned',metrics={},reported_calendar_duration_aligned=False)

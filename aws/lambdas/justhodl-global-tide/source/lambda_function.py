@@ -131,7 +131,7 @@ def _china_leg(cn, book):
 def lambda_handler(event, context):
     t0 = time.time()
     now = datetime.now(timezone.utc)
-    out = {"engine": "global-tide", "version": "1.2", "generated_at": now.isoformat()}
+    out = {"engine": "global-tide", "version": "1.2.1", "generated_at": now.isoformat()}
     prev = _rd("data/global-tide.json")
 
     # ── 1. FED leg: net liquidity = WALCL − RRP − TGA (USD bn) ──
@@ -209,7 +209,7 @@ def lambda_handler(event, context):
     # ── 6. RISK dial 0-100 ──
     risk_parts, risk_notes = [], []
     vx = _rd("data/vix-curve.json")
-    vix_spot = _dig(vx.get("current") or vx, "vix_spot", "spot", "vix")
+    vix_spot = _plain((vx.get("current") or {}).get("vix"))   # by its exact name: the first key holding "vix" is vix9d, the 9-day index
     if vix_spot:
         risk_parts.append(min(100, max(0, (vix_spot - 12) * 5)))   # 12→0, 32→100
         risk_notes.append(f"VIX {vix_spot:g}")

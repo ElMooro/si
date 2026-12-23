@@ -69,7 +69,7 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 #   RIFSPBLP → dropped (use repo-lending's H.4.1 reverse-repo data instead).
 FRED_SERIES = {
     "margin_debt":          "BOGZ1FL663067003Q",   # quarterly, $B (verified working)
-    "consumer_credit":      "TOTALSL",             # monthly, $B
+    "consumer_credit":      "TOTALSL",             # monthly, $ MILLIONS at FRED (as is REVOLSL)
     "revolving_credit":     "REVOLSL",
     "sofr_rate":            "SOFR",                # daily, % (replaces dead SOFRVOLUME)
     "rrp_award":            "RRPONTSYD",           # daily, $B
@@ -420,10 +420,10 @@ def lambda_handler(event, context):
 
     # ─── 3. Consumer Credit ──────────────────────────────────────────
     cc = series_data["consumer_credit"]
-    cc_now = cc[0]["value"] if cc else None
+    cc_now = round(cc[0]["value"] / 1000, 1) if cc else None      # FRED gives millions; the fields below are billions
     cc_yoy = compute_growth(cc, 12)
     rev = series_data["revolving_credit"]
-    rev_now = rev[0]["value"] if rev else None
+    rev_now = round(rev[0]["value"] / 1000, 1) if rev else None
     rev_yoy = compute_growth(rev, 12)
 
     cc_momentum = None

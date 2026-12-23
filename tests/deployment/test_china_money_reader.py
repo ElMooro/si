@@ -180,7 +180,7 @@ def test_global_tides_china_leg_is_the_banks_money_growth_and_the_reviewed_excha
     # the handler no longer searches the liquidity document for money growth or the exchange rate
     handler = text.split("def lambda_handler(event, context):")[1]
     assert '_dig(cn, "m2_yoy"' not in text and '_dig(cn, "m1_yoy"' not in text and '_dig(cn, "usdcny"' not in text
-    assert "china = _china_leg(cn, china_book)" in handler and '"version": "1.2"' in handler
+    assert "china = _china_leg(cn, china_book)" in handler and '"version": "1.2.1"' in handler
     votes = handler.split("votes, parts = [], []")[1].split('out["gli"]')[0]
     assert "m2_yoy_pct" not in votes and "financing" not in votes and "credit_impulse" not in votes       # the leg's new figures enter no score
     page = "\n".join(line for line in (ROOT / "global-tide.html").read_text(encoding="utf-8").splitlines() if "\x40" not in line)

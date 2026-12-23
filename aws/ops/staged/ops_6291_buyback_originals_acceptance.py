@@ -27,7 +27,7 @@ def retained(s3,ref):
 def publication(raw,s3):
     packet=store.decode(raw)
     if not isinstance(packet,dict):raise ValueError('Whole public Buyback packet required')
-    if packet.get('version')!='1.3.0':
+    if packet.get('version') not in ('1.3.0','1.3.1'):
         result=arithmetic.publication(raw)
         result.update(source_capture_status='pending_original_schedule_source_capture',publication_history_verified=False,investment_authority=False)
         return result

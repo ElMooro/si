@@ -242,6 +242,7 @@ def fetch_fmp_quote(ticker):
 # finding anything after the SEC renamed the forms ("SC 13D" -> "SCHEDULE 13D", structured filings) and had no
 # trigger since August. It now reads that bank: one fetcher for 13D/13G, this engine only scores the activists.
 STAKES_MONTH = "data/warm/stakes-harvest/months/%s.json.gz"
+HISTORY_DAYS = 150            # how far back a position's earlier filings are looked for
 # words that identify each curated activist on the filing's cover (the bank keeps the names, often no filer CIK)
 ACTIVIST_WORDS = {
     "Elliott Investment Management": ["ELLIOTT INVESTMENT", "ELLIOTT ASSOCIATES", "ELLIOTT MANAGEMENT", "ELLIOTT INTERNATIONAL"],
@@ -264,8 +265,9 @@ ACTIVIST_WORDS = {
 }
 
 
-def bank_rows(days_back, today):
-    """The stakes bank's 13D rows filed in the last `days_back` days, newest first; None when the bank is unreadable."""
+def bank_rows(days_back, today, forms="13D"):
+    """The stakes bank's 13D rows filed in the last `days_back` days, newest first; None when the bank is unreadable.
+    forms="13" also gives the 13Gs, which can hold a position's earlier stake."""
     import gzip
     months = sorted({(today - dt.timedelta(days=d)).strftime("%Y-%m") for d in range(0, days_back + 1)})
     since = (today - dt.timedelta(days=days_back)).isoformat()
@@ -278,7 +280,7 @@ def bank_rows(days_back, today):
         except Exception:  # noqa: BLE001 - a month not banked yet
             continue
         for r in doc.get("rows") or []:
-            if isinstance(r, dict) and "13D" in str(r.get("form") or "").upper() and str(r.get("filed") or "") >= since:
+            if isinstance(r, dict) and forms in str(r.get("form") or "").upper() and str(r.get("filed") or "") >= since:
                 rows.append(r)
     if not read:
         return None
@@ -302,6 +304,44 @@ def activist_of(r):
             if w in names and w not in issuer:          # an activist's own listed fund is not a target
                 return act
     return None
+
+
+def _num(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
+
+
+def _filed_key(r):
+    """Order of filings on one position: the day, then the amendment number (the first filing has none)."""
+    return (str(r.get("filed") or "")[:10], _num(r.get("amendment")) or 0, str(r.get("accession") or ""))
+
+
+def _moved(new, old):
+    """How a stake changed between two filings: down, diluted (smaller share of the company, no fewer shares), up, same,
+    or None when the filings do not say."""
+    p1, p0, s1, s0 = _num(new.get("pct")), _num(old.get("pct")), _num(new.get("shares")), _num(old.get("shares"))
+    if s1 is not None and s0 is not None and s1 < s0:
+        return "down"
+    if p1 is None or p0 is None:
+        return None if s1 is None or s0 is None else ("up" if s1 > s0 else "same")
+    if p1 < p0:
+        return "diluted" if s1 is not None and s0 is not None else "down"
+    return "up" if p1 > p0 else "same"
+
+
+def stake_direction(newest, earlier, first_in_window):
+    """The direction of a position from its newest filing. An amendment reports sales as readily as purchases, so it is
+    a buy signal only when an earlier filing shows the stake did not fall; with no earlier filing it is unknown."""
+    if _num(newest.get("pct")) == 0 or _num(newest.get("shares")) == 0:
+        return "down"
+    moves = [_moved(newest, r) for r in (earlier, first_in_window) if r is not None and r is not newest]
+    for word in ("down", "diluted"):
+        if word in moves:
+            return word
+    known = [m for m in moves if m]
+    if known:
+        return known[0]
+    amended = "/A" in str(newest.get("form") or "").upper() or newest.get("amendment")
+    return "unknown" if moves or amended else "new"
 
 
 # =====================================================================
@@ -488,9 +528,24 @@ def lambda_handler(event, context):
         rows = []
     else:
         n_fetch_ok = len([a for a in ACTIVISTS if a["cik"]])
-    quotes = {}
-    for r in rows:
+    # One position counts once: the newest filing by an activist on a company stands for it. The filings before it, back
+    # to HISTORY_DAYS in the same bank, say whether the stake rose or fell.
+    history = {}
+    for r in (bank_rows(HISTORY_DAYS, today, forms="13") or []) if rows else []:
         act = activist_of(r)
+        if act:
+            history.setdefault((act["name"], str(r.get("issuer_cik") or r.get("issuer"))), []).append(r)
+    for filings in history.values():
+        filings.sort(key=_filed_key)
+    seen, not_scored = set(), []
+    quotes = {}
+    for r in sorted(rows, key=_filed_key, reverse=True):
+        act = activist_of(r)
+        if act:
+            position = (act["name"], str(r.get("issuer_cik") or r.get("issuer")))
+            if position in seen:
+                continue
+            seen.add(position)
         target_cik = str(r.get("issuer_cik") or "") or None
         ticker = cik_to_ticker(target_cik) if target_cik else None
         try:
@@ -510,8 +565,22 @@ def lambda_handler(event, context):
             continue
         if ticker and ticker not in quotes:
             quotes[ticker] = fetch_fmp_quote(ticker)
-        all_setups.append(dict(base, activist_name=act["name"], activist_cik=act["cik"], tier=act["tier"],
-                               market_data=quotes.get(ticker)))
+        before = [x for x in history.get(position) or [] if _filed_key(x) < _filed_key(r)]
+        window = [x for x in rows if activist_of(x) is act and str(x.get("issuer_cik") or x.get("issuer")) == position[1]]
+        first = min(window, key=_filed_key)
+        direction = stake_direction(r, before[-1] if before else None, first)
+        setup = dict(base, activist_name=act["name"], activist_cik=act["cik"], tier=act["tier"], market_data=quotes.get(ticker),
+                     stake_direction=direction, n_filings_in_window=len(window),
+                     pct_owned_first_in_window=first.get("pct"), first_in_window_date=str(first.get("filed"))[:10],
+                     pct_owned_previous=before[-1].get("pct") if before else None, shares_previous=before[-1].get("shares") if before else None,
+                     previous_filing_date=str(before[-1].get("filed"))[:10] if before else None)
+        if direction in ("new", "up", "same"):
+            all_setups.append(setup)
+        else:
+            not_scored.append(dict(setup, composite_score=None, not_scored_because={
+                "down": "The newest filing reports a smaller stake than an earlier one, or none.",
+                "diluted": "The stake is a smaller share of the company although no shares were sold.",
+                "unknown": "An amended filing, and no earlier filing in the bank shows whether the stake rose or fell."}[direction]))
 
     # Count activists per target (multi-activist detection)
     by_ticker = {}
@@ -596,7 +665,8 @@ def lambda_handler(event, context):
 
     output = {
         "engine": "activist-13d",
-        "version": "2.0.0",
+        "version": "2.0.1",
+        "stakes_not_scored": not_scored,
         "new_13d_all_filers": other_13d[:200],
         "source_rows_read": len(rows),
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
@@ -605,6 +675,8 @@ def lambda_handler(event, context):
         "signal_strength": signal_strength,
         "summary": {
             "n_total_setups": len(all_setups),
+            "n_stakes_cut": sum(1 for s in not_scored if s["stake_direction"] == "down"),
+            "n_not_scored": len(not_scored),
             "n_fresh_tier_a": len(fresh_a),
             "n_multi_activist": sum(1 for s in top if s["n_activists_in_target"] >= 2),
             "activists_tracked": len(ACTIVISTS),
@@ -630,8 +702,8 @@ def lambda_handler(event, context):
                               else "### No active activist 13D setups in queue\n\n"
                                    "The curated 18-name activist roster (Elliott, Trian, Starboard, "
                                    "Pershing Square, Icahn, ValueAct, Engine, JANA, Third Point, "
-                                   "RC Ventures and others) currently has no SC 13D or SC 13D/A "
-                                   "filings in the past 21 trading days. This is a *waiting* state, "
+                                   "RC Ventures and others) has reported no new or larger stake "
+                                   "in the past 21 days. This is a *waiting* state, "
                                    "not a negative signal -- activist filings cluster in unpredictable "
                                    "waves, and the Brav-Jiang-Partnoy-Thomas (2008) edge of +6 to +12 % "
                                    "alpha over 12 months only triggers when a fresh tier-A filing "
@@ -646,7 +718,8 @@ def lambda_handler(event, context):
         "methodology": (
             "Read every Schedule 13D and 13D/A filed in the past 21 days from the stakes bank "
             "(justhodl-stakes-harvest reads each structured filing from EDGAR). Match the curated activists "
-            "by filer CIK or the names on the cover. Map target CIK to ticker via "
+            "by filer CIK or the names on the cover. One position counts once, by its newest filing; a stake that fell, "
+            "or an amendment with no earlier filing to compare, is listed in stakes_not_scored and never scored. Map target CIK to ticker via "
             "SEC company_tickers.json. Enrich with FMP /stable/quote for live price/mcap. "
             "Compute composite_score = tier_weight * age_decay * 12m_prior * multi_activist_bonus. "
             "Provide per-setup trade ticket with horizon-decayed expectations. "

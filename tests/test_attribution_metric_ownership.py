@@ -54,6 +54,12 @@ class MetricOwnership(unittest.TestCase):
     def test_confirmed_missing_ka_config_uses_explicit_read_only_seed(self):
         del self.s3.docs['data/ka-config.json'];config=self.mod.load_config();self.assertEqual(config['version'],99);self.assertTrue(config['configuration_source']['legacy_read_only_fallback']);self.assertEqual(self.s3.writes,[])
         self.mod.save_config(config);self.assertEqual(self.s3.writes,['data/ka-config.json']);self.assertFalse(self.s3.docs['data/ka-config.json']['configuration_source']['legacy_read_only_fallback'])
+    def test_wrong_labels_are_corrected_and_stored_once_and_a_typed_name_stays(self):
+        self.s3.docs['data/ka-config.json']['metrics']=[{'id':'WDTGAL','name':'Fed Agency Securities Holdings','weight':7,'flash':'green_up','enabled':False},{'id':'WSHOSHO','name':'My own name','enabled':False}]
+        self.assertEqual(self.mod.load_config()['metrics'][0]['name'],'Treasury General Account at the Fed');self.assertEqual(self.s3.writes,[])
+        with patch('urllib.request.urlopen',return_value=Reply()):self.mod.lambda_handler({},None);self.mod.lambda_handler({},None)
+        self.assertEqual(self.s3.writes.count('data/ka-config.json'),1);doc=self.s3.docs['data/ka-config.json']
+        self.assertEqual(doc['metrics'],[{'id':'WDTGAL','name':'Treasury General Account at the Fed','weight':7,'flash':'green_up','enabled':False},{'id':'WSHOSHO','name':'My own name','enabled':False}]);self.assertEqual(doc['version'],2)
     def test_access_denied_does_not_select_other_config_or_write(self):
         self.s3.denied.add('data/ka-config.json')
         with self.assertRaises(S3Error):self.mod.load_config()

@@ -51,7 +51,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/earnings-quality.json"
 SSM_STATE_KEY = "/justhodl/earnings-quality/state"
@@ -528,8 +528,9 @@ def _accounting_acquire(symbol):
     cap = number(first.get('marketCap'))
     # Preserve existing sampling/request scope; this gate does not verify USD value.
     if cap is None or cap < 2_000_000_000: return responses
+    # Nine quarters: the ninth only dates the start of the eighth (statement rows carry no startDate).
     for key, endpoint in (("income", "income-statement"), ("cash_flow", "cash-flow-statement"), ("balance_sheet", "balance-sheet-statement")):
-        responses[key] = _accounting_fetch(f"https://financialmodelingprep.com/stable/{endpoint}?symbol={q}&period=quarter&limit=8&apikey={FMP_KEY}")
+        responses[key] = _accounting_fetch(f"https://financialmodelingprep.com/stable/{endpoint}?symbol={q}&period=quarter&limit=9&apikey={FMP_KEY}")
     return responses
 
 
@@ -556,7 +557,7 @@ def lambda_handler(event=None, context=None):
          'call':None,'calls_eligible':False,'forecast_qualified':False,'sizing_eligible':False,'execution_eligible':False,
          'quality':{'status':'partial','original_provider_bytes_replayed':False,'original_sec_filings_replayed':False,
                     'point_in_time_availability_verified':False,'accounting_audit':False},
-         'methodology':'Four explicit contiguous quarters, matched income/cash-flow issuer, currency, fiscal periods and provider filing identity. Balance-sheet endpoints matched separately. Zero OCF is not an absent alias. Cash conversion uses positive NI; end-assets and average-assets formulas remain distinct.',
+         'methodology':'Four contiguous fiscal quarters (where the source states no start date, a quarter starts the day after the previous one ended), matched income/cash-flow issuer, currency, fiscal periods and provider filing identity. Balance-sheet endpoints matched separately. Zero OCF is not an absent alias. Cash conversion uses positive NI; end-assets and average-assets formulas remain distinct.',
          'sources':['data/master-ranker.json','FMP quote','FMP quarterly income-statement','FMP quarterly cash-flow-statement','FMP quarterly balance-sheet-statement'],
          'why_now':'Descriptive accounting observations only. Source replay, vintages, normalization and return predictability require further evidence.',
          'notifications_sent':0,'signals_logged':0,'run_seconds':round(time.time()-started,2)}

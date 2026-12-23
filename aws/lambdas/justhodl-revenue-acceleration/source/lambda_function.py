@@ -495,7 +495,7 @@ def _revenue_fetch(ticker,endpoint):
     if not ticker or symbol(ticker)!=ticker:return {'endpoint':endpoint,'status':'invalid_symbol_not_requested'}
     if not FMP_KEY:return {'endpoint':endpoint,'status':'credential_unavailable'}
     url='https://financialmodelingprep.com/stable/'+endpoint+'?symbol='+quote_plus(ticker)
-    if endpoint=='income-statement':url+='&period=quarter&limit=8'
+    if endpoint=='income-statement':url+='&period=quarter&limit=9'  # the ninth only dates the start of the eighth
     req=urllib.request.Request(url,headers={'apikey':FMP_KEY,'User-Agent':'JustHodl-Revenue-Observations/1.1'})
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,req,fp,code,msg,headers,newurl):return None
@@ -586,7 +586,7 @@ def lambda_handler(event=None,context=None):
     for i,(member,group) in enumerate(zip(selected,captures)):
         row=dossier(member,group,today);row['request_index']=i;records.append(row)
     prior_ref=_revenue_archive(previous_raw) if previous_raw is not None else None
-    packet={'engine':'justhodl-revenue-acceleration','version':'1.2.1','schema_version':2,'measurement_contract':CONTRACT,
+    packet={'engine':'justhodl-revenue-acceleration','version':'1.2.2','schema_version':2,'measurement_contract':CONTRACT,
         'method':'reported_statements_and_explicit_calendar_quarter_comparisons','status':'RESEARCH_ONLY','source_files':_revenue_source_identity(),
         'generated_at':datetime.now(timezone.utc).isoformat(),'acquisition_started_at':checked.isoformat(),'checked_as_of':today,
         'universe_acquisition':capture,'universe_membership':membership,'request_records':records,'previous_publication':prior_ref,
@@ -598,7 +598,7 @@ def lambda_handler(event=None,context=None):
         'call':None,'signals_logged':0,'notifications_sent':0,'private_state_read_or_written':False,
         'source_documentation':['https://site.financialmodelingprep.com/developer/docs/stable/income-statement','https://site.financialmodelingprep.com/developer/docs/cycle-times'],
         'caveats':['Every returned statement and selected/unattempted request is retained. Invalid records never become measured zero.',
-            'Changes require unique explicit comparable issuer/currency/calendar-quarter periods. Fiscal-week calendars remain unresolved.',
+            'Changes require unique explicit comparable issuer/currency/calendar-quarter periods. Where the source states no start date, a quarter starts the day after the previous fiscal quarter ended; quarters of 13 and 14 weeks are not compared.',
             'Acquired normalized statements do not recover original first-release vintages, acquisitions, FX or corporate-action adjustments.',
             'Revenue-growth acceleration is the change between comparable adjacent annual-growth rates, in percentage points; it is not a forecast.',
             'Trailing revenue requires four contiguous quarters. One quarter multiplied by four is not reported as trailing-year revenue.',

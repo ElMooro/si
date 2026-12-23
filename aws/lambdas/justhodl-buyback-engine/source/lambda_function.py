@@ -441,7 +441,7 @@ def lambda_handler(event=None, context=None):
         "capital_structure_context": capital["research_context"],
         "input_eligibility": {"share_flows_pe_and_insider_join": False},
         "calls_eligible": False, "sizing_eligible": False, "execution_eligible": False, "forecast_qualified": False,
-        "engine": "buyback-engine", "version": "1.3.0", "measurement_contract": CONTRACT,
+        "engine": "buyback-engine", "version": "1.3.1", "measurement_contract": CONTRACT,
         "call": None, "quality": {"status": "partial", "provider_originals_replayed": False,
         "point_in_time_availability_verified": False},
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),

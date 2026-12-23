@@ -52,6 +52,29 @@ def shift(value,months):
     return date(y,m,min(value.day,calendar.monthrange(y,m)[1])) if 1<=y<=9999 else None
 
 
+def quarter_starts(rows):
+    """First day of each quarter, when the source states no startDate on any row.
+
+    A quarter starts the day after the previous one ended, and only the row for the
+    previous fiscal quarter can prove that: next quarter label, right fiscal year, same
+    issuer, 11 to 18 weeks apart. Any other row stays without a start. A source that
+    states startDate anywhere is held to its own dates.
+    """
+    rows=rows if isinstance(rows,list) else [];count=len(rows);starts=[None]*count
+    if any(not isinstance(r,dict) or 'startDate' in r for r in rows):return starts
+    ends=[day(r.get('date')) for r in rows]
+    if any(e is None for e in ends) or len(set(ends))!=count:return starts
+    order=sorted(range(count),key=lambda i:ends[i],reverse=True)
+    for i,j in zip(order,order[1:]):
+        new,old=rows[i],rows[j];years=[str(r.get('fiscalYear','')) for r in (new,old)]
+        if any(r.get('period') not in ('Q1','Q2','Q3','Q4') for r in (new,old)) or any(not re.fullmatch(r'[0-9]{4}',y) for y in years):continue
+        q=int(old['period'][1])
+        if int(new['period'][1])!=q%4+1 or int(years[0])!=int(years[1])+(q==4):continue
+        if new.get('symbol')!=old.get('symbol') or new.get('cik')!=old.get('cik'):continue
+        if 77<=(ends[i]-ends[j]).days<=126:starts[i]=ends[j]+timedelta(days=1)
+    return starts
+
+
 def calculate(values,operation):
     if any(number(v) is None for v in values):return None
     try:
@@ -106,11 +129,11 @@ def universe(acquisition,limit):
             'occurrences':occurrences,'selected':selected,'request_limit':limit,'historical_membership_verified':False}
 
 
-def statement(requested,raw,index,received_at,checked_as_of):
+def statement(requested,raw,index,received_at,checked_as_of,derived_start=None):
     today=day(checked_as_of)
     if today is None:raise ValueError('Explicit check date required')
     row=raw if isinstance(raw,dict) else {};issues=[];comparison_issues=[]
-    end=day(row.get('date'));start=day(row.get('startDate'));filing=day(row.get('filingDate'))
+    end=day(row.get('date'));start=day(row.get('startDate')) or derived_start;filing=day(row.get('filingDate'))
     issuer=row.get('cik');issuer=issuer.zfill(10) if isinstance(issuer,str) and re.fullmatch(r'[0-9]{1,10}',issuer) and int(issuer) else None
     currency=row.get('reportedCurrency');currency=currency if isinstance(currency,str) and re.fullmatch(r'[A-Z]{3}',currency) else None
     period=row.get('period');fiscal=row.get('fiscalYear');fiscal=str(fiscal) if type(fiscal) is int else fiscal
@@ -122,7 +145,7 @@ def statement(requested,raw,index,received_at,checked_as_of):
     if not isinstance(fiscal,str) or not re.fullmatch(r'[0-9]{4}',fiscal) or not 1<=int(fiscal)<=9999:
         comparison_issues.append('fiscal_year_invalid');fiscal=None
     next_start=shift(start,3) if start else None
-    duration=bool(start and start.day==1 and end and next_start and next_start-timedelta(days=1)==end)
+    duration=bool(derived_start or start and start.day==1 and end and next_start and next_start-timedelta(days=1)==end)
     if not duration:comparison_issues.append('explicit_calendar_quarter_duration_unavailable')
     if not filing or not end or not end<=filing<=today:comparison_issues.append('filing_date_missing_or_invalid')
     accepted=row.get('acceptedDate');accepted_clock=clock(accepted);accepted_day=None
@@ -133,7 +156,8 @@ def statement(requested,raw,index,received_at,checked_as_of):
     invalid=[key for key in FIELDS if key in row and row[key] is not None and values[key] is None]
     rev=values['revenue'];gp=values['grossProfit']
     gross_margin=calculate([gp,rev],lambda a,b:a/b*100) if not issues and rev is not None and rev>0 else None
-    return {'source_index':index,'raw':raw,'ticker':requested,'received_at':received_at,'period_end':end.isoformat() if end else None,
+    return {**({'period_start_basis':'day_after_previous_fiscal_quarter_end'} if derived_start else {}),
+            'source_index':index,'raw':raw,'ticker':requested,'received_at':received_at,'period_end':end.isoformat() if end else None,
             'period_start':start.isoformat() if start else None,'reported_cik':issuer,'reported_currency':currency,'reported_period':period,
             'reported_fiscal_year':fiscal,'filing_date':filing.isoformat() if filing else None,'reported_accepted_at':accepted,
             'accepted_utc':accepted_clock.isoformat() if accepted_clock else None,'first_publication_at':None,
@@ -144,12 +168,22 @@ def statement(requested,raw,index,received_at,checked_as_of):
 def comparable(a,b,months):
     if a['issues'] or b['issues'] or a['comparison_issues'] or b['comparison_issues']:return False
     if (a['reported_cik'],a['reported_currency'])!=(b['reported_cik'],b['reported_currency']):return False
-    if shift(day(b['period_start']),months)!=day(a['period_start']):return False
+    if 'period_start_basis' in a and 'period_start_basis' in b:
+        # Fiscal quarters: adjacent ones must touch; a year apart they must be equally long (never 13 weeks against 14).
+        if months==3 and day(b['period_end'])+timedelta(days=1)!=day(a['period_start']):return False
+        length=lambda r:(day(r['period_end'])-day(r['period_start'])).days
+        if months==12 and abs(length(a)-length(b))>4:return False
+    elif shift(day(b['period_start']),months)!=day(a['period_start']):return False
     aq,bq=int(a['reported_period'][1]),int(b['reported_period'][1]);ay,by=int(a['reported_fiscal_year']),int(b['reported_fiscal_year'])
     return (aq==bq and ay==by+1) if months==12 else (aq==bq%4+1 and ay==by+(bq==4))
 
 
-def prior_end(row,months):
+def prior_end(row,months,rows=()):
+    if 'period_start_basis' in row and row['reported_period'] and row['reported_fiscal_year']:
+        q,y=int(row['reported_period'][1]),int(row['reported_fiscal_year'])
+        want=('Q%d'%q,str(y-1)) if months==12 else ('Q%d'%((q-2)%4+1),str(y-(q==1)))
+        found=[r['period_end'] for r in rows if (r['reported_period'],r['reported_fiscal_year'])==want]
+        return found[0] if len(found)==1 else None
     start=day(row['period_start']);next_start=shift(start,3-months) if start else None
     return (next_start-timedelta(days=1)).isoformat() if next_start and next_start>date.min else None
 
@@ -165,7 +199,7 @@ def comparisons(rows):
                 'status':'explicit_comparable_quarters_unavailable'}
         if end and unique:
             for label,months in (('yoy',12),('sequential',3)):
-                prior_date=prior_end(row,months);prior=unique_at(prior_date) if prior_date else None
+                prior_date=prior_end(row,months,rows);prior=unique_at(prior_date) if prior_date else None
                 if prior and comparable(row,prior,months):
                     values={field:{'absolute_change':calculate([row['values'][field],prior['values'][field]],lambda a,b:a-b),
                                    'pct_positive_base':percentage(row['values'][field],prior['values'][field])} for field in FIELDS}
@@ -177,7 +211,7 @@ def comparisons(rows):
             # A trailing-year total needs four contiguous, identified quarters.
             trailing=[row]
             for _ in range(3):
-                prior_date=prior_end(trailing[-1],3);prior=unique_at(prior_date) if prior_date else None
+                prior_date=prior_end(trailing[-1],3,rows);prior=unique_at(prior_date) if prior_date else None
                 if prior is None or not comparable(trailing[-1],prior,3):break
                 trailing.append(prior)
             if len(trailing)==4:
@@ -204,14 +238,15 @@ def dossier(member,acquisitions,checked_as_of):
     ticker=member['ticker'];by_endpoint={a['endpoint']:a for a in acquisitions}
     if len(by_endpoint)!=len(acquisitions):raise ValueError('Repeated endpoint')
     income=by_endpoint.get('income-statement',{'status':'not_requested'});parsed=original(income)
-    rows=[statement(ticker,row,i,income['received_at'],checked_as_of) for i,row in enumerate(parsed)] if isinstance(parsed,list) else []
+    starts=quarter_starts(parsed)
+    rows=[statement(ticker,row,i,income['received_at'],checked_as_of,starts[i]) for i,row in enumerate(parsed)] if isinstance(parsed,list) else []
     quote=original(by_endpoint.get('quote',{'status':'not_requested'}))
     return {'ticker':ticker,'universe_member':member,'acquisitions':acquisitions,'statement_observations':rows,'period_comparisons':comparisons(rows),
             'quote_records':quote if isinstance(quote,list) else [],'universe_market_cap_reported':member['raw'].get('market_cap'),
             'source_population_status':{k:'received_array' if isinstance(original(a),list) else 'received_non_array' if a.get('status')=='received' else a.get('status') for k,a in by_endpoint.items()},
             'call':None,'score':None,'tier':None,'calls_eligible':False,'forecast_qualified':False,'sizing_eligible':False,'execution_eligible':False,
             'source_family':'FMP income statements; shared with Earnings Quality and other fundamental engines','independent_evidence_eligible':False,
-            'measurement_limits':'Explicit calendar quarters only. 52/53-week alignment, original filing vintages, amendments, acquisitions, FX and corporate-action continuity remain unverified. EPS percentages require a positive base; basic and diluted EPS remain separate. No beat, free-cash-flow, accumulation or return claim.'}
+            'measurement_limits':'Calendar or fiscal quarters. Where the source states no start, a quarter starts the day after the previous fiscal quarter ended; 13 and 14 week quarters are not compared. Original filing vintages, amendments, acquisitions, FX and corporate-action continuity remain unverified. EPS percentages require a positive base; basic and diluted EPS remain separate. No beat, free-cash-flow, accumulation or return claim.'}
 
 
 def occurrence_keys(selected):

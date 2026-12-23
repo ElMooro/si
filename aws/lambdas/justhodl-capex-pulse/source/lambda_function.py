@@ -97,7 +97,7 @@ def _usd_per(ccy):
 
 def _fmp_cf(sym):
     url = ("https://financialmodelingprep.com/stable/cash-flow-statement"
-           "?symbol=%s&period=quarter&limit=8&apikey=%s" % (sym, FMP))
+           "?symbol=%s&period=quarter&limit=9&apikey=%s" % (sym, FMP))   # the ninth only dates the start of the eighth
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "jh/1"}), timeout=20) as r:
         return decode(r.read())
 
@@ -363,7 +363,7 @@ def lambda_handler(event=None,context=None):
             point=previous
         else:point['previous_same_day_original']=previous
     history[today]=point
-    doc={'engine':'justhodl-capex-pulse','version':'1.2.0','measurement_contract':CONTRACT,
+    doc={'engine':'justhodl-capex-pulse','version':'1.2.1','measurement_contract':CONTRACT,
          'generated_at':datetime.now(timezone.utc).isoformat(timespec='seconds'),'call':None,
          'calls_eligible':False,'forecast_qualified':False,'sizing_eligible':False,'execution_eligible':False,
          'quality':{'status':'partial','annual_comparability_verified':False,'provider_originals_replayed':False,
@@ -373,7 +373,7 @@ def lambda_handler(event=None,context=None):
          'market':dict(market,universe='Existing top-%d market-cap request plan plus hyperscalers'%N_TOP),
          'macro_intentions':_fred_intentions(),'capex_intentions_v':'2.0','hyperscalers':hyper,'sectors':sectors,
          'boards':{'top_accelerators':[],'top_cutters':[]},'rows':rows,'excluded_outliers':[], 'fx_converted':[],
-         'method':'Whole received statement rows retained. Annual amounts require explicit contiguous quarter durations, one issuer and currency. Local-currency annual changes remain local. USD cohorts require identical windows and unambiguous CIKs; foreign spending is not translated with present-day FX. Market-cap intensity and forecast boards remain unavailable. Provider original HTTP/SEC and first-publication replay are unverified.'}
+         'method':'Whole received statement rows retained. Annual amounts require four contiguous fiscal quarters, one issuer and currency; where the source states no start date a quarter starts the day after the previous one ended. Local-currency annual changes remain local. USD cohorts require identical windows and unambiguous CIKs; foreign spending is not translated with present-day FX. Market-cap intensity and forecast boards remain unavailable. Provider original HTTP/SEC and first-publication replay are unverified.'}
     # Serialize both complete candidates before any write; no default=str or NaN.
     history_bytes=json.dumps(history,allow_nan=False,separators=(',',':')).encode()
     output_bytes=json.dumps(doc,allow_nan=False,separators=(',',':')).encode()

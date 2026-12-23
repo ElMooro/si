@@ -42,6 +42,29 @@ def shift(value, months):
     return date(year, month, min(value.day, calendar.monthrange(year, month)[1]))
 
 
+def quarter_starts(rows):
+    """First day of each quarter, when the source states no startDate on any row.
+
+    A quarter starts the day after the previous one ended, and only the row for the
+    previous fiscal quarter can prove that: next quarter label, right fiscal year, same
+    issuer, 11 to 18 weeks apart. Any other row stays without a start. A source that
+    states startDate anywhere is held to its own dates.
+    """
+    rows=rows if isinstance(rows,list) else [];count=len(rows);starts=[None]*count
+    if any(not isinstance(r,dict) or 'startDate' in r for r in rows):return starts
+    ends=[day(r.get('date')) for r in rows]
+    if any(e is None for e in ends) or len(set(ends))!=count:return starts
+    order=sorted(range(count),key=lambda i:ends[i],reverse=True)
+    for i,j in zip(order,order[1:]):
+        new,old=rows[i],rows[j];years=[str(r.get('fiscalYear','')) for r in (new,old)]
+        if any(r.get('period') not in ('Q1','Q2','Q3','Q4') for r in (new,old)) or any(not re.fullmatch(r'[0-9]{4}',y) for y in years):continue
+        q=int(old['period'][1])
+        if int(new['period'][1])!=q%4+1 or int(years[0])!=int(years[1])+(q==4):continue
+        if new.get('symbol')!=old.get('symbol') or new.get('cik')!=old.get('cik'):continue
+        if 77<=(ends[i]-ends[j]).days<=126:starts[i]=ends[j]+timedelta(days=1)
+    return starts
+
+
 def change(value, base):
     if number(value) is None or number(base) is None or value < 0 or base <= 0: return None
     return number(100 * (value / base - 1))
@@ -119,9 +142,10 @@ def stock(symbol, acquisition, context, as_of):
            'sizing_eligible': False, 'execution_eligible': False,
            'measurement_limits': 'Provider-reported DIO; calculation inputs and methodology unverified. Per-share growth is not total revenue growth. Calendar/issuer alignment does not establish first-release availability, depletion, demand, shortage or return predictability.'}
     if not isinstance(source, list): return out
+    derived = quarter_starts(source)
     for i, row in enumerate(source):
         d = day(row.get('date')) if isinstance(row, dict) else None
-        start = day(row.get('startDate')) if isinstance(row, dict) else None
+        start = (day(row.get('startDate')) if isinstance(row, dict) else None) or derived[i]
         value = number(row.get('daysOfInventoryOutstanding')) if isinstance(row, dict) else None
         issues = []
         if not isinstance(row, dict) or row.get('symbol') != symbol: issues.append('explicit_symbol_mismatch_or_missing')
@@ -140,6 +164,11 @@ def stock(symbol, acquisition, context, as_of):
                status='reported_dio_only' if value is not None else 'latest_value_unavailable')
     prior_date = shift(current, -12)
     prior = next((r for r in ordered if prior_date and r['date'] == prior_date.isoformat()), None)
+    if derived[latest['source_row']]:
+        # The source states no quarter starts: the pair is the same fiscal quarter one fiscal year earlier.
+        prior = next((r for r in ordered if r['original'].get('period') == original.get('period')
+                      and str(r['original'].get('fiscalYear')) == str(int(original['fiscalYear'])-1)), None)
+        prior_date = day(prior['date']) if prior else None
     pair = {'status': 'explicit_comparable_calendar_quarters_unavailable', 'current_source_row': latest['source_row'],
             'prior_source_row': prior['source_row'] if prior else None, 'current_date': latest['date'],
             'prior_date': prior_date.isoformat() if prior_date else None, 'issuer_cik': None}
@@ -147,13 +176,24 @@ def stock(symbol, acquisition, context, as_of):
     if value is None or prior is None or prior['issues']: return out
     old = prior['original']; start = day(latest['start_date']); old_start = day(prior['start_date'])
     cik = str(original.get('cik', '')).lstrip('0'); old_cik = str(old.get('cik', '')).lstrip('0')
+    if derived[latest['source_row']]:
+        # Quarters of unequal length (13 and 14 weeks) are not comparable, and a zero may be a blank stored as zero.
+        # The provider's metric rows carry no issuer number; when they do, the two must agree.
+        if not old_start or abs((current-start).days-(day(prior['date'])-old_start).days) > 4 or cik != old_cik: return out
+        if value == 0: pair['status'] = 'zero_inventory_days_unverified'; return out
+        pair.update(status='same_fiscal_quarter_one_year_earlier', issuer_cik=cik or None)
+        return paired(out, value, prior, original)
     # Do not infer statement duration from an array offset or a quarter label alone.
     following = shift(start, 3) if start else None
     if not (cik and cik.isdigit() and len(cik) <= 10 and cik == old_cik and start and start.day == 1
             and following and following-timedelta(days=1) == current and shift(start, -12) == old_start
             and original.get('period') in ('Q1','Q2','Q3','Q4') and original.get('period') == old.get('period')): return out
-    pct = change(value, prior['value']); delta = number(value-prior['value'])
     pair.update(status='exact_reported_annual_quarter_pair', issuer_cik=cik)
+    return paired(out, value, prior, original)
+
+
+def paired(out, value, prior, original):
+    old = prior['original']; pct = change(value, prior['value']); delta = number(value-prior['value'])
     out.update(dio_4q_ago=prior['value'], dio_chg_pct=pct, dio_change_days=delta, status='reported_dio_calendar_pair')
     currency = original.get('reportedCurrency')
     if isinstance(currency, str) and re.fullmatch('[A-Z]{3}', currency) and currency == old.get('reportedCurrency'):
