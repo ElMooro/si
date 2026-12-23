@@ -2,6 +2,7 @@
 """ops 15737 - read the four publishers changed since the first run (Kazakhstan, Latin America, the Bundesbank, New Zealand), rebuild their provider
 series, then wire the blank ECONOMICS watchlist rows the third round answers (reviewed by hand, ops_15737_picks.json) with ops_10370's own
 routine: alias map backed up, rows read back, silent ones out."""
+import base64
 import importlib.util as iu
 import io
 import json
@@ -14,6 +15,7 @@ import zipfile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NEW = ["ns-kazakhstan", "ns-latin-america", "ns-germany-bundesbank", "ns-new-zealand"]
+HEAVY = ["ns-imf-prices", "ns-imf-money", "ns-imf-trade", "ns-imf-gdp", "ns-un-accounts", "ns-ilo", "ns-africa", "ns-world-gem", "ns-uk-ons"]
 
 
 def main():
@@ -25,12 +27,16 @@ def main():
     while True:
         g = lam.get_function(FunctionName="justhodl-national-stats")
         z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(g["Code"]["Location"], timeout=60).read()))
-        if g["Configuration"].get("LastUpdateStatus") == "Successful" and all(z.read(f.name) == f.read_bytes() for f in src.glob("ns_*")):
+        if g["Configuration"].get("LastUpdateStatus") == "Successful" and all(z.read(f.name) == f.read_bytes() for f in list(src.glob("ns_*")) + [src / "lambda_function.py"]):
             break
-        if time.time() - t > 900:
+        if time.time() - t > 2100:
             sys.exit("the function is not the committed one yet")
         time.sleep(20)
-    for fn, ev in (("justhodl-national-stats", {"only": NEW}), ("justhodl-provider-series", {"providers": NEW, "no_chain": True})):
+    for ev in ({"only": NEW + HEAVY, "force": True}, {"only": HEAVY}):         # the heaviest day there can be, then an ordinary one: the memory each takes
+        x = lam.invoke(FunctionName="justhodl-national-stats", LogType="Tail", Payload=json.dumps(ev).encode())
+        tail = base64.b64decode(x.get("LogResult") or "").decode("utf-8", "replace")
+        print(x["Payload"].read()[:300], tail[tail.find("REPORT"):][50:260])
+    for fn, ev in (("justhodl-provider-series", {"providers": NEW, "no_chain": True})):
         print(fn, lam.invoke(FunctionName=fn, Payload=json.dumps(ev).encode())["Payload"].read()[:500])
     spec = iu.spec_from_file_location("w70", ROOT / "aws/ops/STAGED/ops_10370_wire_econ_matches.py")
     W = iu.module_from_spec(spec)

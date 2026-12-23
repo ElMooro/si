@@ -8,6 +8,8 @@ Run: once a day.  Publishers are read side by side, each one's own tables one af
 fails keeps what the bank already holds, an older date a publisher no longer serves is kept, and a bank document is written only
 when its content changed.  When time runs short the run hands the publishers that are left to one more run (bounded by chain_guard).
 """
+import ctypes
+import gc
 import gzip
 import hashlib
 import json
@@ -23,11 +25,13 @@ import chain_guard
 import ns_build as B
 import ns_read as R
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")
 WORKERS = int(os.environ.get("NS_WORKERS", "8"))
+HEAVY = {"imf", "unna", "ilo", "africa", "buba"}                         # hundreds of thousands of readings at a time: two of these at once, no more
+HEAVY_WORKERS = 2
 s3 = boto3.client("s3")
 
 
@@ -57,10 +61,38 @@ def put_json(key, doc, gz=False, cache="public, max-age=300"):
     return len(raw)
 
 
+def mark_of(e):
+    m = R.stamp(e)
+    return m and m + ":" + hashlib.md5(json.dumps(e, sort_keys=True).encode()).hexdigest()[:8]
+
+
+def unchanged(pub, before):
+    """Every file this publisher is read from is the one read last time: its last row stands and its bank is not even opened."""
+    stamps = (before or {}).get("stamps") or {}
+    if not before or not before.get("series") or len(stamps) < len(pub["reads"]):
+        return False
+    try:
+        return all(stamps.get(e["t"]) and stamps[e["t"]] == mark_of(e) for e in pub["reads"])
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def tidy():
+    """Hand freed memory back between publishers."""
+    gc.collect()
+    try:
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def one(pub, deadline, before=None, force=False):
     """Read one publisher and bank it.  Returns its status row.  `before` is its last row: a file of our own bank that has not changed
     since is not read again."""
     t0 = time.time()
+    if not force and unchanged(pub, before):
+        return dict({k: v for k, v in before.items() if k != "written"}, read_at=now(), seconds=round(time.time() - t0), calls=0, tables=len(pub["reads"]), tables_failed=0, tables_left=0,
+                    tables_unchanged=len(pub["reads"]), errors=[])
     net = R.Net(gap=pub["gap"], deadline=deadline)
     got, errs, left, same = [], [], 0, 0
     stamps = dict((before or {}).get("stamps") or {}) if not force else {}
@@ -72,12 +104,10 @@ def one(pub, deadline, before=None, force=False):
             left += 1
             continue
         try:
-            mark = R.stamp(e)
-            if mark:
-                mark += ":" + hashlib.md5(json.dumps(e, sort_keys=True).encode()).hexdigest()[:8]
-                if stamps.get(e["t"]) == mark and old.get("series"):
-                    same += 1
-                    continue
+            mark = mark_of(e)
+            if mark and stamps.get(e["t"]) == mark and old.get("series"):
+                same += 1
+                continue
             rows = R.READ[e["k"]](net, dict(e, home=pub.get("home"), have=e["t"] in held))
             if rows:
                 got += [dict(s, src=e["t"].split("/")[-1]) for s in rows]
@@ -124,10 +154,18 @@ def lambda_handler(event=None, context=None):
         put_json(STATUS, doc)
         return doc
 
-    with ThreadPoolExecutor(WORKERS) as ex:
+    def work(q):
+        if time.time() > deadline - 60:
+            return None
+        try:
+            return one(q, deadline, rows.get(q["slug"]), bool(event.get("force")))
+        finally:
+            tidy()
+
+    with ThreadPoolExecutor(max(1, WORKERS - HEAVY_WORKERS)) as ex, ThreadPoolExecutor(HEAVY_WORKERS) as big:
         fut = {}
         for p in todo:
-            fut[ex.submit(lambda q: one(q, deadline, rows.get(q["slug"]), bool(event.get("force"))) if time.time() < deadline - 60 else None, p)] = p
+            fut[(big if any(e["k"] in HEAVY for e in p["reads"]) else ex).submit(work, p)] = p
         for f in as_completed(fut):
             p = fut[f]
             try:

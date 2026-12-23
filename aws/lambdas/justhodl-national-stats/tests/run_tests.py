@@ -323,6 +323,9 @@ class RoundThree(unittest.TestCase):
             first = L.one(pub, 9e12)
             second = L.one(pub, 9e12, first)
             self.assertEqual((read, second["tables_unchanged"], second["series"]), (["WEO"], 1, first["series"]))
+            L.get_json = lambda k: self.fail("the bank of an unchanged publisher was opened")
+            self.assertEqual(L.one(pub, 9e12, second)["tables_unchanged"], 1)
+            self.assertFalse(L.unchanged(dict(pub, reads=pub["reads"] + [{"k": "imf", "t": "CPI", "c": "prices"}]), second))
         finally:
             L.get_json, L.put_json, R.stamp, R.READ["imf"] = keep
 
