@@ -52,6 +52,12 @@ def main():
             return out
         with ThreadPoolExecutor(12) as ex:
             hits = sorted(h for x in ex.map(one, keys) for h in x)
+        C = {"AE": "ARE", "BR": "BRA", "CA": "CAN", "CN": "CHN", "IQ": "IRQ", "IR": "IRN", "RU": "RUS", "SA": "SAU"}
+        for key in [k for k in keys if "/international/" in k]:
+            for sid, s in get(key).items():
+                for cc, iso in C.items():
+                    if sid == "eia:international:1.%s.c.57" % iso:
+                        r.log("%sCOP TradingView %s | %s | %s %s | from %s | %s" % (cc, WANT[cc + "COP"][1] / 1000, s.get("n"), s.get("u"), s.get("f"), (s.get("o") or [["?"]])[0][0], (s.get("o") or [])[-8:]))
         for h in hits[:120]:
             r.log("%s %s" % h)
         r.ok("%d hits" % len(hits))
