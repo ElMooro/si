@@ -11,7 +11,7 @@ DOLLAR BONDS  Emerging: the average of four long-lived emerging market bond fund
             included.  Frontier, and emerging without frontier: built bond by bond from BlackRock's own dated holdings
             (eb_bonds), countries weighted equally.  Yields and spreads over Treasuries come from the same bonds.
 LOCAL BONDS  Emerging: fund prices in dollars and the yield of a local-currency fund's bonds.  Frontier: no price index is
-            published free, so only the yields, from the IMF.
+            published free; two frontier local-currency funds' prices since March 2022, and yields from the IMF.
 
 Nothing is estimated: a member with no price is left out and counted.  Reads the warehouse first (currencies, Treasury curve,
 S&P 500), asks BlackRock only for days it does not hold yet, and keeps every download in a private bank, em-baskets-bank/v1/.
@@ -35,7 +35,7 @@ import eb_core as C
 import eb_holdings as H
 import eb_lists as L
 
-ENGINE, VERSION = "justhodl-em-baskets", "1.0.1"
+ENGINE, VERSION = "justhodl-em-baskets", "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST, LIB = "data/em-baskets.json", "data/em-baskets/history.json", "data/warm/em-baskets/series.json.gz"
 BANK = "em-baskets-bank/v1/"
@@ -48,7 +48,7 @@ EMBI = "https://cdn.bancentral.gov.do/documents/entorno-internacional/documents/
 IMF = "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR/%s.%s.M"
 IMF_KINDS = {"bill": "GSTBILY_RT_PT_A_PT", "bond": "S13BOND_RT_PT_A_PT"}
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=0&period2=%d&interval=1d&events=div"
-FUNDS = E.EARLY_FUNDS + ("EMB", E.LOCAL_OLD, E.LOCAL_NEW, "CEW")
+FUNDS = E.EARLY_FUNDS + ("EMB", E.LOCAL_OLD, E.LOCAL_NEW, "CEW") + E.FRONTIER_LOCAL + (E.FRONTIER_FUND,)
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Encoding": "gzip"}
 
 
@@ -253,7 +253,7 @@ class Inputs:
     def funds(self):
         out = {}
         for t in FUNDS:
-            v = self.kept("funds/" + t, lambda t=t: yahoo_rows(http(YAHOO % (t, int(self.now.timestamp())), 45)), 0, lambda v: len(v) > 1000)
+            v = self.kept("funds/" + t, lambda t=t: yahoo_rows(http(YAHOO % (t, int(self.now.timestamp())), 45)), 0, lambda v: len(v) > 900)
             if v:
                 out[t] = [tuple(x) for x in v]
             time.sleep(0.3)

@@ -102,7 +102,7 @@ def main():
                 page.click("#em-mode [data-k='level']")
                 page.click("#em-group [data-k='spreads']")
                 y = page.evaluate(STATE_JS)
-                check(y.get("lines") == 2, "%s: spreads draw" % label)
+                check(y.get("lines") == 3, "%s: spreads draw" % label)
                 shot("spreads")
                 for s in ("board", "map", "members", "tests"):
                     page.evaluate("s => document.getElementById('s-' + s).scrollIntoView()", s)

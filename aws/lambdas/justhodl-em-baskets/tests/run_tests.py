@@ -297,7 +297,7 @@ def fake_http(asked):
         asked.append(url)
         if "yahoo" in url:
             r = random.Random(url[50:62])
-            first = "1995-01-02" if any(t in url for t in E.EARLY_FUNDS) else "2008-01-02"
+            first = "1995-01-02" if any(t in url for t in E.EARLY_FUNDS) else "2022-03-07" if "0P0" in url else "2008-01-02"
             ds, v = weekdays(first, "2026-12-22"), 10.0
             out = []
             for _d in ds:
@@ -334,7 +334,7 @@ def the_engine_writes_the_page_the_history_and_the_library():
         assert set(doc["tests"][k]) == {"drop", "trend", "year"}
     assert "holdings EMB" in doc["notes"] and "embi" in doc["notes"]                  # what could not be read is said
     ids = [s["id"] for s in lib["series"]]
-    assert set(ids) == set(E.LINES) and all(len(s["obs"]) > 12 and s["obs"] == sorted(s["obs"]) for s in lib["series"])
+    assert set(ids) == set(E.LINES) - {"EMBI"} and all(len(s["obs"]) > 12 and s["obs"] == sorted(s["obs"]) for s in lib["series"])
     assert set(hist["s"]) == set(ids) | {"SPX"} and len(hist["s"]["EMFX"]["p"]) < 3000
     assert len(doc["read"]) == 3
     assert not any("em-baskets-bank" in k for k in (F.DOC, F.HIST, F.LIB))

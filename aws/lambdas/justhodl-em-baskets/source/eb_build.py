@@ -21,6 +21,8 @@ FX_FIRST, FX_DAILY = "1994-12", "2008-02"
 BOND_DAILY = "2025-12"
 EARLY_FUNDS = ("FNMIX", "PREMX", "SCEMX", "PEBIX")
 LOCAL_OLD, LOCAL_NEW = "PELBX", "EMLC"
+FRONTIER_LOCAL = ("0P0001O2AU", "0P0001IG2X")        # dollar classes of Global Evolution Frontier Local Markets and Aktia EM Frontier Bond+, on Yahoo since March 2022
+FRONTIER_FUND = "0P0001CGIT"                         # abrdn Frontier Markets Bond, dollar class: a check, not a part of the basket
 WIN = ("1D", "1W", "1M", "3M", "6M", "YTD", "1Y")
 
 # id: (name, short name, group, what, unit, is a level (percent change) or a rate (difference), a rise is bad)
@@ -31,10 +33,12 @@ LINES = {
     "FMUSD": ("Frontier market dollar bonds, with interest", "Frontier dollar bonds", "fm", "usd", "index", True, False),
     "EMXUSD": ("Emerging market dollar bonds without the frontier countries, with interest", "EM dollar bonds without frontier", "em", "usd", "index", True, False),
     "EMLCL": ("Emerging market local currency bonds in dollars, with interest", "EM local currency bonds", "em", "local", "index", True, False),
-    "EMSPR": ("Emerging market dollar bonds: yield above US Treasuries", "EM spread", "em", "usd", "%", False, True),
-    "FMSPR": ("Frontier market dollar bonds: yield above US Treasuries", "Frontier spread", "fm", "usd", "%", False, True),
-    "EMYLD": ("Emerging market dollar bonds: yield", "EM dollar yield", "em", "usd", "%", False, True),
-    "FMYLD": ("Frontier market dollar bonds: yield", "Frontier dollar yield", "fm", "usd", "%", False, True),
+    "FMLCL": ("Frontier market local currency bonds in dollars, with interest", "Frontier local currency bonds", "fm", "local", "index", True, False),
+    "EMSPR": ("Emerging market dollar bonds: yield above US Treasuries, middle country", "EM spread", "em", "usd", "%", False, True),
+    "FMSPR": ("Frontier market dollar bonds: yield above US Treasuries, middle country", "Frontier spread", "fm", "usd", "%", False, True),
+    "EMBI": ("J.P. Morgan EMBI Global Diversified spread over US Treasuries", "J.P. Morgan EMBI spread", "em", "usd", "%", False, True),
+    "EMYLD": ("Emerging market dollar bonds: yield, middle country", "EM dollar yield", "em", "usd", "%", False, True),
+    "FMYLD": ("Frontier market dollar bonds: yield, middle country", "Frontier dollar yield", "fm", "usd", "%", False, True),
     "EMLYLD": ("Emerging market local currency bonds: yield", "EM local yield", "em", "local", "%", False, True),
     "FMLYLD": ("Frontier market local government yields, middle country", "Frontier local yield", "fm", "local", "%", False, True),
     "EMFXALL": ("Emerging market currencies with the pegged ones", "EM currencies with pegs", "em", "fx", "index", True, False),
@@ -80,7 +84,7 @@ def fx_members(table, pegs):
 
 
 def breadth(px, members, days):
-    """[(day, percent of members above their level a year before)] at month ends"""
+    """[(day, percent of members above their level a year before)]"""
     out = []
     for d in days:
         up = n = 0
@@ -265,7 +269,7 @@ def build(inp, generated):
         b = C.basket(px, fx_members(table, pegs), FX_FIRST, last, FX_DAILY, cal)
         fxb[key] = b
         S[key] = list(zip(b["d"], b["v"]))
-    me_days = [C.month_end(m) for m in C.months_between("1995-12", C.month_add(last[:7], -1))] + [last]
+    me_days = [C.month_end(m) for m in C.months_between("1995-12", "2008-12")] + [d for d in cal if d >= "2009-01-01"]
     S["EMFXUP"] = breadth(px, fx_members(L.EM, False), me_days)
     S["FMFXUP"] = breadth(px, fx_members(L.FM, False), me_days)
 
@@ -287,10 +291,14 @@ def build(inp, generated):
         S["EMUSD"] = splice(fund_average(funds, EARLY_FUNDS, "2008-01"), emb)
     if funds.get(LOCAL_NEW):
         S["EMLCL"] = splice(rebased(funds[LOCAL_OLD]) if funds.get(LOCAL_OLD) else [], funds[LOCAL_NEW])
+    if all(funds.get(k) for k in FRONTIER_LOCAL):
+        S["FMLCL"] = fund_average(funds, FRONTIER_LOCAL, max(funds[k][-1][0] for k in FRONTIER_LOCAL)[:7])
     gy = {"EM": B.group_yields(t, em), "FM": B.group_yields(t, fm)}
     for g, q in gy.items():
-        S[g + "SPR"] = [(d, x["s"]) for d, x in q]
-        S[g + "YLD"] = [(d, x["y"]) for d, x in q]
+        S[g + "SPR"] = [(d, x["smed"]) for d, x in q]
+        S[g + "YLD"] = [(d, x["ymed"]) for d, x in q]
+    if inp.get("embi", {}).get("Global"):
+        S["EMBI"] = list(inp["embi"]["Global"])
     lby, lavg = local_yields(inp.get("lemb"))
     if lavg:
         S["EMLYLD"] = lavg
@@ -314,10 +322,10 @@ def build(inp, generated):
     for g in ("EM", "FM"):
         if gy[g] and g + "SPR" in lines:
             x = gy[g][-1][1]
-            lines[g + "SPR"].update(middle=C.rnd(x["smed"], 4), n=x["read"], distressed=x["low"])
-            lines[g + "YLD"].update(middle=C.rnd(x["ymed"], 4), n=x["read"], distressed=x["low"])
+            lines[g + "SPR"].update(average=C.rnd(x["s"], 4), n=x["read"], distressed=x["low"])
+            lines[g + "YLD"].update(average=C.rnd(x["y"], 4), n=x["read"], distressed=x["low"])
     tests = {}
-    for k in ("EMFX", "FMFX", "EMUSD", "FMUSD", "EMLCL", "EMSPR", "FMSPR"):
+    for k in ("EMFX", "FMFX", "EMUSD", "FMUSD", "EMLCL", "EMBI", "EMSPR", "FMSPR"):
         if k in S:
             r = C.warn_test(C.month_ends([d for d, _ in S[k]], [v for _, v in S[k]]), spx_me, up_is_bad=LINES[k][6])
             tests[k] = {n: {"now": q["now"], "verdict": q["verdict"], "early": {a: C.rnd(b, 4) if C.fin(b) else b for a, b in q["early"].items()},
@@ -360,6 +368,8 @@ def verify(S, inp, gy):
         pair("EMFX", S["EMFX"], [(d, 1.0 / v) for d, v in inp["dtwexem"]], "the Federal Reserve's trade-weighted emerging market currency index, turned over", True)
     if "EMXUSD" in S and f.get("EMB"):
         pair("EMXUSD", S["EMXUSD"], f["EMB"], "iShares J.P. Morgan USD Emerging Markets Bond ETF (EMB), after costs", True)
+    if "FMUSD" in S and f.get(FRONTIER_FUND):
+        pair("FMUSD", S["FMUSD"], f[FRONTIER_FUND], "abrdn Frontier Markets Bond Fund, dollar class, after costs", True)
     if inp.get("embi", {}).get("Global") and gy["EM"]:
         pair("EMSPR", S["EMSPR"], inp["embi"]["Global"], "J.P. Morgan EMBI Global Diversified spread, as the Dominican central bank posts it", False)
     return out
@@ -388,7 +398,7 @@ def read_out(doc):
             out.append("Dollar bonds with interest: emerging %s, frontier %s on a year." % (pc(x), pc(y)))
     a, b = q.get("EMSPR"), q.get("FMSPR")
     if a and b:
-        out.append("Governments pay %.2f points over US Treasuries in emerging markets and %.2f in frontier ones%s." % (
+        out.append("The middle emerging government pays %.2f points over US Treasuries and the middle frontier one %.2f%s." % (
             a["v"], b["v"], ", with %d frontier %s in distress" % (b["distressed"], "country" if b["distressed"] == 1 else "countries") if b.get("distressed") else ""))
     return out
 
