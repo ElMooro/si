@@ -1,0 +1,129 @@
+- `05:24:38` EMB 2008-09 2008-09-30 asOf 20080930 rows 40 priced 40 {'Mexico/Fixed Income': 5, 'Brazil/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Philippines/Fixed Income': 2} 
+- `05:24:38` EMB 2008-10 2008-10-31 asOf 20081031 rows 40 priced 40 {'Mexico/Fixed Income': 5, 'Brazil/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Philippines/Fixed Income': 2, 'Turkey/Fixed Income': 2} 
+**Status:** success  
+**Duration:** 131.0s  
+**Finished:** 2026-12-23T05:25:26+00:00  
+
+## Log
+- `05:24:38` EMB 2008-11 2008-11-28 asOf 20081128 rows 40 priced 40 {'Mexico/Fixed Income': 5, 'Brazil/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Philippines/Fixed Income': 2} 
+- `05:24:38` EMB 2008-12 2008-12-31 asOf 20081231 rows 40 priced 40 {'Mexico/Fixed Income': 5, 'Brazil/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Philippines/Fixed Income': 2} 
+- `05:24:38` EMB 2009-01 2009-01-30 asOf 20090130 rows 41 priced 41 {'Brazil/Fixed Income': 4, 'Mexico/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Malaysia/Fixed Income': 2} 
+- `05:24:38` EMB 2009-02 2009-02-27 asOf 20090227 rows 40 priced 40 {'Brazil/Fixed Income': 4, 'Mexico/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Philippines/Fixed Income': 2, 'Turkey/Fixed Income': 2} 
+- `05:24:38` EMB 2009-03 2009-03-31 asOf 20090331 rows 40 priced 40 {'Brazil/Fixed Income': 4, 'Mexico/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Philippines/Fixed Income': 2, 'Turkey/Fixed Income': 2} 
+- `05:24:38` EMB 2009-04 2009-04-30 asOf 20090430 rows 41 priced 41 {'Brazil/Fixed Income': 4, 'Mexico/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Philippines/Fixed Income': 2} 
+- `05:24:38` EMB 2009-05 2009-05-29 asOf 20090529 rows 38 priced 38 {'Brazil/Fixed Income': 4, 'Mexico/Fixed Income': 4, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Philippines/Fixed Income': 2} 
+- `05:24:38` EMB 2009-06 2009-06-30 asOf 20090630 rows 42 priced 42 {'Brazil/Fixed Income': 5, 'Mexico/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2, 'Philippines/Fixed Income': 2} 
+- `05:24:38` EMB 2009-07 2009-07-31 asOf 20090731 rows 44 priced 44 {'Brazil/Fixed Income': 6, 'Mexico/Fixed Income': 4, 'Philippines/Fixed Income': 3, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2} 
+- `05:24:38` EMB 2009-08 2009-08-31 asOf 20090831 rows 46 priced 46 {'Brazil/Fixed Income': 5, 'Mexico/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2} 
+- `05:24:38` EMB 2009-09 2009-09-30 asOf 20090930 rows 47 priced 47 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Venezuela, Rb/Fixed Income': 3, 'Turkey/Fixed Income': 2} 
+- `05:24:38` EMB 2009-10 2009-10-30 asOf 20091030 rows 47 priced 47 {'Brazil/Fixed Income': 5, 'Mexico/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Venezuela, Rb/Fixed Income': 3, 'Colombia/Fixed Income': 3} 
+- `05:24:38` EMB 2009-11 2009-11-30 asOf 20091130 rows 48 priced 48 {'Brazil/Fixed Income': 5, 'Mexico/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'South Africa/Fixed Income': 3, 'Venezuela, Rb/Fixed Income': 3} 
+- `05:24:38` EMB 2009-12 2009-12-31 asOf 20091231 rows 54 priced 54 {'Brazil/Fixed Income': 5, 'Mexico/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Indonesia/Fixed Income': 3, 'South Africa/Fixed Income': 3} 
+- `05:24:38` EMB 2010-01 2010-01-29 asOf 20100129 rows 58 priced 58 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Indonesia/Fixed Income': 3} 
+- `05:24:38` EMB 2010-02 2010-02-26 asOf 20100226 rows 58 priced 58 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Indonesia/Fixed Income': 3} 
+- `05:24:38` EMB 2010-03 2010-03-31 asOf 20100331 rows 61 priced 61 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Philippines/Fixed Income': 3, 'Indonesia/Fixed Income': 3} 
+- `05:24:38` EMB 2010-04 2010-04-30 asOf 20100430 rows 62 priced 62 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'South Africa/Fixed Income': 4, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-05 2010-05-28 asOf 20100528 rows 64 priced 64 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Russian Federation/Fixed Income': 4, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-06 2010-06-30 asOf 20100630 rows 64 priced 64 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Russian Federation/Fixed Income': 4, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-07 2010-07-30 asOf 20100730 rows 64 priced 64 {'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Russian Federation/Fixed Income': 4, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-08 2010-08-31 asOf 20100831 rows 65 priced 65 {'Mexico/Fixed Income': 6, 'Russian Federation/Fixed Income': 5, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-09 2010-09-30 asOf 20100930 rows 68 priced 68 {'Russian Federation/Fixed Income': 6, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-10 2010-10-29 asOf 20101029 rows 68 priced 68 {'Russian Federation/Fixed Income': 6, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Philippines/Fixed Income': 3} 
+- `05:24:38` EMB 2010-11 2010-11-30 asOf 20101130 rows 73 priced 73 {'Russian Federation/Fixed Income': 6, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Ukraine/Fixed Income': 4} 
+- `05:24:38` EMB 2010-12 2010-12-31 asOf 20101231 rows 75 priced 75 {'Russian Federation/Fixed Income': 6, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Venezuela, Rb/Fixed Income': 5, 'Ukraine/Fixed Income': 4} 
+- `05:24:38` EMB 2011-01 2011-01-31 asOf 20110131 rows 74 priced 74 {'Russian Federation/None': 5, 'Brazil/None': 5, 'Philippines/None': 3, 'Indonesia/None': 3, 'Mexico/None': 3} 
+- `05:24:38` EMB 2011-02 2011-02-28 asOf 20110228 rows 76 priced 76 {'Russian Federation/None': 5, 'Brazil/None': 4, 'Philippines/None': 3, 'Indonesia/None': 3, 'Mexico/None': 3} 
+- `05:24:38` EMB 2011-03 2011-03-31 asOf 20110331 rows 77 priced 77 {'Russian Federation/Fixed Income': 7, 'Mexico/Fixed Income': 6, 'Venezuela, Rb/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'South Africa/Fixed Income': 4} 
+- `05:24:38` EMB 2011-04 2011-04-29 asOf 20110429 rows 81 priced 81 {'Russian Federation/Fixed Income': 8, 'Mexico/Fixed Income': 6, 'Venezuela, Rb/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'South Africa/Fixed Income': 4} 
+- `05:24:38` EMB 2011-05 2011-05-31 asOf 20110531 rows 85 priced 85 {'Russian Federation/Fixed Income': 8, 'Venezuela, Rb/Fixed Income': 6, 'Indonesia/Fixed Income': 4, 'Croatia/Fixed Income': 4, 'Ukraine/Fixed Income': 4} 
+- `05:24:38` EMB 2011-06 2011-06-30 asOf 20110630 rows 85 priced 85 {'Russian Federation/Fixed Income': 8, 'Venezuela, Rb/Fixed Income': 7, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Kazakhstan/Fixed Income': 4} 
+- `05:24:38` EMB 2011-07 2011-07-29 asOf 20110729 rows 91 priced 91 {'Venezuela, Rb/Fixed Income': 11, 'Russian Federation/Fixed Income': 8, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Indonesia/Fixed Income': 5} 
+- `05:24:38` EMB 2011-08 2011-08-31 asOf 20110831 rows 93 priced 93 {'Venezuela, Rb/Fixed Income': 12, 'Russian Federation/Fixed Income': 9, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Indonesia/Fixed Income': 5} 
+- `05:24:38` EMB 2011-09 2011-09-30 asOf 20110930 rows 96 priced 96 {'Venezuela, Rb/Fixed Income': 13, 'Russian Federation/Fixed Income': 9, 'Mexico/Fixed Income': 6, 'Brazil/Fixed Income': 5, 'Indonesia/Fixed Income': 5} 
+- `05:24:38` EMB 2011-10 2011-10-31 asOf 20111031 rows 98 priced 98 {'Venezuela, Rb/Fixed Income': 14, 'Russian Federation/Fixed Income': 9, 'Mexico/Fixed Income': 7, 'Brazil/Fixed Income': 5, 'Indonesia/Fixed Income': 5} 
+- `05:24:38` EMB 2011-11 2011-11-30 asOf 20111130 rows 100 priced 100 {'Venezuela, Rb/Fixed Income': 14, 'Russian Federation/Fixed Income': 9, 'Mexico/Fixed Income': 7, 'Brazil/Fixed Income': 5, 'Indonesia/Fixed Income': 5} 
+- `05:24:38` EMB 2011-12 2011-12-30 asOf 20111230 rows 107 priced 107 {'Venezuela, Rb/Fixed Income': 14, 'Russian Federation/Fixed Income': 9, 'Mexico/Fixed Income': 7, 'Turkey/Fixed Income': 5, 'Brazil/Fixed Income': 5} 
+- `05:24:38` EMB 2012-01 2012-01-31 asOf 20120131 rows 112 priced 112 {'Venezuela, Rb/Fixed Income': 14, 'Russian Federation/Fixed Income': 9, 'Mexico/Fixed Income': 8, 'Turkey/Fixed Income': 6, 'Brazil/Fixed Income': 5} 
+- `05:24:38` EMB 2012-02 2012-02-29 asOf 20120229 rows 116 priced 116 {'Venezuela, Rb/Fixed Income': 15, 'Russian Federation/Fixed Income': 9, 'Brazil/Fixed Income': 7, 'Turkey/Fixed Income': 7, 'Mexico/Fixed Income': 7} 
+- `05:24:38` EMB 2012-03 2012-03-30 asOf 20120330 rows 124 priced 124 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 9, 'Brazil/Fixed Income': 7, 'Turkey/Fixed Income': 7, 'Mexico/Fixed Income': 7} 
+- `05:24:38` EMB 2012-04 2012-04-30 asOf 20120430 rows 124 priced 124 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 9, 'Brazil/Fixed Income': 7, 'Indonesia/Fixed Income': 7, 'Turkey/Fixed Income': 7} 
+- `05:24:38` EMB 2012-05 2012-05-31 asOf 20120531 rows 126 priced 126 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 10, 'Indonesia/Fixed Income': 8, 'Brazil/Fixed Income': 7, 'Turkey/Fixed Income': 7} 
+- `05:24:38` EMB 2012-06 2012-06-29 asOf 20120629 rows 130 priced 130 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 11, 'Indonesia/Fixed Income': 9, 'Brazil/Fixed Income': 7, 'Turkey/Fixed Income': 7} 
+- `05:24:38` EMB 2012-07 2012-07-31 asOf 20120731 rows 133 priced 133 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 11, 'Indonesia/Fixed Income': 9, 'Turkey/Fixed Income': 9, 'Brazil/Fixed Income': 7} 
+- `05:24:38` EMB 2012-08 2012-08-31 asOf 20120831 rows 134 priced 134 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 11, 'Indonesia/Fixed Income': 9, 'Turkey/Fixed Income': 9, 'Brazil/Fixed Income': 7} 
+- `05:24:38` EMB 2012-09 2012-09-28 asOf 20120928 rows 135 priced 135 {'Venezuela, Rb/Fixed Income': 16, 'Russian Federation/Fixed Income': 11, 'Indonesia/Fixed Income': 9, 'Turkey/Fixed Income': 9, 'Mexico/Fixed Income': 7} 
+- `05:24:38` EMB 2012-10 2012-10-31 asOf 20121031 rows 142 priced 142 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 11, 'Indonesia/Fixed Income': 9, 'Turkey/Fixed Income': 9, 'Brazil/Fixed Income': 8} 
+- `05:24:38` EMB 2012-11 2012-11-30 asOf 20121130 rows 148 priced 148 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 12, 'Brazil/Fixed Income': 9, 'Indonesia/Fixed Income': 9, 'Turkey/Fixed Income': 9} 
+- `05:24:38` EMB 2012-12 2012-12-31 asOf 20121231 rows 153 priced 153 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 12, 'Brazil/Fixed Income': 10, 'Turkey/Fixed Income': 10, 'Indonesia/Fixed Income': 9} 
+- `05:24:38` EMB 2013-01 2013-01-31 asOf 20130131 rows 158 priced 158 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 12, 'Indonesia/Fixed Income': 11, 'Brazil/Fixed Income': 10, 'Turkey/Fixed Income': 10} 
+- `05:24:38` EMB 2013-02 2013-02-28 asOf 20130228 rows 162 priced 162 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 12, 'Indonesia/Fixed Income': 11, 'Brazil/Fixed Income': 10, 'Mexico/Fixed Income': 10} 
+- `05:24:38` EMB 2013-03 2013-03-28 asOf 20130328 rows 168 priced 168 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 11, 'Indonesia/Fixed Income': 11, 'Brazil/Fixed Income': 11, 'Turkey/Fixed Income': 10} 
+- `05:24:38` EMB 2013-04 2013-04-30 asOf 20130430 rows 175 priced 175 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 12, 'Mexico/Fixed Income': 12, 'Indonesia/Fixed Income': 11, 'Brazil/Fixed Income': 11} 
+- `05:24:38` EMB 2013-05 2013-05-31 asOf 20130531 rows 185 priced 185 {'Venezuela, Rb/Fixed Income': 18, 'Russian Federation/Fixed Income': 12, 'Indonesia/Fixed Income': 12, 'Brazil/Fixed Income': 12, 'Mexico/Fixed Income': 12} 
+- `05:24:38` EMB 2013-06 2013-06-28 asOf 20130628 rows 193 priced 193 {'Venezuela, Rb/Fixed Income': 18, 'Turkey/Fixed Income': 13, 'Russian Federation/Fixed Income': 12, 'Indonesia/Fixed Income': 12, 'Brazil/Fixed Income': 12} 
+- `05:24:38` EMB 2013-07 2013-07-31 asOf 20130731 rows 200 priced 200 {'Venezuela, Rb/Fixed Income': 18, 'Indonesia/Fixed Income': 15, 'Turkey/Fixed Income': 13, 'Brazil/Fixed Income': 13, 'Russian Federation/Fixed Income': 12} 
+- `05:24:38` EMB 2013-08 2013-08-30 asOf 20130830 rows 206 priced 206 {'Venezuela, Rb/Fixed Income': 19, 'Indonesia/Fixed Income': 15, 'Turkey/Fixed Income': 14, 'Brazil/Fixed Income': 13, 'Mexico/Fixed Income': 13} 
+- `05:24:38` EMB 2013-09 2013-09-30 asOf 20130930 rows 211 priced 211 {'Venezuela, Rb/Fixed Income': 19, 'Indonesia/Fixed Income': 16, 'Brazil/Fixed Income': 15, 'Turkey/Fixed Income': 14, 'Mexico/Fixed Income': 14} 
+- `05:24:38` EMB 2013-10 2013-10-31 asOf 20131031 rows 210 priced 210 {'Venezuela, Rb/Fixed Income': 19, 'Indonesia/Fixed Income': 15, 'Brazil/Fixed Income': 15, 'Turkey/Fixed Income': 14, 'Mexico/Fixed Income': 14} 
+- `05:24:38` EMB 2013-11 2013-11-29 asOf 20131129 rows 211 priced 211 {'Venezuela, Rb/Fixed Income': 19, 'Indonesia/Fixed Income': 16, 'Brazil/Fixed Income': 16, 'Turkey/Fixed Income': 14, 'Mexico/Fixed Income': 14} 
+- `05:24:38` EMB 2013-12 2013-12-31 asOf 20131231 rows 219 priced 219 {'Venezuela, Rb/Fixed Income': 19, 'Brazil/Fixed Income': 17, 'Indonesia/Fixed Income': 16, 'Mexico/Fixed Income': 15, 'Turkey/Fixed Income': 14} 
+- `05:24:38` EMB 2014-01 2014-01-31 asOf 20140131 rows 229 priced 229 {'Venezuela, Rb/Fixed Income': 20, 'Brazil/Fixed Income': 19, 'Indonesia/Fixed Income': 18, 'Mexico/Fixed Income': 15, 'Turkey/Fixed Income': 15} 
+- `05:24:38` EMB 2014-02 2014-02-27 asOf 20140227 rows 228 priced 228 {'Venezuela, Rb/Fixed Income': 20, 'Brazil/Fixed Income': 19, 'Indonesia/Fixed Income': 18, 'Turkey/Fixed Income': 15, 'Russian Federation/Fixed Income': 14} 
+- `05:24:38` EMB 2014-03 2014-03-31 asOf 20140331 rows 239 priced 239 {'Venezuela, Rb/Fixed Income': 20, 'Indonesia/Fixed Income': 20, 'Brazil/Fixed Income': 19, 'Russian Federation/Fixed Income': 16, 'Mexico/Fixed Income': 16} 
+- `05:24:38` EMB 2014-04 2014-04-30 asOf 20140430 rows 246 priced 246 {'Indonesia/Fixed Income': 21, 'Venezuela, Rb/Fixed Income': 20, 'Brazil/Fixed Income': 19, 'Mexico/Fixed Income': 17, 'Russian Federation/Fixed Income': 16} 
+- `05:24:38` EMB 2014-05 2014-05-30 asOf 20140530 rows 252 priced 252 {'Indonesia/Fixed Income': 21, 'Venezuela, Rb/Fixed Income': 20, 'Mexico/Fixed Income': 19, 'Brazil/Fixed Income': 19, 'Russian Federation/Fixed Income': 17} 
+- `05:24:38` EMB 2014-06 2014-06-30 asOf 20140630 rows 258 priced 258 {'Indonesia/Fixed Income': 23, 'Venezuela, Rb/Fixed Income': 20, 'Brazil/Fixed Income': 19, 'Mexico/Fixed Income': 19, 'Turkey/Fixed Income': 18} 
+- `05:24:38` EMB 2014-07 2014-07-31 asOf 20140731 rows 263 priced 263 {'Indonesia/Fixed Income': 24, 'Venezuela, Rb/Fixed Income': 20, 'Brazil/Fixed Income': 19, 'Mexico/Fixed Income': 19, 'Russian Federation/Fixed Income': 18} 
+- `05:24:38` EMB 2014-08 2014-08-29 asOf 20140829 rows 267 priced 267 {'Indonesia/Fixed Income': 24, 'Venezuela, Rb/Fixed Income': 20, 'Mexico/Fixed Income': 20, 'Russian Federation/Fixed Income': 19, 'Brazil/Fixed Income': 19} 
+- `05:24:38` EMB 2014-09 2014-09-30 asOf 20140930 rows 267 priced 267 {'Indonesia/Fixed Income': 24, 'Venezuela, Rb/Fixed Income': 20, 'Mexico/Fixed Income': 20, 'Russian Federation/Fixed Income': 19, 'Brazil/Fixed Income': 19} 
+- `05:24:38` EMB 2014-10 2014-10-31 asOf 20141031 rows 273 priced 273 {'Indonesia/Fixed Income': 25, 'Venezuela, Rb/Fixed Income': 21, 'Mexico/Fixed Income': 20, 'Russian Federation/Fixed Income': 19, 'Brazil/Fixed Income': 19} 
+- `05:24:38` EMB 2014-11 2014-11-28 asOf 20141128 rows 274 priced 274 {'Indonesia/Fixed Income': 25, 'Venezuela, Rb/Fixed Income': 22, 'Mexico/Fixed Income': 20, 'Russian Federation/Fixed Income': 19, 'Brazil/Fixed Income': 19} 
+- `05:24:38` EMB 2014-12 2014-12-31 asOf 20141231 rows 274 priced 274 {'Government Related/Fixed Income': 271, 'Cash and/or Derivatives/Cash': 2, 'Treasury/Fixed Income': 1} 
+- `05:24:38` EMB 2017-01 2017-01-31 asOf None rows 0 priced 0 {} no rows
+- `05:24:38` EMB 2017-02 2017-02-28 asOf None rows 0 priced 0 {} no rows
+- `05:24:38` EMB 2017-03 2017-03-31 asOf None rows 0 priced 0 {} no rows
+- `05:24:38` EMB 2017-04 2017-04-28 asOf None rows 0 priced 0 {} no rows
+- `05:24:38` EMB 2017-05 2017-05-31 asOf None rows 0 priced 0 {} no rows
+- `05:24:38` EMB 2017-06 2017-06-30 asOf None rows 0 priced 0 {} no rows
+- `05:25:25` EMHY 2012-04 2012-04-30 asOf 20120430 rows 44 priced 44 {'PUBLIC/Fixed Income': 26, 'Industrial/Fixed Income': 13, 'Financial/Fixed Income': 2, 'S-T Securities/Cash': 1, 'ALL AGENCY/Fixed Income': 1} 
+- `05:25:25` EMHY 2012-05 2012-05-31 asOf 20120531 rows 81 priced 81 {'PUBLIC/Fixed Income': 50, 'Industrial/Fixed Income': 25, 'Financial/Fixed Income': 3, 'S-T Securities/Cash': 1, 'ALL AGENCY/Fixed Income': 1} 
+- `05:25:25` EMHY 2012-06 2012-06-29 asOf 20120629 rows 83 priced 83 {'PUBLIC/Fixed Income': 50, 'Industrial/Fixed Income': 27, 'Financial/Fixed Income': 3, 'S-T Securities/Cash': 1, 'ALL AGENCY/Fixed Income': 1} 
+- `05:25:25` EMHY 2012-07 2012-07-31 asOf 20120731 rows 87 priced 87 {'PUBLIC/Fixed Income': 51, 'Industrial/Fixed Income': 27, 'Financial/Fixed Income': 5, 'Utility/Fixed Income': 2, 'S-T Securities/Cash': 1} 
+- `05:25:25` EMHY 2012-08 2012-08-31 asOf 20120831 rows 120 priced 120 {'PUBLIC/Fixed Income': 72, 'Industrial/Fixed Income': 38, 'Financial/Fixed Income': 5, 'Utility/Fixed Income': 3, 'S-T Securities/Cash': 1} 
+- `05:25:25` EMHY 2012-09 2012-09-28 asOf 20120928 rows 112 priced 112 {'PUBLIC/Fixed Income': 58, 'Industrial/Fixed Income': 33, 'Sovereign/Fixed Income': 8, 'Financial/Fixed Income': 5, 'None/Fixed Income': 3} 
+- `05:25:25` EMHY 2012-10 2012-10-31 asOf 20121031 rows 137 priced 137 {'PUBLIC/Fixed Income': 83, 'Industrial/Fixed Income': 37, 'Financial/Fixed Income': 7, 'None/Fixed Income': 7, 'ALL AGENCY/Fixed Income': 2} 
+- `05:25:25` EMHY 2012-11 2012-11-30 asOf 20121130 rows 139 priced 139 {'PUBLIC/Fixed Income': 87, 'Industrial/Fixed Income': 41, 'Financial/Fixed Income': 8, 'ALL AGENCY/Fixed Income': 2, 'S-T Securities/Cash': 1} 
+- `05:25:25` EMHY 2012-12 2012-12-31 asOf 20121231 rows 149 priced 149 {'PUBLIC/Fixed Income': 87, 'Industrial/Fixed Income': 47, 'Financial/Fixed Income': 12, 'ALL AGENCY/Fixed Income': 2, 'S-T Securities/Cash': 1} 
+- `05:25:25` EMHY 2013-01 2013-01-31 asOf 20130131 rows 157 priced 157 {'PUBLIC/Fixed Income': 90, 'Industrial/Fixed Income': 50, 'Financial/Fixed Income': 14, 'ALL AGENCY/Fixed Income': 2, 'S-T Securities/Cash': 1} 
+- `05:25:25` EMHY 2013-02 2013-02-28 asOf 20130228 rows 175 priced 175 {'PUBLIC/Fixed Income': 101, 'Industrial/Fixed Income': 55, 'Financial/Fixed Income': 15, 'ALL AGENCY/Fixed Income': 2, 'S-T Securities/Cash': 1} 
+- `05:25:25` EMHY 2013-03 2013-03-28 asOf 20130328 rows 188 priced 188 {'PUBLIC/Fixed Income': 100, 'Industrial/Fixed Income': 58, 'Financial/Fixed Income': 17, 'None/Fixed Income': 7, 'ALL AGENCY/Fixed Income': 2} 
+- `05:25:25` EMHY 2013-04 2013-04-30 asOf 20130430 rows 190 priced 190 {'PUBLIC/Fixed Income': 102, 'Industrial/Fixed Income': 61, 'Financial/Fixed Income': 18, 'ALL AGENCY/Fixed Income': 2, 'Telecommunications/Fixed Income': 2} 
+- `05:25:25` EMHY 2013-05 2013-05-31 asOf 20130531 rows 198 priced 198 {'PUBLIC/Fixed Income': 100, 'Industrial/Fixed Income': 61, 'Financial/Fixed Income': 21, 'Sovereign/Fixed Income': 5, 'Telecommunications/Fixed Income': 3} 
+- `05:25:25` EMHY 2013-06 2013-06-28 asOf 20130628 rows 206 priced 206 {'PUBLIC/Fixed Income': 99, 'Industrial/Fixed Income': 64, 'Financial/Fixed Income': 21, 'Sovereign/Fixed Income': 11, 'Telecommunications/Fixed Income': 4} 
+- `05:25:25` EMHY 2013-07 2013-07-31 asOf 20130731 rows 213 priced 213 {'PUBLIC/Fixed Income': 102, 'Industrial/Fixed Income': 65, 'Financial/Fixed Income': 22, 'Sovereign/Fixed Income': 13, 'Telecommunications/Fixed Income': 4} 
+- `05:25:25` EMHY 2013-08 2013-08-30 asOf 20130830 rows 233 priced 233 {'PUBLIC/Fixed Income': 103, 'Industrial/Fixed Income': 73, 'Financial/Fixed Income': 24, 'Sovereign/Fixed Income': 14, 'Utility/Fixed Income': 8} 
+- `05:25:25` EMHY 2013-09 2013-09-30 asOf 20130930 rows 238 priced 238 {'PUBLIC/Fixed Income': 107, 'Industrial/Fixed Income': 75, 'Financial/Fixed Income': 24, 'Sovereign/Fixed Income': 14, 'Utility/Fixed Income': 8} 
+- `05:25:25` EMHY 2013-10 2013-10-31 asOf 20131031 rows 241 priced 241 {'PUBLIC/Fixed Income': 108, 'Industrial/Fixed Income': 74, 'Financial/Fixed Income': 26, 'Sovereign/Fixed Income': 14, 'Utility/Fixed Income': 8} 
+- `05:25:25` EMHY 2013-11 2013-11-29 asOf 20131129 rows 243 priced 243 {'PUBLIC/Fixed Income': 104, 'Industrial/Fixed Income': 81, 'Financial/Fixed Income': 29, 'Utility/Fixed Income': 9, 'Sovereign/Fixed Income': 8} 
+- `05:25:25` EMHY 2013-12 2013-12-31 asOf 20131231 rows 246 priced 246 {'PUBLIC/Fixed Income': 104, 'Industrial/Fixed Income': 83, 'Financial/Fixed Income': 30, 'Utility/Fixed Income': 9, 'Sovereign/Fixed Income': 8} 
+- `05:25:25` EMHY 2014-01 2014-01-31 asOf 20140131 rows 251 priced 251 {'PUBLIC/Fixed Income': 101, 'Industrial/Fixed Income': 82, 'Financial/Fixed Income': 30, 'Sovereign/Fixed Income': 11, 'None/Fixed Income': 10} 
+- `05:25:25` EMHY 2014-02 2014-02-27 asOf 20140227 rows 255 priced 255 {'PUBLIC/Fixed Income': 100, 'Industrial/Fixed Income': 82, 'Financial/Fixed Income': 30, 'None/Fixed Income': 15, 'Sovereign/Fixed Income': 11} 
+- `05:25:25` EMHY 2014-03 2014-03-31 asOf 20140331 rows 261 priced 261 {'PUBLIC/Fixed Income': 100, 'Industrial/Fixed Income': 81, 'Financial/Fixed Income': 30, 'None/Fixed Income': 22, 'Sovereign/Fixed Income': 11} 
+- `05:25:25` EMHY 2014-04 2014-04-30 asOf 20140430 rows 267 priced 267 {'PUBLIC/Fixed Income': 98, 'Industrial/Fixed Income': 79, 'None/Fixed Income': 32, 'Financial/Fixed Income': 28, 'Sovereign/Fixed Income': 14} 
+- `05:25:25` EMHY 2014-05 2014-05-30 asOf 20140530 rows 276 priced 276 {'PUBLIC/Fixed Income': 87, 'Industrial/Fixed Income': 76, 'None/Fixed Income': 40, 'Financial/Fixed Income': 28, 'Sovereign/Fixed Income': 20} 
+- `05:25:25` EMHY 2014-06 2014-06-30 asOf 20140630 rows 281 priced 281 {'PUBLIC/Fixed Income': 85, 'Industrial/Fixed Income': 74, 'None/Fixed Income': 49, 'Financial/Fixed Income': 28, 'Sovereign/Fixed Income': 20} 
+- `05:25:25` EMHY 2014-07 2014-07-31 asOf 20140731 rows 283 priced 283 {'PUBLIC/Fixed Income': 81, 'Industrial/Fixed Income': 73, 'None/Fixed Income': 50, 'Financial/Fixed Income': 28, 'Sovereign/Fixed Income': 24} 
+- `05:25:25` EMHY 2014-08 2014-08-29 asOf 20140829 rows 287 priced 287 {'PUBLIC/Fixed Income': 71, 'Industrial/Fixed Income': 71, 'None/Fixed Income': 58, 'Sovereign/Fixed Income': 33, 'Financial/Fixed Income': 28} 
+- `05:25:25` EMHY 2014-09 2014-09-30 asOf 20140930 rows 287 priced 287 {'PUBLIC/Fixed Income': 70, 'Industrial/Fixed Income': 69, 'None/Fixed Income': 61, 'Sovereign/Fixed Income': 34, 'Financial/Fixed Income': 28} 
+- `05:25:25` EMHY 2014-10 2014-10-31 asOf 20141031 rows 284 priced 284 {'PUBLIC/Fixed Income': 64, 'None/Fixed Income': 64, 'Industrial/Fixed Income': 62, 'Sovereign/Fixed Income': 41, 'Financial/Fixed Income': 28} 
+- `05:25:25` EMHY 2014-11 2014-11-28 asOf 20141128 rows 293 priced 293 {'None/Fixed Income': 73, 'PUBLIC/Fixed Income': 63, 'Industrial/Fixed Income': 61, 'Sovereign/Fixed Income': 42, 'Financial/Fixed Income': 28} 
+- `05:25:25` EMHY 2014-12 2014-12-31 asOf 20141231 rows 296 priced 296 {'Government Related/Fixed Income': 173, 'Corporates/Fixed Income': 116, 'Treasury/Fixed Income': 5, 'Cash and/or Derivatives/Cash': 2} 
+- `05:25:25` EMHY 2017-01 2017-01-31 asOf None rows 0 priced 0 {} no rows
+- `05:25:25` EMHY 2017-02 2017-02-28 asOf None rows 0 priced 0 {} no rows
+- `05:25:25` EMHY 2017-03 2017-03-31 asOf None rows 0 priced 0 {} no rows
+- `05:25:25` EMHY 2017-04 2017-04-28 asOf None rows 0 priced 0 {} no rows
+- `05:25:25` EMHY 2017-05 2017-05-31 asOf None rows 0 priced 0 {} no rows
+- `05:25:25` EMHY 2017-06 2017-06-30 asOf None rows 0 priced 0 {} no rows
+- `05:25:26` LEMB 2012-01 2012-01-31 asOf 20120131 rows 44 priced 44 {'Treasuries/Fixed Income': 43, 'S-T Securities/Cash': 1} 
+- `05:25:26` LEMB 2012-02 2012-02-29 asOf 20120229 rows 45 priced 45 {'Treasuries/Fixed Income': 44, 'S-T Securities/Cash': 1} 
+- `05:25:26` ✅ done in 131 s
