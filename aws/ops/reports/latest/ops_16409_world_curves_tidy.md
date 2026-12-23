@@ -1,0 +1,8 @@
+- `21:47:17` 77 files, 53097362 bytes: ['gb.json', 'inv.json', 'k_DF_FINMARK.json', 'k_WS_CBPOL_M.json', 'k_catalog.json', 'k_curve.json', 'k_history.json', 'nat.json', 'natstats_hits.json', 'p3_boc.json', 'p3_boe_bill.json', 'p3_boe_bill_d.json', 'p3_boe_ib.json', 'p3_snb_day.json', 'rba.json', 'results.json', 's_bcb_7806.json', 's_bde_cat_be.json', 's_bde_cat_si.json', 's_bde_cat_ti.json', 's_boc_bench.json', 's_boc_groups.json', 's_boc_zero.json', 's_boe_iadb.json', 's_boe_zip_d.json', 's_boe_zip_m.json', 's_boe_zip_now.json', 's_bportugal.json', 's_buba_d_01.json', 's_buba_d_02.json', 's_buba_d_05.json', 's_buba_d_10.json', 's_buba_d_30.json', 's_buba_m_01.json', 's_buba_m_02.json', 's_buba_m_05.json', 's_buba_m_10.json', 's_buba_m_20.json', 's_buba_m_30.json', 's_buba_par_02.json', 's_buba_par_10.json', 's_cbr_gcurve.json', 's_chinabond.json', 's_ecb_fm_bb_all.json', 's_ecb_fm_bb_m.json', 's_ecb_irs.json', 's_ecb_yc_aaa.json', 's_ecb_yc_all.json', 's_em_cn_us.json', 's_hkma_m.json', 's_imf_bill.json', 's_imf_bond.json', 's_mof_all.json', 's_norges_flows.json', 's_norges_gen.json', 's_norges_gen2.json', 's_oecd_fin.json', 's_rba_f2.json', 's_rba_f21.json', 's_rba_f2d_hist.json', 's_riks_groups.json', 's_singstat.json', 's_singstat_t.json', 's_snb_d.json', 's_snb_m.json', 's_statcan_0122.json', 's_statcan_0145.json', 't_bde_be2632.json', 't_bde_be2633.json', 't_bde_be2634.json', 't_bde_be2635.json', 't_bde_be2636.json', 't_bde_ti_1_3.json', 't_estat_m.json', 't_snb_eidg.json', 't_snb_eidg_m.json', 't_snb_new.json']
+- `21:47:23` ✅ left in the folder: 0
+**Status:** success  
+**Duration:** 6.3s  
+**Finished:** 2026-12-23T21:47:23+00:00  
+
+## Log
+
