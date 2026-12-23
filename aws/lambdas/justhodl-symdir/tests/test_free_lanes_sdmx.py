@@ -49,6 +49,12 @@ class Sdmx(unittest.TestCase):
         self.assertAlmostEqual(out["ohlc"][-1][4], 8133.46, delta=0.1)
         self.assertIn("SDR 35 an ounce", str(out))
 
+    def test_china_counts_in_hundred_millions(self):
+        free_lanes._AM["map"]["ECONOMICS:CNM0"] = {"kind": "route", "target": "lib:china-money/PBoC-tables.money.m0", "scale": 100000000.0, "name": "China M0"}
+        with patch.object(free_lanes, "_kind2_points", return_value=[("2026-%02d-01" % m, 151276.12) for m in range(1, 11)]):
+            out = free_lanes.alias_lane(FakeS3(), "b", "ECONOMICS:CNM0")
+        self.assertAlmostEqual(out["ohlc"][-1][4], 15127612000000.0, delta=1)
+
     def test_route_reads_observations(self):
         free_lanes._AM["map"]["ECONOMICS:USGDPMAN"] = {"kind": "route", "target": "fred:USMANRQGSP", "scale": 1000000, "name": "x"}
         body = json.dumps({"id": "fred:USMANRQGSP", "obs": [["2024-%02d-01" % m, 2400000.0 + m] for m in range(1, 13)]}).encode()

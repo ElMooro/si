@@ -511,4 +511,22 @@ def grid(net, e):
     return grid_down(rows, e) if e.get("cols") else grid_across(rows, e)
 
 
-READ = {"kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}
+def vintage_rows(rows, e, sid, name):
+    """A table with one column a publication date (v2026m12), oldest first: the newest column holds the whole history as it stands today."""
+    head = [N.clean(str(x or "")) for x in rows[0]]
+    at = max(i for i, x in enumerate(head) if re.search(r"(19|20)\d{2}", x))
+    obs = []
+    for r in rows[1:]:
+        q = cell_period(r[0], True) if r else None
+        v = cell(r[at]) if len(r) > at else None
+        if q and v is not None:
+            obs.append((q[0][:8] + "01", v))
+    return {"id": e["t"] + "." + sid, "name": name, "unit": e.get("un") or "index", "freq": "M", "cat": e["c"], "obs": obs}
+
+
+def vintage(net, e):
+    raw = net.get(e["u"], wall=120)
+    return N.finish([vintage_rows(book(raw, s), e, sid, e["n"] + ", " + n) for s, sid, n in e["m"]])
+
+
+READ = {"vintage": vintage, "kz": kz, "macau": macau, "buba": buba, "oil_bulletin": oil_bulletin, "uz": uz, "recs": recs, "saudi": saudi, "nz": nz, "sarb": sarb, "grid": grid}

@@ -13785,7 +13785,8 @@
      "base": "https://data.1212.mn/api/v1/en/NSO/",
      "t": "Industry, service/Industry/DT_NSO_1100_015V12.px",
      "c": "output",
-     "n": "Industrial production index, seasonally adjusted (2015=100)"
+     "n": "Industrial output, seasonally adjusted, change",
+     "less": 100
     },
     {
      "k": "px",

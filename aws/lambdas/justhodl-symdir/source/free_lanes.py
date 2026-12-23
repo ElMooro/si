@@ -31,6 +31,7 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
             v2.13 (2026-12-22): OTHERS, OTHERS.D, TOTALES and its share, and TOTAL3 reach back to 2017 from justhodl-alts-vs-btc's file.
             v2.13.1: CoinMarketCap's history rows are stamped 00:00 UTC, so each one is the close of the day before.
+            v2.13.3: a route may count in 100 million (the unit of China's money tables).
             v2.13.2: a listed value nobody trades at, or above bitcoin's, no longer counts among the largest coins.
             v2.12 (ops 10397-10398): ECONOMICS rows read justhodl-surprise-index's files (data/warm/free-lanes/
             econ-calendar/<ID>.json, listed in econ-calendar.json): the release dates and actual figures of FMP's
@@ -105,7 +106,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v2.13.2"
+VERSION = "free-lanes.v2.13.3"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -642,7 +643,7 @@ def _alias_entry(tv_id):
         return e
     if e.get("transform") not in (None, "", "yoy", "mom", "qoq", "chg"):
         return None
-    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 0.001, 0.000001, 3.11034768e-05, 31.1034768, 8.886707657142857e-07):
+    if e.get("scale") not in (None, 1, 1000, 1000000, 1000000000, 100000000, 0.001, 0.000001, 3.11034768e-05, 31.1034768, 8.886707657142857e-07):
         return None
     if k == "route" and (_ROUTE.match(str(e.get("target") or "")) or _ROUTE_LIB.match(str(e.get("target") or ""))):
         return e

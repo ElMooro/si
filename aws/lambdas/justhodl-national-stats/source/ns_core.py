@@ -3,6 +3,7 @@
 No network and no AWS here; every function takes the publisher's own answer and gives named series back:
   {"id", "name", "unit", "freq", "cat", "obs": [[YYYY-MM-DD, float], ...]}     dates are the first day of the period
 """
+import functools
 import csv
 import io
 import re
@@ -27,6 +28,7 @@ def ymd(y, m=1, d=1):
     return "%04d-%02d-%02d" % (y, m, d)
 
 
+@functools.lru_cache(maxsize=60000)
 def period(p):
     """A publisher's period code or label -> (YYYY-MM-DD of its first day, frequency letter) or None."""
     s = re.sub(r"\s+", " ", str(p if p is not None else "").replace("\u00a0", " ")).strip().rstrip(".*")
@@ -184,6 +186,14 @@ def no_filler(obs):
     return obs[:n] if abs(obs[n - 1][1]) > 0.2 * mid else obs
 
 
+DAYS = {}
+
+
+def day(d):
+    """One string for one date, however many million readings carry it."""
+    return DAYS.setdefault(d, d)
+
+
 def finish(rows, min_obs=6):
     """Drop empty and dead-short series, sort observations, keep one value a date."""
     out, seen = [], set()
@@ -199,7 +209,7 @@ def finish(rows, min_obs=6):
         seen.add(s["id"])
         if not re.search(r"[\w%$€£¥]", str(s.get("unit") or "")):   # "." and "-" say nothing
             s["unit"] = None
-        s["obs"] = no_filler([[k, round(d[k], 8)] for k in sorted(d)])
+        s["obs"] = no_filler([[day(k), round(d[k], 8)] for k in sorted(d)])
         out.append(s)
     return out
 

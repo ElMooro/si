@@ -23,15 +23,17 @@ import boto3
 
 import chain_guard
 import ns_build as B
+import ns_core as N
 import ns_read as R
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")
 WORKERS = int(os.environ.get("NS_WORKERS", "8"))
-HEAVY = {"imf", "unna", "ilo", "africa", "buba"}                         # hundreds of thousands of readings at a time: two of these at once, no more
-HEAVY_WORKERS = 2
+HEAVY = {"imf", "unna", "ilo", "buba"}                                    # hundreds of thousands of readings at a time: one of these after another
+HEAVY_SLUGS = {"ns-world-gem", "ns-uk-ons"}
+HEAVY_WORKERS = 1
 s3 = boto3.client("s3")
 
 
@@ -98,6 +100,9 @@ def one(pub, deadline, before=None, force=False):
     stamps = dict((before or {}).get("stamps") or {}) if not force else {}
     key = PREFIX + pub["slug"] + "/series.json.gz"
     old = get_json(key) or {}
+    for s in old.get("series") or []:
+        for o in s["obs"]:
+            o[0] = N.day(o[0])
     held = {s["id"].split(".")[0] for s in old.get("series") or []}
     for e in pub["reads"]:
         if time.time() > deadline - 20:
@@ -109,6 +114,8 @@ def one(pub, deadline, before=None, force=False):
                 same += 1
                 continue
             rows = R.READ[e["k"]](net, dict(e, home=pub.get("home"), have=e["t"] in held))
+            if e.get("less") and e["k"] == "px":                          # 104.2 with the period before at 100 is a change of 4.2 percent
+                rows = [dict(s, unit="percent", obs=[[d, round(v - e["less"], 6)] for d, v in s["obs"]]) for s in rows]
             if rows:
                 got += [dict(s, src=e["t"].split("/")[-1]) for s in rows]
                 if mark:
@@ -120,8 +127,10 @@ def one(pub, deadline, before=None, force=False):
             if len(errs) >= 8 and not got and all("Error" in x[1] for x in errs):
                 errs.append(["*", "the publisher does not answer; the rest is left for tomorrow"])
                 break
+    was = hashlib.sha256(B.content(old).encode()).digest()                # the old bank's lists are taken over by the merge, not copied
     doc, stat = B.merge(old, got, pub)
-    if doc["series"] and B.content(doc) != B.content(old):
+    del got, old
+    if doc["series"] and hashlib.sha256(B.content(doc).encode()).digest() != was:
         put_json(key, doc, gz=True)
         stat["written"] = True
     stat.update(slug=pub["slug"], name=pub["name"], country=pub["country"], link=pub["link"], terms=pub["terms"], bank=key, read_at=now(), seconds=round(time.time() - t0),
@@ -165,7 +174,7 @@ def lambda_handler(event=None, context=None):
     with ThreadPoolExecutor(max(1, WORKERS - HEAVY_WORKERS)) as ex, ThreadPoolExecutor(HEAVY_WORKERS) as big:
         fut = {}
         for p in todo:
-            fut[(big if any(e["k"] in HEAVY for e in p["reads"]) else ex).submit(work, p)] = p
+            fut[(big if p["slug"] in HEAVY_SLUGS or any(e["k"] in HEAVY for e in p["reads"]) else ex).submit(work, p)] = p
         for f in as_completed(fut):
             p = fut[f]
             try:

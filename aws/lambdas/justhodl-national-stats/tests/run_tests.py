@@ -277,6 +277,12 @@ class RoundThree(unittest.TestCase):
         d = W.cepal_names(mk("descripcion_ingles"), mk("Tasa preferencial"))
         self.assertEqual([m["name"] for m in d["body"]["dimensions"][0]["members"]], ["Tasa preferencial", "Mortgage"])
 
+    def test_the_newest_vintage_is_the_whole_history(self):
+        import ns_more as M
+        rows = [["Month", "v2026m11", "v2026m12"], ["January 2005", 95.1, 95.3], ["February 2005", 96.0, 96.2], ["March 2005", None, 97.0]]
+        s = M.vintage_rows(rows, {"t": "DE", "c": "confidence"}, "climate", "Business climate")
+        self.assertEqual((s["id"], s["obs"]), ("DE.climate", [("2005-01-01", 95.3), ("2005-02-01", 96.2), ("2005-03-01", 97.0)]))
+
     def test_cepal_quarters_beside_the_years_make_one_series(self):
         import ns_world as W
         dim = {"body": {"dimensions": [{"id": 208, "name": "Country", "members": [{"id": 1, "name": "Cuba", "iso3": "CUB"}]}, {"id": 5, "name": "Quarters", "members": [{"id": 510 + q, "name": "Quarterly %d" % q} for q in range(1, 5)]},
