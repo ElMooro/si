@@ -1,9 +1,9 @@
-executing-against: 36a14399b4c56421e87f6260be9cbf52e05ebe97
+executing-against: 899c1adf5903982af34099df49602064d1588103
 ::add-mask::lsU_g8ZyRRtM7VhoL2L7FwXZ-9b5N4ThWfMOlnshGvo
 ::add-mask::BfTKc7GlZmaKwQqHNktzYNJwTmU8rGjL2gZx1sDu_3M
 ::add-mask::HoF5wIj81PIx2ARw8pB5qFJ1bWFxD2ATBFmqocEuzXo
-16004 - every page, signed in, with the lock rehearsed
-[21:13:19] rehearsed, findings sealed, the door is still off
+16010 - a stranger's view, with the lock rehearsed
+[21:26:29] rehearsed, findings sealed, the door is still off
 
-→ Report written to aws/ops/reports/latest/ops_16004_sign_in_lock_every_page.md
+→ Report written to aws/ops/reports/latest/ops_16010_sign_in_lock_strangers_view.md
 ── 1. site serves the page and the engine's document ──
