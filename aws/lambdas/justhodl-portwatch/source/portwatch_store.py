@@ -18,6 +18,15 @@ LAYERS=('PortWatch_chokepoints_database','Daily_Chokepoints_Data','Daily_Ports_D
 sha=lambda raw:hashlib.sha256(raw).hexdigest()
 encode=lambda v:json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
 class CaptureError(ValueError):pass
+# PortWatch's ArcGIS org enforces an org-wide quota (6000 request units per minute)
+# shared by every public user; when others exhaust it a query answers code 429
+# (HTTP 429, or HTTP 200 with error code 429) for a minute or so. Dec 21-23 2026
+# every scheduled run stopped on it. As in justhodl-port-cargo's reviewed store, a
+# throttled answer is retained, never calculated on, and the same request is
+# asked again after the provider's Retry-After, within the runtime budget. Any
+# other provider error still stops the run with no follow-up request.
+THROTTLE_RETRIES=4;BUDGET_S=540
+pause=time.sleep
 
 
 def strict(raw):
@@ -114,7 +123,7 @@ class Response(BytesIO):
 
 class Session:
     def __init__(self,s3,bucket,at,opener=None):
-        self.s3,self.bucket,self.at=s3,bucket,at;self.pending={};self.inputs={};self.http=[];self.reads=[];self.failure=None
+        self.s3,self.bucket,self.at=s3,bucket,at;self.pending={};self.inputs={};self.http=[];self.reads=[];self.failure=None;self.throttled=[];self.started=time.monotonic()
         self.opener=opener or urllib.request.build_opener(NoRedirect()).open
         # A denied, malformed or truncated predecessor cannot become an empty
         # history inside the old handler's catch-all read fallback.
@@ -146,27 +155,54 @@ class Session:
     def urlopen(self,req,timeout=None):
         self.ready()
         try:
-            request=identity(req,timeout);at=datetime.now(timezone.utc).isoformat()
-            try:response=self.opener(req,timeout=timeout)
-            except urllib.error.HTTPError as e:response=e
-            except (urllib.error.URLError,OSError,TimeoutError) as e:
-                row={'request':request,'acquired_at':at,'status':'transport_error','error_type':type(e).__name__}
+            request=identity(req,timeout)
+            while True:
+                remaining=BUDGET_S-(time.monotonic()-self.started)
+                if remaining<=0:raise CaptureError('Complete acquisition exceeds runtime budget')
+                at=datetime.now(timezone.utc).isoformat()
+                try:response=self.opener(req,timeout=timeout)
+                except urllib.error.HTTPError as e:response=e
+                except (urllib.error.URLError,OSError,TimeoutError) as e:
+                    row={'request':request,'acquired_at':at,'status':'transport_error','error_type':type(e).__name__}
+                    row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.http.append(row)
+                    print('[portwatch] provider transport failed: '+layer_of(request)+' '+type(e).__name__);raise CaptureError('Provider transport failed')
+                headers=getattr(response,'headers',{}) or {};code=response.getcode()
+                raw=whole(response,headers.get('Content-Length'))
+                row={'request':request,'acquired_at':at,'status':'http_response','http_status':code,
+                     'headers':{k:headers[k] for k in ('Content-Type','Content-Length','Content-Encoding','Date','Last-Modified','ETag','Retry-After') if k in headers},
+                     'original':retain(self.s3,self.bucket,raw)}
+                wait=throttle_wait(code,headers,raw)
+                if wait is not None and len(self.throttled)<THROTTLE_RETRIES and remaining-wait>60:
+                    row['status']='throttled_retried';row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.throttled.append(row)
+                    print('[portwatch] provider quota throttle %d/%d on %s; retrying in %ss' % (len(self.throttled),THROTTLE_RETRIES,layer_of(request),wait))
+                    pause(wait);continue
                 row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.http.append(row)
-                print('[portwatch] provider transport failed: '+layer_of(request)+' '+type(e).__name__);raise CaptureError('Provider transport failed')
-            headers=getattr(response,'headers',{}) or {};code=response.getcode()
-            raw=whole(response,headers.get('Content-Length'))
-            row={'request':request,'acquired_at':at,'status':'http_response','http_status':code,
-                 'headers':{k:headers[k] for k in ('Content-Type','Content-Length','Content-Encoding','Date','Last-Modified','ETag','Retry-After') if k in headers},
-                 'original':retain(self.s3,self.bucket,raw)}
-            row['attempt_manifest']=retain(self.s3,self.bucket,encode(row));self.http.append(row)
-            if code!=200:
-                print('[portwatch] provider HTTP %s on %s retry-after=%s' % (code,layer_of(request),headers.get('Retry-After')));raise CaptureError('Provider HTTP failure; no retry publication')
-            packet=strict(raw)
-            if not isinstance(packet,dict) or packet.get('error'):
-                print('[portwatch] provider data error on '+layer_of(request)+': '+str((packet or {}).get('error') if isinstance(packet,dict) else type(packet).__name__)[:200]);raise CaptureError('Provider data error')
-            return Response(raw,code,headers)
+                if code!=200:
+                    print('[portwatch] provider HTTP %s on %s retry-after=%s' % (code,layer_of(request),headers.get('Retry-After')));raise CaptureError('Provider HTTP failure; no retry publication')
+                packet=strict(raw)
+                if not isinstance(packet,dict) or packet.get('error'):
+                    print('[portwatch] provider data error on '+layer_of(request)+': '+str((packet or {}).get('error') if isinstance(packet,dict) else type(packet).__name__)[:200]);raise CaptureError('Provider data error')
+                return Response(raw,code,headers)
         except Exception:
             self.failure='Complete provider acquisition failed';raise
+
+
+def throttle_wait(code,headers,raw):
+    """Seconds to wait when the answer is the provider's quota throttle (HTTP 429, or
+    ArcGIS's HTTP 200 with error code 429); None for any other answer."""
+    limited=code==429
+    if not limited and code==200 and len(raw)<4096:
+        try:
+            error=strict(raw).get('error')
+            limited=isinstance(error,dict) and error.get('code') in (429,429.0)
+        except Exception:
+            limited=False
+    if not limited:return None
+    after=str(headers.get('Retry-After') or '')
+    if not after.isdigit():
+        found=re.search(rb'[Rr]etry after (\d+)',raw)
+        after=found.group(1).decode() if found else '60'
+    return min(max(int(after),5),90)+2
 
 
 def calculate(module,session):
@@ -220,7 +256,7 @@ def run(module,event=None,context=None,opener=None,at=None):
     inputs={k:{x:y for x,y in v.items() if x!='raw'} for k,v in session.inputs.items()}
     outputs={k:retain(s3,bucket,v) for k,v in session.pending.items()}
     manifest={'contract':CONTRACT,'compiler_sha256':hashes(),'calculation_at':at,'inputs':inputs,'read_order':session.reads,
-              'http_attempts':session.http,'complete_native_outputs':outputs,'native_return':result,'inputs_atomic':False,'point_in_time_verified':False}
+              'http_attempts':session.http,'throttled_attempts':session.throttled,'complete_native_outputs':outputs,'native_return':result,'inputs_atomic':False,'point_in_time_verified':False}
     manifest_ref=retain(s3,bucket,encode(manifest))
     ctx={'contract':CONTRACT,'manifest':manifest_ref,'compiler_sha256':hashes(),'original_source_replay_verified':False,
          'publication_atomic':False,'point_in_time_verified':False}
@@ -235,7 +271,7 @@ def run(module,event=None,context=None,opener=None,at=None):
                 return {'published':False,'state':'concurrent_writer_preserved','completed_paths':done}
             raise
         done.append(key)
-    return {'published':True,'generated_at':at,'http_attempts':len(session.http),'portfolio_action':'WAIT'}
+    return {'published':True,'generated_at':at,'http_attempts':len(session.http),'throttled_attempts':len(session.throttled),'portfolio_action':'WAIT'}
 
 
 def replay(module,s3,bucket,packet):

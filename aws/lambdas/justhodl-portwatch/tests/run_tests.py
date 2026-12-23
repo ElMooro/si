@@ -106,19 +106,41 @@ class Tests(unittest.TestCase):
             with self.assertRaises(Exception):self.execute(m,opener)
             self.assertEqual(calls,[]);self.assertEqual(m.data[store.HEAD],original)
             self.assertTrue(all(k.startswith(store.PRIVATE) for k in m.writes))
-    def test_whole_failures_and_429_are_retained_with_no_followup_request(self):
-        for case in ('429','transport','api_error','truncated'):
-            m,old,calls,opener=fixture();original=deepcopy(m.data);attempts=[]
+    def test_whole_failures_are_retained_and_only_quota_throttles_are_waited_out(self):
+        # A transport failure, a truncated body or any non-throttle error gets no
+        # follow-up request. The provider's quota throttle (HTTP 429, or HTTP 200
+        # with error code 429) is retained and asked again after its wait, at most
+        # THROTTLE_RETRIES times; a run that never gets past it publishes nothing.
+        for case in ('429','transport','api_error','truncated','other_error'):
+            m,old,calls,opener=fixture();original=deepcopy(m.data);attempts=[];waits=[]
             def fail(req,timeout=None):
                 attempts.append(req.full_url)
                 if case=='transport':raise urllib.error.URLError('unavailable')
-                raw=b'{"error":{"code":429}}' if case=='api_error' else b'{"message":"limited"}'
+                raw=b'{"error":{"code":429}}' if case=='api_error' else b'{"error":{"code":400}}' if case=='other_error' else b'{"message":"limited"}'
                 return store.Response(raw,429 if case=='429' else 200,{'Content-Length':str(len(raw)+(case=='truncated'))})
-            with self.assertRaises(Exception):self.execute(m,fail)
-            self.assertEqual(len(attempts),1)
+            with patch.object(store,'pause',waits.append),self.assertRaises(Exception):self.execute(m,fail)
+            throttle=case in ('429','api_error')
+            self.assertEqual(len(attempts),store.THROTTLE_RETRIES+1 if throttle else 1)
+            self.assertEqual(len(waits),store.THROTTLE_RETRIES if throttle else 0)
             self.assertEqual({k:m.data[k] for k in original},original)
             self.assertTrue(all(k.startswith(store.PRIVATE) for k in m.writes))
             if case!='truncated':self.assertTrue(any(b'http_response' in raw or b'transport_error' in raw for k,raw in m.data.items() if k.startswith(store.PRIVATE)))
+    def test_quota_throttle_is_retained_waited_out_published_and_replayed(self):
+        m,old,calls,opener=fixture();seen=[];waits=[]
+        def throttled(req,timeout=None):
+            seen.append(1)
+            if len(seen) in (2,3):
+                raw=b'{"error":{"code":429,"message":"Too many requests. Retry after 60 sec"}}'
+                return store.Response(raw,200,{'Content-Length':str(len(raw))})
+            return opener(req,timeout)
+        with patch.object(store,'pause',waits.append):result=self.execute(m,throttled)
+        self.assertTrue(result['published']);self.assertEqual(result['throttled_attempts'],2);self.assertEqual(waits,[62,62])
+        packet=store.strict(m.data[store.HEAD])
+        manifest=store.strict(store.retained(m,native.BUCKET,packet['publication_context']['manifest']))
+        self.assertEqual(len(manifest['throttled_attempts']),2);self.assertEqual(len(manifest['http_attempts']),14)
+        with contextlib.redirect_stdout(BytesIOText()):self.assertEqual(store.replay(native,m,native.BUCKET,packet)['status'],'whole_native_calculation_replayed')
+        self.assertEqual(store.throttle_wait(429,{'Retry-After':'30'},b'x'),32)
+        self.assertIsNone(store.throttle_wait(200,{},b'{"error":{"code":400}}'))
     def test_concurrent_newer_writer_preserved_without_rollback(self):
         for key in (store.HISTORY,store.HEAD):
             m,old,calls,opener=fixture();m.conflict=key;result=self.execute(m,opener)
