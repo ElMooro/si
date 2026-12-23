@@ -811,6 +811,9 @@ try {
 
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
+  // The site answers this address to the app only (a browser gets 404), so 200 means its pages say which app they are in.
+  const door = await chartJs("fetch('/_door/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():{status:r.status}})").catch((e) => String(e && e.message || e).slice(0, 120));
+  check('the site knows its pages are open in the app, signed in as the owner', !!door && (process.env.JH_DOOR_COOKIE ? door.signed_in === true : door.signed_in === false), door);
 
   const overlay = () => chartJs("(function(){var o=document.getElementById('ws-overlay');var f=o&&o.querySelector('iframe');return o&&o.classList.contains('on')&&f?f.getAttribute('src')||f.src:''})()");
   // A record of every open and close of the chart's desk window (who set it, from where), so a desk that stays shut
@@ -1794,7 +1797,16 @@ try {
       }
       if (!done) { await palT.locator('.row.page .tag[data-tag="green"], .row.desk .tag[data-tag="green"]').first().dispatchEvent('click', {}, { timeout: 5000 }); console.log('tag click: dispatched'); }
     }
-    const tagged = await until(async () => { const p = await T((t) => t.prefs()); const id = (p.favorites || []).find(x => !favBefore.includes(x)); return id && (p.favColors || {})[id] === 'green' ? id : null; }, 10000);
+    const green = async () => { const p = await T((t) => t.prefs()); const id = (p.favorites || []).find(x => !favBefore.includes(x)); return id && (p.favColors || {})[id] === 'green' ? id : null; };
+    let tagged = await until(green, 10000);
+    // Results that arrive between the press and the release push the row away and the press lands on nothing (2026-12-23, twice):
+    // once the list has settled the tag is pressed again, as a person would.
+    if (!tagged && tagBtn) {
+      const l = palT.locator('.row.page .tag[data-tag="green"], .row.desk .tag[data-tag="green"]').first();
+      await l.hover({ timeout: 10000 }).then(() => l.click({ timeout: 10000 })).catch((e) => console.log('tag second click: ' + String(e.message).split('\n')[0]));
+      tagged = await until(green, 10000);
+      console.log('tag pressed again: ' + tagged);
+    }
     check('a green tag from search adds the page to Favourites in green', !!tagged, tagged);
     check('the tag shows as chosen on the row', (await palT.locator('.tag.on[data-tag="green"]').count()) >= 1);
     await windowShot('17-search-colour-tag');

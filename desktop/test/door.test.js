@@ -5,16 +5,16 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { Door, deviceKey, COOKIE } = require('../src/main/door');
+const { Door, deviceKey, COOKIE, APP_COOKIE } = require('../src/main/door');
 const APP = 'k'.repeat(43);
 const SITE = 'https://justhodl.ai', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev', BUCKET = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 
 function make(first) {
   let changed, jar = first ? [{ name: COOKIE, value: first }] : [], signed = 0;
-  let hook;
-  const ses = { webRequest: { onBeforeSendHeaders: (f, g) => { hook = { f, g }; } }, cookies: { on: (_n, f) => { changed = f; }, get: async () => jar } };
+  const put = [];
+  const ses = { cookies: { set: async (c) => { put.push(c); }, on: (_n, f) => { changed = f; }, get: async () => jar } };
   const d = new Door({ ses, site: SITE, proxy: PROXY, bucket: BUCKET, app: APP, onSignIn: () => signed++ });
-  return { d, hook: () => hook, set: (v) => { jar = v ? [{ name: COOKIE, value: v }] : []; changed(null, { name: COOKIE, value: v || 'x' }, 'explicit', !v); }, signed: () => signed };
+  return { d, put, gone: (cause) => changed(null, { name: APP_COOKIE, value: APP }, cause, true), set: (v) => { jar = v ? [{ name: COOKIE, value: v }] : []; changed(null, { name: COOKIE, value: v || 'x' }, 'explicit', !v); }, signed: () => signed };
 }
 test('without a sign-in a read goes where it always went', async () => {
   const { d } = make(); await d.start();
@@ -39,11 +39,15 @@ test('signing out goes back to asking without a cookie', async () => {
   const { d, set } = make('abc.def'); await d.start(); set('');
   assert.equal(d.pass(BUCKET + '/data/a.json')[0], BUCKET + '/data/a.json');
 });
-test('every request of the app to the site says which app it is, with or without a sign-in', async () => {
-  const { d, hook } = make(); await d.start();
-  assert.deepEqual(hook().f, { urls: [SITE + '/*'] });
-  hook().g({ requestHeaders: { A: '1' } }, (r) => assert.deepEqual(r.requestHeaders, { A: '1', 'X-JH-App': APP }));
+test('the app says which app it is with every request to the site, with or without a sign-in, and never listens in on requests', async () => {
+  const { d, put, gone, signed } = make(); await d.start();
+  const { expirationDate, ...c } = put[0];
+  assert.deepEqual(c, { url: SITE, name: APP_COOKIE, value: APP, path: '/', secure: true, httpOnly: true, sameSite: 'lax' });
+  assert.ok(expirationDate > Date.now() / 1000 + 300 * 86400);
   assert.deepEqual(d.pass(SITE + '/build-manifest.json')[1].headers, { 'X-JH-App': APP });
+  gone('overwrite'); await new Promise((r) => setTimeout(r, 260)); assert.equal(put.length, 1);
+  gone('explicit'); await new Promise((r) => setTimeout(r, 260)); assert.equal(put.length, 2);   // cleared: put back
+  assert.equal(signed(), 0);
 });
 test('the app key is made once, kept on this computer, and locked when Windows can', () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jh-key-')), 'app-key');

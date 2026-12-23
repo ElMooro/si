@@ -24,7 +24,7 @@
 // The same file is kept in each Worker's src/ (wrangler bundles one folder at a time); tests/worker-door.test.js
 // refuses a difference between the copies.
 
-export const COOKIE = '__Secure-jh_door';
+export const COOKIE = '__Secure-jh_door', APP_COOKIE = '__Secure-jh_app';
 const MODES = new Set(['off', 'watch', 'on']);
 const DEFAULT_MODE = 'off';
 const MODE_MS = 30000;
@@ -71,13 +71,14 @@ export async function read(env, value, { now = Date.now(), epoch = 0 } = {}) {
     return t && t.v === 1 && t.uid && t.exp * 1000 > now && (t.ep || 0) >= epoch ? t : null;
   } catch (_) { return null; }
 }
-// The installed app's own key, as it is sent, and the mark of it a cookie carries.
-export function appOf(request) { const a = request.headers.get('X-JH-App') || ''; return /^[A-Za-z0-9_-]{43}$/.test(a) ? a : ''; }
+// The installed app's own key (its pages send it as a cookie the app put there itself, its own reads and our proofs as a
+// header), and the mark of it the owner's cookie carries.
+export function appOf(request) { const a = request.headers.get('X-JH-App') || cookieOf(request, APP_COOKIE); return /^[A-Za-z0-9_-]{43}$/.test(a) ? a : ''; }
 export async function appMark(app) { return app ? b64(await crypto.subtle.digest('SHA-256', te.encode('jh-app:' + app))) : ''; }
-export function cookieOf(request) {
+export function cookieOf(request, name = COOKIE) {
   for (const part of String(request.headers.get('Cookie') || '').split(';')) {
     const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === COOKIE) return part.slice(i + 1).trim();
+    if (i > 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
   }
   return '';
 }

@@ -75,6 +75,9 @@ test('only the owner\'s own confirmed account is given the cookie, and the cooki
   const set = ok.headers.get('Set-Cookie'); assert.match(set, /^__Secure-jh_door=.*; Path=\/; Max-Age=15552000; Secure; HttpOnly; SameSite=Lax$/);
   const Cookie = set.split(';')[0];
   assert.match(await (await door.fetch(nav('/chart.html', { Cookie }), e)).text(), /<head><script src="\/_door\/shim\.js"><\/script>/);
+  const both = Cookie + '; __Secure-jh_app=' + 'k'.repeat(43), page = (c) => door.fetch(new Request(SITE + '/chart.html', { headers: { Accept: 'text/html', Cookie: c } }), e);
+  assert.match(await (await page(both)).text(), /desk/, 'the app\'s pages say which app it is by its own cookie');
+  assert.equal((await page(Cookie + '; __Secure-jh_app=' + 'z'.repeat(43))).status, 401, 'another app has to sign in itself'); assert.equal((await page(Cookie)).status, 404);
   assert.equal(await (await door.fetch(new Request(SITE + '/_door/p/series?id=a', { headers: { Cookie, ...APP } }), e)).text(), 'https://justhodl-data-proxy.raafouis.workers.dev/series?id=a|vouched|null');
   assert.equal(await (await door.fetch(new Request(SITE + '/_door/a/agent/bea', { headers: { Cookie, ...APP } }), e)).text(), 'https://api.justhodl.ai/agent/bea|https://justhodl.ai');
   assert.equal((await door.fetch(new Request(SITE + '/_door/f/' + 'a'.repeat(32) + '/', { headers: { Cookie, ...APP } }), e)).status, 404, 'no relay to an address that is not ours');

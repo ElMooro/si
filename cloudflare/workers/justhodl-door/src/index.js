@@ -174,7 +174,7 @@ async function page(request, plain) {
   if (plain) return fetch(request);
   const headers = new Headers(request.headers), asked = headers.get('If-None-Match') || '';
   const ours = asked.includes(TAG);
-  headers.delete('X-JH-Rehearse'); headers.delete('X-JH-App');
+  for (const h of ['X-JH-Rehearse', 'X-JH-App', 'Cookie']) headers.delete(h);     // the page's host needs none of them
   if (opensPage(request)) {
     headers.delete('If-Modified-Since');
     if (ours) headers.set('If-None-Match', asked.split(TAG).join('')); else headers.delete('If-None-Match');

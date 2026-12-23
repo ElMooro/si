@@ -4,7 +4,8 @@ Khalid, 2026-12-23: "Yes, add a sign-in", then "nothing should show up on the we
 desktop app". The site is one person's. Once the door is on, a browser gets an empty page from every address, also with the
 owner's cookie; the pages open in the Windows app only, after a sign-in.
 
-The app makes a random key on its first start and sends it with every request to justhodl.ai (`X-JH-App`,
+The app makes a random key on its first start and says it with every request to justhodl.ai (cookie `__Secure-jh_app` for
+its pages, header `X-JH-App` for its own reads and our proofs,
 `desktop/src/main/door.js`). Signing in inside the app gives it a cookie that carries that key's digest, so the cookie opens
 nothing anywhere else. The update feed and the installer stay open, so that a copy that is not updated yet can update.
 
