@@ -17,7 +17,7 @@ import ns_build as B  # noqa: E402
 import ns_read as R  # noqa: E402
 
 s3 = boto3.client("s3", region_name="us-east-1")
-ONLY = [x for x in os.environ.get("NS_ONLY", "ns-netherlands,ns-france,ns-brazil,ns-riksbank,ns-india,ns-israel,ns-peru,ns-philippines,ns-georgia,ns-japan,ns-norges-bank,ns-chile,ns-pacific,ns-argentina,ns-armenia,ns-malaysia,ns-australia,ns-belgium").split(",") if x]
+ONLY = [x for x in os.environ.get("NS_ONLY", "ns-philippines,ns-georgia,ns-india,ns-croatia,ns-moldova,ns-kosovo,ns-estonia,ns-greenland").split(",") if x]
 
 
 def put(key, doc):
@@ -48,7 +48,7 @@ def one(p, deadline):
 with report("15703_national_stats_dry_run") as r:
     r.heading("ops 15703 national stats dry run")
     pl = [p for p in B.plans() if not ONLY or p["slug"] in ONLY]
-    end = time.time() + 13 * 60
+    end = time.time() + 8 * 60
     with ThreadPoolExecutor(20) as ex:
         for f in as_completed([ex.submit(one, p, end) for p in pl]):
             try:
