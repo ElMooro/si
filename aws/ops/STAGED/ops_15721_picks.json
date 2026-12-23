@@ -1,0 +1,36 @@
+{
+ "ECONOMICS:RUM0": {
+  "kind": "route",
+  "target": "lib:ns-russia/5",
+  "name": "Russia Money Supply M0",
+  "why": "Bank of Russia, cash in circulation (matched TradingView's Dec 20 value, ops 15720)",
+  "scale": 1000000000
+ },
+ "ECONOMICS:TWCBBS": {
+  "kind": "route",
+  "target": "lib:ns-taiwan/EF23M01.1",
+  "name": "Taiwan Central Bank Balance Sheet",
+  "why": "Central bank of Taiwan, total assets (matched TradingView's Dec 20 value, ops 15720)",
+  "scale": 1000000
+ },
+ "ECONOMICS:TWM0": {
+  "kind": "route",
+  "target": "lib:ns-taiwan/EF12M01.4",
+  "name": "Taiwan Money Supply M0",
+  "why": "Central bank of Taiwan, currency held outside banks (matched TradingView's Dec 20 value, ops 15720)",
+  "scale": 1000000
+ },
+ "ECONOMICS:TWLG": {
+  "kind": "route",
+  "target": "lib:ns-taiwan/EFA4M01.4",
+  "name": "Taiwan Loan Growth YoY",
+  "why": "Central bank of Taiwan, bank loans, change on a year (10.62 against TradingView's 10.63 for September, ops 15720)"
+ },
+ "ECONOMICS:TWFI": {
+  "kind": "route",
+  "target": "lib:ns-taiwan-stats/A030101015.2",
+  "name": "Taiwan Food Inflation YoY",
+  "why": "Statistics office of Taiwan, food in the consumer price index, change on a year (2.06 against TradingView's 2.05 for October, ops 15720)",
+  "transform": "yoy"
+ }
+}

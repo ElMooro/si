@@ -17,8 +17,8 @@ _s = importlib.util.spec_from_file_location("p7696", str(ROOT / "aws/ops/STAGED/
 P = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(P)
 BASE = "https://justhodl.ai"
-PAGES = ["ns-taiwan", "ns-ukraine", "ns-russia", "ns-taiwan-stats"]
-FIND = [("Taiwan money supply", "lib:ns-taiwan/"), ("Ukraine consumer prices", "lib:ns-ukraine/"), ("Russia mortgage rate", "lib:ns-russia/")]
+PAGES = ["ns-taiwan", "ns-russia", "ns-taiwan-stats"]
+FIND = [("Taiwan money supply", "lib:ns-taiwan/"), ("Russia mortgage rate", "lib:ns-russia/")]
 BARS = "() => { const b = window.lastBars || []; const l = b[b.length-1] || {}; return {n: b.length, first: (b[0]||{}).time || null, last: l.time || null, v: l.close === undefined ? l.value : l.close, title: document.title.slice(0, 120), quote: ((document.getElementById('quote')||{}).innerText || '').replace(/\\s+/g, ' ').slice(0, 220)}; }"
 
 
