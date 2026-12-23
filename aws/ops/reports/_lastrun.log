@@ -1,5 +1,9 @@
-executing-against: 0d0b388c1cc09b8066a71776224bd20df9be2c5f
-16009 - who the lock would refuse (it only watches)
-[19:44:49] done, findings sealed
+executing-against: 888a2950bb6f0a307353733ef934ee39c80c3eae
+::add-mask::lsU_g8ZyRRtM7VhoL2L7FwXZ-9b5N4ThWfMOlnshGvo
+::add-mask::BfTKc7GlZmaKwQqHNktzYNJwTmU8rGjL2gZx1sDu_3M
+::add-mask::HoF5wIj81PIx2ARw8pB5qFJ1bWFxD2ATBFmqocEuzXo
+16004 - every page, signed in, with the lock rehearsed
+[20:58:30] rehearsed, findings sealed, the door is still off
 
-→ Report written to aws/ops/reports/latest/ops_16009_sign_in_lock_who_asks.md
+→ Report written to aws/ops/reports/latest/ops_16004_sign_in_lock_every_page.md
+── 1. site serves the page and the engine's document ──
