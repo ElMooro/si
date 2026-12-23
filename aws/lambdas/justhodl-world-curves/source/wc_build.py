@@ -340,7 +340,7 @@ def build(src, fx, spx, recessions, now):
         lib.append({"id": l["id"], "name": lib_name(l), "unit": "percent of countries" if share else "percentage points", "freq": "D" if k in ("D", "W") else "M", "cat": l["g"], "cat_name": dict(K.GROUPS)[l["g"]], "obs": h["p"]})
     test = {i: episodes(made[i], recessions, spx, today) for i in ("US3M10Y", "US2S10S", "USNTFS") if made.get(i)}
     late = [[x["id"], x["n"], x["from"]] for x in out if x["from"] > OLD_OK]
-    doc = {"schema": "world-curves.v1", "generated_at": now, "as_of": max(x["date"] for x in out if x["freq"] == "D"), "groups": K.GROUPS, "lead": [i for i in K.LEAD if i in hist], "lines": out, "curves": curve_now(src, today),
+    doc = {"schema": "world-curves.v1", "generated_at": now, "as_of": max(x["date"] for x in out if x["freq"] == "D"), "groups": K.GROUPS, "names": K.NAMES, "lead": [i for i in K.LEAD if i in hist], "lines": out, "curves": curve_now(src, today),
            "tests": test, "recessions": recessions, "carry": carry(out, made, fx, today), "spx": stocks_row(spx), "late": late, "count": {"lines": len(out), "since96": len(out) - len(late), "countries": len({c for x in all_lines for c in (x.get("cc"), x.get("a"), x.get("b")) if c})},
            "build_notes": notes, "read": read(out, count)}
     return doc, hist, {"generated_at": now, "s": spark}, {"source": "justhodl-world-curves", "generated_at": now, "series": lib}

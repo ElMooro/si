@@ -26,11 +26,34 @@ BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 T0 = time.time()
 
 
+def seed_australia(s3, r):
+    """the Reserve Bank's older workbook, 1995-2013, into the engine's private bank (once)"""
+    import wc_core as C
+    key = "world-curves-bank/v1/rba_before_2013.json.gz"
+    try:
+        s3.head_object(Bucket=BUCKET, Key=key)
+    except Exception:  # noqa: BLE001 - not there yet
+        rows = json.loads(gzip.decompress(s3.get_object(Bucket=BUCKET, Key="data/world-curves/_dev/rba.json")["Body"].read()))
+        head = next(x for x in rows if x[0].startswith("Mnemonic"))
+        out = {}
+        for j, c in enumerate(head):
+            if re.match(r"FCMYGBAG\d+D$", c):
+                q = []
+                for x in rows:
+                    if re.match(r"\d{4}-\d\d-\d\d$", x[0]) and len(x) > j:
+                        try:
+                            q.append((x[0], float(x[j])))
+                        except ValueError:
+                            pass
+                out[c] = C.rows(q, "D")
+        s3.put_object(Bucket=BUCKET, Key=key, Body=gzip.compress(json.dumps({"on": "2026-12-23", "v": out}).encode()), ContentType="application/gzip")
+        r.log("Australia before 2013: %s" % {k: [len(v), v[0], v[-1]] for k, v in out.items()})
+
+
 def main():
     import boto3
     from botocore.config import Config
     from ops_report import report
-    import wc_core as C
     fails = []
     want = re.search(r'VERSION = "[^"]+", "([^"]+)"', (ROOT / "aws/lambdas" / FN / "source/lambda_function.py").read_text()).group(1)
     with report(NAME) as r:
@@ -59,25 +82,7 @@ def main():
             time.sleep(15)
         if not check(deployed(), "%s %s is deployed" % (FN, want)):
             sys.exit(1)
-        key = "world-curves-bank/v1/rba_before_2013.json.gz"
-        try:
-            s3.head_object(Bucket=BUCKET, Key=key)
-        except Exception:  # noqa: BLE001 - not there yet
-            rows = doc("data/world-curves/_dev/rba.json")
-            head = next(x for x in rows if x[0].startswith("Mnemonic"))
-            out = {}
-            for j, c in enumerate(head):
-                if re.match(r"FCMYGBAG\d+D$", c):
-                    q = []
-                    for x in rows:
-                        if re.match(r"\d{4}-\d\d-\d\d$", x[0]) and len(x) > j:
-                            try:
-                                q.append((x[0], float(x[j])))
-                            except ValueError:
-                                pass
-                    out[c] = C.rows(q, "D")
-            s3.put_object(Bucket=BUCKET, Key=key, Body=gzip.compress(json.dumps({"on": "2026-12-23", "v": out}).encode()), ContentType="application/gzip")
-            r.log("Australia before 2013: %s" % {k: [len(v), v[0], v[-1]] for k, v in out.items()})
+        seed_australia(s3, r)
         lam.put_function_event_invoke_config(FunctionName=FN, MaximumRetryAttempts=0)
         mine = [x for x in json.loads((ROOT / "config/schedule-manifest.json").read_text())["schedules"] if x["name"] == FN + "-daily"]
         raw = s3.get_object(Bucket=BUCKET, Key="config/schedule-manifest.json")["Body"].read()
