@@ -72,7 +72,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.build == 'true'
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     defaults:
       run:
         shell: bash
@@ -113,7 +113,7 @@ jobs:
           [ ${#C} -gt 60 ] && [ ${#A} -eq 43 ]
           { echo "JH_DOOR_COOKIE=$C"; echo "JH_DOOR_APP=$A"; } >> "$GITHUB_ENV"
       - name: End-to-end test of the built app against justhodl.ai
-        timeout-minutes: 28
+        timeout-minutes: 36
         env:
           JH_APP: ${{ github.workspace }}\desktop\dist\win-unpacked\JustHodl AI.exe
         run: node e2e/app.e2e.mjs

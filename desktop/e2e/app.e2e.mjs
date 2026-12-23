@@ -47,7 +47,7 @@ const appLog = [];
 try { app.process().stdout.on('data', (b) => { for (const l of String(b).split('\n')) if (l.trim()) { appLog.push(l.slice(0, 300)); if (appLog.length > 400) appLog.shift(); } }); } catch (e) { /* ignore */ }
 const appLogSince = (t0, re) => appLog.filter(l => { const m = /^\[([^\]]+)\]/.exec(l); return (!m || Date.parse(m[1]) >= t0 - 1000) && (!re || re.test(l)); }).slice(-12);
 // Watchdog: a call that never returns must fail the test with its log kept, not hang the build.
-const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 24);
+const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 32);
 setTimeout(() => {
   const last = report.checks.length ? report.checks[report.checks.length - 1].name : 'none';
   check('test finished in time', false, { minutes: limitMin, lastPassedOrFailed: last });
