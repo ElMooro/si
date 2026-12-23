@@ -1,8 +1,5 @@
-executing-against: 990187addaa0e64f5653e7fab1f37bd031d717f8
-::add-mask::lsU_g8ZyRRtM7VhoL2L7FwXZ-9b5N4ThWfMOlnshGvo
-::add-mask::BfTKc7GlZmaKwQqHNktzYNJwTmU8rGjL2gZx1sDu_3M
-::add-mask::HoF5wIj81PIx2ARw8pB5qFJ1bWFxD2ATBFmqocEuzXo
-16002 - the sign-in lock, rehearsed while it is off
-[16:42:54] rehearsed, findings sealed, the door is still off
+executing-against: 1637927bad98cc3d535e8679149a4a9c98887ce2
+16003 - topics and engine addresses (read-only)
+[16:52:13] read, findings sealed, nothing changed
 
-→ Report written to aws/ops/reports/latest/ops_16002_sign_in_lock_rehearsal.md
+→ Report written to aws/ops/reports/latest/ops_16003_sign_in_lock_addresses.md
