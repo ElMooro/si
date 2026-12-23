@@ -174,7 +174,7 @@
   }
   function agesHtml(a) {
     return "<div class='sd-ages'>" + a.map(function (x) {
-      var w = x.h == null ? "not read" : x.h < 1 ? "under an hour old" : x.h < 48 ? Math.round(x.h) + " hours old" : Math.round(x.h / 24) + " days old";
+      var w = x.h == null ? "not read" : x.h < 1 ? "under an hour old" : x.h < 1.5 ? "1 hour old" : x.h < 48 ? Math.round(x.h) + " hours old" : Math.round(x.h / 24) + " days old";
       return "<span class='sd-age" + (x.late ? " late" : "") + "' data-k='" + x.k + "'>" + esc(x.n) + ": " + w + "</span>";
     }).join("") + "</div>";
   }
