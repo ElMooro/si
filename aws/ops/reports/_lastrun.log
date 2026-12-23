@@ -1,6 +1,6 @@
-executing-against: f2e08db2c98f55045ca171e0a83617c3f5a2f7d2
-ops 16000 - survey before the sign-in lock (read-only)
-[16:03:28] 274 lines sealed; nothing changed
-[16:03:28] ✅ survey done
+executing-against: 732bfe6874dff503463d79f9f798f9095b039f8c
+ops 16001 - who reads the bucket without an identity (read-only)
+[16:10:19] 40 lines sealed; nothing changed
+[16:10:19] ✅ read
 
-→ Report written to aws/ops/reports/latest/ops_16000_sign_in_lock_survey.md
+→ Report written to aws/ops/reports/latest/ops_16001_sign_in_lock_readers.md
