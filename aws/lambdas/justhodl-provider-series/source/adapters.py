@@ -1222,6 +1222,10 @@ NATSTATS = {
     "ns-india": "MOSPI India",
     "ns-world-gem": "World Bank Global Economic Monitor",
     "ns-pink-sheet": "World Bank commodity prices (Pink Sheet)",
+    "ns-ukraine": "National Bank of Ukraine",
+    "ns-russia": "Bank of Russia",
+    "ns-taiwan": "Central Bank of the Republic of China (Taiwan)",
+    "ns-taiwan-stats": "Statistics office of Taiwan (DGBAS)",
 }
 for _slug, _name in NATSTATS.items():
     ADAPTERS[_slug] = dict(series_doc_adapter(_name, "data/warm/natstats/%s/series.json.gz" % _slug,

@@ -23,7 +23,7 @@ import chain_guard
 import ns_build as B
 import ns_read as R
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("BUCKET", "justhodl-dashboard-live")
 PREFIX = os.environ.get("NS_PREFIX", "data/warm/natstats/")
 STATUS = os.environ.get("NS_STATUS", "data/national-stats.json")
@@ -62,12 +62,15 @@ def one(pub, deadline):
     t0 = time.time()
     net = R.Net(gap=pub["gap"], deadline=deadline)
     got, errs, left = [], [], 0
+    key = PREFIX + pub["slug"] + "/series.json.gz"
+    old = get_json(key) or {}
+    held = {s["id"].split(".")[0] for s in old.get("series") or []}
     for e in pub["reads"]:
         if time.time() > deadline - 20:
             left += 1
             continue
         try:
-            rows = R.READ[e["k"]](net, dict(e, home=pub.get("home")))
+            rows = R.READ[e["k"]](net, dict(e, home=pub.get("home"), have=e["t"] in held))
             if rows:
                 got += [dict(s, src=e["t"].split("/")[-1]) for s in rows]
             else:
@@ -77,8 +80,6 @@ def one(pub, deadline):
             if len(errs) >= 8 and not got and all("Error" in x[1] for x in errs):
                 errs.append(["*", "the publisher does not answer; the rest is left for tomorrow"])
                 break
-    key = PREFIX + pub["slug"] + "/series.json.gz"
-    old = get_json(key) or {}
     doc, stat = B.merge(old, got, pub)
     if doc["series"] and B.content(doc) != B.content(old):
         put_json(key, doc, gz=True)

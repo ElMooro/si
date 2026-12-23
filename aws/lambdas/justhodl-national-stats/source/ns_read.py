@@ -1,6 +1,7 @@
 """ns_read - one reader for each way the publishers serve their tables.  A read is a plan entry {"k": kind, ...}; READ[kind](net, e)
 gives named series back (ns_core shapes).  Every address is the publisher's own public service, asked without a key."""
 import io
+import itertools
 import json
 import re
 import time
@@ -11,6 +12,7 @@ import zipfile
 from datetime import date
 
 import ns_core as N
+import ns_taiwan as T
 import ns_words as W
 
 UA = {"User-Agent": "Mozilla/5.0 (compatible; JustHodl personal research; statistics reader)", "Accept": "*/*", "Accept-Language": "en"}
@@ -394,28 +396,58 @@ def singstat(net, e):
 
 
 def tw_cbc(net, e):
-    """Taiwan's central bank: a PX file served as JSON {meta, structure, dataSets}."""
-    d = json.loads(net.get("https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=" + e["t"], wall=90).decode("utf-8-sig", "replace"))
-    tab = d["data"]
+    """Taiwan's central bank: one table of its monthly bulletin, every column named by up to three heads; the ones ns_taiwan names are kept."""
+    cat, unit, first, second, yoy = T.CBC[e["t"]] if e["t"] in T.CBC else ("trade", "US dollars, millions", None, {}, False)
+    tab = json.loads(net.get("https://cpx.cbc.gov.tw/API/DataAPI/Get?FileName=" + e["t"], wall=90).decode("utf-8-sig", "replace"))["data"]
     st = tab["structure"]
-    heads = []
-    for t in st.get("Table1") or []:
-        heads.append(t)
-    names = [N.clean(h.get("data") if isinstance(h, dict) else h) for h in heads]
-    out = {}
+    heads = [[N.clean(h.get("data") if isinstance(h, dict) else h) for h in st[k]] for k in sorted(st) if st[k]]
+    cols = list(itertools.product(*heads))
+    if any(len(r) - 1 != len(cols) for r in tab["dataSets"][-3:]):
+        raise RuntimeError("the table's heads do not match its columns: %d and %d" % (len(cols), len(tab["dataSets"][-1]) - 1))
+    keep = {}
+    for i, c in enumerate(cols):
+        c0, rest, grow = c[0], [x for x in c[1:] if x not in T.PLAIN], False
+        if "年增率" in rest:
+            rest, grow = [x for x in rest if x != "年增率"], True
+        if first is None:                                                # the balance of payments: item and side in one head
+            item, _, side = c0.rpartition("-")
+            if item not in T.BOP or side not in T.SIDES:
+                continue
+            nm = "%s, %s" % (T.BOP[item], T.SIDES[side])
+        else:
+            nm = first.get(c0)
+        if not nm or (grow and not yoy) or any(x not in second for x in rest):
+            continue
+        x = (nm,) if isinstance(nm, str) else nm
+        keep[i] = (", ".join([x[0]] + [second[r] for r in rest] + ([T.YOY] if grow else [])), "Percent" if grow else x[1] if len(x) > 1 else unit, x[2] if len(x) > 2 else cat, grow, [])
+    f = "M"
     for row in tab["dataSets"]:
         p = N.period(row[0])
         if not p:
             continue
-        for i, v in enumerate(row[1:]):
-            x = N.num(v)
-            if x is not None:
-                out.setdefault(i, [p[1], []])[1].append((p[0], x))
-    res = []
-    for i, (f, obs) in out.items():
-        nm = names[i] if i < len(names) else "column %d" % (i + 1)
-        res.append({"id": "%s.%d" % (e["t"], i + 1), "name": "%s, %s" % (e["n"], nm), "unit": e.get("unit"), "freq": f, "cat": e["c"], "obs": obs})
-    return _filter(N.finish(res), e)
+        f = p[1]
+        for i, k in keep.items():
+            v = N.num(row[i + 1])
+            if v is not None and not (k[3] and v == -100):               # -100.00 stands where the year before is missing
+                k[4].append((p[0], v))
+    return _filter(N.finish([{"id": "%s.%d" % (e["t"], i + 1), "name": k[0], "unit": k[1], "freq": f, "cat": k[2], "obs": k[4]} for i, k in keep.items()]), e)
+
+
+def tw_dgbas(net, e):
+    """Taiwan's statistics office: chosen columns of one table, both sexes together, whole history."""
+    cat, want = T.DGBAS[e["t"]]
+    d = net.json("https://nstatdb.dgbas.gov.tw/dgbasAll/webMain.aspx?sdmx/%s/%s.1+2+3+4..M.&startTime=1950" % (e["t"], "+".join(sorted(want, key=int))), wall=90)["data"]
+    dims = d["structure"]["dimensions"]
+    ser, when = dims["series"], [N.period(x["id"].replace("-M", "M")) for x in dims["observation"][0]["values"]]
+    out = []
+    for key, s in d["dataSets"][0]["series"].items():
+        at = [ser[i]["values"][int(k)]["id"] for i, k in enumerate(key.split(":"))]
+        if at[0] not in want or any(x != "1" for x in at[1:]):
+            continue
+        nm, unit = want[at[0]]
+        obs = [(when[int(i)][0], N.num(v[0])) for i, v in s["observations"].items() if when[int(i)]]
+        out.append({"id": "%s.%s" % (e["t"], at[0]), "name": nm, "unit": unit, "freq": "M", "cat": cat, "obs": [o for o in obs if o[1] is not None]})
+    return _filter(N.finish(out), e)
 
 
 def boi(net, e):
@@ -585,18 +617,119 @@ def cbs_nl(net, e):
     return _filter(N.finish(out), e)
 
 
+CBR_EN = {
+    # the Bank of Russia writes its column heads in Russian; only heads named here are kept
+    2: "up to 30 days, demand included", 4: "31 to 90 days", 5: "91 to 180 days", 6: "181 days to 1 year", 7: "up to 1 year, demand included", 9: "1 to 3 years", 10: "over 3 years", 11: "over 1 year", 110: "all terms",
+    1: "demand", 12: "total", 13: "M0", 14: "transferable deposits of other financial organisations", 15: "transferable deposits of companies", 16: "transferable deposits of households",
+    20: "other deposits of other financial organisations", 21: "other deposits of companies", 22: "other deposits of households", 24: "foreign currency deposits of other financial organisations",
+    25: "foreign currency deposits of companies", 26: "foreign currency deposits of households", 27: "deposit and savings certificates",
+    28: "balance", 29: "exports", 30: "imports", 31: "receivable", 32: "payable", 33: "net acquisition of financial assets", 34: "net incurrence of liabilities", 35: "total", 36: "in roubles", 40: "in foreign currency",
+    101: "roubles per US dollar", 102: "roubles per euro", 103: "roubles per yuan", 107: ""}
+CBR_UNIT = {1: "Percent a year", 2: "Percent", 3: "Roubles, billions", 4: "US dollars, millions", 5: "Months", 6: "Roubles, millions", 7: "Number", 9: "Points", 10: "Roubles"}
+
+
 def cbr(net, e):
-    """Bank of Russia data service: one dataset, all its elements."""
-    u = "https://www.cbr.ru/dataservice/data?y1=%d&y2=2100&publicationId=%s&datasetId=%s%s" % (e.get("y", 2000), e["p"], e["t"], ("&measureId=%s" % e["me"]) if e.get("me") else "")
-    d = net.json(u)
-    heads = {str(h.get("id")): N.clean(h.get("elname")) for h in d.get("headerData") or []}
+    """Bank of Russia data service: one dataset, all its elements, whole history.  The service dates a month or a quarter by the day after it
+    ends, and a stock by the first day of the next month, so every date goes back one period.  Running totals ("Jan - Feb") are left out."""
+    d = net.json("https://www.cbr.ru/dataservice/data?y1=1990&y2=2100&publicationId=%s&datasetId=%s%s" % (e["p"], e["t"], ("&measureId=%s" % e["me"]) if e.get("me") else ""))
     out = {}
     for r in d.get("RawData") or []:
-        v = N.num(r.get("obs_val"))
-        dt = str(r.get("date") or "")[:10]
-        if v is not None and dt:
-            out.setdefault((str(r.get("element_id") or r.get("colId"))), []).append((dt[:8] + "01", v))
-    return _filter(N.finish([{"id": "%s.%s" % (e["t"], k), "name": "%s, %s" % (e["n"], e.get("en", {}).get(k) or heads.get(k, k)), "unit": e.get("unit"), "freq": "M", "cat": e["c"], "obs": o} for k, o in out.items()]), e)
+        v, dt, lab = N.num(r.get("obs_val")), str(r.get("date") or "")[:10], N.clean(r.get("dt"))
+        el = r.get("element_id")
+        if v is None or not re.fullmatch(r"\d{4}-\d{2}-01", dt) or (el is not None and el not in CBR_EN):
+            continue
+        if re.fullmatch(r"(I|II|III|IV) \S+ \d{4}", lab):
+            f, back = "Q", 3
+        elif re.fullmatch(r"\S+ \d{4}|\d{2}\.\d{2}\.\d{4}", lab) and r.get("periodicity") == "month":
+            f, back = "M", 1
+        else:
+            continue
+        n = int(dt[:4]) * 12 + int(dt[5:7]) - 1 - back
+        out.setdefault((el, f), [r.get("unit_id"), []])[1].append((N.ymd(n // 12, n % 12 + 1), v))
+    rows = []
+    for (el, f), (u, obs) in out.items():
+        nm = CBR_EN.get(el) or ""
+        rows.append({"id": "%s%s" % (e["t"], ".%s" % el if el is not None else ""), "name": e["n"] + (", " + nm if nm and not (nm == "total" and e.get("notot")) else ""), "unit": CBR_UNIT.get(u), "freq": f, "cat": e["c"], "obs": obs})
+    return _filter(N.finish(rows), e)
+
+
+NBU_HOW = {"PCCM_": ("change on a year earlier", "YOY"), "PCPM_": ("change on a month earlier", "MOM"), "PCCP_": ("year to date, change on a year earlier", "YTD"), "PC_C_3": ("real change on a year earlier", "YOY")}
+NBU_CPI = {"01": "food and non-alcoholic drinks", "02": "alcohol and tobacco", "03": "clothing and footwear", "04": "housing, water, electricity and gas", "05": "furnishings and household equipment", "06": "health",
+           "07": "transport", "08": "communication", "09": "recreation and culture", "10": "education", "11": "restaurants and hotels", "12": "miscellaneous goods and services"}
+NBU_IND = {"BCDE": "industry", "B": "mining", "C": "manufacturing", "D": "electricity and gas"}
+
+
+def nbu_rows(t, rows):
+    """One answer of Ukraine's central bank directory -> [(id, name, unit, frequency, value)], the whole country only."""
+    out = []
+    for r in rows:
+        v, how, api = N.num(r.get("value")), r.get("tzep"), r.get("id_api") or ""
+        nm = N.clean(r.get("txten")).rstrip(". ")
+        if v is None or not nm:
+            continue
+        nm = nm[:1].upper() + nm[1:]
+        if t == "inflation":
+            if r.get("ku") not in (None, "NULL") or how not in ("PCCM_", "PCPM_"):
+                continue
+            if api == "prices_price_ppi_":
+                if r.get("mcrk110") not in NBU_IND:
+                    continue
+                key, nm = "PPI." + r["mcrk110"], "Producer prices, " + NBU_IND[r["mcrk110"]]
+            elif r.get("mcrd081") == "Total":
+                key, nm = ("CORE", "Core consumer prices") if api == "prices_price_ci_" else ("CPI", "Consumer prices")
+            elif r.get("mcrd081") in NBU_CPI and api == "prices_price_cpi_":
+                key, nm = "CPI." + r["mcrd081"], "Consumer prices, " + NBU_CPI[r["mcrd081"]]
+            else:
+                continue
+            out.append((key + "." + NBU_HOW[how][1], nm + ", " + NBU_HOW[how][0], "Percent", v))
+        elif t == "activity":
+            if r.get("mcrk110") != "TOTAL" or r.get("mcr210i") not in ("TOTAL", None):
+                continue
+            if how in ("PCCM_", "PCPM_", "PCCP_"):                      # written as an index, the period before = 100
+                out.append((api.strip("_") + "." + NBU_HOW[how][1], nm + ", " + NBU_HOW[how][0], "Percent", round(v - 100, 4)))
+        elif t == "gdp":
+            if r.get("mcrk110") != "TOTAL" or not re.match(r"ea_gdp_es_", api):
+                continue
+            if how == "PC_C_3":
+                out.append((api + ".YOY", nm + ", " + NBU_HOW[how][0], "Percent", v))
+            elif how == "F_":
+                out.append((api, nm + ", current prices", "Hryvnias, millions", v))
+        elif t == "wages":
+            if api == "lmss_fund_pay_wage" and how == "N_ONE" and r.get("mcrk110") == "TOTAL" and v > 0:
+                out.append((api, nm, "Hryvnias", v))
+        elif t == "monetary":
+            if r.get("k076") == "Total":
+                out.append((api, nm, "Hryvnias, millions", v))
+        elif t == "res":
+            out.append((api, nm, "US dollars, millions", v))
+        elif t == "key":
+            out.append((api, nm + ", on the first of the month", "Percent", v))
+        elif t == "survey":
+            if how == "index" and (api == "m_survey_BAEI" or re.match(r"m_survey_DI_sector_|m_survey_[^_]*$", api)):
+                out.append((api, "Business activity expectations index" + ("" if "BAEI" in nm else ", " + nm.lower()), "Points", v))
+    return out
+
+
+NBU_ASK = {
+    # what we call it: (directory, its question, first year, months between dates, months a date is set back: a stock dated the 1st belongs to the month before)
+    "inflation": ("inflation?period=m&date=%Y%m", 2008, 1, 0), "activity": ("economicactivity?period=m&date=%Y%m", 2011, 1, 0), "gdp": ("economicactivity?period=q&date=%Y%m", 2010, 3, 0),
+    "wages": ("labormarket?period=m&date=%Y%m", 2010, 1, 0), "monetary": ("monetary?date=%Y%m01", 2003, 1, 1), "res": ("res?date=%Y%m", 2003, 1, 1), "key": ("key?date=%Y%m01", 2000, 1, 0), "survey": ("survey?period=m&date=%Y%m01", 2019, 1, 0)}
+
+
+def nbu(net, e, today=None):
+    """National Bank of Ukraine: a directory answers one date at a time, so the whole history is read once and the last months after that."""
+    q, first, step, back = NBU_ASK[e["t"]]
+    t = today or date.today()
+    last = t.year * 12 + t.month - 1
+    start = first * 12 if not e.get("have") else last - (14 if step == 1 else 30)
+    acc = {}
+    for n in range(start - start % step, last + 1, step):
+        rows = net.json("https://bank.gov.ua/NBUStatService/v1/statdirectory/" + q.replace("%Y", "%04d" % (n // 12)).replace("%m", "%02d" % (n % 12 + 1)) + "&json")
+        m = n - back
+        for i, nm, u, v in nbu_rows(e["t"], rows if isinstance(rows, list) else []):
+            acc.setdefault(i, [nm, u, []])[2].append((N.ymd(m // 12, m % 12 + 1), v))
+            acc[i][0] = nm
+    return _filter(N.finish([{"id": "%s.%s" % (e["t"], i), "name": nm, "unit": u, "freq": "Q" if step == 3 else "M", "cat": e["c"], "obs": o} for i, (nm, u, o) in acc.items()], min_obs=4), e)
 
 
 MOSPI = {
@@ -749,4 +882,4 @@ def pinksheet(net, e):
 
 READ = {k: v for k, v in list(globals().items()) if callable(v) and k in (
     "px", "dst", "cso", "sdmx", "insee", "ons", "estat_dash", "bcrp", "bcra", "ar_series", "ibge", "ipea", "opendosm", "singstat", "tw_cbc", "il_cbs", "flat",
-    "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi", "boi")}
+    "csvfile", "rba", "bpstat", "ine_es", "cbs_nl", "cbr", "riksbank", "wb_gem", "pinksheet", "sdx", "mospi", "boi", "nbu", "tw_dgbas")}

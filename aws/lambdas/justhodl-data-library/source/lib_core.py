@@ -31,7 +31,8 @@ GROUP_OF = {}
 for _g, _slugs in {
     "central-banks": "fed-board nyfed nyfed-research nyfed-hhdc nyfed-cmdi ecb boj boe snb bcb banxico china-money kr-ecos "
                      "atlantafed chicagofed clevelandfed regionalfed official-yields "
-                     "ns-belgium ns-israel ns-norges-bank ns-peru ns-argentina ns-rba ns-riksbank",
+                     "ns-belgium ns-israel ns-norges-bank ns-peru ns-argentina ns-rba ns-riksbank "
+                     "ns-ukraine ns-russia ns-taiwan",
     "us-official": "fred bls census census-us bea treasury tic eia eia-bank dol usaspending fdic-bankfind occ ofr ofr-hfm ofr-bsrm "
                    "ofr-fsi ofr-site fhfa-hpi cftc finra regsho uspto-patents nasa",
     "international": "eurostat oecd imf worldbank worldbank-wgi bis statcan eiopa eba-risk-dashboard esma-ratings hk-data taiwan-moea "
@@ -40,7 +41,7 @@ for _g, _slugs in {
                      "ns-norway ns-sweden ns-finland ns-denmark ns-iceland ns-greenland ns-ireland ns-netherlands ns-estonia "
                      "ns-latvia ns-slovenia ns-croatia ns-cyprus ns-north-macedonia ns-moldova ns-armenia ns-georgia ns-philippines "
                      "ns-kosovo ns-australia ns-chile ns-pacific ns-france ns-uk-ons ns-japan ns-singapore ns-malaysia ns-brazil "
-                     "ns-india ns-world-gem ns-pink-sheet",
+                     "ns-india ns-world-gem ns-pink-sheet ns-taiwan-stats",
     "markets": "instrument tv polygon polygon-bank polygon-eod fmp fmp-bank fmp-walker yahoo tradingview tradingview-vault-live cboe "
                "cboeindex deribit coinbase coingecko cmc cryptoquant coinmetrics defillama alphavantage nasdaq-datalink "
                "borrow-cost prediction-markets",
@@ -99,6 +100,10 @@ NAMES = {
     "ns-india": "MOSPI India",
     "ns-world-gem": "World Bank Global Economic Monitor",
     "ns-pink-sheet": "World Bank commodity prices (Pink Sheet)",
+    "ns-ukraine": "National Bank of Ukraine",
+    "ns-russia": "Bank of Russia",
+    "ns-taiwan": "Central Bank of the Republic of China (Taiwan)",
+    "ns-taiwan-stats": "Statistics office of Taiwan (DGBAS)",
 }
 
 # pages on the site built around one provider: shown as "Desk page" on that provider's library page

@@ -4,7 +4,7 @@
  "timeout": 900,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "National statistics offices and central banks read at the source, free and without a key: 38 publishers behind TradingView's economic series -> data/warm/natstats/ + data/national-stats.json",
+ "description": "National statistics offices and central banks read at the source, free and without a key: 42 publishers behind TradingView's economic series -> data/warm/natstats/ + data/national-stats.json",
  "env": {
   "BUCKET": "justhodl-dashboard-live"
  },

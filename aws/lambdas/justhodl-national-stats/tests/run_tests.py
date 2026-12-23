@@ -157,6 +157,60 @@ class Bank(unittest.TestCase):
         self.assertEqual([(x["id"], x["obs"]) for x in doc["series"]], [("new", [["2025-01-01", 1.0]])])
 
 
+class SecondRound(unittest.TestCase):
+    """Ukraine, Russia and Taiwan: dates, chosen columns, English names."""
+
+    def net(self, doc):
+        class Net:
+            asked = []
+
+            def json(self, u, **k):
+                self.asked.append(u)
+                return doc(u) if callable(doc) else doc
+
+            def get(self, u, **k):
+                return json.dumps(doc).encode("utf-8")
+        return Net()
+
+    def test_bank_of_russia_dates_go_back_one_period_and_running_totals_stay_out(self):
+        rows = [{"element_id": 36, "unit_id": 1, "obs_val": 9.0 + i, "dt": "\u042f\u043d\u0432\u0430\u0440\u044c 2026", "periodicity": "month", "date": "2026-%02d-01T00:00:00" % (i + 2)} for i in range(7)]
+        rows += [{"element_id": 36, "unit_id": 1, "obs_val": 99.0, "dt": "\u042f\u043d\u0432 - \u0424\u0435\u0432 2026", "periodicity": "month", "date": "2026-03-01T00:00:00"}, {"element_id": 555, "unit_id": 1, "obs_val": 1.0, "dt": "01.02.2026  ", "periodicity": "month", "date": "2026-02-01T00:00:00"}]
+        out = R.cbr(self.net({"RawData": rows}), {"t": "29", "p": 14, "n": "Mortgage rate", "c": "rates"})
+        self.assertEqual([(s["id"], s["name"], s["unit"], s["freq"]) for s in out], [("29.36", "Mortgage rate, in roubles", "Percent a year", "M")])
+        self.assertEqual(out[0]["obs"][:2], [["2026-01-01", 9.0], ["2026-02-01", 10.0]])
+        q = [{"element_id": None, "unit_id": 4, "obs_val": float(i), "dt": "I \u043a\u0432\u0430\u0440\u0442\u0430\u043b %d" % (2019 + i), "periodicity": "quarter", "date": "%d-04-01T00:00:00" % (2019 + i)} for i in range(1, 8)]
+        out = R.cbr(self.net({"RawData": q}), {"t": "9", "p": 8, "n": "Current account balance", "c": "trade"})
+        self.assertEqual((out[0]["id"], out[0]["freq"], out[0]["obs"][0]), ("9", "Q", ["2020-01-01", 1.0]))
+
+    def test_ukraine_reads_everything_once_then_the_last_months(self):
+        row = {"txten": "Official reserve assets", "id_api": "RES_OffReserveAssets", "tzep": "T071USD_7", "value": 26505.11}
+        n = self.net(lambda u: [row])
+        n.asked.clear()
+        out = R.nbu(n, {"t": "res", "c": "reserves"}, today=DAY)
+        self.assertEqual(out[0]["obs"][0], ["2002-12-01", 26505.11])           # a stock on Jan 1 is the end of December
+        full = len(n.asked)
+        n.asked.clear()
+        R.nbu(n, {"t": "res", "c": "reserves", "have": True}, today=DAY)
+        self.assertEqual(len(n.asked), 15)
+        self.assertGreater(full, 250)
+
+    def test_ukraine_keeps_the_whole_country_only(self):
+        a = {"txten": "Consumer price indices ", "id_api": "prices_price_cpi_", "mcrd081": "Total", "ku": None, "tzep": "PCCM_", "value": 10}
+        self.assertEqual(R.nbu_rows("inflation", [a, dict(a, ku="5"), dict(a, tzep="DTPY_")]), [("CPI.YOY", "Consumer prices, change on a year earlier", "Percent", 10.0)])
+        b = {"txten": "Retail turnover of enterprises", "id_api": "ea_trade_rte_", "mcr210i": "TOTAL", "mcrk110": "TOTAL", "tzep": "PCCM_", "value": 102.3}
+        self.assertEqual(R.nbu_rows("activity", [b])[0][3], 2.3)
+
+    def test_taiwan_columns_follow_all_their_heads(self):
+        doc = {"data": {"structure": {"Table1": [{"data": "\u6e96\u5099\u8ca8\u5e63"}, {"data": "?"}], "Table2": [{"data": "\u65e5\u5e73\u5747"}, {"data": "\u671f\u5e95"}], "Table3": [{"data": "\u91d1\u984d"}, {"data": "\u5e74\u589e\u7387"}]},
+                        "dataSets": [["2025M%02d" % m, "1", "-100.00" if m == 1 else "2", "3", "4", "5", "6", "7", "8"] for m in range(1, 9)]}}
+        out = R.tw_cbc(self.net(doc), {"t": "EF01M01"})
+        self.assertEqual([(s["id"], s["name"], s["obs"][0]) for s in out], [("EF01M01.1", "Reserve money, daily average", ["2025-01-01", 1.0]), ("EF01M01.2", "Reserve money, daily average, change on a year earlier", ["2025-02-01", 2.0]),
+                         ("EF01M01.3", "Reserve money, end of month", ["2025-01-01", 3.0]), ("EF01M01.4", "Reserve money, end of month, change on a year earlier", ["2025-01-01", 4.0])])
+        doc["data"]["dataSets"][-1] = ["2025M08", "1"]
+        with self.assertRaises(RuntimeError):
+            R.tw_cbc(self.net(doc), {"t": "EF01M01"})
+
+
 class Plans(unittest.TestCase):
     def test_every_read_has_a_reader_and_a_category(self):
         slugs = set()
