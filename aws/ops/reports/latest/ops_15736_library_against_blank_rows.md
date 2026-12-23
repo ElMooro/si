@@ -1,0 +1,99 @@
+- `04:22:10` boe: 19 files, 1 hits
+- `04:22:10` bcb: 4 files, 122 hits
+**Status:** success  
+**Duration:** 59.3s  
+**Finished:** 2026-12-23T04:23:06+00:00  
+
+## Log
+- `04:22:20` snb: 104 files, 0 hits
+- `04:22:21` china-money: 1 files, 1 hits
+- `04:22:21` hk-data: 1 files, 0 hits
+- `04:22:21` korea-trade: 1 files, 0 hits
+- `04:22:21` cl-datos: 1 files, 0 hits
+- `04:22:21` banxico: 1 files, 0 hits
+- `04:22:21` peru-copper: 1 files, 0 hits
+- `04:22:22` taiwan-moea: 1 files, 1 hits
+- `04:22:23` census-us: 12 files, 4 hits
+- `04:22:26` bea: 9 files, 28 hits
+- `04:22:43` fed-board: 100 files, 65 hits
+- `04:22:43` tic: 1 files, 0 hits
+- `04:22:43` regionalfed: 0 files, 0 hits
+- `04:22:44` nyfed: 6 files, 5 hits
+- `04:22:45` dol: 7 files, 4 hits
+- `04:22:45` chicagofed: 1 files, 0 hits
+- `04:22:45` clevelandfed: 1 files, 0 hits
+- `04:22:45` atlantafed: 1 files, 0 hits
+- `04:22:46` nyfed-research: 2 files, 6 hits
+- `04:22:46` occ: 4 files, 0 hits
+- `04:22:47` rents-housing: 1 files, 1 hits
+- `04:22:47` BRLG | Brazil Loan Growth YoY | 0.4
+- `04:22:47`    ok back 1 level x1 lib:bcb/lib:bcb/sgs.22059 | Saldo das operações de crédito ao setor agropecuário em relação ao PIB (SGS 22059) | 0.4 2026-10-01
+- `04:22:47`    ok back 1 level x1 lib:bcb/lib:bcb/sgs.21135 | Inadimplência da carteira de crédito com recursos direcionados - Pessoas jurídicas - Crédito rural com taxas reguladas ( | 0.39 2026-10-01
+- `04:22:47`    ok back 1 level x1 lib:bcb/lib:bcb/sgs.21057 | Percentual da carteira de crédito com recursos direcionados com atraso entre 15 e 90 dias - Pessoas jurídicas - Crédito  | 0.44 2026-10-01
+- `04:22:47`    ok back 1 level x1 lib:bcb/lib:bcb/sgs.21152 | Inadimplência da carteira de crédito com recursos direcionados - Pessoas físicas - Capital de giro com recursos do BNDES | 0.42 2026-10-01
+- `04:22:47` BRTVS | Brazil Total Vehicle Sales | 219616
+- `04:22:47`    ok back 1 level x1000 lib:bcb/lib:bcb/sgs.22909 | Investimentos em carteira - ações - ativos - mensal - líquido (SGS 22909) | 219.6 2026-11-01
+- `04:22:47`    ?? back 1 level x1 lib:bcb/lib:bcb/sgs.7384 | Vendas de veículos pelas concessionárias - Automóveis (SGS 7384) | 219616.0 2026-11-01
+- `04:22:47` CNM0 | China Money Supply M0 | 15127612000000
+- `04:22:47`    ok back 1 level x1e+08 lib:china-money/lib:china-money/PBoC-tables.money.m0 | Money · M0 | 151276.12 2026-11-01
+- `04:22:47` GBHS | United Kingdom Home Loans | 3987000000
+- `04:22:47`    ?? back 1 level x1e+09 lib:boe/lib:boe/ois.d.spot.1m | UK SONIA (OIS) spot yield, 1 month (daily) | 3.9883 2026-12-17
+- `04:22:47` TWNO | Taiwan New Orders | 114210000000
+- `04:22:47`    ok back 2 level x1e+06 lib:taiwan-moea/lib:taiwan-moea/MOEA.export-orders | Export orders | 114210.0 2026-09-01
+- `04:22:47` USCOP | United States Crude Oil Production | 13991000
+- `04:22:47`    ?? back 1 level x1000 lib:fed-board/lib:fed-board/FA706330065.Q | Private depository institutions; consumption of fixed capital, nonresidential structures | 13996.0 2026-09-30
+- `04:22:47`    ?? back 1 level x1000 lib:fed-board/lib:fed-board/FU153166205.Q | Households and nonprofit organizations; other non-revolving consumer credit; liability | 13988.0 2026-09-30
+- `04:22:47`    ?? back 2 level x1 lib:fed-board/lib:fed-board/FR103164105.Q | Nonfinancial corporate business; corporate equities; liability | 13993210.0 2026-06-30
+- `04:22:47`    ?? back 2 level x1 lib:fed-board/lib:fed-board/B1152NLGA | Total liabilities, large domestically chartered commercial banks, seasonally adjusted | 13995570.1 2026-12-02
+- `04:22:47` USCSS | United States Chain Store Sales | 3060000000
+- `04:22:47`    ?? back 3 level x1e+09 lib:fed-board/lib:fed-board/RIFLGFL_XII_N.M | Treasury long-term average (over 10 years) | 3.06 2026-09-30
+- `04:22:47`    ?? back 3 level x1e+06 lib:fed-board/lib:fed-board/FL463063683.Q | Tender offer funds; mortgage-backed securities and other asset-backed bonds; asset | 3059.0 2026-03-31
+- `04:22:47`    ?? back 3 level x1e+06 lib:dol/lib:dol/ar539.NV.ic | Nevada: Initial claims, state programs (weekly, not seasonally adjusted) | 3059.0 2026-11-28
+- `04:22:47`    ?? back 3 level x1e+09 lib:nyfed-research/lib:nyfed-research/household-debt.Page-29-Data.New-Foreclosures-By-Age.18-29 | Page 29 Data · New Foreclosures By Age · 18-29 | 3.06 2025-10-01
+- `04:22:47` USDS | United States API Distillate Stocks | 255000
+- `04:22:47`    ?? back 1 level x1000 lib:census-us/lib:census-us/govsorg.GO0009.10.AMOUNT | Amount: GO0009 · 10 · Government Organization: 1942-2026 | 255.0 2026-01-01
+- `04:22:47`    ?? back 1 level x1000 lib:census-us/lib:census-us/govsorg.GO0006.49.AMOUNT | Amount: GO0006 · 49 · Government Organization: 1942-2026 | 255.0 2026-01-01
+- `04:22:47`    ?? back 1 level x1000 lib:census-us/lib:census-us/govsorg.GO0074.08.AMOUNT | Amount: GO0074 · 08 · Government Organization: 1942-2026 | 255.0 2026-01-01
+- `04:22:47`    ?? back 1 level x1000 lib:census-us/lib:census-us/govsorg.GO0007.49.AMOUNT | Amount: GO0007 · 49 · Government Organization: 1942-2026 | 255.0 2026-01-01
+- `04:22:47` USED | United States External Debt | 30467296000000
+- `04:22:47`    ?? back 1 level x1e+09 lib:bea/lib:bea/T40205B.LA001088.L7.Q | Other agricultural foods, feeds, and beverages (line 7) · Table 4.2.5B | 30459.0 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+09 lib:fed-board/lib:fed-board/FL264035125.Q | Rest of the world; loans to U.S. private depository institutions (IBFs); asset | 30457.0 2026-09-30
+- `04:22:47`    ?? back 1 level x1e+09 lib:fed-board/lib:fed-board/FL543065483.Q | Life insurance companies, separate accounts; multifamily residential mortgages; asset | 30473.0 2026-09-30
+- `04:22:47`    ?? back 2 level x1e+08 lib:bea/lib:bea/T80300.NA000308.L20.Q | Interest payments · Table 8.3 | 304734.0 2026-01-01
+- `04:22:47` USGDPS | United States GDP From Services | 17905600000000
+- `04:22:47`    ?? back 1 level x1e+12 lib:bea/lib:bea/T10110.A007RE.L8.Q | Fixed investment · Table 1.1.10 | 17.9 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+08 lib:bea/lib:bea/T20406.DGAMRX.L79.Q | Gambling (91) · Table 2.4.6 | 179075.0 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+12 lib:nyfed-research/lib:nyfed-research/sce.Delinquency-expectations-Demo.Debt-delinquency-expectations.Income-under-50k | Delinquency expectations Demo · Debt delinquency expectations · Income under 50k | 17.9035 2026-11-01
+- `04:22:47`    ?? back 2 level x1e+09 lib:fed-board/lib:fed-board/STFBQC_MA_N.Q | Asset quality measures; Net charge-offs on all loans and leases; All commercial banks | 17906.0 2026-06-30
+- `04:22:47` USGDPT | United States GDP From Transport | 704000000000
+- `04:22:47`    ?? back 1 level x1e+06 lib:bea/lib:bea/T40206B.LB001167.L189.Q | Exports of capital goods less selected parts · Table 4.2.6B | 703721.0 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+09 lib:fed-board/lib:fed-board/FU404022055.Q | Government-sponsored enterprises; debt securities held by Farmer Mac; asset | 704.0 2026-09-30
+- `04:22:47`    ?? back 1 level x1e+06 lib:fed-board/lib:fed-board/B3305NFRA | Other loans and leases: All other loans and leases, foreign-related institutions, seasonally adjusted | 704256.1 2026-12-09
+- `04:22:47`    ?? back 2 level x1e+09 lib:fed-board/lib:fed-board/FA473065603.Q | Credit unions; farm mortgages; asset | 704.0 2026-06-30
+- `04:22:47` USGDPU | United States GDP From Utilities | 395700000000
+- `04:22:47`    ?? back 1 level x1e+06 lib:fed-board/lib:fed-board/FL105012865.Q | Nonfinancial corporate business; residential equipment and structures, current cost basis | 395592.0 2026-09-30
+- `04:22:47`    ?? back 2 level x1e+08 lib:fed-board/lib:fed-board/FA735013265.Q | Holding companies; nonresidential equipment, current cost basis | 3956.0 2026-06-30
+- `04:22:47`    ?? back 2 level x1e+06 lib:fed-board/lib:fed-board/FL163030205.Q | Nonprofit organizations; other deposits and short-term investments; asset | 395614.0 2026-06-30
+- `04:22:47`    ?? back 2 level x1e+08 lib:fed-board/lib:fed-board/FL753068463.Q | Foreign banking offices in the U.S.; depository institution loans n.e.c. to foreign official institutions; asset | 3958.0 2026-06-30
+- `04:22:47` USOE | United States Oil Exports | 12114000000
+- `04:22:47`    ?? back 1 level x1e+08 lib:bea/lib:bea/T70203B.B705RA.L15.Q | Trucks (line 15) · Table 7.2.3B | 121.129 2026-04-01
+- `04:22:47`    ?? back 1 level x1000 lib:fed-board/lib:fed-board/FL103192105.Q | Nonfinancial corporate business; foreign direct investment in U.S.; liability (market value) | 12113468.0 2026-09-30
+- `04:22:47`    ?? back 1 level x1000 lib:fed-board/lib:fed-board/LM103192105.Q | Nonfinancial corporate business; foreign direct investment in U.S.; liability (market value) | 12113468.0 2026-09-30
+- `04:22:47`    ?? back 1 level x1e+09 lib:nyfed-research/lib:nyfed-research/sce-housing.Probability-of-Moving-Demo.Probability-of-Moving.One-Year-Ahead.Less-than-BA | Probability of Moving Demo · Probability of Moving · One-Year Ahead · Less than BA | 12.1117 2026-02-01
+- `04:22:47` USSP | United States Steel Production | 7200000
+- `04:22:47`    ?? back 1 level x1e+06 lib:bea/lib:bea/T20401.PG001238.L41.Q | Recreational items · Table 2.4.1 | 7.2 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+06 lib:bea/lib:bea/T31001.A489RL.L31.Q | Services (line 31) · Table 3.10.1 | 7.2 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+06 lib:bea/lib:bea/T10107.A824RV.L24.Q | National defense · Table 1.1.7 | 7.2 2026-04-01
+- `04:22:47`    ?? back 1 level x1e+06 lib:bea/lib:bea/T10607.A824RV.L45.Q | National defense · Table 1.6.7 | 7.2 2026-04-01
+- `04:22:48` flows 94 BBAF3 BBAF4 BBAI3 BBAPV BBASV BBBEK1 BBBEK2 BBBEK3 BBBEK4 BBBEK5 BBBK1 BBBK10 BBBK11 BBBK12 BBBK13 BBBK2 BBBK20 BBBK3 BBBK4 BBBK5 BBBK6 BBBK7 BBBK8 BBBK9 BBBP1 BBBP2 BBBPS BBBS2 BBBU2 BBBZ1 BBDA1 BBDB2 BBDC1 BBDE1 BBDG1 BBDL1 BBDP1 BBDR1 BBDY1 BBDZ1 BBEE1 BBEE5 BBEX3 BBFBOPV BBFEPOEV BBFFDIPV BBFFDITV BBFI1 BBFI3 BBGFS1 BBIB1 BBIG1 BBIM1 BBIN1 BBK10 BBKRT BBMF1 BBMFK1 BBMMB BBMME BBMMS BBMMU BBNZ1 BBQFS BBSAP BBSDI BBSDP BBSEI BBSF2 BBSF3 BBSHI BBSIS BBSSP BBSSY BBTHB BBUMF BBWCAF1 BBXE1 BBXF1 BBXL3 BBXN1 BBXP1 BBXP2 BBXS1 BBZVS01 BBZVS02 BBZVS03 BBZVS04 BBZVS05 BBZVS06 BBZVS08 BBZVS11 BBZVS12 BBZVSSSI
+- `04:22:57`   BBBK1 BBBK1.M.OU0308 | Principal assets and liabilities of banks (MFIs) in Germany by category of banks / Balance sheet total / All categories of banks | 12100.866
+- `04:22:57`   BBBK1 BBBK1.M.OU0824 | Principal assets and liabilities of banks (MFIs) in Germany by category of banks / Balance sheet total / Big banks | 2016.812
+- `04:22:57` BBBK1 441 series 
+- `04:23:01` BBBK2 162 series 
+- `04:23:01` BBBS1 0 series ERR HTTP Error 404: Not Found
+- `04:23:03` BBMMB 16 series 
+- `04:23:04` BBBZ1 70 series 
+- `04:23:05` BBBU1 0 series ERR HTTP Error 404: Not Found
+- `04:23:06` BBBM1 0 series ERR HTTP Error 404: Not Found
+- `04:23:06` BBBI1 0 series ERR HTTP Error 404: Not Found
+- `04:23:06` ✅ done: 14 rows with a candidate
