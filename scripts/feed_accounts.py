@@ -88,27 +88,19 @@ def mail():
         print("cleared:", admin("users/" + uid, method="DELETE")[0])
 
 
-def way_back(to="https://justhodl.ai/app-return.html"):
-    """Does Google's sign-in lead back to the app's page? The service answers with where it will send the person."""
-    import base64
-    import urllib.parse as U
-
-    class Stay(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, *a, **k):
-            return None
+def way_back():
+    """Do sign-ins lead back to the app's page? Asked with a link for a made-up account, which is deleted again. The service
+    answers with the page it will really use: one that is not on its list becomes the site's front page."""
+    to = "https://justhodl.ai/app-return.html"
+    s, u = admin("users", {"email": f"feed-test-{secrets.token_hex(4)}@example.com", "password": secrets.token_urlsafe(24), "email_confirm": True})
+    if not check(bool(u.get("id")), f"a made-up account: {s}"):
+        return
     try:
-        urllib.request.build_opener(Stay).open(urllib.request.Request(SUPA + "authorize?" + U.urlencode({"provider": "google", "redirect_to": to, "code_challenge": "A" * 43, "code_challenge_method": "s256"}), headers={"User-Agent": "JustHodl feed"}), timeout=30)
-        at = ""
-    except urllib.error.HTTPError as e:
-        at = e.headers.get("Location") or ""
-    q = U.parse_qs(U.urlsplit(at).query)
-    state = (q.get("state") or [""])[0]
-    try:
-        body = state.split(".")[1]
-        back = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4))).get("referrer", "")
-    except (IndexError, ValueError):
-        back = "not told"
-    print("Google's sign-in goes to", U.urlsplit(at).hostname, "and comes back to", back)
+        s, j = admin("generate_link", {"type": "magiclink", "email": u["email"], "redirect_to": to})
+        back = j.get("redirect_to") or (j.get("properties") or {}).get("redirect_to")
+        check(back == to, f"sign-ins come back to {back}")
+    finally:
+        admin("users/" + u["id"], method="DELETE")
 
 
 def whole_way(db, conf):
@@ -158,7 +150,8 @@ if __name__ == "__main__":
     what = (sys.argv[1:] or ["nightly"])[0]
     if what == "settings":
         settings()
-        way_back()
+        if KEY:
+            way_back()
         mail()
     elif not KEY:
         check(False, "the key of the sign-in service is not here")
