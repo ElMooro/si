@@ -22,6 +22,7 @@ PUB = "data/market-ai/"          # public: predictions, odds, grades, records (n
 PRIV = "market-ai/"              # in the private bucket: panels, models, versions
 UA = "JustHodl-MarketAI/1.0"
 _S3 = None
+READ = [0, 0]                    # files and bytes read from the bucket, so the run can say what it costs
 
 
 def s3():
@@ -35,6 +36,7 @@ def s3():
 
 def raw(key, bucket=BUCKET):
     b = s3().get_object(Bucket=bucket, Key=key)["Body"].read()
+    READ[0], READ[1] = READ[0] + 1, READ[1] + len(b)
     return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
 
 

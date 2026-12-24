@@ -215,6 +215,8 @@ def main():
     as_of = max(r[0] for r in spy)[:10]
     prev = S.get(DOC) or {}
     if prev.get("as_of") == as_of and prev.get("version") == VERSION and not (dry or force):
+        prev["checked"] = now.isoformat(timespec="seconds")
+        S.put(DOC, prev)
         log("the day", as_of, "is already done")
         return 0
     P = T.gather(newest=True, log=lambda *a: None)
@@ -371,7 +373,7 @@ def main():
            "tries": tries, "learning": news["learning"], "log": book[-60:], "web": {"sources": [dict(s, read=sum(k.startswith(s["id"]) for k in P["ser"])) for s in web.SOURCES]},
            "live": {"first": first, "calls": len(set([c["as_of"] for c in pub] + [as_of])), "first_grade": Q.ds(Q.dn(first) + 28), "graded": graded,
                     "groups": {k: v for k, v in sorted(done.items()) if k.startswith(("assets", "stocks", "funds"))}},
-           "missing": P["notes"][:40], "call_file": "/" + CALLS % as_of}
+           "read": {"files": S.READ[0], "mb": round(S.READ[1] / 1e6, 1)}, "missing": P["notes"][:40], "call_file": "/" + CALLS % as_of}
     for m in macro:
         log("%-46s %s odds %s model %s usual %s | %s | unseen %s | rival %s | exam %s" % (m["name"], m["standing"], m["odds"], m["model"], m["base"], "/".join(m["recipe"]), m["unseen"] and (m["unseen"]["skill"], m["unseen"]["luck"]),
             m["rival_unseen"] and m["rival_unseen"]["skill"], next(x for x in news["learning"] if x["id"] == m["id"])))
@@ -382,7 +384,7 @@ def main():
         for g, v in p["groups"].items():
             log("  ", g, "up", [(x["t"], x["odds1"], x["odds3"], x["why"][:2]) for x in v["up"][:8]], "down", [(x["t"], x["odds1"], x["odds3"], x["why"][:2]) for x in v["down"][:8]])
     if dry:
-        log("dry run: nothing written")
+        log("dry run: nothing written; read", doc["read"])
         return 0
     if S.put(PCALLS % as_of, {"public": call, "stocks": priv["stocks"], "funds": priv["funds"]}, S.PRIVATE, once=True):
         S.put(CALLS % as_of, call, max_age=86400, once=True)
@@ -402,7 +404,7 @@ def main():
     S.put(STAND, stand, S.PRIVATE)
     S.put(HIST, {"as_of": as_of, "macro": hist}, max_age=3600)
     S.put(DOC, doc)
-    log("published", as_of, "next", (now + timedelta(days=1)).date())
+    log("read", doc["read"], "published", as_of, "next", (now + timedelta(days=1)).date())
     return 0
 
 
