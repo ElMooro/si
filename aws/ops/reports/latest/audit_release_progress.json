@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-24T20:37:42.104234+00:00",
+  "observed_at": "2026-12-24T20:38:27.008789+00:00",
   "runs": [
     {
       "id": 51661752907,
@@ -521,89 +521,89 @@
             {
               "number": 21,
               "name": "Bake right-rail source references (offline)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T20:37:39Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T20:37:39Z"
             },
             {
               "number": 22,
               "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:37:39Z",
+              "completed_at": "2026-12-24T20:37:50Z"
             },
             {
               "number": 23,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:37:50Z",
+              "completed_at": "2026-12-24T20:37:50Z"
             },
             {
               "number": 24,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:37:50Z",
+              "completed_at": "2026-12-24T20:37:52Z"
             },
             {
               "number": 25,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:37:52Z",
+              "completed_at": "2026-12-24T20:37:52Z"
             },
             {
               "number": 26,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:37:52Z",
+              "completed_at": "2026-12-24T20:37:53Z"
             },
             {
               "number": 27,
               "name": "Build complete producer-to-page data contracts",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:37:53Z",
+              "completed_at": "2026-12-24T20:38:09Z"
             },
             {
               "number": 28,
               "name": "Final built page syntax gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:38:09Z",
+              "completed_at": "2026-12-24T20:38:21Z"
             },
             {
               "number": 29,
               "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:38:21Z",
+              "completed_at": "2026-12-24T20:38:21Z"
             },
             {
               "number": 30,
               "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T20:38:21Z",
+              "completed_at": "2026-12-24T20:38:22Z"
             },
             {
               "number": 31,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-24T20:38:22Z",
               "completed_at": null
             },
             {
@@ -1681,16 +1681,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": 51658033644,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "9a928558a2915433a8117c8434f3f23bf44781f5",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-24T20:03:33Z",
-      "updated_at": "2026-12-24T20:09:05Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
