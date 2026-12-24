@@ -28,7 +28,7 @@ class Answer:
         return False
 
     def read(self, n=0):
-        return self.body
+        return self.body[:n] if n else self.body
 
 
 def run(monkeypatch, home):
@@ -47,5 +47,6 @@ def test_the_real_forward_is_recognised():
 def test_judged_by_the_page_it_leads_to(monkeypatch):
     good = run(monkeypatch, "<script src=jh-fold.js></script>" + "x" * 2000)
     assert good["ok"] and good["leads_to"] == "/vol-desk.html"
+    assert run(monkeypatch, "x" * 900_000 + "<script src=jh-fold.js></script>")["ok"]     # the parts stand at the page's foot
     bad = run(monkeypatch, "x" * 2000)
     assert not bad["ok"] and "leads to /vol-desk.html" in bad["reason"]

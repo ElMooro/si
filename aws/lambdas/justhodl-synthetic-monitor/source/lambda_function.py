@@ -90,7 +90,7 @@ def check_page(p):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "JustHodl-SyntheticMonitor/1.0"})
         with urllib.request.urlopen(req, timeout=12) as r:
-            body = r.read(200_000).decode("utf-8", errors="replace")
+            body = r.read(3_000_000).decode("utf-8", errors="replace")
             elapsed = round((time.time() - started) * 1000)
             res["status"] = r.status
             res["ttfb_ms"] = elapsed
@@ -106,7 +106,7 @@ def check_page(p):
             there = check_page({"path": home, "title": p["title"], "must_contain": ["jh-fold.js"], "folded": True})
             res["leads_to"] = home; res["ok"] = there["ok"]
             if not there["ok"]:
-                res["reason"] = "leads to %s: %s" % (home, there.get("reason"))
+                res["reason"] = "leads to %s (%s KB): %s" % (home, there.get("size_kb"), there.get("reason"))
             return res
         missing = [m for m in (p.get("must_contain") or []) if m.lower() not in body.lower()]
         if missing:
