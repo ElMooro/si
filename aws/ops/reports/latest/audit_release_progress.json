@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-24T05:37:35.307423+00:00",
+  "observed_at": "2026-12-24T05:47:26.502657+00:00",
   "runs": [
     {
       "id": 51511043883,
@@ -89,33 +89,33 @@
             {
               "number": 7,
               "name": "Run deployment preflight tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T05:22:55Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T05:39:46Z"
             },
             {
               "number": 8,
               "name": "Prime selected governed aliases before any code staging",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T05:39:46Z",
+              "completed_at": "2026-12-24T05:39:48Z"
             },
             {
               "number": 9,
               "name": "Preserve long validation connections on the ephemeral runner",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T05:39:48Z",
+              "completed_at": "2026-12-24T05:39:51Z"
             },
             {
               "number": 10,
               "name": "Deploy each changed Lambda",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-24T05:39:51Z",
               "completed_at": null
             },
             {
