@@ -148,6 +148,13 @@
    "sha256": "b68024a0f5427592c94f455cf0df55bc266c95875e15f775cc0647d494013437",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_17108_guard_counts_deletes.py": {
+   "commit": "aac12d9e2b5b3c9199ed318631bb9a78c2477275",
+   "recorded_at": "2026-12-24T04:23:28Z",
+   "run_id": "51507565739",
+   "sha256": "4fb78432cf84a3e2f75593f7bad7d55de302c8fefcdfc005da937c16b3ab577e",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",
