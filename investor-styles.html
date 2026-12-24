@@ -19,7 +19,7 @@ a{color:var(--acc)}.mut{color:var(--tx3);font-weight:400}.up{color:#6fb2ff}.dn{c
 .is-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.is-chip{font-family:var(--mono);font-size:11.5px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.is-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
 .is-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin-top:6px}
 table.is-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}.is-t th,.is-t td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14161c;font-variant-numeric:tabular-nums}.is-t thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;text-transform:none!important;letter-spacing:0!important}
-.is-t th.n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;text-transform:none!important;letter-spacing:0!important}.is-t .l{text-align:left}.is-t td.w{white-space:normal;min-width:240px;color:var(--tx2);line-height:1.45}.is-t tr[data-s]{cursor:pointer}.is-t tr[data-s]:hover th,.is-t tr[data-s]:hover td{background:#0d1420}.is-t tr.bench th.n{color:var(--acc)}.is-t tbody tr:last-child th,.is-t tbody tr:last-child td{border-bottom:0}
+.is-t th.n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;text-transform:none!important;letter-spacing:0!important}.is-t .l{text-align:left}.is-t td.w{white-space:normal;min-width:240px;color:var(--tx2);line-height:1.45}.is-t td.o{white-space:normal;min-width:210px;max-width:330px;line-height:1.45}.is-t tr[data-s]{cursor:pointer}.is-t tr[data-s]:hover th,.is-t tr[data-s]:hover td{background:#0d1420}.is-t tr.bench th.n{color:var(--acc)}.is-t tbody tr:last-child th,.is-t tbody tr:last-child td{border-bottom:0}
 .is-t th.n small{display:block;font-size:11px;font-weight:400;color:var(--tx3);margin-top:1px}
 .is-tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--tx2);white-space:nowrap}.is-tag.good{border-color:#2b5f96;color:#9ecbff}.is-tag.bad{border-color:#7a4425;color:#ffb48a}
 .is-stack{display:flex;gap:2px;height:14px;min-width:120px}.is-stack i{display:block;height:100%;border-radius:2px;min-width:2px}.is-stack i:last-child{border-radius:2px 4px 4px 2px}
@@ -27,7 +27,7 @@ table.is-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 .is-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0}.is-key{font-size:12px;color:var(--tx2)}.is-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .is-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .is-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-width:0}.is-card p{font-size:13px;line-height:1.55;margin:0 0 6px;color:var(--tx2)}.is-card p:last-child{margin:0}.is-card b{color:var(--tx)}
-.is-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px}.is-facts div{font-size:12.5px;line-height:1.45;color:var(--tx)}.is-facts div span{display:block;color:var(--tx3);font-size:11.5px}
+.is-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px}.is-facts div{font-size:12.5px;line-height:1.45;color:var(--tx)}.is-facts .two{grid-column:span 2}.is-facts div span{display:block;color:var(--tx3);font-size:11.5px}
 .is-h{border:1px solid var(--line);border-radius:10px;background:var(--bg1);margin:0 0 8px;overflow:hidden}
 .is-h summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(150px,1.1fr) 64px 78px minmax(150px,1.2fr) minmax(170px,1.6fr) 14px;gap:14px;align-items:center;padding:10px 14px;font-size:12.5px}.is-h summary::-webkit-details-marker{display:none}.is-h summary:hover{background:#0d1420}
 .is-h summary b{font-size:14px}.is-h summary small{display:block;color:var(--tx3);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.is-h .v{text-align:right;font-variant-numeric:tabular-nums}.is-h .p{color:var(--tx2);line-height:1.4}.is-h .c{color:var(--tx3);transition:transform .15s}.is-h[open] .c{transform:rotate(90deg)}
@@ -43,7 +43,7 @@ table.is-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 @media (max-width:760px){.wrap{padding:10px 10px 30px}header.is-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}.is-svg{height:270px}
   .is-t th.n{max-width:132px;white-space:normal;font-size:12px;line-height:1.3}.is-t th,.is-t td{padding:7px 8px}.is-mix .r{grid-template-columns:minmax(0,1fr);gap:3px}
   .is-h summary{grid-template-columns:minmax(0,1fr) 52px 62px 12px;gap:4px 8px;padding:10px 11px}.is-h summary .p{grid-column:1/5;grid-row:2}.is-h summary .lad{grid-column:1/5;grid-row:3}.is-h .c{grid-column:4;grid-row:1}.is-h .in{grid-template-columns:minmax(0,1fr);padding:11px}}
-@media (max-width:480px){.is-facts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.is-facts{grid-template-columns:minmax(0,1fr)}.is-facts .two{grid-column:auto}}
 .wrap .jh-secbadge.float{display:none!important}
 </style></head><body data-jh-no-view="1">
 <header class="is-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
@@ -54,7 +54,7 @@ table.is-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:
 <div id="is-status">Reading the books…</div>
 <section id="s-today" data-jh-sec="1"><h2>Today <span id="is-today-sub"></span></h2><div id="is-read"></div><div class="is-scroll" id="is-sum"></div><p class="is-note" id="is-sum-note"></p></section>
 
-<section id="s-orders" data-jh-sec="2"><h2>What changes at the next close <span id="is-ord-sub"></span></h2><div id="is-ord"></div><h3>Sold lately <span>the rule that made it leave, and the result after costs</span></h3><div class="is-scroll" id="is-out"></div></section>
+<section id="s-orders" data-jh-sec="2"><h2>What changes at the next close <span id="is-ord-sub"></span></h2><div id="is-ord"></div><h3>Sold lately <span>the rule that made it leave; the result counts costs and the day between decision and sale</span></h3><div class="is-scroll" id="is-out"></div></section>
 
 <section id="s-style" data-jh-sec="3"><h2>Style by style <span>choose one, then open a holding for the full reason</span></h2><div class="is-chips" id="is-pick"></div><div id="is-one"></div></section>
 

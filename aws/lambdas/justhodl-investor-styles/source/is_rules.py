@@ -70,11 +70,11 @@ STYLES = {
         "cannot": "What big buyers intend. Labels such as spring and test are judgement calls that had to be given fixed definitions.",
         "ours": "At least seven of the nine buying tests, the base and the three-to-one among them. The target is the base’s height times up to three, by its length.",
         "rules": {
-            "leaves its base with strength": ["The nine buying tests", "Pruden, The Three Skills of Top Trading, 2007, after Wyckoff’s course", "reported"],
+            "leaves its base with strength": ["Nine buying tests say the base is finished", "Pruden, The Three Skills of Top Trading, 2007, after Wyckoff’s course", "reported"],
             "last point of support": ["Add at the last point of support", "Wyckoff Analytics’ teaching of the method", "reported"],
             "under the stop": ["Every order carries a stop", "How I Trade and Invest in Stocks and Bonds, 1920s, chapter II", "own"],
             "target met, supply appears": ["Sell when the target is met and rallies lose volume", "Pruden, 2007, the nine selling tests", "reported"],
-            "selling tests": ["The nine selling tests", "Pruden, The Three Skills of Top Trading, 2007", "reported"]}},
+            "selling tests": ["Nine selling tests say the rise is tired", "Pruden, The Three Skills of Top Trading, 2007", "reported"]}},
     "burry": {
         "name": "Burry", "who": "Michael Burry", "family": "owners", "file": None,
         "idea": "Buy cheap companies nobody wants while they hold a low, cut them if the low breaks, sell into a quick jump.",

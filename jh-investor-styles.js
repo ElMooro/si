@@ -57,7 +57,7 @@
 
   /* ---------- 1. today ---------- */
   function owns(d) {
-    var h = d.holdings.slice(0, 3);
+    var h = d.holdings.slice().sort(function (a, b) { return b.weight - a.weight; }).slice(0, 3);
     if (!h.length) return '<span class="mut">Nothing: all in Treasury bills</span>';
     return h.map(function (x) { return (x.side === 'short' ? 'short ' : '') + esc(x.kind === 'stock' ? x.t : x.name) + ' <span class="mut">' + pct(x.weight, 0, true) + '</span>'; }).join(', ') + (d.holdings.length > 3 ? ' <span class="mut">and ' + (d.holdings.length - 3) + ' more</span>' : '');
   }
@@ -76,7 +76,7 @@
     $('is-today-sub').textContent = 'closing prices of ' + day(d.as_of);
     $('is-status').textContent = 'Closing prices of ' + day(d.as_of) + ' · ' + d.quality.companies.toLocaleString('en-US') + ' largest US companies and 44 funds, metals, currencies and bitcoin · live record since ' + day(d.live_from);
     var row = function (id, name, small, o, mix, ord, live, x, b) {
-      return '<tr' + (id ? ' data-s="' + id + '" tabindex="0"' : '') + (b ? ' class="bench"' : '') + '><th class="n">' + name + (small ? '<small>' + small + '</small>' : '') + '</th><td class="l">' + o + '</td><td>' + stack(mix) + '</td><td>' + ord + '</td><td>' + (d.days_live ? pc(live) : '<span class="mut">starts now</span>') + '</td><td>' + (x ? pct(x.whole.ann, 1, true) : '–') + '</td><td>' + (x ? pct(x.fall, 0) : '–') + '</td><td class="l">' + (b ? '<span class="mut">' + b + '</span>' : tag(x && x.verdict)) + '</td></tr>';
+      return '<tr' + (id ? ' data-s="' + id + '" tabindex="0"' : '') + (b ? ' class="bench"' : '') + '><th class="n">' + name + (small ? '<small>' + small + '</small>' : '') + '</th><td class="l o">' + o + '</td><td>' + stack(mix) + '</td><td>' + ord + '</td><td>' + (d.days_live ? pc(live) : '<span class="mut">starts now</span>') + '</td><td>' + (x ? pct(x.whole.ann, 1, true) : '–') + '</td><td>' + (x ? pct(x.fall, 0) : '–') + '</td><td class="l">' + (b ? '<span class="mut">' + b + '</span>' : tag(x && x.verdict)) + '</td></tr>';
     };
     var h = '<table class="is-t"><thead><tr><th class="n">Style</th><th class="l">Owns most</th><th class="l">Money by asset class</th><th>Orders</th><th>Since ' + esc(day(d.live_from).split(',')[0]) + '</th><th>A year since 2000</th><th>Worst fall</th><th class="l">In the test</th></tr></thead><tbody>';
     h += row('', 'S&amp;P 500', 'the yardstick', 'The 500 largest US companies', SPMIX, '–', d.sp500.live, r && r.bench.sp, 'The yardstick');
@@ -119,9 +119,10 @@
     var p = h.plan, a = [['cut', p.stop], ['bought', h.px_in], ['now', h.px], ['goal', p.target]].filter(function (x) { return ok(x[1]) && x[1] > 0; }), v = a.map(function (x) { return x[1]; }), now = h.px;
     /* a goal far away would squeeze everything else: it is drawn at the edge and says its price */
     var hi = Math.max.apply(null, v.filter(function (x) { return x <= now * 1.8 || x === h.px_in; })), lo = Math.min.apply(null, v), W = 220, far = ok(p.target) && p.target > hi;
+    hi = Math.max(hi, h.px_in * (ok(p.target) && !far ? 1 : 1.25)); if (!ok(p.stop)) lo = Math.min(lo, h.px_in * 0.75);      /* a small move must look small */
     if (hi <= lo) hi = lo * 1.01;
     var X = function (x) { return 8 + (W - 16) * (Math.min(x, hi) - lo) / (hi - lo); }, y = 10, g = '<line x1="8" x2="' + (W - 8) + '" y1="' + y + '" y2="' + y + '" stroke="#2a2f3a" stroke-width="3" stroke-linecap="round"/>';
-    var good = h.side === 'long' ? now >= h.px_in : now <= h.px_in;
+    var good = h.result >= 0;
     g += '<line x1="' + X(h.px_in).toFixed(1) + '" x2="' + X(now).toFixed(1) + '" y1="' + y + '" y2="' + y + '" stroke="' + (good ? '#338ced' : '#e76624') + '" stroke-width="3"/>';
     if (ok(p.stop)) g += '<line x1="' + X(p.stop).toFixed(1) + '" x2="' + X(p.stop).toFixed(1) + '" y1="3" y2="17" stroke="#ff9458" stroke-width="2.5"/>';
     if (ok(p.target) && !far) g += '<line x1="' + X(p.target).toFixed(1) + '" x2="' + X(p.target).toFixed(1) + '" y1="3" y2="17" stroke="#6fb2ff" stroke-width="2.5"/>';
@@ -142,16 +143,16 @@
     return '<div class="is-card"><p><b>What the real investor’s firm reported</b> (' + esc(f.manager) + ', holdings of ' + day(f.period) + ', filed ' + day(f.filed) + '). Such filings come up to 45 days late and show only long positions in US-listed shares.</p><p>Largest: ' + f.top.map(function (x) { return esc(x.t || x.name) + ' ' + (ok(x.pct) ? x.pct.toFixed(1) + '%' : ''); }).join(', ') + '.</p><p>' + (f.shared.length ? 'In both that filing and this style: ' + f.shared.map(function (x) { return '<b>' + esc(x.t) + '</b>' + (ok(x.pct) ? ' (' + x.pct.toFixed(1) + '% of the filing)' : ''); }).join(', ') + '.' : f.checked ? 'Not one name is in both. The rules are his, the choices are not.' : '') + '</p></div>';
   }
   function one() {
-    var id = S.one, d = st(id), x = rec(id), h = '', eq = 'style="margin-top:0"';
+    var id = S.one, d = st(id), x = rec(id), h = '';
     chips('is-pick', order().map(function (s) { return [s, st(s).name]; }), id, choose);
     h += '<div class="is-two"><div class="is-card"><p><b style="font-size:15px">' + esc(d.idea) + '</b></p><p>' + esc(d.note) + ' <span class="mut">Looked at the close of ' + day(d.note_day) + '.</span></p>' + (x ? '<p>' + tag(x.verdict) + ' ' + pct(x.whole.ann, 1, true) + ' a year since 2000 against ' + pct(S.rec.bench.sp.whole.ann, 1, true) + ' for the S&amp;P 500, worst fall ' + pct(x.fall, 0) + '; since 2011 ' + pct(x.late.ann, 1, true) + ' against ' + pct(S.rec.bench.sp.late.ann, 1, true) + '.</p>' : '') + '</div>'
-      + '<div class="is-card"><div class="is-facts">' + [['Buys', d.assets], ['Positions', d.holds], ['Holds for', d.time], ['Cash', d.cash], ['Bets on falls', d.falls], ['Not copied', d.cannot]].map(function (z) { return '<div' + (z[0] === 'Not copied' ? ' style="grid-column:span 2"' : '') + '><span>' + z[0] + '</span>' + esc(z[1]) + '</div>'; }).join('') + '</div></div></div>';
+      + '<div class="is-card"><div class="is-facts">' + [['Buys', d.assets], ['Positions', d.holds], ['Holds for', d.time], ['Cash', d.cash], ['Bets on falls', d.falls], ['Not copied', d.cannot]].map(function (z) { return '<div' + (z[0] === 'Not copied' ? ' class="two"' : '') + '><span>' + z[0] + '</span>' + esc(z[1]) + '</div>'; }).join('') + '</div></div></div>';
     if (d.orders.length) h += '<h3>For the next close</h3><div class="is-o">' + d.orders.map(function (o) { return ocard(id, o); }).join('') + '</div>';
     h += '<h3>What it owns <span>' + many(d.holdings.length, 'position') + '; size, result so far, price against its exit and goal, and the principle. Open one for the reason</span></h3>';
     var cut = !S.all && d.holdings.length > 12 ? 10 : 99;
     h += d.holdings.length ? d.holdings.slice(0, cut).map(holding).join('') + (d.holdings.length > cut ? '<button type="button" class="is-more" data-all="1">Show all ' + d.holdings.length + '</button>' : '') : '<div class="is-card"><p>It owns nothing and waits in Treasury bills. ' + esc(d.note) + '</p></div>';
     if (d.filing) h += '<h3>Beside the real thing</h3>' + filing(d.filing, d);
-    h += '<h3>Sold lately <span>' + d.exits_n + ' finished positions since the end of 2022</span></h3><div class="is-scroll">' + exits(d.exits.map(function (z) { return [id, z]; })) + '</div>' + (d.exits_n > d.exits.length ? '<button type="button" class="is-more" data-tr="1">Show every finished position</button>' : '');
+    h += '<h3>Sold lately <span>' + d.exits_n + ' finished positions since the end of 2022. The result counts costs and the day between decision and sale</span></h3><div class="is-scroll">' + exits(d.exits.map(function (z) { return [id, z]; })) + '</div>' + (d.exits_n > d.exits.length ? '<button type="button" class="is-more" data-tr="1">Show every finished position</button>' : '');
     h += '<h3>Its rules and where they come from</h3><div class="is-scroll"><table class="is-t"><thead><tr><th class="n">Principle</th><th class="l">Source</th><th class="l">Whose words</th></tr></thead><tbody>' + d.rules.map(function (r) { return '<tr><th class="n" style="white-space:normal;max-width:340px">' + esc(r.principle) + '</th><td class="l w">' + esc(r.source) + '</td><td class="l w">' + esc(HOW[r.how]) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="is-note"><b style="color:var(--tx)">What we had to decide ourselves:</b> ' + esc(d.ours) + '</p>';
     $('is-one').innerHTML = h;
     $('is-one').onclick = function (e) {
@@ -178,7 +179,7 @@
     $('is-agree').innerHTML = '<table class="is-t"><thead><tr><th class="n">Name</th><th class="l">Kind</th><th class="l">Owned by</th><th class="l">Bet against by</th><th class="l">Read</th></tr></thead><tbody>' + b.map(function (x) {
       return '<tr><th class="n">' + link(x.t) + '<small>' + esc(x.name) + '</small></th><td class="l">' + esc(x.class) + '</td><td class="l w">' + n(x.long) + '</td><td class="l w">' + n(x.short) + '</td><td class="l">' + (x.split ? '<span class="is-tag bad">They disagree</span>' : x.families > 1 ? '<span class="is-tag good">Agree for different reasons</span>' : '<span class="is-tag">Agree, same school</span>') + '</td></tr>';
     }).join('') + '</tbody></table>';
-    $('is-agree-note').textContent = (sp.length ? '' : 'No style bets against something another one owns today. ') + 'Agreement between an owner of businesses and a reader of the tape says more than agreement inside one school. It was not tested as a signal by itself.';
+    $('is-agree-note').textContent = (sp.length ? '' : 'No style bets against something another one owns today. ') + 'Styles of one school often agree because they measure the same things. Agreement was not tested as a signal by itself.';
   }
 
   /* ---------- 6. the test ---------- */
@@ -203,7 +204,7 @@
     var f = yoy ? function (v) { return v; } : Math.log, a = f(lo), b = f(hi), pad = (b - a) * 0.04; a -= pad; b += pad;
     var X = function (i) { return L + (W - L - R) * i / (n + off - 1); }, Y = function (v) { return T + (H - T - B) * (b - f(v)) / (b - a); }, g = '';
     (yoy ? [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8] : [0.25, 0.5, 1, 2, 4, 8, 16, 32]).forEach(function (v) { if (v < (yoy ? a : lo * 0.98) || v > (yoy ? b : hi * 1.02)) return; var y = Y(v).toFixed(1); g += '<line class="' + (yoy && v === 0 ? 'z' : 'g') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/><text x="' + (W - R + 6) + '" y="' + (+y + 4) + '">' + (yoy ? pct(v, 0) : '$' + v) + '</text>'; });
-    lab.forEach(function (m, i) { if (m.slice(5) === '01' && (+m.slice(0, 4)) % (W < 600 ? 8 : 4) === 0) g += '<text text-anchor="middle" x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '">' + m.slice(0, 4) + '</text>'; });
+    lab.forEach(function (m, i) { if (m.slice(5) === '01' && (+m.slice(0, 4)) % (W < 600 ? 8 : 4) === 0) g += '<text text-anchor="middle" x="' + Math.max(18, X(i)).toFixed(1) + '" y="' + (H - 7) + '">' + m.slice(0, 4) + '</text>'; });
     set.forEach(function (s) { var d = '', pen = 'M'; s[1].forEach(function (v, i) { if (!ok(v)) { pen = 'M'; return; } d += pen + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = 'L'; }); g += '<path data-line="1" d="' + d + '" fill="none" stroke="' + s[2] + '" stroke-width="' + s[3] + '" stroke-linejoin="round"/>'; });
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = g + '<line id="is-cross" y1="' + T + '" y2="' + (H - B) + '" x1="-9" x2="-9" stroke="#79808f" stroke-width="1"/>';
     $('is-line-key').innerHTML = [set[0], set[1], set[2]].map(function (s) { return '<span class="is-key"><i style="background:' + s[2] + '"></i>' + esc(s[0]) + '</span>'; }).join('');

@@ -27,7 +27,7 @@ import is_world as W
 from is_series import Series, breakouts, pivots, strengths
 from is_styles import STYLES
 
-ENGINE, VERSION = "justhodl-investor-styles", "1.0.0"
+ENGINE, VERSION = "justhodl-investor-styles", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK, DOC, TRADES, RECORD = "investor-styles-bank/v1/", "data/investor-styles.json", "data/investor-styles/trades.json", "data/investor-styles/record.json"
 EOD, SEC, FOLLOWED = "data/warm/polygon-full/eod/%s.json.gz", "data/warm/fundamentals-history/t/%s.json.gz", "data/institutions/followed"
