@@ -36,7 +36,7 @@ STAGES = [
         ("justhodl-distribution-composite", "fca57385"), ("justhodl-earnings-sentiment", "fca57385"),
         ("justhodl-eba-risk-dashboard", "f0efae0a"), ("justhodl-ecb-history", "f0efae0a"),
         ("justhodl-engine-leaderboard", "fca57385"), ("justhodl-epu", "fca57385"), ("justhodl-esma-ratings", "f0efae0a"),
-        ("justhodl-etf-census", "fca57385"), ("justhodl-factor-returns", "fca57385"), ("justhodl-fdic-bankfind", "fca57385"),
+        ("justhodl-etf-census", "baac5d4b"), ("justhodl-factor-returns", "fca57385"), ("justhodl-fdic-bankfind", "fca57385"),
         ("justhodl-fed-pivot-factor-router", "f0efae0a"), ("justhodl-fed-speak", "f0efae0a"),
         ("justhodl-fi-census", "fca57385"), ("justhodl-fifx-vol-migration", "f0efae0a"),
         ("justhodl-fleet-integrity", "fca57385"), ("justhodl-flow-confluence", "fca57385"),
@@ -86,4 +86,4 @@ STAGES = [
 ]
 
 with report("ops_16211_repaired_engines_two") as r:
-    repaired_engines.run(r, STAGES, workers=8)
+    repaired_engines.run(r, STAGES, workers=4)
