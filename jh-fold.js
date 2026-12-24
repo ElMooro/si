@@ -33,7 +33,7 @@
     });
   }
 
-  var CSS = '.jhf{all:initial;display:block;box-sizing:border-box;width:100%;max-width:1400px;margin:12px auto 18px;padding:0 16px;clear:both;grid-column:1/-1;flex:1 1 100%;font:13px/1.45 "IBM Plex Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#dfe2e8;text-align:left}'
+  var CSS = '.jhf{all:initial;display:block;scroll-margin-top:64px;box-sizing:border-box;width:100%;max-width:1400px;margin:12px auto 18px;padding:0 16px;clear:both;grid-column:1/-1;flex:1 1 100%;font:13px/1.45 "IBM Plex Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#dfe2e8;text-align:left}'
     + '.jhf *{box-sizing:border-box}.jhf-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.jhf-bar>span{font-size:12px;color:#a9adb7;margin-right:4px}'
     + '.jhf-bar button{all:unset;box-sizing:border-box;cursor:pointer;font-size:12.5px;line-height:1.3;color:#dfe2e8;background:#101217;border:1px solid #23262f;border-radius:14px;padding:5px 12px}'
     + '.jhf-bar button:hover{border-color:#5b8cff}.jhf-bar button:focus-visible{outline:2px solid #5b8cff;outline-offset:1px}.jhf-bar button[aria-expanded=true]{background:#1b2a4d;border-color:#5b8cff;color:#fff}'
