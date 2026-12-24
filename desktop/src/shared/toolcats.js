@@ -231,7 +231,7 @@
         ["/bond-map.html", "Bond map"]] },
     /* Khalid, 2026-12-24 00:10 UTC: "pay great attention to and add a specific engine for it is end of quarter balancing anf
        buying and selling and huge options expiration dates". */
-    { id: "t-qend", label: "Quarter-end & expiry", icon: "qend", rgb: "45,212,191", top: true,
+    { id: "t-qend", label: "Quarter-end & expiry", icon: "qend", rgb: "205,140,105", top: true,
       tip: "Quarter-ends, month-ends and options expiries: who has to buy or sell, how much, and what held since 1996",
       note: "Sizes are estimates and say so. Only patterns that held in both halves of the record count.",
       links: [
