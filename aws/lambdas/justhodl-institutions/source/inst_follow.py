@@ -12,6 +12,8 @@ Rules (the same as the desk's):
   * puts and calls are not shares held; their size is the value of the shares they cover, not what was paid
 """
 
+from inst_build import SP500_FUNDS
+
 SCHEMA = "institutions-followed.v1"
 STOCKS_SCHEMA = "institutions-followed-stocks.v1"
 
@@ -65,6 +67,7 @@ BOARD_ROWS = 60
 HIGH_CONVICTION_PCT = 5.0
 DUST_USD, DUST_PCT = 1e6, 0.02      # a line under both, that moved less than the first, stays out of the table by stock (it is still counted on the boards)
 MATRIX_N = 24
+GRID_ROWS = 40
 STOCK_COLUMNS = ["manager", "shares", "value_usd", "pct_of_book", "change_sh", "change_usd", "status"]
 
 
@@ -172,7 +175,14 @@ def documents(books, options, price, meta, label, mgr, filed, status, P, P0, gen
     order = sorted(managers, key=lambda m: -(m["value"] or 0))
     managers = order
 
-    # one row a stock over the conviction managers
+    # one row a stock over the conviction managers; the S&P 500 is the funds that track it, taken together
+    index = {}
+    for t in SP500_FUNDS:
+        for h in (stocks.get(t) or {"h": []})["h"]:
+            e = index.setdefault(h[0], [0, 0, 0])
+            e[0] += h[2] or 0
+            e[1] += h[5] if h[6] in ("new", "added", "closed", "cut") else 0
+            e[2] += 1
     rows = []
     for t, s in stocks.items():
         s["h"].sort(key=lambda h: (-(h[2] or 0), h[0]))
@@ -210,6 +220,13 @@ def documents(books, options, price, meta, label, mgr, filed, status, P, P0, gen
         r["max_pct"] = [r["max_pct"][0], r["max_pct"][1]] if r["max_pct"] else None
         rows.append(r)
     real = [r for r in rows if not r["etf"] and not r["life"]]
+    sp = [(BY_CIK[c][0], v, dv, by[c]) for by in ({m["cik"]: m["value"] or 0 for m in managers},) for c, (v, dv, _n) in index.items() if BY_CIK[c][1] in CONVICTION]
+    ins, outs = sorted((x for x in sp if x[2] > 0), key=lambda x: -x[2]), sorted((x for x in sp if x[2] < 0), key=lambda x: x[2])
+    big = max((x for x in sp if x[3]), key=lambda x: x[1] / x[3], default=None)
+    sp500 = {"t": "S&P 500", "n": "the funds that track it: " + ", ".join(t for t in SP500_FUNDS if t in stocks), "sec": None, "etf": True, "life": None, "buy": sum(x[2] for x in ins), "sell": -sum(x[2] for x in outs),
+             "net": sum(x[2] for x in sp), "buyers": len(ins), "sellers": len(outs), "new": None, "closed": None, "holders": sum(1 for x in sp if x[1] > 0), "value": sum(x[1] for x in sp),
+             "max_pct": [big[0], r2(100.0 * big[1] / big[3])] if big and big[1] else None, "big": sum(1 for x in sp if x[3] and 100.0 * x[1] / x[3] >= HIGH_CONVICTION_PCT),
+             "who_in": [x[0] for x in ins[:6]], "who_out": [x[0] for x in outs[:6]], "who_new": [], "who_closed": []}
 
     def top(pool, k, n=BOARD_ROWS):
         return sorted(pool, key=k)[:n]
@@ -218,6 +235,7 @@ def documents(books, options, price, meta, label, mgr, filed, status, P, P0, gen
               "more_buyers": top((r for r in real if r["buyers"] + r["sellers"] >= 5 and r["buyers"] > r["sellers"]), lambda r: (-(r["buyers"] - r["sellers"]), -r["net"])),
               "more_sellers": top((r for r in real if r["buyers"] + r["sellers"] >= 5 and r["sellers"] > r["buyers"]), lambda r: (-(r["sellers"] - r["buyers"]), r["net"])),
               "most_held": top(real, lambda r: (-r["holders"], -r["value"])), "big_bets": top((r for r in real if r["big"] >= 1), lambda r: (-r["big"], -r["value"])),
+              "largest": sorted((r for r in real if (meta.get(r["t"]) or {}).get("cap")), key=lambda r: -meta[r["t"]]["cap"])[:BOARD_ROWS],
               "etfs_bought": top((r for r in rows if r["etf"] and r["net"] > 0), lambda r: -r["net"], 30), "etfs_sold": top((r for r in rows if r["etf"] and r["net"] < 0), lambda r: r["net"], 30)}
 
     def options_board(by):
@@ -242,6 +260,22 @@ def documents(books, options, price, meta, label, mgr, filed, status, P, P0, gen
     matrix = {"names": [m["name"] for m in grid], "ciks": [m["cik"] for m in grid],
               "pct": [[None if a is b else overlap(weights[a["cik"]], weights[b["cik"]]) for b in grid] for a in grid]}
 
+    # who holds what: the names most of those books share, one cell a manager (percent of its book, what it did)
+    place = {m["cik"]: k for k, m in enumerate(grid)}
+    seen = []
+    for t, s in stocks.items():
+        if s["etf"]:
+            continue
+        cells = [None] * len(grid)
+        for h in s["h"]:
+            if h[0] in place and (h[2] or h[6] == "closed"):
+                cells[place[h[0]]] = [h[3], h[6]]
+        n = sum(1 for c in cells if c and c[1] != "closed")
+        if n >= 2:
+            seen.append((-n, -sum(c[0] or 0 for c in cells if c), t, cells))
+    seen.sort(key=lambda x: x[:3])
+    held = {"names": matrix["names"], "ciks": matrix["ciks"], "rows": [[t, stocks[t]["n"], -n, cells] for n, _p, t, cells in seen[:GRID_ROWS]]}
+
     conv = [m for m in managers if m["conviction"]]
     both = [m for m in conv if m["comparable"]]
     doc = {"engine": "justhodl-institutions", "schema": SCHEMA, "version": version, "generated_at": generated, "period": P, "prior": P0,
@@ -254,8 +288,8 @@ def documents(books, options, price, meta, label, mgr, filed, status, P, P0, gen
                       "puts": sum(m["puts_usd"] or 0 for m in conv), "calls": sum(m["calls_usd"] or 0 for m in conv)},
            "columns": ["ticker", "name", "shares", "value_usd", "pct_of_book", "change_sh", "change_usd", "status"],
            "option_columns": ["ticker", "name", "puts_usd", "calls_usd", "puts_before_usd", "calls_before_usd"],
-           "managers": managers, "late": late, "boards": boards, "sectors": secs, "puts": options_board(put_by), "calls": options_board(call_by),
-           "pairs": pairs[:80], "matrix": matrix}
+           "managers": managers, "late": late, "sp500": sp500, "boards": boards, "sectors": secs, "puts": options_board(put_by), "calls": options_board(call_by),
+           "pairs": pairs[:80], "matrix": matrix, "held": held}
     kept = {}
     for t, s in stocks.items():
         h = [x for x in s["h"] if BY_CIK[x[0]][1] != "index" and ((x[2] or 0) >= DUST_USD or abs(x[5] or 0) >= DUST_USD or (x[3] or 0) >= DUST_PCT)]

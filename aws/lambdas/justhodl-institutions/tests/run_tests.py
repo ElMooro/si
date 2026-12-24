@@ -421,9 +421,17 @@ def test_followed_managers_side_by_side():
         assert doc["puts"][0]["t"] == "AAA" and doc["puts"][0]["usd"] == 5000 and doc["calls"] == []
         assert st["stocks"]["AAA"]["h"][0][0] == 3 and st["stocks"]["AAA"]["h"][1] == [1, 100, 1000, 88.5, 60, 600, "added"]
         assert next(s_ for s_ in doc["sectors"] if s_["sector"] == "Technology")["net"] == 700
+        assert doc["sp500"]["net"] == 100 and doc["sp500"]["who_in"] == ["Picker Two"] and doc["sp500"]["holders"] == 1 and "SPY" in doc["sp500"]["n"]
         assert F.overlap({"A": 60.0, "B": 40.0}, {"A": 10.0, "C": 90.0}) == 10.0
     finally:
         F.ROSTER, F.BY_CIK, F.CIKS = keep
+
+
+def test_the_sp500_is_its_funds_taken_together():
+    rows = [("SPY", 1, 10.0, 20.0, -10.0, True), ("VOO", 1, 10.0, 0.0, 10.0, True), ("SPY", 2, 5.0, 0.0, 5.0, True), ("IVV", 3, 0.0, 4.0, -4.0, True), ("SPY", 4, 9.0, 0.0, 0.0, False)]
+    t = B.together(rows, {"SPY": 1.0, "VOO": 2.0, "IVV": 1.0})
+    assert (t["h"], t["hb"], t["new"], t["closed"], t["add"], t["first"]) == (3, 2, 1, 1, 1, 1), t
+    assert (t["buy"], t["sell"], t["net"], t["val"]) == (15, 4, 11, 44)
 
 
 def test_the_roster_names_each_filer_once():

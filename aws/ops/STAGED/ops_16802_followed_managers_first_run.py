@@ -1,6 +1,6 @@
 """ops 16802 (fold the weak institutional pages): once the three engines are in place, run each once and compare.
 
-justhodl-institutions 1.3.0 rebuilds (new version) and writes data/institutions/followed.json + /followed/stocks.json;
+justhodl-institutions 1.3.1 rebuilds (new version) and writes data/institutions/followed.json + /followed/stocks.json;
 justhodl-smart-money-holdings 2.0.0 and justhodl-whales 2.0 are then read from them. Nothing runs when a new package is not live yet.
 """
 import io
@@ -17,7 +17,7 @@ from botocore.config import Config
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 BUCKET = "justhodl-dashboard-live"
-NEED = {"justhodl-institutions": ("inst_build.py", 'VERSION = "1.3.0"'), "justhodl-smart-money-holdings": ("lambda_function.py", 'VERSION = "2.0.0"'), "justhodl-whales": ("lambda_function.py", '"schema": "2.0"')}
+NEED = {"justhodl-institutions": ("inst_build.py", 'VERSION = "1.3.1"'), "justhodl-smart-money-holdings": ("lambda_function.py", 'VERSION = "2.0.0"'), "justhodl-whales": ("lambda_function.py", '"schema": "2.0"')}
 
 
 def main():

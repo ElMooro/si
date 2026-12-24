@@ -288,6 +288,7 @@ def build(windows, log, generated, stored):
     rough = sorted(db.execute(q, (P,)), key=lambda r: -(r[1] or 0))
     paged = {cik for cik, _ in rough[:TOP_MANAGER_DOCS]} | set(F.CIKS)            # a followed manager has a page whatever its size
     book = {cik: [] for cik in paged}
+    index_rows = []                                                 # every manager's lines of the funds that track the S&P 500
     options = {}                                                    # {cik: [(ident, puts, calls, puts before, calls before)]}: shares the options cover
 
     def blank():
@@ -313,6 +314,8 @@ def build(windows, log, generated, stored):
             if cik in paged and (pa or ca or pb or cb):
                 f = s["split"] or 1.0
                 options.setdefault(cik, []).append((ident_, pa, ca, pb * f, cb * f))
+        if ident_ in B.SP500_FUNDS:
+            index_rows.extend((ident_,) + h for h in holders)
         for cik, a, b2, delta, cmp_ in holders:
             g = mgr.get(cik)
             if g is None:
@@ -445,6 +448,8 @@ def build(windows, log, generated, stored):
     fdoc, fstocks = F.documents(book, options, price, meta, label, {m["cik"]: m for m in managers if m["cik"] in F.BY_CIK},
                                 {c: (stands[P].get(c) or {}).get("filed") for c in F.CIKS}, B.status, P, P0, generated, B.VERSION)
     blobs[FOLLOWED_STOCKS_KEY] = pack(fstocks)
+    sp500 = {"t": "S&P 500", "n": "the funds that track it: " + ", ".join(sorted({x[0] for x in index_rows})), "funds": sorted({x[0] for x in index_rows}), "etf": True, "sec": None, "ind": None,
+             "life": None, "out": None, **B.together(index_rows, price)}
     log.append("followed managers: %d of %d reported, %d stocks (%.0f s)" % (len(fdoc["managers"]), len(F.ROSTER), len(fstocks["stocks"]), time.time() - t0))
     book.clear()
 
@@ -456,7 +461,7 @@ def build(windows, log, generated, stored):
                           "why": "its filed value and its share count disagree with the price every other filer reports"})
     named_val = sum(s["val"] or 0 for s in stocks)
     unnamed_val = sum(s["val"] or 0 for s in unnamed)
-    return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs, "followed": fdoc,
+    return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs, "followed": fdoc, "sp500": sp500,
             "periods": periods_doc, "stored": stored, "names": issuer_names, "splits": splits, "aside": aside_all, "merged": merged, "comparable": len(comparable), "bank_as_of": bank_as_of,
             "quality": {"filings_read": sum(x["filings"] for x in loads), "rows_read": sum(x["rows"] for x in loads),
                         "rows_without_identifier": sum(x["rows_without_identifier"] for x in loads), "managers": len(stands[P]), "managers_before": len(stands[P0]),
@@ -564,7 +569,7 @@ def headline(res, history, generated):
                       "most_held": board(real, "h", 60), "largest": board(real, "val", 60),
                       "etfs_bought": board(etfs, "net", 60, keep=liquid), "etfs_sold": board(etfs, "net", 60, reverse=False, keep=liquid), "etfs_most_held": board(etfs, "h", 40),
                       "puts": board(real, "puts", 40, keep=liquid), "calls": board(real, "calls", 40, keep=liquid)},
-           "sectors": grouped(stocks, "sec"), "industries": grouped(stocks, "ind"),
+           "sp500": res["sp500"], "sectors": grouped(stocks, "sec"), "industries": grouped(stocks, "ind"),
            "moves": {"buys": sorted((m for m in moves if (m["usd"] or 0) > 0), key=lambda m: -m["usd"])[:80],
                      "sells": sorted((m for m in moves if (m["usd"] or 0) < 0), key=lambda m: m["usd"])[:80]},
            "managers": {"largest": managers[:60], "bought_most": sorted((m for m in managers if m["comparable"]), key=lambda m: -(m["net"] or 0))[:40],

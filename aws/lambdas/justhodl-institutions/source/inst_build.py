@@ -30,7 +30,7 @@ import sqlite3
 import statistics
 
 SCHEMA = "institutions.v1"
-VERSION = "1.3.0"              # 1.3.0 (2026-12-24): the managers people follow by name side by side (inst_follow), and each manager's puts and calls. 1.2.1 (2026-12-01): an amendment marked "new holdings" that is the list again restates it (a book was counted twice: ops 7124 / 7125)
+VERSION = "1.3.1"              # 1.3.1: the S&P 500 (the funds that track it, together) as the first row of every board; the largest companies as a board. 1.3.0 (2026-12-24): the managers people follow by name side by side (inst_follow), and each manager's puts and calls. 1.2.1 (2026-12-01): an amendment marked "new holdings" that is the list again restates it (a book was counted twice: ops 7124 / 7125)
 HISTORY_RULE = 2             # 2: an older quarter joins a company's earlier CUSIP to its ticker by the name filers write (Exxon Mobil)
 MIN_FILERS = 4000            # holdings reports a quarter needs before it is read as a quarter
 FLAT = 0.0005                # a share count within 0.05% of the quarter before is "unchanged"
@@ -621,3 +621,32 @@ def status(now, before, delta, comparable, life=None):
     if delta == 0:
         return "unchanged"
     return "added" if delta > 0 else "cut"
+
+
+SP500_FUNDS = ("SPY", "IVV", "VOO", "SPYM", "SPLG")        # SPLG became SPYM in 2025
+
+
+def together(rows, period_price):
+    """Several securities as one: rows = [(ident, cik, now, before restated, delta, comparable)] -> the row a board prints.
+    A manager that moved from one S&P 500 fund to another neither opened nor closed the S&P 500."""
+    by = {}
+    for ident, cik, a, b2, delta, cmp_ in rows:
+        p = period_price.get(ident) or 0.0
+        m = by.setdefault(cik, [0.0, 0.0, 0.0, bool(cmp_)])
+        m[0] += a * p
+        m[1] += b2 * p
+        m[2] += delta * p
+    out = {"h": 0, "hb": 0, "new": 0, "closed": 0, "add": 0, "cut": 0, "flat": 0, "first": 0, "val": 0.0, "valb": 0.0, "buy": 0.0, "sell": 0.0}
+    for now, before, delta, cmp_ in by.values():
+        out["h"] += now > 0
+        out["hb"] += before > 0
+        out["val"] += now
+        out["valb"] += before
+        if not cmp_:
+            out["first"] += now > 0
+            continue
+        out["buy" if delta > 0 else "sell"] += abs(delta)
+        k = "new" if before <= 0 and now > 0 else "closed" if now <= 0 and before > 0 else "flat" if abs(delta) <= FLAT * before else "add" if delta > 0 else "cut"
+        out[k] += 1
+    out["net"] = out["buy"] - out["sell"]
+    return {k: (int(round(v)) if isinstance(v, float) else v) for k, v in out.items()}
