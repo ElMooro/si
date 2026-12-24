@@ -87,6 +87,9 @@ with report("ops_15029_picks_survivor_free") as r:
         cap = [[H.month_end(me + "-01") if len(me) == 7 else me, v[1] * 1e6] for me, v in sorted((mc.get(t) or {}).items()) if v and v[1]]
         sec, dead = info.get(t, (None, None))
         stocks[t] = H.Stock(t, m, cap, years_of(fin.get(t)), sec, dead)
+    if len(stocks) < 400:
+        r.fail("too few S&P names with Sharadar prices (%d)" % len(stocks))
+        sys.exit(1)
     r.log("stocks built %d (with statements %d)" % (len(stocks), sum(1 for s in stocks.values() if s.years)))
     T.CASH = {H.shift(d, -1): v for d, v in HB.cash_from(HB.X.monthly(tb3ms(), last_me)).items()}
     days = H.month_days(HB.START, last_me)
