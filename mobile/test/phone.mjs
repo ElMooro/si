@@ -144,6 +144,16 @@ check(await p.evaluate(() => document.querySelectorAll('.gauge').length > 5), 'w
 sh('cmd connectivity airplane-mode disable'); await wait(4000);
 adb('install', '-r', 'out/checked.apk'); start(); await wait(6000); p = await page();
 check(await p.evaluate(() => JSON.parse(localStorage.getItem('jh:stars')).length === 3), 'installing over it keeps the list');
+// 7. signing in for real, as somebody who is not the owner: in, but no further than a closed feed
+if (process.env.GUEST) {
+  sh(`pm clear ${APP}`); start(); await wait(7000); p = await page();
+  const press = (t) => p.evaluate((x) => [...document.querySelectorAll('button')].filter((b) => b.innerText.trim() === x).pop().click(), t);
+  await press('Sign in'); await wait(900); await press('Use your e-mail'); await wait(700);
+  await p.evaluate(([m, w]) => { for (const [l, v] of [['E-mail', m], ['Password', w]]) { const i = document.querySelector(`[aria-label="${l}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } }, [process.env.GUEST, process.env.GUEST_WORD]);
+  await press('Sign in');
+  await until(() => says('Not open yet'), 25000, 'the closed feed after a real sign-in'); await wait(800); shot('somebody-else');
+  check(await p.evaluate(() => [...document.querySelectorAll('nav.bar button')].map((b) => b.innerText.trim()).join() === 'Chart,Feed,You'), 'somebody else who signs in sees no page of the system');
+}
 const mem = /TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`));
 console.log('     memory', mem ? Math.round(mem[1] / 1024) + ' MB' : '?');
 check(!crashes().length, 'nothing crashed ' + crashes().slice(0, 3).join(' | '));

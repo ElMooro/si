@@ -155,6 +155,15 @@ if __name__ == "__main__":
         mail()
     elif not KEY:
         check(False, "the key of the sign-in service is not here")
+    elif what == "guest":                                # a made-up account for the phone test; "guest-gone <id>" deletes it
+        mail_, word = f"feed-test-{secrets.token_hex(4)}@example.com", secrets.token_urlsafe(24)
+        print(f"::add-mask::{word}", file=sys.stderr)
+        s, u = admin("users", {"email": mail_, "password": word, "email_confirm": True})
+        print(f"export GUEST={mail_} GUEST_WORD={word} GUEST_ID={u['id']}")
+    elif what == "guest-gone":
+        s, u = admin("users/" + sys.argv[2])
+        if str(u.get("email") or "").startswith("feed-test-"):
+            print("made-up account deleted:", admin("users/" + u["id"], method="DELETE")[0])
     elif what == "check":
         settings()
         whole_way(*tools())

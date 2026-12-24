@@ -99,16 +99,21 @@ jobs:
           for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
           timeout 20 "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.release || { tail -40 /tmp/emu.log; exit 1; }
       - name: Try the app on it
+        env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}' }
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 mobile/test/ticket.py > /tmp/ticket.env || true
           . /tmp/ticket.env; rm -f /tmp/ticket.env
+          python3 scripts/feed_accounts.py guest > /tmp/guest.env && . /tmp/guest.env && rm -f /tmp/guest.env && echo "$GUEST_ID" > /tmp/guest.id || true
           cd mobile && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null
           timeout 900 node test/phone.mjs || { r=$?; tail -15 /tmp/emu.log; exit $r; }
       - name: Empty the test room
         if: always()
-        run: python3 mobile/test/ticket.py clear || true
+        env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}' }
+        run: |
+          python3 mobile/test/ticket.py clear || true
+          [ ! -s /tmp/guest.id ] || python3 scripts/feed_accounts.py guest-gone "$(cat /tmp/guest.id)"
       - name: Pictures, encrypted (they show the owner's system)
         if: always()
         run: sh mobile/test/seal.sh mobile/out/phone android
