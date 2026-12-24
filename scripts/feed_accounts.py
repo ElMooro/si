@@ -3,7 +3,7 @@
 
   (no word)   every night: the feed has already removed what they wrote and left a note with their sign-in number; this
               deletes the sign-in itself at Supabase, then the note. The owner's sign-in is never touched.
-  settings    what the sign-in service allows right now (new accounts, Google, mail check), as anybody can read it.
+  settings    what the sign-in service allows right now (new accounts, Google, mail check), and whether its mail goes out.
   check       the whole way of a new member over the real addresses, with a made-up account in the feed's test room:
               refused while the room is closed, rules first, in, reads, writes, refused the owner's steps, deletes the
               account, and the sign-in is gone too. Leaves nothing behind.
@@ -78,6 +78,16 @@ def settings():
     print("new accounts:", "closed" if j.get("disable_signup") else "open", "| by e-mail:", ext.get("email"), "| Google:", ext.get("google"), "| address checked by mail:", not j.get("mailer_autoconfirm"))
 
 
+def mail():
+    """Does the confirming mail reach a stranger? Asked with Amazon's own test mailbox, which belongs to nobody."""
+    word = secrets.token_urlsafe(24)
+    s, j = ask(SUPA + "signup", {"email": f"success+{secrets.token_hex(4)}@simulator.amazonses.com", "password": word}, apikey=PUB)
+    uid = j.get("id") or (j.get("user") or {}).get("id")
+    print("a new account by e-mail:", s, str(j.get("error_code") or j.get("msg") or "the mail went out")[:120])
+    if uid and KEY:
+        print("cleared:", admin("users/" + uid, method="DELETE")[0])
+
+
 def whole_way(db, conf):
     import boto3
     import cf_core as C
@@ -125,6 +135,7 @@ if __name__ == "__main__":
     what = (sys.argv[1:] or ["nightly"])[0]
     if what == "settings":
         settings()
+        mail()
     elif not KEY:
         check(False, "the key of the sign-in service is not here")
     elif what == "check":
