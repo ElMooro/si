@@ -64,7 +64,7 @@
   function tag(v) { var x = VERDICT[v]; return x ? '<span class="is-tag ' + x[1] + '" title="' + esc(x[2]) + '">' + esc(x[0]) + '</span>' : '–'; }
   function today() {
     var d = S.doc, n = 0, who = [], most = d.board.filter(function (x) { return x.long.length > 1; })[0], empty = [], r = S.rec, say = [];
-    d.order.forEach(function (id) { var x = st(id); if (x.orders.length) { n += x.orders.length; who.push(x.name); } if (!x.holdings.length) empty.push(x.name); });
+    d.order.forEach(function (id) { var x = st(id); var k = real(x).length; if (k) { n += k; who.push(x.name); } if (!x.holdings.length) empty.push(x.name); });
     var t = d.together.mix, m = CLASSES.map(function (c) { return [c[0], t[c[0]] || 0]; }).sort(function (a, b) { return b[1] - a[1]; });
     say.push('<b>Put together, the thirteen styles hold ' + pct(m[0][1], 0, true) + ' in ' + lower(m[0][0]) + ' and ' + pct(m[1][1], 0, true) + ' in ' + lower(m[1][0]) + '.</b> ' + (n ? (n === 1 ? 'One order waits' : n + ' orders wait') + ' for the next close, from ' + list(who) + '.' : 'No order waits for the next close.'));
     say.push((most ? 'The most shared position is ' + esc(most.name) + ', owned by ' + list(most.long.map(function (s) { return st(s).name; })) + '. ' : '') + (empty.length ? list(empty) + (empty.length === 1 ? ' owns' : ' own') + ' nothing today; open the style to see why.' : ''));
@@ -81,7 +81,7 @@
     var h = '<table class="is-t"><thead><tr><th class="n">Style</th><th class="l">Owns most</th><th class="l">Money by asset class</th><th>Orders</th><th>Since ' + esc(day(d.live_from).split(',')[0]) + '</th><th>A year since 2000</th><th>Worst fall</th><th class="l">In the test</th></tr></thead><tbody>';
     h += row('', 'S&amp;P 500', 'the yardstick', 'The 500 largest US companies', SPMIX, '–', d.sp500.live, r && r.bench.sp, 'The yardstick');
     h += row('', 'All thirteen, equal parts', '', '<span class="mut">a thirteenth of the money in each</span>', d.together.mix, '–', d.together.live, r && r.together, r ? VERDICT[r.together.verdict][0] : '–');
-    order().forEach(function (id) { var x = st(id); h += row(id, esc(x.name), esc(famname(x.family)), owns(x), x.mix, x.orders.length || '<span class="mut">none</span>', x.live.result, rec(id)); });
+    order().forEach(function (id) { var x = st(id); h += row(id, esc(x.name), esc(famname(x.family)), owns(x), x.mix, real(x).length || '<span class="mut">none</span>', x.live.result, rec(id)); });
     $('is-sum').innerHTML = h + '</tbody></table>';
     $('is-sum').onclick = function (e) { var t = near(e, 'tr[data-s]'); if (t) { choose(t.getAttribute('data-s')); $('s-style').scrollIntoView({ block: 'start' }); } };
     $('is-sum').onkeydown = function (e) { if (e.key === 'Enter') $('is-sum').onclick(e); };
@@ -92,14 +92,17 @@
   function famname(f) { var x = S.doc.families.filter(function (y) { return y[0] === f; })[0]; return x ? x[1] : ''; }
 
   /* ---------- 2. orders and exits ---------- */
-  function sized(o) { return o.do === 'trim' ? 'sells ' + pct(o.size, 0, true) + ' of the position' : o.do === 'sell' || o.do === 'cover' ? 'the whole position' + (ok(o.result) ? ', ' + pct(o.result, 0) + ' so far' : '') : pct(o.size, o.size < 0.0995 ? 1 : 0, true) + ' of its money'; }
+  function sized(o) { return o.do === 'trim' ? 'sells ' + pct(o.size, 0, true) + ' of the position' : o.do === 'sell' || o.do === 'cover' ? 'the whole position' + (ok(o.result) ? ', ' + pct(o.result, 0) + ' so far' : '') : o.gets === 0 ? 'no money free, so it stays a signal' : pct(gets(o), gets(o) < 0.0995 ? 1 : 0, true) + ' of its money'; }
+  function gets(o) { return ok(o.gets) ? o.gets : o.size; }
+  function real(d) { return d.orders.filter(function (o) { return o.gets !== 0; }); }
   function verb(o) { return { buy: 'Buy', add: 'Add to', 'sell short': 'Bet against', 'add to the short': 'Add to the bet against', sell: 'Sell', trim: 'Trim', cover: 'Close the bet against' }[o.do] || o.do; }
   function ocard(id, o, named) { return '<div class="is-card" data-o="1"><div class="t"><b>' + esc(verb(o)) + ' ' + (o.t.length < 6 || o.t === 'BTCUSD' ? link(o.t) : esc(o.t)) + '</b><span>' + (named ? esc(st(id).name) + ' · ' : '') + esc(sized(o)) + '</span></div><p><b>' + esc(o.principle) + '.</b> ' + esc(o.why) + '</p><p class="mut">' + esc(o.name) + ' · ' + usd(o.px) + ' at the close of ' + day(o.decided) + '</p></div>'; }
   function orders() {
     var d = S.doc, all = [];
     d.order.forEach(function (id) { st(id).orders.forEach(function (o) { all.push([id, o]); }); });
-    all.sort(function (a, b) { return (a[1].t !== 'SPY') - (b[1].t !== 'SPY'); });
-    $('is-ord-sub').textContent = all.length ? many(all.length, 'order') + ', decided at the close of ' + day(d.as_of) : '';
+    all.sort(function (a, b) { return (a[1].gets === 0) - (b[1].gets === 0) || (a[1].t !== 'SPY') - (b[1].t !== 'SPY'); });
+    var sig = all.filter(function (x) { return x[1].gets === 0; }).length;
+    $('is-ord-sub').textContent = all.length ? many(all.length - sig, 'order') + (sig ? ' and ' + many(sig, 'signal') + ' without free money' : '') + ', decided at the close of ' + day(d.as_of) : '';
     $('is-ord').innerHTML = all.length ? '<div class="is-o">' + all.map(function (x) { return ocard(x[0], x[1], true); }).join('') + '</div>' : '<div class="is-card"><p>No style changes anything at the next close. Eight of them decide once a month, at the last close of the month; the other five look every day.</p></div>';
     var out = [];
     d.order.forEach(function (id) { st(id).exits.forEach(function (x) { out.push([id, x]); }); });
@@ -240,7 +243,7 @@
     h += li('Left out:', esc(d.left_out.map(function (x) { return x[0] + ' (' + x[1] + ')'; }).join('; ')) + '.');
     h += li('How it decides.', 'At each close, with that day’s figures. The order is carried out at the next close. Company figures count from the day after they were filed. The figures in the rules were fixed before the first test and not tuned to it. One definition was corrected after it: O’Neil’s “market in correction” was true six days out of ten, so five days of heavy selling now count only while the S&amp;P 500 is under its 50-day average.');
     h += li('Costs.', 'Each purchase and sale pays 0.08% for a stock, 0.03% for a fund and 0.25% for bitcoin today, more in earlier years. Money not in use earns the 3-month Treasury bill. No borrowing.');
-    h += li('Results so far', 'include dividends and costs, and compare with the average price paid when a position was built in steps.');
+    h += li('Results of open positions', 'include dividends and compare with the average price paid when a position was built in steps. Finished positions count the costs too.');
     if (r) h += li('The test', 'runs on the 1,500 largest US companies of each month since 2000, failed ones included, and on funds since they exist (their index, metal or Treasury yield before that). It is run again each month. “Begun on other days” starts each style on six different dates and counts from the same day: a wide range means luck decided much of the result.');
     h += li('What it can’t do.', 'It can’t read a manager’s character, footnotes, a chart pattern or a coming change of policy, which is much of what made these people famous. It holds no single foreign shares, no options and no futures, bets on falls only through funds, and never borrows, so the macro styles earn less than the real ones did.');
     h += '</ul><p class="is-note">Sources: closing prices banked each night, the companies’ own SEC filings, Treasury and Federal Reserve series (FRED), quarterly 13F filings, and for the test alone a licensed history of US companies. This is a tool for ideas, not advice.</p>';

@@ -179,6 +179,20 @@ def test_page_document():
     assert "own picks" in d["what"]
 
 
+def test_an_order_says_what_money_it_can_get():
+    """what the page promises for the next close is what the book then does"""
+    b = next(b for b in BOOKS if b.id == "turtles")
+    books = [M.Book(c()) for c in Z.STYLES if c.id == "turtles"]
+    said = done = 0
+    for i in range(A, B2 + 1):
+        want = {o["t"]: o["gets"] for o in V.orders(WORLD, books[0], i - 1, raw, {}) if "gets" in o} if i > A else {}
+        got = {x["t"]: x["size"] for x in V.step(WORLD, books[0], i, raw) if x["what"] in ("bought", "sold short", "added", "added to the short")}
+        for t, x in want.items():
+            said += 1
+            done += (x > 0) == (t in got)
+    assert abs(books[0].nav - b.nav) < 1e-9 and said > 100 and done >= 0.97 * said, (said, done)
+
+
 def test_ledger_of_a_day():
     x = V.ledger(WORLD, BOOKS, B2, {}, raw, {}, "now")
     assert x["day"] == WORLD.days[B2] and set(x["styles"]) == set(Z.ORDER) and json.dumps(x, allow_nan=False)

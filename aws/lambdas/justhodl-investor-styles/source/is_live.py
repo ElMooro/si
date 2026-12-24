@@ -167,6 +167,22 @@ def order(w, b, i, o, raw, names):
     return d
 
 
+def orders(w, b, i, raw, names):
+    """the orders for the next close, each with the money it can really get: sales free some first, a purchase without room is only a signal"""
+    out = [order(w, b, i, o, raw, names) for o in sorted((o for o in b.pend if o[1] in w.A or o[1] in w.S), key=lambda o: o[0] != "sell")]
+    keep = b.reserve / b.nav if b.nav else 0.0
+    room = 1 - keep - sum(abs(b.weight(w, i, t)) for t in b.pos)
+    for d in out:
+        t = d["t"]
+        if d["do"] in ("sell", "cover", "trim"):
+            room += abs(b.weight(w, i, t)) * d["size"] if t in b.pos else 0.0
+            continue
+        x = min(d["size"] * (1 - keep), max(0.0, room))
+        d["gets"] = rd(x) if x >= 0.3 * d["size"] and x >= 0.004 else 0.0
+        room -= d["gets"]
+    return out
+
+
 def closed(w, b, r, names, live):
     t = r["t"]
     return {"t": t, "name": name_of(w, t, names), "side": r["side"], "in": w.days[r["in"]], "out": w.days[r["out"]], "px_out": rd(r.get("raw_out", r["px_out"])), "result": rd(r["result"]), "size": rd(r["size"]), "adds": len(r.get("adds") or []),
@@ -227,7 +243,7 @@ def document(w, books, i, raw, names, live, followed, stocks, record, version, s
         all_trades[b.id] = tr
         base = b.navs[il - b.start]
         rec = ((record or {}).get("styles") or {}).get(b.id) or {}
-        styles[b.id] = {**{n: me[n] for n in ("name", "who", "family", "idea", "assets", "holds", "cash", "falls", "time", "cannot", "ours")}, "note": S.note(b.id, b, w, i), "note_day": w.days[i] if b.id in S.DAILY else w.days[w.months[w.month_of(i)]], "holdings": hs, "orders": [order(w, b, i, o, raw, names) for o in b.pend if o[1] in w.A or o[1] in w.S],
+        styles[b.id] = {**{n: me[n] for n in ("name", "who", "family", "idea", "assets", "holds", "cash", "falls", "time", "cannot", "ours")}, "note": S.note(b.id, b, w, i), "note_day": w.days[i] if b.id in S.DAILY else w.days[w.months[w.month_of(i)]], "holdings": hs, "orders": orders(w, b, i, raw, names),
                         "exits": tr[:8], "exits_n": len(tr), "mix": mix(w, b, i), "live": {"result": rd(b.nav / base - 1), "days": i - il, "closed": sum(1 for x in tr if not x["rebuilt"])},
                         "rules": [S.rule_card(b.id, n) for n in me["rules"]], "filing": reported(followed, stocks, me["file"], [h["t"] for h in hs]) if me["file"] else None, "record": rec.get("verdict")}
     n = len(books)
@@ -246,6 +262,6 @@ def ledger(w, books, i, done, raw, names, stamp):
     """what was decided and done on one day: written once, never again"""
     out = {"day": w.days[i], "written_at": stamp, "styles": {}}
     for b in books:
-        out["styles"][b.id] = {"value": rd(b.nav, 7), "done": [{n: (rd(v) if isinstance(v, float) else v) for n, v in x.items()} for x in done.get(b.id, [])], "orders": [order(w, b, i, o, raw, names) for o in b.pend if o[1] in w.A or o[1] in w.S],
+        out["styles"][b.id] = {"value": rd(b.nav, 7), "done": [{n: (rd(v) if isinstance(v, float) else v) for n, v in x.items()} for x in done.get(b.id, [])], "orders": orders(w, b, i, raw, names),
                                "holds": {t: rd(b.weight(w, i, t)) for t in b.pos}}
     return out

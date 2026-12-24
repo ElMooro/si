@@ -85,6 +85,14 @@ test('without the test record the page still opens', async () => {
   assert.equal(count(els['is-sum'].innerHTML, /<tr data-s=/g), 13);
 });
 
+test('an order without free money is shown as a signal and not counted as an order', async () => {
+  const { els } = await render((f) => { const o = f.doc.styles.turtles.orders[0]; f.doc.styles.turtles.orders = [{ ...o, do: 'buy', size: 0.2, gets: 0 }, { ...o, do: 'buy', size: 0.2, gets: 0.11 }]; });
+  assert.match(els['is-ord'].innerHTML, /no money free, so it stays a signal/);
+  assert.match(els['is-ord'].innerHTML, /11% of its money/);
+  assert.match(els['is-ord-sub'].textContent, /^1 order and 1 signal without free money/);
+  assert.match(els['is-read'].innerHTML, /One order waits for the next close, from The Turtles/);
+});
+
 test('a link to one style opens it', async () => {
   const { els } = await render(null, '#style=dalio');
   assert.match(els['is-one'].innerHTML, /Nobody knows what comes next/);
