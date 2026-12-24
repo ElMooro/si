@@ -21,6 +21,7 @@ Needs AWS credentials (S3 read/write on the live bucket, SSM read of /justhodl/p
 """
 import argparse
 import gzip
+import math
 import json
 import os
 import re
@@ -34,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "aws", "shared"))
 sys.path.insert(0, os.path.join(HERE, "..", "aws", "lambdas", "justhodl-tv-bars", "source"))
 from market_history_integrity import merged_document, read_bank, valid_bar  # noqa: E402
+import split_heal  # noqa: E402
 
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 INDEX_KEY = "data/warm/tv-bars/universe/_index.json"
@@ -72,7 +74,48 @@ def polygon_row(day, r):
     return row if valid_bar(row) else None
 
 
-def plan_append(doc, sessions, ticker, earliest=None, missing=()):
+# 2026-12-24: nine banks (SOXX, ITA, QUAL, DXJ, ...) had stood still since the day their shares split: the first new close was a
+# third of the last one, so the identity guard refused it, that day and every day after. A split the calendar has on record now
+# puts the older bars on today's share count first; a jump nobody recorded is still refused.
+def on_todays_shares(bars, ticker, recorded, applied=()):
+    """(bars, splits found). A split on record counts where the close moved, over that day, nearer to the split's own size than to
+    no change at all (SOXX split 3 for 1 on a day it also fell 12%). Bars that need nothing come back as they are."""
+    out, found, done = bars, [], {x["date"] for x in applied}
+    for day, factor in sorted((recorded or {"by": {}})["by"].get(ticker, ())):
+        if day in done or 0.8 < factor < 1.25:
+            continue
+        j = next((i for i, b in enumerate(out) if day_of(b) >= day), 0)
+        if not j or not out[j - 1][4] or not out[j][4]:
+            continue
+        off = abs(math.log(out[j][4] / out[j - 1][4] / factor))
+        if off > min(0.26, abs(math.log(factor)) / 2):
+            continue
+        out = [b if i >= j else [b[0]] + [round(x * factor, 6) for x in b[1:5]] + [round(v / factor, 2) if v else v for v in b[5:6]] + list(b[6:])
+               for i, b in enumerate(out)]
+        found.append({"date": day, "factor": round(factor, 6)})
+    return out, found
+
+
+def fill_inside(doc, sessions, ticker):
+    """Sessions the bank skipped between two bars it holds (BITO had none from 2026-11-18 to 2026-12-04). Filled only where the
+    whole-market file gives the bank's own close on the bars either side of the hole."""
+    bars = doc.get("bars") or []
+    have = {day_of(b): b[4] for b in bars}
+    if not have:
+        return []
+    held, rows = sorted(have), []
+    same = lambda d: d in sessions and ticker in sessions[d] and have[d] and abs(sessions[d][ticker]["c"] / have[d] - 1) < 0.02
+    for d in sorted(sessions):
+        if d in have or not held[0] < d < held[-1] or ticker not in sessions[d]:
+            continue
+        if same(max(x for x in held if x < d)) and same(min(x for x in held if x > d)):
+            row = polygon_row(d, sessions[d][ticker])
+            if row:
+                rows.append(row)
+    return rows
+
+
+def plan_append(doc, sessions, ticker, earliest=None, missing=(), recorded=None):
     """New rows for one bank: sessions after its last bar, identity-guarded. Returns (rows, reason)."""
     bars = doc.get("bars") or []
     if not bars:
@@ -103,7 +146,9 @@ def plan_append(doc, sessions, ticker, earliest=None, missing=()):
             if d.weekday() < 5 and d.strftime("%Y-%m-%d") < earliest:
                 return [], "gap: sessions before %s not fetched (raise --days)" % earliest
             d += timedelta(days=1)
-    ratio = rows[0][4] / last_close if last_close else 0
+    healed, _ = on_todays_shares([list(b) for b in bars[-10:]] + rows, ticker, recorded, doc.get("splits_applied") or ())
+    last_close, first_close = healed[len(healed) - len(rows) - 1][4], healed[-len(rows)][4]
+    ratio = first_close / last_close if last_close else 0
     if not 0.6 <= ratio <= 1.6:
         return [], "identity guard: close %.4g vs bank %.4g" % (rows[0][4], last_close)
     return rows, "append %d" % len(rows)
@@ -179,10 +224,11 @@ def gather_sessions(s3, days, key, ask=None, sleep=time.sleep):
     return sessions, stand_in, missing
 
 
-def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False):
+def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False, whole=False):
     """The symbol directory serves /quote and /series from data/series-cache/ (up to 10 days old). Append the same
     new bars to any cache entry built from this bank so quotes and charts move with the bank; entries built from
-    any other source are left alone."""
+    any other source are left alone. whole=True: older bars of the bank changed too (a split, a filled gap), so a copy of it is
+    written again from the bank."""
     import hashlib
     done = []
     venues = [v + ":" + t.upper() for v in ("NYSE", "NASDAQ", "AMEX", "NYSEARCA", "ARCA", "BATS", "CBOE", "US")]
@@ -196,6 +242,16 @@ def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False):
         if not isinstance(c.get("obs"), list) or not c["obs"]:
             continue
         last = c["obs"][-1][0]
+        if whole and str(c.get("source") or "").endswith(bkey) and isinstance(c.get("ohlc"), list):
+            c["ohlc"] = [[day_of(r)] + list(r[1:5]) + [r[5] if len(r) > 5 else None] for r in rows]
+            c["obs"] = [[x[0], x[4]] for x in c["ohlc"]]
+            c["bar_sources"] = [label] * len(rows)
+            c["n"], c["first"], c["last"] = len(rows), c["obs"][0][0], c["obs"][-1][0]
+            c["as_of"] = c["last_modified"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            if not dry_run:
+                s3.put_object(Bucket=BUCKET, Key=ck, Body=json.dumps(c).encode(), ContentType="application/json", CacheControl="public, max-age=1800")
+            done.append(sid)
+            continue
         if not str(c.get("source") or "").endswith(bkey):
             # an entry from another route: only when it is the same instrument (its last close equals the bank's)
             same = [r for r in rows if datetime.fromtimestamp(r[0], tz=NY).strftime("%Y-%m-%d") == last]
@@ -252,6 +308,7 @@ def main():
     report = {"started": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sessions": sorted(sessions),
               "source": "the warehouse's whole-market files (polygon grouped-daily, adjusted=true, APR-0001 provider; FMP's stand-in where marked)",
               "stand_in": sorted(stand_in), "missing": sorted(missing), "updated": {}, "skipped": {}}
+    recorded = split_heal.load_recorded(s3, BUCKET)
     updates = {}
     todo = sorted((idx.get("symbols") or {}).items())
     # banks present in the universe folder but missing from the index (they still feed /quote via the series cache)
@@ -278,8 +335,9 @@ def main():
         bkey = (meta or {}).get("key") or "data/warm/tv-bars/universe/%s.json.gz" % re.sub(r"[^A-Za-z0-9_.\-!]", "__", sym)
         try:
             doc = read_bank(s3, BUCKET, bkey)
-            rows, why = plan_append(doc, sessions, t, earliest, missing)
-            if not rows:
+            rows, why = plan_append(doc, sessions, t, earliest, missing, recorded)
+            rows = fill_inside(doc, sessions, t) + rows
+            if not rows and not on_todays_shares(doc.get("bars") or [], t, recorded, doc.get("splits_applied") or ())[1]:
                 report["skipped"][sym] = why
                 try:   # bank already current (e.g. an earlier run): still bring a lagging series cache up to it
                     cs = refresh_series_cache(s3, sym, t, bkey, (doc.get("bars") or []), "bank:" + str(doc.get("last_date")), a.dry_run)
@@ -294,14 +352,17 @@ def main():
                 if part:
                     new = merged_document(new, part, doc.get("symbol") or sym, doc.get("tv_symbol") or sym,
                                           STAND_IN if stand else "polygon-grouped-daily:" + day_of(part[-1]))
+            bars, splits = on_todays_shares(new.get("bars") or [], t, recorded, doc.get("splits_applied") or ())
+            if splits:
+                new = dict(new, bars=bars, splits_applied=(new.get("splits_applied") or []) + splits)
             if not a.dry_run:
                 s3.put_object(Bucket=BUCKET, Key=bkey, Body=gzip.compress(json.dumps(new).encode()),
                               ContentType="application/gzip", CacheControl="public, max-age=900")
             if sym not in orphan_keys:
                 updates[sym] = {"key": bkey, "n": new["n"], "first": new["first_date"], "last": new["last_date"], "as_of": new["as_of"]}
-            report["updated"][sym] = {"added": len(rows), "last": new["last_date"], "close": rows[-1][4]}
+            report["updated"][sym] = {"added": len(rows), "last": new["last_date"], "close": bars[-1][4], **({"splits": splits} if splits else {})}
             try:
-                cs = refresh_series_cache(s3, sym, t, bkey, (new.get("bars") or rows), "polygon-grouped-daily:" + new["last_date"], a.dry_run)
+                cs = refresh_series_cache(s3, sym, t, bkey, (new.get("bars") or rows), "polygon-grouped-daily:" + new["last_date"], a.dry_run, whole=bool(splits) or bool(rows and day_of(rows[0]) < str(doc.get("last_date"))))
                 if cs:
                     report["updated"][sym]["series_cache"] = cs
             except Exception as e:  # noqa: BLE001

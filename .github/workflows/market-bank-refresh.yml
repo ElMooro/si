@@ -13,6 +13,10 @@ on:
       - 'scripts/refresh_market_banks.py'
       - '.github/workflows/market-bank-refresh.yml'
   workflow_dispatch:
+    inputs:
+      days:
+        description: 'Trading days to look back (a bank that stopped longer ago needs more)'
+        default: '30'
 
 permissions:
   contents: read
@@ -38,7 +42,7 @@ jobs:
       - name: Refresh banks
         run: |
           pip install -q boto3
-          python3 scripts/refresh_market_banks.py --days 30 --report market-bank-refresh.json
+          python3 scripts/refresh_market_banks.py --days ${{ github.event.inputs.days || '30' }} --report market-bank-refresh.json
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           r = json.load(open('market-bank-refresh.json'))

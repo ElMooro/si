@@ -49,6 +49,29 @@ class T(unittest.TestCase):
         self.assertEqual([m.day_of(x) for x in rows], ["2026-10-05"])
         self.assertEqual(m.plan_append(BANK, {"2026-10-07": s["2026-10-07"]}, "AAPL", missing={"2026-10-06"}), ([], "waiting for 2026-10-06"))
 
+    def test_a_recorded_split_no_longer_stops_a_bank(self):
+        rec = {"since": "2026-08-29", "until": "2026-12-24", "by": {"SOXX": [("2026-10-07", 1 / 3)]}}
+        bank = {"bars": [[m.session_ts(d), 300, 303, 297, 300.0 + i, 10] for i, d in enumerate(("2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06"))]}
+        s = {"2026-10-07": {"SOXX": {"o": 101, "h": 103, "l": 100, "c": 102, "v": 33}}}
+        self.assertTrue(m.plan_append(bank, s, "SOXX")[1].startswith("identity guard"))
+        rows, why = m.plan_append(bank, s, "SOXX", recorded=rec)
+        self.assertEqual(why, "append 1")
+        bars, found = m.on_todays_shares(bank["bars"] + rows, "SOXX", rec)
+        self.assertEqual([round(b[4], 2) for b in bars], [100.0, 100.33, 100.67, 101.0, 102.0])
+        self.assertEqual((bars[0][5], len(found)), (30.0, 1))
+        fell = bank["bars"] + [[m.session_ts("2026-10-07"), 89, 90, 87, 88.9, 33]]         # split and a 12% fall on one day
+        self.assertEqual(len(m.on_todays_shares(fell, "SOXX", rec)[1]), 1)
+        self.assertEqual(m.on_todays_shares(fell, "SOXX", rec, [{"date": "2026-10-07"}]), (fell, []))
+        self.assertEqual(m.on_todays_shares(bars, "SOXX", rec), (bars, []))               # a second run changes nothing
+        self.assertEqual(m.plan_append(bank, s, "SOXX", recorded=dict(rec, by={"SOXX": [("2026-10-07", .5)]}))[0], [])
+
+    def test_skipped_sessions_are_filled_only_where_the_prices_join(self):
+        bank = {"bars": [[m.session_ts(d), 10, 10.4, 9.8, 10.1, 5] for d in ("2026-10-01", "2026-10-02", "2026-10-07")]}
+        s = {d: {"BITO": {"o": 10, "h": 10.5, "l": 9.9, "c": 10.2, "v": 7}} for d in ("2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08")}
+        self.assertEqual([m.day_of(r) for r in m.fill_inside(bank, s, "BITO")], ["2026-10-05", "2026-10-06"])
+        s["2026-10-07"]["BITO"]["c"] = s["2026-10-07"]["BITO"]["h"] = 40           # the file and the bank disagree beside the hole
+        self.assertEqual(m.fill_inside(bank, s, "BITO"), [])
+
     def test_identity_guard_and_invalid_rows(self):
         s = {"2026-10-05": {"AAPL": {"o": 33, "h": 34, "l": 32, "c": 33.3, "v": 1}}}
         rows, why = m.plan_append(BANK, s, "AAPL")
