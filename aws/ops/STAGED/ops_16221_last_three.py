@@ -8,5 +8,5 @@ from ops_report import report  # noqa: E402
 from checks import repaired_engines  # noqa: E402
 
 with report("ops_16221_last_three") as r:
-    repaired_engines.run(r, [[("justhodl-gamma-vol", "fbf6c0e7"), ("justhodl-equity-ftd", "fbf6c0e7"),
+    repaired_engines.run(r, [[("justhodl-gamma-vol", "3879c14e"),
                               ("justhodl-future-intelligence", "3879c14e"), ("justhodl-synthetic-monitor", "cd88bfa6")]], workers=2)
