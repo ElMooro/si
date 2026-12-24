@@ -39,7 +39,7 @@ device.setDefaultTimeout(30000);
 const page = async () => { const x = await (await device.webView({ pkg: APP })).page(); x.on('pageerror', (e) => errors.push(String(e).slice(0, 200))); return x; };
 let p = await page();
 const says = (re) => p.evaluate((r) => new RegExp(r).test(document.body.innerText), re);
-await until(() => says('Create an account'), 30000, 'the welcome');
+await until(() => says('on your phone'), 30000, 'the welcome');
 await wait(1500); shot('welcome');
 const room = await p.evaluate(() => { const s = getComputedStyle(document.documentElement); return { top: s.getPropertyValue('--st'), bottom: s.getPropertyValue('--sb'), wide: innerWidth }; });
 check(parseInt(room.top, 10) > 10 && parseInt(room.bottom, 10) > 5, `room for the phone's own bars: ${JSON.stringify(room)}`);
