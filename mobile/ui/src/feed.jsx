@@ -34,7 +34,8 @@ export function FeedTab({ on }) {
   const who = useSignal(me), v = useSignal(feedVersion), m = useSignal(member);
   const [sort, setSort] = useStore('feedSort', 'top'), [span, setSpan] = useStore('feedSpan', 'all');
   const [s, set] = useState({ list: null, busy: false, err: null, more: null }), box = useRef(null), run = useRef(0);
-  const ranks = useRef(get('ranks', {}));
+  const ranks = useRef(get('ranks', {})), fab = useRef(null);
+  useEffect(() => { const t = fab.current && fab.current.closest('.tab'); if (!t) return undefined; let y0 = t.scrollTop; const f = () => { const y = t.scrollTop, el = fab.current; if (el && Math.abs(y - y0) > 6) { el.classList.toggle('away', y > y0 && y > 60); y0 = y; } }; t.addEventListener('scroll', f, { passive: true }); return () => t.removeEventListener('scroll', f); }, [!!who]);
   const load = async (more) => {
     const id = ++run.current; set((x) => ({ ...x, busy: true, err: null }));
     try {
@@ -65,7 +66,7 @@ export function FeedTab({ on }) {
       {s.list && !list.length ? <Empty title={span === 'all' || sort === 'new' ? 'No charts yet' : 'Nothing in this time'}><p>{span === 'all' || sort === 'new' ? 'Open any chart, draw on it and press Share. The chart with the most thumbs up sits on top.' : 'Pick a longer time.'}</p>{span === 'all' || sort === 'new' ? <button class="btn gold" style="margin-top:20px" onClick={() => window.__go('chart')}>Open a chart</button> : null}</Empty> : null}
       <div ref={box}>{list.map((p, i) => <Post key={p.id} p={p} i={i} ranked={sort === 'top'} was={ranks.current[p.id]} vote={() => vote(p)} patch={(o) => patch(p.id, o)} />)}</div>
       {s.more ? <div class="acts"><button class="btn line" disabled={s.busy} onClick={() => load(s.more)}>Show more</button></div> : <div style="height:90px" />}
-      <button class="fab" onClick={() => { buzz(); if (owns()) { window.__go('chart'); toast('Set up the chart, then press Share'); } else open((x) => <What {...x} />, { low: true, title: 'What do you want to share?' }); }}><Icon n="plus" />Share a chart</button>
+      <button class="fab" ref={fab} onClick={() => { buzz(); if (owns()) { window.__go('chart'); toast('Set up the chart, then press Share'); } else open((x) => <What {...x} />, { low: true, title: 'What do you want to share?' }); }}><Icon n="plus" />Share a chart</button>
     </>}
   </>;
 }

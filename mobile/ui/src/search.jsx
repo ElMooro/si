@@ -40,7 +40,7 @@ export function SearchSheet({ pick, title = 'Search', extra, pages }) {
       {!s && !cat ? own.map((x) => <Row key={x} id={x} sym={shortOf(x)} name={nameOf(x)} />) : <>
         {hit.map((p) => <button class="row" key={p.href} onClick={() => { close(); openPage(p.href, p.title); }}><div class="m"><b>{p.title}</b><small>{p.category || 'Page'}</small></div><Icon n="next" s={17} /></button>)}
         {typed && !known && !near.length && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
-        {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x)} />)}
+        {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x) || (r.rows.find((y) => canon(y.id) === x) || {}).name || ''} />)}
         {r.rows.filter((x) => !near.includes(canon(x.id))).map((x) => <Row key={x.id} id={x.id} sym={x.sym || x.id} name={x.name} sub={x.src} />)}
         {!r.busy && !r.rows.length && !hit.length && !typed ? <Empty title={r.err ? 'Search is not answering' : 'Nothing under that name'}><p>{r.err ? 'Check your connection.' : 'Try the company or series name.'}</p></Empty> : null}
       </>}
