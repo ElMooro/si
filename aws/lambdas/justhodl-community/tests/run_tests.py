@@ -148,8 +148,13 @@ def charts(w):
     assert a["name"] == "Bitcoin" and "pic" not in a and a["how"]["src"].startswith("Coin Metrics") and a["how"]["inds"] == ["ma"] and a["how"]["style"] == "area"
     assert a["how"]["ink"] == [{k: v for k, v in INK[0].items() if k != "x"}, {"k": "text", "p": INK[1]["p"], "c": "#e9bd62", "t": "A" * 40}]
     assert w.do("ben", "get", id=a["id"])["post"]["how"] == a["how"]
-    for sym in ("NVDA", "fred:UNRATE", "feed:nope", "feed:"):
+    for sym in ("^GSPC", "fred:UNRATE", "feed:nope", "feed:", "lib:x/y", "NASDAQ:NVDA", "TOOLONG"):
         assert w.no(400, "ana", "post", sym=sym, view="x", pic=PIC, w=1080, h=1100, type="image/webp") == "sym"
+    # a member's view on a stock travels as words: no picture, no price, no name of their own making
+    assert w.no(400, "ana", "post", sym="NVDA", view="x", pic=PIC, w=1080, h=1100, type="image/webp") == "pic" and w.no(400, "ana", "post", sym="NVDA", view=" ") == "empty"
+    s = w.do("ana", "post", sym="brk.b", name="Buy here", view="Cheap", px=500, r="1Y", stance="up", lv={"target": 600}, how={"r": "1Y"}, sv={"q": "Up?", "o": ["Yes", "No"]})["post"]
+    assert s["sym"] == s["name"] == "BRK.B" and s["px"] is None and s["r"] == "" and "how" not in s and "pic" not in s and s["lv"] == {"target": 600} and s["sv"]["n"] == [0, 0]
+    w.do("ana", "remove", id=s["id"])
     l = w.do("ana", "charts")["list"]
     assert len(l) == 23 and {x["group"] for x in l} == {"Coins", "Interest rates", "US economy"} and w.do("ana", "chart", id="feed:btc")["obs"][0] == ["2026-01-01", 90000.0]
     assert w.no(404, "ana", "chart", id="feed:xlm") == "gone"

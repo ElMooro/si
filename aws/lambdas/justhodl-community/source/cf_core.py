@@ -307,8 +307,14 @@ class Floor:
             if not it:
                 raise No(400, "sym", "That chart is not on the feed's list.")
             how, pic = {**recipe(b.get("how")), "name": it["name"], "src": it["src"]}, None
-        elif not self.owner:
-            raise No(400, "sym", "Pick a chart from the feed's own list.")
+        elif not self.owner:                     # a stock or fund: the member's own words and levels. Its prices are nobody's to show here
+            sym = sym.upper()
+            if not re.match(r"^[A-Z]{1,5}([.-][A-Z]{1,2})?$", sym):
+                raise No(400, "sym", "Pick a chart from the feed's list, or type the ticker of a US stock or fund.")
+            if pic:
+                raise No(400, "pic", "Pictures of prices can't be shared here. Your words can.")
+            if not view:
+                raise No(400, "empty", "Write what you see first.")
         if pic:
             try:
                 raw = base64.b64decode(pic, validate=True)
@@ -326,8 +332,8 @@ class Floor:
         now = int(self.now() * 1000)
         id = secrets.token_urlsafe(9)
         key = self.ns + "P#" + id
-        p = {"k": key, "s": "post", "feed": self.ns + "F", "by": self.pid, "who": self.ns + self.pid, "how": how, "at": now, "rank": now // 1000, "up": 0, "talk": 0, "sym": sym, "name": how["name"] if how else text(b.get("name"), 90, False), "view": view,
-             "stance": b.get("stance") if b.get("stance") in ("up", "dn", "flat") else "flat", "px": number(b.get("px")), "r": text(b.get("r"), 6, False), "w": w if raw else None, "h": h if raw else None, "open": credit,
+        p = {"k": key, "s": "post", "feed": self.ns + "F", "by": self.pid, "who": self.ns + self.pid, "how": how, "at": now, "rank": now // 1000, "up": 0, "talk": 0, "sym": sym, "name": how["name"] if how else text(b.get("name"), 90, False) if self.owner else sym, "view": view,
+             "stance": b.get("stance") if b.get("stance") in ("up", "dn", "flat") else "flat", "px": number(b.get("px")) if self.owner or how else None, "r": text(b.get("r"), 6, False) if self.owner or how else "", "w": w if raw else None, "h": h if raw else None, "open": credit,
              "lv": {k: v for k in ("entry", "target", "stop") if (v := number((b.get("lv") or {}).get(k))) is not None}}
         sv = b.get("sv")
         if sv:
