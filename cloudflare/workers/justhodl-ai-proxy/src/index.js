@@ -82,6 +82,8 @@ const AI_CONTROL_ROUTES = new Map([
   ['POST /dataset/build',     { limit: 3,  windowSeconds: 3600, mutating: true, paid: true }],
   ['POST /deploy',            { limit: 3,  windowSeconds: 3600, mutating: true, paid: true }],
   ['POST /embed',             { limit: 6,  windowSeconds: 3600, mutating: true, paid: true }],
+  ['POST /pipeline/start',    { limit: 3,  windowSeconds: 3600, mutating: true, paid: true }],
+  ['POST /pipeline/stop',     { limit: 6,  windowSeconds: 3600, mutating: true }],
   ['POST /train/classifier',  { limit: 3,  windowSeconds: 3600, mutating: true, paid: true }],
   ['POST /train/finetune',    { limit: 2,  windowSeconds: 3600, mutating: true, paid: true }],
   ['POST /train/curve',       { limit: 2,  windowSeconds: 3600, mutating: true, paid: true }],
@@ -191,13 +193,15 @@ function audienceMatches(actual, expected) {
   return values.includes(expected);
 }
 
+// Cloudflare's fetch refuses redirect 'error' and throws, which answered every sign-in with 503. 'manual' follows nothing
+// either: a redirect comes back as a 3xx, is not ok, and is refused below like any other failed answer.
 async function loadJwks(url) {
   const now = Date.now();
   const cached = globalThis.__jhAiJwksCache.get(url);
   if (cached && cached.expiresAt > now) return cached.keys;
   let response;
   try {
-    response = await fetch(url, { headers: { Accept: 'application/json' }, redirect: 'error' });
+    response = await fetch(url, { headers: { Accept: 'application/json' }, redirect: 'manual' });
   } catch (_) {
     if (cached && cached.staleUntil > now) return cached.keys;
     throw new Error('identity backend unavailable');
@@ -259,7 +263,7 @@ async function verifyWithSupabase(token, env) {
   try {
     response = await fetch(env.SUPABASE_URL.replace(/\/+$/, '') + '/auth/v1/user', {
       headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token },
-      redirect: 'error',
+      redirect: 'manual',
     });
   } catch (_) {
     throw new Error('identity backend unavailable');
@@ -492,14 +496,19 @@ async function handleAiControl(request, env, origin, path, search) {
         ...(request.method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
       },
       body: request.method === 'POST' ? body.text : undefined,
-      redirect: 'error',
+      redirect: 'manual',
       cache: 'no-store',
     });
     const text = await upstream.text();
     if (!upstream.ok) {
       const status = upstream.status === 401 || upstream.status === 403 || upstream.status === 404 || upstream.status === 429
         ? upstream.status : (upstream.status >= 400 && upstream.status < 500 ? 400 : 502);
-      return aiJson(status, { error: 'AI control request failed', request_id: requestId }, origin, quotaHeaders(guardResult, policy));
+      // a refusal by the engine (cost guard, a wrong setting) is told to the verified owner in its own words; a failure is not
+      let why = null;
+      if (upstream.status >= 400 && upstream.status < 500) {
+        try { const said = JSON.parse(text); why = said && typeof said.error === 'string' ? said.error.slice(0, 300) : null; } catch (_) { why = null; }
+      }
+      return aiJson(status, { error: why || 'AI control request failed', request_id: requestId }, origin, quotaHeaders(guardResult, policy));
     }
     let payload;
     try {

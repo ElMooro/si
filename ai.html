@@ -397,18 +397,24 @@ dl.defs{display:grid;grid-template-columns:180px 1fr;gap:6px 14px;font-size:12px
     b.style.display = "flex";
     b.innerHTML = '<span>Read-only: sign in as the owner to deploy, train, run inference or change the policy. The inventory below is public read-model data.</span><button class="btn pri" onclick="if(window.JustHodlAuth)JustHodlAuth.openSignIn()">Sign in</button>';
   }
+  function nonce() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   async function api(path, body, method) {
     var h = await authHdr(); h["Content-Type"] = "application/json";
     var last = null;
     var bases = [PROXY, PROXY_FALLBACK];
+    var post = (method || (body ? "POST" : "GET")) === "POST";
     for (var i = 0; i < bases.length; i++) {
+      // the first address takes each press once: it wants a number used once and the time beside every action
+      var hs = Object.assign({}, h); if (post && i === 0) { hs["X-Request-Nonce"] = nonce(); hs["X-Request-Timestamp"] = String(Date.now()); }
       try {
-        var r = await fetch(bases[i] + "/ai" + path, { method: method || (body ? "POST" : "GET"), headers: h, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+        var r = await fetch(bases[i] + "/ai" + path, { method: method || (body ? "POST" : "GET"), headers: hs, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
         var txt = await r.text(); var j; try { j = JSON.parse(txt); } catch (e) { j = { error: txt.slice(0, 300) }; }
         // a bridge that does not carry the /ai route answers a generic 404 {"error":"Not found"} -- try the next base
+        // an action whose answer was lost may have started: it is never sent a second time, since it could start a paid job twice
+        if (post && r.status === 502) return { status: 502, json: { error: "no clear answer. Refresh the inventory to see whether it started before you press again" } };
         if (r.status === 502 || r.status === 503 || (r.status === 404 && j && /^not found$/i.test(String(j.error || "")))) { last = j; continue; }
         return { status: r.status, json: j };
-      } catch (e) { last = { error: String(e) }; }
+      } catch (e) { last = { error: String(e) }; if (post) return { status: 0, json: { error: "no clear answer (" + String(e) + "). Refresh the inventory to see whether it started before you press again" } }; }
     }
     return { status: 0, json: last || { error: "unreachable" } };
   }

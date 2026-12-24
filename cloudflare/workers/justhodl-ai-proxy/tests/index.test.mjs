@@ -98,7 +98,11 @@ function fetchHarness({ jwksUrl = JWKS_URL, upstream = jsonResponse({ ok: true }
 
 async function runWithFetch(fetchImpl, operation) {
   const original = globalThis.fetch;
-  globalThis.fetch = fetchImpl;
+  // Cloudflare's own fetch refuses any redirect mode but these two, and throws
+  globalThis.fetch = async (input, init = {}) => {
+    if (init.redirect !== undefined && !['follow', 'manual'].includes(init.redirect)) throw new TypeError('Invalid redirect value');
+    return fetchImpl(input, init);
+  };
   try {
     return await operation();
   } finally {
@@ -647,4 +651,29 @@ test('AiRequestGuard prunes expired nonce storage in bounded batches', async () 
     [...storage.values.keys()].filter(key => key.startsWith('replay:v2:')).length,
     66,
   );
+});
+
+test('a redirect is never followed: it fails the sign-in check and the engine call', async () => {
+  const token = await tokenFor();
+  const moved = () => new Response(null, { status: 302, headers: { Location: 'https://elsewhere.test/' } });
+  const identity = await runWithFetch(async (_, init) => { assert.equal(init.redirect, 'manual'); return moved(); }, () =>
+    worker.fetch(aiRequest('/ai/inventory', { token }), baseEnv({ AUTH_JWKS_URL: ISSUER + '/moved/jwks.json' })));
+  assert.equal(identity.status, 503);
+  const harness = fetchHarness({ upstream: moved });
+  const engine = await runWithFetch(harness.fn, () => worker.fetch(aiRequest('/ai/inventory', { token }), baseEnv()));
+  assert.equal(engine.status, 502);
+  assert.equal(harness.calls.at(-1).init.redirect, 'manual');
+});
+
+test('the pipeline buttons are known routes, and the engine\'s refusal reaches the owner in its own words', async () => {
+  const token = await tokenFor();
+  const harness = fetchHarness({ upstream: () => jsonResponse({ error: 'cost guard: over the daily cap', trace: 'private' }, 409) });
+  for (const [i, path] of ['/ai/pipeline/start', '/ai/pipeline/stop'].entries()) {
+    const r = await runWithFetch(harness.fn, () => worker.fetch(aiRequest(path, { method: 'POST', token, nonce: 'pipeline-nonce-000' + i }), baseEnv()));
+    assert.equal(r.status, 400);
+    const said = await r.json();
+    assert.equal(said.error, 'cost guard: over the daily cap');
+    assert.equal(said.trace, undefined);
+  }
+  assert.equal(harness.calls.filter(c => c.url.includes('/ai/pipeline/')).length, 2);
 });
