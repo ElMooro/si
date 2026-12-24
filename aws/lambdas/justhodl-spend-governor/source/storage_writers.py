@@ -25,7 +25,7 @@ import threading
 import time
 from urllib.parse import unquote
 
-LINE = re.compile(r'^\S+ \S+ \[[^\]]+\] \S+ (\S+) \S+ (\S+) (\S+) "([^"]*)" (\S+) \S+ (\S+) (\S+) ')
+LINE = re.compile(r'^\S+ \S+ \[[^\]]+\] \S+ (\S+) \S+ (\S+) (\S+) (?:"([^"]*)"|-) (\S+) \S+ (\S+) (\S+) ')     # a batch delete's lines carry a bare - for the address
 ADDS = ("REST.PUT.OBJECT", "REST.COPY.OBJECT", "REST.POST.UPLOAD")      # POST.UPLOAD = a multipart upload completed
 MARKS = ("REST.DELETE.OBJECT", "BATCH.DELETE.OBJECT")
 OPS = ADDS + MARKS
@@ -57,7 +57,7 @@ def parse(text):
         if not m or m.group(2) not in OPS or not m.group(5).startswith("2"):
             continue
         op, key = m.group(2), unquote(m.group(3))
-        if op in MARKS and "versionid=" in m.group(4).lower():
+        if op in MARKS and "versionid=" in (m.group(4) or "").lower():
             continue                                             # takes one old copy away, adds no marker
         size = int(m.group(7)) if op in ADDS and m.group(7).isdigit() else 0
         kind, name = writer_of(m.group(1))

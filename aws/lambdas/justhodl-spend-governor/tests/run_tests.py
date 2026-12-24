@@ -1280,7 +1280,8 @@ RUNNER_ARN = "arn:aws:iam::857687956942:user/github-actions-justhodl"
 
 
 def log_line(who, op, key, status="200", size="100", uri="PUT /x HTTP/1.1"):
-    return 'ownerid live [19/Oct/2026:06:00:01 +0000] 1.2.3.4 %s REQ1 %s %s "%s" %s - - %s 12 11 "-" "Boto3" - HOST= SigV4 TLS AuthHeader live.s3 TLSv1.3 - -' % (
+    uri = "-" if op.startswith("BATCH.") else '"%s"' % uri              # as S3 writes a batch delete's lines
+    return 'ownerid live [19/Oct/2026:06:00:01 +0000] 1.2.3.4 %s REQ1 %s %s %s %s - - %s 12 11 "-" "Boto3" - HOST= SigV4 TLS AuthHeader live.s3 TLSv1.3 - -' % (
         who, op, key, uri, status, size)
 
 

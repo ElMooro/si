@@ -259,7 +259,7 @@ the mark so it reaches Khalid whatever else fails.  Proof on the real account (o
 `justhodl-spend-governor-canary`): admit at the depth cap -> breach record -> hold (reserved 0, ledger CAP) -> event
 record -> issue #140 -> `release_cap` restored the canary exactly; a second breach the same day is not re-reported.
 
-## v1.7.0 / v1.7.1 (2026-12-24) - the storage fuse holds the engine that wrote the files
+## v1.7.0 to v1.7.2 (2026-12-24) - the storage fuse holds the engine that wrote the files
 
 Khalid, 2026-12-24 ("Yes, change it"): hold the engine that filled the bucket, not the one that costs the most.  On
 2026-12-22 the bucket grew by about 570 thousand rows; the search index builder had written most of them, while the old
@@ -284,14 +284,15 @@ How the writer is found (`storage_writers.py`), once, on a warn, trip or second-
 
 v1.7.1: v1.7.0 answered right from the ops runner but ran out of time inside the governor (512 MB is a third of a CPU; ops
 17106), so it fell back to the cost rule.  The list is now read with a pattern instead of the SDK's XML parser, and when
-the clock still cuts it short the whole parts (each a random sixteenth of the day) are used.
+the clock still cuts it short the whole parts (each a random sixteenth of the day) are used.  v1.7.2: the lines of a batch delete, which carry no quoted address, are
+counted too.
 
 A warn day now names the writer too, a day before anything could be held.  `{"action":"storage_writers","day":"YYYY-MM-DD"}`
 answers for any day, beside the old rule's answer, and holds nothing; `storage_selftest` reports `writers_log: readable`
 while the log can be read.  About $0.01 a use.  Rights (ops 17106, read-only): ListBucket/GetObject on the log bucket's
 `live/` prefix, GetBucketLogging and ListBucketVersions on the live bucket.
 
-**Undo:** revert the v1.7.0 and v1.7.1 commits and deploy `justhodl-spend-governor`; then drop the statements `StorageWritersLog` and
+**Undo:** revert the v1.7.0 to v1.7.2 commits and deploy `justhodl-spend-governor`; then drop the statements `StorageWritersLog` and
 `StorageWritersLive` from the role's `justhodl-spend-governor` policy (the policy as it was:
 private bucket, `spend-governor/backups/role-policy-before-17106-*.json`).  To keep the code and only change how large a part an engine must
 have written: `control.json` `thresholds.storage_writer_min_share`.
