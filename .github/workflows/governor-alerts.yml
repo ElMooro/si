@@ -73,7 +73,7 @@ jobs:
           WANT = ("engine-cap", "anomaly", "anomaly-release", "fuse", "fast-fuse", "escalate-", "deescalate-", "force-",
                   "cadence", "cadence-restore", "error-storm", "release-cap", "operator-hold", "restore", "month-close",
                   "storage-growth", "storage-fuse", "storage-fuse-versioning", "storage-restore", "s3-spend", "service-spend",
-                  "trigger-breach", "download-fuse", "download-fuse-open", "backstop-governor", "backstop-region", "backstop-database")
+                  "trigger-breach", "download-fuse", "download-fuse-open", "download-flood", "backstop-governor", "backstop-region", "backstop-database")
           SKIP = ("fast-fuse-check", "meter-month-close")        # hourly / bookkeeping records: not alerts
           TITLES = {"engine-cap": "ENGINE SHUT DOWN by the $50/month cap", "anomaly": "Anomaly: engine held 6 h",
                     "anomaly-release": "Anomaly hold released", "fuse": "Runaway fuse tripped",
@@ -86,7 +86,7 @@ jobs:
                     "storage-restore": "Bucket versioning re-enabled by operator", "s3-spend": "S3 cost line above $10/day",
                     "service-spend": "A service billed above its daily line yesterday",
                     "trigger-breach": "TRIGGER CAP: engines SHUT DOWN (manual release)",
-                    "download-fuse": "DOWNLOAD FUSE: downloads far above normal were cut off", "download-fuse-open": "Downloads open again",
+                    "download-fuse": "DOWNLOAD FUSE: downloads far above normal were cut off", "download-fuse-open": "Downloads open again", "download-flood": "Downloads far above normal: being closed",
                     "backstop-governor": "The spend governor needs a look (seen from outside AWS)",
                     "backstop-region": "Engines found outside our region and stopped",
                     "backstop-database": "The database costs far more than usual"}

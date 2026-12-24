@@ -19,7 +19,9 @@ covers exactly those gaps, with the same readings and the same kind of holds:
      (ordinary: a few cents a day).  The governor lifts nothing by itself after that: run its restore once the loop is found.
 
 GitHub starts an "hourly" job only every 4 to 8 hours (measured 2026-12-24), so checks 2 and 4 run inside AWS every hour as well: the engine
-justhodl-spend-backstop is this same file (a test keeps the copies equal).  From here they run only when that engine has not looked for 2.2 hours.
+justhodl-spend-backstop is this same file (a test keeps the copies equal).  From here they run only when that engine has not looked for 2.2 hours, or
+when it asks: the engine's role may not change who reads the bucket (on purpose), so it sees the flood, tells Khalid at once and leaves the closing to
+the next run from here (at most every quarter of an hour, and after every ops, deploy or site run).
 
 Everything it changes is written, with its value before, to the private bucket (spend-governor/backstop.json, backstop-flow.json) and as an event, which
 becomes a GitHub issue.  The log of this run is public: it names no address and no amount.
@@ -72,8 +74,9 @@ def when(ts):
 
 
 class Run:
-    def __init__(self, now, look=False, make=client, tick_here=None, wait_s=150, key=STATE):
+    def __init__(self, now, look=False, make=client, tick_here=None, wait_s=150, key=STATE, hands=True):
         self.now, self.look, self.make, self.tick_here, self.wait_s, self.key = now, look, make, tick_here, wait_s, key
+        self.hands = hands                                  # may this run change the bucket's public access?
         self.s3 = make("s3")
         self.notes, self.trouble = [], []
         self.state = self.get(self.key) or {}
@@ -217,10 +220,11 @@ class Run:
 
     def downloads(self, reading=None):
         st = self.state
-        if not self.look and st.get("until") and self.now >= when(st["until"]):
+        if not self.look and self.hands and st.get("until") and self.now >= when(st["until"]):
             self.reopen("cooldown over")
         last = when(st["at"]) if st.get("at") else self.now - timedelta(hours=1)
-        since = max(last, self.now - timedelta(hours=3))
+        asked = bool(st.get("asked")) and self.hands
+        since = max(min(last, self.now - timedelta(hours=1)) if asked else last, self.now - timedelta(hours=3))
         m = reading or sl.measure(self.s3, LIVE, since, self.now, ACCOUNT, HOME, k=400, budget_s=150)
         if not m.get("ok"):
             st["misses"] = int(st.get("misses") or 0) + 1
@@ -230,11 +234,23 @@ class Run:
             return "unmeasured"
         st.update(misses=0, at=self.now.isoformat(), last={k: m[k] for k in ("gb_out", "gb_public", "hours", "log_files", "read") if k in m})
         trip, watch = sl.strikes({"downloads": m["gb_out"]}, RATE_GB_H, HARD_GB, m["hours"], st.get("suspects"), self.now)
+        if asked:                                           # the engine saw it twice (or far too much at once): one more high look is enough
+            trip = trip or sorted(watch)
+            if not self.look:
+                st.pop("asked", None)
         st["suspects"] = watch
         if trip and not self.look:
             if st.get("block_before"):
                 self.say("downloads: still high, already closed")
                 return "closed"
+            if not self.hands:
+                if not st.get("asked"):
+                    st["asked"] = self.now.isoformat()
+                    self.event("download-flood", "downloads far above normal: the closing run is asked for", {k: m[k] for k in ("gb_out", "usd_out", "hours")}, [
+                        "%.0f GB left AWS in %.1f hours ($%.2f)." % (m["gb_out"], m["hours"], m["usd_out"]),
+                        "The guard on GitHub closes it at its next run.  To close it now: GitHub, Actions, Spend backstop, run."])
+                self.say("downloads: far above normal, the run outside AWS is asked to close them")
+                return "asked"
             self.say("downloads: far above normal, %s" % self.close(m))
             return "closed"
         self.say("downloads: %s" % ("far above normal" if trip else "high, one more look like this closes them" if watch else "normal"))
@@ -341,7 +357,8 @@ def main():
         return 0
     bad = list(own.go((own.governor, own.regions)))
     late = flow.looked_h()
-    if late <= STALE_H and not a.look:
+    wanted = bool(flow.state.get("asked") or flow.state.get("until"))       # a closing or a reopening that only this run may do
+    if late <= STALE_H and not a.look and not wanted:
         print("[backstop] downloads and database: checked inside AWS within the last hours")
         return 1 if bad else 0
     if late > STALE_H:
@@ -350,7 +367,7 @@ def main():
             own.state["inside_day"] = now.date().isoformat()
             own.put(own.key, own.state)
             own.event("backstop-governor", "the hourly download and database guard inside AWS has not run", {"hours": round(late, 1)}, ["Engine %s; the checks ran from GitHub." % INSIDE])
-    return 1 if bad + flow.go((flow.downloads, flow.database)) else 0
+    return 1 if bad + flow.go((flow.downloads,) if late <= STALE_H and not a.look else (flow.downloads, flow.database)) else 0
 
 
 if __name__ == "__main__":

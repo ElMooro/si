@@ -4,7 +4,13 @@ name: Spend backstop
 
 on:
   schedule:
-    - cron: '26 * * * *'
+    # GitHub starts a timed job far less often than it is asked to (an hourly one every 4 to 8 hours, measured 2026-12-24), so it is asked four times an hour
+    # and the run also follows every ops, deploy and site run.
+    - cron: '11,26,41,56 * * * *'
+  workflow_run:
+    workflows: [Run ops script (direct), Deploy Lambdas, Deploy site to Pages, Governor alerts to issues, Desktop app]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       mode:

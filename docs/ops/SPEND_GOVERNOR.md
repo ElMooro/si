@@ -307,7 +307,7 @@ $600 max budget". Until v1.7.2 the brakes saw Lambda time within minutes but eve
 | Engine burning Lambda time | fast fuse, hourly sentinel, $50 engine cap (unchanged) | 15 min to 1 h |
 | Engine in a write or read loop on the bucket | `s3_live.py`: every tick samples the access-log files that arrived since the last look, prices them (archive copy included) and holds the writer as an anomaly (6 h; third time in a month under CAP): $5 an hour twice, or $10 at once | 1 to 3 h |
 | Engine flooding the logs | alarm `justhodl-logs-ingestion-2gb-hour` now also reaches the governor, which holds the engine that wrote them | 15 to 30 min |
-| Downloads from the bucket | the backstop (below): 30 GB an hour twice, or 100 GB at once: one address behind 60% of it is refused, otherwise public reads close; 6 h, third time in a month until opened by hand | 1 to 3 h |
+| Downloads from the bucket | the backstop (below): 30 GB an hour twice, or 100 GB at once: one address behind 60% of it is refused, otherwise public reads close; 6 h, third time in a month until opened by hand | seen in 1 to 2 h; closed at the next GitHub run |
 | Spend not billed yet | metered dollars above the day's bill count toward the month at once (`unbilled_extra`), so BRAKE and FREEZE come the same hour | 1 h |
 | The governor itself failing | the backstop asks it to run, else runs its code from outside on the same state | 2 to 3 h |
 | Database read or written in a loop | the backstop reads its meters: $10 an hour twice or $25 at once freezes the fleet (restore by hand) | 1 to 2 h |
@@ -316,7 +316,9 @@ $600 max budget". Until v1.7.2 the brakes saw Lambda time within minutes but eve
 
 **The backstop**: `scripts/spend_backstop.py`, in two places. The engine `justhodl-spend-backstop` (inside AWS, :37 every hour) looks at downloads and
 the database; the GitHub workflow *Spend backstop* (outside AWS) checks the governor and the other regions, and takes the engine's checks over when it
-has not looked for 2.2 hours. The workflow is timed hourly, but GitHub starts such jobs only every 4 to 8 hours (measured 2026-12-24). State and every value before a change:
+has not looked for 2.2 hours. The workflow is timed hourly, but GitHub starts such jobs only every 4 to 8 hours (measured 2026-12-24), so it is asked four
+times an hour and also follows every ops, deploy and site run. The engine's role may not change who reads the bucket: on a flood it e-mails at once and asks the
+GitHub run to close; a database storm it stops itself. State and every value before a change:
 `spend-governor/backstop.json` and `backstop-flow.json`. Run it by hand from GitHub Actions with `look` (reads only) or `open` (undoes a download closure now).
 
 The hourly meter now asks CloudWatch only for engines that reported in the last 3 hours and compares the sum with the account's own total;

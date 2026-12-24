@@ -1,6 +1,7 @@
 """ops 17218 (Khalid 2026-12-24 13:54 UTC: "no anomaly would ever drive my monthly spending above the $600 max budget") - the hourly look at downloads and
 database use moves inside AWS (engine justhodl-spend-backstop), because GitHub's timer fires only every 4 to 8 hours.  Creates the engine and its hourly
-schedule from its config.json, lets the governor leave it alone, proves on the live bucket that it may refuse an address (one that nobody has), and runs it.
+schedule from its config.json, lets the governor leave it alone, and runs it.  The engine's role may not change who reads the bucket (first run of this
+script, 15:48 UTC: AccessDenied), so it only asks; that the GitHub sign-in may refuse an address (192.0.2.1, one that nobody has) and take it back is proven from here.
 Way back: delete the schedule justhodl-spend-backstop-hourly and the function; the GitHub run then takes the checks over by itself."""
 from pathlib import Path
 import json
@@ -51,11 +52,20 @@ def main():
             x = lam.invoke(FunctionName=FN, Payload=json.dumps(payload).encode())
             body = json.loads(x["Payload"].read())
             return {"ok": False, "failed": str(body.get("errorType"))} if x.get("FunctionError") else body
-        drill = ask({"action": "drill"})
-        r.log("may refuse an address on the live bucket and take it back: %s" % json.dumps({k: drill.get(k) for k in ("ok", "refused", "block_readable", "failed")}))
-        run = ask({})
-        r.log("first look: ok %s, %s" % (run.get("ok"), "; ".join(run.get("notes") or [])))
-        if not (drill.get("ok") and run.get("ok")):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import spend_backstop as sb
+        here = sb.Run(sb.utc_now(), key=sb.FLOW)
+        had, before = list(here.state.get("denied") or []), here.policy()
+        try:
+            here.deny(had + ["192.0.2.1"])
+            refused = any(x.get("Sid") == sb.SID and "192.0.2.1" in str(x["Condition"]) for x in here.policy()["Statement"])
+        finally:
+            here.deny(had)
+        same = here.policy() == before
+        r.log("the run outside AWS may refuse an address on the live bucket: %s; policy afterwards as before: %s" % (refused, same))
+        look, run = ask({"action": "look"}), ask({})
+        r.log("the engine's look: ok %s, %s" % (run.get("ok"), "; ".join(run.get("notes") or [])))
+        if not (refused and same and look.get("ok") and run.get("ok")):
             r.fail("the guard is not proven, so no schedule was made")
             return 1
         kw = dict(Name=s["schedule_name"], ScheduleExpression=s["cron"], ScheduleExpressionTimezone=s["timezone"], FlexibleTimeWindow={"Mode": "OFF"}, Description=s["description"], State="ENABLED",

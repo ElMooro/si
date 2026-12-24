@@ -210,9 +210,9 @@ def test_a_look_changes_nothing():
 
 def test_the_workflow_runs_hourly_with_read_only_repo_rights():
     y = (ROOT / ".github/workflows/spend-backstop.yml").read_text(encoding="utf-8")
-    assert "cron: '26 * * * *'" in y and "contents: read" in y and "write" not in y.split("jobs:")[0]
+    assert "cron: '11,26,41,56 * * * *'" in y and "contents: read" in y and "write" not in y.split("jobs:")[0]
     relay = (ROOT / ".github/workflows/governor-alerts.yml").read_text(encoding="utf-8")
-    for kind in ("download-fuse", "download-fuse-open", "backstop-governor", "backstop-region", "backstop-database"):
+    for kind in ("download-fuse", "download-fuse-open", "download-flood", "backstop-governor", "backstop-region", "backstop-database"):
         assert '"%s"' % kind in relay, kind
 
 
@@ -253,16 +253,26 @@ def test_from_outside_the_hourly_checks_run_only_when_the_engine_is_late():
     assert len(w.sent) == 1 and outside(w)[1][-1] == "database" and len(w.sent) == 1             # said once a day
 
 
-def test_the_engine_proves_it_may_refuse_an_address_and_leaves_no_trace():
+def test_the_engine_asks_and_only_the_run_outside_closes():
     w = World()
-    sys.modules["spend_backstop"] = bs
-    spec2 = importlib.util.spec_from_file_location("backstop_engine", ROOT / "aws/lambdas/justhodl-spend-backstop/source/lambda_function.py")
-    eng = importlib.util.module_from_spec(spec2)
-    spec2.loader.exec_module(eng)
-    kept = bs.Run
-    bs.Run = lambda now, look=False, key=bs.STATE: kept(now, look=look, make=w.make, key=key)
-    try:
-        out = eng.lambda_handler({"action": "drill"}, None)
-    finally:
-        bs.Run = kept
-    assert out["ok"] and out["refused"] and w.policy == POLICY
+    eng = bs.Run(T0, make=w.make, key=bs.FLOW, hands=False)
+    assert eng.downloads(reading(300)) == "asked" and w.policy == POLICY and len(w.sent) == 1 and "block_before" not in eng.state
+    assert eng.downloads(reading(300)) == "asked" and len(w.sent) == 1                                # told once, not every hour
+    w.doc("backstop-flow.json", dict(eng.state, month="2026-12", checked_at=T0.isoformat()))
+    assert outside(w)[1] == ["regions", "downloads"]                                                  # though the engine looked just now
+    out = bs.Run(T0 + timedelta(minutes=10), make=w.make, key=bs.FLOW)
+    assert out.downloads(reading(40)) == "closed" and out.state.get("block_before") is not None and "asked" not in out.state
+    w.doc("backstop-flow.json", dict(eng.state, month="2026-12", checked_at=T0.isoformat()))
+    calm = bs.Run(T0 + timedelta(minutes=10), make=w.make, key=bs.FLOW)
+    assert calm.downloads(reading(1)) == "normal" and "block_before" not in calm.state and "asked" not in calm.state     # it ended by itself
+
+
+def test_the_engine_never_reopens_and_the_run_outside_does():
+    w = World()
+    w.doc("backstop-flow.json", {"month": "2026-12", "checked_at": T0.isoformat(), "until": (T0 - timedelta(minutes=1)).isoformat(), "denied": ["192.0.2.1"]})
+    eng = bs.Run(T0, make=w.make, key=bs.FLOW, hands=False)
+    eng.downloads(reading(1))
+    assert eng.state["denied"] and outside(w)[1] == ["regions", "downloads"]
+    out = bs.Run(T0, make=w.make, key=bs.FLOW)
+    out.downloads(reading(1))
+    assert "denied" not in out.state and "until" not in out.state
