@@ -45,6 +45,8 @@ FRED_VINTAGE = {"PAYEMS": "Jobs", "INDPRO": "Industrial production", "CPIAUCSL":
                 "HOUST": "Housing starts", "PERMIT": "Building permits", "M2SL": "Money supply M2", "PCEPILFE": "Core PCE prices", "NEWORDER": "Capital goods orders"}
 FRED_VINTAGE_LEVEL = {"UNRATE": "Unemployment rate", "UMCSENT": "Consumer sentiment", "TCU": "Capacity use"}
 ICE = {"BAMLH0A0HYM2": "High yield spread", "BAMLH0A3HYC": "CCC spread", "BAMLC0A0CM": "Investment grade spread", "BAMLH0A1HYBB": "BB spread"}
+# Left out on purpose: documents whose old months carry today's revised figures (unemployment, manufacturing, industry cycle,
+# economic forecasts) and theme heat, whose themes were named later. The same facts come in as first published, from FRED_VINTAGE.
 # engine history documents: key, group, extra days before a value counts as known, what its columns are
 ENGINES = [
     ("data/quant-tools/history.json", "engines", 1, "Quant tools"), ("data/crisis-scorecard-history.json", "engines", 5, "Crisis score"),
@@ -58,13 +60,14 @@ ENGINES = [
     ("data/decision-desk/history.json", "engines", 0, "Final decisions"), ("data/combined-score/history.json", "engines", 0, "Combined score"),
     ("data/world-indices/history.json", "world", 1, "World markets"), ("data/em-baskets/history.json", "world", 1, "Emerging markets"),
     ("data/futures-curves/history.json", "world", 31, "Futures curves"), ("data/beta-leaders/series.json", "engines", 1, "High beta and leaders"),
-    ("data/warm/world-curves/series.json.gz", "world", 1, "World yield curves"), ("data/econ-forecasts/history.json", "engines", 45, "Economic forecasts"),
+    ("data/warm/world-curves/series.json.gz", "world", 1, "World yield curves"),
     ("data/who-buys/history.json", "insiders", 5, "Who is buying"), ("data/flow-dates/history.json", "engines", 1, "Quarter-end and expiries"),
-    ("data/portfolio-engine/history.json", "engines", 1, "Portfolio engine"), ("data/unemployment/history.json", "engines", 35, "Unemployment"),
-    ("data/manufacturing/history.json", "engines", 35, "Manufacturing"), ("data/industry-cycle/history.json", "engines", 35, "Industry cycle"),
-    ("data/theme-heat/history.json", "engines", 1, "Theme heat"), ("data/event-desk/history.json", "engines", 1, "Deals"),
+    ("data/portfolio-engine/history.json", "engines", 1, "Portfolio engine"), ("data/event-desk/history.json", "engines", 1, "Deals"),
     ("data/commodity-monitor/history.json", "world", 1, "Commodities"), ("data/central-banks/history.json", "money", 1, "Central banks"),
     ("data/global-liquidity-history.json", "money", 7, "Global liquidity"), ("data/crowding-board/history.json", "positioning", 1, "Crowding")]
+
+SKIP = {"data/earnings-growth/history.json": ("fields/eps", "fields/margin", "fields/spx", "fields/cov", "fields/n"), "data/regime-board/history.json": ("curves/",),
+        "data/decision-desk/history.json": ("sector_lead",), "data/quant-tools/history.json": ("momentum_portfolio", "carry_basket")}
 
 
 def bank(which, sym):
@@ -156,7 +159,7 @@ def load(log=print):
     fjobs += [(("v", s), lambda s=s: [(o["date"], o["realtime_start"], o["realtime_end"], float(o["value"])) for o in
                                      fred(s, key, realtime_start="1994-01-01", realtime_end="9999-12-31", observation_start="1992-01-01") if o["value"] != "."])
               for s in list(FRED_VINTAGE) + list(FRED_VINTAGE_LEVEL)]
-    ojobs = [(("ice", s), lambda s=s: warehouse(s)) for s in ICE] + [(("eng", k), lambda k=k: S.get(k)) for k, *_ in ENGINES]
+    ojobs = [(("ice", s), lambda s=s: warehouse(s)) for s in ICE] + [(("eng", k), lambda k=k: S.get(k)) for k in [e[0] for e in ENGINES] + ["data/auction-lab/history.json"]]
     need = {(a[3], a[4]) for a in ASSETS} | {a[5] for a in ASSETS if a[5] and a[5][0] != "ust"}
     ojobs += [(("bank",) + n, lambda n=n: bank(*n)) for n in sorted(need)]
     got = {}
@@ -219,9 +222,17 @@ def load(log=print):
         if not d:
             continue
         n = 0
+        if "repo-lab" in k:                              # kept as day steps: first day, gaps, values
+            for c, x in (d.get("series") or {}).items():
+                if c not in ("SPX", "size", "spare") and x.get("v"):
+                    t = [x["d0"]]
+                    for g in x["gap"]:
+                        t.append(t[-1] + g)
+                    add("repo:" + c, "funding", "Repo: " + c, k, list(zip(t, x["v"])), 2)
+            continue
         for path, pts in Q.harvest(d):
             nm = "/".join(path)
-            if Q.HINDSIGHT.search(nm) or len(pts) < 150:
+            if Q.HINDSIGHT.search(nm) or len(pts) < 150 or any(x in nm for x in SKIP.get(k, ())):
                 continue
             first, last = min(p[0] for p in pts), max(p[0] for p in pts)
             if first[:4] > "2009" or last < "2026-06":
@@ -230,5 +241,16 @@ def load(log=print):
             add(sid[:150], group, "%s: %s" % (label, nm.replace("/", " ")), k, pts, lag)
             n += 1
         log("%s -> %d columns" % (k, n))
+    a = got.get(("eng", "data/auction-lab/history.json"))
+    if a and a.get("cols"):
+        c = a["cols"]
+        for f, name in (("zs", "spread of winning bids against its past"), ("cov", "bids per dollar sold")):
+            day = {}
+            for d, v in zip(c["d"], c.get(f) or []):
+                if isinstance(v, (int, float)):
+                    day.setdefault(str(d)[:10] if not isinstance(d, int) else Q.ds(d), []).append(v)
+            pts = sorted((d, sum(v) / len(v)) for d, v in day.items())
+            run = [(pts[i][0], sum(x[1] for x in pts[max(0, i - 15):i + 1]) / len(pts[max(0, i - 15):i + 1])) for i in range(15, len(pts))]
+            add("auction:" + f, "funding", "Treasury auctions: " + name, "data/auction-lab/history.json", run, 1)
     log("%d series, %d assets, %d notes" % (len(out), len(prices), len(notes)))
     return out, prices, notes
