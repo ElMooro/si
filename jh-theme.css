@@ -107,7 +107,7 @@ button{font-family:var(--jh-mono)}
 .jhr-age.jhr-stale{color:var(--jh-red)}
 @media (max-width:1400px){
   .jhr-wrap{position:static;pointer-events:auto}
-  .jhr-tab{display:none}
+  .jhr-tab,.jhr-close{display:none}
   .jhr-panel{position:static;transform:none;width:auto;max-width:none;border-left:none;
     border-top:1px solid var(--jh-line);margin-top:24px}
 }

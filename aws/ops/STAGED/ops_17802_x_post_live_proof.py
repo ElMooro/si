@@ -93,6 +93,14 @@ def main():
                             check("image/png" in kinds, "%s: the picture is on the clipboard (%s)" % (label, kinds))
                             for q in ctx.pages[1:]:
                                 q.close()
+                            if ph:                              # a phone that can share files: the picture and the words go together (a stand-in takes them)
+                                page.evaluate("() => { JHPostX.close(); window.__shared = null; Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true }); Object.defineProperty(navigator, 'share', { value: d => { window.__shared = { text: d.text, files: d.files.map(f => [f.name, f.type, f.size]) }; return Promise.resolve(); }, configurable: true }); JHPostX.pick(); }")
+                                window()
+                                shots["phone-share-window"] = page.screenshot(type="jpeg", quality=55)
+                                page.click("#jhpx [data-share]")
+                                page.wait_for_timeout(500)
+                                got = page.evaluate("() => window.__shared")
+                                check(got and got["files"][0][1] == "image/png" and got["files"][0][2] > 20000 and "Source: FRED" in got["text"], "phone: the share list gets the picture and the caption together: %s" % got)
                     else:
                         check(st and not st.get("ready") and not page.locator("#jhpx img").count(), "%s: %s makes no picture" % (label, sym))
                 # pages
@@ -105,7 +113,12 @@ def main():
                     if not check(b, "%s: %s has the Post button" % (label, name)):
                         continue
                     page.wait_for_timeout(4000)
-                    page.click("#jhpx-btn")
+                    try:
+                        page.click("#jhpx-btn", timeout=6000)
+                    except Exception as e:
+                        shots["%s-%s-covered" % (label, name)] = page.screenshot(type="jpeg", quality=55)
+                        check(False, "%s: %s: the Post button can be pressed: %s" % (label, name, str(e)[-400:]))
+                        continue
                     page.wait_for_timeout(500)
                     shots["%s-%s-pick" % (label, name)] = page.screenshot(type="jpeg", quality=45)
                     if page.locator("#jhpx-pick button").count():
