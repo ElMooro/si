@@ -7,12 +7,22 @@ import { _android as android } from 'playwright-core';
 
 const OUT = new URL('../out/phone/', import.meta.url).pathname, APP = 'ai.justhodl.app';
 mkdirSync(OUT, { recursive: true });
-const adb = (...a) => execFileSync('adb', a, { maxBuffer: 5e7, timeout: 120000 }).toString();
+// The line to the phone drops now and then while it is busy: the same order once more, after a moment.
+const line = (a, tries = 4) => {
+  try { return execFileSync('adb', a, { maxBuffer: 5e7, timeout: 120000 }); } catch (e) {
+    if (tries < 2 || !/closed|offline|not found|no devices/i.test(String(e.stderr) + e.message)) throw e;
+    console.log('     (the line dropped at: ' + a.join(' ').slice(0, 60) + ')');
+    execFileSync('sleep', ['6']);
+    try { execFileSync('adb', ['reconnect', 'offline'], { timeout: 20000 }); execFileSync('timeout', ['60', 'adb', 'wait-for-device']); } catch (x) { /* the next try says */ }
+    return line(a, tries - 1);
+  }
+};
+const adb = (...a) => line(a).toString();
 const sh = (c) => adb('shell', c), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const bad = [], errors = [];
 const check = (ok, w) => { console.log((ok ? 'ok   ' : 'FAIL ') + w); if (!ok) bad.push(w); };
 let n = 0;
-const shot = (name) => writeFileSync(`${OUT}${String(++n).padStart(2, '0')}-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 }));
+const shot = (name) => writeFileSync(`${OUT}${String(++n).padStart(2, '0')}-${name}.png`, line(['exec-out', 'screencap', '-p']));
 const crashes = () => adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(APP));
 const top = () => sh('dumpsys activity activities | grep -m1 topResumedActivity');
 const until = async (f, ms, w) => {

@@ -105,7 +105,7 @@ jobs:
           python3 mobile/test/ticket.py > /tmp/ticket.env || true
           . /tmp/ticket.env; rm -f /tmp/ticket.env
           cd mobile && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null
-          timeout 900 node test/phone.mjs
+          timeout 900 node test/phone.mjs || { r=$?; tail -15 /tmp/emu.log; exit $r; }
       - name: Empty the test room
         if: always()
         run: python3 mobile/test/ticket.py clear || true
