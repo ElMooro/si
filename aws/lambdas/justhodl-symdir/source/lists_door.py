@@ -27,8 +27,18 @@ try:
 except Exception as _exc:  # noqa: BLE001 - the engine starts whatever happens here
     print("[lists-door] the stand-in is not in place: %s" % str(_exc)[:120])
 
+import time  # noqa: E402
+
 import lambda_function  # noqa: E402
+try:
+    from asked import note
+except Exception:  # noqa: BLE001 - counting who asks is optional
+    note = None
 
 
 def lambda_handler(event, context):
-    return lambda_function.lambda_handler(event, context)
+    t0 = time.time()
+    try:
+        return lambda_function.lambda_handler(event, context)
+    finally:
+        note and note(event, time.time() - t0)

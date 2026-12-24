@@ -1030,7 +1030,7 @@ import s3_live as sl  # noqa: E402
 
 
 def look(hours=1.0, out_gb=0.2, **writers):
-    who = [{"kind": "role", "name": "justhodl-" + n, "writes": int(usd / 1.58e-5), "reads": 0, "usd": usd} for n, usd in writers.items()]
+    who = [{"kind": "role", "name": "justhodl-" + n, "writes": int(usd / 1.08e-5), "reads": 0, "usd": usd} for n, usd in writers.items()]
     return {"ok": True, "hours": hours, "who": who, "usd_requests": sum(writers.values()), "gb_out": out_gb, "usd_out": out_gb * 0.09}
 
 
@@ -1172,7 +1172,7 @@ def test_s3_live_prices_the_hour():
     old = [(200, "\n".join([put] * 500))] * 50                              # yesterday's storm, arrived before the window
     m = sl.measure(ArrivedLog(now, [(20, "\n".join([put] * 10 + [get]))] * 100 + old), "live", now - timedelta(hours=1), now, "1", "r")
     check(m["ok"] and m["who"][0]["name"] == "justhodl-loop" and m["who"][0]["writes"] == 16000, "one part of 16 read, scaled: %s" % m["who"][:1])
-    check(abs(m["who"][0]["usd"] - 16000 * 1.58e-5) < 0.001 and abs(m["gb_out"] - 1600) < 0.5 and m["top_ips"][0][0] == "9.9.9.9", "writes and downloads priced (%s GB)" % m["gb_out"])
+    check(abs(m["who"][0]["usd"] - 16000 * 1.08e-5) < 0.001 and abs(m["gb_out"] - 1600) < 0.5 and m["top_ips"][0][0] == "9.9.9.9", "writes and downloads priced (%s GB)" % m["gb_out"])
     check(not sl.measure(ArrivedLog(now, [(20, put)] * 3), "live", now - timedelta(hours=1), now, "1", "r")["ok"], "three log files are no measurement")
     trip, watch = sl.strikes({"a": 11.0, "b": 6.0, "c": 6.0, "d": 1.0}, 5, 10, 1.0, {"c": (now - timedelta(hours=1)).isoformat()}, now)
     check(trip == ["a", "c"] and list(watch) == ["b"], "hard line at once, hourly line on the second look")

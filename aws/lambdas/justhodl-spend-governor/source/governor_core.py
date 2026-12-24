@@ -108,7 +108,7 @@ DEFAULTS = {
     "support_month_usd": 0.0,          # control.json sets it: a fixed monthly charge still to come is kept free under the cap
     "s3_live_interval_h": 1.0,
     "s3_live_logs": 300.0,             # access-log files read per look
-    "s3_writer_usd_h": 5.0,            # one engine's requests above this rate two looks in a row (~310,000 writes an hour) ...
+    "s3_writer_usd_h": 5.0,            # one engine's requests above this rate two looks in a row (~460,000 writes an hour) ...
     "s3_writer_usd_hard": 10.0,        # ... or this much in one look -> it is held like any other anomaly
     "s3_user_usd_hard": 5.0,           # a workflow or a key (not an engine) above this in one look is reported
     "logs_fuse_gb": 0.5,               # log-ingestion alarm: an engine that wrote this much log in the last hour is held
