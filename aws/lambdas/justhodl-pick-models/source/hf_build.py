@@ -19,7 +19,12 @@ START = "1996-01-31"
 SH_START = "1997-01-31"   # the Sharadar bank's month-end closes start in 1997
 SH_SOURCE = {"source": "sharadar", "survivor": "free",
              "text": "Tested on S&P 500 members as they were each month, companies that later left included, with statements "
-                     "as first reported (Sharadar, Khalid's subscription), from 1997."}
+                     "as first reported (Sharadar, Khalid's subscription), from 1997. Two models need each stock's daily swings, "
+                     "which that bank does not keep: distance to default and low volatility stay on the earlier data, where "
+                     "the early years miss part of the companies that later left."}
+# 2026-12-24: the survivor-free bank holds month-end prices only, so a model that ranks on daily swings has no signal there
+# and must keep its record from the asset picker's bank (1.3.0 dropped both from the scorecard without a word)
+NEEDS_DAILY = ("dd", "lowvol")
 AP_SOURCE = {"source": "asset-picker", "survivor": "partly",
                "text": "Tested on S&P 500 members of each month; the early years miss part of the companies that later left "
                        "(each year's share is shown)."}
@@ -184,8 +189,8 @@ def stock_side(inp, log):
         cov2 = coverage_of(panel2, days2, at2)
         if cov2 and all(b and a >= 0.9 * b for _, a, b in cov2):
             for mid in STOCK_MODELS:
-                records[mid] = T.test_model(panel2, mid, survivor="free")
-            records["dd_warn"] = T.tail_odds(panel2, "dd")
+                if mid not in NEEDS_DAILY:
+                    records[mid] = T.test_model(panel2, mid, survivor="free")
             for mid in list(BLENDS) + list(EXTRA_BLENDS):
                 records["c_" + mid] = T.test_model(panel2, "c_" + mid, survivor="free")
             coverage = cov2

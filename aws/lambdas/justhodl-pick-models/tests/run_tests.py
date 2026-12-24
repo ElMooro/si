@@ -338,6 +338,11 @@ def sharadar_back_test_replaces_the_records_and_says_so():
     assert doc["test_source"]["source"] == "sharadar" and rec["test_source"]["survivor"] == "free"
     vmq = [m for m in doc["models"] if m["id"] == "vmq"][0]
     assert vmq["record"]["all"]["from"] >= "1997-01-31" and doc["coverage"][0][2] == 490, doc["coverage"][:2]
+    old = {m["id"]: m for m in doc0["models"]}
+    assert {m["id"] for m in doc["models"]} == set(old) - {"annprem"}     # no model leaves the scorecard without a word (the made-up names carry no report months)
+    for m in doc["models"]:
+        if m["id"] in B.NEEDS_DAILY:                                 # month-end prices can't rank on daily swings: the earlier record stays
+            assert m["record"] == old[m["id"]]["record"], m["id"]
     assert full["rows"] == full0["rows"] and hist == hist0           # today's ranks and history stay on the asset picker's bank
     inp3 = synth_inputs()
     inp3["sharadar"] = {"now": ["S001"], "changes": [], "stocks": {"S001": sh["S001"]}}

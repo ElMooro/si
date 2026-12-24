@@ -52,9 +52,17 @@ def main():
             if not ok:
                 fails.append(t)
             return ok
-        site = text("%s/jh-fed-buying.js?n=%d" % (BASE, time.time()))
-        if not check("JHFedBuying" in site and re.sub(r"\?v=[\w.-]+", "", site) == re.sub(r"\?v=[\w.-]+", "", (ROOT / "jh-fed-buying.js").read_text()), "justhodl.ai serves the page's script as it is in the repository"):
-            sys.exit(1)
+        plain = lambda t: re.sub(r"\?v=[\w.-]+|\s+", "", t)  # noqa: E731
+        mine = plain((ROOT / "jh-fed-buying.js").read_text(encoding="utf-8"))
+        site = plain(text("%s/jh-fed-buying.js?n=%d" % (BASE, time.time())))
+        while site != mine and time.time() - T0 < 60:
+            time.sleep(10)
+            site = plain(text("%s/jh-fed-buying.js?n=%d" % (BASE, time.time())))
+        if not check("JHFedBuying" in site and site == mine, "justhodl.ai serves the page's script as it is in the repository (%d and %d letters)" % (len(site), len(mine))):
+            at = next((i for i, (x, y) in enumerate(zip(site, mine)) if x != y), 0)
+            r.log("they part at %d: site %s | repository %s" % (at, site[at - 60:at + 120], mine[at - 60:at + 120]))
+            if "JHFedBuying" not in site:
+                sys.exit(1)
         api = "https://markets.newyorkfed.org/api"
         y = datetime.now(timezone.utc).year
         rows = [o for o in json.loads(text("%s/tsy/purchases/results/summary/search.json?startDate=%d-01-01&endDate=%d-12-31" % (api, y, y)))["treasury"]["auctions"] if "agency" not in o["operationType"].lower()]

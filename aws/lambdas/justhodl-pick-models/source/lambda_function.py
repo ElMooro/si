@@ -49,7 +49,7 @@ import hf_sharadar as SH
 import hf_stock as H
 
 ENGINE = "justhodl-pick-models"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/pick-models.json"
 RECORD = "data/pick-models/record.json"
