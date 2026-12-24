@@ -33,10 +33,10 @@ ReIzo2e2nedWhQ5VIhkObC8QV7ZsSrfrtT9uYtl/3uBbobin4LU/1hqNvoP9
 """
 
 
-def seal(text):
+def seal(text, certificate=None):
     with tempfile.TemporaryDirectory() as d:
         cert, plain = Path(d) / "c.pem", Path(d) / "t.txt"
-        cert.write_text(CERT)
+        cert.write_text(certificate or CERT)
         plain.write_text(text)
         return subprocess.run(["openssl", "cms", "-encrypt", "-aes256", "-binary", "-outform", "PEM", "-in", str(plain), str(cert)],
                               check=True, capture_output=True, text=True).stdout
