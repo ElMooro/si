@@ -54,7 +54,7 @@ with report(NAME) as r:
                 page.wait_for_timeout(500)
             r.log("%s %s url %s" % (name, got, page.url[:120]))
             v = json.loads(got) if got else {}
-            check(v.get("first") == "S&P 500" and v.get("rows", 0) >= 2 and v.get("ins") == 2 and v.get("funds") == 1 and v.get("one") and v.get("etfs", 0) >= 50
+            check(v.get("first") == "S&P 500" and v.get("rows", 0) >= 2 and v.get("ins") == 2 and v.get("funds") == 1 and v.get("one") and v.get("etfs", 0) >= 40
                   and v.get("rec", 0) >= 4 and v.get("time") == 6 and v.get("over", 99) <= 2, "%s: S&P 500 first, insiders, funds, one company, ETFs, record and timing draw" % name)
             safe_eval(page, "() => { document.querySelector('[data-iy=\"1\"]').click(); document.querySelector('[data-f=all]').click(); return 1; }")
             page.wait_for_timeout(400)

@@ -31,7 +31,7 @@ import strict_test as S
 import wb_build as B
 
 ENGINE = "justhodl-who-buys"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/who-buys.json"
 HIST = "data/who-buys/history.json"
@@ -283,7 +283,7 @@ def build(s3, now):
            "ok": len(board) >= 480 and len(quarters) >= 40, "rule": B.RULE, "source": SOURCE, "now": now_doc, "board": board, "etfs": etfs,
            "record": record, "timing": timing, "prices_through": px_asof,
            "counts": {"companies": len(board), "etfs": len(etfs), "months": len(mm), "quarters": len(quarters),
-                      **{k: sum(1 for r in board if r["read"] == k) for k in ("both", "insiders", "funds", "leaving")}},
+                      **{k: sum(1 for r in board if r["sp500"] and r["read"] == k) for k in ("both", "insiders", "funds", "leaving")}},
            "page": "/who-buys.html"}
 
     def one(r):
