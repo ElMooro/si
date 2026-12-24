@@ -166,13 +166,17 @@
       "data/search-attention-titlemap.json",
       "data/search-attention.json"
     ],
-    "auctions": [
+    "auction-inputs": [
       "data/auction-crisis.json",
       "data/auction-desk.json",
       "data/auction-tenor-signals.json",
       "data/market-tape.json",
       "data/warm/treasury-auctions/buybacks.json",
       "data/warm/treasury-auctions/composite-history.json"
+    ],
+    "auctions": [
+      "data/auction-lab.json",
+      "data/market-tape.json"
     ],
     "audit": [
       "data/history-index.json",
