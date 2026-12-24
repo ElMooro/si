@@ -114,15 +114,15 @@ try {
   // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
   // Khalid 2026-12-19: GO, Chart and the coloured icons are one block he can reorder (#quick-items holds GO and Chart too).
   const block = await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon || x.id));
-  check('GO is first, then the buy checklist (Khalid 2026-12-21: "Put the icon for it below go") the yield curves (2026-12-23: "an icon for it below go") quarter-end and expiry and the Sharadar data, the Treasury auctions and Fed Treasury buying (2026-12-24), then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 't-buy' && block[2] === 't-curves' && block[3] === 't-qend' && block[4] === 't-shar' && block[5] === 't-auct' && block[6] === 't-fedbuy' && block[7] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 8), heatN });
+  check('GO is first, then the buy checklist (Khalid 2026-12-21: "Put the icon for it below go") the yield curves (2026-12-23: "an icon for it below go") quarter-end and expiry and the Sharadar data, the Treasury auctions Fed Treasury buying and the repo market (2026-12-24), then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 't-buy' && block[2] === 't-curves' && block[3] === 't-qend' && block[4] === 't-shar' && block[5] === 't-auct' && block[6] === 't-fedbuy' && block[7] === 't-repo' && block[8] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 9), heatN });
   const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, svg: b.querySelector('svg').innerHTML.slice(0, 40), h: b.offsetHeight })));
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
   // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
   check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Proven tools (2026-12-21: proven tools first), Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
     // Khalid 2026-12-21 "Put the icon for it below go": the buy checklist sits first, right under GO, ahead of Chart and the rest
-    quick.map(x => x.q).join() === 't-buy,t-curves,t-qend,t-shar,t-auct,t-fedbuy,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Yield curves/.test(quick[1].label) && /^Quarter-end/.test(quick[2].label) && /^Sharadar data/.test(quick[3].label) && /^Treasury auctions/.test(quick[4].label) && /^Fed Treasury buying/.test(quick[5].label) && /^Heatmaps/.test(quick[6].label) && /^Strategies/.test(quick[7].label) && /^Engines/.test(quick[16].label) && /^Proven tools/.test(quick[17].label) && /^Risk tools/.test(quick[18].label) && /^Turns/.test(quick[23].label) && /^Earnings growth/.test(quick[24].label) && /^Market regime/.test(quick[25].label) && /^Final decisions/.test(quick[26].label)
-      && new Set(quick.map(x => x.icon)).size === 27 && new Set(quick.map(x => x.border)).size === 27 && new Set(quick.map(x => x.svg)).size === 27 && quick.every(x => x.h >= 30), quick);
+    quick.map(x => x.q).join() === 't-buy,t-curves,t-qend,t-shar,t-auct,t-fedbuy,t-repo,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Yield curves/.test(quick[1].label) && /^Quarter-end/.test(quick[2].label) && /^Sharadar data/.test(quick[3].label) && /^Treasury auctions/.test(quick[4].label) && /^Fed Treasury buying/.test(quick[5].label) && /^Repo market/.test(quick[6].label) && /^Heatmaps/.test(quick[7].label) && /^Strategies/.test(quick[8].label) && /^Engines/.test(quick[17].label) && /^Proven tools/.test(quick[18].label) && /^Risk tools/.test(quick[19].label) && /^Turns/.test(quick[24].label) && /^Earnings growth/.test(quick[25].label) && /^Market regime/.test(quick[26].label) && /^Final decisions/.test(quick[27].label)
+      && new Set(quick.map(x => x.icon)).size === 28 && new Set(quick.map(x => x.border)).size === 28 && new Set(quick.map(x => x.svg)).size === 28 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -175,6 +175,8 @@ try {
     ['t-auct', /Treasury auctions/, '00j14-treasury-auctions-panel', (r) => r.links >= 10, 'the auctions page, its sections and who buys Treasuries'],
     // Khalid 2026-12-24 14:21 UTC: "another engine and icon below go for fed buying of us treasuries"
     ['t-fedbuy', /Fed Treasury buying/, '00j15-fed-buying-panel', (r) => r.links >= 8, 'the Fed Treasury buying page and its sections'],
+    // Khalid 2026-12-24 14:44 UTC: "Same for Repo engine enhance it and add as many visuals as needed"
+    ['t-repo', /Repo market/, '00j16-repo-market-panel', (r) => r.links >= 10, 'the repo page and its sections'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();
@@ -251,14 +253,14 @@ try {
       || await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon));
     const saved = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     const panelOpen = await shell.evaluate(() => !!document.getElementById('qpanel'));
-    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 't-buy' && after[3] === 't-curves' && after[4] === 't-qend' && after[5] === 't-shar' && after[6] === 't-auct' && after[7] === 't-fedbuy' && after[8] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 9), saved: saved && saved.order.slice(0, 3), from, panelOpen });
+    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 't-buy' && after[3] === 't-curves' && after[4] === 't-qend' && after[5] === 't-shar' && after[6] === 't-auct' && after[7] === 't-fedbuy' && after[8] === 't-repo' && after[9] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 10), saved: saved && saved.order.slice(0, 3), from, panelOpen });
     await windowShot('00k-icon-dragged');
     await shell.locator('#quick-items [data-quick="t-risk"]').click();
     const opened = await until(() => shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-t-risk')), 5000, 200);
     check('after a drag a plain click on the icon still opens it', !!opened);
     await shell.locator('#qpanel [data-qclose]').click();
     await shell.locator('#q-reset').click();
-    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 't-curves' && b[3] === 't-qend' && b[4] === 't-shar' && b[5] === 't-auct' && b[6] === 't-fedbuy' && b[7] === 'home' && b[20] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
+    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 't-curves' && b[3] === 't-qend' && b[4] === 't-shar' && b[5] === 't-auct' && b[6] === 't-fedbuy' && b[7] === 't-repo' && b[8] === 'home' && b[21] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
     const saved2 = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     check('Default icon order puts every icon back in its first place', !!back && saved2 && saved2.order.length === 0, { back: back && back.slice(0, 3), saved2 });
   }
@@ -1052,6 +1054,18 @@ try {
     check('Quarter-ends and expiries draws in the app: the reading, the dates, the strikes and the record since 1996', !!v && !v.err.length && v.title.length > 10 && v.dots >= 15 && v.who >= 2 && v.exp >= 8 && v.strikes >= 20 && v.scatter >= 350 && v.gaps >= 350 && v.plans >= 200, v || (st && st.title));
     await sleep(2000);
     await windowShot('19j3-flow-dates');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+  // ---- Repo market (Khalid, Dec 24): the page under the Repo market icon draws in the app ----
+  { const href = '/repo.html';
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var r=document.documentElement.getAttribute('data-rl-ready');if(!r)return '';var n=function(q){return document.querySelectorAll(q).length};return JSON.stringify({ready:r,title:(document.querySelector('#rl-say h3')||{}).textContent||'',tiles:n('.rl-tile'),rates:n('#rl-ladder circle'),cells:n('#rl-matrix [data-cell]'),paths:n('#rl-path path[data-line]'),hist:n('#rl-hist path[data-line]'),tests:n('#rl-tests [data-dot]'),ops:n('#rl-ops [data-op]'),who:n('#rl-who path'),coll:n('#rl-coll path'),turns:n('#rl-turns [data-turn]'),rows:n('#rl-table tbody tr')})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Repo market draws in the app: the day, tops and crashes, paths, history, tests, the Fed, who lends, collateral and period ends', !!v && v.ready === '1' && v.title.length > 10 && v.tiles >= 5 && v.rates >= 9 && v.cells >= 220 && v.paths >= 20 && v.hist >= 2 && v.tests >= 20 && v.ops >= 200 && v.who >= 10 && v.coll >= 6 && v.turns >= 330 && v.rows >= 20, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19j5-repo-market');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
   // ---- Treasury auctions (Khalid, Dec 24): the page under the Treasury auctions icon draws in the app ----

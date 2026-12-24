@@ -1,9 +1,13 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Repo desk — rates, venues, Fed facilities, crisis spikes · JustHodl.AI</title>
+<title>Repo market: today against market tops and crises · JustHodl.AI</title>
+<meta name="description" content="What overnight cash against Treasuries costs today, who lends and borrows it, what the Fed did, and how repo looked at market tops with plenty of money and in crashes where money dried up.">
+<meta name="jh-primary-engine" content="justhodl-repo-market">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M22 42a30 30 0 0 1 54-8M78 58a30 30 0 0 1-54 8' fill='none' stroke='%23d28e05' stroke-width='9' stroke-linecap='round'/><path d='M78 18v18H60M22 82V64h18' fill='none' stroke='%23d28e05' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <style>
-:root{--bg:#0c0f13;--panel:#12161c;--line:#1e242c;--tx:#e8e8e8;--dim:#8b949e;
+/* jh-reskin-skip */
+:root{--bg:#000;--panel:#12161c;--line:#1e242c;--tx:#e8e8e8;--dim:#8b949e;
 --amber:#F0B429;--grn:#6fce8a;--red:#E07A6A}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);
 font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -127,8 +131,131 @@ border-radius:8px}
 #spk b{color:var(--tx)}#spk em{font-style:normal;color:#f0a79b}
 @media (max-width:640px){.rd-hero{flex-direction:column;align-items:flex-start}.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-val{font-size:18px}
 .rd-lists,.rd-comps{grid-template-columns:1fr}input[type=search]{width:100%}.wrap{padding:10px}}
-</style></head><body><div class="wrap">
-<h1>REPO · Desk and master board</h1>
+/* ── the picture part (jh-repo-lab.js, 2026-12-24) ── */
+:root{--bg1:#0b0c0f;--ln:#1f232c;--tx1:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+html,body{background:#000!important}body{color:var(--tx1);font-family:Inter,system-ui,sans-serif}a{color:var(--acc)}
+header.rl-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:40}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px}.brand span{color:var(--tx3)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;padding:16px 20px 40px}h1{font-size:23px;margin:4px 0 2px;letter-spacing:0}
+.rl-sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+section[data-jh-sec]>h2{font-size:16px;margin:34px 0 6px}section[data-jh-sec]{scroll-margin-top:64px}section[data-jh-sec]>h2 span,.rl-h span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}.rl-h{font-size:13.5px;margin:18px 0 6px}
+#rl-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#rl-say{background:var(--bg1);border:1px solid var(--ln);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;margin:8px 0;max-width:1100px}#rl-say:empty{display:none}
+#rl-say h3{margin:0 0 6px;font-size:18px;line-height:1.35}#rl-say p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--tx2)}#rl-say p:last-child{margin:0}
+.rl-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin:8px 0}
+.rl-tile{background:var(--bg1);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}.rl-tile h4{margin:0;font-size:11.5px;font-weight:600;color:var(--tx2)}.rl-tile b{display:block;font-size:20px;margin:3px 0;font-family:var(--mono)}.rl-tile small{color:var(--tx3);font-size:11.5px;line-height:1.45;display:block}
+.rl-bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0}.rl-chips{display:flex;flex-wrap:wrap;gap:4px}
+.rl-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--ln);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.rl-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.rl-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin-right:12px}.rl-key i{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}.rl-key i.ln{height:3px}
+.rl-svg{width:100%;display:block;background:var(--bg1);border:1px solid var(--ln);border-radius:10px;touch-action:pan-y}
+.rl-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.rl-svg text.t{fill:var(--tx1)}.rl-svg text.k,.rl-svg .k{fill:#0b0c0f;font-weight:700}.rl-svg text.t:not(.s){paint-order:stroke;stroke:#0b0c0f;stroke-width:3px;stroke-linejoin:round}.rl-svg text.b{font-weight:700}.rl-svg text.s{font-size:10px}.rl-svg .g{stroke:#1a1d24;stroke-width:1}.rl-svg .z{stroke:#79808f;stroke-width:1.2}.rl-svg .x{stroke:#a6acb8;stroke-width:1;pointer-events:none}.rl-svg [data-tip]{cursor:pointer}
+.rl-over{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--ln);border-radius:10px;background:var(--bg1)}.rl-over .rl-svg{border:0;border-radius:0;max-width:none;touch-action:auto}
+.rl-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}.rl-note b{color:var(--tx2)}
+.rl-two{display:grid;grid-template-columns:3fr 2fr;gap:12px}.rl-two>*{min-width:0}
+.rl-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--ln);border-radius:10px;max-height:660px;margin-top:8px}
+table.rl-t{border-collapse:separate;border-spacing:0;font-size:12.5px;background:var(--bg1);border:0;border-radius:0;margin:0}
+.rl-t th,.rl-t td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14171d;vertical-align:middle}.rl-t td{font-family:var(--mono);font-size:12px}
+.rl-t th{background:var(--bg1);text-transform:none;letter-spacing:0;cursor:inherit;user-select:text}.rl-t thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3}.rl-t tbody th{color:var(--tx1);font-weight:600;font-size:12.5px}
+.rl-t .l{text-align:left}.rl-t td.w{white-space:normal;min-width:240px;font-family:inherit;color:var(--tx2);line-height:1.45}.rl-t tr[data-m]{cursor:pointer}.rl-t tr[data-m]:hover>*{background:#14161c}.rl-t tr.bench th{color:var(--acc)}
+.rl-sp{width:100px;height:22px;display:block}.rl-meter{display:inline-block;width:64px;height:5px;border-radius:3px;background:#242935;position:relative;vertical-align:middle;margin-right:6px}.rl-meter i{position:absolute;top:-3px;width:3px;height:11px;margin-left:-1px;background:#d28e05;border-radius:2px}
+#rl-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx1);max-width:320px;line-height:1.5}#rl-tip[hidden]{display:none}
+#rl-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}
+#s-board .tabs{top:46px}.wrap .jh-secbadge.float{display:none!important}
+@media (max-width:760px){header.rl-top{flex-wrap:wrap;padding:10px 12px;position:static}section[data-jh-sec]{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}#s-board .tabs{top:0;flex-wrap:nowrap;overflow-x:auto}
+  h1{font-size:19px}#rl-say h3{font-size:16px}.rl-tiles{grid-template-columns:1fr 1fr}.rl-tile b{font-size:16px}.rl-two{grid-template-columns:1fr}
+  #rl-table .rl-t,#rl-table tbody,#rl-table tr,#rl-table th,#rl-table td,#rl-falls .rl-t,#rl-falls tbody,#rl-falls tr,#rl-falls th,#rl-falls td{display:block;min-width:0;text-align:left;white-space:normal;border-bottom:0;padding:2px 10px}
+  #rl-table thead,#rl-falls thead,#rl-table td.sp{display:none}#rl-table tr,#rl-falls tr{border-bottom:1px solid #1c2027;padding:8px 0}#rl-table td[data-l]::before,#rl-falls td[data-l]::before{content:attr(data-l) ": ";color:var(--tx3)}}
+</style></head><body data-jh-no-view="1">
+<header class="rl-top"><div class="brand"><i></i>JustHodl<span>.AI</span></div>
+<nav><a href="/">Desk</a><a href="/repo.html" class="on">Repo</a><a href="/auctions.html">Treasury auctions</a><a href="/treasury-buyers.html">Treasury buyers</a><a href="/plumbing.html">Plumbing</a><a href="/eurodollar.html">Dollar funding</a><a href="#s-board">Every series</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Repo market</h1>
+<p class="rl-sub">Repo is where banks, dealers and hedge funds borrow cash overnight against bonds, trillions of dollars a day. When it works nobody notices; when it seizes, everything else follows. This page shows what the cash costs today, who lends and borrows it, and how the same figures looked at market tops, in crashes and in money squeezes.</p>
+<div id="rl">
+<div id="rl-status">Reading the day’s document…</div>
+
+<section id="s-now" data-jh-sec="1"><div id="rl-say"></div><div id="rl-tiles" class="rl-tiles"></div></section>
+
+<section id="s-day" data-jh-sec="2">
+  <h2>What cash cost that day <span>dot = the rate; thick bar = the middle half of the money; thin line = the cheapest to the dearest 1%</span></h2>
+  <svg class="rl-svg" id="rl-ladder" role="img" aria-label="Every overnight rate of the day between the Fed's floor and ceiling"></svg>
+  <h3 class="rl-h">The past year <span>gold = SOFR; the bands hold the middle half and the middle 98% of the money; green, grey and red lines = the Fed’s floor, what banks earn, and its ceiling</span></h3>
+  <svg class="rl-svg" id="rl-fan" role="img" aria-label="SOFR and its spread over the past year"></svg>
+</section>
+
+<section id="s-like" data-jh-sec="3">
+  <h2>Against market tops, crashes and money squeezes <span>darker orange = further from usual, to the stressed side; point at a box for its figures</span></h2>
+  <div class="rl-bar"><div class="rl-chips" id="rl-when"></div><div id="rl-like-key"></div></div>
+  <div class="rl-over"><svg class="rl-svg" id="rl-matrix" role="img" aria-label="Every repo measure around every market top, crash and squeeze since 1997"></svg></div>
+  <p class="rl-note" id="rl-matrix-note"></p>
+</section>
+
+<section id="s-path" data-jh-sec="4">
+  <h2>Three months before and after <span>the thick lines are the middle case of each group</span></h2>
+  <div class="rl-bar"><div class="rl-chips" id="rl-pathm"></div></div>
+  <svg class="rl-svg" id="rl-path" role="img" aria-label="Path of the measure around each date"></svg>
+  <div class="rl-bar" id="rl-path-key"></div>
+  <p class="rl-note" id="rl-path-note"></p>
+</section>
+
+<section id="s-hist" data-jh-sec="5">
+  <h2 id="rl-hist-t">Any measure through time</h2>
+  <div class="rl-bar"><div class="rl-chips" id="rl-m"></div></div>
+  <div class="rl-bar"><div class="rl-chips" id="rl-view"></div><div class="rl-chips" id="rl-range"></div></div>
+  <svg class="rl-svg" id="rl-hist" role="img" aria-label="The measure over its whole record with the S&amp;P 500"></svg>
+  <div class="rl-bar" id="rl-hist-key"></div>
+  <p class="rl-note" id="rl-hist-note"></p>
+</section>
+
+<section id="s-tests" data-jh-sec="6">
+  <h2>Did repo ever warn in advance? <span>how often stocks fell 10% within three months of an alarm (dot), against any day (grey mark)</span></h2>
+  <svg class="rl-svg" id="rl-tests" role="img" aria-label="Odds of a fall in stocks after each repo alarm in two halves of the record"></svg>
+  <p class="rl-note" id="rl-tests-note"></p>
+  <h3 class="rl-h">What repo said once stocks were already down 10% <span>every fall of 10% or more since 1998</span></h3>
+  <div class="rl-scroll" id="rl-falls"></div>
+  <p class="rl-note" id="rl-falls-note"></p>
+</section>
+
+<section id="s-fed" data-jh-sec="7">
+  <h2>What the Fed did, day by day <span>the past six months</span></h2>
+  <div class="rl-bar"><span class="rl-key"><i style="background:#338ced"></i>morning</span><span class="rl-key"><i style="background:#d28e05"></i>afternoon</span><span class="rl-key"><i style="background:#00a888"></i>longer loans still open</span></div>
+  <svg class="rl-svg" id="rl-ops" role="img" aria-label="The Fed's repo, reverse repo and securities lending by day"></svg>
+  <p class="rl-note" id="rl-ops-note"></p>
+</section>
+
+<section id="s-who" data-jh-sec="8">
+  <h2>Who borrows and who lends <span>quarterly since 1980; money funds monthly</span></h2>
+  <div class="rl-bar"><div class="rl-chips" id="rl-whok"></div><div class="rl-chips" id="rl-whov"></div></div>
+  <svg class="rl-svg" id="rl-who" role="img" aria-label="Repo by type of borrower or lender"></svg>
+  <div class="rl-bar" id="rl-who-key"></div>
+  <p class="rl-note" id="rl-who-note"></p>
+</section>
+
+<section id="s-coll" data-jh-sec="9">
+  <h2>What is pledged, and where <span>daily averages of each month</span></h2>
+  <div class="rl-bar"><div class="rl-chips" id="rl-collk"></div></div>
+  <svg class="rl-svg" id="rl-coll" role="img" aria-label="Repo by collateral and market, and safety margins"></svg>
+  <div class="rl-bar" id="rl-coll-key"></div>
+  <p class="rl-note" id="rl-coll-note"></p>
+</section>
+
+<section id="s-turns" data-jh-sec="10">
+  <h2>Ends of months, quarters and years <span>how far the repo rate moved on the last day, in percentage points against the five days before</span></h2>
+  <div class="rl-two">
+    <div><svg class="rl-svg" id="rl-turns" role="img" aria-label="Move of the repo rate on the last day of every month since 1998"></svg><div class="rl-bar" id="rl-turns-key"></div></div>
+    <div><svg class="rl-svg" id="rl-shape" role="img" aria-label="Average path around year-ends, quarter-ends and month-ends since 2015"></svg><div class="rl-bar" id="rl-shape-key"></div><p class="rl-note" id="rl-turns-note"></p></div>
+  </div>
+</section>
+
+<section id="s-table" data-jh-sec="11">
+  <h2>Every measure today <span>S&amp;P 500 first; press a row to draw its whole record</span></h2>
+  <div class="rl-scroll" id="rl-table"></div>
+</section>
+</div>
+
+<section id="s-board" data-jh-sec="12">
+<h2>Every series <span>1,800 of them, each with its whole record: press a row or a tile</span></h2>
 <div class="sub" id="asof">loading /data/repo.json …</div>
 <div class="rd-foot">Overnight GCF repo against TGCR, and who is buying Treasuries (the Fed each week, auction buyers, investor classes): <a href="/treasury-buyers.html">Treasury buyers</a></div>
 
@@ -149,7 +276,11 @@ Board: every value from the permanent warm bank · engine justhodl-repo (daily 0
 D% = vs previous observation · W/M/Q/Y% = vs the series' own value 7/30/91/365 calendar days back ·
 ★ + red tag = your barometer inputs · click any row for its full-history chart with % views.
 ✎ custom names & 🗒 notes are saved in this browser (localStorage, per-device) and searchable.</div>
+</section>
+
+<section id="s-method" data-jh-sec="13"><h2>How it is worked out</h2><div id="rl-method"></div></section>
 </div>
+<div id="rl-tip" hidden></div>
 
 <div id="novl"><div class="pane" style="width:min(640px,94vw)">
   <button class="x" onclick="closeNote()">✕</button>
@@ -167,6 +298,7 @@ D% = vs previous observation · W/M/Q/Y% = vs the series' own value 7/30/91/365 
 </div></div>
 
 <script src="/jh-repo-desk.js?v=20261122b"></script>
+<script src="/jh-repo-lab.js?v=20261224" defer></script>
 <script>
 "use strict";
 const fmt=(v,d=3)=>v==null?"—":(+v).toLocaleString(undefined,{maximumFractionDigits:d});
@@ -174,7 +306,7 @@ const cls=v=>v==null?"na":v>0?"pos":v<0?"neg":"";
 const pc=v=>v==null?"—":(v>0?"+":"")+(+v).toFixed(2)+"%";
 let DATA=null,DESK=null,PD=null,rows=[],sortK='tier',sortA=true,starOnly=false;
 /* the Desk opens first; #crisis, #overview or a group name in the address opens that view */
-let TAB=(()=>{const h=decodeURIComponent((location.hash||'').slice(1));return h||'desk';})();
+let TAB=(()=>{const h=decodeURIComponent((location.hash||'').slice(1).replace(/^(m=|s-).*/,''));return h||'desk';})();
 let FAV={};try{FAV=JSON.parse(localStorage.getItem('repoFavs')||'{}')}catch(e){}
 const saveFav=()=>localStorage.setItem('repoFavs',JSON.stringify(FAV));
 let NAMES={};try{NAMES=JSON.parse(localStorage.getItem('repoNames')||'{}')}catch(e){}
@@ -239,7 +371,7 @@ function renderTabs(){
     `<button class="tab ${TAB===k?'on':''}" data-t="${k}">${lab}<span class="n">${n}</span></button>`).join('');
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;
     document.getElementById('q').value='';try{history.replaceState(null,'','#'+encodeURIComponent(TAB));}catch(e){}
-    renderTabs();render();window.scrollTo(0,0);});
+    renderTabs();render();document.getElementById('s-board').scrollIntoView();});
 }
 /* what the Desk and Crisis views read: the board's rows by id, the overnight desk feed, the dealers' financing block */
 function deskCtx(){const byId={};rows.forEach(r=>{byId[r.id]=r;});
@@ -354,7 +486,7 @@ function render(){
         (mv?`<div class="mv">top 30-day mover: <b>${mv.id}</b> <span class="${cls(mv.chg.m)}">${pc(mv.chg.m)}</span></div>`:'')+`</div>`;});
     h+='</div>';
     el.innerHTML=h;wire(el);
-    el.querySelectorAll('.card').forEach(c=>c.onclick=()=>{TAB=c.dataset.g;renderTabs();render();window.scrollTo(0,0);});
+    el.querySelectorAll('.card').forEach(c=>c.onclick=()=>{TAB=c.dataset.g;renderTabs();render();document.getElementById('s-board').scrollIntoView();});
     return;
   }
   const rs=pool.filter(r=>r.group===TAB)

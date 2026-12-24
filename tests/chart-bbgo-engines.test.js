@@ -27,7 +27,7 @@ function load(withWorkspace) {
 }
 
 const NAMED = {
-  EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
+  EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', REPX: '/repo.html#s-like', REPH: '/repo.html#s-hist', REPT: '/repo.html#s-turns', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
   MYHM: '/my-heatmap.html', APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', FEDBUY: '/fed-buying.html', FEDPLAN: '/fed-buying.html#s-plan', FEDHIST: '/fed-buying.html#s-hist', FEDPROG: '/fed-buying.html#s-prog', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
