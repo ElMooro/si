@@ -1,4 +1,4 @@
-"""justhodl-market-machine v1.2.0 (ops 4610)
+"""justhodl-market-machine v1.3.0
 
 Khalid's doctrine, verbatim: "The stock market is a machine that relies
 on four things: 1) future profits, 2) interest rates, 3) where money is
@@ -25,6 +25,9 @@ forced pillar never rides on a single series.
 v1.2.0: Physical Economy pulse joined into the profits pillar —
 real activity (power, ports, freight, grid buildout) leads
 earnings.
+v1.3.0 (2026-12-24, one engine per job): the flow pillar reads the S&P 500
+line of justhodl-smart-money-footprints in place of accum-composite,
+which had no names to score since its inputs were withheld.
 """
 import json
 import math
@@ -240,18 +243,32 @@ def pillar_rates():
     return c
 
 
+def sp500_footprint(doc, now=None):
+    """(support 0-100, words) from the S&P 500 line of the smart money footprints: -100 (every footprint sells) to +100
+    (every one buys) becomes 0-100. None when the line has no score or the document is over a week old."""
+    row = next((m for m in (doc or {}).get("markets") or [] if isinstance(m, dict) and m.get("id") == "sp500"), None)
+    v = (row or {}).get("score")
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        return None
+    try:
+        made = datetime.fromisoformat(str(doc.get("generated_at")).replace("Z", "+00:00"))
+        if ((now or datetime.now(timezone.utc)) - made).days > 7:
+            return None
+    except (TypeError, ValueError):
+        return None
+    return (round(clamp((v + 100) / 2, 0, 100), 1),
+            f"footprint {v:+.0f} of 100, {str(row.get('verdict') or '').lower() or 'no verdict'}, from {row.get('n_legs')} readings")
+
+
 # ── Pillar 3 — WHERE MONEY IS FLOWING ────────────────────────────────
 def pillar_flow():
     c = []
-    ac = s3_json("data/accum-composite.json")
-    if ac is not None:
-        v = walk_find(ac, ["composite_score", "composite", "score"])
-        if v is not None:
-            sup = (round(clamp(v, 0, 100), 1) if 1.5 < abs(v) <= 100
-                   else squash_z(v))
-            c.append(contrib("Institutional accumulation composite",
-                             "accum-composite.json", sup,
-                             f"engine reading {v}"))
+    fp = s3_json("data/smart-money-footprints/assets.json")
+    got = sp500_footprint(fp)
+    if got is not None:
+        c.append(contrib("Smart money in the S&P 500 (funds, futures, "
+                         "tape)", "smart-money-footprints/assets.json",
+                         *got))
     tf = s3_json("data/etf-true-flows.json")
     if tf is not None:
         v = walk_find(tf, ["net_flow_z", "aggregate_z", "net_flow_bn",

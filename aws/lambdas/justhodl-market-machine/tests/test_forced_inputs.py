@@ -51,3 +51,14 @@ def test_physical_economy_counts_its_readings():
     m = load()
     m.s3_json = lambda k: {"composite_score": 53.9, "composite_label": "NEUTRAL", "trade_signal": {"confidence": "HIGH"}, "n_live_legs": 33} if "physical" in k else None
     assert m.pillar_profits()[0]["detail"] == "NEUTRAL \u00b7 HIGH confidence \u00b7 33 readings"
+
+
+def test_flow_reads_the_sp500_footprint():
+    m, now = load(), datetime.now(timezone.utc).isoformat()
+    d = {"generated_at": now, "markets": [{"id": "gold", "score": 90}, {"id": "sp500", "score": 25.0, "verdict": "BUYING", "n_legs": 4}]}
+    m.s3_json = lambda k: d if k == "data/smart-money-footprints/assets.json" else None
+    c = m.pillar_flow()
+    assert [(x["support_0_100"], x["source"]) for x in c] == [(62.5, "smart-money-footprints/assets.json")]
+    assert "+25 of 100, buying, from 4 readings" in c[0]["detail"]
+    for bad in (None, {}, dict(d, generated_at="2026-01-01T00:00:00Z"), dict(d, markets=[{"id": "sp500", "score": None}])):
+        assert m.sp500_footprint(bad) is None
