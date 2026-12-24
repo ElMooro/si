@@ -34,18 +34,6 @@ def main():
             out += [(o["Key"], o["Size"]) for o in pg.get("Contents") or []]
         return out
     with report("ops_17700_investor_styles_probe") as r:
-        for p in ("risk-engine-bank/v1/", "asset-performance-bank/v2/", "sell-rules-bank/v1/"):
-            ks = keys(p)
-            r.log("%s: %d files, %.1f MB" % (p, len(ks), sum(x[1] for x in ks) / 1e6))
-            want = ks if len(ks) < 400 else [k for k in ks if not k[0].split("/")[-1].split(".json")[0].isalpha() or k[0].split("/")[-1].split(".")[0] in
-                                             "SPY QQQ IWM EFA EEM TLT IEF SHY BIL TIP LQD HYG GLD SLV DBC USO DBA UNG CPER VNQ UUP FXE FXY FXB FXA FXF XLK XLF XLE XLV XLI XLY XLP XLU XLB XLRE XLC SMH EWJ EWG EWZ FXI EWY INDA EWU EWC EWA AGG EMB BTCUSD ETHUSD".split()]
-            with ThreadPoolExecutor(24) as ex:
-                for (k, n), d in zip(want, ex.map(lambda x: obj(x[0]), want)):
-                    rows = d.get("rows") if isinstance(d, dict) else None
-                    if rows:
-                        r.log("  %s %s..%s n=%d keys=%s row=%s" % (k.split("/")[-1], rows[0][0], rows[-1][0], len(rows), [x for x in d if x != "rows"][:8], len(rows[-1])))
-                    else:
-                        r.log("  %s %s" % (k.split("/")[-1], list(d)[:10] if isinstance(d, dict) else type(d).__name__))
         # Sharadar
         for k in ("sep", "sfp", "mcap"):
             d = obj("sharadar-bank/m/%s.json.gz" % k)
