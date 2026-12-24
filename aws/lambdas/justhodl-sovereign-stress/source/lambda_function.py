@@ -54,7 +54,7 @@ s3 = boto3.client("s3")
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/sovereign-stress.json"
 HIST_KEY = "data/sovereign-stress-history.json"
-VERSION = "2.6.1"
+VERSION = "2.6.2"
 FRED_KEY = managed_secret(('FRED_API_KEY', 'FRED_KEY'), ("/justhodl/fred/api-key",))
 
 ECB_API = "https://data-api.ecb.europa.eu/service/data"
@@ -874,10 +874,10 @@ def lambda_handler(event, context):
     sov_spreads = {}
     raw_sov = cdsp.get("sovereigns") or {}
     for label, d in raw_sov.items():
-        if not isinstance(d, dict) or "spread_bp" not in d:
+        if not isinstance(d, dict) or d.get("spread_vs_us_bp") is None:     # the field cds-proxy writes
             continue
         sov_spreads[label] = {
-            "spread_bp": d.get("spread_bp"),
+            "spread_vs_us_bp": d.get("spread_vs_us_bp"),
             "change_30d_bp": d.get("change_30d_bp"),
             "status": d.get("status"),
         }
