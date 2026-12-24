@@ -47,9 +47,8 @@ def info():
     return out
 
 
-def closes(kind, ms, latest=True):
-    """-> (names, price [names x months], last-day dollar volume, day of the last price as days before the month end, as-of day).
-    The current month is brought up to the newest day's file; a split since the monthly file is undone."""
+def closes(kind, ms):
+    """month ends -> (names, price [names x months], last-day dollar volume, days between the last price and the month end)."""
     doc = S.get(SH + "m/%s.json.gz" % kind) or {}
     T = doc.get("t") or {}
     col = {m: i for i, m in enumerate(ms)}
@@ -64,38 +63,59 @@ def closes(kind, ms, latest=True):
                 if len(r) > 2:
                     dv[i, j] = r[2] or 0
                 gap[i, j] = (ends[j] - date.fromisoformat(r[0][:10])).days
-    as_of = max((r[ms[-1]][0][:10] for r in T.values() if ms[-1] in r), default=None)
-    if latest:
-        st = S.get(SH + "_state.json") or {}
-        day = st.get("%s_last_day" % ("daily" if kind == "mcap" else kind))
-        if day and day[:7] == ms[-1] and (not as_of or day > as_of):
-            raw = S.get("%s%s/d/%s/%s.json.gz" % (SH, "daily" if kind == "mcap" else kind, day[:4], day)) or {}
-            since = as_of or (ends[-2].isoformat() if len(ends) > 1 else "")
-            splits = {}
-            a = S.get(SH + "actions.json.gz") or {}
-            ax = {c: i for i, c in enumerate(a.get("columns") or [])}
-            for r in a.get("rows") or []:
-                if "split" in str(r[ax["action"]]) and since < str(r[ax["date"]])[:10] <= day:
-                    try:
-                        splits[r[ax["ticker"]]] = splits.get(r[ax["ticker"]], 1.0) * float(r[ax["value"]])
-                    except (TypeError, ValueError):
-                        pass
-            row = {t: i for i, t in enumerate(names)}
-            px[:, -1] = np.nan
-            for t, v in raw.items():
-                i = row.get(t)
-                if i is None:
-                    continue
-                p = v[0] if kind == "mcap" else v[5]
-                if p:
-                    if kind != "mcap" and splits.get(t):
-                        px[i, :-1] /= splits[t]
-                    px[i, -1] = p
-                    gap[i, -1] = 0
-                    if kind != "mcap":
-                        dv[i, -1] = (v[3] or 0) * (v[4] or 0)
-            as_of = day
-    return names, px, dv, gap, as_of
+    return names, px, dv, gap, str(doc.get("as_of") or "")[:10]
+
+
+def day_file(kind, day):
+    """the newest day's file on or before `day` (weekends and holidays step back)."""
+    d = date.fromisoformat(day)
+    for k in range(7):
+        x = (d - timedelta(days=k)).isoformat()
+        raw = S.get("%s%s/d/%s/%s.json.gz" % (SH, kind, x[:4], x))
+        if raw:
+            return x, raw
+    return None, {}
+
+
+def back_days(day, n):
+    """the same day of the month, 0..n months earlier."""
+    y, m, d = int(day[:4]), int(day[5:7]), int(day[8:10])
+    out = []
+    for k in range(n + 1):
+        i = y * 12 + m - 1 - k
+        e = month_end("%04d-%02d" % (i // 12, i % 12 + 1)).day
+        out.append("%04d-%02d-%02d" % (i // 12, i % 12 + 1, min(d, e)))
+    return out[::-1]
+
+
+def today_prices(kind, names, day, n=72, since=""):
+    """[names x n+1] total-return closes on the same day of each of the last n months, so that today is measured exactly as the
+    lessons were; a split after the bank's last full reload (`since`) is undone in the older columns."""
+    days = back_days(day, n)
+    with ThreadPoolExecutor(12) as ex:
+        files = list(ex.map(lambda d: day_file(kind, d), days))
+    row = {t: i for i, t in enumerate(names)}
+    px, dv = np.full((len(names), len(days)), np.nan), np.full(len(names), np.nan)
+    for j, (_, raw) in enumerate(files):
+        for t, v in raw.items():
+            i = row.get(t)
+            if i is not None and v[5]:
+                px[i, j] = v[5]
+                if j == len(days) - 1:
+                    dv[i] = (v[3] or 0) * (v[4] or 0)
+    a = S.get(SH + "actions.json.gz") or {}
+    ax = {c: i for i, c in enumerate(a.get("columns") or [])}
+    for r in a.get("rows") or []:
+        if "split" in str(r[ax["action"]]) and since and since < str(r[ax["date"]])[:10] <= day and r[ax["ticker"]] in row:
+            try:
+                f = float(r[ax["value"]])
+            except (TypeError, ValueError):
+                continue
+            i = row[r[ax["ticker"]]]
+            old = np.array([d is not None and d < str(r[ax["date"]])[:10] for d, _ in files])
+            if f > 0:
+                px[i, old] /= f
+    return px, dv, files[-1][0]
 
 
 def rank(x, ok):
@@ -149,11 +169,10 @@ KEEP = ("revenue", "gp", "ebit", "ebitda", "netinc", "ncfo", "fcf", "ncfcommon",
 STOCK = ("assets", "liabilities", "equity", "debt", "cashneq", "shareswadil", "sharesbas", "receivables", "inventory", "assetsc", "liabilitiesc")
 
 
-def statements(tickers, ms, log=print):
+def statements(tickers, ends, log=print):
     """[len(tickers) x months] arrays of trailing-year flows and latest balances, each entering the month after it was filed."""
-    ends = [month_end(m).isoformat() for m in ms]
     names = ["ttm_" + k for k in KEEP] + list(STOCK) + ["ttm_revenue_y", "ttm_gp_y", "assets_y", "shareswadil_y", "sue", "age"]
-    A = {k: np.full((len(tickers), len(ms)), np.nan, dtype=np.float64) for k in names}
+    A = {k: np.full((len(tickers), len(ends)), np.nan, dtype=np.float64) for k in names}
 
     def one(t):
         return S.get(SH + "sf1/t/%s.json.gz" % t.replace("/", "_"))
@@ -231,72 +250,93 @@ def forward(px, gap, k):
     return out
 
 
-def panel(kind="stocks", last=None, log=print):
-    """-> dict: names, months, ok (in the running), feats {name: ranked array}, member (S&P 500), fwd1, fwd3, meta, as_of."""
+def panel(kind="stocks", today=True, log=print):
+    """the lessons (one column a finished month) and, as a last column, today.
+    -> names, months, ok (in the running), feats {name: ranked array}, member (S&P 500), fwd1, fwd3, sector, title, as_of."""
     st = S.get(SH + "_state.json") or {}
-    last = last or (st.get("sep_last_day") or date.today().isoformat())[:7]
-    ms = months("1997-12", last)
+    bank = "sep" if kind == "stocks" else "sfp"
+    day = st.get(bank + "_last_day") or date.today().isoformat()
+    full = shift(day[:7], 0) if (month_end(day[:7]) - date.fromisoformat(day)).days == 0 else shift(day[:7], -1)
+    ms = months("1997-12", full)
     inf = info()
+    names, px, dv, gap, since = closes(bank, ms)
+    with np.errstate(all="ignore"):
+        have = np.isfinite(px)
     if kind == "stocks":
-        names, px, dv, gap, as_of = closes("sep", ms)
-        ok_name = np.array([("common" in inf.get(t, {}).get("cat", "").lower()) for t in names])
+        keep = np.array(["common" in inf.get(t, {}).get("cat", "").lower() for t in names])
+    else:
+        keep = np.array([inf.get(t, {}).get("cat", "").upper().startswith("ETF") and not any(w in str(inf.get(t, {}).get("name") or "").lower() for w in LEVERED) for t in names])
+    names = [t for t, k in zip(names, keep) if k]
+    px, dv, gap, have = px[keep], dv[keep], gap[keep], have[keep]
+    lab = list(ms)
+    now = None
+    if today:
+        now, ndv, day = today_prices(bank, names, day, since=since)
+        px, dv, gap = np.column_stack([px, now[:, -1]]), np.column_stack([dv, ndv]), np.column_stack([gap, np.where(np.isfinite(now[:, -1]), 0, np.nan)])
+        lab.append(day)
+    live = np.isfinite(px) & (np.nan_to_num(gap, nan=99) <= 6)
+    ok = np.zeros(px.shape, bool)
+    mc = None
+    if kind == "stocks":
         mn, mv, _, _, _ = closes("mcap", ms)
         mi = {t: i for i, t in enumerate(mn)}
         mc = np.full(px.shape, np.nan)
         for i, t in enumerate(names):
             if t in mi:
-                mc[i] = mv[mi[t]] * 1e6
-        fresh = np.nan_to_num(gap, nan=99) <= 6
-        live = np.isfinite(px) & np.isfinite(mc) & fresh & ok_name[:, None]
-        ok = np.zeros(px.shape, bool)
-        for j in range(px.shape[1]):
-            i = np.flatnonzero(live[:, j])
-            if len(i):
-                ok[i[np.argsort(-mc[i, j])[:TOP]], j] = True
+                mc[i, :len(ms)] = mv[mi[t]] * 1e6
+        if today:
+            _, raw = day_file("daily", day)
+            for i, t in enumerate(names):
+                v = raw.get(t)
+                if v and v[0]:
+                    mc[i, -1] = v[0] * 1e6
+        size, top = np.where(live & np.isfinite(mc), mc, -1), TOP
     else:
-        names, px, dv, gap, as_of = closes("sfp", ms)
-        bad = np.array([any(w in str(inf.get(t, {}).get("name") or "").lower() for w in LEVERED) or not inf.get(t, {}).get("cat", "").upper().startswith("ETF") for t in names])
-        fresh = np.nan_to_num(gap, nan=99) <= 6
-        live = np.isfinite(px) & fresh & ~bad[:, None] & np.isfinite(roll(px, 13))
-        with np.errstate(all="ignore"):
-            floor = np.isfinite(dv) & (dv > 2e6)
-        ok = np.zeros(px.shape, bool)
-        for j in range(px.shape[1]):
-            i = np.flatnonzero(live[:, j] & floor[:, j])
-            if len(i):
-                ok[i[np.argsort(-dv[i, j])[:600]], j] = True
-        mc = None
+        y = np.isfinite(roll(px, 13))
+        if today:
+            y[:, -1] = np.isfinite(now[:, -14])
+        size, top = np.where(live & y & (np.nan_to_num(dv) > 2e6), dv, -1), 600
+    for j in range(px.shape[1]):
+        i = np.argsort(-size[:, j])[:top]
+        ok[i[size[i, j] > 0], j] = True
     use = ok.any(1)
     names = [t for t, u in zip(names, use) if u]
     px, dv, gap, ok = px[use], dv[use], gap[use], ok[use]
     mc = mc[use] if mc is not None else None
-    log("%s: %d names over %d months, %d in the running last month, as of %s" % (kind, len(names), len(ms), int(ok[:, -1].sum()), as_of))
+    n = len(ms)
+    log("%s: %d names over %d months, %d in the running now, as of %s" % (kind, len(names), n, int(ok[:, -1].sum()), lab[-1]))
+    med = lambda P, O: np.array([np.nanmedian(P[O[:, j], j]) if O[:, j].any() and np.isfinite(P[O[:, j], j]).any() else np.nan for j in range(P.shape[1])])  # noqa: E731
     with np.errstate(all="ignore"):
-        r1 = np.log(px) - roll(np.log(px), 1)
-        mkt = np.array([np.nanmedian(r1[ok[:, j], j]) if ok[:, j].any() else np.nan for j in range(len(ms))])
-    f = price_features(px, dv, mkt[None, :])
+        lp = np.log(px[:, :n])
+        f = price_features(px[:, :n], dv[:, :n], med(lp - roll(lp, 1), ok[:, :n])[None, :])
+        if today:
+            now = now[use]
+            ln = np.log(now)
+            g = price_features(now, None, med(ln - roll(ln, 1), np.isfinite(now) & ok[:, -1:])[None, :])
+            g["money traded"] = np.log(dv[:, -1:] + 1)
+            f = {k: np.column_stack([v, g[k][:, -1]]) for k, v in f.items()}
     member = np.zeros(ok.shape, bool)
     sector = np.array([inf.get(t, {}).get("sector") or "Other" for t in names])
+    ends = [month_end(m).isoformat() for m in ms] + ([(date.fromisoformat(day) + timedelta(days=1)).isoformat()] if today else [])
     if kind == "stocks":
-        f.update(statement_features(statements(names, ms, log), mc))
+        f.update(statement_features(statements(names, ends, log), mc))
         ins = (S.get(SH + "m/insiders.json.gz") or {}).get("m") or {}      # officers and directors by the month their trades were filed
         ix = {t: i for i, t in enumerate(names)}
         buy, sell = np.zeros(ok.shape), np.zeros(ok.shape)
-        for j, m in enumerate(ms):
+        mm = [x[:7] for x in lab]
+        for j, m in enumerate(mm):
             for t, x in (ins.get(m) or {}).items():
                 if t in ix:
                     buy[ix[t], j], sell[ix[t], j] = len(x[0]), len(x[1])
-        have = np.array([m >= "2008-04" for m in ms])
+        seen = np.array([m >= "2008-04" for m in mm])
         b3, s3 = (sum(np.nan_to_num(roll(z, k)) for k in range(3)) for z in (buy, sell))
-        f["insiders buying less selling"] = np.where(have[None, :], (b3 - s3) / (b3 + s3 + 1), np.nan)
+        f["insiders buying less selling"] = np.where(seen[None, :], (b3 - s3) / (b3 + s3 + 1), np.nan)
         sp = S.get(SH + "sp500.json") or {}
-        ix = {t: i for i, t in enumerate(names)}
         cur = set(sp.get("current") or [])
         ch = sorted(sp.get("changes") or [], key=lambda x: x[0], reverse=True)
         a = 0
-        for j in range(len(ms) - 1, -1, -1):
-            e = month_end(ms[j]).isoformat()
-            while a < len(ch) and ch[a][0] > e:
+        for j in range(len(ends) - 1, -1, -1):
+            while a < len(ch) and ch[a][0] > ends[j]:
                 (cur.discard if ch[a][1] == "added" else cur.add if ch[a][1] == "removed" else (lambda _: None))(ch[a][2])
                 a += 1
             for t in cur:
@@ -310,5 +350,7 @@ def panel(kind="stocks", last=None, log=print):
                     g[k] = np.nanmean(np.where(ok[k], f[nm][k], np.nan), 0)
             f["its sector's " + nm] = g
     R = {k: rank(v, ok) for k, v in f.items()}
-    return {"kind": kind, "names": names, "months": ms, "ok": ok, "feats": R, "member": member, "fwd1": forward(px, gap, 1), "fwd3": forward(px, gap, 3), "sector": sector,
-            "title": [inf.get(t, {}).get("name") for t in names], "as_of": as_of, "raw_dv": dv, "px": px}
+    f1, f3 = np.full(ok.shape, np.nan), np.full(ok.shape, np.nan)
+    f1[:, :n], f3[:, :n] = forward(px[:, :n], gap, 1), forward(px[:, :n], gap, 3)
+    return {"kind": kind, "names": names, "months": [m[:7] for m in lab], "ok": ok, "feats": R, "member": member, "fwd1": f1, "fwd3": f3, "sector": sector,
+            "title": [inf.get(t, {}).get("name") for t in names], "as_of": lab[-1], "px": px, "has_today": bool(today)}
