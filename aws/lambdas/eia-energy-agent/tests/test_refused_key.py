@@ -48,6 +48,18 @@ class T(unittest.TestCase):
             self.assertIn("403", m.eia_v2("PET.WCESTUS1.W")["error"])
             self.assertEqual(get.call_count, 1)
 
+    def test_the_eia_is_asked_without_a_browser_name(self):
+        m, seen = load("new"), []
+
+        class Answer(io.BytesIO):
+            __enter__ = lambda self: self
+            __exit__ = lambda self, *a: False
+        with patch.object(m.urllib.request, "urlopen", side_effect=lambda req, timeout: seen.append(req.headers.get("User-agent")) or Answer(b"{}")):
+            m._get("https://api.eia.gov/v2/seriesid/X")
+            m._get("https://api.stlouisfed.org/fred/x")
+        self.assertIsNone(seen[0])
+        self.assertIn("JustHodl", seen[1])
+
 
 if __name__ == "__main__":
     unittest.main()

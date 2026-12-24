@@ -50,7 +50,9 @@ STEO = {"PAPR_OPEC": "OPEC Crude Production (Mb/d)", "PATC_WORLD": "World Petrol
 
 
 def _get(url, timeout=20):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (JustHodl energy feed)"})
+    # the EIA's gateway answers 403 to a browser-style name with a good key (ops 15021): it is asked with urllib's own
+    named = {} if "://api.eia.gov/" in url else {"User-Agent": "Mozilla/5.0 (JustHodl energy feed)"}
+    req = urllib.request.Request(url, headers=named)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode()
 
