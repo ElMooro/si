@@ -1,14 +1,34 @@
 {
-  "observed_at": "2026-12-24T15:55:22.346083+00:00",
+  "observed_at": "2026-12-24T16:00:39.905305+00:00",
   "runs": [
+    {
+      "id": 51619718623,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "c9b8087620b6d0e408201397a8c23a9332c038e0",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-24T15:57:27Z",
+      "updated_at": "2026-12-24T15:57:28Z",
+      "jobs": []
+    },
+    {
+      "id": 51619682532,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "6c05bfc2e10fa6c4abd4c20c5ad85d9723c0aa53",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-24T15:57:13Z",
+      "updated_at": "2026-12-24T15:57:14Z",
+      "jobs": []
+    },
     {
       "id": 51619309895,
       "path": ".github/workflows/deploy-lambdas.yml",
       "head_sha": "d722357d81808b9c5defe13860eb27d3cec3290d",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-24T15:54:55Z",
-      "updated_at": "2026-12-24T15:54:56Z",
+      "updated_at": "2026-12-24T15:58:25Z",
       "jobs": []
     },
     {
@@ -89,65 +109,65 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T15:54:24Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T16:00:01Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T16:00:01Z",
+              "completed_at": "2026-12-24T16:00:14Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T16:00:14Z",
+              "completed_at": "2026-12-24T16:00:14Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T16:00:14Z",
+              "completed_at": "2026-12-24T16:00:15Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T16:00:15Z",
+              "completed_at": "2026-12-24T16:00:15Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T16:00:15Z",
+              "completed_at": "2026-12-24T16:00:16Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T16:00:16Z",
+              "completed_at": "2026-12-24T16:00:16Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-24T16:00:16Z",
               "completed_at": null
             },
             {
@@ -750,16 +770,6 @@
       "conclusion": null,
       "created_at": "2026-12-24T15:31:08Z",
       "updated_at": "2026-12-24T15:31:09Z",
-      "jobs": []
-    },
-    {
-      "id": 51614546412,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "a19bf5497b6467e508b4c5db5cff8ada1bee5eb7",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2026-12-24T15:26:24Z",
-      "updated_at": "2026-12-24T15:26:25Z",
       "jobs": []
     },
     {
