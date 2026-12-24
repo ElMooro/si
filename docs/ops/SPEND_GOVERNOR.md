@@ -336,3 +336,14 @@ revert of 48154a18), the EIA and Polygon banks at half the memory (peak use unde
 
 Proof: ops 17205 (2026-12-24): engine cap, run storm and write storm held and released on the canary, download fuse closed and opened on an
 unused bucket. Ops 17210: ten engine backups and forty archived files equal to the originals.
+
+### Later the same day - old access, old files (Khalid, 2026-12-24 16:00 UTC: "Do all three")
+
+* **Old research files** (ops 17221): 241,373 files (345 GB) of 60 days and older in 17 folders move to the storage class that gets cheaper by itself
+  when a file is not read; $2.41 once, about $3 a month less after 30 days, up to $5.94 after 90. Same address, same speed, nothing deleted. Undo:
+  `ops_17221_old_research_files.py --undo` (the rules before: `backups/lifecycle/before-ops-17221.json` in the private bucket).
+* **Old access** (ops 17222): 29 roles that nothing used hold no rights any more (the roles themselves stay), two old users without a key or password hold
+  none either, and the old liquidity engine's role holds only what the engine uses. Undo: `ops_17222_old_access.py --undo`.
+* **Our two regions only** (ops 17223): the engines' roles and the release sign-in may make or run nothing outside us-east-1 and us-west-2; reading,
+  listing and stopping engines stay possible everywhere, so the backstop still sees every region. An engine that ever needs a third region: add it to
+  `HOMES` in that script and run it again. Undo: `ops_17223_our_regions_only.py --undo`.
