@@ -3,7 +3,7 @@
   data/auction-lab.json          the page: the day's sales, every maturity now, tops and crises, the test, what is next
   data/auction-lab/history.json  every sale since October 1979 in columns (maturity chart, map, amounts sold)
   data/market-events.json        the shared dated list of tops, crashes and funding scares (aws/shared/market_events.py)
-  auction-lab-bank/v1/           private: S&P 500 closes since 1970, and the years before 1996, which never change (put there by ops 17302)
+  auction-lab-bank/v1/           private: S&P 500 closes since 1970, and the sales before 2001, which never change (put there by ops 17302)
 
 Called by the desk once its own packet is out; a failure here never touches the desk."""
 import gzip
@@ -92,14 +92,14 @@ def investor_months(early, bank):
 
 
 def run(s3, bucket, today, records, raw_rows, calendar, analyzed, buybacks, par_rows, fred, legacy, now=None, get=None):
-    """records: the desk's canonical rows since 1996; raw_rows: Treasury's own newest results; fred(id) -> {day: value}"""
+    """records: the desk's canonical rows since 1996 (those before early["until"] come from the bank, whole); raw_rows: Treasury's own newest results; fred(id) -> {day: value}"""
     t0, now, notes = time.time(), now or time.time(), []
     early = read(s3, bucket, EARLY)
     real = dict(early.get("real") or {})
     for ten, sid in (("5Y", "DFII5"), ("10Y", "DFII10"), ("20Y", "DFII20"), ("30Y", "DFII30")):
         for d, v in (fred(sid) or {}).items():
             real.setdefault(d, {})[ten] = v
-    rows = list(early["rows"]) + [q for q in A.rows([r for r in records if (r.get("auction_date") or "") <= today], par_rows, real) if q["d"] >= "1996-01-01"]
+    rows = list(early["rows"]) + [q for q in A.rows([r for r in records if (r.get("auction_date") or "") <= today], par_rows, real) if q["d"] >= early["until"]]
     nfci = sorted((fred("NFCI") or {}).items())
     if len(nfci) < 2000 or nfci[0][0] > "1975":
         raise ValueError("the money index came short: %d weeks" % len(nfci))

@@ -1201,6 +1201,7 @@ def lambda_handler(event, ctx):
         today_classes = ["none"]
 
     # composite history 1996-> (weekly; daily last 60d) with the detector's own live point appended
+    every_sale = {}                                             # all sales since 1996, whole: the auctions page's own documents need them
     composite, fingerprints = None, {"status": "unavailable", "episodes": [], "timeline": []}
     try:
         full = load_full_bank(force=bool(event.get("history")))
@@ -1213,6 +1214,7 @@ def lambda_handler(event, ctx):
         composite = build_composite_history(full.get("rows") or {}, fetch_fred_daily("DFF"), live, population_coverage=full.get("population_coverage") or [])
         try:
             full_norm = [norm_fd(r) for r in (full.get("rows") or {}).values() if isinstance(r, dict)]
+            every_sale = {rec_key(r): r for r in full_norm}
             full_norm = comparison_rows(full_norm, records.values(), today)
             fingerprints = auction_interpretation.crisis_fingerprints(full_norm, today)
             # percentile context from the complete 1996-> bank beats the 3-year desk bank
@@ -1314,7 +1316,8 @@ def lambda_handler(event, ctx):
     delivery = auction_delivery_store.publish(s3, BUCKET, out)
     # The Treasury auctions page's own documents (tops, crashes, every maturity). They come after the desk is out and can't fail it.
     try:
-        lab = al_run.run(s3, BUCKET, today, records.values(), td_rows, calendar_auctions, analyzed_all, bb_analyzed, par_rows, lambda sid: fetch_fred_daily(sid, 5000), td_legacy)
+        every_sale.update({k: r for k, r in records.items() if r.get("btc") is not None or k not in every_sale})
+        lab = al_run.run(s3, BUCKET, today, every_sale.values(), td_rows, calendar_auctions, analyzed_all, bb_analyzed, par_rows, lambda sid: fetch_fred_daily(sid, 5000), td_legacy)
     except Exception as e:
         lab = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
     print("[auction-lab] %s" % json.dumps(lab, default=str)[:1500])

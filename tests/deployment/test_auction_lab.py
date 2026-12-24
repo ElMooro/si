@@ -36,11 +36,11 @@ def test_the_page_comes_after_the_desk_and_cannot_fail_it():
     assert a < b and re.search(r'try:\n\s+lab = al_run\.run\(', code) and '"lab": lab' in code
 
 
-def test_the_kept_years_before_1996():
+def test_the_kept_years_before_2001():
     with open(os.path.join(ROOT, 'aws', 'ops', 'STAGED', 'ops_17302_early.json.gz'), 'rb') as fh:
         d = json.loads(gzip.decompress(fh.read()))
     rows = d['rows']
-    assert len(rows) == 2603 and rows[0]['d'] == '1979-10-31' and rows[-1]['d'] < '1996-01-01'
+    assert len(rows) == 3394 and rows[0]['d'] == '1979-10-31' and rows[-1]['d'] < d['until'] == '2001-01-01'
     assert all(q['bn'] > 0 and q['k'] in 'BCTF' for q in rows) and d['ic']['notes'][0][0] == '2000-01' and d['ic']['notes'][-1][0] <= '2009-09'
 
 
