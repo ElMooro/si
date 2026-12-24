@@ -1,6 +1,6 @@
 """justhodl-research-backtest -- audit 2026-09-08 INST-11 tests (no AWS)."""
 from __future__ import annotations
-import importlib.util, sys, types
+import importlib.util, sys, types, urllib.parse
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "source" / "lambda_function.py"
@@ -140,6 +140,23 @@ def test_one_failed_spy_quote_does_not_blank_the_benchmark(mod):
     h={'2026-10-09':660.0,'2026-10-10':661.5}
     assert mod.benchmark_now(662.0,h)==(662.0,'quote')
     assert mod.benchmark_now(None,h)==(661.5,'close of 2026-10-10') and mod.benchmark_now(None,{})==(None,None)
+
+
+def test_peer_price_cache_is_not_read_as_research(mod):
+    page={"Contents":[{"Key":k} for k in ("equity-research/AAPL.json","equity-research/industry2/AAPL.json","equity-research/manifest.json")]}
+    local=_load()
+    local.s3=types.SimpleNamespace(get_paginator=lambda name:types.SimpleNamespace(paginate=lambda **kw:[page]))
+    assert local.list_keys_under("equity-research/")==["equity-research/AAPL.json"]
+
+
+def test_batch_prices_ask_a_hundred_at_a_time_and_skip_blanks(mod):
+    local=_load(); local.FMP_KEY="k"; asked=[]
+    def fake(url,timeout=15):
+        syms=urllib.parse.unquote(url.split("symbols=")[1].split("&")[0]).split(","); asked.append(len(syms))
+        return [{"symbol":x,"price":0 if x=="T7" else 2} for x in syms]
+    local.http_get_json=fake
+    got=local.batch_prices(["T%d"%i for i in range(250)])
+    assert sorted(asked)==[50,100,100] and len(got)==249 and "T7" not in got and got["T8"]==2.0
 
 
 if __name__ == "__main__":

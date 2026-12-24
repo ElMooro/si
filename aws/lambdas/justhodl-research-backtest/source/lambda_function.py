@@ -30,6 +30,7 @@ import os
 import time
 import urllib.request
 import urllib.error
+import urllib.parse
 from datetime import datetime, timezone
 from typing import Optional
 from concurrent.futures import ThreadPoolExecutor
@@ -38,6 +39,7 @@ import boto3
 
 S3_BUCKET = "justhodl-dashboard-live"
 RESEARCH_PREFIX = "equity-research/"
+PRICE_CACHE_PREFIX = "equity-research/industry2/"
 HISTORY_PREFIX = "equity-research-history/"
 CRITIQUE_PREFIX = "equity-critique/"
 OUTPUT_KEY = "analytics/backtest_results.json"
@@ -46,6 +48,7 @@ FMP_KEY = os.environ.get("FMP_KEY", "")
 FMP_BASE = "https://financialmodelingprep.com/stable"
 
 s3 = boto3.client("s3", region_name="us-east-1")
+SINGLE_QUOTES_MAX = 400   # tickers the batch quote leaves out are asked one by one, up to this many
 _document_cache = {}
 _key_cache = {}
 _deadline = None
@@ -79,6 +82,24 @@ def get_current_price(ticker: str) -> Optional[float]:
     return None
 
 
+def batch_prices(tickers: list) -> dict:
+    """The same FMP quote price, 100 tickers to a request instead of one."""
+    if not FMP_KEY:
+        return {}
+    parts = [tickers[i:i + 100] for i in range(0, len(tickers), 100)]
+
+    def one(part):
+        return http_get_json(f"{FMP_BASE}/batch-quote?symbols={urllib.parse.quote(','.join(part))}&apikey={FMP_KEY}")
+
+    out = {}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for rows in pool.map(one, parts):
+            for row in rows if isinstance(rows, list) else []:
+                if isinstance(row, dict) and row.get("symbol") and row.get("price"):
+                    out[row["symbol"]] = float(row["price"])
+    return out
+
+
 def days_between(iso_a: str, iso_b: str) -> int:
     """Days between two ISO datetimes."""
     try:
@@ -108,7 +129,10 @@ def list_keys_under(prefix: str) -> list:
     for page in pag.paginate(Bucket=S3_BUCKET, Prefix=prefix):
         for obj in (page.get("Contents") or []):
             k = obj["Key"]
-            if k.endswith(".json") and not k.endswith("manifest.json"):
+            # equity-research/industry2/ is the research desk's peer price cache (15,611 files, 8.7 GB
+            # on 2026-12-24), not research calls: reading it took the whole 15 minutes every day, so
+            # nothing was published after Oct 12.
+            if k.endswith(".json") and not k.endswith("manifest.json") and not k.startswith(PRICE_CACHE_PREFIX):
                 keys.append(k)
     _key_cache[prefix] = keys
     return keys
@@ -554,12 +578,15 @@ def lambda_handler(event, context):
             ga = doc.get("generated_at")
             if ga and (earliest_gen is None or ga < earliest_gen):
                 earliest_gen = ga
+    print(f"[backtest] {len(research_keys)} research files read in {round(time.time()-t0,1)}s")
     print(f"[backtest] universe: {len(universe)} unique tickers; earliest research: {earliest_gen}")
 
     # 2. Fetch current prices for all tickers + SPY
+    tickers=sorted(universe | {"SPY"})
+    prices=batch_prices(tickers)
+    unpriced=[ticker for ticker in tickers if ticker not in prices][:SINGLE_QUOTES_MAX]
     with ThreadPoolExecutor(max_workers=4) as pool:
-        tickers=sorted(universe | {"SPY"})
-        prices=dict(zip(tickers,pool.map(get_current_price,tickers)))
+        prices.update({t:p for t,p in zip(unpriced,pool.map(get_current_price,unpriced)) if p is not None})
     now_prices={ticker:prices[ticker] for ticker in universe if prices.get(ticker) is not None}
     spy_now=prices.get("SPY")
     print(f"[backtest] price coverage {len(now_prices)}/{len(universe)}")
