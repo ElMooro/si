@@ -13,7 +13,7 @@ FIX = "f0efae0a"
 STAGES = [
     [("nasdaq-datalink-agent", FIX), ("eia-energy-agent", "69e3bc6b"), ("bea-economic-agent", "fca57385"), ("justhodl-boom-stage", FIX),
      ("justhodl-asia-leads", FIX), ("justhodl-sovereign-stress", "18d9a463"), ("justhodl-etf-census", "5c696f06")],
-    [("justhodl-market-machine", FIX)],
+    [("justhodl-market-machine", "1a2b5269")],
 ]
 
 with report("ops_16218_last_round") as r:
