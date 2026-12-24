@@ -117,6 +117,16 @@
       { type: 'rank', w: 4, title: 'Which desk has the money', read: 'Share of capital', f: F.pct(0), rows: byDesc(D, 'v').map(function (r) { return { n: r.n, v: r.v, t: r.t, c: 'acc' }; }) }] };
   } });
 
+  /* Pegged currencies: how close each one is to the edge of its band */
+  E.add('part-pegs.html', { docs: ['data/fiat-peg-monitor.json'], view: function (d) {
+    var nm = { HKD: 'Hong Kong dollar', DKK: 'Danish krone', CNY: 'Chinese yuan', SAR: 'Saudi riyal', AED: 'UAE dirham', QAR: 'Qatari riyal' };
+    var R = byDesc(rowsOf(d && d.pegs).filter(function (r) { return r && has(r.pressure); }), 'pressure'); if (R.length < 3) return null;
+    function edge(r) { return r.type === 'band' && has(r.distance_to_weak_edge_pct) ? fmt(r.distance_to_weak_edge_pct, 2) + '% from the weak edge of its band' : has(r.deviation_pct) ? (Math.abs(r.deviation_pct) < 0.005 ? 'on its peg' : fmt(Math.abs(r.deviation_pct), 3) + '% off its peg') : has(r.soft_weak_level) ? 'managed, worry starts near ' + fmt(r.soft_weak_level, 2) : ''; }
+    var t = R[0], hot = R.filter(function (r) { return r.pressure >= 60; });
+    return { read: (hot.length ? 'The ' + (nm[t.ccy] || t.ccy) + ' is the peg under most pressure, at ' + fmt(t.spot, 4) + ' to the dollar' + (edge(t) ? ', ' + edge(t) : '') + '.' : 'No peg is under pressure.') + (hot.length === 1 ? ' The next is the ' + (nm[R[1].ccy] || R[1].ccy) + ', at ' + fmt(R[1].pressure, 0) + ' of 100.' : ''), panels: [
+      { type: 'rank', w: 12, title: 'Pressure on each peg', read: 'From 0, on its peg, to 100, at the edge of its band', f: F.n(0), noCut: true, rows: R.map(function (r) { return { n: (nm[r.ccy] || r.ccy) + (edge(r) ? ', ' + edge(r) : ''), v: r.pressure, c: r.pressure >= 60 ? 'dn' : r.pressure >= 40 ? 'warn' : 'up' }; }) }] };
+  } });
+
   /* Where the model book's profit came from */
   E.add('pnl-attribution.html', { docs: ['data/pnl-attribution.json'], view: function (d) {
     var A = rowsOf(d && d.attribution_by_desk).filter(function (r) { return has(r.contribution_pct); }), q = rowsOf(d && d.equity_curve).filter(function (r) { return has(r.firm_cum_pct); }), f = (d && d.firm) || {}, al = (d && d.allocation_effect) || {}; if (!A.length || !q.length) return null;

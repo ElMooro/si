@@ -271,5 +271,8 @@
     "momentum.html": {"id": "more", "name": "More tables", "asks": "Smaller pages that only had tables: every figure they held", "docs": [["data/momentum-breakout.json", "justhodl-momentum-breakout"]]},
     "crisis-score.html": {"id": "more", "name": "More tables", "asks": "Smaller pages that only had tables: every figure they held", "docs": [["data/calibration-fleet.json", "justhodl-calibration-fleet"], ["data/calibration-fleet-history.json", "justhodl-calibration-fleet"]]},
     "risk-engine.html": {"id": "more", "name": "More tables", "asks": "Smaller pages that only had tables: every figure they held", "docs": [["data/hedge-pnl.json", "justhodl-hedge-pnl"], ["data/hedge-pnl-history.json", "justhodl-hedge-pnl"]]}
+  },
+  "new": {
+    "fx-matrix.html": {"id": "pegs", "name": "Currency pegs", "asks": "Which pegged currencies are under pressure?", "docs": [["data/fiat-peg-monitor.json", "justhodl-fiat-peg-monitor"]], "from": "part-pegs.html"}
   }
 }

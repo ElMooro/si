@@ -176,6 +176,9 @@ def parts_of(pages, path=PARTS):
     for home, part in book["more"].items():
         if any(new.split("?")[0] == "/" + home for new in pages.values()):
             homes.setdefault(home, []).append(dict(part, **{"from": home, "view": False}))
+    # figures an engine kept that no page showed: a part with a picture of its own and no old address
+    for home, part in book.get("new", {}).items():
+        homes.setdefault(home, []).append(dict(part, view=True))
     for home, rows in homes.items():
         ids = [r["id"] for r in rows]
         if len(set(ids)) != len(ids):

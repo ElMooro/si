@@ -30,7 +30,8 @@ test('every part says what it answers, has its picture, and names documents of i
     assert.match(p.id, /^[a-z0-9-]+$/); assert.ok(p.name.length <= 40 && !/[\u2013\u2014_]/.test(p.name + p.asks), old + ': ' + p.name);
     assert.match(p.asks, /\?$/, old); assert.ok(E.PAGES[old], old + ' has a picture');
   }
-  for (const p of [...Object.values(book.parts), ...Object.values(book.more)]) for (const d of p.docs) assert.match(d[0], /^[a-zA-Z0-9_][\w./-]+\.json$/);
+  for (const p of [...Object.values(book.parts), ...Object.values(book.more), ...Object.values(book.new)]) for (const d of p.docs) assert.match(d[0], /^[a-zA-Z0-9_][\w./-]+\.json$/);
+  for (const [home, p] of Object.entries(book.new)) { assert.ok(fs.existsSync(path.join(ROOT, home)) && E.PAGES[p.from], home); assert.match(p.asks, /\?$/); }
   for (const p of ['khalid.html', 'khalidrisk.html', 'index.html', 'chart.html']) assert.ok(!pages[p] && !Object.values(pages).some(t => t.split('?')[0] === '/' + p), p);
 });
 
@@ -73,11 +74,11 @@ test('the build step forwards, relinks and unlists, and leaves everything else a
     let n = 0;
     for (const to of new Set(Object.values(pages).map(t => t.split('?')[0].slice(1)))) {
       const page = out(to), tags = page.match(/<script type="application\/json" id="jh-folds">([\s\S]*?)<\/script>\n<script src="\/jh-fold.js" defer><\/script>/g) || [];
-      const want = Object.keys(pages).filter(o => book.parts[o] && pages[o].startsWith('/' + to + '?')).length + (book.more[to] ? 1 : 0);
+      const want = Object.keys(pages).filter(o => book.parts[o] && pages[o].startsWith('/' + to + '?')).length + (book.more[to] ? 1 : 0) + (book.new[to] ? 1 : 0);
       assert.equal(tags.length, want ? 1 : 0, to);
       if (want) { const d = JSON.parse(/id="jh-folds">([\s\S]*?)<\/script>/.exec(tags[0])[1]); assert.equal(d.parts.length, want, to); assert.equal(d.home, to); n += want; }
     }
-    assert.equal(n, Object.keys(book.parts).length + Object.keys(book.more).length);
+    assert.equal(n, Object.keys(book.parts).length + Object.keys(book.more).length + Object.keys(book.new).length);
     for (const f of ['brief.html', '13f.html']) assert.ok(!Object.keys(pages).some(old => new RegExp('href="/?' + old.replace('.', '\\.') + '"').test(out(f))), f);
   } finally { fs.rmSync(site, { recursive: true, force: true }); }
 });
