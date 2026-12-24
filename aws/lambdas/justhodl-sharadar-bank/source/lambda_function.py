@@ -1,4 +1,4 @@
-"""justhodl-sharadar-bank 2.0.0 - keeps Khalid's private Sharadar bank current, once a day.
+"""justhodl-sharadar-bank 2.0.1 - keeps Khalid's private Sharadar bank current, once a day.
 
 Khalid, 2026-12-15: "Ok i signed up for sharadar"; 2026-12-24: "Anymore critical data we need ... especially institutional
 data and institutional buying and selling".  2.0.0 (Dec 24 2026) reads Sharadar's own service (sharadar_api), where his
@@ -6,7 +6,7 @@ bundle was bought; every version before it asked Nasdaq Data Link, which does no
 Licensed for personal use, so every figure stays under the private sharadar-bank/ prefix; the public
 data/sharadar.json carries only access, counts and freshness.
 
-Each run (about 40 small calls, one a second at most):
+Each run (about 90 small calls, one a second at most):
   1. access check (one call): paid | sample | none. Anything but paid writes the summary and stops.
   2. reference tables: TICKERS (listed and delisted), SP500 membership history, ACTIONS and EVENTS of the last weeks merged.
   3. SEP (stocks), SFP (funds) and DAILY (valuations) since the last banked day (10 days at least), one file a day.
@@ -22,7 +22,7 @@ import time
 
 import sharadar_bank as B
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"   # 2.0.1: day-by-day questions and bulk files, never a question over several pages
 
 
 def _iso(d):
@@ -64,7 +64,7 @@ def run(now=None, s3=None):
             steps[name] = {"error": str(e)[:160]}
 
     def days(table, cols):
-        got = B.bank_days(s3, table, B.query(table, {"date.gte": since}), cols)
+        got = B.bank_days(s3, table, B.query_days(table, since, _iso(today)), cols)
         if got:
             k = "%s_last_day" % table.lower()
             st[k] = max(max(got), st.get(k) or "")
@@ -76,18 +76,18 @@ def run(now=None, s3=None):
         return {"rows": len(rows), "tickers": B.bank_sf1(s3, rows)}
 
     def sf2():
-        got = B.bank_insiders(s3, B.query("SF2", {"date.gte": since}))
+        got = B.bank_insiders(s3, B.query_days("SF2", since, _iso(today)))
         return {"months": len(got), "rows_last_month": got[max(got)] if got else 0}
 
     def sf3(table):
         q = quarter_ends(today, 2)
-        got = B.bank_13f(s3, table, (r for d in q for r in B.query(table, {"date.gte": d, "date.lte": d})))
+        got = B.bank_13f(s3, table, (r for r in B.bulk(table, "5") if (r.get("calendardate") or "")[:10] in q))
         return {"quarters": len(got), "last_quarter": max(got) if got else None, "rows_last_quarter": got[max(got)] if got else 0}
 
     step("tickers", lambda: B.bank_tickers(s3))
-    step("sp500", lambda: B.bank_sp500(s3))
-    step("actions", lambda: B.bank_actions(s3, B.query("ACTIONS", {"date.gte": _iso(today - timedelta(days=45))}), merge=True))
-    step("events", lambda: B.bank_events(s3, B.query("EVENTS", {"date.gte": since}), merge=True))
+    step("sp500", lambda: B.bank_sp500(s3, B.query("SP500", {"date.gte": _iso(today - timedelta(days=40))}), merge=True))
+    step("actions", lambda: B.bank_actions(s3, B.query_days("ACTIONS", _iso(today - timedelta(days=14)), _iso(today)), merge=True))
+    step("events", lambda: B.bank_events(s3, B.query_days("EVENTS", since, _iso(today)), merge=True))
     step("sep", lambda: days("SEP", B.SEP_COLS))
     step("sfp", lambda: days("SFP", B.SEP_COLS))
     step("daily", lambda: days("DAILY", B.DAILY_COLS))

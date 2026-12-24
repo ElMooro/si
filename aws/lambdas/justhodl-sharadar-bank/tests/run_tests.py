@@ -50,14 +50,17 @@ class FakeS3:
 NOW = datetime(2026, 12, 16, 11, 40, tzinfo=timezone.utc)
 
 
+CROWD = ["Z%03d" % i for i in range(490)]
+
+
 def fake_query(table, params, per_page=10000, max_pages=200):
     if table == "TICKERS":
         return iter([{"table": "SEP", "ticker": "AAPL", "isdelisted": "N", "lastpricedate": "2026-12-15"},
                      {"table": "SEP", "ticker": "GONE", "isdelisted": "Y", "lastpricedate": "2026-11-20"},
                      {"table": "SFP", "ticker": "SPY", "isdelisted": "N"}])
     if table == "SP500":
-        return iter([{"date": "2026-12-15", "action": "current", "ticker": "AAPL"},
-                     {"date": "2026-12-15", "action": "current", "ticker": "NEWCO"},
+        return iter([{"date": "2026-12-15", "action": "current", "ticker": t} for t in ["AAPL", "NEWCO"] + CROWD] + [
+                     {"date": "2026-12-14", "action": "current", "ticker": "STALE"},
                      {"date": "2026-11-01", "action": "added", "ticker": "NEWCO", "name": "New Co"},
                      {"date": "2026-11-01", "action": "removed", "ticker": "GONE", "name": "Gone Inc"}])
     if table == "ACTIONS":
@@ -77,12 +80,6 @@ def fake_query(table, params, per_page=10000, max_pages=200):
     if table == "SF2":
         return iter([{"ticker": "AAPL", "filingdate": "2026-12-15", "formtype": "4", "ownername": "DOE JANE", "rownum": "1",
                       "transactioncode": "P", "transactionshares": 100, "transactionvalue": 27777}])
-    if table in ("SF3A", "SF3B"):
-        d = params["date.gte"]
-        if d != "2026-09-30":
-            return iter([])
-        r = {"calendardate": d, "ticker": "AAPL", "investorid": "7", "shrholders": 5555, "shrvalue": 3131313}
-        return iter([r])
     if table == "SF1":
         if params.get("dimension") == "ARQ":
             return iter([{"dimension": "ARQ", "ticker": "AAPL", "calendardate": "2026-09-30", "datekey": "2026-10-30",
@@ -91,6 +88,14 @@ def fake_query(table, params, per_page=10000, max_pages=200):
                           "revenue": "90"}])
         return iter([])
     return iter([])
+
+
+def fake_bulk(table, years="full"):
+    if table == "TICKERS":
+        return fake_query("TICKERS", {})
+    assert table in ("SF3A", "SF3B") and years == "5"
+    return iter([{"calendardate": d, "ticker": "AAPL", "investorid": "7", "shrholders": 5555, "shrvalue": 3131313}
+                 for d in ("2025-12-31", "2026-09-30")])
 
 
 class Bank(unittest.TestCase):
@@ -109,7 +114,8 @@ class Bank(unittest.TestCase):
         self.assertEqual(s3.doc("data/sharadar.json")["access"], "sample")
 
     def paid(self, s3, now=NOW):
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query):
+        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
+                patch.object(B, "bulk", side_effect=fake_bulk):
             return E.run(now, s3)
 
     def test_paid_run(self):
@@ -132,9 +138,9 @@ class Bank(unittest.TestCase):
         self.assertEqual(out["steps"]["sf3b"]["last_quarter"], "2026-09-30")
 
         # point in time
-        self.assertEqual(PIT.members_on("2026-12-15", s3), ["AAPL", "NEWCO"])
+        self.assertEqual(PIT.members_on("2026-12-15", s3), ["AAPL", "NEWCO"] + CROWD)
         PIT._CACHE.clear()
-        self.assertEqual(PIT.members_on("2026-10-15", s3), ["AAPL", "GONE"])
+        self.assertEqual(PIT.members_on("2026-10-15", s3), ["AAPL", "GONE"] + CROWD)
         self.assertEqual(PIT.prices_on("2026-12-14", "sep", s3)["AAPL"]["close"], 1.5)
         self.assertEqual(PIT.financials_known("AAPL", "2026-10-29", s3)["calendardate"], "2026-06-30")
         self.assertEqual(PIT.financials_known("AAPL", "2026-10-30", s3)["revenue"], 100)
@@ -147,6 +153,19 @@ class Bank(unittest.TestCase):
         self.assertEqual(len(s3.doc("sharadar-bank/sf2/m/2026-12.json.gz")["rows"]), 1)
         self.assertEqual(len(s3.doc("sharadar-bank/actions.json.gz")["rows"]), 1)
 
+    def test_a_short_window_never_shortens_the_history(self):
+        s3 = FakeS3()
+        B.bank_sp500(s3, [{"date": "1957-03-04", "action": "added", "ticker": "OLD"}, {"date": "2026-11-01", "action": "added", "ticker": "NEWCO", "name": "New Co"}])
+        B.bank_actions(s3, [{"date": "2001-01-01", "action": "relation", "ticker": "A", "contraticker": c, "value": "2.0"} for c in "BC"])
+        self.paid(s3)
+        ch = s3.doc("sharadar-bank/sp500.json")["changes"]
+        self.assertEqual((ch[0][2], len(ch)), ("OLD", 3))
+        self.assertEqual(len(s3.doc("sharadar-bank/actions.json.gz")["rows"]), 3)         # two of one kind on one day both stay
+        self.paid(s3)
+        self.assertEqual(len(s3.doc("sharadar-bank/actions.json.gz")["rows"]), 3)
+        with self.assertRaises(RuntimeError):
+            B.bank_sp500(s3, [{"date": "2026-12-16", "action": "current", "ticker": "AAPL"}], merge=True)
+
     def test_one_failing_table_does_not_stop_the_rest(self):
         s3 = FakeS3()
 
@@ -154,7 +173,8 @@ class Bank(unittest.TestCase):
             if table == "SFP":
                 raise RuntimeError("Sharadar HTTP 500 on SFP")
             return fake_query(table, params)
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=q):
+        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=q), \
+                patch.object(B, "bulk", side_effect=fake_bulk):
             out = E.run(NOW, s3)
         self.assertIn("error", out["steps"]["sfp"])
         self.assertEqual(out["steps"]["daily"]["last_day"], "2026-12-15")
@@ -167,7 +187,8 @@ class Bank(unittest.TestCase):
         def q(table, params, **kw):
             asked.append((table, params.get("date.gte")))
             return fake_query(table, params)
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=q):
+        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=q), \
+                patch.object(B, "bulk", side_effect=fake_bulk):
             E.run(NOW, s3)
         self.assertIn(("SEP", "2026-11-20"), asked)
 

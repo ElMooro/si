@@ -19,8 +19,8 @@ def main():
     s3 = boto3.client("s3", region_name="us-east-1")
     with report("ops_16604_sharadar_bank_live") as r:
         src = (ROOT / "aws/lambdas" / FN / "source/lambda_function.py").read_text()
-        if 'VERSION = "2.0.0"' not in src:
-            r.fail("main does not carry 2.0.0")
+        if 'VERSION = "2.0.1"' not in src:
+            r.fail("main does not carry 2.0.1")
             sys.exit(1)
         z = H.build_zip(ROOT / "aws" / "lambdas" / FN / "source")
         lam.update_function_code(FunctionName=FN, ZipFile=z)
@@ -42,9 +42,11 @@ def main():
         r.log("access %s, stocks %s, funds %s, valuations %s" % (d["access"], d["stocks_last_day"], d["funds_last_day"], d["valuations_last_day"]))
         r.log("counts %s" % json.dumps(d["counts"]))
         r.log("errors %s" % json.dumps(d["errors"]))
+        n = (d.get("history") or {}).get("sp500") or {}
+        r.log("S&P 500 changes kept %s of %s, first %s" % (d["counts"]["sp500"]["changes"], n.get("changes"), d["counts"]["sp500"]["first_change"]))
         sch = boto3.client("scheduler", region_name="us-east-1").get_schedule(Name="justhodl-sharadar-bank-daily")
         r.kv(schedule=sch["ScheduleExpression"], state=sch["State"])
-        ok = d["access"] == "paid" and d["version"] == "2.0.0" and not d["errors"]
+        ok = d["access"] == "paid" and d["version"].startswith("2.0.1") and not d["errors"] and d["counts"]["sp500"]["changes"] >= 1995
         (r.ok if ok else r.fail)("daily bank %s" % ("live" if ok else "needs a look"))
         if not ok:
             sys.exit(1)

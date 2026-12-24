@@ -42,7 +42,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import sharadar_api as SA
 
@@ -66,8 +66,24 @@ key, access, release = SA.key, SA.access, SA.release
 
 
 def query(table, params, per_page=10000, max_pages=200):
-    """Paged rows of a table under its usual code (SEP, SF1, SF2, SF3A ...), with the column names this bank uses."""
+    """Paged rows of a table under its usual code (SEP, SF1, SF2, SF3A ...), with the column names this bank uses.
+    The service promises no fixed order, so a question answered over several pages can repeat rows and miss others:
+    ask day by day (query_days) or take the bulk file for anything that could pass per_page rows."""
     return SA.rows(table, params, per_page=per_page, max_pages=max_pages)
+
+
+def query_days(table, first, last, **params):
+    """One question a day, each small enough for one page."""
+    d, end = date.fromisoformat(first), date.fromisoformat(last)
+    while d <= end:
+        if table not in ("SEP", "SFP", "DAILY") or d.weekday() < 5:
+            yield from query(table, dict(params, **{"date.gte": d.isoformat(), "date.lte": d.isoformat()}))
+        d += timedelta(days=1)
+
+
+def bulk(table, years="full"):
+    """Every row of a table from its zipped bulk file."""
+    return SA.bulk_rows(table, years)
 
 
 # ---------------------------------------------------------------- storage
@@ -131,7 +147,7 @@ def bank_days(s3, table, rows, cols, merge=True):
 
 
 def bank_tickers(s3, rows=None):
-    rows = list(rows if rows is not None else query("TICKERS", {}, max_pages=100))
+    rows = list(rows if rows is not None else bulk("TICKERS"))
     doc = {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "columns": list(TICKER_COLS),
            "source": "Sharadar (sharadar.com), Khalid's subscription", "rows": []}
     for r in rows:
@@ -144,11 +160,20 @@ def bank_tickers(s3, rows=None):
     return {"rows": len(rows), "by_table": n, "delisted_stocks": dead}
 
 
-def bank_sp500(s3, rows=None):
-    rows = list(rows if rows is not None else query("SP500", {}, max_pages=20))
+def bank_sp500(s3, rows, merge=False):
+    """merge=True adds a recent window's changes to the banked list instead of replacing it."""
+    rows = list(rows)
     changes = sorted(([r.get("date"), r.get("action"), r.get("ticker"), r.get("name"), r.get("contraticker"),
                        r.get("note")] for r in rows if r.get("action") in ("added", "removed")), key=lambda x: (x[0], x[1]))
     cur_rows = [r for r in rows if r.get("action") == "current"]
+    if merge:
+        old = get_json(s3, "sharadar-bank/sp500.json", {}) or {}
+        have = {tuple(str(v) for v in x[:3]) for x in changes}
+        changes = sorted([x for x in old.get("changes") or [] if tuple(str(v) for v in x[:3]) not in have] + changes, key=lambda x: (x[0], x[1]))
+        day = max((r.get("date") or "" for r in cur_rows), default="")
+        cur_rows = [r for r in cur_rows if r.get("date") == day]
+        if len(cur_rows) < 480:
+            raise RuntimeError("only %d current S&P 500 members came; the banked list stays" % len(cur_rows))
     current = sorted({r.get("ticker") for r in cur_rows})
     doc = {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
            "source": "Sharadar SP500 (sharadar.com), Khalid's subscription",
@@ -162,14 +187,15 @@ def bank_sp500(s3, rows=None):
 
 def bank_actions(s3, rows=None, merge=False):
     """Corporate actions; merge=True adds rows (a recent window) to the banked list instead of replacing it."""
-    rows = list(rows if rows is not None else query("ACTIONS", {}, max_pages=200))
+    rows = list(rows if rows is not None else bulk("ACTIONS"))
     cols = ["date", "action", "ticker", "name", "value", "contraticker", "contraname"]
-    new = [[r.get(c) or None for c in cols] for r in rows]
+    new = [[num(r.get(c)) if c == "value" else r.get(c) or None for c in cols] for r in rows]
     if merge:
         old = (get_json(s3, "sharadar-bank/actions.json.gz", {}) or {}).get("rows") or []
-        seen = {tuple(x[:3]): x for x in old}
+        full = lambda x: tuple(str(v) for v in x)  # noqa: E731  - one day can hold several rows of one kind for one company
+        seen = {full(x): x for x in old}
         for x in new:
-            seen[tuple(x[:3])] = x
+            seen[full(x)] = x
         new = list(seen.values())
     doc = {"as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "columns": cols,
            "source": "Sharadar ACTIONS (sharadar.com), Khalid's subscription",
