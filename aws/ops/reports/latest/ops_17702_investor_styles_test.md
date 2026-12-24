@@ -1,48 +1,26 @@
-- `19:35:16` inputs 14 s: 7290 days, 348 months, 45 funds and lines
-- `19:36:07` companies read and digested 64 s: 5642; events {'pivot': 63742, 'breakout': 19648, 'strength': 97260}
+- `19:41:51` inputs 19 s: 7290 days, 348 months, 45 funds and lines
+- `19:42:52` companies read and digested 80 s: 5642; events {'pivot': 63742, 'breakout': 19648, 'strength': 97260}
 **Status:** success  
-**Duration:** 70.2s  
-**Finished:** 2026-12-24T19:36:13+00:00  
+**Duration:** 102.0s  
+**Finished:** 2026-12-24T19:43:14+00:00  
 
 ## Log
-- `19:36:09` ranked 67 s; companies a month 1483 to 1500
-- `19:36:10`   druckenmiller run 1 s: 354 finished positions, 1 open, value 14.44
-- `19:36:10`   livermore run 1 s: 552 finished positions, 4 open, value 1.38
-- `19:36:11`   burry run 1 s: 775 finished positions, 9 open, value 6.67
-- `19:36:11`   buffett run 1 s: 45 finished positions, 10 open, value 13.73
-- `19:36:11`   wyckoff run 2 s: 887 finished positions, 7 open, value 4.46
-- `19:36:11`   soros run 2 s: 162 finished positions, 4 open, value 6.11
-- `19:36:12`   oneil run 2 s: 34 finished positions, 0 open, value 2.09
-- `19:36:12`   greenblatt run 2 s: 790 finished positions, 29 open, value 8.37
-- `19:36:12`   graham run 3 s: 389 finished positions, 30 open, value 5.39
-- `19:36:12`   dalio run 3 s: 0 finished positions, 8 open, value 3.73
-- `19:36:12`   lynch run 3 s: 184 finished positions, 10 open, value 9.99
-- `19:36:12`   jones run 3 s: 704 finished positions, 2 open, value 7.57
-- `19:36:13`   turtles run 3 s: 1509 finished positions, 4 open, value 2.01
-- `19:36:13` S&P 500 worst fall -0.552; mix worst -0.314
-- `19:36:13` buffett [weak] worst -0.600 | 2000-2026 10.6% v 8.0% sh 0.54 v 0.46 t 1.27 vol 0.179 | 2000-2010 7.3% v 0.4% sh 0.34 v -0.05 t 1.83 vol 0.184 | 2011-2026 12.9% v 13.7% sh 0.69 v 0.87 t -0.05 vol 0.176
-- `19:36:13`     {"n": 45, "open": 10, "won": 0.7111, "avg_win": 1.6402, "avg_loss": -0.5677, "middle_days": 1029, "shorts": 0, "short_avg": null, "exits": {"price far above value": {"n": 23, "avg": 1.6162, "won": 0.8696}, "business weakened": {"n": 8, "avg": -0.2803, "won": 0.375}, "left the exchange": {"n": 8, "avg": -0.0527, "won": 0.5}, "too much debt": {"n": 6, "avg": 1.7663, "won": 0.8333}}}
-- `19:36:13` druckenmiller [weak] worst -0.409 | 2000-2026 10.2% v 8.0% sh 0.51 v 0.46 t 0.68 vol 0.184 | 2000-2010 9.2% v 0.4% sh 0.44 v -0.05 t 1.59 vol 0.180 | 2011-2026 10.9% v 13.7% sh 0.56 v 0.87 t -0.35 vol 0.187
-- `19:36:13`     {"n": 354, "open": 1, "won": 0.5198, "avg_win": 0.2073, "avg_loss": -0.1039, "middle_days": 44, "shorts": 12, "short_avg": -0.0487, "exits": {"liquidity turned": {"n": 184, "avg": 0.0885, "won": 0.5924}, "the reason changed": {"n": 85, "avg": 0.0509, "won": 0.5647}, "leadership lost": {"n": 80, "avg": -0.0105, "won": 0.3125}, "left the exchange": {"n": 5, "avg": 0.1406, "won": 0.4}}}
-- `19:36:13` soros [weak] worst -0.322 | 2000-2026 7.0% v 8.0% sh 0.46 v 0.46 t -0.47 vol 0.120 | 2000-2010 4.5% v 0.4% sh 0.24 v -0.05 t 0.62 vol 0.105 | 2011-2026 8.7% v 13.7% sh 0.58 v 0.87 t -1.29 vol 0.130
-- `19:36:13`     {"n": 162, "open": 4, "won": 0.463, "avg_win": 0.1716, "avg_loss": -0.0645, "middle_days": 83, "shorts": 22, "short_avg": 0.0024, "exits": {"twilight": {"n": 140, "avg": 0.0514, "won": 0.4929}, "the bust has run": {"n": 22, "avg": 0.0024, "won": 0.2727}}}
-- `19:36:13` livermore [weak] worst -0.362 | 2000-2026 1.3% v 8.0% sh 0.0 v 0.46 t -2.14 vol 0.118 | 2000-2010 0.3% v 0.4% sh -0.1 v -0.05 t -0.1 vol 0.131 | 2011-2026 2.1% v 13.7% sh 0.09 v 0.87 t -3.11 vol 0.109
-- `19:36:13`     {"n": 552, "open": 4, "won": 0.2029, "avg_win": 0.1569, "avg_loss": -0.0901, "middle_days": 26, "shorts": 17, "short_avg": -0.0188, "exits": {"ten percent against it": {"n": 193, "avg": -0.1282, "won": 0.0155}, "danger signal": {"n": 125, "avg": 0.0156, "won": 0.416}, "last reaction broken": {"n": 106, "avg": 0.0693, "won": 0.3962}, "the pivot failed": {"n": 103, "avg": -0.0643, "won": 0.0485}, "the fall is over": {"n": 16, "avg": -0.0152, "won": 0.25}, "left the exchange": {"n": 9, "avg": 0.0271, "won": 0.6667}}}
-- `19:36:13` wyckoff [weak] worst -0.383 | 2000-2026 6.0% v 8.0% sh 0.34 v 0.46 t -0.74 vol 0.145 | 2000-2010 7.6% v 0.4% sh 0.42 v -0.05 t 1.5 vol 0.140 | 2011-2026 5.0% v 13.7% sh 0.29 v 0.87 t -2.39 vol 0.148
-- `19:36:13`     {"n": 887, "open": 7, "won": 0.4047, "avg_win": 0.1984, "avg_loss": -0.0929, "middle_days": 56, "shorts": 0, "short_avg": null, "exits": {"under the stop": {"n": 437, "avg": 0.0429, "won": 0.4073}, "selling tests": {"n": 411, "avg": -0.0142, "won": 0.3552}, "left the exchange": {"n": 30, "avg": 0.0724, "won": 0.8667}, "target met, supply appears": {"n": 9, "avg": 0.7855, "won": 1.0}}}
-- `19:36:13` burry [weak] worst -0.516 | 2000-2026 7.5% v 8.0% sh 0.41 v 0.46 t -0.17 vol 0.159 | 2000-2010 7.7% v 0.4% sh 0.38 v -0.05 t 1.94 vol 0.164 | 2011-2026 7.3% v 13.7% sh 0.43 v 0.87 t -1.87 vol 0.157
-- `19:36:13`     {"n": 775, "open": 9, "won": 0.2865, "avg_win": 0.4059, "avg_loss": -0.0964, "middle_days": 37, "shorts": 0, "short_avg": null, "exits": {"broke to a new low": {"n": 586, "avg": -0.0891, "won": 0.0614}, "polished up": {"n": 65, "avg": 0.3233, "won": 0.9846}, "two years without it working": {"n": 65, "avg": 0.5863, "won": 0.9692}, "a quick half": {"n": 51, "avg": 0.5229, "won": 1.0}, "left the exchange": {"n": 8, "avg": 0.4043, "won": 1.0}}}
-- `19:36:13` graham [weak] worst -0.191 | 2000-2026 6.5% v 8.0% sh 0.63 v 0.46 t -1.04 vol 0.074 | 2000-2010 8.6% v 0.4% sh 0.89 v -0.05 t 1.79 vol 0.068 | 2011-2026 5.1% v 13.7% sh 0.47 v 0.87 t -3.34 vol 0.079
-- `19:36:13`     {"n": 389, "open": 30, "won": 0.671, "avg_win": 0.4329, "avg_loss": -0.3549, "middle_days": 524, "shorts": 0, "short_avg": null, "exits": {"up by half": {"n": 191, "avg": 0.5141, "won": 1.0}, "two years are up": {"n": 167, "avg": -0.1793, "won": 0.3174}, "left the exchange": {"n": 31, "avg": -0.022, "won": 0.5484}}}
-- `19:36:13` lynch [weak] worst -0.573 | 2000-2026 9.1% v 8.0% sh 0.46 v 0.46 t 0.67 vol 0.185 | 2000-2010 9.4% v 0.4% sh 0.44 v -0.05 t 2.29 vol 0.191 | 2011-2026 8.9% v 13.7% sh 0.47 v 0.87 t -1.24 vol 0.182
-- `19:36:13`     {"n": 184, "open": 10, "won": 0.6413, "avg_win": 0.3986, "avg_loss": -0.2079, "middle_days": 188, "shorts": 0, "short_avg": null, "exits": {"the story broke": {"n": 129, "avg": 0.1578, "won": 0.6357}, "goods pile up": {"n": 35, "avg": 0.2336, "won": 0.5714}, "price ran ahead of earnings": {"n": 13, "avg": 0.3543, "won": 0.8462}, "left the exchange": {"n": 7, "avg": 0.0254, "won": 0.7143}}}
-- `19:36:13` greenblatt [weak] worst -0.650 | 2000-2026 8.2% v 8.0% sh 0.41 v 0.46 t 0.44 vol 0.193 | 2000-2010 5.8% v 0.4% sh 0.26 v -0.05 t 1.93 vol 0.216 | 2011-2026 9.9% v 13.7% sh 0.54 v 0.87 t -1.12 vol 0.175
-- `19:36:13`     {"n": 790, "open": 29, "won": 0.5848, "avg_win": 0.3589, "avg_loss": -0.2603, "middle_days": 252, "shorts": 0, "short_avg": null, "exits": {"the year is up": {"n": 763, "avg": 0.0939, "won": 0.5714}, "left the exchange": {"n": 27, "avg": 0.3255, "won": 0.963}}}
-- `19:36:13` oneil [weak] worst -0.083 | 2000-2026 2.8% v 8.0% sh 0.25 v 0.46 t -2.12 vol 0.033 | 2000-2010 4.2% v 0.4% sh 0.48 v -0.05 t 0.51 vol 0.036 | 2011-2026 1.8% v 13.7% sh 0.06 v 0.87 t -3.49 vol 0.030
-- `19:36:13`     {"n": 34, "open": 0, "won": 0.5, "avg_win": 0.1504, "avg_loss": -0.0793, "middle_days": 35, "shorts": 0, "short_avg": null, "exits": {"market turned": {"n": 12, "avg": 0.0059, "won": 0.5}, "eight percent loss": {"n": 9, "avg": -0.1021, "won": 0.0}, "a quarter up": {"n": 7, "avg": 0.2685, "won": 1.0}, "no longer a leader": {"n": 4, "avg": 0.047, "won": 0.75}, "leader loses its 50-day line": {"n": 2, "avg": -0.0054, "won": 0.5}}}
-- `19:36:13` dalio [weak] worst -0.181 | 2000-2026 5.0% v 8.0% sh 0.51 v 0.46 t -1.4 vol 0.061 | 2000-2010 6.8% v 0.4% sh 0.67 v -0.05 t 1.05 vol 0.065 | 2011-2026 3.8% v 13.7% sh 0.39 v 0.87 t -3.28 vol 0.058
-- `19:36:13`     {"n": 0, "open": 8}
-- `19:36:13` jones [weak] worst -0.235 | 2000-2026 7.9% v 8.0% sh 0.65 v 0.46 t -0.28 vol 0.095 | 2000-2010 7.7% v 0.4% sh 0.57 v -0.05 t 1.3 vol 0.094 | 2011-2026 8.1% v 13.7% sh 0.7 v 0.87 t -1.67 vol 0.096
-- `19:36:13`     {"n": 704, "open": 2, "won": 0.3892, "avg_win": 0.0649, "avg_loss": -0.0187, "middle_days": 3, "shorts": 0, "short_avg": null, "exits": {"under the 200-day line": {"n": 664, "avg": 0.0146, "won": 0.3795}, "time stop": {"n": 40, "avg": 0.001, "won": 0.55}}}
-- `19:36:13` turtles [weak] worst -0.301 | 2000-2026 2.4% v 8.0% sh 0.1 v 0.46 t -1.6 vol 0.113 | 2000-2010 3.4% v 0.4% sh 0.13 v -0.05 t 0.36 vol 0.110 | 2011-2026 1.8% v 13.7% sh 0.07 v 0.87 t -2.59 vol 0.116
-- `19:36:13`     {"n": 1509, "open": 4, "won": 0.2598, "avg_win": 0.0485, "avg_loss": -0.0295, "middle_days": 13, "shorts": 701, "short_avg": -0.0148, "exits": {"two N against it": {"n": 948, "avg": -0.0258, "won": 0.134}, "opposite breakout": {"n": 561, "avg": 0.0186, "won": 0.4724}}}
+- `19:42:55` ranked 83 s; companies a month 1483 to 1500
+- `19:43:13` styles run 18 s
+- `19:43:14` S&P 500 8.0% worst -55% | 60/40 7.0% worst -31% | average company 8.4% (since 2011 10.5%)
+- `19:43:14` buffett       ahead   10.6% (S&P 8.0) worst  -60% sharpe 0.54 v 0.46 t 1.27 | since 2011  12.9% (S&P 13.7) sh 0.69 | starts 6.9 to 10.2 | suits [] | crises [0.3886, -0.4989, -0.1712, -0.0794, -0.2644, -0.4367, -0.1639, -0.2035, -0.1282]
+- `19:43:14` druckenmiller ahead   10.2% (S&P 8.0) worst  -41% sharpe 0.51 v 0.46 t 0.68 | since 2011  10.9% (S&P 13.7) sh 0.56 | starts 9.0 to 9.0 | suits [] | crises [-0.1734, -0.171, 0.0129, -0.0294, -0.0016, -0.3521, 0.1341, -0.2435, -0.2285]
+- `19:43:14` soros         weak     7.0% (S&P 8.0) worst  -32% sharpe 0.46 v 0.46 t -0.47 | since 2011   8.7% (S&P 13.7) sh 0.58 | starts 7.2 to 7.2 | suits [] | crises [-0.0327, -0.0325, -0.1209, -0.1074, -0.0526, -0.3217, -0.0098, -0.0282, -0.0865]
+- `19:43:14` livermore     weak     1.3% (S&P 8.0) worst  -36% sharpe 0.00 v 0.46 t -2.14 | since 2011   2.1% (S&P 13.7) sh 0.09 | starts 1.3 to 1.3 | suits [] | crises [-0.0808, -0.0154, -0.0525, -0.0305, -0.0634, -0.0321, -0.0169, -0.0276, -0.106]
+- `19:43:14` wyckoff       weak     6.0% (S&P 8.0) worst  -38% sharpe 0.34 v 0.46 t -0.74 | since 2011   5.0% (S&P 13.7) sh 0.29 | starts 5.9 to 5.9 | suits [] | crises [-0.1156, -0.1543, -0.2169, -0.098, -0.1042, -0.1188, -0.2148, -0.182, -0.0667]
+- `19:43:14` burry         weak     7.5% (S&P 8.0) worst  -52% sharpe 0.41 v 0.46 t -0.17 | since 2011   7.3% (S&P 13.7) sh 0.43 | starts 7.2 to 7.4 | suits [] | crises [0.1629, -0.4191, -0.2748, -0.0779, -0.1778, -0.2147, -0.089, -0.1329, -0.0573]
+- `19:43:14` graham        safer    6.5% (S&P 8.0) worst  -19% sharpe 0.63 v 0.46 t -1.04 | since 2011   5.1% (S&P 13.7) sh 0.47 | starts 5.9 to 6.1 | suits [] | crises [0.2415, -0.1557, -0.0843, -0.0376, -0.0563, -0.1266, -0.1672, -0.1111, -0.0288]
+- `19:43:14` lynch         ahead    9.1% (S&P 8.0) worst  -57% sharpe 0.46 v 0.46 t 0.67 | since 2011   8.9% (S&P 13.7) sh 0.47 | starts 7.6 to 9.1 | suits [] | crises [0.2688, -0.5596, -0.1147, -0.0959, -0.1874, -0.392, -0.2177, -0.1928, -0.0986]
+- `19:43:14` greenblatt    ahead    8.2% (S&P 8.0) worst  -65% sharpe 0.41 v 0.46 t 0.44 | since 2011   9.9% (S&P 13.7) sh 0.54 | starts 8.1 to 9.1 | suits [] | crises [-0.3191, -0.6338, -0.1998, -0.085, -0.1814, -0.3451, -0.1961, -0.1507, -0.0081]
+- `19:43:14` oneil         weak     3.1% (S&P 8.0) worst   -8% sharpe 0.32 v 0.46 t -1.99 | since 2011   1.7% (S&P 13.7) sh 0.05 | starts 3.0 to 3.0 | suits [] | crises [0.0566, 0.0295, 0.0007, 0.0005, 0.0059, 0.0007, -0.0404, 0.0057, 0.008]
+- `19:43:14` dalio         safer    5.0% (S&P 8.0) worst  -18% sharpe 0.51 v 0.46 t -1.4 | since 2011   3.8% (S&P 13.7) sh 0.39 | starts 4.9 to 5.0 | suits [] | crises [0.1534, 0.009, -0.0167, -0.0305, -0.0143, -0.0525, -0.1539, -0.0234, 0.0083]
+- `19:43:14` jones         safer    7.9% (S&P 8.0) worst  -24% sharpe 0.65 v 0.46 t -0.28 | since 2011   8.1% (S&P 13.7) sh 0.70 | starts 8.0 to 8.1 | suits [] | crises [0.0315, 0.0726, -0.0638, -0.0712, 0.0055, -0.017, -0.0765, -0.0716, -0.0741]
+- `19:43:14` turtles       weak     2.4% (S&P 8.0) worst  -30% sharpe 0.10 v 0.46 t -1.6 | since 2011   1.8% (S&P 13.7) sh 0.07 | starts 3.0 to 3.0 | suits [] | crises [-0.1506, 0.6643, -0.0064, -0.0571, 0.0343, 0.0765, 0.0454, -0.0083, 0.1235]
+- `19:43:14` together      safer    7.1% (S&P 8.0) worst  -21% sharpe 0.64 v 0.46 t -0.89 | since 2011   7.2% (S&P 13.7) sh 0.68 | starts None | suits None | crises [0.0331, -0.1925, -0.1027, -0.0618, -0.0831, -0.1855, -0.0912, -0.1083, -0.0569]
+- `19:43:14` S&P crises ['Dot-com top', 'Before the 2008 crisis', 'Before the China scare', 'Before the volatility blow-up', 'Before the 2018 rate scare', 'Before Covid', 'Before the 2022 bear market', 'Before the tariff shock', 'Oct 2026 top']: [-0.4751, -0.5518, -0.1297, -0.101, -0.1935, -0.3372, -0.245, -0.1876, -0.1162]
+- `19:43:14` written 37728 bytes
