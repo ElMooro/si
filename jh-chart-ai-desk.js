@@ -185,3 +185,18 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* Post this chart to X (2026-12-24, Khalid: "a feature of you can view and post charts on x"). See jh-post-x.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhPostXBoot) return;
+  root.__jhPostXBoot = true;
+  function go() {
+    if (root.JHPostX) return;
+    if (document.querySelector('script[src*="jh-post-x.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-post-x.js?v=1"; /* bump with each change of jh-post-x.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);

@@ -301,6 +301,7 @@
     { id: "PICKA", n: "Every asset class ranked · stocks, bonds, commodities, currencies, crypto by return for the risk", g: "Ideas & discovery", href: "/asset-picker.html#s-assets" },
     { id: "REGM", n: "Growth and inflation regime · which sectors and factors led in each regime since 1996", g: "Ideas & discovery", href: "/asset-picker.html#s-regime" },
     { id: "ETFSC", n: "ETF scorecard · cost, tracking, liquidity, flows, overlap with the S&P 500", g: "Ideas & discovery", href: "/asset-picker.html#s-funds" },
+    { id: "XDESK", n: "X · the accounts, lists and ticker searches you follow", g: "Market", href: "/x-desk.html" },
     { id: "FAMOUS", n: "Famous investors · what the rules of Buffett, Soros, Livermore, Wyckoff, Druckenmiller, Burry and seven more own today, and why", g: "Ideas & discovery", href: "/investor-styles.html" },
     { id: "FAMBUY", n: "Famous investors · what their rules buy and sell at the next close", g: "Ideas & discovery", href: "/investor-styles.html#s-orders" },
     { id: "FAMMIX", n: "Famous investors · how each style spreads the money", g: "Ideas & discovery", href: "/investor-styles.html#s-mix" },

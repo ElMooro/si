@@ -68,6 +68,11 @@
       _jds.src = "/jh-design.js?v=20261214d"; _jds.defer = true;
       (document.head || document.documentElement).appendChild(_jds);
     }
+    /* Post a chart to X (Khalid 2026-12-24: "a feature of you can view and post charts on x"): jh-post-x.js puts its button in the top bar */
+    if (!window.JHPostX && !document.querySelector("script[src*='jh-post-x.js']")) {
+      var _px = document.createElement("script"); _px.src = "/jh-post-x.js?v=20261224a"; _px.defer = true;
+      (document.head || document.documentElement).appendChild(_px);
+    }
     if (_themed && !document.querySelector("[data-jh-no-chrome]") && !document.getElementById("jh-chrome")) {
       var bar = document.createElement("div");
       bar.id = "jh-chrome"; bar.className = "jh-topbar";
@@ -250,7 +255,8 @@
   /* Dec 17: page lists that follow the account to every device (my-heatmap.html). Each value is a JSON object with its own ts;
      the newer copy wins on both sides. Pages read window.__jhUserSync and listen for the "jh-usersync" event. */
   var SYNC_EXTRA = { myheat: "jh_myheat", navicons: "jh_navicons" /* Khalid 2026-12-19: his icon order, shared with the Windows app */,
-    folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */ };
+    folio: "jh-portfolio-mix" /* Khalid 2026-12-22: his own portfolios (portfolio-engine.html), private to his account */,
+    xdesk: "jh_xdesk" /* Khalid 2026-12-24: the X accounts, lists and searches he picked (x-desk.html), private to his account */ };
   function getExtras(){
     var o = {};
     for (var k in SYNC_EXTRA) { try { var v = JSON.parse(localStorage.getItem(SYNC_EXTRA[k]) || "null"); if (v && typeof v === "object") o[k] = v; } catch(e){} }

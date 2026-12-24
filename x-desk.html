@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X: the accounts, lists and searches you follow — JustHodl AI</title>
+<meta name="description" content="Open the X accounts, lists and ticker searches you choose, together or one by one, and post a chart with its picture and caption ready.">
+<style>
+/* jh-reskin-skip */
+:root{--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 20px 48px}
+h1{font-size:24px;margin:4px 0 4px;font-family:inherit}h2{font-size:16px;margin:30px 0 10px;font-family:inherit}.sub{color:var(--tx2);font-size:14px;margin:0 0 18px;max-width:760px;line-height:1.5}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.wrap input[type=text]{flex:1 1 240px;min-width:0;height:42px;background:var(--bg1);color:#fff;border:1px solid #2a2f3a;border-radius:21px;padding:0 16px;font:15px Inter,system-ui,sans-serif}.wrap input[type=text]:focus{outline:2px solid var(--acc);outline-offset:1px}
+.wrap button{box-sizing:border-box;min-height:38px;padding:0 15px;border:1px solid #2a2f3a;border-radius:19px;background:var(--bg1);color:var(--tx);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer}.wrap button:hover{border-color:#fff}.wrap button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.wrap button.p{background:#fff;color:#000;border-color:#fff}
+.xd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}label.top{color:var(--tx2);font-size:13.5px;display:inline-flex;gap:7px;align-items:center;cursor:pointer}
+#xd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}
+.xd-c{border:1px solid var(--line);border-radius:12px;background:var(--bg1);padding:13px 14px;min-width:0}.xd-c .t{display:flex;gap:8px;align-items:baseline;margin-bottom:10px;min-width:0}.xd-c .t b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xd-c .t span{color:var(--tx3);font-size:12.5px;white-space:nowrap}.xd-c .b{display:flex;flex-wrap:wrap;gap:7px}.xd-c .b .x{margin-left:auto;color:var(--tx3);background:none;border-color:transparent;padding:0 6px;font-weight:400}
+.xd-none{color:var(--tx3);font-size:14px;margin:4px 0}#xd-say{color:#ffb48a;font-size:13.5px;min-height:20px;margin:8px 0 0}
+.wrap .jh-secbadge,.jhr-wrap{display:none!important}
+@media(max-width:560px){.wrap{padding:12px 12px 40px}form button{flex:1 1 auto}#xd-list{grid-template-columns:minmax(0,1fr)}}
+</style></head><body data-jh-no-view="1">
+<div class="wrap" data-jh-own-order="1">
+<h1>X</h1>
+<p class="sub">The accounts, lists and searches you choose. <span id="xd-how"></span></p>
+<form id="xd-find"><input type="text" id="xd-q" placeholder="A ticker or words, like NVDA or repo market" aria-label="A ticker or words to look up on X" autocomplete="off"><label class="top"><input type="checkbox" id="xd-top"> Most popular first</label><button type="submit" class="p">Search X</button></form>
+<div class="xd-row" id="xd-sub"></div>
+<section><h2>Your list</h2>
+<form id="xd-add"><input type="text" id="xd-new" placeholder="@name, a link to an X list, or a search to keep" aria-label="Add an account, a list or a search" autocomplete="off"><button type="submit">Add</button></form>
+<div id="xd-say" role="status"></div><div class="xd-row" id="xd-mine"></div><div id="xd-list"></div></section>
+<section><h2>Official accounts to add</h2><div class="xd-row" id="xd-off"></div></section>
+<section><h2>Post a chart</h2><p class="sub" style="margin:0">Press the Post button at the top of any page with a chart, or beside the indicators on the <a href="/chart.html" style="color:var(--acc)">main chart</a>. You get the picture and a caption to edit, and you press Post on X yourself.</p></section>
+</div>
+<script src="/jh-x-desk.js?v=20261224a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
