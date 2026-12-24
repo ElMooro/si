@@ -21,7 +21,7 @@
   else { root.JHEngineData = api; api.boot(root); }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var DASH = '\u2014', TIMES = '\u00D7', DOT = ' \u00B7 ';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/', RESEARCH = PROXY + 'equity-research/';
 
@@ -330,7 +330,9 @@
     host.id = host.id || 'engine-data';
     var unseen = 0, total = 0;
     page.docs.forEach(function (d) { if (d.fields) { total += d.fields; unseen += d.hidden || 0; } });
-    host.innerHTML = '<div class="jed-h"><h2>Engine data</h2><span>everything the engine' + (page.docs.length > 1 ? 's' : '') + ' behind this page wrote, nothing left out' + (page.auto ? DOT + page.docs.length + (page.docs.length === 1 ? ' document' : ' documents') + (total ? DOT + group3(String(unseen)) + ' of ' + group3(String(total)) + ' field names are not in the views above' : '') : '') + '</span></div>'
+    /* a folded part names itself above and brings its own few words (jh-fold.js) */
+    if (page.lede) host.innerHTML = '<p class="jed-lede">' + esc(page.lede) + '</p>';
+    else host.innerHTML = '<div class="jed-h"><h2>Engine data</h2><span>everything the engine' + (page.docs.length > 1 ? 's' : '') + ' behind this page wrote, nothing left out' + (page.auto ? DOT + page.docs.length + (page.docs.length === 1 ? ' document' : ' documents') + (total ? DOT + group3(String(unseen)) + ' of ' + group3(String(total)) + ' field names are not in the views above' : '') : '') + '</span></div>'
       + '<p class="jed-lede">The views above are this page\u2019s own. Below is each document in full: <b>Sections</b> lays it out as the engine did, with every list a table you can open whole, sort both ways on any column, filter and download; <b>Every field</b> lists each value with its path. Hover a name for the engine\u2019s own field name.</p>';
     page.docs.forEach(function (d, i) {
       var det = el(doc, 'details', 'jed-doc');
@@ -566,5 +568,5 @@
     return wrap;
   }
 
-  return { VERSION: VERSION, PAGES: PAGES, auto: auto, autoDocs: autoDocs, docName: docName, kind: kind, rowsOf: rowsOf, columns: columns, sortRows: sortRows, eachLeaf: eachLeaf, census: census, leafPage: leafPage, label: label, show: show, plain: plain, money: money, describe: describe, csvOf: csvOf, stampOf: stampOf, hoursSince: hoursSince, ago: ago, isTickerCell: isTickerCell, spark: spark, boot: boot };
+  return { VERSION: VERSION, PAGES: PAGES, auto: auto, autoDocs: autoDocs, docName: docName, kind: kind, rowsOf: rowsOf, columns: columns, sortRows: sortRows, eachLeaf: eachLeaf, census: census, leafPage: leafPage, label: label, show: show, plain: plain, money: money, describe: describe, csvOf: csvOf, stampOf: stampOf, hoursSince: hoursSince, ago: ago, isTickerCell: isTickerCell, spark: spark, boot: boot, mount: mount };
 });

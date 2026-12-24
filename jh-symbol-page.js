@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   var PROXY = "https://justhodl-data-proxy.raafouis.workers.dev";
-  var qs = new URLSearchParams(location.search), T = String(qs.get("s") || qs.get("symbol") || "AAPL").toUpperCase().replace(/^[A-Z]+:/, "").replace(/[^A-Z0-9.\-]/g, "").slice(0, 12) || "AAPL";
+  var qs = new URLSearchParams(location.search), T = String(qs.get("s") || qs.get("symbol") || qs.get("t") || "AAPL").toUpperCase().replace(/^[A-Z]+:/, "").replace(/[^A-Z0-9.\-]/g, "").slice(0, 12) || "AAPL";
   var $ = function (id) { return document.getElementById(id); };
   var head = $("sp-head"), tabsEl = $("sp-tabs"), body = $("sp-body"), foot = $("sp-foot");
   var C = {}; // fetch cache

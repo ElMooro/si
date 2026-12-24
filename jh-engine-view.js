@@ -32,7 +32,7 @@
   else if (root) { root.JHEngineView = api; api.boot(root); }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
-  var VERSION = '1.2.1';
+  var VERSION = '1.3.0';
   var S3 = 'https://justhodl-dashboard-live.s3.amazonaws.com/';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var C = { bg: '#0b0c0e', s1: '#101217', s2: '#171a21', line: '#23262f', grid: '#1d2028', ax: '#7d828f', tx: '#dfe2e8', tx2: '#a9adb7', mute: '#565c6b', acc: '#5b8cff', up: '#26a69a', dn: '#ef5350', warn: '#c98a1c', spx: '#f0a92c', violet: '#9277e6', cyan: '#1f9fb8' };
@@ -56,7 +56,8 @@
     views: "/jh-ev-views.js?v=1",
     system: "/jh-ev-system.js?v=1",
     again: "/jh-ev-again.js?v=1",
-    official: "/jh-ev-official.js?v=1"
+    official: "/jh-ev-official.js?v=1",
+    folded: "/jh-ev-folded.js?v=1"
   };
   var PAGES = {};
   function pages(file, names) { names.split(' ').forEach(function (n) { PAGES[n + '.html'] = file; }); }
@@ -78,6 +79,7 @@
   pages('system', 'news gdelt sentiment aaii positioning/index cot/index retail/index trades/index data-census data-quality data-sources engines-data gov-sources dep-graph integrity observability system vintages polygon fmp nasdaq-datalink canaries tv-workbench tv-watchlist-tape fleet-map fleet-edge fleet-health');
   pages('again', 'bottleneck-boom resilience compounders stock-buying tape-reader theme-tiers trend-reversal dividend-growth industry-rotation patterns lobbying rv-iv-scanner news-velocity/index alerts global/index crypto/index stablecoin-flow composite/index');
   pages('official', 'eu-dump-radar fdic-bankfind esma-ratings worldbank-wgi eba-risk-dashboard treasury-rehypo macro-nowcast cycle-clock leverage global-cycle/index global-macro epu world-uncertainty-index fao-food-price-index fhfa-hpi nyfed-cmdi nyfed-hhdc systematic-flows');
+  pages('folded', 'blackout bis-crossborder dix/index us-cycle sovereign risk funding/index strategy-portfolio paper-book firm-book pnl-attribution');
 
   /* ---------- numbers and words ---------- */
   function num(v) { if (typeof v === 'string' && v !== '' && /^[-+]?[\d.]+(e[-+]?\d+)?$/i.test(v)) v = +v; return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -470,7 +472,7 @@
     if (!PAGES[page]) return;
     st.status = 'waiting';
     function go() {
-      if (doc.querySelector('.jev') || (doc.body && doc.body.hasAttribute('data-jh-no-view'))) return; var spec = VIEWS[page]; if (!spec) { st.status = 'no view'; return; }
+      if (doc.querySelector('.jev:not([data-fold])') || (doc.body && doc.body.hasAttribute('data-jh-no-view'))) return; var spec = VIEWS[page]; if (!spec) { st.status = 'no view'; return; }
       st.status = 'loading'; Promise.all(spec.docs.map(function (k) { return load(win, k); })).then(function (L) {
         var d = {}, v = null; st.docs = {}; spec.docs.forEach(function (k, i) { d[k] = L[i]; st.docs[k] = L[i] ? 'read' : 'not read'; });
         try { v = clean(spec.view.apply(null, L.concat([d]))); } catch (e) { st.error = String(e && e.stack || e).slice(0, 300); }
@@ -485,5 +487,25 @@
     var s = doc.createElement('script'); s.src = FILES[PAGES[page]]; s.async = true; s.onload = function () { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { win.setTimeout(go, 60); }); else win.setTimeout(go, 60); }; s.onerror = function () { st.status = 'bundle not read'; }; doc.head.appendChild(s);
   }
 
-  return { VERSION: VERSION, C: C, F: F, PAGES: PAGES, VIEWS: VIEWS, add: add, boot: boot, D: D, clean: clean, card: card, headHtml: headHtml, num: num, fmt: fmt, sgn: sgn, money: money, big: big, nice: nice, ms: ms, cap: cap, words: words, engine: engine, list: list, plural: plural, rowsOf: rowsOf, get: get, q: q, median: median, pctile: pctile, byDesc: byDesc, byAsc: byAsc, count: count, uniq: uniq, pts: pts, leadRank: leadRank, isSpx: isSpx, spxFirst: spxFirst, runs: runs, heat: heat, yearAgo: yearAgo };
+  /* The view of another page, drawn into a given element: a page that was folded into this one keeps its picture (jh-fold.js).
+     Resolves to 'drawn', or to the reason there is nothing to draw. */
+  function show(win, page, into) {
+    var doc = win.document; if (!PAGES[page]) return Promise.resolve('no view');
+    return new Promise(function (ok) { if (VIEWS[page]) return ok(); var s = doc.createElement('script'); s.src = FILES[PAGES[page]]; s.async = true; s.onload = ok; s.onerror = ok; doc.head.appendChild(s); }).then(function () {
+      var spec = VIEWS[page]; if (!spec) return 'bundle not read';
+      return Promise.all(spec.docs.map(function (k) { return load(win, k); })).then(function (L) {
+        var d = {}, v = null; spec.docs.forEach(function (k, i) { d[k] = L[i]; });
+        try { v = clean(spec.view.apply(null, L.concat([d]))); } catch (e) { return 'view failed: ' + String(e && e.message || e); }
+        if (!v) return 'empty';
+        if (!doc.getElementById('jev-css')) { var c = doc.createElement('style'); c.id = 'jev-css'; c.textContent = CSS; doc.head.appendChild(c); }
+        var host = doc.createElement('section'); host.className = 'jev'; host.setAttribute('data-fold', page); host.setAttribute('data-jh-own-order', '1'); host.setAttribute('data-jh-chrome', '1'); host.setAttribute('data-jh-no-modes', '1');
+        host.innerHTML = headHtml(v, win.__jhNow || Date.now()) + '<div class="jev-grid"></div>'; into.appendChild(host);
+        try { draw(win, host, v); } catch (e) { into.removeChild(host); return 'draw failed: ' + String(e && e.message || e); }
+        wire(win, host, v); var w0 = host.clientWidth, rt; win.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (doc.contains(host) && host.clientWidth && host.clientWidth !== w0) { w0 = host.clientWidth; draw(win, host, v); } }, 180); });
+        return 'drawn';
+      });
+    });
+  }
+
+  return { VERSION: VERSION, C: C, F: F, PAGES: PAGES, VIEWS: VIEWS, add: add, boot: boot, show: show, place: place, D: D, clean: clean, card: card, headHtml: headHtml, num: num, fmt: fmt, sgn: sgn, money: money, big: big, nice: nice, ms: ms, cap: cap, words: words, engine: engine, list: list, plural: plural, rowsOf: rowsOf, get: get, q: q, median: median, pctile: pctile, byDesc: byDesc, byAsc: byAsc, count: count, uniq: uniq, pts: pts, leadRank: leadRank, isSpx: isSpx, spxFirst: spxFirst, runs: runs, heat: heat, yearAgo: yearAgo };
 });

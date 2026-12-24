@@ -145,6 +145,8 @@ jobs:
               if dashes < budget: open(bpath,'w').write(str(dashes))
               print(f'gate clean: 0 leaks, dashes {dashes} <= budget {budget}')
           G
+      - name: Put on each page the parts of the pages folded into it (config/folded-parts.json)
+        run: python3 scripts/fold_pages.py _site --parts
       - name: Bake right-rail source references (offline)
         run: python3 scripts/run_offline_bake.py bake_right_rail _site --offline
 
