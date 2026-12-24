@@ -1,7 +1,11 @@
 node_modules/
-ios/
-android/
+dist/
 out/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/ui/
+android/local.properties
 *.keystore
+*.jks
 *.log
-.DS_Store

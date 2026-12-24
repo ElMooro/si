@@ -109,7 +109,7 @@ jobs:
           # 404'd at the edge (crypto/index.html existed in repo, not in artifact).
           # Rule: any top-level dir containing .html is a site page dir, minus the
           # infra denylist. Dynamic — new page dirs deploy with zero workflow edits.
-          DENY=" aws .github scripts ci config cloudflare ops docs supabase tools-src chrome-extension node_modules _partials _site tests vendor .git "
+          DENY=" aws .github scripts ci config cloudflare ops docs supabase tools-src chrome-extension node_modules _partials _site tests vendor .git mobile "
           for d in */; do
             d="${d%/}"
             case "$DENY" in *" $d "*) continue ;; esac
