@@ -167,13 +167,15 @@ def board(rows, grades, today):
 
 
 def ahead(calendar, rows, today, buybacks):
-    pool = {}
+    pool, sold = {}, set()
     for q in rows:
         pool[(q["k"], q["b"])] = q
+        if q["d"] >= today:
+            sold.add((q["d"], q.get("cusip")))
     out = []
     for r in calendar:
         k = A.KINDS.get(r.get("instrument_kind"))
-        if not k or r["auction_date"] < today:
+        if not k or r["auction_date"] < today or (r["auction_date"], r.get("cusip")) in sold:
             continue
         q = {"k": k, "b": A.bucket(r), "term": r.get("term")}
         p = pool.get((k, q["b"])) or {}

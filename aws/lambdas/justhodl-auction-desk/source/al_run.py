@@ -100,6 +100,8 @@ def run(s3, bucket, today, records, raw_rows, calendar, analyzed, buybacks, par_
         for d, v in (fred(sid) or {}).items():
             real.setdefault(d, {})[ten] = v
     rows = list(early["rows"]) + [q for q in A.rows([r for r in records if (r.get("auction_date") or "") <= today], par_rows, real) if q["d"] >= early["until"]]
+    have = {(q["d"], q.get("cusip")) for q in rows}                   # the full bank lacks 42 sales of 2023
+    rows = sorted(rows + [q for q in early.get("fill") or [] if (q["d"], q.get("cusip")) not in have], key=lambda q: q["d"])
     nfci = sorted((fred("NFCI") or {}).items())
     if len(nfci) < 2000 or nfci[0][0] > "1975":
         raise ValueError("the money index came short: %d weeks" % len(nfci))
