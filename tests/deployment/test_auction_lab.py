@@ -47,3 +47,24 @@ def test_the_kept_years_before_2001():
 def test_one_shared_list_of_dates():
     assert 'from market_events import' in text(SRC, 'source', 'al_stats.py') and 'def tops(' not in text(SRC, 'source', 'al_stats.py')
     assert 'data/market-events.json' in text(SRC, 'source', 'al_run.py')
+
+
+def test_earlier_sales_of_a_bill_are_asked_for_by_date():
+    """Treasury's plain list names a CUSIP once: the six-week bill of Oct 20 2026 vanished behind its nine-day sale of Nov 19"""
+    import ast
+    from datetime import datetime, timedelta, timezone
+    code = text(SRC, 'source', 'lambda_function.py')
+    fn = [n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == 'fetch_td_span']
+    asked, env = [], {'timedelta': timedelta, '_now': lambda: datetime(2026, 12, 24, tzinfo=timezone.utc), 'TD': 'T/'}
+    env['_get_json'] = lambda u: asked.append(u) or [{'cusip': 'X'}]
+    exec(compile(ast.Module(body=fn, type_ignores=[]), 'x', 'exec'), env)
+    assert env['fetch_td_span'](75) == [{'cusip': 'X'}]
+    assert 'dateFieldName=competitiveAuctionCloseDate&startDate=10/10/2026&endDate=12/24/2026' in asked[0]
+    env['_get_json'] = lambda u: {'error': 1}
+    try:
+        env['fetch_td_span'](75)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('a broken answer must not pass')
+    assert code.index('for r in fetch_td_span(75)') < code.index('_put_json(HIST_KEY, hist, gz=True)')     # kept in the desk's bank

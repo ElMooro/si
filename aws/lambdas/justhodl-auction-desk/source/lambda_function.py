@@ -360,6 +360,16 @@ def fetch_td(path, days=None):
     return rows
 
 
+def fetch_td_span(days):
+    """Every sale of the last `days` days. The plain "auctioned" list names a CUSIP once, with its newest sale, and drops bills
+    already repaid, so a six-week bill sold again as a four-week one hides its earlier sale; asked by a span of days it does not."""
+    day = lambda back: (_now() - timedelta(days=back)).strftime("%m/%d/%Y")
+    rows = _get_json(TD + "search?format=json&dateFieldName=competitiveAuctionCloseDate&startDate=%s&endDate=%s" % (day(days), day(0)))
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError('TreasuryDirect response must be a complete row array')
+    return rows
+
+
 def fetch_fd(dataset, params, max_pages=40, proof_out=None):
     # Every caller must receive all declared pages. Optional proof collection is
     # not permission to silently accept an error response or a truncated set.
@@ -1084,6 +1094,17 @@ def lambda_handler(event, ctx):
                 records[rec_key(rec)] = rec           # same-day TD row wins over the FiscalData copy
     except Exception as e:
         notes.append("treasurydirect auctioned failed: %s" % str(e)[:120])
+    try:
+        found = 0
+        for r in fetch_td_span(75):
+            rec = norm_td(r)
+            if rec["cusip"] and rec["auction_date"] and rec["auction_date"] <= today and rec.get("btc") is not None and (records.get(rec_key(rec)) or {}).get("btc") is None:
+                records[rec_key(rec)], found = rec, found + 1   # a sale the list above hides or no earlier run caught
+                td_rows = td_rows + [r]
+        if found:
+            notes.append("%d earlier sales added that the plain list hides" % found)
+    except Exception as e:
+        notes.append("treasurydirect span failed: %s" % str(e)[:120])
     hist.update({"version": VERSION, "records": records, "as_of": _iso(), "n": len(records)})
     _put_json(HIST_KEY, hist, gz=True)
 
