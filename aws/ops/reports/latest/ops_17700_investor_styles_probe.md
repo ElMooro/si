@@ -1,306 +1,75 @@
-- `19:21:20` risk-engine-bank/v1/: 640 files, 38.0 MB
-- `19:21:20`   AGG.json.gz 2003-09-29..2026-12-23 n=5847 keys=['sym', 'at', 'src'] row=3
-**Status:** failure  
-**Duration:** 1.6s  
-**Finished:** 2026-12-24T19:21:21+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 116, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17700_investor_styles_probe.py", line 46, in main
-    r.log("  %s %s..%s n=%d keys=%s row=%s" % (k.split("/")[-1], rows[0][0], rows[-1][0], len(rows), [x for x in d if x != "rows"][:8], len(rows[-1])))
-                                                                 ~~~~~~~^^^
-KeyError: 0
-
-```
+- `19:22:56` sharadar m/sep: 21104 names, as of 2026-12-23, fields ['last day', 'close adjusted for splits and dividends', 'dollar volume that day']
+- `19:22:57` sharadar m/sfp: 10245 names, as of 2026-12-23, fields ['last day', 'close adjusted for splits and dividends', 'dollar volume that day']
+**Status:** success  
+**Duration:** 13.8s  
+**Finished:** 2026-12-24T19:23:07+00:00  
 
 ## Log
-- `19:21:20`   BF-B.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   BIL.json.gz 2007-05-30..2026-12-23 n=4925 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   BRK-B.json.gz 1996-05-09..2026-12-23 n=7706 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   BTCUSD.json.gz 2009-10-05..2026-12-23 n=6193 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   DBC.json.gz 2006-02-03..2026-12-23 n=5255 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   EEM.json.gz 2003-04-14..2026-12-23 n=5963 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   EFA.json.gz 2001-08-17..2026-12-23 n=6375 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   EMB.json.gz 2007-12-19..2026-12-23 n=4783 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   ETHUSD.json.gz 2015-08-07..2026-12-23 n=4156 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   EWJ.json.gz 1996-03-18..2026-12-23 n=7743 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   FXI.json.gz 2004-10-08..2026-12-23 n=5588 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   GLD.json.gz 2004-11-18..2026-12-23 n=5559 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   HYG.json.gz 2007-04-11..2026-12-23 n=4959 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   IEF.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   IWM.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   LQD.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   QQQ.json.gz 1999-03-10..2026-12-23 n=6992 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   SHY.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   SLV.json.gz 2006-04-28..2026-12-23 n=5197 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   SMH.json.gz 2000-05-05..2026-12-23 n=6699 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   SPY.json.gz 1993-01-29..2026-12-23 n=8534 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   TIP.json.gz 2003-12-05..2026-12-23 n=5799 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   TLT.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   USO.json.gz 2006-04-10..2026-12-23 n=5210 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   UUP.json.gz 2007-02-20..2026-12-23 n=4994 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   VNQ.json.gz 2004-09-29..2026-12-23 n=5595 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLB.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLC.json.gz 2018-06-19..2026-12-23 n=2141 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLE.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLF.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLI.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLK.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLP.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLRE.json.gz 2015-10-08..2026-12-23 n=2819 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLU.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLV.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20`   XLY.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
-- `19:21:20` asset-performance-bank/v2/: 181 files, 6.2 MB
-- `19:21:20`   %5EAXJO.json.gz 1992-11-23..2026-12-23 n=8619 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EBVSP.json.gz 1993-04-27..2026-12-23 n=8334 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EDJI.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EFCHI.json.gz 1990-03-01..2026-12-23 n=9352 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EFTSE.json.gz 1990-01-02..2026-12-23 n=9395 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EGDAXI.json.gz 1990-01-02..2026-12-23 n=9358 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EGSPC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EGSPTSE.json.gz 1990-01-02..2026-12-23 n=9379 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EHSI.json.gz 1990-01-02..2026-12-23 n=9156 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EIBEX.json.gz 1993-07-12..2026-12-23 n=8479 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EIXIC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EKS11.json.gz 1990-01-03..2026-12-23 n=9162 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EMID.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EMXX.json.gz 1991-11-07..2026-12-23 n=9022 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5EN225.json.gz 1990-01-04..2026-12-23 n=9103 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5ENDX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5ENSEI.json.gz 2007-09-17..2026-12-23 n=4755 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5ERUT.json.gz 1990-01-02..2026-12-23 n=9314 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5ESSMI.json.gz 1990-11-09..2026-12-23 n=9074 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   %5ETWII.json.gz 1997-07-02..2026-12-23 n=7255 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   000001.SS.json.gz 1990-12-19..2026-12-23 n=9014 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AAPL.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ABBV.json.gz 2012-12-10..2026-12-23 n=3531 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ACWI.json.gz 2008-03-28..2026-12-23 n=4716 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ADAUSD.json.gz 2017-11-09..2026-12-23 n=3332 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AGG.json.gz 2003-09-29..2026-12-23 n=5847 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AMD.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AMGN.json.gz 1990-01-02..2026-12-16 n=9308 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AMZN.json.gz 1997-05-15..2026-12-23 n=7449 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ANET.json.gz 2014-06-06..2026-12-23 n=3157 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AUDUSD.json.gz 1990-01-02..2026-12-23 n=9721 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AVAXUSD.json.gz 2020-09-22..2026-12-23 n=2284 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   AVGO.json.gz 2009-08-06..2026-12-23 n=4373 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BAC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BIL.json.gz 2007-05-30..2026-12-23 n=4925 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BNBUSD.json.gz 2017-11-09..2026-12-23 n=3332 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BND.json.gz 2007-04-10..2026-12-23 n=4960 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BNDX.json.gz 2013-06-04..2026-12-23 n=3411 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BRK-B.json.gz 1996-05-09..2026-12-23 n=7706 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BTCUSD.json.gz 2009-10-05..2026-12-23 n=6193 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   BZUSD.json.gz 2006-05-25..2026-12-23 n=5289 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CAT.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CCUSD.json.gz 1990-01-01..2026-12-23 n=8969 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CLUSD.json.gz 1990-01-02..2026-12-23 n=9407 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   COST.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CRWD.json.gz 2019-06-12..2026-12-18 n=1892 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CSCO.json.gz 1990-02-16..2026-12-23 n=9280 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CTUSX.json.gz 2001-08-03..2026-12-23 n=6389 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   CVX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   DBC.json.gz 2006-02-03..2026-12-23 n=5255 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   DOGEUSD.json.gz 2017-05-31..2026-12-23 n=3494 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   DOTUSD.json.gz 2021-06-15..2026-12-23 n=2018 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   DX-Y.NYB.json.gz 1990-01-01..2026-12-23 n=9570 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   EEM.json.gz 2003-04-14..2026-12-23 n=5963 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   EFA.json.gz 2001-08-17..2026-12-23 n=6375 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   EMB.json.gz 2007-12-19..2026-12-23 n=4783 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ETHUSD.json.gz 2015-08-07..2026-12-23 n=4156 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   EURUSD.json.gz 1990-01-02..2026-12-23 n=9655 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   FTSEMIB.MI.json.gz 1997-12-31..2026-12-23 n=7405 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   GBPUSD.json.gz 1990-01-02..2026-12-23 n=9724 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   GCUSD.json.gz 1990-01-02..2026-12-23 n=9447 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   GDX.json.gz 2006-05-22..2026-12-23 n=5181 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   GE.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   GLD.json.gz 2004-11-18..2026-12-23 n=5559 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   GOOGL.json.gz 2004-08-19..2026-12-23 n=5623 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   HD.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   HGUSD.json.gz 1990-01-02..2026-12-23 n=9449 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   HOUSD.json.gz 2000-09-01..2026-12-23 n=6811 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   HYG.json.gz 2007-04-11..2026-12-23 n=4959 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IBM.json.gz 1990-01-02..2026-12-22 n=9312 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IEF.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IEFA.json.gz 2012-10-24..2026-12-23 n=3561 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IEMG.json.gz 2012-10-24..2026-12-23 n=3561 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IGV.json.gz 2001-07-13..2026-12-23 n=6400 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IJH.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IJR.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   INTC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ITA.json.gz 2006-05-05..2026-12-23 n=5192 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ITOT.json.gz 2004-01-23..2026-12-23 n=5767 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IVV.json.gz 2000-05-19..2026-12-23 n=6689 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IVW.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IWD.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IWF.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   IWM.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   JNJ.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   JPM.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   KCUSX.json.gz 1990-01-02..2026-12-23 n=9282 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   KEUSX.json.gz 1990-01-02..2026-12-23 n=9408 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   KO.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   KRE.json.gz 2006-06-22..2026-12-23 n=5159 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   LEUSX.json.gz 1990-01-01..2026-12-23 n=8887 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   LINKUSD.json.gz 2017-09-19..2026-12-23 n=3383 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   LLY.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   LQD.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   LTCUSD.json.gz 2013-11-04..2026-12-23 n=4761 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MA.json.gz 2006-05-25..2026-12-23 n=5178 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   META.json.gz 2012-05-18..2026-12-23 n=3671 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MRK.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MS.json.gz 1993-02-23..2026-12-22 n=8517 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MSFT.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MTUM.json.gz 2013-04-18..2026-12-23 n=3443 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MU.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   MUB.json.gz 2007-09-10..2026-12-23 n=4854 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   NFLX.json.gz 2002-05-23..2026-12-23 n=6187 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   NGUSD.json.gz 2000-08-30..2026-12-23 n=6806 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   NVDA.json.gz 1999-01-22..2026-12-23 n=7024 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   ORCL.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   PANW.json.gz 2012-07-20..2026-12-23 n=3628 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   PAUSD.json.gz 1990-01-02..2026-12-23 n=9444 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   PG.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   PLTR.json.gz 2020-09-30..2026-12-23 n=1566 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   PLUSD.json.gz 1990-01-02..2026-12-23 n=9440 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   PM.json.gz 2008-03-17..2026-12-23 n=4724 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   QQQ.json.gz 1999-03-10..2026-12-23 n=6992 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   QQQM.json.gz 2020-10-13..2026-12-23 n=1557 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   QUAL.json.gz 2013-07-18..2026-12-23 n=3380 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   RBUSD.json.gz 1990-01-02..2026-12-23 n=9451 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   RSP.json.gz 2003-05-01..2026-12-23 n=5951 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   RTX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SBUSX.json.gz 1990-01-02..2026-12-23 n=9287 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SCHD.json.gz 2011-10-20..2026-12-23 n=3816 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SCHF.json.gz 2009-11-03..2026-12-23 n=4311 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SCHX.json.gz 2009-11-03..2026-12-23 n=4311 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SGOV.json.gz 2020-05-28..2026-12-23 n=1653 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SHY.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SIL.json.gz 2010-04-20..2026-12-23 n=4197 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SIUSD.json.gz 1990-01-02..2026-12-23 n=9447 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SMH.json.gz 2000-05-05..2026-12-23 n=6699 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SOLUSD.json.gz 2020-04-10..2026-12-23 n=2449 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SPY.json.gz 1993-01-29..2026-12-23 n=8534 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   SPYM.json.gz 2005-11-15..2026-12-23 n=5309 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   TIP.json.gz 2003-12-05..2026-12-23 n=5799 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   TLT.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   TMO.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   TSLA.json.gz 2010-06-29..2026-12-23 n=4148 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   TXN.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   UNH.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDBRL.json.gz 1991-01-02..2026-12-23 n=9446 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDCAD.json.gz 1990-01-02..2026-12-23 n=10409 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDCHF.json.gz 1990-01-02..2026-12-23 n=9768 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDCNY.json.gz 1990-01-02..2026-12-23 n=9482 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDINR.json.gz 1990-01-02..2026-12-23 n=9464 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDJPY.json.gz 1990-01-01..2026-12-23 n=9745 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDKRW.json.gz 1990-01-03..2026-12-23 n=9578 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USDMXN.json.gz 1990-01-02..2026-12-23 n=9660 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   USMV.json.gz 2011-10-20..2026-12-23 n=3816 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   V.json.gz 2008-03-19..2026-12-23 n=4722 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   VB.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   VCIT.json.gz 2009-11-23..2026-12-23 n=4297 keys=['sym', 'src', 'at'] row=2
-- `19:21:20`   VEA.json.gz 2007-07-26..2026-12-23 n=4885 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VEU.json.gz 2007-03-08..2026-12-23 n=4982 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VGT.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VIG.json.gz 2006-05-02..2026-12-23 n=5195 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VO.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VOO.json.gz 2010-09-09..2026-12-23 n=4098 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VT.json.gz 2008-06-26..2026-12-23 n=4653 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VTI.json.gz 2001-05-31..2026-12-23 n=6430 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VTV.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VUG.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VWO.json.gz 2005-03-10..2026-12-23 n=5483 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VXUS.json.gz 2011-01-28..2026-12-23 n=4000 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   VYM.json.gz 2006-11-16..2026-12-23 n=5056 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   WMT.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XBI.json.gz 2006-02-06..2026-12-23 n=5254 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XHB.json.gz 2006-02-06..2026-12-23 n=5254 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLB.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLC.json.gz 2018-06-19..2026-12-23 n=2141 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLE.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLF.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLI.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLK.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLP.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLRE.json.gz 2015-10-08..2026-12-23 n=2819 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLU.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLV.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XLY.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XOM.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XOP.json.gz 2006-06-22..2026-12-23 n=5159 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   XRPUSD.json.gz 2017-01-02..2026-12-23 n=3634 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   ZCUSX.json.gz 1990-01-02..2026-12-23 n=9383 keys=['sym', 'src', 'at'] row=2
-- `19:21:21`   ZSUSX.json.gz 1990-01-02..2026-12-23 n=9404 keys=['sym', 'src', 'at'] row=2
-- `19:21:21` sell-rules-bank/v1/: 1488 files, 59.8 MB
-- `19:21:21`   %5EDJI.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   %5EGSPC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   %5ENDX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   %5ERUT.json.gz 1990-01-02..2026-12-23 n=9314 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   AFS-A.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   AGG.json.gz 2003-09-29..2026-12-16 n=5842 keys=['sym', 'at'] row=3
-- `19:21:21`   AZA-A.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   BAMLH0A0HYM2.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   BF-B.json.gz 1990-01-02..2026-12-16 n=9308 keys=['sym', 'at'] row=3
-- `19:21:21`   BIL.json.gz 2007-05-30..2026-12-16 n=4920 keys=['sym', 'at'] row=3
-- `19:21:21`   BRK-B.json.gz 1996-05-09..2026-12-16 n=7701 keys=['sym', 'at'] row=3
-- `19:21:21`   BTCUSD.json.gz 2009-10-05..2026-12-17 n=6187 keys=['sym', 'at'] row=3
-- `19:21:21`   COC-B.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   CPER.json.gz 2011-11-15..2026-12-22 n=3797 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   DBA.json.gz 2007-01-05..2026-12-22 n=5023 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   DBC.json.gz 2006-02-03..2026-12-16 n=5250 keys=['sym', 'at'] row=3
-- `19:21:21`   DGS10.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   EEM.json.gz 2003-04-14..2026-12-16 n=5958 keys=['sym', 'at'] row=3
-- `19:21:21`   EFA.json.gz 2001-08-17..2026-12-16 n=6370 keys=['sym', 'at'] row=3
-- `19:21:21`   EMB.json.gz 2007-12-19..2026-12-16 n=4778 keys=['sym', 'at'] row=3
-- `19:21:21`   ETHUSD.json.gz 2015-08-07..2026-12-17 n=4150 keys=['sym', 'at'] row=3
-- `19:21:21`   EWA.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   EWC.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   EWG.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   EWJ.json.gz 1996-03-18..2026-12-16 n=7738 keys=['sym', 'at'] row=3
-- `19:21:21`   EWU.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   EWY.json.gz 2000-05-12..2026-12-22 n=6693 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   EWZ.json.gz 2000-07-14..2026-12-22 n=6650 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   FTL-A.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   FXA.json.gz 2006-06-26..2026-12-22 n=5156 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   FXB.json.gz 2006-06-26..2026-12-22 n=5156 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   FXE.json.gz 2005-12-12..2026-12-22 n=5290 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   FXF.json.gz 2006-06-26..2026-12-22 n=5156 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   FXI.json.gz 2004-10-08..2026-12-16 n=5583 keys=['sym', 'at'] row=3
-- `19:21:21`   FXY.json.gz 2007-02-13..2026-12-22 n=4997 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   GFS-A.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   GLD.json.gz 2004-11-18..2026-12-16 n=5554 keys=['sym', 'at'] row=3
-- `19:21:21`   HYG.json.gz 2007-04-11..2026-12-16 n=4954 keys=['sym', 'at'] row=3
-- `19:21:21`   IEF.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
-- `19:21:21`   INDA.json.gz 2012-02-03..2026-12-22 n=3743 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   IWM.json.gz 2000-05-26..2026-12-16 n=6679 keys=['sym', 'at'] row=3
-- `19:21:21`   LQD.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
-- `19:21:21`   QQQ.json.gz 1999-03-10..2026-12-16 n=6987 keys=['sym', 'at'] row=3
-- `19:21:21`   SHY.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
-- `19:21:21`   SLV.json.gz 2006-04-28..2026-12-16 n=5192 keys=['sym', 'at'] row=3
-- `19:21:21`   SMH.json.gz 2000-05-05..2026-12-16 n=6694 keys=['sym', 'at'] row=3
-- `19:21:21`   SPY.json.gz 1993-01-29..2026-12-16 n=8529 keys=['sym', 'at'] row=3
-- `19:21:21`   TAP-B.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   TIP.json.gz 2003-12-05..2026-12-16 n=5794 keys=['sym', 'at'] row=3
-- `19:21:21`   TLT.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
-- `19:21:21`   TMC-A.json.gz ['sym', 'rows', 'missing', 'at']
-- `19:21:21`   UNG.json.gz 2007-04-18..2026-12-23 n=4954 keys=['sym', 'at', 'src'] row=3
-- `19:21:21`   USO.json.gz 2006-04-10..2026-12-16 n=5205 keys=['sym', 'at'] row=3
-- `19:21:21`   UUP.json.gz 2007-02-20..2026-12-16 n=4989 keys=['sym', 'at'] row=3
-- `19:21:21`   VNQ.json.gz 2004-09-29..2026-12-16 n=5590 keys=['sym', 'at'] row=3
-- `19:21:21`   XLB.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLC.json.gz 2018-06-19..2026-12-16 n=2136 keys=['sym', 'at'] row=3
-- `19:21:21`   XLE.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLF.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLI.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLK.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLP.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLRE.json.gz 2015-10-08..2026-12-16 n=2814 keys=['sym', 'at'] row=3
-- `19:21:21`   XLU.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLV.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
-- `19:21:21`   XLY.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:22:59` sharadar m/mcap: 17566 names, as of 2026-12-23, fields ['last day', 'market value ($M)']
+- `19:22:59`   names by month: 1998-12=7330 1999-06=7254 1999-12=7211 2000-06=7140 2000-12=7023 2001-06=6736 2001-12=6524 2002-06=6229 2002-12=6333 2003-06=6191 2003-12=6181 2004-06=6130 2004-12=6136 2005-06=6100 2005-12=6092 2006-06=6077 2006-12=6019 2007-06=5983 2007-12=5924 2008-06=5833 2008-12=5684 2009-06=5542 2009-12=5454 2010-06=5410 2010-12=5363 2011-06=5297 2011-12=5188 2012-06=5162 2012-12=5113 2013-06=5080 2013-12=5112 2014-06=5186 2014-12=5260 2015-06=5264 2015-12=5234 2016-06=5114 2016-12=5044 2017-06=5036 2017-12=5020 2018-06=5060 2018-12=5079 2019-06=5082 2019-12=5086 2020-06=5080 2020-12=5375 2021-06=5869 2021-12=6253 2022-06=6268 2022-12=6129 2023-06=5871 2023-12=5700 2024-06=5558 2024-12=5480 2025-06=5453 2025-12=5501 2026-06=5549 2026-12=5508
+- `19:22:59`   1998-12 size of the 1500th against the 1st: 0.00183
+- `19:23:00`   2001-12 size of the 1500th against the 1st: 0.00147
+- `19:23:00`   2002-12 size of the 1500th against the 1st: 0.00289
+- `19:23:00`   2000-12 size of the 1500th against the 1st: 0.00198
+- `19:23:00`   1999-12 size of the 1500th against the 1st: 0.00172
+- `19:23:00`   2003-12 size of the 1500th against the 1st: 0.00397
+- `19:23:00`   2004-12 size of the 1500th against the 1st: 0.00382
+- `19:23:01`   2005-12 size of the 1500th against the 1st: 0.00413
+- `19:23:01`   2006-12 size of the 1500th against the 1st: 0.00398
+- `19:23:01`   2007-12 size of the 1500th against the 1st: 0.00323
+- `19:23:01`   2009-12 size of the 1500th against the 1st: 0.00395
+- `19:23:01`   2010-12 size of the 1500th against the 1st: 0.00439
+- `19:23:01`   2008-12 size of the 1500th against the 1st: 0.00218
+- `19:23:01`   2013-12 size of the 1500th against the 1st: 0.00470
+- `19:23:01`   2012-12 size of the 1500th against the 1st: 0.00342
+- `19:23:01`   2011-12 size of the 1500th against the 1st: 0.00365
+- `19:23:02`   2015-12 size of the 1500th against the 1st: 0.00383
+- `19:23:02`   2014-12 size of the 1500th against the 1st: 0.00387
+- `19:23:02`   2016-12 size of the 1500th against the 1st: 0.00399
+- `19:23:02`   2017-12 size of the 1500th against the 1st: 0.00318
+- `19:23:02`   2018-12 size of the 1500th against the 1st: 0.00301
+- `19:23:02`   2019-12 size of the 1500th against the 1st: 0.00223
+- `19:23:02`   2020-12 size of the 1500th against the 1st: 0.00157
+- `19:23:02`   2021-12 size of the 1500th against the 1st: 0.00143
+- `19:23:02`   2022-12 size of the 1500th against the 1st: 0.00145
+- `19:23:03`   2023-12 size of the 1500th against the 1st: 0.00110
+- `19:23:03`   2024-12 size of the 1500th against the 1st: 0.00095
+- `19:23:03`   2025-12 size of the 1500th against the 1st: 0.00086
+- `19:23:03`   2026-12 size of the 1500th against the 1st: 0.00078
+- `19:23:03`   ever among the 1500 largest: 5643
+- `19:23:03` sharadar sep 2026: 246 files, mean 126 KB, last sharadar-bank/sep/d/2026/2026-12-23.json.gz
+- `19:23:03` sharadar sep 2003: 252 files, mean 126 KB
+- `19:23:03` sharadar sfp 2026: 246 files, mean 122 KB, last sharadar-bank/sfp/d/2026/2026-12-23.json.gz
+- `19:23:04` sharadar sfp 2003: 252 files, mean 14 KB
+- `19:23:04` SF1 AAPL quarters: 130 from 1993-12-31 to 2026-09-30; fields ['datekey', 'reportperiod', 'fiscalperiod', 'revenue', 'cor', 'gp', 'opex', 'opinc', 'ebit', 'ebitda', 'netinc', 'netinccmn', 'eps', 'epsdil', 'shareswa', 'shareswadil', 'dps', 'ncfo', 'capex', 'fcf', 'assets', 'assetsc', 'liabilities', 'liabilitiesc', 'equity', 'debt', 'cashneq', 'intangibles', 'inventory', 'receivables', 'payables', 'retearn', 'sharesbas', 'sbcomp', 'rnd', 'sgna', 'intexp', 'taxexp', 'ncfdiv', 'ncfcommon', 'grossmargin', 'netmargin', 'roe', 'roa', 'roic', 'currentratio', 'de', 'bvps', 'sps', 'fcfps']
+- `19:23:04` SF1 AAPL years: 33 from 1994-12-31 to 2026-12-31; fields ['datekey', 'reportperiod', 'fiscalperiod', 'revenue', 'cor', 'gp', 'opex', 'opinc', 'ebit', 'ebitda', 'netinc', 'netinccmn', 'eps', 'epsdil', 'shareswa', 'shareswadil', 'dps', 'ncfo', 'capex', 'fcf', 'assets', 'assetsc', 'liabilities', 'liabilitiesc', 'equity', 'debt', 'cashneq', 'intangibles', 'inventory', 'receivables', 'payables', 'retearn', 'sharesbas', 'sbcomp', 'rnd', 'sgna', 'intexp', 'taxexp', 'ncfdiv', 'ncfcommon', 'grossmargin', 'netmargin', 'roe', 'roa', 'roic', 'currentratio', 'de', 'bvps', 'sps', 'fcfps']
+- `19:23:04` SEP categories [('Domestic Common Stock', 13574), ('Domestic Common Stock Primary Class', 2211), ('ADR Common Stock', 1877), ('Domestic Common Stock Secondary Class', 1349), ('Domestic Preferred Stock', 1151), ('Canadian Common Stock', 393), ('ADR Common Stock Primary Class', 272), ('ADR Common Stock Secondary Class', 166), ('ADR Preferred Stock', 92), ('Canadian Common Stock Primary Class', 15), ('Canadian Common Stock Secondary Class', 3), ('Canadian Preferred Stock', 3)]
+- `19:23:04` sectors [('Financial Services', 5143), ('Technology', 3603), ('Healthcare', 3090), ('Industrials', 2172), ('Consumer Cyclical', 1953), ('Communication Services', 1228), ('Energy', 994), ('Basic Materials', 853), ('Consumer Defensive', 808), ('Real Estate', 699), ('Utilities', 409), (None, 154)]
+- `19:23:04` industries 153
+- `19:23:04` SEC history AAPL keys ['schema', 'version', 'ticker', 'name', 'generated_at', 'currency', 'source', 'how_to_read', 'fiscal_year_ends', 'years', 'quarters', 'items', 'splits', 'depth', 'metrics', 'statements']; years {'fy': 2007, 'start': '2006-10-01', 'end': '2007-09-29', 'filed': '2009-10-27', 'form': '10-K', 'comparative': True}..{'fy': 2026, 'start': '2025-09-28', 'end': '2026-09-26', 'filed': '2026-11-03', 'form': '10-K'}; quarters 74; first quarter row {'fy': 2026, 'q': 4, 'start': '2026-06-28', 'end': '2026-09-26', 'filed': '2026-11-03'}
+- `19:23:04`   revenue: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'qd', 'tags'] | y [[416161000000, '2025-10-31'], [478834000000, '2026-11-03']] | q [[109417000000, '2026-07-31'], [114477000000, '2026-11-03']]
+- `19:23:04`   eps_diluted: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'qd', 'tags', 'ya', 'qa'] | y [[7.46, '2025-10-31'], [8.98, '2026-11-03']] | q [[2.02, '2026-07-31'], [2.1, '2026-11-03']]
+- `19:23:04`   equity: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'tags'] | y [[73733000000, '2025-10-31'], [112093000000, '2026-11-03']] | q [[107520000000, '2026-07-31'], [112093000000, '2026-11-03']]
+- `19:23:04`   property_plant_equipment: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'tags'] | y [[49834000000, '2025-10-31'], [52084000000, '2026-11-03']] | q [[51431000000, '2026-07-31'], [52084000000, '2026-11-03']]
+- `19:23:04`   total_debt: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'yd', 'qd'] | y [[98657000000, '2025-10-31'], [80111000000, '2026-11-03']] | q [[84344000000, '2026-07-31'], [80111000000, '2026-11-03']]
+- `19:23:04`   shares_diluted: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'qd', 'tags', 'ya', 'qa'] | y [[15004697000, '2025-10-31'], [14720306000, '2026-11-03']] | q [[14714676000, '2026-07-31'], [14630318000, '2026-11-03']]
+- `19:23:04`   shares_outstanding: ['label', 'statement', 'kind', 'unit', 'y', 'q', 'tags', 'ya', 'qa'] | y [[14773260000, '2025-10-31'], [14532259000, '2026-11-03']] | q [[14608963000, '2026-07-31'], [14532259000, '2026-11-03']]
+- `19:23:04` SEC index keys ['schema', 'engine', 'version', 'generated_at', 'ok', 'what', 'source', 'page', 'files', 'statements_for_engines', 'companies', 'series_count', 'counts', 'depth', 'without_a_history', 'lines', 'beside_the_paid_source', 'run', 'notes', 'columns', 'rows']; rows 4226; row ["A", "Agilent Technologies,\u00a0Inc.", 2007, 2026, 20, 74, "2026-10-31", "2026-12-21", 343, 0, 87]
+- `19:23:05` SEC history files 4226, 160 MB, list 1.1 s
+- `19:23:06` EOD AAPL ['ticker', 'adjusted', 'source', 'fields', 'rows', 'n', 'first', 'last', 'updated_at', 'sessions_folded_last'] n=1338 2021-08-26..2026-12-23 later_splits None
+- `19:23:06` EOD manifest {"engine": "justhodl-polygon-eod", "version": "1.1.0", "updated_at": "2026-12-24T06:47:18+00:00", "phase": "STEADY", "runs": 69, "sessions_available": 1339, "sessions_folded": 1339, "sessions_pending": 0, "first_session": "2021-08-26", "last_session": "2026-12-23", "tickers": 21364, "objects": 21364, "pages": 21364, "window_start": "2021-08-26", "gaps": 1, "holidays_recorded": 51, "fields": 8, "layout": "data/warm/polygon-full/eod/<T>.json.gz", "label": "Polygon grouped-daily sessions (justhodl-polygon-full) transposed per ticker - never LIVE; daily 03:10 UTC after polygon-full 02:29", "last_run": 8}
+- `19:23:06` factor book {"schema": "factor-book/1.0", "version": "1.0.11", "generated_at": "2026-12-24T06:59:35.233997+00:00", "as_of": [7, ["fmp-bank", "fmp-walker", "polygon-bank"]], "n": 27191, "symbols": [27191, ["0P00000RNB", "0P00000RQD", "0P00000SXJ"]], "columns": [204, ["name", "exchange", "sector"]], "identity": [14, ["name", "sector", "industry"]]}
+- `19:23:06` followed {"engine": "justhodl-institutions", "schema": "institutions-followed.v1", "version": "1.3.3", "generated_at": "2026-12-24T02:34:43+00:00", "period": "2026-09-30", "prior": "2026-06-30", "note": "Followed managers read from the same filings, prices and rules as every other 13F filer. A dollar change is a change in shares times the median price filers report. New listings and delisted names are not counted as buying or selling. Banks and index houses hold mostly for clients and indexes, so the boards leave them out. Puts and calls are sized by the shares they cover, not by what was paid.", "groups": 9, "totals": 10, "columns": 8, "option_columns": 6, "managers": 103, "late": 3, "sp500": 20, "boards": 11, "sectors": 11, "puts": 40, "calls": 40, "pairs": 80, "matrix": 3, "held": 3}
+- `19:23:06` manager row {"cik": 2012383, "name": "BlackRock", "filer": "BlackRock, Inc.", "group": "index", "conviction": false, "value": 6766972159634, "n": 5547, "bought": 110766922148, "sold": 64634218618, "net": 46132703530, "new": 235, "closed": 109, "added": 2699, "cut": 2037, "comparable": true, "filed": "2026-11-13", "top10_pct": 30.72, "puts_usd": 3828127423, "calls_usd": 11953985868, "n_moves": 5080, "holdings": [["NVDA", "NVIDIA Corporation", 1940885915, 443259526429, 6.55, -1032471, -235795728, "cut"], ["AAPL", "Apple Inc.", 1157077341, 385329896106, 5.69, -5919598, -1971344526, "cut"], ["MSFT", "Microsoft Corporation", 607119181, 311391427983, 4.6, 0, 0, "unchanged"], ["AMZN", "Amazon.com, Inc.", 747880787, 186334498081, 2.75, -522752, -130243661, "cut"], ["GOOGL", "Alphabet Inc.", 459026815, 157941946505, 2.33, -1945988, -669575551, "cut"], ["AVGO", "Broadcom Inc.", 395562035, 138917430385, 2.05, -2651791, -931282477, "cut"], ["META", "Meta Platforms, Inc.", 173634368, 125916171368, 1.86, 237392, 172151931, "added"], ["GOOG", "Alphabet Inc.", 366136908, 124757490032, 1.84, -3785594, -1289903300, "cut"], ["MU", "Micron Technology, Inc.", 104845553, 111672047017, 1.65, 0, 0, "unchanged"], ["AMD", "Advanced Micro Devices, Inc.", 152491791, 93288378062, 1.38, 2190281, 1339926305, "added"], ["LLY", "Eli Lilly and Company", 67936153, 78607564197, 1.16, 395753, 457917883, "added"], ["TSLA", "Tesla, Inc.", 214215472, 76005791693, 1.12, 0, 0, "unchanged"], ["IVV", "iShares Core S&P 500 ETF", 88
+- `19:23:06` managers: BlackRock, Vanguard Capital Management, State Street, Fidelity (FMR), Vanguard Portfolio Management, Morgan Stanley, Geode, JPMorgan Chase, Bank of America, Goldman Sachs, Capital World, Capital Research Global, Wells Fargo, Wellington, Capital International, AQR, Berkshire Hathaway, Citigroup, Dodge & Cox, Citadel, PRIMECAP, D. E. Shaw, T. Rowe Price Investment, Two Sigma, Millennium, Pictet, Marshall Wace, Alphabet, Harris Associates (Oakmark), Renaissance, First Eagle, Point72, Coatue, Gotham (Greenblatt), TCI (Hohn), Balyasny, NVIDIA, Viking Global, D1 Capital, Pershing Square (Ackman), Gates Foundation Trust, Sands Capital, Davis Selected Advisers, Bridgewater, Tudor (Jones), Tiger Global, Schonfeld, Farallon Capital, ARK Invest, SoftBank, Elliott, Lone Pine, Fundsmith, Markel, Maverick Capital, ExodusPoint, Whale Rock, Atreides, GAMCO (Gabelli), Altimeter, Egerton, Durable Capital, Ariel Investments, Icahn, Yacktman, Appaloosa (Tepper), Brevan Howard, ValueAct Capital, Ruane, Cunniff (Sequoia), Dragoneer, Glenview Capital, Soros Fund Management, Baupost Group, Caxton, Starboard Value, Third Point (Loeb), Davidson Kempner, Akre Capital, Duquesne (Druckenmiller), Sachem Head, Himalaya Capital (Li Lu), Amazon, Greenlight (Einhorn), Moore Capital, Longaeva (Balyasny), Cooperman, Corvex, Trian (Peltz), Discovery Capital, Southeastern (Longleaf), Maple Capital, Element Capital, JANA Partners, Fairholme (Berkowitz), HHLR (Hillhouse), Weitz, Tweedy, Browne, Hound Partners, Light Street, Situational Awareness, Miller Value Partners, Anchorage Capital, Dalal Street (Pabrai)
+- `19:23:06` data/market-events.json {"contract": "market-events.v1", "engine": "justhodl-auction-desk", "as_of": "2026-12-24", "rules": ["dict", 4], "events": ["list", 33]}
+- `19:23:06` data/regime-board.json {"engine": "justhodl-regime-board", "version": "1.2.0", "generated_at": "2026-12-24T00:31:50+00:00", "as_of": "2026-12", "prices_to": "2026-12", "pillars": ["list", 6], "readings": ["list", 17], "analogs": ["list", 24], "tables": ["dict", 5], "test": ["dict", 5], "method_used": "1.2", "tested_method": "1.2", "tables_as_of": ["dict", 5], "edge": ["dict", 5], "compare": ["dict", 5], "blend": ["dict", 5], "signals": ["list", 6], "desks": ["list", 3], "settings": ["dict", 8], "coverage": ["dict", 5], "sp500_history": ["dict", 4], "sources": ["dict", 5], "notes": ["dict", 4], "method": ["list", 12], "elapsed_seconds": 98.5}
+- `19:23:06` data/proven-tools.json {"_err": "An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist."}
+- `19:23:06` data/tool-verdicts.json {"engine": "justhodl-tool-verdicts", "version": "1.0.4", "generated_at": "2026-12-24T05:20:30+00:00", "as_of": "2026-12-24", "headline": "20 tools are proven, 30 cut risk, 64 moved to reference and 21 were never tested.", "bench": ["dict", 5], "counts": ["dict", 5], "rule_counts": ["dict", 5], "groups": ["dict", 4], "order": ["list", 5], "labels": ["dict", 5], "meaning": ["dict", 5], "group_of": ["dict", 5], "tools": ["list", 180], "icons": ["dict", 40], "links": ["dict", 106], "changes": ["list", 43], "missing": ["list", 3], "strict": ["dict", 7], "method": ["list", 5], "not_read": ["list", 0], "elapsed_seconds": 1.9}
+- `19:23:07` data/portfolio-engine.json {"engine": "justhodl-portfolio", "version": "1.0.3", "generated_at": "2026-12-24T06:15:05.460Z", "as_of": "2026-12-23", "paths": 5000000, "pilot": 20000, "market": ["dict", 13], "premiums": ["list", 9], "cal": ["dict", 20], "assets": ["list", 36], "companies": ["dict", 3], "goals": ["dict", 3], "methods": ["list", 8], "mixes": ["dict", 29], "scenarios": ["list", 7], "replays": ["list", 9], "wrong": ["list", 5], "links": ["dict", 4], "bets": ["dict", 2], "suggest": ["dict", 3], "hedges": ["dict", 3], "run": ["dict", 4], "notes": ["list", 0], "sources": ["list", 4], "evenRisk": ["list", 7], "test": ["dict", 4], "record": ["dict", 4], "elapsed_seconds": 356.5}
+- `19:23:07` data/sell-signals.json {"engine": "justhodl-sell-rules", "version": "1.2.0", "generated_at": "2026-12-24T00:27:17+00:00", "as_of": "2026-12-23", "tested_at": "2026-12-22T01:21:26+00:00", "breadth_sp500": ["dict", 3], "members": 497, "rules": ["list", 19], "verdict_rule": "Sell when two or more rules that worked in the test fire; Watch when one does, or two that tested mixed; Hold otherwise. Rules that hurt in the test are shown but never counted.", "can_sell": ["dict", 7], "worked": ["dict", 7], "pick_docs": ["dict", 7], "rows": ["list", 687]}
+- `19:23:07` data/who-buys.json {"schema": "who-buys.v1", "engine": "justhodl-who-buys", "version": "1.0.0", "generated_at": "2026-12-24T12:10:31+00:00", "ok": true, "rule": ["dict", 9], "source": ["list", 3], "now": ["dict", 15], "board": ["list", 506], "etfs": ["list", 200], "record": ["dict", 5], "timing": ["dict", 2], "prices_through": "2026-12-23", "counts": ["dict", 8], "page": "/who-buys.html", "seconds": 36.2}
+- `19:23:07` data/campaign-scan.json {"engine": "justhodl-campaign-scan", "version": "1.1.0", "contract": "campaign-scan.v1", "generated_at": "2026-12-24T04:02:22+00:00", "as_of": "2026-12-23", "universe": ["dict", 20], "windows": ["dict", 4], "counts": ["dict", 3], "by_sector": ["dict", 11], "prints": ["list", 127], "boards": ["dict", 3], "definitions": ["dict", 9], "limitations": ["list", 5], "sources": ["list", 4], "n_errors": 0, "errors": ["list", 0], "changes": ["dict", 4], "tape": ["dict", 7], "run_seconds": 212.5, "trigger": ["dict", 1]}
+- `19:23:07` data/pick-models.json {"engine": "justhodl-pick-models", "generated_at": "2026-12-24T15:42:27+00:00", "as_of": "2026-12-23", "month_end": "2026-11-30", "counts": ["dict", 3], "models": ["list", 27], "blends_tried": ["dict", 5], "not_built": ["list", 3], "coverage": ["list", 30], "test_source": ["dict", 3], "default_risk": ["dict", 6], "tested_left_out": ["list", 6], "bench": ["dict", 6], "stocks": ["list", 60], "stocks_total": 501, "top_def": ["list", 15], "sector": ["list", 11], "gem": ["dict", 6], "country": ["list", 17], "commodity": ["list", 18], "bond": ["list", 20], "bond_parts": ["dict", 2], "country_parts": ["dict", 2], "spx_note": "S&P 500 (all members, equal weight)", "method": ["list", 5], "version": "
+- `19:23:07` data/best-trades.json {"engine": "justhodl-best-trades", "version": "1.1.0", "generated_at": "2026-12-24T13:05:20+00:00", "as_of": "2026-12-23", "last_full_month": "2026-11", "market": ["dict", 6], "held": ["dict", 2], "benchmark": ["dict", 11], "picks": ["list", 4], "lists": ["dict", 5], "methods": ["list", 5], "not_picking": ["list", 6], "record": ["dict", 17], "caveats": ["list", 5], "inputs": ["dict", 5], "source": ["list", 3], "files": ["dict", 3], "elapsed_seconds": 9.5, "recent_days": ["list", 4]}
+- `19:23:07` data/live-scorecard.json {"engine": "justhodl-live-scorecard", "generated_at": "2026-12-24T13:20:36+00:00", "started": "2026-12-21T23:59:22+00:00", "as_of": "2026-12-23", "first_close": "2026-12-22", "sessions": 1, "need_sessions": 126, "headline": "Day 1: 6 of 61 lists are doing better than the S&P 500 so far. Too early to judge: it takes 126 sessions, about six months.", "counts": ["dict", 7], "bench": ["dict", 2], "conclusion": ["dict", 3], "rows": ["list", 61], "dates": ["list", 2], "spx": ["list", 2], "bills": ["list", 2], "nav": ["dict", 61], "decisions": ["list", 13], "corrections": ["list", 4], "macro": ["list", 6], "opened": ["list", 39], "closed": ["list", 39], "opened_n": 68, "closed_n": 91, "sources": ["
