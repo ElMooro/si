@@ -1,0 +1,38 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 300,
+ "architectures": [
+  "arm64"
+ ],
+ "update_architecture": true,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/justhodl-community-role",
+ "description": "The chart feed of the JustHodl phone app: shared charts, views, surveys, thumbs up, chat. Own sign-in check; joining is closed until the owner opens it",
+ "reserved_concurrency": 5,
+ "function_url": {
+  "enabled": true,
+  "cors_origins": [
+   "https://justhodl.ai"
+  ]
+ },
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "TABLE": "justhodl-community",
+  "CONFIG": "/justhodl/community/config"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-community-charts-daily",
+  "cron": "cron(40 5 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "input": {
+   "job": "charts"
+  },
+  "retry_policy": {
+   "MaximumRetryAttempts": 0,
+   "MaximumEventAgeInSeconds": 3600
+  },
+  "description": "The feed's own open charts (coins, Treasury yields, US economy), once a day at 05:40 UTC, after the coin day closed"
+ }
+}
