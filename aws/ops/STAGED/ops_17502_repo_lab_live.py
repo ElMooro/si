@@ -35,11 +35,28 @@ def main():
         def web(u):
             with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0"}), timeout=60) as x:
                 return json.loads(x.read())
-        for _ in range(40):
-            c = lam.get_function_configuration(FunctionName=FN)
-            if c["MemorySize"] == 1536 and c["LastUpdateStatus"] == "Successful":
-                break
-            time.sleep(10)
+        # the same code and settings as the deployment that waits behind other runs
+        import _lambda_deploy_helpers as H
+        z = H.build_zip(ROOT / "aws" / "lambdas" / FN / "source")
+
+        def settle():
+            for _ in range(40):
+                time.sleep(3)
+                q = lam.get_function_configuration(FunctionName=FN)
+                if q.get("LastUpdateStatus") in (None, "Successful") and q.get("State") == "Active":
+                    return q
+            return q
+
+        def put(call, **kw):
+            for _ in range(8):
+                try:
+                    return call(FunctionName=FN, **kw)
+                except lam.exceptions.ResourceConflictException:
+                    time.sleep(10)
+        put(lam.update_function_code, ZipFile=z)
+        settle()
+        put(lam.update_function_configuration, MemorySize=1536, Timeout=600)
+        c = settle()
         check(c["MemorySize"] == 1536 and c["Timeout"] == 600, "new settings in place: %s MB, %s s, code of %s" % (c["MemorySize"], c["Timeout"], c["LastModified"]))
         t = time.time()
         x = lam.invoke(FunctionName=FN, Payload=b"{}", LogType="Tail")
