@@ -174,7 +174,7 @@ nav.bar .badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:16px;hei
 @keyframes pop{30%{transform:scale(1.5) rotate(-14deg)}}
 .act .sp{flex:1}
 .fab.away{transform:translateY(140px);opacity:0;pointer-events:none}
-.fab{transition:transform .28s cubic-bezier(.22,.9,.3,1),opacity .2s;position:absolute;right:16px;bottom:calc(var(--nav) + var(--sb) + 16px);height:54px;padding:0 22px 0 18px;border-radius:27px;background:linear-gradient(180deg,#f3cf83,#d9a546);color:#1c1303;font-weight:660;display:flex;align-items:center;gap:8px;z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.fab{transition:transform .28s cubic-bezier(.22,.9,.3,1),opacity .2s;position:fixed;right:16px;bottom:calc(var(--nav) + var(--sb) + 16px);height:54px;padding:0 22px 0 18px;border-radius:27px;background:linear-gradient(180deg,#f3cf83,#d9a546);color:#1c1303;font-weight:660;display:flex;align-items:center;gap:8px;z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .msgs{flex:1;overflow-y:auto;padding:8px 14px 12px;scrollbar-width:none}
 .msg{display:flex;gap:9px;margin-top:12px;max-width:100%}
 .msg .bub{background:var(--s2);border-radius:5px 18px 18px 18px;padding:9px 13px;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
