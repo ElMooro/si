@@ -115,6 +115,32 @@ def fill_inside(doc, sessions, ticker):
     return rows
 
 
+# 2026-12-24: the three coin banks came from Yahoo through the TradingView feed, which has been still since Oct 4: they still said
+# bitcoin 84,826 with the coin at 47,976. The coin files the bucket already keeps carry them on.
+COIN_BANKS = {"COINBASE:BTCUSD": "BTC", "X:BTCUSD": "BTC", "COINBASE:ETHUSD": "ETH"}
+COIN_KEY = "data/warm/katlin/crypto-bars/%s.json.gz"
+
+
+def coin_rows(doc, coin, today):
+    """(rows for a coin bank, reason): finished UTC days from its last bar on (that bar was read in the middle of its day). Only where
+    the coin file gives the bank's own closes on the days before. Volume is left out: the bank counts dollars, the file coins."""
+    bars, days = doc.get("bars") or [], {str(r[0])[:10]: r for r in coin or [] if str(r[0])[:10] < today}
+    utc = lambda b: datetime.fromtimestamp(b[0], tz=timezone.utc).strftime("%Y-%m-%d")
+    if len(bars) < 40 or not days:
+        return [], "no coin file"
+    gaps = sorted(abs(days[utc(b)][4] / b[4] - 1) for b in bars[-31:-1] if utc(b) in days and b[4])
+    if len(gaps) < 20 or gaps[len(gaps) // 2] > 0.005:
+        return [], "the coin file is not this coin's price"
+    last, out = utc(bars[-1]), []
+    for d in sorted(days):
+        if d < last or (d == last and abs(days[d][4] / bars[-1][4] - 1) < 0.005):
+            continue
+        r = [int(datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())] + [float(x) for x in days[d][1:5]] + [None]
+        if valid_bar(r):
+            out.append(r)
+    return out, "append %d" % len(out) if out else "current"
+
+
 def plan_append(doc, sessions, ticker, earliest=None, missing=(), recorded=None):
     """New rows for one bank: sessions after its last bar, identity-guarded. Returns (rows, reason)."""
     bars = doc.get("bars") or []
@@ -224,7 +250,7 @@ def gather_sessions(s3, days, key, ask=None, sleep=time.sleep):
     return sessions, stand_in, missing
 
 
-def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False, whole=False):
+def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False, whole=False, utc=False):
     """The symbol directory serves /quote and /series from data/series-cache/ (up to 10 days old). Append the same
     new bars to any cache entry built from this bank so quotes and charts move with the bank; entries built from
     any other source are left alone. whole=True: older bars of the bank changed too (a split, a filled gap), so a copy of it is
@@ -243,7 +269,7 @@ def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False, whole=Fal
             continue
         last = c["obs"][-1][0]
         if whole and str(c.get("source") or "").endswith(bkey) and isinstance(c.get("ohlc"), list):
-            c["ohlc"] = [[day_of(r)] + list(r[1:5]) + [r[5] if len(r) > 5 else None] for r in rows]
+            c["ohlc"] = [[datetime.fromtimestamp(r[0], tz=timezone.utc).strftime("%Y-%m-%d") if utc else day_of(r)] + list(r[1:5]) + [r[5] if len(r) > 5 else None] for r in rows]
             c["obs"] = [[x[0], x[4]] for x in c["ohlc"]]
             c["bar_sources"] = [label] * len(rows)
             c["n"], c["first"], c["last"] = len(rows), c["obs"][0][0], c["obs"][-1][0]
@@ -251,6 +277,8 @@ def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False, whole=Fal
             if not dry_run:
                 s3.put_object(Bucket=BUCKET, Key=ck, Body=json.dumps(c).encode(), ContentType="application/json", CacheControl="public, max-age=1800")
             done.append(sid)
+            continue
+        if utc:                      # a coin's day is the UTC day: only copies of its own bank are written
             continue
         if not str(c.get("source") or "").endswith(bkey):
             # an entry from another route: only when it is the same instrument (its last close equals the bank's)
@@ -330,11 +358,25 @@ def main():
         if only and sym not in only:
             continue
         t = us_ticker(sym)
-        if not t:
+        if not t and sym not in COIN_BANKS:
             continue
         bkey = (meta or {}).get("key") or "data/warm/tv-bars/universe/%s.json.gz" % re.sub(r"[^A-Za-z0-9_.\-!]", "__", sym)
         try:
             doc = read_bank(s3, BUCKET, bkey)
+            if not t:
+                coin = (warehouse_json(s3, COIN_KEY % COIN_BANKS[sym]) or {}).get("rows")
+                rows, why = coin_rows(doc, coin, report["started"][:10])
+                if not rows:
+                    report["skipped"][sym] = why
+                    continue
+                new = merged_document(doc, rows, doc.get("symbol") or sym, doc.get("tv_symbol") or sym, "warehouse-coin-day:" + COIN_BANKS[sym])
+                if not a.dry_run:
+                    s3.put_object(Bucket=BUCKET, Key=bkey, Body=gzip.compress(json.dumps(new).encode()),
+                                  ContentType="application/gzip", CacheControl="public, max-age=900")
+                updates[sym] = {"key": bkey, "n": new["n"], "first": new["first_date"], "last": new["last_date"], "as_of": new["as_of"]}
+                report["updated"][sym] = {"added": len(rows), "last": new["last_date"], "close": rows[-1][4],
+                                          "series_cache": refresh_series_cache(s3, sym, sym.split(":")[1], bkey, new["bars"], "bank:" + new["last_date"], a.dry_run, whole=True, utc=True)}
+                continue
             rows, why = plan_append(doc, sessions, t, earliest, missing, recorded)
             rows = fill_inside(doc, sessions, t) + rows
             if not rows and not on_todays_shares(doc.get("bars") or [], t, recorded, doc.get("splits_applied") or ())[1]:

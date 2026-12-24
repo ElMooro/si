@@ -1,4 +1,5 @@
 """Pure-function checks for scripts/refresh_market_banks.py (no network, no AWS)."""
+from datetime import datetime, timedelta, timezone
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "scripts"))
 import refresh_market_banks as m
@@ -71,6 +72,16 @@ class T(unittest.TestCase):
         self.assertEqual([m.day_of(r) for r in m.fill_inside(bank, s, "BITO")], ["2026-10-05", "2026-10-06"])
         s["2026-10-07"]["BITO"]["c"] = s["2026-10-07"]["BITO"]["h"] = 40           # the file and the bank disagree beside the hole
         self.assertEqual(m.fill_inside(bank, s, "BITO"), [])
+
+    def test_coin_banks_go_on_from_the_coin_file(self):
+        day = lambda i: (datetime(2026, 9, 1, tzinfo=timezone.utc) + timedelta(days=i))
+        coin = [[day(i).strftime("%Y-%m-%d"), 100 + i, 102 + i, 99 + i, 101 + i, 5] for i in range(60)]
+        bank = {"bars": [[int(day(i).timestamp()), 100 + i, 102 + i, 99 + i, 101 + i, 9e9] for i in range(40)] + [[int(day(40).timestamp()), 140, 140.5, 139.5, 139.9, 1e9]]}
+        rows, why = m.coin_rows(bank, coin, day(59).strftime("%Y-%m-%d"))
+        self.assertEqual((rows[0][0], rows[0][4], len(rows)), (int(day(40).timestamp()), 141.0, 19))       # the half day is replaced, today is not taken
+        self.assertIsNone(rows[0][5])
+        self.assertEqual(m.coin_rows({"bars": bank["bars"][:40] + rows}, coin, day(59).strftime("%Y-%m-%d")), ([], "current"))
+        self.assertEqual(m.coin_rows(bank, [[r[0]] + [x * 2 for x in r[1:]] for r in coin], "2027-01-01")[0], [])
 
     def test_identity_guard_and_invalid_rows(self):
         s = {"2026-10-05": {"AAPL": {"o": 33, "h": 34, "l": 32, "c": 33.3, "v": 1}}}
