@@ -346,6 +346,24 @@ def test_the_whole_market_file_is_the_one_the_warehouse_holds():
     assert ask("https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-01?adjusted=false") is None
 
 
+def test_a_session_without_a_warehouse_file_is_answered_from_the_sharadar_bank():
+    s3 = fresh()
+    url = "https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/%s?adjusted=true"
+    s3.keep(ms.SHARADAR_DAY_KEYS[0] % ("2026", "2026-11-30"), {"AAPL": [10, 12, 9, 11, 1000, 11, 22], "GONE": [1, 1, 1, 0, 5, 0, 0]})
+    s3.keep(ms.SHARADAR_DAY_KEYS[1] % ("2026", "2026-11-30"), {"SPY": [600, 605, 598, 603, 50, 603, 603]})
+    got = ask(url % "2026-11-30")
+    assert got["stand_in"]["source"] == "sharadar-bank sep+sfp (private backup)" and got["resultsCount"] == 2
+    a = {r["T"]: r for r in got["results"]}
+    assert (a["AAPL"]["c"], a["AAPL"]["o"], a["AAPL"]["v"]) == (22, 20, 500), "put back to the price as traded (2-for-1 later)"
+    assert a["SPY"]["c"] == 603 and "GONE" not in a, "a row without a close is left out"
+    assert ms._market_day("2026-11-30")["AAPL"][3] == 22, "the catch-up of a ticker's own file reads the same backup"
+    s3.keep(ms.US_EOD_GROUPED_KEY % ("2026", "2026-11-30"), {"results": [{"T": "AAPL", "c": 21.5}, {"T": "B", "c": 1}], "resultsCount": 2})
+    assert ask(url % "2026-11-30")["resultsCount"] == 2, "us-eod's own build of the session comes before Sharadar"
+    s3.keep(ms.GROUPED_KEY % ("2026", "2026-11-30"), {"results": [{"T": "AAPL", "c": 21}], "resultsCount": 1})
+    assert ask(url % "2026-11-30")["resultsCount"] == 1, "the warehouse's own file always comes first"
+    assert ask(url % "2026-11-27") is None, "no file anywhere: nothing is made up"
+
+
 def test_a_stock_snapshot_is_todays_forming_bars_against_the_session_before():
     s3 = fresh()
     s3.store[ms.TODAY_KEY] = gzip.compress(json.dumps({"session": "2026-12-02", "as_of": "2026-12-02T15:45:00+00:00", "rows": {

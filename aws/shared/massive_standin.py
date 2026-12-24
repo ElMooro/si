@@ -74,13 +74,18 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.8.0"   # 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), a coin's day is handed out only once it is finished at its source, the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
+VERSION = "1.9.0"   # 1.9.0 (2026-12-24): a session the warehouse has no whole-market file for is answered from Khalid's Sharadar bank (private backup, server side only); 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), a coin's day is handed out only once it is finished at its source, the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
 EXCHANGE_ROOT = "data/warm/exchange-bars/"            # coins and crosses the FMP price bank does not keep (same row shape)
 TODAY_KEY = "data/warm/polygon-full/today.json.gz"
 GROUPED_KEY = "data/warm/polygon-full/grouped/%s/%s.json.gz"
+# Khalid, 2026-12-15: "You should also use sharadar as a backup source for data since we already pay for it anyway".
+# His Sharadar bank keeps every US stock (SEP) and fund (SFP) each session: {ticker: [o, h, l, c, v, closeadj, closeunadj]},
+# split-adjusted; put back to the prices as traded so the rows sit beside the warehouse's.  Private, read here only.
+US_EOD_GROUPED_KEY = "data/warm/us-eod/grouped/%s/%s.json.gz"     # justhodl-us-eod's own build of the session, before Sharadar
+SHARADAR_DAY_KEYS = ("sharadar-bank/sep/d/%s/%s.json.gz", "sharadar-bank/sfp/d/%s/%s.json.gz")
 REFUSALS = (401, 402, 403)
 STALE_DAYS = 5                    # a series whose newest row is older than this is not an answer for a window reaching today
 MODES = ("auto", "off", "live", "first")
@@ -524,7 +529,8 @@ def _market_day(day_iso):
     hit = _market_cache.get(day_iso)
     if hit and time.time() - hit[0] < 3600:
         return hit[1]
-    out, raw = None, _raw(GROUPED_KEY % (day_iso[:4], day_iso))
+    out, raw = None, (_raw(GROUPED_KEY % (day_iso[:4], day_iso)) or _raw(US_EOD_GROUPED_KEY % (day_iso[:4], day_iso))
+                      or _sharadar_grouped(day_iso))
     if raw:
         try:
             doc = json.loads(raw)
@@ -609,7 +615,47 @@ def _grouped(path, q, now=None):
     day = GROUPED_RE.match(path).group(1)
     if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted", "include_otc"}:
         return None
-    return _raw(GROUPED_KEY % (day[:4], day)) or _no_session(day, now or datetime.now(timezone.utc))
+    return (_raw(GROUPED_KEY % (day[:4], day)) or _raw(US_EOD_GROUPED_KEY % (day[:4], day)) or _sharadar_grouped(day)
+            or _no_session(day, now or datetime.now(timezone.utc)))
+
+
+def _sharadar_rows(day_iso):
+    """[{"T", "o", "h", "l", "c", "v", "t"}] of one session from the Sharadar bank, as traded; [] when it holds no file."""
+    rows, stamp = [], _midnight_ms(day_iso, "stock") + 20 * 3600 * 1000      # the warehouse stamps a session 20:00 New York
+    seen = set()
+    for pattern in SHARADAR_DAY_KEYS:
+        raw = _raw(pattern % (day_iso[:4], day_iso))
+        if not raw:
+            continue
+        try:
+            doc = json.loads(raw)
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(doc, dict):
+            continue
+        for t, r in doc.items():
+            if t in seen or not isinstance(r, list) or len(r) < 5:
+                continue
+            nums = [x if isinstance(x, (int, float)) and not isinstance(x, bool) else None for x in r[:7]]
+            o, h, l, c, v = nums[:5]
+            unadj = nums[6] if len(nums) > 6 else None
+            if not c or c <= 0:
+                continue
+            f = unadj / c if unadj and unadj > 0 else 1.0
+            px = lambda x: None if x is None else round(x * f, 4)                       # noqa: E731
+            rows.append({"T": t, "o": px(o), "h": px(h), "l": px(l), "c": round(c * f, 4),
+                         "v": None if v is None else round(v / f, 2), "t": stamp})
+            seen.add(t)
+    return rows
+
+
+def _sharadar_grouped(day_iso):
+    rows = _sharadar_rows(day_iso)
+    if not rows:
+        return None
+    body = {"adjusted": True, "queryCount": len(rows), "resultsCount": len(rows), "results": rows, "status": "OK",
+            "request_id": "stand-in", "stand_in": {"source": "sharadar-bank sep+sfp (private backup)"}}
+    return json.dumps(body, separators=(",", ":")).encode()
 
 
 def _no_session(day_iso, now):
