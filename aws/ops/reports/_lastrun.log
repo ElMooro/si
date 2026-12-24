@@ -1,7 +1,53 @@
-executing-against: 8a2f02e1c95174a84f0536ef1360c0058da0c008
-[03:07:35] 1.4.0 deployed
-[03:20:27] run 1 (771s): {"engine": "justhodl-fundamentals-history", "version": "1.4.0", "generated_at": "2026-12-24T03:07:35+00:00", "dry_run": false, "run": {"filers": 5909, "changed_since_last_read": 5909, "read": 3216, "unreadable": 0, "with_a_history": 3115, "without": 193, "left_for_the_next_run": 2693}, "counts": {"companies": 4224, "without_a_history": 1850, "fiscal_years": 52137, "quarters": 203554, "restated_cells": 790647, "companies_with_a_split": 1148, "waiting_for_the_next_run": 2693, "still_built_by_an_older_version": 0}, "seconds": 770.3, "refused": null}
-[03:22:35] run 2 (128s): {"engine": "justhodl-fundamentals-history", "version": "1.4.0", "generated_at": "2026-12-24T03:20:27+00:00", "dry_run": false, "run": {"filers": 5909, "changed_since_last_read": 2693, "read": 2693, "unreadable": 0, "with_a_history": 1110, "without": 1656, "left_for_the_next_run": 0}, "counts": {"companies": 4225, "without_a_history": 1849, "fiscal_years": 52144, "quarters": 203588, "restated_cells": 793017, "companies_with_a_split": 1148, "waiting_for_the_next_run": 0, "still_built_by_an_older_version": 0}, "seconds": 127.2, "refused": null}
-[03:22:41] ✅ filings history rebuilt on 1.4.0
+executing-against: 5c696f063e8addffdaa2a0f572b16cb9f4d361f4
+[03:27:14] ✅ the desk engine runs this commit's code
+[03:27:15] ✅ a stranger gets nothing from api.justhodl.ai board (401, 401)
+[03:27:15] ✅ a stranger gets nothing from api.justhodl.ai ticker (401, 401)
+[03:27:15] ✅ a stranger gets nothing from api.justhodl.ai rows (401, 401)
+[03:27:15] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev board (401, 401)
+[03:27:15] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev ticker (401, 401)
+[03:27:15] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev rows (401, 401)
+[03:27:15] ✗ the route answers its own service: board 503, 0 rows, private, no-store
+[03:27:15] ✗ the route answers its own service: ticker 503, 0 rows, private, no-store
+[03:27:15] ✗ the route answers its own service: find 503, 0 rows, private, no-store
+[03:27:16] ✅ coverage document: 14 tables, up to 2026-12-23
+[03:27:16] installing playwright
+[03:27:29] desktop stranger {"open": "0", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 3, "board": 0, "first": null, "over": 0}
+[03:27:29] ✅ desktop stranger: tables, chart, year grid and tiles draw
+[03:27:29] ✅ desktop stranger: every figure stays shut behind the sign-in
+[03:27:29] ✅ desktop stranger: Sign in opens the site's own sign-in
+[03:27:38] desktop signed in {"open": "1", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 0, "board": 100, "first": "SPY", "over": 0}
+[03:27:38] ✅ desktop signed in: tables, chart, year grid and tiles draw
+[03:27:38] ✅ desktop signed in: the board opens, S&P 500 first, 100 rows
+[03:27:39] ✅ desktop signed in: prices draws
+[03:28:09] ✅ desktop signed in: value draws
+[03:28:12] ✅ desktop signed in: fin draws
+[03:28:13] ✅ desktop signed in: insiders draws
+[03:28:14] ✅ desktop signed in: funds draws
+[03:28:20] ✅ desktop signed in: holders draws
+[03:28:22] ✅ desktop signed in: news draws
+[03:28:22] ✅ desktop signed in: change on a year draws 122 bars
+[03:28:23] ✅ desktop signed in: raw rows show (200)
+[03:28:23] ✅ desktop signed in: nothing runs off the side
+[03:28:23] desktop signed in asked 12 questions, all answered: True
+[03:28:24] phone-390 stranger {"open": "0", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 3, "board": 0, "first": null, "over": 0}
+[03:28:24] ✅ phone-390 stranger: tables, chart, year grid and tiles draw
+[03:28:24] ✅ phone-390 stranger: every figure stays shut behind the sign-in
+[03:28:24] ✅ phone-390 stranger: Sign in opens the site's own sign-in
+[03:28:28] phone-390 signed in {"open": "1", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 0, "board": 100, "first": "SPY", "over": 0}
+[03:28:28] ✅ phone-390 signed in: tables, chart, year grid and tiles draw
+[03:28:28] ✅ phone-390 signed in: the board opens, S&P 500 first, 100 rows
+[03:28:29] ✅ phone-390 signed in: prices draws
+[03:28:30] ✅ phone-390 signed in: value draws
+[03:28:30] ✅ phone-390 signed in: fin draws
+[03:28:31] ✅ phone-390 signed in: insiders draws
+[03:28:32] ✅ phone-390 signed in: funds draws
+[03:28:32] ✅ phone-390 signed in: holders draws
+[03:28:33] ✅ phone-390 signed in: news draws
+[03:28:33] ✅ phone-390 signed in: change on a year draws 122 bars
+[03:28:34] ✅ phone-390 signed in: raw rows show (200)
+[03:28:34] ✅ phone-390 signed in: nothing runs off the side
+[03:28:34] phone-390 signed in asked 12 questions, all answered: True
+[03:28:39] icons kept right under GO: t-buy,t-curves,t-qend,t-shar
 
-→ Report written to aws/ops/reports/latest/ops_15025_fundamentals_rebuild.md
+→ Report written to aws/ops/reports/latest/ops_16606_sharadar_page_browser_proof.md
+❌ OPS-FAIL: aws/ops/STAGED/ops_16606_sharadar_page_browser_proof.py

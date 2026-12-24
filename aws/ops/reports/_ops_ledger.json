@@ -71,6 +71,13 @@
    "sha256": "9f68f01d236ea9654d2913f254f5363c82e16d3b9386aa96d7b690686d299bd5",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_16606_sharadar_page_browser_proof.py": {
+   "commit": "5c696f063e8addffdaa2a0f572b16cb9f4d361f4",
+   "recorded_at": "2026-12-24T03:28:39Z",
+   "run_id": "51498812807",
+   "sha256": "7f9e93bf302969f77f8321e91b9057e0a79be408f46d819463f81ff07d5f290d",
+   "status": "failure"
+  },
   "aws/ops/STAGED/ops_16700_flow_dates_probe.py": {
    "commit": "e8da7370c142abff0f1853821fd55f6a35b18346",
    "recorded_at": "2026-12-24T00:26:03Z",
