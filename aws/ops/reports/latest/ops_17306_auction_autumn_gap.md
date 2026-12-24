@@ -1,24 +1,11 @@
-- `15:47:32` Bill: TreasuryDirect gives 63, 2026-09-28 to 2026-12-24
-- `15:47:32` fields: ['accruedInterest', 'accruedInterestPerAmount', 'adjustedAccruedInterest', 'adjustedCurrentlyOutstanding', 'adjustedPrice', 'allottedAtHighDiscountMarginPercentage', 'allottedAtHighPercentageDecimals', 'allottedAtHighRatePercentage', 'allottedAtHighYieldPercentage', 'announcedAsCorpusCusip', 'announcedAsCusip', 'announcedAsOriginalDatedDate', 'announcedAsOriginalIssueDate', 'announcedAsReopening', 'announcedAsSecurityDescription', 'announcedAsSecurityType', 'announcementDate', 'approximateAmountRemainingForCompetitiveBids', 'averageDiscountMargin', 'averageInvestmentRate', 'averagePrice', 'averageRate', 'averageYield', 'bidToCoverRatio', 'callable', 'calledDate', 'cashManagementBill', 'competitiveAuctionCloseDate', 'competitiveAuctionCloseDateYear', 'competitiveAuctionCloseTime', 'competitiveBidDecimals', 'competitiveBidExpression', 'competitiveDiscountMarginBidIncrements', 'competitiveRateBidIncrements', 'competitiveYieldBidIncrements', 'corpusCusip', 'cpiBaseReferencePeriod', 'currentlyOutstanding', 'cusip', 'datedDate', 'datedDateDifferentFromIssueDate', 'daysIssueToMaturity', 'directBiddersCompetitiveParAwarded', 'directBiddersCompetitiveParRecognized', 'directBiddersNoncompetitiveParAwarded', 'directBiddersNoncompetitiveParRecognized', 'directParticipantBidsAccepted', 'directParticipantsInsideOfOfferingAmount', 'eligibleToCallDate', 'fimaCompetitiveBidsAccepted', 'fimaCompetitiveInsideOfOfferingAmount', 'fimaNoncompetitiveBidsAccepted', 'fimaNoncompetitiveInsideOfOfferingAmount', 'fimaNoncompetitiveParAwarded', 'fimaNoncompetitiveParRecognized', 'firstInterestPaymentLength', 'floatingRate', 'frequencyOfInterestPayments', 'grandTotalParAwarded', 'grandTotalParRecognized', 'highDiscountMargin', 'highPrice', 'highRate', 'highYield', 'indexDeterminationDate', 'indexDeterminationRate', 'indexRatioOnAnnouncementDate', 'indexRatioOnIssueDate', 'indirectBiddersCompetitiveParAwarded', 'indirectBiddersCompetitiveParRecognized', 'indirectBiddersNoncompetitiveParAwarded', 'indirectBiddersNoncompetitiveParRecognized', 'indirectParticipantBidsAccepted', 'indirectParticipantsInsideOfOfferingAmount', 'inflationProtected', 'interestRate', 'investmentRate', 'issueDate', 'longOrShortFirstInterestPayment', 'longOrShortFirstInterestPaymentPerAmount', 'lowDiscountMargin', 'lowDiscountMarginThreshold', 'lowInvestmentRate', 'lowPrice', 'lowRate', 'lowRateThreshold', 'lowYield', 'lowYieldThreshold', 'maturingDate', 'maturingSecuritiesType', 'maturityDate', 'maximumCompetitiveAward', 'maximumNoncompetitiveAward', 'maximumRecognizedBidAtASingleDiscountMargin', 'maximumRecognizedBidAtASingleRate', 'maximumRecognizedBidAtASingleYield', 'medianDiscountMargin', 'medianDiscountMarginThreshold', 'medianRate', 'medianRateThreshold', 'medianYield', 'medianYieldThreshold', 'minimumAmountRequiredForStrips', 'minimumToBidAmount', 'minimumToIssueAmount', 'multipleToBidAmount', 'multipleToIssueAmount', 'nlpExclusionAmount', 'nlpReportingThreshold', 'noncompetitiveAuctionCloseDate', 'noncompetitiveAuctionCloseDateYear', 'noncompetitiveAuctionCloseTime', 'noncompetitiveBidsAccepted', 'offeringAmount', 'originalDatedDate', 'originalIssueDate', 'originalSecurityTerm', 'pricePerAmount', 'pricingMethod', 'primaryDealerBidsAccepted']
+- `16:01:16` 09/28/2026 to 10/18/2026: TreasuryDirect gives 22, 2026-09-28 to 2026-10-15
+- `16:01:17` 10/19/2026 to 11/08/2026: TreasuryDirect gives 26, 2026-10-19 to 2026-11-05
 **Status:** success  
-**Duration:** 6.8s  
-**Finished:** 2026-12-24T15:47:38+00:00  
+**Duration:** 4.7s  
+**Finished:** 2026-12-24T16:01:21+00:00  
 
 ## Log
-- `15:47:33` Note: TreasuryDirect gives 12, 2026-10-06 to 2026-12-08
-- `15:47:34` Bond: TreasuryDirect gives 6, 2026-10-08 to 2026-12-22
-- `15:47:35` TIPS: TreasuryDirect gives 3, 2026-10-22 to 2026-12-23
-- `15:47:37` FRN: TreasuryDirect gives 3, 2026-10-28 to 2026-12-23
-- `15:47:38` 2026-09-29 page [(2.82, 85.0), (3.07, 54.0)] | Treasury [(3.07, '54000000000', '52-Week', '912797WJ2', '2026-10-01')]
-- `15:47:38` 2026-10-01 page [(2.7, 95.0), (2.83, 100.0)] | Treasury []
-- `15:47:38` 2026-10-06 page [(2.62, 58.0), (2.78, 95.0)] | Treasury [(2.62, '58000000000', '3-Year', '91282CRQ6', '2026-10-15')]
-- `15:47:38` 2026-10-08 page [(2.4, 110.0), (2.54, 22.0), (2.77, 105.0)] | Treasury [(2.54, '22000000000', '29-Year 10-Month', '912810UW6', '2026-10-15')]
-- `15:47:38` 2026-10-13 page [(2.58, 95.0), (2.68, 95.0), (2.76, 82.0)] | Treasury [(2.68, '95000000000', '13-Week', '912797VT1', '2026-10-15'), (2.76, '82000000000', '26-Week', '912797UE5', '2026-10-15')]
-- `15:47:38` 2026-10-15 page [(2.26, 105.0), (2.56, 110.0)] | Treasury []
-- `15:47:38` 2026-10-22 page [(2.41, 26.0), (2.57, 105.0)] | Treasury [(2.41, '26000000000', '5-Year', '91282CRR4', '2026-10-30')]
-- `15:47:38` 2026-11-03 page [(2.88, 100.0)] | Treasury []
-- `15:47:38` 2026-11-09 page [(2.53, 58.0), (2.59, 100.0), (2.67, 95.0), (2.92, 82.0)] | Treasury [(2.53, '58000000000', '3-Year', '91282CRW3', '2026-11-16'), (2.67, '95000000000', '13-Week', '912797WB9', '2026-11-12'), (2.92, '82000000000', '26-Week', '912797UX3', '2026-11-12')]
-- `15:47:38` 2026-11-12 page [(2.36, 25.0), (2.5, 110.0), (2.78, 75.0), (2.94, 115.0)] | Treasury [(2.36, '25000000000', '30-Year', '912810UY2', '2026-11-16'), (2.5, '110000000000', '8-Week', '912797WP8', '2026-11-17'), (2.78, '75000000000', '17-Week', '912797XH5', '2026-11-17')]
-- `15:47:38` 2026-11-19 page [(2.43, 19.0), (2.55, 115.0), (2.72, 110.0)] | Treasury [(2.43, '19000000000', '9-Year 8-Month', '91282CRE3', '2026-11-30'), (2.72, '110000000000', '8-Week', '912797WQ6', '2026-11-24')]
-- `15:47:38` sales: page 101, TreasuryDirect 87, days that differ 11
-- `15:47:38` data service: newest [('2026-10-22', 'null', '2026-10-30'), ('2026-10-21', 'null', '2026-10-23'), ('2026-10-20', 'null', '2026-10-22')]; newest with a result ('2026-10-15', '2.260000', '2026-10-20')
+- `16:01:18` 11/09/2026 to 11/29/2026: TreasuryDirect gives 29, 2026-11-09 to 2026-11-25
+- `16:01:19` 11/30/2026 to 12/24/2026: TreasuryDirect gives 31, 2026-11-30 to 2026-12-24
+- `16:01:20` sales: page 108, TreasuryDirect 108, days that differ 0
+- `16:01:21` data service: newest [('2026-10-22', 'null', '2026-10-30'), ('2026-10-21', 'null', '2026-10-23'), ('2026-10-20', 'null', '2026-10-22')]; newest with a result ('2026-10-15', '2.260000', '2026-10-20')
