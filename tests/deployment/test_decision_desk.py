@@ -21,7 +21,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=600)
-    assert run.returncode == 0 and '15 tests passed of 15' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '16 tests passed of 16' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_pure_modules_and_known_hosts():

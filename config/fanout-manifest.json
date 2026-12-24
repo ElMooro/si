@@ -176,15 +176,6 @@
     "4hourly"
    ]
   },
-  "justhodl-bloomberg-v8": {
-   "fired_hours": [
-    17
-   ],
-   "per_day": 1.0,
-   "ticks": [
-    "daily-17utc"
-   ]
-  },
   "justhodl-bond-regime-detector": {
    "fired_hours": [
     18
@@ -336,15 +327,6 @@
    "per_day": 1.0,
    "ticks": [
     "daily-eve"
-   ]
-  },
-  "justhodl-ml-predictions": {
-   "fired_hours": [
-    18
-   ],
-   "per_day": 1.0,
-   "ticks": [
-    "4hourly"
    ]
   },
   "justhodl-momentum-breakout": {
@@ -597,15 +579,6 @@
    "per_day": 1.0,
    "ticks": [
     "daily-morn-late2"
-   ]
-  },
-  "justhodl-watchlist-debate": {
-   "fired_hours": [
-    22
-   ],
-   "per_day": 1.0,
-   "ticks": [
-    "daily-eve"
    ]
   },
   "justhodl-whats-changed": {

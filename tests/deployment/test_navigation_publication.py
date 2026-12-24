@@ -16,6 +16,12 @@ spec.loader.exec_module(nav)
 OLD = R / 'tests/fixtures/navigation/pre-unicode-generator.py.txt'
 
 
+def no_folds(root):
+    """The generator reads which pages are folded into another one; an invented site folds none."""
+    (root / 'config').mkdir()
+    (root / 'config' / 'folded-pages.json').write_text('{"pages": {}}', encoding='utf-8')
+
+
 def refuses(fn, errors=(ValueError, UnicodeError, OSError, TypeError)):
     try:
         fn()
@@ -53,6 +59,7 @@ def test_missing_empty_and_redirect_title_behavior():
         root = Path(directory)
         for name, value in [('missing', '<h1>Untitled</h1>'), ('empty', '<title> </title>'), ('redirect', '<title>Redirecting</title>')]:
             (root / (name + '.html')).write_text(value, encoding='utf-8')
+        no_folds(root)
         (root / 'kept.html').write_text('<title>Kept</title>', encoding='utf-8')
         with patch.object(nav, 'ROOT', root), patch.object(nav, 'CUR', root / 'nav-manifest.json'):
             nav.main()
@@ -87,6 +94,7 @@ def test_serialization_failure_preserves_entire_previous_manifest():
 def test_invalid_source_does_not_replace_manifest():
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory); p = root / 'nav-manifest.json'; prior = b'{"categories":[]}'; p.write_bytes(prior)
+        no_folds(root)
         (root / 'good.html').write_text('<title>Good</title>', encoding='utf-8')
         (root / 'bad.html').write_bytes(b'<title>bad\xff</title>')
         with patch.object(nav, 'ROOT', root), patch.object(nav, 'CUR', p):
@@ -97,6 +105,7 @@ def test_invalid_source_does_not_replace_manifest():
 def test_manifest_runs_with_utf8_mode_disabled_and_preserves_category():
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory); dest = root / 'nav-manifest.json'
+        no_folds(root)
         (root / 'page.html').write_text('<title>Rates Ω &amp; FX</title>', encoding='utf-8')
         dest.write_text(json.dumps({'categories': [{'name': 'Café', 'pages': [{'href': '/page.html'}]}]}, ensure_ascii=False), encoding='utf-8')
         script = ('import importlib.util; from pathlib import Path; s=importlib.util.spec_from_file_location("n",' +
