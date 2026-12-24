@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "The Fed's buying of US Treasuries (data/fed-buying.json + /history.json): each day's purchases by security, running totals, holdings since 1990, the New York Fed's published schedule, what falls due, past programmes",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-fed-buying-daily",
+  "cron": "cron(40 15 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Fed Treasury buying, daily 15:40 UTC: after the morning's purchase result (the desk closes at 9:20 AM ET), with the schedule and weekly holdings of the evening before"
+ }
+}

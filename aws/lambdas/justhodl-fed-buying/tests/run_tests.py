@@ -1,0 +1,301 @@
+"""Tests of the Fed's Treasury buying engine.  Made-up numbers only; no network, no bucket."""
+import gzip
+import io
+import json
+import math
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "source"))
+import fb_build as B  # noqa: E402
+import fb_read as R  # noqa: E402
+import lambda_function as F  # noqa: E402
+
+TESTS, TODAY = [], "2026-12-24"
+
+
+def test(f):
+    TESTS.append(f)
+    return f
+
+
+def near(a, b, eps=1e-6):
+    assert a is not None and abs(a - b) <= eps, (a, b)
+
+
+def answer(i, day, bn, kind="Outright Bill Purchase", rows=None, note="", side="P", status="Results"):
+    rows = rows if rows is not None else [["B 03/18/27", bn]]
+    return {"operationId": i, "auctionStatus": status, "operationType": kind, "operationDate": day, "settlementDate": day, "maturityRangeStart": "2027-01-21", "maturityRangeEnd": "2027-04-15",
+            "operationDirection": side, "closeTime": "09:20", "totalParAmtSubmitted": str(bn * 1e10), "totalParAmtAccepted": str(bn * 1e9), "note": note,
+            "details": [{"cusip": "C%d" % k, "securityDescription": s, "parAmountAccepted": str(a * 1e9)} for k, (s, a) in enumerate(rows)] + [{"cusip": "Z", "securityDescription": "B 02/04/27", "parAmountAccepted": "0"}, {"cusip": "X", "securityDescription": "T 4.250 11/15/34"}]}
+
+
+HEAD = '"Operation Date","Operation Time (ET)","Settlement Date","Operation Type","Security Type and Maturity","Maturity Range","Maximum Operation Size","Period","Planned Operation Amount","Tentative Schedule","Results","Next Schedule Release"\n'
+TXT = "The Desk plans to conduct approximately $12.4 billion in reinvestment purchases and an additional approximately $10 billion in reserve management purchases over the noted monthly period."
+
+
+def line(d, size, sector="Bill<br>1 to 4 months"):
+    return '"%s","09:00 -<br>09:20 AM ","1/6/2027","Bill Purchases ","%s","5/7/2027 - 1/7/2028","$ %s billion","12/14/2026-<br>1/14/2027","%s","<a class=""x"" href=""#c"">Schedule</a>","To be released",""\n' % (d, sector, size, TXT)
+
+
+FILE = HEAD + line("12/15/2026", "4.200") + line("12/21/2026", "4.199") + line("1/5/2027", "2.800", "Bill<br>4 to 12 months") + line("1/7/2027", "4.199")
+
+
+def page(rows):
+    return "<table>" + "".join("<tr><td>%s</td><td>%s</td><td><a href='#'>Schedule</a></td><td></td><td></td></tr>" % r for r in rows) + "</table>"
+
+
+@test
+def only_treasury_operations_with_a_result_count():
+    assert R.operation(answer("a", "2009-12-21", 1, "Outright Agency Debt Purchase")) is None
+    assert R.operation(answer("b", TODAY, 1, status="Open")) is None
+    o = R.operation(answer("c", "2019-10-16", 7.5, note="Reserve Managment Purchase"))
+    assert o["k"] == "bill" and o["side"] == 1 and o["rmp"] == 1
+    assert R.operation(answer("d", "2012-01-04", 8, "Outright Coupon Sale", side="S"))["side"] == -1
+
+
+@test
+def securities_are_read_from_the_new_york_feds_own_line():
+    assert R.security({"cusip": "A", "securityDescription": "T 4.250 11/15/34"}, "2026-01-02") == ["A", "T", 4.25, "2034-11-15"]
+    assert R.security({"securityDescription": "TF -9.999 01/31/28"}, "2026-01-02")[1:] == ["TF", -9.999, "2028-01-31"]
+    assert R.security({"securityDescription": "nonsense"}, "2026-01-02") is None
+    q = R.items(answer("a", "2026-12-21", 3, rows=[["B 03/18/27", 1], ["B 04/06/27", 2]]))
+    assert [x[3] for x in q] == ["2027-04-06", "2027-03-18"]                       # largest first, nothing bought is left out
+    assert B.name_of("B", None, "2027-03-18") == "Bill due Mar 18, 2027" and B.name_of("T", 6.625, "2027-02-15") == "Treasury 6.625% due Feb 15, 2027" and B.name_of("T", 4.0, "2030-02-15") == "Treasury 4% due Feb 15, 2030"
+
+
+@test
+def new_answers_go_over_the_kept_ones_and_maturities_must_add_up():
+    bank = R.merge([], [answer("a", "2026-12-15", 4.2), answer("b", "2026-12-17", 2.8)])
+    near(sum(bank[0]["m"].values()), 4.2e9, 1)
+    now = R.merge(bank, [answer("b", "2026-12-17", 2.9), answer("c", "2026-12-21", 4.199)])
+    assert [o["id"] for o in now] == ["a", "b", "c"] and now[1]["a"] == 2.9e9
+    assert "m" not in R.merge([], [answer("q", "2026-12-15", 4.2, rows=[["B 03/18/27", 1.0]])])[0]    # the securities do not add to the total
+
+
+@test
+def the_desks_sentence_is_split_by_purpose():
+    assert R.planned(TXT) == {"reinvest": 12.4, "reserve": 10.0}
+    assert R.planned("The Desk plans to conduct approximately $14.0 billion in reinvestment purchases and no reserve management purchases over") == {"reinvest": 14.0, "reserve": 0.0}
+    assert R.planned("The Desk plans to conduct small value operations of approximately $150 million over") == {"small": 0.15}
+    assert R.planned("The Desk will not conduct any Treasury securities operations over") == {"none": True}
+    assert R.planned("The Desk plans to purchase approximately $120.0 billion ($60.0 billion per day) in Treasury purchases.") == {"buy": 120.0}
+
+
+@test
+def the_schedule_file_reads_as_printed():
+    q = R.schedule(FILE)
+    assert len(q) == 4 and q[0]["d"] == "2026-12-15" and q[2]["max"] == 2.8e9 and q[2]["sector"] == "Bill 4 to 12 months" and q[2]["hi"] == "2028-01-07"
+    assert (q[0]["from"], q[0]["to"]) == ("2026-12-14", "2027-01-14") and q[0]["t"] == "09:00 - 09:20 AM"
+    assert R.schedule("<html>not a file</html>") == []
+
+
+@test
+def the_plan_marks_what_is_done_next_and_ahead_and_stops_at_its_last_line():
+    ops = R.merge([], [answer("a", "2026-12-15", 4.2), answer("b", "2026-12-21", 4.199), answer("old", "2026-12-07", 3.5)])
+    p = B.plan(R.schedule(FILE), R.periods(page([("12/14/2026 - 1/14/2027", TXT)])), ops, TODAY)
+    assert [r["st"] for r in p["rows"]] == ["done", "done", "next", "ahead"]
+    near(p["done"], 8.399); near(p["left"], 6.999); near(p["total"], 22.4)
+    assert p["next"]["d"] == "2027-01-05" and p["last"] == "2027-01-07" and p["release"]["d"] == "2027-01-14" and not p["over"]
+    late = B.plan(R.schedule(FILE), [], ops, "2027-01-20")
+    assert late["over"] and late["next"] is None and late["left"] == 0 and late["rows"][3]["st"] == "no result" and late["release"]["d"] == "2027-02-11"
+
+
+@test
+def the_ninth_business_day_rule_gives_every_period_of_2025_and_2026():
+    starts = "2025-02-14 2025-03-14 2025-04-14 2025-05-14 2025-06-13 2025-07-15 2025-08-14 2025-09-15 2025-10-15 2025-11-17 2025-12-12 2026-01-15 2026-02-13 2026-03-13 2026-04-14 2026-05-14 2026-06-12 2026-07-14 2026-08-14 2026-09-15 2026-10-15 2026-11-16 2026-12-14"
+    miss = []
+    for s in starts.split():                                       # a period starts the business day after its schedule comes out
+        y, m = int(s[:4]), int(s[5:7])
+        if R.business_day(y, m, 10) != s:
+            miss.append((s, R.business_day(y, m, 10)))
+    assert not miss, miss
+    assert R.next_release("2026-12-24") == "2027-01-14"
+
+
+@test
+def halves_of_a_month_are_joined_and_an_overtaken_plan_is_cut():
+    half = "The Desk plans to purchase approximately $80 billion over the monthly period from 7/14/20 to 8/13/20. The Desk's current schedule covers purchases from %s."
+    tab = R.periods(page([("7/28/2020 - 8/13/2020", half % "7/28/20 to 8/13/20"), ("7/14/2020 - 7/27/2020", half % "7/14/20 to 7/27/20"),
+                          ("3/16/2020", "The Desk plans to purchase approximately $40.0 billion in Treasury purchases."),
+                          ("3/13/2020 - 4/13/2020", "The Desk plans to purchase approximately $20.0 billion in reinvestment purchases and $60.0 billion in reserve management purchases over")]))
+    ops = R.merge([], [answer("a", "2020-07-15", 40), answer("b", "2020-08-03", 40), answer("c", "2020-03-13", 37), answer("d", "2020-03-16", 40)])
+    q = B.periods(tab, ops, TODAY)
+    assert [(p["from"], p["to"]) for p in q] == [("2020-03-13", "2020-03-15"), ("2020-03-16", "2020-03-16"), ("2020-07-14", "2020-08-13")]
+    assert q[0]["overtaken"] and q[0]["bought"] == 37 and q[2] == {"from": "2020-07-14", "to": "2020-08-13", "bought": 80.0, "sold": 0.0, "n": 2, "asset": 80.0}
+
+
+@test
+def totals_say_which_days_they_cover():
+    ops = R.merge([], [answer("a", "2025-06-15", 1), answer("b", "2026-01-05", 5), answer("c", "2026-12-21", 4), answer("s", "2026-11-03", 0.05, "Outright Coupon Sale", side="S")])
+    q = {r["id"]: r for r in B.windows(ops, [{"from": "2026-12-14", "to": "2027-01-14", "open": True}], TODAY)}
+    assert q["period"]["bought"] == 4 and q["month"]["from"] == "2026-12-01" and q["ytd"]["bought"] == 9 and q["ytd"]["sold"] == 0.05 and q["ytd"]["year_ago"] == 1
+    assert q["y1"]["from"] == "2025-12-25" and q["all"]["bought"] == 10 and q["all"]["ops"] == 4
+    assert B.small(ops[2]) and not B.small(ops[3])
+
+
+def soma(y0=2008, y1=2010, step=1e9):
+    d, out, v = date(y0, 1, 2), [], 700e9
+    while d.year <= y1:
+        out.append({"d": d.isoformat(), "bills": v / 4, "coupons": v / 2, "tips": v / 8, "infl": v / 16, "frn": v / 16, "total": v})
+        d += timedelta(days=7); v += step
+    return out
+
+
+@test
+def a_years_change_is_taken_apart_and_closes():
+    w = soma()
+    ops = R.merge([], [answer("a", "2009-06-01", 60)])
+    y = B.flows(ops, w, {"2009-03": 40e9}, "2010-12-30")[0]
+    assert y["y"] == "2009" and not y["part"]
+    near(y["bought"] - y["sold"] + y["rolled"] + y["infl"] - y["due"], y["chg"], 0.11)
+
+
+@test
+def what_falls_due_and_how_much_of_an_issue_is_owned():
+    on, own = R.holdings({"soma": {"holdings": [
+        {"asOfDate": "2026-12-16", "cusip": "A", "maturityDate": "2026-12-22", "parValue": "5000000000", "securityType": "Bills", "percentOutstanding": "0.05"},
+        {"asOfDate": "2026-12-16", "cusip": "B", "maturityDate": "2026-12-31", "parValue": "20000000000", "securityType": "Bills", "percentOutstanding": "0.10", "changeFromPriorWeek": "100000000"},
+        {"asOfDate": "2026-12-16", "cusip": "C", "maturityDate": "2027-01-15", "parValue": "10000000000", "inflationCompensation": "3000000000", "securityType": "TIPS", "percentOutstanding": "0.6999", "coupon": "2.375"},
+        {"asOfDate": "2026-12-16", "cusip": "E", "maturityDate": "2050-02-15", "parValue": "10000000000", "securityType": "NotesBonds", "percentOutstanding": "0.20", "coupon": "2"},
+        {"asOfDate": "2026-12-16", "cusip": "M", "maturityDate": "2050-02-15", "parValue": "1", "securityType": "Agency"}]}})
+    assert on == "2026-12-16" and len(own) == 4
+    d = B.due(own, on, TODAY)
+    assert d["next"][0] == {"d": "2026-12-31", "bill": 20.0, "other": 0.0} and d["d30"] == 33.0 and d["d365"] == 33.0      # the bill of Dec 22 is gone, inflation top-up is paid too
+    assert d["left"][0] == ["0-1", 33.0] and d["left"][5] == ["20-30", 10.0]
+    q = B.issues(own)
+    assert q["top"][0]["own"] == 70.0 and q["near"] == 1 and q["changed"][0]["c"] == "B" and q["bands"][6] == [60, 1, 10.0]
+    last = B.last_day(R.merge([], [answer("a", "2026-12-21", 1)]), [dict(answer("a", "2026-12-21", 1), details=[{"cusip": "B", "securityDescription": "B 12/31/26", "parAmountAccepted": "1000000000"}])], own)
+    assert last["ops"][0]["items"][0]["own"] == 10.0 and last["ops"][0]["cover"] == 10.0
+
+
+def market(f, a="1994-01-03", z="2026-12-23"):
+    d, out, k = date.fromisoformat(a), [], 0
+    while d.isoformat() <= z:
+        if d.weekday() < 5:
+            out.append([d.isoformat(), f(k)]); k += 1
+        d += timedelta(days=1)
+    return out
+
+
+@test
+def the_tests_find_nothing_where_there_is_nothing_and_use_only_what_was_published():
+    spx, y10 = market(lambda k: 1000 * 1.0003 ** k * (1 + 0.02 * math.sin(k / 9.0))), market(lambda k: 4 + math.sin(k / 77.0))
+    d, own, v = date(1994, 1, 5), [], 330e9
+    while d.isoformat() <= "2026-12-16":
+        own.append([d.isoformat(), v]); v += 1e9 * (1 if (len(own) // 60) % 2 else -0.7); d += timedelta(days=7)
+    ops = [{"id": str(k), "d": spx[4000 + 3 * k][0], "s": spx[4000 + 3 * k][0], "k": "coupon", "side": 1, "a": 2e9, "b": 4e9, "lo": "", "hi": "", "t": ""} for k in range(1400)]
+    q = B.tests(own, spx, y10, ops)
+    assert len(q) == 3 and not any(x["holds"] for x in q)
+    assert q[0]["halves"][0]["n_up"] + q[0]["halves"][0]["n_dn"] == 180
+    p = B.programmes(ops, own, spx, y10, TODAY)
+    assert len(p) == len(B.PROGRAMMES) and p[-1]["to"] is None and p[-1]["spx_after"] is None
+
+
+@test
+def programmes_do_not_overlap_and_run_in_order():
+    for a, b in zip(B.PROGRAMMES, B.PROGRAMMES[1:]):
+        assert a[3] < b[2], (a[0], b[0])
+
+
+@test
+def the_two_names_of_the_weekly_line_must_agree():
+    old = [["%d-%02d-%02d" % (1990 + k // 336, 1 + (k // 28) % 12, 1 + k % 28), 100.0 + k] for k in range(9000)]
+    new = [r[:] for r in old[8000:]]
+    assert F.joined(old, new)[0] == old and F.joined(old, new)[1]
+    bad = [[d, v * 1.1] for d, v in new]
+    assert F.joined(old, bad) == (bad, False)
+
+
+class Bucket:
+    def __init__(self, o=None):
+        self.o = o or {}
+
+    def get_object(self, Bucket, Key):  # noqa: N803
+        return {"Body": io.BytesIO(self.o[Key])}
+
+    def put_object(self, Bucket, Key, Body, **k):  # noqa: N803
+        self.o[Key] = Body
+
+
+def world(fail=()):
+    """a small New York Fed and a small FRED"""
+    w = soma(2002, 2026, 3e9)[:-2]
+
+    def http(url, timeout=0, tries=0):
+        for f in fail:
+            if f in url:
+                raise RuntimeError("HTTP 503")
+        if "results/details/search" in url:
+            y = url.split("startDate=")[1][:4]
+            days = [d for d, _v in market(lambda k: 0, y + "-01-02", min(y + "-12-21", "2026-12-21"))]
+            return json.dumps({"treasury": {"auctions": [answer("%s-%d" % (d, 0), d, 2.0, "Outright Coupon Purchase", [["T 4.250 11/15/%s" % str(int(y) + 7)[2:], 2.0]]) for d in days[::-2][::-1]]}}).encode()
+        if "/soma/summary" in url:
+            return json.dumps({"soma": {"summary": [{"asOfDate": x["d"], "bills": x["bills"], "notesbonds": x["coupons"], "tips": x["tips"], "tipsInflationCompensation": x["infl"], "frn": x["frn"]} for x in w]}}).encode()
+        if "/soma/tsy/get/all" in url:
+            return json.dumps({"soma": {"holdings": [{"asOfDate": w[-1]["d"], "cusip": "H%d" % k, "maturityDate": (date(2026, 12, 29) + timedelta(days=9 * k)).isoformat(), "parValue": "9000000000", "securityType": "NotesBonds", "percentOutstanding": "0.3", "coupon": "3"} for k in range(300)]}}).encode()
+        if url.endswith(".csv"):
+            return FILE.encode()
+        if "operational-details" in url:
+            old = [("%d/1/%d - %d/20/%d" % (m, y, m, y), "The Desk plans to purchase approximately $80 billion over the noted monthly period.") for y in range(2015, 2024) for m in range(1, 12)]
+            return page([("12/14/2026 - 1/14/2027", TXT)] + old).encode()
+        if "stlouisfed" in url:
+            i = url.split("series_id=")[1].split("&")[0]
+            q = market(lambda k: 4.0) if i == "DGS10" else [[x["d"], x["total"] / 1e6] for x in w]
+            return json.dumps({"observations": [{"date": d, "value": str(v)} for d, v in q]}).encode()
+        raise AssertionError(url)
+    return http
+
+
+def go(b, http):
+    was = (F.client, F.http, F.fred_key, F.time.sleep)
+    F.client, F.http, F.fred_key, F.time.sleep = (lambda: b), http, (lambda: "k"), (lambda s: None)
+    try:
+        return F.run({}, datetime(2026, 12, 24, 22, 40, tzinfo=timezone.utc), log=lambda *_: None)
+    finally:
+        F.client, F.http, F.fred_key, F.time.sleep = was
+
+
+def markets():
+    q = market(lambda k: 1000 + k * 0.7)
+    return {F.SPX: json.dumps({"d": [x[0] for x in q], "c": [x[1] for x in q]}).encode(), F.BUYERS: json.dumps({"history": [{"m": "2026-03", "auction_addons": 50.0}]}).encode()}
+
+
+@test
+def a_whole_run_and_then_a_second_one_from_the_bank():
+    b = Bucket(markets())
+    r = go(b, world())
+    d = json.loads(gzip.decompress(b.o[F.DOC]))
+    h = json.loads(gzip.decompress(b.o[F.HIST]))
+    assert r["last"] == ["2026-12-21", 2.0] and d["plan"]["next"]["d"] == "2027-01-05" and not d["notes"], d["notes"]
+    assert len(h["d"]) == len(h["own"]) == len(h["left"]["10+"]) == len(h["y10"]) and h["months"]["m"][0] == "2005-01" and d["today"] == TODAY
+    asked = []
+    again = world()
+    r = go(b, lambda u, *a, **k: (asked.append(u), again(u))[1])
+    assert sum("results/details/search" in u for u in asked) == 1 and r["count"]["ops"] == d["count"]["ops"]           # six weeks, not twenty years
+    for word in ("stlouisfed", "api_key"):
+        assert word not in json.dumps({k: v for k, v in d.items() if k != "sources"})
+
+
+@test
+def a_silent_source_costs_a_day_not_the_page():
+    b = Bucket(markets())
+    go(b, world())
+    go(b, world(fail=("current-schedule", "operational-details", "/soma/tsy/", "stlouisfed")))
+    d = json.loads(gzip.decompress(b.o[F.DOC]))
+    assert d["plan"]["next"]["d"] == "2027-01-05" and "last good copy of 2026-12-24" in d["notes"]["schedule"] and d["due"]["d365"] > 0
+    b2, was = Bucket(markets()), None
+    try:
+        go(b2, world(fail=("newyorkfed",)))
+        raise SystemExit("it published an empty page")
+    except RuntimeError as ex:
+        was = str(ex)
+    assert F.DOC not in b2.o and "could not be read" in was
+
+
+if __name__ == "__main__":
+    for f in TESTS:
+        f()
+    print("%d tests passed" % len(TESTS))
