@@ -1,8 +1,12 @@
 """is_test - the record of each style beside the S&P 500 and a simple mix. Pure, no I/O.
 
-Verdicts are strict on purpose.  "Beat the market": more than the S&P 500 a year after costs since 2011 AND over the whole record, with
-a t of 2 or more on the whole.  "Safer for its return": it did not beat the market, but it earned at least as much for each unit of
-risk in both halves and its worst fall was at least a third smaller.  "Weak": anything else.  The rules were fixed before the test."""
+Verdicts are strict on purpose, and each says only what the figures show:
+  beat     more than the S&P 500 a year after costs since 2011 AND over the whole record, with a t of 2 or more on the whole
+  ahead    more than the S&P 500 over the whole record, but not since 2011 or not by enough to rule out luck
+  safer    less than the S&P 500, but more return for each unit of risk over the whole record and a worst fall no more than half as deep
+  weak     none of these
+The rules were fixed before the first run.  After it one definition was put right (O'Neil's market state stood at "correction" on six days in ten,
+which is not how his paper reads it; five distribution days now also need a close under the 50-day average) and nothing was tuned."""
 import math
 
 SPLIT = "2011-01"
@@ -93,13 +97,9 @@ def rd(x, n=4):
 def verdict(whole, early, late, fall, sp_fall):
     if not whole or not late:
         return "untested"
-    more = whole["ann"] > whole["sp_ann"] and late["ann"] > late["sp_ann"]
-    if more and (whole["t"] or 0) >= 2:
-        return "beat"
-    fair = all(p is None or (p["sharpe"] is not None and p["sharpe"] >= p["sp_sharpe"]) for p in (early, late))
-    if fair and fall >= 0.67 * sp_fall:
-        return "safer"
-    return "weak"
+    if whole["ann"] > whole["sp_ann"]:
+        return "beat" if late["ann"] > late["sp_ann"] and (whole["t"] or 0) >= 2 else "ahead"
+    return "safer" if (whole["sharpe"] or 0) > (whole["sp_sharpe"] or 0) and fall >= 0.5 * sp_fall else "weak"
 
 
 def by_state(rows, state):

@@ -243,8 +243,8 @@ def selling_tests(s, k, bench):
 def market_states(s):
     """O'Neil's market direction on the index fund's own closes and volume: [state per place], 'up' or 'correction', and the count of
     distribution days.  Correction to uptrend: a follow-through day, the fourth or later day of a rally, up 1.25% or more on more volume
-    than the day before.  Back to correction: five distribution days (down 0.2% or more on higher volume) in 25 sessions, or a close
-    under the low the rally began from."""
+    than the day before.  Back to correction: five distribution days (down 0.2% or more on higher volume) in 25 sessions with the fund
+    under its 50-day average, or a close under the low the rally began from."""
     c, v, st, dd = s.c, s.v, [], []
     state, low, low_k, days = "up", c[0], 0, deque()
     for k in range(s.n):
@@ -255,7 +255,7 @@ def market_states(s):
         if r <= -0.002 and more:
             days.append((k, c[k]))
         if state == "up":
-            if len(days) >= 5 or c[k] < low:
+            if (len(days) >= 5 and ok(s.m50[k]) and c[k] < s.m50[k]) or c[k] < low:
                 state, low, low_k = "correction", c[k], k
         else:
             if c[k] < low:

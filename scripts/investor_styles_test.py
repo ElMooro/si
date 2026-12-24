@@ -11,21 +11,21 @@ import os
 import pathlib
 import sys
 import time
-import urllib.parse
-import urllib.request
+from datetime import datetime, timezone
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "aws" / "lambdas" / "justhodl-investor-styles" / "source")]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "aws" / "shared"), str(ROOT / "aws" / "lambdas" / "justhodl-investor-styles" / "source")]
 import investor_styles_bank as K  # noqa: E402
 import is_facts as X  # noqa: E402
 import is_lines as L  # noqa: E402
+import is_record as R  # noqa: E402
 import is_sim as M  # noqa: E402
 import is_styles as Z  # noqa: E402
 import is_test as T  # noqa: E402
 import is_world as W  # noqa: E402
 from is_series import Series  # noqa: E402
 
-START = "1999-12-31"
+START, VERSION = "1999-12-31", "1.0.0"
 G = {}
 
 
@@ -49,10 +49,13 @@ def shard_job(k):
     return out
 
 
-def style_job(j):
-    b = M.run(G["w"], [Z.STYLES[j]()], G["i0"], G["i1"], keep=False)[0]
+def style_job(a):
+    j, i0 = a
+    b = M.run(G["w"], [Z.STYLES[j]()], i0, G["i1"], keep=False)[0]
     b.style = None
-    return j, b
+    if i0 != G["i0"]:                                         # another start: only its value line is wanted
+        return j, i0, b.navs
+    return j, i0, b
 
 
 def make(log):
@@ -82,22 +85,63 @@ def make(log):
     return w
 
 
-def books(w, log):
+def books(w, log, tries=6):
+    """every style from the first day, and again from five later quarters: a style that owns five names can be lucky in its first day"""
     t0 = time.time()
     i0 = next(i for i, d in enumerate(w.days) if d >= START)
     G.update(w=w, i0=i0, i1=len(w.days) - 1)
-    out = [None] * len(Z.STYLES)
-    ctx = mp.get_context("fork")
-    with ctx.Pool(4, maxtasksperchild=1) as pool:
-        for j, b in pool.imap_unordered(style_job, range(len(Z.STYLES))):
-            out[j] = b
-            log("  %s run %.0f s: %d finished positions, %d open, value %.2f" % (b.id, time.time() - t0, len(b.trades), len(b.pos), b.nav))
-    return out, i0
+    out, other = [None] * len(Z.STYLES), {}
+    todo = [(j, i0 + 63 * k) for k in range(tries) for j in range(len(Z.STYLES))]
+    with mp.get_context("fork").Pool(4, maxtasksperchild=6) as pool:
+        for j, i, b in pool.imap_unordered(style_job, todo):
+            if i == i0:
+                out[j] = b
+            other.setdefault(Z.STYLES[j].id, {})[i] = b.navs if i == i0 else b
+    common, starts = i0 + 63 * (tries - 1), {}
+    for n, d in other.items():
+        r = []
+        for i, navs in sorted(d.items()):
+            r.append(T.ann([x for _, x in T.monthly(navs[common - i:], common, w.months)]))
+        starts[n] = {"from": w.days[common], "low": T.rd(min(r)), "high": T.rd(max(r)), "runs": len(r)}
+    log("styles run %.0f s" % (time.time() - t0))
+    return out, i0, starts
+
+
+def record(log=print):
+    w = make(log)
+    bs, i0, starts = books(w, log)
+    ev = L.get_json(K.s3(), "data/market-events.json") or {}
+    tops = [e for e in ev.get("events") or [] if e.get("kind") == "top" and e.get("low")]
+    return R.build(w, bs, i0, tops, starts, VERSION, datetime.now(timezone.utc).isoformat(timespec="seconds")), w, bs
+
+
+def words(d):
+    """the record in a few lines of a report"""
+    out = ["S&P 500 %.1f%% worst %.0f%% | 60/40 %.1f%% worst %.0f%% | average company %.1f%% (since 2011 %.1f%%)" % tuple(100 * x for x in (d["bench"]["sp"]["whole"]["ann"], d["bench"]["sp"]["fall"], d["bench"]["mix"]["whole"]["ann"], d["bench"]["mix"]["fall"], d["bench"]["field"]["ann"], d["bench"]["field"]["late"]))]
+    for n, x in list(d["styles"].items()) + [("together", d["together"])]:
+        a, z = x["whole"], x["late"]
+        out.append("%-13s %-6s %5.1f%% (S&P %.1f) worst %4.0f%% sharpe %.2f v %.2f t %s | since 2011 %5.1f%% (S&P %.1f) sh %.2f | starts %s | suits %s | crises %s" % (n, x["verdict"], 100 * a["ann"], 100 * a["sp_ann"], 100 * x["fall"], a["sharpe"], a["sp_sharpe"], a["t"], 100 * z["ann"], 100 * z["sp_ann"], z["sharpe"],
+                   x.get("starts") and "%.1f to %.1f" % (100 * x["starts"]["low"], 100 * x["starts"]["high"]), x.get("suits"), x["crises"]))
+    out.append("S&P crises %s: %s" % ([c["name"] for c in d["crises"]], d["bench"]["sp"]["crises"]))
+    return out
+
+
+def publish(d):
+    b = gzip.compress(json.dumps(d, separators=(",", ":"), allow_nan=False).encode(), 6)
+    K.s3().put_object(Bucket=K.BUCKET, Key="data/investor-styles/record.json", Body=b, ContentType="application/json", ContentEncoding="gzip", CacheControl="max-age=3600")
+    return len(b)
 
 
 if __name__ == "__main__":
     log = lambda x: print(x, flush=True)  # noqa: E731
-    world = make(log)
-    bs, i0 = books(world, log)
-    for line in L.table(world, bs, i0):
+    if "--bank" in sys.argv:
+        got = K.build(log)
+        if got["stocks"] < 4000:
+            sys.exit("too little packed: %s" % got)
+    doc, _, _ = record(log)
+    for line in words(doc):
         log(line)
+    if len(doc["styles"]) != len(Z.STYLES) or any(not x["late"] for x in doc["styles"].values()):
+        sys.exit("a style has no record")
+    if "--dry" not in sys.argv:
+        log("written: %d bytes" % publish(doc))

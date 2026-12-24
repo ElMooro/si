@@ -5,7 +5,6 @@ import json
 import time
 import urllib.request
 
-import is_test as T
 import is_world as W
 
 BUCKET = "justhodl-dashboard-live"
@@ -88,27 +87,3 @@ def load(days, get, key, log, fred_rows=None, extend=None):
         else:
             log("no closes for %s" % t)
     return lines, assets, assets["SPY"]
-
-
-def table(w, books, i0):
-    """the first look at a test run, one line a style"""
-    sp, ief = w.A["SPY"], w.A["IEF"]
-    navs = [sp.a[sp.at(i)] for i in range(i0, len(w.days))]
-    mix, x = [1.0], 1.0
-    for i in range(i0 + 1, len(w.days)):
-        a, b = (s.a[s.at(i)] / s.a[s.at(i - 1)] - 1 for s in (sp, ief))
-        x *= 1 + 0.6 * a + 0.4 * b
-        mix.append(x)
-    out = []
-    ms = [T.monthly(v, i0, w.months) for v in (navs, mix)]
-    bill = {m: w.lines["bill"][w.months[m]] / 12 for m, _ in ms[0]}
-    lab = lambda m: w.days[w.months[m]][:7]  # noqa: E731
-    wf = T.worst(navs)[0]
-    out.append("S&P 500 worst fall %.3f; mix worst %.3f" % (wf, T.worst(mix)[0]))
-    for b in books:
-        r = [(lab(m), a, s, q, bill[m]) for (m, a), (_, s), (_, q) in zip(T.monthly(b.navs, i0, w.months), *ms)]
-        p = [T.part(r, a, z) for a, z in (("0", "9"), ("0", "2010-12"), (T.SPLIT, "9"))]
-        f = T.worst(b.navs)[0]
-        out.append("%s [%s] worst %.3f | %s" % (b.id, T.verdict(*p, f, wf), f, " | ".join("%s-%s %.1f%% v %.1f%% sh %s v %s t %s vol %.3f" % (q["from"][:4], q["to"][:4], 100 * q["ann"], 100 * q["sp_ann"], q["sharpe"], q["sp_sharpe"], q["t"], q["vol"]) for q in p if q)))
-        out.append("    " + json.dumps(T.trades(b, w.days))[:1500])
-    return out

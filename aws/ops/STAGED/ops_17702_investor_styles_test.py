@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 17702 - the investor styles' record since 1999 on companies as they were: aggregates only in the report, nothing written."""
+"""ops 17702 - the investor styles' record since 1999 on companies as they were: aggregates only in the report, written to data/investor-styles/record.json."""
 from pathlib import Path
 import sys
 
@@ -11,10 +11,10 @@ def main():
     from ops_report import report
     import investor_styles_test as V
     with report("ops_17702_investor_styles_test") as r:
-        w = V.make(r.log)
-        bs, i0 = V.books(w, r.log)
-        for x in V.L.table(w, bs, i0):
+        d, w, bs = V.record(r.log)
+        for x in V.words(d):
             r.log(x)
+        r.log("written %d bytes" % V.publish(d))
 
 
 if __name__ == "__main__":
