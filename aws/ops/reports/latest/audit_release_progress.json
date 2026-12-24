@@ -1,14 +1,24 @@
 {
-  "observed_at": "2026-12-24T23:49:49.839704+00:00",
+  "observed_at": "2026-12-24T23:51:44.286348+00:00",
   "runs": [
+    {
+      "id": 51689273321,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "ee060b76c58092df5bb9dcba1f431e3973581084",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-24T23:50:55Z",
+      "updated_at": "2026-12-24T23:50:56Z",
+      "jobs": []
+    },
     {
       "id": 51689031482,
       "path": ".github/workflows/pages.yml",
       "head_sha": "2bf5aa4844880e84597c149bfa889cd421a87bc4",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-24T23:49:00Z",
-      "updated_at": "2026-12-24T23:49:01Z",
+      "updated_at": "2026-12-24T23:50:56Z",
       "jobs": []
     },
     {
@@ -89,41 +99,41 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T23:47:37Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T23:51:33Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T23:51:33Z",
+              "completed_at": "2026-12-24T23:51:40Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T23:51:40Z",
+              "completed_at": "2026-12-24T23:51:40Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T23:51:40Z",
+              "completed_at": "2026-12-24T23:51:41Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-24T23:51:41Z",
               "completed_at": null
             },
             {
