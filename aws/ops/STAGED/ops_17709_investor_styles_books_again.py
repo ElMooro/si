@@ -4,7 +4,6 @@
 ops 17708 found quarters that carried a whole year's profit and debt that missed a part.  Version 1.0.3 repairs both and lets the
 dearer of two sources count.  The books of ops 17705 are minutes old and still stand at their first close, so they are replaced once;
 the replaced files are kept in the private bucket.  Refuses to run when the live record is already past its first day."""
-from datetime import datetime, timezone
 from pathlib import Path
 import sys
 
@@ -20,25 +19,23 @@ def main():
     import bank_enrich
     s3 = boto3.client("s3", region_name="us-east-1")
     with report(NAME) as r:
-        old, st = E.get_json(E.DOC), E.get_json(E.BANK + "state.json.gz")
-        led = [o["Key"] for o in s3.list_objects_v2(Bucket=BUCKET, Prefix=E.BANK + "ledger/").get("Contents", [])]
-        r.log("live from %s, saved day %s, ledgers %s" % (st["live_from"], st["day"], led))
-        if st["day"] != st["live_from"] or len(led) != 1 or E.VERSION < "1.0.3":
-            r.fail("the record is past its first day, or the code is old: nothing touched")
-            sys.exit(1)
-        at = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        for k in led + [E.BANK + "state.json.gz", E.DOC, E.TRADES]:
-            s3.copy_object(Bucket=PRIV, Key="backups/investor-styles-%s/%s" % (at, k), CopySource={"Bucket": BUCKET, "Key": k})
-        put, kept, real = E.put_json, {}, E.finish
+        old = E.get_json(E.DOC)
+        kept, real = {}, E.finish
 
         def finish(w, *a, **k):
             kept["w"] = w
             return real(w, *a, **k)
         E.finish = finish
-        E.put_json = lambda key, doc, public=True, once=False: put(key, doc, public=public, once=False)
-        doc, _, _ = E.seed(r.log)
+        doc, _, _ = E.seed(r.log, dry=True)                        # the books were saved by this op's first run (20:32 UTC); this one only compares
+        import json
+        ks = sorted(o["Key"] for o in s3.list_objects_v2(Bucket=PRIV, Prefix="backups/investor-styles-").get("Contents", []) if o["Key"].endswith(E.DOC))
+        now, raw = old, s3.get_object(Bucket=PRIV, Key=ks[-1])["Body"].read()
+        import gzip
+        old = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+        same = all([(h["t"], round(h["weight"], 4)) for h in now["styles"][i]["holdings"]] == [(h["t"], round(h["weight"], 4)) for h in doc["styles"][i]["holdings"]] for i in doc["order"])
+        (r.ok if same else r.fail)("the saved books equal a second build: %s; saved version %s" % (same, now.get("version")))
         for i in doc["order"]:
-            a, b = ({h["t"]: h["w"] for h in d["styles"][i]["holdings"]} for d in (old, doc))
+            a, b = ({h["t"]: h["weight"] for h in d["styles"][i]["holdings"]} for d in (old, doc))
             r.log("%s: %d held, in %s, out %s | %s | orders %s" % (i, len(b), sorted(set(b) - set(a)), sorted(set(a) - set(b)), ", ".join("%s %.0f%%" % (t, 100 * b[t]) for t in sorted(b, key=lambda t: -b[t])[:6]), [(o["do"], o["t"], o.get("gets")) for o in doc["styles"][i]["orders"]]))
         w, book = kept["w"], {x["symbol"]: x for x in bank_enrich.rows(["symbol", "pe", "ev_ebitda"])}
         mm = len(w.months) - 1
