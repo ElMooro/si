@@ -1316,7 +1316,7 @@ def lambda_handler(event, ctx):
     delivery = auction_delivery_store.publish(s3, BUCKET, out)
     # The Treasury auctions page's own documents (tops, crashes, every maturity). They come after the desk is out and can't fail it.
     try:
-        every_sale.update({k: r for k, r in records.items() if r.get("btc") is not None or k not in every_sale})
+        every_sale.update({k: r for k, r in records.items() if (every_sale.get(k) or {}).get("btc") is None})   # the desk's own bank only fills gaps: its older rows lack some fields
         lab = al_run.run(s3, BUCKET, today, every_sale.values(), td_rows, calendar_auctions, analyzed_all, bb_analyzed, par_rows, lambda sid: fetch_fred_daily(sid, 5000), td_legacy)
     except Exception as e:
         lab = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
