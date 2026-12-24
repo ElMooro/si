@@ -11,10 +11,19 @@ Inputs (built by lambda_function.py):
 from __future__ import annotations
 
 import hf_assets as X
+import hf_sharadar as SH
 import hf_stock as H
 import hf_test as T
 
 START = "1996-01-31"
+SH_START = "1997-01-31"   # the Sharadar bank's month-end closes start in 1997
+SH_SOURCE = {"source": "sharadar", "survivor": "free",
+             "text": "Tested on S&P 500 members as they were each month, companies that later left included, with statements "
+                     "as first reported (Sharadar, Khalid's subscription), from 1997."}
+AP_SOURCE = {"source": "asset-picker", "survivor": "partly",
+               "text": "Tested on S&P 500 members of each month; the early years miss part of the companies that later left "
+                       "(each year's share is shown)."}
+TEST_SOURCE = dict(AP_SOURCE)      # set again at the start of every run (warm containers keep module state)
 # id: (name, family, who and when, what it ranks on, sign)
 STOCK_MODELS = {
     "resmom": ("Residual momentum", "Momentum", "Blitz, Huij and Martens, 2011",
@@ -124,7 +133,19 @@ def model_entry(mid, meta, rec, universe, inputs=None):
 
 
 # ------------------------------------------------------------------------------------------------ stocks
+def coverage_of(panel, days, at):
+    cov = {}
+    for d in days:
+        mem = at(d)
+        have = sum(1 for t in mem if t in panel[d])
+        c = cov.setdefault(d[:4], [0, 0])
+        c[0], c[1] = max(c[0], have), max(c[1], len(mem))
+    return [[y, v[0], v[1]] for y, v in sorted(cov.items())]
+
+
 def stock_side(inp, log):
+    TEST_SOURCE.clear()
+    TEST_SOURCE.update(AP_SOURCE)
     at = H.membership(inp["now"], inp["changes"])
     stocks = {}
     for t, b in inp["stocks"].items():
@@ -145,14 +166,33 @@ def stock_side(inp, log):
     for mid in list(BLENDS) + list(EXTRA_BLENDS):
         records["c_" + mid] = T.test_model(panel, "c_" + mid)
     # coverage: members with prices by year (the early years miss part of the companies that later left)
-    cov = {}
-    for d in days:
-        mem = at(d)
-        have = sum(1 for t in mem if t in panel[d])
-        y = d[:4]
-        c = cov.setdefault(y, [0, 0])
-        c[0], c[1] = max(c[0], have), max(c[1], len(mem))
-    coverage = [[y, v[0], v[1]] for y, v in sorted(cov.items())]
+    coverage = coverage_of(panel, days, at)
+    # the back test on members as they were (Sharadar, dead companies, statements as first reported) replaces the
+    # records when the bank answers; today's ranks and the per-stock history stay on the asset picker's bank
+    sh = inp.get("sharadar")
+    if sh and len(sh.get("stocks") or {}) >= SH.MIN_NAMES:
+        at2 = H.membership(sh["now"], sh["changes"])
+        st2 = {t: H.Stock(t, b["m"], b["mc"], b["years"], b.get("sector"), b.get("dead_day"), (inp["stocks"].get(t) or {}).get("ann"))
+               for t, b in sh["stocks"].items()}
+        days2 = [d for d in days if d >= SH_START]
+        panel2, _ = H.build_panel(st2, days2, at2)
+        for nm, ns in [(k, v[3]) for k, v in BLENDS.items()] + list(EXTRA_BLENDS.items()):
+            for d in days2:
+                sc = T.composite(panel2[d], ns)
+                for k, row in panel2[d].items():
+                    row["sig"]["c_" + nm] = sc.get(k)
+        cov2 = coverage_of(panel2, days2, at2)
+        if cov2 and all(b and a >= 0.9 * b for _, a, b in cov2):
+            for mid in STOCK_MODELS:
+                records[mid] = T.test_model(panel2, mid, survivor="free")
+            records["dd_warn"] = T.tail_odds(panel2, "dd")
+            for mid in list(BLENDS) + list(EXTRA_BLENDS):
+                records["c_" + mid] = T.test_model(panel2, "c_" + mid, survivor="free")
+            coverage = cov2
+            TEST_SOURCE.update(SH_SOURCE)
+            log("stocks: back test on members as they were (Sharadar), %d names, %d months from %s" % (len(st2), len(days2), days2[0]))
+        else:
+            log("stocks: Sharadar coverage too thin, back test stays on the asset picker's bank: %s" % cov2[:5])
     # the running month: month-end closes through the latest close, statements known today
     key = H.month_end(inp["today"])
     members = [t for t in inp["now"]]
@@ -461,7 +501,7 @@ def build(inp, generated, log=print):
     hist = stock_history(panel, days, [r["t"] for r in rows])
     doc = {
         "engine": "justhodl-pick-models", "generated_at": generated, "as_of": inp["today"], "month_end": inp["last_me"],
-        "counts": counts, "models": models, "blends_tried": tried, "not_built": NOT_BUILT, "coverage": coverage,
+        "counts": counts, "models": models, "blends_tried": tried, "not_built": NOT_BUILT, "coverage": coverage, "test_source": dict(TEST_SOURCE),
         "default_risk": dict(DEFAULT_RISK_NOTE, record=srec["dd_warn"], flagged_today=sum(1 for r in rows if "dd" in r["traps"]),
                              flagged=dd_flagged(rows, inp.get("mcaps") or {})),
         "tested_left_out": TESTED_LEFT_OUT,
@@ -478,7 +518,7 @@ def build(inp, generated, log=print):
             "Five stock blends were tried; all five are listed with their records, so the blend shown first is not the only one that was looked at.",
         ],
     }
-    record = {"engine": "justhodl-pick-models", "generated_at": generated, "curves": curves}
+    record = {"engine": "justhodl-pick-models", "generated_at": generated, "curves": curves, "test_source": dict(TEST_SOURCE)}
     full = {"engine": "justhodl-pick-models", "generated_at": generated, "as_of": inp["today"], "rows": rows,
             "monthly_top": monthly_top(panel, days)}
     return doc, record, full, hist

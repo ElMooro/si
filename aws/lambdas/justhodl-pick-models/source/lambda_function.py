@@ -45,10 +45,11 @@ import urllib.parse
 import urllib.request
 
 import hf_build as B
+import hf_sharadar as SH
 import hf_stock as H
 
 ENGINE = "justhodl-pick-models"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/pick-models.json"
 RECORD = "data/pick-models/record.json"
@@ -62,6 +63,7 @@ PERF_BANK = "asset-performance-bank/v2/%s.json.gz"
 SECTORS = "earnings-season-bank/sectors.json.gz"
 EARN_BANK = "combined-score-bank/v1/earnings.json.gz"   # read only: report dates, for the earnings-month model
 MARKET_MAP = "data/market-map.json"
+SH_BANK = "sharadar-bank/"      # Khalid's private Sharadar bank (read only): the back test on members as they were
 UA = "JustHodl-PickModels/1.0"
 FUNDS = ["SPY", "EFA", "AGG"] + ["XLK", "XLF", "XLV", "XLY", "XLI", "XLP", "XLE", "XLU", "XLB", "XLRE", "XLC"]
 MARKETS = ["^GSPC", "^FTSE", "^GDAXI", "^FCHI", "^N225", "^HSI", "^GSPTSE", "^AXJO", "^KS11", "^SSMI", "^BVSP", "^MXX", "^IBEX",
@@ -220,6 +222,37 @@ def read_inputs(client, fmp, fred_key, log):
             "today": today, "last_me": last_me, "mcaps": mcaps}
 
 
+def read_sharadar(client, log):
+    """The S&P 500's change list, month-end closes and values (dead companies included) and statements as first reported,
+    for the S&P names ever, from the private Sharadar bank; None when any part is missing (the back test then stays on the
+    asset picker's bank)."""
+    try:
+        sp = get_json(client, SH_BANK + "sp500.json") or {}
+        now, changes = sp.get("current") or [], sp.get("changes") or []
+        if len(now) < 480 or not changes:
+            log("sharadar: no S&P list")
+            return None
+        names = set(now) | {c[2] for c in changes if c and len(c) > 2 and c[0] >= "1996-01-01"}
+        at = H.membership(now, SH.changes_fmp_style(changes))
+        for d in H.month_days(B.SH_START, H.month_end(datetime.now(timezone.utc).date().isoformat())):
+            names |= at(d)
+        names.discard("")
+        prices = (get_json(client, SH_BANK + "m/sep.json.gz") or {}).get("t") or {}
+        prices = {t: prices[t] for t in names if t in prices}
+        values = (get_json(client, SH_BANK + "m/mcap.json.gz") or {}).get("t") or {}
+        values = {t: values[t] for t in names if t in values}
+        info = SH.ticker_info(get_json(client, SH_BANK + "tickers.json.gz"))
+        with ThreadPoolExecutor(48) as ex:
+            fin = dict(ex.map(lambda t: (t, get_json(client, SH_BANK + "sf1/t/%s.json.gz" % t.replace("/", "_")) or {}), sorted(prices)))
+        stocks = SH.stock_inputs(sorted(prices), prices, values, info, fin)
+        log("sharadar: %d of %d S&P names with month-end closes, %d with statements" % (
+            len(stocks), len(names), sum(1 for b in stocks.values() if b["years"])))
+        return {"now": now, "changes": SH.changes_fmp_style(changes), "stocks": stocks}
+    except Exception as e:  # noqa: BLE001 - the asset picker's bank still carries the run
+        log("sharadar: not read (%s)" % type(e).__name__)
+        return None
+
+
 def run(event=None, context=None, log=print):
     event = event or {}
     t0 = time.time()
@@ -229,6 +262,8 @@ def run(event=None, context=None, log=print):
     if not fmp or not fkey:
         raise RuntimeError("missing key: FMP %s, FRED %s" % (bool(fmp), bool(fkey)))
     inp = read_inputs(client, fmp, fkey, log)
+    if not event.get("no_sharadar"):
+        inp["sharadar"] = read_sharadar(client, log)
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     doc, record, full, hist = B.build(inp, generated, log)
     doc.update({"version": VERSION, "source": SOURCE, "elapsed_seconds": round(time.time() - t0, 1)})

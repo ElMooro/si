@@ -199,7 +199,8 @@
     return h + "</tbody></table>";
   }
   function coverageHtml(doc) {
-    return "<div class='pm-chips'>" + (doc.coverage || []).filter(function (c) { return +c[0] % 2 === 0 || +c[0] >= 2024; }).map(function (c) {
+    var src = doc.test_source && doc.test_source.text ? "<p class='pm-note' data-pm-src='" + esc(doc.test_source.source || "") + "'>" + esc(doc.test_source.text) + "</p>" : "";
+    return src + "<div class='pm-chips'>" + (doc.coverage || []).filter(function (c) { return +c[0] % 2 === 0 || +c[0] >= 2024; }).map(function (c) {
       return "<span class='pm-chip'>" + esc(c[0]) + " " + c[1] + " of " + c[2] + "</span>"; }).join(" ") + "</div>";
   }
   /* rolling 12-month return of picks minus all, from a growth curve [[d, picks, all]] */

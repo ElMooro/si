@@ -305,6 +305,46 @@ def depth_under_record_high_needs_three_years():
     assert H.price_signals(s, days[20], {}).get("athdeep") is None
     assert abs(H.price_signals(s, days[40], {})["athdeep"] - 0.5) < 1e-9
 
+@test
+def sharadar_years_count_from_the_day_they_became_public():
+    SH = sys.modules.get("hf_sharadar") or load("hf_sharadar")
+    doc = {"years": {"2010-12-31": {"datekey": "2011-02-25", "reportperiod": "2010-12-25", "revenue": 5.0, "netinc": 1.0, "assets": 9.0,
+                                    "ncfo": 2.0, "shareswadil": 3.0, "equity": 4.0},
+                     "2011-12-31": {"datekey": "2012-02-24", "reportperiod": "2011-12-31", "revenue": 6.0, "netinc": 1.5, "assets": 10.0},
+                     "2012-12-31": {"datekey": "", "reportperiod": "2012-12-31", "revenue": 6.0, "netinc": 1.5, "assets": 10.0}}}
+    ys = SH.years_of(doc)
+    assert [y["known"] for y in ys] == ["2011-02-26", "2012-02-25"] and ys[0]["end"] == "2010-12-25", ys
+    assert ys[0]["net_income"] == 1.0 and ys[0]["cfo"] == 2.0 and ys[0]["shares"] == 3.0
+    ch = SH.changes_fmp_style([["2020-06-22", "added", "NEW"], ["2020-06-22", "removed", "OLD"]])
+    assert H.membership(["NEW"], ch)("2019-01-31") == {"OLD"}
+
+
+@test
+def sharadar_back_test_replaces_the_records_and_says_so():
+    inp = synth_inputs()
+    doc0, rec0, full0, hist0 = B.build(inp, "2026-12-19T00:00:00+00:00", log=lambda *_: None)
+    assert doc0["test_source"]["survivor"] == "partly"
+    sh = {}
+    for t, b in inp["stocks"].items():
+        sh[t] = {"m": [[d, c * (1.01 if t.endswith("1") else 1.0) ** i, None] for i, (d, c, _) in enumerate(b["m"]) if d >= "1997-01-31"],
+                 "mc": b["mc"], "years": b["years"], "sector": b["sector"], "dead_day": None}
+    names = list(sh) * 7          # MIN_NAMES is 400: repeat under new names
+    big = {}
+    for i, t in enumerate(names):
+        big["%s_%d" % (t, i // 70)] = sh[t]
+    inp2 = synth_inputs()
+    inp2["sharadar"] = {"now": sorted(big), "changes": [], "stocks": big}
+    doc, rec, full, hist = B.build(inp2, "2026-12-19T00:00:00+00:00", log=lambda *_: None)
+    assert doc["test_source"]["source"] == "sharadar" and rec["test_source"]["survivor"] == "free"
+    vmq = [m for m in doc["models"] if m["id"] == "vmq"][0]
+    assert vmq["record"]["all"]["from"] >= "1997-01-31" and doc["coverage"][0][2] == 490, doc["coverage"][:2]
+    assert full["rows"] == full0["rows"] and hist == hist0           # today's ranks and history stay on the asset picker's bank
+    inp3 = synth_inputs()
+    inp3["sharadar"] = {"now": ["S001"], "changes": [], "stocks": {"S001": sh["S001"]}}
+    doc3, rec3, _, _ = B.build(inp3, "2026-12-19T00:00:00+00:00", log=lambda *_: None)
+    assert doc3["test_source"]["source"] == "asset-picker"          # too few names: the old back test stays
+
+
 if __name__ == "__main__":
     ok = 0
     for fn in TESTS:

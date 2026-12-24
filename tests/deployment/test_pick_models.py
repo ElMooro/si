@@ -22,14 +22,14 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=600)
-    assert run.returncode == 0 and '15 tests passed of 15' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
+    assert run.returncode == 0 and '17 tests passed of 17' in run.stdout, run.stdout[-800:] + run.stderr[-800:]
 
 
 def test_it_starts_nothing_and_asks_only_known_hosts():
     src = text('aws', 'lambdas', 'justhodl-pick-models', 'source', 'lambda_function.py')
     hosts = set(re.findall(r'https?://([^/"\'?]+)', src))
     assert hosts <= {'api.stlouisfed.org', 'fred.stlouisfed.org', 'site.financialmodelingprep.com', 'financialmodelingprep.com'}, hosts
-    for name in ('hf_stock.py', 'hf_test.py', 'hf_assets.py', 'hf_build.py'):
+    for name in ('hf_stock.py', 'hf_test.py', 'hf_assets.py', 'hf_build.py', 'hf_sharadar.py'):
         pure = text('aws', 'lambdas', 'justhodl-pick-models', 'source', name)
         for word in ('urllib', 'boto3', 'os.environ', 'requests', 'import random', 'numpy', 'datetime.now'):
             assert word not in pure, (name, word)
@@ -40,6 +40,8 @@ def test_it_starts_nothing_and_asks_only_known_hosts():
                       'data/pick-models/s/%s.json', 'data/pick-models/monthly-top.json', 'data/pick-models/_state.json'}, writes
     # the banks it reads stay private and are only read
     assert 'put_json(client, AP_BANK' not in src and 'put_object(Bucket=BUCKET, Key=AP_BANK' not in src
+    # the licensed Sharadar bank is only read, and only aggregate records come from it (today's ranks stay on the asset picker's bank)
+    assert 'put_json(client, SH_BANK' not in src and 'SH_BANK = "sharadar-bank/"' in src
 
 
 def test_schedule_matches_the_manifest():
