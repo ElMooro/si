@@ -30,7 +30,7 @@ def load(stem):
     return mod
 
 
-def run(name, shard=(0, 1), homes=None, shots=(), minutes=20, phone_every=4):
+def run(name, shard=(0, 1), homes=None, shots=(), minutes=20, phone_every=4, screens=("desktop", "phone"), side=5):
     from ops_report import report
     import door_browser as D
     t0, fails, pics = time.time(), [], {}
@@ -71,46 +71,75 @@ def run(name, shard=(0, 1), homes=None, shots=(), minutes=20, phone_every=4):
                         except Exception:  # noqa: BLE001
                             pass
                     return False
-                for label, vp in (("desktop", {"width": 1440, "height": 900}), ("phone", {"width": 390, "height": 844})):
-                    ctx = context(vp, 2 if label == "phone" else 1)
-                    page, errs = ctx.new_page(), []
-                    page.on("pageerror", lambda e: errs.append(str(e)[:160]))
-                    for n, (old, to) in enumerate(rows):
-                        if label == "phone" and n % phone_every and old not in shots:
-                            continue
-                        part = to.partition("?part=")[2]
-                        del errs[:]
+                def one(page, old, to, errs, label):
+                    """the page is already on its way; wait until its part is there, then read it"""
+                    part = to.partition("?part=")[2]
+                    x, landed = {}, False
+                    for turn in range(3):
                         try:
-                            page.goto("%s/%s" % (BASE, old), wait_until="domcontentloaded", timeout=60000)
-                            for _ in range(30):
-                                page.wait_for_timeout(150)
-                                if old not in page.url:
+                            for _ in range(60):
+                                if page.url.startswith(BASE + to.split("?")[0]):
                                     break
+                                page.wait_for_timeout(200)
                             landed = page.url.startswith(BASE + to.split("?")[0])
+                            page.wait_for_load_state("domcontentloaded", timeout=30000)
                             has = bool(part) or page.evaluate("() => !!document.getElementById('jh-folds')")
                             ok = settle(page, part) if has else True
-                            page.wait_for_timeout(500)
+                            page.wait_for_timeout(400)
                             x = page.evaluate(STATE, part)
+                            break
                         except TimeoutError:
                             raise
                         except Exception as ex:  # noqa: BLE001
-                            check(False, "%s %s -> %s stopped: %s" % (label, old, to, repr(ex)[:200]))
-                            continue
-                        good = landed and ok and not x["bad"] and x["page"] <= 0 and not errs and (not has or x["buttons"] == x["want"])
-                        if part:
-                            good = good and x["open"] == part and (x["state"] == "drawn" or (part == "more" and x["docs"] > 0) or (x["state"] == "empty" and x["docs"] > 0))
-                        check(good, "%s %s -> %s %s%s" % (label, old, to, json.dumps(x, ensure_ascii=False), "" if not errs else " ERR %s" % errs[:2]))
-                        if old in shots:
-                            page.evaluate("() => { const b = document.getElementById('jh-parts'); if (b) b.scrollIntoView(); window.scrollBy(0, -70); }")
-                            page.wait_for_timeout(400)
-                            for i in range(2 if label == "desktop" else 3):
-                                pics["%s-%s-%d" % (label, old.replace("/", "_")[:-5], i)] = page.screenshot(type="jpeg", quality=50 if label == "desktop" else 38)
-                                page.evaluate("h => window.scrollBy(0, h)", vp["height"] - 80)
-                                page.wait_for_timeout(250)
-                            page.goto("%s%s" % (BASE, to.split("?")[0]), wait_until="domcontentloaded", timeout=60000)
-                            settle(page, "")
-                            page.wait_for_timeout(2500)
-                            pics["%s-%s-top" % (label, old.replace("/", "_")[:-5])] = page.screenshot(type="jpeg", quality=50 if label == "desktop" else 38)
+                            if turn == 2:
+                                check(False, "%s %s -> %s stopped: %s" % (label, old, to, repr(ex)[:200]))
+                                return
+                            page.wait_for_timeout(800)
+                    good = landed and ok and not x["bad"] and x["page"] <= 0 and not errs and (not has or x["buttons"] == x["want"])
+                    if part:
+                        good = good and x["open"] == part and (x["state"] == "drawn" or (part == "more" and x["docs"] > 0) or (x["state"] == "empty" and x["docs"] > 0))
+                    check(good, "%s %s -> %s %s%s" % (label, old, to, json.dumps(x, ensure_ascii=False), "" if not errs else " ERR %s" % errs[:2]))
+
+                def shoot(page, old, to, label, vp):
+                    page.bring_to_front()
+                    page.evaluate("() => { const b = document.getElementById('jh-parts'); if (b) b.scrollIntoView(); window.scrollBy(0, -70); }")
+                    page.wait_for_timeout(400)
+                    q = 50 if label == "desktop" else 38
+                    for i in range(2 if label == "desktop" else 3):
+                        pics["%s-%s-%d" % (label, old.replace("/", "_")[:-5], i)] = page.screenshot(type="jpeg", quality=q)
+                        page.evaluate("h => window.scrollBy(0, h)", vp["height"] - 80)
+                        page.wait_for_timeout(250)
+                    page.goto("%s%s" % (BASE, to.split("?")[0]), wait_until="domcontentloaded", timeout=60000)
+                    settle(page, "")
+                    page.wait_for_timeout(2500)
+                    pics["%s-%s-top" % (label, old.replace("/", "_")[:-5])] = page.screenshot(type="jpeg", quality=q)
+                for label, vp in (("desktop", {"width": 1440, "height": 900}), ("phone", {"width": 390, "height": 844})):
+                    if label not in screens:
+                        continue
+                    ctx = context(vp, 2 if label == "phone" else 1)
+                    todo = [z for n, z in enumerate(rows) if label == "desktop" or n % phone_every == 0 or z[0] in shots]
+                    for k in range(0, len(todo), side):
+                        live = []
+                        for old, to in todo[k:k + side]:
+                            page, errs = ctx.new_page(), []
+                            page.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:160]))
+                            try:
+                                page.goto("%s/%s" % (BASE, old), wait_until="commit", timeout=60000)
+                            except TimeoutError:
+                                raise
+                            except Exception:  # noqa: BLE001 - the old address hands over while it loads
+                                pass
+                            live.append((page, old, to, errs))
+                        for page, old, to, errs in live:
+                            one(page, old, to, errs, label)
+                            if old in shots:
+                                try:
+                                    shoot(page, old, to, label, vp)
+                                except TimeoutError:
+                                    raise
+                                except Exception as ex:  # noqa: BLE001
+                                    check(False, "%s %s picture: %s" % (label, old, repr(ex)[:200]))
+                            page.close()
                     ctx.close()
                 browser.close()
         except Exception as ex:  # noqa: BLE001
