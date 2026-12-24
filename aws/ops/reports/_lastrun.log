@@ -1,53 +1,32 @@
-executing-against: 5c696f063e8addffdaa2a0f572b16cb9f4d361f4
-[03:27:14] ✅ the desk engine runs this commit's code
-[03:27:15] ✅ a stranger gets nothing from api.justhodl.ai board (401, 401)
-[03:27:15] ✅ a stranger gets nothing from api.justhodl.ai ticker (401, 401)
-[03:27:15] ✅ a stranger gets nothing from api.justhodl.ai rows (401, 401)
-[03:27:15] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev board (401, 401)
-[03:27:15] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev ticker (401, 401)
-[03:27:15] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev rows (401, 401)
-[03:27:15] ✗ the route answers its own service: board 503, 0 rows, private, no-store
-[03:27:15] ✗ the route answers its own service: ticker 503, 0 rows, private, no-store
-[03:27:15] ✗ the route answers its own service: find 503, 0 rows, private, no-store
-[03:27:16] ✅ coverage document: 14 tables, up to 2026-12-23
-[03:27:16] installing playwright
-[03:27:29] desktop stranger {"open": "0", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 3, "board": 0, "first": null, "over": 0}
-[03:27:29] ✅ desktop stranger: tables, chart, year grid and tiles draw
-[03:27:29] ✅ desktop stranger: every figure stays shut behind the sign-in
-[03:27:29] ✅ desktop stranger: Sign in opens the site's own sign-in
-[03:27:38] desktop signed in {"open": "1", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 0, "board": 100, "first": "SPY", "over": 0}
-[03:27:38] ✅ desktop signed in: tables, chart, year grid and tiles draw
-[03:27:38] ✅ desktop signed in: the board opens, S&P 500 first, 100 rows
-[03:27:39] ✅ desktop signed in: prices draws
-[03:28:09] ✅ desktop signed in: value draws
-[03:28:12] ✅ desktop signed in: fin draws
-[03:28:13] ✅ desktop signed in: insiders draws
-[03:28:14] ✅ desktop signed in: funds draws
-[03:28:20] ✅ desktop signed in: holders draws
-[03:28:22] ✅ desktop signed in: news draws
-[03:28:22] ✅ desktop signed in: change on a year draws 122 bars
-[03:28:23] ✅ desktop signed in: raw rows show (200)
-[03:28:23] ✅ desktop signed in: nothing runs off the side
-[03:28:23] desktop signed in asked 12 questions, all answered: True
-[03:28:24] phone-390 stranger {"open": "0", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 3, "board": 0, "first": null, "over": 0}
-[03:28:24] ✅ phone-390 stranger: tables, chart, year grid and tiles draw
-[03:28:24] ✅ phone-390 stranger: every figure stays shut behind the sign-in
-[03:28:24] ✅ phone-390 stranger: Sign in opens the site's own sign-in
-[03:28:28] phone-390 signed in {"open": "1", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 0, "board": 100, "first": "SPY", "over": 0}
-[03:28:28] ✅ phone-390 signed in: tables, chart, year grid and tiles draw
-[03:28:28] ✅ phone-390 signed in: the board opens, S&P 500 first, 100 rows
-[03:28:29] ✅ phone-390 signed in: prices draws
-[03:28:30] ✅ phone-390 signed in: value draws
-[03:28:30] ✅ phone-390 signed in: fin draws
-[03:28:31] ✅ phone-390 signed in: insiders draws
-[03:28:32] ✅ phone-390 signed in: funds draws
-[03:28:32] ✅ phone-390 signed in: holders draws
-[03:28:33] ✅ phone-390 signed in: news draws
-[03:28:33] ✅ phone-390 signed in: change on a year draws 122 bars
-[03:28:34] ✅ phone-390 signed in: raw rows show (200)
-[03:28:34] ✅ phone-390 signed in: nothing runs off the side
-[03:28:34] phone-390 signed in asked 12 questions, all answered: True
-[03:28:39] icons kept right under GO: t-buy,t-curves,t-qend,t-shar
+executing-against: 0fce7394121853af84a4f1f2c38d85bdc8cef453
+ops 17106 - the storage fuse holds the engine that wrote the files
+── A. the answer on two known days, read from the runner ──
+[03:35:58] 2026-12-22: ok=True ; 731,381 log files, 3000 read in 89.2 s; about 284,652 files added, 16.79 GB
+[03:35:59]     justhodl-search-library                  engine    141,768 files added of   141,768 writes,     3.5 GB,  50%: hold
+[03:35:59]     github-actions-justhodl                  user       20,447 files added of    30,670 writes,     1.1 GB,   7%: below 20%
+[03:35:59]     justhodl-dark-pool-weekly                engine     15,268 files added of    15,268 writes,     0.1 GB,   5%: below 20%
+[03:35:59]     justhodl-etf-holdings                    engine      9,803 files added of     9,803 writes,     0.2 GB,   3%: below 20%
+[03:35:59]     justhodl-polygon-fx-regime               engine      9,766 files added of     9,766 writes,     0.3 GB,   3%: below 20%
+[03:35:59]     justhodl-etf-universe                    engine      9,429 files added of    18,858 writes,     0.1 GB,   3%: below 20%
+[03:35:59]   would hold: ['justhodl-search-library']
+[03:37:23] 2026-12-23: ok=True ; 686,689 log files, 3000 read in 84.3 s; about 351,995 files added, 12.13 GB
+[03:37:24]     justhodl-search-library                  engine    218,719 files added of   218,719 writes,     4.1 GB,  62%: hold
+[03:37:24]     github-actions-justhodl                  user       20,932 files added of    33,491 writes,     1.6 GB,   6%: below 20%
+[03:37:24]     justhodl-etf-holdings                    engine     11,077 files added of    17,724 writes,     0.1 GB,   3%: below 20%
+[03:37:24]     justhodl-etf-universe                    engine      9,047 files added of    18,093 writes,     0.1 GB,   3%: below 20%
+[03:37:24]     justhodl-smart-money-footprints          engine      6,853 files added of     6,853 writes,     0.0 GB,   2%: below 20%
+[03:37:24]     justhodl-institutions                    engine      6,405 files added of     6,405 writes,     0.1 GB,   2%: below 20%
+[03:37:24]   would hold: ['justhodl-search-library']
+── B. the governor's sight of the log (read-only) ──
+[03:37:24] ✅ policy: 17 statements before, 19 now; the old one is saved
+── C. the code ──
+[03:37:43] governor 1.7.0, stage NORMAL
+[03:37:43] storage_selftest ok=True, access log: readable, scenarios {"quiet": null, "warn": "warn", "trip": "trip", "objects": "trip", "two_warns": "trip", "second": "second"}
+── D. the same two days, asked of the governor itself (holds nothing) ──
+[03:41:39] 2026-12-22: how=cost, would hold ['justhodl-symdir']; the old rule: ['justhodl-symdir', 'justhodl-finra-full', 'justhodl-polygon-bank']; read null; note the day's log list was not read in time (16 of 16 parts missing); ion: 235330.66 ms	Billed Duration: 235331 ms	Memory Size: 512 MB	Max Memory Used: 183 MB	
+[03:45:35] 2026-12-23: how=cost, would hold ['justhodl-symdir']; the old rule: ['justhodl-symdir', 'justhodl-national-stats', 'justhodl-search-library']; read null; note the day's log list was not read in time (16 of 16 parts missing); ion: 235966.30 ms	Billed Duration: 235967 ms	Memory Size: 512 MB	Max Memory Used: 185 MB	
+[03:45:35] ledger before null, after null
+[03:45:35] ✗ live but the governor's own answer differs from the runner's
 
-→ Report written to aws/ops/reports/latest/ops_16606_sharadar_page_browser_proof.md
-❌ OPS-FAIL: aws/ops/STAGED/ops_16606_sharadar_page_browser_proof.py
+→ Report written to aws/ops/reports/latest/ops_17106_guard_holds_the_writer.md
+❌ OPS-FAIL: aws/ops/STAGED/ops_17106_guard_holds_the_writer.py
