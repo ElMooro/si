@@ -7,6 +7,8 @@ unbound legacy postings head. This is storage consistency, not data qualificatio
 from array import array
 from contextlib import closing
 from datetime import datetime, timezone
+from itertools import islice
+from operator import lt
 from pathlib import Path
 import gc
 import gzip
@@ -194,11 +196,9 @@ def validate_index(docs, value):
     for key, rows in index.items():
         if type(key) is not str or not isinstance(rows, array) or rows.typecode != 'I':
             raise IndexIntegrityError('Typed directory postings required')
-        last = -1
-        for row in rows:
-            if not last < row < n:
-                raise IndexIntegrityError('Invalid directory posting ordinal')
-            last = row
+        # Strictly rising and below n; type code I holds no negative number.
+        if rows and not (rows[-1] < n and all(map(lt, rows, islice(rows, 1, None)))):
+            raise IndexIntegrityError('Invalid directory posting ordinal')
     # Avoid allocating another complete sorted id population while loading.
     for field, qualifying in (('ids', False), ('bare', True)):
         rows = value.get(field)
@@ -239,6 +239,20 @@ class SpaceCheckedWriter:
 
 
 def refresh(cache, client, bucket, prefix, rebuild, iso, temp_root=None):
+    """Load without the cycle collector: these millions of plain rows hold no cycles, and walking them again and again
+    was a quarter of every load.  Afterwards they are set aside, so an ordinary request does not walk them either."""
+    enabled = gc.isenabled()
+    gc.unfreeze()
+    gc.disable()
+    try:
+        return _refresh(cache, client, bucket, prefix, rebuild, iso, temp_root)
+    finally:
+        if enabled:
+            gc.freeze()
+            gc.enable()
+
+
+def _refresh(cache, client, bucket, prefix, rebuild, iso, temp_root=None):
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix='jh-symdir-', dir=temp_root) as temporary:
         folder = Path(temporary)

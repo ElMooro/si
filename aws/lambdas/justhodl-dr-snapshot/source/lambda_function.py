@@ -32,6 +32,7 @@ import os, json, time, urllib.request, io, zipfile
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
+from botocore.config import Config
 
 VERSION = "1.0.0"
 REGION = os.environ.get('AWS_REGION', 'us-east-1')
@@ -41,7 +42,8 @@ TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
 TELEGRAM_CHAT_ID = os.environ.get('TELEGRAM_CHAT_ID', '')
 MAX_WORKERS = int(os.environ.get('MAX_WORKERS', '15'))
 
-lam = boto3.client('lambda', region_name=REGION)
+# 1,058 functions times two calls: wait out AWS's rate limit instead of leaving a function out of the backup
+lam = boto3.client('lambda', region_name=REGION, config=Config(retries={'max_attempts': 12, 'mode': 'adaptive'}, max_pool_connections=20))
 events = boto3.client('events', region_name=REGION)
 ddb = boto3.client('dynamodb', region_name=REGION)
 iam = boto3.client('iam', region_name=REGION)
