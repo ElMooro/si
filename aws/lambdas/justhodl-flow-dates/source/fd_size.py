@@ -144,13 +144,13 @@ def collar_strikes(rows, start_price):
     def some(call, a, b, least):
         return [(float(x[2] or 0), float(x[0])) for x in rows if bool(x[1]) == call and a <= float(x[0]) / start_price <= b and (x[2] or 0) >= least and float(x[0]) % 5 == 0]
     busy = lambda v: v[0] / (4 if v[1] % 25 == 0 else 1)
-    puts, lows = some(False, .9450, .9474, 2000), some(False, .7960, .8000, 5000)
+    puts, lows = some(False, .9450, .9474, 2000), some(False, .7960, .8000, 2000)
     if not puts or not lows:
         return None
     p, lo = max(puts, key=busy), max(lows, key=busy)
     calls = [(abs(math.log(v[0] / lo[0])) + .1 * (v[1] % 25 == 0), v) for v in some(True, 1.03, 1.07, 5000)]
     gap, c = min(calls) if calls else (9, None)
-    return {"put": p[1], "low_put": lo[1], "call": c[1] if gap <= .2 else None, "contracts": lo[0]}
+    return {"put": p[1], "low_put": lo[1], "call": c[1] if gap <= .2 else None, "contracts": min(p[0], lo[0]), "confirmed": min(p[0], lo[0]) >= 12000}
 
 
 def funds_collar(filings):
