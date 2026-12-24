@@ -964,7 +964,6 @@ app.whenReady().then(async () => {
       closeTab: (id) => tabs.close(id),
       xTabs: () => tabs.tabs.filter(t => t.x).map(t => ({ id: t.id, url: t.view.webContents.getURL(), apart: t.view.webContents.session === xSes && xSes !== ses })),
       focusTab: (id) => { const t = tabs.get(id); if (!t) return false; win.show(); win.focus(); tabs.activate(id); t.view.webContents.focus(); return true; },
-      clipboardPicture: () => { const i = clipboard.readImage(); return i.isEmpty() ? null : i.getSize(); },
       execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
       // Runs at once in the page's current document, even while it is still loading (executeJavaScript waits for the load to end).
       frameExec: (id, js) => { const t = tabs.get(id); const f = t && t.view.webContents.mainFrame; return f ? f.executeJavaScript(js, true) : null; },
