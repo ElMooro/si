@@ -1,22 +1,22 @@
 {
-  "observed_at": "2026-12-24T07:11:17.109014+00:00",
+  "observed_at": "2026-12-24T07:12:00.863568+00:00",
   "runs": [
     {
       "id": 51511043883,
       "path": ".github/workflows/deploy-lambdas.yml",
       "head_sha": "f7f063200dc254369a977c5ba43fcfb533812a9f",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-24T04:40:24Z",
-      "updated_at": "2026-12-24T06:59:23Z",
+      "updated_at": "2026-12-24T07:11:39Z",
       "jobs": [
         {
           "id": 159258817736,
           "name": "Deploy changed Lambdas",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-24T06:59:22Z",
-          "completed_at": null,
+          "completed_at": "2026-12-24T07:11:38Z",
           "steps": [
             {
               "number": 1,
@@ -93,66 +93,74 @@
             {
               "number": 10,
               "name": "Deploy each changed Lambda",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T07:10:38Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T07:11:34Z"
             },
             {
               "number": 11,
               "name": "Commit a redacted failure report to main (lanes cannot read job logs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-24T07:11:34Z",
+              "completed_at": "2026-12-24T07:11:34Z"
             },
             {
               "number": 12,
               "name": "Preserve numbered candidate release evidence",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:34Z",
+              "completed_at": "2026-12-24T07:11:35Z"
             },
             {
               "number": 13,
               "name": "Commit Function URL patches back",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:35Z",
+              "completed_at": "2026-12-24T07:11:35Z"
             },
             {
               "number": 14,
               "name": "Summary",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:35Z",
+              "completed_at": "2026-12-24T07:11:35Z"
             },
             {
               "number": 26,
               "name": "Post Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:35Z",
+              "completed_at": "2026-12-24T07:11:35Z"
             },
             {
               "number": 27,
               "name": "Post Use the Lambda runtime's Python for every gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:35Z",
+              "completed_at": "2026-12-24T07:11:35Z"
             },
             {
               "number": 28,
               "name": "Post Checkout",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:35Z",
+              "completed_at": "2026-12-24T07:11:35Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T07:11:35Z",
+              "completed_at": "2026-12-24T07:11:35Z"
             }
           ]
         }
