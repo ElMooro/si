@@ -52,3 +52,12 @@ test("the app's left bar and the site's side drawer both use it, and the order f
   assert.match(drawer, /\/jh-tool-cats\.js\?v=/);
   assert.match(drawer, /t\.dragSort\(box, \{ item: "\.jhnav-tile"/);
 });
+
+test('no two coloured buttons share a colour, the app\'s fixed ones included', () => {
+  const rd = (p) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', p), 'utf8');
+  const fixed = [...rd('desktop/src/renderer/shell.css').matchAll(/^\.q-(?!item)[a-z]+ \{ --qc: ([\d,]+)/gm)].map((m) => m[1]);
+  const cats = [...rd('jh-tool-cats.js').matchAll(/id: "t-[a-z]+", label: "[^"]+", icon: "[a-z]+", rgb: "([\d,]+)"/g)].map((m) => m[1]);
+  const all = fixed.concat(cats);
+  assert.ok(fixed.length >= 10 && cats.length >= 13, fixed.length + ' ' + cats.length);
+  assert.equal(new Set(all).size, all.length, all.filter((x, i) => all.indexOf(x) !== i).join(' '));
+});
