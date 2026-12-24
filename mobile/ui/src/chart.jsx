@@ -88,12 +88,12 @@ export function ChartTab({ on }) {
   const pxNow = q ? q.px : last && last.close, move = shown && data.current ? null : q ? q.pct : null;
   const ho = shown && set.view !== 'yoy' ? shown : null;
   const patch = (o) => setSet((x) => ({ ...x, ...o }));
-  const share = () => { if (!data.current || st.err) return; buzz('ok'); const c = chart.current; compose({ sym, name: name || nameOf(sym) || shortOf(sym), px: pxNow, pct: q ? q.pct : null, r: r === 'free' ? '' : r, iv, set, shot: c.picture(), also: [...cmp, ...(set.inds.includes('rs') ? ['SPY'] : [])], ink: inksOf(sym) }); };
+  const share = () => { if (!data.current || st.err) return; buzz('ok'); const c = chart.current, shot = c.picture(); if (wide) turn(false); compose({ sym, name: name || nameOf(sym) || shortOf(sym), px: pxNow, pct: q ? q.pct : null, r: r === 'free' ? '' : r, iv, set, shot, also: [...cmp, ...(set.inds.includes('rs') ? ['SPY'] : [])], ink: inksOf(sym) }); };
   const undo = () => { const l = inksOf(sym), n = sel != null ? l.filter((_, i) => i !== sel) : l.slice(0, -1); keep('ink:' + sym, n); chart.current.sel = null; chart.current.setShapes(n); setSel(null); buzz(); };
 
   return <div class={'ch' + (wide ? ' wide' : '')}>
     <div class="head">
-      <button class="sy" onClick={() => open(() => <Find pick={(s, n) => { close(); openChart(s, n); }} />, { key: 'search' })}><b>{shortOf(sym)}<Icon n="down" s={17} /></b><small>{name || nameOf(sym) || (kind === 'series' ? 'Data series' : ' ')}</small></button>
+      <button class="sy" onClick={() => open(() => <Find pick={(s, n) => { close(); openChart(s, n); }} />, { key: 'search' })}><b>{shortOf(sym)}<Icon n="down" s={17} /></b><small>{((n) => (n === shortOf(sym) ? srcOf(sym) : n))(name || nameOf(sym) || (kind === 'series' ? 'Data series' : ' '))}</small></button>
       <button class={'ib' + (starred ? ' on' : '')} aria-label={starred ? 'Remove from watchlist' : 'Add to watchlist'} onClick={() => { buzz('ok'); setStars(starred ? stars.filter((x) => x !== sym) : [...stars, sym]); toast(starred ? 'Removed from your watchlist' : 'Added to your watchlist'); }}><Icon n="star" style={starred ? { fill: 'currentColor', width: 22, height: 22 } : undefined} /></button>
       {kind !== 'series' ? <button class="ib" aria-label="Price alert" onClick={() => open((p) => <AlertSheet sym={sym} px={pxNow} {...p} />, { low: true, title: 'Alert me at a price', key: 'alert' })}><Icon n="bell" /></button> : null}
       <button class="ib" aria-label="Full screen" onClick={() => turn(!wide)}><Icon n="turn" /></button>
@@ -127,7 +127,10 @@ export function ChartTab({ on }) {
 }
 const Find = (p) => (owns() ? <SearchSheet {...p} /> : <OpenList {...p} />);
 const when = (t, daily) => new Date(t * 1000).toLocaleString('en-US', daily ? { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' } : { timeZone: 'UTC', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const fresh = (at) => { const m = (Date.now() - at) / 60000; return m < 2 ? 'Live' : m < 60 ? Math.round(m) + ' min ago' : new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+const srcOf = (sym) => (sym.startsWith('feed:') ? 'Open data' : /-USD$/.test(sym) ? 'In US dollars' : /=F$/.test(sym) ? 'Futures, US dollars' : /^\^/.test(sym) ? 'Index' : ' ');
+// A day's bar carries only its day (midnight), not an hour.
+const fresh = (at) => { if (at % 86400000 === 0) return Date.now() - at < 86400000 ? 'Today' : new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); return since(at); };
+const since = (at) => { const m = (Date.now() - at) / 60000; return m < 2 ? 'Live' : m < 60 ? Math.round(m) + ' min ago' : new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
 
 function askNote(done) {
   let v = '', ended = false;

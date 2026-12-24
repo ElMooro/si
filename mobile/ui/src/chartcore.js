@@ -46,9 +46,11 @@ export class Chart {
   }
   step() { const b = this.view, n = b.length; return n > 30 ? (b[n - 1].time - b[n - 31].time) / 30 : n > 1 ? (b[n - 1].time - b[0].time) / (n - 1) : 86400; }
   timeAt(l) { const b = this.view, n = b.length; if (l <= 0) return b[0].time + l * this.step(); if (l >= n - 1) return b[n - 1].time + (l - n + 1) * this.step(); const i = Math.floor(l); return b[i].time + (l - i) * (b[i + 1].time - b[i].time); }
-  xy(p) { const x = this.c.timeScale().logicalToCoordinate(this.logical(p.t)), y = this.main.priceToCoordinate(p.p); return x == null || y == null ? null : [x, y]; }
+  // the library places whole bars only (a place between two answers 0), so what lies between is measured here
+  xAt(l) { const ts = this.c.timeScale(), i = Math.floor(l), a = ts.logicalToCoordinate(i); if (a == null || l === i) return a; const b = ts.logicalToCoordinate(i + 1); return b == null ? a : a + (b - a) * (l - i); }
+  xy(p) { const x = this.xAt(this.logical(p.t)), y = this.main.priceToCoordinate(p.p); return x == null || y == null ? null : [x, y]; }
   at(x, y) { const l = this.c.timeScale().coordinateToLogical(x), p = this.main.coordinateToPrice(y); return l == null || p == null ? null : { t: this.timeAt(this.frac(x, l)), p }; }
-  frac(x, l) { const ts = this.c.timeScale(), a = ts.logicalToCoordinate(l), b = ts.logicalToCoordinate(l + 1); return a == null || b == null || a === b ? l : l + (x - a) / (b - a); }
+  frac(x, l) { const ts = this.c.timeScale(), i = Math.round(l), a = ts.logicalToCoordinate(i), b = ts.logicalToCoordinate(i + 1); return a == null || b == null || a === b ? l : i + (x - a) / (b - a); }
 
   set({ bars, style = 'candle', view = 'px', log = false, inds = [], bench = [], compare = [], daily = true, span, keep }) {
     const before = keep && this.view && this.view.length ? this.c.timeScale().getVisibleLogicalRange() : null, had = this.view ? this.view.length : 0;

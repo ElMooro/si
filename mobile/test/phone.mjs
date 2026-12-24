@@ -73,6 +73,7 @@ const at = (x, y) => `${Math.round((bx + bw * x) * d)} ${Math.round((by + bh * y
 sh(`input swipe ${at(0.3, 0.4)} ${at(0.8, 0.4)} 300`); await wait(900); shot('chart-moved');
 await p.evaluate(() => document.querySelector('[aria-label="Full screen"]').click()); await wait(2500); shot('chart-turned');
 check(await p.evaluate(() => innerWidth > innerHeight), 'full screen turns the phone');
+check(await p.evaluate(() => document.querySelector('.plot').getBoundingClientRect().height > innerHeight * 0.55), 'and the chart takes most of it');
 back(); await wait(2500);
 check(await p.evaluate(() => innerWidth < innerHeight), 'the back button turns it back');
 await p.evaluate(() => document.querySelector('.ch .sy').click()); await wait(1500);

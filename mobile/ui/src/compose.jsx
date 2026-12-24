@@ -68,7 +68,7 @@ function Compose({ ctx }) {
       if (svOn && (!q.trim() || clean.length < 2)) throw new Error('A survey needs a question and two answers.');
       if (ctx.words && !view.trim()) throw new Error('Write what you see first.');
       await api('post', ctx.words ? { sym: ctx.sym, view: view.trim(), stance, lv: L, ...(svOn ? { sv: { q: q.trim(), o: clean, hours: ends } } : {}) } : { sym: ctx.sym, name: ctx.name, view: view.trim(), stance, lv: L, px: ctx.px, r: ctx.r, iv: ctx.iv, also: ctx.also, ...(ctx.sym.startsWith('feed:') ? { how: { iv: ctx.iv, r: ctx.r, style: ctx.set.style, view: ctx.set.view, log: ctx.set.log, inds: ctx.set.inds, ink: ctx.ink } } : { w: pic.width, h: pic.height, pic: src.slice(src.indexOf(',') + 1), type: src.slice(5, src.indexOf(';')) }), ...(svOn ? { sv: { q: q.trim(), o: clean, hours: ends } } : {}) });
-      buzz('ok'); changed(); close(); window.__go && window.__go('feed'); toast('Your chart is on the feed');
+      buzz('ok'); changed(); close(); window.__go && window.__go('feed'); setTimeout(() => { const t = document.querySelector('.tab.on'); if (t) t.scrollTo(0, 0); }, 60); toast(ctx.words ? 'Your view is on the feed' : 'Your chart is on the feed');
     } catch (e) { setBusy(false); toast(e.message); }
   };
   const share = async () => {

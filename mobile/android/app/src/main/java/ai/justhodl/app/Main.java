@@ -113,7 +113,8 @@ public final class Main extends Activity {
             if (c == null) return;
             c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
             c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            if (shown) c.show(WindowInsets.Type.systemBars()); else c.hide(WindowInsets.Type.systemBars());
+            // only the clock's bar: hiding the lower one as well makes Android lay an explanation over the chart
+            if (shown) c.show(WindowInsets.Type.statusBars()); else c.hide(WindowInsets.Type.statusBars());
         } else d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | (shown ? 0 : View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY));
     }
 

@@ -179,6 +179,8 @@ def chart(k):
     drag((0.62, 0.55), (0.8, 0.2))
     k.shot("drawn")
     check(len(k.p.evaluate("()=>JSON.parse(localStorage.getItem('jh:ink:NVDA')||'[]')")) == 3, "chart: three drawings kept")
+    far = k.p.evaluate("([w, h]) => { const c = window.__chart, a = c.shapes[0].p.map((p) => c.xy(p)); return Math.max(Math.abs(a[0][0] - 0.1 * w), Math.abs(a[0][1] - 0.7 * h), Math.abs(a[1][0] - 0.7 * w), Math.abs(a[1][1] - 0.35 * h)); }", [box["width"], box["height"]])
+    check(far < 3, f"chart: a drawing stays where the finger drew it ({far:.1f} px off)")
     k.tap("Done", exact=True)
     k.tap("Read", exact=True)
     k.p.wait_for_timeout(6000)
@@ -250,7 +252,7 @@ def newcomer(b, who, sym, view, answer=None):
     k.tap("Join the feed")
     k.see("Holding above the zone")
     k.shot("feed", 1.2)
-    check(k.p.locator(".post img").count() == 0 and k.p.get_by_text("licensed to its author").count() == 1, f"{who}: the picture of licensed prices is held back, the words are there")
+    check(k.p.locator(".post img").count() == 0 and k.p.get_by_text("Stock prices can't be shown on this feed").count() == 1, f"{who}: the picture of licensed prices is held back, the words are there")
     k.tab("Chart")
     k.p.wait_for_timeout(1500)
     k.p.locator(".ch .sy").tap()
@@ -304,6 +306,7 @@ def order(k):
 
 
 def thumb(k, who):
+    order(k)
     k.p.locator(".post", has=k.p.locator(".by .m b", has_text=re.compile(f"^{who}$"))).locator(".th").tap()
     k.p.wait_for_timeout(700)
 

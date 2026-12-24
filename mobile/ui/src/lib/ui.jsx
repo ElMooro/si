@@ -36,7 +36,7 @@ export function close(id) {
   return true;
 }
 export const backs = [];     // screens that want the back button first (drawing mode, full-screen chart)
-on('back', () => { for (let i = backs.length - 1; i >= 0; i--) if (backs[i]()) return; if (!close()) window.__home && window.__home(); });
+on('back', () => { if (stack.value.length) { close(); return; } for (let i = backs.length - 1; i >= 0; i--) if (backs[i]()) return; window.__home && window.__home(); });
 
 export function Stack() {
   const list = useSignal(stack);
