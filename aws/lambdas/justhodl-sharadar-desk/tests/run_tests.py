@@ -159,6 +159,10 @@ class Desk(unittest.TestCase):
         self.assertEqual(len(CALLS), 1)
         SA._S["blocked"] = None
 
+    def test_an_etf_is_held_as_fund_units(self):
+        x = D.fund_totals([{"calendardate": "2026-09-30", "shrholders": 3, "fndholders": 900, "shrvalue": 1, "fndvalue": 50, "shrunits": None, "fndunits": 7}])
+        self.assertEqual(x["rows"][0][:4], ["2026-09-30", 900, 7, 51])
+
     def test_split_is_not_buying(self):
         a, b = {i: [40, 1] for i in range(6)}, {i: [10, 1] for i in range(6)}
         self.assertEqual(D.split_factor(a, b), 4)

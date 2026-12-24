@@ -1,4 +1,4 @@
-"""justhodl-sharadar-desk 1.0.0 - Khalid's own look into the Sharadar data he pays for: a day's board, any ticker, any table.
+"""justhodl-sharadar-desk 1.0.1 - Khalid's own look into the Sharadar data he pays for: a day's board, any ticker, any table.
 
 Khalid, 2026-12-24 01:57 UTC: "Make sure you put an icon for sharadar under go so i can review its data".
 Sharadar's data is licensed to him for personal use, so this engine answers one caller only: the data service's owner route
@@ -29,7 +29,7 @@ import sd_build as D
 import sharadar_api as SA
 import sharadar_bank as B
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"   # 1.0.1: a name that no longer trades shows its last quarter's holders
 PARTS = ("info", "prices", "value", "fin", "insiders", "funds", "holders", "news")
 ASK = tuple(SA.NAMES)
 _W = {}
@@ -149,8 +149,9 @@ def quarters(s3):
             return sorted(k.rsplit("/", 1)[1][:10] for k in ks if k.endswith(".csv.gz"))
 
 
-def holders(s3, t):
-    qs = quarters(s3)
+def holders(s3, t, last=None):
+    """last: the last day it traded, for a name that is gone."""
+    qs = [q for q in quarters(s3) if not last or q <= last]
     if not qs:
         return {"n": 0, "columns": [], "rows": [], "sold_out": []}
     q = qs[-1]
@@ -193,7 +194,7 @@ def ticker(s3, day, t, part):
         if part == "funds":
             return D.fund_totals(ask("SF3A", {"ticker": t}))
         if part == "holders":
-            return holders(s3, t)
+            return holders(s3, t, str(x[5] or "") if x[3] else None)
         return D.news(ask("ACTIONS", {"ticker": t}), ask("EVENTS", {"ticker": t}), guide(s3, day)["codes"])
     return dict(kept(s3, "t/%s/%s.json.gz" % (t, part), day, make), t=t, part=part)
 

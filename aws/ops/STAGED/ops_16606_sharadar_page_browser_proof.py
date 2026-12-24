@@ -58,6 +58,10 @@ def main():
             except urllib.error.HTTPError as e:
                 return e.code, e.read(), e.headers.get("Cache-Control")
 
+        import _lambda_deploy_helpers as H
+        lam.update_function_code(FunctionName="justhodl-sharadar-desk", ZipFile=H.build_zip(ROOT / "aws/lambdas/justhodl-sharadar-desk/source"))
+        lam.get_waiter("function_updated").wait(FunctionName="justhodl-sharadar-desk", WaiterConfig={"Delay": 2, "MaxAttempts": 30})
+        r.ok("the desk engine runs this commit's code")
         for w in WAYS:
             for q in ("board", "ticker?t=AAPL&part=prices", "rows?table=SEP"):
                 c, b, _ = ask(w + q)
@@ -108,6 +112,10 @@ def main():
                     if not signed:
                         check(v.get("open") == "0" and v.get("locks") == 3 and v.get("board") == 0, "%s: every figure stays shut behind the sign-in" % who)
                         shots[name + "-top"] = page.screenshot(type="jpeg", quality=60)
+                        safe_eval(page, "() => { document.querySelector('.sd-lock button').click(); return 1; }")
+                        ok = until("() => { const m = document.querySelector('.jh-auth-modal.open'); return !!m && /google/i.test(m.textContent); }", 15)
+                        check(ok, "%s: Sign in opens the site's own sign-in" % who)
+                        safe_eval(page, "() => { const m = document.querySelector('.jh-auth-modal'); if (m) m.classList.remove('open'); return 1; }")
                         for sec in ("s-board", "s-tables", "s-cover"):
                             safe_eval(page, "() => { document.getElementById('%s').scrollIntoView({block:'start'}); return 1; }" % sec)
                             page.wait_for_timeout(500)

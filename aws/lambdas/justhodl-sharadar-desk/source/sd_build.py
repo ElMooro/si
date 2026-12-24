@@ -193,11 +193,12 @@ def holders(now, before, year, names_of, keep=150):
 
 
 def fund_totals(rows):
-    """Quarter by quarter: funds holding it, shares, value, and options."""
+    """Quarter by quarter: funds holding it, shares, value, and options. An ETF is reported as fund units (fnd), a company as shares (shr)."""
     out = {}
     for r in rows:
         q = str(r.get("calendardate"))[:10]
-        out[q] = [q] + [num(r.get(c)) for c in ("shrholders", "shrunits", "shrvalue", "putvalue", "cllvalue", "totalvalue", "percentoftotal")]
+        both = lambda k, how: how([v for v in (num(r.get("shr" + k)), num(r.get("fnd" + k))) if v is not None] or [0]) or None  # noqa: B023,E731
+        out[q] = [q, both("holders", max), both("units", sum), both("value", sum)] + [num(r.get(c)) for c in ("putvalue", "cllvalue", "totalvalue", "percentoftotal")]
     return {"columns": ["quarter", "holders", "shares", "value", "puts", "calls", "total", "share_of_all"], "rows": [out[q] for q in sorted(out)]}
 
 
