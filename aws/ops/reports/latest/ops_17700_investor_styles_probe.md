@@ -1,0 +1,306 @@
+- `19:21:20` risk-engine-bank/v1/: 640 files, 38.0 MB
+- `19:21:20`   AGG.json.gz 2003-09-29..2026-12-23 n=5847 keys=['sym', 'at', 'src'] row=3
+**Status:** failure  
+**Duration:** 1.6s  
+**Finished:** 2026-12-24T19:21:21+00:00  
+
+## Error
+
+```
+Traceback (most recent call last):
+  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 116, in report
+    yield r
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17700_investor_styles_probe.py", line 46, in main
+    r.log("  %s %s..%s n=%d keys=%s row=%s" % (k.split("/")[-1], rows[0][0], rows[-1][0], len(rows), [x for x in d if x != "rows"][:8], len(rows[-1])))
+                                                                 ~~~~~~~^^^
+KeyError: 0
+
+```
+
+## Log
+- `19:21:20`   BF-B.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   BIL.json.gz 2007-05-30..2026-12-23 n=4925 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   BRK-B.json.gz 1996-05-09..2026-12-23 n=7706 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   BTCUSD.json.gz 2009-10-05..2026-12-23 n=6193 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   DBC.json.gz 2006-02-03..2026-12-23 n=5255 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   EEM.json.gz 2003-04-14..2026-12-23 n=5963 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   EFA.json.gz 2001-08-17..2026-12-23 n=6375 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   EMB.json.gz 2007-12-19..2026-12-23 n=4783 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   ETHUSD.json.gz 2015-08-07..2026-12-23 n=4156 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   EWJ.json.gz 1996-03-18..2026-12-23 n=7743 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   FXI.json.gz 2004-10-08..2026-12-23 n=5588 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   GLD.json.gz 2004-11-18..2026-12-23 n=5559 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   HYG.json.gz 2007-04-11..2026-12-23 n=4959 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   IEF.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   IWM.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   LQD.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   QQQ.json.gz 1999-03-10..2026-12-23 n=6992 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   SHY.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   SLV.json.gz 2006-04-28..2026-12-23 n=5197 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   SMH.json.gz 2000-05-05..2026-12-23 n=6699 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   SPY.json.gz 1993-01-29..2026-12-23 n=8534 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   TIP.json.gz 2003-12-05..2026-12-23 n=5799 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   TLT.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   USO.json.gz 2006-04-10..2026-12-23 n=5210 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   UUP.json.gz 2007-02-20..2026-12-23 n=4994 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   VNQ.json.gz 2004-09-29..2026-12-23 n=5595 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLB.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLC.json.gz 2018-06-19..2026-12-23 n=2141 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLE.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLF.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLI.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLK.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLP.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLRE.json.gz 2015-10-08..2026-12-23 n=2819 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLU.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLV.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20`   XLY.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'at', 'src'] row=3
+- `19:21:20` asset-performance-bank/v2/: 181 files, 6.2 MB
+- `19:21:20`   %5EAXJO.json.gz 1992-11-23..2026-12-23 n=8619 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EBVSP.json.gz 1993-04-27..2026-12-23 n=8334 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EDJI.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EFCHI.json.gz 1990-03-01..2026-12-23 n=9352 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EFTSE.json.gz 1990-01-02..2026-12-23 n=9395 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EGDAXI.json.gz 1990-01-02..2026-12-23 n=9358 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EGSPC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EGSPTSE.json.gz 1990-01-02..2026-12-23 n=9379 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EHSI.json.gz 1990-01-02..2026-12-23 n=9156 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EIBEX.json.gz 1993-07-12..2026-12-23 n=8479 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EIXIC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EKS11.json.gz 1990-01-03..2026-12-23 n=9162 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EMID.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EMXX.json.gz 1991-11-07..2026-12-23 n=9022 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5EN225.json.gz 1990-01-04..2026-12-23 n=9103 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5ENDX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5ENSEI.json.gz 2007-09-17..2026-12-23 n=4755 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5ERUT.json.gz 1990-01-02..2026-12-23 n=9314 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5ESSMI.json.gz 1990-11-09..2026-12-23 n=9074 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   %5ETWII.json.gz 1997-07-02..2026-12-23 n=7255 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   000001.SS.json.gz 1990-12-19..2026-12-23 n=9014 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AAPL.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ABBV.json.gz 2012-12-10..2026-12-23 n=3531 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ACWI.json.gz 2008-03-28..2026-12-23 n=4716 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ADAUSD.json.gz 2017-11-09..2026-12-23 n=3332 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AGG.json.gz 2003-09-29..2026-12-23 n=5847 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AMD.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AMGN.json.gz 1990-01-02..2026-12-16 n=9308 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AMZN.json.gz 1997-05-15..2026-12-23 n=7449 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ANET.json.gz 2014-06-06..2026-12-23 n=3157 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AUDUSD.json.gz 1990-01-02..2026-12-23 n=9721 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AVAXUSD.json.gz 2020-09-22..2026-12-23 n=2284 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   AVGO.json.gz 2009-08-06..2026-12-23 n=4373 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BAC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BIL.json.gz 2007-05-30..2026-12-23 n=4925 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BNBUSD.json.gz 2017-11-09..2026-12-23 n=3332 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BND.json.gz 2007-04-10..2026-12-23 n=4960 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BNDX.json.gz 2013-06-04..2026-12-23 n=3411 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BRK-B.json.gz 1996-05-09..2026-12-23 n=7706 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BTCUSD.json.gz 2009-10-05..2026-12-23 n=6193 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   BZUSD.json.gz 2006-05-25..2026-12-23 n=5289 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CAT.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CCUSD.json.gz 1990-01-01..2026-12-23 n=8969 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CLUSD.json.gz 1990-01-02..2026-12-23 n=9407 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   COST.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CRWD.json.gz 2019-06-12..2026-12-18 n=1892 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CSCO.json.gz 1990-02-16..2026-12-23 n=9280 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CTUSX.json.gz 2001-08-03..2026-12-23 n=6389 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   CVX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   DBC.json.gz 2006-02-03..2026-12-23 n=5255 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   DOGEUSD.json.gz 2017-05-31..2026-12-23 n=3494 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   DOTUSD.json.gz 2021-06-15..2026-12-23 n=2018 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   DX-Y.NYB.json.gz 1990-01-01..2026-12-23 n=9570 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   EEM.json.gz 2003-04-14..2026-12-23 n=5963 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   EFA.json.gz 2001-08-17..2026-12-23 n=6375 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   EMB.json.gz 2007-12-19..2026-12-23 n=4783 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ETHUSD.json.gz 2015-08-07..2026-12-23 n=4156 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   EURUSD.json.gz 1990-01-02..2026-12-23 n=9655 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   FTSEMIB.MI.json.gz 1997-12-31..2026-12-23 n=7405 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   GBPUSD.json.gz 1990-01-02..2026-12-23 n=9724 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   GCUSD.json.gz 1990-01-02..2026-12-23 n=9447 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   GDX.json.gz 2006-05-22..2026-12-23 n=5181 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   GE.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   GLD.json.gz 2004-11-18..2026-12-23 n=5559 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   GOOGL.json.gz 2004-08-19..2026-12-23 n=5623 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   HD.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   HGUSD.json.gz 1990-01-02..2026-12-23 n=9449 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   HOUSD.json.gz 2000-09-01..2026-12-23 n=6811 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   HYG.json.gz 2007-04-11..2026-12-23 n=4959 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IBM.json.gz 1990-01-02..2026-12-22 n=9312 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IEF.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IEFA.json.gz 2012-10-24..2026-12-23 n=3561 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IEMG.json.gz 2012-10-24..2026-12-23 n=3561 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IGV.json.gz 2001-07-13..2026-12-23 n=6400 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IJH.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IJR.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   INTC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ITA.json.gz 2006-05-05..2026-12-23 n=5192 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ITOT.json.gz 2004-01-23..2026-12-23 n=5767 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IVV.json.gz 2000-05-19..2026-12-23 n=6689 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IVW.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IWD.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IWF.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   IWM.json.gz 2000-05-26..2026-12-23 n=6684 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   JNJ.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   JPM.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   KCUSX.json.gz 1990-01-02..2026-12-23 n=9282 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   KEUSX.json.gz 1990-01-02..2026-12-23 n=9408 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   KO.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   KRE.json.gz 2006-06-22..2026-12-23 n=5159 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   LEUSX.json.gz 1990-01-01..2026-12-23 n=8887 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   LINKUSD.json.gz 2017-09-19..2026-12-23 n=3383 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   LLY.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   LQD.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   LTCUSD.json.gz 2013-11-04..2026-12-23 n=4761 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MA.json.gz 2006-05-25..2026-12-23 n=5178 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   META.json.gz 2012-05-18..2026-12-23 n=3671 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MRK.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MS.json.gz 1993-02-23..2026-12-22 n=8517 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MSFT.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MTUM.json.gz 2013-04-18..2026-12-23 n=3443 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MU.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   MUB.json.gz 2007-09-10..2026-12-23 n=4854 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   NFLX.json.gz 2002-05-23..2026-12-23 n=6187 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   NGUSD.json.gz 2000-08-30..2026-12-23 n=6806 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   NVDA.json.gz 1999-01-22..2026-12-23 n=7024 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   ORCL.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   PANW.json.gz 2012-07-20..2026-12-23 n=3628 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   PAUSD.json.gz 1990-01-02..2026-12-23 n=9444 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   PG.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   PLTR.json.gz 2020-09-30..2026-12-23 n=1566 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   PLUSD.json.gz 1990-01-02..2026-12-23 n=9440 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   PM.json.gz 2008-03-17..2026-12-23 n=4724 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   QQQ.json.gz 1999-03-10..2026-12-23 n=6992 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   QQQM.json.gz 2020-10-13..2026-12-23 n=1557 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   QUAL.json.gz 2013-07-18..2026-12-23 n=3380 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   RBUSD.json.gz 1990-01-02..2026-12-23 n=9451 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   RSP.json.gz 2003-05-01..2026-12-23 n=5951 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   RTX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SBUSX.json.gz 1990-01-02..2026-12-23 n=9287 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SCHD.json.gz 2011-10-20..2026-12-23 n=3816 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SCHF.json.gz 2009-11-03..2026-12-23 n=4311 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SCHX.json.gz 2009-11-03..2026-12-23 n=4311 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SGOV.json.gz 2020-05-28..2026-12-23 n=1653 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SHY.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SIL.json.gz 2010-04-20..2026-12-23 n=4197 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SIUSD.json.gz 1990-01-02..2026-12-23 n=9447 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SMH.json.gz 2000-05-05..2026-12-23 n=6699 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SOLUSD.json.gz 2020-04-10..2026-12-23 n=2449 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SPY.json.gz 1993-01-29..2026-12-23 n=8534 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   SPYM.json.gz 2005-11-15..2026-12-23 n=5309 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   TIP.json.gz 2003-12-05..2026-12-23 n=5799 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   TLT.json.gz 2002-07-30..2026-12-23 n=6141 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   TMO.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   TSLA.json.gz 2010-06-29..2026-12-23 n=4148 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   TXN.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   UNH.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDBRL.json.gz 1991-01-02..2026-12-23 n=9446 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDCAD.json.gz 1990-01-02..2026-12-23 n=10409 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDCHF.json.gz 1990-01-02..2026-12-23 n=9768 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDCNY.json.gz 1990-01-02..2026-12-23 n=9482 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDINR.json.gz 1990-01-02..2026-12-23 n=9464 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDJPY.json.gz 1990-01-01..2026-12-23 n=9745 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDKRW.json.gz 1990-01-03..2026-12-23 n=9578 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USDMXN.json.gz 1990-01-02..2026-12-23 n=9660 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   USMV.json.gz 2011-10-20..2026-12-23 n=3816 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   V.json.gz 2008-03-19..2026-12-23 n=4722 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   VB.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   VCIT.json.gz 2009-11-23..2026-12-23 n=4297 keys=['sym', 'src', 'at'] row=2
+- `19:21:20`   VEA.json.gz 2007-07-26..2026-12-23 n=4885 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VEU.json.gz 2007-03-08..2026-12-23 n=4982 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VGT.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VIG.json.gz 2006-05-02..2026-12-23 n=5195 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VO.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VOO.json.gz 2010-09-09..2026-12-23 n=4098 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VT.json.gz 2008-06-26..2026-12-23 n=4653 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VTI.json.gz 2001-05-31..2026-12-23 n=6430 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VTV.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VUG.json.gz 2004-01-30..2026-12-23 n=5762 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VWO.json.gz 2005-03-10..2026-12-23 n=5483 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VXUS.json.gz 2011-01-28..2026-12-23 n=4000 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   VYM.json.gz 2006-11-16..2026-12-23 n=5056 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   WMT.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XBI.json.gz 2006-02-06..2026-12-23 n=5254 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XHB.json.gz 2006-02-06..2026-12-23 n=5254 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLB.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLC.json.gz 2018-06-19..2026-12-23 n=2141 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLE.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLF.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLI.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLK.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLP.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLRE.json.gz 2015-10-08..2026-12-23 n=2819 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLU.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLV.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XLY.json.gz 1998-12-22..2026-12-23 n=7044 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XOM.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XOP.json.gz 2006-06-22..2026-12-23 n=5159 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   XRPUSD.json.gz 2017-01-02..2026-12-23 n=3634 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   ZCUSX.json.gz 1990-01-02..2026-12-23 n=9383 keys=['sym', 'src', 'at'] row=2
+- `19:21:21`   ZSUSX.json.gz 1990-01-02..2026-12-23 n=9404 keys=['sym', 'src', 'at'] row=2
+- `19:21:21` sell-rules-bank/v1/: 1488 files, 59.8 MB
+- `19:21:21`   %5EDJI.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   %5EGSPC.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   %5ENDX.json.gz 1990-01-02..2026-12-23 n=9313 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   %5ERUT.json.gz 1990-01-02..2026-12-23 n=9314 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   AFS-A.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   AGG.json.gz 2003-09-29..2026-12-16 n=5842 keys=['sym', 'at'] row=3
+- `19:21:21`   AZA-A.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   BAMLH0A0HYM2.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   BF-B.json.gz 1990-01-02..2026-12-16 n=9308 keys=['sym', 'at'] row=3
+- `19:21:21`   BIL.json.gz 2007-05-30..2026-12-16 n=4920 keys=['sym', 'at'] row=3
+- `19:21:21`   BRK-B.json.gz 1996-05-09..2026-12-16 n=7701 keys=['sym', 'at'] row=3
+- `19:21:21`   BTCUSD.json.gz 2009-10-05..2026-12-17 n=6187 keys=['sym', 'at'] row=3
+- `19:21:21`   COC-B.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   CPER.json.gz 2011-11-15..2026-12-22 n=3797 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   DBA.json.gz 2007-01-05..2026-12-22 n=5023 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   DBC.json.gz 2006-02-03..2026-12-16 n=5250 keys=['sym', 'at'] row=3
+- `19:21:21`   DGS10.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   EEM.json.gz 2003-04-14..2026-12-16 n=5958 keys=['sym', 'at'] row=3
+- `19:21:21`   EFA.json.gz 2001-08-17..2026-12-16 n=6370 keys=['sym', 'at'] row=3
+- `19:21:21`   EMB.json.gz 2007-12-19..2026-12-16 n=4778 keys=['sym', 'at'] row=3
+- `19:21:21`   ETHUSD.json.gz 2015-08-07..2026-12-17 n=4150 keys=['sym', 'at'] row=3
+- `19:21:21`   EWA.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   EWC.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   EWG.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   EWJ.json.gz 1996-03-18..2026-12-16 n=7738 keys=['sym', 'at'] row=3
+- `19:21:21`   EWU.json.gz 1996-03-18..2026-12-22 n=7742 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   EWY.json.gz 2000-05-12..2026-12-22 n=6693 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   EWZ.json.gz 2000-07-14..2026-12-22 n=6650 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   FTL-A.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   FXA.json.gz 2006-06-26..2026-12-22 n=5156 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   FXB.json.gz 2006-06-26..2026-12-22 n=5156 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   FXE.json.gz 2005-12-12..2026-12-22 n=5290 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   FXF.json.gz 2006-06-26..2026-12-22 n=5156 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   FXI.json.gz 2004-10-08..2026-12-16 n=5583 keys=['sym', 'at'] row=3
+- `19:21:21`   FXY.json.gz 2007-02-13..2026-12-22 n=4997 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   GFS-A.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   GLD.json.gz 2004-11-18..2026-12-16 n=5554 keys=['sym', 'at'] row=3
+- `19:21:21`   HYG.json.gz 2007-04-11..2026-12-16 n=4954 keys=['sym', 'at'] row=3
+- `19:21:21`   IEF.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
+- `19:21:21`   INDA.json.gz 2012-02-03..2026-12-22 n=3743 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   IWM.json.gz 2000-05-26..2026-12-16 n=6679 keys=['sym', 'at'] row=3
+- `19:21:21`   LQD.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
+- `19:21:21`   QQQ.json.gz 1999-03-10..2026-12-16 n=6987 keys=['sym', 'at'] row=3
+- `19:21:21`   SHY.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
+- `19:21:21`   SLV.json.gz 2006-04-28..2026-12-16 n=5192 keys=['sym', 'at'] row=3
+- `19:21:21`   SMH.json.gz 2000-05-05..2026-12-16 n=6694 keys=['sym', 'at'] row=3
+- `19:21:21`   SPY.json.gz 1993-01-29..2026-12-16 n=8529 keys=['sym', 'at'] row=3
+- `19:21:21`   TAP-B.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   TIP.json.gz 2003-12-05..2026-12-16 n=5794 keys=['sym', 'at'] row=3
+- `19:21:21`   TLT.json.gz 2002-07-30..2026-12-16 n=6136 keys=['sym', 'at'] row=3
+- `19:21:21`   TMC-A.json.gz ['sym', 'rows', 'missing', 'at']
+- `19:21:21`   UNG.json.gz 2007-04-18..2026-12-23 n=4954 keys=['sym', 'at', 'src'] row=3
+- `19:21:21`   USO.json.gz 2006-04-10..2026-12-16 n=5205 keys=['sym', 'at'] row=3
+- `19:21:21`   UUP.json.gz 2007-02-20..2026-12-16 n=4989 keys=['sym', 'at'] row=3
+- `19:21:21`   VNQ.json.gz 2004-09-29..2026-12-16 n=5590 keys=['sym', 'at'] row=3
+- `19:21:21`   XLB.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLC.json.gz 2018-06-19..2026-12-16 n=2136 keys=['sym', 'at'] row=3
+- `19:21:21`   XLE.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLF.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLI.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLK.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLP.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLRE.json.gz 2015-10-08..2026-12-16 n=2814 keys=['sym', 'at'] row=3
+- `19:21:21`   XLU.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLV.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
+- `19:21:21`   XLY.json.gz 1998-12-22..2026-12-16 n=7039 keys=['sym', 'at'] row=3
