@@ -1,0 +1,152 @@
+- `01:15:09` ⚠ justhodl-sec-13f: its new version is not in place yet (7096c0db)
+- `01:15:09` ⚠ justhodl-real-economy-collector: its new version is not in place yet (fca57385)
+**Status:** failure  
+**Duration:** 1616.7s  
+**Finished:** 2026-12-24T01:42:05+00:00  
+
+## Data
+
+| engines | failed | waiting |
+|---|---|---|
+| 141 | ["justhodl-dep-graph", "justhodl-provenance-rollup", "justhodl-beneish", "justhodl-bond-regime-detector", "justhodl-cds-proxy", "justhodl-fed-pivot-factor-router", "justhodl-gdelt-sentiment", "justhodl-gov-sources", "justhodl-lambda-inventory", "justhodl-naaim", "justhodl-news-velocity", "justhodl-nyfed-dealer-survey", "justhodl-pjm-grid", "justhodl-research-backtest", "justhodl-firm-risk-board"] | ["justhodl-sec-13f", "justhodl-real-economy-collector", "justhodl-estimate-revisions", "justhodl-signal-scorecard", "justhodl-wl-engines", "justhodl-fmp-bank", "justhodl-physical-econ", "justhodl-eps-revision-velocity", "justhodl-data-census", "eia-energy-agent", "justhodl-asia-leads", "justhodl-bond-desk", "justhodl-boom-stage", "justhodl-bottom-signals", "justhodl-buzz-velocity", "justhodl-calibration-fleet", "justhodl-carry-surface", "justhodl-cb-stance", "justhodl-corp-bonds", "justhodl-correlation-surface", "justhodl-cot-tracker", "justhodl-dislocation-ai", "justhodl-dislocation-detector", "justhodl-eba-risk-dashboard", "justhodl-ecb-history", "justhodl-esma-ratings", "justhodl-etf-census", "justhodl-fed-speak", "justhodl-fifx-vol-migration", "justhodl-fragile-states-index", "justhodl-hedge-pnl", "justhodl-historical-analogs", "justhodl-history-snapshotter", "justhodl-import-sentinel", "justhodl-insider-trades", "justhodl-institutional-footprint", "justhodl-liq-indicators", "justhodl-live-scorecard", "justhodl-macro-confluence", "justhodl-manufacturing", "justhodl-options-flow", "justhodl-plumbing-aggregator", "justhodl-sec-8k", "justhodl-sec-filings-intel", "justhodl-sector-emergence", "justhodl-signal-portfolio", "justhodl-smart-money-13f", "justhodl-smart-money-tracker", "justhodl-spinoff-desk", "justhodl-stock-buying", "justhodl-structural-pre-signals", "justhodl-supply-inflection-scanner", "justhodl-tail-hedge", "justhodl-talent-migration", "justhodl-top-signals", "justhodl-trade-evaluator", "justhodl-tradingview", "justhodl-treasury-noise", "justhodl-tv-watchlist-tracker", "justhodl-universe-discovery", "justhodl-vol-radar", "justhodl-worldbank-wgi", "justhodl-yen-carry", "manufacturing-global-agent", "nasdaq-datalink-agent", "justhodl-smart-money-cluster", "justhodl-wl-fusion", "justhodl-stock-xray", "justhodl-best-setups", "justhodl-opportunity-screener", "justhodl-equity-confluence", "justhodl-earnings-whisper", "justhodl-regime-composite", "justhodl-strategist", "justhodl-market-machine", "justhodl-ai-brief-router"] |
+
+## Log
+- `01:15:09` ⚠ justhodl-estimate-revisions: its new version is not in place yet (ca2cb517)
+- `01:15:10` ✅ justhodl-econ-calendar: 1 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"feed_status\": \"ok\", \"upcoming\": 131, \"recent\": 109, \"this_week\": 33, \"next_major\": \"FOMC Minutes\", \"surprise_tally\": {\"above\": 26, \"below\": 55, \"in_line\": 13, \"total\": 94}}"}
+- `01:15:10` ⚠ justhodl-signal-scorecard: its new version is not in place yet (f432a3ae)
+- `01:15:10` ✗ justhodl-dep-graph: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:15:10` ⚠ justhodl-wl-engines: its new version is not in place yet (acc6785e)
+- `01:15:10` ⚠ justhodl-fmp-bank: its new version is not in place yet (72573d7e)
+- `01:15:16` ✅ justhodl-finviz-universe: 7 s, version fca57385: {"statusCode": 200, "body": "{\"n_tickers\": 5549, \"short_float\": 5413, \"float\": 5424, \"rel_volume\": 5535, \"elapsed_s\": 6.1}"}
+- `01:20:48` ✅ justhodl-13f-positions: 332 s, version fca57385: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Cache-Control": "no-store"}, "body": "{\"published\": true, \"canonical_replay\": {\"key\": \"data/holdings-research/canonical/runs/fbf3660f932007f83812cb0b1596a135000f9a6ff995cb5d05b212f4288
+- `01:20:48` ⚠ justhodl-physical-econ: its new version is not in place yet (fca57385)
+- `01:20:48` ⚠ justhodl-eps-revision-velocity: its new version is not in place yet (0f60a368)
+- `01:20:48` ✅ justhodl-finviz-signals: 151 s, version fca57385: {"ok": true, "counts": {"golden_cross": 115, "death_cross": 243, "sma20_cross50a": 150, "sma20_cross50b": 150, "price_cross200a": 111, "price_cross200b": 125, "price_cross50a": 150, "price_cross50b": 150, "price_cross20a": 150, "price_cross20b": 150, "new_high
+- `01:20:48` ⚠ justhodl-data-census: its new version is not in place yet (3e946b35)
+- `01:20:48` ✗ justhodl-provenance-rollup: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:20:50` ✅ bea-economic-agent: 1 s, version fca57385: {"ok": true, "blocks_live": 1}
+- `01:20:59` ✅ bls-labor-agent: 10 s, version fca57385: {"ok": true, "legacy_series": 20, "employment_national": 58, "employment_states": 51, "api": "v2", "error": null}
+- `01:20:59` ✅ cftc-futures-positioning-agent: 1 s, version fca57385: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "X-Agent": "CFTC-Futures-Positioning-Ag
+- `01:20:59` ⚠ eia-energy-agent: its new version is not in place yet (4ce9bb27)
+- `01:20:59` ✅ justhodl-accum-composite: 2 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": false, \"state\": \"INSUFFICIENT_DATA\", \"n_names\": 0}"}
+- `01:20:59` ⚠ justhodl-asia-leads: its new version is not in place yet (b36629f3)
+- `01:21:38` ✅ justhodl-auction-desk: 48 s, version fca57385: {"ok": true, "elapsed_s": 38.1, "newest_auction": "2026-12-23", "newest_buyback": "2026-12-22", "today": "2026-12-23", "headline": "$54.4B non-bills: mixed participation · $80.7B bills", "notes": ["buybacks 242 retained operations; source population coverage u
+- `01:21:38` ✅ justhodl-backtest-engine: 45 s, version fca57385: {"statusCode": 200, "body": "{\"n_outcomes\": 18204, \"total_return_pct\": -51.0207, \"final_nav\": 48979.28, \"spy_return_pct\": 6.1682, \"alpha_vs_spy_pct\": -57.1889, \"max_dd_pct\": 63.3003, \"sharpe\": -4.3678, \"n_signals\": 393, \"n_horizon_weighted\": 
+- `01:36:11` ✗ justhodl-beneish: ReadTimeoutError: Read timeout on endpoint URL: "https://lambda.us-east-1.amazonaws.com/2015-03-31/functions/justhodl-beneish/invocations"
+- `01:36:11` ⚠ justhodl-bond-desk: its new version is not in place yet (9f989717)
+- `01:36:11` ✗ justhodl-bond-regime-detector: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ⚠ justhodl-boom-stage: its new version is not in place yet (67adf610)
+- `01:36:11` ✅ justhodl-bottleneck-boom: 48 s, version fca57385: {"statusCode": 200, "body": "{\"scored\": 96, \"logged\": 8}"}
+- `01:36:11` ⚠ justhodl-bottom-signals: its new version is not in place yet (8b71363e)
+- `01:36:11` ✅ justhodl-brain-compiler: 11 s, version fca57385: {"ok": true, "claims": 388, "covered": 287, "gaps": 16}
+- `01:36:11` ⚠ justhodl-buzz-velocity: its new version is not in place yet (0f60a368)
+- `01:36:11` ⚠ justhodl-calibration-fleet: its new version is not in place yet (586224c3)
+- `01:36:11` ✅ justhodl-calibration-snapshotter: 2 s, version fca57385: {"statusCode": 200, "body": "{\"iso_week\": \"2026-W52\", \"n_weights\": 429, \"n_calibrated_n30\": 376, \"n_snapshots_total\": 32, \"duration_s\": 0.54}"}
+- `01:36:11` ✅ justhodl-canary-macro: 26 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"hot_series\": 71, \"flags\": {\"_inputs\": {\"sahm_triggered\": [\"SAHMREALTIME\"], \"curve_10y3m_inverted\": [\"T10Y3M\"], \"claims_4wk_rising\": [\"IC4WSA\"], \"floor_breach_bp\": [\"SOFR\", \"IORB\"], \"reserve_
+- `01:36:11` ⚠ justhodl-carry-surface: its new version is not in place yet (0f60a368)
+- `01:36:11` ⚠ justhodl-cb-stance: its new version is not in place yet (2648f2f1)
+- `01:36:11` ✗ justhodl-cds-proxy: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ✅ justhodl-consumer-pulse: 4 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"pulse_index\": 51, \"regime\": \"STEADY\", \"momentum\": \"FLAT\", \"divergence_flag\": \"ALIGNED\"}"}
+- `01:36:11` ⚠ justhodl-corp-bonds: its new version is not in place yet (b36629f3)
+- `01:36:11` ⚠ justhodl-correlation-surface: its new version is not in place yet (acc6785e)
+- `01:36:11` ✅ justhodl-cost-anomaly: 41 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"mtd_usd\": 228.5, \"projected_month_end_usd\": 295.15, \"aws_anomalies\": 4, \"lambda_anomalies\": 0, \"elapsed_s\": 38.4}"}
+- `01:36:11` ⚠ justhodl-cot-tracker: its new version is not in place yet (315754f6)
+- `01:36:11` ✅ justhodl-debate-engine: 1 s, version fca57385: {"statusCode": 200, "body": "{\"success\": true, \"version\": \"1.0.1\", \"stocks_debated\": 3, \"summary\": {\"n_strong_buy\": 0, \"n_buy\": 0, \"n_hold\": 0, \"n_divided\": 0, \"n_sell\": 0, \"n_no_reading\": 3, \"top_consensus\": []}, \"elapsed_seconds\": 0
+- `01:36:11` ⚠ justhodl-dislocation-ai: its new version is not in place yet (b36629f3)
+- `01:36:11` ⚠ justhodl-dislocation-detector: its new version is not in place yet (acc6785e)
+- `01:36:11` ✅ justhodl-distribution-composite: 3 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"state\": \"OK\", \"n_names\": 2, \"signals_logged\": 2}"}
+- `01:36:11` ✅ justhodl-earnings-sentiment: 20 s, version fca57385: {"statusCode": 200, "body": "{\"candidates\": 30, \"new_scored\": 0, \"total_records\": 509, \"elapsed_seconds\": 19.0}"}
+- `01:36:11` ⚠ justhodl-eba-risk-dashboard: its new version is not in place yet (d35abb16)
+- `01:36:11` ⚠ justhodl-ecb-history: its new version is not in place yet (32405c5f)
+- `01:36:11` ✅ justhodl-engine-leaderboard: 81 s, version fca57385: {"ok": true}
+- `01:36:11` ✅ justhodl-epu: 2 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"slug\": \"epu\", \"hot_bytes\": 329085, \"n_series\": 26, \"n_points\": 40127, \"as_of\": \"2026-12-22\", \"raw_files\": 2, \"generated_at\": \"2026-12-24T01:22:20+00:00\", \"elapsed_s\": 2.3}"}
+- `01:36:11` ⚠ justhodl-esma-ratings: its new version is not in place yet (a32999f9)
+- `01:36:11` ⚠ justhodl-etf-census: its new version is not in place yet (fca57385)
+- `01:36:11` ✅ justhodl-factor-returns: 4 s, version fca57385: {"ok": true, "drops": {"na": 25, "px": 1385, "mc": 886, "vol": 711}, "universe": 2542, "factors": {"MOMENTUM": -0.625, "VALUE": 0.189, "QUALITY": -0.139, "SIZE": -0.718, "LOWVOL": -0.179}, "regime": "VALUE leading / MOMENTUM lagging"}
+- `01:36:11` ✅ justhodl-fdic-bankfind: 86 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"slug\": \"fdic-bankfind\", \"hot_bytes\": 34884, \"n_series\": 14, \"n_points\": 392, \"as_of\": \"2026-09-30\", \"raw_files\": 1, \"generated_at\": \"2026-12-24T01:23:52+00:00\", \"elapsed_s\": 86.5}"}
+- `01:36:11` ✗ justhodl-fed-pivot-factor-router: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ⚠ justhodl-fed-speak: its new version is not in place yet (2648f2f1)
+- `01:36:11` ✅ justhodl-fi-census: 24 s, version fca57385: {"ok": true, "n": 45}
+- `01:36:11` ⚠ justhodl-fifx-vol-migration: its new version is not in place yet (d1f73fa5)
+- `01:36:11` ✅ justhodl-fleet-integrity: 82 s, version fca57385: {"ok": true, "n_defects": 47, "n_new": 47, "n_fixed": 58, "sev1": 6}
+- `01:36:11` ✅ justhodl-flow-confluence: 3 s, version fca57385: {"statusCode": 200, "body": "{\"names\": 563, \"multi_engine\": 2, \"t360_indexed\": null, \"cross_validated\": 0, \"short_squeeze_setup\": 0, \"accumulation\": 2, \"distribution\": 0, \"stealth_accumulation\": 0, \"accumulation_lean\": 561, \"distribution_lea
+- `01:36:11` ⚠ justhodl-fragile-states-index: its new version is not in place yet (d35abb16)
+- `01:36:11` ✗ justhodl-gdelt-sentiment: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ✅ justhodl-global-flows: 6 s, version fca57385: {"ok": true, "v": "1.4.1", "status": "LIVE", "peru_period": "T3.26", "tw_macro": "LIVE", "tw_ledger_days": null, "n_deferred": 3}
+- `01:36:11` ✅ justhodl-global-macro: 7 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"n_with_data\": 12, \"global_regime\": \"GLOBAL MIXED\", \"avg_composite\": 43.0, \"duration_s\": 6.1}"}
+- `01:36:11` ✅ justhodl-google-trends: 33 s, version fca57385: {"statusCode": 200, "body": "{\"success\": true, \"version\": \"2.0.1\", \"n_daily_trending\": 10, \"n_indices_loaded\": 6, \"composite_regime\": \"NORMAL\", \"market_fear_index\": 23.6, \"bull_bear_pulse\": 19.0, \"regime_changed\": false, \"alert_sent\": fal
+- `01:36:11` ✗ justhodl-gov-sources: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ✅ justhodl-grid-queue: 13 s, version fca57385: {"statusCode": 200, "body": "{\"active_projects\": 256, \"active_mw\": 113383.4, \"hotspots\": 4}"}
+- `01:36:11` ✅ justhodl-health-monitor: 10 s, version fca57385: {"statusCode": 200, "body": "{\"generated_at\": \"2026-12-24T01:24:07.637548+00:00\", \"checked_at_unix\": 1798075456, \"duration_sec\": 8.548751, \"system_status\": \"red\", \"counts\": {\"green\": 72, \"yellow\": 3, \"red\": 10, \"info\": 2, \"unknown\": 2},
+- `01:36:11` ⚠ justhodl-hedge-pnl: its new version is not in place yet (0f60a368)
+- `01:36:11` ⚠ justhodl-historical-analogs: its new version is not in place yet (acc6785e)
+- `01:36:11` ⚠ justhodl-history-snapshotter: its new version is not in place yet (1e597815)
+- `01:36:11` ✅ justhodl-hot-stocks-digest: 1 s, version fca57385: {"statusCode": 200, "body": "{\"hot\": 12, \"narrative\": false, \"emailed\": null}"}
+- `01:36:11` ✅ justhodl-ignition: 17 s, version fca57385: {"statusCode": 200, "body": "{\"scored\": 48, \"logged\": 8}"}
+- `01:36:11` ⚠ justhodl-import-sentinel: its new version is not in place yet (e47e86ba)
+- `01:36:11` ✅ justhodl-insider-industry-cluster: 1 s, version fca57385: {"statusCode": 200, "body": "{\"industries\": 54, \"clusters\": 33, \"source\": \"all_ticker_buys\"}"}
+- `01:36:11` ⚠ justhodl-insider-trades: its new version is not in place yet (fbf6c0e7)
+- `01:36:11` ⚠ justhodl-institutional-footprint: its new version is not in place yet (2648f2f1)
+- `01:36:11` ✅ justhodl-invest: 10 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"confirmed\": 0, \"gates_pass\": 0, \"picks\": 0}"}
+- `01:36:11` ✗ justhodl-lambda-inventory: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ⚠ justhodl-liq-indicators: its new version is not in place yet (8b71363e)
+- `01:36:11` ✅ justhodl-liquidity-capacity: 2 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"liquidity_posture\": \"LIQUID\", \"liquidity_score\": 87.4, \"n_measured\": 197, \"n_trapped\": 6}"}
+- `01:36:11` ⚠ justhodl-live-scorecard: its new version is not in place yet (4e650ea5)
+- `01:36:11` ✅ justhodl-ma-reversion: 24 s, version fca57385: {"statusCode": 200, "body": "{\"setups\": 6, \"logged\": 1}"}
+- `01:36:11` ⚠ justhodl-macro-confluence: its new version is not in place yet (9f989717)
+- `01:36:11` ✅ justhodl-macro-predict: 9 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"list\": \"MACRO PREDICT (1 lists)\", \"resolved\": 47, \"alarm\": \"AMBER\"}"}
+- `01:36:11` ⚠ justhodl-manufacturing: its new version is not in place yet (fca57385)
+- `01:36:11` ✅ justhodl-market-internals: 254 s, version fca57385: {"statusCode": 200, "body": "{\"contract\": \"breadth-public-request.v1\", \"request_id\": \"e460ca7f-ebe5-42fb-90cc-50d3c20c6220\", \"execution_id\": \"e460ca7f-ebe5-42fb-90cc-50d3c20c6220\", \"started_at\": \"2026-12-24T01:24:35.820438+00:00\", \"status\": \
+- `01:36:11` ✅ justhodl-momentum-breakout: 2 s, version fca57385: {"statusCode": 200, "body": "{\"measurement_contract\": \"momentum-price-observations.v1\", \"request_occurrences\": 600, \"archive\": {\"key\": \"data/momentum-breakout/history/01e3151210fee6db9f3aca63cc0194a4e4b40fffa3443fb1e9005d156f109832.json\", \"bytes\"
+- `01:36:11` ✗ justhodl-naaim: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:36:11` ✅ justhodl-narrative-density-tracker: 27 s, version fca57385: {"statusCode": 200, "body": "{\"n_articles\": 6000, \"n_themes\": 53, \"n_tier_a\": 0, \"n_tier_b\": 0, \"duration_s\": 26.4}"}
+- `01:40:07` ✗ justhodl-news-velocity: ReadTimeoutError: Read timeout on endpoint URL: "https://lambda.us-east-1.amazonaws.com/2015-03-31/functions/justhodl-news-velocity/invocations"
+- `01:40:07` ✅ justhodl-nowcast-desk: 4 s, version fca57385: {"ok": true, "blocks_live": 3, "regime": "STAGFLATION"}
+- `01:40:07` ✗ justhodl-nyfed-dealer-survey: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:40:07` ⚠ justhodl-options-flow: its new version is not in place yet (fca57385)
+- `01:40:07` ✅ justhodl-paper-book: 6 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"nav\": 94222, \"excess_vs_spy_pct\": -3.36, \"n_days\": 181, \"rebalanced\": false}"}
+- `01:40:07` ✗ justhodl-pjm-grid: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:40:07` ⚠ justhodl-plumbing-aggregator: its new version is not in place yet (d4697615)
+- `01:40:07` ✅ justhodl-pnl-tracker: 1 s, version fca57385: {"statusCode": 200, "headers": {"Content-Type": "application/json"}, "body": "{\"ok\": true, \"elapsed_s\": 0.8, \"newly_opened\": [], \"n_exits\": 0, \"stats\": {\"n_total_trades\": 56, \"n_open\": 55, \"n_closed\": 1, \"n_winners\": 0, \"n_losers\": 1, \"win
+- `01:40:07` ✅ justhodl-portwatch: 34 s, version fca57385: {"statusCode": 200, "body": "{\"published\": true, \"generated_at\": \"2026-12-24T01:25:24.416163+00:00\", \"http_attempts\": 41, \"throttled_attempts\": 0, \"portfolio_action\": \"WAIT\"}"}
+- `01:40:07` ✅ justhodl-readthrough: 10 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"events\": [[\"CRWV\", \"BACKLOG_ORDERS\", 6.64, null], [\"MDXG\", \"MA\", 19.86, \"$0.3B\"], [\"SA\", \"REGULATORY\", 14.54, null], [\"NNE\", \"REGULATORY\", 8.73, null]], \"unpriced_top\": [[\"CIEN\", \"T1_DIRECT_
+- `01:40:07` ✅ justhodl-rebalance-radar: 3 s, version fca57385: {"ok": true, "in_window": true, "rotation_risk": null, "severity": "NO_READING"}
+- `01:40:07` ✅ justhodl-reports-builder: 30 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"scorecard_rows\": 439, \"timeline_points\": 0, \"morning_archive_days\": 0, \"signals_seen\": 15000, \"outcomes_seen\": 400384}"}
+- `01:42:02` ✗ justhodl-research-backtest: ReadTimeoutError: Read timeout on endpoint URL: "https://lambda.us-east-1.amazonaws.com/2015-03-31/functions/justhodl-research-backtest/invocations"
+- `01:42:02` ✅ justhodl-rotation-radar: 40 s, version fca57385: {"statusCode": 200, "body": "{\"crypto_altseason\": 33, \"equity_rotation\": 32.5}"}
+- `01:42:02` ⚠ justhodl-sec-8k: its new version is not in place yet (ec4eca8d)
+- `01:42:02` ⚠ justhodl-sec-filings-intel: its new version is not in place yet (ec4eca8d)
+- `01:42:02` ⚠ justhodl-sector-emergence: its new version is not in place yet (9f989717)
+- `01:42:02` ⚠ justhodl-signal-portfolio: its new version is not in place yet (acc6785e)
+- `01:42:02` ⚠ justhodl-smart-money-13f: its new version is not in place yet (b36629f3)
+- `01:42:02` ⚠ justhodl-smart-money-tracker: its new version is not in place yet (b940448f)
+- `01:42:02` ⚠ justhodl-spinoff-desk: its new version is not in place yet (0f60a368)
+- `01:42:02` ⚠ justhodl-stock-buying: its new version is not in place yet (9f989717)
+- `01:42:02` ⚠ justhodl-structural-pre-signals: its new version is not in place yet (9f989717)
+- `01:42:02` ⚠ justhodl-supply-inflection-scanner: its new version is not in place yet (acc6785e)
+- `01:42:02` ⚠ justhodl-tail-hedge: its new version is not in place yet (43c1944a)
+- `01:42:02` ⚠ justhodl-talent-migration: its new version is not in place yet (9f989717)
+- `01:42:02` ⚠ justhodl-top-signals: its new version is not in place yet (8b71363e)
+- `01:42:02` ⚠ justhodl-trade-evaluator: its new version is not in place yet (acc6785e)
+- `01:42:02` ⚠ justhodl-tradingview: its new version is not in place yet (b36629f3)
+- `01:42:02` ⚠ justhodl-treasury-noise: its new version is not in place yet (b36629f3)
+- `01:42:02` ⚠ justhodl-tv-watchlist-tracker: its new version is not in place yet (acc6785e)
+- `01:42:02` ⚠ justhodl-universe-discovery: its new version is not in place yet (0f60a368)
+- `01:42:02` ⚠ justhodl-vol-radar: its new version is not in place yet (8f48fc66)
+- `01:42:02` ⚠ justhodl-worldbank-wgi: its new version is not in place yet (d35abb16)
+- `01:42:02` ⚠ justhodl-yen-carry: its new version is not in place yet (5a8e801a)
+- `01:42:02` ⚠ manufacturing-global-agent: its new version is not in place yet (8b71363e)
+- `01:42:02` ⚠ nasdaq-datalink-agent: its new version is not in place yet (a149debf)
+- `01:42:02` ⚠ justhodl-smart-money-cluster: its new version is not in place yet (0f60a368)
+- `01:42:02` ⚠ justhodl-wl-fusion: its new version is not in place yet (b3bac320)
+- `01:42:02` ⚠ justhodl-stock-xray: its new version is not in place yet (7ec03d3a)
+- `01:42:02` ⚠ justhodl-best-setups: its new version is not in place yet (9301a340)
+- `01:42:03` ⚠ justhodl-opportunity-screener: its new version is not in place yet (4ce9bb27)
+- `01:42:03` ⚠ justhodl-equity-confluence: its new version is not in place yet (9f989717)
+- `01:42:05` ✅ justhodl-catalyst-calendar: 2 s, version fca57385: {"statusCode": 200, "body": "{\"ok\": true, \"dry_run\": false, \"n_events\": 207, \"n_ahead\": 185, \"high_impact_next_7d\": 10, \"by_type\": {\"EARNINGS_ACTUAL\": 11, \"TAIWAN_SALES\": 3, \"GOV_CONTRACT\": 10, \"AUCTION\": 8, \"ECON\": 131, \"QUARTER_END\": 
+- `01:42:05` ⚠ justhodl-earnings-whisper: its new version is not in place yet (7547bfd8)
+- `01:42:05` ⚠ justhodl-regime-composite: its new version is not in place yet (685d492a)
+- `01:42:05` ⚠ justhodl-strategist: its new version is not in place yet (5c31c858)
+- `01:42:05` ⚠ justhodl-market-machine: its new version is not in place yet (feb1b98e)
+- `01:42:05` ✗ justhodl-firm-risk-board: NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+- `01:42:05` ⚠ justhodl-ai-brief-router: its new version is not in place yet (fca57385)
