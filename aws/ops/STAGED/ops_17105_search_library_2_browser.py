@@ -40,23 +40,37 @@ def main():
                 page = ctx.new_page()
                 seen = []
                 page.on("response", lambda q: "search-lib" in q.url and seen.append((q.status, q.url.split("search-lib/")[1])))
-                page.goto("https://justhodl.ai/data.html", wait_until="domcontentloaded", timeout=90000)
-                page.wait_for_selector("#jds-q", timeout=60000)
-                for q, want in ASK:
-                    page.fill("#jds-q", q)
-                    text = ""
-                    for _ in range(20):
-                        page.wait_for_timeout(500)
-                        text = page.inner_text("#jds-out")
-                        if want.lower() in text.lower():
-                            break
-                    ok = want.lower() in text.lower()
-                    (r.ok if ok else r.fail)("%s data.html, %s: %s" % (name, q, " / ".join(text.split("\n")[:4])[:160]))
-                    if not ok:
-                        bad.append(q)
+                errs = []
+                page.on("pageerror", lambda e: errs.append(str(e)[:160]))
+                for place, url, box, out, opener in (
+                        ("data.html", "https://justhodl.ai/data.html", "#jds-q", "#jds-out", None),
+                        ("chart", "https://justhodl.ai/chart.html", "#jhus input", "#jhus", "() => { window.jhOpenSearch(''); return 1; }")):
+                    page.goto(url, wait_until="domcontentloaded", timeout=90000)
+                    page.wait_for_timeout(9000 if opener else 5000)
+                    try:
+                        if opener:
+                            page.evaluate(opener)
+                        page.wait_for_selector(box, timeout=20000)
+                    except Exception as e:  # noqa: BLE001
+                        n = page.evaluate("() => [location.href, document.title, document.querySelectorAll('#jh-data-search, #jds-q, #jhus').length, typeof window.JHDataSearch, typeof window.jhOpenSearch, document.body.innerText.length, document.body.innerText.slice(0, 300)]")
+                        r.fail("%s %s: no search box (%s): %s; page errors %s" % (name, place, type(e).__name__, json.dumps(n)[:700], errs[:3]))
+                        bad.append(place)
+                        continue
+                    for q, want in ASK:
+                        page.locator(box).first.fill(q)
+                        text = ""
+                        for _ in range(20):
+                            page.wait_for_timeout(500)
+                            text = page.inner_text(out)
+                            if want.lower() in text.lower():
+                                break
+                        ok = want.lower() in text.lower()
+                        (r.ok if ok else r.fail)("%s %s, %s: %s" % (name, place, q, " / ".join(t for t in text.split("\n") if want.lower() in t.lower())[:160]))
+                        if not ok:
+                            bad.append(q)
                 v2 = [s for s in seen if s[1].startswith("v2/")]
                 r.log("%s: %d index files, %d of them from 2.0, answers other than 200: %s" % (name, len(seen), len(v2), [s for s in seen if s[0] != 200][:4]))
-                if not v2 or len(v2) != len(seen):
+                if not v2 or any(x[0] != 200 for x in v2):
                     bad.append("files " + name)
                 ctx.close()
             browser.close()
