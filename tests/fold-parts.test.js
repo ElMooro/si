@@ -25,3 +25,9 @@ test('a page that rewrites its own address still opens the part it was asked for
   assert.equal(F.arrived(win('https://justhodl.ai/other.html?part=dossier', '/symbol.html')), '');
   assert.equal(F.arrived({ location: { pathname: '/' } }), '');
 });
+
+test('a folded part\'s full tables bring their own look, whenever they are mounted', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'jh-engine-data.js'), 'utf8');
+  const mount = src.slice(src.indexOf('function mount(win, host, given)'), src.indexOf("host.setAttribute('data-jed-on', VERSION)"));
+  assert.match(mount, /css\(doc\);/);
+});

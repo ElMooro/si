@@ -17,7 +17,7 @@
   else { root.JHFold = api; api.boot(root); }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* ?part=<id>, also as #part=<id> */
   function wanted(search, hash) { var m = /(?:[?&#])part=([a-z0-9-]+)/.exec(String(search || '')) || /(?:^#|&)part=([a-z0-9-]+)/.exec(String(hash || '')); return m ? m[1] : ''; }
@@ -112,6 +112,9 @@
           box.innerHTML = '<div class="jhf-h"><div><h2 data-jh-no-badge="1">' + esc(p.name) + '</h2>' + (p.asks ? '<p>' + esc(p.asks) + '</p>' : '') + '</div><button type="button" data-shut="1">Close</button></div>' + (p.note ? '<p class="jhf-note">' + esc(p.note) + '</p>' : '') + '<div class="jhf-pic"></div><div class="jhf-msg">Loading\u2026</div><div class="jhf-long"></div><div class="jhf-data"></div>';
           st.state[id] = 'loading'; fill(win, st, p, box).then(function () { st.ready = id; });
         }
+        /* on a phone the row of names scrolls sideways: bring the chosen one into it without moving the page */
+        var row = bar.querySelector('.jhf-bar'), on = row.querySelector('[data-part="' + id + '"]');
+        if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 24);
         if (jump) win.setTimeout(function () { try { bar.scrollIntoView({ block: 'start' }); } catch (e) {} }, 60);
         return p;
       }

@@ -325,6 +325,7 @@
   function mount(win, host, given) {
     var doc = win.document, page = given || PAGES[host.getAttribute('data-jed')], state = { docs: [], ticker: null };
     if (!page || host.getAttribute('data-jed-on')) return;
+    css(doc);  /* a folded part is mounted after the page has started, so the look comes with it (2026-12-24) */
     host.setAttribute('data-jed-on', VERSION);
     host.className = (host.className ? host.className + ' ' : '') + 'jed';
     host.id = host.id || 'engine-data';

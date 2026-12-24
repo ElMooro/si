@@ -19,7 +19,8 @@ READY = "id => { const f = window.__jhFold; return !!f && f.placed && (!id || f.
 STATE = """id => { const f = window.__jhFold || {}, b = document.getElementById('jh-parts'), x = id && document.getElementById('part-' + id), t = x ? x.innerText : '', r = b && b.getBoundingClientRect();
   return {open: f.open || '', state: (f.state || {})[id] || '', buttons: b ? b.querySelectorAll('.jhf-bar button').length : 0, want: (f.parts || []).length, svgs: x ? x.querySelectorAll('svg').length : 0, docs: x ? x.querySelectorAll('.jed-doc').length : 0,
     long: x ? x.querySelectorAll('.jhf-long details').length : 0, say: x ? ((x.querySelector('.jev-read, .jev-h, .jev p') || {}).innerText || '').slice(0, 170) : '', msg: x ? ((x.querySelector('.jhf-msg') || {}).textContent || '') : '', len: t.length,
-    bad: (t.match(/undefined|NaN|\\[object|Infinity/g) || []).length, wide: x ? Math.max(0, x.scrollWidth - x.clientWidth) : 0, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, top: r ? Math.round(r.top + window.scrollY) : -1, barw: r ? Math.round(r.width) : 0}; }"""
+    bad: (((x && (x.querySelector('.jhf-pic') || {}).innerText) || '').match(/undefined|NaN|\\[object|Infinity/g) || []).length, wide: x ? Math.max(0, x.scrollWidth - x.clientWidth) : 0, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, top: r ? Math.round(r.top + window.scrollY) : -1, barw: r ? Math.round(r.width) : 0,
+    plain: x ? [].filter.call(x.querySelectorAll('.jed-doc > summary'), s => getComputedStyle(s).display !== 'flex').length : 0}; }"""
 
 
 def load(stem):
@@ -86,6 +87,13 @@ def run(name, shard=(0, 1), homes=None, shots=(), minutes=20, phone_every=4, scr
                             has = bool(part) or page.evaluate("() => !!document.getElementById('jh-folds')")
                             ok = settle(page, part) if has else True
                             page.wait_for_timeout(400)
+                            if part:  # open the first full table too: it must read well and stay inside the screen
+                                page.evaluate("id => { const d = document.querySelector('#part-' + id + ' .jed-doc'); if (d) d.open = true; }", part)
+                                for _ in range(24):
+                                    if not page.evaluate("id => { const d = document.querySelector('#part-' + id + ' .jed-doc'); return !!d && !d.querySelector('.jed-kv, table, .jed-blk, .jed-chips, .jed-msg.bad'); }", part):
+                                        break
+                                    page.wait_for_timeout(250)
+                                page.wait_for_timeout(150)
                             x = page.evaluate(STATE, part)
                             break
                         except TimeoutError:
@@ -95,7 +103,7 @@ def run(name, shard=(0, 1), homes=None, shots=(), minutes=20, phone_every=4, scr
                                 check(False, "%s %s -> %s stopped: %s" % (label, old, to, repr(ex)[:200]))
                                 return
                             page.wait_for_timeout(800)
-                    good = landed and ok and not x["bad"] and x["page"] <= 0 and not errs and (not has or x["buttons"] == x["want"])
+                    good = landed and ok and not x["bad"] and not x["plain"] and x["page"] <= 0 and not errs and (not has or x["buttons"] == x["want"])
                     if part:
                         good = good and x["open"] == part and (x["state"] == "drawn" or (part == "more" and x["docs"] > 0) or (x["state"] == "empty" and x["docs"] > 0))
                     check(good, "%s %s -> %s %s%s" % (label, old, to, json.dumps(x, ensure_ascii=False), "" if not errs else " ERR %s" % errs[:2]))
