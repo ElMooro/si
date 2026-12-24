@@ -183,9 +183,7 @@
 
   /* ---------- 6. the test ---------- */
   function score() {
-    var r = S.rec, s = r.bench.sp, m = r.bench.mix, sp0 = null;
-    order().forEach(function (id) { var z = rec(id).starts; if (z && ok(z.sp)) sp0 = z.sp; });
-    if (sp0 == null && ok(r.starts_sp)) sp0 = r.starts_sp;
+    var r = S.rec, s = r.bench.sp, m = r.bench.mix, sp0 = ok(r.starts_sp) ? r.starts_sp : null;
     $('is-test-sub').textContent = mon(r.first_month) + ' to ' + day(r.to) + ', after costs';
     var better = order().filter(function (id) { return rec(id).verdict === 'ahead' || rec(id).verdict === 'beat'; }).map(function (i) { return st(i).name; }), safe = order().filter(function (i) { return rec(i).verdict === 'safer'; }).map(function (i) { return st(i).name; }), weak = order().filter(function (i) { return rec(i).verdict === 'weak'; }).map(function (i) { return st(i).name; });
     $('is-test-read').innerHTML = 'The same code, run over ' + r.test.companies_ever.toLocaleString('en-US') + ' companies as they were, ' + r.test.dead.toLocaleString('en-US') + ' of them since taken over or gone, using only what was known on each day. <b style="color:var(--tx)">Ahead since 2000:</b> ' + esc(list(better)) + '. <b style="color:var(--tx)">Smaller falls for less return:</b> ' + esc(list(safe)) + '. <b style="color:var(--tx)">Weak:</b> ' + esc(list(weak)) + '.';

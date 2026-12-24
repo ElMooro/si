@@ -97,7 +97,7 @@ def build(w, books, i0, tops, starts, version, now):
     bsp, bmix = one(sp)[0], one(mix)[0]
     field_line = [avg.get(m) for m, _ in mo]
     fl = value_line([x or 0.0 for x in field_line])
-    return {"engine": "justhodl-investor-styles", "version": version, "generated_at": now, "from": w.days[i0], "to": w.days[-1], "months": [lab(m) for m, _ in mo], "first_month": w.days[i0][:7], "styles": out, "together": tog,
+    return {"engine": "justhodl-investor-styles", "version": version, "generated_at": now, "from": w.days[i0], "to": w.days[-1], "months": [lab(m) for m, _ in mo], "first_month": w.days[i0][:7], "styles": out, "together": tog, "starts_sp": starts.get("sp"),
             "bench": {"sp": bsp, "mix": bmix, "field": {"ann": T.rd(T.ann([x for x in field_line if x is not None])), "late": T.rd(T.ann([x for (m, _), x in zip(mo, field_line) if x is not None and lab(m) >= T.SPLIT])), "line": [round(v, 4) for v in fl]}},
             "crises": [{k: c[k] for k in ("name", "from", "to")} for c in crises], "state_names": STATES, "state_now": state(w, len(w.days) - 1),
             "state_months": {s: sum(1 for x in st.values() if x == s) for s in STATES}, "alike": {a: {b: T.rd(T.corr(rets[a], rets[b]), 2) for b in ids} for a in ids},
