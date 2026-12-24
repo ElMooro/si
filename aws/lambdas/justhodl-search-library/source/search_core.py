@@ -4,21 +4,23 @@ Input: the data library's provider pages (data/library/p/...), already ordered m
 plus a short list of market headlines (futures, currencies, world indices, coins) that the
 lambda keeps only when their prices answer. Output: small static files the chart search reads.
 
-Files (all under data/search-lib/):
-  manifest.json          counts, chunk size, category names, provider names
+Files (all under data/search-lib/v2/<slot>/, gzipped; the manifest beside the slots carries counts, chunk size, key length):
   d/<k>.json             documents k*CHUNK .. (k+1)*CHUNK-1: [id, name, cat, src, info]
-  t/<key>.json           postings for tokens whose first 3 characters are <key>: {token: "12s4e..."} or {token: 1} for a big token
+  t/<key>.json           postings for tokens whose first KEY characters are <key>: {token: "12s4e..."} or {token: 1} for a big token
   b/<token>.json         postings of a big token: "12s4e..."
-  top/<p>.json           best documents having a token that starts with the 1-2 character <p>
-  top/~<cat>.json        best documents of a category (empty query on a tab)
+  top/<c>.json           {p: postings}: best documents having a token that starts with <p>, for every <p> starting with <c>
+  top/~.json             {"~<cat>": postings}: best documents of a category (empty query on a tab)
+Few, larger files on purpose: the bucket bills every write twice (its archive copies each one), so 25,700 small files a
+build cost more than anything the index is worth (2026-12-24, governor issue #205).
 Postings: document numbers ascending (= rank), written as decimal gaps each followed by the
 document's category letter, so a tab filters before any document is fetched.
 """
 import re
 
-CHUNK = 500
+CHUNK = 1000
+KEY = 2              # a shard's key starts with this many characters
 NAME_MAX = 140
-SHARD_MAX = 150000   # bytes; a bigger shard splits by one more character
+SHARD_MAX = 400000   # bytes (about a third of that on the wire); a bigger shard splits by one more character
 CAP = 20000          # postings kept per token (the best ranked)
 BIG = 3000           # tokens with more postings get their own file
 TOP_N = 120
@@ -254,7 +256,7 @@ def build(docs):
 
     first = {}
     for t in enc:
-        first.setdefault(t[:3], []).append(t)
+        first.setdefault(t[:KEY], []).append(t)
     for key, toks in first.items():
         place(key, toks)
     for key, toks in shards.items():
@@ -275,10 +277,10 @@ def build(docs):
                 break
     for p, cur in tops.items():
         lst = sorted(set(cur))[:TOP_N]
-        files["top/%s.json" % p] = enc_postings(lst, [cat_of[n] for n in lst])
+        files.setdefault("top/%s.json" % p[0], {})[p] = enc_postings(lst, [cat_of[n] for n in lst])
     for c, _ in CATS:
         lst = [n for n, cc in enumerate(cat_of) if cc == c][:TOP_N]
-        files["top/~%s.json" % c] = enc_postings(lst, [cat_of[n] for n in lst])
+        files.setdefault("top/~.json", {})["~" + c] = enc_postings(lst, [cat_of[n] for n in lst])
     counts = {}
     for c in cat_of:
         counts[c] = counts.get(c, 0) + 1

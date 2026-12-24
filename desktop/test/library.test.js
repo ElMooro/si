@@ -9,11 +9,11 @@ const LIB = path.join(__dirname, '..', '..', 'jh-search-lib.js');
 
 // The static index files the search library engine writes, cut down to three documents.
 const FILES = {
-  'data/search-lib/manifest.json': { base: 'data/search-lib/g/x/', gen: 'x', chunk: 500, docs: 2118836, split: [],
+  'data/search-lib/v2/manifest.json': { base: 'data/search-lib/v2/a/', gen: 'x', chunk: 1000, key: 2, top: 'packed', docs: 2118836, split: [],
     categories: [{ id: 's', name: 'Stocks', n: 7369 }, { id: 'e', name: 'Economy', n: 1949529 }, { id: 'u', name: 'Futures', n: 51590 }] },
-  'data/search-lib/g/x/t/une.json': { unemployment: '0e0e', unemployed: '2d' },
-  'data/search-lib/g/x/t/rat.json': { rate: '0e0e', rates: '0e' },
-  'data/search-lib/g/x/d/0.json': { b: 0, r: [
+  'data/search-lib/v2/a/t/un.json': { unemployment: '0e0e', unemployed: '2d' },
+  'data/search-lib/v2/a/t/ra.json': { rate: '0e0e', rates: '0e' },
+  'data/search-lib/v2/a/d/0.json': { b: 0, r: [
     ['fred:UNRATE', 'US Unemployment Rate', 'e', 'FRED', 'M · 2026-07-01'],
     ['lib:dol/ar539.AK.iur', 'Alaska: Insured unemployment rate (weekly)', 'e', 'US DOL', 'W · 2026-12-05'],
     ['eurostat:UNE_RT_M', 'Unemployment by sex and age, monthly', 'd', 'Eurostat', ''],
@@ -39,7 +39,7 @@ test('the app runs the site\'s own series search and reads the public bucket fir
   assert.equal(r.rows[0].cat, 'e');
   assert.equal(r.total, 2);
   assert.deepEqual(r.counts, { e: 2 });
-  assert.ok(seen[0].startsWith('https://justhodl-dashboard-live.s3.amazonaws.com/data/search-lib/manifest.json'));
+  assert.ok(seen[0].startsWith('https://justhodl-dashboard-live.s3.amazonaws.com/data/search-lib/v2/manifest.json'));
 });
 
 test('a category filter and the live category sizes', async () => {
@@ -97,7 +97,7 @@ test('a lookup whose file never finishes downloading still answers, with an erro
   const seen = [];
   const ok = fakeFetch(seen);
   // the term file stalls forever; everything else answers
-  const fetch = (url) => (/\/t\/une\.json/.test(url) ? new Promise(() => {}) : ok(url));
+  const fetch = (url) => (/\/t\/un\.json/.test(url) ? new Promise(() => {}) : ok(url));
   const lib = new SeriesLibrary({ files: [LIB], fetch, wait: 300 });
   const t0 = Date.now();
   const r = await lib.search('unemployment rate');

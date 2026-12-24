@@ -1,16 +1,18 @@
 /* jh-reskin-skip */
-/* jh-search-lib.js 1.0.0 — one search over every data series JustHodl holds (the search library).
+/* jh-search-lib.js 2.0.0 — one search over every data series JustHodl holds (the search library).
  *
  * Khalid, 2026-12-14: "I like tradingview search bar. Mine should be like it ... so that i can search every single
  * data in my system and pull it in a chart very easily. You should have name suggestions. Make sure you cover all data
  * in my system: stocks, crypto, macro, bonds, yields, unemployment everything."
  *
- * Reads static files that justhodl-search-library writes once a day (data/search-lib/, see that engine's search_core.py):
- *   manifest.json            the live generation ("base"), counts per category, the list of split shard keys
+ * Reads static files that justhodl-search-library writes once a day (data/search-lib/v2/, see that engine's search_core.py):
+ *   manifest.json            the live build ("base", "gen"), counts per category, the list of split shard keys
  *   <base>t/<key>.json       postings of the words starting with <key>      (a word's postings: "12s4e..." = gaps + category letter)
  *   <base>b/<word>.json      postings of a very common word
- *   <base>top/<p>.json       best documents for a 1-2 letter start;  top/~<cat>.json best of a category
- *   <base>d/<k>.json         documents k*500 ..: [id, name, category, source, frequency · last date]
+ *   <base>top/<c>.json       best documents for every 1-2 letter start that begins with <c>;  top/~.json best of each category
+ *   <base>d/<k>.json         documents k*chunk ..: [id, name, category, source, frequency · last date]
+ * Files keep their names from build to build, so each is asked for with ?g=<build>. If the 2.x manifest can't be read, the
+ * last 1.x build (data/search-lib/manifest.json: three-letter shards, one top file per start) still answers.
  * A query costs one to four small files per word plus one document file, each fetched once and kept in memory. No server
  * is asked to search: files come straight from the public bucket (the data proxy only if that fails), so typing never
  * makes a burst of requests at the data proxy or a Lambda.
@@ -27,13 +29,13 @@
  */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.1";
+  var VERSION = "2.0.0";
   var PROXY = "https://justhodl-data-proxy.raafouis.workers.dev";
   var CATS = [["s", "Stocks"], ["f", "Funds"], ["u", "Futures"], ["x", "Forex"], ["c", "Crypto"], ["i", "Indices"],
     ["b", "Bonds"], ["e", "Economy"], ["o", "Options"], ["d", "Datasets"]];
   var STOP = {};
   "the of and for in on to by a an with from at per all its as or be is".split(" ").forEach(function (w) { STOP[w] = 1; });
-  var TOKEN_MAX = 24, EXPAND = 8, BIG_FETCH = 3, LIMIT = 60, CACHE_MAX = 400;
+  var TOKEN_MAX = 24, EXPAND = 120, BIG_FETCH = 3, LIMIT = 60, CACHE_MAX = 400;
 
   var cache = new Map(), inflight = new Map(), man = null, manAt = 0, manP = null;
 
@@ -53,7 +55,7 @@
     var key = rel;
     if (cache.has(key)) { var v = cache.get(key); cache.delete(key); cache.set(key, v); return Promise.resolve(v); }
     if (inflight.has(key)) return inflight.get(key);
-    var p = manifest().then(function (m) { return getData(m.base + rel); }).then(function (v) {
+    var p = manifest().then(function (m) { return getData(m.base + rel + (m.top === "packed" ? "?g=" + encodeURIComponent(m.gen) : "")); }).then(function (v) {
       inflight.delete(key);
       cache.set(key, v);
       if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
@@ -65,7 +67,10 @@
   function manifest() {
     if (man && Date.now() - manAt < 10 * 60 * 1000) return Promise.resolve(man);
     if (manP) return manP;
-    manP = getData("data/search-lib/manifest.json?t=" + Math.floor(Date.now() / 600000)).then(function (m) {
+    var at = "manifest.json?t=" + Math.floor(Date.now() / 600000);
+    manP = getData("data/search-lib/v2/" + at).catch(function () { return null; }).then(function (m) {
+      return m && m.base ? m : getData("data/search-lib/" + at);
+    }).then(function (m) {
       manP = null;
       if (!m || !m.base) throw new Error("search library not built yet");
       if (man && man.gen !== m.gen) { cache.clear(); }
@@ -74,6 +79,13 @@
       return man;
     }, function (e) { manP = null; throw e; });
     return manP;
+  }
+
+  function top(p) {
+    return manifest().then(function (m) {
+      if (m.top !== "packed") return getFile("top/" + p + ".json");
+      return getFile("top/" + p.charAt(0) + ".json").then(function (f) { return (f && Object.prototype.hasOwnProperty.call(f, p) && f[p]) || ""; });
+    });
   }
 
   function tokens(text) {
@@ -101,8 +113,8 @@
   // one word of the query as a prefix: Map docNumber -> cat
   function term(q) {
     return manifest().then(function (m) {
-      if (q.length < 3) return getFile("top/" + q + ".json").then(function (s) { return new Map(dec(s)); });
-      var key = q.slice(0, 3);
+      if (q.length < 3) return top(q).then(function (s) { return new Map(dec(s)); });
+      var key = q.slice(0, m.key || 3);
       while (m._split[key] && q.length > key.length) key = q.slice(0, key.length + 1);
       var exactSplit = m._split[key] && q.length === key.length;
       return getFile("t/" + key + ".json").then(function (sh) {
@@ -122,7 +134,7 @@
           var res = new Map();
           lists.forEach(function (s) { dec(s).forEach(function (p) { res.set(p[0], p[1]); }); });
           if (!exactSplit) return res;
-          return getFile("top/" + key + ".json").then(function (s) { dec(s).forEach(function (p) { res.set(p[0], p[1]); }); return res; });
+          return top(key).then(function (s) { dec(s).forEach(function (p) { res.set(p[0], p[1]); }); return res; });
         });
       });
     });
@@ -146,7 +158,7 @@
   function popular(cat, limit) {
     limit = limit || LIMIT;
     if (!cat) return docs(Array.from({ length: Math.min(limit, 60) }, function (_, i) { return i; }));
-    return getFile("top/~" + cat + ".json").then(function (s) { return docs(dec(s).slice(0, limit).map(function (p) { return p[0]; })); });
+    return top("~" + cat).then(function (s) { return docs(dec(s).slice(0, limit).map(function (p) { return p[0]; })); });
   }
   function rerank(rows, q) {
     var cq = compact(q), low = String(q || "").toLowerCase().trim(), heads = (man && man.headline_docs) || 0;

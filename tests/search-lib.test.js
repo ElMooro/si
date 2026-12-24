@@ -26,13 +26,14 @@ function built() {
 }
 
 function lib(B) {
-  const man = { gen: 'test', base: 'data/search-lib/g/test/', chunk: 500, split: B.split, headline_docs: B.heads, docs: B.stats.docs, categories: {} };
+  const man = { gen: 'test', base: 'data/search-lib/v2/a/', chunk: 1000, key: 2, top: 'packed', split: B.split, headline_docs: B.heads, docs: B.stats.docs, categories: {} };
   let calls = 0;
   const fetch = url => {
     calls++;
+    if (url.includes(man.base) && !url.endsWith('.json?g=test')) throw new Error('a file is asked for without its build: ' + url);
     const p = url.replace(/^https:\/\/[^/]+\//, '').replace(/\?.*$/, '');
     let v = null;
-    if (p === 'data/search-lib/manifest.json') v = man;
+    if (p === 'data/search-lib/v2/manifest.json') v = man;
     else if (p.startsWith(man.base)) v = B.files[p.slice(man.base.length)];
     return Promise.resolve(v === undefined || v === null ? { ok: false, status: 404, json: () => Promise.resolve(null) } : { ok: true, status: 200, json: () => Promise.resolve(JSON.parse(JSON.stringify(v))) });
   };
@@ -111,4 +112,25 @@ test('a well-known name leads Best match ahead of watchlist spreads that end in 
   const rows = Array.from(U.merged(), x => [x.id, x.grp]);
   assert.deepEqual(rows[0], ['^TNX', 'Best match']);
   assert.equal(rows[1][1], 'Best match');
+});
+
+// 2.0 (2026-12-24, governor issue #205): fewer files, always the same names. The last 1.x build stays where it was.
+test('while the 2.x manifest is missing, the last 1.x build still answers', async () => {
+  const letters = s => s.slice(0, 3), files = {}, enc = B.files;
+  for (const [k, v] of Object.entries(enc)) {                       // the same index in the 1.x shape: three-letter shards, one top file per start
+    if (k.startsWith('t/')) for (const [t, p] of Object.entries(v)) (files['t/' + letters(t) + '.json'] ||= {})[t] = p;
+    else if (k.startsWith('top/')) for (const [p, x] of Object.entries(v)) files['top/' + p + '.json'] = x;
+    else files[k] = v;
+  }
+  const old = { gen: 'old', base: 'data/search-lib/g/old/', chunk: 1000, split: [], headline_docs: B.heads, docs: B.stats.docs };
+  const fetch = url => {
+    const p = url.replace(/^https:\/\/[^/]+\//, '').replace(/\?.*$/, '');
+    const v = p === 'data/search-lib/manifest.json' ? old : p.startsWith(old.base) ? files[p.slice(old.base.length)] : undefined;
+    return Promise.resolve(v === undefined ? { ok: false, status: 404 } : { ok: true, status: 200, json: () => Promise.resolve(v) });
+  };
+  const c = { console, setTimeout, clearTimeout, fetch, Promise, JSON, Math, Object, Array, String, Number, RegExp, Date, Map, Set };
+  c.window = c; vm.createContext(c); vm.runInContext(read('jh-search-lib.js'), c);
+  const { L } = lib(B);
+  for (const q of ['us10y', 'unemployment rate', 'eur usd', 'aap', 'go', 'b']) assert.deepEqual(await first(c.JHSearchLib, q), await first(L, q), q);
+  assert.deepEqual(Array.from(await c.JHSearchLib.popular('c', 5), x => x.id), Array.from(await L.popular('c', 5), x => x.id));
 });

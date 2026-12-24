@@ -1,4 +1,4 @@
-"""justhodl-search-library 1.0.0: one search index over every data series JustHodl holds.
+"""justhodl-search-library 2.0.0: one search index over every data series JustHodl holds.
 
 Khalid, 2026-12-14: "I like tradingview search bar. Mine should be like it ... see how you can improve it so that i can
 search every single data in my system and pull it in a chart very easily. You should have name suggestions. Make sure you
@@ -12,11 +12,17 @@ Reads, once a day after the data library's daily build (06:30 UTC):
     only when the data proxy answers with price bars for it today; a FRED or official-yields headline only when the
     library holds that series today. Nothing here makes up a value: the index only says where each series lives.
 
-Writes (public, plain JSON; jh-search-lib.js reads them through the data proxy):
-  data/search-lib/manifest.json                     the live generation, counts per category, shard split list
-  data/search-lib/g/<generation>/d|t|b|top/...      the index files of one generation (see search_core)
-A new generation is written only when the index changed; the manifest is written last, so a reader never mixes two
-generations. Generations older than the one before are deleted.
+Writes (public, gzipped JSON; jh-search-lib.js reads them):
+  data/search-lib/v2/manifest.json                  the live build ("base", "gen"), counts per category, shard split list
+  data/search-lib/v2/a|b|c/d|t|b|top/...            the index files of one build (see search_core)
+A build is written only when the index changed, over the oldest of three fixed places; the manifest is written last, so
+a reader never mixes two builds, and a page opened minutes ago still finds the one it started with.
+
+2.0.0 (2026-12-24, governor issue #205): 1.x wrote 25,700 files into a new folder every build and deleted the folder
+before. On this bucket a delete keeps the old file and adds a marker, so every build stayed forever as about 77,000
+rows, and threads rebuild it several times a day after adding a source. Now about 6,500 files, always the same names,
+nothing deleted: old copies stay at the bucket's ten per file. The last 1.x build (data/search-lib/manifest.json and its
+folder) is left as it is for app versions that still read it.
 """
 from __future__ import annotations
 try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
@@ -38,12 +44,15 @@ import headlines as H
 import search_core as C
 
 ENGINE = "justhodl-search-library"
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 LIB = "data/library/"
-PREFIX = "data/search-lib/"
+PREFIX = "data/search-lib/v2/"
 MANIFEST = PREFIX + "manifest.json"
 STATE = PREFIX + "_state.json"
+CLAIM = PREFIX + "_building.json"
+SLOTS = ("a", "b", "c")
+CLAIM_S = 900              # a build that started this recently may still be writing its place
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "JustHodl-SearchLibrary/1.0"
 MIN_DOCS = 1_000_000      # fewer documents means the library is incomplete: the live index is kept
@@ -123,36 +132,18 @@ class PageReader:
         return doc.get("rows") or []
 
 
-def old_generations(s3, keep):
-    gens = set()
-    token = None
-    while True:
-        kw = {"Bucket": BUCKET, "Prefix": PREFIX + "g/", "Delimiter": "/"}
-        if token:
-            kw["ContinuationToken"] = token
-        resp = s3.list_objects_v2(**kw)
-        for p in resp.get("CommonPrefixes") or []:
-            gens.add(p["Prefix"][len(PREFIX) + 2:].strip("/"))
-        token = resp.get("NextContinuationToken")
-        if not token:
-            break
-    return sorted(g for g in gens if g not in keep)
-
-
-def delete_generation(s3, gen):
-    token, n = None, 0
-    while True:
-        kw = {"Bucket": BUCKET, "Prefix": PREFIX + "g/%s/" % gen}
-        if token:
-            kw["ContinuationToken"] = token
-        resp = s3.list_objects_v2(**kw)
-        keys = [{"Key": o["Key"]} for o in resp.get("Contents") or []]
-        for i in range(0, len(keys), 1000):
-            s3.delete_objects(Bucket=BUCKET, Delete={"Objects": keys[i:i + 1000], "Quiet": True})
-            n += len(keys[i:i + 1000])
-        token = resp.get("NextContinuationToken")
-        if not token:
-            return n
+def free_slot(live, claim, now):
+    """The place to write: the one after the live build, never the live one, nor one another build is still filling."""
+    k = SLOTS.index(live) if live in SLOTS else -1
+    order = [SLOTS[(k + i) % 3] for i in (1, 2)]
+    if claim and claim.get("slot") == order[0]:
+        try:
+            age = (now - datetime.fromisoformat(claim["at"])).total_seconds()
+        except (KeyError, TypeError, ValueError):
+            age = CLAIM_S
+        if 0 <= age < CLAIM_S:
+            return order[1]
+    return order[0]
 
 
 def run(event=None, now=None, log=print):
@@ -180,23 +171,26 @@ def run(event=None, now=None, log=print):
     digest = digest.hexdigest()
     state = get_json(s3, STATE) or {}
     stamp = now.isoformat(timespec="seconds")
-    gen = state.get("gen")
+    gen, slot = state.get("gen"), state.get("slot")
     wrote = 0
-    if state.get("digest") != digest or not gen:
+    if state.get("digest") != digest or not gen or slot not in SLOTS:
         gen = now.strftime("%Y%m%dT%H%M%SZ")
-        base = PREFIX + "g/%s/" % gen
+        slot = free_slot(slot, get_json(s3, CLAIM), datetime.now(timezone.utc))
+        s3.put_object(Bucket=BUCKET, Key=CLAIM, Body=compact({"slot": slot, "gen": gen, "at": datetime.now(timezone.utc).isoformat()}),
+                      ContentType="application/json", CacheControl="no-cache")
+        base = PREFIX + slot + "/"
 
         def put(key):
-            s3.put_object(Bucket=BUCKET, Key=base + key, Body=files[key], ContentType="application/json; charset=utf-8",
-                          CacheControl="public, max-age=604800, immutable")
+            s3.put_object(Bucket=BUCKET, Key=base + key, Body=gzip.compress(files[key], 6, mtime=0), ContentEncoding="gzip",
+                          ContentType="application/json; charset=utf-8", CacheControl="public, max-age=604800, immutable")
         with ThreadPoolExecutor(64) as ex:
             list(ex.map(put, list(files)))
         wrote = len(files)
     names = {p["slug"]: p.get("name") or p["slug"] for p in index.get("providers") or []}
     manifest = {
-        "engine": ENGINE, "version": VERSION, "generated_at": stamp, "gen": gen, "base": PREFIX + "g/%s/" % gen,
+        "engine": ENGINE, "version": VERSION, "generated_at": stamp, "gen": gen, "base": PREFIX + slot + "/",
         "library_generated_at": index.get("generated_at"),
-        "chunk": C.CHUNK, "docs": stats["docs"], "tokens": stats["tokens"], "split": split,
+        "chunk": C.CHUNK, "key": C.KEY, "top": "packed", "docs": stats["docs"], "tokens": stats["tokens"], "split": split,
         "categories": [{"id": c, "name": n, "n": stats["categories"].get(c, 0)} for c, n in C.CATS],
         "providers": len(names), "headlines": len(heads),
         "headline_docs": len(heads) - len(skipped.get("headline_not_in_library") or []), "headlines_left_out": failed,
@@ -208,15 +202,11 @@ def run(event=None, now=None, log=print):
     }
     s3.put_object(Bucket=BUCKET, Key=MANIFEST, Body=compact(manifest), ContentType="application/json; charset=utf-8",
                   CacheControl="public, max-age=600")
-    keep = {gen, state.get("gen")} - {None}      # the live generation and the one before (a page open since yesterday)
-    removed = 0
-    for g in old_generations(s3, keep):
-        removed += delete_generation(s3, g)
     s3.put_object(Bucket=BUCKET, Key=STATE, Body=compact({"engine": ENGINE, "version": VERSION, "generated_at": stamp,
-                                                          "gen": gen, "digest": digest, "files": len(files)}),
+                                                          "gen": gen, "slot": slot, "digest": digest, "files": len(files)}),
                   ContentType="application/json", CacheControl="no-cache")
     summary = {"engine": ENGINE, "version": VERSION, "generated_at": stamp, "gen": gen, "docs": stats["docs"],
-               "categories": stats["categories"], "files": len(files), "written": wrote, "old_files_deleted": removed,
+               "categories": stats["categories"], "files": len(files), "written": wrote, "slot": slot,
                "headlines": len(heads), "headlines_left_out": failed, "seconds": round(time.time() - t0, 1)}
     log(json.dumps(summary)[:2000])
     return summary

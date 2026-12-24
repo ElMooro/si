@@ -5,6 +5,7 @@ data/library/ from S3.
 """
 from datetime import datetime, timezone
 from pathlib import Path
+import gzip
 import json
 import os
 import re
@@ -66,8 +67,8 @@ class Index:
 
     def term(self, q):
         if len(q) < 3:
-            return dict(dec(self.f.get("top/%s.json" % q, "")))
-        k = q[:3]
+            return dict(dec(self.f.get("top/%s.json" % q[0], {}).get(q, "")))
+        k = q[:C.KEY]
         while k in self.split and len(q) > len(k):
             k = q[:len(k) + 1]
         sh = self.f.get("t/%s.json" % k, {})
@@ -146,8 +147,9 @@ class Build(unittest.TestCase):
         self.assertEqual(self.stats["docs"], len(self.docs))
         self.assertEqual(sum(self.stats["categories"].values()), len(self.docs))
         for k in self.files:
-            self.assertRegex(k, r"^(d/\d+|t/[0-9a-z]+|b/[0-9a-z]+|top/~?[0-9a-z]+)\.json$")
-        top = dec(self.files["top/~c.json"])
+            self.assertRegex(k, r"^(d/\d+|t/[0-9a-z]+|b/[0-9a-z]+|top/[~0-9a-z])\.json$")
+        self.assertEqual(set(self.files["top/~.json"]), {"~" + c for c, _ in C.CATS})
+        top = dec(self.files["top/~.json"]["~c"])
         self.assertTrue(top and all(c == "c" for _, c in top))
 
     def test_big_tokens_and_split_shards(self):
@@ -228,8 +230,18 @@ class FakeS3:
         return {"Contents": [{"Key": k} for k in keys]}
 
     def delete_objects(self, Bucket, Delete, **kw):
-        for o in Delete["Objects"]:
-            self.o.pop(o["Key"], None)
+        raise AssertionError("the search library deletes nothing")
+
+
+class Slots(unittest.TestCase):
+    def test_never_the_live_one_nor_one_being_filled(self):
+        now = datetime(2026, 12, 24, 7, 10, tzinfo=timezone.utc)
+        self.assertEqual(E.free_slot(None, None, now), "a")
+        self.assertEqual([E.free_slot(s, None, now) for s in "abc"], ["b", "c", "a"])
+        busy = {"slot": "b", "at": "2026-12-24T07:06:00+00:00"}
+        self.assertEqual(E.free_slot("a", busy, now), "c")          # another build started four minutes ago
+        self.assertEqual(E.free_slot("a", dict(busy, at="2026-12-24T06:00:00+00:00"), now), "b")
+        self.assertEqual(E.free_slot("a", {"slot": "b"}, now), "b")
 
 
 class Run(unittest.TestCase):
@@ -246,32 +258,39 @@ class Run(unittest.TestCase):
         try:
             with self.assertRaises(RuntimeError):          # a small library is refused: the live index is kept
                 E.run(now=datetime(2026, 12, 14, 7, 10, tzinfo=timezone.utc), log=lambda *a: None)
-            self.assertNotIn("data/search-lib/manifest.json", s3.o)
+            self.assertFalse([k for k in s3.o if k.startswith("data/search-lib/")])
             E.MIN_DOCS = 1
             ns = {"run": E.run}
             t1 = datetime(2026, 12, 14, 7, 10, tzinfo=timezone.utc)
             s1 = ns["run"](now=t1, log=lambda *a: None)
-            m1 = json.loads(s3.o["data/search-lib/manifest.json"])
+            m1 = json.loads(s3.o["data/search-lib/v2/manifest.json"])
             self.assertEqual(m1["gen"], "20261214T071000Z")
             self.assertIn("GC=F", m1["headlines_left_out"])
-            self.assertTrue(any(k.startswith(m1["base"] + "d/0.json") for k in s3.o))
+            self.assertEqual((m1["base"], m1["key"], m1["chunk"], m1["top"]), ("data/search-lib/v2/a/", C.KEY, C.CHUNK, "packed"))
             self.assertEqual(s1["written"], s1["files"])
-            d0 = json.loads(s3.o[m1["base"] + "d/0.json"])
+            d0 = json.loads(gzip.decompress(s3.o[m1["base"] + "d/0.json"]))
             self.assertNotIn("GC=F", [r[0] for r in d0["r"]])
             self.assertEqual({c["id"] for c in m1["categories"]}, {c for c, _ in C.CATS})
             # same library next day: nothing new written, same generation
             s2 = ns["run"](now=datetime(2026, 12, 15, 7, 10, tzinfo=timezone.utc), log=lambda *a: None)
             self.assertEqual(s2["written"], 0)
-            self.assertEqual(json.loads(s3.o["data/search-lib/manifest.json"])["gen"], m1["gen"])
-            # changed library: new generation; the one before stays; older ones go
-            rows[("fred", "rates", 0)].append(["fred:NEW1", "A new series", "s", None, "M", None, None, None])
-            s3.o["data/library/p/fred/rates/0.json"] = json.dumps({"rows": rows[("fred", "rates", 0)]}).encode()
-            ns["run"](now=datetime(2026, 12, 16, 7, 10, tzinfo=timezone.utc), log=lambda *a: None)
-            rows[("fred", "rates", 0)].append(["fred:NEW2", "Another series", "s", None, "M", None, None, None])
-            s3.o["data/library/p/fred/rates/0.json"] = json.dumps({"rows": rows[("fred", "rates", 0)]}).encode()
-            ns["run"](now=datetime(2026, 12, 17, 7, 10, tzinfo=timezone.utc), log=lambda *a: None)
-            gens = {k.split("/")[3] for k in s3.o if k.startswith("data/search-lib/g/")}
-            self.assertEqual(gens, {"20261216T071000Z", "20261217T071000Z"})
+            self.assertEqual(json.loads(s3.o["data/search-lib/v2/manifest.json"])["gen"], m1["gen"])
+            # changed library: a new build in the next of three fixed places, the live one untouched until the manifest moves
+            seen, before = [], dict(s3.o)
+            for day in (16, 17, 18, 19):
+                rows[("fred", "rates", 0)].append(["fred:NEW%d" % day, "A new series", "s", None, "M", None, None, None])
+                s3.o["data/library/p/fred/rates/0.json"] = json.dumps({"rows": rows[("fred", "rates", 0)]}).encode()
+                ns["run"](now=datetime(2026, 12, day, 7, 10, tzinfo=timezone.utc), log=lambda *a: None)
+                m = json.loads(s3.o["data/search-lib/v2/manifest.json"])
+                seen.append(m["base"][-2])
+                d = json.loads(gzip.decompress(s3.o[m["base"] + "d/0.json"]))
+                self.assertIn("fred:NEW%d" % day, [r[0] for r in d["r"]])
+                if day == 16:
+                    self.assertEqual(s3.o[m1["base"] + "d/0.json"], before[m1["base"] + "d/0.json"])
+                if day == 18:
+                    names = set(s3.o)
+            self.assertEqual(seen, ["b", "c", "a", "b"])
+            self.assertEqual(set(s3.o), names)             # no new file names once the three places are filled
         finally:
             E._s3, E.bars_answer, E.H.HEADLINES = old
             E.MIN_DOCS = 1_000_000
