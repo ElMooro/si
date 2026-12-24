@@ -28,6 +28,13 @@ test('the owner is answered, never cached, and only the desk\'s own words go thr
   assert.equal((await ask('owner', '/owner-api/sharadar/other')).status, 404);
   assert.equal((await ask('owner', '/owner-api/sharadar/constructor')).status, 404);
 });
+test('the question goes out in a way Cloudflare accepts, and a redirect is never followed with the token', async () => {
+  const m = await load(), go = (answer) => m.sharadarDesk({ method: 'GET' }, { ADMIN_TOKEN: 'svc' }, new URL('https://x.test/owner-api/sharadar/board'), {
+    resolveIdentity: async () => ({ role: 'owner' }), corsHeaders: cors,
+    fetcher: async (u, o) => { if (!['follow', 'manual'].includes(o.redirect)) throw new TypeError('Invalid redirect value'); return answer; } });
+  assert.equal((await go(new Response('{}', { status: 200 }))).status, 200);
+  assert.equal((await go(new Response(null, { status: 302, headers: { Location: 'https://elsewhere.test' } }))).status, 503);
+});
 test('the Worker change is two ledgered hunks and both preservation chains know it', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-sharadar-desk/transition.json'), 'utf8'));

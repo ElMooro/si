@@ -34,7 +34,8 @@ export async function sharadarDesk(request, env, url, { resolveIdentity, corsHea
   if (ask.bad) return say(400, { error: "that " + (ask.bad === "t" ? "ticker" : ask.bad) + " is not written right" });
   if (!env.ADMIN_TOKEN) return say(503, { error: "the private data service is not ready" });
   try {
-    const up = await fetcher(DESK + ask.path, { headers: { "X-JH-Service-Token": env.ADMIN_TOKEN }, redirect: "error", cache: "no-store" });
+    const up = await fetcher(DESK + ask.path, { headers: { "X-JH-Service-Token": env.ADMIN_TOKEN }, redirect: "manual", cache: "no-store" });  // Workers refuse redirect "error" and throw
+    if (up.status >= 300 && up.status < 400) return say(503, { error: "the private data service did not answer" });
     return new Response(up.body, { status: up.status, headers: { ...corsHeaders(), "Content-Type": "application/json", "Cache-Control": "private, no-store", Vary: "Authorization" } });
   } catch (_) { return say(503, { error: "the private data service did not answer" }); }
 }

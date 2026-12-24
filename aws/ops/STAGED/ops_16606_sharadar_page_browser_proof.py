@@ -70,7 +70,10 @@ def main():
         for q in ("board", "ticker?t=AAPL&part=prices", "find?q=apple"):
             c, b, cc = ask(WAYS[1] + q, tok)
             d = json.loads(b or b"{}")
-            check(c == 200 and len(d.get("rows") or []) > 0 and "no-store" in str(cc), "the route answers its own service: %s %s, %d rows, %s" % (q.split("?")[0], c, len(d.get("rows") or []), cc))
+            check(c == 200 and len(d.get("rows") or []) > 0 and "no-store" in str(cc), "the route answers its own service: %s %s, %d rows, %s %s" % (q.split("?")[0], c, len(d.get("rows") or []), cc, d.get("error") or ""))
+        for q in ("watchlist", "trades"):  # the older owner route, asked the same way (status only)
+            c, b, cc = ask(WAYS[1].split("/owner-api/")[0] + "/owner-api/" + q, tok)
+            r.log("older owner route %s: %s, %d bytes" % (q, c, len(b or b"")))
         c, b, _ = ask(BASE + "/data/sharadar-coverage.json")
         doc = json.loads(b)
         check(c == 200 and len(doc["tables"]) == 14, "coverage document: 14 tables, up to %s" % doc.get("last_day"))
