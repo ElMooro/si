@@ -52,7 +52,7 @@
     '<h2>Stocks and ETFs <span id="mai-nm-sub"></span></h2><p id="mai-nm-note"></p><div class="mai-chips" id="mai-grp"></div><div class="mai-grid"><div class="mai-card"><h3>Best chances of beating the middle one</h3><div id="mai-up"></div></div><div class="mai-card"><h3>Worst chances</h3><div id="mai-down"></div></div></div>' +
     '<h2>How the top fifth did, year by year <span id="mai-yr-sub"></span></h2><svg class="mai-svg" id="mai-years" role="img" aria-label="Each year: the top fifth by the AI less the whole group"></svg><p id="mai-yr-note"></p>' +
     '<h2>What it said in the past <span>every point made without seeing that year</span></h2><select class="mai-pick" id="mai-pick" aria-label="Prediction to look back at"></select><svg class="mai-svg" id="mai-back" role="img" aria-label="Its odds over time beside the usual odds"></svg><div class="mai-keys"><span><i style="background:#338ced"></i>Its odds</span><span><i style="background:#8a91a0"></i>Usual odds</span><span><i style="background:#e76624"></i>It happened</span></div><p id="mai-back-note"></p>' +
-    '<h2>Record against simple rivals <span>2011 to today, none of it seen while learning</span></h2><div class="mai-scroll"><table id="mai-rec"></table></div><p id="mai-rec-note"></p>' +
+    '<h2>Record, and which model won <span>2011 to today, none of it seen while learning</span></h2><div class="mai-scroll"><table id="mai-rec"></table></div><p id="mai-rec-note"></p>' +
     '<h2>Live grades</h2><p id="mai-live"></p><h2>What it learned today <span id="mai-lr-sub"></span></h2><p id="mai-lr-note"></p><div class="mai-scroll"><table id="mai-learn"></table></div>' +
     '<h2>What it reads</h2><p id="mai-reads"></p><h2>What it reads from the web</h2><p id="mai-web-note"></p><ul id="mai-web"></ul><h2>What it can’t do</h2><ul id="mai-cant"></ul></div><div id="mai-tip" hidden></div>';
 
@@ -66,7 +66,7 @@
     $('mai-say').innerHTML = o.map(function (x) { return '<p>' + x + '</p>'; }).join('');
   }
   function skill(v) { return !v ? '–' : (v.skill >= 0 ? '' : '−') + Math.abs(v.skill * 100).toFixed(1) + '%'; }
-  function method(r) { return r[0].indexOf('plain rival') === 0 ? 'its own past alone' : r[0] === 'both together' ? 'weights and small trees' : r[0]; }
+  function method(r) { return r[0].indexOf('plain rival') === 0 ? 'a small model on its own latest readings' : r[0] === 'both together' ? 'weights and small trees' : r[0]; }
   function detail(m) {
     var g = m.leaned.groups.slice(0, 5).map(function (x) { return esc(x[0]) + ' ' + Math.round(x[1] * 100) + '% (' + (x[2] > 0 ? 'up' : 'down') + ')'; }).join(', '), r = m.leaned.readings.map(function (x) { return esc(x[0]) + ' (' + (x[1] > 0 ? 'up' : 'down') + ')'; }).join('; ');
     return '<div class="mai-more">' + (m.standing === 'none' ? '<b>Shown at the usual odds.</b> The version being tried says ' + in100(m.model) + ' in 100, and that isn’t reliable.<br>' : '') + '<b>Leaned on:</b> ' + g + '.<br><b>Pushed most by:</b> ' + r + '.<br><b>Method:</b> ' + esc(method(m.recipe)) + ', in use since ' + day(m.version) + '.<br><b>2011 to today:</b> ' +
@@ -101,10 +101,10 @@
   var GR = [['S&P 500', 'S&P 500 stocks'], ['all', 'Largest 1,500 stocks'], ['funds', 'ETFs']];
   function cur() { return S.grp === 'funds' ? [S.d.funds, 'all'] : [S.d.stocks, S.grp]; }
   function names() {
-    var c = cur(), p = c[0], g = p.groups[c[1]], j = p.judged[c[1]], u = j.fwd1_unseen, u3 = j.fwd3_unseen, mo = j.momentum_fwd1_unseen;
+    var c = cur(), p = c[0], g = p.groups[c[1]], j = p.judged[c[1]], u = j.fwd1_unseen, u3 = j.fwd3_unseen, mo = j.momentum_fwd1_unseen, dv = j.fwd1_dev;
     chips('mai-grp', GR, S.grp, function (k) { S.grp = k; names(); years(); });
     $('mai-nm-sub').textContent = g.n.toLocaleString('en-US') + ' ranked on prices to ' + day(p.as_of) + ', for the next 3 months';
-    $('mai-nm-note').innerHTML = '<b>A small edge, not a sure thing:</b> since 2011 its top fifth beat the middle one ' + (u3 ? in100(u3.beat) : '–') + ' times in 100 over 3 months. After costs it made ' + pc(u.top) + ' a year, the whole group ' + pc(u.all) + ', plain momentum ' + (mo ? pc(mo.top) : '–') + '.';
+    $('mai-nm-note').innerHTML = '<b>A small edge, not a sure thing:</b> since 2011 its top fifth beat the middle one ' + (u3 ? in100(u3.beat) : '–') + ' times in 100 over 3 months. After costs it made ' + pc(u.top) + ' a year, the whole group ' + pc(u.all) + ', plain momentum ' + (mo ? pc(mo.top) : '–') + '.' + (dv && dv.top < dv.all ? ' In the years before 2011 it had no edge at all: ' + pc(dv.top) + ' against ' + pc(dv.all) + '.' : '') + (S.grp === 'funds' ? ' ETFs of every kind are ranked together, so much of it is US stock funds beating bonds and foreign funds.' : '');
     function row(x) { return '<div class="mai-nm"><b><a href="/chart.html?s=' + encodeURIComponent(x.t) + '">' + esc(x.t) + '</a></b><span>' + esc(x.name) + '<small>' + (x.sector ? esc(x.sector) + ' · ' : '') + esc(x.why.join(', ')) + '</small></span><span class="r">' + (x.odds3 * 100).toFixed(1) + '<small>in 100</small></span></div>'; }
     $('mai-up').innerHTML = g.up.map(row).join(''); $('mai-down').innerHTML = g.down.map(row).join('');
   }
@@ -138,10 +138,10 @@
   }
   function record() {
     var L = S.d.live.graded || {};
-    $('mai-rec').innerHTML = '<thead><tr><th>Prediction</th><th>Standing</th><th class="r">AI on all data</th><th class="r">Simple rival: its own past</th><th class="r">Chance it is luck</th><th class="r">Weekly tests</th><th>In use</th></tr></thead><tbody>' + S.d.macro.map(function (m) {
+    $('mai-rec').innerHTML = '<thead><tr><th>Prediction</th><th>Standing</th><th class="r">Model on all the data</th><th class="r">Small model: its own latest readings</th><th class="r">Chance it is luck</th><th class="r">Weekly tests</th><th>In use</th></tr></thead><tbody>' + S.d.macro.map(function (m) {
       return '<tr><td class="w">' + esc(m.name) + '</td><td>' + chip(m.standing) + '</td><td class="r">' + skill(m.ai_unseen && ok(m.ai_unseen.skill) ? m.ai_unseen : null) + '</td><td class="r">' + skill(m.rival_unseen) + '</td><td class="r">' + (m.unseen && ok(m.unseen.luck) ? (m.unseen.luck < .001 ? 'under 0.1%' : (m.unseen.luck * 100).toFixed(1) + '%') : '–') + '</td><td class="r">' + (m.unseen ? m.unseen.n : '–') + '</td><td>' + esc(method(m.recipe)) + '</td></tr>';
     }).join('') + '</tbody>';
-    $('mai-rec-note').textContent = 'The percentages say how much smaller its misses were than the usual odds’ (minus means worse). Where a simple rival did better on 2003 to 2010, the rival is what this page uses. ' + S.d.tries + ' ways were tried in all, and the bar for “proven” is raised to allow for that many tries.';
+    $('mai-rec-note').textContent = 'The percentages say how much smaller the misses were than the usual odds’ (minus means worse). Whichever did better on 2003 to 2010 is the one in use, and a few right readings often beat all the data at once. ' + S.d.tries + ' ways were tried in all, and the bar for “proven” is raised to allow for that many tries.';
     var n = 0, k = Object.keys(L); k.forEach(function (i) { n += L[i].days; });
     $('mai-live').innerHTML = n ? '<b>' + n.toLocaleString('en-US') + ' published predictions graded</b> since ' + day(S.d.live.first) + '. ' + k.filter(function (i) { return L[i].miss < L[i].usual; }).length + ' of ' + k.length + ' kinds are nearer the truth than the usual odds so far.' : 'The first predictions were published on ' + day(S.d.live.first) + '. The first grades arrive on ' + day(S.d.live.first_grade) + ', when those 4 weeks are over. A published prediction is never changed. <a href="' + BASE + S.d.call_file.replace(/^\//, '') + '">See today’s file</a>.';
   }
