@@ -11,6 +11,7 @@
  * the bank's last bar are added (today's forming bar included); the banked bars are never changed. A bank older than 290
  * days is left as it is, and a refusal is named in the answer. Nothing is written anywhere. */
 import {utcDay} from './warehouse-ohlc.js';
+import {currencyDays} from './currency-days.js';
 import {sameCoinDaily, formingBars, bankLastDay, utcToday} from './crypto-tape.js';
 
 export const TAIL_RULE_FX = {min_days: 5, window_days: 30, max_median_distance: 0.005};
@@ -37,16 +38,19 @@ export function yahooDayBars(data) {
   const ts = (res && res.timestamp) || [];
   const off = Number(res && res.meta && res.meta.gmtoffset) || 0;
   const q = (res && res.indicators && res.indicators.quote && res.indicators.quote[0]) || {};
+  const currency = /=X$/i.test(String((res && res.meta && res.meta.symbol) || ''));
   const m = new Map();
   for (let i = 0; i < ts.length; i++) {
     const o = q.open && q.open[i], h = q.high && q.high[i], l = q.low && q.low[i], c = q.close && q.close[i];
     if (![o, h, l, c].every(v => typeof v === 'number' && Number.isFinite(v) && v > 0)) continue;
-    const day = utcDay(Number(ts[i]) + off);
+    // a currency's day is stamped at midnight in London: 23:00 UTC the day before in summer, also when it is read in winter
+    const day = utcDay(Number(ts[i]) + (currency && Number(ts[i]) % 86400 === 82800 ? 3600 : off));
     if (!day) continue;
     const v = q.volume && q.volume[i];
     m.set(day, {time: day, open: o, high: h, low: l, close: c, value: typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null});
   }
-  return [...m.values()].sort((a, b) => a.time - b.time);
+  const days = [...m.values()].sort((a, b) => a.time - b.time);
+  return currency ? currencyDays(days) : days;                                    // Yahoo closes a currency's day where it opened
 }
 
 /* Is the bank behind? Pure. -> {last, today, gapDays} or null when it is current, empty, or too old to carry on. */

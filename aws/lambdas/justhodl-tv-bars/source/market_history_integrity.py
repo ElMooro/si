@@ -6,6 +6,8 @@ import json
 import math
 from datetime import datetime, timezone
 
+import daily_bars  # one bar a trading day: weeks, months and quarters are refused, mid-session readings give way to the day's own bar
+
 
 class ProviderDenied(RuntimeError):
     """An access or rate-limit response ends this request without fallback."""
@@ -79,6 +81,7 @@ def merged_document(old, rows, symbol, tv_symbol, provider):
         raise ValueError("Invalid or empty new history; existing bank preserved")
     if len({row[0] for row in rows}) != len(rows):
         raise ValueError("Duplicate new timestamps; existing bank preserved")
+    daily_bars.refuse_coarse(rows, tv_symbol)
     previous = old.get("bars", [])
     if not isinstance(previous, list) or not all(valid_bar(row) for row in previous):
         raise ValueError("Malformed predecessor bars; existing bank preserved")
@@ -93,6 +96,10 @@ def merged_document(old, rows, symbol, tv_symbol, provider):
     revised = sum(row[0] in bars and bars[row[0]] != row for row in rows)
     for row in rows:
         bars[row[0]], sources[row[0]] = row, provider
+    # 2026-12-24: a month bar (stamped at midnight on the 1st) and a mid-session reading have stamps of their own, so the union
+    # by stamp kept them beside the days they cover. One bar a trading day stands; a real weekend bar stays.
+    kept, labels_kept, aside = daily_bars.tidy([bars[t] for t in sorted(bars)], tv_symbol, [sources[t] for t in sorted(bars)])
+    bars, sources = {row[0]: row for row in kept}, {row[0]: label for row, label in zip(kept, labels_kept)}
     times = sorted(bars)
     unique = sorted(set(sources.values()))
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -104,7 +111,7 @@ def merged_document(old, rows, symbol, tv_symbol, provider):
     out["market_history_quality"] = {
         "contract":"market-bank-custody.v1", "status":"provider_history_unqualified",
         "sources":unique, "legacy_rows":sum(sources[t] == "legacy:unverified" for t in times),
-        "new_rows":len(rows), "revised_rows":revised,
+        "new_rows":len(rows), "revised_rows":revised, "rows_set_aside":len(aside),
         "retrieved_rows_sha256":hashlib.sha256(json.dumps(rows,separators=(",",":"),allow_nan=False).encode()).hexdigest(),
         "hash_scope":"parsed provider rows; not original upstream response",
         "provider_identity_verified":False, "cross_provider_equivalence_verified":False,

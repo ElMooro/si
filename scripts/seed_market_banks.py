@@ -28,6 +28,7 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "aws", "shared"))
 sys.path.insert(0, os.path.join(HERE, "..", "aws", "lambdas", "justhodl-tv-bars", "source"))
 from market_history_integrity import merged_document, valid_bar  # noqa: E402
 from refresh_market_banks import BUCKET, NY, session_ts  # noqa: E402

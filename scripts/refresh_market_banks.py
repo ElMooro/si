@@ -31,6 +31,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "aws", "shared"))
 sys.path.insert(0, os.path.join(HERE, "..", "aws", "lambdas", "justhodl-tv-bars", "source"))
 from market_history_integrity import merged_document, read_bank, valid_bar  # noqa: E402
 
@@ -57,6 +58,10 @@ def session_ts(day):
     return int(d.timestamp())
 
 
+def day_of(row):
+    return datetime.fromtimestamp(row[0], tz=NY).strftime("%Y-%m-%d")
+
+
 def polygon_row(day, r):
     """Polygon grouped-daily result -> bank row [ts, o, h, l, c, v] or None if invalid."""
     try:
@@ -67,7 +72,7 @@ def polygon_row(day, r):
     return row if valid_bar(row) else None
 
 
-def plan_append(doc, sessions, ticker, earliest=None):
+def plan_append(doc, sessions, ticker, earliest=None, missing=()):
     """New rows for one bank: sessions after its last bar, identity-guarded. Returns (rows, reason)."""
     bars = doc.get("bars") or []
     if not bars:
@@ -75,9 +80,12 @@ def plan_append(doc, sessions, ticker, earliest=None):
     last_ts, last_close = bars[-1][0], bars[-1][4]
     last_day = datetime.fromtimestamp(last_ts, tz=NY).strftime("%Y-%m-%d")
     rows = []
+    hole = min((d for d in missing if d > last_day), default=None)
     for day in sorted(sessions):
         if day <= last_day:
             continue
+        if hole and day > hole:
+            break                        # a session nobody could give: the ones after it wait for it
         r = sessions[day].get(ticker)
         if r is None:
             continue
@@ -85,7 +93,7 @@ def plan_append(doc, sessions, ticker, earliest=None):
         if row:
             rows.append(row)
     if not rows:
-        return [], "current" if last_day >= max(sessions or [""]) else "no polygon rows"
+        return [], "current" if last_day >= max(sessions or [""]) else "waiting for %s" % hole if hole else "no polygon rows"
     # never leave a hole: every weekday between the bank's last bar and the first new row must have been fetched
     # (a fetched weekday with no row is a holiday or a halt, not a hole)
     if earliest:
@@ -117,6 +125,58 @@ def fetch_grouped(day, key):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "justhodl/1.0"}), timeout=90) as r:
         data = json.loads(r.read())
     return {x["T"]: x for x in (data.get("results") or []) if x.get("T")}
+
+
+# 2026-12-24: the run of Dec 23's close was refused on every date (HTTP 429: 25 questions in a few seconds on a plan that allows
+# five a minute) and no bank moved. The warehouse holds the same whole-market files, so they are read first; the provider is asked
+# only for a session that is not there yet, slowly, and not again after a refusal.
+GROUPED_KEY = "data/warm/polygon-full/grouped/%s/%s.json.gz"
+US_EOD_MANIFEST = "data/warm/us-eod/manifest.json"
+WHOLE_MARKET_MIN = 5000
+CALL_GAP_S = 13
+STAND_IN = "fmp-eod-bulk:stand-in"
+
+
+def warehouse_json(s3, key):
+    try:
+        raw = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+        return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def warehouse_grouped(s3, day):
+    """One session's whole-market file as the warehouse holds it: ({ticker: row}, stand_in), or (None, False)."""
+    doc = warehouse_json(s3, GROUPED_KEY % (day[:4], day))
+    rows = {x["T"]: x for x in (doc or {}).get("results") or [] if isinstance(x, dict) and x.get("T")} if isinstance(doc, dict) else {}
+    return (rows, bool(doc.get("stand_in"))) if len(rows) >= WHOLE_MARKET_MIN else (None, False)
+
+
+def gather_sessions(s3, days, key, ask=None, sleep=time.sleep):
+    """-> ({day: rows}, days that came from the stand-in, days nobody could give). A day the provider answers with no rows, or the
+    warehouse calls no session, is a holiday. days newest first."""
+    ask = ask or fetch_grouped
+    none = set((warehouse_json(s3, US_EOD_MANIFEST) or {}).get("no_session") or [])
+    sessions, stand_in, asked, missing, refused = {}, set(), [], set(), False
+    for day in days:
+        rows, stand = warehouse_grouped(s3, day)
+        if rows is None and day not in none and key and not refused:
+            if asked:
+                sleep(CALL_GAP_S)
+            asked.append(day)
+            try:
+                rows = ask(day, key)
+            except Exception as e:  # noqa: BLE001
+                refused = True
+                print("grouped %s: %s %s" % (day, type(e).__name__, str(e)[:80]))
+        if rows is None and day not in none:
+            missing.add(day)
+        if rows:
+            sessions[day] = rows
+            if stand:
+                stand_in.add(day)
+        print("grouped %s: %d tickers%s" % (day, len(rows or {}), " (warehouse)" if rows and day not in asked else ""))
+    return sessions, stand_in, missing
 
 
 def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False):
@@ -178,22 +238,11 @@ def main():
         Name="/justhodl/polygon/api-key", WithDecryption=True)["Parameter"]["Value"]
 
     now_ny = datetime.now(NY)
-    sessions = {}
     attempted = trading_days(a.days)
     earliest = min(attempted)
-    for day in attempted:
-        # today's session only once it has closed (grouped-daily is final after the close)
-        if day == now_ny.strftime("%Y-%m-%d") and (now_ny.hour, now_ny.minute) < (16, 20):
-            continue
-        try:
-            rows = fetch_grouped(day, key)
-        except Exception as e:  # noqa: BLE001
-            print("grouped %s: %s %s" % (day, type(e).__name__, str(e)[:80]))
-            continue
-        if rows:
-            sessions[day] = rows
-        print("grouped %s: %d tickers" % (day, len(rows)))
-        time.sleep(0.3)
+    # today's session only once it has closed (grouped-daily is final after the close)
+    days = [d for d in attempted if d != now_ny.strftime("%Y-%m-%d") or (now_ny.hour, now_ny.minute) >= (16, 20)]
+    sessions, stand_in, missing = gather_sessions(s3, days, key)
     if not sessions:
         print("no sessions available; nothing to do")
         return 0
@@ -201,7 +250,8 @@ def main():
     idx = json.loads(s3.get_object(Bucket=BUCKET, Key=INDEX_KEY)["Body"].read())
     only = {x.strip() for x in a.only.split(",") if x.strip()}
     report = {"started": datetime.now(timezone.utc).isoformat(timespec="seconds"), "sessions": sorted(sessions),
-              "source": "polygon grouped-daily (adjusted=true), APR-0001 provider", "updated": {}, "skipped": {}}
+              "source": "the warehouse's whole-market files (polygon grouped-daily, adjusted=true, APR-0001 provider; FMP's stand-in where marked)",
+              "stand_in": sorted(stand_in), "missing": sorted(missing), "updated": {}, "skipped": {}}
     updates = {}
     todo = sorted((idx.get("symbols") or {}).items())
     # banks present in the universe folder but missing from the index (they still feed /quote via the series cache)
@@ -228,7 +278,7 @@ def main():
         bkey = (meta or {}).get("key") or "data/warm/tv-bars/universe/%s.json.gz" % re.sub(r"[^A-Za-z0-9_.\-!]", "__", sym)
         try:
             doc = read_bank(s3, BUCKET, bkey)
-            rows, why = plan_append(doc, sessions, t, earliest)
+            rows, why = plan_append(doc, sessions, t, earliest, missing)
             if not rows:
                 report["skipped"][sym] = why
                 try:   # bank already current (e.g. an earlier run): still bring a lagging series cache up to it
@@ -238,8 +288,12 @@ def main():
                 except Exception:  # noqa: BLE001
                     pass
                 continue
-            new = merged_document(doc, rows, doc.get("symbol") or sym, doc.get("tv_symbol") or sym,
-                                  "polygon-grouped-daily:" + datetime.fromtimestamp(rows[-1][0], tz=NY).strftime("%Y-%m-%d"))
+            new = doc
+            for stand in (False, True):
+                part = [x for x in rows if (day_of(x) in stand_in) is stand]
+                if part:
+                    new = merged_document(new, part, doc.get("symbol") or sym, doc.get("tv_symbol") or sym,
+                                          STAND_IN if stand else "polygon-grouped-daily:" + day_of(part[-1]))
             if not a.dry_run:
                 s3.put_object(Bucket=BUCKET, Key=bkey, Body=gzip.compress(json.dumps(new).encode()),
                               ContentType="application/gzip", CacheControl="public, max-age=900")

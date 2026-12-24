@@ -2,6 +2,7 @@
  * A missing interval is not fabricated from daily candles. Vendor requests
  * are permitted only for an empty bank or an explicit forming-session tail.
  */
+import {ownDays} from './currency-days.js';
 const DAY = 86400;
 
 // Typed quantities stay distinct from missing, invalid and conflicting aliases.
@@ -176,7 +177,7 @@ export function yahooResultToBars(data) {
       });
     }
   }
-  return bars;
+  return ownDays(bars, res && res.meta);
 }
 
 export function binanceKlinesToBars(rows) {

@@ -24,6 +24,31 @@ class T(unittest.TestCase):
         self.assertEqual(why, "append 1")
         self.assertEqual(rows, [[m.session_ts("2026-10-05"), 333.0, 334.5, 330.0, 332.89, 10.0]])
 
+    def test_the_warehouse_is_read_first_and_a_refusal_ends_the_asking(self):
+        import gzip, io, json
+        whole = [{"T": "T%d" % i, "o": 1, "h": 1, "l": 1, "c": 1, "v": 1} for i in range(m.WHOLE_MARKET_MIN)]
+        held = {m.GROUPED_KEY % ("2026", "2026-12-23"): {"results": whole}, m.GROUPED_KEY % ("2026", "2026-12-21"): {"results": whole, "stand_in": True},
+                m.US_EOD_MANIFEST: {"no_session": {"2026-12-25": 1}}}
+
+        class S3:
+            def get_object(self, Bucket, Key):
+                return {"Body": io.BytesIO(gzip.compress(json.dumps(held[Key]).encode()))}
+        asked, slept = [], []
+
+        def ask(day, key):
+            asked.append(day)
+            raise RuntimeError("HTTP Error 429")
+        got, stand_in, missing = m.gather_sessions(S3(), ["2026-12-25", "2026-12-24", "2026-12-23", "2026-12-22", "2026-12-21"], "k", ask, slept.append)
+        self.assertEqual(sorted(got), ["2026-12-21", "2026-12-23"])
+        self.assertEqual((asked, slept), (["2026-12-24"], []))                  # one refusal, no second question
+        self.assertEqual((stand_in, missing), ({"2026-12-21"}, {"2026-12-24", "2026-12-22"}))
+
+    def test_nothing_is_added_past_a_missing_session(self):
+        s = {d: {"AAPL": {"o": 333, "h": 334.5, "l": 330, "c": 332.89, "v": 10}} for d in ("2026-10-05", "2026-10-07")}
+        rows, why = m.plan_append(BANK, s, "AAPL", missing={"2026-10-06"})
+        self.assertEqual([m.day_of(x) for x in rows], ["2026-10-05"])
+        self.assertEqual(m.plan_append(BANK, {"2026-10-07": s["2026-10-07"]}, "AAPL", missing={"2026-10-06"}), ([], "waiting for 2026-10-06"))
+
     def test_identity_guard_and_invalid_rows(self):
         s = {"2026-10-05": {"AAPL": {"o": 33, "h": 34, "l": 32, "c": 33.3, "v": 1}}}
         rows, why = m.plan_append(BANK, s, "AAPL")

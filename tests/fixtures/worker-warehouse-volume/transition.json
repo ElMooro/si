@@ -1,7 +1,7 @@
 {
   "path": "cloudflare/workers/justhodl-data-proxy/src/warehouse-ohlc.js",
   "source_sha256": "3ee22a32a1cdd9a30c968012fcb3d4dda93308af576bae5b573270b4d1927202",
-  "candidate_sha256": "a3320f85c7827938a592f1396c74a419b8065d5516c694bbd9282f0920e72f66",
+  "candidate_sha256": "c60c10ba13cd38bf5802cf31666433d9b70a779c66ef1eef7828c5199001a80e",
   "replacements": [
     {
       "before": "const DAY = 86400;",
@@ -38,6 +38,14 @@
     {
       "before": "value: +b[5] || 0",
       "after": "value: binanceVolume(b[5])"
+    },
+    {
+      "before": " * are permitted only for an empty bank or an explicit forming-session tail.\n */\nconst DAY = 86400;\n",
+      "after": " * are permitted only for an empty bank or an explicit forming-session tail.\n */\nimport {ownDays} from './currency-days.js';\nconst DAY = 86400;\n"
+    },
+    {
+      "before": "        value: measuredVolume(q.volume && q.volume[i])\n      });\n    }\n  }\n  return bars;\n}",
+      "after": "        value: measuredVolume(q.volume && q.volume[i])\n      });\n    }\n  }\n  return ownDays(bars, res && res.meta);\n}"
     }
   ],
   "documentation": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market#klinecandlestick-data",
