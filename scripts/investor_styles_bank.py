@@ -26,16 +26,16 @@ LARGEST, FIRST_MONTH, FIRST_DAY, SHARDS = 1500, "1998-12", "1997-12-01", 16
 KEEP = ("Domestic Common Stock", "Domestic Common Stock Primary Class")
 FS = ("datekey", "reportperiod", "revenue", "ebit", "ebitda", "netinc", "netinccmn", "epsdil", "eps", "shareswadil", "dps", "ncfo", "capex", "assets", "assetsc", "liabilities",
       "liabilitiesc", "equity", "debt", "cashneq", "intangibles", "inventory", "receivables", "gp", "ncfdiv", "ncfcommon")
-_S3 = None
+_S3 = {}
 
 
 def s3():
-    global _S3
-    if _S3 is None:
+    """one client a process: a connection must not be shared with a forked worker"""
+    if os.getpid() not in _S3:
         import boto3
         from botocore.config import Config
-        _S3 = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=48, retries={"max_attempts": 8}))
-    return _S3
+        _S3[os.getpid()] = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=48, retries={"max_attempts": 8}))
+    return _S3[os.getpid()]
 
 
 def raw(key):
