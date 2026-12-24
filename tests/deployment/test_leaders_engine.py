@@ -105,7 +105,7 @@ def test_sources_and_their_cadence_words():
     mod = engine()
     ent = entries()
     pins = {"justhodl-bank-factors": ("scheduler", "justhodl-bank-factors-daily"), "justhodl-polygon-eod": ("scheduler", "justhodl-polygon-eod-daily"), "justhodl-13f-book": ("scheduler", "justhodl-13f-book-daily"),
-            "justhodl-etf-global-desk": ("events", "justhodl-etf-global-desk-daily"), "justhodl-etf-fund-flows": ("events", "justhodl-etf-fund-flows-daily"), "justhodl-polygon-bank": ("scheduler", "justhodl-polygon-bank-daily"),
+            "justhodl-etf-global-desk": ("events", "justhodl-etf-global-desk-daily"), "justhodl-etf-universe": ("scheduler", "justhodl-etf-universe-daily"), "justhodl-polygon-bank": ("scheduler", "justhodl-polygon-bank-daily"),
             "justhodl-fmp-walker": ("scheduler", "justhodl-fmp-walker-daily"), "justhodl-phase-detector": ("scheduler", "justhodl-phase-detector-daily"), "justhodl-bottom": ("scheduler", "justhodl-bottom-daily")}
     assert {s["engine"] for s in mod.SOURCES} == set(pins), "every source engine is pinned to its schedule"
     for s in mod.SOURCES:
@@ -115,7 +115,7 @@ def test_sources_and_their_cadence_words():
         assert e["state"] == "ENABLED" and s["expected_h"] >= 24 and s["key"].startswith("data/")
     by = {(s["engine"], s["key"]) for s in mod.SOURCES}
     for pair in (("justhodl-polygon-eod", "data/warm/polygon-full/eod/manifest.json"), ("justhodl-13f-book", "data/13f-tickers.json"), ("justhodl-13f-book", "data/13f-book.json"),
-                 ("justhodl-etf-global-desk", "data/etf-desk-research.json"), ("justhodl-etf-fund-flows", "data/provider-fund-flow-research.json")):
+                 ("justhodl-etf-global-desk", "data/etf-desk-research.json"), ("justhodl-etf-universe", "data/etf-universe.json")):
         assert pair in by, pair
     assert "daily 03:50 UTC" in (ROOT / "jh-leaders.js").read_text(encoding="utf-8"), "the page prints this desk's own schedule"
 

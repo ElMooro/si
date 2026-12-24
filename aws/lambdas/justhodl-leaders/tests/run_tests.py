@@ -22,7 +22,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "source")
 SHARED = os.path.join(HERE, "..", "..", "..", "shared")
-sys.path[:0] = [SRC]
+sys.path[:0] = [SRC, os.path.join(SRC, "..", "..", "..", "shared")]
 BEGUN = []
 sys.modules["chain_guard"] = SimpleNamespace(begin=lambda event, context=None: BEGUN.append(event) or 0)
 for name in ("boto3", "botocore", "botocore.config"):

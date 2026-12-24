@@ -52,11 +52,12 @@ import chain_guard          # the fleet-wide trigger cap: every engine start is 
 import fmp_bank             # aws/shared: the FMP warehouse layout (the insider feed's root)
 import industry_etf_catalog  # aws/shared: the reviewed industry -> ETF map
 import polygon_bankfirst    # aws/shared: the Polygon EOD bank's layout (ROOT, MANIFEST, FIELDS); rows are read here, thread-safely
+import universe_flow        # aws/shared: a fund's flow from the issuers' daily figures (the paid history stopped on 2026-12-09)
 
 import leaders_patterns as P
 import leaders_tape as T
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 CONTRACT = "leaders.v1"
 ENGINE = "justhodl-leaders"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -95,7 +96,7 @@ SOURCES = [
     {"engine": "justhodl-13f-book", "key": TICKERS_KEY, "role": "13F cohort read per ticker", "schedule": "daily 16:37 UTC + hand-off", "expected_h": 24},
     {"engine": "justhodl-13f-book", "key": BOOK_KEY, "role": "13F cohort money by industry", "schedule": "daily 16:37 UTC + hand-off", "expected_h": 24},
     {"engine": "justhodl-etf-global-desk", "key": DESK_KEY, "role": "native ETF desk: reported fund flows (116 funds)", "schedule": "daily 23:05 UTC", "expected_h": 24},
-    {"engine": "justhodl-etf-fund-flows", "key": CANON_KEY, "role": "canonical 300-fund flow packet (ETF Global via Massive/Polygon)", "schedule": "daily 22:00 UTC", "expected_h": 24},
+    {"engine": "justhodl-etf-universe", "key": "data/etf-universe.json", "role": "fund flows from the issuers' daily share counts, one file per fund", "schedule": "daily 12:12 UTC", "expected_h": 24},
     {"engine": "justhodl-polygon-bank", "key": "data/warm/polygon-bank/manifest.json", "role": "per-fund ETF Global flow histories, the split reference file, ticker-change events", "schedule": "daily 22:41 UTC", "expected_h": 24},
     {"engine": "justhodl-fmp-walker", "key": "data/warm/fmp/manifest.json", "role": "insider (Form 4) feed, one file per filing day; the symbol-change list", "schedule": "daily 23:27 UTC", "expected_h": 24},
     {"engine": "justhodl-phase-detector", "key": PHASE_KEY, "role": "Wyckoff phase per ticker (corroboration)", "schedule": "daily 23:42 UTC", "expected_h": 24},
@@ -998,6 +999,22 @@ def build(s3, now, log=print, remaining_s=300.0):
                 bank_reads[why] += 1
             elif why:
                 errors.append({"input": "polygon-bank-flow", "ticker": t, "error": why})
+    # the paid history stopped on 2026-12-09: a fund with nothing current gets the issuer's own daily figures
+    bank_reads["universe_filled"] = 0
+    late = [t for t in sorted(etf_meta) if not (flows.get(t) or {}).get("current")]
+
+    def universe_one(t):
+        try:
+            return t, universe_flow.read(s3, S3_BUCKET, t, bank_last), None
+        except Exception as exc:  # noqa: BLE001
+            return t, None, type(exc).__name__
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for t, fl, why in pool.map(universe_one, late):
+            if fl and (fl["current"] or t not in flows):
+                flows[t] = fl
+                bank_reads["universe_filled"] += 1 if fl["current"] else 0
+            elif why:
+                errors.append({"input": "etf-universe-flow", "ticker": t, "error": why})
     insiders, insider_meta = read_insiders(s3, set(meta_by), now.date(), INSIDER_DAYS, deadline)
     phases = (phase or {}).get("phases_all") or {}
     bottom_by = {}

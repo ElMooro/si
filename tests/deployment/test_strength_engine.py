@@ -60,7 +60,7 @@ def test_sources_and_their_cadence_words():
     mod = load_engine()
     ent = entries()
     pins = {"justhodl-polygon-eod": ("scheduler", "justhodl-polygon-eod-daily"), "justhodl-etf-global-desk": ("events", "justhodl-etf-global-desk-daily"),
-            "justhodl-etf-fund-flows": ("events", "justhodl-etf-fund-flows-daily"), "justhodl-13f-book": ("scheduler", "justhodl-13f-book-daily")}
+            "justhodl-etf-universe": ("scheduler", "justhodl-etf-universe-daily"), "justhodl-13f-book": ("scheduler", "justhodl-13f-book-daily")}
     by = {s["engine"]: s for s in mod.SOURCES}
     for engine, (kind, name) in pins.items():
         e = ent[(kind, name)]

@@ -20,7 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "source")
 SHARED = os.path.join(HERE, "..", "..", "..", "shared")
-sys.path[:0] = [SRC]
+sys.path[:0] = [SRC, os.path.join(SRC, "..", "..", "..", "shared")]
 BEGUN = []
 sys.modules["chain_guard"] = SimpleNamespace(begin=lambda event, context=None: BEGUN.append(event) or 0)
 for name in ("boto3", "botocore", "botocore.config"):
@@ -190,6 +190,7 @@ def seed():
                          "funds": {"SPY": desk_fund("SPY", 5e9, 2e9, 1.5e9), "QQQ": desk_fund("QQQ", 2.4e8, 5.7e9, 3.9e9, aligned=False, own_end="2026-10-30"),
                                    "GLD": desk_fund("GLD", -1.4e8, -3.2e7, -1.9e9), "TLT": desk_fund("TLT", 8e8, 1.2e9, -1.4e9, eligible=False),
                                    "XLE": desk_fund("XLE", 0, 0, 0, valid="2026-11-03T00:00:00+00:00")}})
+    s3.put("data/etf-universe.json", {"generated_at": "2026-11-03T12:16:00+00:00"})
     s3.put(lf.CANON_KEY, {"contract": "provider-fund-flow-research.v1", "generated_at": "2026-11-03T22:01:03+00:00", "reference": {"end_date": "2026-11-02"},
                           "funds": {"SIVR": desk_fund("SIVR", 1e6, 5e6, 2e7)["flows"], "IBIT": desk_fund("IBIT", 1e8, 4e8, 9e8)["flows"]}})
     s3.put(lf.LEADERS_KEY, {"engine": "justhodl-leaders", "generated_at": "2026-11-04T03:51:00+00:00", "industries": [
@@ -348,6 +349,19 @@ def test_flows_desk_and_canonical():
     assert lf.window_of({"status": "incomplete"}) is None and lf.window_of(None) is None
 
 
+def test_a_fund_with_no_current_flow_reads_the_issuers_figures():
+    s3 = seed()
+    for key in (lf.DESK_KEY, lf.CANON_KEY):                   # the paid history ended: nothing of it is current
+        doc = json.loads(s3.store[key])
+        doc["funds"].pop("GLD", None)
+        s3.put(key, dict(doc, funds=dict(doc["funds"], GLD={"flows": {}, "quality": {}})))
+    days = [(datetime(2026, 9, 28) + timedelta(days=i)).date().isoformat() for i in range(36)]
+    s3.put("data/etf-universe/f/GLD.json", {"t": "GLD", "aum": 5e10, "series_columns": ["date", "flow_usd", "shares", "nav", "source"], "series": [[d, 1e6, 1, 1.0, "issuer"] for d in days]})
+    out = lf.build(s3, NOW)
+    gld = next(r for r in out["rows"] if r["ticker"] == "GLD")["flow"]
+    assert gld["source"] == "etf-universe" and gld["current"] and gld["w5"]["usd"] == 5e6 and gld["w5"]["pct_aum"] == 0.01
+
+
 def test_universe_assembly_and_ranks():
     f13 = lf.f13_rows(json.loads(seed().store[lf.TICKERS_KEY]))
     assert f13["NVDA"]["stance"] == "ACCUMULATING" and f13["NVDA"]["n_holders"] == 40 and f13["AAPL"]["holder_delta"] == -1 and f13["SPY"]["kind"] == "fund"
@@ -367,7 +381,7 @@ def test_universe_assembly_and_ranks():
 
 def test_build_rows_boards_flows_and_13f():
     s3, out = built()
-    assert out["contract"] == "strength.v1" and out["version"] == "1.1.0" and out["as_of"] == DATES[-1].isoformat() and out["benchmark"]["ticker"] == "SPY"
+    assert out["contract"] == "strength.v1" and out["version"] == "1.1.1" and out["as_of"] == DATES[-1].isoformat() and out["benchmark"]["ticker"] == "SPY"
     assert out["benchmark"]["sessions"] == 300 and out["benchmark"]["h"]["q"] is not None and out["universe"]["n"] == len({t for items in lf.SLEEVES.values() for t, _ in items}) + 8
     by = {r["ticker"]: r for r in out["rows"]}
     # unbanked desk names carry no row; the bank manifest's last session is the as-of
@@ -410,7 +424,7 @@ def test_build_rows_boards_flows_and_13f():
     assert by["COIL"]["coil"]["contraction"] < 0.1 and by["GLD"]["coil"]["contraction"] <= 0.6
     assert all("spark" in by[t] for t in ("NVDA", "AAPL", "QQQ", "GLD", "LAGG")) and "spark" in by["COIL"] and len(by["NVDA"]["spark"]) == 60
     # sources and observability
-    assert [s["engine"] for s in out["sources"]] == ["justhodl-polygon-eod", "justhodl-etf-global-desk", "justhodl-etf-fund-flows", "justhodl-13f-book", "justhodl-leaders", "justhodl-polygon-bank"]
+    assert [s["engine"] for s in out["sources"]] == ["justhodl-polygon-eod", "justhodl-etf-global-desk", "justhodl-etf-universe", "justhodl-13f-book", "justhodl-leaders", "justhodl-polygon-bank"]
     assert all(s["tier"] == "fresh" for s in out["sources"] if s["engine"] != "justhodl-leaders") and out["n_errors"] == 0 and out["sleeves"]["METAL"][0] == {"ticker": "GLD", "name": "Gold"}
     assert out["universe"]["scopes"]["etf-desk"] == 5 and out["universe"]["scopes"]["sp500"] == 9 and out["universe"]["scopes"]["13f"] == 3 and out["universe"]["scopes"]["desk"] >= 160
     # 1.0.7: asset classes on every row, in-class percentiles, the class board, the thesis block
@@ -494,7 +508,7 @@ def test_a_thin_day_is_not_a_session():
         s3.put(lf.bank_key(tk), {"rows": rows + [[sat_ms, c, c, c, c, 100.0, c, 1]]})
     logs = []
     out = lf.build(s3, NOW, log=logs.append)
-    assert out["version"] == lf.VERSION == "1.1.0" and out["as_of"] == fri and out["bank"]["last_session"] == fri and out["bank"]["manifest_last_session"] == s_iso
+    assert out["version"] == lf.VERSION == "1.1.1" and out["as_of"] == fri and out["bank"]["last_session"] == fri and out["bank"]["manifest_last_session"] == s_iso
     assert out["bank"]["thin_days"] == [{"day": s_iso, "tickers": 2, "of": 11, "benchmark": False}] and out["benchmark"]["as_of"] == fri
     assert any("set aside as thin" in str(m) for m in logs)
     by, by0 = {r["ticker"]: r for r in out["rows"]}, {r["ticker"]: r for r in base["rows"]}

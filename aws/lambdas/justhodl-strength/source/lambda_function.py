@@ -88,12 +88,13 @@ import boto3
 import chain_guard          # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
 import polygon_bankfirst    # aws/shared: the Polygon EOD bank's layout (ROOT, MANIFEST, FIELDS); rows are read here, thread-safely
 import fmp_bank             # aws/shared: the FMP warehouse reader (profiles, walker lists) - S3 only
+import universe_flow        # aws/shared: a fund's flow from the issuers' daily figures (the paid history stopped on 2026-12-09)
 try:
     import etf_desk_catalog  # aws/shared: the configured ETF desk (116 funds)
 except Exception:  # noqa: BLE001
     etf_desk_catalog = None
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 CONTRACT = "strength.v1"
 ENGINE = "justhodl-strength"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -258,7 +259,7 @@ F13_COLUMNS = ["n_holders", "n_prior_holders", "holder_delta", "value_usd", "val
 SOURCES = [
     {"engine": "justhodl-polygon-eod", "key": "data/warm/polygon-full/eod/manifest.json", "role": "daily bars (grouped daily folded per ticker)", "schedule": "daily 03:10 UTC", "expected_h": 24},
     {"engine": "justhodl-etf-global-desk", "key": DESK_KEY, "role": "native ETF desk: reported fund flows, profiles, holdings", "schedule": "daily 23:05 UTC", "expected_h": 24},
-    {"engine": "justhodl-etf-fund-flows", "key": CANON_KEY, "role": "canonical 300-fund flow packet (ETF Global via Massive/Polygon)", "schedule": "daily 22:00 UTC", "expected_h": 24},
+    {"engine": "justhodl-etf-universe", "key": "data/etf-universe.json", "role": "fund flows from the issuers' daily share counts, one file per fund", "schedule": "daily 12:12 UTC", "expected_h": 24},
     {"engine": "justhodl-13f-book", "key": TICKERS_KEY, "role": "13F cohort read per ticker", "schedule": "daily 16:37 UTC + hand-off", "expected_h": 24},
     {"engine": "justhodl-leaders", "key": LEADERS_KEY, "role": "industry table: every FMP industry's five largest vs the S&P 500 (industry confirmation)", "schedule": "daily 03:50 UTC", "expected_h": 30},
     {"engine": "justhodl-polygon-bank", "key": "data/warm/polygon-bank/manifest.json", "role": "Polygon's split reference file (monthly windows: execution date, split_from / split_to)", "schedule": "daily 22:41 UTC", "expected_h": 30},
@@ -1606,6 +1607,18 @@ def build(s3, now, log=print, remaining_s=300.0):
     if canon:
         for t, v in flows_from_canonical(canon, now_iso).items():
             flows.setdefault(t, v)
+    # the paid history stopped on 2026-12-09: a fund with nothing current gets the issuer's own daily figures
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        def universe_one(t):
+            try:
+                return t, universe_flow.read(s3, S3_BUCKET, t, bank_last), None
+            except Exception as exc:  # noqa: BLE001
+                return t, None, type(exc).__name__
+        for t, v, why in pool.map(universe_one, sorted(t for t, v in flows.items() if not v["current"])):
+            if v and v["current"]:
+                flows[t] = dict(v, processed=v["effective"], reference_end=v["effective"], aligned={"1": True, "5": True, "21": True}, status="issuer_daily_figures")
+            elif why:
+                errors.append({"input": "etf-universe-flow", "ticker": t, "error": why})
     tbl, tbl_mod, tbl_err = optional(s3, TICKERS_KEY)
     f13 = f13_rows(tbl) if tbl else {}
     leaders_doc, leaders_mod, leaders_err = optional(s3, LEADERS_KEY)

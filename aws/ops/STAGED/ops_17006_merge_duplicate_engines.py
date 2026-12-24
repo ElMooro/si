@@ -73,6 +73,19 @@ def main():
         res = lam.invoke(FunctionName="justhodl-risk-sizer", Payload=b'{"validate_only": true}')
         out = res["Payload"].read().decode("utf-8", "replace")
         check(not res.get("FunctionError"), "risk sizer with the two week limit on the debate answers: %s" % out[:200])
+        # the leaders and strength desks take fund flows from the issuers' daily figures before the engine of the ended source stops
+        for fn, key in (("justhodl-leaders", "data/leaders.json"), ("justhodl-strength", "data/strength.json")):
+            put(fn)
+            was = s3.head_object(Bucket=B, Key=key)["LastModified"]
+            lam.invoke(FunctionName=fn, InvocationType="Event", Payload=b"{}")
+            end = time.time() + 420
+            while time.time() < end and s3.head_object(Bucket=B, Key=key)["LastModified"] == was:
+                time.sleep(10)
+            raw = s3.get_object(Bucket=B, Key=key)["Body"].read().decode()
+            n = raw.count('"source": "etf-universe", "current": true') + raw.count('"source":"etf-universe","current":true')
+            check(n > 10, "%s ran again: %d funds with a current flow from the issuers" % (fn, n))
+        if bad:
+            sys.exit(1)
         r.section("2. the engines")
         schedules = [s for p in sch.get_paginator("list_schedules").paginate() for s in p.get("Schedules", [])]
         fan = json.loads(s3.get_object(Bucket=B, Key="config/fanout-manifest.json")["Body"].read())
