@@ -26,8 +26,8 @@ def ridge(lam):
     def fit(X, y, seed=0):
         X = _fill(X)
         mu, ym = X.mean(0), y.mean()
-        Z = X - mu
-        K = Z @ Z.T
+        Z = (X - mu).astype(np.float32)
+        K = (Z @ Z.T).astype(np.float64)
         a = np.linalg.solve(K + lam * np.trace(K) / len(y) * np.eye(len(y)), y - ym)
         w = Z.T @ a
         f = lambda N: (_fill(N) - mu) @ w + ym  # noqa: E731
@@ -36,15 +36,26 @@ def ridge(lam):
     return fit
 
 
+def screen(X, y, k):
+    """the k readings that moved most with the outcome inside the lesson years (never outside them)."""
+    Z = _fill(X)
+    with np.errstate(all="ignore"):
+        c = np.abs((Z - Z.mean(0)).T @ (y - y.mean())) / (Z.std(0) * len(y) + 1e-9)
+    c[~np.isfinite(c)] = 0
+    return np.sort(np.argsort(-c)[:k])
+
+
 def trees(leaves=6, rounds=160, rate=0.03, child=60, cols=0.25, objective="regression"):
     """many small decision trees, each correcting the last (LightGBM), kept shallow because markets repeat little."""
     def fit(X, y, seed=0):
         import lightgbm as lgb
+        ix = screen(X, y, 250) if X.shape[1] > 400 else np.arange(X.shape[1])
+        X = np.asarray(X)[:, ix]
         p = dict(objective=objective, num_leaves=leaves, learning_rate=rate, min_child_samples=min(child, max(10, len(y) // 12)), feature_fraction=cols, bagging_fraction=0.7,
-                 bagging_freq=1, lambda_l2=20.0, verbosity=-1, seed=seed, num_threads=2, deterministic=True, force_row_wise=True, max_bin=63)
+                 bagging_freq=1, lambda_l2=20.0, verbosity=-1, seed=seed, num_threads=1, deterministic=True, force_row_wise=True, max_bin=63)
         b = lgb.train(p, lgb.Dataset(np.asarray(X, dtype=np.float32), label=y), num_boost_round=rounds)
-        f = lambda N: b.predict(np.asarray(N, dtype=np.float32))  # noqa: E731
-        f.booster = b
+        f = lambda N: b.predict(np.asarray(N, dtype=np.float32)[:, ix])  # noqa: E731
+        f.booster, f.ix = b, ix
         return f
     return fit
 

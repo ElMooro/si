@@ -27,10 +27,6 @@ def gather(as_of=None, log=print, with_web=True):
     return {"ser": ser, "px": px, "days": days, "X": X, "names": names, "notes": notes, "as_of": last}
 
 
-def event(x):
-    return x
-
-
 def _strain(s, days, h, win=1826, top=90, n=5):
     """does the gauge's n-reading average climb, within h days, into the top tenth of its own past five years?"""
     t, v = s.t, s.v
@@ -120,13 +116,15 @@ def own(P, t):
     return [i for i, (s, _) in enumerate(P["names"]) if s in ids]
 
 
-def compare(P, t, plans=None):
+def plans():
+    return [("plain rival: its own past", None, L.ridge(1.0))] + [(m, "everything", f) for m, f in L.METHODS.items()] + [("both together", i, L.METHODS["both together"]) for i in INPUTS if i != "everything"]
+
+
+def compare(P, t, ways=None):
     days, h = P["days"], t["h"]
     ov = max(1, h // 7)
     out = []
-    plans = plans or [("plain rival: its own past", None, L.ridge(1.0))] + [(m, i, f) for i in ("everything",) for m, f in L.METHODS.items()] + \
-        [("both together", i, L.METHODS["both together"]) for i in INPUTS if i != "everything"]
-    for name, inputs, fit in plans:
+    for name, inputs, fit in ways or plans():
         ix = own(P, t) if inputs is None else pick(P, inputs)
         if not ix:
             continue
