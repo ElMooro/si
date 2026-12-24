@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-24T04:57:14.606204+00:00",
+  "observed_at": "2026-12-24T05:02:44.492055+00:00",
   "runs": [
     {
       "id": 51511043883,
@@ -1269,16 +1269,6 @@
       "conclusion": "cancelled",
       "created_at": "2026-12-24T04:03:55Z",
       "updated_at": "2026-12-24T04:12:21Z",
-      "jobs": []
-    },
-    {
-      "id": 51505512049,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "dff5156cdc509929d19ca130d44d44d5e6663554",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-24T04:02:12Z",
-      "updated_at": "2026-12-24T04:03:56Z",
       "jobs": []
     },
     {
