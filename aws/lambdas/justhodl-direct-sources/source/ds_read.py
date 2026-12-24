@@ -3,7 +3,9 @@
 Every reader yields (native id, [[YYYY-MM-DD, value], ...]) with the date FRED uses for the same period: the first day of a
 month, quarter or year; the published day of a week or a day. wanted = the native ids to read (None reads them all)."""
 import csv
+from datetime import date
 import io
+import json
 import re
 import zipfile
 
@@ -244,21 +246,69 @@ def table_csv(raw, **kw):
     return table(csv.reader(io.StringIO(raw.decode("utf-8-sig", "replace"))), **kw)
 
 
-def sdmx_csv(raw, wanted=None, keys=None, value="OBS_VALUE", time="TIME_PERIOD"):
-    """SDMX as csv (ECB, OECD, BIS): the series key is column KEY when there is one, else the named columns joined by dots."""
-    acc = {}
-    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
-        k = r.get("KEY") or ".".join(str(r.get(c) or "") for c in keys or ())
+PLUMBING = {"DATAFLOW", "STRUCTURE", "STRUCTURE_ID", "STRUCTURE_NAME", "ACTION", "LAST UPDATE", "KEY"}
+
+
+def sdmx_csv(raw, wanted=None):
+    """SDMX as csv (ECB, OECD, BIS, Eurostat): the series key is the column KEY when there is one, else every dimension
+    before TIME_PERIOD joined by dots. A week is dated by its Friday, as FRED dates the ECB's."""
+    rd = csv.reader(io.StringIO(raw.decode("utf-8-sig", "replace")))
+    head = next(rd)
+    it, iv = head.index("TIME_PERIOD"), head.index("OBS_VALUE")
+    ks = [head.index("KEY")] if "KEY" in head else [i for i, h in enumerate(head[:it]) if h not in PLUMBING and ":" not in h]
+    acc, days = {}, {}
+    for r in rd:
+        if len(r) <= max(it, iv):
+            continue
+        k = r[ks[0]] if len(ks) == 1 else ".".join(r[i] for i in ks)
         if wanted is not None and k not in wanted:
             continue
-        t, v = str(r.get(time) or ""), num(r.get(value))
-        m = re.fullmatch(r"(\d{4})-W(\d{2})", t)
-        if m:
-            from datetime import date, timedelta
-            d = (date.fromisocalendar(int(m.group(1)), int(m.group(2)), 5)).isoformat()      # the Friday of that week
-        else:
-            d = day_of(t) or (t + "-01-01" if re.fullmatch(r"\d{4}", t) else None)
-        if d and v is not None:
-            acc.setdefault(k, {})[d] = v
+        t, v = r[it], num(r[iv])
+        if v is None:
+            continue
+        if t not in days:
+            m = re.fullmatch(r"(\d{4})-W(\d{2})", t)
+            days[t] = date.fromisocalendar(int(m.group(1)), int(m.group(2)), 5).isoformat() if m else (t + "-01-01" if re.fullmatch(r"\d{4}", t) else day_of(t))
+        if days[t]:
+            acc.setdefault(k, {})[days[t]] = v
     for k, o in acc.items():
         yield k, sorted(map(list, o.items()))
+
+
+def worldbank(raw, wanted=None):
+    """one indicator for every country: <indicator>.<ISO3>."""
+    acc = {}
+    for r in json.loads(raw)[1]:
+        k = "%s.%s" % (r["indicator"]["id"], r.get("countryiso3code") or r["country"]["id"])
+        if r.get("value") is None or (wanted is not None and k not in wanted):
+            continue
+        d = r["date"]
+        d = d + "-01-01" if len(d) == 4 else day_of(d.replace("M", "-")) or d
+        acc.setdefault(k, {})[d] = float(r["value"])
+    for k, o in acc.items():
+        yield k, sorted(map(list, o.items()))
+
+
+def eia_xls(raw, wanted=None):
+    """EIA history workbook: sheet Data 1, row 2 the source key, dates down the first column. Months are mid-month dates there."""
+    import xlrd
+    b = xlrd.open_workbook(file_contents=raw)
+    for sh in b.sheets():
+        if not sh.name.startswith("Data"):
+            continue
+        for c in range(1, sh.ncols):
+            k = str(sh.cell_value(1, c)).strip()
+            if not k or (wanted is not None and k not in wanted):
+                continue
+            out = {}
+            for r in range(3, sh.nrows):
+                v = num(sh.cell_value(r, c)) if sh.cell_value(r, c) != "" else None
+                if v is None:
+                    continue
+                y, m, d = xlrd.xldate_as_tuple(sh.cell_value(r, 0), b.datemode)[:3]
+                out["%04d-%02d-%02d" % (y, m, d)] = v
+            o = sorted(map(list, out.items()))
+            gap = sorted(date.fromisoformat(b_[0]).toordinal() - date.fromisoformat(a[0]).toordinal() for a, b_ in zip(o[-20:], o[-19:]))
+            if gap and 25 < gap[len(gap) // 2] < 40:
+                o = [[start(d, "M"), v] for d, v in o]
+            yield k, o

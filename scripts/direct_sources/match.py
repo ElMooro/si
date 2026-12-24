@@ -64,6 +64,26 @@ def fetch(job):
     return k, None, err
 
 
+OECD = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.%s?format=csvfile"
+WB = "https://api.worldbank.org/v2/country/all/indicator/%s?format=json&per_page=25000"
+EIA = "https://www.eia.gov/dnav/%s/hist_xls/%s.xls"
+WORLD = {"oecd:FINMARK": OECD % "STES,DSD_STES@DF_FINMARK,4.0/all", "oecd:INDSERV": OECD % "STES,DSD_STES@DF_INDSERV,4.3/all", "oecd:CLI": OECD % "STES,DSD_STES@DF_CLI,4.1/all",
+         "oecd:BTS": OECD % "STES,DSD_STES@DF_BTS,4.0/all", "oecd:UNE": OECD % "TPS,DSD_LFS@DF_IALFS_UNE_M,1.0/all", "oecd:KEI": OECD % "STES,DSD_KEI@DF_KEI,4.0/all",
+         "oecd:CPI": OECD % "TPS,DSD_PRICES@DF_PRICES_ALL,1.0/.M+Q.N.CPI.PA._T+_TXCP01_NRG.N.GY",
+         "bis:EER": "https://stats.bis.org/api/v1/data/WS_EER/M.N+R.B+N./all?format=csv", "bis:TC": "https://stats.bis.org/api/v1/data/WS_TC/Q./all?format=csv",
+         "ecb:FM": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR..LEV?format=csvdata", "ecb:EST": "https://data-api.ecb.europa.eu/service/data/EST?format=csvdata",
+         "ecb:ILM": "https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.T000000.Z5.Z01?format=csvdata",
+         "estat:HICP": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_midx/M.I15+I25.CP00+TOT_X_NRG_FOOD+NRG+FOOD.?format=SDMX-CSV",
+         "estat:GDP": "https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/namq_10_gdp/Q.CLV10_MNAC+CLV10_MEUR+CLV15_MEUR+CLV20_MEUR+CLV20_MNAC+CP_MNAC+CP_MEUR.SCA.B1GQ.?format=SDMX-CSV"}
+for _i in "FP.CPI.TOTL.ZG SP.POP.TOTL NY.GDP.MKTP.CD NY.GDP.PCAP.KD NY.GDP.MKTP.KD SL.UEM.TOTL.ZS SL.UEM.1524.ZS CM.MKT.LCAP.GD.ZS".split():
+    WORLD["wb:" + _i] = WB % _i
+for _g, _s in [("pet", x) for x in "RWTCd RWTCm RWTCw RBRTEd RBRTEm EMM_EPMR_PTE_NUS_DPGw EMM_EPM0_PTE_NUS_DPGw EMD_EPD2D_PTE_NUS_DPGw EER_EPMRU_PF4_RGC_DPGd EER_EPD2F_PF4_Y35NY_DPGd EER_EPJK_PF4_RGC_DPGd EER_EPLLPA_PF4_Y44MB_DPGd WCESTUS1w WCSSTUS1w WGTSTUS1w WDISTUS1w".split()] + \
+             [("ng", x) for x in "RNGWHHDd RNGWHHDw RNGWHHDm N9140US2m".split()]:
+    WORLD["eia:" + _s] = EIA % (_g, _s)
+LIB_SKIP = {"fed-board", "bea", "census-us", "cftc", "finra", "te-mirror", "coinmetrics", "cmc", "cryptoquant", "cryptovenues", "defillama", "deribit", "coinbase", "altsbtc", "occ", "sec-midas", "dtcc",
+            "taiwan-revenue", "ici-flows", "nasa", "embaskets"}
+
+
 def bls_files():
     import re
     out = {}
@@ -86,6 +106,17 @@ def read(k, p, wanted=None, names=None):
     if kind == "census":
         return R.census(open(p, "rb").read(), wanted, names)
     raw = open(p, "rb").read()
+    if kind == "lib":
+        d = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+        if names is not None:
+            names.update({i: (x.get("u"), "1", x.get("n") or "") for i, x in d.items()})
+        return ((i, [o for o in x["o"] if o[1] is not None]) for i, x in d.items() if wanted is None or i in wanted)
+    if kind in ("oecd", "bis", "ecb", "estat"):
+        return R.sdmx_csv(raw, wanted)
+    if kind == "wb":
+        return R.worldbank(raw, wanted)
+    if kind == "eia":
+        return R.eia_xls(raw, wanted)
     if k == "csv:kimw":
         t = raw.decode("latin-1").splitlines()
         i = next(i for i, x in enumerate(t) if x.lower().startswith(("date", '"date')))
