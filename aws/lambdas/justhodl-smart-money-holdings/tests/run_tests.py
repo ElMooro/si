@@ -1,95 +1,76 @@
-"""justhodl-smart-money-holdings offline tests (v1.1.0 bank fusion): per-fund holdings from the banked per-CIK quarter
-files first (with the quarter fallback), the live paginated extract only for unbanked funds and capped; the inverted
-index and noise filter unchanged.  No network, no AWS, no key.
+"""justhodl-smart-money-holdings offline tests (v2.0.0): the institutions documents re-laid by stock, same fields as before.
 
 Run: python3 aws/lambdas/justhodl-smart-money-holdings/tests/run_tests.py
 """
+from io import BytesIO
 import json
 import os
 import sys
-import types
 
+os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
+import lambda_function as L  # noqa: E402
+
+COLS = ["manager", "shares", "value_usd", "pct_of_book", "change_sh", "change_usd", "status"]
 
 
-class FakeBank(types.ModuleType):
-    files = {}
+class S3:
+    def __init__(self, files):
+        self.files, self.out = files, {}
 
-    def walker(self, dataset, entity=None, period=None, day=None, exchange=None):
-        assert dataset == "institutional-ownership-extract" and entity and period
-        return self.files.get((entity, period))
-
-
-class S3Stub:
-    def __init__(self):
-        self.written = {}
+    def get_object(self, Bucket, Key):
+        return {"Body": BytesIO(json.dumps(self.files[Key]).encode())}
 
     def put_object(self, **k):
-        self.written[k["Key"]] = json.loads(k["Body"])
+        self.out[k["Key"]] = json.loads(k["Body"])
 
 
-def boot():
-    import boto3
-    s3 = S3Stub()
-    boto3.client = lambda name, *a, **k: s3
-    sys.modules["fmp_bankfirst"] = types.ModuleType("fmp_bankfirst")
-    sys.modules["fmp_bankfirst"].install = lambda: None
-    ms = types.ModuleType("managed_secret")
-    ms.managed_secret = lambda *a, **k: "x"
-    sys.modules["managed_secret"] = ms
-    bank = FakeBank("fmp_bank")
-    sys.modules["fmp_bank"] = bank
-    sys.modules.pop("lambda_function", None)
-    import lambda_function as lf
-    lf._bank, lf.s3 = bank, s3
-    return lf, bank, s3
+def docs(stocks=600):
+    ms = [{"cik": int(c), "n": 3, "value": 10 ** 9 - i, "holdings": [["AAPL", "Apple Inc.", 10, 6 * 10 ** 8, 60.0, 0, 0, "unchanged"], [None, "Unnamed", 1, 5, 0.0, 0, 0, "new"]]}
+          for i, (c, _n) in enumerate(L.CONCENTRATED_FUNDS)]
+    ms = [m for m in ms if m["cik"] != 1835549]
+    table = {"T%d" % i: {"n": "Name %d" % i, "h": [[1067983, 1, 6_000_000, 0.01, 0, 0, "unchanged"]]} for i in range(stocks)}
+    table["AAPL"] = {"n": "Apple Inc.", "h": [[895421, 9, 9 * 10 ** 9, 1.0, 0, 0, "unchanged"], [1067983, 10, 6 * 10 ** 8, 60.0, 0, 0, "unchanged"], [2026053, 1, 10 ** 8, 7.0, 0, 0, "added"],
+                                              [921669, 0, 0, 0.0, -5, -10 ** 8, "closed"]]}
+    table["TINY"] = {"n": "Tiny", "h": [[1067983, 1, 100, 0.0, 0, 0, "unchanged"]]}
+    f = {"period": "2026-09-30", "prior": "2026-06-30", "generated_at": "g", "version": "1.3.0", "managers": ms}
+    return f, {"period": "2026-09-30", "columns": COLS, "stocks": table}
 
 
-def h(sym, value, shares=1000, cusip=None, pcs=None):
-    return {"symbol": sym, "securityCusip": cusip or sym + "CUSIP", "shares": shares, "value": value, "nameOfIssuer": sym + " Inc", "titleOfClass": "COM", "putCallShare": pcs}
+def run(f, t):
+    L.s3 = S3({L.FOLLOWED_KEY: f, L.FOLLOWED_STOCKS_KEY: t})
+    L.lambda_handler({}, None)
+    return L.s3.out[L.S3_KEY]
 
 
-def test_bank_quarter_files_first_with_fallback_and_capped_live():
-    lf, bank, s3 = boot()
-    y, q = lf.get_latest_filed_quarter()
-    y1, q1 = lf._yq_offset(y, q, 1)
-    lf.CONCENTRATED_FUNDS = [("0001067983", "Berkshire Hathaway"), ("0001336528", "Pershing Square Capital"), ("0007777777", "Unbanked A"), ("0008888888", "Unbanked B")]
-    bank.files = {("0001067983", (y, q)): [h("AAPL", 60e9), h("AAPL", 1, cusip="dupe-no"), h("KO", 25e9), h("OPT", 9e9, pcs="Call"), h("TINY", 100)],
-                  ("0001336528", (y1, q1)): [h("CMG", 2e9), h("HHH", 1.5e9)]}        # Pershing filed late: latest quarter missing, previous banked
-    bank.files[("0001067983", (y, q))][1]["securityCusip"] = "AAPLCUSIP"            # same cusip|symbol -> deduped
-    live = []
-
-    def fake_fmp(path, params="", retries=2):
-        live.append(params)
-        if "cik=0007777777" in params and "page=0" in params and f"year={y}&quarter={q}" in params:
-            return [h("LIVE", 3e9)]
-        return []
-    lf.fmp = fake_fmp
-    lf.LIVE_FUND_CAP = 1
-    rc = lf.lambda_handler({}, None)
-    out = s3.written[lf.S3_KEY]
-    assert out["version"] == "1.1.1" and out["source_used"].startswith("fmp-walker bank institutional-ownership-extract first"), out["source_used"]
-    funds = {f["cik"]: f for f in out["funds"]}
-    assert set(funds) == {"0001067983", "0001336528", "0007777777"}, funds.keys()
-    assert funds["0001067983"]["n_holdings"] == 3 and funds["0001067983"]["source"] == "fmp-walker bank"          # dupe + call option dropped, TINY kept here (noise filter is on the index)
-    assert funds["0001336528"]["as_of_quarter"] == "Q%d %d" % (q1, y1) and funds["0001336528"]["source"] == "fmp-walker bank"
-    assert funds["0007777777"]["source"] == "fmp live"
-    assert out["feed_basis"]["source_counts"] == {"fmp-walker bank": 2, "fmp live": 1, "empty: unbanked (live cap reached)": 1}, out["feed_basis"]
-    assert out["feed_basis"]["live_fund_calls"] == 1 and all("cik=0008888888" not in p for p in live), "the second unbanked fund must wait for the bank"
-    assert "AAPL" in out["holdings"] and out["holdings"]["AAPL"]["holders"][0]["pct_of_fund"] > 50 and "TINY" not in out["holdings"]   # noise filter unchanged
-    assert out["n_funds_scanned"] == 3 and json.loads(rc["body"])["n_funds"] == 3
+def test_who_holds_each_stock():
+    d = run(*docs())
+    a = d["holdings"]["AAPL"]
+    assert [h["name"] for h in a["holders"]] == ["Berkshire Hathaway", "Pershing Square Capital"], "the roster only, holders only"
+    assert (a["max_pct_of_fund"], a["n_high_conviction"], a["n_flagship"], a["issuer_name"]) == (60.0, 2, 1, "Apple Inc.")
+    assert "TINY" not in d["holdings"] and "T1" in d["holdings"]
+    assert a["holders"][0] == {"cik": "0001067983", "name": "Berkshire Hathaway", "shares": 10, "value": 6 * 10 ** 8, "pct_of_fund": 60.0}
 
 
-def test_live_extract_stands_when_the_bank_has_nothing():
-    lf, bank, s3 = boot()
-    bank.files = {}
-    lf.CONCENTRATED_FUNDS = [("0001067983", "Berkshire Hathaway")]
-    y, q = lf.get_latest_filed_quarter()
-    lf.fmp = lambda path, params="", retries=2: [h("AAPL", 60e9)] if "page=0" in params else []
-    lf.lambda_handler({}, None)
-    out = s3.written[lf.S3_KEY]
-    assert out["source_used"].startswith("fmp live extract") and out["funds"][0]["source"] == "fmp live" and out["n_symbols"] == 1
+def test_every_manager_of_the_roster_is_read():
+    d = run(*docs())
+    assert d["n_funds_scanned"] == len(L.CONCENTRATED_FUNDS) - 1 and d["no_report_this_quarter"] == ["Engine No. 1"]
+    assert d["as_of_quarter"] == "Q3 2026" and (d["year"], d["quarter"]) == (2026, 3)
+    assert d["funds"][0]["top_holdings"] == [{"symbol": "AAPL", "shares": 10, "value": 6 * 10 ** 8, "name": "Apple Inc.", "title_class": None, "pct_of_fund": 60.0}]
+
+
+def test_the_last_file_stands_when_the_source_is_short():
+    for change in ("few", "quarter"):
+        f, t = docs(10 if change == "few" else 600)
+        if change == "quarter":
+            t["period"] = "2026-06-30"
+        try:
+            run(f, t)
+        except RuntimeError as e:
+            assert "last file stands" in str(e) and L.s3.out == {}
+        else:
+            raise AssertionError(change)
 
 
 def test_every_filer_number_has_its_real_name():
@@ -99,10 +80,7 @@ def test_every_filer_number_has_its_real_name():
 
 
 if __name__ == "__main__":
-    test_bank_quarter_files_first_with_fallback_and_capped_live()
-    print("ok test_bank_quarter_files_first_with_fallback_and_capped_live")
-    test_live_extract_stands_when_the_bank_has_nothing()
-    print("ok test_live_extract_stands_when_the_bank_has_nothing")
-    test_every_filer_number_has_its_real_name()
-    print("ok test_every_filer_number_has_its_real_name")
-    print("3 tests passed")
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+    print("%d tests passed" % len(tests))

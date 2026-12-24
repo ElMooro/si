@@ -1,82 +1,27 @@
+"""justhodl-smart-money-holdings - which followed managers hold each stock (screener/smart-money-holdings.json).
+
+v2.0.0 (2026-12-24, "Fold the weak pages in"): the figures come from data/institutions/followed.json and
+/followed/stocks.json, where justhodl-institutions lays the followed managers out from the SEC's own 13F filings with
+amendments, share splits, option lines and mistyped rows set right. Until then this engine read a provider's extract:
+20 of the 64 managers a run (a live-call cap), so most of the roster was missing from the file. Same document, same
+fields: the screener, justhodl-alpha-score and justhodl-alpha-daily-brief read it unchanged.
+
+No provider is asked and nothing is started. When the institutions document cannot be read, the last file stands.
 """
-justhodl-smart-money-holdings — Smart Money × Screener Integration
-
-WHAT IT DOES
-────────────
-Builds an inverse mapping: for each stock ticker, which top concentrated
-hedge funds hold it. The screener page loads this as a sidecar and
-displays a 🐳 Smart Money column showing the top 3-5 funds holding each
-stock.
-
-WHY CONCENTRATED FUNDS ONLY
-────────────────────────────
-Vanguard/BlackRock/State Street/Fidelity are passive index trackers
-holding 4000-5000+ stocks each. Saying "Vanguard holds AAPL" is true
-for nearly every stock — no signal. The 24 funds in the curated list
-below are actively managed with concentrated positioning (Berkshire 42
-holdings, Pershing Square ~10 positions, Bridgewater ~150). Those are
-high-signal "smart money" votes.
-
-PIPELINE
-────────
-1. For each fund CIK in CONCENTRATED_FUNDS:
-   - Discover latest filed quarter (Q4 2025 currently)
-   - Paginate /stable/institutional-ownership/extract?cik=X&year=Y&quarter=Q
-   - Collect all (symbol, shares, value) records
-2. Build inverse map {symbol: [{cik, name, shares, value, rank}, ...]}
-   - Sort holders within each symbol by value desc
-3. Per-fund summary: {cik, name, n_holdings, top_holdings[10], total_value}
-4. Write to S3 at screener/smart-money-holdings.json
-
-EXPECTED METRICS
-────────────────
-- 24 funds scanned
-- ~2000-4000 unique stock symbols covered
-- 10-30 KB compressed JSON output
-- Runtime: 30-90s (paginated, 8-worker parallel)
-
-EVENTBRIDGE: cron(30 14 * * ? *) — daily 14:30 UTC, 30 min after smart-money-tracker
-
-v1.1.0 (2026-10-26, bank fusion wave 2): each fund's holdings are read first from the FMP walker bank's per-CIK
-quarter file (data/warm/fmp/institutional-ownership-extract/<cik>/<YYYY>Q<q>.json.gz - the whole extract, pages
-merged, same row shape), with the same latest-quarter + 3-quarter fallback; the live paginated extract stands as the
-fallback for funds/quarters the bank lacks and is capped per run (`source` per fund, `source_counts`, `feed_basis`).
-Noise filter, inverted index and the fund summaries are unchanged.
-"""
-
-try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
-    from fmp_bankfirst import install as _fmp_bankfirst_install
-    _fmp_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
 import json
 import os
-import threading
 import time
-import urllib.request
-import urllib.error
-from datetime import datetime, timezone, date as _date
-from concurrent.futures import ThreadPoolExecutor
-from collections import defaultdict
+from datetime import datetime, timezone
 
 import boto3
-from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-FMP_BASE = "https://financialmodelingprep.com/stable"
-S3_BUCKET = "justhodl-dashboard-live"
+S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "screener/smart-money-holdings.json"
+FOLLOWED_KEY = "data/institutions/followed.json"
+FOLLOWED_STOCKS_KEY = "data/institutions/followed/stocks.json"
+VERSION = "2.0.0"
 
 s3 = boto3.client("s3", region_name="us-east-1")
-
-try:  # v1.1.0 bank fusion: the walker's 13F extract files (no key)
-    import fmp_bank as _bank
-except Exception:  # noqa: BLE001
-    _bank = None
-VERSION = "1.1.1"
-LIVE_FUND_CAP = int(os.environ.get("SMH_LIVE_FUND_CAP", "20"))      # funds fetched live (paginated) per run, at most
-_live_budget = {"n": 0}
-_live_lock = threading.Lock()
 
 # Concentrated + active funds — high-signal positioning.
 # Expanded from 24 → 35 via probe step 452 (2026-05-11). All CIKs validated
@@ -167,312 +112,65 @@ CONCENTRATED_FUNDS = [
     ("0001993888", "Pictet Asset Management"),     # 2102 pos · $94.8B · Swiss giant
 ]
 
-# Min position size to include in inverted index. Keeps file size manageable
-# (without filter: diversified funds × thousands of holdings = bloat).
-# A $5M / 0.02% position from a $100B fund is noise, not signal.
-MIN_POSITION_VALUE = 5_000_000   # $5M absolute floor
-MIN_PCT_OF_FUND = 0.02            # 0.02% relative floor — keep if either threshold met
-
-# Pagination cap — Renaissance/Citadel can have 1000s of positions
-MAX_PAGES_PER_FUND = 30  # 30 × 100 = up to 3000 holdings/fund
-# Per-symbol cap (we keep all but limit JSON size when many funds hold)
-MAX_HOLDERS_PER_SYMBOL = 24  # all 24 funds
+# Min position size to include in the index by stock. A $5M position is kept whatever the manager's size; a smaller one
+# is kept when it is a real part of the manager's book.
+MIN_POSITION_VALUE = 5_000_000
+MIN_PCT_OF_FUND = 0.02
+MAX_HOLDERS_PER_SYMBOL = 24
 
 
-def fmp(path, params="", retries=2):
-    url = f"{FMP_BASE}/{path}?apikey={FMP_KEY}{params}"
-    for attempt in range(retries + 1):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "JustHodl-SMH/1.0"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503) and attempt < retries:
-                time.sleep(0.4 * (attempt + 1))
+def read(key):
+    return json.loads(s3.get_object(Bucket=S3_BUCKET, Key=key)["Body"].read())
+
+
+def build(followed, table):
+    """(the document, managers of the roster with no report for the quarter)."""
+    roster = {int(cik): (cik, name) for cik, name in CONCENTRATED_FUNDS}
+    assert table["columns"][:4] == ["manager", "shares", "value_usd", "pct_of_book"], table["columns"]
+    reported = {m["cik"]: m for m in followed["managers"] if m["cik"] in roster}
+    holdings, skipped = {}, 0
+    for sym, row in table["stocks"].items():
+        holders = []
+        for h in row["h"]:
+            if h[0] not in reported or not h[2]:
                 continue
-            return None
-        except Exception:
-            if attempt < retries:
-                time.sleep(0.4 * (attempt + 1))
+            if h[2] < MIN_POSITION_VALUE and (h[3] or 0) < MIN_PCT_OF_FUND:
+                skipped += 1
                 continue
-            return None
-    return None
-
-
-def get_latest_filed_quarter():
-    """Pick the most-recently fully filed quarter (>=60 days past)."""
-    now = datetime.now(timezone.utc).date()
-    quarters = []
-    for offset_y in (0, -1):
-        yy = now.year + offset_y
-        for q in (4, 3, 2, 1):
-            qend_month = q * 3
-            qend_day = 30 if qend_month in (6, 9) else 31
-            try:
-                qd = _date(yy, qend_month, qend_day)
-                if (now - qd).days >= 60:
-                    quarters.append((yy, q))
-            except ValueError:
-                pass
-    quarters.sort(key=lambda yq: (-yq[0], -yq[1]))
-    return quarters[0] if quarters else (now.year - 1, 4)
-
-
-def _yq_offset(year, quarter, delta_quarters):
-    """Return (year, quarter) shifted by delta_quarters backward."""
-    total = year * 4 + (quarter - 1) - delta_quarters
-    new_year = total // 4
-    new_quarter = (total % 4) + 1
-    return new_year, new_quarter
-
-
-def _collect_holdings(rows, all_holdings, seen_cusips):
-    """Append the extract rows that count (symbol, shares only, deduped by cusip|symbol); returns how many were new."""
-    new_count = 0
-    for h in rows:
-        if not isinstance(h, dict):
+            cik, name = roster[h[0]]
+            holders.append({"cik": cik, "name": name, "shares": h[1], "value": h[2], "pct_of_fund": h[3]})
+        if not holders:
             continue
-        cusip = h.get("securityCusip")
-        sym = h.get("symbol")
-        key = f"{cusip}|{sym}"
-        if key in seen_cusips:
-            continue
-        seen_cusips.add(key)
-        if not sym or not isinstance(sym, str) or len(sym) > 8:
-            continue
-        if h.get("putCallShare") and h["putCallShare"] not in ("", "Share", None):
-            continue
-        all_holdings.append({
-            "symbol": sym,
-            "shares": h.get("shares") or 0,
-            "value": h.get("value") or 0,
-            "name": h.get("nameOfIssuer"),
-            "title_class": h.get("titleOfClass"),
-        })
-        new_count += 1
-    return new_count
-
-
-def bank_extract(cik, year, quarter):
-    """The fund's banked extract for one quarter (pages merged, the live endpoint's row shape) or None when not banked."""
-    if _bank is None:
-        return None
-    try:
-        rows = _bank.walker("institutional-ownership-extract", cik, period=(int(year), int(quarter)))
-    except Exception:  # noqa: BLE001
-        rows = None
-    return rows if isinstance(rows, list) and rows else None
-
-
-def _live_allowed():
-    with _live_lock:
-        if _live_budget["n"] < LIVE_FUND_CAP:
-            _live_budget["n"] += 1
-            return True
-    return False
-
-
-def fetch_fund_holdings(args):
-    """All holdings for one fund: the banked quarter file first (v1.1.0), then the live paginated extract (capped).
-
-    Stage 16.6: tries up to QUARTER_FALLBACK quarters back if the latest
-    one returns empty. This catches funds that file late (e.g. Engine No. 1
-    filed Q3 2025 but not yet Q4 2025 as of session date 2026-05-12).
-    Stops at first non-empty quarter — doesn't combine across quarters.
-    """
-    cik, name, latest_year, latest_quarter = args
-    QUARTER_FALLBACK = 4  # try latest + 3 quarters back = up to 1 year of fallback
-
-    # bank first: the newest banked quarter in the fallback range
-    for delta in range(QUARTER_FALLBACK):
-        year, quarter = _yq_offset(latest_year, latest_quarter, delta)
-        rows = bank_extract(cik, year, quarter)
-        if rows is None:
-            continue
-        all_holdings, seen_cusips = [], set()
-        _collect_holdings(rows, all_holdings, seen_cusips)
-        if all_holdings:
-            all_holdings.sort(key=lambda h: -(h.get("value") or 0))
-            return {"cik": cik, "name": name,
-                    "n_holdings": len(all_holdings),
-                    "total_value": sum(h.get("value") or 0 for h in all_holdings),
-                    "as_of_year": year, "as_of_quarter": quarter,
-                    "fallback_used": delta, "source": "fmp-walker bank",
-                    "holdings": all_holdings}
-
-    if not _live_allowed():
-        return {"cik": cik, "name": name, "n_holdings": 0, "total_value": 0,
-                "as_of_year": latest_year, "as_of_quarter": latest_quarter,
-                "fallback_used": -1, "source": "unbanked (live cap reached)", "holdings": []}
-
-    for delta in range(QUARTER_FALLBACK):
-        year, quarter = _yq_offset(latest_year, latest_quarter, delta)
-        all_holdings = []
-        seen_cusips = set()
-        for page in range(MAX_PAGES_PER_FUND):
-            data = fmp("institutional-ownership/extract",
-                       f"&cik={cik}&year={year}&quarter={quarter}&page={page}")
-            if not isinstance(data, list) or not data:
-                break
-            new_count = _collect_holdings(data, all_holdings, seen_cusips)
-            if new_count == 0 or len(data) < 10:
-                break
-
-        # If this quarter had data, return it (with the actual quarter used)
-        if all_holdings:
-            all_holdings.sort(key=lambda h: -(h.get("value") or 0))
-            return {"cik": cik, "name": name,
-                    "n_holdings": len(all_holdings),
-                    "total_value": sum(h.get("value") or 0 for h in all_holdings),
-                    "as_of_year": year, "as_of_quarter": quarter,
-                    "fallback_used": delta, "source": "fmp live",
-                    "holdings": all_holdings}
-
-    # No quarter had data → return empty
-    return {"cik": cik, "name": name, "n_holdings": 0, "total_value": 0,
-            "as_of_year": latest_year, "as_of_quarter": latest_quarter,
-            "fallback_used": -1, "source": "fmp live (empty)", "holdings": []}
-
-
-def lambda_handler(event, context):
-    started = time.time()
-    year, quarter = get_latest_filed_quarter()
-    print(f"[smh] using Q{quarter} {year}")
-
-    # Fetch holdings for all funds in parallel (bank first, live capped)
-    _live_budget["n"] = 0
-    targets = [(cik, name, year, quarter) for cik, name in CONCENTRATED_FUNDS]
-    fund_results = []
-    source_counts = {}
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        for result in ex.map(fetch_fund_holdings, targets):
-            src = (result or {}).get("source") or "none"
-            if result and result["n_holdings"] > 0:
-                fund_results.append(result)
-                source_counts[src] = source_counts.get(src, 0) + 1
-            else:
-                source_counts["empty: " + src] = source_counts.get("empty: " + src, 0) + 1
-                print(f"[smh] {result['name'] if result else '?'}: 0 holdings ({src})")
-
-    print(f"[smh] fetched {sum(f['n_holdings'] for f in fund_results)} total holdings across {len(fund_results)} funds {source_counts}; live funds {_live_budget['n']}/{LIVE_FUND_CAP}")
-
-    # Build inverse mapping
-    by_symbol = defaultdict(list)
-    skipped_noise = 0
-    for fund in fund_results:
-        fund_total = fund.get("total_value") or 0
-        for h in fund["holdings"]:
-            v = h.get("value") or 0
-            # CONCENTRATION SIGNAL: what % of this fund's portfolio is this stock?
-            # 4%+ is a high-conviction bet. 10%+ is a flagship position.
-            # 0.01% is a probe / index-style holding.
-            pct_of_fund = round(v / fund_total * 100, 3) if fund_total > 0 else None
-            # SIGNAL FILTER (Stage 16.2): drop noise positions to keep sidecar small.
-            # Keep if either the $ value or the % of fund clears the floor.
-            # This filters out e.g. Citadel's 0.001% probe positions in obscure tickers
-            # without losing meaningful holdings.
-            if (pct_of_fund is not None
-                and pct_of_fund < MIN_PCT_OF_FUND
-                and v < MIN_POSITION_VALUE):
-                skipped_noise += 1
-                continue
-            by_symbol[h["symbol"]].append({
-                "cik": fund["cik"],
-                "name": fund["name"],
-                "shares": h["shares"],
-                "value": v,
-                "pct_of_fund": pct_of_fund,
-            })
-    print(f"[smh] inverted index: kept {sum(len(v) for v in by_symbol.values())} entries · skipped {skipped_noise} noise")
-
-    # Track issuer name per symbol — pulled from any holder's nameOfIssuer.
-    # Different funds may report slightly different cases; pick the longest/most
-    # complete version we've seen.
-    issuer_name_by_sym = {}
-    for fund in fund_results:
-        for h in fund.get("holdings", []):
-            sym = h.get("symbol")
-            iss = h.get("name")  # nameOfIssuer was stored as "name" in fetch_fund_holdings
-            if not sym or not iss: continue
-            existing = issuer_name_by_sym.get(sym)
-            if not existing or len(iss) > len(existing):
-                issuer_name_by_sym[sym] = iss
-
-    # Within each symbol, sort holders by value desc; also compute symbol-level
-    # conviction metrics for screener page filtering/sorting.
-    holdings_map = {}
-    for sym, holders in by_symbol.items():
-        holders.sort(key=lambda h: -(h.get("value") or 0))
-        # Cap to top N holders by value
+        holders.sort(key=lambda x: -x["value"])
         kept = holders[:MAX_HOLDERS_PER_SYMBOL]
-        # max_pct_of_fund: highest concentration any single fund has in this stock
-        # n_high_conviction: how many funds hold this as >5% of their portfolio
-        # n_flagship: how many hold it as >10% (real conviction)
-        valid_pcts = [h["pct_of_fund"] for h in kept if h.get("pct_of_fund") is not None]
-        max_pct = max(valid_pcts) if valid_pcts else None
-        n_high = sum(1 for p in valid_pcts if p >= 5.0)
-        n_flagship = sum(1 for p in valid_pcts if p >= 10.0)
-        holdings_map[sym] = {
-            "holders": kept,
-            "max_pct_of_fund": max_pct,
-            "n_high_conviction": n_high,
-            "n_flagship": n_flagship,
-            "issuer_name": issuer_name_by_sym.get(sym),
-        }
+        pcts = [x["pct_of_fund"] for x in kept if x["pct_of_fund"] is not None]
+        holdings[sym] = {"holders": kept, "max_pct_of_fund": max(pcts) if pcts else None, "n_high_conviction": sum(1 for x in pcts if x >= 5.0),
+                         "n_flagship": sum(1 for x in pcts if x >= 10.0), "issuer_name": row.get("n") or None}
+    year, quarter = int(followed["period"][:4]), int(followed["period"][5:7]) // 3
+    label = "Q%d %d" % (quarter, year)
+    funds = [{"cik": roster[c][0], "name": roster[c][1], "n_holdings": m["n"], "total_value": m["value"], "as_of_quarter": label, "source": "justhodl-institutions",
+              "top_holdings": [{"symbol": h[0], "shares": h[2], "value": h[3], "name": h[1], "title_class": None, "pct_of_fund": h[4]} for h in m["holdings"] if h[0]][:10]}
+             for c, m in reported.items()]
+    funds.sort(key=lambda f: -(f["total_value"] or 0))
+    missing = [name for cik, (_c, name) in roster.items() if cik not in reported]
+    doc = {"version": VERSION, "source_used": "SEC 13F filings through justhodl-institutions", "institutions_generated_at": followed["generated_at"],
+           "feed_basis": {"source": FOLLOWED_STOCKS_KEY, "institutions_version": followed.get("version"), "lines_under_the_floor": skipped},
+           "as_of_quarter": label, "year": year, "quarter": quarter, "n_funds_scanned": len(funds), "n_funds_attempted": len(roster), "no_report_this_quarter": missing,
+           "n_symbols": len(holdings), "holdings": holdings, "funds": funds}
+    return doc, missing
 
-    # Fund summaries (top 10 holdings each, for fund-detail UI)
-    fund_summaries = []
-    for f in fund_results:
-        ft = f.get("total_value") or 0
-        # Annotate top holdings with pct_of_fund too (so fund-detail view can show
-        # the same conviction column)
-        top_with_pct = []
-        for h in f["holdings"][:10]:
-            v = h.get("value") or 0
-            top_with_pct.append({
-                **h,
-                "pct_of_fund": round(v / ft * 100, 3) if ft > 0 else None,
-            })
-        fund_summaries.append({
-            "cik": f["cik"],
-            "name": f["name"],
-            "n_holdings": f["n_holdings"],
-            "total_value": f["total_value"],
-            "as_of_quarter": "Q%s %s" % (f.get("as_of_quarter"), f.get("as_of_year")),
-            "source": f.get("source"),
-            "top_holdings": top_with_pct,
-        })
-    fund_summaries.sort(key=lambda f: -f["total_value"])
 
-    payload = {
-        "version": VERSION,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "elapsed_seconds": round(time.time() - started, 1),
-        "source_used": "fmp-walker bank institutional-ownership-extract first, live extract capped" if source_counts.get("fmp-walker bank") else "fmp live extract (bank has no extract files)",
-        "feed_basis": {"source_counts": source_counts, "live_fund_calls": _live_budget["n"], "live_fund_cap": LIVE_FUND_CAP},
-        "as_of_quarter": f"Q{quarter} {year}",
-        "year": year,
-        "quarter": quarter,
-        "n_funds_scanned": len(fund_results),
-        "n_funds_attempted": len(CONCENTRATED_FUNDS),
-        "n_symbols": len(holdings_map),
-        "holdings": holdings_map,
-        "funds": fund_summaries,
-    }
-
-    try:
-        body = json.dumps(payload, default=str)
-        s3.put_object(Bucket=S3_BUCKET, Key=S3_KEY,
-                       Body=body,
-                       ContentType="application/json",
-                       CacheControl="public, max-age=3600")
-        print(f"[s3] wrote {len(body)/1024:.1f} KB · {len(holdings_map)} symbols")
-    except Exception as e:
-        print(f"[s3] err: {e}")
-
-    return {"statusCode": 200, "body": json.dumps({
-        "n_funds": len(fund_results),
-        "n_symbols": len(holdings_map),
-        "as_of": payload["as_of_quarter"],
-        "elapsed_seconds": payload["elapsed_seconds"],
-    })}
+def lambda_handler(event=None, context=None):
+    started = time.time()
+    followed, table = read(FOLLOWED_KEY), read(FOLLOWED_STOCKS_KEY)
+    if followed.get("period") != table.get("period"):
+        raise RuntimeError("the two institutions documents are of different quarters; the last file stands")
+    doc, missing = build(followed, table)
+    if len(doc["funds"]) < 30 or doc["n_symbols"] < 500:
+        raise RuntimeError("only %d managers and %d stocks were read; the last file stands" % (len(doc["funds"]), doc["n_symbols"]))
+    doc["generated_at"] = datetime.now(timezone.utc).isoformat()
+    doc["elapsed_seconds"] = round(time.time() - started, 1)
+    s3.put_object(Bucket=S3_BUCKET, Key=S3_KEY, Body=json.dumps(doc, allow_nan=False), ContentType="application/json", CacheControl="public, max-age=3600")
+    out = {"n_funds": len(doc["funds"]), "n_symbols": doc["n_symbols"], "as_of": doc["as_of_quarter"], "no_report": missing, "elapsed_seconds": doc["elapsed_seconds"]}
+    print("[smh] " + json.dumps(out))
+    return {"statusCode": 200, "body": json.dumps(out)}

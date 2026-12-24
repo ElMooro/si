@@ -10,7 +10,9 @@ Publishes, for the newest complete quarter against the quarter before:
   data/institutions/stocks.json          one row per ticker (the whole table)
   data/institutions/managers.json        one row per manager
   data/institutions/t/<TICKER>.json      a ticker: holders, buyers, sellers, quarters
-  data/institutions/m/<CIK>.json         a manager: holdings, buys, sells (the largest managers)
+  data/institutions/m/<CIK>.json         a manager: holdings, buys, sells, puts and calls (the largest managers, and every followed one)
+  data/institutions/followed.json        the managers people follow by name (inst_follow.ROSTER), side by side
+  data/institutions/followed/stocks.json every stock those managers hold or left: who, how much, what changed
   data/warm/institutions/periods/<quarter>.json.gz   per-ticker holders / shares / value, one file a quarter
 
 No published document carries a CUSIP. A security FMP cannot name is counted in the totals and listed by name only.
@@ -32,6 +34,7 @@ import boto3
 from botocore.config import Config
 
 import inst_build as B
+import inst_follow as F
 
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SEC_MANIFEST = "data/warm/sec-datasets/manifest.json"
@@ -41,6 +44,8 @@ OUT = "data/institutions"
 HEAD_KEY = OUT + ".json"
 STOCKS_KEY = OUT + "/stocks.json"
 MANAGERS_KEY = OUT + "/managers.json"
+FOLLOWED_KEY = OUT + "/followed.json"
+FOLLOWED_STOCKS_KEY = OUT + "/followed/stocks.json"
 WARM = "data/warm/institutions/"
 STATE_KEY = WARM + "_state/state.json.gz"
 NAMES_KEY = WARM + "_state/names.json.gz"         # {name as filers write it: ticker}, from the newest quarter; no identifier
@@ -281,8 +286,9 @@ def build(windows, log, generated, stored):
     q = """SELECT p.cik, SUM(p.sh * x.p) FROM pos p JOIN px x ON x.period = p.period AND x.cusip = p.cusip
            WHERE p.period = ? AND p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 GROUP BY p.cik"""
     rough = sorted(db.execute(q, (P,)), key=lambda r: -(r[1] or 0))
-    paged = {cik for cik, _ in rough[:TOP_MANAGER_DOCS]}
+    paged = {cik for cik, _ in rough[:TOP_MANAGER_DOCS]} | set(F.CIKS)            # a followed manager has a page whatever its size
     book = {cik: [] for cik in paged}
+    options = {}                                                    # {cik: [(ident, puts, calls, puts before, calls before)]}: shares the options cover
 
     def blank():
         return {"value": 0.0, "n": 0, "bought": 0.0, "sold": 0.0, "new": 0, "closed": 0, "added": 0, "cut": 0, "tb": None, "ts": None, "tp": None}
@@ -303,6 +309,10 @@ def build(windows, log, generated, stored):
         if s["split"]:
             splits.append({"t": tk or label.get(ident_, ("", ""))[0], "ratio": s["split"]})
         pp = p or 0.0
+        for cik, _a, _b, pa, ca, pb, cb in rows:
+            if cik in paged and (pa or ca or pb or cb):
+                f = s["split"] or 1.0
+                options.setdefault(cik, []).append((ident_, pa, ca, pb * f, cb * f))
         for cik, a, b2, delta, cmp_ in holders:
             g = mgr.get(cik)
             if g is None:
@@ -360,7 +370,7 @@ def build(windows, log, generated, stored):
                "net_sh": r0(s["net_sh"]), "bought_usd": r0(s["bought_usd"]), "sold_usd": r0(s["sold_usd"]), "net_usd": r0(s["net_usd"]), "value": r0(s["value"]),
                "price": r2(p), "put_sh": r0(s["put_sh"]), "call_sh": r0(s["call_sh"]), "put_sh_before": r0(s["put_sh_before"]), "call_sh_before": r0(s["call_sh_before"])},
                "columns": ["cik", "manager", "shares", "value_usd", "change_sh", "change_pct", "change_usd", "status"],
-               "holders": [line(h) for h in held], "buyers": [line(h) for h in buys], "sellers": [line(h) for h in sells],
+               "holders": [line(h) for h in held], "followed": [line(h) for h in sorted((h for h in holders if h[0] in F.BY_CIK), key=lambda h: (-h[1], h[0]))], "buyers": [line(h) for h in buys], "sellers": [line(h) for h in sells],
                "quarter_columns": ["quarter", "holders", "shares", "value_usd"],
                "quarters": [[q_] + stored[q_]["tickers"][tk] for q_ in quarter_list if tk in stored[q_]["tickers"]]}
         blobs["%s/t/%s.json" % (OUT, safe_ticker(tk))] = pack(doc)
@@ -395,7 +405,7 @@ def build(windows, log, generated, stored):
                          "top_pos": [nm(g["tp"][1]), r0(g["tp"][0])] if g["tp"] else None})
     managers.sort(key=lambda m: -(m["value"] or 0))
     n_mdocs = 0
-    for m in managers[:TOP_MANAGER_DOCS]:
+    for m in [m for k, m in enumerate(managers) if k < TOP_MANAGER_DOCS or m["cik"] in F.BY_CIK]:
         cik = m["cik"]
         rows_ = book.get(cik) or []
 
@@ -406,6 +416,11 @@ def build(windows, log, generated, stored):
             mm = meta.get(tk) or {}
             return [tk, mm.get("name") or label.get(ident_, ("", ""))[0], mm.get("industry"), r0(a), r0(a * pp), (round(100.0 * a * pp / m["value"], 2) if m["value"] else None),
                     r0(delta), (round(100.0 * delta / b2, 2) if b2 > 0 and cmp_ else None), r0(delta * pp), B.status(a, b2, delta, cmp_, life)]
+
+        def oline(o):
+            pp = price.get(o[0]) or 0.0
+            tk = None if o[0].startswith("#") else o[0]
+            return [tk, (meta.get(tk) or {}).get("name") or label.get(o[0], ("", ""))[0], r0(o[1]), r0(o[1] * pp), r0(o[2]), r0(o[2] * pp), r0(o[3] * pp), r0(o[4] * pp)]
 
         def traded(h):
             return h[4] and not ((h[5] == "new listing" and h[2] <= 0) or (h[5] == "gone" and h[1] <= 0))
@@ -423,8 +438,14 @@ def build(windows, log, generated, stored):
         blobs["%s/m/%d.json" % (OUT, cik)] = pack({"schema": "institutions-manager.v1", "period": P, "prior": P0, "generated_at": generated, **m,
                       "columns": ["ticker", "name", "industry", "shares", "value_usd", "pct_of_book", "change_sh", "change_pct", "change_usd", "status"],
                       "holdings": [mline(h) for h in held], "buys": [mline(h) for h in buys], "sells": [mline(h) for h in sells],
-                      "sectors": sorted(([k, r0(v[0]), r0(v[1])] for k, v in sec.items()), key=lambda x: -x[1])})
+                      "sectors": sorted(([k, r0(v[0]), r0(v[1])] for k, v in sec.items()), key=lambda x: -x[1]),
+                      "option_columns": ["ticker", "name", "puts_sh", "puts_usd", "calls_sh", "calls_usd", "puts_before_usd", "calls_before_usd"],
+                      "options": [oline(o) for o in heapq.nlargest(40, options.get(cik) or [], key=lambda o: max(o[1], o[2], 1e-6 * max(o[3], o[4])) * (price.get(o[0]) or 0.0))]})
         n_mdocs += 1
+    fdoc, fstocks = F.documents(book, options, price, meta, label, {m["cik"]: m for m in managers if m["cik"] in F.BY_CIK},
+                                {c: (stands[P].get(c) or {}).get("filed") for c in F.CIKS}, B.status, P, P0, generated, B.VERSION)
+    blobs[FOLLOWED_STOCKS_KEY] = pack(fstocks)
+    log.append("followed managers: %d of %d reported, %d stocks (%.0f s)" % (len(fdoc["managers"]), len(F.ROSTER), len(fstocks["stocks"]), time.time() - t0))
     book.clear()
 
     db.close()
@@ -435,7 +456,7 @@ def build(windows, log, generated, stored):
                           "why": "its filed value and its share count disagree with the price every other filer reports"})
     named_val = sum(s["val"] or 0 for s in stocks)
     unnamed_val = sum(s["val"] or 0 for s in unnamed)
-    return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs,
+    return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs, "followed": fdoc,
             "periods": periods_doc, "stored": stored, "names": issuer_names, "splits": splits, "aside": aside_all, "merged": merged, "comparable": len(comparable), "bank_as_of": bank_as_of,
             "quality": {"filings_read": sum(x["filings"] for x in loads), "rows_read": sum(x["rows"] for x in loads),
                         "rows_without_identifier": sum(x["rows_without_identifier"] for x in loads), "managers": len(stands[P]), "managers_before": len(stands[P0]),
@@ -550,7 +571,8 @@ def headline(res, history, generated):
                         "sold_most": sorted((m for m in managers if m["comparable"]), key=lambda m: (m["net"] or 0))[:40]},
            "unnamed": sorted(res["unnamed"], key=lambda s: -(s["val"] or 0))[:40], "splits": res["splits"][:80], "set_aside": sorted(res["aside"], key=lambda a: -(a["shares_filed"] or 0))[:40],
            "same_security_new_cusip": [{"was": a, "now": b} for a, b in res["merged"][:80]],
-           "quarters": history, "files": {"stocks": STOCKS_KEY, "managers": MANAGERS_KEY, "ticker": OUT + "/t/<TICKER>.json", "manager": OUT + "/m/<CIK>.json"}}
+           "quarters": history, "files": {"stocks": STOCKS_KEY, "managers": MANAGERS_KEY, "ticker": OUT + "/t/<TICKER>.json", "manager": OUT + "/m/<CIK>.json",
+                                         "followed": FOLLOWED_KEY, "followed_stocks": FOLLOWED_STOCKS_KEY}}
     return doc
 
 
@@ -627,6 +649,7 @@ def run(event, context):
             writes[WARM + "periods/%s.json.gz" % period] = (encode("x.gz", d), hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:14])
         scols = ["t", "n", "sec", "ind", "etf", "h", "hb", "new", "closed", "add", "cut", "flat", "first", "sh", "shb", "net_sh", "net", "buy", "sell", "val", "px", "out", "puts", "calls", "split", "life"]
         mcols = ["cik", "name", "value", "n", "bought", "sold", "net", "new", "closed", "added", "cut", "filed", "comparable", "amended", "thousands", "top_buy", "top_sell", "top_pos"]
+        writes[FOLLOWED_KEY] = pack(res["followed"])
         writes[STOCKS_KEY] = pack({"schema": "institutions-stocks.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
                                              **columnar(sorted(res["stocks"], key=lambda x: -(x["val"] or 0)), scols)})
         writes[MANAGERS_KEY] = pack({"schema": "institutions-managers.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
@@ -686,13 +709,17 @@ def run(event, context):
             summary["names"] = res["names"] if res else None
         summary["seconds"] = round(time.time() - t0, 1)
         return summary
-    named = (STOCKS_KEY, MANAGERS_KEY, HEAD_KEY)
+    named = (STOCKS_KEY, MANAGERS_KEY, FOLLOWED_KEY, FOLLOWED_STOCKS_KEY, HEAD_KEY)
     with ThreadPoolExecutor(32) as ex:
         list(ex.map(lambda k: put(k, writes[k][0], "max-age=3600" if "/t/" in k or "/m/" in k else "max-age=300"), [k for k in changed if k not in named]))
     if STOCKS_KEY in changed:
         put(STOCKS_KEY, writes[STOCKS_KEY][0])                          # the whole tables by name: what writes them can be traced from the code
     if MANAGERS_KEY in changed:
         put(MANAGERS_KEY, writes[MANAGERS_KEY][0])
+    if FOLLOWED_STOCKS_KEY in changed:
+        put(FOLLOWED_STOCKS_KEY, writes[FOLLOWED_STOCKS_KEY][0])
+    if FOLLOWED_KEY in changed:
+        put(FOLLOWED_KEY, writes[FOLLOWED_KEY][0])
     if HEAD_KEY in writes:
         put(HEAD_KEY, writes[HEAD_KEY][0])                              # the headline last: it names the others
     for k in changed:

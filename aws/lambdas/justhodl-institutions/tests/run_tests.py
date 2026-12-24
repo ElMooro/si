@@ -395,6 +395,86 @@ def test_a_cusip_given_to_an_unrelated_company_is_set_right_by_the_name_filers_w
     assert B.name_corrections(db, {**by_cusip, "040413106": "ANET"}, names) == {}       # a tracking stock keeps its ticker: its names share a word
     assert B.name_corrections(db, by_cusip, {**names, "ANET2": "Arista Networks Inc"}) == {}        # two tickers of that name: nothing is decided
 
+def test_followed_managers_side_by_side():
+    import inst_follow as F
+    stub = [(1, "Picker One", "value"), (2, "Picker Two", "growth"), (3, "Bank", "bank"), (4, "Late", "macro")]
+    keep = F.ROSTER, F.BY_CIK, F.CIKS
+    F.ROSTER, F.BY_CIK, F.CIKS = stub, {c: (n, g) for c, n, g in stub}, [c for c, _n, _g in stub]
+    try:
+        price = {"AAA": 10.0, "BBB": 5.0, "SPIN": 2.0, "SPY": 100.0, "#999": 1.0}
+        meta = {"AAA": {"name": "Alpha", "sector": "Technology"}, "BBB": {"name": "Beta", "sector": "Energy"}, "SPIN": {"name": "Spun", "sector": "Energy"}, "SPY": {"name": "S&P fund", "etf": True}}
+        books = {1: [("AAA", 100.0, 40.0, 60.0, True, None), ("SPIN", 50.0, 0.0, 50.0, True, "new listing"), ("BBB", 0.0, 20.0, -20.0, True, None), ("#999", 30.0, 0.0, 30.0, True, None)],
+                 2: [("AAA", 10.0, 0.0, 10.0, True, None), ("SPY", 1.0, 0.0, 1.0, True, None)], 3: [("AAA", 1000.0, 0.0, 1000.0, True, None)]}
+        row = lambda cik, v, n, b, s_: {"cik": cik, "name": "FILER %d" % cik, "value": v, "n": n, "bought": b, "sold": s_, "net": b - s_, "new": 1, "closed": 1, "added": 1, "cut": 0, "comparable": True}   # noqa: E731
+        mgr = {1: row(1, 1130, 3, 630, 100), 2: row(2, 200, 2, 200, 0), 3: row(3, 10000, 1, 10000, 0), 4: {**row(4, 0, 0, 0, 0)}}
+        doc, st = F.documents(books, {1: [("AAA", 500.0, 0.0, 100.0, 0.0)]}, price, meta, {"#999": ("Unnamed Co", "COM")}, mgr, {1: "2026-08-14"}, B.status, P, P0, "now", "9")
+        assert [m["name"] for m in doc["managers"]] == ["Bank", "Picker One", "Picker Two"], "largest first"
+        assert [x["name"] for x in doc["late"]] == ["Late"]
+        a = next(b for b in doc["boards"]["bought"] if b["t"] == "AAA")
+        assert a["net"] == 700 and a["buyers"] == 2 and a["who_in"] == ["Picker One", "Picker Two"] and a["who_new"] == ["Picker Two"], "a bank's buying stays off the conviction boards"
+        assert [b["t"] for b in doc["boards"]["sold"]] == ["BBB"] and doc["boards"]["sold"][0]["net"] == -100
+        assert all(b["t"] != "SPIN" for lst in doc["boards"].values() for b in lst), "a new listing is not a purchase"
+        one = next(m for m in doc["managers"] if m["cik"] == 1)
+        assert one["holdings"][0][:5] == ["AAA", "Alpha", 100, 1000, 88.5] and one["puts_usd"] == 5000 and one["options"] == [["AAA", "Alpha", 5000, 0, 1000, 0]]
+        assert [h[0] for h in one["buys"]] == ["AAA", None] and one["buys"][1][1] == "Unnamed Co", "a security with no ticker is named, its identifier is not shown"
+        assert "999" not in __import__("json").dumps([doc, st]).replace("9999", "")
+        assert doc["puts"][0]["t"] == "AAA" and doc["puts"][0]["usd"] == 5000 and doc["calls"] == []
+        assert st["stocks"]["AAA"]["h"][0][0] == 3 and st["stocks"]["AAA"]["h"][1] == [1, 100, 1000, 88.5, 60, 600, "added"]
+        assert next(s_ for s_ in doc["sectors"] if s_["sector"] == "Technology")["net"] == 700
+        assert F.overlap({"A": 60.0, "B": 40.0}, {"A": 10.0, "C": 90.0}) == 10.0
+    finally:
+        F.ROSTER, F.BY_CIK, F.CIKS = keep
+
+
+def test_the_roster_names_each_filer_once():
+    import inst_follow as F
+    assert len(set(F.CIKS)) == len(F.ROSTER) and len({n for _c, n, _g in F.ROSTER}) == len(F.ROSTER)
+    assert {g for _c, _n, g in F.ROSTER} == {g for g, _l, _k in F.GROUPS}
+    whales = open(os.path.join(HERE, "..", "..", "justhodl-whales", "source", "lambda_function.py")).read()
+    holds = open(os.path.join(HERE, "..", "..", "justhodl-smart-money-holdings", "source", "lambda_function.py")).read()
+    import re
+    asked = {int(x) for src in (whales, holds) for x in re.findall(r'^\s+\("(\d{10})",', src, re.M)}
+    assert asked and asked <= set(F.CIKS) | {1478735}, sorted(asked - set(F.CIKS))       # Two Sigma Advisers files no report of its own now
+
+
+def test_a_whole_build_writes_the_followed_managers():
+    import json
+    import types
+    for name in ("boto3", "botocore", "botocore.config"):
+        if name not in sys.modules:
+            sys.modules[name] = types.ModuleType(name)
+    if not hasattr(sys.modules["botocore.config"], "Config"):
+        sys.modules["botocore.config"].Config = lambda **k: None
+    import lambda_function as L
+    import inst_follow as F
+    berk, bank = 1067983, 895421
+    keep_dust, F.DUST_USD = F.DUST_USD, 100
+    filings = both(berk, "BERKSHIRE HATHAWAY INC", [(AAA, "ALPHA", 300, 3000, ""), (AAA, "ALPHA", 50, 500, "Put")], [(AAA, "ALPHA", 100, 900, ""), (BBB, "BETA", 10, 50, "")], "x")
+    filings += both(bank, "MORGAN STANLEY", [(AAA, "ALPHA", 500, 5000, ""), (BBB, "BETA", 40, 200, "")], [(AAA, "ALPHA", 500, 4500, ""), (BBB, "BETA", 40, 200, "")], "x")
+    d = tempfile.mkdtemp()
+    path = os.path.join(d, "w.zip")
+    with open(path, "wb") as fh:
+        fh.write(window(filings).fp.getvalue())
+    keep = L.fetch, L.reference, L.WORK, B.MIN_FILERS
+    L.fetch, L.WORK, B.MIN_FILERS = (lambda w: path), d, 2
+    L.reference = lambda: ({AAA: "AAA", BBB: "BBB"}, {"AAA": {"name": "Alpha", "sector": "Technology", "us": True}, "BBB": {"name": "Beta", "sector": "Energy", "us": True}}, {"AAA", "BBB"}, "x", 0)
+    try:
+        res = L.build([{"name": "w"}], [], "now", {})
+    finally:
+        L.fetch, L.reference, L.WORK, B.MIN_FILERS = keep
+        F.DUST_USD = keep_dust
+    f = res["followed"]
+    m = next(x for x in f["managers"] if x["cik"] == berk)
+    assert m["value"] == 3000 and m["net"] == 1950 and m["puts_usd"] == 500, m
+    st = json.loads(res["blobs"][L.FOLLOWED_STOCKS_KEY][0])
+    assert {h[0]: h[6] for h in st["stocks"]["AAA"]["h"]} == {berk: "added", bank: "unchanged"}
+    t = json.loads(res["blobs"]["data/institutions/t/AAA.json"][0])
+    assert [h[0] for h in t["followed"]] == [bank, berk] and len(t["followed"][0]) == len(t["columns"])
+    page = json.loads(res["blobs"]["data/institutions/m/%d.json" % berk][0])
+    assert page["options"] == [["AAA", "Alpha", 50, 500, 0, 0, 0, 0]] and len(page["options"][0]) == len(page["option_columns"])
+    assert len(f["late"]) == len(F.ROSTER) - 2
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

@@ -1,39 +1,21 @@
 #!/usr/bin/env python3
-"""justhodl-whales -- WHALES ARE HOLDING (Khalid 2026-07-10).
+"""justhodl-whales -- what the big managers bought and sold in each stock last quarter, in dollars (data/whales.json).
 
-Per-STOCK dollar flows across the whale roster: what the Berkshires and
-the mega managers actually bought and sold last quarter, in dollars.
-Composer over the SAME probe-proven FMP endpoint the smart-money fleet
-uses (/stable/institutional-ownership/extract, validated ops-452 lineage
-in justhodl-smart-money-holdings) -- this engine adds the piece nothing
-else computes: latest-vs-prior quarter DIFF per ticker per whale ->
-trading dollars (Delta-shares x latest price-per-share, so mark-to-market
-drift doesn't masquerade as flow), NEW accumulation / full EXIT
-classification, buyer & seller names per stock, dollar leaderboards.
+v2.0 (2026-12-24, "Fold the weak pages in"): the positions come from data/institutions/followed.json and
+/followed/stocks.json, where justhodl-institutions lays the followed managers out from the SEC's own 13F filings. A
+restated filing replaces the first, puts and calls are not shares, a share split and a new listing are not purchases,
+and a dollar is shares x the median price filers report, so Berkshire's or Morgan Stanley's figure here is the one on
+the Institutional money desk. Until then this engine paged through a provider's extract (Citadel at $894B and Morgan
+Stanley at $3.9T on 2026-12-21), counted a new listing as buying, and summed a manager's net flow over its eight
+largest moves only.
 
-Roster = the 30-fund validated CONCENTRATED_FUNDS list (copied verbatim
-from smart-money-holdings incl its dropped-CIK annotations; filer numbers
-checked against data/institutions/managers.json 2026-12-23) + a BANKS
-tier (Morgan Stanley et al) flagged custodial=True -- bank 13Fs mix
-client custody and market-making with prop, so their flows display
-separately and honestly. 13F facts of life, stated in the output: 45-day
-filing lag, long-only US-listed equity, quarterly resolution.
-
-Output: data/whales.json. Weekly (amendments trickle in). Real data only.
+Same document, same fields: justhodl-katlin, -accumulation-radar, -industry-rotation and -phase-detector read it
+unchanged. Banks hold mostly for clients and stay out of the conviction figures. No provider is asked and nothing is
+started. When the institutions documents cannot be read, the last file stands. Weekly.
 """
-
-try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
-    from fmp_bankfirst import install as _fmp_bankfirst_install
-    _fmp_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
 import json
 import os
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import boto3
@@ -41,7 +23,8 @@ import boto3
 S3 = boto3.client("s3")
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/whales.json"
-FMP = (os.environ.get("FMP_KEY") or os.environ.get("FMP_API_KEY") or "")
+FOLLOWED_KEY = "data/institutions/followed.json"
+FOLLOWED_STOCKS_KEY = "data/institutions/followed/stocks.json"
 
 # ── Whale roster: conviction managers (provenance: justhodl-smart-money-
 # holdings CONCENTRATED_FUNDS, CIKs validated against holder-performance-
@@ -87,172 +70,44 @@ BANKS = [  # custodial=True tier -- flows shown separately, honesty note
     ("0000070858", "Bank of America"),
 ]
 MIN_FLOW_USD = 2_000_000     # ignore dust deltas
-MAX_PAGES = 130   # Citadel ~12.5k positions / ~150-row pages -- 40 truncated the mega-quants (fake EXITs on the tail, 3041 lesson)
+ACTIONS = {"new": "NEW", "closed": "EXIT", "added": "ADD", "cut": "TRIM"}       # any other status is not a trade
 
 
-def _get(url, timeout=30):
-    for attempt in (0, 1):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent":
-                                                       "justhodl-whales"})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read())
-        except urllib.error.HTTPError as he:
-            if attempt == 0 and he.code in (429, 500, 502, 503):
-                time.sleep(2.5)
-                continue
-            print("[whales] %s: %s" % (url[:100], he))
-            return None
-        except Exception as e:
-            if attempt == 0:
-                time.sleep(2)
-                continue
-            print("[whales] %s: %s" % (url[:100], e))
-            return None
+def quarter_word(iso):
+    return "%sQ%d" % (iso[:4], int(iso[5:7]) // 3)
 
 
-def latest_filed_quarter():
-    """Most recent quarter >=60 days past (13F 45-day deadline + buffer).
-    Same rule as smart-money-holdings."""
-    now = datetime.now(timezone.utc)
-    quarters = []
-    for yy in (now.year, now.year - 1):
-        for q in (4, 3, 2, 1):
-            qend = datetime(yy, q * 3, 1, tzinfo=timezone.utc)
-            days = (now - qend).days
-            if days >= 60:
-                quarters.append((yy, q))
-    quarters.sort(key=lambda yq: (-yq[0], -yq[1]))
-    return quarters[0] if quarters else (now.year - 1, 4)
-
-
-def yq_prev(year, quarter):
-    return (year - 1, 4) if quarter == 1 else (year, quarter - 1)
-
-
-def one_book(rows):
-    """{symbol: {shares, value}} from a filer-quarter's rows. A put or a call is not a holding of the shares, so option
-    lines are left out. A filer that amends its report has two filings in the same quarter: an amendment that repeats
-    most of the earlier one restates it (the newer is used alone), one that does not adds holdings to it."""
-    filings = {}
-    for h in rows:
-        sym = h.get("symbol")
-        if not sym or len(sym) > 6:
+def funds_of(followed, table):
+    """([one entry a manager of the roster, with its moves], [names with no report for the quarter])."""
+    assert table["columns"] == ["manager", "shares", "value_usd", "pct_of_book", "change_sh", "change_usd", "status"], table["columns"]
+    row = {m["cik"]: m for m in followed["managers"]}
+    roster = [(int(c), c, n, False) for c, n in WHALES] + [(int(c), c, n, True) for c, n in BANKS]
+    moves = {k: [] for k, _c, _n, _b in roster if k in row}
+    for sym, s in table["stocks"].items():
+        for h in s["h"]:
+            if h[0] in moves and h[6] in ACTIONS and h[5] is not None and abs(h[5]) >= MIN_FLOW_USD:
+                moves[h[0]].append({"symbol": sym, "flow_usd": h[5], "action": ACTIONS[h[6]], "shares_now": h[1], "value_now": h[2]})
+    funds, failed = [], []
+    for k, cik, name, bank in roster:
+        m = row.get(k)
+        if not m:
+            failed.append(name)
             continue
-        if str(h.get("putCallShare") or h.get("putCall") or "").strip().upper() in ("PUT", "CALL"):
-            continue
-        sh = h.get("shares") or h.get("sharesNumber") or 0
-        val = h.get("value") or h.get("marketValue") or 0
-        try:
-            sh, val = float(sh), float(val)
-        except (TypeError, ValueError):
-            continue
-        filed = str(h.get("acceptedDate") or h.get("filingDate") or "")
-        book = filings.setdefault((filed, str(h.get("finalLink") or h.get("link") or "")), {})
-        at = book.setdefault(sym, {"shares": 0.0, "value": 0.0})   # multiple lots -> sum
-        at["shares"] += sh
-        at["value"] += val
-    out = {}
-    for key in sorted(filings):
-        book = filings[key]
-        if out and len(set(out) & set(book)) >= 0.5 * len(out):
-            out = {}
-        for sym, v in book.items():
-            at = out.setdefault(sym, {"shares": 0.0, "value": 0.0})
-            at["shares"] += v["shares"]
-            at["value"] += v["value"]
-    return out
-
-
-def fetch_positions(cik, year, quarter):
-    """{symbol: {shares, value}} for one filer-quarter, paginated.
-    Empty dict = no filing found for that quarter."""
-    got = []
-    prev_sig = None
-    for page in range(MAX_PAGES):
-        url = ("https://financialmodelingprep.com/stable/"
-               "institutional-ownership/extract?cik=%s&year=%d"
-               "&quarter=%d&page=%d&apikey=%s"
-               % (cik, year, quarter, page, FMP))
-        rows = _get(url)
-        if not rows or not isinstance(rows, list):
-            break
-        # duplicate-page guard: out-of-range pages on big filers can
-        # re-serve data -> share counts multiply -> $260B phantom flows
-        # (2026Q1 first-run lesson). Signature = first+last row + len.
-        sig = (len(rows),
-               json.dumps(rows[0], sort_keys=True)[:120],
-               json.dumps(rows[-1], sort_keys=True)[:120])
-        if sig == prev_sig:
-            break
-        prev_sig = sig
-        got.extend(h for h in rows if isinstance(h, dict))
-        if len(rows) < 100:      # short page = last page (any size)
-            break
-    return one_book(got)
-
-
-def fund_diff(args):
-    cik, name, custodial, y, q = args
-    py, pq = yq_prev(y, q)
-    cur = fetch_positions(cik, y, q)
-    if not cur:                        # late filer: step one back
-        y, q = py, pq
-        py, pq = yq_prev(y, q)
-        cur = fetch_positions(cik, y, q)
-        if not cur:
-            return {"cik": cik, "name": name, "ok": False}
-    prev = fetch_positions(cik, py, pq)
-    moves = []
-    for sym in set(cur) | set(prev):
-        c, p = cur.get(sym), prev.get(sym)
-        csh = (c or {}).get("shares", 0.0)
-        psh = (p or {}).get("shares", 0.0)
-        dsh = csh - psh
-        px = None
-        if c and c["shares"] > 0 and c["value"] > 0:
-            px = c["value"] / c["shares"]
-        elif p and p["shares"] > 0 and p["value"] > 0:
-            px = p["value"] / p["shares"]
-        if px is None or abs(dsh) < 1:
-            continue
-        flow = dsh * px
-        if abs(flow) < MIN_FLOW_USD:
-            continue
-        action = ("NEW" if psh <= 0 and csh > 0 else
-                  "EXIT" if csh <= 0 and psh > 0 else
-                  "ADD" if dsh > 0 else "TRIM")
-        moves.append({"symbol": sym, "flow_usd": round(flow),
-                      "action": action,
-                      "shares_now": round(csh),
-                      "value_now": round((c or {}).get("value", 0.0))})
-    fund_total = sum(v["value"] for v in cur.values()) or 1.0
-    dropped = [m for m in moves if abs(m["flow_usd"]) > 1.5 * fund_total]
-    if dropped:
-        print("[whales] %s: dropped %d implausible rows (>1.5x book)"
-              % (name, len(dropped)))
-    moves = [m for m in moves if abs(m["flow_usd"]) <= 1.5 * fund_total]
-    moves.sort(key=lambda m: -abs(m["flow_usd"]))
-    return {"cik": cik, "name": name, "custodial": custodial, "ok": True,
-            "quarter": "%dQ%d" % (y, q),
-            "prior_quarter": "%dQ%d" % (py, pq),
-            "n_positions": len(cur),
-            "total_value_usd": round(sum(v["value"]
-                                         for v in cur.values())),
-            "n_moves": len(moves), "moves": moves}
+        funds.append({"cik": cik, "name": name, "custodial": bank, "ok": True, "quarter": quarter_word(followed["period"]), "prior_quarter": quarter_word(followed["prior"]),
+                      "n_positions": m["n"], "total_value_usd": m["value"], "net_flow_usd": m["net"] if m["comparable"] else None, "n_moves": len(moves[k]),
+                      "moves": sorted(moves[k], key=lambda x: -abs(x["flow_usd"]))})
+    return funds, failed
 
 
 def lambda_handler(event=None, context=None):
     started = time.time()
-    if not FMP:
-        raise RuntimeError("FMP key missing")
-    y, q = latest_filed_quarter()
-    jobs = ([(c, n, False, y, q) for c, n in WHALES]
-            + [(c, n, True, y, q) for c, n in BANKS])
-    with ThreadPoolExecutor(max_workers=6) as exe:
-        results = list(exe.map(fund_diff, jobs))
-    funds = [r for r in results if r.get("ok")]
-    failed = [r["name"] for r in results if not r.get("ok")]
+    followed = json.loads(S3.get_object(Bucket=BUCKET, Key=FOLLOWED_KEY)["Body"].read())
+    table = json.loads(S3.get_object(Bucket=BUCKET, Key=FOLLOWED_STOCKS_KEY)["Body"].read())
+    if followed.get("period") != table.get("period"):
+        raise RuntimeError("the two institutions documents are of different quarters; the last file stands")
+    funds, failed = funds_of(followed, table)
+    if len(funds) < 20:
+        raise RuntimeError("only %d of the managers were read; the last file stands" % len(funds))
 
     stocks = {}
     for f in funds:
@@ -273,11 +128,10 @@ def lambda_handler(event=None, context=None):
                 s["new_by"].append(tag)
             if m["action"] == "EXIT":
                 s["exit_by"].append(tag)
-        for m in f["moves"]:
-            if m["value_now"] > 0:
-                st = stocks[m["symbol"]]
-                st["whale_value_usd"] += m["value_now"]
-                st["n_holders"] += 1
+    here = {int(f["cik"]) for f in funds}
+    for sym, s in stocks.items():                       # everyone of the roster that holds it, not only those that traded it
+        held = [h[2] for h in table["stocks"][sym]["h"] if h[0] in here and h[2]]
+        s["whale_value_usd"], s["n_holders"] = sum(held), len(held)
     for s in stocks.values():
         s["net_flow_usd"] = round(s["net_flow_usd"])
         s["conviction_flow_usd"] = round(s["conviction_flow_usd"])
@@ -307,7 +161,7 @@ def lambda_handler(event=None, context=None):
 
     whale_cards = [{k: f[k] for k in ("name", "cik", "custodial",
                                       "quarter", "n_positions",
-                                      "total_value_usd", "n_moves")}
+                                      "total_value_usd", "net_flow_usd", "n_moves")}
                    | {"top_moves": f["moves"][:8]} for f in funds]
     whale_cards.sort(key=lambda w: -w["total_value_usd"])
 
@@ -321,23 +175,7 @@ def lambda_handler(event=None, context=None):
         except Exception:
             return None
 
-    sec_map = {}
-    for doc_key in ("screener/data.json",
-                    "data/opportunities.json",
-                    "data/dislocations.json",
-                    "data/capital-flow-radar.json"):
-        doc = _feed(doc_key)
-        stack = [doc]
-        while stack:
-            o = stack.pop()
-            if isinstance(o, dict):
-                t = o.get("ticker") or o.get("symbol") or o.get("t")
-                s = o.get("sector") or o.get("sectorName")
-                if isinstance(t, str) and isinstance(s, str) and t and s:
-                    sec_map.setdefault(t.upper(), s)
-                stack.extend(o.values())
-            elif isinstance(o, list):
-                stack.extend(o)
+    sec_map = {sym: v["sec"] for sym, v in table["stocks"].items() if v.get("sec") and not v.get("etf")}
     sector_agg = {}
     for sym, v in stocks.items():
         f = v.get("conviction_flow_usd") or 0
@@ -379,14 +217,6 @@ def lambda_handler(event=None, context=None):
     breadth_selling = sorted(breadth, key=lambda r: (r["breadth"],
                              r["conviction_flow_usd"]))[:15]
 
-    for w in whale_cards:
-        try:
-            w["net_flow_usd"] = round(sum(
-                m.get("flow_usd") or 0 for m in w.get("top_moves")
-                or []))
-        except Exception:
-            w["net_flow_usd"] = None
-
     dpm = {r.get("ticker", "").upper(): r.get("state")
            for r in ((__import__("offexchange_context").decision_view(_feed("data/dark-pool.json")) or {}).get("board")
                      or []) if r.get("ticker")}
@@ -413,15 +243,18 @@ def lambda_handler(event=None, context=None):
             v["sector"] = sec_map[u]
     cross = {"dark_pool": len(dpm), "wyckoff": len(phm),
              "radar": len(rfm), "sectors": len(sec_map)}
-    print("[whales v1.2] sector_flows=%d breadth=%d cross=%s"
+    print("[whales v2.0] sector_flows=%d breadth=%d cross=%s"
           % (len(sector_flows), len(breadth), cross))
 
-    out = {"engine": "justhodl-whales", "schema": "1.2",
+    out = {"engine": "justhodl-whales", "schema": "2.0",
            "generated_at": datetime.now(timezone.utc).isoformat(),
-           "quarter": "%dQ%d" % (y, q),
+           "quarter": quarter_word(followed["period"]),
+           "source": {"documents": [FOLLOWED_KEY, FOLLOWED_STOCKS_KEY], "institutions_version": followed.get("version"), "institutions_generated_at": followed["generated_at"]},
            "n_whales_ok": len(funds), "n_failed": len(failed),
            "failed": failed, "n_stocks_moved": len(stocks),
            "boards": boards, "whales": whale_cards,
+           # justhodl-katlin reads these two at the top of the document and found nothing there until v2.0
+           "fresh_accumulation": boards["fresh_accumulation"], "whale_inflow_leaders": boards["whale_inflow_leaders"],
            "sector_flows": sector_flows[:14],
            "breadth_buying": breadth_buying,
            "breadth_selling": breadth_selling,
@@ -429,12 +262,9 @@ def lambda_handler(event=None, context=None):
            "stocks": {sym: v for sym, v in sorted(
                stocks.items(),
                key=lambda kv: -abs(kv[1]["conviction_flow_usd"]))[:1500]},
-           "method": ("Flow $ = Delta-shares x latest quarter price-per-"
-                      "share (value/shares), so price drift is not "
-                      "counted as trading. Conviction flow excludes the "
-                      "custodial bank tier. Moves under $%dM ignored. Option "
-                      "lines are not shares and are left out. A "
-                      "restated filing replaces the first one."
+           "method": ("Read from the SEC 13F filings through justhodl-institutions: a move is a change in shares x the median "
+                      "price filers report. A new listing, a split and an option line are not buying. Conviction flow excludes "
+                      "the banks. Moves under $%dM are ignored in the lists by stock; a manager's net flow counts every move."
                       % (MIN_FLOW_USD // 1_000_000)),
            "honesty": ("13F: 45-day lag, long-only US-listed equity, "
                        "quarterly resolution. Bank 13Fs (Morgan Stanley "
