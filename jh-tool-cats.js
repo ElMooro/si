@@ -34,6 +34,7 @@
     curves: '<path d="M4 4v16h16"/><path d="M7 16.5C9.5 10.5 13.5 8 20 7"/><path d="M7 8.5c4 3.6 8 5.4 13 6"/>',
     qend: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 15.5h8M13.5 13l2.5 2.5-2.5 2.5"/>',
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
+    fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
   };
   var CATS = [
     /* Khalid, 2026-12-21 22:02 UTC: "Build all three": proven tools first, the ones that showed no edge in a reference group
@@ -259,7 +260,23 @@
         ["/sharadar.html#s-cover", "How much it covers, year by year since 1997"],
         ["/sharadar.html#s-rows", "Raw rows of any table, and save them"],
         ["/who-buys.html", "Who is buying: insiders and big funds, tested"],
-        ["/value-bands.html", "Valuation bands"]] }];
+        ["/value-bands.html", "Valuation bands"]] },
+    /* Khalid, 2026-12-24 14:21 UTC: "also build another engine and icon below go for fed buying of us treasuries i want to know how
+       much they bought that day whats their current total purchases and whats their futures planned purchases". */
+    { id: "t-fedbuy", label: "Fed Treasury buying", icon: "fedbuy", rgb: "134,239,172", top: true,
+      tip: "What the Fed bought today, its running totals beside what it owns, and what it has said it will buy next",
+      note: "Every figure is the New York Fed's own. Nothing past its published schedule is guessed.",
+      links: [
+        ["/fed-buying.html", "Today: bought, total so far, owned, planned"],
+        ["/fed-buying.html#s-day", "The last operation, bond by bond"],
+        ["/fed-buying.html#s-plan", "The published plan: dates, maturities, largest sizes"],
+        ["/fed-buying.html#s-totals", "Running totals: purchases beside holdings"],
+        ["/fed-buying.html#s-hist", "What the Fed owns since the 1990s, change on a year"],
+        ["/fed-buying.html#s-months", "Every purchase since 2005, by month and by day"],
+        ["/fed-buying.html#s-due", "What falls due over the next year"],
+        ["/fed-buying.html#s-prog", "Past buying programmes and what markets did"],
+        ["/treasury-buyers.html", "Who buys Treasuries"],
+        ["/securities-held-outright.html", "All Fed holdings"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

@@ -36,7 +36,7 @@ import urllib.error
 import urllib.request
 
 ENGINE = "justhodl-treasury-buyers"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/treasury-buyers.json"
 GCF_BANK = "data/treasury-buyers/gcf-bank.json"
@@ -670,9 +670,10 @@ def build(src, now, log=print):
                "The Fed's weekly change in Treasury holdings = what it bought in its own operations + what it added at "
                "auctions (rolling maturing holdings into new issues) + TIPS inflation compensation - securities that "
                "matured and were not replaced. All four come from the New York Fed's and Treasury's own numbers.",
-               "Bill purchases since December 2025 are reserve management purchases: the Fed buys bills to keep bank "
-               "reserves ample. They add reserves and soak up bill supply, but the Fed says they are not a change in "
-               "the stance of policy.",
+               "Bill purchases since December 2025 have two purposes. Some are reserve management purchases, which "
+               "add bank reserves; the Fed says they are not a change in the stance of policy. The rest put money "
+               "from mortgage bonds that paid off into bills, which keeps the Fed's total steady. The Fed Treasury "
+               "buying page shows how much each plan sets aside for each.",
                "At auctions, indirect bidders are mostly foreign central banks and investment funds bidding through "
                "dealers; direct bidders buy for their own account; primary dealers take what is left. A dealer share "
                "well above normal means weak end demand.",

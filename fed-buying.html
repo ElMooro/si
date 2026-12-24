@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fed Treasury buying — what the Fed bought today, what it owns and what it plans — JustHodl AI</title>
+<meta name="description" content="How much US Treasury debt the Federal Reserve bought on the day, its purchases so far this year beside what it owns, and the New York Fed's own schedule of what comes next, with every purchase since 2005 and its holdings since the early 1990s.">
+<meta name="jh-primary-engine" content="justhodl-fed-buying">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M14 42L50 18l36 24z' fill='%2386efac'/><path d='M50 50v26M38 66l12 13 12-13' fill='none' stroke='%2386efac' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.fb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3);font-weight:400}.fb-up{color:#6fb2ff}.fb-dn{color:#ff9458}
+#fb-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px;line-height:1.5}#fb-read{font-size:14.5px;margin:4px 0 14px;line-height:1.55;max-width:1000px}#fb-read p{margin:0 0 6px}
+.fb-hero{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}.fb-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.fb-card h3{margin:0;font-size:12px;font-weight:600;color:var(--tx2)}.fb-card .big{font-size:25px;font-weight:700;margin:3px 0 0;line-height:1.2;letter-spacing:-.3px}.fb-card .t{font-size:12.5px;color:var(--tx2);margin:1px 0 7px}.fb-card .s{font-size:12.5px;line-height:1.45;color:var(--tx);margin-bottom:7px}
+.fb-card .pair{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--tx3);border-top:1px solid var(--line);padding:5px 0 0;margin-top:5px}.fb-card .pair b{color:var(--tx);white-space:nowrap}
+.meter{height:9px;border-radius:5px;background:#17293f;overflow:hidden;margin:8px 0 2px}.meter i{display:block;height:100%;background:#338ced;border-radius:5px}
+.fb-line{font-size:13.5px;line-height:1.55;margin:4px 0 8px;max-width:1040px;color:var(--tx2)}.fb-line b{color:var(--tx)}
+.fb-items .r{display:grid;grid-template-columns:minmax(170px,280px) minmax(60px,1fr) 110px 150px;gap:12px;align-items:center;font-size:12.5px;padding:4px 0}.fb-items .b{display:block;height:12px}.fb-items .b i{display:block;height:12px;border-radius:0 4px 4px 0;background:#338ced}.fb-items b{text-align:right}
+.fb-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.fb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.fb-chips{display:flex;flex-wrap:wrap;gap:4px;margin-right:8px}
+.fb-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.fb-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.fb-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;min-height:4px}.fb-key{font-size:12px;color:var(--tx2)}.fb-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fb-pick{font-family:var(--mono);font-size:12px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--tx);background:var(--bg1)}
+.fb-svg{width:100%;height:260px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}.fb-svg.h340{height:340px}.fb-svg.h300{height:300px}.fb-svg.h220{height:220px}.fb-svg.h200{height:200px}.fb-svg.h120{height:120px;margin-top:6px}
+.fb-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.fb-svg text.v{fill:var(--tx)}.fb-svg .g{stroke:#1a1d24;stroke-width:1}.fb-svg .z{stroke:#79808f;stroke-width:1.2}.fb-svg rect.on{fill:#fff;opacity:.08;pointer-events:none}
+.fb-note{font-size:12.5px;color:var(--tx2);margin:7px 0 0;line-height:1.55;max-width:1040px}.fb-why p{font-size:13px;color:var(--tx2);line-height:1.5;margin:0 0 6px}.fb-why b{color:var(--tx)}
+.fb-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px;margin-top:6px}
+table.fb-t{border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:12px;min-width:100%}.fb-t th,.fb-t td{padding:6px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid #14161c}.fb-t thead th{font-size:10.5px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3}
+.fb-t th.n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;text-transform:none!important;letter-spacing:0!important}.fb-t thead th.n{z-index:4}.fb-t th.l,.fb-t td.l{text-align:left}.fb-t tr.bench th.n{color:var(--acc)}.fb-t tr.next td,.fb-t tr.next th{background:#0d1a2a}.fb-t tr.ahead td{color:var(--tx2)}
+.fb-years td{text-align:center;padding:4px 3px;min-width:36px;font-size:10.5px;border:1px solid #000;border-radius:4px}.fb-years thead th{text-align:center}.fb-years tr[data-y]{cursor:pointer}.fb-years tr.on th.n{color:var(--acc)}
+.fb-sh{display:inline-block;width:70px;height:8px;border-radius:4px;background:#17293f;vertical-align:1px;overflow:hidden}.fb-sh.w{width:110px;background:none}.fb-sh i{display:block;height:100%;background:#338ced;border-radius:4px}
+#fb-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-family:var(--mono);font-size:11.5px;color:var(--tx);max-width:320px;line-height:1.55}#fb-tip[hidden]{display:none}#fb-tip b{color:#fff}#fb-tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+#fb-method ul,#fb-prog-t{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#fb-method b,#fb-prog-t b{color:var(--tx)}
+@media (max-width:1100px){.fb-hero{grid-template-columns:1fr 1fr}.fb-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.fb-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}
+  .fb-svg.h340{height:290px}.fb-svg.h300{height:250px}.fb-items .r{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.fb-items .b{grid-column:1/3;grid-row:2}.fb-items .mut{grid-column:1/3}.fb-t th.n{max-width:140px;white-space:normal;font-size:11px;line-height:1.3}.fb-years td{min-width:30px}}
+@media (max-width:560px){.fb-hero{grid-template-columns:minmax(0,1fr)}}
+.wrap .jh-secbadge.float{display:none!important}
+</style></head><body data-jh-no-view="1">
+<header class="fb-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/fed-buying.html" class="on">Fed Treasury buying</a><a href="/auctions.html">Treasury auctions</a><a href="/treasury-buyers.html">Who buys Treasuries</a><a href="/securities-held-outright.html">All Fed holdings</a><a href="/repo.html">Repo</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Fed Treasury buying</h1>
+<p class="sub">What the Federal Reserve bought on the day, how much it has bought and owns, and what it says it will buy next. Every figure is the New York Fed’s own.</p>
+<div id="fb-status">Reading the figures…</div>
+<section id="s-today" data-jh-sec="1"><h2>Today</h2><div id="fb-read"></div><div id="fb-hero" class="fb-hero"></div></section>
+
+<section id="s-day" data-jh-sec="2"><h2>What it bought <span id="fb-day-sub"></span></h2><div id="fb-day"></div></section>
+
+<section id="s-plan" data-jh-sec="3"><h2>What it plans to buy <span id="fb-plan-sub"></span></h2>
+  <div class="fb-two"><div><svg class="fb-svg h220" id="fb-plan" role="img" aria-label="Each day on the published schedule: bought, or still planned"></svg><div class="fb-keys" id="fb-plan-key"></div></div><div class="fb-why" id="fb-plan-why"></div></div>
+  <div class="fb-scroll" id="fb-plan-t"></div><p class="fb-note" id="fb-plan-note"></p>
+  <h2>Planned against bought, plan by plan</h2><div class="fb-bar"><div class="fb-chips" id="fb-per-r"></div></div>
+  <svg class="fb-svg" id="fb-per" role="img" aria-label="Planned purchases by purpose and what was bought, for every published plan"></svg><div class="fb-keys" id="fb-per-key"></div><p class="fb-note" id="fb-per-note"></p></section>
+
+<section id="s-totals" data-jh-sec="4"><h2>Running totals <span>bought and owned are two different things: bonds also fall due</span></h2><div class="fb-two"><div class="fb-scroll" id="fb-tot"></div><div class="fb-scroll" id="fb-own"></div></div></section>
+
+<section id="s-hist" data-jh-sec="5"><h2>What the Fed owns, over time</h2>
+  <div class="fb-bar"><div class="fb-chips" id="fb-line"></div><div class="fb-chips" id="fb-mode"></div><div class="fb-chips" id="fb-range"></div></div><div class="fb-keys" id="fb-hist-key"></div>
+  <svg class="fb-svg h340" id="fb-hist" role="img" aria-label="The Fed's Treasury holdings over time"></svg><svg class="fb-svg h120" id="fb-spx" role="img" aria-label="The S&amp;P 500 on the same dates"></svg><p class="fb-note" id="fb-hist-note"></p></section>
+
+<section id="s-months" data-jh-sec="6"><h2>Every purchase since 2005 <span>by how long the bonds had left to run; tap a month to see its year day by day</span></h2>
+  <div class="fb-bar"><div class="fb-chips" id="fb-mon-m"></div></div>
+  <svg class="fb-svg h300" id="fb-mon" role="img" aria-label="Purchases and sales month by month"></svg><div class="fb-keys" id="fb-mon-key"></div>
+  <h2>Day by day <span><select id="fb-year" class="fb-pick" aria-label="Choose a year"></select></span></h2>
+  <svg class="fb-svg h200" id="fb-days" role="img" aria-label="Purchases and sales on each day of the chosen year"></svg><p class="fb-note" id="fb-days-note"></p>
+  <h2>Every month at a glance <span>billions of dollars bought less sold; orange = sold more</span></h2><div class="fb-scroll" id="fb-heat"></div></section>
+
+<section id="s-flow" data-jh-sec="7"><h2>Why its holdings moved, year by year</h2><svg class="fb-svg h300" id="fb-flow" role="img" aria-label="Each year's purchases, rollovers, sales and bonds falling due"></svg><div class="fb-keys" id="fb-flow-key"></div><p class="fb-note" id="fb-flow-note"></p></section>
+
+<section id="s-due" data-jh-sec="8"><h2>What falls due over the next year <span>week by week</span></h2><svg class="fb-svg" id="fb-due" role="img" aria-label="The Fed's Treasuries falling due each week"></svg><div class="fb-keys" id="fb-due-key"></div><p class="fb-note" id="fb-due-note"></p></section>
+
+<section id="s-issues" data-jh-sec="9"><h2>How much of each issue the Fed owns</h2><div class="fb-two"><div><svg class="fb-svg h220" id="fb-band" role="img" aria-label="Fed holdings by the share it owns of each issue"></svg><p class="fb-note" id="fb-iss-note"></p></div><div class="fb-scroll" id="fb-top" style="max-height:330px"></div></div></section>
+
+<section id="s-prog" data-jh-sec="10"><h2>Past buying programmes and what markets did</h2><div class="fb-scroll" id="fb-prog"></div><ul id="fb-prog-t"></ul></section>
+
+<section id="s-test" data-jh-sec="11"><h2>Is Fed buying a signal?</h2><div class="fb-scroll" id="fb-test"></div><p class="fb-note" id="fb-test-note"></p></section>
+
+<section id="s-method" data-jh-sec="12"><h2>Method, limits and sources</h2><div id="fb-method"></div></section>
+</div>
+<div id="fb-tip" hidden></div>
+<script src="/jh-fed-buying.js?v=20261224a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
