@@ -19,7 +19,7 @@ NAME, BASE = "ops_16704_flow_dates_proof", "https://justhodl.ai"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
 STATE_JS = """() => { try { const q = s => document.querySelector(s), n = s => document.querySelectorAll(s).length, t = s => ((q(s) || {}).textContent || '').slice(0, 600);
-  const svg = ['gauge','line','map','scat','gapr','path','plans','hedge','fund'].map(k => [k, n('#fd-' + k + ' *')]);
+  const svg = ['gauge','line','map','scat','gaps','path','plans','hedge','fund'].map(k => [k, n('#fd-' + k + ' *')]);
   return {ready: document.documentElement.getAttribute('data-fd-ready'), err: String(window.__fdErr || ''), status: t('#fd-status'), now: t('#fd-now'), tiles: t('#fd-tiles'), svg: svg, events: n('#fd-events tr'), exp: t('#fd-exp'), tests: n('#fd-tests tbody tr'), years: n('#fd-gaps tbody tr'), who: n('#fd-who *'), hedge: t('#fd-hedge-note'), fund: t('#fd-fund-note'),
     bad: (document.body.innerText.match(/undefined|NaN|\\[object/g) || []).length, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth}; } catch (e) { return {err: String(e).slice(0, 200)}; } }"""
 
