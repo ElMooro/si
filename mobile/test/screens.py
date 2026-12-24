@@ -21,7 +21,7 @@ class Phone:
     def __init__(self, browser, who):
         self.who, self.n = who, 0
         self.c = browser.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="en-US", timezone_id="America/Chicago")
-        self.c.add_init_script("window.__floor='floor:';" + ("" if who == "owner" else "window.__join=true"))
+        self.c.add_init_script("window.__floor='floor:';window.__join=true")
         self.p = self.c.new_page()
         self.p.set_default_timeout(20000)
         self.p.on("pageerror", lambda e: bad.append(f"{who}: script error {str(e)[:200]}"))

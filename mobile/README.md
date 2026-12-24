@@ -16,10 +16,10 @@ The chart feed is the engine `aws/lambdas/justhodl-community`. Members reach tha
 | Feed: charts, views, surveys, thumbs up, chat | yes | yes | no |
 | Feed's own charts (`cf_open.py`: official and open sources) | yes | yes | no |
 | Pictures of prices licensed for his own use | his own only | never | no |
-| Joining, reports, putting people out | yes | no | no |
+| Joining, reports, putting people out (hidden while `JOIN` is off) | yes | no | no |
 
 JustHodl is for his personal use (Khalid, 2026-12-24), so joining is `closed` and the app offers no new accounts (`JOIN` in
-`ui/src/you.jsx`). Everything for other people is built, tested and switched off. No key of any provider or engine is in the app.
+`ui/src/lib/auth.js`). Everything for other people is built, tested and switched off. No key of any provider or engine is in the app.
 
 ## Working on it
 ```

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, open, close, toast, Top, Seg, Chips, Avatar, Empty, Skel } from './lib/ui.jsx';
 import { api, picture, member, feedVersion, changed, whoami, join, RULES } from './lib/floor.js';
-import { me, owns } from './lib/auth.js';
+import { me, owns, JOIN } from './lib/auth.js';
 import { buzz, native } from './lib/native.js';
 import { judge } from 'site:rights';
 import { words } from './compose.jsx';
@@ -56,7 +56,7 @@ export function FeedTab({ on }) {
   };
   const patch = (id, o) => set((x) => ({ ...x, list: x.list.map((q) => (q.id === id ? { ...q, ...o } : q)) }));
   return <>
-    <div class="top"><h1>Feed</h1>{m && m.owner ? <button class="ib" aria-label="Who can join, reports" onClick={() => open(() => <Desk />, { key: 'desk' })}><Icon n="flag" /></button> : null}</div>
+    <div class="top"><h1>Feed</h1>{m && m.owner && JOIN ? <button class="ib" aria-label="Who can join, reports" onClick={() => open(() => <Desk />, { key: 'desk' })}><Icon n="flag" /></button> : null}</div>
     {!who ? <SignCard /> : <>
       <div style="padding:0 16px 10px"><Seg of={SORT} v={sort} set={setSort} /></div>
       {sort !== 'new' ? <Chips of={SPAN} v={span} set={setSpan} /> : null}

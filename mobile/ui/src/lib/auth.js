@@ -6,6 +6,10 @@ import { get, set, signal } from './store.js';
 
 const SUPA = 'https://bdmjenqcyvzouusfcgow.supabase.co', KEY = 'sb_publishable_W6V6OaQ9aXvpVVV9k4Lrpg_pCPuBLvB';   // public by design (auth-config.js)
 const BACK = 'https://justhodl.ai/app-return.html';
+// He keeps JustHodl for himself for now (Khalid, 2026-12-24: "I will just keep it for personal use for now"): the app offers no
+// new accounts and shows no switch for joining. The day he opens the feed this becomes true; the tests of the other people's
+// side switch it on for themselves.
+export const JOIN = !!window.__join;
 export const me = signal(get('me', null));               // { email, role }: 'owner' has the whole system, 'guest' only the feed
 export const owns = () => !!me.value && me.value.role === 'owner';
 export function setRole(role) { const m = me.value; if (m && m.role !== role) { const n = { ...m, role }; set('me', n); me.set(n); } }
