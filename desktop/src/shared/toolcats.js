@@ -35,6 +35,7 @@
     qend: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 15.5h8M13.5 13l2.5 2.5-2.5 2.5"/>',
     gavel: '<path d="M13.5 4l6.5 6.5M9.5 8L16 14.5M14.8 5.3L10.8 9.3M18.7 9.2l-4 4M12.4 11.6L4 20"/><path d="M12.5 20.5h8.5"/>',
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
+    star: '<path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
     repo: '<path d="M4 9a8.5 8.5 0 0 1 15-1.5M20 15a8.5 8.5 0 0 1-15 1.5"/><path d="M19.5 3.5v4.2h-4.2M4.5 20.5v-4.2h4.2"/><path d="M14.2 10c-.4-.8-1.2-1.2-2.2-1.2-1.3 0-2.2.6-2.2 1.6 0 2.2 4.4 1 4.4 3.2 0 1-.9 1.6-2.2 1.6-1 0-1.8-.4-2.2-1.2M12 7.4v9.2"/>',
   };
@@ -312,7 +313,23 @@
         ["/repo.html#s-coll", "What is pledged, and the safety margins"],
         ["/repo.html#s-turns", "Month, quarter and year ends since 1998"],
         ["/repo.html#s-table", "Every measure today"],
-        ["/repo.html#s-board", "All 1,800 series"]] }];
+        ["/repo.html#s-board", "All 1,800 series"]] },
+    /* Khalid, 2026-12-24 19:03 UTC: "build an engine that would pick stocks and etfs and different assets classes and allocations based
+       on different famous investors style ... make sure the engine explained why these stocks and etfs were picked". */
+    { id: "t-famous", label: "Famous investors", icon: "star", rgb: "184,196,255", top: true,
+      tip: "What the published rules of Buffett, Soros, Livermore, Wyckoff, Druckenmiller, Burry and seven more would own today, and why",
+      note: "Styles from what each investor wrote or said, never their own picks. Tested since 2000 against the S&P 500.",
+      links: [
+        ["/investor-styles.html", "Today: what each style owns and its record"],
+        ["/investor-styles.html#s-orders", "What they buy and sell at the next close, and why"],
+        ["/investor-styles.html#s-style", "One style: every holding, its reason and its exit"],
+        ["/investor-styles.html#s-mix", "How each style spreads the money"],
+        ["/investor-styles.html#s-agree", "Where the styles agree and disagree"],
+        ["/investor-styles.html#s-test", "Would the rules have worked since 2000?"],
+        ["/investor-styles.html#s-track", "The live record"],
+        ["/pick-models.html", "Picking models"],
+        ["/institutional-money.html", "Institutional money"],
+        ["/wyckoff-desk.html", "Wyckoff desk"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

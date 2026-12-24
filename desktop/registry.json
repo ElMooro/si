@@ -91,6 +91,7 @@
       "icon": "candles",
       "items": [
         "page:/best-trades.html|Best trades today: one short list, proven methods only, with why, risk and when to sell", "page:/opportunity-finder.html|Opportunity finder: big upside, small downside, tested odds",
+        "page:/investor-styles.html|Famous investors: what the rules of Buffett, Soros, Livermore, Wyckoff, Druckenmiller, Burry and seven more own today, and why",
         "page:/asset-picker.html|Asset picker: stocks, funds and every asset class ranked by return for the risk",
         "page:/pick-models.html|Picking models: hedge fund stock, ETF, country, commodity and bond selection, tested since 1996",
         "page:/combined-score.html|Combined score: one buy, hold or sell read per market from the tested tools, trend-fund replica, earnings drift, signal alerts",

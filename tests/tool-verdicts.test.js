@@ -31,7 +31,7 @@ test('grouping a category moves its pages and loses none; own order kept inside 
   const V = fresh(); assert.ok(V.set(doc));
   for (const c of T.cats) {
     const g = V.groupCat(c);
-    if (['t-shar', 't-auct', 't-fedbuy', 't-repo'].includes(c.id) && !g) continue;   // 2026-12-24: the data pages hold no tool in this fixture, so they keep their plain list
+    if (['t-shar', 't-auct', 't-fedbuy', 't-repo', 't-famous'].includes(c.id) && !g) continue;   // 2026-12-24: the data pages hold no tool in this fixture, so they keep their plain list
     assert.ok(g, c.id);
     const got = g.flatMap((k) => k.items.map((i) => i.href));
     for (const [href] of c.links) assert.ok(got.includes(href), c.id + ' keeps ' + href);

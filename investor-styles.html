@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Famous investors — what their rules would buy, hold and sell today, and why — JustHodl AI</title>
+<meta name="description" content="The published rules of thirteen famous investors run every day over stocks, funds, bonds, gold, commodities, currencies and bitcoin: what each style owns, how much, which principle made it buy or sell, and how it did against the S&amp;P 500 since 2000.">
+<meta name="jh-primary-engine" content="justhodl-investor-styles">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><path d='M50 14l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z' fill='none' stroke='%23b8c4ff' stroke-width='8' stroke-linejoin='round'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.is-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:32px 0 6px}h3{font-size:13.5px;margin:20px 0 6px}section{scroll-margin-top:64px}h2 span,h3 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3);font-weight:400}.up{color:#6fb2ff}.dn{color:#ff9458}
+#is-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px;line-height:1.5}#is-read{font-size:14.5px;line-height:1.55;max-width:1040px}#is-read p{margin:0 0 6px}
+.is-note{font-size:12.5px;color:var(--tx2);margin:7px 0 0;line-height:1.55;max-width:1040px}
+.is-chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.is-chip{font-family:var(--mono);font-size:11.5px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}.is-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.is-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+table.is-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}.is-t th,.is-t td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14161c;font-variant-numeric:tabular-nums}.is-t thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;text-transform:none!important;letter-spacing:0!important}
+.is-t th.n{text-align:left;position:sticky;left:0;background:#000;z-index:2;color:var(--tx);font-weight:600;text-transform:none!important;letter-spacing:0!important}.is-t .l{text-align:left}.is-t td.w{white-space:normal;min-width:240px;color:var(--tx2);line-height:1.45}.is-t tr[data-s]{cursor:pointer}.is-t tr[data-s]:hover th,.is-t tr[data-s]:hover td{background:#0d1420}.is-t tr.bench th.n{color:var(--acc)}.is-t tbody tr:last-child th,.is-t tbody tr:last-child td{border-bottom:0}
+.is-t th.n small{display:block;font-size:11px;font-weight:400;color:var(--tx3);margin-top:1px}
+.is-tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--tx2);white-space:nowrap}.is-tag.good{border-color:#2b5f96;color:#9ecbff}.is-tag.bad{border-color:#7a4425;color:#ffb48a}
+.is-stack{display:flex;gap:2px;height:14px;min-width:120px}.is-stack i{display:block;height:100%;border-radius:2px;min-width:2px}.is-stack i:last-child{border-radius:2px 4px 4px 2px}
+.is-mix .r{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:5px 0}.is-mix .r b{font-size:12.5px;font-weight:600}.is-mix .r.bench b{color:var(--acc)}.is-mix .is-stack{height:22px}.is-mix .is-stack i{position:relative;overflow:hidden}.is-mix .is-stack i em{position:absolute;inset:0;font:600 11px/22px Inter,system-ui,sans-serif;color:#000;text-align:center;white-space:nowrap}
+.is-keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0}.is-key{font-size:12px;color:var(--tx2)}.is-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.is-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.is-card{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-width:0}.is-card p{font-size:13px;line-height:1.55;margin:0 0 6px;color:var(--tx2)}.is-card p:last-child{margin:0}.is-card b{color:var(--tx)}
+.is-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px}.is-facts div{font-size:12.5px;line-height:1.45;color:var(--tx)}.is-facts div span{display:block;color:var(--tx3);font-size:11.5px}
+.is-h{border:1px solid var(--line);border-radius:10px;background:var(--bg1);margin:0 0 8px;overflow:hidden}
+.is-h summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(150px,1.1fr) 64px 78px minmax(150px,1.2fr) minmax(170px,1.6fr) 14px;gap:14px;align-items:center;padding:10px 14px;font-size:12.5px}.is-h summary::-webkit-details-marker{display:none}.is-h summary:hover{background:#0d1420}
+.is-h summary b{font-size:14px}.is-h summary small{display:block;color:var(--tx3);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.is-h .v{text-align:right;font-variant-numeric:tabular-nums}.is-h .p{color:var(--tx2);line-height:1.4}.is-h .c{color:var(--tx3);transition:transform .15s}.is-h[open] .c{transform:rotate(90deg)}
+.is-h .in{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 26px}.is-h .in div{font-size:13px;line-height:1.55;color:var(--tx2)}.is-h .in div b{color:var(--tx);display:block;font-size:12px}.is-h .in .src{color:var(--tx3);font-size:12px}
+.is-lad{width:100%;height:30px;display:block}.is-lad text{font-size:10px;fill:var(--tx3);font-family:var(--mono)}
+.is-o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.is-o .is-card .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}.is-o .is-card .t b{font-size:14px}.is-o .is-card .t span{font-size:12px;color:var(--tx3)}
+.is-svg{width:100%;height:340px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}.is-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.is-svg text.v{fill:var(--tx)}.is-svg .g{stroke:#1a1d24}.is-svg .z{stroke:#79808f}
+.is-heat td{text-align:center;padding:5px 4px;min-width:40px;font-size:11px;border:1px solid #000;border-radius:4px}.is-heat thead th{text-align:center;padding:5px 4px}.is-heat th.n{font-size:12px;padding:5px 10px}
+#is-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:320px;line-height:1.55}#is-tip[hidden]{display:none}#is-tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+#is-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}#is-method b{color:var(--tx)}
+.is-more{font-family:var(--mono);font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx);background:var(--bg1);margin-top:8px}
+@media (max-width:1100px){.is-two,.is-o{grid-template-columns:minmax(0,1fr)}.is-facts{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.is-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}h1{font-size:19px}.is-svg{height:270px}
+  .is-t th.n{max-width:132px;white-space:normal;font-size:12px;line-height:1.3}.is-t th,.is-t td{padding:7px 8px}.is-mix .r{grid-template-columns:minmax(0,1fr);gap:3px}
+  .is-h summary{grid-template-columns:minmax(0,1fr) 52px 62px 12px;gap:4px 8px;padding:10px 11px}.is-h summary .p{grid-column:1/5;grid-row:2}.is-h summary .lad{grid-column:1/5;grid-row:3}.is-h .c{grid-column:4;grid-row:1}.is-h .in{grid-template-columns:minmax(0,1fr);padding:11px}}
+@media (max-width:480px){.is-facts{grid-template-columns:minmax(0,1fr)}}
+.wrap .jh-secbadge.float{display:none!important}
+</style></head><body data-jh-no-view="1">
+<header class="is-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/investor-styles.html" class="on">Famous investors</a><a href="/pick-models.html">Picking models</a><a href="/institutional-money.html">Institutional money</a><a href="/wyckoff-desk.html">Wyckoff desk</a><a href="/buy-check.html">Buy checklist</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Famous investors</h1>
+<p class="sub">Thirteen investors’ own published rules, run every day over stocks, funds, bonds, gold, commodities, currencies and bitcoin. These are styles, not the investors’ picks: none of them has any part in this page.</p>
+<div id="is-status">Reading the books…</div>
+<section id="s-today" data-jh-sec="1"><h2>Today <span id="is-today-sub"></span></h2><div id="is-read"></div><div class="is-scroll" id="is-sum"></div><p class="is-note" id="is-sum-note"></p></section>
+
+<section id="s-orders" data-jh-sec="2"><h2>What changes at the next close <span id="is-ord-sub"></span></h2><div id="is-ord"></div><h3>Sold lately <span>the rule that made it leave, and the result after costs</span></h3><div class="is-scroll" id="is-out"></div></section>
+
+<section id="s-style" data-jh-sec="3"><h2>Style by style <span>choose one, then open a holding for the full reason</span></h2><div class="is-chips" id="is-pick"></div><div id="is-one"></div></section>
+
+<section id="s-mix" data-jh-sec="4"><h2>How each style spreads the money</h2><div class="is-keys" id="is-mix-key"></div><div class="is-mix" id="is-mix"></div><p class="is-note" id="is-mix-note"></p></section>
+
+<section id="s-agree" data-jh-sec="5"><h2>Where the styles agree and disagree</h2><div class="is-scroll" id="is-agree"></div><p class="is-note" id="is-agree-note"></p></section>
+
+<section id="s-test" data-jh-sec="6"><h2>Would these rules have worked? <span id="is-test-sub"></span></h2><p class="is-note" id="is-test-read" style="margin-bottom:8px"></p><div class="is-scroll" id="is-score"></div>
+  <h3>One style beside the S&amp;P 500</h3><div class="is-chips" id="is-line-s"></div><div class="is-chips" id="is-line-m"></div><div class="is-keys" id="is-line-key"></div><svg class="is-svg" id="is-line" role="img" aria-label="The chosen style beside the S&amp;P 500 and a 60/40 mix"></svg><p class="is-note" id="is-line-note"></p>
+  <h3>Year by year <span>return of each calendar year</span></h3><div class="is-scroll" id="is-years"></div>
+  <h3>In the big falls <span>from the S&amp;P 500’s top to its low</span></h3><div class="is-scroll" id="is-crises"></div><p class="is-note" id="is-state"></p></section>
+
+<section id="s-track" data-jh-sec="7"><h2>The live record <span>written down each day, never changed</span></h2><div id="is-track"></div></section>
+
+<section id="s-method" data-jh-sec="8"><h2>Method, limits and sources</h2><div id="is-method"></div></section>
+</div>
+<div id="is-tip" hidden></div>
+<script src="/jh-investor-styles.js?v=20261224a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
