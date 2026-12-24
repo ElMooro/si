@@ -266,6 +266,16 @@ def signs_their_own_test_found_inverted_lean_no_way():
     assert "77.70" in by["data/eia-energy.json"]["read"] and by["data/fx-decomposition.json"]["lean"]["dollar"] == "up"
 
 
+@test
+def the_month_end_trade_leans_only_in_the_last_days_and_after_a_wide_gap():
+    def rows(**k):
+        rd = dict({"date": "2026-12-31", "read_on": "2026-12-23", "gap": 1.1, "side": "middle", "sessions_left": 5, "final": True}, **k)
+        return [r for r in C.rows({"data/flow-dates.json": {"now": {"reading": rd}}}) if r["doc"] == "data/flow-dates.json"]
+    assert rows()[0]["lean"] == {"spy": "flat", "bonds": "flat"} and "+1.1 points" in rows()[0]["read"]
+    assert rows(side="lagged", gap=-4.0)[0]["lean"] == {"spy": "up", "bonds": "down"} and rows(side="led", gap=5.0)[0]["lean"]["spy"] == "down"
+    assert rows(sessions_left=12, final=False) == [] and "data/flow-dates.json" in C.KEYS
+
+
 def main():
     ok = 0
     for fn in TESTS:

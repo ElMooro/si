@@ -72,6 +72,7 @@ import os
 import time
 import urllib.parse
 import urllib.request
+import flow_calendar
 from datetime import date, datetime, timedelta, timezone
 
 import boto3
@@ -228,11 +229,7 @@ def witching_events(window_days):
     # Compute next 4 quad-witching days
     for year in (today.year, today.year + 1):
         for month in (3, 6, 9, 12):
-            # Find third Friday
-            d = date(year, month, 1)
-            while d.weekday() != 4:  # Friday = 4
-                d += timedelta(days=1)
-            d += timedelta(days=14)  # 1st Friday + 14 = 3rd Friday
+            d = flow_calendar.expiry(year, month)   # the third Friday, or the session before when the market is closed
             if today <= d <= cutoff:
                 events.append({
                     "date": d.isoformat(),
@@ -258,10 +255,7 @@ def sp_rebalance_events(window_days):
     events = []
     for year in (today.year, today.year + 1):
         for month in (3, 6, 9, 12):
-            d = date(year, month, 1)
-            while d.weekday() != 4:
-                d += timedelta(days=1)
-            d += timedelta(days=14)
+            d = flow_calendar.expiry(year, month)   # the third Friday, or the session before when the market is closed
             if today <= d <= cutoff:
                 events.append({
                     "date": d.isoformat(),
@@ -583,7 +577,7 @@ def gov_contract_events():
     return out
 
 
-VERSION = "2.1.1"
+VERSION = "2.2.0"
 KEPT = {  # the kept documents the calendar draws on, and how old each may be before it is left out
     "econ": ("data/econ-calendar.json", 48),
     "earnings_wide": ("data/finviz-earnings-calendar.json", 96),

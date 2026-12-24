@@ -183,6 +183,13 @@
     h += "<div><h3>Earnings (your holdings and the largest S&amp;P 500 names)</h3>" + (er.length ? "<ul class='sd-list'>" + er.map(function (e) { return "<li>" + day(e.date) + " " + esc(e.time || "") + " <b>" + esc(e.t) + "</b> " + esc(e.name || "") + (mine[e.t] ? " <span class='sd-v warn'>yours</span>" : "") + "</li>"; }).join("") + "</ul>" : "<p class='sd-dim'>None in the next 7 days.</p>") + "</div></div>";
     return h;
   }
+  /* coming rebalances and expiries (data/flow-dates.json, justhodl-flow-dates): dates, expected size, nothing to do unless it says so */
+  function flowDatesHtml(fd, today) {
+    var end = addDays(today, 10), rows = ((fd || {}).events || []).filter(function (e) { return e.date >= today && e.date <= end; });
+    if (!fd || !fd.now) return "";
+    var h = "<h3><a href='/flow-dates.html'>Rebalances and expiries (next 10 days)</a></h3><p id='sd-flow'>" + esc(fd.now.title) + ". " + esc(fd.now.action || "") + "</p>";
+    return h + (rows.length ? "<ul class='sd-list'>" + rows.map(function (e) { var o = e.options; return "<li>" + day(e.date) + " <b>" + esc(e.title) + "</b> <span class='sd-dim'>" + (o && num(o.total_bn) ? "options on $" + Math.round(o.total_bn).toLocaleString("en-US") + "bn of stocks end, estimated" : esc(e.sub || "")) + "</span></li>"; }).join("") + "</ul>" : "<p class='sd-dim'>None in the next 10 days.</p>");
+  }
   function checkHtml(sym, a, b, j, bk) {
     function row(lbl, x, y, f, good) { var d = y - x, cl = Math.abs(d) < 1e-4 ? "" : (good === "up" ? d > 0 : d < 0) ? "pos" : "neg"; return "<tr><td>" + lbl + "</td><td class='num'>" + f(x) + "</td><td class='num'>" + f(y) + "</td><td class='num " + cl + "'>" + (Math.abs(d) < 1e-4 ? "same" : (d > 0 ? "+" : "\u2212") + f(Math.abs(d)).replace(/^[+\u2212]/, "")) + "</td></tr>"; }
     var f2 = function (x) { return num(x) ? x.toFixed(2) : "\u2014"; };
@@ -229,8 +236,8 @@
     function gj(p) { function one(b) { return win.fetch(b + "/" + p + "?t=" + Math.floor(Date.now() / 6e5)).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); } return one("").catch(function () { return one(PX); }); }
     function opt(p) { return gj(p).catch(function () { return null; }); }
     var today = new Date().toISOString().slice(0, 10);
-    Promise.all(["data/decision-desk.json", "data/sell-signals.json", "data/crisis-score.json", "data/buy-check.json", "data/earnings.json", "data/econ-calendar.json", "data/tool-verdicts.json"].map(opt)).then(function (x) {
-      docs = { dd: x[0], sell: x[1], crisis: x[2], bc: x[3], earn: x[4], econ: x[5], tv: x[6] };
+    Promise.all(["data/decision-desk.json", "data/sell-signals.json", "data/crisis-score.json", "data/buy-check.json", "data/earnings.json", "data/econ-calendar.json", "data/tool-verdicts.json", "data/flow-dates.json"].map(opt)).then(function (x) {
+      docs = { dd: x[0], sell: x[1], crisis: x[2], bc: x[3], earn: x[4], econ: x[5], tv: x[6], flow: x[7] };
       bk = book(safe(STORE));
       var rs = rows(bk, docs), c = (docs.dd || {}).conclusion || {}, cs = docs.crisis || {};
       put("sd-status", "<b>" + esc(bk.saved ? "Your book: " + bk.name : "Starting list") + "</b> " + (bk.saved ? "saved on the portfolio page." : "Save your own mix on the <a href='/portfolio-engine.html'>portfolio page</a> and this desk follows it.") +
@@ -247,7 +254,7 @@
       var snap = snapOf(rs, docs, today), k = keepSnap(safe(SNAP), snap); try { win.localStorage.setItem(SNAP, k.raw); } catch (e) { }
       var ch = changes(k.prev, snap, (docs.dd || {}).topics);
       put("sd-changes", ch === null ? "<p class='sd-dim'>This is the first visit kept on this device; tomorrow this lists what moved since today.</p>" : ch.length ? "<p class='sd-dim'>Since your last visit on " + esc(day(k.prev.d)) + ":</p><ul class='sd-list'>" + ch.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "<p class='sd-ok'>Nothing moved since your last visit on " + esc(day(k.prev.d)) + ".</p>");
-      put("sd-events", eventsHtml(docs, rs, today));
+      put("sd-events", eventsHtml(docs, rs, today) + flowDatesHtml(docs.flow, today));
       put("sd-trust", trustHtml(docs.tv));
       var ag = ages(docs, Date.now()), late = ag.filter(function (x) { return x.late; });
       put("sd-ages", agesHtml(ag) + (late.length ? "<p class='sd-dim'>" + esc(late.map(function (x) { return x.n; }).join(", ")) + (late.length > 1 ? " are" : " is") + " more than two days old, so read " + (late.length > 1 ? "them" : "it") + " with care.</p>" : ""));
@@ -290,7 +297,7 @@
     var i = $("sd-sym"); if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
   }
 
-  var api = { version: VERSION, mount: mount, perf: perf, perfHtml: perfHtml, stress: stress, stressHtml: stressHtml, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, trustHtml: trustHtml, checkHtml: checkHtml };
+  var api = { version: VERSION, mount: mount, perf: perf, perfHtml: perfHtml, stress: stress, stressHtml: stressHtml, ages: ages, agesHtml: agesHtml, book: book, rows: rows, asks: asks, snapOf: snapOf, changes: changes, keepSnap: keepSnap, after: after, judge: judge, holdHtml: holdHtml, asksHtml: asksHtml, eventsHtml: eventsHtml, flowDatesHtml: flowDatesHtml, trustHtml: trustHtml, checkHtml: checkHtml };
   root.JHStartOfDay = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : this);

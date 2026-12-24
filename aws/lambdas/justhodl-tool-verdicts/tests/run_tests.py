@@ -118,10 +118,12 @@ def strict_blocks_of_the_bloomberg_rounds_read_as_their_own_verdict():
            "late": {"net_ann": .014, "base_ann": -.021, "net_worst": -.31, "base_worst": -.81, "t": -.03}}
     d[C.FC] = {"generated_at": "2026-12-23T22:00:00+00:00", "record": {"equal": blk}}
     d[C.VB] = {"generated_at": "2026-12-23T22:00:00+00:00", "record": {"cheap": dict(blk, cuts_risk=False)}}
+    d[C.FD] = {"generated_at": "2026-12-23T22:00:00+00:00", "record": {"strict": dict(blk, verdict="after_costs", cuts_risk=False, late=dict(blk["late"], net_ann=.114, base_ann=.092, t=2.8))}}
     out = C.build(d, S.STUDIES, None, "2026-12-23T22:10:00+00:00")
     fc, vb = one(out, "fcback"), one(out, "vbcheap")
     assert fc["verdict"] == "risk" and fc["strict"]["v"] == "still_risk" and fc["cmp"]["late"] == [[1.4, -31.0], [-2.1, -81.0]]
     assert vb["verdict"] == "none" and vb["strict"]["v"] == "fails"
+    assert one(out, "mendgap")["verdict"] == "edge" and one(out, "mendgap")["strict"]["v"] == "after_costs"
 
 
 if __name__ == "__main__":

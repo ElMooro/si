@@ -4,9 +4,11 @@ import json
 import math
 import os
 import random
+import sys
 from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))   # flow_calendar
 spec = importlib.util.spec_from_file_location("sf_build", os.path.join(HERE, "..", "source", "sf_build.py"))
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)

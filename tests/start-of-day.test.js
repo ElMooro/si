@@ -80,6 +80,13 @@ test('the page: sections in order, the portfolio math loads before the desk, men
   assert.match(S.eventsHtml(docs, [{ s: 'NVDA' }], '2026-12-23'), /NVDA[^]*yours/);
 });
 
+test('coming rebalances and expiries come from the quarter-end engine', () => {
+  const fd = JSON.parse(read('tests/fixtures/flow-dates/doc.json')), h = S.flowDatesHtml(fd, fd.as_of);
+  assert.match(h, /flow-dates\.html/);
+  assert.match(h, /Year-end/);
+  assert.equal(S.flowDatesHtml(null, fd.as_of), '');
+});
+
 test('how old each source is: hours or days, more than two days marked late', () => {
   const now = Date.parse('2026-12-23T12:00:00Z');
   const a = S.ages({ dd: { generated_at: '2026-12-23T05:00:00Z' }, sell: { as_of: '2026-12-20' }, crisis: null }, now);

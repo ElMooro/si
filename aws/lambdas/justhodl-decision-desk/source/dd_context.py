@@ -5,7 +5,7 @@ graded and shown beside the tested readings and carry no weight in the call. Pur
 import math
 
 # the documents read for context (the regime verdict's own context engines arrive inside its document)
-KEYS = ["data/quant-tools.json", "data/regime-map.json", "data/systematic-flows.json", "data/dollar-desk.json",
+KEYS = ["data/flow-dates.json", "data/quant-tools.json", "data/regime-map.json", "data/systematic-flows.json", "data/dollar-desk.json",
         "data/pick-models.json", "data/regime-board.json", "data/asset-picker.json", "data/risk-reward.json",
         "data/sell-signals.json", "data/crypto-etf-flows.json", "data/crypto-exchange-flows.json", "data/crypto-funding.json",
         "data/crypto-dvol.json", "data/crypto-options.json", "data/crypto-liquidity.json", "data/crypto-miners.json",
@@ -175,6 +175,20 @@ def rows(docs):
                 "Model trend-fund position in %s %s%% of full (was %s%% a month ago), %s" % (r.get("name"), _f(pos, 0), _f(r.get("pos_1m"), 0), r.get("state")),
                 {t: lean}, r.get("date"))
     safe(cta)
+
+    def month_end():
+        """funds that go back to their stock and bond mix: a lean only in a month's last five sessions, and only after a wide gap"""
+        d = docs.get("data/flow-dates.json") or {}
+        r = _g(d, "now", "reading") or {}
+        left, day = _num(r.get("sessions_left")), str(r.get("date") or "")
+        if not r.get("final") or not left or left > 5 or r.get("side") not in ("lagged", "middle", "led"):
+            return
+        up = {"lagged": "up", "middle": "flat", "led": "down"}[r["side"]]
+        add("data/flow-dates.json", "Month-end trade back between stocks and bonds", "/flow-dates.html",
+            "Stocks %+.1f points against Treasuries this month, read for %s: %s" % (_num(r.get("gap")) or 0, day, {"up": "funds likely buy stocks", "flat": "too little for a push", "down": "funds likely sell stocks"}[up]),
+            {"spy": up, "bonds": {"up": "down", "down": "up"}.get(up, "flat")}, r.get("read_on"),
+            own={"verdict": "edge", "text": "held after costs since 2011 in the quarter-end engine's own test; it is a matter of days, not months"})
+    safe(month_end)
 
     def dollar():
         d = docs.get("data/dollar-desk.json") or {}

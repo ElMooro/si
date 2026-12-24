@@ -544,6 +544,7 @@ QT, PM, CS, EG = "data/quant-tools.json", "data/pick-models.json", "data/combine
 RV, DD, BC, OF = "data/regime-verdict.json", "data/decision-desk.json", "data/buy-check.json", "data/opportunity-finder.json"
 FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-bands.json"
 WB = "data/who-buys.json"
+FD = "data/flow-dates.json"
 
 
 def T(id, name, family, href, doc, read, icon=None, links=(), kind="tool", does=""):
@@ -649,6 +650,8 @@ def tools():
           does="the same rule among all US companies worth $300 million or more"),
         T("wbarr", "Big funds arriving", "Picks", "/who-buys.html#s-record", WB, strict_rec("record.arriving", "every S&P 500 member"),
           does="holds the fifth whose share of 13F fund holders grew most over a year"),
+        T("mendgap", "Month-end trade back between stocks and bonds", "Timing", "/flow-dates.html#s-pattern", FD, strict_rec("record.strict", "a plain 60/40 mix"),
+          does="holds more stocks for a month's last five sessions after they lagged Treasuries, fewer after they led"),
         T("folio", "Portfolio", "Allocation", "/portfolio-engine.html", "data/portfolio-engine.json", folio, links=["/portfolio-engine.html#s-sug", "/portfolio-engine.html#s-test"], does="weights, forecasts, scenarios and hedges for your own holdings"),
         T("builder", "Portfolio builder", "Allocation", "/portfolio-builder.html", "data/portfolio-builder.json", builder, links=["/portfolio-builder.html#s-test", "/combined-score.html#s-alloc"], does="risk parity and risk budgets"),
     ]

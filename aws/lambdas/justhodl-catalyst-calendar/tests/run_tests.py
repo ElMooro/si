@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "source"))
+sys.path[:0] = [str(HERE.parent / "source"), str(HERE.parents[2] / "shared")]
 import catalyst_sources as CS  # noqa: E402
 
 FX = json.loads(gzip.decompress((HERE / "fixtures" / "kept-documents-2026-11-26.json.gz").read_bytes()))
@@ -73,7 +73,8 @@ def test_ipos_lockups_quarter_end_russell():
     check(len(lock) == 1 and lock[0]["subtitle"] == "Xyz · IPO 2026-06-01", "one row per company")
     q = CS.quarter_end_events(FX["rebalance-radar"], TODAY, 60)
     well_formed(q, "QUARTER_END")
-    check(q[0]["date"] == "2026-12-31" and "T-5..T+3" in q[0]["subtitle"], "quarter-end from the radar's own calendar")
+    check(q[0]["date"] == "2026-12-31" and q[0]["url"] == "/flow-dates.html" and CS.quarter_end_events(None, TODAY, 20) == [], "quarter-end from the exchange calendar")
+    check(CS.opex_events(date(2019, 4, 1), 25)[0]["date"] == "2019-04-18", "an expiry on Good Friday moves to the Thursday")
     check(CS.russell_events(FX["russell-recon-frontrun"], TODAY, 60) == [], "the reconstitution is 211 days off: not on a 60-day calendar")
     r = CS.russell_events(FX["russell-recon-frontrun"], date(2027, 6, 1), 60)
     check(len(r) == 1 and r[0]["date"] == "2027-06-25" and r[0]["type"] == "REBALANCE", "and on it once it is inside the window")
@@ -100,7 +101,8 @@ def test_calendar_rules():
     vix = CS.vix_expiry_events(TODAY, 60)
     well_formed(vix, "VIX_EXPIRY")
     check([e["date"] for e in vix] == ["2026-12-16", "2027-01-20"], "VIX settles 30 days before the next third Friday: %s" % [e["date"] for e in vix])
-    check(all(date.fromisoformat(e["date"]).weekday() == 2 for e in CS.vix_expiry_events(date(2026, 1, 1), 400)), "always a Wednesday")
+    got = [e["date"] for e in CS.vix_expiry_events(date(2026, 1, 1), 400)]
+    check(all(date.fromisoformat(x).weekday() == 2 for x in got if x != "2026-05-19") and "2026-05-19" in got, "a Wednesday, or the day before when that Friday is a holiday (Juneteenth 2026)")
 
 
 def taiwan(month="2026-10", filing="2026-11", filed=13):

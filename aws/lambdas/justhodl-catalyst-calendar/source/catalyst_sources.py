@@ -20,6 +20,8 @@ guessed date.
 """
 from datetime import date, datetime, timedelta
 
+import flow_calendar
+
 IMPACTS = ("HIGH", "MEDIUM", "LOW")
 
 
@@ -35,10 +37,7 @@ def _num(v):
 
 
 def third_friday(year, month):
-    d = date(year, month, 1)
-    while d.weekday() != 4:
-        d += timedelta(days=1)
-    return d + timedelta(days=14)
+    return flow_calendar.nth(year, month, 4, 3)
 
 
 def _fmt(v, unit):
@@ -169,14 +168,13 @@ def lockup_events(doc, today, window_days):
 
 
 def quarter_end_events(doc, today, window_days):
-    cal = (doc or {}).get("calendar") or {}
-    d = _day(cal.get("quarter_end"))
+    d = flow_calendar.quarter_end(today)       # the exchange calendar; the kept document is no longer needed for the date
     if not d or d < today or d > today + timedelta(days=window_days):
         return []
     return [{
         "date": d.isoformat(), "time": None, "type": "QUARTER_END", "title": "Quarter-end",
-        "subtitle": "Rebalance window " + str(cal.get("window_def") or ""), "impact": "MEDIUM", "source": "Rebalance radar (kept document)",
-        "url": None, "size_billions": None, "business_days_to": _num(cal.get("bdays_to_qtr_end")),
+        "subtitle": "Pensions and balanced funds go back to their mix", "impact": "MEDIUM", "source": "Exchange calendar; sizes on /flow-dates.html",
+        "url": "/flow-dates.html", "size_billions": None, "business_days_to": flow_calendar.sessions(today, d),
     }]
 
 
@@ -277,7 +275,7 @@ def opex_events(today, window_days):
     out = []
     y, m = today.year, today.month
     for _ in range(window_days // 28 + 3):
-        d = third_friday(y, m)
+        d = flow_calendar.expiry(y, m)      # the session before when the market is closed that Friday
         if today <= d <= cutoff and m not in (3, 6, 9, 12):
             out.append({
                 "date": d.isoformat(), "time": None, "type": "OPEX", "title": "Monthly options expiration",
@@ -295,7 +293,7 @@ def vix_expiry_events(today, window_days):
     y, m = today.year, today.month
     for _ in range(window_days // 28 + 3):
         ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
-        d = third_friday(ny, nm) - timedelta(days=30)
+        d = flow_calendar.vix_expiry(y, m)
         if today <= d <= cutoff:
             out.append({
                 "date": d.isoformat(), "time": None, "type": "VIX_EXPIRY", "title": "VIX expiration",
