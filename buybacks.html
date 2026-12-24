@@ -37,6 +37,12 @@ th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-in
 <div class="wrap">
 <h1>Buyback accounting research</h1>
 <p class="sub">Who is shrinking its share count with buybacks and who is diluting, for the S&amp;P 500 first and the biggest companies first, today and every year since 1996. Green = fewer shares or more bought back; red = more shares. Click a tile or a row to see the company's own years.</p>
+<section id="pb" class="pb" aria-labelledby="pb-h">
+<h2 id="pb-h">Proven: companies shrinking their share count</h2>
+<p id="pb-read" class="pb-read">Loading the share count record…</p>
+<div id="pb-record"></div>
+<div id="pb-list" class="pb-scroll"></div>
+</section>
 <section id="bh" class="bh" aria-labelledby="bh-h">
 <h2 id="bh-h">Buyback heat map</h2>
 <p id="bh-read" class="bh-read">Loading the buyback heat maps…</p>
@@ -73,6 +79,8 @@ th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-in
 </div>
 <script src="/jh-buyback-heat.js?v=20261216b"></script>
 <script>JHBuybackHeat.mount(window);</script>
+<script src="/jh-proven-buybacks.js?v=20261224a"></script>
+<script>JHProvenBuybacks.mount(window);</script>
 <script src="/jh-table-values.js"></script>
 <script src="/jh-statement-desk.js"></script>
 <script>JHStatementDesk.start({mode:"buyback",source:"/data/buyback-engine.json"});</script>
