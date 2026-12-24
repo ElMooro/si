@@ -59,7 +59,7 @@ STAGES = [
         ("justhodl-paper-book", "fca57385"), ("justhodl-pjm-grid", "f0efae0a"), ("justhodl-plumbing-aggregator", "f0efae0a"),
         ("justhodl-pnl-tracker", "fca57385"), ("justhodl-portwatch", "fca57385"), ("justhodl-readthrough", "fca57385"),
         ("justhodl-rebalance-radar", "fca57385"), ("justhodl-reports-builder", "fca57385"),
-        ("justhodl-research-backtest", "fca57385"), ("justhodl-rotation-radar", "fca57385"), ("justhodl-sec-8k", "fca57385"),
+        ("justhodl-rotation-radar", "fca57385"), ("justhodl-sec-8k", "fca57385"),
         ("justhodl-sec-filings-intel", "fca57385"), ("justhodl-sector-emergence", "fca57385"),
         ("justhodl-signal-portfolio", "fca57385"), ("justhodl-smart-money-13f", "fca57385"),
         ("justhodl-smart-money-tracker", "fca57385"), ("justhodl-spinoff-desk", "f0efae0a"),
@@ -73,7 +73,7 @@ STAGES = [
         ("manufacturing-global-agent", "fca57385"), ("nasdaq-datalink-agent", "f0efae0a"),
     ],
     [
-        ("justhodl-smart-money-cluster", "3879c14e"), ("justhodl-wl-fusion", "3879c14e"),
+        ("justhodl-smart-money-cluster", "0f60a368"), ("justhodl-wl-fusion", "b3bac320"),
         ("justhodl-stock-xray", "f0efae0a"), ("justhodl-best-setups", "f0efae0a"),
         ("justhodl-opportunity-screener", "f0efae0a"), ("justhodl-equity-confluence", "f0efae0a"),
         ("justhodl-catalyst-calendar", "fca57385"), ("justhodl-earnings-whisper", "f0efae0a"),
@@ -87,5 +87,9 @@ STAGES = [
 
 with report("ops_16211_repaired_engines_two") as r:
     # no second e-mail of the day, no alert: only the documents are written again
-    repaired_engines.run(r, STAGES, workers=4, before=repaired_engines.already_ran(ROOT / "aws/ops/reports/latest/ops_16211_repaired_engines_two.md"),
+    done = repaired_engines.already_ran(ROOT / "aws/ops/reports/latest/ops_16211_repaired_engines_two.md")
+    for reader in ("justhodl-13f-positions", "justhodl-capital-flow"):  # they read the 13F list, whose repair came later
+        if done.get("justhodl-sec-13f") and "justhodl-smart-money-13f" not in done:
+            done.pop(reader, None)
+    repaired_engines.run(r, STAGES, workers=4, before=done,
                          payloads={"justhodl-hot-stocks-digest": {"email": False}, "justhodl-carry-surface": {"suppress_alerts": True}})
