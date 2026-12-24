@@ -1206,6 +1206,15 @@ try {
     }
     const good = pick.filter(n => seen[n] && seen[n].status === 'drawn' && seen[n].panels >= 1 && seen[n].marks > 5 && !seen[n].bad);
     check('the engine pictures draw in the app, a page of each group due today', pick.length > 0 && good.length === pick.length, seen);
+    // an old address still works: it opens the page that took it in, with its part open and drawn
+    const old = Object.keys(foldedAway).filter(k => /\?part=(?!more)/.test(foldedAway[k])), one = old[Math.floor(Date.now() / 864e5) % old.length], [to, part] = foldedAway[one].split('?part=');
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), '/' + one).catch(() => {});
+    const ft = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(to) ? x : null; }, 45000, 700);
+    const fjs = "(function(){var f=window.__jhFold;if(!f||f.ready!=='" + part + "')return '';var b=document.getElementById('part-" + part + "');return JSON.stringify({open:f.open,state:f.state['" + part + "'],shown:!!b&&b.offsetHeight>80,bad:/NaN|undefined|Infinity/.test(b?b.innerText:'')})})()";
+    const fg = ft ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [ft.id, fjs]).catch(() => ''), 60000, 1000) : '', fv = fg ? JSON.parse(fg) : null;
+    check('an old page address opens the page that took it in, with its part drawn', !!fv && fv.open === part && fv.state === 'drawn' && fv.shown && !fv.bad, { one, to, part, got: fv || (ft ? 'no part' : 'did not open') });
+    await windowShot('19w-folded-part');
+    if (ft) await T((t, id) => t.closeTab(id), ft.id).catch(() => {});
   }
 
   // ---- debt due within a year (Khalid, Dec 23 Bloomberg ask; DDIS read as a risk officer reads it): S&P 500 first, history, record ----
