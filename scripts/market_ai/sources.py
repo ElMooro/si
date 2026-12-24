@@ -1,0 +1,234 @@
+"""sources - where the market AI's readings come from: the system's engines and banks first, then free public sources."""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+import csv
+import io
+import json
+import re
+import time
+import urllib.parse
+
+import series as Q
+import store as S
+
+RISK, PERF = "risk-engine-bank/v1/%s.json.gz", "asset-performance-bank/v2/%s.json.gz"
+RESOLVER = "https://justhodl-data-proxy.raafouis.workers.dev"
+# id, name, class, bank, symbol, older stand-in (bank, symbol) before the fund existed
+ASSETS = [
+    ("SPY", "S&P 500", "stocks", "risk", "SPY", ("perf", "^GSPC")), ("QQQ", "Nasdaq 100", "stocks", "risk", "QQQ", ("perf", "^NDX")),
+    ("IWM", "US small companies", "stocks", "risk", "IWM", ("perf", "^RUT")), ("EFA", "Developed markets outside the US", "stocks", "risk", "EFA", None),
+    ("EEM", "Emerging markets", "stocks", "risk", "EEM", None), ("N225", "Japan (Nikkei 225)", "stocks", "perf", "^N225", None),
+    ("GDAXI", "Germany (DAX)", "stocks", "perf", "^GDAXI", None), ("FTSE", "UK (FTSE 100)", "stocks", "perf", "^FTSE", None),
+    ("HSI", "Hong Kong (Hang Seng)", "stocks", "perf", "^HSI", None),
+    ("XLK", "Technology", "sectors", "risk", "XLK", None), ("XLF", "Financials", "sectors", "risk", "XLF", None),
+    ("XLV", "Health care", "sectors", "risk", "XLV", None), ("XLY", "Consumer discretionary", "sectors", "risk", "XLY", None),
+    ("XLP", "Consumer staples", "sectors", "risk", "XLP", None), ("XLI", "Industrials", "sectors", "risk", "XLI", None),
+    ("XLE", "Energy", "sectors", "risk", "XLE", None), ("XLU", "Utilities", "sectors", "risk", "XLU", None),
+    ("XLB", "Materials", "sectors", "risk", "XLB", None), ("SMH", "Semiconductors", "sectors", "risk", "SMH", None),
+    ("VNQ", "US real estate", "sectors", "risk", "VNQ", None),
+    ("TLT", "Long US Treasuries (20+ years)", "bonds", "risk", "TLT", ("ust", "DGS30")), ("IEF", "US Treasuries (7-10 years)", "bonds", "risk", "IEF", ("ust", "DGS10")),
+    ("TIP", "Inflation-protected Treasuries", "bonds", "risk", "TIP", None), ("LQD", "Investment grade company bonds", "bonds", "risk", "LQD", None),
+    ("HYG", "High yield bonds", "bonds", "risk", "HYG", None), ("EMB", "Emerging market bonds", "bonds", "risk", "EMB", None),
+    ("GOLD", "Gold", "commodities", "perf", "GCUSD", None), ("SILVER", "Silver", "commodities", "perf", "SIUSD", None),
+    ("COPPER", "Copper", "commodities", "perf", "HGUSD", None), ("OIL", "Crude oil (WTI)", "commodities", "perf", "CLUSD", None),
+    ("NATGAS", "Natural gas", "commodities", "perf", "NGUSD", None), ("DBC", "Commodities basket", "commodities", "risk", "DBC", None),
+    ("DXY", "US dollar index", "currencies", "perf", "DX-Y.NYB", None),
+    ("BTC", "Bitcoin", "crypto", "risk", "BTCUSD", None), ("ETH", "Ether", "crypto", "risk", "ETHUSD", None)]
+DUR = {"DGS30": 17.5, "DGS10": 8.3}
+FRED_DAILY = {"DGS3MO": "rates", "DGS2": "rates", "DGS5": "rates", "DGS10": "rates", "DGS30": "rates", "DFII10": "rates", "T10YIE": "rates", "T5YIFR": "rates",
+              "DFF": "rates", "DTB3": "rates", "BAA10Y": "credit", "AAA10Y": "credit", "VIXCLS": "volatility", "VXVCLS": "volatility", "DCPF3M": "funding",
+              "DCPN3M": "funding", "TEDRATE": "funding", "SOFR": "funding", "IORB": "funding", "EFFR": "funding", "DFEDTAR": "funding", "DFEDTARU": "funding",
+              "DTWEXBGS": "rates", "DTWEXM": "rates", "DCOILWTICO": "prices"}
+FRED_WEEKLY = {"WALCL": 2, "WTREGEN": 2, "WRESBAL": 2, "WLCFLPCL": 2, "SWPT": 2, "ICSA": 5, "CCSA": 12, "TOTBKCR": 9, "BUSLOANS": 9, "WCURCIR": 2, "GASREGW": 1, "WRMFNS": 9}
+FRED_VINTAGE = {"PAYEMS": "Jobs", "INDPRO": "Industrial production", "CPIAUCSL": "Consumer prices", "CPILFESL": "Core consumer prices", "RSAFS": "Retail sales",
+                "HOUST": "Housing starts", "PERMIT": "Building permits", "M2SL": "Money supply M2", "PCEPILFE": "Core PCE prices", "NEWORDER": "Capital goods orders"}
+FRED_VINTAGE_LEVEL = {"UNRATE": "Unemployment rate", "UMCSENT": "Consumer sentiment", "TCU": "Capacity use"}
+ICE = {"BAMLH0A0HYM2": "High yield spread", "BAMLH0A3HYC": "CCC spread", "BAMLC0A0CM": "Investment grade spread", "BAMLH0A1HYBB": "BB spread"}
+# engine history documents: key, group, extra days before a value counts as known, what its columns are
+ENGINES = [
+    ("data/quant-tools/history.json", "engines", 1, "Quant tools"), ("data/crisis-scorecard-history.json", "engines", 5, "Crisis score"),
+    ("data/alarm-board-history.json", "engines", 3, "Alarm board"), ("data/buy-check/history.json", "engines", 3, "Buy checklist"),
+    ("data/smart-money-reads/history.json", "positioning", 4, "Smart money reads"), ("data/carry-trade/history.json", "positioning", 4, "Carry trade"),
+    ("data/systematic-flows/history.json", "positioning", 1, "Trend funds"), ("data/warm/finra-margin/history.json", "positioning", 28, "Margin debt"),
+    ("data/fed-buying/history.json", "money", 2, "Fed Treasury buying"), ("data/liquidity-history.json", "money", 2, "Liquidity"),
+    ("data/repo-lab/history.json", "funding", 2, "Repo"), ("data/fails-to-deliver/market-history.json", "funding", 30, "Failed deliveries"),
+    ("data/ciss-sovereign-history.json", "funding", 7, "European stress"), ("data/earnings-growth/history.json", "earnings", 0, "Earnings growth"),
+    ("data/regime-board/history.json", "engines", 31, "Regime board"), ("data/regime-verdict/history.json", "engines", 0, "Market regime"),
+    ("data/decision-desk/history.json", "engines", 0, "Final decisions"), ("data/combined-score/history.json", "engines", 0, "Combined score"),
+    ("data/world-indices/history.json", "world", 1, "World markets"), ("data/em-baskets/history.json", "world", 1, "Emerging markets"),
+    ("data/futures-curves/history.json", "world", 31, "Futures curves"), ("data/beta-leaders/series.json", "engines", 1, "High beta and leaders"),
+    ("data/warm/world-curves/series.json.gz", "world", 1, "World yield curves"), ("data/econ-forecasts/history.json", "engines", 45, "Economic forecasts"),
+    ("data/who-buys/history.json", "insiders", 5, "Who is buying"), ("data/flow-dates/history.json", "engines", 1, "Quarter-end and expiries"),
+    ("data/portfolio-engine/history.json", "engines", 1, "Portfolio engine"), ("data/unemployment/history.json", "engines", 35, "Unemployment"),
+    ("data/manufacturing/history.json", "engines", 35, "Manufacturing"), ("data/industry-cycle/history.json", "engines", 35, "Industry cycle"),
+    ("data/theme-heat/history.json", "engines", 1, "Theme heat"), ("data/event-desk/history.json", "engines", 1, "Deals"),
+    ("data/commodity-monitor/history.json", "world", 1, "Commodities"), ("data/central-banks/history.json", "money", 1, "Central banks"),
+    ("data/global-liquidity-history.json", "money", 7, "Global liquidity"), ("data/crowding-board/history.json", "positioning", 1, "Crowding")]
+
+
+def bank(which, sym):
+    d = S.get((RISK if which == "risk" else PERF) % S.quote(sym))
+    return [(r[0], r[1]) for r in (d or {}).get("rows") or [] if isinstance(r, (list, tuple)) and len(r) >= 2 and r[1]]
+
+
+def fred_key():
+    return S.secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
+
+
+def fred(sid, key, **more):
+    q = dict({"series_id": sid, "api_key": key, "file_type": "json", "observation_start": "1985-01-01"}, **more)
+    out, off = [], 0
+    while True:
+        d = json.loads(S.http("https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(dict(q, offset=off)), 90))
+        out += d.get("observations") or []
+        off += int(d.get("limit") or 100000)
+        if off >= int(d.get("count") or 0):
+            return out
+
+
+def warehouse(sid):
+    d = json.loads(S.http(RESOLVER + "/series?id=" + urllib.parse.quote("FRED:" + sid), 90))
+    return [(str(o[0])[:10], o[1]) for o in d.get("obs") or [] if isinstance(o, (list, tuple)) and len(o) > 1 and o[1] is not None]
+
+
+def ust(pts, dur):
+    """a constant-maturity Treasury's total return index from its yield (income plus duration times the change)."""
+    out, idx, prev = [], 100.0, None
+    for d, y in pts:
+        if prev is not None:
+            n = max(Q.dn(d) - Q.dn(prev[0]), 1)
+            dy = y - prev[1]
+            idx *= 1 + prev[1] / 100 * n / 365.0 - dur * dy / 100 + 0.5 * dur * dur * 1.1 * (dy / 100) ** 2
+        out.append((d, idx))
+        prev = (d, y)
+    return out
+
+
+def splice(new, old):
+    """the older stand-in carried up to the first day of the newer series, scaled to meet it."""
+    if not new:
+        return old
+    if not old:
+        return new
+    first = new[0][0]
+    o = [r for r in old if r[0] <= first]
+    if not o:
+        return new
+    k = new[0][1] / o[-1][1]
+    return [(d, v * k) for d, v in o if d < first] + new
+
+
+def clean(pts):
+    """days in order, one price a day, a misprint (a day off by over 35% that comes straight back) dropped."""
+    d = sorted({str(a)[:10]: float(b) for a, b in pts if b and float(b) > 0}.items())
+    out = []
+    for i, (a, v) in enumerate(d):
+        if 0 < i < len(d) - 1:
+            p, n = d[i - 1][1], d[i + 1][1]
+            if abs(v / p - 1) > 0.35 and abs(v / n - 1) > 0.35 and abs(n / p - 1) < 0.12:
+                continue
+        out.append((a, v))
+    return out
+
+
+def load(log=print):
+    """-> (series {id: Series}, prices {asset id: [(day, close)]}, notes [what could not be read])."""
+    out, notes, prices = {}, [], {}
+    key = fred_key()
+
+    def add(sid, group, name, source, pts, lag=0, kind="level"):
+        s = Q.Series(sid, group, name, source, pts, lag, kind)
+        if len(s.t) >= 60:
+            out[sid] = s
+        else:
+            notes.append("%s: %d readings" % (sid, len(s.t)))
+
+    def one(job):
+        t0 = time.time()
+        try:
+            return job, job[1](), time.time() - t0
+        except Exception as ex:  # noqa: BLE001
+            return job, ex, time.time() - t0
+
+    fjobs = [(("d", s), lambda s=s: [(o["date"], o["value"]) for o in fred(s, key) if o["value"] != "."]) for s in FRED_DAILY]
+    fjobs += [(("w", s), lambda s=s: [(o["date"], o["value"]) for o in fred(s, key) if o["value"] != "."]) for s in FRED_WEEKLY]
+    fjobs += [(("v", s), lambda s=s: [(o["date"], o["realtime_start"], o["realtime_end"], float(o["value"])) for o in
+                                     fred(s, key, realtime_start="1994-01-01", realtime_end="9999-12-31", observation_start="1992-01-01") if o["value"] != "."])
+              for s in list(FRED_VINTAGE) + list(FRED_VINTAGE_LEVEL)]
+    ojobs = [(("ice", s), lambda s=s: warehouse(s)) for s in ICE] + [(("eng", k), lambda k=k: S.get(k)) for k, *_ in ENGINES]
+    need = {(a[3], a[4]) for a in ASSETS} | {a[5] for a in ASSETS if a[5] and a[5][0] != "ust"}
+    ojobs += [(("bank",) + n, lambda n=n: bank(*n)) for n in sorted(need)]
+    got = {}
+    with ThreadPoolExecutor(3) as a, ThreadPoolExecutor(12) as b:
+        for r in list(a.map(one, fjobs)) + list(b.map(one, ojobs)):
+            (k, _), v, sec = r
+            got[k] = v
+            if isinstance(v, Exception) or not v:
+                notes.append("%s: %s" % ("/".join(k), type(v).__name__ if isinstance(v, Exception) else "nothing"))
+                got[k] = None
+    F = {}
+    for s, g in FRED_DAILY.items():
+        p = got.get(("d", s))
+        if p:
+            F[s] = [(d, float(v)) for d, v in p]
+            add("fred:" + s, g, s, "FRED", F[s], 1)
+    for s, lag in FRED_WEEKLY.items():
+        p = got.get(("w", s))
+        if p:
+            F[s] = [(d, float(v)) for d, v in p]
+            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "money", s, "FRED", F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
+    for s, name in FRED_VINTAGE.items():
+        p = got.get(("v", s))
+        if p:
+            for m, w in ((3, "3-month change"), (12, "change on a year")):
+                add("fred:%s:%dm" % (s, m), "macro", "%s, %s (as first known)" % (name, w), "FRED vintages", Q.vintage_growth(p, m), 1)
+    for s, name in FRED_VINTAGE_LEVEL.items():
+        p = got.get(("v", s))
+        if p:
+            add("fred:%s:12m" % s, "macro", name + ", change on a year (as first known)", "FRED vintages", Q.vintage_growth(p, 12, False), 1)
+            add("fred:%s:3m" % s, "macro", name + ", 3-month change (as first known)", "FRED vintages", Q.vintage_growth(p, 3, False), 1)
+    for s, name in ICE.items():
+        if got.get(("ice", s)):
+            add("ice:" + s, "credit", name, "ICE BofA (FRED)", got[("ice", s)], 1)
+    # spreads the desks watch
+    def gap(sid, group, name, a, b, start=None):
+        if a in F and b in F:
+            y = dict(F[b])
+            add(sid, group, name, "FRED", [(d, v - y[d]) for d, v in F[a] if d in y and (not start or d >= start)], 1)
+    gap("gap:10y3m", "rates", "10-year minus 3-month Treasury yield", "DGS10", "DGS3MO")
+    gap("gap:10y2y", "rates", "10-year minus 2-year Treasury yield", "DGS10", "DGS2")
+    gap("gap:30y5y", "rates", "30-year minus 5-year Treasury yield", "DGS30", "DGS5")
+    gap("gap:cp_bill", "funding", "3-month bank commercial paper minus the 3-month bill", "DCPF3M", "DTB3")
+    gap("gap:vix_term", "volatility", "VIX minus the 3-month VIX", "VIXCLS", "VXVCLS")
+    gap("gap:sofr_iorb", "funding", "Overnight repo rate minus the Fed's rate on reserves", "SOFR", "IORB")
+    for r in ASSETS:
+        p = got.get(("bank", r[3], r[4])) or []
+        old = r[5]
+        if old:
+            o = ust(F[old[1]], DUR[old[1]]) if old[0] == "ust" and old[1] in F else got.get(("bank",) + old) or []
+            p = splice(clean(p), clean(o))
+        p = clean(p)
+        if len(p) > 500:
+            prices[r[0]] = p
+            add("px:" + r[0], "prices", r[1], "FMP daily closes", p, 0, "price")
+        else:
+            notes.append("asset %s: %d closes" % (r[0], len(p)))
+    for k, group, lag, label in ENGINES:
+        d = got.get(("eng", k))
+        if not d:
+            continue
+        n = 0
+        for path, pts in Q.harvest(d):
+            nm = "/".join(path)
+            if Q.HINDSIGHT.search(nm) or len(pts) < 150:
+                continue
+            first, last = min(p[0] for p in pts), max(p[0] for p in pts)
+            if first[:4] > "2009" or last < "2026-06":
+                continue
+            sid = "eng:%s:%s" % (k.replace("data/", "").replace(".json", "").replace(".gz", ""), nm)
+            add(sid[:150], group, "%s: %s" % (label, nm.replace("/", " ")), k, pts, lag)
+            n += 1
+        log("%s -> %d columns" % (k, n))
+    log("%d series, %d assets, %d notes" % (len(out), len(prices), len(notes)))
+    return out, prices, notes
