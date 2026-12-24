@@ -53,14 +53,14 @@ export class Chart {
   set({ bars, style = 'candle', view = 'px', log = false, inds = [], bench = [], compare = [], daily = true, span, keep }) {
     const before = keep && this.view && this.view.length ? this.c.timeScale().getVisibleLogicalRange() : null, had = this.view ? this.view.length : 0;
     for (const s of this.series) this.c.removeSeries(s);
-    this.series = []; this.pat = null;
+    this.series = []; this.pat = null; this.c.clearCrosshairPosition();
     while (this.c.panes().length > 1) this.c.removePane(this.c.panes().length - 1);
     this.bars = bars; this.kind = view;
     const add = (T, o, pane = 0) => { const s = this.c.addSeries(T, o, pane); this.series.push(s); return s; };
     const cl = bars.map((b) => b.close), big = Math.max(...cl.slice(-300).map(Math.abs), 0), prec = big >= 1 || !big ? 2 : big >= 0.01 ? 4 : 6;
     const fmt = { type: 'price', precision: prec, minMove: 10 ** -prec };
     this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false } });
-    this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && view !== 'yoy') ? 2 : log && view === 'px' ? 1 : 0, autoScale: true });
+    this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && view !== 'yoy') ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true });
     this.view = view === 'yoy' ? yoy(bars).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
     const v = this.view;
     if (view === 'yoy') {
@@ -86,14 +86,14 @@ export class Chart {
       if (has('bb')) { const b = boll(cl); for (const k of [0, 2]) line(from(b.map((x) => x && x[k])), 'rgba(90,162,255,.75)', 1); line(from(b.map((x) => x && x[1])), 'rgba(90,162,255,.4)', 1, 0, { lineStyle: 2 }); }
       if (has('vwap') && !daily) line(from(vwap(bars)), '#fff', 1, 0, { lineStyle: 2 });
       compare.forEach((k, i) => { const col = [C.cyan, C.violet, '#f29b8b'][i % 3]; line(k.bars.map((b) => ({ time: b.time, value: b.close })), col, 2); this.legend.push([k.name, col, null]); });
-      if (has('pat') && daily) { try { const d = bars.slice(-900), r = patterns.detect(d); this.pat = r; createSeriesMarkers(this.main, r.markers.filter((m) => m.text).slice(-24).map((m) => ({ ...m, size: 0.8 }))); } catch (e) { this.pat = null; } }
+      if (has('pat') && daily) { try { const d = bars.slice(-900), t0 = d[Math.max(0, d.length - 130)].time; let r = patterns.detect(d); this.pat = r = { ...r, zones: r.zones.filter((z) => z.t1 >= t0).slice(-2), shapes: r.shapes.filter((s) => s.pts[s.pts.length - 1].t >= t0).slice(-3), lines: r.lines.filter((l) => l.t1 >= t0).slice(-5) }; createSeriesMarkers(this.main, r.markers.filter((m) => m.text).slice(-6).map((m) => ({ ...m, size: 0.8 }))); } catch (e) { this.pat = null; } }
     }
     let pane = 1;
     for (const k of LOWER.filter(has)) {
       const sc = { priceFormat: { type: 'price', precision: 1, minMove: 0.1 } };
       if (k === 'rsi' && bars.length > 15) { const s = line(from(rsi(cl)), C.violet, 1.5, pane, { ...sc, lastValueVisible: true }); for (const p of [30, 70]) s.createPriceLine({ price: p, color: '#3a3e46', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: p === 70 ? 'RSI' : '' }); }
       else if (k === 'macd' && bars.length > 35) { const m = macd(cl), pf = { priceFormat: fmt }; const h = add(HistogramSeries, { ...off, ...pf }, pane); h.setData(m.map((x, i) => (x ? { time: bars[i].time, value: x[2], color: x[2] >= 0 ? 'rgba(31,220,140,.55)' : 'rgba(255,69,97,.55)' } : null)).filter(Boolean)); line(from(m.map((x) => x && x[0])), C.blue, 1, pane, pf); line(from(m.map((x) => x && x[1])), C.gold, 1, pane, pf); }
-      else if (k === 'rs' && bench.length) { const s = line(against(bars, bench), C.gold, 1.5, pane, { ...sc, lastValueVisible: true }); s.createPriceLine({ price: 100, color: '#3a3e46', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'vs S&P 500' }); }
+      else if (k === 'rs' && bench.length) { const s = line(against(bars, bench, span), C.gold, 1.5, pane, { ...sc, lastValueVisible: true }); s.createPriceLine({ price: 100, color: '#3a3e46', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'vs S&P 500' }); }
       else continue;
       pane++;
     }

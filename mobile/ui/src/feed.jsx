@@ -3,7 +3,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon, open, close, toast, Top, Seg, Chips, Avatar, Empty, Skel } from './lib/ui.jsx';
 import { api, picture, member, feedVersion, changed, whoami, join, RULES } from './lib/floor.js';
 import { me, owns } from './lib/auth.js';
-import { buzz } from './lib/native.js';
+import { buzz, native } from './lib/native.js';
+import { judge } from 'site:rights';
+import { words } from './compose.jsx';
 import { get, set as keep, useSignal, useStore } from './lib/store.js';
 import { ago, px, pct, tone, clock } from './lib/fmt.js';
 import { shortOf, useLive, learn, openChartData } from './lib/market.js';
@@ -12,7 +14,7 @@ import { signInFirst } from './you.jsx';
 import { drawn } from './recipe.js';
 import { RulesCard } from './rules.jsx';
 
-const SORT = [['top', 'Top'], ['new', 'New'], ['talk', 'Most talked about']];
+const SORT = [['top', 'Top'], ['new', 'New'], ['talk', 'Most talked']];
 const SPAN = [['day', 'Today'], ['week', 'This week'], ['month', 'This month'], ['all', 'All time']];
 const STANCE = { up: ['Bullish', 'up'], dn: ['Bearish', 'dn'], flat: ['Watching', ''] };
 
@@ -63,10 +65,11 @@ export function FeedTab({ on }) {
       {s.list && !list.length ? <Empty title={span === 'all' || sort === 'new' ? 'No charts yet' : 'Nothing in this time'}><p>{span === 'all' || sort === 'new' ? 'Open any chart, draw on it and press Share. The chart with the most thumbs up sits on top.' : 'Pick a longer time.'}</p>{span === 'all' || sort === 'new' ? <button class="btn gold" style="margin-top:20px" onClick={() => window.__go('chart')}>Open a chart</button> : null}</Empty> : null}
       <div ref={box}>{list.map((p, i) => <Post key={p.id} p={p} i={i} ranked={sort === 'top'} was={ranks.current[p.id]} vote={() => vote(p)} patch={(o) => patch(p.id, o)} />)}</div>
       {s.more ? <div class="acts"><button class="btn line" disabled={s.busy} onClick={() => load(s.more)}>Show more</button></div> : <div style="height:90px" />}
-      <button class="fab" onClick={() => { buzz(); window.__go('chart'); toast('Set up the chart, then press Share'); }}><Icon n="plus" />Share a chart</button>
+      <button class="fab" onClick={() => { buzz(); if (owns()) { window.__go('chart'); toast('Set up the chart, then press Share'); } else open((x) => <What {...x} />, { low: true, title: 'What do you want to share?' }); }}><Icon n="plus" />Share a chart</button>
     </>}
   </>;
 }
+const What = ({ close: x }) => <div class="card" style="margin:0 16px 8px"><button class="row" onClick={() => { x(); window.__go('chart'); toast('Set up the chart, then press Share'); }}><Icon n="chart" /><div class="m"><b>A chart</b><small class="wrap">Coins, interest rates, the US economy</small></div></button><button class="row" onClick={() => { x(); words(); }}><Icon n="chat" /><div class="m"><b>A view on a stock</b><small class="wrap">Your words, levels and a survey, no price chart</small></div></button></div>;
 const SignCard = () => <Empty title="Share charts, talk, vote"><p>Sign in with your JustHodl account to post a chart, chat about it and vote.</p><button class="btn gold" style="margin-top:20px" onClick={() => signInFirst()}>Sign in</button></Empty>;
 function Invite() { const [c, set] = useState(''), [b, busy] = useState(false); return <div style="margin-top:20px"><input class="fld" placeholder="Invite code" value={c} onInput={(e) => set(e.target.value)} /><button class="btn gold" style="margin-top:10px" disabled={b || !c.trim()} onClick={async () => { busy(true); try { await join({ invite: c.trim(), agree: RULES }); changed(); } catch (e) { toast(e.message); } busy(false); }}>Join</button></div>; }
 
@@ -86,6 +89,7 @@ function Pic({ p }) {
   useEffect(() => { let live = true; const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { o.disconnect(); picture(p.id).then((u) => live && set(u), () => live && set('')); } }, { rootMargin: '600px' }); o.observe(ref.current); return () => { live = false; o.disconnect(); }; }, [p.id]);
   return <button ref={ref} style={{ display: 'block', width: '100%', aspectRatio: `${p.pic.w}/${p.pic.h}`, background: 'var(--s1)' }} aria-label={'Open the chart of ' + p.name} onClick={() => src && open(() => <Look src={src} p={p} />, { key: 'look' })}>{src ? <img src={src} alt={`Chart of ${p.name}`} style="width:100%;display:block" /> : src === '' ? <span class="dim">Picture not here</span> : null}</button>;
 }
+const tvOf = (sym) => { const t = judge.tvSymbol(sym); return t ? 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(t) : ''; };
 const can = (sym) => owns() || sym.startsWith('feed:');
 const Look = ({ src, p }) => <><Top title={shortOf(p.sym)} sub={p.by.name} /><div style="flex:1;overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom"><img src={src} alt={`Chart of ${p.name}`} style="width:100%" /></div>{can(p.sym) ? <div class="acts"><button class="btn gold" onClick={() => { close(); openChart(p.sym, p.name); }}>Open the live chart</button></div> : null}</>;
 
@@ -100,7 +104,7 @@ export function Post({ p, i, ranked, was, vote, patch, full }) {
       <div class="m"><b class="t1">{p.by.name}</b><small class="t2">{ago(p.at)}{p.r ? ' · ' + p.r + ' chart' : ''}</small></div>
       <button class="tag" style="height:28px;padding:0 10px;color:var(--tx)" onClick={() => openChart(p.sym, p.name)}>{shortOf(p.sym)}</button><span class={'tag ' + st[1]} style="height:28px">{st[0]}</span>
       <button class="ib" style="width:34px;margin-right:-8px" aria-label="More" onClick={() => open((x) => <More p={p} {...x} />, { low: true, title: 'This chart' })}><Icon n="dots" /></button></div>
-    {p.hidden ? <p class="note warnc">Hidden from others: several people reported it.</p> : null}{p.how ? <Drawn p={p} /> : p.pic ? <Pic p={p} /> : <div class="held"><b class="t1" style="font-size:20px">{p.name || shortOf(p.sym)}</b><p class="mut" style="margin:4px 0 0">{p.held || 'This chart has no picture.'}</p></div>}
+    {p.hidden ? <p class="note warnc">Hidden from others: several people reported it.</p> : null}{p.how ? <Drawn p={p} /> : p.pic ? <Pic p={p} /> : <div class="held"><b class="t1" style="font-size:20px">{p.name || shortOf(p.sym)}</b><p class="mut" style="margin:4px 0 0">{owns() ? p.held || 'This chart has no picture.' : 'Stock prices can\'t be shown on this feed. The view, survey and chat are open.'}</p>{tvOf(p.sym) ? <button class="lnk" style="padding:12px 0 0" onClick={() => native('tab', { url: tvOf(p.sym) })}>See the chart on TradingView</button> : null}</div>}
     {p.src && !p.how ? <p class="dim" style="font-size:11.5px;padding:6px 16px 0">Source: {p.src}</p> : null}
     {p.view ? <p class={'vw' + (all ? '' : ' cut')} style="padding-top:11px" onClick={() => setAll(true)}>{p.view}</p> : null}
     {Object.keys(p.lv || {}).length || since != null ? <div class="lv">{since != null ? <span class={'tag ' + (right == null ? tone(since) : right ? 'up' : 'dn')}>{pct(since, 1)} since posted</span> : null}{[['entry', 'Entry', ''], ['target', 'Target', 'up'], ['stop', 'Stop', 'dn']].map(([k, l, c]) => (p.lv && p.lv[k] != null ? <span class={'tag ' + c} key={k}>{l} <span class="n">{px(p.lv[k])}</span></span> : null))}</div> : null}

@@ -39,7 +39,8 @@ class Phone:
             notes.append(f"{self.who} {name}: wider than the phone: {wide}")
 
     def tap(self, text, exact=False, last=False, **k):
-        l = self.p.get_by_role("button", name=text if not exact else re.compile("^" + re.escape(text) + "$"), **k)
+        name = text if not exact else re.compile("^" + re.escape(text) + "$")
+        l = self.p.get_by_role("button", name=name, **k).or_(self.p.get_by_role("tab", name=name, **k))
         (l.last if last else l.first).tap()
 
     def tab(self, name):
@@ -273,6 +274,24 @@ def newcomer(b, who, sym, view, answer=None):
     k.p.wait_for_timeout(2500)
     k.shot("posted")
     check(k.p.locator(".post img").count() >= 1, f"{who}: the shared chart is drawn on the feed")
+    if who == "ana":
+        k.tap("Share a chart")
+        k.shot("what")
+        k.tap("A view on a stock")
+        k.p.get_by_label("Ticker").fill("aapl")
+        k.tap("Next", exact=True)
+        k.p.get_by_label("Your view").fill("I like the services growth.")
+        k.shot("words")
+        k.tap("Post to the feed")
+        k.see("I like the services growth.")
+        k.shot("words-posted", 1)
+        k.p.locator(".post", has_text="services growth").get_by_label("More").tap()
+        k.tap("Remove it")
+        k.shot("words-remove")
+        k.tap("Remove it")
+        k.p.wait_for_timeout(1500)
+        k.clear()
+        check(k.p.get_by_text("I like the services growth.").count() == 0, "ana: her words on a stock went up and came down again")
     return k
 
 

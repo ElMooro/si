@@ -61,17 +61,18 @@ export function ChartTab({ on }) {
   async function load(keepView) {
     const me = ++run.current;
     if (!keepView) setSt((x) => ({ ...x, busy: true, err: null }));
+    const blank = () => { chart.current.set({ bars: [], inds: [] }); chart.current.setShapes([]); };
     try {
       const need = set.inds.includes('rs') && kind !== 'series';
       const [bars, bench, others] = await Promise.all([barsFor(sym, iv), need && daily ? barsFor('SPY', iv).catch(() => []) : [], Promise.all(cmp.map((s) => barsFor(s, iv).then((b) => ({ s, name: shortOf(s), bars: b })).catch(() => null)))]);
       if (me !== run.current) return;
-      if (bars.length < 2) { chart.current.set({ bars: [] , inds: [] }); setSt({ busy: false, err: 'none', n: 0 }); return; }
+      if (bars.length < 2) { blank(); setSt({ busy: false, err: 'none', n: 0 }); return; }
       data.current = bars;
       chart.current.set({ bars, style: kind === 'series' && set.style !== 'area' ? 'line' : set.style, view: set.view, log: set.log, inds: set.inds, bench, compare: others.filter(Boolean), daily, span: r === 'All' || r === 'free' ? 0 : back(r, bars[bars.length - 1].time), keep: keepView });
       chart.current.setShapes(inksOf(sym));
       setSt({ busy: false, err: null, n: bars.length, first: bars[0].time, last: bars[bars.length - 1] });
       if (!nameOf(sym)) closeName(sym).then(setName); else setName(nameOf(sym));
-    } catch (e) { if (me === run.current) setSt({ busy: false, err: e.status === 404 || e.status === 400 ? 'none' : 'net', n: 0 }); }
+    } catch (e) { if (me === run.current) { if (!keepView) blank(); } if (me === run.current) setSt({ busy: false, err: e.status === 404 || e.status === 400 ? 'none' : 'net', n: 0 }); }
   }
   useEffect(() => { setHover(null); setSel(null); setName(nameOf(sym)); setCmp((c) => c.filter((x) => x !== sym)); }, [sym]);
   useEffect(() => { load(); }, [sym, iv, r, set.style, set.view, set.log, set.inds.join(), cmp.join()]);

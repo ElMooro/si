@@ -5,7 +5,7 @@ import { Icon, close, Chips, Empty, Top, Skel, Sec } from './lib/ui.jsx';
 import { get } from './lib/store.js';
 import { doc } from './lib/net.js';
 import { api } from './lib/floor.js';
-import { canon, learn, nameOf, shortOf, SPX } from './lib/market.js';
+import { canon, learn, NAMES, nameOf, shortOf, SPX } from './lib/market.js';
 import { openPage } from './tools.jsx';
 
 const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com/', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/';
@@ -28,6 +28,7 @@ export function SearchSheet({ pick, title = 'Search', extra, pages }) {
   }, [q, cat]);
   const own = [...new Set([...get('stars', []), ...get('recent', []), ...FIRST])].slice(0, 16), s = q.trim().toLowerCase();
   const hit = s && index ? index.pages.filter((p) => p.title.toLowerCase().includes(s)).slice(0, 5) : [];
+  const near = s && !cat ? [...new Set([...get('stars', []), ...Object.keys(NAMES)])].filter((x) => shortOf(x).toLowerCase().startsWith(s) || (s.length > 2 && nameOf(x).toLowerCase().includes(s))).slice(0, 4) : [];
   const typed = /^[A-Za-z]{1,5}([.-][A-Za-z])?$/.test(q.trim()) ? q.trim().toUpperCase() : '';
   const known = r.rows.some((x) => String(x.sym || '').toUpperCase() === typed);
   const Row = ({ id, sym, name, sub }) => <button class="row" onClick={() => { learn(canon(id), name); pick(id, name); }}><div class="m"><b>{sym}</b><small>{name}</small></div>{sub ? <span class="tag">{sub}</span> : null}</button>;
@@ -37,8 +38,9 @@ export function SearchSheet({ pick, title = 'Search', extra, pages }) {
     <div class="scroll">
       {!s && !cat ? own.map((x) => <Row key={x} id={x} sym={shortOf(x)} name={nameOf(x)} />) : <>
         {hit.map((p) => <button class="row" key={p.href} onClick={() => { close(); openPage(p.href, p.title); }}><div class="m"><b>{p.title}</b><small>{p.category || 'Page'}</small></div><Icon n="next" s={17} /></button>)}
-        {typed && !known && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
-        {r.rows.map((x) => <Row key={x.id} id={x.id} sym={x.sym || x.id} name={x.name} sub={x.src} />)}
+        {typed && !known && !near.length && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
+        {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x)} />)}
+        {r.rows.filter((x) => !near.includes(canon(x.id))).map((x) => <Row key={x.id} id={x.id} sym={x.sym || x.id} name={x.name} sub={x.src} />)}
         {!r.busy && !r.rows.length && !hit.length && !typed ? <Empty title={r.err ? 'Search is not answering' : 'Nothing under that name'}><p>{r.err ? 'Check your connection.' : 'Try the company or series name.'}</p></Empty> : null}
       </>}
     </div>

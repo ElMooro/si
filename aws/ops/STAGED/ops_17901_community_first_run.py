@@ -81,7 +81,10 @@ def main():
                 if not check(s == 200, f"{n} posts a chart: {s} {j.get('say', '')}"):
                     raise SystemExit(1)
                 ids[n] = j["post"]["id"]
-            check(ask("post", people["two"], sym="NVDA", view="x")[0] == 400 and ask("post", people["two"], **mine["one"])[0] == 400, "a member cannot post licensed prices or a picture")
+            check(ask("post", people["two"], view="x", **mine["one"])[0] == 400 and ask("post", people["two"], sym="fred:SP500", view="x")[0] == 400, "a member cannot post licensed prices or a picture")
+            s, j = ask("post", people["two"], sym="AAPL", view="Words only", px=5)
+            check(s == 200 and j["post"]["px"] is None and "pic" not in j["post"], "a member's view on a stock travels as words")
+            ask("remove", people["two"], id=j["post"]["id"])
             s, j = ask("chart", people["two"], id="feed:btc")
             check(s == 200 and len(j["obs"]) > 3000 and len(ask("charts", people["two"])[1]["list"]) >= 20, f"a member opens the feed's own Bitcoin chart: {len(j.get('obs', []))} days, last {j.get('obs', [['?']])[-1][0]}")
             for who, what in (("one", "two"), ("three", "two"), ("two", "one")):

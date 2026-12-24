@@ -17,6 +17,7 @@ export function canon(raw) {
   const s = String(raw || '').trim();
   if (/^FRED:/.test(s)) return 'fred:' + s.slice(5);
   if (/^[a-z][a-z0-9-]*:/.test(s)) return s;                    // a series id keeps its letters as they are
+  if (/^[A-Z]{2,3}1!$/.test(s)) return s.slice(0, -2) + '=F';      // the front contract, as Yahoo names it
   const src = alerts.priceSource(s);
   return src ? src.id : s.toUpperCase();
 }
