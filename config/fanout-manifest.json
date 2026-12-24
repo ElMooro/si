@@ -29,10 +29,10 @@
    "justhodl-options-flow-scanner",
    "justhodl-sector-tilt",
    "justhodl-signal-portfolio",
-   "justhodl-tape-reader",
    "justhodl-watchlist-debate"
   ],
   "daily-06utc": [
+   "justhodl-tape-reader",
    "justhodl-theme-detector"
   ],
   "daily-16utc": [
@@ -541,11 +541,11 @@
   },
   "justhodl-tape-reader": {
    "fired_hours": [
-    22
+    6
    ],
    "per_day": 1.0,
    "ticks": [
-    "daily-eve"
+    "daily-06utc"
    ]
   },
   "justhodl-theme-detector": {

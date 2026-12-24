@@ -8777,7 +8777,7 @@
    ]
   },
   {
-   "expr": "cron(0 20 ? * MON-FRI *)",
+   "expr": "cron(10 22 ? * MON-FRI *)",
    "group": "default",
    "kind": "scheduler",
    "name": "credit-stress-sched",
