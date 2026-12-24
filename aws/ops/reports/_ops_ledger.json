@@ -141,6 +141,13 @@
    "sha256": "e2c8a94606cbf54fa9a53c6a542944481f1721ff51d6875a1e2266e3cd3b3e94",
    "status": "failure"
   },
+  "aws/ops/STAGED/ops_17107_guard_holds_the_writer_live.py": {
+   "commit": "8c201f13182a03fb90cfbc7543dd3393162ccb72",
+   "recorded_at": "2026-12-24T04:14:51Z",
+   "run_id": "51504211868",
+   "sha256": "b68024a0f5427592c94f455cf0df55bc266c95875e15f775cc0647d494013437",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",
