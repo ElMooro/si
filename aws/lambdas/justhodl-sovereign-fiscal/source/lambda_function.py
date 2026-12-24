@@ -100,6 +100,45 @@ def fetch_tic():
     return out
 
 
+TIC_COUNTRIES_KEY = "data/capital-inflows-countries.json"
+
+
+def carry_on(series, doc):
+    """The Treasury's history file (mfhhis01) stops at the last full calendar year. The same
+    Treasury survey by country is in the capital inflows document up to the newest month
+    (all Treasuries, bills and bonds, in millions). Months after a holder's last date are
+    added only where both sources give the same last shared month within 3%.
+    Returns (series, names carried on, names left as they were)."""
+    months = [str(m)[:7] for m in doc.get("months") or []]
+    carried, left = [], []
+    for row in (doc.get("countries") or []) + (doc.get("groups") or []):
+        name = row.get("name")
+        pts = series.get(name)
+        vals = (row.get("hist") or {}).get("h_all_treas") or []
+        if not pts or len(vals) != len(months):
+            continue
+        new = {m: round(float(v) / 1000, 1) for m, v in zip(months, vals) if v is not None}
+        last, held = pts[-1]
+        same = new.get(last)
+        later = [[m, v] for m, v in sorted(new.items()) if m > last]
+        if not later:
+            continue
+        if same is None or not held or abs(same / held - 1) > 0.03:
+            left.append(name)
+            continue
+        series[name] = pts + later
+        carried.append(name)
+    return series, carried, left
+
+
+def read_doc(key):
+    try:
+        return json.loads(S3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+    except Exception as e:
+        print("[sovereign-fiscal] %s not read: %s" % (key, type(e).__name__))
+        return {}
+
+
 # ---------------------------------------------------------------- fiscaldata
 def fiscaldata(path, params, pages=8, size=1000):
     rows = []
@@ -227,7 +266,7 @@ def lambda_handler(event=None, context=None):
     now = datetime.now(timezone.utc).isoformat()
 
     # ---- TIC foreign demand ----
-    tic = fetch_tic()
+    tic, carried, left = carry_on(fetch_tic(), read_doc(TIC_COUNTRIES_KEY))
     holders = []
     total = tic.get("Grand Total") or tic.get("Grand Total ") or []
     for c in FEATURED:
@@ -286,11 +325,12 @@ def lambda_handler(event=None, context=None):
                        % (interest_expense, tib[-1][1]))
 
     out = {
-        "engine": "sovereign-fiscal", "version": "1.0.0", "generated_at": now,
+        "engine": "sovereign-fiscal", "version": "1.1.0", "generated_at": now,
         "reads": drivers,
         "tic": {"holders": holders, "total": (total[-180:] if total else []),
                 "ranking": latest_all[:25], "as_of": (total[-1][0] if total else None),
-                "source": "U.S. Treasury TIC — Major Foreign Holders (ticdata.treasury.gov)"},
+                "carried_on": len(carried), "not_carried_on": left,
+                "source": "U.S. Treasury TIC — Major Foreign Holders (ticdata.treasury.gov), newest months from the Treasury's by-country survey"},
         "fiscal": {"deficit_monthly": dfc[-180:], "receipts_monthly": rcpt[-180:],
                    "outlays_monthly": outl[-180:], "deficit_ttm": ttm[-180:],
                    "as_of": (dfc[-1][0] if dfc else None),
