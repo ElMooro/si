@@ -5,7 +5,7 @@ import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "source"))
+sys.path[:0] = [str(HERE.parent / "source"), str(HERE.parents[2] / "shared")]
 
 
 class _Any:
@@ -32,7 +32,7 @@ def hist(up=0.0004, days=1300):
     rnd = random.Random(2)
     d, p, out = dt.date(2021, 12, 20), 450.0, []
     while len(out) < days:
-        if d.weekday() < 5 and d != L.good_friday(d.year) and not (d.month == 6 and d.day == 19):
+        if L.D.is_open(d):
             p *= 1 + up + rnd.gauss(0, 0.01)
             out.append({"date": d.isoformat(), "close": p})
         d += dt.timedelta(days=1)
@@ -60,26 +60,45 @@ def test_expectations_are_measured():
     assert L.forward_after_state([], "POST_OPEX")["1m"] == {"return_pct": None, "win_rate_pct": None, "n": 0, "basis": "no past days to measure"}
 
 
-def test_the_trade_follows_the_own_record():
-    cal = {"prior_opex": "2026-12-18", "next_opex": "2027-01-15", "days_to_next_opex_trading": 17, "is_next_quad_witching": False}
+def flow(verdict, mean=.6):
+    e = {"n": 128, "mean": mean, "base": .24}
+    return {"record": {"tests": 59, "table": [{"id": "SPX", "dates": k, "from": 0, "to": 5, "words": "the week after a %s expiry" % n, "early": e, "late": e, "verdict": verdict} for k, n in (("opex_q", "quarterly"), ("opex_m", "monthly"))]}}
+
+
+def test_a_lean_only_when_the_long_record_holds():
+    cal = {"prior_opex": "2026-12-18", "next_opex": "2027-01-15", "days_to_next_opex_trading": 14, "is_next_quad_witching": False}
     b = {"post_opex_5d": {"n": 57, "mean": 0.6, "win_rate_pct": 63.0}, "post_quad_witch_5d": {"n": 19, "mean": 0.28, "win_rate_pct": 50.0}}
-    t = L.build_trade_ticket("POST_OPEX", None, cal, b)
-    assert "Wait" in t["primary"]["instrument"] and "+0.28%" in t["primary"]["thesis"]
-    t = L.build_trade_ticket("POST_OPEX", None, dict(cal, prior_opex="2026-11-20"), b)
-    assert "SPY shares" in t["primary"]["instrument"] and "+0.60%" in t["primary"]["thesis"] and "1989" not in json.dumps(t)
+    t = L.build_trade_ticket("POST_OPEX", None, cal, b, flow("no_edge"))
+    assert t["primary"]["instrument"].startswith("No trade. Days around") and "quarterly expiry" in t["primary"]["thesis"]
+    t = L.build_trade_ticket("POST_OPEX", None, cal, b, flow("holds"))
+    assert "no reason to wait" in t["primary"]["instrument"] and "condor" not in json.dumps(t)
+    t = L.build_trade_ticket("POST_OPEX", None, cal, b, {})                       # the long record could not be read: the own five years are quoted
+    assert t["primary"]["instrument"].startswith("No trade") and "+0.28%" in t["primary"]["thesis"]
+    assert L.build_trade_ticket("NORMAL", None, cal, b, {})["primary"]["thesis"].startswith("14 sessions")
 
 
-def test_whole_run_without_contracts():
-    put = {}
-    L.s3 = type("S", (), {"put_object": lambda self, **k: put.update(json.loads(k["Body"]))})()
+def test_whole_run():
+    put, docs = {}, {}
+
+    class S:
+        def put_object(self, **k):
+            put.update(json.loads(k["Body"]))
+
+        def get_object(self, Bucket, Key):
+            import io
+            return {"Body": io.BytesIO(json.dumps(docs[Key]).encode())}
+    L.s3 = S()
     L.load_state = lambda: {"state": "NORMAL"}
     L.save_state = lambda s: None
     L.telegram = lambda m: None
-    L.POLYGON_KEY = ""
     L.fetch_spy_history = lambda: hist()
     L.lambda_handler({}, None)
-    assert put["dealer_gex_proxy"] is None and "no reading" in put["dealer_gex_note"]
+    assert put["dealer_gex_proxy"] is None and "no reading" in put["dealer_gex_note"] and put["signal_strength"] == 0
     assert set(put["forward_expectations"]) == {"1m", "3m", "12m"} and "1989" not in put["why_now_explainer"]
+    docs["data/dealer-gamma.json"] = {"as_of": "2026-12-23", "underlyings": [{"key": "SPY", "spot": 731.12, "max_pain": 722.0, "max_pain_exp": 1798070400, "contracts": 4231, "gex": {"top_strikes": [700.0]}}, {"key": "SP500", "gex": {"regime": "POSITIVE"}}]}
+    L.lambda_handler({}, None)
+    assert put["dealer_gex_proxy"] == "LONG_GAMMA" and put["max_pain"] == 722.0 and put["current_readings"]["max_pain_expiry"] == "2026-12-24" and put["current_readings"]["n_contracts_analyzed"] == 4231
+    assert "condor" not in json.dumps(put).lower()
 
 
 if __name__ == "__main__":

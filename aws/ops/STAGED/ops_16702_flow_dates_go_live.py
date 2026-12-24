@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 16701 - first live run of justhodl-flow-dates (Khalid Dec 24 00:10 UTC: quarter-end balancing and big expiries).
+"""ops 16702 - first live run of justhodl-flow-dates (Khalid Dec 24 00:10 UTC: quarter-end balancing and big expiries).
 Waits for the deployed version, retries 0, puts its daily schedule in the bucket's manifest, runs it once, prints what it
 wrote and checks the hedge strikes it picked against the outside report (8060 / 7245 / 6110). Prints no keys."""
 from datetime import datetime, timezone
@@ -15,8 +15,8 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "aws" / "ops"))
-NAME, FN = "ops_16701_flow_dates_first_run", "justhodl-flow-dates"
+sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "scripts")]
+NAME, FN = "ops_16702_flow_dates_go_live", "justhodl-flow-dates"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 T0 = time.time()
 
@@ -93,7 +93,34 @@ def main():
         for e in c["expiries"]:
             iso = datetime.fromtimestamp(int(e[0]), timezone.utc).date().isoformat() if isinstance(e[0], (int, float)) else str(e[0])[:10]
             if iso == "2026-12-31":
-                r.log("open contracts near the reported strikes: %s" % [[x[0], "C" if x[1] else "P", x[2]] for x in e[1] if (not x[1] and x[0] in (7240, 7245, 7250, 7255, 6100, 6105, 6110, 6115)) or (x[1] and x[0] in (8050, 8055, 8060, 8065, 8070))])
+                oi = {(x[0], bool(x[1])): x[2] or 0 for x in e[1]}
+                for k, call in ((8060, True), (7245, False), (6110, False)):   # only the comparison leaves the private bank
+                    near = [v for (s, c2), v in oi.items() if c2 == call and 0 < abs(s - k) <= 20]
+                    r.log("%s strike %d: %.1f times the busiest strike within 20 points" % ("call" if call else "put", k, oi.get((k, call), 0) / max(near + [1])))
+        # the three older engines on the same calendar: new code only, their settings stay
+        for fn, key in (("justhodl-systematic-flows", "data/systematic-flows.json"), ("justhodl-opex-calendar", "data/opex-calendar.json"), ("justhodl-rebalance-radar", "data/rebalance-radar.json")):
+            for _ in range(12):
+                try:
+                    lam.update_function_code(FunctionName=fn, ZipFile=H.build_zip(ROOT / "aws/lambdas" / fn / "source"))
+                    break
+                except lam.exceptions.ResourceConflictException:
+                    time.sleep(5)
+            lam.get_waiter("function_updated_v2").wait(FunctionName=fn, WaiterConfig={"Delay": 2, "MaxAttempts": 60})
+            a = lam.invoke(FunctionName=fn, InvocationType="RequestResponse", LogType="Tail", Payload=b"{}")
+            out = a["Payload"].read().decode()
+            if not check(not a.get("FunctionError"), "%s ran: %s" % (fn, out[:160])):
+                r.log(base64.b64decode(a.get("LogResult", "")).decode()[-2500:])
+                continue
+            o = s3.get_object(Bucket=BUCKET, Key=key)
+            b = o["Body"].read()
+            x = json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+            check((datetime.now(timezone.utc) - o["LastModified"]).total_seconds() < 900, "%s written, version %s" % (key, x.get("version")))
+            if "opex" in fn:
+                r.log(json.dumps({k: x.get(k) for k in ("state", "calendar", "recommended_trade", "long_record", "current_readings", "dealer_gex_note")}, default=str)[:3000])
+            elif "radar" in fn:
+                r.log(json.dumps({k: x.get(k) for k in ("calendar", "qtd_proxies")})[:1500])
+            else:
+                r.log(json.dumps((x.get("calendar") or {}).get("pension"), default=str)[:1500])
         r.kv(problems=len(fails))
     if fails:
         sys.exit(1)

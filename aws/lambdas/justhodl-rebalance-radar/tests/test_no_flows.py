@@ -5,6 +5,7 @@ import types
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 SRC = (Path(__file__).resolve().parents[1] / "source/lambda_function.py").read_text(encoding="utf-8")
 TODAY = datetime.now(timezone.utc).date()
 
@@ -45,3 +46,12 @@ def test_recent_flows_are_read_in_the_shape_the_feed_has_now():
     legs = d["window_forensics"]["cross_asset_legs"]
     assert legs["crypto_5d_usd"] == 250000000 and legs["ai_semis_5d_usd"] == -3e9 and legs["gold_5d_usd"] == 1e8 and legs["bonds_5d_usd"] is None
     assert d["rotation_risk"]["flag"] in (True, False) and d["window_forensics"]["flows_through"] == end.isoformat()
+
+
+def test_the_quarter_counts_from_the_close_before_it():
+    d = run([])
+    assert d["version"] == "1.1.0" and "REVERSES" not in json.dumps(d)
+    q0 = datetime.fromisoformat(d["calendar"]["window_anchor"]).date().replace(day=1)
+    q0 = q0.replace(month=(q0.month - 1) // 3 * 3 + 1)
+    base = 100.0 + 100 - (TODAY - q0).days - 1                  # the made-up price rises by one a day
+    assert abs(d["qtd_proxies"]["SPY"]["qtd_pct"] - round(100 * (200.0 / base - 1), 1)) < 0.06

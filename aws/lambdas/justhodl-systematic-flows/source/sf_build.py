@@ -7,6 +7,7 @@ out. The dollar amounts need an assumption about how much money follows each rul
 estimate and is labelled as one. The positions (as a share of the most a rule would hold) need no such assumption.
 """
 import math
+import flow_calendar as D
 from datetime import date, datetime, timedelta, timezone
 
 LOOKBACKS = (21, 63, 126, 252)          # one, three, six and twelve months of trading days
@@ -702,22 +703,13 @@ def rp_model_daily(stocks, bonds, comm):
 
 
 # ------------------------------------------------------------------------------------------------- flow calendar
-NYSE_HOLIDAYS = {
-    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07",
-    "2026-11-26", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
-    "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24", "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29",
-    "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25",
-}
-
-
 def is_open(d):
-    return d.weekday() < 5 and d.isoformat() not in NYSE_HOLIDAYS
+    """the exchange's own rules, from aws/shared/flow_calendar, the one calendar every engine shares"""
+    return D.is_open(d)
 
 
 def prev_open(d):
-    while not is_open(d):
-        d -= timedelta(days=1)
-    return d
+    return D.back(d)
 
 
 def third_friday(y, m):
@@ -863,10 +855,12 @@ def buyback_calendar(today, companies, days=90, before=35, after=2):
             "rule": {"before_days": before, "after_days": after}, "open_share": r2(open_share, 3)}
 
 
-def pension_rebalance(spx, bonds_tr, assets_bn, eq_share, today):
+def pension_rebalance(spx, bonds_tr, assets_bn, eq_share, today, bond_share=None, traded=None):
     """Month-end and quarter-end rebalancing estimate: after stocks beat bonds, a fund that keeps a fixed mix sells
     the gap back. flow = -(w' - w) x assets after the move, w' = the stock share after the month's (or quarter's)
-    moves. Negative = selling stocks. An upper bound: real plans rebalance only part of the gap and over several days."""
+    moves. Negative = selling stocks. An upper bound: real plans rebalance only part of the gap and over several days.
+    bond_share: the part that moves like Treasuries (the rest is taken as flat). traded: the share of the full amount plans
+    really traded back within a quarter since 2011, from their own books at the Fed (justhodl-flow-dates)."""
     if not spx or not bonds_tr or not assets_bn or not eq_share:
         return None
     s, b = dict(spx), dict(bonds_tr)
@@ -886,11 +880,11 @@ def pension_rebalance(spx, bonds_tr, assets_bn, eq_share, today):
         if z < str(FIRST_YEAR):
             continue
         re_, rb = ret(s, a, z), ret(b, a, z)
-        hist.append([z, "m", r2(flow_of(assets_bn, w, re_, rb), 1), r2(100 * re_, 2), r2(100 * rb, 2)])
+        hist.append([z, "m", r2(flow_of(assets_bn, w, re_, rb, bond_share), 1), r2(100 * re_, 2), r2(100 * rb, 2)])
         if z[5:7] in ("03", "06", "09", "12") and i >= 3:
             a3 = month_ends[i - 3]
             r3, b3 = ret(s, a3, z), ret(b, a3, z)
-            hist.append([z, "q", r2(flow_of(assets_bn, w, r3, b3), 1), r2(100 * r3, 2), r2(100 * b3, 2)])
+            hist.append([z, "q", r2(flow_of(assets_bn, w, r3, b3, bond_share), 1), r2(100 * r3, 2), r2(100 * b3, 2)])
     # the coming month-end, so far
     last_me = month_ends[-1]
     z = days[-1]
@@ -899,7 +893,7 @@ def pension_rebalance(spx, bonds_tr, assets_bn, eq_share, today):
     if nxt_m < today:
         y, m = month_add(today.year, today.month, 1)
         nxt_m = last_business_day(y, m)
-    coming = {"date": nxt_m.isoformat(), "kind": "month", "flow_bn": r2(flow_of(assets_bn, w, re_, rb), 1),
+    coming = {"date": nxt_m.isoformat(), "kind": "month", "flow_bn": r2(flow_of(assets_bn, w, re_, rb, bond_share), 1),
               "stocks_pct": r2(100 * re_, 2), "bonds_pct": r2(100 * rb, 2), "through": z}
     q_start = None
     for me in reversed(month_ends):
@@ -909,13 +903,16 @@ def pension_rebalance(spx, bonds_tr, assets_bn, eq_share, today):
     comingq = None
     if q_start and nxt_m.month in (3, 6, 9, 12):
         r3, b3 = ret(s, q_start, z), ret(b, q_start, z)
-        comingq = {"date": nxt_m.isoformat(), "kind": "quarter", "flow_bn": r2(flow_of(assets_bn, w, r3, b3), 1),
+        comingq = {"date": nxt_m.isoformat(), "kind": "quarter", "flow_bn": r2(flow_of(assets_bn, w, r3, b3, bond_share), 1),
                    "stocks_pct": r2(100 * r3, 2), "bonds_pct": r2(100 * b3, 2), "through": z}
-    return {"assets_bn": r2(assets_bn, 0), "eq_share_pct": r2(100 * eq_share, 1), "coming_month": coming,
+    for c in (coming, comingq):
+        if c and traded:
+            c["usual_bn"] = r2(c["flow_bn"] * traded, 1)
+    return {"traded_share_pct": r2(100 * traded, 0) if traded else None, "assets_bn": r2(assets_bn, 0), "eq_share_pct": r2(100 * eq_share, 1), "coming_month": coming,
             "coming_quarter": comingq, "history": hist}
 
 
-def flow_of(assets_bn, w, re_, rb):
+def flow_of(assets_bn, w, re_, rb, bond_share):
     a2 = assets_bn * (w * (1 + re_) + (1 - w) * (1 + rb))
     w2 = w * (1 + re_) / (w * (1 + re_) + (1 - w) * (1 + rb))
     return -(w2 - w) * a2
@@ -1010,9 +1007,10 @@ def calendar_events(today, opex, idx, idx_assets, oe, buyback, pension):
         for c in (pension.get("coming_quarter"), pension.get("coming_month")):
             if c:
                 ev.append({"date": c["date"], "kind": "pension",
-                           "title": "Pension %s-end rebalancing (estimate)" % c["kind"], "size_bn": c["flow_bn"],
-                           "note": "stocks %+.1f%% vs Treasuries %+.1f%% since the last %s-end, through %s" % (
-                               c["stocks_pct"], c["bonds_pct"], c["kind"], c["through"]), "est": True})
+                           "title": "Pension %s-end rebalancing (estimate)" % c["kind"], "size_bn": c.get("usual_bn", c["flow_bn"]), "most_bn": c["flow_bn"],
+                           "note": "stocks %+.1f%% vs Treasuries %+.1f%% since the last %s-end, through %s%s" % (
+                               c["stocks_pct"], c["bonds_pct"], c["kind"], c["through"],
+                               "; all the way back would take $%.0fbn, plans usually trade about %.0f%% of it" % (abs(c["flow_bn"]), pension["traded_share_pct"]) if c.get("usual_bn") is not None else ""), "est": True})
                 break
     if buyback and buyback.get("days"):
         ds = buyback["days"]

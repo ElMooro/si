@@ -21,6 +21,7 @@ except Exception:  # noqa: BLE001 - the shim never blocks the engine
 import json, urllib.request
 from datetime import datetime, timezone, timedelta, date
 import boto3
+import flow_calendar as D
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 BUCKET, OUT = "justhodl-dashboard-live", "data/rebalance-radar.json"
@@ -102,24 +103,10 @@ def complex_flow_5d(c, today):
     except (TypeError,ValueError,KeyError): pass
     return None, end
 
-def _bd_dist(a,b):
-    d,n=a,0; step=timedelta(days=1)
-    while d<b:
-        d+=step
-        if d.weekday()<5: n+=1
-    return n
-
 def lambda_handler(event=None, context=None):
     today=datetime.now(timezone.utc).date()
-    y,m=today.year,today.month
-    qm=((m-1)//3)*3+3
-    qe=date(y,qm,1)+timedelta(days=31); qe=qe.replace(day=1)-timedelta(days=1)
-    while qe.weekday()>=5: qe-=timedelta(days=1)
-    prev_qe=date(y if m>3 else y-1, qm-3 if qm>3 else 12,1)+timedelta(days=31)
-    prev_qe=prev_qe.replace(day=1)-timedelta(days=1)
-    while prev_qe.weekday()>=5: prev_qe-=timedelta(days=1)
-    dist_next=_bd_dist(today,qe) if today<qe else 0
-    dist_prev=_bd_dist(prev_qe,today)
+    qe=D.quarter_end(today); prev_qe=D.prior_quarter_end(qe)      # the exchange's own calendar, shared with the quarter-end engine
+    dist_next=D.sessions(today,qe); dist_prev=D.sessions(prev_qe,today)
     in_window=(today<=qe and dist_next<=5) or (today>prev_qe and dist_prev<=3) or today in(qe,prev_qe)
     anchor_qe = prev_qe if (today>prev_qe and dist_prev<=3) else qe
     cal={"today":today.isoformat(),"quarter_end":qe.isoformat(),"prev_quarter_end":prev_qe.isoformat(),
@@ -134,7 +121,7 @@ def lambda_handler(event=None, context=None):
     for sym in ("SPY","QQQ","SMH","IWM","TLT","AGG","GLD","BTCUSD","XLE","XLF"):
         try:
             px=_hist(sym,140)
-            base=next((c for d,c in px if d>=q_start.isoformat()),None)
+            base=next((c for d,c in reversed(px) if d<q_start.isoformat()),None)   # the close before the quarter began, so its first day counts
             if base: qtd[sym]={"qtd_pct":round(100*(px[-1][1]/base-1),1),
                                "d5_pct":round(100*(px[-1][1]/px[-6][1]-1),1) if len(px)>6 else None}
         except Exception as e: print("[qtd]",sym,str(e)[:50])
@@ -190,11 +177,12 @@ def lambda_handler(event=None, context=None):
     evidence.append("Crypto leg 5d: $%+.2fB %s"%(legs["crypto_5d_usd"]/1e9,"(accelerating)" if crypto_in else "") if flows_read else flow_note)
     spy_tbl={r["offset"]:r for r in (study["assets"].get("SPY") or {}).get("table",[])}
     post=[spy_tbl[o]["mean_pct"] for o in (1,2,3) if o in spy_tbl]
-    hist_note=("Event study (%d quarters): SPY mean T+1..T+3 after quarter-end = %+.2f%% cum, "
-               "i.e. month-end pressure typically REVERSES early in the new quarter."%(
-               study["n_quarters"],sum(post))) if post else ""
+    pre=[spy_tbl[o]["mean_pct"] for o in (-2,-1,0) if o in spy_tbl]
+    hist_note=("Over %d quarter-ends SPY moved %+.2f%% on average in the last three sessions and %+.2f%% in the first three of the next quarter. "
+               "Tested since 1996 against ordinary days, neither stands out; what did hold is the month's gap between stocks and Treasuries (see /flow-dates.html)."%(
+               study["n_quarters"],sum(pre),sum(post))) if post and pre else ""
 
-    doc={"engine":"justhodl-rebalance-radar","version":"1.0.1",
+    doc={"engine":"justhodl-rebalance-radar","version":"1.1.0",
          "generated_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
          "calendar":cal,"event_study":study,
          "qtd_proxies":qtd,

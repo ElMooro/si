@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools; 2026-12-24 00:10 UTC: quarter-end and expiry), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -32,6 +32,7 @@
     decide: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12.5l3.2 3.2L17 9"/>',
     buy: '<path d="M4 5h2l2.2 10h9.6L20 8H7.2"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M11 11l1.8 1.8L16 9.6"/>',
     curves: '<path d="M4 4v16h16"/><path d="M7 16.5C9.5 10.5 13.5 8 20 7"/><path d="M7 8.5c4 3.6 8 5.4 13 6"/>',
+    qend: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 15.5h8M13.5 13l2.5 2.5-2.5 2.5"/>',
   };
   var CATS = [
     /* Khalid, 2026-12-21 22:02 UTC: "Build all three": proven tools first, the ones that showed no edge in a reference group
@@ -226,7 +227,24 @@
         ["/yield-curve.html", "US yield curve in depth"],
         ["/carry-trade.html", "Carry trade desk"],
         ["/bonds.html", "Bond desk"],
-        ["/bond-map.html", "Bond map"]] }];
+        ["/bond-map.html", "Bond map"]] },
+    /* Khalid, 2026-12-24 00:10 UTC: "pay great attention to and add a specific engine for it is end of quarter balancing anf
+       buying and selling and huge options expiration dates". */
+    { id: "t-qend", label: "Quarter-end & expiry", icon: "qend", rgb: "45,212,191", top: true,
+      tip: "Quarter-ends, month-ends and options expiries: who has to buy or sell, how much, and what held since 1996",
+      note: "Sizes are estimates and say so. Only patterns that held in both halves of the record count.",
+      links: [
+        ["/flow-dates.html", "The next date: who has to buy or sell"],
+        ["/flow-dates.html#s-ahead", "Every date ahead: quarter-ends, expiries, index changes"],
+        ["/flow-dates.html#s-who", "Who may have to trade, and how much"],
+        ["/flow-dates.html#s-opt", "Options that end, by date and by strike"],
+        ["/flow-dates.html#s-pattern", "The month-end pattern that held since 1996"],
+        ["/flow-dates.html#s-tests", "Everything that was tested"],
+        ["/flow-dates.html#s-plans", "Pension plans: should have traded, and did"],
+        ["/flow-dates.html#s-hedge", "The big quarter-end hedge and its strikes"],
+        ["/flow-dates.html#s-fund", "Overnight cash at quarter-ends"],
+        ["/systematic-flows.html#s-cal", "Flow calendar: buybacks and systematic funds"],
+        ["/dealer-gamma.html", "Dealer gamma"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

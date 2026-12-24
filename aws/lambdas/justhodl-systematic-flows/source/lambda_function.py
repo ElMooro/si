@@ -46,7 +46,7 @@ from botocore.config import Config
 import sf_build as B
 
 ENGINE = "justhodl-systematic-flows"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/systematic-flows.json"
 HISTORY = "data/systematic-flows/history.json"
@@ -72,11 +72,13 @@ FUND_NAMES = {"DBMF": "iMGP DBi Managed Futures ETF (copies the trend-following 
 COMMODITY_INDEX = ("^SPGSCI", "GSG")
 CBOE_URL = "https://cdn.cboe.com/api/global/delayed_quotes/options/{symbol}.json"
 CHAINS = {"SPX": "_SPX", "SPY": "SPY", "QQQ": "QQQ", "IWM": "IWM"}
-# Fed Z.1: defined-benefit plan assets (private + state and local), and the stock share of all pension funds'
-# holdings (corporate equities over total assets; the Fed does not split stocks out for DB plans alone).
+# Fed Z.1, defined-benefit plans, private then state and local. Total assets include the "claims on the sponsor": money the
+# employer still owes, which nobody can invest, so it is taken off. Stocks are the plans' own corporate equities and fund shares.
 PENSION_DB = [("private DB", "BOGZ1FL574090045Q"), ("state and local DB", "BOGZ1FL224090045Q")]
-PENSION_SHARE = ("BOGZ1LM593064105Q", "BOGZ1FL594090005Q")
-PENSION_FALLBACK = {"assets_bn": 9000.0, "eq_share": 0.45}
+PENSION_CLAIMS = ("BOGZ1FL573073005Q", "BOGZ1FL223073045Q")
+PENSION_STOCKS = ("BOGZ1LM573064143Q", "BOGZ1LM573064243Q", "BOGZ1FL223064045Q")
+PENSION_BOND_SHARE = 0.30        # moves like a 10-year Treasury; the rest (property, private funds, cash) is taken as flat
+PENSION_FALLBACK = {"assets_bn": 10000.0, "eq_share": 0.60}
 
 _S3 = None
 
@@ -278,9 +280,8 @@ def read_inputs(cache, log):
     for name, sym in FUNDS.items():
         jobs["fund:" + name] = ("yahoo", sym)
     jobs["cmdx"] = ("yahoo_any", COMMODITY_INDEX)
-    for ids in [(sid,) for _, sid in PENSION_DB] + [PENSION_SHARE]:
-        for sid in ids:
-            jobs["z1:" + sid] = ("fred", sid)
+    for sid in [i for _, i in PENSION_DB] + list(PENSION_CLAIMS) + list(PENSION_STOCKS):
+        jobs["z1:" + sid] = ("fred", sid)
 
     def run(item):
         k, (kind, sid) = item
@@ -506,20 +507,17 @@ def read_buyback_companies():
 
 
 def pension_inputs(got):
-    """Assets of US defined-benefit pension plans and their stock share from Fed Z.1; a stated fallback when it
-    cannot be read."""
-    tot, used, last = 0.0, [], None
-    for name, sid in PENSION_DB:
-        t = got.get("z1:" + sid)
-        if t:
-            tot += t[-1][1] / 1000.0
-            used.append(name)
-            last = max(last or "", t[-1][0])
-    eq, al = got.get("z1:" + PENSION_SHARE[0]), got.get("z1:" + PENSION_SHARE[1])
-    share = (eq[-1][1] / al[-1][1]) if eq and al and al[-1][1] else None
-    if len(used) == len(PENSION_DB) and share and 0.15 < share < 0.85:
-        return tot, share, {"source": "Fed Z.1 (%s plan assets; stock share of all pension funds)" % " + ".join(used),
-                            "as_of": last, "assumed": False}
+    """Money US defined-benefit pension plans really have and the share of it in stocks, from their own books at the Fed; a
+    stated fallback when they cannot be read. Only the last quarter all the series have is used."""
+    ids = [sid for _, sid in PENSION_DB] + list(PENSION_CLAIMS) + list(PENSION_STOCKS)
+    rows = {sid: dict((t[0], t[1]) for t in got.get("z1:" + sid) or []) for sid in ids}
+    both = set.intersection(*[set(v) for v in rows.values()]) if all(rows.values()) else set()
+    if both:
+        q = max(both)
+        money = (sum(rows[sid][q] for _, sid in PENSION_DB) - sum(rows[c][q] for c in PENSION_CLAIMS)) / 1000.0
+        share = sum(rows[c][q] for c in PENSION_STOCKS) / 1000.0 / money if money > 0 else 0
+        if 0.25 < share < 0.85:
+            return money, share, {"source": "Fed Z.1 (private and state and local plans, without what employers still owe them)", "as_of": q, "assumed": False}
     return PENSION_FALLBACK["assets_bn"], PENSION_FALLBACK["eq_share"], {
         "source": "assumed (Fed Z.1 could not be read this run)", "as_of": None, "assumed": True}
 
@@ -579,7 +577,8 @@ def build(log=print, today=None):
     companies, bb_through = read_buyback_companies()
     buyback = B.buyback_calendar(today, companies) if companies else None
     assets_bn, eq_share, pen_src = pension_inputs(got)
-    pension = B.pension_rebalance(prices["SPX"], us10_tr, assets_bn, eq_share, today)
+    traded = ((get_json("data/flow-dates.json") or {}).get("pensions") or {}).get("share") or {}
+    pension = B.pension_rebalance(prices["SPX"], us10_tr, assets_bn, eq_share, today, PENSION_BOND_SHARE, traded.get("share"))
     if pension:
         pension["source"] = pen_src
     idx_assets = B.index_fund_assets(get_json("data/etf-universe/funds.json") or {})

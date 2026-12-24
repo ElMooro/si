@@ -1,45 +1,15 @@
 """
-JUSTHODL Edge #8 -- OPEX / 0DTE Gamma Pinning Calendar
-=======================================================
+Options expiry calendar: where today stands against the monthly expiry, what options pull the price toward, and what followed.
 
-Monthly options expiration (third Friday) reliably distorts SPX behaviour
-in the days before and after. Quarterly witching (March/June/Sep/Dec) is
-the most powerful flavour. Daily 0DTE flow now produces intraday pinning
-to round levels.
+1.3 (2026-12-24): one calendar with the rest of the system (aws/shared/flow_calendar). The trade texts that used to stand here
+(iron condors into the expiry, calls after it) are gone: 30 years of expiries, tested by justhodl-flow-dates on two separate
+stretches, show weeks around an expiry that look like any other. A lean appears only when that record holds. The strike
+with the least option value at expiry and the dealers' position come from the volatility engine's chains
+(data/dealer-gamma.json); the older chain feed ended in 2026.
 
-ACADEMIC BASIS:
- - Lakonishok et al. (2007), Bollen-Whaley (2004): persistent OPEX-week
-   anomaly with directional bias in S&P 500
- - Brogaard-Han-Won (2023): 0DTE pinning to max-pain strike on expiry day
- - Spotgamma / SqueezeMetrics: dealer gamma flips bracket OPEX
- - Goldman Sachs (Rubner 2023): roughly $750B notional rolls in monthly OPEX;
-   $1.5T+ in quarterly witching
-
-STATE MACHINE (per trading session):
-   PRE_OPEX          T-5 to T-2 trading days before 3rd Friday of month
-                     Bias = HOLD (pin to max-pain forming)
-   OPEX_WEEK         T-1, T (3rd Friday)
-                     Bias = SHORT_VOL (long iron condors at max-pain)
-   POST_OPEX         T+1 to T+5 trading days after
-                     Bias = LONG_BIAS only when the engine's own test backs it
-   QUAD_WITCHING     Mar/Jun/Sep/Dec OPEX weeks
-                     Bias = MAX_CAUTION (size-down, double-checked exits)
-   NORMAL            All other sessions
-
-INSTRUMENTS:
-   PRE_OPEX                 Iron condor SPY at 0.10/0.10 deltas
-   OPEX_DAY                 0DTE iron condor at max-pain +/- 2 strikes
-   POST_OPEX                SPY 1M calls, SPXL/UPRO (leveraged)
-   QUAD_WITCHING POST       As POST_OPEX, judged on quarterly expiries alone
-   POST_OPEX_FAILURE        Quick reversal -- buy puts on first red close
-
-INPUT DATA (real, no fake):
- - Polygon SPY options chain (next 4 expiries) for max-pain calc
- - FMP /stable/quote SPY current
- - SPY OHLC 5y for forward-return backtest
-
-OUTPUT: data/opex-calendar.json
-SCHEDULE: 30 minutes during market hours (Polygon options chain refreshes)
+STATES: PRE_OPEX (T-5 to T-2), OPEX_WEEK (T-1), OPEX_DAY, POST_OPEX (T+1 to T+5), NORMAL; QUAD_WITCHING_ in front in March,
+June, September and December.
+OUTPUT: data/opex-calendar.json, once a day.
 """
 try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
     from polygon_bankfirst import install as _polygon_bankfirst_install
@@ -53,24 +23,23 @@ try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the war
 except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 
+import gzip
 import json
 import os
-import sys
 import time
 import urllib.request
+
+import flow_calendar as D
 import urllib.parse
 import urllib.error
 import datetime as dt
-from collections import defaultdict
 
 import boto3
-from botocore.exceptions import ClientError
 
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/opex-calendar.json"
 SSM_STATE_KEY = "/justhodl/opex-calendar/state"
 
-POLYGON_KEY = os.environ.get("POLYGON_KEY") or os.environ.get("POLYGON_API_KEY", "")
 FMP_KEY = os.environ.get("FMP_KEY") or os.environ.get("FMP_API_KEY", "")
 
 TG_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -84,36 +53,16 @@ ssm = boto3.client("ssm", region_name="us-east-1")
 # Calendar helpers
 # =====================================================================
 def third_friday(year, month):
-    """Return the 3rd Friday date of (year, month)."""
-    d = dt.date(year, month, 1)
-    fridays = []
-    while d.month == month:
-        if d.weekday() == 4:  # Friday
-            fridays.append(d)
-        d += dt.timedelta(days=1)
-    return fridays[2]  # third
+    return D.nth(year, month, 4, 3)
 
 
 def good_friday(year):
-    """Easter Sunday (Gregorian computus) minus two days: the US market is closed."""
-    a, b, c = year % 19, year // 100, year % 100
-    d, e = b // 4, b % 4
-    g = (8 * b + 13) // 25
-    h = (19 * a + b - d - g + 15) % 30
-    i, k = c // 4, c % 4
-    m = (32 + 2 * e + 2 * i - h - k) % 7
-    n = (a + 11 * h + 22 * m) // 451
-    month, day = divmod(h + m - 7 * n + 114, 31)
-    return dt.date(year, month, day + 1) - dt.timedelta(days=2)
+    return D.easter(year) - dt.timedelta(days=2)
 
 
 def opex_day(year, month):
-    """The monthly expiry: the third Friday, or the Thursday before it when the market is closed that Friday (Good
-    Friday; Juneteenth, a market holiday since 2022)."""
-    fri = third_friday(year, month)
-    if fri == good_friday(year) or (year >= 2022 and month == 6 and fri.day == 19):
-        return fri - dt.timedelta(days=1)
-    return fri
+    """The monthly expiry: the third Friday, or the session before it when the market is closed that Friday."""
+    return D.expiry(year, month)
 
 
 def is_quad_witching(d):
@@ -122,16 +71,8 @@ def is_quad_witching(d):
 
 
 def trading_days_between(d1, d2):
-    """Count weekdays between two dates (excludes weekends)."""
-    if d1 > d2:
-        d1, d2 = d2, d1
-    n = 0
-    d = d1
-    while d < d2:
-        if d.weekday() < 5:
-            n += 1
-        d += dt.timedelta(days=1)
-    return n
+    """Exchange sessions between two dates, the later one included."""
+    return D.sessions(min(d1, d2), max(d1, d2))
 
 
 def classify_state(today=None):
@@ -196,98 +137,6 @@ def classify_state(today=None):
 # =====================================================================
 # Polygon options chain (real data, max-pain calc)
 # =====================================================================
-def fetch_polygon_options(ticker, expiry):
-    """Fetch full options chain for a ticker at expiry from Polygon."""
-    if not POLYGON_KEY:
-        return None
-    contracts = []
-    url = ("https://api.polygon.io/v3/snapshot/options/" + ticker
-           + "?expiration_date=" + expiry + "&limit=250&apiKey=" + POLYGON_KEY)
-    try:
-        with urllib.request.urlopen(url, timeout=20) as r:
-            d = json.loads(r.read())
-        for c in d.get("results", []):
-            det = c.get("details", {})
-            day = c.get("day", {})
-            oi = c.get("open_interest", 0)
-            strike = det.get("strike_price")
-            ctype = det.get("contract_type")
-            if strike and ctype and oi is not None:
-                contracts.append({
-                    "strike": strike, "type": ctype, "oi": oi,
-                    "volume": day.get("volume", 0),
-                    "iv": c.get("implied_volatility"),
-                })
-        # follow next_url if more pages (cap at 5 pages)
-        next_url = d.get("next_url")
-        pages = 1
-        while next_url and pages < 5:
-            with urllib.request.urlopen(next_url + "&apiKey=" + POLYGON_KEY, timeout=15) as r:
-                d = json.loads(r.read())
-            for c in d.get("results", []):
-                det = c.get("details", {})
-                day = c.get("day", {})
-                oi = c.get("open_interest", 0)
-                strike = det.get("strike_price")
-                ctype = det.get("contract_type")
-                if strike and ctype and oi is not None:
-                    contracts.append({
-                        "strike": strike, "type": ctype, "oi": oi,
-                        "volume": day.get("volume", 0),
-                        "iv": c.get("implied_volatility"),
-                    })
-            next_url = d.get("next_url")
-            pages += 1
-    except Exception as e:
-        print(f"Polygon options fetch err for {expiry}: {e}")
-        return None
-    return contracts
-
-
-def compute_max_pain(contracts, current_price):
-    """Max pain = strike where total option holder loss is minimized."""
-    if not contracts:
-        return None
-    strikes = sorted(set(c["strike"] for c in contracts))
-    pain_at = {}
-    for K in strikes:
-        total = 0
-        for c in contracts:
-            if c["type"] == "call":
-                # call holder loses when expiry < K (worth 0); otherwise gains max(0, K-strike) writers lose
-                # we compute the writer's loss because that's what matters for pinning
-                payoff = max(0, K - c["strike"]) * c["oi"]
-            else:  # put
-                payoff = max(0, c["strike"] - K) * c["oi"]
-            total += payoff
-        pain_at[K] = total
-    max_pain = min(pain_at.items(), key=lambda x: x[1])[0]
-    # also surface top 3 strikes by OI for context
-    oi_by_strike = defaultdict(int)
-    for c in contracts:
-        oi_by_strike[c["strike"]] += c["oi"]
-    top_oi = sorted(oi_by_strike.items(), key=lambda x: x[1], reverse=True)[:5]
-    return {
-        "max_pain": max_pain,
-        "current_price": current_price,
-        "pin_distance_pct": round((current_price - max_pain) / max_pain * 100, 2) if max_pain else None,
-        "top_strikes_by_oi": [{"strike": k, "oi": v} for k, v in top_oi],
-        "n_contracts": len(contracts),
-    }
-
-
-def fetch_spy_price():
-    try:
-        url = "https://financialmodelingprep.com/stable/quote?symbol=SPY&apikey=" + FMP_KEY
-        with urllib.request.urlopen(url, timeout=10) as r:
-            d = json.loads(r.read())
-        if isinstance(d, list) and d:
-            return float(d[0].get("price"))
-    except Exception as e:
-        print(f"SPY price err: {e}")
-    return None
-
-
 # =====================================================================
 # Backtest -- historical OPEX week / post-OPEX week SPY returns (5y)
 # =====================================================================
@@ -416,105 +265,38 @@ def record_after_expiry(backtest, quad):
             f"{r['win_rate_pct']:.0f}% of the time.", r["mean"] > 0 and r["win_rate_pct"] > 50)
 
 
-def build_trade_ticket(state, mp, calendar, backtest=None):
-    """State-aware trade ticket."""
-    pin = mp.get("max_pain") if mp else None
-    cur = mp.get("current_price") if mp else None
-    pin_dist = mp.get("pin_distance_pct") if mp else None
+WINDOW = {"PRE_OPEX": (-5, 0), "OPEX_WEEK": (-5, 0), "OPEX_DAY": (-1, 0), "POST_OPEX": (0, 5)}
 
-    if state in ("PRE_OPEX", "OPEX_WEEK", "QUAD_WITCHING_PRE_OPEX", "QUAD_WITCHING_OPEX_WEEK"):
-        return {
-            "primary": {
-                "instrument": f"SPY iron condor around max-pain {pin}" if pin else "SPY iron condor",
-                "thesis": (
-                    f"Approaching {calendar['next_opex']} OPEX. Dealer gamma compresses "
-                    f"SPY toward max-pain ({pin}). Sell volatility around pin, expect "
-                    f"+/- 1.5% range."
-                ),
-                "size_guidance": "1.0-1.5% NAV; widen wings if VIX > 22",
-                "max_loss": "Width of wings minus credit",
-                "expected_horizon": "Until OPEX expiry",
-                "expected_return_basis": "Short gamma collection",
-            },
-            "defined_risk_alt": {
-                "instrument": "SPY 0DTE iron condor on OPEX day",
-                "thesis": "Pure 0DTE compression: sell straddle at max-pain, buy +/-2 strike wings",
-                "size_guidance": "0.5% NAV per ticket",
-            },
-            "exit_rules": [
-                "Close at 50% of max profit",
-                "Stop if SPY breaks beyond 1-sigma OR upper/lower wing strike",
-                "Roll forward only if quad-witching coming next week",
-            ],
-        }
-    if state in ("OPEX_DAY", "QUAD_WITCHING_OPEX_DAY"):
-        return {
-            "primary": {
-                "instrument": f"SPY 0DTE iron condor at {pin}+/-2 strikes" if pin else "SPY 0DTE iron condor at max-pain",
-                "thesis": f"Pinning to {pin} into close; sell straddle, buy wings",
-                "size_guidance": "0.5-1.0% NAV (defined risk)",
-                "max_loss": "Wing width minus credit",
-                "expected_horizon": "Same day",
-                "expected_return_basis": "Theta + pin compression",
-            },
-            "options_alt": {
-                "instrument": "SPY 30d OTM calls (post-OPEX positioning)",
-                "thesis": "Build long-delta into post-OPEX unpinning",
-                "size_guidance": "0.5% NAV",
-            },
-            "exit_rules": [
-                "Close all 0DTE 30min before market close",
-                "Never let 0DTE go to expiry",
-                "Roll 30d calls if SPY +2% post-OPEX",
-            ],
-        }
-    words, backed = record_after_expiry(backtest, is_quad_witching(dt.date.fromisoformat(calendar["prior_opex"])))
-    if state == "POST_OPEX" and not backed:
-        return {
-            "primary": {"instrument": "Wait. The record does not back a buy after this expiry.", "thesis": words,
-                        "size_guidance": "n/a", "max_loss": "n/a", "expected_horizon": "n/a", "expected_return_basis": words},
-            "exit_rules": ["Re-engage at PRE_OPEX state (T-5 to OPEX)"],
-        }
-    if state in ("POST_OPEX",):
-        return {
-            "primary": {
-                "instrument": "SPY shares OR SPXL 2x long",
-                "thesis": (
-                    "Options that held prices in place have expired. " + words
-                ),
-                "size_guidance": "1.0-2.0% NAV",
-                "max_loss": "10% trailing stop",
-                "expected_horizon": "5 trading days",
-                "expected_return_basis": words,
-            },
-            "options_alt": {
-                "instrument": "SPY weekly 0.30-delta calls",
-                "thesis": "Lever the post-OPEX drift",
-                "size_guidance": "0.5-1.0% NAV (premium = max loss)",
-            },
-            "exit_rules": [
-                "Take 50% profit at +1.0% SPY",
-                "Time stop at end of post-OPEX week",
-                "Cut on SPY first red close below 5DMA",
-            ],
-        }
-    return {
-        "primary": {
-            "instrument": "Wait. No structural OPEX edge available.",
-            "thesis": (
-                f"{calendar['days_to_next_opex_trading']} trading days to next OPEX "
-                f"({calendar['next_opex']}). Re-engage at T-5."
-            ),
-            "size_guidance": "n/a",
-            "max_loss": "n/a",
-            "expected_horizon": f"Wait {max(0, calendar['days_to_next_opex_trading']-5)} days",
-            "expected_return_basis": "n/a",
-        },
-        "exit_rules": [
-            "Re-engage at PRE_OPEX state (T-5 to OPEX)",
-            "Watch for quad-witching weeks (Mar/Jun/Sep/Dec)",
-        ],
-    }
+
+def long_record(flow, state, quad):
+    """(words, row) of the S&P 500 in this window since 1996, from justhodl-flow-dates' own test"""
+    w = WINDOW.get(state.replace("QUAD_WITCHING_", ""))
+    if not w:
+        return None, None
+    kinds = ("opex",) if w == (-5, 0) else ("opex_q" if quad else "opex_m",)
+    row = next((x for x in ((flow or {}).get("record") or {}).get("table") or [] if x.get("id") == "SPX" and x.get("dates") in kinds and (x.get("from"), x.get("to")) == w), None)
+    if not row or not row.get("early") or not row.get("late"):
+        return None, None
+    a, b = row["late"], row["early"]
+    return (f"In {row['words']} the S&P 500 moved {a['mean']:+.2f}% on average since 2011 ({a['n']} cases, ordinary days {a['base']:+.2f}%) and "
+            f"{b['mean']:+.2f}% in 1996-2010 (ordinary days {b['base']:+.2f}%)."), row
+
+
+def build_trade_ticket(state, mp, calendar, backtest=None, flow=None):
+    """What the record says to do with the date: a lean only when both halves of 30 years back it, otherwise nothing."""
+    quad = is_quad_witching(dt.date.fromisoformat(calendar["prior_opex" if state == "POST_OPEX" else "next_opex"]))
+    words, row = long_record(flow, state, quad)
+    own, _ = record_after_expiry(backtest, quad)
+    none = {"size_guidance": "n/a", "max_loss": "n/a", "expected_horizon": "n/a"}
+    if state == "NORMAL":
+        return {"primary": dict(none, instrument="Nothing to do for the expiry.",
+                                thesis=f"{calendar['days_to_next_opex_trading']} sessions to the next expiry ({calendar['next_opex']}).", expected_return_basis="n/a"),
+                "exit_rules": []}
+    if row and row.get("verdict") == "holds":
+        up = row["late"]["mean"] > row["late"]["base"]
+        return {"primary": dict(none, instrument="No trade for the date alone. " + ("If you want to buy, there is no reason to wait." if up else "If you want to buy, there is no hurry."),
+                                thesis=words, expected_return_basis=words), "exit_rules": []}
+    return {"primary": dict(none, instrument="No trade. Days around an expiry have been like any other.", thesis=words or own, expected_return_basis=words or own), "exit_rules": []}
 
 
 # =====================================================================
@@ -526,11 +308,10 @@ def build_why_now(state, calendar, mp, priors, backtest):
     if calendar["is_next_quad_witching"]:
         s += "**This is QUAD-WITCHING**: index futures, index options and stock options expire together.\n\n"
     s += "**Why this matters:**\n"
-    s += ("Options dealers hedge gamma exposure by buying/selling SPY around the expiry. "
-          "That can hold prices near a strike into expiry and let them go after it. "
-          "What the engine measured itself is below; it is a lean, not a rule.\n\n")
+    s += ("Dealers who sold options buy and sell SPY to stay even, and stop when the options end. That is said to hold prices near a "
+          "strike and let them go after it. Over 30 years the weeks around an expiry were like any other.\n\n")
     if mp and mp.get("max_pain"):
-        s += f"**Live max-pain (next expiry):** ${mp['max_pain']} (current SPY ${mp.get('current_price','?'):.2f}, "
+        s += f"**Strike with the least option value at the nearest expiry:** ${mp['max_pain']} (current SPY ${mp.get('current_price','?'):.2f}, "
         s += f"{abs(mp.get('pin_distance_pct',0) or 0):.2f}% "
         s += "above" if (mp.get("pin_distance_pct") or 0) > 0 else "below"
         s += f" pin). {mp.get('n_contracts',0)} contracts analyzed.\n\n"
@@ -591,6 +372,29 @@ def telegram(msg):
 # =====================================================================
 # Handler
 # =====================================================================
+def read_doc(key):
+    try:
+        b = s3.get_object(Bucket=S3_BUCKET, Key=key)["Body"].read()
+        return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+    except Exception as e:  # noqa: BLE001
+        print(f"[opex] {key}: {str(e)[:80]}")
+        return {}
+
+
+def read_dealers(doc):
+    """(the SPY strike with the least option value at the nearest expiry, LONG_GAMMA / SHORT_GAMMA) or (None, None)"""
+    by = {x.get("key"): x for x in (doc or {}).get("underlyings") or []}
+    spy, spx = by.get("SPY") or {}, by.get("SP500") or {}
+    regime = (spx.get("gex") or {}).get("regime")
+    side = {"POSITIVE": "LONG_GAMMA", "NEGATIVE": "SHORT_GAMMA"}.get(regime, "NEUTRAL" if regime else None)
+    if not spy.get("max_pain") or not spy.get("spot"):
+        return None, side
+    e = spy.get("max_pain_exp")
+    return {"max_pain": spy["max_pain"], "current_price": spy["spot"], "pin_distance_pct": round(100 * (spy["spot"] / spy["max_pain"] - 1), 2), "n_contracts": spy.get("contracts") or 0,
+            "expiry": dt.datetime.fromtimestamp(e, dt.timezone.utc).date().isoformat() if isinstance(e, (int, float)) else e, "as_of": (doc or {}).get("as_of"),
+            "top_strikes_by_oi": [{"strike": k} for k in (spy.get("gex") or {}).get("top_strikes") or []]}, side
+
+
 def lambda_handler(event, context):
     started = time.time()
     prev = load_state()
@@ -599,13 +403,9 @@ def lambda_handler(event, context):
     calendar = classify_state()
     state = calendar["state"]
 
-    # Live max-pain (next expiry only)
-    mp = None
-    if POLYGON_KEY:
-        chain = fetch_polygon_options("SPY", calendar["next_opex"])
-        spy_price = fetch_spy_price()
-        if chain and spy_price:
-            mp = compute_max_pain(chain, spy_price)
+    # the strike that would pay option holders least, and how dealers look, from the volatility engine's own chains
+    mp, dealers = read_dealers(read_doc("data/dealer-gamma.json"))
+    flow = read_doc("data/flow-dates.json")
 
     # Historical backtest (5y)
     hist = fetch_spy_history()
@@ -615,20 +415,11 @@ def lambda_handler(event, context):
     priors = forward_after_state(hist, state)
 
     # Trade
-    trade = build_trade_ticket(state, mp, calendar, backtest)
+    trade = build_trade_ticket(state, mp, calendar, backtest, flow)
 
-    # Signal strength: weight on regime intensity
-    intensity = 0
-    if state in ("OPEX_DAY", "QUAD_WITCHING_OPEX_DAY"):
-        intensity = 90
-    elif state in ("OPEX_WEEK", "QUAD_WITCHING_OPEX_WEEK"):
-        intensity = 70
-    elif state == "POST_OPEX":
-        intensity = 65
-    elif state in ("PRE_OPEX", "QUAD_WITCHING_PRE_OPEX"):
-        intensity = 50
-    else:
-        intensity = 20
+    # a date is a signal only when the record around it held in both halves of 30 years
+    _, row = long_record(flow, state, is_quad_witching(dt.date.fromisoformat(calendar["prior_opex" if state == "POST_OPEX" else "next_opex"])))
+    intensity = 50 if row and row.get("verdict") == "holds" else 0
 
     # Trigger checklist
     triggers = [
@@ -663,26 +454,11 @@ def lambda_handler(event, context):
 
     why_now = build_why_now(state, calendar, mp, priors, backtest)
 
-    # Dealer gamma proxy derived from pin distance + OPEX phase.
-    # SqueezeMetrics / SpotGamma framing: dealers structurally LONG gamma when
-    # market sits at max-pain pre-OPEX (volatility-dampening flow); SHORT gamma
-    # when spot dislocates from pin in the final OPEX day (pin breaks =
-    # volatility-amplifying flow). NEUTRAL otherwise.
-    _pin_dist = abs(mp.get("pin_distance_pct") or 0) if mp else 0
-    if not (mp and mp.get("n_contracts")):
-        dealer_gex_proxy = None          # no contracts read: no reading of how dealers stand
-    elif state in ("OPEX_WEEK", "QUAD_WITCHING_OPEX_WEEK") and _pin_dist <= 0.5:
-        dealer_gex_proxy = "LONG_GAMMA"
-    elif state in ("OPEX_DAY", "QUAD_WITCHING_OPEX_DAY") and _pin_dist > 1.0:
-        dealer_gex_proxy = "SHORT_GAMMA"
-    elif state == "POST_OPEX":
-        dealer_gex_proxy = "SHORT_GAMMA"
-    else:
-        dealer_gex_proxy = "NEUTRAL"
+    dealer_gex_proxy = dealers
 
     output = {
         "engine": "opex-calendar",
-        "version": "1.2",
+        "version": "1.3",
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
         "state": state,
         "previous_state": prev_state,
@@ -702,6 +478,7 @@ def lambda_handler(event, context):
             "max_pain": mp.get("max_pain") if mp else None,
             "spy_current": mp.get("current_price") if mp else None,
             "pin_distance_pct": mp.get("pin_distance_pct") if mp else None,
+            "max_pain_expiry": mp.get("expiry") if mp else None,
             "n_contracts_analyzed": mp.get("n_contracts") if mp else 0,
             "top_strikes_by_oi": mp.get("top_strikes_by_oi", []) if mp else [],
         },
@@ -711,22 +488,15 @@ def lambda_handler(event, context):
         "historical_backtest": backtest,
         "historical_episodes": historical_episodes,
         "why_now_explainer": why_now,
+        "long_record": {"words": long_record(flow, state, calendar["is_next_quad_witching"])[0], "page": "/flow-dates.html", "tests": ((flow or {}).get("record") or {}).get("tests")},
         "methodology": (
-            "Classify each trading day into OPEX regime (PRE/OPEX/POST/NORMAL/QUAD). "
-            "Pull Polygon options chain for next monthly expiry, compute max-pain "
-            "via min loss across strikes. Backtest 5y SPY OHLC for OPEX-week and "
-            "post-OPEX-week mean returns + win rates. Provide state-aware trade "
-            "ticket: iron condors during pin compression, long-delta in post-OPEX "
-            "drift week. Persist state; alert on transitions into OPEX_DAY and "
-            "POST_OPEX (highest-edge windows)."
+            "Each session is placed against the monthly expiry on the exchange's own calendar. The S&P 500's record around expiries "
+            "since 1996 comes from the quarter-end and expiry engine, judged on two separate stretches; a lean appears only when both "
+            "agree. SPY's last five years are measured here as well. The least-value strike and the dealers' side are estimates from "
+            "open contracts."
         ),
-        "sources": [
-            "Polygon options chain (real OI + max-pain calculation)",
-            "FMP /stable/ SPY OHLC 5y for backtest",
-            "Lakonishok et al. 2007; Bollen-Whaley 2004 OPEX anomalies",
-            "SpotGamma / SqueezeMetrics dealer gamma research",
-        ],
-        "schedule": "Every 30 minutes during market hours (Polygon refresh cadence)",
+        "sources": ["justhodl-flow-dates (record since 1996)", "justhodl-gamma-vol (option chains)", "FMP SPY daily closes, five years"],
+        "schedule": "Once a day",
         "run_duration_seconds": round(time.time() - started, 2),
     }
 

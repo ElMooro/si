@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quarter-ends and options expiries — who has to buy or sell — JustHodl AI</title>
+<meta name="description" content="Every coming quarter-end, month-end, options expiry and index change: who may have to buy or sell, how much, which strikes matter, and what the S&amp;P 500 did around the same dates since 1996.">
+<meta name="jh-primary-engine" content="justhodl-flow-dates">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23000'/><rect x='16' y='22' width='68' height='62' rx='8' fill='none' stroke='%23338ced' stroke-width='8'/><path d='M16 42H84' stroke='%23338ced' stroke-width='8'/><circle cx='66' cy='66' r='9' fill='%23e76624'/></svg>">
+<style>
+/* jh-reskin-skip */
+:root{--bg:#000;--bg1:#0b0c0f;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#8a91a0;--acc:#4da3ff;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.fd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1560px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1040px;line-height:1.5}
+h2{font-size:16px;margin:32px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}.buy{color:#6fb2ff}.sell{color:#ff9458}
+#fd-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 6px}
+#fd-now{background:var(--bg1);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;margin:8px 0;max-width:1100px}
+#fd-now h3{margin:0 0 6px;font-size:18px;line-height:1.35}#fd-now p{margin:0 0 6px;font-size:14px;line-height:1.55;color:var(--tx2)}#fd-now p.act{color:var(--tx);margin:0}
+.fd-tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:8px 0}
+.fd-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.fd-tile h4{margin:0;font-size:11.5px;font-weight:600;color:var(--tx2)}.fd-tile b{display:block;font-size:20px;margin:3px 0;font-family:var(--mono)}.fd-tile small{color:var(--tx3);font-size:11.5px;line-height:1.4;display:block}
+.fd-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.fd-bar label{font-family:var(--mono);font-size:10.5px;color:var(--tx3);margin:0 2px 0 6px}
+.fd-chips{display:flex;flex-wrap:wrap;gap:4px}.fd-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.fd-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+.fd-key{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin-right:10px}.fd-key i{width:12px;height:12px;border-radius:3px;display:inline-block}.fd-key i.ln{height:3px}
+.fd-svg{width:100%;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
+.fd-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.fd-svg text.t{fill:var(--tx)}.fd-svg .g{stroke:#1a1d24;stroke-width:1}.fd-svg .z{stroke:#79808f;stroke-width:1.2}.fd-svg [data-tip]{cursor:pointer}
+.fd-note{font-size:12px;color:var(--tx3);margin:6px 0 0;line-height:1.55;max-width:1100px}
+.fd-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;max-height:640px}
+table.fd-t{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+.fd-t th,.fd-t td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #14171d;vertical-align:top}.fd-t td{font-family:var(--mono);font-size:12px}.fd-t thead th{font-size:11px;color:var(--tx3);font-weight:600;background:#000;position:sticky;top:0;z-index:3}
+.fd-t .l{text-align:left}.fd-t td.w{white-space:normal;min-width:260px;font-family:Inter,system-ui,sans-serif;color:var(--tx2);line-height:1.45}.fd-t tr.pick{cursor:pointer}.fd-t tr.pick:hover td,.fd-t tr.pick:hover th{background:#14161c}.fd-t tr.bench .l:first-child{color:var(--acc)}
+.fd-t tbody th{color:var(--tx);font-weight:600}
+.pill{display:inline-block;font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;border:1px solid #39404e;color:var(--tx2);white-space:nowrap}.pill.ok{border-color:var(--s3);color:#5fd6bf}.pill.half{border-color:var(--s4);color:#edb440}
+.fd-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fd-two>*{min-width:0}
+#fd-tip{position:fixed;z-index:80;pointer-events:none;background:#14161c;border:1px solid #2a2f3a;border-radius:8px;padding:7px 9px;font-size:12px;color:var(--tx);max-width:320px;line-height:1.5}#fd-tip[hidden]{display:none}
+#fd-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px;max-width:1100px}
+@media (max-width:760px){.wrap{padding:10px 10px 30px}header.fd-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#fd-now h3{font-size:16px}.fd-tiles{grid-template-columns:1fr 1fr}.fd-tile b{font-size:16px}.fd-two{grid-template-columns:1fr}.fd-t th,.fd-t td{padding:6px 7px}.fd-t td.w{min-width:210px}}
+.wrap .jh-secbadge.float{display:none!important}
+</style></head><body data-jh-no-view="1">
+<header class="fd-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/flow-dates.html" class="on">Quarter-ends and expiries</a><a href="/systematic-flows.html">Systematic funds</a><a href="/dealer-gamma.html">Dealer gamma</a><a href="/catalyst/index.html">Calendar</a><a href="/start-of-day.html">Start of day</a></nav></header>
+<div class="wrap" data-jh-own-order="1">
+<h1>Quarter-ends and options expiries</h1>
+<p class="sub">On some days large holders trade because of the date, not because of a view: funds go back to their mix of stocks and bonds, options end, index funds swap members. This page lists each date, who may have to buy or sell, how much, and whether it ever moved the market enough to matter.</p>
+<div id="fd-status">Reading the document…</div>
+
+<section id="s-now" data-jh-sec="1">
+  <div id="fd-now"></div>
+  <svg class="fd-svg" id="fd-gauge" role="img" aria-label="This month's gap between stocks and Treasuries"></svg>
+  <div id="fd-tiles" class="fd-tiles"></div>
+</section>
+
+<section id="s-ahead" data-jh-sec="2">
+  <h2>What is ahead <span>circle size = money in options that end that day; tap one for its strikes</span></h2>
+  <svg class="fd-svg" id="fd-line" role="img" aria-label="Coming dates"></svg>
+  <div class="fd-bar"><div class="fd-chips" id="fd-kind"></div></div>
+  <div class="fd-scroll" id="fd-events"></div>
+</section>
+
+<section id="s-who" data-jh-sec="3">
+  <h2>Who may have to trade <span id="fd-who-sub"></span></h2>
+  <div class="fd-bar"><span class="fd-key"><i style="background:#338ced"></i>buying stocks</span><span class="fd-key"><i style="background:#e76624"></i>selling stocks</span><span class="fd-key"><i style="background:#e8ebf1;border-radius:50%"></i>what they usually do</span><span class="fd-key"><i style="background:#d28e05;transform:rotate(45deg) scale(.8)"></i>published by others</span></div>
+  <svg class="fd-svg" id="fd-who" role="img" aria-label="Range of estimated trades by holder"></svg>
+  <div class="fd-scroll" id="fd-who-t" style="margin-top:8px"></div>
+</section>
+
+<section id="s-opt" data-jh-sec="4">
+  <h2>Options that end <span id="fd-opt-sub"></span></h2>
+  <div class="fd-bar"><label>Market</label><div class="fd-chips" id="fd-mkt"></div></div>
+  <div class="fd-bar"><span class="fd-key"><i style="background:#338ced"></i>calls</span><span class="fd-key"><i style="background:#e76624"></i>puts</span></div>
+  <svg class="fd-svg" id="fd-exp" role="img" aria-label="Money in options by expiry"></svg>
+  <p class="fd-note" id="fd-exp-note"></p>
+  <h2>Where the S&amp;P 500 contracts sit <span id="fd-map-sub"></span></h2>
+  <div class="fd-bar"><label>Expiry</label><div class="fd-chips" id="fd-map-d"></div></div>
+  <svg class="fd-svg" id="fd-map" role="img" aria-label="Open contracts by strike"></svg>
+  <p class="fd-note" id="fd-map-note"></p>
+</section>
+
+<section id="s-pattern" data-jh-sec="5">
+  <h2>The one pattern that held <span>a month's gap between stocks and Treasuries, and what stocks did against Treasuries in its last five sessions</span></h2>
+  <div class="fd-two">
+    <div><div class="fd-bar"><span class="fd-key"><i style="background:#d28e05;border-radius:50%"></i>1996 to 2010</span><span class="fd-key"><i style="background:#338ced;border-radius:50%"></i>2011 to today</span></div><svg class="fd-svg" id="fd-scat" role="img" aria-label="Month's gap against the last five sessions"></svg></div>
+    <div><div class="fd-bar"><span class="mut" style="font-size:12px">The S&amp;P 500 in a month's last five sessions, on average</span></div><div class="fd-scroll" id="fd-thirds"></div><p class="fd-note" id="fd-thirds-note"></p></div>
+  </div>
+  <div class="fd-bar" style="margin-top:14px"><label>View</label><div class="fd-chips" id="fd-gapv"></div><label>From</label><div class="fd-chips" id="fd-gapr"></div></div>
+  <svg class="fd-svg" id="fd-gaps" role="img" aria-label="The month's gap since 1990"></svg>
+  <p class="fd-note" id="fd-gaps-note"></p>
+</section>
+
+<section id="s-tests" data-jh-sec="6">
+  <h2>Everything that was tested <span id="fd-tests-sub"></span></h2>
+  <div class="fd-bar"><div class="fd-chips" id="fd-testf"></div></div>
+  <div class="fd-scroll" id="fd-tests"></div>
+  <div class="fd-bar" style="margin-top:14px"><label>Average path of the S&amp;P 500 around</label><div class="fd-chips" id="fd-pathk"></div></div>
+  <div class="fd-bar"><span class="fd-key"><i class="ln" style="background:#d28e05"></i>1996 to 2010</span><span class="fd-key"><i class="ln" style="background:#338ced"></i>2011 to today</span></div>
+  <svg class="fd-svg" id="fd-path" role="img" aria-label="Average path around the date"></svg>
+</section>
+
+<section id="s-plans" data-jh-sec="7">
+  <h2>What pension plans should have traded, and did <span>stocks, each quarter, from the Fed's books</span></h2>
+  <div class="fd-bar"><span class="fd-key"><i style="background:#39404e"></i>all the way back to the mix</span><span class="fd-key"><i style="background:#338ced"></i>really traded</span><label>View</label><div class="fd-chips" id="fd-planv"></div></div>
+  <svg class="fd-svg" id="fd-plans" role="img" aria-label="Pension plans' stock trades by quarter"></svg>
+  <p class="fd-note" id="fd-plans-note"></p>
+</section>
+
+<section id="s-hedge" data-jh-sec="8">
+  <h2>The big quarter-end hedge <span>JPMorgan Hedged Equity Fund, strikes from its own filings</span></h2>
+  <div class="fd-bar"><span class="fd-key"><i class="ln" style="background:#e8ebf1"></i>S&amp;P 500</span><span class="fd-key"><i class="ln" style="background:#338ced"></i>call sold: gains stop here</span><span class="fd-key"><i class="ln" style="background:#e76624"></i>put bought: protection starts here</span><span class="fd-key"><i class="ln" style="background:#d28e05"></i>put sold: protection ends here</span></div>
+  <svg class="fd-svg" id="fd-hedge" role="img" aria-label="S&amp;P 500 and the fund's strikes since 2019"></svg>
+  <p class="fd-note" id="fd-hedge-note"></p>
+</section>
+
+<section id="s-fund" data-jh-sec="9">
+  <h2>Cash gets scarce at quarter-ends <span>jump of the overnight rate on a month's last day, hundredths of a point</span></h2>
+  <div class="fd-bar"><span class="fd-key"><i style="background:#e76624"></i>year-end</span><span class="fd-key"><i style="background:#338ced"></i>quarter-end</span><span class="fd-key"><i style="background:#39404e"></i>other months</span></div>
+  <svg class="fd-svg" id="fd-fund" role="img" aria-label="Overnight rate jumps at month-ends"></svg>
+  <p class="fd-note" id="fd-fund-note"></p>
+</section>
+
+<section id="s-method" data-jh-sec="10"><h2>What stays unknown, method and sources</h2><div id="fd-method"></div></section>
+</div>
+<div id="fd-tip" hidden></div>
+<script src="/jh-flow-dates.js?v=20261224"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

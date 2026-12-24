@@ -81,7 +81,7 @@
       "title": "Institutions & flows",
       "icon": "flow",
       "items": [
-        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning", "page:/systematic-flows.html|Systematic flows: CTAs, vol control, risk parity, flow calendar", "page:/hf-crowding.html|Hedge fund crowding: most-owned stocks, shorts, forced-exit risk",
+        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning", "page:/systematic-flows.html|Systematic flows: CTAs, vol control, risk parity, flow calendar", "page:/flow-dates.html|Quarter-ends and options expiries: who has to buy or sell", "page:/hf-crowding.html|Hedge fund crowding: most-owned stocks, shorts, forced-exit risk",
         "desk:ftd", "desk:borrow", "desk:dark", "desk:cot"
       ]
     },

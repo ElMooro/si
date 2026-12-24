@@ -321,10 +321,10 @@
     var a = D.assumptions || {};
     function card(c) {
       if (!c) return "";
-      return "<div class='sf-tile'><div class='sf-lbl'>Coming " + esc(c.kind) + "-end · " + esc(c.date) + " · estimate</div><div class='sf-tv " + tone(c.flow_bn) + "'>" + sbn(c.flow_bn, 0) + " <span style='font-size:12px'>of stocks</span></div><div class='sf-ts'>Stocks " + pc(c.stocks_pct) + " vs Treasuries " + pc(c.bonds_pct) + " since the last " + esc(c.kind) + "-end, through " + esc(c.through) + ".</div></div>";
+      return "<div class='sf-tile'><div class='sf-lbl'>Coming " + esc(c.kind) + "-end · " + esc(c.date) + " · estimate</div><div class='sf-tv " + tone(c.flow_bn) + "'>" + sbn(c.flow_bn, 0) + " <span style='font-size:12px'>of stocks</span></div><div class='sf-ts'>Stocks " + pc(c.stocks_pct) + " vs Treasuries " + pc(c.bonds_pct) + " since the last " + esc(c.kind) + "-end, through " + esc(c.through) + "." + (isNum(c.usual_bn) ? " That is all the way back; plans usually trade about " + sbn(c.usual_bn, 0) + " of it." : "") + "</div></div>";
     }
     return card(p.coming_quarter) + card(p.coming_month) +
-      "<div class='sf-tile'><div class='sf-lbl'>Money sized</div><div class='sf-tv'>" + bn(p.assets_bn / 1000, 1).replace("bn", "tn") + "</div><div class='sf-ts'>US private and state and local defined-benefit pension plans, " + num(p.eq_share_pct, 0) + "% in stocks (" + esc(penSrc(a.pension_source)) + "). The sizes assume every plan goes all the way back to its mix; many rebalance only part of the gap, so read them as the most that could trade.</div></div>";
+      "<div class='sf-tile'><div class='sf-lbl'>Money sized</div><div class='sf-tv'>" + bn(p.assets_bn / 1000, 1).replace("bn", "tn") + "</div><div class='sf-ts'>US private and state and local defined-benefit pension plans, " + num(p.eq_share_pct, 0) + "% in stocks (" + esc(penSrc(a.pension_source)) + "). The sizes assume every plan goes all the way back to its mix; many rebalance only part of the gap, so read them as the most that could trade. <a href='/flow-dates.html#s-plans'>What they should have traded, and did</a>.</div></div>";
   }
 
   function methodHtml(D) {
