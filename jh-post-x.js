@@ -1,5 +1,5 @@
 /* jh-reskin-skip */
-/* jh-post-x.js 1.0.0 - post a chart to X.
+/* jh-post-x.js 1.0.1 - post a chart to X.
  *
  * Khalid, 2026-12-24 21:49 UTC: "Im thinking a feature of you can view and post charts on x".
  *
@@ -466,8 +466,15 @@
     if (!charts().length) return;                                               // no chart, no button; looked at again below
     css(); if (seen) { var cc = top.querySelector(".jhc-clock"); top.insertBefore(button(false), cc || null); } else d.body.appendChild(button(true));
   }
-  w.JHPostX = { version: "1.0.0", pick: pick, open: open, charts: charts, read: readChart, close: shut, pure: pure };
-  function boot() { place(); var n = 0, t = setInterval(function () { place(); if (!CHART && ++n > 40) clearInterval(t); }, 1500); }
+  // a badge pinned to the corner ("data 9 h old") can lie on the button: the button steps to its left
+  function uncover() {
+    var b = d.getElementById("jhpx-btn"); if (!b || CHART || b.className === "float") return;
+    var r = b.getBoundingClientRect(), e = r.width && d.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!e || b.contains(e) || e.contains(b) || e.closest("#jhpx,#jhpx-pick,#jhpx-bar,#jhnav-drawer,.jhnav-drawer")) return;
+    var by = r.right - e.getBoundingClientRect().left + 8; if (by > 0 && by < 260) b.style.marginRight = (parseFloat(b.style.marginRight) || 0) + by + "px";
+  }
+  w.JHPostX = { version: "1.0.1", pick: pick, open: open, charts: charts, read: readChart, close: shut, pure: pure };
+  function boot() { place(); var n = 0, t = setInterval(function () { place(); uncover(); if (!CHART && ++n > 40) clearInterval(t); }, 1500); }
   if (w.JHPostXRules) ready(); else { var s = d.createElement("script"); s.src = "/jh-post-x-rules.js?v=20261224a"; s.onload = ready; s.onerror = ready; (d.head || d.documentElement).appendChild(s); }
   function ready() { if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", boot); else boot(); }
 })(typeof window !== "undefined" ? window : {});

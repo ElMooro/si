@@ -1055,8 +1055,11 @@ try {
     await windowShot('19x2-post-to-x');
     if (win1) await inTab(fb.id, "document.querySelector('#jhpx [data-go]').click()");
     const sent = win1 ? await until(async () => { const x = (await T((t) => t.xTabs())).find(t => /x\.com\/intent\/tweet\?text=/.test(t.url)); return x || null; }, 20000, 500) : null;
-    const pic = await T((t) => t.clipboardPicture());
+    if (sent) await T((t, id) => t.focusTab(id), fb.id);
+    const pic = sent ? await until(() => inTab(fb.id, "navigator.clipboard.read().then(async function(l){var b=await l[0].getType('image/png');var m=await createImageBitmap(b);return JSON.stringify({width:m.width,height:m.height})}).catch(function(e){return 'no: '+e.message})").then(v => /^\{/.test(v) ? JSON.parse(v) : null), 8000, 800) : null;
     check('The picture is on the clipboard and X\'s post window opens with the caption, in a tab of its own', !!sent && new URL(sent.url).searchParams.get('text') === win1[0] && !!pic && pic.width >= 1200, { sent, pic, said: sent ? '' : fb && await inTab(fb.id, "(document.querySelector('#jhpx [data-how]')||{}).textContent") });
+    const kept = await T((t) => t.snapshot());
+    check('A picture of the page (Ctrl+Shift+S) is copied and saved', !!kept && kept.clipboard === true && !!kept.file, kept);
     for (const t of await T((t) => t.xTabs())) await T((q, id) => q.closeTab(id), t.id).catch(() => {});
     for (const t of [st, fb]) if (t) await T((q, id) => q.closeTab(id), t.id).catch(() => {});
   }

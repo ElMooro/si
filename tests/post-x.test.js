@@ -79,3 +79,6 @@ test("it is on every page and on the chart, and the rules are the ones the build
   assert.match(read("jh-nav-drawer.js"), /\/jh-post-x\.js\?v=/); assert.match(read("jh-chart-ai-desk.js"), /\/jh-post-x\.js\?v=/); assert.match(SRC, /\/jh-post-x-rules\.js\?v=/);
   execFileSync("python3", [path.join(ROOT, "scripts/build_x_post_rules.py"), "--check"], { cwd: ROOT, stdio: "pipe" });
 });
+test("on a phone nothing of the side panel lies over the Post button", () => {
+  assert.match(read("jh-theme.css"), /\.jhr-wrap\{position:static;pointer-events:auto\}\s*\.jhr-tab,\.jhr-close\{display:none\}/);
+});
