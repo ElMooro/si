@@ -50,7 +50,16 @@ def test_a_real_halving_of_a_leveraged_fund_stays():
     assert found == [] and lf.tech_series(fell)["dist_52w_high_pct"] < -45
 
 
+def test_an_unrecorded_tenfold_jump_gives_no_yearly_gain():
+    lf, found = boot(), []
+    lf.fmp = lambda qs: prices(9.2, "2026-01-27")
+    wk = lf.price_weekly("ZSL", RECORDED, found)
+    assert found == [] and wk[0][0] >= "2026-01-27" and lf.mom_12_1(wk) is None
+    assert lf.unexplained_break([100.0] * 400 + [15.0] + [16.0] * 400) == 0      # an old crash of a volatility fund is real
+
+
 if __name__ == "__main__":
+    test_an_unrecorded_tenfold_jump_gives_no_yearly_gain()
     test_recorded_split_is_taken_out_and_a_plain_fund_is_untouched()
     test_a_real_halving_of_a_leveraged_fund_stays()
     print("ok")

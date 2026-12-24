@@ -32,7 +32,7 @@ from census_lib import (tech_series, beta_vs, momentum, mom_12_1,
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 import split_heal
 
-VERSION = "1.2.3"
+VERSION = "1.2.4"
 BUCKET = "justhodl-dashboard-live"
 S3 = boto3.client("s3", region_name="us-east-1")
 FMP_KEY = __import__("os").environ.get(
@@ -79,6 +79,18 @@ def flow_records():
     return inventory(None)
 
 
+def unexplained_break(closes, recent=300):
+    """Where a history can start: after the last day on which the close tripled, or in the last year fell to a third,
+    with no recorded split to explain it (ZSL, January 27 2026: 1.86 -> 17.10, a one for ten the source never applied).
+    No fund moves like that, and a gain measured across it (+923% on a year) is not a gain. 0 when there is none."""
+    last = 0
+    for i in range(1, len(closes)):
+        ratio = closes[i] / closes[i - 1]
+        if ratio > 3 or (ratio < 1 / 3 and i >= len(closes) - recent):
+            last = i
+    return last
+
+
 def price_weekly(sym, recorded=None, found=None):
     """Daily closes via FMP light (5000-row cap ⇒ 2006+), resampled
     to Friday-ish weekly closes [[date, close], ...]. Closes from before
@@ -104,7 +116,11 @@ def price_weekly(sym, recorded=None, found=None):
                                          recorded):
             if found is not None:
                 found.append(dict(ev, ticker=sym))
-        rows = list(zip(days, closes))
+        cut = unexplained_break(closes)
+        if cut:
+            print(f"[px] {sym}: {days[cut - 1]} {closes[cut - 1]} -> {days[cut]} {closes[cut]} has no recorded split; "
+                  "the history starts after it")
+        rows = list(zip(days, closes))[cut:]
         wk, cur = [], None
         for d, v in rows:
             iso = datetime.strptime(d, "%Y-%m-%d").isocalendar()[:2]
