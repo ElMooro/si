@@ -38,7 +38,7 @@ def load(names, until, kept=None, log=print, budget=240):
 
     n, bad, row = 0, {}, 0
     for t in todo:                                   # one at a time and unhurried; told to slow down, it stops and goes on tomorrow
-        if time.time() - t0 > budget or row >= 4:
+        if time.time() - t0 > budget or row >= 3:
             break
         have = k["v"].get(t) or {}
         a = max(have) if have else "2015-07"
@@ -52,10 +52,16 @@ def load(names, until, kept=None, log=print, budget=240):
             bad[c] = bad.get(c, 0) + 1
             if c == "429":
                 row += 1
-                time.sleep(8)
+                try:
+                    wait = float((ex.headers or {}).get("Retry-After") or 20)
+                except (TypeError, ValueError):
+                    wait = 20.0
+                if time.time() - t0 + wait > budget:
+                    break
+                time.sleep(wait)
             elif c == "404":
                 k["v"].setdefault(t, {})[until] = None          # no such page: not asked again this month
-        time.sleep(0.12)
+        time.sleep(1.2)
     log("lookups not answered:", bad)
     log("lookups: %d companies have an article, %d asked, %d answered" % (len(k["map"]), len(todo), n))
     return k
