@@ -2,6 +2,8 @@ name: page-gate
 on:
   push:
     paths: ['*.html']
+permissions:
+  contents: read
 jobs:
   gate:
     runs-on: ubuntu-latest

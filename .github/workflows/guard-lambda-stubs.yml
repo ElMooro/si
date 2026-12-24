@@ -12,6 +12,8 @@ on:
     paths:
       - 'aws/lambdas/*/source/**'
 
+permissions:
+  contents: read
 jobs:
   guard:
     runs-on: ubuntu-latest

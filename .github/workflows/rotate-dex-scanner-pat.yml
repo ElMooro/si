@@ -45,16 +45,19 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   rotate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Mask input immediately
+        # Read from the event file: writing the input into the script text would print it in the
+        # step's header, which anyone can read in a public repository, before the mask is set.
         run: |
-          # Belt-and-suspenders: GitHub already masks workflow_dispatch
-          # inputs, but we add an explicit mask directive too.
-          echo "::add-mask::${{ inputs.new_pat }}"
+          echo "::add-mask::$(jq -r '.inputs.new_pat' "$GITHUB_EVENT_PATH")"
 
       - name: Validate new PAT format
         env:
@@ -135,7 +138,7 @@ jobs:
 
       - name: Configure AWS credentials
         if: ${{ inputs.revoke_check_only == false }}
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
