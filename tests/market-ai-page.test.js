@@ -26,3 +26,10 @@ test('the older read keeps its own place below, under its own name', () => {
   assert.match(ev, /E\.add\('ai\.html', \{ before: '#plain'/);
   assert.match(ev, /The older market read was right/);
 });
+test('its misses, its trial ways and the notes are drawn, and no note text can reach the page', () => {
+  for (const id of ['mai-miss', 'mai-hit', 'mai-ways', 'mai-like', 'mai-held']) assert.ok(js.includes('id="' + id + '"'), id);
+  assert.match(js, /names\(\); years\(\); wrong\(\); notes\(\);/);
+  const doc = py.slice(py.indexOf('notes_doc = {"ok": not why'), py.indexOf('log("notes: %s'));
+  assert.ok(doc.length > 100 && !/"text"|\bns\[|"rules": kept\["rules"\]/.test(doc));
+  assert.match(py, /log\("notes left out today:", type\(ex\)\.__name__\)/);
+});
