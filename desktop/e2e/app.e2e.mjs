@@ -1030,6 +1030,36 @@ try {
     await windowShot('19j4-famous-investors');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- X (Khalid, Dec 24): his list's page, X in a tab and session of its own, a chart handed to X's post window. The app answers
+  //      every X address itself in tests, so nothing reaches X and nothing can be posted. ----
+  { const openPage = async (href) => { await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href); return until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000); };
+    const inTab = (id, js) => T((t, a) => t.execInTab(a[0], a[1]), [id, js]).catch((e) => 'error ' + String(e && e.message).slice(0, 160));
+    const tools = (indexFull.sections.find(s => s.id === 'tools') || { items: [] }).items.map(i => i.href);
+    check('X is in the Chart tools group', tools.includes('/x-desk.html'), tools);
+    const st = await openPage('/x-desk.html');
+    const ready = st ? await until(() => inTab(st.id, "document.documentElement.getAttribute('data-xd-ready')==='1'"), 60000, 1000) : null;
+    await windowShot('19x1-x-list');
+    const look = (q) => inTab(st.id, "(function(){document.getElementById('xd-q').value=" + JSON.stringify(q) + ";document.querySelector('#xd-find button').click();return 1})()");
+    if (ready === true) await look('NVDA');
+    const one = await until(async () => { const x = await T((t) => t.xTabs()); return x.length && /q=%24NVDA/.test(x[0].url) ? x : null; }, 20000, 500);
+    const bridge = one ? await inTab(one[0].id, "typeof window.jhDesktop + ' ' + document.title") : '';
+    check('A search opens X in a tab of the app, in a session of its own, with no bridge to the app', !!one && one.length === 1 && one[0].apart && bridge === 'undefined X stand-in', { one, bridge });
+    if (one) { await look('SPY'); }
+    const two = one ? await until(async () => { const x = await T((t) => t.xTabs()); return x.length === 1 && /q=%24SPY/.test(x[0].url) ? x : null; }, 20000, 500) : null;
+    check('The next search uses the same X tab', !!two, await T((t) => t.xTabs()));
+    const fb = await openPage('/fed-buying.html');
+    const btn = fb ? await until(() => inTab(fb.id, "!!document.getElementById('jhpx-btn')&&document.documentElement.getAttribute('data-fb-ready')==='1'").then(v => v === true || null), 60000, 1000) : null;
+    if (btn) { await T((t, id) => t.focusTab(id), fb.id); await inTab(fb.id, "(function(){document.getElementById('jhpx-btn').click();var b=document.querySelector('#jhpx-pick button');if(b)b.click();return 1})()"); }
+    const win1 = btn ? await until(() => inTab(fb.id, "(function(){var x=document.getElementById('jhpx');return x&&x.getAttribute('data-ready')==='1'?JSON.stringify([x.querySelector('#jhpx-c').value,x.querySelector('[data-go]')?!x.querySelector('[data-go]').disabled:null]):''})()").then(v => /^\[/.test(v) ? JSON.parse(v) : null), 30000, 700) : null;
+    check('Post to X makes the picture and a caption that names its source', !!win1 && /Source: .*(New York|Federal Reserve)/.test(win1[0]) && win1[1] === true, win1);
+    await windowShot('19x2-post-to-x');
+    if (win1) await inTab(fb.id, "document.querySelector('#jhpx [data-go]').click()");
+    const sent = win1 ? await until(async () => { const x = (await T((t) => t.xTabs())).find(t => /x\.com\/intent\/tweet\?text=/.test(t.url)); return x || null; }, 20000, 500) : null;
+    const pic = await T((t) => t.clipboardPicture());
+    check('The picture is on the clipboard and X\'s post window opens with the caption, in a tab of its own', !!sent && new URL(sent.url).searchParams.get('text') === win1[0] && !!pic && pic.width >= 1200, { sent, pic, said: sent ? '' : fb && await inTab(fb.id, "(document.querySelector('#jhpx [data-how]')||{}).textContent") });
+    for (const t of await T((t) => t.xTabs())) await T((q, id) => q.closeTab(id), t.id).catch(() => {});
+    for (const t of [st, fb]) if (t) await T((q, id) => q.closeTab(id), t.id).catch(() => {});
+  }
   // ---- Fed Treasury buying (Khalid, Dec 24): the page under its icon draws in the app: the day, the totals, the plan, the history ----
   { const href = '/fed-buying.html';
     const rates = (indexFull.sections.find(s => s.id === 'rates') || { items: [] }).items.map(i => i.href);

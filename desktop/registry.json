@@ -16,7 +16,8 @@
       "title": "Chart tools",
       "icon": "candles",
       "items": [
-        "page:/chart-pro.html|Second chart (chart-pro)"
+        "page:/chart-pro.html|Second chart (chart-pro)",
+        "page:/x-desk.html|X: the accounts, lists and searches you follow"
       ]
     },
     {

@@ -30,6 +30,12 @@ const AUTH_HOSTS = [
   'www.facebook.com', 'facebook.com', 'm.facebook.com',
 ];
 
+// X (Khalid, 2026-12-24: "view and post charts on x"): opens in a tab of the app, in a session of its own (partition persist:x),
+// so X never sees the site's cookies and the site never sees X's.
+const X_HOSTS = ['x.com', '.x.com', 'twitter.com', '.twitter.com'];
+// Sign-in windows X itself opens ("Continue with Google / Apple"). They stay in X's session.
+const X_AUTH_HOSTS = ['accounts.google.com', 'appleid.apple.com'];
+
 const LAYOUT = { topbar: 44, statusbar: 26, sidebar: 264, sidebarCollapsed: 56 };
 
 // 2026-12-14: faster looks so changes reach the app soon after they're published (each look is one small file).
@@ -44,4 +50,4 @@ const SITE_MANIFEST_URL = `${SITE}/build-manifest.json`;
 const SITE_CHECK_MS = envSeconds('JH_SITE_CHECK_S', 180, 5) * 1000;
 const SITE_IDLE_S = envSeconds('JH_SITE_IDLE_S', 60, 0);
 
-module.exports = { SITE, S3_BASE, INDEX_URLS, S3_ROOT, dataUrls, PROXY, APP_HOSTS, AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS, UPDATE_IDLE_S, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S };
+module.exports = { SITE, S3_BASE, INDEX_URLS, S3_ROOT, dataUrls, PROXY, APP_HOSTS, AUTH_HOSTS, X_HOSTS, X_AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS, UPDATE_IDLE_S, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S };

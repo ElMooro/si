@@ -1,13 +1,13 @@
 'use strict';
 // Pure URL rules (unit-tested): what stays in the app, what goes to the browser.
-const { SITE, APP_HOSTS, AUTH_HOSTS } = require('./config');
+const { SITE, APP_HOSTS, AUTH_HOSTS, X_HOSTS, X_AUTH_HOSTS } = require('./config');
 
 function hostMatches(host, list) {
   host = String(host || '').toLowerCase();
   return list.some(h => (h.startsWith('.') ? host.endsWith(h) || host === h.slice(1) : host === h));
 }
 
-// 'app' | 'auth' | 'external' | 'blocked'
+// 'app' | 'auth' | 'x' | 'external' | 'blocked'
 function classify(url) {
   let u;
   try { u = new URL(url); } catch (e) { return 'blocked'; }
@@ -17,7 +17,28 @@ function classify(url) {
   if (u.protocol !== 'https:' && u.protocol !== 'http:') return 'blocked';
   if (hostMatches(u.hostname, APP_HOSTS)) return 'app';
   if (hostMatches(u.hostname, AUTH_HOSTS)) return 'auth';
+  if (u.protocol === 'https:' && !u.port && !u.username && hostMatches(u.hostname, X_HOSTS)) return 'x';
   return 'external';
+}
+
+// Where an address goes when a page asks for it. fromX: the asking tab is X's own. how: 'here' (the same tab) or 'window' (a new one).
+// Answers 'stay' | 'tab' (a new tab of the app) | 'popup' (X's sign-in window) | 'browser' | 'deny'.
+// X's tab holds other people's posts, so only X stays in it: every other link, the site's own included, goes to the browser.
+function decide(fromX, url, how) {
+  const kind = classify(url);
+  if (fromX) {
+    if (kind === 'x') return how === 'window' ? 'tab' : 'stay';
+    if (kind === 'external' || kind === 'auth' || kind === 'app') {
+      let u; try { u = new URL(url); } catch (e) { return 'deny'; }
+      if (how === 'window' && url === 'about:blank') return 'popup'; // X opens the sign-in window empty, then sends it on
+      if (u.protocol === 'https:' && hostMatches(u.hostname, X_AUTH_HOSTS)) return how === 'window' ? 'popup' : 'stay';
+      return /^(https?|mailto):$/.test(u.protocol) ? 'browser' : 'deny';
+    }
+    return 'deny';
+  }
+  if (kind === 'x') return 'tab';
+  if (kind === 'app' || kind === 'auth') return how === 'window' ? 'tab' : 'stay';
+  return kind === 'external' ? 'browser' : 'deny';
 }
 
 // '/plumbing.html', 'plumbing.html', 'https://justhodl.ai/x' -> absolute URL on the site.
@@ -96,4 +117,4 @@ function cleanUserAgent(ua) {
   return String(ua || '').replace(/\s+Electron\/\S+/g, '').replace(/\s+(?:justhodl-desktop|JustHodl(?:\s|%20)?AI)\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim();
 }
 
-module.exports = { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, hostMatches, chartState, cleanSymbol, looksLikeTicker, chartUrl, cleanSeriesId, seriesUrl };
+module.exports = { classify, decide, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, hostMatches, chartState, cleanSymbol, looksLikeTicker, chartUrl, cleanSeriesId, seriesUrl };

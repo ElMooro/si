@@ -24,7 +24,7 @@
 <script>
   var q = new URLSearchParams(location.search);
   var url = q.get('url') || '';
-  var ok = /^https:\/\/([a-z0-9-]+\.)*justhodl\.ai\//i.test(url);
+  var ok = /^https:\/\/([a-z0-9-]+\.)*(justhodl\.ai|x\.com|twitter\.com)\//i.test(url);
   document.getElementById('u').textContent = url + (q.get('desc') ? '  (' + q.get('desc') + ')' : '');
   if (q.get('code') === 'crash') { document.getElementById('h').textContent = 'This page stopped working'; document.getElementById('m').textContent = 'It ran out of memory or crashed. Reload it to start it again.'; }
   function go() { if (ok) location.replace(url); }

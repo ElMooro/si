@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, chartState, cleanSymbol, looksLikeTicker, chartUrl } = require('../src/main/links');
+const { classify, decide, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, chartState, cleanSymbol, looksLikeTicker, chartUrl } = require('../src/main/links');
 
 test('site pages stay in the app, other sites go to the browser', () => {
   assert.equal(classify('https://justhodl.ai/chart.html'), 'app');
@@ -15,6 +15,30 @@ test('site pages stay in the app, other sites go to the browser', () => {
   assert.equal(classify('mailto:a@b.c'), 'external');
   assert.equal(classify('javascript:alert(1)'), 'blocked');
   assert.equal(classify('not a url'), 'blocked');
+});
+
+test('X stays in the app, in a tab that lets nothing else in', () => {
+  for (const u of ['https://x.com/federalreserve', 'https://x.com/intent/tweet?text=a', 'https://twitter.com/ecb', 'https://mobile.x.com/']) assert.equal(classify(u), 'x', u);
+  for (const u of ['http://x.com/', 'https://x.com:8443/', 'https://x.com.evil.com/', 'https://evilx.com/', 'https://x.com@evil.com/', 'https://me@x.com/']) assert.notEqual(classify(u), 'x', u);
+  // from our own pages
+  assert.equal(decide(false, 'https://x.com/search?q=%24NVDA', 'window'), 'tab');
+  assert.equal(decide(false, 'https://x.com/ecb', 'here'), 'tab');
+  assert.equal(decide(false, 'https://justhodl.ai/chart.html', 'window'), 'tab');
+  assert.equal(decide(false, 'https://justhodl.ai/chart.html', 'here'), 'stay');
+  assert.equal(decide(false, 'https://accounts.google.com/o/oauth2', 'here'), 'stay');
+  assert.equal(decide(false, 'https://www.sec.gov/', 'window'), 'browser');
+  assert.equal(decide(false, 'javascript:alert(1)', 'here'), 'deny');
+  // from X's tab
+  assert.equal(decide(true, 'https://x.com/i/lists/1', 'here'), 'stay');
+  assert.equal(decide(true, 'https://x.com/i/lists/1', 'window'), 'tab');
+  assert.equal(decide(true, 'https://t.co/abc', 'window'), 'browser');
+  assert.equal(decide(true, 'https://justhodl.ai/chart.html', 'here'), 'browser');
+  assert.equal(decide(true, 'https://justhodl.ai/chart.html', 'window'), 'browser');
+  assert.equal(decide(true, 'https://abc.supabase.co/auth/v1/authorize', 'here'), 'browser');
+  assert.equal(decide(true, 'https://accounts.google.com/gsi/select', 'window'), 'popup');
+  assert.equal(decide(true, 'about:blank', 'window'), 'popup');
+  for (const u of ['about:blank', 'file:///C:/x.html', 'data:text/html,x', 'blob:https://x.com/1', 'javascript:alert(1)', 'http://accounts.google.com/']) assert.notEqual(decide(true, u, 'here'), 'stay', u);
+  for (const u of ['file:///C:/x.html', 'data:text/html,x', 'justhodl://open/x.html', 'ms-settings:x']) assert.equal(decide(true, u, 'window'), 'deny', u);
 });
 
 test('paths become site URLs', () => {

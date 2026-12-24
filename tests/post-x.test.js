@@ -55,10 +55,16 @@ test("the caption fits X, keeps its source, and goes to X's own post window", ()
   const u = new URL(P.intentUrl("a & b #c $NVDA\nd")); assert.equal(u.host + u.pathname, "x.com/intent/tweet"); assert.equal(u.searchParams.get("text"), "a & b #c $NVDA\nd");
 });
 test("the picture's frame holds the whole chart", () => {
+  assert.equal(P.frameOf(3000, 300, 1600).H, 800);
   for (const [w, h] of [[2000, 900], [1200, 1200], [900, 3000], [3000, 300]]) {
-    const F = P.frameOf(w, h, 1600); assert.ok(F.H >= 900 && F.H <= 2000);
+    const F = P.frameOf(w, h, 1600); assert.ok(F.H >= 800 && F.H <= 2000);
     assert.ok(F.x >= F.side - 1 && F.y >= F.head - 1 && F.y + h * F.k <= F.H - F.foot + 1 && F.x + w * F.k <= F.W - F.side + 1, w + "x" + h);
   }
+});
+test("a chart's title carries its page's name when it needs one", () => {
+  assert.equal(P.fullTitle("Treasury auctions", "As a warning"), "Treasury auctions: as a warning");
+  assert.equal(P.fullTitle("Fed Treasury buying", "What the Fed owns, over time"), "Fed Treasury buying: what the Fed owns, over time");
+  assert.equal(P.fullTitle("Treasury auctions", "Every Treasury auctions day"), "Every Treasury auctions day"); assert.equal(P.fullTitle("", "S"), "S"); assert.equal(P.fullTitle("Unemployment", ""), "Unemployment");
 });
 test("TradingView and coin names", () => {
   assert.equal(P.tvSymbol("^GSPC"), "SP:SPX"); assert.equal(P.tvSymbol("NVDA"), "NVDA"); assert.equal(P.tvSymbol("BTC-USD"), "BTCUSD"); assert.equal(P.tvSymbol("lib:a/b"), "");

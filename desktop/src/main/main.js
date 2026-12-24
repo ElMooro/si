@@ -158,6 +158,7 @@ async function openItem(item, opts = {}) {
   } else if (item.type === 'url') {
     const kind = classify(toSiteUrl(item.url));
     if (kind === 'app') tabs.open(item.url, { newTab });
+    else if (kind === 'x') tabs.openX(item.url);
     else if (kind === 'external') shell.openExternal(item.url).catch(() => {});
   } else if (item.type === 'home') {
     tabs.home();
@@ -554,10 +555,10 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 }
 
-function startTabs(ses) {
+function startTabs(ses, xSes) {
   const homeUrl = toSiteUrl((catalog.index && catalog.index.home && catalog.index.home.href) || '/chart.html');
   tabs = new Tabs({
-    win, session: ses, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
+    win, session: ses, xSession: xSes, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
     store, homeUrl, getBounds: pageBounds, log,
     onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); },
     onKey: (input) => handleKey(input, 'page'),
@@ -567,7 +568,7 @@ function startTabs(ses) {
   if (resume) store.set('resumeChart', null);
   const chartUrl = resume && classify(resume) === 'app' && /\/chart\.html/.test(resume) ? resume : homeUrl;
   tabs.create(chartUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
-  const saved = (store.get('tabs') || []).filter(u => classify(u) === 'app').slice(0, 12);
+  const saved = (store.get('tabs') || []).filter(u => ['app', 'x'].includes(classify(u))).slice(0, 12);
   const created = saved.map(u => tabs.create(u, { activate: false }));
   const ai = store.get('activeTab') || 0;
   if (ai > 0 && created[ai - 1]) tabs.activate(created[ai - 1].id);
@@ -820,7 +821,7 @@ function afterSignIn() {
   if (watcher) for (const m of ['refreshTape', 'refreshWatch', 'refreshAlarms', 'refreshLeverage', 'refreshSpx', 'refreshMomentum', 'refreshCalendar', 'refreshFeeds']) Promise.resolve(watcher[m]()).catch(() => {});
   if (tabQuotes) tabQuotes.check().catch(() => {});
   for (const t of tabs ? tabs.tabs : []) {
-    if (t.id === tabs.activeId) continue; // the page they signed in on goes on by itself
+    if (t.x || t.id === tabs.activeId) continue; // the page they signed in on goes on by itself
     const wc = t.view.webContents;
     wc.executeJavaScript('!!document.querySelector("script[src^=\\"/_door/door.js\\"]")').then((shut) => { if (shut) wc.reload(); }).catch(() => {});
   }
@@ -838,6 +839,13 @@ app.whenReady().then(async () => {
     cb(ok);
   });
 
+  // X's own session: signed in there once, it stays signed in. It may copy and go full screen, nothing else.
+  const xSes = session.fromPartition('persist:x');
+  xSes.setUserAgent(cleanUserAgent(xSes.getUserAgent()));
+  xSes.setPermissionRequestHandler((wc, permission, cb, details) => cb(classify(details.requestingUrl || wc.getURL()) === 'x' && ['clipboard-sanitized-write', 'fullscreen'].includes(permission)));
+  // Tests only: every address asked for in X's session is answered here, so a test run never reaches X and can post nothing.
+  if (process.env.JH_E2E === '1') xSes.protocol.handle('https', (rq) => new Response(`<!doctype html><title>X stand-in</title><body style="background:#000;color:#fff;font:16px sans-serif"><p>${new URL(rq.url).hostname}</p></body>`, { headers: { 'content-type': 'text/html' } }));
+
   const appKey = process.env.JH_E2E === '1' && process.env.JH_DOOR_APP ? process.env.JH_DOOR_APP : deviceKey(path.join(app.getPath('userData'), 'app-key'), safeStorage, log);
   door = new Door({ ses, site: SITE, proxy: PROXY, bucket: S3_ROOT, app: appKey, log, onSignIn: afterSignIn });
   // Tests only: the owner's cookie for a run, made by the build from the service secret.
@@ -854,7 +862,7 @@ app.whenReady().then(async () => {
   catalog.loadLocal();
 
   createWindow();
-  startTabs(ses);
+  startTabs(ses, xSes);
   wireIpc();
   catalog.start();
   updater = startUpdater({
@@ -954,6 +962,9 @@ app.whenReady().then(async () => {
       tabs: () => tabs.state(),
       tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
       closeTab: (id) => tabs.close(id),
+      xTabs: () => tabs.tabs.filter(t => t.x).map(t => ({ id: t.id, url: t.view.webContents.getURL(), apart: t.view.webContents.session === xSes && xSes !== ses })),
+      focusTab: (id) => { const t = tabs.get(id); if (!t) return false; win.show(); win.focus(); tabs.activate(id); t.view.webContents.focus(); return true; },
+      clipboardPicture: () => { const i = clipboard.readImage(); return i.isEmpty() ? null : i.getSize(); },
       execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
       // Runs at once in the page's current document, even while it is still loading (executeJavaScript waits for the load to end).
       frameExec: (id, js) => { const t = tabs.get(id); const f = t && t.view.webContents.mainFrame; return f ? f.executeJavaScript(js, true) : null; },

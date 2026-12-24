@@ -28,11 +28,11 @@ test('whole sidebar renders Materials Orders, filters and opens/closes without a
  s.elements.get('sb_q').listeners.input({target:{value:''}});assert.equal((all.innerHTML.match(/<a /g)||[]).length,count);
  vm.runInNewContext(s.source,s.scope);assert.equal(s.elements.size,6);
 });
-test('ticker extension is retained once; every page asks once for the engine data list (2026-12-11) and the stopped files notice and the phone fit (2026-12-22)',()=>{
- const E='/jh-engine-pages.js?v=20261211a',S='/jh-stopped-files.js?v=20261222a',F='/jh-phone-fit.js?v=20261222c';
- assert.deepEqual(mount().scripts,[E,S,F]);
- const s=mount('ticker.html');assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E,S,F]);
- vm.runInNewContext(s.source,s.scope);assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E,S,F]);
+test('ticker extension is retained once; every page asks once for the engine data list (2026-12-11) and the stopped files notice and the phone fit (2026-12-22), and Post to X (2026-12-24)',()=>{
+ const E='/jh-engine-pages.js?v=20261211a',S='/jh-stopped-files.js?v=20261222a',F='/jh-phone-fit.js?v=20261222c',X='/jh-post-x.js?v=20261224a';
+ assert.deepEqual(mount().scripts,[E,S,F,X]);
+ const s=mount('ticker.html');assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E,S,F,X]);
+ vm.runInNewContext(s.source,s.scope);assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E,S,F,X]);
 });
 test('the complete rejected sidebar marker is retained as a runtime regression',()=>{
  const raw=fs.readFileSync(path.join(__dirname,'fixtures/rejected-sidebar-placeholder.js.txt'));

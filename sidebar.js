@@ -74,3 +74,13 @@ document.getElementById("sb_x").onclick=function(){toggle(false);};
   s.defer=true;
   document.head.appendChild(s);
 })();
+(function(){
+  /* 2026-12-24 (Khalid: "a feature of you can view and post charts on x"): the Post button on pages without the drawer. */
+  if(window.__jhPostXHook)return;
+  window.__jhPostXHook=true;
+  try{if(document.querySelector("script[src*='jh-post-x.js']"))return;}catch(e){}
+  var s=document.createElement("script");
+  s.src="/jh-post-x.js?v=20261224a";
+  s.defer=true;
+  document.head.appendChild(s);
+})();

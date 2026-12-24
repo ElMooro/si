@@ -2,14 +2,15 @@
 // One WebContentsView per tab. Tab 'chart' is chart.html, always first and never closed.
 const { WebContentsView, shell, Menu, clipboard } = require('electron');
 const path = require('path');
-const { classify, toSiteUrl, samePage, chartState, chartUrl } = require('./links');
+const { classify, decide, toSiteUrl, samePage, chartState, chartUrl } = require('./links');
 
 let nextId = 1;
 
 class Tabs {
-  constructor({ win, session, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, log }) {
+  constructor({ win, session, xSession, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, log }) {
     this.win = win;
     this.session = session;
+    this.xSession = xSession; // X's tabs only
     this.pagePreload = pagePreload;
     this.offlineFile = offlineFile;
     this.store = store;
@@ -25,10 +26,10 @@ class Tabs {
 
   // ---------- create / close / switch ----------
   create(url, { pinned = false, activate = true, id = null, title = '' } = {}) {
+    const x = classify(toSiteUrl(url)) === 'x' && !!this.xSession; // X: its own session and no bridge to the app
     const view = new WebContentsView({
       webPreferences: {
-        session: this.session,
-        preload: this.pagePreload,
+        ...(x ? { session: this.xSession } : { session: this.session, preload: this.pagePreload }),
         contextIsolation: true,
         nodeIntegration: false,
         sandbox: true,
@@ -39,7 +40,7 @@ class Tabs {
     view.setBackgroundColor('#000000');
     const tab = {
       id: id || 't' + (nextId++), view, pinned, url: toSiteUrl(url), title: title || 'Loading…',
-      loading: true, failed: false, crashed: false, chart: chartState(toSiteUrl(url)),
+      loading: true, failed: false, crashed: false, x, chart: x ? null : chartState(toSiteUrl(url)),
     };
     this.tabs.push(tab);
     this.win.contentView.addChildView(view);
@@ -108,6 +109,18 @@ class Tabs {
       }
     }
     return this.create(full, { activate: !background });
+  }
+
+  // An X address asked for by one of our own pages: the X tab already open goes there, so tabs don't pile up. A post being
+  // written is never replaced, and a new post always gets a tab of its own.
+  openX(url, { activate = true } = {}) {
+    const writing = (u) => /\/(?:intent|compose)\//.test(u || '');
+    const t = writing(url) ? null : this.tabs.filter(q => q.x && !writing(q.url) && !writing(q.view.webContents.getURL())).pop();
+    if (!t) return this.create(url, { activate });
+    t.url = url;
+    t.view.webContents.loadURL(url).catch(() => {});
+    if (activate) this.activate(t.id);
+    return t;
   }
 
   // ---------- chart tabs (one ticker per tab, like TradingView) ----------
@@ -223,34 +236,44 @@ class Tabs {
     const onNav = (url) => {
       if (!url || url.startsWith('file:')) return;
       tab.url = url;
-      tab.chart = chartState(url);
+      tab.chart = tab.x ? null : chartState(url);
       try {
         const z = (this.store.get('zoom') || {})[new URL(url).pathname];
         if (z) wc.setZoomFactor(z);
       } catch (e) { /* ignore */ }
       this.emit();
     };
-    wc.on('page-title-updated', (e, title) => { tab.title = cleanPageTitle(title); this.emit(); });
+    wc.on('page-title-updated', (e, title) => { tab.title = tab.x ? String(title || 'X').slice(0, 120) : cleanPageTitle(title); this.emit(); });
     wc.on('did-start-loading', () => { tab.loading = true; this.emit(); });
     wc.on('did-stop-loading', () => { tab.loading = false; this.emit(); });
     wc.on('did-navigate', (e, url) => { if (!url.startsWith('file:')) tab.failed = false; onNav(url); });
     wc.on('did-navigate-in-page', (e, url, isMain) => { if (isMain) onNav(url); });
 
     wc.setWindowOpenHandler(({ url, disposition }) => {
-      const kind = classify(url);
-      if (kind === 'app' || kind === 'auth') {
+      const to = decide(tab.x, url, 'window');
+      if (to === 'popup') return { action: 'allow', overrideBrowserWindowOptions: { parent: this.win, width: 520, height: 680, autoHideMenuBar: true, webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } } };
+      if (to === 'tab') {
         const bg = disposition === 'background-tab';
-        setImmediate(() => this.create(url, { activate: !bg }));
-      } else if (kind === 'external') {
+        setImmediate(() => (!tab.x && classify(url) === 'x' ? this.openX(url, { activate: !bg }) : this.create(url, { activate: !bg })));
+      } else if (to === 'browser') {
         shell.openExternal(url).catch(() => {});
       }
       return { action: 'deny' };
     });
+    // X's sign-in window: it may go to the sign-in page and back to X, nowhere else, and opens nothing itself.
+    wc.on('did-create-window', (pop) => {
+      pop.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+      const keep = (e, url) => { if (decide(true, url, 'here') !== 'stay') e.preventDefault(); };
+      pop.webContents.on('will-navigate', keep);
+      pop.webContents.on('will-redirect', keep);
+    });
     const guard = (e, url, isInPlace, isMainFrame) => {
       if (isMainFrame === false) return;
-      const kind = classify(url);
-      if (kind === 'external') { e.preventDefault(); shell.openExternal(url).catch(() => {}); }
-      else if (kind === 'blocked') e.preventDefault();
+      const to = decide(tab.x, url, 'here');
+      if (to === 'stay') return;
+      e.preventDefault();
+      if (to === 'tab') setImmediate(() => this.openX(url)); // X, asked for in one of our own tabs
+      else if (to === 'browser') shell.openExternal(url).catch(() => {});
     };
     wc.on('will-navigate', (e, url) => guard(e, url, false, true));
     wc.on('will-redirect', (e, url, isInPlace, isMainFrame) => guard(e, url, isInPlace, isMainFrame));
@@ -276,7 +299,7 @@ class Tabs {
       const items = [];
       if (p.linkURL) {
         const k = classify(p.linkURL);
-        if (k === 'app') items.push({ label: 'Open link in new tab', click: () => this.create(p.linkURL, { activate: false }) });
+        if ((k === 'app' && !tab.x) || k === 'x') items.push({ label: 'Open link in new tab', click: () => this.create(p.linkURL, { activate: false }) });
         items.push({ label: 'Open link in browser', click: () => shell.openExternal(p.linkURL).catch(() => {}) });
         items.push({ label: 'Copy link', click: () => clipboard.writeText(p.linkURL) });
         items.push({ type: 'separator' });

@@ -129,15 +129,23 @@
     while (xLength(t + src) > 280 && t.length > 10) t = t.slice(0, t.length - 6).replace(/\s+\S*$/, "") + "…";
     return t + src;
   }
-  // 16:9 for a wide chart, taller for a tall one, never past 4:5
+  // "What it plans to buy" says little away from its page: the page's name goes in front, unless the two share a word that carries it
+  function fullTitle(page, t) {
+    page = String(page || "").trim(); t = String(t || "").trim();
+    if (!page || page.length > 46 || !t) return t || page;
+    var key = function (s) { return s.toLowerCase().match(/[a-z0-9]{4,}/g) || []; }, P = key(page), T = key(t);
+    if (page.toLowerCase() === t.toLowerCase() || t.length > 70 || (P.length && P.every(function (x) { return T.indexOf(x) >= 0; }))) return t;
+    return page + ": " + (/^[A-Z][a-z]/.test(t) && !/^(Fed|Treasury|Bank|Bitcoin|China|Japan|Europe|Britain|Germany)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  }
+  // 2:1 for a wide chart, taller for a tall one, never past 4:5
   function frameOf(cw, ch, W) {
     var head = 118, foot = 78, side = 44, k = (W - 2 * side) / cw, h = ch * k;
-    var H = Math.round(Math.max(W * 9 / 16, Math.min(W * 5 / 4, h + head + foot)));
+    var H = Math.round(Math.max(W / 2, Math.min(W * 5 / 4, h + head + foot)));
     var room = H - head - foot, kk = Math.min(k, room / ch);
     return { W: W, H: H, k: kk, x: Math.round((W - cw * kk) / 2), y: Math.round(head + (room - ch * kk) / 2), head: head, foot: foot, side: side };
   }
 
-  var pure = { xLength: xLength, intentUrl: intentUrl, worst: worst, ownedIn: ownedIn, leaks: leaks, legs: legs, judgeId: judgeId, judgePage: judgePage, pageName: pageName, tvSymbol: tvSymbol, coinOf: coinOf, captionOf: captionOf, frameOf: frameOf };
+  var pure = { xLength: xLength, intentUrl: intentUrl, worst: worst, ownedIn: ownedIn, leaks: leaks, legs: legs, judgeId: judgeId, judgePage: judgePage, pageName: pageName, tvSymbol: tvSymbol, coinOf: coinOf, captionOf: captionOf, fullTitle: fullTitle, frameOf: frameOf };
 
   /* ---------- where it runs ---------- */
   var path = String(w.location && w.location.pathname || "/"), PAGE = pageName(path);
@@ -216,6 +224,10 @@
   function headText(h) {
     var c = h.cloneNode(true); [].forEach.call(c.querySelectorAll("span,small,button,i,.jh-secbadge,select"), function (x) { x.parentNode.removeChild(x); });
     return clean(c.textContent) || clean(h.textContent);
+  }
+  function pageTitle(el) {                                                       // the page's own name, or the folded part's
+    var part = el.closest(".jhf-part"), h = part ? part.querySelector("h1,h2") : d.querySelector("h1"), t = h ? headText(h) : "";
+    return t || clean(d.title.split(/\s[|\u2014-]\s/)[0]);
   }
   function headingOf(el, box) {
     var hs = "h1,h2,h3,h4,h5,figcaption,.jcard-t,[data-title]", h = box !== el && box.querySelector ? box.querySelector(hs) : null;
@@ -317,13 +329,13 @@
     }
     j = here(partOf(el)); var owned = j.level === "ok" || j.level === "check" ? ownedIn(words(el)) : [];
     if (owned.length) j = { level: "stop", why: "it shows " + owned.join(" and ") + ", and its owner wants permission first" };
-    return Promise.resolve({ judge: worst([j]), title: headingOf(el, around(el)), legend: legend(el), sub: "" });
+    return Promise.resolve({ judge: worst([j]), title: fullTitle(pageTitle(el), headingOf(el, around(el))), legend: legend(el), sub: "" });
   }
 
   /* ---------- the window ---------- */
   var CSS = "#jhpx-btn{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid #3a3f4b;border-radius:14px;color:#fff;background:#000;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap}#jhpx-btn:hover,#jhpx-btn:focus-visible{border-color:#fff}#jhpx-btn svg{width:12px;height:12px}#jhpx-btn.float{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;height:36px;padding:0 14px;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.6)}"
     + "#tfbar #jhpx-btn{height:30px;padding:0 9px;border-radius:4px;border-color:var(--line,#2a2e39);margin:auto 4px}#jhpx-pick{position:absolute;inset:0;z-index:2147483000;pointer-events:none}#jhpx-pick button{all:unset;box-sizing:border-box;position:absolute;pointer-events:auto;cursor:pointer;border:2px solid #fff;border-radius:8px;background:rgba(255,255,255,.05)}#jhpx-pick button:hover,#jhpx-pick button:focus-visible{background:rgba(255,255,255,.16)}#jhpx-pick button span{position:absolute;left:8px;top:8px;background:#fff;color:#000;border-radius:14px;padding:5px 11px;font:600 12.5px Inter,system-ui,sans-serif}"
-    + "#jhpx-bar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;display:flex;gap:12px;align-items:center;background:#fff;color:#000;border-radius:22px;padding:8px 10px 8px 16px;font:600 13.5px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:94vw}#jhpx-bar button{all:unset;cursor:pointer;background:#000;color:#fff;border-radius:16px;padding:6px 12px;flex:none}"
+    + "#jhpx-bar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483001;display:flex;gap:12px;align-items:center;background:#fff;color:#000;border-radius:22px;padding:8px 10px 8px 16px;font:600 13.5px Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);width:max-content;max-width:94vw}#jhpx-bar button{all:unset;cursor:pointer;background:#000;color:#fff;border-radius:16px;padding:6px 12px;flex:none}"
     + "#jhpx{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px}#jhpx .w{box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;background:#0b0c0f;border:1px solid #2a2f3a;border-radius:14px;padding:16px 18px 18px;color:#e8ebf1;font:14px/1.5 Inter,system-ui,sans-serif;text-align:left}#jhpx .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}#jhpx .h b{font-size:16px}#jhpx .h button{all:unset;cursor:pointer;padding:4px 10px;font-size:20px;line-height:1;color:#a9adb7}"
     + "#jhpx img{display:block;width:100%;border:1px solid #23262f;border-radius:8px;background:#000}#jhpx label.f{display:block;margin:12px 0 4px;color:#a9adb7;font-size:12.5px}#jhpx input[type=text],#jhpx textarea{box-sizing:border-box;width:100%;background:#000;color:#fff;border:1px solid #2a2f3a;border-radius:8px;padding:9px 11px;font:14px/1.45 Inter,system-ui,sans-serif}#jhpx textarea{min-height:104px;resize:vertical}#jhpx .n{display:flex;justify-content:space-between;gap:10px;color:#8a91a0;font-size:12.5px;margin-top:4px}#jhpx .n .over{color:#ff9458;font-weight:700}"
     + "#jhpx .m{margin:12px 0 0;padding:10px 12px;border-radius:8px;border:1px solid #2a2f3a;background:#11141a}#jhpx .m.warn{border-color:#7a4425;background:#1a110a}#jhpx .c{display:flex;gap:9px;align-items:flex-start;margin:8px 0 0;cursor:pointer}#jhpx .c input{margin-top:4px;flex:none}#jhpx .a{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#jhpx .a button{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 16px;border-radius:20px;border:1px solid #3a3f4b;font-weight:600;color:#e8ebf1}#jhpx .a button.p{background:#fff;color:#000;border-color:#fff}#jhpx .a button[disabled]{opacity:.4;cursor:not-allowed}#jhpx .a button:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}"
@@ -374,6 +386,7 @@
       var files = function () { return [new w.File([S.blob], "chart.png", { type: "image/png" })]; };
       var canShare = phone() && !!(w.navigator.canShare && w.navigator.share);
       how.textContent = canShare ? "Pick X in the list that opens. The picture and caption go with it, and you press Post there."
+        : phone() ? "X opens with your caption. Hold your finger on the text there, choose Paste to add the picture, then press Post."
         : "X opens with your caption. Press Ctrl+V there to add the picture, then press Post.";
       A.innerHTML = (canShare ? '<button type="button" class="p" data-share>Share to X</button>' : '<button type="button" class="p" data-go>Copy picture and open X</button>') + '<button type="button" data-copy>Copy caption</button><button type="button" data-save>Save picture</button>';
       function state() {
@@ -408,7 +421,7 @@
         }
         var go = function () { w.open(intentUrl(C.value), "_blank", "noopener"); };
         if (!(w.navigator.clipboard && w.ClipboardItem)) { how.textContent = "This browser can't copy pictures. Save it, then add it in X."; return; }
-        w.navigator.clipboard.write([new w.ClipboardItem({ "image/png": S.blob })]).then(function () { how.textContent = "Picture copied. In X, press Ctrl+V to add it, then press Post."; go(); }, function () { how.textContent = "The picture could not be copied. Save it, then add it in X."; });
+        w.navigator.clipboard.write([new w.ClipboardItem({ "image/png": S.blob })]).then(function () { how.textContent = "Picture copied. In X, " + (phone() ? "hold your finger on the text and choose Paste" : "press Ctrl+V") + " to add it, then press Post."; go(); }, function () { how.textContent = "The picture could not be copied. Save it, then add it in X."; });
       };
       state(); C.focus(); return draw(true).then(function () { return x; });
     });
