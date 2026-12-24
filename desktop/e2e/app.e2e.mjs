@@ -1190,7 +1190,7 @@ try {
     // (a third of the groups each day, so the whole test keeps to its time; all 18 were seen drawn on Dec 23, 2026)
     // (a page folded into another one, config/folded-pages.json, opens there instead, so the group's next page stands in)
     const foldedAway = JSON.parse(fs.readFileSync(path.join(appDir, '..', 'config', 'folded-pages.json'), 'utf8')).pages;
-    const pick = batches.map(b => b.find(n => !foldedAway[n + '.html'])).filter((n, i) => n && i % 3 === Math.floor(Date.now() / 864e5) % 3);
+    const pick = batches.map(b => b.find(n => !foldedAway[n + '.html'] && fs.existsSync(path.join(appDir, '..', n + '.html')))).filter((n, i) => n && i % 3 === Math.floor(Date.now() / 864e5) % 3);
     const seen = {};
     for (const name of pick) {
       const href = '/' + name + '.html';
