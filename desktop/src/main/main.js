@@ -2,7 +2,7 @@
 // JustHodl desktop app — main process.
 // Layout: [sidebar | tabs (WebContentsView per page)] under a top bar, status bar at the bottom.
 // The chart (chart.html) is the first tab and the home of the app; chart desks open inside it.
-const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, powerMonitor, safeStorage } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, ClipboardItem, powerMonitor, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -210,18 +210,20 @@ async function snapshot() {
   if (!t) return null;
   const img = await t.view.webContents.capturePage();
   if (img.isEmpty()) return null;
-  clipboard.writeImage(img);
+  // 2026-12-24: this Electron has no clipboard.writeImage any more, so the picture was neither copied nor saved
+  let copied = false;
+  try { await clipboard.write([new ClipboardItem({ 'image/png': new Blob([img.toPNG()], { type: 'image/png' }) })]); copied = true; } catch (e) { log('snapshot copy failed', e.message); }
   const dir = path.join(app.getPath('pictures'), 'JustHodl');
   const sym = t.chart && t.chart.symbol ? t.chart.symbol.replace(/[^A-Z0-9.=_-]/gi, '_') + '-' : '';
   const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
   const file = path.join(dir, `${sym}${stamp}.png`);
-  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, img.toPNG()); } catch (e) { log('snapshot save failed', e.message); return { clipboard: true, file: null }; }
+  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, img.toPNG()); } catch (e) { log('snapshot save failed', e.message); return { clipboard: copied, file: null }; }
   if (Notification.isSupported()) {
-    const n = new Notification({ title: 'Chart picture saved', body: `Copied to the clipboard and saved as ${path.basename(file)} in Pictures\\JustHodl.` });
+    const n = new Notification({ title: 'Chart picture saved', body: `${copied ? 'Copied to the clipboard and saved' : 'Saved'} as ${path.basename(file)} in Pictures\\JustHodl.` });
     n.on('click', () => shell.showItemInFolder(file));
     n.show();
   }
-  return { clipboard: true, file };
+  return { clipboard: copied, file };
 }
 function toggleOnTop() {
   const next = !win.isAlwaysOnTop();
