@@ -1,63 +1,41 @@
-# JustHodl AI — Mobile App (iOS + Android)
+# JustHodl on the phone
 
-A [Capacitor](https://capacitorjs.com) app that wraps the live JustHodl.AI
-platform in a native shell with a bottom tab bar, push notifications, offline
-handling, and your app icon/splash. Because it loads the **live** site, new
-tools appear without an app-store re-review.
+Two parts, built and tested in GitHub Actions (`.github/workflows/build-mobile.yml`):
 
+- `ui/` the screens (Preact, lightweight-charts), one bundle served inside the app from an address that does not exist on the web.
+- `android/` the shell: plain Android without any library. It fetches data (`Reads`), keeps secrets in the phone's key store
+  (`Keys`), shares, saves pictures, opens pages of the site (`Site`), checks price alerts and feed messages while the app is
+  closed (`Watch`) and brings newer versions (`Update`).
+
+The chart feed is the engine `aws/lambdas/justhodl-community`. Members reach that engine only.
+
+## Who sees what
+| | owner | member | nobody signed in |
+|---|---|---|---|
+| Today, Chart with all symbols, 13 tools, pages of the site | yes | no | no |
+| Feed: charts, views, surveys, thumbs up, chat | yes | yes | no |
+| Feed's own charts (`cf_open.py`: official and open sources) | yes | yes | no |
+| Pictures of prices licensed for his own use | his own only | never | no |
+| Joining, reports, putting people out | yes | no | no |
+
+Joining is `closed` until the owner opens it in the app (Feed, then the desk). No key of any provider or engine is in the app.
+
+## Working on it
 ```
-mobile/
-  capacitor.config.ts   app id (ai.justhodl.app), name, splash, push config
-  www/index.html        native shell (tab bar, webview, splash, offline)
-  www/app.js            tabs, navigation, push registration, back button
-  resources/            icon + splash source art (1024px / 2732px)
+cd mobile && npm ci
+node scripts/build.mjs            # screens into dist/
+node --test test/lib.test.mjs     # sums, formats, signals
+node scripts/dev.mjs              # the screens in a browser, with a pretend phone, on :8866
 ```
+`Phone app check` presses every button of the screens for the owner, a new member and a stranger. `Build Mobile App` makes the
+signed file, runs it on an Android 15 phone (`test/phone.mjs`) and, on main, publishes both parts. Test pictures show the
+owner's system, so they leave the runner encrypted (`test/seal.sh`).
 
-## What I (the build) produced
-- Full app code, icons, splash, and a CI workflow that builds the **Android
-  bundle automatically** on a `mobile-v*` tag → attached to the GitHub Release.
+## New versions
+A push to main that touches `mobile/` publishes. Screens reach installed phones at the next start (signed, checked on the phone);
+a new shell is offered under You. The signing key is in the repository's secrets (`ANDROID_KEYSTORE_*`): without that key no
+phone takes an update, so it must never be lost or replaced.
 
-## What only YOU can do (accounts + submission)
-App-store publishing requires your identity, payment, and a Mac for iOS:
-
-### One-time setup
-- **Google Play:** create a [Play Console](https://play.google.com/console) account ($25 one-time).
-- **Apple:** enroll in the [Apple Developer Program](https://developer.apple.com/programs/) ($99/year). iOS builds require a **Mac with Xcode**.
-
-### Build locally (first time)
-```bash
-cd mobile
-npm install
-npx cap add ios          # Mac only
-npx cap add android
-npx capacitor-assets generate   # icons + splash from resources/
-npx cap sync
-```
-
-### Android → Google Play
-```bash
-npm run open:android     # opens Android Studio
-# Build > Generate Signed Bundle/APK > Android App Bundle (.aab)
-# Create/keep your upload keystore safe.
-```
-Then in Play Console: create the app, upload the `.aab`, fill the store
-listing (use `mobile/store/` copy below), set content rating + privacy policy,
-submit for review (~hours–1 day).
-
-### iOS → App Store (Mac required)
-```bash
-npm run open:ios         # opens Xcode
-# Set your Team/signing, then Product > Archive > Distribute App > App Store Connect
-```
-Then in App Store Connect: create the app, fill the listing, submit. Apple
-reviews finance apps strictly — be clear it's research/analytics, **not advice**.
-
-## Push notifications
-- The app registers a device token and POSTs it to
-  `…/register-push` (stored in Cloudflare KV). Wiring the alert pusher to send
-  to those tokens needs **Firebase Cloud Messaging** (Android) and **APNs**
-  (iOS) credentials — set those up once in each console and add the keys.
-
-## Updating
-- **Content/tools:** nothing to do — the app loads the live site.
-- **Native shell changes:** bump the version and re-submit (rare).
+## Stores
+The file installs directly on Android. Google Play (an account, a one-time fee, its terms) and an iPhone version (Apple's
+developer programme, a yearly fee) are the owner's decisions; the notes for a listing are in `store/`.

@@ -2,6 +2,7 @@
 """The phone app's screens, pressed like a thumb would: the owner through every tab and tool on live data, then three new people
 who sign up, join, chart, share, vote, answer, chat, report and leave. Pictures go to mobile/out/screens.
 Needs scripts/dev.mjs on :8866 (JH_PEOPLE=1 JH_FLOOR=http://127.0.0.1:8899/) and justhodl-community/tests/serve.py on :8899."""
+import faulthandler
 import json
 import re
 import sys
@@ -28,6 +29,8 @@ class Phone:
         self.p.goto(BASE)
 
     def shot(self, name, wait=0.4):
+        faulthandler.dump_traceback_later(75, exit=True)          # nothing here takes that long: say where it stands and stop
+        print(f'     {self.who}: {name}', flush=True)
         time.sleep(wait)
         self.n += 1
         self.p.screenshot(path=str(OUT / f"{self.who}-{self.n:02d}-{name}.jpg"), type="jpeg", quality=72)
@@ -40,10 +43,20 @@ class Phone:
         (l.last if last else l.first).tap()
 
     def tab(self, name):
-        while self.p.locator(".sheet, .low").count():
-            self.back()
+        self.clear()
         self.p.locator("nav.bar button", has_text=name).tap()
         time.sleep(0.3)
+
+    def clear(self):
+        """Every sheet closes with the back button; one that does not is a fault, and the page starts over."""
+        for _ in range(6):
+            if not self.p.locator(".sheet, .low").count():
+                return
+            self.back()
+        bad.append(f"{self.who}: the back button does not close: " + self.p.locator(".sheet, .low").first.inner_text()[:80])
+        self.shot("STUCK")
+        self.p.reload()
+        time.sleep(2)
 
     def back(self):
         self.p.evaluate("()=>window.__jhsay('back')")
@@ -80,8 +93,7 @@ def phase(k, name, f):
     except Exception as e:
         bad.append(f"{k.who} stopped in {name}: {str(e)[:420]}")
         k.shot("STOPPED-" + name)
-        while k.p.locator(".sheet, .low").count():
-            k.back()
+        k.clear()
 
 
 def owner(b):

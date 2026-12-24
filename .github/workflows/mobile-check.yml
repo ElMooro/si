@@ -11,7 +11,7 @@ on:
         description: 'owner = only the owner''s screens'
         default: ''
 permissions:
-  contents: read
+  contents: write                # one loose object for the encrypted pictures (test/seal.sh)
 concurrency:
   group: mobile-check-${{ github.ref }}
   cancel-in-progress: true
@@ -59,3 +59,4 @@ jobs:
       - name: Pictures, encrypted (they show the owner's system)
         if: always()
         run: sh mobile/test/seal.sh mobile/out/screens screens
+        env: { GH_TOKEN: '${{ github.token }}' }

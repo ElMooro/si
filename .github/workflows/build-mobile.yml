@@ -12,7 +12,7 @@ on:
         description: 'yes = publish a new install file too'
         default: 'no'
 permissions:
-  contents: read
+  contents: write                # one loose object for the encrypted pictures (test/seal.sh)
 concurrency:
   group: build-mobile-${{ github.ref }}
   cancel-in-progress: false
@@ -85,6 +85,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: An Android 15 phone
+        timeout-minutes: 12
         run: |
           set -euo pipefail
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
@@ -93,9 +94,9 @@ jobs:
           "$S/sdkmanager" --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log 2>&1 < /dev/null || { tail -20 /tmp/sdk.log; exit 1; }
           echo no | "$S/avdmanager" create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7 > /dev/null
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot > /tmp/emu.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { tail -40 /tmp/emu.log; exit 1; }
           for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
-          "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.release
+          timeout 20 "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.release || { tail -40 /tmp/emu.log; exit 1; }
       - name: Try the app on it
         run: |
           set -euo pipefail
@@ -104,13 +105,14 @@ jobs:
           python3 mobile/test/ticket.py > /tmp/ticket.env || true
           . /tmp/ticket.env; rm -f /tmp/ticket.env
           cd mobile && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null
-          node test/phone.mjs
+          timeout 900 node test/phone.mjs
       - name: Empty the test room
         if: always()
         run: python3 mobile/test/ticket.py clear || true
       - name: Pictures, encrypted (they show the owner's system)
         if: always()
         run: sh mobile/test/seal.sh mobile/out/phone android
+        env: { GH_TOKEN: '${{ github.token }}' }
   publish:
     needs: [build, phone]
     if: github.ref == 'refs/heads/main'
