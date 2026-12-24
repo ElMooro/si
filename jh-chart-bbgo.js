@@ -314,6 +314,7 @@
     { id: "DECIDE", n: "Final decisions · one graded call per topic from every engine and one conclusion: stocks, bonds, gold, oil, bitcoin, sectors, macro", g: "Ideas & discovery", href: "/decisions.html" },
     { id: "PROVEN", n: "Proven tools · every tool by its test since 1996: proven, cuts risk, tested with no edge, never tested", g: "Ideas & discovery", href: "/proven-tools.html" },
     { id: "VBND", n: "Valuation bands · P/E, P/S, P/FCF against each company's own ten years, S&P 500 first, tested", g: "Ideas & discovery", href: "/value-bands.html" },
+    { id: "WBUY", n: "Who is buying · insiders since 2008, big funds since 2013, retail beside them; S&P 500 first, ETFs, tested", g: "Ideas & discovery", href: "/who-buys.html" },
     { id: "DDIS", n: "Debt due within a year · S&P 500 and your holdings against cash and a year of operating cash, tested", g: "Ideas & discovery", href: "/debt-due.html" },
     { id: "SOD", n: "Start of day · your book, what needs you today, what changed, pre-trade check", g: "Ideas & discovery", href: "/start-of-day.html" },
     { id: "PMIX", n: "Proven mix · the proven tools held together against a plain 60/40, after costs", g: "Ideas & discovery", href: "/proven-tools.html#s-mix" },

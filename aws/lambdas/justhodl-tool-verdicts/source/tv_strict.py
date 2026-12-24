@@ -18,8 +18,11 @@ GOOD = {"pass", "after_costs", "still_risk"}
 
 OWN = {"fcback": ("data/futures-curves.json", "record.equal"), "fcstock": ("data/futures-curves.json", "record.stocks_equal"),
        "ddavoid": ("data/debt-due.json", "record.avoid"), "ddcredit": ("data/debt-due.json", "record.avoid_credit"),
-       "vbcheap": ("data/value-bands.json", "record.cheap")}
-OWN_FROM = {"fcback": "futures curves", "fcstock": "futures curves", "ddavoid": "debt due", "ddcredit": "debt due", "vbcheap": "valuation bands"}
+       "vbcheap": ("data/value-bands.json", "record.cheap"),
+       "wbclus": ("data/who-buys.json", "record.cluster"), "wball": ("data/who-buys.json", "record.cluster_all"),
+       "wbarr": ("data/who-buys.json", "record.arriving")}
+OWN_FROM = {"fcback": "futures curves", "fcstock": "futures curves", "ddavoid": "debt due", "ddcredit": "debt due", "vbcheap": "valuation bands",
+            "wbclus": "who is buying", "wball": "who is buying", "wbarr": "who is buying"}
 RB_GROUP = {"rb_assets": "assets", "rb_etfs": "etfs", "rb_ind": "industries", "rb_sec": "sectors", "rb_stk": "stocks"}
 
 FORECAST = {"garch", "cvar", "corr", "volfc", "sprfc", "yoyf", "c3y", "rv_infl", "rv_growth", "industry", "run", "pve", "trendturns",

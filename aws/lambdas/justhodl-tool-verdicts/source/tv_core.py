@@ -543,6 +543,7 @@ def replica(d):
 QT, PM, CS, EG = "data/quant-tools.json", "data/pick-models.json", "data/combined-score.json", "data/earnings-growth.json"
 RV, DD, BC, OF = "data/regime-verdict.json", "data/decision-desk.json", "data/buy-check.json", "data/opportunity-finder.json"
 FC, DDUE, VB = "data/futures-curves.json", "data/debt-due.json", "data/value-bands.json"
+WB = "data/who-buys.json"
 
 
 def T(id, name, family, href, doc, read, icon=None, links=(), kind="tool", does=""):
@@ -641,6 +642,13 @@ def tools():
           does="the same, only while Baa spreads are above their own past year"),
         T("vbcheap", "Cheapest against its own ten years", "Picks", "/value-bands.html#s-record", VB, strict_rec("record.cheap", "every S&P 500 member"),
           does="holds members whose P/E, P/S and P/FCF sit in the cheapest fifth of their own ten years"),
+        # 2026-12-24 who is buying (Khalid, Dec 24 00:10 UTC), on names and prices as they were (Sharadar)
+        T("wbclus", "Two or more insiders buying, S&P 500", "Picks", "/who-buys.html#s-record", WB, strict_rec("record.cluster", "every S&P 500 member"),
+          does="holds members where two or more officers or directors bought in three months"),
+        T("wball", "Two or more insiders buying, every company", "Picks", "/who-buys.html#s-record", WB, strict_rec("record.cluster_all", "every US company over $300M"),
+          does="the same rule among all US companies worth $300 million or more"),
+        T("wbarr", "Big funds arriving", "Picks", "/who-buys.html#s-record", WB, strict_rec("record.arriving", "every S&P 500 member"),
+          does="holds the fifth whose share of 13F fund holders grew most over a year"),
         T("folio", "Portfolio", "Allocation", "/portfolio-engine.html", "data/portfolio-engine.json", folio, links=["/portfolio-engine.html#s-sug", "/portfolio-engine.html#s-test"], does="weights, forecasts, scenarios and hedges for your own holdings"),
         T("builder", "Portfolio builder", "Allocation", "/portfolio-builder.html", "data/portfolio-builder.json", builder, links=["/portfolio-builder.html#s-test", "/combined-score.html#s-alloc"], does="risk parity and risk budgets"),
     ]

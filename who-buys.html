@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Is Buying · Insiders Since 2008, Big Funds Since 2013 · JustHodl.AI</title>
+<meta name="description" content="Company insiders and big funds buying and selling, for every S&P 500 company and the large ETFs, beside retail traders, with each rule tested on companies as they were at the time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#128176;</text></svg>">
+<style>
+
+:root{--bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--risk:#38bdf8}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;margin:0 0 8px;color:var(--acc)}
+h2{font-size:15px;color:var(--txt);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:60px}
+h2>span:last-child{margin-left:auto}
+h2 .sub{font-size:12px;color:var(--dim);font-weight:400}
+section{scroll-margin-top:50px}
+.subtitle{color:var(--mute);font-size:13px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-size:12.5px;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.wb-status{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}.wb-status b{color:var(--txt)}
+.wb-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.wb-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.wb-tile span{display:block}.wb-tile .lbl{font-size:12.5px;color:var(--mute)}.wb-tile .big{font-family:var(--mono);font-size:19px;font-weight:700;margin:3px 0;color:var(--txt)}.wb-tile .say{font-size:12px;color:var(--dim)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:#fcd34d!important}
+.wb-line{color:var(--mute);font-size:13.5px;line-height:1.65;margin:10px 0 0;max-width:1100px}
+.wb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.wb-chips button{background:#0b0b0b;color:var(--mute);border:1px solid var(--line2);border-radius:14px;padding:4px 12px;font-size:12.5px;cursor:pointer}.wb-chips button.on{color:#000;background:var(--acc);border-color:var(--acc)}
+.wb-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.wb-tbl{width:100%;border-collapse:collapse;font-size:13px}.wb-tbl th{font-size:11.5px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;font-weight:500}
+.wb-tbl td{padding:7px 10px;border-bottom:1px solid #161616;vertical-align:middle}.wb-tbl .num{text-align:right;font-family:var(--mono);white-space:nowrap}
+.wb-tbl tr[data-r]{cursor:pointer}.wb-tbl tr[data-r]:hover td{background:#111}.wb-tbl tr.sel td{background:#16130a}.wb-tbl td.nm b{color:var(--txt);font-weight:600}.wb-tbl td.nm small{color:var(--dim);display:block}
+.wb-bar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-left:6px}
+.wb-v{font-size:11.5px;color:var(--dim)}.wb-v.pass,.wb-v.after_costs{color:var(--up)}.wb-v.fails{color:var(--down)}.wb-v.weak{color:#fcd34d}
+.wb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.wb-curve{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer}.wb-curve.sel{border-color:var(--acc)}
+.wb-curve .t{display:flex;justify-content:space-between;font-size:12.5px;gap:6px}.wb-curve .t b{color:var(--txt);font-weight:600}.wb-curve svg{display:block;width:100%;height:90px;margin-top:4px}
+.wb-big{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}.wb-big svg{display:block;width:100%;height:280px}
+.wb-key{font-size:12px;color:var(--dim);margin:6px 0 0}.wb-key i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin:0 5px 0 12px;background:var(--acc)}.wb-key i.ago{background:none;border-top:2px dashed #7c7c7c}
+.wb-hist svg{display:block;width:100%;height:300px}
+.wb-two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.wb-list{margin:4px 0;padding-left:20px}.wb-list li{margin:4px 0;font-size:13px;color:var(--mute);line-height:1.55}.wb-list li b{color:var(--txt)}
+svg text{font-family:var(--mono);font-size:10px;fill:#8c8c8c}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}.wb-tiles{grid-template-columns:1fr 1fr}.wb-two{grid-template-columns:1fr}
+.wb-tbl thead{display:none}.wb-tbl,.wb-tbl tbody,.wb-tbl tr{display:block}.wb-tbl tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
+.wb-tbl td{display:block;padding:2px 0;border:0;text-align:left}.wb-tbl .num{display:inline-block;margin-right:16px}.wb-tbl td[data-l]:not(.nm)::before{content:attr(data-l) ': ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}}
+.wb-tbl tr.bench td{background:#16130a}.wb-tbl tr.held td.nm b{color:var(--acc)}.wb-flag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap}.wb-flag.squeeze{color:var(--down);border-color:#7f1d1d}.wb-flag.tight{color:#fcd34d;border-color:#713f12}.wb-flag.ok{color:var(--up);border-color:#14532d}
+.wb-search{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;font:13px var(--mono);width:150px;text-transform:uppercase}
+.wb-sec{display:grid;grid-template-columns:170px 1fr 60px;gap:8px;align-items:center;font-size:12.5px;margin:4px 0}.wb-sec .b{height:12px;background:#1c1c1c;border-radius:2px;position:relative}.wb-sec .b i{position:absolute;left:0;top:0;bottom:0;background:var(--down);border-radius:2px}.wb-sec .b i.t{background:#a16207}
+.wb-one h3{font-size:14px;margin:0 0 6px}
+.wb-st{display:inline-block;width:70px;height:8px;background:linear-gradient(90deg,#7f1d1d,#3f3f46 50%,#14532d);border-radius:4px;position:relative;vertical-align:middle;margin-left:6px}.wb-st i{position:absolute;top:-3px;width:3px;height:14px;background:#fff;border-radius:1px}
+.wb-tag{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--line2);white-space:nowrap;color:var(--mute)}.wb-tag.g{color:var(--up);border-color:#14532d}.wb-tag.r{color:var(--down);border-color:#7f1d1d}.wb-tag.y{color:#fcd34d;border-color:#713f12}
+.wb-key i.w{background:#e5e5e5}.wb-key i.g{background:var(--up)}.wb-key i.r{background:var(--down)}.wb-key i.b{background:var(--risk)}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Who is buying</h1>
+    <p class="subtitle">Two groups must report their trades to the SEC: company insiders (officers and directors) and big funds (every manager with $100 million or more). This page follows both over their whole record, beside retail traders. Insiders are counted as people, not dollars. Funds are judged by the share of all filers that hold a stock, since the number of filers grows every year.</p>
+    <nav class="crumbs"><a href="/institutional-money.html">Institutional money</a><a href="/smart-money-footprints.html">Smart money footprints</a><a href="/retail-flow.html">Retail traders</a><a href="/etf-holdings-desk.html">ETF holdings and flows</a><a href="/proven-tools.html">Proven tools</a></nav>
+    <div id="wb-status" class="wb-status">Loading&hellip;</div>
+  </header>
+  <section id="s-now" data-jh-sec="1"><h2>Today <span class="sub">the S&amp;P 500 first; each reading against its own past</span></h2><div id="wb-tiles" class="wb-tiles"></div><p id="wb-say" class="wb-line"></p></section>
+  <section id="s-ins" data-jh-sec="2"><h2>Insiders since 2008 <span class="sub">of the companies where officers or directors traded in three months, the share where more bought than sold</span></h2><div id="wb-ichips" class="wb-chips"></div><div id="wb-ins" class="wb-big wb-hist"></div><p class="wb-key"><i></i>S&amp;P 500 companies<i class="w"></i>all US companies over $300M</p><p id="wb-isay" class="wb-line"></p></section>
+  <section id="s-funds" data-jh-sec="3"><h2>Big funds since 2013 <span class="sub">quarter by quarter, S&amp;P 500 companies</span></h2><div id="wb-fchips" class="wb-chips"></div><div id="wb-funds" class="wb-big wb-hist"></div><p id="wb-fsay" class="wb-line"></p></section>
+  <section id="s-board" data-jh-sec="4"><h2>Every S&amp;P 500 company <span class="sub">largest first; tap one for its record</span></h2><div class="wb-chips" id="wb-chips"></div><div class="wb-scroll"><table class="wb-tbl" id="wb-board"></table></div><p class="wb-line" id="wb-more"></p></section>
+  <section id="s-one" data-jh-sec="5"><h2>One company or fund <span class="sub">insiders by month filed, and the share of big funds holding it</span></h2><div id="wb-one" class="wb-big wb-hist wb-one"></div></section>
+  <section id="s-etfs" data-jh-sec="6"><h2>ETFs the big funds hold <span class="sub">S&amp;P 500 fund first, then the most widely held</span></h2><div class="wb-scroll"><table class="wb-tbl" id="wb-etfs"></table></div><p class="wb-line">Puts as a share of the options big funds report on a fund show hedging: above half, they hold more downside protection than upside bets.</p></section>
+  <section id="s-record" data-jh-sec="7"><h2>The tested record <span class="sub">rules set before the test; companies as they were at the time, including those that no longer exist; after costs</span></h2><div class="wb-scroll"><table class="wb-tbl" id="wb-rec"></table></div><p id="wb-rsay" class="wb-line"></p><h2>The S&amp;P 500 after insiders buy <span class="sub">months when the reading stood in the top or bottom fifth of its own past</span></h2><div class="wb-scroll"><table class="wb-tbl" id="wb-time"></table></div></section>
+</div>
+<script src="/jh-who-buys.js?v=20261224"></script>
+<script>
+  (function () { if (window.JHWhoBuys) window.JHWhoBuys.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

@@ -1236,6 +1236,22 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- who is buying (Khalid, Dec 24 00:10 UTC: institutional, insider, ETF buying and selling): S&P 500 first, two histories, record ----
+  { const href = '/who-buys.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Who is buying is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var w=document.getElementById('wb-status');if(w&&/not published/.test(w.textContent))return JSON.stringify({waiting:true});var r=[].slice.call(document.querySelectorAll('#wb-board tr[data-t]'));if(r.length<2)return '';return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-t'),ins:!!document.querySelector('#wb-ins svg polyline.now'),funds:!!document.querySelector('#wb-funds svg polyline.now'),etf:document.querySelectorAll('#wb-etfs tr[data-t]').length,rec:document.querySelectorAll('#wb-rec tr[data-k]').length})})()";
+    let last = '';
+    const got = (st ? await until(async () => { last = await T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => '') || last; const x = last && JSON.parse(last); return x && (x.waiting || (x.ins && x.funds && x.rec)) ? last : ''; }, 90000, 1500) : '') || last;
+    const v = got ? JSON.parse(got) : null;
+    check('who is buying draws in the app: S&P 500 first, insiders and big funds over the years, ETFs and the record (or the first run is still to come)', !!v && (v.waiting || (v.first === 'S&P 500' && v.ins && v.funds && v.etf >= 20 && v.rec >= 3)), v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19k9-who-buys');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- the proven tools held together (Khalid, Dec 23 17:39 UTC "Get creative..."): index 60/40 first, then the mixes, a curve ----
   { const href = '/proven-tools.html#s-mix';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);

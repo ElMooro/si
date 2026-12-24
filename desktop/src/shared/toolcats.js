@@ -65,6 +65,7 @@
         ["/futures-curves.html", "Futures curves: backwardation, contango, roll yield"],
         ["/debt-due.html", "Debt due within a year: who must borrow again"],
         ["/value-bands.html", "Valuation bands: each company against its own ten years"],
+        ["/who-buys.html", "Who is buying: insiders and big funds, tested"],
         ["/risk-engine.html", "Risk engine"],
         ["/crisis-score.html", "Crisis score"],
         ["/alarm-board.html", "Alarm board"],
