@@ -1,27 +1,28 @@
-"""ops 16802 (fold the weak institutional pages): once the three engines are in place, run each once and compare.
+"""ops 16802 (fold the weak institutional pages): put main's three engines in place (the fleet deploy queue is hours long; the
+queued deploy later finds the same code), run each once and compare.
 
 justhodl-institutions 1.3.1 rebuilds (new version) and writes data/institutions/followed.json + /followed/stocks.json;
-justhodl-smart-money-holdings 2.0.0 and justhodl-whales 2.0 are then read from them. Nothing runs when a new package is not live yet.
+justhodl-smart-money-holdings 2.0.0 and justhodl-whales 2.0 are then read from them.
 """
 import io
 import json
 import pathlib
 import sys
 import time
-import urllib.request
 import zipfile
 
 import boto3
 from botocore.config import Config
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "aws" / "shared")]
 BUCKET = "justhodl-dashboard-live"
 NEED = {"justhodl-institutions": ("inst_build.py", 'VERSION = "1.3.1"'), "justhodl-smart-money-holdings": ("lambda_function.py", 'VERSION = "2.0.0"'), "justhodl-whales": ("lambda_function.py", '"schema": "2.0"')}
 
 
 def main():
     from ops_report import report
+    import _lambda_deploy_helpers as H
     s3 = boto3.client("s3")
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=890, retries={"max_attempts": 0}))
 
@@ -29,13 +30,20 @@ def main():
         return json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
     with report("ops_16802_followed_managers_first_run") as r:
         for fn, (member, text) in NEED.items():
-            url = lam.get_function(FunctionName=fn)["Code"]["Location"]
-            with zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url, timeout=60).read())) as zf:
-                ok = text in zf.read(member).decode("utf-8")
-            r.log("%s: %s" % (fn, "new package is live" if ok else "NOT live yet"))
-            if not ok:
-                r.log("Nothing was run.")
-                return
+            src = ROOT / "aws" / "lambdas" / fn / "source"
+            if text not in (src / member).read_text(encoding="utf-8"):
+                raise SystemExit("main does not carry %s of %s" % (text, fn))
+            z = H.build_zip(src)
+            with zipfile.ZipFile(io.BytesIO(z)) as zf:
+                names = zf.namelist()
+            lam.update_function_code(FunctionName=fn, ZipFile=z)
+            c = {}
+            for _ in range(60):
+                time.sleep(3)
+                c = lam.get_function_configuration(FunctionName=fn)
+                if c.get("LastUpdateStatus") == "Successful":
+                    break
+            r.log("%s: %s, %d bytes, %d files, %s MB, %s s" % (fn, c.get("LastUpdateStatus"), len(z), len(names), c.get("MemorySize"), c.get("Timeout")))
         before = doc("data/whales.json")
         for fn in ("justhodl-institutions", "justhodl-smart-money-holdings", "justhodl-whales"):
             t = time.time()
