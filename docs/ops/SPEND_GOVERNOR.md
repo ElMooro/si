@@ -176,8 +176,8 @@ S3 metrics of the previous day are in; retried hourly until they are), `storage_
 | Level | Condition (growth over the last complete day) | Action |
 |---|---|---|
 | warn | >= `storage_warn_gb` (150) or `storage_warn_pct` (20%) or `storage_objects_warn` (500k objects) | event `storage-growth` (an issue for Khalid); nothing held |
-| trip | >= `storage_trip_gb` (500) / `storage_trip_pct` (50%) / `storage_objects_trip` (2 M), or a warn day right after a warn day | the hottest writer of that day (meter's daily record, by Lambda cost) held under CAP (manual `release_cap`); event `storage-fuse` |
-| second | a trip the day after a trip | bucket versioning SUSPENDED (no new old copies; every existing object and version untouched), the next three writers held; event `storage-fuse-versioning`; `{"action":"storage_restore","confirm":"versioning"}` re-enables |
+| trip | >= `storage_trip_gb` (500) / `storage_trip_pct` (50%) / `storage_objects_trip` (2 M), or a warn day right after a warn day | the engine that wrote that day's files (v1.7.0: from the access log; by Lambda cost until v1.6.1 and as the fallback) held under CAP (manual `release_cap`); event `storage-fuse` |
+| second | a trip the day after a trip | bucket versioning SUSPENDED (no new old copies; every existing object and version untouched), up to three more engines that wrote at least 20% of the day held; event `storage-fuse-versioning`; `{"action":"storage_restore","confirm":"versioning"}` re-enables |
 | spend | yesterday's S3 service cost (Cost Explorer by SERVICE, one $0.01 call a day) >= `s3_usd_day_alert` ($10) | event `s3-spend` |
 
 Current objects are never touched by anything here or by the lifecycle rules.  Monitor mode reports and holds
@@ -259,3 +259,39 @@ the mark so it reaches Khalid whatever else fails.  Proof on the real account (o
 `justhodl-spend-governor-canary`): admit at the depth cap -> breach record -> hold (reserved 0, ledger CAP) -> event
 record -> issue #140 -> `release_cap` restored the canary exactly; a second breach the same day is not re-reported.
 
+## v1.7.0 / v1.7.1 (2026-12-24) - the storage fuse holds the engine that wrote the files
+
+Khalid, 2026-12-24 ("Yes, change it"): hold the engine that filled the bucket, not the one that costs the most.  On
+2026-12-22 the bucket grew by about 570 thousand rows; the search index builder had written most of them, while the old
+rule would have stopped the symbol directory, the dearest engine of the day.  **Unchanged:** every warn and trip line, how
+many engines are held (1 on a trip, up to 3 on a second strike), the versioning step, manual `release_cap`, the exempt list.
+
+How the writer is found (`storage_writers.py`), once, on a warn, trip or second-strike day:
+
+1. The live bucket's own access log of that day is listed (500-700 thousand small files) and 3,000 of them are read, the
+   largest counting most (priority sampling: unbiased, and a burst that sits in a few big files is not missed).
+2. Per writer: successful uploads and copies plus delete markers.  A few files of each leading writer are looked at, and
+   rewrites of files already at their 10 old copies are not counted, since they add nothing.
+3. The day is judged by files or by size, whichever went further past its report line.
+4. An engine is held only if it wrote at least 20% of what was added (`storage_writer_min_share`), never an exempt one,
+   never one already held.
+
+| What is found | What happens |
+|---|---|
+| an engine wrote it | that engine is held under CAP (manual release) |
+| a GitHub workflow, another AWS identity, or many small writers | they are named in the event and the notice; no engine is held in their place; a second day still suspends versioning |
+| the day cannot be measured (no log, no rights, no time) | **fallback:** the rule until v1.6.1, the dearest engine by Lambda cost, so a runaway is still stopped; the event says why |
+
+v1.7.1: v1.7.0 answered right from the ops runner but ran out of time inside the governor (512 MB is a third of a CPU; ops
+17106), so it fell back to the cost rule.  The list is now read with a pattern instead of the SDK's XML parser, and when
+the clock still cuts it short the whole parts (each a random sixteenth of the day) are used.
+
+A warn day now names the writer too, a day before anything could be held.  `{"action":"storage_writers","day":"YYYY-MM-DD"}`
+answers for any day, beside the old rule's answer, and holds nothing; `storage_selftest` reports `writers_log: readable`
+while the log can be read.  About $0.01 a use.  Rights (ops 17106, read-only): ListBucket/GetObject on the log bucket's
+`live/` prefix, GetBucketLogging and ListBucketVersions on the live bucket.
+
+**Undo:** revert the v1.7.0 and v1.7.1 commits and deploy `justhodl-spend-governor`; then drop the statements `StorageWritersLog` and
+`StorageWritersLive` from the role's `justhodl-spend-governor` policy (the policy as it was:
+private bucket, `spend-governor/backups/role-policy-before-17106-*.json`).  To keep the code and only change how large a part an engine must
+have written: `control.json` `thresholds.storage_writer_min_share`.

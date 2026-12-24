@@ -1264,7 +1264,7 @@ def storage_writers(ctx, state, cfg, a, n, budget_s=None):
             held |= {fn for fn, r in snap.items() if r == 0}
             picks, seen = sw.choose(m, basis, set(snap), exempt, held, n, float(cfg["storage_writer_min_share"]))
             return {"names": picks, "how": "written", "basis": basis, "seen": seen, "note": None,
-                    "read": {k: m.get(k) for k in ("log_files", "read", "total_files", "total_gb", "secs")}}
+                    "read": {k: m.get(k) for k in ("log_files", "parts", "read", "total_files", "total_gb", "secs")}}
         m["reason"] = "the engines behind the writers could not be read (%s)" % ", ".join(sorted(set(errs.values())) or ["none answered"])
     ctx.log("storage writers: %s" % m["reason"])
     return {"names": sf.pick_writers(mt.get("daily"), day, exempt, held, n), "how": "cost", "basis": None, "seen": [], "note": m["reason"]}

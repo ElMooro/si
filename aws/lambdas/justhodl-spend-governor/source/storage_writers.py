@@ -32,6 +32,7 @@ OPS = ADDS + MARKS
 HINTS = (".PUT.OBJECT ", ".COPY.OBJECT ", ".POST.UPLOAD ", ".DELETE.OBJECT ")
 CAPPED_AT = 11                    # the current copy + the 10 old ones the lifecycle rule keeps
 KEEP_KEYS = 24
+MIN_PARTS = 4                     # of the 16 parts of a day's log list
 MIN_FILES = 200                   # fewer log files read than this is no measurement
 
 
@@ -109,6 +110,34 @@ def table(tally, scale=1.0, new_share=None):
     return sorted(out, key=lambda x: (-x["files"], -x["gb"], x["writer"]))
 
 
+ROW = re.compile(r"<Key>([^<]+)</Key>.*?<Size>(\d+)</Size>", re.S)
+_http = []
+
+
+def rows_of(xml):
+    """A ListObjectsV2 answer -> ([(key, size)], more to come)."""
+    return [(k, int(n)) for k, n in ROW.findall(xml)], "<IsTruncated>true</IsTruncated>" in xml
+
+
+def list_page(s3, bucket, prefix, after):
+    """One page of a list, read with a pattern instead of the SDK's XML parser: the governor runs on a third of a CPU,
+    where parsing a day's 700 pages the usual way took over 4 minutes (ops 17106)."""
+    kw = {"Bucket": bucket, "Prefix": prefix, "MaxKeys": 1000}
+    if after:
+        kw["StartAfter"] = after
+    if not hasattr(s3, "generate_presigned_url"):
+        r = s3.list_objects_v2(**kw)
+        return [(o["Key"], o["Size"]) for o in r.get("Contents") or []], bool(r.get("IsTruncated"))
+    if not _http:
+        import urllib3
+        _http.append(urllib3.PoolManager(maxsize=12, retries=urllib3.Retry(4, backoff_factor=0.4, status_forcelist=(429, 500, 502, 503, 504)),
+                                         timeout=urllib3.Timeout(connect=10, read=30)))
+    r = _http[0].request("GET", s3.generate_presigned_url("list_objects_v2", Params=kw, ExpiresIn=300))
+    if r.status != 200:
+        raise RuntimeError("list answered %d" % r.status)            # never the address: it carries a signature
+    return rows_of(r.data.decode("utf-8", "replace"))
+
+
 def measure(s3, live, day, account, region, k=3000, budget_s=420.0, workers=24, clock=time.monotonic, rng=None):
     """-> {ok, day, reason, log_files, read, writers: [...], total_files, total_gb}; never raises."""
     t0 = clock()
@@ -119,27 +148,29 @@ def measure(s3, live, day, account, region, k=3000, budget_s=420.0, workers=24, 
             return dict(out, reason="the bucket keeps no access log")
         bucket = lg["TargetBucket"]
         base = "%s%s/%s/%s/%s/%s-00-00-00-" % (lg.get("TargetPrefix") or "", account, region, live, day.replace("-", "/"), day)
-        sampler, lock, late = Sampler(k, rng), threading.Lock(), []
+        sampler, lock, done = Sampler(k, rng), threading.Lock(), []
 
         def list_one(h):
-            token = None
+            rows, after = [], None
             while True:
-                if clock() - t0 > budget_s * 0.55:
-                    late.append(h)
+                if clock() - t0 > budget_s * 0.5:
                     return
-                kw = {"ContinuationToken": token} if token else {}
-                page = s3.list_objects_v2(Bucket=bucket, Prefix=base + h, **kw)
-                with lock:
-                    for o in page.get("Contents") or []:
-                        sampler.add(o["Key"], o["Size"])
-                token = page.get("NextContinuationToken")
-                if not token:
-                    return
-        with cf.ThreadPoolExecutor(max_workers=16) as ex:
+                page, more = list_page(s3, bucket, base + h, after)
+                rows += page
+                if not more or not page:
+                    break
+                after = page[-1][0]
+            with lock:
+                done.append(h)
+                for key, size in rows:
+                    sampler.add(key, size)
+        # names end in random hex, so each of the 16 parts is itself a fair sample of the day: a list cut short by the
+        # clock is still used when at least MIN_PARTS parts are whole
+        with cf.ThreadPoolExecutor(max_workers=6) as ex:
             list(ex.map(list_one, "0123456789ABCDEF"))
-        out["log_files"] = sampler.n
-        if late:
-            return dict(out, reason="the day's log list was not read in time (%d of 16 parts missing)" % len(late))
+        out.update(log_files=sampler.n, parts=len(done))
+        if len(done) < MIN_PARTS:
+            return dict(out, reason="the day's log list was not read in time (%d of 16 parts missing)" % (16 - len(done)))
         if not sampler.n:
             return dict(out, reason="no access log for %s" % day)
         picked = sampler.picked()
@@ -161,7 +192,7 @@ def measure(s3, live, day, account, region, k=3000, budget_s=420.0, workers=24, 
             list(ex.map(read_one, picked))
         if out["read"] < min(MIN_FILES, len(picked)) or len(bad) > 0.05 * len(picked):
             return dict(out, reason="only %d of %d log files could be read%s" % (out["read"], len(picked), " (%s)" % bad[0] if bad else ""))
-        scale = len(picked) / float(out["read"])
+        scale = len(picked) / float(out["read"]) * 16.0 / len(done)
         share = {}
         for row in lead(table(tally, scale)):
             who = (row["kind"], row["writer"])
@@ -172,7 +203,7 @@ def measure(s3, live, day, account, region, k=3000, budget_s=420.0, workers=24, 
                     total_files=sum(x["files"] for x in rows), total_gb=round(sum(x["gb"] for x in rows), 2))
     except Exception as e:  # noqa: BLE001 - the caller falls back to the cost rule
         code = getattr(e, "response", {}).get("Error", {}).get("Code") if hasattr(e, "response") else None
-        return dict(out, reason="the access log could not be read (%s)" % (code or type(e).__name__))
+        return dict(out, reason="the access log could not be read (%s)" % (code or (str(e) if isinstance(e, RuntimeError) else type(e).__name__)))
 
 
 def reachable(s3, live):

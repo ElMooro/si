@@ -1293,13 +1293,9 @@ class LogS3(FakeS3):
     def get_bucket_logging(self, Bucket):
         return {"LoggingEnabled": {"TargetBucket": "logs", "TargetPrefix": "live/"}} if self.logging else {}
 
-    def list_objects_v2(self, Bucket, Prefix, ContinuationToken=None, MaxKeys=1000):
-        keys = sorted(k for k in self.files if k.startswith(Prefix))
-        i = int(ContinuationToken or 0)
-        out = {"Contents": [{"Key": k, "Size": len(self.files[k])} for k in keys[i:i + 50]]}
-        if i + 50 < len(keys):
-            out["NextContinuationToken"] = str(i + 50)
-        return out
+    def list_objects_v2(self, Bucket, Prefix, StartAfter="", MaxKeys=1000):
+        keys = sorted(k for k in self.files if k.startswith(Prefix) and k > StartAfter)
+        return {"Contents": [{"Key": k, "Size": len(self.files[k])} for k in keys[:7]], "IsTruncated": len(keys) > 7}
 
     def get_object(self, Bucket, Key):
         if Bucket == "logs":
@@ -1313,15 +1309,15 @@ class LogS3(FakeS3):
         return {"Versions": [{"Key": Prefix}] * n + [{"Key": Prefix + "-longer"}] * 3}
 
 
-def day_log(rows, day="2026-10-19", small=400):
+def day_log(rows, day="2026-10-19", small=400, per=500):
     """rows [(who, op, count, key prefix)]: each in its own big file, plus `small` one-line files of quiet engines."""
     rng, out = random.Random(5), {}
 
     def put(text):
         out["live/857687956942/us-east-1/justhodl-dashboard-live/%s/%s-00-00-00-%016X" % (day.replace("-", "/"), day, rng.getrandbits(64))] = text
     for who, op, n, pre in rows:
-        for i in range(0, n, 500):
-            put("\n".join(log_line(who, op, "%s%d" % (pre, j)) for j in range(i, min(n, i + 500))))
+        for i in range(0, n, per):
+            put("\n".join(log_line(who, op, "%s%d" % (pre, j)) for j in range(i, min(n, i + per))))
     for i in range(small):
         put(log_line(LAMBDA_ARN % "justhodl-gamma", "REST.PUT.OBJECT", "quiet/%d" % i))
     return out
@@ -1350,6 +1346,12 @@ def test_storage_log_lines_are_read_right():
     got = list(sw.parse(text))
     check([g[:2] for g in got] == [("role", "justhodl-alpha"), ("user", "github-actions-justhodl"), ("other", "another AWS identity")] and got[0][4] == 2048,
           "writes and delete markers counted; reads, failures and removals of old copies are not")
+
+
+def test_storage_log_list_is_read_without_the_xml_parser():
+    xml = ('<?xml version="1.0"?><ListBucketResult><IsTruncated>true</IsTruncated><Contents><Key>live/a-0A</Key><LastModified>x</LastModified>'
+           '<ETag>&quot;1&quot;</ETag><Size>12</Size></Contents><Contents><Key>live/a-0B</Key><ETag>e</ETag><Size>7</Size></Contents></ListBucketResult>')
+    check(sw.rows_of(xml) == ([("live/a-0A", 12), ("live/a-0B", 7)], True) and sw.rows_of("<ListBucketResult></ListBucketResult>") == ([], False), "keys, sizes and more-to-come")
 
 
 def test_storage_sample_weighs_bursts_right():
@@ -1426,7 +1428,16 @@ def test_storage_fuse_falls_back_to_cost_when_the_day_cannot_be_measured():
     check(s["held"] == ["justhodl-beta"] and s["writers"]["note"] == "no time left in this run", "no time to read the log: the old rule")
     w = writers_world(rows)
     m = sw.measure(w["s3"], "justhodl-dashboard-live", "2026-10-19", "857687956942", "us-east-1", budget_s=10, clock=iter(range(0, 10 ** 6, 3)).__next__)
-    check(not m["ok"] and "not read in time" in m["reason"], "a list cut short is no measurement (%s)" % m["reason"])
+    check(not m["ok"] and "not read in time" in m["reason"], "a list cut short at once is no measurement (%s)" % m["reason"])
+    secs = {"t": 0.0}
+
+    def slow_clock():
+        secs["t"] += 0.05
+        return secs["t"]
+    rows2 = rows + [(LAMBDA_ARN % "justhodl-beta", "REST.PUT.OBJECT", 3000, "sym/")]
+    w["s3"].files = day_log(rows2, small=5000, per=20)
+    m = sw.measure(w["s3"], "justhodl-dashboard-live", "2026-10-19", "857687956942", "us-east-1", budget_s=70, clock=slow_clock, rng=random.Random(3))
+    check(m["ok"] and 4 <= m["parts"] < 16 and m["writers"][0]["writer"] == "justhodl-alpha", "a list cut short later still tells the writer from its whole parts (%s parts, %s %s)" % (m.get("parts"), m["reason"], [(x["writer"], x["files"]) for x in m["writers"]]))
     gov.now_utc = lambda: PINNED
 
 
