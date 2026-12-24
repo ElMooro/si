@@ -1,7 +1,7 @@
 {
   "source_sha256": "c5ffffd09d3df87e4c2d2bec7d0b248cb0dd0447f2590d71cb8b352610b4a1d0",
   "source_bytes": 11430,
-  "candidate_sha256": "be27e49831a5ee7d2444c7ce3a65fdf2c15ee8a9e015fea1417d6c52704b05e9",
+  "candidate_sha256": "53ec43f65196b010bf5a1ac885189b0dd1beb27a27be5d6a6a6c27276e98ddd4",
   "edits": [
     [
       "          DENY=\" aws .github scripts ci config cloudflare ops docs supabase tools-src chrome-extension node_modules _partials _site \"",
@@ -30,6 +30,10 @@
     [
       "      - name: Bake right-rail source references (offline)",
       "      - name: Put on each page the parts of the pages folded into it (config/folded-parts.json)\n        run: python3 scripts/fold_pages.py _site --parts\n      - name: Bake right-rail source references (offline)"
+    ],
+    [
+      "      - \"config/home-layout.json\"",
+      "      - \"config/home-layout.json\"\n      - \"config/folded-pages.json\"\n      - \"config/folded-parts.json\""
     ]
   ],
   "notes": [

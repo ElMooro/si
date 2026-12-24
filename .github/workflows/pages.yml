@@ -19,6 +19,8 @@ on:
       - "engine-manifest.json"
       - "cq-universe.json"
       - "config/home-layout.json"
+      - "config/folded-pages.json"
+      - "config/folded-parts.json"
       - "config/feed-sla.json"
       - "config/global-sovereign-universe.json"
       - "*.js"
