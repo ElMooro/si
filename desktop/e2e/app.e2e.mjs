@@ -1188,7 +1188,9 @@ try {
     const batches = [...kit.matchAll(/^\s*pages\('([a-z0-9-]+)',\s*'([^']+)'\)/gm)].map(m => m[2].trim().split(/\s+/));
     // one page out of every group of pictures, so each group is seen drawn in the app itself
     // (a third of the groups each day, so the whole test keeps to its time; all 18 were seen drawn on Dec 23, 2026)
-    const pick = batches.map(b => b[0]).filter((n, i) => n && i % 3 === Math.floor(Date.now() / 864e5) % 3);
+    // (a page folded into another one, config/folded-pages.json, opens there instead, so the group's next page stands in)
+    const foldedAway = JSON.parse(fs.readFileSync(path.join(appDir, '..', 'config', 'folded-pages.json'), 'utf8')).pages;
+    const pick = batches.map(b => b.find(n => !foldedAway[n + '.html'])).filter((n, i) => n && i % 3 === Math.floor(Date.now() / 864e5) % 3);
     const seen = {};
     for (const name of pick) {
       const href = '/' + name + '.html';
