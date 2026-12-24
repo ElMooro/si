@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Back to the JustHodl app</title>
+<style>
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0d11;color:#eceae4;font:17px/1.5 system-ui,sans-serif;text-align:center}
+main{padding:28px;max-width:340px}
+h1{font-size:22px;margin:18px 0 6px}
+p{color:#a7a59d;margin:0 0 24px}
+a{display:block;padding:15px 20px;border-radius:14px;background:#e9bd62;color:#15120a;font-weight:650;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Almost there</h1>
+<p id="w">The JustHodl app opens and finishes the sign-in.</p>
+<a id="go" href="#">Open the app</a>
+</main>
+<script>
+/* The sign-in service sends the phone's browser here. This page only hands what came along to the app: a code that is good
+   once, and only together with a secret that never left the phone. Nothing is stored or sent anywhere. */
+(function () {
+  var from = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), to = new URLSearchParams(), go = document.getElementById('go');
+  ['code', 'error', 'error_description'].forEach(function (k) { var v = from.get(k) || hash.get(k); if (v) to.set(k, v.slice(0, 300)); });
+  history.replaceState(null, '', location.pathname);
+  if (!to.toString()) { document.getElementById('w').textContent = 'This page belongs to the sign-in of the JustHodl phone app. Open the app to start.'; go.remove(); return; }
+  if (!/Android/i.test(navigator.userAgent)) { document.getElementById('w').textContent = to.has('error') ? 'This link did not work. Ask for a new one in the app.' : 'Your e-mail address is confirmed. Open the JustHodl app on your phone and sign in there.'; go.remove(); return; }
+  var url = 'intent://signin?' + to.toString() + '#Intent;scheme=ai.justhodl.app;package=ai.justhodl.app;end';
+  go.href = url;
+  location.replace(url);
+})();
+</script>
+</body>
+</html>
