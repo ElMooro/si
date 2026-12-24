@@ -4,7 +4,6 @@ Which article belongs to which ticker comes from Wikidata (its stock exchange li
 since July 2015. Numbers only. Kept in the private bucket and added to a month at a time."""
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 import json
 import time
 import urllib.parse
@@ -37,23 +36,27 @@ def load(names, until, kept=None, log=print, budget=240):
             log("company articles: %s" % type(ex).__name__)
     todo = [t for t in names if t in k["map"] and max(k["v"].get(t) or {"": 0}) < until]
 
-    def one(t):
+    n, bad, row = 0, {}, 0
+    for t in todo:                                   # one at a time and unhurried; told to slow down, it stops and goes on tomorrow
+        if time.time() - t0 > budget or row >= 4:
+            break
         have = k["v"].get(t) or {}
         a = max(have) if have else "2015-07"
-        if time.time() - t0 > budget:
-            return t, None
+        u = VIEWS % (urllib.parse.quote(k["map"][t].replace(" ", "_"), safe=""), a.replace("-", "") + "0100", until.replace("-", "") + "2800")
         try:
-            x = json.loads(S.http(VIEWS % (urllib.parse.quote(k["map"][t].replace(" ", "_"), safe=""), a.replace("-", "") + "01", until.replace("-", "") + "28"), 30, 2)).get("items") or []
-            time.sleep(0.05)
-            return t, {"%s-%s" % (i["timestamp"][:4], i["timestamp"][4:6]): i["views"] for i in x}
-        except Exception:  # noqa: BLE001
-            return t, None
-    with ThreadPoolExecutor(6) as ex:
-        n = 0
-        for t, v in ex.map(one, todo):
-            if v:
-                k["v"].setdefault(t, {}).update(v)
-                n += 1
+            x = json.loads(S.http(u, 30, 1)).get("items") or []
+            k["v"].setdefault(t, {}).update({"%s-%s" % (i["timestamp"][:4], i["timestamp"][4:6]): i["views"] for i in x})
+            n, row = n + 1, 0
+        except Exception as ex:  # noqa: BLE001
+            c = str(getattr(ex, "code", type(ex).__name__))
+            bad[c] = bad.get(c, 0) + 1
+            if c == "429":
+                row += 1
+                time.sleep(8)
+            elif c == "404":
+                k["v"].setdefault(t, {})[until] = None          # no such page: not asked again this month
+        time.sleep(0.12)
+    log("lookups not answered:", bad)
     log("lookups: %d companies have an article, %d asked, %d answered" % (len(k["map"]), len(todo), n))
     return k
 

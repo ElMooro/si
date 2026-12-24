@@ -115,7 +115,8 @@ BASE = "its own method"
 def ways_of(P, sc, kind, target, k, notes_like, web_kept, last):
     """the ways of picking on trial beside the one in use: every one scored on the same past months and graded on the same live days."""
     z = lambda a: (a - np.nanmean(a, 0)) / (np.nanstd(a, 0) + 1e-9)  # noqa: E731
-    out = {BASE: sc, "corrected by its own mistakes": E.corrected(P, sc, target, k, C.fit_trees(leaves=6, rounds=80, child=1500), strength=.5, last=last)}
+    out = {BASE: sc, "corrected by its own mistakes": E.corrected(P, sc, target, k, C.fit_trees(leaves=6, rounds=80, child=1500), strength=.5, last=last),
+           "corrected by its last two years of mistakes": E.corrected(P, sc, target, k, C.fit_line(0.05), lookback=24, strength=.5, last=last)}
     if kind == "stocks":
         if notes_like:
             his = B.ranking(P, notes_like)
@@ -168,7 +169,8 @@ def names_part(kind, stand, new, news, notes_like, done, dry):
     if kind == "stocks":
         web_kept = S.get(attention.KEPT, S.PRIVATE)
         try:
-            seen = [P["names"][i] for i in np.flatnonzero(P["ok"][:, -40:].any(1))]
+            by_size = np.argsort(-np.nan_to_num(P["feats"]["size"][:, -1], nan=-9))         # the largest first: they are asked first
+            seen = [P["names"][i] for i in by_size if P["ok"][i, -40:].any()]
             web_kept = attention.load(seen, K.shift(P["as_of"][:7], -1), web_kept, log)
             if not dry:
                 S.put(attention.KEPT, web_kept, S.PRIVATE)
