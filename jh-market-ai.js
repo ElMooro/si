@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var BASE = '/', DOC = 'data/market-ai.json', HIST = 'data/market-ai/history.json';
-  var S = { d: null, h: null, hz: '28', grp: 'S&P 500', pick: 'spx_swings_28' };
+  var S = { d: null, h: null, hz: '28', grp: 'S&P 500', back: '3', pick: 'spx_swings_28' };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var AREA = { market: 'S&P 500 direction', risk: 'Risk', liquidity: 'Liquidity', plumbing: 'Financial plumbing' };
   var LEARN = { assets: 'Order of the asset classes', stocks: 'Stock ranking', funds: 'ETF ranking' };
@@ -51,7 +51,7 @@
     '<h2>Asset classes <span id="mai-as-sub"></span></h2><p id="mai-as-note"></p><div class="mai-chips" id="mai-hz"></div><div id="mai-assets"></div>' +
     '<h2>Stocks and ETFs <span id="mai-nm-sub"></span></h2><p id="mai-nm-note"></p><div class="mai-chips" id="mai-grp"></div><div class="mai-grid"><div class="mai-card"><h3>Best chances of beating the middle one</h3><div id="mai-up"></div></div><div class="mai-card"><h3>Worst chances</h3><div id="mai-down"></div></div></div>' +
     '<h2>How the top fifth did, year by year <span id="mai-yr-sub"></span></h2><svg class="mai-svg" id="mai-years" role="img" aria-label="Each year: the top fifth by the AI less the whole group"></svg><p id="mai-yr-note"></p>' +
-    '<h2>What it said in the past <span>every point made without seeing that year</span></h2><select class="mai-pick" id="mai-pick" aria-label="Prediction to look back at"></select><svg class="mai-svg" id="mai-back" role="img" aria-label="Its odds over time beside the usual odds"></svg><div class="mai-keys"><span><i style="background:#338ced"></i>Its odds</span><span><i style="background:#8a91a0"></i>Usual odds</span><span><i style="background:#e76624"></i>It happened</span></div><p id="mai-back-note"></p>' +
+    '<h2>What it said in the past <span>every point made without seeing that year</span></h2><select class="mai-pick" id="mai-pick" aria-label="Prediction to look back at"></select><div class="mai-chips" id="mai-span"></div><svg class="mai-svg" id="mai-back" role="img" aria-label="Its odds over time beside the usual odds"></svg><div class="mai-keys"><span><i style="background:#338ced"></i>Its odds</span><span><i style="background:#8a91a0"></i>Usual odds</span><span><i style="background:#e76624"></i>It happened</span></div><p id="mai-back-note"></p>' +
     '<h2>Record, and which model won <span>2011 to today, none of it seen while learning</span></h2><div class="mai-scroll"><table id="mai-rec"></table></div><p id="mai-rec-note"></p>' +
     '<h2>Live grades</h2><p id="mai-live"></p><h2>What it learned today <span id="mai-lr-sub"></span></h2><p id="mai-lr-note"></p><div class="mai-scroll"><table id="mai-learn"></table></div>' +
     '<h2>What it reads</h2><p id="mai-reads"></p><h2>What it reads from the web</h2><p id="mai-web-note"></p><ul id="mai-web"></ul><h2>What it can’t do</h2><ul id="mai-cant"></ul></div><div id="mai-tip" hidden></div>';
@@ -104,7 +104,8 @@
     var c = cur(), p = c[0], g = p.groups[c[1]], j = p.judged[c[1]], u = j.fwd1_unseen, u3 = j.fwd3_unseen, mo = j.momentum_fwd1_unseen, dv = j.fwd1_dev;
     chips('mai-grp', GR, S.grp, function (k) { S.grp = k; names(); years(); });
     $('mai-nm-sub').textContent = g.n.toLocaleString('en-US') + ' ranked on prices to ' + day(p.as_of) + ', for the next 3 months';
-    $('mai-nm-note').innerHTML = '<b>A small edge, not a sure thing:</b> since 2011 its top fifth beat the middle one ' + (u3 ? in100(u3.beat) : '–') + ' times in 100 over 3 months. After costs it made ' + pc(u.top) + ' a year, the whole group ' + pc(u.all) + ', plain momentum ' + (mo ? pc(mo.top) : '–') + '.' + (dv && dv.top < dv.all ? ' In the years before 2011 it had no edge at all: ' + pc(dv.top) + ' against ' + pc(dv.all) + '.' : '') + (S.grp === 'funds' ? ' ETFs of every kind are ranked together, so much of it is US stock funds beating bonds and foreign funds.' : '');
+    var won = u && u.t >= 2 && u.top > u.all;
+    $('mai-nm-note').innerHTML = (won ? '<b>A small edge, not a sure thing:</b> since 2011' : '<b>No proven edge after costs:</b> since 2011') + ' its top fifth beat the middle one ' + (u3 ? in100(u3.beat) : '–') + ' times in 100 over 3 months. After costs it made ' + pc(u.top) + ' a year, the whole group ' + pc(u.all) + ', plain momentum ' + (mo ? pc(mo.top) : '–') + '.' + (dv && dv.top < dv.all ? ' In the years before 2011 it had no edge at all: ' + pc(dv.top) + ' against ' + pc(dv.all) + '.' : '') + (S.grp === 'funds' ? ' ETFs of every kind are ranked together, so much of it is US stock funds beating bonds and foreign funds.' : '');
     function row(x) { return '<div class="mai-nm"><b><a href="/chart.html?s=' + encodeURIComponent(x.t) + '">' + esc(x.t) + '</a></b><span>' + esc(x.name) + '<small>' + (x.sector ? esc(x.sector) + ' · ' : '') + esc(x.why.join(', ')) + '</small></span><span class="r">' + (x.odds3 * 100).toFixed(1) + '<small>in 100</small></span></div>'; }
     $('mai-up').innerHTML = g.up.map(row).join(''); $('mai-down').innerHTML = g.down.map(row).join('');
   }
@@ -125,13 +126,17 @@
   function back() {
     var sel = $('mai-pick'); if (!S.h) return;
     if (!sel.options.length) { sel.innerHTML = S.d.macro.map(function (m) { return '<option value="' + m.id + '">' + esc(m.name) + '</option>'; }).join(''); sel.value = S.pick; sel.onchange = function () { S.pick = sel.value; back(); }; }
+    chips('mai-span', [['3', 'Last 3 years, week by week'], ['all', 'All years, 3-month average']], S.back, function (k) { S.back = k; back(); });
     var h = S.h.macro[S.pick], m = by(S.pick), s = $('mai-back'), wh = size(s, 270), W = wh[0], H = wh[1], L = 8, R = 40, T = 12, B = 30; if (!h) return;
-    var d = h.d0, D = h.step.map(function (q) { d += q; return d; }), a = D[0], z = D[D.length - 1], X = function (t) { return L + (W - L - R) * (t - a) / (z - a); }, Yy = function (p) { return T + (H - T - B) * (1 - p); }, g = '';
+    var d = h.d0, D = h.step.map(function (q) { d += q; return d; }), from = S.back === 'all' ? 0 : Math.max(0, D.length - 156);
+    if (from) { D = D.slice(from); h = { p: h.p.slice(from), b: h.b.slice(from), y: h.y.slice(from) }; }
+    var a = D[0], z = D[D.length - 1], X = function (t) { return L + (W - L - R) * (t - a) / (z - a); }, Yy = function (p) { return T + (H - T - B) * (1 - p); }, g = '';
     [0, .25, .5, .75, 1].forEach(function (p) { g += '<line class="g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Yy(p) + '" y2="' + Yy(p) + '"/><text x="' + (W - R + 5) + '" y="' + (Yy(p) + 4) + '">' + p * 100 + '</text>'; });
-    var y1 = +iso(z).slice(0, 4), st = W < 600 ? 5 : 2; for (var y = Math.ceil(+iso(a).slice(0, 4) / st) * st; y <= y1; y += st) { var t = Date.parse(y + '-01-01') / 864e5; if (t > a && X(t) < W - R - 10) g += '<text text-anchor="middle" x="' + X(t) + '" y="' + (H - 6) + '">' + y + '</text>'; }
+    var y1 = +iso(z).slice(0, 4), st = z - a < 1500 ? 1 : W < 600 ? 5 : 2; for (var y = Math.ceil(+iso(a).slice(0, 4) / st) * st; y <= y1; y += st) { var t = Date.parse(y + '-01-01') / 864e5; if (t > a && X(t) < W - R - 10) g += '<text text-anchor="middle" x="' + X(t) + '" y="' + (H - 6) + '">' + y + '</text>'; }
     h.y.forEach(function (v, i) { if (v === 1) g += '<rect x="' + (X(D[i]) - .6).toFixed(1) + '" y="' + (H - B + 3) + '" width="1.4" height="7" fill="#e76624"/>'; });
+    var P = S.back === 'all' ? h.p.map(function (_, i) { var q = 0, n = 0; for (var k = Math.max(0, i - 12); k <= i; k++) { q += h.p[k]; n++; } return q / n; }) : h.p;
     function path(v) { return 'M' + v.map(function (p, i) { return X(D[i]).toFixed(1) + ' ' + Yy(p).toFixed(1); }).join('L'); }
-    g += '<path d="' + path(h.b) + '" fill="none" stroke="#8a91a0" stroke-width="1.5"/><path d="' + path(h.p) + '" fill="none" stroke="#338ced" stroke-width="1.8"/><line id="mai-x" y1="' + T + '" y2="' + (H - B) + '" stroke="#fff" opacity="0"/>';
+    g += '<path d="' + path(h.b) + '" fill="none" stroke="#8a91a0" stroke-width="1.5"/><path d="' + path(P) + '" fill="none" stroke="#338ced" stroke-width="1.8"/><line id="mai-x" y1="' + T + '" y2="' + (H - B) + '" stroke="#fff" opacity="0"/>';
     s.innerHTML = g;
     $('mai-back-note').innerHTML = m.standing === 'none' ? '<b>No edge here.</b> These odds were not better than the usual ones, so the page doesn’t use them.' : 'Its misses were ' + skill(m.unseen) + ' smaller than the usual odds’ from 2011 to today.';
     hover(s, function (e) { var r = s.getBoundingClientRect(), q = a + ((e.clientX - r.left) * W / r.width - L) / (W - L - R) * (z - a), i = 0; if (q < a || q > z + 20) return null; while (i < D.length - 1 && D[i + 1] <= q) i++; var l = $('mai-x'); l.setAttribute('x1', X(D[i])); l.setAttribute('x2', X(D[i])); l.setAttribute('opacity', '.35'); return '<b>' + day(iso(D[i])) + '</b><br>Its odds ' + in100(h.p[i]) + ' in 100<br>Usual ' + in100(h.b[i]) + '<br>' + (h.y[i] === null ? 'Not known yet' : h.y[i] ? 'It happened' : 'It did not happen'); });

@@ -21,3 +21,8 @@ test('it asks only for its own two documents', () => {
   assert.deepEqual([...js.matchAll(/'(data\/[^']+)'/g)].map(m => m[1]), ['data/market-ai.json', 'data/market-ai/history.json']);
   assert.ok(!/method:\s*['"]POST/.test(js));
 });
+test('the older read keeps its own place below, under its own name', () => {
+  const ev = fs.readFileSync(path.join(R, 'jh-ev-record.js'), 'utf8');
+  assert.match(ev, /E\.add\('ai\.html', \{ before: '#plain'/);
+  assert.match(ev, /The older market read was right/);
+});
