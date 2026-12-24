@@ -16,6 +16,10 @@ FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/account
 TYPES = ("Bill", "Note", "Bond", "TIPS", "FRN")
 
 
+def day(q):
+    return str(q.get("competitiveAuctionCloseDate") or q.get("auctionDate"))[:10]
+
+
 def get(u):
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "jh-ops"}), timeout=60) as x:
         return json.loads(x.read())
@@ -35,10 +39,12 @@ def main():
         own = collections.defaultdict(dict)
         for a in TYPES:
             got = get(TD % a)
-            r.log("%s: TreasuryDirect gives %d, %s to %s" % (a, len(got), min(q["auctionDate"][:10] for q in got), max(q["auctionDate"][:10] for q in got)))
+            r.log("%s: TreasuryDirect gives %d, %s to %s" % (a, len(got), min(day(q) for q in got), max(day(q) for q in got)))
             for q in got:
-                if q.get("bidToCoverRatio") and q["auctionDate"][:10] >= "2026-09-28":
-                    own[q["auctionDate"][:10]][q["cusip"]] = (float(q["bidToCoverRatio"]), round(float(q.get("offeringAmount") or 0) / 1e9, 1), q.get("securityTerm"), q["cusip"], q.get("issueDate", "")[:10], q.get("cashManagementBillCMB"))
+                if q.get("bidToCoverRatio") and day(q) >= "2026-09-28":
+                    own[day(q)][q["cusip"]] = (float(q["bidToCoverRatio"]), q.get("offeringAmount"), q.get("securityTerm"), q["cusip"], str(q.get("issueDate"))[:10])
+            if a == "Bill":
+                r.log("fields: %s" % sorted(got[0])[:120])
             time.sleep(1)
         off = 0
         for d in sorted(set(page) | set(own)):
