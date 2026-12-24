@@ -54,7 +54,7 @@ def main():
                 time.sleep(1)
             return [{f["field"]: f["value"] for f in y} for y in x["results"]]
         put = datetime(2026, 12, 24, 15, 7, 45, tzinfo=timezone.utc)
-        res["loads"] = ask('filter @type="REPORT" | fields @duration/1000 as s | stats count() as n, avg(s) as a, pct(s,50) as p50, max(@maxMemoryUsed)/1e6 as mb by s>=8 and s<60 as load', put)
+        res["loads"] = ask('filter @type="REPORT" | fields @duration/1000 as s | stats count() as n, avg(s) as a, pct(s,50) as p50, max(@maxMemoryUsed)/1000000 as mb by s>=8 and s<60 as load', put)
         res["asked"] = ask('filter @message like /\\[asked\\]/ | parse @message "[asked] * ms=* ids=* by=*" as p, ms, ids, who | stats count() as n, avg(ms) as a, sum(ms) as s by p, who | sort s desc | limit 40', put)
         h = s3.get_object(Bucket=LIVE, Key="analytics/backtest_results.json")
         doc = json.loads(h["Body"].read())
