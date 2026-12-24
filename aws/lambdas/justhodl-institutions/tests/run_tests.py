@@ -246,16 +246,17 @@ def test_a_row_whose_value_and_shares_disagree_is_set_aside():
 
 
 def test_a_bond_entered_as_shares_is_not_a_stock():
-    note, etn, other = "555555555", "666666666", "777777777"
-    f = both(1, "ONE", [(AAA, "ALPHA INC", 100, 5000.0, "")], [(AAA, "ALPHA INC", 100, 4000.0, ""), (note, "GAMESTOP CORP", 68000000, 68.0e9, ""), (etn, "BANK ETN", 10, 400.0, ""), (other, "BETA CORP", 5, 9000.0, "")])
+    note, etn, other, pfd = "555555555", "666666666", "777777777", "888888888"
+    f = both(1, "ONE", [(AAA, "ALPHA INC", 100, 5000.0, "")], [(AAA, "ALPHA INC", 100, 4000.0, ""), (note, "GAMESTOP CORP", 68000000, 68.0e9, ""), (etn, "BANK ETN", 10, 400.0, ""), (other, "BETA CORP", 5, 9000.0, ""), (pfd, "BOEING CO", 10, 700.0, "")])
     db = fresh()
     B.load_window(db, window(f), "w", {P, P0})
     B.positions(db, {P: B.standing(db, P), P0: B.standing(db, P0)})
     db.execute("UPDATE pos SET cls = 'NOTE 2.250% 6/1' WHERE cusip = ?", (other,))
     db.execute("UPDATE pos SET cls = 'NOTE 5/30/2036' WHERE cusip = ?", (etn,))
-    out = B.set_bonds_aside(db, {AAA: "ALFA", note: "GME 0 04/01/30", etn: "VXX"}, {"ALFA", "VXX"})
+    db.execute("UPDATE pos SET cls = 'DEP CONV PFD A' WHERE cusip = ?", (pfd,))
+    out = B.set_bonds_aside(db, {AAA: "ALFA", note: "GME 0 04/01/30", etn: "VXX", pfd: "BA 6 10/15/27"}, {"ALFA", "VXX"})
     assert [(o[1], o[4], o[5]) for o in out] == [(1, 68.0e9, "GME 0 04/01/30"), (1, 9000.0, "BETA CORP NOTE 2.250% 6/1")]
-    assert {c for (c,) in db.execute("SELECT DISTINCT cusip FROM pos")} == {AAA, etn}
+    assert {c for (c,) in db.execute("SELECT DISTINCT cusip FROM pos")} == {AAA, etn, pfd}
 
 
 def test_a_manager_whose_book_changed_size_did_not_buy_it():

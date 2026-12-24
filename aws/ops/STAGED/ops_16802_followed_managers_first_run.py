@@ -1,7 +1,7 @@
 """ops 16802 (fold the weak institutional pages): put main's three engines in place (the fleet deploy queue is hours long; the
 queued deploy later finds the same code), run each once and compare.
 
-justhodl-institutions 1.3.2 rebuilds (new version) and writes data/institutions/followed.json + /followed/stocks.json;
+justhodl-institutions 1.3.3 rebuilds (new version) and writes data/institutions/followed.json + /followed/stocks.json;
 justhodl-smart-money-holdings 2.0.0 and justhodl-whales 2.0 are then read from them.
 """
 import io
@@ -17,7 +17,7 @@ from botocore.config import Config
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "aws" / "ops"), str(ROOT / "aws" / "shared")]
 BUCKET = "justhodl-dashboard-live"
-NEED = {"justhodl-institutions": ("inst_build.py", 'VERSION = "1.3.2"'), "justhodl-smart-money-holdings": ("lambda_function.py", 'VERSION = "2.0.0"'), "justhodl-whales": ("lambda_function.py", '"schema": "2.0"')}
+NEED = {"justhodl-institutions": ("inst_build.py", 'VERSION = "1.3.3"'), "justhodl-smart-money-holdings": ("lambda_function.py", 'VERSION = "2.0.0"'), "justhodl-whales": ("lambda_function.py", '"schema": "2.0"')}
 
 
 def main():
