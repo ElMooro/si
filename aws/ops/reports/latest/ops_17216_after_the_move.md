@@ -1,33 +1,117 @@
 # ops 17216 - after the move (read only)
 
-**Status:** failure  
-**Duration:** 15.0s  
-**Finished:** 2026-12-24T15:20:30+00:00  
-
-## Error
-
-```
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 116, in report
-    yield r
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17216_after_the_move.py", line 57, in main
-    res["loads"] = ask('filter @type="REPORT" | fields @duration/1000 as s | stats count() as n, avg(s) as a, pct(s,50) as p50, max(@maxMemoryUsed)/1e6 as mb by s>=8 and s<60 as load', put)
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17216_after_the_move.py", line 49, in ask
-    q = logs.start_query(logGroupName="/aws/lambda/justhodl-symdir", startTime=int(a.timestamp()), endTime=int(now.timestamp()), queryString=text)["queryId"]
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.MalformedQueryException: An error occurred (MalformedQueryException) when calling the StartQuery operation: unexpected symbol found e6 at line 1 and position 202 (Service: AWSLogs; Status Code: 400; Error Code: MalformedQueryException; Request ID: 6f575760-8b09-490a-ae94-7c27bebca11a; Proxy: null)
-
-```
+**Status:** success  
+**Duration:** 15.7s  
+**Finished:** 2026-12-24T15:23:06+00:00  
 
 ## Log
-- `15:20:30` on the cheaper processor: 97 of 98
-- `15:20:30` ran since: 5 engines, 485 runs, 0 errors
+- `15:23:02` on the cheaper processor: 97 of 98
+- `15:23:02` ran since: 7 engines, 767 runs, 0 errors
+- `15:23:05` research track record published: 2026-12-24 15:17
+- `15:23:06` governor's last round 2026-12-24T15:07, stage NORMAL
+<!-- SEALED
+-----BEGIN CMS-----
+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
+HZuVMw==
+-----END CMS-----
+
+SEALED-END -->
+- `15:23:06` ✅ read
