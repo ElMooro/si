@@ -57,6 +57,13 @@
    "sha256": "f5cf3695c49b1c4ec8d2b8525e5cd177b0b40c4483cfec6881cfbeffdb7593eb",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_16604_sharadar_bank_live.py": {
+   "commit": "edd274bee8a7b2068d08507d17c2e6d97eb3fc3a",
+   "recorded_at": "2026-12-24T01:33:03Z",
+   "run_id": "51481539847",
+   "sha256": "bd90a24ae8333f426a30e894ae66850f47d20fc425c78f243e445696e64638c2",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_16700_flow_dates_probe.py": {
    "commit": "e8da7370c142abff0f1853821fd55f6a35b18346",
    "recorded_at": "2026-12-24T00:26:03Z",
@@ -1995,6 +2002,13 @@
    "run_id": "50875950058",
    "sha256": "35a5a22249dbbc773d3c1d41e47d9d2959aca7010a9062fbaf1ca0110ded312e",
    "status": "success"
+  },
+  "aws/ops/pending/ops_13408_decision_brain_live.py": {
+   "commit": "edd274bee8a7b2068d08507d17c2e6d97eb3fc3a",
+   "recorded_at": "2026-12-24T02:13:38Z",
+   "run_id": "51481539847",
+   "sha256": "f0278feb91e3ee6ca59334b05d4c66bc7126a1d680daafbc49aaa848ccaddb0e",
+   "status": "failure"
   },
   "aws/ops/pending/ops_13600_buy_check_inputs.py": {
    "commit": "242a216770ec05093097b99bfa1826c334665a0e",
