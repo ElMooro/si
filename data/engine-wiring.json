@@ -32,7 +32,7 @@
   {
    "engine": "justhodl-auction-desk",
    "feed": "data/auction-desk.json",
-   "page": "auctions.html",
+   "page": "auction-inputs.html",
    "title": "TREASURY MEASUREMENT PACKET",
    "schema_version": "unspecified",
    "via": "jh-wire.js"
