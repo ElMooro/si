@@ -1,4 +1,4 @@
-"""justhodl-sharadar-bank 2.0.1 - keeps Khalid's private Sharadar bank current, once a day.
+"""justhodl-sharadar-bank 2.1.0 - keeps Khalid's private Sharadar bank current, once a day.
 
 Khalid, 2026-12-15: "Ok i signed up for sharadar"; 2026-12-24: "Anymore critical data we need ... especially institutional
 data and institutional buying and selling".  2.0.0 (Dec 24 2026) reads Sharadar's own service (sharadar_api), where his
@@ -14,6 +14,7 @@ Each run (about 90 small calls, one a second at most):
   5. SF2 insider trades filed in that window, merged into their month.
   6. SF3A / SF3B 13F totals of the last two quarter ends, replaced whole (late filers keep changing them for weeks).
   7. names delisted in the last 60 days get their whole life of bars banked (sharadar-bank/dead/).
+  8. what the bank holds, in counts, goes to data/sharadar-coverage.json for the Sharadar page (sharadar_cover).
 The history itself is loaded from Sharadar's bulk files on a GitHub runner (scripts/sharadar_history.py), then again each
 month so later splits and dividends reach the old adjusted prices; its marks are in _state.json "history"."""
 from datetime import datetime, timedelta, timezone
@@ -21,8 +22,9 @@ import json
 import time
 
 import sharadar_bank as B
+import sharadar_cover as C
 
-VERSION = "2.0.1"   # 2.0.1: day-by-day questions and bulk files, never a question over several pages
+VERSION = "2.1.0"   # 2.1.0: the coverage document; 2.0.1: day-by-day questions and bulk files, never a question over several pages
 
 
 def _iso(d):
@@ -115,6 +117,10 @@ def run(now=None, s3=None):
     st["last_run"] = out["as_of"]
     B.save_state(s3, st)
     _summary(s3, st, out)
+    try:
+        out["coverage_tables"] = len(C.light(s3, st, now, steps)["tables"])
+    except Exception as e:  # noqa: BLE001
+        out["coverage_error"] = str(e)[:160]
     return out
 
 

@@ -31,8 +31,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "aws" / "shared"))
 import sharadar_api as SA  # noqa: E402
 import sharadar_bank as B  # noqa: E402
+import sharadar_cover as C  # noqa: E402
 
-ORDER = ("TICKERS", "SP500", "ACTIONS", "EVENTS", "SF3A", "SF3B", "SF2", "SF1", "DAILY", "SFP", "SEP", "SF3", "HOLDERS")   # HOLDERS is worked out from SF3, nothing is asked
+ORDER = ("TICKERS", "SP500", "ACTIONS", "EVENTS", "SF3A", "SF3B", "SF2", "SF1", "DAILY", "SFP", "SEP", "SF3", "HOLDERS", "COVER")   # HOLDERS and COVER are worked out from the bank, nothing is asked
 FIRST_PRICE_YEAR = "1997"
 DEAD_SHARDS = 48
 WORK = pathlib.Path(tempfile.gettempdir()) / "sharadar-history"
@@ -321,6 +322,9 @@ def load_holders(client, st):
 def load(table, client, st):
     if table == "HOLDERS":
         return load_holders(client, st)
+    if table == "COVER":
+        C.heavy(client)
+        return {"tables": sum(1 for x in C.light(client, B.state(client))["tables"] if x.get("rows"))}
     if table in ("SEP", "SFP", "DAILY"):
         return load_days(table, client, st)
     if table in ("SF1", "SF2", "SF3"):

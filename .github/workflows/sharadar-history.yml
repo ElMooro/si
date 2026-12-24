@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       tables:
-        description: 'Tables, space separated (blank = all): TICKERS SP500 ACTIONS EVENTS SF3A SF3B SF2 SF1 DAILY SFP SEP SF3 HOLDERS'
+        description: 'Tables, space separated (blank = all): TICKERS SP500 ACTIONS EVENTS SF3A SF3B SF2 SF1 DAILY SFP SEP SF3 HOLDERS COVER'
         required: false
         default: ''
 permissions:
@@ -37,7 +37,7 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Load
         env:
-          TABLES: ${{ github.event.schedule == '20 6 17 2,5,8,11 *' && 'SF3A SF3B SF3 HOLDERS' || github.event.inputs.tables }}
+          TABLES: ${{ github.event.schedule == '20 6 17 2,5,8,11 *' && 'SF3A SF3B SF3 HOLDERS COVER' || github.event.inputs.tables }}
         run: |
           case "$TABLES" in *[!A-Z0-9\ ]*) echo "bad table list"; exit 1;; esac
           python3 scripts/sharadar_history.py $TABLES
