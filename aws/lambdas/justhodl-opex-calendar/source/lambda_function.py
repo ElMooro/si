@@ -488,7 +488,7 @@ def lambda_handler(event, context):
         "historical_backtest": backtest,
         "historical_episodes": historical_episodes,
         "why_now_explainer": why_now,
-        "long_record": {"words": long_record(flow, state, calendar["is_next_quad_witching"])[0], "page": "/flow-dates.html", "tests": ((flow or {}).get("record") or {}).get("tests")},
+        "long_record": {"words": long_record(flow, state, is_quad_witching(dt.date.fromisoformat(calendar["prior_opex" if state == "POST_OPEX" else "next_opex"])))[0], "page": "/flow-dates.html", "tests": ((flow or {}).get("record") or {}).get("tests")},
         "methodology": (
             "Each session is placed against the monthly expiry on the exchange's own calendar. The S&P 500's record around expiries "
             "since 1996 comes from the quarter-end and expiry engine, judged on two separate stretches; a lean appears only when both "

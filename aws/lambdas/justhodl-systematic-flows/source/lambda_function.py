@@ -577,8 +577,10 @@ def build(log=print, today=None):
     companies, bb_through = read_buyback_companies()
     buyback = B.buyback_calendar(today, companies) if companies else None
     assets_bn, eq_share, pen_src = pension_inputs(got)
-    traded = ((get_json("data/flow-dates.json") or {}).get("pensions") or {}).get("share") or {}
+    flow_doc = get_json("data/flow-dates.json") or {}
+    traded = (flow_doc.get("pensions") or {}).get("share") or {}
     pension = B.pension_rebalance(prices["SPX"], us10_tr, assets_bn, eq_share, today, PENSION_BOND_SHARE, traded.get("share"))
+    pension = B.one_number(pension, flow_doc)
     if pension:
         pension["source"] = pen_src
     idx_assets = B.index_fund_assets(get_json("data/etf-universe/funds.json") or {})

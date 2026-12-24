@@ -912,6 +912,16 @@ def pension_rebalance(spx, bonds_tr, assets_bn, eq_share, today, bond_share=None
             "coming_quarter": comingq, "history": hist}
 
 
+def one_number(pension, flow):
+    """the coming quarter-end's size from the quarter-end engine when it has read a later close, so two pages never differ"""
+    now = (flow or {}).get("now") or {}
+    rd, q = now.get("reading") or {}, (pension or {}).get("coming_quarter")
+    books = next((h.get("books") for h in now.get("holders") or [] if h.get("books")), None)
+    if q and books and rd.get("quarter") and rd.get("date") == q["date"] and str(rd.get("through") or "") >= q["through"] and books.get("full_bn") is not None:
+        q.update(flow_bn=books["full_bn"], usual_bn=books.get("usual_bn"), stocks_pct=rd["quarter"].get("stocks"), bonds_pct=rd["quarter"].get("bonds"), through=rd["through"])
+    return pension
+
+
 def flow_of(assets_bn, w, re_, rb, bond_share):
     a2 = assets_bn * (w * (1 + re_) + (1 - w) * (1 + rb))
     w2 = w * (1 + re_) / (w * (1 + re_) + (1 - w) * (1 + rb))

@@ -143,6 +143,10 @@ def test_calendar():
     bd = B.bond_total_return([(d, 4.0) for d, _ in spx], 8.3)
     pen = B.pension_rebalance(spx, bd, 9000, 0.45, today)
     check(pen["history"][0][0] >= "1996", "pension history from 1996")
+    toy = {"coming_quarter": {"date": "2026-12-31", "through": "2026-12-22", "flow_bn": 187.0, "usual_bn": 31.0}}
+    fdoc = {"now": {"reading": {"date": "2026-12-31", "through": "2026-12-23", "quarter": {"stocks": -3.3, "bonds": 3.1}}, "holders": [{"books": {"full_bn": 136.0, "usual_bn": 23.0}}]}}
+    check(B.one_number(dict(toy, coming_quarter=dict(toy["coming_quarter"])), fdoc)["coming_quarter"]["usual_bn"] == 23.0, "the later reading of the quarter-end engine is the one size shown")
+    check(B.one_number(toy, {})["coming_quarter"]["usual_bn"] == 31.0 and B.one_number(None, fdoc) is None, "without it the own figure stays")
     for row in pen["history"][-24:]:
         if row[3] > row[4] + 1:
             check(row[2] < 0, "stocks beat bonds -> pension sells stocks")
