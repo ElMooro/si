@@ -10,7 +10,7 @@ let url = __COMMUNITY__ || get('floorUrl', ''), sess = null;
 
 async function where() {
   if (window.__floor) return window.__floor;
-  if (!url) { const l = await docOrNull('data/mobile/latest.json', { ttl: 600000 }); url = (l && l.community) || ''; if (url) set('floorUrl', url); }
+  if (!url) { const l = await docOrNull('data/desktop/phone/latest.json', { ttl: 600000 }); url = (l && l.community) || ''; if (url) set('floorUrl', url); }
   if (!url) { const e = new Error('The feed is not reachable yet.'); e.code = 'off'; throw e; }
   return url;
 }
