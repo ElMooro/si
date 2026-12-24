@@ -141,6 +141,19 @@ def test_a_filing_counts_from_the_day_after():
     assert X.seen(y, "2024-02-10") == [] and X.seen(y, "2024-02-11") == y
 
 
+def test_faults_of_filings_are_put_right():
+    q = lambda end, ni, debt: {"end": end, "known": end, "ni": ni, "debt": debt, "ta": 1000.0}  # noqa: E731
+    Q = [q("2025-03-31", 10.0, 90.0), q("2025-06-30", 20.0, None), q("2025-09-30", 30.0, 90.0), q("2025-12-31", 100.0, 500.0)]
+    Y = [q("2025-12-31", 100.0, 500.0)]
+    X.settle(Y, Q, 0.4)
+    assert [x["ni"] for x in Q] == [10.0, 20.0, 30.0, 40.0] and [x["debt"] for x in Q] == [400.0, 400.0, 400.0, 500.0]
+    one = [q("2025-03-31", 0.0, 1.0), q("2025-06-30", 0.1, 1.0), q("2025-09-30", 0.0, 1.0), q("2025-12-31", 100.0, 1.0)]
+    assert X.settle(Y, one)[1][3]["ni"] == 100.0                   # a year earned in one quarter stays
+    m = X.dearer({"pe": 10.0, "ni_ttm": 8.0, "oe_yield": 0.1, "value_ratio": 0.5, "ev_ebitda": 5.0, "ebit_ev": 0.1, "fcf_ev": 0.1}, 20.0, 10.0)
+    assert (m["pe"], m["ni_ttm"], m["oe_yield"], m["value_ratio"], m["ev_ebitda"], m["ebit_ev"], m["fcf_ev"]) == (20.0, 4.0, 0.05, 1.0, 10.0, 0.05, 0.05)
+    assert X.dearer({"pe": 10.0}, 12.0, None) == {"pe": 10.0} and "pe" not in X.dearer({"pe": 10.0}, -5.0, None)
+
+
 def test_every_decision_has_its_reason_in_words():
     n = 0
     for sid, rows in DONE.items():

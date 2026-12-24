@@ -27,7 +27,7 @@ import is_world as W
 from is_series import Series, breakouts, pivots, strengths
 from is_styles import STYLES
 
-ENGINE, VERSION = "justhodl-investor-styles", "1.0.2"
+ENGINE, VERSION = "justhodl-investor-styles", "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK, DOC, TRADES, RECORD = "investor-styles-bank/v1/", "data/investor-styles.json", "data/investor-styles/trades.json", "data/investor-styles/record.json"
 EOD, SEC, FOLLOWED = "data/warm/polygon-full/eod/%s.json.gz", "data/warm/fundamentals-history/t/%s.json.gz", "data/institutions/followed"
@@ -127,7 +127,7 @@ def company(t, cx):
         else:
             h[k] = lo[k] = c[k] = c[k - 1]
     f = get_json(SEC % t) if t in cx["sec"] else None
-    Y, Q = X.rows_sec(f) if f else ([], [])
+    Y, Q = X.settle(*X.rows_sec(f), debt_share=(cx["two"].get(t) or {}).get("debt_to_assets")) if f else ([], [])
     paid = sorted((x["known"], x["dps"] or 0.0) for x in Y if x["dps"] is not None)
     s = Series(t, i0, h, lo, c, v, total_return(c, days, i0, paid))
     s.prepare()
@@ -154,7 +154,11 @@ def second(a):
     for m in months:
         k = s.at(cx["ends"][m])
         if k is not None:
-            out[m] = X.month_row(s, k, caps[m], X.measures(Y, Q, cx["days"][cx["ends"][m]], caps[m], sector, caps.get(m - 60)))
+            f = X.measures(Y, Q, cx["days"][cx["ends"][m]], caps[m], sector, caps.get(m - 60))
+            if m == len(cx["ends"]) - 1:                           # a second source has today's ratios only
+                b = cx["two"].get(t) or {}
+                f = X.dearer(f, b.get("pe"), b.get("ev_ebitda"))
+            out[m] = X.month_row(s, k, caps[m], f)
     return out
 
 
@@ -210,7 +214,7 @@ def world(log, since, keep=(), take=2400, pool=None):
         return bisect_right(days, end_of[t]) - 1 if t in end_of else len(days) - 1
     log("calendar to %s, %d funds and lines, %.0f s" % (days[-1], len(assets), time.time() - t0))
     ident = {}
-    for r in bank_enrich.rows(["symbol", "name", "sector", "industry", "mcap", "is_common"]):
+    for r in bank_enrich.rows(["symbol", "name", "sector", "industry", "mcap", "is_common", "pe", "ev_ebitda", "debt_to_assets"]):
         ident[r["symbol"]] = r
     sec = {r[0]: r[1] for r in (get_json("data/fundamentals-history.json") or {}).get("rows") or []}
     if len(ident) < 5000 or len(sec) < 2000:
@@ -219,7 +223,7 @@ def world(log, since, keep=(), take=2400, pool=None):
     names = [r["symbol"] for r in cand] + [t for t in keep if t not in assets and t not in {r["symbol"] for r in cand}]
     i0 = next(i for i, d in enumerate(days) if d >= since)
     months = [m for m, e in enumerate(ends) if e >= i0 - 70]
-    cx = {"days": days, "ix": ix, "ends": ends, "months": months, "cap": {r["symbol"]: r["mcap"] for r in cand}, "sec": sec}
+    cx = {"days": days, "ix": ix, "ends": ends, "months": months, "cap": {r["symbol"]: r["mcap"] for r in cand}, "sec": sec, "two": ident}
     got = {}
     for t, x in zip(names, (pool or ThreadPoolExecutor(12)).map(lambda t: company(t, cx), names)):
         if x:

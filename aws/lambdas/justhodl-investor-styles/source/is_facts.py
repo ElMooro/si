@@ -83,6 +83,55 @@ def tidy(rows):
     return [by[k] for k in sorted(by)]
 
 
+FLOWS = ("rev", "ebit", "ebitda", "ni", "eps", "dps", "cfo", "capex")
+
+
+def settle(Y, Q, debt_share=None):
+    """Two faults of filings read by machine, put right.  A last quarter that carries the whole year's figure becomes the year less the
+    three quarters before it.  Debt that misses a part of it (filed under a line of the company's own) is lifted to the share of
+    assets a second source counts; the larger of the two is used, so a company never looks cheaper or safer for a line not read."""
+    ends = {y["end"]: y for y in Y}
+    for i, q in enumerate(Q):
+        y, three = ends.get(q["end"]), Q[max(0, i - 3):i]
+        if not y or len(three) < 3 or days(three[0]["end"], q["end"]) > 300:
+            continue
+        for k in FLOWS:
+            a, b, v = q.get(k), y.get(k), [x.get(k) for x in three]
+            if a is None or not b or any(z is None for z in v) or abs(a / b - 1) > 0.005 or abs(sum(v)) < 0.1 * abs(b):
+                continue
+            q[k] = b - sum(v)
+    if debt_share:
+        for x in Y + Q:
+            if x.get("ta"):
+                x["debt"] = max(x.get("debt") or 0.0, debt_share * x["ta"])
+    return Y, Q
+
+
+def dearer(m, pe, ev_ebitda):
+    """the ratios of today beside a second source's: where ours is less than six tenths of theirs the dearer one counts, and where
+    they see a loss there is no price to earnings"""
+    a = m.get("pe")
+    if a and pe is not None and pe < 0:
+        for k in ("pe", "oe_yield", "value_ratio", "g_dcf"):
+            m.pop(k, None)
+    elif a and pe and a < 0.6 * pe:
+        k = a / pe
+        m["pe"], m["ni_ttm"] = pe, m["ni_ttm"] * k
+        if m.get("oe_yield"):
+            m["oe_yield"], m["value_ratio"] = m["oe_yield"] * k, m["value_ratio"] / k
+    a = m.get("ev_ebitda")
+    if a and ev_ebitda is not None and ev_ebitda < 0:
+        for k in ("ev_ebitda", "debt_ebitda"):
+            m.pop(k, None)
+    elif a and ev_ebitda and a < 0.6 * ev_ebitda:
+        k = a / ev_ebitda
+        m["ev_ebitda"] = ev_ebitda
+        for n in ("ebit_ev", "fcf_ev"):
+            if m.get(n) is not None and m[n] > 0:
+                m[n] *= k
+    return m
+
+
 def days(a, b):
     return (date.fromisoformat(b) - date.fromisoformat(a)).days
 
