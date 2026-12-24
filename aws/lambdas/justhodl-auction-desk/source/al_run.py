@@ -55,18 +55,25 @@ def yahoo(p1, p2, get=None):
     return out
 
 
+def closed(rows, now):
+    """without the day that is still trading: the engine runs at 2:30 PM New York time, and a price at that hour is no close"""
+    g = time.gmtime(now)
+    today = time.strftime("%Y-%m-%d", g)
+    return [[d, c] for d, c in rows if d < today or (d == today and (g.tm_hour, g.tm_min) >= (21, 10))]
+
+
 def spx(s3, bucket, now, notes, get=None):
     try:
-        bank = read(s3, bucket, SPX)["rows"]
+        bank = closed(read(s3, bucket, SPX)["rows"], now)
     except Exception as ex:  # noqa: BLE001
         if "NoSuchKey" not in type(ex).__name__ + str(ex):
             raise
-        bank = sorted(yahoo(0, now, get).items())                  # the first run fills the bank once
+        bank = closed(sorted(yahoo(0, now, get).items()), now)                  # the first run fills the bank once
         write(s3, bucket, SPX, {"rows": bank}, public=False)
         return bank
     rows = {d: c for d, c in bank}
     try:
-        new = yahoo(now - 45 * 86400, now, get)
+        new = dict(closed(yahoo(now - 45 * 86400, now, get).items(), now))
         same = [d for d in new if d in rows and d != max(rows)]
         if len(same) >= 5 and all(abs(new[d] / rows[d] - 1) < 0.002 for d in same):
             rows.update(new)

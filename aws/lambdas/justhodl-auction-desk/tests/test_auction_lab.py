@@ -120,6 +120,11 @@ class Run(unittest.TestCase):
             al_run.yahoo = old
         self.assertEqual((len(rows), rows[-1][1], len(notes)), (20, 7000.0, 1))
 
+    def test_a_day_still_trading_is_no_close(self):
+        rows = [["2026-12-23", 7378.1], ["2026-12-24", 7429.25]]
+        self.assertEqual(al_run.closed(rows, 1798140600), rows[:1])                 # Dec 24, 19:30 UTC
+        self.assertEqual(al_run.closed(rows, 1798140600 + 2 * 3600), rows)          # 21:30 UTC, after the close
+
     def test_words(self):
         self.assertNotIn("-0.0", json.dumps(BD.word(-0.01)))
         for z, w in ((1.2, "strong"), (0.5, "good"), (0.0, "usual"), (-0.5, "soft"), (-1.3, "weak")):
