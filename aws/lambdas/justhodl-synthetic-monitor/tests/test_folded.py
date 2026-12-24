@@ -38,7 +38,10 @@ def run(monkeypatch, home):
 
 
 def test_the_real_forward_is_recognised():
-    assert ENV["folded_into"](STUB) == "/vol-desk.html" and ENV["folded_into"]("<html>") is None
+    assert ENV["folded_into"](STUB) == "/vol-desk.html" and not ENV["folded_into"]("<html>")
+    built = STUB.replace("<head>", "<head>" + "<meta name=x content=y>" * 300)   # what the site build puts in front
+    assert ENV["folded_into"](built) == "/vol-desk.html"
+    assert not ENV["folded_into"]('<a href="/vol-desk.html?part=vix-curve">an ordinary link</a>')
 
 
 def test_judged_by_the_page_it_leads_to(monkeypatch):

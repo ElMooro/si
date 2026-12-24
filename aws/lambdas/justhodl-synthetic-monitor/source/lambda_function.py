@@ -78,7 +78,8 @@ DATA_PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 
 def folded_into(body):
     """The page a folded page leads to (scripts/fold_pages.py writes a short forward over it), or None."""
-    m = re.search(r'http-equiv="refresh" content="\d+;url=(/[\w./-]+\.html)\?part=[\w-]+"', body[:3000])
+    # the site build adds its own lines in front of the forward, so the whole page is searched
+    m = "This page is now part of" in body and re.search(r'(?:url=|to=|href=)"?(/[\w./-]+\.html)\?part=[\w-]+"', body)
     return m.group(1) if m else None
 
 
