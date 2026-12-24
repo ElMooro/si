@@ -1,8 +1,8 @@
-- `15:03:06` run: ['REPORT RequestId: 1950edeb-3a70-48f3-8438-914afc40ed19\tDuration: 59823.70 ms\tBilled Duration: 60564 ms\tMemory Size: 1024 MB\tMax Memory Used: 448 MB\tInit Duration: 740.16 ms\t']
-- `15:03:06` ✅ engine ran: {"ok": true, "elapsed_s": 43.6, "newest_auction": "2026-12-23", "newest_buyback": "2026-12-22", "today": "2026-12-23", "headline": "$54.4B non-bills: mixed participation · $80.7B bills", "notes": ["bu
+- `15:06:42` run: ['REPORT RequestId: f6179578-b5d4-41c5-bfd7-8f3483b4f6d5\tDuration: 46254.58 ms\tBilled Duration: 46804 ms\tMemory Size: 1024 MB\tMax Memory Used: 451 MB\tInit Duration: 548.44 ms\t']
+- `15:06:42` ✅ engine ran: {"ok": true, "elapsed_s": 29.2, "newest_auction": "2026-12-24", "newest_buyback": "2026-12-22", "today": "2026-12-24", "headline": "$199.1B bills", "notes": ["buybacks 242 retained operations; source 
 **Status:** failure  
-**Duration:** 66.8s  
-**Finished:** 2026-12-24T15:03:06+00:00  
+**Duration:** 53.8s  
+**Finished:** 2026-12-24T15:06:43+00:00  
 
 ## Error
 
@@ -10,23 +10,16 @@
 Traceback (most recent call last):
   File "/home/runner/work/si/si/aws/ops/ops_report.py", line 116, in report
     yield r
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17302_auction_lab_live.py", line 49, in main
-    d, n = read("data/auction-lab.json")
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17302_auction_lab_live.py", line 35, in read
-    o = s3.get_object(Bucket=BUCKET, Key=REDACTED
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
-    return self._make_api_call(operation_name, kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
-    raise error_class(parsed_response, operation_name)
-botocore.errorfactory.NoSuchKey: An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist.
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17302_auction_lab_live.py", line 63, in main
+    c, f = mine.get((q["auctionDate"][:10], q["cusip"])), q.get("xmlFilenameCompetitiveResults")
+                     ~^^^^^^^^^^^^^^^
+KeyError: 'auctionDate'
 
 ```
 
 ## Log
-- `15:03:06` ✗ page part: {"error": "ValueError: the record came short: {'n': 4010, 'first': '1979-10-31', 'last': '2026-12-23', 'bidders_since': '2023-10-04', 'cover_published_since': '2023-10-10', 'bills_since': '2023-10-04'}"}
+- `15:06:42` ✅ page part: {"rows": 11182, "last": "2026-12-24", "bytes": [165500, 66430, 1451], "seconds": 6.4, "notes": [], "says": {"today": "Thursday, Dec 24: 2 sales, $185 billion. Demand was better than usual.", "now": "Bids at note and bond sales are as close together as usual, and money is easy to get. Nothing here looks like a crisis.", "tops": "Before the 13 market tops with ample liquidity since 1981, auctions looked like any other time: demand scored +0.05, against +0.02 in any other quarter.", "crises": "Of the 5 crashes since 1981 where money dried up, all 5 saw bids scatter once it began (-1.1, against 0 usually). The amount bid held up.", "test": "One of the 9 auction readings tested went the same way with the S&P 500 in every part of its record: demand score at bill sales. As a rule it failed: since 2011 switching on it made 7.1% a year, against 13.7% for just holding."}}
+- `15:06:42` sizes 66430 and 165500 bytes, S&P closes 14368 from ['1970-01-02', 93.0] to ['2026-12-24', 7427.05], events 33, notes [], who [['2026-12', 4623.0, 13.4, 63.5, 12.3, 10.3, 0.0, 0.4, 0.0, 0.0]]
+- `15:06:42` now {"notes": {"s": -0.04, "cov": 0.1, "gap": -0.23, "spr": 0.01, "pd": 0.83, "ind": -0.72}, "bills": {"s": 0.0, "cov": 0.07, "gap": -0.25, "spr": 0.17, "pd": 0.09, "ind": 0.06}, "money": {"d": "2026-12-18", "v": -0.44}, "spx": {"d": "2026-12-24", "c": 7427.0, "high": 7819.0, "off": -5.0}, "open_top": {"d": "2026-10-06", "fall": -11.8, "days": 79}, "n": 14, "from": "2026-10-25"} | record {'n': 11182, 'first': '1979-10-31', 'last': '2026-12-24', 'bidders_since': '2008-04-07', 'cover_published_since': '1999-10-27', 'bills_since': '1999-10-18'} | says {"today": "Thursday, Dec 24: 2 sales, $185 billion. Demand was better than usual.", "now": "Bids at note and bond sales are as close together as usual, and money is easy to get. Nothing here looks like a crisis.", "tops": "Before the 13 market tops with ample liquidity since 1981, auctions looked like any other time: demand scored +0.05, against +0.02 in any other quarter.", "crises": "Of the 5 crashes since 1981 where money dried up, all 5 saw bids scatter once it began (-1.1, against 0 usually). The amount bid held up.", "test": "One of the 9 auction readings tested went the same way with the S&P 500 in every part of its record: demand score at bill sales. As a rule it failed: since 2011 switching on it made 7.1% a year, against 13.7% for just holding."}
+- `15:06:42` events: [["1983-10-10", "top_ample", "1983 top"], ["1987-08-25", "top_tight", "Before Black Monday"], ["1987-10-16", "shock_tight", "Black Monday"], ["1989-10-09", "top_tight", "October 1989 top"], ["1990-07-16", "top_ample", "Before the Gulf War"], ["1997-10-07", "top_ample", "Asian crisis"], ["1998-07-17", "top_ample", "Before Russia and LTCM"], ["1998-08-31", "shock_tight", "Russia and LTCM"], ["1999-07-16", "top_ample", "Summer 1999"], ["2000-03-24", "top_ample", "Dot-com top"], ["2000-04-14", "shock_tight", "Dot-com crash"], ["2001-03-21", "shock_easy", "2001 recession"], ["2001-09-17", "shock_easy", "September 11"], ["2002-07-18", "shock_easy", "2002 bear market low"], ["2007-10-09", "top_tight", "Before the 2008 crisis"], ["2008-09-29", "shock_tight", "Lehman, 2008 crisis"], ["2011-08-04", "shock_easy", "US downgrade"], ["2015-05-21", "top_ample", "Before the China scare"], ["2015-08-24", "shock_easy", "China scare"], ["2018-01-26", "top_ample", "Before the volatility blow-up"], ["2018-02-08", "shock_easy", "Volatility blow-up"], ["2018-09-20", "top_ample", "Before the 2018 rate scare"], ["2018-12-24", "shock_easy", "December 2018"], ["2019-09-17", "known", "Repo market seizes"], ["2020-02-19", "top_ample", "Before Covid"], ["2020-02-27", "shock_tight", "Covid"], ["2022-01-03", "top_ample", "Before the 2022 bear market"], ["2022-06-13", "shock_easy", "Inflation shock"], ["2022-09-23", "shock_easy", "Sep 2022 fall"], ["2023-03-10", "known", "Silicon Valley Bank fails"], ["2025-02-19", "top_ample", "Before the tariff shock"], ["2025-04-04", "shock_easy", "Tariff shock"], ["2026-10-06", "top_ample", "Oct 2026 top"]]
+- `15:06:42` groups: [["top_ample", "before", "s", 13, 0.05, 0.02, 0.7598], ["top_ample", "before", "spr", 13, 0.14, 0.03, 0.498], ["top_ample", "after", "s", 13, 0.0, 0.02, 0.797], ["top_ample", "after", "spr", 13, -0.2, 0.04, 0.152], ["top_tight", "before", "s", 3, 0.32, 0.02, 0.185], ["top_tight", "before", "spr", 3, 0.35, 0.03, 0.3225], ["top_tight", "after", "s", 3, -0.2, 0.02, 0.3385], ["top_tight", "after", "spr", 3, -0.35, 0.04, 0.2672], ["shock_tight", "before", "s", 5, -0.08, 0.02, 0.5613], ["shock_tight", "before", "spr", 5, -0.1, 0.03, 0.5905], ["shock_tight", "after", "s", 5, -0.26, 0.02, 0.126], ["shock_tight", "after", "spr", 5, -1.09, 0.04, 0.0003], ["shock_easy", "before", "s", 10, -0.08, 0.02, 0.395], ["shock_easy", "before", "spr", 10, -0.16, 0.03, 0.287], ["shock_easy", "after", "s", 10, -0.1, 0.02, 0.3392], ["shock_easy", "after", "spr", 10, -0.27, 0.04, 0.108]]
