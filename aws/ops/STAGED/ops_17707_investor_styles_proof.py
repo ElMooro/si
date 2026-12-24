@@ -28,7 +28,7 @@ STATE_JS = """() => { try { const n = s => document.querySelectorAll(s).length, 
     score: n('#is-score tbody tr'), lines: n('#is-line path[data-line]'), years: n('#is-years tbody tr'), falls: n('#is-crises tbody tr'), state: t('#is-state'), track: t('#is-track'), method: t('#is-method').length,
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     clip: [...document.querySelectorAll('#is-line, .is-lad')].filter(s => { const b = s.getBoundingClientRect(); return b.width && [...s.querySelectorAll('text')].some(x => { const c = x.getBoundingClientRect(); return c.right > b.right + 1 || c.left < b.left - 1; }); }).map(s => s.id || s.getAttribute('aria-label'))}; } catch (e) { return {err: String(e).slice(0, 200)}; } }"""
-PICKS_JS = """() => { const d = window.JHInvestorStyles.state().doc, o = {}; d.order.forEach(i => d.styles[i].holdings.forEach(h => { if (h.kind === 'stock' && Object.keys(o).length < 12) o[h.t] = h.px; })); return {as_of: d.as_of, px: o, spy: d.sp500.px}; }"""
+PICKS_JS = """() => { const d = window.JHInvestorStyles.state().doc, o = {}; d.order.forEach(i => d.styles[i].holdings.forEach(h => { o[h.t] = h.px; })); return {as_of: d.as_of, px: o, spy: d.sp500.px}; }"""
 
 
 def load(stem):
@@ -102,16 +102,12 @@ def main():
                     check((x.get("wide") or 0) <= 0 and not x.get("clip"), "%s: nothing off the side (%s px), no cut label %s" % (label, x.get("wide"), x.get("clip")))
                     if label == "desktop":
                         q = page.evaluate(PICKS_JS)
-                        off = []
-                        for t, px in list(q["px"].items()) + [("SPY", q["spy"])]:
-                            try:
-                                y = json.loads(text("https://query1.finance.yahoo.com/v8/finance/chart/%s?range=1mo&interval=1d" % t))["chart"]["result"][0]
-                                days = {datetime.fromtimestamp(a, timezone.utc).date().isoformat(): c for a, c in zip(y["timestamp"], y["indicators"]["quote"][0]["close"])}
-                                off.append((t, px, round(days.get(q["as_of"]) or 0, 2)))
-                            except Exception as ex:  # noqa: BLE001
-                                r.log("%s: %s" % (t, type(ex).__name__))
-                        bad = [z for z in off if z[2] and abs(z[1] / z[2] - 1) > 0.005]
-                        check(len(off) >= 6 and not bad, "closes of %s equal another publisher's: %s; apart: %s" % (q["as_of"], off, bad))
+                        sys.path.insert(0, str(ROOT / "aws" / "shared"))
+                        import sharadar_pit as P                   # the owner's licensed bank: compared here, only counts are printed
+                        there = {t: v for k in ("sfp", "sep") for t, v in P.prices_on(q["as_of"], k).items()}
+                        got = {t: abs(px / (there[t].get("closeunadj") or there[t]["close"]) - 1) for t, px in list(q["px"].items()) + [("SPY", q["spy"])] if t in there and there[t].get("close")}
+                        bad = sum(x > 0.005 for x in got.values())
+                        check(len(got) >= 60 and not bad, "closes of %s: %d of %d positions compared with a second publisher's, %d apart by over half a percent, widest gap %.3f%%" % (q["as_of"], len(got), len(q["px"]) + 1, bad, 100 * max(got.values(), default=0)))
                     shot("top")
                     for s in ("orders", "style", "mix", "agree", "test", "track", "method"):
                         page.evaluate("() => document.getElementById('s-%s').scrollIntoView()" % s)
