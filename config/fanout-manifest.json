@@ -49,7 +49,6 @@
   ],
   "15min": [],
   "daily-17utc": [
-   "justhodl-bloomberg-v8",
    "justhodl-data-collector",
    "justhodl-health-monitor",
    "justhodl-market-interpreter",
@@ -863,5 +862,11 @@
    }
   },
   "ops": "ops 8561"
+ },
+ "retired_2026_12_24": {
+  "why": "Khalid, 2026-12-24 01:36 UTC: \"I think you should fold all the weak pages with little data and we should consolidate the system\"",
+  "engines": {
+   "justhodl-bloomberg-v8": "daily-17utc"
+  }
  }
 }

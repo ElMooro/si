@@ -317,6 +317,120 @@
    "tick": null,
    "added": "2026-12-14",
    "why": "Khalid, 2026-12-14: consolidate engines. Duplicate of justhodl-stakes-harvest (13D/13G) and the insider engines (Form 4); data/fast-filings.json had no reader."
+  },
+  "justhodl-accum-composite": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-accum-composite-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(30 21 * * ? *)"
+    },
+    {
+     "kind": "sched",
+     "name": "justhodl-accum-composite-daily",
+     "bus": null,
+     "group": "default",
+     "state": "DISABLED",
+     "expr": "cron(30 21 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-distribution-composite": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-distribution-composite-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(0 22 * * ? *)"
+    },
+    {
+     "kind": "sched",
+     "name": "justhodl-distribution-composite-daily",
+     "bus": null,
+     "group": "default",
+     "state": "DISABLED",
+     "expr": "cron(0 22 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-bloomberg-v8": {
+   "triggers": [
+    {
+     "kind": "sched",
+     "name": "justhodl-bloomberg-v8-hourly",
+     "bus": null,
+     "group": "default",
+     "state": "DISABLED",
+     "expr": "cron(48 13 * * ? *)"
+    }
+   ],
+   "tick": "daily-17utc",
+   "hold": false
+  },
+  "justhodl-powell-pivot": {
+   "triggers": [
+    {
+     "kind": "sched",
+     "name": "justhodl-powell-pivot-4h",
+     "bus": null,
+     "group": "default",
+     "state": "ENABLED",
+     "expr": "cron(0 20 ? * MON-FRI *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-chart-vision": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "chart-vision-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(0 16 ? * MON-FRI *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-flow-anomaly-detector": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-flow-anomaly-detector-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(0 23 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-theme-cascade-backtest": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-theme-cascade-backtest-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(53 22 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
   }
  },
  "delete": {
@@ -538,6 +652,18 @@
   },
   "delete": {
    "justhodl-activist-radar": "function already absent in AWS; never published"
+  }
+ },
+ "added_2026_12_24_consolidation": {
+  "reason": "Khalid, 2026-12-24 01:36 UTC: \"I think you should fold all the weak pages with little data and we should consolidate the system\"",
+  "switch_off": {
+   "justhodl-accum-composite": "same job as justhodl-smart-money-footprints (who is buying a stock); its two main inputs are withheld, so it has scored no name. Its one reader, justhodl-market-machine 1.3.0, now reads the footprints",
+   "justhodl-distribution-composite": "the selling side of the same: justhodl-smart-money-footprints shows selling too; no engine reads it",
+   "justhodl-bloomberg-v8": "an older copy of the daily report (justhodl-daily-report-v3); no page and no engine reads data/bloomberg-report.json",
+   "justhodl-powell-pivot": "same job as justhodl-cb-stance and justhodl-fed-speak (the Fed's tone); no page or engine reads it and it has had no speech to compare",
+   "justhodl-chart-vision": "chart patterns come from the engines behind the consolidation and patterns pages; every one of its reads ends in no price data; no engine reads it",
+   "justhodl-flow-anomaly-detector": "fund flows and their extremes come from the ETF banks behind institutional-money.html; its source stopped and it has published an empty list; its one reader, the alert router, treats an empty list as nothing to send",
+   "justhodl-theme-cascade-backtest": "its own words: no predictive validation; no page or engine reads it"
   }
  }
 }

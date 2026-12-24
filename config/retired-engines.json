@@ -5,21 +5,28 @@
   "ecb-auto-updater",
   "ecb-data-daily-updater",
   "google-trends-agent",
+  "justhodl-accum-composite",
+  "justhodl-bloomberg-v8",
   "justhodl-catalyst-clusters",
   "justhodl-causality-scanner",
+  "justhodl-chart-vision",
   "justhodl-cq-feed",
   "justhodl-crypto-funding",
   "justhodl-cryptoquant",
   "justhodl-dark-pool",
+  "justhodl-distribution-composite",
   "justhodl-engine-robustness",
   "justhodl-fast-filings",
   "justhodl-feed-catalog",
+  "justhodl-flow-anomaly-detector",
   "justhodl-hist-banker",
   "justhodl-ici-flows",
   "justhodl-kill-switch",
   "justhodl-positioning-analog",
+  "justhodl-powell-pivot",
   "justhodl-research-backtest",
   "justhodl-share-flows",
+  "justhodl-theme-cascade-backtest",
   "justhodl-transcript-indexer",
   "ofrapi",
   "treasury-auto-updater"
@@ -139,5 +146,19 @@
   "engines": {
    "justhodl-activist-radar": "the function was already gone from AWS (ops 7940: not found) and data/activist-radar.json was never written; 13D/13G filings are read by justhodl-stakes-harvest and scored by justhodl-activist-13d 2.0.0 and justhodl-activist-filings-scanner. Code moved to aws/lambdas-retired/ so no deploy recreates it."
   }
+ },
+ "switched_off_2026_12_24": {
+  "reason": "Khalid, 2026-12-24 01:36 UTC: \"I think you should fold all the weak pages with little data and we should consolidate the system\"",
+  "engines": {
+   "justhodl-accum-composite": "same job as justhodl-smart-money-footprints (who is buying a stock); its two main inputs are withheld, so it has scored no name. Its one reader, justhodl-market-machine 1.3.0, now reads the footprints",
+   "justhodl-distribution-composite": "the selling side of the same: justhodl-smart-money-footprints shows selling too; no engine reads it",
+   "justhodl-bloomberg-v8": "an older copy of the daily report (justhodl-daily-report-v3); no page and no engine reads data/bloomberg-report.json",
+   "justhodl-powell-pivot": "same job as justhodl-cb-stance and justhodl-fed-speak (the Fed's tone); no page or engine reads it and it has had no speech to compare",
+   "justhodl-chart-vision": "chart patterns come from the engines behind the consolidation and patterns pages; every one of its reads ends in no price data; no engine reads it",
+   "justhodl-flow-anomaly-detector": "fund flows and their extremes come from the ETF banks behind institutional-money.html; its source stopped and it has published an empty list; its one reader, the alert router, treats an empty list as nothing to send",
+   "justhodl-theme-cascade-backtest": "its own words: no predictive validation; no page or engine reads it"
+  },
+  "kept": "every function, its code and every document it wrote stay; nothing is deleted",
+  "way_back": "take the names out of switched_off here and in the plan, set their triggers ENABLED in config/schedule-manifest.json (the fan-out ones back in their tick), and enable the same triggers in AWS: ops 17006 prints each one"
  }
 }
