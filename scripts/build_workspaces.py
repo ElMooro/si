@@ -259,7 +259,8 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
                  "dollar": ("/securities-held-outright.html", "Held outright"), "soma": ("/dollar-indexes.html", "Dollar indexes"), "bofa": ("/dollar-indexes.html", "Dollar indexes")}[which]
         third = {"heatmap": ("/inflows-outflows.html", "Inflows &amp; outflows"), "macro": ("/inflows-outflows.html", "Inflows &amp; outflows"), "flows": ("/universe-heatmap.html", "Universe Heatmap"),
                  "dollar": ("/ice-bofa-indices.html", "ICE BofA"), "soma": ("/ice-bofa-indices.html", "ICE BofA"), "bofa": ("/securities-held-outright.html", "Held outright")}[which]
-        more = '\n    <a href="/em-baskets.html">Emerging &amp; frontier baskets</a>' if which == "dollar" else ""
+        more = {"dollar": '\n    <a href="/em-baskets.html">Emerging &amp; frontier baskets</a>',
+                "soma": '\n    <a href="/fed-buying.html">Fed Treasury buying: today, totals, plan</a>\n    <a href="/treasury-buyers.html">Fed weekly Treasury buying</a>'}.get(which, "")
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>

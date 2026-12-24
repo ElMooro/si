@@ -1,7 +1,8 @@
 /* jh-fed-buying.js 1.0.0 — fed-buying.html. Reads data/fed-buying.json and data/fed-buying/history.json (justhodl-fed-buying):
    what the Federal Reserve bought on the day, its running totals beside what it owns, and the New York Fed's own schedule.
    What is said about "today" is worked out from the visitor's clock in New York time, never from the day the file was written;
-   nothing past the last published line is shown as planned. */
+   nothing past the last published line is shown as planned.
+   jh-reskin-skip: the maturity colours are one hue in even steps and lose that when the site build remaps them. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -123,7 +124,7 @@
     say.push('It has bought ' + usd(T.ytd.bought) + ' this year, against ' + usd(T.ytd.year_ago) + ' by this date last year. It owned ' + usd(all.bn) + ' on ' + dm(o.d) + ', ' + usd(Math.abs(all.w52)) + (all.w52 >= 0 ? ' more' : ' less') + ' than a year before.');
     say.push(next ? 'The published plan has ' + many(ahead.length, 'more purchase') + ' through ' + dm(ahead[ahead.length - 1].r.d) + ', up to ' + usd(left) + ' in all. The next is ' + said(next.r.d) + ', up to ' + usd(next.r.max) + ' of ' + esc(sector(next.r)) + '.' : 'Every purchase on the published schedule is done, so nothing more is planned until the next one comes out' + (p && p.release ? ', expected ' + said(p.release.d) : '') + '.');
     $('fb-read').innerHTML = say.map(function (x) { return '<p>' + x + '</p>'; }).join('');
-    var box = function (h, big, t, s, more) { return '<div class="fb-card"><h3>' + h + '</h3><div class="big">' + big + '</div><div class="t">' + t + '</div><div class="s">' + s + '</div>' + (more || '') + '</div>'; };
+    var box = function (h, big, t, s, more) { return '<div class="fb-card"><div class="h">' + h + '</div><div class="big">' + big + '</div><div class="t">' + t + '</div><div class="s">' + s + '</div>' + (more || '') + '</div>'; };
     var done = q.filter(function (x) { return x.st === 'done'; }), tot = p && p.total;
     $('fb-hero').innerHTML =
       box('The day', now.big, now.t, now.s, L && L.d !== S.now.d ? '<div class="pair"><span>Last: ' + dm(L.d) + '</span><b>' + usd(L.bought || L.sold) + (L.bought ? '' : ' sold') + '</b></div>' : '') +
