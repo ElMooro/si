@@ -27,6 +27,7 @@
      of a stock's own sheet. tabs: {id, label, docs: [paths], html(docs, L)}; lazy: {id: [path, fn(doc) -> list or lists]};
      parts: {path(ticker), html(ticker, docs, L)}. */
   var EXTRA = { tabs: [], lazy: {}, parts: [] };
+  EXTRA.after = {};                    // {tab: [{docs, html}]}: what a later file adds at the foot of a tab, or at the head of a sheet ("m")
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function isNum(v) { return typeof v === "number" && isFinite(v); }
@@ -69,6 +70,7 @@
       case "bp": return [isNum(v) ? (v < 0 ? MINUS : v > 0 ? "+" : "") + Math.abs(v).toFixed(1) + " bp" : DASH, sign(v)];
       case "pctn": return [pctSigned(v, 1), ""];            /* a change that is not money in or out: signed, in ink */
       case "pp": return [isNum(v) ? (v < 0 ? MINUS : v > 0 ? "+" : "") + Math.abs(v).toFixed(2) + " pt" : DASH, ""];
+      case "score": return [isNum(v) ? (v < 0 ? MINUS : v > 0 ? "+" : "") + Math.abs(v).toFixed(0) : DASH, sign(v)];      /* a reading from -100 to +100 */
       case "px": return [isNum(v) ? "$" + trim(v.toFixed(2)) : DASH, ""];
       case "date": return [v ? day(v) : DASH, ""];
       case "run": return [isNum(v) && v !== 0 ? Math.abs(v) + (Math.abs(v) === 1 ? " day " : " days ") + (v > 0 ? "in" : "out") : DASH, sign(v)];
@@ -103,7 +105,8 @@
   function shown(g) { var rows = filtered(g.rows, g.q); return g.sort ? sorted(rows, g.sort.j, g.sort.dir, g.cols[g.sort.j].kind) : rows; }
 
   /* A list: a title, a few rows, and - opened - the whole of it with search, sorting on every column and a file.
-     g = {id, title, sub, cols: [{label, kind, open}], rows, sort: {j, dir}, q, open (bool), more (rows drawn), unit, note} */
+     g = {id, title, sub, cols: [{label, kind, open}], rows, sort: {j, dir}, q, open (bool), more (rows drawn), unit, note,
+          pin: rows that stay on top whatever the sort (the S&P 500)} */
   function gridHtml(g) {
     var all = shown(g), open = !!g.open, cap = open ? (g.more || PAGE) : (g.short || SHORT), rows = all.slice(0, cap);
     var h = '<div class="im-card' + (open ? " open" : "") + '" data-im-grid="' + esc(g.id) + '">';
@@ -119,11 +122,11 @@
       var on = g.sort && g.sort.j === j, left = !c.kind || c.kind === "text" || c.kind === "list" || c.kind === "status" || c.kind === "date";
       return '<th class="' + (left ? "l" : "r") + '" aria-sort="' + (on ? (g.sort.dir === "asc" ? "ascending" : "descending") : "none") + '"' + (c.tip ? ' title="' + esc(c.tip) + '"' : "") +
         '><button type="button" data-im-sort="' + esc(g.id) + '" data-j="' + j + '">' + esc(c.label) + (on ? (g.sort.dir === "asc" ? " ▲" : " ▼") : "") + "</button></th>";
-    }).join("") + "</tr></thead><tbody>" + rows.map(function (r) {
-      return "<tr>" + g.cols.map(function (c, j) {
+    }).join("") + "</tr></thead><tbody>" + (g.pin || []).concat(rows).map(function (r, i) {
+      return (i < (g.pin || []).length ? '<tr class="im-pin">' : "<tr>") + g.cols.map(function (c, j) {
         var cv = cell(c.kind, r[j]), left = !c.kind || c.kind === "text" || c.kind === "list" || c.kind === "status" || c.kind === "date";
         var inner = esc(cv[0]);
-        if (c.open && r[c.key == null ? j : c.key] != null && r[c.key == null ? j : c.key] !== "") inner = '<button type="button" class="im-link" data-im-open="' + c.open + ":" + esc(r[c.key == null ? j : c.key]) + '">' + inner + "</button>";
+        if (c.open && i >= (g.pin || []).length && r[c.key == null ? j : c.key] != null && r[c.key == null ? j : c.key] !== "") inner = '<button type="button" class="im-link" data-im-open="' + c.open + ":" + esc(r[c.key == null ? j : c.key]) + '">' + inner + "</button>";
         return '<td class="' + (left ? "l" : "r") + (cv[1] ? " " + cv[1] : "") + '">' + inner + "</td>";
       }).join("") + "</tr>";
     }).join("") + (rows.length ? "" : '<tr><td class="l im-none" colspan="' + g.cols.length + '">' + (g.rows.length ? "Nothing matches." : "None this period.") + "</td></tr>") + "</tbody></table></div>";
@@ -218,7 +221,8 @@
   function board(id, title, sub, list, sortJ, dir, extra) {
     var L = lead(STOCK_COLS, (list || []).map(stockRow), sortJ, 2);
     var g = { id: id, title: title, sub: sub, cols: L.cols, rows: L.rows, sort: { j: L.j, dir: dir || "desc" }, unit: "names" };
-    if (extra) for (var k in extra) g[k] = extra[k];
+    if (extra) for (var k in extra) if (k !== "sp") g[k] = extra[k];
+    if (extra && extra.sp) g.pin = lead(STOCK_COLS, [stockRow(extra.sp)], sortJ, 2).rows;       // the S&P 500 first: the funds that track it, taken together
     return g;
   }
   var LIFE_COLS = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Holders now", kind: "int" }, { label: "Holders before", kind: "int" }, { label: "Held now", kind: "usd" }, { label: "Held before", kind: "usd" }, { label: "Industry" }];
@@ -231,17 +235,17 @@
   function managerRow(m) { return [m.name, m.value, m.n, m.bought, m.sold, m.net, m.new, m.closed, m.added, m.cut, m.top_buy, m.top_sell, m.filed, m.cik]; }
 
   function institutionsLists(H) {
-    var b = H.boards || {}, out = [];
-    out.push(board("i-bought", "Bought most", "net dollars, managers in both quarters", b.bought, 2, "desc"));
-    out.push(board("i-sold", "Sold most", "net dollars, managers in both quarters", b.sold, 2, "asc"));
-    out.push(board("i-new", "Most new positions", "managers that hold it now and did not before", b.new_positions, 7, "desc"));
-    out.push(board("i-closed", "Most closed positions", "managers that held it before and do not now", b.closed_positions, 8, "desc"));
-    out.push(board("i-up", "Holders rising", "count of managers holding it, against the quarter before", b.holders_up, 6, "desc"));
-    out.push(board("i-down", "Holders falling", "count of managers holding it, against the quarter before", b.holders_down, 6, "asc"));
-    out.push(board("i-etfb", "ETFs institutions bought", "net dollars", b.etfs_bought, 2, "desc"));
-    out.push(board("i-etfs", "ETFs institutions sold", "net dollars", b.etfs_sold, 2, "asc"));
-    out.push(board("i-held", "Held by the most managers", "", b.most_held, 5, "desc"));
-    out.push(board("i-large", "Largest positions of all managers together", "", b.largest, 11, "desc"));
+    var b = H.boards || {}, out = [], sp = { sp: H.sp500 };
+    out.push(board("i-bought", "Bought most", "net dollars, managers in both quarters", b.bought, 2, "desc", sp));
+    out.push(board("i-sold", "Sold most", "net dollars, managers in both quarters", b.sold, 2, "asc", sp));
+    out.push(board("i-new", "Most new positions", "managers that hold it now and did not before", b.new_positions, 7, "desc", sp));
+    out.push(board("i-closed", "Most closed positions", "managers that held it before and do not now", b.closed_positions, 8, "desc", sp));
+    out.push(board("i-up", "Holders rising", "count of managers holding it, against the quarter before", b.holders_up, 6, "desc", sp));
+    out.push(board("i-down", "Holders falling", "count of managers holding it, against the quarter before", b.holders_down, 6, "asc", sp));
+    out.push(board("i-etfb", "ETFs institutions bought", "net dollars", b.etfs_bought, 2, "desc", sp));
+    out.push(board("i-etfs", "ETFs institutions sold", "net dollars", b.etfs_sold, 2, "asc", sp));
+    out.push(board("i-held", "Held by the most managers", "", b.most_held, 5, "desc", sp));
+    out.push(board("i-large", "Largest positions of all managers together", "", b.largest, 11, "desc", sp));
     return out;
   }
   function optionLists(H) {
@@ -332,9 +336,10 @@
   var HOLDER_COLS = [{ label: "Manager", open: "m", key: 7 }, { label: "Shares", kind: "sh" }, { label: "Worth", kind: "usd" }, { label: "Change, shares", kind: "shs" }, { label: "Change", kind: "pcts" }, { label: "Change, dollars", kind: "usds" }, { label: "What", kind: "status" }];
   function holderRows(list) { return (list || []).map(function (h) { return [h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[0]]; }); }
   function tickerLists(T) {
-    return [{ id: "t-hold", title: "Largest holders", sub: quarter(T.period), cols: HOLDER_COLS, rows: holderRows(T.holders), sort: { j: 1, dir: "desc" }, unit: "managers", short: 10 },
+    return [].concat((T.followed || []).length ? [{ id: "t-big", title: "The big names in it", sub: "followed managers that hold it or left it", cols: HOLDER_COLS, rows: holderRows(T.followed), sort: { j: 2, dir: "desc" }, unit: "managers", short: 10,
+      note: "Banks and index houses hold mostly for clients and indexes." }] : [], [{ id: "t-hold", title: "Largest holders", sub: quarter(T.period), cols: HOLDER_COLS, rows: holderRows(T.holders), sort: { j: 1, dir: "desc" }, unit: "managers", short: 10 },
       { id: "t-buy", title: "Largest buyers", sub: "against " + quarter(T.prior), cols: HOLDER_COLS, rows: holderRows(T.buyers), sort: { j: 5, dir: "desc" }, unit: "managers" },
-      { id: "t-sell", title: "Largest sellers", sub: "against " + quarter(T.prior), cols: HOLDER_COLS, rows: holderRows(T.sellers), sort: { j: 5, dir: "asc" }, unit: "managers" }];
+      { id: "t-sell", title: "Largest sellers", sub: "against " + quarter(T.prior), cols: HOLDER_COLS, rows: holderRows(T.sellers), sort: { j: 5, dir: "asc" }, unit: "managers" }]);
   }
   function tickerTiles(T) {
     var s = T.summary;
@@ -362,10 +367,13 @@
   var MHOLD_COLS = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Industry" }, { label: "Shares", kind: "sh" }, { label: "Worth", kind: "usd" }, { label: "Of the book", kind: "pct" }, { label: "Change, shares", kind: "shs" }, { label: "Change", kind: "pcts" },
     { label: "Change, dollars", kind: "usds" }, { label: "What", kind: "status" }];
   function managerLists(M) {
+    var opt = (M.options || []).filter(function (o) { return o[2] || o[4] || o[6] || o[7]; });
     return [{ id: "m-hold", title: "Largest positions", sub: quarter(M.period), cols: MHOLD_COLS, rows: M.holdings || [], sort: { j: 4, dir: "desc" }, unit: "positions", short: 12 },
       { id: "m-buy", title: "Largest buys", sub: "against " + quarter(M.prior), cols: MHOLD_COLS, rows: M.buys || [], sort: { j: 8, dir: "desc" }, unit: "positions" },
-      { id: "m-sell", title: "Largest sales", sub: "against " + quarter(M.prior), cols: MHOLD_COLS, rows: M.sells || [], sort: { j: 8, dir: "asc" }, unit: "positions" }];
+      { id: "m-sell", title: "Largest sales", sub: "against " + quarter(M.prior), cols: MHOLD_COLS, rows: M.sells || [], sort: { j: 8, dir: "asc" }, unit: "positions" }].concat(opt.length ? [{ id: "m-opt", title: "Puts and calls", sub: "listed options it reports, sized by the shares they cover", cols: MOPT_COLS,
+        rows: opt.map(function (o) { return [o[0], o[1], o[3], o[5], o[6], o[7], o[2], o[4]]; }), sort: { j: 2, dir: "desc" }, unit: "names", note: "Not what was paid for them, and a 13F does not say whether an option is bought to protect a holding or as a bet." }] : []);
   }
+  var MOPT_COLS = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Under puts", kind: "usd" }, { label: "Under calls", kind: "usd" }, { label: "Puts before", kind: "usd" }, { label: "Calls before", kind: "usd" }, { label: "Shares, puts", kind: "sh" }, { label: "Shares, calls", kind: "sh" }];
   var FHOLD_COLS = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Weight", kind: "pct" }, { label: "Shares", kind: "sh" }, { label: "Worth", kind: "usd" }];
   var FCHG_COLS = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Now", kind: "sh" }, { label: "Before", kind: "sh" }, { label: "Change", kind: "shs" }, { label: "Dollars", kind: "usds" }, { label: "What", kind: "status" }];
   function fundLists(F) {
@@ -504,7 +512,7 @@
           tile("They hold", money(S.etf_value_usd), shares(S.etf_shares) + " shares") + tile("Of its shares", isNum(S.pct_of_shares_out) ? pct(S.pct_of_shares_out, 2) : DASH, "held by US-listed funds") + "</div>" + L(stockFundsList(S));
       }
       h += more;
-      h += '<p class="im-note">More on this name: <a href="/insider-clusters.html">insiders</a> · <a href="/13f.html">the 18 managers’ 13F book</a> · <a href="/short-interest-research.html">short interest</a> · <a href="/why.html?ticker=' + encodeURIComponent(sh.id) + '">research</a></p>';
+      h += '<p class="im-note">More on this name: <a href="/institutional-money.html?tab=insiders">insiders</a> · <a href="/13f.html">the 18 managers’ 13F book</a> · <a href="/short-interest-research.html">short interest</a> · <a href="/why.html?ticker=' + encodeURIComponent(sh.id) + '">research</a></p>';
       return h;
     }
     return h;
@@ -525,6 +533,7 @@
   }
 
   var STYLE = ".im-t td.in,.im-big.in{color:#7db3f2}.im-t td.out,.im-big.out{color:#f0946a}" +
+    ".im-t tr.im-pin td{background:#121a26;font-weight:600;border-bottom:1px solid #2b3850}" +
     ".im-sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 14px;vertical-align:baseline}.im-sw:first-child{margin-left:0}" +
     ".im-sw.im-hatch{background:repeating-linear-gradient(45deg," + OUT + " 0 3px,rgba(217,89,38,.35) 3px 6px);outline:0.6px solid " + OUT + "}";
 
@@ -562,7 +571,8 @@
       var h = '<div class="im-tabs" role="tablist">' + tabs.map(function (t) {
         return '<button type="button" role="tab" class="im-tab' + (!st.sheet && st.tab === t[0] ? " on" : "") + '" aria-selected="' + (!st.sheet && st.tab === t[0]) + '" data-im-tab="' + t[0] + '">' + esc(t[1]) + "</button>";
       }).join("") + "</div>";
-      h += '<div class="im-body">' + (st.sheet ? sheetHtml(st.sheet, st.docs, listHtml) : extra ? extra.html(st.docs, listHtml) : st.tab === "flows" ? flowsHtml(st.docs["data/etf-universe.json"], listHtml) : st.tab === "look" ? lookHtml(st.docs["data/etf-universe.json"], listHtml) : institutionsHtml(st.docs["data/institutions.json"], listHtml)) + "</div>";
+      h += '<div class="im-body">' + (st.sheet ? sheetHtml(st.sheet, st.docs, listHtml) : extra ? extra.html(st.docs, listHtml) : st.tab === "flows" ? flowsHtml(st.docs["data/etf-universe.json"], listHtml) : st.tab === "look" ? lookHtml(st.docs["data/etf-universe.json"], listHtml) : institutionsHtml(st.docs["data/institutions.json"], listHtml)) +
+        (st.sheet ? "" : (EXTRA.after[st.tab] || []).map(function (x) { return x.html(st.docs, listHtml) || ""; }).join("")) + "</div>";
       view.innerHTML = h;
       Object.keys(LAZY).forEach(function (id) { if (st.loaded && st.loaded[id]) fillLazy(id); });
       if (keepScroll) win.scrollTo(0, y);
@@ -576,7 +586,8 @@
     function showTab(id) {
       st.tab = id; st.sheet = null; url(); render();
       var x = EXTRA.tabs.filter(function (t) { return t.id === id; })[0];
-      if (x && x.docs.some(function (p) { return st.docs[p] === undefined; })) Promise.all(x.docs.map(get)).then(function () { if (!st.sheet && st.tab === id) render(); });
+      var need = (x ? x.docs : []).concat.apply(x ? x.docs : [], (EXTRA.after[id] || []).map(function (y) { return y.docs; }));
+      if (need.some(function (p) { return st.docs[p] === undefined; })) Promise.all(need.map(get)).then(function () { if (!st.sheet && st.tab === id) render(); });
     }
     function redraw(id) {
       var g = st.lists[id], el = view.querySelector('[data-im-grid="' + id + '"]');
@@ -670,7 +681,7 @@
     });
   }
 
-  return { addTab: function (x) { EXTRA.tabs.push(x); }, addLazy: function (id, path, fn) { EXTRA.lazy[id] = [path, fn]; }, addPart: function (x) { EXTRA.parts.push(x); },
+  return { addTab: function (x) { EXTRA.tabs.push(x); }, addLazy: function (id, path, fn) { EXTRA.lazy[id] = [path, fn]; }, addPart: function (x) { EXTRA.parts.push(x); }, addAfter: function (tab, x) { (EXTRA.after[tab] = EXTRA.after[tab] || []).push(x); },
     key: key, pairsHtml: pairsHtml, lazyHtml: lazyHtml, isNum: isNum, sign: sign, group: group, hatch: hatch, INK: INK, MUTE: MUTE, DIM: DIM, LINE: LINE,
     mount: mount, chartSymbol: chartSymbol, askedSymbol: askedSymbol, institutionsHtml: institutionsHtml, flowsHtml: flowsHtml, lookHtml: lookHtml, sheetHtml: sheetHtml, esc: esc, compact: compact, money: money, moneySigned: moneySigned, count: count, countSigned: countSigned, shares: shares, pct: pct, pctSigned: pctSigned, day: day, quarter: quarter,
     cell: cell, sorted: sorted, filtered: filtered, csv: csv, shown: shown, gridHtml: gridHtml, pairBars: pairBars, signedBars: signedBars, columns: columns, tile: tile,

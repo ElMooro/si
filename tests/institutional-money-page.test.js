@@ -295,7 +295,7 @@ test('the page: one script of its own, the ticker box, the desk block left to it
   assert.ok(/<script src="\/jh-institutional-money\.js\?v=\d{8}[a-z]"><\/script>/.test(PAGE) && PAGE.includes('window.JHInstitutionalMoney.mount(window)'));
   assert.ok(PAGE.includes('<form id="im-find" data-jh-chrome="1"') && PAGE.includes('id="im-ticker"') && PAGE.includes('<div id="im-view" data-jh-chrome="1">'));
   for (const s of ['/jh-nav-drawer.js', '/jh-page-ai.js', '/sidebar.js']) assert.ok(PAGE.includes('src="' + s + '"'), s);
-  for (const href of ['/13f.html', '/inflows-outflows.html', '/global-flow-desk.html', '/insider-clusters.html', '/leaders.html', '/chart.html']) {
+  for (const href of ['/13f.html', '/inflows-outflows.html', '/global-flow-desk.html', '/who-buys.html', '/hf-crowding.html', '/smart-money-footprints.html', '/etf-holdings-desk.html', '/leaders.html', '/chart.html']) {
     assert.ok(PAGE.includes('href="' + href + '"'), href);
     assert.ok(fs.existsSync(path.join(ROOT, href.slice(1))), href + ' is a page of the site');
   }
@@ -307,5 +307,5 @@ test('the page: one script of its own, the ticker box, the desk block left to it
   assert.ok(!/cusip|isin\b/i.test(SRC.replace(/same_security_new_cusip/g, '')), 'no identifier is asked for or shown');
   assert.ok(SRC.includes('"/chart.html?s="') || SRC.includes("'/chart.html?s='") || SRC.includes('href="/chart.html?s='), 'a ticker opens on the chart');
   assert.ok(SRC.includes('win.top.jhOpenSymbol'), 'inside the chart\'s overlay the chart itself changes symbol');
-  for (const href of ['/insider-clusters.html', '/13f.html', '/short-interest-research.html', '/why.html']) assert.ok(fs.existsSync(path.join(ROOT, href.slice(1))), href);
+  for (const href of ['/13f.html', '/short-interest-research.html', '/why.html']) assert.ok(fs.existsSync(path.join(ROOT, href.slice(1))), href);
 });
