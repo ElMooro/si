@@ -1,0 +1,41 @@
+# Load the whole Sharadar history (stocks and funds incl. delisted, financials as first reported, insider trades, 13F
+# holders) from Sharadar's bulk files into the private bank. Runs again each month: a split or dividend changes a
+# stock's whole past of adjusted prices. The daily engine justhodl-sharadar-bank keeps the bank current in between.
+# Prints counts only; the data is licensed to the owner and never leaves the private bank.
+name: Sharadar history
+on:
+  schedule:
+    - cron: '20 6 2 * *'
+  workflow_dispatch:
+    inputs:
+      tables:
+        description: 'Tables, space separated (blank = all): TICKERS SP500 ACTIONS EVENTS SF3A SF3B SF2 SF1 DAILY SFP SEP SF3'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: sharadar-history
+  cancel-in-progress: false
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Load
+        env:
+          TABLES: ${{ github.event.inputs.tables }}
+        run: |
+          case "$TABLES" in *[!A-Z0-9\ ]*) echo "bad table list"; exit 1;; esac
+          python3 scripts/sharadar_history.py $TABLES

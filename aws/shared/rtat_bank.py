@@ -1,6 +1,6 @@
 """Nasdaq Retail Trading Activity Tracker (NDAQ/RTAT) bank.
 
-Khalid subscribed to the premium tracker on 2026-12-15 (Nasdaq Data Link, same key as Sharadar:
+Khalid subscribed to the premium tracker on 2026-12-15 (Nasdaq Data Link, key in
 Parameter Store /justhodl/nasdaq-datalink/api-key). Licensed data: the raw rows stay PRIVATE.
 
   rtat-bank/d/<YYYY-MM-DD>.json.gz   one trading day  {"date", "t": [tickers], "a": [activity], "s": [sentiment]}
@@ -22,9 +22,7 @@ import os
 import urllib.parse
 from datetime import date
 
-import sharadar_bank as SB   # key() from Parameter Store, _get() with retries, export streaming helpers
-
-SB.CALLER["v"] = "rtat"      # ndl_limit daily cap for the retail engine
+import ndl_client as SB   # key() from Parameter Store, _get() with retries, export streaming helpers (Nasdaq's own service)
 
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 API = "https://data.nasdaq.com/api/v3/datatables/NDAQ/"
@@ -94,13 +92,7 @@ def access():
 
 def export_rows(params, wait_s=900):
     """Bulk export of NDAQ/RTAT filtered by params (zipped CSV, streamed): yields dict rows."""
-    old = SB.API
-    SB.API = API
-    try:
-        for row in SB.export_rows("RTAT", params, wait_s=wait_s):
-            yield row
-    finally:
-        SB.API = old
+    yield from SB.export_rows("RTAT", params, wait_s=wait_s)
 
 
 # ---------------------------------------------------------------- rows -> day documents

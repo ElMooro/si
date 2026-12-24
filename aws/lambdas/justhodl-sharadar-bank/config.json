@@ -4,7 +4,7 @@
  "timeout": 900,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Khalid's Sharadar (Nasdaq Data Link) in a private bank: stocks, funds incl. delisted, S&P 500 members by date, actions, as-first-reported financials; loads the history itself once the key opens prices. Public data/sharadar.json = counts only.",
+ "description": "Khalid's Sharadar bundle (sharadar.com) in a private bank: stocks and funds incl. delisted, S&P 500 members by date, as-first-reported financials, insider trades, 13F holders; kept current daily. Public data/sharadar.json = counts only.",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },

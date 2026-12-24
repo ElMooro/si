@@ -1,6 +1,6 @@
 """justhodl-sharadar-bank: the private bank stays private, point-in-time reads have no look-ahead, and a key that
 does not open this month's prices banks nothing."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 import gzip
 import json
@@ -15,7 +15,11 @@ import sharadar_bank as B  # noqa: E402
 import sharadar_pit as PIT  # noqa: E402
 import lambda_function as E  # noqa: E402
 
-B._KEY["v"] = ""          # tests never reach Parameter Store or Nasdaq
+import sharadar_api as SA  # noqa: E402
+
+SA._KEY["v"] = ""         # tests never reach Parameter Store or Sharadar
+sys.path.insert(0, str(HERE.parents[3] / "scripts"))
+import sharadar_history as H  # noqa: E402
 
 
 class Body:
@@ -68,6 +72,17 @@ def fake_query(table, params, per_page=10000, max_pages=200):
                       "volume": 100, "closeadj": 1.5, "closeunadj": 1.5} for d in (14, 15)])
     if table == "DAILY":
         return iter([{"date": "2026-12-15", "ticker": "AAPL", "marketcap": 4000000, "pe": 35.2}])
+    if table == "EVENTS":
+        return iter([{"date": "2026-12-15", "ticker": "AAPL", "eventcodes": "22|91"}])
+    if table == "SF2":
+        return iter([{"ticker": "AAPL", "filingdate": "2026-12-15", "formtype": "4", "ownername": "DOE JANE", "rownum": "1",
+                      "transactioncode": "P", "transactionshares": 100, "transactionvalue": 27777}])
+    if table in ("SF3A", "SF3B"):
+        d = params["date.gte"]
+        if d != "2026-09-30":
+            return iter([])
+        r = {"calendardate": d, "ticker": "AAPL", "investorid": "7", "shrholders": 5555, "shrvalue": 3131313}
+        return iter([r])
     if table == "SF1":
         if params.get("dimension") == "ARQ":
             return iter([{"dimension": "ARQ", "ticker": "AAPL", "calendardate": "2026-09-30", "datekey": "2026-10-30",
@@ -76,19 +91,6 @@ def fake_query(table, params, per_page=10000, max_pages=200):
                           "revenue": "90"}])
         return iter([])
     return iter([])
-
-
-def fake_export(table, params, wait_s=900):
-    if table == "ACTIONS":
-        return iter([{"date": "2001-03-01", "action": "split", "ticker": "AAPL", "value": "2"}])
-    if table == "SF1":
-        y = params["calendardate.gte"][:4]
-        return iter([{"dimension": params["dimension"], "ticker": t, "calendardate": "%s-12-31" % y,
-                      "datekey": "%s-02-01" % (int(y) + 1), "revenue": "7"} for t in ("MSFT", "GONE")])
-    day = params["date.gte"]
-    t = {"SEP": "GONE", "SFP": "SPY", "DAILY": "AAPL"}[table]
-    return iter([{"date": day, "ticker": t, "open": 1, "high": 2, "low": 0.5, "close": 1.25, "volume": 3,
-                  "closeadj": 1.25, "closeunadj": 1.25, "marketcap": 9}])
 
 
 class Bank(unittest.TestCase):
@@ -106,21 +108,28 @@ class Bank(unittest.TestCase):
         self.assertEqual(sorted(s3.o), ["data/sharadar.json", "sharadar-bank/_state.json"])
         self.assertEqual(s3.doc("data/sharadar.json")["access"], "sample")
 
+    def paid(self, s3, now=NOW):
+        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query):
+            return E.run(now, s3)
+
     def test_paid_run(self):
         s3 = FakeS3()
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
-                patch.object(B, "export_rows", side_effect=fake_export):
-            out = E.run(NOW, s3)
+        out = self.paid(s3)
+        self.assertEqual({k: v for k, v in out["steps"].items() if "error" in v}, {})
         for k in s3.o:
             self.assertTrue(k.startswith("sharadar-bank/") or k == "data/sharadar.json", k)
         pub = json.dumps(s3.doc("data/sharadar.json"))
-        self.assertNotIn("4000000", pub)
-        self.assertNotIn("1.5", pub)
+        for secret in ("4000000", "1.5", "5555", "3131313", "27777", "DOE JANE"):
+            self.assertNotIn(secret, pub)
         self.assertEqual(s3.doc("sharadar-bank/sep/d/2026/2026-12-15.json.gz")["AAPL"][3], 1.5)
         self.assertEqual(s3.doc("sharadar-bank/daily/d/2026/2026-12-15.json.gz")["AAPL"][0], 4000000)
-        self.assertEqual(len(s3.doc("sharadar-bank/dead/GONE.json.gz")["bars"]), 29 * 4 + 2)   # daily step 2 + history 116
+        self.assertEqual(len(s3.doc("sharadar-bank/dead/GONE.json.gz")["bars"]), 2)
         self.assertEqual(out["steps"]["sep"]["last_day"], "2026-12-15")
         self.assertEqual(s3.doc("sharadar-bank/_state.json")["sep_last_day"], "2026-12-15")
+        self.assertEqual(len(s3.doc("sharadar-bank/sf2/m/2026-12.json.gz")["rows"]), 1)
+        q = s3.doc("sharadar-bank/sf3a/2026-09-30.json.gz")
+        self.assertEqual(q["rows"][0][q["columns"].index("shrholders")], 5555)
+        self.assertEqual(out["steps"]["sf3b"]["last_quarter"], "2026-09-30")
 
         # point in time
         self.assertEqual(PIT.members_on("2026-12-15", s3), ["AAPL", "NEWCO"])
@@ -132,93 +141,102 @@ class Bank(unittest.TestCase):
         self.assertIsNone(PIT.financials_known("AAPL", "2026-07-01", s3))
         self.assertEqual(PIT.dead_bars("GONE", s3)[-1][4], 0.6)
 
-        # a second run merges, it does not re-bank dead names
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
-                patch.object(B, "export_rows", side_effect=fake_export) as ex:
-            out2 = E.run(NOW, s3)
-        ex.assert_not_called()                                   # history already loaded: no more bulk exports
-        self.assertEqual(out2["steps"]["backfill"], {"done_at": s3.doc("sharadar-bank/_state.json")["backfill"]["done_at"]})
+        # a second run merges: no row twice, no dead name banked again
+        out2 = self.paid(s3)
         self.assertEqual(out2["steps"]["dead"]["banked_now"], 0)
-        self.assertEqual([x[2] for x in s3.doc("sharadar-bank/actions.json.gz")["rows"]], ["AAPL", "GONE"])   # history merged in, recent kept
+        self.assertEqual(len(s3.doc("sharadar-bank/sf2/m/2026-12.json.gz")["rows"]), 1)
+        self.assertEqual(len(s3.doc("sharadar-bank/actions.json.gz")["rows"]), 1)
 
-
-    def test_key_check_status_only(self):
-        for res, want, locked in (((200, b'{"datatable":{"data":[["2026-12-15","AAPL",0.1,2]]}}'), "open", False),
-                                  ((429, b'{"quandl_error":{"message":"...account has temporarily been disabled"}}'),
-                                   "account locked", True),
-                                  ((403, b"{}"), "not in the subscription", False)):
-            st = {}
-            with patch.object(B, "key", return_value="k"), patch.object(B, "_get", return_value=res):
-                kc = E.key_check(st, "paid" if want == "open" else "none", NOW)
-            self.assertEqual((kc["retail_tracker"], kc["account_locked"]), (want, locked))
-            self.assertNotIn("AAPL", json.dumps(st))             # status only, never a figure
-            self.assertEqual("retail_tracker" in st["key_first_open"], want == "open")
-            self.assertEqual("sharadar" in st["key_first_open"], want == "open")
-
-    def test_history_loads_by_itself(self):
+    def test_one_failing_table_does_not_stop_the_rest(self):
         s3 = FakeS3()
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
-                patch.object(B, "export_rows", side_effect=fake_export):
+
+        def q(table, params, **kw):
+            if table == "SFP":
+                raise RuntimeError("Sharadar HTTP 500 on SFP")
+            return fake_query(table, params)
+        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=q):
             out = E.run(NOW, s3)
-        bf = s3.doc("sharadar-bank/_state.json")["backfill"]
-        self.assertEqual(out["steps"]["backfill"]["pieces_left"], 0)
-        self.assertTrue(bf["done_at"])
-        self.assertEqual(bf["sep_years"], list(range(1998, 2027)))           # same marks ops 8002 reads
-        self.assertTrue(bf["sf1_arq"] and bf["sf1_ary"])
-        self.assertEqual(bf["sep_quarters"], {})
-        self.assertEqual(s3.doc("sharadar-bank/sep/d/1998/1998-07-01.json.gz")["GONE"][3], 1.25)
-        self.assertEqual(s3.doc("sharadar-bank/daily/d/2005/2005-10-01.json.gz")["AAPL"][0], 9)
-        self.assertEqual(len(s3.doc("sharadar-bank/dead/GONE.json.gz")["bars"]), 29 * 4 + 2)
-        self.assertEqual(sorted(s3.doc("sharadar-bank/sf1/t/MSFT.json.gz")["years"])[0], "1998-12-31")
-        pub = s3.doc("data/sharadar.json")
-        self.assertNotIn("1.25", json.dumps(pub))
-        self.assertTrue(pub["backfill"]["done_at"])
-        for k in s3.o:
-            self.assertTrue(k.startswith("sharadar-bank/") or k == "data/sharadar.json", k)
+        self.assertIn("error", out["steps"]["sfp"])
+        self.assertEqual(out["steps"]["daily"]["last_day"], "2026-12-15")
+        self.assertIn("sfp", s3.doc("data/sharadar.json")["errors"])
 
-    def test_history_piece_at_a_time(self):
-        s3 = FakeS3()
-        clock = [1000.0]
+    def test_missed_days_are_caught_up(self):
+        s3, asked = FakeS3(), []
+        B.save_state(s3, {"sep_last_day": "2026-11-20", "sfp_last_day": "2026-12-15", "daily_last_day": "2026-12-15"})
 
-        def tick():
-            clock[0] += 25.0                                      # every look at the clock costs 25 s
-            return clock[0]
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
-                patch.object(B, "export_rows", side_effect=fake_export), patch.object(E.time, "time", side_effect=tick):
-            out = E.run(NOW, s3)
-        bk = out["steps"]["backfill"]
-        self.assertGreater(bk["pieces_now"], 0)
-        self.assertGreater(bk["pieces_left"], 300)
-        bf = s3.doc("sharadar-bank/_state.json")["backfill"]
-        self.assertTrue(bf["reference"])
-        self.assertNotIn("done_at", bf)
-        # newest year first, and a fresh run picks up where this one stopped
-        self.assertIn(2026, bf.get("sf1_arq_years") or [])
-        self.assertNotIn(1998, bf.get("sf1_arq_years") or [])
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
-                patch.object(B, "export_rows", side_effect=fake_export):
-            out2 = E.run(NOW, s3)
-        self.assertEqual(out2["steps"]["backfill"]["pieces_left"], 0)
-        self.assertEqual(out2["steps"]["backfill"]["pieces_now"], bk["pieces_left"])
+        def q(table, params, **kw):
+            asked.append((table, params.get("date.gte")))
+            return fake_query(table, params)
+        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=q):
+            E.run(NOW, s3)
+        self.assertIn(("SEP", "2026-11-20"), asked)
 
-    def test_export_not_ready_keeps_progress(self):
-        s3 = FakeS3()
-        calls = []
+    def test_quarter_ends(self):
+        self.assertEqual(E.quarter_ends(date(2026, 12, 24), 2), ["2026-09-30", "2026-06-30"])
+        self.assertEqual(E.quarter_ends(date(2027, 1, 2), 2), ["2026-12-31", "2026-09-30"])
 
-        def flaky(table, params, wait_s=900):
-            calls.append(table)
-            if len(calls) > 3:
-                raise RuntimeError("SEP export not ready after 300s")
-            return fake_export(table, params, wait_s)
-        with patch.object(B, "access", return_value="paid"), patch.object(B, "query", side_effect=fake_query), \
-                patch.object(B, "export_rows", side_effect=flaky):
-            out = E.run(NOW, s3)
-        self.assertIn("not ready", out["steps"]["backfill"]["error"])
-        bf = s3.doc("sharadar-bank/_state.json")["backfill"]
-        self.assertTrue(bf["reference"])
-        self.assertEqual(bf["sf1_arq_years"], [2026])                    # finished pieces are kept
-        self.assertNotIn("done_at", bf)
-        self.assertIn("not ready", s3.doc("data/sharadar.json")["errors"]["backfill"])
+
+class Client(unittest.TestCase):
+    """sharadar_api: its own window and names, pages to the end, stops for good at a refusal, key never sent on."""
+
+    def setUp(self):
+        SA._S.update(last=0.0, blocked=None)
+
+    def test_rows(self):
+        got = []
+
+        def call(table, params, **kw):
+            got.append(params)
+            n = 2 if params["skip"] == 0 else 1
+            return json.dumps({"data": [{"ticker": "AAPL", "date": "2026-10-30"}] * n}).encode()
+        with patch.object(SA, "call", side_effect=call):
+            r = list(SA.rows("SF1", {"dimension": "ARQ", "date.gte": "2026-01-01"}, per_page=2))
+        self.assertEqual((len(r), r[0]["datekey"]), (3, "2026-10-30"))
+        self.assertEqual((got[0]["from"], got[1]["skip"]), ("2026-01-01", 2))
+        self.assertIn("to", got[0])                       # their default is the prior day: always named here
+        self.assertEqual(SA.old_names("TICKERS", {"table": "stocks"})["table"], "SEP")
+        self.assertEqual(SA.old_names("TICKERS", {"table": "SEP"})["table"], "SEP")
+
+    def test_refusal_stops_every_later_call(self):
+        import io
+        import urllib.error
+        n = []
+
+        def refuse(url, timeout):
+            n.append(url)
+            raise urllib.error.HTTPError(url, 429, "x", {}, io.BytesIO(b"slow down k123"))
+        with patch.object(SA, "key", return_value="k123"), patch.object(SA, "_open", side_effect=refuse), patch.object(SA, "GAP_S", 0):
+            for _ in range(3):
+                with self.assertRaises(SA.Blocked) as e:
+                    SA.call("SEP", {})
+                self.assertNotIn("k123", str(e.exception))
+        self.assertEqual(len(n), 1)
+
+    def test_key_does_not_follow_the_redirect(self):
+        import urllib.request
+        req = urllib.request.Request("https://api.sharadar.com/v1.0/data/stocks?years=full", headers={"x-api-key": "k"})
+        new = SA._NoKeyOnRedirect().redirect_request(req, None, 302, "Found", {}, "https://files.example.com/a.zip")
+        self.assertNotIn("k", new.headers.values())
+
+
+class History(unittest.TestCase):
+    def test_split_and_year(self):
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as td:
+            z = Path(td) / "a.zip"
+            with zipfile.ZipFile(z, "w") as f:
+                f.writestr("stocks.csv", "ticker,date,open,high,low,close,volume,closeadj,closeunadj,lastupdated\n"
+                           "GONE,1999-12-30,1,1,1,1,5,1,1,x\nGONE,1999-12-31,1,2,1,2,5,1.8,2,x\nAAPL,2000-01-03,3,3,3,3,7,3,3,x\n")
+            n = H.split(z, Path(td) / "o", H.by_date(4), ("ticker", "date"))
+            self.assertEqual(n, {"1999": 2, "2000": 1})
+            s3 = FakeS3()
+            with patch.object(H, "s3", return_value=s3):
+                r = H.year_job(("SEP", "1999", str(Path(td) / "o" / "1999.csv"), {"GONE"}))
+        self.assertEqual((r["days"], r["rows"], r["last"]), (2, 2, "1999-12-31"))
+        self.assertEqual(r["month"], [["GONE", "1999-12", "1999-12-31", 1.8, 10]])
+        self.assertEqual(r["dead"]["GONE"][1], ["1999-12-31", 1, 2, 1, 2, 5, 1.8])
+        self.assertEqual(s3.doc("sharadar-bank/sep/d/1999/1999-12-31.json.gz")["GONE"], [1, 2, 1, 2, 5, 1.8, 2])
 
 
 if __name__ == "__main__":
