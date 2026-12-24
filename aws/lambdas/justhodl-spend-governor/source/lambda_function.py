@@ -43,6 +43,7 @@ import cadence_sentinel as cs
 import governor_core as core
 import governor_levers as lv
 import storage_fuse as sf
+import storage_writers as sw
 
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 ACCOUNT = os.environ.get("ACCOUNT_ID", "857687956942")
@@ -1242,8 +1243,42 @@ def service_spend(now):
     return sf.service_usd_by_day(groups)
 
 
+def storage_writers(ctx, state, cfg, a, n, budget_s=None):
+    """v1.7.0 (Khalid, 2026-12-24): the engines that filled the bucket on the assessed day, from its access log.
+    -> {names, how, basis, seen, note}.  how: "written" (measured; names may be empty when no engine did it) or "cost"
+    (the day could not be measured: the most expensive engine, the rule until v1.6.1)."""
+    day, mt = a["day"], state.get("meter") or {}
+    exempt = {fn for fn in mt.get("mtd", {}) if ctx.exempt(fn)} | {SELF}
+    held = {e["id"] for e in ctx.ledger.values() if e.get("lever") == "lambda" and e.get("stage") in ("CAP", "FUSE", "ANOM")}
+    budget = min(float(budget_s or cfg["storage_writers_budget_s"]), ctx.time_left() - 330)      # the holds below need 240 s left
+    if budget >= 60:
+        m = sw.measure(client("s3"), LIVE_BUCKET, day, ACCOUNT, REGION, k=int(cfg["storage_writers_logs"]), budget_s=budget)
+    else:
+        m = {"ok": False, "reason": "no time left in this run"}
+    if m["ok"]:
+        basis = sw.basis_of(a, cfg)
+        names = [x["writer"] for x in m["writers"] if x["kind"] == "role"]
+        snap, errs = lv.lambda_snapshot(ctx, names)
+        if not errs and (snap or not names):
+            exempt |= {fn for fn in names if ctx.exempt(fn)}
+            held |= {fn for fn, r in snap.items() if r == 0}
+            picks, seen = sw.choose(m, basis, set(snap), exempt, held, n, float(cfg["storage_writer_min_share"]))
+            return {"names": picks, "how": "written", "basis": basis, "seen": seen, "note": None,
+                    "read": {k: m.get(k) for k in ("log_files", "read", "total_files", "total_gb", "secs")}}
+        m["reason"] = "the engines behind the writers could not be read (%s)" % ", ".join(sorted(set(errs.values())) or ["none answered"])
+    ctx.log("storage writers: %s" % m["reason"])
+    return {"names": sf.pick_writers(mt.get("daily"), day, exempt, held, n), "how": "cost", "basis": None, "seen": [], "note": m["reason"]}
+
+
+def writer_lines(w):
+    if w["how"] == "cost":
+        return ["Who wrote the files could not be measured (%s), so the most expensive engine of the day is used instead." % w["note"]]
+    top = [x for x in w["seen"] if x["share"] >= 0.03][:5]
+    return ["Who wrote the day's new files (from the access log): " + "; ".join(sw.sentence(x, w["basis"]) for x in top)] if top else []
+
+
 def storage_check(ctx, state, cfg, now, enforce, force=False, dry=False):
-    """Once a day: growth of the live bucket -> warn / trip (hold the hottest writer) / second strike (suspend versioning);
+    """Once a day: growth of the live bucket -> warn / trip (hold the engine that wrote it) / second strike (suspend versioning);
     yesterday's S3 cost line.  `dry` evaluates and reports without recording the day or acting."""
     st = state.setdefault("storage", {})
     if not force and not sf.due(st, now, int(cfg["storage_after_hour"])):
@@ -1271,18 +1306,20 @@ def storage_check(ctx, state, cfg, now, enforce, force=False, dry=False):
         del st["warn_days"][:-60]
     held = []
     if level == "warn":
+        w = storage_writers(ctx, state, cfg, a, 1)           # names the writer a day before anything would be held
         notify("JustHodl storage: %s grew %+.0f GB (%+.1f%%) on %s" % (LIVE_BUCKET, a["delta_gb"], a["delta_pct"], day),
-               ["%s: now %.0f GB, %d objects. Nothing held; a second day of growth like this holds the hottest writer." % (
-                   a["reason"], a["gb"], a["objects"]), "Runbook: docs/ops/SPEND_GOVERNOR.md (storage fuse)."], "enforce" if enforce else "monitor")
-        record_event("storage-growth", dict(a, bucket=LIVE_BUCKET), now)
+               ["%s: now %.0f GB, %d objects. Nothing held; a second day of growth like this holds the engine that wrote it." % (
+                   a["reason"], a["gb"], a["objects"])] + writer_lines(w) + ["Runbook: docs/ops/SPEND_GOVERNOR.md (storage fuse)."], "enforce" if enforce else "monitor")
+        record_event("storage-growth", dict(a, bucket=LIVE_BUCKET, writers=w), now)
+        out["writers"] = w
     elif level in ("trip", "second"):
         st.setdefault("trip_days", [])
         if day not in st["trip_days"]:
             st["trip_days"].append(day)
         del st["trip_days"][:-60]
         n = 3 if level == "second" else int(cfg["storage_hold_top"])
-        in_ledger = {e["id"] for e in ctx.ledger.values() if e.get("lever") == "lambda" and e.get("stage") in ("CAP", "FUSE", "ANOM")}
-        writers = sf.pick_writers((state.get("meter") or {}).get("daily"), day, {fn for fn in (state.get("meter") or {}).get("mtd", {}) if ctx.exempt(fn)} | {SELF}, in_ledger, n)
+        w = storage_writers(ctx, state, cfg, a, n)
+        writers = w["names"]
         entries = [dict(x, storage_fuse=True, reason="storage fuse %s on %s: %s" % (level, day, a["reason"]))
                    for x in lv.lambda_discover(ctx, "CAP", writers)] if writers else []
         counts = apply_entries(ctx, entries, enforce, now) if entries else {}
@@ -1292,15 +1329,16 @@ def storage_check(ctx, state, cfg, now, enforce, force=False, dry=False):
             versioning = suspend_versioning(st, now, enforce)
         lines = ["%s: %s" % ("STORAGE FUSE" if enforce else "[monitor] storage fuse", a["reason"]),
                  "%s: now %.0f GB, %d objects." % (LIVE_BUCKET, a["gb"], a["objects"]),
-                 "Hottest writers of the day %s under CAP (manual release_cap): %s" % ("held" if enforce else "would be held", held or "none identified")]
+                 "Engines %s under CAP (manual release_cap): %s" % ("held" if enforce else "that would be held", ", ".join(held) or "none, no engine wrote enough of it")]
+        lines += writer_lines(w)
         if level == "second":
             lines.append("Second strike: bucket versioning %s (existing data and versions untouched; {\"action\":\"storage_restore\"} re-enables it)." % (
                 "SUSPENDED" if (versioning or {}).get("suspended") else "would be suspended"))
         lines.append("Runbook: docs/ops/SPEND_GOVERNOR.md (storage fuse).")
         notify("JustHodl STORAGE FUSE: %s %+.0f GB" % (LIVE_BUCKET, a["delta_gb"]), lines, "enforce" if enforce else "monitor")
         record_event("storage-fuse" if level == "trip" else "storage-fuse-versioning",
-                     dict(a, bucket=LIVE_BUCKET, held=held, counts=counts, versioning=versioning, enforce=enforce), now)
-        out.update({"held": held, "counts": counts, "versioning": versioning})
+                     dict(a, bucket=LIVE_BUCKET, held=held, counts=counts, versioning=versioning, enforce=enforce, writers=w), now)
+        out.update({"held": held, "counts": counts, "versioning": versioning, "writers": w})
     try:
         svc = service_spend(now)
         st.setdefault("svc_usd", {}).update(svc)
@@ -1367,6 +1405,23 @@ def action_storage_check(event, context):
     return out
 
 
+def action_storage_writers(event, context):
+    """Read-only: who filled the bucket on a day and which engine a trip would hold:
+    {"action":"storage_writers","day":"YYYY-MM-DD","n":1}.  Holds nothing, records nothing."""
+    now = now_utc()
+    day = event.get("day") or (now - timedelta(days=1)).date().isoformat()
+    control = load_control()
+    state = s3_get_json("state.json", None) or new_state(now)
+    ctx = Ctx(control, state.setdefault("ledger", {}), context)
+    cfg = core.merged_cfg(control.get("thresholds"))
+    days = ((state.get("storage") or {}).get("days")) or {}
+    prev = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+    a = sf.assess({d: days[d] for d in (prev, day) if d in days}, cfg, {})
+    a = dict(a, day=day)
+    w = storage_writers(ctx, state, cfg, a, int(event.get("n") or 1))
+    return dict(w, day=day, assessment=a, cost_rule=sf.pick_writers((state.get("meter") or {}).get("daily"), day, {SELF}, set(), 3), logs=ctx.logs[-5:])
+
+
 def action_storage_selftest(event, context):
     """Pure-logic scenarios through storage_fuse.assess plus the live read path (metrics + versioning status)."""
     cfg = core.merged_cfg((load_control() or {}).get("thresholds"))
@@ -1390,7 +1445,8 @@ def action_storage_selftest(event, context):
         live["versioning"] = client("s3").get_bucket_versioning(Bucket=LIVE_BUCKET).get("Status")
     except Exception as e:  # noqa: BLE001
         live["error"] = lv.err_code(e)
-    return {"ok": got == want and "error" not in live, "scenarios": got, "expected": want, "live": live, "version": core.VERSION}
+    return {"ok": got == want and "error" not in live, "scenarios": got, "expected": want, "live": live, "writers_log": sw.reachable(client("s3"), LIVE_BUCKET),
+            "version": core.VERSION}
 
 
 def month_rollover(ctx, state, now, mode):
@@ -1751,6 +1807,8 @@ def lambda_handler(event, context):
         return action_cap_selftest(event, context)
     if action == "storage_check":
         return action_storage_check(event, context)
+    if action == "storage_writers":
+        return action_storage_writers(event, context)
     if action == "storage_restore":
         return action_storage_restore(event, context)
     if action == "storage_selftest":

@@ -125,6 +125,8 @@ jobs:
                   title = "Spend governor forced to %s by operator" % kind.split("-", 1)[1].upper()
               elif title is None:
                   title = kind.replace("-", " ").capitalize()
+              if kind == "storage-fuse" and not fns:
+                  title = "STORAGE FUSE: no engine wrote enough of it to be held, see the writers below"
               if fns:
                   title += ": " + ", ".join(fns[:4]) + (" +%d" % (len(fns) - 4) if len(fns) > 4 else "")
               title = "[governor] " + title

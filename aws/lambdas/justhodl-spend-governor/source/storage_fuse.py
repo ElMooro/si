@@ -8,8 +8,8 @@ per storage type, NumberOfObjects):
   warn   growth over the last complete day >= storage_warn_gb or >= storage_warn_pct, or objects >= storage_objects_warn
          -> event storage-growth (an issue for Khalid), nothing held
   trip   growth >= storage_trip_gb / storage_trip_pct / storage_objects_trip in one day, or two warn days in a row
-         -> the hottest writers of that day (by Lambda cost from the meter's daily record) are held under CAP
-            (manual release), event storage-fuse
+         -> the engine that wrote that day's files (storage_writers.py, from the access log; by Lambda cost only when
+            the day cannot be measured) is held under CAP (manual release), event storage-fuse
   second a trip the day after a trip -> bucket versioning SUSPENDED (no new old copies; every existing object and
          version untouched; reversible with {"action":"storage_restore"}), the top writers held, event storage-fuse-versioning
   spend  yesterday's S3 service cost (Cost Explorer, by SERVICE) >= s3_usd_day_alert -> event s3-spend

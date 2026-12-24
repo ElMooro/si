@@ -1271,6 +1271,191 @@ def test_storage_fuse_monitor_mode_changes_nothing():
           "monitor mode: reports the trip, holds nothing")
     gov.now_utc = lambda: PINNED
 
+# ------------------------------------------------------------- v1.7.0 who wrote the files --
+import random  # noqa: E402
+import storage_writers as sw  # noqa: E402
+
+LAMBDA_ARN = "arn:aws:sts::857687956942:assumed-role/lambda-execution-role/%s"
+RUNNER_ARN = "arn:aws:iam::857687956942:user/github-actions-justhodl"
+
+
+def log_line(who, op, key, status="200", size="100", uri="PUT /x HTTP/1.1"):
+    return 'ownerid live [19/Oct/2026:06:00:01 +0000] 1.2.3.4 %s REQ1 %s %s "%s" %s - - %s 12 11 "-" "Boto3" - HOST= SigV4 TLS AuthHeader live.s3 TLSv1.3 - -' % (
+        who, op, key, uri, status, size)
+
+
+class LogS3(FakeS3):
+    """The live bucket with an access log: `files` {log key: text}, `versions` {key: rows kept}."""
+    def __init__(self, base, files, versions=None, logging=True, broken=False):
+        super().__init__()
+        self.objects, self.files, self.versions, self.logging, self.broken = base.objects, files, versions or {}, logging, broken
+
+    def get_bucket_logging(self, Bucket):
+        return {"LoggingEnabled": {"TargetBucket": "logs", "TargetPrefix": "live/"}} if self.logging else {}
+
+    def list_objects_v2(self, Bucket, Prefix, ContinuationToken=None, MaxKeys=1000):
+        keys = sorted(k for k in self.files if k.startswith(Prefix))
+        i = int(ContinuationToken or 0)
+        out = {"Contents": [{"Key": k, "Size": len(self.files[k])} for k in keys[i:i + 50]]}
+        if i + 50 < len(keys):
+            out["NextContinuationToken"] = str(i + 50)
+        return out
+
+    def get_object(self, Bucket, Key):
+        if Bucket == "logs":
+            if self.broken:
+                raise cerr("AccessDenied")
+            return {"Body": types.SimpleNamespace(read=lambda: self.files[Key].encode())}
+        return super().get_object(Bucket, Key)
+
+    def list_object_versions(self, Bucket, Prefix, MaxKeys):
+        n = self.versions.get(Prefix, 1)
+        return {"Versions": [{"Key": Prefix}] * n + [{"Key": Prefix + "-longer"}] * 3}
+
+
+def day_log(rows, day="2026-10-19", small=400):
+    """rows [(who, op, count, key prefix)]: each in its own big file, plus `small` one-line files of quiet engines."""
+    rng, out = random.Random(5), {}
+
+    def put(text):
+        out["live/857687956942/us-east-1/justhodl-dashboard-live/%s/%s-00-00-00-%016X" % (day.replace("-", "/"), day, rng.getrandbits(64))] = text
+    for who, op, n, pre in rows:
+        for i in range(0, n, 500):
+            put("\n".join(log_line(who, op, "%s%d" % (pre, j)) for j in range(i, min(n, i + 500))))
+    for i in range(small):
+        put(log_line(LAMBDA_ARN % "justhodl-gamma", "REST.PUT.OBJECT", "quiet/%d" % i))
+    return out
+
+
+def writers_world(rows, versions=None, objects=2500000, **kw):
+    daily = {"2026-10-19": {"justhodl-beta": [500.0, 3.0], "justhodl-alpha": [10.0, 0.1]}}      # beta costs the most
+    w = storage_world({"2026-10-18": 1000.0, "2026-10-19": (1010.0, 4000000 + objects)}, daily, mode=kw.pop("mode", "enforce"))
+    w["s3"] = LogS3(w["s3"], day_log(rows), versions, **kw)
+    at("2026-10-20T06:30:00")
+    return w
+
+
+def event_doc(w, name):
+    return json.loads(w["s3"].objects[[k for k in w["s3"].objects if k.endswith(name)][-1]])
+
+
+def test_storage_log_lines_are_read_right():
+    text = "\n".join([
+        log_line(LAMBDA_ARN % "justhodl-alpha", "REST.PUT.OBJECT", "data/a%2520b.json", size="2048"),
+        log_line(LAMBDA_ARN % "justhodl-alpha", "REST.PUT.OBJECT", "data/x.json", status="503"),
+        log_line(LAMBDA_ARN % "justhodl-alpha", "REST.GET.OBJECT", "data/x.json"),
+        log_line(RUNNER_ARN, "BATCH.DELETE.OBJECT", "data/x.json", status="204", size="-"),
+        log_line(RUNNER_ARN, "REST.DELETE.OBJECT", "data/x.json", status="204", size="-", uri="DELETE /x?versionId=abc HTTP/1.1"),
+        log_line("-", "REST.PUT.OBJECT", "y"), "rubbish"])
+    got = list(sw.parse(text))
+    check([g[:2] for g in got] == [("role", "justhodl-alpha"), ("user", "github-actions-justhodl"), ("other", "another AWS identity")] and got[0][4] == 2048,
+          "writes and delete markers counted; reads, failures and removals of old copies are not")
+
+
+def test_storage_sample_weighs_bursts_right():
+    truth = {"big": 60000, "quiet": 20000}
+    errs = []
+    for seed in range(12):
+        rng = random.Random(seed)
+        sm = sw.Sampler(300, rng)
+        files = {}
+        for i in range(120):
+            files["big%d" % i] = ("big", 500)
+        for i in range(20000):
+            files["q%d" % i] = ("quiet", 1)
+        for k, (_w, n) in files.items():
+            sm.add(k, n * 700 + rng.randrange(300))
+        est = {"big": 0.0, "quiet": 0.0}
+        for k, wt in sm.picked():
+            est[files[k][0]] += files[k][1] * wt
+        errs.append(est["big"] / sum(est.values()))
+        check(len(sm.picked()) == 300, "seed %d: 300 of 20,120 log files read" % seed) if seed == 0 else None
+    check(max(abs(e - 0.75) for e in errs) < 0.08, "a burst in 120 big log files among 20,000 small ones reads as 75%% of the day (%s)" % [round(e, 2) for e in errs])
+    few = sw.Sampler(300, random.Random(1))
+    for i in range(10):
+        few.add("k%d" % i, 10)
+    check(sorted(few.picked()) == [("k%d" % i, 1.0) for i in range(10)], "a small day is read whole, weight 1")
+
+
+def test_storage_fuse_holds_the_engine_that_wrote_not_the_dearest():
+    w = writers_world([(LAMBDA_ARN % "justhodl-alpha", "REST.PUT.OBJECT", 9000, "idx/"), (LAMBDA_ARN % "justhodl-alpha", "BATCH.DELETE.OBJECT", 5000, "idx/"),
+                       (LAMBDA_ARN % "justhodl-beta", "REST.PUT.OBJECT", 1500, "sym/")])
+    s = gov.lambda_handler({"action": "tick"}, Context())["storage"]
+    check(s["assessment"]["level"] == "trip" and s["held"] == ["justhodl-alpha"], "the engine that wrote the files is held, not the one that costs the most (%s)" % s["held"])
+    check(w["lambda"].fns["justhodl-beta"]["reserved"] == 1 and state_of(w)["ledger"]["lambda:justhodl-alpha"]["stage"] == "CAP", "the dearest engine keeps running")
+    ev = event_doc(w, "-storage-fuse.json")
+    ev = ev.get("detail") or ev
+    text = json.dumps(ev)
+    check('"how": "written"' in text and "justhodl-alpha" in text and '"verdict": "hold"' in text, "the event says who wrote what and how it was told")
+    check(any("Who wrote the day's new files" in m["Message"] and "justhodl-alpha" in m["Message"] for m in w["sns"].sent), "so does the notice")
+    gov.now_utc = lambda: PINNED
+
+
+def test_storage_fuse_ignores_rewrites_that_add_nothing():
+    full = {"sym/%d" % i: 11 for i in range(9000)}
+    w = writers_world([(LAMBDA_ARN % "justhodl-alpha", "REST.PUT.OBJECT", 4000, "idx/"), (LAMBDA_ARN % "justhodl-beta", "REST.PUT.OBJECT", 9000, "sym/")], full)
+    s = gov.lambda_handler({"action": "tick"}, Context())["storage"]
+    seen = {x["writer"]: x for x in s["writers"]["seen"]}
+    check(s["held"] == ["justhodl-alpha"] and seen["justhodl-beta"]["files"] == 0 and seen["justhodl-beta"]["writes"] == 9000,
+          "9,000 rewrites of files already at ten old copies add nothing: the 4,000 new files decide")
+    gov.now_utc = lambda: PINNED
+
+
+def test_storage_fuse_names_a_writer_that_is_not_an_engine_and_holds_nothing():
+    w = writers_world([(RUNNER_ARN, "REST.PUT.OBJECT", 9000, "seed/"), (LAMBDA_ARN % "justhodl-beta", "REST.PUT.OBJECT", 500, "sym/")])
+    s = gov.lambda_handler({"action": "tick"}, Context())["storage"]
+    check(s["assessment"]["level"] == "trip" and s["held"] == [] and not w["lambda"].puts, "a workflow wrote it: no engine is held in its place")
+    check(s["writers"]["seen"][0]["writer"] == "github-actions-justhodl" and s["writers"]["seen"][0]["verdict"] == "not an engine", "and it is named")
+    w["cloudwatch"].storage["2026-10-20"] = {"StandardStorage": 1011.0 * GB, "StandardIAStorage": 0.0, "objects": 9500000}
+    w["s3"].files.update(day_log([(RUNNER_ARN, "REST.PUT.OBJECT", 9000, "seed2/")], "2026-10-20"))
+    at("2026-10-21T06:30:00")
+    s = gov.lambda_handler({"action": "tick"}, Context())["storage"]
+    check(s["assessment"]["level"] == "second" and s["versioning"]["suspended"], "a second day still stops new old copies")
+    gov.now_utc = lambda: PINNED
+
+
+def test_storage_fuse_falls_back_to_cost_when_the_day_cannot_be_measured():
+    rows = [(LAMBDA_ARN % "justhodl-alpha", "REST.PUT.OBJECT", 9000, "idx/")]
+    for kw, word in (({"logging": False}, "keeps no access log"), ({"broken": True}, "could be read")):
+        w = writers_world(rows, **kw)
+        s = gov.lambda_handler({"action": "tick"}, Context())["storage"]
+        check(s["held"] == ["justhodl-beta"] and s["writers"]["how"] == "cost" and word in s["writers"]["note"], "%s: the old rule still stops a runaway (%s)" % (word, s["writers"]["note"]))
+        check(any("could not be measured" in m["Message"] for m in w["sns"].sent), "and the notice says so")
+    w = writers_world(rows)
+    s = gov.lambda_handler({"action": "tick"}, types.SimpleNamespace(get_remaining_time_in_millis=lambda: 350000))["storage"]
+    check(s["held"] == ["justhodl-beta"] and s["writers"]["note"] == "no time left in this run", "no time to read the log: the old rule")
+    w = writers_world(rows)
+    m = sw.measure(w["s3"], "justhodl-dashboard-live", "2026-10-19", "857687956942", "us-east-1", budget_s=10, clock=iter(range(0, 10 ** 6, 3)).__next__)
+    check(not m["ok"] and "not read in time" in m["reason"], "a list cut short is no measurement (%s)" % m["reason"])
+    gov.now_utc = lambda: PINNED
+
+
+def test_storage_warn_names_the_writer_and_holds_nothing():
+    w = writers_world([(LAMBDA_ARN % "justhodl-alpha", "REST.PUT.OBJECT", 9000, "idx/")], objects=600000)
+    s = gov.lambda_handler({"action": "tick"}, Context())["storage"]
+    check(s["assessment"]["level"] == "warn" and not w["lambda"].puts and s["writers"]["names"] == ["justhodl-alpha"], "warn day: nothing held, the writer is named")
+    check("justhodl-alpha" in json.dumps(event_doc(w, "-storage-growth.json")), "in the event too")
+    r = gov.lambda_handler({"action": "storage_writers", "day": "2026-10-19"}, Context())
+    check(r["names"] == ["justhodl-alpha"] and r["cost_rule"][0] == "justhodl-beta" and not w["lambda"].puts, "storage_writers: read-only answer beside the old rule's")
+    r = gov.lambda_handler({"action": "storage_selftest"}, Context())
+    check(r["ok"] and r["writers_log"] == "readable" and sw.reachable(FakeS3(), "x").startswith("AttributeError"), "storage_selftest proves the log can be read")
+    gov.now_utc = lambda: PINNED
+
+
+def test_storage_writer_choice_is_pure_logic():
+    m = {"total_files": 100, "total_gb": 1000.0, "writers": [
+        {"writer": "a", "kind": "role", "files": 60, "gb": 10.0, "writes": 60}, {"writer": "b", "kind": "role", "files": 25, "gb": 900.0, "writes": 25},
+        {"writer": "c", "kind": "role", "files": 10, "gb": 5.0, "writes": 10}]}
+    eng = {"a", "b", "c"}
+    check(sw.choose(m, "files", eng, set(), set(), 1, .2)[0] == ["a"] and sw.choose(m, "gb", eng, set(), set(), 1, .2)[0] == ["b"], "a day of size is judged by size")
+    check(sw.choose(m, "files", eng, set(), set(), 3, .2)[0] == ["a", "b"], "a second strike never holds an engine below the share")
+    check(sw.choose(m, "files", eng, {"a"}, {"b"}, 1, .2)[0] == [], "exempt and already held are passed over")
+    cfg = core.merged_cfg(None)
+    check(sw.basis_of({"delta_objects": 600000, "delta_gb": 20, "delta_pct": 2}, cfg) == "files" and sw.basis_of({"delta_objects": 100000, "delta_gb": 700, "delta_pct": 60}, cfg) == "gb", "basis")
+    check([cfg[k] for k in ("storage_warn_gb", "storage_warn_pct", "storage_objects_warn", "storage_trip_gb", "storage_trip_pct", "storage_objects_trip", "storage_hold_top")]
+          == [150.0, 20.0, 500000.0, 500.0, 50.0, 2000000.0, 1.0], "the warn and trip lines are the ones of v1.5.0")
+
+
 # ------------------------------------------------------------- v1.6.0 trigger cap --
 def breach_doc(src="justhodl-beta", dst="justhodl-gamma", reason="loop", hold=None):
     return {"id": "breach#20261103#%s#%s#%s" % (src, dst, reason), "at": "2026-11-03T04:00:00+00:00", "source": src, "target": dst,

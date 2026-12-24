@@ -24,7 +24,7 @@ by an operator, because the 1st of the month does not fix a runaway.
 """
 from datetime import datetime, timedelta, timezone
 
-VERSION = "1.6.1"
+VERSION = "1.7.0"
 STAGES = ("NORMAL", "BRAKE", "FREEZE")
 LEVEL = {s: i for i, s in enumerate(STAGES)}
 
@@ -81,10 +81,13 @@ DEFAULTS = {
     "storage_warn_gb": 150.0,          # one-day growth that is reported (the weekly ~140 GB spike sits just under it)
     "storage_warn_pct": 20.0,
     "storage_objects_warn": 500000.0,
-    "storage_trip_gb": 500.0,          # one-day growth that holds the hottest writer (or two warn days in a row)
+    "storage_trip_gb": 500.0,          # one-day growth that holds the engine that wrote it (or two warn days in a row)
     "storage_trip_pct": 50.0,
     "storage_objects_trip": 2000000.0,
     "storage_hold_top": 1.0,           # writers held on a trip; a second strike holds 3 and suspends versioning
+    "storage_writer_min_share": 0.2,   # v1.7.0: an engine is held only for a day it wrote at least this part of
+    "storage_writers_logs": 3000.0,    # access-log files read to tell who wrote the day (the largest count most)
+    "storage_writers_budget_s": 420.0,
     "storage_after_hour": 5.0,         # UTC hour after which the previous day's S3 metrics are expected
     "s3_usd_day_alert": 10.0,          # yesterday's S3 service cost (Cost Explorer) that is reported
     # v1.5.1 per-service daily lines (Cost Explorer by SERVICE, one $0.01 call a day): any service over its line is
