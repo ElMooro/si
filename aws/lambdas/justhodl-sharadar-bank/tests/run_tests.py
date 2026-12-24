@@ -233,9 +233,11 @@ class History(unittest.TestCase):
             s3 = FakeS3()
             with patch.object(H, "s3", return_value=s3):
                 r = H.year_job(("SEP", "1999", str(Path(td) / "o" / "1999.csv"), {"GONE"}))
+                pieces = [str(x) for x in (Path(td) / "o").glob("dead-*.jsonl")]
+                self.assertEqual(H.dead_job(pieces), ["GONE"])
         self.assertEqual((r["days"], r["rows"], r["last"]), (2, 2, "1999-12-31"))
         self.assertEqual(r["month"], [["GONE", "1999-12", "1999-12-31", 1.8, 10]])
-        self.assertEqual(r["dead"]["GONE"][1], ["1999-12-31", 1, 2, 1, 2, 5, 1.8])
+        self.assertEqual(s3.doc("sharadar-bank/dead/GONE.json.gz")["bars"][1], ["1999-12-31", 1, 2, 1, 2, 5, 1.8])
         self.assertEqual(s3.doc("sharadar-bank/sep/d/1999/1999-12-31.json.gz")["GONE"], [1, 2, 1, 2, 5, 1.8, 2])
 
 

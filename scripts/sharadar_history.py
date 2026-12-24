@@ -22,6 +22,7 @@ import sys
 import tempfile
 import time
 import zipfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -32,6 +33,7 @@ import sharadar_bank as B  # noqa: E402
 
 ORDER = ("TICKERS", "SP500", "ACTIONS", "EVENTS", "SF3A", "SF3B", "SF2", "SF1", "DAILY", "SFP", "SEP", "SF3")
 FIRST_PRICE_YEAR = "1997"
+DEAD_SHARDS = 48
 WORK = pathlib.Path(tempfile.gettempdir()) / "sharadar-history"
 
 
@@ -93,7 +95,7 @@ def year_job(a):
     cols = B.DAILY_COLS if table == "DAILY" else B.SEP_COLS
     kind = {"SEP": "sep", "SFP": "sfp", "DAILY": "daily"}[table]
     client = s3()
-    days, dead_rows, month = {}, {}, {}
+    days, spool, month = {}, {}, {}
     with open(path, encoding="utf-8", newline="") as h:
         rd = csv.reader(h)
         head = next(rd)
@@ -108,11 +110,35 @@ def year_job(a):
                 if mk not in month or month[mk][0] < d:
                     month[mk] = (d, v[lead], (v[3] or 0) * (v[4] or 0) if table != "DAILY" else 0)
             if table == "SEP" and t in dead:
-                dead_rows.setdefault(t, []).append([d] + v[:6])
+                k = zlib.crc32(t.encode()) % DEAD_SHARDS
+                if k not in spool:
+                    spool[k] = open(pathlib.Path(path).with_name("dead-%02d-%s.jsonl" % (k, year)), "w", encoding="utf-8")
+                spool[k].write(json.dumps([t, d] + v[:6]) + "\n")
+    for f in spool.values():
+        f.close()
     with ThreadPoolExecutor(24) as ex:
         list(ex.map(lambda x: B.put_json(client, B.day_key(kind, x[0]), x[1]), days.items()))
     return {"year": year, "days": len(days), "rows": sum(len(m) for m in days.values()), "last": max(days) if days else None,
-            "month": [[t, m, d, c, round(dv)] for (t, m), (d, c, dv) in month.items()], "dead": dead_rows}
+            "month": [[t, m, d, c, round(dv)] for (t, m), (d, c, dv) in month.items()]}
+
+
+def dead_job(paths):
+    """the whole life of one shard of dead stocks, from the pieces each year left on disk (all of them at once would not fit)"""
+    client, by = s3(), {}
+    for p in paths:
+        with open(p, encoding="utf-8") as h:
+            for line in h:
+                x = json.loads(line)
+                by.setdefault(x[0], []).append(x[1:])
+
+    def one(kv):
+        t, bars = kv
+        B.put_json(client, "sharadar-bank/dead/%s.json.gz" % t.replace("/", "_"),
+                   {"ticker": t, "columns": ["day", "open", "high", "low", "close", "volume", "closeadj"],
+                    "bars": sorted(bars), "source": "Sharadar SEP (sharadar.com)"})
+    with ThreadPoolExecutor(16) as ex:
+        list(ex.map(one, by.items()))
+    return sorted(by)
 
 
 def load_days(table, client, st):
@@ -124,28 +150,25 @@ def load_days(table, client, st):
     dead = set(B.dead_tickers(client)) if table == "SEP" else set()
     jobs = [(table, y, str(folder / (y + ".csv")), dead) for y in sorted(x.stem for x in folder.glob("*.csv"))
             if y >= FIRST_PRICE_YEAR]
-    months, deads, rows, days, last = {}, {}, 0, 0, ""
-    with mp.Pool(min(4, os.cpu_count() or 2), maxtasksperchild=2) as pool:
+    months, deads, rows, days, last = {}, [], 0, 0, ""
+    with mp.Pool(min(3, os.cpu_count() or 2), maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(year_job, jobs):
             rows, days, last = rows + r["rows"], days + r["days"], max(last, r["last"] or "")
             for t, m, d, c, dv in r["month"]:
                 months.setdefault(t, {})[m] = [d, c, dv] if table != "DAILY" else [d, c]
-            for t, x in r["dead"].items():
-                deads.setdefault(t, []).extend(x)
             print("  %s %s: %d days" % (table, r["year"], r["days"]), flush=True)
+            (folder / (r["year"] + ".csv")).unlink()
+        shards = {}
+        for p in sorted(folder.glob("dead-*.jsonl")):
+            shards.setdefault(p.name[:7], []).append(str(p))
+        for got in pool.imap_unordered(dead_job, shards.values()):
+            deads.extend(got)
     shutil.rmtree(folder)
     B.put_json(client, "sharadar-bank/m/%s.json.gz" % {"SEP": "sep", "SFP": "sfp", "DAILY": "mcap"}[table],
                {"as_of": last, "fields": ["last day", "market value ($M)"] if table == "DAILY" else
                 ["last day", "close adjusted for splits and dividends", "dollar volume that day"],
                 "source": "Sharadar %s (sharadar.com)" % table, "t": months})
     if deads:
-        def one(kv):
-            t, bars = kv
-            B.put_json(client, "sharadar-bank/dead/%s.json.gz" % t.replace("/", "_"),
-                       {"ticker": t, "columns": ["day", "open", "high", "low", "close", "volume", "closeadj"],
-                        "bars": sorted(bars), "source": "Sharadar SEP (sharadar.com)"})
-        with ThreadPoolExecutor(32) as ex:
-            list(ex.map(one, deads.items()))
         st["dead_banked"] = sorted(deads)[-20000:]
     k = "%s_last_day" % table.lower()
     st[k] = max(last, st.get(k) or "")
