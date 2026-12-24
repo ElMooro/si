@@ -71,7 +71,7 @@ with report(NAME) as r:
     for x in doc.get("sleeves") or []:
         r.log("SLEEVE %-8s cost %s early %s late %s" % (x["id"], x.get("cost_ann"), json.dumps(x["periods"].get("early")), json.dumps(x["periods"].get("late"))))
     r.kv(best_late=doc.get("best_late"), as_of=doc.get("as_of"))
-    check(len(doc.get("mixes") or []) == 4, "four mixes published")
+    check(len(doc.get("mixes") or []) == 5, "five mixes published")
     sp = p8040.ensure_playwright(r.log)
     with sp() as pw:
         br = p8040.launch(pw, r.log)
@@ -85,7 +85,7 @@ with report(NAME) as r:
             page.on("pageerror", lambda e: errs.append(str(e)[:160]))
             page.goto("%s/proven-tools.html?nocache=%d#s-mix" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
             got = None
-            js = "() => { if (!document.body.getAttribute('data-pt-mix')) return null; const r = [...document.querySelectorAll('#pt-mix tr[data-mix]')]; return JSON.stringify({rows: r.length, first: r[0] && r[0].getAttribute('data-mix'), hist: document.querySelectorAll('#pt-mix svg polyline.mixline').length === 4}); }"
+            js = "() => { if (!document.body.getAttribute('data-pt-mix')) return null; const r = [...document.querySelectorAll('#pt-mix tr[data-mix]')]; return JSON.stringify({rows: r.length, first: r[0] && r[0].getAttribute('data-mix'), hist: document.querySelectorAll('#pt-mix svg polyline.mixline').length === 5}); }"
             for _ in range(120):
                 got = safe_eval(page, js)
                 if got and json.loads(got).get("hist"):
@@ -93,7 +93,7 @@ with report(NAME) as r:
                 page.wait_for_timeout(500)
             r.log("%s %s url %s" % (name, got, page.url[:120]))
             v = json.loads(got) if got else {}
-            check(v.get("first") == "index" and v.get("rows") == 4 and v.get("hist"), "%s: the index 60/40 first, four mixes and four lines draw" % name)
+            check(v.get("first") == "index" and v.get("rows") == 5 and v.get("hist"), "%s: the index 60/40 first, five mixes and five lines draw" % name)
             shots["%s-top" % name] = page.screenshot(type="jpeg", quality=60)
             for sec in ("s-mix",):
                 safe_eval(page, "() => { const e = document.getElementById('%s'); if (e) e.scrollIntoView({block:'start'}); return 1; }" % sec)
