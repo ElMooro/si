@@ -1,0 +1,206 @@
+"""match - finds, for every FRED series the platform uses, the publisher's own series that carries the same numbers.
+
+Nothing is guessed from names: a publisher series is a twin only when its values equal FRED's on the dates both have.
+Two passes over the publishers' files: the first notes which series share the newest values of a FRED series (any power of
+ten apart), the second reads those candidates whole and compares the full history."""
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+import csv
+import gzip
+import io
+import json
+import math
+import os
+import statistics as st
+import sys
+import urllib.request
+from datetime import date
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "aws", "lambdas", "justhodl-direct-sources", "source"))
+import ds_read as R
+
+UA = {"User-Agent": "Mozilla/5.0 (compatible; research data reader)", "Accept": "*/*"}
+FRB = "https://www.federalreserve.gov/datadownload/Output.aspx?rel=%s&filetype=zip"
+BLS = "https://download.bls.gov/pub/time.series/"
+CEN = "https://www.census.gov/econ_getzippedfile/?programCode=%s"
+FILES = {}
+for _r in "H15 H41 H8 H10 H6 H3 G17 G19 G20 CP PRATES CHGDEL SLOOS SCOOS FOR E2 Z1".split():
+    FILES["frb:" + _r] = FRB % _r
+for _f in "MQA":
+    FILES["bea:" + _f] = "https://apps.bea.gov/national/Release/TXT/NipaData%s.txt" % _f
+for _p in "MARTS MRTS MRTSADV M3 M3ADV MTIS MWTS RESCONST RESSALES VIP HV FTD FTDADV QFR BFS QSS".split():
+    FILES["census:" + _p] = CEN % _p
+_T = "https://"
+for _k, _u in {
+        "nfci": "api.data.chicagofed.org/NFCI/nfci-data-series-csv.csv", "cfnai": "api.data.chicagofed.org/CFNAI/cfnai-data-series-csv.csv",
+        "pmms": "www.freddiemac.com/pmms/docs/PMMS_history.csv", "epu": "www.policyuncertainty.com/media/All_Daily_Policy_Data.csv",
+        "mbos": "www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/MBOS/Historical-Data/Data-Series/bos_history.csv?sc_lang=en",
+        "empire": "www.newyorkfed.org/medialibrary/media/survey/empire/data/esms_seasonallyadjusted_allseries.csv",
+        "kimw": "www.federalreserve.gov/data/yield-curve-tables/feds200533.csv",
+        "realtor": "econdata.s3-us-west-2.amazonaws.com/Reports/Core/RDC_Inventory_Core_Metrics_Country_History.csv"}.items():
+    FILES["csv:" + _k] = _T + _u
+FILES["csv:sca"] = "http://www.sca.isr.umich.edu/files/tbmics.csv"
+FILES["csv:scapx"] = "http://www.sca.isr.umich.edu/files/tbmpx1px5.csv"
+BLS_SURVEYS = {"cu": None, "ce": ("ce.data.0.AllCESSeries",), "ln": ("ln.data.1.AllData",), "jt": ("jt.data.1.AllItems",), "wp": None, "pc": None,
+               "pr": ("pr.data.1.AllData",), "ei": None, "ci": ("ci.data.1.AllData",), "la": ("la.data.3.AllStatesS", "la.data.2.AllStatesU"), "ap": None}
+TABLE_KW = {"csv:sca": {"dates": ("Month", "YYYY")}, "csv:scapx": {"dates": ("Month", "YYYY")}, "csv:epu": {"dates": ("day", "month", "year")}}
+
+
+def fetch(job):
+    k, u, d = job
+    p = os.path.join(d, k.replace(":", "_").replace("/", "_"))
+    for i in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300) as r, open(p, "wb") as f:
+                while True:
+                    b = r.read(1 << 20)
+                    if not b:
+                        break
+                    f.write(b)
+            return k, p, os.path.getsize(p)
+        except Exception as e:  # noqa: BLE001
+            err = "%s %s" % (type(e).__name__, str(e)[:80])
+    return k, None, err
+
+
+def bls_files():
+    import re
+    out = {}
+    for sv, only in BLS_SURVEYS.items():
+        with urllib.request.urlopen(urllib.request.Request(BLS + sv + "/", headers=UA), timeout=60) as r:
+            fs = sorted(set(re.findall(r">(%s\.data\.[A-Za-z0-9.\-_]+)<" % sv, r.read().decode("latin-1"), re.I)))
+        for f in only or fs:
+            out["bls:" + f] = BLS + sv + "/" + f
+    return out
+
+
+def read(k, p, wanted=None, names=None):
+    kind = k.split(":")[0]
+    if kind == "frb":
+        return R.frb(open(p, "rb").read(), wanted, names)
+    if kind == "bea":
+        return R.bea(open(p, encoding="latin-1"), wanted)
+    if kind == "bls":
+        return R.bls(open(p, encoding="latin-1"), wanted)
+    if kind == "census":
+        return R.census(open(p, "rb").read(), wanted, names)
+    raw = open(p, "rb").read()
+    if k == "csv:kimw":
+        t = raw.decode("latin-1").splitlines()
+        i = next(i for i, x in enumerate(t) if x.lower().startswith(("date", '"date')))
+        return R.table(csv.reader(t[i:]), wanted=wanted)
+    return R.table_csv(raw, wanted=wanted, **TABLE_KW.get(k, {}))
+
+
+def freq(obs):
+    if len(obs) < 3:
+        return "?"
+    o = [date.fromisoformat(x[0]).toordinal() for x in obs[-30:]]
+    g = st.median(b - a for a, b in zip(o, o[1:]))
+    return "D" if g <= 4 else "W" if g <= 10 else "BW" if g <= 20 else "M" if g <= 40 else "Q" if g <= 100 else "S" if g <= 200 else "A"
+
+
+def mant(v):
+    if not v:
+        return None
+    s = "%.3e" % v
+    return s.split("e")[0]
+
+
+def anchors(fred, n=14):
+    """{(freq, day, mantissa): [ids]} over the newest n readings, and how many each id has."""
+    ix, cnt = defaultdict(list), {}
+    for sid, obs in fred.items():
+        f = freq(obs)
+        a = [(d, mant(v)) for d, v in obs[-n:] if mant(v)]
+        cnt[sid] = len(a)
+        for d, m in a:
+            ix[(f, d, m)].append(sid)
+    return ix, cnt
+
+
+_IX = _DAYS = None
+
+
+def _init(ix):
+    global _IX, _DAYS
+    _IX, _DAYS = ix, {(f, d) for f, d, _ in ix}
+
+
+def pass1(job):
+    k, p = job
+    votes, n = defaultdict(int), 0
+    try:
+        for sid, obs in read(k, p):
+            n += 1
+            f = freq(obs)
+            for d, v in obs:
+                if (f, d) in _DAYS:
+                    for x in _IX.get((f, d, mant(v)), ()):
+                        votes[(x, sid)] += 1
+    except Exception as e:  # noqa: BLE001
+        return k, n, {}, "%s %s" % (type(e).__name__, str(e)[:120])
+    return k, n, dict(votes), None
+
+
+def pass2(job):
+    k, p, want = job
+    names = {}
+    return k, {s: o for s, o in read(k, p, want, names)}, names
+
+
+def compare(f, d):
+    """FRED's readings against the publisher's: scale, days shared, days equal, the largest gap, first and last days."""
+    fd, dd = dict(map(tuple, f)), dict(map(tuple, d))
+    both = [x for x in fd if x in dd]
+    r = [fd[x] / dd[x] for x in both if dd[x] and fd[x] and fd[x] / dd[x] > 0]
+    if len(both) < 3 or not r:
+        return None
+    k = round(math.log10(st.median(r)))
+    sc = 10.0 ** k
+    dec = max([len(repr(v).split(".")[1]) if "." in repr(v) and "e" not in repr(v) else 0 for v in list(fd.values())[-40:]] + [0])
+    tol = 0.5001 * 10.0 ** -min(dec, 6)
+    bad = [(x, fd[x], dd[x] * sc) for x in both if abs(fd[x] - dd[x] * sc) > max(tol, 2e-6 * abs(fd[x]))]
+    gap = max([abs(a - b) / (abs(a) or 1) for _, a, b in bad] + [0])
+    return {"scale": k, "n": len(both), "eq": len(both) - len(bad), "gap": round(gap, 6), "bad": [b[0] for b in bad[-3:]],
+            "f": [f[0][0], f[-1][0], len(f)], "d": [d[0][0], d[-1][0], len(d)]}
+
+
+def run(fred, files, workers=4, log=print):
+    """files = {key: path}. -> {fred id: [candidates, best first]}"""
+    ix, cnt = anchors(fred)
+    votes, order = defaultdict(list), sorted(files, key=lambda k: -os.path.getsize(files[k]))
+    with ProcessPoolExecutor(workers, initializer=_init, initargs=(dict(ix),)) as ex:
+        for k, n, v, err in ex.map(pass1, [(k, files[k]) for k in order]):
+            log("%s: %d series%s" % (k, n, " " + err if err else ""))
+            for (x, s), c in v.items():
+                if c >= max(3, 0.5 * cnt[x]):
+                    votes[x].append((c, k, s))
+    want = defaultdict(set)
+    for x, v in votes.items():
+        v.sort(reverse=True)
+        same = [t for t in v if t[2] == x]
+        votes[x] = (same + [t for t in v if t[2] != x])[:14]
+        for _, k, s in votes[x]:
+            want[k].add(s)
+    full, names = {}, {}
+    with ProcessPoolExecutor(workers) as ex:
+        for k, got, nm in ex.map(pass2, [(k, files[k], w) for k, w in want.items()]):
+            for s, o in got.items():
+                full[(k, s)] = o
+            for s, n in nm.items():
+                names[(k, s)] = n
+    out = {}
+    for x, v in votes.items():
+        c = []
+        for _, k, s in v:
+            if (k, s) in full:
+                r = compare(fred[x], full[(k, s)])
+                if r:
+                    r.update(file=k, id=s, name=(names.get((k, s)) or ("", "", ""))[2][:90])
+                    c.append(r)
+        c.sort(key=lambda r: (-round(r["eq"] / r["n"], 3), r["d"][1] < r["f"][1], -r["n"], r["id"] != x))
+        if c:
+            out[x] = c[:3]
+    return out
