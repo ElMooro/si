@@ -19,9 +19,11 @@
   "justhodl-fast-filings",
   "justhodl-feed-catalog",
   "justhodl-flow-anomaly-detector",
+  "justhodl-forced-selling-bounce",
   "justhodl-hist-banker",
   "justhodl-ici-flows",
   "justhodl-kill-switch",
+  "justhodl-ml-predictions",
   "justhodl-positioning-analog",
   "justhodl-powell-pivot",
   "justhodl-research-backtest",
@@ -156,7 +158,9 @@
    "justhodl-powell-pivot": "same job as justhodl-cb-stance and justhodl-fed-speak (the Fed's tone); no page or engine reads it and it has had no speech to compare",
    "justhodl-chart-vision": "chart patterns come from the engines behind the consolidation and patterns pages; every one of its reads ends in no price data; no engine reads it",
    "justhodl-flow-anomaly-detector": "fund flows and their extremes come from the ETF banks behind institutional-money.html; its source stopped and it has published an empty list; its one reader, the alert router, treats an empty list as nothing to send",
-   "justhodl-theme-cascade-backtest": "its own words: no predictive validation; no page or engine reads it"
+   "justhodl-theme-cascade-backtest": "its own words: no predictive validation; no page or engine reads it",
+   "justhodl-ml-predictions": "its last file is from April 23, 2026 though it runs every day; justhodl-return-outlook answers the same question with a record since 1871. Two engines still open the old file and take nothing from it",
+   "justhodl-forced-selling-bounce": "same job as justhodl-capitulation and justhodl-bottom (a bounce after forced selling); nearly every reading under its five conditions is empty, so its QUIET says nothing; no page or engine reads it"
   },
   "kept": "every function, its code and every document it wrote stay; nothing is deleted",
   "way_back": "take the names out of switched_off here and in the plan, set their triggers ENABLED in config/schedule-manifest.json (the fan-out ones back in their tick), and enable the same triggers in AWS: ops 17006 prints each one"

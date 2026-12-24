@@ -47,17 +47,20 @@ def main():
             return ok
         r.section("1. the reader reads the stronger engine")
         import _lambda_deploy_helpers as H
+
+        def put(fn):
+            z = H.build_zip(ROOT / "aws/lambdas" / fn / "source")
+            for _ in range(10):
+                try:
+                    lam.update_function_code(FunctionName=fn, ZipFile=z)
+                    break
+                except lam.exceptions.ResourceConflictException:
+                    time.sleep(15)
+            lam.get_waiter("function_updated_v2").wait(FunctionName=fn)
         folder = ROOT / "aws/lambdas" / READER / "source"
         if not check("sp500_footprint" in (folder / "lambda_function.py").read_text(encoding="utf-8"), "main carries market-machine 1.3.0"):
             sys.exit(1)
-        z = H.build_zip(folder)
-        for _ in range(10):
-            try:
-                lam.update_function_code(FunctionName=READER, ZipFile=z)
-                break
-            except lam.exceptions.ResourceConflictException:
-                time.sleep(15)
-        lam.get_waiter("function_updated_v2").wait(FunctionName=READER)
+        put(READER)
         res = lam.invoke(FunctionName=READER, InvocationType="RequestResponse", Payload=b"{}")
         res["Payload"].read()
         doc = json.loads(s3.get_object(Bucket=B, Key="data/market-machine.json")["Body"].read())
@@ -65,6 +68,11 @@ def main():
         rows = [c for c in flow.get("contributors") or [] if "footprints" in str(c.get("source"))]
         if not check(not res.get("FunctionError") and rows, "market machine ran: flow %s, %s" % (flow.get("score"), json.dumps(rows, ensure_ascii=False))):
             sys.exit(1)
+        # the position sizer stops counting an AI debate from July as an idea for today
+        put("justhodl-risk-sizer")
+        res = lam.invoke(FunctionName="justhodl-risk-sizer", Payload=b'{"validate_only": true}')
+        out = res["Payload"].read().decode("utf-8", "replace")
+        check(not res.get("FunctionError"), "risk sizer with the two week limit on the debate answers: %s" % out[:200])
         r.section("2. the engines")
         schedules = [s for p in sch.get_paginator("list_schedules").paginate() for s in p.get("Schedules", [])]
         fan = json.loads(s3.get_object(Bucket=B, Key="config/fanout-manifest.json")["Body"].read())

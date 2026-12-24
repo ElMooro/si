@@ -170,6 +170,16 @@ def test_empty_pipeline_replaces_the_previous_actionable_book():
     assert "data/risk-sizer.json" in s3.writes
 
 
+def test_an_old_or_undated_debate_adds_no_idea():
+    view = {"AAA": {"consensus_signal": "BUY", "consensus_conviction": 9}}
+    mod, _ = _load({})
+    now = datetime.now(timezone.utc)
+    old = (now - timedelta(days=160)).isoformat()
+    assert mod.debate_views({"generated_at": _iso(24), "summary": view}, now) == view
+    assert mod.debate_views({"generated_at": old, "summary": view}, now) == {}
+    assert mod.debate_views({"summary": view}, now) == {} and mod.debate_views(None, now) == {}
+
+
 def test_missing_unpriced_stale_and_short_books_do_not_create_capacity():
     missing = {}
     unpriced = _book([{"symbol":"HELD","market_value":None,"valuation_status":"UNPRICED"}]); unpriced["capital_book"]["unpriced_positions"]=["HELD"]

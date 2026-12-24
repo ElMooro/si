@@ -246,6 +246,25 @@ def kelly_size(conviction_pct, edge_pct=0.05):
     return round(min(MAX_SINGLE_POSITION_PCT, fractional), 4)
 
 
+DEBATE_MAX_AGE_DAYS = 14
+
+
+def debate_views(debate, now):
+    """The debate's views by ticker, or none when the document is undated or older than two weeks."""
+    if not isinstance(debate, dict):
+        return {}
+    try:
+        at = datetime.fromisoformat(str(debate.get("generated_at")).replace("Z", "+00:00"))
+        if at.tzinfo is None:
+            at = at.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return {}
+    if now - at > timedelta(days=DEBATE_MAX_AGE_DAYS):
+        print(f"  watchlist debate left out: written {at.date()}")
+        return {}
+    return debate.get("summary") or {}
+
+
 def lambda_handler(event, context):
     denied = private_http_denied(event)
     if denied:
@@ -353,8 +372,8 @@ def lambda_handler(event, context):
             "phase2b_dims": dims,
         }
 
-    # Loop 4 watchlist debate tickers
-    debate_summary = debate.get("summary", {}) if isinstance(debate, dict) else {}
+    # Loop 4 watchlist debate tickers: a view older than two weeks is history, not an idea for today
+    debate_summary = debate_views(debate, now)
     for tk, info in debate_summary.items():
         if info.get("consensus_signal") in ("BUY", "STRONG BUY"):
             cv = info.get("consensus_conviction", 5)

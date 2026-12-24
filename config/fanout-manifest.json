@@ -44,7 +44,6 @@
    "justhodl-allocator",
    "justhodl-auction-interpreter",
    "justhodl-bond-regime-detector",
-   "justhodl-ml-predictions",
    "justhodl-universe-builder"
   ],
   "15min": [],
@@ -866,6 +865,7 @@
  "retired_2026_12_24": {
   "why": "Khalid, 2026-12-24 01:36 UTC: \"I think you should fold all the weak pages with little data and we should consolidate the system\"",
   "engines": {
+   "justhodl-ml-predictions": "4hourly",
    "justhodl-bloomberg-v8": "daily-17utc"
   }
  }

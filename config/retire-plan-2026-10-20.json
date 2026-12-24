@@ -431,6 +431,33 @@
    ],
    "tick": null,
    "hold": false
+  },
+  "justhodl-ml-predictions": {
+   "triggers": [],
+   "tick": "4hourly",
+   "hold": false
+  },
+  "justhodl-forced-selling-bounce": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-forced-selling-bounce-sched",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(56 23 ? * MON-FRI *)"
+    },
+    {
+     "kind": "sched",
+     "name": "justhodl-forced-selling-bounce-30min",
+     "bus": null,
+     "group": "default",
+     "state": "DISABLED",
+     "expr": "cron(50 21 ? * MON-FRI *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
   }
  },
  "delete": {
@@ -663,7 +690,9 @@
    "justhodl-powell-pivot": "same job as justhodl-cb-stance and justhodl-fed-speak (the Fed's tone); no page or engine reads it and it has had no speech to compare",
    "justhodl-chart-vision": "chart patterns come from the engines behind the consolidation and patterns pages; every one of its reads ends in no price data; no engine reads it",
    "justhodl-flow-anomaly-detector": "fund flows and their extremes come from the ETF banks behind institutional-money.html; its source stopped and it has published an empty list; its one reader, the alert router, treats an empty list as nothing to send",
-   "justhodl-theme-cascade-backtest": "its own words: no predictive validation; no page or engine reads it"
+   "justhodl-theme-cascade-backtest": "its own words: no predictive validation; no page or engine reads it",
+   "justhodl-ml-predictions": "its last file is from April 23, 2026 though it runs every day; justhodl-return-outlook answers the same question with a record since 1871. Two engines still open the old file and take nothing from it",
+   "justhodl-forced-selling-bounce": "same job as justhodl-capitulation and justhodl-bottom (a bounce after forced selling); nearly every reading under its five conditions is empty, so its QUIET says nothing; no page or engine reads it"
   }
  }
 }
