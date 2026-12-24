@@ -78,15 +78,17 @@
   function mount(win) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); };
     var D = null, H = null, O = null, mode = "both", q = "", iy = false, fk = 1, fy = false, sel = null, LIMIT = 120;
-    var FN = { 1: "Companies with more fund holders", 2: "Puts as a share of options", 4: "Puts on the S&P 500 fund", 3: "Owned by big funds (middle company)" };
+    var FN = { 1: "Companies more funds bought than sold", 6: "Funds buying the S&P 500 fund", 2: "Puts as a share of options", 4: "Puts on the S&P 500 fund", 3: "Owned by big funds (middle company)" };
     function getJSON(u) { return win.fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
     function bar(v) { return num(v) ? "<span class='wb-st'><i style='left:" + Math.max(0, Math.min(67, v * 67)).toFixed(0) + "px'></i></span>" : ""; }
+    function nbc(v) { return !num(v) ? "" : v > 0.55 ? "pos" : v < 0.45 ? "neg" : ""; }
+    function moves(r) { var m = r.mv; return m && m.length ? m[0].toLocaleString("en-US") + " / " + m[1].toLocaleString("en-US") : "\u2014"; }
     function rankWord(v) { return num(v) ? "higher than " + pp(v) + " of its past" : ""; }
     function side(v) { return !num(v) ? "" : v >= 0.8 ? "pos" : v <= 0.2 ? "neg" : "warn"; }
     function tiles() {
       var n = D.now || {}, c = D.counts || {};
       var t = [["S&P 500: insiders net buying", pp(n.ins_sp), "of companies with trades, " + rankWord(n.ins_sp_rank), side(n.ins_sp_rank)],
-        ["S&P 500: more fund holders", pp(n.breadth), "of companies in the quarter to " + String(n.quarter || "").slice(0, 7) + ", " + rankWord(n.breadth_rank), side(n.breadth_rank)],
+        ["S&P 500: big funds net buying", pp(n.breadth), "of companies had more funds buying than selling in the quarter to " + String(n.quarter || "").slice(0, 7) + ", " + rankWord(n.breadth_rank), side(n.breadth_rank)],
         ["Funds' puts on S&P 500 companies", pp(n.puts), "of the options they hold, " + rankWord(n.puts_rank), n.puts_rank >= 0.8 ? "neg" : "warn"],
         ["Several insiders buying", (n.clusters || 0) + " companies", "over $300M, two or more people in three months", "pos"]];
       $("wb-tiles").innerHTML = t.map(function (x) { return "<div class='wb-tile'><span class='lbl'>" + esc(x[0]) + "</span><span class='big " + x[3] + "'>" + esc(x[1]) + "</span><span class='say'>" + esc(x[2]) + "</span></div>"; }).join("");
@@ -100,7 +102,7 @@
       $("wb-ins").innerHTML = lineSvg([{ c: "#e5e5e5", w: 1.1, p: m.map(function (r) { return [r[0], iy ? r[7] : r[2]]; }) }, { c: "#F0B429", p: m.map(function (r) { return [r[0], iy ? r[6] : r[1]]; }) }], 1000, 300, iy ? function (v) { return pts(v).replace(" pts", ""); } : function (v) { return pp(v); }, iy);
       var L = m[m.length - 1] || [];
       $("wb-isay").textContent = "Now " + pp(L[1]) + " in the S&P 500 (" + pts(L[6]) + " on a year) and " + pp(L[2]) + " among all companies (" + pts(L[7]) + "). Insiders sell most of the time because they are paid in shares, so read the level against its own past.";
-      $("wb-fchips").innerHTML = [1, 2, 4, 3].map(function (k) { return "<button type='button' data-fk='" + k + "' class='" + (k === fk ? "on" : "") + "'>" + esc(FN[k]) + "</button>"; }).join("") + "<span style='width:14px'></span>" + two("fy", 0, fy);
+      $("wb-fchips").innerHTML = [1, 6, 2, 4, 3].map(function (k) { return "<button type='button' data-fk='" + k + "' class='" + (k === fk ? "on" : "") + "'>" + esc(FN[k]) + "</button>"; }).join("") + "<span style='width:14px'></span>" + two("fy", 0, fy);
       var by = {}; qs.forEach(function (r) { by[r[0]] = r[fk]; });
       function ya(k) { var p = (+k.slice(0, 4) - 1) + k.slice(4); return num(by[k]) && num(by[p]) ? by[k] - by[p] : null; }
       $("wb-funds").innerHTML = lineSvg([{ c: "#F0B429", p: qs.map(function (r) { return [r[0], fy ? ya(r[0]) : r[fk]]; }) }], 1000, 300, fy ? function (v) { return pts(v).replace(" pts", ""); } : function (v) { return pp(v); }, fy);
@@ -110,29 +112,33 @@
     function chips() {
       $("wb-chips").innerHTML = [["both", "Both buying"], ["insiders", "Insiders buying"], ["funds", "Funds arriving"], ["out", "Funds leaving"], ["all", "All"], ["held", "Your holdings"]].map(function (c) { return "<button type='button' data-f='" + c[0] + "' class='" + (c[0] === mode && !q ? "on" : "") + "'>" + c[1] + "</button>"; }).join("") + "<input class='wb-search' id='wb-q' placeholder='Find ticker' value='" + esc(q) + "'>";
     }
-    var HEAD = "<thead><tr><th>Company</th><th>Together</th><th>Insiders, three months</th><th class='num'>Buyers / sellers</th><th class='num'>Fund holders on a year</th><th class='num'>On the quarter</th><th class='num'>Owned by big funds</th><th>Retail</th></tr></thead>";
+    var HEAD = "<thead><tr><th>Company</th><th>Together</th><th>Insiders, three months</th><th class='num'>Buyers / sellers</th><th class='num'>Fund holders on a year</th><th class='num'>Funds buying, last quarter</th><th class='num'>Started / sold out</th><th class='num'>Owned by big funds</th><th>Retail</th></tr></thead>";
     function bench() {
       var n = D.now || {};
-      return "<tr data-t='S&P 500' class='bench'><td class='nm'><b>S&amp;P 500</b><small>all members together</small></td><td data-l='Together'>\u2014</td><td data-l='Insiders'>" + pp(n.ins_sp) + " of companies net buying" + bar(n.ins_sp_rank) + "</td><td class='num' data-l='Buyers / sellers'>\u2014</td><td class='num' data-l='Fund holders'>\u2014</td><td class='num' data-l='On the quarter'>" + pp(n.breadth) + " of companies gained</td><td class='num' data-l='Owned by big funds'>" + pp(n.own) + "</td><td data-l='Retail'>\u2014</td></tr>";
+      return "<tr data-t='S&P 500' class='bench'><td class='nm'><b>S&amp;P 500</b><small>all members together</small></td><td data-l='Together'>\u2014</td><td data-l='Insiders'>" + pp(n.ins_sp) + " of companies net buying" + bar(n.ins_sp_rank) + "</td><td class='num' data-l='Buyers / sellers'>\u2014</td><td class='num' data-l='Fund holders'>\u2014</td><td class='num' data-l='Funds buying'>" + pp(n.breadth) + " of companies net bought</td><td class='num' data-l='Started / sold out'>\u2014</td><td class='num' data-l='Owned by big funds'>" + pp(n.own) + "</td><td data-l='Retail'>\u2014</td></tr>";
     }
     function row(r) {
       return "<tr data-t='" + esc(r.t) + "' data-r='1' class='" + (r.t === sel ? "sel " : "") + (r.held ? "held" : "") + "'><td class='nm'><b>" + esc(r.t) + "</b><small>" + esc((r.name || "") + (r.sector ? " \u00b7 " + r.sector : "") + (r.held ? " \u00b7 you hold it" : "")) + "</small></td><td data-l='Together'>" + tag(READ, r.read) + "</td><td data-l='Insiders'>" + tag(INS, r.ins) + "</td><td class='num' data-l='Buyers / sellers'>" + r.ib + " / " + r.is + "</td>" +
-        "<td class='num " + (r.fy > 0 ? "pos" : r.fy < 0 ? "neg" : "") + "' data-l='Fund holders on a year'>" + pc(r.fy) + bar(r.frk) + "</td><td class='num " + (r.fq > 0 ? "pos" : r.fq < 0 ? "neg" : "") + "' data-l='On the quarter'>" + pc(r.fq) + "</td><td class='num' data-l='Owned by big funds'>" + pp(r.own) + "</td><td data-l='Retail'>" + tag(RET, r.retail) + "</td></tr>";
+        "<td class='num " + (r.fy > 0 ? "pos" : r.fy < 0 ? "neg" : "") + "' data-l='Fund holders on a year'>" + pc(r.fy) + bar(r.frk) + "</td><td class='num " + nbc(r.nb) + "' data-l='Funds buying'>" + pp(r.nb) + "</td><td class='num' data-l='Started / sold out'>" + moves(r) + "</td><td class='num' data-l='Owned by big funds'>" + pp(r.own) + "</td><td data-l='Retail'>" + tag(RET, r.retail) + "</td></tr>";
     }
     function board() {
       var rows = filter(D.board, mode, q), shown = rows.slice(0, LIMIT);
       $("wb-board").innerHTML = HEAD + "<tbody>" + bench() + shown.map(row).join("") + "</tbody>";
-      $("wb-more").textContent = rows.length > LIMIT ? "Showing the " + LIMIT + " largest of " + rows.length + "; type a ticker to find any other." : rows.length + " companies. Fund holders: change in the share of all filers that hold the stock.";
+      $("wb-more").textContent = rows.length > LIMIT ? "Showing the " + LIMIT + " largest of " + rows.length + "; type a ticker to find any other." : rows.length + " companies. Only funds that filed both times are compared. Funds buying: of those that changed their holding, the share that started or added. Owned can pass 100% because lent shares are reported twice.";
     }
     function etfs() {
-      $("wb-etfs").innerHTML = "<thead><tr><th>Fund</th><th class='num'>Big funds holding it</th><th class='num'>On a year</th><th class='num'>On the quarter</th><th class='num'>Puts, share of options</th><th>Retail</th></tr></thead><tbody>" + (D.etfs || []).slice(0, 80).map(function (r) {
-        return "<tr data-t='" + esc(r.t) + "' data-r='1' class='" + (r.t === "SPY" ? "bench " : "") + (r.held ? "held" : "") + "'><td class='nm'><b>" + esc(r.t) + "</b><small>" + esc(r.name || "") + "</small></td><td class='num' data-l='Big funds holding it'>" + pp(r.h) + "</td><td class='num " + (r.fy > 0 ? "pos" : r.fy < 0 ? "neg" : "") + "' data-l='On a year'>" + pc(r.fy) + "</td><td class='num " + (r.fq > 0 ? "pos" : r.fq < 0 ? "neg" : "") + "' data-l='On the quarter'>" + pc(r.fq) + "</td><td class='num' data-l='Puts'>" + pp(r.put) + "</td><td data-l='Retail'>" + tag(RET, r.retail) + "</td></tr>";
+      $("wb-etfs").innerHTML = "<thead><tr><th>Fund</th><th class='num'>Big funds holding it</th><th class='num'>Holders on a year</th><th class='num'>Funds buying, last quarter</th><th class='num'>Started / sold out</th><th class='num'>Puts, share of options</th><th>Retail</th></tr></thead><tbody>" + (D.etfs || []).slice(0, 80).map(function (r) {
+        return "<tr data-t='" + esc(r.t) + "' data-r='1' class='" + (r.t === "SPY" ? "bench " : "") + (r.held ? "held" : "") + "'><td class='nm'><b>" + esc(r.t) + "</b><small>" + esc(r.name || "") + "</small></td><td class='num' data-l='Big funds holding it'>" + pp(r.h) + "</td><td class='num " + (r.fy > 0 ? "pos" : r.fy < 0 ? "neg" : "") + "' data-l='On a year'>" + pc(r.fy) + "</td><td class='num " + nbc(r.nb) + "' data-l='Funds buying'>" + pp(r.nb) + "</td><td class='num' data-l='Started / sold out'>" + moves(r) + "</td><td class='num' data-l='Puts'>" + pp(r.put) + "</td><td data-l='Retail'>" + tag(RET, r.retail) + "</td></tr>";
       }).join("") + "</tbody>";
+    }
+    function lastQ() {
+      var f = (O.funds || [])[(O.funds || []).length - 1]; if (!f || !f[4]) return "";
+      var m = f[4]; return "<p class='wb-line'>In the quarter to " + esc(f[0]) + ", " + m[0] + " funds started a position, " + m[2] + " added, " + m[3] + " trimmed and " + m[1] + " sold out.</p>";
     }
     function one() {
       if (!O) { $("wb-one").innerHTML = "<p class='wb-line'>Tap a company in the list.</p>"; return; }
       var b = barSvg(O.insiders, 1000, 200), l = lineSvg([{ c: "#38bdf8", p: (O.funds || []).map(function (r) { return [r[0], r[1]]; }) }], 1000, 220, function (v) { return pp(v, 1); });
-      $("wb-one").innerHTML = "<h3>" + esc(O.t + " \u00b7 " + (O.name || "")) + "</h3>" + (b ? "<p class='wb-key'><i class='g'></i>insiders buying<i class='r'></i>insiders selling, people per month</p>" + b : "<p class='wb-line'>No insider trades on the open market on record.</p>") + (l ? "<p class='wb-key'><i class='b'></i>share of all big funds that hold it</p>" + l : "<p class='wb-line'>Too few quarters of fund holders.</p>");
+      $("wb-one").innerHTML = "<h3>" + esc(O.t + " \u00b7 " + (O.name || "")) + "</h3>" + (b ? "<p class='wb-key'><i class='g'></i>insiders buying<i class='r'></i>insiders selling, people per month</p>" + b : "<p class='wb-line'>No insider trades on the open market on record.</p>") + (l ? "<p class='wb-key'><i class='b'></i>share of all big funds that hold it</p>" + l + lastQ() : "<p class='wb-line'>Too few quarters of fund holders.</p>");
     }
     function pick(t) {
       sel = t; board();
@@ -147,8 +153,8 @@
       $("wb-rsay").textContent = "A rule passes only with a t of 3 on its whole record and 2 from 2011 on, after costs. Big-fund rules start in 2014, insider rules in 2008.";
       var T = D.timing || {};
       function cell(x) { return x ? pc(x[0]) + " (up " + pp(x[1]) + ")" : "\u2014"; }
-      $("wb-time").innerHTML = "<thead><tr><th>Reading</th><th class='num'>Months</th><th class='num'>3 months later</th><th class='num'>6 months</th><th class='num'>12 months</th></tr></thead><tbody>" + [["insiders", "S&P 500 insiders"], ["insiders_all", "All insiders"]].map(function (g) {
-        return [["high", "buying most"], ["low", "buying least"], ["any", "any month"]].map(function (k) { var x = (T[g[0]] || {})[k[0]]; return x ? "<tr><td class='nm'><b>" + esc(g[1]) + ", " + k[1] + "</b></td><td class='num' data-l='Months'>" + x.n + "</td><td class='num' data-l='3 months'>" + cell(x.m3) + "</td><td class='num' data-l='6 months'>" + cell(x.m6) + "</td><td class='num' data-l='12 months'>" + cell(x.m12) + "</td></tr>" : ""; }).join("");
+      $("wb-time").innerHTML = "<thead><tr><th>Reading</th><th class='num'>Months</th><th class='num'>Separate times</th><th class='num'>3 months later</th><th class='num'>6 months</th><th class='num'>12 months</th></tr></thead><tbody>" + [["insiders", "S&P 500 insiders"], ["insiders_all", "All insiders"]].map(function (g) {
+        return [["high", "buying most"], ["low", "buying least"], ["any", "any month"]].map(function (k) { var x = (T[g[0]] || {})[k[0]]; return x ? "<tr><td class='nm'><b>" + esc(g[1]) + ", " + k[1] + "</b></td><td class='num' data-l='Months'>" + x.n + "</td><td class='num' data-l='Separate times'>" + (k[0] === "any" ? "\u2014" : x.episodes) + "</td><td class='num' data-l='3 months'>" + cell(x.m3) + "</td><td class='num' data-l='6 months'>" + cell(x.m6) + "</td><td class='num' data-l='12 months'>" + cell(x.m12) + "</td></tr>" : ""; }).join("");
       }).join("") + "</tbody>";
     }
     doc.addEventListener("click", function (e) {

@@ -139,7 +139,7 @@ def build(s3, now):
     mcap, _ = month_prices(s3, "mcap")
     # ---- big funds, quarter by quarter
     qk = sorted(k.split("/")[-1][:10] for k in keys(s3, "sharadar-bank/sf3a/"))
-    fund, tot = {}, {}
+    fund, tot, moves = {}, {}, {}
     prev_n = 0
     for q in qk:
         if q[:7] < FIRST_FUND:
@@ -152,7 +152,10 @@ def build(s3, now):
         a = load(s3, "sharadar-bank/sf3a/%s.json.gz" % q)
         fund[q] = B.fund_quarter(a["columns"], a["rows"], n, {t: x.get(q[:7]) for t, x in mcap.items()})
         tot[q] = dict(B.fund_totals(a["columns"], a["rows"]), filers=n)
-    quarters = sorted(fund)
+        moves[q] = (load(s3, "sharadar-bank/holders/%s.json.gz" % q) or {}).get("t") or {}
+    quarters = [q for q in sorted(fund) if moves[q]]          # the first quarter has nothing to compare with
+    if len(quarters) < 8:
+        raise RuntimeError("only %d quarters of fund moves in the bank" % len(quarters))
     # ---- the market month by month
     big = {}
     for t, x in mcap.items():
@@ -169,14 +172,14 @@ def build(s3, now):
         mm.append([m, r4(a), r4(b), sum(1 for t in names_big(m) if B.is_cluster(w.get(t))), na, nb])
     qq = []
     for q in quarters:
-        p = B.back(quarters, q, 1)
         mem = members(q[:7])
-        c1 = B.change(fund, p, q, mem) if p else {}
+        nb = [x for t in mem for x in [B.net_buy(moves[q].get(t))] if x is not None]
         hedge = [x[2] for t in mem for x in [fund[q].get(t)] if x and x[2] is not None]
         own = sorted(x[1] for t in mem for x in [fund[q].get(t)] if x and x[1] is not None)
         etf = fund[q].get("SPY")
-        qq.append([q[:7], r4(B.breadth(c1)), r4(sum(hedge) / len(hedge)) if hedge else None,
-                   r4(own[len(own) // 2]) if own else None, r4(etf[2]) if etf else None, tot[q]["filers"]])
+        qq.append([q[:7], r4(sum(1 for x in nb if x > 0.5) / len(nb)) if nb else None, r4(sum(hedge) / len(hedge)) if hedge else None,
+                   r4(own[len(own) // 2]) if own else None, r4(etf[2]) if etf else None, tot[q]["filers"],
+                   r4(B.net_buy(moves[q].get("SPY")))])
     ylag, qlag = (lambda m: B.ym_add(m, -12)), (lambda m: B.ym_add(m, -12))
     # ---- tests, on names and prices as they were
     px, px_asof = month_prices(s3, "sep")
@@ -186,8 +189,7 @@ def build(s3, now):
 
     def fund_at(m, names):
         q = B.quarter_for(m, quarters)
-        p = B.back(quarters, q, B.RULE["fund_change_quarters"]) if q else None
-        return B.change(fund, p, q, names) if p else None
+        return B.change(moves, q, names) if q else None
 
     fcache = {}
 
@@ -205,7 +207,7 @@ def build(s3, now):
         ("cluster_all", "Every company over $300M: two or more insiders buying", im, names_big, clus(names_big),
          "the same rule among all US companies worth $300 million or more at the time", "theme"),
         ("arriving", "S&P 500: big funds arriving", fm, members, lambda m: parts(m)[0],
-         "the fifth whose share of big-fund holders grew most over a year, from two month-ends after the quarter", "stocks"),
+         "the fifth whose holders grew most over a year among funds that filed both times, from two month-ends after the quarter", "stocks"),
         ("leaving", "S&P 500: big funds leaving", fm, members, lambda m: parts(m)[1], "the fifth where it fell most", "stocks"),
         ("both", "S&P 500: insiders buying and big funds arriving", fm, members,
          lambda m: [t for t in parts(m)[2] if B.is_cluster(win[m].get(t))], "insiders buying, among the half with more fund holders", "stocks")]
@@ -233,21 +235,21 @@ def build(s3, now):
     mem = members(this_m)
     w = win[this_m] if len(ins.get(this_m) or {}) or this_m in win else win[max(win)]
     lastq = quarters[-1]
-    yq, pq = B.back(quarters, lastq, 4), B.back(quarters, lastq, 1)
-    chy = B.change(fund, yq, lastq, mem)
+    mv = moves[lastq]
+    chy = B.change(moves, lastq, mem)
     ranks = sorted(chy.values())
     board = []
     for t in sorted(mem | {h for h in held if h in info and info[h][1] == "SEP"}):
         f, x = fund[lastq].get(t), w.get(t)
-        cy = B.change(fund, yq, lastq, [t]).get(t)
-        cq = B.change(fund, pq, lastq, [t]).get(t)
+        cy = B.change(moves, lastq, [t]).get(t)
+        x4 = mv.get(t) or [0] * 8
         rk = B.pct_rank(ranks, cy)
         si, sf = B.insider_state(x), B.fund_state(rk)
         tile = mk.get(t) or mk.get(t.replace(".", "-")) or {}
         board.append({"t": t, "name": (info.get(t) or (None,))[0], "sector": tile.get("s"),
                       "mc": round(tile["mc"] / 1e9, 1) if tile.get("mc") else round((mcap.get(t) or {}).get(last_big, 0) / 1e3, 1) or None,
                       "sp500": t in mem, "held": t in held, "ib": x[0] if x else 0, "is": x[1] if x else 0, "ins": si,
-                      "fy": r3(cy), "fq": r3(cq), "frk": r3(rk), "fund": sf, "own": r3(f[1]) if f else None,
+                      "fy": r3(cy), "nb": r3(B.net_buy(x4)), "mv": x4[2:6], "frk": r3(rk), "fund": sf, "own": r3(f[1]) if f else None,
                       "retail": rf.get(t), "read": B.read(si, sf)})
     board.sort(key=lambda r: -(r["mc"] or 0))
     # ---- funds (ETFs) the big filers hold
@@ -255,8 +257,8 @@ def build(s3, now):
     for t, f in fund[lastq].items():
         if (info.get(t) or (None, None))[1] != "SFP" or f[0] < 0.01:
             continue
-        cy, cq = B.change(fund, yq, lastq, [t]).get(t), B.change(fund, pq, lastq, [t]).get(t)
-        etfs.append({"t": t, "name": info[t][0], "h": r3(f[0]), "fy": r3(cy), "fq": r3(cq), "put": r3(f[2]), "held": t in held,
+        cy, x4 = B.change(moves, lastq, [t]).get(t), mv.get(t) or [0] * 8
+        etfs.append({"t": t, "name": info[t][0], "h": r3(f[0]), "fy": r3(cy), "nb": r3(B.net_buy(x4)), "mv": x4[2:6], "put": r3(f[2]), "held": t in held,
                      "retail": rf.get(t)})
     etfs.sort(key=lambda r: (r["t"] != "SPY", -r["h"]))
     etfs = etfs[:200]
@@ -265,9 +267,10 @@ def build(s3, now):
                               "companies with two or more insiders buying", "S&P 500 companies with trades", "all with trades",
                               "S&P 500 change on a year", "all change on a year"],
             "months": [r + [a, b] for r, a, b in zip(mm, yoy(mm, 1, ylag), yoy(mm, 2, ylag))],
-            "quarters_fields": ["quarter", "S&P 500: share of companies with more fund holders", "S&P 500: puts as a share of options held",
+            "quarters_fields": ["quarter", "S&P 500: share of companies more funds bought than sold", "S&P 500: puts as a share of options held",
                                 "S&P 500: middle company's share owned by big funds", "SPY: puts as a share of options held",
-                                "funds filing", "holders breadth change on a year", "puts change on a year"],
+                                "funds filing", "SPY: of the funds that changed their holding, the share that bought",
+                                "buying breadth change on a year", "puts change on a year"],
             "quarters": [r + [a, b] for r, a, b in zip(qq, yoy(qq, 1, qlag), yoy(qq, 2, qlag))]}
     im_vals, im_all = [r[1] for r in mm], [r[2] for r in mm]
     q_last = qq[-1]
@@ -275,7 +278,7 @@ def build(s3, now):
                "ins_all_rank": r3(B.pct_rank(im_all, mm[-1][2])), "ins_sp_yoy": hist["months"][-1][6], "clusters": mm[-1][3],
                "quarter": lastq, "breadth": q_last[1], "breadth_rank": r3(B.pct_rank([r[1] for r in qq], q_last[1])),
                "puts": q_last[2], "puts_rank": r3(B.pct_rank([r[2] for r in qq], q_last[2])), "filers": q_last[5],
-               "own": q_last[3], "spy_puts": q_last[4]}
+               "own": q_last[3], "spy_puts": q_last[4], "spy_nb": q_last[6]}
     doc = {"schema": "who-buys.v1", "engine": ENGINE, "version": VERSION, "generated_at": hist["generated_at"],
            "ok": len(board) >= 480 and len(quarters) >= 40, "rule": B.RULE, "source": SOURCE, "now": now_doc, "board": board, "etfs": etfs,
            "record": record, "timing": timing, "prices_through": px_asof,
@@ -286,9 +289,11 @@ def build(s3, now):
     def one(r):
         t = r["t"]
         im1 = [[m, len(x[0]), len(x[1])] for m in sorted(ins) for x in [ins[m].get(t)] if x]
-        fq = [[q[:7], r4(f[0]), r3(f[1])] for q in quarters for f in [fund[q].get(t)] if f]
+        fq = [[q[:7], r4(f[0]), r3(f[1]), r3(B.net_buy(moves[q].get(t))), (moves[q].get(t) or [0] * 8)[2:6]]
+              for q in quarters for f in [fund[q].get(t)] if f]
         put(s3, ONE % urllib.parse.quote(t, safe=""), {"t": t, "name": r["name"], "insider_fields": ["month", "buyers", "sellers"],
-                                                       "insiders": im1, "funds_fields": ["quarter", "share of big funds holding it", "share of the company they own"],
+                                                       "insiders": im1, "funds_fields": ["quarter", "share of big funds holding it", "share of the company they own",
+                                                                        "of funds that changed their holding, the share that bought", "started, sold out, added, trimmed"],
                                                        "funds": fq})
     with ThreadPoolExecutor(24) as ex:
         list(ex.map(one, board + [dict(e) for e in etfs]))

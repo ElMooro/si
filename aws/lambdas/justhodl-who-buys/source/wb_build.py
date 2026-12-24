@@ -7,13 +7,15 @@ Two groups that must report what they do, over their whole record:
   insiders      officers and directors buying or selling their own company's stock on the open market (SEC Form 4, codes P and S,
                 since 2008). People are counted, not dollars: one founder selling a billion says less than five directors buying.
   big funds     every manager with $100 million or more (SEC Form 13F, since June 2013). The number of managers who must file grows
-                every year, so a stock is judged by the SHARE of all filers that hold it, not by the count.
+                every year and a new filer did not buy everything it holds that day, so only funds that filed in BOTH quarters are
+                compared (Chen, Hong and Stein 2002): how many started, added, trimmed or sold out.
 A 13F is due 45 days after the quarter ends, so every test uses a quarter only from two month-ends later.
 
 The rules tested were set from published research before any test here (nothing fitted):
   cluster       two or more officers or directors bought in the last three months, and more bought than sold
                 (Lakonishok and Lee 2001; Cohen, Malloy and Pomorski 2012)
-  arriving      the fifth of companies whose share of big-fund holders grew most over a year (Chen, Hong and Stein 2002)
+  arriving      the fifth of companies whose number of holders grew most over a year among funds that filed both times
+                (Chen, Hong and Stein 2002)
   leaving       the fifth where it fell most
   both          cluster, among companies in the upper half of "arriving"
 The field is every company in the same group that month, equal parts; names and prices are as they were at the time."""
@@ -22,7 +24,7 @@ from __future__ import annotations
 import zlib
 
 VERSION = "1.0.0"
-RULE = {"window_months": 3, "cluster_buyers": 2, "fund_change_quarters": 4, "fifth": 0.2, "fund_lag_months": 2, "fitted": False,
+RULE = {"window_months": 3, "cluster_buyers": 2, "fund_change_quarters": 4, "min_holders": 40, "fifth": 0.2, "fund_lag_months": 2, "fitted": False,
         "min_trade": 1000, "max_trade": 5e9, "small_cap_m": 300}
 
 
@@ -130,19 +132,23 @@ def quarter_for(m, quarters):
     return ok[-1] if ok else None
 
 
-def back(quarters, q, n):
-    i = quarters.index(q) - n
-    return quarters[i] if i >= 0 else None
+HC = {"was": 0, "now": 1, "start": 2, "out": 3, "add": 4, "trim": 5, "was_y": 6, "now_y": 7}
 
 
-def change(fund, q0, q1, names):
-    """{ticker: relative change of its share of holders from q0 to q1}; needs a base of 10+ filers in a 1,000-filer world"""
-    a, b = fund.get(q0) or {}, fund.get(q1) or {}
-    return {t: b[t][0] / a[t][0] - 1 for t in names if t in a and t in b and a[t][0] >= 0.01}
+def change(moves, q, names, year=True):
+    """{ticker: relative change in holders} among funds that filed both times, over a year or over the quarter; at least 40
+    holders to start from, so one fund more or less does not decide it"""
+    m = moves.get(q) or {}
+    i, j = (HC["was_y"], HC["now_y"]) if year else (HC["was"], HC["now"])
+    return {t: m[t][j] / m[t][i] - 1 for t in names if t in m and m[t][i] >= RULE["min_holders"]}
 
 
-def breadth(ch):
-    return sum(1 for v in ch.values() if v > 0) / len(ch) if ch else None
+def net_buy(x):
+    """of the funds that changed their holding this quarter, the share that bought (started or added)"""
+    if not x:
+        return None
+    up, dn = x[HC["start"]] + x[HC["add"]], x[HC["out"]] + x[HC["trim"]]
+    return up / (up + dn) if up + dn >= 20 else None
 
 
 def fifths(ch):
@@ -192,7 +198,7 @@ def after_readings(series, bench, first, horizons=(3, 6, 12), warm=36):
             acc["low"].append(m)
     out = {}
     for k, ms in acc.items():
-        row = {"n": len(ms)}
+        row = {"n": len(ms), "episodes": sum(1 for i, m in enumerate(ms) if not i or ym_add(ms[i - 1], 6) < m)}
         for h in horizons:
             rs = [bench[ym_add(m, h)] / bench[m] - 1 for m in ms if bench.get(m) and bench.get(ym_add(m, h))]
             row["m%d" % h] = [round(sum(rs) / len(rs), 4), round(sum(1 for r in rs if r > 0) / len(rs), 3), len(rs)] if rs else None

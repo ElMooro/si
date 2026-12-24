@@ -51,9 +51,10 @@ def test_a_13f_is_used_only_once_it_was_due():
 def test_funds_are_a_share_of_all_filers():
     c = ["ticker", "shrholders", "fndholders", "shrvalue", "fndvalue", "putvalue", "cllvalue"]
     a = B.fund_quarter(c, [["A", 500, 0, 600, 0, 30, 10], ["SPY", 0, 900, 0, 5, 0, 0]], 1000, {"A": 1000})
-    b = B.fund_quarter(c, [["A", 550, 0, 600, 0, 0, 0]], 2000, {})
     assert a["A"] == (0.5, 0.6, 0.75) and a["SPY"] == (0.9, None, None)
-    assert round(B.change({"x": a, "y": b}, "x", "y", ["A", "SPY"])["A"], 3) == -0.45       # more holders, smaller share: leaving
+    mv = {"q": {"A": [100, 110, 20, 10, 30, 10, 80, 60], "B": [10, 30, 20, 0, 0, 0, 5, 30]}}
+    assert B.change(mv, "q", ["A", "B", "C"]) == {"A": -0.25} and B.change(mv, "q", ["A"], year=False)["A"] == 110 / 100 - 1
+    assert B.net_buy(mv["q"]["A"]) == 50 / 70 and B.net_buy([0] * 8) is None
     top, low, half = B.fifths({str(i): i for i in range(10)})
     assert top == ["8", "9"] and low == ["0", "1"] and half == ["5", "6", "7", "8", "9"]
 
@@ -67,6 +68,7 @@ def test_readings_use_only_the_past():
     s = [("%04d-%02d" % (2005 + i // 12, i % 12 + 1), float(i)) for i in range(80)]
     bench = {m: 100.0 + i for i, (m, _) in enumerate(s)}
     a = B.after_readings(s, bench, "2005-01")
+    assert a["high"]["episodes"] == 1
     assert a["high"]["n"] == a["any"]["n"] == 44 and a["low"]["n"] == 0        # always rising: always the highest so far
 
 
@@ -113,6 +115,8 @@ def test_a_whole_run():
             r = dict(ticker=t, shrholders=300 + (i * 13 + j * (i % 9)) % 400, shrvalue=2500, putvalue=5, cllvalue=5)
             rows.append([r.get(c) for c in cols])
         put("sharadar-bank/sf3a/%s.json.gz" % q, {"columns": cols, "rows": rows})
+        if j:
+            put("sharadar-bank/holders/%s.json.gz" % q, {"t": {t: [400, 410, 30 + (i * 7 + j) % 20, 25, 60, 50, 380 if j > 4 else 0, 300 + (i * 13 + j) % 200] for i, t in enumerate(names + ["SPY"])}})
         put("sharadar-bank/sf3b/%s.json.gz" % q, {"rows": [[k] for k in range(2000 + j * 20 if j < len(qs) - 1 else 300)]})   # the last one is still being filed
     put("sharadar-bank/tickers.json.gz", {"columns": list(SB.TICKER_COLS), "rows": [["SFP" if t == "SPY" else "SEP", None, t, "Name " + t, None, "N"] + [None] * 16 for t in names + ["SPY"]]})
     put("data/market-map.json", {"tiles": [{"t": "T001", "s": "Technology", "mc": 9e12}]})
@@ -127,7 +131,7 @@ def test_a_whole_run():
     assert d["etfs"][0]["t"] == "SPY" and set(d["record"]) == {"cluster", "cluster_all", "arriving", "leaving", "both"}
     assert all(d["record"][k]["survivor"] == "free" and d["record"][k]["late"] for k in ("cluster", "cluster_all", "arriving", "leaving")), d["record"]
     h = json.loads(s3.o["data/who-buys/history.json"])
-    assert h["months"][0][0] == "2008-03" and h["months"][-1][0] == "2017-12" and h["months"][-1][6] is not None and len(h["quarters"]) == len(qs) - 1
+    assert h["months"][0][0] == "2008-03" and h["months"][-1][0] == "2017-12" and h["months"][-1][6] is not None and len(h["quarters"]) == len(qs) - 2 and len(h["quarters"][-1]) == len(h["quarters_fields"]) and len(h["months"][-1]) == len(h["months_fields"])
     assert "data/who-buys/s/T001.json" in s3.o
     for k, v in s3.o.items():                                                     # no licensed name or row leaves the private bank
         if k.startswith("data/who-buys"):

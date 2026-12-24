@@ -37,9 +37,9 @@ def main():
             r.log("RECORD %s %s picks %s | %s | whole %s" % (k, v["verdict"], v["avg_picks"], v.get("words"), json.dumps(v.get("whole"))))
         r.log("timing %s" % json.dumps(d["timing"]))
         for x in [y for y in d["board"] if y["read"] in ("both", "leaving") or y["held"]][:40]:
-            r.log("%-6s %-26s %-9s ins %s (%s/%s) funds %s %s own %s retail %s" % (x["t"], (x["name"] or "")[:26], x["read"], x["ins"], x["ib"], x["is"], x["fund"], x["fy"], x["own"], x["retail"]))
+            r.log("%-6s %-26s %-9s ins %s (%s/%s) funds %s %s own %s retail %s" % (x["t"], (x["name"] or "")[:26], x["read"], x["ins"], x["ib"], x["is"], x["fund"], x["fy"], (x["nb"], x["mv"], x["own"]), x["retail"]))
         for x in d["etfs"][:12]:
-            r.log("ETF %s h %s y %s q %s put %s" % (x["t"], x["h"], x["fy"], x["fq"], x["put"]))
+            r.log("ETF %s h %s y %s q %s put %s" % (x["t"], x["h"], x["fy"], (x["nb"], x["mv"]), x["put"]))
         hist = json.loads(s3.get_object(Bucket=L.BUCKET, Key=L.HIST)["Body"].read())
         r.log("months %s" % json.dumps(hist["months"][::12]))
         r.log("quarters %s" % json.dumps(hist["quarters"][::3]))
