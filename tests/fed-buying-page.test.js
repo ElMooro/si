@@ -101,7 +101,7 @@ test('every chart draws, with the S&P 500 beside the holdings and a change-on-a-
   assert.equal(count(els['fb-band'].innerHTML, /data-b=/g), 7);
   assert.equal(count(els['fb-days'].innerHTML, /data-b=/g), 2);
   assert.equal(count(els['fb-heat'].innerHTML, /<tr data-y/g), 22);
-  assert.ok(els['fb-prog'].innerHTML.indexOf('S&amp;P 500') < els['fb-prog'].innerHTML.indexOf('10-year'));
+  assert.ok(els['fb-prog'].innerHTML.indexOf('S&amp;P 500') > 0 && els['fb-prog'].innerHTML.indexOf('S&amp;P 500') < els['fb-prog'].innerHTML.indexOf('10-year'));
   api.set('mode', 'yoy');
   assert.match(els['fb-spx'].innerHTML, /change on a year/);
   api.set('mode', 'level'); api.set('line', 'left');

@@ -22,6 +22,8 @@
   /* billions in words: "$4.20 billion", "$4.61 trillion", "$152 million" */
   function usd(v) { var a = Math.abs(v); return !ok(v) ? '–' : (v < 0 ? '−' : '') + '$' + (a >= 999.95 ? num(a / 1000, 2) + ' trillion' : a >= 99.95 ? num(a, 1) + ' billion' : a >= 0.9995 ? num(a, 2) + ' billion' : a === 0 ? '0' : num(a * 1000, 0) + ' million'); }
   function short(v) { var a = Math.abs(v), n = a >= 1000 ? num(a / 1000, a % 1000 ? 1 : 0) + 'T' : num(a, a && a < 10 && a % 1 ? 1 : 0) + 'B'; return (v < 0 ? '−' : '') + '$' + (a ? n : '0'); }
+  /* an amount the Fed itself rounds: "about $12.4 billion" */
+  function about(v) { return 'about $' + num(v, v % 1 ? 1 : 0) + ' billion'; }
   function plus(v) { return !ok(v) ? '–' : (v > 0 ? '+' : '') + usd(v); }
   function pct(v, n) { return ok(v) ? sg(v, n == null ? 1 : n) + '%' : '–'; }
   function cls(v) { return !ok(v) || Math.abs(v) < 0.005 ? 'mut' : v > 0 ? 'fb-up' : 'fb-dn'; }
@@ -74,10 +76,10 @@
     var pad = (hi - lo) * 0.05; hi += hi > 0 ? pad : 0; lo -= lo < 0 ? pad : 0;
     var bw = (W - L - R) / items.length, gap = bw > 9 ? 2 : bw > 4 ? 1 : 0, w = Math.min(o.wide || 46, Math.max(1.4, bw - gap)), Y = function (v) { return T + (H - T - B) * (hi - v) / (hi - lo); }, X = function (i) { return L + bw * i + (bw - w) / 2; };
     g += grid(lo, hi, Y, L, W, R, H, o.f || short);
-    var last = -99;
+    var last = -999;
     items.forEach(function (x, i) {
       var u = 0, d = 0, cx = L + bw * (i + 0.5);
-      if (x.tick && cx - last > (o.room || 44) && cx < W - R - 4) { g += '<text text-anchor="middle" x="' + Math.max(cx, 18).toFixed(1) + '" y="' + (H - 7) + '">' + esc(x.tick) + '</text>'; last = cx; }
+      if (x.tick && cx - last > (o.room || 44) && cx < W - R - 4) { last = Math.max(cx, 4 + x.tick.length * 3.5); g += '<text text-anchor="middle" x="' + last.toFixed(1) + '" y="' + (H - 7) + '">' + esc(x.tick) + '</text>'; }
       x.v.forEach(function (v, k) {
         if (!ok(v) || !v) return;
         var a = v > 0 ? u : d, b = a + v, y0 = Y(Math.max(a, b)), y1 = Y(Math.min(a, b)), s = o.look ? o.look(i, k) : '', cut = gap && x.v.length > 1 && y1 - y0 > 3 ? 1 : 0;
@@ -87,10 +89,10 @@
       if (o.dot && ok(o.dot(i))) g += '<circle class="m" cx="' + cx.toFixed(1) + '" cy="' + Y(o.dot(i)).toFixed(1) + '" r="' + (bw > 9 ? 4 : 2.2) + '" fill="#fff" stroke="#0b0c0f" stroke-width="' + (bw > 9 ? 2 : 0.8) + '"/>';
       if (x.label) g += '<text class="v" text-anchor="middle" x="' + cx.toFixed(1) + '" y="' + (Y(Math.max(u, 0)) - 5).toFixed(1) + '">' + esc(x.label) + '</text>';
     });
-    svg.innerHTML = g + '<rect class="on" x="-99" y="' + T + '" width="' + Math.max(bw, 2).toFixed(1) + '" height="' + (H - T - B) + '"/>';
+    svg.innerHTML = g + '<rect class="on" x="-9999" y="' + T + '" width="' + Math.max(bw, 2).toFixed(1) + '" height="' + (H - T - B) + '"/>';
     var on = svg.querySelector ? svg.querySelector('rect.on') : null, find = function (e) { var b = svg.getBoundingClientRect(); return Math.max(0, Math.min(items.length - 1, Math.floor(((e.clientX - b.left) * W / b.width - L) / bw))); };
     svg.onpointermove = function (e) { var i = find(e); if (on) on.setAttribute('x', (L + bw * i).toFixed(1)); tip(items[i].tip, e); };
-    svg.onpointerleave = function () { if (on) on.setAttribute('x', '-99'); tip(null); };
+    svg.onpointerleave = function () { if (on) on.setAttribute('x', '-9999'); tip(null); };
     svg.onclick = o.pick ? function (e) { o.pick(find(e)); } : null;
   }
 
@@ -127,7 +129,7 @@
       box('The day', now.big, now.t, now.s, L && L.d !== S.now.d ? '<div class="pair"><span>Last: ' + dm(L.d) + '</span><b>' + usd(L.bought || L.sold) + (L.bought ? '' : ' sold') + '</b></div>' : '') +
       box('Bought so far', usd(T.ytd.bought), 'this year, through ' + dm(d.today), 'Purchases only. ' + usd(T.ytd.year_ago) + ' by this date last year.', '<div class="pair"><span>Since ' + day(T.rmp2.from) + '</span><b>' + usd(T.rmp2.bought) + '</b></div><div class="pair"><span>This month</span><b>' + usd(T.month.bought) + '</b></div>') +
       box('Owned now', usd(all.bn), 'on ' + day(o.d) + ', counted every Wednesday', plus(all.w52) + ' on a year (' + pct(all.yoy) + '). The most ever was ' + usd(o.peak[0]) + ' in ' + mon(o.peak[1]) + '.', o.share ? '<div class="pair"><span>Share of US debt held by the public</span><b>' + num(o.share.pct, 1) + '%</b></div>' : '') +
-      box('Planned', next ? 'Up to ' + usd(left) : '$0', next ? 'still to buy through ' + dm(ahead[ahead.length - 1].r.d) : 'left on the published schedule', next ? 'Next: ' + said(next.r.d) + ', up to ' + usd(next.r.max) + '.' : 'Next schedule expected ' + (p && p.release ? said(p.release.d) : 'soon') + '.', tot ? '<div class="meter" role="img" aria-label="' + num(100 * p.done / tot, 0) + ' percent of the plan bought"><i style="width:' + Math.min(100, 100 * p.done / tot).toFixed(1) + '%"></i></div><div class="pair"><span>' + usd(p.done) + ' of ' + usd(tot) + ' bought</span><b>' + many(done.length, 'day').replace(/^\w+/, done.length) + ' of ' + q.length + '</b></div>' : '');
+      box('Planned', next ? 'Up to ' + usd(left) : '$0', next ? 'still to buy through ' + dm(ahead[ahead.length - 1].r.d) : 'left on the published schedule', next ? 'Next: ' + said(next.r.d) + ', up to ' + usd(next.r.max) + '.' : 'Next schedule expected ' + (p && p.release ? said(p.release.d) : 'soon') + '.', tot ? '<div class="meter" role="img" aria-label="' + num(100 * p.done / tot, 0) + ' percent of the plan bought"><i style="width:' + Math.min(100, 100 * p.done / tot).toFixed(1) + '%"></i></div><div class="pair"><span>' + usd(p.done) + ' of ' + about(tot) + ' bought</span><b>' + many(done.length, 'day').replace(/^\w+/, done.length) + ' of ' + q.length + '</b></div>' : '');
     $('fb-status').textContent = 'New York time ' + said(S.now.d) + ' · purchases through ' + day(L && L.d) + ' · holdings of ' + day(o.d) + ' · updated once a day · version ' + d.version;
   }
 
@@ -147,16 +149,16 @@
     var p = S.doc.plan, q = lines(), a = p ? p.amounts : {}, w = [];
     if (!p) { $('fb-plan-note').textContent = 'The schedule could not be read.'; return; }
     $('fb-plan-sub').textContent = day(p.from) + ' to ' + day(p.to);
-    if (a.reinvest) w.push('<b>' + usd(a.reinvest) + ' replaces mortgage money.</b> Mortgage bonds the Fed owns are paying off, and it puts that money into bills, so its total does not grow.');
-    if (a.reserve) w.push('<b>' + usd(a.reserve) + ' is new money.</b> It adds to the cash banks keep at the Fed. The Fed calls this reserve management, not a change in policy.');
+    if (a.reinvest) w.push('<b>' + cap(about(a.reinvest)) + ' replaces mortgage money.</b> Mortgage bonds the Fed owns are paying off, and it puts that money into bills. Its Treasuries grow, but all that it owns together does not.');
+    if (a.reserve) w.push('<b>' + cap(about(a.reserve)) + ' is new money.</b> It adds to the cash banks keep at the Fed. The Fed calls this reserve management, not a change in policy.');
     else if (a.reserve === 0) w.push('<b>No new money this time.</b> The Fed planned no purchases to add to bank reserves.');
-    if (a.buy) w.push('<b>' + usd(a.buy) + ' in purchases.</b>');
+    if (a.buy) w.push('<b>' + cap(about(a.buy)) + ' in purchases.</b>');
     $('fb-plan-why').innerHTML = w.map(function (x) { return '<p>' + x + '</p>'; }).join('');
     bars('fb-plan', q.map(function (x) { var r = x.r; return { v: [r.done != null ? r.done : r.max], tick: dm(r.d), label: (r.done != null ? '' : '≤ ') + '$' + num(r.done != null ? r.done : r.max, 1) + 'B', tip: '<b>' + said(r.d) + '</b><br>' + (r.done != null ? 'bought <b>' + usd(r.done) + '</b>' : x.st === 'late' ? 'no result read yet, up to ' + usd(r.max) : 'planned, up to <b>' + usd(r.max) + '</b>') + '<br><span class="mut">' + esc(r.sector) + '</span>' }; }),
       { colors: [C.blue], h: 220, room: 40, wide: 64, look: function (i) { return q[i].st === 'done' ? 'fill="' + C.blue + '"' : 'fill="' + C.blue + '" fill-opacity=".14" stroke="' + C.blue + '" stroke-width="1.4" stroke-dasharray="4 3"'; } });
     legend('fb-plan-key', [['Bought', C.blue], ['Still planned, largest size', 'rgba(51,140,237,.14)', 'outline:1.4px dashed ' + C.blue]]);
     var ST = { done: 'Bought', next: 'Next', ahead: 'Planned', late: 'No result yet' };
-    $('fb-plan-t').innerHTML = '<table class="fb-t"><thead><tr><th class="n">Day</th><th>New York time</th><th class="l">What</th><th class="l">Falling due</th><th>Largest size</th><th>Bought</th><th class="l">State</th></tr></thead><tbody>' + q.map(function (x) { var r = x.r; return '<tr class="' + x.st + '"><th class="n">' + wd(r.d).slice(0, 3) + ', ' + dm(r.d) + '</th><td>' + esc(r.time) + '</td><td class="l">' + esc(r.sector) + '</td><td class="l">' + dm(r.lo) + ' ' + String(r.lo).slice(0, 4) + ' to ' + day(r.hi) + '</td><td>' + usd(r.max) + '</td><td>' + (r.done != null ? '<b>' + usd(r.done) + '</b>' : '–') + '</td><td class="l">' + (x.today && x.st !== 'done' ? 'Today' : ST[x.st]) + '</td></tr>'; }).join('') + '</tbody></table>';
+    $('fb-plan-t').innerHTML = '<table class="fb-t"><thead><tr><th class="n d">Day</th><th class="l">State</th><th>Largest size</th><th>Bought</th><th class="l">What</th><th class="l">Falling due</th><th class="l">New York time</th></tr></thead><tbody>' + q.map(function (x) { var r = x.r; return '<tr class="' + x.st + '"><th class="n d">' + wd(r.d).slice(0, 3) + ', ' + dm(r.d) + '</th><td class="l">' + (x.today && x.st !== 'done' ? 'Today' : ST[x.st]) + '</td><td>' + usd(r.max) + '</td><td>' + (r.done != null ? '<b>' + usd(r.done) + '</b>' : '–') + '</td><td class="l">' + esc(r.sector) + '</td><td class="l">' + dm(r.lo) + ' ' + String(r.lo).slice(0, 4) + ' to ' + day(r.hi) + '</td><td class="l">' + esc(r.time) + '</td></tr>'; }).join('') + '</tbody></table>';
     $('fb-plan-note').innerHTML = 'The schedule ends on ' + (p.last ? day(p.last) : '–') + ', and the Fed has published nothing past ' + day(p.to) + '. The next schedule is ' + (p.release.said ? 'due ' + esc(p.release.said) : 'expected around ' + said(p.release.d) + ' at 3 PM New York time, worked out from its rule of the ninth business day of the month') + '. The Fed can change the schedule at any time.';
   }
   function periods() {
@@ -166,7 +168,7 @@
       { colors: [C.blue, C.green, C.orange, C.grey], h: 260, room: S.per === 'now' ? 52 : 40, dot: function (i) { return q[i].bought; } });
     legend('fb-per-key', [['Planned: new money for bank reserves', C.blue], ['Planned: replacing mortgage money', C.green]].concat(S.per === 'all' ? [['Planned: pandemic purchases', C.orange]] : []).concat([['White dot: what it bought', '#fff']]));
     var u = S.doc.purposes;
-    $('fb-per-note').textContent = u ? 'In the ' + u.periods + ' finished plans from ' + day(u.from) + ' to ' + day(u.to) + ' the Fed planned ' + usd(u.reserve) + ' of new money and ' + usd(u.reinvest) + ' replacing mortgage money, and bought ' + usd(u.bought) + '. Planned amounts are published in this form since August 2019.' : '';
+    $('fb-per-note').textContent = u ? 'In the ' + u.periods + ' finished plans from ' + day(u.from) + ' to ' + day(u.to) + ' the Fed planned ' + usd(u.reserve) + ' of new money and ' + usd(u.reinvest) + ' replacing mortgage money, and bought ' + usd(u.bought) + '. One bar for each plan: most cover a month, those of 2020 often a week or less. Published in this form since August 2019.' : '';
   }
 
   /* ---------- 4. running totals ---------- */
@@ -250,7 +252,7 @@
     all.forEach(function (x) { if (x[0].slice(0, 4) === S.year) by[x[0]] = x; });
     var q = [], d = S.year + '-01-01', m = '', b = 0, s = 0, n = 0, top = [0, ''];
     while (d.slice(0, 4) === S.year) { var w = new Date(d + 'T00:00:00Z').getUTCDay(), x = by[d]; if (w && w < 6) { q.push({ v: x ? [x[1], -x[2]] : [0, 0], tick: d.slice(5, 7) !== m ? MON[+d.slice(5, 7) - 1] : '', tip: '<b>' + wd(d) + ', ' + day(d) + '</b><br>' + (x ? (x[1] ? 'bought <b>' + usd(x[1]) + '</b>' : '') + (x[1] && x[2] ? '<br>' : '') + (x[2] ? 'sold <b>' + usd(x[2]) + '</b>' : '') : d > S.now.d ? 'still to come' : 'no operation') }); m = d.slice(5, 7); } if (x) { b += x[1]; s += x[2]; n++; if (x[1] > top[0]) top = [x[1], d]; } d = addDays(d, 1); }
-    bars('fb-days', q, { colors: [C.blue, C.orange], h: 200, room: 26 });
+    bars('fb-days', q, { colors: [C.blue, C.orange], h: 200, room: 32 });
     $('fb-days-note').textContent = S.year + ': ' + (n ? 'bought ' + usd(b) + (s ? ' and sold ' + usd(s) : '') + ' on ' + many(n, 'day') + '.' + (top[0] ? ' The biggest day was ' + dm(top[1]) + ', ' + usd(top[0]) + '.' : '') : 'no operations.');
     var M = S.h.months, at = {}; M.m.forEach(function (k, i) { at[k] = Object.keys(SPAN).reduce(function (a, z) { return a + (M.buy[z][i] || 0); }, 0) - M.sell[i]; });
     $('fb-heat').innerHTML = '<table class="fb-t fb-years"><thead><tr><th class="n">Year</th>' + MON.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '<th>Year</th></tr></thead><tbody>' + ys.slice().reverse().map(function (y) { var t = 0; return '<tr data-y="' + y + '"' + (y === S.year ? ' class="on"' : '') + '><th class="n">' + y + '</th>' + MON.map(function (_x, i) { var v = at[y + '-' + (i < 9 ? '0' : '') + (i + 1)]; if (v == null) return '<td></td>'; t += v; return '<td style="background:' + heat(v, 200) + '" title="' + mon(y + '-' + (i < 9 ? '0' : '') + (i + 1)) + ': ' + esc(plus(v)) + '">' + (Math.abs(v) >= 0.5 ? num(v, 0) : v ? '·' : '') + '</td>'; }).join('') + '<td><b>' + num(t, 0) + '</b></td></tr>'; }).join('') + '</tbody></table>';
@@ -271,7 +273,9 @@
   /* ---------- 8. what falls due ---------- */
   function due() {
     var u = S.doc.due; if (!u) { $('fb-due-note').textContent = 'The list of what the Fed owns could not be read.'; return; }
-    bars('fb-due', u.weeks.map(function (w) { return { v: [w[1], w[2]], tick: MON[+w[0].slice(5, 7) - 1] + (w[0].slice(5, 7) === '01' ? ' ’' + w[0].slice(2, 4) : ''), tip: '<b>Week of ' + day(w[0]) + '</b><br>' + dot(C.blue) + 'bills ' + usd(w[1]) + '<br>' + dot(C.gold) + 'notes, bonds and TIPS ' + usd(w[2]) }; }), { colors: [C.blue, C.gold], h: 240, room: 70 });
+    var by = {}, wk = [], d = u.weeks[0][0], end = u.weeks[u.weeks.length - 1][0]; u.weeks.forEach(function (w) { by[w[0]] = w; });
+    for (; d <= end; d = addDays(d, 7)) wk.push(by[d] || [d, 0, 0]);
+    bars('fb-due', wk.map(function (w) { return { v: [w[1], w[2]], tick: MON[+w[0].slice(5, 7) - 1] + (w[0].slice(5, 7) === '01' ? ' ’' + w[0].slice(2, 4) : ''), tip: '<b>Week of ' + day(w[0]) + '</b><br>' + dot(C.blue) + 'bills ' + usd(w[1]) + '<br>' + dot(C.gold) + 'notes, bonds and TIPS ' + usd(w[2]) }; }), { colors: [C.blue, C.gold], h: 240, room: 70 });
     legend('fb-due-key', [['Bills', C.blue], ['Notes, bonds and TIPS', C.gold]]);
     $('fb-due-note').textContent = usd(u.d30) + ' of the Fed’s own Treasuries falls due in the next 30 days, ' + usd(u.d90) + ' in 13 weeks and ' + usd(u.d365) + ' in a year. Its standing order is to roll all of it into new issues at auction, outside the purchases above, so it keeps what it owns steady rather than adding to it. From the holdings of ' + day(u.as_of) + '; bills bought or rolled later will add to the later weeks.';
   }
@@ -288,7 +292,7 @@
   function progs() {
     var q = S.doc.programmes, top = Math.max.apply(null, q.map(function (p) { return Math.max(p.bought, p.sold); }));
     if (!q.length) return;
-    $('fb-prog').innerHTML = '<table class="fb-t"><thead><tr><th class="n">Programme</th><th class="l">Dates</th><th>S&amp;P 500 over it</th><th>S&amp;P 500 low point</th><th>S&amp;P 500, six months after</th><th>10-year yield</th><th class="l">Bought</th><th>Sold</th><th>Biggest day</th><th>Owned, start to end</th></tr></thead><tbody>' + q.slice().reverse().map(function (p) { return '<tr title="' + esc(p.t) + '"><th class="n">' + esc(p.n) + '</th><td class="l">' + mon(p.from) + ' to ' + (p.to ? mon(p.to) : 'now') + '</td><td class="' + cls(p.spx) + '"><b>' + pct(p.spx) + '</b></td><td class="' + cls(p.spx_low) + '">' + pct(p.spx_low) + '</td><td class="' + cls(p.spx_after) + '">' + (ok(p.spx_after) ? pct(p.spx_after) : 'too early') + '</td><td>' + sg(p.y10, 2) + '</td><td class="l"><span class="fb-sh w"><i style="width:' + (100 * p.bought / top).toFixed(1) + '%"></i></span> ' + usd(p.bought) + '</td><td>' + (p.sold >= 0.5 ? usd(p.sold) : 'none') + '</td><td>' + (p.big ? usd(p.big[1]) + ' <span class="mut">' + day(p.big[0]) + '</span>' : '–') + '</td><td>' + usd(p.own0) + ' to ' + usd(p.own1) + '</td></tr>'; }).join('') + '</tbody></table>';
+    $('fb-prog').innerHTML = '<table class="fb-t"><thead><tr><th class="n">Programme</th><th class="l">Dates</th><th>S&amp;P 500</th><th>Its low</th><th>Six months after</th><th>10-year yield</th><th class="l">Bought</th><th>Sold</th><th>Biggest day</th><th>Owned, start to end</th></tr></thead><tbody>' + q.slice().reverse().map(function (p) { return '<tr title="' + esc(p.t) + '"><th class="n">' + esc(p.n) + '</th><td class="l">' + mon(p.from) + ' to ' + (p.to ? mon(p.to) : 'now') + '</td><td class="' + cls(p.spx) + '"><b>' + pct(p.spx) + '</b></td><td class="' + cls(p.spx_low) + '">' + pct(p.spx_low) + '</td><td class="' + cls(p.spx_after) + '">' + (ok(p.spx_after) ? pct(p.spx_after) : 'too early') + '</td><td>' + sg(p.y10, 2) + '</td><td class="l"><span class="fb-sh w"><i style="width:' + (100 * p.bought / top).toFixed(1) + '%"></i></span> ' + usd(p.bought) + '</td><td>' + (p.sold >= 0.5 ? usd(p.sold) : 'none') + '</td><td>' + (p.big ? usd(p.big[1]) + ' <span class="mut">' + day(p.big[0]) + '</span>' : '–') + '</td><td>' + usd(p.own0) + ' to ' + usd(p.own1) + '</td></tr>'; }).join('') + '</tbody></table>';
     $('fb-prog-t').innerHTML = q.slice().reverse().map(function (p) { return '<li><b>' + esc(p.n) + ':</b> ' + esc(p.t) + '</li>'; }).join('');
   }
   function tests() {
