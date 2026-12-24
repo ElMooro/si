@@ -29,7 +29,7 @@
   function health(row, now=Date.now()) {
     const at=stamp(row?.timestamp), current=state(row,now);
     if (!Number.isFinite(at) || at > now) return 'invalid timestamp';
-    return (now-at > 4.5*3600000 ? 'overdue · ' : '') + current.label.toLowerCase();
+    return (now-at > 26*3600000 ? 'overdue · ' : '') + current.label.toLowerCase();
   }
   function tag(label) { return `<span class="call-tag" style="color:${colors[label] || colors.LEGACY};border-color:currentColor">${escape(label.replaceAll('_',' '))}</span>`; }
   const value = number => typeof number === 'number' && Number.isFinite(number) ? number.toLocaleString(undefined,{maximumFractionDigits:2}) : '—';

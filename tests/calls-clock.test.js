@@ -22,7 +22,7 @@ test('future and overdue publication clocks have distinct labels and preserve th
  const document={createElement:element},box=element('section');
  api.render(document,box,packet,at-300001);assert.match(flatten(box).map(n=>n.textContent).join('\n'),/Future clock · WAIT/);
  api.render(document,box,{...packet,generated_at:'2026-02-30T17:00:00Z'},at);assert.match(flatten(box).map(n=>n.textContent).join('\n'),/Clock unavailable · WAIT/);
- api.render(document,box,packet,at+4.5*3600000+1);assert.match(flatten(box).map(n=>n.textContent).join('\n'),/Overdue · WAIT/);
+ api.render(document,box,packet,at+26*3600000+1);assert.match(flatten(box).map(n=>n.textContent).join('\n'),/Overdue · WAIT/);
 });
 test('age update changes only the label and preserves disclosures, focus, zero and proof',()=>{
  const box=element('section'),document={createElement:element};const update=api.render(document,box,packet,at);

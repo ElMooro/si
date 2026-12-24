@@ -12,7 +12,7 @@ const valid={...base,decision_status:'VALID',decision_eligible:true,sizing_eligi
 assert.equal(view.state(valid,now).eligible,true);
 assert.equal(view.state({...valid,expires_at:'2026-09-17T20:30:00Z'},now).label,'EXPIRED');
 assert.equal(view.state({...valid,evidence_ids:[]},now).eligible,false);
-assert.match(view.health({...base,timestamp:'2026-09-17T10:00:00Z'},now),/^overdue/);
+assert.match(view.health({...base,timestamp:'2026-09-15T10:00:00Z'},now),/^overdue/);
 const nodes=new Map();
 global.document={getElementById:id=>{if(!nodes.has(id))nodes.set(id,{style:{},textContent:'',innerHTML:''});return nodes.get(id);}};
 const originalNow=Date.now;Date.now=()=>now;
