@@ -38,8 +38,9 @@ def main():
                 ctx.add_cookies([D.cookie()])
                 ctx.route("**/*", D.as_the_app())
                 page = ctx.new_page()
+                page.set_default_timeout(25000)
                 seen = []
-                page.on("response", lambda q: "search-lib" in q.url and seen.append((q.status, q.url.split("search-lib/")[1])))
+                page.on("response", lambda q: "data/search-lib/" in q.url and seen.append((q.status, q.url.split("data/search-lib/")[1])))
                 errs = []
                 page.on("pageerror", lambda e: errs.append(str(e)[:160]))
                 for place, url, box, out, opener in (
