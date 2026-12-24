@@ -1,152 +1,152 @@
-- `06:25:14` ✅ justhodl-sec-13f: 6 s, version 382c2f5c: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"}, "body": "{\"ok\": true, \"tracked\": 18, \"new_filings\": 2}"}
-- `06:25:14` ✅ justhodl-real-economy-collector: done before, version f0efae0a
-**Status:** failure  
-**Duration:** 947.9s  
-**Finished:** 2026-12-24T06:40:54+00:00  
+- `07:16:06` ✅ justhodl-sec-13f: done before, version 382c2f5c
+- `07:16:06` ✅ justhodl-real-economy-collector: done before, version f0efae0a
+**Status:** success  
+**Duration:** 1398.1s  
+**Finished:** 2026-12-24T07:39:24+00:00  
 
 ## Data
 
 | engines | failed | waiting |
 |---|---|---|
-| 141 | ["justhodl-research-backtest"] | ["justhodl-signal-scorecard", "justhodl-wl-engines", "justhodl-smart-money-13f", "justhodl-smart-money-tracker", "justhodl-structural-pre-signals", "justhodl-supply-inflection-scanner", "justhodl-tail-hedge", "justhodl-talent-migration", "justhodl-trade-evaluator", "justhodl-treasury-noise", "justhodl-universe-discovery", "manufacturing-global-agent", "justhodl-smart-money-cluster", "justhodl-wl-fusion"] |
+| 141 | [] | [] |
 
 ## Log
-- `06:25:14` ✅ justhodl-estimate-revisions: done before, version f0efae0a
-- `06:25:14` ✅ justhodl-econ-calendar: done before, version fca57385
-- `06:25:14` ⚠ justhodl-signal-scorecard: its new version is not in place yet (f432a3ae)
-- `06:25:14` ✅ justhodl-dep-graph: done before, version f0efae0a
-- `06:25:14` ⚠ justhodl-wl-engines: its new version is not in place yet (acc6785e)
-- `06:25:14` ✅ justhodl-fmp-bank: done before, version f0efae0a
-- `06:25:14` ✅ justhodl-finviz-universe: done before, version fca57385
-- `06:25:14` ✅ justhodl-13f-positions: done before, version fca57385
-- `06:25:14` ✅ justhodl-physical-econ: done before, version f0efae0a
-- `06:25:14` ✅ justhodl-eps-revision-velocity: done before, version f0efae0a
-- `06:25:14` ✅ justhodl-finviz-signals: done before, version fca57385
-- `06:25:14` ✅ justhodl-data-census: done before, version f0efae0a
-- `06:25:14` ✅ justhodl-provenance-rollup: done before, version f0efae0a
-- `06:25:14` ✅ bea-economic-agent: done before, version fca57385
-- `06:25:14` ✅ bls-labor-agent: done before, version fca57385
-- `06:25:15` ✅ cftc-futures-positioning-agent: 0 s, version 382c2f5c: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "X-Agent": "CFTC-Futures-Positioning-Ag
-- `06:25:15` ✅ eia-energy-agent: done before, version f0efae0a
-- `06:25:15` ✅ justhodl-accum-composite: done before, version fca57385
-- `06:25:15` ✅ justhodl-asia-leads: done before, version f0efae0a
-- `06:25:15` ✅ justhodl-auction-desk: done before, version fca57385
-- `06:25:58` ✅ justhodl-backtest-engine: 44 s, version 382c2f5c: {"statusCode": 200, "body": "{\"n_outcomes\": 18204, \"total_return_pct\": -51.0207, \"final_nav\": 48979.28, \"spy_return_pct\": 4.964, \"alpha_vs_spy_pct\": -55.9847, \"max_dd_pct\": 63.3003, \"sharpe\": -4.3678, \"n_signals\": 393, \"n_horizon_weighted\": 1
-- `06:25:58` ✅ justhodl-beneish: done before, version fca57385
-- `06:25:58` ✅ justhodl-bond-desk: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-bond-regime-detector: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-boom-stage: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-bottleneck-boom: done before, version fca57385
-- `06:25:58` ✅ justhodl-bottom-signals: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-brain-compiler: done before, version fca57385
-- `06:25:58` ✅ justhodl-buzz-velocity: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-calibration-fleet: 3 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"engines\": 10, \"predictive\": 0, \"noise\": 0, \"contrarian\": 0, \"insufficient\": 3, \"elapsed_s\": 2.5}"}
-- `06:25:58` ✅ justhodl-calibration-snapshotter: done before, version fca57385
-- `06:25:58` ✅ justhodl-canary-macro: done before, version fca57385
-- `06:25:58` ✅ justhodl-carry-surface: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-cb-stance: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-cds-proxy: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-consumer-pulse: done before, version fca57385
-- `06:25:58` ✅ justhodl-corp-bonds: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-correlation-surface: 1 s, version 382c2f5c: {"statusCode": 200, "body": "{\"macro_regime\": \"NORMAL\", \"avg_30d_abs_correlation\": 0.351, \"n_regime_breaks\": 4, \"n_decouplings\": 10, \"duration_s\": 0.67}"}
-- `06:25:58` ✅ justhodl-cost-anomaly: done before, version fca57385
-- `06:25:58` ✅ justhodl-cot-tracker: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-debate-engine: done before, version fca57385
-- `06:25:58` ✅ justhodl-dislocation-ai: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-dislocation-detector: 20 s, version 382c2f5c: {"statusCode": 200, "headers": {"Content-Type": "application/json"}, "body": "{\"ok\": true, \"scored\": 1980, \"laggards\": 40, \"cohorts\": 117, \"top5\": [{\"t\": \"LPG\", \"score\": 96.0, \"vs\": \"GLNG\"}, {\"t\": \"OSCR\", \"score\": 95.7, \"vs\": \"CLOV
-- `06:25:58` ✅ justhodl-distribution-composite: done before, version fca57385
-- `06:25:58` ✅ justhodl-earnings-sentiment: done before, version fca57385
-- `06:25:58` ✅ justhodl-eba-risk-dashboard: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-ecb-history: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-engine-leaderboard: done before, version fca57385
-- `06:25:58` ✅ justhodl-epu: done before, version fca57385
-- `06:25:58` ✅ justhodl-esma-ratings: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-etf-census: done before, version baac5d4b
-- `06:25:58` ✅ justhodl-factor-returns: done before, version fca57385
-- `06:25:58` ✅ justhodl-fdic-bankfind: done before, version fca57385
-- `06:25:58` ✅ justhodl-fed-pivot-factor-router: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-fed-speak: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-fi-census: done before, version fca57385
-- `06:25:58` ✅ justhodl-fifx-vol-migration: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-fleet-integrity: done before, version fca57385
-- `06:25:58` ✅ justhodl-flow-confluence: done before, version fca57385
-- `06:25:58` ✅ justhodl-fragile-states-index: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-gdelt-sentiment: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-global-flows: done before, version fca57385
-- `06:25:58` ✅ justhodl-global-macro: done before, version fca57385
-- `06:25:58` ✅ justhodl-google-trends: done before, version fca57385
-- `06:25:58` ✅ justhodl-gov-sources: done before, version f0efae0a
-- `06:25:58` ✅ justhodl-grid-queue: done before, version fca57385
-- `06:25:58` ✅ justhodl-health-monitor: done before, version fca57385
-- `06:25:58` ✅ justhodl-hedge-pnl: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-historical-analogs: 42 s, version 382c2f5c: {"statusCode": 200, "body": "{\"n_analogs\": 15, \"directional_call\": \"MIXED\", \"duration_s\": 41.19}"}
-- `06:26:00` ✅ justhodl-history-snapshotter: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-hot-stocks-digest: done before, version fca57385
-- `06:26:00` ✅ justhodl-ignition: 15 s, version 382c2f5c: {"statusCode": 200, "body": "{\"scored\": 48, \"logged\": 8}"}
-- `06:26:00` ✅ justhodl-import-sentinel: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-insider-industry-cluster: done before, version fca57385
-- `06:26:00` ✅ justhodl-insider-trades: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-institutional-footprint: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-invest: done before, version fca57385
-- `06:26:00` ✅ justhodl-lambda-inventory: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-liq-indicators: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-liquidity-capacity: done before, version fca57385
-- `06:26:00` ✅ justhodl-live-scorecard: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-ma-reversion: 22 s, version 382c2f5c: {"statusCode": 200, "body": "{\"setups\": 6, \"logged\": 1}"}
-- `06:26:00` ✅ justhodl-macro-confluence: done before, version f0efae0a
-- `06:26:00` ✅ justhodl-macro-predict: done before, version f0efae0a
-- `06:26:39` ✅ justhodl-manufacturing: 62 s, version 382c2f5c: {"ok": true, "data_month": "2026-10", "forward_score": 72.0, "stage": "Booming", "signals": 0, "missing": []}
-- `06:29:50` ✅ justhodl-market-internals: 233 s, version 382c2f5c: {"statusCode": 200, "body": "{\"contract\": \"breadth-public-request.v1\", \"request_id\": \"0facca80-b0b9-495b-8d34-a09f880e485b\", \"execution_id\": \"0facca80-b0b9-495b-8d34-a09f880e485b\", \"started_at\": \"2026-12-24T06:25:58.163757+00:00\", \"status\": \
-- `06:29:50` ✅ justhodl-momentum-breakout: done before, version fca57385
-- `06:29:50` ✅ justhodl-naaim: done before, version f0efae0a
-- `06:29:50` ✅ justhodl-narrative-density-tracker: 28 s, version 382c2f5c: {"statusCode": 200, "body": "{\"n_articles\": 6000, \"n_themes\": 53, \"n_tier_a\": 0, \"n_tier_b\": 0, \"duration_s\": 27.0}"}
-- `06:29:50` ✅ justhodl-news-velocity: done before, version fca57385
-- `06:29:50` ✅ justhodl-nowcast-desk: done before, version fca57385
-- `06:29:50` ✅ justhodl-nyfed-dealer-survey: done before, version f0efae0a
-- `06:29:50` ✅ justhodl-options-flow: 12 s, version 382c2f5c: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type"}, "body": "{\"success\": true, \"timestamp\": \"2026-12-2
-- `06:29:50` ✅ justhodl-paper-book: 2 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"nav\": 94609, \"excess_vs_spy_pct\": -3.74, \"n_days\": 181, \"rebalanced\": false}"}
-- `06:29:50` ✅ justhodl-pjm-grid: done before, version f0efae0a
-- `06:29:50` ✅ justhodl-plumbing-aggregator: done before, version f0efae0a
-- `06:29:50` ✅ justhodl-pnl-tracker: done before, version fca57385
-- `06:29:50` ✅ justhodl-portwatch: done before, version fca57385
-- `06:29:50` ✅ justhodl-readthrough: 7 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"events\": [[\"CRWV\", \"BACKLOG_ORDERS\", 6.64, null], [\"MDXG\", \"MA\", 19.86, \"$0.3B\"], [\"SA\", \"REGULATORY\", 14.54, null], [\"NNE\", \"REGULATORY\", 8.73, null]], \"unpriced_top\": [[\"CIEN\", \"T1_DIRECT_
-- `06:29:50` ✅ justhodl-rebalance-radar: done before, version fca57385
-- `06:29:50` ✅ justhodl-reports-builder: done before, version fca57385
-- `06:40:39` ✗ justhodl-research-backtest: 855 s, version fca57385: {"errorMessage": "RESEARCH_DEADLINE_EXCEEDED_NO_PUBLICATION", "errorType": "RuntimeError", "requestId": "fbd19a68-550c-474b-9044-8101bd6ff24a", "stackTrace": ["  File \"/var/task/lambda_function.py\", line 590, in lambda_handler\n    list(pool.map(read_s3_json
-- `06:40:39` ✅ justhodl-rotation-radar: 39 s, version 382c2f5c: {"statusCode": 200, "body": "{\"crypto_altseason\": 33, \"equity_rotation\": 32.5}"}
-- `06:40:39` ✅ justhodl-sec-8k: 3 s, version 382c2f5c: {"statusCode": 200, "body": "{\"calls_eligible\":false,\"contract\":\"sec-atom-research.v1\",\"filings\":487,\"ok\":true,\"requested_feeds\":1}"}
-- `06:40:39` ✅ justhodl-sec-filings-intel: 25 s, version 382c2f5c: {"statusCode": 200, "body": "{\"calls_eligible\":false,\"contract\":\"sec-search-research.v1\",\"ok\":true,\"requested_queries\":14,\"search_matches\":1194}"}
-- `06:40:39` ✅ justhodl-sector-emergence: 6 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"emerging\": [\"XLV\", \"XLP\"], \"n_sectors\": 11}"}
-- `06:40:39` ✅ justhodl-signal-portfolio: 2 s, version 382c2f5c: {"statusCode": 200, "body": "{\"n_open\": 3, \"n_new_today\": 0, \"n_closed_today\": 0, \"n_closed_total\": 200, \"current_nav\": 61385.4, \"current_nav_pct_chg\": -38.61, \"win_rate\": 37.5, \"duration_s\": 1.53}"}
-- `06:40:39` ⚠ justhodl-smart-money-13f: its new version is not in place yet (b36629f3)
-- `06:40:39` ⚠ justhodl-smart-money-tracker: its new version is not in place yet (b940448f)
-- `06:40:39` ✅ justhodl-spinoff-desk: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-stock-buying: done before, version f0efae0a
-- `06:40:39` ⚠ justhodl-structural-pre-signals: its new version is not in place yet (9f989717)
-- `06:40:39` ⚠ justhodl-supply-inflection-scanner: its new version is not in place yet (acc6785e)
-- `06:40:39` ⚠ justhodl-tail-hedge: its new version is not in place yet (43c1944a)
-- `06:40:39` ⚠ justhodl-talent-migration: its new version is not in place yet (9f989717)
-- `06:40:39` ✅ justhodl-top-signals: done before, version f0efae0a
-- `06:40:39` ⚠ justhodl-trade-evaluator: its new version is not in place yet (acc6785e)
-- `06:40:39` ✅ justhodl-tradingview: done before, version f0efae0a
-- `06:40:39` ⚠ justhodl-treasury-noise: its new version is not in place yet (b36629f3)
-- `06:40:39` ✅ justhodl-tv-watchlist-tracker: done before, version f0efae0a
-- `06:40:39` ⚠ justhodl-universe-discovery: its new version is not in place yet (0f60a368)
-- `06:40:39` ✅ justhodl-vol-radar: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-worldbank-wgi: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-yen-carry: done before, version f0efae0a
-- `06:40:39` ⚠ manufacturing-global-agent: its new version is not in place yet (8b71363e)
-- `06:40:39` ✅ nasdaq-datalink-agent: done before, version f0efae0a
-- `06:40:39` ⚠ justhodl-smart-money-cluster: its new version is not in place yet (0f60a368)
-- `06:40:39` ⚠ justhodl-wl-fusion: its new version is not in place yet (b3bac320)
-- `06:40:39` ✅ justhodl-stock-xray: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-best-setups: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-opportunity-screener: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-equity-confluence: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-catalyst-calendar: done before, version fca57385
-- `06:40:39` ✅ justhodl-earnings-whisper: done before, version f0efae0a
-- `06:40:39` ✅ justhodl-regime-composite: done before, version f0efae0a
-- `06:40:54` ✅ justhodl-strategist: 15 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"n_feeds\": 128, \"n_fresh\": 124, \"consensus\": \"RISK-OFF\", \"dominant_driver\": null, \"conviction\": null}"}
-- `06:40:54` ✅ justhodl-market-machine: done before, version f0efae0a
-- `06:40:54` ✅ justhodl-firm-risk-board: done before, version f0efae0a
-- `06:40:54` ✅ justhodl-ai-brief-router: done before, version f0efae0a
+- `07:16:06` ✅ justhodl-estimate-revisions: done before, version f0efae0a
+- `07:16:06` ✅ justhodl-econ-calendar: done before, version fca57385
+- `07:17:50` ✅ justhodl-signal-scorecard: 103 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"n_signals_tracked\": 473, \"n_signals_graded\": 404, \"n_promoted\": 0, \"n_deprecated\": 0, \"n_insufficient\": 69, \"avg_graded_wilson_lb\": 0.433, \"n_outcomes_scored\": 300447, \"n_outcomes_legacy\": 0, \"n_out
+- `07:17:50` ✅ justhodl-dep-graph: done before, version f0efae0a
+- `07:27:33` ✅ justhodl-wl-engines: 687 s, version 382c2f5c: {"ok": true, "n_engines": 492, "n_active": 429, "n_firing": 109, "signals_logged": 0}
+- `07:27:33` ✅ justhodl-fmp-bank: done before, version f0efae0a
+- `07:27:33` ✅ justhodl-finviz-universe: done before, version fca57385
+- `07:29:11` ✅ justhodl-13f-positions: 98 s, version fca57385: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Cache-Control": "no-store"}, "body": "{\"published\": true, \"canonical_replay\": {\"key\": \"data/holdings-research/canonical/runs/da1d91a629b77bdf05e7168462dd1bed400cd0c1fb6ccde477f5913213b
+- `07:29:11` ✅ justhodl-physical-econ: done before, version f0efae0a
+- `07:29:11` ✅ justhodl-eps-revision-velocity: done before, version f0efae0a
+- `07:29:11` ✅ justhodl-finviz-signals: done before, version fca57385
+- `07:29:11` ✅ justhodl-data-census: done before, version f0efae0a
+- `07:29:11` ✅ justhodl-provenance-rollup: done before, version f0efae0a
+- `07:29:26` ✅ bea-economic-agent: 14 s, version 48363baf: {"ok": true, "blocks_live": 3}
+- `07:29:26` ✅ bls-labor-agent: done before, version fca57385
+- `07:29:26` ✅ cftc-futures-positioning-agent: done before, version 382c2f5c
+- `07:29:26` ✅ eia-energy-agent: 9 s, version 382c2f5c: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS"}, "body": "{\"agent\": \"eia-energy-agent\", \"generate
+- `07:29:26` ✅ justhodl-accum-composite: done before, version fca57385
+- `07:29:26` ✅ justhodl-asia-leads: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-auction-desk: done before, version fca57385
+- `07:29:26` ✅ justhodl-backtest-engine: done before, version 382c2f5c
+- `07:29:26` ✅ justhodl-beneish: done before, version fca57385
+- `07:29:26` ✅ justhodl-bond-desk: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-bond-regime-detector: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-boom-stage: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-bottleneck-boom: done before, version fca57385
+- `07:29:26` ✅ justhodl-bottom-signals: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-brain-compiler: done before, version fca57385
+- `07:29:26` ✅ justhodl-buzz-velocity: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-calibration-fleet: done before, version 382c2f5c
+- `07:29:26` ✅ justhodl-calibration-snapshotter: done before, version fca57385
+- `07:29:26` ✅ justhodl-canary-macro: done before, version fca57385
+- `07:29:26` ✅ justhodl-carry-surface: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-cb-stance: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-cds-proxy: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-consumer-pulse: done before, version fca57385
+- `07:29:26` ✅ justhodl-corp-bonds: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-correlation-surface: done before, version 382c2f5c
+- `07:29:26` ✅ justhodl-cost-anomaly: done before, version fca57385
+- `07:29:26` ✅ justhodl-cot-tracker: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-debate-engine: done before, version fca57385
+- `07:29:26` ✅ justhodl-dislocation-ai: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-dislocation-detector: done before, version 382c2f5c
+- `07:29:26` ✅ justhodl-distribution-composite: done before, version fca57385
+- `07:29:26` ✅ justhodl-earnings-sentiment: done before, version fca57385
+- `07:29:26` ✅ justhodl-eba-risk-dashboard: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-ecb-history: done before, version f0efae0a
+- `07:29:26` ✅ justhodl-engine-leaderboard: done before, version fca57385
+- `07:29:26` ✅ justhodl-epu: done before, version fca57385
+- `07:29:26` ✅ justhodl-esma-ratings: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-etf-census: 112 s, version 382c2f5c: {"ok": true, "n": 303}
+- `07:31:05` ✅ justhodl-factor-returns: done before, version fca57385
+- `07:31:05` ✅ justhodl-fdic-bankfind: done before, version fca57385
+- `07:31:05` ✅ justhodl-fed-pivot-factor-router: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-fed-speak: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-fi-census: done before, version fca57385
+- `07:31:05` ✅ justhodl-fifx-vol-migration: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-fleet-integrity: done before, version fca57385
+- `07:31:05` ✅ justhodl-flow-confluence: done before, version fca57385
+- `07:31:05` ✅ justhodl-fragile-states-index: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-gdelt-sentiment: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-global-flows: done before, version fca57385
+- `07:31:05` ✅ justhodl-global-macro: done before, version fca57385
+- `07:31:05` ✅ justhodl-google-trends: done before, version fca57385
+- `07:31:05` ✅ justhodl-gov-sources: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-grid-queue: done before, version fca57385
+- `07:31:05` ✅ justhodl-health-monitor: done before, version fca57385
+- `07:31:05` ✅ justhodl-hedge-pnl: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-historical-analogs: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-history-snapshotter: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-hot-stocks-digest: done before, version fca57385
+- `07:31:05` ✅ justhodl-ignition: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-import-sentinel: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-insider-industry-cluster: done before, version fca57385
+- `07:31:05` ✅ justhodl-insider-trades: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-institutional-footprint: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-invest: done before, version fca57385
+- `07:31:05` ✅ justhodl-lambda-inventory: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-liq-indicators: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-liquidity-capacity: done before, version fca57385
+- `07:31:05` ✅ justhodl-live-scorecard: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-ma-reversion: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-macro-confluence: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-macro-predict: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-manufacturing: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-market-internals: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-momentum-breakout: done before, version fca57385
+- `07:31:05` ✅ justhodl-naaim: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-narrative-density-tracker: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-news-velocity: done before, version fca57385
+- `07:31:05` ✅ justhodl-nowcast-desk: done before, version fca57385
+- `07:31:05` ✅ justhodl-nyfed-dealer-survey: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-options-flow: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-paper-book: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-pjm-grid: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-plumbing-aggregator: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-pnl-tracker: done before, version fca57385
+- `07:31:05` ✅ justhodl-portwatch: done before, version fca57385
+- `07:31:05` ✅ justhodl-readthrough: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-rebalance-radar: done before, version fca57385
+- `07:31:05` ✅ justhodl-reports-builder: done before, version fca57385
+- `07:31:05` ✅ justhodl-rotation-radar: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-sec-8k: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-sec-filings-intel: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-sector-emergence: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-signal-portfolio: done before, version 382c2f5c
+- `07:31:05` ✅ justhodl-smart-money-13f: 2 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"funds\": 1, \"total_longs\": 5, \"confluence\": 1, \"n_shorts\": 0}"}
+- `07:31:05` ✅ justhodl-smart-money-tracker: 3 s, version 382c2f5c: {"statusCode": 200, "body": "{\"n_filers\": 44, \"as_of\": \"2026-09-30\", \"elapsed_seconds\": 2.1, \"biggest_gainer\": {\"date\": \"2026-09-30\", \"cik\": \"0001791786\", \"name\": \"Elliott Investment Management L.P.\", \"mv\": 28637999237, \"qoq_pct\": 26.
+- `07:31:05` ✅ justhodl-spinoff-desk: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-stock-buying: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-structural-pre-signals: 11 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"n_restructuring\": 10, \"n_buildout\": 38}"}
+- `07:31:05` ✅ justhodl-supply-inflection-scanner: 2 s, version 382c2f5c: {"statusCode": 200, "body": "{\"n_signals\": 36, \"n_strong_tightening\": 2, \"n_tightening\": 9, \"top_signals\": [\"SEMI_PPI\", \"AI_POWER_PROXY\", \"MEMORY_DEMAND\", \"NATGAS_SPOT\", \"MEMORY_STORAGE_PPI\"], \"top_inflecting_themes\": [\"SOXX\", \"SMH\", \"
+- `07:31:05` ✅ justhodl-tail-hedge: 1 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"hedge_posture\": \"UNHEDGED -- NOT REQUIRED\", \"severity\": 0, \"scenario_class\": \"EQUITY_CRASH\", \"hedge_budget_pct\": 0.0, \"annualised_carry_pct\": null, \"stance\": \"WAIT\", \"confidence\": \"HIGH\"}"}
+- `07:31:05` ✅ justhodl-talent-migration: 7 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"n_total\": 100, \"n_departures\": 23, \"n_appointments\": 24}"}
+- `07:31:05` ✅ justhodl-top-signals: done before, version f0efae0a
+- `07:31:05` ✅ justhodl-trade-evaluator: 3 s, version 382c2f5c: {"statusCode": 200, "body": "{\"success\": true, \"version\": \"1.0.1\", \"n_calls_scanned\": 1530, \"n_updated\": 0, \"n_strategies_tracked\": 5, \"overall_win_rate_30d_pct\": 51.2, \"overall_avg_return_30d_pct\": -1.86, \"elapsed_seconds\": 2.48}"}
+- `07:38:42` ✅ justhodl-tradingview: 551 s, version 382c2f5c: {"ok": true, "n_symbols": 10483, "n_live": 2991, "n_cached": 8058, "fred_calls": 14, "coverage_pct": 28.5}
+- `07:38:42` ✅ justhodl-treasury-noise: 10 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"treasury_stress\": 30.1, \"regime\": \"CALM\", \"spreads\": {\"bill_sofr\": 17.0, \"sofr_effr\": 3.0, \"cp_bill\": 0.0}, \"ns_diagnostic_bps\": 8.073}"}
+- `07:38:42` ✅ justhodl-tv-watchlist-tracker: 36 s, version 382c2f5c: {"ok": true, "n_lists": 20, "signals_logged": 0}
+- `07:38:42` ✅ justhodl-universe-discovery: 2 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"n_ipos\": 6, \"n_new_registrants\": 34, \"n_threshold_crossers\": 1}"}
+- `07:38:42` ✅ justhodl-vol-radar: done before, version f0efae0a
+- `07:38:42` ✅ justhodl-worldbank-wgi: done before, version f0efae0a
+- `07:38:42` ✅ justhodl-yen-carry: done before, version f0efae0a
+- `07:38:42` ✅ manufacturing-global-agent: 5 s, version 382c2f5c: {"statusCode": 200, "headers": {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*"}, "body": "{\"timestamp\": \"2026-12-24T07:29:51.392229+00:00\", \"generated_at\": \"2026-12-24T07:29:51.392229+00:00\", \"engine\": \"manufacturing-global-a
+- `07:38:42` ✅ nasdaq-datalink-agent: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-capital-flow: 37 s, version 0f60a368: {"statusCode": 200, "body": "{\"published\": true, \"replay\": {\"key\": \"data/capital-research/runs/9d25c0307e1d05e5fbed47f125f4777e1c8314f50f332afc85b8894c1f0afd61.json\", \"sha256\": \"9d25c0307e1d05e5fbed47f125f4777e1c8314f50f332afc85b8894c1f0afd61\", \"b
+- `07:39:19` ✅ justhodl-smart-money-cluster: 15 s, version 0f60a368: {"statusCode": 200, "body": "{\"published\": true, \"replay\": {\"key\": \"data/holdings-overlap/runs/4b2d4635bb4f2b653d062bb2203d0b39c8ef77562fb0ee495ab48b5bdad2b51f.json\", \"sha256\": \"4b2d4635bb4f2b653d062bb2203d0b39c8ef77562fb0ee495ab48b5bdad2b51f\", \"b
+- `07:39:19` ✅ justhodl-wl-fusion: 1 s, version b3bac320: {"ok": true, "n_themes": 10, "n_divergences": 1}
+- `07:39:19` ✅ justhodl-stock-xray: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-best-setups: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-opportunity-screener: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-equity-confluence: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-catalyst-calendar: done before, version fca57385
+- `07:39:19` ✅ justhodl-earnings-whisper: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-regime-composite: done before, version f0efae0a
+- `07:39:19` ✅ justhodl-strategist: done before, version 382c2f5c
+- `07:39:24` ✅ justhodl-market-machine: 4 s, version 382c2f5c: {"statusCode": 200, "body": "{\"ok\": true, \"composite\": 61.0, \"label\": \"TAILWIND\", \"n_contributors\": 15}"}
+- `07:39:24` ✅ justhodl-firm-risk-board: done before, version f0efae0a
+- `07:39:24` ✅ justhodl-ai-brief-router: done before, version f0efae0a
