@@ -30,7 +30,7 @@ import sqlite3
 import statistics
 
 SCHEMA = "institutions.v1"
-VERSION = "1.3.1"              # 1.3.1: the S&P 500 (the funds that track it, together) as the first row of every board; the largest companies as a board. 1.3.0 (2026-12-24): the managers people follow by name side by side (inst_follow), and each manager's puts and calls. 1.2.1 (2026-12-01): an amendment marked "new holdings" that is the list again restates it (a book was counted twice: ops 7124 / 7125)
+VERSION = "1.3.2"              # 1.3.2 (2026-12-24): a bond a filer entered as shares is set aside like the bonds entered as bonds (one GameStop note stood as a $68 billion sale). 1.3.1: the S&P 500 (the funds that track it, together) as the first row of every board; the largest companies as a board. 1.3.0 (2026-12-24): the managers people follow by name side by side (inst_follow), and each manager's puts and calls. 1.2.1 (2026-12-01): an amendment marked "new holdings" that is the list again restates it (a book was counted twice: ops 7124 / 7125)
 HISTORY_RULE = 2             # 2: an older quarter joins a company's earlier CUSIP to its ticker by the name filers write (Exxon Mobil)
 MIN_FILERS = 4000            # holdings reports a quarter needs before it is read as a quarter
 FLAT = 0.0005                # a share count within 0.05% of the quarter before is "unchanged"
@@ -332,6 +332,31 @@ def set_odd_rows_aside(db, unit):
     db.execute("DELETE FROM pos WHERE putcall = '' AND kind = 'SH' AND (period, cik, cusip) IN (SELECT period, cik, cusip FROM odd)")
     db.commit()
     return db.execute("SELECT period, cik, cusip, sh, val, p FROM odd ORDER BY sh * p DESC").fetchall()
+
+
+DEBT_NAME = re.compile(r"\d{1,2}/\d{1,2}/\d{2,4}")                       # how the reference names a bond: "GME 0 04/01/30"
+DEBT_CLASS = re.compile(r"\bNOTES?\s+[\d.]|DBCV|\bDEB\b|\bDEBENT|\bBONDS?\s+[\d.]|\d{1,2}/\d{1,2}/\d{2,4}", re.I)
+
+
+def set_bonds_aside(db, by_cusip, us=None):
+    """A bond belongs in the filing as a principal amount (PRN), and those rows are not read as shares. A filer that
+    enters one as shares would put its face value among the stocks, often at a price a thousand times off, with too
+    few holders to notice. Such rows are taken out of pos, on record. A US-listed ticker is never a bond (an
+    exchange-traded note is a fund here). -> [(period, cik, cusip, shares, value, what it is)], largest first"""
+    bonds = {}
+    for cusip, (issuer, cls) in labels(db).items():
+        t = by_cusip.get(cusip) or ""
+        if t and (us is not None and t in us) and not DEBT_NAME.search(t):
+            continue
+        if DEBT_NAME.search(t) or DEBT_CLASS.search(str(cls or "")):
+            bonds[cusip] = DEBT_NAME.search(t) and t or ("%s %s" % (issuer, cls))
+    out = []
+    for period, cik, cusip, sh, val in db.execute("SELECT period, cik, cusip, sh, val FROM pos WHERE kind = 'SH' AND putcall = ''"):
+        if cusip in bonds:
+            out.append((period, cik, cusip, sh, val, bonds[cusip]))
+    db.executemany("DELETE FROM pos WHERE kind = 'SH' AND cusip = ?", [(c,) for c in bonds])
+    db.commit()
+    return sorted(out, key=lambda o: -(o[4] or 0))
 
 
 def comparable_managers(db, P, P0):

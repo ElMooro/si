@@ -245,6 +245,19 @@ def test_a_row_whose_value_and_shares_disagree_is_set_aside():
     assert (P, 8, AAA) not in left and (P, 8, BBB) in left and (P0, 8, AAA) in left and (P, 9, AAA) in left
 
 
+def test_a_bond_entered_as_shares_is_not_a_stock():
+    note, etn, other = "555555555", "666666666", "777777777"
+    f = both(1, "ONE", [(AAA, "ALPHA INC", 100, 5000.0, "")], [(AAA, "ALPHA INC", 100, 4000.0, ""), (note, "GAMESTOP CORP", 68000000, 68.0e9, ""), (etn, "BANK ETN", 10, 400.0, ""), (other, "BETA CORP", 5, 9000.0, "")])
+    db = fresh()
+    B.load_window(db, window(f), "w", {P, P0})
+    B.positions(db, {P: B.standing(db, P), P0: B.standing(db, P0)})
+    db.execute("UPDATE pos SET cls = 'NOTE 2.250% 6/1' WHERE cusip = ?", (other,))
+    db.execute("UPDATE pos SET cls = 'NOTE 5/30/2036' WHERE cusip = ?", (etn,))
+    out = B.set_bonds_aside(db, {AAA: "ALFA", note: "GME 0 04/01/30", etn: "VXX"}, {"ALFA", "VXX"})
+    assert [(o[1], o[4], o[5]) for o in out] == [(1, 68.0e9, "GME 0 04/01/30"), (1, 9000.0, "BETA CORP NOTE 2.250% 6/1")]
+    assert {c for (c,) in db.execute("SELECT DISTINCT cusip FROM pos")} == {AAA, etn}
+
+
 def test_a_manager_whose_book_changed_size_did_not_buy_it():
     small, big = [(AAA, "ALPHA INC", 10, 500.0, "")], [(AAA, "ALPHA INC", 100000, 5000000.0, "")]
     f = both(1, "STEADY", [(AAA, "ALPHA INC", 120, 6000.0, "")], [(AAA, "ALPHA INC", 100, 4000.0, "")])

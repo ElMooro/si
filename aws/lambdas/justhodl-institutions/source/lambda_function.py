@@ -254,6 +254,9 @@ def build(windows, log, generated, stored):
     if wrong:
         by_cusip = {**by_cusip, **wrong}
         log.append("a CUSIP the reference gave to an unrelated company, set right by the name filers write: %d (%s)" % (len(wrong), sorted(set(wrong.values()))[:30]))
+    bonds = B.set_bonds_aside(db, by_cusip, us)
+    if bonds:
+        log.append("bonds entered as shares, set aside: %d rows, largest %s" % (len(bonds), [(b[5], stands[b[0]].get(b[1], {}).get("name"), b[0], r0(b[4])) for b in bonds[:5]]))
     ident, merged = B.identities(db, P, P0, by_cusip, us)
     issuer_names = B.names_now(db, P, ident, us)
     n_d = B.differences(db, P, P0, ident)
