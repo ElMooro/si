@@ -38,6 +38,10 @@
   {
    "file": "governor-alerts.yml",
    "why": "Control plane, not an engine: hourly relay of the spend governor's own event records (private bucket) into GitHub issues so the cap / anomaly / fuse notices reach Khalid by e-mail without an SNS confirmation click (2026-10-20). Runs on free public-repo minutes, invokes no Lambda, reads a handful of S3 objects."
+  },
+  {
+   "file": "market-ai.yml",
+   "why": "Runs once a day in effect: GitHub starts its timers late and skips some, so there are four chances, and scripts/market_ai/daily.py stops at once when the day is already done. It trains on GitHub's own free machine, starts no engine and invokes no Lambda (Khalid, 2026-12-24, the market prediction AI)."
   }
  ]
 }

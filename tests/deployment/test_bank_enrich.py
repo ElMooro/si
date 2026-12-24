@@ -28,7 +28,8 @@ def _engine_module():
 
 
 def test_bank_enrich_never_raises_and_attach_is_additive_without_the_book():
-    be._tls.c = DeadS3()
+    real = be._client
+    be._client = DeadS3                      # for every thread: factors() reads in threads of its own, which would open the real bucket on a runner
     be._DOCS.clear()
     be._MATRIX.update(at=0, doc=None)
     be._MANIFEST.update(at=0, doc=None)
@@ -42,6 +43,7 @@ def test_bank_enrich_never_raises_and_attach_is_additive_without_the_book():
     assert b["source"] == "justhodl-bank-factors" and b["rows"] == {} and b["missing"] == ["AAPL"] and b["n"] == 0
     assert be.attach([1, 2]) == [1, 2] and be.attach(None) is None
     assert be.attach({"nothing": True})["bank_enrichment"]["note"] == "no symbols to enrich"
+    be._client = real
 
 
 def test_default_fields_exist_in_the_factor_book_matrix_and_the_sdk_installs_nothing():
