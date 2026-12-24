@@ -155,10 +155,21 @@ def main():
             for i in range(0, len(b64), 3000):
                 r.lines.append(b64[i:i + 3000])
             r.lines.append("SHOT-END -->")
+        for t in ("AAPL", "SPY", "NVDA"):              # fill today's copies for the units check that follows, and time them
+            took = []
+            for part in ("prices", "value", "fin", "insiders", "funds", "holders", "news"):
+                t0 = time.time()
+                c, _ = engine("https://x/owner-api/sharadar/ticker?t=%s&part=%s" % (t, part))
+                took.append("%s %s in %.1fs" % (part, c, time.time() - t0))
+            r.log("%s: %s" % (t, ", ".join(took)))
         r.kv(problems=len(fails), fails=fails[:12], screenshots=len(shots))
         if fails:
             sys.exit(1)
         r.ok("sharadar page live")
 
 
-main()
+try:
+    main()
+finally:
+    _u = importlib.util.spec_from_file_location("u16607", str(ROOT / "aws/ops/STAGED/ops_16607_sharadar_units.py"))
+    _u.loader.exec_module(importlib.util.module_from_spec(_u))

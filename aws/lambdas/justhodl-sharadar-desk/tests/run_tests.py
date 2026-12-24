@@ -66,7 +66,7 @@ CALLS = []
 def fake(table, params=None, per_page=10000, max_pages=200):
     CALLS.append((table, dict(params or {})))
     if table == "METRICS":
-        return iter([{"ticker": "AAA", "date": DAY, "return1y": "0.25", "high52w": 120, "low52w": 60}, {"ticker": "SPY", "date": DAY, "return1y": 0.1}])
+        return iter([{"ticker": "AAA", "date": DAY, "return1y": "25", "high52w": 120, "low52w": 60}, {"ticker": "SPY", "date": DAY, "return1y": 0.1}])
     if table == "INDICATORS":
         return iter([{"table": "SF1", "indicator": "revenue", "title": "Revenues", "description": "Sales", "unittype": "currency"}, {"table": "EVENTCODES", "indicator": "22", "title": "Results"}])
     if table in ("SEP", "SFP"):
@@ -131,7 +131,7 @@ class Desk(unittest.TestCase):
         n = self.http("/ticker", {"t": "AAA", "part": "news"})[1]
         self.assertEqual([x[2] for x in n["rows"]], ["Results; code 91", "split"])
         h = self.http("/ticker", {"t": "AAA", "part": "holders"})[1]
-        self.assertEqual(h["rows"][0], ["Big Fund", 210, 21, 0.05, 1.1])
+        self.assertEqual(h["rows"][0], ["Big Fund", 210000, 21000000, 0.05, 1.1])
         self.assertEqual(h["rows"][1][3:], [None, None])                              # a fund new to filing did not buy that day
         self.assertEqual(self.http("/ticker", {"t": "ZZZ", "part": "info"})[0], 422)
         self.assertEqual(self.http("/ticker", {"t": "A;B", "part": "info"})[0], 422)

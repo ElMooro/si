@@ -29,7 +29,7 @@ import sd_build as D
 import sharadar_api as SA
 import sharadar_bank as B
 
-VERSION = "1.0.1"   # 1.0.1: a name that no longer trades shows its last quarter's holders
+VERSION = "1.0.2"   # 1.0.2: returns and yields as shares, holdings in dollars and shares; 1.0.1: a name that no longer trades shows its last quarter's holders
 PARTS = ("info", "prices", "value", "fin", "insiders", "funds", "holders", "news")
 ASK = tuple(SA.NAMES)
 _W = {}

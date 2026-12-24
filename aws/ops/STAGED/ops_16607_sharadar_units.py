@@ -32,7 +32,7 @@ def main():
             top = hold["rows"][0]
             tr = tot["rows"][-1]
             r.log("%s: board on a year / total return from prices %.3f, / price only %.3f; holder value / (shares x price) %.6f; fund total value / (shares x price) %.6f; quarter %s against %s; holders %s against %s" % (
-                t, rows[t][ix["y1"]] / (last[6] / old[6] - 1), rows[t][ix["y1"]] / (last[4] / old[4] - 1), top[2] / (top[1] * qp[7]), tr[3] / (tr[2] * qp[7]), q, tr[0], hold["n"], tr[1]))
+                t, rows[t][ix["y1"]] / (last[6] / old[6] - 1), rows[t][ix["y1"]] / (last[4] / old[4] - 1), top[2] / ((top[1] or 1) * qp[7]), tr[3] / ((tr[2] or 1) * qp[7]) * 1e3, q, tr[0], hold["n"], tr[1]))
             r.log("%s: board price equals the last close: %s; its high at or above the price: %s; yield between 0.001 and 0.05: %s; five years over one year sensible: %s" % (
                 t, rows[t][ix["price"]] == last[4], rows[t][ix["hi"]] >= last[4], 0.001 < rows[t][ix["dy"]] < 0.05, abs(rows[t][ix["y5"]]) < 10))
         v, pr, fi = f("AAPL", "value"), f("AAPL", "prices")["rows"][-1], f("AAPL", "fin")

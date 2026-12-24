@@ -55,6 +55,12 @@ def find(who, q, rank=None, n=20):
     return [{"t": h[4], "name": who[h[4]][0], "kind": who[h[4]][2], "gone": who[h[4]][3], "last": who[h[4]][5]} for h in sorted(hit)[:n]]
 
 
+def part(v):
+    """Sharadar's METRICS table gives returns and yields in percent (measured Dec 24 2026); the page takes a share."""
+    v = num(v)
+    return None if v is None else round(v / 100, 6)
+
+
 def board(day, today, before, funds, funds_before, value, metrics, who, sp500, floor=300, n_funds=250):
     """One row a name. S&P 500 fund first, then members by market value, then other companies, then funds by money traded."""
     sp, rows = set(sp500), []
@@ -65,9 +71,9 @@ def board(day, today, before, funds, funds_before, value, metrics, who, sp500, f
 
     def one(t, bars, old, kind):
         b, x, v, w = bars[t], m.get(t) or {}, value.get(t) or [None] * 7, who.get(t) or (None,) * 8
-        dy = num(x.get("dividendyieldtrailing"))
-        return [t, w[0], w[1], kind, 1 if t in sp else 0, b[3], ratio(b[5], (old.get(t) or [None] * 7)[5]), num(x.get("return1y")), num(x.get("returnytd")),
-                num(x.get("return5y")), v[0], v[2], v[4], v[3], v[6], dy, num(x.get("high52w")), num(x.get("low52w")), num(x.get("beta5y")) if num(x.get("beta5y")) is not None else num(x.get("beta1y")),
+        dy = part(x.get("dividendyieldtrailing"))
+        return [t, w[0], w[1], kind, 1 if t in sp else 0, b[3], ratio(b[5], (old.get(t) or [None] * 7)[5]), part(x.get("return1y")), part(x.get("returnytd")),
+                part(x.get("return5y")), v[0], v[2], v[4], v[3], v[6], dy, num(x.get("high52w")), num(x.get("low52w")), num(x.get("beta5y")) if num(x.get("beta5y")) is not None else num(x.get("beta1y")),
                 num(x.get("ma200d"))]
 
     stocks = [one(t, today, before, "stock") for t in today]
@@ -172,6 +178,11 @@ def split_factor(now, old):
     return m if m >= 1.3 or m <= 0.77 else 1.0
 
 
+def plain(x):
+    """A fund's line is filed in thousands of shares and millions of dollars; here in shares and dollars."""
+    return [None if x[0] is None else round(x[0] * 1e3), None if x[1] is None else round(x[1] * 1e6)]
+
+
 def holders(now, before, year, names_of, keep=150):
     """Biggest holders first: shares, value, change on the quarter and on the year (None = that fund did not file then)."""
     filed_q, filed_y = before.get("filers"), year.get("filers")
@@ -188,8 +199,8 @@ def holders(now, before, year, names_of, keep=150):
     top = sorted(cur, key=lambda i: -cur[i][1])
     gone = sorted((i for i in q if i not in cur and (now.get("filers") is None or i in now["filers"])), key=lambda i: -q[i][1])[:25]
     return {"n": len(cur), "n_year": len(y), "columns": ["fund", "shares", "value", "on_quarter", "on_year"],
-            "rows": [[names_of.get(i) or i, cur[i][0], cur[i][1], ch(i, q, filed_q, fq), ch(i, y, filed_y, fy)] for i in top[:keep]],
-            "sold_out": [[names_of.get(i) or i, q[i][0], q[i][1]] for i in gone]}
+            "rows": [[names_of.get(i) or i] + plain(cur[i]) + [ch(i, q, filed_q, fq), ch(i, y, filed_y, fy)] for i in top[:keep]],
+            "sold_out": [[names_of.get(i) or i] + plain(q[i]) for i in gone]}
 
 
 def fund_totals(rows):
