@@ -149,7 +149,7 @@ if (process.env.GUEST) {
   sh(`pm clear ${APP}`); start(); await wait(7000); p = await page();
   const press = (t) => p.evaluate((x) => [...document.querySelectorAll('button')].filter((b) => b.innerText.trim() === x).pop().click(), t);
   await press('Sign in'); await wait(900); await press('Use your e-mail'); await wait(700);
-  await p.evaluate(([m, w]) => { for (const [l, v] of [['E-mail', m], ['Password', w]]) { const i = document.querySelector(`[aria-label="${l}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } }, [process.env.GUEST, process.env.GUEST_WORD]);
+  await p.evaluate(([m, w]) => { for (const [l, v] of [['E-mail', m], ['Password', w]]) { const i = document.querySelector(`[aria-label="${l}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } }, [process.env.GUEST, process.env.GUEST_WORD]); await wait(500);
   await press('Sign in');
   await until(() => says('Not open yet'), 25000, 'the closed feed after a real sign-in'); await wait(800); shot('somebody-else');
   check(await p.evaluate(() => [...document.querySelectorAll('nav.bar button')].map((b) => b.innerText.trim()).join() === 'Chart,Feed,You'), 'somebody else who signs in sees no page of the system');
