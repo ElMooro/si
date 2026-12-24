@@ -9,4 +9,4 @@ from checks import repaired_engines  # noqa: E402
 
 with report("ops_16221_last_three") as r:
     repaired_engines.run(r, [[
-                              ("justhodl-synthetic-monitor", "611a649d")]], workers=2)
+                              ("justhodl-synthetic-monitor", "00e4b541")]], workers=2)
