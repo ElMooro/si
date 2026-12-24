@@ -93,7 +93,7 @@ class Floor:
             raise No(401, "session", "Sign in again.")
         self.ns = "" if s["r"] == "main" else s["r"] + "/"
         me = self.db.get(self.ns + "U", s["p"])
-        if not me and s["r"] == "test":
+        if not me and s["r"] == "test" and s.get("n"):
             me = {"k": self.ns + "U", "s": s["p"], "name": s.get("n") or s["p"], "feed": self.ns + "PEOPLE", "at": int(self.now() * 1000), "owner": bool(s.get("o"))}
             self.db.put(me)
             self.count(1)

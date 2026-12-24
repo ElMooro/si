@@ -7,7 +7,8 @@
  ],
  "update_architecture": true,
  "handler": "lambda_function.lambda_handler",
- "role_arn": "arn:aws:iam::857687956942:role/justhodl-community-role",
+ "role": "arn:aws:iam::857687956942:role/justhodl-community-role",
+ "update_role": true,
  "description": "The chart feed of the JustHodl phone app: shared charts, views, surveys, thumbs up, chat. Own sign-in check; joining is closed until the owner opens it",
  "reserved_concurrency": 5,
  "function_url": {

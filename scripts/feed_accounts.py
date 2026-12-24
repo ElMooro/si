@@ -117,7 +117,7 @@ def whole_way(db, conf):
         check(s == 200, "it shares one of the open charts")
         check(do("say", me, id=p["post"]["id"], text="Hello")[0] == 200 and do("up", me, id=p["post"]["id"], on=True)[1].get("up") == 1, "it writes and gives a thumb")
         check(all(do(op, me)[0] == 403 for op in ("desk", "find", "joining", "invite", "ban", "settle")), "the owner's steps are refused to it")
-        s, _ = ask("https://justhodl.ai/_door/session", {"access_token": t})
+        s, _ = ask("https://justhodl.ai/_door/session", {"access_token": t}, Origin="https://justhodl.ai", **{"X-JH-App": secrets.token_urlsafe(32)})
         check(s in (401, 403), f"the site's own door does not take it as the owner: {s}")
         check(do("erase", me, token=t)[0] == 200 and do("feed", me)[0] == 401, "it deletes its account and is out at once")
         check(not do("feed", boss, sort="new")[1].get("list"), "nothing of it is left on the feed")
