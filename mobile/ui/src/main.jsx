@@ -38,7 +38,7 @@ function App() {
   </>;
 }
 // The phone tells the page how much room its bars and the keyboard take.
-on('room', ({ top, bottom, keys }) => { const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); });
+on('room', ({ top, bottom, keys }) => { const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); const f = document.activeElement; if (keys && f && /INPUT|TEXTAREA/.test(f.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); });
 document.addEventListener('contextmenu', (e) => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 render(<App />, document.getElementById('app'));
 

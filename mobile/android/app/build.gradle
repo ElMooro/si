@@ -37,6 +37,7 @@ android {
         checked {
             initWith release
             debuggable true
+            signingConfig signingConfigs.debug
             buildConfigField 'boolean', 'TESTING', 'true'
         }
     }

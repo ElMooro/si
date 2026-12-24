@@ -73,8 +73,28 @@ def check(ok, words):
         bad.append(words)
 
 
+def phase(k, name, f):
+    """One stumble does not hide the rest: it is noted with a picture, and the next part starts from its own tab."""
+    try:
+        f(k)
+    except Exception as e:
+        bad.append(f"{k.who} stopped in {name}: {str(e)[:420]}")
+        k.shot("STOPPED-" + name)
+        while k.p.locator(".sheet, .low").count():
+            k.back()
+
+
 def owner(b):
     k = Phone(b, "owner")
+    today(k)
+    for n, f in (("chart", chart), ("share", share), ("tools", tools)):
+        phase(k, n, f)
+    k.tab("You")
+    k.shot("you", 1)
+    return k
+
+
+def today(k):
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
     k.see("The big picture")
@@ -88,13 +108,15 @@ def owner(b):
         k.p.evaluate("y=>document.querySelector('.tab.on').scrollTo(0,y)", y) if False else k.p.evaluate(f"()=>document.querySelector('.tab.on').scrollTo(0,{y})")
         k.shot(f"today-{i + 2}", 1.2)
     check(k.p.locator(".gauge").count() >= 9, f"today: {k.p.locator('.gauge').count()} readings")
-    # chart
+
+
+def chart(k):
     k.tab("Chart")
     k.p.wait_for_timeout(3500)
     k.shot("chart-spx")
     for q, name in (("NVDA", "NVDA"), ("bitcoin", "BTC")):
         k.p.locator(".ch .sy").tap()
-        k.p.get_by_label("Search", exact=True).fill(q)
+        k.p.get_by_role("textbox", name="Search").fill(q)
         k.p.wait_for_timeout(2500)
         k.shot("search-" + q.lower())
         k.p.locator(".sheet .scroll .row").first.tap()
@@ -102,7 +124,7 @@ def owner(b):
         k.shot("chart-" + q.lower())
         check(name in k.p.locator(".ch .sy").inner_text().upper() or name == "BTC" and "BITCOIN" in k.p.locator(".ch .sy").inner_text().upper(), f"chart: {q} opens ({k.p.locator('.ch .sy').inner_text()!r})")
     k.p.locator(".ch .sy").tap()
-    k.p.get_by_label("Search", exact=True).fill("NVDA")
+    k.p.get_by_role("textbox", name="Search").fill("NVDA")
     k.p.wait_for_timeout(2000)
     k.p.locator(".sheet .scroll .row").first.tap()
     k.p.wait_for_timeout(2500)
@@ -157,7 +179,11 @@ def owner(b):
     k.p.locator(".low .chip").last.tap()
     k.p.wait_for_timeout(500)
     k.p.get_by_label("Add to watchlist").tap()
-    # share it
+
+
+def share(k):
+    k.tab("Chart")
+    k.p.wait_for_timeout(1500)
     k.tap("Share", exact=True)
     k.p.wait_for_timeout(1200)
     k.p.get_by_label("Your view").fill("Holding above the zone I drew. I think it goes to the old high next.")
@@ -175,7 +201,9 @@ def owner(b):
     k.tap("Open it to anyone")
     k.see("Anyone who signs up can join")
     k.shot("desk-opened")
-    # tools
+
+
+def tools(k):
     k.tab("Tools")
     k.shot("tools")
     k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,900)")
@@ -196,9 +224,6 @@ def owner(b):
             k.shot("inside-" + name[:4].lower(), 0.8)
             k.back()
         k.back()
-    k.tab("You")
-    k.shot("you", 1)
-    return k
 
 
 def newcomer(b, who, sym, view, answer=None):
