@@ -1,0 +1,42 @@
+- `00:31:41` first call: HTTP 200, 2 rows, tickers ['F', 'NVDA'], newest 2026-12-23, reply keys ['count', 'data'], headers ['X-RateLimit-Cost', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'X-RateLimit-Reset', 'X-RateLimit-Weighted-Limit', 'X-RateLimit-Weighted-Remaining']
+- `00:31:43` ✅ saved under /justhodl/sharadar/api-key
+**Status:** success  
+**Duration:** 92.9s  
+**Finished:** 2026-12-24T00:33:12+00:00  
+
+## Data
+
+| paid_name_opens |
+|---|
+| True |
+
+## Log
+- `00:31:48` descriptions: first None, last None, bulk 200 {"table":"descriptions","files":[{"history":"full","historyLabel":"Full History","name":"descriptions.csv.zip","key":"bulk-sharadar/descriptions.csv.zip","size":19208,"sizeLabel":"18.8 KB","modified":"2026-12-21T23:40:50.975Z","available":true}]}
+- `00:31:48`    columns: table, indicator, isfilter, isprimarykey, title, description, unittype
+- `00:31:52` tickers: first None, last None, bulk 200 {"table":"tickers","files":[{"history":"full","historyLabel":"Full History","name":"tickers.csv.zip","key":"bulk-sharadar/tickers.csv.zip","size":4942753,"sizeLabel":"4.71 MB","modified":"2026-12-23T23:48:08.160Z","available":true}]}
+- `00:31:52`    columns: table, permaticker, ticker, name, exchange, isdelisted, category, cusips, siccode, sicsector, sicindustry, figi, famaindustry, sector, industry, scalemarketcap, scalerevenue, relatedtickers, currency, location, lastupdated, firstadded, firstpricedate, lastpricedate, firstquarter, lastquarter, secfilings, companysite
+- `00:31:59` sp500: first 1990-02-01, last 2026-12-23, bulk 200 {"table":"sp500","files":[{"history":"5y","historyLabel":"5 Years","name":"sp500-5Y.csv.zip","key":"bulk-sharadar/sp500-5Y.csv.zip","size":56594,"sizeLabel":"55.3 KB","modified":"2026-12-23T23:59:34.043Z","available":true},{"history":"10y","historyLabel":"10 Y
+- `00:31:59`    columns: date, action, ticker, name, contraticker, contraname, note
+- `00:32:05` actions: first 1997-12-31, last 2026-12-23, bulk 200 {"table":"actions","files":[{"history":"5y","historyLabel":"5 Years","name":"actions-5Y.csv.zip","key":"bulk-sharadar/actions-5Y.csv.zip","size":3787505,"sizeLabel":"3.61 MB","modified":"2026-12-23T23:53:42.000Z","available":true},{"history":"10y","historyLabe
+- `00:32:05`    columns: date, action, ticker, name, value, contraticker, contraname
+- `00:32:12` events: first 1993-11-08, last 2026-12-23, bulk 200 {"table":"events","files":[{"history":"5y","historyLabel":"5 Years","name":"events-5Y.csv.zip","key":"bulk-sharadar/events-5Y.csv.zip","size":2450647,"sizeLabel":"2.34 MB","modified":"2026-12-23T23:16:44.528Z","available":true},{"history":"10y","historyLabel":
+- `00:32:12`    columns: ticker, date, eventcodes
+- `00:32:18` stocks: first HTTP 200, last 2026-12-23, bulk 200 {"table":"stocks","files":[{"history":"5y","historyLabel":"5 Years","name":"stocks-5Y.csv.zip","key":"bulk-sharadar/stocks-5Y.csv.zip","size":181749252,"sizeLabel":"173.3 MB","modified":"2026-12-24T00:04:41.737Z","available":true},{"history":"10y","historyLabe
+- `00:32:18`    columns: ticker, date, open, high, low, close, volume, closeadj, closeunadj, lastupdated
+- `00:32:25` funds: first HTTP 200, last 2026-12-23, bulk 200 {"table":"funds","files":[{"history":"5y","historyLabel":"5 Years","name":"funds-5Y.csv.zip","key":"bulk-sharadar/funds-5Y.csv.zip","size":127312388,"sizeLabel":"121.4 MB","modified":"2026-12-24T00:01:38.459Z","available":true},{"history":"10y","historyLabel":
+- `00:32:25`    columns: ticker, date, open, high, low, close, volume, closeadj, closeunadj, lastupdated
+- `00:32:32` metrics: first 1997-12-31, last 2026-12-23, bulk 200 {"table":"metrics","files":[{"history":"5y","historyLabel":"5 Years","name":"metrics-5Y.csv.zip","key":"bulk-sharadar/metrics-5Y.csv.zip","size":918226,"sizeLabel":"896.7 KB","modified":"2026-12-24T00:19:42.856Z","available":true},{"history":"10y","historyLabe
+- `00:32:32`    columns: ticker, date, lastupdated, beta1y, beta5y, dividendyieldforward, dividendyieldtrailing, high52w, high5y, low52w, low5y, ma200d, ma200w, ma50d, ma50w, price, return1y, return5y, returnytd, volume, volumeavg1m, volumeavg3m
+- `00:32:39` daily: first HTTP 200, last 2026-12-23, bulk 200 {"table":"daily","files":[{"history":"5y","historyLabel":"5 Years","name":"daily-5Y.csv.zip","key":"bulk-sharadar/daily-5Y.csv.zip","size":139777002,"sizeLabel":"133.3 MB","modified":"2026-12-23T22:57:18.852Z","available":true},{"history":"10y","historyLabel":
+- `00:32:39`    columns: ticker, date, lastupdated, ev, evebit, evebitda, marketcap, pb, pe, ps
+- `00:32:46` fundamentals: first 1990-06-06, last 2026-12-22, bulk 200 {"table":"fundamentals","files":[{"history":"5y","historyLabel":"5 Years","name":"fundamentals-5Y.csv.zip","key":"bulk-sharadar/fundamentals-5Y.csv.zip","size":96850997,"sizeLabel":"92.4 MB","modified":"2026-12-24T00:00:16.339Z","available":true},{"history":"1
+- `00:32:46`    columns: ticker, dimension, calendardate, date, reportperiod, fiscalperiod, lastupdated, accoci, assets, assetsavg, assetsc, assetsnc, assetturnover, bvps, capex, cashneq, cashnequsd, cor, consolinc, currentratio, de, debt, debtc, debtnc, debtusd, deferredrev, depamor, deposits, divyield, dps, ebit, ebitda, ebitdamargin, ebitdausd, ebitusd, ebt, eps, epsdil, epsusd, equity, equityavg, equityusd, ev, evebit, evebitda, fcf, fcfps, fxusd, gp, grossmargin, intangibles, intexp, invcap, invcapavg, inventory, investments, investmentsc, investmentsnc, liabilities, liabilitiesc, liabilitiesnc, marketcap, ncf, ncfbus, ncfcommon, ncfdebt, ncfdiv, ncff, ncfi, ncfinv, ncfo, ncfx, netinc, netinccmn, netinccmnusd, netincdis, netincnci, netmargin, opex, opinc, payables, payoutratio, pb, pe, pe1, ppnenet, prefdivis, price, ps, ps1, receivables, retearn, revenue, revenueusd, rnd, roa, roe, roic, ros, sbcomp, sgna, sharefactor, sharesbas, shareswa, shareswadil, sps, tangibles, taxassets, taxexp, taxliabilities, tbvps, workingcapital
+- `00:32:52` insiders: first HTTP 200, last 2026-12-22, bulk 200 {"table":"insiders","files":[{"history":"5y","historyLabel":"5 Years","name":"insiders-5Y.csv.zip","key":"bulk-sharadar/insiders-5Y.csv.zip","size":61363264,"sizeLabel":"58.5 MB","modified":"2026-12-23T01:29:09.436Z","available":true},{"history":"10y","history
+- `00:32:52`    columns: ticker, date, formtype, ownername, officertitle, isdirector, isofficer, istenpercentowner, transactiondate, securityadcode, transactioncode, sharesownedbeforetransaction, transactionshares, sharesownedfollowingtransaction, transactionpricepershare, transactionvalue, securitytitle, directorindirect, natureofownership, dateexercisable, priceexercisable, expirationdate, rownum
+- `00:32:58` holdings: first HTTP 200, last 2026-09-30, bulk 200 {"table":"holdings","files":[{"history":"5y","historyLabel":"5 Years","name":"holdings-5Y.csv.zip","key":"bulk-sharadar/holdings-5Y.csv.zip","size":364489446,"sizeLabel":"347.6 MB","modified":"2026-12-23T08:35:04.566Z","available":true},{"history":"10y","histo
+- `00:32:58`    columns: ticker, investorid, securitytype, date, value, units
+- `00:33:05` holdings_ticker: first HTTP 200, last 2026-09-30, bulk 200 {"table":"holdings_ticker","files":[{"history":"5y","historyLabel":"5 Years","name":"holdings_ticker-5Y.csv.zip","key":"bulk-sharadar/holdings_ticker-5Y.csv.zip","size":9610097,"sizeLabel":"9.16 MB","modified":"2026-12-23T06:04:19.067Z","available":true},{"his
+- `00:33:05`    columns: date, ticker, name, shrholders, cllholders, putholders, wntholders, dbtholders, prfholders, fndholders, undholders, shrunits, cllunits, putunits, wntunits, dbtunits, prfunits, fndunits, undunits, shrvalue, cllvalue, putvalue, wntvalue, dbtvalue, prfvalue, fndvalue, undvalue, totalvalue, percentoftotal
+- `00:33:12` holdings_investor: first HTTP 200, last 2026-09-30, bulk 200 {"table":"holdings_investor","files":[{"history":"5y","historyLabel":"5 Years","name":"holdings_investor-5Y.csv.zip","key":"bulk-sharadar/holdings_investor-5Y.csv.zip","size":6898494,"sizeLabel":"6.58 MB","modified":"2026-12-23T08:11:18.829Z","available":true}
+- `00:33:12`    columns: date, investorid, investorname, shrholdings, cllholdings, putholdings, wntholdings, dbtholdings, prfholdings, fndholdings, undholdings, shrunits, cllunits, putunits, wntunits, dbtunits, prfunits, fndunits, undunits, shrvalue, cllvalue, putvalue, wntvalue, dbtvalue, prfvalue, fndvalue, undvalue, totalvalue, percentoftotal
+- `00:33:12` ✅ all tables asked
