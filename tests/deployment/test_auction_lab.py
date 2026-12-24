@@ -33,7 +33,7 @@ def test_pure_parts_stay_pure_and_one_known_host():
 def test_the_page_comes_after_the_desk_and_cannot_fail_it():
     code = text(SRC, 'source', 'lambda_function.py')
     a, b = code.index('auction_delivery_store.publish(s3, BUCKET, out)'), code.index('al_run.run(')
-    assert a < b and re.search(r'try:\n\s+lab = al_run\.run\(', code) and '"lab": lab' in code
+    assert a < b and re.search(r'try:\n\s+every_sale\.update[^\n]+\n\s+lab = al_run\.run\(', code) and '"lab": lab' in code
 
 
 def test_the_kept_years_before_2001():
