@@ -1,32 +1,70 @@
-executing-against: 0fce7394121853af84a4f1f2c38d85bdc8cef453
-ops 17106 - the storage fuse holds the engine that wrote the files
-── A. the answer on two known days, read from the runner ──
-[03:35:58] 2026-12-22: ok=True ; 731,381 log files, 3000 read in 89.2 s; about 284,652 files added, 16.79 GB
-[03:35:59]     justhodl-search-library                  engine    141,768 files added of   141,768 writes,     3.5 GB,  50%: hold
-[03:35:59]     github-actions-justhodl                  user       20,447 files added of    30,670 writes,     1.1 GB,   7%: below 20%
-[03:35:59]     justhodl-dark-pool-weekly                engine     15,268 files added of    15,268 writes,     0.1 GB,   5%: below 20%
-[03:35:59]     justhodl-etf-holdings                    engine      9,803 files added of     9,803 writes,     0.2 GB,   3%: below 20%
-[03:35:59]     justhodl-polygon-fx-regime               engine      9,766 files added of     9,766 writes,     0.3 GB,   3%: below 20%
-[03:35:59]     justhodl-etf-universe                    engine      9,429 files added of    18,858 writes,     0.1 GB,   3%: below 20%
-[03:35:59]   would hold: ['justhodl-search-library']
-[03:37:23] 2026-12-23: ok=True ; 686,689 log files, 3000 read in 84.3 s; about 351,995 files added, 12.13 GB
-[03:37:24]     justhodl-search-library                  engine    218,719 files added of   218,719 writes,     4.1 GB,  62%: hold
-[03:37:24]     github-actions-justhodl                  user       20,932 files added of    33,491 writes,     1.6 GB,   6%: below 20%
-[03:37:24]     justhodl-etf-holdings                    engine     11,077 files added of    17,724 writes,     0.1 GB,   3%: below 20%
-[03:37:24]     justhodl-etf-universe                    engine      9,047 files added of    18,093 writes,     0.1 GB,   3%: below 20%
-[03:37:24]     justhodl-smart-money-footprints          engine      6,853 files added of     6,853 writes,     0.0 GB,   2%: below 20%
-[03:37:24]     justhodl-institutions                    engine      6,405 files added of     6,405 writes,     0.1 GB,   2%: below 20%
-[03:37:24]   would hold: ['justhodl-search-library']
-── B. the governor's sight of the log (read-only) ──
-[03:37:24] ✅ policy: 17 statements before, 19 now; the old one is saved
-── C. the code ──
-[03:37:43] governor 1.7.0, stage NORMAL
-[03:37:43] storage_selftest ok=True, access log: readable, scenarios {"quiet": null, "warn": "warn", "trip": "trip", "objects": "trip", "two_warns": "trip", "second": "second"}
-── D. the same two days, asked of the governor itself (holds nothing) ──
-[03:41:39] 2026-12-22: how=cost, would hold ['justhodl-symdir']; the old rule: ['justhodl-symdir', 'justhodl-finra-full', 'justhodl-polygon-bank']; read null; note the day's log list was not read in time (16 of 16 parts missing); ion: 235330.66 ms	Billed Duration: 235331 ms	Memory Size: 512 MB	Max Memory Used: 183 MB	
-[03:45:35] 2026-12-23: how=cost, would hold ['justhodl-symdir']; the old rule: ['justhodl-symdir', 'justhodl-national-stats', 'justhodl-search-library']; read null; note the day's log list was not read in time (16 of 16 parts missing); ion: 235966.30 ms	Billed Duration: 235967 ms	Memory Size: 512 MB	Max Memory Used: 185 MB	
-[03:45:35] ledger before null, after null
-[03:45:35] ✗ live but the governor's own answer differs from the runner's
+executing-against: 235fd91f444665da1b2f29c31dcd072c3b84162c
+[03:50:03] ✅ the desk engine runs this commit's code
+[03:50:03] ✅ a stranger gets nothing from api.justhodl.ai board (401, 401)
+[03:50:03] ✅ a stranger gets nothing from api.justhodl.ai ticker (401, 401)
+[03:50:04] ✅ a stranger gets nothing from api.justhodl.ai rows (401, 401)
+[03:50:04] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev board (401, 401)
+[03:50:04] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev ticker (401, 401)
+[03:50:04] ✅ a stranger gets nothing from justhodl-data-proxy.raafouis.workers.dev rows (401, 401)
+[03:50:08] ✅ the route answers its own service: board 200, 3560 rows, private, no-store 
+[03:50:10] ✅ the route answers its own service: ticker 200, 7290 rows, private, no-store 
+[03:50:11] ✅ the route answers its own service: find 200, 10 rows, private, no-store 
+[03:50:11] older owner route watchlist: 503, 47 bytes
+[03:50:11] older owner route trades: 503, 47 bytes
+[03:50:11] ✅ coverage document: 14 tables, up to 2026-12-23
+[03:50:11] installing playwright
+[03:50:17] desktop stranger {"open": "0", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 3, "board": 0, "first": null, "over": 0}
+[03:50:17] ✅ desktop stranger: tables, chart, year grid and tiles draw
+[03:50:17] ✅ desktop stranger: every figure stays shut behind the sign-in
+[03:50:18] ✅ desktop stranger: Sign in opens the site's own sign-in
+[03:50:47] desktop signed in {"open": "1", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 0, "board": 100, "first": "SPY", "over": 0}
+[03:50:47] ✅ desktop signed in: tables, chart, year grid and tiles draw
+[03:50:47] ✅ desktop signed in: the board opens, S&P 500 first, 100 rows
+[03:50:48] ✅ desktop signed in: prices draws
+[03:51:01] ✅ desktop signed in: value draws
+[03:51:03] ✅ desktop signed in: fin draws
+[03:51:06] ✅ desktop signed in: insiders draws
+[03:51:07] ✅ desktop signed in: funds draws
+[03:51:12] ✅ desktop signed in: holders draws
+[03:51:15] ✅ desktop signed in: news draws
+[03:51:15] ✅ desktop signed in: change on a year draws 122 bars
+[03:51:16] ✅ desktop signed in: raw rows show (200)
+[03:51:16] ✅ desktop signed in: nothing runs off the side
+[03:51:16] desktop signed in asked 12 questions, all answered: True
+[03:51:18] phone-390 stranger {"open": "0", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 3, "board": 0, "first": null, "over": 0}
+[03:51:18] ✅ phone-390 stranger: tables, chart, year grid and tiles draw
+[03:51:18] ✅ phone-390 stranger: every figure stays shut behind the sign-in
+[03:51:18] ✅ phone-390 stranger: Sign in opens the site's own sign-in
+[03:51:23] phone-390 signed in {"open": "1", "tables": 14, "grid": 11, "lines": 2, "tiles": 4, "locks": 0, "board": 100, "first": "SPY", "over": 0}
+[03:51:23] ✅ phone-390 signed in: tables, chart, year grid and tiles draw
+[03:51:23] ✅ phone-390 signed in: the board opens, S&P 500 first, 100 rows
+[03:51:23] ✅ phone-390 signed in: prices draws
+[03:51:24] ✅ phone-390 signed in: value draws
+[03:51:25] ✅ phone-390 signed in: fin draws
+[03:51:26] ✅ phone-390 signed in: insiders draws
+[03:51:26] ✅ phone-390 signed in: funds draws
+[03:51:27] ✅ phone-390 signed in: holders draws
+[03:51:28] ✅ phone-390 signed in: news draws
+[03:51:28] ✅ phone-390 signed in: change on a year draws 122 bars
+[03:51:29] ✅ phone-390 signed in: raw rows show (200)
+[03:51:29] ✅ phone-390 signed in: nothing runs off the side
+[03:51:29] phone-390 signed in asked 13 questions, all answered: True
+[03:51:34] icons kept right under GO: t-buy,t-curves,t-qend,t-shar
+[03:51:36] AAPL: prices 200 in 0.3s, value 200 in 0.2s, fin 200 in 0.2s, insiders 200 in 0.2s, funds 200 in 0.2s, holders 200 in 0.2s, news 200 in 0.2s
+[03:51:45] SPY: prices 200 in 0.3s, value 200 in 0.2s, fin 200 in 0.2s, insiders 200 in 0.9s, funds 200 in 0.5s, holders 200 in 5.4s, news 200 in 1.5s
+[03:52:20] NVDA: prices 200 in 1.2s, value 200 in 23.9s, fin 200 in 1.9s, insiders 200 in 1.7s, funds 200 in 0.4s, holders 200 in 5.2s, news 200 in 1.5s
+[03:52:20] ✅ sharadar page live
 
-→ Report written to aws/ops/reports/latest/ops_17106_guard_holds_the_writer.md
-❌ OPS-FAIL: aws/ops/STAGED/ops_17106_guard_holds_the_writer.py
+→ Report written to aws/ops/reports/latest/ops_16606_sharadar_page_browser_proof.md
+[03:52:21] METRICS words: {"beta1y": ["The beta of the stock over 1 year relative to the market calculated using daily adjusted closing price of the stock (as adjusted for stock splits; dividends and", "ratio"], "dividendyieldforward": ["The forward dividend yield; calculated by annualising the last regular cash dividend payment; dividing by the stock price and multiplying by 100.", "percent"], "dividendyieldtrailing": ["The trailing dividend yield; calculated by summing regular and special cash dividend payments in the last year; dividing by the stock price and multiplying by 1", "percent"], "high52w": ["The highest price over the last 52 weeks as adjusted for stock splits and stock dividends; but not cash dividends or spinoffs.", "USD/share"], "ma200d": ["The 200 day moving average closing price as adjusted for stock splits and stock dividends; but not cash dividends or spinoffs. Not available if the stock has be", "USD/share"], "return1y": ["The total return over 1 year calculated using the closing price as adjusted for stock splits and stock dividends; but not cash dividends or spinoffs. Not availa", "percent"], "return5y": ["The total return over 5 years calculated using the closing price as adjusted for stock splits and stock dividends; but not cash dividends or spinoffs. Not avail", "percent"], "returnytd": ["The total return for the year to date calculated using the closing price as adjusted for stock splits and stock dividends; but not cash dividends or spinoffs.", "percent"]}
+[03:52:21] SF3 value ["Value", "The total USD value of the current line item. Reported in USD millions to 1 decimal place.", "USD millions"] | units ["Units", "The number of units in the current line item. Reported in thousands of units to 1 decimal place.", "unit thousands"] | SF3A shrvalue ["Value of Share units held (institutional)", "The total value of share units held. Reported in USD millions to 1 decimal place.", "USD millions"] | shrunits ["Number of Share Units held (institutional)", "The total number of share units held. Reported in thousands of units to 1 decimal place.", "unit thousands"]
+[03:52:21] SF2 value ["Transaction Value", "The value of the transaction. Reported in USD millions to 1 decimal place.", "USD millions"] | DAILY marketcap ["Market Capitalization - Daily", "Represents the product of [SharesBas]; [Price] and [ShareFactor]. [SharesBas] is sourced from the most recent SEC form 10 filing.", "USD millions"] | event names ["11", "12", "13", "14", "15", "21"]
+[03:52:21] AAPL: board on a year / total return from prices 1.025, / price only 1.042; holder value / (shares x price) 1.000000; fund total value / (shares x price) 0.997287; quarter 2026-09-30 against 2026-09-30; holders 6201 against 6201
+[03:52:21] AAPL: board price equals the last close: True; its high at or above the price: True; yield between 0.001 and 0.05: True; five years over one year sensible: True
+[03:52:22] SPY: board on a year / total return from prices 1.062, / price only 1.248; holder value / (shares x price) 1.002059; fund total value / (shares x price) 0.988179; quarter 2026-09-30 against 2026-09-30; holders 4706 against 4706
+[03:52:22] SPY: board price equals the last close: True; its high at or above the price: True; yield between 0.001 and 0.05: True; five years over one year sensible: True
+[03:52:22] AAPL: market value in millions / (shares x price) 0.991; P/E from our two parts / Sharadar's 1.001; margin is a share: True; statement periods end 2026-09-30 and come out later: True
+[03:52:22] insider value / (shares x price) 1.000; news rows with an unnamed code 0 of 390
+[03:52:22] columns on the board with an S&P member beyond 6,000 percent: []
+
+→ Report written to aws/ops/reports/latest/ops_16607_sharadar_units.md
