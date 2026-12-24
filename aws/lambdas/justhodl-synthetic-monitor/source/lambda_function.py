@@ -76,6 +76,12 @@ BASE_URL = "https://justhodl.ai"
 DATA_PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 
 
+def folded_into(body):
+    """The page a folded page leads to (scripts/fold_pages.py writes a short forward over it), or None."""
+    m = re.search(r'http-equiv="refresh" content="\d+;url=(/[\w./-]+\.html)\?part=[\w-]+"', body[:3000])
+    return m.group(1) if m else None
+
+
 def check_page(p):
     url = BASE_URL + p["path"]
     started = time.time()
@@ -93,6 +99,14 @@ def check_page(p):
             res["ok"] = False; res["reason"] = f"HTTP {res['status']}"; return res
         if res["size_kb"] < 1.0:
             res["ok"] = False; res["reason"] = "body too small"; return res
+        home = folded_into(body)
+        if home and not p.get("folded"):
+            # its content lives on another page now: that page has to answer, and it has to hold the folded parts
+            there = check_page({"path": home, "title": p["title"], "must_contain": ["jh-fold.js"], "folded": True})
+            res["leads_to"] = home; res["ok"] = there["ok"]
+            if not there["ok"]:
+                res["reason"] = "leads to %s: %s" % (home, there.get("reason"))
+            return res
         missing = [m for m in (p.get("must_contain") or []) if m.lower() not in body.lower()]
         if missing:
             res["ok"] = False
