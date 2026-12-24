@@ -1227,7 +1227,7 @@ try {
     const js = "(function(){var b=document.getElementById('pt-mix');if(!b)return '';if(/not been published/.test(b.textContent))return JSON.stringify({waiting:true});var r=[].slice.call(b.querySelectorAll('tr[data-mix]'));if(r.length<4)return '';return JSON.stringify({rows:r.length,first:r[0].getAttribute('data-mix'),lines:b.querySelectorAll('svg polyline.mixline').length})})()";
     const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
     const v = got ? JSON.parse(got) : null;
-    check('the proven tools held together draw in the app: the index 60/40 first, four mixes and their curves (or the first run is still to come)', !!v && (v.waiting || (v.first === 'index' && v.rows === 4 && v.lines === 4)), v || (st && st.title));
+    check('the proven tools held together draw in the app: the index 60/40 first, five mixes and their curves (or the first run is still to come)', !!v && (v.waiting || (v.first === 'index' && v.rows === 5 && v.lines === 5)), v || (st && st.title));
     await sleep(2000);
     await windowShot('19k8-proven-mix');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});

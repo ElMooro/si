@@ -195,7 +195,7 @@
       .catch(function (e) { put("pt-status", "The tool list could not be read right now (" + esc(e.message) + "). Every tool still works from its own page."); });
   }
   /* 2026-12-23 the proven tools held together (justhodl-proven-mix; Khalid, Dec 23 17:39 UTC "Get creative...") */
-  var MIXC = { index: "#8c8c8c", proven6040: "#F0B429", three: "#22c55e", balanced: "#38bdf8" };
+  var MIXC = { index: "#8c8c8c", proven6040: "#F0B429", three: "#22c55e", balanced: "#38bdf8", credit: "#c084fc" };
   function mixP(x, nd) { return num(x) ? (x * 100).toFixed(nd == null ? 1 : nd) + "%" : "\u2014"; }
   function mixTable(mx) {
     var ms = (mx && mx.mixes) || [];

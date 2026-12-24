@@ -69,7 +69,22 @@ def test_stats_years_and_strict():
 
 
 def test_rule_fixed():
-    assert B.RULE["fitted"] is False and [m["id"] for m in B.MIXES] == ["index", "proven6040", "three", "balanced"]
+    assert B.RULE["fitted"] is False and [m["id"] for m in B.MIXES] == ["index", "proven6040", "three", "balanced", "credit"]
+
+
+def test_credit_guard_moves_the_picks_into_bonds_on_last_months_reading():
+    cv, ms = curves(60)
+    s = B.sleeves(cv, [[m, 0.004] for m in ms], {})
+    have = sorted(set.intersection(*[set(v) for v in s.values()]))
+    wide = B.credit_wide([m + "-28" for m in have], [1.0 if i % 2 else -1.0 for i in range(len(have))])
+    rows = B.mix_rows(s, have, wide)["credit"]
+    assert rows[0][0] == have[1]                                  # the first month has no reading before it
+    for m, w, r in rows[:6]:
+        if wide[B.prev_month(m)]:
+            assert "picks" not in w and abs(w["bondmom"] - 0.8) < 1e-12 and abs(r - (0.8 * s["bondmom"][m] + 0.2 * s["carry"][m])) < 1e-12
+        else:
+            assert w == {"picks": 0.5, "bondmom": 0.3, "carry": 0.2}
+    assert B.prev_month("2020-01") == "2019-12"
 
 
 for name, fn in list(globals().items()):
