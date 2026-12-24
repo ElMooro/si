@@ -36,7 +36,7 @@
     var f = opt.fmt || money, max = 0;
     points.forEach(function (p) { max = Math.max(max, p.v || 0); });
     if (!points.length || !max) return "";
-    var W = 720, H = opt.h || 150, padL = 6, padR = 6, top = 14, bot = 22, bw = (W - padL - padR) / points.length, base = H - bot;
+    var W = M.narrow && M.narrow() ? 400 : 720, H = opt.h || 150, padL = 6, padR = 6, top = 14, bot = 22, bw = (W - padL - padR) / points.length, base = H - bot;
     var h = '<svg class="im-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "Over time") + '">';
     points.forEach(function (p, i) {
       var hh = (base - top) * (p.v || 0) / max, x = padL + i * bw + bw * 0.12, w = Math.max(1, bw * 0.76);

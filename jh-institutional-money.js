@@ -140,19 +140,21 @@
     return '<defs><pattern id="' + id + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="' + OUT + '" fill-opacity="0.35"/>' +
       '<line x1="0" y1="0" x2="0" y2="6" stroke="' + OUT + '" stroke-width="3"/></pattern></defs>';
   }
+  /* On a phone a picture is drawn narrow, so its letters stay readable instead of shrinking with it. */
+  function narrow() { return typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 640; }
   /* Two bars a row from a centre line: what came in (solid, right) and what went out (hatched, left).
      rows = [{label, in, out, note}] */
   function pairBars(rows, id, fmt, words) {
     var f = fmt || money, max = 0, w = words || {};
     rows.forEach(function (r) { max = Math.max(max, r.in || 0, r.out || 0); });
     if (!rows.length || !max) return "";
-    var W = 720, lab = 190, mid = lab + (W - lab) / 2, half = (W - lab) / 2 - 64, rh = 26, H = rows.length * rh + 26;
+    var phone = narrow(), W = phone ? 400 : 720, lab = phone ? 124 : 190, most = phone ? 18 : 28, mid = lab + (W - lab) / 2, half = (W - lab) / 2 - (phone ? 46 : 64), rh = 26, H = rows.length * rh + 26;
     var h = '<svg class="im-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(w.aria || "Bought and sold, by row") + '">' + hatch(id) +
       '<text x="' + (mid - 8) + '" y="12" text-anchor="end" fill="' + DIM + '" font-size="10.5">' + esc(w.out || "sold") + '</text><text x="' + (mid + 8) + '" y="12" fill="' + DIM + '" font-size="10.5">' + esc(w.in || "bought") + "</text>";
     rows.forEach(function (r, i) {
       var y = 20 + i * rh, wi = half * (r.in || 0) / max, wo = half * (r.out || 0) / max;
       h += '<g><title>' + esc(r.label + ": bought " + f(r.in) + ", sold " + f(r.out) + (r.note ? " · " + r.note : "")) + "</title>" +
-        '<text x="' + (lab - 8) + '" y="' + (y + 14) + '" text-anchor="end" fill="' + INK + '" font-size="12">' + esc(r.label.length > 28 ? r.label.slice(0, 27) + "…" : r.label) + "</text>" +
+        '<text x="' + (lab - 8) + '" y="' + (y + 14) + '" text-anchor="end" fill="' + INK + '" font-size="12">' + esc(r.label.length > most ? r.label.slice(0, most - 1) + "…" : r.label) + "</text>" +
         '<rect x="' + (mid - wo).toFixed(1) + '" y="' + (y + 3) + '" width="' + wo.toFixed(1) + '" height="16" rx="2" fill="url(#' + id + ')" stroke="' + OUT + '" stroke-width="0.6"/>' +
         '<rect x="' + mid + '" y="' + (y + 3) + '" width="' + wi.toFixed(1) + '" height="16" rx="2" fill="' + IN + '"/>' +
         '<text x="' + (mid - wo - 5).toFixed(1) + '" y="' + (y + 15) + '" text-anchor="end" fill="' + MUTE + '" font-size="10.5">' + esc(f(r.out)) + "</text>" +
@@ -165,7 +167,7 @@
     var f = fmt || moneySigned, max = 0;
     rows.forEach(function (r) { max = Math.max(max, Math.abs(r.v || 0)); });
     if (!rows.length || !max) return "";
-    var W = 720, lab = labelWidth || 190, chars = Math.floor(lab / 6.8), mid = lab + (W - lab) / 2, half = (W - lab) / 2 - 70, rh = 26, H = rows.length * rh + 26;
+    var phone = narrow(), W = phone ? 400 : 720, lab = phone ? 130 : labelWidth || 190, chars = Math.floor(lab / 6.8), mid = lab + (W - lab) / 2, half = (W - lab) / 2 - (phone ? 50 : 70), rh = 26, H = rows.length * rh + 26;
     var h = '<svg class="im-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Net flow, by row">' + hatch(id) +
       '<text x="' + (mid - 8) + '" y="12" text-anchor="end" fill="' + DIM + '" font-size="10.5">money out</text><text x="' + (mid + 8) + '" y="12" fill="' + DIM + '" font-size="10.5">money in</text>';
     rows.forEach(function (r, i) {
@@ -182,7 +184,7 @@
   function columns(points, id, opt) {
     opt = opt || {};
     if (!points.length) return "";
-    var W = opt.W || 720, H = opt.h || 170, padL = 6, padR = 6, top = 14, bot = 22, max = 0, min = 0;
+    var W = opt.W || (narrow() ? 400 : 720), H = opt.h || 170, padL = 6, padR = 6, top = 14, bot = 22, max = 0, min = 0;
     points.forEach(function (p) { max = Math.max(max, p.v || 0); min = Math.min(min, p.v || 0); });
     if (max === 0 && min === 0) return "";
     var span = max - min, zero = top + (H - top - bot) * (max / span), bw = (W - padL - padR) / points.length;
@@ -574,6 +576,8 @@
       h += '<div class="im-body">' + (st.sheet ? sheetHtml(st.sheet, st.docs, listHtml) : extra ? extra.html(st.docs, listHtml) : st.tab === "flows" ? flowsHtml(st.docs["data/etf-universe.json"], listHtml) : st.tab === "look" ? lookHtml(st.docs["data/etf-universe.json"], listHtml) : institutionsHtml(st.docs["data/institutions.json"], listHtml)) +
         (st.sheet ? "" : (EXTRA.after[st.tab] || []).map(function (x) { return x.html(st.docs, listHtml) || ""; }).join("")) + "</div>";
       view.innerHTML = h;
+      var bar = view.querySelector && view.querySelector(".im-tabs"), on = bar && bar.querySelector && bar.querySelector(".im-tab.on");
+      if (on && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = Math.max(0, on.offsetLeft - 90);   // one line of tabs on a phone: the open one in sight
       Object.keys(LAZY).forEach(function (id) { if (st.loaded && st.loaded[id]) fillLazy(id); });
       if (keepScroll) win.scrollTo(0, y);
     }
@@ -684,7 +688,7 @@
   return { addTab: function (x) { EXTRA.tabs.push(x); }, addLazy: function (id, path, fn) { EXTRA.lazy[id] = [path, fn]; }, addPart: function (x) { EXTRA.parts.push(x); }, addAfter: function (tab, x) { (EXTRA.after[tab] = EXTRA.after[tab] || []).push(x); },
     key: key, pairsHtml: pairsHtml, lazyHtml: lazyHtml, isNum: isNum, sign: sign, group: group, hatch: hatch, INK: INK, MUTE: MUTE, DIM: DIM, LINE: LINE,
     mount: mount, chartSymbol: chartSymbol, askedSymbol: askedSymbol, institutionsHtml: institutionsHtml, flowsHtml: flowsHtml, lookHtml: lookHtml, sheetHtml: sheetHtml, esc: esc, compact: compact, money: money, moneySigned: moneySigned, count: count, countSigned: countSigned, shares: shares, pct: pct, pctSigned: pctSigned, day: day, quarter: quarter,
-    cell: cell, sorted: sorted, filtered: filtered, csv: csv, shown: shown, gridHtml: gridHtml, pairBars: pairBars, signedBars: signedBars, columns: columns, tile: tile,
+    cell: cell, sorted: sorted, filtered: filtered, csv: csv, shown: shown, gridHtml: gridHtml, narrow: narrow, pairBars: pairBars, signedBars: signedBars, columns: columns, tile: tile,
     lead: lead, institutionsLists: institutionsLists, optionLists: optionLists, lifeLists: lifeLists, groupList: groupList, moveList: moveList, managerList: managerList, allStocks: allStocks, allManagers: allManagers,
     flowLists: flowLists, fundGroup: fundGroup, allFunds: allFunds, lookLists: lookLists, allLook: allLook, tickerLists: tickerLists, tickerTiles: tickerTiles, quartersPicture: quartersPicture,
     stockFundsList: stockFundsList, managerLists: managerLists, fundLists: fundLists, fundTiles: fundTiles, sourceWord: sourceWord, SHORT: SHORT, PAGE: PAGE, IN: IN, OUT: OUT };
