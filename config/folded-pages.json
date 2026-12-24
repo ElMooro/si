@@ -1,0 +1,29 @@
+{
+  "what": "Pages folded into another page. The page's file stays in the repository; the site build puts a small forwarding page at its address, takes it out of the menus and points links at the new place. To bring a page back, remove its line.",
+  "home": "/institutional-money.html",
+  "pages": {
+    "whales.html": "/institutional-money.html?tab=whales",
+    "smart-money.html": "/institutional-money.html?tab=whales",
+    "smart-money/index.html": "/institutional-money.html?tab=whales",
+    "holdings-research.html": "/institutional-money.html?tab=whales",
+    "smart-money-13f.html": "/institutional-money.html?tab=whales",
+    "institutional-footprint.html": "/institutional-money.html?tab=positioning",
+    "insider.html": "/institutional-money.html?tab=insiders",
+    "insider/index.html": "/institutional-money.html?tab=insiders",
+    "insiders.html": "/institutional-money.html?tab=insiders",
+    "insider-buys.html": "/institutional-money.html?tab=insiders",
+    "insider-clusters.html": "/institutional-money.html?tab=insiders",
+    "insider-drawdown.html": "/institutional-money.html?tab=insiders",
+    "insider-industry-cluster.html": "/institutional-money.html?tab=insiders",
+    "insider-research.html": "/institutional-money.html?tab=insiders",
+    "activist-13d.html": "/institutional-money.html?tab=stakes",
+    "activist-filings.html": "/institutional-money.html?tab=stakes",
+    "etf-holdings.html": "/institutional-money.html?tab=look",
+    "flow-lookthrough.html": "/institutional-money.html?tab=look",
+    "etf-research.html": "/institutional-money.html?tab=flows",
+    "flows.html": "/institutional-money.html?tab=flows",
+    "capital-flow-radar.html": "/institutional-money.html?tab=flows",
+    "dark-pool.html": "/institutional-money.html?tab=dark",
+    "offexchange-research.html": "/institutional-money.html?tab=dark"
+  }
+}

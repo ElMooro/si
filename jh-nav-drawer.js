@@ -466,6 +466,7 @@
     var favs = getFavs();
     var titleByHref = {};
     (m.categories || []).forEach(function (c) { (c.pages || []).forEach(function (p) { titleByHref[p.href] = p.title; }); });
+    (m.folded || []).forEach(function (p) { titleByHref[p.href] = p.title; });   // a star on a page folded into another keeps its name
     function itemHtml(p) {
       var isHere = p.href === here;
       var on = favs.indexOf(p.href) >= 0;

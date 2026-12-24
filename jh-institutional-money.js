@@ -182,11 +182,11 @@
   function columns(points, id, opt) {
     opt = opt || {};
     if (!points.length) return "";
-    var W = 720, H = opt.h || 170, padL = 6, padR = 6, top = 14, bot = 22, max = 0, min = 0;
+    var W = opt.W || 720, H = opt.h || 170, padL = 6, padR = 6, top = 14, bot = 22, max = 0, min = 0;
     points.forEach(function (p) { max = Math.max(max, p.v || 0); min = Math.min(min, p.v || 0); });
     if (max === 0 && min === 0) return "";
     var span = max - min, zero = top + (H - top - bot) * (max / span), bw = (W - padL - padR) / points.length;
-    var h = '<svg class="im-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "Over time") + '">' + hatch(id);
+    var h = '<svg class="im-svg' + (opt.W ? " im-wide" : "") + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "Over time") + '">' + hatch(id);
     points.forEach(function (p, i) {
       var v = p.v || 0, hh = (H - top - bot) * Math.abs(v) / span, x = padL + i * bw + bw * 0.12, w = Math.max(1, bw * 0.76);
       h += '<rect x="' + x.toFixed(1) + '" y="' + (v >= 0 ? zero - hh : zero).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(0.6, hh).toFixed(1) + '" rx="1.5" fill="' + (v >= 0 ? IN : "url(#" + id + ")") + '"' +

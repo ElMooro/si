@@ -1025,7 +1025,7 @@ function qAnalysisHtml() {
     ['page', sym ? '/compare.html?tickers=' + encodeURIComponent(sym + ',SPY') : '/compare.html', sym ? sym + ' against the S&P 500' : 'Compare tickers'],
     ['page', '/fundamentals-history.html', 'Fundamentals history'], ['page', '/valuations.html', 'Valuations: cheap vs expensive'],
     ['page', '/statement-research.html', 'Financial statements'], ['desk', 'insiders', 'Insiders desk'],
-    ['page', '/insider-research.html', 'Insider filings'], ['page', '/short-interest-research.html', 'Short interest'],
+    ['page', '/institutional-money.html?tab=insiders', 'Insider buys and sales'], ['page', '/short-interest-research.html', 'Short interest'],
     ['page', '/analyst-actions.html', 'Analyst actions'], ['desk', 'eva', 'Economic value added'], ['desk', 'research', 'Research desk on the chart']]);
   return quick + read + links;
 }

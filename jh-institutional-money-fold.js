@@ -38,6 +38,8 @@
 
   /* ------------------------------------------------------------------------------------------------- pictures */
   var DRAWN = {};
+  // Drawn at the width it is shown at, so the letters keep their size on a phone and the line uses a wide screen.
+  function room() { var v = win && isNum(win.innerWidth) ? win.innerWidth - 110 : 720; return Math.round(Math.max(320, Math.min(1250, win && win.innerWidth < 700 ? win.innerWidth - 56 : v))); }
   /* A line over time with its own scale, the days under the pointer read out, and marks where asked.
      series = [{name, color, dash, points: [[x label, value]]}], every series on the same x. */
   function lines(id, series, opt) {
@@ -47,8 +49,8 @@
     if (n < 2 || lo === Infinity) return "";
     if (opt.zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
     if (hi === lo) hi = lo + 1;
-    var W = 720, H = opt.h || 190, l = 6, r = 58, t = 12, b = 22, X_ = function (i) { return l + (W - l - r) * i / (n - 1); }, Y = function (v) { return t + (H - t - b) * (hi - v) / (hi - lo); };
-    var h = '<svg class="im-svg im-lines" data-im-lines="' + esc(id) + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "Over time") + '">';
+    var W = room(), H = opt.h || 190, l = 6, r = 58, t = 12, b = 22, X_ = function (i) { return l + (W - l - r) * i / (n - 1); }, Y = function (v) { return t + (H - t - b) * (hi - v) / (hi - lo); };
+    var h = '<svg class="im-svg im-wide im-lines" data-im-lines="' + esc(id) + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.label || "Over time") + '">';
     [hi, (hi + lo) / 2, lo].forEach(function (v) { h += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + LINE + '" stroke-width="0.7"/><text x="' + (W - r + 6) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" fill="' + DIM + '" font-size="10.5">' + esc(f(v)) + "</text>"; });
     if (lo < 0 && hi > 0) h += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="' + DIM + '" stroke-width="0.9"/>';
     if (isNum(opt.mark)) h += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(opt.mark).toFixed(1) + '" y2="' + Y(opt.mark).toFixed(1) + '" stroke="' + MUTE + '" stroke-width="0.8" stroke-dasharray="3 4"/>' +
@@ -168,7 +170,7 @@
     if (q.length > 5) {
       var pts = q.map(function (x) { return [quarter(x.period), x.overlap]; }), top = q.map(function (x) { return [quarter(x.period), x.top20_share]; });
       h += '<h2>How crowded together they are, since ' + esc(q[0].period.slice(0, 4)) + ' <span class="sub">hedge funds followed on the crowding page</span></h2><div class="im-pic"><h3>Average share of two books in common</h3>' + lines("w-over", [{ name: "In common", color: IN, points: pts }], { fmt: function (v) { return v.toFixed(1) + "%"; }, label: "Average overlap of two books by quarter" }) +
-        "<h3>Change on a year, points</h3>" + M.columns(onYear(pts, 4, function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2); }), "im-h-ov", { h: 110, fmt: function (v) { return v.toFixed(2); }, label: "Change on a year" }) +
+        "<h3>Change on a year, points</h3>" + M.columns(onYear(pts, 4, function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2); }), "im-h-ov", { W: room(), h: 110, fmt: function (v) { return v.toFixed(2); }, label: "Change on a year" }) +
         "<h3>Share of their money in the twenty names they hold most</h3>" + lines("w-top20", [{ name: "Top twenty", color: IN, points: top }], { h: 150, fmt: function (v) { return v.toFixed(1) + "%"; }, label: "Top twenty share by quarter" }) + "</div>";
     }
     if ((F.late || []).length) h += '<p class="im-note">No report for ' + esc(quarter(F.period)) + ": " + esc(F.late.map(function (x) { return x.name; }).join(", ")) + ".</p>";
@@ -226,7 +228,7 @@
       pts.forEach(function (p) { buf.push(p[1]); sum += p[1] || 0; if (buf.length > 20) sum -= buf.shift() || 0; avg.push([p[0], buf.length === 20 ? sum / 20 : null]); });
       var a2 = thin(avg, 700).map(function (p) { return [day(p[0]), p[1]]; }), bk = (((D || {}).backtest_forward_returns_by_dix_bucket || {}).forward_20d) || {};
       h += '<h2>Dark pool buying since ' + esc(DH.dates[0].slice(0, 4)) + ' <span class="sub">DIX: the share of dark-pool volume in S&amp;P 500 stocks that is short sales by market makers, read as buying · 20-day average</span></h2><div class="im-pic">' + lines("p-dix", [{ name: "20-day average", color: IN, points: a2 }], { fmt: function (v) { return v.toFixed(1) + "%"; }, mark: 45, markLabel: "45%: heavy buying", label: "DIX since 2011" }) +
-        "<h3>Change on a year, points</h3>" + M.columns(thin(onYear(avg, 252, function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(1); }), 240).map(function (p) { return { x: day(p.x), v: p.v, tip: p.tip.replace(p.x, day(p.x)) }; }), "im-h-dx", { h: 110, fmt: function (v) { return v.toFixed(1); }, label: "Change on a year" }) + "</div>" +
+        "<h3>Change on a year, points</h3>" + M.columns(thin(onYear(avg, 252, function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(1); }), 240).map(function (p) { return { x: day(p.x), v: p.v, tip: p.tip.replace(p.x, day(p.x)) }; }), "im-h-dx", { W: room(), h: 110, fmt: function (v) { return v.toFixed(1); }, label: "Change on a year" }) + "</div>" +
         L(list("p-dixb", "What the S&P 500 did next", "20 trading days after each level of DIX", [{ label: "DIX" }, { label: "Days", kind: "int" }, { label: "Average", kind: "pcts" }, { label: "Middle", kind: "pcts" }, { label: "Up", kind: "pct" }], Object.keys(bk).map(function (k) { return [k.replace("<", "under ").replace(">=", "over ") + "%", bk[k].n, bk[k].avg_return_pct, bk[k].median, bk[k].win_rate_pct]; }), null, null, "levels", 8)) +
         '<p class="im-note"><a href="/dix/index.html">DIX and GEX in full</a></p>';
     }
@@ -268,7 +270,7 @@
       var share = S.monthly.map(function (r) { return [month(at(r, "month")), 100 * at(r, "buyer_share")]; }), roll = (S.rolling_3m_buyer_share || []).map(function (r) { return [month(r[0]), 100 * r[1]]; }), pc = function (v) { return v.toFixed(0) + "%"; };
       h += '<h2>Buyers against sellers since ' + esc(String(at(S.monthly[0], "month")).slice(0, 4)) + ' <span class="sub">share of insiders trading that month who bought · high marks were lows in the market: ' + esc((S.most_buying_months || []).slice(0, 3).map(function (x) { return month(x[0]); }).join(", ")) + '</span></h2><div class="im-pic">' +
         lines("s-share", [{ name: "Three months", color: IN, points: roll.length === share.length ? roll : share }], { fmt: pc, mark: 100 * q.buyer_share_median_since_2006, markLabel: "usual", label: "Share of insiders buying, by month" }) + "<h3>Change on a year, points</h3>" +
-        M.columns(onYear(roll.length ? roll : share, 12, function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(0); }), "im-h-iy", { h: 110, fmt: function (v) { return v.toFixed(0); }, label: "Change on a year" }) + "</div>";
+        M.columns(onYear(roll.length ? roll : share, 12, function (v) { return (v < 0 ? "−" : "+") + Math.abs(v).toFixed(0); }), "im-h-iy", { W: room(), h: 110, fmt: function (v) { return v.toFixed(0); }, label: "Change on a year" }) + "</div>";
       var sq = S.sp500_quarterly_columns || [], six = function (r, k) { return r[sq.indexOf(k)]; }, sp = (S.sp500_quarterly || []).filter(function (r) { return isNum(six(r, "buyer_share")); });
       if (sp.length > 6) h += '<div class="im-pic"><h3>The same for S&amp;P 500 companies, by quarter</h3>' + lines("s-sp", [{ name: "S&P 500 buyers", color: IN, points: sp.map(function (r) { return [String(six(r, "quarter")).replace(/^(\d{4})Q(\d)$/, "Q$2 $1"), 100 * six(r, "buyer_share")]; }) }], { h: 150, fmt: pc, label: "S&P 500 share of insiders buying by quarter" }) + "</div>";
       h += L(list("s-mon", "Every month", "", [{ label: "Month" }, { label: "Bought", kind: "usd" }, { label: "Sold", kind: "usd" }, { label: "Buyers", kind: "int" }, { label: "Sellers", kind: "int" }, { label: "Buyers' share", kind: "pct" }, { label: "CEO and CFO buyers", kind: "int" }, { label: "Directors", kind: "int" }, { label: "Holders above 10%", kind: "int" }, { label: "Companies bought", kind: "int" }],
@@ -325,7 +327,7 @@
 
   var STYLE = ".im-heat{border-collapse:separate;border-spacing:2px;font-size:11px;font-variant-numeric:tabular-nums}.im-heat td{min-width:44px;height:24px;text-align:center;color:#e6eaf2;border-radius:3px;padding:0 4px;white-space:nowrap}.im-heat td.self{background:#1c2433}" +
     ".im-heat tbody th{position:sticky;left:0;background:#0f131a;text-align:left;font-weight:600;padding-right:8px;white-space:nowrap;z-index:1}.im-heat thead th{vertical-align:bottom;height:118px;padding:0;font-weight:500}.im-heat thead span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;color:#a8b3c7;max-height:114px;overflow:hidden;text-overflow:ellipsis;font-size:11px}" +
-    ".im-heat td.in{color:#fff}.im-heat td.out{color:#ffb28f}.im-lines{cursor:crosshair;touch-action:pan-y}.im-read{min-height:18px}.im-read b{color:#e6eaf2;font-weight:600;margin-right:4px}";
+    ".im-svg.im-wide{max-width:none}.im-heat td.in{color:#fff}.im-heat td.out{color:#ffb28f}.im-lines{cursor:crosshair;touch-action:pan-y}.im-read{min-height:18px}.im-read b{color:#e6eaf2;font-weight:600;margin-right:4px}";
   if (win && win.document) {
     var css = win.document.createElement("style");
     css.id = "im-fold-style"; css.textContent = STYLE;
@@ -334,7 +336,7 @@
   }
 
   M.addTab({ id: "whales", label: "Big names", docs: ["data/institutions/followed.json", "data/crowding-board.json"], html: namesHtml });
-  M.addTab({ id: "insiders", label: "Insiders", docs: ["data/insider-history.json", "data/insider-clusters.json", "data/insider-radar.json", "data/insider-industry-cluster.json", "data/insider-sell-cluster.json", "data/insider-buyback-confluence.json", "data/who-buys.json"], html: insidersHtml });
+  M.addTab({ id: "insiders", label: "Insiders · since 2006", docs: ["data/insider-history.json", "data/insider-clusters.json", "data/insider-radar.json", "data/insider-industry-cluster.json", "data/insider-sell-cluster.json", "data/insider-buyback-confluence.json", "data/who-buys.json"], html: insidersHtml });
   M.addTab({ id: "positioning", label: "Positioning · every market", docs: ["data/smart-money-footprints/assets.json", "data/institutional-footprint.json", "data/history/institutional-footprint.json", "data/cot-desk.json", "data/dix.json", "data/dix-history.json", "data/nyfed-primary-dealer.json"], html: positionHtml });
   M.addAfter("flows", { docs: ["data/smart-money-footprints/assets.json"], html: leverageHtml });
   M.addAfter("stakes", { docs: ["data/activist-13d.json"], html: activistsHtml });

@@ -176,7 +176,7 @@ test("GO catalog maps FVG OR ADR EAVWAP GPDESK without stealing INS page", () =>
     assert.ok(ids.indexOf(id) >= 0, "missing " + id);
   });
   const ins = ctx.window.jhBbGo.catalog().filter((f) => f.id === "INS")[0];
-  assert.equal(ins.href, "/insider-clusters.html");
+  assert.equal(ins.href, "/institutional-money.html?tab=insiders");
   const r = ctx.window.jhBbGo.parse("AAPL FVG");
   assert.equal(r.fn, "FVG");
   assert.equal(r.sym, "AAPL");

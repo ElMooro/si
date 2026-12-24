@@ -163,11 +163,17 @@ def main():
         for pg in c.get("pages") or []:
             known[pg["href"]] = c["name"]
     cats = {n: [] for n in order}
+    # Pages folded into another one leave the lists; their titles stay so that a star on one keeps its name.
+    gone = json.loads((ROOT / "config" / "folded-pages.json").read_text(encoding="utf-8"))["pages"]
+    folded = []
     n = 0
     for p in sorted(ROOT.glob("*.html")):
         href = "/" + p.name
         t = title_of(p)
         if not t or t.lower() in ("redirecting", "redirect"):
+            continue
+        if p.name in gone:
+            folded.append({"href": href, "title": t, "to": gone[p.name]})
             continue
         cat = FORCE.get(href) or known.get(href) or classify(href, t)
         cats.setdefault(cat, []).append({"href": href, "title": t})
@@ -175,7 +181,8 @@ def main():
     out = {"generated_at": date.today().isoformat(), "n_pages": n,
            "title_encoding": "unicode_text",
            "categories": [{"name": k, "count": len(v), "pages": v}
-                          for k, v in cats.items() if v]}
+                          for k, v in cats.items() if v],
+           "folded": folded}
     write_manifest(CUR, out)
     print(f"[nav] {n} pages across {sum(1 for v in cats.values() if v)}"
           " categories")

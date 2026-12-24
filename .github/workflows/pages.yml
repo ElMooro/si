@@ -116,6 +116,8 @@ jobs:
             fi
           done
           echo "site files: $(find _site -type f | wc -l), bytes: $(du -sb _site | cut -f1)"
+      - name: Forward the pages folded into another page (config/folded-pages.json)
+        run: python3 scripts/fold_pages.py _site
       - name: Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)
         run: python3 scripts/build_workspaces.py _site
       - name: Bake section numbers into every page + ship home layout/registry (ops 5200)

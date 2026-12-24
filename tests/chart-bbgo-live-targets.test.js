@@ -30,7 +30,7 @@ test('the stale desks open live pages; every other desk still goes to the chart 
   ctx.jhOpenWorkspace('dark');
   assert.match(ov.innerHTML, /\/institutional-money\.html\?tab=dark/);
   ctx.jhOpenWorkspace('act');
-  assert.match(ov.innerHTML, /\/activist-filings\.html/);
+  assert.match(ov.innerHTML, /\/institutional-money\.html\?tab=stakes/);
   ctx.jhOpenWorkspace('wei');
   assert.match(ov.innerHTML, /\/world-indices\.html/);
   assert.deepEqual(calls, []);
@@ -44,7 +44,7 @@ test('every reroute target exists and the commands point at live pages', () => {
   const go = ctx.jhBbGo;
   for (const [k, v] of Object.entries(go.reroute)) assert.ok(fs.existsSync(path.join(root, v[0].split('?')[0])), k);
   const by = Object.fromEntries(go.catalog().map((f) => [f.id, f]));
-  assert.equal(by['13D'].href, '/activist-filings.html');
+  assert.equal(by['13D'].href, '/institutional-money.html?tab=stakes');
   assert.equal(by.DARK.href, '/institutional-money.html?tab=dark');
   assert.equal(by.WEI.href, '/world-indices.html');
   assert.equal(by.MOST.href, '/movers.html');
