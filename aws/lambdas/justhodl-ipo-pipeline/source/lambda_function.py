@@ -43,7 +43,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/ipo-pipeline.json"
 
@@ -78,12 +78,16 @@ def fmp(path):
         return None
 
 
+class NoAnswer(RuntimeError):
+    """The calendar gave no answer: not the same as a calendar with no listings."""
+
+
 def get_ipos_window(from_date, to_date):
     """Fetch IPOs in date window via FMP /stable/ipos-calendar."""
     path = f"ipos-calendar?from={from_date}&to={to_date}"
     data = fmp(path)
     if not isinstance(data, list):
-        return []
+        raise NoAnswer(path.split("?")[0])
     return data
 
 
@@ -311,6 +315,9 @@ def lambda_handler(event, context):
             "n_recent_with_perf": len(recent_perf),
             "avg_return_pct": avg_ret})}
 
+    except NoAnswer as e:     # the last real document stays in place
+        print(f"[ipo-pipeline] no answer from {e}; the last reading is kept")
+        return {"statusCode": 200, "body": json.dumps({"ok": False, "kept_last_reading": True, "no_answer": str(e)})}
     except Exception as e:
         err = {"version": VERSION, "generated_at": started,
                "state": "ERROR", "error": str(e)[:500]}

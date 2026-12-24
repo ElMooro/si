@@ -187,3 +187,25 @@ def test_row_date_is_the_new_york_session_for_either_stamp_2026_12_11():
     assert pb._row_date(1796691600000).isoformat() == "2026-12-07"     # 2026-12-08 01:00 UTC = 20:00 EST
     assert pb._row_date(1796950800000).isoformat() == "2026-12-10"
     assert pb._row_date(1782950400000).isoformat() == "2026-07-01"     # 2026-07-02 00:00 UTC = 20:00 EDT
+
+
+def test_rows_before_a_later_split_are_answered_on_todays_share_count():
+    """2026-12-23: a session is stored as published on its own day, so MTUM's 4:1 of Nov 5 read as a 75% fall in every engine."""
+    s3 = S3()
+    pb._S3 = s3
+    pb._cache.clear()
+    pb._reset_ctl()
+    pb.datetime = _FixedDT
+    days = [d for d in range(1, 23) if datetime(2026, 10, d).weekday() < 5]
+    _bank(s3, "MTUM", days)
+    key = pb.ROOT + "MTUM.json.gz"
+    doc = json.loads(gzip.decompress(s3.store[key]))
+    raw = json.loads(json.dumps(doc["rows"]))
+    doc["later_splits"] = [["2026-10-12", 0.5], ["2026-10-20", 0.25]]
+    s3.store[key] = gzip.compress(json.dumps(doc).encode())
+    by = {b["date"]: b for b in pb.bars("MTUM")}
+    first = raw[0]
+    assert by["2026-10-01"]["c"] == round(first[4] * 0.125, 6) and by["2026-10-01"]["v"] == first[5] * 8 and by["2026-10-01"]["n"] == first[7]
+    assert by["2026-10-19"]["c"] == round(119.5 * 0.25, 6) and by["2026-10-20"]["c"] == 120.5 and by["2026-10-22"]["v"] == 22000.0
+    a = json.loads(pb.answer("https://api.polygon.io/v2/aggs/ticker/MTUM/range/1/day/2026-10-01/2026-10-22?adjusted=true&sort=asc&limit=5000&apiKey=x", now=NOW))
+    assert [r["c"] for r in a["results"]] == [b["c"] for b in pb.bars("MTUM")] and a["adjusted"] is True

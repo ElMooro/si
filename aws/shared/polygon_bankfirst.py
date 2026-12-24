@@ -43,7 +43,7 @@ try:
 except Exception:  # noqa: BLE001
     _ET = None
 
-VERSION = "2.0.1"                   # 2.0.1 (2026-12-11): a bar's date is its New York date; 2.0.0 (2026-12-01): install() also installs massive_standin
+VERSION = "2.1.0"                   # 2.1.0 (2026-12-23): rows before a split that came after they were stored are put on today's share count (the file names it in later_splits); 2.0.1 (2026-12-11): a bar's date is its New York date; 2.0.0 (2026-12-01): install() also installs massive_standin
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/polygon-full/eod/"
 MANIFEST = ROOT + "manifest.json"
@@ -136,6 +136,19 @@ def _row_date(t_ms):
     return (datetime.fromtimestamp(t_ms / 1000.0, tz=timezone.utc) - timedelta(hours=4)).date()   # midnight..20:00 ET in either season
 
 
+def _today_count(doc):
+    """The file's rows on today's share count. The bank keeps each session as published on its own day and names the splits that
+    came later ([[day, price factor], ...]); prices before one are multiplied by its factor, volume divided."""
+    rows = [r for r in doc["rows"] if isinstance(r, list) and len(r) >= 5 and r[0] is not None]
+    for day, f in doc.get("later_splits") or []:
+        for i, r in enumerate(rows):
+            if _row_date(r[0]).isoformat() >= day:
+                break
+            rows[i] = [r[0]] + [round(v * f, 6) if j in (1, 2, 3, 4, 6) and isinstance(v, (int, float)) else
+                                round(v / f, 4) if j == 5 and isinstance(v, (int, float)) else v for j, v in enumerate(r) if j]
+    return rows
+
+
 def _envelope(ticker, rows, adjusted=True, with_ticker=False):
     out = []
     for r in rows:
@@ -212,7 +225,7 @@ def answer(url, now=None):
             _bypass("%d consecutive misses" % _ctl["miss_run"])
         return None
     _ctl["miss_run"] = 0
-    rows = [r for r in doc["rows"] if isinstance(r, list) and len(r) >= 5 and r[0] is not None]
+    rows = _today_count(doc)
     if not rows:
         STATS["misses"] += 1
         return None
@@ -263,7 +276,7 @@ def bars(ticker, sessions=None, start=None, end=None, complete_only=True, now=No
         return []
     if not isinstance(doc, dict) or not doc.get("rows"):
         return []
-    rows = [r for r in doc["rows"] if isinstance(r, list) and len(r) >= 5 and r[0] is not None]
+    rows = _today_count(doc)
     if not rows:
         return []
     now = now or datetime.now(timezone.utc)

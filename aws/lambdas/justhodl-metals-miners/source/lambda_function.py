@@ -153,6 +153,7 @@ NAMES = {
     "LAC": "Lithium Americas",
 }
 
+RETRY_PAUSE = 15   # seconds before refused names are asked for once more
 GAIN_CEIL = 42.0   # implied-gain cap on a price target (%)
 
 
@@ -423,6 +424,24 @@ def lambda_handler(event, context):
             sym, pr = f.result()
             if pr:
                 profiles[sym] = pr
+
+    # a busy minute at the provider refuses some names: ask once more, slowly
+    missing = [x for x in ALL_SYMBOLS if x not in price_changes]
+    if missing:
+        time.sleep(RETRY_PAUSE)
+        for sym in missing:
+            pc = fmp_price_change(sym)[1]
+            if pc:
+                price_changes[sym] = pc
+            if sym in prof_need and sym not in profiles:
+                pr = fmp_profile(sym)[1]
+                if pr:
+                    profiles[sym] = pr
+    unread = [x for x in ALL_SYMBOLS if x not in price_changes]
+    if len(unread) > len(ALL_SYMBOLS) // 4:
+        # too little came back to say anything about the metals: the last reading stays
+        print(f"[metals-miners] {len(unread)} of {len(ALL_SYMBOLS)} names unread; the last reading is kept")
+        return {"statusCode": 200, "body": json.dumps({"ok": False, "kept_last_reading": True, "unread": len(unread)})}
 
     # merge profile data into the house record where the house lacked it
     for sym, pr in profiles.items():

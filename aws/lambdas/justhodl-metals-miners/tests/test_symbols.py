@@ -42,3 +42,24 @@ def test_symbols():
     assert all(s in m.NAMES for s in m.ALL_SYMBOLS)
     gap = (ROOT / "aws/lambdas/justhodl-gap-metrics/source/lambda_function.py").read_text(encoding="utf-8")
     assert 'MINERS = ["NEM", "B",' in gap
+
+
+def test_refused_names_are_asked_again_and_an_empty_answer_writes_nothing():
+    import json
+    m = load()
+    m.RETRY_PAUSE = 0
+    m.load_house_universe = lambda: {}
+    m.fmp_profile = lambda s: (s, {"price": 10.0, "market_cap": 5e9, "beta": 1.0, "country": "US"})
+    wrote, asked = [], {}
+    m.s3 = types.SimpleNamespace(put_object=lambda **k: wrote.append(json.loads(k["Body"])))
+    row = {"r1m": 1.0, "r3m": 5.0, "r6m": 9.0, "r1y": 20.0}
+
+    def second_time(s):
+        asked[s] = asked.get(s, 0) + 1
+        return s, (row if asked[s] > 1 else None)
+    m.fmp_price_change = second_time
+    m.lambda_handler({}, None)
+    assert wrote[0]["universe_count"] == len(m.ALL_SYMBOLS)
+    m.fmp_price_change = lambda s: (s, None)
+    out = json.loads(m.lambda_handler({}, None)["body"])
+    assert out["ok"] is False and len(wrote) == 1

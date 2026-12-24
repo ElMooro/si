@@ -40,3 +40,13 @@ def test_one_listing_is_no_boom():
     M.get_ipos_window = lambda a, b: [{"symbol": "AAA", "company": "Alpha Inc", "price": "10", "date": "2026-12-01"}, {"symbol": "MGOL", "company": "Leverage Shares MANGOS ETF", "price": "5", "date": "2026-10-14"}]
     M.lambda_handler({}, None)
     assert held["regime"] == "NO_DATA" and [r["symbol"] for r in held["recent"]] == ["AAA"] and held["n_funds_left_out"] == {"upcoming": 1, "recent": 1}
+
+
+def test_a_refused_calendar_keeps_the_last_document():
+    import json
+    m = boot("justhodl-ipo-pipeline")
+    m.FMP_KEY = "x"
+    m.fmp = lambda path: None
+    m.s3 = types.SimpleNamespace(put_object=lambda **k: (_ for _ in ()).throw(AssertionError("nothing is written")))
+    out = json.loads(m.lambda_handler({}, None)["body"])
+    assert out["ok"] is False and out["kept_last_reading"] is True

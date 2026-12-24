@@ -245,6 +245,16 @@ def flow_edge(cap, dollar_adv, aum, idx_cap, move_abs):
     return round(score, 1), round(days_c, 1), round(flow_usd / 1e6, 1)
 
 
+def last_reading_is_good():
+    """True when the published document is a real reading, not an error note."""
+    try:
+        doc = json.loads(s3.get_object(Bucket=S3_BUCKET, Key=OUT_KEY)["Body"].read())
+    except Exception as e:  # noqa: BLE001
+        print(f"[index-recon] last document not read: {type(e).__name__}")
+        return False
+    return isinstance(doc, dict) and doc.get("ok") is not False and bool(doc.get("generated_at"))
+
+
 def lambda_handler(event, context):
     t0 = time.time()
     uni = fetch_universe()
@@ -254,9 +264,11 @@ def lambda_handler(event, context):
                "error": f"universe too small ({n_uni}) - FMP screener "
                          "likely throttled", "n_universe": n_uni,
                "generated_at": datetime.now(timezone.utc).isoformat()}
-        s3.put_object(Bucket=S3_BUCKET, Key=OUT_KEY,
-                      Body=json.dumps(out).encode(), ContentType="application/json")
-        return {"statusCode": 200, "body": json.dumps({"ok": False,
+        kept = last_reading_is_good()
+        if not kept:          # a refused call must not wipe the last real reading
+            s3.put_object(Bucket=S3_BUCKET, Key=OUT_KEY,
+                          Body=json.dumps(out).encode(), ContentType="application/json")
+        return {"statusCode": 200, "body": json.dumps({"ok": False, "kept_last_reading": kept,
                 "n_universe": n_uni})}
 
     # rank everything by total market cap

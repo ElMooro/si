@@ -47,3 +47,15 @@ def test_partnerships_and_second_classes_are_no_candidates():
     for s, n in (("EPD", "Enterprise Products Partners L.P."), ("MPLX", "MPLX LP"), ("ET", "Energy Transfer LP"), ("BRK-A", "Berkshire Hathaway Inc.")):
         assert not M.sp500_type_ok({"symbol": s, "name": n}), s
     assert M.sp500_type_ok({"symbol": "SNOW", "name": "Snowflake Inc."})
+
+
+def test_a_refused_screener_keeps_the_last_reading():
+    import io, json
+    wrote = []
+    m = boot("justhodl-index-recon")
+    m.fetch_universe = lambda: [{"market_cap": 1.0}] * 1383
+    for doc, kept in (({"generated_at": "2026-12-23T14:11:00+00:00", "headline": "x"}, True), ({"ok": False, "generated_at": "x"}, False)):
+        m.s3 = types.SimpleNamespace(get_object=lambda **k: {"Body": io.BytesIO(json.dumps(doc).encode())}, put_object=lambda **k: wrote.append(k["Key"]))
+        out = json.loads(m.lambda_handler({}, None)["body"])
+        assert out["ok"] is False and out["kept_last_reading"] is kept
+    assert wrote == [m.OUT_KEY]
