@@ -57,7 +57,7 @@ from botocore.config import Config
 from managed_secret import managed_secret
 
 ENGINE = "justhodl-fmp-walker"
-VERSION = "1.3.0"
+VERSION = "1.3.1"   # 1.3.1 (2026-12-23): a price history is read whole again after a recorded split
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 STABLE = "https://financialmodelingprep.com/stable"
 UA = {"User-Agent": "JustHodl Research (raafouis@gmail.com) fmp-walker/" + VERSION}
@@ -68,6 +68,10 @@ BANDWIDTH_HOLD_S = int(os.environ.get("FMP_WALKER_BANDWIDTH_HOLD_S", "72000") or
 PRICE_INCREMENT_DAYS = 7                                                                                               # price histories: fetch from (newest banked - 7 d) and merge, not the whole file
 RPS = float(os.environ.get("FMP_WALKER_RPS", "18") or 18)   # 18 req/s is the proven ceiling for this key: 28 req/s drew 503 x 429 in one run (2026-10-25 23:27 UTC); the price lane gets its own daily run instead
 PER_ENTITY_MAX_BYTES = int(os.environ.get("FMP_WALKER_MAX_BYTES", "25000000") or 25_000_000)
+# FMP rewrites the whole history on a split; the increments only brought the last days of it, so the banked file broke where the
+# two met (QID's 1:4 of Nov 19 stood at Oct 16) and 212 engines read a 75% fall. The calendar is the one justhodl-katlin banks.
+SPLITS_KEY = "data/warm/katlin/splits.json"
+SPLIT_SETTLES_DAYS = 3         # read whole again on each of the first days after the split, in case FMP adjusts late
 CHART_IDX_KEY = "data/warm/tv-bars/universe/_index.json"
 CORE = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AVGO", "BRK-B", "JPM", "LLY", "V", "UNH", "XOM", "MA", "COST", "HD", "PG", "JNJ", "ABBV",
         "TSM", "ASML", "NFLX", "CRM", "AMD", "ORCL", "ADBE", "KO", "PEP", "WMT", "MRK", "BAC", "CVX", "LIN", "TMO", "MCD", "ACN", "CSCO", "ABT", "GE"]
@@ -465,6 +469,16 @@ def _merge_by_date(prev_rows, new_rows):
     return [by_date[k] for k in sorted(by_date, reverse=True)]
 
 
+def recorded_splits(doc):
+    """{symbol in FMP's spelling: newest execution date up to today}"""
+    out, today = {}, _today().isoformat()
+    for x in (doc or {}).get("splits") or []:
+        sym, day = str(x.get("ticker") or "").replace(".", "-"), str(x.get("execution_date") or "")[:10]
+        if sym and "2026-08-31" < day <= today and day > out.get(sym, ""):
+            out[sym] = day
+    return out
+
+
 def trailing_quarters(n):
     t = _today()
     y, q = t.year, (t.month - 1) // 3 + 1
@@ -488,6 +502,7 @@ class Walker:
         self.fx = Fetch(key, Bucket(float(event.get("rps") or RPS)))
         self.store = Store()
         self.state = state
+        self.splits = None                     # the recorded splits, read once when the first price history comes up
         self.cat = cat
         self.today = _today()
         self.today_s = self.today.isoformat()
@@ -501,6 +516,22 @@ class Walker:
         self.unauthorized = False
 
     # -- bookkeeping ---------------------------------------------------------------------------------------------------
+    def split_pending(self, d, ent):
+        """True when a recorded split is newer than this file's last whole read (or that read came within days of it)."""
+        if not d.get("endpoint", "").startswith("historical-price-eod/") or "non-split" in d["endpoint"]:
+            return False
+        if self.splits is None:
+            self.splits = recorded_splits(_j(SPLITS_KEY))
+        day = self.splits.get(ent)
+        if not day:
+            return False
+        settled = (datetime.strptime(day, "%Y-%m-%d").date() + timedelta(days=SPLIT_SETTLES_DAYS)).isoformat()
+        return (self.state.get("whole_reads") or {}).get((d.get("store_as") or d["id"]) + "/" + ent, "") < min(settled, self.today_s)
+
+    def split_read(self, d, ent):
+        if self.splits and ent in self.splits and d.get("endpoint", "").startswith("historical-price-eod/"):
+            self.state.setdefault("whole_reads", {})[(d.get("store_as") or d["id"]) + "/" + ent] = self.today_s
+
     def ds(self, d):
         return self.ds_state.setdefault(d["id"], {"objects": 0, "bytes": 0, "cursor": 0, "lap": 0, "ok": 0, "empty": 0, "fail": 0})
 
@@ -754,7 +785,9 @@ class Walker:
         if d.get("endpoint", "").startswith("historical-price-eod/") and not period and not d.get("paged"):
             prev_rows = _j(key)
             newest = max((str(r.get("date") or "")[:10] for r in prev_rows if isinstance(r, dict)), default="") if isinstance(prev_rows, list) and prev_rows else ""
-            if newest:
+            if newest and self.split_pending(d, ent):
+                prev_rows = None                                  # one whole read: every row on today's share count
+            elif newest:
                 try:
                     inc_params["from"] = (datetime.strptime(newest, "%Y-%m-%d").date() - timedelta(days=PRICE_INCREMENT_DAYS)).isoformat()
                 except ValueError:
@@ -770,6 +803,8 @@ class Walker:
         elif v == "empty" and prev_rows is not None:
             v = "ok"                                              # nothing new since the increment window: the banked history stands
             data = prev_rows
+        if v == "ok" and prev_rows is None:
+            self.split_read(d, ent)
         if v == "ok":
             self.bank(d, key, data, {"endpoint": d["endpoint"], "entity": ent, "pulled_at": self.today_s, **{k: str(v2) for k, v2 in (pe.items()) if k not in (d.get("entity_param"),)}})
         elif v == "empty":

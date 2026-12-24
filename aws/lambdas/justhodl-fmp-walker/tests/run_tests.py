@@ -9,6 +9,7 @@ import os
 import sys
 import urllib.error
 import urllib.parse
+from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "..", "source")
@@ -292,6 +293,28 @@ def test_price_histories_are_extended_incrementally_not_redownloaded():
     assert [r["date"] for r in aapl2] == sorted({r["date"] for r in aapl2}, reverse=True)
     st = json.loads(s3.store[root + "_state/state.json"])
     assert st["last_run"]["bytes_received"] > 0 and st["last_run"]["bytes_budget"] == lf.BYTES_PER_RUN
+
+
+def test_a_price_history_is_read_whole_again_after_a_recorded_split():
+    lf, s3, fake, out = test_first_run_banks_lists_feeds_windows_and_rotates_entities()
+    real, day = lf._today, [None]
+    lf._today = lambda: day[0] or real()
+    day[0] = datetime(2026, 11, 6).date()
+    s3.store[lf.SPLITS_KEY] = json.dumps({"splits": [{"ticker": "AAPL", "execution_date": "2026-11-05", "split_from": 1, "split_to": 4},
+                                                     {"ticker": "MSFT", "execution_date": "2026-11-20", "split_from": 1, "split_to": 2}]}).encode()
+    def asks(sym):
+        fake.calls.clear()
+        lf.lambda_handler({"only": ["historical-price-eod-full-daily"]}, None)
+        return [("from=1960-01-01" in u) for u in fake.calls if "historical-price-eod/full" in u and "symbol=%s&" % sym in u + "&"]
+    assert asks("AAPL") == [True]                                    # whole, the day after the split
+    day[0] = datetime(2026, 11, 7).date()
+    assert asks("AAPL") == [True] and asks("AAPL") == [False]        # again while FMP may still adjust, once a day
+    day[0] = datetime(2026, 11, 8).date()
+    assert asks("AAPL") == [True]
+    day[0] = datetime(2026, 11, 9).date()
+    assert asks("AAPL") == [False]                                   # settled: increments again
+    assert asks("MSFT") == [False]                                   # its split is still to come
+    lf._today = real
 
 
 def test_bandwidth_limit_parks_the_walker_for_the_day():

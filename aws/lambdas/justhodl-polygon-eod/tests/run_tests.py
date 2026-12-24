@@ -118,6 +118,32 @@ def test_lease_and_same_timestamp_rows_replace_not_duplicate():
     assert out2["folded"] == 1 and gz(s3, lf.ROOT + "AAPL.json.gz")["n"] == 1
 
 
+def test_a_file_names_the_recorded_splits_its_rows_do_not_carry_yet():
+    lf, s3 = boot()
+    ms = lambda d: int(datetime(d.year, d.month, d.day, 21, tzinfo=timezone.utc).timestamp() * 1000)   # 16:00 in New York, winter time
+    days = [d for d in weekdays(date(2026, 10, 26), date(2026, 11, 10))]
+    for d in days:
+        after = d >= date(2026, 11, 5)
+        rows = [{"T": "MTUM", "o": 60.0 if after else 240.0, "h": 61.0 if after else 244.0, "l": 59.0 if after else 236.0, "c": 60.5 if after else 243.0, "v": 400 if after else 100, "vw": 60.0 if after else 240.0, "t": ms(d), "n": 3},
+                {"T": "OLD", "o": 10.0, "h": 11.0, "l": 9.0, "c": 10.0, "v": 100, "vw": 10.0, "t": ms(d), "n": 3},
+                {"T": "SPY", "o": 1.0, "h": 2.0, "l": 0.5, "c": 1.5, "v": 100, "vw": 1.2, "t": ms(d), "n": 3}]
+        s3.store[lf.IN_ROOT + "%d/%s.json.gz" % (d.year, d.isoformat())] = gzip.compress(json.dumps({"results": rows}).encode())
+    s3.store[lf.SPLITS_KEY] = json.dumps({"splits": [
+        {"ticker": "MTUM", "execution_date": "2026-11-05", "split_from": 1.0, "split_to": 4.0},
+        {"ticker": "OLD", "execution_date": "2026-11-05", "split_from": 1.0, "split_to": 2.0},       # no step in its prices: already on the new count
+        {"ticker": "SPY", "execution_date": "2026-12-30", "split_from": 1.0, "split_to": 2.0},       # still to come
+        {"ticker": "SPY", "execution_date": "2026-08-30", "split_from": 1.0, "split_to": 2.0}]}).encode()
+    out = lf.lambda_handler({}, None)
+    m = gz(s3, lf.ROOT + "MTUM.json.gz")
+    assert out["splits"]["tickers_named"] == 1 and out["splits"]["waiting"] == 1 and m["later_splits"] == [["2026-11-05", 0.25]], out
+    assert m["rows"][0][4] == 243.0 and m["rows"][-1][4] == 60.5                                    # the rows stay as published: grading checks them
+    assert "later_splits" not in gz(s3, lf.ROOT + "OLD.json.gz") and "later_splits" not in gz(s3, lf.ROOT + "SPY.json.gz")
+    s3.store[lf.IN_ROOT + "2026/2026-11-11.json.gz"] = gzip.compress(json.dumps({"results": [{"T": "MTUM", "o": 60.0, "h": 61.0, "l": 59.0, "c": 60.5, "v": 400, "vw": 60.0, "t": ms(date(2026, 11, 11)), "n": 3}]}).encode())
+    out = lf.lambda_handler({}, None)
+    m = gz(s3, lf.ROOT + "MTUM.json.gz")
+    assert m["later_splits"] == [["2026-11-05", 0.25]] and m["n"] == len(days) + 1 and out["splits"]["files_checked"] == 1   # only the one still waiting is looked at again
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in sorted(globals().items()):
