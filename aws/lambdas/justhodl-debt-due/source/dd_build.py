@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from datetime import date
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 RULE = {"squeeze": 1.0, "tight": 1.5, "fitted": False, "max_age_days": 200}
 FINANCIAL = ("Financial", "Financials", "Financial Services", "Banks", "Insurance")
 ITEMS = ("debt_current", "cash", "short_term_investments", "operating_cash_flow", "interest_expense", "operating_income", "total_debt")
@@ -35,13 +35,6 @@ def cell_value(cell, first):
     return cell[0], cell[1]
 
 
-LATE_TAG_DAYS = 120
-
-
-def _days(a, b):
-    return (date.fromisoformat(b[:10]) - date.fromisoformat(a[:10])).days
-
-
 def quarter_rows(company, day, first=True):
     """company: {'quarters': [...], 'items': {...}} -> the quarters known on `day` (filed on or before it), newest last, each a
     dict of the items as first filed (first=True) or as they stand now"""
@@ -54,11 +47,6 @@ def quarter_rows(company, day, first=True):
         for k in ITEMS:
             cells = (items.get(k) or {}).get("q") or []
             v, filed = cell_value(cells[i] if i < len(cells) else None, first)
-            qf = q.get("filed")
-            # a figure first seen a season or more after the quarter's own filing is a renamed tag (filed on time under its old
-            # name): count it from the quarter's own filing day
-            if first and filed and qf and _days(qf, filed) > LATE_TAG_DAYS:
-                filed = qf
             if v is None or (day and filed and filed > day):
                 continue
             row[k] = v

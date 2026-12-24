@@ -41,13 +41,14 @@ def test_ttm_only_what_was_filed():
     assert B.ttm_at(fl, "2025-01-01", "revenue") is None      # newest quarter too old
 
 
-def test_renamed_tag_counts_from_the_quarters_own_filing():
+def test_each_figure_counts_from_its_own_filing_day():
     c = {"quarters": [{"end": "2017-%02d-28" % m, "filed": "2017-%02d-05" % (m + 1)} for m in (3, 6, 9)] + [{"end": "2017-12-28", "filed": "2018-01-30"}],
-         "items": {"revenue": {"q": [[100, "2018-11-05"], [100, "2017-07-05"], [100, "2018-11-05"], [100, "2018-01-30"]]},
+         "items": {"revenue": {"q": [[100, "2017-04-05"], [100, "2017-07-05"], [100, "2018-03-01"], [100, "2018-01-30"]]},
                    "net_income": {"q": [[10, "2017-04-05"], [10, "2017-07-05"], [10, "2017-10-05"], [10, "2018-01-30"]]}}}
     fl = B.quarter_flows(c)
-    assert B.ttm_at(fl, "2018-02-15", "revenue") == 400     # the late 2018-11 dates are a renamed tag, not new figures
-    assert B.ttm_at(fl, "2018-01-15", "revenue") is None    # Q4 itself was not filed yet
+    assert B.ttm_at(fl, "2018-02-15", "net_income") == 40     # every net income quarter was out by then
+    assert B.ttm_at(fl, "2018-02-15", "revenue") is None       # one revenue quarter was first filed only in Mar 2018 (the bank's own date)
+    assert B.ttm_at(fl, "2018-03-15", "revenue") == 400
 
 
 def test_multiples():

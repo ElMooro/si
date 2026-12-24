@@ -31,7 +31,7 @@ import dd_build as B
 import strict_test as S
 
 ENGINE = "justhodl-debt-due"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/debt-due.json"
 HIST = "data/debt-due/history.json"

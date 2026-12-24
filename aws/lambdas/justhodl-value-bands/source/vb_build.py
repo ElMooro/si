@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from datetime import date
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 RULE = {"cheap": 0.2, "dear": 0.8, "window_months": 120, "min_months": 36, "fitted": False}
 ITEMS = ("revenue", "net_income", "operating_cash_flow", "capex")
 MULTS = ("pe", "ps", "pfcf")
@@ -21,9 +21,6 @@ FINANCIAL = ("Financial", "Financials", "Financial Services", "Banks", "Insuranc
 
 def is_financial(sector):
     return bool(sector) and any(f.lower() in sector.lower() for f in FINANCIAL)
-
-
-LATE_TAG_DAYS = 120
 
 
 def quarter_flows(company, first=True):
@@ -42,11 +39,7 @@ def quarter_flows(company, first=True):
             if v is None:
                 continue
             row[k] = v
-            qf = q.get("filed")
-            # a figure first seen a season or more after the quarter's own filing is a renamed tag (the company filed it on time
-            # under its old name, e.g. Apple's revenue in 2017-18): count it from the quarter's own filing day
-            if f and qf and (date.fromisoformat(f[:10]) - date.fromisoformat(qf[:10])).days > LATE_TAG_DAYS:
-                f = qf
+            qf = q.get("filed")     # 1.1.0: the bank itself dates a renamed tag by its old name (fundamentals-history 1.4.0)
             fk[k] = f or qf or q.get("end")
             filed = f if filed is None or (f and f > filed) else filed
         if row and q.get("end"):
