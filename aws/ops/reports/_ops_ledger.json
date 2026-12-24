@@ -65,11 +65,11 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_16605_sharadar_desk_first_run.py": {
-   "commit": "e95c943047ec85d874efe269f8cfa986e1e768d7",
-   "recorded_at": "2026-12-24T02:21:53Z",
-   "run_id": "51489773869",
-   "sha256": "61dc7f5c05c73027b269438ca7471cab3d64fa95c00a5844c7161fce9ce79cde",
-   "status": "failure"
+   "commit": "80f2feaa880b0ccffef1be05ad62dd15ad367d3b",
+   "recorded_at": "2026-12-24T02:30:43Z",
+   "run_id": "51491043097",
+   "sha256": "9f68f01d236ea9654d2913f254f5363c82e16d3b9386aa96d7b690686d299bd5",
+   "status": "success"
   },
   "aws/ops/STAGED/ops_16700_flow_dates_probe.py": {
    "commit": "e8da7370c142abff0f1853821fd55f6a35b18346",
