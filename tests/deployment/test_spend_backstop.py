@@ -177,6 +177,27 @@ def test_engines_in_another_region_are_stopped():
     assert w.fns["eu-west-1"] == {"miner-1": 0, "miner-2": 0} and w.fns["us-east-1"][bs.GOVERNOR] == 1
 
 
+def test_a_database_storm_freezes_the_fleet_and_a_busy_hour_only_reports():
+    w, r = World(), None
+    asked = []
+    make = w.make
+
+    def spy(name, region="us-east-1"):
+        c = make(name, region)
+        c.invoke = lambda **k: asked.append(json.loads(k["Payload"]))
+        return c
+    r = bs.Run(T0, make=spy)
+    assert r.database({"a": 0.02}) == "normal" and not w.sent
+    assert r.database({"a": 3.0}) == "normal" and len(w.sent) == 1 and not asked       # said once, nothing stopped
+    assert r.database({"a": 3.0}) == "normal" and len(w.sent) == 1
+    assert r.database({"a": 11.0}) == "watch" and not asked
+    r.now = T0 + timedelta(hours=1)
+    assert r.database({"a": 11.0}) == "trip" and [a["stage"] for a in asked] == ["FREEZE"] and asked[0]["confirm"] == "FREEZE"
+    assert r.database({"a": 90.0}) == "trip" and len(asked) == 1                        # one freeze a day is enough
+    quiet = bs.Run(T0, make=spy, look=True)
+    assert quiet.database({"a": 90.0}) == "trip" and len(asked) == 1
+
+
 def test_a_look_changes_nothing():
     w = World(tick_age_h=9, mode="monitor")
     w.fns["eu-west-1"] = {"miner-1": None}
@@ -191,5 +212,5 @@ def test_the_workflow_runs_hourly_with_read_only_repo_rights():
     y = (ROOT / ".github/workflows/spend-backstop.yml").read_text(encoding="utf-8")
     assert "cron: '26 * * * *'" in y and "contents: read" in y and "write" not in y.split("jobs:")[0]
     relay = (ROOT / ".github/workflows/governor-alerts.yml").read_text(encoding="utf-8")
-    for kind in ("download-fuse", "download-fuse-open", "backstop-governor", "backstop-region"):
+    for kind in ("download-fuse", "download-fuse-open", "backstop-governor", "backstop-region", "backstop-database"):
         assert '"%s"' % kind in relay, kind

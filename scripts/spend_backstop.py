@@ -3,7 +3,7 @@
 "make sure ... no anomaly would ever drive my monthly spending above the $600 max budget".
 
 The spend governor lives inside the account it guards, sees one region and may not touch the bucket's public access.  This run
-covers exactly those three gaps, with the same readings and the same kind of holds:
+covers exactly those gaps, with the same readings and the same kind of holds:
 
   1. The governor itself.  No tick for more than 2.2 hours -> it is asked to run; if it still does not, its own code runs HERE, on the
      same state, so a brake or freeze that is due still happens.  Its switches (mode, schedule, alarm line) are checked every time.
@@ -13,6 +13,10 @@ covers exactly those three gaps, with the same readings and the same kind of hol
      it stays closed until someone opens it (--open).
   3. Other regions.  Nothing of ours runs outside us-east-1 (and the backup copies in us-west-2).  A function found anywhere else is set
      to zero and reported.
+
+  4. The database.  AWS bills it by the read and write and only root may put a ceiling on a table, so a loop there would show a day late.
+     Its own meters are read every hour: $2 an hour is reported once a day; $10 an hour twice, or $25 at once, freezes the fleet
+     (ordinary: a few cents a day).  The governor lifts nothing by itself after that: run its restore once the loop is found.
 
 Everything it changes is written, with its value before, to the private bucket (spend-governor/backstop.json) and as an event, which
 becomes a GitHub issue.  The log of this run is public: it names no address and no amount.
@@ -40,6 +44,8 @@ ACCOUNT, HOME, GOVERNOR = "857687956942", "us-east-1", "justhodl-spend-governor"
 TOPIC = "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts"
 SID = "SpendBackstopDownloads"
 STALE_H, RATE_GB_H, HARD_GB, COOLDOWN_H, MAX_MONTH, ONE_ADDRESS = 2.2, 30.0, 100.0, 6.0, 3, 0.6
+USD_DB_WRITE, USD_DB_READ = 0.625e-6, 0.125e-6                    # a DynamoDB on-demand write / read unit
+DB_SAY_H, DB_RATE_H, DB_HARD = 2.0, 10.0, 25.0
 REGIONS = ("us-east-2", "us-west-1", "us-west-2", "ca-central-1", "sa-east-1", "eu-west-1", "eu-west-2", "eu-west-3", "eu-central-1", "eu-north-1",
            "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3")
 
@@ -256,8 +262,40 @@ class Run:
                        ["%s: %s" % (r, ", ".join(s)) for r, s in found.items()] + ["Nothing of ours belongs there: treat it as a stolen key until shown otherwise."])
         return found
 
+    # ---- 4. the database
+    def database(self, usd=None):
+        """usd: {table: dollars in the last whole hour}, measured unless given."""
+        st, end = self.state, self.now.replace(second=0, microsecond=0)
+        if usd is None:
+            db, cw = self.make("dynamodb"), self.make("cloudwatch")
+            tables = [t for page in db.get_paginator("list_tables").paginate() for t in page["TableNames"]]
+            queries = [{"Id": "%s%d" % (k, i), "MetricStat": {"Metric": {"Namespace": "AWS/DynamoDB", "MetricName": metric, "Dimensions": [{"Name": "TableName", "Value": t}]},
+                                                              "Period": 3600, "Stat": "Sum"}}
+                       for i, t in enumerate(tables) for k, metric in (("w", "ConsumedWriteCapacityUnits"), ("r", "ConsumedReadCapacityUnits"))]
+            usd = dict.fromkeys(tables, 0.0)
+            for n in range(0, len(queries), 500):
+                for x in cw.get_metric_data(MetricDataQueries=queries[n:n + 500], StartTime=end - timedelta(hours=1), EndTime=end)["MetricDataResults"]:
+                    usd[tables[int(x["Id"][1:])]] += sum(x["Values"]) * (USD_DB_WRITE if x["Id"][0] == "w" else USD_DB_READ)
+        total, day = sum(usd.values()), self.now.date().isoformat()
+        trip, watch = sl.strikes({"database": total}, DB_RATE_H, DB_HARD, 1.0, st.get("db_suspects"), self.now)
+        st["db_suspects"] = watch
+        top = sorted(usd.items(), key=lambda x: -x[1])[:3]
+        lines = ["%s: $%.2f in an hour" % x for x in top if x[1] > 0.01]
+        if trip:
+            if not self.look and st.get("db_day") != day:
+                st["db_day"] = day
+                self.make("lambda").invoke(FunctionName=GOVERNOR, InvocationType="Event", Payload=json.dumps(
+                    {"action": "force", "stage": "FREEZE", "confirm": "FREEZE", "reason": "database storm seen by the backstop"}).encode())
+                self.event("backstop-database", "the database is being read or written far above normal: the fleet is frozen", {"usd_hour": round(total, 2), "top": top},
+                           lines + ["Lift it once the loop is found: the governor's restore action (runbook)."])
+        elif total >= DB_SAY_H and not self.look and st.get("db_said") != day:
+            st["db_said"] = day
+            self.event("backstop-database", "the database costs more than usual this hour", {"usd_hour": round(total, 2), "top": top}, lines)
+        self.say("database: %s" % ("far above normal" if trip else "high" if watch or total >= DB_SAY_H else "normal"))
+        return "trip" if trip else "watch" if watch else "normal"
+
     def go(self):
-        for step in (self.governor, self.downloads, self.regions):
+        for step in (self.governor, self.downloads, self.regions, self.database):
             try:
                 step()
             except Exception as e:  # noqa: BLE001 - one check that cannot be made must not stop the others
