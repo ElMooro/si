@@ -9,7 +9,7 @@
     if (n) return n;
     n = document.createElement("section"); n.id = "jh-ai-command";
     n.style.cssText = "margin:12px 0 18px;padding:14px 16px;background:#0e1016;border:1px solid #2c3344;border-radius:12px;color:#e8edf5;font:13px/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere";
-    var main = document.getElementById("main") || document.body; main.insertBefore(n, main.firstChild); return n;
+    var main = document.getElementById("main") || document.body; main.insertBefore(n, document.getElementById("older-ai") || main.firstChild); return n;
   }
   function fraction(x) { return typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1; }
   function pct(x) { return fraction(x) ? (x * 100).toFixed(1) + "%" : "\u2014"; }

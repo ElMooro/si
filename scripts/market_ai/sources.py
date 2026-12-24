@@ -9,6 +9,8 @@ import re
 import time
 import urllib.parse
 
+import numpy as np
+
 import series as Q
 import store as S
 
@@ -135,6 +137,36 @@ def clean(pts):
     return out
 
 
+PLAIN = {"DGS3MO": "3-month Treasury yield", "DGS2": "2-year Treasury yield", "DGS5": "5-year Treasury yield", "DGS10": "10-year Treasury yield", "DGS30": "30-year Treasury yield", "DFII10": "10-year real yield",
+         "T10YIE": "Expected inflation, 10 years", "T5YIFR": "Expected inflation, 5 years from now", "DFF": "Fed funds rate", "DTB3": "3-month bill rate", "BAA10Y": "Baa company bond spread", "AAA10Y": "Aaa company bond spread",
+         "VIXCLS": "VIX", "VXVCLS": "3-month VIX", "DCPF3M": "Bank commercial paper rate", "DCPN3M": "Company commercial paper rate", "TEDRATE": "TED spread", "SOFR": "Overnight repo rate (SOFR)", "IORB": "Fed's rate on reserves",
+         "EFFR": "Effective fed funds rate", "DFEDTAR": "Fed target rate", "DFEDTARU": "Fed target rate, top", "DTWEXBGS": "Broad dollar index", "DTWEXM": "Major currencies dollar index", "DCOILWTICO": "Oil price (WTI)",
+         "WALCL": "Fed balance sheet", "WTREGEN": "Treasury's cash at the Fed", "WRESBAL": "Bank reserves", "WLCFLPCL": "Discount window loans", "SWPT": "Fed dollar swap lines", "ICSA": "New jobless claims", "CCSA": "Continued jobless claims",
+         "TOTBKCR": "Bank credit", "BUSLOANS": "Business loans", "WCURCIR": "Cash in circulation", "GASREGW": "Gasoline price", "WRMFNS": "Retail money market funds"}
+REPO = {"gap": "Repo rate over the Fed's rate on reserves", "rate": "Repo rate", "target": "Fed's target", "vol": "money behind SOFR", "tri": "Tri-party repo, amount", "dvp": "Cleared bilateral repo, amount", "gcfv": "Dealer to dealer repo, amount",
+        "gcf": "Dealer to dealer repo rate", "rrp": "Cash parked at the Fed", "tail": "Repo rate, highest 1% of trades", "bill": "1-month bill rate", "ca": "Canada's repo gap", "uk": "UK repo gap", "effr": "Effective fed funds rate",
+        "iorb": "Fed's rate on reserves", "dw": "Discount window loans", "sw": "Fed dollar swap lines", "fed": "Fed repo lending", "sl": "Fed securities lending", "ft": "Failed Treasury deliveries", "fm": "Failed mortgage bond deliveries"}
+GOODS = {"GC": "gold", "SI": "silver", "HG": "copper", "CL": "crude oil", "BZ": "Brent oil", "NG": "natural gas", "RB": "gasoline", "HO": "heating oil", "ZR": "rice", "ZC": "corn", "ZS": "soybeans", "ZW": "wheat", "KE": "Kansas wheat",
+         "PL": "platinum", "PA": "palladium", "SB": "sugar", "KC": "coffee", "CC": "cocoa", "CT": "cotton", "LE": "live cattle", "HE": "hogs", "GF": "feeder cattle", "ALI": "aluminum", "LB": "lumber", "ZO": "oats", "ZL": "soybean oil",
+         "ZM": "soybean meal", "OJ": "orange juice", "DC": "milk", "MGC": "small gold contract", "SIL": "small silver contract"}
+NOISE = {"series", "cols", "col", "v", "fields", "history", "data", "values", "spark", "weekly", "daily", "monthly", "blocks", "topics", "rules", "measures", "y"}
+
+
+def plain(doc, path, label):
+    """an engine's column in words: the name the engine itself gives it, else its address with the plumbing taken out."""
+    x, nm = doc, None
+    for k in path:
+        x = x.get(k) if isinstance(x, dict) else None
+        if isinstance(x, dict):
+            nm = next((x[q] for q in ("name", "label", "title") if isinstance(x.get(q), str) and x[q]), nm)
+    if nm:
+        return "%s: %s" % (label, nm)
+    w = [p for p in path if p not in NOISE and not p.isdigit()]
+    t = " ".join(w).replace("_", " ").replace("/", " ")
+    t = re.sub(r"\b([A-Z]{2,3})US[DX]\b", lambda m: GOODS.get(m.group(1), m.group(0)), t)
+    return "%s: %s" % (label, t or "main line") if t.lower() != label.lower() else label
+
+
 def load(log=print):
     """-> (series {id: Series}, prices {asset id: [(day, close)]}, notes [what could not be read])."""
     out, notes, prices = {}, [], {}
@@ -175,12 +207,12 @@ def load(log=print):
         p = got.get(("d", s))
         if p:
             F[s] = [(d, float(v)) for d, v in p]
-            add("fred:" + s, g, s, "FRED", F[s], 1)
+            add("fred:" + s, g, PLAIN[s], "FRED", F[s], 1)
     for s, lag in FRED_WEEKLY.items():
         p = got.get(("w", s))
         if p:
             F[s] = [(d, float(v)) for d, v in p]
-            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "money", s, "FRED", F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
+            add("fred:" + s, "macro" if s in ("ICSA", "CCSA", "GASREGW") else "money", PLAIN[s], "FRED", F[s], lag, "price" if s not in ("SWPT", "WLCFLPCL") else "level")
     for s, name in FRED_VINTAGE.items():
         p = got.get(("v", s))
         if p:
@@ -217,6 +249,15 @@ def load(log=print):
             add("px:" + r[0], "prices", r[1], "FMP daily closes", p, 0, "price")
         else:
             notes.append("asset %s: %d closes" % (r[0], len(p)))
+    if "SPY" in prices and "VIXCLS" in F:                # how the S&P 500 has been swinging: the obvious thing to know before guessing its next swings
+        p = prices["SPY"]
+        t, lr = [a for a, _ in p], np.append(0, np.diff(np.log([b for _, b in p])))
+        c = np.append(0, np.cumsum(lr * lr))
+        rv = {n: np.sqrt((c[n + 1:] - c[1:-n]) / n * 252) * 100 for n in (20, 252)}
+        s20 = dict(zip(t[20:], rv[20]))
+        add("calc:swings", "volatility", "S&P 500 swings, last 20 days", "worked out from daily closes", list(s20.items()))
+        add("calc:swings_year", "volatility", "S&P 500 swings, last 20 days against the last year", "worked out from daily closes", [(d, float(np.log(s20[d] / y))) for d, y in zip(t[252:], rv[252]) if s20[d] > 0])
+        add("calc:vix_over_swings", "volatility", "VIX against the S&P 500's latest swings", "worked out from daily closes", [(d, float(np.log(v / s20[d]))) for d, v in F["VIXCLS"] if s20.get(d)], 1)
     for k, group, lag, label in ENGINES:
         d = got.get(("eng", k))
         if not d:
@@ -228,7 +269,7 @@ def load(log=print):
                     t = [x["d0"]]
                     for g in x["gap"]:
                         t.append(t[-1] + g)
-                    add("repo:" + c, "funding", "Repo: " + c, k, list(zip(t, x["v"])), 2)
+                    add("repo:" + c, "funding", REPO.get(c, "Repo: " + c), k, list(zip(t, x["v"])), 2)
             continue
         for path, pts in Q.harvest(d):
             nm = "/".join(path)
@@ -238,7 +279,7 @@ def load(log=print):
             if first[:4] > "2009" or last < "2026-06":
                 continue
             sid = "eng:%s:%s" % (k.replace("data/", "").replace(".json", "").replace(".gz", ""), nm)
-            add(sid[:150], group, "%s: %s" % (label, nm.replace("/", " ")), k, pts, lag)
+            add(sid[:150], group, plain(d, path, label), k, pts, lag)
             n += 1
         log("%s -> %d columns" % (k, n))
     a = got.get(("eng", "data/auction-lab/history.json"))

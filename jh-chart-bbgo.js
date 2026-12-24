@@ -540,6 +540,7 @@
     { id: "WDAT", n: "Data providers and world data map", g: "System", href: "/data.html" },
     { id: "DIRP", n: "Directory · every page", g: "System", href: "/directory.html" },
     { id: "AIDK", n: "AI desk", g: "System", href: "/ai.html" },
+    { id: "PRED", n: "Market AI · today's odds, asset classes, stocks and ETFs, its record", g: "Ideas & discovery", href: "/ai.html#mai" },
     { id: "BRAN", n: "Brain", g: "System", href: "/brain.html" },
     { id: "BRNC", n: "Brain compiler", g: "System", href: "/brain-compiler.html" },
     { id: "LLMC", n: "AI cost desk", g: "System", href: "/llm-cost.html" },

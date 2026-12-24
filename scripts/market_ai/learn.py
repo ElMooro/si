@@ -183,7 +183,7 @@ def auc(p, y):
     return float((ranks[:len(a)].sum() - len(a) * (len(a) + 1) / 2) / (len(a) * len(b)))
 
 
-def judge_odds(p, base, event, days, lo, hi, block):
+def judge_odds(p, base, event, days, lo, hi, block, n=2000):
     """odds against the plain base rate, on the years lo..hi."""
     yr = years(days)
     m = np.isfinite(p) & np.isfinite(base) & np.isfinite(event) & (yr >= lo) & (yr <= hi)
@@ -192,4 +192,4 @@ def judge_odds(p, base, event, days, lo, hi, block):
     P, B, E = p[m], base[m], event[m]
     gain = (B - E) ** 2 - (P - E) ** 2
     return {"n": int(m.sum()), "rate": float(E.mean()), "brier": brier(P, E), "brier_base": brier(B, E), "skill": float(1 - brier(P, E) / max(brier(B, E), 1e-9)),
-            "auc": auc(P, E), "luck": boot(gain, block)}
+            "auc": auc(P, E), "luck": boot(gain, block, n)}

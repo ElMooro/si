@@ -144,7 +144,7 @@
         "page:/engines.html|Engine directory",
         "page:/engine-data.html|Engine data",
         "page:/library.html|Data library (every provider)", "page:/data.html|Data warehouse",
-        "page:/ai.html|AI",
+        "page:/ai.html|Market AI: predictions and record",
         "page:/khalid.html|Khalid engine",
         "desk:alert", "desk:go", "desk:port",
         "page:/settings.html|Settings"

@@ -103,6 +103,8 @@ def pick(P, inputs):
 def own(P, t):
     """the plain rival: only the thing itself (its level and recent changes)."""
     ids = {"risk": ("fred:VIXCLS", "px:SPY"), "market": ("px:SPY",)}.get(t["area"])
+    if t["id"] == "spx_swings_28":
+        ids = ("calc:swings", "calc:swings_year", "calc:vix_over_swings", "fred:VIXCLS")
     if t["id"] == "hy_wider_91":
         ids = ("ice:BAMLH0A0HYM2",)
     if t["id"] == "netliq_91":

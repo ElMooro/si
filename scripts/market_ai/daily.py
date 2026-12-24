@@ -283,6 +283,7 @@ def main():
         x = P["X"][-1:]
         p = float(L.to_odds(use["live"]["cal"], M.run(use["live"]["model"], x, ix))[0])
         base = float(np.nanmean(t["y"]))
+        rec["unseen"] = L.judge_odds(rec["p"], rec["base"], t["y"], P["days"], L.UNSEEN, 2100, 2 * max(1, t["h"] // 7), 20000)
         st = V.standing(rec["unseen"], len(ts) * len(plans))
         rival = next(r for r in recs[i] if r["method"] == T.OWN)
         best_ai = max((r for r in recs[i] if r["method"] != T.OWN and r["dev"]), key=lambda r: r["dev"]["skill"], default=pick(i, ["both together", "without the web"]))
