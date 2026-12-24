@@ -1,8 +1,8 @@
 {
  "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
- "why": "2026-12-24 (Khalid: \"Make sure you put an icon for sharadar under go so i can review its data\"): one more owner route, /owner-api/sharadar/..., which hands his own signed-in account the figures he licenses. Nothing else in the Worker changes.",
+ "why": "2026-12-24 (Khalid: \"Make sure you put an icon for sharadar under go so i can review its data\"): one more owner route, /owner-api/sharadar/..., which hands his own signed-in account the figures he licenses. The older owner route beside it (watchlist and trades) had answered 503 to everybody since Workers refuse redirect 'error'; it asks the same way as the new one now.",
  "before_sha256": "45c186fbf47af1d673e66c5c3ccbfeea8b544828074d312a5876944e07955ce5",
- "after_sha256": "9b3c4031a5eef5803914361d5a45c0324d078395baaa0a5435b66ac98aab05d8",
+ "after_sha256": "1114f53390a09e00c721add6e377a24faefb25dfae1e9c83eab8512b8e2bd790",
  "replacements": [
   {
    "before": "import { doorCheck, openBucket } from \"./door-pass.js\";\n",
@@ -11,6 +11,10 @@
   {
    "before": "    if (url.pathname.startsWith('/owner-api/')) {\n",
    "after": "    // 2026-12-24: his Sharadar data, for his own signed-in account only (sharadar-desk.js)\n    if (url.pathname.startsWith('/owner-api/sharadar/')) return sharadarDesk(request, env, url, { resolveIdentity, corsHeaders });\n    if (url.pathname.startsWith('/owner-api/')) {\n"
+  },
+  {
+   "before": "          redirect: 'error', cache: 'no-store'});\n",
+   "after": "          redirect: 'manual', cache: 'no-store'});   // Workers refuse redirect 'error' and throw: every answer was a 503\n        if (upstream.status >= 300 && upstream.status < 400) throw new Error('redirected');\n"
   }
  ]
 }

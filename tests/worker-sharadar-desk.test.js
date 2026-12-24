@@ -35,13 +35,14 @@ test('the question goes out in a way Cloudflare accepts, and a redirect is never
   assert.equal((await go(new Response('{}', { status: 200 }))).status, 200);
   assert.equal((await go(new Response(null, { status: 302, headers: { Location: 'https://elsewhere.test' } }))).status, 503);
 });
-test('the Worker change is two ledgered hunks and both preservation chains know it', () => {
+test('the Worker change is three ledgered hunks and both preservation chains know it', () => {
   const hash = (s) => crypto.createHash('sha256').update(s).digest('hex'), H = require('./helpers/worker-userstore-preservation.cjs');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-sharadar-desk/transition.json'), 'utf8'));
   const raw = fs.readFileSync(path.join(ROOT, t.path), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 2);
+  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 3);
   assert.equal(hash(H.peelSharadarDesk(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /peel_sharadar_desk\(raw, file\)/);
   const at = raw.indexOf("startsWith('/owner-api/sharadar/')"), older = raw.indexOf("startsWith('/owner-api/'))");
   assert.ok(at > 0 && at < older, 'asked before the older owner route');
+  assert.doesNotMatch(raw, /redirect: 'error'/, 'Cloudflare throws on it, so the route would answer 503 to its owner');
 });

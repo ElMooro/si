@@ -832,7 +832,8 @@ export default {
       try {
         const upstream = await fetch(base + operation, {method: request.method, body,
           headers: {'Content-Type':'application/json', 'X-JH-Service-Token':env.ADMIN_TOKEN},
-          redirect: 'error', cache: 'no-store'});
+          redirect: 'manual', cache: 'no-store'});   // Workers refuse redirect 'error' and throw: every answer was a 503
+        if (upstream.status >= 300 && upstream.status < 400) throw new Error('redirected');
         return new Response(upstream.body, {status: upstream.status, headers: {...corsHeaders(),
           'Content-Type':'application/json', 'Cache-Control':'private, no-store', Vary:'Authorization'}});
       } catch (_) { return jsonResp({ error: 'private account service unavailable' }, 503); }

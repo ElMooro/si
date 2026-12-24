@@ -604,8 +604,10 @@ test('manual owner APIs authenticate all reads and mutations before fixed servic
     const result=await w.fetch(req(endpoint,{method:'POST',body:'{"fixture":true}',headers:{Authorization:'Bearer owner_tok_000000000000','x-justhodl-token':'do-not-forward'}}),env,{});
     assert.equal(result.status,200,endpoint);assert.match(result.headers.get('Cache-Control'),/private, no-store/);
     const call=calls.at(-1);assert.equal(call.init.headers['X-JH-Service-Token'],ADMIN);assert.equal(call.init.headers.Authorization,undefined);assert.equal(call.init.headers['x-justhodl-token'],undefined);
-    assert.equal(call.init.body,'{"fixture":true}');assert.equal(call.init.redirect,'error');assert.equal(call.init.cache,'no-store');
+    assert.equal(call.init.body,'{"fixture":true}');assert.equal(call.init.redirect,'manual');assert.equal(call.init.cache,'no-store');  // never followed; Cloudflare throws on 'error'
   }
+  const answer=globalThis.fetch;globalThis.fetch=async(url,init)=>String(url).includes('.lambda-url.')?new Response(null,{status:302,headers:{Location:'https://elsewhere.test/'}}):answer(url,init);
+  assert.equal((await w.fetch(req('/owner-api/trades',{headers:{'X-JH-Service-Token':ADMIN}}),env,{})).status,503);globalThis.fetch=answer;
   const before=calls.length;
   for(const endpoint of ['/owner-api/unknown','/owner-api/watchlist/delete','/owner-api/trades/replace'])assert.equal((await w.fetch(req(endpoint,{headers:{'X-JH-Service-Token':ADMIN}}),env,{})).status,404);
   assert.equal((await w.fetch(req('/owner-api/watchlist',{method:'POST',body:'x'.repeat(1000001),headers:{'X-JH-Service-Token':ADMIN}}),env,{})).status,413);assert.equal(calls.length,before);

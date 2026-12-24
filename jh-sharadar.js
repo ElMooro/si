@@ -238,7 +238,7 @@
     function load(part) {
       var t = S.t; if (I[part]) { one(); return; }
       I[part] = { wait: 1 }; one();
-      ask("ticker", { t: t, part: part }).then(function (d) { if (S.t !== t) return; I[part] = d; one(); }, function (e) { if (S.t !== t) return; if (e.signin) return shut(); I[part] = { error: e.message }; one(); });
+      ask("ticker", { t: t, part: part }).then(function (d) { if (S.t !== t) return; I[part] = d; one(); if (part === "prices") load("value"); }, function (e) { if (S.t !== t) return; if (e.signin) return shut(); I[part] = { error: e.message }; one(); });
     }
     function col(d, c) { return (d.columns || []).indexOf(c); }
     function pair(d, c, k) { var i = col(d, c), out = []; (d.rows || []).forEach(function (r) { if (num(r[i])) out.push([r[0], r[i] * (k || 1)]); }); return out; }
@@ -248,7 +248,7 @@
       $("sd-parts").innerHTML = chip("part", PARTS, S.part);
       var box = $("sd-one");
       doc.body.setAttribute("data-sd-part", d.wait ? "wait" : d.error ? "error" : S.t + ":" + S.part);
-      if (d.wait) { box.innerHTML = "<p class='sd-line'>Asking Sharadar for " + esc(S.t) + "\u2026</p>"; return; }
+      if (d.wait) { box.innerHTML = "<p class='sd-line'>Asking Sharadar for " + esc(S.t) + "\u2026" + (S.part === "value" ? " The first look at a name's valuations can take half a minute." : "") + "</p>"; return; }
       if (d.error) { box.innerHTML = "<p class='sd-line'>" + esc(d.error) + "</p>"; return; }
       ({ prices: prices, value: value, fin: fin, insiders: insiders, funds: funds, holders: holders, news: news })[S.part](d, box);
     }
