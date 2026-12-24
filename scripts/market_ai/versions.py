@@ -25,7 +25,7 @@ def first_recipe(recs):
         return ["both together", "without the web"]
     b = max(ok, key=lambda r: r["dev"]["skill"])
     twin = by.get((b["method"], "without the web"))
-    if b["inputs"] == "everything":
+    if b["inputs"] in ("everything", "with his notes"):             # strangers' text and his own ideas wait on trial until they prove themselves
         if twin is None or not twin["dev"] or twin["dev"]["skill"] >= b["dev"]["skill"]:
             b = twin or by["both together", "without the web"]
     return [b["method"], b["inputs"]]
@@ -74,4 +74,17 @@ def challenge(recs, now, y, days, graded):
         b = L.better(r["p"], cur["p"], y, days, L.FIRST_ODDS, 2100, 26)
         if b and b["luck"] is not None and b["luck"] < 0.05 / len(recs) and b["gain"] > 0 and (best is None or b["gain"] > best[1]):
             best = (k, b["gain"])
+    return best[0] if best else None
+
+
+def challenge_names(tests, live, now):
+    """a way of picking that deserves to replace the one in use. tests: {way: how much better it ordered the names in unseen years};
+    live: {way: (average order on its graded days, days)}."""
+    best = None
+    for w, t in tests.items():
+        a, b = live.get(w), live.get(now)
+        if w == now or not t or t["luck"] is None or t["gain"] <= 0 or t["luck"] >= 0.05 / max(1, len(tests)):
+            continue
+        if a and b and a[1] >= LIVE_DAYS and a[0] > b[0] and (best is None or t["gain"] > best[1]):
+            best = (w, t["gain"])
     return best[0] if best else None

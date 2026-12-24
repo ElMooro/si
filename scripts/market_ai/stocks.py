@@ -89,19 +89,18 @@ def back_days(day, n):
 
 
 def prices_on(kind, names, days, since=""):
-    """[names x days] total-return closes and the last day's dollars traded; a split after the bank's last full reload (`since`)
+    """[names x days] total-return closes and dollars traded; a split after the bank's last full reload (`since`)
     is undone in the older columns."""
     with ThreadPoolExecutor(12) as ex:
         files = list(ex.map(lambda d: day_file(kind, d), days))
     row = {t: i for i, t in enumerate(names)}
-    px, dv = np.full((len(names), len(days)), np.nan), np.full(len(names), np.nan)
+    px, dv = np.full((len(names), len(days)), np.nan), np.full((len(names), len(days)), np.nan)
     for j, (_, raw) in enumerate(files):
         for t, v in raw.items():
             i = row.get(t)
             if i is not None and v[5]:
                 px[i, j] = v[5]
-                if j == len(days) - 1:
-                    dv[i] = (v[3] or 0) * (v[4] or 0)
+                dv[i, j] = (v[3] or 0) * (v[4] or 0)
     a = S.get(SH + "actions.json.gz") or {}
     ax = {c: i for i, c in enumerate(a.get("columns") or [])}
     for r in a.get("rows") or []:
@@ -114,7 +113,7 @@ def prices_on(kind, names, days, since=""):
             old = np.array([d is not None and d < str(r[ax["date"]])[:10] for d, _ in files])
             if f > 0:
                 px[i, old] /= f
-    return px, dv, files[-1][0]
+    return px, dv, [d for d, _ in files]
 
 
 def today_prices(kind, names, day, n=72, since=""):
@@ -254,8 +253,9 @@ def forward(px, gap, k):
     return out
 
 
-def panel(kind="stocks", today=True, log=print):
-    """the lessons (one column a finished month) and, as a last column, today.
+def panel(kind="stocks", today=True, log=print, late=0):
+    """the lessons (one column a finished month) and, as a last column, today. late=k: before it, the same day k months ago, whose
+    k-month outcome became known only today - the newest lesson there is.
     -> names, months, ok (in the running), feats {name: ranked array}, member (S&P 500), fwd1, fwd3, sector, title, as_of."""
     st = S.get(SH + "_state.json") or {}
     bank = "sep" if kind == "stocks" else "sfp"
@@ -275,9 +275,12 @@ def panel(kind="stocks", today=True, log=print):
     lab = list(ms)
     now = None
     if today:
-        now, ndv, day = today_prices(bank, names, day, since=since)
-        px, dv, gap = np.column_stack([px, now[:, -1]]), np.column_stack([dv, ndv]), np.column_stack([gap, np.where(np.isfinite(now[:, -1]), 0, np.nan)])
-        lab.append(day)
+        now, ndv, had = today_prices(bank, names, day, since=since)
+        day = had[-1]
+        extra = ([-1 - late] if late else []) + [-1]              # which of the same-day columns join the panel
+        for c in extra:
+            px, dv, gap = np.column_stack([px, now[:, c]]), np.column_stack([dv, ndv[:, c]]), np.column_stack([gap, np.where(np.isfinite(now[:, c]), 0, np.nan)])
+            lab.append(had[c])
     live = np.isfinite(px) & (np.nan_to_num(gap, nan=99) <= 6)
     ok = np.zeros(px.shape, bool)
     mc = None
@@ -289,16 +292,18 @@ def panel(kind="stocks", today=True, log=print):
             if t in mi:
                 mc[i, :len(ms)] = mv[mi[t]] * 1e6
         if today:
-            _, raw = day_file("daily", day)
-            for i, t in enumerate(names):
-                v = raw.get(t)
-                if v and v[0]:
-                    mc[i, -1] = v[0] * 1e6
+            for c in extra:
+                _, raw = day_file("daily", had[c])
+                for i, t in enumerate(names):
+                    v = raw.get(t)
+                    if v and v[0]:
+                        mc[i, len(ms) + extra.index(c)] = v[0] * 1e6
         size, top = np.where(live & np.isfinite(mc), mc, -1), TOP
     else:
         y = np.isfinite(roll(px, 13))
         if today:
-            y[:, -1] = np.isfinite(now[:, -14])
+            for e, c in enumerate(extra):
+                y[:, len(ms) + e] = np.isfinite(now[:, c - 13])
         size, top = np.where(live & y & (np.nan_to_num(dv) > 2e6), dv, -1), 600
     for j in range(px.shape[1]):
         i = np.argsort(-size[:, j])[:top]
@@ -317,29 +322,32 @@ def panel(kind="stocks", today=True, log=print):
             now = now[use]
             ln = np.log(now)
             g = price_features(now, None, med(ln - roll(ln, 1), np.isfinite(now) & ok[:, -1:])[None, :])
-            g["money traded"] = np.log(dv[:, -1:] + 1)
-            f = {k: np.column_stack([v, g[k][:, -1]]) for k, v in f.items()}
+            g["money traded"] = np.log(np.nan_to_num(ndv[use]) + 1)
+            f = {k: np.column_stack([v] + [g[k][:, c] for c in extra]) for k, v in f.items()}
     member = np.zeros(ok.shape, bool)
     sector = np.array([inf.get(t, {}).get("sector") or "Other" for t in names])
-    ends = [month_end(m).isoformat() for m in ms] + ([(date.fromisoformat(day) + timedelta(days=1)).isoformat()] if today else [])
+    ends = [month_end(m).isoformat() for m in ms] + [(date.fromisoformat(d) + timedelta(days=1)).isoformat() for d in lab[n:]]
     if kind == "stocks":
-        f.update(statement_features(statements(names, ends, log), mc))
+        by = np.argsort(ends, kind="mergesort")                  # the late lesson can fall before the last month end
+        A = statements(names, [ends[i] for i in by], log)
+        f.update(statement_features({k: v[:, np.argsort(by)] for k, v in A.items()}, mc))
         ins = (S.get(SH + "m/insiders.json.gz") or {}).get("m") or {}      # officers and directors by the month their trades were filed
         ix = {t: i for i, t in enumerate(names)}
-        buy, sell = np.zeros(ok.shape), np.zeros(ok.shape)
+        b3, s3 = np.zeros(ok.shape), np.zeros(ok.shape)
         mm = [x[:7] for x in lab]
-        for j, m in enumerate(mm):
-            for t, x in (ins.get(m) or {}).items():
-                if t in ix:
-                    buy[ix[t], j], sell[ix[t], j] = len(x[0]), len(x[1])
+        for j, m in enumerate(mm):                               # the late lesson leaves out its own month: part of it was still to come
+            for q in range(3):
+                for t, x in (ins.get(shift(m, -q - (1 if late and today and j == n else 0))) or {}).items():
+                    if t in ix:
+                        b3[ix[t], j] += len(x[0])
+                        s3[ix[t], j] += len(x[1])
         seen = np.array([m >= "2008-04" for m in mm])
-        b3, s3 = (sum(np.nan_to_num(roll(z, k)) for k in range(3)) for z in (buy, sell))
         f["insiders buying less selling"] = np.where(seen[None, :], (b3 - s3) / (b3 + s3 + 1), np.nan)
         sp = S.get(SH + "sp500.json") or {}
         cur = set(sp.get("current") or [])
         ch = sorted(sp.get("changes") or [], key=lambda x: x[0], reverse=True)
         a = 0
-        for j in range(len(ends) - 1, -1, -1):
+        for j in sorted(range(len(ends)), key=lambda q: ends[q], reverse=True):
             while a < len(ch) and ch[a][0] > ends[j]:
                 (cur.discard if ch[a][1] == "added" else cur.add if ch[a][1] == "removed" else (lambda _: None))(ch[a][2])
                 a += 1
@@ -356,5 +364,6 @@ def panel(kind="stocks", today=True, log=print):
     R = {k: rank(v, ok) for k, v in f.items()}
     f1, f3 = np.full(ok.shape, np.nan), np.full(ok.shape, np.nan)
     f1[:, :n], f3[:, :n] = forward(px[:, :n], gap, 1), forward(px[:, :n], gap, 3)
-    return {"kind": kind, "names": names, "months": [m[:7] for m in lab], "ok": ok, "feats": R, "member": member, "fwd1": f1, "fwd3": f3, "sector": sector,
+    late_y = now[:, -1] / now[:, -1 - late] - 1 if today and late else None
+    return {"last": n - 1, "late": late_y, "kind": kind, "names": names, "months": [m[:7] for m in lab], "ok": ok, "feats": R, "member": member, "fwd1": f1, "fwd3": f3, "sector": sector,
             "title": [inf.get(t, {}).get("name") for t in names], "as_of": lab[-1], "px": px, "has_today": bool(today), "since": since, "bank": bank}

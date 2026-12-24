@@ -13,7 +13,7 @@ import web
 WEB_KEPT = S.PRIV + "web/gdelt.json"
 
 
-def gather(as_of=None, log=print, with_web=True, newest=False):
+def gather(as_of=None, log=print, with_web=True, newest=False, more=None):
     ser, px, notes = sources.load(log)
     last = as_of or max(p[-1][0] for k, p in px.items() if k == "SPY")
     if with_web:
@@ -22,6 +22,8 @@ def gather(as_of=None, log=print, with_web=True, newest=False):
             S.put(WEB_KEPT, kept, S.PRIVATE)
         ser.update(w)
         notes += wn
+    if more:
+        ser.update(more)
     days = F.with_newest(F.grid(last)) if newest else F.grid(last)
     X, names = F.layout(ser, days)
     return {"ser": ser, "px": px, "days": days, "X": X, "names": names, "notes": notes, "as_of": last}
@@ -88,10 +90,11 @@ def macro_targets(P):
 
 
 INPUTS = {
-    "everything": lambda g, sid: True,
+    "everything": lambda g, sid: g != "brain",                      # every reading but his notes, which stand on their own below
     "markets and rates only": lambda g, sid: g in ("prices", "rates", "credit", "volatility", "funding") and not sid.startswith("eng:"),
-    "without engines' scores": lambda g, sid: g != "engines",
-    "without the web": lambda g, sid: g != "web",
+    "without engines' scores": lambda g, sid: g not in ("engines", "brain"),
+    "without the web": lambda g, sid: g not in ("web", "brain"),
+    "with his notes": lambda g, sid: g != "web",
 }
 
 
@@ -124,7 +127,7 @@ OWN = "plain rival: its own past"
 def plans():
     """every recipe tried, each day, for each prediction. The list is fixed: adding one raises the bar for all."""
     return ([(OWN, None, L.ridge(1.0))] + [(m, "everything", f) for m, f in L.METHODS.items()] + [("both together", i, L.METHODS["both together"]) for i in INPUTS if i != "everything"]
-            + [("small trees", "without the web", L.METHODS["small trees"])])
+            + [("small trees", i, L.METHODS["small trees"]) for i in ("without the web", "with his notes")])
 
 
 def columns(P, t, inputs):

@@ -64,8 +64,8 @@ def names(kind, bank, day, since, private, done):
             to = Q.dn(as_of) + h
             if k in done or to > Q.dn(day) or not doc:
                 continue
-            px, _, got = K.prices_on(bank, doc["names"], [as_of, Q.ds(to)], since)
-            r = px[:, 1] / px[:, 0] - 1
+            px, _, had = K.prices_on(bank, doc["names"], [as_of, Q.ds(to)], since)
+            r, got = px[:, 1] / px[:, 0] - 1, had[-1]
             gone = np.isfinite(px[:, 0]) & ~np.isfinite(px[:, 1])
             out = {}
             for g in sorted(set(doc["group"])) + (["all"] if len(set(doc["group"])) > 1 else []):
@@ -77,7 +77,12 @@ def names(kind, bank, day, since, private, done):
                 rk = lambda z: np.argsort(np.argsort(z))  # noqa: E731
                 out[g] = {"n": len(i), "top": round(float(r[i][o[:q]].mean()), 4), "low": round(float(r[i][o[-q:]].mean()), 4), "all": round(float(r[i].mean()), 4),
                           "momentum": round(float(r[i][u[:q]].mean()), 4), "order": round(float(np.corrcoef(rk(s), rk(r[i]))[0, 1]), 3),
-                          "beat": round(float(np.mean(r[i][o[:q]] > np.median(r[i]))), 3)}
+                          "beat": round(float(np.mean(r[i][o[:q]] > np.median(r[i]))), 3), "ways": {}}
+                for w, v in (doc.get("ways") or {}).items():               # every way of picking on trial, graded beside the one in use
+                    z = np.array([np.nan if x is None else x for x in v], float)[i]
+                    f = np.isfinite(z)
+                    if f.sum() >= 30:
+                        out[g]["ways"][w] = round(float(np.corrcoef(rk(z[f]), rk(r[i][f]))[0, 1]), 3)
             if out:
                 done[k] = [as_of, got, int(gone.sum()), out]
                 n += 1
@@ -105,3 +110,13 @@ def summary(done):
         for k in ("miss", "usual", "rival"):
             z[k] = round(z[k] / z["days"], 4)
     return out, {i: {q: (a / n, n) for q, (a, n) in v.items()} for i, v in live.items()}
+
+
+def ways(done, kind, h):
+    """{way of picking: (average order over its graded days, days)} for one kind and horizon, on the whole group."""
+    z = {}
+    for k, r in done.items():
+        if k.startswith("%s%d|" % (kind, h)):
+            for w, v in ((r[3].get("all") or {}).get("ways") or {}).items():
+                z.setdefault(w, []).append(v)
+    return {w: (float(np.mean(v)), len(v)) for w, v in z.items()}

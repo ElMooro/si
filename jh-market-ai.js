@@ -1,11 +1,11 @@
-/* jh-market-ai.js 1.0.0 - the top of ai.html: what the market AI expects, how it did on years it never saw, and what it learned.
+/* jh-market-ai.js 1.1.0 - the top of ai.html: what the market AI expects, how it did on years it never saw, and what it learned.
    Reads data/market-ai.json (today) and data/market-ai/history.json (its odds since 2003), written once a day by
    scripts/market_ai/daily.py. A prediction with no proven edge is shown at its usual odds and says so.
    jh-reskin-skip: blue and orange mean higher and lower than usual here. */
 (function () {
   'use strict';
   var BASE = '/', DOC = 'data/market-ai.json', HIST = 'data/market-ai/history.json';
-  var S = { d: null, h: null, hz: '28', grp: 'S&P 500', back: '3', pick: 'spx_swings_28' };
+  var S = { d: null, h: null, hz: '28', grp: 'S&P 500', wk: 'stocks', back: '3', pick: 'spx_swings_28' };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var AREA = { market: 'S&P 500 direction', risk: 'Risk', liquidity: 'Liquidity', plumbing: 'Financial plumbing' };
   var LEARN = { assets: 'Order of the asset classes', stocks: 'Stock ranking', funds: 'ETF ranking' };
@@ -51,6 +51,8 @@
     '<h2>Asset classes <span id="mai-as-sub"></span></h2><p id="mai-as-note"></p><div class="mai-chips" id="mai-hz"></div><div id="mai-assets"></div>' +
     '<h2>Stocks and ETFs <span id="mai-nm-sub"></span></h2><p id="mai-nm-note"></p><div class="mai-chips" id="mai-grp"></div><div class="mai-grid"><div class="mai-card"><h3>Best chances of beating the middle one</h3><div id="mai-up"></div></div><div class="mai-card"><h3>Worst chances</h3><div id="mai-down"></div></div></div>' +
     '<h2>How the top fifth did, year by year <span id="mai-yr-sub"></span></h2><svg class="mai-svg" id="mai-years" role="img" aria-label="Each year: the top fifth by the AI less the whole group"></svg><p id="mai-yr-note"></p>' +
+    '<h2>Its mistakes, and what it changed <span id="mai-wr-sub"></span></h2><p id="mai-wr-note"></p><div class="mai-chips" id="mai-wk"></div><div class="mai-grid"><div class="mai-card"><h3>Picked, then fell behind</h3><div id="mai-miss"></div></div><div class="mai-card"><h3>Picked, and went ahead</h3><div id="mai-hit"></div></div></div><p id="mai-wr-why"></p><div class="mai-scroll"><table id="mai-ways"></table></div><p id="mai-ways-note"></p>' +
+    '<h2>What it took from your notes <span id="mai-nt-sub"></span></h2><p id="mai-nt-note"></p><div class="mai-grid"><div class="mai-card"><h3>How your notes like a company to look</h3><div id="mai-like"></div></div><div class="mai-card"><h3>Ideas from your notes that passed the history tests</h3><div id="mai-held"></div></div></div>' +
     '<h2>What it said in the past <span>every point made without seeing that year</span></h2><select class="mai-pick" id="mai-pick" aria-label="Prediction to look back at"></select><div class="mai-chips" id="mai-span"></div><svg class="mai-svg" id="mai-back" role="img" aria-label="Its odds over time beside the usual odds"></svg><div class="mai-keys"><span><i style="background:#338ced"></i>Its odds</span><span><i style="background:#8a91a0"></i>Usual odds</span><span><i style="background:#e76624"></i>It happened</span></div><p id="mai-back-note"></p>' +
     '<h2>Record, and which model won <span>2011 to today, none of it seen while learning</span></h2><div class="mai-scroll"><table id="mai-rec"></table></div><p id="mai-rec-note"></p>' +
     '<h2>Live grades</h2><p id="mai-live"></p><h2>What it learned today <span id="mai-lr-sub"></span></h2><p id="mai-lr-note"></p><div class="mai-scroll"><table id="mai-learn"></table></div>' +
@@ -109,6 +111,32 @@
     function row(x) { return '<div class="mai-nm"><b><a href="/chart.html?s=' + encodeURIComponent(x.t) + '">' + esc(x.t) + '</a></b><span>' + esc(x.name) + '<small>' + (x.sector ? esc(x.sector) + ' · ' : '') + esc(x.why.join(', ')) + '</small></span><span class="r">' + (x.odds3 * 100).toFixed(1) + '<small>in 100</small></span></div>'; }
     $('mai-up').innerHTML = g.up.map(row).join(''); $('mai-down').innerHTML = g.down.map(row).join('');
   }
+  function wrong() {
+    var d = S.d, w = d[S.wk] && d[S.wk].wrong; if (!w || !w.newest) { $('mai-wr-note').textContent = 'The first look back is written with the next daily run.'; return; }
+    var N = w.newest, T = w.tests, c = w.common, ks = Object.keys(T);
+    chips('mai-wk', [['stocks', 'S&P 500 stocks'], ['funds', 'ETFs']], S.wk, function (k) { S.wk = k; wrong(); });
+    $('mai-wr-sub').textContent = 'picks from ' + MON[+N.month.slice(5) - 1] + ' ' + N.month.slice(0, 4) + ', ' + (w.horizon === 3 ? '3 months' : 'a month') + ' later';
+    $('mai-wr-note').innerHTML = '<b>' + N.ahead + ' of its ' + N.picks + ' top picks finished in the better half.</b> Every finished pick, right or wrong, is in the next lesson. Until the live grades start, these are the picks it would have made without seeing that year. The numbers are places in the group: 100 is the best.';
+    function row(x) { return '<div class="mai-nm"><b><a href="/chart.html?s=' + encodeURIComponent(x[0]) + '">' + esc(x[0]) + '</a></b><span>' + esc(x[1]) + '</span><span class="r">' + x[2] + ' to ' + x[3] + '</span></div>'; }
+    $('mai-miss').innerHTML = N.misses.map(row).join(''); $('mai-hit').innerHTML = N.hits.map(row).join('');
+    var sure = c.traits.filter(function (t) { return Math.abs(t[2]) >= 2; });
+    $('mai-wr-why').innerHTML = '<b>What the wrong picks had in common</b> over the last ' + c.months + ' finished months: ' + (sure.length ? sure.map(function (t) { return (t[1] > 0 ? 'more ' : 'less ') + '“' + esc(t[0]) + '” than the right ones'; }).join('; ') + '.' : 'nothing clear enough to act on.') + (w.trust.length ? ' A correction would trust ' + w.trust.slice(0, 4).map(function (t) { return '“' + esc(t[0]) + '” ' + (t[1] > 0 ? 'more' : 'less'); }).join(', ') + '.' : '');
+    $('mai-ways').innerHTML = '<thead><tr><th>Way of picking</th><th>Today</th><th class="r">Before 2011</th><th class="r">2011 to today</th><th class="r">Chance it is luck</th><th class="r">Live graded days</th></tr></thead><tbody>' + ['its own method'].concat(ks).map(function (k) {
+      var t = T[k], L = w.live[k], u = t && t.unseen, v = t && t.dev; function g(x) { return !t ? 'the measure' : !x ? 'no data' : (x.gain >= 0 ? '+' : '−') + Math.abs(x.gain * 100).toFixed(2); }
+      return '<tr><td class="w">' + esc(k.charAt(0).toUpperCase() + k.slice(1)) + '</td><td>' + (k === w.way ? '<span class="mai-st ok">In use</span>' : '<span class="mai-st">On trial</span>') + '</td><td class="r">' + g(v) + '</td><td class="r">' + g(u) + '</td><td class="r">' + (u && ok(u.luck) ? (u.luck < .001 ? 'under 0.1%' : (u.luck * 100).toFixed(1) + '%') : '–') + '</td><td class="r">' + (L ? L[1] : 0) + '</td></tr>';
+    }).join('') + '</tbody>';
+    var help = ks.filter(function (k) { var u = T[k].unseen; return u && u.gain > 0 && ok(u.luck) && u.luck < .05 / ks.length; });
+    $('mai-ways-note').innerHTML = 'The numbers say how much better (+) or worse (−) each way ordered the names than its own method, on a scale where 100 is a perfect order. ' + (help.length ? '<b>' + esc(help.join(' and ')) + '</b> did clearly better in the past and must now also win on 40 live graded days before it takes over.' : '<b>None is clearly better in years it had not seen, so nothing was changed.</b> Each stays on trial and is graded every day; one takes over when it is clearly better there and ahead on 40 live graded days.');
+  }
+  function notes() {
+    var n = S.d.notes; if (!n || !n.ok) { $('mai-nt-note').textContent = n && n.why ? 'Your notes could not be read today; yesterday’s rules are kept.' : 'The first reading of your notes is written with the next daily run.'; return; }
+    var M = S.d.macro.filter(function (m) { return m.notes; }), help = M.filter(function (m) { return m.notes.gain > 0 && ok(m.notes.luck) && m.notes.luck < .05 / M.length; }).length, T = (S.d.stocks.wrong || {}).tests || {}, al = T['your notes’ way alone'] || T["your notes' way alone"], v = n.verdicts || {};
+    $('mai-nt-sub').textContent = n.notes.toLocaleString('en-US') + ' notes read' + (n.new ? ', ' + n.new + ' new today' : '');
+    $('mai-nt-note').innerHTML = 'A new note is read the same day and turned into a test by itself, with no paid AI. <b>' + (n.reviewed_rules + n.rules) + ' of your ideas are being tested</b>, ' + n.rules + ' of them found by the reader. ' + (help ? 'They clearly help ' + help + ' of ' + M.length + ' predictions.' : 'So far they don’t clearly help any of the ' + M.length + ' market predictions, so they stay on trial there.') +
+      (al && al.unseen ? ' Ranking stocks your way alone ordered them ' + (al.unseen.gain >= 0 ? 'a little better' : 'a little worse') + ' than its own method since 2011.' : '') + ' Your notes stay private: only the rule is shown, in our own words.';
+    $('mai-like').innerHTML = n.like.map(function (x) { return '<div class="mai-as" style="grid-template-columns:minmax(0,1.3fr) minmax(80px,1fr) 60px"><span>' + esc(x[0]) + '</span><span class="mai-band"><s style="left:50%"></s><i style="' + (x[1] > 0 ? 'left:50%;background:var(--up)' : 'left:' + (50 + x[1] * 50) + '%;background:var(--dn)') + ';width:' + Math.abs(x[1] * 50) + '%"></i></span><span class="r">' + (x[1] > 0 ? 'high' : 'low') + '</span></div>'; }).join('');
+    $('mai-held').innerHTML = n.held.length ? n.held.map(function (h) { return '<div class="mai-nm" style="grid-template-columns:minmax(0,1fr) 74px"><span>' + esc(h.words) + '<small>' + h.events + ' times since 1996' + (h.last ? ', last ' + MON[+h.last.slice(5, 7) - 1] + ' ' + h.last.slice(0, 4) : '') + '</small></span><span class="r">' + (h.on ? 'on now' : 'off') + '</span></div>'; }).join('') : '<p>None yet.</p>';
+  }
   function size(s, h) { var W = Math.max(290, s.clientWidth || 900), H = s.clientHeight || h; s.setAttribute('viewBox', '0 0 ' + W + ' ' + H); return [W, H]; }
   function years() {
     var c = cur(), Y = c[0].years[c[1]] || [], s = $('mai-years'), wh = size(s, 270), W = wh[0], H = wh[1], L = 8, R = 48, T = 14, B = 26, v = Y.map(function (y) { return y[1] - y[2]; });
@@ -164,7 +192,7 @@
     var none = d.macro.filter(function (m) { return m.standing === 'none'; }).length;
     $('mai-cant').innerHTML = '<li><b>Call the market’s direction:</b> ' + none + ' of ' + d.macro.length + ' predictions here have no proven edge and are shown at their usual odds.</li><li><b>See surprises:</b> it learns from what has happened before, not from news that hasn’t come.</li><li><b>Act:</b> it can’t trade, start other engines, or change a spending limit.</li><li><b>Pay for training:</b> it learns on a free machine. The paid SageMaker training below stays off.</li>';
   }
-  function draw() { say(); macro(); assets(); names(); years(); back(); record(); learned(); }
+  function draw() { say(); macro(); assets(); names(); years(); wrong(); notes(); back(); record(); learned(); }
   function get(k) { return fetch(BASE + k, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function start() {
     var host = $('mai'); if (!host) return;

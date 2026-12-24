@@ -119,12 +119,19 @@ def line(x):
     return s
 
 
-def teach(P, target, fit, k, upto, seed=0):
+def teach(P, target, fit, k, upto, seed=0, late=False):
     """one version taught on every month whose outcome was known by month number `upto`."""
     F, r, y, i, j = table(P, target)
     tr = np.isfinite(r) & (j + k <= upto) & (j >= 12)
-    f, b = fit(F[tr], r[tr], seed)
-    return f, b, int(tr.sum())
+    F, r = F[tr], r[tr]
+    if late and P.get("late") is not None:                       # the outcome that became known today
+        import stocks
+        c = P["last"] + 1
+        z = stocks.rank(P["late"][:, None], (P["ok"][:, c] & np.isfinite(P["late"]))[:, None])[:, 0]
+        i = np.flatnonzero(np.isfinite(z))
+        F, r = np.vstack([F, np.column_stack([P["feats"][q][i, c] for q in P["feats"]]).astype(np.float32)]), np.append(r, z[i])
+    f, b = fit(F, r, seed)
+    return f, b, len(r)
 
 
 def score(P, f, cols):

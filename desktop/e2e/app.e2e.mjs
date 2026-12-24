@@ -1309,6 +1309,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- Market AI (Khalid, Dec 24 17:56 UTC: an AI that predicts markets and keeps learning): predictions, S&P 500 first, picks, record ----
+  { const href = '/ai.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Market AI is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var m=document.getElementById('mai');if(!m||m.getAttribute('data-mai-history')!=='1')return '';var a=m.querySelector('#mai-assets [data-a]');return JSON.stringify({day:m.getAttribute('data-mai-ready'),preds:m.querySelectorAll('.mai-p').length,first:a&&a.getAttribute('data-a'),up:m.querySelectorAll('#mai-up .mai-nm').length,rec:m.querySelectorAll('#mai-rec tbody tr').length,past:m.querySelectorAll('#mai-back path').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 90000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('Market AI draws in the app: its predictions, S&P 500 first, the picks, the record', !!v && v.preds >= 12 && v.first === 'SPY' && v.up === 25 && v.rec >= 12 && v.past === 2, v || (st && st.title));
+    await sleep(1500);
+    await windowShot('19k11-market-ai');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- the proven tools held together (Khalid, Dec 23 17:39 UTC "Get creative..."): index 60/40 first, then the mixes, a curve ----
   { const href = '/proven-tools.html#s-mix';
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);

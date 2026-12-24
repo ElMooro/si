@@ -20,16 +20,17 @@ def miss(P, sc, target):
     return stocks.rank(P[target], ok) - 0.05 * stocks.rank(sc, ok)      # a place is only faintly telling, so it is taken lightly
 
 
-def corrected(P, sc, target, k, fit, first=2005, lookback=LOOKBACK, strength=1.0):
-    """walks forward: each year's picks corrected by lessons from misses known before that year began -> new scores."""
+def corrected(P, sc, target, k, fit, first=2005, lookback=LOOKBACK, strength=1.0, last=None):
+    """walks forward: each year's picks corrected by lessons from misses known before that year began -> new scores. With `last`
+    (the newest finished month) the final column, today, is corrected by every miss known by now."""
     m = miss(P, sc, target)
     names = list(P["feats"])
     yr = np.array([int(x[:4]) for x in P["months"]])
     out = np.full(sc.shape, np.nan)
-    for Y in range(first, yr.max() + 1):
-        j0 = int(np.flatnonzero(yr == Y)[0])
+    for Y in list(range(first, yr.max() + 1)) + ([0] if last else []):
+        j0 = int(np.flatnonzero(yr == Y)[0]) if Y else last + 1
         J = [j for j in range(max(12, j0 - lookback), j0 - k) if np.isfinite(m[:, j]).any()]
-        te = np.flatnonzero(yr == Y)
+        te = np.flatnonzero(yr == Y) if Y else [sc.shape[1] - 1]
         if len(J) < 18:
             continue
         i, j = np.nonzero(np.isfinite(m[:, J]))
@@ -94,3 +95,19 @@ def weights(P, sc, target, k, upto, lookback=LOOKBACK):
     i, j = np.nonzero(np.isfinite(m[:, J]))
     _, w = C.fit_line(0.05)(np.column_stack([P["feats"][f][i, np.array(J)[j]] for f in names]), m[:, J][i, j])
     return dict(zip(names, (float(x) for x in w)))
+
+
+def newest(P, sc, target, ok, k, n=8):
+    """the newest finished picks held against what happened: the worst misses, the best hits and the best names passed over.
+    Places only (100 = top of the group), never a price or a return."""
+    import cross
+    J = [j for j in range(P["last"] + 1) if np.isfinite(sc[:, j]).any() and np.isfinite(P[target][:, j]).any()]
+    if not J:
+        return None
+    j = J[-1]
+    a = ok & np.isfinite(sc) & np.isfinite(P[target])
+    put, got = cross.places(sc[:, j:j + 1], a[:, j:j + 1])[:, 0], cross.places(P[target][:, j:j + 1], a[:, j:j + 1])[:, 0]
+    i = np.flatnonzero(np.isfinite(put) & np.isfinite(got))
+    row = lambda q: [[P["names"][x], P["title"][x], int(round(100 * put[x])), int(round(100 * got[x]))] for x in q]  # noqa: E731
+    up, dn = i[put[i] >= .8], i[put[i] <= .2]
+    return {"month": P["months"][j], "ahead": int((got[up] > .5).sum()), "picks": int(len(up)), "misses": row(up[np.argsort(got[up])][:n]), "hits": row(up[np.argsort(-got[up])][:n]), "passed": row(dn[np.argsort(-got[dn])][:n])}

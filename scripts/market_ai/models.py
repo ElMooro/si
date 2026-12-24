@@ -7,7 +7,7 @@ import numpy as np
 
 GROUPS = {"prices": "Market prices", "rates": "Interest rates", "credit": "Credit spreads", "volatility": "Volatility", "funding": "Funding, repo and auctions", "money": "Central bank money",
           "macro": "The economy, as first reported", "engines": "JustHodl's own scores", "positioning": "Positioning", "world": "World markets", "earnings": "Earnings", "insiders": "Insiders and buyers",
-          "web": "News and the web"}
+          "web": "News and the web", "brain": "Your brain notes"}
 
 
 def _b(x):
