@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-24T03:56:21.761964+00:00",
+  "observed_at": "2026-12-24T03:57:32.994822+00:00",
   "runs": [
     {
       "id": 51504373512,
@@ -53,25 +53,25 @@
             {
               "number": 5,
               "name": "Block published credentials",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T03:56:10Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T03:56:57Z"
             },
             {
               "number": 6,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:57Z",
+              "completed_at": "2026-12-24T03:56:58Z"
             },
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-24T03:56:58Z",
               "completed_at": null
             },
             {
@@ -420,90 +420,114 @@
             {
               "number": 2,
               "name": "Checkout",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T03:55:59Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T03:56:41Z"
             },
             {
               "number": 3,
               "name": "Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:41Z",
+              "completed_at": "2026-12-24T03:56:41Z"
             },
             {
               "number": 4,
               "name": "Set up Node",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:41Z",
+              "completed_at": "2026-12-24T03:56:42Z"
             },
             {
               "number": 5,
               "name": "Install wrangler",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:42Z",
+              "completed_at": "2026-12-24T03:56:47Z"
             },
             {
               "number": 6,
               "name": "Detect changed Workers",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:47Z",
+              "completed_at": "2026-12-24T03:56:48Z"
             },
             {
               "number": 7,
               "name": "Fetch AI_CHAT_TOKEN from SSM",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:48Z",
+              "completed_at": "2026-12-24T03:56:55Z"
             },
             {
               "number": 8,
               "name": "Deploy each changed Worker",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:56:55Z",
+              "completed_at": "2026-12-24T03:57:18Z"
             },
             {
               "number": 9,
               "name": "Retain complete Worker evidence",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:18Z",
+              "completed_at": "2026-12-24T03:57:19Z"
             },
             {
               "number": 10,
               "name": "Commit exact Worker receipt and full code capture",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:19Z",
+              "completed_at": "2026-12-24T03:57:22Z"
             },
             {
               "number": 11,
               "name": "Summary",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:22Z",
+              "completed_at": "2026-12-24T03:57:22Z"
+            },
+            {
+              "number": 20,
+              "name": "Post Set up Node",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:22Z",
+              "completed_at": "2026-12-24T03:57:22Z"
+            },
+            {
+              "number": 21,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:22Z",
+              "completed_at": "2026-12-24T03:57:22Z"
             },
             {
               "number": 22,
               "name": "Post Checkout",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:22Z",
+              "completed_at": "2026-12-24T03:57:22Z"
+            },
+            {
+              "number": 23,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T03:57:22Z",
+              "completed_at": "2026-12-24T03:57:22Z"
             }
           ]
         }
