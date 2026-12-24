@@ -5,7 +5,7 @@
  * Reads data/who-buys.json, data/who-buys/history.json and data/who-buys/s/<T>.json (justhodl-who-buys). S&P 500 first. */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.0.1";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function num(x) { return typeof x === "number" && isFinite(x); }
   function pc(x, nd) { if (!num(x)) return "\u2014"; var v = Math.abs(x * 100).toFixed(nd == null ? 1 : nd); return (+v === 0 ? "" : x > 0 ? "+" : "\u2212") + v + "%"; }
@@ -48,7 +48,7 @@
     for (var g = 0; g <= 4; g++) { var v = lo + (hi - lo) * g / 4, y = Y(v); s += "<line x1='" + L + "' x2='" + (w - R) + "' y1='" + y.toFixed(1) + "' y2='" + y.toFixed(1) + "' stroke='#1c1c1c'/><text x='" + (L - 6) + "' y='" + (y + 3).toFixed(1) + "' text-anchor='end'>" + esc(fmt(v)) + "</text>"; }
     if (zero) s += "<line x1='" + L + "' x2='" + (w - R) + "' y1='" + Y(0).toFixed(1) + "' y2='" + Y(0).toFixed(1) + "' stroke='#555'/>";
     var yr = {};
-    keys.forEach(function (k, i) { var y4 = k.slice(0, 4); if (!yr[y4]) { yr[y4] = 1; if (+y4 % 2 === 0 && X(i) > L + 14 && X(i) < w - 26) s += "<text x='" + X(i).toFixed(1) + "' y='" + (h - 7) + "' text-anchor='middle'>" + y4 + "</text>"; } });
+    keys.forEach(function (k, i) { var y4 = k.slice(0, 4); if (!yr[y4]) { yr[y4] = 1; if (+y4 % (w < 560 ? 4 : 2) === 0 && X(i) > L + 14 && X(i) < w - 26) s += "<text x='" + X(i).toFixed(1) + "' y='" + (h - 7) + "' text-anchor='middle'>" + y4 + "</text>"; } });
     series.forEach(function (q) {
       var seg = [];
       q.p.forEach(function (r) { if (num(r[1])) seg.push(X(ix[r[0]]).toFixed(1) + "," + Y(r[1]).toFixed(1)); });
@@ -70,7 +70,7 @@
       if (r[1]) s += "<rect x='" + x + "' y='" + (mid - half * r[1] / mx).toFixed(1) + "' width='" + bw.toFixed(1) + "' height='" + (half * r[1] / mx).toFixed(1) + "' fill='#22c55e'/>";
       if (r[2]) s += "<rect x='" + x + "' y='" + mid + "' width='" + bw.toFixed(1) + "' height='" + (half * r[2] / mx).toFixed(1) + "' fill='#ef4444'/>";
     });
-    for (var y = +a.slice(0, 4) + 1; y <= +b.slice(0, 4); y++) if (y % 2 === 0) s += "<text x='" + X(y + "-01").toFixed(1) + "' y='" + (h - 6) + "' text-anchor='middle'>" + y + "</text>";
+    for (var y = +a.slice(0, 4) + 1; y <= +b.slice(0, 4); y++) if (y % (w < 560 ? 4 : 2) === 0) s += "<text x='" + X(y + "-01").toFixed(1) + "' y='" + (h - 6) + "' text-anchor='middle'>" + y + "</text>";
     return s + "</svg>";
   }
 
@@ -80,6 +80,8 @@
     var D = null, H = null, O = null, mode = "both", q = "", iy = false, fk = 1, fy = false, sel = null, LIMIT = 120;
     var FN = { 1: "Companies more funds bought than sold", 6: "Funds buying the S&P 500 fund", 2: "Puts as a share of options", 4: "Puts on the S&P 500 fund", 3: "Owned by big funds (middle company)" };
     function getJSON(u) { return win.fetch(u, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+    /* drawn at the width it is shown, so the axis words keep their shape on a phone */
+    function wide(id) { var e = $(id), c = e && e.clientWidth ? e.clientWidth - 28 : 0; return c > 200 ? Math.round(c) : 1000; }
     function bar(v) { return num(v) ? "<span class='wb-st'><i style='left:" + Math.max(0, Math.min(67, v * 67)).toFixed(0) + "px'></i></span>" : ""; }
     function nbc(v) { return !num(v) ? "" : v > 0.55 ? "pos" : v < 0.45 ? "neg" : ""; }
     function moves(r) { var m = r.mv; return m && m.length ? m[0].toLocaleString("en-US") + " / " + m[1].toLocaleString("en-US") : "\u2014"; }
@@ -99,13 +101,13 @@
       if (!H) return;
       var m = H.months || [], qs = H.quarters || [], n = D ? D.now || {} : {};
       $("wb-ichips").innerHTML = two("iy", 0, iy);
-      $("wb-ins").innerHTML = lineSvg([{ c: "#e5e5e5", w: 1.1, p: m.map(function (r) { return [r[0], iy ? r[7] : r[2]]; }) }, { c: "#F0B429", p: m.map(function (r) { return [r[0], iy ? r[6] : r[1]]; }) }], 1000, 300, iy ? function (v) { return pts(v).replace(" pts", ""); } : function (v) { return pp(v); }, iy);
+      $("wb-ins").innerHTML = lineSvg([{ c: "#e5e5e5", w: 1.1, p: m.map(function (r) { return [r[0], iy ? r[7] : r[2]]; }) }, { c: "#F0B429", p: m.map(function (r) { return [r[0], iy ? r[6] : r[1]]; }) }], wide("wb-ins"), 300, iy ? function (v) { return pts(v).replace(" pts", ""); } : function (v) { return pp(v); }, iy);
       var L = m[m.length - 1] || [];
       $("wb-isay").textContent = "Now " + pp(L[1]) + " in the S&P 500 (" + pts(L[6]) + " on a year) and " + pp(L[2]) + " among all companies (" + pts(L[7]) + "). Insiders sell most of the time because they are paid in shares, so read the level against its own past.";
       $("wb-fchips").innerHTML = [1, 6, 2, 4, 3].map(function (k) { return "<button type='button' data-fk='" + k + "' class='" + (k === fk ? "on" : "") + "'>" + esc(FN[k]) + "</button>"; }).join("") + "<span style='width:14px'></span>" + two("fy", 0, fy);
       var by = {}; qs.forEach(function (r) { by[r[0]] = r[fk]; });
       function ya(k) { var p = (+k.slice(0, 4) - 1) + k.slice(4); return num(by[k]) && num(by[p]) ? by[k] - by[p] : null; }
-      $("wb-funds").innerHTML = lineSvg([{ c: "#F0B429", p: qs.map(function (r) { return [r[0], fy ? ya(r[0]) : r[fk]]; }) }], 1000, 300, fy ? function (v) { return pts(v).replace(" pts", ""); } : function (v) { return pp(v); }, fy);
+      $("wb-funds").innerHTML = lineSvg([{ c: "#F0B429", p: qs.map(function (r) { return [r[0], fy ? ya(r[0]) : r[fk]]; }) }], wide("wb-funds"), 300, fy ? function (v) { return pts(v).replace(" pts", ""); } : function (v) { return pp(v); }, fy);
       var Q = qs[qs.length - 1] || [];
       $("wb-fsay").textContent = FN[fk] + ": " + pp(Q[fk]) + " in the quarter to " + Q[0] + " (" + pts(ya(Q[0] || "0000-00")) + " on a year), from " + (Q[5] || 0).toLocaleString("en-US") + " filers. Funds report up to 45 days after a quarter ends.";
     }
@@ -137,7 +139,7 @@
     }
     function one() {
       if (!O) { $("wb-one").innerHTML = "<p class='wb-line'>Tap a company in the list.</p>"; return; }
-      var b = barSvg(O.insiders, 1000, 200), l = lineSvg([{ c: "#38bdf8", p: (O.funds || []).map(function (r) { return [r[0], r[1]]; }) }], 1000, 220, function (v) { return pp(v, 1); });
+      var b = barSvg(O.insiders, wide("wb-ins"), 200), l = lineSvg([{ c: "#38bdf8", p: (O.funds || []).map(function (r) { return [r[0], r[1]]; }) }], wide("wb-ins"), 220, function (v) { return pp(v, 1); });
       $("wb-one").innerHTML = "<h3>" + esc(O.t + " \u00b7 " + (O.name || "")) + "</h3>" + (b ? "<p class='wb-key'><i class='g'></i>insiders buying<i class='r'></i>insiders selling, people per month</p>" + b : "<p class='wb-line'>No insider trades on the open market on record.</p>") + (l ? "<p class='wb-key'><i class='b'></i>share of all big funds that hold it</p>" + l + lastQ() : "<p class='wb-line'>Too few quarters of fund holders.</p>");
     }
     function pick(t) {
@@ -166,11 +168,13 @@
       else if (t.hasAttribute("data-fk")) { fk = +t.getAttribute("data-fk"); charts(); }
       else if (t.getAttribute("data-t") !== "S&P 500") { pick(t.getAttribute("data-t")); var s = $("s-one"); if (s && s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" }); }
     });
+    var rz = 0, rw = win.innerWidth;
+    if (win.addEventListener) win.addEventListener("resize", function () { if (!D || win.innerWidth === rw) return; rw = win.innerWidth; win.clearTimeout(rz); rz = win.setTimeout(function () { charts(); one(); }, 200); });
     doc.addEventListener("input", function (e) { if (e.target && e.target.id === "wb-q" && D) { q = e.target.value; board(); } });
     getJSON("/data/who-buys.json").then(function (d) {
       D = d;
       if (!d || !d.board || !d.board.length) { $("wb-status").textContent = "The first reading is not published yet."; return; }
-      $("wb-status").innerHTML = "<b>" + d.board.length + " companies</b> \u00b7 insider trades through " + esc(String(d.generated_at).slice(0, 10)) + ", fund holdings at " + esc((d.now || {}).quarter) + " \u00b7 " + ((d.counts || {}).months || 0) + " months of insiders, " + ((d.counts || {}).quarters || 0) + " quarters of funds";
+      $("wb-status").innerHTML = "<b>" + d.board.length + " companies</b> \u00b7 insider trades read " + esc(String(d.generated_at).slice(0, 10)) + ", fund holdings at " + esc((d.now || {}).quarter) + " \u00b7 " + ((d.counts || {}).months || 0) + " months of insiders, " + ((d.counts || {}).quarters || 0) + " quarters of funds";
       doc.body.setAttribute("data-wb-ready", "1");
       if (!filter(d.board, mode, "").length) mode = "insiders";
       tiles(); chips(); board(); etfs(); record(); one(); charts();
