@@ -11,9 +11,9 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-TD = "https://www.treasurydirect.gov/TA_WS/securities/search?startDate=%s&endDate=%s&dateFieldName=auctionDate&format=json"
+TD = "https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&days=88&type=%s"
 FD = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query?fields=record_date,auction_date,bid_to_cover_ratio&sort=-auction_date&page[size]=400"
-WEEKS = [("2026-09-28", "2026-10-11"), ("2026-10-12", "2026-10-25"), ("2026-10-26", "2026-11-08"), ("2026-11-09", "2026-11-22"), ("2026-11-23", "2026-12-06"), ("2026-12-07", "2026-12-24")]
+TYPES = ("Bill", "Note", "Bond", "TIPS", "FRN")
 
 
 def get(u):
@@ -33,11 +33,11 @@ def main():
             if d >= "2026-09-28":
                 page[d].append((cov, bn))
         own = collections.defaultdict(dict)
-        for a, b in WEEKS:
-            got = get(TD % (a, b))
-            r.log("%s to %s: TreasuryDirect gives %d" % (a, b, len(got)))
+        for a in TYPES:
+            got = get(TD % a)
+            r.log("%s: TreasuryDirect gives %d, %s to %s" % (a, len(got), min(q["auctionDate"][:10] for q in got), max(q["auctionDate"][:10] for q in got)))
             for q in got:
-                if q.get("bidToCoverRatio"):
+                if q.get("bidToCoverRatio") and q["auctionDate"][:10] >= "2026-09-28":
                     own[q["auctionDate"][:10]][q["cusip"]] = (float(q["bidToCoverRatio"]), round(float(q.get("offeringAmount") or 0) / 1e9, 1), q.get("securityTerm"), q["cusip"], q.get("issueDate", "")[:10], q.get("cashManagementBillCMB"))
             time.sleep(1)
         off = 0
