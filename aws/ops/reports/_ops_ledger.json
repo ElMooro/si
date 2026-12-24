@@ -106,6 +106,13 @@
    "sha256": "a3cc656e39a7992f7ed555a99a6e35fe9dd0ad797f54f73dce59e10f96ef135b",
    "status": "failure"
   },
+  "aws/ops/STAGED/ops_16802_followed_managers_first_run.py": {
+   "commit": "5b345cc8343e650025683b1c509c401d999e1826",
+   "recorded_at": "2026-12-24T02:40:15Z",
+   "run_id": "51492053576",
+   "sha256": "b68026f6456c470c9e7f7b9f45de953e9ad733f1c72ec3bae9759d12af51eece",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_17103_clear_dec22_storage_warning.py": {
    "commit": "a8a647c2f0784796b1022b3f53d55ed9e911479a",
    "recorded_at": "2026-12-24T02:25:15Z",
