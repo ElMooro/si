@@ -93,6 +93,13 @@ class Lab(unittest.TestCase):
         t = {x[0]: x for x in self.doc["turns"]}
         self.assertEqual((t["2018-12-31"][1], t["2018-12-31"][2], t["2019-09-30"][1], t["2019-09-30"][2]), (57.0, 2, 45.2, 1))
 
+    def test_the_older_fails_file_only_fills_the_years_before(self):
+        raw = json.loads(json.dumps(FX["raw"]))
+        first = raw["board"]["NYPD-PD_AFtD_T-A"][0]
+        raw["fails_old"] = {"ft": [["1996-01-03", 41000], [first[0], 999999999]]}
+        got = Q.measures(raw)["ft"]
+        self.assertEqual(got[:2], [["1996-01-03", 41.0], [first[0], first[1] / 1e9]])
+
     def test_operations(self):
         op = lambda i, d, m, k, a, meth="Multiple Price": {"operationId": i, "operationDate": d, "maturityDate": m, "operationType": k, "operationMethod": meth, "totalAmtAccepted": a, "termCalenderDays": 1, "releaseTime": "08:00:00"}  # noqa: E731
         old = [op("a", "2026-01-05", "2026-01-06", "Repo", 5e9), op("b", "2026-01-05", "2026-01-06", "Reverse Repo", 7e9, "Fixed Rate")]

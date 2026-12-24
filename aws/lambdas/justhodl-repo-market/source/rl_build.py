@@ -79,8 +79,10 @@ def measures(raw):
     M["bill"] = C.minus(M["rate"], f.get("DTB3"), 100)
     M["tail"], M["iorb"], M["gcf"] = C.clean(h.get("D_SOFR_TAIL")), C.clean(h.get("D_SOFR_ADMIN")), C.clean(h.get("D_GCF_TRI"))
     M["effr"] = C.clean(h.get("D_EFFR_TARGET"))
-    M["ft"] = [[d, v / 1e9] for d, v in C.clean(h.get("NYPD-PD_AFtD_T-A"))]
-    M["fm"] = [[d, v / 1e9] for d, v in C.clean(h.get("NYPD-PD_AFtD_AG_MBS-A"))]
+    old = raw.get("fails_old") or {}                                 # the New York Fed's own file, July 1990 to January 1998, in millions
+    for k, i in (("ft", "NYPD-PD_AFtD_T-A"), ("fm", "NYPD-PD_AFtD_AG_MBS-A")):
+        new = [[d, v / 1e9] for d, v in C.clean(h.get(i))]
+        M[k] = [[d, v / 1e3] for d, v in C.clean(old.get(k)) if new and d < new[0][0]] + new
     M["sl"], M["fed"] = C.clean(raw["lent"]), C.clean(raw["fed_open"])
     M["dw"] = [[d, v / 1e3] for d, v in C.clean(h.get("WLCFLPCL"))]
     M["sw"] = [[d, v / 1e3] for d, v in C.clean(h.get("SWPT"))]

@@ -197,11 +197,16 @@ def gather(st, key, sec=None, uns=None):
         gcf = pool.submit(st.get, "data/treasury-buyers/gcf-bank.json")
         new = pool.submit(st.ask, "the Fed's newest operations", lambda: json.loads(http(NYF + "/rp/all/all/results/last/40.json"))["repo"]["operations"])
         newl = pool.submit(st.ask, "the Fed's newest securities loans", lambda: json.loads(http(NYF + "/seclending/all/results/summary/last/12.json"))["seclending"]["operations"])
+        fails = pool.submit(st.get, "data/warm/nyfed-research/dealer-fails-history.json")
         spx = pool.submit(st.kept, "spx", lambda: read_yahoo(now), 0)
         boc = {k: pool.submit(st.kept, "boc-" + k, lambda c=c: read_boc(c), 1) for k, c in (("corra", "AVG.INTWO"), ("target", "V39079"))}
         boe = {k: pool.submit(st.kept, "boe-" + k, lambda c=c: read_boe(c), 90) for k, c in (("repo", "IUDGRON"), ("bank", "IUDBEDR"))}
         board = {i: C.clean(rows(j.result())) for i, j in jobs.items()}
         out = {"spx": spx.result(), "boc": {k: j.result() for k, j in boc.items()}, "boe": {k: j.result() for k, j in boe.items()}, "gcf_index": (gcf.result() or {}).get("days") or []}
+        f = fails.result() or {}
+        out["fails_old"] = {k: [[d, v] for d, v in zip(f.get("weeks") or [], (f.get("values") or {}).get(c) or []) if v is not None] for k, c in (("ft", "treasury.deliver"), ("fm", "mbs.deliver"))}
+        if not out["fails_old"]["ft"]:
+            st.notes["failed deliveries before 1998"] = "the banked file was not there"
         ops = merge_ops((((bank.result() or {}).get("payload") or {}).get("repo") or {}).get("operations") or [], new.result() or [])
         out["lent"] = merge_lent((lent.result() or {}).get("rows") or [], newl.result() or [])
     with ThreadPoolExecutor(3) as pool:                              # FRED refuses many questions at once

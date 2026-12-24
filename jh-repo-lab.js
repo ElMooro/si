@@ -3,6 +3,7 @@
    needed", with the comparison to market tops, crises and black swans he asked of the auctions page.
    Blue is calm or a market top, orange is stress or a crisis. Nothing is worked out here that the document does not hold, apart
    from the change on a year and the shares of a whole. */
+/* jh-reskin-skip: the heat map's oranges are even steps and lose that when the site build remaps them */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -65,14 +66,14 @@
   /* ---------- today ---------- */
   function now() {
     var d = S.d, L = {}; d.ladder.forEach(function (x) { L[x.id] = x; });
-    var s = L.SOFR || {}, c = d.corridor, n = d.meter.now, o = d.ops[d.ops.length - 1] || [], v = M('vol'), sp = M('spare');
+    var s = L.SOFR || {}, c = d.corridor, n = d.meter.now, o = d.ops[d.ops.length - 1] || [], tk = d.ops.filter(function (r) { return ok(r[4]); }).pop() || [], v = M('vol'), sp = M('spare');
     $('rl-status').textContent = 'Rates of ' + day(d.as_of) + ' · the Fed’s operations of ' + day(o[0]) + ' · updated every evening, about 5 PM New York time';
     $('rl-say').innerHTML = d.say.map(function (x, i) { return i ? '<p>' + esc(x) + '</p>' : '<h3>' + esc(x) + '</h3>'; }).join('');
     var t = [];
     t.push(['Cash overnight against Treasuries (SOFR)', num(s.rate, 2) + '%', sg(s.rate - c.iorb, 2) + ' points against what banks earn at the Fed, ' + (ok(s.prev) && Math.abs(s.rate - s.prev) < 0.005 ? 'unchanged on the day' : sg(s.rate - s.prev, 2) + ' on the day') + '. A year ago ' + num(M('rate').year, 2) + '%.']);
     t.push(['Repo measures out of line', n.before + ' of ' + n.nb, (n.names.length ? n.names.map(function (k) { return M(k).name; }).join('; ') + '. ' : '') + 'Before past tops ' + num(meterOf('top', 'before'), 1) + ' on average; after crashes where money dried up ' + num(meterOf('dry', 'after'), 1) + '.']);
     t.push(['Money lent in the market behind SOFR', usd(v.v), 'on ' + day(v.date, false) + '. A year ago ' + usd(v.year) + '. Its record is ' + usd(v.hi) + ', on ' + day(v.hi_day) + '.']);
-    t.push(['The Fed’s own desk', usd((o[1] || 0) + (o[2] || 0) + (o[3] || 0)) + ' lent', 'and ' + usd(o[4]) + ' of cash taken in' + (o[5] ? ' from ' + o[5] + (o[5] === 1 ? ' fund' : ' funds or dealers') : '') + ', on ' + day(o[0], false) + '. It lends at ' + num(o[7], 2) + '%, the ceiling.']);
+    t.push(['The Fed’s own desk', usd((o[1] || 0) + (o[2] || 0) + (o[3] || 0)) + ' lent', 'on ' + day(o[0], false) + ', and ' + usd(tk[4]) + ' of cash taken in' + (tk[5] ? ' from ' + tk[5] + (tk[5] === 1 ? ' fund' : ' funds or dealers') : '') + (tk[0] === o[0] ? '' : ' on ' + day(tk[0], false)) + '. It lends at ' + num(o[7], 2) + '%, the ceiling.']);
     t.push(['Spare cash in the system', num(sp.v, 1) + '% of GDP', 'bank reserves plus cash parked at the Fed. The most was ' + num(sp.hi, 1) + '%, in ' + sp.hi_day.slice(0, 4) + '; before the September 2019 squeeze it was ' + num(before('spare', '2019-09-11'), 1) + '%.']);
     if (d.score && ok(d.score.v)) t.push(['Stress score', num(d.score.v, 0) + ' of 100', { CALM: 'Calm', FIRM: 'Firm: between calm and raised', ELEVATED: 'Raised', STRESSED: 'Stressed', SEIZING: 'Seizing up' }[d.score.word] + '. Nine gauges blended by set weights; the comparisons below use no weights.']);
     $('rl-tiles').innerHTML = t.map(function (x) { return '<div class="rl-tile"><h4>' + esc(x[0]) + '</h4><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>'; }).join('');

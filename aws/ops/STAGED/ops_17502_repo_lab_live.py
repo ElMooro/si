@@ -98,6 +98,12 @@ def main():
                 r.log("%s: page %s, New York Fed lent %.3f took %.3f" % (day, q, lent, took))
         check(same >= 8 and not bad, "Fed operations: %d days equal, %d not" % (same, bad))
         T = {q["id"]: q for q in d["table"]}
+        old, _ = read("data/warm/nyfed-research/dealer-fails-history.json")
+        for c, i in (("treasury.deliver", "NYPD-PD_AFtD_T-A"), ("mbs.deliver", "NYPD-PD_AFtD_AG_MBS-A")):
+            b, _ = read("data/repo-history/%s.json" % i)
+            b = dict(zip(b["dates"], b["values"]))
+            both = [(w, v / 1e3, b[w] / 1e9) for w, v in zip(old["weeks"], old["values"][c]) if w in b and v is not None and b[w] is not None]
+            check(len(both) > 500 and sum(1 for q in both if abs(q[1] - q[2]) > 0.002) <= 0.01 * len(both), "failed deliveries %s: %d common weeks, %d differ" % (c, len(both), sum(1 for q in both if abs(q[1] - q[2]) > 0.002)))
         for i in ("gap", "ft", "dw", "sw", "spare", "uk", "ca", "rrp", "tri", "SPX"):
             r.log("%s: %s" % (i, {z: T[i].get(z) for z in ("v", "date", "year", "hi", "hi_day", "first", "rank")}))
         first = {i: q["d0"] for i, q in h["series"].items()}
