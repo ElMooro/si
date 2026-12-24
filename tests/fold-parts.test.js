@@ -17,3 +17,11 @@ test('documents carry their engine and the kits it opens are there', () => {
   assert.deepEqual(F.docsOf({ docs: [['data/x.json', 'justhodl-x'], ['data/y.json']] }), [{ key: 'data/x.json', engine: 'justhodl-x', name: '' }, { key: 'data/y.json', engine: '', name: '' }]);
   assert.equal(typeof E.show, 'function'); assert.equal(typeof E.place, 'function'); assert.equal(typeof J.mount, 'function');
 });
+
+test('a page that rewrites its own address still opens the part it was asked for', () => {
+  const win = (name, path) => ({ URL, location: { pathname: path }, performance: { getEntriesByType: () => [{ name }] } });
+  assert.equal(F.arrived(win('https://justhodl.ai/symbol.html?part=dossier', '/symbol.html')), 'dossier');
+  assert.equal(F.arrived(win('https://justhodl.ai/symbol.html?s=NVDA', '/symbol.html')), '');
+  assert.equal(F.arrived(win('https://justhodl.ai/other.html?part=dossier', '/symbol.html')), '');
+  assert.equal(F.arrived({ location: { pathname: '/' } }), '');
+});

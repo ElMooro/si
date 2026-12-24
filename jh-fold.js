@@ -17,7 +17,7 @@
   else { root.JHFold = api; api.boot(root); }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   /* ?part=<id>, also as #part=<id> */
   function wanted(search, hash) { var m = /(?:[?&#])part=([a-z0-9-]+)/.exec(String(search || '')) || /(?:^#|&)part=([a-z0-9-]+)/.exec(String(hash || '')); return m ? m[1] : ''; }
@@ -42,6 +42,11 @@
     + '.jhf-h button{all:unset;cursor:pointer;flex:none;font-size:12px;color:#a9adb7;padding:4px 10px;border:1px solid #23262f;border-radius:6px}.jhf-h button:hover{color:#fff;border-color:#5b8cff}'
     + '.jhf-msg{padding:8px 16px;color:#a9adb7}.jhf-note{padding:4px 16px 0;margin:0;font-size:12.5px;color:#a9adb7}.jhf-long,.jhf-data{padding:0 16px}.jhf-long>details>summary{cursor:pointer;color:#dfe2e8;padding:8px 0;font-weight:600}'
     + '@media(max-width:560px){.jhf{padding:0 10px}.jhf-bar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.jhf-bar button{flex:none}.jhf-bar>span{flex:none}}';
+
+  function arrived(win) {
+    /* a page that rewrites its own address while it draws (the company page does) drops the part: read the address it was opened with */
+    try { var u = new win.URL(win.performance.getEntriesByType('navigation')[0].name); return u.pathname === win.location.pathname ? wanted(u.search, u.hash) : ''; } catch (e) { return ''; }
+  }
 
   function ready(win, name, src) {
     /* the kit another script of the page is already bringing, or our own copy after a moment */
@@ -119,12 +124,12 @@
       st.show = function (id) { return open(id, true); };
       function set() { var E = win.JHEngineView; if (E && E.place) E.place(doc, bar); else { var h = doc.querySelector('main h1,h1'), at = h && (h.closest('header') || h); if (at && at.parentNode) at.parentNode.insertBefore(bar, at.nextSibling); else doc.body.insertBefore(bar, doc.body.firstChild); } st.placed = true; }
       ready(win, 'JHEngineView', '/jh-engine-view.js').then(function () {
-        set(); var w = wanted(win.location.search, win.location.hash); if (w) open(w, true);
+        set(); var w = wanted(win.location.search, win.location.hash) || arrived(win); if (w) open(w, true);
         /* a page that draws itself again after its data arrives can throw the row away: put it back */
-        var n = 0, iv = win.setInterval(function () { if (++n > 16) win.clearInterval(iv); if (!doc.contains(bar)) set(); }, 1500);
+        var n = 0, iv = win.setInterval(function () { if (++n > 16) win.clearInterval(iv); if (!doc.contains(bar) || (doc.body.firstElementChild === bar && doc.querySelector('h1'))) set(); }, 1500);
       });
     }
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', go); else go();
   }
-  return { VERSION: VERSION, boot: boot, wanted: wanted, searchWith: searchWith, docsOf: docsOf };
+  return { VERSION: VERSION, boot: boot, wanted: wanted, searchWith: searchWith, arrived: arrived, docsOf: docsOf };
 });
