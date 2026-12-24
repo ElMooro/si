@@ -103,6 +103,8 @@ def books(w, log, tries=6):
         for i, navs in sorted(d.items()):
             r.append(T.ann([x for _, x in T.monthly(navs[common - i:], common, w.months)]))
         starts[n] = {"from": w.days[common], "low": T.rd(min(r)), "high": T.rd(max(r)), "runs": len(r)}
+    sp = [w.bench.a[w.bench.at(i)] for i in range(common, len(w.days))]
+    starts["sp"] = T.rd(T.ann([x for _, x in T.monthly(sp, common, w.months)]))
     log("styles run %.0f s" % (time.time() - t0))
     return out, i0, starts
 

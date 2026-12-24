@@ -30,7 +30,7 @@ from is_styles import STYLES
 ENGINE, VERSION = "justhodl-investor-styles", "1.0.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK, DOC, TRADES, RECORD = "investor-styles-bank/v1/", "data/investor-styles.json", "data/investor-styles/trades.json", "data/investor-styles/record.json"
-EOD, SEC, FOLLOWED = "data/warm/polygon-full/eod/%s.json.gz", "data/warm/fundamentals-history/t/%s.json.gz", "data/institutions/followed.json"
+EOD, SEC, FOLLOWED = "data/warm/polygon-full/eod/%s.json.gz", "data/warm/fundamentals-history/t/%s.json.gz", "data/institutions/followed"
 SEED_FROM, SIZE = "2022-12-30", 1500
 DAYS_FROM = "2019-01-01"
 _tls = threading.local()
@@ -256,7 +256,7 @@ def world(log, since, keep=(), take=2400, pool=None):
 def finish(w, books, i, raw, real, names, live, quality, days_done, log, dry=False):
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     state = dict(V.save(w, books, i, real), live_from=live, version=VERSION, saved_at=stamp)
-    doc, trades = V.document(w, books, i, raw, names, live, get_json(FOLLOWED), get_json(RECORD), VERSION, stamp, quality)
+    doc, trades = V.document(w, books, i, raw, names, live, get_json(FOLLOWED + ".json"), (get_json(FOLLOWED + "/stocks.json") or {}).get("stocks"), get_json(RECORD), VERSION, stamp, quality)
     if len(doc["styles"]) != len(STYLES) or not any(d["holdings"] for d in doc["styles"].values()):
         raise RuntimeError("the books are empty")
     if not dry:

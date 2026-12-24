@@ -187,14 +187,16 @@ def mix(w, b, i):
     return {n: rd(x) for n, x in d.items()}
 
 
-def reported(followed, file, mine):
+def reported(followed, stocks, file, mine):
     """the investor's own last quarterly filing beside the style, never mixed with it"""
     for m in (followed or {}).get("managers") or []:
         if m.get("name") == file:
-            h = m.get("holdings") or []
-            by = {x[0]: x for x in h}
-            return {"manager": file, "period": followed.get("period"), "filed": m.get("filed"), "n": m.get("n") or len(h), "top": [{"t": x[0], "name": x[1], "pct": x[4], "what": x[7]} for x in h[:8]],
-                    "shared": [{"t": t, "pct": by[t][4], "what": by[t][7]} for t in mine if t in by]}
+            both = []
+            for t in mine:
+                for h in ((stocks or {}).get(t) or {}).get("h") or []:
+                    if h[0] == m.get("cik") and h[2]:
+                        both.append({"t": t, "pct": h[3], "what": h[6]})
+            return {"manager": file, "period": followed.get("period"), "filed": m.get("filed"), "n": m.get("n"), "checked": bool(stocks), "top": [{"t": x[0], "name": x[1], "pct": x[4], "what": x[7]} for x in (m.get("holdings") or [])[:8]], "shared": both}
     return None
 
 
@@ -214,7 +216,7 @@ def board(styles):
     return rows
 
 
-def document(w, books, i, raw, names, live, followed, record, version, stamp, quality):
+def document(w, books, i, raw, names, live, followed, stocks, record, version, stamp, quality):
     styles, all_trades = {}, {}
     il = next(j for j, d in enumerate(w.days) if d == live)
     sp = lambda j: w.bench.a[w.bench.at(j)]  # noqa: E731
@@ -227,7 +229,7 @@ def document(w, books, i, raw, names, live, followed, record, version, stamp, qu
         rec = ((record or {}).get("styles") or {}).get(b.id) or {}
         styles[b.id] = {**{n: me[n] for n in ("name", "who", "family", "idea", "assets", "holds", "cash", "falls", "time", "cannot", "ours")}, "note": S.note(b.id, b, w, i), "note_day": w.days[i] if b.id in S.DAILY else w.days[w.months[w.month_of(i)]], "holdings": hs, "orders": [order(w, b, i, o, raw, names) for o in b.pend if o[1] in w.A or o[1] in w.S],
                         "exits": tr[:8], "exits_n": len(tr), "mix": mix(w, b, i), "live": {"result": rd(b.nav / base - 1), "days": i - il, "closed": sum(1 for x in tr if not x["rebuilt"])},
-                        "rules": [S.rule_card(b.id, n) for n in me["rules"]], "filing": reported(followed, me["file"], [h["t"] for h in hs]) if me["file"] else None, "record": rec.get("verdict")}
+                        "rules": [S.rule_card(b.id, n) for n in me["rules"]], "filing": reported(followed, stocks, me["file"], [h["t"] for h in hs]) if me["file"] else None, "record": rec.get("verdict")}
     n = len(books)
     m = {c: rd(sum(styles[b.id]["mix"][c] or 0 for b in books) / n) for c in S.CLASSES + ("Bets on falls",)}
     doc = {"engine": "justhodl-investor-styles", "version": version, "generated_at": stamp, "as_of": w.days[i], "live_from": live, "days_live": i - il,

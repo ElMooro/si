@@ -134,8 +134,9 @@ def test_nobody_else_names_the_banks_folder_and_no_engine_reads_it_yet():
         # 2026-12-23: justhodl-debt-due reads each company's quarters on purpose (debt due within a year, cash and operating
         # cash flow as first filed and from the day filed, for the squeeze test)
         # 2026-12-23: justhodl-value-bands reads each company's quarters on purpose (earnings, sales, cash flow as first filed)
+        # 2026-12-24: justhodl-investor-styles reads years and quarters on purpose (every figure from the day after it was filed)
         if engine not in ("justhodl-fundamentals-history", "justhodl-stock-compare", "justhodl-factor-model", "justhodl-debt-due",
-                          "justhodl-value-bands"):
+                          "justhodl-value-bands", "justhodl-investor-styles"):
             assert "data/warm/fundamentals-history" not in text, engine
         if re.search(r"^\s*(import fundamentals_read|from fundamentals_read)", text, re.M):
             importers.append(engine)
