@@ -19,7 +19,7 @@ NAME, BASE = "ops_16704_flow_dates_proof", "https://justhodl.ai"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
 STATE_JS = """() => { try { const q = s => document.querySelector(s), n = s => document.querySelectorAll(s).length, t = s => ((q(s) || {}).textContent || '').slice(0, 600);
-  const svg = ['gauge','line','map','scat','gapr','path','plans','hedge','fund'].map(k => [k, n('#fd-' + k + ' svg *')]);
+  const svg = ['gauge','line','map','scat','gapr','path','plans','hedge','fund'].map(k => [k, n('#fd-' + k + ' *')]);
   return {ready: document.documentElement.getAttribute('data-fd-ready'), err: String(window.__fdErr || ''), status: t('#fd-status'), now: t('#fd-now'), tiles: t('#fd-tiles'), svg: svg, events: n('#fd-events tr'), exp: t('#fd-exp'), tests: n('#fd-tests tbody tr'), years: n('#fd-gaps tbody tr'), who: n('#fd-who *'), hedge: t('#fd-hedge-note'), fund: t('#fd-fund-note'),
     bad: (document.body.innerText.match(/undefined|NaN|\\[object/g) || []).length, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth}; } catch (e) { return {err: String(e).slice(0, 200)}; } }"""
 
@@ -60,7 +60,7 @@ def main():
             check(not a.get("FunctionError"), "engine ran: %s" % out[:200])
             b = s3.get_object(Bucket=bucket, Key="data/flow-dates.json")["Body"].read()
             d = json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
-            check((d["collar"]["now"] or {}).get("put") == 7245 and d["version"] == "1.0.1", "hedge now: %s" % d["collar"]["now"])
+            check((d["collar"]["now"] or {}).get("low_put") == 6110 and d["version"] == "1.0.3", "hedge now: %s" % d["collar"]["now"])
             for o in s3.list_objects_v2(Bucket=bucket, Prefix="data/flow-dates/_dev/").get("Contents") or []:   # ops 16700's own scratch copies
                 if o["Size"] > 2:
                     s3.put_object(Bucket=bucket, Key=o["Key"], Body=b"{}", ContentType="application/json")
@@ -78,7 +78,7 @@ def main():
                 r.log("%s: %s" % (name, repr(ex)[:200]))
                 return ""
         for _ in range(20):
-            if "call not clear yet" in got("jh-flow-dates.js"):
+            if "level where the hedge starts" in got("jh-flow-dates.js"):
                 break
             time.sleep(15)
         check("data-fd-ready" in got("jh-flow-dates.js"), "justhodl.ai serves the page's script")

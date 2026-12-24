@@ -41,7 +41,7 @@
     if (r.quarter) t.push(['This quarter so far', sg(r.quarter.gap, 1) + ' points', 'S&P 500 ' + pc(r.quarter.stocks) + ', Treasuries ' + pc(r.quarter.bonds) + '. The quarter’s gap adds nothing once the month’s is known.']);
     t.push(['US pension plans', us(h.low) + ' to ' + us(h.high), (h.high > 0 ? 'of stocks to buy' : 'of stocks to sell') + ', estimate. They usually do about ' + us(h.usual) + '.']);
     if (e) t.push(['Next options date', day(e.date, false), usd(e.total_bn) + ' in options end, ' + num(e.gamma_share, 0) + '% of dealers’ S&P 500 hedging.']);
-    if (c) t.push(['Quarter-end hedge', num(c.put, 0) + (c.call ? ' and ' + num(c.call, 0) : ''), 'S&P 500 at ' + num(c.spot, 0) + '. The lower one is ' + num(Math.abs(c.to_put), 1) + '% ' + (c.to_put < 0 ? 'below' : 'above') + '.']);
+    if (c) t.push(['Quarter-end hedge', num(c.put, 0) + (c.call ? ' and ' + num(c.call, 0) : ''), 'S&P 500 at ' + num(c.spot, 0) + '. The ' + (c.call ? 'lower one is ' : 'level where the hedge starts is ') + num(Math.abs(c.to_put), 1) + '% ' + (c.to_put < 0 ? 'below' : 'above') + '.']);
     $('fd-tiles').innerHTML = t.map(function (x) { return '<div class="fd-tile"><h4>' + esc(x[0]) + '</h4><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>'; }).join('');
     gauge(r);
   }
@@ -60,7 +60,7 @@
     var ev = S.d.events, b = box('fd-line', 214), W = b[1], small = W < 620, L = small ? 26 : 216, R = 26, t0 = ms(S.d.as_of), t1 = ms(ev[ev.length - 1].date), X = function (d) { return L + (W - L - R) * (ms(d) - t0) / (t1 - t0); }, g = '', max = 1;
     ev.forEach(function (e) { if (e.options && e.options.total_bn > max) max = e.options.total_bn; });
     var y = +S.d.as_of.slice(0, 4), m = +S.d.as_of.slice(5, 7);
-    for (var i = 0; i < 9; i++) { m++; if (m > 12) { m = 1; y++; } var q = y + '-' + ('0' + m).slice(-2) + '-01'; if (ms(q) < t1) g += vl(X(q), 8, 188) + txt(X(q) + 3, 204, MON[m - 1] + (m === 1 ? ' ' + y : '')); }
+    for (var i = 0; i < 9; i++) { m++; if (m > 12) { m = 1; y++; } var q = y + '-' + ('0' + m).slice(-2) + '-01'; if (ms(q) < t1) g += vl(X(q), 8, 188) + txt(X(q) + 3, 204, MON[m - 1] + (m === 1 && !small ? ' ' + y : '')); }
     LANES.forEach(function (l, k) {
       var cy = 30 + k * 46;
       g += hl(cy, L, W - R) + txt(12, small ? cy - 17 : cy + 4, l[0], small ? '' : ' class="t"');
@@ -75,13 +75,13 @@
     table();
   }
   function table() {
-    chips('fd-kind', [['big', 'Biggest first'], ['all', 'Every date']], S.kind, function (k) { S.kind = k; table(); });
+    chips('fd-kind', [['big', 'Big dates'], ['all', 'Every date']], S.kind, function (k) { S.kind = k; table(); });
     var ev = S.d.events.slice();
     if (S.kind === 'big') ev = ev.filter(function (e) { return e.kind === 'quarter_end' || e.kind === 'opex_q' || (e.kind === 'opex_m' && e.options && e.options.total_bn >= 500) || (e.kind === 'index' && e.sub.indexOf('Russell') >= 0) || e.date === S.d.now.reading.date; });
     $('fd-events').innerHTML = '<table class="fd-t"><thead><tr><th class="l">Date</th><th class="l">What</th><th>Options that end</th><th>Of dealers’ hedging</th><th class="l">Who, and how much</th><th class="l">What it means</th></tr></thead><tbody>' + ev.map(function (e) {
       var s = e.size, o = e.options, w = s ? esc(s.what) + ': <span class="' + (s.high > 0 ? 'buy' : 'sell') + '">' + us(s.low) + ' to ' + us(s.high) + '</span> (estimate)' : '<span class="mut">' + esc(e.sub) + '</span>';
       (e.outside || []).forEach(function (x) { w += '<br><span class="mut">' + esc(x.who) + ', ' + day(x.said, false) + ': ' + us(x.bn) + ', ' + esc(x.what) + '</span>'; });
-      return '<tr' + (S.d.expiries.maps[e.date] ? ' class="pick" data-d="' + e.date + '"' : '') + '><th class="l">' + day(e.date) + '<br><span class="mut" style="font-weight:400">in ' + e.sessions + ' sessions</span></th><td class="l">' + esc(e.title) + '</td><td>' + (o ? us(o.total_bn) : '–') + '</td><td>' + (o && ok(o.gamma_share) ? num(o.gamma_share, 0) + '%' : '–') + '</td><td class="w l">' + w + '</td><td class="w l">' + esc(e.says) + '</td></tr>';
+      return '<tr' + (S.d.expiries.maps[e.date] ? ' class="pick" data-d="' + e.date + '"' : '') + '><th class="l">' + day(e.date) + '<br><span class="mut" style="font-weight:400">in ' + e.sessions + ' sessions</span></th><td class="l">' + esc(e.title) + '</td><td data-l="Options that end">' + (o ? us(o.total_bn) : '–') + '</td><td data-l="Of dealers’ hedging">' + (o && ok(o.gamma_share) ? num(o.gamma_share, 0) + '%' : '–') + '</td><td class="w l">' + w + '</td><td class="w l">' + esc(e.says) + '</td></tr>';
     }).join('') + '</tbody></table>';
     $('fd-events').onclick = function (e) { var t = near(e, '[data-d]'); if (t) pickMap(t.getAttribute('data-d'), true); };
   }
@@ -104,7 +104,7 @@
       g += txt(12, small ? y - 6 : y + 9, x.who + ', ' + day(x.said, false), ' class="t"') + '<path d="M' + f1(cx) + ' ' + f1(cy - 7) + 'l7 7l-7 7l-7 -7z" fill="' + GOLD + '" stroke="#0b0c0f" stroke-width="1.5"' + tipAttr('<b>' + esc(x.who) + '</b><br>' + us(x.bn) + ', ' + esc(x.what) + '<br>published ' + day(x.said) + ' via ' + esc(x.via)) + '/>' + txt(cx + 11, cy + 4, us(x.bn));
     });
     b[0].innerHTML = g;
-    $('fd-who-t').innerHTML = '<table class="fd-t"><thead><tr><th class="l">Holder</th><th>Range</th><th>Usually</th><th class="l">How it is worked out</th></tr></thead><tbody>' + n.holders.map(function (x) { return '<tr><th class="l">' + esc(x.who) + '</th><td>' + (ok(x.low) ? us(x.low) + ' to ' + us(x.high) : 'not known') + '</td><td>' + (ok(x.usual) ? us(x.usual) : '–') + '</td><td class="w l">' + esc(x.how) + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">Source</a>' : '') + '</td></tr>'; }).join('') + O.map(function (x) { return '<tr><th class="l">' + esc(x.who) + '</th><td>' + us(x.bn) + '</td><td>–</td><td class="w l">' + esc(x.what) + ', published ' + day(x.said) + ' and reported by <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.via) + '</a>. Prices have moved since.</td></tr>'; }).join('') + '</tbody></table>';
+    $('fd-who-t').innerHTML = '<table class="fd-t"><thead><tr><th class="l">Holder</th><th>Range</th><th>Usually</th><th class="l">How it is worked out</th></tr></thead><tbody>' + n.holders.map(function (x) { return '<tr><th class="l">' + esc(x.who) + '</th><td data-l="Range">' + (ok(x.low) ? us(x.low) + ' to ' + us(x.high) : 'not known') + '</td><td data-l="Usually">' + (ok(x.usual) ? us(x.usual) : '–') + '</td><td class="w l">' + esc(x.how) + (x.url ? ' <a href="' + esc(x.url) + '" target="_blank" rel="noopener">Source</a>' : '') + '</td></tr>'; }).join('') + O.map(function (x) { return '<tr><th class="l">' + esc(x.who) + '</th><td data-l="Figure">' + us(x.bn) + '</td><td data-l="Usually">–</td><td class="w l">' + esc(x.what) + ', published ' + day(x.said) + ' and reported by <a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.via) + '</a>. Prices have moved since.</td></tr>'; }).join('') + '</tbody></table>';
   }
 
   /* ---------- options ---------- */
@@ -112,7 +112,7 @@
   function sum(e, k) { return e.by.filter(function (x) { return IN[S.mkt].indexOf(x.id) >= 0; }).reduce(function (a, x) { return a + (x[k] || 0); }, 0); }
   function expiries() {
     chips('fd-mkt', MK, S.mkt, function (k) { S.mkt = k; expiries(); });
-    var E = S.d.expiries.rows, b = box('fd-exp', 270), W = b[1], L = 8, R = 56, T = 14, B = 40, hi = 0, g = '', w = (W - L - R) / E.length;
+    var E = S.d.expiries.rows, b = box('fd-exp', 270), W = b[1], L = W < 620 ? 16 : 8, R = 56, T = 14, B = 40, hi = 0, g = '', w = (W - L - R) / E.length;
     E.forEach(function (e) { hi = Math.max(hi, sum(e, 'calls_bn') + sum(e, 'puts_bn')); }); hi *= 1.06;
     var Y = function (v) { return T + (270 - T - B) * (1 - v / hi); };
     ticks(0, hi, 4).forEach(function (v) { g += hl(Y(v), L, W - R, v ? 'g' : 'z') + txt(W - R + 6, Y(v) + 4, us(v)); });

@@ -31,7 +31,7 @@ import fd_size as Z
 import fd_test as T
 import flow_calendar as D
 
-ENGINE, VERSION = "justhodl-flow-dates", "1.0.2"
+ENGINE, VERSION = "justhodl-flow-dates", "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST = "data/flow-dates.json", "data/flow-dates/history.json"
 BANK = "flow-dates-bank/v1/"                                      # outside data/, so no stranger can read the downloads

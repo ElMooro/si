@@ -188,7 +188,7 @@
     var end = addDays(today, 10), rows = ((fd || {}).events || []).filter(function (e) { return e.date >= today && e.date <= end; });
     if (!fd || !fd.now) return "";
     var h = "<h3><a href='/flow-dates.html'>Rebalances and expiries (next 10 days)</a></h3><p id='sd-flow'>" + esc(fd.now.title) + ". " + esc(fd.now.action || "") + "</p>";
-    return h + (rows.length ? "<ul class='sd-list'>" + rows.map(function (e) { var o = e.options; return "<li>" + day(e.date) + " <b>" + esc(e.title) + "</b> <span class='sd-dim'>" + (o && num(o.total_bn) ? "options on $" + Math.round(o.total_bn).toLocaleString("en-US") + "bn of stocks end, estimated" : esc(e.sub || "")) + "</span></li>"; }).join("") + "</ul>" : "<p class='sd-dim'>None in the next 10 days.</p>");
+    return h + (rows.length ? "<ul class='sd-list'>" + rows.map(function (e) { var o = e.options; return "<li>" + day(e.date) + " <b>" + esc(e.title) + "</b> <span class='sd-dim'>" + (o && num(o.total_bn) ? "options on $" + (Math.round((o.total_bn - (o.financing_bn || 0)) / 100) / 10) + " trillion of stocks end, estimated" : esc(e.sub || "")) + "</span></li>"; }).join("") + "</ul>" : "<p class='sd-dim'>None in the next 10 days.</p>");
   }
   function checkHtml(sym, a, b, j, bk) {
     function row(lbl, x, y, f, good) { var d = y - x, cl = Math.abs(d) < 1e-4 ? "" : (good === "up" ? d > 0 : d < 0) ? "pos" : "neg"; return "<tr><td>" + lbl + "</td><td class='num'>" + f(x) + "</td><td class='num'>" + f(y) + "</td><td class='num " + cl + "'>" + (Math.abs(d) < 1e-4 ? "same" : (d > 0 ? "+" : "\u2212") + f(Math.abs(d)).replace(/^[+\u2212]/, "")) + "</td></tr>"; }

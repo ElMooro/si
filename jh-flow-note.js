@@ -10,7 +10,7 @@
     if (!d || !d.now || !d.now.title) return "";
     var r = d.now.reading || {}, ex = (d.events || []).filter(function (e) { return e.date >= today && /^opex/.test(e.kind); })[0], t = [];
     if (r.date >= today) t.push("<b style='color:#ececec'>" + esc(d.now.title) + ".</b> " + esc(d.now.action || ""));
-    if (ex) t.push("Next options expiry: " + esc(day(ex.date)) + (ex.options && ex.options.total_bn ? ", about $" + Math.round(ex.options.total_bn).toLocaleString("en-US") + "bn of stocks" : "") + ".");
+    if (ex) t.push("Next options expiry: " + esc(day(ex.date)) + (ex.options && ex.options.total_bn ? ", about $" + Math.round((ex.options.total_bn - (ex.options.financing_bn || 0)) / 100) / 10 + " trillion of index options" : "") + ".");
     if (!t.length) return "";
     return "<p class='jh-flow-line' data-side='" + esc(r.side || "") + "' style='margin:8px 0;font-size:13px;line-height:1.6;color:#b8b8b8'>" + t.join(" ") + " <a href='/flow-dates.html' style='color:#2dd4bf'>Dates and sizes</a></p>";
   }
