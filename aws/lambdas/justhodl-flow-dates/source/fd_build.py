@@ -221,7 +221,7 @@ def events(today, rd, hold, exps, rec, outside):
             row["says"] = "The final price comes from one morning auction. No test here, because the auctions' history is not free."
         else:
             row["says"] = "Funds that copy the index trade at that close. The names that join and leave move most; the index itself hardly does."
-        if x:
+        if x and k not in ("index", "vix"):
             row["options"] = {"total_bn": x["total_bn"], "delta_bn": x["delta_bn"], "gamma_share": x["gamma_share"]}
         row["outside"] = [o for o in outside if o["for"] == e["date"]] if k in ("quarter_end", "month_end") else []
         out.append(row)

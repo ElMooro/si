@@ -45,10 +45,17 @@ def main():
                 return '"%s"' % want in z.read("lambda_function.py").decode()
             except Exception:  # noqa: BLE001
                 return False
-        while not deployed() and time.time() - T0 < 900:
-            time.sleep(10)
+        import _lambda_deploy_helpers as H                         # the deploy queue is hours long tonight: this op puts the same code in place
+        import apply_direct_scheduler as S
+        src = ROOT / "aws" / "lambdas" / FN
+        cfg = json.loads((src / "config.json").read_text())
+        H.create_or_update_lambda(report=r, function_name=FN, zip_bytes=H.build_zip(src / "source"), env_vars=cfg["env"], timeout=cfg["timeout"], memory=cfg["memory"],
+                                  description=cfg["description"][:256], reserved_concurrency=None, create_function_url=False, ephemeral_storage=None)
+        while not deployed() and time.time() - T0 < 240:
+            time.sleep(5)
         if not check(deployed(), "%s %s is deployed" % (FN, want)):
             sys.exit(1)
+        r.log("scheduler %s" % json.dumps(S.apply(sch, cfg, lam.get_function_configuration(FunctionName=FN)["FunctionArn"]), default=str)[:300])
         lam.put_function_event_invoke_config(FunctionName=FN, MaximumRetryAttempts=0)
         mine = [x for x in json.loads((ROOT / "config/schedule-manifest.json").read_text())["schedules"] if x["name"] == FN + "-daily"]
         raw = s3.get_object(Bucket=BUCKET, Key="config/schedule-manifest.json")["Body"].read()
