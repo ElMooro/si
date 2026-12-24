@@ -7,6 +7,7 @@ import { doc } from './lib/net.js';
 import { api } from './lib/floor.js';
 import { canon, learn, NAMES, nameOf, shortOf, SPX } from './lib/market.js';
 import { openPage } from './tools.jsx';
+import { FED } from './rules.jsx';
 
 const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com/', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/';
 const lib = searchLib({ fetch: (u) => fetch(u.startsWith(BUCKET) ? '/_jh/b/' + u.slice(BUCKET.length) : '/_jh/p/' + u.slice(PROXY.length)) });
@@ -51,5 +52,5 @@ export function OpenList({ pick, title = 'Charts', extra }) {
   const [l, set] = useState(null), [err, setErr] = useState('');
   useEffect(() => { api('charts').then((r) => { r.list.forEach((x) => learn(x.id, x.name)); set(r.list); }, (e) => setErr(e.message)); }, []);
   const groups = l ? ['Coins', 'Interest rates', 'US economy'].map((g) => [g, l.filter((x) => x.group === g)]).filter((g) => g[1].length) : [];
-  return <><Top title={title} />{extra}<div class="scroll">{err ? <Empty title="No answer right now">{err}</Empty> : !l ? <div class="sec"><Skel n={8} /></div> : groups.map(([g, a]) => <Sec title={g} key={g}><div class="card">{a.map((x) => <button class="row" key={x.id} onClick={() => pick(x.id, x.name)}><div class="m"><b>{x.name}</b><small>{x.src}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div></Sec>)}</div></>;
+  return <><Top title={title} />{extra}<div class="scroll">{err ? <Empty title="No answer right now">{err}</Empty> : !l ? <div class="sec"><Skel n={8} /></div> : groups.map(([g, a]) => <Sec title={g} key={g}><div class="card">{a.map((x) => <button class="row" key={x.id} onClick={() => pick(x.id, x.name)}><div class="m"><b>{x.name}</b><small>{x.src}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div></Sec>)}{l ? <p class="note">{FED}</p> : null}</div></>;
 }
