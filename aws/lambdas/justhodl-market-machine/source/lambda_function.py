@@ -456,7 +456,7 @@ VERDICT_CLAUSE = {
     "flow": {"hi": "money flowing IN",
              "mid": "flows mixed",
              "lo": "money flowing OUT"},
-    "forced": {"hi": "no one is forced to sell",
+    "forced": {"hi": "little forced selling",
                "mid": "positioning calm",
                "lo": "traders being FORCED to de-risk"},
 }
