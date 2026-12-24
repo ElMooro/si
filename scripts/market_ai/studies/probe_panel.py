@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 17601 - READ-ONLY on everything but the market AI's own private folder. First gathering of the dated readings (Khalid
+"""study (was ops 17601) - READ-ONLY on everything but the market AI's own private folder. First gathering of the dated readings (Khalid
 Dec 24 17:56 UTC): how many series by group, from when, what is missing, and which free public text-based daily indexes answer.
 Prints names, dates and counts, never a licensed row or a key."""
 from collections import Counter
@@ -9,15 +9,20 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path[:0] = [str(ROOT / "aws/ops"), str(ROOT / "scripts/market_ai")]
+sys.path.insert(0, str(ROOT / "scripts/market_ai"))
+
+
+class R:
+    log = staticmethod(lambda m: print(str(m)[:1500], flush=True))
+
 
 
 def main():
-    from ops_report import report
     import series as Q
     import sources
     import store as S
-    with report("ops_17601_market_ai_panel_probe") as r:
+    r = R()
+    if True:
         t = time.time()
         ser, px, notes = sources.load(r.log)
         r.log("gathered in %.0f s" % (time.time() - t))

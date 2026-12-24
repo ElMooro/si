@@ -1,0 +1,54 @@
+# The market AI (Khalid, 2026-12-24 17:56 UTC): every day it gathers the system's dated readings, grades its past predictions,
+# learns from what has matured, keeps a new version only when it does better on data it has not seen, and publishes today's
+# predictions (data/market-ai.json, shown on ai.html). It trains on GitHub's own machine, which costs nothing; on AWS it only
+# reads and writes files. A failed run changes nothing: yesterday's version and predictions stay. It starts no engine.
+name: Market AI
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'daily | study:<file in scripts/market_ai/studies>'
+        required: true
+        default: daily
+      args:
+        description: 'extra words for the job'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: market-ai-${{ startsWith(github.event.inputs.job, 'study:') && github.run_id || 'daily' }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the exact packages
+        run: |
+          python3 -m pip install -q --require-hashes --only-binary=:all: -r scripts/market_ai/requirements.txt
+      - name: Test before learning
+        run: python3 scripts/market_ai/run_tests.py
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Run
+        env:
+          JOB: ${{ github.event.inputs.job || 'daily' }}
+          ARGS: ${{ github.event.inputs.args }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          case "$JOB" in
+            daily) python3 scripts/market_ai/daily.py $ARGS ;;
+            study:*) f="${JOB#study:}"; [[ "$f" =~ ^[a-z0-9_]+$ ]] || { echo "bad name"; exit 1; }; python3 "scripts/market_ai/studies/$f.py" $ARGS ;;
+            *) echo "unknown job"; exit 1 ;;
+          esac
