@@ -18,6 +18,11 @@ def grid(as_of, start=START):
     return g if g[-1] == b else np.append(g, b)
 
 
+def with_newest(days, horizons=(28, 91)):
+    """the days whose outcome became known only today join the lessons, so there is something new to learn every day."""
+    return np.unique(np.append(days, [days[-1] - h for h in horizons]))
+
+
 def expanding(x):
     """mean and spread of each column up to and including each row (nan ignored)."""
     ok = np.isfinite(x)

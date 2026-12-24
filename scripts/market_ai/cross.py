@@ -102,6 +102,11 @@ def judge(P, score, target="fwd1", group=None, kind="stocks", lo="2011-01", hi="
     if target == "fwd1":
         a, b = ST.net_months(rows, kind), ST.net_months(low, kind, costs=False)
         out.update(top=ST.period(a, lo, "9999"), low=ST.period(b, lo, "9999"))
+        yy = {}
+        for z in a:
+            g = yy.setdefault(z[0][:4], [1.0, 1.0, 0])
+            g[0], g[1], g[2] = g[0] * (1 + z[1]), g[1] * (1 + z[2]), g[2] + 1
+        out["years"] = [[int(y), round(g[0] - 1, 4), round(g[1] - 1, 4), g[2]] for y, g in sorted(yy.items())]
     return out
 
 
@@ -112,3 +117,41 @@ def line(x):
     if x.get("top"):
         s += " | top %.1f%% all %.1f%% t%s worst %.0f%%/%.0f%% turn %.2f | low %.1f%%" % (100 * x["top"]["net_ann"], 100 * x["top"]["base_ann"], x["top"]["t"], 100 * x["top"]["net_worst"], 100 * x["top"]["base_worst"], x["top"]["turnover_m"], 100 * x["low"]["net_ann"])
     return s
+
+
+def teach(P, target, fit, k, upto, seed=0):
+    """one version taught on every month whose outcome was known by month number `upto`."""
+    F, r, y, i, j = table(P, target)
+    tr = np.isfinite(r) & (j + k <= upto) & (j >= 12)
+    f, b = fit(F[tr], r[tr], seed)
+    return f, b, int(tr.sum())
+
+
+def score(P, f, cols):
+    """scores for the months in `cols` (others stay empty)."""
+    out = np.full(P["ok"].shape, np.nan)
+    for j in cols:
+        i = np.flatnonzero(P["ok"][:, j])
+        if len(i):
+            out[i, j] = f(np.column_stack([P["feats"][k][i, j] for k in P["feats"]]).astype(np.float32))
+    return out
+
+
+def places(score, ok):
+    """each month's scores as places from 0 (lowest) to 1 (highest) inside the group."""
+    import stocks
+    return (stocks.rank(np.where(ok, score, np.nan), ok) + 1) / 2
+
+
+def beat_odds(P, sc, ok, target, lo="2003"):
+    """how often a name at a given place in the order went on to beat the middle name of its group -> (a, b) for odds = f(place)."""
+    pl = places(sc, ok)
+    X, Y = [], []
+    for j, m in enumerate(P["months"]):
+        i = np.flatnonzero(np.isfinite(pl[:, j]) & np.isfinite(P[target][:, j]))
+        if m >= lo and len(i) >= 30:
+            v = P[target][i, j]
+            X.append(pl[i, j] - .5)
+            Y.append((v > np.median(v)).astype(float))
+    x, y = np.concatenate(X), np.concatenate(Y)
+    return L.logit(x / x.std(), y, l2=len(x) / 200.0) + (float(x.std()),)       # names of one month share a story: pulled toward 50-50

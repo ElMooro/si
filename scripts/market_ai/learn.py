@@ -31,7 +31,7 @@ def ridge(lam):
         a = np.linalg.solve(K + lam * np.trace(K) / len(y) * np.eye(len(y)), y - ym)
         w = Z.T @ a
         f = lambda N: (_fill(N) - mu) @ w + ym  # noqa: E731
-        f.w, f.mu = w, mu
+        f.w, f.mu, f.ym = w, mu, float(ym)
         return f
     return fit
 
@@ -66,7 +66,7 @@ def blend(*fits):
         fs = [g(X, y, seed + i) for i, g in enumerate(fits)]
         sc = [(lambda z: (z.mean(), z.std() + 1e-12))(f(X)) for f in fs]
         g = lambda N: np.mean([(f(N) - m) / s for f, (m, s) in zip(fs, sc)], axis=0)  # noqa: E731
-        g.parts = fs
+        g.parts, g.sc = fs, [(float(m), float(s)) for m, s in sc]
         return g
     return fit
 
@@ -101,6 +101,30 @@ def logit(s, y, l2=1.0, iters=40):
         d = haa * hbb - hab * hab
         a, b = a + (hbb * ga - hab * gb) / d, b + (haa * gb - hab * ga) / d
     return a, max(b, 0.0)       # a score that worked backwards so far is ignored, never flipped
+
+
+def calibrate(score, event, ok, overlap):
+    """how a score has read so far -> the four numbers that turn it into odds, and the plain base rate; None with too little to go on."""
+    tr = ok & np.isfinite(score) & np.isfinite(event)
+    if tr.sum() < 60 or not np.isfinite(event[ok]).any():
+        return None
+    m, s = float(score[tr].mean()), float(score[tr].std() + 1e-12)
+    a, b = logit((score[tr] - m) / s, event[tr], l2=1.0 * overlap)
+    return {"m": m, "s": s, "a": float(a), "b": float(b), "base": float(np.nanmean(event[ok])), "n": int(tr.sum())}
+
+
+def to_odds(cal, score):
+    return 1 / (1 + np.exp(-(cal["a"] + cal["b"] * np.clip((np.asarray(score) - cal["m"]) / cal["s"], -3, 3))))
+
+
+def better(p, q, event, days, lo, hi, block):
+    """is p nearer the truth than q? -> (average gain, chance that it is luck, how many days)."""
+    yr = years(days)
+    m = np.isfinite(p) & np.isfinite(q) & np.isfinite(event) & (yr >= lo) & (yr <= hi)
+    if m.sum() < 60:
+        return None
+    g = (q[m] - event[m]) ** 2 - (p[m] - event[m]) ** 2
+    return {"gain": float(g.mean()), "luck": boot(g, block), "n": int(m.sum())}
 
 
 def odds(score, event, days, h, overlap, first=FIRST_ODDS):

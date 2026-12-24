@@ -45,6 +45,16 @@ def get(key, bucket=BUCKET, default=None):
         return default
 
 
+def names(prefix, bucket=PRIVATE):
+    out, more = [], {}
+    while True:
+        d = s3().list_objects_v2(Bucket=bucket, Prefix=prefix, **more)
+        out += [o["Key"] for o in d.get("Contents") or []]
+        if not d.get("IsTruncated"):
+            return out
+        more = {"ContinuationToken": d["NextContinuationToken"]}
+
+
 def allowed(key, bucket):
     return (bucket == BUCKET and (key.startswith(PUB) or key == "data/market-ai.json")) or (bucket == PRIVATE and key.startswith(PRIV))
 

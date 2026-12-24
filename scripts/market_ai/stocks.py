@@ -88,10 +88,9 @@ def back_days(day, n):
     return out[::-1]
 
 
-def today_prices(kind, names, day, n=72, since=""):
-    """[names x n+1] total-return closes on the same day of each of the last n months, so that today is measured exactly as the
-    lessons were; a split after the bank's last full reload (`since`) is undone in the older columns."""
-    days = back_days(day, n)
+def prices_on(kind, names, days, since=""):
+    """[names x days] total-return closes and the last day's dollars traded; a split after the bank's last full reload (`since`)
+    is undone in the older columns."""
     with ThreadPoolExecutor(12) as ex:
         files = list(ex.map(lambda d: day_file(kind, d), days))
     row = {t: i for i, t in enumerate(names)}
@@ -106,7 +105,7 @@ def today_prices(kind, names, day, n=72, since=""):
     a = S.get(SH + "actions.json.gz") or {}
     ax = {c: i for i, c in enumerate(a.get("columns") or [])}
     for r in a.get("rows") or []:
-        if "split" in str(r[ax["action"]]) and since and since < str(r[ax["date"]])[:10] <= day and r[ax["ticker"]] in row:
+        if "split" in str(r[ax["action"]]) and since and since < str(r[ax["date"]])[:10] <= days[-1] and r[ax["ticker"]] in row:
             try:
                 f = float(r[ax["value"]])
             except (TypeError, ValueError):
@@ -116,6 +115,11 @@ def today_prices(kind, names, day, n=72, since=""):
             if f > 0:
                 px[i, old] /= f
     return px, dv, files[-1][0]
+
+
+def today_prices(kind, names, day, n=72, since=""):
+    """the same day of each of the last n months, so that today is measured exactly as the lessons were."""
+    return prices_on(kind, names, back_days(day, n), since)
 
 
 def rank(x, ok):
@@ -353,4 +357,4 @@ def panel(kind="stocks", today=True, log=print):
     f1, f3 = np.full(ok.shape, np.nan), np.full(ok.shape, np.nan)
     f1[:, :n], f3[:, :n] = forward(px[:, :n], gap, 1), forward(px[:, :n], gap, 3)
     return {"kind": kind, "names": names, "months": [m[:7] for m in lab], "ok": ok, "feats": R, "member": member, "fwd1": f1, "fwd3": f3, "sector": sector,
-            "title": [inf.get(t, {}).get("name") for t in names], "as_of": lab[-1], "px": px, "has_today": bool(today)}
+            "title": [inf.get(t, {}).get("name") for t in names], "as_of": lab[-1], "px": px, "has_today": bool(today), "since": since, "bank": bank}

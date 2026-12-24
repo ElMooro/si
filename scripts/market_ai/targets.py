@@ -13,7 +13,7 @@ import web
 WEB_KEPT = S.PRIV + "web/gdelt.json"
 
 
-def gather(as_of=None, log=print, with_web=True):
+def gather(as_of=None, log=print, with_web=True, newest=False):
     ser, px, notes = sources.load(log)
     last = as_of or max(p[-1][0] for k, p in px.items() if k == "SPY")
     if with_web:
@@ -22,7 +22,7 @@ def gather(as_of=None, log=print, with_web=True):
             S.put(WEB_KEPT, kept, S.PRIVATE)
         ser.update(w)
         notes += wn
-    days = F.grid(last)
+    days = F.with_newest(F.grid(last)) if newest else F.grid(last)
     X, names = F.layout(ser, days)
     return {"ser": ser, "px": px, "days": days, "X": X, "names": names, "notes": notes, "as_of": last}
 
@@ -116,8 +116,17 @@ def own(P, t):
     return [i for i, (s, _) in enumerate(P["names"]) if s in ids]
 
 
+OWN = "plain rival: its own past"
+
+
 def plans():
-    return [("plain rival: its own past", None, L.ridge(1.0))] + [(m, "everything", f) for m, f in L.METHODS.items()] + [("both together", i, L.METHODS["both together"]) for i in INPUTS if i != "everything"]
+    """every recipe tried, each day, for each prediction. The list is fixed: adding one raises the bar for all."""
+    return ([(OWN, None, L.ridge(1.0))] + [(m, "everything", f) for m, f in L.METHODS.items()] + [("both together", i, L.METHODS["both together"]) for i in INPUTS if i != "everything"]
+            + [("small trees", "without the web", L.METHODS["small trees"])])
+
+
+def columns(P, t, inputs):
+    return own(P, t) if inputs is None else pick(P, inputs)
 
 
 def compare(P, t, ways=None):

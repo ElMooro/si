@@ -128,3 +128,59 @@ def spread(x):
     """each week's scores put on one scale across the markets."""
     with np.errstate(all="ignore"):
         return (x - np.nanmean(x, 0)) / (np.nanstd(x, 0) + 1e-9)
+
+
+# ---------------------------------------------------------------- how far each market may move: the part that can be told ahead
+FADE, PULL = (0.90, 0.94, 0.97), (0.0, 0.3, 0.6)
+
+
+def swings(px, days, fade, pull):
+    """today's pace of swings a year: recent daily moves, newest counting most, drawn part of the way to the three-year pace."""
+    t = np.array([Q.dn(d) for d, _ in px])
+    lr = np.append(0, np.diff(np.log(np.array([p for _, p in px]))))
+    v, a = np.empty(len(lr)), float(np.mean(lr[1:64] ** 2))
+    for i, x in enumerate(lr):
+        a = fade * a + (1 - fade) * x * x
+        v[i] = a
+    n = np.searchsorted(t, days, "right") - 1
+    per = 365.25 * (len(t) - 1) / max(t[-1] - t[0], 1)
+    lo = F.past_vol(px, days, 756) ** 2 / 252 * per
+    s = np.where(n >= 64, v[np.maximum(n, 0)] * per, np.nan)
+    return np.sqrt(np.where(np.isfinite(lo), (1 - pull) * s + pull * lo, s))
+
+
+def pinball(y, q, a):
+    return np.maximum(a * (y - q), (a - 1) * (y - q))
+
+
+def ranges(px, days, fwd, h, first=L.FIRST_ODDS):
+    """the band that should hold 8 of 10 outcomes, learned from earlier years only, beside the band of someone who only knows
+    the market's long record. The fading speed is chosen on the years before 2011."""
+    y, yr, rt = np.log1p(fwd), L.years(days), np.sqrt(h / 365)
+    best = None
+
+    def bands(z):
+        lo, hi = np.full(len(days), np.nan), np.full(len(days), np.nan)
+        for Y in range(first, int(yr.max()) + 1):
+            tr = np.isfinite(z) & (days + h < Q.dn("%d-01-01" % Y))
+            if tr.sum() >= 150:
+                lo[yr == Y], hi[yr == Y] = np.quantile(z[tr], [0.1, 0.9])
+        return lo, hi
+    pl, ph = bands(y)
+    plain = pinball(y, pl, .1) + pinball(y, ph, .9)
+    for fade in FADE:
+        for pull in PULL:
+            s = swings(px, days, fade, pull) * rt
+            lo, hi = bands(y / s)
+            loss = pinball(y, lo * s, .1) + pinball(y, hi * s, .9)
+            m = np.isfinite(loss) & np.isfinite(plain) & (yr < L.UNSEEN)
+            sc = float(np.mean(loss[m])) if m.sum() > 60 else (0 if (fade, pull) == (0.94, 0.3) else 1)
+            if best is None or sc < best[0]:
+                best = (sc, fade, pull, lo * s, hi * s, loss)
+    _, fade, pull, lo, hi, loss = best
+    m = np.isfinite(loss) & np.isfinite(plain) & (yr >= L.UNSEEN)
+    out = {"lo": float(np.expm1(lo[-1])), "hi": float(np.expm1(hi[-1])), "fade": fade, "pull": pull}
+    if m.sum() > 60:
+        out.update(n=int(m.sum()), held=float(np.mean((y[m] >= lo[m]) & (y[m] <= hi[m]))), plain_held=float(np.mean((y[m] >= pl[m]) & (y[m] <= ph[m]))),
+                   gain=float(1 - loss[m].mean() / plain[m].mean()), luck=L.boot(plain[m] - loss[m], h // 7 * 2))
+    return out

@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""daily - one day of the market AI: gather, grade, learn, check, predict, publish.
+
+Order matters. Everything is worked out first and written last, so a run that fails anywhere leaves yesterday's version and
+yesterday's predictions exactly as they were. The day's predictions are written once and can't be written again."""
+from __future__ import annotations
+
+import multiprocessing
+import os
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS"):
+    os.environ[_k] = "1"
+import numpy as np  # noqa: E402
+
+import assets as A  # noqa: E402
+import cross as C  # noqa: E402
+import grades as G  # noqa: E402
+import learn as L  # noqa: E402
+import models as M  # noqa: E402
+import series as Q  # noqa: E402
+import sources  # noqa: E402
+import stocks as K  # noqa: E402
+import store as S  # noqa: E402
+import targets as T  # noqa: E402
+import versions as V  # noqa: E402
+import web  # noqa: E402
+
+VERSION = "1.0.0"
+DOC, CALLS, PCALLS, GRADES = "data/market-ai.json", S.PUB + "calls/%s.json", S.PRIV + "calls/%s.json", S.PRIV + "grades.json"
+HIST, STAND, LOG = S.PUB + "history.json", S.PRIV + "standing.json", S.PRIV + "log.json"
+ORDER = "each on everything"
+STUDIED = {"stocks": ("trees, taught on 1 month", "fwd1", 1), "funds": ("trees, taught on 3 months", "fwd3", 3)}   # picked on 2003-2010
+OTHER_TRIES = 14 + 14 + 9        # orders and odds of the markets, seven rankings each of stocks and funds, nine band widths
+T0 = time.time()
+
+
+def log(*a):
+    print("%5.0fs" % (time.time() - T0), *a, flush=True)
+
+
+def r4(x):
+    return None if x is None or not np.isfinite(x) else round(float(x), 4)
+
+
+def small(j):
+    return None if not j else {k: (r4(v) if isinstance(v, float) else v) for k, v in j.items()}
+
+
+# ---------------------------------------------------------------- risk, liquidity, plumbing
+def macro_job(a):
+    kind, i, j = a
+    P, ts = W["P"], W["ts"]
+    if kind == "recipe":
+        r = T.compare(P, ts[i], [T.plans()[j]])
+        return a, (r[0] if r else None)
+    t, (method, inputs) = ts[i], j
+    fit = next(f for m, n, f in T.plans() if m == method and (n or "itself") == inputs)
+    cols = T.columns(P, t, None if inputs == "itself" else inputs)
+    nm = [W["cols"][c] for c in cols]
+    raw = W["raw"][i]
+    return a, V.teach(P["X"][:, cols], nm, t, P["days"], t["h"], fit, raw, int(P["days"][-1]), max(1, t["h"] // 7))
+
+
+def order_job(web_too):
+    P, ids, vol, fwd = W["P"], W["ids"], W["vol"], W["fwd"]
+    cols = list(range(P["X"].shape[1])) if web_too else T.pick(P, "without the web")
+    return A.each(P, ids, vol, fwd[28], 28, L.ridge(10.0), cols)
+
+
+def order_version(P, ids, vol, fwd, cols, last):
+    """one taught weighting a market, live and exam copies."""
+    X, days, out = P["X"][:, cols], P["days"], {}
+    for part, cut in (("live", last + 1), ("exam", last - V.EXAM - 28)):
+        d = {}
+        for i, a in enumerate(ids):
+            y = np.clip(fwd[i] / (vol[i] * np.sqrt(28 / 365)), -3, 3)
+            tr = np.isfinite(y) & (days + 28 < cut)
+            if tr.sum() >= 300:
+                f = L.ridge(10.0)(X[tr], y[tr])
+                d[a] = {"k": "line", "w": M._b(f.w), "mu": M._b(f.mu), "b": f.ym}
+        out[part] = {"cut": int(cut), "n": [W["cols"][c] for c in cols], "m": d}
+    return out
+
+
+def order_scores(part, ids, X, ix):
+    out = np.full((len(ids), len(X)), np.nan)
+    Z = np.nan_to_num(M._take(part, X, ix))
+    for i, a in enumerate(ids):
+        m = part["m"].get(a)
+        if m:
+            out[i] = (Z - M._f(m["mu"])) @ M._f(m["w"]) + m["b"]
+    return out
+
+
+def order_exam(part, P, ids, ix, fwd, last):
+    te = np.flatnonzero((P["days"] >= last - V.EXAM - 28) & (P["days"] + 28 <= last))
+    s, rk, ics = order_scores(part, ids, P["X"][te], ix), lambda z: np.argsort(np.argsort(z)), []
+    for c, t in enumerate(te):
+        a = np.flatnonzero(np.isfinite(s[:, c]) & np.isfinite(fwd[:, t]))
+        if len(a) >= 12:
+            ics.append(np.corrcoef(rk(s[a, c]), rk(fwd[a, t]))[0, 1])
+    return float(np.mean(ics)) if ics else None
+
+
+# ---------------------------------------------------------------- stocks and funds
+def names_part(kind, stand, new, news):
+    P = K.panel(kind, log=log)
+    method, target, k = STUDIED[kind]
+    fit, n = C.METHODS["trees"], P["ok"].shape[1]
+    last = n - 2                                     # the last finished month
+    sc = C.walk(P, target, fit, 2003, k)
+    log(kind, "record learned")
+    names = list(P["feats"])
+    key, groups = kind, ({"S&P 500": P["member"] & P["ok"], "all": P["ok"]} if kind == "stocks" else {"all": P["ok"]})
+    old = stand.get(key)
+    cur = S.get(old["at"], S.PRIVATE) if old else None
+
+    import lightgbm as lgb
+    span = range(max(12, last - 11 - k), last - k + 1)            # the newest twelve months whose outcome is known
+    ic = lambda s: float(np.nanmean([_ic(s[:, j], P[target][:, j], P["ok"][:, j]) for j in span]))  # noqa: E731
+
+    def booster(doc):
+        b = lgb.Booster(model_str=doc["m"])
+        order = [names.index(x) if x in names else None for x in doc["n"]]
+        return lambda X: b.predict(np.column_stack([X[:, i] if i is not None else np.full(len(X), np.nan) for i in order]).astype(np.float32)), b
+    f, b, m = C.teach(P, target, fit, k, last)
+    f2, b2, m2 = C.teach(P, target, fit, k, span[0] - 1)
+    fresh = {"made": news["as_of"], "recipe": [method, "its own prices, statements and insiders"], "lessons": m, "month": P["months"][last], "live": {"n": names, "m": b.model_to_string()},
+             "exam": {"n": names, "m": b2.model_to_string()}}
+    a_new = ic(C.score(P, f2, span))
+    a_old = ic(C.score(P, booster(cur["exam"])[0], span)) if cur else None
+    if cur and cur.get("month") == fresh["month"] and cur["live"]["n"] == names:
+        use, what = cur, "same"
+    elif a_old is None or a_new >= a_old - 1e-9:
+        use, what = fresh, "first" if not cur else "new"
+    else:
+        use, what = cur, "kept"
+    news["learning"].append({"id": kind, "what": what, "exam_new": r4(a_new), "exam_old": r4(a_old), "lessons": m, "in_use": use["made"], "better": "higher"})
+    if use is fresh:
+        new[key] = fresh
+    g, bst = booster(use["live"])
+    today = C.score(P, g, [n - 1])[:, -1]
+    judged, odds, yearly = {}, {}, {}
+    mom = P["feats"][C.MOM].astype(float)
+    for gn, ok in groups.items():
+        kk = "funds" if kind == "funds" else "stocks"
+        judged[gn] = {}
+        for tg in ("fwd1", "fwd3"):
+            for lab, lo, hi in (("dev", "2003-01", "2010-12"), ("unseen", "2011-01", "9999")):
+                judged[gn]["%s_%s" % (tg, lab)] = _judge(C.judge(P, sc, tg, ok, kk, lo, hi), tg)
+                judged[gn]["momentum_%s_%s" % (tg, lab)] = _judge(C.judge(P, mom, tg, ok, kk, lo, hi), tg)
+        y = C.judge(P, sc, "fwd1", ok, kk, "2003-01", "9999")
+        yearly[gn] = y["years"] if y else []
+        odds[gn] = {tg: C.beat_odds(P, sc, ok, tg) for tg in ("fwd1", "fwd3")}
+    ok = P["ok"][:, -1] & np.isfinite(today)
+    row = np.flatnonzero(ok)
+    F = np.column_stack([P["feats"][x][row, -1] for x in use["live"]["n"] if x in names]).astype(np.float32)
+    con = bst.predict(F, pred_contrib=True)[:, :-1]
+    con = con - con.mean(0)                                           # against the average name of the day
+    out = {}
+    for gn in groups:
+        mem = groups[gn][row, -1]
+        r = row[mem]
+        if not len(r):
+            continue
+        o = np.argsort(-today[r], kind="mergesort")
+        pl = np.empty(len(r))
+        pl[o] = 1 - np.arange(len(r)) / max(len(r) - 1, 1)
+        cc = con[mem]
+
+        def one(q, up):
+            i = r[q]
+            od = {tg: 1 / (1 + np.exp(-(a + bb * (pl[q] - .5) / sd))) for tg, (a, bb, sd) in odds[gn].items()}
+            w = [names[z] for z in np.argsort(-cc[q] if up else cc[q])[:3]]
+            return {"t": P["names"][i], "name": P["title"][i], "sector": P["sector"][i] if kind == "stocks" else None, "odds1": r4(od["fwd1"]), "odds3": r4(od["fwd3"]), "why": w,
+                    "member": bool(P["member"][i, -1])}
+        out[gn] = {"n": len(r), "up": [one(q, True) for q in o[:25]], "down": [one(q, False) for q in o[::-1][:25]]}
+    use_all = np.abs(con).mean(0)
+    lean = sorted(((nm, float(v)) for nm, v in zip([x for x in use["live"]["n"] if x in names], use_all)), key=lambda z: -z[1])
+    tot = sum(v for _, v in lean) or 1
+    priv = {"names": [P["names"][i] for i in row], "score": [round(float(today[i]), 6) for i in row], "momentum": [None if not np.isfinite(mom[i, -1]) else round(float(mom[i, -1]), 4) for i in row],
+            "group": ["S&P 500" if P["member"][i, -1] else "others" for i in row] if kind == "stocks" else ["all"] * len(row)}
+    log(kind, "today", len(row), "names;", what)
+    return {"as_of": P["as_of"], "groups": out, "judged": judged, "years": yearly, "leaned": [[a, round(v / tot, 3)] for a, v in lean[:10]], "month": P["months"][last]}, priv, (P["bank"], P["as_of"], P["since"])
+
+
+def _ic(s, f, ok):
+    a = np.flatnonzero(ok & np.isfinite(s) & np.isfinite(f))
+    if len(a) < 30:
+        return np.nan
+    rk = lambda z: np.argsort(np.argsort(z))  # noqa: E731
+    return np.corrcoef(rk(s[a]), rk(f[a]))[0, 1]
+
+
+def _judge(j, tg):
+    if not j:
+        return None
+    k = np.sqrt(3) if tg == "fwd3" else 1.0          # three-month outcomes counted monthly tell the same story up to three times
+    o = {"months": j["months"], "order": r4(j["ic"]), "order_t": round(j["ic_t"] / k, 1), "beat": r4(j["beat"])}
+    if j.get("top"):
+        o.update(top=j["top"]["net_ann"], all=j["top"]["base_ann"], t=j["top"]["t"], low=j["low"]["net_ann"], turnover=j["top"]["turnover_m"], top_worst=j["top"]["net_worst"], all_worst=j["top"]["base_worst"])
+    return o
+
+
+W = {}
+
+
+def main():
+    dry, force = "dry" in sys.argv, "force" in sys.argv
+    now = datetime.now(timezone.utc)
+    spy = sources.bank("risk", "SPY")
+    as_of = max(r[0] for r in spy)[:10]
+    prev = S.get(DOC) or {}
+    if prev.get("as_of") == as_of and prev.get("version") == VERSION and not (dry or force):
+        log("the day", as_of, "is already done")
+        return 0
+    P = T.gather(newest=True, log=lambda *a: None)
+    as_of, last = P["as_of"], int(P["days"][-1])
+    W.update(P=P, cols=["%s|%s" % x for x in P["names"]])
+    ix = {n: i for i, n in enumerate(W["cols"])}
+    log("gathered: %d readings, %d columns, %d days to %s" % (len(P["ser"]), P["X"].shape[1], len(P["days"]), as_of))
+    if len(P["ser"]) < 0.8 * (prev.get("readings") or 0):
+        log("STOP: far fewer readings than last time (%d against %d); nothing is changed" % (len(P["ser"]), prev["readings"]))
+        return 1
+    ts = W["ts"] = T.macro_targets(P)
+    stand, new = S.get(STAND, S.PRIVATE) or {}, {}
+    # ---- grade what has matured
+    done = S.get(GRADES, S.PRIVATE) or {}
+    keys = sorted(k for k in S.names(S.PRIV + "calls/") if k.endswith(".json"))
+    ledger = [d for d in (S.get(k, S.PRIVATE) for k in keys) if d]
+    n0 = len(done)
+    pub = [d["public"] for d in ledger]
+    G.macro(P, pub, done)
+    G.markets(P, pub, done)
+    _, live = G.summary(done)
+    log("graded %d new" % (len(done) - n0))
+    news = {"as_of": as_of, "learning": []}
+    # ---- risk, liquidity, plumbing: every recipe on every past year
+    ids, own, vol, fwd = A.own(P)
+    W.update(ids=ids, vol=vol, fwd=fwd)
+    plans, recs = T.plans(), {i: {} for i in range(len(ts))}
+    ctx = multiprocessing.get_context("fork")
+    with ctx.Pool(4) as pool:
+        orders = [pool.apply_async(order_job, (w,)) for w in (False, True)]
+        for (_, i, j), r in pool.imap_unordered(macro_job, [("recipe", i, j) for i in range(len(ts)) for j in range(len(plans))]):
+            if r:
+                recs[i][j] = r
+        osc, osw = (x.get() for x in orders)
+    recs = {i: [r[j] for j in sorted(r)] for i, r in recs.items()}
+    log("recipes tested", sum(len(r) for r in recs.values()))
+    tries = len(ts) * len(plans) + OTHER_TRIES
+    recipe = {}
+    for i, t in enumerate(ts):
+        cur = (stand.get(t["id"]) or {}).get("recipe")
+        nxt = V.challenge(recs[i], cur, t["y"], P["days"], live.get(t["id"], {})) if cur else None
+        recipe[i] = nxt or cur or V.first_recipe(recs[i])
+    pick = lambda i, rc: next(r for r in recs[i] if [r["method"], r["inputs"]] == list(rc))  # noqa: E731
+    W["raw"] = {i: pick(i, recipe[i])["raw"] for i in recipe}
+    with ctx.Pool(4) as pool:
+        fresh = {i: v for (_, i, _), v in pool.imap_unordered(macro_job, [("teach", i, tuple(recipe[i])) for i in recipe])}
+    log("new versions taught")
+    macro, hist = [], {}
+    fri = np.array([(d - Q.dn("1993-01-08")) % 7 == 0 for d in P["days"]])
+    for i, t in enumerate(ts):
+        rec, v = pick(i, recipe[i]), fresh[i]
+        old = stand.get(t["id"])
+        cur = S.get(old["at"], S.PRIVATE) if old else None
+        a_new, n_ex = V.exam(v, P["X"], ix, t["y"], P["days"], t["h"], last) if v else (None, 0)
+        a_old = V.exam(cur, P["X"], ix, t["y"], P["days"], t["h"], last)[0] if cur else None
+        if v:
+            v.update(id=t["id"], made=as_of, recipe=recipe[i])
+        if v and (a_old is None or (a_new is not None and a_new <= a_old + 1e-9)):
+            use, what = v, "first" if not cur else "new"
+            new[t["id"]] = v
+        elif cur:
+            use, what = cur, "kept"
+        else:
+            continue
+        news["learning"].append({"id": t["id"], "what": what, "exam_new": r4(a_new), "exam_old": r4(a_old), "days": n_ex, "lessons": v["live"]["lessons"] if v else None, "in_use": use["made"], "better": "lower"})
+        x = P["X"][-1:]
+        p = float(L.to_odds(use["live"]["cal"], M.run(use["live"]["model"], x, ix))[0])
+        base = float(np.nanmean(t["y"]))
+        st = V.standing(rec["unseen"], len(ts) * len(plans))
+        rival = next(r for r in recs[i] if r["method"] == T.OWN)
+        best_ai = max((r for r in recs[i] if r["method"] != T.OWN and r["dev"]), key=lambda r: r["dev"]["skill"], default=pick(i, ["both together", "without the web"]))
+        trial = {}
+        for r in recs[i]:                                          # what each recipe would say today, kept so that they can be graded too
+            z = r["p"][-1]
+            if np.isfinite(z):
+                trial["%s | %s" % (r["method"], r["inputs"])] = r4(z)
+        trial["%s | %s" % tuple(recipe[i])] = r4(p)
+        w1, w0 = (next((r for r in recs[i] if [r["method"], r["inputs"]] == ["both together", q]), None) for q in ("everything", "without the web"))
+        macro.append({"id": t["id"], "area": t["area"], "name": t["name"], "h": t["h"], "until": Q.ds(last + t["h"]), "now": r4(t["now"]), "odds": r4(p if st != "none" else base), "model": r4(p), "base": r4(base),
+                      "rival": r4(rival["p"][-1]), "standing": st, "recipe": recipe[i], "bar": r4((t["words"] or {}).get("bar", np.nan)), "dev": small(rec["dev"]), "unseen": small(rec["unseen"]),
+                      "rival_unseen": small(rival["unseen"]), "ai_unseen": dict(small(best_ai["unseen"]) or {}, recipe=[best_ai["method"], best_ai["inputs"]]),
+                      "beats_rival": small(L.better(rec["p"], rival["p"], t["y"], P["days"], L.UNSEEN, 2100, 26)) if rec is not rival else None,
+                      "web": small(L.better(w1["p"], w0["p"], t["y"], P["days"], L.UNSEEN, 2100, 26)) if w1 and w0 else None,
+                      "leaned": M.leaned(M.why(use["live"]["model"], x[0], ix), P["ser"]), "trial": trial, "version": use["made"]})
+        k = np.flatnonzero(np.isfinite(rec["p"]) & fri)
+        hist[t["id"]] = {"name": t["name"], "d0": int(P["days"][k[0]]), "p": [round(float(z), 3) for z in rec["p"][k]], "b": [round(float(z), 3) for z in rec["base"][k]],
+                         "y": [None if not np.isfinite(z) else int(z) for z in t["y"][k]], "step": [int(z) for z in np.diff(P["days"][k], prepend=P["days"][k[0]])]}
+    # ---- the asset classes
+    cw = {False: osc, True: osw}
+    jd = lambda s, lo, hi: A.judge_order(ids, s[:, fri], fwd[28][:, fri], P["days"][fri], 28, lo, hi)  # noqa: E731
+    od = {"dev": {}, "unseen": {}}
+    for lab, lo, hi in (("dev", 2003, 2010), ("unseen", 2011, 2100)):
+        od[lab] = {"ai": small(jd(osc, lo, hi)), "ai_web": small(jd(osw, lo, hi)), "momentum": small(jd(own[:, :, 3], lo, hi))}
+    web_order = (od["dev"]["ai_web"] or {}).get("ic", -1) > (od["dev"]["ai"] or {}).get("ic", -1)
+    rc = (stand.get("assets") or {}).get("recipe") or [ORDER, "everything" if web_order else "without the web"]
+    cols = list(range(P["X"].shape[1])) if rc[1] == "everything" else T.pick(P, "without the web")
+    v = order_version(P, ids, vol, fwd[28], cols, last)
+    v.update(id="assets", made=as_of, recipe=rc)
+    old = stand.get("assets")
+    cur = S.get(old["at"], S.PRIVATE) if old else None
+    a_new, a_old = order_exam(v["exam"], P, ids, ix, fwd[28], last), order_exam(cur["exam"], P, ids, ix, fwd[28], last) if cur else None
+    use, what = (v, "first" if not cur else "new") if a_old is None or (a_new or -1) >= a_old - 1e-9 else (cur, "kept")
+    if use is v:
+        new["assets"] = v
+    news["learning"].append({"id": "assets", "what": what, "exam_new": r4(a_new), "exam_old": r4(a_old), "in_use": use["made"], "better": "higher"})
+    s = order_scores(use["live"], ids, P["X"][-1:], ix)[:, 0]
+    bill = P["ser"]["fred:DTB3"].at(P["days"], 20) / 100
+    meta = {a[0]: a for a in sources.ASSETS}
+    Xl, assets, held = np.nan_to_num(M._take(use["live"], P["X"][-1:], ix))[0], [], {28: [], 91: []}
+    for i, a in enumerate(ids):
+        if not np.isfinite(s[i]):
+            continue
+        m = use["live"]["m"][a]
+        push = dict(zip(use["live"]["n"], (Xl - M._f(m["mu"])) * M._f(m["w"])))
+        row = {"id": a, "name": meta[a][1], "cls": meta[a][2], "score": r4(s[i]), "momentum": r4(own[i, -1, 3]), "vol": r4(vol[i, -1]), "bands": {}, "usual": {}, "leaned": M.leaned(push, P["ser"], 4)}
+        for h in (28, 91):
+            b = A.ranges(P["px"][a], P["days"], fwd[h][i], h)
+            if np.isfinite(b["lo"]) and np.isfinite(b["hi"]):
+                row["bands"][str(h)] = [r4(b["lo"]), r4(b["hi"])]
+                if b.get("n"):
+                    held[h].append((b["held"], b["plain_held"], b["gain"], b["luck"] or 1))
+            e = fwd[h][i]
+            j = np.isfinite(e)
+            if j.sum() > 200:
+                row["usual"][str(h)] = r4(np.mean(e[j] > bill[j] * h / 365))
+        assets.append(row)
+    assets.sort(key=lambda r: -r["score"])
+    for k, r in enumerate(assets):
+        r["place"] = k + 1
+    order_st = V.standing({"skill": od["unseen"]["ai"]["ic"], "luck": od["unseen"]["ai"]["ic_luck"]}, 14) if od["unseen"]["ai"] else "none"
+    bands = {str(h): {"markets": len(z), "held": r4(np.mean([x[0] for x in z])), "plain_held": r4(np.mean([x[1] for x in z])), "gain": r4(np.mean([x[2] for x in z])),
+                      "better_on": int(sum(x[2] > 0 for x in z)), "clear_on": int(sum(x[2] > 0 and x[3] < .05 for x in z))} for h, z in held.items() if z}
+    log("markets ordered:", what, od["unseen"], bands)
+    # ---- stocks and funds
+    parts, priv = {}, {}
+    for kind in ("stocks", "funds"):
+        parts[kind], priv[kind], (bank, day, since) = names_part(kind, stand, new, news)
+        G.names(kind, bank, day, since, [(d["public"]["names_as_of"].get(kind) or d["public"]["as_of"], d.get(kind)) for d in ledger], done)
+    # ---- publish: the day's predictions first, once
+    call = {"as_of": as_of, "made": now.isoformat(timespec="seconds"), "names_as_of": {k: p["as_of"] for k, p in parts.items()},
+            "macro": [{k: m[k] for k in ("id", "name", "area", "h", "until", "odds", "model", "base", "rival", "standing", "recipe", "bar", "trial", "version")} for m in macro],
+            "assets": [{k: a[k] for k in ("id", "score", "place", "momentum", "bands", "usual")} for a in assets],
+            "stocks": {g: {w: [[x["t"], x["odds1"], x["odds3"]] for x in v[w]] for w in ("up", "down")} for g, v in parts["stocks"]["groups"].items()},
+            "funds": {g: {w: [[x["t"], x["odds1"], x["odds3"]] for x in v[w]] for w in ("up", "down")} for g, v in parts["funds"]["groups"].items()}}
+    graded, _ = G.summary(done)
+    book = S.get(LOG, S.PRIVATE) or []
+    if not any(x["as_of"] == as_of for x in book):
+        book.append({"as_of": as_of, "at": now.isoformat(timespec="seconds"), "learning": news["learning"], "new": sorted(new), "readings": len(P["ser"])})
+    first = min([c["as_of"] for c in pub] + [as_of])
+    doc = {"version": VERSION, "at": now.isoformat(timespec="seconds"), "as_of": as_of, "readings": len(P["ser"]), "columns": P["X"].shape[1], "lessons_from": Q.ds(P["days"][0]), "days": int(len(P["days"])),
+           "groups": sorted(([M.GROUPS.get(g, g), int(n)] for g, n in zip(*np.unique([s.group for s in P["ser"].values()], return_counts=True))), key=lambda z: -z[1]),
+           "macro": macro, "assets": assets, "order": dict(od, standing=order_st, recipe=rc, version=use["made"]), "bands": bands, "stocks": parts["stocks"], "funds": parts["funds"],
+           "tries": tries, "learning": news["learning"], "log": book[-60:], "web": {"sources": [dict(s, read=sum(k.startswith(s["id"]) for k in P["ser"])) for s in web.SOURCES]},
+           "live": {"first": first, "calls": len(set([c["as_of"] for c in pub] + [as_of])), "first_grade": Q.ds(Q.dn(first) + 28), "graded": graded,
+                    "groups": {k: v for k, v in sorted(done.items()) if k.startswith(("assets", "stocks", "funds"))}},
+           "missing": P["notes"][:40], "call_file": "/" + CALLS % as_of}
+    for m in macro:
+        log("%-46s %s odds %s model %s usual %s | %s | unseen %s | rival %s | exam %s" % (m["name"], m["standing"], m["odds"], m["model"], m["base"], "/".join(m["recipe"]), m["unseen"] and (m["unseen"]["skill"], m["unseen"]["luck"]),
+            m["rival_unseen"] and m["rival_unseen"]["skill"], next(x for x in news["learning"] if x["id"] == m["id"])))
+        log("     leaned", m["leaned"]["groups"][:4], m["leaned"]["readings"][:4], "web", m["web"])
+    log("order", [(a["id"], a["score"], a["bands"].get("28")) for a in assets])
+    for k, p in parts.items():
+        log(k, p["as_of"], {g: v for g, v in p["judged"].items()}, p["leaned"][:6])
+        for g, v in p["groups"].items():
+            log("  ", g, "up", [(x["t"], x["odds1"], x["odds3"], x["why"][:2]) for x in v["up"][:8]], "down", [(x["t"], x["odds1"], x["odds3"], x["why"][:2]) for x in v["down"][:8]])
+    if dry:
+        log("dry run: nothing written")
+        return 0
+    if S.put(PCALLS % as_of, {"public": call, "stocks": priv["stocks"], "funds": priv["funds"]}, S.PRIVATE, once=True):
+        S.put(CALLS % as_of, call, max_age=86400, once=True)
+    else:                                            # the day was published before: the page keeps showing what was published
+        was = (S.get(PCALLS % as_of, S.PRIVATE) or {}).get("public") or {}
+        for part in ("macro", "assets"):
+            by = {x["id"]: x for x in was.get(part) or []}
+            for x in doc[part]:
+                x.update({k: v for k, v in (by.get(x["id"]) or {}).items() if k not in ("name", "area")})
+        doc["assets"].sort(key=lambda r: r["place"])
+    for k, v in new.items():
+        at = S.PRIV + "versions/%s/%s.json" % (k, as_of)
+        S.put(at, v, S.PRIVATE, once=True)
+        stand[k] = {"at": at, "made": as_of, "recipe": v["recipe"]}
+    S.put(GRADES, done, S.PRIVATE)
+    S.put(LOG, book, S.PRIVATE)
+    S.put(STAND, stand, S.PRIVATE)
+    S.put(HIST, {"as_of": as_of, "macro": hist}, max_age=3600)
+    S.put(DOC, doc)
+    log("published", as_of, "next", (now + timedelta(days=1)).date())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
