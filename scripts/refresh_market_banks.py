@@ -268,7 +268,14 @@ def refresh_series_cache(s3, sym, t, bkey, rows, label, dry_run=False, whole=Fal
         if not isinstance(c.get("obs"), list) or not c["obs"]:
             continue
         last = c["obs"][-1][0]
-        if whole and str(c.get("source") or "").endswith(bkey) and isinstance(c.get("ohlc"), list):
+        src = str(c.get("source") or "")
+        own = isinstance(c.get("ohlc"), list) and (src.endswith(bkey) or src.startswith("warehouse:tv-bars"))
+        if own and not whole and not utc:      # a copy left on the share count of before a split (EMBJ) is out of step with its bank
+            held = {day_of(r): r[4] for r in rows[-400:]}
+            whole_here = any(x[1] and x[0] in held and abs(held[x[0]] / x[1] - 1) > 0.05 for x in c["obs"][-300:])
+        else:
+            whole_here = whole
+        if own and whole_here:
             c["ohlc"] = [[datetime.fromtimestamp(r[0], tz=timezone.utc).strftime("%Y-%m-%d") if utc else day_of(r)] + list(r[1:5]) + [r[5] if len(r) > 5 else None] for r in rows]
             c["obs"] = [[x[0], x[4]] for x in c["ohlc"]]
             c["bar_sources"] = [label] * len(rows)

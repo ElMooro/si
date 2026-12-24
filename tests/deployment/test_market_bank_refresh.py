@@ -83,6 +83,26 @@ class T(unittest.TestCase):
         self.assertEqual(m.coin_rows({"bars": bank["bars"][:40] + rows}, coin, day(59).strftime("%Y-%m-%d")), ([], "current"))
         self.assertEqual(m.coin_rows(bank, [[r[0]] + [x * 2 for x in r[1:]] for r in coin], "2027-01-01")[0], [])
 
+    def test_a_saved_answer_out_of_step_with_its_bank_is_written_again(self):
+        import hashlib, io, json
+        days = ["2026-10-%02d" % d for d in (5, 6, 7, 8, 9)]
+        rows = [[m.session_ts(d), 25, 26, 24, 25 + i, 9] for i, d in enumerate(days)]
+        old = [[d, 100, 104, 96, 100 + 4 * i, 2] for i, d in enumerate(days[:3])] + [[d, 25, 26, 24, 28 + i, 9] for i, d in enumerate(days[3:])]
+        doc = {"id": "EMBJ", "source": "warehouse:tv-bars (banked just now)", "ohlc": old, "obs": [[x[0], x[4]] for x in old]}
+        h = hashlib.sha1(b"EMBJ").hexdigest()
+        put = {}
+
+        class S3:
+            def get_object(self, Bucket, Key):
+                if Key != "data/series-cache/%s/%s.json" % (h[:2], h):
+                    raise KeyError(Key)
+                return {"Body": io.BytesIO(json.dumps(doc).encode())}
+
+            def put_object(self, **k):
+                put[k["Key"]] = json.loads(k["Body"])
+        self.assertEqual(m.refresh_series_cache(S3(), "US:EMBJ", "EMBJ", "x/US__EMBJ.json.gz", rows, "bank"), ["EMBJ"])
+        self.assertEqual([x[1] for x in list(put.values())[0]["obs"]], [25, 26, 27, 28, 29])
+
     def test_identity_guard_and_invalid_rows(self):
         s = {"2026-10-05": {"AAPL": {"o": 33, "h": 34, "l": 32, "c": 33.3, "v": 1}}}
         rows, why = m.plan_append(BANK, s, "AAPL")
