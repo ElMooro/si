@@ -979,7 +979,7 @@ function qCalendarHtml() {
     ['page', '/econ-calendar.html', 'Economic calendar'], ['page', '/economic-surprise.html', 'Economic surprise index'],
     ['page', '/catalyst-calendar.html', 'Catalyst calendar'], ['page', '/earnings.html', 'Earnings calls and the earnings desk'],
     ['page', '/earnings-season.html', 'S&P 500 earnings season'], ['page', '/corp-calendar.html', 'Dividends, splits and IPOs'],
-    ['page', '/opex-calendar.html', 'Options expiry calendar'], ['desk', 'calendar', 'Calendar desk on the chart']]);
+    ['page', '/flow-dates.html?part=opex-calendar', 'Options expiry calendar'], ['desk', 'calendar', 'Calendar desk on the chart']]);
   return ctagListsHtml() + cal + earn + links;
 }
 // News: the stock on the chart first when it has headlines, then the market's newest headlines, then the news pages.
@@ -992,9 +992,9 @@ function qNewsHtml() {
   const mkt = sectionHtml('_qnews', 'Market headlines', 'news', [], { keepEmpty: true, open: true, count: items.length,
     top: (items.length ? items.map(row).join('') : '<div class="wsub quiet">Headlines are still loading.</div>') + (N.generated ? `<div class="wsub quiet">News engine read ${esc(ago(N.generated))}. Each headline opens in your browser.</div>` : '') });
   const links = qLinks('_qnews-links', 'News pages', 'page', [
-    ['page', '/news-tape.html', 'News tape: busiest names today'], ['page', '/news.html', 'News flow'],
-    ['page', '/analyst-actions.html', 'Analyst upgrades and downgrades'], ['page', '/finviz.html', 'Finviz news and signals'],
-    ['page', '/hot-stocks.html', 'Retail flow and sentiment'], ['page', '/earnings.html', 'Earnings calls, listen live']]);
+    ['page', '/news-tape.html', 'News tape: busiest names today'], ['page', '/news-tape.html?part=news', 'News flow'],
+    ['page', '/analyst-actions.html', 'Analyst upgrades and downgrades'], ['page', '/finviz-signals.html?part=finviz', 'Finviz news and signals'],
+    ['page', '/retail-flow.html?part=more', 'Retail flow and sentiment'], ['page', '/earnings.html', 'Earnings calls, listen live']]);
   return mine + mkt + links;
 }
 // Stock scanner: the S&P 500 screens from Watch, the smart money boards, then every scanner page and desk.
@@ -1007,8 +1007,8 @@ function qScannerHtml() {
     ['page', '/momentum-map.html', 'Momentum map'], ['desk', 'volatility', 'Volatility and price spread'],
     ['desk', 'accum', 'Accumulation'], ['desk', 'dist', 'Distribution'], ['desk', 'reversal', 'Early reversals'], ['desk', 'bottom', 'Bottom desk'],
     ['page', '/finviz-signals.html', 'Finviz signals'], ['page', '/equity-confluence.html', 'Confluence radar'],
-    ['page', '/fortress.html', 'Fortress coil: holds up in a dump'], ['page', '/options-scanner.html', 'Options scanner'],
-    ['page', '/buyback-scanner.html', 'Buyback filings']]);
+    ['page', '/fortress.html', 'Fortress coil: holds up in a dump'], ['page', '/options.html?part=options-scanner', 'Options scanner'],
+    ['page', '/buybacks.html?part=buyback-scanner', 'Buyback filings']]);
   return scr + boardsSectionHtml() + links;
 }
 // Stock analysis: what the engines say about the stock on the chart, then research pages, opened on that stock where the page takes one.
@@ -1018,14 +1018,14 @@ function qAnalysisHtml() {
   const on = sym ? ' on ' + sym : '';
   const quick = sym ? `<div class="wfoot qan-top"><button data-href="/why.html?ticker=${encodeURIComponent(sym)}" class="evl" title="Research desk on ${esc(sym)}">Research desk</button>` +
     `<button data-href="/compare.html?tickers=${encodeURIComponent(sym + ',SPY')}" class="evl" title="${esc(sym)} against the S&P 500">Against S&amp;P 500</button>` +
-    `<button data-href="/ticker.html?s=${encodeURIComponent(sym)}" class="evl" title="Ticker page on ${esc(sym)}">Ticker page</button></div>` : '';
+    `<button data-href="/symbol.html?s=${encodeURIComponent(sym)}" class="evl" title="Ticker page on ${esc(sym)}">Ticker page</button></div>` : '';
   const links = qLinks('_qan-links', 'Research' + on, 'analysis', [
     ['page', sym ? '/why.html?ticker=' + encodeURIComponent(sym) : '/why.html', 'Research desk' + on],
-    ['page', sym ? '/ticker.html?s=' + encodeURIComponent(sym) : '/ticker.html', 'Ticker page' + on],
+    ['page', sym ? '/symbol.html?s=' + encodeURIComponent(sym) : '/symbol.html', 'Ticker page' + on],
     ['page', sym ? '/compare.html?tickers=' + encodeURIComponent(sym + ',SPY') : '/compare.html', sym ? sym + ' against the S&P 500' : 'Compare tickers'],
     ['page', '/fundamentals-history.html', 'Fundamentals history'], ['page', '/valuations.html', 'Valuations: cheap vs expensive'],
-    ['page', '/statement-research.html', 'Financial statements'], ['desk', 'insiders', 'Insiders desk'],
-    ['page', '/institutional-money.html?tab=insiders', 'Insider buys and sales'], ['page', '/short-interest-research.html', 'Short interest'],
+    ['page', '/forensic.html', 'Financial statements'], ['desk', 'insiders', 'Insiders desk'],
+    ['page', '/institutional-money.html?tab=insiders', 'Insider buys and sales'], ['page', '/squeeze.html?part=short-interest-research', 'Short interest'],
     ['page', '/analyst-actions.html', 'Analyst actions'], ['desk', 'eva', 'Economic value added'], ['desk', 'research', 'Research desk on the chart']]);
   return quick + read + links;
 }
@@ -1038,19 +1038,19 @@ const STRATEGY_PAGES = [
   ['page', '/katlin.html', 'Katlin buy desk'], ['page', '/fortress.html', 'Fortress coil: holds up in a dump'],
   ['desk', 'bottom', 'Bottom desk'], ['page', '/trend-turns.html', 'Trend turns'],
   ['page', '/strategy-backtest.html', 'Strategy backtest: test a rule on any symbol'],
-  ['page', '/strategy-portfolio.html', 'Strategy portfolio: proven strategies combined'],
-  ['page', '/proven-portfolio.html', 'Proven-edge portfolio'],
+  ['page', '/live-scorecard.html?part=strategy-portfolio', 'Strategy portfolio: proven strategies combined'],
+  ['page', '/live-scorecard.html?part=proven-portfolio', 'Proven-edge portfolio'],
   ['page', '/portfolio-builder.html', 'Portfolio builder: risk parity, risk budgets'],
   ['page', '/factor-model.html', 'Factor model: value, momentum, quality'],
   ['page', '/hf-crowding.html', 'Hedge fund crowding'],
   ['page', '/systematic-flows.html', 'Systematic flows: trend funds, vol control'],
   ['page', '/dealer-gamma.html', 'Dealer gamma: flip, call and put walls'],
-  ['page', '/stat-arb.html', 'Pairs and baskets scanner'], ['page', '/pairs-arb.html', 'Pairs desk'],
+  ['page', '/stat-arb.html', 'Pairs and baskets scanner'], ['page', '/stat-arb.html?part=pairs-arb', 'Pairs desk'],
   ['page', '/event-desk.html', 'Event-driven: mergers, index adds, spin-offs'],
-  ['page', '/pead-signals.html', 'After-earnings drift signals'],
+  ['page', '/earnings.html?part=pead-signals', 'After-earnings drift signals'],
   ['page', '/carry-trade.html', 'Carry trade and unwind risk'],
-  ['page', '/rotation-radar.html', 'Rotation radar'], ['page', '/top-signals.html', 'Top signals'],
-  ['page', '/signal-scorecard.html', 'Signal scorecard: how each signal did'],
+  ['page', '/altseason.html?part=rotation-radar', 'Rotation radar'], ['page', '/market-extremes.html?part=top-signals', 'Top signals'],
+  ['page', '/accuracy.html?part=signal-scorecard', 'Signal scorecard: how each signal did'],
   ['page', '/strategist.html', 'The strategist: whole-fleet read'],
 ];
 function qStrategiesHtml() { return qLinks('_qstrat-links', 'Strategies', 'strategy', STRATEGY_PAGES); }

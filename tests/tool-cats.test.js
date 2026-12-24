@@ -13,6 +13,7 @@ test("the site and the Windows app carry the same tools category file", () => {
   assert.strictEqual(read("jh-tool-cats.js"), read("desktop/src/shared/toolcats.js"));
 });
 
+const FOLDED = { pages: JSON.parse(read("config/folded-pages.json")).pages, parts: JSON.parse(read("config/folded-parts.json")).parts };
 test("thirteen tools categories, each with its own colour and icon, and every link is a real page and section", () => {
   assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy", "t-curves", "t-qend"]);
   assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 13);
@@ -21,7 +22,8 @@ test("thirteen tools categories, each with its own colour and icon, and every li
     assert.ok(c.links.length >= 6, c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);
     for (const [href, title] of c.links) {
-      const [file, hash] = href.replace(/^\//, "").split("#");
+      const [there, hash] = href.replace(/^\//, "").split("#"), [file, part] = there.split("?part=");
+      if (part) assert.ok(Object.entries(FOLDED.pages).some(([old, to]) => to === "/" + there && FOLDED.parts[old].id === part), href + " is a part of that page");
       assert.ok(fs.existsSync(path.join(root, file)), href + " exists");
       if (hash) assert.match(read(file), new RegExp('id="' + hash + '"'), href + " section exists");
       assert.ok(title && title.length < 70, title);

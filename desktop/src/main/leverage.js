@@ -47,7 +47,7 @@ function leverageFrom(doc) {
     month: str(m.month), debtB: num(m.debt_b), yoyPct: num(m.yoy_pct), yoyB: num(m.yoy_b), momPct: num(m.mom_pct), momB: num(m.mom_b),
     pace: str(m.pace), rank: num(m.yoy_rank), level: Math.max(0, Math.min(4, num(m.level) || 0)), since: str(m.since),
     record: m.record || null, offRecord: num(m.off_record_pct), why: (m.why || []).map(str).filter(Boolean),
-    spark: (m.series || []).slice(-120).map(r => num(r[1])).filter(v => v != null), href: '/leverage.html',
+    spark: (m.series || []).slice(-120).map(r => num(r[1])).filter(v => v != null), href: '/credit-desk.html?part=leverage',
   } : null;
   const t = doc.three_x || {};
   const bull = side(doc, 'bull'), bear = side(doc, 'bear');

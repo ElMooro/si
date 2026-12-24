@@ -22,6 +22,9 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*(?:/index)?\.html$")
 HOME = "/institutional-money.html"
 TO = re.compile(r"^/[a-z0-9-]+\.html(?:\?[a-z]+=[a-z0-9-]+)?$")
 
+# scripts that hold lists of pages to open: there a page's address stands alone in quotes, not in a link
+LISTS = {"jh-chart-bbgo.js", "jh-chart-tvrail.js", "cmdk.js", "jh-moved-pages.js", "jh-tool-cats.js", "jh-stopped-files.js", "regime-ribbon.js", "ai-alerts-cockpit-kit.js"}
+
 STUB = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Moved to %(label)s · JustHodl.AI</title>
@@ -57,6 +60,12 @@ def title(path):
 
 def stub(to, label):
     return STUB % {"to": to, "canon": to.split("?")[0], "label": label}
+
+
+def relist(text, pages):
+    """"/old.html" standing alone in quotes, in a file of LISTS; a key ("...":) or the start of a longer address stays."""
+    names = {"/" + old: new for old, new in pages.items()}
+    return re.sub(r"""(["'])(/[a-z0-9_/-]+\.html)(\1)(?!\s*[:+])""", lambda m: m.group(1) + names.get(m.group(2), m.group(2)) + m.group(3), text)
 
 
 def relink(text, pages):
@@ -210,6 +219,8 @@ def main(site, step=""):
             continue
         text = raw.decode("utf-8", errors="surrogateescape")
         new = relink(text, pages)
+        if path.name in LISTS and path.parent == site:
+            new = relist(new, pages)
         if new != text:
             links += 1
             path.write_bytes(new.encode("utf-8", errors="surrogateescape"))

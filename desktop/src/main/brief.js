@@ -170,7 +170,7 @@ function eightKRow(doc, t) {
     value: `${list.length} filing${list.length === 1 ? '' : 's'}`,
     sub: items.slice(0, 3).map(i => `${i} ${str(labels[i]) || ''}`.trim()).join(' · '),
     tip: list.map(x => `${str(x.filed_at).slice(0, 10)} items ${(x.items || []).join(', ')}: ${str(x.headline).replace(/\s+/g, ' ').slice(0, 160)}`).join('\n'),
-    href: '/8k-items.html', asOf: str(list[0].filed_at).slice(0, 10),
+    href: '/filing-activity.html?part=8k-items', asOf: str(list[0].filed_at).slice(0, 10),
   };
 }
 // The next earnings date (or one just reported) from the catalyst calendar.

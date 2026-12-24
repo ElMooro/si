@@ -37,7 +37,7 @@ test('every part says what it answers, has its picture, and names documents of i
 test('the build step forwards, relinks and unlists, and leaves everything else as it was', () => {
   const site = fs.mkdtempSync(path.join(os.tmpdir(), 'fold-'));
   try {
-    for (const old of [...new Set([...Object.keys(pages), ...Object.values(pages).map(t => t.split('?')[0].slice(1))]), 'sidebar.js', 'directory.html', 'site-catalog.json', 'brief.html', '13f.html', 'jh-chart-tvrail.js']) {
+    for (const old of [...new Set([...Object.keys(pages), ...Object.values(pages).map(t => t.split('?')[0].slice(1))]), 'sidebar.js', 'directory.html', 'site-catalog.json', 'brief.html', '13f.html', 'jh-chart-tvrail.js', 'jh-chart-bbgo.js', 'jh-moved-pages.js', 'cmdk.js']) {
       fs.mkdirSync(path.dirname(path.join(site, old)), { recursive: true });
       fs.copyFileSync(path.join(ROOT, old), path.join(site, old));
     }
@@ -64,6 +64,10 @@ test('the build step forwards, relinks and unlists, and leaves everything else a
     assert.ok(side.includes('"institutional-money.html"') && dir.includes('href="' + home + '"') && cat.includes(home));
     assert.ok(out('jh-chart-tvrail.js').includes('dark: ["Dark pool / ATS", "/institutional-money.html?tab=dark"]'), 'the chart\'s buttons open the new place');
     assert.doesNotThrow(() => new Function(side));
+    for (const f of ['jh-chart-bbgo.js', 'jh-chart-tvrail.js', 'cmdk.js', 'jh-moved-pages.js']) {
+      const text = out(f); assert.doesNotThrow(() => new Function(text), f);
+      for (const old of Object.keys(pages)) assert.ok(!new RegExp('["\']/' + old.replace('.', '\\.') + '["\'](?!\\s*[:+])').test(text), f + ' still opens ' + old);
+    }
     execFileSync('python3', [path.join(ROOT, 'scripts/fold_pages.py'), site, '--parts']);
     execFileSync('python3', [path.join(ROOT, 'scripts/fold_pages.py'), site, '--parts']);
     let n = 0;
