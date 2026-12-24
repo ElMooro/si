@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools; 2026-12-24 00:10 UTC: quarter-end and expiry), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools; 2026-12-24 00:10 UTC: quarter-end and expiry; 2026-12-24 01:57 UTC: Sharadar data), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -33,6 +33,7 @@
     buy: '<path d="M4 5h2l2.2 10h9.6L20 8H7.2"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M11 11l1.8 1.8L16 9.6"/>',
     curves: '<path d="M4 4v16h16"/><path d="M7 16.5C9.5 10.5 13.5 8 20 7"/><path d="M7 8.5c4 3.6 8 5.4 13 6"/>',
     qend: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 15.5h8M13.5 13l2.5 2.5-2.5 2.5"/>',
+    fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
   };
   var CATS = [
     /* Khalid, 2026-12-21 22:02 UTC: "Build all three": proven tools first, the ones that showed no edge in a reference group
@@ -245,7 +246,20 @@
         ["/flow-dates.html#s-hedge", "The big quarter-end hedge and its strikes"],
         ["/flow-dates.html#s-fund", "Overnight cash at quarter-ends"],
         ["/systematic-flows.html#s-cal", "Flow calendar: buybacks and systematic funds"],
-        ["/dealer-gamma.html", "Dealer gamma"]] }];
+        ["/dealer-gamma.html", "Dealer gamma"]] },
+    /* Khalid, 2026-12-24 01:57 UTC: "Make sure you put an icon for sharadar under go so i can review its data". */
+    { id: "t-shar", label: "Sharadar data", icon: "fin", rgb: "255,158,145", top: true,
+      tip: "The Sharadar bundle you pay for: every table, any stock or fund, prices, statements, insiders and big funds",
+      note: "The figures are licensed to you alone, so they open after you sign in.",
+      links: [
+        ["/sharadar.html#s-now", "The bank today: how fresh, how much, what is missing"],
+        ["/sharadar.html#s-board", "Every company and fund, S&P 500 first"],
+        ["/sharadar.html#s-one", "One ticker: prices, statements, insiders, funds"],
+        ["/sharadar.html#s-tables", "Every table: what it holds and since when"],
+        ["/sharadar.html#s-cover", "How much it covers, year by year since 1997"],
+        ["/sharadar.html#s-rows", "Raw rows of any table, and save them"],
+        ["/who-buys.html", "Who is buying: insiders and big funds, tested"],
+        ["/value-bands.html", "Valuation bands"]] }];
 
   function svg(name, cls) {
     return '<svg class="ic ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + (SVG[name] || SVG.target) + "</svg>";

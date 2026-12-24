@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sharadar Data · Every Table, Any Ticker · JustHodl.AI</title>
+<meta name="description" content="What the Sharadar bundle holds: every table, how far back it goes, rows, last update and anything missing. Prices, statements, insider trades and fund holders open to the owner after sign-in.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>&#129416;</text></svg>">
+<script src="/private-artifacts.js?v=20260909"></script>
+<style>
+
+:root{--bg:#000;--panel:#0b0b0b;--line:#262626;--line2:#383838;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--acc:#ff9e91;--up:#22c55e;--down:#ef4444}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1px;margin:0 0 8px;color:var(--acc)}
+h2{font-size:15px;color:var(--txt);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:60px}
+h2 .sub{font-size:12px;color:var(--dim);font-weight:400;margin-left:auto}
+section{scroll-margin-top:50px}
+.subtitle{color:var(--mute);font-size:13px;margin:0;max-width:1000px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-size:12.5px;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.sd-status{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:13px;color:var(--mute)}.sd-status b{color:var(--txt)}
+.sd-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sd-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.sd-tile span{display:block}.sd-tile .lbl{font-size:12.5px;color:var(--mute)}.sd-tile .big{font-family:var(--mono);font-size:19px;font-weight:700;margin:3px 0;color:var(--txt)}.sd-tile .say{font-size:12px;color:var(--dim)}
+.pos{color:var(--up)!important}.neg{color:var(--down)!important}.warn{color:#fcd34d!important}
+.sd-line{color:var(--mute);font-size:13.5px;line-height:1.65;margin:10px 0 0;max-width:1100px}.sd-line b{color:var(--txt)}
+.sd-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;align-items:center}.sd-chips button{background:#0b0b0b;color:var(--mute);border:1px solid var(--line2);border-radius:14px;padding:4px 12px;font-size:12.5px;cursor:pointer}.sd-chips button.on{color:#000;background:var(--acc);border-color:var(--acc)}
+.sd-gap{width:12px}.sd-key{font-size:12.5px;color:var(--mute)}.sd-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 6px 0 4px}
+.sd-in{background:#0b0b0b;color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;font:13px var(--mono);color-scheme:dark;max-width:100%}
+.sd-see,.sd-go{background:none;color:var(--acc);border:1px solid var(--line2);border-radius:6px;padding:4px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap}.sd-see:hover{border-color:var(--acc)}.sd-go{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600;padding:7px 16px}
+.sd-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+.sd-tbl{width:100%;border-collapse:collapse;font-size:13px}.sd-tbl th{font-size:11.5px;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel);white-space:nowrap;font-weight:500}.sd-tbl th small{display:block;color:#6b6b6b}
+.sd-tbl th button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.sd-tbl th button.on{color:var(--acc)}.sd-tbl .num,.sd-tbl th.num{text-align:right}
+.sd-tbl td{padding:7px 10px;border-bottom:1px solid #161616;vertical-align:middle}.sd-tbl td.num{font-family:var(--mono);white-space:nowrap}.sd-tbl td.what{color:var(--mute);max-width:460px}.sd-tbl td.nm b{color:var(--txt);font-weight:600}.sd-tbl td small{color:var(--dim);display:block}
+.sd-wide td.nm{white-space:nowrap}#sd-board tr[data-t]{cursor:pointer}#sd-board tr[data-t]:hover td{background-color:#111}.sd-tbl tr.bench td{background:#1a100e}.sd-tbl tr.sel td.nm b{color:var(--acc)}
+.sd-bar{display:block;height:3px;background:var(--acc);border-radius:2px;margin-top:4px;opacity:.7}
+.sd-big{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 10px;touch-action:pan-y}.sd-big svg{display:block;max-width:100%}
+.sd-read{margin:6px 0 0;font-size:12.5px;color:var(--mute);font-family:var(--mono)}.sd-read b{color:var(--txt);font-weight:600}.sd-read i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 6px 0 10px}
+.sd-grid{border-collapse:separate;border-spacing:2px;font-size:11px;width:100%}.sd-grid th{color:var(--dim);font-weight:400;font-family:var(--mono);text-align:center;padding:2px}.sd-grid th:first-child{text-align:left}.sd-grid td{height:20px;min-width:15px;background:#101010;border-radius:2px}.sd-grid td.nm{background:#000;color:var(--mute);white-space:nowrap;font-size:12.5px;padding-right:10px;position:sticky;left:0;z-index:1}.sd-grid th:first-child{position:sticky;left:0;background:#000;z-index:1}
+.sd-raw{font-size:12px;border-collapse:collapse;font-family:var(--mono)}.sd-raw th{position:sticky;top:0;background:#0b0b0b;color:var(--dim);font-weight:500;text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);cursor:help;white-space:nowrap}.sd-raw td{padding:4px 9px;border-bottom:1px solid #141414;white-space:nowrap}.sd-raw .num{text-align:right}.sd-rawbox{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}.sd-rawbox:has(table:empty){display:none}
+.sd-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sd-form label{font-size:12.5px;color:var(--mute)}
+.sd-lock{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.sd-lock span{color:var(--mute);font-size:13px;max-width:760px}.sd-lock button{background:var(--acc);color:#000;border:0;border-radius:6px;padding:8px 18px;font-weight:600;cursor:pointer}
+.sd-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.sd-head{font-size:14px;color:var(--mute)}.sd-head b{color:var(--txt);font-size:16px}.sd-head span{font-size:12.5px;color:var(--dim)}
+.sd-sug{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.sd-sug button{background:#0b0b0b;border:1px solid var(--line2);border-radius:6px;color:var(--mute);padding:4px 10px;font-size:12.5px;cursor:pointer}.sd-sug button b{color:var(--txt)}.sd-sug small{color:var(--dim)}
+svg text{font-family:var(--mono);font-size:10px;fill:#8c8c8c}
+[hidden]{display:none!important}
+@media (max-width:760px){.container{padding:16px 12px 50px}h1{font-size:19px}h2 .sub{margin-left:0}.sd-tiles{grid-template-columns:1fr 1fr}
+.sd-tbl:not(.sd-wide) thead{display:none}.sd-tbl:not(.sd-wide),.sd-tbl:not(.sd-wide) tbody,.sd-tbl:not(.sd-wide) tr{display:block}.sd-tbl:not(.sd-wide) tr{padding:9px 12px;border-bottom:1px solid #1c1c1c}
+.sd-tbl:not(.sd-wide) td{display:block;padding:2px 0;border:0;text-align:left}.sd-tbl:not(.sd-wide) .num{display:inline-block;margin-right:14px;padding:1px 5px;border-radius:3px}.sd-tbl:not(.sd-wide) td[data-l]:not(.nm)::before{content:attr(data-l) ': ';color:var(--dim);font-family:'Inter',sans-serif;font-size:12px}.sd-tbl:not(.sd-wide) td small{display:inline;margin-left:6px}
+.sd-tbl.sd-wide td.nm{white-space:normal;position:sticky;left:0;background:#000}#sd-tables td[data-l]{display:inline-block!important;margin-right:14px}#sd-board thead{display:block}#sd-board thead tr{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px}#sd-board th{padding:2px 6px;border:1px solid var(--line2);border-radius:10px}}
+</style>
+</head>
+<body>
+<div class="container" data-jh-own-order>
+  <header>
+    <h1>Sharadar data</h1>
+    <p class="subtitle">The data bundle you pay for, open for review: what every table holds, how far back it goes and whether anything is missing, then any stock or fund in it. Prices, statements, insider trades and fund holders are licensed to you alone, so they open after you sign in.</p>
+    <nav class="crumbs"><a href="/who-buys.html">Who is buying: insiders and big funds</a><a href="/institutional-money.html">Institutional money</a><a href="/value-bands.html">Valuation bands</a><a href="/data.html">Every data source</a></nav>
+    <div id="sd-status" class="sd-status">Loading&hellip;</div>
+  </header>
+  <section id="s-now" data-jh-sec="1"><h2>The bank today</h2><div id="sd-tiles" class="sd-tiles"></div></section>
+  <section id="s-board" data-jh-sec="2"><h2>Companies and funds <span class="sub">the S&amp;P 500 first, then the largest; tap a heading to sort</span></h2><div id="sd-lock1"></div><div id="sd-boardbox" hidden><div id="sd-bchips" class="sd-chips"></div><div class="sd-scroll"><table class="sd-tbl" id="sd-board"></table></div><p id="sd-bmore" class="sd-line"></p></div></section>
+  <section id="s-one" data-jh-sec="3"><h2>One company or fund <span class="sub">its whole record at Sharadar</span></h2><div id="sd-lock2"></div><div id="sd-onebox" hidden><div class="sd-pick"><input id="sd-find" class="sd-in" placeholder="Ticker or name" autocomplete="off" aria-label="Ticker or name"><div id="sd-head" class="sd-head"></div></div><div id="sd-sug" class="sd-sug"></div><div id="sd-parts" class="sd-chips"></div><div id="sd-one"></div></div></section>
+  <section id="s-tables" data-jh-sec="4"><h2>Every table <span class="sub">what it holds, from when to when, and what is missing</span></h2><div class="sd-scroll"><table class="sd-tbl" id="sd-tables"></table></div></section>
+  <section id="s-cover" data-jh-sec="5"><h2>How much it covers <span class="sub">stocks and funds with a price each month since the record begins, those that later closed included</span></h2><div id="sd-cchips" class="sd-chips"></div><div id="sd-names" class="sd-big"></div><div class="sd-scroll" style="padding:8px"><table class="sd-grid" id="sd-grid"></table></div><p class="sd-line">Brighter squares hold more rows, each table against its own fullest year. Point at a square for the count.</p></section>
+  <section id="s-rows" data-jh-sec="6"><h2>Raw rows <span class="sub">any table as Sharadar sends it</span></h2><div id="sd-lock3"></div><div id="sd-rowsbox" hidden><div id="sd-form" class="sd-form"></div><p id="sd-rsay" class="sd-line">Pick a table, or press See rows beside one above.</p><div class="sd-rawbox"><table class="sd-raw" id="sd-raw"></table></div></div></section>
+</div>
+<script src="/jh-sharadar.js?v=20261224"></script>
+<script>
+  (function () { if (window.JHSharadar) window.JHSharadar.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-24 (Khalid: \"Make sure you put an icon for sharadar under go so i can review its data\"): one more owner route, /owner-api/sharadar/..., which hands his own signed-in account the figures he licenses. Nothing else in the Worker changes.",
+ "before_sha256": "45c186fbf47af1d673e66c5c3ccbfeea8b544828074d312a5876944e07955ce5",
+ "after_sha256": "9b3c4031a5eef5803914361d5a45c0324d078395baaa0a5435b66ac98aab05d8",
+ "replacements": [
+  {
+   "before": "import { doorCheck, openBucket } from \"./door-pass.js\";\n",
+   "after": "import { doorCheck, openBucket } from \"./door-pass.js\";\nimport { sharadarDesk } from \"./sharadar-desk.js\";\n"
+  },
+  {
+   "before": "    if (url.pathname.startsWith('/owner-api/')) {\n",
+   "after": "    // 2026-12-24: his Sharadar data, for his own signed-in account only (sharadar-desk.js)\n    if (url.pathname.startsWith('/owner-api/sharadar/')) return sharadarDesk(request, env, url, { resolveIdentity, corsHeaders });\n    if (url.pathname.startsWith('/owner-api/')) {\n"
+  }
+ ]
+}

@@ -114,15 +114,15 @@ try {
   // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
   // Khalid 2026-12-19: GO, Chart and the coloured icons are one block he can reorder (#quick-items holds GO and Chart too).
   const block = await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon || x.id));
-  check('GO is first, then the buy checklist (Khalid 2026-12-21: "Put the icon for it below go") the yield curves (2026-12-23: "an icon for it below go") and quarter-end and expiry (2026-12-24), then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 't-buy' && block[2] === 't-curves' && block[3] === 't-qend' && block[4] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 5), heatN });
+  check('GO is first, then the buy checklist (Khalid 2026-12-21: "Put the icon for it below go") the yield curves (2026-12-23: "an icon for it below go") quarter-end and expiry and the Sharadar data (2026-12-24), then Chart, then the coloured buttons (one block), then the heat maps, then Watch', order[0] === 'quick-items' && order[1] === 'heatmaps' && order[2] === '_watch' && block[0] === 'go' && block[1] === 't-buy' && block[2] === 't-curves' && block[3] === 't-qend' && block[4] === 't-shar' && block[5] === 'home' && heatN >= 12, { order: order.slice(0, 6), block: block.slice(0, 6), heatN });
   const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, svg: b.querySelector('svg').innerHTML.slice(0, 40), h: b.offsetHeight })));
   // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
   // Khalid 2026-12-17: a Strategies button right below Heatmaps.
   // Khalid 2026-12-19: "Put an icon for each tools category below go and other icosn": six tools categories after Engines.
   check('eighteen coloured buttons under Chart: Heatmaps, Strategies, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, then Proven tools (2026-12-21: proven tools first), Risk tools, Timing tools, Picking models, Score & alerts, Allocation, Turns & cycles, Earnings growth, each its own colour',
     // Khalid 2026-12-21 "Put the icon for it below go": the buy checklist sits first, right under GO, ahead of Chart and the rest
-    quick.map(x => x.q).join() === 't-buy,t-curves,t-qend,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Yield curves/.test(quick[1].label) && /^Quarter-end/.test(quick[2].label) && /^Heatmaps/.test(quick[3].label) && /^Strategies/.test(quick[4].label) && /^Engines/.test(quick[13].label) && /^Proven tools/.test(quick[14].label) && /^Risk tools/.test(quick[15].label) && /^Turns/.test(quick[20].label) && /^Earnings growth/.test(quick[21].label) && /^Market regime/.test(quick[22].label) && /^Final decisions/.test(quick[23].label)
-      && new Set(quick.map(x => x.icon)).size === 24 && new Set(quick.map(x => x.border)).size === 24 && new Set(quick.map(x => x.svg)).size === 24 && quick.every(x => x.h >= 30), quick);
+    quick.map(x => x.q).join() === 't-buy,t-curves,t-qend,t-shar,heatmaps,strategies,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines,t-proven,t-risk,t-timing,t-picks,t-score,t-alloc,t-turns,t-earn,t-regime,t-decide' && /^Buy checklist/.test(quick[0].label) && /^Yield curves/.test(quick[1].label) && /^Quarter-end/.test(quick[2].label) && /^Sharadar data/.test(quick[3].label) && /^Heatmaps/.test(quick[4].label) && /^Strategies/.test(quick[5].label) && /^Engines/.test(quick[14].label) && /^Proven tools/.test(quick[15].label) && /^Risk tools/.test(quick[16].label) && /^Turns/.test(quick[21].label) && /^Earnings growth/.test(quick[22].label) && /^Market regime/.test(quick[23].label) && /^Final decisions/.test(quick[24].label)
+      && new Set(quick.map(x => x.icon)).size === 25 && new Set(quick.map(x => x.border)).size === 25 && new Set(quick.map(x => x.svg)).size === 25 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -169,6 +169,8 @@ try {
     ['t-curves', /Yield curves/, '00j11-yield-curves-panel', (r) => r.links >= 8, 'the world yield curves page, its sections and the US curve'],
     // Khalid 2026-12-24 00:10 UTC: "end of quarter balancing ... and huge options expiration dates"
     ['t-qend', /Quarter-end/, '00j12-quarter-end-panel', (r) => r.links >= 8, 'the quarter-end and expiry page, its sections, the flow calendar and dealer gamma'],
+    // Khalid 2026-12-24 01:57 UTC: "Make sure you put an icon for sharadar under go so i can review its data"
+    ['t-shar', /Sharadar data/, '00j13-sharadar-panel', (r) => r.links >= 6, 'the Sharadar page, its sections and the pages made from it'],
   ];
   for (const [q, re, shot, ok, what] of QP) {
     await shell.locator(`#quick-items [data-quick="${q}"]`).click();
@@ -245,14 +247,14 @@ try {
       || await shell.evaluate(() => [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon));
     const saved = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     const panelOpen = await shell.evaluate(() => !!document.getElementById('qpanel'));
-    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 't-buy' && after[3] === 't-curves' && after[4] === 't-qend' && after[5] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 6), saved: saved && saved.order.slice(0, 3), from, panelOpen });
+    check('dragging the Risk tools icon above GO moves it there, and the app keeps that order (a drag opens nothing)', after[0] === 't-risk' && after[1] === 'go' && after[2] === 't-buy' && after[3] === 't-curves' && after[4] === 't-qend' && after[5] === 't-shar' && after[6] === 'home' && !!saved && saved.order[0] === 't-risk' && saved.ts > 0 && !panelOpen, { after: after.slice(0, 7), saved: saved && saved.order.slice(0, 3), from, panelOpen });
     await windowShot('00k-icon-dragged');
     await shell.locator('#quick-items [data-quick="t-risk"]').click();
     const opened = await until(() => shell.evaluate(() => !!document.querySelector('#qpanel .qp-h.q-t-risk')), 5000, 200);
     check('after a drag a plain click on the icon still opens it', !!opened);
     await shell.locator('#qpanel [data-qclose]').click();
     await shell.locator('#q-reset').click();
-    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 't-curves' && b[3] === 't-qend' && b[4] === 'home' && b[17] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
+    const back = await until(() => shell.evaluate(() => { const b = [...document.querySelectorAll('#quick-items > *')].map(x => x.dataset.icon); return b[0] === 'go' && b[1] === 't-buy' && b[2] === 't-curves' && b[3] === 't-qend' && b[4] === 't-shar' && b[5] === 'home' && b[18] === 't-risk' && !document.getElementById('q-reset') ? b : null; }), 5000, 200);
     const saved2 = await shell.evaluate(() => jh.init().then(s => s && s.prefs && s.prefs.iconOrder));
     check('Default icon order puts every icon back in its first place', !!back && saved2 && saved2.order.length === 0, { back: back && back.slice(0, 3), saved2 });
   }

@@ -49,9 +49,12 @@ def main():
                 code, n = e.code, len(e.read())
             check(code in (401, 403) and n < 300, "a stranger is refused (%s, %d bytes)" % (code, n))
 
+        import private_artifact as PA
+        tok = {"x-jh-service-token": PA.service_headers()["X-JH-Service-Token"]}      # never printed
+
         def ask(path, q=None):
             t0 = time.time()
-            x = json.loads(lam.invoke(FunctionName=FN, Payload=json.dumps({"rawPath": path, "queryStringParameters": q or {}}).encode())["Payload"].read())
+            x = json.loads(lam.invoke(FunctionName=FN, Payload=json.dumps({"rawPath": path, "queryStringParameters": q or {}, "headers": tok}).encode())["Payload"].read())
             import base64
             import gzip
             raw = x.get("body") or "{}"

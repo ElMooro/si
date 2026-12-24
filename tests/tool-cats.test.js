@@ -14,10 +14,10 @@ test("the site and the Windows app carry the same tools category file", () => {
 });
 
 const FOLDED = { pages: JSON.parse(read("config/folded-pages.json")).pages, parts: JSON.parse(read("config/folded-parts.json")).parts };
-test("thirteen tools categories, each with its own colour and icon, and every link is a real page and section", () => {
-  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy", "t-curves", "t-qend"]);
-  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 13);
-  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 13);
+test("fourteen tools categories, each with its own colour and icon, and every link is a real page and section", () => {
+  assert.deepStrictEqual(T.cats.map((c) => c.id), ["t-proven", "t-risk", "t-timing", "t-picks", "t-score", "t-alloc", "t-turns", "t-earn", "t-regime", "t-decide", "t-buy", "t-curves", "t-qend", "t-shar"]);
+  assert.strictEqual(new Set(T.cats.map((c) => c.rgb)).size, 14);
+  assert.strictEqual(new Set(T.cats.map((c) => c.icon)).size, 14);
   for (const c of T.cats) {
     assert.ok(c.links.length >= 6, c.id + " has its pages");
     assert.match(T.svg(c.icon), /^<svg class="ic /);

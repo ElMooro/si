@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_sharadar_desk(raw, file):
+    """2026-12-24: the owner's Sharadar route; same peel as peelSharadarDesk in the .cjs helper (the newest layer, taken off inside peel_sign_in_door)."""
+    t = json.loads((R/'tests/fixtures/worker-sharadar-desk/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "sharadar desk hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_sign_in_door(raw, file):
-    """2026-12-23: the sign-in door's check; same peel as peelSignInDoor in the .cjs helper (the newest layer, taken off inside peel_ticker_changes)."""
+    """2026-12-23: the sign-in door's check; same peel as peelSignInDoor in the .cjs helper (taken off inside peel_ticker_changes)."""
+    raw = peel_sharadar_desk(raw, file)
     t = json.loads((R/'tests/fixtures/worker-sign-in-door/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw
