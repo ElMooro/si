@@ -12,15 +12,15 @@ everything is stopped. So the governor acts on lines computed **below** the cap.
 ## How it decides
 
 ```
-reserve   = residual/day x days_left + baseline/day x 1 day (billing lag) + $10
+reserve   = residual/day x days_left + baseline/day x 1 day (billing lag) + $10 + support_month_usd (v1.8.0)
 freeze_at = cap - reserve                (never below 50% of the cap)
 brake_at  = freeze_at - max($40, 2 days of baseline)
 ```
 
-* **MTD** = max(Budget ActualSpend, Cost Explorer month-to-date). Cost Explorer is read every 6 h
-  ($0.01 a request), usage types once a day.
+* **MTD** = max(Budget ActualSpend, Cost Explorer month-to-date + what this hour's meters saw and the bill has not: v1.8.0). Cost
+  Explorer is read every 6 h ($0.01 a request), usage types once a day.
 * **baseline** = median of the last 14 complete days (a multi-day spike cannot drag it).
-* **residual** = min over the last 7 days of the usage types that keep billing when everything is stopped
+* **residual** = median (v1.8.0; the minimum before) over the last 7 days of the usage types that keep billing when everything is stopped
   (storage, data transfer for the site, hosted zones, alarms, keys, secrets).
 
 | Stage | Trigger | What it does |
@@ -296,3 +296,30 @@ while the log can be read.  About $0.01 a use.  Rights (ops 17106, read-only): L
 `StorageWritersLive` from the role's `justhodl-spend-governor` policy (the policy as it was:
 private bucket, `spend-governor/backups/role-policy-before-17106-*.json`).  To keep the code and only change how large a part an engine must
 have written: `control.json` `thresholds.storage_writer_min_share`.
+
+## v1.8.0 (2026-12-24) - the hour the bill cannot see, and a second guard outside AWS
+
+Khalid, 2026-12-24: "make sure you strengthen its security and operations so no anomaly would ever drive my monthly spending above the
+$600 max budget". Until v1.7.2 the brakes saw Lambda time within minutes but everything else a day late. Now:
+
+| Way past the cap | What stops it | How fast |
+|---|---|---|
+| Engine burning Lambda time | fast fuse, hourly sentinel, $50 engine cap (unchanged) | 15 min to 1 h |
+| Engine in a write or read loop on the bucket | `s3_live.py`: every tick samples the access-log files that arrived since the last look, prices them (archive copy included) and holds the writer as an anomaly (6 h; third time in a month under CAP): $5 an hour twice, or $10 at once | 1 to 3 h |
+| Engine flooding the logs | alarm `justhodl-logs-ingestion-2gb-hour` now also reaches the governor, which holds the engine that wrote them | 15 to 30 min |
+| Downloads from the bucket | the backstop (below): 30 GB an hour twice, or 100 GB at once: one address behind 60% of it is refused, otherwise public reads close; 6 h, third time in a month until opened by hand | 1 to 3 h |
+| Spend not billed yet | metered dollars above the day's bill count toward the month at once (`unbilled_extra`), so BRAKE and FREEZE come the same hour | 1 h |
+| The governor itself failing | the backstop asks it to run, else runs its code from outside on the same state | 2 to 3 h |
+| Engines in another region | the backstop sets them to zero and reports | 1 h |
+
+**The backstop**: `scripts/spend_backstop.py`, GitHub workflow *Spend backstop*, hourly at :26, outside AWS. State and every value before a change:
+`spend-governor/backstop.json`. Run it by hand from GitHub Actions with `look` (reads only) or `open` (undoes a download closure now).
+
+The hourly meter now asks CloudWatch only for engines that reported in the last 3 hours and compares the sum with the account's own total;
+if 2% is missing it asks for every engine. The daily re-read from the 1st still covers all of them.
+
+Checks that hold nothing: `{"action":"s3_watch"}` (reads the log now), `{"action":"logs_check"}`, `{"action":"storm_selftest"}` (a made-up write storm on
+the canary: held, released, no trace). Thresholds in control.json: `s3_writer_usd_h`, `s3_writer_usd_hard`, `logs_fuse_gb`, `support_month_usd`.
+
+Way back: `git revert` of this commit and a deploy of justhodl-spend-governor; disable the *Spend backstop* workflow in GitHub Actions; take the
+governor's topic off the log-ingestion alarm (ops 17204 prints the values before).

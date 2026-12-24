@@ -27,6 +27,10 @@
    "why": "One-off: three retries on 2026-11-01 only (date-guarded) to switch the frozen GitHub jobs back on after the governor thaws the fleet; it does not run an engine and disables itself."
   },
   {
+   "file": "spend-backstop.yml",
+   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above $600): the hourly check from outside AWS that the spend governor is alive, that downloads from the bucket are normal and that nothing runs in another region. Starts no engine; costs nothing but a few hundred S3 reads a run (under $0.20 a month)."
+  },
+  {
    "file": "governor-alerts.yml",
    "why": "Control plane, not an engine: hourly relay of the spend governor's own event records (private bucket) into GitHub issues so the cap / anomaly / fuse notices reach Khalid by e-mail without an SNS confirmation click (2026-10-20). Runs on free public-repo minutes, invokes no Lambda, reads a handful of S3 objects."
   }

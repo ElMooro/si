@@ -6,6 +6,11 @@ Triggers
   * direct invoke from ops: {"action": "status" | "plan" | "force" | "restore" | "selftest" | "fuse_check"
                              | "cadence_check" | "cadence_restore" | "caps" | "release_cap" | "cap_selftest"}
 
+v1.8.0 (Khalid, 2026-12-24: "make sure ... no anomaly would ever drive my monthly spending above the $600 max"): the hour the
+bill cannot see.  Every tick prices what the live bucket's access log shows since the last look (s3_live.py) and holds an engine
+in a write loop; spend that is metered but not billed yet counts toward the month; the log-ingestion alarm holds the engine that
+floods the logs; the hourly meter asks only for engines that ran (checked against the account total), so it costs less.
+
 v1.4.0 (Khalid, 2026-10-20: "detect anomalies and fix them automatically"): every metered window each engine is
 compared with its own 14-day baseline (invocations and cost per normal day, plus error share).  Two anomalous windows
 in a row (or one window >= $5) hold it at concurrency 0 for 6 h under stage ANOM, with an e-mail; it is released
@@ -42,6 +47,7 @@ from botocore.exceptions import ClientError
 import cadence_sentinel as cs
 import governor_core as core
 import governor_levers as lv
+import s3_live as sl
 import storage_fuse as sf
 import storage_writers as sw
 
@@ -64,6 +70,7 @@ LIVE_BUCKET = os.environ.get("LIVE_BUCKET", "justhodl-dashboard-live")   # v1.5.
 # legitimate bursts too (2026-10-10 16:33, a 4-minute fan-out), so they only speed up the hourly fuse.
 RUNAWAY_ALARMS = ("justhodl-runaway-concurrency", "justhodl-runaway-invocations", "justhodl-runaway-duration",
                   "justhodl-event-breaker-open", "justhodl-s3-live-bucket-size")
+LOGS_ALARM = "justhodl-logs-ingestion-2gb-hour"       # v1.8.0: also wired to this function; it holds the engine that floods the logs
 FAST_FUSE_MIN_GAP_S = 300
 GOV_TOPIC_SUFFIX = ":justhodl-spend-governor"
 DEFAULT_CONTROL = {
@@ -181,7 +188,7 @@ def read_budget():
     return float(b["BudgetLimit"]["Amount"]), act, fc
 
 
-def month_to_date(ctx, b_actual, ce, now, baseline, cfg):
+def month_to_date(ctx, b_actual, ce, now, baseline, cfg, metered=None):
     """MTD = max(Budget ActualSpend, Cost Explorer month-to-date) - except that a budget actual which cannot belong to
     this month (v1.5.3: the period has not rolled over yet, issue #131) is ignored and reported in sources."""
     ce_mtd = ce.get("mtd") if ce.get("month") == core.month_key(now) else None
@@ -193,6 +200,11 @@ def month_to_date(ctx, b_actual, ce, now, baseline, cfg):
                 b_actual, now.day, ce_mtd))
         b_actual = None
     mtd = max([v for v in (b_actual, ce_mtd) if v is not None] or [0.0])
+    if metered:                                        # v1.8.0: what this hour's meters already saw and the bill has not
+        extra, by_day = core.unbilled_extra(ce.get("daily") or {}, metered, now)
+        if extra:
+            sources["not_billed_yet"] = by_day
+            mtd = max(mtd, float(ce_mtd or 0.0) + extra)
     return mtd, sources
 
 
@@ -587,6 +599,8 @@ def guardrail_check(ctx, state, now, mode):
             problems.append("%s has its actions disabled" % name)
         elif not any(str(x).endswith(GOV_TOPIC_SUFFIX) for x in a.get("AlarmActions") or []):
             problems.append("%s no longer notifies the governor" % name)
+    if int((state.get("s3_live") or {}).get("misses") or 0) >= 6:
+        problems.append("the bucket's access log could not be read for 6 looks in a row (%s)" % ((state["s3_live"].get("last") or {}).get("reason")))
     g = state.setdefault("guardrails", {})
     g.update({"checked_at": now.isoformat(), "problems": problems})
     if problems and g.get("notified_day") != now.date().isoformat():
@@ -668,6 +682,31 @@ def _metric_sums(fns, metric, start, end, period):
     return out
 
 
+def ran_lately(ctx, names, state):
+    """v1.8.0: the engines worth asking about this hour - CloudWatch's own list of what reported in the last 3 hours, plus whatever
+    the last two reads saw running.  None when the list cannot be read (then every engine is asked, as until v1.7.2)."""
+    try:
+        seen = set()
+        for page in client("cloudwatch").get_paginator("list_metrics").paginate(Namespace="AWS/Lambda", MetricName="Invocations",
+                                                                               RecentlyActive="PT3H"):
+            for m in page.get("Metrics", []):
+                d = m.get("Dimensions") or []
+                if len(d) == 1 and d[0].get("Name") == "FunctionName":
+                    seen.add(d[0]["Value"])
+    except Exception as e:  # noqa: BLE001
+        ctx.log("recently active list unreadable (%s) - asking for every engine" % lv.err_code(e))
+        return None
+    seen |= set((state.get("meter") or {}).get("ran") or [])
+    return [n for n in names if n in seen] or None
+
+
+def account_invocations(start, end, period):
+    """Every invocation in the account over the window: one number that proves the per-engine read missed nobody."""
+    r = client("cloudwatch").get_metric_data(StartTime=start, EndTime=end, MetricDataQueries=[{"Id": "all", "ReturnData": True, "MetricStat": {
+        "Metric": {"Namespace": "AWS/Lambda", "MetricName": "Invocations"}, "Period": period, "Stat": "Sum"}}])
+    return sum(sum(x.get("Values") or []) for x in r["MetricDataResults"])
+
+
 def meter(ctx, state, cfg, now, force=False):
     """Month-to-date Lambda cost per function, accumulated from CloudWatch every meter_interval_h (Invocations for
     every function, Duration only for the ones that ran: ~$0.01 a read).  Once a day the sum is re-read from the
@@ -687,8 +726,13 @@ def meter(ctx, state, cfg, now, force=False):
     names = sorted(fns)
     today = now.date().isoformat()
 
-    def read(start, end_r, period):
-        inv = _metric_sums(names, "Invocations", start, end_r, period)
+    def read(start, end_r, period, some=None):
+        inv = _metric_sums(some or names, "Invocations", start, end_r, period)
+        if some:
+            total = account_invocations(start, end_r, period)
+            if sum(inv.values()) < 0.98 * total - 5:                  # someone ran who is not on the list: ask for everyone
+                ctx.log("meter: %d of %d runs explained by the active list - asking for every engine" % (sum(inv.values()), total))
+                inv = _metric_sums(names, "Invocations", start, end_r, period)
         active = [fn for fn in names if inv.get(fn, 0) > 0]
         dur = _metric_sums(active, "Duration", start, end_r, period) if active else {}
         err = _metric_sums(active, "Errors", start, end_r, period) if active else {}
@@ -700,7 +744,7 @@ def meter(ctx, state, cfg, now, force=False):
     if last is not None:
         start = max(last, end - timedelta(hours=24))
         if end > start:
-            inv, active, err, usd = read(start, end, 300)
+            inv, active, err, usd = read(start, end, 300, None if force else ran_lately(ctx, names, state))
             hours = (end - start).total_seconds() / 3600.0
             mtd = m.setdefault("mtd", {})
             for fn, v in usd.items():
@@ -714,7 +758,7 @@ def meter(ctx, state, cfg, now, force=False):
                 del m["daily"][old_day]
             m["rate"] = {fn: round(v * 24.0 / hours, 4) for fn, v in usd.items() if v} if hours else {}
             m.update({"end": end.isoformat(), "reads": int(m.get("reads") or 0) + 1, "last_window_h": round(hours, 2),
-                      "last_reconcile": False, "active": len(active)})
+                      "last_reconcile": False, "active": len(active), "ran": sorted(set(active) | set(m.get("ran_before") or [])), "ran_before": active})
             out.update({"ran": True, "window_h": hours, "rate": m["rate"],
                         "window": {"inv": {fn: inv.get(fn, 0.0) for fn in active}, "usd": usd, "err": {fn: err.get(fn, 0.0) for fn in active}}})
             ctx.log("meter: %.1f h window, %d functions ran, fleet $%.2f/day; month-to-date top: %s" % (
@@ -872,6 +916,35 @@ def action_anomaly_selftest(event, context):
     ok = detected and fn in res.get("held", []) and held == 0 and e.get("stage") == "ANOM" and bool(rel.get("released")) and after == before
     return {"ok": ok, "function": fn, "detected": detected, "before": before, "held": held, "ledger_stage": e.get("stage"),
             "release_after": e.get("release_after"), "release": rel, "after": after}
+
+
+def action_storm_selftest(event, context):
+    """v1.8.0: a made-up reading of a write storm by the canary -> held within the tick -> released.  No real writes are made."""
+    fn = event.get("function") or CANARY_PREFIX
+    if not fn.startswith(CANARY_PREFIX):
+        return {"error": "storm_selftest only runs on functions named %s*" % CANARY_PREFIX}
+    now = now_utc()
+    control = load_control()
+    cfg = core.merged_cfg(control.get("thresholds"))
+    state = s3_get_json("state.json", None) or new_state(now)
+    ctx = Ctx(control, state.setdefault("ledger", {}), context)
+    if ("lambda:" + fn) in ctx.ledger:
+        return {"error": "the canary is already held"}
+    kept = json.loads(json.dumps(state.get("s3_live") or {}))
+    before = lv.reserved_of(ctx, fn)
+    usd = cfg["s3_writer_usd_hard"] + 1.0
+    res = s3_watch(ctx, state, cfg, now, True, {"ok": True, "hours": 1.0, "usd_requests": usd, "usd_out": 0.0, "gb_out": 0.0, "who": [
+        {"kind": "role", "name": fn, "writes": int(usd / (sl.USD_WRITE + sl.USD_ARCHIVE)), "reads": 0, "usd": usd}]})
+    held = lv.reserved_of(ctx, fn)
+    state["s3_live"] = kept                                    # the made-up reading must not count as spend
+    s3_put_json("state.json", state)
+    rel = action_release_anomaly({"function": fn}, context)
+    state = s3_get_json("state.json", None)
+    ((state.get("anomalies") or {}).get("holds") or {}).pop(fn, None)
+    s3_put_json("state.json", state)
+    after = lv.reserved_of(ctx, fn)
+    return {"ok": fn in res.get("held", []) and held == 0 and after == before, "function": fn, "before": before, "held": held, "after": after,
+            "writes_simulated": int(usd / (sl.USD_WRITE + sl.USD_ARCHIVE)), "release": rel}
 
 
 def action_release_anomaly(event, context):
@@ -1194,17 +1267,123 @@ def action_cadence_restore(event, context):
 def alarm_trigger(event, context, alarm):
     now = now_utc()
     name, alarm_state = alarm.get("AlarmName"), alarm.get("NewStateValue")
-    if name not in RUNAWAY_ALARMS or alarm_state != "ALARM":
+    if name not in RUNAWAY_ALARMS + (LOGS_ALARM,) or alarm_state != "ALARM":
         return {"trigger": "alarm", "alarm": name, "state": alarm_state, "action": "none"}
     control = load_control()
     state = s3_get_json("state.json", None) or new_state(now)
     ctx = Ctx(control, state.setdefault("ledger", {}), context)
     cfg = core.merged_cfg(control.get("thresholds"))
-    res = fast_fuse(ctx, state, cfg, now, control.get("mode") == "enforce", alarm)
+    res = (logs_fuse if name == LOGS_ALARM else fast_fuse)(ctx, state, cfg, now, control.get("mode") == "enforce", alarm)
     state.update({"version": core.VERSION, "updated_at": now.isoformat()})
     s3_put_json("state.json", state)
     res.update({"trigger": "alarm", "alarm": name, "logs": ctx.logs[-10:]})
     return res
+
+
+# ------------------------------------------------------------------ v1.8.0: the hour the bill cannot see --
+def hold_storms(ctx, state, cfg, now, enforce, storms, what, lines):
+    """Hold engines the way the anomaly sentinel does: 6 h under ANOM, the third hold of a month under CAP (manual release only).
+    storms: [{fn, usd, ...}].  -> {held, capped, counts}"""
+    an = state.setdefault("anomalies", {})
+    if an.get("month") != core.month_key(now):
+        an.update({"month": core.month_key(now), "holds": {}})
+    holds, held, capped, entries = an.setdefault("holds", {}), [], [], []
+    for a in storms:
+        fn = a["fn"]
+        if ("lambda:" + fn) in ctx.ledger or ctx.exempt(fn):
+            continue
+        found = lv.lambda_discover(ctx, "ANOM", [fn])
+        if not found:                                                # not an engine, or already off
+            continue
+        if enforce:
+            holds[fn] = int(holds.get(fn, 0)) + 1
+        extra = {"anomaly": dict(a, kind=what), "hold_no": int(holds.get(fn, 0))}
+        if int(holds.get(fn, 0)) >= int(cfg["anom_max_holds_month"]):
+            capped.append(fn)
+            extra.update(stage="CAP", capped_at=now.isoformat(), capped_from="ANOM", reason=what)
+        else:
+            held.append(fn)
+            extra["release_after"] = (now + timedelta(hours=cfg["anom_cooldown_h"])).isoformat()
+        entries += [dict(x, **extra) for x in found]
+    counts = apply_entries(ctx, entries, enforce, now) if entries else {}
+    if entries:
+        notify("JustHodl %s: %s" % (what, ", ".join((held + capped)[:3])), [
+            "%s: %s %s." % (what, ", ".join(held + capped), "held" if enforce else "would be held (monitor)")] + lines + [
+            "Held engines come back by themselves after %.0f h; the third hold in a month stays off until release_cap. Release one early: "
+            "{\"action\":\"release_anomaly\",\"function\":F}. Runbook: docs/ops/SPEND_GOVERNOR.md." % cfg["anom_cooldown_h"]],
+            "enforce" if enforce else "monitor")
+        record_event("anomaly", {"trip": [dict(a, kind=what) for a in storms], "held": held, "capped": capped, "counts": counts, "enforce": enforce}, now)
+    return {"held": held, "capped": capped, "counts": counts}
+
+
+def s3_watch(ctx, state, cfg, now, enforce, measured=None):
+    """Price what the bucket's access log shows since the last look; hold an engine in a write loop; keep the day's sum for the
+    month's figure.  Downloads are measured and booked here and stopped by the backstop outside AWS, which may close the bucket."""
+    st = state.setdefault("s3_live", {})
+    last = core.as_utc(st["at"]) if st.get("at") else None
+    if measured is None and last is not None and (now - last).total_seconds() < cfg["s3_live_interval_h"] * 3600 - 300:
+        return {"ran": False, "reason": "not due"}
+    since = max(last or now - timedelta(hours=1), now - timedelta(hours=3))
+    if measured is None:
+        budget = min(75.0, ctx.time_left() - 420)
+        if budget < 25:
+            return {"ran": False, "reason": "no time left in this run"}
+        measured = sl.measure(client("s3"), LIVE_BUCKET, since, now, ACCOUNT, REGION, k=int(cfg["s3_live_logs"]), budget_s=budget)
+    st["last"] = {k: v for k, v in measured.items() if k != "top_ips"}
+    if not measured.get("ok"):
+        st["misses"] = int(st.get("misses") or 0) + 1
+        ctx.log("bucket watch: %s" % measured.get("reason"))
+        return {"ran": False, "reason": measured.get("reason")}
+    st["misses"], st["at"] = 0, now.isoformat()                 # a look that failed is made up for by the next one (up to 3 h back)
+    days = st.setdefault("days", {})
+    today = days.setdefault(now.date().isoformat(), {"requests": 0.0, "out": 0.0, "gb": 0.0})
+    for key, field in (("requests", "usd_requests"), ("out", "usd_out"), ("gb", "gb_out")):
+        today[key] = round(today[key] + float(measured.get(field) or 0.0), 4)
+    for old in sorted(days)[:-35]:
+        del days[old]
+    engines = {x["name"]: x["usd"] for x in measured["who"] if x["kind"] == "role"}
+    trip, st["suspects"] = sl.strikes(engines, cfg["s3_writer_usd_h"], cfg["s3_writer_usd_hard"], measured["hours"], st.get("suspects"), now)
+    out = {"ran": True, "usd_requests": measured["usd_requests"], "gb_out": measured["gb_out"], "suspects": sorted(st["suspects"]), "trip": trip}
+    rows = {x["name"]: x for x in measured["who"]}
+    if trip:
+        out.update(hold_storms(ctx, state, cfg, now, enforce, [dict(rows[n], fn=n) for n in trip], "bucket write storm",
+                               ["  %-44s %s writes and %s reads, $%.2f in %.1f h" % (n, "{:,}".format(rows[n]["writes"]), "{:,}".format(rows[n]["reads"]),
+                                                                                     rows[n]["usd"], measured["hours"]) for n in trip]))
+    users = [x for x in measured["who"] if x["kind"] != "role" and x["usd"] >= cfg["s3_user_usd_hard"]]
+    if users and st.get("user_day") != now.date().isoformat():
+        st["user_day"] = now.date().isoformat()
+        notify("JustHodl bucket: a workflow is writing fast", ["  %s: %s writes, $%.2f in %.1f h (not an engine, nothing held)" % (
+            x["name"], "{:,}".format(x["writes"]), x["usd"], measured["hours"]) for x in users], "enforce" if enforce else "monitor")
+    return out
+
+
+def metered_days(state):
+    """{day: USD} that the hourly meters saw: Lambda time (CloudWatch) and the bucket's requests and downloads (access log)."""
+    out = {d: sum(float(v[1]) for v in fns.values()) for d, fns in ((state.get("meter") or {}).get("daily") or {}).items()}
+    for d, v in ((state.get("s3_live") or {}).get("days") or {}).items():
+        out[d] = out.get(d, 0.0) + float(v.get("requests") or 0.0) + float(v.get("out") or 0.0)
+    return out
+
+
+def logs_fuse(ctx, state, cfg, now, enforce, alarm):
+    """The log-ingestion alarm names no engine: read last hour's bytes per engine log and hold the ones that flood ($0.50 a GB)."""
+    names = [f["name"] for f in lv.list_functions(ctx)]
+    end = now.replace(second=0, microsecond=0)
+    got = {}
+    for i in range(0, len(names), 500):
+        chunk = names[i:i + 500]
+        r = client("cloudwatch").get_metric_data(StartTime=end - timedelta(hours=1), EndTime=end, MetricDataQueries=[
+            {"Id": "l%d" % j, "ReturnData": True, "MetricStat": {"Metric": {"Namespace": "AWS/Logs", "MetricName": "IncomingBytes", "Dimensions": [
+                {"Name": "LogGroupName", "Value": "/aws/lambda/" + fn}]}, "Period": 3600, "Stat": "Sum"}} for j, fn in enumerate(chunk)])
+        for x in r["MetricDataResults"]:
+            got[chunk[int(x["Id"][1:])]] = sum(x.get("Values") or []) / 1024.0 ** 3
+    total = sum(got.values())
+    storms = [{"fn": fn, "gb": round(gb, 2), "usd": round(gb * 0.5, 2)} for fn, gb in sorted(got.items(), key=lambda kv: -kv[1])
+              if gb >= cfg["logs_fuse_gb"] and gb >= cfg["logs_fuse_share"] * total][:5]
+    out = {"checked": True, "alarm": alarm.get("AlarmName"), "gb": round(total, 2), "storms": [a["fn"] for a in storms]}
+    if storms:
+        out.update(hold_storms(ctx, state, cfg, now, enforce, storms, "log flood", ["  %-44s %.2f GB of log in the last hour" % (a["fn"], a["gb"]) for a in storms]))
+    return out
 
 
 # ------------------------------------------------------------------ v1.5.0: storage fuse (the bucket itself) --
@@ -1539,6 +1718,17 @@ def tick(event, context, trigger):
         out["fuse"] = {"error": lv.err_code(e)}
 
     try:
+        out["s3_live"] = s3_watch(ctx, state, cfg, now, enforce)
+    except Exception as e:  # noqa: BLE001 - the cap path must run even if the log is unreadable
+        ctx.log("bucket watch failed: %s" % lv.err_code(e))
+        out["s3_live"] = {"error": lv.err_code(e)}
+    # the month's figure again, now with what this tick's meters saw and the bill has not (v1.8.0)
+    mtd, sources = month_to_date(None, b_actual, ce, now, baseline, cfg, metered_days(state))
+    th = dict(th, **core.thresholds(cap, mtd, now, baseline, residual, cfg))
+    th["sources"] = sources
+    obs[-1][1] = round(mtd, 2)
+
+    try:
         out["guardrails"] = guardrail_check(ctx, state, now, mode)
     except Exception as e:  # noqa: BLE001 - a monitoring read must never block the cap path
         ctx.log("guardrail check failed: %s" % lv.err_code(e))
@@ -1805,6 +1995,15 @@ def lambda_handler(event, context):
         return action_anomaly_selftest(event, context)
     if action == "cap_selftest":
         return action_cap_selftest(event, context)
+    if action == "s3_watch":                    # a look at the bucket's log now; holds nothing, records nothing
+        now = now_utc()
+        cfg = core.merged_cfg(load_control().get("thresholds"))
+        return sl.measure(client("s3"), LIVE_BUCKET, now - timedelta(hours=float(event.get("hours") or 1)), now, ACCOUNT, REGION,
+                          k=int(event.get("logs") or cfg["s3_live_logs"]), budget_s=120)
+    if action == "logs_check":                  # same path as the log-ingestion alarm
+        return alarm_trigger(event, context, {"AlarmName": LOGS_ALARM, "NewStateValue": "ALARM", "manual": True})
+    if action == "storm_selftest":
+        return action_storm_selftest(event, context)
     if action == "storage_check":
         return action_storage_check(event, context)
     if action == "storage_writers":

@@ -144,12 +144,17 @@ class FakeCW:
         self.burst = set(burst)  # the whole window's burn landed in its first bucket (a burst that ended)
         self.deleted = set()     # alarms someone removed
         self.metrics = []
+        self.asked = []          # how many engines each read asked for (v1.8.0: the hourly meter asks only for those that ran)
+        self.unlisted = set()    # engines CloudWatch's recently-active list forgot
+        self.logs_gb = {}        # {fn: GB of log in the last hour}
         self.storage = {}        # {day: {"StandardStorage": bytes, ..., "objects": n}} daily S3 metrics (v1.5.0)
 
     def get_paginator(self, name):
         assert name == "list_metrics", name
         types = sorted({st for d in self.storage.values() for st in d if st != "objects"})
-        return Pager(lambda **k: {"Metrics": [{"MetricName": "BucketSizeBytes", "Dimensions": [
+        fns = sorted(({fn for d in [self.durations] + [x for _, x in self.timeline] for fn in d}) - self.unlisted)
+        return Pager(lambda **k: {"Metrics": [{"MetricName": "Invocations", "Dimensions": [{"Name": "FunctionName", "Value": fn}]} for fn in fns]
+                                  + [{"MetricName": "Invocations", "Dimensions": []}]} if k["Namespace"] == "AWS/Lambda" else {"Metrics": [{"MetricName": "BucketSizeBytes", "Dimensions": [
             {"Name": "BucketName", "Value": k["Dimensions"][0]["Value"]}, {"Name": "StorageType", "Value": st}]} for st in types]})
 
     def rate_at(self, t):
@@ -179,6 +184,17 @@ class FakeCW:
                         vals.append(float(self.storage[day][key]))
                 out.append({"Id": q["Id"], "Timestamps": ts, "Values": vals})
             return {"MetricDataResults": out}
+        if MetricDataQueries and MetricDataQueries[0]["MetricStat"]["Metric"]["Namespace"] == "AWS/Logs":
+            return {"MetricDataResults": [{"Id": q["Id"], "Timestamps": [StartTime], "Values": [
+                self.logs_gb.get(q["MetricStat"]["Metric"]["Dimensions"][0]["Value"].split("/")[-1], 0.0) * 1024 ** 3]} for q in MetricDataQueries]}
+        self.asked.append(len(MetricDataQueries))
+        if MetricDataQueries and not MetricDataQueries[0]["MetricStat"]["Metric"].get("Dimensions"):       # the whole account
+            q = MetricDataQueries[0]
+            every = {fn for d in [self.durations] + [x for _, x in self.timeline] for fn in d}
+            r = self.get_metric_data([{"Id": "x%d" % i, "MetricStat": dict(q["MetricStat"], Metric=dict(
+                q["MetricStat"]["Metric"], Dimensions=[{"Name": "FunctionName", "Value": fn}]))} for i, fn in enumerate(sorted(every))], StartTime, EndTime)
+            self.asked.pop()
+            return {"MetricDataResults": [{"Id": q["Id"], "Values": [sum(sum(x["Values"]) for x in r["MetricDataResults"])]}]}
         for q in MetricDataQueries:
             m = q["MetricStat"]["Metric"]
             fn = m["Dimensions"][0]["Value"]
@@ -1007,6 +1023,159 @@ def test_cap_selftest_round_trips_the_canary():
           "the self-test leaves no trace")
     r = gov.lambda_handler({"action": "cap_selftest", "function": "justhodl-alpha"}, Context())
     check("error" in r, "only the canary may be self-tested")
+
+
+# ------------------------------------------------------------- v1.8.0 tests: simulated readings of every way past the cap --
+import s3_live as sl  # noqa: E402
+
+
+def look(hours=1.0, out_gb=0.2, **writers):
+    who = [{"kind": "role", "name": "justhodl-" + n, "writes": int(usd / 1.58e-5), "reads": 0, "usd": usd} for n, usd in writers.items()]
+    return {"ok": True, "hours": hours, "who": who, "usd_requests": sum(writers.values()), "gb_out": out_gb, "usd_out": out_gb * 0.09}
+
+
+def with_looks(looks):
+    """Each tick reads the next simulated look at the bucket's access log."""
+    it = iter(looks)
+    gov.sl = types.SimpleNamespace(measure=lambda *a, **k: next(it), strikes=sl.strikes, USD_WRITE=sl.USD_WRITE, USD_ARCHIVE=sl.USD_ARCHIVE)
+
+
+def test_sim_write_storm_is_held_within_the_hour_and_comes_back():
+    w = world(FLEET, limit=600, actual=100, daily=8.0)
+    set_control(w)
+    try:
+        with_looks([look(alpha=0.4), look(alpha=0.5, beta=45.0), look(alpha=0.4)] + [look(alpha=0.4)] * 9)
+        ticks(w, "2026-10-10T00:07:00", 1)
+        check(w["lambda"].fns["justhodl-beta"]["reserved"] == 1, "an ordinary hour of writes holds nobody")
+        out = ticks(w, "2026-10-10T01:07:00", 1)                       # 2.8 million writes in an hour, $45, by a function costing nothing
+        st = state_of(w)
+        check(out["s3_live"]["held"] == ["justhodl-beta"] and w["lambda"].fns["justhodl-beta"]["reserved"] == 0, "a write storm is held on its first look")
+        check(st["ledger"]["lambda:justhodl-beta"]["stage"] == "ANOM" and st["ledger"]["lambda:justhodl-beta"]["before"]["reserved"] == 1, "held as an anomaly, previous value kept")
+        check(any("bucket write storm" in m["Subject"] for m in w["sns"].sent), "a notice went out")
+        ticks(w, "2026-10-10T02:07:00", 7)
+        check(w["lambda"].fns["justhodl-beta"]["reserved"] == 1, "released by itself after the cooldown")
+    finally:
+        gov.sl, gov.now_utc = sl, (lambda: PINNED)
+
+
+def test_sim_slow_write_storm_needs_two_looks():
+    w = world(FLEET, limit=600, actual=100, daily=8.0)
+    set_control(w)
+    try:
+        with_looks([look(beta=6.0), look(beta=6.0)])
+        out = ticks(w, "2026-10-10T00:07:00", 1)
+        check(out["s3_live"]["suspects"] == ["justhodl-beta"] and w["lambda"].fns["justhodl-beta"]["reserved"] == 1, "$6 an hour once: watched")
+        out = ticks(w, "2026-10-10T01:07:00", 1)
+        check(out["s3_live"]["held"] == ["justhodl-beta"], "$6 an hour twice: held")
+    finally:
+        gov.sl, gov.now_utc = sl, (lambda: PINNED)
+
+
+def test_sim_unbilled_spend_freezes_the_fleet_before_the_bill_shows_it():
+    """The bill still says $300 while $430 of downloads happened in the last hours: the month must stop now, not tomorrow."""
+    w = world(FLEET, limit=600, actual=300, daily=8.0)
+    set_control(w)
+    try:
+        with_looks([look(out_gb=1), look(out_gb=1200.0), look(out_gb=3600.0)])
+        out = ticks(w, "2026-10-25T10:07:00", 1)
+        check(out["stage"] == "NORMAL", "an ordinary hour changes nothing (%s)" % out["reason"])
+        out = ticks(w, "2026-10-25T11:07:00", 2)
+        src = out["thresholds"]["sources"]
+        check(out["stage"] == "FREEZE" and src["not_billed_yet"] and w["lambda"].fns["justhodl-alpha"]["reserved"] == 0,
+              "metered but unbilled spend freezes the fleet the same hour (%s; %s)" % (out["reason"], src))
+    finally:
+        gov.sl, gov.now_utc = sl, (lambda: PINNED)
+
+
+def test_unbilled_extra_never_counts_a_billed_dollar_twice():
+    now = datetime(2026, 12, 24, 14, 0, tzinfo=timezone.utc)
+    billed = {"2026-12-22": 16.7, "2026-12-23": 13.8, "2026-12-24": 0.0}
+    check(core.unbilled_extra(billed, {"2026-12-22": 9.0, "2026-12-23": 8.0, "2026-12-24": 4.0}, now)[0] == 4.0, "only today's metered dollars are added")
+    check(core.unbilled_extra(dict(billed, **{"2026-12-24": 6.0}), {"2026-12-24": 4.0}, now)[0] == 0.0, "nothing once the bill has caught up")
+    check(core.unbilled_extra({}, {"2026-11-30": 50.0, "2026-12-01": 2.0}, datetime(2026, 12, 1, 3, tzinfo=timezone.utc))[0] == 2.0, "last month's dollars stay in last month")
+
+
+def test_support_reserve_lowers_the_lines():
+    now = datetime(2026, 12, 24, tzinfo=timezone.utc)
+    a, b = core.thresholds(600, 236, now, 13, 4, core.merged_cfg()), core.thresholds(600, 236, now, 13, 4, core.merged_cfg({"support_month_usd": 29}))
+    check(abs(a["freeze_at"] - b["freeze_at"] - 29) < 0.01 and b["brake_at"] < a["brake_at"], "the support plan's fee is kept free under the cap")
+
+
+def test_residual_is_the_middle_day_not_the_cheapest():
+    days = {"2026-12-%02d" % d: {"TimedStorage-ByteHrs": v} for d, v in zip(range(17, 24), (4.0, 4.1, 0.2, 4.2, 4.3, 30.0, 4.4))}
+    got, src = core.residual_from_usage(days, datetime(2026, 12, 24).date(), core.merged_cfg())
+    check(got == 4.2 and src == "median7", "one late day and one balloon do not set the floor (%s, %s)" % (got, src))
+
+
+def test_sim_log_flood_alarm_holds_the_engine_that_writes_it():
+    w = world(FLEET, limit=600, actual=100)
+    set_control(w)
+    w["cloudwatch"].logs_gb = {"justhodl-gamma": 38.0, "justhodl-alpha": 0.3}
+    out = gov.lambda_handler({"Records": [{"EventSource": "aws:sns", "Sns": {"Message": json.dumps({"AlarmName": gov.LOGS_ALARM, "NewStateValue": "ALARM"})}}]}, Context())
+    check(out["held"] == ["justhodl-gamma"] and w["lambda"].fns["justhodl-gamma"]["reserved"] == 0 and w["lambda"].fns["justhodl-alpha"].get("reserved") is None,
+          "38 GB of log in an hour: that engine is held, the others are not")
+    w["cloudwatch"].logs_gb = {"justhodl-alpha": 0.3}
+    check(gov.lambda_handler({"action": "logs_check"}, Context())["storms"] == [], "ordinary logging holds nobody")
+
+
+def test_storm_selftest_round_trips_the_canary():
+    w = world(FLEET, actual=10)
+    set_control(w)
+    r = gov.lambda_handler({"action": "storm_selftest"}, Context())
+    st = state_of(w)
+    check(r["ok"] and r["held"] == 0 and r["after"] == r["before"], "storm_selftest: held, released (%s)" % json.dumps(r)[:200])
+    check(not (st.get("s3_live") or {}).get("days") and not (st["anomalies"].get("holds") or {}), "the made-up reading leaves no trace")
+    check("error" in gov.lambda_handler({"action": "storm_selftest", "function": "justhodl-alpha"}, Context()), "only the canary may be self-tested")
+
+
+def test_hourly_meter_asks_only_for_engines_that_ran_and_proves_it_missed_nobody():
+    fleet = dict(FLEET, **{"justhodl-idle-%d" % i: {} for i in range(60)})
+    w = world(fleet, actual=10, durations={"justhodl-alpha": 100000.0, "justhodl-gamma": 50000.0})
+    set_control(w)
+    ticks(w, "2026-10-02T00:30:00", 3)
+    w["cloudwatch"].asked = []
+    ticks(w, "2026-10-02T03:30:00", 1)
+    check(max(w["cloudwatch"].asked) <= 3, "two engines ran, two are asked about, not %d (%s)" % (len(fleet), w["cloudwatch"].asked[:6]))
+    before = state_of(w)["meter"]["mtd"]
+    w["cloudwatch"].unlisted = {"justhodl-beta"}
+    w["cloudwatch"].timeline = [(datetime(2026, 10, 2, 4, 0, tzinfo=timezone.utc), {"justhodl-alpha": 100000.0, "justhodl-gamma": 50000.0, "justhodl-beta": 9000000.0})]
+    ticks(w, "2026-10-02T05:30:00", 1)
+    m = state_of(w)["meter"]["mtd"]
+    check(m.get("justhodl-beta", 0) > before.get("justhodl-beta", 0) + 0.05, "an engine the list forgot is still metered: the account total gave it away (%s)" % m.get("justhodl-beta"))
+    gov.now_utc = lambda: PINNED
+
+
+LOG = 'o b [24/Dec/2026:10:00:00 +0000] %s %s RID %s data/x.json "GET /x HTTP/1.1" 200 - %s 1 12 11 "-" "x" -'
+
+
+class ArrivedLog:
+    """An access log bucket: n files of one part of the day, each `text`, arrived `ago` minutes before now."""
+    def __init__(self, now, files):
+        self.now, self.files = now, files
+
+    def get_bucket_logging(self, Bucket):
+        return {"LoggingEnabled": {"TargetBucket": "logs", "TargetPrefix": "live/"}}
+
+    def list_objects_v2(self, Bucket, Prefix, MaxKeys, StartAfter=None):
+        rows = [{"Key": Prefix + "%05d" % i, "LastModified": self.now - timedelta(minutes=ago), "Size": len(t)} for i, (ago, t) in enumerate(self.files)]
+        return {"Contents": [r for r in rows if not StartAfter or r["Key"] > StartAfter][:MaxKeys], "IsTruncated": False}
+
+    def get_object(self, Bucket, Key):
+        t = self.files[int(Key[-5:])][1]
+        return {"Body": types.SimpleNamespace(read=lambda: t.encode())}
+
+
+def test_s3_live_prices_the_hour():
+    now = datetime(2026, 12, 24, 14, 7, tzinfo=timezone.utc)
+    role = "arn:aws:sts::1:assumed-role/lambda-execution-role/justhodl-loop"
+    put, get = LOG % ("10.0.0.1", role, "REST.PUT.OBJECT", "-"), LOG % ("9.9.9.9", "-", "REST.GET.OBJECT", str(1024 ** 3))
+    old = [(200, "\n".join([put] * 500))] * 50                              # yesterday's storm, arrived before the window
+    m = sl.measure(ArrivedLog(now, [(20, "\n".join([put] * 10 + [get]))] * 100 + old), "live", now - timedelta(hours=1), now, "1", "r")
+    check(m["ok"] and m["who"][0]["name"] == "justhodl-loop" and m["who"][0]["writes"] == 16000, "one part of 16 read, scaled: %s" % m["who"][:1])
+    check(abs(m["who"][0]["usd"] - 16000 * 1.58e-5) < 0.001 and abs(m["gb_out"] - 1600) < 0.5 and m["top_ips"][0][0] == "9.9.9.9", "writes and downloads priced (%s GB)" % m["gb_out"])
+    check(not sl.measure(ArrivedLog(now, [(20, put)] * 3), "live", now - timedelta(hours=1), now, "1", "r")["ok"], "three log files are no measurement")
+    trip, watch = sl.strikes({"a": 11.0, "b": 6.0, "c": 6.0, "d": 1.0}, 5, 10, 1.0, {"c": (now - timedelta(hours=1)).isoformat()}, now)
+    check(trip == ["a", "c"] and list(watch) == ["b"], "hard line at once, hourly line on the second look")
 
 
 # ------------------------------------------------------------- v1.4.0 tests --

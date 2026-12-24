@@ -1,0 +1,47 @@
+# The second guard on the monthly AWS cap, outside AWS (2026-12-24).  scripts/spend_backstop.py says what it checks and what it may do.
+# Hourly is deliberate: control plane, runs no engine, costs nothing (public-repo minutes); exempt in config/cadence-floor.json.
+name: Spend backstop
+
+on:
+  schedule:
+    - cron: '26 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'run = the hourly run; look = read only; open = undo a download closure now'
+        required: true
+        default: run
+        type: choice
+        options: [run, look, open]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spend-backstop
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Check the governor, the downloads and the other regions
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          python3 -m pip install -q boto3
+          case "$MODE" in
+            look) python3 scripts/spend_backstop.py --look ;;
+            open) python3 scripts/spend_backstop.py --open ;;
+            *) python3 scripts/spend_backstop.py ;;
+          esac

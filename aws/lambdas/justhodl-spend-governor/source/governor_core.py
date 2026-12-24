@@ -24,7 +24,7 @@ by an operator, because the 1st of the month does not fix a runaway.
 """
 from datetime import datetime, timedelta, timezone
 
-VERSION = "1.7.2"
+VERSION = "1.8.0"
 STAGES = ("NORMAL", "BRAKE", "FREEZE")
 LEVEL = {s: i for i, s in enumerate(STAGES)}
 
@@ -102,6 +102,17 @@ DEFAULTS = {
     # budget_actual_is_last_months); the hourly meter, fuses and engine caps are unaffected.
     "budget_rollover_days": 2.0,
     "budget_rollover_lag_days": 3.0,
+    # v1.8.0 (Khalid, 2026-12-24: "no anomaly would ever drive my monthly spending above the $600 max"): the bill lags 8-24
+    # hours, so what the bucket costs is read from its access log every hour (s3_live.py), what is metered but not billed yet
+    # is added to the month's figure (unbilled_extra), and a flat reserve covers charges booked late in a month (support plan).
+    "support_month_usd": 0.0,          # control.json sets it: a fixed monthly charge still to come is kept free under the cap
+    "s3_live_interval_h": 1.0,
+    "s3_live_logs": 300.0,             # access-log files read per look
+    "s3_writer_usd_h": 5.0,            # one engine's requests above this rate two looks in a row (~310,000 writes an hour) ...
+    "s3_writer_usd_hard": 10.0,        # ... or this much in one look -> it is held like any other anomaly
+    "s3_user_usd_hard": 5.0,           # a workflow or a key (not an engine) above this in one look is reported
+    "logs_fuse_gb": 0.5,               # log-ingestion alarm: an engine that wrote this much log in the last hour is held
+    "logs_fuse_share": 0.2,
 }
 
 PERSISTENT_USAGE_PATTERNS = (
@@ -169,8 +180,9 @@ def baseline_from_daily(daily_totals, today, cfg):
 
 
 def residual_from_usage(daily_usage, today, cfg):
-    """Persistent (non-stoppable) spend per day: MIN over the last 7 complete days, so a transient
-    storage balloon that lifecycle is already purging does not set the floor for a whole month."""
+    """Persistent (non-stoppable) spend per day: the MEDIAN of the last 7 complete days (v1.8.0; the minimum until v1.7.2, which
+    a day of late or free-tier rows pulled far below what really goes on after a freeze).  A balloon of up to three days that
+    lifecycle is already purging still does not set the floor for a whole month."""
     per_day = []
     for d, usage in sorted(daily_usage.items()):
         if d >= today.isoformat():
@@ -178,13 +190,13 @@ def residual_from_usage(daily_usage, today, cfg):
         per_day.append(sum(float(v) for k, v in usage.items()
                            if any(p in k.lower() for p in PERSISTENT_USAGE_PATTERNS)))
     per_day = per_day[-7:]
-    return (min(per_day), "min7") if per_day else (cfg["residual_default_usd_day"], "default")
+    return (median(per_day), "median7") if per_day else (cfg["residual_default_usd_day"], "default")
 
 
 def thresholds(cap, mtd, now, baseline, residual, cfg):
     dl = days_left(now)
     lag_buffer = max(baseline, residual) * cfg["lag_days"]
-    reserve = residual * dl + lag_buffer + cfg["safety_usd"]
+    reserve = residual * dl + lag_buffer + cfg["safety_usd"] + cfg.get("support_month_usd", 0.0)
     freeze_floor = cap * cfg["min_freeze_fraction"]
     freeze_at = max(cap - reserve, freeze_floor)
     gap = max(cfg["brake_gap_usd"], baseline * cfg["brake_gap_days"])
@@ -317,6 +329,23 @@ def is_exempt(fn, control, self_name):
     if fn in set(c.get("exempt_functions") or []):
         return True
     return any(fn.startswith(p) for p in (c.get("exempt_prefixes") or []) if p)
+
+
+def unbilled_extra(billed_daily, metered_daily, now, days=3):
+    """v1.8.0: USD already metered but not billed yet.  Per day, what the meters saw (Lambda from CloudWatch, the bucket's requests
+    and downloads from its access log) above EVERYTHING billed for that day so far.  The bill also holds every other service, so
+    this never counts a dollar twice; on an ordinary day it is the few dollars since the last bill, in a storm it moves the month's
+    figure within the hour."""
+    total, by_day = 0.0, {}
+    for i in range(days):
+        d = (now - timedelta(days=i)).date()
+        if d.month != now.month:
+            break
+        gap = float(metered_daily.get(d.isoformat()) or 0.0) - float(billed_daily.get(d.isoformat()) or 0.0)
+        if gap > 0.01:
+            by_day[d.isoformat()] = round(gap, 2)
+            total += gap
+    return round(total, 2), by_day
 
 
 def lambda_cost_usd(duration_ms, invocations, memory_mb, arch):
