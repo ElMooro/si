@@ -7,6 +7,8 @@ Key from env BEA_API_KEY (SSM + Lambda env; not hardcoded). Real data only.
 """
 import os
 import json
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -18,6 +20,9 @@ BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/bea-economic.json"
 API_KEY = os.environ.get("BEA_API_KEY", "")
 BASE = "https://apps.bea.gov/api/data"
+WAITS = (2, 4)        # the agency's service is often busy (HTTP 503) for a moment: ask twice more
+KEEP_DAYS = 45        # a block without an answer keeps its last reading this long, with the day it was read
+BLOCKS = ("gdp", "gdp_gdi", "gdp_contributions_pp", "corporate_profits", "pce_inflation", "income")
 
 
 def bea_table(table, frequency):
@@ -29,8 +34,15 @@ def bea_table(table, frequency):
     }
     url = BASE + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "JustHodl/bea"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        resp = json.loads(r.read())
+    for wait in WAITS + (None,):
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                resp = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or wait is None:
+                raise
+            time.sleep(wait)
     return ((resp.get("BEAAPI", {}) or {}).get("Results", {}) or {}).get("Data", []) or []
 
 
@@ -76,6 +88,28 @@ def latest_and_yoy(ser):
     if prior and prior in ser and ser[prior]:
         yoy = round((val / ser[prior] - 1) * 100, 2)
     return val, latest, yoy
+
+
+def filled(block):
+    return isinstance(block, dict) and any(v is not None for v in block.values())
+
+
+def keep_last(out, last, now):
+    """Blocks the agency did not answer today keep their last reading, named in _kept with the day it was read."""
+    kept, before = {}, last.get("_kept") or {}
+    for name in BLOCKS:
+        old = last.get(name)
+        if filled(out.get(name)) or not filled(old):
+            continue
+        read_on = before.get(name) or str(last.get("generated_at") or "")[:10]
+        try:
+            age = (now.date() - datetime.strptime(read_on, "%Y-%m-%d").date()).days
+        except ValueError:
+            continue
+        if 0 <= age <= KEEP_DAYS:
+            out[name], kept[name] = old, read_on
+    out["_kept"] = kept
+    return out
 
 
 def lambda_handler(event=None, context=None):
@@ -167,6 +201,11 @@ def lambda_handler(event=None, context=None):
     except Exception as e:
         errs.append("income:" + str(e)[:80])
 
+    try:
+        last = json.loads(S3.get_object(Bucket=BUCKET, Key=OUT_KEY)["Body"].read())
+    except Exception:
+        last = {}
+    keep_last(out, last, now)
     out["_error"] = "; ".join(errs) or None
     out["_blocks_live"] = sum([bool(out["gdp"].get("real_gdp_qoq_saar_pct") is not None),
                                bool(out["pce_inflation"].get("core_pce_yoy_pct") is not None),
