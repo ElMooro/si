@@ -112,10 +112,6 @@ if (process.env.SEAT) {
 }
 await call('share', { image: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', name: 'x.png', text: 'My view' }); await wait(3000); shot('share-sheet');
 check(/Chooser|Resolver|intentresolver/i.test(top()), "the phone's share sheet opens"); back(); await wait(1200);
-await call('site', { url: 'https://justhodl.ai/world-curves.html', title: 'Yield curves' }); await wait(12000); shot('site-page');
-check(top().includes('.Site'), 'a page of the site opens inside the app'); back(); await wait(1500);
-check(top().includes('.Main'), 'and back closes it');
-
 // 5. told while the app is closed
 sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
 await call('alerts', { list: [{ id: 'a1', sym: 'BTC-USD', name: 'Bitcoin', op: 'up', px: 1, stock: false }, { id: 'a2', sym: 'ETH-USD', name: 'Ether', op: 'up', px: 99999999, stock: false }] });
@@ -144,7 +140,11 @@ check(await p.evaluate(() => document.querySelectorAll('.gauge').length > 5), 'w
 sh('cmd connectivity airplane-mode disable'); await wait(4000);
 adb('install', '-r', 'out/checked.apk'); start(); await wait(6000); p = await page();
 check(await p.evaluate(() => JSON.parse(localStorage.getItem('jh:stars')).length === 3), 'installing over it keeps the list');
-// 7. signing in for real, as somebody who is not the owner: in, but no further than a closed feed
+// 7. a page of the site inside the app
+await call('site', { url: 'https://justhodl.ai/world-curves.html', title: 'Yield curves' }); await wait(12000); shot('site-page');
+check(top().includes('.Site'), 'a page of the site opens inside the app'); back(); await wait(1500);
+check(top().includes('.Main'), 'and back closes it');
+// 8. signing in for real, as somebody who is not the owner: in, but no further than a closed feed
 if (process.env.GUEST) {
   sh(`pm clear ${APP}`); start(); await wait(7000); p = await page();
   const press = (t) => p.evaluate((x) => [...document.querySelectorAll('button')].filter((b) => b.innerText.trim() === x).pop().click(), t);
