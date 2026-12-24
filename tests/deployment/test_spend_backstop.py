@@ -214,3 +214,55 @@ def test_the_workflow_runs_hourly_with_read_only_repo_rights():
     relay = (ROOT / ".github/workflows/governor-alerts.yml").read_text(encoding="utf-8")
     for kind in ("download-fuse", "download-fuse-open", "backstop-governor", "backstop-region", "backstop-database"):
         assert '"%s"' % kind in relay, kind
+
+
+def test_the_engine_inside_aws_is_the_same_file_and_may_run_hourly():
+    lam = ROOT / "aws/lambdas/justhodl-spend-backstop"
+    gov = ROOT / "aws/lambdas/justhodl-spend-governor/source"
+    for name, first in (("spend_backstop.py", ROOT / "scripts/spend_backstop.py"), ("s3_live.py", gov / "s3_live.py"), ("storage_writers.py", gov / "storage_writers.py")):
+        assert (lam / "source" / name).read_bytes() == first.read_bytes(), "copy %s again" % name
+    cfg = json.loads((lam / "config.json").read_text(encoding="utf-8"))
+    assert cfg["function_name"] == bs.INSIDE and cfg["eventbridge_scheduler"]["cron"] == "cron(37 * * * ? *)"
+    floor = json.loads((ROOT / "config/cadence-floor.json").read_text(encoding="utf-8"))
+    assert cfg["eventbridge_scheduler"]["schedule_name"] in [x["name"] for x in floor["exempt_triggers"]]
+
+
+def outside(w, monkey_now=T0):
+    """The GitHub run on this world: (exit code, what it did)."""
+    kept = bs.Run, bs.utc_now, sys.argv
+    bs.Run = lambda now, look=False, make=None, tick_here=None, wait_s=0, key=bs.STATE: kept[0](now, look=look, make=w.make, tick_here=tick_here, wait_s=0, key=key)
+    bs.utc_now, sys.argv, did = (lambda: monkey_now), ["spend_backstop.py"], []
+    steps = kept[0].downloads, kept[0].database, kept[0].regions
+    kept[0].downloads = lambda self, reading=None: did.append("downloads")
+    kept[0].database = lambda self, usd=None: did.append("database")
+    kept[0].regions = lambda self: did.append("regions")
+    try:
+        return bs.main(), did
+    finally:
+        bs.Run, bs.utc_now, sys.argv = kept
+        kept[0].downloads, kept[0].database, kept[0].regions = steps
+
+
+def test_from_outside_the_hourly_checks_run_only_when_the_engine_is_late():
+    w = World()
+    w.doc("backstop-flow.json", {"month": "2026-12", "checked_at": (T0 - timedelta(hours=1)).isoformat()})
+    assert outside(w) == (0, ["regions"]) and not w.sent
+    w.doc("backstop-flow.json", {"month": "2026-12", "checked_at": (T0 - timedelta(hours=5)).isoformat()})
+    assert outside(w)[1] == ["regions", "downloads", "database"] and len(w.sent) == 1
+    w.doc("backstop-flow.json", {"month": "2026-12", "checked_at": (T0 - timedelta(hours=5)).isoformat()})
+    assert len(w.sent) == 1 and outside(w)[1][-1] == "database" and len(w.sent) == 1             # said once a day
+
+
+def test_the_engine_proves_it_may_refuse_an_address_and_leaves_no_trace():
+    w = World()
+    sys.modules["spend_backstop"] = bs
+    spec2 = importlib.util.spec_from_file_location("backstop_engine", ROOT / "aws/lambdas/justhodl-spend-backstop/source/lambda_function.py")
+    eng = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(eng)
+    kept = bs.Run
+    bs.Run = lambda now, look=False, key=bs.STATE: kept(now, look=look, make=w.make, key=key)
+    try:
+        out = eng.lambda_handler({"action": "drill"}, None)
+    finally:
+        bs.Run = kept
+    assert out["ok"] and out["refused"] and w.policy == POLICY

@@ -18,7 +18,10 @@ covers exactly those gaps, with the same readings and the same kind of holds:
      Its own meters are read every hour: $2 an hour is reported once a day; $10 an hour twice, or $25 at once, freezes the fleet
      (ordinary: a few cents a day).  The governor lifts nothing by itself after that: run its restore once the loop is found.
 
-Everything it changes is written, with its value before, to the private bucket (spend-governor/backstop.json) and as an event, which
+GitHub starts an "hourly" job only every 4 to 8 hours (measured 2026-12-24), so checks 2 and 4 run inside AWS every hour as well: the engine
+justhodl-spend-backstop is this same file (a test keeps the copies equal).  From here they run only when that engine has not looked for 2.2 hours.
+
+Everything it changes is written, with its value before, to the private bucket (spend-governor/backstop.json, backstop-flow.json) and as an event, which
 becomes a GitHub issue.  The log of this run is public: it names no address and no amount.
     python3 scripts/spend_backstop.py                 the hourly run
     python3 scripts/spend_backstop.py --look          read everything, change nothing
@@ -36,13 +39,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "aws" / "lambdas" / "justhodl-spend-governor" / "source"))
+GOVERNOR_SOURCE = ROOT / "aws" / "lambdas" / "justhodl-spend-governor" / "source"
+if GOVERNOR_SOURCE.is_dir():                                        # in the repository; inside AWS the same files lie beside this one
+    sys.path.insert(0, str(GOVERNOR_SOURCE))
 import s3_live as sl  # noqa: E402
 
 LIVE, PRIVATE, PREFIX = "justhodl-dashboard-live", "justhodl-ops-private-857687956942", "spend-governor/"
 ACCOUNT, HOME, GOVERNOR = "857687956942", "us-east-1", "justhodl-spend-governor"
 TOPIC = "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts"
 SID = "SpendBackstopDownloads"
+STATE, FLOW, INSIDE = "backstop.json", "backstop-flow.json", "justhodl-spend-backstop"      # its own notes; the notes of checks 2 and 4
 STALE_H, RATE_GB_H, HARD_GB, COOLDOWN_H, MAX_MONTH, ONE_ADDRESS = 2.2, 30.0, 100.0, 6.0, 3, 0.6
 USD_DB_WRITE, USD_DB_READ = 0.625e-6, 0.125e-6                    # a DynamoDB on-demand write / read unit
 DB_SAY_H, DB_RATE_H, DB_HARD = 2.0, 10.0, 25.0
@@ -66,11 +72,11 @@ def when(ts):
 
 
 class Run:
-    def __init__(self, now, look=False, make=client, tick_here=None, wait_s=150):
-        self.now, self.look, self.make, self.tick_here, self.wait_s = now, look, make, tick_here, wait_s
+    def __init__(self, now, look=False, make=client, tick_here=None, wait_s=150, key=STATE):
+        self.now, self.look, self.make, self.tick_here, self.wait_s, self.key = now, look, make, tick_here, wait_s, key
         self.s3 = make("s3")
         self.notes, self.trouble = [], []
-        self.state = self.get("backstop.json") or {}
+        self.state = self.get(self.key) or {}
         if self.state.get("month") != now.strftime("%Y-%m"):
             self.state.update(month=now.strftime("%Y-%m"), closures=0)
 
@@ -178,13 +184,13 @@ class Run:
         if top[0] and top[0] not in denied and top[1] >= ONE_ADDRESS * m["gb_out"]:
             denied.append(top[0])
             st["denied"] = denied[-20:]
-            self.put("backstop.json", st)                          # what is about to change is on file before it changes
+            self.put(self.key, st)                          # what is about to change is on file before it changes
             self.deny(st["denied"])
             what = "one address took most of it and is refused"
         else:
             if not st.get("block_before"):
                 st["block_before"] = self.public_block()
-            self.put("backstop.json", st)
+            self.put(self.key, st)
             self.s3.put_public_access_block(Bucket=LIVE, PublicAccessBlockConfiguration=dict(st["block_before"], RestrictPublicBuckets=True))
             what = "public reads of the live bucket are closed (engines keep running, pages show no data)"
         self.event("download-fuse", "downloads far above normal: %s" % what, {
@@ -204,7 +210,7 @@ class Run:
         for k in ("denied", "block_before", "until"):
             st.pop(k, None)
         if did:
-            self.put("backstop.json", st)
+            self.put(self.key, st)
             self.say("downloads open again (%s)" % why)
             self.event("download-fuse-open", "downloads open again (%s)" % why, {"why": why})
         return did
@@ -269,13 +275,11 @@ class Run:
         if usd is None:
             db, cw = self.make("dynamodb"), self.make("cloudwatch")
             tables = [t for page in db.get_paginator("list_tables").paginate() for t in page["TableNames"]]
-            queries = [{"Id": "%s%d" % (k, i), "MetricStat": {"Metric": {"Namespace": "AWS/DynamoDB", "MetricName": metric, "Dimensions": [{"Name": "TableName", "Value": t}]},
-                                                              "Period": 3600, "Stat": "Sum"}}
-                       for i, t in enumerate(tables) for k, metric in (("w", "ConsumedWriteCapacityUnits"), ("r", "ConsumedReadCapacityUnits"))]
-            usd = dict.fromkeys(tables, 0.0)
-            for n in range(0, len(queries), 500):
-                for x in cw.get_metric_data(MetricDataQueries=queries[n:n + 500], StartTime=end - timedelta(hours=1), EndTime=end)["MetricDataResults"]:
-                    usd[tables[int(x["Id"][1:])]] += sum(x["Values"]) * (USD_DB_WRITE if x["Id"][0] == "w" else USD_DB_READ)
+            usd = {}
+            for t in tables:
+                usd[t] = sum(price * sum(x["Sum"] for x in cw.get_metric_statistics(
+                    Namespace="AWS/DynamoDB", MetricName=metric, Dimensions=[{"Name": "TableName", "Value": t}], StartTime=end - timedelta(hours=1), EndTime=end,
+                    Period=3600, Statistics=["Sum"])["Datapoints"]) for metric, price in (("ConsumedWriteCapacityUnits", USD_DB_WRITE), ("ConsumedReadCapacityUnits", USD_DB_READ)))
         total, day = sum(usd.values()), self.now.date().isoformat()
         trip, watch = sl.strikes({"database": total}, DB_RATE_H, DB_HARD, 1.0, st.get("db_suspects"), self.now)
         st["db_suspects"] = watch
@@ -294,8 +298,12 @@ class Run:
         self.say("database: %s" % ("far above normal" if trip else "high" if watch or total >= DB_SAY_H else "normal"))
         return "trip" if trip else "watch" if watch else "normal"
 
-    def go(self):
-        for step in (self.governor, self.downloads, self.regions, self.database):
+    def looked_h(self):
+        """Hours since these checks last ran."""
+        return (self.now - when(self.state["checked_at"])).total_seconds() / 3600.0 if self.state.get("checked_at") else 99.0
+
+    def go(self, steps):
+        for step in steps:
             try:
                 step()
             except Exception as e:  # noqa: BLE001 - one check that cannot be made must not stop the others
@@ -303,7 +311,7 @@ class Run:
                 print("[backstop] %s could not be checked: %s %s" % (step.__name__, type(e).__name__, getattr(e, "response", {}).get("Error", {}).get("Code", "")))
         if not self.look:
             self.state["checked_at"] = self.now.isoformat()
-            self.put("backstop.json", self.state)
+            self.put(self.key, self.state)
         return self.trouble
 
 
@@ -325,12 +333,24 @@ def main():
     ap.add_argument("--look", action="store_true")
     ap.add_argument("--open", action="store_true")
     a = ap.parse_args()
-    run = Run(utc_now(), look=a.look, tick_here=tick_from_here)
+    now = utc_now()
+    own, flow = Run(now, look=a.look, tick_here=tick_from_here), Run(now, look=a.look, key=FLOW)
     if a.open:
-        if not run.reopen("opened by hand"):
+        if not flow.reopen("opened by hand"):
             print("[backstop] nothing was closed")
         return 0
-    return 1 if run.go() else 0
+    bad = list(own.go((own.governor, own.regions)))
+    late = flow.looked_h()
+    if late <= STALE_H and not a.look:
+        print("[backstop] downloads and database: checked inside AWS within the last hours")
+        return 1 if bad else 0
+    if late > STALE_H:
+        print("[backstop] the hourly look inside AWS is missing, so it is made from here")
+        if not a.look and own.state.get("inside_day") != now.date().isoformat():
+            own.state["inside_day"] = now.date().isoformat()
+            own.put(own.key, own.state)
+            own.event("backstop-governor", "the hourly download and database guard inside AWS has not run", {"hours": round(late, 1)}, ["Engine %s; the checks ran from GitHub." % INSIDE])
+    return 1 if bad + flow.go((flow.downloads, flow.database)) else 0
 
 
 if __name__ == "__main__":

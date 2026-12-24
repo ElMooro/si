@@ -27,8 +27,7 @@ CONTROL_PLANE = {
     "justhodl-scheduler": "the fan-out tick router: every invoke is a scheduled root run (manifest-bounded)",
     "justhodl-chain-resumer": "re-invokes parked walkers from tickets (RESUME_MAX_PER_DAY, MAX_PER_RUN)",
     "justhodl-schedule-liveness": "repairs a missed schedule by invoking the engine once (a root run)",
-    "justhodl-fleet-integrity": "fleet probes / self-tests of the deploy lane",
-}
+    "justhodl-fleet-integrity": "fleet probes / self-tests of the deploy lane", "justhodl-spend-backstop"}
 # Engines whose source is pinned by a predecessor differential (a reviewed contract): their only self-start is a bounded
 # fan-out whose stop condition is recorded in config/loop-allowlist.json, and the contract test fails any change to it.
 REVIEWED_CONTRACT = {

@@ -314,8 +314,10 @@ $600 max budget". Until v1.7.2 the brakes saw Lambda time within minutes but eve
 | Flood on an old API front door | every stage has a speed limit of its own (ops 17217: 20 a second, or five times its busiest) and the engines behind it their ceilings | at once |
 | Engines in another region | the backstop sets them to zero and reports | 1 h |
 
-**The backstop**: `scripts/spend_backstop.py`, GitHub workflow *Spend backstop*, hourly at :26, outside AWS. State and every value before a change:
-`spend-governor/backstop.json`. Run it by hand from GitHub Actions with `look` (reads only) or `open` (undoes a download closure now).
+**The backstop**: `scripts/spend_backstop.py`, in two places. The engine `justhodl-spend-backstop` (inside AWS, :37 every hour) looks at downloads and
+the database; the GitHub workflow *Spend backstop* (outside AWS) checks the governor and the other regions, and takes the engine's checks over when it
+has not looked for 2.2 hours. The workflow is timed hourly, but GitHub starts such jobs only every 4 to 8 hours (measured 2026-12-24). State and every value before a change:
+`spend-governor/backstop.json` and `backstop-flow.json`. Run it by hand from GitHub Actions with `look` (reads only) or `open` (undoes a download closure now).
 
 The hourly meter now asks CloudWatch only for engines that reported in the last 3 hours and compares the sum with the account's own total;
 if 2% is missing it asks for every engine. The daily re-read from the 1st still covers all of them.
