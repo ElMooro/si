@@ -31,6 +31,9 @@ def main():
             (r.ok if good else r.fail)("%s: our own service %s (%d bytes), a stranger %s" % (q, c, len(b), c2))
             if not good:
                 bad.append(q)
+        fake = "Bearer " + "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJub2JvZHkifQ.bm90LWEtc2lnbmF0dXJl"      # nobody's: a working check says 401
+        c, b = ask("https://api.justhodl.ai/ai/status", {"Authorization": fake, "Origin": "https://justhodl.ai"})
+        r.log("the AI page's own sign-in check, asked with a made-up token: %s (401 = it checks, 503 = it cannot reach the sign-in service)" % c)
         r.kv(problems=len(bad))
         if bad:
             sys.exit(1)
