@@ -5,9 +5,18 @@
   "handler": "lambda_function.lambda_handler",
   "timeout": 900,
   "memory": 1536,
-  "architectures": ["x86_64"],
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Reproducible dated issuer NAV/share histories, aligned estimates and explicit coverage",
-  "environment_keys": ["FMP_KEY"],
-  "schedule": { "expression": "cron(45 15 * * ? *)", "name": "justhodl-etf-true-flows-daily", "description": "Daily 15:45 UTC true ETF flows" }
+  "environment_keys": [
+    "FMP_KEY"
+  ],
+  "schedule": {
+    "expression": "cron(45 15 * * ? *)",
+    "name": "justhodl-etf-true-flows-daily",
+    "description": "Daily 15:45 UTC true ETF flows"
+  }
 }

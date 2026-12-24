@@ -2,6 +2,10 @@
   "function_name": "justhodl-provider-catalog",
   "region": "us-east-1",
   "runtime": "python3.12",
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true,
   "handler": "lambda_function.lambda_handler",
   "memory": 1024,
   "timeout": 900,

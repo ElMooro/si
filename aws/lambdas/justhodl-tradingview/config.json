@@ -6,8 +6,9 @@
   "memory": 2048,
   "timeout": 900,
   "architectures": [
-    "x86_64"
+    "arm64"
   ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "TradingView Metric Vault v3: cadence-aware (fetch only when data updates), FRED throttled, resolver ladder FRED/FMP/Yahoo/ECB/Polygon/fleet. Registry self-updates from brain.",
   "environment": {},

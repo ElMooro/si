@@ -6,8 +6,9 @@
   "timeout": 300,
   "memory": 2048,
   "architectures": [
-    "x86_64"
+    "arm64"
   ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Original provider fund-flow research with exact response retention and replay; dated observations and matched groups, no investment votes.",
   "environment_keys": [

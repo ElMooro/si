@@ -6,5 +6,9 @@
     "expression": "cron(45 12 ? * MON-FRI *)",
     "name": "justhodl-risk-regime-daily",
     "description": "Public cross-asset source observations and replay; no qualified trade or sizing score"
-  }
+  },
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true
 }

@@ -6,8 +6,9 @@
   "memory": 3008,
   "timeout": 900,
   "architectures": [
-    "x86_64"
+    "arm64"
   ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Money map: every ETF in the warehouse, flows in and out by asset class, sector, country and fund (flow_map 3.0.0). Beside it the research view: dated fund comparisons from issuer files. Research only.",
   "schedule": {

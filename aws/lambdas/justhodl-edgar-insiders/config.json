@@ -6,13 +6,18 @@
   "update_handler": true,
   "timeout": 120,
   "memory": 512,
-  "architectures": ["x86_64"],
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "SEC EDGAR Form 4 insider transactions (free, no plan limit). Works around FMP plan blocking /stable/insider-trading. Returns net 90-day flow, cluster detection, role-weighted signal score.",
   "environment_keys": [],
   "function_url": {
     "enabled": true,
     "auth_type": "NONE",
-    "cors_origins": ["*"]
+    "cors_origins": [
+      "*"
+    ]
   }
 }

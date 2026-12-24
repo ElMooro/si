@@ -5,9 +5,16 @@
   "handler": "lambda_function.lambda_handler",
   "memory": 1024,
   "timeout": 300,
-  "architectures": ["x86_64"],
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Daily fleet inventory of all justhodl lambdas: memory, timeout, schedules, env key names, config issues and DEAD detection (scheduled but no logs in 26h). Source of truth for the D5 restart guard.",
-  "eventbridge_rules": ["justhodl-lambda-inventory-daily"],
-  "env": {"S3_BUCKET": "justhodl-dashboard-live"}
+  "eventbridge_rules": [
+    "justhodl-lambda-inventory-daily"
+  ],
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  }
 }

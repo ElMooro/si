@@ -6,13 +6,21 @@
   "update_handler": true,
   "timeout": 120,
   "memory": 512,
-  "architectures": ["x86_64"],
-  "environment_keys": ["FMP_KEY", "S3_BUCKET"],
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true,
+  "environment_keys": [
+    "FMP_KEY",
+    "S3_BUCKET"
+  ],
   "inherit_env": true,
   "inherit_env_from": "justhodl-confluence-meta",
   "function_url": {
     "enabled": true,
-    "cors_origins": ["*"]
+    "cors_origins": [
+      "*"
+    ]
   },
   "eventbridge_rules": [],
   "notes": "ops 3462 — Fundamental Graphs API for fundamental-graphs.html. Deployed by ops (deploy_lambda helper); this config keeps deploy-lambdas.yml consistent on future edits."

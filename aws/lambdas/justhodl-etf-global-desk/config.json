@@ -6,8 +6,9 @@
   "timeout": 900,
   "memory": 4096,
   "architectures": [
-    "x86_64"
+    "arm64"
   ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Dated ETF profiles, full constituents and matched fund flows from retained originals; descriptive research without trading authority.",
   "environment_keys": [

@@ -3,5 +3,12 @@
   "memory": 3008,
   "timeout": 900,
   "description": "Khalid's 207 TradingView watchlists as named THESES: members resolved to live series (FRED + Polygon + formulas), z-scored into a daily activation index, then event-studied against forward SPY returns — measures WHICH thesis actually leads.",
-  "schedule": {"rule_name": "thesis-engine-daily", "cron": "cron(45 22 ? * TUE-SAT *)"}
+  "schedule": {
+    "rule_name": "thesis-engine-daily",
+    "cron": "cron(45 22 ? * TUE-SAT *)"
+  },
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true
 }

@@ -6,5 +6,9 @@
   "schedule": {
     "rule_name": "wl-engines-daily",
     "cron": "cron(30 22 ? * TUE-SAT *)"
-  }
+  },
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true
 }

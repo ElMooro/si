@@ -6,8 +6,9 @@
   "memory": 8192,
   "timeout": 900,
   "architectures": [
-    "x86_64"
+    "arm64"
   ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "FORTRESS COIL v2: dump-resilient accumulation radar -- 3y SPY-dump capture (two reads), worst-day t-stats, EMA250, Bollinger/Keltner squeeze, volume-structure accumulation, VCP/RS-line structure, tail risk, flows, backlog, floor; weekly walk-forward ",
   "inherit_env": {

@@ -5,7 +5,10 @@
   "handler": "lambda_function.lambda_handler",
   "memory": 1024,
   "timeout": 300,
-  "architectures": ["x86_64"],
+  "architectures": [
+    "arm64"
+  ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Per-name options analytics (Polygon options): dealer GEX (net/flip/walls), IV term structure + 25-delta skew + VRP, unusual activity (vol/OI, put-call, net premium), composite gamma-regime signal. top_picks -> signal-harvester; not yet in decision engines.",
   "environment": {},

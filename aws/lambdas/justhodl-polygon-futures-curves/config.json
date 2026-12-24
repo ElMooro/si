@@ -6,8 +6,9 @@
   "timeout": 900,
   "memory": 512,
   "architectures": [
-    "x86_64"
+    "arm64"
   ],
+  "update_architecture": true,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "description": "Recorded original dated futures definitions, sessions and descriptive price comparisons; provider requests paced to Massive's ~5/min futures limit (2026-10-22)",
   "environment_keys": [],
