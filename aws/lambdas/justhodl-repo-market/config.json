@@ -6,8 +6,9 @@
  "memory": 1536,
  "timeout": 600,
  "architectures": [
-  "x86_64"
+  "arm64"
  ],
+ "update_architecture": true,
  "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
  "description": "Repo Market Desk - dedicated overnight-funding stress engine. NY Fed SOFR distribution (p1/p25/p75/p99 + volume) + full spread stack + facility buffers + episode ranking since 2018. 9-component 0-100 score, Telegram tripwires. data/repo-market.json. Then the picture part of repo.html: every repo measure against market tops, crashes and money squeezes (data/repo-lab.json, data/repo-lab/history.json).",
  "inherit_env": true,
