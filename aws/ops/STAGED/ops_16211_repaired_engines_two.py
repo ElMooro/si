@@ -73,7 +73,7 @@ STAGES = [
         ("manufacturing-global-agent", "fca57385"), ("nasdaq-datalink-agent", "f0efae0a"),
     ],
     [
-        ("justhodl-capital-flow", "3879c14e"), ("justhodl-smart-money-cluster", "0f60a368"), ("justhodl-wl-fusion", "b3bac320"),
+        ("justhodl-capital-flow", "0f60a368"), ("justhodl-smart-money-cluster", "0f60a368"), ("justhodl-wl-fusion", "b3bac320"),
         ("justhodl-stock-xray", "f0efae0a"), ("justhodl-best-setups", "f0efae0a"),
         ("justhodl-opportunity-screener", "f0efae0a"), ("justhodl-equity-confluence", "f0efae0a"),
         ("justhodl-catalyst-calendar", "fca57385"), ("justhodl-earnings-whisper", "f0efae0a"),
