@@ -220,6 +220,17 @@ class Client(unittest.TestCase):
 
 
 class History(unittest.TestCase):
+    def test_holder_moves_count_only_funds_that_filed_both_times(self):
+        csv = "ticker,investorid,securitytype,date,value,units\n%s"
+        before = H.positions(csv % "".join("AAA,f%d,SHR,d,1,100\nBBB,f%d,SHR,d,1,10\n" % (i, i) for i in range(6)))
+        now = {"f%d" % i: {"AAA": 400.0} for i in range(4)}                     # a 4 for 1 split: nobody added
+        now.update(f4={"AAA": 800.0, "CCC": 5.0}, new={"AAA": 1.0, "BBB": 1.0})   # f4 doubled and started CCC; f5 did not file
+        m = H.holder_moves(now, before, before)
+        self.assertEqual(m["AAA"], [5, 5, 0, 0, 1, 0, 5, 5])
+        self.assertEqual(m["BBB"], [5, 0, 0, 5, 0, 0, 5, 0])
+        self.assertEqual(m["CCC"], [0, 1, 1, 0, 0, 0, 0, 1])
+        self.assertEqual(H.positions(csv % "AAA,f1,PUT,d,1,100\n"), {})
+
     def test_split_and_year(self):
         import tempfile
         import zipfile

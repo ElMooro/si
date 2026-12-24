@@ -30,6 +30,8 @@ What it keeps (all under the site's bucket, private prefix):
   sharadar-bank/sf3a/<quarter end>.json.gz    13F holders, units and values per ticker, one quarter a file, since 2013
   sharadar-bank/sf3b/<quarter end>.json.gz    the same per investor
   sharadar-bank/sf3/<quarter end>.csv.gz      every investor's every position that quarter
+  sharadar-bank/holders/<quarter end>.json.gz per ticker, funds that filed in both quarters: started, sold out, added,
+                                              trimmed; and how many of last year's filers held it then and now
   sharadar-bank/m/{sep,sfp,mcap}.json.gz      month-end total-return prices (stocks, funds) and market values, for tests
 
 The whole history is loaded from Sharadar's bulk files on a GitHub runner (scripts/sharadar_history.py, again each

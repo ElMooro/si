@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import csv
 import gzip
+import io
 
 import json
 import multiprocessing as mp
@@ -31,7 +32,7 @@ sys.path.insert(0, str(ROOT / "aws" / "shared"))
 import sharadar_api as SA  # noqa: E402
 import sharadar_bank as B  # noqa: E402
 
-ORDER = ("TICKERS", "SP500", "ACTIONS", "EVENTS", "SF3A", "SF3B", "SF2", "SF1", "DAILY", "SFP", "SEP", "SF3")
+ORDER = ("TICKERS", "SP500", "ACTIONS", "EVENTS", "SF3A", "SF3B", "SF2", "SF1", "DAILY", "SFP", "SEP", "SF3", "HOLDERS")   # HOLDERS is worked out from SF3, nothing is asked
 FIRST_PRICE_YEAR = "1997"
 DEAD_SHARDS = 48
 WORK = pathlib.Path(tempfile.gettempdir()) / "sharadar-history"
@@ -239,7 +240,87 @@ def load_sf3(client, st):
     return {"rows": sum(n.values()), "quarters": len(n), "first": min(n), "last": max(n), "zip_mb": round(size / 1e6)}
 
 
+HOLDER_COLS = ("held before", "held now", "started", "sold out", "added", "trimmed", "held a year before", "held now of those a year before")
+
+
+def positions(text):
+    """{investor: {ticker: units}} of shares and fund units (no options, no debt)"""
+    rd = csv.reader(io.StringIO(text))
+    head = next(rd)
+    t, i, k, u = (head.index(c) for c in ("ticker", "investorid", "securitytype", "units"))
+    out = {}
+    for r in rd:
+        if r[k] in ("SHR", "FND") and r[t]:
+            x = out.setdefault(r[i], {})
+            x[r[t]] = x.get(r[t], 0.0) + float(r[u] or 0)
+    return out
+
+
+def holder_moves(now, before, year=None):
+    """{ticker: HOLDER_COLS} counting only funds that filed in both quarters: a manager who has just begun to file did not
+    buy everything it holds that day (Chen, Hong and Stein 2002).  A split moves every fund's units by the same factor, so a
+    fund added or trimmed only against the middle fund's change."""
+    both = [f for f in now if f in before]
+    ratio = {}
+    for f in both:
+        a = before[f]
+        for t, u in now[f].items():
+            if a.get(t) and u:
+                ratio.setdefault(t, []).append(u / a[t])
+    split_of = {}
+    for t, r in ratio.items():
+        r.sort()
+        m = r[len(r) // 2]
+        split_of[t] = m if len(r) >= 5 and (m >= 1.3 or m <= 0.77) else 1.0
+    out = {}
+    row = lambda t: out.setdefault(t, [0] * 8)  # noqa: E731
+    for f in both:
+        a, b = before[f], now[f]
+        for t in a:
+            row(t)[0] += 1
+            if t not in b:
+                row(t)[3] += 1
+        for t, u in b.items():
+            x = row(t)
+            x[1] += 1
+            if t not in a:
+                x[2] += 1
+            elif a[t]:
+                c = u / (a[t] * split_of.get(t, 1.0))
+                x[4] += c > 1.01
+                x[5] += c < 0.99
+    for f in (now if year else ()):
+        if f in year:
+            for t in year[f]:
+                row(t)[6] += 1
+            for t in now[f]:
+                row(t)[7] += 1
+    return out
+
+
+def load_holders(client, st):
+    keys = []
+    for p in client.get_paginator("list_objects_v2").paginate(Bucket=B.BUCKET, Prefix="sharadar-bank/sf3/"):
+        keys += [o["Key"] for o in p.get("Contents") or []]
+    keys = sorted(k for k in keys if k.endswith(".csv.gz"))
+    kept, last, n = {}, None, {}
+    for i, k in enumerate(keys):
+        q = k.split("/")[-1][:10]
+        kept[i] = positions(gzip.decompress(client.get_object(Bucket=B.BUCKET, Key=k)["Body"].read()).decode("utf-8", "replace"))
+        kept.pop(i - 5, None)
+        if i and len(kept[i]) >= 0.8 * len(kept[i - 1]):          # not a quarter still being filed
+            t = holder_moves(kept[i], kept[i - 1], kept.get(i - 4))
+            B.put_json(client, "sharadar-bank/holders/%s.json.gz" % q,
+                       {"quarter": q, "columns": list(HOLDER_COLS), "filers": len(kept[i]), "filed_both": sum(1 for f in kept[i] if f in kept[i - 1]),
+                        "source": "counted from Sharadar SF3 (sharadar.com)", "t": t})
+            last, n[q] = q, len(t)
+        print("  HOLDERS %s: %d filers" % (q, len(kept[i])), flush=True)
+    return {"quarters": len(n), "last": last, "names_last": n.get(last)}
+
+
 def load(table, client, st):
+    if table == "HOLDERS":
+        return load_holders(client, st)
     if table in ("SEP", "SFP", "DAILY"):
         return load_days(table, client, st)
     if table in ("SF1", "SF2", "SF3"):
