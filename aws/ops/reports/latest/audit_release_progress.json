@@ -1,6 +1,36 @@
 {
-  "observed_at": "2026-12-24T04:29:28.189837+00:00",
+  "observed_at": "2026-12-24T04:33:54.670861+00:00",
   "runs": [
+    {
+      "id": 51509702517,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "3e1eabbd71b4a66882a11549f41d6a65f8208c38",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-24T04:31:02Z",
+      "updated_at": "2026-12-24T04:31:04Z",
+      "jobs": []
+    },
+    {
+      "id": 51509473405,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "382c2f5c3e638320f29ef2d4f3435ca9349f0818",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-24T04:29:32Z",
+      "updated_at": "2026-12-24T04:29:34Z",
+      "jobs": []
+    },
+    {
+      "id": 51509468045,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "1a2b526962b45c3476962b9ed2a922fc960fef55",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-24T04:29:30Z",
+      "updated_at": "2026-12-24T04:29:31Z",
+      "jobs": []
+    },
     {
       "id": 51508860842,
       "path": ".github/workflows/pages.yml",
@@ -69,65 +99,65 @@
             {
               "number": 7,
               "name": "Frontend + worker behavioural tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-24T04:26:53Z",
-              "completed_at": null
+              "completed_at": "2026-12-24T04:32:43Z"
             },
             {
               "number": 8,
               "name": "Public page source syntax and regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T04:32:43Z",
+              "completed_at": "2026-12-24T04:32:56Z"
             },
             {
               "number": 9,
               "name": "Required sovereign page dependency reaches the artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T04:32:56Z",
+              "completed_at": "2026-12-24T04:32:56Z"
             },
             {
               "number": 10,
               "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T04:32:56Z",
+              "completed_at": "2026-12-24T04:32:57Z"
             },
             {
               "number": 11,
               "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T04:32:57Z",
+              "completed_at": "2026-12-24T04:32:58Z"
             },
             {
               "number": 12,
               "name": "Offline build boundary regression gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T04:32:58Z",
+              "completed_at": "2026-12-24T04:32:59Z"
             },
             {
               "number": 13,
               "name": "Public artifact boundary regression",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-24T04:32:59Z",
+              "completed_at": "2026-12-24T04:32:59Z"
             },
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-24T04:32:59Z",
               "completed_at": null
             },
             {
@@ -537,10 +567,10 @@
       "id": 51508764797,
       "path": ".github/workflows/deploy-lambdas.yml",
       "head_sha": "56d0a568a434662ae602684fe8c7b94a9b656c38",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-24T04:24:31Z",
-      "updated_at": "2026-12-24T04:24:33Z",
+      "updated_at": "2026-12-24T04:29:31Z",
       "jobs": []
     },
     {
@@ -752,10 +782,10 @@
       "id": 51506997267,
       "path": ".github/workflows/deploy-lambdas.yml",
       "head_sha": "6ec910a0cc22a2a29bcdd04ace3ced64d8aee0c0",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-24T04:12:20Z",
-      "updated_at": "2026-12-24T04:12:21Z",
+      "updated_at": "2026-12-24T04:31:01Z",
       "jobs": []
     },
     {
@@ -2112,36 +2142,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": 51503855646,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "c6be2dab442894e0859efe86566bd250ba3a2bf5",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-24T03:50:28Z",
-      "updated_at": "2026-12-24T03:50:35Z",
-      "jobs": []
-    },
-    {
-      "id": 51503395533,
-      "path": ".github/workflows/run-ops.yml",
-      "head_sha": "4584bc7042eb6a35870ddc8be79912911c71c064",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-24T03:47:12Z",
-      "updated_at": "2026-12-24T03:50:30Z",
-      "jobs": []
-    },
-    {
-      "id": 51503381252,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "4584bc7042eb6a35870ddc8be79912911c71c064",
-      "status": "pending",
-      "conclusion": null,
-      "created_at": "2026-12-24T03:47:06Z",
-      "updated_at": "2026-12-24T03:47:07Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
