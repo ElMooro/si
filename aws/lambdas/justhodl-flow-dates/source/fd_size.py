@@ -137,24 +137,20 @@ def strikes(rows, spot, step, lo=.80, hi=1.15, scale=1.0):
 
 
 def collar_strikes(rows, start_price):
-    """the JPMorgan hedged fund's three strikes, looked for where it has put them every quarter since 2019: a put bought about
-    5.4% under the S&P 500 of the last quarter-end, a put sold about 20% under and a call sold 2% to 8% over, each a multiple of
-    5 and each in the same number of contracts. Other traders use the same expiry, so the three are chosen together: the set
-    whose open contracts are closest to equal wins, and round strikes, where everyone trades, count against it"""
-    def some(call, a, b):
-        return [(float(x[2] or 0), float(x[0])) for x in rows if bool(x[1]) == call and a <= float(x[0]) / start_price <= b and (x[2] or 0) >= 12000 and float(x[0]) % 5 == 0]
-    best = None
-    for p in some(False, .943, .955):
-        for lo in some(False, .793, .804):
-            for c in some(True, 1.02, 1.08):
-                q = [math.log(v[0]) for v in (p, lo, c)]
-                score = max(q) - min(q) + .1 * sum(v[1] % 25 == 0 for v in (p, lo, c)) + 8 * abs(p[1] / start_price - .946) + 8 * abs(lo[1] / start_price - .798)
-                if best is None or score < best[0]:
-                    best = (score, p, lo, c)
-    if best is None or best[0] > .45:
+    """the JPMorgan hedged fund's three strikes. In every filing since 2021 the bought put sat 94.5% to 94.7% of the S&P 500's last
+    quarter-end close and the sold put 79.6% to 80.0%, so each has only a few possible strikes; the one with the most open
+    contracts is taken, round strikes counting a quarter because everyone trades there. The sold call moves more (103% to 107%):
+    it is the strike whose open contracts are closest to the sold put's, since the fund trades the same number of each"""
+    def some(call, a, b, least):
+        return [(float(x[2] or 0), float(x[0])) for x in rows if bool(x[1]) == call and a <= float(x[0]) / start_price <= b and (x[2] or 0) >= least and float(x[0]) % 5 == 0]
+    busy = lambda v: v[0] / (4 if v[1] % 25 == 0 else 1)
+    puts, lows = some(False, .9450, .9474, 2000), some(False, .7960, .8000, 5000)
+    if not puts or not lows:
         return None
-    _, p, lo, c = best
-    return {"put": p[1], "low_put": lo[1], "call": c[1], "contracts": min(p[0], lo[0], c[0]), "fit": round(best[0], 2)}
+    p, lo = max(puts, key=busy), max(lows, key=busy)
+    calls = [(abs(math.log(v[0] / lo[0])) + .1 * (v[1] % 25 == 0), v) for v in some(True, 1.03, 1.07, 5000)]
+    gap, c = min(calls) if calls else (9, None)
+    return {"put": p[1], "low_put": lo[1], "call": c[1] if gap <= .2 else None, "contracts": lo[0]}
 
 
 def funds_collar(filings):

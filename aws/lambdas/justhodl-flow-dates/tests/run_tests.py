@@ -154,7 +154,9 @@ def the_collar_is_picked_as_a_set():
     legs = [[7245.0, 0, 24100, 0, 0, .1, 0], [6110.0, 0, 23500, 0, 0, .3, 0], [8060.0, 1, 23900, 0, 0, .1, 0]]
     x = Z.collar_strikes(noise + legs, 7651.54)
     assert (x["put"], x["low_put"], x["call"]) == (7245.0, 6110.0, 8060.0) and x["contracts"] == 23500
-    assert Z.collar_strikes(legs[:2], 7651.54) is None and Z.collar_strikes([], 7651.54) is None
+    thin = Z.collar_strikes(noise + [[7245.0, 0, 4900, 0, 0, .1, 0], [6110.0, 0, 17000, 0, 0, .3, 0], [8060.0, 1, 17200, 0, 0, .1, 0]], 7651.54)
+    assert (thin["put"], thin["low_put"], thin["call"]) == (7245.0, 6110.0, 8060.0)            # the day's file can show few at one of the strikes
+    assert Z.collar_strikes(legs[:2], 7651.54)["call"] is None and Z.collar_strikes([], 7651.54) is None
 
 
 @test

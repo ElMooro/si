@@ -31,7 +31,7 @@ import fd_size as Z
 import fd_test as T
 import flow_calendar as D
 
-ENGINE, VERSION = "justhodl-flow-dates", "1.0.0"
+ENGINE, VERSION = "justhodl-flow-dates", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC, HIST = "data/flow-dates.json", "data/flow-dates/history.json"
 BANK = "flow-dates-bank/v1/"                                      # outside data/, so no stranger can read the downloads
@@ -224,7 +224,7 @@ def collar(raw, chains, P, today):
     if not now and start is not None and chains.get("SPX"):
         x = Z.collar_strikes(dict(chains["SPX"]["exp"]).get(q.isoformat()) or [], P.v[start])
         if x:
-            now = {"expires": q.isoformat(), "put": x["put"], "low_put": x["low_put"], "call": x["call"], "contracts": x["contracts"], "source": "open contracts that fit the fund's pattern; its filing comes about two months after the quarter"}
+            now = {"expires": q.isoformat(), "put": x["put"], "low_put": x["low_put"], "call": x["call"], "contracts": x["contracts"], "source": "the fund's own steady rule and the open contracts; its filing comes about two months after the quarter", "reported": Q.REPORTED.get(q.isoformat())}
     if now:
         s = P.v[-1]
         now.update(spot=C.r(s, 0), to_put=C.r(100 * (now["put"] / s - 1), 1), to_call=C.r(100 * (now["call"] / s - 1), 1) if now.get("call") else None)

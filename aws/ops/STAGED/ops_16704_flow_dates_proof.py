@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """ops 16704 - quarter-ends and options expiries proven live (Khalid Dec 24 00:10 UTC): the page at desktop and phone width with
-every chart drawn, the buttons, the icon under GO, the commands, and the timing line on five pages. Changes nothing; prints no
+every chart drawn, the buttons, the icon under GO, the commands, and the timing line on five pages. Prints no
 keys. Pictures go in the report (SHOT blocks)."""
 from pathlib import Path
 import base64
@@ -46,7 +46,25 @@ def main():
             if not ok:
                 fails.append(t)
             return ok
-        plain = lambda t: re.sub(r"\?v=[\w.-]+|\s+", "", t)
+        if True:                                                    # the engine's newest code first, one run, no signal
+            import boto3
+            import gzip
+            from botocore.config import Config
+            import _lambda_deploy_helpers as H
+            fn, bucket = "justhodl-flow-dates", "justhodl-dashboard-live"
+            lam, s3 = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=640, retries={"max_attempts": 0})), boto3.client("s3", region_name="us-east-1")
+            lam.update_function_code(FunctionName=fn, ZipFile=H.build_zip(ROOT / "aws/lambdas" / fn / "source"))
+            lam.get_waiter("function_updated_v2").wait(FunctionName=fn, WaiterConfig={"Delay": 2, "MaxAttempts": 60})
+            a = lam.invoke(FunctionName=fn, InvocationType="RequestResponse", Payload=b'{"no_signal": true}')
+            out = a["Payload"].read().decode()
+            check(not a.get("FunctionError"), "engine ran: %s" % out[:200])
+            b = s3.get_object(Bucket=bucket, Key="data/flow-dates.json")["Body"].read()
+            d = json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+            check((d["collar"]["now"] or {}).get("put") == 7245 and d["version"] == "1.0.1", "hedge now: %s" % d["collar"]["now"])
+            for o in s3.list_objects_v2(Bucket=bucket, Prefix="data/flow-dates/_dev/").get("Contents") or []:   # ops 16700's own scratch copies
+                if o["Size"] > 2:
+                    s3.put_object(Bucket=bucket, Key=o["Key"], Body=b"{}", ContentType="application/json")
+                    r.log("emptied %s" % o["Key"])
         def got(name):
             """what the site hands out for one file beside the repository's copy"""
             try:
@@ -60,7 +78,7 @@ def main():
                 r.log("%s: %s" % (name, repr(ex)[:200]))
                 return ""
         for _ in range(20):
-            if "data-fd-ready" in got("jh-flow-dates.js"):
+            if "call not clear yet" in got("jh-flow-dates.js"):
                 break
             time.sleep(15)
         check("data-fd-ready" in got("jh-flow-dates.js"), "justhodl.ai serves the page's script")

@@ -17,6 +17,7 @@ TARGET = {"bn": 5300, "on": "2026-06", "src": "Sway Research, via 401k Specialis
 OUTSIDE = [
     {"for": "2026-12-31", "kind": "size", "who": "Goldman Sachs model", "bn": 63, "what": "US pension plans buying US stocks", "said": "2026-12-18", "via": "Cardano Capital", "url": "https://cardanocapital.substack.com/p/pension-fund-rebalancing-how-why"},
     {"for": "2026-12-31", "kind": "size", "who": "JPMorgan strategists", "bn": 140, "what": "all large mixed holders, stocks worldwide", "said": "2026-12-17", "via": "24/7 Wall St.", "url": "https://247wallst.com/investing/2026/12/18/140-billion-of-stock-buying-could-be-coming-before-year-end-jpmorgan-says/"}]
+REPORTED = {"2026-12-31": {"who": "SpotGamma", "put": 7245, "contracts": 22000, "said": "2026-12-20", "url": "https://spotgamma.com/why-spx-7250-matters-into-year-end/"}}
 STUDY = {"title": "The Unintended Consequences of Rebalancing", "by": "Harvey, Mazzoleni and Melone, 2025", "url": "https://www.nber.org/papers/w33554"}
 
 

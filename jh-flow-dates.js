@@ -252,7 +252,7 @@
     g += '<path fill="none" stroke="' + INK + '" stroke-width="1.6" pointer-events="none" d="' + p.map(function (x, i) { return (i ? 'L' : 'M') + f1(X(x[0])) + ' ' + f1(Y(x[1])); }).join('') + '"/>';
     b[0].innerHTML = g;
     var q = C.near_put, z = C.near_call;
-    $('fd-hedge-note').textContent = (n ? 'Now: ' + num(n.contracts, 0) + ' contracts at ' + num(n.put, 0) + (n.call ? ' (put bought), ' + num(n.call, 0) + ' (call sold)' : '') + ' and ' + num(n.low_put, 0) + ' (put sold), read from ' + n.source + '. ' : '') +
+    $('fd-hedge-note').textContent = (n ? 'Now, for ' + day(n.expires) + ': put bought at ' + num(n.put, 0) + ', put sold at ' + num(n.low_put, 0) + (n.call ? ', call sold at ' + num(n.call, 0) : ', call not clear yet') + ', read from ' + n.source + '. ' + (n.reported ? n.reported.who + ' reported ' + num(n.reported.put, 0) + ' on ' + day(n.reported.said) + ', about ' + num(n.reported.contracts, 0) + ' contracts. ' : '') : '') +
       (q ? 'In ' + q.n + ' quarters the S&P 500 stood within 4% of the bought put a week before the end. It finished above it ' + (q.above === q.n ? 'every time' : q.above + ' times') + ', by ' + num(q.end_from, 1) + '% to ' + num(q.end_to, 1) + '%, and the last five days were ' + (Math.abs(q.move_last5 - q.move_before) < 0.1 ? 'no rougher' : q.move_last5 > q.move_before ? 'rougher' : 'calmer') + ' than the month before (' + num(q.move_last5, 2) + '% a day against ' + num(q.move_before, 2) + '%). That is too few cases to count on.' : '') + (z ? ' Near the sold call it finished above ' + z.above + ' times out of ' + z.n + ', so it did not work as a lid.' : '');
   }
   function cash() {
