@@ -60,6 +60,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import boto3
+import rl_run
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 try:
     import _fred_shim  # noqa: F401
@@ -684,10 +685,17 @@ def lambda_handler(event, context):
                       "<b>%s</b> (score %s). %s"
                       % (prev_regime, regime, score, headline))
 
+    # The picture part of repo.html (tops, crashes, every measure's record). It comes after the desk is out and can't fail it.
+    try:
+        lab = rl_run.run(s3, S3_BUCKET, key, now, sec, uns, {"v": score, "word": regime})
+    except Exception as e:
+        lab = {"ok": False, "err": "%s: %s" % (type(e).__name__, str(e)[:200])}
+    print("[repo-lab] %s" % json.dumps(lab, default=str)[:1500])
+
     print(json.dumps({"score": score, "regime": regime,
                       "components": len(comps), "tail_bps":
                       distribution.get("tail_bps"),
                       "src": out["source_primary"]}))
     return {"statusCode": 200, "body": json.dumps({
         "ok": True, "score": score, "regime": regime,
-        "components": len(comps)})}
+        "components": len(comps), "lab": lab})}
