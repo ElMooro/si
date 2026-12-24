@@ -41,7 +41,7 @@ def main():
             if x["kind"] == "rest":
                 rest_set(r1, x["api"], x["stage"], x["rate"] if x["rate"] is not None else 10000, x["burst"] if x["burst"] is not None else 5000)
             else:
-                r2.update_stage(ApiId=x["api"], StageName=x["stage"], DefaultRouteSettings={"ThrottlingRateLimit": x["rate"] or 10000.0, "ThrottlingBurstLimit": x["burst"] or 5000})
+                r2.update_stage(ApiId=x["api"], StageName=x["stage"], DefaultRouteSettings=dict(x["was"], ThrottlingRateLimit=x["rate"] or 10000.0, ThrottlingBurstLimit=x["burst"] or 5000))
         return
     now = datetime.now(timezone.utc)
     with report("ops_17217_front_doors") as r:
@@ -56,7 +56,7 @@ def main():
             for st in [x for p in r2.get_paginator("get_stages").paginate(ApiId=a["ApiId"]) for x in p["Items"]]:
                 m = st.get("DefaultRouteSettings") or {}
                 ws = a["ProtocolType"] == "WEBSOCKET"
-                rows.append({"kind": "ws" if ws else "http", "api": a["ApiId"], "name": a["Name"], "stage": st["StageName"], "rate": m.get("ThrottlingRateLimit"), "burst": m.get("ThrottlingBurstLimit"),
+                rows.append({"kind": "ws" if ws else "http", "api": a["ApiId"], "name": a["Name"], "stage": st["StageName"], "rate": m.get("ThrottlingRateLimit"), "burst": m.get("ThrottlingBurstLimit"), "was": m,
                              "dims": [{"Name": "ApiId", "Value": a["ApiId"]}, {"Name": "Stage", "Value": st["StageName"]}], "metric": "MessageCount" if ws else "Count"})
         for i in range(0, len(rows), 400):
             q = [{"Id": "m%d" % j, "MetricStat": {"Metric": {"Namespace": "AWS/ApiGateway", "MetricName": x["metric"], "Dimensions": x["dims"]}, "Period": 300, "Stat": "Sum"}}
@@ -79,7 +79,7 @@ def main():
             burst = int(max(BURST, 2 * rate))
             try:
                 rest_set(r1, x["api"], x["stage"], rate, burst) if x["kind"] == "rest" else r2.update_stage(
-                    ApiId=x["api"], StageName=x["stage"], DefaultRouteSettings={"ThrottlingRateLimit": rate, "ThrottlingBurstLimit": burst})
+                    ApiId=x["api"], StageName=x["stage"], DefaultRouteSettings=dict(x["was"], ThrottlingRateLimit=rate, ThrottlingBurstLimit=burst))
                 x["result"], done = [rate, burst], done + 1
             except Exception as e:  # noqa: BLE001
                 x["result"], fail = code(e), fail + 1
