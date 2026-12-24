@@ -311,6 +311,7 @@ $600 max budget". Until v1.7.2 the brakes saw Lambda time within minutes but eve
 | Spend not billed yet | metered dollars above the day's bill count toward the month at once (`unbilled_extra`), so BRAKE and FREEZE come the same hour | 1 h |
 | The governor itself failing | the backstop asks it to run, else runs its code from outside on the same state | 2 to 3 h |
 | Database read or written in a loop | the backstop reads its meters: $10 an hour twice or $25 at once freezes the fleet (restore by hand) | 1 to 2 h |
+| Flood on an old API front door | every stage has a speed limit of its own (ops 17217: 20 a second, or five times its busiest) and the engines behind it their ceilings | at once |
 | Engines in another region | the backstop sets them to zero and reports | 1 h |
 
 **The backstop**: `scripts/spend_backstop.py`, GitHub workflow *Spend backstop*, hourly at :26, outside AWS. State and every value before a change:
@@ -324,7 +325,10 @@ the canary: held, released, no trace). Thresholds in control.json: `s3_writer_us
 
 Way back: `git revert` of this commit and a deploy of justhodl-spend-governor; disable the *Spend backstop* workflow in GitHub Actions; take the
 governor's topic off the log-ingestion alarm. The limits of ops 17204 (ceilings on public engine addresses, 200 unreserved copies, old buckets
-closed, support fee kept free) go back with `ops_17204_limits_on.py --undo`; the values before are in the private bucket.
+closed, support fee kept free) go back with `ops_17204_limits_on.py --undo`, the speed limits with `ops_17217_front_doors.py --undo`; the values before are in the private bucket.
+
+Cheaper, same results: 97 plain Python engines run on arm64 (config.json `architectures`; back with `ops_17211_cheaper_processors.py --undo` and a
+revert of 48154a18), the EIA and Polygon banks at half the memory (peak use under a third of it).
 
 Proof: ops 17205 (2026-12-24): engine cap, run storm and write storm held and released on the canary, download fuse closed and opened on an
 unused bucket. Ops 17210: ten engine backups and forty archived files equal to the originals.
