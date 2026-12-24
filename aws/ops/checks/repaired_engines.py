@@ -5,6 +5,7 @@ changed: the figures are read back afterwards from the documents themselves.
 """
 from concurrent.futures import ThreadPoolExecutor
 import json
+import re
 import subprocess
 import time
 
@@ -23,7 +24,16 @@ def holds(commit, wanted):
     return subprocess.run(["git", "merge-base", "--is-ancestor", wanted, commit], capture_output=True).returncode == 0
 
 
-def run(r, stages, workers=6, payloads=None, until=3000):
+def already_ran(report_path):
+    """{engine: commit} of the engines an earlier run of the same script finished, read from its committed report."""
+    try:
+        text = open(report_path, encoding="utf-8").read()
+    except OSError:
+        return {}
+    return dict(re.findall(r"✅ ([\w-]+): (?:\d+ s, version|done before, version) (\w{8})", text))
+
+
+def run(r, stages, workers=6, payloads=None, until=3000, before=None):
     """stages: [[(engine, repair commit), ...], ...]; a stage starts when the one before is done."""
     subprocess.run(["git", "fetch", "-q", "--deepen=600", "origin", "main"], capture_output=True)
     lam = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=920, retries={"max_attempts": 0}, max_pool_connections=workers + 2))
@@ -39,6 +49,8 @@ def run(r, stages, workers=6, payloads=None, until=3000):
             commit = str(json.loads(s3.get_object(Bucket=BUCKET, Key="data/ops/releases/%s.json" % fn)["Body"].read()).get("commit") or "")
             if not holds(commit, wanted):
                 return fn, None, "its new version is not in place yet (%s)" % commit[:8]
+            if (before or {}).get(fn) == commit[:8]:
+                return fn, True, "done before, version %s" % commit[:8]
             resp = lam.invoke(FunctionName=fn, Payload=json.dumps((payloads or {}).get(fn, {})).encode())
             out = resp["Payload"].read().decode()[:260]
             return fn, not resp.get("FunctionError"), "%d s, version %s: %s" % (time.time() - t0, commit[:8], out)

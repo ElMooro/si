@@ -86,4 +86,6 @@ STAGES = [
 ]
 
 with report("ops_16211_repaired_engines_two") as r:
-    repaired_engines.run(r, STAGES, workers=4)
+    # no second e-mail of the day, no alert: only the documents are written again
+    repaired_engines.run(r, STAGES, workers=4, before=repaired_engines.already_ran(ROOT / "aws/ops/reports/latest/ops_16211_repaired_engines_two.md"),
+                         payloads={"justhodl-hot-stocks-digest": {"email": False}, "justhodl-carry-surface": {"suppress_alerts": True}})
