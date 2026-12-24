@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const fixture=require('./fixtures/auction-participation.json');
-const html=fs.readFileSync(path.join(__dirname,'../auctions.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../auction-inputs.html'),'utf8');
 const helpers=html.slice(html.indexOf('  function participationGrade(a) {'),html.indexOf('  function renderBanner(D) {'));
 const modal=html.slice(html.indexOf('  function openGradeExplainer(a) {'),html.indexOf('  function wireExplainer(D) {'));
 const esc=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

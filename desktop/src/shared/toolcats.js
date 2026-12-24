@@ -8,7 +8,7 @@
  *   - the Windows app: desktop/src/shared/toolcats.js, read by the app's left bar (desktop/src/renderer/shell.js)
  *
  * CATS: the tested tools built 2026-12-18/19 (quant risk tools, timing tools, picking models, combined score and alerts,
- * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools; 2026-12-24 00:10 UTC: quarter-end and expiry; 2026-12-24 01:57 UTC: Sharadar data), one icon each, opening that category's pages and sections.
+ * allocation, turns and cycles; 2026-12-19 15:37 UTC: earnings growth; 17:48 UTC: market regime; 2026-12-21 14:45 UTC: final decisions; 2026-12-21 16:59 UTC: buy checklist, placed right under GO; 2026-12-21 22:02 UTC: proven tools; 2026-12-24 00:10 UTC: quarter-end and expiry; 2026-12-24 01:57 UTC: Sharadar data; 14:21 UTC: Treasury auctions), one icon each, opening that category's pages and sections.
  * Every link is a page on the site.
  * order(): his saved order over the icons a surface has; icons he never moved keep their default place.
  * dragSort(): press and drag with the mouse; on a phone or touch screen press and hold, then drag, so a normal tap still opens.
@@ -33,6 +33,7 @@
     buy: '<path d="M4 5h2l2.2 10h9.6L20 8H7.2"/><circle cx="10" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/><path d="M11 11l1.8 1.8L16 9.6"/>',
     curves: '<path d="M4 4v16h16"/><path d="M7 16.5C9.5 10.5 13.5 8 20 7"/><path d="M7 8.5c4 3.6 8 5.4 13 6"/>',
     qend: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 15.5h8M13.5 13l2.5 2.5-2.5 2.5"/>',
+    gavel: '<path d="M13.5 4l6.5 6.5M9.5 8L16 14.5M14.8 5.3L10.8 9.3M18.7 9.2l-4 4M12.4 11.6L4 20"/><path d="M12.5 20.5h8.5"/>',
     fin: '<path d="M4 15.5C8.5 14.5 11 6 18.5 3.5c-2 4-1.6 8.5.8 12"/><path d="M2.5 19.5c1.6-1.4 3.2-1.4 4.8 0s3.2 1.4 4.8 0 3.2-1.4 4.8 0 3.1 1.4 4.6 0"/>',
     fedbuy: '<path d="M3 9l9-5.5L21 9z"/><path d="M5.5 9v6M9.5 9v3M14.5 9v3M18.5 9v6"/><path d="M12 14v7M8.8 17.9l3.2 3.2 3.2-3.2"/>',
   };
@@ -261,6 +262,23 @@
         ["/sharadar.html#s-rows", "Raw rows of any table, and save them"],
         ["/who-buys.html", "Who is buying: insiders and big funds, tested"],
         ["/value-bands.html", "Valuation bands"]] },
+    /* Khalid, 2026-12-24 14:21 UTC: "improve the engine that track us treasury auctions daily ... and add an icon to it below go". */
+    { id: "t-auct", label: "Treasury auctions", icon: "gavel", rgb: "120,255,250", top: true,
+      tip: "Every US Treasury auction on the day it is held, beside market tops, crashes and times when money dried up",
+      note: "Read once each weekday after the afternoon results. The record starts in October 1979.",
+      links: [
+        ["/auctions.html", "The day's sales: who bid, who bought"],
+        ["/auctions.html#s-now", "Every maturity now, against its last twelve sales"],
+        ["/auctions.html#s-crisis", "Tops with ample liquidity, crashes without, and today"],
+        ["/auctions.html#s-map", "Is money easy, and are bids close together?"],
+        ["/auctions.html#s-line", "The whole record since 1981 with the S&P 500"],
+        ["/auctions.html#s-test", "Did auctions ever warn first?"],
+        ["/auctions.html#s-term", "One maturity through time"],
+        ["/auctions.html#s-who", "Who bought"],
+        ["/auctions.html#s-size", "How much the government sold"],
+        ["/auctions.html#s-next", "What is sold next"],
+        ["/auctions.html#s-back", "The Treasury buying back its own debt"],
+        ["/treasury-buyers.html", "Who holds and buys Treasuries"]] },
     /* Khalid, 2026-12-24 14:21 UTC: "also build another engine and icon below go for fed buying of us treasuries i want to know how
        much they bought that day whats their current total purchases and whats their futures planned purchases". */
     { id: "t-fedbuy", label: "Fed Treasury buying", icon: "fedbuy", rgb: "134,239,172", top: true,

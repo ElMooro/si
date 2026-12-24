@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '../auctions.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../auction-inputs.html'), 'utf8');
 const esc = value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 test('Treasury banner shows measurement eligibility and deterministic note', () => {

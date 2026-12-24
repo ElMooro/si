@@ -29,7 +29,7 @@
   function bidders(r) { return r.pd == null || r.ind == null || r.dir == null ? null : r.pd + r.ind + r.dir; }
 
   /* Treasury auctions: who had to buy the debt */
-  E.add('auctions.html', { docs: ['data/auction-grades.json', 'data/warm/treasury-auctions/history-full.json.gz', 'data/warm/treasury-auctions/history.json.gz', 'data/warm/treasury-auctions/buybacks.json'], view: function (g, full, recent, bb) {
+  E.add('auction-inputs.html', { docs: ['data/auction-grades.json', 'data/warm/treasury-auctions/history-full.json.gz', 'data/warm/treasury-auctions/history.json.gz', 'data/warm/treasury-auctions/buybacks.json'], view: function (g, full, recent, bb) {
     if (!g) return null;
     var S = sales(full, recent).filter(function (r) { return !r.bill; }), pd = byQuarter(S, function (r) { return r.pd; }, bidders, 100), ind = byQuarter(S, function (r) { return r.ind; }, bidders, 100), dir = byQuarter(S, function (r) { return r.dir; }, bidders, 100);
     var C = rowsOf(g.curve_map && (g.curve_map.rows || g.curve_map)).filter(function (r) { return num(r.score) != null; }).sort(byDesc('score')), up = C.filter(function (r) { return r.score > 0; }), wk = C[C.length - 1], ops = {};

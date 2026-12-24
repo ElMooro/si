@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const html=fs.readFileSync(require('node:path').join(__dirname,'../auctions.html'),'utf8');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../auction-inputs.html'),'utf8');
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(s=>s.includes('function renderMarketImpact'));
 function page(){
  const nodes=new Map();const get=id=>{if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',style:{},parentElement:{},classList:{add(){},remove(){}}});return nodes.get(id);};

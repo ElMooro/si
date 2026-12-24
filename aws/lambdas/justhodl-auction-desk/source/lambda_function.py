@@ -38,6 +38,7 @@ except Exception:  # noqa: BLE001 - never blocks the engine
     pass
 import gzip
 import io
+import al_run
 import auction_buybacks
 import auction_delivery_store
 import auction_interpretation
@@ -66,7 +67,7 @@ try:
 except Exception:  # pragma: no cover
     crisis_scoring = None
 
-VERSION = "1.6.2"
+VERSION = "1.7.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/auction-desk.json"
 HIST_KEY = "data/warm/treasury-auctions/history.json.gz"
@@ -1311,5 +1312,11 @@ def lambda_handler(event, ctx):
     # delivery evidence before conditionally replacing the smaller page pointer.
     # Failure leaves its previous dated view intact and fails this publication.
     delivery = auction_delivery_store.publish(s3, BUCKET, out)
+    # The Treasury auctions page's own documents (tops, crashes, every maturity). They come after the desk is out and can't fail it.
+    try:
+        lab = al_run.run(s3, BUCKET, today, records.values(), td_rows, calendar_auctions, analyzed_all, bb_analyzed, par_rows, lambda sid: fetch_fred_daily(sid, 5000), td_legacy)
+    except Exception as e:
+        lab = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
+    print("[auction-lab] %s" % json.dumps(lab, default=str)[:1500])
     return {"ok": True, "elapsed_s": out["elapsed_s"], "newest_auction": out["freshness"]["newest_auction"], "newest_buyback": out["freshness"]["newest_buyback"],
-            "today": latest_day, "headline": (verdicts.get(latest_day) or {}).get("headline"), "notes": out["notes"], "ai": bool(ai), "delivery": delivery}
+            "today": latest_day, "headline": (verdicts.get(latest_day) or {}).get("headline"), "notes": out["notes"], "ai": bool(ai), "delivery": delivery, "lab": lab}

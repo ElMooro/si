@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const html=fs.readFileSync(path.join(__dirname,'../auctions.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../auction-inputs.html'),'utf8');
 const code=html.slice(html.indexOf('  function commitSnapshot(D) {'),html.indexOf('  document.addEventListener("DOMContentLoaded", () => {$("desk-refresh")'));
 function harness() {
   const controls=new Map(),phases=[],state={shell:null,trigger:null,previous:{generated_at:'2026-09-28T12:00:00Z'}};

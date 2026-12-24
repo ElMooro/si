@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const cases=require('./fixtures/auction-buybacks.json').cases;
-const html=fs.readFileSync(path.join(__dirname,'../auctions.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../auction-inputs.html'),'utf8');
 const code=html.slice(html.indexOf('  const buybackComplete ='),html.indexOf('  function securityLabel'));
 const esc=value=>String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function context(){

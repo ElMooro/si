@@ -43,7 +43,7 @@
     function render(data){
       const model=view(data);let pill=doc.querySelector('.jh-tenor-pill');
       if(!win.JUSTHODL_TENOR_NO_PILL){
-        if(!pill){pill=doc.createElement('a');pill.className='jh-tenor-pill';pill.href='/auctions.html#tenor-research';doc.body.appendChild(pill);}
+        if(!pill){pill=doc.createElement('a');pill.className='jh-tenor-pill';pill.href='/auction-inputs.html#tenor-research';doc.body.appendChild(pill);}
         pill.textContent='Treasury research · '+(model.status==='UNAVAILABLE'?'unavailable':model.cards.filter(c=>c.state==='AVAILABLE').length+'/3 observed');
         pill.title='Descriptive auction measurements; no macro call or allocation authority';
       }
