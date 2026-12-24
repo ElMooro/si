@@ -30,6 +30,7 @@ import urllib.parse
 import urllib.request
 
 import price_bank as PB
+import yahoo_currency
 
 import ls_build as B
 import ls_corrections as C
@@ -188,7 +189,7 @@ def yahoo(sym, start):
     res = json.loads(http(u, 30, 3))["chart"]["result"][0]
     tz = ZoneInfo((res.get("meta") or {}).get("exchangeTimezoneName") or "America/New_York")
     out = {}
-    for t, c in zip(res.get("timestamp") or [], res["indicators"]["quote"][0].get("close") or []):
+    for t, c in zip(*yahoo_currency.own_days(sym, res.get("timestamp") or [], res["indicators"]["quote"][0])):   # Yahoo closes a currency's day where it opened
         if c is not None and c > 0 and math.isfinite(c):
             out[datetime.fromtimestamp(t, tz).date().isoformat()] = float(c)
     divs = {}

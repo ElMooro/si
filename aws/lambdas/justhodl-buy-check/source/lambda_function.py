@@ -42,6 +42,7 @@ import bc_rules as R
 import bc_screen as SC
 import bc_tech as T
 import bc_test as BT
+import yahoo_currency
 
 ENGINE = "justhodl-buy-check"
 VERSION = "1.2.0"
@@ -250,6 +251,8 @@ def yahoo_bars(sym, rng="max"):
         ts = res.get("timestamp") or []
         q = res["indicators"]["quote"][0]
         col = {k: q.get(k) or [None] * len(ts) for k in ("open", "high", "low", "close", "volume")}
+        if yahoo_currency.is_currency(sym):                         # Yahoo closes a currency's day where it opened
+            ts, col["close"] = yahoo_currency.own_days(sym, ts, col)
         out = _bar_list([(t, col["open"][i], col["high"][i], col["low"][i], col["close"][i], col["volume"][i]) for i, t in enumerate(ts)],
                         session_zone(sym, (res.get("meta") or {}).get("exchangeTimezoneName")))
         if _is_daily(out):

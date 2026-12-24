@@ -44,6 +44,7 @@ import boto3
 from botocore.config import Config
 
 import sf_build as B
+import yahoo_currency
 
 ENGINE = "justhodl-systematic-flows"
 VERSION = "1.2.0"
@@ -145,6 +146,8 @@ def yahoo_daily(sym, adjusted=True):
             cl = (ind.get("quote") or [{}])[0].get("close") or []
             adj = ((ind.get("adjclose") or [{}])[0] or {}).get("adjclose") or []
             src = adj if adjusted and len(adj) == len(ts) and sum(1 for x in adj if x) > len(ts) * 0.9 else cl
+            if yahoo_currency.is_currency(sym):                     # Yahoo closes a currency's day where it opened
+                ts, src = yahoo_currency.own_days(sym, ts, (ind.get("quote") or [{}])[0])
             out = []
             for t, c in zip(ts, src):
                 if c is None or c <= 0:
