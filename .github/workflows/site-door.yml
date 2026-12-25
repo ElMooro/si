@@ -3,7 +3,7 @@ name: Site sign-in door (off / watch / on)
 # justhodl.ai's sign-in (Khalid, 2026-12-23: "Yes, add a sign-in"; 2026-11-29: "i dont wanna get locked out of it").
 # This is the switch that works when every other way in has failed: open this repository's Actions page signed in to
 # GitHub, pick this workflow, press "Run workflow", choose off. Every page opens without a sign-in within a minute;
-# choose on to close it again. Only somebody who can write to this repository can press it. Nothing is deployed.
+# choose on to close it again. The engines' own addresses and the stored files follow the same switch. Only somebody who can write to this repository can press it. Nothing is deployed.
 on:
   workflow_dispatch:
     inputs:
@@ -59,6 +59,21 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Set the engines' switch
+        if: ${{ !cancelled() }}
         env:
           MODE: ${{ inputs.mode }}
         run: aws ssm put-parameter --name /justhodl/door/mode --type String --overwrite --value "$MODE" > /dev/null
+      # The stored files: with the door on, the bucket answers our own readers only (aws/ops/checks/door_bucket.py).
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          sparse-checkout: |
+            aws/ops/checks
+            aws/shared
+      - name: Set the bucket's door
+        if: ${{ !cancelled() }}
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          python3 -m pip install -q boto3
+          python3 aws/ops/checks/door_bucket.py "$MODE" >> "$GITHUB_STEP_SUMMARY"
