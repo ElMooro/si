@@ -21,6 +21,8 @@ nothing anywhere else. The update feed and the installer stay open, so that a co
 
 **Locked out?** (1) "E-mail me a code" on the sign-in page, in the app. (2) GitHub → Actions → *Site sign-in door* → Run workflow → `off`.
 
+**A second address:** 00s.co hands everything to justhodl.ai and holds no key, so this lock covers it too (`SECOND_ADDRESS.md`).
+
 **New work**
 - An engine or script that reads justhodl.ai, a proxy or the bucket over the web: `import jh_pass`. Reading S3 with boto3 needs nothing.
 - A browser proof: `aws/ops/checks/door_browser.py`: its cookie in the context and its `headers_for(url)` on each request (the app key and,

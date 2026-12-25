@@ -8,6 +8,7 @@ Prints what differs. The repository is public: page names and counts only, no fi
   python3 second_address_check.py --lock [--live]      the sign-in lock rehearsed: nothing may come out on either address"""
 import argparse
 import asyncio
+import base64
 import json
 import re
 import sys
@@ -171,6 +172,17 @@ def plain(args):
     say("not an open relay", get(base + "/_two/e/" + "a" * 32 + "/")[0] == 404)
     s, h, b = get(ONE + "/address-return.html")
     say("the way back from a sign-in", s == 200 and b"https://00s.co" in b, "HTTP %d" % s)
+    # What the sign-in service notes as the place to come back to, for our way back and for an address it does not know.
+    def noted(back):
+        s, h, b = get("https://bdmjenqcyvzouusfcgow.supabase.co/auth/v1/authorize?provider=google&redirect_to=" + urllib.parse.quote(back, safe=""))
+        state = urllib.parse.parse_qs(urllib.parse.urlsplit({k.lower(): v for k, v in h.items()}.get("location", "")).query).get("state", [""])[0]
+        try:
+            part = state.split(".")[1]
+            return json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4))).get("referrer")
+        except Exception:  # noqa: BLE001
+            return "unreadable (HTTP %d, state of %d characters)" % (s, len(state))
+    way = ONE + "/address-return.html?to=%2Fchart.html%3Fs%3DSPY"
+    print("     the sign-in service comes back to: %s | an address it does not know: %s" % (noted(way), noted(TWO + "/chart.html")))
     t = []
     for u in (ONE, base):
         got = []
