@@ -316,6 +316,13 @@
    "sha256": "b83c3ebbda753668847c27d57d84ef597c00bbafbcc3d4f19f3bbcd3b0086e13",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_17252_second_secret_beside_the_first.py": {
+   "commit": "17af052cc9a0bc8dcd47ff9547f1fab91dece2bd",
+   "recorded_at": "2026-12-25T21:45:52Z",
+   "run_id": "51851968481",
+   "sha256": "88ad34aec9bf03724edc4d9e0358e25439b823a0b32c65c1ece0685d56486cf6",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_17906_phone_update_asks.py": {
    "commit": "8c68a113c979ea2f81349040c929b8e459eca450",
    "recorded_at": "2026-12-25T03:06:15Z",
