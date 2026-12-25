@@ -80,8 +80,6 @@ def main():
             b.close()
         d = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/direct-sources.json")["Body"].read())
         r.log("direct numbers: %s, %s" % (d["generated_at"], json.dumps(d["counts"])))
-        x = boto3.client("ssm", region_name="us-east-1").describe_parameters(ParameterFilters=[{"Key": "Name", "Option": "BeginsWith", "Values": ["/justhodl/dol"]}])["Parameters"]
-        r.log("the owner's Labor Department key: %s" % ("saved" if x else "not saved yet"))
     sys.exit(1 if fails else 0)
 
 
