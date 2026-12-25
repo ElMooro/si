@@ -37,7 +37,7 @@ DIRECT = {"Federal Reserve Board": "fed-board", "Federal Reserve Board (Kim and 
           "Energy Information Administration": "eia", "Federal Housing Finance Agency": "fhfa",
           "University of Michigan": "umich", "Freddie Mac": "freddiemac", "Swiss National Bank": "snb", "NBER": "nber",
           "Deutsche Bundesbank": "bundesbank", "Statistics Denmark": "ns-denmark", "Bank of England": "boe",
-          "Bank of Japan": "boj", "Zillow": "zillow"}
+          "Bank of Japan": "boj", "Zillow": "zillow", "Penn World Table": "pwt"}
 OFFICES = {"ns-malaysia": ["data.gov.my", "dosm.gov.my"], "ns-iceland": ["hagstofa.is", "statice.is"]}      # further addresses of a statistics office
 OURS = {"worldcurves"}       # direct feeds worked out from our own files
 

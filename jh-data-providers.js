@@ -71,7 +71,7 @@
   function draw(host, m) {
     var small = root.matchMedia && root.matchMedia("(max-width:640px)").matches, paid = m.rows.filter(function (r) { return r.access === "paid"; }).length, off = m.rows.filter(function (r) { return r.access === "paused"; }).length;
     host.innerHTML = '<div class="jdp"><h2>Every data provider: ' + fmt(m.total) + "</h2><p>All the outside sources the system reads. " + fmt(paid) + " come with a plan you pay for and " + fmt(off) + " are paused. The list renews itself every day.</p>" +
-      '<input type="search" id="jdp-q" placeholder="Find a provider or a kind of data" aria-label="Find a provider or a kind of data" autocomplete="off"><div id="jdp-b" aria-live="polite"></div></div>';
+      '<input type="search" id="jdp-q" placeholder="Find a provider or a kind of data" aria-label="Find a provider or a kind of data" autocomplete="off"><div id="jdp-b" aria-live="polite" data-jh-chrome></div></div>';
     var body = doc.getElementById("jdp-b"), box = doc.getElementById("jdp-q");
     function show() {
       var q = box.value.trim(), hit = find(m.rows, q);

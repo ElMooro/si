@@ -195,6 +195,7 @@ epu | Economic Policy Uncertainty (Baker, Bloom and Davis) | research | Policy u
 gpr | Geopolitical Risk index (Caldara and Iacoviello) | research | War and tension from newspapers | free | matteoiacoviello.com |
 wui | World Uncertainty Index | research | Uncertainty by country | free | worlduncertaintyindex.com | world-uncertainty-index
 nber | NBER | research | Recession dates | free | nber.org |
+pwt | Penn World Table (University of Groningen) | research | Real output and capital of every country since 1950 | free | dataverse.nl |
 umich | University of Michigan | research | Consumer sentiment and expected inflation | free | umich.edu |
 aaii | AAII | research | Weekly investor mood survey | free | aaii.com | sentiment-surveys
 naaim | NAAIM | research | How invested active managers are | free | naaim.org |
