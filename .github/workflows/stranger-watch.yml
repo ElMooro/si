@@ -1,0 +1,45 @@
+# Khalid, 2026-12-25: "Let's monitor to see if any more scrapping is successful first". Counts who got something without being his app, his engines
+# or our own checks. docs/ops/STRANGER_WATCH.md says what counts, where the result is and what it cannot see. Costs next to nothing: public-repo minutes.
+name: Stranger watch
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'run = the hourly look; survey = what the logs know (sealed)'
+        required: true
+        default: run
+        type: choice
+        options: [run, survey]
+permissions:
+  contents: write
+concurrency:
+  group: stranger-watch
+  cancel-in-progress: false
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Look
+        env:
+          MODE: ${{ inputs.mode || 'run' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -m pip install -q boto3
+          if [ "$MODE" = survey ]; then
+            python3 aws/ops/ran/ops_16039_what_the_logs_know.py
+            sed -n '/BEGIN CMS/,/END CMS/p' aws/ops/reports/latest/ops_16039_what_the_logs_know.md
+          else
+            python3 scripts/stranger_watch.py
+          fi
