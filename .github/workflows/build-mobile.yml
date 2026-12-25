@@ -1,103 +1,155 @@
+# The Android app: builds it, signs it with JustHodl's own key, tries it on an Android phone (emulator) and, from main, puts
+# it where installed phones find it. New screens reach phones by themselves; a new shell (mobile/android) is an install
+# the owner confirms, so it is published only when the shell changed or when asked for.
 name: Build Mobile App
-
-# Builds the Android app bundle (.aab) on a mobile-v* tag, ready to upload to
-# Google Play. iOS archiving requires a Mac + Apple signing certs and is run
-# locally (see mobile/README.md). This produces the Play Store artifact.
 on:
   push:
-    tags:
-      - 'mobile-v*'
+    branches: [main, 'phone-app-*']
+    paths: ['mobile/**', '.github/workflows/build-mobile.yml', 'jh-search-lib.js', 'jh-post-x.js', 'jh-post-x-rules.js']
   workflow_dispatch:
-
+    inputs:
+      shell:
+        description: 'yes = publish a new install file too'
+        default: 'no'
 permissions:
-  contents: write
-
+  contents: write                # one loose object for the encrypted pictures (test/seal.sh)
+concurrency:
+  group: build-mobile-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  android:
+  build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mobile
+    timeout-minutes: 25
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+        with: { node-version: '22' }
       - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-      - name: Install deps
-        run: npm install
-      - name: Add Android platform
-        run: npx cap add android || true
-      - name: Target Android API 35 + bump version (Play requirement)
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - id: v
         run: |
-          VG=android/variables.gradle
-          if [ -f "$VG" ]; then
-            sed -i 's/compileSdkVersion *= *34/compileSdkVersion = 35/' "$VG"
-            sed -i 's/targetSdkVersion *= *34/targetSdkVersion = 35/' "$VG"
-            echo "--- variables.gradle ---"; cat "$VG"
-          fi
-          BG=android/app/build.gradle
-          if [ -f "$BG" ]; then
-            sed -i 's/versionCode 1/versionCode 2/' "$BG"
-            sed -i 's/versionName "1.0"/versionName "1.0.2"/' "$BG"
-            grep -n "versionCode\|versionName" "$BG" || true
-          fi
-      - name: Generate icons & splash
-        run: npx capacitor-assets generate --android || true
-      - name: Sync
-        run: npx cap sync android
-      - name: Decode upload keystore
+          echo "version=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "JH_VERSION=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "JH_UI_VERSION=${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "JH_COMMUNITY_URL=$(cat aws/lambdas/justhodl-community/.function-url 2>/dev/null || true)" >> "$GITHUB_ENV"
+      - name: Screens
+        working-directory: mobile
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > android/app/justhodl-upload.keystore
-          echo "keystore decoded ($(wc -c < android/app/justhodl-upload.keystore) bytes)"
-      - name: Configure signing
-        run: |
-          cat >> android/app/build.gradle <<'GRADLE'
-
-          android {
-              signingConfigs {
-                  release {
-                      storeFile file("justhodl-upload.keystore")
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-              buildTypes {
-                  release {
-                      signingConfig signingConfigs.release
-                  }
-              }
-          }
-          GRADLE
-          echo "signing config appended"
-      - name: Build debug APK (installable for testing)
-        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - name: Build SIGNED release AAB (for Play Store)
+          npm ci --no-audit --no-fund
+          node --test test/*.test.mjs
+          node scripts/build.mjs
+          mkdir -p android/app/src/main/assets out && rm -rf android/app/src/main/assets/ui && cp -r dist android/app/src/main/assets/ui
+          node scripts/bundle.mjs out/ui-$JH_VERSION.json
+      - name: App, signed
+        working-directory: mobile/android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: cd android && ./gradlew bundleRelease
-      - name: Collect artifacts
+          KEYS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          mkdir -p out
-          find android -name "*.apk" -exec cp {} out/ \; || true
-          find android -name "*.aab" -exec cp {} out/ \; || true
-          ls -la out/
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+          set -euo pipefail
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/app.keystore"
+          echo "$KEYS" | base64 -d > "$ANDROID_KEYSTORE"; unset KEYS
+          gradle --no-daemon -q assembleRelease assembleChecked lintRelease || { cat app/build/reports/lint-results-release.txt 2>/dev/null; exit 1; }
+          cp app/build/outputs/apk/release/app-release.apk ../out/JustHodl.apk
+          cp app/build/outputs/apk/checked/app-checked.apk ../out/checked.apk
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs ../out/JustHodl.apk | grep -i "SHA-256" | head -1
+          # the same key signs the screens
+          keytool -importkeystore -srckeystore "$ANDROID_KEYSTORE" -srcstorepass:env ANDROID_KEYSTORE_PASSWORD -srcalias "$ANDROID_KEY_ALIAS" -srckeypass:env ANDROID_KEY_PASSWORD -destkeystore "$RUNNER_TEMP/k.p12" -deststoretype PKCS12 -deststorepass:env ANDROID_KEYSTORE_PASSWORD -destkeypass:env ANDROID_KEYSTORE_PASSWORD 2>/dev/null
+          openssl pkcs12 -in "$RUNNER_TEMP/k.p12" -nodes -nocerts -passin env:ANDROID_KEYSTORE_PASSWORD 2>/dev/null | openssl dgst -sha256 -sign /dev/stdin "../out/ui-$JH_VERSION.json" | base64 -w0 > ../out/ui.sig
+          rm -f "$RUNNER_TEMP/k.p12" "$ANDROID_KEYSTORE"
+          test $(base64 -d ../out/ui.sig | wc -c) -ge 256
+          ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with: { name: phone-app, path: mobile/out, retention-days: 7 }
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: phone-app, path: mobile/out }
+      - uses: aws-actions/configure-aws-credentials@v4
         with:
-          name: justhodl-android
-          path: mobile/out/*
-          if-no-files-found: warn
-      - name: Publish to Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: An Android 15 phone
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" mobile/out/phone
+          python3 -m pip install -q boto3
+          "$S/sdkmanager" --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log 2>&1 < /dev/null || { tail -20 /tmp/sdk.log; exit 1; }
+          echo no | "$S/avdmanager" create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7 > /dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot > /tmp/emu.log 2>&1 &
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { tail -40 /tmp/emu.log; exit 1; }
+          for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
+          timeout 20 "$ANDROID_HOME/platform-tools/adb" shell getprop ro.build.version.release || { tail -40 /tmp/emu.log; exit 1; }
+      - name: Try the app on it
+        env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}' }
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 mobile/test/ticket.py > /tmp/ticket.env || true
+          . /tmp/ticket.env; rm -f /tmp/ticket.env
+          python3 scripts/feed_accounts.py guest > /tmp/guest.env && . /tmp/guest.env && rm -f /tmp/guest.env && echo "$GUEST_ID" > /tmp/guest.id || true
+          cd mobile && npm ci --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null
+          timeout 600 node test/phone.mjs || r=$?
+          pgrep -x qemu-system-x86 > /dev/null || pgrep -f qemu-system > /dev/null || { echo 'the pretend phone is gone:'; tail -6 /tmp/emu.log | cut -c1-300; sudo dmesg | grep -iE 'segfault|oom|killed|trap' | tail -5; free -m | head -2; }
+          exit ${r:-0}
+      - name: Empty the test room
+        if: always()
+        env: { SUPABASE_SERVICE_KEY: '${{ secrets.SUPABASE_SERVICE_KEY }}' }
+        run: |
+          python3 mobile/test/ticket.py clear || true
+          [ ! -s /tmp/guest.id ] || python3 scripts/feed_accounts.py guest-gone "$(cat /tmp/guest.id)"
+      - name: Pictures, encrypted (they show the owner's system)
+        if: always()
+        run: sh mobile/test/seal.sh mobile/out/phone android
+        env: { GH_TOKEN: '${{ github.token }}' }
+  publish:
+    needs: [build, phone]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/download-artifact@v4
+        with: { name: phone-app, path: out }
+      - uses: aws-actions/configure-aws-credentials@v4
         with:
-          files: mobile/out/*
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Put it where phones look
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          V: ${{ needs.build.outputs.version }}
+          ASKED: ${{ github.event.inputs.shell }}
+        run: |
+          set -euo pipefail
+          B=s3://justhodl-dashboard-live/data/desktop/phone
+          aws s3 cp $B/latest.json old.json --no-progress 2>/dev/null || echo '{}' > old.json
+          shell=no
+          if [ "$ASKED" = yes ] || [ "$(jq -r '.code // 0' old.json)" = 0 ] || git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^mobile/android/'; then shell=yes; fi
+          aws s3 cp "out/ui-$V.json" "$B/ui-$V.json" --content-type application/json --cache-control "public, max-age=31536000, immutable" --no-progress
+          if [ $shell = yes ]; then
+            aws s3 cp out/JustHodl.apk "$B/JustHodl-$V.apk" --content-type application/vnd.android.package-archive --cache-control "public, max-age=31536000, immutable" --no-progress
+            aws s3 cp out/JustHodl.apk "$B/JustHodl.apk" --content-type application/vnd.android.package-archive --content-disposition 'attachment; filename="JustHodl.apk"' --cache-control "no-cache, max-age=0" --no-progress
+            jq -n --arg v "2.0.$V" --argjson c $((1000 + V)) --arg a "data/desktop/phone/JustHodl-$V.apk" --arg s "$(sha256sum out/JustHodl.apk | cut -d' ' -f1)" '{version:$v,code:$c,apk:$a,sha256:$s}' > app.json
+          else jq '{version,code,apk,sha256}' old.json > app.json; fi
+          jq --arg f "$(cat aws/lambdas/justhodl-community/.function-url 2>/dev/null || true)" --argjson v "$V" --arg u "data/desktop/phone/ui-$V.json" --arg g "$(cat out/ui.sig)" --arg at "$(date -u +%FT%TZ)" '. + {community:$f, ui:{version:$v,needs:1,url:$u,sig:$g}, at:$at}' app.json > latest.json
+          aws s3 cp latest.json $B/latest.json --content-type application/json --cache-control "no-cache, max-age=0" --no-progress
+          jq 'del(.ui.sig)' latest.json

@@ -1,0 +1,47 @@
+// The shell around the phone app's own screens (mobile/ui). No library in it: only what Android itself has.
+plugins { id 'com.android.application' }
+
+def number = (System.getenv('JH_VERSION') ?: '1').toInteger()
+
+android {
+    namespace 'ai.justhodl.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ai.justhodl.app'
+        minSdk 26
+        targetSdk 35
+        versionCode 1000 + number
+        versionName "2.0.${number}"
+        buildConfigField 'String', 'FLOOR', "\"${System.getenv('JH_COMMUNITY_URL') ?: ''}\""
+        buildConfigField 'boolean', 'TESTING', 'false'
+        testInstrumentationRunner 'android.app.Instrumentation'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            def f = System.getenv('ANDROID_KEYSTORE')
+            if (f) {
+                storeFile file(f)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        // The same app, opened to the browser tools of the test machine (mobile/test/phone.py). Never published.
+        checked {
+            initWith release
+            debuggable true
+            signingConfig signingConfigs.debug
+            buildConfigField 'boolean', 'TESTING', 'true'
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'OldTargetApi', 'GradleDependency', 'AndroidGradlePluginVersion', 'SetJavaScriptEnabled', 'UnusedResources', 'IconLauncherShape', 'IconDensities', 'MonochromeLauncherIcon' }
+    packaging { resources { excludes += ['META-INF/*.version'] } }
+}

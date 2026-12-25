@@ -1,0 +1,174 @@
+// The app on an Android phone (emulator): the released file starts, then the same app opened to the test's eyes goes through
+// what only a phone can show: back button, keyboard, sharing, pages of the site, notifications, no signal, turning, updating.
+// The feed is used in its test room, with a seat that ticket.py makes; nothing here touches the real feed.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { _android as android } from 'playwright-core';
+
+const OUT = new URL('../out/phone/', import.meta.url).pathname, APP = 'ai.justhodl.app';
+mkdirSync(OUT, { recursive: true });
+// The line to the phone drops now and then while it is busy: the same order once more, after a moment.
+const line = (a, tries = 4) => {
+  try { return execFileSync('adb', a, { maxBuffer: 5e7, timeout: 120000 }); } catch (e) {
+    if (tries < 2 || !/closed|offline|not found|no devices/i.test(String(e.stderr) + e.message)) throw e;
+    console.log('     (the line dropped at: ' + a.join(' ').slice(0, 60) + ')');
+    execFileSync('sleep', ['6']);
+    try { execFileSync('adb', ['reconnect', 'offline'], { timeout: 20000 }); execFileSync('timeout', ['60', 'adb', 'wait-for-device']); } catch (x) { /* the next try says */ }
+    return line(a, tries - 1);
+  }
+};
+const adb = (...a) => line(a).toString();
+const sh = (c) => adb('shell', c), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const bad = [], errors = [];
+const check = (ok, w) => { console.log((ok ? 'ok   ' : 'FAIL ') + w); if (!ok) bad.push(w); };
+let n = 0;
+const shot = (name) => writeFileSync(`${OUT}${String(++n).padStart(2, '0')}-${name}.png`, line(['exec-out', 'screencap', '-p']));
+const crashes = () => adb('logcat', '-d', '-b', 'crash').split('\n').filter((l) => l.includes(APP));
+const top = () => sh('dumpsys activity activities | grep -m1 topResumedActivity');
+const until = async (f, ms, w) => {
+  const t = Date.now(); let e = null;
+  while (Date.now() - t < ms) { try { const r = await f(); if (r) return r; } catch (x) { e = x; } await wait(400); }
+  check(false, 'waited in vain: ' + w + (e ? ' ' + e.message.slice(0, 160) : ''));
+  return null;
+};
+const start = (...a) => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.Main`, ...a);
+const back = () => sh('input keyevent 4');
+
+// 1. the file people install
+adb('logcat', '-c');
+console.log(adb('install', '-r', 'out/JustHodl.apk').trim());
+start(); await wait(9000); shot('released');
+check(top().includes(APP) && !crashes().length, 'the released file starts and stays up');
+check(!/DEBUGGABLE/.test(sh(`dumpsys package ${APP} | grep -m1 flags=`)), 'the released file is closed to debugging');
+adb('uninstall', APP);
+
+// 2. the same app, opened to the test
+adb('install', '-r', 'out/checked.apk'); start();
+const [device] = await android.devices();
+device.setDefaultTimeout(30000);
+const page = async () => { const x = await (await device.webView({ pkg: APP })).page(); x.on('pageerror', (e) => errors.push(String(e).slice(0, 200))); return x; };
+let p = await page();
+const says = (re) => p.evaluate((r) => new RegExp(r).test(document.body.innerText), re);
+await until(() => says('on your phone'), 30000, 'the welcome');
+await wait(1500); shot('welcome');
+const room = await p.evaluate(() => { const s = getComputedStyle(document.documentElement); return { top: s.getPropertyValue('--st'), bottom: s.getPropertyValue('--sb'), wide: innerWidth }; });
+check(parseInt(room.top, 10) > 10 && parseInt(room.bottom, 10) > 5, `room for the phone's own bars: ${JSON.stringify(room)}`);
+const call = (m, a) => p.evaluate(([name, args]) => new Promise((yes, no) => {
+  const id = 90000 + Math.floor(Math.random() * 9999), was = window.__jhn;
+  window.__jhn = (i, ok, v) => { if (i !== id) { was(i, ok, v); return; } window.__jhn = was; if (ok) yes(v); else no(new Error(v)); };
+  window.JHNative.call(id, name, JSON.stringify(args));
+}), [m, a]);
+const info = await call('info', {});
+check(info.version.startsWith('2.0.') && info.sdk >= 34, 'the phone answers: ' + JSON.stringify(info));
+await call('keySet', { name: 'x', value: 'hidden-ü' });
+check(await call('keyGet', { name: 'x' }) === 'hidden-ü', 'something kept locked is read back');
+check(!sh(`run-as ${APP} cat shared_prefs/keys.xml`).includes('hidden'), 'and cannot be read in the file');
+await call('keySet', { name: 'x', value: '' });
+for (const [u, w] of [['https://example.com/', 'another site'], ['http://justhodl.ai/_door/x', 'an open line'], ['https://justhodl.ai/data/x', 'a page that takes none']]) check(await call('post', { url: u, method: 'POST', headers: {}, body: '{}' }).then(() => false, () => true), 'a question is refused to ' + w);
+check(await p.evaluate(() => fetch('https://justhodl.ai/').then(() => false, () => true)), 'the screens cannot reach the web by themselves');
+
+// 3. the owner's screens on live data
+await p.evaluate(() => { localStorage.setItem('jh:me', JSON.stringify({ email: 'test@example.com', role: 'owner' })); localStorage.setItem('jh:stars', JSON.stringify(['^GSPC', 'NVDA', 'BTC-USD'])); });
+if (process.env.SEAT) { await call('keySet', { name: 'floor', value: process.env.SEAT }); await p.evaluate((u) => localStorage.setItem('jh:floorUrl', JSON.stringify(u)), process.env.FLOOR); }
+const t0 = Date.now();
+await p.reload();
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.ring .v') || {}).innerText || '')), 45000, 'the S&P 500 on Today');
+console.log('     Today with live prices after', Date.now() - t0, 'ms');
+await wait(5000); shot('today');
+const tab = (t) => p.evaluate((x) => [...document.querySelectorAll('nav.bar button')].find((b) => b.innerText.trim() === x).click(), t);
+await tab('Chart'); await wait(6000); shot('chart');
+check(await p.evaluate(() => !document.querySelector('.plot .wait')), 'the chart draws');
+const [bx, by, bw, bh, d] = await p.evaluate(() => { const r = document.querySelector('.plot').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, devicePixelRatio]; });
+const at = (x, y) => `${Math.round((bx + bw * x) * d)} ${Math.round((by + bh * y) * d)}`;
+sh(`input swipe ${at(0.3, 0.4)} ${at(0.8, 0.4)} 300`); await wait(900); shot('chart-moved');
+await p.evaluate(() => document.querySelector('[aria-label="Full screen"]').click()); await wait(2500); shot('chart-turned');
+check(await p.evaluate(() => innerWidth > innerHeight), 'full screen turns the phone');
+check(await p.evaluate(() => document.querySelector('.plot').getBoundingClientRect().height > innerHeight * 0.55), 'and the chart takes most of it');
+back(); await wait(2500);
+check(await p.evaluate(() => innerWidth < innerHeight), 'the back button turns it back');
+await p.evaluate(() => document.querySelector('.ch .sy').click()); await wait(1500);
+const mid = (q) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round((r.left + r.width / 2) * devicePixelRatio), Math.round((r.top + Math.min(30, r.height / 2)) * devicePixelRatio)].join(' '); }, q);
+sh('input tap ' + await mid('.find input')); await wait(1500); sh('input text NVDA'); await wait(3500); shot('search');
+check(await p.evaluate(() => /NVIDIA/i.test(document.querySelector('.sheet').innerText)), 'typing finds NVIDIA');
+await p.evaluate(() => [...document.querySelectorAll('.sheet .row')].find((r) => /NVDA/.test(r.innerText)).click()); await wait(5000); shot('nvda');
+back(); await wait(1200);
+check(await p.evaluate(() => document.querySelector('nav.bar .on').innerText.trim() === 'Today'), 'back goes to Today');
+
+// 4. sharing
+await tab('Chart'); await wait(2500);
+await p.evaluate(() => document.querySelector('.kit .go').click()); await wait(2500); shot('share');
+if (process.env.SEAT) {
+  await p.evaluate(() => { const t = document.querySelector('.sheet textarea'); t.value = 'Test from the phone'; t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollIntoView({ block: 'center' }); }); await wait(500);
+  sh('input tap ' + await mid('.sheet textarea')); await wait(2000); shot('share-keyboard');
+  const kb = await p.evaluate(() => ({ keys: parseInt(getComputedStyle(document.documentElement).getPropertyValue('--kb'), 10), end: document.activeElement.getBoundingClientRect().bottom, high: innerHeight }));
+  check(kb.keys > 100 && kb.end <= kb.high - kb.keys + 4, 'the keyboard leaves the text in sight: ' + JSON.stringify(kb));
+  sh('input keyevent 111'); await wait(900);
+  await p.evaluate(() => [...document.querySelectorAll('.sheet .btn.gold')].pop().click());
+  await until(() => p.evaluate(() => /Test from the phone/.test((document.querySelector('.tab.on') || {}).innerText || '')), 25000, 'the shared chart on the feed');
+  await wait(2500); shot('feed');
+  check(await p.evaluate(() => !!document.querySelector('.post img')), 'the picture is on the feed, over the real address');
+  await p.evaluate(() => document.querySelector('.th').click()); await wait(1500);
+  check(await p.evaluate(() => document.querySelector('.th .n').innerText === '1'), 'a thumb counts');
+}
+await call('share', { image: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', name: 'x.png', text: 'My view' }); await wait(3000); shot('share-sheet');
+check(/Chooser|Resolver|intentresolver/i.test(top()), "the phone's share sheet opens"); back(); await wait(1200);
+// 5. told while the app is closed
+sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
+await call('alerts', { list: [{ id: 'a1', sym: 'BTC-USD', name: 'Bitcoin', op: 'up', px: 1, stock: false }, { id: 'a2', sym: 'ETH-USD', name: 'Ether', op: 'up', px: 99999999, stock: false }] });
+if (process.env.FRIEND) {
+  const ask = (op, a) => fetch(process.env.FLOOR, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.FRIEND }, body: JSON.stringify({ op, ...a }) }).then((r) => r.json());
+  const f = await ask('feed', { sort: 'new' });
+  if (f.list && f.list[0]) await ask('say', { id: f.list[0].id, text: 'A friend was here' });
+}
+sh('input keyevent 3'); await wait(1500); sh(`cmd jobscheduler run -f ${APP} 7`);
+const told = (re) => re.test(sh('dumpsys notification --noredact'));
+await until(() => told(/Bitcoin is above/), 40000, 'the price notification'); await wait(4000);
+check(!told(/Ether is above/), 'an alert that was not reached stays quiet');
+if (process.env.FRIEND) check(told(/A friend was here/), 'a message on a shared chart is told while the app is closed');
+sh('cmd statusbar expand-notifications'); await wait(1800); shot('notifications'); sh('cmd statusbar collapse');
+start('-a', 'open.1', '--es', 'sym', 'BTC-USD'); await wait(5000); shot('from-notification');
+check(await p.evaluate(() => /Bitcoin/i.test((document.querySelector('.ch .sy') || {}).innerText || '')), 'a tapped price alert opens its chart');
+sh("am start -W -a android.intent.action.VIEW -d 'ai.justhodl.app://signin?code=made-up'"); await wait(4000);
+check(top().includes('.Main'), 'the way back from the sign-in reaches the app');
+
+// 6. no signal, then a newer file over the old one
+await tab('Today'); await wait(3000);
+sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);
+p = await page();
+await until(() => p.evaluate(() => /\d+ up/.test((document.querySelector('.ring .s') || {}).innerText || '')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
+check(await p.evaluate(() => document.querySelectorAll('.gauge').length > 5), 'without a signal the last figures stay on screen');
+sh('cmd connectivity airplane-mode disable'); await wait(4000);
+adb('install', '-r', 'out/checked.apk'); start(); await wait(6000); p = await page();
+check(await p.evaluate(() => JSON.parse(localStorage.getItem('jh:stars')).length === 3), 'installing over it keeps the list');
+// 7. signing in for real, as somebody who is not the owner: in, but no further than a closed feed
+if (process.env.GUEST) {
+  sh(`pm clear ${APP}`); start(); await wait(7000); p = await page();
+  const press = (t) => p.evaluate((x) => [...document.querySelectorAll('button')].filter((b) => b.innerText.trim() === x).pop().click(), t);
+  await press('Sign in'); await wait(900); await press('Use your e-mail'); await wait(700);
+  await p.evaluate(([m, w]) => { for (const [l, v] of [['E-mail', m], ['Password', w]]) { const i = document.querySelector(`[aria-label="${l}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } }, [process.env.GUEST, process.env.GUEST_WORD]); await wait(500);
+  await press('Sign in');
+  await until(() => says('Not open yet'), 25000, 'the closed feed after a real sign-in'); await wait(800); shot('somebody-else');
+  check(await p.evaluate(() => [...document.querySelectorAll('nav.bar button')].map((b) => b.innerText.trim()).join() === 'Chart,Feed,You'), 'somebody else who signs in sees no page of the system');
+}
+const mem = /TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`));
+console.log('     memory', mem ? Math.round(mem[1] / 1024) + ' MB' : '?');
+check(!crashes().length, 'nothing crashed ' + crashes().slice(0, 3).join(' | '));
+check(!errors.length, 'no script errors ' + errors.slice(0, 4).join(' | '));
+// 8. pages of the site inside the app, a light one and a full one. Last, because the pretend phone itself (drawing without a
+// graphics chip) has died on the full one: then the run says so and that step counts as not tried, never as passed.
+let dead = '';
+try {
+  for (const [u, t] of [['downloads.html', 'Downloads'], ['world-curves.html', 'Yield curves']]) {
+    dead = t;
+    await call('site', { url: 'https://justhodl.ai/' + u, title: t }); await wait(9000); shot('site-' + u.split('.')[0]);
+    check(top().includes('.Site'), 'a page of the site opens inside the app: ' + t); back(); await wait(1500);
+    check(top().includes('.Main') && !crashes().length, 'and back closes it');
+  }
+  dead = '';
+} catch (e) {
+  if (!/no devices|not found|offline|closed/i.test(String(e.stderr) + e.message)) throw e;
+  console.log(`NOT TRIED: the pretend phone itself stopped while it showed the page ${dead}`);
+}
+if (!dead) await device.close();
+console.log(bad.length ? '\nPROBLEMS\n' + bad.join('\n') : '\nall good');
+process.exit(bad.length ? 1 : 0);
