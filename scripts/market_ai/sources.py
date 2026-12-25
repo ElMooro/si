@@ -92,7 +92,7 @@ def fred(sid, key, **more):
             return out
 
 
-DIRECT, DIRECT_ON = "data/warm/direct/s/%s.json.gz", False       # justhodl-direct-sources: the same series in its publisher's own file; off until studies/direct_inputs.py has judged it
+DIRECT, DIRECT_ON = "data/warm/direct/s/%s.json.gz", True       # justhodl-direct-sources: the same series in its publisher's own file; judged by studies/direct_inputs.py on Dec 25 2026: 0 of 2.78 million readings since 2011 differ, FRED fills in when it is missing
 
 
 def direct(sid):
