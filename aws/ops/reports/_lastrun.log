@@ -1,27 +1,15 @@
-executing-against: 9dff3bc01ec4515fad2806e57e7872ff9ca7f162
-ops 17238 - first seen, how many pages, and the week's other busy hours (read only)
-[16:14:19] rented_hours: read
-[16:14:22] rented_ua: read
-[16:14:24] rented_uniq: read
-[16:14:26] rented_ips: read
-[16:14:28] rented_pages_24: read
-[16:14:31] rented_pages_25a: read
-[16:14:34] userdata: read
-[16:14:36] busy_19: read
-[16:14:38] busy_20: read
-[16:14:40] busy_21: read
-[16:14:42] busy_22: read
-[16:14:44] busy_22_pages: read
-[16:14:48] week_who: read
-[16:14:50] symdir_who: read
-[16:14:52] fmp_rented: read
-[16:14:54] ohlc_rented: read
-[16:14:57] series_rented: read
-[16:14:59] files_rented: read
-[16:15:03] status_rented: read
-[16:15:08] country: read
-[16:15:10] door_in: read
-[16:15:12] second: read
-[16:15:13] ✅ read only; evidence kept in the private folder
+executing-against: 635d443c92b5d8d3c7a9930e7458c4b2bad34955
+ops 17239 - ties to the leaked key and to the signed-in store (read only)
+[16:19:32] openbb_0: read
+[16:19:34] openbb_net_0: read
+[16:19:37] sg_status: read
+[16:19:40] sg_hours: read
+[16:19:45] sg_pages: read
+[16:21:06] sg_ips: read
+[16:21:09] owner_hours: read
+[16:21:12] userdata_ok: read
+[16:21:13] rented_first: read
+[16:21:15] last10: read
+[16:21:16] ✅ read only; evidence kept in the private folder
 
-→ Report written to aws/ops/reports/latest/ops_17238_visitor_first_seen.md
+→ Report written to aws/ops/reports/latest/ops_17239_visitor_ties.md
