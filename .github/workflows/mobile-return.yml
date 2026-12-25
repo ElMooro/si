@@ -1,30 +1,52 @@
-# The page that ends the phone app's sign-in, tried with the released app on a phone whose browser asks for computer pages.
-# On main it waits until the new page is live and tries that one.
 name: Phone sign-in return
 on:
-  push:
-    branches: [main, 'way-back*']
-    paths: ['app-return.html', 'mobile/test/way-back.mjs', '.github/workflows/mobile-return.yml']
   workflow_dispatch:
-    inputs:
-      current: { description: 'yes = the released app waits in the background for the next version', default: '' }
 permissions:
-  contents: write                # one loose object for the encrypted pictures (test/seal.sh)
-concurrency: { group: 'mobile-return-${{ github.ref }}${{ github.event.inputs.current }}', cancel-in-progress: true }
+  contents: write
 jobs:
   back:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "mobile\n/app-return.html\n/tests/app-return.test.js", sparse-checkout-cone-mode: false }
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
-      - name: Wait for the page to be live
-        if: github.ref == 'refs/heads/main' && !github.event.inputs.current
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: The released source, holding the test's own keys
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          JH_VERSION: '15'
+          JH_UI_VERSION: '15'
         run: |
-          H=$(grep -o "sha256-[A-Za-z0-9+/=]*" app-return.html | head -1)
-          for i in $(seq 100); do curl -s "https://justhodl.ai/app-return.html?t=$i" | grep -qF "$H" && { echo "live after $i looks"; exit 0; }; sleep 15; done; exit 1
+          set -euo pipefail
+          git worktree add -q ../old 325bc37d
+          python3 -m pip install -q boto3
+          python3 - <<'P'
+          import sys; sys.path.insert(0, 'aws/ops/checks')
+          import door_browser as d
+          v = d.cookie_value(7200); print('::add-mask::' + v); print('::add-mask::' + d.APP)
+          p = '../old/mobile/android/app/src/main/java/ai/justhodl/app/Keys.java'; s = open(p).read()
+          a = '    static synchronized String get(String name) {\n'; assert a in s
+          s = s.replace(a, a + '        if ("door".equals(name)) return "%s";\n        if ("app".equals(name)) return "%s";\n' % (v, d.APP)); open(p, 'w').write(s)
+          P
+          export JH_COMMUNITY_URL=$(cat aws/lambdas/justhodl-community/.function-url)
+          cd ../old/mobile && npm ci --no-audit --no-fund > /dev/null && node scripts/build.mjs && mkdir -p android/app/src/main/assets && rm -rf android/app/src/main/assets/ui && cp -r dist android/app/src/main/assets/ui
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/app.keystore"; echo "$KEYS" | base64 -d > "$ANDROID_KEYSTORE"; unset KEYS
+          cd android && gradle --no-daemon -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/door.apk"; rm -f "$ANDROID_KEYSTORE"
       - name: An Android 15 phone
         timeout-minutes: 12
         run: |
@@ -37,19 +59,10 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot > /tmp/emu.log 2>&1 &
           timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
           for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
-      - name: Left in the background while a newer version comes out
-        if: github.event.inputs.current
+      - name: Signed in, with the published update waiting
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          curl -sf https://justhodl-dashboard-live.s3.amazonaws.com/data/desktop/phone/JustHodl.apk -o mobile/out/JustHodl.apk
-          cd mobile && timeout 2300 node test/stays-current.mjs
-      - name: Out to the browser and back
-        if: ${{ !github.event.inputs.current }}
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          curl -sf https://justhodl-dashboard-live.s3.amazonaws.com/data/desktop/phone/JustHodl.apk -o mobile/out/JustHodl.apk
-          [ "$GITHUB_REF" = refs/heads/main ] && export LIVE=1 || { (python3 -m http.server 8870 > /dev/null 2>&1 &) ; }
-          cd mobile && npm install --no-save --no-audit --no-fund playwright-core@1 > /dev/null && timeout 420 node test/way-back.mjs
+          cd mobile && APK="$RUNNER_TEMP/door.apk" timeout 420 node test/signed-in-update.mjs
       - name: Pictures, encrypted
         if: always()
         run: sh mobile/test/seal.sh mobile/out/phone back
