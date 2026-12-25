@@ -30,10 +30,13 @@ except Exception as _exc:  # noqa: BLE001 - the engine starts whatever happens h
 import time  # noqa: E402
 
 import lambda_function  # noqa: E402
+note = None
 try:
     from asked import note
-except Exception:  # noqa: BLE001 - counting who asks is optional
-    note = None
+    import slow_guard                                   # 2026-12-25: no lookup runs for minutes, no failed one is repeated at once
+    slow_guard.install(lambda_function)
+except Exception as _exc:  # noqa: BLE001 - the engine starts whatever happens here
+    print("[lists-door] the count or the limits are not in place: %s" % str(_exc)[:120])
 
 
 def lambda_handler(event, context):
