@@ -45,7 +45,7 @@ export const again = () => { try { const a = JSON.parse(sessionStorage.getItem('
 
 export function start() {
   window.__jhup = () => VERSION;
-  if (VERSION) { if (tries(VERSION)) tried(VERSION, 0); const was = get('ran', 0); if (was && was < VERSION) setTimeout(() => toast(`Updated by itself. This is version ${VERSION}.`), 1200); set('ran', VERSION); }
+  if (VERSION) { if (tries(VERSION)) tried(VERSION, 0); const was = get('ran', 0); if (was !== VERSION) note('version', `${VERSION} runs, before it ${was || 'none'}`); if (was && was < VERSION) setTimeout(() => toast(`Updated by itself. This is version ${VERSION}.`), 1200); set('ran', VERSION); }
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } back = Date.now(); setTimeout(() => { if (!turnOver()) look(); }, 500); });
   setTimeout(look, 4000);

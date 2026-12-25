@@ -112,7 +112,7 @@ try:
         p = phone(b)
         check(version(p) == 500, "version 500 is open")
         press(p, "Chart")
-        time.sleep(5)                                                        # its first look finds nothing newer
+        time.sleep(8)                                                        # its first look finds nothing newer
         out["now"] = new
         p.evaluate("()=>{const d=Date.now;Date.now=()=>d()+70000}")          # a minute later
         away(p)
@@ -129,7 +129,7 @@ try:
         # something half made is never thrown away
         out["now"] = old
         p = phone(b)
-        time.sleep(4)
+        time.sleep(8)
         out["now"] = new
         press(p, "Chart")
         time.sleep(4)
