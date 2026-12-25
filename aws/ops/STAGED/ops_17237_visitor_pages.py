@@ -37,7 +37,7 @@ def ask(name, a, b, filters, groups=(), view="calculations", limit=1000, service
                 return (j.get("events") or {}).get("events") or []
             c = (j.get("calculations") or [{}])[0]
             return {"rows": [[x.get("value", x.get("count"))] + [g.get("value") for g in x.get("groups") or []] for x in c.get("aggregates") or []],
-                    "time": [[s.get("time"), sum((d.get("value") or 0) for d in s.get("data") or [])] for s in c.get("series") or []], "stats": j.get("statistics")}
+                    "time": [[s.get("time"), sum((d.get("value") or 0) for d in s.get("data") or [])] for s in c.get("series") or []], "stats": j.get("statistics"), "raw": json.dumps(j)[:1500]}
         except urllib.error.HTTPError as e:
             text = e.read()[:300].decode("utf-8", "replace")
             if e.code in (429, 500, 502, 503) and i < 3:
