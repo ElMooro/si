@@ -57,7 +57,7 @@ class Boundaries(unittest.TestCase):
     def test_actual_router_does_not_substitute_zero_or_hundred(self):
         f=actual('regime-conditional-router',['detect_dollar_smile_left','detect_dollar_smile_right'],{'safe_get':lambda d,k:d.get(k) if isinstance(d,dict) else None})
         for name,args in [('detect_dollar_smile_left',({'score':70},{},self.SPOOF)),('detect_dollar_smile_right',({'score':70},{},self.SPOOF,{}))]:
-            value,e=f[name](*args);self.assertEqual(value,0);self.assertIsNone(e['crisis'])
+            value,e=f[name](*args);self.assertIsNone(value);self.assertEqual(e['status'],'ABSTAIN')      # since the Dollar review: no score at all, not even a zero
 
     def test_actual_fanout_cannot_send_initial_or_change_alert(self):
         f=actual('streaming-fanout',['_extract_summary','_is_meaningful_delta'])

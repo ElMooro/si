@@ -80,7 +80,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(scope['tic_context']['holdings'],packet['top_holders']);self.assertFalse(scope['tic_context']['calls_eligible'])
 
     def test_actual_cycle_readout_cannot_restore_a_legacy_tic_stress_score(self):
-        source=(ROOT/'aws/lambdas/justhodl-cycle-clock/source/lambda_function.py').read_text(encoding='utf-8')
+        source=(ROOT/'aws/lambdas/justhodl-cycle-clock/source/legacy_cycle_clock.py').read_text(encoding='utf-8')
         values=[value for node in ast.walk(ast.parse(source)) if isinstance(node,ast.Dict) for key,value in zip(node.keys,node.values) if isinstance(key,ast.Constant) and key.value=='tic']
         self.assertEqual(len(values),1)
         packet={'composite_tic_stress':100,'regime':'DE_DOLLARIZATION','quality':{'status':'partial'}}

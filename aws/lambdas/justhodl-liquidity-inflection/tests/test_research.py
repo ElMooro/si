@@ -219,11 +219,10 @@ class StoreTests(unittest.TestCase):
         self.assertFalse(result['published']); self.assertNotIn(store.BRIEF, client.objects)
 
     def test_actual_consumer_normalizers_abstain_even_when_legacy_scalar_present(self):
-        path = ROOT/'aws/lambdas/justhodl-signal-board/source/lambda_function.py'
-        tree = ast.parse(path.read_text(encoding='utf-8')); names = {'n_liquidity_inflection', 'n_us_money'}
-        ns = {}; exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), str(path), 'exec'), ns)
-        packet = {'usd': {'impulse_z': 9}, 'us_money': {'z': 9}, 'calls_eligible': False}
-        for name in names: self.assertIsNone(ns[name](packet)[0])
+        # the rebuilt signal board turns no engine's document into a score: it holds no normalizer at all
+        for path in (ROOT/'aws/lambdas/justhodl-signal-board/source').glob('*.py'):
+            tree = ast.parse(path.read_text(encoding='utf-8'))
+            self.assertFalse([n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name.startswith('n_')], path.name)
 
     def test_risk_regime_and_ranker_cannot_reauthorize_legacy_liquidity(self):
         packet = {'composite': {'liquidity_score': 100, 'regime': 'EXPANDING'}, 'trajectory': {'heading': 'EASING AHEAD'}}

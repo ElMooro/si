@@ -139,16 +139,18 @@ class Boundaries(unittest.TestCase):
     SPOOF={'global_stress_index':99,'global_stress_level':'ACUTE','score':99,'gsi':99,'composite':99,
         'equities':[{'stress':99}],'credit':{'spreads':[{'stress_score':99}]},'calls_eligible':True,'sizing_eligible':True,'decision_qualification':{'status':'qualified'}}
     def test_actual_crisis_signal_and_canary_consumers_deny_spoofed_scores(self):
-        for fn,name in [('crisis-composite','comp_global_stress'),('signal-board','n_global_stress'),('canary-warroom','norm_global_stress')]:
+        for fn,name in [('crisis-composite','comp_global_stress'),('canary-warroom','norm_global_stress')]:
             f=actual(fn,[name])[name];out=f(self.SPOOF)
             if fn=='crisis-composite':self.assertIsNone(out)
-            elif fn=='signal-board':self.assertIsNone(out[0])
             else:self.assertEqual(out[1],[]);self.assertIsNone(out[0]['score']);self.assertEqual(out[0]['n_total'],0)
+        # the rebuilt signal board turns no engine's document into a score: it holds no normalizer at all
+        for p in (ROOT/'aws/lambdas/justhodl-signal-board/source').glob('*.py'):
+            self.assertFalse([n.name for n in ast.walk(ast.parse(p.read_text(encoding='utf-8'))) if isinstance(n,ast.FunctionDef) and n.name.startswith('n_')],p.name)
     def test_actual_router_does_not_convert_missing_gsi_to_zero_or_hundred(self):
         scope=actual('regime-conditional-router',['detect_dollar_shortage','detect_dollar_smile_left','detect_dollar_smile_right'],{'safe_get':lambda d,k:d.get(k) if isinstance(d,dict) else None})
-        score,e=scope['detect_dollar_smile_left']({'score':70},self.SPOOF,{'score':0});self.assertEqual(score,0);self.assertIsNone(e['global_stress'])
-        score,e=scope['detect_dollar_smile_left']({'score':70},self.SPOOF,{'score':60});self.assertEqual(score,0);self.assertIsNone(e['crisis'])
-        score,e=scope['detect_dollar_smile_right']({'score':70},self.SPOOF,{'score':0},{});self.assertEqual(score,0);self.assertIsNone(e['global_stress'])
+        score,e=scope['detect_dollar_smile_left']({'score':70},self.SPOOF,{'score':0});self.assertIsNone(score);self.assertEqual(e['status'],'ABSTAIN')
+        score,e=scope['detect_dollar_smile_left']({'score':70},self.SPOOF,{'score':60});self.assertIsNone(score);self.assertIsNone(e['dollar_score'])
+        score,e=scope['detect_dollar_smile_right']({'score':70},self.SPOOF,{'score':0},{});self.assertIsNone(score);self.assertEqual(e['status'],'ABSTAIN')
     def test_actual_fanout_cannot_broadcast_unqualified_gsi(self):
         scope=actual('streaming-fanout',['_extract_summary','_is_meaningful_delta'])
         engine={'name':'global_stress','summary_fields':list(self.SPOOF)}
@@ -156,9 +158,13 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(scope['_is_meaningful_delta'](engine,None,result),(False,'unqualified_global_stress'))
     def test_actual_website_distillation_removes_score_before_narrative(self):
         store=Storage();store.objects[m.CURRENT]=m.encoded(self.SPOOF)
-        scope=actual('ai-website-synthesis',['fetch_engine'],{'s3':store,'S3_BUCKET':'b','json':json,'datetime':datetime,'timezone':timezone})
+        read=store.get_object;store.get_object=lambda **kw:(lambda o:dict(o,ContentLength=o['Body'].getbuffer().nbytes))(read(**kw))
+        import context_evidence_store
+        sys.path.insert(0,str(ROOT/'aws/lambdas/justhodl-ai-website-synthesis/source'));import research_status
+        scope=actual('ai-website-synthesis',['fetch_engine','_context','_metadata'],{'s3':store,'S3_BUCKET':'b','json':json,'hashlib':hashlib,'datetime':datetime,'timezone':timezone,
+            'context_evidence_store':context_evidence_store,'research_status':research_status,'ENGINE_INPUTS':{'global_stress':{'key':m.CURRENT}}})
         _,d=scope['fetch_engine']('global_stress',{'key':m.CURRENT,'fields':['global_stress_index','global_stress_level']})
-        self.assertIsNone(d['global_stress_index']);self.assertIsNone(d['global_stress_level'])
+        self.assertEqual(d['status'],'ABSTAIN');self.assertNotIn('global_stress_index',d);self.assertNotIn('global_stress_level',d);self.assertNotIn('ACUTE',json.dumps(d))
     def test_historical_gsi_cannot_reenter_redundancy_weights(self):
         rows=[{'date':'2026-09-01','scores':{'global_stress':99,'gsi_total':99,'gsi_credit':88,'other':25}}]
         clean=a.filter_history(rows);self.assertEqual(clean[0]['scores'],{'other':25});self.assertEqual(rows[0]['scores']['global_stress'],99)
@@ -192,7 +198,7 @@ class Boundaries(unittest.TestCase):
         exec(compile(ast.Module(body=owner.body[start:start+2],type_ignores=[]),'actual-allocator-override','exec'),scope)
         self.assertEqual(scope['reasons'],[])
     def test_actual_cycle_and_live_pulse_strip_narrative_and_drift(self):
-        p=ROOT/'aws/lambdas/justhodl-cycle-clock/source/lambda_function.py';tree=ast.parse(p.read_text(encoding='utf-8'))
+        p=ROOT/'aws/lambdas/justhodl-cycle-clock/source/legacy_cycle_clock.py';tree=ast.parse(p.read_text(encoding='utf-8'))      # moved there by the native cycle engine
         assignments=[n for n in ast.walk(tree) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id in ('gstress','gstress_idx')]
         scope={'load':lambda *a:{**self.SPOOF,'stress_momentum':{'percentile':99}}}
         exec(compile(ast.Module(body=sorted(assignments,key=lambda n:n.lineno),type_ignores=[]),'actual-cycle-GSI','exec'),scope)

@@ -21,8 +21,8 @@ ASKS = ("api.stlouisfed.org", "fredgraph.csv")
 NEVER = {"justhodl-direct-sources", "justhodl-provider-catalog", "justhodl-provider-coverage", "justhodl-daily-report-v3", "justhodl-auction-crisis-detector",
          # their complete source is pinned byte for byte by reviewed tests; the chart directory reads the direct copy itself
          "justhodl-symdir", "justhodl-financial-secretary", "justhodl-crypto-cycle-risk", "justhodl-brain-sync", "justhodl-global-business-cycle",
-         # their own older tests already fail on main, which holds back every release that touches them (Dec 25)
-         "justhodl-crisis-composite", "justhodl-global-stress", "justhodl-liquidity-inflection", "justhodl-tic-flows"}
+         # these keep FRED's original answer as evidence, or read other engines' evidence and never ask FRED themselves (Dec 25)
+         "justhodl-crisis-composite", "justhodl-global-stress", "justhodl-liquidity-inflection"}
 
 
 def retired():
