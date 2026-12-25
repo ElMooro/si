@@ -71,7 +71,7 @@ import fmp_bank  # noqa: E402  (aws/shared, bundled)
 import split_heal  # noqa: E402  (aws/shared: the recorded split calendar)
 import other_issues  # noqa: E402  (this engine: a second security of an issuer is not its common stock)
 
-VERSION = "1.0.11"   # 1.0.11 (2026-12-23): sessions filed before a recorded split are put on the newest share count (SNDK 21-day return read -88.6%)
+VERSION = "1.0.12"   # 1.0.12 (2026-12-25): a document whose content is the same is not written again only because its date stamps moved (weekends, holidays, a second run); 1.0.11 (2026-12-23): sessions filed before a recorded split are put on the newest share count (SNDK 21-day return read -88.6%)
 SCHEMA = "factor-book/1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/factor-book/"
@@ -1071,6 +1071,12 @@ def rank_all(rows):
 
 
 # ----------------------------------------------------------------------------------------------------- handler ----
+def content_hash(doc):
+    """What a document says, without the stamps of the run that made it (as justhodl-bank-histories does since 1.2.0)."""
+    return hashlib.sha1(json.dumps({k: v for k, v in doc.items() if k not in ("as_of", "version", "generated_at")}, sort_keys=True, separators=(",", ":"),
+                                   default=str).encode("utf-8")).hexdigest()
+
+
 def lambda_handler(event=None, context=None):
     event = event or {}
     t0 = time.time()
@@ -1173,7 +1179,7 @@ def lambda_handler(event=None, context=None):
             if len(sample) < 60:
                 sample.append(doc)
             body = json.dumps(doc, sort_keys=True, separators=(",", ":"), default=str)
-            h = hashlib.sha1(body.encode("utf-8")).hexdigest()
+            h = content_hash(doc)
             new_hashes[sym] = h
             if hashes.get(sym) == h and not event.get("rewrite"):
                 unchanged += 1

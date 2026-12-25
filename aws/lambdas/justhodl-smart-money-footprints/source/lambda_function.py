@@ -24,6 +24,7 @@ Daily 22:50 UTC, after the ownership feed (21:37) and the COT desk (22:10); the 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
@@ -41,7 +42,7 @@ from signals_emit import log_signal
 import fp_assets as A
 import fp_build as B
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"   # 1.1.2 (2026-12-25): a ticker file that says the same as yesterday is not written again (weekends, holidays)
 ENGINE = "justhodl-smart-money-footprints"
 CONTRACT = "smart-money-footprints.v1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -49,6 +50,7 @@ OUT = "data/smart-money-footprints"
 OUT_KEY = OUT + ".json"
 STOCKS_KEY = OUT + "/stocks.json"
 HISTORY_KEY = OUT + "/history.json"
+SAID_KEY = OUT + "/_said.json"          # what each ticker file said last, so the same words are not written twice
 ASSETS_KEY = OUT + "/assets.json"
 ETFS_KEY = OUT + "/etfs.json"
 SIGNAL_TYPE_ASSET = "smart_money_asset"
@@ -460,13 +462,22 @@ def publish(s3, doc, stocks, rows_detail, now, extra=None):
         put_json(s3, ASSETS_KEY, extra["assets"])
         put_json(s3, ETFS_KEY, extra["etfs"])
 
+    before = (optional(s3, SAID_KEY)[0] or {}).get("files") or {}
+    said = {}
+
     def one(item):
         r, d = item
-        put_json(s3, "%s/t/%s.json" % (OUT, r["t"]), dict(d, t=r["t"], n=r["n"], sec=r.get("sec"), ind=r.get("ind"), mcap=r.get("mcap") or r.get("aum"), score=r["score"], verdict=r["verdict"],
-                                                      prev_score=r.get("prev_score"), as_of=doc["as_of"], generated_at=doc["generated_at"], engine=ENGINE), cache="max-age=600")
-        return 1
+        body = dict(d, t=r["t"], n=r["n"], sec=r.get("sec"), ind=r.get("ind"), mcap=r.get("mcap") or r.get("aum"), score=r["score"], verdict=r["verdict"],
+                                                      prev_score=r.get("prev_score"), as_of=doc["as_of"], generated_at=doc["generated_at"], engine=ENGINE)
+        mark = hashlib.sha1(json.dumps({k: v for k, v in body.items() if k != "generated_at"}, sort_keys=True, default=str).encode()).hexdigest()[:14]
+        if before.get(r["t"]) != mark:
+            put_json(s3, "%s/t/%s.json" % (OUT, r["t"]), body, cache="max-age=600")
+        said[r["t"]] = mark
+        return before.get(r["t"]) != mark
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
         written = sum(pool.map(one, rows_detail))
+    if written:
+        put_json(s3, SAID_KEY, {"engine": ENGINE, "as_of": doc["as_of"], "files": said})
     hist, _ = optional(s3, HISTORY_KEY)
     hrows = [h for h in ((hist or {}).get("rows") or []) if h.get("date") != doc["as_of"]]
     hrows.append(history_row(doc["as_of"], doc["market"], doc.get("assets")))

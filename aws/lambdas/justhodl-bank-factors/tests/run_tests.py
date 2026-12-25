@@ -454,6 +454,13 @@ def test_a_recorded_split_is_not_a_fall():
     assert after["MSFT"] == before["MSFT"]
 
 
+def test_the_same_words_with_a_new_stamp_are_not_a_new_document():
+    import lambda_function as lf
+    d = {"symbol": "A", "price": 1.0, "ranks": {"pct_x": 5}, "as_of": {"fmp-bank": "2026-12-25"}, "version": "1"}
+    assert lf.content_hash(d) == lf.content_hash(dict(d, as_of={"fmp-bank": "2026-12-26"}, version="2"))
+    assert lf.content_hash(d) != lf.content_hash(dict(d, ranks={"pct_x": 6}))
+
+
 def test_a_second_issue_of_an_issuer_is_not_its_common_stock():
     """v1.0.9 (ops 6852 / 6859): names, types and dollar volumes as the live book and Polygon's reference list carry
     them on 2026-11-20. Polygon types every one of these "CS"."""
@@ -507,7 +514,7 @@ def test_a_second_issue_of_an_issuer_is_not_its_common_stock():
     assert all(uni[s]["is_common"] is True and not uni[s]["is_preferred"] and not uni[s]["is_debt_or_structured"] for s, v in rows.items() if v[6] is None)
     assert oi.find(list(uni.values()), dv, ref) == {}                                  # a second pass finds nothing left
     lf, _ = boot()
-    assert lf.VERSION == "1.0.11" and callable(lf.load_polygon_names) and lf.other_issues is not None
+    assert lf.VERSION == "1.0.12" and callable(lf.load_polygon_names) and lf.other_issues is not None
 
 
 
