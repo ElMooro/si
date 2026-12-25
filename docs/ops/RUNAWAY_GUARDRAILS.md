@@ -188,7 +188,7 @@ the root user can delete from. `docs/ops/WAREHOUSE_ARCHIVE.md`.
 |---|---|---|---|---|
 | `justhodl-runaway-concurrency` | ConcurrentExecutions, Average | > 100 | 17.7 | 760 |
 | `justhodl-runaway-invocations` | Invocations, Sum | > 8,000 | 5,303 (Oct 5 midnight fan-out) | 35,302 |
-| `justhodl-runaway-duration` | Duration, Sum (ms) | > 20,000,000 (~$48/day at 512 MB) | 4.8M | 227M |
+| `justhodl-runaway-duration` | Duration, Sum (ms) | > 10,000,000 (~$24/day at 512 MB; 20,000,000 until ops 17245) | 4.8M | 227M |
 
 Normal = Sep 15 - Oct 11, 7,776 five-minute points. Alarm -> SNS `justhodl-spend-governor` -> governor
 `alarm_trigger` -> `fast_fuse`: per-function cost over the 15-minute window, then each 5-minute bucket.
