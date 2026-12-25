@@ -189,8 +189,7 @@ export class Chart {
     const P = (t, p) => this.xy({ t, p }), rgba = (s) => String(s).replace(/#089981/gi, C.up).replace(/#f23645/gi, C.dn);
     for (const z of this.pat.zones.slice(-3)) { const a = P(z.t0, z.hi), b = P(z.t1, z.lo); if (!a || !b) continue; x.fillStyle = z.color; x.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.strokeStyle = rgba(z.stroke); x.globalAlpha = 0.5; x.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.globalAlpha = 1; }
     for (const s of this.pat.shapes) { const q = s.pts.map((p) => P(p.t, p.p)); if (q.some((k) => !k)) continue; x.strokeStyle = rgba(s.color); x.lineWidth = s.w || 1.5; x.setLineDash(s.dash ? [4, 3] : []); x.beginPath(); q.forEach((k, i) => (i ? x.lineTo(...k) : x.moveTo(...k))); x.stroke(); }
-    let used = [];
-    for (const l of [...this.pat.lines].reverse()) { const a = P(l.t0, l.px), b = P(l.t1, l.px); if (!a || !b || b[0] < 0) continue; x.strokeStyle = rgba(l.color); x.lineWidth = l.w || 1; x.setLineDash(l.dash ? [5, 4] : []); x.beginPath(); x.moveTo(...a); x.lineTo(b[0], a[1]); x.stroke(); if (l.lab && !used.some((y) => Math.abs(y - a[1]) < 14) && used.length < 1) { used.push(a[1]); x.font = '500 10px Geist'; x.fillStyle = rgba(l.color); const tw = x.measureText(l.lab).width; x.fillText(l.lab, Math.max(6, Math.min(a[0] + 2, b[0] - tw)), a[1] - 4); } }
+    for (const l of [...this.pat.lines].reverse()) { const a = P(l.t0, l.px), b = P(l.t1, l.px); if (!a || !b || b[0] < 0) continue; x.strokeStyle = rgba(l.color); x.lineWidth = l.w || 1; x.setLineDash(l.dash ? [5, 4] : []); x.beginPath(); x.moveTo(...a); x.lineTo(b[0], a[1]); x.stroke(); }
     x.setLineDash([]);
   }
   shape(x, s, right, on) {

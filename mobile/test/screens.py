@@ -347,10 +347,13 @@ def rough(k):
     k.p.locator(".sheet .scroll .row").first.tap()
     k.p.wait_for_timeout(300)
     k.shot("slow-chart")
+    check(k.p.evaluate("()=>window.__chart.bars.length===0||window.__chart.shapes.length===0"), "slow signal: the last stock's chart is gone at once")
     for t in ("Today", "Calendar", "Feed", "Chart"):
         k.tab(t)
     k.p.wait_for_timeout(9000)
     check(k.p.locator(".plot .wait").count() == 0 and "AMD" in k.p.locator(".ch .sy").inner_text(), "slow signal: the chart still comes")
+    now = k.p.evaluate("()=>{const b=window.__chart.bars,l=b[b.length-1];return [l.close,l.low,b[b.length-2].close,window.__chart.shapes.length]}")
+    check(abs(now[0] / now[2] - 1) < 0.25 and now[3] == 0, f"one stock's price and drawings never land on another's chart ({now})")
     k.c.unroute("**/_jh/**")
 
 

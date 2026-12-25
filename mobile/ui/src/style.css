@@ -86,8 +86,8 @@ nav.bar .badge{position:absolute;top:7px;left:calc(50% + 7px);min-width:16px;hei
 .low>.scroll{padding-bottom:4px}
 .toast{position:absolute;left:16px;right:16px;bottom:calc(var(--nav) + var(--sb) + 14px);z-index:60;display:flex;justify-content:center;pointer-events:none}
 .toast span{background:#f5f6fa;color:#0a0c13;font-weight:570;font-size:15px;padding:13px 19px;border-radius:16px;animation:rise .25s var(--ease);max-width:100%}
-body:has(.plot.drawing) .toast{bottom:auto;top:calc(var(--st) + 150px)}
 body:has(.fab:not(.away)) .toast{bottom:calc(var(--nav) + var(--sb) + 82px)}
+body:has(.tab.on .plot.drawing) .toast{bottom:auto;top:calc(var(--st) + 150px);align-items:flex-start}
 
 /* today */
 .hero{padding:6px var(--pad) 0}
@@ -170,7 +170,7 @@ body:has(.fab:not(.away)) .toast{bottom:calc(var(--nav) + var(--sb) + 82px)}
 .ch .head{display:flex;align-items:center;gap:0;padding:8px 8px 0 var(--pad)}
 .ch .head .sy{flex:1;min-width:0;text-align:left;padding-right:8px}
 .ch .head .sy b{font-size:23px;font-weight:680;letter-spacing:-.03em;display:flex;align-items:center;gap:4px;line-height:1.2}
-.ch .head .sy b svg{color:var(--mut)}
+.ch .head .sy b svg{color:var(--mut)}.ch .head .sy b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ch .head .sy small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ch .quote{padding:6px var(--pad) 8px;display:flex;align-items:flex-end;gap:12px;white-space:nowrap;min-height:58px}
 .ch .quote .v{font-size:36px;font-weight:660;letter-spacing:-.045em;line-height:1.05}

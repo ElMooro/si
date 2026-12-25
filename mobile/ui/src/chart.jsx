@@ -37,7 +37,7 @@ export function ChartTab({ on }) {
   const [draw, setDraw] = useState(false), [tool, setTool] = useState('line'), [ink, setInk] = useState(INKS[0]), [sel, setSel] = useState(null);
   const [st, setSt] = useState({ busy: true, err: null, n: 0 }), [hover, setHover] = useState(null), [wide, setWide] = useState(false);
   const [stars, setStars] = useStore('stars', []);
-  const plot = useRef(null), inkEl = useRef(null), chart = useRef(null), run = useRef(0), data = useRef(null);
+  const plot = useRef(null), inkEl = useRef(null), chart = useRef(null), run = useRef(0), data = useRef(null), whose = useRef('');
   const live = useLive(on ? sym : ''), q = live.get(sym);
   const [name, setName] = useState(nameOf(sym));
   const intra = hasIntraday(sym), daily = !['5m', '15m', '1h', '4h'].includes(set.iv);
@@ -62,6 +62,8 @@ export function ChartTab({ on }) {
     const me = ++run.current;
     if (!keepView) setSt((x) => ({ ...x, busy: true, err: null }));
     let whole = false;
+    // Another symbol never stands on the last one's bars, and its price never moves them.
+    if (whose.current !== sym) { whose.current = sym; data.current = null; chart.current.set({ bars: [], inds: [] }); chart.current.setShapes([]); setSt({ busy: true, err: null, n: 0 }); }
     // The whole history can take a while on a weak signal: two years stand in until it is here.
     if (!keepView && iv === '1d' && ['3M', '1Y'].includes(r) && set.view === 'px') setTimeout(() => { if (whole || me !== run.current) return; quickBars(sym).then((b) => { if (whole || me !== run.current || b.length < 60) return; data.current = b; chart.current.set({ bars: b, style: set.style, view: 'px', log: set.log, inds: set.inds.filter((i) => i !== 'rs'), daily: true, span: back(r, b[b.length - 1].time) }); chart.current.setShapes(inksOf(sym)); setSt({ busy: true, err: null, n: b.length, first: b[0].time, last: b[b.length - 1] }); }).catch(() => {}); }, 900);
     const blank = () => { chart.current.set({ bars: [], inds: [] }); chart.current.setShapes([]); };
@@ -79,7 +81,7 @@ export function ChartTab({ on }) {
   }
   useEffect(() => { setHover(null); setSel(null); setName(nameOf(sym)); setCmp((c) => c.filter((x) => x !== sym)); }, [sym]);
   useEffect(() => { load(); }, [sym, iv, r, set.style, set.view, set.log, set.inds.join(), cmp.join()]);
-  useEffect(() => { if (q && chart.current) chart.current.tick(q.px); }, [q && q.px]);
+  useEffect(() => { if (q && chart.current && data.current && whose.current === sym) chart.current.tick(q.px); }, [q && q.px]);
   // before the screen shows the pen, so the first stroke counts however quick the finger is
   useLayoutEffect(() => { const c = chart.current; if (!c) return; c.setTool(draw ? tool : null); c.color = ink; }, [draw, tool, ink]);
   useEffect(() => { const c = chart.current; c.setTool(draw ? tool : null); c.color = ink; }, []);
@@ -87,7 +89,7 @@ export function ChartTab({ on }) {
 
   const mine = (useSignal(me), owns());
   const turn = (w) => { setWide(w); native('turn', { wide: w }).catch(() => {}); };
-  const starred = stars.includes(sym);
+  const starred = stars.includes(sym), title = (kind === 'series' && !sym.startsWith('feed:') && (name || nameOf(sym))) || shortOf(sym);
   const last = st.last, prev = q && q.prev, shown = hover || null;
   const pxNow = q ? q.px : last && last.close, move = shown && data.current ? null : q ? q.pct : null;
   const ho = shown && set.view !== 'yoy' ? shown : null;
@@ -97,7 +99,7 @@ export function ChartTab({ on }) {
 
   return <div class={'ch' + (wide ? ' wide' : '')}>
     <div class="head">
-      <button class="sy" onClick={() => open(() => <Find pick={(s, n) => { close(); openChart(s, n); }} />, { key: 'search' })}><b>{shortOf(sym)}<Icon n="down" s={19} /></b><small>{((n) => (n === shortOf(sym) ? srcOf(sym) : n))(name || nameOf(sym) || (kind === 'series' ? 'Data series' : ' '))}</small></button>
+      <button class="sy" onClick={() => open(() => <Find pick={(s, n) => { close(); openChart(s, n); }} />, { key: 'search' })}><b><span>{title}</span><Icon n="down" s={19} /></b><small>{title !== shortOf(sym) ? shortOf(sym) : ((n) => (n === shortOf(sym) ? srcOf(sym) : n))(name || nameOf(sym) || (kind === 'series' ? 'Data series' : ' '))}</small></button>
       <button class={'ib' + (starred ? ' on' : '')} aria-label={starred ? 'Remove from watchlist' : 'Add to watchlist'} onClick={() => { buzz('ok'); setStars(starred ? stars.filter((x) => x !== sym) : [...stars, sym]); toast(starred ? 'Removed from your list' : 'Added to your list'); }}><Icon n="star" style={starred ? { fill: 'currentColor', width: 24, height: 24 } : { width: 24, height: 24 }} /></button>
       {kind !== 'series' ? <button class="ib" aria-label="Price alert" onClick={() => open((p) => <AlertSheet sym={sym} px={pxNow} {...p} />, { low: true, title: 'Alert me at a price', key: 'alert' })}><Icon n="bell" s={24} /></button> : null}
       <button class="ib" aria-label="Full screen" onClick={() => turn(!wide)}><Icon n="turn" /></button>
