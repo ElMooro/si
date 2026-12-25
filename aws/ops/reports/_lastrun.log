@@ -1,11 +1,24 @@
-executing-against: 265cd18b9a5fd073675daa175302e86562d37101
-ops 17236 - the December bill, engine by engine (read only)
-[16:02:26] bill: read
-[16:02:26] control: read
-[16:02:26] meter: read
-[16:02:26] last: read
-[16:02:26] budgets: read
-[16:02:26] budget_notices: read
-[16:02:26] ✅ read only
+executing-against: 0299380d352be7f169d9949c064f49fc03063750
+ops 17237 - the pages the program opened, from our own request log (read only)
+[16:09:10] ✅ evidence kept in the private folder
+[16:09:10] all_days: read
+[16:09:10] linux_days: read
+[16:09:10] windows_days: read
+[16:09:10] linux_status: read
+[16:09:10] linux_pages: read
+[16:09:10] linux_pages_before: read
+[16:09:10] windows_pages: refused 429
+[16:09:10] linux_ok_now: read
+[16:09:10] refused_now: read
+[16:09:10] ok_now_who: read
+[16:09:10] linux_paths: read
+[16:09:10] linux_fmp: read
+[16:09:10] linux_noncharts: read
+[16:09:10] asked_private: read
+[16:09:10] door_pages: read
+[16:09:10] ev_first: read
+[16:09:10] ev_windows: read
+[16:09:10] ev_ecb: read
+[16:09:10] ev_now: read
 
-→ Report written to aws/ops/reports/latest/ops_17236_december_bill.md
+→ Report written to aws/ops/reports/latest/ops_17237_visitor_pages.md
