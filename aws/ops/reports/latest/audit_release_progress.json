@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-25T22:15:19.237190+00:00",
+  "observed_at": "2026-12-25T22:15:43.769636+00:00",
   "runs": [
     {
       "id": 51855813784,
@@ -156,17 +156,17 @@
             {
               "number": 2,
               "name": "Checkout",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-25T22:14:49Z",
-              "completed_at": null
+              "completed_at": "2026-12-25T22:15:34Z"
             },
             {
               "number": 3,
               "name": "Configure AWS credentials",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-25T22:15:34Z",
               "completed_at": null
             },
             {
@@ -228,6 +228,14 @@
             {
               "number": 11,
               "name": "Summary",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 21,
+              "name": "Post Configure AWS credentials",
               "status": "pending",
               "conclusion": null,
               "started_at": null,
@@ -956,57 +964,57 @@
             {
               "number": 23,
               "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-25T22:15:07Z",
-              "completed_at": null
+              "completed_at": "2026-12-25T22:15:17Z"
             },
             {
               "number": 24,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T22:15:17Z",
+              "completed_at": "2026-12-25T22:15:17Z"
             },
             {
               "number": 25,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T22:15:17Z",
+              "completed_at": "2026-12-25T22:15:19Z"
             },
             {
               "number": 26,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T22:15:19Z",
+              "completed_at": "2026-12-25T22:15:20Z"
             },
             {
               "number": 27,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T22:15:20Z",
+              "completed_at": "2026-12-25T22:15:20Z"
             },
             {
               "number": 28,
               "name": "Build complete producer-to-page data contracts",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T22:15:20Z",
+              "completed_at": "2026-12-25T22:15:35Z"
             },
             {
               "number": 29,
               "name": "Final built page syntax gate",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-25T22:15:35Z",
               "completed_at": null
             },
             {
