@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       worker:
-        description: 'Exact Worker name to deploy; main pushes deploy changed Workers'
+        description: 'Exact Worker name to deploy, or all-three (both proxies and the door, for a change of the service secret); main pushes deploy changed Workers'
         required: true
         default: 'justhodl-data-proxy'
 
@@ -99,7 +99,9 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [ -n "$REQUESTED_WORKER" ]; then
+          if [ "$REQUESTED_WORKER" = "all-three" ]; then
+            targets="justhodl-data-proxy justhodl-ai-proxy justhodl-door"
+          elif [ -n "$REQUESTED_WORKER" ]; then
             [[ "$REQUESTED_WORKER" =~ ^justhodl-[a-z0-9-]+$ ]]
             test -f "cloudflare/workers/$REQUESTED_WORKER/wrangler.toml"
             targets="$REQUESTED_WORKER"

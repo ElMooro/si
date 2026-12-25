@@ -34,7 +34,7 @@ nothing anywhere else. The update feed and the installer stay open, so that a co
 
 | Step | What | Then |
 |---|---|---|
-| `add` | a new secret beside the first (`/justhodl/api-admin/token-2`); the bucket answers both words | run deploy-workers for data-proxy, ai-proxy and door: they accept both and count every use of the second (KV `door:second:*`) |
+| `add` | a new secret beside the first (`/justhodl/api-admin/token-2`); the bucket answers both words | run deploy-workers with `all-three`: they accept both and count every use of the second (KV `door:second:*`) |
 | name his devices | KV `door:carry:<mark>` for each of his own installed apps (the marks are in the counts; a computer his phone allowed needs none) | only these get their cookie signed again; nobody else's old cookie outlives the change |
 | `swap` | the two change places; every engine that holds the secret starts again (or gets it in its setting) | deploy-workers for all three again |
 | look | `uses()`: nobody comes with the second one any more, his phone has a new cookie | |
