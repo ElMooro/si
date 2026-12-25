@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-25T03:30:09.717013+00:00",
+  "observed_at": "2026-12-25T03:32:25.441099+00:00",
   "runs": [
     {
       "id": 51717161234,
@@ -712,25 +712,25 @@
             {
               "number": 7,
               "name": "Run deployment preflight tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-25T03:27:48Z",
-              "completed_at": null
+              "completed_at": "2026-12-25T03:32:22Z"
             },
             {
               "number": 8,
               "name": "Prime selected governed aliases before any code staging",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T03:32:22Z",
+              "completed_at": "2026-12-25T03:32:23Z"
             },
             {
               "number": 9,
               "name": "Preserve long validation connections on the ephemeral runner",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-25T03:32:23Z",
               "completed_at": null
             },
             {
