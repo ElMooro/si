@@ -98,8 +98,8 @@ def comes(p, v, s=15):
     return False
 
 
-tab = lambda p: p.locator("nav.bar .on").inner_text().strip()
-press = lambda p, n: p.locator("nav.bar button", has_text=n).tap()
+tab = lambda p: p.evaluate("()=>window.__tab()")
+press = lambda p, n: p.evaluate("(t)=>window.__go(t)", n)
 try:
     for _ in range(40):
         time.sleep(0.25)
@@ -112,14 +112,14 @@ try:
         b = pw.chromium.launch()
         p = phone(b)
         check(version(p) == 500, "version 500 is open")
-        press(p, "Chart")
+        press(p, "chart")
         p.wait_for_timeout(8000)                                                        # its first look finds nothing newer
         out["now"] = new
         p.evaluate("()=>{const d=Date.now;Date.now=()=>d()+70000}")          # a minute later
         away(p)
         check(comes(p, 501), "back at the front, it brings version 501 and starts it by itself")
         p.wait_for_timeout(1500)
-        check(tab(p) == "Chart", "on the same screen as before: " + tab(p))
+        check(tab(p) == "chart", "on the same screen as before: " + tab(p))
         check("Updated by itself" in p.locator(".toast").inner_text(), "and says so once")
         check(p.evaluate("()=>getComputedStyle(document.body).fontFamily").lower().startswith(("'geist", '"geist', "geist")) and p.evaluate("()=>[...document.fonts].some(f=>f.status==='loaded')"), "with its own letters")
         p.reload()
@@ -132,7 +132,7 @@ try:
         p = phone(b)
         p.wait_for_timeout(8000)
         out["now"] = new
-        press(p, "Chart")
+        press(p, "chart")
         p.wait_for_timeout(4000)
         p.locator("button.sy").first.tap()
         p.locator(".sheet .find input").first.fill("half a word")
@@ -171,7 +171,7 @@ try:
         check(comes(p, 500, 6), "screens that do not come up are left, and the ones before are back")
         p.wait_for_timeout(7000)
         check(version(p) == 500, "and are not tried again and again")
-        press(p, "More")
+        press(p, "moves")
         p.get_by_label("Account and settings").tap()
         p.wait_for_timeout(600)
         line = p.locator("button.row", has_text="Version").inner_text()

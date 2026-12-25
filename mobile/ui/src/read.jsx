@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { useLoad, fetchDoc, fetchJson, deskProxy } from './lib/net.js';
 import { px, pct, big, tone, num, low } from './lib/fmt.js';
 import { nameOf, shortOf, kindOf } from './lib/market.js';
-import { openPage } from './tools.jsx';
+import { openPage } from './lib/go.js';
 import { openChart } from './chart.jsx';
 
 const T = { good: 'up', bad: 'dn', warn: 'warnc' };

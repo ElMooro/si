@@ -99,6 +99,7 @@ export function ChartTab({ on }) {
 
   return <div class={'ch' + (wide ? ' wide' : '')}>
     <div class="head">
+      {mine && !wide ? <button class="ib" style="margin-left:-14px" aria-label="Back" onClick={() => window.__home()}><Icon n="back" /></button> : null}
       <button class="sy" onClick={() => open(() => <Find pick={(s, n) => { close(); openChart(s, n); }} />, { key: 'search' })}><b><span>{title}</span><Icon n="down" s={19} /></b><small>{title !== shortOf(sym) ? shortOf(sym) : ((n) => (n === shortOf(sym) ? srcOf(sym) : n))(name || nameOf(sym) || (kind === 'series' ? 'Data series' : ' '))}</small></button>
       <button class={'ib' + (starred ? ' on' : '')} aria-label={starred ? 'Remove from watchlist' : 'Add to watchlist'} onClick={() => { buzz('ok'); setStars(starred ? stars.filter((x) => x !== sym) : [...stars, sym]); toast(starred ? 'Removed from your list' : 'Added to your list'); }}><Icon n="star" style={starred ? { fill: 'currentColor', width: 24, height: 24 } : { width: 24, height: 24 }} /></button>
       {kind !== 'series' ? <button class="ib" aria-label="Price alert" onClick={() => open((p) => <AlertSheet sym={sym} px={pxNow} {...p} />, { low: true, title: 'Alert me at a price', key: 'alert' })}><Icon n="bell" s={24} /></button> : null}
