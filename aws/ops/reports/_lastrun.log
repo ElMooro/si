@@ -1,9 +1,16 @@
-executing-against: 09177d288d067cef2c46ab2bba4cb4ecf27d268f
-ops 17234 - since when, how much and what (read only)
-[15:45:40] tallies: read
-[15:45:40] workers: read
-[15:45:40] meters: read
-[15:45:40] asked: read
-[15:45:40] ✅ read only
+executing-against: 4a725fc7cd6bf96c7b56868ec18e13b17ddeb050
+ops 17235 - still trying, and the earlier busy hours (read only)
+[15:57:36] now5: read
+[15:57:36] tallies: read
+[15:57:36] cflog: read
+[15:57:36] sockets: read
+[15:57:36] log 2026-11-30T14: read
+[15:57:36] log 2026-12-03T14: read
+[15:57:36] log 2026-12-07T12: read
+[15:57:36] log 2026-12-11T20: read
+[15:57:36] log 2026-12-22T05: read
+[15:57:36] log 2026-12-24T13: read
+[15:57:36] log 2026-12-25T12: read
+[15:57:37] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_17234_visitor_history.md
+→ Report written to aws/ops/reports/latest/ops_17235_visitor_trail.md
