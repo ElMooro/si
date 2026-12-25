@@ -19,7 +19,7 @@ function useMinute(on, band) {
 }
 export function MinuteCard({ on, band }) {
   const d = useMinute(on, band); if (!d || d.cards.length < 3) return null;
-  return <button class="card mnt" onClick={() => { buzz(); open(() => <Story d={d} />, { key: 'minute' }); }}><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" /></svg></span><span class="m"><b>{d.title}</b><small>{d.cards.length} cards: {d.cards.slice(0, 2).map((c) => c.k.replace(/,.*/, '')).join(', ').replace(/^./, (c) => c)} and more</small></span></button>;
+  return <button class="card mnt" onClick={() => { buzz(); open(() => <Story d={d} />, { key: 'minute' }); }}><span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z" /></svg></span><span class="m"><b>{d.title}</b><small>{d.cards.length} cards, one thing on each</small></span></button>;
 }
 function Story({ d }) {
   const [i, set] = useState(0), [held, hold] = useState(false), left = useRef(EACH), t0 = useRef(0), n = d.cards.length, c = d.cards[i];

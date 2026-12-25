@@ -48,7 +48,7 @@ function Against({ band }) {
 }
 export function MoveCard({ m }) {
   return <button class="card pad mvc" onClick={() => page(named(m), <Detail m={m} />, { sub: M.dayName(m.day, today()), key: 'move' })}>
-    <span class="h"><b>{named(m)}</b><span class="tag">{M.first(m) ? 'Record' : `1 in ${M.odds(m)}`}</span></span>
+    <span class="h"><b>{named(m)}</b><span class="tag">{M.first(m) ? (m.grp === 'Flows' ? 'First in 6 months' : 'Record') : `1 in ${M.odds(m)}`}</span></span>
     <span class="s"><strong class="n" style={{ color: hueOf(m) }}>{M.size(m)}</strong> <span>{M.what(m)}</span></span>
     <Trail v={m.spark} h={48} color={hueOf(m)} />
     <span class="w">{M.rare(m)}</span></button>;

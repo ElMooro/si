@@ -154,7 +154,7 @@ def moves(k):
     k.p.locator(".mvc").first.wait_for()
     k.shot("moves", 2.5)
     n = k.p.locator(".mvc").count()
-    check(n >= 1 and k.p.locator(".mvc", has_text=re.compile("1 in|Record|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
+    check(n >= 1 and k.p.locator(".mvc", has_text=re.compile("1 in|Record|First in|New ")).count() == n, f"moves: {n} rare moves, each with how rare it is")
     check(k.p.locator(".usl").first.inner_text().startswith("S&P 500"), "moves: the S&P 500 stands first among the markets")
     whole = k.p.evaluate("()=>document.querySelector('.tab.on').scrollHeight")
     for i, y in enumerate((640, 1280, 1920)):

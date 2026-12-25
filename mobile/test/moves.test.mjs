@@ -22,9 +22,9 @@ test('days, odds and the markets now', () => {
   assert.deepEqual(M.byDay([{ day: '2026-12-21' }, { day: '2026-12-23' }, { day: '2026-12-21' }]).map(([d, l]) => d + l.length), ['2026-12-231', '2026-12-212']);
   assert.equal(M.dayName('2026-12-23', '2026-12-24'), 'Yesterday');
   assert.equal(M.odds({ one_in: 1343 }), '1,300');
-  const l = M.against({ items: [{ sym: '^HSI', z: -2.4, chg: -3 }, { sym: '^GSPC', z: 0.5, chg: 0.7 }, { sym: null, z: 9, chg: 1 }] });
+  const l = M.against({ items: [{ sym: '^HSI', label: 'Oil', z: -2.4, chg: -3 }, { sym: '^GSPC', z: 0.5, chg: 0.7 }, { sym: null, z: 9, chg: 1 }] });
   assert.deepEqual(l.map((x) => x.sym), ['^GSPC', '^HSI']);
-  assert.equal(M.mood(l), '1 of 2 markets moved at least twice their usual day');
+  assert.equal(M.mood(l), 'Oil moved at least twice its usual day, the other market did not');
 });
 
 import { auctionWord, billions, lastWeek, repoWord } from '../ui/src/lib/cash.js';
