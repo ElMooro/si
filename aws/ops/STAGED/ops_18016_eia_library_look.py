@@ -33,8 +33,20 @@ def main():
                 except Exception:  # noqa: BLE001
                     continue
                 for i, x in d.items():
-                    if any(i == s or i.startswith(s + ".") or s in i.split("|") for s in IDS):
+                    if any(s in i.replace(":", ".").replace("|", ".").split(".") for s in IDS):
                         r.lines.append("%s | %s | %s | %s %s | %d from %s to %s | written %s" % (k["Key"], i, x.get("n"), x.get("f"), x.get("u"), len(x["o"]), x["o"][0], x["o"][-1], k["LastModified"].strftime("%m-%d %H:%M")))
+        lv = doc("data/library/eia/leaves.json")
+        lv = lv.get("leaves") or lv.get("routes") or lv
+        for k, v in (lv.items() if isinstance(lv, dict) else [(x.get("route"), x) for x in lv]):
+            if any(w in str(k) for w in ("pri/spt", "pri/gnd", "pri/fut")):
+                r.lines.append("leaf %s: %s" % (k, str(v)[:300]))
+        for q in ("petroleum_pri_spt", "petroleum_pri_gnd", "natural-gas_pri_fut"):
+            o = s3.list_objects_v2(Bucket=B, Prefix="data/warm/eia-bank/" + q, MaxKeys=1000).get("Contents") or []
+            r.lines.append("bank %s: %d objects, newest %s" % (q, len(o), sorted((x["LastModified"].strftime("%m-%d %H:%M"), x["Key"][20:], x["Size"]) for x in o)[-5:]))
+        o = [x for x in s3.list_objects_v2(Bucket=B, Prefix="data/warm/eia-bank/petroleum_pri_spt/", MaxKeys=1000).get("Contents") or [] if "daily" in x["Key"]]
+        if o:
+            n = max(o, key=lambda x: x["LastModified"])["Key"]
+            r.lines.append("%s: %s" % (n, str(doc(n))[:700]))
         st = doc("data/warm/eia-bank/_state/state.json")
         r.lines.append("bank: key %s, %s" % (st.get("key_status"), {k: v for k, v in st.items() if not isinstance(v, (dict, list))}))
 
