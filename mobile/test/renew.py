@@ -55,6 +55,7 @@ def answer(r):
     return r.fulfill(body=n["raw"], content_type="application/json")
 
 
+# Pauses are the page's own (wait_for_timeout): the answers above are given only while Playwright is being asked something.
 def phone(b):
     c = b.new_context(viewport={"width": 412, "height": 892}, is_mobile=True, has_touch=True, locale="en-US", timezone_id="America/Chicago")
     c.route("**/data/desktop/phone/*", answer)
@@ -64,7 +65,7 @@ def phone(b):
     p.set_default_timeout(15000)
     p.goto(BASE)
     up(p)
-    time.sleep(1)
+    p.wait_for_timeout(1000)
     return p
 
 
@@ -75,13 +76,13 @@ def up(p):
     for _ in range(100):
         if version(p):
             return
-        time.sleep(0.1)
+        p.wait_for_timeout(100)
 
 
 def away(p, back=True):
     p.evaluate("()=>{window.__hid=true;document.dispatchEvent(new Event('visibilitychange'))}")
     if back:
-        time.sleep(0.3)
+        p.wait_for_timeout(300)
         p.evaluate("()=>{window.__hid=false;document.dispatchEvent(new Event('visibilitychange'))}")
 
 
@@ -93,7 +94,7 @@ def comes(p, v, s=15):
                 return True
         except Exception:
             pass                                                              # it is turning over right now
-        time.sleep(0.3)
+        p.wait_for_timeout(300)
     return False
 
 
@@ -112,12 +113,12 @@ try:
         p = phone(b)
         check(version(p) == 500, "version 500 is open")
         press(p, "Chart")
-        time.sleep(8)                                                        # its first look finds nothing newer
+        p.wait_for_timeout(8000)                                                        # its first look finds nothing newer
         out["now"] = new
         p.evaluate("()=>{const d=Date.now;Date.now=()=>d()+70000}")          # a minute later
         away(p)
         check(comes(p, 501), "back at the front, it brings version 501 and starts it by itself")
-        time.sleep(1.5)
+        p.wait_for_timeout(1500)
         check(tab(p) == "Chart", "on the same screen as before: " + tab(p))
         check("Updated by itself" in p.locator(".toast").inner_text(), "and says so once")
         check(p.evaluate("()=>getComputedStyle(document.body).fontFamily").lower().startswith(("'geist", '"geist', "geist")) and p.evaluate("()=>[...document.fonts].some(f=>f.status==='loaded')"), "with its own letters")
@@ -129,20 +130,20 @@ try:
         # something half made is never thrown away
         out["now"] = old
         p = phone(b)
-        time.sleep(8)
+        p.wait_for_timeout(8000)
         out["now"] = new
         press(p, "Chart")
-        time.sleep(4)
+        p.wait_for_timeout(4000)
         p.locator("button.sy").first.tap()
         p.locator(".sheet .find input").first.fill("half a word")
         p.evaluate("()=>{const d=Date.now;Date.now=()=>d()+70000}")
         away(p)
-        time.sleep(7)
+        p.wait_for_timeout(7000)
         says = p.locator(".sheet .find input").first.input_value() if p.locator(".sheet .find input").count() else "(nothing open)"
         check(version(p) == 500 and says == "half a word", f"with something half typed it waits (version {version(p)}, {says})")
         p.locator(".sheet .find input").first.fill("")
         p.evaluate("()=>window.__jhsay('back')")
-        time.sleep(0.5)
+        p.wait_for_timeout(500)
         away(p)
         check(comes(p, 501), "and turns over the next time he comes back")
         p.close()
@@ -150,11 +151,11 @@ try:
         # a signature that does not fit
         out.update(now=old)
         p = phone(b)
-        time.sleep(4)
+        p.wait_for_timeout(4000)
         out.update(now=new, sig=base64.b64encode(os.urandom(256)).decode())
         p.evaluate("()=>{const d=Date.now;Date.now=()=>d()+70000}")
         away(p)
-        time.sleep(6)
+        p.wait_for_timeout(6000)
         check(version(p) == 500, "screens without our signature are refused")
         out["sig"] = None
         p.close()
@@ -162,17 +163,17 @@ try:
         # signed, but they do not come up
         out["now"] = old
         p = phone(b)
-        time.sleep(4)
+        p.wait_for_timeout(4000)
         out["now"] = broken
         p.evaluate("()=>{const d=Date.now;Date.now=()=>d()+70000}")
         away(p)
-        time.sleep(16)
+        p.wait_for_timeout(16000)
         check(comes(p, 500, 6), "screens that do not come up are left, and the ones before are back")
-        time.sleep(7)
+        p.wait_for_timeout(7000)
         check(version(p) == 500, "and are not tried again and again")
         press(p, "More")
         p.get_by_label("Account and settings").tap()
-        time.sleep(0.6)
+        p.wait_for_timeout(600)
         line = p.locator("button.row", has_text="Version").inner_text()
         check("Version 500" in line and "last looked" in line, "the line in the account: " + " / ".join(line.split("\n")))
         (ROOT / "out/screens").mkdir(parents=True, exist_ok=True)
