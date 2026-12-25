@@ -2073,6 +2073,13 @@
    "sha256": "f0278feb91e3ee6ca59334b05d4c66bc7126a1d680daafbc49aaa848ccaddb0e",
    "status": "failure"
   },
+  "aws/ops/pending/ops_13409_decision_brain_live2.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:07:41Z",
+   "run_id": "51693467921",
+   "sha256": "b82b848848d55cddd666bdf2e8d7e2ab8417c5fb0cb6ba0fd7355bc2905f8b70",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_13600_buy_check_inputs.py": {
    "commit": "242a216770ec05093097b99bfa1826c334665a0e",
    "recorded_at": "2026-12-21T17:35:12Z",
@@ -2283,6 +2290,55 @@
    "sha256": "d4ba0c09fde074c264f3b13805a7002aa6d707071153aa2f183eef086f99149b",
    "status": "success"
   },
+  "aws/ops/pending/ops_15018_futures_curves_first_run.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:08:11Z",
+   "run_id": "51693467921",
+   "sha256": "8ca1e11dd5b45b044e946e51b21398f7e6e87a324eafc22004b66d68d9fb850b",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15019_debt_due_first_run.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:09:00Z",
+   "run_id": "51693467921",
+   "sha256": "b7638cffdd649fec0d8b8d11c1dd8b4b4fcf6ebc05a32ee68b59e64d0504a514",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15020_eia_stocks_bank_probe.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:09:30Z",
+   "run_id": "51693467921",
+   "sha256": "077b346704a6db912930162a751c199b7d10801dc3486dabd3e82476b8035660",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15021_eia_daily_futures_probe.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:09:33Z",
+   "run_id": "51693467921",
+   "sha256": "3dbd850f3dafd0aa3a70fd142ca46830921eb40489eb1504796675ce5457add2",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15022_value_bands_first_run.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:10:39Z",
+   "run_id": "51693467921",
+   "sha256": "c3228a5ac635882fe7fbfbfab03976eeba6a768324a87103a44c7674fc4acb77",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15023_o2_curve_crowded_shorts.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:10:48Z",
+   "run_id": "51693467921",
+   "sha256": "98be55048564e74cfdbecf5317e4e2bc74c105baf592f414370910d0b1d6109d",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15024_value_bands_rerun.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:12:35Z",
+   "run_id": "51693467921",
+   "sha256": "37244da48a5092eba6a3e2af66a145cb74f9eba3c344590ba8c4ad3fe4bc668a",
+   "status": "success"
+  },
   "aws/ops/pending/ops_15025_fundamentals_rebuild.py": {
    "commit": "8a2f02e1c95174a84f0536ef1360c0058da0c008",
    "recorded_at": "2026-12-24T03:22:42Z",
@@ -2290,11 +2346,53 @@
    "sha256": "177789281de669798e9f4504fc96dc40c7015767654fce476ac20ffedbd1f0dc",
    "status": "success"
   },
+  "aws/ops/pending/ops_15026_proven_mix_first_run.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:12:44Z",
+   "run_id": "51693467921",
+   "sha256": "f5af27a76a61c690cd081567c89e06dfae273a5fdc36303cf36e1eba076b0df3",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15027_tool_verdicts_rows.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:12:47Z",
+   "run_id": "51693467921",
+   "sha256": "61d3dea3c2efa7cfc8b94049eea6dcce4a44d93e35cc4879c11a1f59d342c472",
+   "status": "success"
+  },
   "aws/ops/pending/ops_15028_filing_date_retests.py": {
    "commit": "d3ab59c90bf55451aff3b24a9ab084d4bd9f0d9f",
    "recorded_at": "2026-12-24T03:58:13Z",
    "run_id": "51503865933",
    "sha256": "faa8e526787a170ac26e126e8982b462cbd95af1a4b360bcc11e6186ef650621",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15029_picks_survivor_free.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:13:31Z",
+   "run_id": "51693467921",
+   "sha256": "92e9d99fa762a2fef5d98511c5d79d5c21949663d1fb2c62758c9279c3b014f4",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15030_picks_honest_record.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:26:42Z",
+   "run_id": "51693467921",
+   "sha256": "26f552af96327fe431199906284682b73a72b106f403414d745b8ab5ad7be7df",
+   "status": "failure"
+  },
+  "aws/ops/pending/ops_15031_bands_debt_survivor_free.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:27:24Z",
+   "run_id": "51693467921",
+   "sha256": "ec445bde13a03467fb0ef1df6ba4688f0fcff394ec268a30b41ac09559950205",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_15032_proven_buybacks_page.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:27:29Z",
+   "run_id": "51693467921",
+   "sha256": "8d6d57617e0f45b3fbb70b94a4a3d664582fa208fc18e359e48d9e6ef4e48340",
    "status": "success"
   },
   "aws/ops/pending/ops_16000_sign_in_lock_survey.py": {
@@ -2337,6 +2435,13 @@
    "recorded_at": "2026-12-23T18:09:46Z",
    "run_id": "51401765740",
    "sha256": "4472d7929b16d22bfc3b3347486d055276859117ca2a5d8c8bcc9fd42d305fea",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_16006_sign_in_lock_engine_state.py": {
+   "commit": "69312330c3c83887e473551cea088120adb494a7",
+   "recorded_at": "2026-12-25T01:28:06Z",
+   "run_id": "51693467921",
+   "sha256": "fb0de6f2d8cd01bd7fd7951aa44583f4ecd1a24f1a72d315809a4328fc2f9e45",
    "status": "success"
   },
   "aws/ops/pending/ops_16007_sign_in_lock_read_times.py": {
