@@ -69,7 +69,7 @@ OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; 
           ("St. Louis Fed itself", "FRED is the original source: the bank works these out or keeps them itself", r"^(STLFSI\d?|STLPPM|STLPPMDEF|STLENI|SAHMREALTIME|RECPROUSM156N|JHDUSRGDPBR|JHGDPBRINDX|BASE|MZM|MZMSL|MZMNS|MULT|M2MSL|MYAGM\dCNM189N|OILPRICE|RETAIL|USARECDM?|[A-Z]{3}RECDM?)$")]
 # free at the publisher, but the figures there are not the ones FRED carries, or could not be read
 # free at the publisher, but its site answers this system's reader with "access denied": taken at its word, FRED carries them
-WAITING = [{"owner": "Department of Labor", "secret": "/justhodl/dol/api-key", "catalog": "https://apiprod.dol.gov/v4/datasets/10305",       # its open data service asks for a free key of the owner's: the engine takes these in on the first run that finds it
+WAITING = [{"owner": "Department of Labor", "secret": "/justhodl/dol/api-key", "catalog": "https://apiprod.dol.gov/v4/datasets/10305", "note": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up",       # its open data service asks for a free key of the owner's: the engine takes these in on the first run that finds it
             "files": {"dol_api:claims": {"kind": "dol_api", "url": "https://apiprod.dol.gov/v4/get/ETA/ui_national_weekly_claims/json", "secret": "/justhodl/dol/api-key"}},
             "take": {"ICSA": "c5", "ICNSA": "c4", "IC4WSA": "c8", "CCSA": "c7", "CC4WSA": "c9", "IURSA": "IUR"}}]
 REFUSED = [("Department of Labor", "free to read, but its site turns the system's servers away; the numbers keep coming through FRED", r"^claims:"),
@@ -218,7 +218,7 @@ def main(paths, fam=None):
         m["series"][sid]["rev"] = 1
     m["refused"] = [{"owner": o, "why": w, "ids": sorted(s for s, x in m["series"].items() if re.match(p, x["f"]))} for o, w, p in REFUSED]
     shut = {s for g in m["refused"] for s in g["ids"]}
-    m["waiting"] = [{**{k: v for k, v in w.items() if k != "take"}, "series": {s: {"f": next(iter(w["files"])), "s": c, "p": w["owner"], "n": used[s][-1][:90], "u": int(used[s][1] or 0) + int(used[s][2] or 0)} for s, c in w["take"].items() if s in used}} for w in WAITING]
+    m["waiting"] = [{**{k: v for k, v in w.items() if k not in ("take", "note")}, "series": {s: {"f": next(iter(w["files"])), "s": c, "p": w["owner"], "n": used[s][-1][:90], "u": int(used[s][1] or 0) + int(used[s][2] or 0), "x": w["note"]} for s, c in w["take"].items() if s in used}} for w in WAITING]
     m["series"] = {s: x for s, x in m["series"].items() if s not in shut}
     m["files"] = {f: v for f, v in m["files"].items() if any(x["f"] == f for x in m["series"].values())}
     for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys

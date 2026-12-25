@@ -19047,42 +19047,48 @@
 "n": "4-Week Moving Average of Continued Claims (Insured Unemployment)",
 "p": "Department of Labor",
 "s": "c9",
-"u": 2
+"u": 2,
+"x": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up"
 },
 "CCSA": {
 "f": "dol_api:claims",
 "n": "Continued Claims (Insured Unemployment)",
 "p": "Department of Labor",
 "s": "c7",
-"u": 38
+"u": 38,
+"x": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up"
 },
 "IC4WSA": {
 "f": "dol_api:claims",
 "n": "4-Week Moving Average of Initial Claims",
 "p": "Department of Labor",
 "s": "c8",
-"u": 18
+"u": 18,
+"x": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up"
 },
 "ICNSA": {
 "f": "dol_api:claims",
 "n": "Initial Claims",
 "p": "Department of Labor",
 "s": "c4",
-"u": 1
+"u": 1,
+"x": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up"
 },
 "ICSA": {
 "f": "dol_api:claims",
 "n": "Initial Claims",
 "p": "Department of Labor",
 "s": "c5",
-"u": 60
+"u": 60,
+"x": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up"
 },
 "IURSA": {
 "f": "dol_api:claims",
 "n": "Insured Unemployment Rate",
 "p": "Department of Labor",
 "s": "IUR",
-"u": 2
+"u": 2,
+"x": "Equal to FRED on every week, but the Department's service runs weeks behind its own release: FRED is used until it catches up"
 }
 }
 }

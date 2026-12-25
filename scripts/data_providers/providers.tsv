@@ -46,7 +46,7 @@ bea | Bureau of Economic Analysis | us | GDP, income, spending, trade | free | b
 census | US Census Bureau | us | Retail sales, housing, factory orders, trade | free | census.gov | census census-us
 treasury | US Treasury | us | Debt, daily cash, auctions, yields, foreign holdings (TIC) | free | treasury.gov treasurydirect.gov | treasury tic
 eia | Energy Information Administration | us | Oil, gas, power and fuel prices and stocks | free | eia.gov | eia eia-bank
-dol | Department of Labor | us | Unemployment insurance files | free | doleta.gov | dol
+dol | Department of Labor | us | Weekly jobless claims since 1967, unemployment insurance files | free | dol.gov doleta.gov | dol
 ofr | Office of Financial Research | us | Funding, hedge funds, bank risk, financial stress | free | financialresearch.gov | ofr ofr-hfm ofr-bsrm ofr-fsi ofr-site
 fdic | FDIC | us | Balance sheets of every insured bank | free | fdic.gov | fdic-bankfind
 fhfa | Federal Housing Finance Agency | us | House prices | free | fhfa.gov | fhfa-hpi
