@@ -31,6 +31,10 @@ class Phone:
 
     def bars(self):
         """The room a Samsung with three buttons at the bottom keeps for itself."""
+        for _ in range(80):                                       # boot.js brings the app in a moment after the page itself
+            if self.p.evaluate("()=>!!window.__jhsay&&!!window.__jhup"):
+                break
+            time.sleep(0.1)
         self.p.evaluate("()=>window.__jhsay('room',{top:30,bottom:48,keys:0})")
 
     def shot(self, name, wait=0.4):

@@ -63,12 +63,19 @@ def phone(b):
     p = c.new_page()
     p.set_default_timeout(15000)
     p.goto(BASE)
-    p.wait_for_function("window.__jhup")
+    up(p)
     time.sleep(1)
     return p
 
 
-version = lambda p: p.evaluate("window.__jhup?window.__jhup():0")
+version = lambda p: p.evaluate("()=>window.__jhup?window.__jhup():0")
+
+
+def up(p):
+    for _ in range(100):
+        if version(p):
+            return
+        time.sleep(0.1)
 
 
 def away(p, back=True):
@@ -113,9 +120,9 @@ try:
         time.sleep(1.5)
         check(tab(p) == "Chart", "on the same screen as before: " + tab(p))
         check("Updated by itself" in p.locator(".toast").inner_text(), "and says so once")
-        check(p.evaluate("getComputedStyle(document.body).fontFamily").lower().startswith(("'geist", '"geist', "geist")) and p.evaluate("[...document.fonts].some(f=>f.status==='loaded')"), "with its own letters")
+        check(p.evaluate("()=>getComputedStyle(document.body).fontFamily").lower().startswith(("'geist", '"geist', "geist")) and p.evaluate("()=>[...document.fonts].some(f=>f.status==='loaded')"), "with its own letters")
         p.reload()
-        p.wait_for_function("window.__jhup")
+        up(p)
         check(version(p) == 501, "the next start opens version 501 at once")
         p.close()
 
