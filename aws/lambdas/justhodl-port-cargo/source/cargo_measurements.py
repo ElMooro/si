@@ -14,6 +14,7 @@ CATALOG = BASE + 'PortWatch_ports_database/FeatureServer/0'
 CONTRACT = 'port-cargo-calendar-measurements.v1'
 MAX_EXACT = 9007199254740991
 CHUNK = 1000
+NEWEST_WINDOW_DAYS = 90
 METHOD = 'https://www.imf.org/en/publications/wp/issues/2025/05/16/nowcasting-global-trade-from-space-566957'
 
 
@@ -73,12 +74,16 @@ def acquire(query, layer, at, remaining):
         return packet
     schema(ask(DAILY, {}), 'Daily_Ports_Data', True)
     schema(ask(CATALOG, {}), 'PortWatch_ports_database')
-    latest = ask(DAILY + '/query', {'where': '1=1', 'outFields': '*', 'orderByFields': 'date DESC',
+    # The newest row is asked inside a bounded window: since Dec 24 2026 the IMF layer refuses an unbounded
+    # 'order by date' over its whole history after about a minute (code 400), while a window answers at once.
+    # NEWEST_WINDOW_DAYS is far wider than PortWatch's publication lag; an older newest day is refused below.
+    floor = clock.astimezone(timezone.utc).date() - timedelta(days=NEWEST_WINDOW_DAYS)
+    latest = ask(DAILY + '/query', {'where': "date >= timestamp '%s'" % floor, 'outFields': '*', 'orderByFields': 'date DESC',
                                    'resultRecordCount': 1, 'returnGeometry': 'false'}, True).get('features')
     if not isinstance(latest, list) or len(latest) != 1 or not isinstance(latest[0], dict):
         raise ValueError('Explicit most recent provider row required')
     anchor = source_date((latest[0].get('attributes') or {}).get('date'))
-    if anchor is None or anchor > clock.astimezone(timezone.utc).date():
+    if anchor is None or anchor > clock.astimezone(timezone.utc).date() or anchor < floor:
         raise ValueError('Invalid or future source calendar anchor')
     start = anchor - timedelta(days=41)
     def complete(url, where):

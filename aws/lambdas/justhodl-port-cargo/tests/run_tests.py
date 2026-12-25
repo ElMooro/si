@@ -126,6 +126,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(calls, []); self.assertEqual(memory.data[store.HEAD], original)
             self.assertTrue(all(k.startswith(store.PRIVATE) for k in memory.writes))
 
+    def test_newest_row_is_asked_inside_a_bounded_window(self):
+        # Dec 24 2026: the IMF layer refuses an unbounded order-by over its whole history; the newest-row question
+        # carries a date floor, and a newest day older than that floor is refused rather than used.
+        m = native.cargo_measurements; asked = []
+        def query(url, params):
+            asked.append(params)
+            if not url.endswith('/query'): return ({'name': url.split('/services/')[1].split('/')[0]}, None)
+            return ({'features': [{'attributes': {'date': (NOW - timedelta(days=m.NEWEST_WINDOW_DAYS + 5)).date().isoformat()}}]}, None)
+        with patch.object(m, 'schema', lambda *a, **k: None), self.assertRaises(ValueError):
+            m.acquire(query, m.DAILY + '/query', NOW.isoformat(), lambda: 100)
+        newest = [p for p in asked if p.get('resultRecordCount') == 1]
+        self.assertEqual(len(newest), 1)
+        self.assertEqual(newest[0]['where'], "date >= timestamp '%s'" % (NOW.date() - timedelta(days=m.NEWEST_WINDOW_DAYS)))
     def test_whole_http_failure_body_retained_but_cannot_publish(self):
         memory, _, _, _ = fixture(); before = memory.data[store.HEAD]; raw = b'complete provider rate limit body'
         def limited(*a, **kw): raise urllib.error.HTTPError(native.LAYER, 429, 'rate limited', {'Content-Length': str(len(raw))}, BytesIO(raw))
