@@ -111,6 +111,7 @@ def gateways(clients):
             host = "%s.execute-api.us-east-1.amazonaws.com" % x["ApiId"]
             sockets.append((host, path or "/")) if x["ProtocolType"] == "WEBSOCKET" else gates.append("https://%s%s/" % (host, path))
     for x in a1.get_rest_apis(limit=500)["items"]:
+        time.sleep(1)                                                         # this store answers few questions a second
         paths = [r["path"] for r in a1.get_resources(restApiId=x["id"], limit=500)["items"] if set(r.get("resourceMethods", {})) & {"GET", "ANY"}][:2] or ["/"]
         gates += ["https://%s.execute-api.us-east-1.amazonaws.com/%s%s" % (x["id"], g["stageName"], p.replace("{proxy+}", "x")) for g in a1.get_stages(restApiId=x["id"])["item"] for p in paths]
     return gates, sockets

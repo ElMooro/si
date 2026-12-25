@@ -15,6 +15,7 @@ for p in ("aws/ops", "aws/ops/checks", "aws/shared"):
 
 def main():
     import boto3
+    from botocore.config import Config
     import door_bucket
     import service_secret as s
     import service_secret_proof as proof
@@ -32,7 +33,7 @@ def main():
         stranger = {n: v["nothing"] for n, v in proof.engines("", at).items()}
         out["stranger_at_engines"] = stranger
         out["old_at_engines"] = proof.engines(old, {n: u for n, u in at.items() if stranger[n] in proof.REFUSED})
-        gates, sockets = proof.gateways([boto3.client(n, region_name=s.REGION) for n in ("apigatewayv2", "apigateway")])
+        gates, sockets = proof.gateways([boto3.client(n, region_name=s.REGION, config=Config(retries={"max_attempts": 12, "mode": "adaptive"})) for n in ("apigatewayv2", "apigateway")])
         with ThreadPoolExecutor(8) as ex:
             asks = [(u, w, h) for u in gates for w, h in proof.ways(old)]
             out["old_at_gateways"] = [[u, w, st] for (u, w, _), st in zip(asks, ex.map(lambda a: proof.status(a[0], a[2]), asks))]
