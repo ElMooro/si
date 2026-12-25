@@ -29,7 +29,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.1.0"
+ENGINE, VERSION = "justhodl-direct-sources", "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -85,7 +85,7 @@ def download(k, f, seen, tmp):
         key, rows, off = managed_secret(("EIA_API_KEY",), ("/justhodl/eia/api-key",)), [], 0
         q = [("api_key", key), ("frequency", f["fq"]), ("data[0]", "value"), ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("length", 5000)] + [("facets[series][]", s) for s in f["ids"]]
         while True:
-            with ask(f["url"] + "?" + urllib.parse.urlencode(q + [("offset", off)])) as r:
+            with ask(f["url"] + "?" + urllib.parse.urlencode(q + [("offset", off)]), headers={"User-Agent": "research-data-reader/1.0", "Accept": "application/json"}) as r:
                 d = json.loads(r.read())["response"]
             rows += [{a: o.get(a) for a in ("series", "period", "value")} for o in d["data"]]
             off += 5000
@@ -373,6 +373,11 @@ def lambda_handler(event=None, context=None):
                                           "check": {k: r.get(k) for k in ("shared", "off", "fred_last", "checked")}, "at": now().isoformat(timespec="seconds"), "obs": docs[sid]})
     with ThreadPoolExecutor(12) as ex:
         list(ex.map(write, docs))
+    for sid in [s for s in rows if s not in allm]:                          # taken off the list: its last copy must never stand in again
+        d = stored(sid)
+        if d and d.get("ok"):
+            put(ROOT + "s/%s.json.gz" % sid, dict(d, ok=False, retired=today))
+        rows.pop(sid)
     put(LATE, {"engine": ENGINE, "generated_at": now().isoformat(timespec="seconds"), "note": "Readings the publisher has and FRED does not have yet. after = FRED's last day.",
                "series": {s: {"after": r["fred_last"], "rows": r["late"], "source": allm[s]["p"]} for s, r in sorted(rows.items()) if s in allm and r.get("ok") and r.get("late")}}, public=True)
     st["at"] = now().isoformat(timespec="seconds")

@@ -1443,22 +1443,6 @@
 "kind": "eia_api",
 "url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 },
-"eia:EMD_EPD2D_PTE_NUS_DPGw": {
-"fq": "weekly",
-"ids": [
-"EMD_EPD2D_PTE_NUS_DPG"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/petroleum/pri/gnd/data/"
-},
-"eia:EMM_EPMR_PTE_NUS_DPGw": {
-"fq": "weekly",
-"ids": [
-"EMM_EPMR_PTE_NUS_DPG"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/petroleum/pri/gnd/data/"
-},
 "eia:RBRTEd": {
 "fq": "daily",
 "ids": [
@@ -1498,6 +1482,10 @@
 ],
 "kind": "eia_api",
 "url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
+},
+"eialib:gnd": {
+"kind": "lib",
+"url": "data/library/eia/s/petroleum_pri_gnd/0.json.gz"
 },
 "epu:equityd": {
 "kind": "table_csv",
@@ -7580,17 +7568,17 @@
 "u": 1
 },
 "GASDESW": {
-"f": "eia:EMD_EPD2D_PTE_NUS_DPGw",
+"f": "eialib:gnd",
 "n": "US Diesel Sales Price",
 "p": "Energy Information Administration",
-"s": "EMD_EPD2D_PTE_NUS_DPG",
+"s": "eia:EMD_EPD2D_PTE_NUS_DPG",
 "u": 1
 },
 "GASREGW": {
-"f": "eia:EMM_EPMR_PTE_NUS_DPGw",
+"f": "eialib:gnd",
 "n": "US Regular All Formulations Gas Price",
 "p": "Energy Information Administration",
-"s": "EMM_EPMR_PTE_NUS_DPG",
+"s": "eia:EMM_EPMR_PTE_NUS_DPG",
 "u": 11
 },
 "GAUR": {
