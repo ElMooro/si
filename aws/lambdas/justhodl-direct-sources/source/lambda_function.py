@@ -29,7 +29,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.1.1"
+ENGINE, VERSION = "justhodl-direct-sources", "1.1.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -273,8 +273,8 @@ def stored(sid):
     return load(ROOT + "s/%s.json.gz" % sid)
 
 
-def work_out(m, got, log=print):
-    """the series FRED works out itself, whenever one of their parts changed."""
+def work_out(m, got, log=print, rows=None):
+    """the series FRED works out itself, whenever one of their parts changed, or when it was never worked out before."""
     memo = {}
 
     def part(p):
@@ -283,7 +283,7 @@ def work_out(m, got, log=print):
         return memo[p]
     for _ in (0, 1):                                                     # a few are worked out from another worked-out one
         for sid, x in m["calc"].items():
-            if any(p in got for p in x["of"]):
+            if any(p in got for p in x["of"]) or rows is not None and sid not in rows:
                 parts = [part(p) for p in x["of"]]
                 if all(parts):
                     try:
@@ -321,7 +321,7 @@ def lambda_handler(event=None, context=None):
         print(s)
     got = read_bls(m, st, log)
     got.update(read_files(m, st, t0, set(event.get("force") or ()), log))
-    work_out(m, got, log)
+    work_out(m, got, log, rows)
     allm = dict(m["series"], **m["calc"])
     today, changed, docs = now().date().isoformat(), [], {}
     for sid, obs in got.items():
@@ -380,6 +380,7 @@ def lambda_handler(event=None, context=None):
         rows.pop(sid)
     put(LATE, {"engine": ENGINE, "generated_at": now().isoformat(timespec="seconds"), "note": "Readings the publisher has and FRED does not have yet. after = FRED's last day.",
                "series": {s: {"after": r["fred_last"], "rows": r["late"], "source": allm[s]["p"]} for s, r in sorted(rows.items()) if s in allm and r.get("ok") and r.get("late")}}, public=True)
+    st["files"] = {k: v for k, v in st["files"].items() if k in m["files"]}
     st["at"] = now().isoformat(timespec="seconds")
     put(STATE, st)
     ok = [s for s in rows if s in allm and rows[s].get("ok")]
@@ -391,7 +392,7 @@ def lambda_handler(event=None, context=None):
               "counts": {"series": len(allm), "same_as_fred": len(ok), "ahead_of_fred": sum(1 for s in ok if rows[s].get("late")), "read_today": len(got), "changed_today": len(changed), "compared_today": n,
                          "publishers": len({x["p"] for x in allm.values()}), "no_free_source": sum(len(g["ids"]) for g in m["none"])},
               "files": {k: {"at": v.get("at"), "changed": v.get("changed"), "error": v.get("error"), "series": v.get("n")} for k, v in st["files"].items() if k in m["files"]},
-              "series": table, "no_free_direct_source": m["none"], "notes": notes[-60:]}, public=True)
+              "series": table, "no_free_direct_source": m["none"], "refused_by_the_publisher": m.get("refused") or [], "notes": notes[-60:]}, public=True)
     res = {"ok": True, "series": len(allm), "same": len(ok), "read": len(got), "changed": len(changed), "compared": n, "failed_files": sorted(k for k, v in st["files"].items() if v.get("error")), "seconds": round(time.time() - t0, 1)}
     print(json.dumps(res))
     return res

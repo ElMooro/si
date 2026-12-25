@@ -270,4 +270,19 @@ def the_stand_in():
     assert D.urlopen("https://example.org/x") == "untouched"
 
 
+@test
+def a_worked_out_series_seen_for_the_first_time():
+    import lambda_function as L
+    m = {"calc": {"NEW": {"fn": "changes", "of": ["P"]}}}
+    keep, L.stored = L.stored, lambda sid: {"obs": [["2026-01-01", 7.0], ["2026-01-02", 7.0], ["2026-01-03", 7.25]]} if sid == "P" else None
+    try:
+        got = {}
+        L.work_out(m, got, rows={"NEW": {}})
+        assert got == {}                                                                      # nothing changed, nothing to do
+        L.work_out(m, got, rows={})
+        assert [r[1] for r in got["NEW"]] == [7.0, 7.25], got                                 # its part did not change, but it was never made
+    finally:
+        L.stored = keep
+
+
 print("%d tests passed" % N)

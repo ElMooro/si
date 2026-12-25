@@ -61,6 +61,9 @@ OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; 
           ("ADP", "free to look at, not to store or pass on", r"^ADP"), ("Coinbase", "his system reads crypto prices directly already", r"^CB(BTC|ETH|LTC|BCH)USD"),
           ("St. Louis Fed itself", "FRED is the original source: the bank works these out or keeps them itself", r"^(STLFSI\d?|STLPPM|STLPPMDEF|STLENI|SAHMREALTIME|RECPROUSM156N|JHDUSRGDPBR|JHGDPBRINDX|BASE|MZM|MZMSL|MZMNS|MULT|M2MSL|MYAGM\dCNM189N|OILPRICE|RETAIL|USARECDM?|[A-Z]{3}RECDM?)$")]
 # free at the publisher, but the figures there are not the ones FRED carries, or could not be read
+# free at the publisher, but its site answers this system's reader with "access denied": taken at its word, FRED carries them
+REFUSED = [("Department of Labor", "free to read, but its site turns the system's servers away; the numbers keep coming through FRED", r"^claims:"),
+           ("Energy Information Administration", "daily and monthly oil, gas and gasoline prices: free, but its data service turns the system's servers away; the weekly retail prices do arrive directly", r"^eia:")]
 APART = [("OECD", "the OECD has since revised, renamed or ended these; its own figures no longer equal FRED's", r"(LOLITOA?A?S?T?S?A?M?|LOLITONOSTSAM|LOLITOAASTSAM|PROINDMISMEI|IXOBM|GYSAM|LORSGPNOSTSAM|^XT(EX|NT|IM)VA|^LR|^LFEM|^LMUN|^NAEXKP|^MA[BN]MM|^[BC]S[A-Z]{3,4}\d\d|^IR(STCB|3TIB|LTLT)|^CPALTT|^CPGRLE|^PITGCG|QDSMEI$|BCABP6USD$)"),
          ("University of Groningen (Penn World Table)", "a yearly study that ends in 2023; nothing newer to fetch until its next edition", r"^(RGDPNA|RKNANP)"),
          ("NBER (its closed historical archive)", "tables that ended decades ago; nothing newer exists", r"(NNBR|SNBR)$|^RAGSO"),
@@ -168,6 +171,9 @@ def main(paths):
             continue
         m["files"].setdefault(f, file_of(f))
         m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {}), **({"since": STARTS[sid][0], "short": STARTS[sid][1]} if sid in STARTS else {}), **({"soft": SOFT[sid]} if sid in SOFT else {})}
+    m["refused"] = [{"owner": o, "why": w, "ids": sorted(s for s, x in m["series"].items() if re.match(p, x["f"]))} for o, w, p in REFUSED]
+    shut = {s for g in m["refused"] for s in g["ids"]}
+    m["series"] = {s: x for s, x in m["series"].items() if s not in shut}
     m["files"] = {f: v for f, v in m["files"].items() if any(x["f"] == f for x in m["series"].values())}
     for f in m["files"]:                                        # the OECD answers a narrower question much faster: only the wanted keys
         if f.startswith("oecd:") and f != "oecd:CPI":
@@ -178,7 +184,7 @@ def main(paths):
         if sid in used and sid not in m["series"] and all(p in m["series"] or p in m["calc"] for p in of):
             u = used[sid]
             m["calc"][sid] = {"fn": fn, "of": of, "p": m["series"].get(of[0], m["calc"].get(of[0]))["p"], "n": u[-1][:90], "u": int(u[1] or 0) + int(u[2] or 0), **({"kw": kw} if kw else {})}
-    have = set(m["series"]) | set(m["calc"])
+    have = set(m["series"]) | set(m["calc"]) | shut
     for sid in used:
         if sid in have:
             continue

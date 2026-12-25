@@ -1314,32 +1314,6 @@
 "kind": "census",
 "url": "https://www.census.gov/econ_getzippedfile/?programCode=VIP"
 },
-"claims:us": {
-"first": [
-{
-"form": {
-"enddate": "1996",
-"strtdate": "1967"
-}
-},
-{
-"form": {
-"enddate": "2020",
-"strtdate": "1996"
-}
-}
-],
-"form": {
-"enddate": "{year}",
-"filetype": "xml",
-"final_yr": "{year}",
-"level": "us",
-"strtdate": "{year-6}",
-"submit": "Submit"
-},
-"kind": "claims",
-"url": "https://oui.doleta.gov/unemploy/wkclaims/report.asp"
-},
 "cleveland:exp": {
 "kind": "book",
 "url": "https://www.clevelandfed.org/-/media/files/webcharts/inflationexpectations/inflation-expectations.xlsx?sc_lang=en"
@@ -1434,54 +1408,6 @@
 "ecb:ILM": {
 "kind": "sdmx",
 "url": "https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.T000000.Z5.Z01?format=csvdata"
-},
-"eia:EER_EPMRU_PF4_RGC_DPGd": {
-"fq": "daily",
-"ids": [
-"EER_EPMRU_PF4_RGC_DPG"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
-},
-"eia:RBRTEd": {
-"fq": "daily",
-"ids": [
-"RBRTE"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
-},
-"eia:RNGWHHDd": {
-"fq": "daily",
-"ids": [
-"RNGWHHD"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/natural-gas/pri/fut/data/"
-},
-"eia:RNGWHHDm": {
-"fq": "monthly",
-"ids": [
-"RNGWHHD"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/natural-gas/pri/fut/data/"
-},
-"eia:RWTCd": {
-"fq": "daily",
-"ids": [
-"RWTC"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
-},
-"eia:RWTCm": {
-"fq": "monthly",
-"ids": [
-"RWTC"
-],
-"kind": "eia_api",
-"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 },
 "eialib:gnd": {
 "kind": "lib",
@@ -2227,6 +2153,33 @@
 "UNRATEMDLR",
 "VAR",
 "VAW"
+],
+"refused": [
+{
+"ids": [
+"CC4WSA",
+"CCSA",
+"IC4WSA",
+"ICNSA",
+"ICSA",
+"IURSA"
+],
+"owner": "Department of Labor",
+"why": "free to read, but its site turns the system's servers away; the numbers keep coming through FRED"
+},
+{
+"ids": [
+"DCOILBRENTEU",
+"DCOILWTICO",
+"DGASUSGULF",
+"DHHNGSP",
+"MCOILWTICO",
+"MHHNGSP",
+"WTISPLC"
+],
+"owner": "Energy Information Administration",
+"why": "daily and monthly oil, gas and gasoline prices: free, but its data service turns the system's servers away; the weekly retail prices do arrive directly"
+}
 ],
 "series": {
 "A053RC1Q027SBEA": {
@@ -3606,14 +3559,6 @@
 "s": "A014RX",
 "u": 1
 },
-"CC4WSA": {
-"f": "claims:us",
-"join": 1,
-"n": "4-Week Moving Average of Continued Claims (Insured Unemployment)",
-"p": "Department of Labor",
-"s": "ContinuedClaims.SA4WK",
-"u": 2
-},
 "CCLACBM027NBOG": {
 "f": "frb:H8",
 "k": -3,
@@ -3664,14 +3609,6 @@
 "p": "OECD",
 "s": "USA.Q.CCULC.IX._Z._Z._Z._Z.N",
 "u": 3
-},
-"CCSA": {
-"f": "claims:us",
-"join": 1,
-"n": "Continued Claims (Insured Unemployment)",
-"p": "Department of Labor",
-"s": "ContinuedClaims.SA",
-"u": 38
 },
 "CE16OV": {
 "f": "bls:ln.data.1.AllData",
@@ -5490,20 +5427,6 @@
 "s": "Table 1|Seasonally adjusted  (Thousands)",
 "u": 1
 },
-"DCOILBRENTEU": {
-"f": "eia:RBRTEd",
-"n": "Crude Oil Prices: Brent - Europe",
-"p": "Energy Information Administration",
-"s": "RBRTE",
-"u": 26
-},
-"DCOILWTICO": {
-"f": "eia:RWTCd",
-"n": "Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma",
-"p": "Energy Information Administration",
-"s": "RWTC",
-"u": 47
-},
 "DCPF3M": {
 "f": "frb:H15",
 "n": "90-Day AA Financial Commercial Paper Interest Rate",
@@ -5770,13 +5693,6 @@
 "s": "RIFLGFCY07_XII_N.B",
 "u": 3
 },
-"DGASUSGULF": {
-"f": "eia:EER_EPMRU_PF4_RGC_DPGd",
-"n": "Conventional Gasoline Prices: U.S. Gulf Coast, Regular",
-"p": "Energy Information Administration",
-"s": "EER_EPMRU_PF4_RGC_DPG",
-"u": 1
-},
 "DGORDER": {
 "f": "census:M3ADV",
 "n": "Manufacturers' New Orders: Durable Goods",
@@ -5860,13 +5776,6 @@
 "p": "Federal Reserve Board",
 "s": "RIFLGFCY07_N.B",
 "u": 26
-},
-"DHHNGSP": {
-"f": "eia:RNGWHHDd",
-"n": "Henry Hub Natural Gas Spot Price",
-"p": "Energy Information Administration",
-"s": "RNGWHHD",
-"u": 25
 },
 "DLTIIT": {
 "f": "frb:H15",
@@ -8181,30 +8090,6 @@
 "s": "HUN.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
-"IC4WSA": {
-"f": "claims:us",
-"join": 1,
-"n": "4-Week Moving Average of Initial Claims",
-"p": "Department of Labor",
-"s": "InitialClaims.SA4WK",
-"u": 18
-},
-"ICNSA": {
-"f": "claims:us",
-"join": 1,
-"n": "Initial Claims",
-"p": "Department of Labor",
-"s": "InitialClaims.NSA",
-"u": 1
-},
-"ICSA": {
-"f": "claims:us",
-"join": 1,
-"n": "Initial Claims",
-"p": "Department of Labor",
-"s": "InitialClaims.SA",
-"u": 60
-},
 "ID10": {
 "f": "bls:ei.data.06.HarmonizedExport",
 "n": "Export Price Index (Harmonized System): Cereals",
@@ -9283,14 +9168,6 @@
 "s": "IUDSOIA",
 "u": 10
 },
-"IURSA": {
-"f": "claims:us",
-"join": 1,
-"n": "Insured Unemployment Rate",
-"p": "Department of Labor",
-"s": "IUR.SA",
-"u": 2
-},
 "JCXFE": {
 "f": "bea:Q",
 "n": "Personal Consumption Expenditures: Chain-type Price Index Less Food and Energy",
@@ -10226,13 +10103,6 @@
 "s": "RESPPALGASMO_N.WW",
 "u": 3
 },
-"MCOILWTICO": {
-"f": "eia:RWTCm",
-"n": "Crude Oil Prices: West Texas Intermediate (WTI) - Cushing, Oklahoma",
-"p": "Energy Information Administration",
-"s": "RWTC",
-"u": 1
-},
 "MCUMFN": {
 "f": "frb:G17",
 "n": "Capacity Utilization: Manufacturing (NAICS)",
@@ -10283,13 +10153,6 @@
 "n": "Unemployment Rate in Maine",
 "p": "Bureau of Labor Statistics",
 "s": "LASST230000000000003",
-"u": 2
-},
-"MHHNGSP": {
-"f": "eia:RNGWHHDm",
-"n": "Henry Hub Natural Gas Spot Price",
-"p": "Energy Information Administration",
-"s": "RNGWHHD",
 "u": 2
 },
 "MICH": {
@@ -15067,15 +14930,6 @@
 "p": "Federal Reserve Board",
 "s": "RESPPAL_N.WW",
 "u": 3
-},
-"WTISPLC": {
-"f": "eia:RWTCm",
-"n": "Spot Crude Oil Price: West Texas Intermediate (WTI)",
-"p": "Energy Information Administration",
-"s": "RWTC",
-"short": "1946-01-01",
-"since": "2013-08-01",
-"u": 2
 },
 "WTREGEN": {
 "f": "frb:H41",
