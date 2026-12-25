@@ -173,7 +173,10 @@ def resolve_layer(gaps):
 
 def discover_fields(gaps):
     """Probe one record; classify tonnage vs portcall fields by name."""
-    j, err = _q(LAYER, {"where": "1=1", "outFields": "*", "resultRecordCount": 1,
+    # Bounded window (Dec 24 2026): the IMF layer refuses an unbounded order-by over its whole history, and inside
+    # the capture session a refused question ends the run, so the bare retry below would never be reached.
+    floor = (datetime.now(timezone.utc).date() - timedelta(days=90)).isoformat()
+    j, err = _q(LAYER, {"where": "%s >= timestamp '%s'" % (DATEFIELD, floor), "outFields": "*", "resultRecordCount": 1,
                         "orderByFields": DATEFIELD + " DESC", "f": "pjson"})
     if err:  # orderBy on a differently-cased field can itself error — retry bare
         j, err = _q(LAYER, {"where": "1=1", "outFields": "*",

@@ -261,7 +261,7 @@ class Tests(unittest.TestCase):
         old = {n.name: ast.dump(n, include_attributes=False) for n in original.body if isinstance(n, ast.FunctionDef)}
         new = {n.name: n for n in current.body if isinstance(n, ast.FunctionDef)}
         for name, tree in old.items():
-            if name in ('_q', 'fetch_window'): continue  # Explicit acquisition repair; all legacy economic calculations stay preserved.
+            if name in ('_q', 'fetch_window', 'discover_fields'): continue  # Explicit acquisition repairs (discover_fields: bounded newest-row window, Dec 25 2026); all legacy economic calculations stay preserved.
             node = deepcopy(new['_native_calculation' if name == 'lambda_handler' else name])
             if name == 'lambda_handler':
                 node.name = name
