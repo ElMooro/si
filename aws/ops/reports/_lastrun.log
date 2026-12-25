@@ -1,15 +1,5 @@
-executing-against: 635d443c92b5d8d3c7a9930e7458c4b2bad34955
-ops 17239 - ties to the leaked key and to the signed-in store (read only)
-[16:19:32] openbb_0: read
-[16:19:34] openbb_net_0: read
-[16:19:37] sg_status: read
-[16:19:40] sg_hours: read
-[16:19:45] sg_pages: read
-[16:21:06] sg_ips: read
-[16:21:09] owner_hours: read
-[16:21:12] userdata_ok: read
-[16:21:13] rented_first: read
-[16:21:15] last10: read
-[16:21:16] ✅ read only; evidence kept in the private folder
+executing-against: e742f240b39f3f31c134bdbab7a82f3478c842a0
+ops 17241 - the signed-in visitor of Dec 24 (read only)
+[16:26:29] ✅ read only; evidence kept in the private folder
 
-→ Report written to aws/ops/reports/latest/ops_17239_visitor_ties.md
+→ Report written to aws/ops/reports/latest/ops_17241_signed_in_visitor.md

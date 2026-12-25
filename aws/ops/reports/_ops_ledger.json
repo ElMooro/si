@@ -232,6 +232,13 @@
    "sha256": "63aa244a36bf88d2a1e6101f6cba1cba95625132e722609999133f8e43c321c6",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_17241_signed_in_visitor.py": {
+   "commit": "e742f240b39f3f31c134bdbab7a82f3478c842a0",
+   "recorded_at": "2026-12-25T16:26:29Z",
+   "run_id": "51813845626",
+   "sha256": "a800e5f9099aa14184ee95c499b5706e2b1907f08a0a8b8448843ed931eb4dd4",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_17906_phone_update_asks.py": {
    "commit": "8c68a113c979ea2f81349040c929b8e459eca450",
    "recorded_at": "2026-12-25T03:06:15Z",
