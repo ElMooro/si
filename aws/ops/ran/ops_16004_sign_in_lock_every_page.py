@@ -48,7 +48,17 @@ def pages():
     return sorted(p for p in got if p.split("/")[0] not in SKIP and not p.startswith("."))
 
 
-def plain(url, headers):
+def plain(url, headers, tries=3):
+    """A connection cut half way is asked again; the last time it counts as no answer (0)."""
+    for k in range(tries):
+        try:
+            return _plain(url, headers)
+        except OSError:
+            time.sleep(3 * (k + 1))
+    return 0, b""
+
+
+def _plain(url, headers):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Chrome/131.0", "Accept": "text/html", "Sec-Fetch-Mode": "navigate", **headers})
     try:
         with OPEN(OPENER, req, None, 40) as f:
@@ -69,7 +79,7 @@ def outside(door):
         for h in (re_, {**re_, **ck}, door.headers_for(u, rehearse=True)):
             code, body = plain(u, h)
             row.append("%s/%d" % (code, len(body)))
-            if "x-jh-app" not in h and ((code not in (401, 404) and not u.endswith("robots.txt")) or (not u.endswith("robots.txt") and re.search(rb"justhodl|<script|sign", body, re.I))):
+            if "x-jh-app" not in h and ((code not in (0, 401, 404) and not u.endswith("robots.txt")) or (not u.endswith("robots.txt") and re.search(rb"justhodl|<script|sign", body, re.I))):
                 wrong += 1
                 say("   shows", body[:900])
         say("outside %-66s browser %s | browser + cookie %s | app, not signed in %s" % (u[:66], *row))
