@@ -1,0 +1,65 @@
+- 14:46:07 INIT_START Runtime Version: python:3.12.mainlinev2.v88	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:fc2348b8d4a0f75c273c9907212cd70868f514887afdb6fb8263319a97734ebc
+- 14:46:07 START RequestId: d3169cbc-644a-4a96-a8c5-e4dad5fafc03 Version: $LATEST
+**Status:** success  
+**Duration:** 0.9s  
+**Finished:** 2026-12-25T15:12:19+00:00  
+
+## Log
+- 14:46:19 bls: 302 of 302 series answered, 0 changed
+- 14:46:19 bea_api:CA: 1 of 1 series, 0 s
+- 14:46:24 bea_api:IIP: 1 of 1 series, 5 s
+- 14:46:24 bea_api:KA: 1 of 1 series, 0 s
+- 14:46:25 bea_api:KAN: 1 of 1 series, 0 s
+- 14:46:25 dallas:twvd: 50 of 50 series, 1 s
+- 14:46:25 frb:DSR: 3 of 3 series, 0 s
+- 14:48:25 kcfed:lmci: TimeoutError The read operation timed out
+- 14:48:31 oecd:IMTS: 75 of 75 series, 6 s
+- 14:48:32 oecd:INDSERV: 4 of 4 series, 1 s
+- 14:48:32 oecd:LFS: 7 of 7 series, 0 s
+- 14:48:32 oecd:MONAGG: 4 of 4 series, 0 s
+- 14:48:32 oecd:REGUN: 19 of 19 series, 0 s
+- 14:48:39 pwt:data: 132 of 132 series, 7 s
+- 14:48:39 wb:GFDD.DI.06: 1 of 1 series, 0 s
+- 14:48:39 wb:GFDD.DM.01: 1 of 1 series, 0 s
+- 14:48:39 wb:GFDD.SI.02: 1 of 1 series, 0 s
+- 14:48:40 wb:NY.GNP.MKTP.CD: 1 of 1 series, 0 s
+- 14:48:40 wb:SI.POV.GINI: 1 of 1 series, 0 s
+- 14:48:40 wb:SP.POP.GROW: 1 of 1 series, 0 s
+- 14:48:42 bis:eer: 6 of 6 series, 1 s
+- 14:48:47 boj:assets: 1 of 1 series, 2 s
+- 14:48:50 census:BFS: 1 of 1 series, 3 s
+- 14:48:50 census:FTD: 3 of 3 series, 0 s
+- 14:48:50 census:HV: 5 of 5 series, 0 s
+- 14:48:55 census:M3: 6 of 6 series, 5 s
+- 14:48:56 census:M3ADV: 19 of 19 series, 1 s
+- 14:48:56 census:MARTS: 4 of 4 series, 0 s
+- 14:48:58 census:MRTS: 6 of 6 series, 1 s
+- 14:48:58 census:MTIS: 10 of 9 series, 0 s
+- 14:48:59 census:MWTS: 2 of 2 series, 1 s
+- 14:49:01 census:QFR: 1 of 1 series, 3 s
+- 14:49:02 census:RESCONST: 3 of 3 series, 1 s
+- 14:49:02 census:RESSALES: 4 of 4 series, 0 s
+- 14:49:03 census:VIP: 4 of 4 series, 1 s
+- 14:50:29 imf:PCPS: 37 of 37 series, 3 s
+- 14:50:30 lib:ns-imf-gdp#0: 9 of 9 series, 0 s
+- 14:50:30 lib:ns-imf-gdp#1: 9 of 9 series, 0 s
+- 14:50:30 lib:ns-imf-gdp#2: 6 of 6 series, 0 s
+- 14:50:30 lib:ns-imf-gdp#3: 8 of 8 series, 0 s
+- 14:50:31 nber:dates: 2 of 2 series, 0 s
+- 14:50:36 oecd:BTS: 33 of 33 series, 2 s
+- 14:50:39 oecd:CLI: 73 of 73 series, 3 s
+- 14:50:42 oecd:CPI: 21 of 21 series, 2 s
+- 14:50:58 oecd:KEI: 390 of 383 series, 16 s
+- 14:51:00 oecd:UNE: 35 of 34 series, 2 s
+- 14:51:01 ust:debt: 2 of 2 series, 1 s
+- 14:51:02 wb:FP.CPI.TOTL.ZG: 101 of 101 series, 0 s
+- 14:51:02 wb:NY.GDP.MKTP.CD: 3 of 3 series, 0 s
+- 14:51:03 1111 series read, 587 changed
+- 14:57:10 USEPUINDXD: matches FRED now (0 of 40 days differ)
+- 14:57:13 WLEMUINDXD: matches FRED now (0 of 40 days differ)
+- 14:58:10 [WARNING]	2026-12-25T14:58:10.484Z	d3169cbc-644a-4a96-a8c5-e4dad5fafc03	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- 14:58:10 [WARNING]	2026-12-25T14:58:10.499Z	d3169cbc-644a-4a96-a8c5-e4dad5fafc03	Connection pool is full, discarding connection: justhodl-dashboard-live.s3.amazonaws.com. Connection pool size: 10
+- 14:58:10 {"ok": true, "series": 2403, "same": 2366, "read": 1111, "changed": 587, "compared": 706, "failed_files": ["kcfed:lmci"], "seconds": 723.0}
+- 14:58:10 END RequestId: d3169cbc-644a-4a96-a8c5-e4dad5fafc03
+- 14:58:10 REPORT RequestId: d3169cbc-644a-4a96-a8c5-e4dad5fafc03	Duration: 723024.80 ms	Billed Duration: 723536 ms	Memory Size: 3008 MB	Max Memory Used: 710 MB	Init Duration: 510.61 ms	
+XRAY TraceId: 1-6b2e81af-1cb55834388b58113553544a	SegmentId: 8117c5d9d445e2fc	Sampled: true

@@ -190,6 +190,13 @@
    "sha256": "b0e83dd0f4b8792983f321723f82866e146d15fa69e1743eca46ff7124ca2f0f",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_18028_direct_sources_log.py": {
+   "commit": "199ac0b1e8a6c30f303939aeaf705c080a9bb678",
+   "recorded_at": "2026-12-25T15:12:19Z",
+   "run_id": "51803942078",
+   "sha256": "a01c124fb9bf3a83f0605494ab01ded63051c45eefd61952e419bb55a75949bc",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",
