@@ -1,0 +1,295 @@
+# id | name | group | what it gives | access (free, paid, paused) | web domains the engines read | our stores and library shelves
+# Everything outside this list still reaches data.html by itself: see build.py. Add a row to give a new source its name.
+fred | FRED, St. Louis Fed | service | US and world economic series passed on from their publishers | free | stlouisfed.org | fred
+fed-board | Federal Reserve Board | central | Interest rates, bank balance sheets, money, industrial output, dollar indexes | free | federalreserve.gov | fed-board
+nyfed | New York Fed | central | Repo, SOFR and fed funds rates, dealer positions, Treasury buying, household debt | free | newyorkfed.org | nyfed nyfed-research nyfed-hhdc nyfed-cmdi
+chicagofed | Chicago Fed | central | Financial conditions and national activity indexes | free | chicagofed.org | chicagofed
+clevelandfed | Cleveland Fed | central | Median CPI, inflation nowcast, recession odds | free | clevelandfed.org | clevelandfed
+atlantafed | Atlanta Fed | central | GDPNow, sticky prices, wage tracker | free | atlantafed.org | atlantafed
+phillyfed | Philadelphia Fed | central | Business surveys, professional forecasters, state indexes | free | philadelphiafed.org |
+dallasfed | Dallas Fed | central | Texas surveys, trimmed mean inflation, weekly economic index | free | dallasfed.org |
+kcfed | Kansas City Fed | central | Labor market and financial stress indexes, regional surveys | free | kansascityfed.org |
+richmondfed | Richmond Fed | central | Regional business surveys | free | richmondfed.org |
+ecb | European Central Bank | central | Euro area rates, money, prices, yield curves, stress index | free | ecb.europa.eu | ecb
+boe | Bank of England | central | UK rates, yields and money | free | bankofengland.co.uk | boe
+boj | Bank of Japan | central | Japanese rates, money, prices, Tankan survey | free | boj.or.jp | boj
+snb | Swiss National Bank | central | Swiss rates, currency reserves, balance sheet | free | snb.ch | snb
+bundesbank | Deutsche Bundesbank | central | German yields, money and accounts | free | bundesbank.de | ns-germany-bundesbank
+boc | Bank of Canada | central | Canadian rates and yields | free | bankofcanada.ca |
+rba | Reserve Bank of Australia | central | Australian rates, yields, credit | free | rba.gov.au | ns-rba
+riksbank | Sveriges Riksbank | central | Swedish rates and world government yields | free | riksbank.se | ns-riksbank
+norgesbank | Norges Bank | central | Norwegian rates and currencies | free | norges-bank.no | ns-norges-bank
+bde | Bank of Spain | central | Government yields of many countries | free | bde.es |
+bportugal | Bank of Portugal | central | Portuguese statistics | free | bportugal.pt |
+pboc | People's Bank of China | central | Chinese money, loans and total financing | free | pbc.gov.cn | china-money
+safe | China's currency regulator (SAFE) | central | Chinese foreign exchange reserves | free | safe.gov.cn |
+bok | Bank of Korea | central | Korean statistics (its own key still to come) | free | bok.or.kr | kr-ecos
+hkma | Hong Kong Monetary Authority | central | Hong Kong rates, money and the currency peg | free | hkma.gov.hk | ns-hong-kong-hkma
+mas | Monetary Authority of Singapore | central | Singapore rates and yields | free | mas.gov.sg |
+banxico | Bank of Mexico | central | Mexican rates and currency | free | banxico.org.mx | banxico
+bcb | Central Bank of Brazil | central | Brazilian rates, credit, prices | free | bcb.gov.br | bcb
+bcrp | Central Reserve Bank of Peru | central | Peruvian statistics, copper and emerging market spreads | free | bcrp.gob.pe | ns-peru peru-copper
+bcentralchile | Central Bank of Chile | central | Chilean statistics (its own key still to come) | free | bcentral.cl |
+bcra | Central Bank of Argentina and open time series | central | Argentine money, rates and prices | free | bcra.gob.ar datos.gob.ar | ns-argentina
+bcrd | Central Bank of the Dominican Republic | central | Emerging market bond spreads, Dominican statistics | free | bancentral.gov.do | ns-dominican-republic
+nbb | National Bank of Belgium | central | Belgian accounts and surveys | free | nbb.be | ns-belgium
+boi | Bank of Israel | central | Israeli rates and currency | free | boi.gov.il boi.org.il | ns-israel
+cbr | Bank of Russia | central | Russian rates, money and prices | free | cbr.ru | ns-russia
+nbu | National Bank of Ukraine | central | Ukrainian rates, reserves and prices | free | bank.gov.ua | ns-ukraine
+cbc-taiwan | Central Bank of Taiwan | central | Taiwanese money, rates and capital flows | free | cbc.gov.tw | ns-taiwan
+sarb | South African Reserve Bank | central | South African rates and accounts | free | resbank.co.za | ns-south-africa
+cbn | Central Bank of Nigeria | central | Nigerian rates and currency | free | cbn.gov.ng | ns-nigeria
+bi | Bank Indonesia | central | Indonesian money, reserves and accounts | free | bi.go.id | ns-indonesia
+tma | Treasury Markets Association, Hong Kong | central | Offshore yuan and Hong Kong interbank rates | free | tma.org.hk |
+bls | Bureau of Labor Statistics | us | Jobs, unemployment, consumer and producer prices, wages | free | bls.gov | bls
+bea | Bureau of Economic Analysis | us | GDP, income, spending, trade | free | bea.gov | bea
+census | US Census Bureau | us | Retail sales, housing, factory orders, trade | free | census.gov | census census-us
+treasury | US Treasury | us | Debt, daily cash, auctions, yields, foreign holdings (TIC) | free | treasury.gov treasurydirect.gov | treasury tic
+eia | Energy Information Administration | us | Oil, gas, power and fuel prices and stocks | free | eia.gov | eia eia-bank
+dol | Department of Labor | us | Unemployment insurance files | free | doleta.gov | dol
+ofr | Office of Financial Research | us | Funding, hedge funds, bank risk, financial stress | free | financialresearch.gov | ofr ofr-hfm ofr-bsrm ofr-fsi ofr-site
+fdic | FDIC | us | Balance sheets of every insured bank | free | fdic.gov | fdic-bankfind
+fhfa | Federal Housing Finance Agency | us | House prices | free | fhfa.gov | fhfa-hpi
+bts | Bureau of Transportation Statistics | us | Freight, trucks, rail and air traffic | free | bts.gov |
+sec | SEC | us | Company filings, statements, fund holdings, insider trades, failed deliveries | free | sec.gov | sec-edgar sec-bulk sec-dera sec-midas activist-radar ipo-calendar fundamentals-history
+cftc | CFTC | us | Futures positions of every trader group | free | cftc.gov | cftc
+usaspending | USAspending | us | Federal contracts and grants | free | usaspending.gov | usaspending
+lda | US lobbying disclosures | us | Who lobbies on what, and for how much | free | lda.gov |
+congress | US Senate and House disclosures | us | Stock trades reported by members of Congress | free | senate.gov house.gov theunitedstates.io github.io raw.githubusercontent.com/unitedstates |
+whitehouse | White House | us | Executive orders and financial disclosures | free | whitehouse.gov |
+uspto | US patents (PatentsView) | us | Patents granted by company | free | patentsview.org | uspto-patents
+clinicaltrials | ClinicalTrials.gov | us | Drug trials and their dates | free | clinicaltrials.gov | biotech-catalysts
+uscourts | US Courts | us | Bankruptcy filings | free | uscourts.gov |
+tsa | TSA | us | Daily airport passengers | free | tsa.gov |
+noaa | NOAA | us | Heating and cooling degree days | free | noaa.gov |
+nasa | NASA POWER | us | Farm weather | free | nasa.gov | nasa
+usgs | US Geological Survey | us | Earthquakes | free | usgs.gov |
+cisa | CISA | us | Exploited software flaws | free | cisa.gov |
+occ | Options Clearing Corporation | markets | Options volume and open interest | free | theocc.com | occ
+imf | IMF | world | World Economic Outlook, reserves, money, trade, every country | free | imf.org | imf ns-imf-prices ns-imf-money ns-imf-trade ns-imf-gdp
+worldbank | World Bank | world | Development indicators, commodity prices, governance | free | worldbank.org | worldbank worldbank-wgi ns-world-gem ns-pink-sheet
+oecd | OECD | world | Leading indicators, prices, jobs, trade of member countries | free | oecd.org | oecd
+bis | Bank for International Settlements | world | Credit, cross-border banking, policy rates, currencies | free | bis.org | bis
+eurostat | Eurostat and the European Commission | world | European statistics, surveys, oil bulletin | free | ec.europa.eu energy.ec.europa.eu | eurostat ns-eu-oil-bulletin
+esma | ESMA | world | Credit ratings of countries | free | esma.europa.eu | esma-ratings
+eba | European Banking Authority | world | Bank risk figures | free | eba.europa.eu | eba-risk-dashboard
+eiopa | EIOPA | world | Risk-free curves for insurers | free | eiopa.europa.eu | eiopa
+un | United Nations | world | National accounts of every country | free | unstats.un.org | ns-un-accounts
+ilo | International Labour Organization | world | Jobs and pay worldwide | free | ilo.org | ns-ilo
+fao | FAO | world | World food prices | free | fao.org | fao-food-price-index
+jodi | JODI oil data | world | Oil output and stocks by country | free | jodidata.org |
+gdacs | GDACS | world | Natural disaster alerts | free | gdacs.org |
+portwatch | IMF PortWatch | world | Ship traffic at ports and sea passages | free | arcgis.com |
+cpb | CPB Netherlands | world | World trade volume | free | cpb.nl |
+statcan | Statistics Canada | world | Canadian statistics | free | statcan.gc.ca | statcan
+japan-mof | Japan's Ministry of Finance | world | Government bond yields, currency intervention | free | mof.go.jp |
+japan-cao | Japan's Cabinet Office | world | Machinery orders | free | cao.go.jp |
+destatis | Destatis, Germany | world | German statistics | free | destatis.de |
+korea-trade | Korea's trade ministry and customs | world | Exports by product, first 10 and 20 days of the month | free | motir.go.kr customs.go.kr | korea-trade
+taiwan-gov | Taiwan's economy ministry and statistics office | world | Export orders and output | free | moea.gov.tw data.gov.tw stat.gov.tw dgbas.gov.tw | taiwan-moea ns-taiwan-stats
+hk-gov | Hong Kong government | world | Trade, jobs, air cargo | free | data.gov.hk censtatd.gov.hk cad.gov.hk | hk-data
+chile-gov | Chile, open data and INE | world | Chilean trade and prices | free | datos.gob.cl ine.cl ine.gob.cl | cl-datos ns-chile
+brazil-stats | IBGE and Ipeadata, Brazil | world | Brazilian prices, output and accounts | free | ibge.gov.br ipeadata.gov.br | ns-brazil
+singstat | Singapore Department of Statistics | world | Singapore exports and prices | free | singstat.gov.sg | ns-singapore
+cbs-israel | Central Bureau of Statistics, Israel | world | Israeli prices | free | cbs.gov.il |
+ine-spain | INE Spain | world | Spanish statistics | free | ine.es |
+afdb | African Development Bank data pages | world | 21 African countries | free | afdb.org | ns-africa
+gleif | GLEIF | world | The register of company identities (LEI) | free | gleif.org | gleif
+fragile | Fund for Peace | research | Fragile States Index | free | fragilestatesindex.org | fragile-states-index
+taxfoundation | Tax Foundation | research | Corporate tax rates by country | free | taxfoundation.org raw.githubusercontent.com/TaxFoundation | ns-tax-foundation
+fmp | Financial Modeling Prep | markets | Prices, statements, ratios, estimates, earnings calls | paid | financialmodelingprep.com | fmp fmp-bank fmp-walker earnings-transcripts equity-research-tickers factor-book
+massive | Massive (Polygon) | markets | US stock and option prices, company details | account | polygon.io massive.com | polygon polygon-bank polygon-eod
+yahoo | Yahoo Finance | markets | Prices of indexes, futures, currencies, funds | free | yahoo.com | yahoo
+nasdaq | Nasdaq retail activity tracker | markets | What small investors buy and sell each day | paid | data.nasdaq.com | nasdaq-datalink
+nasdaq-lists | Nasdaq and Nasdaq Trader | markets | Listings, short sale threshold lists, calendars | free | nasdaq.com nasdaqtrader.com api.nasdaq.com | regsho
+sharadar | Sharadar | markets | US prices, statements and insider trades, dead companies included | paid | sharadar.com |
+cboe | Cboe | markets | Volatility indexes and option chains | free | cboe.com | cboe cboeindex
+finra | FINRA | markets | Short interest, dark pools, margin debt, bond trading | free | finra.org | finra
+dtcc | DTCC | markets | Credit default swap trades, repo index | free | dtcc.com kgc0418-tdw-data-0.s3.amazonaws.com | dtcc
+ibkr | Interactive Brokers | markets | Shares available to borrow and the cost | free | interactivebrokers.com | borrow-cost
+alpaca | Alpaca | markets | Option chains (its free keys still to come) | free | alpaca.markets |
+tradingview | TradingView | markets | Symbols, bond yields, watchlist bars | account | tradingview.com | tradingview tradingview-vault-live tv
+finviz | Finviz Elite | markets | Stock screener, industry groups, news | paid | finviz.com |
+stooq | Stooq | markets | Backup prices | free | stooq.com stooq.pl |
+eodhd | EODHD | markets | Backup prices | free | eodhd.com |
+alphavantage | Alpha Vantage | markets | Backup quotes and indicators | free | alphavantage.co | alphavantage
+tiingo | Tiingo | news | Stock news | free | tiingo.com |
+finnhub | Finnhub | markets | Attention and insider mood | free | finnhub.io |
+cme | CME Group | markets | Fed funds futures rules and dates | free | cmegroup.com |
+ice | ICE and the New York Stock Exchange | markets | Trading calendars and index methods | free | theice.com nyse.com ice.com |
+stoxx | STOXX | markets | European index histories | free | stoxx.com |
+csindex | China Securities Index | markets | Chinese stock indexes | free | csindex.com.cn |
+cnindex | CNI, Shenzhen | markets | Chinese stock indexes | free | cnindex.com.cn |
+twse | Taiwan's stock exchanges | markets | Foreign buying, monthly company sales | free | twse.com.tw tpex.org.tw | taiwan-revenue
+krx | Korea Exchange | markets | Foreign and institutional buying | free | krx.co.kr |
+hkex | Hong Kong Exchanges | markets | Stock Connect flows with China | free | hkex.com.hk |
+jpx | Japan Exchange Group | markets | Buying by investor type | free | jpx.co.jp |
+naver | Naver Finance, Korea | markets | Buying by investor type per stock | free | naver.com |
+eastmoney | Eastmoney, China | markets | Chinese money flows | free | eastmoney.com |
+tcbs | TCBS, Vietnam | markets | Vietnamese stocks | free | tcbs.com.vn |
+wgb | World Government Bonds | markets | Country default swaps | free | worldgovernmentbonds.com |
+squeezemetrics | SqueezeMetrics | markets | Dark pool index and dealer gamma | free | squeezemetrics.com |
+multpl | Multpl | markets | S&P 500 valuation history | free | multpl.com |
+freightos | Freightos | markets | Container shipping prices | free | freightos.com |
+pjm | PJM and the US power grids | markets | Power demand and grid connection queues | free | pjm.com caiso.com nyiso.com misoenergy.org spp.org iso-ne.com ercot.com |
+entsoe | ENTSO-E | markets | European power (its own key still to come) | free | entsoe.eu |
+realtor | Realtor.com | markets | Homes for sale and asking prices | free | realtor.com econdata.s3-us-west-2.amazonaws.com |
+zillow | Zillow | markets | Home values and rents | free | zillow.com zillowstatic.com | rents-housing
+freddiemac | Freddie Mac | markets | Mortgage rates | free | freddiemac.com |
+nationwide | Nationwide, United Kingdom | world | UK house prices since 1952 | free | nationwidehousepriceindex.co.uk nationwide.co.uk | ns-uk-nationwide
+coingecko | CoinGecko | crypto | Coin prices and market values | free | coingecko.com | coingecko
+cmc | CoinMarketCap | crypto | Coin lists, market totals, fear and greed | free | coinmarketcap.com | cmc
+coinbase | Coinbase | crypto | Bitcoin and coin trading | free | coinbase.com | coinbase
+coinmetrics | Coin Metrics | crypto | Network activity and market value | free | coinmetrics.io raw.githubusercontent.com/coinmetrics | coinmetrics
+defillama | DefiLlama | crypto | Stablecoins, lending and value locked | free | llama.fi defillama.com | defillama
+deribit | Deribit | crypto | Bitcoin and ether options | free | deribit.com | deribit
+binance | Binance | crypto | Trading, futures positions | free | binance.com binance.vision s3-ap-northeast-1.amazonaws.com/data.binance.vision |
+okx | OKX | crypto | Funding and positioning | free | okx.com |
+bybit | Bybit | crypto | Funding rates | free | bybit.com |
+bitfinex | Bitfinex | crypto | Long price history, margin positions | free | bitfinex.com |
+kraken | Kraken | crypto | Spot and futures prices | free | kraken.com |
+upbit | Upbit, Korea | crypto | Korean premium | free | upbit.com |
+gate | Gate | crypto | Futures positions | free | gateio.ws |
+mexc | MEXC | crypto | Futures positions | free | mexc.com |
+bitget | Bitget | crypto | Futures positions | free | bitget.com |
+bitstamp | Bitstamp | crypto | Spot prices | free | bitstamp.net |
+kucoin | KuCoin | crypto | Spot and futures prices | free | kucoin.com |
+hyperliquid | Hyperliquid | crypto | Perpetual futures | free | hyperliquid.xyz |
+coinpaprika | CoinPaprika | crypto | Market totals | free | coinpaprika.com |
+coincap | CoinCap | crypto | Coin prices | free | coincap.io |
+coinglass | CoinGlass | crypto | Funding rates | free | coinglass.com |
+cryptoquant | CryptoQuant | crypto | Bitcoin on-chain figures | paused | cryptoquant.com | cryptoquant
+blockchaininfo | Blockchain.com | crypto | Bitcoin network figures | free | blockchain.info |
+mempool | mempool.space | crypto | Bitcoin fees and backlog | free | mempool.space |
+ethgas | Ethereum gas trackers (Etherscan, Blocknative, Owlracle, Beaconcha.in, GasPrice) | crypto | Ethereum fees | free | etherscan.io blocknative.com owlracle.info beaconcha.in gasprice.io |
+altme | Alternative.me | crypto | Crypto fear and greed index | free | alternative.me |
+farside | Farside Investors | crypto | Daily bitcoin and ether fund flows | free | farside.co.uk |
+kalshi | Kalshi | markets | Betting odds on the economy | free | kalshi.com | prediction-markets
+polymarket | Polymarket | markets | Betting odds on events | free | polymarket.com |
+blackrock | iShares (BlackRock) | funds | Fund holdings and flows | free | ishares.com blackrock.com |
+ssga | State Street (SPDR) and SPDR Gold | funds | Fund holdings and flows | free | ssga.com spdrgoldshares.com |
+vanguard | Vanguard | funds | Fund holdings | free | vanguard.com |
+invesco | Invesco | funds | Fund holdings and flows | free | invesco.com |
+schwabam | Schwab Asset Management | funds | Fund holdings | free | schwabassetmanagement.com |
+proshares | ProShares | funds | Fund holdings, leveraged funds | free | profunds.com |
+direxion | Direxion | funds | Leveraged fund holdings | free | direxion.com |
+firsttrust | First Trust | funds | Fund holdings | free | ftportfolios.com |
+globalx | Global X | funds | Fund holdings | free | globalxetfs.com |
+vaneck | VanEck | funds | Fund holdings | free | vaneck.com |
+ark | ARK Invest | funds | Daily fund holdings | free | ark-funds.com arkfunds.io |
+kraneshares | KraneShares | funds | China fund holdings | free | kraneshares.com |
+yieldmax | YieldMax | funds | Option income fund holdings | free | yieldmaxetfs.com |
+innovator | Innovator | funds | Buffer fund holdings | free | innovatoretfs.com |
+amplify | Amplify | funds | Fund holdings | free | amplifyetfs.com googleapis.com |
+robo | ROBO Global | funds | Robotics fund holdings | free | roboglobaletfs.com |
+uscf | USCF | funds | Oil and commodity funds | free | uscfinvestments.com alpsinc.com |
+dws | DWS Xtrackers | funds | Fund flows | free | deutsche-am.com |
+ici | Investment Company Institute | funds | Mutual fund and money fund flows | free | ici.org | ici-flows
+sifma | SIFMA | funds | Bond market size and issuance | free | sifma.org |
+quiver | Quiver Quant | alt | Congress trades and lobbying | paused | quiverquant.com | quiver
+openfigi | OpenFIGI | markets | Security identifiers | free | openfigi.com | openfigi
+damodaran | Aswath Damodaran, NYU Stern | research | Equity risk premium, cost of capital by industry | free | nyu.edu |
+shiller | Robert Shiller, Yale | research | S&P 500 earnings and valuation since 1871 | free | yale.edu raw.githubusercontent.com/datasets/s-and-p-500 github.com/datasets/s-and-p-500 |
+french | Kenneth French, Dartmouth | research | Factor and industry returns since 1926 | free | dartmouth.edu |
+epu | Economic Policy Uncertainty (Baker, Bloom and Davis) | research | Policy uncertainty from newspapers | free | policyuncertainty.com | epu
+gpr | Geopolitical Risk index (Caldara and Iacoviello) | research | War and tension from newspapers | free | matteoiacoviello.com |
+wui | World Uncertainty Index | research | Uncertainty by country | free | worlduncertaintyindex.com | world-uncertainty-index
+nber | NBER | research | Recession dates | free | nber.org |
+umich | University of Michigan | research | Consumer sentiment and expected inflation | free | umich.edu |
+aaii | AAII | research | Weekly investor mood survey | free | aaii.com | sentiment-surveys
+naaim | NAAIM | research | How invested active managers are | free | naaim.org |
+cfr | Council on Foreign Relations | research | Global monetary policy tracker | free | cfr.org |
+indeed | Indeed Hiring Lab | research | Job postings | free | raw.githubusercontent.com/hiring-lab |
+wsts | WSTS | research | World chip sales | free | wsts.org |
+steel | American Iron and Steel Institute | research | Weekly steel output | free | steel.org |
+aar | Association of American Railroads | research | Rail traffic | free | aar.org |
+acc | American Chemistry Council | research | Chemical activity | free | americanchemistry.com |
+cfib | CFIB, Canada | research | Small business survey | free | cfib-fcei.ca | ns-canada-cfib
+msci | MSCI | research | Which countries count as emerging or frontier | free | msci.com |
+spdji | S&P Dow Jones Indices | research | Index changes and dates | free | spglobal.com |
+icma | ICMA | research | European repo survey | free | icmagroup.org |
+dbnomics | DBnomics | service | Economic series passed on from many publishers | free | nomics.world | dbnomics
+te | Trading Economics | service | Country snapshot | paused | tradingeconomics.com | te-feed te-mirror
+gdelt | GDELT | news | World events and news tone | free | gdeltproject.org | gdelt
+newsapi | NewsAPI | news | Headlines | free | newsapi.org | newsapi
+google | Google News, Trends and Patents | alt | Headlines and what people search for | free | google.com |
+wikimedia | Wikipedia and Wikidata | alt | Page views and company facts | free | wikimedia.org wikipedia.org wikidata.org wmcloud.org | retail-attention
+reddit | Reddit | alt | Talk about stocks | free | reddit.com |
+apewisdom | ApeWisdom | alt | Stock mentions on Reddit | free | apewisdom.io |
+stocktwits | StockTwits | alt | Trending stocks and mood | free | stocktwits.com |
+cloudflare | Cloudflare Radar | alt | Internet outages | free | cloudflare.com/client/v4/radar |
+fool | The Motley Fool | news | Earnings call transcripts | free | fool.com |
+benzinga | Benzinga | news | Earnings dates (old store, now from FMP) | paused | benzinga.com | benzinga
+bbc | BBC | news | World news | free | bbci.co.uk bbc.com |
+guardian | The Guardian | news | World news | free | theguardian.com |
+npr | NPR | news | World news | free | npr.org |
+france24 | France 24 | news | World news | free | france24.com |
+euronews | Euronews | news | World news | free | euronews.com |
+lemonde | Le Monde | news | World news | free | lemonde.fr |
+dw | Deutsche Welle | news | World news | free | dw.com |
+elpais | El Pais | news | World news | free | elpais.com |
+elmundo | El Mundo | news | World news | free | uecdn.es |
+tagesschau | Tagesschau | news | German news | free | tagesschau.de |
+spiegel | Der Spiegel | news | German news | free | spiegel.de |
+zeit | Die Zeit | news | German news | free | zeit.de |
+ansa | ANSA | news | Italian news | free | ansa.it |
+repubblica | La Repubblica | news | Italian news | free | repubblica.it |
+nos | NOS | news | Dutch news | free | nos.nl |
+nrc | NRC | news | Dutch news | free | nrc.nl |
+svt | SVT | news | Swedish news | free | svt.se |
+svd | Svenska Dagbladet | news | Swedish news | free | svd.se |
+hurriyet | Hurriyet | news | Turkish news | free | hurriyet.com.tr |
+polsat | Polsat News | news | Polish news | free | polsatnews.pl |
+rp | Rzeczpospolita | news | Polish news | free | rp.pl |
+naftemporiki | Naftemporiki | news | Greek news | free | naftemporiki.gr |
+ingr | In.gr | news | Greek news | free | in.gr |
+iefimerida | iefimerida | news | Greek news | free | iefimerida.gr |
+meduza | Meduza | news | Russian news | free | meduza.io |
+novaya | Novaya Gazeta Europe | news | Russian news | free | novayagazeta.eu |
+moscowtimes | The Moscow Times | news | Russian news | free | themoscowtimes.com |
+aljazeera | Al Jazeera | news | World news | free | aljazeera.com aljazeera.net |
+jeuneafrique | Jeune Afrique | news | African news | free | jeuneafrique.com |
+africanews | Africanews | news | African news | free | africanews.com |
+premiumtimes | Premium Times | news | Nigerian news | free | premiumtimesng.com |
+vanguardng | Vanguard Nigeria | news | Nigerian news | free | vanguardngr.com |
+channelstv | Channels TV | news | Nigerian news | free | channelstv.com |
+dailytrust | Daily Trust | news | Nigerian news | free | dailytrust.com |
+thisday | ThisDay | news | Nigerian news | free | thisdaylive.com |
+clarin | Clarin | news | Argentine news | free | clarin.com |
+brasilparalelo | Brasil Paralelo | news | Brazilian news | free | brasilparalelo.com.br |
+eltiempo | El Tiempo | news | Colombian news | free | eltiempo.com |
+lasillavacia | La Silla Vacia | news | Colombian news | free | lasillavacia.com |
+mexiconews | Mexico News Daily | news | Mexican news | free | mexiconewsdaily.com |
+insightcrime | InSight Crime | news | Organized crime in the Americas | free | insightcrime.org |
+diplomat | The Diplomat | news | Asian news | free | thediplomat.com |
+scmp | South China Morning Post | news | Chinese news | free | scmp.com |
+japantoday | Japan Today | news | Japanese news | free | japantoday.com |
+asahi | Asahi Shimbun | news | Japanese news | free | asahi.com |
+thehindu | The Hindu | news | Indian news | free | thehindu.com |
+indianexpress | The Indian Express | news | Indian news | free | indianexpress.com |
+cna | Channel NewsAsia | news | Asian news | free | channelnewsasia.com |
+abcau | ABC Australia | news | Australian news | free | abc.net.au |
+islandtimes | Island Times | news | Pacific news | free | islandtimes.org |
+cnbc | CNBC | news | Market news | free | cnbc.com |
+ft | Financial Times | news | Headlines | free | ft.com |
+seekingalpha | Seeking Alpha | news | Market news | free | seekingalpha.com |
+foreignpolicy | Foreign Policy | news | World affairs | free | foreignpolicy.com |
+atlanticcouncil | Atlantic Council | news | World affairs | free | atlanticcouncil.org |
+foreignaffairs | Foreign Affairs | news | World affairs | free | foreignaffairs.com |
+warontherocks | War on the Rocks | news | Defense | free | warontherocks.com |
+aei | American Enterprise Institute | news | Policy | free | aei.org |
+responsible | Responsible Statecraft | news | World affairs | free | responsiblestatecraft.org |
+fpri | Foreign Policy Research Institute | news | World affairs | free | fpri.org |
+jamestown | Jamestown Foundation | news | Security | free | jamestown.org |
+unnews | UN News | news | World news | free | news.un.org |
+who | World Health Organization | news | Health alerts | free | who.int |
+krebs | Krebs on Security | news | Cyber security | free | krebsonsecurity.com |
+hackernews | The Hacker News | news | Cyber security | free | feedburner.com |
+darkreading | Dark Reading | news | Cyber security | free | darkreading.com |
+schneier | Schneier on Security | news | Cyber security | free | schneier.com |
+politico | Politico | news | Policy news | free | politico.com |
+duckduckgo | DuckDuckGo | alt | Web answers for the AI's reading | free | duckduckgo.com |
+fxfunds | Loomis Sayles | funds | Frontier market bond fund country list | free | loomissayles.com |
+massivenews | Publishers behind Massive's news (GlobeNewswire, Zacks, Morningstar) | news | Company news | free | globenewswire.com zacks.com morningstar.com |
+coindesk | CoinDesk | news | Crypto news | free | coindesk.com |
+cointelegraph | Cointelegraph | news | Crypto news | free | cointelegraph.com |

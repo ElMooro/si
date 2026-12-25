@@ -118,6 +118,8 @@ jobs:
             fi
           done
           echo "site files: $(find _site -type f | wc -l), bytes: $(du -sb _site | cut -f1)"
+      - name: List every data provider the engines read, for data.html (scripts/data_providers)
+        run: python3 scripts/data_providers/build.py _site
       - name: Forward the pages folded into another page (config/folded-pages.json)
         run: python3 scripts/fold_pages.py _site
       - name: Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)

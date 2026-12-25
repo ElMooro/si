@@ -1,7 +1,7 @@
 {
   "source_sha256": "c5ffffd09d3df87e4c2d2bec7d0b248cb0dd0447f2590d71cb8b352610b4a1d0",
   "source_bytes": 11430,
-  "candidate_sha256": "53ec43f65196b010bf5a1ac885189b0dd1beb27a27be5d6a6a6c27276e98ddd4",
+  "candidate_sha256": "871022489b34014833abf327bb39d8bbb8681df8583859fe96d2babc20f508ce",
   "edits": [
     [
       "          DENY=\" aws .github scripts ci config cloudflare ops docs supabase tools-src chrome-extension node_modules _partials _site \"",
@@ -34,9 +34,14 @@
     [
       "      - \"config/home-layout.json\"",
       "      - \"config/home-layout.json\"\n      - \"config/folded-pages.json\"\n      - \"config/folded-parts.json\""
+    ],
+    [
+      "      - name: Forward the pages folded into another page (config/folded-pages.json)\n",
+      "      - name: List every data provider the engines read, for data.html (scripts/data_providers)\n        run: python3 scripts/data_providers/build.py _site\n      - name: Forward the pages folded into another page (config/folded-pages.json)\n"
     ]
   ],
   "notes": [
-    "2026-10-20: schedule cron '*/15 * * * *' -> '17 5 * * *' (cadence floor, Khalid); every scheduled run purged the whole Cloudflare cache"
+    "2026-10-20: schedule cron '*/15 * * * *' -> '17 5 * * *' (cadence floor, Khalid); every scheduled run purged the whole Cloudflare cache",
+    "2026-12-25: data provider list built into the site for data.html (Khalid: 'make sure all data providers are in data.html')"
   ]
 }

@@ -21,9 +21,11 @@ a.card:hover{border-color:#2f4a6a}
 </style></head><body><div class="wrap">
 <h1>DATA</h1><div class="sub">Every provider · catalog + consumption + theme rollups. Briefs and paid feeds mount below the title. <a href="/library.html" style="color:#F0B429">Data library: every series by provider</a></div>
 <section id="jh-data-search" aria-label="Search every series, symbol and dataset"></section>
+<section id="jh-data-providers" aria-label="Every data provider"></section>
 <section data-jwm-desk="worlddata" data-jh-chrome="1" aria-label="World Bank and IMF data on a world map" style="margin:0 0 18px"></section>
 <div id="ih" style="display:none;margin:10px 0 14px;padding:10px 14px;background:#0d141c;border:1px solid #1c2733;border-radius:10px;font:12px ui-monospace,Menlo,monospace"></div>
 <div id="roll" class="roll">theme rollups loading…</div>
+<h2 style="font-size:15px;color:#cfe3f5;margin:22px 0 4px">Where the data is kept: our own stores</h2>
 <div class="tot" id="tot"></div><div class="grid" id="g">Loading…</div>
 </div>
 <script>
@@ -70,7 +72,7 @@ Promise.all([
 function paint(d,c){
  var t=d.totals||{};var tot=document.getElementById('tot');
  tot.innerHTML=
-  '<div><b>'+(t.providers||0)+'</b><span>PROVIDERS</span></div>'+
+  '<div><b>'+(t.providers||0)+'</b><span>STORES</span></div>'+
   '<div><b>'+((d.datasets_total||t.datasets||t.keys)||0).toLocaleString()+'</b><span>DATASETS / FILES</span></div>'+
   '<div><b>'+(t.keys||0).toLocaleString()+'</b><span>S3 KEYS</span></div>'+
   '<div><b>'+(t.gb||0)+' GB</b><span>WARM + HOT</span></div>';
@@ -106,5 +108,6 @@ Promise.all([
 <script src="/jh-world-map.js?v=20261129d" defer></script><script src="/jh-world-map-desks.js?v=20261129d" defer></script>
 <script src="/jh-data-feeds.js?v=20261207"></script>
 <script src="/jh-data-search.js?v=20261214a" defer></script>
+<script src="/jh-data-providers.js" defer></script>
 <script src="/jh-nav-drawer.js" defer></script><script src="/sidebar.js" defer></script>
 </body></html>
