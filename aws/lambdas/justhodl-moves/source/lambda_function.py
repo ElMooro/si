@@ -114,7 +114,7 @@ def num(x):
 
 
 def sales(rows):
-    """{maturity: {day: what was sold}}, ordinary bills, notes and bonds. A maturity counts reopened sales as its own."""
+    """{maturity: {day: what was sold}}, ordinary bills, notes and bonds. Reopened sales belong to the maturity the note was first sold with."""
     by = {}
     for r in rows:
         if r.get("inflation_index_security") == "Yes" or r.get("floating_rate") == "Yes" or r.get("security_type") not in ("Bill", "Note", "Bond"):
@@ -128,6 +128,23 @@ def sales(rows):
         if num(r.get("bid_to_cover_ratio")):                 # announced but not sold yet has none
             by.setdefault(term, {})[r["auction_date"]] = {"btc": num(r["bid_to_cover_ratio"]), "pd": 100 * pd / sold if pd is not None and sold else None, "ind": 100 * ind / sold if ind is not None and sold else None, "size": num(r.get("total_accepted")), "y": y}
     return by
+
+
+def desk_rows(desk):
+    """The auction desk's own sales in the same shape: it reads the Treasury's results the day they come out, while the
+    open data set stopped filling in results after October 15, 2026."""
+    yn = {True: "Yes"}
+    return [{"auction_date": a.get("auction_date"), "security_type": a.get("type"), "security_term": a.get("term"), "original_security_term": a.get("original_term"), "inflation_index_security": yn.get(a.get("tips"), "No"),
+             "floating_rate": yn.get(a.get("floating_rate"), "No"), "bid_to_cover_ratio": a.get("btc"), "primary_dealer_accepted": a.get("pd"), "indirect_bidder_accepted": a.get("indirect"), "comp_accepted": a.get("competitive_accepted"),
+             "total_accepted": a.get("total_accepted"), "high_yield": a.get("high_yield")} for a in (desk or {}).get("auctions") or [] if a.get("auction_date")]
+
+
+def stale(rows, today):
+    """True when a measure should have had a newer reading by now: four of its own steps and ten days without one."""
+    if len(rows) < 30:
+        return False
+    a, z = date.fromisoformat(rows[-30][0]), date.fromisoformat(rows[-1][0])
+    return (date.fromisoformat(today) - z).days > 4 * (z - a).days / 29 + 10
 
 
 def auction_measures(by):
@@ -236,7 +253,8 @@ def collect(s3, log=print):
     with ThreadPoolExecutor(5) as ex:
         ids = [x[0] for x in L.FRED] + ["DFEDTARL", "DFEDTARU"]
         fr = dict(zip(ids, ex.map(lambda x: safe("fred:" + x, lambda: fred(x), []), ids)))
-    by, dk, fa = safe("Treasury sales", lambda: sales(au.result()), {}), desk.result() or {}, fails.result() or {}
+    dk, fa = desk.result() or {}, fails.result() or {}
+    by = safe("Treasury sales", lambda: sales(au.result() + desk_rows(dk)), {})
     up = [{"d": a["auction_date"], "t": a["term"], "size": round((a.get("offering") or 0) / 1e9), "kind": a.get("instrument_kind")} for a in (dk.get("calendar") or {}).get("auctions") or []]
     bb = [{"d": o["operation_date"], "bn": round((o.get("accepted") or 0) / 1e9, 2), "offered": round((o.get("offered") or 0) / 1e9, 1), "what": o.get("maturity_bucket"), "kind": o.get("security_type")} for o in ((dk.get("buybacks") or {}).get("operations") or [])[:16]]
     fd = sorted(zip(fa.get("dates") or fa.get("d") or [], fa.get("values") or fa.get("v") or []))
@@ -246,7 +264,9 @@ def collect(s3, log=print):
         week = [(s[i][0], sum(x[1] for x in s[i - 4:i + 1]), s[i][2] * s[i][3]) for i in range(4, len(s))]
         if week:
             fl.append({"t": d["t"], "name": d["name"], "rows": [(a, 100 * f / z) for a, f, z in week], "usd": {a: round(f / 1e6) for a, f, z in week}})
-    miss += [k for k, v in markets.items() if not v] + ([f"{sum(not v for v in stocks.values())} stocks without a record"] if any(not v for v in stocks.values()) else [])
+    now = markets["^GSPC"][-1][0] if markets.get("^GSPC") else date.today().isoformat()
+    late = [k for k, v in [*markets.items(), *fr.items(), *((f["t"], f["rows"]) for f in fl), ("deliveries that failed", fd), ("Treasury auctions", [(d,) for d in sorted({d for t in by.values() for d in t})])] if v and stale(v, now)]
+    miss += [f"{k} is late" for k in late] + [k for k, v in markets.items() if not v] + ([f"{sum(not v for v in stocks.values())} stocks without a record"] if any(not v for v in stocks.values()) else [])
     return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "auctions": auction_measures(by), "sales": by, "upcoming": up, "buybacks": bb, "buyers": buyers.result(), "fails": [(d, v) for d, v in fd if v is not None], "releases": release_measures(pa.result()), "funds": fl, "missing": miss}
 
 
