@@ -18,6 +18,7 @@ import gzip
 import json
 import os
 import re
+import signal
 import time
 import urllib.error
 import urllib.parse
@@ -32,13 +33,13 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.2.0"
+ENGINE, VERSION = "justhodl-direct-sources", "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; research data reader)", "Accept": "*/*"}
 FRED = "https://api.stlouisfed.org/fred/series/observations?"
-BUDGET_S, CHECKS, GAP_S, RECHECK_D = 780, 420, 0.55, 14
+BUDGET_S, CHECKS, GAP_S, RECHECK_D, FILE_S = 780, 420, 0.55, 14, 150
 s3 = boto3.client("s3", region_name="us-east-1")
 
 
@@ -63,6 +64,14 @@ def put(key, doc, public=False):
 
 
 # ------------------------------------------------------------------ one publisher file
+class Slow(Exception):
+    """one file took longer than its share of the run."""
+
+
+def too_slow(*_):
+    raise Slow("took longer than %d s, left for the next run" % FILE_S)
+
+
 class Same(Exception):
     """the file has not changed since it was last read."""
 
@@ -201,6 +210,8 @@ def read_files(m, st, t0, force=(), log=print):
         sig = C.digest(sorted(want))                                     # a longer list for the same file is a reason to read it again
         if f.get("every") and seen.get("want") == sig and not seen.get("error") and seen.get("read", "") > (now() - timedelta(days=f["every"] - 0.5)).isoformat():
             continue                                                     # a quarterly release needs no daily look
+        signal.signal(signal.SIGALRM, too_slow)
+        signal.alarm(FILE_S)                                             # one slow file must never cost the whole day's run
         try:
             path, mark = download(k, f, seen.get("mark") if seen.get("want") == sig and not f.get("always") else None, tmp)
             n, old = 0, {}
@@ -225,6 +236,7 @@ def read_files(m, st, t0, force=(), log=print):
             files[k] = dict(files.get(k) or {}, at=now().isoformat(timespec="seconds"), error="%s %s" % (type(e).__name__, str(e)[:120]))
             log("%s: %s %s" % (k, type(e).__name__, str(e)[:120]))
         finally:
+            signal.alarm(0)
             if os.path.exists(tmp):
                 os.remove(tmp)
     return got
