@@ -48,4 +48,10 @@ async function round(name, query, from) {
 }
 await round('code', '?code=11111111-2222-4333-8444-555555555555', /used or too old/);
 await round('error', '#error=access_denied&error_description=Refused', /was not finished/);
+// The released file has fetched the newest screens by itself by now, and starts with them.
+const newest = await fetch('https://justhodl-dashboard-live.s3.amazonaws.com/data/desktop/phone/latest.json').then((r) => r.json()).then((j) => j.ui.version);
+sh(`am force-stop ${APP}`); sh(`am start -W -n ${APP}/.Main`); await wait(9000); sh(`am force-stop ${APP}`); sh(`am start -W -n ${APP}/.Main`); await wait(6000); shot('newest');
+const has = sh(`cat /data/data/${APP}/files/ui/*/ui.json`);
+check(has.includes(`"${newest}"`), `the installed app brought the newest screens by itself: ${newest} (it holds ${has.replace(/\s+/g, ' ').trim()})`);
+check(top().includes(APP) && !sh('logcat -d -b crash').includes(APP), 'and starts with them');
 console.log(bad.length ? '\nPROBLEMS\n' + bad.join('\n') : '\nall good'); process.exit(bad.length ? 1 : 0);
