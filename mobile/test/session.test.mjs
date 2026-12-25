@@ -17,3 +17,9 @@ test('Christmas week as he sees it in Chicago', () => {
   assert.equal(at('2027-07-14T14:30:00Z').open, true);
   assert.equal(at('2027-07-14T20:00:00Z').text, 'Closed, opens tomorrow 8:30 AM');
 });
+
+test('every hour and day on a screen names its zone, so a phone set to another one still shows Central time', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs'), dir = new URL('../ui/src/', import.meta.url), bad = [];
+  for (const f of [...readdirSync(dir), ...readdirSync(new URL('lib/', dir)).map((x) => 'lib/' + x)].filter((x) => /\.jsx?$/.test(x))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/toLocale(Date|Time)?String\([^;]{0,200}/g)) if ((m[1] || /month|hour|weekday/.test(m[0].slice(0, 90))) && !/timeZone/.test(m[0].slice(0, 90))) bad.push(f + ': ' + m[0].slice(0, 80));
+  assert.deepEqual(bad, []);
+});
