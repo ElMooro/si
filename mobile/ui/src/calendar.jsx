@@ -77,7 +77,7 @@ function Past({ p, unit, how }) {
     p.forEach((q, j) => { const X = 16 + j * W, y = Y(q.a), on = j === i, d = q.e == null ? 0 : q.a - q.e, good = how === 'good' ? d > 0 : d < 0; x.fillStyle = how === 'flat' || !d ? '#6aa8ff' : good ? '#2fdb93' : '#ff6076'; x.globalAlpha = on ? 1 : 0.5; x.beginPath(); x.roundRect(X + W * 0.16, Math.min(y, z), W * 0.68, Math.max(2, Math.abs(z - y)), 3); x.fill(); x.globalAlpha = 1; if (q.e != null) { x.fillStyle = '#f5f6fa'; x.fillRect(X + W * 0.06, Y(q.e) - 1, W * 0.88, 2); } });
     if (!near && lo < 0) { x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(16, z - 0.5, w - 32, 1); }
   };
-  return <><div style="display:flex;align-items:baseline;gap:10px;padding:0 18px 6px"><b class="n" style="font-size:22px;font-weight:660;letter-spacing:-.03em">{E.show(at.a, unit)}</b><span class="mut">{at.e != null ? 'expected ' + E.show(at.e, unit) : ''}</span><span class="mut" style="margin-left:auto">{new Date(at.d + 'T18:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
+  return <><div style="display:flex;align-items:baseline;gap:8px;padding:0 18px 6px;font-size:14.5px;white-space:nowrap"><b class="n" style="font-size:22px;font-weight:660;letter-spacing:-.03em">{E.show(at.a, unit)}</b><span class="mut">{at.e != null ? 'expected ' + E.show(at.e, unit) : ''}</span><span class="mut" style="margin-left:auto">{new Date(at.d + 'T18:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div>
     <Canvas draw={draw} h={() => 168} deps={[p, i]} onPointerDown={(e) => { const r = e.currentTarget.getBoundingClientRect(), j = Math.floor((e.clientX - r.left - 16) / geo.current); if (j >= 0 && j < p.length) { buzz(); set(j); } }} /></>;
 }
 

@@ -89,10 +89,13 @@ export async function dailyBars(sym) {
 }
 const SPAN = { '5m': [5, 'minute', 7], '15m': [15, 'minute', 30], '1h': [1, 'hour', 120] };
 const minutes = async (t, m, s, d) => toBars(await proxy(`ohlc?ticker=${enc(t.replace(/^([A-Z]+)-([A-Z])$/, '$1.$2'))}&mult=${m}&span=${s}&days=${d}`, { ttl: 60000, ms: 25000 }), { daily: false });
+// Only the market's own hours: a thin trade before the open or after the close is not the day.
+const OPEN = 570 * 60, LEN = { '5m': 300, '15m': 900, '1h': 3600 };
+const regular = (b, len) => b.filter((x) => { const q = x.time % DAY; return q + len > OPEN && q < endOf(x.time - q); });
 export async function insideDay(sym, m, s, d) {
   if (!FOLLOWS[sym]) return minutes(sym, m, s, d);
   const [b, own] = await Promise.all([minutes(FOLLOWS[sym], m, s, d), proxy(`yf-ohlc?symbol=${enc(sym)}&range=${d > 60 ? '1y' : d > 20 ? '3mo' : '1mo'}&nowarehouse=1`, { ttl: 60000 }).then((x) => toBars(x))]);
-  const close = new Map(own.map((x) => [x.time, x.close])), last = new Map(), reg = b.filter((x) => { const q = x.time % DAY; return q >= 570 * 60 && q < endOf(Math.floor(x.time / DAY) * DAY); });
+  const close = new Map(own.map((x) => [x.time, x.close])), last = new Map(), reg = regular(b, m * (s === 'hour' ? 3600 : 60));
   for (const x of reg) last.set(Math.floor(x.time / DAY) * DAY, x.close);
   let k = 0; const f = new Map(); for (const [t, c] of last) { if (close.has(t)) k = close.get(t) / c; if (k) f.set(t, k); }
   const first = [...f.values()][0]; if (!first) throw new Error('no scale');
@@ -112,11 +115,14 @@ export async function lineOf(sym, r) {
   const b = r === 'All' ? await y('max', '1mo') : r === '5Y' ? await y('5y', '1wk') : await y('1y'), end = b[b.length - 1].time, n = { '1M': 31, '6M': 184 }[r], l = n ? b.filter((x) => x.time >= end - n * DAY) : b;
   return { l: l.map((x) => ({ t: x.time, v: x.close })), base: l[0].close };
 }
+// Hours on the chart are his own: Central time is an hour behind New York all year.
 export async function barsFor(sym, iv) {
   if (SPAN[iv]) {
     const [m, s, d] = SPAN[iv];
-    if (FOLLOWS[sym]) return insideDay(sym, m, s, d);
-    return toBars(await proxy(`ohlc?ticker=${enc(sym.replace(/^([A-Z]+)-([A-Z])$/, '$1.$2'))}&mult=${m}&span=${s}&days=${d}`, { ttl: 60000, ms: 40000 }), { daily: false });
+    const his = (l) => l.map((x) => ({ ...x, time: x.time - 3600 }));
+    if (FOLLOWS[sym]) return his(await insideDay(sym, m, s, d));
+    const b = toBars(await proxy(`ohlc?ticker=${enc(sym.replace(/^([A-Z]+)-([A-Z])$/, '$1.$2'))}&mult=${m}&span=${s}&days=${d}`, { ttl: 60000, ms: 40000 }), { daily: false });
+    return his(kindOf(sym) === 'stock' ? regular(b, LEN[iv]) : b);
   }
   if (iv === '4h') return group(await barsFor(sym, '1h'), 4 * 3600);
   const all = await dailyBars(sym);

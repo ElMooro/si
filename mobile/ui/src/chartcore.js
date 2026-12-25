@@ -10,6 +10,7 @@ export const INDS = [
   ['vol', 'Volume'], ['ma', 'Averages 20, 50, 200'], ['ema', 'Fast averages 9, 21'], ['bb', 'Bollinger bands'], ['vwap', 'VWAP'], ['pat', 'Chart patterns'],
   ['rsi', 'RSI'], ['macd', 'MACD'], ['rs', 'Strength vs S&P 500'],
 ];
+const hour = (t) => new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: 'UTC', hour: 'numeric', ...(t % 3600 ? { minute: '2-digit' } : {}) });
 const LOWER = ['rsi', 'macd', 'rs'];
 const off = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
 
@@ -70,7 +71,7 @@ export class Chart {
     const add = (T, o, pane = 0) => { const s = this.c.addSeries(T, o, pane); this.series.push(s); return s; };
     const cl = bars.map((b) => b.close), big = Math.max(...cl.slice(-300).map(Math.abs), 0), prec = big >= 1 || !big ? 2 : big >= 0.01 ? 4 : 6;
     const fmt = { type: 'custom', minMove: 10 ** -prec, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(prec)) };
-    this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false } });
+    this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false, tickMarkFormatter: (t, k) => (k < 3 ? null : hour(t)) }, localization: { timeFormatter: (t) => new Date(t * 1000).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', ...(daily ? { year: 'numeric' } : {}) }) + (daily ? '' : ', ' + hour(t)) } });
     this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && view !== 'yoy') ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true });
     this.view = view === 'yoy' ? yoy(bars).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
     const v = this.view;
