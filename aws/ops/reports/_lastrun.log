@@ -1,4 +1,33 @@
-executing-against: 9a500323c19a63f331480e8d40749ec04a827fdd
-[19:42:36] done, findings sealed
+executing-against: b852515c6f9ae44dc5b7c4cb6d484593c7203bd8
+ops 17249 - the symbol engine goes back on
 
-→ Report written to aws/ops/reports/latest/ops_16030_engines_since_the_lock.md
+→ Report written to aws/ops/reports/latest/ops_17249_symdir_back_on.md
+Traceback (most recent call last):
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 185, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 97, in main
+    for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_17249_symdir_back_on.py", line 97, in <genexpr>
+    for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/paginate.py", line 272, in __iter__
+    response = self._make_request(current_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/paginate.py", line 360, in _make_request
+    return self._method(**current_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 659, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/botocore/client.py", line 1147, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.errorfactory.TooManyRequestsException: An error occurred (TooManyRequestsException) when calling the GetResources operation (reached max retries: 2): Too Many Requests
+❌ OPS-FAIL: aws/ops/STAGED/ops_17249_symdir_back_on.py
