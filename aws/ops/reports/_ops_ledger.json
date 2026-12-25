@@ -310,10 +310,10 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_17251_symdir_cost_watch.py": {
-   "commit": "8721b1d37d697f57df4da4e1aa360a136e6bf929",
-   "recorded_at": "2026-12-25T20:21:32Z",
-   "run_id": "51842247730",
-   "sha256": "cbfcabb86bb58cdf83d822b862549bbe210a78c3f2c0c6992aa22ccb173d3225",
+   "commit": "d08dcaf01fc10a6b9fdd728950e1b478a2e1df40",
+   "recorded_at": "2026-12-25T20:43:50Z",
+   "run_id": "51844818354",
+   "sha256": "b83c3ebbda753668847c27d57d84ef597c00bbafbcc3d4f19f3bbcd3b0086e13",
    "status": "success"
   },
   "aws/ops/STAGED/ops_17906_phone_update_asks.py": {
