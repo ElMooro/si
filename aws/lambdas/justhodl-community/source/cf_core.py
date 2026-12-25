@@ -23,7 +23,7 @@ HIDE_AT = 3                # this many people reported it: out of sight until th
 DAY_MOST = {"join": 300, "post": 600, "say": 8000}          # a whole day of everybody together: a flood stops here
 RULES = "2026-12"
 WHY = ("spam", "abuse", "advice", "other")
-LIMITS = {"post": (20, 86400), "say": (30, 60), "up": (60, 60), "answer": (60, 60), "report": (20, 3600), "rename": (10, 86400), "find": (30, 60)}
+LIMITS = {"post": (20, 86400), "say": (30, 60), "up": (60, 60), "answer": (60, 60), "report": (20, 3600), "rename": (10, 86400), "find": (30, 60), "trace": (40, 3600)}
 
 
 class No(Exception):
@@ -79,9 +79,10 @@ def recipe(v):
 
 
 class Floor:
-    def __init__(self, store, secret, owners=(), verify=None, fred=None, now=time.time):
+    def __init__(self, store, secret, owners=(), verify=None, fred=None, now=time.time, calendar=None, past=None):
         self.db, self.secret, self.owners = store, secret, {o.strip().lower() for o in owners if o.strip()}
         self.verify, self.fred, self.now = verify, fred or (lambda: None), now
+        self.calendar, self.past = calendar, past
 
     # ---------- the door ----------
     def handle(self, body, bearer=""):
@@ -580,6 +581,34 @@ class Floor:
         codes = [{"code": c["s"][:4] + "-" + c["s"][4:], "ends": c["ends"], "used": c.get("used")} for c in self.db.query(self.ns + "I", limit=200) if c["ends"] > self.now() * 1000 or c.get("used")]
         return {"joining": self.settings()["joining"], "codes": sorted(codes, key=lambda c: -c["ends"]), "total": (self.db.get(self.ns + "SET", "people") or {}).get("n", 0), "people": self.people(sorted(new, key=lambda p: not p.get("owner"))),
                 "reports": [{"id": r["s"], "by": n[r["by"]], "whose": n[r["whose"]], "why": r["why"], "text": r.get("text", ""), "at": r["at"]} for r in rep]}
+
+    # ---------- the owner's own reads ----------
+    def op_calendar(self, b):
+        """The economic calendar as it stands this minute."""
+        self.only_owner()
+        try:
+            return self.calendar(self.now())
+        except Exception as e:                               # the app then shows the day's own document
+            print("calendar not read:", type(e).__name__)
+            raise No(503, "calendar", "The live calendar did not answer. Try again in a moment.") from e
+
+    def op_release(self, b):
+        """What one US release showed each time since 2014: [day, actual, expected, before]."""
+        self.only_owner()
+        try:
+            return {"name": text(b.get("name"), 90, False), "past": (self.past() or {}).get(text(b.get("name"), 90, False), [])}
+        except Exception as e:
+            print("past not read:", type(e).__name__)
+            raise No(503, "past", "The record did not answer. Try again in a moment.") from e
+
+    def op_trace(self, b):
+        """What went wrong on the owner's phone: screen, step and message, nothing he typed. Gone by itself after three weeks."""
+        self.only_owner()
+        now, rows = int(self.now()), [x for x in (b.get("rows") or [])[:20] if isinstance(x, dict)]
+        rows = [{k: text(x.get(k), 400, False) for k in ("at", "kind", "where", "what")} for x in rows]
+        if rows:
+            self.db.put({"k": self.ns + "TRACE", "s": f"{now}-{secrets.token_hex(3)}", "app": text(b.get("app"), 60, False), "rows": rows, "ttl": now + 21 * 86400})
+        return {"ok": True}
 
     def op_find(self, b):
         self.only_owner()

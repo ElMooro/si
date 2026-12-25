@@ -29,8 +29,8 @@ TABLE = json.loads("""{"TableName": "justhodl-community", "BillingMode": "PAY_PE
 MAY = {"Version": "2012-10-17", "Statement": [
     {"Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:Query", "dynamodb:BatchGetItem", "dynamodb:BatchWriteItem", "dynamodb:ConditionCheckItem"],
      "Resource": [f"arn:aws:dynamodb:us-east-1:{ACCOUNT}:table/{FN}", f"arn:aws:dynamodb:us-east-1:{ACCOUNT}:table/{FN}/index/*"]},
-    {"Effect": "Allow", "Action": "ssm:GetParameter", "Resource": f"arn:aws:ssm:us-east-1:{ACCOUNT}:parameter{CONFIG}"},
-    {"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::justhodl-dashboard-live/data/x-post/fred-rights.json"},
+    {"Effect": "Allow", "Action": "ssm:GetParameter", "Resource": [f"arn:aws:ssm:us-east-1:{ACCOUNT}:parameter{CONFIG}", f"arn:aws:ssm:us-east-1:{ACCOUNT}:parameter/justhodl/fmp/api-key"]},
+    {"Effect": "Allow", "Action": "s3:GetObject", "Resource": ["arn:aws:s3:::justhodl-dashboard-live/data/x-post/fred-rights.json", "arn:aws:s3:::justhodl-dashboard-live/release-history/us.json.gz"]},
     {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"], "Resource": f"arn:aws:logs:us-east-1:{ACCOUNT}:log-group:/aws/lambda/{FN}*"}]}
 WHO = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole", "Condition": {"StringEquals": {"aws:SourceAccount": ACCOUNT}}}]}
 

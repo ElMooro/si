@@ -9,6 +9,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "source")]
+import cf_cal as K  # noqa: E402
 import cf_core as C  # noqa: E402
 import cf_open as O  # noqa: E402
 import cf_rights as R  # noqa: E402
@@ -399,8 +400,49 @@ def table(ddb):
     return Dynamo(spec["TableName"], ddb)
 
 
+def calendar_rows(day):
+    """A calendar shaped like the provider's around one day (UTC): out this morning, due today, tomorrow and next week."""
+    at = lambda d, t: f"{(day + dt.timedelta(d)).isoformat()} {t}:00"
+    R = lambda d, t, c, e, i, p, x, a, u="%": {"date": at(d, t), "country": c, "event": e, "impact": i, "previous": p, "estimate": x, "actual": a, "unit": u}
+    return [R(-1, "13:30", "US", "Durable Goods Orders MoM (Nov)", "High", 0.1, -0.6, -1.6), R(-1, "13:30", "US", "Core PCE Price Index MoM (Nov)", "High", 0.3, 0.2, 0.2), R(-1, "13:30", "US", "PCE Price Index YoY (Nov)", "Medium", 3.9, 3.7, 3.8),
+            R(0, "13:30", "US", "Initial Jobless Claims (Dec/19)", "High", 187, 190, 181, "K"), R(0, "13:30", "US", "Continuing Jobless Claims (Dec/12)", "High", 1671, 1695, 1652, None),
+            R(0, "23:58", "US", "FOMC Minutes", "High", None, None, None, None), R(0, "23:50", "JP", "Industrial Production MoM (Nov)", "Medium", 1.4, 0.5, None),
+            R(1, "13:30", "US", "Goods Trade Balance (Nov)", "High", -149.7, -0.16, None, "B"), R(1, "20:30", "US", "CFTC Gold Speculative net positions", "Medium", 168.6, None, None, "K"),
+            R(2, "13:30", "US", "Non Farm Payrolls (Dec)", "High", -6, 60, None, "K"), R(2, "13:30", "US", "Unemployment Rate (Dec)", "High", 4, 4.1, None), R(2, "13:30", "US", "Average Hourly Earnings MoM (Dec)", "Medium", 0.2, 0.3, None), R(2, "13:30", "US", "Participation Rate (Dec)", "Medium", 61.8, None, None),
+            R(5, "13:30", "US", "Inflation Rate YoY (Dec)", "High", 3.4, 3.3, None), R(5, "13:30", "US", "Core Inflation Rate MoM (Dec)", "High", 0.3, 0.3, None), R(6, "19:00", "US", "Fed Interest Rate Decision", "High", 3.75, 3.5, None), R(7, "10:00", "EA", "GDP Growth Rate QoQ (Q4)", "High", 0.2, 0.3, None),
+            R(3, "10:00", "FR", "Business Confidence", "High", 1, 1, None), R(3, "10:00", "DE", "Small one", "Low", 1, 1, None), {"date": "", "country": "US", "event": "No day", "impact": "High"}]
+
+
+def calendar():
+    day = dt.datetime.fromtimestamp(T0, dt.timezone.utc).date()
+    asked = []
+    got = K.fetch("k-1", T0, lambda u: asked.append(u) or calendar_rows(day) + calendar_rows(day))
+    assert len(got["rows"]) == 17 and got["at"] == int(T0 * 1000), len(got["rows"])
+    assert got["rows"] == sorted(got["rows"], key=lambda r: r[0]) and {r[1] for r in got["rows"]} == {"US", "JP", "EA"}
+    assert f"from={day - dt.timedelta(K.BACK)}" in asked[0] and "apikey=k-1" in asked[0]
+    for empty in ([], {"Error Message": "no"}, None):
+        try:
+            K.fetch("k", T0, lambda u: empty)
+        except ValueError:
+            continue
+        raise AssertionError("an empty answer is not a calendar")
+    w = World(Memory())
+    w.floor.calendar, w.floor.past = lambda now: got, lambda: {"Retail Sales MoM": [["2026-11-17", 0.4, 0.3, 0.1]]}
+    w.join("owner")
+    w.do("owner", "joining", mode="open")
+    w.join("ana", agree=C.RULES)
+    assert w.do("owner", "calendar")["rows"][0][1] == "US" and w.do("owner", "release", name="Retail Sales MoM")["past"][0][1] == 0.4 and w.do("owner", "release", name="None such")["past"] == []
+    assert [w.no(403, "ana", op) for op in ("calendar", "release", "trace")] == ["owner"] * 3
+    w.floor.calendar = lambda now: 1 / 0
+    assert w.no(503, "owner", "calendar") == "calendar"
+    assert w.do("owner", "trace", app="2.0.16", rows=[{"at": "today", "kind": "error", "what": "x" * 900, "typed": "never kept"}])["ok"]
+    kept = w.db.query("TRACE", limit=5)
+    assert len(kept) == 1 and len(kept[0]["rows"][0]["what"]) == 400 and "typed" not in kept[0]["rows"][0] and kept[0]["ttl"] > w.t
+
+
 if __name__ == "__main__":
     rights()
+    calendar()
     on("memory", Memory())
     try:
         import boto3
