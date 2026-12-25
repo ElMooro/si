@@ -379,6 +379,13 @@
    "sha256": "a01c124fb9bf3a83f0605494ab01ded63051c45eefd61952e419bb55a75949bc",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_18600_the_phone_moved_over.py": {
+   "commit": "5d00586afc8622dc0534512d9e33103fae8d69ea",
+   "recorded_at": "2026-12-25T23:29:26Z",
+   "run_id": "51863984125",
+   "sha256": "d5449e6274fdc7ece777560a89ae9983c10a8755e41fc0d5c29d50b4bdb5db91",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7352_cloudflare_radar_token.py": {
    "commit": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
    "recorded_at": "2026-12-10T23:04:57Z",
