@@ -311,7 +311,8 @@ def world(fns, limit=500, actual=100.0, alarm="OK", durations=None, daily=20.0, 
 def set_control(w, **kw):
     # The suite is pinned to the 1st of the month and FakeBudgets answers THIS month's actual, so the v1.5.3
     # stale-budget guard is off by default; test_month_rollover_with_a_stale_budget_figure_does_not_refreeze turns it on.
-    c = {"mode": "enforce", "thresholds": {"budget_rollover_days": 0}}
+    # and "one dear look stays off" (v1.9.0) has a test of its own; the older tests are about the 6 h holds.
+    c = {"mode": "enforce", "thresholds": {"budget_rollover_days": 0, "anom_perm_usd": 1e9}}
     c.update(kw)
     w["s3"].put_object(Bucket="b", Key=gov.PREFIX + "control.json", Body=json.dumps(c).encode())
 
@@ -330,8 +331,10 @@ def test_thresholds_mid_month():
     now = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
     th = core.thresholds(500, 300, now, 20, 5, core.merged_cfg())
     check(abs(th["days_left"] - 14.5) < 0.01, "days_left 14.5 on Nov 16 noon")
-    check(abs(th["freeze_at"] - 397.5) < 0.01, "freeze line = 500 - (5*14.5 + 20 + 10) = 397.5")
-    check(abs(th["brake_at"] - 357.5) < 0.01, "brake line 40 below freeze")
+    check(abs(th["freeze_at"] - 407.5) < 0.01, "freeze line = 500 - (5*14.5 + 20/2 + 10) = 407.5")
+    check(abs(th["brake_at"] - 387.5) < 0.01 and th["steps"] == [387.5, 394.17, 400.83], "one normal day below it, in three steps")
+    late = core.thresholds(500, 300, datetime(2026, 11, 30, 18, 0, tzinfo=timezone.utc), 20, 5, core.merged_cfg())
+    check(abs(late["freeze_at"] - late["brake_at"] - 5) < 0.01, "in the last hours the steps sit closer: nothing is paused for money the month cannot cost any more")
     check(not th["cap_at_risk_even_frozen"], "freezing now keeps the month under the cap")
 
 
@@ -354,10 +357,24 @@ def test_decide():
     check(core.decide("FREEZE", 450, th, 500, cfg, suppressed=True)[0] == "NORMAL", "operator suppression wins")
 
 
-def test_rank_and_runaway():
+def test_pause_order_and_runaway():
     cfg = core.merged_cfg()
-    picks = core.rank_brake_targets({"a": 10, "b": 5, "c": 3, "d": 1, "e": 0.01}, {"b"}, cfg, always=("x", "b"))
-    check(picks == ["a", "c", "x"], "brake picks top spenders to 80%%, skips exempt, adds always-list (%s)" % picks)
+    order = gov.pause_order()
+    group = lambda n: core.pause_group("justhodl-" + n, order)
+    for n in ("symdir", "chart-data", "polygon-eod", "asset-picker", "pick-models", "best-setups", "katlin", "investor-styles", "daily-report-v3", "morning-intelligence", "econ-calendar", "smart-money-footprints",
+              "bank-factors", "fmp-walker", "search-library", "buy-check", "sell-rules", "regime-board", "equity-research"):
+        check(group(n) == 3, "%s is paused last" % n)
+    for n in ("bank-histories", "imf-full", "transcript-indexer", "research-backtest", "sec-bulk", "eia-bank", "fred-tag-crawler", "engine-registry"):
+        check(group(n) == 1, "%s is background work, paused first" % n)
+    check(group("labor-leading") == 2 and core.pause_group("something-else", order) == 2, "an engine nobody listed is in the middle")
+    fleet = ["justhodl-symdir", "justhodl-imf-full", "justhodl-labor-leading", "justhodl-dr-snapshot"]
+    check(core.pause_targets(fleet, {"justhodl-dr-snapshot"}, order, 1, ("x",)) == ["justhodl-imf-full", "x"], "step 1: background and the always-list, never an exempt one")
+    check(core.pause_targets(fleet, set(), order, 3)[-1] == "justhodl-symdir", "step 3 ends with the charts")
+    names = [p.name for p in HERE.parents[1].iterdir() if p.is_dir()]
+    n = [sum(1 for x in names if core.pause_group(x, order) == g) for g in (1, 2, 3)]
+    check(min(n) > 60, "every step pauses a real part of the fleet (%s)" % n)
+    unused = [p for k in ("first", "last") for p in order[k] if not __import__("fnmatch").filter([x[9:] if x.startswith("justhodl-") else x for x in names], p)]
+    check(len(unused) <= 6, "the list names engines that exist (%s)" % unused)
     run = core.runaway_functions({"loop": 300, "coord": 80, "ok": 1}, 20, {"coord"}, cfg)
     check(run == ["loop"], "fuse picks the runaway, never an exempt function")
     check(core.runaway_functions({"a": 25, "b": 1}, 20, set(), cfg) == [], "no fuse while the fleet is near normal")
@@ -1062,11 +1079,11 @@ def test_sim_slow_write_storm_needs_two_looks():
     w = world(FLEET, limit=600, actual=100, daily=8.0)
     set_control(w)
     try:
-        with_looks([look(beta=6.0), look(beta=6.0)])
+        with_looks([look(beta=3.0), look(beta=3.0)])
         out = ticks(w, "2026-10-10T00:07:00", 1)
-        check(out["s3_live"]["suspects"] == ["justhodl-beta"] and w["lambda"].fns["justhodl-beta"]["reserved"] == 1, "$6 an hour once: watched")
+        check(out["s3_live"]["suspects"] == ["justhodl-beta"] and w["lambda"].fns["justhodl-beta"]["reserved"] == 1, "$3 an hour once: watched")
         out = ticks(w, "2026-10-10T01:07:00", 1)
-        check(out["s3_live"]["held"] == ["justhodl-beta"], "$6 an hour twice: held")
+        check(out["s3_live"]["held"] == ["justhodl-beta"], "$3 an hour twice: held")
     finally:
         gov.sl, gov.now_utc = sl, (lambda: PINNED)
 
@@ -1706,6 +1723,136 @@ def test_trigger_breach_in_monitor_mode_records_but_holds_nothing():
     r = gov.lambda_handler({"action": "trigger_breach", "breach_id": doc["id"]}, Context())
     check(r["status"] == "monitored" and not w["lambda"].puts and w["dynamodb"].items[doc["id"]]["status"]["S"] == "monitored",
           "monitor mode: nothing held, record marked monitored (%s)" % json.dumps(r))
+
+
+def test_one_dear_look_stays_off_until_released():
+    w = world(FLEET, limit=400, actual=100, daily=8.0)
+    set_control(w, thresholds={"budget_rollover_days": 0})
+    try:
+        with_looks([look(alpha=0.4), look(beta=45.0)] + [look()] * 9)
+        ticks(w, "2026-10-10T00:07:00", 10)
+        st = state_of(w)
+        check(w["lambda"].fns["justhodl-beta"]["reserved"] == 0 and st["ledger"]["lambda:justhodl-beta"]["stage"] == "CAP", "$45 in one look: off, and not back after 6 hours")
+        check("justhodl-alpha" not in {e["id"] for e in st["ledger"].values()}, "nobody else is touched")
+    finally:
+        gov.sl, gov.now_utc = sl, (lambda: PINNED)
+
+
+# ------------------------------------------------------------- v1.9.0: whole months at the $400 limit, hour by hour --
+class MonthCE(FakeCE):
+    """The bill as AWS shows it: every dollar appears 18 hours after it was spent."""
+    def __init__(self, sim):
+        super().__init__()
+        self.sim = sim
+
+    def get_cost_and_usage(self, TimePeriod, Granularity, Metrics, GroupBy=None, **kw):
+        r = super().get_cost_and_usage(TimePeriod, Granularity, Metrics, GroupBy, **kw)
+        for item in r["ResultsByTime"]:
+            item["Total"]["UnblendedCost"]["Amount"] = str(self.sim.billed_day(item["TimePeriod"]["Start"]))
+            if GroupBy and GroupBy[0].get("Key") == "USAGE_TYPE":
+                item["Groups"] = [{"Keys": ["TimedStorage-ByteHrs"], "Metrics": {"UnblendedCost": {"Amount": str(self.sim.fixed)}}}]
+        return r
+
+
+class Month:
+    """engines: {name: USD a day of Lambda}; writes: {name: USD a day of bucket requests}; fixed: storage, downloads and small services a day, which
+    nothing stops; late: a fee booked on the last day.  storm(t) -> {name: USD a DAY} on top."""
+    LAG_H, ALARM_MS = 18, 10e6                              # justhodl-runaway-duration (ops 17245)
+
+    def __init__(self, start, spent, engines, writes=None, fixed=4.24, usual=13.0, late=26.5, storm=None, first=None):
+        self.t0, self.spent, self.engines, self.writes = datetime.fromisoformat(start).replace(tzinfo=timezone.utc), spent, engines, writes or {}
+        self.fixed, self.usual, self.late, self.storm = fixed, usual, late, storm or (lambda t: {})
+        self.hours = []                                     # [(when, USD)]
+        self.log = []
+        names = {"justhodl-" + n: {} for n in set(engines) | set(self.writes) | {"spend-governor", "guardrail-notify"}}
+        self.w = world(names, limit=400, actual=spent)
+        set_control(self.w, thresholds={"budget_rollover_days": 0, "support_month_usd": 29}, fuse_interval_h=1)
+        self.w["ce"] = MonthCE(self)
+        self.usd_h = 3600 * 0.5 * 0.0000166667              # what an hour of one 512 MB copy costs
+
+    def billed_day(self, day):
+        d = datetime.fromisoformat(day).replace(tzinfo=timezone.utc)
+        if d < self.t0.replace(hour=0, minute=0):
+            return self.usual if d.month != self.t0.month or self.t0.day == 1 else self.spent / (self.t0.day - 1 + self.t0.hour / 24.0)
+        seen = sum(u for t, u in self.hours if t.date() == d.date() and t <= self.now - timedelta(hours=self.LAG_H))
+        return seen + (self.spent / (self.t0.day - 1 + self.t0.hour / 24.0) * self.t0.hour / 24.0 if d.date() == self.t0.date() and self.t0.day > 1 else 0.0)
+
+    def run(self):
+        fns, cw = self.w["lambda"].fns, self.w["cloudwatch"]
+        t = self.t0
+        out = None
+        while t.month == self.t0.month:
+            self.now = t
+            on = lambda n: fns["justhodl-" + n].get("reserved") != 0
+            extra = self.storm(t)
+            rate = {n: (self.engines.get(n, 0.0) + extra.get(n, 0.0)) for n in set(self.engines) | set(extra) if on(n)}
+            puts = {n: u / 24.0 for n, u in self.writes.items() if on(n)}
+            cw.timeline.append((t, {"justhodl-" + n: u / 24.0 / self.usd_h * 3600 * 1000 for n, u in rate.items() if u}))
+            del cw.timeline[:-40]
+            self.hours.append((t, sum(rate.values()) / 24.0 + sum(puts.values()) + self.fixed / 24.0))
+            if sum(cw.timeline[-1][1].values()) / 12.0 > self.ALARM_MS:       # the alarm: three hot 5-minute points, then a notice
+                gov.now_utc = lambda t=t: t + timedelta(minutes=20)
+                gov.lambda_handler(alarm_record("justhodl-runaway-duration"), Context())
+                off = {n: u for n, u in rate.items() if not on(n)}
+                self.hours[-1] = (t, self.hours[-1][1] - sum(off.values()) / 24.0 * 40 / 60)
+                cw.timeline.append((t + timedelta(minutes=20), {k: v for k, v in cw.timeline[-1][1].items() if k[9:] not in off}))
+            t += timedelta(hours=1)
+            self.now = t
+            if t.month != self.t0.month:
+                break
+            total = self.spent + sum(u for _, u in self.hours)
+            self.w["budgets"].actual = self.spent + sum(u for h, u in self.hours if h <= t - timedelta(hours=self.LAG_H))
+            gov.sl = types.SimpleNamespace(measure=lambda *a, _p=dict(puts), **k: look(out_gb=0.3, **{n: u for n, u in _p.items()}), strikes=sl.strikes, USD_WRITE=sl.USD_WRITE, USD_ARCHIVE=sl.USD_ARCHIVE)
+            gov.now_utc = lambda t=t: t + timedelta(minutes=7)
+            out = gov.lambda_handler({"action": "tick"}, Context())
+            self.log.append((t, round(total, 1), out["stage"], state_of(self.w).get("brake_step") or 0))
+        self.off = sorted(n for n in self.engines if fns["justhodl-" + n].get("reserved") == 0)
+        self.total = self.spent + sum(u for _, u in self.hours) + self.late
+        gov.sl, gov.now_utc = sl, (lambda: PINNED)
+        return self
+
+
+NORMAL_ENGINES = {"imf-full": 0.5, "eia-bank": 0.4, "research-papers": 0.3, "labor-leading": 0.5, "consumer-pulse": 0.4, "chart-data": 0.3, "asset-picker": 0.4, "daily-report-v3": 0.3}
+NORMAL_WRITES = {"bank-histories": 0.8, "labor-leading": 0.4, "chart-data": 0.8, "asset-picker": 1.0}
+
+
+def quiet(fn):
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn()
+
+
+def test_month_december_at_the_present_pace_pauses_nothing():
+    m = quiet(Month("2026-12-25T17:00:00", 275.8, NORMAL_ENGINES, NORMAL_WRITES).run)
+    check(m.total < 400 and not m.off and {x[2] for x in m.log} == {"NORMAL"}, "the rest of December at today's pace: $%.0f with the support fee, nothing paused" % m.total)
+
+
+def test_month_creep_pauses_background_first_and_charts_last():
+    big = {n: u * 5.5 for n, u in NORMAL_ENGINES.items()}
+    m = quiet(Month("2026-12-25T17:00:00", 275.8, big, NORMAL_WRITES).run)
+    steps = [x[3] for x in m.log]
+    check(m.total < 400, "every engine at 5.5 times its cost for the rest of the month: $%.0f, under $400" % m.total)
+    check(steps == sorted(steps) and 1 in steps and "imf-full" in m.off, "paused in steps, background first (%s, off: %s)" % (sorted(set(steps)), m.off))
+    check("chart-data" not in m.off or max(steps) == 3 or m.log[-1][2] == "FREEZE", "charts and picks only at the last step")
+
+
+def test_month_storms_of_every_size_stay_under_400():
+    def at(day, hour, name, usd_day, days=9.0):
+        t1 = datetime(2026, 12, day, hour, tzinfo=timezone.utc)
+        return lambda t: {name: usd_day} if t1 <= t < t1 + timedelta(days=days) else {}
+    for what, storm in (("an engine burning $60 an hour", at(28, 3, "imf-full", 1440.0)), ("the symbol engine at its December 25 rate", at(26, 12, "chart-data", 119.0)),
+                        ("a slow leak of $2.40 an hour", at(26, 0, "labor-leading", 57.6)), ("one of $15 a day that no fuse sees", at(26, 0, "consumer-pulse", 15.0)),
+                        ("$60 an hour on the last day", at(31, 5, "eia-bank", 1440.0))):
+        m = quiet(Month("2026-12-25T17:00:00", 275.8, NORMAL_ENGINES, NORMAL_WRITES, storm=storm).run)
+        check(m.total < 400, "%s: the month ends at $%.0f (stage %s, off: %s)" % (what, m.total, m.log[-1][2], ", ".join(m.off) or "nothing"))
+
+
+def test_month_january_from_the_first():
+    m = quiet(Month("2027-01-01T00:00:00", 0.0, NORMAL_ENGINES, NORMAL_WRITES, late=29.0).run)
+    check(m.total < 400 and not m.off, "January at a normal pace: $%.0f, nothing paused" % m.total)
+    m = quiet(Month("2027-01-01T00:00:00", 0.0, {n: u * 4 for n, u in NORMAL_ENGINES.items()}, NORMAL_WRITES, late=29.0).run)
+    check(m.total < 400 and any(x[3] == 1 for x in m.log), "January with every engine at four times its cost: $%.0f, %d of %d engines off at the end, stage %s" % (m.total, len(m.off), len(NORMAL_ENGINES), m.log[-1][2]))
 
 
 if __name__ == "__main__":

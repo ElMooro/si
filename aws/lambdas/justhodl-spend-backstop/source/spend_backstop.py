@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The second guard on the $600 month, run outside AWS (GitHub, every hour: .github/workflows/spend-backstop.yml).  2026-12-24, Khalid:
-"make sure ... no anomaly would ever drive my monthly spending above the $600 max budget".
+"""The second guard on the $400 month, run outside AWS (GitHub, every hour: .github/workflows/spend-backstop.yml).  2026-12-24, Khalid:
+"make sure ... no anomaly would ever drive my monthly spending above the ... max budget"; 2026-12-25: "lock spending under $400".
 
 The spend governor lives inside the account it guards, sees one region and may not touch the bucket's public access.  This run
 covers exactly those gaps, with the same readings and the same kind of holds:
@@ -8,14 +8,14 @@ covers exactly those gaps, with the same readings and the same kind of holds:
   1. The governor itself.  No tick for more than 2.2 hours -> it is asked to run; if it still does not, its own code runs HERE, on the
      same state, so a brake or freeze that is due still happens.  Its switches (mode, schedule, alarm line) are checked every time.
   2. Downloads.  What left the live bucket for the internet since the last look (s3_live.py, access log, $0.09 a GB).  An ordinary DAY is
-     8-40 GB.  30 GB an hour twice in a row, or 100 GB at once, trips: one address behind most of it is denied; if it is many, or it goes
+     8-40 GB.  30 GB an hour twice in a row, or 60 GB at once, trips: one address behind most of it is denied; if it is many, or it goes
      on, the bucket's public reads are closed.  Engines keep running.  It opens again by itself after 6 hours; the third time in a month
      it stays closed until someone opens it (--open).
   3. Other regions.  Nothing of ours runs outside us-east-1 (and the backup copies in us-west-2).  A function found anywhere else is set
      to zero and reported.
 
   4. The database.  AWS bills it by the read and write and only root may put a ceiling on a table, so a loop there would show a day late.
-     Its own meters are read every hour: $2 an hour is reported once a day; $10 an hour twice, or $25 at once, freezes the fleet
+     Its own meters are read every hour: $1 an hour is reported once a day; $5 an hour twice, or $12 at once, freezes the fleet
      (ordinary: a few cents a day).  The governor lifts nothing by itself after that: run its restore once the loop is found.
 
 GitHub starts an "hourly" job only every 4 to 8 hours (measured 2026-12-24), so checks 2 and 4 run inside AWS every hour as well: the engine
@@ -51,9 +51,9 @@ ACCOUNT, HOME, GOVERNOR = "857687956942", "us-east-1", "justhodl-spend-governor"
 TOPIC = "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts"
 SID = "SpendBackstopDownloads"
 STATE, FLOW, INSIDE = "backstop.json", "backstop-flow.json", "justhodl-spend-backstop"      # its own notes; the notes of checks 2 and 4
-STALE_H, RATE_GB_H, HARD_GB, COOLDOWN_H, MAX_MONTH, ONE_ADDRESS = 2.2, 30.0, 100.0, 6.0, 3, 0.6
+STALE_H, RATE_GB_H, HARD_GB, COOLDOWN_H, MAX_MONTH, ONE_ADDRESS = 2.2, 30.0, 60.0, 6.0, 3, 0.6
 USD_DB_WRITE, USD_DB_READ = 0.625e-6, 0.125e-6                    # a DynamoDB on-demand write / read unit
-DB_SAY_H, DB_RATE_H, DB_HARD = 2.0, 10.0, 25.0
+DB_SAY_H, DB_RATE_H, DB_HARD = 1.0, 5.0, 12.0
 REGIONS = ("us-east-2", "us-west-1", "us-west-2", "ca-central-1", "sa-east-1", "eu-west-1", "eu-west-2", "eu-west-3", "eu-central-1", "eu-north-1",
            "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3")
 

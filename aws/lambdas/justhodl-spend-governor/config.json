@@ -9,9 +9,9 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/justhodl-spend-governor-role",
-  "description": "v1.8.0 - $600 cap (budget JustHodl-Monthly-Hard-Cap-600): brake/freeze, runaway + diffuse fuses, $50/month per-engine kill switch, sentinels, storage fuse, hourly bucket watch, log fuse, service lines, trigger-cap shutdown",
+  "description": "v1.9.0 - $400 cap (budget JustHodl-Monthly-Hard-Cap-400): engines paused in three steps, charts and picks last, then everything; runaway + diffuse fuses, $50/month per-engine kill switch, sentinels, storage fuse, hourly bucket watch, log fuse, service lines, trigger-cap shutdown",
   "env": {
-    "BUDGET_NAME": "JustHodl-Monthly-Hard-Cap-600",
+    "BUDGET_NAME": "JustHodl-Monthly-Hard-Cap-400",
     "STATE_BUCKET": "justhodl-ops-private-857687956942",
     "ALERT_TOPIC_ARN": "arn:aws:sns:us-east-1:857687956942:justhodl-fleet-alerts",
     "ACCOUNT_ID": "857687956942",

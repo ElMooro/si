@@ -1,0 +1,22 @@
+{
+ "why": "Khalid, 2026-12-25: lock spending under $400. When a month heads past the limit, engines are paused in three steps, only as far as needed; charts, picks and daily pages go last. Names are without justhodl-; * matches anything; last wins over first; everything in neither list is the middle step.",
+ "first": [
+  "*-full", "*-walker", "*-crawler", "*-catalog", "*census*", "*-harvest", "*-harvester", "*-history", "*-history-bank", "*-histories", "hist-*", "history-*", "*-backtest*", "*-audit*", "*-registry",
+  "*-inventory", "*-interpreter", "*-calibrator", "*-calibrators", "calibration-*", "*-prewarm", "*-extractor", "*-dashboard", "backfill-*", "research-*", "engine-*", "signal-genealogy", "signal-halflife",
+  "signal-optimizer", "signal-orthogonality", "self-*", "llm-*", "miss-*", "transcript-*", "tv-notes-*", "provider-*", "worldbank-*", "bis-*", "cb-*", "warm-bridge", "src-mirror", "source-map",
+  "sec-bulk", "sec-datasets", "sec-midas*", "edgar-*", "eia-*", "polygon-bank", "national-stats", "institutions", "stock-compare", "tradingview", "uspto-patents", "patent-velocity", "shadow-lab",
+  "edge-discovery", "dep-graph", "ab-test", "meta-improver", "methodology-scout", "page-ai*", "ai-website-synthesis", "ai-brief*", "public-archive-index", "synthetic-monitor", "symbology-master",
+  "wl-*", "feed-*", "gov-sources", "sdmx-walker", "te-*", "usgov-direct", "usaspending", "flow-lookthrough", "data-census", "tool-verdicts", "weekly-ai-review", "loadings-*"
+ ],
+ "last": [
+  "symdir*", "search-library", "symbol-*", "chart-*", "technical-overlays", "polygon-today", "polygon-eod", "us-eod", "polygon-full", "exchange-bars", "exchange-breadth", "tv-bars", "market-map", "top-band",
+  "market-tape", "intraday-pulse", "live-pulse", "fmp-bank", "fmp-walker", "bank-factors", "reference-shelf", "direct-sources", "fred-cache", "data-library", "world-indices",
+  "equity-research", "stock-analyzer", "stock-xray", "ticker-360", "stock-valuations", "watchlist", "ask", "ask-desk", "ai", "ai-chat", "door-relay",
+  "asset-picker", "asset-performance", "pick-models", "investor-styles", "best-*", "katlin", "bottom", "fortress", "leaders", "strength", "campaign-scan", "master-*", "combined-score", "buy-check",
+  "sell-rules", "conviction-engine", "top-signals", "bottom-signals", "decision-desk", "desk-*", "portfolio*", "risk-engine", "risk-gate", "risk-regime", "regime-board", "regime-map", "smart-money-*",
+  "thesis-engine", "signal-logger", "signal-board", "outcome-checker", "quant-tools", "proven-*", "beta-leaders", "gamma-vol", "systematic-flows", "crowding-board", "event-desk", "sector-*", "allocator",
+  "daily-*", "daily-report-v3", "morning-*", "my-brief", "econ-calendar", "macro-calendar", "news-wire", "finviz-news", "early-warning", "earnings-calls", "earnings-tracker", "canary-warroom",
+  "repo", "repo-market", "auction-*", "treasury-buyers", "fed-buying", "dollar-desk", "credit-before-equity", "bond-warroom", "plumbing-gauges", "global-markets", "global-flow-desk", "flow-dates",
+  "world-curves", "em-baskets", "retail-flow", "crypto-pressure", "etf-holdings", "etf-universe", "etf-bank", "alert-*", "health-monitor", "scheduler"
+ ]
+}

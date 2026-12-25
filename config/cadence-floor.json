@@ -7,12 +7,12 @@
   {
    "kind": "sched",
    "name": "justhodl-spend-backstop-hourly",
-   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above $600): downloads and database use must be looked at every hour or a flood runs for a day. GitHub's own timer fires only every 4 to 8 hours. About 24 runs of under a minute a day (<$0.02/day)."
+   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above the limit, $400 since Dec 25): downloads and database use must be looked at every hour or a flood runs for a day. GitHub's own timer fires only every 4 to 8 hours. About 24 runs of under a minute a day (<$0.02/day)."
   },
   {
    "kind": "sched",
    "name": "justhodl-spend-governor-tick",
-   "why": "Control plane, not an engine: the $600 cap, the runaway fuse and the daily drift check must be evaluated at least hourly or a storm runs for a day before anything reacts. About 24 small invocations a day (<$0.20/day)."
+   "why": "Control plane, not an engine: the $400 cap, the runaway fuse and the daily drift check must be evaluated at least hourly or a storm runs for a day before anything reacts. About 24 small invocations a day (<$0.20/day)."
   },
   {
    "kind": "sched",
@@ -33,7 +33,7 @@
   },
   {
    "file": "spend-backstop.yml",
-   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above $600): the hourly check from outside AWS that the spend governor is alive, that downloads from the bucket are normal and that nothing runs in another region. Starts no engine; costs nothing but a few hundred S3 reads a run (under $0.20 a month)."
+   "why": "Control plane, not an engine (Khalid, 2026-12-24: no anomaly may push a month above the limit, $400 since Dec 25): the hourly check from outside AWS that the spend governor is alive, that downloads from the bucket are normal and that nothing runs in another region. Starts no engine; costs nothing but a few hundred S3 reads a run (under $0.20 a month)."
   },
   {
    "file": "governor-alerts.yml",

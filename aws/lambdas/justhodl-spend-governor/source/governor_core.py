@@ -9,9 +9,10 @@ So the governor works on lines computed BELOW the cap:
 
     reserve   = residual/day x days_left + baseline/day x lag_days + safety
     freeze_at = cap - reserve                    (floored at min_freeze_fraction x cap)
-    brake_at  = freeze_at - max(brake_gap_usd, baseline/day x brake_gap_days)
+    brake_at  = freeze_at - max(brake_gap_usd, baseline/day x brake_gap_days), narrower in a month's last days
 
-  * BRAKE  (MTD >= brake_at):  shed the most expensive load (top Lambda spenders, SageMaker, EC2/RDS...)
+  * BRAKE  (MTD >= brake_at):  v1.9.0: engines are paused in three steps between the two lines (pause_order.json): background
+                               work first, then the ordinary engines, charts, picks and daily pages last; SageMaker, EC2/RDS... at once
   * FREEZE (MTD >= freeze_at): throttle everything except a small exempt set
   * FUSE   (any time):         a runaway function (guard alarm in ALARM and the function alone burning
                                >= runaway_fn_usd_day) is throttled within the hour, cap or no cap
@@ -22,17 +23,18 @@ Once BRAKE/FREEZE is entered it holds until the month rolls over, the cap is RAI
 releases it - never because the moving lines drift (that would flap).  FUSE entries are only lifted
 by an operator, because the 1st of the month does not fix a runaway.
 """
+import fnmatch
 from datetime import datetime, timedelta, timezone
 
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 STAGES = ("NORMAL", "BRAKE", "FREEZE")
 LEVEL = {s: i for i, s in enumerate(STAGES)}
 
 DEFAULTS = {
-    "lag_days": 1.0,              # spend already incurred but not yet in billing data
+    "lag_days": 0.5,              # what no meter sees yet (Lambda and the bucket are metered hourly: unbilled_extra)
     "safety_usd": 10.0,           # flat margin under the cap
-    "brake_gap_usd": 40.0,        # brake at least this far below the freeze line ...
-    "brake_gap_days": 2.0,        # ... or this many days of baseline spend, whichever is larger
+    "brake_gap_usd": 15.0,        # brake at least this far below the freeze line ...
+    "brake_gap_days": 1.0,        # ... or this many days of baseline spend, whichever is larger
     "min_freeze_fraction": 0.5,   # the freeze line never drops below 50% of the cap
     "min_brake_fraction": 0.4,
     "hysteresis_usd": 10.0,       # a cap raise must clear the crossed line by this much to release
@@ -42,14 +44,12 @@ DEFAULTS = {
     "runaway_total_factor": 3.0,  # ... and the fleet as a whole must exceed 3x its normal daily spend
     "fast_fuse_min_share": 0.10,  # fast fuse (v1.1.0): a function must carry >= 10% of the fleet's burn ...
     "fast_fuse_max_fns": 5.0,     # ... and at most the 5 hottest are throttled per alarm
-    "brake_shed_share": 0.8,      # BRAKE throttles the top Lambda spenders covering 80% of Lambda cost
-    "brake_max_functions": 40,
-    "brake_min_fn_usd_day": 0.05,
+    "brake_min_gap_usd": 3.0,     # v1.9.0: in the last days of a month the steps sit this close to the freeze line at the least
     # v1.2.0 diffuse-storm fuse (Khalid, 2026-10-20): the Oct 12-16 loop was one hot pair, but a storm spread over
     # many functions each under runaway_fn_usd_day was invisible to both fuses.  When the FLEET burns >= this rate
-    # (normal Lambda spend is ~$4/day; $75/day = ~$2,300/month from Lambda alone) the hottest functions covering
+    # (normal Lambda spend is ~$3-5/day; v1.9.0: $40/day, $75 before) the hottest functions covering
     # diffuse_share of the burn are throttled, each >= diffuse_min_fn_usd_day, at most diffuse_max_fns.
-    "diffuse_fleet_usd_day": 75.0,
+    "diffuse_fleet_usd_day": 40.0,
     "diffuse_share": 0.6,
     "diffuse_min_fn_usd_day": 2.0,
     "diffuse_max_fns": 30.0,
@@ -71,9 +71,11 @@ DEFAULTS = {
     "anom_min_inv": 200.0,
     "anom_usd_factor": 3.0,
     "anom_min_usd": 1.0,
-    "anom_hard_usd": 5.0,
+    "anom_hard_usd": 2.5,          # v1.9.0: 5.0 until Dec 25, when a scraper cost $11 in the two hourly looks; no engine's normal DAY is over $0.45
+    "anom_busy_inv": 1000.0,       # v1.9.0: an engine that runs all day long (the symbol engine) is measured against ONE normal day per look, not three
     "anom_cooldown_h": 6.0,
     "anom_max_holds_month": 3.0,
+    "anom_perm_usd": 5.0,          # v1.9.0: one look this dear and the engine stays off until it is released by hand (three 6 h holds could cost three times that)
     "anom_error_min": 10.0,        # errors in a window, and ...
     "anom_error_share": 0.5,       # ... errors / invocations at or above this -> an error storm is reported
     "anom_baseline_days": 14.0,
@@ -93,7 +95,7 @@ DEFAULTS = {
     # v1.5.1 per-service daily lines (Cost Explorer by SERVICE, one $0.01 call a day): any service over its line is
     # reported the next morning - the slow second check behind the hourly Lambda fuses
     "svc_alert_sagemaker": 2.0, "svc_alert_cloudwatch": 4.0, "svc_alert_dynamodb": 2.0, "svc_alert_ec2": 1.0,
-    "svc_alert_lambda": 15.0, "svc_alert_transfer": 3.0, "svc_alert_other": 5.0,
+    "svc_alert_lambda": 6.0, "svc_alert_transfer": 3.0, "svc_alert_other": 5.0,
     # v1.5.3 (2026-11-01, issue #131): AWS Budgets rolls its monthly period over HOURS after midnight UTC; until then
     # describe_budget's ActualSpend is LAST month's figure.  The 00:07 UTC tick on Nov 1 restored the October freeze
     # and then re-froze 904 functions on "MTD $1,176.94" (October's total) against the $600 November cap, with Cost
@@ -108,9 +110,9 @@ DEFAULTS = {
     "support_month_usd": 0.0,          # control.json sets it: a fixed monthly charge still to come is kept free under the cap
     "s3_live_interval_h": 1.0,
     "s3_live_logs": 300.0,             # access-log files read per look
-    "s3_writer_usd_h": 5.0,            # one engine's requests above this rate two looks in a row (~460,000 writes an hour) ...
-    "s3_writer_usd_hard": 10.0,        # ... or this much in one look -> it is held like any other anomaly
-    "s3_user_usd_hard": 5.0,           # a workflow or a key (not an engine) above this in one look is reported
+    "s3_writer_usd_h": 2.0,            # one engine's requests above this rate two looks in a row (~185,000 writes an hour) ...
+    "s3_writer_usd_hard": 4.0,        # ... or this much in one look -> it is held like any other anomaly
+    "s3_user_usd_hard": 3.0,           # a workflow or a key (not an engine) above this in one look is reported
     "logs_fuse_gb": 0.5,               # log-ingestion alarm: an engine that wrote this much log in the last hour is held
     "logs_fuse_share": 0.2,
 }
@@ -200,6 +202,7 @@ def thresholds(cap, mtd, now, baseline, residual, cfg):
     freeze_floor = cap * cfg["min_freeze_fraction"]
     freeze_at = max(cap - reserve, freeze_floor)
     gap = max(cfg["brake_gap_usd"], baseline * cfg["brake_gap_days"])
+    gap = max(cfg["brake_min_gap_usd"], min(gap, baseline * dl))          # nothing is paused for money the rest of the month cannot cost
     brake_at = min(max(freeze_at - gap, cap * cfg["min_brake_fraction"]), freeze_at)
     projected = mtd + max(baseline, residual) * (dl + cfg["lag_days"])
     frozen_eom = mtd + lag_buffer + residual * dl  # where the month lands if frozen right now
@@ -208,6 +211,7 @@ def thresholds(cap, mtd, now, baseline, residual, cfg):
         "baseline_usd_day": round(baseline, 2), "residual_usd_day": round(residual, 2),
         "lag_buffer": round(lag_buffer, 2), "reserve": round(reserve, 2),
         "freeze_at": round(freeze_at, 2), "brake_at": round(brake_at, 2),
+        "steps": [round(brake_at + (freeze_at - brake_at) * i / 3.0, 2) for i in range(3)],
         "freeze_line_floored": cap - reserve < freeze_floor,
         "projected_eom": round(projected, 2), "frozen_eom": round(frozen_eom, 2),
         "cap_at_risk_even_frozen": frozen_eom > cap,
@@ -250,23 +254,23 @@ def decide(stage, mtd, th, cap_at_stage, cfg, suppressed=False):
     return stage, "steady"
 
 
-def rank_brake_targets(costs, exempt, cfg, always=()):
-    """costs: {function: usd_per_day}.  Top spenders covering brake_shed_share of the total, plus always-list."""
-    total = sum(v for k, v in costs.items() if k not in exempt and v > 0)
-    picked, covered = [], 0.0
-    for fn, usd in sorted(costs.items(), key=lambda kv: -kv[1]):
-        if fn in exempt or usd < cfg["brake_min_fn_usd_day"]:
-            continue
-        if total and covered / total >= cfg["brake_shed_share"]:
-            break
-        if len(picked) >= int(cfg["brake_max_functions"]):
-            break
-        picked.append(fn)
-        covered += usd
-    for fn in always:
-        if fn not in exempt and fn not in picked:
-            picked.append(fn)
-    return picked
+def brake_step(mtd, th):
+    """0 = nothing, 1..3 = how many groups of the pause order are off at this month-to-date figure."""
+    return sum(1 for line in th["steps"] if mtd >= line)
+
+
+def pause_group(fn, order):
+    """1 = background work (paused first), 2 = ordinary, 3 = charts, picks and daily pages (paused last)."""
+    name = fn[len("justhodl-"):] if fn.startswith("justhodl-") else fn
+    if any(fnmatch.fnmatchcase(name, p) for p in order.get("last") or []):
+        return 3
+    return 1 if any(fnmatch.fnmatchcase(name, p) for p in order.get("first") or []) else 2
+
+
+def pause_targets(names, exempt, order, step, always=()):
+    """The engines that are off at a step, in the order they are paused, plus the always-list."""
+    picked = sorted((fn for fn in names if fn not in exempt and pause_group(fn, order) <= step), key=lambda fn: (pause_group(fn, order), fn))
+    return picked + [fn for fn in always if fn not in exempt and fn not in picked]
 
 
 def runaway_functions(costs_per_day, baseline, exempt, cfg):
@@ -381,7 +385,7 @@ def anomalies(window_inv, window_usd, window_err, baselines, exempt, cfg):
         b_inv, b_usd, n = baselines.get(fn) or (0.0, 0.0, 0)
         lenient = 3.0 if n < 3 else 1.0                      # a new engine with no history gets room
         lim_inv = max(cfg["anom_min_inv"] * lenient, cfg["anom_inv_factor"] * b_inv)
-        lim_usd = max(cfg["anom_min_usd"] * lenient, cfg["anom_usd_factor"] * b_usd)
+        lim_usd = max(cfg["anom_min_usd"] * lenient, (1.0 if b_inv >= cfg["anom_busy_inv"] else cfg["anom_usd_factor"]) * b_usd)
         kinds = []
         if usd >= cfg["anom_hard_usd"]:
             kinds.append("hard")

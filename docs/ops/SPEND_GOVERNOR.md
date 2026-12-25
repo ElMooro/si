@@ -1,7 +1,7 @@
 # Spend governor - the enforced monthly AWS cap
 
 `justhodl-spend-governor` (ops 6519-6524, 2026-10-16) enforces the AWS Budget
-**JustHodl-Monthly-Hard-Cap-500**. The budget amount is the single source of truth: change the amount in
+**JustHodl-Monthly-Hard-Cap-400** ($400 since 2026-12-25). The budget amount is the single source of truth: change the amount in
 the AWS Budgets console and the governor follows it on its next tick.
 
 AWS has no native hard cap. Budget Actions can only attach IAM/SCP policies or stop EC2/RDS: they cannot stop
@@ -12,9 +12,9 @@ everything is stopped. So the governor acts on lines computed **below** the cap.
 ## How it decides
 
 ```
-reserve   = residual/day x days_left + baseline/day x 1 day (billing lag) + $10 + support_month_usd (v1.8.0)
+reserve   = residual/day x days_left + baseline/day x 0.5 day (what no meter sees) + $10 + support_month_usd (v1.8.0)
 freeze_at = cap - reserve                (never below 50% of the cap)
-brake_at  = freeze_at - max($40, 2 days of baseline)
+brake_at  = freeze_at - max($15, 1 day of baseline), never more than the rest of the month can cost, at least $3
 ```
 
 * **MTD** = max(Budget ActualSpend, Cost Explorer month-to-date + what this hour's meters saw and the bill has not: v1.8.0). Cost
@@ -26,7 +26,7 @@ brake_at  = freeze_at - max($40, 2 days of baseline)
 | Stage | Trigger | What it does |
 |---|---|---|
 | NORMAL | MTD below brake_at | nothing; a daily email when the month is on pace to exceed the cap |
-| BRAKE | MTD >= brake_at | throttles the Lambdas that make up 80% of the last 72 h of Lambda cost + `brake_always` (justhodl-ai, student-rsi, factory-grader); suspends SageMaker async endpoints to zero; deletes real-time endpoints (config kept); stops SageMaker jobs, notebooks, Studio apps; stops EC2, RDS; pauses App Runner; scales ECS to 0 |
+| BRAKE | MTD >= brake_at | pauses engines in three steps (v1.9.0, `pause_order.json`: background work, ordinary engines, then charts, picks and daily pages) + `brake_always` (justhodl-ai, student-rsi, factory-grader); suspends SageMaker async endpoints to zero; deletes real-time endpoints (config kept); stops SageMaker jobs, notebooks, Studio apps; stops EC2, RDS; pauses App Runner; scales ECS to 0 |
 | FREEZE | MTD >= freeze_at | reserved concurrency 0 on every non-exempt function, event source mappings disabled, everything in BRAKE |
 | FUSE | any time | a single function burning >= $20/day over the last hour, still invoking in the last 20 min, with the fleet far above normal, at two consecutive checks 0.8-3 h apart, is throttled |
 | FAST FUSE (v1.1.0) | a sustained-runaway alarm goes to ALARM | within seconds: every function burning >= $20/day over the alarm's 15 minutes, carrying >= 10% of the fleet's burn, and at that rate in each 5-minute bucket (a burst that ended never qualifies) is throttled - top 5 per alarm, held as FUSE |
@@ -106,7 +106,7 @@ To keep an engine running through a freeze, add it to `exempt_functions` in `con
 * v1.1.0 (2026-10-17): fast fuse - runaway alarms reach the governor through SNS and sustained burners are
   throttled in seconds (`docs/ops/RUNAWAY_GUARDRAILS.md`). v1.1.1: every tick checks that the runaway alarms
   still exist, are enabled and still notify the governor; problems are e-mailed once a day.
-* October 2026 runs with `cap_overrides["2026-10"] = $3,500`; **$600 from 2026-11-01** (budget
+* **$400 from 2026-12-25** (v1.9.0 below). October 2026 ran with `cap_overrides["2026-10"] = $3,500`; $600 from 2026-11-01 (budget
   `JustHodl-Monthly-Hard-Cap-600`, ops 6555; the -500 budget is retired by ops 6556).
 * v1.2.0 (2026-10-20, Khalid: "never goes past $600 ... every engine once every 24 hours"):
   - **Diffuse-storm fuse.** The Oct 12-16 loop was one hot pair, but a storm spread over many functions each
@@ -347,3 +347,24 @@ unused bucket. Ops 17210: ten engine backups and forty archived files equal to t
 * **Our two regions only** (ops 17223): the engines' roles and the release sign-in may make or run nothing outside us-east-1 and us-west-2; reading,
   listing and stopping engines stay possible everywhere, so the backstop still sees every region. An engine that ever needs a third region: add it to
   `HOMES` in that script and run it again. Undo: `ops_17223_our_regions_only.py --undo`.
+
+## v1.9.0 (2026-12-25) - $400, and engines paused in an order
+
+Khalid, 2026-12-25: "Cut the justhodl aws cost and lock spending under $400".
+
+* **The limit** is the AWS Budget `JustHodl-Monthly-Hard-Cap-400` (same subscribers as the -600 one before it); December also carries `cap_overrides["2026-12"]`. The
+  daily alert is $20. Ops 17244 set both, after working out that the new lines alone paused nothing that day.
+* **Three steps instead of one brake.** Between the brake line and the freeze line lie three lines; each pauses one group of `source/pause_order.json`: 1 background work
+  (banks, walkers, censuses, back tests), 2 every engine nobody listed, 3 charts, prices, picks and daily pages. A step holds until the 1st, a higher limit or
+  `{"action":"restore"}`. `{"action":"plan","stage":"BRAKE","step":1}` names who a step would pause. Pages keep showing what was last published.
+* **Closer lines.** The brake gap is one normal day (at least $15) and shrinks to what the rest of the month can still cost, never under $3; half a day of spend that no meter sees
+  is kept free (`lag_days` 0.5: Lambda and the bucket are metered hourly).
+* **Quicker fuses.** One look over $2.50 holds an engine at once ($5 before; no engine's normal day passes $0.45); an engine that runs all day is measured against one normal day a look, not three;
+  one look over $5 keeps it off until `release_cap` (`anom_perm_usd`), because three 6-hour holds could cost three times that. Bucket writers: $2 an hour twice or $4 at once. Fleet storm:
+  $40 a day. Backstop: 60 GB at once; database $5 an hour twice or $12 at once.
+* **Proof**: `tests/run_tests.py` runs whole made-up months hour by hour through the real handler, with the bill 18 hours late and the support fee booked last: the rest of December as it is
+  ($367, nothing paused), every engine at 5.5 times its cost, $60 an hour from one engine on the 28th and on the last day, a slow leak, $15 a day that no fuse sees, January as it is and at four times.
+  Every one ends under $400.
+* **What no brake can stop**: storage, the support plan and the small fixed services (about $3 a day). They are kept free under the limit (`reserve`).
+
+Way back: raise the budget's amount (the governor reads it every hour), or put `control-before-17244.json` back over `control.json` and revert this commit.

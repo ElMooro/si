@@ -39,6 +39,7 @@ import concurrent.futures as cf
 import json
 import os
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import boto3
 from botocore.config import Config
@@ -282,19 +283,18 @@ def lambda_costs(ctx, hours):
 
 
 # ----------------------------------------------------------------- actions --
-def discover_stage(ctx, stage, cfg, include_lambda=True):
+def pause_order():
+    return json.loads((Path(__file__).resolve().parent / "pause_order.json").read_text())
+
+
+def discover_stage(ctx, stage, cfg, include_lambda=True, step=3):
+    """What a stage holds.  BRAKE (v1.9.0): the engines of the first `step` groups of pause_order.json."""
     entries = []
-    if include_lambda and stage == "FREEZE":
+    if include_lambda:
         names = [f["name"] for f in lv.list_functions(ctx)]
-    elif include_lambda:
-        try:
-            costs = lambda_costs(ctx, 72)
-            exempt = {n for n in costs if ctx.exempt(n)}
-            names = core.rank_brake_targets(costs, exempt, cfg, ctx.control.get("brake_always") or [])
-        except Exception as e:  # noqa: BLE001 - never let ranking block the rest of the brake
-            ctx.log("brake ranking unavailable (%s) - always-list only" % lv.err_code(e))
-            names = [n for n in (ctx.control.get("brake_always") or []) if not ctx.exempt(n)]
-        ctx.log("brake picks %d Lambdas (top: %s)" % (len(names), ", ".join(names[:5])))
+        if stage != "FREEZE":
+            names = core.pause_targets(names, {n for n in names if ctx.exempt(n)}, pause_order(), step, ctx.control.get("brake_always") or [])
+            ctx.log("pause step %d of 3: %d engines" % (step, len(names)))
     else:
         names = []
     if names:
@@ -819,7 +819,7 @@ def anomaly_sentinel(ctx, state, cfg, now, enforce, window):
         if e:
             continue                                    # already held by something (FREEZE, FUSE, CAP, ANOM)
         holds[fn] = int(holds.get(fn, 0)) + 1
-        if holds[fn] >= int(cfg["anom_max_holds_month"]):
+        if holds[fn] >= int(cfg["anom_max_holds_month"]) or a["usd"] >= cfg["anom_perm_usd"]:
             stage = "CAP"
             capped.append(fn)
         else:
@@ -839,10 +839,10 @@ def anomaly_sentinel(ctx, state, cfg, now, enforce, window):
         for a in trip:
             lines.append("  %-44s %s: %d runs, $%.2f, %d errors in %.1f h (normal day: <= %d runs, $%.2f; %d days of history)%s" % (
                 a["fn"], a["kind"], a["inv"], a["usd"], a["err"], window.get("hours", 1.0), a["limit"]["inv"], a["limit"]["usd"],
-                a["baseline_days"], " -> PERMANENT (3rd hold this month)" if a["fn"] in capped else ""))
-        lines += ["", "Held engines come back by themselves after %.0f h; the third hold in a month stays off until "
+                a["baseline_days"], " -> STAYS OFF until you release it" if a["fn"] in capped else ""))
+        lines += ["", "Held engines come back by themselves after %.0f h; the third hold in a month, or one look over $%.0f, stays off until "
                       "{\"action\":\"release_cap\",\"function\":F,\"confirm\":F}. Release one early: "
-                      "{\"action\":\"release_anomaly\",\"function\":F}. Runbook: docs/ops/SPEND_GOVERNOR.md." % cfg["anom_cooldown_h"]]
+                      "{\"action\":\"release_anomaly\",\"function\":F}. Runbook: docs/ops/SPEND_GOVERNOR.md." % (cfg["anom_cooldown_h"], cfg["anom_perm_usd"])]
         if errors_only:
             lines.append("Error storms (reported, not held): " + ", ".join("%s %d/%d" % (a["fn"], a["err"], a["inv"]) for a in errors_only[:10]))
         notify("JustHodl anomaly: %s" % ", ".join(a["fn"] for a in trip[:3]), lines, "enforce" if enforce else "monitor")
@@ -932,7 +932,7 @@ def action_storm_selftest(event, context):
         return {"error": "the canary is already held"}
     kept = json.loads(json.dumps(state.get("s3_live") or {}))
     before = lv.reserved_of(ctx, fn)
-    usd = cfg["s3_writer_usd_hard"] + 1.0
+    usd = min(cfg["s3_writer_usd_hard"] + 1.0, cfg["anom_perm_usd"] - 0.5)       # over the line, under the one that needs a release by hand
     res = s3_watch(ctx, state, cfg, now, True, {"ok": True, "hours": 1.0, "usd_requests": usd, "usd_out": 0.0, "gb_out": 0.0, "who": [
         {"kind": "role", "name": fn, "writes": int(usd / (sl.USD_WRITE + sl.USD_ARCHIVE)), "reads": 0, "usd": usd}]})
     held = lv.reserved_of(ctx, fn)
@@ -1298,7 +1298,7 @@ def hold_storms(ctx, state, cfg, now, enforce, storms, what, lines):
         if enforce:
             holds[fn] = int(holds.get(fn, 0)) + 1
         extra = {"anomaly": dict(a, kind=what), "hold_no": int(holds.get(fn, 0))}
-        if int(holds.get(fn, 0)) >= int(cfg["anom_max_holds_month"]):
+        if int(holds.get(fn, 0)) >= int(cfg["anom_max_holds_month"]) or float(a.get("usd") or 0.0) >= cfg["anom_perm_usd"]:
             capped.append(fn)
             extra.update(stage="CAP", capped_at=now.isoformat(), capped_from="ANOM", reason=what)
         else:
@@ -1635,7 +1635,7 @@ def month_rollover(ctx, state, now, mode):
     counts, _ = restore_entries(ctx, lambda e: e.get("stage") in ("BRAKE", "FREEZE"), now)
     held = [e["id"] for e in ctx.ledger.values() if e.get("stage") == "FUSE"]
     prev_stage = state.get("stage")
-    state.update({"month": core.month_key(now), "stage": "NORMAL", "stage_since": now.isoformat(), "cap_at_stage": None,
+    state.update({"month": core.month_key(now), "stage": "NORMAL", "stage_since": now.isoformat(), "cap_at_stage": None, "brake_step": 0,
                   "alerts": {}, "suppress_until": None, "observations": []})
     if prev_stage != "NORMAL" or counts:
         notify("JustHodl spend governor: new month, %s lifted" % (prev_stage or "NORMAL"),
@@ -1760,25 +1760,31 @@ def tick(event, context, trigger):
     nxt, reason = core.decide(cur, mtd, th, state.get("cap_at_stage"), cfg, suppressed)
     out.update({"stage_before": cur, "decision": nxt, "reason": reason, "thresholds": th})
 
-    if core.LEVEL[nxt] > core.LEVEL[cur]:
-        entries = discover_stage(ctx, nxt, cfg)
+    step = max(core.brake_step(mtd, th), 1) if nxt == "BRAKE" else 0
+    deeper = nxt == cur == "BRAKE" and enforce and step > int(state.get("brake_step") or 3)      # 3: held whole by a version before 1.9.0
+    if core.LEVEL[nxt] > core.LEVEL[cur] or deeper:
+        entries = discover_stage(ctx, nxt, cfg, step=step)
         counts = apply_entries(ctx, entries, enforce, now)
         out["applied"] = counts
+        if deeper:
+            reason = "step %d of 3: MTD $%.2f >= $%.2f (cap $%.2f)" % (step, mtd, th["steps"][step - 1], cap)
         if enforce:
-            state.update({"stage": nxt, "stage_since": now.isoformat(), "cap_at_stage": cap})
+            state.update({"stage": nxt, "stage_since": now.isoformat(), "cap_at_stage": cap, "brake_step": step})
         prev_plan = state.get("plan") or {}
         fresh = enforce or prev_plan.get("stage") != nxt or prev_plan.get("day") != now.date().isoformat()
         if not enforce:
             state["plan"] = {"stage": nxt, "at": now.isoformat(), "day": now.date().isoformat(), "counts": counts,
                              "sample": [e["key"] for e in entries[:40]]}
         if fresh:
-            notify("JustHodl spend governor: %s (MTD $%.0f of $%.0f)" % (nxt, mtd, cap),
+            notify("JustHodl spend governor: %s%s (MTD $%.0f of $%.0f)" % (nxt, " step %d of 3" % step if step else "", mtd, cap),
                    stage_message(nxt, reason, th, counts, ctx, state), mode)
             record_event("escalate-" + nxt.lower(), {"reason": reason, "thresholds": th, "counts": counts, "mode": mode}, now)
     elif core.LEVEL[nxt] < core.LEVEL[cur]:
         drop = ("FREEZE",) if nxt == "BRAKE" else ("BRAKE", "FREEZE")
         counts, _ = restore_entries(ctx, lambda e: e.get("stage") in drop, now)
-        state.update({"stage": nxt, "stage_since": now.isoformat(), "cap_at_stage": cap if nxt != "NORMAL" else None})
+        state.update({"stage": nxt, "stage_since": now.isoformat(), "cap_at_stage": cap if nxt != "NORMAL" else None, "brake_step": step})
+        if nxt == "BRAKE":                                             # out of a freeze: only what this step pauses stays off
+            out["applied"] = apply_entries(ctx, discover_stage(ctx, nxt, cfg, step=step), True, now)
         out["restored"] = counts
         notify("JustHodl spend governor: %s -> %s" % (cur, nxt), stage_message(nxt, reason, th, counts, ctx, state), mode)
         record_event("deescalate-" + nxt.lower(), {"reason": reason, "thresholds": th, "counts": counts}, now)
@@ -1798,7 +1804,8 @@ def tick(event, context, trigger):
         alerts["projection_day"] = today
         notify("JustHodl spend: on pace for $%.0f (cap $%.0f)" % (th["projected_eom"], cap),
                ["Month-to-date $%.2f; at the normal ~$%.0f/day the month lands near $%.0f." % (mtd, baseline, th["projected_eom"]),
-                "BRAKE (shed the heaviest load) at $%.2f, FREEZE at $%.2f." % (th["brake_at"], th["freeze_at"])], mode)
+                "Background engines are paused at $%.2f, ordinary ones at $%.2f, charts, picks and daily pages at $%.2f; everything stops at $%.2f." % (
+                    *th["steps"], th["freeze_at"])], mode)
     if th["cap_at_risk_even_frozen"] and alerts.get("risk_day") != today:
         alerts["risk_day"] = today
         notify("JustHodl spend: cap $%.0f at risk even if frozen" % cap,
@@ -1857,7 +1864,7 @@ def action_plan(event, context):
     control = load_control()
     state = s3_get_json("state.json", None) or new_state(now_utc())
     ctx = Ctx(control, dict(state.get("ledger") or {}), context)
-    entries = discover_stage(ctx, stage, core.merged_cfg(control.get("thresholds")))
+    entries = discover_stage(ctx, stage, core.merged_cfg(control.get("thresholds")), step=int(event.get("step") or 3))
     by_lever = {}
     for e in entries:
         by_lever.setdefault(e["lever"], []).append(e["id"])
@@ -1875,11 +1882,14 @@ def action_force(event, context):
     state = s3_get_json("state.json", None) or new_state(now)
     ctx = Ctx(control, state.setdefault("ledger", {}), context)
     cfg = core.merged_cfg(control.get("thresholds"))
-    counts = apply_entries(ctx, discover_stage(ctx, stage, cfg), True, now)
+    step = min(3, max(1, int(event.get("step") or 3)))
+    counts = apply_entries(ctx, discover_stage(ctx, stage, cfg, step=step), True, now)
     limit, _, _ = read_budget()
     cap, _ = core.effective_cap(limit, control, now)
     if core.LEVEL[stage] > core.LEVEL.get(state.get("stage"), 0):
         state.update({"stage": stage, "stage_since": now.isoformat(), "cap_at_stage": cap})
+    if state["stage"] == "BRAKE":
+        state["brake_step"] = max(step, int(state.get("brake_step") or 0))
     state["suppress_until"] = None
     s3_put_json("state.json", state)
     record_event("force-" + stage.lower(), {"reason": event.get("reason"), "counts": counts}, now)
@@ -1900,7 +1910,7 @@ def action_restore(event, context):
     hours = float(event.get("suppress_hours") or 0)
     still_held = any(e.get("stage") in ("BRAKE", "FREEZE") for e in ctx.ledger.values())
     if not still_held:
-        state.update({"stage": "NORMAL", "stage_since": now.isoformat(), "cap_at_stage": None})
+        state.update({"stage": "NORMAL", "stage_since": now.isoformat(), "cap_at_stage": None, "brake_step": 0})
     if hours > 0:
         state["suppress_until"] = (now + timedelta(hours=hours)).isoformat()
     state.setdefault("released", []).extend(
