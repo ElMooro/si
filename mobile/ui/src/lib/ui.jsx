@@ -23,26 +23,27 @@ export const Icon = ({ n, s, ...p }) => <svg class="i" viewBox="0 0 24 24" style
 export const stack = signal([]);
 let sid = 0;
 export function open(render, { low = false, title = '', key = '', onClose } = {}) {
-  if (key && stack.value.some((s) => s.key === key)) return;
+  if (key && stack.value.some((s) => s.key === key && !s.away)) return;
   const id = ++sid;
   stack.set((l) => [...l, { id, render, low, title, key, onClose }]);
   return id;
 }
 export function close(id) {
-  const it = id ? stack.value.find((s) => s.id === id) : stack.value[stack.value.length - 1];
+  const up = stack.value.filter((s) => !s.away), it = id ? stack.value.find((s) => s.id === id) : up[up.length - 1];
   if (!it) return false;
   stack.set((l) => l.filter((s) => s !== it));
   if (it.onClose) it.onClose();
   return true;
 }
 export const backs = [];     // screens that want the back button first (drawing mode, full-screen chart)
-on('back', () => { if (stack.value.length) { close(); return; } for (let i = backs.length - 1; i >= 0; i--) if (backs[i]()) return; window.__home && window.__home(); });
+on('back', () => { if (stack.value.some((s) => !s.away)) { close(); return; } for (let i = backs.length - 1; i >= 0; i--) if (backs[i]()) return; window.__home && window.__home(); });
 
+const HID = { visibility: 'hidden', pointerEvents: 'none', animation: 'none' };
 export function Stack() {
   const list = useSignal(stack);
   return list.map((s) => (s.low
-    ? <div key={s.id}><div class="dim-bg" onClick={() => close(s.id)} /><div class="low" role="dialog" aria-label={s.title}><div class="grab" />{s.title ? <h2>{s.title}</h2> : null}{s.render({ close: () => close(s.id) })}</div></div>
-    : <div class="sheet" key={s.id} role="dialog" aria-label={s.title}>{s.render({ close: () => close(s.id) })}</div>));
+    ? <div key={s.id} style={s.away ? HID : undefined}><div class="dim-bg" onClick={() => close(s.id)} /><div class="low" role="dialog" aria-label={s.title}><div class="grab" />{s.title ? <h2>{s.title}</h2> : null}{s.render({ close: () => close(s.id) })}</div></div>
+    : <div class="sheet" key={s.id} style={s.away ? HID : undefined} role="dialog" aria-label={s.title}>{s.render({ close: () => close(s.id) })}</div>));
 }
 export const Top = ({ title, right, sub }) => <div class="top"><button class="ib" aria-label="Back" onClick={() => close()}><Icon n="back" /></button><h1>{title}{sub ? <small class="mut" style="display:block;font-size:12.5px;font-weight:450;letter-spacing:0">{sub}</small> : null}</h1>{right}</div>;
 export const page = (title, Body, o = {}) => open(() => <><Top title={title} sub={o.sub} right={o.right && o.right()} /><div class="scroll">{Body}</div></>, { title, key: o.key || title });
@@ -58,10 +59,10 @@ export const Sec = ({ title, more, on: go, children, style }) => <section class=
 export const Skel = ({ h = 64, n = 1 }) => Array.from({ length: n }, (_, i) => <div class="sk" key={i} style={{ height: h, margin: '0 0 8px' }} />);
 export const Empty = ({ title, children }) => <div class="empty"><h3>{title}</h3><div>{children}</div></div>;
 // What a screen shows while its document is not there: a placeholder first, then a plain sentence.
-export const Wait = ({ s, h, n = 3 }) => (s && s.err && !s.busy ? <Empty title="No answer right now"><p>Check your connection, then open this again.</p></Empty> : <div class="sec"><Skel h={h || 64} n={n} /></div>);
+export const Wait = ({ s, h, n = 3 }) => (s && s.err && !s.busy ? <Empty title="No answer right now"><p>Check your connection.</p>{s.again ? <button class="btn line" style="margin-top:18px" onClick={s.again}>Try again</button> : null}</Empty> : <div class="sec"><Skel h={h || 64} n={n} /></div>);
 export const Switch = ({ on: v, set, label }) => <button class={'sw' + (v ? ' on' : '')} role="switch" aria-checked={!!v} aria-label={label} onClick={() => { buzz(); set(!v); }} />;
 
-const AV = ['#e9bd62', '#7fd1ae', '#8fb7ff', '#f29b8b', '#c9a6ff', '#7ed3e6', '#f0a6cf', '#b8d67a'];
+const AV = ['#ffc145', '#7fd1ae', '#8fb7ff', '#f29b8b', '#c9a6ff', '#7ed3e6', '#f0a6cf', '#b8d67a'];
 export const hue = (s) => AV[[...String(s || '?')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % AV.length];
 export const Avatar = ({ name, s = 36 }) => <span class="av" style={{ background: hue(name), width: s, height: s, fontSize: s * 0.42 }}>{String(name || '?').charAt(0).toUpperCase()}</span>;
 
@@ -87,7 +88,7 @@ export function Canvas({ draw, h, deps = [], style, ...p }) {
   return <canvas ref={ref} style={{ display: 'block', ...style }} {...p} />;
 }
 export const heat = (v, full = 3) => {
-  if (v == null || !isFinite(v)) return '#1b1d22';
-  const k = Math.min(1, Math.abs(v) / full), a = Math.round(20 + k * 80) / 100, mix = (c) => `rgb(${c.map((x, i) => Math.round([22, 24, 28][i] + (x - [22, 24, 28][i]) * a)).join(',')})`;
+  if (v == null || !isFinite(v)) return '#1c2130';
+  const k = Math.min(1, Math.abs(v) / full), a = Math.round(20 + k * 80) / 100, mix = (c) => `rgb(${c.map((x, i) => Math.round([30, 36, 52][i] + (x - [30, 36, 52][i]) * a)).join(',')})`;
   return mix(v >= 0 ? [18, 176, 108] : [226, 48, 78]);
 };

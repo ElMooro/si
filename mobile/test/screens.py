@@ -18,15 +18,20 @@ only = sys.argv[1] if len(sys.argv) > 1 else ""
 
 
 class Phone:
-    def __init__(self, browser, who):
+    def __init__(self, browser, who, size=(412, 892)):
         self.who, self.n = who, 0
-        self.c = browser.new_context(viewport={"width": 412, "height": 892}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="en-US", timezone_id="America/Chicago")
+        self.c = browser.new_context(viewport={"width": size[0], "height": size[1]}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="en-US", timezone_id="America/Chicago")
         self.c.add_init_script("window.__floor='floor:';window.__join=true")
         self.p = self.c.new_page()
         self.p.set_default_timeout(20000)
         self.p.on("pageerror", lambda e: bad.append(f"{who}: script error {str(e)[:200]}"))
         self.p.on("console", lambda m: bad.append(f"{who}: console {m.text[:200]}") if m.type == "error" and "Failed to load resource" not in m.text else None)
         self.p.goto(BASE)
+        self.bars()
+
+    def bars(self):
+        """The room a Samsung with three buttons at the bottom keeps for itself."""
+        self.p.evaluate("()=>window.__jhsay('room',{top:30,bottom:48,keys:0})")
 
     def shot(self, name, wait=0.4):
         faulthandler.dump_traceback_later(75, exit=True)          # nothing here takes that long: say where it stands and stop
@@ -34,7 +39,7 @@ class Phone:
         time.sleep(wait)
         self.n += 1
         self.p.screenshot(path=str(OUT / f"{self.who}-{self.n:02d}-{name}.jpg"), type="jpeg", quality=72)
-        wide = self.p.evaluate("()=>{const o=[];for(const e of document.querySelectorAll('.tab.on *,.sheet *,.low *')){const r=e.getBoundingClientRect();if(r.width&&r.right>innerWidth+2&&!e.closest('.hs,.pens,.scroll svg,canvas,.lw')&&getComputedStyle(e).position!=='fixed'&&!e.closest('svg'))o.push(e.tagName+'.'+e.className+' '+Math.round(r.right))}return o.slice(0,3)}")
+        wide = self.p.evaluate("()=>{const o=[];for(const e of document.querySelectorAll('.tab.on *,.sheet *,.low *')){const r=e.getBoundingClientRect();if(r.width&&r.right>innerWidth+2&&!e.closest('.hs,.strip,.pens,.scroll svg,canvas,.lw')&&getComputedStyle(e).position!=='fixed'&&!e.closest('svg'))o.push(e.tagName+'.'+e.className+' '+Math.round(r.right))}return o.slice(0,3)}")
         if wide:
             notes.append(f"{self.who} {name}: wider than the phone: {wide}")
 
@@ -58,6 +63,7 @@ class Phone:
         self.shot("STUCK")
         self.p.reload()
         time.sleep(2)
+        self.bars()
 
     def back(self):
         self.p.evaluate("()=>window.__jhsay('back')")
@@ -97,30 +103,98 @@ def phase(k, name, f):
         k.clear()
 
 
-def owner(b):
-    k = Phone(b, "owner")
+def owner(b, size=(412, 892), who="owner", parts="calendar chart share more small"):
+    k = Phone(b, who, size)
     today(k)
-    for n, f in (("chart", chart), ("share", share), ("tools", tools)):
-        phase(k, n, f)
-    k.tab("You")
-    k.shot("you", 1)
+    for n, f in (("calendar", calendar), ("chart", chart), ("share", share), ("more", more), ("small", small)):
+        if n in parts.split():
+            phase(k, n, f)
+    k.tab("More")
+    k.p.get_by_label("Account and settings").tap()
+    k.shot("account", 1)
+    k.clear()
     return k
+
+
+def scrolled(k, name, to, wait=1.0, box=".tab.on"):
+    k.p.evaluate("([q,y])=>document.querySelector(q).scrollTo(0,y)", [box, to])
+    k.shot(name, wait)
 
 
 def today(k):
     k.shot("welcome", 1.6)
     k.sign_in("owner@example.com")
-    k.see("The big picture")
-    k.p.locator(".ring .mid .v").wait_for()
+    k.p.locator(".hero .v").wait_for()
     t = time.time()
-    while time.time() - t < 25 and k.p.locator(".ring .v").inner_text() == "–":
+    while time.time() - t < 25 and k.p.locator(".hero .v").inner_text() == "–":
         time.sleep(0.5)
+    got = k.p.locator(".hero .v").inner_text()
+    check(re.match(r"^\d,\d{3}\.\d\d$", got) is not None, "today: the S&P 500 " + got)
+    k.p.locator(".line canvas").wait_for()
     k.shot("today", 2.5)
-    check(re.match(r"^\d,\d{3}\.\d\d$", k.p.locator(".ring .v").inner_text()) is not None, "today: the S&P 500 in the ring " + k.p.locator(".ring .v").inner_text())
-    for i, y in enumerate((700, 1400, 2300)):
-        k.p.evaluate("y=>document.querySelector('.tab.on').scrollTo(0,y)", y) if False else k.p.evaluate(f"()=>document.querySelector('.tab.on').scrollTo(0,{y})")
-        k.shot(f"today-{i + 2}", 1.2)
-    check(k.p.locator(".gauge").count() >= 9, f"today: {k.p.locator('.gauge').count()} readings")
+    box = k.p.locator(".line").bounding_box()
+    k.p.mouse.move(box["x"] + box["width"] * 0.4, box["y"] + 80)
+    k.p.mouse.down()
+    k.p.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + 80)
+    time.sleep(0.3)
+    held = k.p.locator(".hero .v").inner_text()
+    k.shot("today-held", 0.2)
+    k.p.mouse.up()
+    check(held != got or ":" in k.p.locator(".hero .c").inner_text(), f"today: a finger on the line reads it ({held})")
+    for r in ("1Y", "All"):
+        k.p.locator(".pills button", has_text=re.compile(f"^{r}$")).tap()
+        k.p.wait_for_timeout(3000)
+        k.shot("today-" + r)
+        check("%" in k.p.locator(".hero .c").inner_text() and k.p.locator(".line canvas").count() == 1, f"today: {r} shows " + k.p.locator(".hero .c").inner_text())
+    k.p.locator(".pills button", has_text="1D").tap()
+    scrolled(k, "today-2", 420)
+    scrolled(k, "today-3", 1020, 1.5)
+    scrolled(k, "today-4", 9999, 1.5)
+    check(k.p.locator(".mk button").count() == 6 and "–" not in k.p.locator(".mk").inner_text(), "today: six markets with prices")
+    check(k.p.locator(".tab.on .row").first.inner_text().startswith("S&P 500"), "today: the S&P 500 stands first in the list")
+    k.p.locator(".meter").tap()
+    k.see("Other readings")
+    k.p.wait_for_timeout(3500)
+    k.shot("risk")
+    check(k.p.locator(".sheet .row").count() >= 8, f"risk: {k.p.locator('.sheet .row').count()} other readings")
+    k.clear()
+
+
+def calendar(k):
+    k.tab("Calendar")
+    k.p.locator(".rel").first.wait_for()
+    k.shot("calendar", 1.4)
+    check("Today" in k.p.locator(".day h2").all_inner_texts()[1] or any("Today" in x for x in k.p.locator(".day h2").all_inner_texts()), "calendar: today stands by its name")
+    top = k.p.evaluate("()=>{const b=document.querySelector('.scroller').getBoundingClientRect();for(const d of document.querySelectorAll('.day')){const r=d.getBoundingClientRect();if(r.bottom>b.top+30)return d.querySelector('h2').innerText}return ''}")
+    check("Today" in top or "Tomorrow" in top, f"calendar: it opens on today ({top!r})")
+    text = k.p.locator(".scroller").inner_text()
+    check("7:30 AM" in text and "Weekly jobless claims" in text and "181K" in text, "calendar: 13:30 UTC is 7:30 AM in Chicago")
+    check("exp" in text.lower() and "Better than expected" in text and "Weaker than expected" in text, "calendar: figures against what was expected")
+    k.p.locator(".rel", has_text="Jobs report").tap()
+    k.see("Unemployment rate")
+    k.p.wait_for_timeout(1500)
+    k.shot("release")
+    check(k.p.locator(".tab3 tbody tr").count() == 4 and k.p.locator(".sheet canvas").count() == 1, "calendar: a release opens with its figures and its record")
+    k.back()
+    k.p.locator(".strip button").first.tap()
+    k.shot("calendar-back", 1.2)
+    for f in ("All US", "World", "Earnings"):
+        k.p.locator(".calhead .chip", has_text=f).tap()
+        k.p.wait_for_timeout(2500 if f == "Earnings" else 500)
+        k.shot("calendar-" + f.split()[0].lower(), 0.8)
+        check(k.p.locator(".day").count() >= 1, f"calendar: {f}, {k.p.locator('.day').count()} days")
+    k.p.locator(".calhead .chip", has_text="Big ones").tap()
+    k.p.wait_for_timeout(600)
+    k.p.locator(".rel", has_text="Weekly jobless claims").tap()
+    k.p.wait_for_timeout(1200)
+    k.shot("release-out")
+    k.p.locator(".sheet .btn.gold").tap()
+    k.p.wait_for_timeout(5000)
+    k.shot("release-chart")
+    check(k.p.locator(".plot .wait").count() == 0, "calendar: a release opens its chart")
+    k.back()
+    check(k.p.locator(".sheet .tab3").count() == 1 and k.p.locator("nav.bar .on").inner_text().strip() == "Calendar", "back from the chart returns to the release")
+    k.clear()
 
 
 def chart(k):
@@ -146,6 +220,26 @@ def chart(k):
         k.p.wait_for_timeout(2500)
         k.shot("range-" + r)
         check(k.p.locator(".plot .wait").count() == 0, f"chart: range {r} shows")
+    k.p.locator(".ch .sy").tap()
+    k.p.get_by_role("textbox", name="Search").fill("S&P 500")
+    k.p.wait_for_timeout(2000)
+    k.p.locator(".sheet .scroll .row").first.tap()
+    k.p.locator(".rng button", has_text="1D").tap()
+    k.p.wait_for_timeout(4000)
+    k.shot("spx-1D")
+    check(k.p.locator(".plot .wait").count() == 0 and k.p.evaluate("()=>{const b=window.__chart.bars;return b.length>50&&Math.abs(b[b.length-1].close/b[0].close-1)<0.2&&b[0].close>3000}"), "chart: the S&P 500 has hours of its own")
+    k.p.evaluate("()=>{window.__n=0;const p=window.__chart.paint.bind(window.__chart);window.__chart.paint=(f)=>{window.__n++;p(f)}}")
+    k.p.wait_for_timeout(4000)
+    a = k.p.evaluate("()=>window.__n")
+    k.p.wait_for_timeout(2000)
+    check(k.p.evaluate("()=>window.__n") - a < 90, f"chart: it rests when nothing moves ({k.p.evaluate('()=>window.__n') - a} drawings in 2 s)")
+    k.p.locator(".rng button", has_text="1Y").tap()
+    k.p.wait_for_timeout(1500)
+    k.p.locator(".ch .sy").tap()
+    k.p.get_by_role("textbox", name="Search").fill("NVDA")
+    k.p.wait_for_timeout(2000)
+    k.p.locator(".sheet .scroll .row").first.tap()
+    k.p.wait_for_timeout(2500)
     k.tap("Studies")
     for s in ("RSI", "Chart patterns", "Bollinger bands", "Strength vs S&P 500"):
         k.tap(s)
@@ -182,7 +276,7 @@ def chart(k):
     far = k.p.evaluate("([w, h]) => { const c = window.__chart, a = c.shapes[0].p.map((p) => c.xy(p)); return Math.max(Math.abs(a[0][0] - 0.1 * w), Math.abs(a[0][1] - 0.7 * h), Math.abs(a[1][0] - 0.7 * w), Math.abs(a[1][1] - 0.35 * h)); }", [box["width"], box["height"]])
     check(far < 3, f"chart: a drawing stays where the finger drew it ({far:.1f} px off)")
     k.tap("Done", exact=True)
-    k.tap("Read", exact=True)
+    k.tap("NVDA in depth")
     k.p.wait_for_timeout(6000)
     k.shot("read")
     k.p.evaluate("()=>document.querySelector('.sheet .scroll').scrollTo(0,900)")
@@ -218,14 +312,12 @@ def share(k):
     k.shot("desk-opened")
 
 
-def tools(k):
-    k.tab("Tools")
-    k.shot("tools")
-    k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,900)")
-    k.shot("tools-2")
-    for name, least in (("Heat map", 0), ("Best trades", 3), ("Famous investors", 10), ("Market AI", 8), ("Final decisions", 10), ("Alarms", 4), ("Smart money", 5), ("S&P screens", 4), ("Yield curves", 5), ("World markets", 40), ("Industry leaders", 100), ("Calendar", 3), ("News", 10), ("All tools", 100)):
-        k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
-        k.p.locator(".tile", has_text=name).tap()
+def more(k):
+    k.tab("More")
+    k.shot("more")
+    scrolled(k, "more-2", 900)
+    for name, least in (("Best trades", 3), ("Heat map", 0), ("Alarms", 4), ("Smart money", 5), ("Famous investors", 10), ("S&P 500 screens", 4), ("Industry leaders", 100), ("Market AI", 8), ("Final decisions", 10), ("World markets", 40), ("Yield curves", 5), ("News", 10), ("All tools", 100)):
+        k.p.locator(".tab.on .tool, .tab.on .row", has_text=name).first.tap()
         k.p.wait_for_timeout(2600)
         k.shot("tool-" + re.sub(r"\W+", "-", name.lower()), 0.6)
         n = k.p.locator(".sheet .row, .sheet button.card, .sheet .scroll div>button, .sheet .pad").count()
@@ -233,12 +325,25 @@ def tools(k):
         if name == "Heat map":
             k.p.locator(".sheet canvas").tap(position={"x": 60, "y": 120})
             k.shot("heat-tap")
+            k.tap("Open the chart")
+            k.p.wait_for_timeout(1500)
             k.back()
+            check(k.p.locator(".sheet canvas").count() >= 1 and k.p.locator("nav.bar .on").inner_text().strip() == "More", "back from the chart returns to the heat map")
         if name in ("Famous investors", "Best trades"):
             (k.p.locator(".sheet button.card") if name[0] == "F" else k.p.locator(".sheet .card .row")).nth(1).tap()
             k.shot("inside-" + name[:4].lower(), 0.8)
             k.back()
-        k.back()
+        k.clear()
+
+
+def small(k):
+    """Nothing written on a screen is cut, and nothing to press is smaller than a thumb."""
+    for t in ("Today", "Calendar", "Chart", "Feed", "More"):
+        k.tab(t)
+        k.p.wait_for_timeout(900)
+        few = k.p.evaluate("()=>[...document.querySelectorAll('.tab.on button')].filter(b=>{const r=b.getBoundingClientRect();return r.width&&(r.height<34||r.width<34)}).map(b=>(b.innerText||b.ariaLabel||'?').slice(0,20)+' '+Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)).slice(0,5)")
+        if few:
+            notes.append(f"{k.who} {t}: small to press: {few}")
 
 
 def newcomer(b, who, sym, view, answer=None):
@@ -300,7 +405,7 @@ def newcomer(b, who, sym, view, answer=None):
 
 
 def order(k):
-    k.tab("You")
+    k.tab("More" if k.who == "owner" else "You")
     k.tab("Feed")
     k.p.wait_for_timeout(900)
     k.p.evaluate("()=>document.querySelector('.tab.on').scrollTo(0,0)")
@@ -371,6 +476,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--enable-features=OverlayScrollbar"])
     try:
         o = owner(b)
+        owner(b, (360, 720), "small", "calendar small")
         if only != "owner":
             a = newcomer(b, "ana", "Bitcoin", "Bitcoin holds its trend. I stay in.")
             n = newcomer(b, "ben", "US 10-year yield", "Yields look tired up here.")

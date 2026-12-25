@@ -3,7 +3,7 @@ import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries, Base
 import patterns from 'desk/shared/chart-patterns';
 import { sma, ema, boll, rsi, macd, vwap, yoy, heikin, against } from './lib/maths.js';
 
-export const C = { up: '#1fdc8c', dn: '#ff4561', gold: '#e9bd62', tx: '#9aa0ab', line: '#16181c', blue: '#5aa2ff', violet: '#b08cff', cyan: '#4fd3e8' };
+export const C = { up: '#2fdb93', dn: '#ff6076', gold: '#ffc145', tx: '#a7aec2', line: '#1c2130', blue: '#5aa2ff', violet: '#b08cff', cyan: '#4fd3e8' };
 export const STYLES = [['candle', 'Candles'], ['hollow', 'Hollow candles'], ['heikin', 'Heikin-Ashi'], ['bars', 'Bars'], ['line', 'Line'], ['area', 'Area']];
 export const VIEWS = [['px', 'Price'], ['yoy', 'Change from a year ago'], ['pct', '% change on screen']];
 export const INDS = [
@@ -18,21 +18,25 @@ export class Chart {
     this.el = el; this.ink = ink; this.onMove = onMove || (() => {}); this.onInk = onInk || (() => {});
     this.c = createChart(el, {
       autoSize: true,
-      layout: { background: { color: 'transparent' }, textColor: C.tx, fontFamily: 'Mono, monospace', fontSize: 11, attributionLogo: false, panes: { separatorColor: '#1b1d22', separatorHoverColor: '#2a2d33' } },
-      grid: { vertLines: { visible: false }, horzLines: { color: '#0f1113' } },
+      layout: { background: { color: 'transparent' }, textColor: C.tx, fontFamily: 'Geist, sans-serif', fontSize: 12, attributionLogo: false, panes: { separatorColor: '#1c2130', separatorHoverColor: '#282e40' } },
+      grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(255,255,255,.045)' } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.06 } },
       timeScale: { borderVisible: false, rightOffset: 4, minBarSpacing: 0.4 },
-      crosshair: { mode: CrosshairMode.Normal, vertLine: { color: '#565b65', width: 1, style: LineStyle.Dashed, labelBackgroundColor: '#2a2d33' }, horzLine: { color: '#565b65', width: 1, style: LineStyle.Dashed, labelBackgroundColor: '#2a2d33' } },
+      crosshair: { mode: CrosshairMode.Normal, vertLine: { color: '#565b65', width: 1, style: LineStyle.Dashed, labelBackgroundColor: '#282e40' }, horzLine: { color: '#565b65', width: 1, style: LineStyle.Dashed, labelBackgroundColor: '#282e40' } },
       kineticScroll: { touch: true, mouse: false }, handleScale: { axisPressedMouseMove: { time: true, price: true } },
       trackingMode: { exitMode: 0 },
     });
     this.series = []; this.bars = []; this.shapes = []; this.pat = null; this.sel = null; this.tool = null; this.color = C.gold;
     this.c.subscribeCrosshairMove((p) => { const i = p && p.time != null && p.point ? this.indexOf(p.time) : -1; this.onMove(i >= 0 ? this.view[i] || null : null, i); });
-    this.loop = () => { this.raf = requestAnimationFrame(this.loop); this.paint(); };
-    this.raf = requestAnimationFrame(this.loop);
+    // Our ink follows the library's chart: looked at while something moves and a little after, then the phone rests.
+    this.loop = () => { this.paint(); this.raf = performance.now() < this.until ? requestAnimationFrame(this.loop) : 0; };
+    this.stir = (ms) => { this.until = Math.max(this.until || 0, performance.now() + (typeof ms === 'number' ? ms : 2500)); if (!this.raf) this.raf = requestAnimationFrame(this.loop); };
+    for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchmove', 'touchend']) el.addEventListener(e, this.stir, { passive: true, capture: true });
+    this.ro = new ResizeObserver(() => this.stir(600)); this.ro.observe(el);
+    this.c.timeScale().subscribeVisibleLogicalRangeChange(() => this.stir(500));
     this.hold();
   }
-  gone() { cancelAnimationFrame(this.raf); this.c.remove(); }
+  gone() { cancelAnimationFrame(this.raf); this.until = 0; this.stir = () => {}; this.ro.disconnect(); this.c.remove(); }
 
   // times are sorted, so a drawing keeps its place when the bars behind it change
   indexOf(t) { const b = this.view || []; let lo = 0, hi = b.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (b[m].time === t) return m; b[m].time < t ? lo = m + 1 : hi = m - 1; } return -1; }
@@ -60,16 +64,16 @@ export class Chart {
     this.bars = bars; this.kind = view;
     const add = (T, o, pane = 0) => { const s = this.c.addSeries(T, o, pane); this.series.push(s); return s; };
     const cl = bars.map((b) => b.close), big = Math.max(...cl.slice(-300).map(Math.abs), 0), prec = big >= 1 || !big ? 2 : big >= 0.01 ? 4 : 6;
-    const fmt = { type: 'price', precision: prec, minMove: 10 ** -prec };
+    const fmt = { type: 'custom', minMove: 10 ** -prec, formatter: (v) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(prec)) };
     this.c.applyOptions({ timeScale: { timeVisible: !daily, secondsVisible: false } });
     this.c.priceScale('right').applyOptions({ mode: view === 'pct' || (compare.length && view !== 'yoy') ? 2 : (log || (!span && !compare.length && cl.length && Math.min(...cl) > 0 && Math.max(...cl) / Math.min(...cl) > 12)) && view === 'px' ? 1 : 0, autoScale: true });
     this.view = view === 'yoy' ? yoy(bars).map((x) => ({ ...x, open: x.value, high: x.value, low: x.value, close: x.value })) : style === 'heikin' ? heikin(bars) : bars;
     const v = this.view;
     if (view === 'yoy') {
-      this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(31,220,140,.28)', topFillColor2: 'rgba(31,220,140,.02)', bottomFillColor1: 'rgba(255,69,97,.02)', bottomFillColor2: 'rgba(255,69,97,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + x.toFixed(1) + '%', minMove: 0.1 } });
+      this.main = add(BaselineSeries, { baseValue: { type: 'price', price: 0 }, topLineColor: C.up, bottomLineColor: C.dn, topFillColor1: 'rgba(47,219,147,.28)', topFillColor2: 'rgba(47,219,147,.02)', bottomFillColor1: 'rgba(255,96,118,.02)', bottomFillColor2: 'rgba(255,96,118,.28)', lineWidth: 2, priceFormat: { type: 'custom', formatter: (x) => (x > 0 ? '+' : '') + x.toFixed(1) + '%', minMove: 0.1 } });
       this.main.setData(v.map((b) => ({ time: b.time, value: b.close })));
     } else if (style === 'line' || style === 'area' || compare.length) {
-      this.main = style === 'area' && !compare.length ? add(AreaSeries, { lineColor: C.gold, topColor: 'rgba(233,189,98,.32)', bottomColor: 'rgba(233,189,98,0)', lineWidth: 2, priceFormat: fmt }) : add(LineSeries, { color: C.gold, lineWidth: 2, priceFormat: fmt });
+      this.main = style === 'area' && !compare.length ? add(AreaSeries, { lineColor: C.gold, topColor: 'rgba(255,193,69,.32)', bottomColor: 'rgba(255,193,69,0)', lineWidth: 2, priceFormat: fmt }) : add(LineSeries, { color: C.gold, lineWidth: 2, priceFormat: fmt });
       this.main.setData(v.map((b) => ({ time: b.time, value: b.close })));
     } else if (style === 'bars') { this.main = add(BarSeries, { upColor: C.up, downColor: C.dn, thinBars: false, priceFormat: fmt }); this.main.setData(v); }
     else { this.main = add(CandlestickSeries, { upColor: style === 'hollow' ? 'rgba(0,0,0,0)' : C.up, downColor: C.dn, borderUpColor: C.up, borderDownColor: C.dn, wickUpColor: C.up, wickDownColor: C.dn, priceFormat: fmt }); this.main.setData(v); }
@@ -81,7 +85,7 @@ export class Chart {
       if (has('vol') && bars.some((b) => b.value)) {
         const s = add(HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, ...off });
         this.c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
-        s.setData(bars.map((b) => ({ time: b.time, value: b.value || 0, color: b.close >= b.open ? 'rgba(31,220,140,.32)' : 'rgba(255,69,97,.32)' })));
+        s.setData(bars.map((b) => ({ time: b.time, value: b.value || 0, color: b.close >= b.open ? 'rgba(47,219,147,.32)' : 'rgba(255,96,118,.32)' })));
       }
       if (has('ma')) for (const [n, col] of [[20, C.cyan], [50, C.gold], [200, C.violet]]) { const m = sma(cl, n); if (m[m.length - 1] != null) { line(from(m), col, 1); this.legend.push([`Average ${n}`, col, m[m.length - 1]]); } }
       if (has('ema')) for (const [n, col] of [[9, '#7fd1ae'], [21, '#f29b8b']]) { const m = ema(cl, n); line(from(m), col, 1); this.legend.push([`Fast ${n}`, col, m[m.length - 1]]); }
@@ -93,9 +97,9 @@ export class Chart {
     let pane = 1;
     for (const k of LOWER.filter(has)) {
       const sc = { priceFormat: { type: 'price', precision: 1, minMove: 0.1 } };
-      if (k === 'rsi' && bars.length > 15) { const s = line(from(rsi(cl)), C.violet, 1.5, pane, { ...sc, lastValueVisible: true }); for (const p of [30, 70]) s.createPriceLine({ price: p, color: '#3a3e46', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: p === 70 ? 'RSI' : '' }); }
-      else if (k === 'macd' && bars.length > 35) { const m = macd(cl), pf = { priceFormat: fmt }; const h = add(HistogramSeries, { ...off, ...pf }, pane); h.setData(m.map((x, i) => (x ? { time: bars[i].time, value: x[2], color: x[2] >= 0 ? 'rgba(31,220,140,.55)' : 'rgba(255,69,97,.55)' } : null)).filter(Boolean)); line(from(m.map((x) => x && x[0])), C.blue, 1, pane, pf); line(from(m.map((x) => x && x[1])), C.gold, 1, pane, pf); }
-      else if (k === 'rs' && bench.length) { const s = line(against(bars, bench, span), C.gold, 1.5, pane, { ...sc, lastValueVisible: true }); s.createPriceLine({ price: 100, color: '#3a3e46', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'vs S&P 500' }); }
+      if (k === 'rsi' && bars.length > 15) { const s = line(from(rsi(cl)), C.violet, 1.5, pane, { ...sc, lastValueVisible: true }); for (const p of [30, 70]) s.createPriceLine({ price: p, color: '#3a4159', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: p === 70 ? 'RSI' : '' }); }
+      else if (k === 'macd' && bars.length > 35) { const m = macd(cl), pf = { priceFormat: fmt }; const h = add(HistogramSeries, { ...off, ...pf }, pane); h.setData(m.map((x, i) => (x ? { time: bars[i].time, value: x[2], color: x[2] >= 0 ? 'rgba(47,219,147,.55)' : 'rgba(255,96,118,.55)' } : null)).filter(Boolean)); line(from(m.map((x) => x && x[0])), C.blue, 1, pane, pf); line(from(m.map((x) => x && x[1])), C.gold, 1, pane, pf); }
+      else if (k === 'rs' && bench.length) { const s = line(against(bars, bench, span), C.gold, 1.5, pane, { ...sc, lastValueVisible: true }); s.createPriceLine({ price: 100, color: '#3a4159', lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: 'vs S&P 500' }); }
       else continue;
       pane++;
     }
@@ -104,7 +108,7 @@ export class Chart {
     if (before) { const d = this.view.length - had; ts.setVisibleLogicalRange({ from: before.from + d, to: before.to + d }); }
     else if (span && v.length) { const i = v.findIndex((b) => b.time >= span), a = i < 0 ? 0 : i; ts.setVisibleLogicalRange({ from: Math.min(a, v.length - 12) - 0.5, to: v.length + 2 }); }
     else ts.fitContent();
-    this.dirty = true;
+    this.dirty = true; this.stir();
   }
   // The newest price moves the last bar without a redraw of everything.
   tick(px, at) {
@@ -112,13 +116,15 @@ export class Chart {
     const last = b[n - 1]; if (last.close === px) return;
     Object.assign(last, { close: px, high: Math.max(last.high, px), low: Math.min(last.low, px) });
     if (this.view === b) { try { const t = this.main.seriesType(); this.main.update(t === 'Candlestick' || t === 'Bar' ? last : { time: last.time, value: px }); } catch (e) { /* the bar is redrawn on the next load */ } }
+    this.stir(400);
   }
 
   /* ---------- ink ---------- */
-  setShapes(list) { this.shapes = list || []; this.dirty = true; }
-  setTool(t) { this.tool = t; this.sel = null; this.dirty = true; }
+  setShapes(list) { this.shapes = list || []; this.dirty = true; this.stir(); }
+  setTool(t) { this.tool = t; this.sel = null; this.dirty = true; this.stir(); }
   hold() {
     const el = this.ink; let cur = null, moved = null;
+    for (const e of ['pointerdown', 'pointermove', 'pointerup']) el.addEventListener(e, () => this.stir());
     const pos = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     el.addEventListener('pointerdown', (e) => {
       if (!this.tool || !this.main) return;
@@ -177,19 +183,19 @@ export class Chart {
     for (const z of this.pat.zones.slice(-3)) { const a = P(z.t0, z.hi), b = P(z.t1, z.lo); if (!a || !b) continue; x.fillStyle = z.color; x.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.strokeStyle = rgba(z.stroke); x.globalAlpha = 0.5; x.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.globalAlpha = 1; }
     for (const s of this.pat.shapes) { const q = s.pts.map((p) => P(p.t, p.p)); if (q.some((k) => !k)) continue; x.strokeStyle = rgba(s.color); x.lineWidth = s.w || 1.5; x.setLineDash(s.dash ? [4, 3] : []); x.beginPath(); q.forEach((k, i) => (i ? x.lineTo(...k) : x.moveTo(...k))); x.stroke(); }
     let used = [];
-    for (const l of [...this.pat.lines].reverse()) { const a = P(l.t0, l.px), b = P(l.t1, l.px); if (!a || !b || b[0] < 0) continue; x.strokeStyle = rgba(l.color); x.lineWidth = l.w || 1; x.setLineDash(l.dash ? [5, 4] : []); x.beginPath(); x.moveTo(...a); x.lineTo(b[0], a[1]); x.stroke(); if (l.lab && !used.some((y) => Math.abs(y - a[1]) < 14) && used.length < 6) { used.push(a[1]); x.font = '500 10px Geist'; x.fillStyle = rgba(l.color); const tw = x.measureText(l.lab).width; x.fillText(l.lab, Math.max(6, Math.min(a[0] + 2, b[0] - tw)), a[1] - 4); } }
+    for (const l of [...this.pat.lines].reverse()) { const a = P(l.t0, l.px), b = P(l.t1, l.px); if (!a || !b || b[0] < 0) continue; x.strokeStyle = rgba(l.color); x.lineWidth = l.w || 1; x.setLineDash(l.dash ? [5, 4] : []); x.beginPath(); x.moveTo(...a); x.lineTo(b[0], a[1]); x.stroke(); if (l.lab && !used.some((y) => Math.abs(y - a[1]) < 14) && used.length < 3) { used.push(a[1]); x.font = '500 10px Geist'; x.fillStyle = rgba(l.color); const tw = x.measureText(l.lab).width; x.fillText(l.lab, Math.max(6, Math.min(a[0] + 2, b[0] - tw)), a[1] - 4); } }
     x.setLineDash([]);
   }
   shape(x, s, right, on) {
     const q = s.p.map((p) => this.xy(p)); if (!q[0] || q.some((k) => !k)) return;
-    const a = q[0], b = q[1] || a, tag = (t, X, Y, al = 'left') => { x.font = '600 11px Mono'; const w = x.measureText(t).width + 10; const L = Math.max(4, Math.min(al === 'right' ? X - w : X, right - w - 4)); x.fillStyle = s.c; x.beginPath(); x.roundRect(L, Y - 9, w, 18, 5); x.fill(); x.fillStyle = '#0b0b0c'; x.fillText(t, L + 5, Y + 4); };
+    const a = q[0], b = q[1] || a, tag = (t, X, Y, al = 'left') => { x.font = '600 11px Geist'; const w = x.measureText(t).width + 10; const L = Math.max(4, Math.min(al === 'right' ? X - w : X, right - w - 4)); x.fillStyle = s.c; x.beginPath(); x.roundRect(L, Y - 9, w, 18, 5); x.fill(); x.fillStyle = '#0b0b0c'; x.fillText(t, L + 5, Y + 4); };
     const f = (p) => (Math.abs(p) >= 1 ? p.toFixed(2) : p.toPrecision(3));
     x.strokeStyle = s.c; x.fillStyle = s.c; x.lineWidth = on ? 3 : 2; x.lineCap = x.lineJoin = 'round'; x.setLineDash([]);
     if (s.k === 'level') { x.setLineDash([7, 4]); x.beginPath(); x.moveTo(0, a[1]); x.lineTo(right, a[1]); x.stroke(); x.setLineDash([]); tag(f(s.p[0].p), right - 4, a[1], 'right'); }
     else if (s.k === 'line') { x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
     else if (s.k === 'arrow') { const t = Math.atan2(b[1] - a[1], b[0] - a[0]); x.lineWidth = 3; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); x.beginPath(); for (const g of [2.55, -2.55]) { x.moveTo(...b); x.lineTo(b[0] + 13 * Math.cos(t + g), b[1] + 13 * Math.sin(t + g)); } x.stroke(); const m = (s.p[1].p / s.p[0].p - 1) * 100; if (isFinite(m)) tag((m > 0 ? '+' : '') + m.toFixed(1) + '%', b[0] + 8, b[1] + (b[1] < a[1] ? -12 : 14)); }
     else if (s.k === 'zone') { x.globalAlpha = 0.16; x.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.globalAlpha = 0.8; x.lineWidth = 1.3; x.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); x.globalAlpha = 1; }
-    else if (s.k === 'fib') { x.font = '500 10px Mono'; const L = Math.min(a[0], b[0]), R = Math.max(a[0], b[0]); for (const k of [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]) { const p = s.p[1].p + (s.p[0].p - s.p[1].p) * k, Y = this.main.priceToCoordinate(p); if (Y == null) continue; x.globalAlpha = k === 0.618 || k === 0.5 ? 1 : 0.55; x.lineWidth = 1.2; x.beginPath(); x.moveTo(L, Y); x.lineTo(R, Y); x.stroke(); x.fillText((k * 100).toFixed(1).replace('.0', '') + '%  ' + f(p), L + 3, Y - 3); } x.globalAlpha = 1; }
+    else if (s.k === 'fib') { x.font = '500 10px Geist'; const L = Math.min(a[0], b[0]), R = Math.max(a[0], b[0]); for (const k of [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1]) { const p = s.p[1].p + (s.p[0].p - s.p[1].p) * k, Y = this.main.priceToCoordinate(p); if (Y == null) continue; x.globalAlpha = k === 0.618 || k === 0.5 ? 1 : 0.55; x.lineWidth = 1.2; x.beginPath(); x.moveTo(L, Y); x.lineTo(R, Y); x.stroke(); x.fillText((k * 100).toFixed(1).replace('.0', '') + '%  ' + f(p), L + 3, Y - 3); } x.globalAlpha = 1; }
     else if (s.k === 'free') { x.lineWidth = on ? 4 : 2.6; x.beginPath(); x.moveTo(...a); for (let i = 1; i < q.length - 1; i++) x.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); x.lineTo(...q[q.length - 1]); x.stroke(); }
     else if (s.k === 'text' && s.t) { x.font = '620 14px Geist'; const w = x.measureText(s.t).width + 18, X = Math.max(4, Math.min(a[0] - w / 2, right - w - 4)); x.beginPath(); x.roundRect(X, a[1] - 14, w, 28, 9); x.fill(); x.fillStyle = '#0b0b0c'; x.fillText(s.t, X + 9, a[1] + 5); }
     if (on) { x.fillStyle = '#fff'; for (const k of s.k === 'free' ? [a, q[q.length - 1]] : q) { x.beginPath(); x.arc(k[0], k[1], 4.5, 0, 7); x.fill(); } }
@@ -197,8 +203,8 @@ export class Chart {
   picture() {
     const sel = this.sel; this.sel = null; this.c.clearCrosshairPosition(); this.paint(true);
     const s = this.c.takeScreenshot(), o = document.createElement('canvas'); o.width = s.width; o.height = s.height;
-    const x = o.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, o.width, o.height); x.drawImage(s, 0, 0); x.drawImage(this.ink, 0, 0, o.width, o.height);
-    this.sel = sel; this.dirty = true;
+    const x = o.getContext('2d'); x.fillStyle = '#0a0c13'; x.fillRect(0, 0, o.width, o.height); x.drawImage(s, 0, 0); x.drawImage(this.ink, 0, 0, o.width, o.height);
+    this.sel = sel; this.dirty = true; this.stir();
     return o;
   }
 }

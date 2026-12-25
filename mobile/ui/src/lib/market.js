@@ -29,7 +29,11 @@ export function kindOf(sym) {
   if (/=X$/.test(sym)) return 'fx';
   return 'stock';
 }
-export const hasIntraday = (sym) => { const k = kindOf(sym); return k === 'stock' || k === 'coin'; };
+// Indexes and metals have no hour-by-hour prices of their own here: the fund that follows them gives the shape inside the day,
+// brought to the index's own close of each day.
+const FOLLOWS = { '^GSPC': 'SPY', '^NDX': 'QQQ', '^IXIC': 'ONEQ', '^DJI': 'DIA', '^RUT': 'IWM', 'GC=F': 'GLD', 'SI=F': 'SLV', 'CL=F': 'USO' };
+export const followOf = (sym) => FOLLOWS[sym] || '';
+export const hasIntraday = (sym) => { const k = kindOf(sym); return k === 'stock' || k === 'coin' || !!FOLLOWS[sym]; };
 
 const DAY = 86400;
 const dayOf = (t, stock) => { let d = Math.floor(t / DAY) * DAY; if (stock) { const w = new Date(d * 1000).getUTCDay(); if (w === 6) d -= DAY; else if (w === 0) d -= 2 * DAY; } return d; };
@@ -83,9 +87,34 @@ export async function dailyBars(sym) {
   return main;
 }
 const SPAN = { '5m': [5, 'minute', 7], '15m': [15, 'minute', 30], '1h': [1, 'hour', 120] };
+const minutes = async (t, m, s, d) => toBars(await proxy(`ohlc?ticker=${enc(t.replace(/^([A-Z]+)-([A-Z])$/, '$1.$2'))}&mult=${m}&span=${s}&days=${d}`, { ttl: 60000, ms: 25000 }), { daily: false });
+export async function insideDay(sym, m, s, d) {
+  if (!FOLLOWS[sym]) return minutes(sym, m, s, d);
+  const [b, own] = await Promise.all([minutes(FOLLOWS[sym], m, s, d), proxy(`yf-ohlc?symbol=${enc(sym)}&range=${d > 60 ? '1y' : d > 20 ? '3mo' : '1mo'}&nowarehouse=1`, { ttl: 60000 }).then((x) => toBars(x))]);
+  const close = new Map(own.map((x) => [x.time, x.close])), last = new Map(), reg = b.filter((x) => { const q = x.time % DAY; return q >= 570 * 60 && q < 960 * 60; });
+  for (const x of reg) last.set(Math.floor(x.time / DAY) * DAY, x.close);
+  let k = 0; const f = new Map(); for (const [t, c] of last) { if (close.has(t)) k = close.get(t) / c; if (k) f.set(t, k); }
+  const first = [...f.values()][0]; if (!first) throw new Error('no scale');
+  return reg.map((x) => { const q = f.get(Math.floor(x.time / DAY) * DAY) || first; return { time: x.time, open: x.open * q, high: x.high * q, low: x.low * q, close: x.close * q, value: null }; });
+}
+// Little lines on lists: a season of closes, never the whole history.
+export async function season(sym) {
+  const kind = kindOf(sym);
+  if (kind === 'series' || sym.startsWith('feed:')) return (await dailyBars(sym)).slice(-60).map((b) => b.close);
+  const b = toBars(await proxy(`yf-ohlc?symbol=${enc(sym)}&range=3mo&nowarehouse=1`, { ttl: 1800000 }), { stock: kind === 'stock' });
+  return b.slice(-64).map((x) => x.close);
+}
+// The big line on Today: as much as the span needs and no more. [{ t, v }] and the close it is measured from.
+export async function lineOf(sym, r) {
+  const y = (range, interval = '1d') => proxy(`yf-ohlc?symbol=${enc(sym)}&range=${range}&interval=${interval}&nowarehouse=1`, { ttl: 300000 }).then((d) => toBars(d));
+  if (r === '1D') { const [b, d] = await Promise.all([insideDay(sym, 5, 'minute', 6), y('1mo')]), day = Math.floor(b[b.length - 1].time / DAY) * DAY, l = b.filter((x) => x.time >= day), before = d.filter((x) => x.time < day).pop(); return { l: l.map((x) => ({ t: x.time, v: x.close })), base: before ? before.close : l[0].open, day, inside: true, whole: 78 }; }
+  const b = r === 'All' ? await y('max', '1mo') : r === '5Y' ? await y('5y', '1wk') : await y('1y'), end = b[b.length - 1].time, n = { '1M': 31, '6M': 184 }[r], l = n ? b.filter((x) => x.time >= end - n * DAY) : b;
+  return { l: l.map((x) => ({ t: x.time, v: x.close })), base: l[0].close };
+}
 export async function barsFor(sym, iv) {
   if (SPAN[iv]) {
     const [m, s, d] = SPAN[iv];
+    if (FOLLOWS[sym]) return insideDay(sym, m, s, d);
     return toBars(await proxy(`ohlc?ticker=${enc(sym.replace(/^([A-Z]+)-([A-Z])$/, '$1.$2'))}&mult=${m}&span=${s}&days=${d}`, { ttl: 60000, ms: 40000 }), { daily: false });
   }
   if (iv === '4h') return group(await barsFor(sym, '1h'), 4 * 3600);
@@ -99,7 +128,9 @@ const want = new Map();       // sym -> count
 const ears = new Set();
 let timer = 0, busy = false;
 export const liveOf = (s) => live.get(s) || null;
-export function put(sym, q) { live.set(sym, q); }
+let tell = 0;
+// A row is drawn again only when a price really moved, and rows that moved together are drawn once.
+export function put(sym, q) { const o = live.get(sym); live.set(sym, q); if (!o || o.px !== q.px || o.pct !== q.pct) { clearTimeout(tell); tell = setTimeout(() => { for (const f of ears) f(); }, 90); } }
 async function round() {
   if (busy || document.hidden || !want.size) return;
   busy = true;
@@ -108,11 +139,10 @@ async function round() {
     const jobs = [];
     for (let i = 0; i < st.length; i += 60) {
       const part = st.slice(i, i + 60);
-      jobs.push(proxyOrNull(`quotes?tickers=${enc(part.map((s) => s.replace('-', '.')).sort().join(','))}`, { ttl: 20000 }).then((d) => { const t = (d && d.tickers) || {}; for (const s of part) { const q = t[s.replace('-', '.')]; if (q && q.price > 0) live.set(s, { px: q.price, chg: q.change, pct: q.changePct, prev: q.prevClose, hi: q.high, lo: q.low, vol: q.volume, at: q.lastTradeTs || q.updatedTs || 0 }); } }));
+      jobs.push(proxyOrNull(`quotes?tickers=${enc(part.map((s) => s.replace('-', '.')).sort().join(','))}`, { ttl: 20000 }).then((d) => { const t = (d && d.tickers) || {}; for (const s of part) { const q = t[s.replace('-', '.')]; if (q && q.price > 0) put(s, { px: q.price, chg: q.change, pct: q.changePct, prev: q.prevClose, hi: q.high, lo: q.low, vol: q.volume, at: q.lastTradeTs || q.updatedTs || 0 }); } }));
     }
-    for (const s of rest) jobs.push(proxyOrNull(`yf-ohlc?symbol=${enc(s)}&range=5d&nowarehouse=1`, { ttl: 60000 }).then((d) => { const b = toBars(d); if (b.length > 1) { const a = b[b.length - 1], p = b[b.length - 2].close; live.set(s, { px: a.close, chg: a.close - p, pct: (a.close / p - 1) * 100, prev: p, hi: a.high, lo: a.low, at: a.time * 1000 }); } }));
+    for (const s of rest) jobs.push(proxyOrNull(`yf-ohlc?symbol=${enc(s)}&range=5d&nowarehouse=1`, { ttl: 60000 }).then((d) => { const b = toBars(d); if (b.length > 1) { const a = b[b.length - 1], p = b[b.length - 2].close; put(s, { px: a.close, chg: a.close - p, pct: (a.close / p - 1) * 100, prev: p, hi: a.high, lo: a.low, at: a.time * 1000 }); } }));
     await Promise.all(jobs);
-    for (const f of ears) f();
   } finally { busy = false; }
 }
 let soon = 0;
@@ -135,3 +165,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) roun
 // The S&P 500 map every five minutes: every member's move, sector and size.
 export const MAP = 'data/market-map.json';
 export async function closeName(sym) { if (nameOf(sym)) return nameOf(sym); const d = await docOrNull(`data/smart-money-footprints/t/${sym}.json`, { ttl: 3600000 }); if (d && (d.n || d.name)) learn(sym, d.n || d.name); return nameOf(sym); }
+
+// Two years at once, while the whole history is still on its way (a chart on a weak signal).
+export const quickBars = async (sym) => { const k = kindOf(sym); if (k === 'series' || sym.startsWith('feed:')) return []; return toBars(await proxy(`yf-ohlc?symbol=${enc(sym)}&range=2y&nowarehouse=1`, { ttl: 300000, ms: 12000 }), { stock: k === 'stock' }); };

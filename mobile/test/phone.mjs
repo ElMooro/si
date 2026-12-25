@@ -72,10 +72,15 @@ await p.evaluate(() => { localStorage.setItem('jh:me', JSON.stringify({ email: '
 if (process.env.SEAT) { await call('keySet', { name: 'floor', value: process.env.SEAT }); await p.evaluate((u) => localStorage.setItem('jh:floorUrl', JSON.stringify(u)), process.env.FLOOR); }
 const t0 = Date.now();
 await p.reload();
-await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.ring .v') || {}).innerText || '')), 45000, 'the S&P 500 on Today');
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'the S&P 500 on Today');
 console.log('     Today with live prices after', Date.now() - t0, 'ms');
 await wait(5000); shot('today');
 const tab = (t) => p.evaluate((x) => [...document.querySelectorAll('nav.bar button')].find((b) => b.innerText.trim() === x).click(), t);
+await tab('Calendar'); await until(() => p.evaluate(() => document.querySelectorAll('.rel').length > 5), 25000, 'the calendar'); await wait(1200); shot('calendar');
+check(await p.evaluate(() => /7:30 AM/.test(document.querySelector('.scroller').innerText)), 'the calendar speaks Chicago time');
+await p.evaluate(() => document.querySelector('.rel').click()); await wait(3500); shot('release');
+back(); await wait(900);
+check(await p.evaluate(() => !document.querySelector('.sheet') && document.querySelector('nav.bar .on').innerText.trim() === 'Calendar'), 'back closes the release and stays on the calendar');
 await tab('Chart'); await wait(6000); shot('chart');
 check(await p.evaluate(() => !document.querySelector('.plot .wait')), 'the chart draws');
 const [bx, by, bw, bh, d] = await p.evaluate(() => { const r = document.querySelector('.plot').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, devicePixelRatio]; });
@@ -93,6 +98,7 @@ check(await p.evaluate(() => /NVIDIA/i.test(document.querySelector('.sheet').inn
 await p.evaluate(() => [...document.querySelectorAll('.sheet .row')].find((r) => /NVDA/.test(r.innerText)).click()); await wait(5000); shot('nvda');
 back(); await wait(1200);
 check(await p.evaluate(() => document.querySelector('nav.bar .on').innerText.trim() === 'Today'), 'back goes to Today');
+check(top().includes('.Main'), 'and the app is still in front');
 
 // 4. sharing
 await tab('Chart'); await wait(2500);
@@ -135,8 +141,10 @@ check(top().includes('.Main'), 'the way back from the sign-in reaches the app');
 await tab('Today'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);
 p = await page();
-await until(() => p.evaluate(() => /\d+ up/.test((document.querySelector('.ring .s') || {}).innerText || '')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
-check(await p.evaluate(() => document.querySelectorAll('.gauge').length > 5), 'without a signal the last figures stay on screen');
+await until(() => p.evaluate(() => /\d+ up/.test((document.querySelector('.breadth') || {}).innerText || '')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
+check(await p.evaluate(() => document.querySelectorAll('.meter .g').length >= 3 && !!document.querySelector('.line canvas') && /^\d,\d{3}\./.test(document.querySelector('.hero .v').innerText)), 'without a signal the last figures stay on screen');
+await tab('Calendar'); await wait(2500); shot('no-signal-calendar');
+check(await p.evaluate(() => document.querySelectorAll('.rel').length > 5), 'the calendar too');
 sh('cmd connectivity airplane-mode disable'); await wait(4000);
 adb('install', '-r', 'out/checked.apk'); start(); await wait(6000); p = await page();
 check(await p.evaluate(() => JSON.parse(localStorage.getItem('jh:stars')).length === 3), 'installing over it keeps the list');

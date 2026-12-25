@@ -58,7 +58,7 @@ export function FeedTab({ on }) {
   return <>
     <div class="top"><h1>Feed</h1>{m && m.owner && JOIN ? <button class="ib" aria-label="Who can join, reports" onClick={() => open(() => <Desk />, { key: 'desk' })}><Icon n="flag" /></button> : null}</div>
     {!who ? <SignCard /> : <>
-      <div style="padding:0 16px 10px"><Seg of={SORT} v={sort} set={setSort} /></div>
+      <div style="padding:0 var(--pad) 10px"><Seg of={SORT} v={sort} set={setSort} /></div>
       {sort !== 'new' ? <Chips of={SPAN} v={span} set={setSpan} /> : null}
       <div style="height:8px" />
       {!s.list && s.busy ? <div class="sec" style="padding-top:8px"><Skel h={420} n={2} /></div> : null}
@@ -70,7 +70,7 @@ export function FeedTab({ on }) {
     </>}
   </>;
 }
-const What = ({ close: x }) => <div class="card" style="margin:0 16px 8px"><button class="row" onClick={() => { x(); window.__go('chart'); toast('Set up the chart, then press Share'); }}><Icon n="chart" /><div class="m"><b>A chart</b><small class="wrap">Coins, interest rates, the US economy</small></div></button><button class="row" onClick={() => { x(); words(); }}><Icon n="chat" /><div class="m"><b>A view on a stock</b><small class="wrap">Your words, levels and a survey, no price chart</small></div></button></div>;
+const What = ({ close: x }) => <div class="card" style="margin:0 var(--pad) 8px"><button class="row" onClick={() => { x(); window.__go('chart'); toast('Set up the chart, then press Share'); }}><Icon n="chart" /><div class="m"><b>A chart</b><small class="wrap">Coins, interest rates, the US economy</small></div></button><button class="row" onClick={() => { x(); words(); }}><Icon n="chat" /><div class="m"><b>A view on a stock</b><small class="wrap">Your words, levels and a survey, no price chart</small></div></button></div>;
 const SignCard = () => <Empty title="Share charts, talk, vote"><p>Sign in with your JustHodl account to post a chart, chat about it and vote.</p><button class="btn gold" style="margin-top:20px" onClick={() => signInFirst()}>Sign in</button></Empty>;
 function Invite() { const [c, set] = useState(''), [b, busy] = useState(false); return <div style="margin-top:20px"><input class="fld" placeholder="Invite code" value={c} onInput={(e) => set(e.target.value)} /><button class="btn gold" style="margin-top:10px" disabled={b || !c.trim()} onClick={async () => { busy(true); try { await join({ invite: c.trim(), agree: RULES }); changed(); } catch (e) { toast(e.message); } busy(false); }}>Join</button></div>; }
 
@@ -125,7 +125,7 @@ function Survey({ p, patch }) {
 }
 const WHY = [['spam', 'Spam or a scam'], ['abuse', 'Abuse or harassment'], ['advice', 'Misleading or pumping a price'], ['other', 'Something else']];
 export function reportIt(kind, ids, done) { open((x) => <div class="scroll">{WHY.map(([k, l]) => <button class="row" key={k} onClick={async () => { try { await api('report', { kind, ...ids, why: k }); toast('Reported. Thank you.'); if (done) done(); } catch (e) { toast(e.message); } x.close(); }}><div class="m"><b>{l}</b></div></button>)}</div>, { low: true, title: 'What is wrong with it?' }); }
-function askSure(title, text, yes, go) { open((x) => <div style="padding:0 18px 8px"><p class="why">{text}</p><div class="acts" style="padding:16px 0 0"><button class="btn bad" onClick={async () => { x.close(); try { await go(); } catch (e) { toast(e.message); } }}>{yes}</button><button class="btn line" onClick={x.close}>Keep it</button></div></div>, { low: true, title }); }
+function askSure(title, text, yes, go) { open((x) => <div style="padding:0 var(--pad) 8px"><p class="why">{text}</p><div class="acts" style="padding:16px 0 0"><button class="btn bad" onClick={async () => { x.close(); try { await go(); } catch (e) { toast(e.message); } }}>{yes}</button><button class="btn line" onClick={x.close}>Keep it</button></div></div>, { low: true, title }); }
 function More({ p, close: shut }) {
   const m = member.value || {}, mine = p.by.id === m.id;
   return <div class="scroll">
@@ -181,5 +181,5 @@ export function Desk() {
     <div class="sec"><header><h2>People</h2><span class="mut n">{d.total}</span></header>{d.total > 20 ? <input class="fld" style="margin-bottom:10px" placeholder="Find by name" aria-label="Find a person" onInput={(e) => { const n = e.target.value.trim(); if (n) api('find', { name: n }).then((r) => setHit(r.people), () => {}); else setHit(null); }} /> : null}<div class="card">{(hit || d.people).map((x) => <div class="row" key={x.id}><Avatar name={x.name} /><div class="m"><b>{x.name}</b><small>{x.owner ? 'Owner' : x.out ? 'Out' : 'Joined ' + new Date(x.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small></div>{x.owner ? null : <button class="lnk" onClick={() => act('ban', { who: x.id, on: !x.out }, x.out ? 'Back in' : 'Out')}>{x.out ? 'Let back in' : 'Ban'}</button>}</div>)}</div></div>
   </>}</div></>;
 }
-const askOpen = (v, yes) => open((x) => <div style="padding:0 18px 8px"><p class="why">{v === 'open' ? 'Anybody with the app can make an account, post, chat and vote.' : 'People you give a code to can post, chat and vote.'} Pictures of prices licensed to you alone stay hidden from them. You can remove anything and anyone, and close joining again here.</p><div class="acts" style="padding:16px 0 0"><button class="btn gold" onClick={() => { x.close(); yes(); }}>{v === 'open' ? 'Open it to anyone' : 'Allow people with my code'}</button><button class="btn line" onClick={x.close}>Keep it closed</button></div></div>, { low: true, title: 'Open the feed?' });
+const askOpen = (v, yes) => open((x) => <div style="padding:0 var(--pad) 8px"><p class="why">{v === 'open' ? 'Anybody with the app can make an account, post, chat and vote.' : 'People you give a code to can post, chat and vote.'} Pictures of prices licensed to you alone stay hidden from them. You can remove anything and anyone, and close joining again here.</p><div class="acts" style="padding:16px 0 0"><button class="btn gold" onClick={() => { x.close(); yes(); }}>{v === 'open' ? 'Open it to anyone' : 'Allow people with my code'}</button><button class="btn line" onClick={x.close}>Keep it closed</button></div></div>, { low: true, title: 'Open the feed?' });
 

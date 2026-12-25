@@ -1,6 +1,7 @@
 // The chart feed's way to its engine (justhodl-community). Every ask is signed; the engine decides who may read or write.
 import { native } from './native.js';
-import { token, me, setRole } from './auth.js';
+import { token, me, owns, setRole } from './auth.js';
+import { carry } from './trace.js';
 import { signal, set, get } from './store.js';
 import { docOrNull } from './net.js';
 
@@ -49,6 +50,7 @@ export async function api(op, args = {}) {
   }
 }
 export async function whoami() { if (!me.value) { member.set(null); return null; } const r = await api('me'); member.set(r.me); return r.me; }
+carry(async (rows) => { if (!me.value || !owns()) return; await api('trace', { app: `screens ${__UI_VERSION__}, ${innerWidth}x${innerHeight}`, rows }); });
 export function forget() { sess = null; member.set(null); }
 export const changed = () => feedVersion.set((n) => n + 1);
 

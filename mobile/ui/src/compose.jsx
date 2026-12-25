@@ -16,18 +16,17 @@ const W = 1080;
 export function draw({ shot, sym, name, px: p, pct: ch, r, view, source }) {
   const k = W / shot.width, ph = Math.min(1720, Math.max(620, Math.round(shot.height * k))), H = 150 + ph + 58, c = document.createElement('canvas');
   c.width = W; c.height = H;
-  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#f3f4f6'; x.font = '680 52px Geist'; x.fillText(shortOf(sym), 40, 72); const sw = x.measureText(shortOf(sym)).width;
-  if (r) { x.fillStyle = '#9aa0ab'; x.font = '560 26px Geist'; x.fillText(r + (view === 'yoy' ? ' · change from a year ago' : ''), 40 + sw + 20, 70); }
-  x.fillStyle = '#9aa0ab'; x.font = '450 28px Geist'; let n = String(name || ''); if (x.measureText(n).width > 600) { while (n && x.measureText(n + '…').width > 600) n = n.slice(0, -1); n = n.trim() + '…'; } x.fillText(n, 40, 116);
+  const x = c.getContext('2d'); x.fillStyle = '#0a0c13'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#f5f6fa'; x.font = '680 52px Geist'; x.fillText(shortOf(sym), 40, 72); const sw = x.measureText(shortOf(sym)).width;
+  if (r) { x.fillStyle = '#a7aec2'; x.font = '560 26px Geist'; x.fillText(r + (view === 'yoy' ? ' · change from a year ago' : ''), 40 + sw + 20, 70); }
+  x.fillStyle = '#a7aec2'; x.font = '450 28px Geist'; let n = String(name || ''); if (x.measureText(n).width > 600) { while (n && x.measureText(n + '…').width > 600) n = n.slice(0, -1); n = n.trim() + '…'; } x.fillText(n, 40, 116);
   x.textAlign = 'right';
-  if (p != null) { x.fillStyle = '#f3f4f6'; x.font = '580 48px Mono'; x.fillText(px(p), W - 40, 72); }
-  if (ch != null) { x.fillStyle = ch >= 0 ? '#1fdc8c' : '#ff4561'; x.font = '560 30px Mono'; x.fillText(pct(ch), W - 40, 116); }
+  if (p != null) { x.fillStyle = '#f5f6fa'; x.font = '580 48px Geist'; x.fillText(px(p), W - 40, 72); }
+  if (ch != null) { x.fillStyle = ch >= 0 ? '#2fdb93' : '#ff6076'; x.font = '560 30px Geist'; x.fillText(pct(ch), W - 40, 116); }
   x.textAlign = 'left';
   const sh = ph / k; x.drawImage(shot, 0, 0, shot.width, Math.min(shot.height, sh), 0, 150, W, Math.min(ph, shot.height * k));
-  const g = x.createLinearGradient(40, 0, 300, 0); g.addColorStop(0, '#a8741e'); g.addColorStop(0.5, '#f6d995'); g.addColorStop(1, '#a8741e');
-  x.fillStyle = g; x.font = '700 27px Geist'; x.fillText('justhodl.ai', 40, H - 20);
-  x.fillStyle = '#6b717c'; x.font = '450 23px Geist'; x.textAlign = 'right'; x.fillText((source ? source + ' · ' : '') + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), W - 40, H - 20);
+  x.fillStyle = '#ffc145'; x.font = '700 27px Geist'; x.fillText('justhodl.ai', 40, H - 20);
+  x.fillStyle = '#7f879e'; x.font = '450 23px Geist'; x.textAlign = 'right'; x.fillText((source ? source + ' · ' : '') + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }), W - 40, H - 20);
   return c;
 }
 const MAX = 70;
@@ -75,7 +74,7 @@ function Compose({ ctx }) {
     const text = [view.trim(), ok && ok.level === 'ok' && ok.credit ? 'Source: ' + ok.credit : ''].filter(Boolean).join('\n\n');
     if (!ok || ok.level === 'ok') { await native('share', { image: pic.toDataURL('image/png').split(',')[1], name: s.replace(/\W+/g, '-').toLowerCase() + '.png', text }); return; }
     const tv = judge.tvSymbol(ctx.sym);
-    open((p) => <div style="padding:0 18px 8px"><p class="why">This price data is licensed to you alone, so its picture stays inside JustHodl. Your words can go out with a link to the same chart on TradingView.</p><div class="acts" style="padding:16px 0 0"><button class="btn gold" onClick={() => { native('share', { text: `${view.trim() || `${ctx.name || s}: my view`}${tv ? `\n\nhttps://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}` : ''}` }); p.close(); }}>Share my words and the link</button><button class="btn line" onClick={async () => { await native('save', { image: pic.toDataURL('image/png').split(',')[1], name: `justhodl-${Date.now()}.png` }); toast('Saved to your photos'); p.close(); }}>Keep the picture for myself</button></div></div>, { low: true, title: 'About this picture' });
+    open((p) => <div style="padding:0 var(--pad) 8px"><p class="why">This price data is licensed to you alone, so its picture stays inside JustHodl. Your words can go out with a link to the same chart on TradingView.</p><div class="acts" style="padding:16px 0 0"><button class="btn gold" onClick={() => { native('share', { text: `${view.trim() || `${ctx.name || s}: my view`}${tv ? `\n\nhttps://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}` : ''}` }); p.close(); }}>Share my words and the link</button><button class="btn line" onClick={async () => { await native('save', { image: pic.toDataURL('image/png').split(',')[1], name: `justhodl-${Date.now()}.png` }); toast('Saved to your photos'); p.close(); }}>Keep the picture for myself</button></div></div>, { low: true, title: 'About this picture' });
   };
   return <>
     <Top title={ctx.words ? 'Your view on ' + s : 'Share this chart'} right={ctx.words ? null : <button class="ib" aria-label="Share outside the app" onClick={share}><Icon n="out" /></button>} />

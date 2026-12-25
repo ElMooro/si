@@ -4,15 +4,18 @@ import alarms from 'desk/main/alarms';
 import boards from 'desk/main/boards';
 import spxwatch from 'desk/main/spxwatch';
 import quickfeeds from 'desk/main/quickfeeds';
-import watch from 'desk/main/watch';
-import { Icon, open, page, Top, Seg, Chips, Sec, Wait, Spark, Canvas, heat, Empty } from './lib/ui.jsx';
+import { Icon, open, page, Top, Seg, Chips, Sec, Wait, Spark, Canvas, heat, Empty, Avatar } from './lib/ui.jsx';
 import { useDoc } from './lib/net.js';
+import { me } from './lib/auth.js';
+import { member } from './lib/floor.js';
 import { native, buzz } from './lib/native.js';
-import { get, set as keep } from './lib/store.js';
+import { get, set as keep, useSignal, useStore } from './lib/store.js';
 import { px, pct, big, tone, num, day, dayYear, clock, cap, low } from './lib/fmt.js';
 import { MAP, SPX, shortOf } from './lib/market.js';
+import { nyParts } from './lib/session.js';
 import { openChart } from './chart.jsx';
 import { SearchSheet } from './search.jsx';
+import { You, Alerts } from './you.jsx';
 
 // A page of the system, inside the app; anything else on the web in the phone's own browser tab.
 export function openPage(href, title) {
@@ -51,24 +54,24 @@ export function HeatMap() {
     const all = [], by = new Map(); boxes.current = [];
     for (const t of d.tiles) if (t.mc > 0 && (!sec || t.s === sec)) { if (!by.has(t.s)) by.set(t.s, { v: 0, k: t.s, l: [] }); const g = by.get(t.s); g.v += t.mc; g.l.push({ v: t.mc, t }); }
     slice([...by.values()].sort((a, b) => b.v - a.v), 0, 0, w, h, all);
-    x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#0a0c13'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle';
     for (const g of all) {
       const inner = [], top = !sec && g.h > 40 && g.w > 50 ? 15 : 0;
       slice(g.r.l.sort((a, b) => b.v - a.v), g.x + 1, g.y + top + 1, g.w - 2, g.h - top - 2, inner);
-      if (top) { x.fillStyle = '#9aa0ab'; x.font = '560 10.5px Geist'; x.textAlign = 'left'; let n = g.r.k; while (n && x.measureText(n).width > g.w - 8) n = n.slice(0, -1); x.fillText(n, g.x + 4, g.y + 9); x.textAlign = 'center'; }
+      if (top) { x.fillStyle = '#a7aec2'; x.font = '560 10.5px Geist'; x.textAlign = 'left'; let n = g.r.k; while (n && x.measureText(n).width > g.w - 8) n = n.slice(0, -1); x.fillText(n, g.x + 4, g.y + 9); x.textAlign = 'center'; }
       for (const b of inner) {
         const v = b.r.t[k]; x.fillStyle = heat(v, FULL[k]); x.fillRect(b.x + 0.5, b.y + 0.5, Math.max(0, b.w - 1), Math.max(0, b.h - 1)); boxes.current.push({ ...b, t: b.r.t });
         const f = Math.min(30, b.w / (b.r.t.t.length * 0.72), b.h / 2.1); if (f < 7) continue;
         const two = b.h > f * 2.3 && b.w > 30; x.fillStyle = '#fff'; x.font = `640 ${f}px Geist`; x.fillText(b.r.t.t, b.x + b.w / 2, b.y + b.h / 2 - (two ? f * 0.45 : 0));
-        if (two) { x.font = `500 ${Math.max(8, f * 0.62)}px Mono`; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(pct(v, 1), b.x + b.w / 2, b.y + b.h / 2 + f * 0.6); }
+        if (two) { x.font = `500 ${Math.max(8, f * 0.62)}px Geist`; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(pct(v, 1), b.x + b.w / 2, b.y + b.h / 2 + f * 0.6); }
       }
     }
   };
-  const tap = (e) => { const r = e.currentTarget.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, b = boxes.current.find((o) => X >= o.x && X < o.x + o.w && Y >= o.y && Y < o.y + o.h); if (!b) return; buzz(); const t = b.t; open((p) => <div style="padding:0 18px 6px"><div class="kv">{SPANS.map(([q, l]) => <div key={q}><small>{l}</small><b class={'n ' + tone(t[q])}>{pct(t[q], 1)}</b></div>)}<div><small>From its high</small><b class="n">{pct(t.hi, 1)}</b></div></div><div class="acts" style="padding:18px 0 0"><button class="btn gold" onClick={() => { p.close(); openChart(t.t); }}>Open the chart</button>{!sec ? <button class="btn line" onClick={() => { p.close(); setSec(t.s); }}>Only {t.s}</button> : null}</div></div>, { low: true, title: `${t.t} · ${t.s} · ${big(t.mc, '$')}` }); };
+  const tap = (e) => { const r = e.currentTarget.getBoundingClientRect(), X = e.clientX - r.left, Y = e.clientY - r.top, b = boxes.current.find((o) => X >= o.x && X < o.x + o.w && Y >= o.y && Y < o.y + o.h); if (!b) return; buzz(); const t = b.t; open((p) => <div style="padding:0 var(--pad) 6px"><div class="kv">{SPANS.map(([q, l]) => <div key={q}><small>{l}</small><b class={'n ' + tone(t[q])}>{pct(t[q], 1)}</b></div>)}<div><small>From its high</small><b class="n">{pct(t.hi, 1)}</b></div></div><div class="acts" style="padding:18px 0 0"><button class="btn gold" onClick={() => { p.close(); openChart(t.t); }}>Open the chart</button>{!sec ? <button class="btn line" onClick={() => { p.close(); setSec(t.s); }}>Only {t.s}</button> : null}</div></div>, { low: true, title: `${t.t} · ${t.s} · ${big(t.mc, '$')}` }); };
   const br = d.breadth || {};
   return <><Top title="S&P 500 heat map" sub={`${br.advancers} up, ${br.decliners} down${d.live && d.live.as_of ? ' · ' + clock(Date.parse(d.live.as_of)) : ''}`} />
     <Chips of={SPANS} v={k} set={set} /><div style="height:10px" />
-    <div class="scroll" style="padding-bottom:0;display:flex;flex-direction:column">{sec ? <button class="chip on" style="align-self:flex-start;margin:0 16px 8px" onClick={() => setSec('')}>{sec} <Icon n="close" s={14} /></button> : null}<Canvas draw={draw} h={() => Math.max(420, window.innerHeight - (sec ? 190 : 146))} deps={[k, sec, d]} onClick={tap} /></div></>;
+    <div class="scroll" style="padding-bottom:0;display:flex;flex-direction:column">{sec ? <button class="chip on" style="align-self:flex-start;margin:0 var(--pad) 8px" onClick={() => setSec('')}>{sec} <Icon n="close" s={14} /></button> : null}<Canvas draw={draw} h={() => Math.max(420, window.innerHeight - (sec ? 190 : 146))} deps={[k, sec, d]} onClick={tap} /></div></>;
 }
 
 /* ---------- best trades ---------- */
@@ -83,7 +86,7 @@ export function Trades() {
 }
 
 /* ---------- famous investors ---------- */
-const COLS = ['#e9bd62', '#5aa2ff', '#1fdc8c', '#f29b8b', '#b08cff', '#7ed3e6', '#ff8f3f', '#4d525c', '#ff4561'];
+const COLS = ['#ffc145', '#5aa2ff', '#2fdb93', '#f29b8b', '#b08cff', '#7ed3e6', '#ff8f3f', '#4d525c', '#ff6076'];
 const REC = { ahead: ['Beat the S&P 500 since 2000', 'up'], safer: ['Smaller falls than the S&P 500', 'gold'], weak: ['Behind the S&P 500 since 2000', ''] };
 function Mix({ mix }) { const l = Object.entries(mix || {}).filter(([, v]) => v > 0.004); return <><div class="mix">{l.map(([k, v]) => <i key={k} style={{ flex: v, background: COLS[Object.keys(mix).indexOf(k) % 9] }} />)}</div><small class="mut" style="font-size:12.5px;display:block">{l.map(([k, v]) => `${k.replace(' (Treasury bills)', '')} ${Math.round(v * 100)}%`).join(' · ')}</small></>; }
 export function Investors() {
@@ -145,11 +148,11 @@ export function Curves() {
   const c = d.curves.find((x) => x.cc === cc) || d.curves[0], at = (t) => Math.sqrt(t), pts = [...c.now, ...(c.ago || [])], lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), xm = at(Math.max(...pts.map((p) => p[0])));
   const draw = (x, w, h) => {
     const X = (t) => 14 + at(t) / xm * (w - 60), Y = (v) => 14 + (hi - v) / (hi - lo || 1) * (h - 44);
-    x.clearRect(0, 0, w, h); x.font = '500 11px Mono';
-    for (let i = 0; i < 4; i++) { const v = lo + (hi - lo) * i / 3; x.strokeStyle = '#1d2025'; x.beginPath(); x.moveTo(14, Y(v)); x.lineTo(w - 44, Y(v)); x.stroke(); x.fillStyle = '#6b717c'; x.fillText(v.toFixed(2), w - 38, Y(v) + 4); }
+    x.clearRect(0, 0, w, h); x.font = '500 11px Geist';
+    for (let i = 0; i < 4; i++) { const v = lo + (hi - lo) * i / 3; x.strokeStyle = '#1c2130'; x.beginPath(); x.moveTo(14, Y(v)); x.lineTo(w - 44, Y(v)); x.stroke(); x.fillStyle = '#7f879e'; x.fillText(v.toFixed(2), w - 38, Y(v) + 4); }
     let was = -99; for (const [t] of c.now) { if (X(t) - was < 26) continue; was = X(t); x.fillText(t < 1 ? Math.round(t * 12) + 'M' : t + 'Y', X(t) - 7, h - 8); }
     const line = (l, col, wd, dash) => { x.strokeStyle = col; x.lineWidth = wd; x.setLineDash(dash); x.beginPath(); l.forEach(([t, v], i) => (i ? x.lineTo(X(t), Y(v)) : x.moveTo(X(t), Y(v)))); x.stroke(); x.setLineDash([]); };
-    if (c.ago) line(c.ago, '#6b717c', 1.5, [4, 4]); line(c.now, '#e9bd62', 2.5, []); x.fillStyle = '#e9bd62'; for (const [t, v] of c.now) { x.beginPath(); x.arc(X(t), Y(v), 3, 0, 7); x.fill(); }
+    if (c.ago) line(c.ago, '#7f879e', 1.5, [4, 4]); line(c.now, '#ffc145', 2.5, []); x.fillStyle = '#ffc145'; for (const [t, v] of c.now) { x.beginPath(); x.arc(X(t), Y(v), 3, 0, 7); x.fill(); }
   };
   const lead = (d.lead || []).map((i) => d.lines.find((l) => l.id === i)).filter(Boolean);
   return <><Chips of={d.curves.map((x) => [x.cc, x.n])} v={cc} set={set} /><Sec title={c.n}><div class="card" style="padding:10px 0 4px"><Canvas draw={draw} h={240} deps={[cc, d]} /></div><p class="note"><span class="goldc">Now</span> against a year ago, dashed.</p></Sec><Sec title="Spreads to watch"><div class="card">{lead.map((l) => <button class="row" key={l.id} onClick={() => openPage('/world-curves.html#' + l.id, l.n)}><div class="m"><b>{l.s || l.n}</b><small>{l.neg ? 'Below zero' : cap(l.state)}, year {num(l.moves && l.moves['1Y']) != null ? (l.moves['1Y'] > 0 ? '+' : '−') + Math.abs(l.moves['1Y']).toFixed(2) : '–'}</small></div><b class={'n ' + (l.v < 0 ? 'dn' : '')}>{l.v < 0 ? '−' : ''}{Math.abs(l.v).toFixed(2)}</b></button>)}</div></Sec>{(d.read || []).slice(0, 3).map((t) => <p class="why" key={t} style="padding:14px 18px 0">{t}</p>)}<More href="/world-curves.html" /></>;
@@ -160,19 +163,14 @@ const FLAG = (c) => (/^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c]
 export function World() {
   const [d, s] = useDoc('data/world-indices.json'), [k, set] = useState('1M'); if (!d) return <Wait s={s} n={8} />;
   const l = [...d.markets].filter((m) => num(m.ch && m.ch[k]) != null).sort((a, b) => (b.sym === SPX) - (a.sym === SPX) || b.ch[k] - a.ch[k]), full = { '1D': 2, '1W': 5, '1M': 9, '3M': 15, '1Y': 40 }[k];
-  return <><div class="sec"><div class="grid2">{d.groups.slice(0, 4).map((g) => <div class="gauge" key={g.id}><b>{g.short}</b><strong class={g.now.net > 5 ? 'up' : g.now.net < -5 ? 'dn' : ''}>{g.now.label}</strong><small>{g.now.counts.BOOMING + g.now.counts.RISING} rising, {g.now.counts.FALLING + g.now.counts.DUMPING} falling</small></div>)}</div></div><div style="padding:18px 16px 12px"><Seg of={['1D', '1W', '1M', '3M', '1Y'].map((x) => [x, x])} v={k} set={set} /></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 16px">{l.map((m) => <button key={m.sym} style={{ background: heat(m.ch[k], full), borderRadius: 11, minHeight: 70, padding: '8px 9px', textAlign: 'left' }} onClick={() => openChart(m.sym, m.name)}><small style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{FLAG(m.iso2)} {m.name}</small><b class="n" style="font-size:17px;font-weight:570">{pct(m.ch[k], 1)}</b></button>)}</div><p class="note">Each market in its own currency, S&P 500 first.</p></>;
+  return <><div class="sec"><div class="grid2">{d.groups.slice(0, 4).map((g) => <div class="gauge" key={g.id}><b>{g.short}</b><strong class={g.now.net > 5 ? 'up' : g.now.net < -5 ? 'dn' : ''}>{g.now.label}</strong><small>{g.now.counts.BOOMING + g.now.counts.RISING} rising, {g.now.counts.FALLING + g.now.counts.DUMPING} falling</small></div>)}</div></div><div style="padding:18px 16px 12px"><Seg of={['1D', '1W', '1M', '3M', '1Y'].map((x) => [x, x])} v={k} set={set} /></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 var(--pad)">{l.map((m) => <button key={m.sym} style={{ background: heat(m.ch[k], full), borderRadius: 11, minHeight: 70, padding: '8px 9px', textAlign: 'left' }} onClick={() => openChart(m.sym, m.name)}><small style="font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{FLAG(m.iso2)} {m.name}</small><b class="n" style="font-size:17px;font-weight:570">{pct(m.ch[k], 1)}</b></button>)}</div><p class="note">Each market in its own currency, S&P 500 first.</p></>;
 }
 
-/* ---------- calendar, news ---------- */
-export function Calendar() {
-  const [d, s] = useDoc('data/catalyst-calendar.json'), [e] = useDoc('data/earnings.json'), [k, set] = useState('econ');
-  if (!d) return <Wait s={s} n={8} />;
-  const ev = watch.upcoming(d, Date.now()).slice(0, 60), er = e ? quickfeeds.earningsSoon(e, Date.now(), { days: 14, limit: 60 }) : [], list = k === 'econ' ? ev : er, days = [...new Set(list.map((x) => (x.at ? new Date(x.at).toDateString() : x.date)))];
-  return <><div style="padding:8px 16px 0"><Seg of={[['econ', 'Economy'], ['earn', 'Earnings']]} v={k} set={set} /></div>{!list.length ? <Empty title="Nothing listed yet">The calendar fills as dates are announced.</Empty> : days.map((g) => <Sec key={g} title={new Date(g.length === 10 ? g + 'T12:00:00' : g).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}><div class="card">{list.filter((x) => (x.at ? new Date(x.at).toDateString() : x.date) === g).map((x) => (k === 'econ' ? <button class="row" key={x.id} onClick={() => x.chart && openChart(x.chart, x.chartWhat && cap(x.chartWhat))}><small class="n" style="width:62px;flex:none">{clock(x.at)}</small><div class="m"><b style="white-space:normal">{x.title}</b><small>{x.subtitle}</small></div>{x.chart ? <Icon n="chart" s={18} style="color:var(--dim);width:18px" /> : null}</button> : <Stk key={x.t} t={x.t} n={x.name} v={x.capB ? big(x.capB * 1e9, '$') : ''} sub={x.time === 'BMO' ? 'Before open' : x.time === 'AMC' ? 'After close' : ''} />))}</div></Sec>)}</>;
-}
+/* ---------- news ---------- */
+const newsAt = (d) => { const p = nyParts(Date.now()), off = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(Date.now() / 60000) * 60000, ms = Date.parse(String(d).slice(0, 16).replace(' ', 'T') + ':00Z') - off; return isFinite(ms) ? new Date(ms).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
 export function News() {
   const [d, s] = useDoc('data/finviz-news.json', { every: 600000 }); if (!d) return <Wait s={s} h={76} n={8} />;
-  return <div class="sec"><div class="card">{quickfeeds.marketNews(d).map((n) => <button class="row" key={n.url} style="align-items:flex-start" onClick={() => openPage(n.url, n.source)}><div class="m"><b style="white-space:normal;font-weight:500">{n.title}</b><small>{n.source} · {n.date.slice(5, 16).replace('-', '/')}{n.tickers.length ? ' · ' + n.tickers.join(' ') : ''}</small></div></button>)}</div></div>;
+  return <div class="sec"><div class="card">{quickfeeds.marketNews(d).map((n) => <button class="row" key={n.url} style="align-items:flex-start" onClick={() => openPage(n.url, n.source)}><div class="m"><b style="white-space:normal;font-weight:500">{n.title}</b><small>{n.source} · {newsAt(n.date)}{n.tickers.length ? ' · ' + n.tickers.join(' ') : ''}</small></div></button>)}</div></div>;
 }
 
 /* ---------- industry leaders ---------- */
@@ -181,7 +179,7 @@ export function Leaders() {
   const l = useMemo(() => { if (!d) return []; const by = new Map(); for (const t of d.tiles) { if (!by.has(t.ind)) by.set(t.ind, []); by.get(t.ind).push(t); } return [...by].map(([ind, a]) => ({ ind, a: a.sort((x, y) => (x.ind_rank || 9) - (y.ind_rank || 9)).slice(0, 4), v: a.reduce((x, y) => x + (y[k] || 0) * y.mc, 0) / a.reduce((x, y) => x + y.mc, 0) })).sort((x, y) => y.v - x.v); }, [d, k]);
   if (!d) return <Wait s={s} n={8} />;
   const full = { d: 3, w: 7, m: 14, q: 24, y: 50 }[k];
-  return <><div style="padding:8px 16px 0"><Seg of={[['d', 'Day'], ['w', 'Week'], ['m', 'Month'], ['q', '3M'], ['y', 'Year']]} v={k} set={set} /></div>{l.map((g) => <section class="sec" key={g.ind} style="padding-top:16px"><header style="margin-bottom:7px"><h2 style="font-size:15px">{g.ind}</h2><b class={'n ' + tone(g.v)}>{pct(g.v, 1)}</b></header><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">{g.a.map((t) => <button key={t.t} style={{ background: heat(t[k], full), borderRadius: 10, padding: '8px 4px', minHeight: 54 }} onClick={() => openChart(t.t, t.n)}><b style="display:block;font-weight:620;font-size:14px">{t.t}</b><small class="n" style="font-size:12px">{pct(t[k], 1)}</small></button>)}</div></section>)}</>;
+  return <><div style="padding:8px var(--pad) 0"><Seg of={[['d', 'Day'], ['w', 'Week'], ['m', 'Month'], ['q', '3M'], ['y', 'Year']]} v={k} set={set} /></div>{l.map((g) => <section class="sec" key={g.ind} style="padding-top:16px"><header style="margin-bottom:7px"><h2 style="font-size:15px">{g.ind}</h2><b class={'n ' + tone(g.v)}>{pct(g.v, 1)}</b></header><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">{g.a.map((t) => <button key={t.t} style={{ background: heat(t[k], full), borderRadius: 10, padding: '8px 4px', minHeight: 54 }} onClick={() => openChart(t.t, t.n)}><b style="display:block;font-weight:620;font-size:14px">{t.t}</b><small class="n" style="font-size:12px">{pct(t[k], 1)}</small></button>)}</div></section>)}</>;
 }
 
 /* ---------- everything else ---------- */
@@ -196,17 +194,19 @@ export function AllTools() {
 
 const show = (title, B, sub) => () => page(title, <B />, { sub });
 const P = {
-  heat: () => open(() => <HeatMap />, { key: 'heat' }), trades: show('Best trades', Trades), stars: show('Famous investors', Investors), ai: show('Market AI', MarketAI), decide: show('Final decisions', Decisions), alarms: show('Alarms', Alarms), smart: show('Smart money', Smart), screens: show('S&P 500 screens', Screens), curves: show('Yield curves', Curves), world: show('World markets', World), cal: show('Calendar', Calendar), news: show('News', News), leaders: show('Industry leaders', Leaders),
+  heat: () => open(() => <HeatMap />, { key: 'heat' }), trades: show('Best trades', Trades), stars: show('Famous investors', Investors), ai: show('Market AI', MarketAI), decide: show('Final decisions', Decisions), alarms: show('Alarms', Alarms), smart: show('Smart money', Smart), screens: show('S&P 500 screens', Screens), curves: show('Yield curves', Curves), world: show('World markets', World), cal: () => window.__go('cal'), news: show('News', News), leaders: show('Industry leaders', Leaders),
 };
 export const goTool = (k) => P[k]();
 // Pages that have a phone version open as that.
 const OWN = { '/market-map.html': P.heat, '/best-trades.html': P.trades, '/investor-styles.html': P.stars, '/ai.html': P.ai, '/decisions.html': P.decide, '/alarm-board.html': P.alarms, '/smart-money-footprints.html': P.smart, '/world-curves.html': P.curves, '/world-indices.html': P.world, '/industry-leaders-map.html': P.leaders };
-const TILES = [['heat', 'heat', 'Heat map', 'S&P 500, all 500'], ['trades', 'trophy', 'Best trades', 'Proven methods only'], ['stars', 'crown', 'Famous investors', 'What their rules own'], ['ai', 'brain', 'Market AI', 'Odds and record'], ['decide', 'scale', 'Final decisions', 'One call per topic'], ['alarms', 'siren', 'Alarms', 'Stress and black swans'], ['smart', 'whale', 'Smart money', 'Bought and sold'], ['screens', 'filter', 'S&P screens', 'Lows, highs, squeezes'], ['curves', 'curve', 'Yield curves', '39 countries'], ['world', 'globe', 'World markets', 'Booming or dumping'], ['leaders', 'target', 'Industry leaders', '142 industries'], ['cal', 'cal', 'Calendar', 'Economy and earnings'], ['news', 'news', 'News', 'Latest headlines'], ['all', 'tools', 'All tools', 'Every page you built']];
-export function ToolsTab() {
-  const last = get('pages', []);
-  return <><div class="top"><h1>Tools</h1></div>
-    <button class="find" onClick={() => open(() => <SearchSheet title="Any market, series or page" pages pick={(s, n) => openChart(s, n)} />, { key: 'search' })}><Icon n="search" s={19} />Any market, series or page</button>
-    <div class="tiles">{TILES.map(([k, ic, t, s]) => <button class="tile" key={k} onClick={() => { buzz(); if (k === 'all') open(() => <AllTools />, { key: 'all' }); else P[k](); }}><Icon n={ic} s={26} /><b>{t}</b><small>{s}</small></button>)}</div>
-    {last.length ? <Sec title="Opened lately"><div class="card">{last.map(([h, t]) => <button class="row" key={h} onClick={() => openPage(h, t)}><div class="m"><b>{(t || h).split(':')[0]}</b></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div></Sec> : null}<div style="height:24px" /></>;
+const MAIN = [['trades', 'trophy', 'Best trades', 'What to buy, and when to sell'], ['heat', 'heat', 'Heat map', 'All 500 stocks of the S&P 500'], ['alarms', 'siren', 'Alarms', 'Stress, liquidity and black swans']];
+const REST = [['smart', 'whale', 'Smart money', 'What informed money buys and sells'], ['stars', 'crown', 'Famous investors', 'What their rules own today'], ['screens', 'filter', 'S&P 500 screens', 'Lows, highs and squeezes'], ['leaders', 'target', 'Industry leaders', 'The top four of 142 industries'], ['ai', 'brain', 'Market AI', 'Odds, with their record'], ['decide', 'scale', 'Final decisions', 'One call per topic'], ['world', 'globe', 'World markets', 'Who is rising, who is falling'], ['curves', 'curve', 'Yield curves', '39 countries'], ['news', 'news', 'News', 'Latest headlines'], ['all', 'tools', 'All tools', 'Every page you built']];
+const go = (k) => { buzz(); if (k === 'all') open(() => <AllTools />, { key: 'all' }); else P[k](); };
+export function MoreTab() {
+  const who = useSignal(me), m = useSignal(member), [al] = useStore('alerts', []), wait = al.filter((a) => !a.hit).length;
+  return <><div class="top"><h1>More</h1><button class="ib" aria-label="Account and settings" onClick={() => page('Account', <You inPage />, { key: 'you' })}><Avatar name={(m && m.name) || (who && who.email)} s={36} /></button></div>
+    <button class="find" onClick={() => open(() => <SearchSheet title="Any market, series or page" pages pick={(s, n) => openChart(s, n)} />, { key: 'search' })}><Icon n="search" s={20} />Any market, series or page</button>
+    <div class="sec" style="padding-top:8px">{MAIN.map(([k, ic, t, s]) => <button class="tool" key={k} onClick={() => go(k)}><span class="ic"><Icon n={ic} s={25} /></span><span class="m"><b>{t}</b><small>{s}</small></span><Icon n="next" s={18} /></button>)}
+      <button class="tool" onClick={() => page('Price alerts', <Alerts />)}><span class="ic"><Icon n="bell" s={25} /></span><span class="m"><b>Price alerts</b><small>{wait ? `${wait} waiting` : 'None set yet'}</small></span><Icon n="next" s={18} /></button></div>
+    <Sec title="Also here"><div class="card">{REST.map(([k, ic, t, s]) => <button class="row" key={k} onClick={() => go(k)}><Icon n={ic} style="color:var(--mut)" /><div class="m"><b>{t}</b><small>{s}</small></div><Icon n="next" s={16} style="color:var(--dim)" /></button>)}</div></Sec><div style="height:32px" /></>;
 }
-

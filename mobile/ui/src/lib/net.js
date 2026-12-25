@@ -3,12 +3,14 @@
 // and adds the app's key and the owner's cookie, so the same reads work with the site's sign-in lock off or on.
 // Answers are kept on the phone: with no signal the last copy is given, marked X-JH-Stale.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { note } from './trace.js';
 
 const mem = new Map();      // path -> { at, doc, p, stale }
 export const online = { ok: true };
+const quiet = (url, e, t0) => { if (!navigator.onLine) return; note('read', `${url.replace(/^\/_jh\//, '').split('&')[0].slice(0, 90)} ${e.status || e.name || ''} after ${Math.round((Date.now() - t0) / 1000)} s`); };
 
-async function ask(url, ms = 25000) {
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms);
+async function ask(url, ms = 15000) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms), t0 = Date.now();
   try {
     const r = await fetch(url, { signal: stop.signal });
     if (!r.ok) { const e = new Error('status ' + r.status); e.status = r.status; throw e; }
@@ -17,7 +19,7 @@ async function ask(url, ms = 25000) {
     const text = b[0] === 31 && b[1] === 139 ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(buf);
     const doc = JSON.parse(text);
     return { doc, stale: r.headers.get('X-JH-Stale') === '1' };
-  } finally { clearTimeout(t); }
+  } catch (e) { if (!/_kept=1/.test(url)) quiet(url, e, t0); throw e; } finally { clearTimeout(t); }
 }
 // An engine's document, from the site first (smaller on the wire), then from the bucket.
 export function doc(path, { ttl = 180000, kept = false } = {}) {
@@ -55,21 +57,21 @@ export const fetchJson = (url) => proxy(String(url).slice(PROXY.length + 1), { t
 
 // A document on screen: the copy kept on the phone at once, then the fresh one. every = ask again while the screen is up.
 export function useDoc(path, { every = 0, ttl } = {}) {
-  const [s, set] = useState(() => { const h = path && mem.get('d:' + path); return { doc: (h && h.doc) || null, err: null, busy: true }; });
+  const [n, again] = useState(0), [s, set] = useState(() => { const h = path && mem.get('d:' + path); return { doc: (h && h.doc) || null, err: null, busy: true }; });
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
     if (!path) return undefined;
-    let fresh = false;
+    let fresh = false, slow = 0;
     if (!s.doc) doc(path, { kept: true }).then((d) => { if (alive.current && !fresh && d) set({ doc: d, err: null, busy: true }); });
-    const go = () => doc(path, { ttl }).then((d) => { fresh = true; if (alive.current) set({ doc: d, err: null, busy: false }); }, (e) => { if (alive.current) set((x) => ({ ...x, err: e, busy: false })); });
+    const go = () => { clearTimeout(slow); slow = setTimeout(() => { if (alive.current && !fresh) set((x) => (x.doc ? x : { ...x, err: new Error('slow'), busy: false })); }, 20000); return doc(path, { ttl }).then((d) => { fresh = true; if (alive.current) set({ doc: d, err: null, busy: false }); }, (e) => { if (alive.current) set((x) => ({ ...x, err: e, busy: false })); }); };
     go();
     const t = every ? setInterval(() => { if (!document.hidden) go(); }, every) : 0;
     const wake = () => { if (!document.hidden) go(); };
     document.addEventListener('visibilitychange', wake);
-    return () => { alive.current = false; clearInterval(t); document.removeEventListener('visibilitychange', wake); };
-  }, [path]);
-  return [s.doc, s];
+    return () => { alive.current = false; clearTimeout(slow); clearInterval(t); document.removeEventListener('visibilitychange', wake); };
+  }, [path, n]);
+  return [s.doc, { ...s, again: () => { set((x) => ({ ...x, err: null, busy: true })); again((k) => k + 1); } }];
 }
 export function useLoad(f, deps = []) {
   const [s, set] = useState({ v: null, err: null, busy: true });
