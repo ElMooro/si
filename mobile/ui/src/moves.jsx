@@ -10,13 +10,14 @@ import { SPX, canon, learn, lineOf, nameOf, shortOf, useLive } from './lib/marke
 import { session } from './lib/session.js';
 import * as M from './lib/moves.js';
 import { openChart } from './chart.jsx';
+import { MinuteCard } from './minute.jsx';
 import { Lens } from './search.jsx';
 import { Line } from './hero.jsx';
 
 const DOC = 'data/moves.json', BAND = 'data/top-band.json';
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 const hueOf = (m) => (m.tone > 0 ? 'var(--up)' : m.tone < 0 ? 'var(--dn)' : 'var(--blue)');
-const named = (m) => M.nameIn(m, m.sym && ['Stocks', 'Volume'].includes(m.grp) ? { [m.sym]: nameOf(m.sym) || m.sym } : {});
+export const named = (m) => M.nameIn(m, m.sym && ['Stocks', 'Volume'].includes(m.grp) ? { [m.sym]: nameOf(m.sym) || m.sym } : {});
 
 // The line that led there, its last stretch and where it stands now.
 export function Trail({ v, h = 56, color, wide }) {
@@ -68,6 +69,7 @@ export function MovesTab({ on, account }) {
   return <>
     <div class="top"><h1>Moves<small>{s.open ? <span class="live" style="margin-right:7px" /> : null}{s.text}</small></h1><Lens />{account ? <button class="ib" aria-label="Account and settings" onClick={account}><Icon n="you" /></button> : null}</div>
     <Head on={on} band={band} />
+    <div class="sec" style="padding-top:18px"><MinuteCard on={on} /></div>
     {!d ? <Wait s={st} h={150} n={2} /> : <><div class="sec" style="padding-bottom:0"><div class="hd" style="margin-bottom:4px"><h2>Rare moves</h2></div><p class="why">{days.length ? `${d.watched.toLocaleString('en-US')} measures checked against their own past, after every close.` : `None of ${d.watched.toLocaleString('en-US')} measures moved in a rare way in the last ten sessions.`}</p></div><Days days={days.slice(0, k)} /></>}
     <Against on={on} band={band} />
     {d && days.length > k ? <><div class="sec" style="padding-bottom:0"><div class="hd" style="margin-bottom:0"><h2>Earlier</h2></div></div><Days days={days.slice(k)} /></> : null}

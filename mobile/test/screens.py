@@ -163,6 +163,15 @@ def moves(k):
         k.shot(f"move-{i + 1}", 0.8)
         check(k.see("How rare") and not re.search(r"NaN|undefined|null", k.p.locator(".sheet").inner_text()), "moves: one opens with how rare it is and what followed")
         k.back()
+    k.p.locator(".mnt").tap()
+    n, seen = 0, []
+    while k.p.locator(".story").count() and n < 12:
+        seen.append(k.p.locator(".story .body").inner_text())
+        k.shot(f"minute-{n + 1}", 0.7)
+        k.p.locator(".story .body").tap(position={"x": 300, "y": 300})
+        k.p.wait_for_timeout(250)
+        n += 1
+    check(n >= 4 and not k.p.locator(".story").count() and not re.search(r"NaN|undefined|null", " ".join(seen)), f"the day in a minute: {n} cards, and it closes after the last")
     with_chart = k.p.locator(".usl").nth(1)
     with_chart.tap()
     k.p.wait_for_timeout(3500)
@@ -252,6 +261,16 @@ def calendar(k):
     k.see("Unemployment rate")
     k.p.wait_for_timeout(1500)
     k.shot("release")
+    if k.p.locator(".gs .pick").count():
+        was = k.p.locator(".gs .pick b").inner_text()
+        k.p.get_by_label("Higher").tap()
+        mine = k.p.locator(".gs .pick b").inner_text()
+        k.tap("Lock it in")
+        k.p.locator(".gs").scroll_into_view_if_needed()
+        k.shot("guess", 0.5)
+        check(mine != was and mine in k.p.locator(".gs").inner_text() and "Locked in" in k.p.locator(".gs").inner_text(), f"calendar: his own guess is kept ({was}, he says {mine})")
+    else:
+        check(False, "calendar: a coming release takes a guess")
     check(k.p.locator(".tab3 tbody tr").count() == 4 and k.p.locator(".sheet canvas").count() == 1, "calendar: a release opens with its figures and its record")
     k.back()
     k.p.locator(".strip button").first.tap()

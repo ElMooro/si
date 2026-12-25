@@ -7,8 +7,10 @@ import { doc, useDoc, useLoad } from './lib/net.js';
 import { api } from './lib/floor.js';
 import { get, set as keep, signal, useSignal, useStore } from './lib/store.js';
 import { buzz } from './lib/native.js';
-import { big, cap } from './lib/fmt.js';
+import { big, cap, pct, tone } from './lib/fmt.js';
+import { dailyBars } from './lib/market.js';
 import * as E from './lib/econ.js';
+import * as G from './lib/guess.js';
 import { openChart } from './chart.jsx';
 import { holidays } from './lib/session.js';
 
@@ -37,6 +39,29 @@ export function useCal(on) {
   return { list, now, c };
 }
 
+/* ---------- his own guess before a release, and who was closer ---------- */
+const gid = (r, x) => `${E.dayKey(r.at)}|${x.base}`;
+function useGuesses(list) {
+  const [all, set] = useStore('guesses', {});
+  useEffect(() => { if (!list) return; const now = G.settle(all, list.flatMap((r) => r.rows.filter((x) => x.a != null).map((x) => ({ id: gid(r, x), a: x.a, e: x.e })))); if (now !== all) set(now); }, [list, all]);
+  return [all, set];
+}
+function Guess({ r, x, all, set }) {
+  const id = gid(r, x), q = all[id], [v, setV] = useState(q ? q.g : x.e ?? x.p), s = G.step(x), shut = Date.now() > r.at - 30000, w = q && G.verdict(q), sc = G.score(all);
+  if (!q && (shut || x.a != null || x.said)) return null;
+  const by = (n) => { buzz(); setV(G.move(v, n, s)); };
+  return <Sec title={w ? 'Your guess' : 'Your guess first'}><div class="card pad gs">{q ? <><div class="is"><span>You said</span><b class="n">{E.show(q.g, x.unit)}</b></div>{w ? <p class={w === 'won' ? 'up' : ''}>{G.verdictWord[w]}.</p> : <p class="mut">Locked in. It is held against the forecast of {E.show(q.e, x.unit) || 'the day'} once the figure is out.</p>}{!w && !shut ? <button class="lnk" style="padding-left:0" onClick={() => { const n = { ...all }; delete n[id]; set(n); }}>Change it</button> : null}</>
+    : <><div class="pick"><button aria-label="Lower" onClick={() => by(-1)}>−</button><b class="n">{E.show(v, x.unit)}</b><button aria-label="Higher" onClick={() => by(1)}>+</button></div><button class="btn gold" onClick={() => { buzz('ok'); set({ ...all, [id]: { name: x.base, unit: x.unit, at: r.at, g: v, e: x.e } }); }}>Lock it in</button></>}</div>{sc.n ? <p class="note" style="padding:10px 4px 0">{G.said(sc)}.</p> : null}</Sec>;
+}
+
+// What the main markets did on the day a figure came out: the whole day, not the figure's doing alone, and said so.
+const THAT = [['^GSPC', 'S&P 500'], ['^TNX', '10-year yield'], ['DX-Y.NYB', 'Dollar'], ['GC=F', 'Gold']];
+function ThatDay({ r }) {
+  const day = E.dayKey(r.at), [l] = useLoad(() => Promise.all(THAT.map(([s, n]) => dailyBars(s).then((b) => { const i = b.findIndex((x) => new Date(x.time * 1000).toISOString().slice(0, 10) === day); return i > 0 ? { s, n, v: s === '^TNX' ? b[i].close - b[i - 1].close : (b[i].close / b[i - 1].close - 1) * 100 } : null; }).catch(() => null))).then((x) => x.filter(Boolean)), [day]);
+  if (!l || !l.length) return null;
+  return <Sec title="The markets that day"><div class="card tday">{l.map((x) => <button key={x.s} onClick={() => openChart(x.s, x.n)}><small>{x.n}</small><b class={'n ' + tone(x.v)}>{x.s === '^TNX' ? `${x.v < 0 ? '−' : '+'}${Math.abs(x.v).toFixed(2)}` : pct(x.v, 1)}</b></button>)}</div><p class="note" style="padding:10px 4px 0">Close to close, so other news of that day is in it too.</p></Sec>;
+}
+
 /* ---------- pieces ---------- */
 const val = (x, k) => (x.said ? x.said[{ p: 0, e: 1, a: 2 }[k]] : E.show(x[k], x.unit));
 const Word = ({ x }) => { const w = E.against(x); return w ? <span class={w.c || 'mut'}>{w.t}</span> : null; };
@@ -60,13 +85,15 @@ function Card({ r, now }) {
 /* ---------- one release, whole ---------- */
 export const openRelease = (r) => page(r.title, <Release r0={r} />, { sub: [E.shortDay(r.at), r.bare ? '' : E.hour(r.at) + ' Central', r.c !== 'US' ? E.WHERE[r.c] : ''].filter(Boolean).join(', '), key: 'release' });
 function Release({ r0 }) {
-  const { list } = useCal(true), r = (list && list.find((x) => x.id === r0.id)) || r0, l = r.rows.filter(has), words = r.rows.filter((x) => !has(x)), [k, setK] = useState(0), x = l[Math.min(k, l.length - 1)];
+  const { list } = useCal(true), r = (list && list.find((x) => x.id === r0.id)) || r0, [all, setAll] = useGuesses(list), l = r.rows.filter(has), words = r.rows.filter((x) => !has(x)), [k, setK] = useState(0), x = l[Math.min(k, l.length - 1)];
   const [h, hs] = useLoad(() => (x && r.c === 'US' ? api('release', { name: x.base }) : Promise.resolve(null)), [x && x.base]);
   const past = useMemo(() => { if (!h || !h.past) return []; const p = h.past.map(([d, a, e]) => { const m = ['K', 'M', 'B', 'T'].includes(x.unit); return { d, a, e: m ? E.scaled(e, a) : e }; }); if (x.a != null && !p.some((y) => y.d === E.dayKey(r.at))) p.push({ d: E.dayKey(r.at), a: x.a, e: x.e }); return p.slice(-24); }, [h, x && x.a]);
   return <>
     {r.what ? <div class="sec" style="padding-top:8px"><p class="why" style="font-size:17px">{r.what}</p></div> : null}
     {l.length ? <div class="sec"><div class="card pad"><table class="tab3"><thead><tr><th>{cap(r.period) || ''}</th><th>Actual</th><th>Expected</th><th>Before</th></tr></thead><tbody>{l.map((y, i) => { const w = E.against(y); return <tr key={y.name} onClick={() => { buzz(); setK(i); }}><td style={i === k && l.length > 1 ? 'color:var(--gold)' : ''}>{E.label(y.name)}</td><td class={'n ' + (w ? w.c : '')}>{val(y, 'a') || '–'}</td><td class="n">{val(y, 'e') || '–'}</td><td class="n mut">{val(y, 'p') || '–'}</td></tr>; })}</tbody></table></div>{x && x.a != null && E.against(x) ? <p class="note" style="padding:12px 4px 0;font-size:15px"><Word x={x} /></p> : r.late ? <p class="note" style="padding:12px 4px 0;font-size:15px">It was due at {E.hour(r.at)}. The figure shows here as soon as it's in.</p> : null}</div> : null}
+    {x && r.c === 'US' && !r.bare && l[0] && l[0].e != null ? <Guess key={gid(r, l[0])} r={r} x={l[0]} all={all} set={setAll} /> : null}
     {words.length && words.some((y) => E.label(y.name) !== r.title) ? <div class="sec"><p class="mut">Also at this hour: {words.map((y) => E.label(y.name)).join(', ')}.</p></div> : null}
+    {r.out && r.c === 'US' && r.i > 1 ? <ThatDay r={r} /> : null}
     {past.length > 3 ? <Sec title={E.label(x.name)}><div class="card" style="padding:16px 0 12px"><Past p={past} unit={x.unit} how={x.how} /></div><p class="note" style="padding:12px 4px 0">The last {past.length} times. Bars are what came out, white marks what was expected.</p></Sec> : hs.busy && x && r.c === 'US' ? <div class="sec"><Skel h={210} /></div> : null}
     <div class="acts" style="padding-top:26px">{r.chart ? <button class="btn gold" onClick={() => openChart(r.chart, cap(r.chartWhat))}>Chart {r.chartWhat}</button> : null}</div></>;
 }
@@ -87,7 +114,7 @@ function Past({ p, unit, how }) {
 const quiet = (k, f) => { const h = holidays(+k.slice(0, 4)).h.get(Date.parse(k + 'T00:00:00Z')); return `${h ? `${h}: the US market is closed. ` : ''}${f === 'earn' ? 'No company of size reports today.' : f === 'key' ? 'Nothing big is due today.' : 'Nothing is due today.'}`; };
 const WHICH = [['key', 'Big ones'], ['us', 'All US'], ['world', 'World'], ['earn', 'Earnings']];
 export function CalendarTab({ on }) {
-  const { list, now, c } = useCal(on), [f, setF] = useStore('calWhich', 'key'), box = useRef(null), strip = useRef(null), today = E.dayKey(now), [sel, setSel] = useState(today), jump = useRef(0), put = useRef('');
+  const { list, now, c } = useCal(on), [guesses] = useGuesses(list), [f, setF] = useStore('calWhich', 'key'), box = useRef(null), strip = useRef(null), today = E.dayKey(now), [sel, setSel] = useState(today), jump = useRef(0), put = useRef('');
   const [e] = useDoc(f === 'earn' ? 'data/earnings.json' : null), er = useMemo(() => (e ? quickfeeds.earningsSoon({ upcoming: (e.upcoming || []).filter((x) => x && (x.sp500 || +x.mcap_b >= 0.5)) }, Date.now(), { days: 21, limit: 300 }) : null), [e]);
   const days = useMemo(() => { const m = new Map(); if (f === 'earn') { for (const x of er || []) { if (!m.has(x.date)) m.set(x.date, []); m.get(x.date).push(x); } return m; } for (const r of list || []) if (E.FILTER[f](r)) { const k = E.dayKey(r.at); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; }, [list, f, er]);
   const marks = useMemo(() => { const m = {}; for (const r of list || []) { const k = E.dayKey(r.at); if (E.FILTER.key(r)) m[k] = 'key'; else if (!m[k] && r.c === 'US' && r.i > 1) m[k] = 'has'; } return m; }, [list]);
@@ -110,6 +137,6 @@ export function CalendarTab({ on }) {
     <div ref={box} style="position:relative">{shown.map((k) => <section class="day" key={k} data-day={k}><h2>{E.dayWord(k, now) || new Date(E.noon(k)).toLocaleDateString('en-US', { timeZone: 'America/Chicago', weekday: 'long' })}<span>{new Date(E.noon(k)).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric' })}</span></h2>
       {!days.has(k) ? <div class="card pad mut">{quiet(k, f)}</div> : f === 'earn' ? <div class="card">{days.get(k).sort((a, b) => (b.capB || 0) - (a.capB || 0)).map((x) => <button class="row" key={x.t} onClick={() => openChart(x.t, x.name)}><div class="m"><b>{x.t}</b><small>{x.name}</small></div><div class="r"><b class="n">{x.capB ? big(x.capB * 1e9, '$') : ''}</b><small>{x.time === 'BMO' ? 'Before the open' : x.time === 'AMC' ? 'After the close' : ''}</small></div></button>)}</div> : days.get(k).map((r) => <Card key={r.id} r={r} now={now} />)}</section>)}
       {(f === 'earn' ? er : list) && !shown.length ? <Empty title="Nothing in these weeks">Choose another list above.</Empty> : null}</div>
-    {list && f !== 'earn' ? <p class="note" style="padding-top:18px">Hours are Central time. {c.live && !c.kept ? 'Figures arrive the minute they are published.' : `No live answer right now: this is the copy of ${E.shortDay(c.at)}, ${E.hour(c.at)}.`}</p> : null}
+    {list && f !== 'earn' ? <p class="note" style="padding-top:18px">{G.score(guesses).n ? G.said(G.score(guesses)) + '. ' : ''}Hours are Central time. {c.live && !c.kept ? 'Figures arrive the minute they are published.' : `No live answer right now: this is the copy of ${E.shortDay(c.at)}, ${E.hour(c.at)}.`}</p> : null}
     <div style="height:30vh" /></div></>;
 }

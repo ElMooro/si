@@ -50,3 +50,22 @@ test('charts to post: words fit X, each with its source', () => {
   const l = posts(d); assert.equal(l.length, 10);
   for (const p of l) { assert.ok(p.words.length < 281 && p.words.length > 30, p.id + ' ' + p.words); assert.ok(p.source && p.big && p.sub && p.v.length > 7, p.id); assert.doesNotMatch(p.words + p.sub + p.title, /undefined|NaN|null| {2}|—/, p.id + ' ' + p.words + ' ' + p.sub); }
 });
+
+import * as G from '../ui/src/lib/guess.js';
+import { minute } from '../ui/src/lib/minute.js';
+test('his guess: steps that fit the figure, settled once, scored against the forecast', () => {
+  assert.equal(G.step({ e: 2.9, p: 3 }), 0.1); assert.equal(G.step({ e: 215, p: 211 }), 5); assert.equal(G.step({ e: 51, p: 50.2 }), 0.5); assert.equal(G.step({ e: 0, p: 0.2 }), 0.1);
+  assert.equal(G.move(2.9, 1, 0.1), 3); assert.equal(G.move(215, -1, 5), 210); assert.equal(G.move(0.1, -2, 0.1), -0.1);
+  const all = { a: { g: 3, e: 2.9 }, b: { g: 1, e: 2 }, c: { g: 5, e: 5 } }, done = G.settle(all, [{ id: 'a', a: 3.1, e: 2.9 }, { id: 'b', a: 2.2, e: 2 }]);
+  assert.equal(G.verdict(done.a), 'won'); assert.equal(G.verdict(done.b), 'lost'); assert.equal(G.verdict(done.c), null); assert.equal(G.settle(done, [{ id: 'a', a: 9 }]), done);
+  assert.deepEqual(G.score(done), { n: 2, won: 1, tie: 0, open: 1 }); assert.match(G.said(G.score(done)), /1 of 2 times/);
+});
+test('the day in a minute: one thing a card, nothing blank', () => {
+  const band = { items: [{ sym: '^GSPC', label: 'S&P 500', chg: 0.4, z: 0.5 }, { sym: 'EWZ', label: 'Brazil (EWZ)', chg: -3.1, z: -2.6 }] }, m = { id: 'x', grp: 'Flows', name: 'F', sym: 'SPY', day: '2026-12-22', span: 'week', x: 3.4, up: true, unit: '%', note: 26658, one_in: 126, n: 126, last: null, from: '2026', spark: [1, 2, 3], tone: 0 };
+  const now = Date.parse('2026-12-24T23:00:00Z'), r = { c: 'US', out: true, key: true, i: 3, at: Date.parse('2026-12-24T13:30:00Z'), title: 'Weekly jobless claims', rows: [{ a: 181, e: 205, p: 210, unit: 'K', how: 'bad' }] }, nx = { c: 'US', out: false, key: true, at: Date.parse('2026-12-30T19:00:00Z'), title: 'Fed minutes', rows: [{ e: null, p: null }] };
+  const money = { auctions: { recent: [{ d: '2026-12-24', t: '8-Week', size: 102, btc: 3.07, btc0: 2.69, rank: 87 }] }, repo: { sofr: [['2026-12-23', 4.19]], low: [['a', 4]], high: [['a', 4.25]] } };
+  const s = minute({ band, moves: { moves: [m] }, money, list: [r, nx], now, today: '2026-12-24', open: false });
+  assert.deepEqual(s.cards.map((c) => c.id), ['spx', 'far', 'm:x', 'rel', 'auc', 'repo', 'next']); assert.equal(s.title, 'The day in a minute');
+  for (const c of s.cards) assert.doesNotMatch([c.k, c.big, c.t, c.sub].join(' '), /undefined|NaN|null|—|\.\./, c.id);
+  assert.match(s.cards[3].big, /181K/); assert.match(s.cards[3].t, /Better than expected/); assert.match(s.cards[1].big, /Brazil −3\.1%/);
+});
