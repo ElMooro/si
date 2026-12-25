@@ -101,10 +101,6 @@ def main():
                 sys.exit(1)
             if d["counts"]["same_as_fred"] + d["counts"]["revised_since"] >= 0.985 * d["counts"]["series"]:
                 break
-        lam.invoke(FunctionName="justhodl-canary-grid", InvocationType="Event", Payload=b"{}")
-        time.sleep(150)
-        for c in re.findall(r'\{"key": "(?:swiss_reserves|ea_reserves|euribor3m)".*?\}', json.dumps(doc("data/canary-grid.json"))):
-            r.lines.append("- " + c[:420])
         look(r, check, doc)
         r.kv(problems=len(fails))
     if fails:
