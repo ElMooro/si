@@ -1,0 +1,11 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "before_sha256": "fdc5c5e48a4bd948a9b5a771603239dc447c6b3438cfdc2dc12ac37d555c2314",
+ "after_sha256": "88519c118f9c7b09720ac92cf71ba6ba168a1ace75ff314bc6cd90c67c9bf492",
+ "replacements": [
+  {
+   "before": "  return !!(env.ADMIN_TOKEN && t && timingSafeEqual(t, env.ADMIN_TOKEN));\n",
+   "after": "  if (env.ADMIN_TOKEN_2 && t && timingSafeEqual(t, env.ADMIN_TOKEN_2)) return true;   // while the secret is being changed (door-pass.js)\n  return !!(env.ADMIN_TOKEN && t && timingSafeEqual(t, env.ADMIN_TOKEN));\n"
+  }
+ ]
+}

@@ -21,6 +21,21 @@ def test_closed_answers_our_word_only_and_opens_again_as_it_was():
     assert not b.others_open(shut) and shut["Statement"][-1] == POLICY["Statement"][-1]
 
 
+def test_two_words_while_the_secret_is_being_changed():
+    both = b.closed(POLICY, ["w" * 43, "v" * 43])
+    assert both["Statement"][0]["Condition"] == {"StringEquals": {"aws:Referer": ["v" * 43, "w" * 43]}}
+    assert b.opened(both) == POLICY and b.closed(both, "w" * 43) == b.closed(POLICY, "w" * 43) and not b.others_open(both)
+    turned = copy.deepcopy(both)
+    turned["Statement"][0]["Condition"]["StringEquals"]["aws:Referer"].reverse()
+    assert b.plain(turned) == b.plain(both) and b.plain(turned) != b.plain(b.closed(POLICY, "w" * 43))
+    import sys
+    sys.path.insert(0, str(ROOT / "aws/shared"))
+    import os
+    import subprocess
+    got = subprocess.run([sys.executable, "-c", "import jh_pass;print(jh_pass.value('bucket'))"], env={**os.environ, "JH_SERVICE_TOKEN": "s3cret", "PYTHONPATH": str(ROOT / "aws/shared")}, capture_output=True, text=True, check=True).stdout.strip()
+    assert b.made("s3cret") == got
+
+
 def test_only_the_installers_stay_open():
     keys = b.closed(POLICY, "w")["Statement"][1]["Resource"]
     assert all("/data/desktop/" in k for k in keys) and not any("e2e" in k or k.endswith("desktop/*") for k in keys)

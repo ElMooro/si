@@ -524,6 +524,7 @@ async function verifyBearer(request, env) {
 
 function isServiceCaller(request, env) {
   const t = request.headers.get("X-JH-Service-Token") || "";
+  if (env.ADMIN_TOKEN_2 && t && timingSafeEqual(t, env.ADMIN_TOKEN_2)) return true;   // while the secret is being changed (door-pass.js)
   return !!(env.ADMIN_TOKEN && t && timingSafeEqual(t, env.ADMIN_TOKEN));
 }
 

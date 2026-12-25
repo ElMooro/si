@@ -126,7 +126,50 @@ test('the pass and the service role are let through; watching refuses nobody', a
   assert.equal((await ask('on', { 'X-JH-Pass': k.key })).status, 401);
   assert.equal(await ask('watch', {}), null); assert.equal(await ask('off', {}), null);
   assert.equal((await ask('off', { 'X-JH-Rehearse': k.pass })).status, 401); assert.equal(await ask('off', { 'X-JH-Rehearse': 'x' }), null);
-  assert.equal(new Set(Object.values(k)).size, 3);
+  assert.equal(new Set([k.key, k.pass, k.bucket]).size, 3); assert.equal(k.second, null);
+});
+
+test('while the secret is being changed both are known, the second is counted, and nothing it opened stays open after', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, p = await pass(), NEW = 'the-new-secret-9876543210', app = 'k'.repeat(43), mark = await p.appMark(app);
+  const only = (tok, kv) => ({ ...env(kv), ADMIN_TOKEN: tok }), on = { 'door:mode': 'on' };
+  const oldEnv = only(ADMIN, on), both = { ...only(NEW, on), ADMIN_TOKEN_2: ADMIN }, after = only(NEW, on);
+  const o = await p.doorKeys(oldEnv), oldOf = { ...o }, n = { ...(await p.doorKeys(after)) }, given = { ...(await p.doorKeys(both)) };
+  assert.equal(given.key, n.key); assert.equal(given.second.key, oldOf.key); assert.notEqual(n.key, oldOf.key);
+  const ctx = { waitUntil() {} }, ask = (e, headers) => { globalThis.__jhDoor = undefined; return p.doorCheck(new Request('https://justhodl-data-proxy.raafouis.workers.dev/data/x.json', { headers }), e, ctx, { name: 'data' }); };
+  const sets = (k, tok) => [{ 'X-JH-Pass': k.pass }, { 'X-JH-Door': k.key }, { 'X-JH-Service-Token': tok }];
+  globalThis.__jhDoorSecond = undefined;
+  for (const h of [...sets(oldOf, ADMIN), ...sets(n, NEW)]) assert.equal(await ask(both, h), null);
+  const kept = JSON.parse([...both.USER_DATA.m].find(([k]) => k.startsWith('door:second:data:'))[1]);
+  assert.ok(Object.keys(kept.n).every((k) => /^(pass|door|service) \|/.test(k))); assert.ok(!JSON.stringify([...both.USER_DATA.m]).includes(oldOf.pass), 'no value is written');
+  for (const h of sets(oldOf, ADMIN)) assert.equal((await ask(after, h)).status, 401, 'the old one opens nothing once it is off');
+  for (const h of sets(n, NEW)) assert.equal(await ask(after, h), null);
+  assert.equal((await ask({ ...after, USER_DATA: new KV({ 'door:mode': 'off' }) }, { 'X-JH-Rehearse': oldOf.pass })), null);
+  // A device's cookie signed with the old one: read by both, signed again only for a device that was named.
+  await p.doorKeys(oldEnv); const c = p.COOKIE + '=' + await p.mint(oldEnv, { uid: 'u1', app, days: 100 });
+  const see = (e, path = '/chart.html', extra = {}) => { globalThis.__jhDoor = undefined; return door.fetch(nav(path, { Cookie: c, ...extra }), e, ctx); };
+  const plain = await see(both); assert.equal(plain.status, 200); assert.equal(plain.headers.get('Set-Cookie'), null, 'a stranger with the old secret gets nothing that lasts');
+  globalThis.__jhDoor = undefined;
+  assert.equal((await door.fetch(post('link/waiting', {}, { Cookie: c }), both, ctx)).status, 401, 'and allows no computer');
+  both.USER_DATA.m.set('door:carry:' + mark, '1');
+  for (const path of ['/chart.html', '/_door/status', '/_door/p/data/x.json']) {
+    const r = await see(both, path); assert.equal(r.status, 200, path);
+    const again = r.headers.get('Set-Cookie'); assert.match(again, /Max-Age=(86[34]\d{4}), |Max-Age=86[34]\d{4};/, path);
+    assert.equal((await see(after, path, { Cookie: again.split(';')[0] })).status, 200, 'the new cookie holds after the old secret is off');
+  }
+  assert.equal((await see(after)).status, 401);
+});
+
+test('a call of ours that an engine refuses with one secret is asked once more with the other', async (t) => {
+  const real = globalThis.fetch, p = await pass(), e = { ...env(), ADMIN_TOKEN: 'one-secret-000000000', ADMIN_TOKEN_2: 'two-secret-000000000' }, asked = [];
+  t.after(() => { globalThis.fetch = real; });
+  let knows = 'two-secret-000000000';
+  globalThis.fetch = async (u, i) => { const h = new Headers(i && i.headers); asked.push(h); return new Response('', { status: h.get('X-JH-Service-Token') === knows ? 200 : 401 }); };
+  await p.openBucket(e); const E = 'https://' + 'a'.repeat(32) + '.lambda-url.us-east-1.on.aws/', go = (u, h, body) => globalThis.fetch(u, { method: 'POST', headers: h, body });
+  assert.equal((await go(E, { 'X-JH-Service-Token': e.ADMIN_TOKEN }, '{}')).status, 200); assert.equal(asked.length, 2);
+  asked.length = 0; assert.equal((await go(E, { 'X-JH-Service-Token': 'somebody-else' }, '{}')).status, 401); assert.equal(asked.length, 1);
+  asked.length = 0; assert.equal((await go('https://example.com/', { 'X-JH-Service-Token': e.ADMIN_TOKEN }, '{}')).status, 401); assert.equal(asked.length, 1, 'nobody else is ever given the other');
+  const k = await p.doorKeys(e); asked.length = 0; await globalThis.fetch('https://' + [...p.ENGINES][0] + '.lambda-url.us-east-1.on.aws/');
+  assert.equal(asked[0].get('X-JH-Door'), k.key); assert.equal(asked[0].get('X-JH-Pass'), k.second.pass);
 });
 
 test('the page script sends our own addresses through the door and leaves everyone else\'s alone', async () => {

@@ -12,7 +12,7 @@
 //   POST /_door/code/send   a one-time code e-mailed to the owner by AWS - needs nothing from the sign-in service, so the
 //   POST /_door/code/check  site opens even when that service is paused or down
 // Way out: POST /_door/out. Off switch: .github/workflows/site-door.yml, or KV door:mode = off.
-import { COOKIE, ENGINES, appOf, cookieOf, doorKeys, doorState, known, mint, modeFor, refusal, sign, openBucket } from './door-pass.js';
+import { COOKIE, ENGINES, appOf, cookieOf, doorKeys, doorState, known, mint, modeFor, noteSecond, refusal, sign, openBucket } from './door-pass.js';
 import { SHIM } from './shim.js';
 import { DOOR_JS, PAGE } from './page.js';
 import { LINK_PAGE, link } from './link.js';
@@ -198,7 +198,14 @@ async function page(request, plain) {
     .transform(out);
 }
 
-async function handle(request, env) {
+// While the service secret is being changed a cookie signed with the old one is signed again, for the same time, but only for an
+// installed app that was named (KV door:carry:<its mark>) or a computer his phone allowed: whoever could have made such a cookie
+// himself gets nothing that outlives the change.
+async function carried(env, who) {
+  if (!who || who.how !== 'cookie' || !who.second || !/^[A-Za-z0-9_-]{43}$/.test(who.d || '')) return false;
+  try { return !!(await env.USER_DATA.get('door:carry:' + who.d) || await env.USER_DATA.get('door:device:' + who.d)); } catch (_) { return false; }
+}
+async function handle(request, env, ctx) {
   const url = new URL(request.url), state = await doorState(env), mode = await modeFor(request, env, state);
   const mine = url.pathname.startsWith('/_door/');
   if (mode !== 'on' && !mine) return fetch(request);
@@ -207,6 +214,15 @@ async function handle(request, env) {
   const who = await known(request, env, state);
   if (!who && request.method === 'GET' && url.pathname === WAY_BACK) return fetch(request);
   if (!who && !appOf(request)) return nothing(request);
+  await noteSecond(request, env, ctx, who, 'door');
+  if (who && who.how === 'cookie' && who.second) {
+    const keep = await carried(env, who), secs = who.exp - Math.floor(Date.now() / 1000);
+    const r = mine ? await own(request, env, url, state, keep || !url.pathname.startsWith('/_door/link/') ? who : null) : await page(request, false);
+    if (!keep || r.status === 101 || r.headers.get('Set-Cookie')) return r;
+    const again = new Response(r.body, r);
+    again.headers.append('Set-Cookie', setCookie(await mint(env, { uid: who.uid, app: appOf(request), days: secs / 86400, epoch: state.epoch }), secs));
+    return again;
+  }
   if (mine) return own(request, env, url, state, who);
   if (!who) {
     if (PUBLIC.has(url.pathname)) return fetch(request);
@@ -223,8 +239,8 @@ async function handle(request, env) {
 }
 
 export default {
-  async fetch(request, env) {
-    try { return await handle(request, env); } catch (e) {
+  async fetch(request, env, ctx) {
+    try { return await handle(request, env, ctx); } catch (e) {
       // While the door is off a fault here must not touch the site; once it is on a fault must not open it.
       let mode = 'on';
       try { mode = (await doorState(env)).mode; } catch (_) { /* stays shut */ }

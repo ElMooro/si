@@ -68,6 +68,6 @@ test('watchlist rows carry the figures the engine\'s quote() gives', async () =>
 test('the Worker change is ledgered in both chains', () => {
   const t = require('./fixtures/worker-saved-copies/transition.json'), H = require('./helpers/worker-userstore-preservation.cjs'), hash = s => crypto.createHash('sha256').update(s).digest('hex');
   const raw = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(hash(H.peelSavedCopies(raw, t.path)), t.before_sha256);
+  assert.equal(hash(H.peelSecondSecret(raw, t.path)), t.after_sha256); assert.equal(hash(H.peelSavedCopies(raw, t.path)), t.before_sha256);
   assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /raw = peel_saved_copies\(raw, file\)/);
 });

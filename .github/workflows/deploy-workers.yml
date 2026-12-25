@@ -172,6 +172,17 @@ jobs:
               echo "::add-mask::$made"; echo "DOOR_$(echo "$use" | tr a-z A-Z)=$made" >> $GITHUB_ENV
             done
           fi
+          # While the service secret is being changed (docs/ops/SIGN_IN_DOOR.md) the other one is known to the Workers too.
+          # Only "there is no such parameter" counts as none: any other trouble stops the run, so a Worker never loses it by accident.
+          if second=$(aws ssm get-parameter --name /justhodl/api-admin/token-2 --with-decryption --region ${{ secrets.AWS_REGION }} --query 'Parameter.Value' --output text 2> "$RUNNER_TEMP/second.txt"); then
+            echo "::add-mask::$second"; echo "ADMIN_TOKEN_2=$second" >> $GITHUB_ENV
+            for use in key pass; do
+              made=$(printf 'jh-door:%s:v1' "$use" | DOOR_FROM="$second" python3 -c 'import base64,hashlib,hmac,os,sys; print(base64.urlsafe_b64encode(hmac.new(os.environ["DOOR_FROM"].encode(), sys.stdin.buffer.read(), hashlib.sha256).digest()).decode().rstrip("="))')
+              echo "::add-mask::$made"; echo "DOOR_$(echo "$use" | tr a-z A-Z)_2=$made" >> $GITHUB_ENV
+            done
+          elif ! grep -q ParameterNotFound "$RUNNER_TEMP/second.txt"; then
+            echo "::error::the second service secret could not be looked up"; exit 1
+          fi
 
       - name: Deploy each changed Worker
         if: steps.detect.outputs.targets != ''
@@ -187,6 +198,13 @@ jobs:
           set -euo pipefail
           # Refuse an older checkout if another source change already reached main.
           git fetch -q origin main
+          # Both service secrets go in as one change, so a Worker never knows only half of a pair; a second one that is over is taken out.
+          pair() {
+            python3 -c 'import json,os,sys; print(json.dumps({n: os.environ[n] for n in sys.argv[1:] if os.environ.get(n)}))' "$@" | wrangler secret bulk
+            for n in "$@"; do
+              case "$n" in *_2) if [ -z "${!n:-}" ] && wrangler secret list | grep -q "\"$n\""; then echo y | wrangler secret delete "$n"; fi;; esac
+            done
+          }
           for w in $WORKER_TARGETS; do
             dir="cloudflare/workers/$w"
             if [ ! -d "$dir" ]; then
@@ -210,11 +228,11 @@ jobs:
               echo "$AI_CHAT_TOKEN" | wrangler secret put AI_CHAT_TOKEN
               echo "$PORTFOLIO_ADMIN_TOKEN" | wrangler secret put PORTFOLIO_ADMIN_TOKEN
               echo "$PORTFOLIO_MGR_PASS" | wrangler secret put PORTFOLIO_MGR_PASS
-              if [ -n "${DOOR_KEY:-}" ]; then echo "$DOOR_KEY" | wrangler secret put DOOR_KEY; echo "$DOOR_PASS" | wrangler secret put DOOR_PASS; fi
+              if [ -n "${DOOR_KEY:-}" ]; then pair DOOR_KEY DOOR_PASS DOOR_KEY_2 DOOR_PASS_2; fi
             fi
             # The door in front of the pages: the service secret and the owner's address (the data proxy's own setting).
             if [ "$w" = "justhodl-door" ]; then
-              if [ -n "${ADMIN_TOKEN:-}" ]; then echo "$ADMIN_TOKEN" | wrangler secret put ADMIN_TOKEN; fi
+              if [ -n "${ADMIN_TOKEN:-}" ]; then pair ADMIN_TOKEN ADMIN_TOKEN_2; fi
               sed -n 's/^OWNER_EMAILS = "\(.*\)"$/\1/p' ../justhodl-data-proxy/wrangler.toml | wrangler secret put DOOR_OWNER
             fi
             # Yahoo proxy uses the same shared token for simplicity
@@ -225,7 +243,7 @@ jobs:
               if [ -n "$STRIPE_SECRET" ]; then echo "$STRIPE_SECRET" | wrangler secret put STRIPE_SECRET; fi
               if [ -n "$STRIPE_WEBHOOK_SECRET" ]; then echo "$STRIPE_WEBHOOK_SECRET" | wrangler secret put STRIPE_WEBHOOK_SECRET; fi
               if [ -n "$SUPABASE_SERVICE_KEY" ]; then echo "$SUPABASE_SERVICE_KEY" | wrangler secret put SUPABASE_SERVICE_KEY; fi
-              if [ -n "${ADMIN_TOKEN:-}" ]; then echo "$ADMIN_TOKEN" | wrangler secret put ADMIN_TOKEN; fi
+              if [ -n "${ADMIN_TOKEN:-}" ]; then pair ADMIN_TOKEN ADMIN_TOKEN_2; fi
               if [ -n "${POLYGON_KEY:-}" ]; then echo "$POLYGON_KEY" | wrangler secret put POLYGON_KEY; fi
               if [ -n "${FRED_KEY:-}" ]; then echo "$FRED_KEY" | wrangler secret put FRED_KEY; fi
               if [ -n "${FMP_KEY:-}" ]; then echo "$FMP_KEY" | wrangler secret put FMP_KEY; fi

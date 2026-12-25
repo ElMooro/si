@@ -18,8 +18,9 @@
 //
 // The door's values (key, pass, bucket value) are made from the service secret the data proxy already holds, each for
 // one use, so its reviewed configuration does not change. A Worker without that secret is given the values it needs
-// (DOOR_KEY, DOOR_PASS). aws/shared/jh_pass.py makes the same values. Changing ADMIN_TOKEN changes them all: the
-// bucket policy and the engines' stored pass must be written again in the same step (docs/ops/SIGN_IN_DOOR.md).
+// (DOOR_KEY, DOOR_PASS). aws/shared/jh_pass.py makes the same values. While the service secret is being changed a second one is
+// known too (ADMIN_TOKEN_2, or DOOR_KEY_2 and DOOR_PASS_2): it is accepted beside the first and every use of it is counted
+// (KV door:second:*), so nothing goes dark on the way. How to change it: docs/ops/SIGN_IN_DOOR.md.
 //
 // The same file is kept in each Worker's src/ (wrangler bundles one folder at a time); tests/worker-door.test.js
 // refuses a difference between the copies.
@@ -45,13 +46,18 @@ export async function sign(text, secret) {
   return b64(await crypto.subtle.sign('HMAC', key, te.encode(text)));
 }
 
+// `second`: the other set of values while the secret is being changed, else null.
 export async function doorKeys(env) {
   const g = globalThis.__jhDoorKeys = globalThis.__jhDoorKeys || { from: null, v: {} };
-  const from = [env.ADMIN_TOKEN, env.DOOR_KEY, env.DOOR_PASS].map((x) => x || '').join('\n');
+  const from = [env.ADMIN_TOKEN, env.DOOR_KEY, env.DOOR_PASS, env.ADMIN_TOKEN_2, env.DOOR_KEY_2, env.DOOR_PASS_2].map((x) => x || '').join('\n');
   if (g.from !== from) {
-    const make = (use, given) => given || (env.ADMIN_TOKEN ? sign('jh-door:' + use + ':v1', env.ADMIN_TOKEN) : '');
-    const [key, pass, bucket] = await Promise.all([make('key', env.DOOR_KEY), make('pass', env.DOOR_PASS), make('bucket', '')]);
-    g.v = { key, pass, bucket }; g.from = from;
+    const set = async (token, k, p) => {
+      const make = (use, given) => given || (token ? sign('jh-door:' + use + ':v1', token) : '');
+      const [key, pass, bucket] = await Promise.all([make('key', k), make('pass', p), make('bucket', '')]);
+      return { key, pass, bucket, token: token || '' };
+    };
+    const [one, two] = await Promise.all([set(env.ADMIN_TOKEN, env.DOOR_KEY, env.DOOR_PASS), set(env.ADMIN_TOKEN_2, env.DOOR_KEY_2, env.DOOR_PASS_2)]);
+    g.v = { ...one, second: two.key && two.key !== one.key ? two : null }; g.from = from;
   }
   return g.v;
 }
@@ -62,13 +68,15 @@ export async function mint(env, { uid, app, days = 180, now = Date.now(), epoch 
   return body + '.' + await sign('door:' + body, (await doorKeys(env)).key);
 }
 export async function read(env, value, { now = Date.now(), epoch = 0 } = {}) {
-  const { key } = await doorKeys(env);
+  const { key, second } = await doorKeys(env);
   if (!key || !value) return null;
   const [body, mac] = String(value).split('.');
-  if (!body || !mac || !same(mac, await sign('door:' + body, key))) return null;
+  if (!body || !mac) return null;
+  const first = same(mac, await sign('door:' + body, key));
+  if (!first && !(second && same(mac, await sign('door:' + body, second.key)))) return null;
   try {
     const t = JSON.parse(unb64(body));
-    return t && t.v === 1 && t.uid && t.exp * 1000 > now && (t.ep || 0) >= epoch ? t : null;
+    return t && t.v === 1 && t.uid && t.exp * 1000 > now && (t.ep || 0) >= epoch ? { ...t, ...(first ? {} : { second: true }) } : null;
   } catch (_) { return null; }
 }
 // The installed app's own key (its pages send it as a cookie the app put there itself, its own reads and our proofs as a
@@ -104,6 +112,8 @@ export async function known(request, env, state) {
   if (k.key && same(h.get('X-JH-Door'), k.key)) return { how: 'door' };
   if (k.pass && same(h.get('X-JH-Pass'), k.pass)) return { how: 'pass' };
   if (env.ADMIN_TOKEN && same(h.get('X-JH-Service-Token'), env.ADMIN_TOKEN)) return { how: 'service' };
+  const b = k.second;
+  if (b && (same(h.get('X-JH-Door'), b.key) || same(h.get('X-JH-Pass'), b.pass) || same(h.get('X-JH-Service-Token'), b.token))) return { how: same(h.get('X-JH-Door'), b.key) ? 'door' : same(h.get('X-JH-Pass'), b.pass) ? 'pass' : 'service', second: true };
   const app = appOf(request);
   if (!app) return null;
   const t = await read(env, cookieOf(request), { epoch: (state && state.epoch) || 0 });
@@ -113,7 +123,35 @@ export async function known(request, env, state) {
 // The mode as this one request sees it: a holder of the pass may rehearse "on" while the door is still off.
 export async function modeFor(request, env, state) {
   const asked = request.headers.get('X-JH-Rehearse');
-  return asked && same(asked, (await doorKeys(env)).pass) ? 'on' : state.mode;
+  if (!asked) return state.mode;
+  const { pass, second } = await doorKeys(env);
+  return same(asked, pass) || (second && same(asked, second.pass)) ? 'on' : state.mode;
+}
+
+// While the secret is being changed: who still comes with the second one, by kind of caller, never a value or an address. Also
+// which installed app a cookie belongs to (the mark the cookie itself carries), so a device can be carried over by name.
+export async function noteSecond(request, env, ctx, who, name) {
+  try {
+    const { second } = await doorKeys(env);
+    if (!second || !env.USER_DATA) return;
+    const h = request.headers, kinds = [];
+    if (same(h.get('X-JH-Door'), second.key)) kinds.push('door');
+    if (same(h.get('X-JH-Pass'), second.pass)) kinds.push('pass');
+    if (same(h.get('X-JH-Service-Token'), second.token)) kinds.push('service');
+    if (same(h.get('X-JH-Rehearse'), second.pass)) kinds.push('rehearse');
+    if (who && who.how === 'cookie') kinds.push((who.second ? 'cookie-second:' : 'cookie:') + String(who.d).slice(0, 12) + (who.uid === 'proof' ? ':proof' : ''));
+    if (!kinds.length) return;
+    const g = globalThis.__jhDoorSecond = globalThis.__jhDoorSecond || { n: {}, put: {}, id: crypto.randomUUID().slice(0, 8) }, now = Date.now();
+    const cf = request.cf || {}, ua = String(h.get('User-Agent') || '-').replace(/[\d.]+/g, '#').slice(0, 60), path = new URL(request.url).pathname.split('/').slice(0, 4).join('/').slice(0, 48);
+    const what = [kinds.join('+'), ua, request.method, path, cf.asn || '-', cf.region || '-'].join(' | ').slice(0, 300);
+    if (!(what in g.n) && Object.keys(g.n).length >= 200) return;
+    g.n[what] = (g.n[what] || 0) + 1;
+    const kind = kinds.join('+');
+    if (now - (g.put[kind] || 0) < 60000) return;                         // each kind is written at once, then at most once a minute
+    g.put[kind] = now;
+    const p = env.USER_DATA.put('door:second:' + (name || 'w') + ':' + g.id, JSON.stringify({ at: now, n: g.n }), { expirationTtl: 2 * 86400 }).catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
+  } catch (_) { /* counting must never cost an answer */ }
 }
 
 export function refusal(extra) {
@@ -146,7 +184,8 @@ export async function doorCheck(request, env, ctx, { open = [], headers, name } 
   if (mode === 'off') return null;
   const url = new URL(request.url);
   if (open.some((p) => typeof p === 'string' ? p === url.pathname : p.test(url.pathname))) return null;
-  if (await known(request, env, state)) return null;
+  const who = await known(request, env, state);
+  if (who) { await noteSecond(request, env, ctx, who, name); return null; }
   if (mode === 'watch') { seen(request, url, env, ctx, name); return null; }
   return refusal(headers);
 }
@@ -169,19 +208,31 @@ w4bvakowhpbkvy3mqkzp66xfaa0kpfqi zh3c6izcbzcqwcia4m6dmjnupy0dbnns zmwuxvqqwexxzz
 export async function openBucket(env) {
   const g = globalThis;
   if (g.fetch.__jhBucket) return;
-  const { bucket, key } = await doorKeys(env);
+  const { bucket, key, token, second } = await doorKeys(env);
   if (!(bucket || key) || g.fetch.__jhBucket) return;
   const plain = g.fetch;
   const opened = function (input, init) {
     const url = String((typeof input === 'string' ? input : input instanceof URL ? input.href : input && input.url) || '');
     const engine = ENGINE.exec(url), name = BUCKET.test(url) ? 'Referer' : 'X-JH-Door';
     const value = name === 'Referer' ? bucket : engine && ENGINES.has(engine[1]) ? key : '';
-    if (!value) return plain.call(g, input, init);
+    if (!value) return second ? either(input, init, url) : plain.call(g, input, init);
     const given = (init && init.headers) || (typeof input === 'object' && !(input instanceof URL) && input.headers) || {};
     const headers = given instanceof Headers || Array.isArray(given) ? new Headers(given) : { ...given, [name]: value };
     if (headers instanceof Headers) headers.set(name, value);
-    return plain.call(g, input, { ...(init || {}), headers });
+    // An engine that was not started again yet knows the other secret only: it is told both.
+    if (second && name === 'X-JH-Door') { if (headers instanceof Headers) headers.set('X-JH-Pass', second.pass); else headers['X-JH-Pass'] = second.pass; }
+    return second ? either(input, { ...(init || {}), headers }, url) : plain.call(g, input, { ...(init || {}), headers });
   };
+  // While the secret is being changed: a call that carries one of our own values and is refused is asked once more with the other.
+  const OURS = /^https:\/\/[a-z0-9]+\.(?:lambda-url\.us-east-1\.on\.aws|execute-api\.us-east-1\.amazonaws\.com)(?=[/?#]|$)/;
+  async function either(input, init, url) {
+    const r = await plain.call(g, input, init);
+    if ((r.status !== 401 && r.status !== 403) || !OURS.test(url) || typeof input !== 'string' || !(init && init.headers) || (init.body != null && typeof init.body !== 'string')) return r;
+    const h = new Headers(init.headers), was = [['X-JH-Service-Token', token, second.token], ['X-JH-Door', key, second.key]].filter(([n, one, two]) => one && two && same(h.get(n), one));
+    if (!was.length) return r;
+    for (const [n, , two] of was) h.set(n, two);
+    return plain.call(g, input, { ...init, headers: h });
+  }
   opened.__jhBucket = true;
   g.fetch = opened;
 }

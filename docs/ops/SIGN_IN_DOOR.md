@@ -29,8 +29,19 @@ nothing anywhere else. The update feed and the installer stay open, so that a co
   for our own addresses only, the pass).
 - A page that calls a new engine address: add its id to `ENGINES` in all three copies of `door-pass.js` (a test finds it), and give the engine the entry point `door_guard.lambda_function` (`aws/shared/door_guard.py`).
 
-**The service secret** (`/justhodl/api-admin/token`) makes the door key, the pass and the bucket value. Changing it means, in one step:
-re-run deploy-workers for all three Workers, write the bucket policy's value again, and everyone signs in again.
+**The service secret** (`/justhodl/api-admin/token`) makes the door key, the pass and the bucket value. It is changed with
+`aws/ops/checks/service_secret.py`, one step at a time, and nobody signs in again (Khalid, 2026-12-25: "Yes, replace the pass"):
+
+| Step | What | Then |
+|---|---|---|
+| `add` | a new secret beside the first (`/justhodl/api-admin/token-2`); the bucket answers both words | run deploy-workers for data-proxy, ai-proxy and door: they accept both and count every use of the second (KV `door:second:*`) |
+| name his devices | KV `door:carry:<mark>` for each of his own installed apps (the marks are in the counts; a computer his phone allowed needs none) | only these get their cookie signed again; nobody else's old cookie outlives the change |
+| `swap` | the two change places; every engine that holds the secret starts again (or gets it in its setting) | deploy-workers for all three again |
+| look | `uses()`: nobody comes with the second one any more, his phone has a new cookie | |
+| `drop` | the second is gone, the bucket answers one word | deploy-workers for all three again, then prove that the old one opens nothing |
+
+The way back is `swap` again (before `drop`), or `earlier()` put back as the second and `swap` (after it). A deploy at any moment is safe: it reads both.
+Do not raise `door:epoch` for this.
 
 **On since 2026-12-25 19:29 UTC** (Khalid: "Yes, switch it on"). `UNREAD` in `door_guard.py` and `DEFAULT_MODE` in the three `door-pass.js` say
 "on" as well (a test keeps them together), so a store that cannot be read stays shut. `off` in the workflow still opens everything.
