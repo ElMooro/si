@@ -14,6 +14,7 @@ export const PAGE = `<!DOCTYPE html>
 html,body{background:#000;margin:0;min-height:100%}
 #jd{display:flex;flex-direction:column;gap:10px;width:min(340px,86vw);margin:14px auto 0}
 #jd[hidden]{display:none}
+.jd-app #jl-ways,.jd-app #jl-new,.jd-app #jl-personal{display:none!important}
 .jd-note{color:#a89a6a;font-size:13px;line-height:1.5;text-align:center;margin:0}
 </style>
 <script src="/auth-config.js"></script>
@@ -27,6 +28,9 @@ export const DOOR_JS = `(function(){
 "use strict";
 var KEEP="jh-door-back",NEWPW="jh-landing-new-password",KEY=/^sb-[a-z0-9]+-auth-token$/;
 function g(id){return document.getElementById(id)}
+// Khalid 2026-12-25: no sign-in in the Windows app. There this page only says how the computer is allowed (link.js); the code by e-mail is in the app's own small window.
+var APP=null;try{var w=window.jhDesktop||(window.top!==window&&window.top.jhDesktop);if(w&&typeof w.link==="function")APP=w}catch(e){}
+if(APP)document.documentElement.classList.add("jd-app");
 function say(t,bad){var s=g("jl-say");if(s){s.textContent=t||"";s.className="jl-say"+(bad?" bad":"")}}
 function read(){
  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!KEY.test(k))continue;
@@ -57,11 +61,14 @@ function show(){
   busy=false;
   if(r.ok)return back();
   if(r.status===403){try{localStorage.removeItem(h.key)}catch(e){}return say("That account can't open this site. It is a personal website for one person.",true)}
-  if(r.status===401){try{localStorage.removeItem(h.key)}catch(e){}return say("That sign-in has run out. Sign in again.",true)}
+  if(r.status===401){try{localStorage.removeItem(h.key)}catch(e){}if(APP){APP.noSession&&APP.noSession();return}return say("That sign-in has run out. Sign in again.",true)}
+  if(APP)return setTimeout(function(){last=""},20000);
   say("The sign-in service did not answer. Use a code by e-mail below.",true)})}
 function codes(){
  var ways=g("jl-ways");if(!ways||g("jd"))return;
  var d=document.createElement("div");d.id="jd";
+ if(APP){d.innerHTML='<p class="jd-note"><b>Allow this computer once.</b><br>Open JustHodl on your phone and tap Allow. Everything opens here by itself after that.</p><button class="jl-btn" type="button" id="jd-show">Show the number</button>';
+  ways.parentNode.insertBefore(d,ways.nextSibling);g("jd-show").addEventListener("click",function(){APP.link()});return}
  d.innerHTML='<button class="jl-btn" type="button" id="jd-send">E-mail me a code</button>'
   +'<form id="jd-form" hidden novalidate style="display:none;flex-direction:column;gap:10px"><label class="jl-sr" for="jd-code">Code</label>'
   +'<input class="jl-in" id="jd-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Code from the e-mail">'

@@ -163,3 +163,19 @@ test('every engine address a page names is known to the door', () => {
   for (const f of files) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/https:\/\/([a-z0-9]{20,64})\.lambda-url/g)) if (!hosts.includes(m[1])) missing.add(m[1] + ' in ' + f);
   assert.deepEqual([...missing], []);
 });
+
+test('in the Windows app the shut page holds no sign-in: it says how the computer is allowed', async () => {
+  const { PAGE, DOOR_JS } = await import(path.join(__dirname, '..', 'cloudflare', 'workers', 'justhodl-door', 'src', 'page.js'));
+  assert.match(PAGE, /\.jd-app #jl-ways,\.jd-app #jl-new,\.jd-app #jl-personal\{display:none!important\}/);
+  const run = (how) => {
+    const ids = {}, classes = [], node = () => ({ style: {}, on: {}, addEventListener(k, f) { this.on[k] = f; }, set innerHTML(h) { this.html = h; for (const m of h.matchAll(/id="([\w-]+)"/g)) ids[m[1]] = node(); } });
+    let ready = null, pressed = 0; ids['jl-ways'] = node(); ids['jl-ways'].parentNode = { insertBefore(d) { ids[d.id] = d; } };
+    const store = { length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {} }, bridge = { jhDesktop: { link() { pressed++; }, noSession() {} } };
+    const win = how === 'app' ? { ...bridge } : {}; win.top = how === 'framed' ? bridge : win;
+    require('node:vm').runInNewContext(DOOR_JS, { window: win, location: { pathname: '/sharadar.html', search: '', hash: '' }, localStorage: store, sessionStorage: store, setInterval() {}, setTimeout() {}, fetch: async () => ({}),
+      document: { getElementById: (id) => ids[id] || null, createElement: node, addEventListener: (k, f) => { ready = f; }, documentElement: { classList: { add: (c) => classes.push(c) } } } });
+    ready(); if (ids['jd-show']) ids['jd-show'].on.click(); return { classes, html: ids.jd.html, pressed };
+  };
+  for (const how of ['app', 'framed']) { const r = run(how); assert.deepEqual(r.classes, ['jd-app'], how); assert.match(r.html, /Allow this computer once/); assert.doesNotMatch(r.html, /e-mail|code|sign in/i); assert.equal(r.pressed, 1); }
+  const web = run('phone'); assert.deepEqual(web.classes, []); assert.match(web.html, /E-mail me a code/);
+});

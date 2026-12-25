@@ -26,7 +26,8 @@ async function start(dir) {
   const page = (part, code) => app.evaluate(async ({ webContents }, [p, c]) => { const w = webContents.getAllWebContents().find((x) => x.getURL().includes(p)); return w ? w.executeJavaScript(c) : null; }, [part, code]);
   const number = () => page('link.html', "document.getElementById('num').textContent.replace(/\\D/g,'')").then((n) => (/^\d{6}$/.test(n || '') ? n : ''));
   const open = () => app.evaluate(({}, u) => global.jhTest ? (global.jhTest.openItem({ type: 'page', href: u }), true) : null, '/sharadar.html');
-  const sharadar = () => page('/sharadar.html', "({open:document.body.getAttribute('data-sd-open'),rows:document.querySelectorAll('#sd-board tr').length,ask:/sign in/i.test((document.getElementById('sd-lock1')||{}).innerText||''),allow:/Allow this computer/.test((document.getElementById('sd-lock1')||{}).innerText||''),button:!!document.querySelector('.jh-signin-btn')})");
+  // With the site's lock on, a copy that is not allowed gets the door's page in place of Sharadar's: that page may not hold a sign-in either.
+  const sharadar = () => page('/sharadar.html', "(function(){var d=document.getElementById('jd'),q=document.getElementById(d?'jh-landing':'sd-lock1'),t=(q||{}).innerText||'';return{open:d?'0':document.body.getAttribute('data-sd-open'),rows:document.querySelectorAll('#sd-board tr').length,ask:/sign in|google|facebook|password/i.test(t),allow:/Allow this computer/.test(t),button:!!document.querySelector('.jh-signin-btn')}})()");
   return { app, page, number, open, sharadar };
 }
 const phone = (what, body) => fetch(`${SITE}/_door/link/${what}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-JH-App': process.env.JH_PHONE_APP, Cookie: '__Secure-jh_door=' + process.env.JH_PHONE_COOKIE }, body: JSON.stringify(body || {}) }).then((r) => r.status);
@@ -37,7 +38,7 @@ const n = await until(a.number, 60000); check('a fresh copy shows a number and w
 await a.open(); let s = await until(async () => { const v = await a.sharadar(); return v && v.open === '0' && v.allow && v; }, 60000);
 check('before it is allowed Sharadar shows no rows and no sign-in', !!s && s.rows === 0 && !s.ask && !s.button, s);
 // The ways that showed him Google's page on 2026-12-25: Sharadar inside the chart's window, and a page that goes to a sign-in page.
-const framed = await until(() => a.page('/chart.html', "new Promise(function(ok){var f=document.getElementById('jh-t-frame');if(!f){f=document.createElement('iframe');f.id='jh-t-frame';f.src='/sharadar.html';document.body.appendChild(f);}var d=f.contentDocument,l=d&&d.getElementById('sd-lock1');ok(l&&l.innerText?{ask:/sign in/i.test(l.innerText),allow:/allow this computer/i.test(l.innerText)}:null)})"), 60000, 2000);
+const framed = await until(() => a.page('/chart.html', "new Promise(function(ok){var f=document.getElementById('jh-t-frame');if(!f){f=document.createElement('iframe');f.id='jh-t-frame';f.src='/sharadar.html';document.body.appendChild(f);}var d=f.contentDocument,l=d&&(d.getElementById('jd')?d.getElementById('jh-landing'):d.getElementById('sd-lock1'));ok(l&&l.innerText?{ask:/sign in|google|facebook|password/i.test(l.innerText),allow:/allow this computer/i.test(l.innerText)}:null)})"), 60000, 2000);
 check('Sharadar inside the chart window shows no sign-in either', !!framed && framed.allow && !framed.ask, framed);
 await a.page('/sharadar.html', "setTimeout(function(){location.href='https://accounts.google.com/'},50);1"); await sleep(6000);
 const went = await a.app.evaluate(({ webContents }) => webContents.getAllWebContents().map((x) => x.getURL()).filter((u) => /accounts\.google|supabase\.co/.test(u)).length);
