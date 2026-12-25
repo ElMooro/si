@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-25T19:44:46.933590+00:00",
+  "observed_at": "2026-12-25T19:45:03.846401+00:00",
   "runs": [
     {
       "id": 51838260382,
@@ -45,33 +45,33 @@
             {
               "number": 4,
               "name": "Block published credentials",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-25T19:43:50Z",
-              "completed_at": null
+              "completed_at": "2026-12-25T19:44:47Z"
             },
             {
               "number": 5,
               "name": "Brain publication boundaries",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T19:44:47Z",
+              "completed_at": "2026-12-25T19:44:48Z"
             },
             {
               "number": 6,
               "name": "Syntax-check every worker entrypoint",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T19:44:48Z",
+              "completed_at": "2026-12-25T19:44:49Z"
             },
             {
               "number": 7,
               "name": "Run worker test suites",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-25T19:44:49Z",
               "completed_at": null
             },
             {
