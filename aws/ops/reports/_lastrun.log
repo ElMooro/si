@@ -1,6 +1,6 @@
-executing-against: a41d2b89588890db6cf626010524d847556d053b
-ops 17230 - which symbols and which page kept the symbol engine busy (read only)
-[14:57:53] sealed: 4 parts
-[14:57:53] ✅ read only
+executing-against: 1599af5410492fbcdb2b93ea27530bc4f39b3b05
+ops 17231 - what kind of visitor kept the symbol engine busy (read only)
+[15:07:39] sealed: 2 parts
+[15:07:39] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_17230_symdir_who_asked.md
+→ Report written to aws/ops/reports/latest/ops_17231_symdir_visitor.md
