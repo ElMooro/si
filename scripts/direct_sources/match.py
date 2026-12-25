@@ -123,6 +123,10 @@ EXTRA = {"claims:us": ("claims", "https://oui.doleta.gov/unemploy/wkclaims/repor
          "dallas:pce": ("book", "https://www.dallasfed.org/-/media/documents/research/pce/pcedata.xlsx", {}, None), "dallas:debt": ("book", "https://www.dallasfed.org/~/media/documents/research/govdebt.xlsx", {}, None),
          "epu:equityd": ("table_csv", "https://www.policyuncertainty.com/media/All_Daily_Equity_Data.csv", {"dates": ["day", "month", "year"]}, None),
          "nber:dates": ("recessions", "https://www.nber.org/sites/default/files/2023-03/BCDC_spreadsheet_for_website.xlsx", {}, None),
+         "dfa:board": ("dfa", "https://www.federalreserve.gov/releases/z1/dataviz/download/zips/dfa.zip", {}, None),
+         "indeed:us": ("long_csv", "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/aggregate_job_postings_US.csv", {"by": ["variable"], "cols": ["indeed_job_postings_index_SA", "indeed_job_postings_index_NSA"]}, None),
+         "zillow:us": ("wide_csv", "https://files.zillowstatic.com/research/public_csvs/zhvi/Metro_zhvi_uc_sfrcondo_tier_0.33_0.67_sm_sa_month.csv", {"only": "United States"}, None),
+         "pwt:data": ("panel", "https://dataverse.nl/api/access/datafile/554105", {"cols": ["rgdpna", "rkna"]}, None), "partners:census": ("partners", "https://www.census.gov/foreign-trade/balance/country.xlsx", {}, None),
          "h10:broad": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfbc_nm.htm", {}, None), "h10:advanced": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfnc_nm.htm", {}, None),
          "h10:emerging": ("html_table", "https://www.federalreserve.gov/releases/h10/summary/jrxwtfoc_nm.htm", {}, None),
          "ust:hqmpar": ("book", "https://home.treasury.gov/system/files/226/hqm_qh_pars.xls", {}, None)}

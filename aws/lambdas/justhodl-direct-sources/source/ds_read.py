@@ -88,6 +88,8 @@ def frb(raw, wanted=None, names=None):
                             continue
                         out[t] = v
                     q = spacing(out)
+                    if q == "Q" and {d[5:7] for d in out} - {"03", "06", "09", "12"}:
+                        q = "M"                                     # read four times a year, for the month itself (card and car loan rates)
                     yield sid, sorted([start(d, q), v] for d, v in out.items())
                 if not part:
                     break
@@ -630,4 +632,87 @@ def html_table(raw, wanted=None):
         yield "value", sorted(map(list, out.items()))
 
 
-READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table}
+def long_csv(raw, wanted=None, by=(), cols=(), day="date", only=None):
+    """one reading a row: the series is the `by` columns and the value column's name joined by |."""
+    acc = {}
+    for r in csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace"))):
+        d = day_of(r.get(day))
+        if not d or (only and any(r.get(k) != v for k, v in only.items())):
+            continue
+        for c in cols:
+            sid, v = "|".join([r[b].strip() for b in by] + [c]), num(r.get(c))
+            if v is not None and (wanted is None or sid in wanted):
+                acc.setdefault(sid, {})[d] = v
+    for sid, o in acc.items():
+        yield sid, sorted(map(list, o.items()))
+
+
+def wide_csv(raw, wanted=None, name="RegionName", only=None):
+    """one series a row, one month a column (Zillow)."""
+    rd = csv.DictReader(io.StringIO(raw.decode("utf-8-sig", "replace")))
+    for r in rd:
+        if (wanted is None or r[name] in wanted) and (not only or r[name] == only):
+            o = [[day_of(k)[:7] + "-01", num(v)] for k, v in r.items() if k and day_of(k) and num(v) is not None]
+            if o:
+                yield r[name], sorted(o)
+
+
+def dfa(raw, wanted=None):
+    """the Board's distributional accounts: file|group|column; Top1 = the top 0.1% and the rest of the top 1% together."""
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    for n in z.namelist():
+        f = n.rsplit("/", 1)[-1][:-4]
+        if not re.fullmatch(r"dfa-networth-(levels|shares)(-detail)?", f):
+            continue
+        acc = {}
+        for r in csv.DictReader(io.StringIO(z.read(n).decode("utf-8-sig", "replace"))):
+            d, g = day_of(r["Date"].replace(":", "-")), r["Category"]
+            for h, v in r.items():
+                if d and h not in ("Date", "Category") and num(v) is not None:
+                    acc.setdefault("%s|%s|%s" % (f, g, h), {})[d] = num(v)
+                    if g in ("TopPt1", "RemainingTop1"):
+                        o = acc.setdefault("%s|Top1|%s" % (f, h), {})
+                        o[d] = o.get(d, 0) + num(v)
+        for sid, o in acc.items():
+            if wanted is None or sid in wanted:
+                yield sid, sorted(map(list, o.items()))
+
+
+def panel(raw, wanted=None, sheet="Data", key="countrycode", year="year", cols=()):
+    """a workbook with one row a country and year (Penn World Table)."""
+    head, acc = None, {}
+    for r in sheets(raw)[sheet]:
+        if head is None:
+            if key in r:
+                head = {h: i for i, h in enumerate(r)}
+            continue
+        for c in cols:
+            sid, v = "%s|%s" % (r[head[key]], c), num(r[head[c]]) if head[c] < len(r) else None
+            if v is not None and (wanted is None or sid in wanted):
+                acc.setdefault(sid, []).append(["%04d-01-01" % int(float(r[head[year]])), v])
+    for sid, o in acc.items():
+        yield sid, sorted(o)
+
+
+def partners(raw, wanted=None):
+    """Census goods trade by country: one row a country and year, a column a month (IJAN.., EJAN..)."""
+    head, acc = None, {}
+    for r in next(iter(sheets(raw).values())):
+        u = [str(c or "").strip().upper() for c in r]
+        if head is None:
+            if "CTY_CODE" in u and "IJAN" in u:
+                head = {h: i for i, h in enumerate(u)}
+            continue
+        code, y = u[head["CTY_CODE"]].split(".")[0], num(u[head["YEAR"]])
+        for way in "IE":
+            sid = "%s|%s" % (code, way)
+            if y and (wanted is None or sid in wanted):
+                for i, mo in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()):
+                    v = num(r[head[way + mo]]) if way + mo in head and head[way + mo] < len(r) else None
+                    if v:
+                        acc.setdefault(sid, []).append(["%04d-%02d-01" % (int(y), i + 1), v])
+    for sid, o in acc.items():
+        yield sid, sorted(o)
+
+
+READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners}
