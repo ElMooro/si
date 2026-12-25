@@ -16,6 +16,7 @@ import hashlib
 import hmac
 import os
 import re
+import threading
 import urllib.request
 
 PASS_HOSTS = re.compile(r"^https://(?:(?:www\.|api\.)?justhodl\.ai|justhodl-(?:data|ai)-proxy\.raafouis\.workers\.dev)(?=[/?#]|$)", re.I)
@@ -33,22 +34,28 @@ us3uynmi23u676v3szd27ldwuq0jeqee vsxv2775x5aojiuwaoqb7wipam0rmuln w4bvakowhpbkvy
 i5msak7bhk i1hgpjotq7 klehdyiwrl r9ywtw4dj3 fjf6t3ne4h
 """.split())
 _secret = None
+_lock = threading.Lock()
 plain_open = urllib.request.OpenerDirector.open
 
 
 def _service_secret():
     global _secret
-    if _secret is None:
-        _secret = os.environ.get("JH_SERVICE_TOKEN", "")
-        if not _secret:
+    if _secret:
+        return _secret
+    with _lock:                                       # a cold engine that asks many at once: all wait for the one read
+        if _secret:
+            return _secret
+        got = os.environ.get("JH_SERVICE_TOKEN", "")
+        if not got:
             try:
                 import boto3
-                _secret = boto3.client("ssm", region_name="us-east-1").get_parameter(
+                got = boto3.client("ssm", region_name="us-east-1").get_parameter(
                     Name="/justhodl/api-admin/token", WithDecryption=True)["Parameter"]["Value"]
             except Exception as exc:  # the caller then gets the door's own refusal, which says what is missing
                 print("jh_pass: no service secret (%s)" % type(exc).__name__)
                 return ""
-    return _secret
+        _secret = got
+        return got
 
 
 def value(use):

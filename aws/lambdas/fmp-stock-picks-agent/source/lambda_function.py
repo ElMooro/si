@@ -1,6 +1,7 @@
 import json, re, math
 from datetime import datetime, timedelta
 import boto3, urllib3
+import jh_pass  # the site's sign-in door
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
 http = urllib3.PoolManager()
@@ -154,7 +155,7 @@ def fetch_cds():
 def post_json(url, payload=None, headers=None, timeout=15):
     try:
         r = http.request("POST", url, body=json.dumps(payload or {}).encode("utf-8"),
-                         headers=headers or {"Content-Type":"application/json"}, timeout=timeout)
+                         headers={**(headers or {"Content-Type":"application/json"}), **jh_pass.headers(url)}, timeout=timeout)
         if r.status==200:
             try: return json.loads(r.data.decode())
             except: return {}
@@ -163,7 +164,7 @@ def post_json(url, payload=None, headers=None, timeout=15):
 
 def get_json(url, headers=None, timeout=15):
     try:
-        r=http.request("GET", url, headers=headers or {}, timeout=timeout)
+        r=http.request("GET", url, headers={**(headers or {}), **jh_pass.headers(url)}, timeout=timeout)
         if r.status==200:
             try: return json.loads(r.data.decode())
             except: return {}
@@ -431,14 +432,14 @@ def _lambda_handler_inner(event, context):
 # -------------- HTTP helpers --------------
 def get_text(url, headers=None, timeout=20):
     try:
-        r=http.request("GET", url, headers=headers or {}, timeout=timeout)
+        r=http.request("GET", url, headers={**(headers or {}), **jh_pass.headers(url)}, timeout=timeout)
         if r.status==200: return r.data.decode(errors="ignore")
         return ""
     except Exception: return ""
 
 def get_json(url, headers=None, timeout=20):
     try:
-        r=http.request("GET", url, headers=headers or {}, timeout=timeout)
+        r=http.request("GET", url, headers={**(headers or {}), **jh_pass.headers(url)}, timeout=timeout)
         if r.status==200:
             try: return json.loads(r.data.decode())
             except: return {}

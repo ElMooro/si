@@ -37,6 +37,11 @@ test('warehouse response preserves missingness through the actual monthly reques
  global.fetch=async u=>{calls.push(String(u));assert.equal(new URL(u).hostname,'invented.bank.test');return Response.json({warehouse_empty:false,warehouse_key:'invented/warehouse',source_span:'day',source_mult:1,last_modified:'2020-01-04T00:00:00Z',bars:[b(0,100),b(1,null),b(2,200)]});};
  try{const out=await h.warehouseOHLC('https://invented.base.test','INVENTED','month',1,'https://invented.bank.test');assert.equal(calls.length,1);assert.equal(out.bars[0].value,null);assert.equal(out.bars[0].close,103);assert.equal(out.warehouse_key,'invented/warehouse');}finally{global.fetch=original;}
 });
+test('a symbol engine held at no runs sends the chart to the next source; any other trouble still stops',async()=>{
+ const h=await import(currentURL),original=global.fetch,ask=()=>h.warehouseOHLC('https://invented.base.test','INVENTED','day',1,'https://invented.bank.test');
+ try{global.fetch=async()=>Response.json({Reason:'ReservedFunctionConcurrentInvocationLimitExceeded',Type:'User',message:'Rate Exceeded.'},{status:429});assert.equal(await ask(),null);
+ for(const [status,body]of [[429,{message:'slow down'}],[500,{}],[502,{Reason:'x'}]]){global.fetch=async()=>Response.json(body,{status});await assert.rejects(ask(),/warehouse lookup failed/);}}finally{global.fetch=original;}
+});
 test('malformed rows do not crash otherwise usable warehouse frames',async()=>{const h=await import(currentURL),out=h.normalizeBars([null,false,7,'bad',b(0,100)]);assert.equal(out.length,1);assert.equal(out[0].value,100);});
 
 test('whole predecessor and exact reviewed volume changes preserve every other byte',()=>{const fs=require('node:fs'),crypto=require('node:crypto'),D=path.join(__dirname,'fixtures/worker-warehouse-volume'),t=JSON.parse(fs.readFileSync(path.join(D,'transition.json'),'utf8')),old=fs.readFileSync(path.join(D,'before.mjs.txt'),'utf8'),hash=x=>crypto.createHash('sha256').update(x).digest('hex');assert.equal(hash(old),t.source_sha256);let expected=old;for(const e of t.replacements){assert.equal(expected.split(e.before).length,2);expected=expected.replace(e.before,e.after);}const current=fs.readFileSync(path.join(__dirname,'..',t.path),'utf8');assert.equal(current,expected);assert.equal(hash(current),t.candidate_sha256);});

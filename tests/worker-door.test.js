@@ -64,6 +64,9 @@ test('a browser gets nothing at all, signed in or not', async (t) => {
     globalThis.__jhDoor = undefined;
     const q = await p.doorCheck(new Request(SITE + '/data/x.json', { headers: extra }), e, { waitUntil() {} }); assert.equal(q.status, 401); assert.equal(await q.text(), '');
   }
+  // The phone's sign-in comes back in its browser: that one page, which holds no data, stays open.
+  assert.equal((await door.fetch(new Request(SITE + '/app-return.html?code=x', { headers: { Accept: 'text/html' } }), e)).status, 200);
+  assert.equal((await door.fetch(new Request(SITE + '/app-return.html/chart.html', { headers: { Accept: 'text/html' } }), e)).status, 404);
   const noApp = new Request(SITE + '/_door/session', { method: 'POST', body: JSON.stringify({ access_token: 'owner'.padEnd(24, 'a') }), headers: { Origin: SITE } });
   const r = await door.fetch(noApp, e); assert.equal(r.status, 404); assert.equal(r.headers.get('Set-Cookie'), null, 'no cookie outside the app');
 });

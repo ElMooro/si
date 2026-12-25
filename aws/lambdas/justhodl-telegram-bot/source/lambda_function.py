@@ -1,4 +1,5 @@
 import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)
+import jh_pass  # the site's sign-in door: says who is asking at our own addresses
 import json,os,re,boto3,urllib.request,traceback
 from datetime import datetime,timezone
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials

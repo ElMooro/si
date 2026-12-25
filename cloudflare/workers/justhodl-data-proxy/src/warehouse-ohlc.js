@@ -90,6 +90,9 @@ export async function warehouseOHLC(base, symbol, span, mult = 1, configuredEndp
   }
   if (!endpoint) throw new Error('warehouse endpoint missing');
   const r = await fetch(endpoint.replace(/\/$/,'')+'/warehouse-ohlc?symbol='+encodeURIComponent(symbol)+'&span='+span+'&mult='+mult, {cf:{cacheTtl:60,cacheEverything:true}});
+  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). A chart then asks the next source, as for a symbol
+     the bank does not hold; any other trouble still stops here. */
+  if (r.status === 429 && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text())) return null;
   if (!r.ok) throw new Error('warehouse lookup failed');
   const doc = await r.json();
   if (doc.warehouse_empty === true) return null;

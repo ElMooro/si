@@ -22,6 +22,9 @@ const BUCKET = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 const DAYS = 180, RENEW_AFTER_S = 7 * 86400;
 // What the sign-in page itself needs. Nothing here holds data.
 const PUBLIC = new Set(['/auth-config.js', '/jh-landing.js', '/jh-landing.css', '/favicon.ico', '/robots.txt']);
+// The phone's sign-in comes back in the phone's own browser, which holds no app key. This one page holds no data: it hands the
+// one-time code to the app and closes.
+const WAY_BACK = '/app-return.html';
 const TAG = '-door1', KIND = '__Secure-jh_kind';
 
 const json = (obj, status = 200, headers = {}) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers } });
@@ -202,6 +205,7 @@ async function handle(request, env) {
   if (url.hostname === 'www.justhodl.ai' && mode === 'on' && request.method === 'GET') { url.hostname = 'justhodl.ai'; return Response.redirect(url.href, 301); }
   await openBucket(env);
   const who = await known(request, env, state);
+  if (!who && request.method === 'GET' && url.pathname === WAY_BACK) return fetch(request);
   if (!who && !appOf(request)) return nothing(request);
   if (mine) return own(request, env, url, state, who);
   if (!who) {

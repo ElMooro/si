@@ -1,7 +1,7 @@
 {
   "path": "cloudflare/workers/justhodl-data-proxy/src/warehouse-ohlc.js",
   "source_sha256": "3ee22a32a1cdd9a30c968012fcb3d4dda93308af576bae5b573270b4d1927202",
-  "candidate_sha256": "c60c10ba13cd38bf5802cf31666433d9b70a779c66ef1eef7828c5199001a80e",
+  "candidate_sha256": "629bb4d3b63f7c037547c6d395687314a76beb182059b8bbf1389bd992b66b74",
   "replacements": [
     {
       "before": "const DAY = 86400;",
@@ -46,6 +46,10 @@
     {
       "before": "        value: measuredVolume(q.volume && q.volume[i])\n      });\n    }\n  }\n  return bars;\n}",
       "after": "        value: measuredVolume(q.volume && q.volume[i])\n      });\n    }\n  }\n  return ownDays(bars, res && res.meta);\n}"
+    },
+    {
+      "before": "  if (!r.ok) throw new Error('warehouse lookup failed');\n",
+      "after": "  /* 2026-12-25: the symbol engine is off (its spending guard holds it at no runs at all). A chart then asks the next source, as for a symbol\n     the bank does not hold; any other trouble still stops here. */\n  if (r.status === 429 && /ReservedFunctionConcurrentInvocationLimitExceeded/.test(await r.clone().text())) return null;\n  if (!r.ok) throw new Error('warehouse lookup failed');\n"
     }
   ],
   "documentation": "https://developers.binance.com/en/docs/catalog/core-trading-spot-trading/api/rest-api/market#klinecandlestick-data",

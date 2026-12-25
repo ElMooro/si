@@ -32,6 +32,26 @@
      "\"door_guard.massive_door\""
     ]
    ]
+  },
+  "aws/lambdas/justhodl-signal-logger/config.json": {
+   "before_sha256": "86dd4903f6f786dfe5acc41a7ee4cc6aeeda58fc6831526dd3729ff16634a189",
+   "after_sha256": "c9bffdbb56c4e19cbad70570a7adf6fe683bcaf68eba1c97045a58e13cd04fc2",
+   "edits": [
+    [
+     "  \"handler\": \"lambda_function.lambda_handler\",\n",
+     "  \"handler\": \"door_guard.lambda_function\",\n  \"update_handler\": true,\n"
+    ]
+   ]
+  },
+  "aws/lambdas/justhodl-telegram-bot/source/lambda_function.py": {
+   "before_sha256": "3d0f2aaf7482b29c3064918794befa6879e1724db88c7261fea0f11ecff37b17",
+   "after_sha256": "5d61b907acf98a1d84b11041f96d2c7a80c1ad23385351f40d4b748647e98821",
+   "edits": [
+    [
+     "import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)\n",
+     "import anthropic_shim  # resilient LLM fallback (Anthropic->GLM via llm_router)\nimport jh_pass  # the site's sign-in door: says who is asking at our own addresses\n"
+    ]
+   ]
   }
  }
 }
