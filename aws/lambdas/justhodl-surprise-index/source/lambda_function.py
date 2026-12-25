@@ -10,6 +10,7 @@ figures from 2014 on; free consensus history does not go back further, so the li
 calendar is banked privately (surprise-bank/<YYYY-MM>.json.gz): the first runs fill the bank month by month, later
 runs refresh the last two months. S&P 500 weekly closes and the 10-year Treasury yield come through the JustHodl data
 proxy for the test. Writes data/surprise-index.json (public) and data/surprise-index/_state.json. No signal is logged.
+v1.2.0: also keeps release-history/us.json.gz (private): every US release since 2014, for the owner's phone calendar.
 v1.1.0: also writes the watchlist economic rows named in econ_cal_map.json (econ_cal.py) to data/warm/free-lanes/econ-calendar/.
 """
 from __future__ import annotations
@@ -31,11 +32,12 @@ import si_core as S
 import econ_cal as EC
 
 ENGINE = "justhodl-surprise-index"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/surprise-index.json"
 STATE = "data/surprise-index/_state.json"
 BANK = "surprise-bank/"
+PAST = "release-history/us.json.gz"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "JustHodl-SurpriseIndex/1.0"
 BANK_START = "2014-01"
@@ -309,6 +311,25 @@ def build(rows, today, spx=None, ten=None, log=print):
     }
 
 
+def us_history(rows):
+    """{release: [[day, actual, expected, before], ...]} for the US, oldest first; a name keeps what the calendar calls it, without its month."""
+    out = {}
+    for r in rows or []:
+        if not isinstance(r, dict) or str(r.get("country") or "").strip().upper() != "US":
+            continue
+        a, day, name = S.as_num(r.get("actual")), S.parse_day(r.get("date")), S.series_name(r.get("event"))
+        if a is None or day is None or not name:
+            continue
+        out.setdefault(name, {})[day.isoformat()] = [day.isoformat(), a, S.as_num(r.get("estimate")), S.as_num(r.get("previous"))]
+    return {n: [v[d] for d in sorted(v)] for n, v in sorted(out.items()) if len(v) > 1}
+
+
+def write_us_history(s3, rows):
+    past = us_history(rows)
+    s3.put_object(Bucket=BUCKET, Key=PAST, Body=gzip.compress(json.dumps(past, separators=(",", ":")).encode("utf-8")), ContentType="application/gzip")
+    return {"releases": len(past), "readings": sum(len(v) for v in past.values())}
+
+
 def run(s3, today=None, dry=False, budget_s=420, log=print, fill=True):
     today = today or datetime.now(timezone.utc).date()
     t0 = time.time()
@@ -325,6 +346,10 @@ def run(s3, today=None, dry=False, budget_s=420, log=print, fill=True):
         doc["watchlist_rows"] = EC.write(s3, BUCKET, rows, names=S.COUNTRY_NAMES, as_of=today.isoformat(), log=log).get("written")
     except Exception as e:  # noqa: BLE001
         log("[econ-cal] failed: %s" % str(e)[:120])
+    try:  # v1.2.0: the phone calendar's record of each US release
+        log("[past] %s" % json.dumps(write_us_history(s3, rows)))
+    except Exception as e:  # noqa: BLE001
+        log("[past] failed: %s" % str(e)[:120])
     body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     s3.put_object(Bucket=BUCKET, Key=DOCUMENT, Body=body, ContentType="application/json", CacheControl="public, max-age=300")
     state = {"at": datetime.now(timezone.utc).isoformat(), "bytes": len(body), "bank": bank, "as_of": doc["head"]["as_of"],

@@ -138,3 +138,12 @@ def test_econ_cal_map_loads_and_keys_are_economics_ids():
     assert all(k.startswith("ECONOMICS:") and v["cc"] and v["event"] for k, v in m.items())
     assert EC.event_key("Retail Sales YoY (Oct)") == "Retail Sales YoY"
     assert EC.event_key("Fixed Asset Investment (YTD) YoY (Nov)") == "Fixed Asset Investment (YTD) YoY"
+
+
+def test_us_history_keeps_each_release_once_with_and_without_a_forecast():
+    rows = cal(6) + [{"date": "2016-01-08 13:30:00", "country": "US", "event": "Unemployment Rate (Jan)", "actual": 4.4, "estimate": None, "previous": 4.5},
+                     {"date": "2016-03-08 13:30:00", "country": "US", "event": "Once Only", "actual": 1}, {"date": "2016-04-01", "country": "US", "event": "Unemployment Rate (Apr)", "actual": None}]
+    past = L.us_history(rows)
+    assert "Once Only" not in past and "HCOB Manufacturing PMI" not in past
+    u = past["Unemployment Rate"]
+    assert len(u) == 6 and u[0] == ["2016-01-08", 4.4, None, 4.5] and [x[0] for x in u] == sorted(x[0] for x in u)

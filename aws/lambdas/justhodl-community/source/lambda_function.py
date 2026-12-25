@@ -4,6 +4,7 @@ One address, one question at a time: POST {"op": ...} with the session the app g
 table itself. Pictures of prices licensed to the owner stay with their author (cf_rights). The room for tests is apart.
 Secret and owner addresses: SSM /justhodl/community/config {"secret", "owners"}; nothing of it is in the code or the log."""
 import base64
+import gzip
 import json
 import os
 import time
@@ -12,11 +13,12 @@ import urllib.request
 
 import boto3
 
+import cf_cal
 import cf_open
 from cf_core import Floor, No
 from cf_store import Dynamo
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SUPA = "https://bdmjenqcyvzouusfcgow.supabase.co/auth/v1/user"
 SUPA_KEY = "sb_publishable_W6V6OaQ9aXvpVVV9k4Lrpg_pCPuBLvB"          # public by design: it stands in the site's auth-config.js
 _keep = {}
@@ -41,6 +43,16 @@ def fred():
             print("fred rights not read:", type(e).__name__)
             return None
     return kept("fred", 6 * 3600, get)
+
+
+def calendar(now):
+    """One question to the provider serves every look of the next minute and a half."""
+    key = kept("fmp", 3600, lambda: boto3.client("ssm").get_parameter(Name="/justhodl/fmp/api-key", WithDecryption=True)["Parameter"]["Value"].strip())
+    return kept("calendar", cf_cal.FRESH, lambda: cf_cal.fetch(key, now))
+
+
+def past():
+    return kept("past", 3 * 3600, lambda: json.loads(gzip.decompress(boto3.client("s3").get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key="release-history/us.json.gz")["Body"].read())))
 
 
 def verify(token):
@@ -99,7 +111,7 @@ def lambda_handler(event, context):
         c = config()
         auth = (event.get("headers") or {}).get("authorization") or ""
         quick(auth or str((http.get("sourceIp") or "")))
-        return answer(200, Floor(table(), c["secret"], c.get("owners") or [], verify, fred).handle(body, auth[7:] if auth.startswith("Bearer ") else ""))
+        return answer(200, Floor(table(), c["secret"], c.get("owners") or [], verify, fred, calendar=calendar, past=past).handle(body, auth[7:] if auth.startswith("Bearer ") else ""))
     except No as e:
         return answer(e.status, {"error": e.error, "say": e.say})
     except ValueError:
