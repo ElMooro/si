@@ -3,7 +3,8 @@
 
 Makes one test account, tries every page, data file and app address as that stranger, deletes that same account and no other, and
 counts the accounts. Everything it finds is encrypted to the working session (aws/ops/checks/sealed_report.py); the public log
-says only that it ran. `rehearse` behaves as if the lock were on while it is off; `now` asks with nothing special, as anybody can.
+says only that it ran. `rehearse` behaves as if the lock were on while it is off; `now` asks with nothing special, as anybody can;
+`outside` does the same with no account at all, and asks the bucket and the engines' own addresses too.
 http.client on purpose: jh_pass would add our own pass to a urllib question."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -25,7 +26,8 @@ import jh_pass  # noqa: E402
 import sealed_report  # noqa: E402
 
 SUPA, PUB = "https://bdmjenqcyvzouusfcgow.supabase.co/auth/v1/", "sb_publishable_W6V6OaQ9aXvpVVV9k4Lrpg_pCPuBLvB"
-KEY, REHEARSE = os.environ.get("SUPABASE_SERVICE_KEY", ""), (sys.argv[1:] or ["rehearse"])[0] == "rehearse"
+HOW = (sys.argv[1:] or ["rehearse"])[0]
+KEY, REHEARSE = os.environ.get("SUPABASE_SERVICE_KEY", ""), HOW == "rehearse"
 SITE, TWO, API = "https://justhodl.ai", "https://00s.co", "https://api.justhodl.ai"
 PROXY, YAHOO = "https://justhodl-data-proxy.raafouis.workers.dev", "https://justhodl-yahoo-proxy.raafouis.workers.dev"
 OPEN = {"/robots.txt", "/app-return.html", "/address-return.html", "/_door/status", "/_door/shim.js", "/_door/door.js"}   # open on purpose, no data in them
@@ -123,6 +125,13 @@ def tour(token):
     # 5. the owner's own things with no rehearsal at all: shut to this account whether the lock is on or off
     bare = [c for c in calls if c.startswith(("/owner-api", "/private-artifact", "/admin", "/brain-debug"))]
     found += look("the owner's own things, lock as it is now", [(c, b + c, me, None) for b in (PROXY, API) for c in bare])
+    # 6. the bucket itself, and the engines at their own addresses
+    if not REHEARSE:
+        bucket = "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/"
+        found += look("every data file at the bucket", [(p, bucket + p, None, None) for p in files])
+        found += look("the bucket with a made-up word", [(p, bucket + p, {"Referer": SITE + "/"}, None) for p in files[::20]] + [("list", bucket + "?list-type=2", None, None)])
+        found += look("engines at their own addresses", [(i, "https://%s.lambda-url.us-east-1.on.aws/" % i, {"Origin": SITE}, None) for i in sorted(jh_pass.ENGINES) if len(i) > 20])
+        look("open on purpose: installer and update feeds", [(p, bucket + p, None, None) for p in ("data/desktop/latest.yml", "data/desktop/JustHodl-Setup.exe")])
     say("\nanswered with something:", sum(f[1] == 200 for f in found), "| odd answers:", sum(f[1] != 200 for f in found))
 
 
@@ -133,6 +142,8 @@ def main():
         s, b, _ = ask(SUPA + "settings", {"apikey": PUB})
         j = json.loads(b or b"{}")
         say("new accounts:", "closed" if j.get("disable_signup") else "OPEN", "| ways in:", sorted(k for k, v in (j.get("external") or {}).items() if v))
+        if HOW == "outside":
+            return tour("nobody")
         s, u, _ = admin("users", {"email": mail, "password": word, "email_confirm": True})
         made = u.get("id")
         say("the test account:", s, bool(made))
@@ -149,7 +160,7 @@ def main():
             s, u, _ = admin("users/" + made)
             if s == 200 and u.get("email") == mail:
                 say("\nthe test account deleted:", admin("users/" + made, method="DELETE")[0], "| asked again:", admin("users/" + made)[0])
-        people, page = [], 1
+        people, page = [], 1 if HOW != "outside" else 50
         while page < 50:
             s, j, _ = admin("users?per_page=200&page=%d" % page)
             got = j.get("users") or []
@@ -157,7 +168,8 @@ def main():
             if s != 200 or len(got) < 200:
                 break
             page += 1
-        say("accounts now:", len(people), "| made since Dec 23:", sum(d >= "2026-12-23" for d in people), "| still one of ours:", "none left" if made and admin("users/" + made)[0] == 404 else "CHECK")
+        if HOW != "outside":
+            say("accounts now:", len(people), "| made since Dec 23:", sum(d >= "2026-12-23" for d in people), "| still one of ours:", "none left" if made and admin("users/" + made)[0] == 404 else "CHECK")
         print("The test ran. What it found is encrypted below.")
         print(sealed_report.seal("\n".join(out)))
 

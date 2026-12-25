@@ -4,7 +4,7 @@ name: Stranger account test
 on:
   workflow_dispatch:
     inputs:
-      how: { description: "rehearse (as if the lock were on) or now (as it is)", default: rehearse }
+      how: { description: "rehearse (as if the lock were on), now (as it is) or outside (as it is, with no account)", default: rehearse }
 permissions:
   contents: read
 concurrency: { group: stranger-account, cancel-in-progress: false }
