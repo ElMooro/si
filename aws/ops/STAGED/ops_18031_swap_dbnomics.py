@@ -44,8 +44,8 @@ def period(p):
 
 
 def main():
-    import jh_pass
     from ops_report import report
+    import jh_pass
     proxy = "https://justhodl-data-proxy.raafouis.workers.dev/series?id="
 
     def series(sid):
