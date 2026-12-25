@@ -1,69 +1,21 @@
-- `02:43:23` not running on AWS (retired or never put there): []
-- `02:43:23` ✗ 44 of 172 engines carry the publishers' stand-in; without it: [('justhodl-cross-asset-confirm', 'Active'), ('justhodl-cross-asset-rv', 'Active'), ('justhodl-crypto-positioning', 'Active'), ('justhodl-cycle-clock', 'Active'), ('justhodl-debt-due', 'Active'), ('justhodl-decision-desk', 'Active'), ('justhodl-divergence-engine-v2', 'Active'), ('justhodl-early-warning', 'Active'), ('justhodl-earnings-growth', 'Active'), ('justhodl-ecb-derived', 'Active'), ('justhodl-ecb-detail', 'Active'), ('justhodl-econ-forecasts', 'Active'), ('justhodl-edge-engine', 'Active'), ('justhodl-email-reports-v2', 'Active'), ('justhodl-episode-compass', 'Active'), ('justhodl-episode-reference', 'Active'), ('justhodl-euro-fragmentation', 'Active'), ('justhodl-eurodollar-plumbing', 'Active'), ('justhodl-eurodollar-stress', 'Active'), ('justhodl-eva-spread', 'Active'), ('justhodl-event-study', 'Active'), ('justhodl-fed-buying', 'Active'), ('justhodl-fedwatch-rate-probability', 'Active'), ('justhodl-fi-census', 'Active'), ('justhodl-fiat-peg-monitor', 'Active'), ('justhodl-fleet-monitor', 'Active'), ('justhodl-flow-dates', 'Active'), ('justhodl-fomc-reaction', 'Active'), ('justhodl-foreign-flows', 'Active'), ('justhodl-forward-returns', 'Active'), ('justhodl-fred-cache', 'Active'), ('justhodl-fred-catalog', 'Active'), ('justhodl-fred-proxy', 'Active'), ('justhodl-fred-tag-crawler', 'Active'), ('justhodl-freight-pulse', 'Active'), ('justhodl-funding-plumbing', 'Active'), ('justhodl-fx-decomposition', 'Active'), ('justhodl-fx-intelligence', 'Active'), ('justhodl-gamma-vol', 'Active'), ('justhodl-gap-metrics', 'Active'), ('justhodl-global-liquidity', 'Active'), ('justhodl-global-macro', 'Active'), ('justhodl-global-recession', 'Active'), ('justhodl-global-tide', 'Active'), ('justhodl-gov-sources', 'Active'), ('justhodl-historical-analogs', 'Active'), ('justhodl-hkma-monitor', 'Active'), ('justhodl-implied-prob', 'Active'), ('justhodl-industry-cycle', 'Active'), ('justhodl-inventory-drawdown', 'Active'), ('justhodl-investor-lenses', 'Active'), ('justhodl-investor-styles', 'Active'), ('justhodl-jsi-calibrator', 'Active'), ('justhodl-ka-metrics', 'Active'), ('justhodl-kb-matcher', 'Active'), ('justhodl-khalid-metrics', 'Active'), ('justhodl-labor-leading', 'Active'), ('justhodl-liquidity-credit-engine', 'Active'), ('justhodl-live-scorecard', 'Active'), ('justhodl-macro-attribution', 'Active'), ('justhodl-macro-leads', 'Active'), ('justhodl-macro-nowcast', 'Active'), ('justhodl-macro-surprise', 'Active'), ('justhodl-manufacturing', 'Active'), ('justhodl-margin-lending', 'Active'), ('justhodl-market-machine', 'Active'), ('justhodl-market-tape', 'Active'), ('justhodl-nowcast-desk', 'Active'), ('justhodl-official-pulse', 'Active'), ('justhodl-opportunity-finder', 'Active'), ('justhodl-options-flow', 'Active'), ('justhodl-pick-models', 'Active'), ('justhodl-plumbing-aggregator', 'Active'), ('justhodl-portfolio-builder', 'Active'), ('justhodl-ppi-acceleration', 'Active'), ('justhodl-provi
+- `03:17:23` not running on AWS (retired or never put there): ['bond-indices-agent', 'daily-liquidity-report', 'eia-energy-agent', 'fedliquidityapi', 'justhodl-activity-nowcast', 'justhodl-alert-backtester', 'justhodl-alts-vs-btc', 'justhodl-anomaly-detector', 'justhodl-asia-leads', 'justhodl-asset-compass', 'justhodl-asset-picker', 'justhodl-bank-stress', 'justhodl-best-trades', 'justhodl-beta-leaders', 'justhodl-boj-detail', 'justhodl-bond-desk', 'justhodl-bond-trace', 'justhodl-boom-stage', 'justhodl-bottleneck-boom', 'justhodl-breadth-thrust', 'justhodl-buy-check', 'justhodl-buyback-heat', 'justhodl-canary-grid', 'justhodl-canary-macro', 'justhodl-capex-pulse', 'justhodl-capital-inflows', 'justhodl-carry-surface', 'justhodl-carry-trade', 'justhodl-cb-injection', 'justhodl-cds-desk', 'justhodl-cds-monitor', 'justhodl-cds-proxy', 'justhodl-chart-data', 'justhodl-china-liquidity', 'justhodl-combined-score', 'justhodl-commodity-curves', 'justhodl-construction-housing', 'justhodl-consumer-pulse', 'justhodl-corp-bonds', 'justhodl-correlation-breaks', 'justhodl-credit-stress', 'justhodl-crisis-canaries', 'justhodl-crisis-knowledge-base', 'justhodl-crisis-plumbing', 'justhodl-cross-asset-confirm', 'justhodl-cross-asset-rv', 'justhodl-crypto-positioning', 'justhodl-cycle-clock', 'justhodl-debt-due', 'justhodl-decision-desk', 'justhodl-divergence-engine-v2', 'justhodl-early-warning', 'justhodl-earnings-growth', 'justhodl-ecb-derived', 'justhodl-ecb-detail', 'justhodl-econ-forecasts', 'justhodl-edge-engine', 'justhodl-email-reports-v2', 'justhodl-episode-compass', 'justhodl-episode-reference', 'justhodl-euro-fragmentation', 'justhodl-eurodollar-plumbing', 'justhodl-eurodollar-stress', 'justhodl-eva-spread', 'justhodl-event-study', 'justhodl-fed-buying', 'justhodl-fedwatch-rate-probability', 'justhodl-fi-census', 'justhodl-fiat-peg-monitor', 'justhodl-fleet-monitor', 'justhodl-flow-dates', 'justhodl-fomc-reaction', 'justhodl-foreign-flows', 'justhodl-forward-returns', 'justhodl-fred-cache', 'justhodl-fred-catalog', 'justhodl-fred-proxy', 'justhodl-fred-tag-crawler', 'justhodl-freight-pulse', 'justhodl-funding-plumbing', 'justhodl-fx-decomposition', 'justhodl-fx-intelligence', 'justhodl-gamma-vol', 'justhodl-gap-metrics', 'justhodl-global-liquidity', 'justhodl-global-macro', 'justhodl-global-recession', 'justhodl-global-tide', 'justhodl-gov-sources', 'justhodl-historical-analogs', 'justhodl-hkma-monitor', 'justhodl-implied-prob', 'justhodl-industry-cycle', 'justhodl-inventory-drawdown', 'justhodl-investor-lenses', 'justhodl-investor-styles', 'justhodl-jsi-calibrator', 'justhodl-ka-metrics', 'justhodl-kb-matcher', 'justhodl-khalid-metrics', 'justhodl-labor-leading', 'justhodl-liquidity-credit-engine', 'justhodl-live-scorecard', 'justhodl-macro-attribution', 'justhodl-macro-leads', 'justhodl-macro-nowcast', 'justhodl-macro-surprise', 'justhodl-manufacturing', 'justhodl-margin-lending', 'justhodl-market-machine', 'justhodl-market-tape', 'justhodl-nowcast-desk', 'justhodl-official-pulse', 'justhodl-opportunity-finder', 'justhodl-options-flow', 'justhodl-pick-models', 'justhodl-plumbing-aggregator', 'justhodl-portfolio-builder', 'justhodl-ppi-acceleration', 'justhodl-provider-window-sentinel', 'justhodl-put-call-extreme', 'justhodl-quant-tools', 'justhodl-real-economy-collector', 'justhodl-refining-stress', 'justhodl-regime-board', 'justhodl-regime-engine', 'justhodl-regime-verdict', 'justhodl-repo', 'justhodl-repo-lending', 'justhodl-repo-market', 'justhodl-repo-monitor', 'justhodl-return-outlook', 'justhodl-risk-engine', 'justhodl-risk-gate', 'justhodl-risk-ratios', 'justhodl-risk-regime', 'justhodl-risk-reward', 'justhodl-rv-iv-scanner', 'justhodl-sell-rules', 'justhodl-skew-tail-hedging', 'justhodl-smart-money-heat', 'justhodl-smart-money-reads', 'justhodl-snb-detail', 'justhodl-sovereign-fiscal', 'justhodl-sovereign-stress', 'justhodl-sp500', 'justhodl-stress-index', 'justhodl-supply-inflection-scanner', 'justhodl-switzerland', 'justhodl-symbol-dictionary', 'justhodl-symbol-resolver', 'justhodl-systematic-flows', 'justhodl-te-fred-mirror', 'justhodl-tenor-signal-interpreter', 'justhodl-trade-nowcast', 'justhodl-tradingview', 'justhodl-treasury-noise', 'justhodl-treasury-rehypo', 'justhodl-unemployment', 'justhodl-us-cycle', 'justhodl-us10y-sentinel', 'justhodl-usd-funding', 'justhodl-valuations-agent', 'justhodl-vintage-fred', 'justhodl-vol-regime', 'justhodl-vol-surface', 'justhodl-warroom-weights', 'justhodl-world-curves', 'justhodl-yen-carry', 'macro-financial-intelligence', 'openbb-system2-api', 'xccy-basis-agent']
+- `03:17:23` ✅ 0 of 172 engines carry the publishers' stand-in; without it: []
 **Status:** failure  
-**Duration:** 110.9s  
-**Finished:** 2026-12-25T02:45:10+00:00  
+**Duration:** 98.9s  
+**Finished:** 2026-12-25T03:17:23+00:00  
 
-## Data
+## Error
 
-| problems |
-|---|
-| 1 |
+```
+Traceback (most recent call last):
+  File "/home/runner/work/si/si/aws/ops/ops_report.py", line 116, in report
+    yield r
+  File "/home/runner/work/si/si/aws/ops/STAGED/ops_18012_stand_in_live_check.py", line 63, in main
+    real = urllib.request.urlopen
+           ^^^^^^
+UnboundLocalError: cannot access local variable 'urllib' where it is not associated with a value
+
+```
 
 ## Log
-## FRED cut off on purpose: series | FRED readings | publisher readings | days that differ | newest day of each
 
-DGS10 | 7749 | 7749 | 0 [] | 2026-12-22 2026-12-22 | FRED only 0 []
-DGS2 | 7749 | 7749 | 0 [] | 2026-12-22 2026-12-22 | FRED only 0 []
-DFF | 11314 | 11314 | 0 [] | 2026-12-22 2026-12-22 | FRED only 0 []
-SOFR | 2179 | 2180 | 0 [] | 2026-12-23 2026-12-23 | FRED only 0 []
-WALCL | 1253 | 1253 | 0 [] | 2026-12-16 2026-12-16 | FRED only 0 []
-WRESBAL | 1253 | 1253 | 0 [] | 2026-12-16 2026-12-16 | FRED only 0 []
-WTREGEN | 1253 | 1253 | 0 [] | 2026-12-16 2026-12-16 | FRED only 0 []
-RRPONTSYD | 3395 | 3402 | 1 ['2020-02-19'] | 2026-12-24 2026-12-24 | FRED only 15 ['2012-11-30', '2013-04-03', '2013-04-05']
-CPIAUCSL | 370 | 370 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-PAYEMS | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-UNRATE | 370 | 370 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-GDP | 123 | 123 | 0 [] | 2026-07-01 2026-07-01 | FRED only 0 []
-GDPC1 | 123 | 123 | 0 [] | 2026-07-01 2026-07-01 | FRED only 0 []
-M2SL | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-INDPRO | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-RSAFS | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-HOUST | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-PERMIT | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-- ICSA: no stand-in (HTTPError)
-ICSA | 1616 | 0 | 0 [] | 2026-12-19 - | FRED only 1616 ['2026-12-05', '2026-12-12', '2026-12-19']
-NFCI | 1616 | 1616 | 0 [] | 2026-12-18 2026-12-18 | FRED only 0 []
-MORTGAGE30US | 1617 | 1617 | 0 [] | 2026-12-24 2026-12-24 | FRED only 0 []
-DTWEXBGS | 5255 | 5255 | 0 [] | 2026-12-18 2026-12-18 | FRED only 0 []
-UMCSENT | 371 | 372 | 0 [] | 2026-11-01 2026-12-01 | FRED only 0 []
-PCEPILFE | 371 | 371 | 0 [] | 2026-11-01 2026-11-01 | FRED only 0 []
-T10Y2Y | 7751 | 7750 | 0 [] | 2026-12-24 2026-12-23 | FRED only 1 ['2026-12-24']
-T10YIE | 5999 | 5997 | 0 [] | 2026-12-24 2026-12-22 | FRED only 2 ['2026-12-23', '2026-12-24']
-DFII10 | 5997 | 5997 | 0 [] | 2026-12-22 2026-12-22 | FRED only 0 []
-- DCOILWTICO: no stand-in (HTTPError)
-DCOILWTICO | 7180 | 0 | 0 [] | 2026-12-22 - | FRED only 7180 ['2026-12-18', '2026-12-21', '2026-12-22']
-JTSJOL | 311 | 311 | 0 [] | 2026-10-01 2026-10-01 | FRED only 0 []
-TOTBKCR | 1615 | 1615 | 0 [] | 2026-12-09 2026-12-09 | FRED only 0 []
-- `02:44:37` ✅ 28 of 30 core series read the same with FRED cut off
-## newer at the publisher: series | an engine's newest reading before | after | engines that read it
-
-AISRSA | 2026-10-01 1.425 | 2026-11-01 1.397 | 2: justhodl-inventory-drawdown, justhodl-tradingview
-CHECPIALLMINMEI | 2025-04-01 107.7312 | 2025-12-01 107.195712637948 | 1: justhodl-snb-detail
-CHNCPIALLMINMEI | 2025-04-01 115.0297 | 2026-11-01 116.409184690096 | 1: justhodl-tradingview
-CPALTT01USM657N | 2024-03-01 0.646416993742063 | 2026-11-01 -0.43583764677273 | 1: justhodl-fred-cache
-DEUCPIALLMINMEI | 2025-03-01 127.7792 | 2026-11-01 132.734346840038 | 1: justhodl-tradingview
-DPRIME | 2026-12-14 7.25 | 2026-12-22 7.25 | 4: fedliquidityapi, justhodl-fred-cache, justhodl-plumbing-aggregator, openbb-system2-api
-EA19CPALTT01GYM | 2023-01-01 8.7 | 2025-12-01 1.9 | 1: justhodl-fred-cache
-ECBDFR | 2026-12-23 2.75 | 2026-12-25 2.75 | 5: justhodl-carry-trade, justhodl-cb-injection, justhodl-ecb-detail, justhodl-fred-cache, justhodl-tradingview
-ECBMLFR | 2026-12-23 3.15 | 2026-12-25 3.15 | 2: justhodl-ecb-detail, justhodl-fred-cache
-ECBMRRFR | 2026-12-23 2.9 | 2026-12-25 2.9 | 1: justhodl-ecb-detail
-IR3TIB01GBM156N | 2026-01-01 3.71 | 2026-02-01 3.62 | 2: justhodl-carry-surface, justhodl-opportunity-finder
-IRLTLT01EZM156N | 2026-01-01 3.2209840909 | 2026-11-01 4.0101971 | 2: justhodl-fred-cache, justhodl-fx-intelligence
-LRHUTTTTGBM156S | 2026-08-01 4.6 | 2026-09-01 4.7 | 1: justhodl-global-macro
-LRHUTTTTKRM156S | 2026-10-01 2.5 | 2026-11-01 2.6 | 2: justhodl-divergence-engine-v2, justhodl-global-macro
-MICH | 2026-11-01 3.7 | 2026-12-01 3.5 | 4: justhodl-canary-macro, justhodl-fred-cache, justhodl-macro-surprise, justhodl-regime-verdict
-RAILFRTINTERMODAL | 2026-09-01 1258906 | 2026-10-01 1322351.0 | 1: justhodl-macro-leads
-SLOAS | 2024-10-01 1777101.97 | 2026-07-01 1883616.0 | 1: justhodl-fred-cache
-UMCSENT | 2026-11-01 51.5 | 2026-12-01 56.4 | 10: justhodl-anomaly-detector, justhodl-canary-macro, justhodl-consumer-pulse, justhodl-divergence-engine-v2, justhodl-fred-cache, justhodl-macro-nowcast, justhodl-macro-surprise, justhodl-put-call-extreme
-- `02:45:10` 93 series are newer at their publisher right now
