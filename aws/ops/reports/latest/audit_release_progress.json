@@ -1,6 +1,16 @@
 {
-  "observed_at": "2026-12-25T03:53:06.189238+00:00",
+  "observed_at": "2026-12-25T04:00:37.771631+00:00",
   "runs": [
+    {
+      "id": 51720494720,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "78ab9e79a007c560fd7aed53d06ff711c3423183",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-25T03:55:32Z",
+      "updated_at": "2026-12-25T03:55:33Z",
+      "jobs": []
+    },
     {
       "id": 51719168539,
       "path": ".github/workflows/deploy-lambdas.yml",
@@ -99,33 +109,33 @@
             {
               "number": 7,
               "name": "Run deployment preflight tests",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-25T03:52:12Z",
-              "completed_at": null
+              "completed_at": "2026-12-25T03:59:10Z"
             },
             {
               "number": 8,
               "name": "Prime selected governed aliases before any code staging",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T03:59:10Z",
+              "completed_at": "2026-12-25T03:59:11Z"
             },
             {
               "number": 9,
               "name": "Preserve long validation connections on the ephemeral runner",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-25T03:59:11Z",
+              "completed_at": "2026-12-25T03:59:12Z"
             },
             {
               "number": 10,
               "name": "Deploy each changed Lambda",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-25T03:59:12Z",
               "completed_at": null
             },
             {
