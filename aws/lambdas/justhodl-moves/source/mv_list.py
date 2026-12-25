@@ -33,4 +33,4 @@ NO_SIDE = {"Rates", "Repo", "Fed", "Flows", "Volume", "Auctions"}               
 FUNDS = ["SPY", "VOO", "IVV", "QQQ", "IWM", "XLK", "XLF", "XLE", "XLV", "XLY", "XLP", "XLI", "XLU", "XLB", "XLC", "XLRE", "SMH", "SOXX", "KRE", "TLT", "IEF", "SHY", "SGOV", "BIL", "LQD", "HYG", "JNK", "AGG", "TIP", "EMB", "EEM", "EFA", "IEMG", "FXI", "EWJ", "EWZ", "INDA", "GLD", "IAU", "SLV", "GDX", "USO", "IBIT", "ETHA", "ARKK"]
 
 BAR = {"Markets": 150, "Stocks": 1000, "Volume": 1000, "Rates": 100, "Credit": 100, "Repo": 100, "Fed": 60, "Fear": 100, "Jobs": 60, "Flows": 60, "Auctions": 20, "Releases": 20}
-MOST = {"Markets": 5, "Stocks": 5, "Volume": 3, "Rates": 3, "Credit": 2, "Repo": 2, "Fed": 2, "Fear": 2, "Jobs": 2, "Flows": 2, "Auctions": 2, "Releases": 3}
+MOST = {"Markets": 5, "Stocks": 5, "Volume": 3, "Rates": 3, "Credit": 2, "Repo": 2, "Fed": 2, "Fear": 2, "Jobs": 2, "Flows": 1, "Auctions": 2, "Releases": 3}
