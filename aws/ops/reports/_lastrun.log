@@ -1,3 +1,6 @@
-executing-against: 199ac0b1e8a6c30f303939aeaf705c080a9bb678
+executing-against: ad9da07336ebae37eb9c5322c81f554b2386dadb
+ops 17232 - caller kinds while the symbol engine was busy (read only)
+[15:24:37] tallies read: 42708
+[15:24:37] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_18028_direct_sources_log.md
+→ Report written to aws/ops/reports/latest/ops_17232_symdir_caller_kinds.md
