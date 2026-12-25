@@ -24,7 +24,7 @@ export async function buildUi({ version = process.env.JH_UI_VERSION || '0', dev 
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
   await build({
-    entryPoints: { app: path.join(ROOT, 'ui/src/main.jsx') },
+    entryPoints: { app: path.join(ROOT, 'ui/src/main.jsx'), boot: path.join(ROOT, 'ui/src/boot.js') },
     bundle: true, outdir: OUT, format: 'iife', target: ['chrome100'], minify: !dev, sourcemap: false, legalComments: 'none',
     jsx: 'automatic', jsxImportSource: 'preact', loader: { '.woff2': 'file' }, assetNames: '[name]',
     define: { 'process.env.JH_E2E': '""', 'process.env.JH_SITE': '""', 'process.env.JH_PROXY': '""', 'process.env': '{}', __UI_VERSION__: JSON.stringify(String(version)), __COMMUNITY__: JSON.stringify(api) },
