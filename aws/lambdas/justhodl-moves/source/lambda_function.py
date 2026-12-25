@@ -33,7 +33,7 @@ import mv_core as C
 import mv_list as L
 import mv_money as Y
 
-ENGINE, VERSION = "justhodl-moves", "1.0.0"
+ENGINE, VERSION = "justhodl-moves", "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT, MONEY = "data/moves.json", "data/moves/money.json"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
@@ -96,6 +96,30 @@ def expiry(d):
     stock trades several times its usual volume. Known in advance, so it is no news."""
     y, m, x = int(d[:4]), int(d[5:7]), int(d[8:10])
     return m % 3 == 0 and 15 <= x <= 21 and date(y, m, x).weekday() == 4
+
+
+def turn(d):
+    """The quarter's end a day belongs to ("2026-4"), None outside. Large investors swap index funds for futures and back around the
+    March, June, September and December expiry, so the biggest funds take in and lose tens of billions within days."""
+    y, m, x = int(d[:4]), int(d[5:7]), int(d[8:10])
+    return f"{y}-{m // 3}" if m % 3 == 0 and x >= 10 else (f"{y}-{(m - 1) // 3}" if m > 1 else f"{y - 1}-4") if m % 3 == 1 and x <= 7 else None
+
+
+def passing(week, daily):
+    """Days whose weekly fund flow is money passing through: it mostly gives back the four weeks before, or it comes at a quarter's
+    end and is not half as large again as what the same fund did at the quarter ends before (or there is none to compare with)."""
+    out, most = set(), {}
+    for d, x in week:
+        if turn(d):
+            most[turn(d)] = max(most.get(turn(d), 0), abs(x))
+    at = {r[0]: i for i, r in enumerate(daily)}
+    for d, x in week:
+        i, q = at[d], turn(d)
+        now, before = sum(r[1] for r in daily[max(0, i - 4):i + 1]), sum(r[1] for r in daily[max(0, i - 24):max(0, i - 4)])
+        past = max((v for k, v in most.items() if q and k < q), default=0)
+        if (now + before) * (1 if now > 0 else -1) < abs(now) / 2 or (q and abs(x) < 1.5 * past) or (q and not past):
+            out.add(d)
+    return out
 
 
 def auctions():
@@ -191,13 +215,15 @@ def build(src, log=print):
     days = [r[0] for r in spx][-SHOW_DAYS:]
     span, moves, seen = [days[0]], [], 0
 
-    def add(spec, rows, **meta):
+    def add(spec, rows, skip=(), **meta):
         nonlocal seen
         if not rows:
             return
         seen += 1
         rec = C.records(spec, rows, span[0], after, spec["year"]) if spec.get("year") else []
         for m in C.find(spec, rows, span, after) + rec:
+            if m["day"] in skip:
+                continue
             moves.append({**m, **{k: (v(m) if callable(v) else v) for k, v in meta.items()}})
     for sym, chart, name in L.MARKETS:
         add({"id": "mkt:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Markets"], "least": 750, "year": 252}, src["markets"].get(sym), grp="Markets", name=name, sym=chart, tone=lambda m: 1 if m["up"] else -1)
@@ -220,7 +246,7 @@ def build(src, log=print):
     for a in src["releases"]:
         add({"id": a["id"], "kind": "level", "horizons": [(0, "release")], "bar": L.BAR["Releases"], "least": 40}, a["rows"], grp="Releases", name=a["name"], unit="", est=lambda m, q=a: q["raw"][m["day"]])
     for f in src["funds"]:
-        add({"id": "flow:" + f["t"], "kind": "level", "horizons": [(0, "week")], "bar": L.BAR["Flows"], "least": 100, "floor": 3.0}, f["rows"], grp="Flows", name=f["name"], sym=f["t"], unit="% of the fund", note=lambda m, q=f: q["usd"].get(m["day"]))
+        add({"id": "flow:" + f["t"], "kind": "level", "horizons": [(0, "week")], "bar": L.BAR["Flows"], "least": 100, "floor": 3.0}, f["rows"], f.get("skip") or (), grp="Flows", name=f["name"], sym=f["t"], unit="% of the fund", note=lambda m, q=f: q["usd"].get(m["day"]))
     got = C.thin(moves, L.MOST)
     got.sort(key=lambda m: (m["day"], C.score(m)), reverse=True)
     log(f"{seen} measures, {len(moves)} rare readings, {len(got)} cards")
@@ -276,7 +302,7 @@ def collect(s3, log=print):
         s = [r for r in (d or {}).get("series") or [] if r[1] is not None and r[2] and r[3]]
         week = [(s[i][0], sum(x[1] for x in s[i - 4:i + 1]), s[i][2] * s[i][3]) for i in range(4, len(s))]
         if week:
-            fl.append({"t": d["t"], "name": d["name"], "rows": [(a, 100 * f / z) for a, f, z in week], "usd": {a: round(f / 1e6) for a, f, z in week}})
+            fl.append({"t": d["t"], "name": d["name"], "rows": [(a, 100 * f / z) for a, f, z in week], "usd": {a: round(f / 1e6) for a, f, z in week}, "skip": passing([(a, 100 * f / z) for a, f, z in week], s)})
     now = markets["^GSPC"][-1][0] if markets.get("^GSPC") else date.today().isoformat()
     late = [k for k, v in [*markets.items(), *fr.items(), *((f["t"], f["rows"]) for f in fl), ("deliveries that failed", fd), ("Treasury auctions", [(d,) for d in sorted({d for t in by.values() for d in t})])] if v and stale(v, now)]
     miss += [f"{k} is late" for k in late] + [k for k, v in markets.items() if not v] + ([f"{sum(not v for v in stocks.values())} stocks without a record"] if any(not v for v in stocks.values()) else [])
