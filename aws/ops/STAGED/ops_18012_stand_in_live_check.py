@@ -114,12 +114,12 @@ def main():
         web = lambda u: ask(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36"}))
         doc = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/data/direct-late.json"))["series"]
         live = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/data/direct-sources.json"))
-        (ROOT / "aws/ops/reports/latest/ops_18012_live_days.md").write_text("".join("%s|%s|%s|%s\n" % (x["id"], x["first"], x["last"], x["fred_last"]) for x in live["series"]))
+        (ROOT / "aws/ops/reports/latest/ops_18012_live_days.md").write_text("".join("%s|%s|%s|%s|%s\n" % (x["id"], x["first"], x["last"], x["fred_last"], int(bool(x["same"]))) for x in live["series"]))
         drawn = 0
         for sid in ("UMCSENT", "MICH", "IRLTLT01EZM156N", "DGS10"):
             try:
                 d = json.loads(web("https://justhodl-data-proxy.raafouis.workers.dev/series?id=" + urllib.parse.quote("fred:" + sid) + "&nocache=1"))
-                rows = d.get("rows") or d.get("observations") or d.get("data") or []
+                rows = d["obs"]
                 last = rows[-1]
                 r.lines.append("%s | %s | %s | %s" % (sid, last, (doc.get(sid) or {}).get("after"), d.get("source")))
                 drawn += sid in doc and str(last[0] if isinstance(last, list) else last.get("date"))[:10] > doc[sid]["after"]
