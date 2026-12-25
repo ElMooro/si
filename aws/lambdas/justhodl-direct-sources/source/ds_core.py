@@ -134,7 +134,8 @@ def carried_on(fred, direct):
     off = [d for d, p, q in both if abs(p - q) > max(tol, 2e-6 * abs(p))]
     ok = corr >= 0.95 and gap <= 0.3 and (ld or "") >= (lf or "9999")
     days = (date.fromisoformat(ld) - date.fromisoformat(lf)).days if lf and ld else 0
-    return {"ok": ok, "behind": 0, "n": len(both), "off": len(off), "off_days": off[-3:], "fred_last": lf, "direct_last": ld, "whole": ok and days > STOPPED.get(freq(direct), 120), "corr": round(corr, 4), "gap": round(gap, 4)}
+    return {"ok": ok, "behind": 0, "n": len(both), "off": len(off), "off_days": off[-3:], "fred_last": lf, "direct_last": ld, "whole": ok and days > STOPPED.get(freq(direct), 120), "corr": round(corr, 4), "gap": round(gap, 4),
+            "step": round(abs(a[-1] - b[-1]) / sa, 4) if sa else 9.0}               # how far apart the two are at their newest shared day
 
 
 def late_rows(direct, fred_last, cap=40):

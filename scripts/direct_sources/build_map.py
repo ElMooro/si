@@ -33,24 +33,28 @@ PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": 
 _YR = "-- seasonally adjusted at annual rates (Millions)"
 _IX = "indeed_job_postings_index_"
 SOFT = {"MEDCPIM159SFRBCLE": 2e-4, "TRMMEANCPIM159SFRBCLE": 2e-4, "IHLIDXUS": 3e-4, "IHLIDXNSAUS": 3e-4, "IHLIDXNEWUS": 3e-4}       # the publisher's file is rounded, FRED's copy is not
-STARTS = {"FYGFDPUN": ("2020-02-01", "1970-01-01"), "FDHBFIN": ("", "1970-01-01"), "FDHBPIN": ("", "1970-01-01"), "WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
+STARTS = {"FDHBFIN": ("", "1970-01-01"), "FDHBPIN": ("", "1970-01-01"), "WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
 SAME = {"MEDCPIM159SFRBCLE": ("cleveland:mchart", "mediancpi", 0), "TRMMEANCPIM159SFRBCLE": ("cleveland:mchart", "trimmedmeancpi", 0), "IHLIDXUS": ("indeed:us", "total postings|" + _IX + "SA", 0),
         "IHLIDXNSAUS": ("indeed:us", "total postings|" + _IX + "NSA", 0), "IHLIDXNEWUS": ("indeed:us", "new postings|" + _IX + "SA", 0), "TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted  (Thousands)", 0),
         "RBUSBIS": ("bis:eer", "M.R.B.US", 0), "NBUSBIS": ("bis:eer", "M.N.B.US", 0), "RNUSBIS": ("bis:eer", "M.R.N.US", 0), "NNUSBIS": ("bis:eer", "M.N.N.US", 0), "RBCHBIS": ("bis:eer", "M.R.B.CH", 0), "RBCNBIS": ("bis:eer", "M.R.B.CN", 0),
         "CRDQCNAPABIS": ("bis:credit", "Q.CN.P.A.M.XDC.A", 0), "CRDQCNBPABIS": ("bis:credit", "Q.CN.P.B.M.XDC.A", 0), "QCNPAM770A": ("bis:credit", "Q.CN.P.A.M.770.A", 0), "QUSPAM770A": ("bis:credit", "Q.US.P.A.M.770.A", 0),
         "GASREGW": ("eialib:gnd", "eia:EMM_EPMR_PTE_NUS_DPG", 0), "GASDESW": ("eialib:gnd", "eia:EMD_EPD2D_PTE_NUS_DPG", 0), "FDHBFIN": ("ust:owners", "Foreign And International", 0), "FDHBPIN": ("ust:owners", "Total Privately Held", 0),
         "LTOTALNSA": ("vehicles:bea", "Table 6|Light Total  --not seasonally adjusted (Thousands)", 0), "RTWEXBGS": ("h10:broad", "value", 0), "RTWEXAFEGS": ("h10:advanced", "value", 0), "RTWEXEMEGS": ("h10:emerging", "value", 0),
-        "FYGFDPUN": ("ust:debt", "debt_held_public_amt", -6), "IEABC": ("bea_api:CA", "TSI_ItaBalCurrAcct_QSA", 0), "IIPUSNETIQ": ("bea_api:IIP", "TSI_IipNetPos_QNSA", 0),
+        "IEABC": ("bea_api:CA", "TSI_ItaBalCurrAcct_QSA", 0), "IIPUSNETIQ": ("bea_api:IIP", "TSI_IipNetPos_QNSA", 0),
         "TDSP": ("frb:DSR", "DSR_RATIO", 0), "MDSP": ("frb:DSR", "MORTGAGE_DSR_RATIO", 0), "CDSP": ("frb:DSR", "CONSUMER_DSR_RATIO", 0),
         "TRUCKD11": ("bts:tsi", "truck_d11", 0), "TSIFRGHT": ("bts:tsi", "tsi_freight", 0), "RAILFRTCARLOADSD11": ("bts:tsi", "rail_frt_carloads_d11", 0), "RAILFRTINTERMODALD11": ("bts:tsi", "rail_frt_intermodal_d11", 0),
         "NATURALGAS": ("bts:tsi", "natural_gas", 0), "AIRRPMTSID11": ("bts:tsi", "air_rpm_tsi_d11", 0), "WTISPLC": ("eia:RWTCm", "RWTC", 0), "USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USRECM", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
+# the publisher works these out again with every release, so FRED's copy is a little behind it: the same line, judged as one
+REVISED = set("""TRUCKD11 RAILFRTCARLOADSD11 RAILFRTINTERMODALD11 NATURALGAS TSIFRGHT AIRRPMTSID11 ASM RTWEXBGS RTWEXAFEGS RTWEXEMEGS XTEXVA01KRM667N XTEXVA01KRM664S CANSLRTTO01GYSAM CPALTT01AUQ659N
+CPALTT01KRM657N DNKPRINTO01GYSAM DNKPRMNTO01GYSAM NLDPRINTO01GYSAM NLDPRMNTO01GYSAM PRINTO01DKQ659S PRINTO01USQ659S XTNTVA01CHM664S XTNTVA01CHM667S XTNTVA01NOM664S XTNTVA01NOM667S""".split())
+NOT_READ = {"FRBKCLMCIM"}                                       # the Kansas City Fed's page does not answer the system's servers
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
         "T6MFF": ("minus", ["DGS6MO", "DFF"], {}), "T5YIE": ("minus", ["DGS5", "DFII5"], {}), "T7YIE": ("minus", ["DGS7", "DFII7"], {}), "T10YIE": ("minus", ["DGS10", "DFII10"], {}), "T7YIEM": ("gap_mean", ["DGS7", "DFII7"], {}), "T20YIEM": ("gap_mean", ["DGS20", "DFII20"], {}), "T30YIEM": ("gap_mean", ["DGS30", "DFII30"], {}), "PRIME": ("changes", ["DPRIME"], {}),
         "T5YIFR": ("forward5", ["DGS10", "DFII10", "DGS5", "DFII5"], {}), "T10Y2YM": ("month_mean", ["T10Y2Y"], {}), "T10Y3MM": ("month_mean", ["T10Y3M"], {}), "T10YIEM": ("month_mean", ["T10YIE"], {}), "T5YIEM": ("month_mean", ["T5YIE"], {}), "T5YIFRM": ("month_mean", ["T5YIFR"], {}),
         "CPFF": ("minus", ["DCPF3M", "DFF"], {}), "TB3SMFFM": ("minus", ["TB3MS", "FEDFUNDS"], {}), "T10YFFM": ("minus", ["GS10", "FEDFUNDS"], {}), "IC4WSA": ("average4", ["ICSA"], {}), "CC4WSA": ("average4", ["CCSA"], {}), "IC4WNSA": ("average4", ["ICNSA"], {}), "SAHMCURRENT": ("sahm", ["UNRATE"], {}),
-        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "M2REAL": ("over", ["M2SL", "CPIAUCSL"], {"k": 100, "r": 1}), "RRSFS": ("over", ["RSAFS", "CPIAUCSL"], {"k": 100, "r": 0}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "FYGFGDQ188S": ("over", ["FYGFDPUN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
+        "M2V": ("ratio_q", ["GDP", "M2SL"], {}), "M1V": ("ratio_q", ["GDP", "M1SL"], {}), "M2REAL": ("over", ["M2SL", "CPIAUCSL"], {"k": 100, "r": 1}), "RRSFS": ("over", ["RSAFS", "CPIAUCSL"], {"k": 100, "r": 0}), "GFDEGDQ188S": ("over", ["GFDEBTN", "GDP"], {"k": 0.1, "r": 5}), "TEMPHELPN": None}
 CALC = {k: v for k, v in CALC.items() if v}
 OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; the index pages show only a rolling window", r"^BAML"),
           ("S&P Dow Jones Indices", "sold under licence (the S&P 500, the Dow Jones averages, Case-Shiller home prices)", r"^(SP500|DJIA|DJTA|DJUA|DJCA|CSUSHP|SPCS|[A-Z]{2,4}XR[N]?SA$|[A-Z]{2,4}XR.*SA$|SFXRSA|LXXRSA)"),
@@ -179,7 +183,7 @@ def main(paths, fam=None):
         if sid == "DFEDTAR":                                    # the single target ended in December 2008; the New York Fed's column goes on as the range's lower end
             continue
         c = [r for r in c if good(r)]
-        if not c:
+        if not c or sid in NOT_READ:
             continue
         c.sort(key=lambda r: (r["f"].split(":")[0] in SECOND_HAND, -r["eq"] / r["n"], r["d0"]))
         r = c[0]
@@ -196,7 +200,7 @@ def main(paths, fam=None):
         m["series"][sid] = x
         m["files"].setdefault(r["f"], file_of(r["f"]))
     for sid, r in sorted((families(fam) if fam else {}).items()):
-        if sid in m["series"] or sid not in used:
+        if sid in m["series"] or sid not in used or sid in NOT_READ:
             continue
         u = used[sid]
         m["series"][sid] = {"f": r["f"], "s": r["s"], "p": who(r["f"]), "n": u[-1][:90], "u": int(u[1] or 0) + int(u[2] or 0), **({"k": r["k"]} if r["k"] else {}), **({"rev": 1} if r["rev"] else {}),
@@ -207,6 +211,8 @@ def main(paths, fam=None):
             continue
         m["files"].setdefault(f, file_of(f))
         m["series"][sid] = {"f": f, "s": s, "p": who(f), "n": used[sid][-1][:90], "u": int(used[sid][1]) + int(used[sid][2]), **({"k": k} if k else {}), **({"since": STARTS[sid][0], "short": STARTS[sid][1]} if sid in STARTS else {}), **({"soft": SOFT[sid]} if sid in SOFT else {})}
+    for sid in REVISED & set(m["series"]):
+        m["series"][sid]["rev"] = 1
     m["refused"] = [{"owner": o, "why": w, "ids": sorted(s for s, x in m["series"].items() if re.match(p, x["f"]))} for o, w, p in REFUSED]
     shut = {s for g in m["refused"] for s in g["ids"]}
     m["series"] = {s: x for s, x in m["series"].items() if s not in shut}

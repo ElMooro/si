@@ -826,8 +826,9 @@
    "kind": "mom",
    "lead": 3,
    "limit": 220,
-   "name": "Swiss FX reserve assets (SNB, via IMF)",
+   "name": "Swiss reserve assets (SNB, from the IMF's own file)",
    "sources": [
+    "lib:ns-imf-money/CHE.TRGNV_REVS_USD.M",
     "IMF/IFS/M.CH.RAFA_USD",
     "IMF/IRFCL/M.CH.RAFA_USD"
    ],
@@ -840,8 +841,10 @@
    "kind": "mom",
    "lead": 3,
    "limit": 220,
-   "name": "Euro-area reserve assets (ECB, via IMF)",
+   "name": "Euro-area reserve assets (ECB)",
    "sources": [
+    "ecb:RAS/M.N.U2.W1.S121.S1.LE.A.FA.R.F._Z.USD.X1._X.N.ALL",
+    "lib:ns-imf-money/G163.TRGNV_REVS_USD.M",
     "IMF/IFS/M.U2.RAFA_USD",
     "IMF/IRFCL/M.U2.RAFA_USD"
    ],

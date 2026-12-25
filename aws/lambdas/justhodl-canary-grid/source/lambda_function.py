@@ -470,16 +470,16 @@ SIGNALS = [
              "and has not transmitted to equities yet; that pre-transmission window is the early-"
              "warning use case itself.",
          cool="MOVE/VIX is normal -- no untransmitted rate stress."),
-    dict(key="swiss_reserves", name="Swiss FX reserve assets (SNB, via IMF)", grid="funding_plumbing",
-         fred=["IMF/IFS/M.CH.RAFA_USD", "IMF/IRFCL/M.CH.RAFA_USD"],
+    dict(key="swiss_reserves", name="Swiss reserve assets (SNB, from the IMF's own file)", grid="funding_plumbing",
+         fred=["lib:ns-imf-money/CHE.TRGNV_REVS_USD.M", "IMF/IFS/M.CH.RAFA_USD", "IMF/IRFCL/M.CH.RAFA_USD"],
          kind="mom", win=12, dir="fall", lead=3, limit=220, unit="%12m",
          max_stale_days=170,
          hot="Swiss reserve assets are shrinking -- the SNB leg of the global reserve "
              "composite (FRED id died) restored via IMF; CB reserve drawdowns mark "
              "dollar-shortage defense.",
          cool="Swiss reserves stable or growing -- no defensive drawdown."),
-    dict(key="ea_reserves", name="Euro-area reserve assets (ECB, via IMF)", grid="funding_plumbing",
-         fred=["IMF/IFS/M.U2.RAFA_USD", "IMF/IRFCL/M.U2.RAFA_USD"],
+    dict(key="ea_reserves", name="Euro-area reserve assets (ECB)", grid="funding_plumbing",
+         fred=["ecb:RAS/M.N.U2.W1.S121.S1.LE.A.FA.R.F._Z.USD.X1._X.N.ALL", "lib:ns-imf-money/G163.TRGNV_REVS_USD.M", "IMF/IFS/M.U2.RAFA_USD", "IMF/IRFCL/M.U2.RAFA_USD"],
          kind="mom", win=12, dir="fall", lead=3, limit=220, unit="%12m",
          max_stale_days=170,
          hot="Euro-area reserve assets are shrinking -- the EA leg of the reserve "
@@ -707,6 +707,23 @@ def _read_sum(spec, limit):
         return []
 
 
+def _read_library(sid):
+    """'lib:PROVIDER/SERIES' -> [(date, value)] newest-first from our own copy of
+    the publisher's file (justhodl-provider-series; the shard rule is ps_core's)."""
+    try:
+        import gzip
+        import hashlib
+        get = lambda k: s3.get_object(Bucket=S3_BUCKET, Key="data/library/x/" + k)["Body"].read()  # noqa: E731
+        prov = sid[4:].split("/", 1)[0]
+        n = json.loads(get("index.json"))["providers"][prov]["shards"]
+        raw = get("%s/s/%d.json.gz" % (prov, int(hashlib.sha1(sid.encode()).hexdigest()[:8], 16) % max(1, int(n))))
+        obs = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)[sid]["o"]
+        return [(str(d)[:10], v) for d, v in reversed(obs) if v is not None]
+    except Exception as e:
+        print(f"[canary] library {sid}: {type(e).__name__} {e}")
+        return []
+
+
 def _ecb_series(key, limit):
     """key='FLOW/SERIES.KEY' from the ECB SDMX data API -> [(date, value)]
     newest-first. Covers the euro yield curve and Euribor, which FRED
@@ -776,6 +793,8 @@ def fetch_observations(sid, limit):
         return _read_sum(sid[4:], limit)
     if str(sid).startswith("ecbspread:"):
         return _read_ecbspread(sid[10:], limit)
+    if str(sid).startswith("lib:"):
+        return _read_library(sid)
     if str(sid).startswith("ecb:"):
         return _ecb_series(sid[4:], limit)
     if "/" in str(sid):
@@ -838,9 +857,11 @@ def band(score):
 
 
 def age_days(date_str):
-    """Days between today and an ISO date string; None if unparseable."""
+    """Days between today and an ISO date string; None if unparseable. A month
+    written 2026-10 counts from its first day, as FRED dates it."""
     try:
-        d = datetime.fromisoformat(str(date_str)[:10]).date()
+        s = str(date_str)[:10]
+        d = datetime.fromisoformat(s + "-01" if len(s) == 7 else s).date()
         return (datetime.now(timezone.utc).date() - d).days
     except Exception:
         return None

@@ -33,7 +33,7 @@ import ds_core as C
 import ds_read as R
 from managed_secret import managed_secret
 
-ENGINE, VERSION = "justhodl-direct-sources", "1.2.1"
+ENGINE, VERSION = "justhodl-direct-sources", "1.2.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
@@ -402,7 +402,7 @@ def lambda_handler(event=None, context=None):
             c = C.carried_on(f, obs) if rev else C.compare(f, obs, allm[sid].get("soft", 0))
             was, whole = rows[sid].get("ok"), rows[sid].get("whole")
             rows[sid].update(ok=c["ok"], shared=c["n"], off=c["off"], off_days=c["off_days"], fred_last=c["fred_last"], fred_v=f[-1][1], checked=today, whole=bool(c.get("whole")))
-            rows[sid]["late"] = C.late_rows(obs, c["fred_last"]) if c["ok"] and not c.get("whole") and not allm[sid].get("no_late") else []
+            rows[sid]["late"] = C.late_rows(obs, c["fred_last"]) if c["ok"] and not c.get("whole") and c.get("step", 0) <= 0.1 and not allm[sid].get("no_late") else []
             if was != c["ok"] or bool(whole) != bool(c.get("whole")):
                 docs.setdefault(sid, obs)
                 if was is not None and was != c["ok"]:

@@ -25,6 +25,25 @@ def signals():
     return [{k.arg: ast.literal_eval(k.value) for k in el.keywords} for el in node.value.elts]
 
 
+def test_the_reserves_come_from_their_publishers_and_a_stopped_copy_is_seen_as_old():
+    import gzip, hashlib, io, json                                      # noqa: E401
+    from datetime import datetime, timezone
+    by = {s["key"]: s["fred"] for s in signals()}
+    assert by["swiss_reserves"][0] == "lib:ns-imf-money/CHE.TRGNV_REVS_USD.M" and by["ea_reserves"][0].startswith("ecb:RAS/")
+    age = fn("age_days", {"datetime": datetime, "timezone": timezone})
+    assert age("2025-06") == age("2025-06-01") > 170 and age("x") is None      # DBnomics's June 2025 passed as fresh: its date could not be read
+    sid = by["swiss_reserves"][0]
+    k = int(hashlib.sha1(sid.encode()).hexdigest()[:8], 16) % 9
+    files = {"data/library/x/index.json": json.dumps({"providers": {"ns-imf-money": {"shards": 9}}}).encode(),
+             "data/library/x/ns-imf-money/s/%d.json.gz" % k: gzip.compress(json.dumps({sid: {"o": [["2026-09-01", 1.0], ["2026-10-01", 2.0]]}}).encode())}
+
+    class S3:
+        def get_object(self, Bucket, Key):
+            return {"Body": io.BytesIO(files[Key])}
+    read = fn("_read_library", {"s3": S3(), "S3_BUCKET": "b", "json": json})
+    assert read(sid) == [("2026-10-01", 2.0), ("2026-09-01", 1.0)] and read("lib:none/x") == []
+
+
 def test_a_short_answer_is_completed_from_the_warehouse_and_freds_rows_are_kept():
     merge = fn("merge_older")
     fred = [("2026-11-24", 3.72), ("2026-11-21", None), ("2026-11-20", 3.76), ("2026-11-19", 3.5)]

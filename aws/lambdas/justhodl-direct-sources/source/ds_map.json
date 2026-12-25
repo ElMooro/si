@@ -97,20 +97,6 @@
 "p": "Federal Reserve Board",
 "u": 9
 },
-"FYGFGDQ188S": {
-"fn": "over",
-"kw": {
-"k": 0.1,
-"r": 5
-},
-"n": "Federal Debt Held by the Public as Percent of Gross Domestic Product",
-"of": [
-"FYGFDPUN",
-"GDP"
-],
-"p": "US Treasury",
-"u": 1
-},
 "GFDEGDQ188S": {
 "fn": "over",
 "kw": {
@@ -1093,11 +1079,6 @@
 "kind": "table_csv",
 "url": "https://kcresearch-share.kansascityfed.org/kc-fsi/kcfsi.csv"
 },
-"kcfed:lmci": {
-"find": "href=\"([^\"]*lmcicharts[^\"]*\\.xlsx)\"",
-"kind": "book",
-"url": "https://www.kansascityfed.org/data-and-trends/labor-market-conditions-indicators/"
-},
 "lib:atlantafed#0": {
 "kind": "lib",
 "url": "data/library/x/atlantafed/s/0.json.gz"
@@ -1735,7 +1716,10 @@
 "FDHBFRBN",
 "FEDTARMDLR",
 "FLNA",
+"FRBKCLMCIM",
 "FYFSD",
+"FYGFDPUN",
+"FYGFGDQ188S",
 "GDPC1MDLR",
 "GOAI",
 "HDTGPDUSQ163N",
@@ -1984,6 +1968,7 @@
 "f": "bts:tsi",
 "n": "Air Revenue Passenger Miles",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "air_rpm_tsi_d11",
 "u": 1
 },
@@ -2077,6 +2062,7 @@
 "f": "bts:tsi",
 "n": "Available Seat Miles for U.S. Air Carrier Domestic and International, Scheduled Passenger ",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "asm",
 "u": 1
 },
@@ -3261,6 +3247,7 @@
 "f": "oecd:KEI",
 "n": "Sales: Retail Trade: Total Retail Trade: Volume for Canada",
 "p": "OECD",
+"rev": 1,
 "s": "CAN.M.TOVM.GR.G47.Y.GY",
 "u": 1
 },
@@ -4200,6 +4187,7 @@
 "f": "oecd:KEI",
 "n": "Consumer Price Indices (CPIs, HICPs), COICOP 1999: Consumer Price Index: Total for Austral",
 "p": "OECD",
+"rev": 1,
 "s": "AUS.Q.CP.GR._Z._Z.GY",
 "u": 1
 },
@@ -4476,6 +4464,7 @@
 "f": "oecd:KEI",
 "n": "Consumer Price Index: All Items: Total for Korea",
 "p": "OECD",
+"rev": 1,
 "s": "KOR.M.CP.GR._Z._Z.G1",
 "u": 1
 },
@@ -6305,6 +6294,7 @@
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Denmark",
 "p": "OECD",
+"rev": 1,
 "s": "DNK.M.PRVM.GR.BTE.Y.GY",
 "u": 1
 },
@@ -6312,6 +6302,7 @@
 "f": "oecd:KEI",
 "n": "Production: Manufacturing: Total Manufacturing for Denmark",
 "p": "OECD",
+"rev": 1,
 "s": "DNK.M.PRVM.GR.C.Y.GY",
 "u": 1
 },
@@ -8068,23 +8059,6 @@
 "p": "Atlanta Fed",
 "s": "data_overall|Overall",
 "u": 2
-},
-"FRBKCLMCIM": {
-"f": "kcfed:lmci",
-"n": "KC Fed Labor Market Conditions Index, Momentum Indicator",
-"p": "Kansas City Fed",
-"s": "Sheet1|Momentum",
-"u": 1
-},
-"FYGFDPUN": {
-"f": "ust:debt",
-"k": -6,
-"n": "Federal Debt Held by the Public",
-"p": "US Treasury",
-"s": "debt_held_public_amt",
-"short": "1970-01-01",
-"since": "2020-02-01",
-"u": 6
 },
 "G7LOLITOAASTSAM": {
 "f": "oecd:KEI",
@@ -11892,6 +11866,7 @@
 "f": "bts:tsi",
 "n": "Natural Gas Consumption",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "natural_gas",
 "u": 9
 },
@@ -12177,6 +12152,7 @@
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Netherlands",
 "p": "OECD",
+"rev": 1,
 "s": "NLD.M.PRVM.GR.BTE.Y.GY",
 "u": 1
 },
@@ -12184,6 +12160,7 @@
 "f": "oecd:KEI",
 "n": "Production: Manufacturing: Total Manufacturing for Netherlands",
 "p": "OECD",
+"rev": 1,
 "s": "NLD.M.PRVM.GR.C.Y.GY",
 "u": 1
 },
@@ -13214,6 +13191,7 @@
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for Denmark",
 "p": "OECD",
+"rev": 1,
 "s": "DNK.Q.PRVM.GR.BTE.Y.GY",
 "u": 1
 },
@@ -13397,6 +13375,7 @@
 "f": "oecd:KEI",
 "n": "Production: Industry: Total Industry Excluding Construction for United States",
 "p": "OECD",
+"rev": 1,
 "s": "USA.Q.PRVM.GR.BTE.Y.GY",
 "u": 1
 },
@@ -13654,6 +13633,7 @@
 "f": "bts:tsi",
 "n": "Rail Freight Carloads",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "rail_frt_carloads_d11",
 "u": 10
 },
@@ -13668,6 +13648,7 @@
 "f": "bts:tsi",
 "n": "Rail Freight Intermodal Traffic",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "rail_frt_intermodal_d11",
 "u": 4
 },
@@ -15461,6 +15442,7 @@
 "f": "h10:advanced",
 "n": "Real Advanced Foreign Economies Dollar Index",
 "p": "Federal Reserve Board",
+"rev": 1,
 "s": "value",
 "u": 7
 },
@@ -15468,6 +15450,7 @@
 "f": "h10:broad",
 "n": "Real Broad Dollar Index",
 "p": "Federal Reserve Board",
+"rev": 1,
 "s": "value",
 "u": 19
 },
@@ -15475,6 +15458,7 @@
 "f": "h10:emerging",
 "n": "Real Emerging Market Economies Dollar Index",
 "p": "Federal Reserve Board",
+"rev": 1,
 "s": "value",
 "u": 7
 },
@@ -16966,6 +16950,7 @@
 "f": "bts:tsi",
 "n": "Truck Tonnage Index",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "truck_d11",
 "u": 12
 },
@@ -16973,6 +16958,7 @@
 "f": "bts:tsi",
 "n": "Freight Transportation Services Index",
 "p": "Bureau of Transportation Statistics",
+"rev": 1,
 "s": "tsi_freight",
 "u": 7
 },
@@ -18410,6 +18396,7 @@
 "k": 9,
 "n": "International Merchandise Trade Statistics: Exports: Commodities for Korea",
 "p": "OECD",
+"rev": 1,
 "s": "KOR.W.X.C.M.XDC.Y.N",
 "u": 2
 },
@@ -18418,6 +18405,7 @@
 "k": 9,
 "n": "International Merchandise Trade Statistics: Exports: Commodities for Korea",
 "p": "OECD",
+"rev": 1,
 "s": "KOR.W.X.C.M.USD_EXC.N.N",
 "u": 7
 },
@@ -18500,6 +18488,7 @@
 "k": 9,
 "n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Switzerland",
 "p": "OECD",
+"rev": 1,
 "s": "CHE.W.TB.C.M.XDC.Y.N",
 "u": 1
 },
@@ -18508,6 +18497,7 @@
 "k": 9,
 "n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Switzerland",
 "p": "OECD",
+"rev": 1,
 "s": "CHE.W.TB.C.M.USD_EXC.Y.N",
 "u": 1
 },
@@ -18862,6 +18852,7 @@
 "k": 9,
 "n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Norway",
 "p": "OECD",
+"rev": 1,
 "s": "NOR.W.TB.C.M.XDC.Y.N",
 "u": 1
 },
@@ -18870,6 +18861,7 @@
 "k": 9,
 "n": "International Merchandise Trade Statistics: Trade Balance: Commodities for Norway",
 "p": "OECD",
+"rev": 1,
 "s": "NOR.W.TB.C.M.USD_EXC.Y.N",
 "u": 1
 },

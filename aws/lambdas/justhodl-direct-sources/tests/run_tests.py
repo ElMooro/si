@@ -294,6 +294,7 @@ def a_series_that_goes_on_after_fred_stopped():
     assert c["ok"] and c["whole"] and c["n"] == 168 and c["off"] == 168, c
     assert not C.compare(fred[-40:], own)["ok"]                                               # not FRED's numbers any more, and never called the same
     near = C.carried_on(fred, own[:170])
+    assert near["step"] < 0.1
     assert near["ok"] and not near["whole"]                                                   # two months behind is late, not stopped
     assert not C.carried_on(fred, [[d, -v] for d, v in own])["ok"] and not C.carried_on(fred, own[:160])["ok"]
     D._s3, D._late, D._seen, D.time.sleep = Bank(), None, {}, lambda s: None
