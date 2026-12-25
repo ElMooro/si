@@ -1,9 +1,9 @@
 # Did a stranger get anything from JustHodl?
 
-**No. Nobody without his apps or engines got anything.** Last look: 2026-12-25 22:50 UTC. The lock went on at 2026-12-25 19:29 UTC.
+**No. Nobody without his apps or engines got anything.** Last look: 2026-12-25 22:58 UTC. The lock went on at 2026-12-25 19:29 UTC.
 
 | Day (UTC) | Strangers who got something | Refused | Tried the old pass and were refused |
 |---|---|---|---|
-| 2026-12-25 | 0 | 16343 | 0 |
+| 2026-12-25 | 0 | 16941 | 0 |
 
 Made by the workflow "Stranger watch" on main. Only counts are here; docs/ops/STRANGER_WATCH.md on main says what counts and what this cannot see.
