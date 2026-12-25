@@ -1,20 +1,7 @@
-executing-against: 91a97046b3c038316339e35f491731006d51f2d9
-ops 17247 - the $400 guard goes in
-[17:12:45] ✅ justhodl-spend-governor: its tests pass on this machine
-[17:12:45] ✅ justhodl-spend-backstop: its tests pass on this machine
-[17:12:46] ✅ the AWS alert it reads is there, at $400
-[17:13:04] ✅ the guard says: version 1.9.0, limit $400.0, stage NORMAL 
-[17:13:18] step 1 would pause 149 engines (read only)
-[17:13:37] step 2 would pause 905 engines (read only)
-[17:13:58] step 3 would pause 1051 engines (read only)
-[17:13:59] ✅ selftest on the test engine: held and released
-[17:14:01] ✅ anomaly_selftest on the test engine: held and released
-[17:14:02] ✅ storm_selftest on the test engine: held and released
-[17:14:13] ✅ the second guard looks: downloads: normal; database: normal
-[17:14:15] ✅ a full look: limit $400.0 from budget, stage NORMAL, nothing paused
-[17:14:15] ✅ the symbol engine is still off
-[17:14:15] ✅ no other engine is held by this change
-[17:14:16] ✅ the $600 alert is gone, the $400 one stands
-[17:14:16] ✅ the storage report nobody reads is on its free version (about $2.60 a month)
+executing-against: 3428fa375aaf4d7c28fd875a58ea75791fcded8a
+ops 17221 - old research files to cheaper storage
+[17:19:46] to move: 3,655 files, 119 GB; $0.04 once; saves about $1.24 a month after 30 days and up to $2.26 after 90
+[17:19:47] rules before 28, now 38; ours 10 of 10; older rules changed or missing: none
+[17:19:47] ✅ AWS moves the files over the next day or two; nothing is deleted
 
-→ Report written to aws/ops/reports/latest/ops_17247_guard_190_live.md
+→ Report written to aws/ops/reports/latest/ops_17248_old_bank_files.md
