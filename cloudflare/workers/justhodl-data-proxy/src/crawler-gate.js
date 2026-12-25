@@ -24,8 +24,28 @@ export const CRAWLER_TOKENS = [
   "GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-SearchBot", "anthropic-ai", "CCBot", "Bytespider", "Amazonbot",
   "PerplexityBot", "meta-externalagent", "FacebookBot", "Diffbot", "cohere-ai", "cohere-training-data-crawler",
   "YouBot", "Timpibot", "ImagesiftBot", "omgilibot", "AI2Bot", "PanguBot", "img2dataset", "VelenPublicWebCrawler",
-  "ICC-Crawler", "Lightpanda", "Scrapy", "ia_archiver", "archive.org_bot",
+  "ICC-Crawler", "Lightpanda", "Scrapy", "ia_archiver", "archive.org_bot", "meta-webindexer", "ExaSearchBot",
 ];
+
+// 2026-12-25: a scraper that names itself as an ordinary browser opened the site page by page from address after address of
+// companies that rent out proxies (about 520,000 requests between 09:00 and 15:00 UTC). It kept the symbol engine busy until the
+// spending guard stopped it. A name list cannot see it, so these networks are refused as a whole. No home or phone network
+// is here, none of our own clients (AWS, GitHub's runners, Cloudflare), and whoever carries one of our own keys is let through
+// to the checks behind this one: the desktop and phone app, our engines and Workers.
+export const RENTED_NETWORKS = new Set([
+  62874, 30058, 201341, 203061, 47007, 396356, 55470,          // Oxylabs' own (code200, web2objects, Wookra)
+  212238, 9009, 18779, 46635, 27411, 64249, 263740, 394474,    // Datacamp, M247, EGIHosting, Wired ISP, LeaseWeb Chicago, ...
+  3257, 2914,                                                  // carriers whose only visitors here were rented lines (RCN, Bright Data)
+]);
+const RENTED_NAMES = /code200|egihosting|subnet digital|bright data|oxylabs|wookra|web2objects/i;
+const OUR_HEADERS = ["X-JH-App", "X-JH-Door", "X-JH-Pass", "X-JH-Service-Token", "Authorization"];
+
+export function isRented(request) {
+  const cf = request.cf || {};
+  if (!RENTED_NETWORKS.has(Number(cf.asn)) && !RENTED_NAMES.test(String(cf.asOrganization || ""))) return false;
+  if (OUR_HEADERS.some((h) => request.headers.get(h))) return false;
+  return !/(^|;\s*)__Secure-jh_/.test(request.headers.get("Cookie") || "");
+}
 
 const LOWER = CRAWLER_TOKENS.map((t) => t.toLowerCase());
 
@@ -56,7 +76,7 @@ export function crawlerGate(request, url, cors) {
     });
   }
   if (CRAWLER_OPEN_PATHS.has(url.pathname)) return null;
-  if (!isCrawler(request.headers.get("User-Agent"))) return null;
+  if (!isCrawler(request.headers.get("User-Agent")) && !isRented(request)) return null;
   const body = JSON.stringify({ error: "crawler access to JustHodl data is disabled", robots: "https://justhodl.ai/robots.txt" });
   return new Response(method === "HEAD" ? null : body, {
     status: 403,

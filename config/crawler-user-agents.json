@@ -17,7 +17,7 @@
     "GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-SearchBot", "anthropic-ai", "CCBot", "Bytespider", "Amazonbot",
     "PerplexityBot", "meta-externalagent", "FacebookBot", "Diffbot", "cohere-ai", "cohere-training-data-crawler",
     "YouBot", "Timpibot", "ImagesiftBot", "omgilibot", "AI2Bot", "PanguBot", "img2dataset", "VelenPublicWebCrawler",
-    "ICC-Crawler", "Lightpanda", "Scrapy", "ia_archiver", "archive.org_bot"
+    "ICC-Crawler", "Lightpanda", "Scrapy", "ia_archiver", "archive.org_bot", "meta-webindexer", "ExaSearchBot"
   ],
   "s3_tokens": [
     "Googlebot", "Google-InspectionTool", "GoogleOther", "AdsBot-Google", "Storebot-Google",

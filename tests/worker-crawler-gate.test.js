@@ -144,3 +144,30 @@ test('matching is case-insensitive and needs the whole token', async () => {
   assert.equal(gate.isCrawler(null), false);
   assert.equal(gate.isCrawler(undefined), false);
 });
+
+// 2026-12-25: the scraper that hid behind rented proxy networks.
+test('a browser from a rented proxy network is refused; ordinary networks and holders of our own keys are not', async () => {
+  const worker = (await import(source)).default, gate = await import(gateSource);
+  const LINUX = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+  const from = (asn, org, headers, method) => {
+    const request = new Request('https://justhodl.ai/data/best-setups.json', { method: method || 'GET', headers: { 'User-Agent': LINUX, ...(headers || {}) } });
+    Object.defineProperty(request, 'cf', { value: { asn, asOrganization: org } });
+    return request;
+  };
+  for (const [asn, org] of [[62874, 'UAB code200'], [3257, 'RCN'], [212238, 'EGIHosting'], [9009, 'Subnet Digital LLC'], [2914, 'Bright Data, Ltd'], [999999, 'Bright Data, Ltd']]) {
+    const state = setup();
+    const r = await worker.fetch(from(asn, org), ENV, state.context);
+    assert.equal(r.status, 403, org);
+    assert.equal(state.calls.length, 0, 'no S3 read: ' + org);
+  }
+  // his home line, phone lines, AWS, GitHub's runners, Cloudflare, an unknown network
+  for (const [asn, org] of [[13825, 'Troy Cablevision, Inc.'], [21928, 'T-Mobile USA, Inc.'], [6167, 'Verizon Wireless'], [20057, 'AT&T Mobility'], [16509, 'Amazon.com, Inc.'], [8075, 'Microsoft Corporation'], [13335, 'Cloudflare, Inc.'], [undefined, undefined]]) {
+    assert.equal(gate.isRented(from(asn, org)), false, String(org));
+    const r = await worker.fetch(from(asn, org), ENV, setup().context);
+    assert.equal(r.status, 200, String(org));
+  }
+  for (const headers of [{ 'X-JH-App': 'a' }, { 'X-JH-Pass': 'a' }, { 'X-JH-Door': 'a' }, { 'X-JH-Service-Token': 'a' }, { Authorization: 'Bearer a' }, { Cookie: 'x=1; __Secure-jh_app=a' }]) {
+    assert.equal(gate.isRented(from(3257, 'RCN', headers)), false, JSON.stringify(headers));
+  }
+  assert.equal(gate.crawlerGate(from(3257, 'RCN', {}, 'POST'), new URL('https://justhodl.ai/x'), {}), null, 'POST is never gated');
+});
