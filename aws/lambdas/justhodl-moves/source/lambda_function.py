@@ -166,10 +166,11 @@ def build(src, log=print):
         if not rows:
             return
         seen += 1
-        for m in C.find(spec, rows, span, after):
+        rec = C.records(spec, rows, span[0], after, spec["year"]) if spec.get("year") else []
+        for m in C.find(spec, rows, span, after) + rec:
             moves.append({**m, **{k: (v(m) if callable(v) else v) for k, v in meta.items()}})
     for sym, chart, name in L.MARKETS:
-        add({"id": "mkt:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Markets"], "least": 750}, src["markets"].get(sym), grp="Markets", name=name, sym=chart, tone=lambda m: 1 if m["up"] else -1)
+        add({"id": "mkt:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Markets"], "least": 750, "year": 252}, src["markets"].get(sym), grp="Markets", name=name, sym=chart, tone=lambda m: 1 if m["up"] else -1)
     for sym, rows in src["stocks"].items():
         add({"id": "stk:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Stocks"], "least": 750, "floor": 6}, [(r[0], r[1]) for r in rows], grp="Stocks", name=sym, sym=sym, tone=lambda m: 1 if m["up"] else -1)
         vol = [(r[0], r[2]) for r in rows if len(r) > 2 and r[2] and not expiry(r[0])]
@@ -181,14 +182,14 @@ def build(src, log=print):
     for sid, name, grp, kind, spans, k, unit, floor in L.FRED:
         rows = [(d, round(v * k, 4)) for d, v in src["fred"].get(sid) or []]
         bad = sid in L.RISES_ARE_BAD
-        add({"id": "fred:" + sid, "kind": kind, "horizons": spans, "bar": L.BAR[grp], "least": 200, "floor": floor}, rows, grp=grp, name=name, sym="fred:" + sid, unit=unit, tone=None if grp in L.NO_SIDE else (lambda m, b=bad: (-1 if m["up"] else 1) if b else (1 if m["up"] else -1)))
+        add({"id": "fred:" + sid, "kind": kind, "horizons": spans, "bar": L.BAR[grp], "least": 200, "floor": floor, "year": 52 if spans is L.W else 252}, rows, grp=grp, name=name, sym="fred:" + sid, unit=unit, tone=None if grp in L.NO_SIDE else (lambda m, b=bad: (-1 if m["up"] else 1) if b else (1 if m["up"] else -1)))
     for a in src["auctions"]:
         add({"id": a["id"], "kind": "level", "horizons": [(0, "auction")], "bar": L.BAR["Auctions"], "least": 40}, a["rows"], grp="Auctions", name=a["term"] + (" bill" if "Week" in a["term"] else " bond" if a["term"] in ("20-Year", "30-Year") else " note") + " auction", unit=a["unit"], note=lambda m, q=a: {"what": q["what"], "got": round(q["raw"][m["day"]], 2), "usual": round(q["raw"][m["day"]] - m["x"], 2), "size": q["size"].get(m["day"])},
             tone=lambda m, q=a: (1 if m["up"] else -1) * (1 if q["key"] == "btc" else -1))
     for a in src["releases"]:
         add({"id": a["id"], "kind": "level", "horizons": [(0, "release")], "bar": L.BAR["Releases"], "least": 40}, a["rows"], grp="Releases", name=a["name"], unit="", est=lambda m, q=a: q["raw"][m["day"]])
     for f in src["funds"]:
-        add({"id": "flow:" + f["t"], "kind": "level", "horizons": [(0, "week")], "bar": L.BAR["Flows"], "least": 100, "floor": 1.0}, f["rows"], grp="Flows", name=f["name"], sym=f["t"], unit="% of the fund", note=lambda m, q=f: q["usd"].get(m["day"]))
+        add({"id": "flow:" + f["t"], "kind": "level", "horizons": [(0, "week")], "bar": L.BAR["Flows"], "least": 100, "floor": 3.0}, f["rows"], grp="Flows", name=f["name"], sym=f["t"], unit="% of the fund", note=lambda m, q=f: q["usd"].get(m["day"]))
     got = C.thin(moves, L.MOST)
     got.sort(key=lambda m: (m["day"], C.score(m)), reverse=True)
     log(f"{seen} measures, {len(moves)} rare readings, {len(got)} cards")

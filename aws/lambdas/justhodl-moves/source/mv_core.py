@@ -125,12 +125,38 @@ def find(spec, rows, last_days, after, spark=60):
     return got
 
 
+def records(spec, rows, last_day, after, per_year, years=3, quiet=0.25, spark=120):
+    """The first time in a quarter that a measure stands higher, or lower, than in at least the three years before."""
+    days, vals = [r[0] for r in rows], [r[1] for r in rows]
+    need, still, out = int(years * per_year), max(1, int(quiet * per_year)), []
+    if len(vals) < need + still:
+        return []
+    for up in (True, False):
+        hit, st = [], []                                    # st: readings no later one has beaten yet, so the last higher one is on top
+        for i, v in enumerate(vals):
+            while st and (vals[st[-1]] < v if up else vals[st[-1]] > v):
+                st.pop()
+            back = st[-1] if st else None                   # the last reading at least as far out
+            st.append(i)
+            if i >= need and (back is None or i - back >= need):
+                hit.append((i, back))
+        first = [h for k, h in enumerate(hit) if not k or h[0] - hit[k - 1][0] >= still]
+        for i, back in first:
+            if days[i] >= last_day:
+                n = i - back if back is not None else i + 1
+                out.append({"id": spec["id"], "day": days[i], "h": 0, "span": "record", "x": vals[i], "v": vals[i], "up": up, "n": len(vals), "one_in": n, "as_big": 0, "last": days[back] if back is not None else None, "from": days[0],
+                            "spark": [round(x, 6) for x in vals[max(0, i - spark + 1):i + 1]], "after": after.of([days[j] for j, _ in first if j < i]) if after else None})
+    return out
+
+
 def thin(moves, each):
     """One card per measure: its rarest move of a run of days, dated by the last day it was still that rare. Then a cap per kind and
     day, rarest first: few cards that mean something beat many."""
     one = {}
     for m in sorted(moves, key=lambda m: m["day"]):
         o = one.get(m["id"])
+        if o and "record" in (o["span"], m["span"]) and o["span"] != m["span"] and o["up"] == m["up"]:
+            m = m if m["span"] == "record" else o            # a new high says more than the day that made it
         if o and o["up"] == m["up"]:
             m = dict(m if m["one_in"] >= o["one_in"] else o, day=m["day"] if m["one_in"] >= o["one_in"] else o["day"])
         one[m["id"]] = m
