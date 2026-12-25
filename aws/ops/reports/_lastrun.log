@@ -1,24 +1,27 @@
-executing-against: 0299380d352be7f169d9949c064f49fc03063750
-ops 17237 - the pages the program opened, from our own request log (read only)
-[16:09:10] ✅ evidence kept in the private folder
-[16:09:10] all_days: read
-[16:09:10] linux_days: read
-[16:09:10] windows_days: read
-[16:09:10] linux_status: read
-[16:09:10] linux_pages: read
-[16:09:10] linux_pages_before: read
-[16:09:10] windows_pages: refused 429
-[16:09:10] linux_ok_now: read
-[16:09:10] refused_now: read
-[16:09:10] ok_now_who: read
-[16:09:10] linux_paths: read
-[16:09:10] linux_fmp: read
-[16:09:10] linux_noncharts: read
-[16:09:10] asked_private: read
-[16:09:10] door_pages: read
-[16:09:10] ev_first: read
-[16:09:10] ev_windows: read
-[16:09:10] ev_ecb: read
-[16:09:10] ev_now: read
+executing-against: 9dff3bc01ec4515fad2806e57e7872ff9ca7f162
+ops 17238 - first seen, how many pages, and the week's other busy hours (read only)
+[16:14:19] rented_hours: read
+[16:14:22] rented_ua: read
+[16:14:24] rented_uniq: read
+[16:14:26] rented_ips: read
+[16:14:28] rented_pages_24: read
+[16:14:31] rented_pages_25a: read
+[16:14:34] userdata: read
+[16:14:36] busy_19: read
+[16:14:38] busy_20: read
+[16:14:40] busy_21: read
+[16:14:42] busy_22: read
+[16:14:44] busy_22_pages: read
+[16:14:48] week_who: read
+[16:14:50] symdir_who: read
+[16:14:52] fmp_rented: read
+[16:14:54] ohlc_rented: read
+[16:14:57] series_rented: read
+[16:14:59] files_rented: read
+[16:15:03] status_rented: read
+[16:15:08] country: read
+[16:15:10] door_in: read
+[16:15:12] second: read
+[16:15:13] ✅ read only; evidence kept in the private folder
 
-→ Report written to aws/ops/reports/latest/ops_17237_visitor_pages.md
+→ Report written to aws/ops/reports/latest/ops_17238_visitor_first_seen.md
