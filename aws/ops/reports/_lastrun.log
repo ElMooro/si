@@ -1,6 +1,7 @@
-executing-against: b8077a6164f1d623aec1f800350a705f5c30f0b3
-ops 17253 - what each secret opens and who uses the second
-[22:00:52] places opened by the first: 13 of 16; by the second: 13; with nothing: 1; kinds counted: {'cookie-second': 4, 'cookie': 19, 'service': 2, 'door': 3, 'pass': 3}
+executing-against: 736bee8649f27ded1152cbd66371be57c3b7b5ee
+ops 17254 - the new service secret is the one in use
 <unknown>:45: SyntaxWarning: invalid escape sequence '\$'
+<unknown>:45: SyntaxWarning: invalid escape sequence '\$'
+[22:12:44] 22:08:37 to 22:11:07; engines started again: {'again': 155, 'setting': 21}; failed: 0; settings not new: 0; engine addresses asked with the old one: 69, opened by it: 0; sites that answer the new one: 13 of 16
 
-→ Report written to aws/ops/reports/latest/ops_17253_who_uses_which_secret.md
+→ Report written to aws/ops/reports/latest/ops_17254_first_and_second_change_places.md
