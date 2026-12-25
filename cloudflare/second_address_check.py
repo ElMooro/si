@@ -59,7 +59,9 @@ async def open_page(browser, args, device, base, name):
     if base == TWO and not args.live:
         async def hand(route):
             try:
-                r = await route.fetch(url=route.request.url.replace(TWO, WORKER, 1), max_redirects=0, timeout=45000)
+                # the browser itself says "same-origin" on a page's own calls; a handed-on call has lost that word
+                word = {} if route.request.is_navigation_request() else {"sec-fetch-site": "same-origin"}
+                r = await route.fetch(url=route.request.url.replace(TWO, WORKER, 1), headers={**route.request.headers, **word}, max_redirects=0, timeout=45000)
                 await route.fulfill(response=r)
             except Exception as e:  # noqa: BLE001 - told below as a failed request
                 if "closed" not in str(e) and "disposed" not in str(e):
@@ -70,7 +72,7 @@ async def open_page(browser, args, device, base, name):
                     pass
         await ctx.route(TWO + "/**", hand)
     short = lambda u: re.sub(r"[?#].*$", "", u).replace(TWO, "").replace(ONE, "")[:90]
-    page.on("response", lambda r: bad.append("%d %s" % (r.status, short(r.url))) if r.status >= 400 else None)
+    page.on("response", lambda r: bad.append("%d %s" % (r.status, short(r.url))) if r.status >= 400 and "/cdn-cgi/" not in r.url else None)   # Cloudflare's own
     page.on("requestfailed", lambda r: bad.append("failed %s (%s)" % (short(r.url), (r.failure or "")[:40])) if "ERR_ABORTED" not in (r.failure or "") else None)
     page.on("console", lambda m: bad.append("console " + re.sub(r"https?://(?:00s\.co|justhodl\.ai)|[?&][^ '\"]*", "", m.text)[:110]) if m.type == "error" and re.search(r"Content Security|CORS|blocked", m.text) else None)
     page.on("pageerror", lambda e: bad.append("script " + str(e)[:90]))
