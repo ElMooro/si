@@ -2,7 +2,7 @@
 
 Run by .github/workflows/second-address.yml. Prints public facts only (this repository and its logs are public).
   look    which DNS records the domain answers with today, and how its zone stands. Changes nothing.
-  setup   adds the zone on the free plan if it is missing and puts in the two records its Worker needs. Safe to repeat.
+  setup   ties the Worker to 00s.co and www.00s.co once the owner has added the domain (Free plan). Safe to repeat.
           Nothing changes for a visitor until the owner points the domain at the nameservers this prints.
   cors    which of our own addresses answer a page of the second address differently from a page of the first. Changes nothing.
 The Worker itself (cloudflare/workers/justhodl-second-address) is deployed by deploy-workers.yml like the others."""
@@ -18,8 +18,7 @@ CF = "https://api.cloudflare.com/client/v4"
 NAMES = ["", "www", "mail", "email", "smtp", "imap", "pop", "webmail", "ftp", "autodiscover", "_autodiscover._tcp", "_dmarc",
          "default._domainkey", "google._domainkey", "selector1._domainkey", "selector2._domainkey", "k1._domainkey",
          "_domainconnect", "api", "app", "shop", "blog", "m", "calendar", "sip", "lyncdiscover", "_acme-challenge"]
-# A name that has a Worker in front needs a proxied record; 100:: is Cloudflare's own "no server behind this" address.
-WANTED = [{"type": "AAAA", "name": n, "content": "100::", "proxied": True, "ttl": 1} for n in (DOMAIN, "www." + DOMAIN)]
+WORKER, HOSTS = "justhodl-second-address", (DOMAIN, "www." + DOMAIN)
 SETTINGS = {"always_use_https": "on", "min_tls_version": "1.2"}
 
 
@@ -81,31 +80,28 @@ def show(z):
     print("zone: %s, plan %s, nameservers %s" % (z["status"], z["plan"]["name"], " and ".join(z["name_servers"])))
     s, j = call("GET", "/zones/%s/dns_records?per_page=100" % z["id"])
     print("records:", [(x["type"], x["name"], x["content"][:80], x.get("proxied")) for x in j.get("result") or []] if s == 200 else (s, errors(j)))
-    s, j = call("GET", "/zones/%s/workers/routes" % z["id"])
-    print("routes:", [(x["pattern"], x.get("script")) for x in j.get("result") or []] if s == 200 else (s, errors(j)))
+    s, j = call("GET", "/accounts/%s/workers/domains?zone_id=%s" % (os.environ["CLOUDFLARE_ACCOUNT_ID"], z["id"]))
+    print("Worker names:", [(x["hostname"], x.get("service")) for x in j.get("result") or []] if s == 200 else (s, errors(j)))
 
 
 def setup():
+    """The key may run Workers but not add a domain or edit its records: the owner adds 00s.co (Free plan) in the Cloudflare
+    dashboard, and the Worker is then tied to both names, which writes the records it needs by itself."""
     z = zone()
     if not z:
-        s, j = call("POST", "/zones", {"name": DOMAIN, "account": {"id": os.environ["CLOUDFLARE_ACCOUNT_ID"]}, "type": "full"})
-        print("add the zone: HTTP %s %s" % (s, errors(j)))
-        if not j.get("success"):
-            sys.exit("the key this repository holds may not add a zone")
-        z = j["result"]
-    s, j = call("GET", "/zones/%s/dns_records?per_page=100" % z["id"])
-    have = j.get("result") or [] if s == 200 else None
-    if have is None:
-        print("records can't be read: HTTP %s %s" % (s, errors(j)))
-    for want in WANTED:
-        if any(x["name"] == want["name"] and x["type"] == want["type"] and x["content"] == want["content"] and x["proxied"] for x in have or []):
-            continue
-        s, j = call("POST", "/zones/%s/dns_records" % z["id"], want)
-        print("record %s: HTTP %s %s" % (want["name"], s, errors(j)))
+        sys.exit("00s.co is not in the Cloudflare account yet: its owner adds it there (Free plan)")
+    acc = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    # the way wrangler ties a custom domain; the records copied from GoDaddy's old page are replaced
+    s, j = call("PUT", "/accounts/%s/workers/scripts/%s/domains/records" % (acc, WORKER), {
+        "override_scope": True, "override_existing_origin": True, "override_existing_dns_record": True,
+        "origins": [{"hostname": h, "zone_id": z["id"]} for h in HOSTS]})
+    print("tie the Worker to %s: HTTP %s %s" % (" and ".join(HOSTS), s, errors(j)))
     for name, value in SETTINGS.items():
-        s, j = call("PATCH", "/zones/%s/settings/%s" % (z["id"], name), {"value": value})
-        print("setting %s: HTTP %s %s" % (name, s, errors(j) or (j.get("result") or {}).get("value")))
+        t, k = call("PATCH", "/zones/%s/settings/%s" % (z["id"], name), {"value": value})
+        print("setting %s: HTTP %s %s" % (name, t, errors(k) or (k.get("result") or {}).get("value")))
     show(z)
+    if s != 200:
+        sys.exit(1)
 
 
 def allows(url, origin, method="OPTIONS", timeout=25):

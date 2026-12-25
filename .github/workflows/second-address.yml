@@ -1,12 +1,12 @@
 name: Second address (00s.co)
 
-# Khalid, 2026-12-25: "Yes, use 00s.co": the same site on a second address. This looks at the domain or puts its Cloudflare
-# zone in place (cloudflare/second_address.py). Free plan. The nameservers are changed by the owner at GoDaddy.
+# Khalid, 2026-12-25: "Yes, use 00s.co": the same site on a second address. This looks at the domain or ties the
+# Worker to it (cloudflare/second_address.py). Free plan. The nameservers are changed by the owner at GoDaddy.
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'look, cors and check = change nothing, setup = add the zone and its records where missing'
+        description: 'look, cors and check = change nothing, setup = tie the Worker to 00s.co once the domain is in the account'
         type: choice
         options: ['look', 'cors', 'check', 'setup']
         default: 'look'
