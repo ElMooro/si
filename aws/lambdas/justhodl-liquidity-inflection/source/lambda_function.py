@@ -5,10 +5,6 @@ heuristic scorer and strategy studies below are retained audit material without
 an event route. Current measurements and archival descriptive features confer
 no trade, forecast, closed-loop logging or position-sizing authority.
 """
-try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
-    import direct_stand_in  # noqa: F401
-except Exception:  # noqa: BLE001 - it never blocks the engine
-    pass
 import json, os, time, urllib.request, urllib.parse, bisect
 from datetime import datetime, timezone, timedelta
 from statistics import mean, stdev

@@ -361,23 +361,6 @@
 },
 {
 "ids": [
-"CRDQCNAPABIS",
-"CRDQCNBPABIS",
-"NBUSBIS",
-"NNUSBIS",
-"QCNPAM770A",
-"QUSPAM770A",
-"RBCHBIS",
-"RBCNBIS",
-"RBUSBIS",
-"RNUSBIS",
-"TDSAMRIAONCUS"
-],
-"owner": "Bank for International Settlements",
-"why": "its data service has not answered yet; it is asked again"
-},
-{
-"ids": [
 "RGDPNAALA666NRUG",
 "RGDPNAAMA666NRUG",
 "RGDPNAATA666NRUG",
@@ -876,6 +859,7 @@
 "SLRTTO01USQ659S",
 "SPPOPGROWUSA",
 "TCD",
+"TDSAMRIAONCUS",
 "TOTBORR",
 "TREASURY",
 "TWEX",
@@ -919,257 +903,347 @@
 "kind": "bea",
 "url": "https://apps.bea.gov/national/Release/TXT/NipaDataQ.txt"
 },
+"bis:credit": {
+"kind": "bis_wide",
+"kw": {
+"dims": [
+"FREQ",
+"BORROWERS_CTY",
+"TC_BORROWERS",
+"TC_LENDERS",
+"VALUATION",
+"UNIT_TYPE",
+"TC_ADJUST"
+]
+},
+"url": "https://data.bis.org/static/bulk/WS_TC_csv_col.zip"
+},
+"bis:eer": {
+"kind": "bis_wide",
+"kw": {
+"dims": [
+"FREQ",
+"EER_TYPE",
+"EER_BASKET",
+"REF_AREA"
+]
+},
+"url": "https://data.bis.org/static/bulk/WS_EER_csv_col.zip"
+},
 "bls:ce.data.0.AllCESSeries": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ce/ce.data.0.AllCESSeries"
+"url": "data/warm/bls-full/src/ce/ce.data.0.AllCESSeries"
 },
 "bls:ci.data.1.AllData": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ci/ci.data.1.AllData"
+"url": "data/warm/bls-full/src/ci/ci.data.1.AllData"
 },
 "bls:cu.data.11.USFoodBeverage": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/cu/cu.data.11.USFoodBeverage"
+"url": "data/warm/bls-full/src/cu/cu.data.11.USFoodBeverage"
 },
 "bls:cu.data.12.USHousing": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/cu/cu.data.12.USHousing"
+"url": "data/warm/bls-full/src/cu/cu.data.12.USHousing"
 },
 "bls:cu.data.14.USTransportation": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/cu/cu.data.14.USTransportation"
+"url": "data/warm/bls-full/src/cu/cu.data.14.USTransportation"
 },
 "bls:cu.data.15.USMedical": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/cu/cu.data.15.USMedical"
+"url": "data/warm/bls-full/src/cu/cu.data.15.USMedical"
 },
 "bls:cu.data.20.USCommoditiesServicesSpecial": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/cu/cu.data.20.USCommoditiesServicesSpecial"
+"url": "data/warm/bls-full/src/cu/cu.data.20.USCommoditiesServicesSpecial"
 },
 "bls:ei.data.01.BEAImport": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ei/ei.data.01.BEAImport"
+"url": "data/warm/bls-full/src/ei/ei.data.01.BEAImport"
 },
 "bls:ei.data.02.BEAExport": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ei/ei.data.02.BEAExport"
+"url": "data/warm/bls-full/src/ei/ei.data.02.BEAExport"
 },
 "bls:ei.data.05.HarmonizedImport": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ei/ei.data.05.HarmonizedImport"
+"url": "data/warm/bls-full/src/ei/ei.data.05.HarmonizedImport"
 },
 "bls:ei.data.06.HarmonizedExport": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ei/ei.data.06.HarmonizedExport"
+"url": "data/warm/bls-full/src/ei/ei.data.06.HarmonizedExport"
 },
 "bls:ei.data.07.LocalityofOrigin": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ei/ei.data.07.LocalityofOrigin"
+"url": "data/warm/bls-full/src/ei/ei.data.07.LocalityofOrigin"
 },
 "bls:jt.data.1.AllItems": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/jt/jt.data.1.AllItems"
+"url": "data/warm/bls-full/src/jt/jt.data.1.AllItems"
 },
 "bls:la.data.2.AllStatesU": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/la/la.data.2.AllStatesU"
+"url": "data/warm/bls-full/src/la/la.data.2.AllStatesU"
 },
 "bls:la.data.3.AllStatesS": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/la/la.data.3.AllStatesS"
+"url": "data/warm/bls-full/src/la/la.data.3.AllStatesS"
 },
 "bls:ln.data.1.AllData": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/ln/ln.data.1.AllData"
+"url": "data/warm/bls-full/src/ln/ln.data.1.AllData"
 },
 "bls:pc.data.01.aggregates": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.01.aggregates"
+"url": "data/warm/bls-full/src/pc/pc.data.01.aggregates"
 },
 "bls:pc.data.1.OilAndGas": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.1.OilAndGas"
+"url": "data/warm/bls-full/src/pc/pc.data.1.OilAndGas"
 },
 "bls:pc.data.10.Wood": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.10.Wood"
+"url": "data/warm/bls-full/src/pc/pc.data.10.Wood"
 },
 "bls:pc.data.11.Paper": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.11.Paper"
+"url": "data/warm/bls-full/src/pc/pc.data.11.Paper"
 },
 "bls:pc.data.12.Printing": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.12.Printing"
+"url": "data/warm/bls-full/src/pc/pc.data.12.Printing"
 },
 "bls:pc.data.13.PetroleumCoalProducts": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.13.PetroleumCoalProducts"
+"url": "data/warm/bls-full/src/pc/pc.data.13.PetroleumCoalProducts"
 },
 "bls:pc.data.14.Chemicals": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.14.Chemicals"
+"url": "data/warm/bls-full/src/pc/pc.data.14.Chemicals"
 },
 "bls:pc.data.15.PlasticsRubberProducts": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.15.PlasticsRubberProducts"
+"url": "data/warm/bls-full/src/pc/pc.data.15.PlasticsRubberProducts"
 },
 "bls:pc.data.16.NonmetallicMineral": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.16.NonmetallicMineral"
+"url": "data/warm/bls-full/src/pc/pc.data.16.NonmetallicMineral"
 },
 "bls:pc.data.17.PrimaryMetal": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.17.PrimaryMetal"
+"url": "data/warm/bls-full/src/pc/pc.data.17.PrimaryMetal"
 },
 "bls:pc.data.18.FabricatedMetalProduct": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.18.FabricatedMetalProduct"
+"url": "data/warm/bls-full/src/pc/pc.data.18.FabricatedMetalProduct"
 },
 "bls:pc.data.19.Machinery": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.19.Machinery"
+"url": "data/warm/bls-full/src/pc/pc.data.19.Machinery"
 },
 "bls:pc.data.2.Mining": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.2.Mining"
+"url": "data/warm/bls-full/src/pc/pc.data.2.Mining"
 },
 "bls:pc.data.20.ComputerProduct": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.20.ComputerProduct"
+"url": "data/warm/bls-full/src/pc/pc.data.20.ComputerProduct"
 },
 "bls:pc.data.21.ElectricalMachinery": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.21.ElectricalMachinery"
+"url": "data/warm/bls-full/src/pc/pc.data.21.ElectricalMachinery"
 },
 "bls:pc.data.22.TransportationEquipment": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.22.TransportationEquipment"
+"url": "data/warm/bls-full/src/pc/pc.data.22.TransportationEquipment"
 },
 "bls:pc.data.23.Furniture": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.23.Furniture"
+"url": "data/warm/bls-full/src/pc/pc.data.23.Furniture"
 },
 "bls:pc.data.24.Miscellaneous": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.24.Miscellaneous"
+"url": "data/warm/bls-full/src/pc/pc.data.24.Miscellaneous"
 },
 "bls:pc.data.28.BuildingGardenStores": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.28.BuildingGardenStores"
+"url": "data/warm/bls-full/src/pc/pc.data.28.BuildingGardenStores"
 },
 "bls:pc.data.3.MiningSupport": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.3.MiningSupport"
+"url": "data/warm/bls-full/src/pc/pc.data.3.MiningSupport"
 },
 "bls:pc.data.38.WaterTransportation": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.38.WaterTransportation"
+"url": "data/warm/bls-full/src/pc/pc.data.38.WaterTransportation"
 },
 "bls:pc.data.39.TruckTransportation": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.39.TruckTransportation"
+"url": "data/warm/bls-full/src/pc/pc.data.39.TruckTransportation"
 },
 "bls:pc.data.4.Food": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.4.Food"
+"url": "data/warm/bls-full/src/pc/pc.data.4.Food"
 },
 "bls:pc.data.5.BeverageTobacco": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.5.BeverageTobacco"
+"url": "data/warm/bls-full/src/pc/pc.data.5.BeverageTobacco"
 },
 "bls:pc.data.53.Publishing": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.53.Publishing"
+"url": "data/warm/bls-full/src/pc/pc.data.53.Publishing"
 },
 "bls:pc.data.6.Textile": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.6.Textile"
+"url": "data/warm/bls-full/src/pc/pc.data.6.Textile"
 },
 "bls:pc.data.7.TextileProduct": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.7.TextileProduct"
+"url": "data/warm/bls-full/src/pc/pc.data.7.TextileProduct"
 },
 "bls:pc.data.8.Apparel": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pc/pc.data.8.Apparel"
+"url": "data/warm/bls-full/src/pc/pc.data.8.Apparel"
 },
 "bls:pr.data.1.AllData": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/pr/pr.data.1.AllData"
+"url": "data/warm/bls-full/src/pr/pr.data.1.AllData"
 },
 "bls:wp.data.1.AllCommodities": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.1.AllCommodities"
+"url": "data/warm/bls-full/src/wp/wp.data.1.AllCommodities"
 },
 "bls:wp.data.10.Pulp": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.10.Pulp"
+"url": "data/warm/bls-full/src/wp/wp.data.10.Pulp"
 },
 "bls:wp.data.11a.Metals10-103": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.11a.Metals10-103"
+"url": "data/warm/bls-full/src/wp/wp.data.11a.Metals10-103"
 },
 "bls:wp.data.11b.Metals104-109": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.11b.Metals104-109"
+"url": "data/warm/bls-full/src/wp/wp.data.11b.Metals104-109"
 },
 "bls:wp.data.12a.Machinery11-113": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.12a.Machinery11-113"
+"url": "data/warm/bls-full/src/wp/wp.data.12a.Machinery11-113"
 },
 "bls:wp.data.12b.Machinery114-116": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.12b.Machinery114-116"
+"url": "data/warm/bls-full/src/wp/wp.data.12b.Machinery114-116"
 },
 "bls:wp.data.12c.Machinery117-119": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.12c.Machinery117-119"
+"url": "data/warm/bls-full/src/wp/wp.data.12c.Machinery117-119"
 },
 "bls:wp.data.14.Minerals": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.14.Minerals"
+"url": "data/warm/bls-full/src/wp/wp.data.14.Minerals"
 },
 "bls:wp.data.18.SpecialIndexes": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.18.SpecialIndexes"
+"url": "data/warm/bls-full/src/wp/wp.data.18.SpecialIndexes"
 },
 "bls:wp.data.2.FarmProducts": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.2.FarmProducts"
+"url": "data/warm/bls-full/src/wp/wp.data.2.FarmProducts"
 },
 "bls:wp.data.21.Aggregates": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.21.Aggregates"
+"url": "data/warm/bls-full/src/wp/wp.data.21.Aggregates"
 },
 "bls:wp.data.22.FD-ID": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.22.FD-ID"
+"url": "data/warm/bls-full/src/wp/wp.data.22.FD-ID"
 },
 "bls:wp.data.30.Services": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.30.Services"
+"url": "data/warm/bls-full/src/wp/wp.data.30.Services"
 },
 "bls:wp.data.4.Textile": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.4.Textile"
+"url": "data/warm/bls-full/src/wp/wp.data.4.Textile"
 },
 "bls:wp.data.6.Fuels": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.6.Fuels"
+"url": "data/warm/bls-full/src/wp/wp.data.6.Fuels"
 },
 "bls:wp.data.7.Chemicals": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.7.Chemicals"
+"url": "data/warm/bls-full/src/wp/wp.data.7.Chemicals"
 },
 "bls:wp.data.8.Rubber": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.8.Rubber"
+"url": "data/warm/bls-full/src/wp/wp.data.8.Rubber"
 },
 "bls:wp.data.9.Lumber": {
+"bank": 1,
 "kind": "bls",
-"url": "https://download.bls.gov/pub/time.series/wp/wp.data.9.Lumber"
+"url": "data/warm/bls-full/src/wp/wp.data.9.Lumber"
 },
 "boe:sonia": {
 "kind": "table_csv",
@@ -1362,36 +1436,68 @@
 "url": "https://data-api.ecb.europa.eu/service/data/ILM/W.U2.C.T000000.Z5.Z01?format=csvdata"
 },
 "eia:EER_EPMRU_PF4_RGC_DPGd": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/pet/hist_xls/EER_EPMRU_PF4_RGC_DPGd.xls"
+"fq": "daily",
+"ids": [
+"EER_EPMRU_PF4_RGC_DPG"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 },
 "eia:EMD_EPD2D_PTE_NUS_DPGw": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/pet/hist_xls/EMD_EPD2D_PTE_NUS_DPGw.xls"
+"fq": "weekly",
+"ids": [
+"EMD_EPD2D_PTE_NUS_DPG"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/petroleum/pri/gnd/data/"
 },
 "eia:EMM_EPMR_PTE_NUS_DPGw": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/pet/hist_xls/EMM_EPMR_PTE_NUS_DPGw.xls"
+"fq": "weekly",
+"ids": [
+"EMM_EPMR_PTE_NUS_DPG"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/petroleum/pri/gnd/data/"
 },
 "eia:RBRTEd": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls"
+"fq": "daily",
+"ids": [
+"RBRTE"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 },
 "eia:RNGWHHDd": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDd.xls"
+"fq": "daily",
+"ids": [
+"RNGWHHD"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/natural-gas/pri/fut/data/"
 },
 "eia:RNGWHHDm": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/ng/hist_xls/RNGWHHDm.xls"
+"fq": "monthly",
+"ids": [
+"RNGWHHD"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/natural-gas/pri/fut/data/"
 },
 "eia:RWTCd": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/pet/hist_xls/RWTCd.xls"
+"fq": "daily",
+"ids": [
+"RWTC"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 },
 "eia:RWTCm": {
-"kind": "eia",
-"url": "https://www.eia.gov/dnav/pet/hist_xls/RWTCm.xls"
+"fq": "monthly",
+"ids": [
+"RWTC"
+],
+"kind": "eia_api",
+"url": "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 },
 "epu:equityd": {
 "kind": "table_csv",
@@ -1700,6 +1806,13 @@
 "by": "month"
 },
 "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_1?page[size]=10000&sort=record_date"
+},
+"ust:owners": {
+"kind": "fiscal",
+"kw": {
+"by": "owner"
+},
+"url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/tb/ofs2_estimated_ownership_treasury_securities?page[size]=10000&sort=record_date"
 },
 "ust:tic": {
 "kind": "cslt",
@@ -2091,9 +2204,7 @@
 "COMREPUSQ159N",
 "DENA",
 "DTP10J28",
-"FDHBFIN",
 "FDHBFRBN",
-"FDHBPIN",
 "FEDTARMDLR",
 "FLNA",
 "FRBKCLMCIM",
@@ -4599,6 +4710,20 @@
 "s": "A051RC",
 "u": 1
 },
+"CRDQCNAPABIS": {
+"f": "bis:credit",
+"n": "Total Credit to Private Non-Financial Sector, Adjusted for Breaks, for China",
+"p": "Bank for International Settlements",
+"s": "Q.CN.P.A.M.XDC.A",
+"u": 2
+},
+"CRDQCNBPABIS": {
+"f": "bis:credit",
+"n": "Credit to Private Non-Financial Sector by Domestic Banks, Adjusted for Breaks, for China",
+"p": "Bank for International Settlements",
+"s": "Q.CN.P.B.M.XDC.A",
+"u": 2
+},
 "CREACBM027NBOG": {
 "f": "frb:H8",
 "k": -3,
@@ -5601,14 +5726,6 @@
 "s": "RXI_N.B.VES",
 "u": 1
 },
-"DFEDTAR": {
-"f": "nyfed:rates",
-"n": "Federal Funds Target Rate (DISCONTINUED)",
-"p": "New York Fed",
-"s": "EFFR.targetRateFrom",
-"short": "1982-09-27",
-"u": 5
-},
 "DFEDTARL": {
 "f": "nyfed:rates",
 "n": "Federal Funds Target Range - Lower Limit",
@@ -6242,6 +6359,24 @@
 "p": "Bureau of Economic Analysis",
 "s": "A824RC",
 "u": 1
+},
+"FDHBFIN": {
+"f": "ust:owners",
+"n": "Federal Debt Held by Foreign and International Investors",
+"p": "US Treasury",
+"s": "Foreign And International",
+"short": "1970-01-01",
+"since": "",
+"u": 9
+},
+"FDHBPIN": {
+"f": "ust:owners",
+"n": "Federal Debt Held by Private Investors",
+"p": "US Treasury",
+"s": "Total Privately Held",
+"short": "1970-01-01",
+"since": "",
+"u": 2
 },
 "FEDD10Y": {
 "f": "frb:H41",
@@ -8041,7 +8176,7 @@
 "f": "vehicles:bea",
 "n": "Motor Vehicle Retail Sales: Heavy Weight Trucks",
 "p": "Bureau of Economic Analysis",
-"s": "Table 5|Seasonally adjusted at annual rates (Millions)",
+"s": "Table 5|Seasonally adjusted  (Thousands)",
 "u": 1
 },
 "HTRUCKSSAAR": {
@@ -10462,6 +10597,13 @@
 "s": "NB000348",
 "u": 1
 },
+"NBUSBIS": {
+"f": "bis:eer",
+"n": "Broad Effective Exchange Rate for United States",
+"p": "Bank for International Settlements",
+"s": "M.N.B.US",
+"u": 3
+},
 "NCBCEBQ027S": {
 "f": "frb:Z1",
 "n": "Nonfinancial Corporate Business; Corporate Equities; Liability, Transactions",
@@ -10746,6 +10888,13 @@
 "p": "OECD",
 "s": "NLD.M.TOVM.GR.G47.Y.GY",
 "u": 1
+},
+"NNUSBIS": {
+"f": "bis:eer",
+"n": "Narrow Effective Exchange Rate for United States",
+"p": "Bank for International Settlements",
+"s": "M.N.N.US",
+"u": 3
 },
 "NOCDFSA066MSFRBPHI": {
 "f": "csv:mbos",
@@ -11832,12 +11981,26 @@
 "s": "M.G001.PZINC.USD",
 "u": 1
 },
+"QCNPAM770A": {
+"f": "bis:credit",
+"n": "Total Credit to Private Non-Financial Sector, Adjusted for Breaks, for China",
+"p": "Bank for International Settlements",
+"s": "Q.CN.P.A.M.770.A",
+"u": 2
+},
 "QFRTCASHINFUSNO": {
 "f": "census:QFR",
 "n": "Quarterly Financial Report: U.S. Corporations: All Information: Total Cash on Hand and in ",
 "p": "Census Bureau",
 "s": "INF.TCASH.US.NSA",
 "u": 2
+},
+"QUSPAM770A": {
+"f": "bis:credit",
+"n": "Total Credit to Private Non-Financial Sector, Adjusted for Breaks, for United States",
+"p": "Bank for International Settlements",
+"s": "Q.US.P.A.M.770.A",
+"u": 1
 },
 "RAGSONBI": {
 "f": "frb:H41",
@@ -11917,6 +12080,27 @@
 "p": "Federal Reserve Board",
 "s": "RESPPALSP_N.WW",
 "u": 2
+},
+"RBCHBIS": {
+"f": "bis:eer",
+"n": "Real Broad Effective Exchange Rate for Switzerland",
+"p": "Bank for International Settlements",
+"s": "M.R.B.CH",
+"u": 1
+},
+"RBCNBIS": {
+"f": "bis:eer",
+"n": "Real Broad Effective Exchange Rate for China",
+"p": "Bank for International Settlements",
+"s": "M.R.B.CN",
+"u": 1
+},
+"RBUSBIS": {
+"f": "bis:eer",
+"n": "Real Broad Effective Exchange Rate for United States",
+"p": "Bank for International Settlements",
+"s": "M.R.B.US",
+"u": 7
 },
 "REALLN": {
 "f": "frb:H8",
@@ -12603,6 +12787,13 @@
 "p": "Federal Reserve Board",
 "s": "MMFGB.M",
 "u": 12
+},
+"RNUSBIS": {
+"f": "bis:eer",
+"n": "Real Narrow Effective Exchange Rate for United States",
+"p": "Bank for International Settlements",
+"s": "M.R.N.US",
+"u": 3
 },
 "ROWCEAQ027S": {
 "f": "frb:Z1",
@@ -13915,7 +14106,7 @@
 "f": "nber:dates",
 "n": "NBER based Recession Indicators for the United States from the Peak through the Trough",
 "p": "NBER",
-"s": "USREC",
+"s": "USRECM",
 "u": 1
 },
 "USSTHPI": {

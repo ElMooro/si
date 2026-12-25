@@ -32,12 +32,15 @@ PUBLISHER_X = {"claims": "Department of Labor", "nyfed": "New York Fed", "bts": 
 _YR = "-- seasonally adjusted at annual rates (Millions)"
 _IX = "indeed_job_postings_index_"
 SOFT = {"MEDCPIM159SFRBCLE": 2e-4, "TRMMEANCPIM159SFRBCLE": 2e-4, "IHLIDXUS": 3e-4, "IHLIDXNSAUS": 3e-4, "IHLIDXNEWUS": 3e-4}       # the publisher's file is rounded, FRED's copy is not
-STARTS = {"WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
+STARTS = {"FDHBFIN": ("", "1970-01-01"), "FDHBPIN": ("", "1970-01-01"), "WTISPLC": ("2013-08-01", "1946-01-01"), "MEDCPIM159SFRBCLE": ("2017-01-01", "1983-12-01"), "TRMMEANCPIM159SFRBCLE": ("2017-01-01", "1983-12-01")}
 SAME = {"MEDCPIM159SFRBCLE": ("cleveland:mchart", "mediancpi", 0), "TRMMEANCPIM159SFRBCLE": ("cleveland:mchart", "trimmedmeancpi", 0), "IHLIDXUS": ("indeed:us", "total postings|" + _IX + "SA", 0),
-        "IHLIDXNSAUS": ("indeed:us", "total postings|" + _IX + "NSA", 0), "IHLIDXNEWUS": ("indeed:us", "new postings|" + _IX + "SA", 0), "TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted at annual rates (Millions)", 0),
+        "IHLIDXNSAUS": ("indeed:us", "total postings|" + _IX + "NSA", 0), "IHLIDXNEWUS": ("indeed:us", "new postings|" + _IX + "SA", 0), "TOTALSA": ("vehicles:bea", "Table 6|Total " + _YR, 0), "ALTSALES": ("vehicles:bea", "Table 6|Light Total " + _YR, 0), "HTRUCKSSA": ("vehicles:bea", "Table 5|Seasonally adjusted  (Thousands)", 0),
+        "RBUSBIS": ("bis:eer", "M.R.B.US", 0), "NBUSBIS": ("bis:eer", "M.N.B.US", 0), "RNUSBIS": ("bis:eer", "M.R.N.US", 0), "NNUSBIS": ("bis:eer", "M.N.N.US", 0), "RBCHBIS": ("bis:eer", "M.R.B.CH", 0), "RBCNBIS": ("bis:eer", "M.R.B.CN", 0),
+        "CRDQCNAPABIS": ("bis:credit", "Q.CN.P.A.M.XDC.A", 0), "CRDQCNBPABIS": ("bis:credit", "Q.CN.P.B.M.XDC.A", 0), "QCNPAM770A": ("bis:credit", "Q.CN.P.A.M.770.A", 0), "QUSPAM770A": ("bis:credit", "Q.US.P.A.M.770.A", 0),
+        "FDHBFIN": ("ust:owners", "Foreign And International", 0), "FDHBPIN": ("ust:owners", "Total Privately Held", 0),
         "LTOTALNSA": ("vehicles:bea", "Table 6|Light Total  --not seasonally adjusted (Thousands)", 0), "RTWEXBGS": ("h10:broad", "value", 0), "RTWEXAFEGS": ("h10:advanced", "value", 0), "RTWEXEMEGS": ("h10:emerging", "value", 0),
         "TRUCKD11": ("bts:tsi", "truck_d11", 0), "TSIFRGHT": ("bts:tsi", "tsi_freight", 0), "RAILFRTCARLOADSD11": ("bts:tsi", "rail_frt_carloads_d11", 0), "RAILFRTINTERMODALD11": ("bts:tsi", "rail_frt_intermodal_d11", 0),
-        "NATURALGAS": ("bts:tsi", "natural_gas", 0), "AIRRPMTSID11": ("bts:tsi", "air_rpm_tsi_d11", 0), "WTISPLC": ("eia:RWTCm", "RWTC", 0), "USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USREC", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
+        "NATURALGAS": ("bts:tsi", "natural_gas", 0), "AIRRPMTSID11": ("bts:tsi", "air_rpm_tsi_d11", 0), "WTISPLC": ("eia:RWTCm", "RWTC", 0), "USREC": ("nber:dates", "USREC", 0), "USRECM": ("nber:dates", "USRECM", 0), "DFEDTARU": ("nyfed:rates", "EFFR.targetRateTo", 0), "DFEDTARL": ("nyfed:rates", "EFFR.targetRateFrom", 0)}
 SECOND_HAND = ("wb", "lib")                                     # they pass on what others make: taken only when nobody closer carries it
 # worked out by FRED from published parts: id -> (rule, parts, rule's own words)
 CALC = {"T10Y2Y": ("minus", ["DGS10", "DGS2"], {}), "T10Y3M": ("minus", ["DGS10", "DGS3MO"], {}), "T10YFF": ("minus", ["DGS10", "DFF"], {}), "T5YFF": ("minus", ["DGS5", "DFF"], {}), "T1YFF": ("minus", ["DGS1", "DFF"], {}), "T3MFF": ("minus", ["DGS3MO", "DFF"], {}),
@@ -59,7 +62,6 @@ OWNERS = [("ICE Data Indices (the ICE BofA bond indexes)", "sold under licence; 
           ("St. Louis Fed itself", "FRED is the original source: the bank works these out or keeps them itself", r"^(STLFSI\d?|STLPPM|STLPPMDEF|STLENI|SAHMREALTIME|RECPROUSM156N|JHDUSRGDPBR|JHGDPBRINDX|BASE|MZM|MZMSL|MZMNS|MULT|M2MSL|MYAGM\dCNM189N|OILPRICE|RETAIL|USARECDM?|[A-Z]{3}RECDM?)$")]
 # free at the publisher, but the figures there are not the ones FRED carries, or could not be read
 APART = [("OECD", "the OECD has since revised, renamed or ended these; its own figures no longer equal FRED's", r"(LOLITOA?A?S?T?S?A?M?|LOLITONOSTSAM|LOLITOAASTSAM|PROINDMISMEI|IXOBM|GYSAM|LORSGPNOSTSAM|^XT(EX|NT|IM)VA|^LR|^LFEM|^LMUN|^NAEXKP|^MA[BN]MM|^[BC]S[A-Z]{3,4}\d\d|^IR(STCB|3TIB|LTLT)|^CPALTT|^CPGRLE|^PITGCG|QDSMEI$|BCABP6USD$)"),
-         ("Bank for International Settlements", "its data service has not answered yet; it is asked again", r"(BIS$|PAM770A$|^Q[A-Z]{2}[PNR]628|^TDSAMR)"),
          ("University of Groningen (Penn World Table)", "a yearly study that ends in 2023; nothing newer to fetch until its next edition", r"^(RGDPNA|RKNANP)"),
          ("NBER (its closed historical archive)", "tables that ended decades ago; nothing newer exists", r"(NNBR|SNBR)$|^RAGSO"),
          ("Dallas Fed", "the whole index is worked out again every month, so FRED's copy never equals it", r"^IGREA$")]
@@ -118,7 +120,7 @@ def file_of(f):
                 x["every"] = 7
         return x
     if kind == "bls":
-        return {"kind": "bls", "url": M.BLS + rest[:2] + "/" + rest}
+        return {"kind": "bls", "bank": 1, "url": "data/warm/bls-full/src/" + rest[:2] + "/" + rest}        # justhodl-bls-full mirrors every BLS file, once a day
     if kind == "csv":
         x = {"kind": "after_notes" if f == "csv:kimw" else "table_csv", "url": M.FILES[f]}
         if f in M.TABLE_KW:
@@ -129,13 +131,19 @@ def file_of(f):
         if f == "claims:us":
             form = dict(form, strtdate="{year-6}")
         return {"kind": rd, "url": url, **({"always": 1} if f == "nber:dates" else {}), **({"kw": kw} if kw else {}), **({"form": form} if form else {}), **({"first": FIRST[f]} if f in FIRST else {})}
-    return {"kind": {"wb": "worldbank", "eia": "eia"}.get(kind, "sdmx"), "url": M.WORLD[f]}
+    if kind == "eia":                                           # its own data service; the workbooks behind its pages are closed to AWS
+        s = rest[:-1]
+        return {"kind": "eia_api", "ids": [s], "fq": {"d": "daily", "w": "weekly", "m": "monthly"}[rest[-1]],
+                "url": "https://api.eia.gov/v2/%s/data/" % ("natural-gas/pri/fut" if s == "RNGWHHD" else "petroleum/pri/gnd" if s.startswith("EM") else "petroleum/pri/spt")}
+    return {"kind": {"wb": "worldbank"}.get(kind, "sdmx"), "url": M.WORLD[f]}
 
 
 def main(paths):
     used = {ln.split("|")[0]: ln.rstrip("\n").split("|") for ln in open(HERE / "names.txt", encoding="utf-8")}
     m, left = {"files": {}, "series": {}, "calc": {}, "none": []}, {}
     for sid, c in sorted(rows(paths).items()):
+        if sid == "DFEDTAR":                                    # the single target ended in December 2008; the New York Fed's column goes on as the range's lower end
+            continue
         c = [r for r in c if good(r)]
         if not c:
             continue

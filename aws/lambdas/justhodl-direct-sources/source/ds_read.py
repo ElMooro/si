@@ -578,6 +578,11 @@ def fiscal(raw, wanted=None, last="", by=""):
     end = rows[-1]["record_date"] if rows else ""
     for r in rows:
         d, vals = r["record_date"], {k: num(v) for k, v in r.items() if k.endswith("_amt") and num(v) is not None}
+        if by == "owner":                                              # the Treasury Bulletin's table of who owns the debt; a later issue replaces an earlier one
+            v = num(r.get("securities_bil_amt"))
+            if v is not None and (wanted is None or r["securities_owner"] in wanted):
+                acc.setdefault(r["securities_owner"], {})[start(r["end_of_month"], "Q")] = v
+            continue
         if by == "month":
             m = str(r.get("classification_desc")).strip()[:3].lower()
             if MON.get(m) != int(d[5:7]):
@@ -620,6 +625,7 @@ def recessions(raw, wanted=None):
         out.append([k + "-01", 1.0 if any(a < k <= b for a, b in spans) else 0.0])
         y, m = y + (m == 12), m % 12 + 1
     yield "USREC", out
+    yield "USRECM", [[d, 1.0 if any(a <= d[:7] <= b for a, b in spans) else 0.0] for d, _ in out]          # from the peak month itself
 
 
 def html_table(raw, wanted=None):
@@ -715,4 +721,30 @@ def partners(raw, wanted=None):
         yield sid, sorted(o)
 
 
-READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners}
+def bis_wide(raw, wanted=None, dims=()):
+    """the BIS's own bulk file, one row a series and one column a month or quarter; the id is its codes joined by dots."""
+    z = zipfile.ZipFile(io.BytesIO(raw))
+    with z.open(z.namelist()[0]) as f:
+        rd = csv.reader(io.TextIOWrapper(f, encoding="utf-8-sig"))
+        head = next(rd)
+        ix, days = [head.index(d) for d in dims], [(i, day_of(h.replace("-Q", "Q"))) for i, h in enumerate(head) if re.fullmatch(r"\d{4}-(\d\d|Q\d)", h)]
+        for r in rd:
+            sid = ".".join(r[i] for i in ix)
+            if wanted is None or sid in wanted:
+                o = [[d, num(r[i])] for i, d in days if i < len(r) and num(r[i]) is not None]
+                if o:
+                    yield sid, o
+
+
+def eia_api(raw, wanted=None):
+    """EIA's own data service, already joined page by page: [{series, period, value}]."""
+    acc = {}
+    for r in json.loads(raw):
+        d, v = day_of(r["period"]), num(r.get("value"))
+        if d and v is not None and (wanted is None or r["series"] in wanted):
+            acc.setdefault(r["series"], {})[d] = v
+    for sid, o in acc.items():
+        yield sid, sorted(map(list, o.items()))
+
+
+READERS = {"table_csv": table_csv, "sdmx": sdmx_csv, "worldbank": worldbank, "eia": eia_xls, "after_notes": after_notes, "named": named, "nyfed_rates": nyfed_rates, "claims": claims, "desk": desk_operations, "fhfa": fhfa, "book": book, "hqm": hqm, "cslt": cslt, "sdmx_xml": sdmx_xml, "boj": boj, "fiscal": fiscal, "recessions": recessions, "html_table": html_table, "long_csv": long_csv, "wide_csv": wide_csv, "dfa": dfa, "panel": panel, "partners": partners, "bis_wide": bis_wide, "eia_api": eia_api}

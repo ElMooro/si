@@ -19,12 +19,24 @@ def main():
     real = sources.S.get
     sources.S.get = lambda key, *a, **k: keep.setdefault(key, real(key, *a, **k)) if "warm/direct" not in key else real(key, *a, **k)
     raw, ask = {}, sources.fred
-    sources.fred = lambda sid, key, **k: raw.setdefault((sid, tuple(sorted(k))), ask(sid, key, **k))
+
+    def once(sid, key, **k):
+        q = (sid, tuple(sorted(k.items())))
+        if q not in raw:
+            raw[q] = ask(sid, key, **k)
+        return raw[q]
+    sources.fred = once
     out = {}
     for on in (False, True):
         sources.DIRECT_ON = on
-        out[on] = sources.load(lambda s: None)
+        out[on] = sources.load(lambda s: print("  ", s) if "fred" in str(s).lower() else None)
         print("direct %s: %d series, %.0f s" % (on, len(out[on][0]), time.time() - t), flush=True)
+        print("  said:", [n for n in out[on][2] if "readings" not in n][:12], flush=True)
+        for s in ("ICSA", "CCSA"):
+            try:
+                print("  %s: %s" % (s, [(len(p), p[0], p[-1], w) for p, w in [sources.both(s, sources.fred_key())]]), flush=True)
+            except Exception as ex:  # noqa: BLE001
+                print("  %s: %s %s" % (s, type(ex).__name__, str(ex)[:80].split("api_key")[0]), flush=True)
     a, b = out[False][0], out[True][0]
     print("only in one:", sorted(set(a) ^ set(b)))
     own = [k for k in b if "beside" in b[k].source]

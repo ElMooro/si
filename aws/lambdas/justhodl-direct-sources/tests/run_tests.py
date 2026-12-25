@@ -95,7 +95,7 @@ def the_comparison():
     assert C.compare(f, f)["ok"] and C.compare(f, f + [["2026-12-01", 9.0]])["ok"]
     one = [list(x) for x in f]
     one[-1][1] += 0.3
-    assert C.compare(f, one) == {"ok": True, "n": 11, "off": 1, "off_days": ["2026-11-01"], "fred_last": "2026-11-01", "direct_last": "2026-11-01"}   # a revision on its way
+    assert C.compare(f, one) == {"ok": True, "behind": 0, "n": 11, "off": 1, "off_days": ["2026-11-01"], "fred_last": "2026-11-01", "direct_last": "2026-11-01"}   # a revision on its way
     two = [list(x) for x in one]
     two[-2][1] += 0.3
     assert not C.compare(f, two)["ok"] and not C.compare(f, [[d, v * 1.02] for d, v in f])["ok"] and not C.compare(f, [])["ok"]
@@ -183,13 +183,40 @@ def two_days():
 
 
 @test
+def bls_from_its_service_and_the_mirror():
+    import lambda_function as L
+    old = "LNS14000000 \t1990\tM01\t5.4\t\nLNS14000000 \t2026\tM10\t4.9\t\n"
+    b = Bank()
+    b.files = {"data/warm/bls-full/src/ln/x": old}
+    b.download_file = lambda bucket, key, tmp: open(tmp, "w").write(b.files[key])
+    asked = []
+
+    def ask(url, data=None, headers=None, timeout=0):
+        asked.append(json.loads(data))
+        return Reply(json.dumps({"status": "REQUEST_SUCCEEDED", "Results": {"series": [{"seriesID": "LNS14000000", "data": [{"year": "2026", "period": "M11", "value": "4.5"}, {"year": "2026", "period": "M10", "value": "4.4"}, {"year": "2025", "period": "M10", "value": "-"}, {"year": "2025", "period": "M13", "value": "4.2"}]}]}}).encode())
+    L.s3, L.ask, L.managed_secret, L.time.sleep = b, ask, lambda *a, **k: "secretkey", lambda s: None
+    m = {"files": {"bls:x": {"kind": "bls", "bank": 1, "url": "data/warm/bls-full/src/ln/x"}}, "series": {"UNRATE": {"f": "bls:x", "s": "LNS14000000", "p": "BLS"}}}
+    st = {}
+    assert L.read_bls(m, st, lambda s: None) == {"UNRATE": [["1990-01-01", 5.4], ["2026-10-01", 4.4], ["2026-11-01", 4.5]]}      # the service's newer figure wins, the past comes from the mirror
+    assert asked[0]["registrationkey"] == "secretkey" and int(asked[0]["endyear"]) - int(asked[0]["startyear"]) == 19
+    assert L.read_bls(m, st, lambda s: None) == {}                                               # the same answer: nothing to write
+    said = []
+
+    def shut(*a, **k):
+        raise urllib.error.HTTPError("u?secretkey", 403, "Forbidden", {}, None)
+    L.ask = shut
+    assert L.read_bls(m, st, said.append) == {} and "Forbidden" in st["files"]["bls:x"]["error"] and "secretkey" not in str(st) + str(said)
+    assert C.compare([["2026-09-01", 1.0], ["2026-10-01", 2.0], ["2026-11-01", 3.0], ["2026-12-01", 4.0]], [["2026-09-01", 1.0], ["2026-10-01", 2.0], ["2026-11-01", 3.0]])["ok"] is False       # a month behind FRED: it never stands in
+
+
+@test
 def the_real_map():
     p = os.path.join(HERE, "..", "source", "ds_map.json")
     if not os.path.exists(p):
         return
     m = json.load(open(p))
     kinds = {"frb", "bea", "bls", "census", "lib"} | set(R.READERS)
-    assert all(f["kind"] in kinds and (f["kind"] == "lib") != f["url"].startswith("http") for f in m["files"].values())
+    assert all(f["kind"] in kinds and (f["kind"] == "lib" or "bank" in f) != f["url"].startswith("http") for f in m["files"].values())
     assert all(x["f"] in m["files"] and x["s"] and x["p"] and abs(x.get("k", 0)) <= 9 for x in m["series"].values())
     al = set(m["series"]) | set(m["calc"])
     assert not set(m["series"]) & set(m["calc"])

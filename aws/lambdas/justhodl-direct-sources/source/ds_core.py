@@ -111,7 +111,9 @@ def compare(fred, direct, soft=0):
     off = [d for d, a, b in both if abs(a - b) > max(tol, 2e-6 * abs(a), soft * abs(a))]
     lf, ld = fred[-1][0] if fred else None, direct[-1][0] if direct else None
     ok = len(both) >= min(3, len(fred)) and bool(both) and len(off) <= 0.1 * len(both) and not (len(off) >= 2 and off[-2:] == [d for d, _, _ in both[-2:]])
-    return {"ok": bool(ok), "n": len(both), "off": len(off), "off_days": off[-3:], "fred_last": lf, "direct_last": ld}
+    behind = sum(1 for d, _ in fred if d > (ld or ""))                   # a publisher's copy that has fallen behind must not stand in with old news
+    ok = ok and behind <= {"D": 3, "W": 1}.get(freq(fred), 0)
+    return {"ok": bool(ok), "behind": behind, "n": len(both), "off": len(off), "off_days": off[-3:], "fred_last": lf, "direct_last": ld}
 
 
 def late_rows(direct, fred_last, cap=40):

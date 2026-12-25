@@ -29,10 +29,6 @@ Data: FMP /stable/historical-price-eod/light. Output:
 data/global-stress.json. Honest framing: this measures stress that is
 already in the tape -- it is a thermometer, not a forecast.
 """
-try:  # FRED first, the publisher's own number when FRED is missing or late (aws/shared/direct_stand_in)
-    import direct_stand_in  # noqa: F401
-except Exception:  # noqa: BLE001 - it never blocks the engine
-    pass
 import concurrent.futures as cf
 import json
 import os

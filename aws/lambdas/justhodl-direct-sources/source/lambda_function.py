@@ -33,7 +33,7 @@ ENGINE, VERSION = "justhodl-direct-sources", "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT, OUT, LATE = "data/warm/direct/", "data/direct-sources.json", "data/direct-late.json"
 STATE = ROOT + "_state.json"
-UA = {"User-Agent": "Mozilla/5.0 (compatible; JustHodl data reader)", "Accept": "*/*"}
+UA = {"User-Agent": "Mozilla/5.0 (compatible; research data reader)", "Accept": "*/*"}
 FRED = "https://api.stlouisfed.org/fred/series/observations?"
 BUDGET_S, CHECKS, GAP_S, RECHECK_D = 780, 420, 0.55, 14
 s3 = boto3.client("s3", region_name="us-east-1")
@@ -81,6 +81,23 @@ def download(k, f, seen, tmp):
             raise Same()
         s3.download_file(BUCKET, f["url"], tmp)
         return tmp, h["ETag"]
+    if f["kind"] == "eia_api":
+        key, rows, off = managed_secret(("EIA_API_KEY",), ("/justhodl/eia/api-key",)), [], 0
+        q = [("api_key", key), ("frequency", f["fq"]), ("data[0]", "value"), ("sort[0][column]", "period"), ("sort[0][direction]", "asc"), ("length", 5000)] + [("facets[series][]", s) for s in f["ids"]]
+        while True:
+            with ask(f["url"] + "?" + urllib.parse.urlencode(q + [("offset", off)])) as r:
+                d = json.loads(r.read())["response"]
+            rows += [{a: o.get(a) for a in ("series", "period", "value")} for o in d["data"]]
+            off += 5000
+            if off >= int(d.get("total") or 0) or not d["data"]:
+                break
+            time.sleep(0.4)
+        mark = C.digest(rows)
+        if mark == seen:
+            raise Same()
+        with open(tmp, "w") as out:
+            json.dump(rows, out)
+        return tmp, mark
     url, form = dated(f["url"]), urllib.parse.urlencode({a: dated(b) for a, b in f["form"].items()}).encode() if f.get("form") else None
     last = None
     for i in range(3):
@@ -138,6 +155,8 @@ def read_files(m, st, t0, force=(), log=print):
     """{fred id: obs} for every series of every file that changed; the state notes each file."""
     by = {}
     for sid, x in m["series"].items():
+        if m["files"][x["f"]].get("bank"):                               # BLS: read_bls
+            continue
         by.setdefault(x["f"], {}).setdefault(x["s"], []).append(sid)
     got, files = {}, st.setdefault("files", {})
     order = sorted(by, key=lambda k: (files.get(k, {}).get("at", ""), k))
@@ -177,6 +196,75 @@ def read_files(m, st, t0, force=(), log=print):
         finally:
             if os.path.exists(tmp):
                 os.remove(tmp)
+    return got
+
+
+BLS_API, BLS_YEARS = "https://api.bls.gov/publicAPI/v2/timeseries/data/", 20
+
+
+def bls_answers(ids, key, log=print):
+    """BLS's own data service: 50 series and 20 years a question. -> ({id: obs}, first refusal)"""
+    out, bad, y = {}, None, now().year
+    for i in range(0, len(ids), 50):
+        body = {"seriesid": ids[i:i + 50], "startyear": str(y - BLS_YEARS + 1), "endyear": str(y), **({"registrationkey": key} if key else {})}
+        for turn in (0, 1):
+            try:
+                with ask(BLS_API, json.dumps(body).encode(), {"Content-Type": "application/json"}) as r:
+                    d = json.loads(r.read())
+                if d.get("status") != "REQUEST_SUCCEEDED":
+                    raise ValueError(" ".join(d.get("message") or [str(d.get("status"))])[:110])
+                for s in (d.get("Results") or {}).get("series") or []:
+                    o = [[R.period(x["year"], x["period"]), R.num(x["value"])] for x in s.get("data") or []]
+                    if o:
+                        out[s["seriesID"]] = sorted(x for x in o if x[0] and x[1] is not None)
+                break
+            except Exception as e:  # noqa: BLE001
+                err = ("%s %s" % (type(e).__name__, str(e)[:120])).replace(key or "\0", "[key]")
+                time.sleep(2)
+        else:
+            bad = bad or err
+            log("bls: %s" % err)
+            if "threshold" in err or "Forbidden" in err:                  # the day's questions are used up, or the door is closed: don't press on
+                break
+        time.sleep(0.5)
+    return out, bad
+
+
+def read_bls(m, st, log=print):
+    """{fred id: obs}: the last 20 years from BLS's data service every day, earlier years once from the mirror of its files."""
+    want = {sid: x for sid, x in m["series"].items() if m["files"][x["f"]].get("bank")}
+    if not want:
+        return {}
+    seen, files, got, at = st.setdefault("bls", {}), st.setdefault("files", {}), {}, now().isoformat(timespec="seconds")
+    new, bad = bls_answers(sorted({x["s"] for x in want.values()}), managed_secret(("BLS_API_KEY",), ("/justhodl/bls-api-key", "/justhodl/bls/api-key")), log)
+    base = {}
+    for k in sorted({x["f"] for sid, x in want.items() if sid not in seen}):   # a series seen for the first time: its whole past
+        tmp, ids = "/tmp/ds_bls", {x["s"] for sid, x in want.items() if x["f"] == k and sid not in seen}
+        try:
+            s3.download_file(BUCKET, m["files"][k]["url"], tmp)
+            with open(tmp, encoding="latin-1") as fh:
+                base.update(R.bls(fh, ids))
+        except Exception as e:  # noqa: BLE001
+            log("%s: %s %s" % (k, type(e).__name__, str(e)[:100]))
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+    n = {}
+    for sid, x in want.items():
+        o = [r for r in new.get(x["s"], []) if r[0] >= x.get("since", "")]
+        first = [r for r in base.get(x["s"], []) if r[0] >= x.get("since", "")]
+        if not o and not first or not first and sid not in seen and not stored(sid):      # never 20 years passed off as the whole past
+            continue
+        n[x["f"]] = n.get(x["f"], 0) + 1
+        h = C.digest(o)
+        if first or seen.get(sid) != h:
+            old = C.scaled(first, x.get("k", 0)) if first else (stored(sid) or {}).get("obs") or []
+            got[sid] = C.join(old, C.scaled(o, x.get("k", 0)))
+            if first or sid in seen:
+                seen[sid] = h
+    for k in {x["f"] for x in want.values()}:
+        files[k] = dict(files.get(k) or {}, at=at, **({"read": at, "n": n[k]} if n.get(k) else {}), error=bad)
+    log("bls: %d of %d series answered, %d changed" % (len(new), len({x["s"] for x in want.values()}), len(got)))
     return got
 
 
@@ -231,7 +319,8 @@ def lambda_handler(event=None, context=None):
     def log(s):
         notes.append(s)
         print(s)
-    got = read_files(m, st, t0, set(event.get("force") or ()), log)
+    got = read_bls(m, st, log)
+    got.update(read_files(m, st, t0, set(event.get("force") or ()), log))
     work_out(m, got, log)
     allm = dict(m["series"], **m["calc"])
     today, changed, docs = now().date().isoformat(), [], {}
@@ -252,7 +341,9 @@ def lambda_handler(event=None, context=None):
     # ---------------------------------------------------------------- beside FRED
     key = managed_secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",))
     old = (now() - timedelta(days=RECHECK_D)).date().isoformat()
-    due = changed + sorted((s for s in rows if s in allm and s not in docs and (rows[s].get("late") or not rows[s].get("ok") or rows[s].get("checked", "") < old)), key=lambda s: rows[s].get("checked", ""))
+    changed.sort(key=lambda s: -allm[s].get("u", 0))
+    mute = {k for k, v in st["files"].items() if v.get("error")}           # their numbers may be falling behind
+    due = changed + sorted((s for s in rows if s in allm and s not in docs and (allm[s].get("f") in mute or rows[s].get("late") or not rows[s].get("ok") or rows[s].get("checked", "") < old)), key=lambda s: rows[s].get("checked", ""))
     n = silent = 0
     for sid in due:
         if n >= int(event.get("checks") or CHECKS) or time.time() - t0 > BUDGET_S - 60 or silent >= 8 or not key:
