@@ -140,7 +140,7 @@ def identity(url):
             raise EvidenceError('Unreviewed FRED series request')
     elif p.netloc == 'www.cpb.nl':
         if p.query or not (url == CPB or re.fullmatch(r'/wereldhandelsmonitor/cpb-wereldhandelsmonitor-[a-z]+-\d{4}', p.path)
-                           or re.fullmatch(r'/system/files/cpbmedia/CPB-world-trade-monitor-[a-z]+-\d{4}\.xlsx', p.path)):
+                           or re.fullmatch(r'/system/files/cpbmedia/(?:CPB|cpb)-world-trade-monitor-[a-z]+-\d{4}\.xlsx', p.path)):
             raise EvidenceError('Unreviewed CPB source path')
     elif url != BALTIC:
         raise EvidenceError('Unreviewed source host')

@@ -209,6 +209,12 @@ class Tests(unittest.TestCase):
         d = m.cpb_candidates(SITEMAP, AT); self.assertEqual(d['selected_url'], REPORT); self.assertEqual(len(d['candidates']), 2)
         self.assertEqual(d['candidates'][1]['status'], 'agenda_or_unreviewed_route_excluded')
         p = m.cpb_report(HTML, d, AT); self.assertFalse(p['description_used_for_numbers']); self.assertEqual(p['workbook_url'], WORKBOOK)
+        lower = WORKBOOK.replace('/CPB-world-trade-monitor-', '/cpb-world-trade-monitor-')
+        q = m.cpb_report(HTML.replace(WORKBOOK.encode(), lower.encode()), d, AT); self.assertEqual(q['workbook_url'], lower)
+        both = HTML.replace(b'Original workbook</a>', b'Original workbook</a><a href="' + lower.encode() + b'">Lower</a>')
+        with self.assertRaises(m.MeasurementError): m.cpb_report(both, d, AT)
+        other = HTML.replace(WORKBOOK.encode(), WORKBOOK.replace('july', 'june').encode())
+        with self.assertRaises(m.MeasurementError): m.cpb_report(other, d, AT)
         for raw in (HTML.replace(b'world_trade_monitor', b'agenda'), HTML.replace(b'2026-09-25T10', b'2026-09-28T10'), HTML.replace(b'july-2026.xlsx', b'august-2026.xlsx')):
             with self.assertRaises(ValueError): m.cpb_report(raw, d, AT)
         with self.assertRaises(ValueError): m.cpb_candidates(b'<!DOCTYPE x><urlset/>', AT)

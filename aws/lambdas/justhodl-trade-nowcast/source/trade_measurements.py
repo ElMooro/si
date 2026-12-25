@@ -195,10 +195,15 @@ def cpb_report(raw, discovery, at):
     published = clock(meta.get('publicationdatetime'))
     if published > clock(at) or published.date() < month(ym):
         raise MeasurementError('CPB publication clock differs')
-    expected = 'https://www.cpb.nl/system/files/cpbmedia/CPB-world-trade-monitor-' + ENGLISH[int(ym[5:]) - 1] + '-' + ym[:4] + '.xlsx'
-    matches = {urljoin(url, link) for link in parser.links if urljoin(url, link) == expected}
-    if matches != {expected}:
+    # CPB named the workbook CPB-world-trade-monitor-<month>-<year>.xlsx through September 2026 and
+    # cpb-world-trade-monitor-<month>-<year>.xlsx from the October 2026 report (Dec 24 2026). Only the prefix's case
+    # is allowed to differ, and the report page must still link exactly one same-period workbook.
+    names = ['https://www.cpb.nl/system/files/cpbmedia/' + prefix + '-world-trade-monitor-' + ENGLISH[int(ym[5:]) - 1] + '-' + ym[:4] + '.xlsx'
+             for prefix in ('CPB', 'cpb')]
+    matches = {urljoin(url, link) for link in parser.links if urljoin(url, link) in names}
+    if len(matches) != 1:
         raise MeasurementError('Same-period official workbook link required')
+    expected = matches.pop()
     return {'report_url': url, 'period': ym, 'published_at': meta['publicationdatetime'], 'workbook_url': expected,
             'source_description': meta.get('og:description'), 'description_used_for_numbers': False}
 

@@ -190,6 +190,7 @@ class Session:
                     row = {'request': request, 'acquired_at': at, 'status': 'transport_error', 'error_type': type(exc).__name__}
                     row['attempt_manifest'] = retain(self.client, self.bucket, encode(row))
                     self.http.append(row)
+                    print('[port-cargo] provider transport failed: %s %s' % (urllib.parse.urlsplit(request.get('url') or '').path.split('/')[5:6], type(exc).__name__))
                     raise CaptureError('Provider transport failed') from None
                 headers = getattr(response, 'headers', {}) or {}
                 code = response.getcode()
@@ -208,6 +209,11 @@ class Session:
                 row['attempt_manifest'] = retain(self.client, self.bucket, encode(row))
                 self.http.append(row)
                 if code != 200 or decode(raw).get('error'):
+                    try:
+                        err = str(decode(raw).get('error'))[:200]
+                    except Exception:
+                        err = 'undecodable body'
+                    print('[port-cargo] provider error HTTP %s on %s: %s' % (code, urllib.parse.urlsplit(request.get('url') or '').path.split('/')[5:6], err))
                     raise CaptureError('Provider error retained; partial calculation cannot publish')
                 return Response(raw, code, headers)
         except Exception:
