@@ -34,7 +34,7 @@ REPO_ROOT = Path(os.environ.get("GITHUB_WORKSPACE", os.getcwd()))
 ssm = boto3.client("ssm", region_name=REGION)
 lam = boto3.client("lambda", region_name=REGION)
 
-BOT_TOKEN = "8679881066:AAHTE6TAhDqs0FuUelTL6Ppt1x8ihis1aGs"  # @Justhodl_bot, from memory
+BOT_TOKEN = "REDACTED"  # @Justhodl_bot, from memory
 SSM_TOKEN_PATH = "/justhodl/telegram/bot_token"
 
 

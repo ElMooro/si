@@ -53,6 +53,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add aws/ops/reports/latest/*.md aws/ops/reports/5576_provider_keys.json 2>/dev/null || git add aws/ops/reports/latest/*.md
+          # A report with a key or one of the owner's notes in it stays out of the public repository (2026-12-25).
+          python3 scripts/check_secrets.py --staged --drop || echo "::warning::a report was left out of the commit: it holds something private"
           git commit -q -m "ops(direct): report from run ${{ github.run_id }} [skip-deploy] [skip-ops]" || { echo "nothing to commit"; exit 0; }
           # 2026-10-08 (ops 6497): a script that regenerates a tracked file (engine-manifest.json) left the
           # checkout dirty, `pull --rebase` refused five times and the run still went green with its report

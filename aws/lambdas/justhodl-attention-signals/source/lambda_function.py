@@ -26,11 +26,12 @@ from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import boto3
+from managed_secret import managed_secret
 
 VERSION = "1.0.0"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/attention-signals.json"
-FINNHUB = "d8qlt5pr01qrf6e278d0d8qlt5pr01qrf6e278dg"
+FINNHUB = managed_secret(("FINNHUB_KEY",), ("/justhodl/finnhub/api-key",))
 UA = {"User-Agent": "Mozilla/5.0 jh-attention"}
 MAX_TICKERS = 42
 WIKI_THEMES = {

@@ -20,7 +20,7 @@ import boto3
 
 from ops_report import report
 
-KEY = "OmJjYjgwYTc3MjNlZjViYmM5OTJlYmE0NzlmZTgxZDlm"
+KEY = "REDACTED"
 PARAM = "/justhodl/intrinio-api-key"
 SID = "BAMLH0A0HYM2"
 

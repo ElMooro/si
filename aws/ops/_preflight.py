@@ -19,7 +19,9 @@ Exit 1 on any hard fail.
 """
 import json
 import py_compile
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -104,6 +106,22 @@ def check_config(path):
                     % (rel, len(c["description"])))
 
 
+def private(files):
+    """No key and none of the owner's notes in what is about to be pushed; and the commit hook that refuses them is on in this clone."""
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / "scripts"))
+    try:
+        import check_secrets
+    except ImportError:
+        return
+    for f in files:
+        if f.is_file():
+            for hit in check_secrets.look(f.name, f.read_bytes(), check_secrets.RETIRED):
+                HARD.append("%s line %d: %s; it must not be in the public repository" % (hit["path"], hit["line"], hit["kind"]))
+    if not os.environ.get("GITHUB_ACTIONS") and (root / ".githooks/pre-commit").is_file():
+        subprocess.run(["git", "config", "core.hooksPath", ".githooks"], cwd=root, check=False, capture_output=True)
+
+
 def main():
     targets = [Path(a).resolve() for a in sys.argv[1:]]
     if not targets:
@@ -126,6 +144,7 @@ def main():
             check_config(f)
         elif f.suffix == ".py":
             check_py(f)
+    private(files)
     for w in WARN:
         print("WARN: %s" % w)
     for h in HARD:

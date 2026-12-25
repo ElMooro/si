@@ -4,13 +4,26 @@ import os
 import urllib.parse
 import urllib.request
 
-DEFAULT_BOT_TOKEN = "8679881066:AAHTE6TAhDqs0FuUelTL6Ppt1x8ihis1aGs"
 DEFAULT_CHAT_ID = "8678089260"
+_TOKEN = {}
+
+
+def _kept_token():
+    """The bot's token from the parameter store, read once per container; "" when it is not there."""
+    if "v" not in _TOKEN:
+        try:
+            import boto3
+            _TOKEN["v"] = boto3.client("ssm", region_name="us-east-1").get_parameter(
+                Name="/justhodl/telegram/bot_token", WithDecryption=True)["Parameter"]["Value"]
+        except Exception as e:
+            print(f"[jhcore.notify] no telegram token: {type(e).__name__}")
+            _TOKEN["v"] = ""
+    return _TOKEN["v"]
 
 
 def telegram(message, chat_id=None, bot_token=None, disable_web_page_preview=True, parse_mode="HTML"):
     """Send a Telegram message. Returns True on success."""
-    token = bot_token or os.environ.get("TELEGRAM_BOT_TOKEN", DEFAULT_BOT_TOKEN)
+    token = bot_token or os.environ.get("TELEGRAM_BOT_TOKEN") or _kept_token()
     chat = chat_id or os.environ.get("TELEGRAM_CHAT_ID", DEFAULT_CHAT_ID)
     if not token or not chat:
         return False

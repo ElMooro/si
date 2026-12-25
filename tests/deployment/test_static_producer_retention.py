@@ -105,7 +105,7 @@ def test_real_retention_sweep_preserves_static_contract_and_archives_eligible_op
         assert (root / 'aws/ops/reports/_lastrun.log').is_file()
         assert hashlib.sha256((root / SOURCE).read_bytes()).hexdigest() == SOURCE_SHA256
         assert SOURCE in git('ls-files').splitlines()
-        archives = list((root / 'aws/ops/_archive').glob('*.tar.gz'))
+        archives = list((root / 'retention-lists').glob('*.tar.gz'))
         assert len(archives) == 1
         with tarfile.open(archives[0]) as archive:
             assert set(archive.getnames()) == {OLD_SOURCE, 'aws/ops/reports/old.json'}
@@ -147,7 +147,7 @@ def test_real_retention_sweep_keeps_what_a_test_names():
             assert (root / kept).is_file(), kept
         for swept in (OLD_SOURCE, report, 'aws/ops/reports/old.json'):
             assert not (root / swept).exists(), swept
-        archives = list((root / 'aws/ops/_archive').glob('*.tar.gz'))
+        archives = list((root / 'retention-lists').glob('*.tar.gz'))
         assert len(archives) == 1
         with tarfile.open(archives[0]) as archive:
             assert set(archive.getnames()) == {OLD_SOURCE, report, 'aws/ops/reports/old.json'}

@@ -1,10 +1,12 @@
 name: ops-retention
 
 # Keeps aws/ops/reports and aws/ops/ran lean: anything not committed within the
-# retention window (default 60 days) is bundled into a single compressed archive
-# under aws/ops/_archive/ and removed as loose files. History is preserved (as the
-# tarball + git history); the loose-file count drops sharply. Touches only aws/ops,
-# so it never triggers deploy-lambdas or run-ops.
+# retention window (default 60 days) is bundled into a single compressed archive,
+# kept in the private bucket under ops-archive/, and removed as loose files. Until
+# 2026-12-25 the packs were committed under aws/ops/_archive/, where nobody saw what
+# was in them; nothing packed goes into this public repository any more. The commit
+# that removes the files is made only after the pack is read back from the bucket.
+# Touches only aws/ops, so it never triggers deploy-lambdas or run-ops.
 # An artifact whose file name a test names (tests/**, aws/lambdas/*/tests) is never
 # swept: the deploy gate loads those by path.
 
@@ -31,6 +33,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0       # full history needed to date files by last commit
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Archive ops artifacts older than the retention window
         run: |
@@ -93,9 +101,9 @@ jobs:
           fi
 
           STAMP=$(date -u +%Y%m%d-%H%M)
-          mkdir -p aws/ops/_archive
-          tar -czf "aws/ops/_archive/ops-artifacts-${STAMP}.tar.gz" -T /tmp/old.txt
-          echo "Archive: aws/ops/_archive/ops-artifacts-${STAMP}.tar.gz ($(du -h aws/ops/_archive/ops-artifacts-${STAMP}.tar.gz | cut -f1))"
+          PACK="/tmp/ops-artifacts-${STAMP}.tar.gz"
+          tar -czf "${PACK}" -T /tmp/old.txt
+          echo "Pack: ops-artifacts-${STAMP}.tar.gz ($(du -h "${PACK}" | cut -f1))"
 
           # Remove the loose files. One path per line: report names under reports/latest/ carry spaces
           # ("ops 4809 -- sp500 ...md"), and default xargs splitting broke the sweep on 2026-10-18 and 10-25
@@ -104,8 +112,11 @@ jobs:
 
           git config user.email raafouis@gmail.com
           git config user.name Khalid
-          git add aws/ops/_archive
-          git commit -q -m "chore(ops-retention): archive ${COUNT} ops artifacts older than ${DAYS}d [skip-deploy]"
+          KEPT="s3://justhodl-ops-private-857687956942/ops-archive/ops-artifacts-${STAMP}.tar.gz"
+          aws s3 cp --only-show-errors --sse AES256 "${PACK}" "${KEPT}"
+          aws s3 cp --only-show-errors "${KEPT}" - | cmp - "${PACK}"
+          echo "The pack is in the private bucket and reads back the same."
+          git commit -q -m "chore(ops-retention): move ${COUNT} ops artifacts to private storage, older than ${DAYS}d [skip-deploy]"
           git pull --rebase -q origin main || true
           git push origin main
           echo "Swept ${COUNT} files. Remaining tracked under aws/ops/{reports,ran}: $(git ls-files aws/ops/reports aws/ops/ran | wc -l)"

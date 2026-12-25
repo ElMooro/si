@@ -23,4 +23,10 @@ This repo is driven autonomously by Claude. Session protocol, in order:
    `python3 scripts/event_graph.py` first (exit 0 = no loop). The deploy gate
    enforces it; runtime guardrails are in `docs/ops/RUNAWAY_GUARDRAILS.md`.
 
+7. **Nothing private in this public repository (Khalid, 2026-12-25).** Run `git config core.hooksPath .githooks`
+   once in every fresh clone: the commit hook refuses keys, passwords and the text of Khalid's brain notes, packed
+   files included (`scripts/check_secrets.py`). Keys live in the parameter store and are read with
+   `aws/shared/managed_secret.py`. Never print a note's text in a report; count notes, or seal the report
+   (`aws/ops/checks/sealed_report.py`). Old ops reports are packed into the private bucket, never into the repo.
+
 Khalid runs nothing locally. Real data only. Audit before building.

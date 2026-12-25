@@ -53,7 +53,12 @@ if __name__ == "__main__":
         import jh_pass  # noqa: F401
         chosen = load(HERE / (sys.argv[2] + ".py"))
         for name, test in chosen:
-            test()
+            if "monkeypatch" in test.__code__.co_varnames[:test.__code__.co_argcount]:      # a test written for pytest; its patches are undone after it
+                import pytest
+                with pytest.MonkeyPatch.context() as patch:
+                    test(monkeypatch=patch)
+            else:
+                test()
         print(f"module tests passed: {len(chosen)}")
         raise SystemExit(0)
     modules = [m for m in sorted(HERE.glob("test_*.py")) if m.stem not in _SKIP]

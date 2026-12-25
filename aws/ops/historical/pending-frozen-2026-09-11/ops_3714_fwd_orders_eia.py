@@ -60,7 +60,7 @@ BUCKET = "justhodl-dashboard-live"
 FWD_KEY = "data/forward-orders.json"
 FWD_FN = "justhodl-forward-orders"
 EIA_FN = "eia-energy-agent"
-EIA_KEY_VALUE = "trvODpgt2GdvBbLeIeVMyaQwsnNFQIYSueoVm4Fl"
+EIA_KEY_VALUE = "REDACTED"
 
 READER_SHAPES = ("by_ticker", "results", "rankings", "top_picks", "all", "scored")
 

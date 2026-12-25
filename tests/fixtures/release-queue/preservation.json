@@ -25,6 +25,10 @@
    [
     "          git commit -q -m \"ops(direct): report from run ${{ github.run_id }} [skip-deploy] [skip-ops]\" || { echo \"nothing to commit\"; exit 0; }\n          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin HEAD:main && break || sleep $((i * 7)); done\n",
     "          git commit -q -m \"ops(direct): report from run ${{ github.run_id }} [skip-deploy] [skip-ops]\" || { echo \"nothing to commit\"; exit 0; }\n          # 2026-10-08 (ops 6497): a script that regenerates a tracked file (engine-manifest.json) left the\n          # checkout dirty, `pull --rebase` refused five times and the run still went green with its report\n          # lost. Discard everything that is not the committed report, and fail loudly if the push never lands.\n          git stash -q -u || true\n          pushed=0\n          for i in 1 2 3 4 5; do\n            if git pull --rebase -q origin main && git push -q origin HEAD:main; then pushed=1; break; fi\n            sleep $((i * 7))\n          done\n          [ \"$pushed\" = 1 ] || { echo \"::error::report commit could not be pushed to main after 5 attempts\"; exit 1; }\n"
+   ],
+   [
+    "          git commit -q -m \"ops(direct): report from run",
+    "          # A report with a key or one of the owner's notes in it stays out of the public repository (2026-12-25).\n          python3 scripts/check_secrets.py --staged --drop || echo \"::warning::a report was left out of the commit: it holds something private\"\n          git commit -q -m \"ops(direct): report from run"
    ]
   ],
   "group": "run-ops-direct"

@@ -36,9 +36,17 @@ _SECRET_QS = re.compile(r"(?i)\b((?:api[_-]?key|apikey|access[_-]?key|token|acce
 _BEARER = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
 
 
+try:  # keys in every provider's format and the owner's notes are blanked too (2026-12-25, scripts/check_secrets.py)
+    sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))
+    from check_secrets import clean as _clean
+except Exception:  # noqa: BLE001 - a script copied out of the repository still reports
+    def _clean(text):
+        return text
+
+
 def scrub(text):
     text = _SECRET_QS.sub(lambda m: m.group(1) + "REDACTED", str(text))
-    return _BEARER.sub(lambda m: m.group(1) + "REDACTED", text)
+    return _clean(_BEARER.sub(lambda m: m.group(1) + "REDACTED", text))
 
 
 class Report:

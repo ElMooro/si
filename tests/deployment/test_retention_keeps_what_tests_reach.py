@@ -53,7 +53,8 @@ def test_an_artifact_an_ops_source_reads_is_kept_when_a_test_names_that_source()
         latest = root / 'aws/ops/reports/latest'
         assert (latest / 'ops_9002_what_the_gate_reads.md').exists(), 'what a test reaches through an ops source must stay loose'
         assert not (latest / 'ops_9003_nobody_reads_this.md').exists() and not (latest / 'ops_9005_only_an_unnamed_op_reads.md').exists()
-        assert len(list((root / 'aws/ops/_archive').glob('ops-artifacts-*.tar.gz'))) == 1
+        assert len(list(lists.glob('ops-artifacts-*.tar.gz'))) == 1
+        assert not (root / 'aws/ops/_archive').exists(), 'no pack goes into the public repository'
 
 
 def test_the_report_the_sweep_took_is_back():

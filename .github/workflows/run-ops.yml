@@ -232,6 +232,8 @@ jobs:
           # that existed only in S3.
           if [ -n "$(git status --porcelain STATE.md aws/ops/reports/ aws/ops/audit/ aws/ops/pending/ aws/ops/ran/ aws/ops/historical/ aws/lambdas/ aws/shared/ config/ "${ROOT_HTML[@]}" "${ROOT_JS[@]}" cloudflare/ 2>/dev/null)" ]; then
             git add STATE.md aws/ops/reports/ aws/ops/audit/ aws/ops/pending/ aws/ops/ran/ aws/ops/historical/ aws/lambdas/ aws/shared/ config/ "${ROOT_HTML[@]}" "${ROOT_JS[@]}" cloudflare/ engine-manifest.json 2>/dev/null || git add STATE.md aws/ops/reports/ aws/ops/audit/ aws/lambdas/
+            # A file with a key or one of the owner's notes in it stays out of the public repository (2026-12-25).
+            python scripts/check_secrets.py --staged --drop || echo "::warning::a file was left out of the commit: it holds something private"
             python scripts/commit_ops_evidence.py --run-id '${{ github.run_id }}' --job-status '${{ job.status }}'
           else
             echo "No changes to commit"

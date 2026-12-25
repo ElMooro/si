@@ -284,7 +284,7 @@ with report("complete_health_monitor") as r:
 
         # Pull token from secrets — note: GH Actions has TELEGRAM_BOT_TOKEN as secret;
         # we want to inject the same value into the Lambda env.
-        # The bot token from memory: 8679881066:AAHTE6TAhDqs0FuUelTL6Ppt1x8ihis1aGs
+        # The bot token from memory: REDACTED
         token = os.environ.get("TELEGRAM_BOT_TOKEN")
         if token:
             env["TELEGRAM_BOT_TOKEN"] = token

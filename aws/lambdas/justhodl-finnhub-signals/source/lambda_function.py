@@ -22,11 +22,12 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 
 import boto3
+from managed_secret import managed_secret
 
 VERSION = "1.0.0"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/finnhub-signals.json"
-FINNHUB = "d8qlt5pr01qrf6e278d0d8qlt5pr01qrf6e278dg"
+FINNHUB = managed_secret(("FINNHUB_KEY",), ("/justhodl/finnhub/api-key",))
 MAX_NAMES = 58
 THROTTLE = 1.05            # ~57/min, under the 60/min free cap
 s3 = boto3.client("s3", region_name="us-east-1")
