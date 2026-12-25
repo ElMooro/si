@@ -158,7 +158,7 @@ check(!errors.length, 'no script errors ' + errors.slice(0, 4).join(' | '));
 // graphics chip) has died on the full one: then the run says so and that step counts as not tried, never as passed.
 let dead = '';
 try {
-  for (const [u, t] of [['downloads.html', 'Downloads'], ['world-curves.html', 'Yield curves']]) {
+  for (const [u, t] of [['downloads.html', 'Downloads'], ['flow-dates.html', 'Flow dates'], ['world-curves.html', 'Yield curves']]) {
     dead = t;
     await call('site', { url: 'https://justhodl.ai/' + u, title: t }); await wait(9000); shot('site-' + u.split('.')[0]);
     check(top().includes('.Site'), 'a page of the site opens inside the app: ' + t); back(); await wait(1500);
