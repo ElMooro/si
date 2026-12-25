@@ -1,0 +1,248 @@
+"""justhodl-moves 1.0.0: what moved in a way it rarely does, anywhere in the system. The first screen of the phone app.
+
+Khalid, 2026-12-25: "I think the app should be about displaying data and moves more than tools. So like economic calendar,
+treasury auctions, repo markets , news. Unusual activity anywhere in the system."
+
+One rule for all kinds (mv_core.py): a move is measured against every other move of the same length in that measure's own record,
+and shown when it is rarer than a bar set per kind (mv_list.py). Each card carries how many readings that rests on, the last time
+it moved as much, and what the S&P 500 did in the month after moves like it, beside any month. That is history, not a forecast:
+the word "pattern" is used only when 20 or more separate cases differ clearly from any month, in the early and the late half.
+
+Reads what the system already keeps, once a day: the private price banks of the risk and asset performance engines (FMP daily
+closes and volume), FRED through the data proxy, Treasury's own auction results (FiscalData, no key), the owner's release record
+(surprise-index) and the fund issuers' share counts (etf-universe). Writes data/moves.json. No paid source, no AI, no signal logged.
+"""
+from __future__ import annotations
+try:  # the site's sign-in door (aws/shared/jh_pass): our own addresses are told who is asking
+    import jh_pass  # noqa: F401
+except Exception:  # noqa: BLE001 - never blocks the engine
+    pass
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timezone
+import gzip
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+
+import mv_core as C
+import mv_list as L
+
+ENGINE, VERSION = "justhodl-moves", "1.0.0"
+BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
+OUT = "data/moves.json"
+PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
+RISK, AP = "risk-engine-bank/v1/%s.json.gz", "asset-performance-bank/v2/%s.json.gz"
+TREASURY = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
+SHOW_DAYS = 10                                 # sessions shown
+UA = "JustHodl-Moves/1.0"
+
+
+def http_json(url, timeout=60, tries=3):
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "gzip"}), timeout=timeout) as r:
+                b = r.read()
+            return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+        except Exception:  # noqa: BLE001
+            if k == tries - 1:
+                raise
+            time.sleep(2 + 3 * k)
+
+
+def read(s3, key):
+    try:
+        b = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+    except Exception:  # noqa: BLE001 - a missing file is a missing measure, named in the output
+        return None
+    return json.loads(gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b)
+
+
+def bank(s3, sym):
+    """Daily rows of one symbol, from whichever private bank reaches further on."""
+    best = []
+    for k in (RISK, AP):
+        d = read(s3, k % urllib.parse.quote(sym, safe=""))
+        r = [x for x in (d or {}).get("rows") or [] if x[1]]
+        if r and (not best or (r[-1][0], len(r)) > (best[-1][0], len(best))):
+            best = r
+    return best
+
+
+def fred(sid):
+    d = http_json(PROXY + "/series?id=" + urllib.parse.quote("fred:" + sid))
+    pts = d.get("obs") or d.get("points") or []
+    out = []
+    for p in pts:
+        t, v = (p[0], p[1]) if isinstance(p, (list, tuple)) else (p.get("date") or p.get("t") or p.get("time"), p.get("value", p.get("v")))
+        if isinstance(t, (int, float)):
+            t = datetime.fromtimestamp(t / (1000 if t > 1e11 else 1), timezone.utc).strftime("%Y-%m-%d")
+        try:
+            out.append((str(t)[:10], float(v)))
+        except (TypeError, ValueError):
+            continue
+    if not out:
+        raise ValueError("no readings")
+    return sorted(dict(out).items())
+
+
+def expiry(d):
+    """The third Friday of March, June, September and December: options and futures run out and funds rebalance, so every
+    stock trades several times its usual volume. Known in advance, so it is no news."""
+    y, m, x = int(d[:4]), int(d[5:7]), int(d[8:10])
+    return m % 3 == 0 and 15 <= x <= 21 and date(y, m, x).weekday() == 4
+
+
+def auctions():
+    q = urllib.parse.urlencode({"fields": "auction_date,security_type,security_term,original_security_term,reopening,inflation_index_security,floating_rate,bid_to_cover_ratio,primary_dealer_accepted,indirect_bidder_accepted,comp_accepted,total_accepted,high_yield,high_investment_rate",
+                                "filter": "auction_date:gte:1998-01-01", "sort": "auction_date", "page[size]": 10000, "page[number]": 1})
+    d = http_json(TREASURY + "?" + q, timeout=90)
+    more = [] if int((d.get("meta") or {}).get("total-pages") or 1) < 2 else http_json(TREASURY + "?" + q.replace("page%5Bnumber%5D=1", "page%5Bnumber%5D=2"), timeout=90)["data"]
+    return d["data"] + more
+
+
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def auction_measures(rows):
+    """Per maturity: bids for each dollar sold, and the part dealers were left with, each against the twelve sales before it."""
+    by = {}
+    for r in rows:
+        if r.get("inflation_index_security") == "Yes" or r.get("floating_rate") == "Yes" or r.get("security_type") not in ("Bill", "Note", "Bond"):
+            continue
+        term = (r.get("security_term") if r["security_type"] == "Bill" else r.get("original_security_term")) or ""
+        if not re.fullmatch(r"(4|6|8|13|17|26|52)-Week|(2|3|5|7|10|20|30)-Year", term):
+            continue
+        sold = num(r.get("comp_accepted")) or num(r.get("total_accepted"))
+        pd = num(r.get("primary_dealer_accepted"))
+        by.setdefault(term, {})[r["auction_date"]] = (num(r.get("bid_to_cover_ratio")), 100 * pd / sold if pd is not None and sold else None, num(r.get("total_accepted")))
+    out = []
+    for term, days in by.items():
+        l = sorted(days.items())
+        for j, (key, what, unit) in enumerate((("btc", "bids per dollar sold", "x"), ("pd", "left with the dealers", "%"))):
+            v = [(d, x[j]) for d, x in l if x[j]]
+            rows_ = [(v[i][0], v[i][1] - C.median([y for _, y in v[i - 12:i]])) for i in range(12, len(v))]
+            if len(rows_) >= 40:
+                out.append({"id": f"auc:{term}:{key}", "term": term, "key": key, "what": what, "unit": unit, "rows": rows_, "raw": dict(v), "size": {d: x[2] for d, x in l}})
+    return out
+
+
+def release_measures(past):
+    out = []
+    for name, rows in (past or {}).items():
+        if re.search(r"Auction|Speech|Mortgage Rate|Baker Hughes|Redbook", name):
+            continue
+        r = [(datetime.fromtimestamp(x[0] / (1000 if x[0] > 1e11 else 1), timezone.utc).strftime("%Y-%m-%d") if isinstance(x[0], (int, float)) else str(x[0])[:10], x[1], x[2]) for x in rows if len(x) > 2 and x[1] is not None and x[2] is not None]
+        if len(r) >= 40:
+            out.append({"id": "rel:" + name, "name": name, "rows": [(d, round(a - e, 6)) for d, a, e in r], "raw": {d: (a, e) for d, a, e in r}})
+    return out
+
+
+def card(m, **k):
+    """What the phone needs, no more."""
+    out = {"id": m["id"], "grp": m["grp"], "name": m["name"], "day": m["day"], "span": m["span"], "x": None if m["span"] == "record" and m["grp"] == "Markets" else round(m["x"], 4), "v": m["v"], "up": m["up"], "unit": m.get("unit", "%"), "one_in": round(m["one_in"]), "n": m["n"], "last": m["last"], "from": m["from"][:4], "spark": m["spark"], "after": m["after"]}
+    if m["grp"] in ("Markets", "Stocks", "Volume"):          # priced by a paid source: the shape of the line leaves the engine, the prices do not
+        out.pop("v")
+        z = next((x for x in m["spark"] if x), None)
+        out["spark"] = [round(100 * x / z, 2) if x is not None else None for x in m["spark"]] if z else []
+    for f in ("sym", "tone", "note", "est"):
+        if m.get(f) is not None:
+            out[f] = m[f]
+    return out
+
+
+def build(src, log=print):
+    """src: everything read (see collect). Pure from here on."""
+    spx = src["markets"]["^GSPC"]
+    after = C.After(spx)
+    days = [r[0] for r in spx][-SHOW_DAYS:]
+    span, moves, seen = [days[0]], [], 0
+
+    def add(spec, rows, **meta):
+        nonlocal seen
+        if not rows:
+            return
+        seen += 1
+        rec = C.records(spec, rows, span[0], after, spec["year"]) if spec.get("year") else []
+        for m in C.find(spec, rows, span, after) + rec:
+            moves.append({**m, **{k: (v(m) if callable(v) else v) for k, v in meta.items()}})
+    for sym, chart, name in L.MARKETS:
+        add({"id": "mkt:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Markets"], "least": 750, "year": 252}, src["markets"].get(sym), grp="Markets", name=name, sym=chart, tone=lambda m: 1 if m["up"] else -1)
+    for sym, rows in src["stocks"].items():
+        add({"id": "stk:" + sym, "kind": "pct", "horizons": L.D, "bar": L.BAR["Stocks"], "least": 750, "floor": 6}, [(r[0], r[1]) for r in rows], grp="Stocks", name=sym, sym=sym, tone=lambda m: 1 if m["up"] else -1)
+        vol = [(r[0], r[2]) for r in rows if len(r) > 2 and r[2] and not expiry(r[0])]
+        if len(vol) > 800:
+            # Shares changing hands against the middle of the 50 sessions before
+            ratio = [(vol[i][0], vol[i][1] / (C.median([x[1] for x in vol[i - 50:i]]) or 1)) for i in ([*range(50, len(vol) - SHOW_DAYS - 5, 3), *range(max(50, len(vol) - SHOW_DAYS - 5), len(vol))])]
+            chg = {rows[i][0]: (rows[i][1] / rows[i - 1][1] - 1) * 100 for i in range(max(1, len(rows) - 15), len(rows))}
+            add({"id": "vol:" + sym, "kind": "level", "horizons": [(0, "volume")], "bar": L.BAR["Volume"] / 3, "least": 250, "mid": 1.0, "floor": 3}, ratio, grp="Volume", name=sym, sym=sym, unit="x", note=lambda m, c=chg: round(c.get(m["day"], 0), 2))
+    for sid, name, grp, kind, spans, k, unit, floor in L.FRED:
+        rows = [(d, round(v * k, 4)) for d, v in src["fred"].get(sid) or []]
+        bad = sid in L.RISES_ARE_BAD
+        add({"id": "fred:" + sid, "kind": kind, "horizons": spans, "bar": L.BAR[grp], "least": 200, "floor": floor, "year": 52 if spans is L.W else 252}, rows, grp=grp, name=name, sym="fred:" + sid, unit=unit, tone=None if grp in L.NO_SIDE else (lambda m, b=bad: (-1 if m["up"] else 1) if b else (1 if m["up"] else -1)))
+    for a in src["auctions"]:
+        add({"id": a["id"], "kind": "level", "horizons": [(0, "auction")], "bar": L.BAR["Auctions"], "least": 40}, a["rows"], grp="Auctions", name=a["term"] + (" bill" if "Week" in a["term"] else " bond" if a["term"] in ("20-Year", "30-Year") else " note") + " auction", unit=a["unit"], note=lambda m, q=a: {"what": q["what"], "got": round(q["raw"][m["day"]], 2), "usual": round(q["raw"][m["day"]] - m["x"], 2), "size": q["size"].get(m["day"])},
+            tone=lambda m, q=a: (1 if m["up"] else -1) * (1 if q["key"] == "btc" else -1))
+    for a in src["releases"]:
+        add({"id": a["id"], "kind": "level", "horizons": [(0, "release")], "bar": L.BAR["Releases"], "least": 40}, a["rows"], grp="Releases", name=a["name"], unit="", est=lambda m, q=a: q["raw"][m["day"]])
+    for f in src["funds"]:
+        add({"id": "flow:" + f["t"], "kind": "level", "horizons": [(0, "week")], "bar": L.BAR["Flows"], "least": 100, "floor": 3.0}, f["rows"], grp="Flows", name=f["name"], sym=f["t"], unit="% of the fund", note=lambda m, q=f: q["usd"].get(m["day"]))
+    got = C.thin(moves, L.MOST)
+    got.sort(key=lambda m: (m["day"], C.score(m)), reverse=True)
+    log(f"{seen} measures, {len(moves)} rare readings, {len(got)} cards")
+    return {"engine": ENGINE, "version": VERSION, "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "as_of": days[-1], "days": days[::-1], "watched": seen, "bars": L.BAR,
+            "how": "Each move is compared with every other move of the same length in that measure's own record. One in 200 means one day in 200 moved as much, that way.", "missing": src.get("missing") or [], "moves": [card(m) for m in got]}
+
+
+def collect(s3, log=print):
+    miss = []
+
+    def safe(name, f, dflt):
+        try:
+            return f()
+        except Exception as e:  # noqa: BLE001 - one source that fails leaves the rest standing, and is named
+            log(f"{name}: {type(e).__name__} {str(e)[:120]}")
+            miss.append(name)
+            return dflt
+    with ThreadPoolExecutor(24) as ex:
+        tiles = [t["t"] for t in (read(s3, "data/market-map.json") or {}).get("tiles") or []]
+        mk = {m[0]: ex.submit(bank, s3, m[0]) for m in L.MARKETS}
+        st = {t: ex.submit(lambda t=t: [r for r in (read(s3, RISK % urllib.parse.quote(t.replace(".", "-"), safe="")) or {}).get("rows") or [] if r[1]]) for t in tiles}
+        fu = {t: ex.submit(read, s3, f"data/etf-universe/f/{t}.json") for t in L.FUNDS}
+        au = ex.submit(safe, "Treasury auctions", auctions, [])
+        pa = ex.submit(safe, "releases", lambda: read(s3, "release-history/us.json.gz"), {})
+        markets = {k: [(r[0], r[1]) for r in f.result()] for k, f in mk.items()}
+        stocks = {k: f.result() for k, f in st.items()}
+        funds = [f.result() for f in fu.values()]
+    with ThreadPoolExecutor(5) as ex:
+        fr = dict(zip([x[0] for x in L.FRED], ex.map(lambda x: safe("fred:" + x[0], lambda: fred(x[0]), []), L.FRED)))
+    fl = []
+    for d in funds:
+        s = [r for r in (d or {}).get("series") or [] if r[1] is not None and r[2] and r[3]]
+        week = [(s[i][0], sum(x[1] for x in s[i - 4:i + 1]), s[i][2] * s[i][3]) for i in range(4, len(s))]
+        if week:
+            fl.append({"t": d["t"], "name": d["name"], "rows": [(a, 100 * f / z) for a, f, z in week], "usd": {a: round(f / 1e6) for a, f, z in week}})
+    miss += [k for k, v in markets.items() if not v] + ([f"{sum(not v for v in stocks.values())} stocks without a record"] if any(not v for v in stocks.values()) else [])
+    return {"markets": markets, "stocks": {k: v for k, v in stocks.items() if v}, "fred": fr, "auctions": auction_measures(au.result()), "releases": release_measures(pa.result()), "funds": fl, "missing": miss}
+
+
+def lambda_handler(event=None, context=None):
+    import boto3
+    from botocore.config import Config
+    s3 = boto3.client("s3", config=Config(max_pool_connections=32))
+    t = time.time()
+    doc = build(collect(s3))
+    if not doc["moves"] and doc["watched"] < 300:
+        raise RuntimeError("too little was read to say anything; the last file stays")
+    doc["took_s"] = round(time.time() - t, 1)
+    if not (event or {}).get("dry"):
+        s3.put_object(Bucket=BUCKET, Key=OUT, Body=json.dumps(doc, separators=(",", ":"), allow_nan=False).encode(), ContentType="application/json", CacheControl="max-age=300")
+    print(json.dumps({"as_of": doc["as_of"], "watched": doc["watched"], "cards": len(doc["moves"]), "missing": doc["missing"], "took_s": doc["took_s"]}))
+    return {"ok": True, "cards": len(doc["moves"]), "doc": doc if (event or {}).get("dry") else None}
