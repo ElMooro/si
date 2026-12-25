@@ -55,6 +55,10 @@ function App() {
   </>;
 }
 // The phone tells the page how much room its bars and the keyboard take.
-on('room', ({ top, bottom, keys }) => { const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); const f = document.activeElement; if (keys && f && /INPUT|TEXTAREA/.test(f.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); });
+// Turned on its side, a phone with three buttons keeps them at the edge, over the page: that strip is left free too.
+let upright = 0, last = null;
+const sides = () => { if (!last) return; const wide = innerWidth > innerHeight; if (!wide) upright = last.bottom; const strip = wide && upright >= 40 && last.bottom < 10 ? upright : 0, left = strip && (screen.orientation || {}).angle === 270, s = document.documentElement.style; s.setProperty('--sl', left ? strip + 'px' : '0px'); s.setProperty('--sr', strip && !left ? strip + 'px' : '0px'); };
+addEventListener('resize', sides);
+on('room', ({ top, bottom, keys }) => { last = { bottom }; sides(); const s = document.documentElement.style; s.setProperty('--st', top + 'px'); s.setProperty('--sb', bottom + 'px'); s.setProperty('--kb', Math.max(0, keys - bottom) + 'px'); const f = document.activeElement; if (keys && f && /INPUT|TEXTAREA/.test(f.tagName)) setTimeout(() => f.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); });
 document.addEventListener('contextmenu', (e) => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 render(<App />, document.getElementById('app'));

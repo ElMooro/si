@@ -34,6 +34,9 @@ const until = async (f, ms, w) => {
 const start = (...a) => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.Main`, ...a);
 const back = () => sh('input keyevent 4');
 
+// a phone with three buttons at the bottom, as his is
+try { sh('cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton'); await wait(3000); } catch (e) { console.log('     three buttons: ' + String(e.message).slice(0, 120)); }
+
 // 1. the file people install
 adb('logcat', '-c');
 console.log(adb('install', '-r', 'out/JustHodl.apk').trim());
@@ -89,6 +92,7 @@ sh(`input swipe ${at(0.3, 0.4)} ${at(0.8, 0.4)} 300`); await wait(900); shot('ch
 await p.evaluate(() => document.querySelector('[aria-label="Full screen"]').click()); await wait(2500); shot('chart-turned');
 check(await p.evaluate(() => innerWidth > innerHeight), 'full screen turns the phone');
 check(await p.evaluate(() => document.querySelector('.plot').getBoundingClientRect().height > innerHeight * 0.55), 'and the chart takes most of it');
+console.log('     turned: ' + await p.evaluate(() => { const g = getComputedStyle(document.documentElement), r = document.querySelector('.plot').getBoundingClientRect(); return JSON.stringify({ sl: g.getPropertyValue('--sl'), sr: g.getPropertyValue('--sr'), left: r.left, right: innerWidth - r.right, angle: screen.orientation.angle }); }));
 back(); await wait(2500);
 check(await p.evaluate(() => innerWidth < innerHeight), 'the back button turns it back');
 await p.evaluate(() => document.querySelector('.ch .sy').click()); await wait(1500);
