@@ -310,9 +310,9 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_17251_symdir_cost_watch.py": {
-   "commit": "d08dcaf01fc10a6b9fdd728950e1b478a2e1df40",
-   "recorded_at": "2026-12-25T20:43:50Z",
-   "run_id": "51844818354",
+   "commit": "2739df25c89a764aad7a6c8a70a45cc10f94bde8",
+   "recorded_at": "2026-12-25T21:13:30Z",
+   "run_id": "51848322675",
    "sha256": "b83c3ebbda753668847c27d57d84ef597c00bbafbcc3d4f19f3bbcd3b0086e13",
    "status": "success"
   },

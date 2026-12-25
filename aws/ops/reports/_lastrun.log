@@ -1,9 +1,9 @@
-executing-against: d08dcaf01fc10a6b9fdd728950e1b478a2e1df40
+executing-against: 2739df25c89a764aad7a6c8a70a45cc10f94bde8
 ops 17251 - the symbol engine since it is back on
-[20:43:50] ✅ strangers at the roads that lead to it: 12 of 12 refused
-[20:43:50] list of a dataset's series: 20 rows
-[20:43:50] since 20:11 UTC, 0.54 h: 1010 runs, $0.036, that is $1.62 a day; longest run 15 s, memory up to 2802 MB
-[20:43:50] throttled 14, errors 0, at most 10.0 copies of 10
-[20:43:50] the guard: stage NORMAL, last look 2026-12-25T20:07, this engine held: False
+[21:13:30] ✅ strangers at the roads that lead to it: 12 of 12 refused
+[21:13:30] list of a dataset's series: 20 rows
+[21:13:30] since 20:11 UTC, 1.03 h: 1636 runs, $0.056, that is $1.31 a day; longest run 15 s, memory up to 2823 MB
+[21:13:30] throttled 18, errors 0, at most 10.0 copies of 10
+[21:13:30] the guard: stage NORMAL, last look 2026-12-25T21:07, this engine held: False
 
 → Report written to aws/ops/reports/latest/ops_17251_symdir_cost_watch.md
