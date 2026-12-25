@@ -2,68 +2,16 @@ name: Phone sign-in return
 on:
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  back:
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.11.1' }
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - name: The released source, holding the test's own keys
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEYS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          JH_VERSION: '15'
-          JH_UI_VERSION: '15'
-        run: |
-          set -euo pipefail
-          git worktree add -q ../old 325bc37d
-          python3 -m pip install -q boto3
-          python3 - <<'P'
-          import sys; sys.path.insert(0, 'aws/ops/checks')
-          import door_browser as d
-          v = d.cookie_value(7200); print('::add-mask::' + v); print('::add-mask::' + d.APP)
-          p = '../old/mobile/android/app/src/main/java/ai/justhodl/app/Keys.java'; s = open(p).read()
-          a = '    static synchronized String get(String name) {\n'; assert a in s
-          s = s.replace(a, a + '        if ("door".equals(name)) return "%s";\n        if ("app".equals(name)) return "%s";\n' % (v, d.APP)); open(p, 'w').write(s)
-          P
-          export JH_COMMUNITY_URL=$(cat aws/lambdas/justhodl-community/.function-url)
-          cd ../old/mobile && npm ci --no-audit --no-fund > /dev/null && node scripts/build.mjs && mkdir -p android/app/src/main/assets && rm -rf android/app/src/main/assets/ui && cp -r dist android/app/src/main/assets/ui
-          export ANDROID_KEYSTORE="$RUNNER_TEMP/app.keystore"; echo "$KEYS" | base64 -d > "$ANDROID_KEYSTORE"; unset KEYS
-          cd android && gradle --no-daemon -q assembleRelease && cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/door.apk"; rm -f "$ANDROID_KEYSTORE"
-      - name: An Android 15 phone
-        timeout-minutes: 12
-        run: |
-          set -euo pipefail
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          S="$ANDROID_HOME/cmdline-tools/latest/bin"; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME" mobile/out/phone
-          "$S/sdkmanager" --install "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" > /tmp/sdk.log 2>&1 < /dev/null || { tail -20 /tmp/sdk.log; exit 1; }
-          echo no | "$S/avdmanager" create avd -n phone -k "system-images;android-35;google_apis;x86_64" -d pixel_7 > /dev/null
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -cores 4 -no-snapshot > /tmp/emu.log 2>&1 &
-          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          for i in $(seq 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done
-      - name: Signed in, with the published update waiting
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          cd mobile && APK="$RUNNER_TEMP/door.apk" timeout 420 node test/signed-in-update.mjs
-      - name: Pictures, encrypted
-        if: always()
-        run: sh mobile/test/seal.sh mobile/out/phone back
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - run: pip install -q boto3 && python3 aws/ops/STAGED/ops_17907_phone_starts.py
