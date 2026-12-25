@@ -30,7 +30,7 @@ function useSlide(ref, key) {
   }, [key]);
 }
 
-export function FeedTab({ on }) {
+export function FeedTab({ on, inner }) {
   const who = useSignal(me), v = useSignal(feedVersion), m = useSignal(member);
   const [sort, setSort] = useStore('feedSort', 'top'), [span, setSpan] = useStore('feedSpan', 'all');
   const [s, set] = useState({ list: null, busy: false, err: null, more: null }), box = useRef(null), run = useRef(0);
@@ -56,7 +56,7 @@ export function FeedTab({ on }) {
   };
   const patch = (id, o) => set((x) => ({ ...x, list: x.list.map((q) => (q.id === id ? { ...q, ...o } : q)) }));
   return <>
-    <div class="top"><h1>Feed</h1>{m && m.owner && JOIN ? <button class="ib" aria-label="Who can join, reports" onClick={() => open(() => <Desk />, { key: 'desk' })}><Icon n="flag" /></button> : null}</div>
+    {inner && !(m && m.owner && JOIN) ? null : <div class="top" style={inner ? 'min-height:0;padding-top:0;padding-bottom:0' : ''}><h1>{inner ? '' : 'Feed'}</h1>{m && m.owner && JOIN ? <button class="ib" aria-label="Who can join, reports" onClick={() => open(() => <Desk />, { key: 'desk' })}><Icon n="flag" /></button> : null}</div>}
     {!who ? <SignCard /> : <>
       <div style="padding:0 var(--pad) 10px"><Seg of={SORT} v={sort} set={setSort} /></div>
       {sort !== 'new' ? <Chips of={SPAN} v={span} set={setSpan} /> : null}

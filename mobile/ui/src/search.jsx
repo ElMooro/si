@@ -1,12 +1,11 @@
-// One search: his watchlist first, then well-known markets, then all 2.1 million series, then the system's pages.
+// One search: his watchlist first, then well-known markets, then all 2.1 million series.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { searchLib } from 'site:search-lib';
-import { Icon, close, Chips, Empty, Top, Skel, Sec } from './lib/ui.jsx';
+import { Icon, open, close, Chips, Empty, Top, Skel, Sec } from './lib/ui.jsx';
 import { get } from './lib/store.js';
-import { doc } from './lib/net.js';
 import { api } from './lib/floor.js';
 import { canon, learn, NAMES, nameOf, shortOf, SPX } from './lib/market.js';
-import { openPage } from './tools.jsx';
+import { openChart } from './chart.jsx';
 import { FED } from './rules.jsx';
 
 const BUCKET = 'https://justhodl-dashboard-live.s3.amazonaws.com/', PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev/';
@@ -14,10 +13,9 @@ const lib = searchLib({ fetch: (u) => fetch(u.startsWith(BUCKET) ? '/_jh/b/' + u
 const CATS = [['', 'All'], ['s', 'Stocks'], ['f', 'Funds'], ['c', 'Crypto'], ['i', 'Indices'], ['u', 'Futures'], ['x', 'Currencies'], ['e', 'Economy'], ['b', 'Bonds']];
 const FIRST = [SPX, 'NVDA', 'AAPL', 'BTC-USD', 'GC=F', '^TNX', 'DX-Y.NYB', '^VIX', 'CL=F', '^NDX'];
 
-export function SearchSheet({ pick, title = 'Search', extra, pages }) {
+export function SearchSheet({ pick, title = 'Search', extra }) {
   const [q, setQ] = useState(''), [cat, setCat] = useState(''), [r, setR] = useState({ rows: [], busy: false }), box = useRef(null), run = useRef(0);
-  const [index, setIndex] = useState(null);
-  useEffect(() => { setTimeout(() => box.current && box.current.focus(), 320); if (pages) doc('data/desktop/app-index.json', { ttl: 3600000 }).then(setIndex, () => {}); }, []);
+  useEffect(() => { setTimeout(() => box.current && box.current.focus(), 320); }, []);
   useEffect(() => {
     const me = ++run.current, s = q.trim();
     if (!s && !cat) { setR({ rows: [], busy: false }); return undefined; }
@@ -28,7 +26,6 @@ export function SearchSheet({ pick, title = 'Search', extra, pages }) {
     return () => clearTimeout(t);
   }, [q, cat]);
   const own = [...new Set([...get('stars', []), ...get('recent', []), ...FIRST])].slice(0, 16), s = q.trim().toLowerCase();
-  const hit = s && index ? index.pages.filter((p) => p.title.toLowerCase().includes(s)).slice(0, 5) : [];
   const near = s && !cat ? [...new Set([...get('stars', []), ...Object.keys(NAMES)])].filter((x) => shortOf(x).toLowerCase().startsWith(s) || (s.length > 2 && nameOf(x).toLowerCase().includes(s))).slice(0, 4) : [];
   const typed = /^[A-Za-z]{1,5}([.-][A-Za-z])?$/.test(q.trim()) ? q.trim().toUpperCase() : '';
   const known = r.rows.some((x) => String(x.sym || '').toUpperCase() === typed);
@@ -38,11 +35,10 @@ export function SearchSheet({ pick, title = 'Search', extra, pages }) {
     <div style="padding:4px 0 10px"><Chips of={CATS} v={cat} set={setCat} /></div>{extra}
     <div class="scroll">
       {!s && !cat ? own.map((x) => <Row key={x} id={x} sym={shortOf(x)} name={nameOf(x)} />) : <>
-        {hit.map((p) => <button class="row" key={p.href} onClick={() => { close(); openPage(p.href, p.title); }}><div class="m"><b>{p.title}</b><small>{p.category || 'Page'}</small></div><Icon n="next" s={17} /></button>)}
         {typed && !known && !near.length && !r.busy ? <Row id={typed} sym={typed} name="Open this ticker" /> : null}
         {near.map((x) => <Row key={'n' + x} id={x} sym={shortOf(x)} name={nameOf(x) || (r.rows.find((y) => canon(y.id) === x) || {}).name || ''} />)}
         {r.rows.filter((x) => !near.includes(canon(x.id))).map((x) => <Row key={x.id} id={x.id} sym={x.sym || x.id} name={x.name} sub={x.src} />)}
-        {!r.busy && !r.rows.length && !hit.length && !typed ? <Empty title={r.err ? 'Search is not answering' : 'Nothing under that name'}><p>{r.err ? 'Check your connection.' : 'Try the company or series name.'}</p></Empty> : null}
+        {!r.busy && !r.rows.length && !typed ? <Empty title={r.err ? 'Search is not answering' : 'Nothing under that name'}><p>{r.err ? 'Check your connection.' : 'Try the company or series name.'}</p></Empty> : null}
       </>}
     </div>
   </>;
@@ -54,3 +50,4 @@ export function OpenList({ pick, title = 'Charts', extra }) {
   const groups = l ? ['Coins', 'Interest rates', 'US economy'].map((g) => [g, l.filter((x) => x.group === g)]).filter((g) => g[1].length) : [];
   return <><Top title={title} />{extra}<div class="scroll">{err ? <Empty title="No answer right now">{err}</Empty> : !l ? <div class="sec"><Skel n={8} /></div> : groups.map(([g, a]) => <Sec title={g} key={g}><div class="card">{a.map((x) => <button class="row" key={x.id} onClick={() => pick(x.id, x.name)}><div class="m"><b>{x.name}</b><small>{x.src}</small></div><Icon n="next" style="width:16px;color:var(--dim)" /></button>)}</div></Sec>)}{l ? <p class="note">{FED}</p> : null}</div></>;
 }
+export const Lens = () => <button class="ib" aria-label="Search" onClick={() => open(() => <SearchSheet title="Any market or series" pick={(s, n) => openChart(s, n)} />, { key: 'search' })}><Icon n="search" /></button>;

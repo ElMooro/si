@@ -75,16 +75,23 @@ await p.evaluate(() => { localStorage.setItem('jh:me', JSON.stringify({ email: '
 if (process.env.SEAT) { await call('keySet', { name: 'floor', value: process.env.SEAT }); await p.evaluate((u) => localStorage.setItem('jh:floorUrl', JSON.stringify(u)), process.env.FLOOR); }
 const t0 = Date.now();
 await p.reload();
-await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'the S&P 500 on Today');
-console.log('     Today with live prices after', Date.now() - t0, 'ms');
-await wait(5000); shot('today');
-const tab = (t) => p.evaluate((x) => [...document.querySelectorAll('nav.bar button')].find((b) => b.innerText.trim() === x).click(), t);
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'the S&P 500 on Moves');
+console.log('     Moves with live prices after', Date.now() - t0, 'ms');
+await until(() => p.evaluate(() => document.querySelectorAll('.mvc').length > 0), 25000, 'the rare moves'); await wait(3000); shot('moves');
+// The chart and the feed are reached from inside the five tabs.
+const tab = (t) => p.evaluate((x) => (x === 'Chart' || x === 'Feed' ? window.__go(x.toLowerCase()) : window.__go({ Calendar: 'cal' }[x] || x.toLowerCase())), t);
 await tab('Calendar'); await until(() => p.evaluate(() => document.querySelectorAll('.rel').length > 5), 25000, 'the calendar'); await wait(1200); shot('calendar');
 check(await p.evaluate(() => /7:30 AM/.test(document.querySelector('.scroller').innerText)), 'the calendar speaks Chicago time');
 await p.evaluate(() => document.querySelector('.rel').click()); await wait(3500); shot('release');
 back(); await wait(900);
 check(await p.evaluate(() => !document.querySelector('.sheet') && document.querySelector('nav.bar .on').innerText.trim() === 'Calendar'), 'back closes the release and stays on the calendar');
-await tab('Chart'); await wait(6000); shot('chart');
+await tab('Money'); await until(() => p.evaluate(() => document.querySelectorAll('.sale').length > 1), 25000, 'the auctions'); await wait(1200); shot('money');
+await tab('News'); await until(() => p.evaluate(() => document.querySelectorAll('.hl').length > 5), 40000, 'the headlines'); await wait(2000); shot('news');
+await tab('Share'); await until(() => p.evaluate(() => document.querySelectorAll('.rp').length > 5), 25000, 'the charts ready to post');
+await p.evaluate(() => document.querySelector('.rp').click()); await until(() => p.evaluate(() => !!document.querySelector('.sheet img.shot')), 15000, 'a picture to post'); await wait(800); shot('post');
+await p.evaluate(() => document.querySelector('.sheet .btn.gold').click()); await wait(3000); shot('post-where');
+check(/Chooser|Resolver|intentresolver/i.test(top()), "Post opens the phone's share list"); back(); await wait(1200); back(); await wait(900);
+await tab('Moves'); await wait(800); await tab('Chart'); await wait(6000); shot('chart');
 check(await p.evaluate(() => !document.querySelector('.plot .wait')), 'the chart draws');
 const [bx, by, bw, bh, d] = await p.evaluate(() => { const r = document.querySelector('.plot').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, devicePixelRatio]; });
 const at = (x, y) => `${Math.round((bx + bw * x) * d)} ${Math.round((by + bh * y) * d)}`;
@@ -102,7 +109,7 @@ sh('input tap ' + await mid('.find input')); await wait(1500); sh('input text NV
 check(await p.evaluate(() => /NVIDIA/i.test(document.querySelector('.sheet').innerText)), 'typing finds NVIDIA');
 await p.evaluate(() => [...document.querySelectorAll('.sheet .row')].find((r) => /NVDA/.test(r.innerText)).click()); await wait(5000); shot('nvda');
 back(); await wait(1200);
-check(await p.evaluate(() => document.querySelector('nav.bar .on').innerText.trim() === 'Today'), 'back goes to Today');
+check(await p.evaluate(() => document.querySelector('nav.bar .on').innerText.trim() === 'Moves'), 'back goes to Moves');
 check(top().includes('.Main'), 'and the app is still in front');
 
 // 4. sharing
@@ -144,17 +151,17 @@ check(top().includes('.Main'), 'the way back from the sign-in reaches the app');
 
 // 5b. large words, as set in the phone's own settings: nothing is cut off at the side and nothing stands on something else
 sh('settings put system font_scale 1.3'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
-await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'Today in large words');
+await until(() => p.evaluate(() => /^\d,\d{3}\./.test((document.querySelector('.hero .v') || {}).innerText || '')), 45000, 'Moves in large words');
 const cut = () => p.evaluate(() => { const o = []; for (const e of document.querySelectorAll('.tab.on *, nav.bar *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > innerWidth + 2 && !e.closest('.hs,.strip,.pens,svg,canvas,.lw')) o.push(e.className + ' ' + Math.round(r.right)); } for (const e of document.querySelectorAll('.tab.on button b, nav.bar span, .rng button, .pills button, .kit span, .fig b')) if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).textOverflow !== 'ellipsis' && getComputedStyle(e).display !== 'inline') o.push('cut: ' + e.innerText.slice(0, 20)); return o.slice(0, 6); });
-for (const t of ['Today', 'Calendar', 'Chart', 'Feed', 'More']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
+for (const t of ['Moves', 'Calendar', 'Money', 'News', 'Share', 'Chart']) { await tab(t); await wait(t === 'Chart' ? 5000 : 2500); shot('large-' + t.toLowerCase()); const c = await cut(); check(!c.length, `large words: ${t} fits ${c.join(' | ')}`); }
 sh('settings put system font_scale 1.0'); await wait(1500); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(6000); p = await page();
 
 // 6. no signal, then a newer file over the old one
-await tab('Today'); await wait(3000);
+await tab('Moves'); await wait(3000);
 sh('cmd connectivity airplane-mode enable'); await wait(3000); sh(`am force-stop ${APP}`); await wait(800); start(); await wait(7000);
 p = await page();
-await until(() => p.evaluate(() => /\d+ up/.test((document.querySelector('.breadth') || {}).innerText || '')), 30000, 'Today without a signal'); await wait(3000); shot('no-signal');
-check(await p.evaluate(() => document.querySelectorAll('.meter .g').length >= 3 && !!document.querySelector('.line canvas') && /^\d,\d{3}\./.test(document.querySelector('.hero .v').innerText)), 'without a signal the last figures stay on screen');
+await until(() => p.evaluate(() => document.querySelectorAll('.mvc').length > 0), 30000, 'Moves without a signal'); await wait(3000); shot('no-signal');
+check(await p.evaluate(() => document.querySelectorAll('.usl').length >= 3 && !!document.querySelector('.line canvas') && /^\d,\d{3}\./.test(document.querySelector('.hero .v').innerText)), 'without a signal the last figures stay on screen');
 await tab('Calendar'); await wait(2500); shot('no-signal-calendar');
 check(await p.evaluate(() => document.querySelectorAll('.rel').length > 5), 'the calendar too');
 sh('cmd connectivity airplane-mode disable'); await wait(4000);
@@ -168,7 +175,7 @@ if (process.env.GUEST) {
   await p.evaluate(([m, w]) => { for (const [l, v] of [['E-mail', m], ['Password', w]]) { const i = document.querySelector(`[aria-label="${l}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } }, [process.env.GUEST, process.env.GUEST_WORD]); await wait(500);
   await press('Sign in');
   await until(() => says('Not open yet'), 25000, 'the closed feed after a real sign-in'); await wait(800); shot('somebody-else');
-  check(await p.evaluate(() => [...document.querySelectorAll('nav.bar button')].map((b) => b.innerText.trim()).join() === 'Chart,Feed,You'), 'somebody else who signs in sees no page of the system');
+  check(await p.evaluate(() => [...document.querySelectorAll('nav.bar button')].map((b) => b.innerText.trim()).join() === 'Feed,Chart,You'), 'somebody else who signs in sees no page of the system');
 }
 const mem = /TOTAL PSS:\s+(\d+)/.exec(sh(`dumpsys meminfo ${APP}`));
 console.log('     memory', mem ? Math.round(mem[1] / 1024) + ' MB' : '?');

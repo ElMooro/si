@@ -1,0 +1,18 @@
+// The day in a minute: a few cards, each one thing that happened. Pure, tested in test/moves.test.mjs.
+import { against, rare, size, what, nameIn, dayName, chgText } from './moves.js';
+import { auctionWord, billions, repoWord } from './cash.js';
+import * as E from './econ.js';
+const p = (v, d = 1) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(d)}%`, side = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
+export function minute({ band, moves, money, list, now = Date.now(), today, open }) {
+  const out = [], l = against(band), spx = l.find((x) => x.sym === '^GSPC'), rest = l.filter((x) => x.sym !== '^GSPC'), far = rest[0], loud = rest.filter((x) => Math.abs(x.z) >= 2).length;
+  if (spx) out.push({ id: 'spx', k: 'S&P 500', big: p(spx.chg, 2), tone: side(spx.chg), t: Math.abs(spx.z) >= 2 ? `A big day: ${Math.abs(spx.z).toFixed(1)} times its usual move.` : Math.abs(spx.z) >= 1 ? 'More than its usual day.' : 'An ordinary day.', sub: loud ? `${loud} of ${l.length} markets moved at least twice their usual day.` : `Nothing out of the ordinary in the other ${rest.length} markets.`, go: { sym: '^GSPC' } });
+  if (far && Math.abs(far.z) >= 1) out.push({ id: 'far', k: 'Furthest from its usual day', big: `${far.label} ${chgText(far, 1)}`, tone: side(far.chg), t: `${Math.abs(far.z).toFixed(1)} times what it usually moves in a day.`, go: { sym: far.sym } });
+  const days = [...new Set(((moves && moves.moves) || []).map((m) => m.day))].sort().reverse(), fresh = days[0] && Date.parse(today) - Date.parse(days[0]) <= 4 * 864e5 ? moves.moves.filter((m) => m.day === days[0]) : [];
+  for (const m of fresh.slice(0, 2)) out.push({ id: 'm:' + m.id, k: `Rare move, ${dayName(m.day, today).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}`, big: nameIn(m), tone: m.tone || 0, t: `${size(m)}${m.grp === 'Releases' ? ',' : ''} ${what(m)}.`, sub: `${rare(m)}.`, spark: m.spark, go: { move: m } });
+  const shown = (list || []).filter((r) => r.c === 'US' && r.out && r.at <= now && now - r.at < 30 * 36e5 && r.rows[0].a != null && r.rows[0].e != null).sort((a, b) => b.key - a.key || b.i - a.i)[0];
+  if (shown) { const x = shown.rows[0], w = E.against(x); out.push({ id: 'rel', k: `Out ${E.dayWord(E.dayKey(shown.at), now).toLowerCase() || 'last'}`, big: `${shown.title}: ${E.show(x.a, x.unit)}`, tone: w && w.c === 'up' ? 1 : w && w.c === 'dn' ? -1 : 0, t: `${w ? w.t : 'Out'}. The forecast was ${E.show(x.e, x.unit)}${E.show(x.p, x.unit) ? `, and it was ${E.show(x.p, x.unit)} the time before` : ''}.`, go: { release: shown } }); }
+  const a = money && money.auctions.recent[0]; if (a && Date.parse(today) - Date.parse(a.d) <= 2 * 864e5) out.push({ id: 'auc', k: `Treasury auction, ${dayName(a.d, today).replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase())}`, big: `${billions(a.size)} of ${a.t.replace(/-([WYD])/, (m) => m.toLowerCase())} debt`, tone: a.rank == null ? 0 : a.rank >= 65 ? 1 : a.rank <= 25 ? -1 : 0, t: `${auctionWord(a)}.`, sub: `${a.btc.toFixed(2)} bids for each dollar sold, usually ${a.btc0.toFixed(2)}.`, go: { tab: 'money' } });
+  if (money && money.repo.sofr.length) { const w = repoWord(money.repo).text, v = money.repo.sofr[money.repo.sofr.length - 1][1]; out.push({ id: 'repo', k: 'Cash overnight', big: `${v.toFixed(2)}%`, tone: /short|tight/.test(w) ? -1 : 0, t: w, go: { tab: 'money' } }); }
+  const nx = E.nextKey(list || [], now); if (nx) { const x = nx.rows[0], k = E.dayKey(nx.at); out.push({ id: 'next', k: 'Next to watch', big: nx.title, tone: 0, t: `${E.dayWord(k, now) || E.longDay(k)}, ${E.hour(nx.at)} Central.${x.e != null ? ` Expected ${E.show(x.e, x.unit)}, before ${E.show(x.p, x.unit)}.` : ''}`, go: { release: nx } }); }
+  return { title: open ? 'The day so far' : 'The day in a minute', cards: out };
+}

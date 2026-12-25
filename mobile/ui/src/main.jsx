@@ -1,8 +1,9 @@
-// JustHodl on the phone: five tabs and whatever is open on top of them.
+// JustHodl on the phone: five tabs of data (Khalid, 2026-12-25: "about displaying data and moves more than tools") and whatever is
+// open on top of them. The chart is a screen of its own behind them: every market in the app opens it, back returns.
 import { Component, render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import './style.css';
-import { Icon, Stack, Toast, Empty, stack, close } from './lib/ui.jsx';
+import { Icon, Stack, Toast, Empty, stack, close, page } from './lib/ui.jsx';
 import { native, buzz, on } from './lib/native.js';
 import { useSignal, useStore } from './lib/store.js';
 import { useLive } from './lib/market.js';
@@ -10,16 +11,20 @@ import { me, owns } from './lib/auth.js';
 import { whoami } from './lib/floor.js';
 import { at as place, note } from './lib/trace.js';
 import { again, start } from './lib/renew.js';
-import { TodayTab } from './today.jsx';
+import { MovesTab } from './moves.jsx';
+import { MoneyTab } from './money.jsx';
+import { NewsTab } from './news.jsx';
+import { ShareTab } from './share.jsx';
 import { CalendarTab } from './calendar.jsx';
 import { ChartTab, onTab, openChart, symbol } from './chart.jsx';
-import { FeedTab } from './feed.jsx';
-import { MoreTab } from './tools.jsx';
-import { YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx';
+import { You, YouTab, Welcome, saveAlerts, alertsList, checkAlerts } from './you.jsx';
 
-const TABS = [['today', 'today', 'Today', TodayTab], ['cal', 'cal', 'Calendar', CalendarTab], ['chart', 'chart', 'Chart', ChartTab], ['feed', 'floor', 'Feed', FeedTab], ['more', 'more', 'More', MoreTab], ['you', 'you', 'You', YouTab]];
+const TABS = [['moves', 'moves', 'Moves', MovesTab], ['cal', 'cal', 'Calendar', CalendarTab], ['money', 'money', 'Money', MoneyTab], ['news', 'news', 'News', NewsTab], ['share', 'share', 'Share', ShareTab], ['chart', 'chart', 'Chart', ChartTab], ['you', 'you', 'You', YouTab]];
+const MINE = ['moves', 'cal', 'money', 'news', 'share'], THEIRS = ['share', 'chart', 'you'];   // the buttons of the owner, of a member
+const OLD = { today: 'moves', more: 'moves', tools: 'moves', feed: 'share' };                  // names a notice or an older link may still use
 const PANE = { chart: ' fixed', cal: ' pane' };
 const same = again();           // the tab he was on when new screens took over
+const account = () => page('Account', <You inPage />, { key: 'you' });
 let trail = [];                 // where a chart was opened from, so "back" goes there and not home
 
 // One screen that stumbles does not take the app with it.
@@ -29,14 +34,14 @@ class Safe extends Component {
   render() { return this.state.bad ? <Empty title="This screen stumbled"><p>It's been noted.</p><button class="btn line" style="margin-top:18px" onClick={() => this.setState({ bad: false })}>Open it again</button></Empty> : this.props.children; }
 }
 function App() {
-  const who = useSignal(me), all = owns(), home = all ? 'today' : 'feed', tabs = TABS.filter(([k]) => (all ? k !== 'you' : ['feed', 'chart', 'you'].includes(k)));
+  const who = useSignal(me), all = owns(), home = all ? 'moves' : 'share', keys = all ? MINE : THEIRS, tabs = TABS.filter(([k]) => keys.includes(k) || k === 'chart');
   const first = tabs.some(([k]) => k === same) ? same : home, begun = useRef(false);
   const [tab, setTab] = useState(first), [been, setBeen] = useState({ [first]: 1 }), [al] = useStore('alerts', []);
   const live = useLive(al.filter((a) => !a.hit).map((a) => a.sym));
   useEffect(() => { checkAlerts(); }, [[...live.values()].map((q) => q.px).join()]);
   const show = (t) => { setBeen((b) => ({ ...b, [t]: 1 })); setTab(t); };
   const clear = () => { const l = stack.value; stack.set([]); for (const s of l) if (s.onClose) s.onClose(); trail = []; };
-  const go = (t) => { clear(); show(t); };
+  const go = (t) => { const from = tab; clear(); if (t === 'chart' && from !== 'chart') trail.push({ tab: from, up: [] }); show(OLD[t] || t); };
   const toChart = (_, was) => { const up = stack.value.filter((s) => !s.away).map((s) => s.id); if (tab !== 'chart' || up.length) { trail.push({ tab, up, sym: was }); trail = trail.slice(-12); stack.set((l) => l.map((s) => (up.includes(s.id) ? { ...s, away: true } : s))); } show('chart'); };
   window.__go = go; window.__tab = () => tab; onTab(toChart); place.tab = tab;
   window.__home = () => {
@@ -44,17 +49,18 @@ function App() {
     if (t) { if (t.sym) symbol.set(t.sym); stack.set((l) => l.map((s) => (t.up.includes(s.id) ? { ...s, away: false } : s))); show(t.tab); } else if (who && tab !== home) go(home); else native('leave').catch(() => {});
   };
   useEffect(() => { if (who) whoami().catch(() => {}); }, [who && who.email]);
+  useEffect(() => { if (all && !localStorage.getItem('jh:sym')) symbol.set('^GSPC'); }, [all]);          // the owner's first chart is the S&P 500
   useEffect(() => { if (who && (begun.current || !same)) go(home); begun.current = true; }, [who && who.role]);
   useEffect(() => {
     start();
     saveAlerts(alertsList());
     native('ready').catch(() => {});
-    return on('open', (a) => { if (a && a.sym) openChart(a.sym); else if (a && a.tab) go({ tools: 'more', you: all ? 'more' : 'you' }[a.tab] || a.tab); });
+    return on('open', (a) => { if (a && a.sym) openChart(a.sym); else if (a && a.tab === 'you' && all) account(); else if (a && a.tab) go(a.tab); });
   }, []);
   if (!who) return <><Welcome /><Stack /><Toast /></>;
   return <>
-    {tabs.map(([k, , , T]) => (been[k] ? <main key={k} class={'tab' + (tab === k ? ' on' : '') + (PANE[k] || '')}><Safe><T on={tab === k} /></Safe></main> : null))}
-    <nav class="bar">{tabs.map(([k, i, l]) => <button key={k} class={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { buzz(); if (tab === k) { clear(); const el = document.querySelector('.tab.on .scroller') || document.querySelector('.tab.on'); if (el && k !== 'cal') el.scrollTo({ top: 0, behavior: 'smooth' }); } else go(k); }}><Icon n={i} /><span>{l}</span></button>)}</nav>
+    {tabs.map(([k, , , T]) => (been[k] ? <main key={k} class={'tab' + (tab === k ? ' on' : '') + (PANE[k] || '')}><Safe><T on={tab === k} account={account} /></Safe></main> : null))}
+    <nav class="bar" hidden={all && tab === 'chart'}>{tabs.filter(([k]) => keys.includes(k)).map(([k, i, l]) => <button key={k} class={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => { buzz(); if (tab === k) { clear(); const el = document.querySelector('.tab.on .scroller') || document.querySelector('.tab.on'); if (el && k !== 'cal') el.scrollTo({ top: 0, behavior: 'smooth' }); } else go(k); }}><Icon n={!all && k === 'share' ? 'floor' : i} /><span>{!all && k === 'share' ? 'Feed' : l}</span></button>)}</nav>
     <Safe><Stack /></Safe><Toast />
   </>;
 }
