@@ -1,5 +1,5 @@
-executing-against: cc35a1f4c63ad3ee08b8f40204b0502e3cc550ff
-ops 17240 - what the owner's app gets while the symbol engine is held (read only)
-[16:31:14] ✅ read only
+executing-against: 06d3536b6c1c985949e70d7bc07c3541bb331670
+ops 17242 - who costs what (read only)
+[16:43:08] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_17240_what_fails_while_held.md
+→ Report written to aws/ops/reports/latest/ops_17242_who_costs_what.md
