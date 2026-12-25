@@ -7840,6 +7840,13 @@
    "run_id": "51441161964",
    "sha256": "a12ac293da9cc96741514f109d6b6dd52e8468a94917da71fbfecf41db3aa5dc",
    "status": "success"
+  },
+  "aws/ops/ran/ops_16025_was_the_computer_allowed.py": {
+   "commit": "1c1c68bffb494fca21b9c8fe86fb6bcffaeaa9dd",
+   "recorded_at": "2026-12-25T17:42:09Z",
+   "run_id": "51823304902",
+   "sha256": "5803d0d01d68566fcdc8ab38d9552205489f30e1e16db904f14874fd70d50878",
+   "status": "success"
   }
  },
  "schema": "ops-ledger.v1"

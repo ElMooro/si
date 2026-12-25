@@ -1,7 +1,4 @@
-executing-against: 3428fa375aaf4d7c28fd875a58ea75791fcded8a
-ops 17221 - old research files to cheaper storage
-[17:19:46] to move: 3,655 files, 119 GB; $0.04 once; saves about $1.24 a month after 30 days and up to $2.26 after 90
-[17:19:47] rules before 28, now 38; ours 10 of 10; older rules changed or missing: none
-[17:19:47] ✅ AWS moves the files over the next day or two; nothing is deleted
+executing-against: 1c1c68bffb494fca21b9c8fe86fb6bcffaeaa9dd
+[17:42:09] read, sealed; nothing changed
 
-→ Report written to aws/ops/reports/latest/ops_17248_old_bank_files.md
+→ Report written to aws/ops/reports/latest/ops_16025_was_the_computer_allowed.md
