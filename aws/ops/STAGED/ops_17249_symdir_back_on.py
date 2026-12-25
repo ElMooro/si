@@ -52,8 +52,9 @@ def main():
     import jh_pass
     import sealed_report
     from ops_report import report
-    lam, v1, v2, ssm, s3 = (boto3.client(n, region_name="us-east-1") for n in ("lambda", "apigateway", "apigatewayv2", "ssm", "s3"))
     from botocore.config import Config
+    calm = Config(retries={"max_attempts": 12, "mode": "adaptive"})
+    lam, v1, v2, ssm, s3 = (boto3.client(n, region_name="us-east-1", config=calm) for n in ("lambda", "apigateway", "apigatewayv2", "ssm", "s3"))
     slow = boto3.client("lambda", region_name="us-east-1", config=Config(read_timeout=300, retries={"max_attempts": 0}))
     out, bad = {"stranger_front": [], "stranger_own": [], "ours": []}, []
 
@@ -94,7 +95,8 @@ def main():
                 ways.append(["gateway v2", a["ApiId"]])
                 urls.append(a["ApiEndpoint"].replace("wss:", "https:"))
         for a in (x for p in v1.get_paginator("get_rest_apis").paginate() for x in p["items"]):
-            for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"]) for y in p["items"]):
+            time.sleep(0.7)
+            for x in (y for p in v1.get_paginator("get_resources").paginate(restApiId=a["id"], embed=["methods"], PaginationConfig={"PageSize": 500}) for y in p["items"]):
                 if FN in json.dumps(x.get("resourceMethods", {}), default=str):
                     ways.append(["gateway v1", a["id"], x["path"]])
                     urls += ["https://%s.execute-api.us-east-1.amazonaws.com/%s%s" % (a["id"], s["stageName"], x["path"]) for s in v1.get_stages(restApiId=a["id"])["item"]]
