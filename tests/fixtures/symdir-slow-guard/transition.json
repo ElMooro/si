@@ -1,0 +1,32 @@
+{
+ "changes": {
+  "aws/lambdas/justhodl-symdir/tests/run_tests.py": {
+   "before_sha256": "f621934ffb80cc667e400b94c98288e15e1238c9e41582338f44929a739db337",
+   "after_sha256": "681b6306f8ba0c29c5ad663a78bbab441a88b4c4b22caacc4564b9dc24ec4f7e",
+   "replacements": [
+    {
+     "before": "import test_regional_macro,test_regional_surveys,test_regional_fed_originals,test_regional_fed,test_regional_fed_parser,test_regional_fed_integration,test_defillama_originals,test_defillama_tvl,test_defillama_integration,test_cboe_migration,test_cboe_index,test_cboe_integration,test_imf_series,test_imf_integration,test_census_additional,test_census_series,test_census_integration,test_oecd_additional,test_oecd_additional_integration,test_oecd_series,test_oecd_integration,test_bis_fx_series,test_bis_fx_cross,test_bis_fx_integration,test_reviewed_symbol_config,test_market_identity,test_bis_policy_series,test_bis_policy_integration,test_cftc_series,test_cftc_integration,test_universal_provider_search,test_warehouse_routing,test_directory_identity,test_directory_native,test_directory_index,test_warehouse_cache,test_directory_publication,test_directory_resident,test_free_lanes_fred,test_free_lanes_alias,test_free_lanes_direct,test_free_lanes_kinds2,test_free_lanes_coinshare,test_free_lanes_accum,test_free_lanes_sdmx,test_free_lanes_cmc_topn,test_free_lanes_breadth_synonyms,test_free_lanes_econ_calendar,test_std_names\n",
+     "after": "import test_regional_macro,test_regional_surveys,test_regional_fed_originals,test_regional_fed,test_regional_fed_parser,test_regional_fed_integration,test_defillama_originals,test_defillama_tvl,test_defillama_integration,test_cboe_migration,test_cboe_index,test_cboe_integration,test_imf_series,test_imf_integration,test_census_additional,test_census_series,test_census_integration,test_oecd_additional,test_oecd_additional_integration,test_oecd_series,test_oecd_integration,test_bis_fx_series,test_bis_fx_cross,test_bis_fx_integration,test_reviewed_symbol_config,test_market_identity,test_bis_policy_series,test_bis_policy_integration,test_cftc_series,test_cftc_integration,test_universal_provider_search,test_warehouse_routing,test_directory_identity,test_directory_native,test_directory_index,test_warehouse_cache,test_directory_publication,test_directory_resident,test_free_lanes_fred,test_free_lanes_alias,test_free_lanes_direct,test_free_lanes_kinds2,test_free_lanes_coinshare,test_free_lanes_accum,test_free_lanes_sdmx,test_free_lanes_cmc_topn,test_free_lanes_breadth_synonyms,test_free_lanes_econ_calendar,test_std_names,test_slow_guard\n"
+    },
+    {
+     "before": "for module in (test_regional_macro,test_regional_surveys,test_regional_fed_originals,test_regional_fed,test_regional_fed_parser,test_regional_fed_integration,test_defillama_originals,test_defillama_tvl,test_defillama_integration,test_cboe_migration,test_cboe_index,test_cboe_integration,test_imf_series,test_imf_integration,test_census_additional,test_census_series,test_census_integration,test_oecd_additional,test_oecd_additional_integration,test_oecd_series,test_oecd_integration,test_bis_fx_series,test_bis_fx_cross,test_bis_fx_integration,test_reviewed_symbol_config,test_market_identity,test_bis_policy_series,test_bis_policy_integration,test_cftc_series,test_cftc_integration,test_universal_provider_search,test_warehouse_routing,test_directory_identity,test_directory_native,test_directory_index,test_warehouse_cache,test_directory_publication,test_directory_resident,test_free_lanes_fred,test_free_lanes_alias,test_free_lanes_direct,test_free_lanes_kinds2,test_free_lanes_coinshare,test_free_lanes_accum,test_free_lanes_sdmx,test_free_lanes_cmc_topn,test_free_lanes_breadth_synonyms,test_free_lanes_econ_calendar,test_std_names):\n",
+     "after": "for module in (test_regional_macro,test_regional_surveys,test_regional_fed_originals,test_regional_fed,test_regional_fed_parser,test_regional_fed_integration,test_defillama_originals,test_defillama_tvl,test_defillama_integration,test_cboe_migration,test_cboe_index,test_cboe_integration,test_imf_series,test_imf_integration,test_census_additional,test_census_series,test_census_integration,test_oecd_additional,test_oecd_additional_integration,test_oecd_series,test_oecd_integration,test_bis_fx_series,test_bis_fx_cross,test_bis_fx_integration,test_reviewed_symbol_config,test_market_identity,test_bis_policy_series,test_bis_policy_integration,test_cftc_series,test_cftc_integration,test_universal_provider_search,test_warehouse_routing,test_directory_identity,test_directory_native,test_directory_index,test_warehouse_cache,test_directory_publication,test_directory_resident,test_free_lanes_fred,test_free_lanes_alias,test_free_lanes_direct,test_free_lanes_kinds2,test_free_lanes_coinshare,test_free_lanes_accum,test_free_lanes_sdmx,test_free_lanes_cmc_topn,test_free_lanes_breadth_synonyms,test_free_lanes_econ_calendar,test_std_names,test_slow_guard):\n"
+    }
+   ]
+  },
+  "aws/lambdas/justhodl-symdir/source/lists_door.py": {
+   "before_sha256": "c275d8a87362ea7803d12f4869524142a10d8fdfcaaaf9fb054bb38aca1af4b2",
+   "after_sha256": "c27ea64900201d6e21c772d48c9188319a8f3ba9a1181778e52db01697352d7b",
+   "replacements": [
+    {
+     "before": "import lambda_function  # noqa: E402\n",
+     "after": "import lambda_function  # noqa: E402\nnote = None\n"
+    },
+    {
+     "before": "except Exception:  # noqa: BLE001 - counting who asks is optional\n    note = None\n",
+     "after": "    import slow_guard                                   # 2026-12-25: no lookup runs for minutes, no failed one is repeated at once\n    slow_guard.install(lambda_function)\nexcept Exception as _exc:  # noqa: BLE001 - the engine starts whatever happens here\n    print(\"[lists-door] the count or the limits are not in place: %s\" % str(_exc)[:120])\n"
+    }
+   ]
+  }
+ }
+}
