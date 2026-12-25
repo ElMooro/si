@@ -4,15 +4,17 @@
 // Answers are kept on the phone: with no signal the last copy is given, marked X-JH-Stale.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { note } from './trace.js';
+import { mend } from './auth.js';
 
 const mem = new Map();      // path -> { at, doc, p, stale }
 export const online = { ok: true };
 const quiet = (url, e, t0) => { if (!navigator.onLine) return; note('read', `${url.replace(/^\/_jh\//, '').split('&')[0].slice(0, 90)} ${e.status || e.name || ''} after ${Math.round((Date.now() - t0) / 1000)} s`); };
 
-async function ask(url, ms = 15000) {
+async function ask(url, ms = 15000, once = false) {
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), ms), t0 = Date.now();
   try {
     const r = await fetch(url, { signal: stop.signal });
+    if (r.status === 401 && !once && await mend()) { clearTimeout(t); return await ask(url, ms, true); }
     if (!r.ok) { const e = new Error('status ' + r.status); e.status = r.status; throw e; }
     const buf = await r.arrayBuffer(), b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
     // some banked files are stored packed

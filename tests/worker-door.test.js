@@ -129,6 +129,13 @@ test('the pass and the service role are let through; watching refuses nobody', a
   assert.equal(new Set([k.key, k.pass, k.bucket]).size, 3); assert.equal(k.second, null);
 });
 
+test('the phone app gets its own updates without a sign-in, and nothing beside them', async (t) => {
+  world(t); const door = (await load('justhodl-door')).default, e = env({ 'door:mode': 'on' }), go = (p, h = APP) => { globalThis.__jhDoor = undefined; return door.fetch(new Request(SITE + p, { headers: h }), e); };
+  for (const p of ['latest.json', 'ui-31.json']) assert.equal((await go('/_door/b/data/desktop/phone/' + p)).status, 200, p);
+  for (const p of ['/_door/b/data/desktop/phone/../../report.json', '/_door/b/data/desktop/phone/x.json', '/_door/b/data/report.json', '/_door/b/data/desktop/phone/latest.json?versionId=1', '/_door/p/data/desktop/phone/latest.json']) assert.equal((await go(p)).status, 401, p);
+  assert.equal((await go('/_door/b/data/desktop/phone/latest.json', {})).status, 404, 'a browser still gets nothing');
+});
+
 test('while the secret is being changed both are known, the second is counted, and nothing it opened stays open after', async (t) => {
   world(t); const door = (await load('justhodl-door')).default, p = await pass(), NEW = 'the-new-secret-9876543210', app = 'k'.repeat(43), mark = await p.appMark(app);
   const only = (tok, kv) => ({ ...env(kv), ADMIN_TOKEN: tok }), on = { 'door:mode': 'on' };

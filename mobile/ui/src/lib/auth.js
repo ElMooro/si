@@ -3,6 +3,7 @@
 // sign-in cookie (justhodl-door), so his pages open when the site is locked; everybody gets a feed session (justhodl-community).
 import { native, on } from './native.js';
 import { get, set, signal } from './store.js';
+import { mender } from './mend.js';
 
 const SUPA = 'https://bdmjenqcyvzouusfcgow.supabase.co', KEY = 'sb_publishable_W6V6OaQ9aXvpVVV9k4Lrpg_pCPuBLvB';   // public by design (auth-config.js)
 const BACK = 'https://justhodl.ai/app-return.html';
@@ -43,6 +44,8 @@ export async function token() {
   await native('keySet', { name: 'renew', value: a.body.refresh_token });
   return access.token;
 }
+// Used by the reads (net.js) when the site answers that it does not know this phone.
+export const mend = mender({ owns, token, session: (t) => post('https://justhodl.ai/_door/session', { access_token: t }) });
 export async function withPassword(email, password) {
   const a = await auth('token?grant_type=password', { email, password });
   if (a.status === 200) return took(a.body);

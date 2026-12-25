@@ -214,6 +214,8 @@ async function handle(request, env, ctx) {
   const who = await known(request, env, state);
   if (!who && request.method === 'GET' && url.pathname === WAY_BACK) return fetch(request);
   if (!who && !appOf(request)) return nothing(request);
+  // The phone app's own updates: open in the bucket as well, so an app whose sign-in is gone can still become the version that mends it.
+  if (!who && request.method === 'GET' && !url.search && /^\/_door\/b\/data\/desktop\/phone\/(?:latest\.json|ui-\d+\.json)$/.test(url.pathname)) return fetch(BUCKET + url.pathname.slice('/_door/b'.length));
   await noteSecond(request, env, ctx, who, 'door');
   if (who && who.how === 'cookie' && who.second) {
     const keep = await carried(env, who), secs = who.exp - Math.floor(Date.now() / 1000);
