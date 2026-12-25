@@ -13,7 +13,8 @@ import ssl
 import sys
 from urllib.parse import quote, urlsplit
 
-import boto3
+os.environ.update(AWS_RETRY_MODE="adaptive", AWS_MAX_ATTEMPTS="12")            # AWS allows few questions a second about its gateways
+import boto3  # noqa: E402
 
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[3]
