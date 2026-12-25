@@ -38,8 +38,8 @@ jobs:
         run: |
           python3 -m pip install -q boto3
           if [ "$MODE" = survey ]; then
-            python3 aws/ops/ran/ops_16040_who_got_an_answer.py
-            sed -n '/BEGIN CMS/,/END CMS/p' aws/ops/reports/latest/ops_16040_who_got_an_answer.md
+            python3 aws/ops/ran/ops_16041_who_got_an_answer_2.py
+            sed -n '/BEGIN CMS/,/END CMS/p' aws/ops/reports/latest/ops_16041_who_got_an_answer_2.md
           else
             python3 scripts/stranger_watch.py
           fi
