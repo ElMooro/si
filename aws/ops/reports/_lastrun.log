@@ -1,5 +1,5 @@
-executing-against: e742f240b39f3f31c134bdbab7a82f3478c842a0
-ops 17241 - the signed-in visitor of Dec 24 (read only)
-[16:26:29] ✅ read only; evidence kept in the private folder
+executing-against: cc35a1f4c63ad3ee08b8f40204b0502e3cc550ff
+ops 17240 - what the owner's app gets while the symbol engine is held (read only)
+[16:31:14] ✅ read only
 
-→ Report written to aws/ops/reports/latest/ops_17241_signed_in_visitor.md
+→ Report written to aws/ops/reports/latest/ops_17240_what_fails_while_held.md

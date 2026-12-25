@@ -232,6 +232,13 @@
    "sha256": "63aa244a36bf88d2a1e6101f6cba1cba95625132e722609999133f8e43c321c6",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_17240_what_fails_while_held.py": {
+   "commit": "cc35a1f4c63ad3ee08b8f40204b0502e3cc550ff",
+   "recorded_at": "2026-12-25T16:31:14Z",
+   "run_id": "51813873375",
+   "sha256": "d6b348e50fb4c4c4f30a005fa31204957e36563e9f43cbe04a75be47a9f5187d",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_17241_signed_in_visitor.py": {
    "commit": "e742f240b39f3f31c134bdbab7a82f3478c842a0",
    "recorded_at": "2026-12-25T16:26:29Z",
