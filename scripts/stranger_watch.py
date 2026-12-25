@@ -61,9 +61,9 @@ class Networks:
     def __init__(self, groups):
         rows = []
         for name, nets in groups.items():
-            for n in nets:
-                n = ipaddress.ip_network(n, strict=False)
-                rows.append((n.version, int(n.network_address), int(n.broadcast_address), name))
+            nets = [ipaddress.ip_network(n, strict=False) for n in nets]
+            for v in (4, 6):                                                  # one inside another becomes one
+                rows += [(v, int(n.network_address), int(n.broadcast_address), name) for n in ipaddress.collapse_addresses(n for n in nets if n.version == v)]
         self.v = {4: sorted(r[1:] for r in rows if r[0] == 4), 6: sorted(r[1:] for r in rows if r[0] == 6)}
         self.first = {k: [r[0] for r in v] for k, v in self.v.items()}
 
@@ -73,7 +73,7 @@ class Networks:
         except ValueError:
             return ""
         i, n = bisect_right(self.first[a.version], int(a)), int(a)
-        for lo, hi, name in reversed(self.v[a.version][max(0, i - 40):i]):          # ranges may lie inside one another
+        for lo, hi, name in reversed(self.v[a.version][max(0, i - 8):i]):          # four groups may overlap
             if lo <= n <= hi:
                 return name
         return ""
@@ -143,11 +143,11 @@ def judge_file(row, label, nets, since, until):
     if not since <= datetime.strptime(m.group(1), "%d/%b/%Y:%H:%M:%S %z") < until:
         return None
     code, key, ip = m.group(6), m.group(5), m.group(2)
-    if code[0] not in "23":
-        return "refused"
+    word = label.get(m.group(12).strip('"'), "")
+    if code[0] not in "23":                                                   # a file that isn't there is refused to our own engines as well
+        return "ours" if nets.of(ip) else "refused"
     if OPEN_FILES.match(key):
         return "open"
-    word = label.get(m.group(12).strip('"'), "")
     if word.startswith("bucket"):
         return "ours" if nets.of(ip) else "the old word" if word.endswith("old") else "the word"
     return "nothing carried"
@@ -232,7 +232,8 @@ def worker_window(worker, since, until, label, nets, marks, planted_id=""):
         "signed": lambda: content(q([STATUS, IP], GOT + [having("cookie")] + without("x-jh-pass", "x-jh-door", "x-jh-service-token"))),
         "apps": lambda: content(q([STATUS, H + "x-jh-app", IP], GOT + [having("x-jh-app"), having("cookie")] + without("x-jh-pass", "x-jh-door"))),
         "copies": lambda: content(q([STATUS, PATHKEY, IP], GOT + [having("x-jh-app")] + without("x-jh-pass", "x-jh-door", "x-jh-service-token", "cookie"))),
-        "refused": lambda: q([IP], NOT_GOT + without("x-jh-pass", "x-jh-door", "x-jh-service-token", "cookie")),
+        "refused": lambda: q([STATUS], NOT_GOT + without("x-jh-pass", "x-jh-door", "x-jh-service-token", "cookie")),
+        "refused_by": lambda: q([IP], NOT_GOT + without("x-jh-pass", "x-jh-door", "x-jh-service-token", "cookie")),
         "tried": lambda: q([H + "x-jh-pass", IP], NOT_GOT + [having("x-jh-pass")]) + q([H + "x-jh-door", IP], NOT_GOT + [having("x-jh-door")]),
         "service": lambda: content(q([STATUS, IP], GOT + [having("x-jh-service-token")] + without("x-jh-pass", "x-jh-door"))),
     }
@@ -257,7 +258,9 @@ def worker_window(worker, since, until, label, nets, marks, planted_id=""):
         _seen_at_door.update(ip for _, ip in d["signed"])
         _seen_at_door.update(ip for _, _, ip in d["apps"])
     tried = [[n, "the old pass", "", ip] for n, v, ip in d["tried"] if label.get(v, "").endswith("old") and not nets.of(ip) and around(ip) not in his]
-    return {"got": got, "refused": sum(r[0] for r in d["refused"]), "visitors": len(d["refused"]), "old_ours": old, "his": sorted(his), "tried": tried, "full": max(map(len, d.values())) >= 1000}
+    own_tests = sum(n for n, ip in d["refused_by"] if nets.of(ip))             # our own checks ask as strangers too
+    return {"got": got, "refused": sum(r[0] for r in d["refused"]) - own_tests, "visitors": sum(not nets.of(ip) for _, ip in d["refused_by"]), "old_ours": old, "his": sorted(his), "tried": tried,
+            "full": max(len(v) for k, v in d.items() if k != "refused_by") >= 1000}
 
 
 def file_window(s3, since, until, label, nets):
@@ -284,6 +287,17 @@ def file_window(s3, since, until, label, nets):
     return {"got": [[n, *k] for k, n in found.items()], "refused": tally["refused"] * 16, "read": len(keys), "tally": dict(tally)}
 
 
+def gives_nothing(url):
+    """Asked by nobody, does this engine give anything? A refusal means that it checks its callers itself; a line of a few words is a sign of life."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (JustHodl stranger watch)"}), timeout=40) as f:
+            return len(f.read(4000)) < 400
+    except urllib.error.HTTPError as e:
+        return 400 <= e.code < 500
+    except OSError:
+        return False
+
+
 def address_window(since, until, harmless):
     """Engines and gateways that answer at an address of their own: Amazon counts requests and refusals. An engine behind the lock's guard answers only to
     who carried the pass, so only the others count here."""
@@ -307,7 +321,7 @@ def address_window(since, until, harmless):
         name, answered = dims[i][0]["Value"], max(0, asked - no - broke)
         out["refused_engines"] += no
         if answered and name not in guarded:
-            if name in harmless:
+            if name in harmless or gives_nothing(lam.get_function_url_config(FunctionName=name)["FunctionUrl"]):
                 out["known"] += answered
             else:
                 out["engines"].append([answered, "an engine without the guard answered", name, ""])
