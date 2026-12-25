@@ -23,7 +23,9 @@ def main():
         r.heading("ops 17253 - what each secret opens and who uses the second")
         first, second = s.value(c["ssm"]), door_bucket.second(c["ssm"])
         out["first"], out["second"], out["nothing"] = proof.sites(first), proof.sites(second) if second else None, proof.sites("")
-        out["uses"] = s.uses()[:400]
+        every = s.uses()
+        out["cookies"] = sorted({" | ".join([str(w)] + what.split(" | ")[:2] + what.split(" | ")[4:]): at for at, w, what, _ in reversed(every) if what.startswith("cookie")}.items(), key=lambda x: -x[1])[:200]
+        out["uses"] = [u for u in every if not u[2].startswith("cookie")][:1500]
         out["carry"] = [k.split(":")[-1][:12] for k in s.kv_keys("door:carry:")]
         out["devices"] = [k.split(":")[-1][:12] for k in s.kv_keys("door:device:")]
         opened = lambda d: sum(v == 200 for v in (d or {}).values())  # noqa: E731

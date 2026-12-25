@@ -142,7 +142,7 @@ export async function noteSecond(request, env, ctx, who, name) {
     if (who && who.how === 'cookie') kinds.push((who.second ? 'cookie-second:' : 'cookie:') + String(who.d).slice(0, 12) + (who.uid === 'proof' ? ':proof' : ''));
     if (!kinds.length) return;
     const g = globalThis.__jhDoorSecond = globalThis.__jhDoorSecond || { n: {}, put: {}, id: crypto.randomUUID().slice(0, 8) }, now = Date.now();
-    const cf = request.cf || {}, ua = String(h.get('User-Agent') || '-').replace(/[\d.]+/g, '#').slice(0, 60), path = new URL(request.url).pathname.split('/').slice(0, 4).join('/').slice(0, 48);
+    const cf = request.cf || {}, ua = String(h.get('User-Agent') || '-').replace(/[\d.]+/g, '#').slice(0, 60), path = new URL(request.url).pathname.split('/').slice(0, who && who.how === 'cookie' ? 2 : 4).join('/').slice(0, 48);
     const what = [kinds.join('+'), ua, request.method, path, cf.asn || '-', cf.region || '-'].join(' | ').slice(0, 300);
     if (!(what in g.n) && Object.keys(g.n).length >= 200) return;
     g.n[what] = (g.n[what] || 0) + 1;
